@@ -38,7 +38,7 @@ Her adım bitince “✅ yapıldı, kontrol et” olarak işaretlenir.
 7. ✅ .apkg dışa aktarma: not türü, desteler, medya, ilerleme, tekrar geçmişi, bayrak; Anki 25.02 ile doğrulandı
 
 ## Aşama 3 – Quizlet
-1. ⬜ Öğren modu: çoktan seçmeli → yazma, yanlışları tekrar sorma
+1. ✅ Öğren modu: 7’lik turlar, çoktan seçmeli → yazma, yanlışları tekrar sorma, Doğru saydır
 2. ⬜ Test modu: soru türü karışımı, sonuç ekranı
 3. ⬜ Eşleştirme oyununa süre ve rekor
 4. ⬜ Yönü seçme: kelime → anlam / anlam → kelime, resimden kelime
