@@ -130,7 +130,7 @@ textarea.mean{font-size:20px;line-height:1.35;resize:none;overflow:hidden;min-he
 <nav class="row" id="nav"></nav><div id="v"><div class="box" style="text-align:center;margin-top:30vh">⏳ Kelime deposu yükleniyor…</div></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
-<script>const APPV=72</script>
+<script>const APPV=73</script>
 <script src="anki.js"></script>
 <script src="lingq.js"></script>
 <script src="backup.js"></script>
@@ -166,6 +166,7 @@ async function boot(){const t0=Date.now(),wd=setTimeout(()=>bootMsg(`⏳ Hâlâ 
  if(!D.lvSync){for(const w of Object.values(D.words)){if(w.s!=1||w.of)continue;const s=sc(w);if((s.reps||0)>0)syncLv(w);else if((w.lv||1)>1)setLevel(w,w.lv)}D.lvSync=1;save()}
  if(!D.keyNorm){try{const r=dedupWords();console.log('dedup',r)}catch(e){console.error(e)}D.keyNorm=1;save()}
  if(!D.ankiPreset1){try{applyAnkiPreset()}catch(e){console.error(e)}D.ankiPreset1=1;save()}
+ if(!D.possFix){try{fixPossIgnored()}catch(e){}D.possFix=1;save()}
  if(!D.ofFix){try{const n=fixLinks();if(n)setTimeout(()=>toast(`🔗 ${n} yanlış kök bağlantısı düzeltildi`),1500)}catch(e){console.error(e)}D.ofFix=1;save()}
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}window.booted=1;try{draw()}catch(e){showErr('Ekran çizilemedi: '+(e&&e.message||e));try{tab='lib';draw()}catch(x){}}sharedIn()}
 let noSave=false;

@@ -23,7 +23,7 @@ function dictScreen(v){const l=lang(),all=memo('dall'+l,()=>dictAll(l)),withImg=
  const nd=memo('dup',()=>dupGroups()).filter(([g])=>g.startsWith(l+':')).length;
  v.innerHTML=`<div class="phead dhead"><div class="drow1"><b>📖 Sözlük</b><span class="dlang">${['en','de'].map(x=>`<button class="${x==l?'on':''}" onclick="D.lang='${x}';dq='';save();draw()">${FLAG[x]} ${LNAME[x]}</button>`).join('')}</span></div>
  <div class="dsearch"><input id="dq" type="search" placeholder="${l=='de'?'Almanca':'İngilizce'} kelime veya Türkçe anlam ara…" value="${esc(dq)}" autocapitalize="off" autocomplete="off" spellcheck="false">${dq?'<button onclick="dq=\'\';draw()" title="Temizle">✕</button>':''}</div>
- <div class="dchips">${ch('lv','all','Tümü')}${ch('lv','1','1')}${ch('lv','2','2')}${ch('lv','3','3')}${ch('lv','4','4')}${ch('lv','k','✓ Bilinen')}${ch('lv','ign','🚫 Yok sayılan')}<i></i>${ch('img','img','🖼 Resimli')}${ch('img','no','📝 Resimsiz')}<i></i>${ch('src','anki','🃏 Anki')}${ch('src','lingq','🟡 LingQ')}<i></i>${ch('chk','mis','⚠️ Cümlesi eksik')}<i></i><button class="dch" onclick="dfSort()">↕ ${DSORT[f.sort]}</button></div>
+ <div class="dchips">${ch('lv','all','Tümü')}${ch('lv','1','1')}${ch('lv','2','2')}${ch('lv','3','3')}${ch('lv','4','4')}${ch('lv','k','✓ Bilinen')}${ch('lv','ign','🚫 Yok sayılan')}<i></i>${ch('img','img','🖼 Resimli')}${ch('img','no','📝 Resimsiz')}<i></i>${ch('src','anki','🃏 Anki')}${ch('src','lingq','🟡 LingQ')}<i></i>${ch('chk','mis','⚠️ Cümlesi eksik')}<i></i><button class="dch" onclick="dfSort()">↕ ${DSORT[f.sort]}</button></div>${f.lv==='ign'?`<div class="dchips">${igChips(l)}</div>`:''}
  <small class="sub" id="dcount"></small></div>
  ${nd?`<div class="row"><button onclick="dedupUI()">🧹 ${nd} yinelenen kelimeyi birleştir</button></div>`:''}
  ${bridgePanel()}
@@ -136,4 +136,17 @@ function dictRefreshRows(){const host=dhost();let gone=0;document.querySelectorA
  if(gone&&host){const c=$('#dcount');if(c)c.textContent=c.textContent.replace(/^[\d.]+ sonuç/,host._res.length.toLocaleString('tr')+' sonuç');dictFoot()}}
 
 function dLvOf(w0){const w=lvW(w0);return w.s==2?'k':String(Math.min(4,w.lv||1))}
-function dictMatch(w,f){f=f||dfo();if(f.lv==='ign')return w.s==3&&(f.src==='all'||(f.src==='anki'?!!w.note:/lingq/.test(w.src||'')||w.deck==='LingQ'));return w.s!=3&&(f.lv==='all'||dLvOf(w)===f.lv)&&(f.img==='all'||(f.img==='img'?!!(w.img):!w.img))&&(f.src==='all'||(f.src==='anki'?!!w.note:(w.src==='lingq'||w.deck==='LingQ')))&&(f.chk!=='mis'||sentMiss(w))}
+function dictMatch(w,f){f=f||dfo();if(f.lv==='ign')return w.s==3&&(!f.ig||f.ig==='all'||igKind(w)===f.ig)&&(f.src==='all'||(f.src==='anki'?!!w.note:/lingq/.test(w.src||'')||w.deck==='LingQ'));return w.s!=3&&(f.lv==='all'||dLvOf(w)===f.lv)&&(f.img==='all'||(f.img==='img'?!!(w.img):!w.img))&&(f.src==='all'||(f.src==='anki'?!!w.note:(w.src==='lingq'||w.deck==='LingQ')))&&(f.chk!=='mis'||sentMiss(w))}
+
+// Yok sayılanları türüne göre ayıkla
+const IG_REAL=new Set("alderman badger bale bloodshed bowler cant catheterization chary citations colt crowning defectors dolly elan err felling glazier grove hammy hurly lancet lancing laugher nonfictional parsec planer plait pong possum privet proctor puss regent relitigating reprints rial rover shoo spinel timewise toed tory tuff yuck yum nighter dotterel kea daemon finders insta mod prof ping slowmo writership superthin semiserious unboil undersleep nilly hench bossa doobly gooning".split(' '));
+const IG_INT=/^(a+|aa+h+|ah+|o+h+|u+h+|h+m+|m+|e+r+m*|ha(ha)+|w+o+a*h*|y+a+y*|g+r+|s+h+|p+s+t+|b+z+|o+k+a+y+|oo+.*|wh+o+.*|ug+h+|ur+g+h+)$/;
+function igKind(w){const t=(w.w||'').toLowerCase();if(IG_REAL.has(t))return'real';const m=t.match(/^(.+?)['’]s$/);if(m)return'poss';
+ if(!/\p{L}/u.test(t)||t.length<=1)return'junk';if(IG_INT.test(t)||/(.)\1\1/.test(t))return'int';if(/[^a-z'’\- ]/.test(t))return'for';if(/^[^aeiouy]{2,5}$/.test(t))return'abbr';return'name'}
+const IG_LAB={all:'Tümü',real:'📖 Gerçek kelime',poss:"’s iyelik",name:'👤 Ad/yer/marka',abbr:'🔤 Kısaltma',int:'💬 Ünlem',for:'🌐 Yabancı',junk:'✳️ Diğer'};
+function igChips(l){const f=dfo(),c={all:0};for(const[kk,w]of Object.entries(D.words))if(kk.startsWith(l+':')&&w.s==3&&!w.of){c.all++;const k=igKind(w);c[k]=(c[k]||0)+1}
+ return Object.keys(IG_LAB).filter(k=>c[k]).map(k=>`<button class="dch ${(f.ig||'all')===k?'on':''}" onclick="dfo().ig='${k}';save();draw()">${IG_LAB[k]} ${c[k]}</button>`).join('')+((f.ig==='real'&&c.real)?`<button class="dch" onclick="igRestore('real')">↩ Hepsini geri ekle</button>`:'')}
+// Gerçek kelimeleri yok sayılandan çıkar (mavi/yeni olur); iyelik hâlindekileri kökün durumuna bağla
+function igRestore(kind){let n=0;for(const[k,w]of Object.entries(D.words)){if(w.s!=3||igKind(w)!==kind)continue;if(w.tr||w.note){w.s=1;w.lv=1}else delete D.words[k];n++}save();toast(`↩ ${n} kelime geri eklendi (mavi/yeni)`);draw()}
+function fixPossIgnored(){let n=0;for(const[k,w]of Object.entries(D.words)){if(w.s!=3)continue;const m=k.match(/^(..:)(.+?)['’]s$/);if(!m)continue;const b=D.words[m[1]+m[2]];if(!b||b.s==3||b.s==0)continue;
+ if(b.s==2){w.s=2}else{w.s=1;w.of=m[1]+m[2]}n++}return n}
