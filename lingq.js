@@ -98,10 +98,14 @@ function sentsOfW(w){try{if(w.note&&w.note.f){const names=(D.models[String(w.not
  const ex=String(w.ex||'');if(!ex)return[];const ps=ex.split(/\s+\/\s+/).filter(Boolean),ts=String(w.extr||'').split(/\s+\/\s+/);return ps.map((x,j)=>({s:x,t:ps.length==ts.length?ts[j]:(j?'':w.extr||'')}))}
 
 // Her resmin altında kendi örnek cümlesi (Anki kartındaki gibi). Fazla resim/cümle sırayla eklenir.
-function pairsHtml(w,vb,base,word){const own=sentsOfW(w),bs=base?sentsOfW(base):[],ss=bs.length&&(base.note||!own.some(x=>x.t))?bs:own,im=vb.imgs||(vb.img?[vb.img]:[]),n=Math.max(ss.length,im.length);if(!n)return'<div id="str" hidden></div>';
- const multi=n>1;let h=`<div class="pairs${multi?' pgrid':''}${multi&&n%2?' podd':''}">`;
- for(let i=0;i<n;i++){const x=ss[i];h+=`<div class="pair">${im[i]?`<div class="pimg">${multi?`<span class="pnum">${i+1}.</span>`:''}<img class="pic" data-img="${esc(im[i])}" alt=""></div>`:''}${x?`<div class="psent" onclick="const t=this.querySelector('.str');if(t)t.hidden=!t.hidden">${!im[i]&&multi?`<b class="lqn">${i+1}.</b> `:''}${bold(x.s,word)}${x.t?`<div class="str" hidden>${trBold(x.h?x.t:esc(x.t),vb.tr||w.tr,i,ss.length)}</div>`:''}</div>`:''}</div>`}
- return h+'</div><div id="str" hidden></div>'}
+function pairsHtml(w,vb,base,word){const own=sentsOfW(w),bs=base?sentsOfW(base):[],ss=bs.length&&(base.note||!own.some(x=>x.t))?bs:own,im=vb.imgs||(vb.img?[vb.img]:[]);if(!ss.length&&!im.length)return'<div id="str" hidden></div>';
+ const cap=(x,i,num)=>`<div class="psent" onclick="const t=this.querySelector('.str');if(t)t.hidden=!t.hidden">${num?`<b class="lqn">${i+1}.</b> `:''}${bold(x.s,word)}${x.t?`<div class="str" hidden>${trBold(x.h?x.t:esc(x.t),vb.tr||w.tr,i,ss.length)}</div>`:''}</div>`;
+ const tile=(src,i)=>`<div class="pimg">${im.length>1?`<span class="pnum">${i+1}.</span>`:''}<img class="pic" data-img="${esc(src)}" alt=""></div>`;
+ // Anki kartındaki kural: resim sayısı = cümle sayısı ise her cümle kendi resminin altında; değilse resimler ızgarada, cümleler altta sırayla
+ if(im.length>1&&im.length===ss.length)return`<div class="pairs pgrid${im.length%2?' podd':''}">${im.map((src,i)=>`<div class="pair">${tile(src,i)}${cap(ss[i],i,false)}</div>`).join('')}</div><div id="str" hidden></div>`;
+ let h='';if(im.length===1)h+=`<div class="pairs"><div class="pair">${tile(im[0],0)}</div></div>`;else if(im.length>1)h+=`<div class="pairs pgrid${im.length%2?' podd':''}">${im.map((src,i)=>`<div class="pair">${tile(src,i)}</div>`).join('')}</div>`;
+ if(ss.length)h+=`<div class="pcaps${ss.length==2&&im.length!=1?' ptwo':''}">${ss.map((x,i)=>cap(x,i,ss.length>2||(ss.length>1&&im.length<2))).join('')}</div>`;
+ return h+'<div id="str" hidden></div>'}
 
 // Türkçe çeviride yalnız <b> kalsın
 function keepB(h){const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('br').forEach(b=>b.replaceWith(' '));const walk=n=>[...n.childNodes].map(c=>c.nodeType==3?esc(c.textContent):/^(B|STRONG)$/.test(c.nodeName)?`<b>${walk(c)}</b>`:walk(c)).join('');return walk(d).replace(/\s+/g,' ')}

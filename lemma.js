@@ -24,7 +24,7 @@ function dictScreen(v){const l=lang(),all=dictAll(l),withImg=all.filter(([k,w])=
  const nd=dupGroups().filter(([g])=>g.startsWith(l+':')).length;
  v.innerHTML=`<div class="phead dhead"><div class="drow1"><b>📖 Sözlük</b><span class="dlang">${['en','de'].map(x=>`<button class="${x==l?'on':''}" onclick="D.lang='${x}';dq='';save();draw()">${FLAG[x]} ${LNAME[x]}</button>`).join('')}</span></div>
  <div class="dsearch"><input id="dq" type="search" placeholder="${l=='de'?'Almanca':'İngilizce'} kelime veya Türkçe anlam ara…" value="${esc(dq)}" autocapitalize="off" autocomplete="off" spellcheck="false">${dq?'<button onclick="dq=\'\';draw()" title="Temizle">✕</button>':''}</div>
- <div class="dchips">${ch('lv','all','Tümü')}${ch('lv','1','1')}${ch('lv','2','2')}${ch('lv','3','3')}${ch('lv','4','4')}${ch('lv','k','✓ Bilinen')}<i></i>${ch('img','img','🖼 Resimli')}${ch('img','no','📝 Resimsiz')}<i></i>${ch('src','anki','🃏 Anki')}${ch('src','lingq','🟡 LingQ')}<i></i><button class="dch" onclick="dfSort()">↕ ${DSORT[f.sort]}</button></div>
+ <div class="dchips">${ch('lv','all','Tümü')}${ch('lv','1','1')}${ch('lv','2','2')}${ch('lv','3','3')}${ch('lv','4','4')}${ch('lv','k','✓ Bilinen')}<i></i>${ch('img','img','🖼 Resimli')}${ch('img','no','📝 Resimsiz')}<i></i>${ch('src','anki','🃏 Anki')}${ch('src','lingq','🟡 LingQ')}<i></i>${ch('chk','mis','⚠️ Cümlesi eksik')}<i></i><button class="dch" onclick="dfSort()">↕ ${DSORT[f.sort]}</button></div>
  <small class="sub" id="dcount"></small></div>
  ${nd?`<div class="row"><button onclick="dedupUI()">🧹 ${nd} yinelenen kelimeyi birleştir</button></div>`:''}
  ${bridgePanel()}
@@ -35,7 +35,7 @@ function dfSet(k,val){const f=dfo();f[k]=f[k]===val&&k!=='lv'?'all':val;save();d
 function dfSort(){const f=dfo(),ks=Object.keys(DSORT);f.sort=ks[(ks.indexOf(f.sort)+1)%ks.length];save();draw()}
 function dictList(){const l=lang(),f=dfo(),q=norm(dq.trim());let all=(document.querySelector('#dlist').parentNode._all)||dictAll(l);
  const host=document.querySelector('#dlist').parentNode,lvOf=w0=>{const w=lvW(w0);return w.s==2?'k':String(Math.min(4,w.lv||1))};
- let res=all.filter(([k,w])=>(f.lv==='all'||lvOf(w)===f.lv)&&(f.img==='all'||(f.img==='img'?!!w.img:!w.img))&&(f.src==='all'||(f.src==='anki'?!!w.note:(w.src==='lingq'||w.deck==='LingQ'))));
+ let res=all.filter(([k,w])=>(f.lv==='all'||lvOf(w)===f.lv)&&(f.img==='all'||(f.img==='img'?!!w.img:!w.img))&&(f.src==='all'||(f.src==='anki'?!!w.note:(w.src==='lingq'||w.deck==='LingQ')))&&(f.chk!=='mis'||sentMiss(w)));
  if(q){const pre=[],inW=[],inM=[];for(const e of res){const ww=norm(e[1].w);if(ww===q||ww.startsWith(q))pre.push(e);else if(ww.includes(q))inW.push(e);else if(norm((e[1].tr||'')+' '+(e[1].en||'')).includes(q))inM.push(e)}res=[...pre.sort((a,b)=>a[1].w.length-b[1].w.length||a[1].w.localeCompare(b[1].w)),...inW,...inM]}
  else if(f.sort==='az')res.sort((a,b)=>a[1].w.localeCompare(b[1].w,l));
  else if(f.sort==='lv'){const o={1:0,2:1,3:2,4:3,k:4};res.sort((a,b)=>o[lvOf(a[1])]-o[lvOf(b[1])]||a[1].w.localeCompare(b[1].w,l))}
@@ -77,3 +77,6 @@ function dedupWords(){let merged=0,rekeyed=0;const remap={};
 function dedupUI(){const r=dedupWords();save();toast(`🧹 ${r.merged} yinelenen birleştirildi`);draw()}
 
 const lvW=w=>w&&w.of&&D.words[w.of]?D.words[w.of]:w;
+
+// Resim sayısı ile örnek cümle sayısı tutmayan kartlar (Anki'de de cümle resmin altına gelmez)
+function sentMiss(w){const n=(w.imgs||(w.img?[w.img]:[])).length;if(n<2||w.of)return false;return sentsOfW(w).length!==n}
