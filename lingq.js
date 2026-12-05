@@ -16,7 +16,7 @@ async function wikt(word,l){for(const q of[...new Set([word,word.toLowerCase(),w
 function lemmaOf(r){for(const x of r.e)for(const d of x.defs){const m=d.match(/\b(?:of|form of)\s+([\p{L}’'-]+(?:\s[\p{L}’'-]+)?)\s*$/u);if(m&&/(plural|past|participle|tense|person|singular|comparative|superlative|inflection|form)/i.test(d))return m[1]}return''}
 const POS={Noun:'İsim',Verb:'Fiil',Adjective:'Sıfat',Adverb:'Zarf',Phrase:'Öbek',Preposition:'Edat',Pronoun:'Zamir',Conjunction:'Bağlaç',Interjection:'Ünlem'};
 function sentenceOf(text,word){const re=new RegExp('(^|[^\\p{L}])'+word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}])','iu');return((text.match(/[^.!?\n]+[.!?]*/g)||[]).find(s=>re.test(s))||'').trim()}
-function bold(s,word){return esc(s).replace(new RegExp('(^|[^\\p{L}])('+esc(word).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![\\p{L}])','iu'),'$1<b>$2</b>')}
+function bold(s,word){const e=esc(s),q=esc(word).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),st=q.length>4?q.replace(/(e|y)$/i,''):q;const r1=new RegExp('(^|[^\\p{L}])('+q+')(?![\\p{L}])','iu');if(r1.test(e))return e.replace(r1,'$1<b>$2</b>');return e.replace(new RegExp('(^|[^\\p{L}])('+st+'\\p{L}{0,4})(?![\\p{L}])','iu'),'$1<b>$2</b>')}
 function dictLinks(word,sent,l){const W=encodeURIComponent(word),S=encodeURIComponent(sent||word);
  const L=l=='de'?[['Tureng','https://tureng.com/tr/almanca-turkce/'+W],['Duden','https://www.duden.de/suchen/dudenonline/'+W]]:[['Tureng','https://tureng.com/tr/turkce-ingilizce/'+W],['Cambridge','https://dictionary.cambridge.org/dictionary/english/'+W]];
  return L.concat([['DeepL','https://www.deepl.com/translator#'+l+'/tr/'+S],['Google','https://translate.google.com/?sl='+l+'&tl=tr&text='+S]]).map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}
@@ -25,14 +25,13 @@ function setNoteField(w,name,val){if(!w.note||!D.models||!D.models[w.note.mid])r
 function card(word,src,lang,ext){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k=wkey(l,word),sent=sentenceOf(x.t,word);
  const w={...(D.words[k]||{w:word,s:0,int:0})};if(!w.ex&&sent)w.ex=sent;
  const lk=(!ext||!ext.one)&&!/\s/.test(word)?findLemma(l,word):null,base=lk&&lk!==k?D.words[lk]:null,vb=base||w;if(base&&!w.tr){w.tr=base.tr;w.en=base.en}
- const lsrc=D.words[k]&&!D.words[k].of?D.words[k]:null;if(lsrc)syncLv(lsrc);const lvw=lsrc||w,lv=lvw.s==1?(lvw.lv||1):lvw.s==2?5:0;window._sheet={word,src,lang,ext};
+ const lsrc=D.words[k]&&!D.words[k].of?D.words[k]:null;if(lsrc)syncLv(lsrc);const lvw=base||(D.words[k]&&D.words[k].of&&D.words[D.words[k].of])||lsrc||w,lv=lvw.s==1?(lvw.lv||1):lvw.s==2?5:0;window._sheet={word,src,lang,ext};
  $('#sh').innerHTML=`<div class="lq"><div class="lqh"><b class="lqw">${esc(word)}</b><button class="ic" id="sp">🔊</button><span class="lqp" id="pos">${esc(String(vb.pos||'').slice(0,40))}</span><button class="ic" id="z">✕</button></div>
  ${ext&&(ext.canL||ext.canR||ext.one)?`<div class="ext">${ext.canL?'<button id="xl">◀ +</button>':''}${ext.dl?'<button id="xdl">− ◀</button>':''}${ext.one?'<button id="x1">Tek kelime</button>':'<small>Öbek için kelime ekle →</small>'}${ext.dr?'<button id="xdr">▶ −</button>':''}${ext.canR?'<button id="xr">+ ▶</button>':''}</div>`:''}
  ${base?`<button class="lemb" id="lemb">📖 Depoda: <b>${esc(base.w)}</b>${base.ar?' · '+esc(base.ar):''} <span>kartı aç ›</span></button>`:''}
- <div class="lqpics">${pics(vb)}</div>
- ${(()=>{const ss=sentsOfW(w.ex||!base?w:base);return ss.length>1?`<div class="lqs lqm">${ss.map((x,i)=>`<div class="lqi"><b class="lqn">${i+1}.</b> <span>${bold(x.s,word)}</span>${x.t?`<div class="str">🇹🇷 ${esc(x.t)}</div>`:''}</div>`).join('')}</div><div id="str" hidden></div>`:`<div class="lqs">${w.ex?`<div>${bold(w.ex,word)}</div>`:''}<div class="str" id="str">${w.extr?'🇹🇷 '+esc(w.extr):''}</div></div>`})()}
+ ${pairsHtml(w,vb,base,word)}
 
- <div class="ankim" id="ankim">${w.tr?`<div class="atr">${esc(w.tr)}</div>`:''}${w.en?`<div class="aen">${esc(w.en)}</div>`:''}</div>${vb.hint?`<div class="hintb">💡 ${esc(vb.hint)}</div>`:''}
+ ${vb.hint?`<div class="hintb">💡 ${esc(vb.hint)}</div>`:''}<div class="ankim" id="ankim">${w.tr?`<div class="atr">${esc(w.tr)}</div>`:''}${w.en?`<div class="aen">${esc(w.en)}</div>`:''}</div>
  <div class="lvl">${[1,2,3,4].map(n=>`<button data-l="${n}" class="${lv==n?'on':''}">${n}</button>`).join('')}<button data-l="5" class="${lv==5?'on':''}">✓</button><button data-l="0" class="ign ${w.s==3?'on':''}">Yok say</button></div>
  ${D.showAI?`<div class="aibar"><button id="aib">✨ ${aiName()} ile hazırla</button>${aiCfg().key&&aiCfg().img?'<button id="gib">🖼 Gemini resim</button>':''}${aiReady()?'':'<small>⚙️ Ayarlar\'dan anahtar ekleyince çalışır</small>'}</div>`:''}
  <div class="sug" id="sug">${w.tr?'':'Anlam aranıyor…'}</div>
@@ -97,3 +96,8 @@ function openSel(sp,a,b,t,src,lang){const ext={canL:a>0&&gapOk(sp[a-1],sp[a]),ca
 function sentsOfW(w){try{if(w.note&&w.note.f){const names=(D.models[String(w.note.mid)]||{}).flds||[],i=names.indexOf('Cümle');if(i>=0&&w.note.f[i]){const cs=doc(w.note.f[i]),trs=[...cs.querySelectorAll('span[style*="display:none"],.strz')].map(e=>txt(e).replace(/^\(|\)$/g,'').trim());cs.querySelectorAll('span,.strz').forEach(e=>e.remove());
   const ss=txt(cs).split('\n').map(x=>x.replace(/^\s*\d+[.)]\s*/,'').trim()).filter(Boolean);if(ss.length)return ss.map((x,j)=>({s:x,t:trs[j]||''}))}}}catch(e){}
  const ex=String(w.ex||'');if(!ex)return[];const ps=ex.split(/\s+\/\s+/).filter(Boolean),ts=String(w.extr||'').split(/\s+\/\s+/);return ps.map((x,j)=>({s:x,t:ps.length==ts.length?ts[j]:(j?'':w.extr||'')}))}
+
+// Her resmin altında kendi örnek cümlesi (Anki kartındaki gibi). Fazla resim/cümle sırayla eklenir.
+function pairsHtml(w,vb,base,word){const ss=sentsOfW(w.ex||!base?w:base),im=vb.imgs||(vb.img?[vb.img]:[]),n=Math.max(ss.length,im.length);if(!n)return'<div id="str" hidden></div>';
+ const one=ss.length==1&&im.length<=1;let h='<div class="pairs">';for(let i=0;i<n;i++){const x=ss[i];h+=`<div class="pair">${im[i]?`<img class="pic" data-img="${esc(im[i])}" alt="">`:''}${x?`<div class="psent">${ss.length>1?`<b class="lqn">${i+1}.</b> `:''}${bold(x.s,word)}${x.t?`<div class="str"${one&&i==0?' id="str"':''}>🇹🇷 ${esc(x.t)}</div>`:''}</div>`:''}</div>`}
+ return h+'</div>'+(one&&ss[0]&&ss[0].t?'':'<div id="str" hidden></div>')}
