@@ -11,8 +11,32 @@ function fuzzRange(ivl){if(ivl<2.5)return[ivl,ivl];let d=1;for(const[a,b,f]of[[2
 function fuzz(ivl){const[lo,hi]=fuzzRange(ivl);return lo+Math.floor(Math.random()*(hi-lo+1))}
 function hardDelay(dl,step){if(step>0)return dl[step];return dl.length>1?(dl[0]+dl[1])/2:Math.min(dl[0]*1.5,dl[0]+1440)}
 
+// FSRS-4.5 (Anki'deki varsayılan parametreler)
+const FW=[0.4872,1.4003,3.7145,13.8206,5.1618,1.2298,0.8975,0.031,1.6474,0.1367,1.0461,2.1072,0.0793,0.3246,1.587,0.2272,2.8755],FDEC=-0.5,FFAC=19/81;
+const clampD=d=>Math.min(10,Math.max(1,d)),D0=g=>clampD(FW[4]-(g-3)*FW[5]);
+const retr=(t,S)=>Math.pow(1+FFAC*t/S,FDEC);
+const nextD=(d,g)=>clampD(FW[7]*D0(4)+(1-FW[7])*(d-FW[6]*(g-3)));
+const recallS=(d,S,R,g)=>S*(Math.exp(FW[8])*(11-d)*Math.pow(S,-FW[9])*(Math.exp(FW[10]*(1-R))-1)*(g===2?FW[15]:1)*(g===4?FW[16]:1)+1);
+const forgetS=(d,S,R)=>FW[11]*Math.pow(d,-FW[12])*(Math.pow(S+1,FW[13])-1)*Math.exp(FW[14]*(1-R));
+function fsrsIvl(S){const c=conf(),r=c.dr||0.9;return Math.min(c.rev.maxIvl,Math.max(1,Math.round(S/FFAC*(Math.pow(r,1/FDEC)-1))))}
+function fsrsMigrate(s){if(s.t!==0&&s.stab==null){s.stab=Math.max(0.5,s.ivl||1);s.diff=clampD(1+(3000-(s.fac||2500))/200);if(!s.lr)s.lr=s.t===2?s.due-(s.ivl||1)*DAY:Date.now()}}
+function fsrsInfo(s){if(s.stab==null||s.t===0)return'';const t=Math.max(0,(dayStart()-dayStart(s.lr||Date.now()))/DAY);return`Kararlılık ${s.stab.toFixed(1)}g · Zorluk ${s.diff.toFixed(1)}/10 · Hatırlama %${Math.round(100*retr(t,s.stab))}`}
+function nextScF(s0,ease,now,fz){const c=conf(),s={...s0},G=ease;s.reps=(s.reps||0)+1;fsrsMigrate(s);const fzI=x=>fz?Math.min(c.rev.maxIvl,fuzz(x)):x;
+ const learn=(dl,grad)=>{if(!dl.length)return grad();
+  if(G===1){s.step=0;s.due=now+dl[0]*MIN}else if(G===2){s.step=Math.min(s.step||0,dl.length-1);s.due=now+hardDelay(dl,s.step)*MIN}
+  else if(G===3&&(s.step||0)+1<dl.length){s.step=(s.step||0)+1;s.due=now+dl[s.step]*MIN}else grad()};
+ if(s.t===0||s.t===1){if(s.t===0){s.t=1;s.step=0;s.stab=FW[G-1];s.diff=D0(G)}
+  learn(c.new.delays,()=>{if(G===4)s.stab=Math.max(s.stab,FW[3]);s.t=2;s.ivl=fzI(fsrsIvl(s.stab));s.due=dayStart(now)+s.ivl*DAY;s.step=0;s.lr=now})}
+ else if(s.t===3)learn(c.lapse.delays,()=>{s.t=2;s.ivl=fzI(fsrsIvl(s.stab)+(G===4?1:0));s.due=dayStart(now)+s.ivl*DAY;s.step=0;s.lr=now});
+ else{const t=Math.max(0,(dayStart(now)-dayStart(s.lr))/DAY),R=retr(t,s.stab),d=s.diff;
+  if(G===1){s.lapses=(s.lapses||0)+1;s.stab=Math.min(s.stab,forgetS(d,s.stab,R));s.diff=nextD(d,1);s.ivl=fsrsIvl(s.stab);s.lr=now;
+   if(c.lapse.delays.length){s.t=3;s.step=0;s.due=now+c.lapse.delays[0]*MIN}else s.due=dayStart(now)+s.ivl*DAY}
+  else{const S=[0,0,recallS(d,s.stab,R,2),recallS(d,s.stab,R,3),recallS(d,s.stab,R,4)];let ih=fsrsIvl(S[2]),ig=fsrsIvl(S[3]),ie=fsrsIvl(S[4]);ih=Math.min(ih,ig);ig=Math.max(ig,ih+1);ie=Math.max(ie,ig+1);
+   s.stab=S[G];s.diff=nextD(d,G);s.ivl=fzI([0,0,ih,ig,ie][G]);s.due=dayStart(now)+s.ivl*DAY;s.lr=now}}
+ return s}
+
 // ease: 1 Tekrar, 2 Zor, 3 İyi, 4 Kolay
-function nextSc(s0,ease,now,fz){const c=conf(),s={...s0};s.reps=(s.reps||0)+1;
+function nextSc(s0,ease,now,fz){if(conf().fsrs)return nextScF(s0,ease,now,fz);const c=conf(),s={...s0};s.reps=(s.reps||0)+1;
  const learn=(dl,grad)=>{if(!dl.length)return grad();
   if(ease===1){s.step=0;s.due=now+dl[0]*MIN}
   else if(ease===2){s.step=Math.min(s.step||0,dl.length-1);s.due=now+hardDelay(dl,s.step)*MIN}
@@ -32,6 +56,7 @@ function nextSc(s0,ease,now,fz){const c=conf(),s={...s0};s.reps=(s.reps||0)+1;
    let iv=[0,0,hard,good,easy][ease];if(fz)iv=cap(fuzz(iv));
    if(ease===2)s.fac=Math.max(1300,s.fac-150);if(ease===4)s.fac+=150;
    s.ivl=iv;s.due=dayStart(now)+iv*DAY}}
+ if(s.t===2&&s0.t!==2||s0.t===2)s.lr=now;
  return s}
 
 function fmtIvl(ms){const m=ms/MIN;if(m<60)return'<'+Math.max(1,Math.round(m))+'dk';if(m<1440)return Math.round(m/60)+'sa';const d=Math.round(ms/DAY);if(d<30)return d+'g';if(d<365)return(d/30).toFixed(1).replace('.0','')+'ay';return(d/365).toFixed(1).replace('.0','')+'y'}
@@ -90,14 +115,15 @@ let rv=null;
 function needReimport(){return!Object.keys(D.models||{}).length&&Object.values(D.words).some(w=>w.img&&!w.note)}
 const reimportMsg='<div class="box">📥 Kartların Anki şablonunla birebir görünmesi için .apkg desteni <b>➕ Ekle</b> ekranından bir kez daha yükle. İlerlemen korunur.</div>';
 function revScreen(){const v=$('#v');document.body.classList.remove('reviewing');rv=null;const c=conf();
- v.innerHTML=`<div class="hero"><h2>🔁 Desteler</h2>Anki ile aynı tekrar kuralları<br><small>Desteye dokun: Anki tekrarı · 🎯: Kart, Eşleştir, Test, Yaz</small></div>${needReimport()?reimportMsg:''}<div class="row"><button class="brb" onclick="tab='browse';draw()">🔎 Kart tarayıcısı</button><button class="brb" onclick="tab='astats';draw()">📈 İstatistikler</button></div><div class="decks">${deckList().map(d=>{const k=counts(d),dep=d.split('::').length-1;return`<div class="deckrow"><button class="deck" style="padding-left:${12+dep*18}px" onclick="startRev('${encodeURIComponent(d)}')"><span>${esc(d.split('::').pop())}</span><b class="cn">${k.n}</b><b class="cl">${k.l}</b><b class="cr">${k.r}</b></button><button class="st" title="Çalış" onclick="studyDeckOpen('${encodeURIComponent(d)}')">🎯</button></div>`}).join('')||'<div class="box">Henüz kart yok. Anki destesi yükle ya da derste kelime işaretle.</div>'}</div>
+ v.innerHTML=`<div class="hero"><h2>🔁 Desteler</h2>Anki ile aynı tekrar kuralları · ${c.fsrs?'FSRS':'SM-2'}<br><small>Desteye dokun: Anki tekrarı · 🎯: Kart, Eşleştir, Test, Yaz</small></div>${needReimport()?reimportMsg:''}<div class="row"><button class="brb" onclick="tab='browse';draw()">🔎 Kart tarayıcısı</button><button class="brb" onclick="tab='astats';draw()">📈 İstatistikler</button></div><div class="decks">${deckList().map(d=>{const k=counts(d),dep=d.split('::').length-1;return`<div class="deckrow"><button class="deck" style="padding-left:${12+dep*18}px" onclick="startRev('${encodeURIComponent(d)}')"><span>${esc(d.split('::').pop())}</span><b class="cn">${k.n}</b><b class="cl">${k.l}</b><b class="cr">${k.r}</b></button><button class="st" title="Çalış" onclick="studyDeckOpen('${encodeURIComponent(d)}')">🎯</button></div>`}).join('')||'<div class="box">Henüz kart yok. Anki destesi yükle ya da derste kelime işaretle.</div>'}</div>
  <details class="box"><summary>⚙️ Deste ayarları</summary>
  <label>Günlük yeni kart<input id="c1" type="number" value="${c.new.perDay}"></label><label>Günlük tekrar<input id="c2" type="number" value="${c.rev.perDay}"></label>
  <label>Öğrenme adımları (dk)<input id="c3" value="${c.new.delays.join(' ')}"></label><label>Mezuniyet aralığı (gün)<input id="c4" type="number" value="${c.new.ints[0]}"></label><label>Kolay aralığı (gün)<input id="c5" type="number" value="${c.new.ints[1]}"></label>
  <label>Yeniden öğrenme adımları (dk)<input id="c6" value="${c.lapse.delays.join(' ')}"></label><label>Başlangıç kolaylığı (%)<input id="c7" type="number" value="${c.new.initialFactor/10}"></label>
+ <label class="auto"><input type="checkbox" id="c8" ${c.fsrs?'checked':''}> FSRS algoritmasını kullan</label><label>İstenen hatırlama oranı (%) <small>FSRS için; yükseldikçe tekrar sıklaşır</small><input id="c9" type="number" min="70" max="97" value="${Math.round((c.dr||0.9)*100)}"></label>
  <button onclick="saveConf()">Kaydet</button></details>`}
 function saveConf(){const c=conf(),num=(id,d)=>{const x=+$('#'+id).value;return x>0?x:d},steps=id=>$('#'+id).value.split(/[\s,]+/).map(Number).filter(x=>x>0);
- c.new.perDay=num('c1',20);c.rev.perDay=num('c2',200);c.new.delays=steps('c3');c.new.ints=[num('c4',1),num('c5',4),0];c.lapse.delays=steps('c6');c.new.initialFactor=num('c7',250)*10;save();revScreen()}
+ c.new.perDay=num('c1',20);c.rev.perDay=num('c2',200);c.new.delays=steps('c3');c.new.ints=[num('c4',1),num('c5',4),0];c.lapse.delays=steps('c6');c.new.initialFactor=num('c7',250)*10;c.fsrs=$('#c8').checked;c.dr=Math.min(.97,Math.max(.7,num('c9',90)/100));save();revScreen()}
 function startRev(d){rv={deck:decodeURIComponent(d),ans:false,undo:null};document.body.classList.add('reviewing');revShow()}
 function revShow(){const v=$('#v'),k=counts(rv.deck),cur=nextCard(rv.deck);
  const top=`<div class="rtop"><button onclick="revScreen()">←</button><span class="rdn">${esc(rv.deck.split('::').pop())}</span><b class="cn">${k.n}</b><b class="cl">${k.l}</b><b class="cr">${k.r}</b>${rv.undo?'<button title="Geri al" onclick="revUndo()">↶</button>':''}${cur?'<button title="Düzenle" onclick="openEditor(rv.k,()=>revShow())">✏️</button><button title="Diğer" onclick="revMenu()">⋯</button>':''}</div>`;
@@ -126,7 +152,7 @@ function closeSheet(){const m=document.querySelector('.rmenu2');if(m)m.remove()}
 function revMenu(){closeSheet();const w=D.words[rv.k],m=document.createElement('div');m.className='rmenu2';
  m.innerHTML=`<div class="mbg" onclick="closeSheet()"></div><div class="msh"><b>Bayrak</b><div class="flags">${FLAGS.slice(1).map(([n,c],i)=>`<button title="${n}" class="${w.flag===i+1?'on':''}" style="background:${c}" onclick="revAct('flag',${i+1})">${w.flag===i+1?'✓':''}</button>`).join('')}</div>
  <button onclick="revAct('mark')">⭐ ${/(^|\s)marked(\s|$)/.test(w.tags||'')?'İşareti kaldır':'İşaretle'}</button><button onclick="revAct('bury')">🪦 Göm (yarına kadar gizle)</button><button onclick="revAct('susp')">⏸ Askıya al</button><button onclick="closeSheet();openEditor(rv.k,()=>revShow())">✏️ Düzenle</button>
- <small>${esc(w.tags||'etiket yok')} · ${sc(w).lapses||0} kez unutuldu · ${sc(w).reps||0} tekrar</small><button onclick="closeSheet()">Kapat</button></div>`;document.body.append(m)}
+ <small>${esc(w.tags||'etiket yok')} · ${sc(w).lapses||0} kez unutuldu · ${sc(w).reps||0} tekrar${conf().fsrs&&fsrsInfo(sc(w))?'<br>'+fsrsInfo(sc(w)):''}</small><button onclick="closeSheet()">Kapat</button></div>`;document.body.append(m)}
 
 // Anki dosyasından not türü, ayarlar ve zamanlama
 function ankiMeta(db,l){const col=db.exec('select models,dconf,decks,crt from col')[0].values[0],models=JSON.parse(col[0]),dconf=JSON.parse(col[1]),decks=JSON.parse(col[2]),crt=col[3]*1000;
