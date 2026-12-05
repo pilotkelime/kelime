@@ -11,29 +11,38 @@ function fuzzRange(ivl){if(ivl<2.5)return[ivl,ivl];let d=1;for(const[a,b,f]of[[2
 function fuzz(ivl){const[lo,hi]=fuzzRange(ivl);return lo+Math.floor(Math.random()*(hi-lo+1))}
 function hardDelay(dl,step){if(step>0)return dl[step];return dl.length>1?(dl[0]+dl[1])/2:Math.min(dl[0]*1.5,dl[0]+1440)}
 
-// FSRS-4.5 (Anki'deki varsayılan parametreler)
-const FW=[0.4872,1.4003,3.7145,13.8206,5.1618,1.2298,0.8975,0.031,1.6474,0.1367,1.0461,2.1072,0.0793,0.3246,1.587,0.2272,2.8755],FDEC=-0.5,FFAC=19/81;
-const clampD=d=>Math.min(10,Math.max(1,d)),D0=g=>clampD(FW[4]-(g-3)*FW[5]);
-const retr=(t,S)=>Math.pow(1+FFAC*t/S,FDEC);
-const nextD=(d,g)=>clampD(FW[7]*D0(4)+(1-FW[7])*(d-FW[6]*(g-3)));
-const recallS=(d,S,R,g)=>S*(Math.exp(FW[8])*(11-d)*Math.pow(S,-FW[9])*(Math.exp(FW[10]*(1-R))-1)*(g===2?FW[15]:1)*(g===4?FW[16]:1)+1);
-const forgetS=(d,S,R)=>FW[11]*Math.pow(d,-FW[12])*(Math.pow(S+1,FW[13])-1)*Math.exp(FW[14]*(1-R));
-function fsrsIvl(S){const c=conf(),r=c.dr||0.9;return Math.min(c.rev.maxIvl,Math.max(1,Math.round(S/FFAC*(Math.pow(r,1/FDEC)-1))))}
+// FSRS-6 (Anki 25.x ile aynı formüller). Parametreler Anki'deki deste ön ayarından (İngilizce Tümü 25).
+const FW6=[0.212,1.2931,2.3065,8.2956,6.4133,0.8334,3.0194,0.001,1.8722,0.1666,0.796,1.4835,0.0614,0.2629,1.6483,0.6014,1.8729,0.5425,0.0912,0.0658,0.1542];
+const FW_EN=[1.0335,6.3036,11.2437,40.4392,6.4133,0.8334,3.0194,0.0010,1.8722,0.1666,0.7960,1.4835,0.0614,0.2629,1.6483,0.6014,1.8729,0.5425,0.0912,0.0658,0.1542];
+let W=FW6;
+function fwFor(w){const c=conf();if(w&&/^Almanca/.test(w.deck||''))return c.fwDe&&c.fwDe.length===21?c.fwDe:FW6;if(w&&!/^Almanca/.test(w.deck||'')&&c.fw&&c.fw.length===21)return c.fw;return(c.fw&&c.fw.length===21)?c.fw:FW6}
+const FDEC=()=>-W[20],FFAC=()=>Math.pow(0.9,1/FDEC())-1;
+const clampD=d=>Math.min(10,Math.max(1,d)),D0=g=>clampD(W[4]-Math.exp(W[5]*(g-1))+1);
+const retr=(t,S)=>Math.pow(1+FFAC()*t/S,FDEC());
+const nextD=(d,g)=>{const dp=d+(-W[6]*(g-3))*(10-d)/9;return clampD(W[7]*D0(4)+(1-W[7])*dp)};
+const recallS=(d,S,R,g)=>S*(1+Math.exp(W[8])*(11-d)*Math.pow(S,-W[9])*(Math.exp(W[10]*(1-R))-1)*(g===2?W[15]:1)*(g===4?W[16]:1));
+const forgetS=(d,S,R)=>Math.min(W[11]*Math.pow(d,-W[12])*(Math.pow(S+1,W[13])-1)*Math.exp(W[14]*(1-R)),S/Math.exp(W[17]*W[18]));
+const shortS=(S,g)=>{let inc=Math.exp(W[17]*(g-3+W[18]))*Math.pow(S,-W[19]);if(g>=3)inc=Math.max(inc,1);return S*inc};
+function fsrsIvl(S){const c=conf(),r=c.dr||0.9;return Math.min(c.rev.maxIvl,Math.max(1,Math.round(S/FFAC()*(Math.pow(r,1/FDEC())-1))))}
 function fsrsMigrate(s){if(s.t!==0&&s.stab==null){s.stab=Math.max(0.5,s.ivl||1);s.diff=clampD(1+(3000-(s.fac||2500))/200);if(!s.lr)s.lr=s.t===2?s.due-(s.ivl||1)*DAY:Date.now()}}
 function fsrsInfo(s){if(s.stab==null||s.t===0)return'';const t=Math.max(0,(dayStart()-dayStart(s.lr||Date.now()))/DAY);return`Kararlılık ${s.stab.toFixed(1)}g · Zorluk ${s.diff.toFixed(1)}/10 · Hatırlama %${Math.round(100*retr(t,s.stab))}`}
-function nextScF(s0,ease,now,fz){const c=conf(),s={...s0},G=ease;s.reps=(s.reps||0)+1;fsrsMigrate(s);const fzI=x=>fz?Math.min(c.rev.maxIvl,fuzz(x)):x;
+function nextScF(s0,ease,now,fz){const c=conf(),s={...s0},G=ease;W=fwFor(typeof rv!=='undefined'&&rv&&rv.k?D.words[rv.k]:null);s.reps=(s.reps||0)+1;fsrsMigrate(s);const fzI=x=>fz?Math.min(c.rev.maxIvl,fuzz(x)):x;
  const learn=(dl,grad)=>{if(!dl.length)return grad();
   if(G===1){s.step=0;s.due=now+dl[0]*MIN}else if(G===2){s.step=Math.min(s.step||0,dl.length-1);s.due=now+hardDelay(dl,s.step)*MIN}
   else if(G===3&&(s.step||0)+1<dl.length){s.step=(s.step||0)+1;s.due=now+dl[s.step]*MIN}else grad()};
- if(s.t===0||s.t===1){if(s.t===0){s.t=1;s.step=0;s.stab=FW[G-1];s.diff=D0(G)}
-  learn(c.new.delays,()=>{if(G===4)s.stab=Math.max(s.stab,FW[3]);s.t=2;s.ivl=fzI(fsrsIvl(s.stab));s.due=dayStart(now)+s.ivl*DAY;s.step=0;s.lr=now})}
- else if(s.t===3)learn(c.lapse.delays,()=>{s.t=2;s.ivl=fzI(fsrsIvl(s.stab)+(G===4?1:0));s.due=dayStart(now)+s.ivl*DAY;s.step=0;s.lr=now});
+ const grad=()=>{s.t=2;s.ivl=fzI(fsrsIvl(s.stab));s.due=dayStart(now)+s.ivl*DAY;s.step=0;s.lr=now};
+ if(s.t===0){s.t=1;s.step=0;s.stab=W[G-1];s.diff=D0(G);s.lr=now;learn(c.new.delays,grad)}
+ else if(s.t===1||s.t===3){s.stab=shortS(s.stab,G);s.diff=nextD(s.diff,G);s.lr=now;learn(s.t===1?c.new.delays:c.lapse.delays,grad)}
  else{const t=Math.max(0,(dayStart(now)-dayStart(s.lr))/DAY),R=retr(t,s.stab),d=s.diff;
-  if(G===1){s.lapses=(s.lapses||0)+1;s.stab=Math.min(s.stab,forgetS(d,s.stab,R));s.diff=nextD(d,1);s.ivl=fsrsIvl(s.stab);s.lr=now;
+  if(t<1){s.stab=shortS(s.stab,G);s.diff=nextD(d,G);if(G===1){s.lapses=(s.lapses||0)+1;if(c.lapse.delays.length){s.t=3;s.step=0;s.due=now+c.lapse.delays[0]*MIN;s.lr=now;return s}}s.ivl=fzI(fsrsIvl(s.stab));s.due=dayStart(now)+s.ivl*DAY;s.lr=now;return s}
+  if(G===1){s.lapses=(s.lapses||0)+1;s.stab=forgetS(d,s.stab,R);s.diff=nextD(d,1);s.ivl=fsrsIvl(s.stab);s.lr=now;
    if(c.lapse.delays.length){s.t=3;s.step=0;s.due=now+c.lapse.delays[0]*MIN}else s.due=dayStart(now)+s.ivl*DAY}
   else{const S=[0,0,recallS(d,s.stab,R,2),recallS(d,s.stab,R,3),recallS(d,s.stab,R,4)];let ih=fsrsIvl(S[2]),ig=fsrsIvl(S[3]),ie=fsrsIvl(S[4]);ih=Math.min(ih,ig);ig=Math.max(ig,ih+1);ie=Math.max(ie,ig+1);
    s.stab=S[G];s.diff=nextD(d,G);s.ivl=fzI([0,0,ih,ig,ie][G]);s.due=dayStart(now)+s.ivl*DAY;s.lr=now}}
  return s}
+// Anki'deki ayarlar (5.12.2026, AnkiDroid/Anki "İngilizce Tümü 25" ön ayarı)
+const ANKI_PRESET={fsrs:true,dr:0.9,newPerDay:25,revPerDay:1200,learn:[1,10],relearn:[10],leech:8,leechAction:1,maxIvl:36500,revRandom:true};
+function applyAnkiPreset(){const c=conf(),p=ANKI_PRESET;c.fsrs=p.fsrs;c.dr=p.dr;c.new.perDay=p.newPerDay;c.rev.perDay=p.revPerDay;c.new.delays=p.learn.slice();c.lapse.delays=p.relearn.slice();c.lapse.leechFails=p.leech;c.lapse.leechAction=p.leechAction;c.rev.maxIvl=p.maxIvl;c.revRandom=p.revRandom;c.fw=FW_EN.slice();c.fwDe=null;c.preset='Anki: İngilizce Tümü 25'}
 
 // ease: 1 Tekrar, 2 Zor, 3 İyi, 4 Kolay
 function nextSc(s0,ease,now,fz){if(conf().fsrs)return nextScF(s0,ease,now,fz);const c=conf(),s={...s0};s.reps=(s.reps||0)+1;
@@ -74,13 +83,14 @@ function cards(deck){const bd=dayStart();return Object.entries(D.words).filter((
 function counts(deck){const now=Date.now(),c=conf(),t=today(),eod=dayStart(now)+DAY,cs=cards(deck);
  return{n:Math.max(0,Math.min(cs.filter(x=>x[2].t===0).length,c.new.perDay-t.n)),l:cs.filter(x=>(x[2].t===1||x[2].t===3)&&x[2].due<eod).length,r:Math.max(0,Math.min(cs.filter(x=>x[2].t===2&&x[2].due<eod).length,c.rev.perDay-t.r))}}
 function nextCard(deck){const now=Date.now(),c=conf(),t=today(),eod=dayStart(now)+DAY,cs=cards(deck),by=(a,b)=>a[2].due-b[2].due;
- const lrn=cs.filter(x=>x[2].t===1||x[2].t===3).sort(by),rev=cs.filter(x=>x[2].t===2&&x[2].due<eod).sort(by),nw=cs.filter(x=>x[2].t===0).sort((a,b)=>(a[2].pos||0)-(b[2].pos||0));
+ const lrn=cs.filter(x=>x[2].t===1||x[2].t===3).sort(by),rev=cs.filter(x=>x[2].t===2&&x[2].due<eod).sort(c.revRandom?((a,b)=>hsh(a[0]+t.k)-hsh(b[0]+t.k)):by),nw=cs.filter(x=>x[2].t===0).sort((a,b)=>(a[2].pos||0)-(b[2].pos||0));
  const revLeft=Math.min(rev.length,c.rev.perDay-t.r),newLeft=Math.min(nw.length,c.new.perDay-t.n);
  if(lrn.length&&lrn[0][2].due<=now)return lrn[0];
  if(revLeft>0&&newLeft>0)return newLeft*(t.r+1)>revLeft*(t.n+1)?nw[0]:rev[0];
  if(revLeft>0)return rev[0];if(newLeft>0)return nw[0];
  if(lrn.length&&lrn[0][2].due<=now+c.learnAhead*MIN)return lrn[0];
  return null}
+function hsh(x){let h=2166136261;for(let i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function nextLearnAt(deck){const l=cards(deck).filter(x=>x[2].t===1||x[2].t===3).sort((a,b)=>a[2].due-b[2].due);return l.length&&l[0][2].due<dayStart()+DAY?l[0][2].due:0}
 function deckList(){const names=new Set();for(const w of Object.values(D.words))if(isCard(w)){const p=(w.deck||'Kendi kelimelerim').split('::');for(let i=1;i<=p.length;i++)names.add(p.slice(0,i).join('::'))}return[...names].sort((a,b)=>a.localeCompare(b,'tr'))}
 
@@ -135,7 +145,7 @@ let rv=null;
 function needReimport(){return!Object.keys(D.models||{}).length&&Object.values(D.words).some(w=>w.img&&!w.note)}
 const reimportMsg='<div class="box">📥 Kartların Anki şablonunla birebir görünmesi için .apkg desteni <b>➕ Ekle</b> ekranından bir kez daha yükle. İlerlemen korunur.</div>';
 function revScreen(){const v=$('#v');document.body.classList.remove('reviewing');rv=null;const c=conf();
- v.innerHTML=`<div class="hero"><h2>🔁 Desteler</h2>Anki ile aynı tekrar kuralları · ${c.fsrs?'FSRS':'SM-2'}<br><small>Desteye dokun: Anki tekrarı · 🎯: Kart, Eşleştir, Test, Yaz</small></div>${needReimport()?reimportMsg:''}<div class="row"><button class="brb" onclick="tab='browse';draw()">🔎 Kart tarayıcısı</button><button class="brb" onclick="tab='astats';draw()">📈 İstatistikler</button></div><button class="brb" onclick="tab='export';draw()">📤 Anki'ye aktar (.apkg)</button><div class="decks">${deckList().map(d=>{const k=counts(d),dep=d.split('::').length-1;return`<div class="deckrow"><button class="deck" style="padding-left:${12+dep*18}px" onclick="startRev('${encodeURIComponent(d)}')"><span>${esc(d.split('::').pop())}</span><b class="cn">${k.n}</b><b class="cl">${k.l}</b><b class="cr">${k.r}</b></button><button class="st" title="Çalış" onclick="studyDeckOpen('${encodeURIComponent(d)}')">🎯</button></div>`}).join('')||'<div class="box">Henüz kart yok. Anki destesi yükle ya da derste kelime işaretle.</div>'}</div>
+ v.innerHTML=`<div class="hero"><h2>🔁 Desteler</h2>Anki ile aynı tekrar kuralları · ${c.fsrs?'FSRS-6 · %'+Math.round((c.dr||.9)*100):'SM-2'}${c.preset?' · '+esc(c.preset):''}<br><small>Yeni ${c.new.perDay}/gün · Tekrar ${c.rev.perDay}/gün · Adımlar ${c.new.delays.join(' ')} dk · Yeniden öğrenme ${c.lapse.delays.join(' ')} dk${c.revRandom?' · Tekrar sırası rastgele':''}</small><br><small>Desteye dokun: Anki tekrarı · 🎯: Kart, Eşleştir, Test, Yaz</small></div>${needReimport()?reimportMsg:''}<div class="row"><button class="brb" onclick="tab='browse';draw()">🔎 Kart tarayıcısı</button><button class="brb" onclick="tab='astats';draw()">📈 İstatistikler</button></div><button class="brb" onclick="tab='export';draw()">📤 Anki'ye aktar (.apkg)</button><div class="decks">${deckList().map(d=>{const k=counts(d),dep=d.split('::').length-1;return`<div class="deckrow"><button class="deck" style="padding-left:${12+dep*18}px" onclick="startRev('${encodeURIComponent(d)}')"><span>${esc(d.split('::').pop())}</span><b class="cn">${k.n}</b><b class="cl">${k.l}</b><b class="cr">${k.r}</b></button><button class="st" title="Çalış" onclick="studyDeckOpen('${encodeURIComponent(d)}')">🎯</button></div>`}).join('')||'<div class="box">Henüz kart yok. Anki destesi yükle ya da derste kelime işaretle.</div>'}</div>
  <details class="box"><summary>⚙️ Deste ayarları</summary>
  <label>Günlük yeni kart<input id="c1" type="number" value="${c.new.perDay}"></label><label>Günlük tekrar<input id="c2" type="number" value="${c.rev.perDay}"></label>
  <label>Öğrenme adımları (dk)<input id="c3" value="${c.new.delays.join(' ')}"></label><label>Mezuniyet aralığı (gün)<input id="c4" type="number" value="${c.new.ints[0]}"></label><label>Kolay aralığı (gün)<input id="c5" type="number" value="${c.new.ints[1]}"></label>
