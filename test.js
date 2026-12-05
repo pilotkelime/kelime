@@ -9,11 +9,11 @@ function testPlay(p,all){all=all.filter(w=>firstMean(w));if(all.length<4){p.inne
    o.n=Math.max(1,Math.min(all.length,+$('#tn').value||10));o.types=Object.fromEntries(Object.keys(TT).map(k=>[k,types.includes(k)]));save();q.qs=makeTest(all,o.n,types);q.ans={};q.phase='run';draw();scrollTo(0,0)};return}
  if(q.phase==='run'){let html='',no=0;const grp=t=>q.qs.filter(x=>x.t===t);
   for(const t of Object.keys(TT)){const qs=grp(t);if(!qs.length)continue;html+=`<h3 class="tsec">${TT[t]} <small>${qs.length} soru</small></h3>`;
-   if(t==='mt'){const m=qs[0];html+=`<div class="box tq"><div class="mtl">${m.opts.map((o,i)=>`<div><b>${'ABCDE'[i]}</b> ${esc(firstMean(o))}</div>`).join('')}</div>${m.items.map((w,i)=>`<div class="mtr"><span>${++no}. <b>${esc(w.w)}</b></span><select data-q="mt" data-i="${i}"><option value="">–</option>${m.opts.map((o,j)=>`<option value="${j}" ${q.ans['mt'+i]==j?'selected':''}>${'ABCDE'[j]}</option>`).join('')}</select></div>`).join('')}</div>`;continue}
+   if(t==='mt'){const m=qs[0];html+=`<div class="box tq"><div class="mtl">${m.opts.map((o,i)=>`<div><b>${'ABCDE'[i]}</b> ${esc(defOf(o))}</div>`).join('')}</div>${m.items.map((w,i)=>`<div class="mtr"><span>${++no}. <b>${esc(w.w)}</b></span><select data-q="mt" data-i="${i}"><option value="">–</option>${m.opts.map((o,j)=>`<option value="${j}" ${q.ans['mt'+i]==j?'selected':''}>${'ABCDE'[j]}</option>`).join('')}</select></div>`).join('')}</div>`;continue}
    for(const x of qs){const id=x.id;no++;
-    if(t==='tf')html+=`<div class="box tq"><small>${no}.</small><h3>${esc(x.w.w)}</h3><div class="tfm">${esc(firstMean(x.shown))}</div><div class="row">${['Doğru','Yanlış'].map((n,i)=>`<button class="tb ${q.ans[id]===i?'on':''}" data-q="${id}" data-v="${i}">${n}</button>`).join('')}</div></div>`;
-    if(t==='mc')html+=`<div class="box tq"><small>${no}.</small><h3>${esc(x.w.w)}</h3><div class="opts">${x.opts.map((o,i)=>`<button class="opt tb ${q.ans[id]===i?'on':''}" data-q="${id}" data-v="${i}">${esc(firstMean(o))}</button>`).join('')}</div></div>`;
-    if(t==='wr')html+=`<div class="box tq"><small>${no}.</small><h3>${esc(firstMean(x.w))}</h3>${x.w.en&&x.w.tr?`<small>🇬🇧 ${esc(x.w.en.split('\n')[0])}</small>`:''}<input class="ti" data-q="${id}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(q.ans[id]||'')}" placeholder="Kelimeyi yaz"></div>`}}
+    if(t==='tf')html+=`<div class="box tq"><small>${no}.</small><h3>${esc(x.w.w)}</h3><div class="tfm">${esc(defOf(x.shown))}</div><div class="row">${['Doğru','Yanlış'].map((n,i)=>`<button class="tb ${q.ans[id]===i?'on':''}" data-q="${id}" data-v="${i}">${n}</button>`).join('')}</div></div>`;
+    if(t==='mc'){const sd=sideFor('mc');html+=`<div class="box tq qbox"><small>${no}.</small>${promptHtml(x.w,sd,'')}<div class="opts">${x.opts.map((o,i)=>`<button class="opt tb ${q.ans[id]===i?'on':''}" data-q="${id}" data-v="${i}">${esc(answerText(o,sd))}</button>`).join('')}</div></div>`}
+    if(t==='wr')html+=`<div class="box tq qbox"><small>${no}.</small>${promptHtml(x.w,sideFor('wr'),'')}<input class="ti" data-q="${id}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(q.ans[id]||'')}" placeholder="${sideFor('wr')==='def'?'Anlamını yaz':'Kelimeyi yaz'}"></div>`}}
   const answered=Object.keys(q.ans).length;
   p.innerHTML=html+`<button class="known" id="tsend">Testi gönder</button><div id="tw"></div>`;
   p.querySelectorAll('.tb').forEach(b=>b.onclick=()=>{q.ans[b.dataset.q]=+b.dataset.v;b.parentNode.querySelectorAll('.tb').forEach(x=>x.classList.toggle('on',x===b))});
@@ -25,21 +25,21 @@ function testPlay(p,all){all=all.filter(w=>firstMean(w));if(all.length<4){p.inne
  const r=q.res,pc=Math.round(100*r.ok/r.total),msg=pc===100?'Mükemmel!':pc>=80?'Çok iyi!':pc>=50?'Fena değil, biraz daha çalış.':'Öğren modunda biraz çalışmaya ne dersin?';
  p.innerHTML=`<div class="hero fin"><h2>${pc}% · ${msg}</h2><div class="stats"><div><b>${r.ok}</b><small>doğru</small></div><div><b>${r.total-r.ok}</b><small>yanlış</small></div><div><b>${r.total}</b><small>soru</small></div></div></div>
  <div class="row"><button class="known" onclick="q={test:true,phase:'setup'};draw()">↺ Yeni test</button>${r.wrong.length?'<button onclick="wrongToLearn()">Yanlışları Öğren\'de çalış</button>':''}</div>
- <h3>Cevaplar</h3>${r.rows.map(x=>`<div class="box trow ${x.ok?'ok':'bad'}"><span>${x.ok?'✅':'❌'}</span><div><small>${TT[x.t]}</small><br><b>${esc(x.w.w)}</b> — ${esc(firstMean(x.w))}${x.ok?'':`<br><small>Senin cevabın: ${esc(x.given||'boş')}</small>`}</div></div>`).join('')}`}
+ <h3>Cevaplar</h3>${r.rows.map(x=>`<div class="box trow ${x.ok?'ok':'bad'}"><span>${x.ok?'✅':'❌'}</span><div><small>${TT[x.t]}</small><br>${starBtn(keyOf(x.w))}<b>${esc(x.w.w)}</b> — ${esc(defOf(x.w))}${x.ok?'':`<br><small>Senin cevabın: ${esc(x.given||'boş')}</small>`}</div></div>`).join('')}`}
 function makeTest(all,n,types){const pick=mix(all).slice(0,n),qs=[];let id=0,i=0;const other=w=>mix(all.filter(o=>o!==w&&firstMean(o)!==firstMean(w)));
  const mtN=types.includes('mt')?Math.min(5,Math.max(types.length===1?n:Math.round(n/types.length),pick.length>=3?3:0)):0,mtItems=mtN?pick.splice(0,Math.min(mtN,pick.length)):[],rest=types.filter(t=>t!=='mt');
  if(mtItems.length){const opts=mix([...mtItems]);qs.push({t:'mt',items:mtItems,opts})}
  if(!rest.length&&pick.length){const opts=mix(pick.splice(0,5));qs.push({t:'mt',items:opts,opts:mix([...opts])})}
  for(const w of pick){const t=rest[i++%rest.length];if(!t)break;const x={t,w,id:'q'+(id++)};
   if(t==='tf'){x.truth=Math.random()<.5;x.shown=x.truth?w:other(w)[0]||w;if(x.shown===w)x.truth=true}
-  if(t==='mc')x.opts=mix([w,...other(w).slice(0,3)]);qs.push(x)}
+  if(t==='mc')x.opts=mix([w,...(sideFor('mc')==='term'?mix(all.filter(o=>o!==w)):other(w)).slice(0,3)]);qs.push(x)}
  return qs.sort((a,b)=>Object.keys(TT).indexOf(a.t)-Object.keys(TT).indexOf(b.t))}
 function grade2(){const rows=[];for(const x of q.qs){
-  if(x.t==='mt'){x.items.forEach((w,i)=>{const a=q.ans['mt'+i],ok=a!=null&&x.opts[a]===w;rows.push({t:'mt',w,ok,given:a!=null?'ABCDE'[a]+': '+firstMean(x.opts[a]):''})});continue}
+  if(x.t==='mt'){x.items.forEach((w,i)=>{const a=q.ans['mt'+i],ok=a!=null&&x.opts[a]===w;rows.push({t:'mt',w,ok,given:a!=null?'ABCDE'[a]+': '+defOf(x.opts[a]):''})});continue}
   const a=q.ans[x.id];let ok=false,given='';
   if(x.t==='tf'){ok=a!=null&&(a===0)===x.truth;given=a==null?'':a===0?'Doğru':'Yanlış'}
-  if(x.t==='mc'){ok=a!=null&&x.opts[a]===x.w;given=a!=null?firstMean(x.opts[a]):''}
-  if(x.t==='wr'){given=a||'';ok=nrm(given)===nrm(x.w.w)}
+  if(x.t==='mc'){ok=a!=null&&x.opts[a]===x.w;given=a!=null?answerText(x.opts[a],sideFor('mc')):''}
+  if(x.t==='wr'){given=a||'';ok=checkTyped(given,x.w,sideFor('wr'))==='ok'}
   rows.push({t:x.t,w:x.w,ok,given})}
  const wrong=rows.filter(r=>!r.ok).map(r=>keyOf(r.w)).filter(Boolean);q.res={rows,ok:rows.filter(r=>r.ok).length,total:rows.length,wrong};
  D.testLog=D.testLog||[];D.testLog.push({t:Date.now(),id:lsId(),ok:q.res.ok,total:q.res.total});save()}

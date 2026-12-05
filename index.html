@@ -105,8 +105,11 @@ body.editing #nav{display:none}.pv .rtop button{font-size:15px}.pv .rtop button:
 .trow{display:flex;gap:10px;align-items:flex-start}.trow.ok{border-left:4px solid #30a46c}.trow.bad{border-left:4px solid #e5484d}
 .mhead{display:flex;justify-content:space-between;align-items:baseline;margin:6px 2px}.mhead b{font-size:26px;font-variant-numeric:tabular-nums}.mhead small{opacity:.7}
 .mgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.mt{min-height:86px;padding:6px;font-size:13.5px;line-height:1.25;overflow-wrap:break-word;hyphens:auto;transition:opacity .25s,transform .25s}
+.mt img{display:block;width:100%;height:78px;object-fit:cover;border-radius:8px}.mt:has(img){padding:3px}
 .mt.sel{border-color:var(--ac);background:#0f6b5522;font-weight:700}.mt.wrong{border-color:#e5484d;background:#e5484d22;animation:shake .3s}.mt.gone{opacity:0;transform:scale(.8);pointer-events:none}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.sob{margin:6px 0;padding:8px 12px}.sob summary{font-size:14px}.sob summary small{opacity:.65;margin-left:6px}.sorow{display:flex;gap:6px;align-items:center;margin:8px 0;flex-wrap:wrap}.sorow span{width:56px;font-size:13px;opacity:.7}.sorow button{flex:1;font-size:13px;padding:6px 4px}
+.star{border:0;background:none;font-size:24px;padding:2px 6px;flex:0 0 auto!important}.qbox{position:relative}.qbox .star{position:absolute;right:6px;top:6px}
 </style></head><body><main>
 <nav class="row" id="nav"></nav><div id="v"></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -121,6 +124,7 @@ body.editing #nav{display:none}.pv .rtop button{font-size:15px}.pv .rtop button:
 <script src="browser.js"></script>
 <script src="ankistats.js"></script>
 <script src="exporter.js"></script>
+<script src="study.js"></script>
 <script src="quiz.js"></script>
 <script src="test.js"></script>
 <script>
@@ -149,9 +153,9 @@ if(tab=='add'){v.innerHTML=`<h2>➕ Ders ekle</h2><label>Dil<select id="l" oncha
 <div class="box"><b>📄 Metin yapıştır</b><input id="n" placeholder="Ders adı"><textarea id="t" rows="8" placeholder="Metni yapıştır"></textarea><button onclick="addText()">Kaydet ve oku</button></div>
 <div class="box"><b>🃏 Anki destesi (.apkg)</b><input type="file" onchange="apkg(this)"><div id="am"></div></div>
 <details class="box"><summary>📋 Kelime listesi aktar</summary><p><small>Her satır: kelime, Türkçe, İngilizce, örnek. Sekme, noktalı virgül veya virgülle ayrılmış.</small></p><input type="file" accept=".csv,.txt,.tsv" onchange="readFile(this,'c')"><textarea id="c" rows="5" placeholder="crew;ekip;a team on an aircraft"></textarea><button onclick="imp()">Listeyi aktar</button><div id="m"></div></details>`}
-if(tab=='study'){if(mode=='read')mode='fc';v.innerHTML=`<div class="row"><button onclick="go('rev')">← Desteler</button><b style="flex:2;align-self:center">🎯 ${esc(studyDeck.split('::').pop())}</b></div><div class="row">${['learn','fc','match','test','write'].map(k=>`<button class="${mode==k?'on':''}" onclick="setMode('${k}')">${M[k]}</button>`).join('')}</div><div id="p"></div>`;play()}
+if(tab=='study'){if(mode=='read')mode='fc';v.innerHTML=`<div class="row"><button onclick="go('rev')">← Desteler</button><b style="flex:2;align-self:center">🎯 ${esc(studyDeck.split('::').pop())}</b></div><div class="row">${['learn','fc','match','test','write'].map(k=>`<button class="${mode==k?'on':''}" onclick="setMode('${k}')">${M[k]}</button>`).join('')}</div><div id="sob"></div><div id="p"></div>`;play()}
 if(tab=='lesson'){const x=D.texts[cur];if(!x){go('lib');return}
-v.innerHTML=lessonHead(x)+`<div class="row tabs">${Object.entries(M).map(([k,n])=>`<button class="${mode==k?'on':''}" onclick="setMode('${k}')">${n}</button>`).join('')}</div><div id="p"></div>`;
+v.innerHTML=lessonHead(x)+`<div class="row tabs">${Object.entries(M).map(([k,n])=>`<button class="${mode==k?'on':''}" onclick="setMode('${k}')">${n}</button>`).join('')}</div><div id="sob"></div><div id="p"></div>`;
 if(mode=='sent')sentMode(x);else if(mode!='read')play();else readPage(x)}
 if(tab=='rev'){if(rv)revShow();else revScreen()}
 if(tab=='bak'){v.innerHTML=backupScreen()}
@@ -165,15 +169,15 @@ const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)
 const mean=w=>[w.tr,w.en].filter(Boolean).join(' / ');
 function openL(i){cur=i;mode='read';q=null;tab='lesson';draw();scrollTo(0,0)}
 function setMode(m){if(typeof onlyKeys!=='undefined')onlyKeys=null;mode=m;q=null;draw()}
-function pool(){if(tab=='study')return cards(studyDeck).map(c=>c[1]).filter(w=>mean(w));const x=D.texts[cur],s=new Set(words(x).map(w=>x.l+':'+w.toLowerCase()));const nt=' '+norm(x.t).replace(/[^\p{L}\p{M}'-]+/gu,' ')+' ';Object.keys(D.words).forEach(k=>{if(k.startsWith(x.l+':')&&k.includes(' ')&&nt.includes(' '+norm(k.slice(x.l.length+1))+' '))s.add(k)});(x.keys||[]).forEach(k=>s.add(k));return[...s].map(k=>D.words[k]).filter(w=>w&&(w.s==1||w.s==2)&&mean(w))}
-function play(){if(mode=='learn')return learnPlay($('#p'),pool());if(mode=='test')return testPlay($('#p'),pool());if(mode=='match')return matchPlay($('#p'),pool());const p=$('#p'),all=pool(),need=mode=='test'||mode=='match'?2:1;
+function pool0(){if(tab=='study')return cards(studyDeck).map(c=>c[1]).filter(w=>mean(w));const x=D.texts[cur],s=new Set(words(x).map(w=>x.l+':'+w.toLowerCase()));const nt=' '+norm(x.t).replace(/[^\p{L}\p{M}'-]+/gu,' ')+' ';Object.keys(D.words).forEach(k=>{if(k.startsWith(x.l+':')&&k.includes(' ')&&nt.includes(' '+norm(k.slice(x.l.length+1))+' '))s.add(k)});(x.keys||[]).forEach(k=>s.add(k));return[...s].map(k=>D.words[k]).filter(w=>w&&(w.s==1||w.s==2)&&mean(w))}
+function play(){const sb=$('#sob');if(sb)sb.innerHTML=['learn','test','match','fc','write'].includes(mode)?soBar():'';if(mode=='learn')return learnPlay($('#p'),pool());if(mode=='test')return testPlay($('#p'),pool());if(mode=='match')return matchPlay($('#p'),pool());const p=$('#p'),all=pool(),need=mode=='test'||mode=='match'?2:1;
 if(all.length<need){p.innerHTML=`<div class="box">Bu mod için derste en az ${need} kelimeyi anlamıyla kaydet.</div>`;return}
 if(!q)q={list:mix(all),i:0,ok:0,flip:false};
 if(mode=='match'){if(!q.tiles){const s=q.list.slice(0,5);q.left=s.length;q.tiles=mix(s.flatMap((w,i)=>[{i,t:w.w},{i,t:mean(w)}]))}
 p.innerHTML=q.left?`<div class="grid">${q.tiles.map((t,n)=>`<button class="${t.done?'done':q.sel===n?'on':''}" onclick="pick(${n})">${esc(t.t)}</button>`).join('')}</div>`:end('Hepsi eşleşti');return}
 if(q.i>=q.list.length){p.innerHTML=end(mode=='fc'?'Kartlar bitti':q.ok+' / '+q.list.length+' doğru');return}
 const w=q.list[q.i],n=`<small>${q.i+1} / ${q.list.length}</small>`;
-if(mode=='fc'){p.innerHTML=(needReimport()?reimportMsg:'')+n+`<iframe id="cf" class="fcf" sandbox="allow-scripts" title="Kart"></iframe><div class="row"><button onclick="q.flip=!q.flip;draw()">${q.flip?'Ön yüz':'Cevabı göster'}</button><button onclick="openEditor(keyOf(q.list[q.i]))" title="Düzenle" style="flex:0 0 52px">✏️</button><button onclick="next()">Sonraki</button></div>`;sizeFc();showCard($('#cf'),w,q.flip)}
+if(mode=='fc'){p.innerHTML=(needReimport()?reimportMsg:'')+n+`<iframe id="cf" class="fcf" sandbox="allow-scripts" title="Kart"></iframe><div class="row"><button onclick="q.flip=!q.flip;draw()">${q.flip?'Ön yüz':'Cevabı göster'}</button>${starBtn(keyOf(q.list[q.i]))}<button onclick="openEditor(keyOf(q.list[q.i]))" title="Düzenle" style="flex:0 0 52px">✏️</button><button onclick="next()">Sonraki</button></div>`;sizeFc();showCard($('#cf'),w,q.flip)}
 if(mode=='test'){if(!q.opt)q.opt=mix([w,...mix(all.filter(o=>o!==w&&mean(o)!=mean(w))).slice(0,3)]);p.innerHTML=n+`<div class="box"><h2>${esc(w.w)}</h2></div>${q.opt.map((o,j)=>`<div class="row"><button onclick="ans(${j})">${esc(mean(o))}</button></div>`).join('')}<div id="f"></div>`}
 if(mode=='write')p.innerHTML=n+`<div class="box">${esc(mean(w))}</div><input id="a" autocapitalize="off" placeholder="Kelimeyi yaz"><button onclick="check()">Kontrol et</button><div id="f"></div>`}
 const end=m=>`<div class="box">${m}</div><button onclick="q=null;draw()">Yeniden</button>`;

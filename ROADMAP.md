@@ -41,8 +41,8 @@ Her adım bitince “✅ yapıldı, kontrol et” olarak işaretlenir.
 1. ✅ Öğren modu: 7’lik turlar, çoktan seçmeli → yazma, yanlışları tekrar sorma, Doğru saydır
 2. ✅ Test modu: ayarlar, doğru/yanlış + çoktan seçmeli + yazma + eşleştirme, sonuç ve cevaplar, yanlışları Öğren’de çalışma
 3. ✅ Eşleştir oyunu: 6 çift, süre, yanlışta +1 sn, ders/deste rekoru
-4. ⬜ Yönü seçme: kelime → anlam / anlam → kelime, resimden kelime
-5. ⬜ Yıldızlı kartlar ve sadece yıldızlıları çalışma
+4. ✅ Çalışma ayarları: cevap yönü (karışık/anlam/kelime), anlam dili (TR/EN/ikisi), resimleri göster, resimden sor
+5. ✅ Yıldızlı kartlar (Anki ‘marked’ etiketiyle ortak) ve yalnızca yıldızlıları çalışma
 
 ## Aşama 4 – Ek
 1. ⬜ Araba modu: eller serbest sesli tekrar
