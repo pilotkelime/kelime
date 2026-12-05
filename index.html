@@ -130,7 +130,7 @@ textarea.mean{font-size:20px;line-height:1.35;resize:none;overflow:hidden;min-he
 <nav class="row" id="nav"></nav><div id="v"><div class="box" style="text-align:center;margin-top:30vh">⏳ Kelime deposu yükleniyor…</div></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
-<script>const APPV=65</script>
+<script>const APPV=66</script>
 <script src="anki.js"></script>
 <script src="lingq.js"></script>
 <script src="backup.js"></script>
@@ -188,7 +188,7 @@ if(tab=='export')exportPanel();
 if(tab=='settings')settingsScreen(v);
 if(tab=='vid'){v.innerHTML=`<select id="l"><option value="en">İngilizce</option><option value="de">Almanca</option></select><input id="yt" placeholder="YouTube bağlantısı yapıştır"><button onclick="loadYT()">YouTube'u aç</button><label>veya video dosyası<input type="file" accept="video/*" onchange="loadV(this)"></label><div id="ytp"></div><label>SRT altyazı<input type="file" accept=".srt,.vtt" onchange="loadS(this)"></label><video id="vd" controls playsinline ontimeupdate="tick()"></video><div class="box" id="sub" onclick="subTap(event)">Altyazı burada görünür.</div>`;cue=null}
 if(tab=='add'){v.innerHTML=`<h2>➕ Ders ekle</h2><button class="brb" onclick="go('vid')">🎬 Video ile çalış (YouTube / dosya + altyazı)</button><label>Dil<select id="l" onchange="$('#csw').innerHTML=courseSelect(this.value)">${['en','de'].map(x=>`<option value="${x}" ${x==lang()?'selected':''}>${LNAME[x]}</option>`).join('')}</select></label><div id="csw">${courseSelect(lang())}</div>
-<div class="box"><b>📚 Dosyadan içe aktar</b><br><small>PDF, EPUB (e-kitap), Word (.docx), TXT veya SRT. Uzun metinler derslere bölünür.</small><input type="file" accept=".pdf,.epub,.docx,.txt,.srt,application/pdf,application/epub+zip" onchange="importFile(this)"><div id="im"></div></div>
+<div class="box"><b>📚 Dosyadan içe aktar</b><br><small>PDF, EPUB (e-kitap), Word (.docx), TXT, SRT ya da ders paketi (.json). Uzun metinler derslere bölünür.</small><input type="file" accept=".pdf,.epub,.docx,.txt,.srt,.json,application/pdf,application/epub+zip,application/json" onchange="importFile(this)"><div id="im"></div></div>
 <div class="box"><b>📄 Metin yapıştır</b><input id="n" placeholder="Ders adı"><textarea id="t" rows="8" placeholder="Metni yapıştır"></textarea><button onclick="addText()">Kaydet ve oku</button></div>
 <div class="box"><b>🃏 Anki destesi (.apkg) → kelime deposu</b><br><small>Kartlar resimleriyle depoya ve Anki tekrarına girer. Okurken dokunduğun kelime depoda varsa kartı açılır.</small><input type="file" onchange="apkg(this)"><label class="auto"><input type="checkbox" id="mkl"> Kart cümlelerinden okuma dersi de oluştur</label><div id="am"></div></div>
 <div class="box"><b>🟡 LingQ kelimeleri (.csv) → kelime deposu</b><br><small>LingQ'dan dışa aktardığın kelime listesi. Türkçe ve İngilizce anlamlar otomatik ayrılır (sıra karışık olsa da). Depoda resimli kartı olan kelimelere dokunulmaz; çekimli biçimleri (went, loved…) resimli köküne bağlanır.</small><input type="file" accept=".csv,.tsv,.txt,text/csv" onchange="lingqCsv(this)"><div id="lqm"></div></div>
@@ -237,7 +237,7 @@ const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('kelime-img',1);r.onu
 async function putImgs(list){list.forEach(([k,b])=>mem[k]=b);const db=await idb();await new Promise((ok,no)=>{const t=db.transaction('i','readwrite');list.forEach(([k,b])=>t.objectStore('i').put(b,k));t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)})}
 async function getImg(k){if(mem[k])return mem[k];const db=await idb();return new Promise(ok=>{const r=db.transaction('i').objectStore('i').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok()})}
 const urls={};
-function fill(){if(!document.querySelectorAll)return;document.querySelectorAll('img[data-img]:not([data-f])').forEach(async e=>{e.dataset.f=1;const k=e.dataset.img;try{if(!urls[k]){const b=await getImg(k);if(b)urls[k]=URL.createObjectURL(b)}}catch(x){}if(urls[k])e.src=urls[k];else e.remove()})}
+function fill(){if(!document.querySelectorAll)return;document.querySelectorAll('img[data-img]:not([data-f])').forEach(async e=>{e.dataset.f=1;const k=e.dataset.img;if(/^https?:/.test(k)){e.src=k;return}try{if(!urls[k]){const b=await getImg(k);if(b)urls[k]=URL.createObjectURL(b)}}catch(x){}if(urls[k])e.src=urls[k];else e.remove()})}
 const doc=s=>new DOMParser().parseFromString(s||'','text/html').body;
 const txt=e=>{e.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));e.querySelectorAll('div,p,li').forEach(b=>b.append('\n'));return e.textContent.replace(/[ \t\u00a0]+/g,' ').replace(/ ?\n ?/g,'\n').replace(/\n+/g,'\n').trim()};
 function parseNoteNamed(f,names,l){const get=(...ns)=>{for(const n of ns){const i=names.indexOf(n);if(i>=0)return f[i]||''}return null};
@@ -293,8 +293,8 @@ $('#sub').textContent='Video yüklendi. Altyazı için SRT dosyası seç.'}
 const sec=s=>s.trim().split(/\s/)[0].replace(',','.').split(':').reduce((a,b)=>a*60+ +b,0);
 function parseSrt(s){return s.replace(/\r/g,'').split(/\n\n+/).map(b=>{const L=b.split('\n'),i=L.findIndex(x=>x.includes('-->'));if(i<0)return;const[a,z]=L[i].split('-->');return{a:sec(a),z:sec(z),t:L.slice(i+1).join(' ').replace(/<[^>]+>/g,'')}}).filter(Boolean)}
 function loadS(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{cues=parseSrt(r.result);cue=null;$('#sub').textContent=cues.length+' altyazı satırı yüklendi.'};r.readAsText(f)}
-function tick(){const t=vt(),c=cues.find(c=>t>=c.a&&t<=c.z);if(!c||c===cue)return;cue=c;vlang=$('#l').value;$('#sub').innerHTML=c.t.split(/([\p{L}\p{M}'’-]+)/u).map((p,i)=>i%2?`<span class="w ${wcls(vlang+':'+p.toLowerCase())}">${esc(p)}</span>`:esc(p)).join('')};markPhrases($('#sub'),vlang)
-function subTap(e){const s=e.target.closest('.w');if(!s)return;vpause();cardAt(s,$('#sub'),cue.t,vlang)}
+function tick(){const t=vt(),c=cues.find(c=>t>=c.a&&t<=c.z);if(!c||c===cue)return;cue=c;vlang=$('#l').value;$('#sub').innerHTML=c.t.split(/([\p{L}\p{M}'’-]+)/u).map((p,i)=>i%2?`<span class="w ${wcls(vlang+':'+p.toLowerCase())}">${esc(p)}</span>`:esc(p)).join('')+(c.tr?`<div class="str vtr" hidden>🇹🇷 ${esc(c.tr)}</div>`:'')};markPhrases($('#sub'),vlang)
+function subTap(e){const s=e.target.closest('.w');if(!s){const tr=$('#sub .vtr');if(tr)tr.hidden=!tr.hidden;return}vpause();cardAt(s,$('#sub'),cue.t,vlang)}
 function addText(){const t=$('#t').value.trim();if(!t)return;D.texts.push({l:$('#l').value,t,n:$('#n').value.trim()});setLast($('#l').value);save();openL(D.texts.length-1)}
 function restore(){try{const n=JSON.parse($('#b').value);if(!Array.isArray(n.texts)||!n.texts.length||!n.words)throw 0;for(const t of n.texts)if(!['en','de'].includes(t.l))throw 0;for(const w of Object.values(n.words)){w.s=+w.s;w.lv=+w.lv||1}D=n;cur=0;save();go('lib')}catch(e){$('#m').textContent='Yedek okunamadı.'}}
 boot();

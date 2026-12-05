@@ -43,7 +43,7 @@ async function readTxt(file){let s=await file.text();if(/\.srt$/i.test(file.name
  const title=file.name.replace(/\.\w+$/,'');return{title,lessons:splitLong(title,tidy(s))}}
 let pendingImport=null;
 async function importFile(el){const f=el.files[0],m=$('#im');if(!f)return;const prog=s=>m.textContent=s;prog('Okunuyor…');
- try{const ext=(f.name.match(/\.(\w+)$/)||[])[1]||'',r=ext.toLowerCase()==='pdf'?await readPdf(f,prog):ext.toLowerCase()==='epub'?await readEpub(f,prog):ext.toLowerCase()==='docx'?await readDocx(f):await readTxt(f);
+ try{const ext=(f.name.match(/\.(\w+)$/)||[])[1]||'';if(ext.toLowerCase()==='json'){await importPack(f,prog);el.value='';return}const r=ext.toLowerCase()==='pdf'?await readPdf(f,prog):ext.toLowerCase()==='epub'?await readEpub(f,prog):ext.toLowerCase()==='docx'?await readDocx(f):await readTxt(f);
   pendingImport=r;const words=r.lessons.reduce((a,x)=>a+wc(x.t),0);
   m.innerHTML=`<div class="box"><b>${esc(r.title)}</b><br>${r.lessons.length} ders · ${words.toLocaleString('tr')} kelime<ol class="ilist">${r.lessons.slice(0,8).map(x=>`<li>${esc(x.n)} <small>(${wc(x.t)} kelime)</small></li>`).join('')}${r.lessons.length>8?'<li>…</li>':''}</ol>
   <label>Kurs adı<input id="ict" value="${esc(r.title)}"></label><small>Aynı adlı kurs varsa dersler onun sonuna eklenir.</small><div class="row"><button class="known" onclick="importGo()">İçe aktar</button></div></div>`}
@@ -56,3 +56,11 @@ async function importGo(){const r=pendingImport,l=$('#l').value;if(!r)return;con
 // Android paylaş menüsünden gelen metin (paylaşım hedefi)
 function sharedIn(){const p=new URLSearchParams(location.search);if(!p.has('text')&&!p.has('url'))return;const t=[p.get('text'),p.get('url')].filter(Boolean).join('\n');history.replaceState(null,'',location.pathname);
  tab='add';draw();if($('#t')){$('#t').value=t;$('#n').value=p.get('title')||'';$('#t').scrollIntoView()}}
+
+// Ders paketi (.json): LingQ'dan aktarılan kurslar; YouTube bağlantısı, zaman damgalı cümleler ve Türkçe çevirilerle
+async function importPack(f,prog){const P=JSON.parse(await f.text());if(!P||P.kind!=='kelime-dersleri'||!Array.isArray(P.courses))throw new Error('Bu dosya bir ders paketi değil');
+ let nL=0,first=null;for(const C of P.courses){const l=C.l||'en';let c=D.courses.find(x=>x.l===l&&x.n===C.n);if(!c){c={id:uid('c'),l,n:C.n,at:Date.now()};D.courses.push(c)}if(C.cover&&!c.cover)c.cover=C.cover;first=first||c.id;
+  for(const L of C.lessons||[]){if(D.texts.some(t=>t.c===c.id&&t.n===L.n))continue;D.texts.push({id:uid('t'),l,c:c.id,n:L.n,t:L.t,yt:L.yt||'',cues:L.cues||null,cover:L.cover||'',src:'lingq'});nL++}}
+ save();prog(nL+' ders eklendi');toast(nL+' ders eklendi');if(first)openC(first)}
+// Dersin videosunu altyazılarıyla aç (YouTube + cümle zamanları)
+function openVidLesson(i){const x=D.texts[i];if(!x||!x.yt)return;tab='vid';draw();$('#l').value=x.l;$('#yt').value=x.yt;cues=(x.cues||[]).map(c=>({a:c.a,z:c.z,t:c.t,tr:c.tr}));cue=null;loadYT().then(()=>{$('#sub').textContent=cues.length?'Video hazır. Oynat; cümleler burada akar.':'Video hazır.'})}

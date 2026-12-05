@@ -56,7 +56,7 @@ function lessonDone(n){const x=D.texts[cur],ls=lessonsOf(x.c),i=ls.findIndex(([t
  $('#p').innerHTML=`<div class="hero fin"><h2>🎉 Ders tamamlandı</h2>${n} yeni kelime biliniyor oldu.<div class="stats"><div><b>%${st.known}</b><small>biliniyor</small></div><div><b>${st.lq}</b><small>LingQ</small></div><div><b>${st.u}</b><small>kelime</small></div></div></div>
  ${st.lq?`<button onclick="setMode('fc')">🎯 Bu dersin kelimelerini çalış</button>`:''}${nx?`<button class="known" onclick="openL(${nx[1]})">▶ Sonraki ders: ${esc(nx[0].n||'')}</button>`:''}<button onclick="openC('${x.c}')">← Kursa dön</button>`}
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2200)}
-function lessonHead(x){const c=courseOf(x.c);return`<div class="phead"><button onclick="openC('${x.c}')" title="Kurs">←</button><div class="pt"><small>${c?esc(c.n):''}</small><b>${esc(x.n||'Ders')}</b></div>${mode==='read'||mode==='sent'?`<button class="aa" title="Yazı boyutu" onclick="D.fs=((D.fs||1)%4)+1;save();draw()">Aa<sup>${D.fs||1}</sup></button>`:''}</div>`}
+function lessonHead(x){const c=courseOf(x.c);return`<div class="phead"><button onclick="openC('${x.c}')" title="Kurs">←</button><div class="pt"><small>${c?esc(c.n):''}</small><b>${esc(x.n||'Ders')}</b></div>${x.yt?`<button class="aa" title="Videoyla izle" onclick="openVidLesson(${D.texts.indexOf(x)})">🎬</button>`:''}${mode==='read'||mode==='sent'?`<button class="aa" title="Yazı boyutu" onclick="D.fs=((D.fs||1)%4)+1;save();draw()">Aa<sup>${D.fs||1}</sup></button>`:''}</div>`}
 
 // Cümle modu (LingQ): cümle cümle okuma, çeviri, sesli okuma
 const snCache={};
