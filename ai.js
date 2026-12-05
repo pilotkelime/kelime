@@ -60,7 +60,7 @@ async function aiBulk(keys,withImg){const m=$('#bm2');let ok=0,bad=0;for(let i=0
   try{const r=await aiJson(cardPrompt(w.w,w.ex||'',k.slice(0,2)));aiApply(k,r);if(withImg)await aiImage(k);ok++}catch(e){bad++;if(/key|anahtar|API_KEY|permission|quota/i.test(e.message)){m.innerHTML=`<div class="box">Durdu: ${esc(e.message)}</div>`;break}}}
  toast(`✨ ${ok} kart dolduruldu${bad?', '+bad+' hata':''}`);draw()}
 // Ayarlar ekranı
-function settingsScreen(v){const c=aiCfg();v.innerHTML=`<div class="row"><button onclick="go('lib')">← Kütüphane</button><b style="flex:2;align-self:center">⚙️ Ayarlar</b></div>
+function settingsScreen(v){const c=aiCfg();v.innerHTML=`<div class="phead"><button onclick="go('lib')" title="Kütüphane">←</button><b>⚙️ Ayarlar</b></div>
  <div class="box"><h3>✨ Gemini (yapay zekâ)</h3><small class="sub">Anahtar yalnızca bu telefonda saklanır; yedek dosyasına ve GitHub'a girmez. Kullanım ücreti Google hesabından ödenir; Google AI Studio'da harcama sınırı koymanı öneririm.</small>
  <label>API anahtarı<input id="aik" type="password" autocomplete="off" value="${esc(c.key||'')}" placeholder="AIza…"></label>
  <div class="row"><button onclick="aiKeySave()">Kaydet</button><button onclick="aiLoadModels()">Modelleri getir</button></div>

@@ -16,7 +16,7 @@ function brCards(){const now=Date.now(),eod=dayStart(now)+DAY,toks=br.q.trim().s
  return list.sort(by[br.sort])}
 function dueTxt(s){if(s.t===0)return'yeni';const d=s.due-Date.now();if(d<=0)return'şimdi';return fmtIvl(d).replace('<','')+' sonra'}
 function browseScreen(v){const list=brCards(),shown=list.slice(0,br.lim),selN=[...br.sel].filter(k=>D.words[k]).length;
- v.innerHTML=`<div class="row"><button onclick="go('rev')">← Desteler</button><b style="flex:2;align-self:center">🔎 Kart tarayıcısı</b></div>
+ v.innerHTML=`<div class="phead"><button onclick="go('rev')" title="Desteler">←</button><b>🔎 Kart tarayıcısı</b></div>
  <input id="bq" placeholder="Ara: kelime, anlam, etiket… (is:due deck:Deste tag:C1)" value="${esc(br.q)}">
  <div class="chips2">${[['all','Tümü'],['new','Yeni'],['learn','Öğrenme'],['review','Tekrar'],['due','Bugün'],['suspended','Askıda'],['flagged','🚩 Bayraklı'],['marked','⭐ İşaretli'],['buried','🪦 Gömülü'],['leech','Sülük']].map(([k,n])=>`<button class="${br.f==k?'on':''}" onclick="br.f='${k}';br.lim=100;draw()">${n}</button>`).join('')}</div>
  <div class="row"><select id="bs" onchange="br.sort=this.value;draw()">${[['add','Eklenme sırası'],['az','A → Z'],['due','Vade'],['ivl','Aralık (uzun önce)'],['ease','Kolaylık (zor önce)'],['lapse','Unutma sayısı']].map(([k,n])=>`<option value="${k}" ${br.sort==k?'selected':''}>${n}</option>`).join('')}</select></div>

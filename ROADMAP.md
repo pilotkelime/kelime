@@ -44,6 +44,10 @@ Her adım bitince “✅ yapıldı, kontrol et” olarak işaretlenir.
 4. ✅ Çalışma ayarları: cevap yönü (karışık/anlam/kelime), anlam dili (TR/EN/ikisi), resimleri göster, resimden sor
 5. ✅ Yıldızlı kartlar (Anki ‘marked’ etiketiyle ortak) ve yalnızca yıldızlıları çalışma
 
+## Tasarım
+- ✅ 1. tur: tek tip sayfa başlıkları (yapışkan), okuma yazı boyutu (Aa), alt menü vurgusu, telefon alt boşluğu, büyük dokunma alanları
+- ⬜ 2. tur: kullanıcı geri bildirimine göre yazı biçimi ve yerleşim
+
 ## Aşama 4 – Ek
 1. ⬜ Araba modu: eller serbest sesli tekrar
 2. ✅ Gemini ile cümleye özel anlam (okuma kartında ✨ Gemini; anahtar cihazda, yedeğe girmez)

@@ -11,7 +11,7 @@ function heroStats(){const l=lang(),t=dayVal(dkey(),'lq',l),g=goal(),p=Math.min(
 function statsScreen(v){const l=lang(),all=Object.entries(D.words).filter(([k])=>k.startsWith(l+':')).map(x=>x[1]),lv=[1,2,3,4].map(n=>all.filter(w=>w.s==1&&(w.lv||1)==n).length);
  const days=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);return d}),rows=days.map(d=>({d,k:dkey(d),lq:dayVal(dkey(d),'lq',l),kn:dayVal(dkey(d),'kn',l),rv:dayVal(dkey(d),'rev',l),rd:dayVal(dkey(d),'rd',l)}));
  const mx=Math.max(goal(),...rows.map(r=>Math.max(r.lq,r.kn)),1),td=rows[13],sum=f=>rows.reduce((a,r)=>a+r[f],0);
- v.innerHTML=`<div class="row"><button onclick="go('lib')">← Kütüphane</button></div><div class="hero"><h2>📊 ${FLAG[l]} İstatistikler</h2>${heroStats()}</div>
+ v.innerHTML=`<div class="phead"><button onclick="go('lib')" title="Kütüphane">←</button><b>📊 ${FLAG[l]} İstatistikler</b></div><div class="hero">${heroStats()}</div>
  <div class="box"><b>Bugün</b><div class="stats dk"><div><b>${td.lq}</b><small>yeni LingQ</small></div><div><b>${td.kn}</b><small>biliniyor oldu</small></div><div><b>${td.rv}</b><small>kart tekrarı</small></div><div><b>${td.rd}</b><small>okunan kelime</small></div></div></div>
  <div class="box"><b>Son 14 gün</b><small class="lg"><i class="c1"></i>yeni LingQ <i class="c2"></i>biliniyor oldu <i class="c3"></i>hedef</small>
  <div class="chart">${rows.map(r=>`<div class="col" title="${r.k}"><div class="bars"><i class="b1" style="height:${100*r.lq/mx}%"></i><i class="b2" style="height:${100*r.kn/mx}%"></i></div><small>${r.d.getDate()}</small></div>`).join('')}<div class="gl" style="bottom:calc(${100*goal()/mx}% * .78 + 18px)"></div></div>

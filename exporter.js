@@ -46,7 +46,7 @@ async function buildApkg(deck,withSched,withMedia,prog){const SQL=await initSqlJ
  const map={};let mi=0;if(withMedia){for(const nm of media){prog(`Medya ekleniyor… ${mi+1}/${media.size}`);const b=await getImg(nm).catch(()=>null);if(!b)continue;z.file(String(mi),b);map[mi]=nm;mi++}}
  z.file('media',JSON.stringify(map));const blob=await z.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:1}});
  return{blob,n:list.length,m:mi}}
-function exportPanel(){const decks=deckList();$('#v').innerHTML=`<div class="row"><button onclick="go('rev')">← Desteler</button><b style="flex:2;align-self:center">📤 Anki'ye aktar (.apkg)</b></div>
+function exportPanel(){const decks=deckList();$('#v').innerHTML=`<div class="phead"><button onclick="go('rev')" title="Desteler">←</button><b>📤 Anki'ye aktar (.apkg)</b></div>
  <div class="box"><label>Deste<select id="xd"><option value="">Tüm desteler</option>${decks.map(d=>`<option>${esc(d)}</option>`).join('')}</select></label>
  <label class="auto"><input type="checkbox" id="xs" checked> İlerlemeyi ve tekrar geçmişini dahil et</label>
  <label class="auto"><input type="checkbox" id="xm" checked> Resimleri ve sesleri dahil et</label>

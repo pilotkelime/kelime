@@ -23,7 +23,7 @@ function libScreen(v){ensureCourses();const l=lang(),all=Object.entries(D.words)
   return`<button class="course" onclick="openC('${c.id}')"><div class="cc" style="background:${grad(i)}">${cv?`<img data-img="${esc(cv)}" alt="">`:`<span>${FLAG[l]}</span>`}</div><b>${esc(c.n)}</b><small>${ls.length} ders · %${kn} biliniyor</small><div class="bar dark"><i style="width:${kn}%"></i></div></button>`}).join('')||`<div class="box">Henüz ${LNAME[l]} kursun yok. <b>➕ Ders ekle</b> ile başla.</div>`}</div>`;fill()}
 function openC(id){D.curCourse=id;tab='course';draw()}
 function courseScreen(v){ensureCourses();const c=courseOf(D.curCourse);if(!c){go('lib');return}const ls=lessonsOf(c.id);
- v.innerHTML=`<div class="row"><button onclick="go('lib')">← Kütüphane</button></div><div class="hero"><h2>${FLAG[c.l]} ${esc(c.n)}</h2>${ls.length} ders</div>
+ v.innerHTML=`<div class="phead"><button onclick="go('lib')" title="Kütüphane">←</button><b>${FLAG[c.l]} ${esc(c.n)}</b><small>${ls.length} ders</small></div>
  <div class="row"><button onclick="addTo('${c.id}')">➕ Bu kursa ders ekle</button><button onclick="renameC()">✏️ Adı</button><button onclick="delC()">🗑</button></div><div id="cm"></div>
  ${ls.map(([t,i],n)=>{const s=lessonStats(t),pg=pagesOf(t).length;return`<div class="lrow" onclick="openL(${i})">${t.cover?`<img data-img="${esc(t.cover)}" alt="">`:`<span class="ci" style="background:${grad(n)}">${n+1}</span>`}
   <div class="li"><b>${t.done?'✅ ':''}${esc(t.n||t.t.slice(0,40))}</b><small>${s.u} kelime · %${s.neu} yeni · ${pg} sayfa</small><div class="bar3"><i class="k" style="width:${s.known}%"></i><i class="q" style="width:${100-s.known-s.neu}%"></i></div></div>
@@ -56,7 +56,7 @@ function lessonDone(n){const x=D.texts[cur],ls=lessonsOf(x.c),i=ls.findIndex(([t
  $('#p').innerHTML=`<div class="hero fin"><h2>🎉 Ders tamamlandı</h2>${n} yeni kelime biliniyor oldu.<div class="stats"><div><b>%${st.known}</b><small>biliniyor</small></div><div><b>${st.lq}</b><small>LingQ</small></div><div><b>${st.u}</b><small>kelime</small></div></div></div>
  ${st.lq?`<button onclick="setMode('fc')">🎯 Bu dersin kelimelerini çalış</button>`:''}${nx?`<button class="known" onclick="openL(${nx[1]})">▶ Sonraki ders: ${esc(nx[0].n||'')}</button>`:''}<button onclick="openC('${x.c}')">← Kursa dön</button>`}
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2200)}
-function lessonHead(x){const c=courseOf(x.c);return`<div class="lhead"><button onclick="openC('${x.c}')">←</button><div><small>${c?esc(c.n):''}</small><b>${esc(x.n||'Ders')}</b></div></div>`}
+function lessonHead(x){const c=courseOf(x.c);return`<div class="phead"><button onclick="openC('${x.c}')" title="Kurs">←</button><div class="pt"><small>${c?esc(c.n):''}</small><b>${esc(x.n||'Ders')}</b></div>${mode==='read'||mode==='sent'?`<button class="aa" title="Yazı boyutu" onclick="D.fs=((D.fs||1)%4)+1;save();draw()">Aa<sup>${D.fs||1}</sup></button>`:''}</div>`}
 
 // Cümle modu (LingQ): cümle cümle okuma, çeviri, sesli okuma
 const snCache={};

@@ -112,6 +112,14 @@ body.editing #nav{display:none}.pv .rtop button{font-size:15px}.pv .rtop button:
 .star{border:0;background:none;font-size:24px;padding:2px 6px;flex:0 0 auto!important}.qbox{position:relative}.qbox .star{position:absolute;right:6px;top:6px}
 .gear{flex:0 0 48px!important}.aibar{display:flex;gap:8px;align-items:center;margin:4px 0}.aibar button{flex:0 0 auto;background:linear-gradient(135deg,#6d5dfc22,#0f6b5522);border-color:#6d5dfc66}.aibar small{opacity:.6;font-size:12px}
 .sdrow{display:flex;gap:8px;align-items:center;margin:6px 0}.sdrow button{flex:1;text-align:left;font-size:14px}.sdrow span{flex:0 0 46%;font-size:13px}
+:root{--fs:19px}button,select,input{min-height:42px}button{cursor:pointer;transition:background .15s,border-color .15s}button:active{transform:scale(.98)}
+.phead{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:10px;background:var(--bg);margin:-12px -12px 8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.phead>button{border:0;background:none;font-size:22px;min-height:36px;padding:2px 8px}.phead>b,.phead .pt{flex:1;min-width:0;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.phead .pt b{display:block;overflow:hidden;text-overflow:ellipsis}.phead .pt small,.phead>small{opacity:.65;font-size:12px}
+.aa{flex:0 0 auto;border-radius:10px;padding:4px 10px;font-weight:700}.aa sup{font-size:10px;opacity:.6}
+.rd{font-size:calc(var(--fs) * var(--k,1))}.sent{font-size:calc(24px * var(--k,1))}
+#nav{padding-bottom:calc(8px + env(safe-area-inset-bottom))}#nav button{min-height:52px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.2}#nav button.on{background:#0f6b5514;color:var(--ac)}
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}h2{line-height:1.25}.box{box-shadow:0 1px 2px #0000000a}
+.lhead{display:none}
 </style></head><body><main>
 <nav class="row" id="nav"></nav><div id="v"></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -141,8 +149,8 @@ const $=s=>document.querySelector(s),esc=s=>String(s||'').replace(/[&<>"]/g,c=>(
 let tab='lib',mode='read',q=null,cur=0,flip=false;
 const T={lib:'📚 Kütüphane',add:'➕ Ekle',vid:'🎬 Video',rev:'🔁 Tekrar',bak:'💾 Yedek'};
 function go(t){rv=null;document.body.classList.remove('reviewing');q=null;if(t=='rev')q=null;tab=t;flip=false;draw()}
-function draw(){$('#sh').innerHTML='';
-$('#nav').innerHTML=Object.keys(T).map(k=>`<button class="${tab==k?'on':''}" onclick="go('${k}')">${T[k]}</button>`).join('');
+function draw(){document.documentElement.style.setProperty('--k',[1,1,1.12,1.25,1.4][D.fs||1]);$('#sh').innerHTML='';
+$('#nav').innerHTML=Object.keys(T).map(k=>{const[i,...n]=T[k].split(' ');return`<button class="${tab==k||(k=='lib'&&['course','lesson','stats','settings'].includes(tab))||(k=='rev'&&['study','browse','astats','export'].includes(tab))?'on':''}" onclick="go('${k}')"><span>${i}</span><small>${n.join(' ')}</small></button>`}).join('');
 const v=$('#v');
 if(tab=='lib')libScreen(v);
 if(tab=='course')courseScreen(v);
@@ -157,7 +165,7 @@ if(tab=='add'){v.innerHTML=`<h2>➕ Ders ekle</h2><label>Dil<select id="l" oncha
 <div class="box"><b>📄 Metin yapıştır</b><input id="n" placeholder="Ders adı"><textarea id="t" rows="8" placeholder="Metni yapıştır"></textarea><button onclick="addText()">Kaydet ve oku</button></div>
 <div class="box"><b>🃏 Anki destesi (.apkg)</b><input type="file" onchange="apkg(this)"><div id="am"></div></div>
 <details class="box"><summary>📋 Kelime listesi aktar</summary><p><small>Her satır: kelime, Türkçe, İngilizce, örnek. Sekme, noktalı virgül veya virgülle ayrılmış.</small></p><input type="file" accept=".csv,.txt,.tsv" onchange="readFile(this,'c')"><textarea id="c" rows="5" placeholder="crew;ekip;a team on an aircraft"></textarea><button onclick="imp()">Listeyi aktar</button><div id="m"></div></details>`}
-if(tab=='study'){if(mode=='read')mode='fc';v.innerHTML=`<div class="row"><button onclick="go('rev')">← Desteler</button><b style="flex:2;align-self:center">🎯 ${esc(studyDeck.split('::').pop())}</b></div><div class="row">${['learn','fc','match','test','write'].map(k=>`<button class="${mode==k?'on':''}" onclick="setMode('${k}')">${M[k]}</button>`).join('')}</div><div id="sob"></div><div id="p"></div>`;play()}
+if(tab=='study'){if(mode=='read')mode='fc';v.innerHTML=`<div class="phead"><button onclick="go('rev')" title="Desteler">←</button><b>🎯 ${esc(studyDeck.split('::').pop())}</b></div><div class="row">${['learn','fc','match','test','write'].map(k=>`<button class="${mode==k?'on':''}" onclick="setMode('${k}')">${M[k]}</button>`).join('')}</div><div id="sob"></div><div id="p"></div>`;play()}
 if(tab=='lesson'){const x=D.texts[cur];if(!x){go('lib');return}
 v.innerHTML=lessonHead(x)+`<div class="row tabs">${Object.entries(M).map(([k,n])=>`<button class="${mode==k?'on':''}" onclick="setMode('${k}')">${n}</button>`).join('')}</div><div id="sob"></div><div id="p"></div>`;
 if(mode=='sent')sentMode(x);else if(mode!='read')play();else readPage(x)}
