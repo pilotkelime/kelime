@@ -25,7 +25,7 @@ Her adım bitince “✅ yapıldı, kontrol et” olarak işaretlenir.
 
 ## Aşama 2 – Anki
 1. ✅ Kart düzenleyici: alanları düzenleme, biçimlendirme, resim ekleme, etiket, deste, önizleme, sıfırla, sil
-2. ⬜ Tarayıcı: tüm kartları arama, filtreleme, toplu askıya alma/silme
+2. ✅ Kart tarayıcısı: arama (is:, deck:, tag:), filtre, sıralama, toplu askıya alma, deste, etiket, sıfırlama, silme
 3. ⬜ Bayraklar, etiketler, gömme (bury), sülük (leech) uyarısı
 4. ⬜ İstatistikler: bugün, gelecek tekrar tahmini, başarı oranı
 5. ⬜ FSRS algoritması seçeneği
