@@ -23,6 +23,7 @@ function dictScreen(v){const l=lang(),all=Object.entries(D.words).filter(([k,w])
  const shown=res.slice(0,80);
  v.innerHTML=`<div class="phead"><b>📖 Sözlük · ${FLAG[l]}</b><small>${all.length} kelime · ${withImg} resimli</small></div>
  <div class="langs">${['en','de'].map(x=>`<button class="${x==l?'on':''}" onclick="D.lang='${x}';save();draw()">${FLAG[x]} ${LNAME[x]}</button>`).join('')}</div>
+ ${bridgePanel()}
  <input id="dq" placeholder="Kelime veya Türkçe anlam ara…" value="${esc(dq)}" autocapitalize="off" spellcheck="false">
  <div class="dlist">${shown.map(([k,w])=>`<div class="drow" data-k="${esc(k)}">${w.img?`<img data-img="${esc(w.img)}" alt="">`:'<span class="dimg">📝</span>'}<div class="di"><b>${esc(w.w)}</b>${w.ar?` <small>${esc(w.ar)}</small>`:''}<span>${esc(cleanM(w.tr)||cleanM(w.en))}</span></div><span class="lvc ${w.s==2?'':'l'+(w.lv||1)}">${w.s==2?'✓':(w.lv||1)}</span></div>`).join('')||'<div class="box">Depoda kelime yok. ➕ Ekle → Anki destesi ile yükle.</div>'}</div>
  ${res.length>shown.length?`<small class="sub">İlk ${shown.length} sonuç · aramayı daralt</small>`:''}`;fill();

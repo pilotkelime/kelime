@@ -121,3 +121,20 @@ function aiSetProv(p){const c=aiCfg();c.prov=p;aiSave(c);draw()}
 function cKeySave(){const c=aiCfg();c.ckey=$('#cak').value.trim();if(c.ckey&&!c.prov)c.prov='claude';aiSave(c);$('#cim').textContent=c.ckey?'✅ Anahtar kaydedildi.':'Anahtar silindi.'}
 async function cLoadModels(){cKeySave();const m=$('#cim');m.textContent='Modeller getiriliyor…';try{const r=await antModels(),c=aiCfg();c.clist=r.list;if(!c.cmodel||!r.list.includes(c.cmodel))c.cmodel=r.def;aiSave(c);draw();$('#cim').textContent=`✅ ${r.list.length} model bulundu.`}catch(e){m.textContent='Hata: '+e.message}}
 function cModelSave(){const c=aiCfg();c.cmodel=$('#cam').value;aiSave(c);$('#cim').textContent='✅ Model kaydedildi.'}
+
+// Ücretsiz köprü: kelimeleri Claude/Gemini sohbetinde (abonelikle) hazırlatıp JSON'u yapıştırma
+const prepared=w=>!!(w.hint||(w.note&&w.note.f&&w.note.f.join('').includes('class="hint"'))||(w.note&&/⭐/.test(w.note.f.join(''))));
+function pendingWords(l){return Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s==1&&!w.of&&!prepared(w))}
+function batchPrompt(list,l){const one=cardPrompt('WORD','SENTENCE',l).split('Return ONLY a JSON object:')[0].replace(/Target: "WORD" as used in this sentence: "SENTENCE"\./,'Targets: each item below (word + the sentence it was seen in).');
+ return one+`Return ONLY a JSON array (no other text). Each element: {"word":"<the target exactly as given>","lemma":"","forms":"","pos":"","cefr":"","yds":true,"freq":3,"category":"","senses":[{"tr":"","en":"","sentence":"","sentence_tr":"","image_prompt":""}],"hint":""}
+ITEMS:
+${list.map(([k,w],i)=>`${i+1}. ${w.w}${w.ex?` | ${w.ex}`:''}`).join('\n')}`}
+function bridgePanel(){const l=lang(),p=pendingWords(l);return`<details class="box"><summary>🆓 Ücretsiz hazırlama: Claude sohbeti ile <small>(${p.length} kelime bekliyor)</small></summary>
+ <small class="sub">1) Kopyala → 2) Claude uygulamasında yeni sohbete yapıştır, gönder → 3) Claude'un verdiği cevabın tamamını kopyala → 4) aşağı yapıştır → Uygula. Aboneliğinle çalışır, API gerekmez. En fazla 40 kelime birden.</small>
+ <div class="row"><button onclick="bridgeCopy()" ${p.length?'':'disabled'}>📋 ${Math.min(40,p.length)} kelimeyi kopyala</button></div><textarea id="bjson" rows="5" placeholder="Claude'un JSON cevabını buraya yapıştır"></textarea><div class="row"><button class="known" onclick="bridgeApply()">📥 Uygula</button></div><div id="bmsg"></div></details>`}
+async function bridgeCopy(){const l=lang(),t=batchPrompt(pendingWords(l).slice(0,40),l);try{await navigator.clipboard.writeText(t);toast('Kopyalandı. Claude\'a yapıştır.')}catch(e){$('#bjson').value=t;$('#bjson').select();toast('Kutudaki metni kopyala')}}
+function bridgeApply(){const m=$('#bmsg'),raw=$('#bjson').value,a=raw.indexOf('['),b=raw.lastIndexOf(']');let arr;try{arr=JSON.parse(raw.slice(a,b+1))}catch(e){m.textContent='JSON okunamadı. Claude\'un cevabının tamamını kopyaladığından emin ol.';return}
+ const l=lang();let ok=0,miss=[];for(const r of arr){const word=String(r.word||r.lemma||'').trim();if(!word)continue;const k=l+':'+word.toLowerCase();if(!D.words[k]){miss.push(word);continue}
+  const lem=String(r.lemma||word).replace(/<[^>]*>/g,'').trim(),lk=l+':'+lem.toLowerCase();
+  if(lk!==k&&!/\s/.test(word)){const base=D.words[lk]||{w:lem,s:1,lv:1,int:0};D.words[lk]=base;aiApply(lk,r);syncLv(base);Object.assign(D.words[k],{of:lk,tr:base.tr,en:base.en})}else{aiApply(k,r);syncLv(D.words[k])}ok++}
+ save();m.innerHTML=`✅ ${ok} kelime hazırlandı.${miss.length?' Bulunamayan: '+esc(miss.join(', ')):''}`;$('#bjson').value='';setTimeout(draw,1200)}
