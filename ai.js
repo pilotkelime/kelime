@@ -125,12 +125,13 @@ function cModelSave(){const c=aiCfg();c.cmodel=$('#cam').value;aiSave(c);$('#cim
 
 // Ücretsiz köprü: kelimeleri Claude/Gemini sohbetinde (abonelikle) hazırlatıp JSON'u yapıştırma
 const prepared=w=>!!(w.hint||(w.note&&w.note.f&&w.note.f.join('').includes('class="hint"'))||(w.note&&/⭐/.test(w.note.f.join(''))));
-function pendingWords(l){return Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s==1&&!w.of&&!prepared(w))}
+function pendingWords(l){return Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s==1&&!w.of&&!prepared(w)&&(D.prepAll||!w.tr||!(w.ex||w.note)))}
 function batchPrompt(list,l){const one=cardPrompt('WORD','SENTENCE',l).split('Return ONLY a JSON object:')[0].replace(/Target: "WORD" as used in this sentence: "SENTENCE"\./,'Targets: each item below (word + the sentence it was seen in).');
  return one+`Return ONLY a JSON array (no other text). Each element: {"word":"<the target exactly as given>","lemma":"","forms":"","pos":"","cefr":"","yds":true,"freq":3,"category":"","senses":[{"tr":"","en":"","sentence":"","sentence_tr":"","image_prompt":""}],"hint":""}
 ITEMS:
 ${list.map(([k,w],i)=>`${i+1}. ${w.w}${w.ex?` | ${w.ex}`:''}`).join('\n')}`}
-function bridgePanel(){const l=lang(),p=pendingWords(l);return`<details class="box"><summary>🆓 Ücretsiz hazırlama: Claude sohbeti ile <small>(${p.length} kelime bekliyor)</small></summary>
+function bridgePanel(){const l=lang(),p=pendingWords(l);return`<details class="box"><summary>🆓 Ücretsiz hazırlama: Claude sohbeti ile <small>(${p.length?p.length+' kelimenin anlamı/cümlesi eksik':'eksik yok'})</small></summary>
+ <label class="auto"><input type="checkbox" ${D.prepAll?'checked':''} onchange="D.prepAll=this.checked;save();draw()"> Anlamı olanlara da 💡 ipucu ve ⭐ ekle (Anki kart düzeni)</label>
  <small class="sub">1) Kopyala → 2) Claude uygulamasında yeni sohbete yapıştır, gönder → 3) Claude'un verdiği cevabın tamamını kopyala → 4) aşağı yapıştır → Uygula. Aboneliğinle çalışır, API gerekmez. Cevap yarıda kesilirse tamamlanan kelimeler yine alınır, kalanlar sonraki partide gelir. Claude "devam" ile sürdürürse o parçayı da ekleyip yapıştırabilirsin.</small>
  <div class="row"><label>Parti: <select onchange="D.bsz=+this.value;save();draw()">${[20,40,60,80,100,150].map(n=>`<option ${n==bsz()?'selected':''}>${n}</option>`).join('')}</select></label><button onclick="bridgeCopy()" ${p.length?'':'disabled'}>📋 ${Math.min(bsz(),p.length)} kelimeyi kopyala</button></div>${bsz()>60?'<small class="sub">⚠️ 60 üstünde Claude cevabı genelde ikiye böler; "devam" yazman gerekebilir.</small>':''}<textarea id="bjson" rows="5" placeholder="Claude'un JSON cevabını buraya yapıştır"></textarea><div class="row"><button class="known" onclick="bridgeApply()">📥 Uygula</button></div><div id="bmsg"></div></details>`}
 async function bridgeCopy(){const l=lang(),t=batchPrompt(pendingWords(l).slice(0,bsz()),l);try{await navigator.clipboard.writeText(t);toast('Kopyalandı. Claude\'a yapıştır.')}catch(e){$('#bjson').value=t;$('#bjson').select();toast('Kutudaki metni kopyala')}}

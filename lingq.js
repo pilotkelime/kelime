@@ -31,12 +31,13 @@ function card(word,src,lang,ext){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k
  ${base?`<button class="lemb" id="lemb">📖 Depoda: <b>${esc(base.w)}</b>${base.ar?' · '+esc(base.ar):''} <span>kartı aç ›</span></button>`:''}
  <div class="lqpics">${pics(vb)}</div>
  ${(()=>{const ss=sentsOfW(base&&base.note?base:w);return ss.length>1?`<div class="lqs lqm">${ss.map((x,i)=>`<div class="lqi"><b class="lqn">${i+1}.</b> <span>${bold(x.s,word)}</span>${x.t?`<div class="str">🇹🇷 ${esc(x.t)}</div>`:''}</div>`).join('')}</div><div id="str" hidden></div>`:`<div class="lqs">${w.ex?`<div>${bold(w.ex,word)}</div>`:''}<div class="str" id="str">${w.extr?'🇹🇷 '+esc(w.extr):''}</div></div>`})()}
-${vb.hint?`<div class="hintb">💡 ${esc(vb.hint)}</div>`:''}
+
+ <div class="ankim" id="ankim">${w.tr?`<div class="atr">${esc(w.tr)}</div>`:''}${w.en?`<div class="aen">${esc(w.en)}</div>`:''}</div>${vb.hint?`<div class="hintb">💡 ${esc(vb.hint)}</div>`:''}
  <div class="lvl">${[1,2,3,4].map(n=>`<button data-l="${n}" class="${lv==n?'on':''}">${n}</button>`).join('')}<button data-l="5" class="${lv==5?'on':''}">✓</button><button data-l="0" class="ign ${w.s==3?'on':''}">Yok say</button></div>
  ${D.showAI?`<div class="aibar"><button id="aib">✨ ${aiName()} ile hazırla</button>${aiCfg().key&&aiCfg().img?'<button id="gib">🖼 Gemini resim</button>':''}${aiReady()?'':'<small>⚙️ Ayarlar\'dan anahtar ekleyince çalışır</small>'}</div>`:''}
  <div class="sug" id="sug">${w.tr?'':'Anlam aranıyor…'}</div>
- <label>🇹🇷 Türkçe anlam<textarea id="tr" class="mean mtr" rows="1">${esc(w.tr)}</textarea></label>
- <label>🇬🇧 İngilizce anlam<textarea id="en" class="mean" rows="1">${esc(w.en)}</textarea></label>
+ <details class="medit"${w.tr?'':' open'}><summary>✏️ Anlamları düzenle</summary><label>🇹🇷 Türkçe anlam<textarea id="tr" class="mean mtr" rows="1">${esc(w.tr)}</textarea></label>
+ <label>🇬🇧 İngilizce anlam<textarea id="en" class="mean" rows="1">${esc(w.en)}</textarea></label></details>
  <details${w.w&&w.w.toLowerCase()!==word.toLowerCase()||w.ar?' open':''}><summary>Kök biçim${l=='de'?', artikel ve çoğul':''}</summary><label>Kök biçim<input id="w" value="${esc(w.w||word)}"></label>${l=='de'?`<label>Artikel ve çoğul<input id="ar" value="${esc(w.ar)}" placeholder="der Flug, die Flüge"></label>`:''}</details>
  <div class="dict">${dictLinks(word,w.ex,l)}</div>${D.words[k]&&D.words[k].s==1?'<button class="edl" id="xed">✏️ Kartı düzenle</button>':''}</div>`;fill();
  const close=()=>{if(tab=='vid'){$('#sh').innerHTML='';cue=null;tick()}else draw()};
@@ -45,7 +46,7 @@ ${vb.hint?`<div class="hintb">💡 ${esc(vb.hint)}</div>`:''}
   if(base)w.of=lk;if(lvl>=1&&lvl<=5){if(base){const bw=D.words[lk];setLevel(bw,lvl)}setLevel(w,lvl)}else w.s=3;w.due=w.due||Date.now();const ai=window._aiLast&&window._aiLast.k===k?window._aiLast.r:null;window._aiLast=null;if(!(o.s>=1&&o.s<=2)&&w.s==1)logAct('lq');if(o.s!=2&&w.s==2)logAct('kn');D.words[k]=w;if(ai&&w.s==1&&!w.of){const keep={tr:w.tr,en:w.en,w:w.w,ar:w.ar};aiApply(k,ai);Object.assign(D.words[k],keep)}save();close()};
  $('#sh').querySelectorAll('.lvl button').forEach(b=>b.onclick=()=>put(+b.dataset.l));
  $('#z').onclick=()=>{if(D.words[k]){['tr','en','w','ar'].forEach(i=>{if($('#'+i))D.words[k][i]=$('#'+i).value.trim()});save()}close()};
- document.querySelectorAll('textarea.mean').forEach(t=>{const fit=()=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};fit();t.oninput=fit;t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();t.blur()}}});
+ document.querySelectorAll('textarea.mean').forEach(t=>{const fit=()=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};fit();t.oninput=()=>{fit();const am=$('#ankim');if(am){const tv=$('#tr').value.trim(),ev=$('#en').value.trim();am.innerHTML=(tv?`<div class="atr">${esc(tv)}</div>`:'')+(ev?`<div class="aen">${esc(ev)}</div>`:'')}};t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();t.blur()}}});
  $('#sp').onclick=()=>speak(word,l);if($('#lemb'))$('#lemb').onclick=()=>card(base.w,base.ex||base.w,l);
  if($('#gib'))$('#gib').onclick=async()=>{const b=$('#gib');b.disabled=true;b.textContent='🖼 Üretiliyor…';try{const tk=base?lk:k;if(!base){['w','ar','tr','en'].forEach(i=>{if($('#'+i))w[i]=$('#'+i).value.trim()});if(!w.s){w.s=1;w.lv=1}const ai=window._aiLast&&window._aiLast.k===k?window._aiLast.r:null;D.words[k]=w;if(ai)aiApply(k,ai);save()}await aiImage(tk);toast('Resim eklendi');card(word,src,lang,ext)}catch(e){toast(e.message);b.disabled=false;b.textContent='🖼 Gemini resim'}};
  if($('#aib'))$('#aib').onclick=()=>aiReady()?aiForSheet(word,x.t,l,k):(()=>{$('#sh').innerHTML='';tab='settings';draw()})();if($('#xed'))$('#xed').onclick=()=>{$('#sh').innerHTML='';openEditor(k,()=>draw())};
