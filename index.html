@@ -158,6 +158,7 @@ async function flush(){clearTimeout(saveT);saveT=null;if(saving){dirty=true;retu
 const save=()=>{if(typeof lemmaIdx!=='undefined')lemmaIdx=null;clearTimeout(saveT);saveT=setTimeout(flush,400)};
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&saveT)flush()});addEventListener('pagehide',()=>{if(saveT)flush()});
 async function boot(){try{const v=await dataGet();if(v&&v.words){D=v}else{const old=localStorage.getItem(K);if(old){D=JSON.parse(old);await dataPut(D);try{localStorage.removeItem(K)}catch(e){}}}}catch(e){store=false;try{D=JSON.parse(localStorage.getItem(K))||D}catch(x){}}
+ if(!D.lvSync){for(const w of Object.values(D.words)){if(w.s!=1||w.of)continue;const s=sc(w);if((s.reps||0)>0)syncLv(w);else if((w.lv||1)>1)setLevel(w,w.lv)}D.lvSync=1;save()}
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}draw();sharedIn()}
 const $=s=>document.querySelector(s),esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let tab='lib',mode='read',q=null,cur=0,flip=false;
@@ -258,7 +259,7 @@ for(let i=0;i<rows.length;i++){const[nid,mid,r]=rows[i];if(i%50===0){m.textConte
  n.imgs=n.imgs.filter(s=>rev[s]!=null);n.img=n.imgs[0]||'';n.l=l;
  const mt=meta[nid]||{},keep=o&&o.sc&&o.sc.reps>=((mt.sc&&mt.sc.reps)||0);
  D.words[k]={...(o||{}),...n,s:o&&o.s!=null&&o.s!=0?o.s:1,lv:o&&o.lv||1,note:mt.note,deck:mt.deck,tags:mt.tags,sc:keep?o.sc:mt.sc,susp:o?o.susp:false,flag:o&&o.flag||mt.flag||0};
- keys.push(k);ex.push(n.ex||n.w);const dk=(mt.deck||'Anki').split('::')[0];deckOf[dk]=(deckOf[dk]||0)+1}
+ syncLv(D.words[k]);keys.push(k);ex.push(n.ex||n.w);const dk=(mt.deck||'Anki').split('::')[0];deckOf[dk]=(deckOf[dk]||0)+1}
 await flushImgs();
 const top=Object.entries(deckOf).sort((a,b)=>b[1]-a[1])[0],srcName=f.name.replace(/\.apkg$/i,'').replace(/^[0-9a-f]{8}-/,'').replace(/^Se.{1,3}ili.Notlar.*/,'Seçili Notlar'),name=top?top[0]:srcName;
 const mkl=$('#mkl')&&$('#mkl').checked;let cid=null;if(mkl){const cs=$('#cs');cid=cs&&cs.value&&cs.value!=='+'&&courseOf(cs.value)&&courseOf(cs.value).n!=='Derslerim'?cs.value:(()=>{let cc=D.courses.find(x=>x.l===l&&x.n===name);if(!cc){cc={id:uid('c'),l,n:name,at:Date.now()};D.courses.push(cc)}return cc.id})();

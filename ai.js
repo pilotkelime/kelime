@@ -69,15 +69,17 @@ async function aiImage(k){const w=D.words[k],c=aiCfg();if(!c.img)throw new Error
  const n=noteOf(w),m=D.models[n.mid],i=m.flds.indexOf('Resim'),f=[...n.f];if(i>=0)f[i]=names.map(x=>`<img src="${x}">`).join('');w.note={...(w.note||{}),mid:n.mid,f,ord:w.note&&w.note.ord||0};w.imgs=names;w.img=names[0];
  const tg=new Set((w.tags||'').split(/\s+/).filter(Boolean));tg.add('Resim::Kaynak::Gemini');w.tags=[...tg].join(' ');save();return names[0]}
 // Okumadaki kelime kartı için
-async function aiForSheet(word,src,l,k){const b=$('#aib');if(b){b.disabled=true;b.textContent='✨ Düşünüyor…'}
- try{const sent=sentenceOf(src||'',word)||'',r=await aiJson(cardPrompt(word,sent,l)),set=(id,v)=>{const e=$('#'+id);if(e&&v)e.value=String(v).replace(/<[^>]*>/g,'')};
-  const S=aiSenses(r),pl=x=>String(x||'').replace(/<[^>]*>/g,'');set('tr',S.map(x=>pl(x.tr)).join(' / '));set('en',S.map(x=>pl(x.en)).join(' / '));if(r.lemma&&r.lemma.toLowerCase()!==word.toLowerCase()){set('w',r.lemma);const d=$('#w')&&$('#w').closest('details');if(d)d.open=true}if(l==='de')set('ar',r.forms);
-  const st=$('#str');if(st&&S[0].sentence_tr)st.textContent='🇹🇷 '+pl(S[0].sentence_tr)+(S.length>1?`  (+${S.length-1} anlam daha)`:'');const pe=$('#pos');if(pe&&r.pos)pe.textContent=r.pos+(r.cefr?' · '+r.cefr:'');
-  window._aiLast={k,r};if(b){b.textContent='✨ '+aiName()+' dolduruldu';}}
- catch(e){if(b){b.disabled=false;b.textContent='✨ '+aiName()}toast(e.message)}}
+async function aiForSheet(word,src,l,k){const b=$('#aib');if(b){b.disabled=true;b.textContent='✨ Hazırlanıyor…'}
+ try{const sent=sentenceOf(src||'',word)||'',r=await aiJson(cardPrompt(word,sent,l)),lem=String(r.lemma||word).replace(/<[^>]*>/g,'').trim(),lk=l+':'+lem.toLowerCase();
+  const old=D.words[k]||{w:word,s:0,int:0};let target=k;
+  if(lk!==k&&!/\s/.test(word)&&lem){const base=D.words[lk]||{w:lem,s:0,int:0};if(!base.s){base.s=1;base.lv=1}D.words[lk]=base;aiApply(lk,r);syncLv(base);
+   D.words[k]={...old,w:word,of:lk,s:old.s&&old.s!=3?old.s:1,lv:old.lv||1,tr:D.words[lk].tr,en:D.words[lk].en};target=lk}
+  else{const w={...old,w:old.w||word};if(sent&&!w.ex)w.ex=sent;if(!w.s||w.s==3){w.s=1;w.lv=1;logAct('lq')}D.words[k]=w;aiApply(k,r);syncLv(D.words[k])}
+  window._aiLast=null;save();toast('✨ Sözlüğe eklendi: '+(D.words[target].w));const sh=window._sheet;if(sh)card(sh.word,sh.src,sh.lang,sh.ext)}
+ catch(e){if(b){b.disabled=false;b.textContent='✨ '+aiName()+' ile hazırla'}toast(e.message)}}
 // Toplu doldurma (kart tarayıcısından)
 async function aiBulk(keys,withImg){const m=$('#bm2');let ok=0,bad=0;for(let i=0;i<keys.length;i++){const k=keys[i],w=D.words[k];if(!w)continue;m.innerHTML=`<div class="box">✨ ${i+1}/${keys.length}: <b>${esc(w.w)}</b>…</div>`;
-  try{const r=await aiJson(cardPrompt(w.w,w.ex||'',k.slice(0,2)));aiApply(k,r);if(withImg)await aiImage(k);ok++}catch(e){bad++;if(/key|anahtar|API_KEY|permission|quota/i.test(e.message)){m.innerHTML=`<div class="box">Durdu: ${esc(e.message)}</div>`;break}}}
+  try{const r=await aiJson(cardPrompt(w.w,w.ex||'',k.slice(0,2)));aiApply(k,r);syncLv(D.words[k]);if(withImg)await aiImage(k);ok++}catch(e){bad++;if(/key|anahtar|API_KEY|permission|quota/i.test(e.message)){m.innerHTML=`<div class="box">Durdu: ${esc(e.message)}</div>`;break}}}
  toast(`✨ ${ok} kart dolduruldu${bad?', '+bad+' hata':''}`);draw()}
 // Ayarlar ekranı
 function settingsScreen(v){const c=aiCfg(),pv=aiProv();v.innerHTML=`<div class="phead"><button onclick="go('lib')" title="Kütüphane">←</button><b>⚙️ Ayarlar</b></div>

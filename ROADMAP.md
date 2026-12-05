@@ -25,6 +25,8 @@ Her adım bitince “✅ yapıldı, kontrol et” olarak işaretlenir.
 - ✅ 📖 Sözlük ekranı: arama (kelime/anlam), resimli liste, karta dokununca LingQ penceresi
 - ✅ Okurken kök eşleme: loved → love, went → go, children → child, Almanca çekim/çoğul; çekimli biçim ayrı Anki kartı olmaz
 - ✅ LingQ penceresinde Anki resimleri, ipucu, ⭐ tür; ✨ Claude/Gemini ile üret, 🖼 Gemini resim
+- ✅ Tek seviye: LingQ 1–4/✓ = Anki ilerlemesi (1 öğreniliyor, 2 <7g, 3 <21g, 4 olgun); elle seviye takvimi ayarlar, tekrar seviyeyi günceller
+- ✅ ✨ Claude/Gemini ile hazırla: kelimeyi Anki formatında hazırlayıp doğrudan sözlüğe ekler; çekimliyse kök kaydı açıp bağlar
 - ⬜ 8000 kartlık gerçek desteyle telefonda deneme
 
 ## Aşama 1 – LingQ okuma deneyimi

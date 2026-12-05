@@ -62,6 +62,13 @@ function nextSc(s0,ease,now,fz){if(conf().fsrs)return nextScF(s0,ease,now,fz);co
 function fmtIvl(ms){const m=ms/MIN;if(m<60)return'<'+Math.max(1,Math.round(m))+'dk';if(m<1440)return Math.round(m/60)+'sa';const d=Math.round(ms/DAY);if(d<30)return d+'g';if(d<365)return(d/30).toFixed(1).replace('.0','')+'ay';return(d/365).toFixed(1).replace('.0','')+'y'}
 function btnLabel(s,ease,now){const n=nextSc(s,ease,now,false);return fmtIvl(n.t===2?n.ivl*DAY:n.due-now)}
 
+// Tek seviye: LingQ seviyesi Anki ilerlemesinden türetilir; elle seviye verilince takvim ayarlanır
+function lvFromSc(s){if(!s||s.t!==2)return 1;return s.ivl>=21?4:s.ivl>=7?3:2}
+function syncLv(w){if(w&&w.s==1&&!w.of)w.lv=lvFromSc(sc(w))}
+function setLevel(w,lvl){if(lvl>=5){w.s=2;return}w.s=1;const s=sc(w),now=Date.now();
+ if(!w.of){if(lvl===1){if(s.t===2){s.t=3;s.step=0;s.due=now;s.lr=now}}
+  else if(lvFromSc(s)!==lvl){const iv={2:3,3:10,4:30}[lvl];s.t=2;s.ivl=iv;s.fac=s.fac||2500;s.due=dayStart(now)+iv*DAY;s.lr=now;s.reps=Math.max(1,s.reps||0);if(s.stab!=null||conf().fsrs){s.stab=iv;s.diff=s.diff||5}}}
+ w.lv=w.of?lvl:lvFromSc(s)}
 // kartlar ve desteler
 function cards(deck){const bd=dayStart();return Object.entries(D.words).filter(([k,w])=>w.s==1&&!w.of&&!w.susp&&w.bury!==bd&&(!deck||(w.deck||'Kendi kelimelerim')===deck||(w.deck||'').startsWith(deck+'::'))).map(([k,w])=>[k,w,sc(w)])}
 function counts(deck){const now=Date.now(),c=conf(),t=today(),eod=dayStart(now)+DAY,cs=cards(deck);
@@ -151,7 +158,7 @@ addEventListener("message",e=>{const d=e.data;if(!d||!d.kplay)return;const f=doc
 const FLAGS=[['Yok',''],['Kırmızı','#e5484d'],['Turuncu','#f76b15'],['Yeşil','#30a46c'],['Mavi','#3b82f6'],['Pembe','#e93d82'],['Turkuaz','#12a594'],['Mor','#8e4ec6']];
 function snap(){const k=rv.k;rv.undo={k,w:JSON.parse(JSON.stringify(D.words[k])),day:{...today()},rl:(D.revlog||[]).length}}
 function answer(e){const w=D.words[rv.k],s=sc(w),t=today();logAct('rev');snap();if(s.t===0)t.n++;else if(s.t===2)t.r++;
- w.sc=nextSc(s,e,Date.now(),true);w.due=w.sc.due;D.revlog=D.revlog||[];D.revlog.push({t:Date.now(),k:rv.k,e,ty:s.t,iv:s.t===2?s.ivl:0,ni:w.sc.t===2?w.sc.ivl:0,ms:Math.min(60000,Date.now()-(rv.shown||Date.now()))});if(D.revlog.length>20000)D.revlog.splice(0,D.revlog.length-20000);
+ w.sc=nextSc(s,e,Date.now(),true);w.due=w.sc.due;syncLv(w);D.revlog=D.revlog||[];D.revlog.push({t:Date.now(),k:rv.k,e,ty:s.t,iv:s.t===2?s.ivl:0,ni:w.sc.t===2?w.sc.ivl:0,ms:Math.min(60000,Date.now()-(rv.shown||Date.now()))});if(D.revlog.length>20000)D.revlog.splice(0,D.revlog.length-20000);
  if(e===1&&s.t===2){const lf=conf().lapse.leechFails||8,n=w.sc.lapses;if(n>=lf&&(n-lf)%Math.max(1,Math.ceil(lf/2))===0){addTag(w,'leech');if(conf().lapse.leechAction===0){w.susp=true;toast('⚠️ Sülük kart askıya alındı: '+n+' kez unuttun')}else toast('⚠️ Sülük kart: "'+w.w+'" '+n+' kez unutuldu. Kartı düzenlemeyi düşün.')}}
  rv.ans=false;save();revShow()}
 function addTag(w,t){const s=new Set((w.tags||'').split(/\s+/).filter(Boolean));s.add(t);w.tags=[...s].join(' ')}
