@@ -27,7 +27,7 @@ function dictScreen(v){const l=lang(),all=dictAll(l),withImg=all.filter(([k,w])=
  <small class="sub" id="dcount"></small></div>
  ${nd?`<div class="row"><button onclick="dedupUI()">🧹 ${nd} yinelenen kelimeyi birleştir</button></div>`:''}
  ${bridgePanel()}
- <div class="dlist" id="dlist"></div><div id="dmore"></div>`;
+ <div class="dlist" id="dlist"></div><div id="dmore"></div><div class="azbar" id="azbar">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c=>`<span data-c="${c}">${c}</span>`).join('')}</div><div class="azbub" id="azbub" hidden></div>`;azBind();
  v._all=all;v._withImg=withImg;dictList();
  const inp=$('#dq');let t;inp.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{dq=inp.value;dictList()},200)}}
 function dfSet(k,val){const f=dfo();f[k]=f[k]===val&&k!=='lv'?'all':val;save();draw()}
@@ -42,7 +42,7 @@ function dictList(){const l=lang(),f=dfo(),q=norm(dq.trim());let all=(document.q
  host._res=res;host._n=0;$('#dlist').innerHTML='';
  $('#dcount').textContent=`${res.length.toLocaleString('tr')} sonuç · ${all.length.toLocaleString('tr')} kelime · ${(host._withImg||0).toLocaleString('tr')} resimli`;
  dictMore();if(!res.length)$('#dlist').innerHTML='<div class="box">Sonuç yok. Filtreleri değiştir ya da aramayı kısalt.</div>'}
-function dictMore(){const host=document.querySelector('#dlist')?.parentNode;if(!host||!host._res)return;const res=host._res,a=host._n,b=Math.min(res.length,a+100);
+function dictMore(upto){const host=document.querySelector('#dlist')?.parentNode;if(!host||!host._res)return;const res=host._res,a=host._n,b=Math.min(res.length,Math.max(a+100,upto||0));if(b<=a&&a)return;
  const html=res.slice(a,b).map(([k,w])=>`<div class="drow" data-k="${esc(k)}">${(()=>{const im=w.img||(w.of&&D.words[w.of]&&D.words[w.of].img);return im?`<img data-img="${esc(im)}" alt="" loading="lazy">`:'<span class="dimg">📝</span>'})()}<div class="di"><b>${esc(w.w)}</b>${w.ar?` <small>${esc(w.ar)}</small>`:''}${w.of&&D.words[w.of]?` <small class="dof">→ ${esc(D.words[w.of].w)}</small>`:''}<span>${esc(cleanM(w.tr)||cleanM(w.en))}</span></div>${(()=>{const v=lvW(w);return`<span class="lvc ${v.s==2?'':'l'+(v.lv||1)}">${v.s==2?'✓':(v.lv||1)}</span>`})()}</div>`).join('');
  $('#dlist').insertAdjacentHTML('beforeend',html);host._n=b;
  $('#dlist').querySelectorAll('.drow:not([data-b])').forEach(r=>{r.dataset.b=1;r.onclick=()=>{const w=D.words[r.dataset.k];card(w.w,w.ex||w.w,r.dataset.k.slice(0,2))}});fill();
@@ -89,3 +89,16 @@ function goodLink(form,base){return !!(form&&base)&&(!(form.tr||form.en)||mOverl
 function fixLinks(){let n=0;for(const[k,w]of Object.entries(D.words)){if(!w.of||w.src!=='lingq')continue;const b=D.words[w.of],l=k.slice(0,2),t=k.slice(3);
  const ok=b&&!/\s/.test(t)&&lemmaCands(t,l).map(x=>l+':'+x).includes(w.of)&&goodLink(w,b);if(!ok){delete w.of;n++}}lemmaIdx=null;return n}
 function unlinkForm(k){const w=D.words[k];if(!w)return;delete w.of;w.nolink=1;lemmaIdx=null;save();toast('Bağlantı kaldırıldı, ayrı kelime oldu');$('#sh').innerHTML='';draw()}
+
+// Sağdaki A–Z hızlı kaydırma: harfe dokun ya da parmağını sürükle
+const fold=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function azJump(c){const f=dfo();if(f.sort!=='az'&&!dq.trim()){f.sort='az';save();draw()}const host=document.querySelector('#dlist')?.parentNode;if(!host||!host._res)return;const res=host._res,lc=c.toLowerCase();
+ let i=res.findIndex(([k,w])=>fold(w.w)[0]>=lc);if(i<0)i=res.length-1;if(i<0)return;dictMore(i+40);
+ const row=document.querySelectorAll('#dlist .drow')[i];if(!row)return;const hh=(document.querySelector('.dhead')||{}).offsetHeight||0;window.scrollTo(0,row.getBoundingClientRect().top+window.scrollY-hh-4)}
+function azBind(){const bar=$('#azbar'),bub=$('#azbub');if(!bar)return;let last='';
+ const at=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.dataset&&e.dataset.c};
+ const go=c=>{if(!c||c===last)return;last=c;bub.textContent=c;bub.hidden=false;azJump(c)};
+ bar.addEventListener('touchstart',e=>{e.preventDefault();last='';const t=e.touches[0];go(at(t.clientX,t.clientY))},{passive:false});
+ bar.addEventListener('touchmove',e=>{e.preventDefault();const t=e.touches[0];go(at(t.clientX,t.clientY))},{passive:false});
+ bar.addEventListener('touchend',()=>{setTimeout(()=>{bub.hidden=true},400);last=''});
+ bar.addEventListener('mousedown',e=>{last='';go(e.target.dataset.c);setTimeout(()=>{bub.hidden=true},600)})}
