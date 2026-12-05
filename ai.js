@@ -24,45 +24,55 @@ async function aiJson(prompt){const c=aiCfg();
  const m=c.txt||'gemini-flash-latest';
  const j=await gemFetch(`models/${m}:generateContent`,{contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.4}});
  const t=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');try{return JSON.parse(t.replace(/^```json|```$/g,''))}catch(e){throw new Error('Yapay zekâ cevabı okunamadı')}}
-function cardPrompt(word,sentence,l){const L=l==='de'?'German':'English';return`You are a lexicographer helping a Turkish speaker learn ${L}. Target: "${word}"${sentence?` as used in this sentence: "${sentence}"`:''}.
-Return ONLY JSON with these keys:
-"lemma": dictionary form of the target (keep multi-word phrases as phrases),
-"pos": part of speech in English (Noun, Verb, Adjective, Adverb, Phrase, Phrasal verb, Idiom...),
-"cefr": A1-C2, "freq": 1-3 (3 = very common),
-"category": short Turkish topic label like "Havacılık / Lojistik" or "Günlük",
-"tr": Turkish meaning(s) that fit${sentence?' this sentence':''}, most fitting first, comma separated; if clearly different senses use "1. ...\\n2. ...",
-"en": English synonyms or a very short definition (max 6 words),
-"article": ${l==='de'?'for nouns: article + singular + plural like "der Flug, die Flüge"; otherwise ""':'""'},
-"sentence": ${sentence?'the given sentence, unchanged':'one short natural example sentence (max 14 words)'}, with the target wrapped in <b></b> and ONE fitting emoji right after it,
-"sentence_tr": natural Turkish translation, with the Turkish equivalent of the target wrapped in <b></b>,
-"hint": a short memory tip in this style: "COMPULSION → <b>zorlantı</b> (zorla yaptıran şey)" or "BOAT-YARD = tekne + avlu → <b>tersane</b>",
-"image_prompt": one English sentence describing a simple scene that illustrates the example sentence, no text in the image.`}
+function cardPrompt(word,sentence,l){const de=l==='de',L=de?'German':'English';return`You are an expert ${L}-Turkish linguist and YDS/YÖKDİL exam teacher preparing a vocabulary card for a Turkish learner (Pilot). Target: "${word}"${sentence?` as used in this sentence: "${sentence}"`:''}.
+RULES (follow exactly):
+- Meanings sorted by everyday frequency; only common meanings (usually 1-3). ALWAYS include the most common everyday meaning, even if the given sentence uses a rarer one. Add a well-known YDS/academic or figurative sense only if it is common in exams. No rare, archaic or slang senses.
+- Watch -ed/-ing words: decide verb vs adjective from the sentence and translate accordingly.
+- Clearly different meanings get SEPARATE senses, each with its own short, clear example sentence.${sentence?' The sense that matches the given sentence must use that sentence (keep its words; only add <b></b> and the emoji).':''}
+- In every sentence the target appears exactly as it is (same form), wrapped in <b></b>, followed IMMEDIATELY by ONE fitting emoji placed before any punctuation: "He walked <b>home</b> 🏠." Emoji: single code point only — no ZWJ sequences, no variation selector FE0F, no flags, no keycaps, no skin tones, nothing inappropriate. Different senses use different emojis.
+- sentence_tr: natural Turkish translation; the Turkish equivalent of the target wrapped in <b></b>.
+- tr: Turkish meanings for that sense, synonyms comma separated (Turkish ALWAYS first in the card). en: ${L==='English'?'English synonyms (NOT a definition), comma separated':'English equivalents, comma separated'}.
+- ${de?'German: nouns as article + singular + plural ending, e.g. "der Tag, -e"; verbs as infinitive + frequent forms, e.g. "gehen – geht – ging – gegangen". Put this in "forms". Lemma without article.':'English: lemma = the most common form (usually dictionary form, but keep e.g. "eventually", "interested" if that form is most used; keep a separate meaning form like "hardly" as is). Irregular verbs: "forms" like "go – went – gone"; otherwise "".'}
+- freq: 3 = very common (Zipf ≥ 3.8), 2 = medium (3.0-3.8), 1 = rare (< 3.0). For multi-word phrases use the rarest part minus one level.
+- hint: short Turkish memory tip; for single words a Turkish sound-alike (e.g. "SHED = <b>ŞE</b>yleri <b>D</b>ök", "GASKET ≈ <b>GAZ KESİK</b> → conta"); for compound/affixed words a morpheme split (e.g. "<b>UN + STOP + ABLE</b> → durdurulamaz"); for abbreviations the expansion. Key part in <b></b>.
+- category: short Turkish context label (e.g. "Havacılık", "Günlük", "Hukuki / Tıbbi").
+Return ONLY a JSON object:
+{"lemma":"","forms":"","pos":"Noun|Verb|Adjective|Adverb|Phrase|Phrasal verb|Idiom (or 'Noun / Verb')","cefr":"A1-C2","yds":true,"freq":3,"category":"","senses":[{"tr":"","en":"","sentence":"","sentence_tr":"","image_prompt":"one English sentence describing a simple scene that shows this sentence"}],"hint":""}`}
 function hintHtml(h){return`<div class="hint" style="margin:14px 6px 4px;padding:10px 12px;border-radius:12px;font-size:17px;line-height:1.45;text-align:left;background:rgba(242,194,0,.15);border-left:4px solid #f2c200;color:#a07800"><span style="display:block;font-size:13px;font-weight:bold;opacity:.8;margin-bottom:2px">💡 Hafıza ipucu</span>${h}</div>`}
 const TOG='onclick="var t=this.nextElementSibling;t.style.display=(t.style.display==\'block\')?\'none\':\'block\'" style="cursor:pointer;font-size:15px;padding:0 4px;white-space:nowrap;opacity:.8"';
 const safeB=s=>esc(String(s||'')).replace(/&lt;b&gt;/g,'<b>').replace(/&lt;\/b&gt;/g,'</b>').replace(/\n/g,'<br>');
-// Yapay zekâ sonucunu kelimeye ve (varsa) not alanlarına uygula
-function aiApply(k,r){const w=D.words[k];if(!w)return;const plainS=s=>String(s||'').replace(/<[^>]*>/g,'');
- if(r.tr)w.tr=plainS(r.tr);if(r.en)w.en=plainS(r.en);if(r.article)w.ar=plainS(r.article);if(r.pos)w.pos=r.pos;if(r.hint)w.hint=plainS(r.hint);
- if(r.sentence)w.ex=plainS(r.sentence).replace(/\s+/g,' ').trim();if(r.sentence_tr)w.extr=plainS(r.sentence_tr);
+// Yapay zekâ sonucunu kelimeye ve not alanlarına Pilot'un kart formatında uygula
+const NUM=(i,h)=>`<div style="margin:6px 0"><b style="opacity:.75">${i+1}.</b> ${h}</div>`;
+function aiSenses(r){if(Array.isArray(r.senses)&&r.senses.length)return r.senses.slice(0,3);return[{tr:r.tr,en:r.en,sentence:r.sentence,sentence_tr:r.sentence_tr,image_prompt:r.image_prompt}]}
+function aiApply(k,r){const w=D.words[k];if(!w)return;const plainS=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim(),de=k.startsWith('de:'),S=aiSenses(r),multi=S.length>1;
+ w.tr=S.map(x=>plainS(x.tr)).filter(Boolean).join(' / ');w.en=S.map(x=>plainS(x.en)).filter(Boolean).join(' / ');if(r.forms)w.ar=plainS(r.forms);if(r.pos)w.pos=r.pos;if(r.hint)w.hint=plainS(r.hint);
+ if(S[0].sentence)w.ex=plainS(S[0].sentence);if(S[0].sentence_tr)w.extr=plainS(S[0].sentence_tr);w.aiSenses=S.map(x=>({ex:plainS(x.sentence),img:x.image_prompt||''}));
+ const sent=x=>de?`${safeB(x.sentence)}<div class="strz">(${safeB(x.sentence_tr)})</div>`:`${safeB(x.sentence)} <span ${TOG}>🇹🇷</span><span style="display:none;font-size:16px;font-style:italic;opacity:.85;margin:2px 0 4px">${safeB(x.sentence_tr)}</span>`;
  const n=noteOf(w),m=D.models[n.mid],f=[...n.f],set=(name,v)=>{const i=m.flds.indexOf(name);if(i>=0&&v!=null)f[i]=v};
- set('Kelime',esc(w.w));
- if(r.sentence)set('Cümle',`<div>${safeB(r.sentence)} <span ${TOG}>🇹🇷</span><span style="display:none;font-size:16px;font-style:italic;opacity:.85;margin:2px 0 4px">${safeB(r.sentence_tr)}</span></div>`);
- if(r.tr)set('Türkçe',safeB(r.tr));if(r.en)set('İngilizce',esc(plainS(r.en)));
- set('Etiketler',`${'⭐'.repeat(Math.max(1,Math.min(3,+r.freq||1)))} ${esc(r.pos||'')}${r.cefr?' · '+esc(r.cefr):''}${r.category?' · '+esc(r.category):''}${r.article?' · '+esc(r.article):''}${r.hint?hintHtml(safeB(r.hint)):''}`);
- w.note={...(w.note||{}),mid:n.mid,f,ord:w.note&&w.note.ord||0};w.aiPrompt=r.image_prompt||w.aiPrompt;save()}
-async function aiImage(k){const w=D.words[k],c=aiCfg();if(!c.img)throw new Error('Resim modeli seçili değil. ⚙️ Ayarlar → Modelleri getir.');
- const scene=w.aiPrompt||`A simple scene illustrating: ${w.ex||w.w}`,prompt=`${scene} Warm hand-drawn storybook illustration, soft watercolor and ink, friendly characters, clean background, portrait orientation, absolutely no text or letters in the image.`;
- const body=g=>({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:Object.assign({responseModalities:['IMAGE']},g)});let j;
- try{j=await gemFetch(`models/${c.img}:generateContent`,body({imageConfig:{aspectRatio:'3:4'}}))}catch(e){j=await gemFetch(`models/${c.img}:generateContent`,body({}))}
- const part=((j.candidates||[])[0]?.content?.parts||[]).find(p=>p.inlineData||p.inline_data);if(!part)throw new Error('Resim üretilemedi (model resim döndürmedi).');
- const d=part.inlineData||part.inline_data,bin=atob(d.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
- const blob=await shrink(new Blob([u],{type:d.mimeType||d.mime_type||'image/png'})),name='ai-'+Date.now()+'-'+(w.w||'img').replace(/[^\p{L}\p{N}]+/gu,'_').slice(0,30)+'.jpg';await putImgs([[name,blob]]);
- const n=noteOf(w),m=D.models[n.mid],i=m.flds.indexOf('Resim'),f=[...n.f];if(i>=0)f[i]=`<img src="${name}">`;w.note={...(w.note||{}),mid:n.mid,f,ord:w.note&&w.note.ord||0};w.imgs=[name];w.img=name;save();return name}
+ const head=de&&r.forms&&/^(der|die|das)\s/i.test(r.forms)?esc(plainS(r.forms)):esc(w.w);
+ set('Kelime',head+(r.forms&&!(de&&/^(der|die|das)\s/i.test(r.forms))?`<div style="font-size:15px;font-weight:normal;opacity:.7">${esc(plainS(r.forms))}</div>`:''));
+ set('Cümle',multi?S.map((x,i)=>NUM(i,sent(x))).join(''):`<div>${sent(S[0])}</div>`);
+ set('Türkçe',multi?S.map((x,i)=>NUM(i,esc(plainS(x.tr)))).join(''):esc(plainS(S[0].tr)));
+ set('İngilizce',multi?S.map((x,i)=>NUM(i,esc(plainS(x.en)))).join(''):esc(plainS(S[0].en)));
+ const fq=Math.max(1,Math.min(3,+r.freq||1));
+ set('Etiketler',`${'⭐'.repeat(fq)} ${esc(r.pos||'')}${r.cefr?' · '+esc(r.cefr):''}${r.yds?' · YDS':''}${r.category?' · '+esc(r.category):''}${r.hint?hintHtml(safeB(r.hint)):''}`);
+ const tg=new Set((w.tags||'').split(/\s+/).filter(t=>t&&!/^Siklik::/.test(t)));tg.add(['','Siklik::1_Nadir','Siklik::2_Orta','Siklik::3_Cok_sik'][fq]);w.tags=[...tg].join(' ');
+ w.note={...(w.note||{}),mid:n.mid,f,ord:w.note&&w.note.ord||0};w.aiPrompt=S[0].image_prompt||w.aiPrompt;save()}
+async function aiImage(k){const w=D.words[k],c=aiCfg();if(!c.img)throw new Error('Resim modeli seçili değil. ⚙️ Ayarlar → Gemini → Modelleri getir.');
+ const senses=(w.aiSenses&&w.aiSenses.length?w.aiSenses:[{ex:w.ex||w.w,img:w.aiPrompt||''}]).slice(0,3),names=[],d8=new Date().toISOString().slice(0,10).replace(/-/g,''),lg=k.slice(0,2);
+ for(let i=0;i<senses.length;i++){const sc0=senses[i],prompt=`NO text, words, letters, numbers or captions anywhere in the image. ${sc0.img||('A simple scene that clearly shows: '+sc0.ex)} Warm hand-drawn illustration, plain white background, no frame, no border, no shadow, nothing cropped, anatomically correct hands, portrait 3:4.`;
+  const body=g=>({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:Object.assign({responseModalities:['IMAGE']},g)});let j;
+  try{j=await gemFetch(`models/${c.img}:generateContent`,body({imageConfig:{aspectRatio:'3:4'}}))}catch(e){j=await gemFetch(`models/${c.img}:generateContent`,body({}))}
+  const part=((j.candidates||[])[0]?.content?.parts||[]).find(p=>p.inlineData||p.inline_data);if(!part)throw new Error('Resim üretilemedi (model resim döndürmedi).');
+  const d=part.inlineData||part.inline_data,bin=atob(d.data),u=new Uint8Array(bin.length);for(let x=0;x<bin.length;x++)u[x]=bin.charCodeAt(x);
+  const blob=await shrink(new Blob([u],{type:d.mimeType||d.mime_type||'image/png'})),name=`gem_${lg}_${(w.w||'img').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'_').slice(0,30)}${senses.length>1?'_'+(i+1):''}_${d8}.jpg`;await putImgs([[name,blob]]);names.push(name)}
+ const n=noteOf(w),m=D.models[n.mid],i=m.flds.indexOf('Resim'),f=[...n.f];if(i>=0)f[i]=names.map(x=>`<img src="${x}">`).join('');w.note={...(w.note||{}),mid:n.mid,f,ord:w.note&&w.note.ord||0};w.imgs=names;w.img=names[0];
+ const tg=new Set((w.tags||'').split(/\s+/).filter(Boolean));tg.add('Resim::Kaynak::Gemini');w.tags=[...tg].join(' ');save();return names[0]}
 // Okumadaki kelime kartı için
 async function aiForSheet(word,src,l,k){const b=$('#aib');if(b){b.disabled=true;b.textContent='✨ Düşünüyor…'}
  try{const sent=sentenceOf(src||'',word)||'',r=await aiJson(cardPrompt(word,sent,l)),set=(id,v)=>{const e=$('#'+id);if(e&&v)e.value=String(v).replace(/<[^>]*>/g,'')};
-  set('tr',r.tr);set('en',r.en);if(r.lemma&&r.lemma.toLowerCase()!==word.toLowerCase()){set('w',r.lemma);const d=$('#w')&&$('#w').closest('details');if(d)d.open=true}if(l==='de')set('ar',r.article);
-  const st=$('#str');if(st&&r.sentence_tr)st.textContent='🇹🇷 '+r.sentence_tr.replace(/<[^>]*>/g,'');const pe=$('#pos');if(pe&&r.pos)pe.textContent=r.pos+(r.cefr?' · '+r.cefr:'');
+  const S=aiSenses(r),pl=x=>String(x||'').replace(/<[^>]*>/g,'');set('tr',S.map(x=>pl(x.tr)).join(' / '));set('en',S.map(x=>pl(x.en)).join(' / '));if(r.lemma&&r.lemma.toLowerCase()!==word.toLowerCase()){set('w',r.lemma);const d=$('#w')&&$('#w').closest('details');if(d)d.open=true}if(l==='de')set('ar',r.forms);
+  const st=$('#str');if(st&&S[0].sentence_tr)st.textContent='🇹🇷 '+pl(S[0].sentence_tr)+(S.length>1?`  (+${S.length-1} anlam daha)`:'');const pe=$('#pos');if(pe&&r.pos)pe.textContent=r.pos+(r.cefr?' · '+r.cefr:'');
   window._aiLast={k,r};if(b){b.textContent='✨ '+aiName()+' dolduruldu';}}
  catch(e){if(b){b.disabled=false;b.textContent='✨ '+aiName()}toast(e.message)}}
 // Toplu doldurma (kart tarayıcısından)
@@ -90,7 +100,7 @@ function settingsScreen(v){const c=aiCfg(),pv=aiProv();v.innerHTML=`<div class="
 function aiKeySave(){const c=aiCfg();c.key=$('#aik').value.trim();aiSave(c);$('#aim').textContent=c.key?'✅ Anahtar kaydedildi.':'Anahtar silindi.'}
 async function aiLoadModels(){aiKeySave();const m=$('#aim');m.textContent='Modeller getiriliyor…';try{const r=await aiModels(),c=aiCfg();c.txtList=r.txt;c.imgList=r.img;if(!c.txt||!r.txt.includes(c.txt))c.txt=r.defTxt;if(!c.img||!r.img.includes(c.img))c.img=r.defImg||'';aiSave(c);draw();$('#aim').textContent=`✅ ${r.txt.length} metin, ${r.img.length} resim modeli bulundu.`}catch(e){m.textContent='Hata: '+e.message}}
 function aiModelSave(){const c=aiCfg();c.txt=$('#aitm').value;c.img=$('#aiim').value;aiSave(c);$('#aim').textContent='✅ Model kaydedildi.'}
-async function aiTest(pv){const c=aiCfg(),old=c.prov;c.prov=pv;aiSave(c);const m=$(pv==='claude'?'#cim':'#aim');m.textContent='Deneniyor…';try{const r=await aiJson(cardPrompt('get the hang of','Driving is hard, but you will get the hang of it.','en'));m.innerHTML=`✅ Çalışıyor: <b>get the hang of</b> = ${esc(String(r.tr||'').replace(/<[^>]*>/g,''))}<br><small>${esc(String(r.hint||'').replace(/<[^>]*>/g,''))}</small>`}catch(e){m.textContent='Hata: '+e.message}finally{const d=aiCfg();d.prov=old;aiSave(d)}}
+async function aiTest(pv){const c=aiCfg(),old=c.prov;c.prov=pv;aiSave(c);const m=$(pv==='claude'?'#cim':'#aim');m.textContent='Deneniyor…';try{const r=await aiJson(cardPrompt('get the hang of','Driving is hard, but you will get the hang of it.','en'));m.innerHTML=`✅ Çalışıyor: <b>get the hang of</b> = ${esc(aiSenses(r).map(x=>String(x.tr||'').replace(/<[^>]*>/g,'')).join(' / '))}<br><small>${esc(String(r.hint||'').replace(/<[^>]*>/g,''))}</small>`}catch(e){m.textContent='Hata: '+e.message}finally{const d=aiCfg();d.prov=old;aiSave(d)}}
 // Ses tanı: hangi yöntem telefonda çalışıyor?
 function sndDiag(){const box=$('#sndt');if(!box)return;let vs=[];try{vs=speechSynthesis.getVoices()}catch(e){}
  const has=l=>vs.filter(v=>v.lang.toLowerCase().replace('_','-').startsWith(l)).length;

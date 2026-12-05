@@ -4,7 +4,7 @@ function lsId(){return tab=='study'?'D:'+studyDeck:'L:'+(D.texts[cur]&&D.texts[c
 function lsState(){D.ls=D.ls||{};return D.ls[lsId()]=D.ls[lsId()]||{lv:{}}}
 const nrm=s=>String(s||'').toLowerCase().normalize('NFKC').replace(/[’`]/g,"'").replace(/[^\p{L}\p{N}' ]+/gu,' ').replace(/\s+/g,' ').trim();
 function lev(a,b){const m=a.length,n=b.length,d=[...Array(n+1).keys()];for(let i=1;i<=m;i++){let p=d[0];d[0]=i;for(let j=1;j<=n;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[n]}
-function firstMean(w){return(w.tr||w.en||'').split('\n')[0].replace(/^\s*\d+[.)]\s*/,'')}
+function firstMean(w){return(w.tr||w.en||'').split('\n')[0].split(' / ')[0].replace(/^\s*\d+[.)]\s*/,'')}
 let onlyKeys=null;
 function learnPlay(p,all){if(onlyKeys)all=all.filter(w=>onlyKeys.has(keyOf(w)));const st=lsState(),keys=all.map(keyOf).filter(Boolean),lv=k=>st.lv[k]||0,done=keys.filter(k=>lv(k)>=2).length,fam=keys.filter(k=>lv(k)===1).length;
  if(!q||!q.learn){const pending=keys.filter(k=>lv(k)<2),pick=[...pending.filter(k=>lv(k)===1),...mix(pending.filter(k=>lv(k)===0))].slice(0,ROUND);q={learn:true,queue:mix(pick),round:pick,ok:0,bad:0,cur:null}}

@@ -3,7 +3,7 @@ function so(){return D.so=D.so||{ans:'mix',lang:'tr',img:true,pic:false,star:fal
 const isStar=w=>/(^|\s)marked(\s|$)/.test(w&&w.tags||'');
 function starTog(k){const w=D.words[k];if(!w)return;togTag(w,'marked');save();draw()}
 const starBtn=k=>k?`<button class="star" title="Yıldızla" onclick="starTog('${esc(k)}')">${isStar(D.words[k])?'⭐':'☆'}</button>`:'';
-const cleanM=s=>String(s||'').split('\n')[0].replace(/^\s*\d+[.)]\s*/,'').trim();
+const cleanM=s=>String(s||'').split('\n')[0].split(' / ')[0].replace(/^\s*\d+[.)]\s*/,'').trim();
 function defOf(w){const o=so(),tr=cleanM(w.tr),en=cleanM(w.en);return o.lang=='en'?(en||tr):o.lang=='both'?[tr,en].filter(Boolean).join(' · '):(tr||en)}
 function picsOf(w){return so().img?pics(w):''}
 const hasPic=w=>!!(w.img||(w.imgs&&w.imgs.length));
