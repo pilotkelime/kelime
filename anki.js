@@ -105,7 +105,7 @@ function revShow(){const v=$('#v'),k=counts(rv.deck),cur=nextCard(rv.deck);
  rv.k=cur[0];const w=cur[1],s=cur[2],now=Date.now();
  v.innerHTML=`<div class="rev">${top}<iframe id="cf" sandbox="allow-scripts" title="Kart"></iframe><div class="rbot">${rv.ans?[['Tekrar','a1'],['Zor','a2'],['İyi','a3'],['Kolay','a4']].map(([n,c],i)=>`<button class="${c}" onclick="answer(${i+1})"><small>${btnLabel(s,i+1,now)}</small>${n}</button>`).join(''):'<button class="show" onclick="rv.ans=true;revShow()">CEVABI GÖSTER</button>'}</div></div>`;
  showCard($('#cf'),w,rv.ans)}
-function answer(e){const w=D.words[rv.k],s=sc(w),t=today();rv.undo={k:rv.k,sc:{...s},day:{...t}};if(s.t===0)t.n++;else if(s.t===2)t.r++;
+function answer(e){const w=D.words[rv.k],s=sc(w),t=today();logAct('rev');rv.undo={k:rv.k,sc:{...s},day:{...t}};if(s.t===0)t.n++;else if(s.t===2)t.r++;
  w.sc=nextSc(s,e,Date.now(),true);w.due=w.sc.due;rv.ans=false;save();revShow()}
 function revUndo(){if(!rv||!rv.undo)return;const u=rv.undo,w=D.words[u.k];if(u.susp)w.susp=false;else{w.sc=u.sc;D.day=u.day}rv.undo=null;rv.ans=true;save();revShow()}
 function suspend(){const w=D.words[rv.k];w.susp=true;rv.undo={k:rv.k,susp:true};rv.ans=false;save();revShow()}

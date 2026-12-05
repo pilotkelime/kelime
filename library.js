@@ -15,7 +15,7 @@ function coverOf(c){if(c.cover)return c.cover;const l=lessonsOf(c.id).find(([t])
 function libScreen(v){ensureCourses();const l=lang(),all=Object.entries(D.words).filter(([k])=>k.startsWith(l+':')).map(x=>x[1]),k=counts();
  const last=D.last&&D.texts.find(t=>t.id===D.last&&t.l===l),cs=D.courses.filter(c=>c.l===l);
  v.innerHTML=`<div class="langs">${['en','de'].map(x=>`<button class="${x==l?'on':''}" onclick="D.lang='${x}';save();draw()">${FLAG[x]} ${LNAME[x]}</button>`).join('')}</div>
- <div class="hero"><div class="stats"><div><b>${all.filter(w=>w.s==2).length}</b><small>bilinen kelime</small></div><div><b>${all.filter(w=>w.s==1).length}</b><small>LingQ</small></div><div><b>${k.n+k.l+k.r}</b><small>bugün tekrar</small></div></div></div>
+ <div class="hero"><div class="stats"><div><b>${all.filter(w=>w.s==2).length}</b><small>bilinen kelime</small></div><div><b>${all.filter(w=>w.s==1).length}</b><small>LingQ</small></div><div><b>${k.n+k.l+k.r}</b><small>bugün tekrar</small></div></div>${heroStats()}</div>
  ${backupNag()}
  ${last?(()=>{const i=D.texts.indexOf(last),pg=pagesOf(last).length;return`<button class="cont" onclick="openL(${i})">${last.cover?`<img data-img="${esc(last.cover)}" alt="">`:`<span class="ci" style="background:${grad(i)}">${FLAG[l]}</span>`}<span><small>▶ Devam et</small><br><b>${esc(last.n||'Ders')}</b><br><small>Sayfa ${(last.pg||0)+1} / ${pg}</small></span></button>`})():''}
  <div class="sec"><h3>Kurslar</h3><button onclick="addTo('')">➕ Ders ekle</button></div>
@@ -51,7 +51,7 @@ function readPage(x){const ps=pagesOf(x);x.pg=Math.min(x.pg||0,ps.length-1);cons
  markPhrases($('#txt'),x.l);$('#txt').onclick=e=>{const s=e.target.closest('.w');if(s)cardAt(s,$('#txt'),x.t,x.l)};save()}
 function turn(d){const x=D.texts[cur];x.pg=(x.pg||0)+d;save();draw();scrollTo(0,0)}
 function blueKnown(last){const x=D.texts[cur];let n=0;document.querySelectorAll('#txt .w.s0').forEach(s=>{const k=x.l+':'+s.textContent.toLowerCase();if(!D.words[k]||D.words[k].s==0){D.words[k]={...(D.words[k]||{}),w:D.words[k]&&D.words[k].w||s.textContent,s:2};n++}});
- if(last){x.done=true;save();lessonDone(n)}else{x.pg=(x.pg||0)+1;save();draw();scrollTo(0,0);toast(n+' kelime biliniyor oldu')}}
+ logAct('kn',n);logAct('rd',document.querySelectorAll('#txt .w').length);if(last){x.done=true;save();lessonDone(n)}else{x.pg=(x.pg||0)+1;save();draw();scrollTo(0,0);toast(n+' kelime biliniyor oldu')}}
 function lessonDone(n){const x=D.texts[cur],ls=lessonsOf(x.c),i=ls.findIndex(([t])=>t===x),nx=ls[i+1],st=lessonStats(x);
  $('#p').innerHTML=`<div class="hero fin"><h2>🎉 Ders tamamlandı</h2>${n} yeni kelime biliniyor oldu.<div class="stats"><div><b>%${st.known}</b><small>biliniyor</small></div><div><b>${st.lq}</b><small>LingQ</small></div><div><b>${st.u}</b><small>kelime</small></div></div></div>
  ${st.lq?`<button onclick="setMode('fc')">🎯 Bu dersin kelimelerini çalış</button>`:''}${nx?`<button class="known" onclick="openL(${nx[1]})">▶ Sonraki ders: ${esc(nx[0].n||'')}</button>`:''}<button onclick="openC('${x.c}')">← Kursa dön</button>`}
@@ -81,4 +81,4 @@ async function showTr(keep){const x=D.texts[cur],b=$('#trb');if(!keep&&x.showTr&
  try{const r=await toTr(sentText(x),x.l);if(!r[0])throw 0;x.trs[si]=r[0];save();if(x.si===si&&b.isConnected)b.textContent=r[0]}catch(e){if(b.isConnected)b.innerHTML=`Çeviri alınamadı. <a href="https://translate.google.com/?sl=${x.l}&tl=tr&text=${encodeURIComponent(sentText(x))}" target="_blank">Google Çeviri'de aç</a>`}}
 function sGo(d){const x=D.texts[cur],n=sentsOf(x).length;x.si=Math.max(0,Math.min(n-1,(x.si||0)+d));x._said=0;x.pg=pageOfPos(x,sentsOf(x)[x.si][0]);speechSynthesis&&speechSynthesis.cancel();save();draw()}
 function sKnown(){const x=D.texts[cur];let n=0;document.querySelectorAll('#txt .w.s0').forEach(s=>{const k=x.l+':'+s.textContent.toLowerCase();if(!D.words[k]||D.words[k].s==0){D.words[k]={...(D.words[k]||{}),w:D.words[k]&&D.words[k].w||s.textContent,s:2};n++}});
- if(x.si>=sentsOf(x).length-1){x.done=true;save();lessonDone(n)}else{save();if(n)toast(n+' kelime biliniyor oldu');sGo(1)}}
+ logAct('kn',n);logAct('rd',document.querySelectorAll('#txt .w').length);if(x.si>=sentsOf(x).length-1){x.done=true;save();lessonDone(n)}else{save();if(n)toast(n+' kelime biliniyor oldu');sGo(1)}}
