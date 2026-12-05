@@ -130,7 +130,7 @@ textarea.mean{font-size:20px;line-height:1.35;resize:none;overflow:hidden;min-he
 <nav class="row" id="nav"></nav><div id="v"></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
-<script>const APPV=54</script>
+<script>const APPV=55</script>
 <script src="anki.js"></script>
 <script src="lingq.js"></script>
 <script src="backup.js"></script>
@@ -158,7 +158,8 @@ async function dataGet(){const db=await dataDb();return new Promise((ok,no)=>{co
 async function dataPut(v){const db=await dataDb();return new Promise((ok,no)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,'D');t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)})}
 let saveT=null,saving=false,dirty=false;
 async function flush(){clearTimeout(saveT);saveT=null;if(saving){dirty=true;return}saving=true;try{await dataPut(D);store=true}catch(e){store=false;console.warn(e)}saving=false;if(dirty){dirty=false;flush()}}
-const save=()=>{if(typeof lemmaIdx!=='undefined')lemmaIdx=null;clearTimeout(saveT);saveT=setTimeout(flush,400)};
+let DV=0;const memoC={};const memo=(k,f)=>{const m=memoC[k];if(m&&m.v===DV)return m.r;const r=f();memoC[k]={v:DV,r};return r};
+const save=()=>{DV++;if(typeof lemmaIdx!=='undefined')lemmaIdx=null;clearTimeout(saveT);saveT=setTimeout(flush,400)};
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&saveT)flush()});addEventListener('pagehide',()=>{if(saveT)flush()});
 async function boot(){try{const v=await dataGet();if(v&&v.words){D=v}else{const old=localStorage.getItem(K);if(old){D=JSON.parse(old);await dataPut(D);try{localStorage.removeItem(K)}catch(e){}}}}catch(e){store=false;try{D=JSON.parse(localStorage.getItem(K))||D}catch(x){}}
  if(!D.lvSync){for(const w of Object.values(D.words)){if(w.s!=1||w.of)continue;const s=sc(w);if((s.reps||0)>0)syncLv(w);else if((w.lv||1)>1)setLevel(w,w.lv)}D.lvSync=1;save()}

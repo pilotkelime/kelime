@@ -19,8 +19,8 @@ let dq='';
 function dfo(){return D.df||(D.df={lv:'all',img:'all',src:'all',sort:'pos'})}
 function dictAll(l){return Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s!=3&&(w.of?!!w.tr:(w.tr||w.note)))}
 const DSORT={pos:'Anki sırası',az:'A–Z',lv:'Seviye'};
-function dictScreen(v){const l=lang(),all=dictAll(l),withImg=all.filter(([k,w])=>w.img).length,f=dfo(),ch=(key,val,lab)=>`<button class="dch ${f[key]==val?'on':''}" onclick="dfSet('${key}','${val}')">${lab}</button>`;
- const nd=dupGroups().filter(([g])=>g.startsWith(l+':')).length;
+function dictScreen(v){const l=lang(),all=memo('dall'+l,()=>dictAll(l)),withImg=memo('dimg'+l,()=>all.filter(([k,w])=>w.img).length),f=dfo(),ch=(key,val,lab)=>`<button class="dch ${f[key]==val?'on':''}" onclick="dfSet('${key}','${val}')">${lab}</button>`;
+ const nd=memo('dup',()=>dupGroups()).filter(([g])=>g.startsWith(l+':')).length;
  v.innerHTML=`<div class="phead dhead"><div class="drow1"><b>📖 Sözlük</b><span class="dlang">${['en','de'].map(x=>`<button class="${x==l?'on':''}" onclick="D.lang='${x}';dq='';save();draw()">${FLAG[x]} ${LNAME[x]}</button>`).join('')}</span></div>
  <div class="dsearch"><input id="dq" type="search" placeholder="${l=='de'?'Almanca':'İngilizce'} kelime veya Türkçe anlam ara…" value="${esc(dq)}" autocapitalize="off" autocomplete="off" spellcheck="false">${dq?'<button onclick="dq=\'\';draw()" title="Temizle">✕</button>':''}</div>
  <div class="dchips">${ch('lv','all','Tümü')}${ch('lv','1','1')}${ch('lv','2','2')}${ch('lv','3','3')}${ch('lv','4','4')}${ch('lv','k','✓ Bilinen')}<i></i>${ch('img','img','🖼 Resimli')}${ch('img','no','📝 Resimsiz')}<i></i>${ch('src','anki','🃏 Anki')}${ch('src','lingq','🟡 LingQ')}<i></i>${ch('chk','mis','⚠️ Cümlesi eksik')}<i></i><button class="dch" onclick="dfSort()">↕ ${DSORT[f.sort]}</button></div>
@@ -102,3 +102,7 @@ function azBind(){const bar=$('#azbar'),bub=$('#azbub');if(!bar)return;let last=
  bar.addEventListener('touchmove',e=>{e.preventDefault();const t=e.touches[0];go(at(t.clientX,t.clientY))},{passive:false});
  bar.addEventListener('touchend',()=>{setTimeout(()=>{bub.hidden=true},400);last=''});
  bar.addEventListener('mousedown',e=>{last='';go(e.target.dataset.c);setTimeout(()=>{bub.hidden=true},600)})}
+
+// Pencere kapanınca listeyi baştan kurmadan yalnız görünen satırları güncelle (kaydırma yeri korunur)
+function rowHtmlParts(w){const v=lvW(w);return{lv:`<span class="lvc ${v.s==2?'':'l'+(v.lv||1)}">${v.s==2?'✓':(v.lv||1)}</span>`,m:esc(cleanM(w.tr)||cleanM(w.en))}}
+function dictRefreshRows(){document.querySelectorAll('#dlist .drow').forEach(r=>{const w=D.words[r.dataset.k];if(!w||w.s==3){r.remove();return}const p=rowHtmlParts(w),lc=r.querySelector('.lvc'),sp=r.querySelector('.di span');if(lc)lc.outerHTML=p.lv;if(sp&&sp.innerHTML!==p.m)sp.innerHTML=p.m})}
