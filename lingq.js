@@ -120,4 +120,5 @@ let undoT=null;
 function undoBar(msg,snap){let b=document.getElementById('undob');if(b)b.remove();b=document.createElement('div');b.id='undob';b.className='undob';b.innerHTML=`<span>${esc(msg)}</span><button>↩ Geri al</button>`;document.body.append(b);
  clearTimeout(undoT);undoT=setTimeout(()=>b.remove(),6000);
  b.querySelector('button').onclick=()=>{for(const[kk,v]of Object.entries(snap)){const cur=D.words[kk];if(v&&cur){for(const x of Object.keys(cur))delete cur[x];Object.assign(cur,v)}else if(v)D.words[kk]=v;else delete D.words[kk]}save();b.remove();clearTimeout(undoT);toast('Geri alındı');
-  if(tab=='dict'&&$('#dlist')){const host=dhost(),y=scrollY,a=host._a;dictList(true);dictRender(a);scrollTo(0,y)}else draw()}}
+  if(tab=='dict'&&$('#dlist')){const host=dhost(),y=scrollY,g=window.dGone||{};let back=0;for(const kk of Object.keys(snap)){const e=g[kk];if(e&&host._res&&!host._res.some(x=>x[0]===kk)){host._res.splice(Math.min(e[0],host._res.length),0,e[1]);delete g[kk];back++}}
+  if(back){dictRender(host._a);scrollTo(0,y);const c=$('#dcount');if(c)c.textContent=c.textContent.replace(/^[\d.]+ sonuç/,host._res.length.toLocaleString('tr')+' sonuç')}else dictRefreshRows()}else draw()}}

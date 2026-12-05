@@ -131,7 +131,7 @@ function azBind(){const bar=$('#azbar'),bub=$('#azbub');if(!bar)return;let last=
 function rowHtmlParts(w){const v=lvW(w);return{lv:`<span class="lvc ${v.s==2?'':'l'+(v.lv||1)}">${v.s==2?'✓':(v.lv||1)}</span>`,m:esc(cleanM(w.tr)||cleanM(w.en))}}
 function dictRefreshRows(){const host=dhost();let gone=0;document.querySelectorAll('#dlist .drow').forEach(r=>{const k=r.dataset.k,w=D.words[k];
  if(!w||!dictMatch(w)){r.style.transition='opacity .25s,max-height .3s';r.style.opacity='0';r.style.maxHeight=r.offsetHeight+'px';requestAnimationFrame(()=>{r.style.maxHeight='0px'});setTimeout(()=>r.remove(),300);
-  if(host&&host._res){const i=host._res.findIndex(e=>e[0]===k);if(i>=0){host._res.splice(i,1);if(i<host._n)host._n--;if(i<host._a)host._a--}}gone++;return}
+  if(host&&host._res){const i=host._res.findIndex(e=>e[0]===k);if(i>=0){(window.dGone=window.dGone||{})[k]=[i,host._res[i]];host._res.splice(i,1);if(i<host._n)host._n--;if(i<host._a)host._a--}}gone++;return}
  const p=rowHtmlParts(w),lc=r.querySelector('.lvc'),sp=r.querySelector('.di span');if(lc)lc.outerHTML=p.lv;if(sp&&sp.innerHTML!==p.m)sp.innerHTML=p.m});
  if(gone&&host){const c=$('#dcount');if(c)c.textContent=c.textContent.replace(/^[\d.]+ sonuç/,host._res.length.toLocaleString('tr')+' sonuç');dictFoot()}}
 
