@@ -4,7 +4,7 @@ function pickVoice(lg){try{const vs=speechSynthesis.getVoices(),p=lg.toLowerCase
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
 // Android Chrome: cancel() hemen ardından speak() gelirse yeni okuma yutulabiliyor; bu yüzden kısa bekleme var.
 function speak(t,l,rate){if(!t)return;try{const ss=speechSynthesis,lg=l=='de'?'de-DE':l=='en'||!l?'en-US':l,go=()=>{const u=new SpeechSynthesisUtterance(t);u.lang=lg;u.rate=rate||1;const v=pickVoice(lg);if(v)u.voice=v;ss.resume();ss.speak(u)};
- if(ss.speaking||ss.pending){ss.cancel();setTimeout(go,300)}else go()}catch(e){toast('Bu cihazda sesli okuma yok')}}
+ if(ss.speaking||ss.pending){ss.cancel();setTimeout(go,350)}else go()}catch(e){toast('Bu cihazda sesli okuma yok')}}
 async function getJ(u,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||8000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
 const clean=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
 async function toTr(text,l){const j=await getJ('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+l+'|tr');
