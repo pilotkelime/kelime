@@ -32,7 +32,7 @@ async function lingqCsv(inp){const fl=inp.files[0];if(!fl)return;const m=$('#lqm
   if(hasPic(o)){kept++;continue}
   if(o){let ch=0;if(!o.tr&&mn.tr){o.tr=mn.tr;ch=1}if(!o.en&&mn.en){o.en=mn.en;ch=1}if(!o.ex&&ex){o.ex=ex;ch=1}if(o.s==0||o.s==null){o.s=st.s;o.lv=st.lv;if(st.s==1&&st.lv>1)setLevel(o,st.lv);ch=1}if(ch)filled++;else kept++;continue}
   const nw={w,tr:mn.tr,en:mn.en,ex,s:st.s,lv:st.lv,int:0,deck:'LingQ',tags:['LingQ',...tags.split(/[,;]\s*|\s{2,}/).map(t=>t.trim().replace(/\s+/g,'_')).filter(Boolean)].join(' '),src:'lingq'};
-  if(!/\s/.test(w)){const base=findLemma(l,w);if(base&&hasPic(D.words[base])&&base!==k){D.words[k]={...nw,of:base};linked++;continue}}
+  if(!/\s/.test(w)){const base=findLemma(l,w);if(base&&hasPic(D.words[base])&&base!==k&&goodLink(nw,D.words[base])){D.words[k]={...nw,of:base};linked++;continue}}
   D.words[k]=nw;if(st.s==1&&st.lv>1)setLevel(nw,st.lv);add++}
  lemmaIdx=null;save();
  m.innerHTML=`✅ ${add} yeni kelime eklendi.<br>🖼 ${kept} kelime zaten depodaydı (resimli kartlara dokunulmadı).<br>🔗 ${linked} çekimli biçim resimli köküne bağlandı.${filled?`<br>✏️ ${filled} kelimenin boş alanları dolduruldu.`:''}${skip?`<br>⏭ ${skip} satır atlandı.`:''}<br><small>Sütunlar: kelime=${c.term+1}, anlam=${c.trc>=0?'Türkçe '+(c.trc+1)+' · İngilizce '+(c.enc+1):c.mean.map(x=>x+1).join('+')||'-'}, cümle=${c.ex>=0?c.ex+1:'-'}, seviye=${c.st>=0?c.st+1:'-'}</small>`;inp.value=''}

@@ -130,7 +130,7 @@ textarea.mean{font-size:20px;line-height:1.35;resize:none;overflow:hidden;min-he
 <nav class="row" id="nav"></nav><div id="v"></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
-<script>const APPV=51</script>
+<script>const APPV=52</script>
 <script src="anki.js"></script>
 <script src="lingq.js"></script>
 <script src="backup.js"></script>
@@ -163,6 +163,7 @@ addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&
 async function boot(){try{const v=await dataGet();if(v&&v.words){D=v}else{const old=localStorage.getItem(K);if(old){D=JSON.parse(old);await dataPut(D);try{localStorage.removeItem(K)}catch(e){}}}}catch(e){store=false;try{D=JSON.parse(localStorage.getItem(K))||D}catch(x){}}
  if(!D.lvSync){for(const w of Object.values(D.words)){if(w.s!=1||w.of)continue;const s=sc(w);if((s.reps||0)>0)syncLv(w);else if((w.lv||1)>1)setLevel(w,w.lv)}D.lvSync=1;save()}
  if(!D.keyNorm){try{const r=dedupWords();console.log('dedup',r)}catch(e){console.error(e)}D.keyNorm=1;save()}
+ if(!D.ofFix){try{const n=fixLinks();if(n)setTimeout(()=>toast(`🔗 ${n} yanlış kök bağlantısı düzeltildi`),1500)}catch(e){console.error(e)}D.ofFix=1;save()}
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}draw();sharedIn()}
 const $=s=>document.querySelector(s),esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let tab='lib',mode='read',q=null,cur=0,flip=false;
