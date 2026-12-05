@@ -99,6 +99,10 @@ body.editing #nav{display:none}.pv .rtop button{font-size:15px}.pv .rtop button:
 .opt.ok{background:#30a46c22;border-color:#30a46c;font-weight:700}.opt.bad{background:#e5484d22;border-color:#e5484d}.link{border:0;background:none;color:var(--ac);text-decoration:underline;width:100%}
 .fb{border-radius:12px;padding:12px;margin:8px 0;font-weight:700}.fb.ok{background:#30a46c22;color:#1f7a45}.fb.bad{background:#e5484d18;color:#b42318}.corr{font-weight:400;color:var(--fg);margin-top:6px}
 #la{font-size:20px;padding:12px}.rlist{padding-left:18px}.rlist li{margin:6px 0}.rlist span{font-size:13px;opacity:.8}
+.tsec{margin:16px 0 4px}.tsec small{opacity:.6;font-weight:400}.tq h3{margin:6px 0}.tfm{font-size:17px;padding:8px;background:var(--bg);border-radius:8px;margin-bottom:6px}
+.tb.on{border-color:var(--ac);background:#0f6b5522;font-weight:700}.mtl{display:grid;gap:4px;margin-bottom:10px;font-size:15px}.mtl b{display:inline-block;width:22px;color:var(--ac)}
+.mtr{display:flex;align-items:center;gap:8px;margin:6px 0}.mtr span{flex:1}.mtr select{width:70px;margin:0}.ti{font-size:18px}
+.trow{display:flex;gap:10px;align-items:flex-start}.trow.ok{border-left:4px solid #30a46c}.trow.bad{border-left:4px solid #e5484d}
 </style></head><body><main>
 <nav class="row" id="nav"></nav><div id="v"></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -114,6 +118,7 @@ body.editing #nav{display:none}.pv .rtop button{font-size:15px}.pv .rtop button:
 <script src="ankistats.js"></script>
 <script src="exporter.js"></script>
 <script src="quiz.js"></script>
+<script src="test.js"></script>
 <script>
 const K='kelime-v1';
 let D={texts:[
@@ -155,9 +160,9 @@ const words=t=>t.t.match(/[\p{L}\p{M}'’-]+/gu)||[];
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const mean=w=>[w.tr,w.en].filter(Boolean).join(' / ');
 function openL(i){cur=i;mode='read';q=null;tab='lesson';draw();scrollTo(0,0)}
-function setMode(m){mode=m;q=null;draw()}
+function setMode(m){if(typeof onlyKeys!=='undefined')onlyKeys=null;mode=m;q=null;draw()}
 function pool(){if(tab=='study')return cards(studyDeck).map(c=>c[1]).filter(w=>mean(w));const x=D.texts[cur],s=new Set(words(x).map(w=>x.l+':'+w.toLowerCase()));const nt=' '+norm(x.t).replace(/[^\p{L}\p{M}'-]+/gu,' ')+' ';Object.keys(D.words).forEach(k=>{if(k.startsWith(x.l+':')&&k.includes(' ')&&nt.includes(' '+norm(k.slice(x.l.length+1))+' '))s.add(k)});(x.keys||[]).forEach(k=>s.add(k));return[...s].map(k=>D.words[k]).filter(w=>w&&(w.s==1||w.s==2)&&mean(w))}
-function play(){if(mode=='learn')return learnPlay($('#p'),pool());const p=$('#p'),all=pool(),need=mode=='test'||mode=='match'?2:1;
+function play(){if(mode=='learn')return learnPlay($('#p'),pool());if(mode=='test')return testPlay($('#p'),pool());const p=$('#p'),all=pool(),need=mode=='test'||mode=='match'?2:1;
 if(all.length<need){p.innerHTML=`<div class="box">Bu mod için derste en az ${need} kelimeyi anlamıyla kaydet.</div>`;return}
 if(!q)q={list:mix(all),i:0,ok:0,flip:false};
 if(mode=='match'){if(!q.tiles){const s=q.list.slice(0,5);q.left=s.length;q.tiles=mix(s.flatMap((w,i)=>[{i,t:w.w},{i,t:mean(w)}]))}

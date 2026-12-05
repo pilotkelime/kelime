@@ -39,7 +39,7 @@ Her adım bitince “✅ yapıldı, kontrol et” olarak işaretlenir.
 
 ## Aşama 3 – Quizlet
 1. ✅ Öğren modu: 7’lik turlar, çoktan seçmeli → yazma, yanlışları tekrar sorma, Doğru saydır
-2. ⬜ Test modu: soru türü karışımı, sonuç ekranı
+2. ✅ Test modu: ayarlar, doğru/yanlış + çoktan seçmeli + yazma + eşleştirme, sonuç ve cevaplar, yanlışları Öğren’de çalışma
 3. ⬜ Eşleştirme oyununa süre ve rekor
 4. ⬜ Yönü seçme: kelime → anlam / anlam → kelime, resimden kelime
 5. ⬜ Yıldızlı kartlar ve sadece yıldızlıları çalışma
