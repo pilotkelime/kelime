@@ -36,7 +36,7 @@ function card(word,src,lang,ext){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k
  <label>🇹🇷 Türkçe anlam<textarea id="tr" class="mean mtr" rows="1">${esc(w.tr)}</textarea></label>
  <label>🇬🇧 İngilizce anlam<textarea id="en" class="mean" rows="1">${esc(w.en)}</textarea></label>
  <details${w.w&&w.w.toLowerCase()!==word.toLowerCase()||w.ar?' open':''}><summary>Kök biçim${l=='de'?', artikel ve çoğul':''}</summary><label>Kök biçim<input id="w" value="${esc(w.w||word)}"></label>${l=='de'?`<label>Artikel ve çoğul<input id="ar" value="${esc(w.ar)}" placeholder="der Flug, die Flüge"></label>`:''}</details>
- <div class="lqs">${w.ex?`<div>${bold(w.ex,word)}</div>`:''}<div class="str" id="str">${w.extr?'🇹🇷 '+esc(w.extr):''}</div></div>
+ ${(()=>{const ss=sentsOfW(w);return ss.length>1?`<div class="lqs lqm">${ss.map((x,i)=>`<div class="lqi"><b class="lqn">${i+1}.</b> <span>${bold(x.s,word)}</span>${x.t?`<div class="str">🇹🇷 ${esc(x.t)}</div>`:''}</div>`).join('')}</div><div id="str" hidden></div>`:`<div class="lqs">${w.ex?`<div>${bold(w.ex,word)}</div>`:''}<div class="str" id="str">${w.extr?'🇹🇷 '+esc(w.extr):''}</div></div>`})()}
  <div class="dict">${dictLinks(word,w.ex,l)}</div>${D.words[k]&&D.words[k].s==1?'<button class="edl" id="xed">✏️ Kartı düzenle</button>':''}</div>`;fill();
  const close=()=>{if(tab=='vid'){$('#sh').innerHTML='';cue=null;tick()}else draw()};
  const put=lvl=>{const o=D.words[k]||{};['w','ar','tr','en'].forEach(i=>{if($('#'+i))w[i]=$('#'+i).value.trim()});if(!w.w)w.w=word;
@@ -44,7 +44,7 @@ function card(word,src,lang,ext){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k
   if(base)w.of=lk;if(lvl>=1&&lvl<=5){if(base){const bw=D.words[lk];setLevel(bw,lvl)}setLevel(w,lvl)}else w.s=3;w.due=w.due||Date.now();const ai=window._aiLast&&window._aiLast.k===k?window._aiLast.r:null;window._aiLast=null;if(!(o.s>=1&&o.s<=2)&&w.s==1)logAct('lq');if(o.s!=2&&w.s==2)logAct('kn');D.words[k]=w;if(ai&&w.s==1&&!w.of){const keep={tr:w.tr,en:w.en,w:w.w,ar:w.ar};aiApply(k,ai);Object.assign(D.words[k],keep)}save();close()};
  $('#sh').querySelectorAll('.lvl button').forEach(b=>b.onclick=()=>put(+b.dataset.l));
  $('#z').onclick=()=>{if(D.words[k]){['tr','en','w','ar'].forEach(i=>{if($('#'+i))D.words[k][i]=$('#'+i).value.trim()});save()}close()};
- document.querySelectorAll('textarea.mean').forEach(t=>t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();t.blur()}});
+ document.querySelectorAll('textarea.mean').forEach(t=>{const fit=()=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};fit();t.oninput=fit;t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();t.blur()}}});
  $('#sp').onclick=()=>speak(word,l);if($('#lemb'))$('#lemb').onclick=()=>card(base.w,base.ex||base.w,l);
  if($('#gib'))$('#gib').onclick=async()=>{const b=$('#gib');b.disabled=true;b.textContent='🖼 Üretiliyor…';try{const tk=base?lk:k;if(!base){['w','ar','tr','en'].forEach(i=>{if($('#'+i))w[i]=$('#'+i).value.trim()});if(!w.s){w.s=1;w.lv=1}const ai=window._aiLast&&window._aiLast.k===k?window._aiLast.r:null;D.words[k]=w;if(ai)aiApply(k,ai);save()}await aiImage(tk);toast('Resim eklendi');card(word,src,lang,ext)}catch(e){toast(e.message);b.disabled=false;b.textContent='🖼 Gemini resim'}};
  $('#aib').onclick=()=>aiReady()?aiForSheet(word,x.t,l,k):(()=>{$('#sh').innerHTML='';tab='settings';draw()})();if($('#xed'))$('#xed').onclick=()=>{$('#sh').innerHTML='';openEditor(k,()=>draw())};
@@ -90,3 +90,8 @@ function openSel(sp,a,b,t,src,lang){const ext={canL:a>0&&gapOk(sp[a-1],sp[a]),ca
   L:()=>openSel(sp,a-1,b,t,src,lang),R:()=>openSel(sp,a,b+1,t,src,lang),one:a!==b?()=>openSel(sp,t,t,t,src,lang):null,
   dl:a<t?()=>openSel(sp,a+1,b,t,src,lang):null,dr:b>t?()=>openSel(sp,a,b-1,t,src,lang):null};
  card(selText(sp,a,b),src,lang,ext)}
+
+// Kelimenin tüm örnek cümleleri (Anki notunun Cümle alanından ya da " / " ile ayrılmış LingQ cümlesinden)
+function sentsOfW(w){try{if(w.note&&w.note.f){const names=(D.models[String(w.note.mid)]||{}).flds||[],i=names.indexOf('Cümle');if(i>=0&&w.note.f[i]){const cs=doc(w.note.f[i]),trs=[...cs.querySelectorAll('span[style*="display:none"],.strz')].map(e=>txt(e).replace(/^\(|\)$/g,'').trim());cs.querySelectorAll('span,.strz').forEach(e=>e.remove());
+  const ss=txt(cs).split('\n').map(x=>x.replace(/^\s*\d+[.)]\s*/,'').trim()).filter(Boolean);if(ss.length)return ss.map((x,j)=>({s:x,t:trs[j]||''}))}}}catch(e){}
+ const ex=String(w.ex||'');if(!ex)return[];const ps=ex.split(/\s+\/\s+/).filter(Boolean),ts=String(w.extr||'').split(/\s+\/\s+/);return ps.map((x,j)=>({s:x,t:ps.length==ts.length?ts[j]:(j?'':w.extr||'')}))}
