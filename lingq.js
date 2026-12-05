@@ -24,12 +24,14 @@ function setNoteField(w,name,val){if(!w.note||!D.models||!D.models[w.note.mid])r
 
 function card(word,src,lang,ext){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k=l+':'+word.toLowerCase(),sent=sentenceOf(x.t,word);
  const w={...(D.words[k]||{w:word,s:0,int:0})};if(!w.ex&&sent)w.ex=sent;
+ const lk=(!ext||!ext.one)&&!/\s/.test(word)?findLemma(l,word):null,base=lk&&lk!==k?D.words[lk]:null,vb=base||w;if(base&&!w.tr){w.tr=base.tr;w.en=base.en}
  const lv=w.s==1?(w.lv||1):w.s==2?5:0;
- $('#sh').innerHTML=`<div class="lq"><div class="lqh"><b class="lqw">${esc(word)}</b><button class="ic" id="sp">🔊</button><span class="lqp" id="pos">${esc(w.pos||'')}</span><button class="ic" id="z">✕</button></div>
+ $('#sh').innerHTML=`<div class="lq"><div class="lqh"><b class="lqw">${esc(word)}</b><button class="ic" id="sp">🔊</button><span class="lqp" id="pos">${esc(String(vb.pos||'').slice(0,40))}</span><button class="ic" id="z">✕</button></div>
  ${ext&&(ext.canL||ext.canR||ext.one)?`<div class="ext">${ext.canL?'<button id="xl">◀ +</button>':''}${ext.dl?'<button id="xdl">− ◀</button>':''}${ext.one?'<button id="x1">Tek kelime</button>':'<small>Öbek için kelime ekle →</small>'}${ext.dr?'<button id="xdr">▶ −</button>':''}${ext.canR?'<button id="xr">+ ▶</button>':''}</div>`:''}
- ${pics(w)}
+ ${base?`<button class="lemb" id="lemb">📖 Depoda: <b>${esc(base.w)}</b>${base.ar?' · '+esc(base.ar):''} <span>kartı aç ›</span></button>`:''}
+ <div class="lqpics">${pics(vb)}</div>${vb.hint?`<div class="hintb">💡 ${esc(vb.hint)}</div>`:''}
  <div class="lvl">${[1,2,3,4].map(n=>`<button data-l="${n}" class="${lv==n?'on':''}">${n}</button>`).join('')}<button data-l="5" class="${lv==5?'on':''}">✓</button><button data-l="0" class="ign ${w.s==3?'on':''}">Yok say</button></div>
- <div class="aibar"><button id="aib">✨ ${aiName()}</button>${aiReady()?'':'<small>⚙️ Ayarlar\'dan anahtar ekleyince çalışır</small>'}</div>
+ <div class="aibar"><button id="aib">✨ ${aiName()} ile üret</button>${aiCfg().key&&aiCfg().img?'<button id="gib">🖼 Gemini resim</button>':''}${aiReady()?'':'<small>⚙️ Ayarlar\'dan anahtar ekleyince çalışır</small>'}</div>
  <div class="sug" id="sug">${w.tr?'':'Anlam aranıyor…'}</div>
  <label>🇹🇷 Türkçe anlam<input id="tr" value="${esc(w.tr)}"></label>
  <label>🇬🇧 İngilizce anlam<input id="en" value="${esc(w.en)}"></label>
@@ -39,12 +41,14 @@ function card(word,src,lang,ext){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k
  const close=()=>{if(tab=='vid'){$('#sh').innerHTML='';cue=null;tick()}else draw()};
  const put=lvl=>{const o=D.words[k]||{};['w','ar','tr','en'].forEach(i=>{if($('#'+i))w[i]=$('#'+i).value.trim()});if(!w.w)w.w=word;
   if(w.note){if(w.tr!==o.tr)setNoteField(w,'Türkçe',w.tr);if(w.en!==o.en)setNoteField(w,'İngilizce',w.en)}
-  if(lvl>=1&&lvl<=4){w.s=1;w.lv=lvl}else if(lvl==5)w.s=2;else w.s=3;w.due=w.due||Date.now();const ai=window._aiLast&&window._aiLast.k===k?window._aiLast.r:null;window._aiLast=null;if(!(o.s>=1&&o.s<=2)&&w.s==1)logAct('lq');if(o.s!=2&&w.s==2)logAct('kn');D.words[k]=w;if(ai&&w.s==1){const keep={tr:w.tr,en:w.en,w:w.w,ar:w.ar};aiApply(k,ai);Object.assign(D.words[k],keep)}save();close()};
+  if(base)w.of=lk;if(lvl>=1&&lvl<=4){w.s=1;w.lv=lvl}else if(lvl==5)w.s=2;else w.s=3;w.due=w.due||Date.now();const ai=window._aiLast&&window._aiLast.k===k?window._aiLast.r:null;window._aiLast=null;if(!(o.s>=1&&o.s<=2)&&w.s==1)logAct('lq');if(o.s!=2&&w.s==2)logAct('kn');D.words[k]=w;if(ai&&w.s==1&&!w.of){const keep={tr:w.tr,en:w.en,w:w.w,ar:w.ar};aiApply(k,ai);Object.assign(D.words[k],keep)}save();close()};
  $('#sh').querySelectorAll('.lvl button').forEach(b=>b.onclick=()=>put(+b.dataset.l));
  $('#z').onclick=()=>{if(D.words[k]){['tr','en','w','ar'].forEach(i=>{if($('#'+i))D.words[k][i]=$('#'+i).value.trim()});save()}close()};
- $('#sp').onclick=()=>speak(word,l);$('#aib').onclick=()=>aiReady()?aiForSheet(word,x.t,l,k):(()=>{$('#sh').innerHTML='';tab='settings';draw()})();if($('#xed'))$('#xed').onclick=()=>{$('#sh').innerHTML='';openEditor(k,()=>draw())};
+ $('#sp').onclick=()=>speak(word,l);if($('#lemb'))$('#lemb').onclick=()=>card(base.w,base.ex||base.w,l);
+ if($('#gib'))$('#gib').onclick=async()=>{const b=$('#gib');b.disabled=true;b.textContent='🖼 Üretiliyor…';try{const tk=base?lk:k;if(!base){['w','ar','tr','en'].forEach(i=>{if($('#'+i))w[i]=$('#'+i).value.trim()});if(!w.s){w.s=1;w.lv=1}const ai=window._aiLast&&window._aiLast.k===k?window._aiLast.r:null;D.words[k]=w;if(ai)aiApply(k,ai);save()}await aiImage(tk);toast('Resim eklendi');card(word,src,lang,ext)}catch(e){toast(e.message);b.disabled=false;b.textContent='🖼 Gemini resim'}};
+ $('#aib').onclick=()=>aiReady()?aiForSheet(word,x.t,l,k):(()=>{$('#sh').innerHTML='';tab='settings';draw()})();if($('#xed'))$('#xed').onclick=()=>{$('#sh').innerHTML='';openEditor(k,()=>draw())};
  if(ext)[['xl','L'],['xr','R'],['x1','one'],['xdl','dl'],['xdr','dr']].forEach(([id,f])=>{const b=$('#'+id);if(b&&ext[f])b.onclick=ext[f]});
- lookup(word,l,w)}
+ if(vb.tr&&(vb.note||base)){const sg=$('#sug');sg.innerHTML='<button class="link" id="dlu" style="width:auto">🔎 Sözlüklerde ara</button>';$('#dlu').onclick=()=>{sg.textContent='Anlam aranıyor…';lookup(word,l,w)}}else lookup(word,l,w)}
 
 async function lookup(word,l,w){const sug=$('#sug'),str=$('#str');
  const tasks=[wikt(word,l).catch(()=>null),toTr(word,l).catch(()=>[]),w.ex&&!w.extr?toTr(w.ex,l).catch(()=>[]):Promise.resolve(null)];

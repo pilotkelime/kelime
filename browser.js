@@ -5,7 +5,7 @@ const ST=['Yeni','Öğrenme','Tekrar','Yeniden öğrenme'];
 function brCards(){const now=Date.now(),eod=dayStart(now)+DAY,toks=br.q.trim().split(/\s+/).filter(Boolean),txt=[],cond=[];
  for(const t of toks){const m=t.match(/^(is|deck|tag|flag):(.+)$/i);if(m)cond.push([m[1].toLowerCase(),m[2].toLowerCase()]);else txt.push(norm(t))}
  if(br.f!=='all')cond.push(['is',br.f]);
- let list=Object.entries(D.words).filter(([k,w])=>w.s==1).map(([k,w])=>({k,w,s:sc(w)}));
+ let list=Object.entries(D.words).filter(([k,w])=>isCard(w)).map(([k,w])=>({k,w,s:sc(w)}));
  list=list.filter(({k,w,s})=>{for(const[c,v]of cond){
    if(c==='is'){if(v==='suspended'?!w.susp:w.susp)return false;if(v==='new'&&s.t!==0)return false;if(v==='learn'&&!(s.t===1||s.t===3))return false;if(v==='review'&&s.t!==2)return false;if(v==='due'&&!(s.t!==0&&s.due<eod))return false;if(v==='leech'&&!(/(^|\s)leech(\s|$)/.test(w.tags||'')||(s.lapses||0)>=8))return false;if(v==='marked'&&!/(^|\s)marked(\s|$)/.test(w.tags||''))return false;if(v==='flagged'&&!w.flag)return false;if(v==='buried'&&w.bury!==dayStart())return false}
    if(c==='flag'&&(w.flag||0)!==+v)return false;

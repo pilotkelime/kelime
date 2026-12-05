@@ -63,7 +63,7 @@ function fmtIvl(ms){const m=ms/MIN;if(m<60)return'<'+Math.max(1,Math.round(m))+'
 function btnLabel(s,ease,now){const n=nextSc(s,ease,now,false);return fmtIvl(n.t===2?n.ivl*DAY:n.due-now)}
 
 // kartlar ve desteler
-function cards(deck){const bd=dayStart();return Object.entries(D.words).filter(([k,w])=>w.s==1&&!w.susp&&w.bury!==bd&&(!deck||(w.deck||'Kendi kelimelerim')===deck||(w.deck||'').startsWith(deck+'::'))).map(([k,w])=>[k,w,sc(w)])}
+function cards(deck){const bd=dayStart();return Object.entries(D.words).filter(([k,w])=>w.s==1&&!w.of&&!w.susp&&w.bury!==bd&&(!deck||(w.deck||'Kendi kelimelerim')===deck||(w.deck||'').startsWith(deck+'::'))).map(([k,w])=>[k,w,sc(w)])}
 function counts(deck){const now=Date.now(),c=conf(),t=today(),eod=dayStart(now)+DAY,cs=cards(deck);
  return{n:Math.max(0,Math.min(cs.filter(x=>x[2].t===0).length,c.new.perDay-t.n)),l:cs.filter(x=>(x[2].t===1||x[2].t===3)&&x[2].due<eod).length,r:Math.max(0,Math.min(cs.filter(x=>x[2].t===2&&x[2].due<eod).length,c.rev.perDay-t.r))}}
 function nextCard(deck){const now=Date.now(),c=conf(),t=today(),eod=dayStart(now)+DAY,cs=cards(deck),by=(a,b)=>a[2].due-b[2].due;
@@ -75,7 +75,7 @@ function nextCard(deck){const now=Date.now(),c=conf(),t=today(),eod=dayStart(now
  if(lrn.length&&lrn[0][2].due<=now+c.learnAhead*MIN)return lrn[0];
  return null}
 function nextLearnAt(deck){const l=cards(deck).filter(x=>x[2].t===1||x[2].t===3).sort((a,b)=>a[2].due-b[2].due);return l.length&&l[0][2].due<dayStart()+DAY?l[0][2].due:0}
-function deckList(){const names=new Set();for(const w of Object.values(D.words))if(w.s==1){const p=(w.deck||'Kendi kelimelerim').split('::');for(let i=1;i<=p.length;i++)names.add(p.slice(0,i).join('::'))}return[...names].sort((a,b)=>a.localeCompare(b,'tr'))}
+function deckList(){const names=new Set();for(const w of Object.values(D.words))if(isCard(w)){const p=(w.deck||'Kendi kelimelerim').split('::');for(let i=1;i<=p.length;i++)names.add(p.slice(0,i).join('::'))}return[...names].sort((a,b)=>a.localeCompare(b,'tr'))}
 
 // Anki şablonu
 const BUILTIN={name:'Kelime Atölyesi',flds:['Kelime','Resim','Cümle','Türkçe','İngilizce','Etiketler'],

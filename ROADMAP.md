@@ -19,6 +19,14 @@ Her adım bitince “✅ yapıldı, kontrol et” olarak işaretlenir.
 
 - ⬜ Otomatik sesli okuma telefonda çalışmıyor (dokununca çalışıyor). ⚙️ Ayarlar → Ses testi sonuçlarına göre çözülecek.
 
+## Kelime deposu (sözlük)
+- ✅ Veriler IndexedDB'de (büyük desteler için), gecikmeli kayıt, kalıcı depolama izni
+- ✅ .apkg → kelime deposu: alan adlarına göre okuma (Resimli Kelime Kartı / ++ / de_DE), medya 100'erli parçalar, ders oluşturma isteğe bağlı
+- ✅ 📖 Sözlük ekranı: arama (kelime/anlam), resimli liste, karta dokununca LingQ penceresi
+- ✅ Okurken kök eşleme: loved → love, went → go, children → child, Almanca çekim/çoğul; çekimli biçim ayrı Anki kartı olmaz
+- ✅ LingQ penceresinde Anki resimleri, ipucu, ⭐ tür; ✨ Claude/Gemini ile üret, 🖼 Gemini resim
+- ⬜ 8000 kartlık gerçek desteyle telefonda deneme
+
 ## Aşama 1 – LingQ okuma deneyimi
 1. ✅ Öbekler: kelime grubunu seçip kaydetme, metinde altı çizili gösterme
 2. ✅ Tam yedek: kelimeler + resimler tek dosyada, dosyadan geri yükleme
