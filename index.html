@@ -46,6 +46,8 @@ body.reviewing #nav{display:none}body.reviewing main{padding:0;max-width:none}
 .lqs{background:var(--bg);border-radius:12px;padding:10px;margin:8px 0}.str{font-style:italic;opacity:.85;margin-top:4px}
 .dict{display:flex;gap:8px;flex-wrap:wrap}.dict a{color:var(--ac);border:1px solid var(--line);border-radius:10px;padding:6px 10px;text-decoration:none;font-size:14px}
 .deckrow{display:flex;gap:6px;align-items:center}.deckrow .deck{flex:1}.deckrow .st{flex:0 0 auto;margin:4px 0}
+.ph{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}.pn{text-decoration-color:#3b82f6}.pl{text-decoration-color:#e0a800}.pk{text-decoration-color:#30a46c88}
+.ext{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}.ext button{padding:6px 10px;font-size:14px}.ext small{flex:1;opacity:.7}
 </style></head><body><main>
 <nav class="row" id="nav"></nav><div id="v"></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -74,7 +76,7 @@ if(tab=='study'){if(mode=='read')mode='fc';v.innerHTML=`<div class="row"><button
 if(tab=='lesson'){const x=D.texts[cur];
 v.innerHTML=`<div class="row">${Object.entries(M).map(([k,n])=>`<button class="${mode==k?'on':''}" onclick="setMode('${k}')">${n}</button>`).join('')}</div><div id="p"></div>`;
 if(mode!='read')play();else{$('#p').innerHTML=`<div class="box" id="txt">${x.t.split(/([\p{L}\p{M}'’-]+)/u).map((p,i)=>i%2?`<span class="w ${wcls(x.l+':'+p.toLowerCase())}">${esc(p)}</span>`:esc(p)).join('')}</div><small>Mavi: yeni · Sarı 1–4: öğreniliyor · İşaretsiz: biliniyor (✓). Kelimeye dokun.</small>`;
-$('#txt').onclick=e=>{if(e.target.classList.contains('w'))card(e.target.textContent)}}}
+markPhrases($('#txt'),x.l);$('#txt').onclick=e=>{const s=e.target.closest('.w');if(s)cardAt(s,$('#txt'),x.t,x.l)}}}
 if(tab=='rev'){if(rv)revShow();else revScreen()}
 if(tab=='bak'){v.innerHTML=`<button onclick="exp()">Kelime listesini göster (Anki / Quizlet)</button><p>Aşağıdaki metni kopyalayıp saklarsan yedeğin olur. Geri yüklemek için yedeği yapıştır.</p><textarea id="b" rows="10">${esc(JSON.stringify(D))}</textarea><div class="row"><button onclick="navigator.clipboard.writeText($('#b').value).catch(()=>$('#b').select())">Kopyala</button><button onclick="restore()">Geri yükle</button></div><div id="m"></div>`}
 fill();if(!store)v.insertAdjacentHTML('afterbegin','<div class="box">Uyarı: Bu tarayıcı veriyi saklayamıyor.</div>')}
@@ -88,7 +90,7 @@ const mean=w=>[w.tr,w.en].filter(Boolean).join(' / ');
 function delL(i){const v=$('#v'),b=document.createElement('div');b.className='box';b.innerHTML='<b>Bu dersi sil?</b> Kelimeler havuzda kalır.<div class="row"><button id="dy">Sil</button><button id="dn">Vazgeç</button></div>';v.prepend(b);$('#dy').onclick=()=>{D.texts.splice(i,1);if(!D.texts.length)D.texts.push({l:'en',t:'Paste a text to start.'});cur=0;save();draw()};$('#dn').onclick=draw}
 function openL(i){cur=i;mode='read';q=null;tab='lesson';draw()}
 function setMode(m){mode=m;q=null;draw()}
-function pool(){if(tab=='study')return cards(studyDeck).map(c=>c[1]).filter(w=>mean(w));const x=D.texts[cur],s=new Set(words(x).map(w=>x.l+':'+w.toLowerCase()));(x.keys||[]).forEach(k=>s.add(k));return[...s].map(k=>D.words[k]).filter(w=>w&&(w.s==1||w.s==2)&&mean(w))}
+function pool(){if(tab=='study')return cards(studyDeck).map(c=>c[1]).filter(w=>mean(w));const x=D.texts[cur],s=new Set(words(x).map(w=>x.l+':'+w.toLowerCase()));const nt=' '+norm(x.t).replace(/[^\p{L}\p{M}'-]+/gu,' ')+' ';Object.keys(D.words).forEach(k=>{if(k.startsWith(x.l+':')&&k.includes(' ')&&nt.includes(' '+norm(k.slice(x.l.length+1))+' '))s.add(k)});(x.keys||[]).forEach(k=>s.add(k));return[...s].map(k=>D.words[k]).filter(w=>w&&(w.s==1||w.s==2)&&mean(w))}
 function play(){const p=$('#p'),all=pool(),need=mode=='test'||mode=='match'?2:1;
 if(all.length<need){p.innerHTML=`<div class="box">Bu mod için derste en az ${need} kelimeyi anlamıyla kaydet.</div>`;return}
 if(!q)q={list:mix(all),i:0,ok:0,flip:false};
@@ -152,8 +154,8 @@ $('#sub').textContent='Video yüklendi. Altyazı için SRT dosyası seç.'}
 const sec=s=>s.trim().split(/\s/)[0].replace(',','.').split(':').reduce((a,b)=>a*60+ +b,0);
 function parseSrt(s){return s.replace(/\r/g,'').split(/\n\n+/).map(b=>{const L=b.split('\n'),i=L.findIndex(x=>x.includes('-->'));if(i<0)return;const[a,z]=L[i].split('-->');return{a:sec(a),z:sec(z),t:L.slice(i+1).join(' ').replace(/<[^>]+>/g,'')}}).filter(Boolean)}
 function loadS(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{cues=parseSrt(r.result);cue=null;$('#sub').textContent=cues.length+' altyazı satırı yüklendi.'};r.readAsText(f)}
-function tick(){const t=vt(),c=cues.find(c=>t>=c.a&&t<=c.z);if(!c||c===cue)return;cue=c;vlang=$('#l').value;$('#sub').innerHTML=c.t.split(/([\p{L}\p{M}'’-]+)/u).map((p,i)=>i%2?`<span class="w ${wcls(vlang+':'+p.toLowerCase())}">${esc(p)}</span>`:esc(p)).join('')}
-function subTap(e){if(!e.target.classList.contains('w'))return;vpause();card(e.target.textContent,cue.t,vlang)}
+function tick(){const t=vt(),c=cues.find(c=>t>=c.a&&t<=c.z);if(!c||c===cue)return;cue=c;vlang=$('#l').value;$('#sub').innerHTML=c.t.split(/([\p{L}\p{M}'’-]+)/u).map((p,i)=>i%2?`<span class="w ${wcls(vlang+':'+p.toLowerCase())}">${esc(p)}</span>`:esc(p)).join('')};markPhrases($('#sub'),vlang)
+function subTap(e){const s=e.target.closest('.w');if(!s)return;vpause();cardAt(s,$('#sub'),cue.t,vlang)}
 function addText(){const t=$('#t').value.trim();if(!t)return;D.texts.push({l:$('#l').value,t,n:$('#n').value.trim()});save();openL(D.texts.length-1)}
 function restore(){try{const n=JSON.parse($('#b').value);if(!Array.isArray(n.texts)||!n.texts.length||!n.words)throw 0;for(const t of n.texts)if(!['en','de'].includes(t.l))throw 0;for(const w of Object.values(n.words)){w.s=+w.s;w.lv=+w.lv||1}D=n;cur=0;save();go('lib')}catch(e){$('#m').textContent='Yedek okunamadı.'}}
 draw();

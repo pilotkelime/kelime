@@ -18,10 +18,11 @@ function dictLinks(word,sent,l){const W=encodeURIComponent(word),S=encodeURIComp
  return L.concat([['DeepL','https://www.deepl.com/translator#'+l+'/tr/'+S],['Google','https://translate.google.com/?sl='+l+'&tl=tr&text='+S]]).map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}
 function setNoteField(w,name,val){if(!w.note||!D.models||!D.models[w.note.mid])return;const i=D.models[w.note.mid].flds.indexOf(name);if(i>=0)w.note.f[i]=esc(val)}
 
-function card(word,src,lang){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k=l+':'+word.toLowerCase(),sent=sentenceOf(x.t,word);
+function card(word,src,lang,ext){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k=l+':'+word.toLowerCase(),sent=sentenceOf(x.t,word);
  const w={...(D.words[k]||{w:word,s:0,int:0})};if(!w.ex&&sent)w.ex=sent;
  const lv=w.s==1?(w.lv||1):w.s==2?5:0;
  $('#sh').innerHTML=`<div class="lq"><div class="lqh"><b class="lqw">${esc(word)}</b><button class="ic" id="sp">🔊</button><span class="lqp" id="pos">${esc(w.pos||'')}</span><button class="ic" id="z">✕</button></div>
+ ${ext&&(ext.canL||ext.canR||ext.one)?`<div class="ext">${ext.canL?'<button id="xl">◀ +</button>':''}${ext.dl?'<button id="xdl">− ◀</button>':''}${ext.one?'<button id="x1">Tek kelime</button>':'<small>Öbek için kelime ekle →</small>'}${ext.dr?'<button id="xdr">▶ −</button>':''}${ext.canR?'<button id="xr">+ ▶</button>':''}</div>`:''}
  ${pics(w)}
  <div class="lvl">${[1,2,3,4].map(n=>`<button data-l="${n}" class="${lv==n?'on':''}">${n}</button>`).join('')}<button data-l="5" class="${lv==5?'on':''}">✓</button><button data-l="0" class="ign ${w.s==3?'on':''}">Yok say</button></div>
  <div class="sug" id="sug">${w.tr?'':'Anlam aranıyor…'}</div>
@@ -37,6 +38,7 @@ function card(word,src,lang){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k=l+'
  $('#sh').querySelectorAll('.lvl button').forEach(b=>b.onclick=()=>put(+b.dataset.l));
  $('#z').onclick=()=>{if(D.words[k]){['tr','en','w','ar'].forEach(i=>{if($('#'+i))D.words[k][i]=$('#'+i).value.trim()});save()}close()};
  $('#sp').onclick=()=>speak(word,l);
+ if(ext)[['xl','L'],['xr','R'],['x1','one'],['xdl','dl'],['xdr','dr']].forEach(([id,f])=>{const b=$('#'+id);if(b&&ext[f])b.onclick=ext[f]});
  lookup(word,l,w)}
 
 async function lookup(word,l,w){const sug=$('#sug'),str=$('#str');
@@ -60,3 +62,21 @@ async function lookup(word,l,w){const sug=$('#sug'),str=$('#str');
 // Quizlet tarzı deste çalışması
 let studyDeck='';
 function studyDeckOpen(d){studyDeck=decodeURIComponent(d);rv=null;document.body.classList.remove('reviewing');tab='study';mode='fc';q=null;draw()}
+
+// Öbekler (LingQ): kelime grubu seçme ve metinde altı çizili gösterme
+const norm=s=>String(s).toLowerCase().replace(/’/g,"'");
+const wordSpans=box=>[...box.querySelectorAll('.w')];
+function gapText(a,b){let t='',n=a.nextSibling;while(n&&n!==b){t+=n.textContent;n=n.nextSibling}return n===b?t:null}
+function gapOk(a,b){const t=gapText(a,b);return t!==null&&t.length<4&&!/[.!?;:\n]/.test(t)}
+function markPhrases(box,l){if(!box)return;const sp=wordSpans(box),idx={};
+ for(const k in D.words){if(!k.startsWith(l+':'))continue;const ph=k.slice(l.length+1);if(!/\s/.test(ph)||D.words[k].s==3)continue;const parts=norm(ph).split(/\s+/);(idx[parts[0]]=idx[parts[0]]||[]).push([parts,k])}
+ if(!Object.keys(idx).length)return;
+ sp.forEach((s,i)=>{for(const[parts,k]of idx[norm(s.textContent)]||[]){let ok=true;for(let j=1;j<parts.length&&ok;j++){const t=sp[i+j];ok=!!t&&norm(t.textContent)===parts[j]&&gapOk(sp[i+j-1],t)}
+  if(ok){const w=D.words[k],cl=w.s==2?'pk':w.s==1?'pl':'pn';for(let j=0;j<parts.length;j++){const t=sp[i+j];if(t.dataset.ph&&+t.dataset.pn>=parts.length)continue;t.classList.remove('pk','pl','pn');t.classList.add('ph',cl);t.dataset.ph=k;t.dataset.pi=i;t.dataset.pn=parts.length}}}})}
+function selText(sp,a,b){let t=sp[a].textContent;for(let i=a+1;i<=b;i++){const g=gapText(sp[i-1],sp[i])||' ';t+=(g.trim()?g:' ')+sp[i].textContent}return t}
+function cardAt(span,box,src,lang){const sp=wordSpans(box),t=sp.indexOf(span);let a=t,b=t;
+ if(span.dataset.ph){a=+span.dataset.pi;b=a+(+span.dataset.pn)-1}openSel(sp,a,b,t,src,lang)}
+function openSel(sp,a,b,t,src,lang){const ext={canL:a>0&&gapOk(sp[a-1],sp[a]),canR:b<sp.length-1&&gapOk(sp[b],sp[b+1]),
+  L:()=>openSel(sp,a-1,b,t,src,lang),R:()=>openSel(sp,a,b+1,t,src,lang),one:a!==b?()=>openSel(sp,t,t,t,src,lang):null,
+  dl:a<t?()=>openSel(sp,a+1,b,t,src,lang):null,dr:b>t?()=>openSel(sp,a,b-1,t,src,lang):null};
+ card(selText(sp,a,b),src,lang,ext)}

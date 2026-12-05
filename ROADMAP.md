@@ -1,0 +1,46 @@
+# Kelime Atölyesi – Yol Haritası
+
+Amaç: LingQ tarzı okuma + Anki kartları ve tekrar + Quizlet çalışma modları, tek kelime havuzunda.
+Her adım bitince “✅ yapıldı, kontrol et” olarak işaretlenir.
+
+## Yapılanlar
+- ✅ Metin ekleme, okuma, kelimeye dokunma (LingQ)
+- ✅ 1–4 seviye, ✓ biliniyor, yok say, seviyeye göre renk (LingQ)
+- ✅ Kelime kartı: önerilen anlamlar, cümle çevirisi, kök biçim, sesli okuma, sözlük bağlantıları (LingQ)
+- ✅ .apkg içe aktarma, not şablonu ve CSS ile birebir kart (Anki)
+- ✅ SM-2 tekrar algoritması, desteler, sayaçlar, geri al, askıya al, deste ayarları (Anki)
+- ✅ Karta dokununca cevap, kaydırmasız kart (Anki)
+- ✅ Kart, Eşleştir, Test, Yaz modları (Quizlet)
+- ✅ Video + SRT altyazı, YouTube oynatma (LingQ)
+- ✅ Telefona kurulum, internetsiz çalışma
+
+## Aşama 1 – LingQ okuma deneyimi
+1. ✅ Öbekler: kelime grubunu seçip kaydetme, metinde altı çizili gösterme
+2. ⬜ Tam yedek: kelimeler + resimler tek dosyada, dosyadan geri yükleme
+3. ⬜ Sayfalı okuma, kaldığın yeri hatırlama, sayfa sonunda “kalan mavileri biliniyor yap”
+4. ⬜ Cümle modu: cümle cümle okuma, çeviri aç/kapa, sesli okuma
+5. ⬜ PDF, EPUB, Word, web sayfası metninden ders oluşturma
+6. ⬜ İstatistikler: bilinen kelime sayısı, günlük LingQ hedefi, seri (streak)
+7. ⬜ Kurslar: dersleri klasör/kurs altında toplama, kapak resmi
+
+## Aşama 2 – Anki
+1. ⬜ Kart düzenleyici: alanları düzenleme, resim ekleme
+2. ⬜ Tarayıcı: tüm kartları arama, filtreleme, toplu askıya alma/silme
+3. ⬜ Bayraklar, etiketler, gömme (bury), sülük (leech) uyarısı
+4. ⬜ İstatistikler: bugün, gelecek tekrar tahmini, başarı oranı
+5. ⬜ FSRS algoritması seçeneği
+6. ⬜ Sesli alanlar ([sound:]) ve TTS
+7. ⬜ .apkg dışa aktarma (AnkiDroid'e geri gönderme)
+
+## Aşama 3 – Quizlet
+1. ⬜ Öğren modu: çoktan seçmeli → yazma, yanlışları tekrar sorma
+2. ⬜ Test modu: soru türü karışımı, sonuç ekranı
+3. ⬜ Eşleştirme oyununa süre ve rekor
+4. ⬜ Yönü seçme: kelime → anlam / anlam → kelime, resimden kelime
+5. ⬜ Yıldızlı kartlar ve sadece yıldızlıları çalışma
+
+## Aşama 4 – Ek
+1. ⬜ Araba modu: eller serbest sesli tekrar
+2. ⬜ Yapay zekâ ile cümleye özel anlam (kendi API anahtarı)
+3. ⬜ Cihazlar arası senkron
+4. ⬜ Android paketi ve Play Store
