@@ -16,7 +16,7 @@ Her adım bitince “✅ yapıldı, kontrol et” olarak işaretlenir.
 
 ## Aşama 1 – LingQ okuma deneyimi
 1. ✅ Öbekler: kelime grubunu seçip kaydetme, metinde altı çizili gösterme
-2. ⬜ Tam yedek: kelimeler + resimler tek dosyada, dosyadan geri yükleme
+2. ✅ Tam yedek: kelimeler + resimler tek dosyada, dosyadan geri yükleme
 3. ⬜ Sayfalı okuma, kaldığın yeri hatırlama, sayfa sonunda “kalan mavileri biliniyor yap”
 4. ⬜ Cümle modu: cümle cümle okuma, çeviri aç/kapa, sesli okuma
 5. ⬜ PDF, EPUB, Word, web sayfası metninden ders oluşturma

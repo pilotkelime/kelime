@@ -48,12 +48,14 @@ body.reviewing #nav{display:none}body.reviewing main{padding:0;max-width:none}
 .deckrow{display:flex;gap:6px;align-items:center}.deckrow .deck{flex:1}.deckrow .st{flex:0 0 auto;margin:4px 0}
 .ph{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}.pn{text-decoration-color:#3b82f6}.pl{text-decoration-color:#e0a800}.pk{text-decoration-color:#30a46c88}
 .ext{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}.ext button{padding:6px 10px;font-size:14px}.ext small{flex:1;opacity:.7}
+.nag{cursor:pointer;border-color:#f2c200;background:#f2c2001f}
 </style></head><body><main>
 <nav class="row" id="nav"></nav><div id="v"></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
 <script src="anki.js"></script>
 <script src="lingq.js"></script>
+<script src="backup.js"></script>
 <script>
 const K='kelime-v1';
 let D={texts:[
@@ -69,7 +71,7 @@ function draw(){$('#sh').innerHTML='';
 $('#nav').innerHTML=Object.keys(T).map(k=>`<button class="${tab==k?'on':''}" onclick="go('${k}')">${T[k]}</button>`).join('');
 const v=$('#v');
 if(tab=='lib'){const all=Object.values(D.words);
-v.innerHTML=`<div class="hero"><h2>Kelime Atölyesi</h2>${all.filter(w=>w.s==1).length} öğreniliyor · ${all.filter(w=>w.s==2).length} biliniyor · ${(k=>k.n+k.l+k.r)(counts())} kart bugün çalışılacak</div>`+D.texts.map((t,i)=>{const u=[...new Set(words(t).map(w=>t.l+':'+w.toLowerCase()))],p=Math.round(100*u.filter(k=>D.words[k]&&D.words[k].s==2).length/(u.length||1));return `<button class="cov" style="background:linear-gradient(135deg,hsl(${i*67+200} 55% 30%),hsl(${i*67+240} 55% 42%))" onclick="openL(${i})"><span class="del" onclick="event.stopPropagation();delL(${i})">✕</span>${t.cover?`<img data-img="${esc(t.cover)}" alt="">`:''}${t.l=='de'?'🇩🇪':'🇬🇧'} <b>${esc(t.n||t.t.slice(0,40))}</b><br><small>${u.length} kelime · %${p} biliniyor</small><div class="bar"><i style="width:${p}%"></i></div></button>`}).join('')}
+v.innerHTML=`<div class="hero"><h2>Kelime Atölyesi</h2>${all.filter(w=>w.s==1).length} öğreniliyor · ${all.filter(w=>w.s==2).length} biliniyor · ${(k=>k.n+k.l+k.r)(counts())} kart bugün çalışılacak</div>`+backupNag()+D.texts.map((t,i)=>{const u=[...new Set(words(t).map(w=>t.l+':'+w.toLowerCase()))],p=Math.round(100*u.filter(k=>D.words[k]&&D.words[k].s==2).length/(u.length||1));return `<button class="cov" style="background:linear-gradient(135deg,hsl(${i*67+200} 55% 30%),hsl(${i*67+240} 55% 42%))" onclick="openL(${i})"><span class="del" onclick="event.stopPropagation();delL(${i})">✕</span>${t.cover?`<img data-img="${esc(t.cover)}" alt="">`:''}${t.l=='de'?'🇩🇪':'🇬🇧'} <b>${esc(t.n||t.t.slice(0,40))}</b><br><small>${u.length} kelime · %${p} biliniyor</small><div class="bar"><i style="width:${p}%"></i></div></button>`}).join('')}
 if(tab=='vid'){v.innerHTML=`<select id="l"><option value="en">İngilizce</option><option value="de">Almanca</option></select><input id="yt" placeholder="YouTube bağlantısı yapıştır"><button onclick="loadYT()">YouTube'u aç</button><label>veya video dosyası<input type="file" accept="video/*" onchange="loadV(this)"></label><div id="ytp"></div><label>SRT altyazı<input type="file" accept=".srt,.vtt" onchange="loadS(this)"></label><video id="vd" controls playsinline ontimeupdate="tick()"></video><div class="box" id="sub" onclick="subTap(event)">Altyazı burada görünür.</div>`;cue=null}
 if(tab=='add'){v.innerHTML=`<div class="box"><b>🃏 Anki destesi yükle (.apkg)</b><br>Aşağıdaki dili seç, sonra dosyayı seç.<input type="file" onchange="apkg(this)"><div id="am"></div></div><input id="n" placeholder="Ders adı"><label>TXT veya SRT dosyası<input type="file" accept=".txt,.srt" onchange="readFile(this,'t')"></label><select id="l"><option value="en">İngilizce</option><option value="de">Almanca</option></select><textarea id="t" rows="9" placeholder="Metni yapıştır"></textarea><button onclick="addText()">Kaydet ve oku</button><h3>Kelime listesi aktar</h3><p><small>Her satır: kelime, Türkçe, İngilizce, örnek. Sekme, noktalı virgül veya virgülle ayrılmış. Dil yukarıdan seçilir.</small></p><input type="file" accept=".csv,.txt,.tsv" onchange="readFile(this,'c')"><textarea id="c" rows="5" placeholder="crew;ekip;a team on an aircraft"></textarea><button onclick="imp()">Listeyi aktar</button><div id="m"></div>`}
 if(tab=='study'){if(mode=='read')mode='fc';v.innerHTML=`<div class="row"><button onclick="go('rev')">← Desteler</button><b style="flex:2;align-self:center">🎯 ${esc(studyDeck.split('::').pop())}</b></div><div class="row">${['fc','match','test','write'].map(k=>`<button class="${mode==k?'on':''}" onclick="setMode('${k}')">${M[k]}</button>`).join('')}</div><div id="p"></div>`;play()}
@@ -78,7 +80,7 @@ v.innerHTML=`<div class="row">${Object.entries(M).map(([k,n])=>`<button class="$
 if(mode!='read')play();else{$('#p').innerHTML=`<div class="box" id="txt">${x.t.split(/([\p{L}\p{M}'’-]+)/u).map((p,i)=>i%2?`<span class="w ${wcls(x.l+':'+p.toLowerCase())}">${esc(p)}</span>`:esc(p)).join('')}</div><small>Mavi: yeni · Sarı 1–4: öğreniliyor · İşaretsiz: biliniyor (✓). Kelimeye dokun.</small>`;
 markPhrases($('#txt'),x.l);$('#txt').onclick=e=>{const s=e.target.closest('.w');if(s)cardAt(s,$('#txt'),x.t,x.l)}}}
 if(tab=='rev'){if(rv)revShow();else revScreen()}
-if(tab=='bak'){v.innerHTML=`<button onclick="exp()">Kelime listesini göster (Anki / Quizlet)</button><p>Aşağıdaki metni kopyalayıp saklarsan yedeğin olur. Geri yüklemek için yedeği yapıştır.</p><textarea id="b" rows="10">${esc(JSON.stringify(D))}</textarea><div class="row"><button onclick="navigator.clipboard.writeText($('#b').value).catch(()=>$('#b').select())">Kopyala</button><button onclick="restore()">Geri yükle</button></div><div id="m"></div>`}
+if(tab=='bak'){v.innerHTML=backupScreen()}
 fill();if(!store)v.insertAdjacentHTML('afterbegin','<div class="box">Uyarı: Bu tarayıcı veriyi saklayamıyor.</div>')}
 const pics=w=>{const a=w.imgs||(w.img?[w.img]:[]);return a.length?`<div class="pics">${a.map(s=>`<img class="pic" data-img="${esc(s)}" alt="">`).join('')}</div>`:''};
 const FL={en:'🇬🇧',de:'🇩🇪'};
