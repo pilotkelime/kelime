@@ -88,26 +88,28 @@ let vlTimer=null,vlIdx=-1,vlUser=0;
 function vlWords(t,l){return esc(t).split(/([\p{L}\p{M}'’-]+)/u).map((p,i)=>i%2?`<span class="w ${wcls(l+':'+p.toLowerCase())}">${p}</span>`:p).join('')}
 const mmss=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const VCC={off:'Altyazı kapalı',en:'EN',tr:'TR',both:'EN+TR'};
-function vlessonScreen(v){const x=D.texts[cur];if(!x){go('lib');return}const c=courseOf(x.c),i=cur,mode=D.vlMode||'scroll',cc=D.vcc||'en';
+function vlessonScreen(v){vlPg=-1;const x=D.texts[cur];if(!x){go('lib');return}const c=courseOf(x.c),i=cur,mode=D.vlMode||'scroll',cc=D.vcc||'en';
  v.innerHTML=`<div class="vlhead"><div class="phead"><button onclick="vlStop();openC('${x.c}')" title="Kurs">←</button><div class="pt"><small>${c?esc(c.n):''}</small><b>${esc(x.n||'Ders')}</b></div><button class="aa" title="Metin olarak oku" onclick="vlStop();openL(${i},true)">📖</button></div>
  <div class="vlplayer"><div id="vlp"></div><div class="vcc" id="vcc"></div></div>
- <div class="vlbar"><button class="${mode==='scroll'?'on':''}" onclick="vlSetMode('scroll')">📜 Kaydır</button><button class="${mode==='sent'?'on':''}" onclick="vlSetMode('sent')">🗨 Cümle</button><button onclick="vlCC()" id="vccb">💬 ${VCC[cc]}</button>${mode==='scroll'?`<button id="vltr" class="${D.vtr?'on':''}" onclick="D.vtr=!D.vtr;save();this.classList.toggle('on',D.vtr);document.querySelectorAll('#vls .str').forEach(e=>e.hidden=!D.vtr)">🇹🇷</button><button id="vlfol" class="on" onclick="vlUser=this.classList.toggle('on')?0:Infinity">⇣</button>`:''}</div></div>
+ <div class="vlbar"><button class="${mode==='scroll'?'on':''}" onclick="vlSetMode('scroll')">📜 Kaydır</button><button class="${mode==='page'?'on':''}" onclick="vlSetMode('page')">📄 Sayfa</button><button class="${mode==='sent'?'on':''}" onclick="vlSetMode('sent')">🗨 Cümle</button><button onclick="vlCC()" id="vccb">💬 ${VCC[cc]}</button>${mode==='scroll'?`<button id="vltr" class="${D.vtr?'on':''}" onclick="D.vtr=!D.vtr;save();this.classList.toggle('on',D.vtr);document.querySelectorAll('#vls .str').forEach(e=>e.hidden=!D.vtr)">🇹🇷</button><button id="vlfol" class="on" onclick="vlUser=this.classList.toggle('on')?0:Infinity">⇣</button>`:''}</div></div>
  ${mode==='scroll'?`<div class="vls" id="vls">${(x.cues||[]).map((q,j)=>`<div class="vs" data-i="${j}"><span class="vtime">${mmss(q.a)}</span><span class="vt">${vlWords(q.t,x.l)}</span>${q.tr?`<div class="str"${D.vtr?'':' hidden'}>🇹🇷 ${esc(q.tr)}</div>`:''}</div>`).join('')}</div>`
- :`<div class="vsent" id="vsent"></div><div class="vnav"><button onclick="vlGo(-1)">◀ Önceki</button><button onclick="vlGo(0)">⟳ Tekrar</button><button onclick="vlGo(1)">Sonraki ▶</button></div>`}`;
+ :mode==='page'?`<div class="vpage" id="vpage"></div><div class="vnav"><button onclick="vlPage(-1)">◀ Sayfa</button><button class="known" onclick="vlDonePage()">✓ Sayfa bitti</button><button onclick="vlPage(1)">Sayfa ▶</button></div><small class="sub">✓ Sayfa bitti: sayfadaki mavi (yeni) kelimeleri bilinen yapar, sonraki sayfaya geçer.</small>`
+ :`<div class="vsent" id="vsent"></div><div class="vnav"><button onclick="vlGo(-1)">◀</button><button onclick="vlGo(0)">⟳ Tekrar</button><button onclick="vlGo(1)">▶</button><button class="known" onclick="vlBlueKnown($('#vsent'));vlGo(1)">✓ Bildim ▶</button></div><small class="sub">✓ Bildim: cümledeki mavi kelimeler bilinen olur.</small>`}`;
  if(mode==='scroll'){markPhrases($('#vls'),x.l);$('#vls').onclick=e=>{const s=e.target.closest('.w'),row=e.target.closest('.vs');if(!row)return;const q=x.cues[+row.dataset.i];
   if(s){vlPause();cardAt(s,row.querySelector('.vt'),q.t,x.l);return}vlSeek(+row.dataset.i)};addEventListener('touchmove',vlTouch,{passive:true})}
+ else if(mode==='page'){$('#vpage').onclick=e=>{const s=e.target.closest('.w'),row=e.target.closest('.vps');if(!row)return;const q=x.cues[+row.dataset.i];if(s){vlPause();cardAt(s,row,q.t,x.l);return}vlSeek(+row.dataset.i)};vlPageShow(Math.max(0,vlIdx))}
  else{$('#vsent').onclick=e=>{const s=e.target.closest('.w');const q=x.cues[Math.max(0,vlIdx)];if(s&&q){vlPause();cardAt(s,$('#vsent .vt'),q.t,x.l);return}const tr=$('#vsent .str');if(tr)tr.hidden=!tr.hidden};vlSentShow(Math.max(0,vlIdx))}
  const m=(x.yt||'').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);if(!m)return;
  ytApi().then(()=>{if(tab!=='vlesson')return;const start=vlIdx>0&&x.cues[vlIdx]?Math.floor(x.cues[vlIdx].a):0;yp=new YT.Player('vlp',{videoId:m[1],playerVars:{playsinline:1,rel:0,modestbranding:1,cc_load_policy:0,iv_load_policy:3,start}});clearInterval(vlTimer);
   vlTimer=setInterval(()=>{if(tab!=='vlesson'){vlStop();return}let t=0;try{t=yp.getCurrentTime()||0}catch(_){return}const cs=x.cues||[];let k=-1;for(let j=0;j<cs.length;j++){if(cs[j].a<=t+0.05)k=j;else break}
-   if(k!==vlIdx){vlIdx=k;(D.vlMode||'scroll')==='scroll'?vlMark(k):vlSentShow(k);vlCap()}
+   if(k!==vlIdx){vlIdx=k;vlShowAny(k);vlCap()}
    if(D.vlMode==='sent'&&window.vlStopAt!=null&&t>=window.vlStopAt){window.vlStopAt=null;vlPause()}},200)});vlCap()}
 function vlSetMode(m){D.vlMode=m;save();vlStop(true);draw()}
 function vlCC(){const ks=Object.keys(VCC),i=ks.indexOf(D.vcc||'en');D.vcc=ks[(i+1)%ks.length];save();$('#vccb').textContent='💬 '+VCC[D.vcc];vlCap()}
 function vlCap(){const el=$('#vcc'),x=D.texts[cur];if(!el||!x)return;const q=(x.cues||[])[vlIdx],cc=D.vcc||'en';if(!q||cc==='off'){el.innerHTML='';return}
  el.innerHTML=(cc!=='tr'?`<div>${esc(q.t)}</div>`:'')+(cc!=='en'&&q.tr?`<div class="vtrc">${esc(q.tr)}</div>`:'')}
 function vlPause(){try{yp&&yp.pauseVideo&&yp.pauseVideo()}catch(_){}}
-function vlSeek(j){const x=D.texts[cur],q=x&&x.cues[j];if(!q)return;try{yp.seekTo(q.a,true);yp.playVideo()}catch(_){}vlIdx=j;(D.vlMode||'scroll')==='scroll'?vlMark(j,true):vlSentShow(j);vlCap()}
+function vlSeek(j){const x=D.texts[cur],q=x&&x.cues[j];if(!q)return;try{yp.seekTo(q.a,true);yp.playVideo()}catch(_){}vlIdx=j;vlShowAny(j,true);vlCap()}
 function vlGo(d){const x=D.texts[cur];const j=Math.min((x.cues||[]).length-1,Math.max(0,(vlIdx<0?0:vlIdx)+d));const q=x.cues[j];window.vlStopAt=q?q.z:null;vlSeek(j)}
 function vlSentShow(k){const box=$('#vsent'),x=D.texts[cur];if(!box||!x)return;const q=(x.cues||[])[Math.max(0,k)];if(!q){box.innerHTML='';return}
  box.innerHTML=`<div class="vsn">${Math.max(0,k)+1} / ${x.cues.length} · ${mmss(q.a)}</div><div class="vt">${vlWords(q.t,x.l)}</div>${q.tr?`<div class="str"${D.vtr?'':' hidden'}>🇹🇷 ${esc(q.tr)}</div>`:''}<small class="sub">Kelimeye dokun → anlam · boşluğa dokun → çeviri</small>`;markPhrases(box,x.l)}
@@ -115,4 +117,13 @@ function vlTouch(){if(tab==='vlesson'&&$('#vlfol')&&$('#vlfol').classList.contai
 function vlMark(k,force){document.querySelectorAll('#vls .vs.on').forEach(e=>e.classList.remove('on'));const r=document.querySelector(`#vls .vs[data-i="${k}"]`);if(!r)return;r.classList.add('on');
  if(force||Date.now()-vlUser>4000){const hh=(document.querySelector('.vlhead')||{}).offsetHeight||0,y=r.getBoundingClientRect().top+scrollY-hh-8;scrollTo({top:y,behavior:'smooth'})}}
 function vlStop(keep){clearInterval(vlTimer);vlTimer=null;removeEventListener('touchmove',vlTouch);try{yp&&yp.pauseVideo&&yp.pauseVideo()}catch(_){}if(!keep)vlIdx=-1}
-function vlRefresh(){const x=D.texts[cur];if(!x)return;const box=$('#vls')||$('#vsent');if(!box)return;box.querySelectorAll('.w').forEach(s=>{s.className='w '+wcls(x.l+':'+s.textContent.toLowerCase())});markPhrases(box,x.l)}
+function vlRefresh(){const x=D.texts[cur];if(!x)return;const box=$('#vls')||$('#vsent')||$('#vpage');if(!box)return;box.querySelectorAll('.w').forEach(s=>{s.className='w '+wcls(x.l+':'+s.textContent.toLowerCase())});markPhrases(box,x.l)}
+
+const VPS=8;let vlPg=-1;
+function vlShowAny(k,force){const m=D.vlMode||'scroll';if(m==='scroll')vlMark(k,force);else if(m==='sent')vlSentShow(k);else vlPageShow(k)}
+function vlPageShow(k){const box=$('#vpage'),x=D.texts[cur];if(!box||!x)return;const cs=x.cues||[],p=Math.floor(Math.max(0,k)/VPS);
+ if(p!==vlPg){vlPg=p;const a=p*VPS,b=Math.min(cs.length,a+VPS);box.innerHTML=`<div class="vpn">Sayfa ${p+1} / ${Math.ceil(cs.length/VPS)}</div>`+cs.slice(a,b).map((q,j)=>`<span class="vps" data-i="${a+j}">${vlWords(q.t,x.l)}</span> `).join('');markPhrases(box,x.l);const hh=(document.querySelector('.vlhead')||{}).offsetHeight||0;scrollTo({top:Math.max(0,box.getBoundingClientRect().top+scrollY-hh-6),behavior:'smooth'})}
+ box.querySelectorAll('.vps.on').forEach(e=>e.classList.remove('on'));const r=box.querySelector(`.vps[data-i="${k}"]`);if(r)r.classList.add('on')}
+function vlPage(d){const x=D.texts[cur],n=Math.ceil((x.cues||[]).length/VPS),p=Math.min(n-1,Math.max(0,(vlPg<0?0:vlPg)+d));vlPg=-1;vlSeek(p*VPS)}
+function vlDonePage(){const n=vlBlueKnown($('#vpage'));toast(n?`✓ ${n} kelime bilinen yapıldı`:'Sayfada mavi kelime yok');vlPage(1)}
+function vlBlueKnown(box){const x=D.texts[cur];if(!box||!x)return 0;let n=0;box.querySelectorAll('.w.s0').forEach(s=>{const k=x.l+':'+s.textContent.toLowerCase();if(!D.words[k]||D.words[k].s==0){D.words[k]={...(D.words[k]||{}),w:(D.words[k]&&D.words[k].w)||s.textContent,s:2};n++}});if(n){save();vlRefresh()}return n}
