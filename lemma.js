@@ -18,7 +18,7 @@ function findLemma(l,word){const t=word.toLowerCase(),k=l+':'+t,w=D.words[k];if(
 // Sözlük ekranı
 let dq='';
 function dfo(){return D.df||(D.df={lv:'all',img:'all',src:'all',sort:'pos'})}
-function dictAll(l){return Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&!w.of&&w.s!=3&&(w.tr||w.note))}
+function dictAll(l){return Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s!=3&&(w.of?!!w.tr:(w.tr||w.note)))}
 const DSORT={pos:'Anki sırası',az:'A–Z',lv:'Seviye'};
 function dictScreen(v){const l=lang(),all=dictAll(l),withImg=all.filter(([k,w])=>w.img).length,f=dfo(),ch=(key,val,lab)=>`<button class="dch ${f[key]==val?'on':''}" onclick="dfSet('${key}','${val}')">${lab}</button>`;
  const nd=dupGroups().filter(([g])=>g.startsWith(l+':')).length;
@@ -44,7 +44,7 @@ function dictList(){const l=lang(),f=dfo(),q=norm(dq.trim());let all=(document.q
  $('#dcount').textContent=`${res.length.toLocaleString('tr')} sonuç · ${all.length.toLocaleString('tr')} kelime · ${(host._withImg||0).toLocaleString('tr')} resimli`;
  dictMore();if(!res.length)$('#dlist').innerHTML='<div class="box">Sonuç yok. Filtreleri değiştir ya da aramayı kısalt.</div>'}
 function dictMore(){const host=document.querySelector('#dlist')?.parentNode;if(!host||!host._res)return;const res=host._res,a=host._n,b=Math.min(res.length,a+100);
- const html=res.slice(a,b).map(([k,w])=>`<div class="drow" data-k="${esc(k)}">${w.img?`<img data-img="${esc(w.img)}" alt="" loading="lazy">`:'<span class="dimg">📝</span>'}<div class="di"><b>${esc(w.w)}</b>${w.ar?` <small>${esc(w.ar)}</small>`:''}<span>${esc(cleanM(w.tr)||cleanM(w.en))}</span></div><span class="lvc ${w.s==2?'':'l'+(w.lv||1)}">${w.s==2?'✓':(w.lv||1)}</span></div>`).join('');
+ const html=res.slice(a,b).map(([k,w])=>`<div class="drow" data-k="${esc(k)}">${(()=>{const im=w.img||(w.of&&D.words[w.of]&&D.words[w.of].img);return im?`<img data-img="${esc(im)}" alt="" loading="lazy">`:'<span class="dimg">📝</span>'})()}<div class="di"><b>${esc(w.w)}</b>${w.ar?` <small>${esc(w.ar)}</small>`:''}${w.of&&D.words[w.of]?` <small class="dof">→ ${esc(D.words[w.of].w)}</small>`:''}<span>${esc(cleanM(w.tr)||cleanM(w.en))}</span></div><span class="lvc ${w.s==2?'':'l'+(w.lv||1)}">${w.s==2?'✓':(w.lv||1)}</span></div>`).join('');
  $('#dlist').insertAdjacentHTML('beforeend',html);host._n=b;
  $('#dlist').querySelectorAll('.drow:not([data-b])').forEach(r=>{r.dataset.b=1;r.onclick=()=>{const w=D.words[r.dataset.k];card(w.w,w.ex||w.w,r.dataset.k.slice(0,2))}});fill();
  const m=$('#dmore');m.innerHTML=b<res.length?`<button class="dmorebtn" onclick="dictMore()">Daha fazla göster (${(res.length-b).toLocaleString('tr')} kaldı)</button>`:'';
