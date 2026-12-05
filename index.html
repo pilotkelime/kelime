@@ -183,6 +183,7 @@ function parseNote(f){const s=doc(f[2]),tr=[...s.querySelectorAll('span[style*="
 const p=doc(f[5]),he=p.querySelector('.hint');let hint='';if(he){const l=he.querySelector('span');if(l)l.remove();hint=txt(he);he.remove()}
 const ims=[...doc(f[1]).querySelectorAll('img')].map(e=>e.getAttribute('src'));
 return{w:txt(doc(f[0])),imgs:ims,img:ims[0]||'',ex:txt(s),extr:tr,tr:txt(doc(f[3])),en:txt(doc(f[4])),pos:txt(p),hint}}
+const MIME={mp3:'audio/mpeg',ogg:'audio/ogg',oga:'audio/ogg',wav:'audio/wav',m4a:'audio/mp4',opus:'audio/ogg',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml'};
 async function apkg(el){const f=el.files[0];if(!f)return;const m=$('#am'),l=$('#l').value;m.textContent='Okunuyor…';
 try{const z=await JSZip.loadAsync(f);
 if(z.file('collection.anki21b'))throw new Error('Yeni Anki biçimi. Dışa aktarırken "eski sürümleri destekle" seçeneğini işaretle.');
@@ -192,6 +193,7 @@ const meta=ankiMeta(db,l),rows=db.exec('select id,flds from notes')[0].values;db
 const map=JSON.parse(await z.file('media').async('string')),rev={};for(const i in map)rev[map[i]]=i;
 const keys=[],imgs=[],ex=[];
 for(const[nid,r]of rows){const n=parseNote(r.split('\x1f'));if(!n.w)continue;const k=l+':'+n.w.toLowerCase(),o=D.words[k];
+for(const nm of new Set([...r.matchAll(/\[sound:([^\]]+)\]/g)].map(m=>m[1]).concat([...r.matchAll(/<img[^>]+src=["']([^"']+)/g)].map(m=>m[1]))))if(!n.imgs.includes(nm)&&rev[nm]!=null&&z.file(rev[nm]))imgs.push([nm,new Blob([await z.file(rev[nm]).async('arraybuffer')],{type:MIME[(nm.split('.').pop()||'').toLowerCase()]||'application/octet-stream'})]);
 const ok=[];for(const s of n.imgs){if(rev[s]!=null&&z.file(rev[s])){imgs.push([s,new Blob([await z.file(rev[s]).async('arraybuffer')],{type:/png$/i.test(s)?'image/png':/webp$/i.test(s)?'image/webp':'image/jpeg'})]);ok.push(s)}}n.imgs=ok;n.img=ok[0]||'';n.l=l;
 const mt=meta[nid]||{},keep=o&&o.sc&&o.sc.reps>=((mt.sc&&mt.sc.reps)||0);
 D.words[k]={...n,s:o&&o.s!=null?o.s:1,lv:o&&o.lv||1,note:mt.note,deck:mt.deck,tags:mt.tags,sc:keep?o.sc:mt.sc,susp:o?o.susp:false};keys.push(k);if(n.ex)ex.push(n.ex)}

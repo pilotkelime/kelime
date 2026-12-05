@@ -14,6 +14,9 @@ Her adım bitince “✅ yapıldı, kontrol et” olarak işaretlenir.
 - ✅ Video + SRT altyazı, YouTube oynatma (LingQ)
 - ✅ Telefona kurulum, internetsiz çalışma
 
+## Açık konular
+- ⬜ AnkiDroid'de FSRS açık mı, deste ayarları (adımlar, günlük limitler, hatırlama oranı) neler? Kontrol et, uygulamadaki ayarları eşitle.
+
 ## Aşama 1 – LingQ okuma deneyimi
 1. ✅ Öbekler: kelime grubunu seçip kaydetme, metinde altı çizili gösterme
 2. ✅ Tam yedek: kelimeler + resimler tek dosyada, dosyadan geri yükleme
@@ -29,7 +32,7 @@ Her adım bitince “✅ yapıldı, kontrol et” olarak işaretlenir.
 3. ✅ Bayraklar (7 renk), işaretleme, gömme, sülük uyarısı ve etiketi; tarayıcıda filtre ve toplu bayrak
 4. ✅ Anki istatistikleri: bugün, gelecek tahmini, kart sayıları, tekrarlar, doğru oranı, aralık, kolaylık, cevap düğmeleri
 5. ✅ FSRS (4.5, Anki varsayılan parametreleri): ayarlardan açılır, istenen hatırlama oranı, mevcut kartların geçişi
-6. ⬜ Sesli alanlar ([sound:]) ve TTS
+6. ✅ Sesli alanlar ([sound:] içe aktarma ve çalma), {{tts}} etiketi, telefonun sesiyle otomatik okuma, 🔊 tekrar dinleme
 7. ⬜ .apkg dışa aktarma (AnkiDroid'e geri gönderme)
 
 ## Aşama 3 – Quizlet
