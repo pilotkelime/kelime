@@ -90,8 +90,8 @@ const mmss=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String
 const VCC={off:'Altyazı kapalı',en:'EN',tr:'TR',both:'EN+TR'};
 function vlessonScreen(v){vlPg=-1;const x=D.texts[cur];if(!x){go('lib');return}const c=courseOf(x.c),i=cur,mode=D.vlMode||'scroll',cc=D.vcc||'en';
  v.innerHTML=`<div class="vlhead"><div class="phead"><button onclick="vlStop();openC('${x.c}')" title="Kurs">←</button><div class="pt"><small>${c?esc(c.n):''}</small><b>${esc(x.n||'Ders')}</b></div><button class="aa" title="Metin olarak oku" onclick="vlStop();openL(${i},true)">📖</button></div>
- <div class="vlplayer" id="vlbox"><div id="vlp"></div><div class="vcc" id="vcc"></div><div class="vfs"><button onclick="vlCC()" id="vccf">💬 ${VCC[cc]}</button><button onclick="vlFull(false)">✕ Küçült</button></div></div>
- <div class="vlbar"><button class="${mode==='scroll'?'on':''}" onclick="vlSetMode('scroll')">📜 Kaydır</button><button class="${mode==='page'?'on':''}" onclick="vlSetMode('page')">📄 Sayfa</button><button class="${mode==='sent'?'on':''}" onclick="vlSetMode('sent')">🗨 Cümle</button><button onclick="vlCC()" id="vccb">💬 ${VCC[cc]}</button><button onclick="vlFull(true)" title="Tam ekran">⛶</button>${mode==='scroll'?`<button id="vltr" class="${D.vtr?'on':''}" onclick="D.vtr=!D.vtr;save();this.classList.toggle('on',D.vtr);document.querySelectorAll('#vls .str').forEach(e=>e.hidden=!D.vtr)">🇹🇷</button><button id="vlfol" class="on" onclick="vlUser=this.classList.toggle('on')?0:Infinity">⇣</button>`:''}</div></div>
+ <div class="vlplayer" id="vlbox"><div id="vlp"></div><div class="vcc" id="vcc"></div><div class="vfs" id="vfs"><button onclick="vfsTap(event,vlCC)" id="vccf">💬 ${VCC[cc]}</button><button onclick="vfsTap(event,()=>vlFull(false))">✕ Küçült</button></div></div>
+ <div class="vlbar"><button class="${mode==='scroll'?'on':''}" onclick="vlSetMode('scroll')">📜 Kaydır</button><button class="${mode==='page'?'on':''}" onclick="vlSetMode('page')">📄 Sayfa</button><button class="${mode==='sent'?'on':''}" onclick="vlSetMode('sent')">🗨 Cümle</button><button onclick="vlCC()" id="vccb">💬 ${VCC[cc]}</button><button onclick="vlFull(true)" title="Tam ekran">⛶</button><button onclick="vlOpenYT()" title="YouTube uygulamasında aç (ekran kapalı dinleme)">▶ YouTube</button>${mode==='scroll'?`<button id="vltr" class="${D.vtr?'on':''}" onclick="D.vtr=!D.vtr;save();this.classList.toggle('on',D.vtr);document.querySelectorAll('#vls .str').forEach(e=>e.hidden=!D.vtr)">🇹🇷</button><button id="vlfol" class="on" onclick="vlUser=this.classList.toggle('on')?0:Infinity">⇣</button>`:''}</div></div>
  ${mode==='scroll'?`<div class="vls" id="vls">${(x.cues||[]).map((q,j)=>`<div class="vs" data-i="${j}"><span class="vtime">${mmss(q.a)}</span><span class="vt">${vlWords(q.t,x.l)}</span>${q.tr?`<div class="str"${D.vtr?'':' hidden'}>🇹🇷 ${esc(q.tr)}</div>`:''}</div>`).join('')}</div>`
  :mode==='page'?`<div class="vpage" id="vpage"></div><div class="vnav"><button onclick="vlPage(-1)">◀ Sayfa</button><button class="known" onclick="vlDonePage()">✓ Sayfa bitti</button><button onclick="vlPage(1)">Sayfa ▶</button></div><small class="sub">✓ Sayfa bitti: sayfadaki mavi (yeni) kelimeleri bilinen yapar, sonraki sayfaya geçer.</small>`
  :`<div class="vsent" id="vsent"></div><div class="vnav"><button onclick="vlGo(-1)">◀</button><button onclick="vlGo(0)">⟳ Tekrar</button><button onclick="vlGo(1)">▶</button><button class="known" onclick="vlBlueKnown($('#vsent'));vlGo(1)">✓ Bildim ▶</button></div><small class="sub">✓ Bildim: cümledeki mavi kelimeler bilinen olur.</small>`}`;
@@ -100,7 +100,7 @@ function vlessonScreen(v){vlPg=-1;const x=D.texts[cur];if(!x){go('lib');return}c
  else if(mode==='page'){$('#vpage').onclick=e=>{const s=e.target.closest('.w'),row=e.target.closest('.vps');if(!row)return;const q=x.cues[+row.dataset.i];if(s){vlPause();cardAt(s,row,q.t,x.l);return}vlSeek(+row.dataset.i)};vlPageShow(Math.max(0,vlIdx))}
  else{$('#vsent').onclick=e=>{const s=e.target.closest('.w');const q=x.cues[Math.max(0,vlIdx)];if(s&&q){vlPause();cardAt(s,$('#vsent .vt'),q.t,x.l);return}const tr=$('#vsent .str');if(tr)tr.hidden=!tr.hidden};vlSentShow(Math.max(0,vlIdx))}
  const m=(x.yt||'').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);if(!m)return;
- ytApi().then(()=>{if(tab!=='vlesson')return;const start=vlIdx>0&&x.cues[vlIdx]?Math.floor(x.cues[vlIdx].a):0;yp=new YT.Player('vlp',{videoId:m[1],playerVars:{playsinline:1,rel:0,modestbranding:1,cc_load_policy:0,iv_load_policy:3,start}});clearInterval(vlTimer);
+ vlWake(true);ytApi().then(()=>{if(tab!=='vlesson')return;const start=vlIdx>0&&x.cues[vlIdx]?Math.floor(x.cues[vlIdx].a):0;yp=new YT.Player('vlp',{videoId:m[1],playerVars:{playsinline:1,rel:0,modestbranding:1,cc_load_policy:0,iv_load_policy:3,start}});clearInterval(vlTimer);
   vlTimer=setInterval(()=>{if(tab!=='vlesson'){vlStop();return}let t=0;try{t=yp.getCurrentTime()||0}catch(_){return}const cs=x.cues||[];let k=-1;for(let j=0;j<cs.length;j++){if(cs[j].a<=t+0.05)k=j;else break}
    if(k!==vlIdx){vlIdx=k;vlShowAny(k);vlCap()}
    if(D.vlMode==='sent'&&window.vlStopAt!=null&&t>=window.vlStopAt){window.vlStopAt=null;vlPause()}},200)});vlCap()}
@@ -116,7 +116,7 @@ function vlSentShow(k){const box=$('#vsent'),x=D.texts[cur];if(!box||!x)return;c
 function vlTouch(){if(tab==='vlesson'&&$('#vlfol')&&$('#vlfol').classList.contains('on'))vlUser=Date.now()}
 function vlMark(k,force){document.querySelectorAll('#vls .vs.on').forEach(e=>e.classList.remove('on'));const r=document.querySelector(`#vls .vs[data-i="${k}"]`);if(!r)return;r.classList.add('on');
  if(force||Date.now()-vlUser>4000){const hh=(document.querySelector('.vlhead')||{}).offsetHeight||0,y=r.getBoundingClientRect().top+scrollY-hh-8;scrollTo({top:y,behavior:'smooth'})}}
-function vlStop(keep){clearInterval(vlTimer);vlTimer=null;removeEventListener('touchmove',vlTouch);try{yp&&yp.pauseVideo&&yp.pauseVideo()}catch(_){}if(!keep)vlIdx=-1}
+function vlStop(keep){vlWake(false);clearInterval(vlTimer);vlTimer=null;removeEventListener('touchmove',vlTouch);try{yp&&yp.pauseVideo&&yp.pauseVideo()}catch(_){}if(!keep)vlIdx=-1}
 function vlRefresh(){const x=D.texts[cur];if(!x)return;const box=$('#vls')||$('#vsent')||$('#vpage');if(!box)return;box.querySelectorAll('.w').forEach(s=>{const c=wcls(x.l+':'+s.textContent.toLowerCase());s.className='w '+(c==='s0'&&s.dataset.a?'s3 sa':c)});markPhrases(box,x.l)}
 
 const VPS=8;let vlPg=-1;
@@ -130,3 +130,14 @@ function vlBlueKnown(box){const x=D.texts[cur];if(!box||!x)return 0;let n=0;box.
 
 // Tam ekran: video + altyazı birlikte büyür (YouTube'un kendi tam ekranından farklı olarak altyazı ve düğmeler görünür)
 function vlFull(on){const el=$('#vlbox');if(!el)return;try{if(on){(el.requestFullscreen||el.webkitRequestFullscreen).call(el);setTimeout(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}},300)}else{try{screen.orientation.unlock()}catch(_){}(document.exitFullscreen||document.webkitExitFullscreen).call(document)}}catch(e){toast('Tam ekran açılamadı')}}
+
+// Tam ekran düğmeleri 3 sn sonra kaybolur; kaybolmuşken ilk dokunuş sadece geri getirir
+let vfsT=null;
+function vfsShow(){const b=$('#vfs');if(!b)return;b.classList.remove('fade');clearTimeout(vfsT);vfsT=setTimeout(()=>{const x=$('#vfs');if(x)x.classList.add('fade')},3000)}
+function vfsTap(e,fn){const b=$('#vfs');if(b&&b.classList.contains('fade')){vfsShow();return}fn();vfsShow()}
+document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement&&document.fullscreenElement.id==='vlbox')vfsShow()});
+// Ekran kendiliğinden kapanmasın (video izlerken)
+let wakeL=null;async function vlWake(on){try{if(on&&'wakeLock'in navigator&&!wakeL){wakeL=await navigator.wakeLock.request('screen');wakeL.addEventListener('release',()=>{wakeL=null})}else if(!on&&wakeL){await wakeL.release();wakeL=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&tab==='vlesson')vlWake(true)});
+// YouTube uygulamasında aynı yerden aç: Premium ile ekran kapalıyken arka planda ve reklamsız çalar
+function vlOpenYT(){const x=D.texts[cur];if(!x)return;const m=(x.yt||'').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);if(!m)return;let t=0;try{t=Math.floor(yp.getCurrentTime()||0)}catch(_){}vlPause();location.href=`https://www.youtube.com/watch?v=${m[1]}&t=${t}s`}
