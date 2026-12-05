@@ -1,6 +1,10 @@
 // LingQ tarzı kelime kartı: 1–5 seviye, ücretsiz sözlük ve çeviri, sözlük bağlantıları.
 function wcls(k){const w=D.words[k];if(!w)return's0';return w.s==1?'s1 l'+(w.lv||1):'s'+w.s}
-function speak(t,l){try{const u=new SpeechSynthesisUtterance(t);u.lang=l=='de'?'de-DE':'en-US';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function pickVoice(lg){try{const vs=speechSynthesis.getVoices(),p=lg.toLowerCase();return vs.find(v=>v.lang.replace('_','-').toLowerCase()===p&&v.localService)||vs.find(v=>v.lang.replace('_','-').toLowerCase()===p)||vs.find(v=>v.lang.toLowerCase().startsWith(p.slice(0,2)))}catch(e){return null}}
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
+// Android Chrome: cancel() hemen ardından speak() gelirse yeni okuma yutulabiliyor; bu yüzden kısa bekleme var.
+function speak(t,l,rate){if(!t)return;try{const ss=speechSynthesis,lg=l=='de'?'de-DE':l=='en'||!l?'en-US':l,go=()=>{const u=new SpeechSynthesisUtterance(t);u.lang=lg;u.rate=rate||1;const v=pickVoice(lg);if(v)u.voice=v;ss.resume();ss.speak(u)};
+ if(ss.speaking||ss.pending){ss.cancel();setTimeout(go,300)}else go()}catch(e){toast('Bu cihazda sesli okuma yok')}}
 async function getJ(u,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||8000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
 const clean=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
 async function toTr(text,l){const j=await getJ('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+l+'|tr');

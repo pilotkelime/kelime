@@ -75,7 +75,7 @@ function sentMode(x){const ss=sentsOf(x);if(x.si==null){const[a]=pagesOf(x)[x.pg
  let sx=null;box.ontouchstart=e=>{sx=e.touches[0].clientX};box.ontouchend=e=>{if(sx==null)return;const d=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(d)>60)sGo(d<0?1:-1)};
  if(x.showTr&&!tr)showTr(true);if(D.autoSay&&!x._said){x._said=1;sayS(1)}save()}
 function sentText(x){const[a,b]=sentsOf(x)[x.si];return x.t.slice(a,b).trim()}
-function sayS(rate){const x=D.texts[cur];try{const u=new SpeechSynthesisUtterance(sentText(x));u.lang=x.l=='de'?'de-DE':'en-US';u.rate=rate;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('Bu cihazda sesli okuma yok')}}
+function sayS(rate){const x=D.texts[cur];speak(sentText(x),x.l,rate)}
 async function showTr(keep){const x=D.texts[cur],b=$('#trb');if(!keep&&x.showTr&&b.style.display!=='none'){x.showTr=false;b.style.display='none';save();return}
  x.showTr=true;b.style.display='';x.trs=x.trs||{};if(x.trs[x.si]){b.textContent=x.trs[x.si];return}b.textContent='Çevriliyor…';const si=x.si;
  try{const r=await toTr(sentText(x),x.l);if(!r[0])throw 0;x.trs[si]=r[0];save();if(x.si===si&&b.isConnected)b.textContent=r[0]}catch(e){if(b.isConnected)b.innerHTML=`Çeviri alınamadı. <a href="https://translate.google.com/?sl=${x.l}&tl=tr&text=${encodeURIComponent(sentText(x))}" target="_blank">Google Çeviri'de aç</a>`}}
