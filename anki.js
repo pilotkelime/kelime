@@ -124,7 +124,7 @@ let rv=null;
 function needReimport(){return!Object.keys(D.models||{}).length&&Object.values(D.words).some(w=>w.img&&!w.note)}
 const reimportMsg='<div class="box">📥 Kartların Anki şablonunla birebir görünmesi için .apkg desteni <b>➕ Ekle</b> ekranından bir kez daha yükle. İlerlemen korunur.</div>';
 function revScreen(){const v=$('#v');document.body.classList.remove('reviewing');rv=null;const c=conf();
- v.innerHTML=`<div class="hero"><h2>🔁 Desteler</h2>Anki ile aynı tekrar kuralları · ${c.fsrs?'FSRS':'SM-2'}<br><small>Desteye dokun: Anki tekrarı · 🎯: Kart, Eşleştir, Test, Yaz</small></div>${needReimport()?reimportMsg:''}<div class="row"><button class="brb" onclick="tab='browse';draw()">🔎 Kart tarayıcısı</button><button class="brb" onclick="tab='astats';draw()">📈 İstatistikler</button></div><div class="decks">${deckList().map(d=>{const k=counts(d),dep=d.split('::').length-1;return`<div class="deckrow"><button class="deck" style="padding-left:${12+dep*18}px" onclick="startRev('${encodeURIComponent(d)}')"><span>${esc(d.split('::').pop())}</span><b class="cn">${k.n}</b><b class="cl">${k.l}</b><b class="cr">${k.r}</b></button><button class="st" title="Çalış" onclick="studyDeckOpen('${encodeURIComponent(d)}')">🎯</button></div>`}).join('')||'<div class="box">Henüz kart yok. Anki destesi yükle ya da derste kelime işaretle.</div>'}</div>
+ v.innerHTML=`<div class="hero"><h2>🔁 Desteler</h2>Anki ile aynı tekrar kuralları · ${c.fsrs?'FSRS':'SM-2'}<br><small>Desteye dokun: Anki tekrarı · 🎯: Kart, Eşleştir, Test, Yaz</small></div>${needReimport()?reimportMsg:''}<div class="row"><button class="brb" onclick="tab='browse';draw()">🔎 Kart tarayıcısı</button><button class="brb" onclick="tab='astats';draw()">📈 İstatistikler</button></div><button class="brb" onclick="tab='export';draw()">📤 Anki'ye aktar (.apkg)</button><div class="decks">${deckList().map(d=>{const k=counts(d),dep=d.split('::').length-1;return`<div class="deckrow"><button class="deck" style="padding-left:${12+dep*18}px" onclick="startRev('${encodeURIComponent(d)}')"><span>${esc(d.split('::').pop())}</span><b class="cn">${k.n}</b><b class="cl">${k.l}</b><b class="cr">${k.r}</b></button><button class="st" title="Çalış" onclick="studyDeckOpen('${encodeURIComponent(d)}')">🎯</button></div>`}).join('')||'<div class="box">Henüz kart yok. Anki destesi yükle ya da derste kelime işaretle.</div>'}</div>
  <details class="box"><summary>⚙️ Deste ayarları</summary>
  <label>Günlük yeni kart<input id="c1" type="number" value="${c.new.perDay}"></label><label>Günlük tekrar<input id="c2" type="number" value="${c.rev.perDay}"></label>
  <label>Öğrenme adımları (dk)<input id="c3" value="${c.new.delays.join(' ')}"></label><label>Mezuniyet aralığı (gün)<input id="c4" type="number" value="${c.new.ints[0]}"></label><label>Kolay aralığı (gün)<input id="c5" type="number" value="${c.new.ints[1]}"></label>
@@ -141,7 +141,7 @@ function revShow(){const v=$('#v'),k=counts(rv.deck),cur=nextCard(rv.deck);
  rv.k=cur[0];const w=cur[1],s=cur[2],now=Date.now();
  const fl=w.flag?`<div class="flagbar" style="background:${FLAGS[w.flag][1]}"></div>`:'',mk=/(^|\s)marked(\s|$)/.test(w.tags||'')?'<span class="mark">⭐</span>':'';
  v.innerHTML=`<div class="rev">${top}${fl}${mk}<iframe id="cf" sandbox="allow-scripts" allow="autoplay" title="Kart"></iframe><div class="rbot">${rv.ans?[['Tekrar','a1'],['Zor','a2'],['İyi','a3'],['Kolay','a4']].map(([n,c],i)=>`<button class="${c}" onclick="answer(${i+1})"><small>${btnLabel(s,i+1,now)}</small>${n}</button>`).join(''):'<button class="show" onclick="rv.ans=true;revShow()">CEVABI GÖSTER</button>'}</div></div>`;
- if(!rv.ans||!rv.shown||rv.sk!==rv.k){rv.shown=Date.now();rv.sk=rv.k}rv.snd=false;showCard($('#cf'),w,rv.ans).then(()=>setTimeout(()=>autoTts(w,rv.ans),700))}
+ if(!rv.ans||!rv.shown||rv.sk!==rv.k){rv.shown=Date.now();rv.sk=rv.k}rv.snd=false;const sa=rv.ans,sk=rv.k;showCard($('#cf'),w,sa).then(()=>setTimeout(()=>{if(rv&&rv.k===sk&&rv.ans===sa)autoTts(w,sa)},700))}
 function cardLang(w){const k=Object.keys(D.words).find(k=>D.words[k]===w)||'';return k.slice(0,2)==='de'?'de':'en'}
 function autoTts(w,ans){const c=conf();if(rv&&rv.snd)return;if(!ans&&c.ttsFront)speak(w.w,cardLang(w));}
 function replay(){const w=D.words[rv.k];if(!w)return;speak(rv.ans&&w.ex?w.ex.replace(/[^\p{L}\p{N}\s'’,.!?-]/gu,' '):w.w,cardLang(w))}
@@ -172,13 +172,14 @@ function revMenu(){closeSheet();const w=D.words[rv.k],m=document.createElement('
 
 // Anki dosyasından not türü, ayarlar ve zamanlama
 function ankiMeta(db,l){const col=db.exec('select models,dconf,decks,crt from col')[0].values[0],models=JSON.parse(col[0]),dconf=JSON.parse(col[1]),decks=JSON.parse(col[2]),crt=col[3]*1000;
- D.models=D.models||{};for(const[id,m]of Object.entries(models))D.models[id]={name:m.name,flds:m.flds.map(x=>x.name),tmpls:m.tmpls.map(t=>({name:t.name,qfmt:t.qfmt,afmt:t.afmt})),css:m.css};
- const rows=db.exec('select c.nid,c.did,c.ord,c.type,c.queue,c.due,c.ivl,c.factor,c.reps,c.lapses,c.left,n.mid,n.flds,n.tags from cards c join notes n on c.nid=n.id order by c.due')[0];
+ D.models=D.models||{};for(const[id,m]of Object.entries(models))D.models[id]={raw:m,name:m.name,flds:m.flds.map(x=>x.name),tmpls:m.tmpls.map(t=>({name:t.name,qfmt:t.qfmt,afmt:t.afmt})),css:m.css};
+ const rows=db.exec('select c.nid,c.did,c.ord,c.type,c.queue,c.due,c.ivl,c.factor,c.reps,c.lapses,c.left,n.mid,n.flds,n.tags,n.guid,c.id,c.flags,c.data from cards c join notes n on c.nid=n.id order by c.due')[0];
  const out={},firstConf=rows&&decks[rows.values[0][1]]&&dconf[decks[rows.values[0][1]].conf];
  if(firstConf&&!D.conf){const g=firstConf;D.conf={new:{delays:g.new.delays,ints:g.new.ints,initialFactor:g.new.initialFactor,perDay:g.new.perDay},rev:{perDay:g.rev.perDay,ease4:g.rev.ease4,hardFactor:g.rev.hardFactor||1.2,ivlFct:g.rev.ivlFct||1,maxIvl:g.rev.maxIvl||36500},lapse:{delays:g.lapse.delays,mult:g.lapse.mult,minInt:g.lapse.minInt,leechFails:g.lapse.leechFails||8,leechAction:g.lapse.leechAction!=null?g.lapse.leechAction:1},learnAhead:20,rollover:4}}
  let pos=Date.now();
- for(const[nid,did,ord,type,queue,due,ivl,factor,reps,lapses,left,mid,flds,tags]of(rows?rows.values:[])){if(out[nid])continue;
+ for(const[nid,did,ord,type,queue,due,ivl,factor,reps,lapses,left,mid,flds,tags,guid,cid,cflags,cdata]of(rows?rows.values:[])){if(out[nid])continue;
   const dl=type===3?conf().lapse.delays:conf().new.delays,dayDue=dayStart(crt+due*DAY+DAY/2),secDue=due*1000;
   const s=type===0?{t:0,due:0,ivl:0,fac:0,reps,lapses,step:0,pos:pos++}:type===2?{t:2,due:dayDue,ivl,fac:factor||2500,reps,lapses,step:0}:{t:type,due:queue===1?secDue:dayDue,ivl,fac:factor||2500,reps,lapses,step:Math.max(0,dl.length-left%1000)};
-  out[nid]={note:{mid:String(mid),f:flds.split('\x1f'),ord},deck:decks[did]?decks[did].name:'Anki',tags:tags.trim(),sc:s,susp0:queue===-1}}
+  let fs={};try{fs=JSON.parse(cdata||'{}')}catch(e){}if(fs.s&&s.t!==0){s.stab=fs.s;s.diff=fs.d;s.lr=s.t===2?s.due-ivl*DAY:Date.now()}
+  out[nid]={flag:cflags&7,note:{mid:String(mid),f:flds.split('\x1f'),ord,guid,nid,cid},deck:decks[did]?decks[did].name:'Anki',tags:tags.trim(),sc:s,susp0:queue===-1}}
  return out}

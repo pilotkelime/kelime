@@ -1,0 +1,60 @@
+// .apkg dışa aktarma (Anki 2.1, şema 11): notlar, kartlar, desteler, not türleri, medya, isteğe bağlı ilerleme ve tekrar geçmişi.
+// İçe aktarılmış notlar Anki'deki kimlikleriyle (guid) çıkar; AnkiDroid aynı notları yinelemeden günceller.
+const GUIDC='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!#$%&()*+,-./:;<=>?@[]^_`{|}~';
+const newGuid=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(b=>GUIDC[b%GUIDC.length]).join('');
+async function csum(t){const d=new TextEncoder().encode(t),h=new Uint8Array(await crypto.subtle.digest('SHA-1',d));return((h[0]<<24)>>>0)+(h[1]<<16)+(h[2]<<8)+h[3]}
+const stripF=t=>{const d=document.createElement('div');d.innerHTML=String(t||'').replace(/<br\s*\/?>/gi,' ');return d.textContent.trim()};
+function strId(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return 1500000000000+h%400000000000}
+function modelJson(id,m,did){const now=Math.floor(Date.now()/1000);if(m.raw){const r=JSON.parse(JSON.stringify(m.raw));r.mod=now;r.usn=-1;r.did=did;return r}
+ return{id:+id||strId(id),name:m.name||'Kelime Atölyesi',type:0,mod:now,usn:-1,sortf:0,did,tmpls:(m.tmpls||[{name:'Kart 1',qfmt:m.qfmt,afmt:m.afmt}]).map((t,i)=>({name:t.name,ord:i,qfmt:t.qfmt,afmt:t.afmt,bqfmt:'',bafmt:'',did:null,bfont:'',bsize:0})),
+  flds:m.flds.map((n,i)=>({name:n,ord:i,sticky:false,rtl:false,font:'Arial',size:20,media:[]})),css:m.css||'',latexPre:'\\documentclass[12pt]{article}\n\\special{papersize=3in,5in}\n\\usepackage[utf8]{inputenc}\n\\usepackage{amssymb,amsmath}\n\\pagestyle{empty}\n\\setlength{\\parindent}{0in}\n\\begin{document}\n',latexPost:'\\end{document}',latexsvg:false,req:[[0,'any',[0]]],tags:[],vers:[]}}
+function deckJson(id,name){const now=Math.floor(Date.now()/1000);return{id,name,mod:now,usn:-1,lrnToday:[0,0],revToday:[0,0],newToday:[0,0],timeToday:[0,0],collapsed:false,browserCollapsed:false,desc:'',dyn:0,conf:1,extendNew:0,extendRev:0}}
+function dconfJson(){const c=conf(),now=Math.floor(Date.now()/1000);return{id:1,name:'Default',mod:now,usn:-1,maxTaken:60,autoplay:true,timer:0,replayq:true,dyn:false,
+ new:{bury:false,delays:c.new.delays,initialFactor:c.new.initialFactor,ints:[c.new.ints[0],c.new.ints[1],0],order:1,perDay:c.new.perDay},
+ rev:{bury:false,ease4:c.rev.ease4,ivlFct:c.rev.ivlFct,maxIvl:c.rev.maxIvl,perDay:c.rev.perDay,hardFactor:c.rev.hardFactor},
+ lapse:{delays:c.lapse.delays,leechAction:c.lapse.leechAction!=null?c.lapse.leechAction:1,leechFails:c.lapse.leechFails||8,minInt:c.lapse.minInt,mult:c.lapse.mult},desiredRetention:c.dr||0.9}}
+async function buildApkg(deck,withSched,withMedia,prog){const SQL=await initSqlJs(),db=new SQL.Database(),now=Date.now(),nowS=Math.floor(now/1000);
+ db.run(`CREATE TABLE col (id integer primary key,crt integer not null,mod integer not null,scm integer not null,ver integer not null,dty integer not null,usn integer not null,ls integer not null,conf text not null,models text not null,decks text not null,dconf text not null,tags text not null);
+ CREATE TABLE notes (id integer primary key,guid text not null,mid integer not null,mod integer not null,usn integer not null,tags text not null,flds text not null,sfld integer not null,csum integer not null,flags integer not null,data text not null);
+ CREATE TABLE cards (id integer primary key,nid integer not null,did integer not null,ord integer not null,mod integer not null,usn integer not null,type integer not null,queue integer not null,due integer not null,ivl integer not null,factor integer not null,reps integer not null,lapses integer not null,left integer not null,odue integer not null,odid integer not null,flags integer not null,data text not null);
+ CREATE TABLE revlog (id integer primary key,cid integer not null,usn integer not null,ease integer not null,ivl integer not null,lastIvl integer not null,factor integer not null,time integer not null,type integer not null);
+ CREATE TABLE graves (usn integer not null,oid integer not null,type integer not null);
+ CREATE INDEX ix_notes_usn on notes (usn);CREATE INDEX ix_cards_usn on cards (usn);CREATE INDEX ix_revlog_usn on revlog (usn);CREATE INDEX ix_cards_nid on cards (nid);CREATE INDEX ix_cards_sched on cards (did, queue, due);CREATE INDEX ix_revlog_cid on revlog (cid);CREATE INDEX ix_notes_csum on notes (csum);`);
+ const crtD=new Date(dayStart(now));crtD.setDate(crtD.getDate()-3650);const crt=Math.floor(crtD.getTime()/1000);
+ const list=Object.entries(D.words).filter(([k,w])=>w.s==1&&(!deck||(w.deck||'Kendi kelimelerim')===deck||(w.deck||'').startsWith(deck+'::')));
+ const decks={'1':deckJson(1,'Default')},deckId={},models={},media=new Set(),usedIds=new Set(),uid2=x=>{while(usedIds.has(x))x++;usedIds.add(x);return x};
+ const did=n=>{if(!deckId[n]){const parts=n.split('::');for(let i=1;i<=parts.length;i++){const p=parts.slice(0,i).join('::');if(!deckId[p]){deckId[p]=strId('deck:'+p);decks[deckId[p]]=deckJson(deckId[p],p)}}}return deckId[n]};
+ const nst=db.prepare('insert into notes values (?,?,?,?,?,?,?,?,?,?,?)'),cst=db.prepare('insert into cards values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'),cidOf={};let pos=0,i=0;
+ for(const[k,w]of list){if(++i%50===0)prog(`Kartlar hazırlanıyor… ${i}/${list.length}`);
+  const n=noteOf(w),m=D.models[n.mid],dk=did(w.deck||'Kendi kelimelerim');const mid=n.mid==='builtin'?strId('model:builtin'):+n.mid;
+  if(!models[mid])models[mid]=Object.assign(modelJson(mid,m,dk),{id:mid});
+  const f=n.f.map(x=>String(x||''));for(const x of f.join(' ').matchAll(/<img[^>]+src=["']([^"']+)["']|\[sound:([^\]]+)\]/g)){const nm=x[1]||x[2];if(!/^(data:|https?:)/.test(nm))media.add(nm)}
+  const nid=uid2(w.note&&w.note.nid||now-list.length+i),cid=uid2(w.note&&w.note.cid||nid),sf=stripF(f[(m.raw&&m.raw.sortf)||0]);
+  nst.run([nid,w.note&&w.note.guid||newGuid(),mid,nowS,-1,(w.tags?' '+w.tags.trim()+' ':''),f.join('\x1f'),sf,await csum(stripF(f[0])),0,'']);
+  const s=sc(w);let type=0,queue=0,due=pos++,ivl=0,fac=0,left=0,data='{}';
+  if(withSched&&s.t!==0){type=s.t;ivl=s.t===2||s.t===3?Math.max(1,s.ivl||1):0;fac=s.fac||2500;
+   if(s.t===2){queue=2;due=Math.round((dayStart(s.due)-crt*1000)/DAY)}else{queue=1;due=Math.floor(s.due/1000);const st=(s.t===3?conf().lapse.delays:conf().new.delays).length,r=Math.max(1,st-(s.step||0));left=r*1000+r}
+   if(s.stab)data=JSON.stringify({s:+s.stab.toFixed(4),d:+s.diff.toFixed(4)})}
+  if(w.susp)queue=-1;else if(w.bury===dayStart())queue=-3;
+  cst.run([cid,nid,dk,n.ord||0,nowS,-1,type,queue,due,ivl,fac,withSched?s.reps||0:0,withSched?s.lapses||0:0,left,0,0,w.flag||0,data]);cidOf[k]=cid}
+ nst.free();cst.free();
+ if(withSched){const rst=db.prepare('insert into revlog values (?,?,?,?,?,?,?,?,?)'),seen=new Set();for(const r of D.revlog||[]){const cid=cidOf[r.k];if(!cid)continue;let id=r.t;while(seen.has(id))id++;seen.add(id);
+  rst.run([id,cid,-1,r.e,r.ni?r.ni:-60,r.iv||0,2500,r.ms||0,r.ty===0?0:r.ty===1?0:r.ty===2?1:2])}rst.free()}
+ const curModel=Object.keys(models)[0]||'';
+ db.run('insert into col values (1,?,?,?,11,0,0,0,?,?,?,?,?)',[crt,now,now,JSON.stringify({nextPos:pos,estTimes:true,activeDecks:[1],sortType:'noteFld',timeLim:0,sortBackwards:false,addToCur:true,curDeck:1,newBury:true,newSpread:0,dueCounts:true,curModel,collapseTime:1200,schedVer:2}),JSON.stringify(models),JSON.stringify(decks),JSON.stringify({'1':dconfJson()}),'{}']);
+ const bytes=db.export();db.close();const z=new JSZip();z.file('collection.anki21',bytes);z.file('collection.anki2',bytes);
+ const map={};let mi=0;if(withMedia){for(const nm of media){prog(`Medya ekleniyor… ${mi+1}/${media.size}`);const b=await getImg(nm).catch(()=>null);if(!b)continue;z.file(String(mi),b);map[mi]=nm;mi++}}
+ z.file('media',JSON.stringify(map));const blob=await z.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:1}});
+ return{blob,n:list.length,m:mi}}
+function exportPanel(){const decks=deckList();$('#v').innerHTML=`<div class="row"><button onclick="go('rev')">← Desteler</button><b style="flex:2;align-self:center">📤 Anki'ye aktar (.apkg)</b></div>
+ <div class="box"><label>Deste<select id="xd"><option value="">Tüm desteler</option>${decks.map(d=>`<option>${esc(d)}</option>`).join('')}</select></label>
+ <label class="auto"><input type="checkbox" id="xs" checked> İlerlemeyi ve tekrar geçmişini dahil et</label>
+ <label class="auto"><input type="checkbox" id="xm" checked> Resimleri ve sesleri dahil et</label>
+ <small>Anki'den gelen notlar kendi kimlikleriyle çıkar: AnkiDroid'de içe aktarınca aynı notlar yinelenmez, güncellenir. Kart düzenin (not türü) aynen korunur.</small>
+ <div class="row"><button class="known" onclick="doExport(false)">⬇️ İndir</button><button class="known" onclick="doExport(true)">📤 Paylaş</button></div><div id="xmsg"></div></div>`}
+async function doExport(share){const m=$('#xmsg'),deck=$('#xd').value,prog=t=>m.textContent=t;prog('Hazırlanıyor…');
+ try{const{blob,n,m:mc}=await buildApkg(deck,$('#xs').checked,$('#xm').checked,prog),name=(deck?deck.replace(/::/g,' - '):'Kelime Atolyesi')+' '+ymd()+'.apkg',safe=name.replace(/[^\p{L}\p{N} ._-]/gu,'');
+  if(share){const f=new File([blob],safe,{type:'application/octet-stream'});if(!navigator.canShare||!navigator.canShare({files:[f]}))throw new Error('Paylaşım desteklenmiyor, İndir düğmesini kullan.');await navigator.share({files:[f],title:safe})}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=safe;document.body.append(a);a.click();a.remove()}
+  m.innerHTML=`✅ <b>${esc(safe)}</b> hazır: ${n} kart, ${mc} medya dosyası, ${(blob.size/1048576).toFixed(1)} MB.<br>AnkiDroid'de: dosyaya dokun → AnkiDroid ile aç, ya da AnkiDroid → ⋮ → İçe aktar.`}
+ catch(e){if(e.name!=='AbortError')m.textContent='Dışa aktarılamadı: '+e.message;else m.textContent=''}}

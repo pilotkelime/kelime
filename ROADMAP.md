@@ -17,6 +17,8 @@ Her adım bitince “✅ yapıldı, kontrol et” olarak işaretlenir.
 ## Açık konular
 - ⬜ AnkiDroid'de FSRS açık mı, deste ayarları (adımlar, günlük limitler, hatırlama oranı) neler? Kontrol et, uygulamadaki ayarları eşitle.
 
+- ⬜ Otomatik sesli okuma telefonda çalışmıyor (dokununca çalışıyor). Sonra incelenecek.
+
 ## Aşama 1 – LingQ okuma deneyimi
 1. ✅ Öbekler: kelime grubunu seçip kaydetme, metinde altı çizili gösterme
 2. ✅ Tam yedek: kelimeler + resimler tek dosyada, dosyadan geri yükleme
@@ -33,7 +35,7 @@ Her adım bitince “✅ yapıldı, kontrol et” olarak işaretlenir.
 4. ✅ Anki istatistikleri: bugün, gelecek tahmini, kart sayıları, tekrarlar, doğru oranı, aralık, kolaylık, cevap düğmeleri
 5. ✅ FSRS (4.5, Anki varsayılan parametreleri): ayarlardan açılır, istenen hatırlama oranı, mevcut kartların geçişi
 6. ✅ Sesli alanlar ([sound:] içe aktarma ve çalma), {{tts}} etiketi, telefonun sesiyle otomatik okuma, 🔊 tekrar dinleme
-7. ⬜ .apkg dışa aktarma (AnkiDroid'e geri gönderme)
+7. ✅ .apkg dışa aktarma: not türü, desteler, medya, ilerleme, tekrar geçmişi, bayrak; Anki 25.02 ile doğrulandı
 
 ## Aşama 3 – Quizlet
 1. ⬜ Öğren modu: çoktan seçmeli → yazma, yanlışları tekrar sorma
