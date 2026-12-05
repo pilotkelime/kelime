@@ -1,0 +1,58 @@
+// Dosyadan ders oluşturma (LingQ içe aktarma): PDF, EPUB, Word (.docx), TXT, SRT.
+// Uzun metinler ~1500 kelimelik derslere bölünür; kitaplar bölüm bölüm ders olur.
+const LESSON_WORDS=1500;
+const wc=s=>(s.match(/[\p{L}]+/gu)||[]).length;
+function tidy(s){return s.replace(/\r/g,'').replace(/[ \t ]+/g,' ').replace(/(\p{L})-\n(\p{Ll})/gu,'$1$2').replace(/^\s*\d{1,4}\s*$/gm,'').replace(/\n{3,}/g,'\n\n').trim()}
+function splitLong(title,text){const paras=text.split(/\n\s*\n/),out=[];let cur='',n=0;
+ for(const p of paras){const k=wc(p);if(n+k>LESSON_WORDS&&n>LESSON_WORDS*0.3){out.push(cur.trim());cur='';n=0}cur+=p+'\n\n';n+=k}
+ if(cur.trim())out.push(cur.trim());return out.length<2?[{n:title,t:out[0]||text}]:out.map((t,i)=>({n:title+' · Bölüm '+(i+1),t}))}
+let pdfLib=null;
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src+' yüklenemedi'));document.head.append(s)})}
+async function readPdf(file,prog){if(!pdfLib){await loadScript('lib/pdf.min.js');pdfLib=window.pdfjsLib;pdfLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js'}
+ const pdf=await pdfLib.getDocument({data:await file.arrayBuffer()}).promise;let text='';
+ for(let i=1;i<=pdf.numPages;i++){prog(`PDF okunuyor… ${i}/${pdf.numPages}`);const c=await(await pdf.getPage(i)).getTextContent();let lastY=null,line='';const lines=[];
+  for(const it of c.items){const y=Math.round(it.transform[5]);if(lastY!==null&&Math.abs(y-lastY)>2){lines.push(line);line=''}line+=it.str;if(it.hasEOL){lines.push(line);line='';lastY=null}else lastY=y}
+  if(line)lines.push(line);
+  // satırları paragraflara birleştir: kısa satır veya cümle sonu paragraf biter
+  let para='';for(const l of lines){const s=l.trim();if(!s){if(para){text+=para+'\n\n';para=''}continue}para+=(para&&!para.endsWith('-')?' ':'')+s;if(/[.!?:"”]$/.test(s)&&s.length<60){text+=para+'\n\n';para=''}}
+  if(para)text+=para+'\n\n'}
+ const meta=await pdf.getMetadata().catch(()=>null),title=meta&&meta.info&&meta.info.Title||file.name.replace(/\.pdf$/i,'');
+ text=tidy(text);if(wc(text)<20)throw new Error('Bu PDF\'de metin yok (taranmış sayfa olabilir). Şimdilik yalnızca metin içeren PDF\'ler okunabiliyor.');
+ return{title,lessons:splitLong(title,text)}}
+const xmlDoc=s=>new DOMParser().parseFromString(s,'application/xml');
+function htmlText(html){const d=new DOMParser().parseFromString(html,'text/html');d.querySelectorAll('script,style,nav').forEach(e=>e.remove());
+ d.querySelectorAll('br').forEach(e=>e.replaceWith('\n'));d.querySelectorAll('p,div,h1,h2,h3,h4,h5,h6,li,blockquote,tr').forEach(e=>{e.prepend('\n\n');e.append('\n\n')});
+ return tidy((d.body?d.body.textContent:'').replace(/\n[ \t]+/g,'\n'))}
+async function readEpub(file,prog){const z=await JSZip.loadAsync(file),cont=z.file('META-INF/container.xml');if(!cont)throw new Error('Geçerli bir EPUB değil.');
+ const opfPath=xmlDoc(await cont.async('string')).querySelector('rootfile').getAttribute('full-path'),base=opfPath.includes('/')?opfPath.replace(/[^/]*$/,''):'';
+ const opf=xmlDoc(await z.file(opfPath).async('string')),title=(opf.querySelector('metadata title, title')||{}).textContent||file.name.replace(/\.epub$/i,'');
+ const man={};opf.querySelectorAll('manifest item').forEach(i=>man[i.getAttribute('id')]={href:i.getAttribute('href'),type:i.getAttribute('media-type'),props:i.getAttribute('properties')||''});
+ const res=h=>decodeURIComponent((base+h).replace(/[^/]+\/\.\.\//g,''));
+ let cover=null;const cid=(opf.querySelector('meta[name="cover"]')||{getAttribute:()=>null}).getAttribute('content'),ci=Object.values(man).find(m=>m.props.includes('cover-image'))||man[cid];
+ if(ci&&/^image\//.test(ci.type)&&z.file(res(ci.href)))cover={name:'cover-'+Date.now()+'-'+ci.href.split('/').pop(),blob:new Blob([await z.file(res(ci.href)).async('arraybuffer')],{type:ci.type})};
+ const items=[...opf.querySelectorAll('spine itemref')].map(r=>man[r.getAttribute('idref')]).filter(m=>m&&/html/.test(m.type));const lessons=[];let k=0;
+ for(const m of items){prog(`EPUB okunuyor… ${++k}/${items.length}`);const f=z.file(res(m.href.split('#')[0]));if(!f)continue;const html=await f.async('string'),t=htmlText(html);if(wc(t)<40)continue;
+  const d=new DOMParser().parseFromString(html,'text/html'),h=d.querySelector('h1')||d.querySelector('h2')||d.querySelector('h3')||d.querySelector('title'),name=(h&&h.textContent.replace(/\s+/g,' ').trim().slice(0,60))||'Bölüm '+(lessons.length+1);
+  splitLong(name,t).forEach(x=>lessons.push(x))}
+ if(!lessons.length)throw new Error('Kitapta okunabilir metin bulunamadı.');return{title,lessons,cover}}
+async function readDocx(file){const z=await JSZip.loadAsync(file),d=z.file('word/document.xml');if(!d)throw new Error('Geçerli bir Word (.docx) dosyası değil. Eski .doc dosyalarını Word\'de .docx olarak kaydet.');
+ const x=xmlDoc(await d.async('string')),W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+ const text=[...x.getElementsByTagNameNS(W,'p')].map(p=>{let s='';for(const n of p.getElementsByTagNameNS(W,'*')){if(n.localName==='t')s+=n.textContent;else if(n.localName==='tab')s+=' ';else if(n.localName==='br')s+='\n'}return s}).join('\n\n');
+ const title=file.name.replace(/\.docx$/i,'');return{title,lessons:splitLong(title,tidy(text))}}
+async function readTxt(file){let s=await file.text();if(/\.srt$/i.test(file.name))s=s.replace(/\r/g,'').replace(/^\d+\n.*-->.*$/gm,'').replace(/<[^>]+>/g,'').replace(/\n{2,}/g,'\n').replace(/\n/g,' ');
+ const title=file.name.replace(/\.\w+$/,'');return{title,lessons:splitLong(title,tidy(s))}}
+let pendingImport=null;
+async function importFile(el){const f=el.files[0],m=$('#im');if(!f)return;const prog=s=>m.textContent=s;prog('Okunuyor…');
+ try{const ext=(f.name.match(/\.(\w+)$/)||[])[1]||'',r=ext.toLowerCase()==='pdf'?await readPdf(f,prog):ext.toLowerCase()==='epub'?await readEpub(f,prog):ext.toLowerCase()==='docx'?await readDocx(f):await readTxt(f);
+  pendingImport=r;const words=r.lessons.reduce((a,x)=>a+wc(x.t),0);
+  m.innerHTML=`<div class="box"><b>${esc(r.title)}</b><br>${r.lessons.length} ders · ${words.toLocaleString('tr')} kelime<ol class="ilist">${r.lessons.slice(0,8).map(x=>`<li>${esc(x.n)} <small>(${wc(x.t)} kelime)</small></li>`).join('')}${r.lessons.length>8?'<li>…</li>':''}</ol>
+  <label>Kurs adı<input id="ict" value="${esc(r.title)}"></label><small>Aynı adlı kurs varsa dersler onun sonuna eklenir.</small><div class="row"><button class="known" onclick="importGo()">İçe aktar</button></div></div>`}
+ catch(e){m.textContent='Okunamadı: '+e.message}el.value=''}
+async function importGo(){const r=pendingImport,l=$('#l').value;if(!r)return;const name=$('#ict').value.trim()||r.title;
+ let c=D.courses.find(c=>c.l===l&&c.n===name);if(!c){c={id:uid('c'),l,n:name,at:Date.now()};D.courses.push(c)}
+ let cover='';if(r.cover){try{await putImgs([[r.cover.name,r.cover.blob]]);cover=r.cover.name}catch(e){}}
+ r.lessons.forEach((x,i)=>D.texts.push({id:uid('t'),l,c:c.id,n:x.n,t:x.t,cover:i===0?cover:'',src:'file'}));
+ if(cover)c.cover=cover;pendingImport=null;save();toast(r.lessons.length+' ders eklendi');openC(c.id)}
+// Android paylaş menüsünden gelen metin (paylaşım hedefi)
+function sharedIn(){const p=new URLSearchParams(location.search);if(!p.has('text')&&!p.has('url'))return;const t=[p.get('text'),p.get('url')].filter(Boolean).join('\n');history.replaceState(null,'',location.pathname);
+ tab='add';draw();if($('#t')){$('#t').value=t;$('#n').value=p.get('title')||'';$('#t').scrollIntoView()}}

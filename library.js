@@ -10,7 +10,7 @@ const lessonsOf=id=>D.texts.map((t,i)=>[t,i]).filter(([t])=>t.c===id);
 function lessonStats(t){const u=[...new Set(words(t).map(w=>t.l+':'+w.toLowerCase()))],n=u.length||1;let kn=0,nw=0,lq=0;
  for(const k of u){const w=D.words[k];if(!w||w.s==0)nw++;else if(w.s==1)lq++;else kn++}return{u:u.length,known:Math.round(100*kn/n),neu:Math.round(100*nw/n),lq}}
 function grad(i){return`linear-gradient(135deg,hsl(${i*67+200} 55% 30%),hsl(${i*67+240} 55% 42%))`}
-function coverOf(c){const l=lessonsOf(c.id).find(([t])=>t.cover);return l?l[0].cover:''}
+function coverOf(c){if(c.cover)return c.cover;const l=lessonsOf(c.id).find(([t])=>t.cover);return l?l[0].cover:''}
 
 function libScreen(v){ensureCourses();const l=lang(),all=Object.entries(D.words).filter(([k])=>k.startsWith(l+':')).map(x=>x[1]),k=counts();
  const last=D.last&&D.texts.find(t=>t.id===D.last&&t.l===l),cs=D.courses.filter(c=>c.l===l);

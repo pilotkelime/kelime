@@ -68,6 +68,7 @@ body.reviewing #nav{display:none}body.reviewing main{padding:0;max-width:none}
 .auto{display:flex;gap:6px;align-items:center;font-size:14px}.auto input{width:auto;margin:0}
 .row button{min-width:0;padding-left:6px;padding-right:6px}
 .tabs{flex-wrap:nowrap;overflow-x:auto;gap:4px}.tabs button{flex:1 0 auto;font-size:14px;padding:8px 6px}
+.ilist{margin:6px 0;padding-left:22px;font-size:14px}
 </style></head><body><main>
 <nav class="row" id="nav"></nav><div id="v"></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -76,6 +77,7 @@ body.reviewing #nav{display:none}body.reviewing main{padding:0;max-width:none}
 <script src="lingq.js"></script>
 <script src="backup.js"></script>
 <script src="library.js"></script>
+<script src="importer.js"></script>
 <script>
 const K='kelime-v1';
 let D={texts:[
@@ -94,7 +96,8 @@ if(tab=='lib')libScreen(v);
 if(tab=='course')courseScreen(v);
 if(tab=='vid'){v.innerHTML=`<select id="l"><option value="en">İngilizce</option><option value="de">Almanca</option></select><input id="yt" placeholder="YouTube bağlantısı yapıştır"><button onclick="loadYT()">YouTube'u aç</button><label>veya video dosyası<input type="file" accept="video/*" onchange="loadV(this)"></label><div id="ytp"></div><label>SRT altyazı<input type="file" accept=".srt,.vtt" onchange="loadS(this)"></label><video id="vd" controls playsinline ontimeupdate="tick()"></video><div class="box" id="sub" onclick="subTap(event)">Altyazı burada görünür.</div>`;cue=null}
 if(tab=='add'){v.innerHTML=`<h2>➕ Ders ekle</h2><label>Dil<select id="l" onchange="$('#csw').innerHTML=courseSelect(this.value)">${['en','de'].map(x=>`<option value="${x}" ${x==lang()?'selected':''}>${LNAME[x]}</option>`).join('')}</select></label><div id="csw">${courseSelect(lang())}</div>
-<div class="box"><b>📄 Metin</b><input id="n" placeholder="Ders adı"><label>TXT veya SRT dosyası<input type="file" accept=".txt,.srt" onchange="readFile(this,'t')"></label><textarea id="t" rows="8" placeholder="Metni yapıştır"></textarea><button onclick="addText()">Kaydet ve oku</button></div>
+<div class="box"><b>📚 Dosyadan içe aktar</b><br><small>PDF, EPUB (e-kitap), Word (.docx), TXT veya SRT. Uzun metinler derslere bölünür.</small><input type="file" accept=".pdf,.epub,.docx,.txt,.srt,application/pdf,application/epub+zip" onchange="importFile(this)"><div id="im"></div></div>
+<div class="box"><b>📄 Metin yapıştır</b><input id="n" placeholder="Ders adı"><textarea id="t" rows="8" placeholder="Metni yapıştır"></textarea><button onclick="addText()">Kaydet ve oku</button></div>
 <div class="box"><b>🃏 Anki destesi (.apkg)</b><input type="file" onchange="apkg(this)"><div id="am"></div></div>
 <details class="box"><summary>📋 Kelime listesi aktar</summary><p><small>Her satır: kelime, Türkçe, İngilizce, örnek. Sekme, noktalı virgül veya virgülle ayrılmış.</small></p><input type="file" accept=".csv,.txt,.tsv" onchange="readFile(this,'c')"><textarea id="c" rows="5" placeholder="crew;ekip;a team on an aircraft"></textarea><button onclick="imp()">Listeyi aktar</button><div id="m"></div></details>`}
 if(tab=='study'){if(mode=='read')mode='fc';v.innerHTML=`<div class="row"><button onclick="go('rev')">← Desteler</button><b style="flex:2;align-self:center">🎯 ${esc(studyDeck.split('::').pop())}</b></div><div class="row">${['fc','match','test','write'].map(k=>`<button class="${mode==k?'on':''}" onclick="setMode('${k}')">${M[k]}</button>`).join('')}</div><div id="p"></div>`;play()}
@@ -181,6 +184,6 @@ function tick(){const t=vt(),c=cues.find(c=>t>=c.a&&t<=c.z);if(!c||c===cue)retur
 function subTap(e){const s=e.target.closest('.w');if(!s)return;vpause();cardAt(s,$('#sub'),cue.t,vlang)}
 function addText(){const t=$('#t').value.trim();if(!t)return;D.texts.push({l:$('#l').value,t,n:$('#n').value.trim()});setLast($('#l').value);save();openL(D.texts.length-1)}
 function restore(){try{const n=JSON.parse($('#b').value);if(!Array.isArray(n.texts)||!n.texts.length||!n.words)throw 0;for(const t of n.texts)if(!['en','de'].includes(t.l))throw 0;for(const w of Object.values(n.words)){w.s=+w.s;w.lv=+w.lv||1}D=n;cur=0;save();go('lib')}catch(e){$('#m').textContent='Yedek okunamadı.'}}
-draw();
+draw();sharedIn();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></main></body></html>
