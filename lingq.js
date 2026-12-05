@@ -93,12 +93,20 @@ function openSel(sp,a,b,t,src,lang){const ext={canL:a>0&&gapOk(sp[a-1],sp[a]),ca
  card(selText(sp,a,b),src,lang,ext)}
 
 // Kelimenin tüm örnek cümleleri (Anki notunun Cümle alanından ya da " / " ile ayrılmış LingQ cümlesinden)
-function sentsOfW(w){try{if(w.note&&w.note.f){const names=(D.models[String(w.note.mid)]||{}).flds||[],i=names.indexOf('Cümle');if(i>=0&&w.note.f[i]){const cs=doc(w.note.f[i]),trs=[...cs.querySelectorAll('span[style*="display:none"],.strz')].map(e=>txt(e).replace(/^\(|\)$/g,'').trim());cs.querySelectorAll('span,.strz').forEach(e=>e.remove());
-  const ss=txt(cs).split('\n').map(x=>x.replace(/^\s*\d+[.)]\s*/,'').trim()).filter(Boolean);if(ss.length)return ss.map((x,j)=>({s:x,t:trs[j]||''}))}}}catch(e){}
+function sentsOfW(w){try{if(w.note&&w.note.f){const names=(D.models[String(w.note.mid)]||{}).flds||[],i=names.indexOf('Cümle');if(i>=0&&w.note.f[i]){const cs=doc(w.note.f[i]),trs=[...cs.querySelectorAll('span[style*="display:none"],.strz')].map(e=>keepB(e.innerHTML).replace(/^\s*\(|\)\s*$/g,'').trim());cs.querySelectorAll('span,.strz').forEach(e=>e.remove());
+  const ss=txt(cs).split('\n').map(x=>x.replace(/^\s*\d+[.)]\s*/,'').trim()).filter(Boolean);if(ss.length)return ss.map((x,j)=>({s:x,t:trs[j]||'',h:1}))}}}catch(e){}
  const ex=String(w.ex||'');if(!ex)return[];const ps=ex.split(/\s+\/\s+/).filter(Boolean),ts=String(w.extr||'').split(/\s+\/\s+/);return ps.map((x,j)=>({s:x,t:ps.length==ts.length?ts[j]:(j?'':w.extr||'')}))}
 
 // Her resmin altında kendi örnek cümlesi (Anki kartındaki gibi). Fazla resim/cümle sırayla eklenir.
 function pairsHtml(w,vb,base,word){const ss=sentsOfW(w.ex||!base?w:base),im=vb.imgs||(vb.img?[vb.img]:[]),n=Math.max(ss.length,im.length);if(!n)return'<div id="str" hidden></div>';
  const multi=n>1;let h=`<div class="pairs${multi?' pgrid':''}${multi&&n%2?' podd':''}">`;
- for(let i=0;i<n;i++){const x=ss[i];h+=`<div class="pair">${im[i]?`<div class="pimg">${multi?`<span class="pnum">${i+1}.</span>`:''}<img class="pic" data-img="${esc(im[i])}" alt=""></div>`:''}${x?`<div class="psent" onclick="const t=this.querySelector('.str');if(t)t.hidden=!t.hidden">${!im[i]&&multi?`<b class="lqn">${i+1}.</b> `:''}${bold(x.s,word)}${x.t?`<div class="str" hidden>${esc(x.t)}</div>`:''}</div>`:''}</div>`}
+ for(let i=0;i<n;i++){const x=ss[i];h+=`<div class="pair">${im[i]?`<div class="pimg">${multi?`<span class="pnum">${i+1}.</span>`:''}<img class="pic" data-img="${esc(im[i])}" alt=""></div>`:''}${x?`<div class="psent" onclick="const t=this.querySelector('.str');if(t)t.hidden=!t.hidden">${!im[i]&&multi?`<b class="lqn">${i+1}.</b> `:''}${bold(x.s,word)}${x.t?`<div class="str" hidden>${trBold(x.h?x.t:esc(x.t),vb.tr||w.tr,i,ss.length)}</div>`:''}</div>`:''}</div>`}
  return h+'</div><div id="str" hidden></div>'}
+
+// Türkçe çeviride yalnız <b> kalsın
+function keepB(h){const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('br').forEach(b=>b.replaceWith(' '));const walk=n=>[...n.childNodes].map(c=>c.nodeType==3?esc(c.textContent):/^(B|STRONG)$/.test(c.nodeName)?`<b>${walk(c)}</b>`:walk(c)).join('');return walk(d).replace(/\s+/g,' ')}
+// Anki kartındaki gibi: çeviride kalın yoksa anlam kelimelerini kalın yap
+function trBold(h,tr,i,n){if(/<b>/.test(h))return h;const low=x=>x.toLocaleLowerCase('tr'),stem=w=>{w=low(w).replace(/[^a-zçğıöşüâîû]/g,'');if(w.length>5&&/m[ae]k$/.test(w))w=w.slice(0,-3);if(w.length>=6)w=w.slice(0,-1);return w};
+ const senses=String(tr||'').split(/\s+\/\s+|\n/).map(x=>x.replace(/\([^)]*\)/g,'').split(/[,;]/).map(y=>y.trim()).filter(Boolean)),terms=(senses.length===n?senses[i]:senses.flat())||[];
+ const st=[...new Set(terms.flatMap(t=>t.split(/\s+/)).map(stem).filter(x=>x.length>=2))];if(!st.length)return h;
+ return h.replace(/[\p{L}]+/gu,m=>{const sm=low(m);return st.some(x=>sm.startsWith(x))?`<b>${m}</b>`:m})}
