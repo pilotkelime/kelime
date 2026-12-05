@@ -42,5 +42,6 @@ Her adım bitince “✅ yapıldı, kontrol et” olarak işaretlenir.
 ## Aşama 4 – Ek
 1. ⬜ Araba modu: eller serbest sesli tekrar
 2. ⬜ Yapay zekâ ile cümleye özel anlam (kendi API anahtarı)
-3. ⬜ Cihazlar arası senkron
-4. ⬜ Android paketi ve Play Store
+3. ⬜ Gemini ile Anki kartı üretme: anlam, örnek cümle + çeviri, tür/seviye/kategori, hafıza ipucu ve resim; tek kelime veya toplu (kendi Gemini API anahtarı)
+4. ⬜ Cihazlar arası senkron
+5. ⬜ Android paketi ve Play Store
