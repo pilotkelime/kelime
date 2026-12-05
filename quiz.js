@@ -25,3 +25,22 @@ function lFeedback(ok,skip,near,typed){if(q.answered)return;q.answered=true;cons
  f.innerHTML=`<div class="fb bad">${skip?'Sorun değil, öğrenmeye devam!':near?'Çok yaklaştın! Küçük bir harf hatası var.':'❌ Henüz değil.'}<div class="corr"><b>${esc(w.w)}</b> = ${esc(firstMean(w))}</div>${typed&&!skip?`<small>Senin cevabın: ${esc(typed)}</small>`:''}</div><div class="row"><button class="known" onclick="lNext()">Devam</button>${typed&&!skip?'<button onclick="lOverride()">Doğru saydır</button>':''}</div>`}
 function lOverride(){const k=q.cur,st=lsState(),i=q.queue.indexOf(k);if(i>=0)q.queue.splice(i,1);st.lv[k]=Math.min(2,(q.prev||0)+1);q.bad--;q.ok++;save();lNext()}
 function lNext(){if(!q||!q.learn)return;q.cur=null;q.opts=null;q.answered=false;draw()}
+
+// Quizlet "Eşleştir": 6 çift, süre, yanlışta +1 sn ceza, rekor
+let mTimer=null;
+function matchPlay(p,all){all=all.filter(w=>firstMean(w));if(all.length<2){p.innerHTML='<div class="box">Eşleştirme için anlamı olan en az 2 kelime gerekiyor.</div>';return}
+ D.best=D.best||{};const id=lsId(),best=D.best[id];
+ if(!q||!q.match){q={match:true,phase:'start'}}
+ if(q.phase==='start'){p.innerHTML=`<div class="hero fin"><h2>⏱ Eşleştir</h2>Kelimeleri anlamlarıyla olabildiğince hızlı eşleştir. Her yanlış eşleşme <b>+1 saniye</b>.<div class="stats"><div><b>${best?fmtT(best):'–'}</b><small>rekorun</small></div><div><b>${Math.min(6,all.length)}</b><small>çift</small></div></div></div><button class="known" onclick="mStart()">▶ Başla</button>`;q.all=all;return}
+ if(q.phase==='run'){p.innerHTML=`<div class="mhead"><b id="mtime">${fmtT(mNow())}</b><small>${q.left} çift kaldı${best?' · rekor '+fmtT(best):''}</small></div><div class="mgrid">${q.tiles.map((t,i)=>`<button class="mt ${t.done?'gone':''} ${q.sel===i?'sel':''} ${t.bad?'wrong':''}" data-i="${i}" ${t.done?'disabled':''}>${esc(t.txt)}</button>`).join('')}</div>`;
+  p.querySelectorAll('.mt').forEach(b=>b.onclick=()=>mPick(+b.dataset.i));return}
+ const t=q.final,isRec=q.rec;p.innerHTML=`<div class="hero fin"><h2>${isRec?'🏆 Yeni rekor!':'✅ Bitti!'}</h2><div class="stats"><div><b>${fmtT(t)}</b><small>süren</small></div><div><b>${fmtT(D.best[id])}</b><small>rekorun</small></div><div><b>${q.miss}</b><small>yanlış (+${q.miss} sn)</small></div></div></div><button class="known" onclick="q={match:true,phase:'start'};mStart()">↺ Tekrar oyna</button>`}
+const fmtT=ms=>(ms/1000).toFixed(1)+' sn';
+const mNow=()=>q&&q.t0?Date.now()-q.t0+q.pen:0;
+function mStart(){const all=q.all||pool().filter(w=>firstMean(w)),pick=mix(all).slice(0,6);
+ q={match:true,phase:'run',all,t0:Date.now(),pen:0,miss:0,left:pick.length,sel:null,tiles:mix(pick.flatMap((w,i)=>[{i,txt:w.w},{i,txt:firstMean(w)}]))};
+ clearInterval(mTimer);mTimer=setInterval(()=>{const e=document.getElementById('mtime');if(!e||!q||q.phase!=='run'){clearInterval(mTimer);return}e.textContent=fmtT(mNow())},100);draw()}
+function mPick(i){const t=q.tiles[i];if(t.done)return;if(q.sel===null||q.sel===i){q.sel=q.sel===i?null:i;draw();return}
+ const a=q.tiles[q.sel];if(a.i===t.i){a.done=t.done=true;q.left--;q.sel=null;
+  if(!q.left){clearInterval(mTimer);q.final=mNow();const id=lsId();q.rec=!D.best[id]||q.final<D.best[id];if(q.rec)D.best[id]=q.final;q.phase='done';save()}draw();return}
+ q.pen+=1000;q.miss++;a.bad=t.bad=true;const s=q.sel;q.sel=null;draw();setTimeout(()=>{if(!q||!q.tiles)return;q.tiles[s].bad=false;t.bad=false;draw()},450)}
