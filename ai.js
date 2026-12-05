@@ -3,7 +3,14 @@ const GEM='https://generativelanguage.googleapis.com/v1beta/';
 const AIK='kelime-ai';
 function aiCfg(){try{return JSON.parse(localStorage.getItem(AIK))||{}}catch(e){return{}}}
 function aiSave(c){try{localStorage.setItem(AIK,JSON.stringify(c))}catch(e){}}
-const aiReady=()=>!!aiCfg().key;
+const aiProv=()=>{const c=aiCfg();return c.prov||(c.ckey?'claude':'gemini')};
+const aiReady=()=>{const c=aiCfg();return aiProv()==='claude'?!!c.ckey:!!c.key};
+const aiName=()=>aiProv()==='claude'?'Claude':'Gemini';
+const ANT='https://api.anthropic.com/v1/';
+async function antFetch(path,body){const c=aiCfg();if(!c.ckey)throw new Error('Önce ⚙️ Ayarlar\'dan Claude API anahtarını gir.');
+ const r=await fetch(ANT+path,{method:body?'POST':'GET',headers:{'x-api-key':c.ckey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true','content-type':'application/json'},body:body?JSON.stringify(body):undefined});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));return j}
+async function antModels(){const j=await antFetch('models?limit=100'),ms=(j.data||[]).map(m=>m.id);return{list:ms,def:ms.find(m=>/haiku/.test(m))||ms.find(m=>/sonnet/.test(m))||ms[0]}}
 async function gemFetch(path,body){const c=aiCfg();if(!c.key)throw new Error('Önce ⚙️ Ayarlar\'dan Gemini API anahtarını gir.');
  const r=await fetch(GEM+path,{method:body?'POST':'GET',headers:{'x-goog-api-key':c.key,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));return j}
@@ -11,7 +18,10 @@ async function aiModels(){const j=await gemFetch('models?pageSize=1000'),ms=(j.m
  const txt=ms.filter(n=>/gemini/.test(n)&&!/image|tts|live|audio|embed|native|computer|robotics/.test(n)),img=ms.filter(n=>/image/.test(n)&&/gemini/.test(n));
  const ver=n=>+((n.match(/(\d+(?:\.\d+)?)/)||[])[1]||0),best=(l,re)=>l.filter(n=>re.test(n)).sort((a,b)=>ver(b)-ver(a)||a.length-b.length)[0];
  return{txt,img,defTxt:best(txt,/flash(?!-lite)/)||best(txt,/flash/)||txt[0],defImg:best(img,/flash-lite-image/)||best(img,/flash-image/)||img[0]}}
-async function aiJson(prompt){const c=aiCfg(),m=c.txt||'gemini-flash-latest';
+async function aiJson(prompt){const c=aiCfg();
+ if(aiProv()==='claude'){const j=await antFetch('messages',{model:c.cmodel||'claude-haiku-5-5',max_tokens:1500,messages:[{role:'user',content:prompt+'\nRespond with the JSON object only, no other text.'}]});
+  const t=(j.content||[]).map(p=>p.text||'').join(''),a=t.indexOf('{'),b=t.lastIndexOf('}');try{return JSON.parse(t.slice(a,b+1))}catch(e){throw new Error('Yapay zekâ cevabı okunamadı')}}
+ const m=c.txt||'gemini-flash-latest';
  const j=await gemFetch(`models/${m}:generateContent`,{contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.4}});
  const t=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');try{return JSON.parse(t.replace(/^```json|```$/g,''))}catch(e){throw new Error('Yapay zekâ cevabı okunamadı')}}
 function cardPrompt(word,sentence,l){const L=l==='de'?'German':'English';return`You are a lexicographer helping a Turkish speaker learn ${L}. Target: "${word}"${sentence?` as used in this sentence: "${sentence}"`:''}.
@@ -53,26 +63,34 @@ async function aiForSheet(word,src,l,k){const b=$('#aib');if(b){b.disabled=true;
  try{const sent=sentenceOf(src||'',word)||'',r=await aiJson(cardPrompt(word,sent,l)),set=(id,v)=>{const e=$('#'+id);if(e&&v)e.value=String(v).replace(/<[^>]*>/g,'')};
   set('tr',r.tr);set('en',r.en);if(r.lemma&&r.lemma.toLowerCase()!==word.toLowerCase()){set('w',r.lemma);const d=$('#w')&&$('#w').closest('details');if(d)d.open=true}if(l==='de')set('ar',r.article);
   const st=$('#str');if(st&&r.sentence_tr)st.textContent='🇹🇷 '+r.sentence_tr.replace(/<[^>]*>/g,'');const pe=$('#pos');if(pe&&r.pos)pe.textContent=r.pos+(r.cefr?' · '+r.cefr:'');
-  window._aiLast={k,r};if(b){b.textContent='✨ Gemini dolduruldu';}}
- catch(e){if(b){b.disabled=false;b.textContent='✨ Gemini'}toast(e.message)}}
+  window._aiLast={k,r};if(b){b.textContent='✨ '+aiName()+' dolduruldu';}}
+ catch(e){if(b){b.disabled=false;b.textContent='✨ '+aiName()}toast(e.message)}}
 // Toplu doldurma (kart tarayıcısından)
 async function aiBulk(keys,withImg){const m=$('#bm2');let ok=0,bad=0;for(let i=0;i<keys.length;i++){const k=keys[i],w=D.words[k];if(!w)continue;m.innerHTML=`<div class="box">✨ ${i+1}/${keys.length}: <b>${esc(w.w)}</b>…</div>`;
   try{const r=await aiJson(cardPrompt(w.w,w.ex||'',k.slice(0,2)));aiApply(k,r);if(withImg)await aiImage(k);ok++}catch(e){bad++;if(/key|anahtar|API_KEY|permission|quota/i.test(e.message)){m.innerHTML=`<div class="box">Durdu: ${esc(e.message)}</div>`;break}}}
  toast(`✨ ${ok} kart dolduruldu${bad?', '+bad+' hata':''}`);draw()}
 // Ayarlar ekranı
-function settingsScreen(v){const c=aiCfg();v.innerHTML=`<div class="phead"><button onclick="go('lib')" title="Kütüphane">←</button><b>⚙️ Ayarlar</b></div>
- <div class="box"><h3>✨ Gemini (yapay zekâ)</h3><small class="sub">Anahtar yalnızca bu telefonda saklanır; yedek dosyasına ve GitHub'a girmez. Kullanım ücreti Google hesabından ödenir; Google AI Studio'da harcama sınırı koymanı öneririm.</small>
+function settingsScreen(v){const c=aiCfg(),pv=aiProv();v.innerHTML=`<div class="phead"><button onclick="go('lib')" title="Kütüphane">←</button><b>⚙️ Ayarlar</b></div>
+ <div class="box"><h3>✨ Yapay zekâ</h3><small class="sub">Anlam bulma ve kart doldurma hangisiyle yapılsın? Resim üretme her zaman Gemini ile.</small>
+ <div class="sorow"><button class="${pv==='claude'?'on':''}" onclick="aiSetProv('claude')">🤖 Claude</button><button class="${pv==='gemini'?'on':''}" onclick="aiSetProv('gemini')">✨ Gemini</button></div></div>
+ <div class="box"><h3>🤖 Claude</h3><small class="sub">Anahtar yalnızca bu telefonda saklanır; yedeğe ve GitHub'a girmez. Claude API kullanımı Claude aboneliğinden ayrı, console.anthropic.com'daki krediyle ödenir.</small>
+ <label>Claude API anahtarı<input id="cak" type="password" autocomplete="off" value="${esc(c.ckey||'')}" placeholder="sk-ant-…"></label>
+ <div class="row"><button onclick="cKeySave()">Kaydet</button><button onclick="cLoadModels()">Modelleri getir</button></div>
+ <label>Model<select id="cam">${(c.clist||[c.cmodel||'claude-haiku-5-5']).map(n=>`<option ${n===(c.cmodel||'claude-haiku-5-5')?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
+ <div class="row"><button onclick="cModelSave()">Modeli kaydet</button><button onclick="aiTest('claude')">Dene</button></div><div id="cim"></div>
+ <small class="sub">Anahtarı almak için: console.anthropic.com → API Keys → Create Key. Önerilen model: Haiku (hızlı ve ucuz).</small></div>
+ <div class="box"><h3>✨ Gemini</h3><small class="sub">Anahtar yalnızca bu telefonda saklanır; yedek dosyasına ve GitHub'a girmez. Kullanım ücreti Google hesabından ödenir; Google AI Studio'da harcama sınırı koymanı öneririm.</small>
  <label>API anahtarı<input id="aik" type="password" autocomplete="off" value="${esc(c.key||'')}" placeholder="AIza…"></label>
  <div class="row"><button onclick="aiKeySave()">Kaydet</button><button onclick="aiLoadModels()">Modelleri getir</button></div>
  <label>Metin modeli<select id="aitm">${(c.txtList||[c.txt||'gemini-flash-latest']).map(n=>`<option ${n===c.txt?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
  <label>Resim modeli<select id="aiim"><option value="">— resim üretme kapalı —</option>${(c.imgList||(c.img?[c.img]:[])).map(n=>`<option ${n===c.img?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
- <div class="row"><button onclick="aiModelSave()">Modeli kaydet</button><button onclick="aiTest()">Dene</button></div><div id="aim"></div>
+ <div class="row"><button onclick="aiModelSave()">Modeli kaydet</button><button onclick="aiTest('gemini')">Dene</button></div><div id="aim"></div>
  <small class="sub">Anahtarı almak için: aistudio.google.com → Get API key.</small></div>
  <div class="box"><h3>🔊 Ses testi</h3><small class="sub">Otomatik okuma sorununu bulmak için. Her düğmeye bas, duyup duymadığını not et.</small><div id="sndt"></div></div>`;sndDiag()}
 function aiKeySave(){const c=aiCfg();c.key=$('#aik').value.trim();aiSave(c);$('#aim').textContent=c.key?'✅ Anahtar kaydedildi.':'Anahtar silindi.'}
 async function aiLoadModels(){aiKeySave();const m=$('#aim');m.textContent='Modeller getiriliyor…';try{const r=await aiModels(),c=aiCfg();c.txtList=r.txt;c.imgList=r.img;if(!c.txt||!r.txt.includes(c.txt))c.txt=r.defTxt;if(!c.img||!r.img.includes(c.img))c.img=r.defImg||'';aiSave(c);draw();$('#aim').textContent=`✅ ${r.txt.length} metin, ${r.img.length} resim modeli bulundu.`}catch(e){m.textContent='Hata: '+e.message}}
 function aiModelSave(){const c=aiCfg();c.txt=$('#aitm').value;c.img=$('#aiim').value;aiSave(c);$('#aim').textContent='✅ Model kaydedildi.'}
-async function aiTest(){const m=$('#aim');m.textContent='Deneniyor…';try{const r=await aiJson(cardPrompt('get the hang of','Driving is hard, but you will get the hang of it.','en'));m.innerHTML=`✅ Çalışıyor: <b>get the hang of</b> = ${esc(String(r.tr||'').replace(/<[^>]*>/g,''))}<br><small>${esc(String(r.hint||'').replace(/<[^>]*>/g,''))}</small>`}catch(e){m.textContent='Hata: '+e.message}}
+async function aiTest(pv){const c=aiCfg(),old=c.prov;c.prov=pv;aiSave(c);const m=$(pv==='claude'?'#cim':'#aim');m.textContent='Deneniyor…';try{const r=await aiJson(cardPrompt('get the hang of','Driving is hard, but you will get the hang of it.','en'));m.innerHTML=`✅ Çalışıyor: <b>get the hang of</b> = ${esc(String(r.tr||'').replace(/<[^>]*>/g,''))}<br><small>${esc(String(r.hint||'').replace(/<[^>]*>/g,''))}</small>`}catch(e){m.textContent='Hata: '+e.message}finally{const d=aiCfg();d.prov=old;aiSave(d)}}
 // Ses tanı: hangi yöntem telefonda çalışıyor?
 function sndDiag(){const box=$('#sndt');if(!box)return;let vs=[];try{vs=speechSynthesis.getVoices()}catch(e){}
  const has=l=>vs.filter(v=>v.lang.toLowerCase().replace('_','-').startsWith(l)).length;
@@ -86,3 +104,8 @@ function sdRun(id){if(id==='a')return sdSay('a',0);if(id==='b')return sdSay('b',
  $('#sdf').innerHTML=`<iframe sandbox="allow-scripts" allow="autoplay" style="width:100%;height:${auto?0:60}px;border:1px solid var(--line);border-radius:8px" srcdoc='${(auto?'':'<button onclick="go()" style="font-size:18px;padding:10px">Buraya dokun</button>')+s.replace(/'/g,"&#39;")}'></iframe>`;
  setTimeout(()=>{if(el.textContent==='bekleniyor…')el.textContent=auto?'❌ hiç başlamadı (sessiz)':'çerçevedeki düğmeye dokun'},4000)}
 addEventListener('message',e=>{if(e.data&&e.data.sd){const el=document.getElementById('sd'+e.data.sd);if(el)el.textContent=e.data.r}});
+
+function aiSetProv(p){const c=aiCfg();c.prov=p;aiSave(c);draw()}
+function cKeySave(){const c=aiCfg();c.ckey=$('#cak').value.trim();if(c.ckey&&!c.prov)c.prov='claude';aiSave(c);$('#cim').textContent=c.ckey?'✅ Anahtar kaydedildi.':'Anahtar silindi.'}
+async function cLoadModels(){cKeySave();const m=$('#cim');m.textContent='Modeller getiriliyor…';try{const r=await antModels(),c=aiCfg();c.clist=r.list;if(!c.cmodel||!r.list.includes(c.cmodel))c.cmodel=r.def;aiSave(c);draw();$('#cim').textContent=`✅ ${r.list.length} model bulundu.`}catch(e){m.textContent='Hata: '+e.message}}
+function cModelSave(){const c=aiCfg();c.cmodel=$('#cam').value;aiSave(c);$('#cim').textContent='✅ Model kaydedildi.'}

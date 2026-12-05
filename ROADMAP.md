@@ -50,7 +50,7 @@ Her adım bitince “✅ yapıldı, kontrol et” olarak işaretlenir.
 
 ## Aşama 4 – Ek
 1. ⬜ Araba modu: eller serbest sesli tekrar
-2. ✅ Gemini ile cümleye özel anlam (okuma kartında ✨ Gemini; anahtar cihazda, yedeğe girmez)
+2. ✅ Claude veya Gemini ile cümleye özel anlam (sağlayıcı seçimi; anahtarlar cihazda, yedeğe girmez)
 3. ✅ Gemini ile Anki kartı üretme: anlam, örnek cümle + çeviri, tür/seviye/kategori, hafıza ipucu (senin kart formatında) ve resim; düzenleyicide tek kart, tarayıcıda toplu
 4. ⬜ Cihazlar arası senkron
 5. ⬜ Android paketi ve Play Store
