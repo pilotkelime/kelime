@@ -1,0 +1,59 @@
+// LingQ düzeni: dil seçimi, kurslar, dersler, sayfalı okuma, kaldığın yer.
+const uid=p=>p+Math.random().toString(36).slice(2,9);
+const FLAG={en:'🇬🇧',de:'🇩🇪'},LNAME={en:'İngilizce',de:'Almanca'};
+function lang(){return D.lang||(D.lang='en')}
+function ensureCourses(){let ch=false;if(!D.courses){D.courses=[];ch=true}
+ D.texts.forEach(t=>{if(!t.id){t.id=uid('t');ch=true}if(!t.c||!D.courses.find(c=>c.id===t.c)){const n=t.cover?'Anki desteleri':t.keys?'Kelime listeleri':'Derslerim';let c=D.courses.find(c=>c.l==t.l&&c.n==n);if(!c){c={id:uid('c'),l:t.l,n,at:Date.now()};D.courses.push(c)}t.c=c.id;ch=true}});
+ if(ch)save()}
+const courseOf=id=>D.courses.find(c=>c.id===id);
+const lessonsOf=id=>D.texts.map((t,i)=>[t,i]).filter(([t])=>t.c===id);
+function lessonStats(t){const u=[...new Set(words(t).map(w=>t.l+':'+w.toLowerCase()))],n=u.length||1;let kn=0,nw=0,lq=0;
+ for(const k of u){const w=D.words[k];if(!w||w.s==0)nw++;else if(w.s==1)lq++;else kn++}return{u:u.length,known:Math.round(100*kn/n),neu:Math.round(100*nw/n),lq}}
+function grad(i){return`linear-gradient(135deg,hsl(${i*67+200} 55% 30%),hsl(${i*67+240} 55% 42%))`}
+function coverOf(c){const l=lessonsOf(c.id).find(([t])=>t.cover);return l?l[0].cover:''}
+
+function libScreen(v){ensureCourses();const l=lang(),all=Object.entries(D.words).filter(([k])=>k.startsWith(l+':')).map(x=>x[1]),k=counts();
+ const last=D.last&&D.texts.find(t=>t.id===D.last&&t.l===l),cs=D.courses.filter(c=>c.l===l);
+ v.innerHTML=`<div class="langs">${['en','de'].map(x=>`<button class="${x==l?'on':''}" onclick="D.lang='${x}';save();draw()">${FLAG[x]} ${LNAME[x]}</button>`).join('')}</div>
+ <div class="hero"><div class="stats"><div><b>${all.filter(w=>w.s==2).length}</b><small>bilinen kelime</small></div><div><b>${all.filter(w=>w.s==1).length}</b><small>LingQ</small></div><div><b>${k.n+k.l+k.r}</b><small>bugün tekrar</small></div></div></div>
+ ${backupNag()}
+ ${last?(()=>{const i=D.texts.indexOf(last),pg=pagesOf(last).length;return`<button class="cont" onclick="openL(${i})">${last.cover?`<img data-img="${esc(last.cover)}" alt="">`:`<span class="ci" style="background:${grad(i)}">${FLAG[l]}</span>`}<span><small>▶ Devam et</small><br><b>${esc(last.n||'Ders')}</b><br><small>Sayfa ${(last.pg||0)+1} / ${pg}</small></span></button>`})():''}
+ <div class="sec"><h3>Kurslar</h3><button onclick="addTo('')">➕ Ders ekle</button></div>
+ <div class="grid2">${cs.map((c,i)=>{const ls=lessonsOf(c.id),cv=coverOf(c),kn=ls.length?Math.round(ls.reduce((a,[t])=>a+lessonStats(t).known,0)/ls.length):0;
+  return`<button class="course" onclick="openC('${c.id}')"><div class="cc" style="background:${grad(i)}">${cv?`<img data-img="${esc(cv)}" alt="">`:`<span>${FLAG[l]}</span>`}</div><b>${esc(c.n)}</b><small>${ls.length} ders · %${kn} biliniyor</small><div class="bar dark"><i style="width:${kn}%"></i></div></button>`}).join('')||`<div class="box">Henüz ${LNAME[l]} kursun yok. <b>➕ Ders ekle</b> ile başla.</div>`}</div>`;fill()}
+function openC(id){D.curCourse=id;tab='course';draw()}
+function courseScreen(v){ensureCourses();const c=courseOf(D.curCourse);if(!c){go('lib');return}const ls=lessonsOf(c.id);
+ v.innerHTML=`<div class="row"><button onclick="go('lib')">← Kütüphane</button></div><div class="hero"><h2>${FLAG[c.l]} ${esc(c.n)}</h2>${ls.length} ders</div>
+ <div class="row"><button onclick="addTo('${c.id}')">➕ Bu kursa ders ekle</button><button onclick="renameC()">✏️ Adı</button><button onclick="delC()">🗑</button></div><div id="cm"></div>
+ ${ls.map(([t,i],n)=>{const s=lessonStats(t),pg=pagesOf(t).length;return`<div class="lrow" onclick="openL(${i})">${t.cover?`<img data-img="${esc(t.cover)}" alt="">`:`<span class="ci" style="background:${grad(n)}">${n+1}</span>`}
+  <div class="li"><b>${t.done?'✅ ':''}${esc(t.n||t.t.slice(0,40))}</b><small>${s.u} kelime · %${s.neu} yeni · ${pg} sayfa</small><div class="bar3"><i class="k" style="width:${s.known}%"></i><i class="q" style="width:${100-s.known-s.neu}%"></i></div></div>
+  <span class="del2" onclick="event.stopPropagation();delL(${i})">✕</span></div>`}).join('')||'<div class="box">Bu kursta ders yok.</div>'}`;fill()}
+function renameC(){const c=courseOf(D.curCourse);$('#cm').innerHTML=`<div class="box"><input id="cn2" value="${esc(c.n)}"><div class="row"><button onclick="courseOf(D.curCourse).n=$('#cn2').value.trim()||'Kurs';save();draw()">Kaydet</button><button onclick="draw()">Vazgeç</button></div></div>`}
+function delC(){const ls=lessonsOf(D.curCourse);$('#cm').innerHTML=`<div class="box"><b>Kursu sil?</b> ${ls.length} ders de silinir. Kelimeler ve Anki ilerlemen kalır.<div class="row"><button onclick="D.texts=D.texts.filter(t=>t.c!==D.curCourse);D.courses=D.courses.filter(c=>c.id!==D.curCourse);save();go('lib')">Sil</button><button onclick="draw()">Vazgeç</button></div></div>`}
+function delL(i){const t=D.texts[i],b=document.createElement('div');b.className='box';b.innerHTML=`<b>"${esc(t.n||'Ders')}" silinsin mi?</b> Kelimeler havuzda kalır.<div class="row"><button id="dy">Sil</button><button id="dn">Vazgeç</button></div>`;$('#v').prepend(b);scrollTo(0,0);
+ $('#dy').onclick=()=>{D.texts.splice(i,1);cur=0;save();draw()};$('#dn').onclick=draw}
+let addCourse='';function addTo(id){addCourse=id;tab='add';draw()}
+function courseSelect(l){ensureCourses();const cs=D.courses.filter(c=>c.l===l),sel=addCourse&&courseOf(addCourse)&&courseOf(addCourse).l===l?addCourse:(cs.find(c=>c.n=='Derslerim')||cs[0]||{}).id;
+ return`<label>Kurs<select id="cs" onchange="$('#cnw').style.display=this.value=='+'?'':'none'">${cs.map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${esc(c.n)}</option>`).join('')}<option value="+" ${cs.length?'':'selected'}>➕ Yeni kurs…</option></select></label><input id="cnw" placeholder="Yeni kurs adı" style="${cs.length?'display:none':''}">`}
+function pickCourse(l){const s=$('#cs');if(s&&s.value&&s.value!=='+'&&courseOf(s.value))return s.value;const n=($('#cnw')&&$('#cnw').value.trim())||'Derslerim';
+ let c=D.courses.find(c=>c.l===l&&c.n===n);if(!c){c={id:uid('c'),l,n,at:Date.now()};D.courses.push(c)}return c.id}
+function setLast(l){const t=D.texts[D.texts.length-1];t.id=t.id||uid('t');t.c=pickCourse(l)}
+
+// sayfalar
+const pgCache={},PGW=75;
+function pagesOf(t){const key=t.id+':'+t.t.length;if(pgCache[key])return pgCache[key];const out=[],re=/[^.!?\n]*(?:[.!?]+["'”’)]*|\n+|$)\s*/g;let st=0,cnt=0,m;
+ while((m=re.exec(t.t))&&m[0]){cnt+=(m[0].match(/[\p{L}]+/gu)||[]).length;const end=m.index+m[0].length;if(cnt>=PGW||/\n\s*\n/.test(m[0])&&cnt>=PGW/2){out.push([st,end]);st=end;cnt=0}if(re.lastIndex>=t.t.length)break}
+ if(st<t.t.length&&t.t.slice(st).trim())out.push([st,t.t.length]);if(!out.length)out.push([0,t.t.length]);return pgCache[key]=out}
+function readPage(x){const ps=pagesOf(x);x.pg=Math.min(x.pg||0,ps.length-1);const[a,b]=ps[x.pg],last=x.pg===ps.length-1;D.last=x.id;
+ $('#p').innerHTML=`<div class="box rd" id="txt">${x.t.slice(a,b).split(/([\p{L}\p{M}'’-]+)/u).map((p,i)=>i%2?`<span class="w ${wcls(x.l+':'+p.toLowerCase())}">${esc(p)}</span>`:esc(p)).join('')}</div>
+ <div class="pager"><button ${x.pg?'':'disabled'} onclick="turn(-1)">◀</button><span>Sayfa ${x.pg+1} / ${ps.length}</span><button ${last?'disabled':''} onclick="turn(1)">▶</button></div>
+ <button class="known" onclick="blueKnown(${last})">✓ Kalan maviler biliniyor · ${last?'Dersi tamamla':'Sonraki sayfa'}</button><div id="pm"></div>`;
+ markPhrases($('#txt'),x.l);$('#txt').onclick=e=>{const s=e.target.closest('.w');if(s)cardAt(s,$('#txt'),x.t,x.l)};save()}
+function turn(d){const x=D.texts[cur];x.pg=(x.pg||0)+d;save();draw();scrollTo(0,0)}
+function blueKnown(last){const x=D.texts[cur];let n=0;document.querySelectorAll('#txt .w.s0').forEach(s=>{const k=x.l+':'+s.textContent.toLowerCase();if(!D.words[k]||D.words[k].s==0){D.words[k]={...(D.words[k]||{}),w:D.words[k]&&D.words[k].w||s.textContent,s:2};n++}});
+ if(last){x.done=true;save();lessonDone(n)}else{x.pg=(x.pg||0)+1;save();draw();scrollTo(0,0);toast(n+' kelime biliniyor oldu')}}
+function lessonDone(n){const x=D.texts[cur],ls=lessonsOf(x.c),i=ls.findIndex(([t])=>t===x),nx=ls[i+1],st=lessonStats(x);
+ $('#p').innerHTML=`<div class="hero fin"><h2>🎉 Ders tamamlandı</h2>${n} yeni kelime biliniyor oldu.<div class="stats"><div><b>%${st.known}</b><small>biliniyor</small></div><div><b>${st.lq}</b><small>LingQ</small></div><div><b>${st.u}</b><small>kelime</small></div></div></div>
+ ${st.lq?`<button onclick="setMode('fc')">🎯 Bu dersin kelimelerini çalış</button>`:''}${nx?`<button class="known" onclick="openL(${nx[1]})">▶ Sonraki ders: ${esc(nx[0].n||'')}</button>`:''}<button onclick="openC('${x.c}')">← Kursa dön</button>`}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2200)}
+function lessonHead(x){const c=courseOf(x.c);return`<div class="lhead"><button onclick="openC('${x.c}')">←</button><div><small>${c?esc(c.n):''}</small><b>${esc(x.n||'Ders')}</b></div></div>`}
