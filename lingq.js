@@ -129,3 +129,9 @@ function senseHtml(tr,en){const sp=x=>String(x||'').split(/\s+\/\s+|\n/).map(y=>
  if(T.length<=1&&E.length<=1)return(T[0]?`<div class="atr">${esc(T[0])}</div>`:'')+(E[0]?`<div class="aen">${esc(E[0])}</div>`:'');
  if(T.length===E.length)return T.map((t,i)=>`<div class="sense mt${i%5}"><div class="atr"><b class="snum">${i+1}.</b> ${esc(t)}</div><div class="aen">${esc(E[i])}</div></div>`).join('');
  return T.map((t,i)=>`<div class="atr mt${i%5}"><b class="snum">${i+1}.</b> ${esc(t)}</div>`).join('')+(E.length?`<div class="aen">${E.map((e,i)=>`<span class="mt${i%5}">${esc(e)}</span>`).join(' / ')}</div>`:'')}
+
+// Metni dokunulabilir kelimelere böler. Harf içermeyen parçalar kelime sayılmaz (tire, sayı).
+// Depoda olmayan özel adlar (cümle ortasında büyük harfle başlayan: Neil, London) ve kısaltmalar (NTSB, NATO) otomatik yok sayılır: mavi görünmez.
+function autoIgn(p,parts,i){if(p.length>1&&p===p.toUpperCase()&&/\p{Lu}/u.test(p))return true;if(!/^\p{Lu}/u.test(p)||p==='I'||/^I['’]/.test(p))return false;
+ let prev='';for(let j=i-1;j>=0;j--){prev=parts[j]+prev;if(/\S/.test(prev))break}return!(i===1&&!/\S/.test(parts[0]))&&!/[.!?:;"“”«»(\[—–-]\s*$/.test(prev)&&/\S/.test(prev)}
+function tokHtml(t,l){const parts=String(t||'').split(/([\p{L}\p{M}'’-]+)/u);return parts.map((p,i)=>{if(i%2===0||!/\p{L}/u.test(p))return esc(p);let c=wcls(l+':'+p.toLowerCase()),a='';if(c==='s0'&&autoIgn(p,parts,i)){c='s3 sa';a=' data-a="1"'}return`<span class="w ${c}"${a}>${esc(p)}</span>`}).join('')}

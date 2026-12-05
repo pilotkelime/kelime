@@ -45,7 +45,7 @@ function pagesOf(t){const key=t.id+':'+t.t.length;if(pgCache[key])return pgCache
  while((m=re.exec(t.t))&&m[0]){cnt+=(m[0].match(/[\p{L}]+/gu)||[]).length;const end=m.index+m[0].length;if(cnt>=PGW||/\n\s*\n/.test(m[0])&&cnt>=PGW/2){out.push([st,end]);st=end;cnt=0}if(re.lastIndex>=t.t.length)break}
  if(st<t.t.length&&t.t.slice(st).trim())out.push([st,t.t.length]);if(!out.length)out.push([0,t.t.length]);return pgCache[key]=out}
 function readPage(x){const ps=pagesOf(x);x.pg=Math.min(x.pg||0,ps.length-1);const[a,b]=ps[x.pg],last=x.pg===ps.length-1;D.last=x.id;
- $('#p').innerHTML=`<div class="box rd" id="txt">${x.t.slice(a,b).split(/([\p{L}\p{M}'’-]+)/u).map((p,i)=>i%2?`<span class="w ${wcls(x.l+':'+p.toLowerCase())}">${esc(p)}</span>`:esc(p)).join('')}</div>
+ $('#p').innerHTML=`<div class="box rd" id="txt">${tokHtml(x.t.slice(a,b),x.l)}</div>
  <div class="pager"><button ${x.pg?'':'disabled'} onclick="turn(-1)">◀</button><span>Sayfa ${x.pg+1} / ${ps.length}</span><button ${last?'disabled':''} onclick="turn(1)">▶</button></div>
  <button class="known" onclick="blueKnown(${last})">✓ Kalan maviler biliniyor · ${last?'Dersi tamamla':'Sonraki sayfa'}</button><div id="pm"></div>`;
  markPhrases($('#txt'),x.l);$('#txt').onclick=e=>{const s=e.target.closest('.w');if(s)cardAt(s,$('#txt'),x.t,x.l)};save()}
@@ -66,7 +66,7 @@ function sentsOf(t){const key=t.id+':'+t.t.length;if(snCache[key])return snCache
 function pageOfPos(t,pos){const ps=pagesOf(t);const i=ps.findIndex(([a,b])=>pos>=a&&pos<b);return i<0?0:i}
 function sentMode(x){const ss=sentsOf(x);if(x.si==null){const[a]=pagesOf(x)[x.pg||0];x.si=Math.max(0,ss.findIndex(([s,e])=>e>a))}x.si=Math.min(x.si,ss.length-1);const[a,b]=ss[x.si],tr=(x.trs||{})[x.si];D.last=x.id;
  $('#p').innerHTML=`<div class="sprog"><i style="width:${Math.round(100*(x.si+1)/ss.length)}%"></i></div><small>Cümle ${x.si+1} / ${ss.length}</small>
- <div class="box sent" id="txt">${x.t.slice(a,b).trim().split(/([\p{L}\p{M}'’-]+)/u).map((p,i)=>i%2?`<span class="w ${wcls(x.l+':'+p.toLowerCase())}">${esc(p)}</span>`:esc(p)).join('')}</div>
+ <div class="box sent" id="txt">${tokHtml(x.t.slice(a,b).trim(),x.l)}</div>
  <div class="row"><button onclick="sayS(1)">🔊 Dinle</button><button onclick="sayS(.7)">🐢 Yavaş</button><button onclick="showTr()">🇹🇷 Çeviri</button></div>
  <div class="box str2" id="trb" style="${x.showTr&&tr?'':'display:none'}">${tr?esc(tr):''}</div>
  <div class="pager"><button ${x.si?'':'disabled'} onclick="sGo(-1)">◀</button><label class="auto"><input type="checkbox" ${D.autoSay?'checked':''} onchange="D.autoSay=this.checked;save()"> Otomatik oku</label><button ${x.si<ss.length-1?'':'disabled'} onclick="sGo(1)">▶</button></div>
@@ -85,13 +85,13 @@ function sKnown(){const x=D.texts[cur];let n=0;document.querySelectorAll('#txt .
 
 // Video ders (LingQ gibi): üstte YouTube + video üstü altyazı (EN/TR), altta Kaydırma ya da Cümle modu
 let vlTimer=null,vlIdx=-1,vlUser=0;
-function vlWords(t,l){return esc(t).split(/([\p{L}\p{M}'’-]+)/u).map((p,i)=>i%2?`<span class="w ${wcls(l+':'+p.toLowerCase())}">${p}</span>`:p).join('')}
+function vlWords(t,l){return tokHtml(t,l)}
 const mmss=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const VCC={off:'Altyazı kapalı',en:'EN',tr:'TR',both:'EN+TR'};
 function vlessonScreen(v){vlPg=-1;const x=D.texts[cur];if(!x){go('lib');return}const c=courseOf(x.c),i=cur,mode=D.vlMode||'scroll',cc=D.vcc||'en';
  v.innerHTML=`<div class="vlhead"><div class="phead"><button onclick="vlStop();openC('${x.c}')" title="Kurs">←</button><div class="pt"><small>${c?esc(c.n):''}</small><b>${esc(x.n||'Ders')}</b></div><button class="aa" title="Metin olarak oku" onclick="vlStop();openL(${i},true)">📖</button></div>
- <div class="vlplayer"><div id="vlp"></div><div class="vcc" id="vcc"></div></div>
- <div class="vlbar"><button class="${mode==='scroll'?'on':''}" onclick="vlSetMode('scroll')">📜 Kaydır</button><button class="${mode==='page'?'on':''}" onclick="vlSetMode('page')">📄 Sayfa</button><button class="${mode==='sent'?'on':''}" onclick="vlSetMode('sent')">🗨 Cümle</button><button onclick="vlCC()" id="vccb">💬 ${VCC[cc]}</button>${mode==='scroll'?`<button id="vltr" class="${D.vtr?'on':''}" onclick="D.vtr=!D.vtr;save();this.classList.toggle('on',D.vtr);document.querySelectorAll('#vls .str').forEach(e=>e.hidden=!D.vtr)">🇹🇷</button><button id="vlfol" class="on" onclick="vlUser=this.classList.toggle('on')?0:Infinity">⇣</button>`:''}</div></div>
+ <div class="vlplayer" id="vlbox"><div id="vlp"></div><div class="vcc" id="vcc"></div><div class="vfs"><button onclick="vlCC()" id="vccf">💬 ${VCC[cc]}</button><button onclick="vlFull(false)">✕ Küçült</button></div></div>
+ <div class="vlbar"><button class="${mode==='scroll'?'on':''}" onclick="vlSetMode('scroll')">📜 Kaydır</button><button class="${mode==='page'?'on':''}" onclick="vlSetMode('page')">📄 Sayfa</button><button class="${mode==='sent'?'on':''}" onclick="vlSetMode('sent')">🗨 Cümle</button><button onclick="vlCC()" id="vccb">💬 ${VCC[cc]}</button><button onclick="vlFull(true)" title="Tam ekran">⛶</button>${mode==='scroll'?`<button id="vltr" class="${D.vtr?'on':''}" onclick="D.vtr=!D.vtr;save();this.classList.toggle('on',D.vtr);document.querySelectorAll('#vls .str').forEach(e=>e.hidden=!D.vtr)">🇹🇷</button><button id="vlfol" class="on" onclick="vlUser=this.classList.toggle('on')?0:Infinity">⇣</button>`:''}</div></div>
  ${mode==='scroll'?`<div class="vls" id="vls">${(x.cues||[]).map((q,j)=>`<div class="vs" data-i="${j}"><span class="vtime">${mmss(q.a)}</span><span class="vt">${vlWords(q.t,x.l)}</span>${q.tr?`<div class="str"${D.vtr?'':' hidden'}>🇹🇷 ${esc(q.tr)}</div>`:''}</div>`).join('')}</div>`
  :mode==='page'?`<div class="vpage" id="vpage"></div><div class="vnav"><button onclick="vlPage(-1)">◀ Sayfa</button><button class="known" onclick="vlDonePage()">✓ Sayfa bitti</button><button onclick="vlPage(1)">Sayfa ▶</button></div><small class="sub">✓ Sayfa bitti: sayfadaki mavi (yeni) kelimeleri bilinen yapar, sonraki sayfaya geçer.</small>`
  :`<div class="vsent" id="vsent"></div><div class="vnav"><button onclick="vlGo(-1)">◀</button><button onclick="vlGo(0)">⟳ Tekrar</button><button onclick="vlGo(1)">▶</button><button class="known" onclick="vlBlueKnown($('#vsent'));vlGo(1)">✓ Bildim ▶</button></div><small class="sub">✓ Bildim: cümledeki mavi kelimeler bilinen olur.</small>`}`;
@@ -105,7 +105,7 @@ function vlessonScreen(v){vlPg=-1;const x=D.texts[cur];if(!x){go('lib');return}c
    if(k!==vlIdx){vlIdx=k;vlShowAny(k);vlCap()}
    if(D.vlMode==='sent'&&window.vlStopAt!=null&&t>=window.vlStopAt){window.vlStopAt=null;vlPause()}},200)});vlCap()}
 function vlSetMode(m){D.vlMode=m;save();vlStop(true);draw()}
-function vlCC(){const ks=Object.keys(VCC),i=ks.indexOf(D.vcc||'en');D.vcc=ks[(i+1)%ks.length];save();$('#vccb').textContent='💬 '+VCC[D.vcc];vlCap()}
+function vlCC(){const ks=Object.keys(VCC),i=ks.indexOf(D.vcc||'en');D.vcc=ks[(i+1)%ks.length];save();['#vccb','#vccf'].forEach(q=>{const b=$(q);if(b)b.textContent='💬 '+VCC[D.vcc]});vlCap()}
 function vlCap(){const el=$('#vcc'),x=D.texts[cur];if(!el||!x)return;const q=(x.cues||[])[vlIdx],cc=D.vcc||'en';if(!q||cc==='off'){el.innerHTML='';return}
  el.innerHTML=(cc!=='tr'?`<div>${esc(q.t)}</div>`:'')+(cc!=='en'&&q.tr?`<div class="vtrc">${esc(q.tr)}</div>`:'')}
 function vlPause(){try{yp&&yp.pauseVideo&&yp.pauseVideo()}catch(_){}}
@@ -117,7 +117,7 @@ function vlTouch(){if(tab==='vlesson'&&$('#vlfol')&&$('#vlfol').classList.contai
 function vlMark(k,force){document.querySelectorAll('#vls .vs.on').forEach(e=>e.classList.remove('on'));const r=document.querySelector(`#vls .vs[data-i="${k}"]`);if(!r)return;r.classList.add('on');
  if(force||Date.now()-vlUser>4000){const hh=(document.querySelector('.vlhead')||{}).offsetHeight||0,y=r.getBoundingClientRect().top+scrollY-hh-8;scrollTo({top:y,behavior:'smooth'})}}
 function vlStop(keep){clearInterval(vlTimer);vlTimer=null;removeEventListener('touchmove',vlTouch);try{yp&&yp.pauseVideo&&yp.pauseVideo()}catch(_){}if(!keep)vlIdx=-1}
-function vlRefresh(){const x=D.texts[cur];if(!x)return;const box=$('#vls')||$('#vsent')||$('#vpage');if(!box)return;box.querySelectorAll('.w').forEach(s=>{s.className='w '+wcls(x.l+':'+s.textContent.toLowerCase())});markPhrases(box,x.l)}
+function vlRefresh(){const x=D.texts[cur];if(!x)return;const box=$('#vls')||$('#vsent')||$('#vpage');if(!box)return;box.querySelectorAll('.w').forEach(s=>{const c=wcls(x.l+':'+s.textContent.toLowerCase());s.className='w '+(c==='s0'&&s.dataset.a?'s3 sa':c)});markPhrases(box,x.l)}
 
 const VPS=8;let vlPg=-1;
 function vlShowAny(k,force){const m=D.vlMode||'scroll';if(m==='scroll')vlMark(k,force);else if(m==='sent')vlSentShow(k);else vlPageShow(k)}
@@ -127,3 +127,6 @@ function vlPageShow(k){const box=$('#vpage'),x=D.texts[cur];if(!box||!x)return;c
 function vlPage(d){const x=D.texts[cur],n=Math.ceil((x.cues||[]).length/VPS),p=Math.min(n-1,Math.max(0,(vlPg<0?0:vlPg)+d));vlPg=-1;vlSeek(p*VPS)}
 function vlDonePage(){const n=vlBlueKnown($('#vpage'));toast(n?`✓ ${n} kelime bilinen yapıldı`:'Sayfada mavi kelime yok');vlPage(1)}
 function vlBlueKnown(box){const x=D.texts[cur];if(!box||!x)return 0;let n=0;box.querySelectorAll('.w.s0').forEach(s=>{const k=x.l+':'+s.textContent.toLowerCase();if(!D.words[k]||D.words[k].s==0){D.words[k]={...(D.words[k]||{}),w:(D.words[k]&&D.words[k].w)||s.textContent,s:2};n++}});if(n){save();vlRefresh()}return n}
+
+// Tam ekran: video + altyazı birlikte büyür (YouTube'un kendi tam ekranından farklı olarak altyazı ve düğmeler görünür)
+function vlFull(on){const el=$('#vlbox');if(!el)return;try{if(on){(el.requestFullscreen||el.webkitRequestFullscreen).call(el);setTimeout(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}},300)}else{try{screen.orientation.unlock()}catch(_){}(document.exitFullscreen||document.webkitExitFullscreen).call(document)}}catch(e){toast('Tam ekran açılamadı')}}

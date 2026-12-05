@@ -58,9 +58,15 @@ function sharedIn(){const p=new URLSearchParams(location.search);if(!p.has('text
  tab='add';draw();if($('#t')){$('#t').value=t;$('#n').value=p.get('title')||'';$('#t').scrollIntoView()}}
 
 // Ders paketi (.json): LingQ'dan aktarılan kurslar; YouTube bağlantısı, zaman damgalı cümleler ve Türkçe çevirilerle
-async function importPack(f,prog){const P=JSON.parse(await f.text());if(!P||P.kind!=='kelime-dersleri'||!Array.isArray(P.courses))throw new Error('Bu dosya bir ders paketi değil');
+async function importPack(f,prog){const P=JSON.parse(await f.text());if(P&&P.kind==='kelime-durum'){const r=importStatus(P);prog(r);toast(r);draw();return}if(!P||P.kind!=='kelime-dersleri'||!Array.isArray(P.courses))throw new Error('Bu dosya bir ders paketi değil');
  let nL=0,first=null;for(const C of P.courses){const l=C.l||'en';let c=D.courses.find(x=>x.l===l&&x.n===C.n);if(!c){c={id:uid('c'),l,n:C.n,at:Date.now()};D.courses.push(c)}if(C.cover&&!c.cover)c.cover=C.cover;first=first||c.id;
   for(const L of C.lessons||[]){if(D.texts.some(t=>t.c===c.id&&t.n===L.n))continue;D.texts.push({id:uid('t'),l,c:c.id,n:L.n,t:L.t,yt:L.yt||'',cues:L.cues||null,cover:L.cover||'',src:'lingq'});nL++}}
  save();prog(nL+' ders eklendi');toast(nL+' ders eklendi');if(first)openC(first)}
 // Dersin videosunu altyazılarıyla aç (YouTube + cümle zamanları)
 function openVidLesson(i){const x=D.texts[i];if(!x||!x.yt)return;tab='vid';draw();$('#l').value=x.l;$('#yt').value=x.yt;cues=(x.cues||[]).map(c=>({a:c.a,z:c.z,t:c.t,tr:c.tr}));cue=null;loadYT().then(()=>{$('#sub').textContent=cues.length?'Video hazır. Oynat; cümleler burada akar.':'Video hazır.'})}
+
+// LingQ'daki bilinen ve yok sayılan kelimeler: depoda olmayanlar eklenir (kart olmaz), kartlara/seviyelere dokunulmaz
+function importStatus(P){let kn=0,ig=0;for(const l of Object.keys(P.langs||{})){const L=P.langs[l];
+ for(const w of L.known||[]){const k=wkey(l,w);if(!k.slice(3))continue;const o=D.words[k];if(!o){D.words[k]={w,s:2,src:'lingq-known'};kn++}else if(!o.s){o.s=2;kn++}}
+ for(const w of L.ignored||[]){const k=wkey(l,w);if(!k.slice(3))continue;const o=D.words[k];if(!o){D.words[k]={w,s:3,src:'lingq-ign'};ig++}else if(!o.s){o.s=3;ig++}}}
+ save();return`✅ ${kn.toLocaleString('tr')} bilinen, ${ig.toLocaleString('tr')} yok sayılan kelime eklendi`}
