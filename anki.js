@@ -69,8 +69,20 @@ async function imgData(k){if(dataUrls[k])return dataUrls[k];const b=await getImg
 async function cardHtml(w,ans){const[m,f]=fieldsOf(w),tp=(m.tmpls?m.tmpls[w.note&&w.note.ord||0]:m)||m;let q=tmpl(tp.qfmt,f),h=ans?tmpl(tp.afmt,f,q):q;
  const names=[...new Set([...h.matchAll(/<img[^>]+src=["']([^"']+)["']/g)].map(x=>x[1]))];
  for(const n of names){if(/^(data:|https?:|blob:)/.test(n))continue;const u=await imgData(n);h=h.split(`"${n}"`).join(`"${u}"`).split(`'${n}'`).join(`'${u}'`)}
- return`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${m.css||''}</style></head><body class="card card${(w.note&&w.note.ord||0)+1} mobile android"><div id="qa">${h}</div><script>(function(){function s(){parent.postMessage({kh:document.documentElement.scrollHeight},"*")}addEventListener("load",s);try{new ResizeObserver(s).observe(document.body)}catch(e){}setTimeout(s,300)})()</script></body></html>`}
-addEventListener("message",e=>{if(e.data&&e.data.kh){const f=document.querySelector(".fcf");if(f&&e.source===f.contentWindow)f.style.height=(e.data.kh+4)+"px"}});
+ return`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${m.css||''}</style></head><body class="card card${(w.note&&w.note.ord||0)+1} mobile android"><div id="qa">${h}</div><script>(function(){
+function tap(e){if(e.target.closest("[onclick],a,button,input,summary,select,textarea"))return;parent.postMessage({ktap:1},"*")}
+document.addEventListener("click",tap);
+function fit(){var imgs=[].slice.call(document.images).filter(function(i){return i.offsetParent&&i.naturalHeight});if(!imgs.length)return;var rows=imgs.length>1?Math.ceil(imgs.length/2):1,H=innerHeight;
+ imgs.forEach(function(i){i.style.removeProperty("max-height")});
+ for(var k=0;k<5;k++){var over=document.documentElement.scrollHeight-H;if(over<=2)break;
+  imgs.forEach(function(i){var h=i.getBoundingClientRect().height,n=Math.max(90,h-over/rows-2);[["max-height",n+"px"],["width","auto"],["max-width","100%"],["object-fit","contain"],["margin","0 auto"],["display","block"]].forEach(function(x){i.style.setProperty(x[0],x[1],"important")})})}}
+var t;function later(){clearTimeout(t);t=setTimeout(fit,60)}
+addEventListener("load",fit);addEventListener("resize",later);[].forEach.call(document.images,function(i){i.addEventListener("load",later)});setTimeout(fit,250)})()</script></body></html>`}
+addEventListener("message",e=>{if(!e.data||!e.data.ktap)return;const f=document.querySelector("#cf");if(!f||e.source!==f.contentWindow)return;
+ if(document.body.classList.contains("reviewing")&&rv&&!rv.ans){rv.ans=true;revShow()}
+ else if((tab=="lesson"||tab=="study")&&mode=="fc"&&q&&!q.flip){q.flip=true;draw()}});
+function sizeFc(){const f=document.querySelector(".fcf");if(!f)return;const nav=document.querySelector("#nav");f.style.height=Math.max(260,innerHeight-f.getBoundingClientRect().top-(nav?nav.offsetHeight:0)-74)+"px"}
+addEventListener("resize",sizeFc);
 async function showCard(frame,w,ans){frame.srcdoc=await cardHtml(w,ans)}
 
 // tekrar ekranı
@@ -88,10 +100,10 @@ function saveConf(){const c=conf(),num=(id,d)=>{const x=+$('#'+id).value;return 
  c.new.perDay=num('c1',20);c.rev.perDay=num('c2',200);c.new.delays=steps('c3');c.new.ints=[num('c4',1),num('c5',4),0];c.lapse.delays=steps('c6');c.new.initialFactor=num('c7',250)*10;save();revScreen()}
 function startRev(d){rv={deck:decodeURIComponent(d),ans:false,undo:null};document.body.classList.add('reviewing');revShow()}
 function revShow(){const v=$('#v'),k=counts(rv.deck),cur=nextCard(rv.deck);
- const top=`<div class="rtop"><button onclick="revScreen()">←</button><span class="rdn">${esc(rv.deck.split('::').pop())}</span><b class="cn">${k.n}</b><b class="cl">${k.l}</b><b class="cr">${k.r}</b></div>`;
+ const top=`<div class="rtop"><button onclick="revScreen()">←</button><span class="rdn">${esc(rv.deck.split('::').pop())}</span><b class="cn">${k.n}</b><b class="cl">${k.l}</b><b class="cr">${k.r}</b>${rv.undo?'<button title="Geri al" onclick="revUndo()">↶</button>':''}${cur?'<button title="Askıya al" onclick="suspend()">⏸</button>':''}</div>`;
  if(!cur){const at=nextLearnAt(rv.deck);v.innerHTML=`<div class="rev">${top}<div class="rdone"><h2>🎉 Tebrikler!</h2><p>Bu deste için şimdilik bitti.${at?'<br>Sonraki öğrenme kartı '+new Date(at).toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'})+' sularında.':''}</p>${rv.undo?'<button onclick="revUndo()">↶ Geri al</button>':''}<button onclick="revScreen()">Destelere dön</button></div></div>`;return}
  rv.k=cur[0];const w=cur[1],s=cur[2],now=Date.now();
- v.innerHTML=`<div class="rev">${top}<iframe id="cf" sandbox="allow-scripts" title="Kart"></iframe><div class="rbot">${rv.ans?[['Tekrar','a1'],['Zor','a2'],['İyi','a3'],['Kolay','a4']].map(([n,c],i)=>`<button class="${c}" onclick="answer(${i+1})"><small>${btnLabel(s,i+1,now)}</small>${n}</button>`).join(''):'<button class="show" onclick="rv.ans=true;revShow()">CEVABI GÖSTER</button>'}</div><div class="rmenu">${rv.undo?'<button onclick="revUndo()">↶ Geri al</button>':''}<button onclick="suspend()">⏸ Askıya al</button></div></div>`;
+ v.innerHTML=`<div class="rev">${top}<iframe id="cf" sandbox="allow-scripts" title="Kart"></iframe><div class="rbot">${rv.ans?[['Tekrar','a1'],['Zor','a2'],['İyi','a3'],['Kolay','a4']].map(([n,c],i)=>`<button class="${c}" onclick="answer(${i+1})"><small>${btnLabel(s,i+1,now)}</small>${n}</button>`).join(''):'<button class="show" onclick="rv.ans=true;revShow()">CEVABI GÖSTER</button>'}</div></div>`;
  showCard($('#cf'),w,rv.ans)}
 function answer(e){const w=D.words[rv.k],s=sc(w),t=today();rv.undo={k:rv.k,sc:{...s},day:{...t}};if(s.t===0)t.n++;else if(s.t===2)t.r++;
  w.sc=nextSc(s,e,Date.now(),true);w.due=w.sc.due;rv.ans=false;save();revShow()}
