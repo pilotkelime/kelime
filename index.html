@@ -127,10 +127,10 @@ textarea.mean{font-size:20px;line-height:1.35;resize:none;overflow:hidden;min-he
 .di{flex:1;min-width:0}.di b{font-size:17px}.di small{opacity:.6}.di span{display:block;font-size:14px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .phead>small{flex:0 0 auto}
 </style></head><body><main>
-<nav class="row" id="nav"></nav><div id="v"></div><div id="sh"></div>
+<nav class="row" id="nav"></nav><div id="v"><div class="box" style="text-align:center;margin-top:30vh">⏳ Kelime deposu yükleniyor…</div></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
-<script>const APPV=56</script>
+<script>const APPV=57</script>
 <script src="anki.js"></script>
 <script src="lingq.js"></script>
 <script src="backup.js"></script>
@@ -157,15 +157,18 @@ const dataDb=()=>new Promise((ok,no)=>{const r=indexedDB.open('kelime-data',1);r
 async function dataGet(){const db=await dataDb();return new Promise((ok,no)=>{const r=db.transaction('kv').objectStore('kv').get('D');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 async function dataPut(v){const db=await dataDb();return new Promise((ok,no)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,'D');t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)})}
 let saveT=null,saving=false,dirty=false;
-async function flush(){clearTimeout(saveT);saveT=null;if(saving){dirty=true;return}saving=true;try{await dataPut(D);store=true}catch(e){store=false;console.warn(e)}saving=false;if(dirty){dirty=false;flush()}}
+async function flush(){clearTimeout(saveT);saveT=null;if(noSave)return;if(saving){dirty=true;return}saving=true;try{await dataPut(D);store=true}catch(e){store=false;console.warn(e)}saving=false;if(dirty){dirty=false;flush()}}
 let DV=0;const memoC={};const memo=(k,f)=>{const m=memoC[k];if(m&&m.v===DV)return m.r;const r=f();memoC[k]={v:DV,r};return r};
 const save=()=>{DV++;if(typeof lemmaIdx!=='undefined')lemmaIdx=null;clearTimeout(saveT);saveT=setTimeout(flush,400)};
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&saveT)flush()});addEventListener('pagehide',()=>{if(saveT)flush()});
-async function boot(){try{const v=await dataGet();if(v&&v.words){D=v}else{const old=localStorage.getItem(K);if(old){D=JSON.parse(old);await dataPut(D);try{localStorage.removeItem(K)}catch(e){}}}}catch(e){store=false;try{D=JSON.parse(localStorage.getItem(K))||D}catch(x){}}
+async function boot(){try{const v=await dataGet();if(v&&v.words){D=v}else{const old=localStorage.getItem(K);if(old){D=JSON.parse(old);await dataPut(D);try{localStorage.removeItem(K)}catch(e){}}}}catch(e){noSave=true;showErr('Kelime deposu okunamadı: '+(e&&e.message||e)+' — Verilerin silinmedi. Uygulamayı kapatıp yeniden aç; düzelmezse bu ekranın görüntüsünü gönder.');return}
  if(!D.lvSync){for(const w of Object.values(D.words)){if(w.s!=1||w.of)continue;const s=sc(w);if((s.reps||0)>0)syncLv(w);else if((w.lv||1)>1)setLevel(w,w.lv)}D.lvSync=1;save()}
  if(!D.keyNorm){try{const r=dedupWords();console.log('dedup',r)}catch(e){console.error(e)}D.keyNorm=1;save()}
  if(!D.ofFix){try{const n=fixLinks();if(n)setTimeout(()=>toast(`🔗 ${n} yanlış kök bağlantısı düzeltildi`),1500)}catch(e){console.error(e)}D.ofFix=1;save()}
- try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}draw();sharedIn()}
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}try{draw()}catch(e){showErr('Ekran çizilemedi: '+(e&&e.message||e));try{tab='lib';draw()}catch(x){}}sharedIn()}
+let noSave=false;
+function showErr(m){let b=document.getElementById('errbox');if(!b){b=document.createElement('div');b.id='errbox';b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#fde2e2;color:#7a1010;border:1px solid #e99;border-radius:12px;padding:10px 12px;font-size:14px;box-shadow:0 4px 14px #0003';b.onclick=()=>b.remove();document.body.appendChild(b)}b.textContent='⚠️ '+m+' (kapatmak için dokun · sürüm '+APPV+')'}
+window.addEventListener('error',e=>showErr((e.message||'Hata')+(e.filename?' @'+String(e.filename).split('/').pop()+':'+e.lineno:'')));window.addEventListener('unhandledrejection',e=>showErr('İşlem hatası: '+(e.reason&&e.reason.message||e.reason)));
 const $=s=>document.querySelector(s),esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let tab='lib',mode='read',q=null,cur=0,flip=false;
 const T={lib:'📚 Kütüphane',dict:'📖 Sözlük',add:'➕ Ekle',rev:'🔁 Tekrar',bak:'💾 Yedek'};
