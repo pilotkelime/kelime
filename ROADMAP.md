@@ -18,10 +18,10 @@ Her adım bitince “✅ yapıldı, kontrol et” olarak işaretlenir.
 1. ✅ Öbekler: kelime grubunu seçip kaydetme, metinde altı çizili gösterme
 2. ✅ Tam yedek: kelimeler + resimler tek dosyada, dosyadan geri yükleme
 3. ✅ Sayfalı okuma, kaldığın yeri hatırlama, sayfa sonunda “kalan mavileri biliniyor yap”
+4. ✅ Kurslar: dersleri kurs altında toplama, kapak resmi, dil seçimi, “Devam et”
 5. ⬜ Cümle modu: cümle cümle okuma, çeviri aç/kapa, sesli okuma
 6. ⬜ PDF, EPUB, Word, web sayfası metninden ders oluşturma
 7. ⬜ İstatistikler: bilinen kelime sayısı, günlük LingQ hedefi, seri (streak)
-4. ✅ Kurslar: dersleri kurs altında toplama, kapak resmi, dil seçimi, “Devam et”
 
 ## Aşama 2 – Anki
 1. ⬜ Kart düzenleyici: alanları düzenleme, resim ekleme
