@@ -27,7 +27,7 @@ function dictScreen(v){const l=lang(),all=memo('dall'+l,()=>dictAll(l)),withImg=
  <small class="sub" id="dcount"></small></div>
  ${nd?`<div class="row"><button onclick="dedupUI()">🧹 ${nd} yinelenen kelimeyi birleştir</button></div>`:''}
  ${bridgePanel()}
- <div class="dlist" id="dlist"></div><div id="dmore"></div><div class="azbar" id="azbar">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c=>`<span data-c="${c}">${c}</span>`).join('')}</div><div class="azbub" id="azbub" hidden></div>`;azBind();
+ <div id="dtop"></div><div class="dlist" id="dlist"></div><div id="dmore"></div><div class="azbar" id="azbar">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c=>`<span data-c="${c}">${c}</span>`).join('')}</div><div class="azbub" id="azbub" hidden></div>`;azBind();
  v._all=all;v._withImg=withImg;dictList();
  const inp=$('#dq');let t;inp.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{dq=inp.value;dictList()},200)}}
 function dfSet(k,val){const f=dfo();f[k]=f[k]===val&&k!=='lv'?'all':val;save();draw()}
@@ -39,15 +39,38 @@ function dictList(){const l=lang(),f=dfo(),q=norm(dq.trim());let all=(document.q
  else if(f.sort==='az')res.sort((a,b)=>a[1].w.localeCompare(b[1].w,l));
  else if(f.sort==='lv'){const o={1:0,2:1,3:2,4:3,k:4};res.sort((a,b)=>o[lvOf(a[1])]-o[lvOf(b[1])]||a[1].w.localeCompare(b[1].w,l))}
  else res.sort((a,b)=>((a[1].note?0:1)-(b[1].note?0:1))||((sc(a[1]).pos||0)-(sc(b[1]).pos||0)));
- host._res=res;host._n=0;$('#dlist').innerHTML='';
+ host._res=res;host._n=0;host._a=0;$('#dlist').innerHTML='';window.scrollTo(0,0);
  $('#dcount').textContent=`${res.length.toLocaleString('tr')} sonuç · ${all.length.toLocaleString('tr')} kelime · ${(host._withImg||0).toLocaleString('tr')} resimli`;
- dictMore();if(!res.length)$('#dlist').innerHTML='<div class="box">Sonuç yok. Filtreleri değiştir ya da aramayı kısalt.</div>'}
-function dictMore(upto){const host=document.querySelector('#dlist')?.parentNode;if(!host||!host._res)return;const res=host._res,a=host._n,b=Math.min(res.length,Math.max(a+100,upto||0));if(b<=a&&a)return;
- const html=res.slice(a,b).map(([k,w])=>`<div class="drow" data-k="${esc(k)}">${(()=>{const im=w.img||(w.of&&D.words[w.of]&&D.words[w.of].img);return im?`<img data-img="${esc(im)}" alt="" loading="lazy">`:'<span class="dimg">📝</span>'})()}<div class="di"><b>${esc(w.w)}</b>${w.ar?` <small>${esc(w.ar)}</small>`:''}${w.of&&D.words[w.of]?` <small class="dof">→ ${esc(D.words[w.of].w)}</small>`:''}<span>${esc(cleanM(w.tr)||cleanM(w.en))}</span></div>${(()=>{const v=lvW(w);return`<span class="lvc ${v.s==2?'':'l'+(v.lv||1)}">${v.s==2?'✓':(v.lv||1)}</span>`})()}</div>`).join('');
- $('#dlist').insertAdjacentHTML('beforeend',html);host._n=b;
- $('#dlist').querySelectorAll('.drow:not([data-b])').forEach(r=>{r.dataset.b=1;r.onclick=()=>{const w=D.words[r.dataset.k];card(w.w,w.ex||w.w,r.dataset.k.slice(0,2))}});fill();
- const m=$('#dmore');m.innerHTML=b<res.length?`<button class="dmorebtn" onclick="dictMore()">Daha fazla göster (${(res.length-b).toLocaleString('tr')} kaldı)</button>`:'';
- if(b<res.length&&'IntersectionObserver'in window){const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();dictMore()}},{rootMargin:'600px'});io.observe(m)}}
+ dictRender(0);if(!res.length)$('#dlist').innerHTML='<div class="box">Sonuç yok. Filtreleri değiştir ya da aramayı kısalt.</div>'}
+// Sanal liste: DOM'da en fazla ~300 satır tutulur, aşağı/yukarı kaydırdıkça eklenir/çıkarılır (33 bin kelimede akıcı)
+function rowHtml(k,w){const im=w.img||(w.of&&D.words[w.of]&&D.words[w.of].img),v=lvW(w);return`<div class="drow" data-k="${esc(k)}">${im?`<img class="th" data-th="${esc(im)}" alt="">`:'<span class="dimg">📝</span>'}<div class="di"><b>${esc(w.w)}</b>${w.ar?` <small>${esc(w.ar)}</small>`:''}${w.of&&D.words[w.of]?` <small class="dof">→ ${esc(D.words[w.of].w)}</small>`:''}<span>${esc(cleanM(w.tr)||cleanM(w.en))}</span></div><span class="lvc ${v.s==2?'':'l'+(v.lv||1)}">${v.s==2?'✓':(v.lv||1)}</span></div>`}
+const DWIN=300,DSTEP=80;
+function dhost(){const l=document.querySelector('#dlist');return l&&l.parentNode}
+function dictRender(start){const host=dhost();if(!host||!host._res)return;const res=host._res;start=Math.max(0,Math.min(start,Math.max(0,res.length-1)));host._a=host._n=start;$('#dlist').innerHTML='';dictMore(true);dictWatch()}
+function dictBind(rows){rows.forEach(r=>{if(r.dataset.b)return;r.dataset.b=1;r.onclick=()=>{const w=D.words[r.dataset.k];if(w)card(w.w,w.ex||w.w,r.dataset.k.slice(0,2))};thumbObs(r.querySelector('img.th'))})}
+function dictMore(first){const host=dhost();if(!host||!host._res)return;const res=host._res,a=host._n,b=Math.min(res.length,a+(first?60:DSTEP));if(b<=a){dictFoot();return}
+ const list=$('#dlist');list.insertAdjacentHTML('beforeend',res.slice(a,b).map(([k,w])=>rowHtml(k,w)).join(''));host._n=b;dictBind([...list.children].slice(-(b-a)));
+ if(host._n-host._a>DWIN){const cut=host._n-host._a-DWIN,kids=[...list.children].slice(0,cut);const h=kids.reduce((s,e)=>s+e.offsetHeight,0);kids.forEach(e=>e.remove());host._a+=cut;window.scrollBy(0,-h)}dictFoot()}
+function dictLess(){const host=dhost();if(!host||!host._res||host._a<=0)return;const res=host._res,b=host._a,a=Math.max(0,b-DSTEP),list=$('#dlist');
+ const y0=list.getBoundingClientRect().top;list.insertAdjacentHTML('afterbegin',res.slice(a,b).map(([k,w])=>rowHtml(k,w)).join(''));const added=[...list.children].slice(0,b-a);dictBind(added);host._a=a;
+ const h=added.reduce((s,e)=>s+e.offsetHeight,0);window.scrollBy(0,h);
+ if(host._n-host._a>DWIN){const cut=host._n-host._a-DWIN;[...list.children].slice(-cut).forEach(e=>e.remove());host._n-=cut}dictFoot()}
+function dictFoot(){const host=dhost();if(!host)return;const res=host._res||[],m=$('#dmore'),t=$('#dtop');if(m)m.innerHTML=host._n<res.length?`<div class="sub" style="text-align:center;padding:14px">… ${(res.length-host._n).toLocaleString('tr')} kelime daha</div>`:'';if(t)t.innerHTML=host._a>0?`<div class="sub" style="text-align:center;padding:10px">▲ ${host._a.toLocaleString('tr')} kelime yukarıda</div>`:''}
+let dio=null;
+function dictWatch(){if(!('IntersectionObserver'in window))return;if(dio)dio.disconnect();dio=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)(e.target.id==='dmore'?dictMore:dictLess)();requestAnimationFrame(dictCheck)},{rootMargin:'700px 0px'});['dmore','dtop'].forEach(id=>{const e=$('#'+id);if(e)dio.observe(e)})}
+function dictCheck(){const host=dhost();if(!host)return;const m=$('#dmore'),t=$('#dtop'),H=innerHeight;let n=0;
+ while(m&&host._n<host._res.length&&m.getBoundingClientRect().top<H+700&&n++<5)dictMore();
+ n=0;while(t&&host._a>0&&t.getBoundingClientRect().bottom>-700&&n++<3)dictLess()}
+// Küçük resimler: görününce yüklenir, 120 px önizleme bir kez üretilip saklanır (tam boy resim belleği şişirmez)
+const tURL={};let tq=[],tBusy=0,tio=null;
+function thumbObs(img){if(!img)return;if(tURL[img.dataset.th]){img.src=tURL[img.dataset.th];return}if(!('IntersectionObserver'in window)){thumbLoad(img);return}
+ if(!tio)tio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){tio.unobserve(e.target);thumbLoad(e.target)}}),{rootMargin:'300px 0px'});tio.observe(img)}
+function thumbLoad(img){tq.push(img);thumbPump()}
+async function thumbPump(){while(tBusy<4&&tq.length){const img=tq.shift();if(!img.isConnected)continue;tBusy++;thumbURL(img.dataset.th).then(u=>{if(u)img.src=u;else img.replaceWith(Object.assign(document.createElement('span'),{className:'dimg',textContent:'📝'}))}).finally(()=>{tBusy--;thumbPump()})}}
+async function thumbURL(k){if(tURL[k])return tURL[k];try{const db=await idb();let t=await new Promise(ok=>{const r=db.transaction('i').objectStore('i').get('t:'+k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok()});
+ if(!t){const b=await getImg(k);if(!b)return null;try{const bm=await createImageBitmap(b,{resizeWidth:120,resizeQuality:'medium'}),c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);bm.close&&bm.close();t=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.8))}catch(e){t=b}
+  if(t&&t!==b)db.transaction('i','readwrite').objectStore('i').put(t,'t:'+k)}
+ return tURL[k]=URL.createObjectURL(t)}catch(e){return null}}
 // Kelime anahtarı normalleştirme: görünmez karakter, nbsp, HTML, baş/son noktalama, NFC, küçük harf.
 function nk(s){return String(s||'').normalize('NFC').replace(/<[^>]*>/g,'').replace(/&nbsp;/gi,' ').replace(/[­​-‏‪-‮⁠-⁤﻿]/g,'').replace(/[\s  - 　]+/g,' ').trim().replace(/^[.,;:!?"“”„«»()\[\]{}*_~\s]+|[.,;:!?"“”„«»()\[\]{}*_~\s]+$/g,'').toLowerCase()}
 const wkey=(l,w)=>l+':'+nk(w);
@@ -92,9 +115,10 @@ function unlinkForm(k){const w=D.words[k];if(!w)return;delete w.of;w.nolink=1;le
 
 // Sağdaki A–Z hızlı kaydırma: harfe dokun ya da parmağını sürükle
 const fold=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-function azJump(c){const f=dfo();if(f.sort!=='az'&&!dq.trim()){f.sort='az';save();draw()}const host=document.querySelector('#dlist')?.parentNode;if(!host||!host._res)return;const res=host._res,lc=c.toLowerCase();
- let i=res.findIndex(([k,w])=>fold(w.w)[0]>=lc);if(i<0)i=res.length-1;if(i<0)return;dictMore(i+40);
- const row=document.querySelectorAll('#dlist .drow')[i];if(!row)return;const hh=(document.querySelector('.dhead')||{}).offsetHeight||0;window.scrollTo(0,row.getBoundingClientRect().top+window.scrollY-hh-4)}
+let azPend=null;
+function azJump(c){azPend=c;requestAnimationFrame(()=>{if(!azPend)return;const c2=azPend;azPend=null;azDo(c2)})}
+function azDo(c){const f=dfo();if(f.sort!=='az'&&!dq.trim()){f.sort='az';save();draw()}const host=dhost();if(!host||!host._res||!host._res.length)return;const res=host._res,lc=c.toLowerCase();
+ let i=res.findIndex(([k,w])=>fold(w.w)[0]>=lc);if(i<0)i=res.length-1;dictRender(i);const list=$('#dlist'),hh=(document.querySelector('.dhead')||{}).offsetHeight||0;window.scrollTo(0,list.getBoundingClientRect().top+window.scrollY-hh-4);requestAnimationFrame(dictCheck)}
 function azBind(){const bar=$('#azbar'),bub=$('#azbub');if(!bar)return;let last='';
  const at=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.dataset&&e.dataset.c};
  const go=c=>{if(!c||c===last)return;last=c;bub.textContent=c;bub.hidden=false;azJump(c)};

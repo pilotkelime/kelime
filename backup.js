@@ -1,6 +1,6 @@
 // Tam yedek: kelimeler, ilerleme, dersler ve resimler tek .zip dosyasında.
 async function allImgs(){const db=await idb();return new Promise((ok,no)=>{const out=[],r=db.transaction('i').objectStore('i').openCursor();
- r.onsuccess=()=>{const c=r.result;if(c){out.push([c.key,c.value]);c.continue()}else ok(out)};r.onerror=()=>no(r.error)})}
+ r.onsuccess=()=>{const c=r.result;if(c){if(!String(c.key).startsWith('t:'))out.push([c.key,c.value]);c.continue()}else ok(out)};r.onerror=()=>no(r.error)})}
 const ymd=()=>new Date().toISOString().slice(0,10);
 async function makeBackup(){const z=new JSZip(),imgs=await allImgs().catch(()=>[]);
  D.lastBackup=Date.now();save();
