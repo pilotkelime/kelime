@@ -14,7 +14,7 @@ function coverOf(c){if(c.cover)return c.cover;const l=lessonsOf(c.id).find(([t])
 
 function libScreen(v){ensureCourses();const l=lang(),all=Object.entries(D.words).filter(([k])=>k.startsWith(l+':')).map(x=>x[1]),k=counts();
  const last=D.last&&D.texts.find(t=>t.id===D.last&&t.l===l),cs=D.courses.filter(c=>c.l===l);
- v.innerHTML=`<div class="langs">${['en','de'].map(x=>`<button class="${x==l?'on':''}" onclick="D.lang='${x}';save();draw()">${FLAG[x]} ${LNAME[x]}</button>`).join('')}</div>
+ v.innerHTML=`<div class="langs">${['en','de'].map(x=>`<button class="${x==l?'on':''}" onclick="D.lang='${x}';save();draw()">${FLAG[x]} ${LNAME[x]}</button>`).join('')}<button class="gear" title="Ayarlar" onclick="tab='settings';draw()">⚙️</button></div>
  <div class="hero"><div class="stats"><div><b>${all.filter(w=>w.s==2).length}</b><small>bilinen kelime</small></div><div><b>${all.filter(w=>w.s==1).length}</b><small>LingQ</small></div><div><b>${k.n+k.l+k.r}</b><small>bugün tekrar</small></div></div>${heroStats()}</div>
  ${backupNag()}
  ${last?(()=>{const i=D.texts.indexOf(last),pg=pagesOf(last).length;return`<button class="cont" onclick="openL(${i})">${last.cover?`<img data-img="${esc(last.cover)}" alt="">`:`<span class="ci" style="background:${grad(i)}">${FLAG[l]}</span>`}<span><small>▶ Devam et</small><br><b>${esc(last.n||'Ders')}</b><br><small>Sayfa ${(last.pg||0)+1} / ${pg}</small></span></button>`})():''}

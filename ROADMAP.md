@@ -17,7 +17,7 @@ Her adım bitince “✅ yapıldı, kontrol et” olarak işaretlenir.
 ## Açık konular
 - ⬜ AnkiDroid'de FSRS açık mı, deste ayarları (adımlar, günlük limitler, hatırlama oranı) neler? Kontrol et, uygulamadaki ayarları eşitle.
 
-- ⬜ Otomatik sesli okuma telefonda çalışmıyor (dokununca çalışıyor). Sonra incelenecek.
+- ⬜ Otomatik sesli okuma telefonda çalışmıyor (dokununca çalışıyor). ⚙️ Ayarlar → Ses testi sonuçlarına göre çözülecek.
 
 ## Aşama 1 – LingQ okuma deneyimi
 1. ✅ Öbekler: kelime grubunu seçip kaydetme, metinde altı çizili gösterme
@@ -46,7 +46,7 @@ Her adım bitince “✅ yapıldı, kontrol et” olarak işaretlenir.
 
 ## Aşama 4 – Ek
 1. ⬜ Araba modu: eller serbest sesli tekrar
-2. ⬜ Yapay zekâ ile cümleye özel anlam (kendi API anahtarı)
-3. ⬜ Gemini ile Anki kartı üretme: anlam, örnek cümle + çeviri, tür/seviye/kategori, hafıza ipucu ve resim; tek kelime veya toplu (kendi Gemini API anahtarı)
+2. ✅ Gemini ile cümleye özel anlam (okuma kartında ✨ Gemini; anahtar cihazda, yedeğe girmez)
+3. ✅ Gemini ile Anki kartı üretme: anlam, örnek cümle + çeviri, tür/seviye/kategori, hafıza ipucu (senin kart formatında) ve resim; düzenleyicide tek kart, tarayıcıda toplu
 4. ⬜ Cihazlar arası senkron
 5. ⬜ Android paketi ve Play Store

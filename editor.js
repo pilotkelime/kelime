@@ -13,7 +13,7 @@ async function openEditor(k,after){const w=D.words[k];if(!w)return;const n=noteO
  const decks=deckList(),cur=w.deck||'Kendi kelimelerim';
  const box=document.createElement('div');box.id='ed';box.className='ed';document.body.append(box);document.body.classList.add('editing');
  box.innerHTML=`<div class="rtop"><button onclick="closeEditor()">✕</button><span class="rdn">✏️ Kartı düzenle</span><button onclick="previewCard()" title="Önizle">👁</button><button onclick="saveEditor()" title="Kaydet">✔</button></div>
- <div class="edb"><div class="tb"><button onmousedown="event.preventDefault()" onclick="document.execCommand('bold')"><b>B</b></button><button onmousedown="event.preventDefault()" onclick="document.execCommand('italic')"><i>I</i></button><button onmousedown="event.preventDefault()" onclick="document.execCommand('underline')"><u>U</u></button><button onmousedown="event.preventDefault()" onclick="document.execCommand('removeFormat')">⌫ Biçim</button><small>${esc(n.m.name||'')}</small></div>
+ <div class="edb"><div class="tb"><button onmousedown="event.preventDefault()" onclick="document.execCommand('bold')"><b>B</b></button><button onmousedown="event.preventDefault()" onclick="document.execCommand('italic')"><i>I</i></button><button onmousedown="event.preventDefault()" onclick="document.execCommand('underline')"><u>U</u></button><button onmousedown="event.preventDefault()" onclick="document.execCommand('removeFormat')">⌫ Biçim</button><small>${esc(n.m.name||'')}</small></div><div class="row"><button onclick="edAI(false)">✨ Gemini ile doldur</button><button onclick="edAI(true)">🖼 Resim üret</button></div><div id="edai"></div>
  ${n.m.flds.map((name,i)=>`<div class="fld"><div class="fh"><b>${esc(name)}</b><span><button onclick="addImg(${i})">🖼 Resim</button><button onclick="toggleHtml(${i})">&lt;/&gt;</button></span></div><div class="fe" id="fe${i}" contenteditable="true"></div><textarea class="fhtml" id="fh${i}" rows="4" style="display:none"></textarea></div>`).join('')}
  <label>Etiketler<input id="etag" value="${esc(w.tags||'')}" placeholder="boşlukla ayır"></label>
  <label>Deste<select id="edeck">${[...new Set([cur,...decks])].map(d=>`<option ${d===cur?'selected':''}>${esc(d)}</option>`).join('')}<option value="+">➕ Yeni deste…</option></select></label><input id="edeckn" placeholder="Deste adı (alt deste için :: kullan)" style="display:none">
@@ -42,3 +42,8 @@ function resetCard(){$('#edm').innerHTML=`<div class="box">Kartın tekrar geçmi
 function delCard(){$('#edm').innerHTML=`<div class="box"><b>Kart silinsin mi?</b> Kelime de havuzdan çıkar (metinde yeniden mavi görünür).<div class="row"><button onclick="delete D.words[ed.k];save();closeEditor(true)">Sil</button><button onclick="$('#edm').textContent=''">Vazgeç</button></div></div>`}
 
 const keyOf=w=>Object.keys(D.words).find(k=>D.words[k]===w);
+
+async function edAI(img){const m=$('#edai'),k=ed.k,after=ed.after;if(!aiReady()){m.innerHTML='<div class="box">Önce ⚙️ Ayarlar\'dan Gemini anahtarını gir.</div>';return}
+ m.innerHTML=`<div class="box">${img?'🖼 Resim üretiliyor… (10-30 sn)':'✨ Dolduruluyor…'}</div>`;
+ try{if(img)await aiImage(k);else{const w=D.words[k],r=await aiJson(cardPrompt(w.w,w.ex||'',k.slice(0,2)));aiApply(k,r)}$('#ed').remove();document.body.classList.remove('editing');ed=null;openEditor(k,after);toast(img?'Resim eklendi':'Alanlar dolduruldu')}
+ catch(e){m.innerHTML=`<div class="box">Hata: ${esc(e.message)}</div>`}}

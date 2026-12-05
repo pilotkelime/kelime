@@ -110,6 +110,8 @@ body.editing #nav{display:none}.pv .rtop button{font-size:15px}.pv .rtop button:
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .sob{margin:6px 0;padding:8px 12px}.sob summary{font-size:14px}.sob summary small{opacity:.65;margin-left:6px}.sorow{display:flex;gap:6px;align-items:center;margin:8px 0;flex-wrap:wrap}.sorow span{width:56px;font-size:13px;opacity:.7}.sorow button{flex:1;font-size:13px;padding:6px 4px}
 .star{border:0;background:none;font-size:24px;padding:2px 6px;flex:0 0 auto!important}.qbox{position:relative}.qbox .star{position:absolute;right:6px;top:6px}
+.gear{flex:0 0 48px!important}.aibar{display:flex;gap:8px;align-items:center;margin:4px 0}.aibar button{flex:0 0 auto;background:linear-gradient(135deg,#6d5dfc22,#0f6b5522);border-color:#6d5dfc66}.aibar small{opacity:.6;font-size:12px}
+.sdrow{display:flex;gap:8px;align-items:center;margin:6px 0}.sdrow button{flex:1;text-align:left;font-size:14px}.sdrow span{flex:0 0 46%;font-size:13px}
 </style></head><body><main>
 <nav class="row" id="nav"></nav><div id="v"></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -127,6 +129,7 @@ body.editing #nav{display:none}.pv .rtop button{font-size:15px}.pv .rtop button:
 <script src="study.js"></script>
 <script src="quiz.js"></script>
 <script src="test.js"></script>
+<script src="ai.js"></script>
 <script>
 const K='kelime-v1';
 let D={texts:[
@@ -147,6 +150,7 @@ if(tab=='stats')statsScreen(v);
 if(tab=='browse')browseScreen(v);
 if(tab=='astats')ankiStats(v);
 if(tab=='export')exportPanel();
+if(tab=='settings')settingsScreen(v);
 if(tab=='vid'){v.innerHTML=`<select id="l"><option value="en">İngilizce</option><option value="de">Almanca</option></select><input id="yt" placeholder="YouTube bağlantısı yapıştır"><button onclick="loadYT()">YouTube'u aç</button><label>veya video dosyası<input type="file" accept="video/*" onchange="loadV(this)"></label><div id="ytp"></div><label>SRT altyazı<input type="file" accept=".srt,.vtt" onchange="loadS(this)"></label><video id="vd" controls playsinline ontimeupdate="tick()"></video><div class="box" id="sub" onclick="subTap(event)">Altyazı burada görünür.</div>`;cue=null}
 if(tab=='add'){v.innerHTML=`<h2>➕ Ders ekle</h2><label>Dil<select id="l" onchange="$('#csw').innerHTML=courseSelect(this.value)">${['en','de'].map(x=>`<option value="${x}" ${x==lang()?'selected':''}>${LNAME[x]}</option>`).join('')}</select></label><div id="csw">${courseSelect(lang())}</div>
 <div class="box"><b>📚 Dosyadan içe aktar</b><br><small>PDF, EPUB (e-kitap), Word (.docx), TXT veya SRT. Uzun metinler derslere bölünür.</small><input type="file" accept=".pdf,.epub,.docx,.txt,.srt,application/pdf,application/epub+zip" onchange="importFile(this)"><div id="im"></div></div>
