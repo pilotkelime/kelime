@@ -143,6 +143,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}h2{line-height:1.25
 <script src="study.js"></script>
 <script src="quiz.js"></script>
 <script src="test.js"></script>
+<script src="lingqcsv.js"></script>
 <script src="ai.js"></script>
 <script>
 const K='kelime-v1';
@@ -181,6 +182,7 @@ if(tab=='add'){v.innerHTML=`<h2>➕ Ders ekle</h2><button class="brb" onclick="g
 <div class="box"><b>📚 Dosyadan içe aktar</b><br><small>PDF, EPUB (e-kitap), Word (.docx), TXT veya SRT. Uzun metinler derslere bölünür.</small><input type="file" accept=".pdf,.epub,.docx,.txt,.srt,application/pdf,application/epub+zip" onchange="importFile(this)"><div id="im"></div></div>
 <div class="box"><b>📄 Metin yapıştır</b><input id="n" placeholder="Ders adı"><textarea id="t" rows="8" placeholder="Metni yapıştır"></textarea><button onclick="addText()">Kaydet ve oku</button></div>
 <div class="box"><b>🃏 Anki destesi (.apkg) → kelime deposu</b><br><small>Kartlar resimleriyle depoya ve Anki tekrarına girer. Okurken dokunduğun kelime depoda varsa kartı açılır.</small><input type="file" onchange="apkg(this)"><label class="auto"><input type="checkbox" id="mkl"> Kart cümlelerinden okuma dersi de oluştur</label><div id="am"></div></div>
+<div class="box"><b>🟡 LingQ kelimeleri (.csv) → kelime deposu</b><br><small>LingQ'dan dışa aktardığın kelime listesi. Türkçe ve İngilizce anlamlar otomatik ayrılır (sıra karışık olsa da). Depoda resimli kartı olan kelimelere dokunulmaz; çekimli biçimleri (went, loved…) resimli köküne bağlanır.</small><input type="file" accept=".csv,.tsv,.txt,text/csv" onchange="lingqCsv(this)"><div id="lqm"></div></div>
 <details class="box"><summary>📋 Kelime listesi aktar</summary><p><small>Her satır: kelime, Türkçe, İngilizce, örnek. Sekme, noktalı virgül veya virgülle ayrılmış.</small></p><input type="file" accept=".csv,.txt,.tsv" onchange="readFile(this,'c')"><textarea id="c" rows="5" placeholder="crew;ekip;a team on an aircraft"></textarea><button onclick="imp()">Listeyi aktar</button><div id="m"></div></details>`}
 if(tab=='study'){if(mode=='read')mode='fc';v.innerHTML=`<div class="phead"><button onclick="go('rev')" title="Desteler">←</button><b>🎯 ${esc(studyDeck.split('::').pop())}</b></div><div class="row">${['learn','fc','match','test','write'].map(k=>`<button class="${mode==k?'on':''}" onclick="setMode('${k}')">${M[k]}</button>`).join('')}</div><div id="sob"></div><div id="p"></div>`;play()}
 if(tab=='lesson'){const x=D.texts[cur];if(!x){go('lib');return}
