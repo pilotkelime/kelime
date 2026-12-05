@@ -40,9 +40,9 @@ function card(word,src,lang,ext){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k
  ${base?`<div class="kokb">Kök biçim: <b>${esc(base.w)}</b>${base.ar?' · '+esc(base.ar):''}${D.words[k]&&D.words[k].of?` <button class="link" style="width:auto" data-k="${esc(k)}" onclick="unlinkForm(this.dataset.k)">🔗 Yanlışsa ayır</button>`:''}</div>`:(w.w&&w.w.toLowerCase()!==word.toLowerCase()||w.ar)?`<div class="kokb">Kök biçim: <b>${esc(w.w||word)}</b>${w.ar?' · '+esc(w.ar):''}</div>`:''}
  <div class="dict">${dictLinks(word,w.ex,l)}</div>${D.words[k]&&D.words[k].s==1?'<button class="edl" id="xed">✏️ Kartı düzenle</button>':''}</div>`;fill();
  const close=()=>{if(tab=='vid'){$('#sh').innerHTML='';cue=null;tick()}else if(tab=='dict'&&$('#dlist')){$('#sh').innerHTML='';dictRefreshRows()}else draw()};
- const put=lvl=>{const o=D.words[k]||{};['w','ar','tr','en'].forEach(i=>{if($('#'+i))w[i]=$('#'+i).value.trim()});if(!w.w)w.w=word;
+ const put=lvl=>{const o=D.words[k]||{},snap={[k]:D.words[k]?JSON.parse(JSON.stringify(D.words[k])):null};if(base&&lk)snap[lk]=JSON.parse(JSON.stringify(D.words[lk]));['w','ar','tr','en'].forEach(i=>{if($('#'+i))w[i]=$('#'+i).value.trim()});if(!w.w)w.w=word;
   if(w.note){if(w.tr!==o.tr)setNoteField(w,'Türkçe',w.tr);if(w.en!==o.en)setNoteField(w,'İngilizce',w.en)}
-  if(base)w.of=lk;if(lvl>=1&&lvl<=5){if(base){const bw=D.words[lk];setLevel(bw,lvl)}setLevel(w,lvl)}else w.s=3;w.due=w.due||Date.now();const ai=window._aiLast&&window._aiLast.k===k?window._aiLast.r:null;window._aiLast=null;if(!(o.s>=1&&o.s<=2)&&w.s==1)logAct('lq');if(o.s!=2&&w.s==2)logAct('kn');D.words[k]=w;if(ai&&w.s==1&&!w.of){const keep={tr:w.tr,en:w.en,w:w.w,ar:w.ar};aiApply(k,ai);Object.assign(D.words[k],keep)}save();close()};
+  if(base)w.of=lk;if(lvl>=1&&lvl<=5){if(base){const bw=D.words[lk];setLevel(bw,lvl)}setLevel(w,lvl)}else w.s=3;w.due=w.due||Date.now();const ai=window._aiLast&&window._aiLast.k===k?window._aiLast.r:null;window._aiLast=null;if(!(o.s>=1&&o.s<=2)&&w.s==1)logAct('lq');if(o.s!=2&&w.s==2)logAct('kn');D.words[k]=w;if(ai&&w.s==1&&!w.of){const keep={tr:w.tr,en:w.en,w:w.w,ar:w.ar};aiApply(k,ai);Object.assign(D.words[k],keep)}save();close();undoBar(lvl==0?`🚫 ${word} yok sayıldı`:lvl==5?`✓ ${word} biliniyor`:`${word} → seviye ${lvl}`,snap)};
  $('#sh').querySelectorAll('.lvl button').forEach(b=>b.onclick=()=>put(+b.dataset.l));
  $('#z').onclick=()=>{if(D.words[k]){['tr','en','w','ar'].forEach(i=>{if($('#'+i))D.words[k][i]=$('#'+i).value.trim()});save()}close()};
  document.querySelectorAll('textarea.mean').forEach(t=>{const fit=()=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};fit();t.oninput=()=>{fit();const am=$('#ankim');if(am){const tv=$('#tr').value.trim(),ev=$('#en').value.trim();am.innerHTML=(tv?`<div class="atr">${esc(tv)}</div>`:'')+(ev?`<div class="aen">${esc(ev)}</div>`:'')}};t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();t.blur()}}});
@@ -114,3 +114,10 @@ function trBold(h,tr,i,n){if(/<b>/.test(h))return h;const low=x=>x.toLocaleLower
  const senses=String(tr||'').split(/\s+\/\s+|\n/).map(x=>x.replace(/\([^)]*\)/g,'').split(/[,;]/).map(y=>y.trim()).filter(Boolean)),terms=(senses.length===n?senses[i]:senses.flat())||[];
  const st=[...new Set(terms.flatMap(t=>t.split(/\s+/)).map(stem).filter(x=>x.length>=2))];if(!st.length)return h;
  return h.replace(/[\p{L}]+/gu,m=>{const sm=low(m);return st.some(x=>sm.startsWith(x))?`<b>${m}</b>`:m})}
+
+// Geri al çubuğu: son seviye değişikliğini 6 sn içinde geri alır
+let undoT=null;
+function undoBar(msg,snap){let b=document.getElementById('undob');if(b)b.remove();b=document.createElement('div');b.id='undob';b.className='undob';b.innerHTML=`<span>${esc(msg)}</span><button>↩ Geri al</button>`;document.body.append(b);
+ clearTimeout(undoT);undoT=setTimeout(()=>b.remove(),6000);
+ b.querySelector('button').onclick=()=>{for(const[kk,v]of Object.entries(snap)){const cur=D.words[kk];if(v&&cur){for(const x of Object.keys(cur))delete cur[x];Object.assign(cur,v)}else if(v)D.words[kk]=v;else delete D.words[kk]}save();b.remove();clearTimeout(undoT);toast('Geri alındı');
+  if(tab=='dict'&&$('#dlist')){const host=dhost(),y=scrollY,a=host._a;dictList(true);dictRender(a);scrollTo(0,y)}else draw()}}

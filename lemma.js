@@ -32,14 +32,14 @@ function dictScreen(v){const l=lang(),all=memo('dall'+l,()=>dictAll(l)),withImg=
  const inp=$('#dq');let t;inp.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{dq=inp.value;dictList()},200)}}
 function dfSet(k,val){const f=dfo();f[k]=f[k]===val&&k!=='lv'?'all':val;save();draw()}
 function dfSort(){const f=dfo(),ks=Object.keys(DSORT);f.sort=ks[(ks.indexOf(f.sort)+1)%ks.length];save();draw()}
-function dictList(){const l=lang(),f=dfo(),q=norm(dq.trim());let all=(document.querySelector('#dlist').parentNode._all)||dictAll(l);
+function dictList(keep){const l=lang(),f=dfo(),q=norm(dq.trim());let all=(document.querySelector('#dlist').parentNode._all)||dictAll(l);
  const host=document.querySelector('#dlist').parentNode,lvOf=w0=>{const w=lvW(w0);return w.s==2?'k':String(Math.min(4,w.lv||1))};
- let res=all.filter(([k,w])=>(f.lv==='all'||lvOf(w)===f.lv)&&(f.img==='all'||(f.img==='img'?!!w.img:!w.img))&&(f.src==='all'||(f.src==='anki'?!!w.note:(w.src==='lingq'||w.deck==='LingQ')))&&(f.chk!=='mis'||sentMiss(w)));
+ let res=all.filter(([k,w])=>dictMatch(w,f));
  if(q){const pre=[],inW=[],inM=[];for(const e of res){const ww=norm(e[1].w);if(ww===q||ww.startsWith(q))pre.push(e);else if(ww.includes(q))inW.push(e);else if(norm((e[1].tr||'')+' '+(e[1].en||'')).includes(q))inM.push(e)}res=[...pre.sort((a,b)=>a[1].w.length-b[1].w.length||a[1].w.localeCompare(b[1].w)),...inW,...inM]}
  else if(f.sort==='az')res.sort((a,b)=>a[1].w.localeCompare(b[1].w,l));
  else if(f.sort==='lv'){const o={1:0,2:1,3:2,4:3,k:4};res.sort((a,b)=>o[lvOf(a[1])]-o[lvOf(b[1])]||a[1].w.localeCompare(b[1].w,l))}
  else res.sort((a,b)=>((a[1].note?0:1)-(b[1].note?0:1))||((sc(a[1]).pos||0)-(sc(b[1]).pos||0)));
- host._res=res;host._n=0;host._a=0;$('#dlist').innerHTML='';window.scrollTo(0,0);
+ host._res=res;host._n=0;host._a=0;if(keep)return;$('#dlist').innerHTML='';window.scrollTo(0,0);
  $('#dcount').textContent=`${res.length.toLocaleString('tr')} sonuç · ${all.length.toLocaleString('tr')} kelime · ${(host._withImg||0).toLocaleString('tr')} resimli`;
  dictRender(0);if(!res.length)$('#dlist').innerHTML='<div class="box">Sonuç yok. Filtreleri değiştir ya da aramayı kısalt.</div>'}
 // Sanal liste: DOM'da en fazla ~300 satır tutulur, aşağı/yukarı kaydırdıkça eklenir/çıkarılır (33 bin kelimede akıcı)
@@ -129,4 +129,11 @@ function azBind(){const bar=$('#azbar'),bub=$('#azbub');if(!bar)return;let last=
 
 // Pencere kapanınca listeyi baştan kurmadan yalnız görünen satırları güncelle (kaydırma yeri korunur)
 function rowHtmlParts(w){const v=lvW(w);return{lv:`<span class="lvc ${v.s==2?'':'l'+(v.lv||1)}">${v.s==2?'✓':(v.lv||1)}</span>`,m:esc(cleanM(w.tr)||cleanM(w.en))}}
-function dictRefreshRows(){document.querySelectorAll('#dlist .drow').forEach(r=>{const w=D.words[r.dataset.k];if(!w||w.s==3){r.remove();return}const p=rowHtmlParts(w),lc=r.querySelector('.lvc'),sp=r.querySelector('.di span');if(lc)lc.outerHTML=p.lv;if(sp&&sp.innerHTML!==p.m)sp.innerHTML=p.m})}
+function dictRefreshRows(){const host=dhost();let gone=0;document.querySelectorAll('#dlist .drow').forEach(r=>{const k=r.dataset.k,w=D.words[k];
+ if(!w||!dictMatch(w)){r.style.transition='opacity .25s,max-height .3s';r.style.opacity='0';r.style.maxHeight=r.offsetHeight+'px';requestAnimationFrame(()=>{r.style.maxHeight='0px'});setTimeout(()=>r.remove(),300);
+  if(host&&host._res){const i=host._res.findIndex(e=>e[0]===k);if(i>=0){host._res.splice(i,1);if(i<host._n)host._n--;if(i<host._a)host._a--}}gone++;return}
+ const p=rowHtmlParts(w),lc=r.querySelector('.lvc'),sp=r.querySelector('.di span');if(lc)lc.outerHTML=p.lv;if(sp&&sp.innerHTML!==p.m)sp.innerHTML=p.m});
+ if(gone&&host){const c=$('#dcount');if(c)c.textContent=c.textContent.replace(/^[\d.]+ sonuç/,host._res.length.toLocaleString('tr')+' sonuç');dictFoot()}}
+
+function dLvOf(w0){const w=lvW(w0);return w.s==2?'k':String(Math.min(4,w.lv||1))}
+function dictMatch(w,f){f=f||dfo();return w.s!=3&&(f.lv==='all'||dLvOf(w)===f.lv)&&(f.img==='all'||(f.img==='img'?!!(w.img):!w.img))&&(f.src==='all'||(f.src==='anki'?!!w.note:(w.src==='lingq'||w.deck==='LingQ')))&&(f.chk!=='mis'||sentMiss(w))}
