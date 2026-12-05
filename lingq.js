@@ -1,0 +1,62 @@
+// LingQ tarzı kelime kartı: 1–5 seviye, ücretsiz sözlük ve çeviri, sözlük bağlantıları.
+function wcls(k){const w=D.words[k];if(!w)return's0';return w.s==1?'s1 l'+(w.lv||1):'s'+w.s}
+function speak(t,l){try{const u=new SpeechSynthesisUtterance(t);u.lang=l=='de'?'de-DE':'en-US';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+async function getJ(u,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||8000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+const clean=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
+async function toTr(text,l){const j=await getJ('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+l+'|tr');
+ const out=[j.responseData&&j.responseData.translatedText,...(j.matches||[]).filter(m=>+m.match>=0.7).map(m=>m.translation)].map(clean).filter(s=>s&&s.toLowerCase()!==text.toLowerCase()&&!/MYMEMORY|QUERY LENGTH/i.test(s));
+ return[...new Set(out.map(s=>s.replace(/[.!?]$/,'')))].slice(0,4)}
+async function wikt(word,l){for(const q of[...new Set([word,word.toLowerCase(),word[0].toUpperCase()+word.slice(1).toLowerCase()])]){
+  try{const j=await getJ('https://en.wiktionary.org/api/rest_v1/page/definition/'+encodeURIComponent(q)),e=j[l];if(e&&e.length)return{q,e:e.slice(0,3).map(x=>({pos:x.partOfSpeech,defs:(x.definitions||[]).map(d=>clean(d.definition)).filter(Boolean).slice(0,3)}))}}catch(x){}}
+ return null}
+function lemmaOf(r){for(const x of r.e)for(const d of x.defs){const m=d.match(/\b(?:of|form of)\s+([\p{L}’'-]+(?:\s[\p{L}’'-]+)?)\s*$/u);if(m&&/(plural|past|participle|tense|person|singular|comparative|superlative|inflection|form)/i.test(d))return m[1]}return''}
+const POS={Noun:'İsim',Verb:'Fiil',Adjective:'Sıfat',Adverb:'Zarf',Phrase:'Öbek',Preposition:'Edat',Pronoun:'Zamir',Conjunction:'Bağlaç',Interjection:'Ünlem'};
+function sentenceOf(text,word){const re=new RegExp('(^|[^\\p{L}])'+word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}])','iu');return((text.match(/[^.!?\n]+[.!?]*/g)||[]).find(s=>re.test(s))||'').trim()}
+function bold(s,word){return esc(s).replace(new RegExp('(^|[^\\p{L}])('+esc(word).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![\\p{L}])','iu'),'$1<b>$2</b>')}
+function dictLinks(word,sent,l){const W=encodeURIComponent(word),S=encodeURIComponent(sent||word);
+ const L=l=='de'?[['Tureng','https://tureng.com/tr/almanca-turkce/'+W],['Duden','https://www.duden.de/suchen/dudenonline/'+W]]:[['Tureng','https://tureng.com/tr/turkce-ingilizce/'+W],['Cambridge','https://dictionary.cambridge.org/dictionary/english/'+W]];
+ return L.concat([['DeepL','https://www.deepl.com/translator#'+l+'/tr/'+S],['Google','https://translate.google.com/?sl='+l+'&tl=tr&text='+S]]).map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}
+function setNoteField(w,name,val){if(!w.note||!D.models||!D.models[w.note.mid])return;const i=D.models[w.note.mid].flds.indexOf(name);if(i>=0)w.note.f[i]=esc(val)}
+
+function card(word,src,lang){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k=l+':'+word.toLowerCase(),sent=sentenceOf(x.t,word);
+ const w={...(D.words[k]||{w:word,s:0,int:0})};if(!w.ex&&sent)w.ex=sent;
+ const lv=w.s==1?(w.lv||1):w.s==2?5:0;
+ $('#sh').innerHTML=`<div class="lq"><div class="lqh"><b class="lqw">${esc(word)}</b><button class="ic" id="sp">🔊</button><span class="lqp" id="pos">${esc(w.pos||'')}</span><button class="ic" id="z">✕</button></div>
+ ${pics(w)}
+ <div class="lvl">${[1,2,3,4].map(n=>`<button data-l="${n}" class="${lv==n?'on':''}">${n}</button>`).join('')}<button data-l="5" class="${lv==5?'on':''}">✓</button><button data-l="0" class="ign ${w.s==3?'on':''}">Yok say</button></div>
+ <div class="sug" id="sug">${w.tr?'':'Anlam aranıyor…'}</div>
+ <label>🇹🇷 Türkçe anlam<input id="tr" value="${esc(w.tr)}"></label>
+ <label>🇬🇧 İngilizce anlam<input id="en" value="${esc(w.en)}"></label>
+ <details${w.w&&w.w.toLowerCase()!==word.toLowerCase()||w.ar?' open':''}><summary>Kök biçim${l=='de'?', artikel ve çoğul':''}</summary><label>Kök biçim<input id="w" value="${esc(w.w||word)}"></label>${l=='de'?`<label>Artikel ve çoğul<input id="ar" value="${esc(w.ar)}" placeholder="der Flug, die Flüge"></label>`:''}</details>
+ <div class="lqs">${w.ex?`<div>${bold(w.ex,word)}</div>`:''}<div class="str" id="str">${w.extr?'🇹🇷 '+esc(w.extr):''}</div></div>
+ <div class="dict">${dictLinks(word,w.ex,l)}</div></div>`;fill();
+ const close=()=>{if(tab=='vid'){$('#sh').innerHTML='';cue=null;tick()}else draw()};
+ const put=lvl=>{const o=D.words[k]||{};['w','ar','tr','en'].forEach(i=>{if($('#'+i))w[i]=$('#'+i).value.trim()});if(!w.w)w.w=word;
+  if(w.note){if(w.tr!==o.tr)setNoteField(w,'Türkçe',w.tr);if(w.en!==o.en)setNoteField(w,'İngilizce',w.en)}
+  if(lvl>=1&&lvl<=4){w.s=1;w.lv=lvl}else if(lvl==5)w.s=2;else w.s=3;w.due=w.due||Date.now();D.words[k]=w;save();close()};
+ $('#sh').querySelectorAll('.lvl button').forEach(b=>b.onclick=()=>put(+b.dataset.l));
+ $('#z').onclick=()=>{if(D.words[k]){['tr','en','w','ar'].forEach(i=>{if($('#'+i))D.words[k][i]=$('#'+i).value.trim()});save()}close()};
+ $('#sp').onclick=()=>speak(word,l);
+ lookup(word,l,w)}
+
+async function lookup(word,l,w){const sug=$('#sug'),str=$('#str');
+ const tasks=[wikt(word,l).catch(()=>null),toTr(word,l).catch(()=>[]),w.ex&&!w.extr?toTr(w.ex,l).catch(()=>[]):Promise.resolve(null)];
+ const[wk,trs,stx]=await Promise.all(tasks);if(!sug||!document.body.contains(sug))return;
+ if(stx&&stx[0]&&str&&!str.textContent){w.extr=stx[0];str.textContent='🇹🇷 '+stx[0]}
+ let h='';
+ if(trs.length)h+=`<div class="chips">${trs.map(t=>`<button class="chip" data-t="tr">${esc(t)}</button>`).join('')}</div>`;
+ if(wk){const lem=lemmaOf(wk);if(lem){const wi=$('#w');if(wi&&wi.value.toLowerCase()===word.toLowerCase()){wi.value=lem;wi.closest('details').open=true}h+=`<div class="lem">Kök: <b>${esc(lem)}</b></div>`}
+  const p=wk.e[0]&&wk.e[0].pos;if(p&&!w.pos){w.pos=POS[p]||p;const pe=$('#pos');if(pe)pe.textContent=w.pos}
+  h+=wk.e.map(x=>`<div class="defs"><small>${esc(POS[x.pos]||x.pos)}</small>${x.defs.map(d=>`<button class="chip en" data-t="en">${esc(d)}</button>`).join('')}</div>`).join('')}
+ sug.innerHTML=h||'<small>Sözlükte bulunamadı. Aşağıdaki sözlüklerden bakabilirsin.</small>';
+ const ti=$('#tr'),ei=$('#en');if(ti&&!ti.value&&trs[0])ti.value=trs[0];if(ei&&!ei.value&&wk&&wk.e[0]&&wk.e[0].defs[0])ei.value=wk.e[0].defs[0];
+ sug.querySelectorAll('.chip[data-t=tr]').forEach(x=>x.classList.toggle('on',ti&&ti.value.split(',').map(s=>s.trim()).includes(x.textContent)));
+ sug.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const i=$('#'+c.dataset.t);if(!i)return;const v=c.textContent;
+  if(c.dataset.t==='en'){i.value=v;sug.querySelectorAll('.chip.en').forEach(x=>x.classList.toggle('on',x===c));return}
+  let parts=i.value.split(',').map(s=>s.trim()).filter(Boolean);if(!i.dataset.picked){parts=[];i.dataset.picked=1}
+  parts=parts.includes(v)?parts.filter(x=>x!==v):[...parts,v];i.value=parts.join(', ');
+  sug.querySelectorAll('.chip[data-t=tr]').forEach(x=>x.classList.toggle('on',parts.includes(x.textContent)))})}
+
+// Quizlet tarzı deste çalışması
+let studyDeck='';
+function studyDeckOpen(d){studyDeck=decodeURIComponent(d);rv=null;document.body.classList.remove('reviewing');tab='study';mode='fc';q=null;draw()}
