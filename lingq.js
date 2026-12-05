@@ -31,7 +31,7 @@ function card(word,src,lang,ext){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k
  ${base?`<button class="lemb" id="lemb">📖 Depoda: <b>${esc(base.w)}</b>${base.ar?' · '+esc(base.ar):''} <span>kartı aç ›</span></button>`:''}
  ${pairsHtml(w,vb,base,word)}
 
- ${vb.hint?`<div class="hintb">💡 ${esc(vb.hint)}</div>`:''}<div class="ankim" id="ankim">${w.tr?`<div class="atr">${esc(w.tr)}</div>`:''}${w.en?`<div class="aen">${esc(w.en)}</div>`:''}</div>
+ ${vb.hint?`<div class="hintb">💡 ${esc(vb.hint)}</div>`:''}<div class="ankim" id="ankim">${senseHtml(w.tr,w.en)}</div>
  <div class="lvl">${[1,2,3,4].map(n=>`<button data-l="${n}" class="${lv==n?'on':''}">${n}</button>`).join('')}<button data-l="5" class="${lv==5?'on':''}">✓</button><button data-l="0" class="ign ${w.s==3?'on':''}">Yok say</button></div>
  ${D.showAI?`<div class="aibar"><button id="aib">✨ ${aiName()} ile hazırla</button>${aiCfg().key&&aiCfg().img?'<button id="gib">🖼 Gemini resim</button>':''}${aiReady()?'':'<small>⚙️ Ayarlar\'dan anahtar ekleyince çalışır</small>'}</div>`:''}
  <div class="sug" id="sug">${w.tr?'':'Anlam aranıyor…'}</div>
@@ -45,7 +45,7 @@ function card(word,src,lang,ext){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k
   if(base)w.of=lk;if(lvl>=1&&lvl<=5){if(base){const bw=D.words[lk];setLevel(bw,lvl)}setLevel(w,lvl)}else w.s=3;w.due=w.due||Date.now();const ai=window._aiLast&&window._aiLast.k===k?window._aiLast.r:null;window._aiLast=null;if(!(o.s>=1&&o.s<=2)&&w.s==1)logAct('lq');if(o.s!=2&&w.s==2)logAct('kn');D.words[k]=w;if(ai&&w.s==1&&!w.of){const keep={tr:w.tr,en:w.en,w:w.w,ar:w.ar};aiApply(k,ai);Object.assign(D.words[k],keep)}save();close();undoBar(lvl==0?`🚫 ${word} yok sayıldı`:lvl==5?`✓ ${word} biliniyor`:`${word} → seviye ${lvl}`,snap)};
  $('#sh').querySelectorAll('.lvl button').forEach(b=>b.onclick=()=>put(+b.dataset.l));
  $('#z').onclick=()=>{if(D.words[k]){['tr','en','w','ar'].forEach(i=>{if($('#'+i))D.words[k][i]=$('#'+i).value.trim()});save()}close()};
- document.querySelectorAll('textarea.mean').forEach(t=>{const fit=()=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};fit();t.oninput=()=>{fit();const am=$('#ankim');if(am){const tv=$('#tr').value.trim(),ev=$('#en').value.trim();am.innerHTML=(tv?`<div class="atr">${esc(tv)}</div>`:'')+(ev?`<div class="aen">${esc(ev)}</div>`:'')}};t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();t.blur()}}});
+ document.querySelectorAll('textarea.mean').forEach(t=>{const fit=()=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};fit();t.oninput=()=>{fit();const am=$('#ankim');if(am){const tv=$('#tr').value.trim(),ev=$('#en').value.trim();am.innerHTML=senseHtml(tv,ev)}};t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();t.blur()}}});
  $('#sp').onclick=()=>speak(word,l);if($('#lemb'))$('#lemb').onclick=()=>card(base.w,base.ex||base.w,l);
  if($('#gib'))$('#gib').onclick=async()=>{const b=$('#gib');b.disabled=true;b.textContent='🖼 Üretiliyor…';try{const tk=base?lk:k;if(!base){['w','ar','tr','en'].forEach(i=>{if($('#'+i))w[i]=$('#'+i).value.trim()});if(!w.s){w.s=1;w.lv=1}const ai=window._aiLast&&window._aiLast.k===k?window._aiLast.r:null;D.words[k]=w;if(ai)aiApply(k,ai);save()}await aiImage(tk);toast('Resim eklendi');card(word,src,lang,ext)}catch(e){toast(e.message);b.disabled=false;b.textContent='🖼 Gemini resim'}};
  if($('#aib'))$('#aib').onclick=()=>aiReady()?aiForSheet(word,x.t,l,k):(()=>{$('#sh').innerHTML='';tab='settings';draw()})();if($('#xed'))$('#xed').onclick=()=>{$('#sh').innerHTML='';openEditor(k,()=>draw())};
@@ -99,8 +99,8 @@ function sentsOfW(w){try{if(w.note&&w.note.f){const names=(D.models[String(w.not
 
 // Her resmin altında kendi örnek cümlesi (Anki kartındaki gibi). Fazla resim/cümle sırayla eklenir.
 function pairsHtml(w,vb,base,word){const own=sentsOfW(w),bs=base?sentsOfW(base):[],ss=bs.length&&(base.note||!own.some(x=>x.t))?bs:own,im=vb.imgs||(vb.img?[vb.img]:[]);if(!ss.length&&!im.length)return'<div id="str" hidden></div>';
- const bw=ss===bs&&base?base.w:word,cap=(x,i,num)=>`<div class="psent" onclick="const t=this.querySelector('.str');if(t)t.hidden=!t.hidden">${num?`<b class="lqn">${i+1}.</b> `:''}${bold(x.s,bw)}${x.t?`<div class="str" hidden>${trBold(x.h?x.t:esc(x.t),vb.tr||w.tr,i,ss.length)}</div>`:''}</div>`;
- const tile=(src,i)=>`<div class="pimg">${im.length>1?`<span class="pnum">${i+1}.</span>`:''}<img class="pic" data-img="${esc(src)}" alt=""></div>`;
+ const bw=ss===bs&&base?base.w:word,cap=(x,i,num)=>`<div class="psent" onclick="const t=this.querySelector('.str');if(t)t.hidden=!t.hidden">${num?`<b class="lqn mt${i%5}">${i+1}.</b> `:''}${bold(x.s,bw)}${x.t?`<div class="str" hidden>${trBold(x.h?x.t:esc(x.t),vb.tr||w.tr,i,ss.length)}</div>`:''}</div>`;
+ const tile=(src,i)=>`<div class="pimg">${im.length>1?`<span class="pnum mc${i%5}">${i+1}.</span>`:''}<img class="pic" data-img="${esc(src)}" alt=""></div>`;
  // Anki kartındaki kural: resim sayısı = cümle sayısı ise her cümle kendi resminin altında; değilse resimler ızgarada, cümleler altta sırayla
  if(im.length>1&&im.length===ss.length)return`<div class="pairs pgrid${im.length%2?' podd':''}">${im.map((src,i)=>`<div class="pair">${tile(src,i)}${cap(ss[i],i,false)}</div>`).join('')}</div><div id="str" hidden></div>`;
  let h='';if(im.length===1)h+=`<div class="pairs"><div class="pair">${tile(im[0],0)}</div></div>`;else if(im.length>1)h+=`<div class="pairs pgrid${im.length%2?' podd':''}">${im.map((src,i)=>`<div class="pair">${tile(src,i)}</div>`).join('')}</div>`;
@@ -123,3 +123,9 @@ function undoBar(msg,snap){let b=document.getElementById('undob');if(b)b.remove(
   if(tab=='dict'&&$('#dlist')){const host=dhost(),y=scrollY,g=window.dGone||{};let back=0;for(const kk of Object.keys(snap)){const e=g[kk];if(e&&host._res&&!host._res.some(x=>x[0]===kk)){const i=Math.min(e[0],host._res.length);host._res.splice(i,0,e[1]);delete g[kk];back++;
    if(i>=host._a&&i<=host._n){const list=$('#dlist'),ref=list.children[i-host._a]||null,tmp=document.createElement('div');tmp.innerHTML=rowHtml(kk,D.words[kk]);const row=tmp.firstChild;list.insertBefore(row,ref);host._n++;dictBind([row])}else if(i<host._a){host._a++;host._n++}}}
   if(back){dictFoot();const c=$('#dcount');if(c)c.textContent=c.textContent.replace(/^[\d.]+ sonuç/,host._res.length.toLocaleString('tr')+' sonuç')}else dictRefreshRows()}else draw()}}
+
+// Anlamlar: her anlam ayrı renkte (gece modunda karanlıkta okunur tonlar). Türkçe ile İngilizce aynı sırada eşleşir.
+function senseHtml(tr,en){const sp=x=>String(x||'').split(/\s+\/\s+|\n/).map(y=>y.trim()).filter(Boolean),T=sp(tr),E=sp(en);if(!T.length&&!E.length)return'';
+ if(T.length<=1&&E.length<=1)return(T[0]?`<div class="atr">${esc(T[0])}</div>`:'')+(E[0]?`<div class="aen">${esc(E[0])}</div>`:'');
+ if(T.length===E.length)return T.map((t,i)=>`<div class="sense mt${i%5}"><div class="atr"><b class="snum">${i+1}.</b> ${esc(t)}</div><div class="aen">${esc(E[i])}</div></div>`).join('');
+ return T.map((t,i)=>`<div class="atr mt${i%5}"><b class="snum">${i+1}.</b> ${esc(t)}</div>`).join('')+(E.length?`<div class="aen">${E.map((e,i)=>`<span class="mt${i%5}">${esc(e)}</span>`).join(' / ')}</div>`:'')}
