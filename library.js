@@ -56,7 +56,7 @@ function lessonDone(n){const x=D.texts[cur],ls=lessonsOf(x.c),i=ls.findIndex(([t
  $('#p').innerHTML=`<div class="hero fin"><h2>🎉 Ders tamamlandı</h2>${n} yeni kelime biliniyor oldu.<div class="stats"><div><b>%${st.known}</b><small>biliniyor</small></div><div><b>${st.lq}</b><small>LingQ</small></div><div><b>${st.u}</b><small>kelime</small></div></div></div>
  ${st.lq?`<button onclick="setMode('fc')">🎯 Bu dersin kelimelerini çalış</button>`:''}${nx?`<button class="known" onclick="openL(${nx[1]})">▶ Sonraki ders: ${esc(nx[0].n||'')}</button>`:''}<button onclick="openC('${x.c}')">← Kursa dön</button>`}
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2200)}
-function lessonHead(x){const c=courseOf(x.c);return`<div class="phead"><button onclick="openC('${x.c}')" title="Kurs">←</button><div class="pt"><small>${c?esc(c.n):''}</small><b>${esc(x.n||'Ders')}</b></div>${x.yt?`<button class="aa" title="Videoyla izle" onclick="openVidLesson(${D.texts.indexOf(x)})">🎬</button>`:''}${mode==='read'||mode==='sent'?`<button class="aa" title="Yazı boyutu" onclick="D.fs=((D.fs||1)%4)+1;save();draw()">Aa<sup>${D.fs||1}</sup></button>`:''}</div>`}
+function lessonHead(x){const c=courseOf(x.c);return`<div class="phead"><button onclick="openC('${x.c}')" title="Kurs">←</button><div class="pt"><small>${c?esc(c.n):''}</small><b>${esc(x.n||'Ders')}</b></div>${x.yt?`<button class="aa" title="Videoyla izle" onclick="openL(${D.texts.indexOf(x)})">🎬</button>`:''}${mode==='read'||mode==='sent'?`<button class="aa" title="Yazı boyutu" onclick="D.fs=((D.fs||1)%4)+1;save();draw()">Aa<sup>${D.fs||1}</sup></button>`:''}</div>`}
 
 // Cümle modu (LingQ): cümle cümle okuma, çeviri, sesli okuma
 const snCache={};
@@ -82,3 +82,25 @@ async function showTr(keep){const x=D.texts[cur],b=$('#trb');if(!keep&&x.showTr&
 function sGo(d){const x=D.texts[cur],n=sentsOf(x).length;x.si=Math.max(0,Math.min(n-1,(x.si||0)+d));x._said=0;x.pg=pageOfPos(x,sentsOf(x)[x.si][0]);speechSynthesis&&speechSynthesis.cancel();save();draw()}
 function sKnown(){const x=D.texts[cur];let n=0;document.querySelectorAll('#txt .w.s0').forEach(s=>{const k=x.l+':'+s.textContent.toLowerCase();if(!D.words[k]||D.words[k].s==0){D.words[k]={...(D.words[k]||{}),w:D.words[k]&&D.words[k].w||s.textContent,s:2};n++}});
  logAct('kn',n);logAct('rd',document.querySelectorAll('#txt .w').length);if(x.si>=sentsOf(x).length-1){x.done=true;save();lessonDone(n)}else{save();if(n)toast(n+' kelime biliniyor oldu');sGo(1)}}
+
+// Video ders: üstte YouTube, altta zaman damgalı cümleler (oynayan cümle vurgulanır, cümleye dokun → oraya atla, kelimeye dokun → kelime kartı)
+let vlTimer=null,vlIdx=-1,vlUser=0;
+function vlWords(t,l){return esc(t).split(/([\p{L}\p{M}'’-]+)/u).map((p,i)=>i%2?`<span class="w ${wcls(l+':'+p.toLowerCase())}">${p}</span>`:p).join('')}
+const mmss=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function vlessonScreen(v){const x=D.texts[cur];if(!x){go('lib');return}const c=courseOf(x.c),i=cur;
+ v.innerHTML=`<div class="vlhead"><div class="phead"><button onclick="vlStop();openC('${x.c}')" title="Kurs">←</button><div class="pt"><small>${c?esc(c.n):''}</small><b>${esc(x.n||'Ders')}</b></div><button class="aa" title="Metin olarak oku" onclick="vlStop();openL(${i},true)">📖</button></div>
+ <div class="vlplayer"><div id="vlp"></div></div><div class="vlbar"><button id="vltr" class="${D.vtr?'on':''}" onclick="D.vtr=!D.vtr;save();this.classList.toggle('on',D.vtr);document.querySelectorAll('#vls .str').forEach(e=>e.hidden=!D.vtr)">🇹🇷 Çeviri</button><button id="vlfol" class="on" onclick="vlUser=this.classList.toggle('on')?0:Infinity">⇣ Takip</button></div></div>
+ <div class="vls" id="vls">${(x.cues||[]).map((q,j)=>`<div class="vs" data-i="${j}"><span class="vtime">${mmss(q.a)}</span><span class="vt">${vlWords(q.t,x.l)}</span>${q.tr?`<div class="str"${D.vtr?'':' hidden'}>🇹🇷 ${esc(q.tr)}</div>`:''}</div>`).join('')}</div>`;
+ markPhrases($('#vls'),x.l);
+ $('#vls').onclick=e=>{const s=e.target.closest('.w'),row=e.target.closest('.vs');if(!row)return;const q=x.cues[+row.dataset.i];
+  if(s){try{yp&&yp.pauseVideo&&yp.pauseVideo()}catch(_){}cardAt(s,row.querySelector('.vt'),q.t,x.l);return}
+  try{yp.seekTo(q.a,true);yp.playVideo()}catch(_){}vlMark(+row.dataset.i,true)};
+ addEventListener('touchmove',vlTouch,{passive:true});
+ const m=(x.yt||'').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);if(!m)return;
+ ytApi().then(()=>{if(tab!=='vlesson')return;yp=new YT.Player('vlp',{videoId:m[1],playerVars:{playsinline:1,rel:0,modestbranding:1}});clearInterval(vlTimer);vlIdx=-1;
+  vlTimer=setInterval(()=>{if(tab!=='vlesson'){vlStop();return}let t=0;try{t=yp.getCurrentTime()||0}catch(_){return}const cs=x.cues||[];let k=-1;for(let j=0;j<cs.length;j++){if(cs[j].a<=t+0.05)k=j;else break}if(k!==vlIdx)vlMark(k)},250)})}
+function vlTouch(){if(tab==='vlesson'&&$('#vlfol')&&$('#vlfol').classList.contains('on'))vlUser=Date.now()}
+function vlMark(k,force){vlIdx=k;document.querySelectorAll('#vls .vs.on').forEach(e=>e.classList.remove('on'));const r=document.querySelector(`#vls .vs[data-i="${k}"]`);if(!r)return;r.classList.add('on');
+ if(force||Date.now()-vlUser>4000){const hh=(document.querySelector('.vlhead')||{}).offsetHeight||0,y=r.getBoundingClientRect().top+scrollY-hh-8;scrollTo({top:y,behavior:'smooth'})}}
+function vlStop(){clearInterval(vlTimer);vlTimer=null;removeEventListener('touchmove',vlTouch);try{yp&&yp.pauseVideo&&yp.pauseVideo()}catch(_){}}
+function vlRefresh(){const x=D.texts[cur];if(!x)return;document.querySelectorAll('#vls .w').forEach(s=>{s.className='w '+wcls(x.l+':'+s.textContent.toLowerCase())});markPhrases($('#vls'),x.l)}
