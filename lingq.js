@@ -99,5 +99,6 @@ function sentsOfW(w){try{if(w.note&&w.note.f){const names=(D.models[String(w.not
 
 // Her resmin altında kendi örnek cümlesi (Anki kartındaki gibi). Fazla resim/cümle sırayla eklenir.
 function pairsHtml(w,vb,base,word){const ss=sentsOfW(w.ex||!base?w:base),im=vb.imgs||(vb.img?[vb.img]:[]),n=Math.max(ss.length,im.length);if(!n)return'<div id="str" hidden></div>';
- const one=ss.length==1&&im.length<=1;let h=`<div class="pairs${n>1?' pgrid':''}">`;for(let i=0;i<n;i++){const x=ss[i];h+=`<div class="pair">${im[i]?`<img class="pic" data-img="${esc(im[i])}" alt="">`:''}${x?`<div class="psent">${ss.length>1?`<b class="lqn">${i+1}.</b> `:''}${bold(x.s,word)}${x.t?`<div class="str"${one&&i==0?' id="str"':''}>🇹🇷 ${esc(x.t)}</div>`:''}</div>`:''}</div>`}
- return h+'</div>'+(one&&ss[0]&&ss[0].t?'':'<div id="str" hidden></div>')}
+ const multi=n>1;let h=`<div class="pairs${multi?' pgrid':''}${multi&&n%2?' podd':''}">`;
+ for(let i=0;i<n;i++){const x=ss[i];h+=`<div class="pair">${im[i]?`<div class="pimg">${multi?`<span class="pnum">${i+1}.</span>`:''}<img class="pic" data-img="${esc(im[i])}" alt=""></div>`:''}${x?`<div class="psent" onclick="const t=this.querySelector('.str');if(t)t.hidden=!t.hidden">${!im[i]&&multi?`<b class="lqn">${i+1}.</b> `:''}${bold(x.s,word)}${x.t?`<div class="str" hidden>${esc(x.t)}</div>`:''}</div>`:''}</div>`}
+ return h+'</div><div id="str" hidden></div>'}
