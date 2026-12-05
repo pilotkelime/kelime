@@ -94,6 +94,11 @@ body.editing #nav{display:none}.pv .rtop button{font-size:15px}.pv .rtop button:
 .sub{display:block;opacity:.7;font-size:13px}.achart{display:flex;gap:1px;align-items:stretch;margin:8px 0}.acol{flex:1;display:flex;flex-direction:column;min-width:0}.astack{flex:1;display:flex;flex-direction:column-reverse}.astack i{display:block;width:100%;min-height:0}.acol small{font-size:9px;height:14px;opacity:.7;white-space:nowrap;overflow:visible}
 .stackbar{display:flex;height:18px;border-radius:9px;overflow:hidden;margin:8px 0;background:var(--line)}.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
 .btab{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.btab td,.btab th{text-align:center;padding:6px 2px;border-bottom:1px solid var(--line)}.btab td:first-child{text-align:left}.a1t{color:#e5484d}.a3t{color:#30a46c}.a4t{color:#3b82f6}
+.lbar{display:flex;height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:8px 0 2px}.lbar .m{background:#30a46c}.lbar .f{background:#f2c037}
+.qbox{text-align:center}.qbox h2{font-size:28px;margin:8px 0}.qbox img.pic{max-height:130px}.qbox .pics img.pic{max-height:110px}.opts{display:grid;gap:8px;margin:8px 0}.opt{text-align:left;padding:14px;font-size:16px}
+.opt.ok{background:#30a46c22;border-color:#30a46c;font-weight:700}.opt.bad{background:#e5484d22;border-color:#e5484d}.link{border:0;background:none;color:var(--ac);text-decoration:underline;width:100%}
+.fb{border-radius:12px;padding:12px;margin:8px 0;font-weight:700}.fb.ok{background:#30a46c22;color:#1f7a45}.fb.bad{background:#e5484d18;color:#b42318}.corr{font-weight:400;color:var(--fg);margin-top:6px}
+#la{font-size:20px;padding:12px}.rlist{padding-left:18px}.rlist li{margin:6px 0}.rlist span{font-size:13px;opacity:.8}
 </style></head><body><main>
 <nav class="row" id="nav"></nav><div id="v"></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -108,6 +113,7 @@ body.editing #nav{display:none}.pv .rtop button{font-size:15px}.pv .rtop button:
 <script src="browser.js"></script>
 <script src="ankistats.js"></script>
 <script src="exporter.js"></script>
+<script src="quiz.js"></script>
 <script>
 const K='kelime-v1';
 let D={texts:[
@@ -134,7 +140,7 @@ if(tab=='add'){v.innerHTML=`<h2>➕ Ders ekle</h2><label>Dil<select id="l" oncha
 <div class="box"><b>📄 Metin yapıştır</b><input id="n" placeholder="Ders adı"><textarea id="t" rows="8" placeholder="Metni yapıştır"></textarea><button onclick="addText()">Kaydet ve oku</button></div>
 <div class="box"><b>🃏 Anki destesi (.apkg)</b><input type="file" onchange="apkg(this)"><div id="am"></div></div>
 <details class="box"><summary>📋 Kelime listesi aktar</summary><p><small>Her satır: kelime, Türkçe, İngilizce, örnek. Sekme, noktalı virgül veya virgülle ayrılmış.</small></p><input type="file" accept=".csv,.txt,.tsv" onchange="readFile(this,'c')"><textarea id="c" rows="5" placeholder="crew;ekip;a team on an aircraft"></textarea><button onclick="imp()">Listeyi aktar</button><div id="m"></div></details>`}
-if(tab=='study'){if(mode=='read')mode='fc';v.innerHTML=`<div class="row"><button onclick="go('rev')">← Desteler</button><b style="flex:2;align-self:center">🎯 ${esc(studyDeck.split('::').pop())}</b></div><div class="row">${['fc','match','test','write'].map(k=>`<button class="${mode==k?'on':''}" onclick="setMode('${k}')">${M[k]}</button>`).join('')}</div><div id="p"></div>`;play()}
+if(tab=='study'){if(mode=='read')mode='fc';v.innerHTML=`<div class="row"><button onclick="go('rev')">← Desteler</button><b style="flex:2;align-self:center">🎯 ${esc(studyDeck.split('::').pop())}</b></div><div class="row">${['learn','fc','match','test','write'].map(k=>`<button class="${mode==k?'on':''}" onclick="setMode('${k}')">${M[k]}</button>`).join('')}</div><div id="p"></div>`;play()}
 if(tab=='lesson'){const x=D.texts[cur];if(!x){go('lib');return}
 v.innerHTML=lessonHead(x)+`<div class="row tabs">${Object.entries(M).map(([k,n])=>`<button class="${mode==k?'on':''}" onclick="setMode('${k}')">${n}</button>`).join('')}</div><div id="p"></div>`;
 if(mode=='sent')sentMode(x);else if(mode!='read')play();else readPage(x)}
@@ -144,14 +150,14 @@ fill();if(!store)v.insertAdjacentHTML('afterbegin','<div class="box">Uyarı: Bu 
 const pics=w=>{const a=w.imgs||(w.img?[w.img]:[]);return a.length?`<div class="pics">${a.map(s=>`<img class="pic" data-img="${esc(s)}" alt="">`).join('')}</div>`:''};
 const FL={en:'🇬🇧',de:'🇩🇪'};
 const info=(w,l)=>pics(w)+(w.pos?`<div class="pos">${esc(w.pos)}</div>`:'')+(w.ar?`<div class="mn">📘 ${esc(w.ar)}</div>`:'')+`<div class="mn"><span>🇹🇷</span>${esc(w.tr)||'—'}</div><div class="mn"><span>🇬🇧</span>${esc(w.en)||'—'}</div>`+(w.ex?`<div class="exs"><div><span>${FL[l||w.l]||'🌐'}</span><i>${esc(w.ex)}</i></div>${w.extr?`<div><span>🇹🇷</span>${esc(w.extr)}</div>`:''}</div>`:'')+(w.hint?`<div class="hint">${esc(w.hint)}</div>`:'');
-const M={read:'Oku',sent:'Cümle',fc:'Kart',match:'Eşleştir',test:'Test',write:'Yaz'};
+const M={read:'Oku',sent:'Cümle',learn:'Öğren',fc:'Kart',match:'Eşleştir',test:'Test',write:'Yaz'};
 const words=t=>t.t.match(/[\p{L}\p{M}'’-]+/gu)||[];
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const mean=w=>[w.tr,w.en].filter(Boolean).join(' / ');
 function openL(i){cur=i;mode='read';q=null;tab='lesson';draw();scrollTo(0,0)}
 function setMode(m){mode=m;q=null;draw()}
 function pool(){if(tab=='study')return cards(studyDeck).map(c=>c[1]).filter(w=>mean(w));const x=D.texts[cur],s=new Set(words(x).map(w=>x.l+':'+w.toLowerCase()));const nt=' '+norm(x.t).replace(/[^\p{L}\p{M}'-]+/gu,' ')+' ';Object.keys(D.words).forEach(k=>{if(k.startsWith(x.l+':')&&k.includes(' ')&&nt.includes(' '+norm(k.slice(x.l.length+1))+' '))s.add(k)});(x.keys||[]).forEach(k=>s.add(k));return[...s].map(k=>D.words[k]).filter(w=>w&&(w.s==1||w.s==2)&&mean(w))}
-function play(){const p=$('#p'),all=pool(),need=mode=='test'||mode=='match'?2:1;
+function play(){if(mode=='learn')return learnPlay($('#p'),pool());const p=$('#p'),all=pool(),need=mode=='test'||mode=='match'?2:1;
 if(all.length<need){p.innerHTML=`<div class="box">Bu mod için derste en az ${need} kelimeyi anlamıyla kaydet.</div>`;return}
 if(!q)q={list:mix(all),i:0,ok:0,flip:false};
 if(mode=='match'){if(!q.tiles){const s=q.list.slice(0,5);q.left=s.length;q.tiles=mix(s.flatMap((w,i)=>[{i,t:w.w},{i,t:mean(w)}]))}

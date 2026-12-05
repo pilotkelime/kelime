@@ -1,0 +1,26 @@
+// Quizlet "Öğren" modu: 7'lik turlar; önce çoktan seçmeli, bildikçe yazma; yanlışlar tekrar sorulur; ilerleme saklanır.
+const ROUND=7;
+function lsId(){return tab=='study'?'D:'+studyDeck:'L:'+(D.texts[cur]&&D.texts[cur].id)}
+function lsState(){D.ls=D.ls||{};return D.ls[lsId()]=D.ls[lsId()]||{lv:{}}}
+const nrm=s=>String(s||'').toLowerCase().normalize('NFKC').replace(/[’`]/g,"'").replace(/[^\p{L}\p{N}' ]+/gu,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){const m=a.length,n=b.length,d=[...Array(n+1).keys()];for(let i=1;i<=m;i++){let p=d[0];d[0]=i;for(let j=1;j<=n;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[n]}
+function firstMean(w){return(w.tr||w.en||'').split('\n')[0].replace(/^\s*\d+[.)]\s*/,'')}
+function learnPlay(p,all){const st=lsState(),keys=all.map(keyOf).filter(Boolean),lv=k=>st.lv[k]||0,done=keys.filter(k=>lv(k)>=2).length,fam=keys.filter(k=>lv(k)===1).length;
+ if(!q||!q.learn){const pending=keys.filter(k=>lv(k)<2),pick=[...pending.filter(k=>lv(k)===1),...mix(pending.filter(k=>lv(k)===0))].slice(0,ROUND);q={learn:true,queue:mix(pick),round:pick,ok:0,bad:0,cur:null}}
+ const bar=`<div class="lbar"><i class="m" style="width:${100*done/keys.length}%"></i><i class="f" style="width:${100*fam/keys.length}%"></i></div><small>${done} öğrenildi · ${fam} tanıdık · ${keys.length-done-fam} yeni</small>`;
+ if(!keys.length){p.innerHTML='<div class="box">Bu ders/destede anlamı olan kelime yok.</div>';return}
+ if(done===keys.length){p.innerHTML=`${bar}<div class="hero fin"><h2>🎉 Hepsini öğrendin!</h2>${keys.length} kelimenin tamamını hem seçerek hem yazarak bildin.</div><button class="known" onclick="lsState().lv={};q=null;draw()">↺ Baştan başla</button><button onclick="setMode('test')">📝 Test ol</button>`;return}
+ if(!q.queue.length){const r=q.round;p.innerHTML=`${bar}<div class="box"><h3>Tur bitti</h3>✅ ${q.ok} doğru · ❌ ${q.bad} yanlış<ul class="rlist">${r.map(k=>{const w=D.words[k];return w?`<li><b>${esc(w.w)}</b> — ${esc(firstMean(w))} <span>${lv(k)>=2?'🟢 öğrenildi':lv(k)===1?'🟡 tanıdık':'⚪ tekrar'}</span></li>`:''}).join('')}</ul></div><button class="known" onclick="q=null;draw()">▶ Sonraki tur</button>`;return}
+ const k=q.cur||(q.cur=q.queue[0]),w=D.words[k];if(!w){q.queue.shift();q.cur=null;return learnPlay(p,all)}
+ const written=lv(k)===1;
+ if(!written){if(!q.opts){const others=mix(all.filter(o=>o!==w&&firstMean(o)&&firstMean(o)!==firstMean(w))).slice(0,3);q.opts=mix([w,...others])}
+  p.innerHTML=`${bar}<div class="box qbox"><small>Terim · anlamını seç</small><h2>${esc(w.w)}</h2>${pics(w)}</div><div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(firstMean(o))}</button>`).join('')}</div><button class="link" onclick="lFeedback(false,true)">Bilmiyorum</button><div id="lf"></div>`;fill();
+  p.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(q.answered)return;const o=q.opts[+b.dataset.i],ok=o===w;b.classList.add(ok?'ok':'bad');if(!ok)p.querySelectorAll('.opt').forEach(x=>{if(q.opts[+x.dataset.i]===w)x.classList.add('ok')});lFeedback(ok)})}
+ else{p.innerHTML=`${bar}<div class="box qbox"><small>Anlam · kelimeyi yaz</small><h2>${esc(firstMean(w))}</h2>${w.en&&w.tr?`<small>🇬🇧 ${esc(w.en.split('\n')[0])}</small>`:''}${pics(w)}</div><input id="la" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${(D.words[k]&&k.startsWith('de:'))?'Almancası':'İngilizcesi'}"><div class="row"><button class="known" id="lc">Kontrol et</button><button onclick="lFeedback(false,true)">Bilmiyorum</button></div><div id="lf"></div>`;fill();
+  const inp=$('#la');inp.focus();const chk=()=>{if(q.answered)return;const a=nrm(inp.value),t=nrm(w.w);if(!a)return;const d=lev(a,t),ok=d===0,near=!ok&&t.length>4&&d===1;lFeedback(ok,false,near?a:null,inp.value)};$('#lc').onclick=chk;inp.onkeydown=e=>{if(e.key==='Enter')chk()}}}
+function lFeedback(ok,skip,near,typed){if(q.answered)return;q.answered=true;const k=q.cur,w=D.words[k],st=lsState(),f=$('#lf');setTimeout(()=>f.scrollIntoView({block:'end',behavior:'smooth'}),30);
+ if(ok){q.ok++;st.lv[k]=Math.min(2,(st.lv[k]||0)+1);q.queue.shift();save();f.innerHTML=`<div class="fb ok">✅ ${['Harika!','Doğru!','Süper!','Aynen böyle!'][Math.random()*4|0]}</div>`;setTimeout(lNext,800);return}
+ q.prev=st.lv[k]||0;q.bad++;st.lv[k]=0;q.queue.shift();q.queue.splice(Math.min(q.queue.length,2),0,k);save();
+ f.innerHTML=`<div class="fb bad">${skip?'Sorun değil, öğrenmeye devam!':near?'Çok yaklaştın! Küçük bir harf hatası var.':'❌ Henüz değil.'}<div class="corr"><b>${esc(w.w)}</b> = ${esc(firstMean(w))}</div>${typed&&!skip?`<small>Senin cevabın: ${esc(typed)}</small>`:''}</div><div class="row"><button class="known" onclick="lNext()">Devam</button>${typed&&!skip?'<button onclick="lOverride()">Doğru saydır</button>':''}</div>`}
+function lOverride(){const k=q.cur,st=lsState(),i=q.queue.indexOf(k);if(i>=0)q.queue.splice(i,1);st.lv[k]=Math.min(2,(q.prev||0)+1);q.bad--;q.ok++;save();lNext()}
+function lNext(){if(!q||!q.learn)return;q.cur=null;q.opts=null;q.answered=false;draw()}
