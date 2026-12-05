@@ -30,14 +30,14 @@ function card(word,src,lang,ext){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k
  <label>🇬🇧 İngilizce anlam<input id="en" value="${esc(w.en)}"></label>
  <details${w.w&&w.w.toLowerCase()!==word.toLowerCase()||w.ar?' open':''}><summary>Kök biçim${l=='de'?', artikel ve çoğul':''}</summary><label>Kök biçim<input id="w" value="${esc(w.w||word)}"></label>${l=='de'?`<label>Artikel ve çoğul<input id="ar" value="${esc(w.ar)}" placeholder="der Flug, die Flüge"></label>`:''}</details>
  <div class="lqs">${w.ex?`<div>${bold(w.ex,word)}</div>`:''}<div class="str" id="str">${w.extr?'🇹🇷 '+esc(w.extr):''}</div></div>
- <div class="dict">${dictLinks(word,w.ex,l)}</div></div>`;fill();
+ <div class="dict">${dictLinks(word,w.ex,l)}</div>${D.words[k]&&D.words[k].s==1?'<button class="edl" id="xed">✏️ Anki kartını düzenle</button>':''}</div>`;fill();
  const close=()=>{if(tab=='vid'){$('#sh').innerHTML='';cue=null;tick()}else draw()};
  const put=lvl=>{const o=D.words[k]||{};['w','ar','tr','en'].forEach(i=>{if($('#'+i))w[i]=$('#'+i).value.trim()});if(!w.w)w.w=word;
   if(w.note){if(w.tr!==o.tr)setNoteField(w,'Türkçe',w.tr);if(w.en!==o.en)setNoteField(w,'İngilizce',w.en)}
   if(lvl>=1&&lvl<=4){w.s=1;w.lv=lvl}else if(lvl==5)w.s=2;else w.s=3;w.due=w.due||Date.now();if(!(o.s>=1&&o.s<=2)&&w.s==1)logAct('lq');if(o.s!=2&&w.s==2)logAct('kn');D.words[k]=w;save();close()};
  $('#sh').querySelectorAll('.lvl button').forEach(b=>b.onclick=()=>put(+b.dataset.l));
  $('#z').onclick=()=>{if(D.words[k]){['tr','en','w','ar'].forEach(i=>{if($('#'+i))D.words[k][i]=$('#'+i).value.trim()});save()}close()};
- $('#sp').onclick=()=>speak(word,l);
+ $('#sp').onclick=()=>speak(word,l);if($('#xed'))$('#xed').onclick=()=>{$('#sh').innerHTML='';openEditor(k,()=>draw())};
  if(ext)[['xl','L'],['xr','R'],['x1','one'],['xdl','dl'],['xdr','dr']].forEach(([id,f])=>{const b=$('#'+id);if(b&&ext[f])b.onclick=ext[f]});
  lookup(word,l,w)}
 

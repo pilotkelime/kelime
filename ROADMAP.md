@@ -24,7 +24,7 @@ Her adım bitince “✅ yapıldı, kontrol et” olarak işaretlenir.
 7. ✅ İstatistikler: bilinen kelime sayısı, günlük LingQ hedefi, seri (streak), 14 gün grafiği
 
 ## Aşama 2 – Anki
-1. ⬜ Kart düzenleyici: alanları düzenleme, resim ekleme
+1. ✅ Kart düzenleyici: alanları düzenleme, biçimlendirme, resim ekleme, etiket, deste, önizleme, sıfırla, sil
 2. ⬜ Tarayıcı: tüm kartları arama, filtreleme, toplu askıya alma/silme
 3. ⬜ Bayraklar, etiketler, gömme (bury), sülük (leech) uyarısı
 4. ⬜ İstatistikler: bugün, gelecek tekrar tahmini, başarı oranı

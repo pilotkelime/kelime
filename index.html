@@ -76,6 +76,12 @@ body.reviewing #nav{display:none}body.reviewing main{padding:0;max-width:none}
 .bars{flex:1;width:100%;display:flex;gap:1px;align-items:flex-end;max-height:78%}.bars i{flex:1;border-radius:3px 3px 0 0;min-height:1px}.b1,.lg .c1{background:#e0a800}.b2,.lg .c2{background:#30a46c}
 .gl{position:absolute;left:0;right:0;border-top:2px dashed #e5484d88}.lg{display:block;opacity:.8}.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 3px 0 8px}.lg .c3{border-top:2px dashed #e5484d;height:0}
 .lvbar{display:flex;gap:8px;height:110px;align-items:flex-end;margin-top:10px}.lvbar div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.lvbar i{width:70%;border-radius:4px 4px 0 0;border:1px solid #e0a80055}.lvbar small{font-size:11px;opacity:.7}
+.ed,.pv{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:10;display:flex;flex-direction:column}.pv{z-index:11;background:#fff}.pv iframe{flex:1;border:0;width:100%}
+body.editing #nav{display:none}.pv .rtop button{font-size:15px}.pv .rtop button:first-child{font-size:22px}.edb{padding:10px 12px 40px;max-width:640px;margin:0 auto;width:100%;box-sizing:border-box}
+.tb{position:sticky;top:0;display:flex;gap:6px;align-items:center;background:var(--bg);padding:6px 0;z-index:1}.tb button{padding:6px 12px}.tb small{flex:1;text-align:right;opacity:.6}
+.fld{margin:10px 0}.fh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.fh button{font-size:12px;padding:4px 8px;margin-left:4px}
+.fe{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:40px;outline:none}.fe:focus{border-color:var(--ac)}.fe img{max-width:100%;max-height:180px;border-radius:8px}
+.fhtml{font-family:monospace;font-size:13px}.edl{width:100%;margin-top:8px}
 </style></head><body><main>
 <nav class="row" id="nav"></nav><div id="v"></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -86,6 +92,7 @@ body.reviewing #nav{display:none}body.reviewing main{padding:0;max-width:none}
 <script src="library.js"></script>
 <script src="importer.js"></script>
 <script src="stats.js"></script>
+<script src="editor.js"></script>
 <script>
 const K='kelime-v1';
 let D={texts:[
@@ -133,7 +140,7 @@ if(mode=='match'){if(!q.tiles){const s=q.list.slice(0,5);q.left=s.length;q.tiles
 p.innerHTML=q.left?`<div class="grid">${q.tiles.map((t,n)=>`<button class="${t.done?'done':q.sel===n?'on':''}" onclick="pick(${n})">${esc(t.t)}</button>`).join('')}</div>`:end('Hepsi eşleşti');return}
 if(q.i>=q.list.length){p.innerHTML=end(mode=='fc'?'Kartlar bitti':q.ok+' / '+q.list.length+' doğru');return}
 const w=q.list[q.i],n=`<small>${q.i+1} / ${q.list.length}</small>`;
-if(mode=='fc'){p.innerHTML=(needReimport()?reimportMsg:'')+n+`<iframe id="cf" class="fcf" sandbox="allow-scripts" title="Kart"></iframe><div class="row"><button onclick="q.flip=!q.flip;draw()">${q.flip?'Ön yüz':'Cevabı göster'}</button><button onclick="next()">Sonraki</button></div>`;sizeFc();showCard($('#cf'),w,q.flip)}
+if(mode=='fc'){p.innerHTML=(needReimport()?reimportMsg:'')+n+`<iframe id="cf" class="fcf" sandbox="allow-scripts" title="Kart"></iframe><div class="row"><button onclick="q.flip=!q.flip;draw()">${q.flip?'Ön yüz':'Cevabı göster'}</button><button onclick="openEditor(keyOf(q.list[q.i]))" title="Düzenle" style="flex:0 0 52px">✏️</button><button onclick="next()">Sonraki</button></div>`;sizeFc();showCard($('#cf'),w,q.flip)}
 if(mode=='test'){if(!q.opt)q.opt=mix([w,...mix(all.filter(o=>o!==w&&mean(o)!=mean(w))).slice(0,3)]);p.innerHTML=n+`<div class="box"><h2>${esc(w.w)}</h2></div>${q.opt.map((o,j)=>`<div class="row"><button onclick="ans(${j})">${esc(mean(o))}</button></div>`).join('')}<div id="f"></div>`}
 if(mode=='write')p.innerHTML=n+`<div class="box">${esc(mean(w))}</div><input id="a" autocapitalize="off" placeholder="Kelimeyi yaz"><button onclick="check()">Kontrol et</button><div id="f"></div>`}
 const end=m=>`<div class="box">${m}</div><button onclick="q=null;draw()">Yeniden</button>`;
