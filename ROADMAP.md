@@ -19,7 +19,7 @@ Her adım bitince “✅ yapıldı, kontrol et” olarak işaretlenir.
 2. ✅ Tam yedek: kelimeler + resimler tek dosyada, dosyadan geri yükleme
 3. ✅ Sayfalı okuma, kaldığın yeri hatırlama, sayfa sonunda “kalan mavileri biliniyor yap”
 4. ✅ Kurslar: dersleri kurs altında toplama, kapak resmi, dil seçimi, “Devam et”
-5. ⬜ Cümle modu: cümle cümle okuma, çeviri aç/kapa, sesli okuma
+5. ✅ Cümle modu: cümle cümle okuma, çeviri aç/kapa, sesli okuma, kaydırarak geçiş
 6. ⬜ PDF, EPUB, Word, web sayfası metninden ders oluşturma
 7. ⬜ İstatistikler: bilinen kelime sayısı, günlük LingQ hedefi, seri (streak)
 

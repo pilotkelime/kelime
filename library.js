@@ -57,3 +57,28 @@ function lessonDone(n){const x=D.texts[cur],ls=lessonsOf(x.c),i=ls.findIndex(([t
  ${st.lq?`<button onclick="setMode('fc')">🎯 Bu dersin kelimelerini çalış</button>`:''}${nx?`<button class="known" onclick="openL(${nx[1]})">▶ Sonraki ders: ${esc(nx[0].n||'')}</button>`:''}<button onclick="openC('${x.c}')">← Kursa dön</button>`}
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2200)}
 function lessonHead(x){const c=courseOf(x.c);return`<div class="lhead"><button onclick="openC('${x.c}')">←</button><div><small>${c?esc(c.n):''}</small><b>${esc(x.n||'Ders')}</b></div></div>`}
+
+// Cümle modu (LingQ): cümle cümle okuma, çeviri, sesli okuma
+const snCache={};
+function sentsOf(t){const key=t.id+':'+t.t.length;if(snCache[key])return snCache[key];const out=[],re=/[^.!?\n]*(?:[.!?]+["'”’)]*|\n+|$)[ \t]*/g;let m;
+ while((m=re.exec(t.t))&&m[0]){if(/[\p{L}]/u.test(m[0]))out.push([m.index,m.index+m[0].length]);if(re.lastIndex>=t.t.length)break}
+ if(!out.length)out.push([0,t.t.length]);return snCache[key]=out}
+function pageOfPos(t,pos){const ps=pagesOf(t);const i=ps.findIndex(([a,b])=>pos>=a&&pos<b);return i<0?0:i}
+function sentMode(x){const ss=sentsOf(x);if(x.si==null){const[a]=pagesOf(x)[x.pg||0];x.si=Math.max(0,ss.findIndex(([s,e])=>e>a))}x.si=Math.min(x.si,ss.length-1);const[a,b]=ss[x.si],tr=(x.trs||{})[x.si];D.last=x.id;
+ $('#p').innerHTML=`<div class="sprog"><i style="width:${Math.round(100*(x.si+1)/ss.length)}%"></i></div><small>Cümle ${x.si+1} / ${ss.length}</small>
+ <div class="box sent" id="txt">${x.t.slice(a,b).trim().split(/([\p{L}\p{M}'’-]+)/u).map((p,i)=>i%2?`<span class="w ${wcls(x.l+':'+p.toLowerCase())}">${esc(p)}</span>`:esc(p)).join('')}</div>
+ <div class="row"><button onclick="sayS(1)">🔊 Dinle</button><button onclick="sayS(.7)">🐢 Yavaş</button><button onclick="showTr()">🇹🇷 Çeviri</button></div>
+ <div class="box str2" id="trb" style="${x.showTr&&tr?'':'display:none'}">${tr?esc(tr):''}</div>
+ <div class="pager"><button ${x.si?'':'disabled'} onclick="sGo(-1)">◀</button><label class="auto"><input type="checkbox" ${D.autoSay?'checked':''} onchange="D.autoSay=this.checked;save()"> Otomatik oku</label><button ${x.si<ss.length-1?'':'disabled'} onclick="sGo(1)">▶</button></div>
+ <button class="known" onclick="sKnown()">✓ Maviler biliniyor · ${x.si<ss.length-1?'Sonraki cümle':'Dersi tamamla'}</button>`;
+ markPhrases($('#txt'),x.l);const box=$('#txt');box.onclick=e=>{const s=e.target.closest('.w');if(s)cardAt(s,box,x.t,x.l)};
+ let sx=null;box.ontouchstart=e=>{sx=e.touches[0].clientX};box.ontouchend=e=>{if(sx==null)return;const d=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(d)>60)sGo(d<0?1:-1)};
+ if(x.showTr&&!tr)showTr(true);if(D.autoSay&&!x._said){x._said=1;sayS(1)}save()}
+function sentText(x){const[a,b]=sentsOf(x)[x.si];return x.t.slice(a,b).trim()}
+function sayS(rate){const x=D.texts[cur];try{const u=new SpeechSynthesisUtterance(sentText(x));u.lang=x.l=='de'?'de-DE':'en-US';u.rate=rate;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('Bu cihazda sesli okuma yok')}}
+async function showTr(keep){const x=D.texts[cur],b=$('#trb');if(!keep&&x.showTr&&b.style.display!=='none'){x.showTr=false;b.style.display='none';save();return}
+ x.showTr=true;b.style.display='';x.trs=x.trs||{};if(x.trs[x.si]){b.textContent=x.trs[x.si];return}b.textContent='Çevriliyor…';const si=x.si;
+ try{const r=await toTr(sentText(x),x.l);if(!r[0])throw 0;x.trs[si]=r[0];save();if(x.si===si&&b.isConnected)b.textContent=r[0]}catch(e){if(b.isConnected)b.innerHTML=`Çeviri alınamadı. <a href="https://translate.google.com/?sl=${x.l}&tl=tr&text=${encodeURIComponent(sentText(x))}" target="_blank">Google Çeviri'de aç</a>`}}
+function sGo(d){const x=D.texts[cur],n=sentsOf(x).length;x.si=Math.max(0,Math.min(n-1,(x.si||0)+d));x._said=0;x.pg=pageOfPos(x,sentsOf(x)[x.si][0]);speechSynthesis&&speechSynthesis.cancel();save();draw()}
+function sKnown(){const x=D.texts[cur];let n=0;document.querySelectorAll('#txt .w.s0').forEach(s=>{const k=x.l+':'+s.textContent.toLowerCase();if(!D.words[k]||D.words[k].s==0){D.words[k]={...(D.words[k]||{}),w:D.words[k]&&D.words[k].w||s.textContent,s:2};n++}});
+ if(x.si>=sentsOf(x).length-1){x.done=true;save();lessonDone(n)}else{save();if(n)toast(n+' kelime biliniyor oldu');sGo(1)}}
