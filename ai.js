@@ -70,7 +70,7 @@ async function aiImage(k){const w=D.words[k],c=aiCfg();if(!c.img)throw new Error
  const tg=new Set((w.tags||'').split(/\s+/).filter(Boolean));tg.add('Resim::Kaynak::Gemini');w.tags=[...tg].join(' ');save();return names[0]}
 // Okumadaki kelime kartı için
 async function aiForSheet(word,src,l,k){const b=$('#aib');if(b){b.disabled=true;b.textContent='✨ Hazırlanıyor…'}
- try{const sent=sentenceOf(src||'',word)||'',r=await aiJson(cardPrompt(word,sent,l)),lem=String(r.lemma||word).replace(/<[^>]*>/g,'').trim(),lk=l+':'+lem.toLowerCase();
+ try{const sent=sentenceOf(src||'',word)||'',r=await aiJson(cardPrompt(word,sent,l)),lem=String(r.lemma||word).replace(/<[^>]*>/g,'').trim(),lk=wkey(l,lem);
   const old=D.words[k]||{w:word,s:0,int:0};let target=k;
   if(lk!==k&&!/\s/.test(word)&&lem){const base=D.words[lk]||{w:lem,s:0,int:0};if(!base.s){base.s=1;base.lv=1}D.words[lk]=base;aiApply(lk,r);syncLv(base);
    D.words[k]={...old,w:word,of:lk,s:old.s&&old.s!=3?old.s:1,lv:old.lv||1,tr:D.words[lk].tr,en:D.words[lk].en};target=lk}
@@ -130,11 +130,15 @@ function batchPrompt(list,l){const one=cardPrompt('WORD','SENTENCE',l).split('Re
 ITEMS:
 ${list.map(([k,w],i)=>`${i+1}. ${w.w}${w.ex?` | ${w.ex}`:''}`).join('\n')}`}
 function bridgePanel(){const l=lang(),p=pendingWords(l);return`<details class="box"><summary>🆓 Ücretsiz hazırlama: Claude sohbeti ile <small>(${p.length} kelime bekliyor)</small></summary>
- <small class="sub">1) Kopyala → 2) Claude uygulamasında yeni sohbete yapıştır, gönder → 3) Claude'un verdiği cevabın tamamını kopyala → 4) aşağı yapıştır → Uygula. Aboneliğinle çalışır, API gerekmez. En fazla 40 kelime birden.</small>
- <div class="row"><button onclick="bridgeCopy()" ${p.length?'':'disabled'}>📋 ${Math.min(40,p.length)} kelimeyi kopyala</button></div><textarea id="bjson" rows="5" placeholder="Claude'un JSON cevabını buraya yapıştır"></textarea><div class="row"><button class="known" onclick="bridgeApply()">📥 Uygula</button></div><div id="bmsg"></div></details>`}
-async function bridgeCopy(){const l=lang(),t=batchPrompt(pendingWords(l).slice(0,40),l);try{await navigator.clipboard.writeText(t);toast('Kopyalandı. Claude\'a yapıştır.')}catch(e){$('#bjson').value=t;$('#bjson').select();toast('Kutudaki metni kopyala')}}
-function bridgeApply(){const m=$('#bmsg'),raw=$('#bjson').value,a=raw.indexOf('['),b=raw.lastIndexOf(']');let arr;try{arr=JSON.parse(raw.slice(a,b+1))}catch(e){m.textContent='JSON okunamadı. Claude\'un cevabının tamamını kopyaladığından emin ol.';return}
- const l=lang();let ok=0,miss=[];for(const r of arr){const word=String(r.word||r.lemma||'').trim();if(!word)continue;const k=l+':'+word.toLowerCase();if(!D.words[k]){miss.push(word);continue}
-  const lem=String(r.lemma||word).replace(/<[^>]*>/g,'').trim(),lk=l+':'+lem.toLowerCase();
+ <small class="sub">1) Kopyala → 2) Claude uygulamasında yeni sohbete yapıştır, gönder → 3) Claude'un verdiği cevabın tamamını kopyala → 4) aşağı yapıştır → Uygula. Aboneliğinle çalışır, API gerekmez. Cevap yarıda kesilirse tamamlanan kelimeler yine alınır, kalanlar sonraki partide gelir. Claude "devam" ile sürdürürse o parçayı da ekleyip yapıştırabilirsin.</small>
+ <div class="row"><label>Parti: <select onchange="D.bsz=+this.value;save();draw()">${[20,40,60,80,100,150].map(n=>`<option ${n==bsz()?'selected':''}>${n}</option>`).join('')}</select></label><button onclick="bridgeCopy()" ${p.length?'':'disabled'}>📋 ${Math.min(bsz(),p.length)} kelimeyi kopyala</button></div>${bsz()>60?'<small class="sub">⚠️ 60 üstünde Claude cevabı genelde ikiye böler; "devam" yazman gerekebilir.</small>':''}<textarea id="bjson" rows="5" placeholder="Claude'un JSON cevabını buraya yapıştır"></textarea><div class="row"><button class="known" onclick="bridgeApply()">📥 Uygula</button></div><div id="bmsg"></div></details>`}
+async function bridgeCopy(){const l=lang(),t=batchPrompt(pendingWords(l).slice(0,bsz()),l);try{await navigator.clipboard.writeText(t);toast('Kopyalandı. Claude\'a yapıştır.')}catch(e){$('#bjson').value=t;$('#bjson').select();toast('Kutudaki metni kopyala')}}
+function bridgeApply(){const m=$('#bmsg'),raw=$('#bjson').value,arr=jsonObjs(raw);if(!arr.length){m.textContent='Cevapta tamamlanmış kelime bulunamadı. Claude\'un cevabını kopyaladığından emin ol.';return}
+ const l=lang();let ok=0,miss=[];for(const r of arr){const word=String(r.word||r.lemma||'').trim();if(!word)continue;const k=wkey(l,word);if(!D.words[k]){miss.push(word);continue}
+  const lem=String(r.lemma||word).replace(/<[^>]*>/g,'').trim(),lk=wkey(l,lem);
   if(lk!==k&&!/\s/.test(word)){const base=D.words[lk]||{w:lem,s:1,lv:1,int:0};D.words[lk]=base;aiApply(lk,r);syncLv(base);Object.assign(D.words[k],{of:lk,tr:base.tr,en:base.en})}else{aiApply(k,r);syncLv(D.words[k])}ok++}
- save();m.innerHTML=`✅ ${ok} kelime hazırlandı.${miss.length?' Bulunamayan: '+esc(miss.join(', ')):''}`;$('#bjson').value='';setTimeout(draw,1200)}
+ save();const left=pendingWords(l).length;m.innerHTML=`✅ ${ok} kelime hazırlandı. ${left} kelime bekliyor.${miss.length?' Bulunamayan: '+esc(miss.join(', ')):''}`;$('#bjson').value='';setTimeout(draw,1800)}
+const bsz=()=>D.bsz||40;
+// Yarıda kesilmiş/parça parça yapıştırılmış cevaptan tamamlanmış kelime nesnelerini çıkarır
+function jsonObjs(raw){const out=[];let d=0,st=-1,str=false,esc2=false;for(let i=0;i<raw.length;i++){const c=raw[i];if(str){if(esc2)esc2=false;else if(c==='\\')esc2=true;else if(c==='"')str=false;continue}
+  if(c==='"'){if(d>0)str=true;continue}if(c==='{'){if(d===0)st=i;d++}else if(c==='}'){if(d>0){d--;if(d===0&&st>=0){try{const o=JSON.parse(raw.slice(st,i+1));if(o&&(o.word||o.lemma)&&Array.isArray(o.senses))out.push(o)}catch(e){}st=-1}}}}return out}

@@ -1,5 +1,5 @@
 // LingQ tarzı kelime kartı: 1–5 seviye, ücretsiz sözlük ve çeviri, sözlük bağlantıları.
-function wcls(k){let w=D.words[k];if(!w)return's0';if(w.of&&D.words[w.of]&&w.s!=3)w=D.words[w.of];return w.s==1?'s1 l'+(w.lv||1):'s'+w.s}
+function wcls(k){let w=D.words[k]||D.words[nkey(k)];if(!w)return's0';if(w.of&&D.words[w.of]&&w.s!=3)w=D.words[w.of];return w.s==1?'s1 l'+(w.lv||1):'s'+w.s}
 function pickVoice(lg){try{const vs=speechSynthesis.getVoices(),p=lg.toLowerCase();return vs.find(v=>v.lang.replace('_','-').toLowerCase()===p&&v.localService)||vs.find(v=>v.lang.replace('_','-').toLowerCase()===p)||vs.find(v=>v.lang.toLowerCase().startsWith(p.slice(0,2)))}catch(e){return null}}
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
 // Android Chrome: cancel() hemen ardından speak() gelirse yeni okuma yutulabiliyor; bu yüzden kısa bekleme var.
@@ -22,7 +22,7 @@ function dictLinks(word,sent,l){const W=encodeURIComponent(word),S=encodeURIComp
  return L.concat([['DeepL','https://www.deepl.com/translator#'+l+'/tr/'+S],['Google','https://translate.google.com/?sl='+l+'&tl=tr&text='+S]]).map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}
 function setNoteField(w,name,val){if(!w.note||!D.models||!D.models[w.note.mid])return;const i=D.models[w.note.mid].flds.indexOf(name);if(i>=0)w.note.f[i]=esc(val)}
 
-function card(word,src,lang,ext){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k=l+':'+word.toLowerCase(),sent=sentenceOf(x.t,word);
+function card(word,src,lang,ext){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k=wkey(l,word),sent=sentenceOf(x.t,word);
  const w={...(D.words[k]||{w:word,s:0,int:0})};if(!w.ex&&sent)w.ex=sent;
  const lk=(!ext||!ext.one)&&!/\s/.test(word)?findLemma(l,word):null,base=lk&&lk!==k?D.words[lk]:null,vb=base||w;if(base&&!w.tr){w.tr=base.tr;w.en=base.en}
  const lsrc=D.words[k]&&!D.words[k].of?D.words[k]:null;if(lsrc)syncLv(lsrc);const lvw=lsrc||w,lv=lvw.s==1?(lvw.lv||1):lvw.s==2?5:0;window._sheet={word,src,lang,ext};

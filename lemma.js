@@ -22,6 +22,7 @@ function dictScreen(v){const l=lang(),all=Object.entries(D.words).filter(([k,w])
  else res=all.slice().sort((a,b)=>((sc(a[1]).pos||0)-(sc(b[1]).pos||0)));
  const shown=res.slice(0,80);
  v.innerHTML=`<div class="phead"><b>📖 Sözlük · ${FLAG[l]}</b><small>${all.length} kelime · ${withImg} resimli</small></div>
+ ${(()=>{const n=dupGroups().filter(([g])=>g.startsWith(l+':')).length;return n?`<div class="row"><button onclick="dedupUI()">🧹 ${n} yinelenen kelimeyi birleştir</button></div>`:''})()}
  <div class="langs">${['en','de'].map(x=>`<button class="${x==l?'on':''}" onclick="D.lang='${x}';save();draw()">${FLAG[x]} ${LNAME[x]}</button>`).join('')}</div>
  ${bridgePanel()}
  <input id="dq" placeholder="Kelime veya Türkçe anlam ara…" value="${esc(dq)}" autocapitalize="off" spellcheck="false">
@@ -29,3 +30,29 @@ function dictScreen(v){const l=lang(),all=Object.entries(D.words).filter(([k,w])
  ${res.length>shown.length?`<small class="sub">İlk ${shown.length} sonuç · aramayı daralt</small>`:''}`;fill();
  const inp=$('#dq');let t;inp.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{dq=inp.value;const p=inp.selectionStart;draw();const n=$('#dq');n.focus();n.setSelectionRange(p,p)},250)};
  v.querySelectorAll('.drow').forEach(r=>r.onclick=()=>{const w=D.words[r.dataset.k];card(w.w,w.ex||w.w,r.dataset.k.slice(0,2))})}
+// Kelime anahtarı normalleştirme: görünmez karakter, nbsp, HTML, baş/son noktalama, NFC, küçük harf.
+function nk(s){return String(s||'').normalize('NFC').replace(/<[^>]*>/g,'').replace(/&nbsp;/gi,' ').replace(/[­​-‏‪-‮⁠-⁤﻿]/g,'').replace(/[\s  - 　]+/g,' ').trim().replace(/^[.,;:!?"“”„«»()\[\]{}*_~\s]+|[.,;:!?"“”„«»()\[\]{}*_~\s]+$/g,'').toLowerCase()}
+const wkey=(l,w)=>l+':'+nk(w);
+const nkey=k=>k.slice(0,3)+nk(k.slice(3));
+function wScore(w){const s=w.sc||{};return(w.note?1000:0)+(w.img?100:0)+(w.s==1?10:0)+(s.reps||0)}
+function uniM(a,b){const o=[];for(const p of[a,b].filter(Boolean).join('\n').split(/\n| \/ /)){const t=p.trim();if(t&&!o.some(x=>x.toLowerCase()===t.toLowerCase()))o.push(t)}return o.join(' / ')}
+function mergeW(a,b){const ai=a.imgs||(a.img?[a.img]:[]),bi=b.imgs||(b.img?[b.img]:[]);a.imgs=[...new Set([...ai,...bi])];a.img=a.imgs[0]||'';
+ a.tr=uniM(a.tr,b.tr);a.en=uniM(a.en,b.en);for(const f of['ex','extr','ar','pos','hint','deck'])if(!a[f]&&b[f])a[f]=b[f];
+ if(b.tags)a.tags=[...new Set(((a.tags||'')+' '+b.tags).split(/\s+/).filter(Boolean))].join(' ');
+ const sa=a.sc||{},sb=b.sc||{};if(b.sc&&((sb.ivl||0)>(sa.ivl||0)||(sb.reps||0)>(sa.reps||0)&&!(sa.ivl>0))){a.sc=b.sc;a.due=b.due}
+ a.lv=Math.max(a.lv||1,b.lv||1);if(b.s==1||a.s==1)a.s=1;else if(!a.s)a.s=b.s;
+ if(b.note){const bb={...b};delete bb.alt;a.alt=[...(a.alt||[]),...(b.alt||[]),bb]}if(b.flag&&!a.flag)a.flag=b.flag;return a}
+// Aynı kelimenin farklı anahtarlarla tutulan kayıtlarını bul (anahtar ya da görünen yazım aynı)
+function dupGroups(){const g={};for(const k in D.words){const w=D.words[k],l=k.slice(0,2),gk=w.of?nkey(k):wkey(l,w.w||k.slice(3));(g[gk]=g[gk]||[]).push(k)}
+ return Object.entries(g).filter(([gk,ks])=>ks.length>1||ks[0]!==gk)}
+function dedupWords(){let merged=0,rekeyed=0;const remap={};
+ for(const[gk,ks]of dupGroups()){ks.sort((x,y)=>wScore(D.words[y])-wScore(D.words[x]));const win=D.words[ks[0]];if(win.w)win.w=String(win.w).normalize('NFC').replace(/[\u00AD\u200B-\u200F\u2060\uFEFF]/g,'').replace(/\u00A0/g,' ').trim().replace(/[.,;:!?]+$/,'');
+  for(const k of ks.slice(1)){mergeW(win,D.words[k]);merged++}
+  for(const k of ks){delete D.words[k];if(k!==gk)remap[k]=gk}
+  const ex=D.words[gk];D.words[gk]=ex&&ex!==win?mergeW(win,ex):win;
+  for(const k of ks)if(k!==gk&&nkey(k)===k)D.words[k]={w:k.slice(3),s:win.s==3?3:1,lv:1,of:gk};if(ks[0]!==gk)rekeyed++;if(win.s==1&&!win.of&&typeof syncLv=='function')syncLv(win)}
+ if(Object.keys(remap).length){for(const w of Object.values(D.words))if(w.of&&remap[w.of])w.of=remap[w.of];
+  for(const r of D.revlog||[])if(remap[r.k])r.k=remap[r.k]}
+ for(const w of Object.values(D.words))if(w.of&&(!D.words[w.of]||D.words[w.of]===w))delete w.of;
+ lemmaIdx=null;return{merged,rekeyed}}
+function dedupUI(){const r=dedupWords();save();toast(`🧹 ${r.merged} yinelenen birleştirildi`);draw()}

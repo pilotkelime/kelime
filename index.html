@@ -159,6 +159,7 @@ const save=()=>{if(typeof lemmaIdx!=='undefined')lemmaIdx=null;clearTimeout(save
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&saveT)flush()});addEventListener('pagehide',()=>{if(saveT)flush()});
 async function boot(){try{const v=await dataGet();if(v&&v.words){D=v}else{const old=localStorage.getItem(K);if(old){D=JSON.parse(old);await dataPut(D);try{localStorage.removeItem(K)}catch(e){}}}}catch(e){store=false;try{D=JSON.parse(localStorage.getItem(K))||D}catch(x){}}
  if(!D.lvSync){for(const w of Object.values(D.words)){if(w.s!=1||w.of)continue;const s=sc(w);if((s.reps||0)>0)syncLv(w);else if((w.lv||1)>1)setLevel(w,w.lv)}D.lvSync=1;save()}
+ if(!D.keyNorm){try{const r=dedupWords();console.log('dedup',r)}catch(e){console.error(e)}D.keyNorm=1;save()}
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}draw();sharedIn()}
 const $=s=>document.querySelector(s),esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let tab='lib',mode='read',q=null,cur=0,flip=false;
@@ -215,7 +216,7 @@ function ans(j){const w=q.list[q.i];show(q.opt[j]===w,w)}
 function check(){const w=q.list[q.i];show($('#a').value.trim().toLowerCase()==w.w.toLowerCase(),w)}
 function pick(n){const a=q.tiles[q.sel],b=q.tiles[n];if(b.done)return;if(a&&q.sel!==n&&a.i==b.i){a.done=b.done=true;q.left--;q.sel=null}else q.sel=n;draw()}
 function readFile(el,id){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{let s=r.result;if(/\.srt$/i.test(f.name))s=s.replace(/\r/g,'').replace(/^\d+\n.*-->.*$/gm,'').replace(/<[^>]+>/g,'').replace(/\n+/g,' ').trim();$('#'+id).value=s};r.readAsText(f)}
-function imp(){const l=$('#l').value,keys=[];for(const line of $('#c').value.split(/\r?\n/)){if(!line.trim()||line[0]=='#')continue;const d=line.includes('\t')?'\t':line.includes(';')?';':',';const[w,tr,en,ex]=(d=='\t'?line.split(d):[...line.matchAll(new RegExp('(?:^|'+d+')("(?:[^"]|"")*"|[^'+d+']*)','g'))].map(m=>m[1].replace(/^"|"$/g,'').replace(/""/g,'"'))).map(s=>s.trim());if(!w)continue;const k=l+':'+w.toLowerCase(),o=D.words[k];D.words[k]={w,tr:tr||(o&&o.tr)||'',en:en||(o&&o.en)||'',ex:ex||(o&&o.ex)||'',ar:o&&o.ar,s:o?o.s:1,int:o?o.int:0,due:o?o.due:Date.now()};keys.push(k)}
+function imp(){const l=$('#l').value,keys=[];for(const line of $('#c').value.split(/\r?\n/)){if(!line.trim()||line[0]=='#')continue;const d=line.includes('\t')?'\t':line.includes(';')?';':',';const[w,tr,en,ex]=(d=='\t'?line.split(d):[...line.matchAll(new RegExp('(?:^|'+d+')("(?:[^"]|"")*"|[^'+d+']*)','g'))].map(m=>m[1].replace(/^"|"$/g,'').replace(/""/g,'"'))).map(s=>s.trim());if(!w)continue;const k=wkey(l,w),o=D.words[k];D.words[k]={w,tr:tr||(o&&o.tr)||'',en:en||(o&&o.en)||'',ex:ex||(o&&o.ex)||'',ar:o&&o.ar,s:o?o.s:1,int:o?o.int:0,due:o?o.due:Date.now()};keys.push(k)}
 if(!keys.length){$('#m').textContent='Aktarılacak satır yok.';return}
 D.texts.push({l,n:$('#n').value.trim()||'Kelime listesi',t:keys.map(k=>D.words[k].w).join(', '),keys});setLast(l);save();openL(D.texts.length-1)}
 function exp(){$('#b').value=Object.values(D.words).filter(w=>w.s==1||w.s==2).map(w=>[w.w,mean(w),w.ex].map(s=>String(s||'').replace(/[\t\n]/g,' ')).join('\t')).join('\n')}
@@ -252,7 +253,7 @@ const map=JSON.parse(await z.file('media').async('string')),rev={};for(const i i
 const keys=[],ex=[],deckOf={};let batch=[],stored=0,cover='',warn=false;
 const flushImgs=async()=>{if(!batch.length)return;try{await putImgs(batch)}catch(x){warn=true}stored+=batch.length;batch=[]};
 for(let i=0;i<rows.length;i++){const[nid,mid,r]=rows[i];if(i%50===0){m.textContent=`Kartlar işleniyor… ${i}/${rows.length} · ${stored} medya kaydedildi`;await new Promise(s=>setTimeout(s,0))}
- const n=parseNoteNamed(r.split('\x1f'),(D.models[String(mid)]||{}).flds||[],l);if(!n.w)continue;const k=l+':'+n.w.toLowerCase(),o=D.words[k];
+ const n=parseNoteNamed(r.split('\x1f'),(D.models[String(mid)]||{}).flds||[],l);if(!n.w)continue;n.w=n.w.replace(/[\u00AD\u200B-\u200F\u2060\uFEFF]/g,'').replace(/\u00A0/g,' ').trim();const k=wkey(l,n.w),o=D.words[k];
  for(const nm of new Set([...r.matchAll(/\[sound:([^\]]+)\]/g)].map(m=>m[1]).concat([...r.matchAll(/<img[^>]+src=["']([^"']+)/g)].map(m=>m[1])))){if(rev[nm]==null||!z.file(rev[nm]))continue;
   batch.push([nm,new Blob([await z.file(rev[nm]).async('arraybuffer')],{type:MIME[(nm.split('.').pop()||'').toLowerCase()]||'image/jpeg'})]);if(!cover&&/\.(jpe?g|png|webp|gif)$/i.test(nm))cover=nm}
  if(batch.length>=100)await flushImgs();
