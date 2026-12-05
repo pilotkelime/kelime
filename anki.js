@@ -118,7 +118,11 @@ function fit(){var imgs=[].slice.call(document.images).filter(function(i){return
  for(var k=0;k<5;k++){var over=document.documentElement.scrollHeight-H;if(over<=2)break;
   imgs.forEach(function(i){var h=i.getBoundingClientRect().height,n=Math.max(90,h-over/rows-2);[["max-height",n+"px"],["width","auto"],["max-width","100%"],["object-fit","contain"],["margin","0 auto"],["display","block"]].forEach(function(x){i.style.setProperty(x[0],x[1],"important")})})}}
 var t;function later(){clearTimeout(t);t=setTimeout(fit,60)}
-addEventListener("load",fit);addEventListener("resize",later);[].forEach.call(document.images,function(i){i.addEventListener("load",later)});setTimeout(fit,250)})()</script></body></html>`}
+function colorSenses(){var bg=getComputedStyle(document.querySelector(".card")||document.body).backgroundColor.match(/\\d+/g)||[255,255,255],dark=(+bg[0]*.3+ +bg[1]*.59+ +bg[2]*.11)<110&&bg.length&&!(bg.length>3&&+bg[3]===0),P=dark?["#4fd1a5","#ff8a80","#82b1ff","#d7a6ff","#ffb74d"]:["#0b6e4f","#c0392b","#1d5fd1","#8e44ad","#c25e00"];
+ function num(el){var m=(el.textContent||"").match(/^\\s*(\\d+)\\s*[.)]/);return m?+m[1]:0}
+ [].forEach.call(document.querySelectorAll(".tr,.en"),function(box){var kids=[].filter.call(box.children,function(c){return num(c)>0});if(kids.length<2)return;kids.forEach(function(c){c.style.setProperty("color",P[(num(c)-1)%5],"important");[].forEach.call(c.querySelectorAll("b,span"),function(x){x.style.setProperty("color","inherit","important")})})});
+ [].forEach.call(document.querySelectorAll(".vocab-number,.vs-n"),function(b){var n=parseInt(b.textContent,10);if(n>0){b.style.setProperty("background",P[(n-1)%5],"important");b.style.setProperty("color",dark?"#111":"#fff","important")}})}
+addEventListener("load",function(){colorSenses();setTimeout(colorSenses,120)});addEventListener("load",fit);addEventListener("resize",later);[].forEach.call(document.images,function(i){i.addEventListener("load",later)});setTimeout(fit,250)})()</script></body></html>`}
 addEventListener("message",e=>{if(!e.data||!e.data.ktap)return;const f=document.querySelector("#cf");if(!f||e.source!==f.contentWindow)return;
  if(document.body.classList.contains("reviewing")&&rv&&!rv.ans){rv.ans=true;revShow()}
  else if((tab=="lesson"||tab=="study")&&mode=="fc"&&q&&!q.flip){q.flip=true;draw()}});
