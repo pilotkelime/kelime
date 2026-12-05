@@ -16,7 +16,7 @@ async function wikt(word,l){for(const q of[...new Set([word,word.toLowerCase(),w
 function lemmaOf(r){for(const x of r.e)for(const d of x.defs){const m=d.match(/\b(?:of|form of)\s+([\p{L}’'-]+(?:\s[\p{L}’'-]+)?)\s*$/u);if(m&&/(plural|past|participle|tense|person|singular|comparative|superlative|inflection|form)/i.test(d))return m[1]}return''}
 const POS={Noun:'İsim',Verb:'Fiil',Adjective:'Sıfat',Adverb:'Zarf',Phrase:'Öbek',Preposition:'Edat',Pronoun:'Zamir',Conjunction:'Bağlaç',Interjection:'Ünlem'};
 function sentenceOf(text,word){const re=new RegExp('(^|[^\\p{L}])'+word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}])','iu');return((text.match(/[^.!?\n]+[.!?]*/g)||[]).find(s=>re.test(s))||'').trim()}
-function bold(s,word){const e=esc(s),q=esc(word).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),st=q.length>4?q.replace(/(e|y)$/i,''):q;const r1=new RegExp('(^|[^\\p{L}])('+q+')(?![\\p{L}])','iu');if(r1.test(e))return e.replace(r1,'$1<b>$2</b>');return e.replace(new RegExp('(^|[^\\p{L}])('+st+'\\p{L}{0,4})(?![\\p{L}])','iu'),'$1<b>$2</b>')}
+function bold(s,word){const e=esc(s),q=esc(word).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),st=q.length>4?q.replace(/(ies|es|s|ed|ing|e|y)$/i,''):q;const r1=new RegExp('(^|[^\\p{L}])('+q+')(?![\\p{L}])','iu');if(r1.test(e))return e.replace(r1,'$1<b>$2</b>');return e.replace(new RegExp('(^|[^\\p{L}])('+st+'\\p{L}{0,4})(?![\\p{L}])','iu'),'$1<b>$2</b>')}
 function dictLinks(word,sent,l){const W=encodeURIComponent(word),S=encodeURIComponent(sent||word);
  const L=l=='de'?[['Tureng','https://tureng.com/tr/almanca-turkce/'+W],['Duden','https://www.duden.de/suchen/dudenonline/'+W]]:[['Tureng','https://tureng.com/tr/turkce-ingilizce/'+W],['Cambridge','https://dictionary.cambridge.org/dictionary/english/'+W]];
  return L.concat([['DeepL','https://www.deepl.com/translator#'+l+'/tr/'+S],['Google','https://translate.google.com/?sl='+l+'&tl=tr&text='+S]]).map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}
@@ -37,7 +37,7 @@ function card(word,src,lang,ext){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k
  <div class="sug" id="sug">${w.tr?'':'Anlam aranıyor…'}</div>
  <details class="medit"${w.tr?'':' open'}><summary>✏️ Anlamları düzenle</summary><label>🇹🇷 Türkçe anlam<textarea id="tr" class="mean mtr" rows="1">${esc(w.tr)}</textarea></label>
  <label>🇬🇧 İngilizce anlam<textarea id="en" class="mean" rows="1">${esc(w.en)}</textarea></label></details>
- <details${w.w&&w.w.toLowerCase()!==word.toLowerCase()||w.ar?' open':''}><summary>Kök biçim${l=='de'?', artikel ve çoğul':''}</summary><label>Kök biçim<input id="w" value="${esc(w.w||word)}"></label>${l=='de'?`<label>Artikel ve çoğul<input id="ar" value="${esc(w.ar)}" placeholder="der Flug, die Flüge"></label>`:''}</details>
+ ${base?`<div class="kokb">Kök biçim: <b>${esc(base.w)}</b>${base.ar?' · '+esc(base.ar):''}</div>`:''}<details${!base&&(w.w&&w.w.toLowerCase()!==word.toLowerCase()||w.ar)?' open':''}${base?' hidden':''}><summary>Kök biçim${l=='de'?', artikel ve çoğul':''}</summary>${base?'':`<label>Kök biçim<input id="w" value="${esc(w.w||word)}"></label>`}${l=='de'?`<label>Artikel ve çoğul<input id="ar" value="${esc(w.ar)}" placeholder="der Flug, die Flüge"></label>`:''}</details>
  <div class="dict">${dictLinks(word,w.ex,l)}</div>${D.words[k]&&D.words[k].s==1?'<button class="edl" id="xed">✏️ Kartı düzenle</button>':''}</div>`;fill();
  const close=()=>{if(tab=='vid'){$('#sh').innerHTML='';cue=null;tick()}else draw()};
  const put=lvl=>{const o=D.words[k]||{};['w','ar','tr','en'].forEach(i=>{if($('#'+i))w[i]=$('#'+i).value.trim()});if(!w.w)w.w=word;
@@ -99,7 +99,7 @@ function sentsOfW(w){try{if(w.note&&w.note.f){const names=(D.models[String(w.not
 
 // Her resmin altında kendi örnek cümlesi (Anki kartındaki gibi). Fazla resim/cümle sırayla eklenir.
 function pairsHtml(w,vb,base,word){const own=sentsOfW(w),bs=base?sentsOfW(base):[],ss=bs.length&&(base.note||!own.some(x=>x.t))?bs:own,im=vb.imgs||(vb.img?[vb.img]:[]);if(!ss.length&&!im.length)return'<div id="str" hidden></div>';
- const cap=(x,i,num)=>`<div class="psent" onclick="const t=this.querySelector('.str');if(t)t.hidden=!t.hidden">${num?`<b class="lqn">${i+1}.</b> `:''}${bold(x.s,word)}${x.t?`<div class="str" hidden>${trBold(x.h?x.t:esc(x.t),vb.tr||w.tr,i,ss.length)}</div>`:''}</div>`;
+ const bw=ss===bs&&base?base.w:word,cap=(x,i,num)=>`<div class="psent" onclick="const t=this.querySelector('.str');if(t)t.hidden=!t.hidden">${num?`<b class="lqn">${i+1}.</b> `:''}${bold(x.s,bw)}${x.t?`<div class="str" hidden>${trBold(x.h?x.t:esc(x.t),vb.tr||w.tr,i,ss.length)}</div>`:''}</div>`;
  const tile=(src,i)=>`<div class="pimg">${im.length>1?`<span class="pnum">${i+1}.</span>`:''}<img class="pic" data-img="${esc(src)}" alt=""></div>`;
  // Anki kartındaki kural: resim sayısı = cümle sayısı ise her cümle kendi resminin altında; değilse resimler ızgarada, cümleler altta sırayla
  if(im.length>1&&im.length===ss.length)return`<div class="pairs pgrid${im.length%2?' podd':''}">${im.map((src,i)=>`<div class="pair">${tile(src,i)}${cap(ss[i],i,false)}</div>`).join('')}</div><div id="str" hidden></div>`;
