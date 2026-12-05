@@ -27,7 +27,7 @@ Her adım bitince “✅ yapıldı, kontrol et” olarak işaretlenir.
 1. ✅ Kart düzenleyici: alanları düzenleme, biçimlendirme, resim ekleme, etiket, deste, önizleme, sıfırla, sil
 2. ✅ Kart tarayıcısı: arama (is:, deck:, tag:), filtre, sıralama, toplu askıya alma, deste, etiket, sıfırlama, silme
 3. ✅ Bayraklar (7 renk), işaretleme, gömme, sülük uyarısı ve etiketi; tarayıcıda filtre ve toplu bayrak
-4. ⬜ İstatistikler: bugün, gelecek tekrar tahmini, başarı oranı
+4. ✅ Anki istatistikleri: bugün, gelecek tahmini, kart sayıları, tekrarlar, doğru oranı, aralık, kolaylık, cevap düğmeleri
 5. ⬜ FSRS algoritması seçeneği
 6. ⬜ Sesli alanlar ([sound:]) ve TTS
 7. ⬜ .apkg dışa aktarma (AnkiDroid'e geri gönderme)

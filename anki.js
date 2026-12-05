@@ -90,7 +90,7 @@ let rv=null;
 function needReimport(){return!Object.keys(D.models||{}).length&&Object.values(D.words).some(w=>w.img&&!w.note)}
 const reimportMsg='<div class="box">📥 Kartların Anki şablonunla birebir görünmesi için .apkg desteni <b>➕ Ekle</b> ekranından bir kez daha yükle. İlerlemen korunur.</div>';
 function revScreen(){const v=$('#v');document.body.classList.remove('reviewing');rv=null;const c=conf();
- v.innerHTML=`<div class="hero"><h2>🔁 Desteler</h2>Anki ile aynı tekrar kuralları<br><small>Desteye dokun: Anki tekrarı · 🎯: Kart, Eşleştir, Test, Yaz</small></div>${needReimport()?reimportMsg:''}<button class="brb" onclick="tab='browse';draw()">🔎 Kart tarayıcısı: ara, filtrele, toplu işlem</button><div class="decks">${deckList().map(d=>{const k=counts(d),dep=d.split('::').length-1;return`<div class="deckrow"><button class="deck" style="padding-left:${12+dep*18}px" onclick="startRev('${encodeURIComponent(d)}')"><span>${esc(d.split('::').pop())}</span><b class="cn">${k.n}</b><b class="cl">${k.l}</b><b class="cr">${k.r}</b></button><button class="st" title="Çalış" onclick="studyDeckOpen('${encodeURIComponent(d)}')">🎯</button></div>`}).join('')||'<div class="box">Henüz kart yok. Anki destesi yükle ya da derste kelime işaretle.</div>'}</div>
+ v.innerHTML=`<div class="hero"><h2>🔁 Desteler</h2>Anki ile aynı tekrar kuralları<br><small>Desteye dokun: Anki tekrarı · 🎯: Kart, Eşleştir, Test, Yaz</small></div>${needReimport()?reimportMsg:''}<div class="row"><button class="brb" onclick="tab='browse';draw()">🔎 Kart tarayıcısı</button><button class="brb" onclick="tab='astats';draw()">📈 İstatistikler</button></div><div class="decks">${deckList().map(d=>{const k=counts(d),dep=d.split('::').length-1;return`<div class="deckrow"><button class="deck" style="padding-left:${12+dep*18}px" onclick="startRev('${encodeURIComponent(d)}')"><span>${esc(d.split('::').pop())}</span><b class="cn">${k.n}</b><b class="cl">${k.l}</b><b class="cr">${k.r}</b></button><button class="st" title="Çalış" onclick="studyDeckOpen('${encodeURIComponent(d)}')">🎯</button></div>`}).join('')||'<div class="box">Henüz kart yok. Anki destesi yükle ya da derste kelime işaretle.</div>'}</div>
  <details class="box"><summary>⚙️ Deste ayarları</summary>
  <label>Günlük yeni kart<input id="c1" type="number" value="${c.new.perDay}"></label><label>Günlük tekrar<input id="c2" type="number" value="${c.rev.perDay}"></label>
  <label>Öğrenme adımları (dk)<input id="c3" value="${c.new.delays.join(' ')}"></label><label>Mezuniyet aralığı (gün)<input id="c4" type="number" value="${c.new.ints[0]}"></label><label>Kolay aralığı (gün)<input id="c5" type="number" value="${c.new.ints[1]}"></label>
@@ -105,16 +105,16 @@ function revShow(){const v=$('#v'),k=counts(rv.deck),cur=nextCard(rv.deck);
  rv.k=cur[0];const w=cur[1],s=cur[2],now=Date.now();
  const fl=w.flag?`<div class="flagbar" style="background:${FLAGS[w.flag][1]}"></div>`:'',mk=/(^|\s)marked(\s|$)/.test(w.tags||'')?'<span class="mark">⭐</span>':'';
  v.innerHTML=`<div class="rev">${top}${fl}${mk}<iframe id="cf" sandbox="allow-scripts" title="Kart"></iframe><div class="rbot">${rv.ans?[['Tekrar','a1'],['Zor','a2'],['İyi','a3'],['Kolay','a4']].map(([n,c],i)=>`<button class="${c}" onclick="answer(${i+1})"><small>${btnLabel(s,i+1,now)}</small>${n}</button>`).join(''):'<button class="show" onclick="rv.ans=true;revShow()">CEVABI GÖSTER</button>'}</div></div>`;
- showCard($('#cf'),w,rv.ans)}
+ if(!rv.ans||!rv.shown||rv.sk!==rv.k){rv.shown=Date.now();rv.sk=rv.k}showCard($('#cf'),w,rv.ans)}
 const FLAGS=[['Yok',''],['Kırmızı','#e5484d'],['Turuncu','#f76b15'],['Yeşil','#30a46c'],['Mavi','#3b82f6'],['Pembe','#e93d82'],['Turkuaz','#12a594'],['Mor','#8e4ec6']];
-function snap(){const k=rv.k;rv.undo={k,w:JSON.parse(JSON.stringify(D.words[k])),day:{...today()}}}
+function snap(){const k=rv.k;rv.undo={k,w:JSON.parse(JSON.stringify(D.words[k])),day:{...today()},rl:(D.revlog||[]).length}}
 function answer(e){const w=D.words[rv.k],s=sc(w),t=today();logAct('rev');snap();if(s.t===0)t.n++;else if(s.t===2)t.r++;
- w.sc=nextSc(s,e,Date.now(),true);w.due=w.sc.due;
+ w.sc=nextSc(s,e,Date.now(),true);w.due=w.sc.due;D.revlog=D.revlog||[];D.revlog.push({t:Date.now(),k:rv.k,e,ty:s.t,iv:s.t===2?s.ivl:0,ni:w.sc.t===2?w.sc.ivl:0,ms:Math.min(60000,Date.now()-(rv.shown||Date.now()))});if(D.revlog.length>20000)D.revlog.splice(0,D.revlog.length-20000);
  if(e===1&&s.t===2){const lf=conf().lapse.leechFails||8,n=w.sc.lapses;if(n>=lf&&(n-lf)%Math.max(1,Math.ceil(lf/2))===0){addTag(w,'leech');if(conf().lapse.leechAction===0){w.susp=true;toast('⚠️ Sülük kart askıya alındı: '+n+' kez unuttun')}else toast('⚠️ Sülük kart: "'+w.w+'" '+n+' kez unutuldu. Kartı düzenlemeyi düşün.')}}
  rv.ans=false;save();revShow()}
 function addTag(w,t){const s=new Set((w.tags||'').split(/\s+/).filter(Boolean));s.add(t);w.tags=[...s].join(' ')}
 function togTag(w,t){const s=new Set((w.tags||'').split(/\s+/).filter(Boolean));s.has(t)?s.delete(t):s.add(t);w.tags=[...s].join(' ')}
-function revUndo(){if(!rv||!rv.undo)return;const u=rv.undo;D.words[u.k]=u.w;D.day=u.day;rv.undo=null;rv.ans=true;save();revShow()}
+function revUndo(){if(!rv||!rv.undo)return;const u=rv.undo;D.words[u.k]=u.w;D.day=u.day;if(D.revlog&&u.rl!=null)D.revlog.length=Math.min(D.revlog.length,u.rl);rv.undo=null;rv.ans=true;save();revShow()}
 function revAct(a,x){const w=D.words[rv.k];closeSheet();snap();
  if(a==='susp'){w.susp=true;toast('Kart askıya alındı')}
  if(a==='bury'){w.bury=dayStart();toast('Kart yarına kadar gömüldü')}

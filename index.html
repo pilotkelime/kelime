@@ -91,6 +91,9 @@ body.editing #nav{display:none}.pv .rtop button{font-size:15px}.pv .rtop button:
 .rmenu2{position:fixed;inset:0;z-index:20}.mbg{position:absolute;inset:0;background:#0006}.msh{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:20px 20px 0 0;padding:16px;display:flex;flex-direction:column;gap:8px;max-width:640px;margin:auto}.msh small{opacity:.7;text-align:center}
 .flags{display:flex;gap:8px;justify-content:space-between;margin:4px 0 6px}.flags button{width:38px;height:38px;border-radius:50%;border:2px solid transparent;color:#fff;font-weight:700;padding:0}.flags button.on{border-color:var(--fg)}
 .fdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+.sub{display:block;opacity:.7;font-size:13px}.achart{display:flex;gap:1px;align-items:stretch;margin:8px 0}.acol{flex:1;display:flex;flex-direction:column;min-width:0}.astack{flex:1;display:flex;flex-direction:column-reverse}.astack i{display:block;width:100%;min-height:0}.acol small{font-size:9px;height:14px;opacity:.7;white-space:nowrap;overflow:visible}
+.stackbar{display:flex;height:18px;border-radius:9px;overflow:hidden;margin:8px 0;background:var(--line)}.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+.btab{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.btab td,.btab th{text-align:center;padding:6px 2px;border-bottom:1px solid var(--line)}.btab td:first-child{text-align:left}.a1t{color:#e5484d}.a3t{color:#30a46c}.a4t{color:#3b82f6}
 </style></head><body><main>
 <nav class="row" id="nav"></nav><div id="v"></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -103,6 +106,7 @@ body.editing #nav{display:none}.pv .rtop button{font-size:15px}.pv .rtop button:
 <script src="stats.js"></script>
 <script src="editor.js"></script>
 <script src="browser.js"></script>
+<script src="ankistats.js"></script>
 <script>
 const K='kelime-v1';
 let D={texts:[
@@ -121,6 +125,7 @@ if(tab=='lib')libScreen(v);
 if(tab=='course')courseScreen(v);
 if(tab=='stats')statsScreen(v);
 if(tab=='browse')browseScreen(v);
+if(tab=='astats')ankiStats(v);
 if(tab=='vid'){v.innerHTML=`<select id="l"><option value="en">İngilizce</option><option value="de">Almanca</option></select><input id="yt" placeholder="YouTube bağlantısı yapıştır"><button onclick="loadYT()">YouTube'u aç</button><label>veya video dosyası<input type="file" accept="video/*" onchange="loadV(this)"></label><div id="ytp"></div><label>SRT altyazı<input type="file" accept=".srt,.vtt" onchange="loadS(this)"></label><video id="vd" controls playsinline ontimeupdate="tick()"></video><div class="box" id="sub" onclick="subTap(event)">Altyazı burada görünür.</div>`;cue=null}
 if(tab=='add'){v.innerHTML=`<h2>➕ Ders ekle</h2><label>Dil<select id="l" onchange="$('#csw').innerHTML=courseSelect(this.value)">${['en','de'].map(x=>`<option value="${x}" ${x==lang()?'selected':''}>${LNAME[x]}</option>`).join('')}</select></label><div id="csw">${courseSelect(lang())}</div>
 <div class="box"><b>📚 Dosyadan içe aktar</b><br><small>PDF, EPUB (e-kitap), Word (.docx), TXT veya SRT. Uzun metinler derslere bölünür.</small><input type="file" accept=".pdf,.epub,.docx,.txt,.srt,application/pdf,application/epub+zip" onchange="importFile(this)"><div id="im"></div></div>
