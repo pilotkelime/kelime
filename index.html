@@ -28,10 +28,21 @@ video{width:100%;border-radius:14px}#sub{font-size:20px;min-height:64px;text-ali
 .mn{font-size:18px}.mn,.exs div{white-space:pre-line}.exs{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}.pos{opacity:.8;margin:4px 0}
 .flip{white-space:normal}.box .hint{margin-top:8px}
 #ytp iframe{width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:14px}.del{background:none;border:0;color:#fff;float:right;font-size:18px;padding:0 4px}
+body.reviewing #nav{display:none}body.reviewing main{padding:0;max-width:none}
+.rev{position:fixed;inset:0;display:flex;flex-direction:column;background:#fff;color:#1f2a44;z-index:5}
+.rtop{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#0f6b55;color:#fff}.rtop button{background:none;border:0;color:#fff;font-size:22px;padding:4px 8px}.rdn{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cn,.cl,.cr{min-width:26px;text-align:right}.cn{color:#3b82f6}.cl{color:#e5484d}.cr{color:#30a46c}.rtop .cn{color:#9cc4ff}.rtop .cl{color:#ffb3b3}.rtop .cr{color:#a6f0c6}
+#cf{flex:1;width:100%;border:0;background:#fff}.fcf{width:100%;height:65vh;border:1px solid var(--line);border-radius:14px;background:#fff}
+.rbot{display:flex;gap:6px;padding:8px;background:#f3f4f2}.rbot button{flex:1;border:0;border-radius:10px;padding:10px 4px;font-weight:700;color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px}.rbot small{font-weight:400;font-size:12px;opacity:.9}
+.rbot .show{background:#2f6fde;padding:16px}.a1{background:#e5484d}.a2{background:#7a8490}.a3{background:#30a46c}.a4{background:#2f6fde}
+.rmenu{display:flex;gap:6px;justify-content:center;padding:0 8px 10px;background:#f3f4f2}.rmenu button{font-size:13px;padding:6px 10px;background:#fff;color:#1f2a44}
+.rdone{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px}
+.deck{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin:4px 0}.deck span{flex:1}
 </style></head><body><main>
 <nav class="row" id="nav"></nav><div id="v"></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
+<script src="anki.js"></script>
 <script>
 const K='kelime-v1';
 let D={texts:[
@@ -42,22 +53,19 @@ const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){store=fal
 const $=s=>document.querySelector(s),esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let tab='lib',mode='read',q=null,cur=0,flip=false;
 const T={lib:'📚 Kütüphane',add:'➕ Ekle',vid:'🎬 Video',rev:'🔁 Tekrar',bak:'💾 Yedek'};
-function go(t){q=null;if(t=='rev')q=null;tab=t;flip=false;draw()}
+function go(t){rv=null;document.body.classList.remove('reviewing');q=null;if(t=='rev')q=null;tab=t;flip=false;draw()}
 function draw(){$('#sh').innerHTML='';
 $('#nav').innerHTML=Object.keys(T).map(k=>`<button class="${tab==k?'on':''}" onclick="go('${k}')">${T[k]}</button>`).join('');
 const v=$('#v');
 if(tab=='lib'){const all=Object.values(D.words);
-v.innerHTML=`<div class="hero"><h2>Kelime Atölyesi</h2>${all.filter(w=>w.s==1).length} öğreniliyor · ${all.filter(w=>w.s==2).length} biliniyor · ${all.filter(w=>w.s==1&&w.due<=Date.now()).length} tekrar bekliyor</div>`+D.texts.map((t,i)=>{const u=[...new Set(words(t).map(w=>t.l+':'+w.toLowerCase()))],p=Math.round(100*u.filter(k=>D.words[k]&&D.words[k].s==2).length/(u.length||1));return `<button class="cov" style="background:linear-gradient(135deg,hsl(${i*67+200} 55% 30%),hsl(${i*67+240} 55% 42%))" onclick="openL(${i})"><span class="del" onclick="event.stopPropagation();delL(${i})">✕</span>${t.cover?`<img data-img="${esc(t.cover)}" alt="">`:''}${t.l=='de'?'🇩🇪':'🇬🇧'} <b>${esc(t.n||t.t.slice(0,40))}</b><br><small>${u.length} kelime · %${p} biliniyor</small><div class="bar"><i style="width:${p}%"></i></div></button>`}).join('')}
+v.innerHTML=`<div class="hero"><h2>Kelime Atölyesi</h2>${all.filter(w=>w.s==1).length} öğreniliyor · ${all.filter(w=>w.s==2).length} biliniyor · ${(k=>k.n+k.l+k.r)(counts())} kart bugün çalışılacak</div>`+D.texts.map((t,i)=>{const u=[...new Set(words(t).map(w=>t.l+':'+w.toLowerCase()))],p=Math.round(100*u.filter(k=>D.words[k]&&D.words[k].s==2).length/(u.length||1));return `<button class="cov" style="background:linear-gradient(135deg,hsl(${i*67+200} 55% 30%),hsl(${i*67+240} 55% 42%))" onclick="openL(${i})"><span class="del" onclick="event.stopPropagation();delL(${i})">✕</span>${t.cover?`<img data-img="${esc(t.cover)}" alt="">`:''}${t.l=='de'?'🇩🇪':'🇬🇧'} <b>${esc(t.n||t.t.slice(0,40))}</b><br><small>${u.length} kelime · %${p} biliniyor</small><div class="bar"><i style="width:${p}%"></i></div></button>`}).join('')}
 if(tab=='vid'){v.innerHTML=`<select id="l"><option value="en">İngilizce</option><option value="de">Almanca</option></select><input id="yt" placeholder="YouTube bağlantısı yapıştır"><button onclick="loadYT()">YouTube'u aç</button><label>veya video dosyası<input type="file" accept="video/*" onchange="loadV(this)"></label><div id="ytp"></div><label>SRT altyazı<input type="file" accept=".srt,.vtt" onchange="loadS(this)"></label><video id="vd" controls playsinline ontimeupdate="tick()"></video><div class="box" id="sub" onclick="subTap(event)">Altyazı burada görünür.</div>`;cue=null}
 if(tab=='add'){v.innerHTML=`<div class="box"><b>🃏 Anki destesi yükle (.apkg)</b><br>Aşağıdaki dili seç, sonra dosyayı seç.<input type="file" onchange="apkg(this)"><div id="am"></div></div><input id="n" placeholder="Ders adı"><label>TXT veya SRT dosyası<input type="file" accept=".txt,.srt" onchange="readFile(this,'t')"></label><select id="l"><option value="en">İngilizce</option><option value="de">Almanca</option></select><textarea id="t" rows="9" placeholder="Metni yapıştır"></textarea><button onclick="addText()">Kaydet ve oku</button><h3>Kelime listesi aktar</h3><p><small>Her satır: kelime, Türkçe, İngilizce, örnek. Sekme, noktalı virgül veya virgülle ayrılmış. Dil yukarıdan seçilir.</small></p><input type="file" accept=".csv,.txt,.tsv" onchange="readFile(this,'c')"><textarea id="c" rows="5" placeholder="crew;ekip;a team on an aircraft"></textarea><button onclick="imp()">Listeyi aktar</button><div id="m"></div>`}
 if(tab=='lesson'){const x=D.texts[cur];
 v.innerHTML=`<div class="row">${Object.entries(M).map(([k,n])=>`<button class="${mode==k?'on':''}" onclick="setMode('${k}')">${n}</button>`).join('')}</div><div id="p"></div>`;
 if(mode!='read')play();else{$('#p').innerHTML=`<div class="box" id="txt">${x.t.split(/([\p{L}\p{M}'’-]+)/u).map((p,i)=>i%2?`<span class="w s${(D.words[x.l+':'+p.toLowerCase()]||{s:0}).s}">${esc(p)}</span>`:esc(p)).join('')}</div><small>Mavi: yeni · Sarı: öğreniliyor · İşaretsiz: biliniyor. Kelimeye dokun.</small>`;
 $('#txt').onclick=e=>{if(e.target.classList.contains('w'))card(e.target.textContent)}}}
-if(tab=='rev'){const due=Object.entries(D.words).filter(([k,w])=>w.s==1&&w.due<=Date.now()).sort((a,b)=>a[1].due-b[1].due);
-if(!due.length){v.innerHTML='<div class="box">Şu an tekrar edilecek kart yok. Metinden kelime işaretle.</div>';return}
-const[k,w]=due[0];
-v.innerHTML=`<small>${due.length} kart</small><div class="box"><h2>${esc(w.w)}</h2>${flip?info(w):''}</div><div class="row">${flip?['Tekrar','Zor','İyi','Kolay'].map((n,i)=>`<button onclick="grade(${i})">${n}</button>`).join(''):'<button onclick="flip=true;draw()">Cevabı göster</button>'}</div>`;window.k=k}
+if(tab=='rev'){if(rv)revShow();else revScreen()}
 if(tab=='bak'){v.innerHTML=`<button onclick="exp()">Kelime listesini göster (Anki / Quizlet)</button><p>Aşağıdaki metni kopyalayıp saklarsan yedeğin olur. Geri yüklemek için yedeği yapıştır.</p><textarea id="b" rows="10">${esc(JSON.stringify(D))}</textarea><div class="row"><button onclick="navigator.clipboard.writeText($('#b').value).catch(()=>$('#b').select())">Kopyala</button><button onclick="restore()">Geri yükle</button></div><div id="m"></div>`}
 fill();if(!store)v.insertAdjacentHTML('afterbegin','<div class="box">Uyarı: Bu tarayıcı veriyi saklayamıyor.</div>')}
 const pics=w=>{const a=w.imgs||(w.img?[w.img]:[]);return a.length?`<div class="pics">${a.map(s=>`<img class="pic" data-img="${esc(s)}" alt="">`).join('')}</div>`:''};
@@ -78,7 +86,7 @@ if(mode=='match'){if(!q.tiles){const s=q.list.slice(0,5);q.left=s.length;q.tiles
 p.innerHTML=q.left?`<div class="grid">${q.tiles.map((t,n)=>`<button class="${t.done?'done':q.sel===n?'on':''}" onclick="pick(${n})">${esc(t.t)}</button>`).join('')}</div>`:end('Hepsi eşleşti');return}
 if(q.i>=q.list.length){p.innerHTML=end(mode=='fc'?'Kartlar bitti':q.ok+' / '+q.list.length+' doğru');return}
 const w=q.list[q.i],n=`<small>${q.i+1} / ${q.list.length}</small>`;
-if(mode=='fc')p.innerHTML=n+`<div class="box flip" onclick="q.flip=!q.flip;draw()">${q.flip?info(w):pics(w)+'<h2>'+esc(w.w)+'</h2>'}</div><button onclick="next()">Sonraki</button>`;
+if(mode=='fc'){p.innerHTML=n+`<iframe id="cf" class="fcf" sandbox="allow-scripts" title="Kart"></iframe><div class="row"><button onclick="q.flip=!q.flip;draw()">${q.flip?'Ön yüz':'Cevabı göster'}</button><button onclick="next()">Sonraki</button></div>`;showCard($('#cf'),w,q.flip)}
 if(mode=='test'){if(!q.opt)q.opt=mix([w,...mix(all.filter(o=>o!==w&&mean(o)!=mean(w))).slice(0,3)]);p.innerHTML=n+`<div class="box"><h2>${esc(w.w)}</h2></div>${q.opt.map((o,j)=>`<div class="row"><button onclick="ans(${j})">${esc(mean(o))}</button></div>`).join('')}<div id="f"></div>`}
 if(mode=='write')p.innerHTML=n+`<div class="box">${esc(mean(w))}</div><input id="a" autocapitalize="off" placeholder="Kelimeyi yaz"><button onclick="check()">Kontrol et</button><div id="f"></div>`}
 const end=m=>`<div class="box">${m}</div><button onclick="q=null;draw()">Yeniden</button>`;
@@ -110,12 +118,13 @@ try{const z=await JSZip.loadAsync(f);
 if(z.file('collection.anki21b'))throw new Error('Yeni Anki biçimi. Dışa aktarırken "eski sürümleri destekle" seçeneğini işaretle.');
 const c=z.file('collection.anki21')||z.file('collection.anki2');if(!c)throw new Error('Deste bulunamadı.');
 const SQL=await initSqlJs(),db=new SQL.Database(await c.async('uint8array'));
-const rows=db.exec('select flds from notes')[0].values;db.close();
+const meta=ankiMeta(db,l),rows=db.exec('select id,flds from notes')[0].values;db.close();
 const map=JSON.parse(await z.file('media').async('string')),rev={};for(const i in map)rev[map[i]]=i;
 const keys=[],imgs=[],ex=[];
-for(const[r]of rows){const n=parseNote(r.split('\x1f'));if(!n.w)continue;const k=l+':'+n.w.toLowerCase(),o=D.words[k];
+for(const[nid,r]of rows){const n=parseNote(r.split('\x1f'));if(!n.w)continue;const k=l+':'+n.w.toLowerCase(),o=D.words[k];
 const ok=[];for(const s of n.imgs){if(rev[s]!=null&&z.file(rev[s])){imgs.push([s,new Blob([await z.file(rev[s]).async('arraybuffer')],{type:/png$/i.test(s)?'image/png':/webp$/i.test(s)?'image/webp':'image/jpeg'})]);ok.push(s)}}n.imgs=ok;n.img=ok[0]||'';n.l=l;
-D.words[k]={...n,s:o?o.s:1,lv:o&&o.lv||1,int:o?o.int:0,due:o?o.due:Date.now()};keys.push(k);if(n.ex)ex.push(n.ex)}
+const mt=meta[nid]||{},keep=o&&o.sc&&o.sc.reps>=((mt.sc&&mt.sc.reps)||0);
+D.words[k]={...n,s:o&&o.s!=null?o.s:1,lv:o&&o.lv||1,note:mt.note,deck:mt.deck,tags:mt.tags,sc:keep?o.sc:mt.sc,susp:o?o.susp:false};keys.push(k);if(n.ex)ex.push(n.ex)}
 let warn=false;try{await putImgs(imgs)}catch(x){warn=true}
 const name=f.name.replace(/\.apkg$/i,'').replace(/^[0-9a-f]{8}-/,'').replace(/^Se.{1,3}ili.Notlar.*/,'Seçili Notlar');
 D.texts.push({l,n:name,t:ex.join('\n')||keys.map(k=>D.words[k].w).join(', '),keys,cover:imgs[0]&&imgs[0][0]});save();openL(D.texts.length-1);mode='fc';draw();
@@ -143,9 +152,6 @@ $('#sh').innerHTML=`<h2>${esc(word)}</h2>${pics(w)}${f('w','Temel biçim')}${x.l
 const close=()=>{if(tab=='vid'){$('#sh').innerHTML='';cue=null;tick()}else draw()};
 const put=(s,lv)=>{['w','ar','tr','en','ex'].forEach(i=>{if($('#'+i))w[i]=$('#'+i).value.trim()});w.s=s;if(lv)w.lv=lv;w.due=w.due||Date.now();D.words[k]=w;save();close()};
 [1,2,3,4].forEach(n=>$('#L'+n).onclick=()=>put(1,n));$('#c').onclick=()=>put(2);$('#g').onclick=()=>put(3);$('#z').onclick=close}
-function grade(g){const w=D.words[window.k],i=w.int||0;
-w.int=g==0?0:g==1?Math.max(1,i*1.2):g==2?Math.max(3,i*2.5):Math.max(7,i*3.5);
-w.due=Date.now()+(g==0?6e4:w.int*864e5);save();flip=false;draw()}
 function restore(){try{const n=JSON.parse($('#b').value);if(!Array.isArray(n.texts)||!n.texts.length||!n.words)throw 0;for(const t of n.texts)if(!['en','de'].includes(t.l))throw 0;for(const w of Object.values(n.words)){w.s=+w.s;w.lv=+w.lv||1}D=n;cur=0;save();go('lib')}catch(e){$('#m').textContent='Yedek okunamadı.'}}
 draw();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

@@ -1,0 +1,109 @@
+// Anki uyumlu tekrar motoru (SM-2, Anki v3 kuralları) ve Anki şablon çizici.
+const DEF_CONF={new:{delays:[1,10],ints:[1,4],initialFactor:2500,perDay:20},rev:{perDay:200,ease4:1.3,hardFactor:1.2,ivlFct:1,maxIvl:36500},lapse:{delays:[10],mult:0,minInt:1},learnAhead:20,rollover:4};
+const MIN=6e4,DAY=864e5;
+function conf(){if(!D.conf)D.conf=JSON.parse(JSON.stringify(DEF_CONF));return D.conf}
+function dayStart(t){t=t||Date.now();const d=new Date(t);d.setHours(conf().rollover,0,0,0);if(d.getTime()>t)d.setDate(d.getDate()-1);return d.getTime()}
+function today(){const k=new Date(dayStart()).toDateString();if(!D.day||D.day.k!==k)D.day={k,n:0,r:0};return D.day}
+function sc(w){if(!w.sc)w.sc=w.int>0?{t:2,ivl:Math.max(1,Math.round(w.int)),fac:2500,due:dayStart(w.due||Date.now()),reps:1,lapses:0,step:0}:{t:0,due:0,ivl:0,fac:0,reps:0,lapses:0,step:0,pos:Date.now()};return w.sc}
+
+// Anki'nin aralık bulanıklığı (fuzz)
+function fuzzRange(ivl){if(ivl<2.5)return[ivl,ivl];let d=1;for(const[a,b,f]of[[2.5,7,.15],[7,20,.1],[20,1e9,.05]])d+=f*Math.max(0,Math.min(ivl,b)-a);const lo=Math.max(2,Math.round(ivl-d)),hi=Math.round(ivl+d);return[lo,Math.max(lo,hi)]}
+function fuzz(ivl){const[lo,hi]=fuzzRange(ivl);return lo+Math.floor(Math.random()*(hi-lo+1))}
+function hardDelay(dl,step){if(step>0)return dl[step];return dl.length>1?(dl[0]+dl[1])/2:Math.min(dl[0]*1.5,dl[0]+1440)}
+
+// ease: 1 Tekrar, 2 Zor, 3 İyi, 4 Kolay
+function nextSc(s0,ease,now,fz){const c=conf(),s={...s0};s.reps=(s.reps||0)+1;
+ const learn=(dl,grad)=>{if(!dl.length)return grad();
+  if(ease===1){s.step=0;s.due=now+dl[0]*MIN}
+  else if(ease===2){s.step=Math.min(s.step||0,dl.length-1);s.due=now+hardDelay(dl,s.step)*MIN}
+  else if(ease===3&&(s.step||0)+1<dl.length){s.step=(s.step||0)+1;s.due=now+dl[s.step]*MIN}
+  else grad()};
+ if(s.t===0||s.t===1){if(s.t===0){s.t=1;s.step=0}
+  learn(c.new.delays,()=>{s.t=2;s.fac=c.new.initialFactor;const iv=ease===4?c.new.ints[1]:c.new.ints[0];s.ivl=fz?fuzz(iv):iv;s.due=dayStart(now)+s.ivl*DAY;s.step=0})}
+ else if(s.t===3){
+  if(!c.lapse.delays.length){s.t=2;s.due=dayStart(now)+s.ivl*DAY}
+  else learn(c.lapse.delays,()=>{s.t=2;if(ease===4)s.ivl+=1;s.due=dayStart(now)+s.ivl*DAY;s.step=0})}
+ else{const r=c.rev,late=Math.max(0,Math.round((dayStart(now)-s.due)/DAY)),f=s.fac/1000,cap=x=>Math.min(r.maxIvl,Math.max(1,x));
+  if(ease===1){s.lapses=(s.lapses||0)+1;s.fac=Math.max(1300,s.fac-200);s.ivl=Math.max(c.lapse.minInt,Math.round(s.ivl*c.lapse.mult));
+   if(c.lapse.delays.length){s.t=3;s.step=0;s.due=now+c.lapse.delays[0]*MIN}else s.due=dayStart(now)+s.ivl*DAY}
+  else{const hard=cap(Math.round(r.hardFactor>1?Math.max(s.ivl+1,s.ivl*r.hardFactor*r.ivlFct):s.ivl*r.hardFactor*r.ivlFct)),
+    good=cap(Math.max(hard+1,Math.round((s.ivl+late/2)*f*r.ivlFct))),
+    easy=cap(Math.max(good+1,Math.round((s.ivl+late)*f*r.ease4*r.ivlFct)));
+   let iv=[0,0,hard,good,easy][ease];if(fz)iv=cap(fuzz(iv));
+   if(ease===2)s.fac=Math.max(1300,s.fac-150);if(ease===4)s.fac+=150;
+   s.ivl=iv;s.due=dayStart(now)+iv*DAY}}
+ return s}
+
+function fmtIvl(ms){const m=ms/MIN;if(m<60)return'<'+Math.max(1,Math.round(m))+'dk';if(m<1440)return Math.round(m/60)+'sa';const d=Math.round(ms/DAY);if(d<30)return d+'g';if(d<365)return(d/30).toFixed(1).replace('.0','')+'ay';return(d/365).toFixed(1).replace('.0','')+'y'}
+function btnLabel(s,ease,now){const n=nextSc(s,ease,now,false);return fmtIvl(n.t===2?n.ivl*DAY:n.due-now)}
+
+// kartlar ve desteler
+function cards(deck){return Object.entries(D.words).filter(([k,w])=>w.s==1&&!w.susp&&(!deck||(w.deck||'Kendi kelimelerim')===deck||(w.deck||'').startsWith(deck+'::'))).map(([k,w])=>[k,w,sc(w)])}
+function counts(deck){const now=Date.now(),c=conf(),t=today(),eod=dayStart(now)+DAY,cs=cards(deck);
+ return{n:Math.max(0,Math.min(cs.filter(x=>x[2].t===0).length,c.new.perDay-t.n)),l:cs.filter(x=>(x[2].t===1||x[2].t===3)&&x[2].due<eod).length,r:Math.max(0,Math.min(cs.filter(x=>x[2].t===2&&x[2].due<eod).length,c.rev.perDay-t.r))}}
+function nextCard(deck){const now=Date.now(),c=conf(),t=today(),eod=dayStart(now)+DAY,cs=cards(deck),by=(a,b)=>a[2].due-b[2].due;
+ const lrn=cs.filter(x=>x[2].t===1||x[2].t===3).sort(by),rev=cs.filter(x=>x[2].t===2&&x[2].due<eod).sort(by),nw=cs.filter(x=>x[2].t===0).sort((a,b)=>(a[2].pos||0)-(b[2].pos||0));
+ const revLeft=Math.min(rev.length,c.rev.perDay-t.r),newLeft=Math.min(nw.length,c.new.perDay-t.n);
+ if(lrn.length&&lrn[0][2].due<=now)return lrn[0];
+ if(revLeft>0&&newLeft>0)return newLeft*(t.r+1)>revLeft*(t.n+1)?nw[0]:rev[0];
+ if(revLeft>0)return rev[0];if(newLeft>0)return nw[0];
+ if(lrn.length&&lrn[0][2].due<=now+c.learnAhead*MIN)return lrn[0];
+ return null}
+function nextLearnAt(deck){const l=cards(deck).filter(x=>x[2].t===1||x[2].t===3).sort((a,b)=>a[2].due-b[2].due);return l.length&&l[0][2].due<dayStart()+DAY?l[0][2].due:0}
+function deckList(){const names=new Set();for(const w of Object.values(D.words))if(w.s==1){const p=(w.deck||'Kendi kelimelerim').split('::');for(let i=1;i<=p.length;i++)names.add(p.slice(0,i).join('::'))}return[...names].sort((a,b)=>a.localeCompare(b,'tr'))}
+
+// Anki şablonu
+const BUILTIN={name:'Kelime Atölyesi',flds:['Kelime','Resim','Cümle','Türkçe','İngilizce','Etiketler'],
+ qfmt:'<div class="w">{{Kelime}}</div>{{Resim}}',
+ afmt:'{{FrontSide}}<hr id="answer"><div class="m">🇹🇷 {{Türkçe}}</div><div class="m">🇬🇧 {{İngilizce}}</div>{{#Cümle}}<div class="s">{{Cümle}}</div>{{/Cümle}}<div class="t">{{Etiketler}}</div>',
+ css:'.card{font-family:system-ui,sans-serif;font-size:20px;text-align:center;color:#1f2a44;background:#fff;padding:8px}.w{font-size:30px;font-weight:700;margin:10px 0}img{max-width:100%;border-radius:16px}.m{text-align:left;margin:6px 0}.s{font-style:italic;margin-top:10px}.t{opacity:.75;font-size:16px;margin-top:10px}'};
+function fieldsOf(w){if(w.note&&D.models&&D.models[w.note.mid]){const m=D.models[w.note.mid],f={};m.flds.forEach((n,i)=>f[n]=w.note.f[i]||'');return[m,f]}
+ const m=Object.values(D.models||{}).find(x=>['Kelime','Resim','Türkçe'].every(n=>x.flds.includes(n)))||BUILTIN;
+ const im=(w.imgs||(w.img?[w.img]:[])).map(s=>`<img src="${esc(s)}">`).join(''),f={Kelime:esc(w.w),Resim:im,Cümle:esc(w.ex||''),Türkçe:esc(w.tr||''),İngilizce:esc(w.en||''),Etiketler:esc([w.pos,w.hint].filter(Boolean).join(' · '))};
+ m.flds.forEach(n=>{if(!(n in f))f[n]=''});return[m,f]}
+function tmpl(t,f,front){const val=n=>{n=n.trim();const p=n.split(':'),name=p.pop();if(name==='FrontSide')return front||'';let v=f[name]!=null?f[name]:'';if(p.includes('text'))v=v.replace(/<[^>]*>/g,'');if(p.some(x=>/^(type|cloze|hint|tts)/.test(x)))return'';return v};
+ for(let i=0;i<5;i++)t=t.replace(/{{#([^}]+)}}([\s\S]*?){{\/\1}}/g,(m,n,b)=>String(val(n)).replace(/<[^>]*>/g,'').trim()||/<img/.test(val(n))?b:'').replace(/{{\^([^}]+)}}([\s\S]*?){{\/\1}}/g,(m,n,b)=>String(val(n)).trim()?'':b);
+ return t.replace(/{{(?![#\/^!])([^}]+)}}/g,(m,n)=>val(n)).replace(/\[sound:[^\]]+\]/g,'')}
+const dataUrls={};
+async function imgData(k){if(dataUrls[k])return dataUrls[k];const b=await getImg(k).catch(()=>null);if(!b)return'';return dataUrls[k]=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(b)})}
+async function cardHtml(w,ans){const[m,f]=fieldsOf(w),tp=(m.tmpls?m.tmpls[w.note&&w.note.ord||0]:m)||m;let q=tmpl(tp.qfmt,f),h=ans?tmpl(tp.afmt,f,q):q;
+ const names=[...new Set([...h.matchAll(/<img[^>]+src=["']([^"']+)["']/g)].map(x=>x[1]))];
+ for(const n of names){if(/^(data:|https?:|blob:)/.test(n))continue;const u=await imgData(n);h=h.split(`"${n}"`).join(`"${u}"`).split(`'${n}'`).join(`'${u}'`)}
+ return`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${m.css||''}</style></head><body class="card card${(w.note&&w.note.ord||0)+1} mobile android"><div id="qa">${h}</div></body></html>`}
+async function showCard(frame,w,ans){frame.srcdoc=await cardHtml(w,ans)}
+
+// tekrar ekranı
+let rv=null;
+function revScreen(){const v=$('#v');document.body.classList.remove('reviewing');rv=null;const c=conf();
+ v.innerHTML=`<div class="hero"><h2>🔁 Desteler</h2>Anki ile aynı tekrar kuralları</div><div class="decks">${deckList().map(d=>{const k=counts(d),dep=d.split('::').length-1;return`<button class="deck" style="padding-left:${12+dep*18}px" onclick="startRev('${encodeURIComponent(d)}')"><span>${esc(d.split('::').pop())}</span><b class="cn">${k.n}</b><b class="cl">${k.l}</b><b class="cr">${k.r}</b></button>`}).join('')||'<div class="box">Henüz kart yok. Anki destesi yükle ya da derste kelime işaretle.</div>'}</div>
+ <details class="box"><summary>⚙️ Deste ayarları</summary>
+ <label>Günlük yeni kart<input id="c1" type="number" value="${c.new.perDay}"></label><label>Günlük tekrar<input id="c2" type="number" value="${c.rev.perDay}"></label>
+ <label>Öğrenme adımları (dk)<input id="c3" value="${c.new.delays.join(' ')}"></label><label>Mezuniyet aralığı (gün)<input id="c4" type="number" value="${c.new.ints[0]}"></label><label>Kolay aralığı (gün)<input id="c5" type="number" value="${c.new.ints[1]}"></label>
+ <label>Yeniden öğrenme adımları (dk)<input id="c6" value="${c.lapse.delays.join(' ')}"></label><label>Başlangıç kolaylığı (%)<input id="c7" type="number" value="${c.new.initialFactor/10}"></label>
+ <button onclick="saveConf()">Kaydet</button></details>`}
+function saveConf(){const c=conf(),num=(id,d)=>{const x=+$('#'+id).value;return x>0?x:d},steps=id=>$('#'+id).value.split(/[\s,]+/).map(Number).filter(x=>x>0);
+ c.new.perDay=num('c1',20);c.rev.perDay=num('c2',200);c.new.delays=steps('c3');c.new.ints=[num('c4',1),num('c5',4),0];c.lapse.delays=steps('c6');c.new.initialFactor=num('c7',250)*10;save();revScreen()}
+function startRev(d){rv={deck:decodeURIComponent(d),ans:false,undo:null};document.body.classList.add('reviewing');revShow()}
+function revShow(){const v=$('#v'),k=counts(rv.deck),cur=nextCard(rv.deck);
+ const top=`<div class="rtop"><button onclick="revScreen()">←</button><span class="rdn">${esc(rv.deck.split('::').pop())}</span><b class="cn">${k.n}</b><b class="cl">${k.l}</b><b class="cr">${k.r}</b></div>`;
+ if(!cur){const at=nextLearnAt(rv.deck);v.innerHTML=`<div class="rev">${top}<div class="rdone"><h2>🎉 Tebrikler!</h2><p>Bu deste için şimdilik bitti.${at?'<br>Sonraki öğrenme kartı '+new Date(at).toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'})+' sularında.':''}</p>${rv.undo?'<button onclick="revUndo()">↶ Geri al</button>':''}<button onclick="revScreen()">Destelere dön</button></div></div>`;return}
+ rv.k=cur[0];const w=cur[1],s=cur[2],now=Date.now();
+ v.innerHTML=`<div class="rev">${top}<iframe id="cf" sandbox="allow-scripts" title="Kart"></iframe><div class="rbot">${rv.ans?[['Tekrar','a1'],['Zor','a2'],['İyi','a3'],['Kolay','a4']].map(([n,c],i)=>`<button class="${c}" onclick="answer(${i+1})"><small>${btnLabel(s,i+1,now)}</small>${n}</button>`).join(''):'<button class="show" onclick="rv.ans=true;revShow()">CEVABI GÖSTER</button>'}</div><div class="rmenu">${rv.undo?'<button onclick="revUndo()">↶ Geri al</button>':''}<button onclick="suspend()">⏸ Askıya al</button></div></div>`;
+ showCard($('#cf'),w,rv.ans)}
+function answer(e){const w=D.words[rv.k],s=sc(w),t=today();rv.undo={k:rv.k,sc:{...s},day:{...t}};if(s.t===0)t.n++;else if(s.t===2)t.r++;
+ w.sc=nextSc(s,e,Date.now(),true);w.due=w.sc.due;rv.ans=false;save();revShow()}
+function revUndo(){if(!rv||!rv.undo)return;const u=rv.undo,w=D.words[u.k];if(u.susp)w.susp=false;else{w.sc=u.sc;D.day=u.day}rv.undo=null;rv.ans=true;save();revShow()}
+function suspend(){const w=D.words[rv.k];w.susp=true;rv.undo={k:rv.k,susp:true};rv.ans=false;save();revShow()}
+
+// Anki dosyasından not türü, ayarlar ve zamanlama
+function ankiMeta(db,l){const col=db.exec('select models,dconf,decks,crt from col')[0].values[0],models=JSON.parse(col[0]),dconf=JSON.parse(col[1]),decks=JSON.parse(col[2]),crt=col[3]*1000;
+ D.models=D.models||{};for(const[id,m]of Object.entries(models))D.models[id]={name:m.name,flds:m.flds.map(x=>x.name),tmpls:m.tmpls.map(t=>({name:t.name,qfmt:t.qfmt,afmt:t.afmt})),css:m.css};
+ const rows=db.exec('select c.nid,c.did,c.ord,c.type,c.queue,c.due,c.ivl,c.factor,c.reps,c.lapses,c.left,n.mid,n.flds,n.tags from cards c join notes n on c.nid=n.id order by c.due')[0];
+ const out={},firstConf=rows&&decks[rows.values[0][1]]&&dconf[decks[rows.values[0][1]].conf];
+ if(firstConf&&!D.conf){const g=firstConf;D.conf={new:{delays:g.new.delays,ints:g.new.ints,initialFactor:g.new.initialFactor,perDay:g.new.perDay},rev:{perDay:g.rev.perDay,ease4:g.rev.ease4,hardFactor:g.rev.hardFactor||1.2,ivlFct:g.rev.ivlFct||1,maxIvl:g.rev.maxIvl||36500},lapse:{delays:g.lapse.delays,mult:g.lapse.mult,minInt:g.lapse.minInt},learnAhead:20,rollover:4}}
+ let pos=Date.now();
+ for(const[nid,did,ord,type,queue,due,ivl,factor,reps,lapses,left,mid,flds,tags]of(rows?rows.values:[])){if(out[nid])continue;
+  const dl=type===3?conf().lapse.delays:conf().new.delays,dayDue=dayStart(crt+due*DAY+DAY/2),secDue=due*1000;
+  const s=type===0?{t:0,due:0,ivl:0,fac:0,reps,lapses,step:0,pos:pos++}:type===2?{t:2,due:dayDue,ivl,fac:factor||2500,reps,lapses,step:0}:{t:type,due:queue===1?secDue:dayDue,ivl,fac:factor||2500,reps,lapses,step:Math.max(0,dl.length-left%1000)};
+  out[nid]={note:{mid:String(mid),f:flds.split('\x1f'),ord},deck:decks[did]?decks[did].name:'Anki',tags:tags.trim(),sc:s,susp0:queue===-1}}
+ return out}
