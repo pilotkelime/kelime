@@ -1372,3 +1372,9 @@ body.vlpagemode #v .vnav{margin-bottom:12px}
 #sh2 .msh input{width:100%;box-sizing:border-box}
 .lbt .lmove{color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,var(--card));border-color:color-mix(in srgb,var(--ac) 28%,var(--line))}
 @media(max-width:430px){.lbt{gap:2px}.lbt button{min-width:32px;padding-inline:5px}.lmove{font-weight:800}}
+
+/* v180: ChatGPT shortcut and native back navigation affordance. */
+#lx-chat-fab{position:fixed;z-index:8;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);display:flex;align-items:center;gap:9px;padding:10px 15px;border:1px solid color-mix(in srgb,var(--ac) 45%,var(--line));border-radius:999px;background:color-mix(in srgb,var(--card) 90%,transparent);color:var(--fg);box-shadow:0 7px 22px #0003;backdrop-filter:blur(14px);font-size:14px;font-weight:700}
+#lx-chat-fab span{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:linear-gradient(145deg,#5b82ff,#9a69ee);color:#fff;font-size:18px}
+#lx-chat-fab[hidden]{display:none!important}
+@media(min-width:700px){#lx-chat-fab{right:max(22px,calc((100vw - 640px)/2 + 16px));bottom:24px}}
