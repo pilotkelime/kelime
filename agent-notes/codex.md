@@ -3,10 +3,11 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- v190: Add video lesson completion status, course progress, and next-lesson navigation.
+- No active changes.
 
 
 ## Last releases
+- v191: Show the finish action at the final cue in every mode and auto-open completion when YouTube ends; retain next-lesson/course progress sheet. No data migration.
 - v190: Add a video lesson completion sheet with listened state, course progress, and next-lesson/course-return actions. No data migration.
 - v189: Move the YouTube handoff beside the current cue in sentence mode, compact it in other modes, show cue progress as N/total, and center 5-second back/forward controls in the bottom bar. No data migration.
 - v188: Preserve independent sense levels and the weakest-sense overall grade; refresh the active video sentence list after word edits; keep Lexora awake while visible and let the browser release its wake lock when backgrounded. No data migration.
