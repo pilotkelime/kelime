@@ -3,10 +3,11 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- v168: Reader theme swatches and selectable accent colors, plus LingQ-like live word tracking with a moving underline instead of coloring the whole active sentence. Files: `library.js`, `lexora-theme.css`, `index.html`, `sw.js`.
+- v169: Correct the reader update release number after it collided with Claude's v168. Preserve Claude's v168 sync improvements and publish the combined app as v169. Files: `index.html`, `sw.js`.
 
 ## Last releases
-- v168 (in progress): Reader color palette and smoother spoken-word follow style; APPV/SW cache bumped together. No data migration.
+- v169 (in progress): Correct APPV and service-worker cache version to follow Claude's v168; reader theme color options and smooth word underline are included in the same release. No data migration.
+- v168 (Claude): Sync lesson/settings data before word shards and resume auto-sync sooner after errors.
 - v167: Consistent EN/DE switcher, tidy backup layout, and last-sync status.
 - v166: Full reader theme, fonts, voices, controls, and lesson study actions.
 - v155: Horizontal left-brand/right-greeting-and-controls home header.
