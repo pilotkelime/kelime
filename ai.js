@@ -44,7 +44,7 @@ const safeB=s=>esc(String(s||'')).replace(/&lt;b&gt;/g,'<b>').replace(/&lt;\/b&g
 // Yapay zekâ sonucunu kelimeye ve not alanlarına Pilot'un kart formatında uygula
 const NUM=(i,h)=>`<div style="margin:6px 0"><b style="opacity:.75">${i+1}.</b> ${h}</div>`;
 function aiSenses(r){if(Array.isArray(r.senses)&&r.senses.length)return r.senses.slice(0,3);return[{tr:r.tr,en:r.en,sentence:r.sentence,sentence_tr:r.sentence_tr,image_prompt:r.image_prompt}]}
-function aiApply(k,r){const w=D.words[k];if(!w)return;delete w.prep;const plainS=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim(),de=k.startsWith('de:'),S=aiSenses(r),multi=S.length>1;
+function aiApply(k,r){const w=D.words[k];if(!w)return;delete w.prep;delete w.misq;const plainS=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim(),de=k.startsWith('de:'),S=aiSenses(r),multi=S.length>1;
  w.tr=S.map(x=>plainS(x.tr)).filter(Boolean).join(' / ');w.en=S.map(x=>plainS(x.en)).filter(Boolean).join(' / ');if(r.forms)w.ar=plainS(r.forms);if(r.pos)w.pos=r.pos;if(r.hint)w.hint=plainS(r.hint);
  if(S[0].sentence)w.ex=plainS(S[0].sentence);if(S[0].sentence_tr)w.extr=plainS(S[0].sentence_tr);w.aiSenses=S.map(x=>({ex:plainS(x.sentence),img:x.image_prompt||''}));
  const sent=x=>de?`${safeB(x.sentence)}<div class="strz">(${safeB(x.sentence_tr)})</div>`:`${safeB(x.sentence)} <span ${TOG}>🇹🇷</span><span style="display:none;font-size:16px;font-style:italic;opacity:.85;margin:2px 0 4px">${safeB(x.sentence_tr)}</span>`;
@@ -145,8 +145,8 @@ async function bridgeCopy(){const l=lang(),t=batchPrompt(pendingWords(l).slice(0
 function bridgeApply(){const m=$('#bmsg'),raw=$('#bjson').value,arr=jsonObjs(raw);if(!arr.length){m.textContent='Cevapta tamamlanmış kelime bulunamadı. Claude\'un cevabını kopyaladığından emin ol.';return}
  const l=lang();let ok=0,miss=[];for(const r of arr){const word=String(r.word||r.lemma||'').trim();if(!word)continue;const k=wkey(l,word);if(!D.words[k]){miss.push(word);continue}
   const lem=String(r.lemma||word).replace(/<[^>]*>/g,'').trim(),lk=wkey(l,lem);
-  if(lk!==k&&!/\s/.test(word)){const base=D.words[lk]||{w:lem,s:1,lv:1,int:0};D.words[lk]=base;aiApply(lk,r);syncLv(base);Object.assign(D.words[k],{of:lk,tr:base.tr,en:base.en})}else{aiApply(k,r);syncLv(D.words[k])}ok++}
- save();const left=pendingWords(l).length;m.innerHTML=`✅ ${ok} kelime hazırlandı. ${left} kelime bekliyor.${miss.length?' Bulunamayan: '+esc(miss.join(', ')):''}`;$('#bjson').value='';setTimeout(draw,1800)}
+  if(lk!==k&&!/\s/.test(word)){const base=D.words[lk]||{w:lem,s:1,lv:1,int:0};D.words[lk]=base;aiApply(lk,r);syncLv(base);Object.assign(D.words[k],{of:lk,tr:base.tr,en:base.en})}else{aiApply(k,r);syncLv(D.words[k])}ok++;if(D.words[k]){delete D.words[k].misq;delete D.words[k].prep}}
+ save();bigOk(ok,miss.length);const left=pendingWords(l).length;m.innerHTML=`✅ ${ok} kelime hazırlandı. ${left} kelime bekliyor.${miss.length?' Bulunamayan: '+esc(miss.join(', ')):''}`;$('#bjson').value='';setTimeout(draw,1800)}
 const bsz=()=>D.bsz||40;
 // Yarıda kesilmiş/parça parça yapıştırılmış cevaptan tamamlanmış kelime nesnelerini çıkarır
 function jsonObjs(raw){const out=[];let d=0,st=-1,str=false,esc2=false;for(let i=0;i<raw.length;i++){const c=raw[i];if(str){if(esc2)esc2=false;else if(c==='\\')esc2=true;else if(c==='"')str=false;continue}
@@ -156,3 +156,5 @@ function jsonObjs(raw){const out=[];let d=0,st=-1,str=false,esc2=false;for(let i
 document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.plr');if(!r)return;const k=r.dataset.k,w=D.words[k];if(!w)return;
  if(e.target.closest('.plx')){w.noprep=1;delete w.prep;save();r.remove();toast(`${w.w} hazırlama listesinden çıkarıldı`);return}
  card(w.w,(w.seen&&w.seen[0]&&w.seen[0].s)||w.ex||w.w,k.slice(0,2))});
+
+function bigOk(n,m){const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:99999;background:#176b4f;color:#fff;padding:22px 26px;border-radius:22px;box-shadow:0 12px 40px rgba(0,0,0,.35);font:700 19px/1.4 system-ui;text-align:center;max-width:82vw';d.innerHTML=(n?'✅ '+n+' kelime güncellendi':'⚠️ Güncellenen kelime yok')+(m?'<div style="font:500 14px system-ui;margin-top:6px;opacity:.9">'+m+' kelime bulunamadı</div>':'');document.body.append(d);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}setTimeout(()=>{d.style.transition='opacity .4s';d.style.opacity=0;setTimeout(()=>d.remove(),400)},2200)}
