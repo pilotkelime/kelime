@@ -18,3 +18,4 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v133: home hides duplicate #brandbar when .lx-dash present; review answer buttons show swipe arrows (↑ Tekrar, ← Zor, → İyi, ↓ Kolay).
 - v137: sync.js = Google Drive (appDataFolder) sync with 3-way merge (words sharded w-0..63, rest, revlog union, images i-<key>); base state in IDB kelime-data kv key 'sync'; client id in localStorage lexora-gclient. Device-only keys excluded in SKIP_REST.
 - v138: importPack accepts lessons with sents:[[text,tr],...] (tr mapped to sentence index via packTrs). Pack made in LingQ tab from /api/v3/<l>/lessons/<id>/sentences/ (flat list with tr translations).
+- v141: sync resilient: fetch retries, per-shard apply + checkpoint (dataPut then kvPut base) so interrupted syncs resume; wake lock during manual sync.
