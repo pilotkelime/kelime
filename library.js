@@ -207,7 +207,7 @@ function vlOpenYT(){const x=D.texts[cur];if(!x)return;const m=(x.yt||'').match(/
 // Claude ile çalış: dersin o anki bölümü + sarı kelimelerle hazır bir istek; Claude'u yeni sohbette açar (metin panoya da kopyalanır)
 const AIC={claude:{n:'Claude',u:'https://claude.ai/new?q=',c:'#d97757'},chatgpt:{n:'ChatGPT',u:'https://chatgpt.com/?q=',c:'#10a37f'}};
 const aiSel=()=>AIC[D.aiChat]?D.aiChat:'claude';
-function aiBtn(){return`<button class="vcl" onclick="claudeMenu()" title="Yapay zekâ ile çalış (Claude / ChatGPT)">✨<small>YZ</small></button>`}
+function aiBtn(){return`<button class="vcl" onclick="claudeMenu()" title="Yapay zekâ ile çalış (Claude / ChatGPT)">✨</button>`}
 function claudeCtx(){const x=D.texts[cur];if(!x)return null;let part='',where='';
  if(tab==='vlesson'&&(x.cues||[]).length){const cs=x.cues,i=Math.max(0,vlIdx),a=Math.max(0,i-6),b=Math.min(cs.length,a+22);part=cs.slice(a,b).map(q=>q.t).join(' ');where=`around ${mmss(cs[a].a)}–${mmss((cs[b-1]||cs[a]).a)} of the video`}
  else if(mode==='sent'){const ss=sentsOf(x),i=x.si||0,a=Math.max(0,i-3),b=Math.min(ss.length,i+6);part=ss.slice(a,b).map(([p,q])=>x.t.slice(p,q).trim()).join(' ');where=`sentence ${i+1} of ${ss.length}`}
