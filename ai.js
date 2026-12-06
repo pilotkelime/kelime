@@ -58,6 +58,13 @@ function aiApply(k,r){const w=D.words[k];if(!w)return;delete w.prep;delete w.mis
  set('Etiketler',`${'⭐'.repeat(fq)} ${esc(r.pos||'')}${r.cefr?' · '+esc(r.cefr):''}${r.yds?' · YDS':''}${r.category?' · '+esc(r.category):''}${r.hint?hintHtml(safeB(r.hint)):''}`);
  const tg=new Set((w.tags||'').split(/\s+/).filter(t=>t&&!/^Siklik::/.test(t)));tg.add(['','Siklik::1_Nadir','Siklik::2_Orta','Siklik::3_Cok_sik'][fq]);w.tags=[...tg].join(' ');
  w.note={...(w.note||{}),mid:n.mid,f,ord:w.note&&w.note.ord||0};w.aiPrompt=S[0].image_prompt||w.aiPrompt;save()}
+// Anlamı olan kelimeye yalnızca ⭐ sıklık, tür, 💡 ipucu ekler (anlam/cümleye dokunmaz)
+function aiTagsOnly(k,r){const w=D.words[k];if(!w)return false;const plainS=x=>String(x||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();delete w.prep;delete w.misq;
+ const fq=Math.max(1,Math.min(3,+r.freq||1));if(r.hint)w.hint=plainS(r.hint);if(r.pos)w.pos=r.pos;
+ const n=noteOf(w),m=D.models[n.mid],f=[...n.f],i=m.flds.indexOf('Etiketler');
+ if(i>=0)f[i]=`${'⭐'.repeat(fq)} ${esc(r.pos||'')}${r.cefr?' · '+esc(r.cefr):''}${r.yds?' · YDS':''}${r.category?' · '+esc(r.category):''}${r.hint?hintHtml(safeB(r.hint)):''}`;
+ const tg=new Set((w.tags||'').split(/\s+/).filter(t=>t&&!/^Siklik::/.test(t)));tg.add(['','Siklik::1_Nadir','Siklik::2_Orta','Siklik::3_Cok_sik'][fq]);w.tags=[...tg].join(' ');
+ w.note={...(w.note||{}),mid:n.mid,f,ord:w.note&&w.note.ord||0};return true}
 async function aiImage(k){const w=D.words[k],c=aiCfg();if(!c.img)throw new Error('Resim modeli seçili değil. ⚙️ Ayarlar → Gemini → Modelleri getir.');
  const senses=(w.aiSenses&&w.aiSenses.length?w.aiSenses:[{ex:w.ex||w.w,img:w.aiPrompt||''}]).slice(0,3),names=[],d8=new Date().toISOString().slice(0,10).replace(/-/g,''),lg=k.slice(0,2);
  for(let i=0;i<senses.length;i++){const sc0=senses[i],prompt=`NO text, words, letters, numbers or captions anywhere in the image. ${sc0.img||('A simple scene that clearly shows: '+sc0.ex)} Warm hand-drawn illustration, plain white background, no frame, no border, no shadow, nothing cropped, anatomically correct hands, portrait 3:4.`;
@@ -146,6 +153,7 @@ async function bridgeCopy(){const l=lang(),t=batchPrompt(pendingWords(l).slice(0
 function bridgeApply(){const m=$('#bmsg'),raw=$('#bjson').value,arr=jsonObjs(raw);if(!arr.length){m.textContent='Cevapta tamamlanmış kelime bulunamadı. Claude\'un cevabını kopyaladığından emin ol.';return}
  const l=lang();let ok=0,addN=0,miss=[];for(const r of arr){const word=String(r.word||r.lemma||'').trim();if(!word)continue;const k=wkey(l,word);if(!D.words[k]){miss.push(word);continue}
   if(r.add){addN+=aiAddSenses(k,r);ok++;continue}
+  if(r.tagsonly){if(aiTagsOnly(k,r))ok++;continue}
   const lem=String(r.lemma||word).replace(/<[^>]*>/g,'').trim(),lk=wkey(l,lem);
   if(lk!==k&&!/\s/.test(word)){const base=D.words[lk]||{w:lem,s:1,lv:1,int:0};D.words[lk]=base;aiApply(lk,r);syncLv(base);Object.assign(D.words[k],{of:lk,tr:base.tr,en:base.en})}else{aiApply(k,r);syncLv(D.words[k])}ok++;if(D.words[k]){delete D.words[k].misq;delete D.words[k].prep}}
  save();bigOk(ok,miss.length);const left=pendingWords(l).length;m.innerHTML=`✅ ${ok} kelime işlendi${addN?` · ➕ ${addN} yeni anlam eklendi`:''}. ${left} kelime bekliyor.${miss.length?' Bulunamayan: '+esc(miss.join(', ')):''}`;$('#bjson').value='';setTimeout(draw,1800)}

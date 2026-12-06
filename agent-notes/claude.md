@@ -24,3 +24,5 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v148 (Claude): Codex's home/library changes were pushed under the same v147 label, so SW cache was not refreshed; bumped to v148. Codex: always take highest version on main +1.
 
 - v149 (Claude): "Claude ile hazırla" count explained: prepAll option was ON so words with meaning but no hint/star are queued (6186 en). Panel now shows breakdown.
+
+- v150 (Claude): aiTagsOnly + bridgeApply {tagsonly:true}: adds star/pos/hint to words that already have meanings, without touching tr/ex.
