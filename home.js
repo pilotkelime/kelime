@@ -51,8 +51,44 @@
 
   window.lxOpenDailyWord = function lxOpenDailyWord() {
     const w = window.__lxWotd;
+    if (!w) { if (typeof go === 'function') go('dict'); return; }
+    const modal = document.createElement('div');
+    modal.className = 'lx-anki-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Günün kelimesi kartı');
+    modal.innerHTML = `<button class="lx-anki-scrim" type="button" aria-label="Kapat" onclick="this.closest('.lx-anki-modal').remove()"></button>
+      <section class="lx-anki-card"><button class="lx-anki-close" type="button" aria-label="Kapat" onclick="this.closest('.lx-anki-modal').remove()">×</button>
+      <div class="lx-wotd-kicker">Günün kelimesi · ${w.lang === 'de' ? 'Almanca' : 'İngilizce'}</div>
+      <div class="lx-anki-front"><div class="lx-anki-thumb">${w.img ? `<span>${lxEsc(w.word.slice(0,1).toUpperCase())}</span><img data-img="${lxEsc(w.img)}" alt="">` : lxEsc(w.word.slice(0,1).toUpperCase())}</div><h2>${lxEsc(w.word)}</h2><button type="button" class="lx-anki-sound" onclick="lxSpeakDailyWord()" aria-label="Kelimeyi seslendir">🔊</button></div>
+      <div class="lx-anki-answer" hidden><div class="lx-anki-divider"></div><div class="lx-anki-label">Anlamı</div><p>${lxEsc(w.mean || 'Anlam eklenmemiş')}</p>${w.example ? `<div class="lx-anki-label">Örnek</div><p class="lx-anki-example">${lxEsc(w.example)}</p>` : ''}</div>
+      <button type="button" class="lx-anki-reveal" onclick="lxRevealDailyWord(this)">Cevabı göster</button>
+      <button type="button" class="lx-anki-open" hidden onclick="lxOpenDailyWordExact()">Kartı aç</button></section>`;
+    modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
+    document.body.appendChild(modal);
+    if (typeof fill === 'function') fill();
+    modal.querySelector('.lx-anki-reveal').focus();
+  };
+
+  window.lxOpenDailyWordExact = function () {
+    const w = window.__lxWotd;
+    document.querySelector('.lx-anki-modal')?.remove();
     if (w) lxOpenWord(w.key, w.word, w.lang);
-    else if (typeof go === 'function') go('dict');
+  };
+
+  window.lxRevealDailyWord = function (button) {
+    const card = button.closest('.lx-anki-card');
+    card.querySelector('.lx-anki-answer').hidden = false;
+    button.hidden = true;
+    card.querySelector('.lx-anki-open').hidden = false;
+    card.classList.add('revealed');
+  };
+
+  window.lxSetLanguage = function (l) {
+    if (!['en', 'de'].includes(l) || typeof D === 'undefined') return;
+    D.lang = l;
+    if (typeof save === 'function') save();
+    if (typeof draw === 'function') draw();
   };
 
   window.lxSpeakDailyWord = function lxSpeakDailyWord() {
@@ -93,7 +129,8 @@
     const due = (k.n || 0) + (k.l || 0) + (k.r || 0);
     const newToday = typeof dayVal === 'function' ? dayVal(dk, 'lq', l) : (k.n || 0);
     const wotd = lxPickDailyWord(l, dk);
-    window.__lxWotd = { key: wotd.key, word: wotd.word, lang: l };
+    const daily = wotd.key && D.words[wotd.key];
+    window.__lxWotd = { key: wotd.key, word: wotd.word, lang: l, mean: wotd.mean, img: wotd.img, example: daily && (daily.ex || daily.s || '') };
 
     const r = 34;
     const circ = +(2 * Math.PI * r).toFixed(2);
@@ -115,7 +152,8 @@
             </div>
           </div>
           <div class="lx-top-actions">
-            <button type="button" class="lx-icon-btn" aria-label="Tema değiştir" onclick="if(typeof cycleTheme==='function')cycleTheme()">🌓</button>
+            <div class="lx-lang-switch" role="group" aria-label="Uygulama dili"><button type="button" class="${l === 'en' ? 'on' : ''}" aria-pressed="${l === 'en'}" onclick="lxSetLanguage('en')">🇬🇧 EN</button><button type="button" class="${l === 'de' ? 'on' : ''}" aria-pressed="${l === 'de'}" onclick="lxSetLanguage('de')">🇩🇪 DE</button></div>
+            <button type="button" class="lx-icon-btn" aria-label="Görünüm temasını değiştir" title="Görünüm" onclick="if(typeof cycleTheme==='function')cycleTheme()">🌓</button>
             <button type="button" class="lx-icon-btn" aria-label="Ayarlar" onclick="go('settings')">⚙️</button>
           </div>
         </div>
