@@ -139,6 +139,19 @@
     return { key, word, mean, img };
   }
 
+  function lxVocabularyLevel(n) {
+    const levels = [
+      { min: 0, code: 'A1', tr: 'Başlangıç', en: 'Beginner', next: 500 },
+      { min: 500, code: 'A2', tr: 'Temel', en: 'Elementary', next: 1500 },
+      { min: 1500, code: 'B1', tr: 'Orta', en: 'Intermediate', next: 3000 },
+      { min: 3000, code: 'B2', tr: 'Orta üstü', en: 'Upper intermediate', next: 6000 },
+      { min: 6000, code: 'C1', tr: 'İleri', en: 'Advanced', next: 10000 },
+      { min: 10000, code: 'C2', tr: 'Yetkin', en: 'Proficient', next: null }
+    ];
+    const level = [...levels].reverse().find(x => n >= x.min) || levels[0];
+    return { ...level, progress: level.next ? Math.min(100, Math.round(100 * (n - level.min) / (level.next - level.min))) : 100 };
+  }
+
   window.lxRenderHome = function lxRenderHome() {
     if (typeof D === 'undefined') return '';
     const l = typeof lang === 'function' ? lang() : (D.lang || 'en');
@@ -165,6 +178,7 @@
     const deCount = Object.keys(D.words || {}).filter((x) => x.startsWith('de:')).length;
     const activeLangCount = l === 'de' ? deCount : enCount;
     const knownCount = Object.entries(D.words || {}).filter(([key, word]) => key.startsWith(l + ':') && word.s == 2).length;
+    const level = lxVocabularyLevel(knownCount);
 
     return `
       <section class="lx-dash" aria-label="Lexora özet">
@@ -197,11 +211,10 @@
 
         <div class="lx-hero">
           <svg class="lx-hero-scenery" viewBox="0 0 360 150" preserveAspectRatio="none" aria-hidden="true">
-            <circle cx="305" cy="36" r="22" fill="#e5b04b" opacity="0.32"/>
             <path d="M165 150 L232 68 L285 118 L322 80 L360 124 L360 150 Z" fill="#0f8b8d" opacity="0.16"/>
             <path d="M210 150 L278 88 L335 135 L360 112 L360 150 Z" fill="#0b1f3a" opacity="0.18"/>
           </svg>
-          <div class="lx-hero-head">Bugünkü öğrenmen</div>
+          <div class="lx-hero-head"><span>Bugünkü öğrenmen</span><button type="button" class="lx-level-chip" onclick="go('dict')" aria-label="Tahmini kelime düzeyi: ${level.code} ${level.en}, ${knownCount.toLocaleString('tr')} bilinen kelime"><span class="lx-level-code">${level.code}</span><span class="lx-level-copy"><small>Tahmini kelime düzeyi</small><b>${level.en}</b><i><span style="width:${level.progress}%"></span></i></span></button></div>
           <div class="lx-hero-body">
             <div class="lx-ring-wrap">
               <svg viewBox="0 0 84 84" aria-hidden="true">

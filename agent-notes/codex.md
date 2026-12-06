@@ -5,7 +5,9 @@ Only ChatGPT/Codex edits this file. Read the other files in this folder before y
 ## Currently working on
 - No active changes.
 
+
 ## Last releases
+- v182: Move the dictionary label into the brand tagline and add a LingQ-style estimated vocabulary level badge to the home dashboard. No data migration.
 - v181: Remove the duplicate dictionary language buttons; use the header EN/DE switch as the single language selector. Keep the Lexora · Kelime Atölyesi brand line. No data migration.
 - v180: Auto-generate topic cover art for new lessons, add a home ChatGPT shortcut, and restore previous app screens with browser/phone back. No data migration.
 - v179: Keep video time and playback state when switching between page, sentence, and scrolling modes. No data migration.
