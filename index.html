@@ -166,11 +166,16 @@ body.vmini .lq5 .vlplayer{height:0!important;aspect-ratio:auto!important;min-hei
 .vctl .vtl{position:absolute;left:0;right:0;bottom:0;height:4px;background:#8882}.vctl .vtl i{display:block;height:100%;width:0;background:#3b82f6}
 .slv{display:flex;gap:5px;align-items:center;justify-content:center;margin:4px 0 8px;flex-wrap:wrap}.slv button{width:34px;height:30px;padding:0;margin:0;border-radius:15px;font-size:14px;border:1px solid #8885;background:none;color:inherit;opacity:.7}.slv button.on{opacity:1;font-weight:800;border-color:transparent}.slv button.on.l1{background:#ffc21a}.slv button.on.l2{background:#ffd75e}.slv button.on.l3{background:#ffe9a6}.slv button.on.l4{background:#fff4d1}.slv button.on.l5{background:#30a46c;color:#fff}.ctxs{background:#3b82f614;border-radius:12px;padding:4px 6px;box-shadow:0 0 0 2px #3b82f640}.ctxb{font-size:12px;font-weight:700;color:#2563eb;margin-right:4px}
 @media(prefers-color-scheme:dark){.slv button.on.l1,.slv button.on.l2,.slv button.on.l3,.slv button.on.l4{color:#111}}
+.rdt{font-size:13px;opacity:.6;padding:0 14px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd2{font-size:calc(22px * var(--k,1));line-height:1.75;padding:4px 4px 10px}.rd2 .ss.on{background:#3b82f61c;border-radius:6px;box-shadow:0 0 0 3px #3b82f61c}
+.pgnav{display:flex;align-items:center;justify-content:space-between;margin:6px 0}.pgnav button{border:0;background:#8881;border-radius:50%;width:44px;height:44px;margin:0;padding:0;font-size:18px}.pgnav span{opacity:.6;font-size:14px}
+.sent2{font-size:calc(25px * var(--k,1));font-weight:650;line-height:1.5;padding:6px 4px}
+.fin2{text-align:center;padding:20px 8px}.fin2 h2{font-size:28px;margin:6px 0}.fin2 .stats{margin:18px 0}.fin2 .cbig{font-size:46px;font-weight:800;color:#c98f00}
 </style></head><body><main>
 <nav class="row" id="nav"></nav><div id="v"><div class="box" style="text-align:center;margin-top:30vh">⏳ Kelime deposu yükleniyor…</div></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
-<script>const APPV=105</script>
+<script>const APPV=106</script>
 <script src="anki.js"></script>
 <script src="lingq.js"></script>
 <script src="backup.js"></script>
@@ -217,7 +222,7 @@ const $=s=>document.querySelector(s),esc=s=>String(s||'').replace(/[&<>"]/g,c=>(
 let tab='lib',mode='read',q=null,cur=0,flip=false;
 const T={lib:'📚 Kütüphane',dict:'📖 Sözlük',add:'➕ Ekle',rev:'🔁 Tekrar',bak:'💾 Yedek'};
 function go(t){rv=null;document.body.classList.remove('reviewing');q=null;if(t=='rev')q=null;tab=t;flip=false;draw()}
-function draw(){document.body.classList.toggle('vlmode',tab==='vlesson');document.body.classList.toggle('vmini',tab==='vlesson'&&!!D.vmini);document.documentElement.style.setProperty('--k',[1,1,1.12,1.25,1.4][D.fs||1]);$('#sh').innerHTML='';
+function draw(){rdStop();document.body.classList.toggle('vlmode',tab==='vlesson'||(tab==='lesson'&&(mode==='read'||mode==='sent')));document.body.classList.toggle('vmini',tab==='vlesson'&&!!D.vmini);document.documentElement.style.setProperty('--k',[1,1,1.12,1.25,1.4][D.fs||1]);$('#sh').innerHTML='';
 $('#nav').innerHTML=Object.keys(T).map(k=>{const[i,...n]=T[k].split(' ');return`<button class="${tab==k||(k=='lib'&&['course','lesson','vlesson','stats','settings'].includes(tab))||(k=='rev'&&['study','browse','astats','export'].includes(tab))||(k=='add'&&tab=='vid')?'on':''}" onclick="go('${k}')"><span>${i}</span><small>${n.join(' ')}</small></button>`}).join('');
 const v=$('#v');
 if(tab=='lib')libScreen(v);
@@ -238,8 +243,8 @@ if(tab=='add'){v.innerHTML=`<h2>➕ Ders ekle</h2><button class="brb" onclick="g
 if(tab=='study'){if(mode=='read')mode='fc';v.innerHTML=`<div class="phead"><button onclick="go('rev')" title="Desteler">←</button><b>🎯 ${esc(studyDeck.split('::').pop())}</b></div><div class="row">${['learn','fc','match','test','write'].map(k=>`<button class="${mode==k?'on':''}" onclick="setMode('${k}')">${M[k]}</button>`).join('')}</div><div id="sob"></div><div id="p"></div>`;play()}
 if(tab=='vlesson'){vlessonScreen(v);return}
 if(tab=='lesson'){const x=D.texts[cur];if(!x){go('lib');return}
-v.innerHTML=lessonHead(x)+`<div class="row tabs">${Object.entries(M).map(([k,n])=>`<button class="${mode==k?'on':''}" onclick="setMode('${k}')">${n}</button>`).join('')}</div><div id="sob"></div><div id="p"></div>`;
-if(mode=='sent')sentMode(x);else if(mode!='read')play();else readPage(x)}
+if(mode=='read'||mode=='sent'){v.innerHTML=rdHead(x)+`<div id="p"></div>`+rdBar(x);if(mode=='sent')sentMode(x);else readPage(x)}
+else{v.innerHTML=lessonHead(x)+`<div class="row tabs"><button onclick="setMode('read')">📖 Okumaya dön</button>${Object.entries(M).filter(([k])=>!['read','sent'].includes(k)).map(([k,n])=>`<button class="${mode==k?'on':''}" onclick="setMode('${k}')">${n}</button>`).join('')}</div><div id="sob"></div><div id="p"></div>`;play()}}
 if(tab=='rev'){if(rv)revShow();else revScreen()}
 if(tab=='bak'){v.innerHTML=backupScreen()}
 fill();if(!store)v.insertAdjacentHTML('afterbegin','<div class="box">Uyarı: Bu tarayıcı veriyi saklayamıyor.</div>')}
