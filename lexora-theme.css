@@ -1182,3 +1182,22 @@ body {
 .lx-hero-stats button:active{transform:scale(.97)}
 @media(max-width:380px){.lx-hero{padding:14px 12px 10px}.lx-hero-body{gap:11px}.lx-hero-stats{gap:4px}.lx-hero-stat{column-gap:3px;padding:4px 3px;border-radius:10px}.lx-hero-stat small{font-size:8px}.lx-hero-stat b{font-size:12px}}
 @media(min-width:720px){.lx-hero{padding:20px}.lx-hero-stats{margin-top:16px}.lx-hero-stat{min-height:50px;padding:6px 10px}.lx-hero-stat small{font-size:11px}.lx-hero-stat b{font-size:15px}}
+
+/* v159 (Claude): readable word highlights + library chips spacing */
+.s0{background:#bcd7ff}.l1{background:#ffd24a}.l2{background:#ffe18a}.l3{background:#fff0c2}.l4{background:none;border-bottom:2px dotted #c99a0a}
+.lvc.l1{background:#f5c542;color:#3a2a00}.lvc.l2{background:#f7d777;color:#3a2a00}.lvc.l3{background:#fae9b0;color:#3a2a00}.lvc.l4{background:none;color:inherit;border:2px dotted #c99a0a}
+:root[data-theme=dark] .s0{background:rgba(88,153,255,.40);color:#eef4ff}
+:root[data-theme=dark] .l1{background:rgba(255,196,60,.40);color:#fff6dc}
+:root[data-theme=dark] .l2{background:rgba(255,196,60,.25);color:inherit}
+:root[data-theme=dark] .l3{background:rgba(255,196,60,.13);color:inherit}
+:root[data-theme=dark] .l4{background:none;border-bottom:2px dotted #f2c14e}
+:root[data-theme=dark] .lvc.l1{background:#f5c542;color:#2d2100}:root[data-theme=dark] .lvc.l2{background:#d9b44a;color:#2d2100}:root[data-theme=dark] .lvc.l3{background:#7a6428;color:#fff3cf}:root[data-theme=dark] .lvc.l4{background:none;color:#f2c14e;border-color:#f2c14e}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme=light]) .s0{background:rgba(88,153,255,.40);color:#eef4ff}
+:root:not([data-theme=light]) .l1{background:rgba(255,196,60,.40);color:#fff6dc}
+:root:not([data-theme=light]) .l2{background:rgba(255,196,60,.25);color:inherit}
+:root:not([data-theme=light]) .l3{background:rgba(255,196,60,.13);color:inherit}
+:root:not([data-theme=light]) .l4{background:none;border-bottom:2px dotted #f2c14e}
+:root:not([data-theme=light]) .lvc.l1{background:#f5c542;color:#2d2100}:root:not([data-theme=light]) .lvc.l2{background:#d9b44a;color:#2d2100}:root:not([data-theme=light]) .lvc.l3{background:#7a6428;color:#fff3cf}:root:not([data-theme=light]) .lvc.l4{background:none;color:#f2c14e;border-color:#f2c14e}}
+#v .chips2{padding:2px 2px 12px;margin:6px 0 10px;scrollbar-width:none}#v .chips2::-webkit-scrollbar{display:none}
+#libq{margin:0 0 16px!important;min-height:46px}#libres:empty{display:none}

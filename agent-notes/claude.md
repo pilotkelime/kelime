@@ -32,3 +32,5 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v157 (Claude): library.js: new libBody() with tabs (Ana/Kurslar/Son eklenen/Video/Okuma/Listeler), course kind grouping, search. Touches only the part of libScreen after backupNag; home.js wrapper unchanged.
 
 - v158 (Claude): importPack honors lesson.done (LingQ percentCompleted>=100).
+
+- v161 (Claude): word highlight palette (blue new, amber levels, readable text) + .chips2/#libq spacing; appended at end of lexora-theme.css.
