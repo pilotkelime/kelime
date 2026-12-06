@@ -3,10 +3,11 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- v169: Correct the reader update release number after it collided with Claude's v168. Preserve Claude's v168 sync improvements and publish the combined app as v169. Files: `index.html`, `sw.js`.
+- v170: Keep the video fixed while the transcript scrolls; refine translucent playback controls, rewind/speed selection, vocabulary and AI icons. Files: `index.html`, `lexora-theme.css`, `library.js`, `sw.js`.
 
 ## Last releases
-- v169 (in progress): Correct APPV and service-worker cache version to follow Claude's v168; reader theme color options and smooth word underline are included in the same release. No data migration.
+- v170: Fixed video with independently scrolling transcript, translucent play controls, integrated 5-second rewind, selectable playback speed, updated vocabulary and AI icons. No data migration.
+- v169: Correct APPV and service-worker cache version to follow Claude's v168; reader theme color options and smooth word underline are included in the same release. No data migration.
 - v168 (Claude): Sync lesson/settings data before word shards and resume auto-sync sooner after errors.
 - v167: Consistent EN/DE switcher, tidy backup layout, and last-sync status.
 - v166: Full reader theme, fonts, voices, controls, and lesson study actions.
