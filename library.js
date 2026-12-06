@@ -270,7 +270,7 @@ function vlTouch(){if(tab==='vlesson')vlUser=Date.now()}
 function vlMark(k,force){document.querySelectorAll('#vls .vs.on').forEach(e=>e.classList.remove('on'));const r=document.querySelector(`#vls .vs[data-i="${k}"]`);if(!r)return;r.classList.add('on');
  if(force||Date.now()-vlUser>4000){const sc=$('#vlscroll');if(sc){const y=r.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop-12;sc.scrollTo({top:y,behavior:'smooth'})}else{const hh=(document.querySelector('.vlhead')||{}).offsetHeight||0,y=r.getBoundingClientRect().top+scrollY-hh-8;scrollTo({top:y,behavior:'smooth'})}}}
 function vlStop(keep){vlWake(false);clearInterval(vlTimer);vlTimer=null;removeEventListener('touchmove',vlTouch);try{yp&&yp.pauseVideo&&yp.pauseVideo()}catch(_){}if(!keep)vlIdx=-1}
-function vlRefresh(){const x=D.texts[cur];if(!x)return;const box=$('#vls')||$('#vsent')||$('#vpage');if(!box)return;box.querySelectorAll('.w').forEach(s=>{const c=wcls(x.l+':'+s.textContent.toLowerCase());s.className='w '+(c==='s0'&&s.dataset.a?'s3 sa':c)});markPhrases(box,x.l)}
+function vlRefresh(){const x=D.texts[cur];if(!x)return;const sent=$('#vsent');if(sent){vlSentShow(Math.max(0,vlIdx));return}const box=$('#vls')||$('#vpage');if(!box)return;box.querySelectorAll('.w').forEach(s=>{const c=wcls(x.l+':'+s.textContent.toLowerCase());s.className='w '+(c==='s0'&&s.dataset.a?'s3 sa':c)});markPhrases(box,x.l)}
 
 const VPS=8;let vlPg=-1;
 function vlShowAny(k,force){const m=D.vlMode||'scroll';if(m==='scroll')vlMark(k,force);else if(m==='sent')vlSentShow(k);else vlPageShow(k)}
@@ -294,7 +294,7 @@ document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement&
 let wakeL=null;async function vlWake(on){try{if(on&&'wakeLock'in navigator&&!wakeL){wakeL=await navigator.wakeLock.request('screen');wakeL.addEventListener('release',()=>{wakeL=null})}else if(!on&&wakeL){await wakeL.release();wakeL=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&tab==='vlesson')vlWake(true)});
 // YouTube uygulamasında aynı yerden aç: Premium ile ekran kapalıyken arka planda ve reklamsız çalar
-function vlOpenYT(){const x=D.texts[cur];if(!x)return;const m=(x.yt||'').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);if(!m)return;let t=0;try{t=Math.floor(yp.getCurrentTime()||0)}catch(_){}let dur=0;try{dur=yp.getDuration()||0}catch(_){}const cs=x.cues||[];if(!dur&&cs.length)dur=cs[cs.length-1].b||cs[cs.length-1].a||0;x.vt=t;extListenStart(x.l,Math.max(60,dur-t),x.id,t);vlPause();location.href=`https://www.youtube.com/watch?v=${m[1]}&t=${t}s`}
+async function vlOpenYT(){const x=D.texts[cur];if(!x)return;const m=(x.yt||'').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);if(!m)return;let t=0;try{t=Math.floor(yp.getCurrentTime()||0)}catch(_){}let dur=0;try{dur=yp.getDuration()||0}catch(_){}const cs=x.cues||[];if(!dur&&cs.length)dur=cs[cs.length-1].b||cs[cs.length-1].a||0;x.vt=t;extListenStart(x.l,Math.max(60,dur-t),x.id,t);vlPause();await vlWake(false);location.href=`https://www.youtube.com/watch?v=${m[1]}&t=${t}s`}
 
 // Claude ile çalış: dersin o anki bölümü + sarı kelimelerle hazır bir istek; Claude'u yeni sohbette açar (metin panoya da kopyalanır)
 const AIC={claude:{n:'Claude',u:'https://claude.ai/new?q=',c:'#d97757'},chatgpt:{n:'ChatGPT',u:'https://chatgpt.com/?q=',c:'#10a37f'}};
