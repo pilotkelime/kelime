@@ -21,28 +21,35 @@ function playing(){try{if(typeof yp!=='undefined'&&yp&&yp.getPlayerState&&yp.get
  try{if([...document.querySelectorAll('video,audio')].some(m=>!m.paused&&!m.ended))return true}catch(e){}try{if(speechSynthesis.speaking&&['lesson','vlesson'].includes(tab))return true}catch(e){}return false}
 function tickLang(){try{if(['lesson','vlesson'].includes(tab)&&typeof cur!=='undefined'&&D.texts[cur])return D.texts[cur].l;if(tab==='rev'&&rv&&rv.k&&D.words[rv.k])return rv.k.slice(0,2)}catch(e){}return lang()}
 setInterval(()=>{if(!window.booted||!D||!D.words)return;const vis=document.visibilityState==='visible',act=vis&&Date.now()-lastAct<60000,l=tickLang();let hit=false;
- if(playing()){if(vis){logAct('lt',5,l);hit=true}}
+ if(playing()){lastPlayAt=Date.now();if(vis){logAct('lt',5,l);hit=true}}
  else if(act&&['lesson','vlesson'].includes(tab)){logAct('rt',5,l);hit=true}
  else if(act&&(tab==='rev'&&rv||tab==='study')){logAct('at',5,l);hit=true}
  if(hit&&++tickN%12===0){clearTimeout(saveT);saveT=setTimeout(flush,400)}},5000);
 // Ekran kapalıyken / YouTube uygulamasında dinleme: gidişte konum ve saat not edilir, dönüşte geçen süre (video uzunluğuyla sınırlı) dinlemeye eklenir
-let hidP=null;
-// YouTube'dan dönüşte: nerede kaldın? (tahmin hazır gelir; kaydırarak ya da ±10 sn ile düzeltilir)
-function posAsk(x,dur){const old=document.getElementById('posq');if(old)old.remove();dur=Math.max(dur||0,x.vt||0,60);const m=document.createElement('div');m.id='posq';
- const fm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'),cue=s=>{const c=(x.cues||[]).filter(q=>q.a<=s+.05).pop();return c?c.t:''};
- m.innerHTML=`<div class="mbg"></div><div class="msh"><b>▶ YouTube'da nerede kaldın?</b><small>Tahmin: geçen süreye göre. İleri/geri sardıysan düzelt.</small><div class="pq"><b id="pqt"></b><input id="pqr" type="range" min="0" max="${Math.round(dur)}" step="1" value="${Math.round(Math.min(x.vt||0,dur))}"></div><div class="row"><button data-d="-60">−1 dk</button><button data-d="-10">−10 sn</button><button data-d="10">+10 sn</button><button data-d="60">+1 dk</button></div><div class="pqc" id="pqc"></div><button class="brb" id="pqok">✓ Buradan devam et</button><button id="pq0">Baştan başla</button><small>İpucu: YouTube'da Paylaş → "Başlangıç" kutusu işaretli → Kelime'yi seçersen tam saniyeyi kendisi alır.</small></div>`;
- document.body.append(m);const r=m.querySelector('#pqr'),up=()=>{m.querySelector('#pqt').textContent=fm(+r.value)+' / '+fm(dur);m.querySelector('#pqc').textContent=cue(+r.value)};r.oninput=up;up();
+let hidP=null,lastPlayAt=0;
+// YouTube'dan dönüşte "nerede kaldın?": tahmin hazır gelir; kaydırarak, ±düğmeleriyle ya da son duyduğun cümleye dokunarak düzeltilir.
+// Dinleme süresi onaylanan konuma göre eklenir (ileri sardıysan fazla, beklediysen eksik sayılmaz).
+function posAsk(x,e,sec){const old=document.getElementById('posq');if(old)old.remove();const t0=e.t0||0,dur=Math.max(t0+(e.left||0),60),est=Math.min(dur,t0+sec);const m=document.createElement('div');m.id='posq';
+ const fm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'),cs=x.cues||[],ci=s=>{let k=0;for(let j=0;j<cs.length;j++){if(cs[j].a<=s+.05)k=j;else break}return k};
+ m.innerHTML=`<div class="mbg"></div><div class="msh"><b>▶ YouTube'da nerede kaldın?</b><small>${fm(t0)}'de çıktın, ${fmtMin(sec)} geçti. Son duyduğun cümleye dokun ya da kaydır.</small><div class="pq"><b id="pqt"></b><input id="pqr" type="range" min="0" max="${Math.round(dur)}" step="1" value="${Math.round(est)}"></div><div class="row"><button data-d="-60">−1 dk</button><button data-d="-10">−10 sn</button><button data-d="10">+10 sn</button><button data-d="60">+1 dk</button></div><div class="pql" id="pql"></div><button class="brb" id="pqok">✓ Buradan devam et</button><div class="row"><button id="pqs">${fm(t0)}'den devam (YouTube'da dinlemedim)</button></div></div>`;
+ document.body.append(m);const r=m.querySelector('#pqr'),up=()=>{const v=+r.value,k=ci(v);m.querySelector('#pqt').textContent=fm(v)+' / '+fm(dur);
+  m.querySelector('#pql').innerHTML=cs.slice(Math.max(0,k-2),k+3).map((q,j)=>{const n=Math.max(0,k-2)+j;return`<button class="pqi${n===k?' on':''}" data-a="${q.a}"><small>${fm(q.a)}</small> ${esc(q.t)}</button>`}).join('')};
+ r.oninput=up;up();m.querySelector('#pql').onclick=ev=>{const b=ev.target.closest('.pqi');if(b){r.value=Math.round(+b.dataset.a);up()}};
  m.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{r.value=Math.max(0,Math.min(dur,+r.value+ +b.dataset.d));up()});
- const done=v=>{x.vt=v;save();m.remove();try{if(tab==='vlesson'&&D.texts[cur]===x&&yp&&yp.seekTo){yp.seekTo(v,true);yp.pauseVideo()}else{const i=D.texts.indexOf(x);if(i>=0)openL(i)}}catch(_){}};
- m.querySelector('#pqok').onclick=()=>done(+r.value);m.querySelector('#pq0').onclick=()=>done(0)}
-function extListenStart(l,left,id,t0){try{localStorage.setItem('kelime-ext',JSON.stringify({at:Date.now(),l,left:Math.min(left||3600,4*3600),id,t0:t0||0}))}catch(e){}}
+ const done=v=>{x.vt=v;const lis=Math.round(Math.min(sec,Math.max(0,v-t0)));if(lis>=20){logAct('lt',lis,e.l||x.l);logAct('lx',lis,e.l||x.l);toast(`🎧 ${fmtMin(lis)} YouTube dinlemesi eklendi`)}save();m.remove();
+  try{if(tab==='vlesson'&&D.texts[cur]===x&&yp&&yp.seekTo){yp.seekTo(v,true);yp.pauseVideo()}else{const i=D.texts.indexOf(x);if(i>=0)openL(i)}}catch(_){}};
+ m.querySelector('#pqok').onclick=()=>done(+r.value);m.querySelector('#pqs').onclick=()=>done(t0)}
+function extListenStart(l,left,id,t0,auto){try{localStorage.setItem('kelime-ext',JSON.stringify({at:Date.now(),l,left:Math.min(left||3600,4*3600),id,t0:t0||0,auto:auto?1:0}))}catch(e){}}
 function extListenEnd(){if(!window.booted)return;let e=null;try{e=JSON.parse(localStorage.getItem('kelime-ext')||'null');localStorage.removeItem('kelime-ext')}catch(_){}if(!e)return;
- const sec=Math.round(Math.min((Date.now()-e.at)/1000,e.left));const x=e.id&&D.texts.find(t=>t.id===e.id),shared=x&&window._sharedPos===x.id;if(x&&sec>=10&&!shared){x.vt=(e.t0||0)+sec;clearTimeout(saveT);saveT=setTimeout(flush,400);try{if(tab==='vlesson'&&D.texts[cur]===x&&yp&&yp.seekTo)yp.seekTo(x.vt,true)}catch(_){}}
- if(sec>=30){logAct('lt',sec,e.l);logAct('lx',sec,e.l);clearTimeout(saveT);saveT=setTimeout(flush,400);setTimeout(()=>toast(`🎧 YouTube'da ${fmtMin(sec)} dinleme eklendi`),500)}
- if(x&&!shared&&sec>=10)setTimeout(()=>posAsk(x,e.t0+e.left),700);}
+ const sec=Math.round(Math.min((Date.now()-e.at)/1000,e.left||0)),x=e.id&&D.texts.find(t=>t.id===e.id);if(!x||window._sharedPos===x.id)return;
+ if(sec>=(e.auto?40:10))setTimeout(()=>posAsk(x,e,sec),600)}
 addEventListener('visibilitychange',()=>{const now=Date.now();
- if(document.visibilityState==='hidden'){hidP=null;try{if(typeof yp!=='undefined'&&yp&&yp.getPlayerState&&yp.getPlayerState()===1)hidP={at:now,ct:yp.getCurrentTime()||0,l:tickLang()}}catch(e){}if(tickN||hidP){try{flush()}catch(e){}}}
- else{if(hidP){try{const ct=yp.getCurrentTime()||0,sec=Math.round(Math.min((now-hidP.at)/1000,ct-hidP.ct));if(sec>=5){logAct('lt',sec,hidP.l);logAct('lx',sec,hidP.l);clearTimeout(saveT);saveT=setTimeout(flush,400);if(sec>=60)toast(`🎧 Ekran kapalıyken ${fmtMin(sec)} dinleme eklendi`)}}catch(e){}hidP=null}
+ if(document.visibilityState==='hidden'){hidP=null;let st=-1,ct=0;try{if(typeof yp!=='undefined'&&yp&&yp.getPlayerState){st=yp.getPlayerState();ct=yp.getCurrentTime()||0}}catch(e){}
+  if(st===1)hidP={at:now,ct,l:tickLang()};
+  // YouTube logosuna / uygulamaya geçiş: video oynuyorsa ya da az önce oynuyorduysa kaldığı yer not edilir
+  if(tab==='vlesson'&&D.texts[cur]&&(st===1||now-lastPlayAt<20000)&&!localStorage.getItem('kelime-ext')){const x=D.texts[cur],cz=x.cues||[];let dur=0;try{dur=yp.getDuration()||0}catch(_){}if(!dur&&cz.length)dur=cz[cz.length-1].b||cz[cz.length-1].a||0;x.id=x.id||uid('t');x.vt=ct;extListenStart(x.l,Math.max(60,dur-ct),x.id,ct,1)}
+  if(tickN||hidP){try{flush()}catch(e){}}}
+ else{if(hidP){try{const ct=yp.getCurrentTime()||0,sec=Math.round(Math.min((now-hidP.at)/1000,ct-hidP.ct));if(sec>=5){localStorage.removeItem('kelime-ext');logAct('lt',sec,hidP.l);logAct('lx',sec,hidP.l);clearTimeout(saveT);saveT=setTimeout(flush,400);if(sec>=60)toast(`🎧 Ekran kapalıyken ${fmtMin(sec)} dinleme eklendi`)}}catch(e){}hidP=null}
   extListenEnd()}});
 setTimeout(()=>{if(document.visibilityState==='visible')extListenEnd()},4000);
 
