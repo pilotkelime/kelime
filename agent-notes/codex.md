@@ -3,10 +3,11 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- No active changes.
+- v192: Make statistics language lookup safe before the reader's `lang()` helper loads; fall back to saved EN/DE selection. No data migration.
 
 
 ## Last releases
+- v192: Fix `lang is not defined` in statistics by using a guarded language resolver with saved-language fallback. No data migration.
 - v191: Show the finish action at the final cue in every mode and auto-open completion when YouTube ends; retain next-lesson/course progress sheet. No data migration.
 - v190: Add a video lesson completion sheet with listened state, course progress, and next-lesson/course-return actions. No data migration.
 - v189: Move the YouTube handoff beside the current cue in sentence mode, compact it in other modes, show cue progress as N/total, and center 5-second back/forward controls in the bottom bar. No data migration.
