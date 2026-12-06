@@ -19,11 +19,20 @@ function playing(){try{if(typeof yp!=='undefined'&&yp&&yp.getPlayerState&&yp.get
  try{if([...document.querySelectorAll('video,audio')].some(m=>!m.paused&&!m.ended))return true}catch(e){}try{if(speechSynthesis.speaking&&['lesson','vlesson'].includes(tab))return true}catch(e){}return false}
 function tickLang(){try{if(['lesson','vlesson'].includes(tab)&&typeof cur!=='undefined'&&D.texts[cur])return D.texts[cur].l;if(tab==='rev'&&rv&&rv.k&&D.words[rv.k])return rv.k.slice(0,2)}catch(e){}return lang()}
 setInterval(()=>{if(!window.booted||!D||!D.words)return;const vis=document.visibilityState==='visible',act=vis&&Date.now()-lastAct<60000,l=tickLang();let hit=false;
- if(playing()){logAct('lt',5,l);hit=true}
+ if(playing()){if(vis){logAct('lt',5,l);hit=true}}
  else if(act&&['lesson','vlesson'].includes(tab)){logAct('rt',5,l);hit=true}
  else if(act&&(tab==='rev'&&rv||tab==='study')){logAct('at',5,l);hit=true}
  if(hit&&++tickN%12===0){clearTimeout(saveT);saveT=setTimeout(flush,400)}},5000);
-addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&tickN){try{flush()}catch(e){}}});
+// Ekran kapalıyken / YouTube uygulamasında dinleme: gidişte konum ve saat not edilir, dönüşte geçen süre (video uzunluğuyla sınırlı) dinlemeye eklenir
+let hidP=null;
+function extListenStart(l,left){try{localStorage.setItem('kelime-ext',JSON.stringify({at:Date.now(),l,left:Math.min(left||3600,4*3600)}))}catch(e){}}
+function extListenEnd(){let e=null;try{e=JSON.parse(localStorage.getItem('kelime-ext')||'null');localStorage.removeItem('kelime-ext')}catch(_){}if(!e||!window.booted)return;
+ const sec=Math.round(Math.min((Date.now()-e.at)/1000,e.left));if(sec>=30){logAct('lt',sec,e.l);clearTimeout(saveT);saveT=setTimeout(flush,400);setTimeout(()=>toast(`🎧 YouTube'da ${fmtMin(sec)} dinleme eklendi`),500)}}
+addEventListener('visibilitychange',()=>{const now=Date.now();
+ if(document.visibilityState==='hidden'){hidP=null;try{if(typeof yp!=='undefined'&&yp&&yp.getPlayerState&&yp.getPlayerState()===1)hidP={at:now,ct:yp.getCurrentTime()||0,l:tickLang()}}catch(e){}if(tickN||hidP){try{flush()}catch(e){}}}
+ else{if(hidP){try{const ct=yp.getCurrentTime()||0,sec=Math.round(Math.min((now-hidP.at)/1000,ct-hidP.ct));if(sec>=5){logAct('lt',sec,hidP.l);clearTimeout(saveT);saveT=setTimeout(flush,400);if(sec>=60)toast(`🎧 Ekran kapalıyken ${fmtMin(sec)} dinleme eklendi`)}}catch(e){}hidP=null}
+  extListenEnd()}});
+setTimeout(()=>{if(document.visibilityState==='visible')extListenEnd()},4000);
 
 function heroStats(){const l=lang(),t=coins(dkey(),l),g=cgoal(),p=Math.min(100,Math.round(100*t/g));
  return`<div class="goalrow" onclick="tab='stats';draw()"><div class="ring" style="--p:${p}"><span>${t}</span></div><div><b>🪙 ${t}/${g} coin · 🔥 ${streak(l)} gün seri</b><small>⏱ ${fmtMin(dayVal(dkey(),'rt',l))} okuma · 🎧 ${fmtMin(dayVal(dkey(),'lt',l))} dinleme · istatistikler için dokun</small></div></div>`}
