@@ -7,6 +7,7 @@ Only ChatGPT/Codex edits this file. Read the other files in this folder before y
 
 
 ## Last releases
+- v186: Add a visible YouTube handoff button to video lessons; reuse the existing position/time handoff on return. No data migration.
 - v185: Fix low-contrast review card text per active theme while preserving the existing card and image layout. No data migration.
 - v184: Use LingQ English/German known-word thresholds and six Beginner–Advanced labels; replace the CEFR level tile with a medal badge. No data migration.
 - v183: Render Anki review cards with the active Lexora theme colors instead of a white iframe page. No data migration.
