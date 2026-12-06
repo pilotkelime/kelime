@@ -1146,3 +1146,13 @@ body {
 .lx-top-actions{grid-column:2;grid-row:2;display:flex;justify-content:flex-start;align-items:center;gap:5px;min-width:0}
 .lx-hero{padding-top:13px;padding-bottom:13px}
 @media(max-width:400px){.lx-brand-left{grid-template-columns:76px minmax(0,1fr);column-gap:8px}.lx-brand-stack .lx-avatar{width:54px;height:54px}.lx-brand-stack .lx-sub{font-size:9px}.lx-top-actions{gap:4px}.lx-icon-btn{width:36px;height:38px;border-radius:12px}.lx-lang-current{min-height:38px;gap:4px;padding:0 6px}.lx-lang-count{display:inline-block;max-width:48px;overflow:hidden;text-overflow:ellipsis}}
+
+/* Home header v154: full-width greeting; large mark and motto left; controls stay in one row. */
+.lx-topbar{display:block;width:100%;box-sizing:border-box;padding:0 2px 2px}
+.lx-greet-line{display:block;width:100%;min-width:0;margin:0 0 8px;color:var(--ink);font-size:clamp(19px,5vw,22px);font-weight:750;line-height:1.2;white-space:normal;word-break:normal;overflow-wrap:normal}
+.lx-header-row{display:flex;width:100%;min-width:0;align-items:center;justify-content:space-between;gap:10px}
+.lx-header-row .lx-brand-stack{display:flex;flex:0 1 132px;flex-direction:column;align-items:center;gap:3px;min-width:82px}
+.lx-header-row .lx-brand-stack .lx-avatar{width:64px;height:64px;border-radius:18px}
+.lx-header-row .lx-brand-stack .lx-sub{width:100%;margin:0;text-align:center;font-size:10px;line-height:1.12;white-space:normal;word-break:normal}
+.lx-header-row .lx-top-actions{display:flex;flex:0 0 auto;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+@media(max-width:400px){.lx-header-row{gap:6px}.lx-header-row .lx-brand-stack{flex-basis:88px;min-width:78px}.lx-header-row .lx-brand-stack .lx-avatar{width:54px;height:54px}.lx-header-row .lx-brand-stack .lx-sub{font-size:8.5px}.lx-header-row .lx-top-actions{gap:4px}.lx-header-row .lx-icon-btn{width:36px;height:38px;border-radius:12px}.lx-header-row .lx-lang-current{min-height:38px;gap:4px;padding:0 6px}.lx-header-row .lx-lang-count{display:inline-block;max-width:48px;overflow:hidden;text-overflow:ellipsis}}

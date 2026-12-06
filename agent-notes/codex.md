@@ -3,9 +3,10 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- v153: Clear the home header hierarchy, remove the duplicate lower library language switch, and hide the daily word after grading until local midnight.
+- v154: Correct the home header to horizontal layout: full-width greeting above a large left logo and motto, with language/theme controls aligned on the same row.
 
 ## Last releases
+- v154 (in progress): Horizontal home header with readable greeting and large left logo.
 - v153 (in progress): Home header cleanup and once-per-local-day Word of the Day review behavior.
 - v151 (in progress): Compact home header and reduced dashboard height while keeping the greeting prominent.
 - v147 (in progress): Home header language/count selector and contextual ChatGPT conversation entry from lessons. Natural cloud TTS remains a separate backend task because API credentials must stay server-side.
