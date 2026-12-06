@@ -232,6 +232,7 @@ body:has(.lx-dash) #brandbar,body.reviewing #brandbar,body.editing #brandbar,bod
 .hci .bar i, .ccard .bar i { background: var(--ac); }
 #v .sec h3 { font-family: Georgia, serif; font-size: 1.25rem; }
 </style><link rel="stylesheet" href="lexora-theme.css"></head><body>
+<button id="lx-chat-fab" type="button" onclick="openChatGPT()" aria-label="ChatGPT'yi aç" title="ChatGPT'yi aç"><span aria-hidden="true">✳</span><b>ChatGPT</b></button>
 <header id="brandbar"><a class="brand" href="#" onclick="go('lib');return false" aria-label="Lexora ana sayfa"><img class="brandmark" src="lexora-192-v2.png" width="40" height="40" alt=""><span class="brandcopy"><b>lexora</b><small>Kelime Atölyesi</small></span></a><div class="brandactions"><span class="brandtag">Dil öğrenme alanın</span><div class="app-lang-wrap" id="appLang" role="group" aria-label="Dil"><button type="button" data-l="en" onclick="setAppLang('en')">EN</button><button type="button" data-l="de" onclick="setAppLang('de')">DE</button></div><button id="themeToggle" class="theme-toggle" type="button" onclick="cycleTheme()" aria-label="Görünüm temasını değiştir" title="Temayı değiştir"><span id="themeGlyph">◐</span><span class="theme-label">Görünüm</span></button></div></header><main>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
   <symbol id="nav-lib" viewBox="0 0 24 24"><path d="M3 5h4v14H3z M10 5h3v14h-3z M15 6l3-1 4 13-3 1z"/></symbol>
@@ -288,6 +289,10 @@ function showErr(m){let b=document.getElementById('errbox');if(!b){b=document.cr
 window.addEventListener('error',e=>showErr((e.message||'Hata')+(e.filename?' @'+String(e.filename).split('/').pop()+':'+e.lineno:'')));window.addEventListener('unhandledrejection',e=>showErr('İşlem hatası: '+(e.reason&&e.reason.message||e.reason)));
 const $=s=>document.querySelector(s),esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let tab='lib',mode='read',q=null,cur=0,flip=false;
+let lxRouteKey='',lxRouteValue=null,lxRouteDepth=0,lxRouteRestore=false;
+function lxRoute(){return{tab,cur,course:D&&D.curCourse||null,view:typeof libView!=='undefined'?libView:'home',studyDeck:typeof studyDeck!=='undefined'?studyDeck:null}}
+function lxTrackRoute(){if(!history.pushState)return;const r=lxRoute(),k=JSON.stringify(r),url=location.pathname+location.search+location.hash;if(lxRouteRestore){lxRouteKey=k;lxRouteValue=r;return}if(k===lxRouteKey)return;if(!lxRouteKey){history.replaceState({...history.state,lexoraRoute:r,lexoraDepth:0},'',url);lxRouteDepth=0}else{if(!history.state||!history.state.lexoraRoute)history.replaceState({lexoraRoute:lxRouteValue||r,lexoraDepth:lxRouteDepth},'',url);lxRouteDepth++;history.pushState({lexoraRoute:r,lexoraDepth:lxRouteDepth},'',url)}lxRouteKey=k;lxRouteValue=r}
+window.addEventListener('popstate',e=>{const modal=document.getElementById('sh2')||document.getElementById('vmm')||document.getElementById('vlSpeedMenu'),sheet=document.querySelector('#sh:not(:empty)');if(modal||sheet){if(modal)modal.remove();if(sheet)sheet.innerHTML='';history.pushState({lexoraRoute:lxRouteValue||lxRoute(),lexoraDepth:lxRouteDepth},'',location.href);return}const r=e.state&&e.state.lexoraRoute;if(!r)return;lxRouteRestore=true;tab=r.tab||'lib';cur=Number.isFinite(r.cur)?r.cur:0;if(D&&'course'in r)D.curCourse=r.course;if(typeof libView!=='undefined'&&r.view)libView=r.view;if(typeof studyDeck!=='undefined'&&r.studyDeck!==undefined)studyDeck=r.studyDeck;q=null;rv=null;flip=false;draw();lxRouteRestore=false;lxRouteDepth=e.state.lexoraDepth||0;lxRouteKey=JSON.stringify(lxRoute());lxRouteValue=lxRoute()});
 const navLabels = { lib: 'Kütüphane', dict: 'Sözlük', add: 'Ekle', rev: 'Tekrar', bak: 'Yedek' };
 const navParent = {
   course: 'lib', lesson: 'lib', vlesson: 'lib', stats: 'lib', settings: 'lib',
@@ -303,10 +308,12 @@ function drawNavigation() {
     </button>`;
   }).join('');
 }
-function go(t){rv=null;document.body.classList.remove('reviewing');q=null;if(t=='rev')q=null;tab=t;flip=false;draw()}
+function go(t){const parent=navParent[tab],isBack=t===parent||(t==='lib'&&['course','lesson','vlesson','stats','settings'].includes(tab));if(isBack&&lxRouteDepth>0&&history.state&&history.state.lexoraRoute){history.back();return}rv=null;document.body.classList.remove('reviewing');q=null;if(t=='rev')q=null;tab=t;flip=false;draw()}
+function openChatGPT(){const w=window.open('https://chatgpt.com/','_blank');if(w)w.opener=null;else location.href='https://chatgpt.com/'}
 function setAppLang(x){D.lang=x;save();draw()}
-function draw(){rdStop();if(typeof applyReaderPrefs==='function')applyReaderPrefs();document.body.classList.toggle('vlmode',tab==='vlesson'||(tab==='lesson'&&(mode==='read'||mode==='sent'||mode==='scroll')));document.body.classList.toggle('vlscrollmode',tab==='vlesson'&&(D.vlMode||'scroll')==='scroll');document.body.classList.toggle('vlpagemode',tab==='vlesson'&&(D.vlMode||'scroll')==='page');document.body.classList.toggle('vmini',tab==='vlesson'&&!!D.vmini);document.documentElement.style.setProperty('--k',[1,1,1.12,1.25,1.4][D.fs||1]);$('#sh').innerHTML='';
+function draw(){lxTrackRoute();rdStop();if(typeof applyReaderPrefs==='function')applyReaderPrefs();document.body.classList.toggle('vlmode',tab==='vlesson'||(tab==='lesson'&&(mode==='read'||mode==='sent'||mode==='scroll')));document.body.classList.toggle('vlscrollmode',tab==='vlesson'&&(D.vlMode||'scroll')==='scroll');document.body.classList.toggle('vlpagemode',tab==='vlesson'&&(D.vlMode||'scroll')==='page');document.body.classList.toggle('vmini',tab==='vlesson'&&!!D.vmini);document.documentElement.style.setProperty('--k',[1,1,1.12,1.25,1.4][D.fs||1]);$('#sh').innerHTML='';
 drawNavigation();
+const cf=$('#lx-chat-fab');if(cf)cf.hidden=!(tab==='lib'&&(!libView||libView==='home'));
 const v=$('#v');
 if(tab=='lib')libScreen(v);
 if(tab=='dict')dictScreen(v);
@@ -360,7 +367,7 @@ function pick(n){const a=q.tiles[q.sel],b=q.tiles[n];if(b.done)return;if(a&&q.se
 function readFile(el,id){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{let s=r.result;if(/\.srt$/i.test(f.name))s=s.replace(/\r/g,'').replace(/^\d+\n.*-->.*$/gm,'').replace(/<[^>]+>/g,'').replace(/\n+/g,' ').trim();$('#'+id).value=s};r.readAsText(f)}
 function imp(){const l=$('#l').value,keys=[];for(const line of $('#c').value.split(/\r?\n/)){if(!line.trim()||line[0]=='#')continue;const d=line.includes('\t')?'\t':line.includes(';')?';':',';const[w,tr,en,ex]=(d=='\t'?line.split(d):[...line.matchAll(new RegExp('(?:^|'+d+')("(?:[^"]|"")*"|[^'+d+']*)','g'))].map(m=>m[1].replace(/^"|"$/g,'').replace(/""/g,'"'))).map(s=>s.trim());if(!w)continue;const k=wkey(l,w),o=D.words[k];D.words[k]={w,tr:tr||(o&&o.tr)||'',en:en||(o&&o.en)||'',ex:ex||(o&&o.ex)||'',ar:o&&o.ar,s:o?o.s:1,int:o?o.int:0,due:o?o.due:Date.now()};keys.push(k)}
 if(!keys.length){$('#m').textContent='Aktarılacak satır yok.';return}
-D.texts.push({l,n:$('#n').value.trim()||'Kelime listesi',t:keys.map(k=>D.words[k].w).join(', '),keys});setLast(l);save();openL(D.texts.length-1)}
+D.texts.push({l,n:$('#n').value.trim()||'Kelime listesi',t:keys.map(k=>D.words[k].w).join(', '),keys});setLast(l);const added=D.texts[D.texts.length-1];save();queueLessonCovers([added]);openL(D.texts.length-1)}
 function exp(){$('#b').value=Object.values(D.words).filter(w=>w.s==1||w.s==2).map(w=>[w.w,mean(w),w.ex].map(s=>String(s||'').replace(/[\t\n]/g,' ')).join('\t')).join('\n')}
 let cue=null,cues=[],vlang='en';
 const mem={};
@@ -424,10 +431,10 @@ await flushImgs();
 try{const rr={values:rlRows};if(rr.values.length){const have=new Set((D.revlog||[]).map(r=>r.t+'|'+r.k)),add=[];for(const[id,cid,ease,ivl,lastIvl,time,type]of rr.values){const k=cidK[cid];if(!k||ease<1||ease>4||type>2||have.has(id+'|'+k))continue;add.push({t:id,k,e:ease,ty:type+1,iv:lastIvl>0?lastIvl:0,ni:ivl>0?ivl:0,ms:Math.min(60000,time||0)})}
  if(add.length){D.revlog=[...(D.revlog||[]),...add].sort((x,y)=>x.t-y.t);if(D.revlog.length>100000)D.revlog.splice(0,D.revlog.length-100000);rlN=add.length}}}catch(e){}
 const top=Object.entries(deckOf).sort((a,b)=>b[1]-a[1])[0],srcName=f.name.replace(/\.apkg$/i,'').replace(/^[0-9a-f]{8}-/,'').replace(/^Se.{1,3}ili.Notlar.*/,'Seçili Notlar'),name=top?top[0]:srcName;
-const mkl=$('#mkl')&&$('#mkl').checked;let cid=null;if(mkl){const cs=$('#cs');cid=cs&&cs.value&&cs.value!=='+'&&courseOf(cs.value)&&courseOf(cs.value).n!=='Derslerim'?cs.value:(()=>{let cc=D.courses.find(x=>x.l===l&&x.n===name);if(!cc){cc={id:uid('c'),l,n:name,at:Date.now()};D.courses.push(cc)}return cc.id})();
+const mkl=$('#mkl')&&$('#mkl').checked;let cid=null,coverLessons=[];if(mkl){const cs=$('#cs');cid=cs&&cs.value&&cs.value!=='+'&&courseOf(cs.value)&&courseOf(cs.value).n!=='Derslerim'?cs.value:(()=>{let cc=D.courses.find(x=>x.l===l&&x.n===name);if(!cc){cc={id:uid('c'),l,n:name,at:Date.now()};D.courses.push(cc)}return cc.id})();
 const CH=keys.length>150?100:keys.length,tag='apkg:'+name;D.texts=D.texts.filter(t=>!(t.src===tag&&t.c===cid));
-for(let i=0;i<keys.length;i+=CH){const ks=keys.slice(i,i+CH),cv=ks.map(k=>D.words[k].img).find(Boolean)||'';D.texts.push({id:uid('t'),l,c:cid,src:tag,n:keys.length>CH?`${name} · ${i+1}–${i+ks.length}`:name,t:ex.slice(i,i+CH).join('\n'),keys:ks,cover:cv})}
-const cc=courseOf(cid);if(cc&&cover&&!cc.cover)cc.cover=cover}lemmaIdx=null;save();
+for(let i=0;i<keys.length;i+=CH){const ks=keys.slice(i,i+CH),cv=ks.map(k=>D.words[k].img).find(Boolean)||'',lesson={id:uid('t'),l,c:cid,src:tag,n:keys.length>CH?`${name} · ${i+1}–${i+ks.length}`:name,t:ex.slice(i,i+CH).join('\n'),keys:ks,cover:cv};D.texts.push(lesson);coverLessons.push(lesson)}
+const cc=courseOf(cid);if(cc&&cover&&!cc.cover)cc.cover=cover}lemmaIdx=null;save();queueLessonCovers(coverLessons);
 try{linkForms()}catch(e){}if(mu)return{add:keys.length-upd-same,upd,same,stored,l,suspN};m.innerHTML=`${FLAG[l]} <b>${LNAME[l]} sözlüğüne</b> yüklendi.<br>✅ ${keys.length-upd-same} yeni kart eklendi · 🖼 ${upd} kartın resmi güncellendi · ${same} kart zaten aynıydı (dokunulmadı) · ${stored} medya dosyası.${suspN?`<br>⏸ Anki'de askıda olan ${suspN} kart burada da askıya alındı.`:''}${rlN?`<br>📜 ${rlN.toLocaleString('tr')} geçmiş tekrar kaydı aktarıldı.`:''}${progN?`<br>🔁 ${progN} kartın tekrar ilerlemesi Anki'deki daha yeni haliyle güncellendi.`:''}<br><small>Depodaki kartların seviyesi, tekrar takvimi, anlamları ve cümleleri korundu; yalnız resimler eklendi.</small>`;const sum=m.innerHTML;if(cid)openC(cid);else{D.lang=l;tab='dict';draw()}busyDone('✅ Yükleme başarılı',sum+(upd?`<br><button class="brb" style="margin-top:10px" onclick="showUpd()">🖼 Güncellenen ${upd} kartı göster</button>`:''))
 if(warn)$('#v').insertAdjacentHTML('afterbegin','<div class="box">Bazı resimler kaydedilemedi (telefonda yer az olabilir).</div>')
 }catch(e){const em=String(e&&e.message||e);if(mu)return{err:/central directory|zip/i.test(em)?'.apkg değil ya da bozuk':esc(em)};busyDone('❌ Yüklenemedi',/central directory|zip/i.test(em)?'Bu dosya bir Anki destesi (.apkg) değil ya da bozuk. AnkiDroid/Anki\'de "Dışa aktar → Anki Deste Paketi (.apkg)" ile alınmış dosyayı seç.':esc(em),true)}}
@@ -445,7 +452,7 @@ function parseSrt(s){return s.replace(/\r/g,'').split(/\n\n+/).map(b=>{const L=b
 function loadS(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{cues=parseSrt(r.result);cue=null;$('#sub').textContent=cues.length+' altyazı satırı yüklendi.'};r.readAsText(f)}
 function tick(){const t=vt(),c=cues.find(c=>t>=c.a&&t<=c.z);if(!c||c===cue)return;cue=c;vlang=$('#l').value;$('#sub').innerHTML=tokHtml(c.t,vlang)+(c.tr?`<div class="str vtr" hidden>🇹🇷 ${esc(c.tr)}</div>`:'')};markPhrases($('#sub'),vlang)
 function subTap(e){const s=e.target.closest('.w');if(!s){const tr=$('#sub .vtr');if(tr)tr.hidden=!tr.hidden;return}vpause();cardAt(s,$('#sub'),cue.t,vlang)}
-function addText(){const t=$('#t').value.trim();if(!t)return;D.texts.push({l:$('#l').value,t,n:$('#n').value.trim()});setLast($('#l').value);save();openL(D.texts.length-1)}
+function addText(){const t=$('#t').value.trim();if(!t)return;const x={l:$('#l').value,t,n:$('#n').value.trim()};D.texts.push(x);setLast($('#l').value);save();queueLessonCovers([x]);openL(D.texts.length-1)}
 function restore(){try{const n=JSON.parse($('#b').value);if(!Array.isArray(n.texts)||!n.texts.length||!n.words)throw 0;for(const t of n.texts)if(!['en','de'].includes(t.l))throw 0;for(const w of Object.values(n.words)){w.s=+w.s;w.lv=+w.lv||1}D=n;cur=0;save();go('lib')}catch(e){$('#m').textContent='Yedek okunamadı.'}}
 boot();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
