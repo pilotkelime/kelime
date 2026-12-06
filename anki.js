@@ -176,7 +176,7 @@ addEventListener("message",e=>{const d=e.data;if(!d||!d.kplay)return;const f=doc
 const FLAGS=[['Yok',''],['Kırmızı','#e5484d'],['Turuncu','#f76b15'],['Yeşil','#30a46c'],['Mavi','#3b82f6'],['Pembe','#e93d82'],['Turkuaz','#12a594'],['Mor','#8e4ec6']];
 function snap(){const k=rv.k;rv.undo={k,w:JSON.parse(JSON.stringify(D.words[k])),day:{...today()},rl:(D.revlog||[]).length}}
 function answer(e){const w=D.words[rv.k],s=sc(w),t=today();logAct('rev');snap();if(s.t===0)t.n++;else if(s.t===2)t.r++;
- w.sc=nextSc(s,e,Date.now(),true);w.due=w.sc.due;syncLv(w);D.revlog=D.revlog||[];D.revlog.push({t:Date.now(),k:rv.k,e,ty:s.t,iv:s.t===2?s.ivl:0,ni:w.sc.t===2?w.sc.ivl:0,ms:Math.min(60000,Date.now()-(rv.shown||Date.now()))});if(D.revlog.length>20000)D.revlog.splice(0,D.revlog.length-20000);
+ w.sc=nextSc(s,e,Date.now(),true);w.due=w.sc.due;syncLv(w);D.revlog=D.revlog||[];D.revlog.push({t:Date.now(),k:rv.k,e,ty:s.t,iv:s.t===2?s.ivl:0,ni:w.sc.t===2?w.sc.ivl:0,ms:Math.min(60000,Date.now()-(rv.shown||Date.now()))});if(D.revlog.length>100000)D.revlog.splice(0,D.revlog.length-100000);
  if(e===1&&s.t===2){const lf=conf().lapse.leechFails||8,n=w.sc.lapses;if(n>=lf&&(n-lf)%Math.max(1,Math.ceil(lf/2))===0){addTag(w,'leech');if(conf().lapse.leechAction===0){w.susp=true;toast('⚠️ Sülük kart askıya alındı: '+n+' kez unuttun')}else toast('⚠️ Sülük kart: "'+w.w+'" '+n+' kez unutuldu. Kartı düzenlemeyi düşün.')}}
  rv.ans=false;save();revShow()}
 function addTag(w,t){const s=new Set((w.tags||'').split(/\s+/).filter(Boolean));s.add(t);w.tags=[...s].join(' ')}
