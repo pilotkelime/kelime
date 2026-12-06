@@ -47,10 +47,11 @@ function dictList(keep){const l=lang(),f=dfo(),q=norm(dq.trim());let all=f.lv===
  else if(f.sort==='lv'){const o={1:0,2:1,3:2,4:3,k:4};res.sort((a,b)=>o[lvOf(a[1])]-o[lvOf(b[1])]||a[1].w.localeCompare(b[1].w,l))}
  else res.sort((a,b)=>((a[1].note?0:1)-(b[1].note?0:1))||((sc(a[1]).pos||0)-(sc(b[1]).pos||0)));
  host._res=res;host._n=0;host._a=0;if(keep)return;$('#dlist').innerHTML='';window.scrollTo(0,0);
+ {let b=$('#dmisq');if(b)b.remove();if(dfo().chk==='mis'&&res.length){b=document.createElement('button');b.id='dmisq';b.className='dch on';b.style.margin='6px 0';b.textContent='✨ '+res.length+' kelimeyi Claude hazırlığına ekle';b.onclick=misQueue;$('#dcount').after(b)}}
  $('#dcount').textContent=`${res.length.toLocaleString('tr')} sonuç · ${all.length.toLocaleString('tr')} kelime · ${(host._withImg||0).toLocaleString('tr')} resimli`;
  dictRender(0);if(!res.length)$('#dlist').innerHTML='<div class="box">Sonuç yok. Filtreleri değiştir ya da aramayı kısalt.</div>'}
 // Sanal liste: DOM'da en fazla ~300 satır tutulur, aşağı/yukarı kaydırdıkça eklenir/çıkarılır (33 bin kelimede akıcı)
-function rowHtml(k,w){const im=w.img||(w.of&&D.words[w.of]&&D.words[w.of].img),v=w.s==3?{s:3}:lvW(w);return`<div class="drow" data-k="${esc(k)}">${im?`<img class="th" data-th="${esc(im)}" alt="">`:'<span class="dimg">📝</span>'}<div class="di"><b>${esc(w.w)}</b>${w.ar?` <small>${esc(w.ar)}</small>`:''}${w.of&&D.words[w.of]?` <small class="dof">→ ${esc(D.words[w.of].w)}</small>`:''}${(()=>{const f=dfo(),t=f.chk==='upd'?updAt(w):f.sort==='new'?wAt(w):0;return t?` <small class="dwhen">${f.chk==='upd'?((w.imgAt||0)>=(w.amod||0)?'🖼 ':'✏️ '):'🕒 '}${whenTxt(t)}</small>`:''})()}<span>${esc(cleanM(w.tr)||cleanM(w.en))||(w.s==3?'<i>yok sayıldı · dokun, seviye vererek geri ekle</i>':'')}</span></div><button class="dsay" aria-label="Seslendir">🔊</button><span class="lvc ${v.s==2||v.s==3?'':'l'+(v.lv||1)}">${v.s==2?'✓':v.s==3?'🚫':(v.lv||1)}</span></div>`}
+function rowHtml(k,w){const im=w.img||(w.of&&D.words[w.of]&&D.words[w.of].img),v=w.s==3?{s:3}:lvW(w);return`<div class="drow" data-k="${esc(k)}">${im?`<img class="th" data-th="${esc(im)}" alt="">`:'<span class="dimg">📝</span>'}<div class="di"><b>${esc(w.w)}</b>${w.ar?` <small>${esc(w.ar)}</small>`:''}${w.of&&D.words[w.of]?` <small class="dof">→ ${esc(D.words[w.of].w)}</small>`:''}${dfo().chk==='mis'?` <small class="dwhen">🖼 ${(w.imgs||(w.img?[w.img]:[])).length} · 💬 ${sentsOfW(w).length}</small>`:''}${(()=>{const f=dfo(),t=f.chk==='upd'?updAt(w):f.sort==='new'?wAt(w):0;return t?` <small class="dwhen">${f.chk==='upd'?((w.imgAt||0)>=(w.amod||0)?'🖼 ':'✏️ '):'🕒 '}${whenTxt(t)}</small>`:''})()}<span>${esc(cleanM(w.tr)||cleanM(w.en))||(w.s==3?'<i>yok sayıldı · dokun, seviye vererek geri ekle</i>':'')}</span></div><button class="dsay" aria-label="Seslendir">🔊</button><span class="lvc ${v.s==2||v.s==3?'':'l'+(v.lv||1)}">${v.s==2?'✓':v.s==3?'🚫':(v.lv||1)}</span></div>`}
 const DWIN=300,DSTEP=80;
 function dhost(){const l=document.querySelector('#dlist');return l&&l.parentNode}
 function dictRender(start){const host=dhost();if(!host||!host._res)return;const res=host._res;start=Math.max(0,Math.min(start,Math.max(0,res.length-1)));host._a=host._n=start;$('#dlist').innerHTML='';dictMore(true);dictWatch()}
@@ -113,7 +114,7 @@ function linkForms(){let n=0;lemmaIdx=null;for(const[k,w]of Object.entries(D.wor
   for(const x of lemmaCands(t,l)){const bk=l+':'+x,b=D.words[bk];if(!b||bk===k||b.of||b.lem||b.s==3||!(b.tr||b.note))continue;if(l==='de'&&/(en|ern|eln)$/.test(t)&&!/n$/.test(x)&&!/^\p{Lu}/u.test(b.w||''))continue;if(goodLink(w,b)){w.lem=bk;n++;break}}}return n}
 
 // Resim sayısı ile örnek cümle sayısı tutmayan kartlar (Anki'de de cümle resmin altına gelmez)
-function sentMiss(w){const n=(w.imgs||(w.img?[w.img]:[])).length;if(n<2||w.of)return false;return sentsOfW(w).length!==n}
+function sentMiss(w){const n=(w.imgs||(w.img?[w.img]:[])).length;if(n<2||w.of)return false;return sentsOfW(w).length<n}
 
 // Anlam örtüşmesi: türev ile kökün Türkçe ya da İngilizce anlamlarında ortak kök var mı (yanlış bağlamayı önler: letter≠let, news≠new)
 const MSTOP=new Set('bir ve ile için olan olmak etmek yapmak gibi çok daha kendi bu şu ya da veya ama değil var yok vermek almak kimse şey birini şeyi kişi the a an to of and or be is are something someone sb sth one'.split(' '));
@@ -162,3 +163,5 @@ function igChips(l){const f=dfo(),c={all:0};for(const[kk,w]of Object.entries(D.w
 function igRestore(kind){let n=0;for(const[k,w]of Object.entries(D.words)){if(w.s!=3||igKind(w)!==kind)continue;if(w.tr||w.note){w.s=1;w.lv=1}else delete D.words[k];n++}save();toast(`↩ ${n} kelime geri eklendi (mavi/yeni)`);draw()}
 function fixPossIgnored(){let n=0;for(const[k,w]of Object.entries(D.words)){if(w.s!=3)continue;const m=k.match(/^(..:)(.+?)['’]s$/);if(!m)continue;const b=D.words[m[1]+m[2]];if(!b||b.s==3||b.s==0)continue;
  if(b.s==2){w.s=2}else{w.s=1;w.of=m[1]+m[2]}n++}return n}
+
+function misQueue(){const f=dfo(),l=lang();let n=0;Object.entries(D.words).forEach(([k,w])=>{if(k.startsWith(l+":")&&w.s==1&&dictMatch(w,f)){w.prep=1;w.misq=1;delete w.noprep;n++}});save();toast&&toast(n+' kelime hazırlığa eklendi');draw()}
