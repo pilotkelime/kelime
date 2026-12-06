@@ -148,17 +148,20 @@ html,body{overflow-x:clip}.vlbar{overflow-x:auto;justify-content:flex-start!impo
 .seen{margin:10px 0;padding:10px 12px;border-radius:12px;background:#0f6b550d;border:1px solid #0f6b5522}.seen>b{font-size:13px;opacity:.75}.seenr{margin-top:8px}.seenr+.seenr{border-top:1px dashed #8884;padding-top:8px}.seens{font-size:17px;line-height:1.4;cursor:pointer}.seentr{font-size:15px;opacity:.75;margin-top:3px;font-style:italic}.seenm{display:flex;align-items:center;gap:8px;margin-top:4px}.seenm small{opacity:.65;flex:1}.seenm button{margin:0;padding:5px 10px;font-size:14px;width:auto;border-radius:16px}.seenm .gone{flex:0}
 .lq5{padding:0 0 8px!important}.vtop{display:flex;align-items:center;gap:12px;padding:8px 12px}.vx{border:0;background:none;font-size:24px;padding:4px 6px;margin:0;width:auto}.vprog{flex:1;height:7px;border-radius:4px;background:#8883;overflow:hidden}.vprog i{display:block;height:100%;background:#30a46c;border-radius:4px;transition:width .4s}.vcoin{border:0;border-radius:20px;background:#f2c03722;padding:5px 10px;margin:0;width:auto;font-size:15px;display:flex;gap:4px;align-items:center}
 .lq5 .vlplayer{width:auto;margin:0 12px;border-radius:14px;overflow:hidden}
-body.vlmode #nav{display:none}body.vlmode #v{padding-bottom:110px}
+body.vlmode #nav{display:none}
 .vctl{position:fixed;left:12px;right:12px;bottom:12px;z-index:15;max-width:616px;margin:auto;background:var(--card);border-radius:18px;box-shadow:0 6px 24px #0003;display:flex;align-items:center;gap:4px;padding:10px 12px 14px;overflow:hidden}.vctl button{border:0;background:none;margin:0;width:auto;padding:6px 8px;font-size:22px;line-height:1;display:flex;align-items:center}.vctl button small{font-size:11px;margin-left:-2px;font-weight:800}.vctl .vpl{background:#3b82f61f;color:#2563eb;border-radius:50%;width:52px;height:52px;justify-content:center;font-size:22px}#vspd{font-size:18px!important;font-weight:600}.vctl button.on{background:#0f6b5520;border-radius:12px}.vsp{flex:1}.vtl{position:absolute;left:0;right:0;bottom:0;height:4px;background:#8882}.vtl i{display:block;height:100%;width:0;background:#3b82f6}
 .lq5~.vls .vs,.vls .vs{font-size:21px;font-weight:650;border-left:0;padding:12px 12px}.vls .vs .str{font-weight:400;font-style:italic;color:inherit;opacity:.7;font-size:17px}.vls .vs.on{background:#8881;border-left:0}
 .vfin{display:block;width:100%;margin:18px 0 6px;padding:16px;font-size:19px;font-weight:700;border:0;border-radius:14px;color:#fff;background:linear-gradient(180deg,#43b36b,#7fcf96)}
 .vlq{display:flex;flex-direction:column;gap:4px;max-height:55vh;overflow:auto}.vlq button{display:flex;gap:10px;align-items:center;text-align:left;margin:0}.vlq b{min-width:90px}.vlq small{opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(orientation:landscape) and (max-height:600px){.vtop{display:none}.vctl{bottom:4px;padding:3px 10px 7px;max-width:520px}.vctl .vpl{width:40px;height:40px}body.vlmode .lq5 .vlplayer{height:calc(100vh - 66px);margin:4px auto 0}}
+.vlplayer .vcc{padding-right:44px;padding-left:44px}.vside{position:absolute;right:6px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:5px}.vside button{width:38px;height:38px;border-radius:50%;border:0;margin:0;padding:0;background:#000000a0;box-shadow:0 0 0 1px #ffffff40;color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;line-height:1}.vside button small{font-size:9px;font-weight:800;margin-left:-1px}.vside #vspd{font-size:12px!important;font-weight:700}.vside button.on{background:#0f6b55e0}.vside .vpl{background:#2563ebd0}
+.vlplayer .vtl{position:absolute;left:0;right:0;bottom:0;height:4px;background:#fff3;z-index:6;pointer-events:none}.vlplayer .vtl i{display:block;height:100%;width:0;background:#3b82f6}
+.vside button{min-height:0!important;min-width:0!important}@media(orientation:portrait){.vside{gap:4px;right:5px}.vside button{width:32px!important;height:32px!important;font-size:14px}}
 </style></head><body><main>
 <nav class="row" id="nav"></nav><div id="v"><div class="box" style="text-align:center;margin-top:30vh">⏳ Kelime deposu yükleniyor…</div></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
-<script>const APPV=98</script>
+<script>const APPV=100</script>
 <script src="anki.js"></script>
 <script src="lingq.js"></script>
 <script src="backup.js"></script>
