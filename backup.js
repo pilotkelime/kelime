@@ -2,26 +2,33 @@
 async function allImgs(){const db=await idb();return new Promise((ok,no)=>{const out=[],r=db.transaction('i').objectStore('i').openCursor();
  r.onsuccess=()=>{const c=r.result;if(c){if(!String(c.key).startsWith('t:'))out.push([c.key,c.value]);c.continue()}else ok(out)};r.onerror=()=>no(r.error)})}
 const ymd=()=>new Date().toISOString().slice(0,10);
-async function makeBackup(say){say=say||(()=>{});if(typeof JSZip==='undefined')throw new Error('JSZip yüklenemedi (internet gerekli). Bağlantıyı kontrol edip tekrar dene.');say('1/3 Resimler okunuyor…');const z=new JSZip(),imgs=await allImgs().catch(()=>[]);say('2/3 '+imgs.length+' resim paketleniyor…');
- D.lastBackup=Date.now();save();
- z.file('veri.json',JSON.stringify({app:'kelime-atolyesi',v:1,at:D.lastBackup,data:D}));
- const m=z.folder('resimler');imgs.forEach(([k,b])=>m.file(encodeURIComponent(k),b));
- await new Promise(r=>setTimeout(r,30));const blob=await z.generateAsync({type:'blob',compression:'STORE'},mt=>say('3/3 Dosya oluşturuluyor… %'+Math.round(mt.percent)));
- return{blob,name:'kelime-yedek-'+ymd()+'.zip',n:imgs.length}}
+const PART=40*1048576;
+async function makeBackup(say){say=say||(()=>{});if(typeof JSZip==='undefined')throw new Error('JSZip yüklenemedi (internet gerekli). Bağlantıyı kontrol edip tekrar dene.');
+ say('1/3 Resimler okunuyor…');const imgs=await allImgs().catch(()=>[]);D.lastBackup=Date.now();save();
+ const groups=[[]];let sz=0;for(const it of imgs){const b=(it[1]&&it[1].size)||0;if(sz+b>PART&&groups[groups.length-1].length){groups.push([]);sz=0}groups[groups.length-1].push(it);sz+=b}
+ const parts=[],N=groups.length,d=ymd();
+ for(let g=0;g<N;g++){say('2/3 Parça '+(g+1)+'/'+N+' hazırlanıyor ('+groups[g].length+' resim)…');await new Promise(r=>setTimeout(r,30));
+  const z=new JSZip();if(g===0)z.file('veri.json',JSON.stringify({app:'kelime-atolyesi',v:2,at:D.lastBackup,parts:N,data:D}));
+  const m=z.folder('resimler');groups[g].forEach(([k,b])=>m.file(encodeURIComponent(k),b));
+  const blob=await z.generateAsync({type:'blob',compression:'STORE'},mt=>say('3/3 Parça '+(g+1)+'/'+N+' dosyası oluşturuluyor… %'+Math.round(mt.percent)));
+  parts.push({blob,name:'kelime-yedek-'+d+(N>1?'-parca'+(g+1)+'of'+N:'')+'.zip',n:groups[g].length})}
+ return{parts,n:imgs.length,mb:parts.reduce((a,p)=>a+p.blob.size,0)/1048576}}
 async function backupDownload(){const m=$('#bm');m.textContent='Hazırlanıyor… (resim çoksa 1–2 dk sürebilir, ekranı kapatma)';m.scrollIntoView({block:'center'});
- try{const{blob,name,n}=await makeBackup(t=>{m.textContent=t}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();
-  m.innerHTML=`✅ <b>${name}</b> indirildi (${Object.keys(D.words).length} kelime, ${n} resim, ${(blob.size/1048576).toFixed(1)} MB). Telefonda <b>İndirilenler</b> klasöründe.`;draw2()}
+ try{const{parts,n,mb}=await makeBackup(t=>{m.textContent=t});
+  for(const p of parts){const a=document.createElement('a');a.href=URL.createObjectURL(p.blob);a.download=p.name;document.body.append(a);a.click();a.remove();await new Promise(r=>setTimeout(r,800))}
+  m.innerHTML=`✅ ${parts.length} dosya indirildi (${Object.keys(D.words).length} kelime, ${n} resim, ${mb.toFixed(0)} MB). Telefonda <b>İndirilenler</b> klasöründe: <b>${parts.map(p=>p.name).join('</b>, <b>')}</b>.${parts.length>1?'<br>Geri yüklerken tüm parçaları birlikte seç.':''}`;draw2()}
  catch(e){m.textContent='Yedek alınamadı: '+e.message}}
 async function backupShare(){const m=$('#bm');m.textContent='Hazırlanıyor… (resim çoksa 1–2 dk sürebilir, ekranı kapatma)';m.scrollIntoView({block:'center'});
- try{const{blob,name}=await makeBackup(t=>{m.textContent=t}),f=new File([blob],name,{type:'application/zip'});
-  if(!navigator.canShare||!navigator.canShare({files:[f]}))throw new Error('Bu tarayıcı dosya paylaşmayı desteklemiyor. İndir düğmesini kullan.');
-  await navigator.share({files:[f],title:name});m.textContent='✅ Paylaşıldı. Drive veya e-postaya kaydettiysen yedeğin güvende.';draw2()}
+ try{const{parts}=await makeBackup(t=>{m.textContent=t}),fs=parts.map(p=>new File([p.blob],p.name,{type:'application/zip'}));
+  if(!navigator.canShare||!navigator.canShare({files:fs}))throw new Error('Bu tarayıcı dosya paylaşmayı desteklemiyor. İndir düğmesini kullan.');
+  await navigator.share({files:fs,title:'Lexora yedek'});m.textContent='✅ Paylaşıldı ('+fs.length+' dosya). Drive veya e-postaya kaydettiysen yedeğin güvende.';draw2()}
  catch(e){if(e.name!=='AbortError')m.textContent=e.message;else m.textContent=''}}
 let pendingRestore=null;
-async function backupPick(el){const f=el.files[0],m=$('#bm');if(!f)return;m.textContent='Okunuyor…';
- try{const z=await JSZip.loadAsync(f),j=z.file('veri.json');if(!j)throw new Error('Bu bir Kelime Atölyesi yedeği değil.');
-  const o=JSON.parse(await j.async('string'));if(o.app!=='kelime-atolyesi'||!o.data||!o.data.words||!Array.isArray(o.data.texts))throw new Error('Yedek dosyası bozuk.');
-  const files=Object.values(z.files).filter(x=>!x.dir&&x.name.startsWith('resimler/'));pendingRestore={o,z,files};
+async function backupPick(el){const fl=[...el.files],m=$('#bm');if(!fl.length)return;m.textContent='Okunuyor…';
+ try{let o=null;const zs=[];for(const f of fl){const z=await JSZip.loadAsync(f);zs.push(z);const j=z.file('veri.json');if(j){o=JSON.parse(await j.async('string'));if(o.app!=='kelime-atolyesi'||!o.data||!o.data.words||!Array.isArray(o.data.texts))throw new Error('Yedek dosyası bozuk.')}}
+  if(!o)throw new Error('veri.json bulunamadı. Bu bir Kelime Atölyesi yedeği değil ya da 1. parça seçilmedi.');
+  if(o.parts&&o.parts>fl.length)throw new Error('Yedek '+o.parts+' parçadan oluşuyor, '+fl.length+' dosya seçtin. Hepsini birlikte seç.');
+  const files=[];zs.forEach(z=>Object.values(z.files).filter(x=>!x.dir&&x.name.startsWith('resimler/')).forEach(x=>files.push(x)));pendingRestore={o,files};
   m.innerHTML=`<div class="box"><b>${new Date(o.at).toLocaleString('tr')}</b> tarihli yedek: ${Object.keys(o.data.words).length} kelime, ${o.data.texts.length} ders, ${files.length} resim.<br>Geri yüklersen bu telefondaki mevcut veriler <b>yedektekilerle değişir</b>.<div class="row"><button onclick="backupRestore()">Geri yükle</button><button onclick="pendingRestore=null;$('#bm').textContent=''">Vazgeç</button></div></div>`}
  catch(e){m.textContent='Okunamadı: '+e.message}el.value=''}
 async function backupRestore(){const p=pendingRestore,m=$('#bm');if(!p)return;m.textContent='Geri yükleniyor…';
@@ -37,5 +44,5 @@ function backupStatus(){const a=backupAge();return a===null?'Henüz yedek alınm
 function backupScreen(){return`<div class="hero"><h2>💾 Yedek</h2><span id="bs">${backupStatus()}</span></div>
  <div class="box"><b>Tam yedek</b><br><small>Kelimeler, seviyeler, Anki ilerlemesi, dersler, kart şablonları ve resimler tek dosyada.</small>
  <div class="row"><button onclick="backupDownload()">⬇️ Yedeği indir</button><button onclick="backupShare()">📤 Drive'a / paylaş</button></div>
- <label>📥 Yedekten geri yükle<input type="file" accept=".zip,application/zip" onchange="backupPick(this)"></label><div id="bm"></div></div>
+ <label>📥 Yedekten geri yükle<input type="file" multiple accept=".zip,application/zip" onchange="backupPick(this)"></label><div id="bm"></div></div>
  <details class="box"><summary>Kelime listesi (Anki / Quizlet için metin)</summary><button onclick="exp()">Listeyi oluştur</button><textarea id="b" rows="8"></textarea><div class="row"><button onclick="navigator.clipboard.writeText($('#b').value).catch(()=>$('#b').select())">Kopyala</button></div></details>`}
