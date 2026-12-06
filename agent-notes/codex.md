@@ -6,6 +6,7 @@ Only ChatGPT/Codex edits this file. Read the other files in this folder before y
 - (nothing claimed)
 
 ## Last releases
+- v145: Refined Add layout and contrast; kept upload and form behavior.
 - v144: Restyled the Add screen actions and file pickers using the Backup screen components.
 - (earlier) Lexora premium redesign, icon refresh (PRs #1–#3, up to about v118)
 

@@ -1062,3 +1062,26 @@ body {
 #v details.box:not(.bp)[open] > summary::after {
   transform: rotate(90deg);
 }
+
+/* Add: compact groups with clear headings and touch targets. */
+.lx-add .lx-add-head {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  border-inline-start: 4px solid var(--ac);
+}
+.lx-add-head h2 { margin: 0; color: var(--ink); }
+.lx-add-head p { margin: 4px 0 0; font-size: .88rem; color: var(--muted); }
+.lx-add .lx-add-video { justify-content: flex-start; text-align: left; gap: 12px; }
+.lx-add-video small { display: block; font-weight: 500; color: var(--muted); }
+.lx-add-fields { display: grid; gap: 10px; }
+.lx-add-fields select { margin: 4px 0 0; }
+.lx-add .lx-bak-card { white-space: normal; gap: 8px; border-radius: 16px; box-shadow: none; }
+.lx-add .lx-bak-card > b { margin: 0; }
+.lx-add .lx-bak-card textarea, .lx-add .lx-bak-card input:not([type]) { margin: 0; }
+.lx-add .lx-file-btn { box-sizing: border-box; min-height: 48px; padding: 9px 12px; border-style: solid; border-radius: 12px; }
+.lx-add .lx-file-btn:focus-within { outline: 2px solid var(--ac); outline-offset: 2px; }
+@media (min-width: 640px) {
+  .lx-add-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
