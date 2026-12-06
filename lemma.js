@@ -18,12 +18,15 @@ function findLemma(l,word){const t=word.toLowerCase(),k=l+':'+t,w=D.words[k];if(
 let dq='';
 function dfo(){return D.df||(D.df={lv:'all',img:'all',src:'all',sort:'pos'})}
 function dictAll(l){return Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s!=3&&(w.of?!!w.tr:(w.tr||w.note)))}
-const DSORT={pos:'Anki sırası',az:'A–Z',lv:'Seviye'};
+const DSORT={pos:'Anki sırası',az:'A–Z',lv:'Seviye',new:'🕒 En yeni'};
+function wAt(w){return Math.max(w.imgAt||0,w.addAt||0,(w.note&&+w.note.nid)||0,w.at||0)}
+function showUpd(){const f=dfo();Object.assign(f,{lv:'all',img:'all',src:'all',chk:'upd'});dq='';save();const b=document.getElementById('busy');if(b)b.remove();tab='dict';draw();setTimeout(()=>{const c=[...document.querySelectorAll('.dchips .dch.on')].pop();if(c)c.scrollIntoView({inline:'center',block:'nearest'})},50)}
+function whenTxt(t){if(!t)return'';const d=new Date(t),n=new Date(),hm=d.toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===n.toDateString()?'bugün '+hm:d.toLocaleDateString('tr',{day:'2-digit',month:'2-digit'})+' '+hm}
 function dictScreen(v){const l=lang(),all=memo('dall'+l,()=>dictAll(l)),withImg=memo('dimg'+l,()=>all.filter(([k,w])=>w.img).length),f=dfo(),ch=(key,val,lab)=>`<button class="dch ${f[key]==val?'on':''}" onclick="dfSet('${key}','${val}')">${lab}</button>`;
  const nd=memo('dup',()=>dupGroups()).filter(([g])=>g.startsWith(l+':')).length;
  v.innerHTML=`<div class="phead dhead"><div class="drow1"><b>📖 Sözlük</b><span class="dlang">${['en','de'].map(x=>`<button class="${x==l?'on':''}" onclick="D.lang='${x}';dq='';save();draw()">${FLAG[x]} ${LNAME[x]}</button>`).join('')}</span></div>
  <div class="dsearch"><input id="dq" type="search" placeholder="${l=='de'?'Almanca':'İngilizce'} kelime veya Türkçe anlam ara…" value="${esc(dq)}" autocapitalize="off" autocomplete="off" spellcheck="false">${dq?'<button onclick="dq=\'\';draw()" title="Temizle">✕</button>':''}</div>
- <div class="dchips">${ch('lv','all','Tümü')}${ch('lv','1','1')}${ch('lv','2','2')}${ch('lv','3','3')}${ch('lv','4','4')}${ch('lv','k','✓ Bilinen')}${ch('lv','ign','🚫 Yok sayılan')}<i></i>${ch('img','img','🖼 Resimli')}${ch('img','no','📝 Resimsiz')}<i></i>${ch('src','anki','🃏 Anki')}${ch('src','lingq','🟡 LingQ')}<i></i>${ch('chk','mis','⚠️ Cümlesi eksik')}<i></i><button class="dch" onclick="dfSort()">↕ ${DSORT[f.sort]}</button></div>${f.lv==='ign'?`<div class="dchips">${igChips(l)}</div>`:''}
+ <div class="dchips">${ch('lv','all','Tümü')}${ch('lv','1','1')}${ch('lv','2','2')}${ch('lv','3','3')}${ch('lv','4','4')}${ch('lv','k','✓ Bilinen')}${ch('lv','ign','🚫 Yok sayılan')}<i></i>${ch('img','img','🖼 Resimli')}${ch('img','no','📝 Resimsiz')}<i></i>${ch('src','anki','🃏 Anki')}${ch('src','lingq','🟡 LingQ')}<i></i>${ch('chk','mis','⚠️ Cümlesi eksik')}${ch('chk','upd','🖼 Resmi güncellenen')}<i></i><button class="dch" onclick="dfSort()">↕ ${DSORT[f.sort]}</button></div>${f.lv==='ign'?`<div class="dchips">${igChips(l)}</div>`:''}
  <small class="sub" id="dcount"></small></div>
  ${nd?`<div class="row"><button onclick="dedupUI()">🧹 ${nd} yinelenen kelimeyi birleştir</button></div>`:''}
  ${bridgePanel()}
@@ -36,6 +39,8 @@ function dictList(keep){const l=lang(),f=dfo(),q=norm(dq.trim());let all=f.lv===
  const host=document.querySelector('#dlist').parentNode,lvOf=w0=>{const w=lvW(w0);return w.s==2?'k':String(Math.min(4,w.lv||1))};
  let res=all.filter(([k,w])=>dictMatch(w,f));
  if(q){const pre=[],inW=[],inM=[];for(const e of res){const ww=norm(e[1].w);if(ww===q||ww.startsWith(q))pre.push(e);else if(ww.includes(q))inW.push(e);else if(norm((e[1].tr||'')+' '+(e[1].en||'')).includes(q))inM.push(e)}res=[...pre.sort((a,b)=>a[1].w.length-b[1].w.length||a[1].w.localeCompare(b[1].w)),...inW,...inM]}
+ else if(f.chk==='upd')res.sort((a,b)=>(b[1].imgAt||0)-(a[1].imgAt||0));
+ else if(f.sort==='new')res.sort((a,b)=>wAt(b[1])-wAt(a[1]));
  else if(f.sort==='az')res.sort((a,b)=>a[1].w.localeCompare(b[1].w,l));
  else if(f.sort==='lv'){const o={1:0,2:1,3:2,4:3,k:4};res.sort((a,b)=>o[lvOf(a[1])]-o[lvOf(b[1])]||a[1].w.localeCompare(b[1].w,l))}
  else res.sort((a,b)=>((a[1].note?0:1)-(b[1].note?0:1))||((sc(a[1]).pos||0)-(sc(b[1]).pos||0)));
@@ -43,7 +48,7 @@ function dictList(keep){const l=lang(),f=dfo(),q=norm(dq.trim());let all=f.lv===
  $('#dcount').textContent=`${res.length.toLocaleString('tr')} sonuç · ${all.length.toLocaleString('tr')} kelime · ${(host._withImg||0).toLocaleString('tr')} resimli`;
  dictRender(0);if(!res.length)$('#dlist').innerHTML='<div class="box">Sonuç yok. Filtreleri değiştir ya da aramayı kısalt.</div>'}
 // Sanal liste: DOM'da en fazla ~300 satır tutulur, aşağı/yukarı kaydırdıkça eklenir/çıkarılır (33 bin kelimede akıcı)
-function rowHtml(k,w){const im=w.img||(w.of&&D.words[w.of]&&D.words[w.of].img),v=w.s==3?{s:3}:lvW(w);return`<div class="drow" data-k="${esc(k)}">${im?`<img class="th" data-th="${esc(im)}" alt="">`:'<span class="dimg">📝</span>'}<div class="di"><b>${esc(w.w)}</b>${w.ar?` <small>${esc(w.ar)}</small>`:''}${w.of&&D.words[w.of]?` <small class="dof">→ ${esc(D.words[w.of].w)}</small>`:''}<span>${esc(cleanM(w.tr)||cleanM(w.en))||(w.s==3?'<i>yok sayıldı · dokun, seviye vererek geri ekle</i>':'')}</span></div><button class="dsay" aria-label="Seslendir">🔊</button><span class="lvc ${v.s==2||v.s==3?'':'l'+(v.lv||1)}">${v.s==2?'✓':v.s==3?'🚫':(v.lv||1)}</span></div>`}
+function rowHtml(k,w){const im=w.img||(w.of&&D.words[w.of]&&D.words[w.of].img),v=w.s==3?{s:3}:lvW(w);return`<div class="drow" data-k="${esc(k)}">${im?`<img class="th" data-th="${esc(im)}" alt="">`:'<span class="dimg">📝</span>'}<div class="di"><b>${esc(w.w)}</b>${w.ar?` <small>${esc(w.ar)}</small>`:''}${w.of&&D.words[w.of]?` <small class="dof">→ ${esc(D.words[w.of].w)}</small>`:''}${(()=>{const f=dfo(),t=f.chk==='upd'?w.imgAt:f.sort==='new'?wAt(w):0;return t?` <small class="dwhen">${f.chk==='upd'?'🖼 ':'🕒 '}${whenTxt(t)}</small>`:''})()}<span>${esc(cleanM(w.tr)||cleanM(w.en))||(w.s==3?'<i>yok sayıldı · dokun, seviye vererek geri ekle</i>':'')}</span></div><button class="dsay" aria-label="Seslendir">🔊</button><span class="lvc ${v.s==2||v.s==3?'':'l'+(v.lv||1)}">${v.s==2?'✓':v.s==3?'🚫':(v.lv||1)}</span></div>`}
 const DWIN=300,DSTEP=80;
 function dhost(){const l=document.querySelector('#dlist');return l&&l.parentNode}
 function dictRender(start){const host=dhost();if(!host||!host._res)return;const res=host._res;start=Math.max(0,Math.min(start,Math.max(0,res.length-1)));host._a=host._n=start;$('#dlist').innerHTML='';dictMore(true);dictWatch()}
@@ -136,7 +141,7 @@ function dictRefreshRows(){const host=dhost();let gone=0;document.querySelectorA
  if(gone&&host){const c=$('#dcount');if(c)c.textContent=c.textContent.replace(/^[\d.]+ sonuç/,host._res.length.toLocaleString('tr')+' sonuç');dictFoot()}}
 
 function dLvOf(w0){const w=lvW(w0);return w.s==2?'k':String(Math.min(4,w.lv||1))}
-function dictMatch(w,f){f=f||dfo();if(f.lv==='ign')return w.s==3&&(!f.ig||f.ig==='all'||igKind(w)===f.ig)&&(f.src==='all'||(f.src==='anki'?!!w.note:/lingq/.test(w.src||'')||w.deck==='LingQ'));return w.s!=3&&(f.lv==='all'||dLvOf(w)===f.lv)&&(f.img==='all'||(f.img==='img'?!!(w.img):!w.img))&&(f.src==='all'||(f.src==='anki'?!!w.note:(w.src==='lingq'||w.deck==='LingQ')))&&(f.chk!=='mis'||sentMiss(w))}
+function dictMatch(w,f){f=f||dfo();if(f.lv==='ign')return w.s==3&&(!f.ig||f.ig==='all'||igKind(w)===f.ig)&&(f.src==='all'||(f.src==='anki'?!!w.note:/lingq/.test(w.src||'')||w.deck==='LingQ'));return w.s!=3&&(f.lv==='all'||dLvOf(w)===f.lv)&&(f.img==='all'||(f.img==='img'?!!(w.img):!w.img))&&(f.src==='all'||(f.src==='anki'?!!w.note:(w.src==='lingq'||w.deck==='LingQ')))&&(f.chk!=='mis'||sentMiss(w))&&(f.chk!=='upd'||!!w.imgAt)}
 
 // Yok sayılanları türüne göre ayıkla
 const IG_REAL=new Set("alderman badger bale bloodshed bowler cant catheterization chary citations colt crowning defectors dolly elan err felling glazier grove hammy hurly lancet lancing laugher nonfictional parsec planer plait pong possum privet proctor puss regent relitigating reprints rial rover shoo spinel timewise toed tory tuff yuck yum nighter dotterel kea daemon finders insta mod prof ping slowmo writership superthin semiserious unboil undersleep nilly hench bossa doobly gooning".split(' '));
