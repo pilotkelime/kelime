@@ -1411,3 +1411,19 @@ body.vlpagemode #v .vnav{margin-bottom:12px}
 @media(max-width:360px){.vctl.vlctl{padding-inline:5px}.vlctl-left,.vlctl-right{gap:2px}.vctl.vlctl .vlctl-left .vpl{flex-basis:34px;width:34px;height:36px}.vctl.vlctl .vlctl-left .vl-skip{flex-basis:31px;width:31px;min-width:31px;height:36px}.vctl.vlctl .vl-skip-arrow{font-size:16px!important}.vctl.vlctl .vl-skip-time b{font-size:10px}.vctl.vlctl .vlctl-left .vl-speed{flex-basis:31px;width:31px;min-width:31px;font-size:14px!important}.vctl.vlctl .vlctl-right .vl-action-btn{flex-basis:29px;width:29px;height:34px;min-width:29px}.vctl.vlctl .vlctl-right .vl-action-btn.vcl{flex-basis:32px;width:32px;min-width:32px}.vlctl-divider{margin:0}.vl-youtube-inline{max-width:150px;min-width:132px;gap:5px;padding-inline:7px}.vl-youtube-inline .vl-youtube-mark{width:25px;height:20px;flex-basis:25px}.vl-youtube-inline .vl-youtube-copy b{font-size:10px}.vl-youtube-inline .vl-youtube-copy small{font-size:7px}}
 
 .vl-youtube-inline .vl-youtube-copy b{white-space:nowrap}
+
+
+/* Video lesson completion sheet: listened state and course progress. */
+.vl-finish-sheet{gap:12px!important;padding:24px 18px calc(20px + env(safe-area-inset-bottom))!important;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 -18px 54px #0005;max-height:min(78dvh,620px);overflow:auto}
+.vl-finish-sheet h2{margin:0;text-align:center;color:var(--fg);font-size:25px}
+.vl-finish-mark{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 2px;border-radius:50%;background:color-mix(in srgb,var(--ac) 20%,var(--card));color:var(--ac);font-size:30px;font-weight:850;box-shadow:0 0 0 5px color-mix(in srgb,var(--ac) 9%,transparent)}
+.vl-finish-name{margin:0;text-align:center;color:var(--fg);font-weight:700;line-height:1.35}
+.vl-finish-note{margin:0;text-align:center;color:var(--muted);font-size:14px}
+.vl-finish-progress{padding:14px;border:1px solid var(--line);border-radius:15px;background:color-mix(in srgb,var(--card) 80%,var(--bg))}
+.vl-finish-progress-label{display:flex;justify-content:space-between;gap:10px;margin-bottom:9px;color:var(--muted);font-size:13px}
+.vl-finish-progress-label b{color:var(--fg);white-space:nowrap}
+.vl-finish-track{height:9px;overflow:hidden;border-radius:99px;background:color-mix(in srgb,var(--fg) 13%,transparent)}
+.vl-finish-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--ac),color-mix(in srgb,var(--ac) 60%,#58c9c6));transition:width .35s ease}
+.vl-finish-sheet .vfin{margin:2px 0 0;min-height:56px;padding:12px 16px;background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 75%,#50c8c8));color:#fff}
+.vl-finish-sheet .vfin small{display:block;margin-top:3px;font-size:12px;font-weight:550;opacity:.88;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vl-finish-return{min-height:48px!important;border-radius:14px!important;background:transparent!important;color:var(--fg)!important;border:1px solid var(--line)!important;font-weight:700}
