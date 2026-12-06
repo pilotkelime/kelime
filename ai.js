@@ -140,13 +140,15 @@ function bridgePanel(){const l=lang(),p=memo('pend'+l+(D.prepAll?1:0),()=>pendin
  <textarea id="bjson" class="bpta" rows="3" placeholder="Claude'un cevabını buraya yapıştır…"></textarea>
  <button class="bpok" onclick="bridgeApply()">📥 Uygula</button><div id="bmsg"></div>
  <label class="bpopt"><input type="checkbox" ${D.prepAll?'checked':''} onchange="D.prepAll=this.checked;save();draw()"><span>Anlamı olan kelimelere de 💡 ipucu ve ⭐ ekle (Anki kart düzeni)</span></label>
- <small class="bph">Cevap yarıda kesilse de tamamlanan kelimeler alınır, kalanlar sonraki partiye kalır.</small></div></details>`}
+ <small class="bph">Cevap yarıda kesilse de tamamlanan kelimeler alınır, kalanlar sonraki partiye kalır.</small>
+ ${(()=>{const sc=memo('sck'+l,()=>senseCheckList(l));return sc.length?`<details class="plist"><summary>🔍 Eksik anlam kontrolü <span>${sc.length}</span></summary><small class="bph" style="display:block;padding:8px 10px">Tek anlamı olan kelimeleri Claude'a kontrol ettir: önemli başka anlamı varsa eklenir (yeni anlam seviye 1 başlar, resmi Gemini listesine düşer). Cevabı yukarıdaki kutuya yapıştırıp <b>Uygula</b>.</small><button class="bpgo" style="margin:0 10px 10px" onclick="senseCheckCopy()">📋 ${Math.min(bsz(),sc.length)} kelimeyi kopyala</button></details>`:''})()}</div></details>`}
 async function bridgeCopy(){const l=lang(),t=batchPrompt(pendingWords(l).slice(0,bsz()),l);try{await navigator.clipboard.writeText(t);toast('Kopyalandı. Claude\'a yapıştır.')}catch(e){$('#bjson').value=t;$('#bjson').select();toast('Kutudaki metni kopyala')}}
 function bridgeApply(){const m=$('#bmsg'),raw=$('#bjson').value,arr=jsonObjs(raw);if(!arr.length){m.textContent='Cevapta tamamlanmış kelime bulunamadı. Claude\'un cevabını kopyaladığından emin ol.';return}
- const l=lang();let ok=0,miss=[];for(const r of arr){const word=String(r.word||r.lemma||'').trim();if(!word)continue;const k=wkey(l,word);if(!D.words[k]){miss.push(word);continue}
+ const l=lang();let ok=0,addN=0,miss=[];for(const r of arr){const word=String(r.word||r.lemma||'').trim();if(!word)continue;const k=wkey(l,word);if(!D.words[k]){miss.push(word);continue}
+  if(r.add){addN+=aiAddSenses(k,r);ok++;continue}
   const lem=String(r.lemma||word).replace(/<[^>]*>/g,'').trim(),lk=wkey(l,lem);
   if(lk!==k&&!/\s/.test(word)){const base=D.words[lk]||{w:lem,s:1,lv:1,int:0};D.words[lk]=base;aiApply(lk,r);syncLv(base);Object.assign(D.words[k],{of:lk,tr:base.tr,en:base.en})}else{aiApply(k,r);syncLv(D.words[k])}ok++;if(D.words[k]){delete D.words[k].misq;delete D.words[k].prep}}
- save();bigOk(ok,miss.length);const left=pendingWords(l).length;m.innerHTML=`✅ ${ok} kelime hazırlandı. ${left} kelime bekliyor.${miss.length?' Bulunamayan: '+esc(miss.join(', ')):''}`;$('#bjson').value='';setTimeout(draw,1800)}
+ save();bigOk(ok,miss.length);const left=pendingWords(l).length;m.innerHTML=`✅ ${ok} kelime işlendi${addN?` · ➕ ${addN} yeni anlam eklendi`:''}. ${left} kelime bekliyor.${miss.length?' Bulunamayan: '+esc(miss.join(', ')):''}`;$('#bjson').value='';setTimeout(draw,1800)}
 const bsz=()=>D.bsz||40;
 // Yarıda kesilmiş/parça parça yapıştırılmış cevaptan tamamlanmış kelime nesnelerini çıkarır
 function jsonObjs(raw){const out=[];let d=0,st=-1,str=false,esc2=false;for(let i=0;i<raw.length;i++){const c=raw[i];if(str){if(esc2)esc2=false;else if(c==='\\')esc2=true;else if(c==='"')str=false;continue}
@@ -158,3 +160,24 @@ document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest
  card(w.w,(w.seen&&w.seen[0]&&w.seen[0].s)||w.ex||w.w,k.slice(0,2))});
 
 function bigOk(n,m){const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:99999;background:#176b4f;color:#fff;padding:22px 26px;border-radius:22px;box-shadow:0 12px 40px rgba(0,0,0,.35);font:700 19px/1.4 system-ui;text-align:center;max-width:82vw';d.innerHTML=(n?'✅ '+n+' kelime güncellendi':'⚠️ Güncellenen kelime yok')+(m?'<div style="font:500 14px system-ui;margin-top:6px;opacity:.9">'+m+' kelime bulunamadı</div>':'');document.body.append(d);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}setTimeout(()=>{d.style.transition='opacity .4s';d.style.opacity=0;setTimeout(()=>d.remove(),400)},2200)}
+
+// ---- Eksik anlam kontrolü: tek anlamlı kelimelere Claude'dan ek anlam ----
+function senseCheckList(l){return Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s==1&&!w.of&&!w.sck&&w.note&&senseList(w.tr).length===1)}
+function senseCheckPrompt(list,l){const L=l==='de'?'German':'English';return`You are an expert ${L}-Turkish linguist and YDS/YÖKDİL teacher. Below are vocabulary cards that currently have ONLY ONE meaning. For each word decide whether it has another COMMON, clearly different, everyday or exam-relevant meaning that a learner must know (e.g. a noun and a very common verb use, or a second everyday sense). Do NOT add rare, archaic, slang or near-synonym senses, and never repeat the existing meaning.
+Return ONLY a JSON array (no other text). One element per item, in this shape: {"word":"<exactly as given>","add":true,"senses":[{"tr":"","en":"","sentence":"","sentence_tr":"","image_prompt":""}]}.
+- senses contains ONLY the NEW meanings (max 2). If the word has no important extra meaning return "senses":[].
+- tr: Turkish meaning (synonyms comma separated). en: ${L==='English'?'English synonyms (NOT a definition)':'English equivalents'}, comma separated.
+- sentence: a NEW short, simple, vivid example sentence (6-12 words) in ${L}, the target exactly as given wrapped in <b></b>, followed IMMEDIATELY by ONE fitting single code point emoji before the punctuation. sentence_tr: natural Turkish, its Turkish equivalent in <b></b>.
+- image_prompt: one clear scene for this meaning only.
+ITEMS (word | current meaning | current sentence):
+${list.map(([k,w],i)=>`${i+1}. ${w.w} | ${String(w.tr||'').slice(0,120)} | ${String(w.ex||'').replace(/<[^>]*>/g,'').slice(0,160)}`).join('\n')}`}
+async function senseCheckCopy(){const l=lang(),t=senseCheckPrompt(senseCheckList(l).slice(0,bsz()),l);try{await navigator.clipboard.writeText(t);toast('Kopyalandı. Claude\'a yapıştır.')}catch(e){$('#bjson').value=t;$('#bjson').select();toast('Kutudaki metni kopyala')}}
+function aiAddSenses(k,r){const w=D.words[k];if(!w)return 0;w.sck=1;const S=(Array.isArray(r.senses)?r.senses:[]).filter(x=>x&&x.tr&&x.sentence).slice(0,2);if(!S.length||!w.note)return 0;
+ const plainS=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim(),de=k.startsWith('de:'),c=Math.max(1,senseList(w.tr).length),n=noteOf(w),m=D.models[n.mid],f=[...n.f];
+ const sent=x=>de?`${safeB(x.sentence)}<div class="strz">(${safeB(x.sentence_tr)})</div>`:`${safeB(x.sentence)} <span ${TOG}>🇹🇷</span><span style="display:none;font-size:16px;font-style:italic;opacity:.85;margin:2px 0 4px">${safeB(x.sentence_tr)}</span>`;
+ const addF=(name,items)=>{const i=m.flds.indexOf(name);if(i<0)return;let cur=String(f[i]||'');if(c<=1){let inner=cur;const mm=cur.match(/^\s*<div>([\s\S]*)<\/div>\s*$/);if(mm&&name==='Cümle')inner=mm[1];cur=NUM(0,inner)}f[i]=cur+items.map((h,j)=>NUM(c+j,h)).join('')};
+ addF('Cümle',S.map(sent));addF('Türkçe',S.map(x=>esc(plainS(x.tr))));addF('İngilizce',S.map(x=>esc(plainS(x.en))));
+ w.tr=[w.tr,...S.map(x=>plainS(x.tr))].filter(Boolean).join(' / ');if(w.en)w.en=[w.en,...S.map(x=>plainS(x.en))].filter(Boolean).join(' / ');
+ w.aiSenses=(w.aiSenses||[{ex:w.ex||'',img:''}]).concat(S.map(x=>({ex:plainS(x.sentence),img:x.image_prompt||''})));
+ if(!w.sl){w.sl={};for(let j=0;j<c;j++)w.sl[j]=w.s==2?5:(w.lv||1)}S.forEach((_,j)=>w.sl[c+j]=1);
+ w.note={...w.note,f};try{setLevel(w,Math.min(...Object.values(w.sl)))}catch(e){}return S.length}

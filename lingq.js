@@ -45,7 +45,7 @@ function card(word,src,lang,ext){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k
  ${base?`<button class="lemb" id="lemb">📖 Depoda: <b>${esc(base.w)}</b>${base.ar?' · '+esc(base.ar):''} <span>kartı aç ›</span></button>`:''}
  ${pairsHtml(w,vb,base,word)}
 
- ${vb.hint?`<div class="hintb">💡 ${esc(vb.hint)}</div>`:''}<div class="ankim" id="ankim">${senseHtml(w.tr,w.en,{sl:(D.words[ok]||{}).sl,ci:ctxI})}</div>${seenHtml(w,base,word)}
+ ${vb.hint?`<div class="hintb">💡 ${esc(vb.hint)}</div>`:''}<div class="ankim" id="ankim">${senseHtml(w.tr,w.en,{sl:(D.words[ok]||{}).sl,ci:ctxI,rd:(D.words[ok]||{}).rd})}</div>${seenHtml(w,base,word)}
  <div class="lvl">${[1,2,3,4].map(n=>`<button data-l="${n}" class="${lv==n?'on':''}">${n}</button>`).join('')}<button data-l="5" class="${lv==5?'on':''}">✓</button><button data-l="0" class="ign ${w.s==3?'on':''}">Yok say</button></div>
  ${D.showAI?`<div class="aibar"><button id="aib">✨ ${aiName()} ile hazırla</button>${aiCfg().key&&aiCfg().img?'<button id="gib">🖼 Gemini resim</button>':''}${aiReady()?'':'<small>⚙️ Ayarlar\'dan anahtar ekleyince çalışır</small>'}</div>`:''}
  <div class="sug" id="sug">${w.tr?'':'Anlam aranıyor…'}</div>
@@ -152,13 +152,14 @@ const senseList=tr=>String(tr||'').split(/\s+\/\s+|\n/).map(y=>y.trim()).filter(
 function senseOfCtx(T,tr,s){if(!tr||!T||T.length<2)return null;const toks=[...mtoks(tr)];let best=null,bs=0,tie=false;
  T.forEach((t,i)=>{let sc=0;for(const a of mtoks(t.replace(/^\s*\d+[.)]\s*/,'')))for(const b of toks){if(a.length>=4){if(b.startsWith(a.slice(0,Math.max(4,a.length-3)))){sc++;continue}}else if(b===a||(b.startsWith(a)&&b.length<=a.length+3)){sc++;continue}const va=trVerb(a);if(va&&va===trVerb(b))sc++}
   if(sc>bs){bs=sc;best=i;tie=false}else if(sc&&sc===bs)tie=true});return bs&&!tie?best:null}
-function slPills(i,sl,ci){const v=sl&&sl[i];return`<div class="slv">${ci===i?'<span class="ctxb">📍 bu cümlede</span>':''}${[1,2,3,4,5].map(n=>`<button data-i="${i}" data-l="${n}" class="${v==n?'on l'+n:''}">${n==5?'✓':n}</button>`).join('')}</div>`}
-function bindSl(){document.querySelectorAll('#sh .slv button').forEach(b=>b.onclick=e=>{e.stopPropagation();const n=window._sn;if(!n)return;const i=+b.dataset.i,lv=+b.dataset.l,own=D.words[n.ok];
+function slPills(i,sl,ci,rd){const v=sl&&sl[i];return`<div class="slv">${ci===i?'<span class="ctxb">📍 bu cümlede</span>':''}<button class="rdb ${rd&&rd.includes(i)?'on':''}" data-i="${i}" title="Bu anlamın resmi uymuyor: Gemini'ye yeniden çizdir">🎨</button>${[1,2,3,4,5].map(n=>`<button data-i="${i}" data-l="${n}" class="${v==n?'on l'+n:''}">${n==5?'✓':n}</button>`).join('')}</div>`}
+function bindSl(){document.querySelectorAll('#sh .slv .rdb').forEach(b=>b.onclick=e=>{e.stopPropagation();const n=window._sn,own=n&&D.words[n.ok];if(!own)return;const i=+b.dataset.i,r=new Set(own.rd||[]);r.has(i)?r.delete(i):r.add(i);own.rd=[...r];if(!own.rd.length)delete own.rd;save();b.classList.toggle('on',r.has(i));toast(r.has(i)?`${i+1}. anlamın resmi yeniden çizim listesine eklendi`:'Yeniden çizim işareti kaldırıldı')});
+ document.querySelectorAll('#sh .slv button[data-l]').forEach(b=>b.onclick=e=>{e.stopPropagation();const n=window._sn;if(!n)return;const i=+b.dataset.i,lv=+b.dataset.l,own=D.words[n.ok];
  if(!own||!(own.s==1||own.s==2)){window._slPend={i,l:lv};window._snPut&&window._snPut(lv);return}
  const ov=own.s==2?5:(own.lv||1);if(!own.sl){own.sl={};senseList(own.tr).forEach((_,j)=>own.sl[j]=ov)}own.sl[i]=lv;const m=Math.min(...Object.values(own.sl));setLevel(own,m);if(n.k!==n.ok&&D.words[n.k]&&!D.words[n.k].of&&D.words[n.k].note)setLevel(D.words[n.k],m);if(m>ov&&m<5)logAct('up',m-ov,n.l);if(ov<5&&m===5)logAct('kn',1,n.l);save();
  document.querySelectorAll(`#sh .slv button[data-i="${i}"]`).forEach(x=>x.className=+x.dataset.l===lv?'on l'+lv:'');document.querySelectorAll('#sh .lvl button').forEach(x=>x.classList.toggle('on',+x.dataset.l===m));
  toast(`${i+1}. anlam → ${lv==5?'biliniyor':'seviye '+lv} · kelime: ${m==5?'biliniyor':'seviye '+m}`)})}
-function senseHtml(tr,en,o){o=o||{};const sp=senseList,T=sp(tr),E=sp(en);if(!T.length&&!E.length)return'';const multi=T.length>1,pl=i=>multi?slPills(i,o.sl,o.ci):'',cc=i=>multi&&o.ci===i?' ctxs':'';
+function senseHtml(tr,en,o){o=o||{};const sp=senseList,T=sp(tr),E=sp(en);if(!T.length&&!E.length)return'';const multi=T.length>1,pl=i=>multi?slPills(i,o.sl,o.ci,o.rd):'',cc=i=>multi&&o.ci===i?' ctxs':'';
  if(T.length<=1&&E.length<=1)return(T[0]?`<div class="atr">${esc(T[0])}</div>`:'')+(E[0]?`<div class="aen">${esc(E[0])}</div>`:'');
  if(T.length===E.length)return T.map((t,i)=>`<div class="sense mt${i%5}${cc(i)}"><div class="atr"><b class="snum">${i+1}.</b> ${esc(t)}</div><div class="aen">${esc(E[i])}</div>${pl(i)}</div>`).join('');
  return T.map((t,i)=>`<div class="sense${cc(i)}"><div class="atr mt${i%5}"><b class="snum">${i+1}.</b> ${esc(t)}</div>${pl(i)}</div>`).join('')+(E.length?`<div class="aen">${E.map((e,i)=>`<span class="mt${i%5}">${esc(e)}</span>`).join(' / ')}</div>`:'')}
