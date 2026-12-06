@@ -3,9 +3,10 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- v170: Keep the video fixed while the transcript scrolls; refine translucent playback controls, rewind/speed selection, vocabulary and AI icons. Files: `index.html`, `lexora-theme.css`, `library.js`, `sw.js`.
+- v171: Center the rewind numeral, add 0.8x/0.9x speed choices, shift mode controls left, and reserve space below page mode content. Files: `index.html`, `lexora-theme.css`, `library.js`, `sw.js`.
 
 ## Last releases
+- v171: Centered rewind numeral, added 0.8x/0.9x speed options, repositioned mode controls, and added page-mode bottom clearance. No data migration.
 - v170: Fixed video with independently scrolling transcript, translucent play controls, integrated 5-second rewind, selectable playback speed, updated vocabulary and AI icons. No data migration.
 - v169: Correct APPV and service-worker cache version to follow Claude's v168; reader theme color options and smooth word underline are included in the same release. No data migration.
 - v168 (Claude): Sync lesson/settings data before word shards and resume auto-sync sooner after errors.
