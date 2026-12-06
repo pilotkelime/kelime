@@ -3,9 +3,10 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- v173: Ensure page-mode sync, fixed-video scrolling, and the refreshed control icons are delivered with a bumped app/cache version. Files: `index.html`, `lexora-theme.css`, `library.js`, `sw.js`.
+- v174: Rebuild the video control bar as left/right groups, center the rewind numeral in its SVG, and make the selected reading mode distinct. Files: `index.html`, `lexora-theme.css`, `library.js`, `sw.js`.
 
 ## Last releases
+- v174: Group playback controls left and mode/tools right, center the rewind numeral, and highlight the selected mode with a distinct icon and color. No data migration.
 - v173: Ship fixed-video page mode with spoken-cue auto-follow, centered rewind, and refreshed right-side controls; invalidate the prior app cache. No data migration.
 - v172: Fixed video with independently scrolling page mode, spoken-cue auto-follow above controls, and centered rewind/right-side action icons. No data migration.
 - v171: Centered rewind numeral, added 0.8x/0.9x speed options, repositioned mode controls, and added page-mode bottom clearance. No data migration.
