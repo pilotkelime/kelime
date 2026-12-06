@@ -3,10 +3,10 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- v163: Added Normal/Kalın reader weight options and smoothed sentence-following scroll in continuous reading; builds on v162 LingQ-inspired themes, font family/size/line spacing, read-aloud controls and synchronized video word underline.
+- v164: Make reader themes apply across the whole lesson screen; restrict English voices to US/UK and German voices to Germany/Austria; honor the chosen voice; route lesson study buttons from video lessons into their working study modes.
 
 ## Last releases
-- v163 (in progress): Added reader text weight toggle and smooth top-down sentence following in continuous mode; APPV/SW cache bumped together. No existing lesson data migration.
+- v166 (in progress): Coherent full-screen reader themes with light/dark palettes applied across the reader page, six font choices, softened sentence repeat and 5-second rewind controls, US/UK English and DE/AT German voice filters, removal of the video “Bildim” action, functional lesson-scoped study modes, and LingQ-style faded spoken-word tracking. APPV/SW cache bumped together. No existing lesson data migration.
 - v155 (in progress): Horizontal left-brand/right-greeting-and-controls home header.
 - v154 (in progress): Horizontal home header with readable greeting and large left logo.
 - v153 (in progress): Home header cleanup and once-per-local-day Word of the Day review behavior.
