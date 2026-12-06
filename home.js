@@ -76,8 +76,8 @@
     for (let i = 0; i < seed.length; i++) hash = ((hash << 5) - hash + seed.charCodeAt(i)) | 0;
     const [key, w] = pool[Math.abs(hash) % pool.length];
     const word = w.w || key.slice(prefix.length);
-    const mean = (typeof wMean === 'function' ? wMean(w) : '') || w.m || w.t || 'Anlamı görmek için dokun';
-    const img = (typeof wThumb === 'function' ? wThumb(w) : '') || '';
+    const mean = (typeof wMean === 'function' ? wMean(w) : '') || w.m || w.tr || w.t || (Array.isArray(w.senses) && w.senses[0] && (w.senses[0].tr || w.senses[0].m)) || 'Anlamı görmek için dokun';
+    const img = (typeof wThumb === 'function' ? wThumb(w) : '') || (Array.isArray(w.imgs) && w.imgs[0]) || w.img || '';
     return { key, word, mean, img };
   }
 
@@ -177,7 +177,7 @@
         <div class="lx-wotd">
           <button type="button" class="lx-wotd-main" onclick="lxOpenDailyWord()" aria-label="Günün kelimesini aç: ${lxEsc(wotd.word)}">
             <div class="lx-wotd-thumb">
-              ${wotd.img ? `<img src="${lxEsc(wotd.img)}" alt="${lxEsc(wotd.word)}">` : lxEsc(wotd.word.slice(0, 1).toUpperCase())}
+              ${wotd.img ? `<span class="lx-wotd-letter">${lxEsc(wotd.word.slice(0, 1).toUpperCase())}</span><img data-img="${lxEsc(wotd.img)}" alt="${lxEsc(wotd.word)}" onload="this.previousElementSibling&&(this.previousElementSibling.style.display='none')">` : lxEsc(wotd.word.slice(0, 1).toUpperCase())}
             </div>
             <div class="lx-wotd-body">
               <div class="lx-wotd-kicker">Günün kelimesi</div>
@@ -199,6 +199,7 @@
       orig(v);
       if (v && !v.querySelector('.lx-dash')) {
         v.insertAdjacentHTML('afterbegin', window.lxRenderHome());
+        if (typeof fill === 'function') fill();
       }
     };
     window.libScreen.__lxWrapped = true;
