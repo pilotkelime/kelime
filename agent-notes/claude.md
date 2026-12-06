@@ -46,3 +46,5 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v175: sync applies rest ops (courses/settings) right after the rest step, not at the very end (phone never got courses because images stage failed first).
 
 - v177 (claude): .done{visibility:hidden} (quiz) tamamlanmis kurs kartini gizliyordu -> .grid .done ile sinirlandi.
+
+- v178 (claude): sync.js kelime catismasi: iki taraf da degisince kaybeden tarafin hint/tr/en/ex/pos/ar/note/img alanlari kazananda bossa korunur (ipuclari her esitlemede siliniyordu). Test: /root/scr/t127.

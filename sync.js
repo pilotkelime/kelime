@@ -35,6 +35,7 @@ function decide(l,r,lh,rh,bh,prefRemote){
  if(l!==undefined){if(bh===undefined)return'L';return lh===bh?'X':'L'}
  if(r!==undefined){if(bh===undefined)return'R';return rh===bh?'X':'R'}
  return'X'}
+const ENR=['hint','tr','en','ex','pos','ar','note','img'];
 const prog=w=>(w&&w.sc&&w.sc.reps)||0;
 
 // ---------- ana eşitleme ----------
@@ -99,6 +100,11 @@ async function run(say,interactive){
    const keys=new Set([...byShard[s],...baseByShard[s],...Object.keys(R)]),fin={},sops=[];let differsFromRemote=false;
    for(const k of keys){const l=L[k],r=R[k],rhh=hj(r);
     const d=remoteChanged?decide(l,r,lh[k],rhh,base.wh[k],(a,b)=>prog(b)>prog(a)):(l!==undefined?'L':'X');
+    if(remoteChanged&&l!==undefined&&r!==undefined&&lh[k]!==rhh&&lh[k]!==base.wh[k]&&rhh!==base.wh[k]){
+     // iki taraf da değişti: kazananı seç ama kaybedenin zenginleştirmesini (ipucu, anlam, örnek…) kaybetme
+     const win=d==='R'?r:l,los=d==='R'?l:r,m=Object.assign({},win);let ch=false;
+     for(const f of ENR){const e=m[f];if((e==null||e===''||(Array.isArray(e)&&!e.length))&&los[f]!=null&&los[f]!==''){m[f]=los[f];ch=true}}
+     if(ch){fin[k]=m;if(hj(m)!==lh[k])sops.push([k,m,lh[k]]);if(hj(m)!==rhh)differsFromRemote=true;continue}}
     if(d==='L'){fin[k]=l;if(remoteChanged&&lh[k]!==rhh)differsFromRemote=true}
     else if(d==='R'){fin[k]=r;sops.push([k,r,lh[k]])}
     else{if(l!==undefined){sops.push([k,undefined,lh[k]]);delPlan++}else if(remoteChanged&&r!==undefined)differsFromRemote=true}}
