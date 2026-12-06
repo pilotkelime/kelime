@@ -1,0 +1,93 @@
+name: Fix Lexora WOTD Image
+on:
+  push:
+    branches:
+      - gemini/lexora-wotd-img-fix
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fix WOTD IndexedDB image loading and auto-bump version
+        run: |
+          if [ ! -f .github/workflows/apply-wotd-img.yml ]; then
+            exit 0
+          fi
+          git config user.name "pilotkelime"
+          git config user.email "pilotkelime@users.noreply.github.com"
+
+          NEXT_V=$(python3 - << 'PYEOF'
+          import re
+
+          # 1. Auto-bump APPV in index.html
+          with open("index.html", "r", encoding="utf-8") as f:
+              idx = f.read()
+          m = re.search(r'const APPV=(\d+);', idx)
+          assert m, "APPV not found"
+          cur_v = int(m.group(1))
+          next_v = cur_v + 1
+          idx_new = re.sub(r'const APPV=\d+;', f'const APPV={next_v};', idx, count=1)
+          assert len(idx_new) >= len(idx), "index.html shrank!"
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(idx_new)
+
+          # 2. Auto-bump sw.js cache
+          with open("sw.js", "r", encoding="utf-8") as f:
+              sw = f.read()
+          sw_new, n = re.subn(r"const C='kelime-v\d+'", f"const C='kelime-v{next_v}'", sw, count=1)
+          assert n == 1, "sw.js version not found"
+          with open("sw.js", "w", encoding="utf-8") as f:
+              f.write(sw_new)
+
+          # 3. Fix home.js: resolve IndexedDB images via data-img + fill() and clean fallback
+          with open("home.js", "r", encoding="utf-8") as f:
+              h = f.read()
+
+          # 3a. Stronger image & meaning fallback in lxPickDailyWord
+          h = h.replace(
+              "const mean = (typeof wMean === 'function' ? wMean(w) : '') || w.m || w.t || 'Anlamı görmek için dokun';",
+              "const mean = (typeof wMean === 'function' ? wMean(w) : '') || w.m || w.tr || w.t || (Array.isArray(w.senses) && w.senses[0] && (w.senses[0].tr || w.senses[0].m)) || 'Anlamı görmek için dokun';"
+          )
+          h = h.replace(
+              "const img = (typeof wThumb === 'function' ? wThumb(w) : '') || '';",
+              "const img = (typeof wThumb === 'function' ? wThumb(w) : '') || (Array.isArray(w.imgs) && w.imgs[0]) || w.img || '';"
+          )
+
+          # 3b. Render data-img instead of broken direct src so fill() loads IndexedDB Blob URLs
+          old_thumb = "${wotd.img ? `<img src=\"${lxEsc(wotd.img)}\" alt=\"${lxEsc(wotd.word)}\">` : lxEsc(wotd.word.slice(0, 1).toUpperCase())}"
+          new_thumb = "${wotd.img ? `<span class=\"lx-wotd-letter\">${lxEsc(wotd.word.slice(0, 1).toUpperCase())}</span><img data-img=\"${lxEsc(wotd.img)}\" alt=\"${lxEsc(wotd.word)}\" onload=\"this.previousElementSibling&&(this.previousElementSibling.style.display='none')\">` : lxEsc(wotd.word.slice(0, 1).toUpperCase())}"
+          assert old_thumb in h, "old_thumb pattern not found in home.js"
+          h = h.replace(old_thumb, new_thumb, 1)
+
+          # 3c. Call fill() right after prepending .lx-dash so IndexedDB image loads immediately
+          old_hook = "v.insertAdjacentHTML('afterbegin', window.lxRenderHome());"
+          new_hook = "v.insertAdjacentHTML('afterbegin', window.lxRenderHome());\n        if (typeof fill === 'function') fill();"
+          assert old_hook in h, "insertAdjacentHTML hook not found in home.js"
+          h = h.replace(old_hook, new_hook, 1)
+
+          with open("home.js", "w", encoding="utf-8") as f:
+              f.write(h)
+
+          # 4. Update agent-notes/gemini.md
+          with open("agent-notes/gemini.md", "r", encoding="utf-8") as f:
+              gm = f.read()
+          entry = f"- v{next_v}: Fixed Word of the Day thumbnail in `home.js` to load IndexedDB images via `data-img` + `fill()` (with clean initial-letter fallback instead of broken `<img>` icon) and expanded meaning fallback (`w.tr`, `w.senses[0]`).\n"
+          gm = gm.replace("## Last releases\n\n", f"## Last releases\n\n{entry}", 1)
+          gm = re.sub(r'## Currently working on\n\n- .*', f'## Currently working on\n\n- (nothing claimed — v{next_v} WOTD IndexedDB image fix ready for PR)', gm, count=1)
+          with open("agent-notes/gemini.md", "w", encoding="utf-8") as f:
+              f.write(gm)
+
+          print(next_v)
+          PYEOF
+          )
+
+          echo "Auto-bumped to v${NEXT_V}"
+          node --check sw.js home.js backup.js
+          git rm -f .github/workflows/apply-wotd-img.yml
+          git add index.html sw.js home.js agent-notes/gemini.md
+          git commit -m "fix: v${NEXT_V} load Word of the Day image from IndexedDB via data-img and fill()"
+          git push origin gemini/lexora-wotd-img-fix
