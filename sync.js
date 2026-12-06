@@ -3,7 +3,7 @@
 (function(){
 const CID='lexora-gclient',TOK='lexora-gtok',ON='lexora-gsync',LAST='lexora-gsynclast',ERR='lexora-gsyncerr',SCOPE='https://www.googleapis.com/auth/drive.appdata',NSH=64;
 const UNION=new Set(['texts','courses']);
-const SKIP_REST=new Set(['words','revlog','lastBackup','lang','curCourse','rspd','vspd','vcc','vmini','vlMode','vloop','fs','soOpen','so','showAI','aiChat','autoSay','igSz','igPart','df','bsz','testOpt','vtr']);
+const SKIP_REST=new Set(['texts','words','revlog','lastBackup','lang','curCourse','rspd','vspd','vcc','vmini','vlMode','vloop','fs','soOpen','so','showAI','aiChat','autoSay','igSz','igPart','df','bsz','testOpt','vtr']);
 let busy=false,inter=false,seenDV=-1,lastRun=0;
 function h53(s){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
 const hj=o=>o===undefined?undefined:h53(JSON.stringify(o));
@@ -45,6 +45,24 @@ async function run(say,interactive){
   say('Drive\'a bağlanılıyor…');const files=await list(),F={};files.forEach(f=>F[f.name]=f);
   base=(await kvGet('sync'))||{};base.wh=base.wh||{};base.sh=base.sh||{};base.rh=base.rh||{};base.im=base.im||{};
   const dvAtStart=DV;let applied=0;
+  // 1b) dersler: her ders ayrı küçük dosya (L-<id>); büyük tek dosya telefonda indirilemiyordu
+  {say('Dersler karşılaştırılıyor…');await sleep(20);base.th=base.th||{};
+   const G=new Set(Array.isArray(D.gone)?D.gone:[]),loc=new Map();(D.texts||[]).forEach(t=>{if(t&&t.id&&!G.has(t.id))loc.set(t.id,t)});
+   const ids=new Set([...loc.keys(),...Object.keys(F).filter(n=>n.startsWith('L-')).map(n=>n.slice(2)),...Object.keys(base.th)]);
+   const down=[],up=[];
+   for(const id of ids){if(G.has(id))continue;const t=loc.get(id),lh2=t?hj(t):undefined,rem=F['L-'+id],rH=rem&&rem.appProperties&&rem.appProperties.h,bh=base.th[id];
+    if(!rem){if(t)up.push([id,t,null]);else delete base.th[id];continue}
+    if(!t){down.push([id,rem,false]);continue}
+    if(rH===lh2){base.th[id]=lh2;continue}
+    const remC=rH!==bh,locC=lh2!==bh;
+    if(remC&&!locC)down.push([id,rem,false]);else if(locC&&!remC)up.push([id,t,rem]);else down.push([id,rem,true])}
+   let dn=0,upn=0;const tot=down.length+up.length;
+   await pool(down,5,async([id,rem,both])=>{const o=JSON.parse(await getText(rem.id));const cur=(D.texts||[]).findIndex(x=>x&&x.id===id);
+     if(both&&cur>=0&&((D.texts[cur].mt||0)>(o.mt||0))){up.push([id,D.texts[cur],rem]);return}
+     if(cur>=0)D.texts[cur]=o;else{if(!D.texts)D.texts=[];D.texts.push(o)}
+     base.th[id]=hj(o);applied++;if(++dn%10===0)say('Dersler alınıyor… '+dn+'/'+down.length)});
+   await pool(up,4,async([id,t,rem])=>{const h=hj(t);await put('L-'+id,JSON.stringify(t),'application/json',rem&&rem.id,{h});base.th[id]=h;if(++upn%10===0)say('Dersler gönderiliyor… '+upn+'/'+up.length)});
+   if(tot)await ckpt()}
   // 2) ayarlar/dersler (anahtar bazlı)
   say('Ayarlar eşitleniyor…');
   const LR={},lrh={};for(const k in D){if(SKIP_REST.has(k)||D[k]===undefined)continue;LR[k]=D[k];lrh[k]=hj(D[k])}
@@ -52,7 +70,7 @@ async function run(say,interactive){
   const restLocalChanged=Object.keys(lrh).some(k=>lrh[k]!==base.rh[k])||Object.keys(base.rh).some(k=>!(k in lrh))||(!rr&&base.rv!==undefined);
   let restOps=[];
   if(rrChanged||restLocalChanged){
-   let R={};if(rrChanged)R=JSON.parse(await getText(rr.id));
+   let R={};if(rrChanged){R=JSON.parse(await getText(rr.id));delete R.texts}
    const fin={},keys=new Set([...Object.keys(LR),...Object.keys(R),...Object.keys(base.rh)]);let diff=false;
    for(const k of keys){const l=LR[k],r=R[k],rh2=hj(r);const d=rrChanged?decide(l,r,lrh[k],rh2,base.rh[k]):(l!==undefined?'L':'X');
     if(rrChanged&&k==='gone'&&Array.isArray(r)&&lrh[k]!==rh2){const mg=[...new Set([...(Array.isArray(l)?l:[]),...r])];fin[k]=mg;restOps.push([k,mg,lrh[k]]);diff=true;continue}
