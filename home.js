@@ -201,7 +201,7 @@
             <path d="M165 150 L232 68 L285 118 L322 80 L360 124 L360 150 Z" fill="#0f8b8d" opacity="0.16"/>
             <path d="M210 150 L278 88 L335 135 L360 112 L360 150 Z" fill="#0b1f3a" opacity="0.18"/>
           </svg>
-          <div class="lx-hero-head"><span>Bugünkü öğrenmen</span><button type="button" class="lx-hero-settings" aria-label="Ayarlar" onclick="go(&quot;settings&quot;)">⚙️</button></div>
+          <div class="lx-hero-head">Bugünkü öğrenmen</div>
           <div class="lx-hero-body">
             <div class="lx-ring-wrap">
               <svg viewBox="0 0 84 84" aria-hidden="true">
