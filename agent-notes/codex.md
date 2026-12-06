@@ -3,9 +3,10 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- v151: Compact home header; keep the greeting visible and place the learning motto below the Lexora mark to move learning content higher.
+- v153: Clear the home header hierarchy, remove the duplicate lower library language switch, and hide the daily word after grading until local midnight.
 
 ## Last releases
+- v153 (in progress): Home header cleanup and once-per-local-day Word of the Day review behavior.
 - v151 (in progress): Compact home header and reduced dashboard height while keeping the greeting prominent.
 - v147 (in progress): Home header language/count selector and contextual ChatGPT conversation entry from lessons. Natural cloud TTS remains a separate backend task because API credentials must stay server-side.
 - v146: Anki-style Word of the Day reveal with meaning/example, header language switch, continuous reading mode, and selectable device voices.
