@@ -13,7 +13,11 @@ function brCards(){const now=Date.now(),eod=dayStart(now)+DAY,toks=br.q.trim().s
    if(c==='tag'&&!(w.tags||'').toLowerCase().split(/\s+/).some(t=>t.startsWith(v)))return false}
   if(txt.length){const hay=norm([k.slice(3),w.tr,w.en,w.ex,w.tags,w.deck].join(' '));if(!txt.every(t=>hay.includes(t)))return false}return true});
  const by={add:(a,b)=>(a.s.pos||a.w.due||0)-(b.s.pos||b.w.due||0),az:(a,b)=>a.w.w.localeCompare(b.w.w,'en'),due:(a,b)=>(a.s.t===0?9e15:a.s.due)-(b.s.t===0?9e15:b.s.due),ivl:(a,b)=>(b.s.ivl||0)-(a.s.ivl||0),ease:(a,b)=>(a.s.fac||9999)-(b.s.fac||9999),lapse:(a,b)=>(b.s.lapses||0)-(a.s.lapses||0)};
- return list.sort(by[br.sort])}
+ list.sort(by[br.sort]);
+ // Arama varken önce en alakalılar: tam kelime → kelimeyle başlayan → kelime içinde → anlamda → cümle/etikette
+ if(txt.length){const q=txt.join(' '),rk=({k,w})=>{const ww=norm(w.w||k.slice(3));if(ww===q)return 0;if(ww.startsWith(q))return 1;if(new RegExp('(^|[^\\p{L}])'+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'u').test(ww))return 2;if(ww.includes(q))return 3;if(norm((w.tr||'')+' '+(w.en||'')).includes(q))return 4;return 5};
+  list=list.map((x,i)=>[rk(x),x.w.w?x.w.w.length:99,i,x]).sort((a,b)=>a[0]-b[0]||(a[0]<=1?a[1]-b[1]:0)||a[2]-b[2]).map(z=>z[3])}
+ return list}
 function dueTxt(s){if(s.t===0)return'yeni';const d=s.due-Date.now();if(d<=0)return'şimdi';return fmtIvl(d).replace('<','')+' sonra'}
 function browseScreen(v){const list=brCards(),shown=list.slice(0,br.lim),selN=[...br.sel].filter(k=>D.words[k]).length;
  v.innerHTML=`<div class="phead"><button onclick="go('rev')" title="Desteler">←</button><b>🔎 Kart tarayıcısı</b></div>
