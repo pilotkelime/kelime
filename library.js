@@ -4,6 +4,7 @@ const FLAG={en:'🇬🇧',de:'🇩🇪'},LNAME={en:'İngilizce',de:'Almanca'};
 function lang(){return D.lang||(D.lang='en')}
 function ensureCourses(){let ch=false;if(!D.courses){D.courses=[];ch=true}
  D.texts.forEach(t=>{if(!t.id){t.id=uid('t');ch=true}if(!t.c||!D.courses.find(c=>c.id===t.c)){const n=t.cover?'Anki desteleri':t.keys?'Kelime listeleri':'Derslerim';let c=D.courses.find(c=>c.l==t.l&&c.n==n);if(!c){c={id:uid('c'),l:t.l,n,at:Date.now()};D.courses.push(c)}t.c=c.id;ch=true}});
+ const nc=D.courses.filter(c=>D.texts.some(t=>t.c===c.id));if(nc.length!==D.courses.length){D.courses=nc;ch=true}
  if(ch)save()}
 const courseOf=id=>D.courses.find(c=>c.id===id);
 const lessonsOf=id=>D.texts.map((t,i)=>[t,i]).filter(([t])=>t.c===id);
@@ -42,7 +43,7 @@ function renameC(){const c=courseOf(D.curCourse);$('#cm').innerHTML=`<div class=
 function delC(){const ls=lessonsOf(D.curCourse);$('#cm').innerHTML=`<div class="box"><b>Kursu sil?</b> ${ls.length} ders de silinir. Kelimeler ve Anki ilerlemen kalır.<div class="row"><button onclick="D.texts=D.texts.filter(t=>t.c!==D.curCourse);D.courses=D.courses.filter(c=>c.id!==D.curCourse);save();go('lib')">Sil</button><button onclick="draw()">Vazgeç</button></div></div>`}
 function delL(i){const t=D.texts[i];if(!t)return;t.id=t.id||uid('t');const id=t.id,old=document.getElementById('sh2');if(old)old.remove();const m=document.createElement('div');m.id='sh2';
  m.innerHTML=`<div class="mbg"></div><div class="msh"><b>"${esc(t.n||'Ders')}" silinsin mi?</b><small>Sadece dersin metni silinir. Kelimelerin, seviyeleri, Anki kartların ve tekrar geçmişin olduğu gibi kalır.</small><button class="brb" id="dy" style="background:#e5484d;color:#fff;border:0">🗑 Sil</button><button id="dn">Vazgeç</button></div>`;document.body.append(m);
- const close=()=>m.remove();m.querySelector('.mbg').onclick=close;$('#dn').onclick=close;$('#dy').onclick=()=>{close();const j=D.texts.findIndex(x=>x.id===id);if(j<0)return;const n=D.texts[j].n||'Ders';D.texts.splice(j,1);if(cur>=D.texts.length)cur=0;if(D.last===id)D.last=null;save();draw();toast(`🗑 "${n}" silindi · kelimeler duruyor`)}}
+ const close=()=>m.remove();m.querySelector('.mbg').onclick=close;$('#dn').onclick=close;$('#dy').onclick=()=>{close();const j=D.texts.findIndex(x=>x.id===id);if(j<0)return;const n=D.texts[j].n||'Ders';const cid=D.texts[j].c;D.texts.splice(j,1);if(cur>=D.texts.length)cur=0;if(D.last===id)D.last=null;const empty=cid&&!D.texts.some(x=>x.c===cid);if(empty){const cn=(courseOf(cid)||{}).n||'Kurs';D.courses=D.courses.filter(c=>c.id!==cid);save();go('lib');toast(`🗑 "${n}" silindi · kurs boş kaldığı için "${cn}" da kaldırıldı · kelimeler duruyor`)}else{save();draw();toast(`🗑 "${n}" silindi · kelimeler duruyor`)}}}
 let addCourse='';function addTo(id){addCourse=id;tab='add';draw()}
 function courseSelect(l){ensureCourses();const cs=D.courses.filter(c=>c.l===l),sel=addCourse&&courseOf(addCourse)&&courseOf(addCourse).l===l?addCourse:(cs.find(c=>c.n=='Derslerim')||cs[0]||{}).id;
  return`<label>Kurs<select id="cs" onchange="$('#cnw').style.display=this.value=='+'?'':'none'">${cs.map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${esc(c.n)}</option>`).join('')}<option value="+" ${cs.length?'':'selected'}>➕ Yeni kurs…</option></select></label><input id="cnw" placeholder="Yeni kurs adı" style="${cs.length?'display:none':''}">`}
