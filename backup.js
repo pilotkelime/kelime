@@ -1,17 +1,18 @@
 // Tam yedek: kelimeler, ilerleme, dersler ve resimler tek .zip dosyasında.
 async function allImgs(){const db=await idb();return new Promise((ok,no)=>{const out=[],r=db.transaction('i').objectStore('i').openCursor();
  r.onsuccess=()=>{const c=r.result;if(c){if(!String(c.key).startsWith('t:'))out.push([c.key,c.value]);c.continue()}else ok(out)};r.onerror=()=>no(r.error)})}
-const ymd=()=>new Date().toISOString().slice(0,10);
+const ymd=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'_'+p(d.getHours())+'-'+p(d.getMinutes())};
 const PART=40*1048576;
 async function makeBackup(say){say=say||(()=>{});if(typeof JSZip==='undefined')throw new Error('JSZip yüklenemedi (internet gerekli). Bağlantıyı kontrol edip tekrar dene.');
- say('1/3 Resimler okunuyor…');const imgs=await allImgs().catch(()=>[]);D.lastBackup=Date.now();save();
+ say('1/3 Resimler okunuyor…');const imgs=await allImgs().catch(()=>[]);const bt=Date.now();
  const groups=[[]];let sz=0;for(const it of imgs){const b=(it[1]&&it[1].size)||0;if(sz+b>PART&&groups[groups.length-1].length){groups.push([]);sz=0}groups[groups.length-1].push(it);sz+=b}
  const parts=[],N=groups.length,d=ymd();
  for(let g=0;g<N;g++){say('2/3 Parça '+(g+1)+'/'+N+' hazırlanıyor ('+groups[g].length+' resim)…');await new Promise(r=>setTimeout(r,30));
-  const z=new JSZip();if(g===0)z.file('veri.json',JSON.stringify({app:'kelime-atolyesi',v:2,at:D.lastBackup,parts:N,data:D}));
+  const z=new JSZip();if(g===0)z.file('veri.json',JSON.stringify({app:'kelime-atolyesi',v:2,at:bt,parts:N,data:D}));
   const m=z.folder('resimler');groups[g].forEach(([k,b])=>m.file(encodeURIComponent(k),b));
   const blob=await z.generateAsync({type:'blob',compression:'STORE'},mt=>say('3/3 Parça '+(g+1)+'/'+N+' dosyası oluşturuluyor… %'+Math.round(mt.percent)));
   parts.push({blob,name:'kelime-yedek-'+d+(N>1?'-parca'+(g+1)+'of'+N:'')+'.zip',n:groups[g].length})}
+ D.lastBackup=bt;save();
  return{parts,n:imgs.length,mb:parts.reduce((a,p)=>a+p.blob.size,0)/1048576}}
 async function backupDownload(){const m=$('#bm');m.textContent='Hazırlanıyor… (resim çoksa 1–2 dk sürebilir, ekranı kapatma)';m.scrollIntoView({block:'center'});
  try{const{parts,n,mb}=await makeBackup(t=>{m.textContent=t});
@@ -40,7 +41,7 @@ function backupAge(){if(!D.lastBackup)return null;return Math.floor((Date.now()-
 function backupNag(){const n=Object.keys(D.words).length;if(n<10)return'';const a=backupAge();if(a!==null&&a<7)return'';
  return`<div class="box nag" onclick="go('bak')">💾 ${a===null?'Henüz hiç yedek almadın.':a+' gündür yedek almadın.'} Yedek almak için dokun.</div>`}
 function draw2(){const s=$('#bs');if(s)s.innerHTML=backupStatus()}
-function backupStatus(){const a=backupAge();return a===null?'Henüz yedek alınmadı.':a===0?'Son yedek: bugün.':'Son yedek: '+a+' gün önce.'}
+function backupStatus(){const a=backupAge();if(a===null)return'Henüz yedek alınmadı.';const t=new Date(D.lastBackup).toLocaleString('tr',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});return'Son yedek: '+t+(a===0?' (bugün)':' ('+a+' gün önce)')}
 function backupScreen(){return`<div class="hero"><h2>💾 Yedek</h2><span id="bs">${backupStatus()}</span></div>
  <div class="box"><b>Tam yedek</b><br><small>Kelimeler, seviyeler, Anki ilerlemesi, dersler, kart şablonları ve resimler tek dosyada.</small>
  <div class="row"><button onclick="backupDownload()">⬇️ Yedeği indir</button><button onclick="backupShare()">📤 Drive'a / paylaş</button></div>
