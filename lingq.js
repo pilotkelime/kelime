@@ -50,7 +50,8 @@ function card(word,src,lang,ext){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k
  if($('#gib'))$('#gib').onclick=async()=>{const b=$('#gib');b.disabled=true;b.textContent='🖼 Üretiliyor…';try{const tk=base?lk:k;if(!base){['w','ar','tr','en'].forEach(i=>{if($('#'+i))w[i]=$('#'+i).value.trim()});if(!w.s){w.s=1;w.lv=1}const ai=window._aiLast&&window._aiLast.k===k?window._aiLast.r:null;D.words[k]=w;if(ai)aiApply(k,ai);save()}await aiImage(tk);toast('Resim eklendi');card(word,src,lang,ext)}catch(e){toast(e.message);b.disabled=false;b.textContent='🖼 Gemini resim'}};
  if($('#aib'))$('#aib').onclick=()=>aiReady()?aiForSheet(word,x.t,l,k):(()=>{$('#sh').innerHTML='';tab='settings';draw()})();if($('#xed'))$('#xed').onclick=()=>{$('#sh').innerHTML='';openEditor(k,()=>draw())};
  if(ext)[['xl','L'],['xr','R'],['x1','one'],['xdl','dl'],['xdr','dr']].forEach(([id,f])=>{const b=$('#'+id);if(b&&ext[f])b.onclick=ext[f]});
- if(vb.tr||vb.en||vb.note||base){const sg=$('#sug');sg.innerHTML='<button class="link" id="dlu" style="width:auto">🔎 Sözlüklerde ara</button>';$('#dlu').onclick=()=>{sg.textContent='Anlam aranıyor…';lookup(word,l,w)}}else lookup(word,l,w)}
+ const ign=w.s==3||window._tapAuto||(!D.words[k]&&/^\p{Lu}/u.test(word)&&word!==word.toUpperCase()&&false);window._tapAuto=false;
+ if(vb.tr||vb.en||vb.note||base||ign){const sg=$('#sug');sg.innerHTML=(ign?'<small class="sub">🚫 Özel ad / yok sayılan kelime: otomatik anlam aranmadı. </small>':'')+'<button class="link" id="dlu" style="width:auto">🔎 Sözlüklerde ara</button>';$('#dlu').onclick=()=>{sg.textContent='Anlam aranıyor…';lookup(word,l,w)}}else lookup(word,l,w)}
 
 async function lookup(word,l,w){const sug=$('#sug'),str=$('#str');
  const tasks=[wikt(word,l).catch(()=>null),toTr(word,l).catch(()=>[]),w.ex&&!w.extr?toTr(w.ex,l).catch(()=>[]):Promise.resolve(null)];
@@ -62,7 +63,7 @@ async function lookup(word,l,w){const sug=$('#sug'),str=$('#str');
   const p=wk.e[0]&&wk.e[0].pos;if(p&&!w.pos){w.pos=POS[p]||p;const pe=$('#pos');if(pe)pe.textContent=w.pos}
   h+=wk.e.map(x=>`<div class="defs"><small>${esc(POS[x.pos]||x.pos)}</small>${x.defs.map(d=>`<button class="chip en" data-t="en">${esc(d)}</button>`).join('')}</div>`).join('')}
  sug.innerHTML=h||'<small>Sözlükte bulunamadı. Aşağıdaki sözlüklerden bakabilirsin.</small>';
- const ti=$('#tr'),ei=$('#en');if(ti&&!ti.value&&trs[0])ti.value=trs[0];if(ei&&!ei.value&&wk&&wk.e[0]&&wk.e[0].defs[0])ei.value=wk.e[0].defs[0];
+ const ti=$('#tr'),ei=$('#en'),prop=wk&&wk.e[0]&&/proper/i.test(wk.e[0].pos||'');if(!prop){if(ti&&!ti.value&&trs[0])ti.value=trs[0];if(ei&&!ei.value&&wk&&wk.e[0]&&wk.e[0].defs[0])ei.value=wk.e[0].defs[0]}
  sug.querySelectorAll('.chip[data-t=tr]').forEach(x=>x.classList.toggle('on',ti&&ti.value.split(',').map(s=>s.trim()).includes(x.textContent)));
  sug.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const i=$('#'+c.dataset.t);if(!i)return;const v=c.textContent;
   if(c.dataset.t==='en'){i.value=v;sug.querySelectorAll('.chip.en').forEach(x=>x.classList.toggle('on',x===c));return}
@@ -85,7 +86,7 @@ function markPhrases(box,l){if(!box)return;const sp=wordSpans(box),idx={};
  sp.forEach((s,i)=>{for(const[parts,k]of idx[norm(s.textContent)]||[]){let ok=true;for(let j=1;j<parts.length&&ok;j++){const t=sp[i+j];ok=!!t&&norm(t.textContent)===parts[j]&&gapOk(sp[i+j-1],t)}
   if(ok){const w=D.words[k],cl=w.s==2?'pk':w.s==1?'pl':'pn';for(let j=0;j<parts.length;j++){const t=sp[i+j];if(t.dataset.ph&&+t.dataset.pn>=parts.length)continue;t.classList.remove('pk','pl','pn');t.classList.add('ph',cl);t.dataset.ph=k;t.dataset.pi=i;t.dataset.pn=parts.length}}}})}
 function selText(sp,a,b){let t=sp[a].textContent;for(let i=a+1;i<=b;i++){const g=gapText(sp[i-1],sp[i])||' ';t+=(g.trim()?g:' ')+sp[i].textContent}return t}
-function cardAt(span,box,src,lang){const sp=wordSpans(box),t=sp.indexOf(span);let a=t,b=t;
+function cardAt(span,box,src,lang){window._tapAuto=!!(span&&span.classList&&(span.classList.contains('sa')||span.classList.contains('s3')));const sp=wordSpans(box),t=sp.indexOf(span);let a=t,b=t;
  if(span.dataset.ph){a=+span.dataset.pi;b=a+(+span.dataset.pn)-1}openSel(sp,a,b,t,src,lang)}
 function openSel(sp,a,b,t,src,lang){const ext={canL:a>0&&gapOk(sp[a-1],sp[a]),canR:b<sp.length-1&&gapOk(sp[b],sp[b+1]),
   L:()=>openSel(sp,a-1,b,t,src,lang),R:()=>openSel(sp,a,b+1,t,src,lang),one:a!==b?()=>openSel(sp,t,t,t,src,lang):null,
