@@ -125,12 +125,13 @@ function cModelSave(){const c=aiCfg();c.cmodel=$('#cam').value;aiSave(c);$('#cim
 
 // Ücretsiz köprü: kelimeleri Claude/Gemini sohbetinde (abonelikle) hazırlatıp JSON'u yapıştırma
 const prepared=w=>!!(w.hint||(w.note&&w.note.f&&w.note.f.join('').includes('class="hint"'))||(w.note&&/⭐/.test(w.note.f.join(''))));
-function pendingWords(l){return Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s==1&&!w.of&&!prepared(w)&&(D.prepAll||w.prep||!w.tr||!(w.ex||w.note)))}
+function pendingWords(l){return Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s==1&&!w.of&&!prepared(w)&&!w.noprep&&(D.prepAll||w.prep||!w.tr||!(w.ex||w.note)))}
 function batchPrompt(list,l){const one=cardPrompt('WORD','SENTENCE',l).split('Return ONLY a JSON object:')[0].replace(/Target: "WORD" as used in this sentence: "SENTENCE"\./,'Targets: each item below (word + the sentence it was seen in).');
  return one+`Return ONLY a JSON array (no other text). Each element: {"word":"<the target exactly as given>","lemma":"","forms":"","pos":"","cefr":"","yds":true,"freq":3,"category":"","senses":[{"tr":"","en":"","sentence":"","sentence_tr":"","image_prompt":""}],"hint":""}
 ITEMS:
 ${list.map(([k,w],i)=>{const c=(w.seen&&w.seen[0]&&w.seen[0].s)||w.ex;return`${i+1}. ${w.w}${c?` | ${String(c).replace(/<[^>]*>/g,'').slice(0,240)}`:''}`}).join('\n')}`}
 function bridgePanel(){const l=lang(),p=memo('pend'+l+(D.prepAll?1:0),()=>pendingWords(l));return`<details class="box"><summary>🆓 Ücretsiz hazırlama: Claude sohbeti ile <small>(${p.length?p.length+' kelimenin anlamı/cümlesi eksik':'eksik yok'})</small></summary>
+ ${p.length?`<details class="plist"><summary>📋 Hazırlanacak kelimeler (${p.length}) · ilk ${Math.min(bsz(),p.length)} tanesi kopyalanır</summary><div class="pl">${p.slice(0,300).map(([k,w],i)=>`<div class="plr${i<bsz()?' nx':''}" data-k="${esc(k)}"><span class="pln">${i+1}</span><b>${esc(w.w)}</b><small>${esc(cleanM(w.tr)||cleanM(w.en)||'anlam yok')}</small><button class="plx" title="Listeden çıkar">✕</button></div>`).join('')}${p.length>300?`<small>+${p.length-300} kelime daha</small>`:''}</div><small class="sub">Kelimeye dokun → kartı açılır · ✕ → bu listeden çıkar (kelime silinmez)</small></details>`:''}
  <label class="auto"><input type="checkbox" ${D.prepAll?'checked':''} onchange="D.prepAll=this.checked;save();draw()"> Anlamı olanlara da 💡 ipucu ve ⭐ ekle (Anki kart düzeni)</label>
  <small class="sub">1) Kopyala → 2) Claude uygulamasında yeni sohbete yapıştır, gönder → 3) Claude'un verdiği cevabın tamamını kopyala → 4) aşağı yapıştır → Uygula. Aboneliğinle çalışır, API gerekmez. Cevap yarıda kesilirse tamamlanan kelimeler yine alınır, kalanlar sonraki partide gelir. Claude "devam" ile sürdürürse o parçayı da ekleyip yapıştırabilirsin.</small>
  <div class="row"><label>Parti: <select onchange="D.bsz=+this.value;save();draw()">${[20,40,60,80,100,150].map(n=>`<option ${n==bsz()?'selected':''}>${n}</option>`).join('')}</select></label><button onclick="bridgeCopy()" ${p.length?'':'disabled'}>📋 ${Math.min(bsz(),p.length)} kelimeyi kopyala</button></div>${bsz()>60?'<small class="sub">⚠️ 60 üstünde Claude cevabı genelde ikiye böler; "devam" yazman gerekebilir.</small>':''}<textarea id="bjson" rows="5" placeholder="Claude'un JSON cevabını buraya yapıştır"></textarea><div class="row"><button class="known" onclick="bridgeApply()">📥 Uygula</button></div><div id="bmsg"></div></details>`}
@@ -144,3 +145,8 @@ const bsz=()=>D.bsz||40;
 // Yarıda kesilmiş/parça parça yapıştırılmış cevaptan tamamlanmış kelime nesnelerini çıkarır
 function jsonObjs(raw){const out=[];let d=0,st=-1,str=false,esc2=false;for(let i=0;i<raw.length;i++){const c=raw[i];if(str){if(esc2)esc2=false;else if(c==='\\')esc2=true;else if(c==='"')str=false;continue}
   if(c==='"'){if(d>0)str=true;continue}if(c==='{'){if(d===0)st=i;d++}else if(c==='}'){if(d>0){d--;if(d===0&&st>=0){try{const o=JSON.parse(raw.slice(st,i+1));if(o&&(o.word||o.lemma)&&Array.isArray(o.senses))out.push(o)}catch(e){}st=-1}}}}return out}
+
+// Hazırlanacak listesi: dokununca kart, ✕ ile listeden çıkar
+document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.plr');if(!r)return;const k=r.dataset.k,w=D.words[k];if(!w)return;
+ if(e.target.closest('.plx')){w.noprep=1;delete w.prep;save();r.remove();toast(`${w.w} hazırlama listesinden çıkarıldı`);return}
+ card(w.w,(w.seen&&w.seen[0]&&w.seen[0].s)||w.ex||w.w,k.slice(0,2))});
