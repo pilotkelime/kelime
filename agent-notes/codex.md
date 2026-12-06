@@ -3,10 +3,11 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- (nothing claimed)
+- v147: Selected language and word count in the home header, with the duplicate language list removed; contextual ChatGPT lesson entry for reading and video lessons.
 
 ## Last releases
-- v146: Anki-style Word of the Day reveal with meaning/example; top language switch; LingQ-like continuous reading and selectable device voices. Released in PR #9.
+- v147 (in progress): Home header language/count selector and contextual ChatGPT conversation entry from lessons. Natural cloud TTS remains a separate backend task because API credentials must stay server-side.
+- v146: Anki-style Word of the Day reveal with meaning/example, header language switch, continuous reading mode, and selectable device voices.
 - v145: Refined Add layout and contrast; kept upload and form behavior.
 - v144: Restyled the Add screen actions and file pickers using the Backup screen components.
 - (earlier) Lexora premium redesign, icon refresh (PRs #1–#3, up to about v118)
