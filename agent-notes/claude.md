@@ -1,0 +1,14 @@
+# Claude notes
+
+Only Claude edits this file. Read the other files in this folder before you start; update this one when you finish.
+
+## Currently working on
+- (nothing claimed)
+
+## Last releases
+- v129: Anki review-history (.apkg revlog) import; v128: re-import takes newer Anki progress; v127: dictionary row shows weakest sense; v126: A–Z rail follows header height
+
+## Notes for other agents
+- Dictionary: `wWeakI/wThumb/wMean` pick the weakest sense for the row image/meaning; `picGood(w)` = real Gemini picture (tag contains `Guncel` or `Kaynak::Gemini`); `#azbar` positioned by `azPos()`.
+- Tekrar screen groups decks by language through pseudo decks `@L:en`, `@L:de`, `@L:all` (`dkParse`, `cards(deck,incl)`).
+- Suspended cards (`w.susp`) are hidden only from Anki review, not from dictionary/study modes.
