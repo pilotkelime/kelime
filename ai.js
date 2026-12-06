@@ -96,24 +96,25 @@ async function aiBulk(keys,withImg){const m=$('#bm2');let ok=0,bad=0;for(let i=0
  toast(`✨ ${ok} kart dolduruldu${bad?', '+bad+' hata':''}`);draw()}
 // Ayarlar ekranı
 function settingsScreen(v){const c=aiCfg(),pv=aiProv();v.innerHTML=`<div class="phead"><button onclick="go('lib')" title="Kütüphane">←</button><b>⚙️ Ayarlar</b></div><small class="sub">Uygulama sürümü: ${typeof APPV!='undefined'?APPV:'?'}</small>
+<div class="box"><h3>Görünüm ve çalışma</h3><div class="row"><button onclick="cycleTheme()">◐ Temayı değiştir</button><button onclick="go('rev')">🔁 Tekrar ve deste ayarları</button><button onclick="go('bak')">💾 Yedekleme ve eşitleme</button></div><small class="sub">Ders içindeki ⚙ düğmesinden yazı tipi, okuma modu, çeviri ve dinleme ayarlarını değiştirebilirsin.</small></div>
 <div class="box"><label class="auto"><input type="checkbox" ${D.showAI?'checked':''} onchange="D.showAI=this.checked;save()"> Kelime penceresinde ✨ Claude/Gemini ile hazırla düğmesini göster</label></div>
  <div class="box"><h3>✨ Yapay zekâ</h3><small class="sub">Anlam bulma ve kart doldurma hangisiyle yapılsın? Resim üretme her zaman Gemini ile.</small>
  <div class="sorow"><button class="${pv==='claude'?'on':''}" onclick="aiSetProv('claude')">🤖 Claude</button><button class="${pv==='gemini'?'on':''}" onclick="aiSetProv('gemini')">✨ Gemini</button></div></div>
- <div class="box"><h3>🤖 Claude</h3><small class="sub">Anahtar yalnızca bu telefonda saklanır; yedeğe ve GitHub'a girmez. Claude API kullanımı Claude aboneliğinden ayrı, console.anthropic.com'daki krediyle ödenir.</small>
+ <details class="box"><summary>🤖 Claude · API ve model ayarları</summary><small class="sub">Anahtar yalnızca bu telefonda saklanır; yedeğe ve GitHub'a girmez. Claude API kullanımı Claude aboneliğinden ayrı, console.anthropic.com'daki krediyle ödenir.</small>
  <label>Claude API anahtarı<input id="cak" type="password" autocomplete="off" value="${esc(c.ckey||'')}" placeholder="sk-ant-…"></label>
  <div class="row"><button onclick="cKeySave()">Kaydet</button><button onclick="cLoadModels()">Modelleri getir</button></div>
  <label>Model<select id="cam">${(c.clist||[c.cmodel||'claude-haiku-5-5']).map(n=>`<option ${n===(c.cmodel||'claude-haiku-5-5')?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
  <div class="row"><button onclick="cModelSave()">Modeli kaydet</button><button onclick="aiTest('claude')">Dene</button></div><div id="cim"></div>
- <small class="sub">Anahtarı almak için: console.anthropic.com → API Keys → Create Key. Önerilen model: Haiku (hızlı ve ucuz).</small></div>
-<div class="box"><h3>✨ Gemini</h3><small class="sub">Anahtar yalnızca bu telefonda saklanır; yedek dosyasına ve GitHub'a girmez. Kullanım ücreti Google hesabından ödenir; Google AI Studio'da harcama sınırı koymanı öneririm.</small>
+ <small class="sub">Anahtarı almak için: console.anthropic.com → API Keys → Create Key. Önerilen model: Haiku (hızlı ve ucuz).</small></details>
+<details class="box"><summary>✨ Gemini · API, model ve kapak ayarları</summary><small class="sub">Anahtar yalnızca bu telefonda saklanır; yedek dosyasına ve GitHub'a girmez. Kullanım ücreti Google hesabından ödenir; Google AI Studio'da harcama sınırı koymanı öneririm.</small>
  <label class="auto"><input type="checkbox" ${D.autoLessonCover!==false?'checked':''} onchange="D.autoLessonCover=this.checked;save()"> Yeni derslere otomatik konu kapağı üret</label><small class="sub">Gemini resim modeli gerekir. Ders başlığı ve metninden kısa bir bölüm görsel üretimi için Google'a gönderilir; API ücreti oluşabilir. Video ve kitap kapağı olan dersler korunur.</small>
  <label>API anahtarı<input id="aik" type="password" autocomplete="off" value="${esc(c.key||'')}" placeholder="AIza…"></label>
  <div class="row"><button onclick="aiKeySave()">Kaydet</button><button onclick="aiLoadModels()">Modelleri getir</button></div>
  <label>Metin modeli<select id="aitm">${(c.txtList||[c.txt||'gemini-flash-latest']).map(n=>`<option ${n===c.txt?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
  <label>Resim modeli<select id="aiim"><option value="">— resim üretme kapalı —</option>${(c.imgList||(c.img?[c.img]:[])).map(n=>`<option ${n===c.img?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
  <div class="row"><button onclick="aiModelSave()">Modeli kaydet</button><button onclick="aiTest('gemini')">Dene</button></div><div id="aim"></div>
- <small class="sub">Anahtarı almak için: aistudio.google.com → Get API key.</small></div>
- <div class="box"><h3>🔊 Ses testi</h3><small class="sub">Otomatik okuma sorununu bulmak için. Her düğmeye bas, duyup duymadığını not et.</small><div id="sndt"></div></div>`;sndDiag()}
+ <small class="sub">Anahtarı almak için: aistudio.google.com → Get API key.</small></details>
+ <details class="box"><summary>🔊 Gelişmiş · Ses sorunlarını incele</summary><small class="sub">Otomatik okuma sorununu bulmak için. Her düğmeye bas, duyup duymadığını not et.</small><div id="sndt"></div></details>`;sndDiag()}
 function aiKeySave(){const c=aiCfg();c.key=$('#aik').value.trim();aiSave(c);$('#aim').textContent=c.key?'✅ Anahtar kaydedildi.':'Anahtar silindi.'}
 async function aiLoadModels(){aiKeySave();const m=$('#aim');m.textContent='Modeller getiriliyor…';try{const r=await aiModels(),c=aiCfg();c.txtList=r.txt;c.imgList=r.img;if(!c.txt||!r.txt.includes(c.txt))c.txt=r.defTxt;if(!c.img||!r.img.includes(c.img))c.img=r.defImg||'';aiSave(c);draw();$('#aim').textContent=`✅ ${r.txt.length} metin, ${r.img.length} resim modeli bulundu.`}catch(e){m.textContent='Hata: '+e.message}}
 function aiModelSave(){const c=aiCfg();c.txt=$('#aitm').value;c.img=$('#aiim').value;aiSave(c);$('#aim').textContent='✅ Model kaydedildi.'}
