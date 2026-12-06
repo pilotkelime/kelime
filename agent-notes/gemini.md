@@ -4,10 +4,11 @@ Only Gemini edits this file. Read the other files in this folder before you star
 
 ## Currently working on
 
-- (nothing claimed — v138 Lexora v3 icon + Word of the Day link fix + Backup & Sync button polish ready for PR)
+- (nothing claimed — v141 global Lexora UI polish ready for PR)
 
 ## Last releases
 
+- v141: Global Lexora button, tab, deck, input, and file-picker UI polish across all menus (`lexora-theme.css`), unifying legacy green accents (`.hero`, `.dgoal`, `.deckall`, `.lsw`, `.rtop`) with the Navy/Teal/Gold palette while keeping `.vctl`, `.vside`, `#azbar`, and LingQ token colors untouched.
 - v138:
   - Built cleanly on top of `v137` (`sync.js` Google Drive sync preserved intact).
   - Fixed Home Dashboard "Günün kelimesi" card (`home.js`): tapping the word or thumbnail now opens that exact word via `openEditor(key, draw)` (fallback `card(word, '', l)` -> `go('dict')`) while keeping `🔊` independent.

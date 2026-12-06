@@ -765,3 +765,302 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* === Lexora Global Menus & Buttons Polish ===
+ * Applies cohesive Navy · Teal · Warm Gold button, tab, deck, card, input, and file-picker
+ * styling across ALL menus (Tekrar, Dersler, Sözlük, İstatistik, İçe Aktar/Yükle, Ayarlar,
+ * Quiz, Test, Yedekle) without touching .vctl, .vside, #azbar, or LingQ token colors.
+ */
+
+/* Unify legacy green accents with Lexora Navy · Teal · Warm Gold */
+.hero {
+  background: linear-gradient(135deg, #0b1f3a 0%, #0f6875 68%, #0f8b8d 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 14px 32px rgba(11, 31, 58, 0.22);
+}
+.dgoal {
+  background: linear-gradient(120deg, #0b1f3a 0%, #104e64 62%, #0f8b8d 100%);
+  border: 1px solid rgba(229, 176, 75, 0.35);
+  box-shadow: 0 12px 28px rgba(11, 31, 58, 0.22);
+}
+.dgt span { color: #f3c96b; }
+.dgb i { background: linear-gradient(90deg, #e5b04b, #f7d983); }
+#brandbar .brandmark {
+  background: linear-gradient(145deg, #081c36, #0f3a5c);
+}
+.lsw button.on {
+  background: var(--ac);
+  color: #ffffff;
+}
+.rtop {
+  background: #0b1f3a;
+  color: #f4f7fa;
+}
+.rtop button { color: #f4f7fa; }
+.known,
+#pqok,
+.bpok {
+  min-height: 48px;
+  border-radius: 14px;
+  background: var(--ac);
+  color: #ffffff;
+  border: 0;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(15, 139, 141, 0.26);
+}
+
+/* Global action rows across all menus */
+#v .row {
+  gap: 8px;
+  margin: 10px 0;
+}
+#v .row button:not(.lx-btn):not(.star):not(.ic) {
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.25;
+  background: var(--card);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+  box-shadow: 0 2px 8px rgba(11, 31, 58, 0.06);
+}
+#v .row button:not(.lx-btn):not(.star):not(.ic):hover {
+  border-color: color-mix(in srgb, var(--ac) 52%, var(--line));
+  background: color-mix(in srgb, var(--ac) 6%, var(--card));
+}
+#v .row button.on:not(.lx-btn) {
+  background: var(--ac);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 5px 14px rgba(15, 139, 141, 0.28);
+}
+
+/* Standalone buttons inside .box / details.box across all menus (Import, Settings, Stats, etc.) */
+#v .box > button:not(.lx-btn):not(.link):not(.del):not(.del2):not(.ic):not(.star),
+#v details.box button:not(.lx-btn):not(.link):not(.del):not(.del2):not(.ic):not(.star) {
+  min-height: 46px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--ac) 11%, var(--card));
+  color: var(--ink);
+  border: 1.5px solid color-mix(in srgb, var(--ac) 34%, var(--line));
+  box-shadow: 0 2px 6px rgba(11, 31, 58, 0.05);
+}
+#v .box > button:not(.lx-btn):not(.link):not(.del):not(.del2):not(.ic):not(.star):hover,
+#v details.box button:not(.lx-btn):not(.link):not(.del):not(.del2):not(.ic):not(.star):hover {
+  background: color-mix(in srgb, var(--ac) 18%, var(--card));
+  border-color: var(--ac);
+}
+
+/* Segmented tabs & language switchers across all menus */
+#v .tabs,
+#v .langs {
+  gap: 6px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  margin: 8px 0 12px;
+}
+#v .tabs button,
+#v .langs button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: none;
+}
+#v .tabs button.on,
+#v .langs button.on {
+  background: var(--ac);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(15, 139, 141, 0.25);
+}
+
+/* Review decks & deck action rows */
+#v .deck {
+  min-height: 56px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: var(--shadow);
+  margin: 6px 0;
+}
+#v .deck.decklg {
+  background: var(--card);
+  border-color: color-mix(in srgb, var(--ac) 28%, var(--line));
+}
+#v .deck.deckall {
+  background: linear-gradient(135deg, #0b1f3a 0%, #0f8b8d 100%);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 8px 20px rgba(11, 31, 58, 0.24);
+}
+#v .deck.deckall b { color: #ffffff; }
+#v .deckrow {
+  gap: 8px;
+}
+#v .deckrow .st {
+  min-height: 56px;
+  min-width: 50px;
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+/* Dictionary, Browser, Quiz, Test, Study & Sheet controls */
+#v .dch,
+#v .chips2 button,
+#v .chip:not(.en) {
+  min-height: 40px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+#v .dch.on,
+#v .chips2 button.on,
+#v .chip.on {
+  background: var(--ac);
+  color: #ffffff;
+  border-color: transparent;
+}
+#v .brb,
+#v .dmorebtn,
+#v .edl {
+  min-height: 48px;
+  border-radius: 14px;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--ac) 10%, var(--card));
+  border: 1.5px solid color-mix(in srgb, var(--ac) 34%, var(--line));
+  color: var(--ink);
+}
+#v .opt,
+#v .mt {
+  min-height: 52px;
+  border-radius: 15px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(11, 31, 58, 0.05);
+}
+#v .bulk button,
+#v .sorow button,
+#v .pager button,
+#v .vnav button,
+#v .ext button,
+.rmenu button,
+.msh button:not(.ic) {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 13px;
+  font-weight: 650;
+  border: 1.5px solid var(--line);
+}
+#v .dlang button {
+  min-height: 40px;
+  border-radius: 12px;
+  padding: 6px 12px;
+  font-weight: 700;
+}
+#v .dsearch button {
+  min-height: 46px;
+  min-width: 46px;
+  border-radius: 13px;
+  background: var(--ac);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+/* Global File-Upload Labels across Import / Anki / CSV / Backup */
+#v label:not(.lx-file-btn):has(> input[type="file"]) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 12px 16px;
+  margin: 10px 0;
+  border-radius: 16px;
+  border: 1.5px dashed color-mix(in srgb, var(--ac) 50%, var(--line));
+  background: color-mix(in srgb, var(--soft) 75%, var(--card));
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+#v label:not(.lx-file-btn):has(> input[type="file"]):active {
+  transform: scale(0.99);
+  background: var(--soft);
+}
+#v label:not(.lx-file-btn):has(> input[type="file"]) > input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Inputs, selects, textareas & collapsible boxes across all menus */
+#v input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+#v select,
+#v textarea {
+  min-height: 46px;
+  border-radius: 13px;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+  padding: 10px 13px;
+  box-sizing: border-box;
+}
+#v input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+#v select:focus,
+#v textarea:focus {
+  border-color: var(--ac);
+}
+#v details.box:not(.bp) > summary {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+}
+#v details.box:not(.bp) > summary::-webkit-details-marker {
+  display: none;
+}
+#v details.box:not(.bp) > summary::after {
+  content: "›";
+  font-size: 18px;
+  color: var(--muted);
+  transition: transform 0.18s ease;
+}
+#v details.box:not(.bp)[open] > summary::after {
+  transform: rotate(90deg);
+}
