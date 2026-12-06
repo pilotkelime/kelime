@@ -42,13 +42,11 @@ function libBody(l,cs){const all=D.texts.map((t,i)=>[t,i]).filter(([t])=>t.l===l
  else if(libView==='recent')body=`<div class="sec"><h3>Son eklenen dersler</h3></div><div class="lgrid">${all.slice(-40).reverse().map(([t,i])=>lrowHtml(t,i)).join('')||'<div class="box">Ders yok.</div>'}</div>`;
  else body=`<div class="sec"><h3>${KIND[libView][0]} ${KIND[libView][1]}</h3></div><div class="lgrid">${sc.filter(c=>courseKind(c)===libView).map(c=>crowHtml(c,l)).join('')||'<div class="box">Bu türde kurs yok.</div>'}</div>`;
  return chips+body}
-function libScreen(v){ensureCourses();const l=lang(),all=Object.entries(D.words).filter(([k])=>k.startsWith(l+':')).map(x=>x[1]),k=counts(),kn=all.filter(w=>w.s==2).length;
- const last=D.last&&D.texts.find(t=>t.id===D.last&&t.l===l),cs=D.courses.filter(c=>c.l===l),dk=dkey(),cn=coins(dk,l),g=cgoal(),due=(()=>{const q=counts('@L:'+l);return(q.n||0)+(q.l||0)+(q.r||0)})();
+function libScreen(v){ensureCourses();const l=lang();
+ const last=D.last&&D.texts.find(t=>t.id===D.last&&t.l===l),cs=D.courses.filter(c=>c.l===l),dk=dkey(),cn=coins(dk,l),g=cgoal();
  const recent=D.texts.map((t,i)=>[t,i]).filter(([t])=>t.l===l&&t!==last).slice(-12).reverse();
- v.innerHTML=`<div class="lqtop"><span class="tpill" title="Seri" onclick="tab='stats';draw()">🔥 ${streak(l)}</span><span class="tpill" title="Bilinen kelime" onclick="go('dict')">✓ ${kn.toLocaleString('tr')}</span><button class="gear" title="Ayarlar" onclick="tab='settings';draw()">⚙️</button></div>
- <div class="dgoal" onclick="tab='stats';draw()"><div class="dgt"><b>🪙 ${cn} / ${g}</b><small>bugünkü hedef</small><span>${cn>=g?'🎉 Tamam!':Math.max(0,g-cn)+' coin kaldı'}</span></div><div class="dgb"><i style="width:${Math.min(100,100*cn/g)}%"></i></div>
+ v.innerHTML=`<div class="dgoal" onclick="tab='stats';draw()"><div class="dgt"><b>🪙 ${cn} / ${g}</b><small>bugünkü hedef</small><span>${cn>=g?'🎉 Tamam!':Math.max(0,g-cn)+' coin kaldı'}</span></div><div class="dgb"><i style="width:${Math.min(100,100*cn/g)}%"></i></div>
  <div class="dgs"><span>⏱ ${fmtMin(dayVal(dk,'rt',l))}</span><span>🎧 ${fmtMin(dayVal(dk,'lt',l))}</span><span>🆕 ${dayVal(dk,'lq',l)}</span><span>🔁 ${dayVal(dk,'rev',l)}</span></div></div>
- ${due?`<button class="duebar" onclick="go('rev')"><span>🔁 <b>${due}</b> kart tekrar bekliyor</span><span>Tekrara başla ›</span></button>`:''}
  ${backupNag()}
  ${last?(()=>{const i=D.texts.indexOf(last),pg=pagesOf(last).length,cv=thumbOf(last),c=courseOf(last.c),p=Math.round(100*((last.pg||0)+1)/pg);return`<div class="sec"><h3>Kaldığın yerden devam et</h3></div><button class="hcont" onclick="openL(${i})"><div class="hcv" style="background:${grad(i)}">${cv?`<img data-img="${esc(cv)}" alt="">`:`<span>${FLAG[l]}</span>`}<span class="play">▶</span></div><div class="hci"><small>${esc(c?c.n:'')}</small><b>${esc(last.n||'Ders')}</b><div class="bar"><i style="width:${p}%"></i></div><small>Sayfa ${(last.pg||0)+1} / ${pg} · %${lessonStats(last).neu} yeni kelime</small></div></button>`})():''}
  ${libBody(l,cs)}`;fill()}

@@ -164,6 +164,7 @@
     const enCount = Object.keys(D.words || {}).filter((x) => x.startsWith('en:')).length;
     const deCount = Object.keys(D.words || {}).filter((x) => x.startsWith('de:')).length;
     const activeLangCount = l === 'de' ? deCount : enCount;
+    const knownCount = Object.entries(D.words || {}).filter(([key, word]) => key.startsWith(l + ':') && word.s == 2).length;
 
     return `
       <section class="lx-dash" aria-label="Lexora özet">
@@ -200,7 +201,7 @@
             <path d="M165 150 L232 68 L285 118 L322 80 L360 124 L360 150 Z" fill="#0f8b8d" opacity="0.16"/>
             <path d="M210 150 L278 88 L335 135 L360 112 L360 150 Z" fill="#0b1f3a" opacity="0.18"/>
           </svg>
-          <div class="lx-hero-head">Bugünkü öğrenmen</div>
+          <div class="lx-hero-head"><span>Bugünkü öğrenmen</span><button type="button" class="lx-hero-settings" aria-label="Ayarlar" onclick="go(&quot;settings&quot;)">⚙️</button></div>
           <div class="lx-hero-body">
             <div class="lx-ring-wrap">
               <svg viewBox="0 0 84 84" aria-hidden="true">
@@ -215,25 +216,15 @@
               <button type="button" class="lx-cta" onclick="${due > 0 ? "go('rev')" : "go('dict')"}">▶ Öğrenmeye devam et</button>
             </div>
           </div>
+        <div class="lx-hero-stats" role="group" aria-label="Günlük öğrenme özeti">
+          <button type="button" class="lx-hero-stat" onclick="go('stats')" aria-label="${st} günlük seri"><span>🔥</span><small>Seri</small><b>${st}</b></button>
+          <button type="button" class="lx-hero-stat" onclick="go('rev')" aria-label="Tekrar edilecek ${due} kelime"><span>🔁</span><small>Tekrar</small><b>${due}</b></button>
+          <button type="button" class="lx-hero-stat" onclick="go('dict')" aria-label="${newToday} yeni kelime"><span>⭐</span><small>Yeni</small><b>${newToday}</b></button>
+          <button type="button" class="lx-hero-stat" onclick="go('dict')" aria-label="${knownCount} bilinen kelime"><span>✓</span><small>Bilinen</small><b>${knownCount.toLocaleString('tr')}</b></button>
+        </div>
         </div>
 
-        <button type="button" class="lx-streak" onclick="go('stats')">
-          <span class="lx-streak-left"><span>🔥</span><span>${st} günlük seri</span></span>
-          <span class="lx-chev">›</span>
-        </button>
-
-        <div class="lx-kpis">
-          <button type="button" class="lx-kpi" onclick="go('rev')">
-            <span class="lx-kpi-label">📆 Tekrar edilecek</span>
-            <span class="lx-kpi-num">${due}</span>
-          </button>
-          <button type="button" class="lx-kpi" onclick="go('dict')">
-            <span class="lx-kpi-label">⭐ Yeni kelimeler</span>
-            <span class="lx-kpi-num">${newToday}</span>
-          </button>
-        </div>
-
-        ${wotdDone ? '' : `<div class="lx-wotd">
+${wotdDone ? '' : `<div class="lx-wotd">
           <button type="button" class="lx-wotd-main" onclick="lxOpenDailyWord()" aria-label="Günün kelimesini aç: ${lxEsc(wotd.word)}">
             <div class="lx-wotd-thumb">
               ${wotd.img ? `<span class="lx-wotd-letter">${lxEsc(wotd.word.slice(0, 1).toUpperCase())}</span><img data-img="${lxEsc(wotd.img)}" alt="${lxEsc(wotd.word)}" onload="this.previousElementSibling&&(this.previousElementSibling.style.display='none')">` : lxEsc(wotd.word.slice(0, 1).toUpperCase())}
