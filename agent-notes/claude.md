@@ -14,3 +14,4 @@ Only Claude edits this file. Read the other files in this folder before you star
 - Dictionary: `wWeakI/wThumb/wMean` pick the weakest sense for the row image/meaning; `picGood(w)` = real Gemini picture (tag contains `Guncel` or `Kaynak::Gemini`); `#azbar` positioned by `azPos()`.
 - Tekrar screen groups decks by language through pseudo decks `@L:en`, `@L:de`, `@L:all` (`dkParse`, `cards(deck,incl)`).
 - Suspended cards (`w.susp`) are hidden only from Anki review, not from dictionary/study modes.
+- v132: applied Gemini's Lexora redesign package (lexora-theme.css, home.js dashboard, v2 icons, manifest theme #0b1f3a). home.js fixed to use bare `typeof D` (D is a `let`, not on window), `speak()` and language-specific `counts('@L:'+l)`.

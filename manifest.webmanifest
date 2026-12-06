@@ -4,18 +4,18 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f4ef",
-  "theme_color": "#122820",
+  "background_color": "#f4f7fa",
+  "theme_color": "#0b1f3a",
   "lang": "tr",
   "icons": [
     {
-      "src": "lexora-192-v1.png",
+      "src": "lexora-192-v2.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "lexora-512-v1.png",
+      "src": "lexora-512-v2.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

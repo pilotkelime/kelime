@@ -1,5 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
- <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#214c38"/><stop offset="1" stop-color="#10251c"/></linearGradient><filter id="s" x="-.2" y="-.2" width="1.4" height="1.4"><feGaussianBlur stdDeviation="10"/></filter></defs>
- <rect width="512" height="512" rx="124" fill="url(#g)"/><circle cx="390" cy="116" r="95" fill="#c7a66c" opacity=".12" filter="url(#s)"/>
- <g fill="none" stroke="#e0c591" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"><path d="M132 105v260c0 31 20 51 51 51h190"/><path d="M204 105v233c0 20 12 32 32 32h137"/><path d="M294 168c54 8 88 50 88 104-54-8-88-46-88-104Z"/><path d="m119 139-19-31m313 309 35 17"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Lexora">
+  <defs>
+    <linearGradient id="lxBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#122E52"/>
+      <stop offset="55%" stop-color="#0B1F3A"/>
+      <stop offset="100%" stop-color="#071528"/>
+    </linearGradient>
+    <linearGradient id="lxTeal" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#35DFDC"/>
+      <stop offset="55%" stop-color="#14A3A8"/>
+      <stop offset="100%" stop-color="#0C7C86"/>
+    </linearGradient>
+    <linearGradient id="lxGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6D072"/>
+      <stop offset="55%" stop-color="#E5B04B"/>
+      <stop offset="100%" stop-color="#C88E2A"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#lxBg)"/>
+  <!-- Outer turquoise page -->
+  <path d="M98 164c0-11 9-20 20-20h10c7 0 12 5 12 12v176c0 18 14 32 32 32 32 0 62 10 88 28 5 3 2 11-4 9-36-13-78-16-122-8-20 4-36-11-36-31V164z" fill="url(#lxTeal)" opacity="0.88"/>
+  <!-- Inner bright turquoise page -->
+  <path d="M148 134c0-11 9-20 20-20h12c7 0 12 5 12 12v180c0 16 12 29 28 31 28 4 54 16 74 34 4 4 0 11-5 9-32-12-66-16-103-10-21 3-38-13-38-34V134z" fill="url(#lxTeal)"/>
+  <!-- White L-shaped main page -->
+  <path d="M206 106c0-14 14-23 26-17 20 10 34 22 34 42v124h10c48-10 98-2 138 30 6 5 2 14-6 13-48-7-96 6-138 36-8 6-19 6-27 0-12-9-23-17-37-22V106z" fill="#FFFFFF"/>
+  <!-- Gold bookmark ribbon -->
+  <path d="M342 332h52v96c0 6-7 10-12 6l-14-12-14 12c-5 4-12 0-12-6v-96z" fill="url(#lxGold)"/>
 </svg>

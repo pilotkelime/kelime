@@ -1,0 +1,477 @@
+/* Lexora Premium Visual System v131 — Navy · Teal · Warm Gold
+ * Preserves all existing JS IDs, classes, LingQ token colors, .vctl, .vside, and #azbar.
+ */
+:root {
+  color-scheme: light;
+  --bg: #f4f7fa;
+  --fg: #10243d;
+  --card: #ffffff;
+  --line: #dce6f0;
+  --ac: #0f8b8d;
+  --ac-hover: #0b7275;
+  --ac2: #e5b04b;
+  --ink: #0b1f3a;
+  --muted: #5a6f87;
+  --soft: #e9f1f7;
+  --shadow: 0 10px 28px rgba(11, 31, 58, 0.08);
+  --lx-hero-bg: linear-gradient(155deg, #e7f3f9 0%, #f5f9fc 52%, #e0eef5 100%);
+  --lx-hero-border: #d1e3ef;
+  --lx-streak-bg: linear-gradient(90deg, #fff8eb 0%, #ffffff 100%);
+  --lx-streak-border: #f2dfb8;
+  --lx-ring-track: #d7e7ee;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #081526;
+    --fg: #eaf1f8;
+    --card: #10233c;
+    --line: #1e3758;
+    --ac: #26c2c5;
+    --ac-hover: #35d6d9;
+    --ac2: #f0be5b;
+    --ink: #f0f6fc;
+    --muted: #93abc6;
+    --soft: #162e4e;
+    --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    --lx-hero-bg: linear-gradient(155deg, #0d223d 0%, #132e50 55%, #0b1c33 100%);
+    --lx-hero-border: #203d63;
+    --lx-streak-bg: linear-gradient(90deg, #1b2d42 0%, #10233c 100%);
+    --lx-streak-border: #2d435f;
+    --lx-ring-track: #1f3d5c;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #081526;
+  --fg: #eaf1f8;
+  --card: #10233c;
+  --line: #1e3758;
+  --ac: #26c2c5;
+  --ac-hover: #35d6d9;
+  --ac2: #f0be5b;
+  --ink: #f0f6fc;
+  --muted: #93abc6;
+  --soft: #162e4e;
+  --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  --lx-hero-bg: linear-gradient(155deg, #0d223d 0%, #132e50 55%, #0b1c33 100%);
+  --lx-hero-border: #203d63;
+  --lx-streak-bg: linear-gradient(90deg, #1b2d42 0%, #10233c 100%);
+  --lx-streak-border: #2d435f;
+  --lx-ring-track: #1f3d5c;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f7fa;
+  --fg: #10243d;
+  --card: #ffffff;
+  --line: #dce6f0;
+  --ac: #0f8b8d;
+  --ac-hover: #0b7275;
+  --ac2: #e5b04b;
+  --ink: #0b1f3a;
+  --muted: #5a6f87;
+  --soft: #e9f1f7;
+  --shadow: 0 10px 28px rgba(11, 31, 58, 0.08);
+  --lx-hero-bg: linear-gradient(155deg, #e7f3f9 0%, #f5f9fc 52%, #e0eef5 100%);
+  --lx-hero-border: #d1e3ef;
+  --lx-streak-bg: linear-gradient(90deg, #fff8eb 0%, #ffffff 100%);
+  --lx-streak-border: #f2dfb8;
+  --lx-ring-track: #d7e7ee;
+}
+
+/* Global polish */
+body {
+  background: var(--bg);
+  color: var(--fg);
+  overflow-x: hidden;
+}
+
+/* Bottom nav refresh */
+#nav {
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--line);
+}
+#nav button {
+  min-height: 48px;
+  color: var(--muted);
+  transition: color 0.18s ease, transform 0.14s ease;
+}
+#nav button.on {
+  color: var(--ac);
+}
+#nav button.on .nav-icon {
+  stroke: var(--ac);
+}
+
+/* Lexora Dashboard Container */
+.lx-dash {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.lx-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 2px 4px;
+}
+.lx-brand-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.lx-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(11, 31, 58, 0.18);
+  border: 1.5px solid var(--line);
+}
+.lx-avatar img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.lx-greet-wrap {
+  min-width: 0;
+}
+.lx-greet {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lx-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+  letter-spacing: 0.02em;
+}
+.lx-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lx-icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: 0 2px 8px rgba(11, 31, 58, 0.05);
+}
+
+/* Hero Card */
+.lx-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 18px;
+  background: var(--lx-hero-bg);
+  border: 1px solid var(--lx-hero-border);
+  box-shadow: var(--shadow);
+}
+.lx-hero-scenery {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.55;
+}
+.lx-hero-head {
+  position: relative;
+  z-index: 1;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+.lx-hero-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.lx-ring-wrap {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+}
+.lx-ring-wrap svg {
+  width: 84px;
+  height: 84px;
+  transform: rotate(-90deg);
+}
+.lx-ring-track {
+  fill: none;
+  stroke: var(--lx-ring-track);
+  stroke-width: 8;
+}
+.lx-ring-fill {
+  fill: none;
+  stroke: var(--ac);
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.5s ease;
+}
+.lx-ring-val {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.lx-hero-info {
+  flex: 1;
+  min-width: 0;
+}
+.lx-hero-count {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.lx-hero-meta {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: 2px 0 11px;
+}
+.lx-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--ac);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(15, 139, 141, 0.28);
+}
+
+/* Streak Strip */
+.lx-streak {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: var(--lx-streak-bg);
+  border: 1px solid var(--lx-streak-border);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  color: var(--ink);
+}
+.lx-streak-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.lx-chev {
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* Two KPI Cards */
+.lx-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.lx-kpi {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px 15px;
+  box-shadow: var(--shadow);
+  text-align: left;
+  cursor: pointer;
+  min-height: 88px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.lx-kpi-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.lx-kpi-num {
+  font-size: 27px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.1;
+  margin-top: 6px;
+}
+
+/* Languages Section */
+.lx-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 2px 0;
+}
+.lx-sec-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.lx-sec-link {
+  border: 0;
+  background: transparent;
+  color: var(--ac);
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0 4px;
+  cursor: pointer;
+}
+.lx-lang-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lx-lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 54px;
+  padding: 10px 15px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  color: var(--ink);
+}
+.lx-lang-row.active {
+  border-color: var(--ac);
+  background: color-mix(in srgb, var(--ac) 7%, var(--card));
+}
+.lx-lang-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.lx-lang-badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* Today's Word Card */
+.lx-wotd {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px;
+  border-radius: 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.lx-wotd-thumb {
+  width: 66px;
+  height: 66px;
+  border-radius: 14px;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0b1f3a, #0f8b8d);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 26px;
+  font-weight: 800;
+}
+.lx-wotd-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.lx-wotd-body {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+.lx-wotd-kicker {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ac);
+}
+.lx-wotd-word {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lx-wotd-mean {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
+}
+.lx-tts-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
