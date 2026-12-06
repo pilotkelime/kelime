@@ -1256,3 +1256,25 @@ body.vlmode #txt .ss{scroll-margin-top:16vh}
 /* v166 (Claude): course lesson groups */
 .lgrid.cur .lrow2{border:1.5px solid var(--ac,#19b6b0)}
 .dnl{margin:10px 0}.dnl summary{cursor:pointer;font-weight:700;padding:10px 4px;list-style:none}.dnl summary::-webkit-details-marker{display:none}.dnl[open] summary{opacity:.8}
+
+/* v170: fixed video with an independently scrolling transcript and softened controls. */
+body.vlscrollmode{height:100dvh;overflow:hidden}
+body.vlscrollmode main{height:100dvh;min-height:0;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;padding:0 12px}
+body.vlscrollmode #v{height:100%;min-height:0;flex:1;display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+body.vlscrollmode #v .vlhead{position:relative;top:auto;flex:0 0 auto;margin:0 -12px 8px;padding-top:8px}
+body.vlscrollmode #v .vlscroll-content{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 0 calc(112px + env(safe-area-inset-bottom))}
+body.vlscrollmode #v .vlscroll-content .vls{min-height:0}
+body.vlmode .vctl{bottom:calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 76%,transparent)!important;color:var(--fg);border:1px solid color-mix(in srgb,var(--fg) 13%,transparent);backdrop-filter:blur(18px) saturate(145%);-webkit-backdrop-filter:blur(18px) saturate(145%);box-shadow:0 10px 32px #0004}
+body.vlmode .vctl .vpl{background:color-mix(in srgb,var(--fg) 12%,transparent)!important;color:var(--ac);border:1px solid color-mix(in srgb,var(--fg) 15%,transparent);box-shadow:0 3px 12px #0002}
+.vctl .vpl svg{width:23px;height:23px;display:block}.vside .vpl svg{width:19px;height:19px;display:block}
+.vl-rewind svg{width:40px;height:34px;display:block}.vctl .vl-rewind{min-width:46px!important;height:42px;padding:3px!important;background:transparent!important;color:var(--fg);border-radius:12px!important}
+.vside .vl-rewind{min-width:38px!important;width:38px!important;height:38px!important;background:#071628b8!important}
+.vl-speed-menu{position:fixed;z-index:40;display:flex;flex-direction:column;gap:2px;min-width:104px;max-height:72dvh;overflow:auto;padding:7px;border:1px solid color-mix(in srgb,var(--fg) 14%,transparent);border-radius:15px;background:color-mix(in srgb,var(--card) 90%,transparent);color:var(--fg);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);box-shadow:0 12px 34px #0005}
+.vl-speed-menu small{padding:5px 8px;color:var(--muted);font-size:10px;font-weight:750;letter-spacing:.06em}
+.vl-speed-menu button{display:flex;align-items:center;justify-content:center;min-height:38px;margin:0;border:0;border-radius:10px;background:transparent;color:var(--fg);font-size:15px;font-weight:700}
+.vl-speed-menu button.on{background:color-mix(in srgb,var(--ac) 20%,transparent);color:var(--ac)}
+.vctl .vcl{width:44px;height:44px;padding:0!important;border:1px solid #ffffff28!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;display:flex;align-items:center;justify-content:center}
+.ai-orb{position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 30% 24%,#fff 0 3%,#b8f5ff 6%,#72c9ff 22%,#7779ff 49%,#6746d8 72%,#213477 100%);box-shadow:inset -3px -4px 8px #1116,inset 2px 2px 6px #fff9,0 0 12px #7c6bff88}
+.ai-orb:after{content:"";position:absolute;inset:4px;border:1px solid #ffffff65;border-radius:50%;transform:rotate(-25deg) scaleX(.68)}
+.ai-orb svg{width:22px;height:22px;fill:#fff;stroke:#fff;stroke-width:1.5;filter:drop-shadow(0 1px 2px #234)}
+@media(max-width:420px){.vctl{left:8px;right:8px;padding-inline:8px;gap:2px}.vctl button{padding-inline:6px}.vctl .vpl{width:46px;height:46px}.vctl .vcl{width:40px;height:40px}.ai-orb{width:33px;height:33px}}
