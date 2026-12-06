@@ -38,3 +38,5 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v164 (Claude): lesson tags (t.tg), lesson order (t.so, course.sort), course order (c.ord), tag tab, manual up/down; pack lessons accept tags/by/lvl/done; sync union prefers newer .mt.
 
 - v165 (Claude): dedupeLib() in ensureCourses merges same-name courses and same-name lessons (lowest id wins, keeps done/progress); tombstones D.gone synced (union) so deletions/dedupes do not come back from the other device.
+
+- v166 (Claude): course screen default = auto: natural number order, "Kaldığın ders" on top, then "Sıradakiler", finished lessons collapsed at bottom. Sort menu has Otomatik option; manual edit freezes current order first.

@@ -1227,3 +1227,7 @@ body.vlmode #txt .ss{scroll-margin-top:16vh}
 .lbt{display:flex;gap:4px;align-items:center;margin-left:auto}.lbt button{min-height:34px;min-width:34px;padding:0 8px;margin:0;border-radius:10px;font-size:14px}
 .chips2.wrap{flex-wrap:wrap;overflow:visible}
 #sh2 #tgin{width:100%;margin:8px 0}
+
+/* v166 (Claude): course lesson groups */
+.lgrid.cur .lrow2{border:1.5px solid var(--ac,#19b6b0)}
+.dnl{margin:10px 0}.dnl summary{cursor:pointer;font-weight:700;padding:10px 4px;list-style:none}.dnl summary::-webkit-details-marker{display:none}.dnl[open] summary{opacity:.8}
