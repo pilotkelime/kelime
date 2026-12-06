@@ -159,9 +159,10 @@ function revScreen(){const v=$('#v');document.body.classList.remove('reviewing')
  <button onclick="saveConf()">Kaydet</button></details>`}
 function saveConf(){const c=conf(),num=(id,d)=>{const x=+$('#'+id).value;return x>0?x:d},steps=id=>$('#'+id).value.split(/[\s,]+/).map(Number).filter(x=>x>0);
  c.new.perDay=num('c1',20);c.rev.perDay=num('c2',200);c.new.delays=steps('c3');c.new.ints=[num('c4',1),num('c5',4),0];c.lapse.delays=steps('c6');c.new.initialFactor=num('c7',250)*10;c.fsrs=$('#c8').checked;c.autoSound=$('#c10').checked;c.ttsFront=$('#c11').checked;c.ttsBack=$('#c12').checked;c.dr=Math.min(.97,Math.max(.7,num('c9',90)/100));save();revScreen()}
+function revOne(key){if(!D.words[key])return false;rv={deck:'@L:'+key.split(':')[0],ans:false,undo:null,only:key};document.body.classList.add('reviewing');revShow();return true}
 function startRev(d){rv={deck:decodeURIComponent(d),ans:false,undo:null};document.body.classList.add('reviewing');revShow()}
-function revShow(){const v=$('#v'),k=counts(rv.deck),cur=nextCard(rv.deck);
- const top=`<div class="rtop"><button onclick="revScreen()">←</button><span class="rdn">${esc(dkLabel(rv.deck))}</span><b class="cn">${k.n}</b><b class="cl">${k.l}</b><b class="cr">${k.r}</b>${rv.undo?'<button title="Geri al" onclick="revUndo()">↶</button>':''}${cur?'<button title="Düzenle" onclick="openEditor(rv.k,()=>revShow())">✏️</button><button title="Seslendir" onclick="replay()">🔊</button><button title="Diğer" onclick="revMenu()">⋯</button>':''}</div>`;
+function revShow(){const v=$('#v'),k=counts(rv.deck),cur=rv.only?[rv.only,D.words[rv.only],sc(D.words[rv.only])]:nextCard(rv.deck);
+ const top=`<div class="rtop"><button onclick="${rv.only?"go('lib')":'revScreen()'}">←</button><span class="rdn">${rv.only?'Günün kelimesi':esc(dkLabel(rv.deck))}</span><b class="cn">${k.n}</b><b class="cl">${k.l}</b><b class="cr">${k.r}</b>${rv.undo?'<button title="Geri al" onclick="revUndo()">↶</button>':''}${cur?'<button title="Düzenle" onclick="openEditor(rv.k,()=>revShow())">✏️</button><button title="Seslendir" onclick="replay()">🔊</button><button title="Diğer" onclick="revMenu()">⋯</button>':''}</div>`;
  if(!cur){const at=nextLearnAt(rv.deck);v.innerHTML=`<div class="rev">${top}<div class="rdone"><h2>🎉 Tebrikler!</h2><p>Bu deste için şimdilik bitti.${at?'<br>Sonraki öğrenme kartı '+new Date(at).toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'})+' sularında.':''}</p>${rv.undo?'<button onclick="revUndo()">↶ Geri al</button>':''}<button onclick="revScreen()">Destelere dön</button></div></div>`;return}
  rv.k=cur[0];const w=cur[1],s=cur[2],now=Date.now();
  const fl=w.flag?`<div class="flagbar" style="background:${FLAGS[w.flag][1]}"></div>`:'',mk=/(^|\s)marked(\s|$)/.test(w.tags||'')?'<span class="mark">⭐</span>':'';
@@ -178,6 +179,7 @@ function snap(){const k=rv.k;rv.undo={k,w:JSON.parse(JSON.stringify(D.words[k]))
 function answer(e){const w=D.words[rv.k],s=sc(w),t=today();logAct('rev');snap();if(s.t===0)t.n++;else if(s.t===2)t.r++;
  w.sc=nextSc(s,e,Date.now(),true);w.due=w.sc.due;syncLv(w);D.revlog=D.revlog||[];D.revlog.push({t:Date.now(),k:rv.k,e,ty:s.t,iv:s.t===2?s.ivl:0,ni:w.sc.t===2?w.sc.ivl:0,ms:Math.min(60000,Date.now()-(rv.shown||Date.now()))});if(D.revlog.length>100000)D.revlog.splice(0,D.revlog.length-100000);
  if(e===1&&s.t===2){const lf=conf().lapse.leechFails||8,n=w.sc.lapses;if(n>=lf&&(n-lf)%Math.max(1,Math.ceil(lf/2))===0){addTag(w,'leech');if(conf().lapse.leechAction===0){w.susp=true;toast('⚠️ Sülük kart askıya alındı: '+n+' kez unuttun')}else toast('⚠️ Sülük kart: "'+w.w+'" '+n+' kez unutuldu. Kartı düzenlemeyi düşün.')}}
+ if(rv.only){const ws=D.words[rv.k]?D.words[rv.k].w:'';save();toast('✅ '+ws+' · '+['','Tekrar','Zor','İyi','Kolay'][e]);go('lib');return}
  rv.ans=false;save();revShow()}
 function addTag(w,t){const s=new Set((w.tags||'').split(/\s+/).filter(Boolean));s.add(t);w.tags=[...s].join(' ')}
 function togTag(w,t){const s=new Set((w.tags||'').split(/\s+/).filter(Boolean));s.has(t)?s.delete(t):s.add(t);w.tags=[...s].join(' ')}

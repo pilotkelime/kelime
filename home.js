@@ -52,6 +52,7 @@
   window.lxOpenDailyWord = function lxOpenDailyWord() {
     const w = window.__lxWotd;
     if (!w) { if (typeof go === 'function') go('dict'); return; }
+    if (w.key && typeof revOne === 'function' && revOne(w.key)) return;
     const modal = document.createElement('div');
     modal.className = 'lx-anki-modal';
     modal.setAttribute('role', 'dialog');
