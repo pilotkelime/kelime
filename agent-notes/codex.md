@@ -7,6 +7,7 @@ Only ChatGPT/Codex edits this file. Read the other files in this folder before y
 
 
 ## Last releases
+- v183: Render Anki review cards with the active Lexora theme colors instead of a white iframe page. No data migration.
 - v182: Move the dictionary label into the brand tagline and add a LingQ-style estimated vocabulary level badge to the home dashboard. No data migration.
 - v181: Remove the duplicate dictionary language buttons; use the header EN/DE switch as the single language selector. Keep the Lexora · Kelime Atölyesi brand line. No data migration.
 - v180: Auto-generate topic cover art for new lessons, add a home ChatGPT shortcut, and restore previous app screens with browser/phone back. No data migration.
