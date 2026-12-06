@@ -130,7 +130,7 @@ textarea.mean{font-size:20px;line-height:1.35;resize:none;overflow:hidden;min-he
 <nav class="row" id="nav"></nav><div id="v"><div class="box" style="text-align:center;margin-top:30vh">⏳ Kelime deposu yükleniyor…</div></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
-<script>const APPV=85</script>
+<script>const APPV=86</script>
 <script src="anki.js"></script>
 <script src="lingq.js"></script>
 <script src="backup.js"></script>
@@ -261,14 +261,22 @@ const MIME={mp3:'audio/mpeg',ogg:'audio/ogg',oga:'audio/ogg',wav:'audio/wav',m4a
 function busyBox(title,msg){let b=document.getElementById('busy');if(b)b.remove();b=document.createElement('div');b.id='busy';b.className='busy';b.innerHTML=`<div class="bx"><h3>${esc(title)}</h3><div class="sp"></div><div class="pb"><i></i></div><div class="bt" id="busyt">${esc(msg||'')}</div><small class="sub">Lütfen bekle, uygulamayı kapatma…</small></div>`;document.body.append(b);return b.querySelector('#busyt')}
 function busyPct(p){const i=document.querySelector('#busy .pb i');if(i)i.style.width=Math.round(Math.min(1,Math.max(0,p))*100)+'%'}
 function busyDone(title,html,err){const b=document.getElementById('busy');if(!b){toast(title);return}busyPct(1);b.querySelector('.bx').innerHTML=`<h3>${title}</h3><div class="bt">${html||''}</div><button onclick="document.getElementById('busy').remove()">Tamam</button>`;if(!err&&navigator.vibrate)try{navigator.vibrate(60)}catch(e){}}
+// Destenin dilini kendisi bulur (Almanca derste İngilizce deste seçilse bile İngilizce sözlüğe gider)
+function apkgLang(rows,meta){const dn=Object.values(meta||{}).map(x=>x.deck||'').join(' ');let de=0,en=0;
+ de+=(dn.match(/alman|deutsch|german/gi)||[]).length*50;en+=(dn.match(/ingiliz|english|ielts|toefl|yds/gi)||[]).length*50;
+ const tx=rows.slice(0,400).map(r=>String(r[2]).replace(/<[^>]+>/g,' ')).join(' ');
+ de+=(tx.match(/\b(der|die|das|den|dem|und|ist|nicht|ich|ein|eine|einen|mit|sich|auf|wir|sie|es|zu|für)\b/gi)||[]).length+(tx.match(/ß/g)||[]).length*3;
+ en+=(tx.match(/\b(the|and|is|are|was|of|to|you|with|this|that|it|for|they|have)\b/gi)||[]).length;
+ return de+en<3?null:de>en*1.3?'de':en>de*1.3?'en':null}
 async function apkg(el){const fs=[...(el.files||[])];el.value='';if(!fs.length)return;if(fs.length===1)return apkg1(fs[0]);
- const T={add:0,upd:0,same:0,stored:0,bad:[]};for(let i=0;i<fs.length;i++){const r=await apkg1(fs[i],{i,n:fs.length});if(r.err)T.bad.push(esc(fs[i].name)+': '+r.err);else for(const x of['add','upd','same','stored'])T[x]+=r[x]}
- tab='dict';draw();busyDone(T.bad.length===fs.length?'❌ Yüklenemedi':'✅ '+(fs.length-T.bad.length)+' dosya yüklendi',`✅ ${T.add} yeni kart eklendi · 🖼 ${T.upd} kartın resmi güncellendi · ${T.same} kart zaten aynıydı (dokunulmadı) · ${T.stored} medya dosyası.<br><small>Depodaki kartların seviyesi, tekrar takvimi, anlamları ve cümleleri korundu; yalnız resimler eklendi.</small>`+(T.bad.length?`<br><br>⚠️ Yüklenemeyen ${T.bad.length} dosya:<br><small>${T.bad.join('<br>')}</small>`:'')+(T.upd?`<br><button class="brb" style="margin-top:10px" onclick="showUpd()">🖼 Güncellenen ${T.upd} kartı göster</button>`:''),T.bad.length===fs.length)}
-async function apkg1(f,mu){const l=$('#l').value,m=busyBox('📦 '+(mu?`${mu.i+1}/${mu.n} · `:'')+f.name,'Dosya açılıyor…');if(mu)busyPct(mu.i/mu.n);
+ const T={add:0,upd:0,same:0,stored:0,bad:[],ls:new Set()};for(let i=0;i<fs.length;i++){const r=await apkg1(fs[i],{i,n:fs.length});if(r.err)T.bad.push(esc(fs[i].name)+': '+r.err);else{for(const x of['add','upd','same','stored'])T[x]+=r[x];T.ls.add(r.l)}}
+ if(T.ls.size===1)D.lang=[...T.ls][0];tab='dict';draw();busyDone(T.bad.length===fs.length?'❌ Yüklenemedi':'✅ '+(fs.length-T.bad.length)+' dosya yüklendi',`${[...T.ls].map(x=>FLAG[x]+' '+LNAME[x]).join(' + ')} sözlüğüne yüklendi.<br>✅ ${T.add} yeni kart eklendi · 🖼 ${T.upd} kartın resmi güncellendi · ${T.same} kart zaten aynıydı (dokunulmadı) · ${T.stored} medya dosyası.<br><small>Depodaki kartların seviyesi, tekrar takvimi, anlamları ve cümleleri korundu; yalnız resimler eklendi.</small>`+(T.bad.length?`<br><br>⚠️ Yüklenemeyen ${T.bad.length} dosya:<br><small>${T.bad.join('<br>')}</small>`:'')+(T.upd?`<br><button class="brb" style="margin-top:10px" onclick="showUpd()">🖼 Güncellenen ${T.upd} kartı göster</button>`:''),T.bad.length===fs.length)}
+async function apkg1(f,mu){let l=$('#l').value;const m=busyBox('📦 '+(mu?`${mu.i+1}/${mu.n} · `:'')+f.name,'Dosya açılıyor…');if(mu)busyPct(mu.i/mu.n);
 try{const z=await JSZip.loadAsync(f);
 const newFmt=!!z.file('collection.anki21b');const c=z.file('collection.anki21b')||z.file('collection.anki21')||z.file('collection.anki2');if(!c)throw new Error('Deste bulunamadı.');
 m.textContent=newFmt?'Yeni Anki biçimi açılıyor…':'Kartlar okunuyor…';const SQL=await initSqlJs();let db=new SQL.Database(newFmt?await unz(await c.async('uint8array')):await c.async('uint8array'));if(newFmt)db=v18Fix(SQL,db);
 const meta=ankiMeta(db,l),q0=db.exec('select n.id,n.mid,n.flds,min(c.due),min(c.type) from notes n join cards c on c.nid=n.id group by n.id order by min(c.type)>0 desc, min(c.due), n.id')[0],rows=q0?q0.values:[];db.close();
+const dl=apkgLang(rows,meta);if(dl)l=dl;
 const map=await apkgMedia(z),rev={};for(const i in map)rev[map[i]]=i;
 const T0=Date.now(),keys=[],ex=[],deckOf={};let batch=[],stored=0,cover='',warn=false,upd=0,same=0;
 const flushImgs=async()=>{if(!batch.length)return;try{await putImgs(batch)}catch(x){warn=true}stored+=batch.length;batch=[]};
@@ -290,7 +298,7 @@ const mkl=$('#mkl')&&$('#mkl').checked;let cid=null;if(mkl){const cs=$('#cs');ci
 const CH=keys.length>150?100:keys.length,tag='apkg:'+name;D.texts=D.texts.filter(t=>!(t.src===tag&&t.c===cid));
 for(let i=0;i<keys.length;i+=CH){const ks=keys.slice(i,i+CH),cv=ks.map(k=>D.words[k].img).find(Boolean)||'';D.texts.push({id:uid('t'),l,c:cid,src:tag,n:keys.length>CH?`${name} · ${i+1}–${i+ks.length}`:name,t:ex.slice(i,i+CH).join('\n'),keys:ks,cover:cv})}
 const cc=courseOf(cid);if(cc&&cover&&!cc.cover)cc.cover=cover}lemmaIdx=null;save();
-try{linkForms()}catch(e){}if(mu)return{add:keys.length-upd-same,upd,same,stored};m.innerHTML=`✅ ${keys.length-upd-same} yeni kart eklendi · 🖼 ${upd} kartın resmi güncellendi · ${same} kart zaten aynıydı (dokunulmadı) · ${stored} medya dosyası.<br><small>Depodaki kartların seviyesi, tekrar takvimi, anlamları ve cümleleri korundu; yalnız resimler eklendi.</small>`;const sum=m.innerHTML;if(cid)openC(cid);else{tab='dict';draw()}busyDone('✅ Yükleme başarılı',sum+(upd?`<br><button class="brb" style="margin-top:10px" onclick="showUpd()">🖼 Güncellenen ${upd} kartı göster</button>`:''))
+try{linkForms()}catch(e){}if(mu)return{add:keys.length-upd-same,upd,same,stored,l};m.innerHTML=`${FLAG[l]} <b>${LNAME[l]} sözlüğüne</b> yüklendi.<br>✅ ${keys.length-upd-same} yeni kart eklendi · 🖼 ${upd} kartın resmi güncellendi · ${same} kart zaten aynıydı (dokunulmadı) · ${stored} medya dosyası.<br><small>Depodaki kartların seviyesi, tekrar takvimi, anlamları ve cümleleri korundu; yalnız resimler eklendi.</small>`;const sum=m.innerHTML;if(cid)openC(cid);else{D.lang=l;tab='dict';draw()}busyDone('✅ Yükleme başarılı',sum+(upd?`<br><button class="brb" style="margin-top:10px" onclick="showUpd()">🖼 Güncellenen ${upd} kartı göster</button>`:''))
 if(warn)$('#v').insertAdjacentHTML('afterbegin','<div class="box">Bazı resimler kaydedilemedi (telefonda yer az olabilir).</div>')
 }catch(e){const em=String(e&&e.message||e);if(mu)return{err:/central directory|zip/i.test(em)?'.apkg değil ya da bozuk':esc(em)};busyDone('❌ Yüklenemedi',/central directory|zip/i.test(em)?'Bu dosya bir Anki destesi (.apkg) değil ya da bozuk. AnkiDroid/Anki\'de "Dışa aktar → Anki Deste Paketi (.apkg)" ile alınmış dosyayı seç.':esc(em),true)}}
 let yp=null,yti=null;
