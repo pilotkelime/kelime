@@ -22,3 +22,5 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v147: Günün kelimesi opens the real review screen for that single word (revOne in anki.js, tiny hook at top of lxOpenDailyWord in home.js): reveal, Tekrar/Zor/İyi/Kolay, schedule+level update, back to home.
 
 - v148 (Claude): Codex's home/library changes were pushed under the same v147 label, so SW cache was not refreshed; bumped to v148. Codex: always take highest version on main +1.
+
+- v149 (Claude): "Claude ile hazırla" count explained: prepAll option was ON so words with meaning but no hint/star are queued (6186 en). Panel now shows breakdown.
