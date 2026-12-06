@@ -1,12 +1,13 @@
 // İstatistikler (LingQ gibi): günlük coin, okuma/dinleme süresi, seri, son 14 gün grafikleri.
 const dkey=(t)=>{const d=t?new Date(t):new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function statsLang(){try{return typeof lang==='function'?lang():(typeof D!=='undefined'&&D.lang)||'en'}catch(_){return'en'}}
 function goal(){return D.goal||20}
 function cgoal(){return D.cgoal||50}
 // Coin kuralları: her biri bir satır, ekranda da aynen gösterilir
 const COIN=[['lq',1,'yeni kelime (LingQ)','🆕'],['up',1,'seviye atlatma','⬆️'],['kn',1,'biliniyor oldu','✅'],['rev',0.2,'Anki tekrarı (5 tekrar = 1)','🔁'],['rd',0.01,'okunan kelime (100 = 1)','📖'],['lt',1/60,'dinleme dakikası','🎧'],['rt',0.5/60,'okuma dakikası (2 dk = 1)','⏱']];
 function dayVal(k,kind,l){const e=(D.log||{})[k]||{};return e[kind+'_'+l]||0}
 function coins(k,l){return Math.floor(COIN.reduce((a,[f,c])=>a+dayVal(k,f,l)*c,0))}
-function logAct(kind,n,l0){if(n===0)return;n=n||1;D.log=D.log||{};const k=dkey(),l=l0||(lang?lang():'en'),e=D.log[k]=D.log[k]||{};const c0=coins(k,l);
+function logAct(kind,n,l0){if(n===0)return;n=n||1;D.log=D.log||{};const k=dkey(),l=l0||statsLang(),e=D.log[k]=D.log[k]||{};const c0=coins(k,l);
  e[kind+'_'+l]=(e[kind+'_'+l]||0)+n;const c1=coins(k,l);if(c1>c0){coinPop(c1-c0);if(c0<cgoal()&&c1>=cgoal())setTimeout(()=>toast('🎯 Günlük coin hedefi tamam! 🔥 '+streak(l)+' gün seri'),400)}}
 function coinPop(n){try{const d=document.createElement('div');d.className='cpop';d.textContent='+'+n+' 🪙';document.body.append(d);setTimeout(()=>d.remove(),1300)}catch(e){}}
 function streak(l){let n=0;const d=new Date();if(coins(dkey(d),l)<cgoal())d.setDate(d.getDate()-1);
@@ -19,7 +20,7 @@ let lastAct=Date.now(),tickN=0;['pointerdown','touchstart','scroll','keydown','w
 let ypLast=-1;
 function playing(){try{if(typeof yp!=='undefined'&&yp&&yp.getPlayerState&&yp.getPlayerState()===1){const ct=yp.getCurrentTime()||0,adv=ypLast>=0&&ct-ypLast>1&&ct-ypLast<30;ypLast=ct;if(adv)return true;return false}else ypLast=-1}catch(e){}
  try{if([...document.querySelectorAll('video,audio')].some(m=>!m.paused&&!m.ended))return true}catch(e){}try{if(speechSynthesis.speaking&&['lesson','vlesson'].includes(tab))return true}catch(e){}return false}
-function tickLang(){try{if(['lesson','vlesson'].includes(tab)&&typeof cur!=='undefined'&&D.texts[cur])return D.texts[cur].l;if(tab==='rev'&&rv&&rv.k&&D.words[rv.k])return rv.k.slice(0,2)}catch(e){}return lang()}
+function tickLang(){try{if(['lesson','vlesson'].includes(tab)&&typeof cur!=='undefined'&&D.texts[cur])return D.texts[cur].l;if(tab==='rev'&&rv&&rv.k&&D.words[rv.k])return rv.k.slice(0,2)}catch(e){}return statsLang()}
 setInterval(()=>{if(!window.booted||!D||!D.words)return;const vis=document.visibilityState==='visible',act=vis&&Date.now()-lastAct<60000,l=tickLang();let hit=false;
  if(playing()){lastPlayAt=Date.now();if(vis){logAct('lt',5,l);hit=true}}
  else if(act&&['lesson','vlesson'].includes(tab)){logAct('rt',5,l);hit=true}
@@ -53,9 +54,9 @@ addEventListener('visibilitychange',()=>{const now=Date.now();
   extListenEnd()}});
 setTimeout(()=>{if(document.visibilityState==='visible')extListenEnd()},4000);
 
-function heroStats(){const l=lang(),t=coins(dkey(),l),g=cgoal(),p=Math.min(100,Math.round(100*t/g));
+function heroStats(){const l=statsLang(),t=coins(dkey(),l),g=cgoal(),p=Math.min(100,Math.round(100*t/g));
  return`<div class="goalrow" onclick="tab='stats';draw()"><div class="ring" style="--p:${p}"><span>${t}</span></div><div><b>🪙 ${t}/${g} coin · 🔥 ${streak(l)} gün seri</b><small>⏱ ${fmtMin(dayVal(dkey(),'rt',l))} okuma · 🎧 ${fmtMin(dayVal(dkey(),'lt',l))} dinleme · istatistikler için dokun</small></div></div>`}
-function statsScreen(v){const l=lang(),all=Object.entries(D.words).filter(([k])=>k.startsWith(l+':')).map(x=>x[1]),lv=[1,2,3,4].map(n=>all.filter(w=>w.s==1&&!w.of&&(w.lv||1)==n).length);
+function statsScreen(v){const l=statsLang(),all=Object.entries(D.words).filter(([k])=>k.startsWith(l+':')).map(x=>x[1]),lv=[1,2,3,4].map(n=>all.filter(w=>w.s==1&&!w.of&&(w.lv||1)==n).length);
  const N=D.sdays||14,days=[...Array(N)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(N-1)+i);return d}),F=['lq','kn','up','rev','rd','rt','lt','lx','at'],
   rows=days.map(d=>{const k=dkey(d),r={d,k,c:coins(k,l)};F.forEach(f=>r[f]=dayVal(k,f,l));return r}),td=rows[N-1],sum=f=>rows.reduce((a,r)=>a+r[f],0);
  const mx=Math.max(cgoal(),...rows.map(r=>r.c),1),mt=Math.max(...rows.map(r=>Math.max(r.rt,r.lt)),600),
