@@ -1,5 +1,8 @@
 // LingQ tarzı kelime kartı: 1–5 seviye, ücretsiz sözlük ve çeviri, sözlük bağlantıları.
-function wcls(k){let w=D.words[k]||D.words[nkey(k)];if(!w)return's0';if(w.s!=3)w=lvW(w);return w.s==1?'s1 l'+(w.lv||1):'s'+w.s}
+// Depoda olmayan çekimli biçim (talkers, meetings…) kökü depodaysa kökün rengini alır (noktalı alt çizgi = türev, kökten geliyor)
+let infC=new Map(),infV=-1;const INF_NO=new Set('news means glasses goods customs manners arms works spirits savings species series physics politics economics mathematics thanks clothes premises quarters headquarters remains surroundings lodgings outskirts belongings riches odds'.split(' '));
+function inferRoot(k){if(infV!==DV){infC=new Map();infV=DV}if(infC.has(k))return infC.get(k);let r=null;try{const l=k.slice(0,2),t=k.slice(3);if(t.length>=4&&!/\s/.test(t)){const lk=findLemma(l,t);const b=lk&&lk!==k&&D.words[lk];if(b&&!b.of&&(b.s==1||b.s==2)&&lk.slice(3).length>=4&&!INF_NO.has(t))r=b}}catch(e){}infC.set(k,r);return r}
+function wcls(k){let w=D.words[k]||D.words[nkey(k)];if(!w){const r=inferRoot(k);return r?(r.s==2?'s2':'s1 l'+(r.lv||1))+' inf':'s0'}if(w.s!=3)w=lvW(w);return w.s==1?'s1 l'+(w.lv||1):'s'+w.s}
 function pickVoice(lg){try{const vs=speechSynthesis.getVoices(),p=lg.toLowerCase();return vs.find(v=>v.lang.replace('_','-').toLowerCase()===p&&v.localService)||vs.find(v=>v.lang.replace('_','-').toLowerCase()===p)||vs.find(v=>v.lang.toLowerCase().startsWith(p.slice(0,2)))}catch(e){return null}}
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
 // Android Chrome: cancel() hemen ardından speak() gelirse yeni okuma yutulabiliyor; bu yüzden kısa bekleme var.
