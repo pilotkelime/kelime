@@ -3,9 +3,10 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- v154: Correct the home header to horizontal layout: full-width greeting above a large left logo and motto, with language/theme controls aligned on the same row.
+- v155: Left-aligned large Lexora mark with stacked motto; right-hand greeting scrolls right-to-left above language/theme/settings controls.
 
 ## Last releases
+- v155 (in progress): Horizontal left-brand/right-greeting-and-controls home header.
 - v154 (in progress): Horizontal home header with readable greeting and large left logo.
 - v153 (in progress): Home header cleanup and once-per-local-day Word of the Day review behavior.
 - v151 (in progress): Compact home header and reduced dashboard height while keeping the greeting prominent.
