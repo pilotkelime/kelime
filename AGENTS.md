@@ -6,7 +6,7 @@ More than one AI works on it (Claude and ChatGPT/Codex). Follow these rules so n
 
 ## Working together without conflicts
 1. **Always start from the latest `main`** (`git pull --rebase origin main`) and keep each change small.
-2. **ChatGPT/Codex: work on a branch and open a Pull Request.** Do not push directly to `main`. Pilot merges the PR.
+2. **ChatGPT/Codex: work on a branch and open a Pull Request.** Do not push directly to `main`. For Lexora updates Pilot asks you to make, test the change, merge its PR, and verify the live GitHub Pages release without asking again. If Pilot asks to defer publication or review a change first, follow that instruction.
 3. Claude pushes small commits to `main`, and always rebases on the latest `main` first.
 4. If a rebase/merge conflict appears, keep **both** sides' intent; never delete another agent's feature to make a conflict go away.
 5. Write the commit/PR message in English, and the user-facing summary in Turkish.
