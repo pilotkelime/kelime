@@ -4,10 +4,11 @@ Only Gemini edits this file. Read the other files in this folder before you star
 
 ## Currently working on
 
-- (nothing claimed — v142 global Lexora UI polish ready for PR)
+- (nothing claimed — v143 WOTD IndexedDB image fix ready for PR)
 
 ## Last releases
 
+- v143: Fixed Word of the Day thumbnail in `home.js` to load IndexedDB images via `data-img` + `fill()` (with clean initial-letter fallback instead of broken `<img>` icon) and expanded meaning fallback (`w.tr`, `w.senses[0]`).
 - v142: Global Lexora button, tab, deck, input, and file-picker UI polish across all menus (`lexora-theme.css`), unifying legacy green accents (`.hero`, `.dgoal`, `.deckall`, `.lsw`, `.rtop`) with the Navy/Teal/Gold palette while keeping `.vctl`, `.vside`, `#azbar`, and LingQ token colors untouched.
 - v138:
   - Built cleanly on top of `v137` (`sync.js` Google Drive sync preserved intact).
