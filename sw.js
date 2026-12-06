@@ -1,4 +1,4 @@
-const C='kelime-v133',CORE=['./','index.html','lexora-theme.css','home.js','anki.js','lingq.js','backup.js','library.js','lemma.js','importer.js','stats.js','editor.js','browser.js','ankistats.js','exporter.js','study.js','lingqcsv.js','ai.js','quiz.js','test.js','manifest.webmanifest','lexora-192-v2.png','lexora-512-v2.png','lexora-icon.svg'];
+const C='kelime-v134',CORE=['./','index.html','lexora-theme.css','home.js','anki.js','lingq.js','backup.js','library.js','lemma.js','importer.js','stats.js','editor.js','browser.js','ankistats.js','exporter.js','study.js','lingqcsv.js','ai.js','quiz.js','test.js','manifest.webmanifest','lexora-192-v2.png','lexora-512-v2.png','lexora-icon.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;

@@ -2,18 +2,18 @@
 async function allImgs(){const db=await idb();return new Promise((ok,no)=>{const out=[],r=db.transaction('i').objectStore('i').openCursor();
  r.onsuccess=()=>{const c=r.result;if(c){if(!String(c.key).startsWith('t:'))out.push([c.key,c.value]);c.continue()}else ok(out)};r.onerror=()=>no(r.error)})}
 const ymd=()=>new Date().toISOString().slice(0,10);
-async function makeBackup(){const z=new JSZip(),imgs=await allImgs().catch(()=>[]);
+async function makeBackup(say){say=say||(()=>{});if(typeof JSZip==='undefined')throw new Error('JSZip yüklenemedi (internet gerekli). Bağlantıyı kontrol edip tekrar dene.');say('1/3 Resimler okunuyor…');const z=new JSZip(),imgs=await allImgs().catch(()=>[]);say('2/3 '+imgs.length+' resim paketleniyor…');
  D.lastBackup=Date.now();save();
  z.file('veri.json',JSON.stringify({app:'kelime-atolyesi',v:1,at:D.lastBackup,data:D}));
  const m=z.folder('resimler');imgs.forEach(([k,b])=>m.file(encodeURIComponent(k),b));
- const blob=await z.generateAsync({type:'blob',compression:'STORE'});
+ await new Promise(r=>setTimeout(r,30));const blob=await z.generateAsync({type:'blob',compression:'STORE'},mt=>say('3/3 Dosya oluşturuluyor… %'+Math.round(mt.percent)));
  return{blob,name:'kelime-yedek-'+ymd()+'.zip',n:imgs.length}}
-async function backupDownload(){const m=$('#bm');m.textContent='Hazırlanıyor…';
- try{const{blob,name,n}=await makeBackup(),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();
+async function backupDownload(){const m=$('#bm');m.textContent='Hazırlanıyor… (resim çoksa 1–2 dk sürebilir, ekranı kapatma)';m.scrollIntoView({block:'center'});
+ try{const{blob,name,n}=await makeBackup(t=>{m.textContent=t}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();
   m.innerHTML=`✅ <b>${name}</b> indirildi (${Object.keys(D.words).length} kelime, ${n} resim, ${(blob.size/1048576).toFixed(1)} MB). Telefonda <b>İndirilenler</b> klasöründe.`;draw2()}
  catch(e){m.textContent='Yedek alınamadı: '+e.message}}
-async function backupShare(){const m=$('#bm');m.textContent='Hazırlanıyor…';
- try{const{blob,name}=await makeBackup(),f=new File([blob],name,{type:'application/zip'});
+async function backupShare(){const m=$('#bm');m.textContent='Hazırlanıyor… (resim çoksa 1–2 dk sürebilir, ekranı kapatma)';m.scrollIntoView({block:'center'});
+ try{const{blob,name}=await makeBackup(t=>{m.textContent=t}),f=new File([blob],name,{type:'application/zip'});
   if(!navigator.canShare||!navigator.canShare({files:[f]}))throw new Error('Bu tarayıcı dosya paylaşmayı desteklemiyor. İndir düğmesini kullan.');
   await navigator.share({files:[f],title:name});m.textContent='✅ Paylaşıldı. Drive veya e-postaya kaydettiysen yedeğin güvende.';draw2()}
  catch(e){if(e.name!=='AbortError')m.textContent=e.message;else m.textContent=''}}
