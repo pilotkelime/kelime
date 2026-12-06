@@ -28,3 +28,5 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v150 (Claude): aiTagsOnly + bridgeApply {tagsonly:true}: adds star/pos/hint to words that already have meanings, without touching tr/ex.
 
 - v152 (Claude): sync: texts/courses now UNION-merged on conflict (before, first-sync conflict let one device overwrite the other lesson list, so imported lessons vanished); global progress bar #syncbar so sync progress/result survives screen changes; pressing Sync while busy no longer errors.
+
+- v157 (Claude): library.js: new libBody() with tabs (Ana/Kurslar/Son eklenen/Video/Okuma/Listeler), course kind grouping, search. Touches only the part of libScreen after backupNag; home.js wrapper unchanged.

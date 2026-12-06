@@ -16,6 +16,32 @@ const ytId=t=>{const m=(t&&t.yt||'').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)(
 function thumbOf(t){if(t.cover)return t.cover;const y=ytId(t);return y?`https://i.ytimg.com/vi/${y}/mqdefault.jpg`:''}
 function coverOf(c){if(c.cover)return c.cover;for(const[t]of lessonsOf(c.id)){const u=thumbOf(t);if(u)return u}return''}
 function lcard(t,i){const s=lessonStats(t),cv=thumbOf(t);return`<button class="lcard" onclick="openL(${i})"><div class="lcv" style="background:${grad(i)}">${cv?`<img data-img="${esc(cv)}" alt="">`:`<span>${FLAG[t.l]}</span>`}${t.yt?'<i class="vbadge">🎬</i>':''}${t.done?'<i class="dbadge">✓</i>':''}</div><b>${esc(t.n||t.t.slice(0,40))}</b><small><i class="nw">●</i> %${s.neu} yeni · ${s.u} kelime</small></button>`}
+
+// ---- Kütüphane düzeni: sekmeler, tür grupları, arama ----
+let libView='home',libQ='';
+const KIND={video:['🎬','Video kursları'],read:['📖','Okuma kursları'],list:['🗂','Kart ve kelime listeleri']};
+function courseKind(c){const ls=lessonsOf(c.id);if(!ls.length)return'read';if(/anki|kelime listeleri/i.test(c.n)||ls.every(([t])=>t.cover||t.keys))return'list';return ls.filter(([t])=>t.yt).length>=ls.length/2?'video':'read'}
+const natKey=n=>String(n||'').replace(/\d+/g,m=>m.padStart(5,'0')).toLowerCase();
+function sortedCourses(cs){const rank=c=>/^derslerim$/i.test(c.n)?2:courseKind(c)==='list'?3:/^\d/.test(c.n)?0:1;return[...cs].sort((a,b)=>rank(a)-rank(b)||natKey(a.n).localeCompare(natKey(b.n)))}
+function ccardHtml(c,l){const ls=lessonsOf(c.id),cv=coverOf(c),kn=ls.length?Math.round(ls.reduce((a,[t])=>a+lessonStats(t).known,0)/ls.length):0,dn=ls.filter(([t])=>t.done).length,i=D.courses.indexOf(c);
+ return`<button class="ccard" onclick="openC('${c.id}')"><div class="ccv" style="background:${grad(i)}">${cv?`<img data-img="${esc(cv)}" alt="">`:`<span>${FLAG[l]}</span>`}<i class="cnt">${ls.length} ders</i></div><b>${esc(c.n)}</b><small>${dn}/${ls.length} bitti · %${kn} bilinen</small><div class="bar"><i style="width:${ls.length?100*dn/ls.length:0}%"></i></div></button>`}
+function crowHtml(c,l){const ls=lessonsOf(c.id),cv=coverOf(c),dn=ls.filter(([t])=>t.done).length,i=D.courses.indexOf(c),k=KIND[courseKind(c)];
+ return`<div class="lrow2${ls.length&&dn===ls.length?' done':''}" onclick="openC('${c.id}')"><div class="lth" style="background:${grad(i)}">${cv?`<img data-img="${esc(cv)}" alt="">`:`<span>${FLAG[l]}</span>`}</div><div class="li"><b>${esc(c.n)}</b><small>${k[0]} ${ls.length} ders · ${dn} bitti</small><div class="bar3"><i class="k" style="width:${ls.length?100*dn/ls.length:0}%"></i></div></div></div>`}
+function lrowHtml(t,i){const s=lessonStats(t),tv=thumbOf(t),c=courseOf(t.c);return`<div class="lrow2${t.done?' done':''}" onclick="openL(${i})"><div class="lth" style="background:${grad(i)}">${tv?`<img data-img="${esc(tv)}" alt="">`:`<span>${FLAG[t.l]}</span>`}${t.yt?'<i class="vbadge">🎬</i>':''}${t.done?'<i class="dbadge">✓</i>':''}</div><div class="li"><b>${esc(t.n||t.t.slice(0,40))}</b><small>${esc(c?c.n:'')} · %${s.neu} yeni · ${s.u} kelime</small></div></div>`}
+function libSet(v){libView=v;libQ='';draw()}
+function libSearch(q){libQ=q;const box=$('#libres');if(box){box.innerHTML=libResults(lang());fill()}}
+function libResults(l){const q=libQ.trim().toLowerCase();if(!q)return'';const hit=D.texts.map((t,i)=>[t,i]).filter(([t])=>t.l===l&&((t.n||'')+' '+((courseOf(t.c)||{}).n||'')).toLowerCase().includes(q)).slice(0,60);return`<div class="sec"><h3>Sonuçlar <small>${hit.length}</small></h3></div><div class="lgrid">${hit.map(([t,i])=>lrowHtml(t,i)).join('')||'<div class="box">Eşleşen ders yok.</div>'}</div>`}
+function libBody(l,cs){const all=D.texts.map((t,i)=>[t,i]).filter(([t])=>t.l===l),last=D.last&&D.texts.find(t=>t.id===D.last&&t.l===l),sc=sortedCourses(cs);
+ const tabs=[['home','Ana'],['courses','Kurslar'],['recent','Son eklenen'],['video','🎬 Video'],['read','📖 Okuma'],['list','🗂 Listeler']];
+ const chips=`<div class="chips2">${tabs.map(([k,n])=>`<button class="${libView===k?'on':''}" onclick="libSet('${k}')">${n}</button>`).join('')}</div><input id="libq" type="search" placeholder="🔍 Ders veya kurs ara" value="${esc(libQ)}" oninput="libSearch(this.value)" style="width:100%;margin:2px 0 8px"><div id="libres">${libResults(l)}</div>`;
+ const groups=(only)=>['video','read','list'].filter(k=>!only||only===k).map(k=>{const g=sc.filter(c=>courseKind(c)===k);return g.length?`<div class="sec"><h3>${KIND[k][0]} ${KIND[k][1]} <small>${g.length}</small></h3></div><div class="shelf">${g.map(c=>ccardHtml(c,l)).join('')}</div>`:''}).join('');
+ let body='';
+ if(libView==='home'){const recent=all.filter(([t])=>t!==last).slice(-10).reverse();
+  body=`<div class="sec"><h3>Kurslarım <small>${cs.length}</small></h3><button onclick="addTo('')">➕ Ders ekle</button></div>${cs.length?groups():`<div class="box">Henüz ${LNAME[l]} kursun yok. <b>➕ Ders ekle</b> ile başla.</div>`}${recent.length?`<div class="sec"><h3>Son eklenen dersler</h3><button onclick="libSet('recent')">Tümü ›</button></div><div class="shelf">${recent.map(([t,i])=>lcard(t,i)).join('')}</div>`:''}`}
+ else if(libView==='courses')body=`<div class="sec"><h3>Tüm kurslar <small>${cs.length}</small></h3><button onclick="addTo('')">➕ Ders ekle</button></div><div class="lgrid">${sc.map(c=>crowHtml(c,l)).join('')||'<div class="box">Kurs yok.</div>'}</div>`;
+ else if(libView==='recent')body=`<div class="sec"><h3>Son eklenen dersler</h3></div><div class="lgrid">${all.slice(-40).reverse().map(([t,i])=>lrowHtml(t,i)).join('')||'<div class="box">Ders yok.</div>'}</div>`;
+ else body=`<div class="sec"><h3>${KIND[libView][0]} ${KIND[libView][1]}</h3></div><div class="lgrid">${sc.filter(c=>courseKind(c)===libView).map(c=>crowHtml(c,l)).join('')||'<div class="box">Bu türde kurs yok.</div>'}</div>`;
+ return chips+body}
 function libScreen(v){ensureCourses();const l=lang(),all=Object.entries(D.words).filter(([k])=>k.startsWith(l+':')).map(x=>x[1]),k=counts(),kn=all.filter(w=>w.s==2).length;
  const last=D.last&&D.texts.find(t=>t.id===D.last&&t.l===l),cs=D.courses.filter(c=>c.l===l),dk=dkey(),cn=coins(dk,l),g=cgoal(),due=(()=>{const q=counts('@L:'+l);return(q.n||0)+(q.l||0)+(q.r||0)})();
  const recent=D.texts.map((t,i)=>[t,i]).filter(([t])=>t.l===l&&t!==last).slice(-12).reverse();
@@ -25,10 +51,7 @@ function libScreen(v){ensureCourses();const l=lang(),all=Object.entries(D.words)
  ${due?`<button class="duebar" onclick="go('rev')"><span>🔁 <b>${due}</b> kart tekrar bekliyor</span><span>Tekrara başla ›</span></button>`:''}
  ${backupNag()}
  ${last?(()=>{const i=D.texts.indexOf(last),pg=pagesOf(last).length,cv=thumbOf(last),c=courseOf(last.c),p=Math.round(100*((last.pg||0)+1)/pg);return`<div class="sec"><h3>Kaldığın yerden devam et</h3></div><button class="hcont" onclick="openL(${i})"><div class="hcv" style="background:${grad(i)}">${cv?`<img data-img="${esc(cv)}" alt="">`:`<span>${FLAG[l]}</span>`}<span class="play">▶</span></div><div class="hci"><small>${esc(c?c.n:'')}</small><b>${esc(last.n||'Ders')}</b><div class="bar"><i style="width:${p}%"></i></div><small>Sayfa ${(last.pg||0)+1} / ${pg} · %${lessonStats(last).neu} yeni kelime</small></div></button>`})():''}
- <div class="sec"><h3>Kurslarım <small>${cs.length}</small></h3><button onclick="addTo('')">➕ Ders ekle</button></div>
- ${cs.length?`<div class="shelf">${cs.map((c,i)=>{const ls=lessonsOf(c.id),cv=coverOf(c),kn=ls.length?Math.round(ls.reduce((a,[t])=>a+lessonStats(t).known,0)/ls.length):0,dn=ls.filter(([t])=>t.done).length;
-  return`<button class="ccard" onclick="openC('${c.id}')"><div class="ccv" style="background:${grad(i)}">${cv?`<img data-img="${esc(cv)}" alt="">`:`<span>${FLAG[l]}</span>`}<i class="cnt">${ls.length} ders</i></div><b>${esc(c.n)}</b><small>${dn}/${ls.length} bitti · %${kn} bilinen</small><div class="bar"><i style="width:${ls.length?100*dn/ls.length:0}%"></i></div></button>`}).join('')}</div>`:`<div class="box">Henüz ${LNAME[l]} kursun yok. <b>➕ Ders ekle</b> ile başla.</div>`}
- ${recent.length?`<div class="sec"><h3>Son eklenen dersler</h3></div><div class="shelf">${recent.map(([t,i])=>lcard(t,i)).join('')}</div>`:''}`;fill()}
+ ${libBody(l,cs)}`;fill()}
 function openC(id){D.curCourse=id;tab='course';draw()}
 function courseScreen(v){ensureCourses();const c=courseOf(D.curCourse);if(!c){go('lib');return}const ls=lessonsOf(c.id),cv=coverOf(c),st=ls.map(([t])=>lessonStats(t)),nw=st.reduce((a,x)=>a+x.u,0),kn=st.length?Math.round(st.reduce((a,x)=>a+x.known,0)/st.length):0,dn=ls.filter(([t])=>t.done).length;
  const nx=ls.find(([t])=>!t.done);
