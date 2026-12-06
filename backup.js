@@ -43,7 +43,7 @@ function backupNag(){const n=Object.keys(D.words).length;if(n<10)return'';const 
 function draw2(){const s=$('#bs');if(s)s.innerHTML=backupStatus()}
 function backupStatus(){const a=backupAge();if(a===null)return'Henüz yedek alınmadı.';const t=new Date(D.lastBackup).toLocaleString('tr',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});return'Son yedek: '+t+(a===0?' (bugün)':' ('+a+' gün önce)')}
 function backupScreen(){return`<div class="lx-bak">
-  <div class="hero lx-bak-hero"><h2>💾 Yedek</h2><span id="bs" class="lx-bak-sub">${backupStatus()}</span></div>
+  <div class="hero lx-bak-hero"><h2>💾 Yedek</h2><div class="lx-sync">${typeof syncStatusLine==='function'?syncStatusLine():''}<span id="bs" class="lx-bak-sub">💾 ${backupStatus()}</span></div></div>
   ${typeof syncBox==='function'?syncBox():''}
   <div class="box lx-bak-card">
     <div class="lx-bak-title">Tam yedek</div>

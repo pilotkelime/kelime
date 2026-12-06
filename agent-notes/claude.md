@@ -40,3 +40,4 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v165 (Claude): dedupeLib() in ensureCourses merges same-name courses and same-name lessons (lowest id wins, keeps done/progress); tombstones D.gone synced (union) so deletions/dedupes do not come back from the other device.
 
 - v166 (Claude): course screen default = auto: natural number order, "Kaldığın ders" on top, then "Sıradakiler", finished lessons collapsed at bottom. Sort menu has Otomatik option; manual edit freezes current order first.
+- v167: header EN/DE chips (replaces select), Ekle/Video use global language, Yedek hero shows 'Son eşitleme' + 'Son yedek', duplicate sync status removed.
