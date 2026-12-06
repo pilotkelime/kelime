@@ -1289,3 +1289,34 @@ body.vlpagemode .vpage .vps:last-child{scroll-margin-bottom:calc(150px + env(saf
 .vside .vl-rewind svg{width:34px;height:34px}
 .vl-speed-menu{max-height:calc(100dvh - 24px)}
 @media(max-width:420px){body.vlmode .vctl .vsp{flex:.28 1 0}.vctl .vl-rewind{min-width:40px!important;width:40px}.vctl .vl-rewind svg{width:34px;height:34px}}
+
+/* v172: keep page-mode transcript clear of controls and follow the spoken cue. */
+body.vlpagemode{height:100dvh;overflow:hidden}
+body.vlpagemode main{height:100dvh;min-height:0;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;padding:0 12px}
+body.vlpagemode #v{height:100%;min-height:0;flex:1;display:flex;flex-direction:column;overflow:hidden;padding-bottom:0!important}
+body.vlpagemode #v .vlhead{position:relative;top:auto;flex:0 0 auto;margin:0 -12px 8px;padding-top:8px}
+body.vlpagemode #v #vlpagescroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 0 calc(150px + env(safe-area-inset-bottom))}
+body.vlpagemode #v .vpage{min-height:0;scroll-margin:0}
+body.vlpagemode #v .vnav{margin-bottom:12px}
+.vl-rewind-glyph{position:relative;display:inline-grid;place-items:center;width:36px;height:36px;flex:none}
+.vl-rewind-glyph svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vl-rewind-glyph b{position:absolute;inset:0;display:grid;place-items:center;font-size:10px;line-height:1;font-weight:800;letter-spacing:-.03em}
+.vctl .vl-rewind-glyph{width:38px;height:38px}
+.vside .vl-rewind-glyph{width:34px;height:34px}
+.vctl .vl-action-btn{flex:0 0 42px;width:42px;height:42px;min-width:42px;padding:0!important;border:1px solid color-mix(in srgb,var(--fg) 12%,transparent)!important;border-radius:14px!important;background:color-mix(in srgb,var(--fg) 5%,transparent)!important;color:var(--fg);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 #ffffff12!important}
+.vctl .vl-action-btn svg{display:block;width:21px;height:21px}
+.vctl .vl-action-btn.vcl{flex-basis:44px;width:44px;height:44px;min-width:44px;border-radius:50%!important;background:color-mix(in srgb,var(--ac) 8%,transparent)!important}
+.vctl .vl-action-btn.vl-mini-btn{border-radius:50%!important;color:var(--muted)}
+.vctl .vl-action-btn.vl-mode-btn{color:var(--ac);background:color-mix(in srgb,var(--ac) 9%,transparent)!important}
+.vctl .vl-action-btn.vl-words-btn{color:#9bb8ff;background:color-mix(in srgb,#789bff 9%,transparent)!important}
+.vctl .vl-action-btn.vl-settings-btn{color:#edc77a;background:color-mix(in srgb,#edc77a 9%,transparent)!important}
+.vctl .vl-action-btn:active{transform:scale(.94)}
+@media(max-width:420px){
+ body.vlpagemode main{padding-inline:10px}
+ body.vlpagemode #v .vlhead{margin-inline:-10px}
+ body.vlpagemode #v #vlpagescroll{padding-bottom:calc(164px + env(safe-area-inset-bottom))}
+ .vctl .vl-action-btn{flex-basis:38px;width:38px;height:38px;min-width:38px;border-radius:12px!important}
+ .vctl .vl-action-btn svg{width:20px;height:20px}
+ .vctl .vl-action-btn.vcl{flex-basis:40px;width:40px;height:40px;min-width:40px}
+ .vctl .vl-rewind-glyph{width:34px;height:34px}
+}
