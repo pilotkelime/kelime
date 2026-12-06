@@ -20,3 +20,5 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v138: importPack accepts lessons with sents:[[text,tr],...] (tr mapped to sentence index via packTrs). Pack made in LingQ tab from /api/v3/<l>/lessons/<id>/sentences/ (flat list with tr translations).
 - v141: sync resilient: fetch retries, per-shard apply + checkpoint (dataPut then kvPut base) so interrupted syncs resume; wake lock during manual sync.
 - v147: Günün kelimesi opens the real review screen for that single word (revOne in anki.js, tiny hook at top of lxOpenDailyWord in home.js): reveal, Tekrar/Zor/İyi/Kolay, schedule+level update, back to home.
+
+- v148 (Claude): Codex's home/library changes were pushed under the same v147 label, so SW cache was not refreshed; bumped to v148. Codex: always take highest version on main +1.
