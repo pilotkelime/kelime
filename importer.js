@@ -51,8 +51,8 @@ async function importFile(el){const f=el.files[0],m=$('#im');if(!f)return;const 
 async function importGo(){const r=pendingImport,l=$('#l').value;if(!r)return;const name=$('#ict').value.trim()||r.title;
  let c=D.courses.find(c=>c.l===l&&c.n===name);if(!c){c={id:uid('c'),l,n:name,at:Date.now()};D.courses.push(c)}
  let cover='';if(r.cover){try{await putImgs([[r.cover.name,r.cover.blob]]);cover=r.cover.name}catch(e){}}
- r.lessons.forEach((x,i)=>D.texts.push({id:uid('t'),l,c:c.id,n:x.n,t:x.t,cover:i===0?cover:'',src:'file'}));
- if(cover)c.cover=cover;pendingImport=null;save();toast(r.lessons.length+' ders eklendi');openC(c.id)}
+ const added=[];r.lessons.forEach((x,i)=>{const lesson={id:uid('t'),l,c:c.id,n:x.n,t:x.t,cover:i===0?cover:'',src:'file'};D.texts.push(lesson);added.push(lesson)});
+ if(cover)c.cover=cover;pendingImport=null;save();queueLessonCovers(added);toast(r.lessons.length+' ders eklendi');openC(c.id)}
 // Android paylaş menüsünden gelen metin (paylaşım hedefi)
 function sharedIn(){const p=new URLSearchParams(location.search);if(!p.has('text')&&!p.has('url'))return;const t=[p.get('text'),p.get('url')].filter(Boolean).join('\n');history.replaceState(null,'',location.pathname);
  const ym=t.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})[^\s]*/);if(ym){const i=D.texts.findIndex(x=>ytId(x)===ym[1]);if(i>=0){const tm=(ym[0].match(/[?&#]t=([\dhms]+)/)||[])[1];let sec=0;if(tm){if(/^\d+s?$/.test(tm))sec=parseInt(tm);else{const g=k=>+((tm.match(new RegExp('(\\d+)'+k))||[])[1]||0);sec=g('h')*3600+g('m')*60+g('s')}}
@@ -61,9 +61,9 @@ function sharedIn(){const p=new URLSearchParams(location.search);if(!p.has('text
 
 // Ders paketi (.json): LingQ'dan aktarılan kurslar; YouTube bağlantısı, zaman damgalı cümleler ve Türkçe çevirilerle
 async function importPack(f,prog){busyBox('📄 '+f.name,'Okunuyor…');let P;try{P=JSON.parse(await f.text())}catch(e){busyDone('❌ Yüklenemedi','Dosya okunamadı (JSON değil).',true);return}if(P&&P.kind==='kelime-durum'){const r=importStatus(P);prog(r);draw();busyDone('✅ Yükleme başarılı',r);return}if(!P||P.kind!=='kelime-dersleri'){busyDone('❌ Yüklenemedi','Bu dosya bir ders paketi ya da kelime listesi değil.',true);return}if(!P||P.kind!=='kelime-dersleri'||!Array.isArray(P.courses))throw new Error('Bu dosya bir ders paketi değil');
- let nL=0,first=null;for(const C of P.courses){const l=C.l||'en';let c=D.courses.find(x=>x.l===l&&x.n===C.n);if(!c){c={id:uid('c'),l,n:C.n,at:Date.now()};D.courses.push(c)}if(C.cover&&!c.cover)c.cover=C.cover;first=first||c.id;
-  for(const L of C.lessons||[]){if(D.texts.some(t=>t.c===c.id&&t.n===L.n))continue;const hs=Array.isArray(L.sents)&&L.sents.length,o={id:uid('t'),l,c:c.id,n:L.n,t:hs?L.sents.map(z=>z[0]).join('\n'):L.t,yt:L.yt||'',cues:L.cues||null,cover:L.cover||'',src:'lingq'};if(L.done)o.done=true;{const tg=[...(Array.isArray(L.tags)?L.tags:[]),...(L.lvl?[L.lvl]:[]),...(L.by&&!/^Pilot_Ankara$/i.test(L.by)?['👤 '+L.by]:[])];if(tg.length)o.tg=[...new Set(tg)]}if(hs)o.trs=packTrs(o,L.sents);D.texts.push(o);nL++}}
- save();prog(nL+' ders eklendi');if(first)openC(first);busyDone('✅ Yükleme başarılı',`${nL} ders eklendi. Kütüphane'de kursun açıldı.`)}
+ let nL=0,first=null;const added=[];for(const C of P.courses){const l=C.l||'en';let c=D.courses.find(x=>x.l===l&&x.n===C.n);if(!c){c={id:uid('c'),l,n:C.n,at:Date.now()};D.courses.push(c)}if(C.cover&&!c.cover)c.cover=C.cover;first=first||c.id;
+  for(const L of C.lessons||[]){if(D.texts.some(t=>t.c===c.id&&t.n===L.n))continue;const hs=Array.isArray(L.sents)&&L.sents.length,o={id:uid('t'),l,c:c.id,n:L.n,t:hs?L.sents.map(z=>z[0]).join('\n'):L.t,yt:L.yt||'',cues:L.cues||null,cover:L.cover||'',src:'lingq'};if(L.done)o.done=true;{const tg=[...(Array.isArray(L.tags)?L.tags:[]),...(L.lvl?[L.lvl]:[]),...(L.by&&!/^Pilot_Ankara$/i.test(L.by)?['👤 '+L.by]:[])];if(tg.length)o.tg=[...new Set(tg)]}if(hs)o.trs=packTrs(o,L.sents);D.texts.push(o);added.push(o);nL++}}
+ save();queueLessonCovers(added);prog(nL+' ders eklendi');if(first)openC(first);busyDone('✅ Yükleme başarılı',`${nL} ders eklendi. Kütüphane'de kursun açıldı.`)}
 // Cümle listesi ([metin, çeviri]) -> dersin cümle indeksine göre çeviri haritası
 function packTrs(o,sents){const ss=sentsOf(o),trs={};let pos=0;for(const[t,tr]of sents){const p=pos+Math.max(0,t.search(/\p{L}/u));pos+=t.length+1;if(!tr)continue;const k=ss.findIndex(([a,b])=>p>=a&&p<b);if(k<0)continue;trs[k]=trs[k]?trs[k]+' '+tr:tr}return trs}
 // Dersin videosunu altyazılarıyla aç (YouTube + cümle zamanları)

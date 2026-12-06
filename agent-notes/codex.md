@@ -3,10 +3,10 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- v179: Preserve the current playback time and play/pause state when switching video reading modes. Files: `index.html`, `library.js`, `sw.js`.
-- v176: Organize library courses with sort modes, custom categories, manual order, and a progress-preserving lesson transfer. Files: `index.html`, `lexora-theme.css`, `library.js`, `sw.js`.
+- v180: Generate lesson cover art automatically when Gemini image generation is configured, add a ChatGPT home shortcut, and support phone/browser back navigation. Files: `index.html`, `lexora-theme.css`, `importer.js`, `ai.js`, `sw.js`.
 
 ## Last releases
+- v180: Auto-generate topic cover art for new lessons, add a home ChatGPT shortcut, and restore previous app screens with browser/phone back. No data migration.
 - v179: Keep video time and playback state when switching between page, sentence, and scrolling modes. No data migration.
 - v178: Preserve word hints and enrichment on sync conflicts. No data migration.
 - v177: Restore completed course cards in the library. No data migration.
