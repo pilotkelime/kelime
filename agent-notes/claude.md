@@ -48,3 +48,5 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v177 (claude): .done{visibility:hidden} (quiz) tamamlanmis kurs kartini gizliyordu -> .grid .done ile sinirlandi.
 
 - v178 (claude): sync.js kelime catismasi: iki taraf da degisince kaybeden tarafin hint/tr/en/ex/pos/ar/note/img alanlari kazananda bossa korunur (ipuclari her esitlemede siliniyordu). Test: /root/scr/t127.
+
+- v180 (claude): hints.json (2610 hazir ipucu) + ai.js healHints(): acilista ipucu eksik kelimeleri otomatik tamamlar (sync/eski surum silse de geri gelir). Yeni ipuclari gerekirse hints.json e eklenmeli.

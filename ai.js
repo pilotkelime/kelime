@@ -189,3 +189,7 @@ function aiAddSenses(k,r){const w=D.words[k];if(!w)return 0;w.sck=1;const S=(Arr
  w.aiSenses=(w.aiSenses||[{ex:w.ex||'',img:''}]).concat(S.map(x=>({ex:plainS(x.sentence),img:x.image_prompt||''})));
  if(!w.sl){w.sl={};for(let j=0;j<c;j++)w.sl[j]=w.s==2?5:(w.lv||1)}S.forEach((_,j)=>w.sl[c+j]=1);
  w.note={...w.note,f};try{setLevel(w,Math.min(...Object.values(w.sl)))}catch(e){}return S.length}
+
+// Hazır ipucu bankası (hints.json): eşitleme/eski sürüm ipucunu silse bile açılışta eksikler kendiliğinden tamamlanır
+async function healHints(){try{const r=await fetch('hints.json',{cache:'no-cache'});if(!r.ok)return;const H=await r.json();let n=0;for(const k in H){const w=D.words[k];if(w&&!w.hint&&!(w.note&&w.note.f&&w.note.f.join('').includes('class="hint"'))){w.hint=H[k];n++}}if(n){save();DV++;draw()}}catch(e){}}
+setTimeout(()=>{(function w(i){if(window.booted)healHints();else if(i<40)setTimeout(()=>w(i+1),500)})(0)},2500);
