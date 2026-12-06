@@ -51,7 +51,7 @@ function dictList(keep){const l=lang(),f=dfo(),q=norm(dq.trim());let all=f.lv===
  else if(f.sort==='lv'){const o={1:0,2:1,3:2,4:3,k:4};res.sort((a,b)=>o[lvOf(a[1])]-o[lvOf(b[1])]||a[1].w.localeCompare(b[1].w,l))}
  else res.sort((a,b)=>((a[1].note?0:1)-(b[1].note?0:1))||((sc(a[1]).pos||0)-(sc(b[1]).pos||0)));
  host._res=res;host._n=0;host._a=0;if(keep)return;$('#dlist').innerHTML='';window.scrollTo(0,0);
- {let b=$('#dmisq');if(b)b.remove();const f0=dfo();if(f0.chk==='mis'&&res.length||f0.img==='no'&&f0.lv!=='ign'&&res.length){b=document.createElement('div');b.id='dmisq';b.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin:6px 0';b.innerHTML=(f0.chk==='mis'?'<button class="dch on" onclick="misQueue()">✨ '+res.length+' kelimeyi Claude hazırlığına ekle</button>':'')+(f0.img==='no'?'<button class="dch on" onclick="imgExport()">🖼 '+res.length+' resimsiz kelimeyi Gemini için aktar</button>':'');$('#dcount').after(b)}}
+ {let b=$('#dmisq');if(b)b.remove();const f0=dfo();if(f0.chk==='mis'&&res.length||f0.img==='no'&&f0.lv!=='ign'&&res.length){b=document.createElement('div');b.id='dmisq';b.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin:6px 0';b.innerHTML=(f0.chk==='mis'?'<button class="dch on" onclick="misQueue()">✨ '+res.length+' kelimeyi Claude hazırlığına ekle</button>':'')+(f0.img==='no'?'<button class="dch on" onclick="imgExport()">🖼 '+res.length+' resimsiz kelimeyi Gemini için aktar</button>':'');$('#dcount').after(b)}azPos()}
  $('#dcount').textContent=`${res.length.toLocaleString('tr')} sonuç · ${all.length.toLocaleString('tr')} kelime · ${(host._withImg||0).toLocaleString('tr')} resimli`;
  dictRender(0);if(!res.length)$('#dlist').innerHTML='<div class="box">Sonuç yok. Filtreleri değiştir ya da aramayı kısalt.</div>'}
 // Sanal liste: DOM'da en fazla ~300 satır tutulur, aşağı/yukarı kaydırdıkça eklenir/çıkarılır (33 bin kelimede akıcı)
@@ -136,7 +136,9 @@ let azPend=null;
 function azJump(c){azPend=c;requestAnimationFrame(()=>{if(!azPend)return;const c2=azPend;azPend=null;azDo(c2)})}
 function azDo(c){const f=dfo();if(f.sort!=='az'&&!dq.trim()){f.sort='az';save();draw()}const host=dhost();if(!host||!host._res||!host._res.length)return;const res=host._res,lc=c.toLowerCase();
  let i=res.findIndex(([k,w])=>fold(w.w)[0]>=lc);if(i<0)i=res.length-1;dictRender(i);const list=$('#dlist'),hh=(document.querySelector('.dhead')||{}).offsetHeight||0;window.scrollTo(0,list.getBoundingClientRect().top+window.scrollY-hh-4);requestAnimationFrame(dictCheck)}
-function azBind(){const bar=$('#azbar'),bub=$('#azbub');if(!bar)return;let last='';
+function azPos(){const bar=$('#azbar'),h=document.querySelector('.dhead');if(bar&&h)bar.style.top=Math.max(120,Math.round(h.getBoundingClientRect().bottom)+6)+'px'}
+addEventListener('resize',azPos);
+function azBind(){const bar=$('#azbar'),bub=$('#azbub');if(!bar)return;azPos();try{const h=document.querySelector('.dhead');if(h&&!h._ro){h._ro=new ResizeObserver(azPos);h._ro.observe(h)}}catch(e){}let last='';
  const at=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.dataset&&e.dataset.c};
  let tm=null;const go=(c,now)=>{if(!c)return;if(c!==last){last=c;bub.textContent=c;bub.hidden=false;clearTimeout(tm);tm=setTimeout(()=>azJump(c),110)}if(now){clearTimeout(tm);azJump(c)}};
  bar.addEventListener('touchstart',e=>{e.preventDefault();last='';const t=e.touches[0];go(at(t.clientX,t.clientY))},{passive:false});
