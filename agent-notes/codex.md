@@ -3,10 +3,10 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- v162: LingQ-inspired reader settings (reading themes, font family/size/line spacing, read-aloud controls) and synchronized video word underline across captions and transcript; additive `D.readerPrefs` only.
+- v163: Added Normal/Kalın reader weight options and smoothed sentence-following scroll in continuous reading; builds on v162 LingQ-inspired themes, font family/size/line spacing, read-aloud controls and synchronized video word underline.
 
 ## Last releases
-- v162 (in progress): `library.js` reader preference tabs and cue-timed video word tracking; `lexora-theme.css` reader palette/type controls; APPV/SW cache bumped together.
+- v163 (in progress): Added reader text weight toggle and smooth top-down sentence following in continuous mode; APPV/SW cache bumped together. No existing lesson data migration.
 - v155 (in progress): Horizontal left-brand/right-greeting-and-controls home header.
 - v154 (in progress): Horizontal home header with readable greeting and large left logo.
 - v153 (in progress): Home header cleanup and once-per-local-day Word of the Day review behavior.

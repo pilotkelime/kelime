@@ -1217,3 +1217,7 @@ body {
 :root:not([data-theme=light]) .lvc.l1{background:#f5c542;color:#2d2100}:root:not([data-theme=light]) .lvc.l2{background:#d9b44a;color:#2d2100}:root:not([data-theme=light]) .lvc.l3{background:#7a6428;color:#fff3cf}:root:not([data-theme=light]) .lvc.l4{background:none;color:#f2c14e;border-color:#f2c14e}}
 #v .chips2{padding:2px 2px 12px;margin:6px 0 10px;scrollbar-width:none}#v .chips2::-webkit-scrollbar{display:none}
 #libq{margin:0 0 16px!important;min-height:46px}#libres:empty{display:none}
+
+/* Reader playback follows the spoken sentence in a steady top-down flow. */
+body[data-reader-weight="bold"] #txt{font-weight:650}
+body.vlmode #txt .ss{scroll-margin-top:16vh}
