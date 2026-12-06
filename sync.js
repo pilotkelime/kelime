@@ -78,6 +78,7 @@ async function run(say,interactive){
     if(d==='L'){fin[k]=l;if(rrChanged&&lrh[k]!==rh2)diff=true}else if(d==='R'){fin[k]=r;restOps.push([k,r,lrh[k]])}else if(rrChanged&&r!==undefined)diff=true}
    let nh=rrHash;if(!rr||diff||(!rrChanged&&restLocalChanged)){const str=JSON.stringify(fin);nh=h53(str);await put('rest',str,'application/json',rr&&rr.id,{h:nh})}
    base.rv=nh;base.rh={};for(const k in fin)base.rh[k]=hj(fin[k])}
+  for(const[k,v,h]of restOps){if(hj(D[k])!==h)continue;D[k]=v;applied++}restOps=[];
   await ckpt();
   // 1) kelimeler
   say('Kelimeler karşılaştırılıyor…');await sleep(20);
