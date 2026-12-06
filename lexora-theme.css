@@ -1278,3 +1278,14 @@ body.vlmode .vctl .vpl{background:color-mix(in srgb,var(--fg) 12%,transparent)!i
 .ai-orb:after{content:"";position:absolute;inset:4px;border:1px solid #ffffff65;border-radius:50%;transform:rotate(-25deg) scaleX(.68)}
 .ai-orb svg{width:22px;height:22px;fill:#fff;stroke:#fff;stroke-width:1.5;filter:drop-shadow(0 1px 2px #234)}
 @media(max-width:420px){.vctl{left:8px;right:8px;padding-inline:8px;gap:2px}.vctl button{padding-inline:6px}.vctl .vpl{width:46px;height:46px}.vctl .vcl{width:40px;height:40px}.ai-orb{width:33px;height:33px}}
+
+/* v171: breathing room for mode controls and page-mode reading at the bottom. */
+body.vlmode .vctl .vsp{flex:.38 1 0}
+body.vlpagemode #v{padding-bottom:calc(176px + env(safe-area-inset-bottom))!important}
+body.vlpagemode .vpage{scroll-margin-bottom:calc(150px + env(safe-area-inset-bottom))}
+body.vlpagemode .vnav{margin-bottom:14px}
+body.vlpagemode .vpage .vps:last-child{scroll-margin-bottom:calc(150px + env(safe-area-inset-bottom))}
+.vctl .vl-rewind svg{width:36px;height:36px;flex:none}
+.vside .vl-rewind svg{width:34px;height:34px}
+.vl-speed-menu{max-height:calc(100dvh - 24px)}
+@media(max-width:420px){body.vlmode .vctl .vsp{flex:.28 1 0}.vctl .vl-rewind{min-width:40px!important;width:40px}.vctl .vl-rewind svg{width:34px;height:34px}}
