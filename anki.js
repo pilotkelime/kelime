@@ -192,8 +192,8 @@ function revMenu(){closeSheet();const w=D.words[rv.k],m=document.createElement('
  <small>${esc(w.tags||'etiket yok')} · ${sc(w).lapses||0} kez unutuldu · ${sc(w).reps||0} tekrar${conf().fsrs&&fsrsInfo(sc(w))?'<br>'+fsrsInfo(sc(w)):''}</small><button onclick="closeSheet()">Kapat</button></div>`;document.body.append(m)}
 
 // Anki dosyasından not türü, ayarlar ve zamanlama
-function ankiMeta(db,l){const col=db.exec('select models,dconf,decks,crt from col')[0].values[0],models=JSON.parse(col[0]),dconf=JSON.parse(col[1]),decks=JSON.parse(col[2]),crt=col[3]*1000;
- D.models=D.models||{};for(const[id,m]of Object.entries(models))D.models[id]={raw:m,name:m.name,flds:m.flds.map(x=>x.name),tmpls:m.tmpls.map(t=>({name:t.name,qfmt:t.qfmt,afmt:t.afmt})),css:m.css};
+function ankiMeta(db,l){const col=db.exec('select models,dconf,decks,crt from col')[0].values[0],v18=!col[0]||col[0]==='{}'||col[0]==='',vm=v18?v18Meta(db):null,models=v18?vm.models:JSON.parse(col[0]),dconf=v18?{}:JSON.parse(col[1]),decks=v18?vm.decks:JSON.parse(col[2]),crt=col[3]*1000;
+ D.models=D.models||{};for(const[id,m]of Object.entries(models)){if(v18&&D.models[id]&&D.models[id].tmpls&&D.models[id].tmpls.length&&D.models[id].tmpls[0].qfmt)continue;D.models[id]={raw:v18?(D.models[id]&&D.models[id].raw||null):m,name:m.name,flds:m.flds.map(x=>x&&x.name),tmpls:m.tmpls.filter(Boolean).map(t=>({name:t.name,qfmt:t.qfmt,afmt:t.afmt})),css:m.css}}
  const rows=db.exec('select c.nid,c.did,c.ord,c.type,c.queue,c.due,c.ivl,c.factor,c.reps,c.lapses,c.left,n.mid,n.flds,n.tags,n.guid,c.id,c.flags,c.data from cards c join notes n on c.nid=n.id order by c.due')[0];
  const out={},firstConf=rows&&decks[rows.values[0][1]]&&dconf[decks[rows.values[0][1]].conf];
  if(firstConf&&!D.conf){const g=firstConf;D.conf={new:{delays:g.new.delays,ints:g.new.ints,initialFactor:g.new.initialFactor,perDay:g.new.perDay},rev:{perDay:g.rev.perDay,ease4:g.rev.ease4,hardFactor:g.rev.hardFactor||1.2,ivlFct:g.rev.ivlFct||1,maxIvl:g.rev.maxIvl||36500},lapse:{delays:g.lapse.delays,mult:g.lapse.mult,minInt:g.lapse.minInt,leechFails:g.lapse.leechFails||8,leechAction:g.lapse.leechAction!=null?g.lapse.leechAction:1},learnAhead:20,rollover:4}}
@@ -204,3 +204,22 @@ function ankiMeta(db,l){const col=db.exec('select models,dconf,decks,crt from co
   let fs={};try{fs=JSON.parse(cdata||'{}')}catch(e){}if(fs.s&&s.t!==0){s.stab=fs.s;s.diff=fs.d;s.lr=s.t===2?s.due-ivl*DAY:Date.now()}
   out[nid]={flag:cflags&7,note:{mid:String(mid),f:flds.split('\x1f'),ord,guid,nid,cid},deck:decks[did]?decks[did].name:'Anki',tags:tags.trim(),sc:s,susp0:queue===-1}}
  return out}
+
+// --- Yeni Anki biçimi (.apkg içinde collection.anki21b, zstd sıkıştırmalı; Anki 2.1.50+) ---
+let zstdP=null;function needZstd(){return zstdP||(zstdP=new Promise((ok,no)=>{if(window.fzstd)return ok(window.fzstd);const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/fzstd@0.1.1/umd/index.js';sc.onload=()=>ok(window.fzstd);sc.onerror=()=>{zstdP=null;no(new Error('Açıcı yüklenemedi (internet gerekli)'))};document.head.appendChild(sc)}))}
+const unz=async u8=>(await needZstd()).decompress(u8);
+// Küçük protobuf okuyucu: alan no → [değerler]
+function pbRead(b){const out={};let i=0;const vint=()=>{let x=0,m=1,c;do{c=b[i++];x+=(c&127)*m;m*=128}while(c&128);return x};
+ while(i<b.length){const key=vint(),f=Math.floor(key/8),t=key&7;let v;if(t===0)v=vint();else if(t===2){const n=vint();v=b.subarray(i,i+n);i+=n}else if(t===5){i+=4;continue}else if(t===1){i+=8;continue}else break;(out[f]=out[f]||[]).push(v)}return out}
+const pbStr=u=>u?new TextDecoder().decode(u):'';
+async function apkgMedia(z){const mf=z.file('media');if(!mf)return{};const raw=await mf.async('uint8array');
+ if(raw[0]===0x7b||raw[0]===0x20)try{return JSON.parse(new TextDecoder().decode(raw))}catch(e){}
+ const pb=pbRead(await unz(raw)),map={};(pb[1]||[]).forEach((e,i)=>{const x=pbRead(e),nm=pbStr((x[1]||[])[0]),idx=(x[255]||[])[0];map[String(idx!=null?idx:i)]=nm});return map}
+async function apkgFile(z,name,newFmt){const u=await z.file(name).async('uint8array');return newFmt?await unz(u):u}
+// v18 veritabanı: unicase sıralamasını kaldır (sql.js bilmiyor), alan/şablon/deste bilgilerini col tablosu biçimine çevir
+function v18Fix(SQL,db){db.exec("PRAGMA writable_schema=ON;UPDATE sqlite_master SET sql=replace(sql,' COLLATE unicase','') WHERE sql LIKE '%unicase%';PRAGMA writable_schema=OFF;");const d2=new SQL.Database(db.export());db.close();return d2}
+function v18Meta(db){const models={},decks={};const nt=(db.exec('select id,name,config from notetypes')[0]||{values:[]}).values;
+ for(const[id,name,cfg]of nt){const c=pbRead(cfg);models[id]={name,css:pbStr((c[3]||[])[0]),flds:[],tmpls:[]}}
+ for(const[ntid,ord,name]of(db.exec('select ntid,ord,name from fields order by ntid,ord')[0]||{values:[]}).values)if(models[ntid])models[ntid].flds[ord]={name};
+ for(const[ntid,ord,name,cfg]of(db.exec('select ntid,ord,name,config from templates order by ntid,ord')[0]||{values:[]}).values)if(models[ntid]){const c=pbRead(cfg);models[ntid].tmpls[ord]={name,qfmt:pbStr((c[1]||[])[0]),afmt:pbStr((c[2]||[])[0])}}
+ for(const[id,name]of(db.exec('select id,name from decks')[0]||{values:[]}).values)decks[id]={name:String(name).split('\x1f').join('::'),conf:1};return{models,decks}}
