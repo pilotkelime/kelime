@@ -7,6 +7,7 @@ Only ChatGPT/Codex edits this file. Read the other files in this folder before y
 
 
 ## Last releases
+- v196: Organize settings with appearance/review/backup shortcuts and collapsible API/diagnostic sections. Inspected all five main menus in a clean browser; syntax checked.
 - v195: Consistent incomplete-lesson navigation on home and completion; grouped scrollable lesson settings and sentence translation toggle fix. Syntax checked.
 - v194: Fix malformed YouTube state callback that prevented library.js from loading. No data migration.
 - v193: Guard the global draw dispatcher when the reader module is unavailable; prevent `rdStop is not defined` from blocking screen rendering. No data migration.
