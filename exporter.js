@@ -21,7 +21,7 @@ async function buildApkg(deck,withSched,withMedia,prog){const SQL=await initSqlJ
  CREATE TABLE graves (usn integer not null,oid integer not null,type integer not null);
  CREATE INDEX ix_notes_usn on notes (usn);CREATE INDEX ix_cards_usn on cards (usn);CREATE INDEX ix_revlog_usn on revlog (usn);CREATE INDEX ix_cards_nid on cards (nid);CREATE INDEX ix_cards_sched on cards (did, queue, due);CREATE INDEX ix_revlog_cid on revlog (cid);CREATE INDEX ix_notes_csum on notes (csum);`);
  const crtD=new Date(dayStart(now));crtD.setDate(crtD.getDate()-3650);const crt=Math.floor(crtD.getTime()/1000);
- const noimg=/^@noimg:/.test(deck||''),nlg=noimg?deck.slice(7):'';const list=Object.entries(D.words).filter(([k,w])=>noimg?(k.startsWith(nlg+':')&&w.s!=3&&!w.of&&!w.img&&!(w.imgs&&w.imgs.length)&&!!(w.tr||w.en||w.note)):isCard(w)&&(!deck||(w.deck||'Kendi kelimelerim')===deck||(w.deck||'').startsWith(deck+'::')));
+ const noimg=/^@noimg:/.test(deck||''),nlg=noimg?deck.slice(7):'';const list=Object.entries(D.words).filter(([k,w])=>noimg?(k.startsWith(nlg+':')&&w.s!=3&&!w.of&&!picGood(w)&&!!(w.tr||w.en||w.note)):isCard(w)&&(!deck||(w.deck||'Kendi kelimelerim')===deck||(w.deck||'').startsWith(deck+'::')));
  const decks={'1':deckJson(1,'Default')},deckId={},models={},media=new Set(),usedIds=new Set(),uid2=x=>{while(usedIds.has(x))x++;usedIds.add(x);return x};
  const did=n=>{if(!deckId[n]){const parts=n.split('::');for(let i=1;i<=parts.length;i++){const p=parts.slice(0,i).join('::');if(!deckId[p]){deckId[p]=strId('deck:'+p);decks[deckId[p]]=deckJson(deckId[p],p)}}}return deckId[n]};
  const nst=db.prepare('insert into notes values (?,?,?,?,?,?,?,?,?,?,?)'),cst=db.prepare('insert into cards values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'),cidOf={};let pos=0,i=0;
