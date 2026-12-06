@@ -1170,3 +1170,16 @@ body {
 .lx-header-right .lx-top-actions{display:flex;flex:0 0 auto;align-items:center;justify-content:flex-start;gap:6px;min-width:0}
 @media(prefers-reduced-motion:reduce){.lx-greet-track{animation:none}}
 @media(max-width:400px){.lx-header-row{grid-template-columns:82px minmax(0,1fr);gap:8px}.lx-header-row .lx-brand-stack .lx-avatar{width:58px;height:58px;border-radius:16px}.lx-header-row .lx-brand-stack .lx-sub{font-size:8.5px}.lx-header-right{gap:6px}.lx-header-right .lx-top-actions{gap:4px}.lx-header-right .lx-icon-btn{width:36px;height:38px;border-radius:12px}.lx-header-right .lx-lang-current{min-height:38px;gap:4px;padding:0 6px}.lx-header-right .lx-lang-count{display:inline-block;max-width:44px;overflow:hidden;text-overflow:ellipsis}}
+
+/* v159: daily shortcuts are grouped inside the learning card */
+.lx-hero{padding:16px 16px 12px}
+.lx-hero-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.lx-hero-settings{display:inline-grid;place-items:center;width:34px;height:34px;min-height:34px;padding:0;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:11px;background:color-mix(in srgb,var(--card) 60%,transparent);color:var(--ink);font-size:16px}
+.lx-hero-stats{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:13px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.lx-hero-stat{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;justify-content:center;column-gap:5px;min-width:0;min-height:44px;padding:4px 5px;border:1px solid color-mix(in srgb,var(--line) 62%,transparent);border-radius:12px;background:color-mix(in srgb,var(--card) 46%,transparent);color:var(--fg);text-align:left;cursor:pointer}
+.lx-hero-stat span{grid-row:1/3;font-size:15px;line-height:1}
+.lx-hero-stat small{overflow:hidden;color:var(--muted);font-size:9px;font-weight:650;line-height:1.1;text-overflow:ellipsis;white-space:nowrap}
+.lx-hero-stat b{overflow:hidden;color:var(--ink);font-size:13px;line-height:1.1;text-overflow:ellipsis;white-space:nowrap}
+.lx-hero-stats button:active{transform:scale(.97)}
+@media(max-width:380px){.lx-hero{padding:14px 12px 10px}.lx-hero-body{gap:11px}.lx-hero-stats{gap:4px}.lx-hero-stat{column-gap:3px;padding:4px 3px;border-radius:10px}.lx-hero-stat small{font-size:8px}.lx-hero-stat b{font-size:12px}}
+@media(min-width:720px){.lx-hero{padding:20px}.lx-hero-stats{margin-top:16px}.lx-hero-stat{min-height:50px;padding:6px 10px}.lx-hero-stat small{font-size:11px}.lx-hero-stat b{font-size:15px}}
