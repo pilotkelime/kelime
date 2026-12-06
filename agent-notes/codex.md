@@ -3,9 +3,10 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- v155: Left-aligned large Lexora mark with stacked motto; right-hand greeting scrolls right-to-left above language/theme/settings controls.
+- v162: LingQ-inspired reader settings (reading themes, font family/size/line spacing, read-aloud controls) and synchronized video word underline across captions and transcript; additive `D.readerPrefs` only.
 
 ## Last releases
+- v162 (in progress): `library.js` reader preference tabs and cue-timed video word tracking; `lexora-theme.css` reader palette/type controls; APPV/SW cache bumped together.
 - v155 (in progress): Horizontal left-brand/right-greeting-and-controls home header.
 - v154 (in progress): Horizontal home header with readable greeting and large left logo.
 - v153 (in progress): Home header cleanup and once-per-local-day Word of the Day review behavior.
