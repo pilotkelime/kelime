@@ -1427,3 +1427,11 @@ body.vlpagemode #v .vnav{margin-bottom:12px}
 .vl-finish-sheet .vfin{margin:2px 0 0;min-height:56px;padding:12px 16px;background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 75%,#50c8c8));color:#fff}
 .vl-finish-sheet .vfin small{display:block;margin-top:3px;font-size:12px;font-weight:550;opacity:.88;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vl-finish-return{min-height:48px!important;border-radius:14px!important;background:transparent!important;color:var(--fg)!important;border:1px solid var(--line)!important;font-weight:700}
+
+
+/* Keep video completion accessible in every transcript mode at the final cue. */
+.vl-finish-cta{position:fixed;z-index:16;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:min(360px,calc(100vw - 32px));min-height:52px;padding:7px 16px;border:1px solid color-mix(in srgb,var(--ac) 70%,var(--line));border-radius:16px;background:color-mix(in srgb,var(--card) 88%,transparent);color:var(--fg);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);box-shadow:0 8px 26px #0005;font-weight:800;cursor:pointer}
+.vl-finish-cta[hidden]{display:none!important}
+.vl-finish-cta span{font-size:15px;color:var(--ac)}
+.vl-finish-cta small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--muted);font-weight:550}
+@media(max-width:360px){.vl-finish-cta{bottom:calc(82px + env(safe-area-inset-bottom));width:calc(100vw - 24px);min-height:48px}}
