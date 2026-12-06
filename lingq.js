@@ -63,6 +63,10 @@ function card(word,src,lang,ext){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k
  if($('#aib'))$('#aib').onclick=()=>aiReady()?aiForSheet(word,x.t,l,k):(()=>{$('#sh').innerHTML='';tab='settings';draw()})();if($('#xed'))$('#xed').onclick=()=>{$('#sh').innerHTML='';openEditor(k,()=>draw())};
  if(ext)[['xl','L'],['xr','R'],['x1','one'],['xdl','dl'],['xdr','dr']].forEach(([id,f])=>{const b=$('#'+id);if(b&&ext[f])b.onclick=ext[f]});
  const ign=w.s==3||window._tapAuto||(!D.words[k]&&/^\p{Lu}/u.test(word)&&word!==word.toUpperCase()&&false);window._tapAuto=false;
+ // LingQ gibi: mavi kelimeye dokununca otomatik sarı (seviye 1) olur ve "Claude ile hazırla" listesine girer
+ const blue=!ign&&(!D.words[k]||!D.words[k].s)&&!/\s/.test(word)&&!(ext&&ext.one===false);
+ if(blue){w.s=1;w.lv=1;w.w=w.w||word;w.l=l;w.prep=1;w.due=w.due||Date.now();w.addAt=Date.now();if(base&&!w.note)w.of=lk;if(ctx)w.seen=[ctx];if(base&&!w.tr){delete w.tr;delete w.en}D.words[k]=w;logAct('lq');save();window._autoLq=k;
+  document.querySelectorAll('#sh .lvl button').forEach(b=>b.classList.toggle('on',b.dataset.l==='1'));toast(`🟡 ${word} → seviye 1 · Claude ile hazırla listesine eklendi`)}
  if(vb.tr||vb.en||vb.note||base||ign){const sg=$('#sug');sg.innerHTML=(ign?'<small class="sub">🚫 Özel ad / yok sayılan kelime: otomatik anlam aranmadı. </small>':'')+'<button class="link" id="dlu" style="width:auto">🔎 Sözlüklerde ara</button>';$('#dlu').onclick=()=>{sg.textContent='Anlam aranıyor…';lookup(word,l,w)}}else lookup(word,l,w)}
 
 async function lookup(word,l,w){const sug=$('#sug'),str=$('#str');
@@ -76,6 +80,7 @@ async function lookup(word,l,w){const sug=$('#sug'),str=$('#str');
   h+=wk.e.map(x=>`<div class="defs"><small>${esc(POS[x.pos]||x.pos)}</small>${x.defs.map(d=>`<button class="chip en" data-t="en">${esc(d)}</button>`).join('')}</div>`).join('')}
  sug.innerHTML=h||'<small>Sözlükte bulunamadı. Aşağıdaki sözlüklerden bakabilirsin.</small>';
  const ti=$('#tr'),ei=$('#en'),prop=wk&&wk.e[0]&&/proper/i.test(wk.e[0].pos||'');if(!prop){if(ti&&!ti.value&&trs[0])ti.value=trs[0];if(ei&&!ei.value&&wk&&wk.e[0]&&wk.e[0].defs[0])ei.value=wk.e[0].defs[0]}
+ const ak=window._autoLq;if(ak&&D.words[ak]===w&&w.prep){if(!w.tr&&ti&&ti.value)w.tr=ti.value;if(!w.en&&ei&&ei.value)w.en=ei.value;if(w.pos===undefined&&$('#pos'))w.pos=$('#pos').textContent||undefined;const am=$('#ankim');if(am&&(w.tr||w.en)){am.innerHTML=senseHtml(w.tr,w.en);bindSl()}save()}
  sug.querySelectorAll('.chip[data-t=tr]').forEach(x=>x.classList.toggle('on',ti&&ti.value.split(',').map(s=>s.trim()).includes(x.textContent)));
  sug.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const i=$('#'+c.dataset.t);if(!i)return;const v=c.textContent;
   if(c.dataset.t==='en'){i.value=v;sug.querySelectorAll('.chip.en').forEach(x=>x.classList.toggle('on',x===c));return}

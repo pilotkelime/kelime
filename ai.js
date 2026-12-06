@@ -44,7 +44,7 @@ const safeB=s=>esc(String(s||'')).replace(/&lt;b&gt;/g,'<b>').replace(/&lt;\/b&g
 // Yapay zekâ sonucunu kelimeye ve not alanlarına Pilot'un kart formatında uygula
 const NUM=(i,h)=>`<div style="margin:6px 0"><b style="opacity:.75">${i+1}.</b> ${h}</div>`;
 function aiSenses(r){if(Array.isArray(r.senses)&&r.senses.length)return r.senses.slice(0,3);return[{tr:r.tr,en:r.en,sentence:r.sentence,sentence_tr:r.sentence_tr,image_prompt:r.image_prompt}]}
-function aiApply(k,r){const w=D.words[k];if(!w)return;const plainS=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim(),de=k.startsWith('de:'),S=aiSenses(r),multi=S.length>1;
+function aiApply(k,r){const w=D.words[k];if(!w)return;delete w.prep;const plainS=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim(),de=k.startsWith('de:'),S=aiSenses(r),multi=S.length>1;
  w.tr=S.map(x=>plainS(x.tr)).filter(Boolean).join(' / ');w.en=S.map(x=>plainS(x.en)).filter(Boolean).join(' / ');if(r.forms)w.ar=plainS(r.forms);if(r.pos)w.pos=r.pos;if(r.hint)w.hint=plainS(r.hint);
  if(S[0].sentence)w.ex=plainS(S[0].sentence);if(S[0].sentence_tr)w.extr=plainS(S[0].sentence_tr);w.aiSenses=S.map(x=>({ex:plainS(x.sentence),img:x.image_prompt||''}));
  const sent=x=>de?`${safeB(x.sentence)}<div class="strz">(${safeB(x.sentence_tr)})</div>`:`${safeB(x.sentence)} <span ${TOG}>🇹🇷</span><span style="display:none;font-size:16px;font-style:italic;opacity:.85;margin:2px 0 4px">${safeB(x.sentence_tr)}</span>`;
@@ -125,7 +125,7 @@ function cModelSave(){const c=aiCfg();c.cmodel=$('#cam').value;aiSave(c);$('#cim
 
 // Ücretsiz köprü: kelimeleri Claude/Gemini sohbetinde (abonelikle) hazırlatıp JSON'u yapıştırma
 const prepared=w=>!!(w.hint||(w.note&&w.note.f&&w.note.f.join('').includes('class="hint"'))||(w.note&&/⭐/.test(w.note.f.join(''))));
-function pendingWords(l){return Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s==1&&!w.of&&!prepared(w)&&(D.prepAll||!w.tr||!(w.ex||w.note)))}
+function pendingWords(l){return Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s==1&&!w.of&&!prepared(w)&&(D.prepAll||w.prep||!w.tr||!(w.ex||w.note)))}
 function batchPrompt(list,l){const one=cardPrompt('WORD','SENTENCE',l).split('Return ONLY a JSON object:')[0].replace(/Target: "WORD" as used in this sentence: "SENTENCE"\./,'Targets: each item below (word + the sentence it was seen in).');
  return one+`Return ONLY a JSON array (no other text). Each element: {"word":"<the target exactly as given>","lemma":"","forms":"","pos":"","cefr":"","yds":true,"freq":3,"category":"","senses":[{"tr":"","en":"","sentence":"","sentence_tr":"","image_prompt":""}],"hint":""}
 ITEMS:
