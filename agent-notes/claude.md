@@ -44,3 +44,5 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v168: sync order: lessons/settings (rest) before words; auto-resume after error on app focus (20s).
 - v172: sync: lessons stored as one Drive file per lesson (L-<id>) instead of 16MB 'rest' (phone could not download); rest no longer carries texts. test t126.
 - v175: sync applies rest ops (courses/settings) right after the rest step, not at the very end (phone never got courses because images stage failed first).
+
+- v177 (claude): .done{visibility:hidden} (quiz) tamamlanmis kurs kartini gizliyordu -> .grid .done ile sinirlandi.

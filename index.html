@@ -15,7 +15,7 @@ input,textarea,select{width:100%;margin:4px 0 10px}
 .cov{display:block;width:100%;text-align:left;color:#fff;border:0;border-radius:18px;padding:16px;margin:10px 0}
 .bar{height:6px;background:#fff5;border-radius:3px;margin-top:8px}.bar i{display:block;height:6px;background:#fff;border-radius:3px}
 .flip{min-height:200px;display:flex;flex-direction:column;justify-content:center;text-align:center;cursor:pointer}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid button{min-height:70px}.done{visibility:hidden}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid button{min-height:70px}.grid .done{visibility:hidden}
 main{padding-bottom:90px}
 #nav{position:fixed;left:0;right:0;bottom:0;margin:0;padding:8px;background:var(--card);border-top:1px solid var(--line);flex-wrap:nowrap;z-index:2}#nav button{border:0;font-size:13px;padding:6px 2px}
 #sh{position:fixed;left:0;right:0;bottom:0;max-height:80vh;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;box-shadow:0 -8px 30px #0006;padding:16px;z-index:20;max-width:640px;margin:auto}#sh:empty{display:none}
@@ -243,7 +243,7 @@ body:has(.lx-dash) #brandbar,body.reviewing #brandbar,body.editing #brandbar,bod
 <nav class="row" id="nav" aria-label="Ana menü"></nav><div id="v"><div class="box" style="text-align:center;margin-top:30vh">⏳ Kelime deposu yükleniyor…</div></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
-<script>const APPV=176;const THEME_KEY='lexora-theme';function applyTheme(){const x=localStorage.getItem(THEME_KEY);if(x==='light'||x==='dark')document.documentElement.dataset.theme=x;else delete document.documentElement.dataset.theme;const g=document.getElementById('themeGlyph');if(g)g.textContent=x==='light'?'☀':x==='dark'?'☾':'◐'}function cycleTheme(){const x=localStorage.getItem(THEME_KEY)||'system',n=x==='system'?'dark':x==='dark'?'light':'system';if(n==='system')localStorage.removeItem(THEME_KEY);else localStorage.setItem(THEME_KEY,n);applyTheme()}applyTheme()</script>
+<script>const APPV=177;const THEME_KEY='lexora-theme';function applyTheme(){const x=localStorage.getItem(THEME_KEY);if(x==='light'||x==='dark')document.documentElement.dataset.theme=x;else delete document.documentElement.dataset.theme;const g=document.getElementById('themeGlyph');if(g)g.textContent=x==='light'?'☀':x==='dark'?'☾':'◐'}function cycleTheme(){const x=localStorage.getItem(THEME_KEY)||'system',n=x==='system'?'dark':x==='dark'?'light':'system';if(n==='system')localStorage.removeItem(THEME_KEY);else localStorage.setItem(THEME_KEY,n);applyTheme()}applyTheme()</script>
 <script src="anki.js"></script>
 <script src="lingq.js"></script>
 <script src="backup.js"></script><script src="sync.js"></script>
