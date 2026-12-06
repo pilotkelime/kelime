@@ -28,7 +28,7 @@ function cardPrompt(word,sentence,l){const de=l==='de',L=de?'German':'English';r
 RULES (follow exactly):
 - Meanings sorted by everyday frequency; only common meanings (usually 1-3). ALWAYS include the most common everyday meaning, even if the given sentence uses a rarer one. Add a well-known YDS/academic or figurative sense only if it is common in exams. No rare, archaic or slang senses.
 - Watch -ed/-ing words: decide verb vs adjective from the sentence and translate accordingly.
-- Clearly different meanings get SEPARATE senses, each with its own short, clear example sentence.${sentence?' The sense that matches the given sentence must use that sentence (keep its words; only add <b></b> and the emoji).':''}
+- Clearly different meanings get SEPARATE senses, each with its own short, clear example sentence.${sentence?' The given sentence is only where the learner met the word: use it ONLY to decide which sense is meant and put that sense FIRST. Do NOT copy it (it may be long, unclear or a list). For EVERY sense write a NEW short, simple, vivid example sentence (6-12 words, everyday situation, easy to picture and memorize).':''}
 - In every sentence the target appears exactly as it is (same form), wrapped in <b></b>, followed IMMEDIATELY by ONE fitting emoji placed before any punctuation: "He walked <b>home</b> 🏠." Emoji: single code point only — no ZWJ sequences, no variation selector FE0F, no flags, no keycaps, no skin tones, nothing inappropriate. Different senses use different emojis.
 - sentence_tr: natural Turkish translation; the Turkish equivalent of the target wrapped in <b></b>.
 - tr: Turkish meanings for that sense, synonyms comma separated (Turkish ALWAYS first in the card). en: ${L==='English'?'English synonyms (NOT a definition), comma separated':'English equivalents, comma separated'}.
@@ -129,7 +129,7 @@ function pendingWords(l){return Object.entries(D.words).filter(([k,w])=>k.starts
 function batchPrompt(list,l){const one=cardPrompt('WORD','SENTENCE',l).split('Return ONLY a JSON object:')[0].replace(/Target: "WORD" as used in this sentence: "SENTENCE"\./,'Targets: each item below (word + the sentence it was seen in).');
  return one+`Return ONLY a JSON array (no other text). Each element: {"word":"<the target exactly as given>","lemma":"","forms":"","pos":"","cefr":"","yds":true,"freq":3,"category":"","senses":[{"tr":"","en":"","sentence":"","sentence_tr":"","image_prompt":""}],"hint":""}
 ITEMS:
-${list.map(([k,w],i)=>`${i+1}. ${w.w}${w.ex?` | ${w.ex}`:''}`).join('\n')}`}
+${list.map(([k,w],i)=>{const c=(w.seen&&w.seen[0]&&w.seen[0].s)||w.ex;return`${i+1}. ${w.w}${c?` | ${String(c).replace(/<[^>]*>/g,'').slice(0,240)}`:''}`}).join('\n')}`}
 function bridgePanel(){const l=lang(),p=memo('pend'+l+(D.prepAll?1:0),()=>pendingWords(l));return`<details class="box"><summary>🆓 Ücretsiz hazırlama: Claude sohbeti ile <small>(${p.length?p.length+' kelimenin anlamı/cümlesi eksik':'eksik yok'})</small></summary>
  <label class="auto"><input type="checkbox" ${D.prepAll?'checked':''} onchange="D.prepAll=this.checked;save();draw()"> Anlamı olanlara da 💡 ipucu ve ⭐ ekle (Anki kart düzeni)</label>
  <small class="sub">1) Kopyala → 2) Claude uygulamasında yeni sohbete yapıştır, gönder → 3) Claude'un verdiği cevabın tamamını kopyala → 4) aşağı yapıştır → Uygula. Aboneliğinle çalışır, API gerekmez. Cevap yarıda kesilirse tamamlanan kelimeler yine alınır, kalanlar sonraki partide gelir. Claude "devam" ile sürdürürse o parçayı da ekleyip yapıştırabilirsin.</small>
