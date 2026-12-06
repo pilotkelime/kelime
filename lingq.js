@@ -165,6 +165,9 @@ function senseHtml(tr,en,o){o=o||{};const sp=senseList,T=sp(tr),E=sp(en);if(!T.l
 
 // Metni dokunulabilir kelimelere böler. Harf içermeyen parçalar kelime sayılmaz (tire, sayı).
 // Depoda olmayan özel adlar (cümle ortasında büyük harfle başlayan: Neil, London) ve kısaltmalar (NTSB, NATO) otomatik yok sayılır: mavi görünmez.
-function autoIgn(p,parts,i){if(p.length>1&&p===p.toUpperCase()&&/\p{Lu}/u.test(p))return true;if(!/^\p{Lu}/u.test(p)||p==='I'||/^I['’]/.test(p))return false;
+function autoIgn(p,parts,i){const caps=x=>!!x&&/\p{Lu}/u.test(x)&&x===x.toUpperCase()&&x.length>1;if(caps(p)){if(/['’]/.test(p))return false;const nb=[parts[i-2],parts[i+2],parts[i-4],parts[i+4]].filter(x=>x&&/\p{L}/u.test(x));return!nb.some(x=>x===x.toUpperCase())}if(!/^\p{Lu}/u.test(p)||p==='I'||/^I['’]/.test(p))return false;
  let prev='';for(let j=i-1;j>=0;j--){prev=parts[j]+prev;if(/\S/.test(prev))break}return!(i===1&&!/\S/.test(parts[0]))&&!/[.!?:;"“”«»(\[—–-]\s*$/.test(prev)&&/\S/.test(prev)}
-function tokHtml(t,l){const parts=String(t||'').split(/([\p{L}\p{M}'’-]+)/u);return parts.map((p,i)=>{if(i%2===0||!/\p{L}/u.test(p))return esc(p);let c=wcls(l+':'+p.toLowerCase()),a='';const dw=D.words[l+':'+p.toLowerCase()];if(c==='s0'&&!(dw&&dw.unign)&&autoIgn(p,parts,i)){c='s3 sa';a=' data-a="1"'}return`<span class="w ${c}"${a}>${esc(p)}</span>`}).join('')}
+// Metin hatası düzeltme: "occur-even", "on-that" gibi yanlışlıkla tireyle birleşmiş kelimeler (aslında — tire) ayrı kelime gösterilir
+const HYS=new Set('even that which who whom whose and but or then this these those there it its they we you he she is was are were the an if when because although though while yet not also'.split(' ')),HYA=new Set(['that','and','but','which','who','because','although']);
+function fixHy(t,l){return String(t||'').replace(/(?<![\p{L}'’-])(\p{L}{2,})-(\p{L}{2,})(?![\p{L}'’-])/gu,(m,a,b)=>(!D.words[l+':'+m.toLowerCase()]&&(HYS.has(b.toLowerCase())||HYA.has(a.toLowerCase())))?a+'\u2009—\u2009'+b:m)}
+function tokHtml(t,l){const parts=fixHy(t,l).split(/([\p{L}\p{M}'’-]+)/u);return parts.map((p,i)=>{if(i%2===0||!/\p{L}/u.test(p))return esc(p);let c=wcls(l+':'+p.toLowerCase()),a='';const dw=D.words[l+':'+p.toLowerCase()];if(c==='s0'&&!(dw&&dw.unign)&&autoIgn(p,parts,i)){c='s3 sa';a=' data-a="1"'}return`<span class="w ${c}"${a}>${esc(p)}</span>`}).join('')}
