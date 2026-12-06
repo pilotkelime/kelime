@@ -138,6 +138,7 @@
 
     const enCount = Object.keys(D.words || {}).filter((x) => x.startsWith('en:')).length;
     const deCount = Object.keys(D.words || {}).filter((x) => x.startsWith('de:')).length;
+    const activeLangCount = l === 'de' ? deCount : enCount;
 
     return `
       <section class="lx-dash" aria-label="Lexora özet">
@@ -152,7 +153,15 @@
             </div>
           </div>
           <div class="lx-top-actions">
-            <div class="lx-lang-switch" role="group" aria-label="Uygulama dili"><button type="button" class="${l === 'en' ? 'on' : ''}" aria-pressed="${l === 'en'}" onclick="lxSetLanguage('en')">🇬🇧 EN</button><button type="button" class="${l === 'de' ? 'on' : ''}" aria-pressed="${l === 'de'}" onclick="lxSetLanguage('de')">🇩🇪 DE</button></div>
+            <details class="lx-language">
+              <summary class="lx-lang-current" aria-label="Dil seçimi: ${l === 'de' ? 'Almanca' : 'İngilizce'}, ${activeLangCount} kelime">
+                <span aria-hidden="true">${l === 'de' ? '🇩🇪' : '🇬🇧'}</span><b>${l === 'de' ? 'DE' : 'EN'}</b><span class="lx-lang-count">${activeLangCount.toLocaleString('tr')} kelime</span><span class="lx-lang-caret" aria-hidden="true">⌄</span>
+              </summary>
+              <div class="lx-language-menu" role="group" aria-label="Dil seç">
+                <button type="button" class="${l === 'en' ? 'selected' : ''}" aria-pressed="${l === 'en'}" onclick="lxSetLanguage('en')"><span>🇬🇧 İngilizce</span><b>${enCount.toLocaleString('tr')} kelime</b></button>
+                <button type="button" class="${l === 'de' ? 'selected' : ''}" aria-pressed="${l === 'de'}" onclick="lxSetLanguage('de')"><span>🇩🇪 Almanca</span><b>${deCount.toLocaleString('tr')} kelime</b></button>
+              </div>
+            </details>
             <button type="button" class="lx-icon-btn" aria-label="Görünüm temasını değiştir" title="Görünüm" onclick="if(typeof cycleTheme==='function')cycleTheme()">🌓</button>
             <button type="button" class="lx-icon-btn" aria-label="Ayarlar" onclick="go('settings')">⚙️</button>
           </div>
@@ -194,21 +203,6 @@
           <button type="button" class="lx-kpi" onclick="go('dict')">
             <span class="lx-kpi-label">⭐ Yeni kelimeler</span>
             <span class="lx-kpi-num">${newToday}</span>
-          </button>
-        </div>
-
-        <div class="lx-sec-head">
-          <span class="lx-sec-title">Dillerin</span>
-          <button type="button" class="lx-sec-link" onclick="go('stats')">İstatistikler ›</button>
-        </div>
-        <div class="lx-lang-list">
-          <button type="button" class="lx-lang-row ${l === 'en' ? 'active' : ''}" onclick="D.lang='en';save();draw()">
-            <span class="lx-lang-left"><span>🇬🇧</span><span>İngilizce</span></span>
-            <span class="lx-lang-badge">${enCount} kelime ›</span>
-          </button>
-          <button type="button" class="lx-lang-row ${l === 'de' ? 'active' : ''}" onclick="D.lang='de';save();draw()">
-            <span class="lx-lang-left"><span>🇩🇪</span><span>Almanca</span></span>
-            <span class="lx-lang-badge">${deCount} kelime ›</span>
           </button>
         </div>
 
