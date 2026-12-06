@@ -130,7 +130,7 @@ textarea.mean{font-size:20px;line-height:1.35;resize:none;overflow:hidden;min-he
 <nav class="row" id="nav"></nav><div id="v"><div class="box" style="text-align:center;margin-top:30vh">⏳ Kelime deposu yükleniyor…</div></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
-<script>const APPV=86</script>
+<script>const APPV=87</script>
 <script src="anki.js"></script>
 <script src="lingq.js"></script>
 <script src="backup.js"></script>
@@ -275,22 +275,22 @@ async function apkg1(f,mu){let l=$('#l').value;const m=busyBox('📦 '+(mu?`${mu
 try{const z=await JSZip.loadAsync(f);
 const newFmt=!!z.file('collection.anki21b');const c=z.file('collection.anki21b')||z.file('collection.anki21')||z.file('collection.anki2');if(!c)throw new Error('Deste bulunamadı.');
 m.textContent=newFmt?'Yeni Anki biçimi açılıyor…':'Kartlar okunuyor…';const SQL=await initSqlJs();let db=new SQL.Database(newFmt?await unz(await c.async('uint8array')):await c.async('uint8array'));if(newFmt)db=v18Fix(SQL,db);
-const meta=ankiMeta(db,l),q0=db.exec('select n.id,n.mid,n.flds,min(c.due),min(c.type) from notes n join cards c on c.nid=n.id group by n.id order by min(c.type)>0 desc, min(c.due), n.id')[0],rows=q0?q0.values:[];db.close();
+const meta=ankiMeta(db,l),q0=db.exec('select n.id,n.mid,n.flds,min(c.due),min(c.type),n.mod from notes n join cards c on c.nid=n.id group by n.id order by min(c.type)>0 desc, min(c.due), n.id')[0],rows=q0?q0.values:[];db.close();
 const dl=apkgLang(rows,meta);if(dl)l=dl;
 const map=await apkgMedia(z),rev={};for(const i in map)rev[map[i]]=i;
 const T0=Date.now(),keys=[],ex=[],deckOf={};let batch=[],stored=0,cover='',warn=false,upd=0,same=0;
 const flushImgs=async()=>{if(!batch.length)return;try{await putImgs(batch)}catch(x){warn=true}stored+=batch.length;batch=[]};
-for(let i=0;i<rows.length;i++){const[nid,mid,r]=rows[i];if(i%50===0){busyPct(i/rows.length);m.textContent=`Kartlar işleniyor… ${i} / ${rows.length} · ${stored} resim/ses kaydedildi`;await new Promise(s=>setTimeout(s,0))}
+for(let i=0;i<rows.length;i++){const[nid,mid,r]=rows[i],nmod=(+rows[i][5]||0)*1000;if(i%50===0){busyPct(i/rows.length);m.textContent=`Kartlar işleniyor… ${i} / ${rows.length} · ${stored} resim/ses kaydedildi`;await new Promise(s=>setTimeout(s,0))}
  const n=parseNoteNamed(r.split('\x1f'),(D.models[String(mid)]||{}).flds||[],l);if(!n.w)continue;n.w=n.w.replace(/[\u00AD\u200B-\u200F\u2060\uFEFF]/g,'').replace(/\u00A0/g,' ').trim();const k=wkey(l,n.w),o=D.words[k];
  for(const nm of new Set([...r.matchAll(/\[sound:([^\]]+)\]/g)].map(m=>m[1]).concat([...r.matchAll(/<img[^>]+src=["']([^"']+)/g)].map(m=>m[1])))){if(rev[nm]==null||!z.file(rev[nm]))continue;
   batch.push([nm,new Blob([await apkgFile(z,rev[nm],newFmt)],{type:MIME[(nm.split('.').pop()||'').toLowerCase()]||'image/jpeg'})]);if(!cover&&/\.(jpe?g|png|webp|gif)$/i.test(nm))cover=nm}
  if(batch.length>=100)await flushImgs();
  n.imgs=n.imgs.filter(s=>rev[s]!=null);n.img=n.imgs[0]||'';n.l=l;
  const mt=meta[nid]||{},keep=o&&o.sc&&o.sc.reps>=((mt.sc&&mt.sc.reps)||0);
- if(o&&o.note){const ri=((D.models[String(mid)]||{}).flds||[]).indexOf('Resim'),nf=r.split('\x1f'),oldI=o.imgs||(o.img?[o.img]:[]),newI=n.imgs||[];
+ if(o&&o.note){if(nmod)o.amod=Math.max(o.amod||0,nmod);const ri=((D.models[String(mid)]||{}).flds||[]).indexOf('Resim'),nf=r.split('\x1f'),oldI=o.imgs||(o.img?[o.img]:[]),newI=n.imgs||[];
   if(newI.length&&newI.join('|')!==oldI.join('|')){const roi=((D.models[String(o.note.mid)]||{}).flds||[]).indexOf('Resim');if(ri>=0&&roi>=0&&o.note.f)o.note.f[roi]=nf[ri];o.imgs=[...new Set([...newI])];o.img=o.imgs[0];o.imgAt=T0;if(mt.tags)o.tags=[...new Set(((o.tags||'')+' '+mt.tags).split(/\s+/).filter(Boolean))].join(' ');upd++}else same++;
   keys.push(k);ex.push(o.ex||o.w);continue}
- D.words[k]={...(o||{}),...n,s:o&&o.s!=null&&o.s!=0?o.s:1,lv:o&&o.lv||1,note:mt.note,deck:mt.deck,tags:mt.tags,sc:keep?o.sc:mt.sc,susp:o?o.susp:false,flag:o&&o.flag||mt.flag||0,addAt:o&&o.addAt||T0,imgAt:o&&n.imgs.length?T0:o&&o.imgAt};if(!D.words[k].imgAt)delete D.words[k].imgAt;
+ D.words[k]={...(o||{}),...n,s:o&&o.s!=null&&o.s!=0?o.s:1,lv:o&&o.lv||1,note:mt.note,deck:mt.deck,tags:mt.tags,sc:keep?o.sc:mt.sc,susp:o?o.susp:false,flag:o&&o.flag||mt.flag||0,addAt:o&&o.addAt||T0,amod:Math.max(o&&o.amod||0,nmod)||undefined,imgAt:o&&n.imgs.length?T0:o&&o.imgAt};if(!D.words[k].imgAt)delete D.words[k].imgAt;
  syncLv(D.words[k]);keys.push(k);ex.push(n.ex||n.w);const dk=(mt.deck||'Anki').split('::')[0];deckOf[dk]=(deckOf[dk]||0)+1}
 await flushImgs();
 const top=Object.entries(deckOf).sort((a,b)=>b[1]-a[1])[0],srcName=f.name.replace(/\.apkg$/i,'').replace(/^[0-9a-f]{8}-/,'').replace(/^Se.{1,3}ili.Notlar.*/,'Seçili Notlar'),name=top?top[0]:srcName;
