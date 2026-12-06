@@ -139,17 +139,13 @@
     return { key, word, mean, img };
   }
 
-  function lxVocabularyLevel(n) {
-    const levels = [
-      { min: 0, code: 'A1', tr: 'Başlangıç', en: 'Beginner', next: 500 },
-      { min: 500, code: 'A2', tr: 'Temel', en: 'Elementary', next: 1500 },
-      { min: 1500, code: 'B1', tr: 'Orta', en: 'Intermediate', next: 3000 },
-      { min: 3000, code: 'B2', tr: 'Orta üstü', en: 'Upper intermediate', next: 6000 },
-      { min: 6000, code: 'C1', tr: 'İleri', en: 'Advanced', next: 10000 },
-      { min: 10000, code: 'C2', tr: 'Yetkin', en: 'Proficient', next: null }
-    ];
-    const level = [...levels].reverse().find(x => n >= x.min) || levels[0];
-    return { ...level, progress: level.next ? Math.min(100, Math.round(100 * (n - level.min) / (level.next - level.min))) : 100 };
+  function lxVocabularyLevel(n, l) {
+    const goals = l === 'de' ? [690, 2070, 8280, 16560, 28635, 41745] : [500, 1500, 6000, 12000, 20750, 30250];
+    const names = [['Beginner 1','Başlangıç 1'],['Beginner 2','Başlangıç 2'],['Intermediate 1','Orta 1'],['Intermediate 2','Orta 2'],['Advanced 1','İleri 1'],['Advanced 2','İleri 2']];
+    let index = 0;
+    while (index < goals.length - 1 && n >= goals[index]) index++;
+    const min = index === 0 ? 0 : goals[index - 1], next = goals[index] || null;
+    return { en:names[index][0], tr:names[index][1], min, next, progress:next ? Math.min(100,Math.round(100*(n-min)/(next-min))) : 100 };
   }
 
   window.lxRenderHome = function lxRenderHome() {
@@ -178,7 +174,7 @@
     const deCount = Object.keys(D.words || {}).filter((x) => x.startsWith('de:')).length;
     const activeLangCount = l === 'de' ? deCount : enCount;
     const knownCount = Object.entries(D.words || {}).filter(([key, word]) => key.startsWith(l + ':') && word.s == 2).length;
-    const level = lxVocabularyLevel(knownCount);
+    const level = lxVocabularyLevel(knownCount, l);
 
     return `
       <section class="lx-dash" aria-label="Lexora özet">
@@ -214,7 +210,7 @@
             <path d="M165 150 L232 68 L285 118 L322 80 L360 124 L360 150 Z" fill="#0f8b8d" opacity="0.16"/>
             <path d="M210 150 L278 88 L335 135 L360 112 L360 150 Z" fill="#0b1f3a" opacity="0.18"/>
           </svg>
-          <div class="lx-hero-head"><span>Bugünkü öğrenmen</span><button type="button" class="lx-level-chip" onclick="go('dict')" aria-label="Tahmini kelime düzeyi: ${level.code} ${level.en}, ${knownCount.toLocaleString('tr')} bilinen kelime"><span class="lx-level-code">${level.code}</span><span class="lx-level-copy"><small>Tahmini kelime düzeyi</small><b>${level.en}</b><i><span style="width:${level.progress}%"></span></i></span></button></div>
+          <div class="lx-hero-head"><span>Bugünkü öğrenmen</span><button type="button" class="lx-level-chip" onclick="go('dict')" aria-label="LingQ level ${level.en} (${level.tr}), ${knownCount.toLocaleString('tr')} known words"><span class="lx-level-medal" aria-hidden="true"><svg viewBox="0 0 44 48"><path d="M9 2h10l5 17-8 4L7 9z" fill="#35a6a0"/><path d="M25 2h10l-1 7-9 14-8-4z" fill="#e26a58"/><path d="M12 2h6l4 13-5 3z" fill="#67d1c7"/><path d="M27 2h6l-8 16-5-3z" fill="#f29a7f"/><circle cx="22" cy="28" r="15" fill="#d9a633" stroke="#f5d985" stroke-width="2"/><circle cx="22" cy="28" r="11" fill="#f0bf4f"/><path d="m22 19 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="#fff4c2"/></svg></span><span class="lx-level-copy"><small>LingQ kelime seviyesi</small><b>${level.en}</b><em>${level.tr} · ${knownCount.toLocaleString('tr')}${level.next ? ' / ' + level.next.toLocaleString('tr') : ''}</em><i><span style="width:${level.progress}%"></span></i></span></button></div>
           <div class="lx-hero-body">
             <div class="lx-ring-wrap">
               <svg viewBox="0 0 84 84" aria-hidden="true">
