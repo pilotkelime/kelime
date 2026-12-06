@@ -3,9 +3,11 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- v174: Rebuild the video control bar as left/right groups, center the rewind numeral in its SVG, and make the selected reading mode distinct. Files: `index.html`, `lexora-theme.css`, `library.js`, `sw.js`.
+- v176: Organize library courses with sort modes, custom categories, manual order, and a progress-preserving lesson transfer. Files: `index.html`, `lexora-theme.css`, `library.js`, `sw.js`.
 
 ## Last releases
+- v176: Sort courses, assign categories, and move lessons between courses without losing progress. No data migration.
+- v175: Apply course/settings data immediately in sync. No data migration.
 - v174: Group playback controls left and mode/tools right, center the rewind numeral, and highlight the selected mode with a distinct icon and color. No data migration.
 - v173: Ship fixed-video page mode with spoken-cue auto-follow, centered rewind, and refreshed right-side controls; invalidate the prior app cache. No data migration.
 - v172: Fixed video with independently scrolling page mode, spoken-cue auto-follow above controls, and centered rewind/right-side action icons. No data migration.
