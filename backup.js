@@ -30,7 +30,7 @@ async function backupPick(el){const fl=[...el.files],m=$('#bm');if(!fl.length)re
   if(!o)throw new Error('veri.json bulunamadı. Bu bir Kelime Atölyesi yedeği değil ya da 1. parça seçilmedi.');
   if(o.parts&&o.parts>fl.length)throw new Error('Yedek '+o.parts+' parçadan oluşuyor, '+fl.length+' dosya seçtin. Hepsini birlikte seç.');
   const files=[];zs.forEach(z=>Object.values(z.files).filter(x=>!x.dir&&x.name.startsWith('resimler/')).forEach(x=>files.push(x)));pendingRestore={o,files};
-  m.innerHTML=`<div class="box"><b>${new Date(o.at).toLocaleString('tr')}</b> tarihli yedek: ${Object.keys(o.data.words).length} kelime, ${o.data.texts.length} ders, ${files.length} resim.<br>Geri yüklersen bu telefondaki mevcut veriler <b>yedektekilerle değişir</b>.<div class="row"><button onclick="backupRestore()">Geri yükle</button><button onclick="pendingRestore=null;$('#bm').textContent=''">Vazgeç</button></div></div>`}
+  m.innerHTML=`<div class="box"><b>${new Date(o.at).toLocaleString('tr')}</b> tarihli yedek: ${Object.keys(o.data.words).length} kelime, ${o.data.texts.length} ders, ${files.length} resim.<br>Geri yüklersen bu telefondaki mevcut veriler <b>yedektekilerle değişir</b>.<div class="row lx-bak-actions"><button type="button" class="lx-btn lx-btn-primary" onclick="backupRestore()">Geri yükle</button><button type="button" class="lx-btn lx-btn-ghost" onclick="pendingRestore=null;$('#bm').textContent=''">Vazgeç</button></div></div>`}
  catch(e){m.textContent='Okunamadı: '+e.message}el.value=''}
 async function backupRestore(){const p=pendingRestore,m=$('#bm');if(!p)return;m.textContent='Geri yükleniyor…';
  try{const list=[];for(const x of p.files){const k=decodeURIComponent(x.name.slice('resimler/'.length));const b=await x.async('blob');list.push([k,new Blob([b],{type:/png$/i.test(k)?'image/png':/webp$/i.test(k)?'image/webp':'image/jpeg'})])}
@@ -42,9 +42,31 @@ function backupNag(){const n=Object.keys(D.words).length;if(n<10)return'';const 
  return sn+`<div class="box nag" onclick="go('bak')">💾 ${a===null?'Henüz hiç yedek almadın.':a+' gündür yedek almadın.'} Yedek almak için dokun.</div>`}
 function draw2(){const s=$('#bs');if(s)s.innerHTML=backupStatus()}
 function backupStatus(){const a=backupAge();if(a===null)return'Henüz yedek alınmadı.';const t=new Date(D.lastBackup).toLocaleString('tr',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});return'Son yedek: '+t+(a===0?' (bugün)':' ('+a+' gün önce)')}
-function backupScreen(){return`<div class="hero"><h2>💾 Yedek</h2><span id="bs">${backupStatus()}</span></div>
- ${typeof syncBox==='function'?syncBox():''}
- <div class="box"><b>Tam yedek</b><br><small>Kelimeler, seviyeler, Anki ilerlemesi, dersler, kart şablonları ve resimler tek dosyada.</small>
- <div class="row"><button onclick="backupDownload()">⬇️ Yedeği indir</button><button onclick="backupShare()">📤 Drive'a / paylaş</button></div>
- <label>📥 Yedekten geri yükle<input type="file" multiple accept=".zip,application/zip" onchange="backupPick(this)"></label><div id="bm"></div></div>
- <details class="box"><summary>Kelime listesi (Anki / Quizlet için metin)</summary><button onclick="exp()">Listeyi oluştur</button><textarea id="b" rows="8"></textarea><div class="row"><button onclick="navigator.clipboard.writeText($('#b').value).catch(()=>$('#b').select())">Kopyala</button></div></details>`}
+function backupScreen(){return`<div class="lx-bak">
+  <div class="hero lx-bak-hero"><h2>💾 Yedek</h2><span id="bs" class="lx-bak-sub">${backupStatus()}</span></div>
+  ${typeof syncBox==='function'?syncBox():''}
+  <div class="box lx-bak-card">
+    <div class="lx-bak-title">Tam yedek</div>
+    <p class="lx-bak-desc">Kelimeler, seviyeler, Anki ilerlemesi, dersler, kart şablonları ve resimler tek veya parçalı <code>.zip</code> dosyası olarak yedeklenir.</p>
+    <div class="row lx-bak-grid">
+      <button type="button" class="lx-btn lx-btn-primary" onclick="backupDownload()"><span class="lx-btn-ico" aria-hidden="true">⬇️</span><span>Yedeği indir</span></button>
+      <button type="button" class="lx-btn lx-btn-secondary" onclick="backupShare()"><span class="lx-btn-ico" aria-hidden="true">📤</span><span>Drive'a / paylaş</span></button>
+    </div>
+    <label class="lx-file-btn">
+      <span class="lx-btn-ico" aria-hidden="true">📥</span>
+      <span class="lx-file-copy"><b>Yedekten geri yükle</b><small>Bir veya birden fazla .zip parçası seç</small></span>
+      <input type="file" multiple accept=".zip,application/zip" onchange="backupPick(this)">
+    </label>
+    <div id="bm" class="lx-bak-msg"></div>
+  </div>
+  <details class="box lx-bak-details">
+    <summary>Kelime listesi (Anki / Quizlet için metin)</summary>
+    <div class="lx-bak-details-body">
+      <div class="row lx-bak-actions">
+        <button type="button" class="lx-btn lx-btn-secondary" onclick="exp()">Listeyi oluştur</button>
+        <button type="button" class="lx-btn lx-btn-ghost" onclick="navigator.clipboard.writeText($('#b').value).catch(()=>$('#b').select())">Kopyala</button>
+      </div>
+      <textarea id="b" rows="8"></textarea>
+    </div>
+  </details>
+</div>`}

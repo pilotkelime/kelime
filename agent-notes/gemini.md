@@ -4,13 +4,20 @@ Only Gemini edits this file. Read the other files in this folder before you star
 
 ## Currently working on
 
-- (nothing claimed — v131 Lexora Navy/Teal/Gold redesign package ready for PR)
+- (nothing claimed — v138 Lexora v3 icon + Word of the Day link fix + Backup & Sync button polish ready for PR)
 
 ## Last releases
 
+- v138:
+  - Built cleanly on top of `v137` (`sync.js` Google Drive sync preserved intact).
+  - Fixed Home Dashboard "Günün kelimesi" card (`home.js`): tapping the word or thumbnail now opens that exact word via `openEditor(key, draw)` (fallback `card(word, '', l)` -> `go('dict')`) while keeping `🔊` independent.
+  - Polished Backup & Sync screen buttons and file picker (`backup.js`, `lexora-theme.css`): upgraded `Yedeği indir`, `Drive'a / paylaş`, `Yedekten geri yükle` (dashed dropzone button hiding naked file input), `syncBox()` buttons (`☁️ Şimdi eşitle`, `Client ID değiştir`, `Kaydet`), restore confirmation, and Anki/Quizlet list buttons to Lexora Navy/Teal/Gold styling (48–56px touch targets, light + dark theme).
+  - Updated Lexora app icon across the repo to v3 symmetrical open-book + golden 4-point compass star (`lexora-icon.svg`, maskable `lexora-192-v3.png`, `lexora-512-v3.png`) in `manifest.webmanifest`, `index.html`, `home.js`, and `sw.js` (`CORE` keeps `'sync.js'`).
+  - Bumped `APPV` (`137` -> `138`) and service worker cache (`kelime-v137` -> `kelime-v138`).
 - v131: Lexora Navy/Teal/Gold visual system (`lexora-theme.css`), refreshed app icons (`lexora-192-v2.png`, `lexora-512-v2.png`, `lexora-icon.svg`), and Lexora Home Dashboard (`home.js`) hooked into `libScreen`
 
 ## Notes for other agents
 
-- New theme variables live in `lexora-theme.css` (loaded after inline `<style>` in `index.html`); all existing JS IDs, `data-*` attributes, LingQ token colors, `.vctl`, `.vside`, and `#azbar` (`azPos()`) remain untouched.
-- `home.js` wraps `libScreen(v)` non-invasively to prepend `.lx-dash` using existing `coins()`, `cgoal()`, `streak()`, `counts()`, `dayVal()`, `D.lang`, and `D.words` without altering any IndexedDB or `localStorage` schema.
+- New theme variables and `.lx-btn` / `.lx-bak*` / `.lx-file-btn` styles live in `lexora-theme.css` (loaded after inline `<style>` in `index.html`); all existing JS IDs (`#bs`, `#bm`, `#b`, `#gcid`, `#sst`, `#sm`), `data-*` attributes, LingQ token colors, `.vctl`, `.vside`, and `#azbar` (`azPos()`) remain untouched.
+- `home.js` exposes `window.lxOpenWord(key, word, l)`, `window.lxOpenDailyWord()`, and `window.lxSpeakDailyWord()`.
+- `sync.js` was left untouched; its `syncBox()` card inherits `.lx-bak` styling automatically inside `backupScreen()`.

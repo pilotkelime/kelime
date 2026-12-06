@@ -1,28 +1,47 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Lexora">
   <defs>
-    <linearGradient id="lxBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#122E52"/>
-      <stop offset="55%" stop-color="#0B1F3A"/>
-      <stop offset="100%" stop-color="#071528"/>
+    <radialGradient id="bg" cx="50%" cy="46%" r="58%">
+      <stop offset="0%" stop-color="#103854"/>
+      <stop offset="60%" stop-color="#081C36"/>
+      <stop offset="100%" stop-color="#040F20"/>
+    </radialGradient>
+    <linearGradient id="teal" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#5CE6DC"/>
+      <stop offset="55%" stop-color="#1BC5BE"/>
+      <stop offset="100%" stop-color="#0E8B92"/>
     </linearGradient>
-    <linearGradient id="lxTeal" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#35DFDC"/>
-      <stop offset="55%" stop-color="#14A3A8"/>
-      <stop offset="100%" stop-color="#0C7C86"/>
+    <linearGradient id="pageL" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F6F2E4"/>
     </linearGradient>
-    <linearGradient id="lxGold" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#F6D072"/>
-      <stop offset="55%" stop-color="#E5B04B"/>
-      <stop offset="100%" stop-color="#C88E2A"/>
+    <linearGradient id="pageR" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F6F2E4"/>
+    </linearGradient>
+    <linearGradient id="gold1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FBE08C"/>
+      <stop offset="100%" stop-color="#C88B2B"/>
+    </linearGradient>
+    <linearGradient id="gold2" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E6B24C"/>
+      <stop offset="100%" stop-color="#A66D1B"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#lxBg)"/>
-  <!-- Outer turquoise page -->
-  <path d="M98 164c0-11 9-20 20-20h10c7 0 12 5 12 12v176c0 18 14 32 32 32 32 0 62 10 88 28 5 3 2 11-4 9-36-13-78-16-122-8-20 4-36-11-36-31V164z" fill="url(#lxTeal)" opacity="0.88"/>
-  <!-- Inner bright turquoise page -->
-  <path d="M148 134c0-11 9-20 20-20h12c7 0 12 5 12 12v180c0 16 12 29 28 31 28 4 54 16 74 34 4 4 0 11-5 9-32-12-66-16-103-10-21 3-38-13-38-34V134z" fill="url(#lxTeal)"/>
-  <!-- White L-shaped main page -->
-  <path d="M206 106c0-14 14-23 26-17 20 10 34 22 34 42v124h10c48-10 98-2 138 30 6 5 2 14-6 13-48-7-96 6-138 36-8 6-19 6-27 0-12-9-23-17-37-22V106z" fill="#FFFFFF"/>
-  <!-- Gold bookmark ribbon -->
-  <path d="M342 332h52v96c0 6-7 10-12 6l-14-12-14 12c-5 4-12 0-12-6v-96z" fill="url(#lxGold)"/>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Outer turquoise book cover/pages -->
+  <path d="M88 358 L122 238 L142 235 L118 334 C168 320 220 330 256 364 C292 330 344 320 394 334 L370 235 L390 238 L424 358 C362 336 300 346 256 384 C212 346 150 336 88 358 Z" fill="url(#teal)" opacity="0.88"/>
+  <!-- Mid turquoise pages -->
+  <path d="M124 322 L144 218 L164 216 L146 302 C188 294 226 308 256 344 C286 308 324 294 366 302 L348 216 L368 218 L388 322 C336 308 290 320 256 356 C222 320 176 308 124 322 Z" fill="url(#teal)"/>
+  <!-- Left & Right Ivory Main Pages -->
+  <path d="M250 342 C226 296 194 282 152 288 L170 202 C214 206 242 232 250 272 Z" fill="url(#pageL)"/>
+  <path d="M262 342 C286 296 318 282 360 288 L342 202 C298 206 270 232 262 272 Z" fill="url(#pageR)"/>
+  <!-- Gold 4-Point Compass Star -->
+  <polygon points="256,120 270,174 256,184" fill="url(#gold1)"/>
+  <polygon points="256,120 242,174 256,184" fill="url(#gold2)"/>
+  <polygon points="318,184 270,174 256,184" fill="url(#gold1)"/>
+  <polygon points="318,184 270,194 256,184" fill="url(#gold2)"/>
+  <polygon points="256,248 270,194 256,184" fill="url(#gold1)"/>
+  <polygon points="256,248 242,194 256,184" fill="url(#gold2)"/>
+  <polygon points="194,184 242,174 256,184" fill="url(#gold1)"/>
+  <polygon points="194,184 242,194 256,184" fill="url(#gold2)"/>
 </svg>
