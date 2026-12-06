@@ -74,7 +74,7 @@ body.reviewing #nav{display:none}body.reviewing main{padding:0;max-width:none}
 .stats.dk{color:var(--fg)}.stats.dk small{opacity:.7}
 .chart{position:relative;display:flex;gap:3px;align-items:flex-end;height:150px;margin:8px 0}.col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%}.col small{font-size:10px;opacity:.7;height:18px}
 .bars{flex:1;width:100%;display:flex;gap:1px;align-items:flex-end;max-height:78%}.bars i{flex:1;border-radius:3px 3px 0 0;min-height:1px}.b1,.lg .c1{background:#e0a800}.b2,.lg .c2{background:#30a46c}
-.gl{position:absolute;left:0;right:0;border-top:2px dashed #e5484d88}.lg{display:block;opacity:.8}.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 3px 0 8px}.lg .c3{border-top:2px dashed #e5484d;height:0}
+.gl{position:absolute;left:0;right:0;border-top:2px dashed #e5484d88}.sgrid{display:grid!important;grid-template-columns:repeat(3,1fr);gap:10px 6px}.sgrid b{font-size:19px!important}.b1.ok{background:#f2b705;box-shadow:0 0 0 1px #c98f00 inset}.b4,.lg .c4{background:#3e63dd}.b5,.lg .c5{background:#d6409f}.cpop{position:fixed;right:14px;top:60px;z-index:99;background:#f2c037;color:#3a2a00;font-weight:800;border-radius:16px;padding:4px 10px;box-shadow:0 2px 8px #0004;animation:cpop 1.3s ease-out forwards;pointer-events:none}@keyframes cpop{0%{opacity:0;transform:translateY(10px) scale(.8)}20%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-24px)}}.lg{display:block;opacity:.8}.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 3px 0 8px}.lg .c3{border-top:2px dashed #e5484d;height:0}
 .lvbar{display:flex;gap:8px;height:110px;align-items:flex-end;margin-top:10px}.lvbar div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.lvbar i{width:70%;border-radius:4px 4px 0 0;border:1px solid #e0a80055}.lvbar small{font-size:11px;opacity:.7}
 .ed,.pv{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:10;display:flex;flex-direction:column}.pv{z-index:11;background:#fff}.pv iframe{flex:1;border:0;width:100%}
 body.editing #nav{display:none}.pv .rtop button{font-size:15px}.pv .rtop button:first-child{font-size:22px}.edb{padding:10px 12px 40px;max-width:640px;margin:0 auto;width:100%;box-sizing:border-box}
@@ -130,7 +130,7 @@ textarea.mean{font-size:20px;line-height:1.35;resize:none;overflow:hidden;min-he
 <nav class="row" id="nav"></nav><div id="v"><div class="box" style="text-align:center;margin-top:30vh">⏳ Kelime deposu yükleniyor…</div></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
-<script>const APPV=87</script>
+<script>const APPV=88</script>
 <script src="anki.js"></script>
 <script src="lingq.js"></script>
 <script src="backup.js"></script>
