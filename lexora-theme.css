@@ -1362,3 +1362,13 @@ body.vlpagemode #v .vnav{margin-bottom:12px}
  .vctl.vlctl .vlctl-right .vl-action-btn.vcl{flex-basis:34px;width:34px;height:34px;min-width:34px}
  .ai-orb{width:30px;height:30px}
 }
+
+/* v176: Library course and lesson organization. */
+.lib-sort-note{margin:-2px 0 8px;color:var(--muted);font-size:12px}
+.sort-choice{display:flex;flex:1;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+.sort-choice b{font-size:15px}.sort-choice small{font-size:12px;opacity:.7}
+#sh2 .msh label{display:block;margin:10px 0 6px;font-size:13px;font-weight:700}
+#sh2 .msh select{display:block;width:100%;min-height:48px;margin:6px 0 8px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);font:inherit}
+#sh2 .msh input{width:100%;box-sizing:border-box}
+.lbt .lmove{color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,var(--card));border-color:color-mix(in srgb,var(--ac) 28%,var(--line))}
+@media(max-width:430px){.lbt{gap:2px}.lbt button{min-width:32px;padding-inline:5px}.lmove{font-weight:800}}
