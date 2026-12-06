@@ -50,12 +50,14 @@ async function run(say,interactive){
   const baseByShard=Array.from({length:NSH},()=>[]);for(const k in base.wh)baseByShard[shard(k)].push(k);
   const changed=new Set();for(const k in L)if(lh[k]!==base.wh[k])changed.add(shard(k));for(const k in base.wh)if(!(k in L))changed.add(shard(k));
   const ops=[];let delPlan=0;const newBase={};
+  const todoN=[];for(let s=0;s<NSH;s++){const rem=F['w-'+s],rH=rem&&rem.appProperties&&rem.appProperties.h;if((!!rH&&rH!==base.sh['w-'+s])||changed.has(s)||(!rem&&base.sh['w-'+s]!==undefined))todoN.push(s)}
+  let doneN=0;
   for(let s=0;s<NSH;s++){
    const name='w-'+s,rem=F[name],rHash=rem&&rem.appProperties&&rem.appProperties.h;
    const remoteChanged=!!rHash&&rHash!==base.sh[name],forceUp=!rem&&base.sh[name]!==undefined;
    const localChanged=changed.has(s)||forceUp;
    if(!remoteChanged&&!localChanged)continue;
-   say('Kelimeler eşitleniyor… '+(s+1)+'/'+NSH);
+   say('Kelimeler eşitleniyor… '+(++doneN)+'/'+todoN.length+' değişen parça ('+(NSH-todoN.length)+' parça aynı, atlandı)');
    let R={};if(remoteChanged)R=JSON.parse(await getText(rem.id));
    const keys=new Set([...byShard[s],...baseByShard[s],...Object.keys(R)]),fin={};let differsFromRemote=false;
    for(const k of keys){const l=L[k],r=R[k],rhh=hj(r);
@@ -134,7 +136,7 @@ window.syncNow2=async function(){try{toast('☁️ Eşitleniyor…');const r=awa
 // otomatik: açılışta ve ara sıra (jeton geçerliyse sessizce)
 async function auto(){if(busy||localStorage.getItem(ON)!=='1'||!cached()||!window.booted)return;if(document.body.classList.contains('reviewing'))return;if(DV===seenDV&&Date.now()-lastRun<10*60*1000)return;
  try{await run(()=>{},false)}catch(e){if(e.message!=='GIRIS')localStorage.setItem(ERR,e.message)}}
-setTimeout(auto,5000);setInterval(auto,3*60*1000);
+setTimeout(auto,2000);setInterval(auto,3*60*1000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastRun>5*60*1000)setTimeout(auto,800)});
 window.syncDebug={h53,decide,shard};
 })();
