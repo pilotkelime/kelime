@@ -3,9 +3,13 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
+- v179: Preserve the current playback time and play/pause state when switching video reading modes. Files: `index.html`, `library.js`, `sw.js`.
 - v176: Organize library courses with sort modes, custom categories, manual order, and a progress-preserving lesson transfer. Files: `index.html`, `lexora-theme.css`, `library.js`, `sw.js`.
 
 ## Last releases
+- v179: Keep video time and playback state when switching between page, sentence, and scrolling modes. No data migration.
+- v178: Preserve word hints and enrichment on sync conflicts. No data migration.
+- v177: Restore completed course cards in the library. No data migration.
 - v176: Sort courses, assign categories, and move lessons between courses without losing progress. No data migration.
 - v175: Apply course/settings data immediately in sync. No data migration.
 - v174: Group playback controls left and mode/tools right, center the rewind numeral, and highlight the selected mode with a distinct icon and color. No data migration.
