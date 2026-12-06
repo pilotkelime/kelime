@@ -1221,3 +1221,9 @@ body {
 /* Reader playback follows the spoken sentence in a steady top-down flow. */
 body[data-reader-weight="bold"] #txt{font-weight:650}
 body.vlmode #txt .ss{scroll-margin-top:16vh}
+
+/* v162 (Claude): lesson tags, order buttons */
+.tgs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.tg{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--card,#8882);border:1px solid var(--line,#8884);color:var(--ink,inherit);opacity:.9}
+.lbt{display:flex;gap:4px;align-items:center;margin-left:auto}.lbt button{min-height:34px;min-width:34px;padding:0 8px;margin:0;border-radius:10px;font-size:14px}
+.chips2.wrap{flex-wrap:wrap;overflow:visible}
+#sh2 #tgin{width:100%;margin:8px 0}

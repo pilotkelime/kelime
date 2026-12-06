@@ -34,3 +34,5 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v158 (Claude): importPack honors lesson.done (LingQ percentCompleted>=100).
 
 - v161 (Claude): word highlight palette (blue new, amber levels, readable text) + .chips2/#libq spacing; appended at end of lexora-theme.css.
+
+- v164 (Claude): lesson tags (t.tg), lesson order (t.so, course.sort), course order (c.ord), tag tab, manual up/down; pack lessons accept tags/by/lvl/done; sync union prefers newer .mt.
