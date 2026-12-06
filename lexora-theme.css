@@ -1320,3 +1320,45 @@ body.vlpagemode #v .vnav{margin-bottom:12px}
  .vctl .vl-action-btn.vcl{flex-basis:40px;width:40px;height:40px;min-width:40px}
  .vctl .vl-rewind-glyph{width:34px;height:34px}
 }
+
+/* v174: explicit control groups remove the unused tail space on narrow screens. */
+.vctl.vlctl{justify-content:space-between;gap:0;padding:8px 12px 12px;overflow:hidden}
+.vlctl-left,.vlctl-right{position:relative;z-index:1;display:flex;align-items:center;min-width:0;flex:0 0 auto}
+.vlctl-left{gap:7px}
+.vlctl-right{gap:8px;margin-left:auto}
+.vctl.vlctl .vlctl-left .vpl{flex:0 0 48px;width:48px;height:48px}
+.vctl.vlctl .vlctl-left .vl-rewind{flex:0 0 42px;width:42px;min-width:42px;height:42px;padding:0!important;justify-content:center}
+.vctl.vlctl .vl-rewind-svg{width:30px;height:30px;display:block}
+.vside .vl-rewind .vl-rewind-svg{width:27px;height:27px}
+.vctl.vlctl .vlctl-left .vl-speed{flex:0 0 42px;width:42px;min-width:42px;padding:0 2px;justify-content:center;text-align:center;font-size:18px!important}
+.vctl.vlctl .vlctl-right .vl-action-btn{flex:0 0 40px;width:40px;height:40px;min-width:40px}
+.vctl.vlctl .vlctl-right .vl-action-btn.vcl{flex-basis:44px;width:44px;height:44px;min-width:44px}
+.vlctl-divider{width:1px;height:24px;flex:0 0 1px;margin:0 2px;background:color-mix(in srgb,var(--fg) 22%,transparent)}
+.vctl.vlctl .vl-mode-btn{border-color:color-mix(in srgb,var(--ac) 45%,transparent)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 13%,transparent),0 4px 14px color-mix(in srgb,var(--ac) 18%,transparent)!important}
+.vctl.vlctl .vl-mode-btn[data-mode="page"]{color:#71d5ff;background:color-mix(in srgb,#22b8e6 13%,transparent)!important}
+.vctl.vlctl .vl-mode-btn[data-mode="sent"]{color:#c6a1ff;background:color-mix(in srgb,#9a69ee 13%,transparent)!important;border-color:color-mix(in srgb,#9a69ee 40%,transparent)!important}
+.vctl.vlctl .vl-mode-btn[data-mode="scroll"]{color:#62dfc2;background:color-mix(in srgb,#12b99a 13%,transparent)!important;border-color:color-mix(in srgb,#12b99a 40%,transparent)!important}
+@media(max-width:420px){
+ .vctl.vlctl{left:8px;right:8px;padding:6px 6px 10px}
+ .vlctl-left{gap:4px}
+ .vlctl-right{gap:4px}
+ .vctl.vlctl .vlctl-left .vpl{flex-basis:38px;width:38px;height:38px}
+ .vctl.vlctl .vlctl-left .vl-rewind{flex-basis:36px;width:36px;min-width:36px;height:38px}
+ .vctl.vlctl .vl-rewind-svg{width:27px;height:27px}
+ .vctl.vlctl .vlctl-left .vl-speed{flex-basis:34px;width:34px;min-width:34px;font-size:16px!important}
+ .vctl.vlctl .vlctl-right .vl-action-btn{flex-basis:34px;width:34px;height:36px;min-width:34px;border-radius:11px!important}
+ .vctl.vlctl .vlctl-right .vl-action-btn.vcl{flex-basis:38px;width:38px;height:38px;min-width:38px}
+ .vlctl-divider{height:22px;margin:0 1px}
+}
+@media(max-width:360px){
+ .vctl.vlctl{padding-inline:5px}
+ .vlctl-left,.vlctl-right{gap:3px}
+ .vctl.vlctl .vlctl-left .vpl{flex-basis:36px;width:36px;height:36px}
+ .vctl.vlctl .vlctl-left .vl-rewind{flex-basis:32px;width:32px;min-width:32px}
+ .vctl.vlctl .vl-rewind-svg{width:25px;height:25px}
+ .vctl.vlctl .vlctl-left .vl-speed{flex-basis:31px;width:31px;min-width:31px;font-size:15px!important}
+ .vctl.vlctl .vlctl-right .vl-action-btn{flex-basis:31px;width:31px;height:34px;min-width:31px;border-radius:10px!important}
+ .vctl.vlctl .vlctl-right .vl-action-btn svg{width:18px;height:18px}
+ .vctl.vlctl .vlctl-right .vl-action-btn.vcl{flex-basis:34px;width:34px;height:34px;min-width:34px}
+ .ai-orb{width:30px;height:30px}
+}
