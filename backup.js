@@ -34,15 +34,16 @@ async function backupPick(el){const fl=[...el.files],m=$('#bm');if(!fl.length)re
  catch(e){m.textContent='Okunamadı: '+e.message}el.value=''}
 async function backupRestore(){const p=pendingRestore,m=$('#bm');if(!p)return;m.textContent='Geri yükleniyor…';
  try{const list=[];for(const x of p.files){const k=decodeURIComponent(x.name.slice('resimler/'.length));const b=await x.async('blob');list.push([k,new Blob([b],{type:/png$/i.test(k)?'image/png':/webp$/i.test(k)?'image/webp':'image/jpeg'})])}
-  await putImgs(list);D=p.o.data;cur=0;pendingRestore=null;save();for(const k in urls)delete urls[k];for(const k in dataUrls)delete dataUrls[k];
+  await putImgs(list);try{await dataDb().then(db=>new Promise(ok=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').delete('sync');t.oncomplete=ok;t.onerror=ok}))}catch(e){}D=p.o.data;cur=0;pendingRestore=null;save();for(const k in urls)delete urls[k];for(const k in dataUrls)delete dataUrls[k];
   go('lib');$('#v').insertAdjacentHTML('afterbegin',`<div class="box">✅ Yedek geri yüklendi: ${Object.keys(D.words).length} kelime, ${list.length} resim.</div>`)}
  catch(e){m.textContent='Geri yüklenemedi: '+e.message}}
 function backupAge(){if(!D.lastBackup)return null;return Math.floor((Date.now()-D.lastBackup)/864e5)}
-function backupNag(){const n=Object.keys(D.words).length;if(n<10)return'';const a=backupAge();if(a!==null&&a<7)return'';
- return`<div class="box nag" onclick="go('bak')">💾 ${a===null?'Henüz hiç yedek almadın.':a+' gündür yedek almadın.'} Yedek almak için dokun.</div>`}
+function backupNag(){const n=Object.keys(D.words).length;if(n<10)return'';const sn=typeof syncNag==='function'?syncNag():'';const a=backupAge();if(a!==null&&a<7)return sn;
+ return sn+`<div class="box nag" onclick="go('bak')">💾 ${a===null?'Henüz hiç yedek almadın.':a+' gündür yedek almadın.'} Yedek almak için dokun.</div>`}
 function draw2(){const s=$('#bs');if(s)s.innerHTML=backupStatus()}
 function backupStatus(){const a=backupAge();if(a===null)return'Henüz yedek alınmadı.';const t=new Date(D.lastBackup).toLocaleString('tr',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});return'Son yedek: '+t+(a===0?' (bugün)':' ('+a+' gün önce)')}
 function backupScreen(){return`<div class="hero"><h2>💾 Yedek</h2><span id="bs">${backupStatus()}</span></div>
+ ${typeof syncBox==='function'?syncBox():''}
  <div class="box"><b>Tam yedek</b><br><small>Kelimeler, seviyeler, Anki ilerlemesi, dersler, kart şablonları ve resimler tek dosyada.</small>
  <div class="row"><button onclick="backupDownload()">⬇️ Yedeği indir</button><button onclick="backupShare()">📤 Drive'a / paylaş</button></div>
  <label>📥 Yedekten geri yükle<input type="file" multiple accept=".zip,application/zip" onchange="backupPick(this)"></label><div id="bm"></div></div>
