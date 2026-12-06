@@ -1,0 +1,28 @@
+name: Apply Lexora v138
+on:
+  push:
+    branches:
+      - gemini/lexora-v138-ui-polish
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply v138 package
+        run: |
+          if [ ! -f lexora-v138-update.zip ]; then
+            echo "Already applied."
+            exit 0
+          fi
+          git config user.name "pilotkelime"
+          git config user.email "pilotkelime@users.noreply.github.com"
+          unzip -o lexora-v138-update.zip -d /tmp/v138
+          bash /tmp/v138/apply-v138.sh
+          git rm -f lexora-v138-update.zip .github/workflows/apply-v138.yml
+          git add lexora-icon.svg lexora-192-v3.png lexora-512-v3.png manifest.webmanifest index.html home.js backup.js lexora-theme.css sw.js agent-notes/gemini.md
+          git commit -m "feat: v138 fix Word of the Day link, polish backup/sync buttons, update Lexora v3 icon"
+          git push origin gemini/lexora-v138-ui-polish
