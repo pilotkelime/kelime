@@ -34,6 +34,7 @@ function playFrom(id,v,pg){const i=D.texts.findIndex(t=>t.id===id);if(i<0)return
 function card(word,src,lang,ext){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k=wkey(l,word),sent=sentenceOf(x.t,word),ctx=encCtx(sent||src,src,word);
  const w={...(D.words[k]||{w:word,s:0,int:0})};if(!w.ex&&sent)w.ex=sent;
  const lk=(!ext||!ext.one)&&!/\s/.test(word)?findLemma(l,word):null,base=lk&&lk!==k?D.words[lk]:null,vb=base||w;if(base&&!w.tr){w.tr=base.tr;w.en=base.en}
+ if(ctx&&(w.s==1||w.s==2)){w.seen=[ctx,...(w.seen||[]).filter(e=>!(e.id===ctx.id&&e.s===ctx.s))].slice(0,6);if(D.words[k])D.words[k].seen=w.seen}
  const ok=base?lk:k,SL=senseList(w.tr),ctxI=ctx?senseOfCtx(SL,ctx.tr,ctx.s):null;if(ctx&&ctxI!=null)ctx.si=ctxI;window._sn={k,ok,l,ctxI,word};
  const lsrc=D.words[k]&&!D.words[k].of?D.words[k]:null;if(lsrc)syncLv(lsrc);const lvw=base||(D.words[k]&&lvW(D.words[k])!==D.words[k]&&lvW(D.words[k]))||lsrc||w,lv=lvw.s==1?(lvw.lv||1):lvw.s==2?5:0;window._sheet={word,src,lang,ext};
  $('#sh').innerHTML=`<div class="lq"><div class="lqh"><b class="lqw">${esc(word)}</b><button class="ic" id="sp">🔊</button><span class="lqp" id="pos">${esc(String(vb.pos||'').slice(0,40))}</span><button class="ic" id="z">✕</button></div>
@@ -62,12 +63,12 @@ function card(word,src,lang,ext){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k
  if($('#gib'))$('#gib').onclick=async()=>{const b=$('#gib');b.disabled=true;b.textContent='🖼 Üretiliyor…';try{const tk=base?lk:k;if(!base){['w','ar','tr','en'].forEach(i=>{if($('#'+i))w[i]=$('#'+i).value.trim()});if(!w.s){w.s=1;w.lv=1}const ai=window._aiLast&&window._aiLast.k===k?window._aiLast.r:null;D.words[k]=w;if(ai)aiApply(k,ai);save()}await aiImage(tk);toast('Resim eklendi');card(word,src,lang,ext)}catch(e){toast(e.message);b.disabled=false;b.textContent='🖼 Gemini resim'}};
  if($('#aib'))$('#aib').onclick=()=>aiReady()?aiForSheet(word,x.t,l,k):(()=>{$('#sh').innerHTML='';tab='settings';draw()})();if($('#xed'))$('#xed').onclick=()=>{$('#sh').innerHTML='';openEditor(k,()=>draw())};
  if(ext)[['xl','L'],['xr','R'],['x1','one'],['xdl','dl'],['xdr','dr']].forEach(([id,f])=>{const b=$('#'+id);if(b&&ext[f])b.onclick=ext[f]});
- const ign=w.s==3||window._tapAuto||(!D.words[k]&&/^\p{Lu}/u.test(word)&&word!==word.toUpperCase()&&false);window._tapAuto=false;
+ const autoN=!!window._tapAuto&&!(D.words[k]&&D.words[k].s==3),ign=w.s==3||window._tapAuto||(!D.words[k]&&/^\p{Lu}/u.test(word)&&word!==word.toUpperCase()&&false);window._tapAuto=false;
  // LingQ gibi: mavi kelimeye dokununca otomatik sarı (seviye 1) olur ve "Claude ile hazırla" listesine girer
  const blue=!ign&&(!D.words[k]||!D.words[k].s)&&!/\s/.test(word)&&!(ext&&ext.one===false);
- if(blue){w.s=1;w.lv=1;w.w=w.w||word;w.l=l;w.prep=1;w.due=w.due||Date.now();w.addAt=Date.now();if(base&&!w.note)w.of=lk;if(ctx)w.seen=[ctx];if(base&&!w.tr){delete w.tr;delete w.en}D.words[k]=w;logAct('lq');save();window._autoLq=k;
+ if(blue){w.s=1;w.lv=1;w.w=w.w||word;w.l=l;w.prep=1;w.due=w.due||Date.now();w.addAt=Date.now();if(base&&!w.note)w.of=lk;if(ctx)w.seen=[ctx];if(base&&!w.tr){delete w.tr;delete w.en}D.words[k]=w;logAct('lq');save();window._autoLq=k;const am0=$('#ankim');if(am0&&!$('#sh .seen'))am0.insertAdjacentHTML('afterend',seenHtml(w,base,word));
   document.querySelectorAll('#sh .lvl button').forEach(b=>b.classList.toggle('on',b.dataset.l==='1'));toast(`🟡 ${word} → seviye 1 · Claude ile hazırla listesine eklendi`)}
- if(vb.tr||vb.en||vb.note||base||ign){const sg=$('#sug');sg.innerHTML=(ign?'<small class="sub">🚫 Özel ad / yok sayılan kelime: otomatik anlam aranmadı. </small>':'')+'<button class="link" id="dlu" style="width:auto">🔎 Sözlüklerde ara</button>';$('#dlu').onclick=()=>{sg.textContent='Anlam aranıyor…';lookup(word,l,w)}}else lookup(word,l,w)}
+ if(vb.tr||vb.en||vb.note||base||ign){const sg=$('#sug');sg.innerHTML=(ign?'<small class="sub">🚫 Özel ad / yok sayılan kelime: otomatik anlam aranmadı. </small>'+(autoN?'<button class="link" id="unign" style="width:auto;display:block;margin:4px 0">🔵 Özel ad değil · normal (mavi) kelime yap</button>':''):'')+'<button class="link" id="dlu" style="width:auto">🔎 Sözlüklerde ara</button>';$('#dlu').onclick=()=>{sg.textContent='Anlam aranıyor…';lookup(word,l,w)};const ub=$('#unign');if(ub)ub.onclick=()=>{D.words[k]={...(D.words[k]||{}),w:D.words[k]&&D.words[k].w||word,s:0,unign:1};save();toast(`🔵 ${word} artık normal kelime`);close()}}else lookup(word,l,w)}
 
 async function lookup(word,l,w){const sug=$('#sug'),str=$('#str');
  const tasks=[wikt(word,l).catch(()=>null),toTr(word,l).catch(()=>[]),w.ex&&!w.extr?toTr(w.ex,l).catch(()=>[]):Promise.resolve(null)];
@@ -163,4 +164,4 @@ function senseHtml(tr,en,o){o=o||{};const sp=senseList,T=sp(tr),E=sp(en);if(!T.l
 // Depoda olmayan özel adlar (cümle ortasında büyük harfle başlayan: Neil, London) ve kısaltmalar (NTSB, NATO) otomatik yok sayılır: mavi görünmez.
 function autoIgn(p,parts,i){if(p.length>1&&p===p.toUpperCase()&&/\p{Lu}/u.test(p))return true;if(!/^\p{Lu}/u.test(p)||p==='I'||/^I['’]/.test(p))return false;
  let prev='';for(let j=i-1;j>=0;j--){prev=parts[j]+prev;if(/\S/.test(prev))break}return!(i===1&&!/\S/.test(parts[0]))&&!/[.!?:;"“”«»(\[—–-]\s*$/.test(prev)&&/\S/.test(prev)}
-function tokHtml(t,l){const parts=String(t||'').split(/([\p{L}\p{M}'’-]+)/u);return parts.map((p,i)=>{if(i%2===0||!/\p{L}/u.test(p))return esc(p);let c=wcls(l+':'+p.toLowerCase()),a='';if(c==='s0'&&autoIgn(p,parts,i)){c='s3 sa';a=' data-a="1"'}return`<span class="w ${c}"${a}>${esc(p)}</span>`}).join('')}
+function tokHtml(t,l){const parts=String(t||'').split(/([\p{L}\p{M}'’-]+)/u);return parts.map((p,i)=>{if(i%2===0||!/\p{L}/u.test(p))return esc(p);let c=wcls(l+':'+p.toLowerCase()),a='';const dw=D.words[l+':'+p.toLowerCase()];if(c==='s0'&&!(dw&&dw.unign)&&autoIgn(p,parts,i)){c='s3 sa';a=' data-a="1"'}return`<span class="w ${c}"${a}>${esc(p)}</span>`}).join('')}
