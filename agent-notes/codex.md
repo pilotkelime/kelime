@@ -7,6 +7,7 @@ Only ChatGPT/Codex edits this file. Read the other files in this folder before y
 
 
 ## Last releases
+- v188: Preserve independent sense levels and the weakest-sense overall grade; refresh the active video sentence list after word edits; keep Lexora awake while visible and let the browser release its wake lock when backgrounded. No data migration.
 - v187: Release the screen wake lock before handing video playback to YouTube; make Known update every sense and rebuild the active video sentence vocabulary list immediately. No data migration.
 - v186: Add a visible YouTube handoff button to video lessons; reuse the existing position/time handoff on return. No data migration.
 - v185: Fix low-contrast review card text per active theme while preserving the existing card and image layout. No data migration.
