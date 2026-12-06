@@ -130,7 +130,7 @@ textarea.mean{font-size:20px;line-height:1.35;resize:none;overflow:hidden;min-he
 <nav class="row" id="nav"></nav><div id="v"><div class="box" style="text-align:center;margin-top:30vh">⏳ Kelime deposu yükleniyor…</div></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
-<script>const APPV=73</script>
+<script>const APPV=74</script>
 <script src="anki.js"></script>
 <script src="lingq.js"></script>
 <script src="backup.js"></script>
@@ -189,7 +189,7 @@ if(tab=='export')exportPanel();
 if(tab=='settings')settingsScreen(v);
 if(tab=='vid'){v.innerHTML=`<select id="l"><option value="en">İngilizce</option><option value="de">Almanca</option></select><input id="yt" placeholder="YouTube bağlantısı yapıştır"><button onclick="loadYT()">YouTube'u aç</button><label>veya video dosyası<input type="file" accept="video/*" onchange="loadV(this)"></label><div id="ytp"></div><label>SRT altyazı<input type="file" accept=".srt,.vtt" onchange="loadS(this)"></label><video id="vd" controls playsinline ontimeupdate="tick()"></video><div class="box" id="sub" onclick="subTap(event)">Altyazı burada görünür.</div>`;cue=null}
 if(tab=='add'){v.innerHTML=`<h2>➕ Ders ekle</h2><button class="brb" onclick="go('vid')">🎬 Video ile çalış (YouTube / dosya + altyazı)</button><label>Dil<select id="l" onchange="$('#csw').innerHTML=courseSelect(this.value)">${['en','de'].map(x=>`<option value="${x}" ${x==lang()?'selected':''}>${LNAME[x]}</option>`).join('')}</select></label><div id="csw">${courseSelect(lang())}</div>
-<div class="box"><b>📚 Dosyadan içe aktar</b><br><small>PDF, EPUB (e-kitap), Word (.docx), TXT, SRT ya da ders paketi (.json). Uzun metinler derslere bölünür.</small><input type="file" accept=".pdf,.epub,.docx,.txt,.srt,.json,application/pdf,application/epub+zip,application/json" onchange="importFile(this)"><div id="im"></div></div>
+<div class="box"><b>📚 Dosyadan içe aktar</b><br><small>PDF, EPUB (e-kitap), Word (.docx), TXT, SRT; ayrıca .json dosyaları: ders paketi ya da bilinen/yok sayılan kelime listesi (uygulama türünü kendisi tanır). Uzun metinler derslere bölünür.</small><input type="file" accept=".pdf,.epub,.docx,.txt,.srt,.json,application/pdf,application/epub+zip,application/json" onchange="importFile(this)"><div id="im"></div></div>
 <div class="box"><b>📄 Metin yapıştır</b><input id="n" placeholder="Ders adı"><textarea id="t" rows="8" placeholder="Metni yapıştır"></textarea><button onclick="addText()">Kaydet ve oku</button></div>
 <div class="box"><b>🃏 Anki destesi (.apkg) → kelime deposu</b><br><small>Kartlar resimleriyle depoya ve Anki tekrarına girer. Okurken dokunduğun kelime depoda varsa kartı açılır.</small><input type="file" onchange="apkg(this)"><label class="auto"><input type="checkbox" id="mkl"> Kart cümlelerinden okuma dersi de oluştur</label><div id="am"></div></div>
 <div class="box"><b>🟡 LingQ kelimeleri (.csv) → kelime deposu</b><br><small>LingQ'dan dışa aktardığın kelime listesi. Türkçe ve İngilizce anlamlar otomatik ayrılır (sıra karışık olsa da). Depoda resimli kartı olan kelimelere dokunulmaz; çekimli biçimleri (went, loved…) resimli köküne bağlanır.</small><input type="file" accept=".csv,.tsv,.txt,text/csv" onchange="lingqCsv(this)"><div id="lqm"></div></div>
