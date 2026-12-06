@@ -243,7 +243,7 @@ body:has(.lx-dash) #brandbar,body.reviewing #brandbar,body.editing #brandbar,bod
 <nav class="row" id="nav" aria-label="Ana menü"></nav><div id="v"><div class="box" style="text-align:center;margin-top:30vh">⏳ Kelime deposu yükleniyor…</div></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
-<script>const APPV=161;const THEME_KEY='lexora-theme';function applyTheme(){const x=localStorage.getItem(THEME_KEY);if(x==='light'||x==='dark')document.documentElement.dataset.theme=x;else delete document.documentElement.dataset.theme;const g=document.getElementById('themeGlyph');if(g)g.textContent=x==='light'?'☀':x==='dark'?'☾':'◐'}function cycleTheme(){const x=localStorage.getItem(THEME_KEY)||'system',n=x==='system'?'dark':x==='dark'?'light':'system';if(n==='system')localStorage.removeItem(THEME_KEY);else localStorage.setItem(THEME_KEY,n);applyTheme()}applyTheme()</script>
+<script>const APPV=162;const THEME_KEY='lexora-theme';function applyTheme(){const x=localStorage.getItem(THEME_KEY);if(x==='light'||x==='dark')document.documentElement.dataset.theme=x;else delete document.documentElement.dataset.theme;const g=document.getElementById('themeGlyph');if(g)g.textContent=x==='light'?'☀':x==='dark'?'☾':'◐'}function cycleTheme(){const x=localStorage.getItem(THEME_KEY)||'system',n=x==='system'?'dark':x==='dark'?'light':'system';if(n==='system')localStorage.removeItem(THEME_KEY);else localStorage.setItem(THEME_KEY,n);applyTheme()}applyTheme()</script>
 <script src="anki.js"></script>
 <script src="lingq.js"></script>
 <script src="backup.js"></script><script src="sync.js"></script>
@@ -304,7 +304,7 @@ function drawNavigation() {
   }).join('');
 }
 function go(t){rv=null;document.body.classList.remove('reviewing');q=null;if(t=='rev')q=null;tab=t;flip=false;draw()}
-function draw(){rdStop();document.body.classList.toggle('vlmode',tab==='vlesson'||(tab==='lesson'&&(mode==='read'||mode==='sent'||mode==='scroll')));document.body.classList.toggle('vmini',tab==='vlesson'&&!!D.vmini);document.documentElement.style.setProperty('--k',[1,1,1.12,1.25,1.4][D.fs||1]);$('#sh').innerHTML='';
+function draw(){rdStop();if(typeof applyReaderPrefs==='function')applyReaderPrefs();document.body.classList.toggle('vlmode',tab==='vlesson'||(tab==='lesson'&&(mode==='read'||mode==='sent'||mode==='scroll')));document.body.classList.toggle('vmini',tab==='vlesson'&&!!D.vmini);document.documentElement.style.setProperty('--k',[1,1,1.12,1.25,1.4][D.fs||1]);$('#sh').innerHTML='';
 drawNavigation();
 const v=$('#v');
 if(tab=='lib')libScreen(v);
