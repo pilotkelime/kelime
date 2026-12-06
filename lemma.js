@@ -11,7 +11,7 @@ function lemmaCands(t,l){const c=[];if(l==='en'){if(IRR_EN[t])c.push(IRR_EN[t]);
   for(const[a,b]of r)if(a.test(t)){const x=t.replace(a,b);c.push(x);if(/(ed|ing)$/.test(t)&&/([bdgklmnprtz])\1$/.test(x))c.push(x.slice(0,-1))}} else{for(const s of['ern','en','er','es','em','e','n','s','t','st','et','te','ten','test'])if(t.endsWith(s)&&t.length-s.length>2)c.push(t.slice(0,-s.length));
   const g=t.match(/^ge(\p{L}+?)(t|en)$/u);if(g){c.push(g[1]+'en',g[1]+'n')}c.push(...c.map(x=>x+'en'),...c.map(x=>x+'n'))}
  return[...new Set(c)].filter(x=>x.length>1&&x!==t)}
-function findLemma(l,word){const t=word.toLowerCase(),k=l+':'+t,w=D.words[k];if(w&&w.of&&D.words[w.of])return w.of;if(w&&(w.tr||w.note))return null;
+function findLemma(l,word){const t=word.toLowerCase(),k=l+':'+t,w=D.words[k];if(w&&w.of&&D.words[w.of])return w.of;if(w&&w.lem&&D.words[w.lem])return w.lem;if(w&&(w.tr||w.note))return null;
  if(!lemmaIdx)buildLemmaIdx();if(lemmaIdx[k]&&D.words[lemmaIdx[k]])return lemmaIdx[k];
  for(const x of lemmaCands(t,l)){const kk=l+':'+x;if(D.words[kk]&&!D.words[kk].of&&(D.words[kk].tr||D.words[kk].note))return kk}return null}
 // Sözlük ekranı
@@ -103,7 +103,12 @@ function dedupWords(){let merged=0,rekeyed=0;const remap={};
  lemmaIdx=null;return{merged,rekeyed}}
 function dedupUI(){const r=dedupWords();save();toast(`🧹 ${r.merged} yinelenen birleştirildi`);draw()}
 
-const lvW=w=>w&&w.of&&D.words[w.of]?D.words[w.of]:w;
+const lvW=w=>w&&w.of&&D.words[w.of]?D.words[w.of]:w&&w.lem&&D.words[w.lem]&&!D.words[w.lem].of&&D.words[w.lem].s!=3?D.words[w.lem]:w;
+// Türkçe fiil kökü: ödemek/ödüyorum → öd, saymak/sayıyor → say
+function trVerb(t){let s=null;if(/(mek|mak)$/.test(t))s=t.slice(0,-3);else{const m=t.match(/^(\p{L}+?)[ıiuü]?yor(um|sun|uz|sunuz|lar|du|dum|muş)?$/u);if(m)s=m[1]}if(!s)return null;s=s.replace(/[aeıioöuü]$/,'');return s.length>=2?s:null}
+// Bir kerelik: Anki'de ayrı kartı olan çekimli biçimleri (zahle, zahlt → zahlen) köke bağla; kartlar ve tekrarları olduğu gibi kalır, seviye kökten gelir
+function linkForms(){let n=0;lemmaIdx=null;for(const[k,w]of Object.entries(D.words)){if(w.of||w.lem||w.nolink||!(w.s==1||w.s==2)||!(w.tr||w.en))continue;const l=k.slice(0,2),t=k.slice(3);if(/\s/.test(t)||t.length<3)continue;
+  for(const x of lemmaCands(t,l)){const bk=l+':'+x,b=D.words[bk];if(!b||bk===k||b.of||b.lem||b.s==3||!(b.tr||b.note))continue;if(l==='de'&&/(en|ern|eln)$/.test(t)&&!/n$/.test(x)&&!/^\p{Lu}/u.test(b.w||''))continue;if(goodLink(w,b)){w.lem=bk;n++;break}}}return n}
 
 // Resim sayısı ile örnek cümle sayısı tutmayan kartlar (Anki'de de cümle resmin altına gelmez)
 function sentMiss(w){const n=(w.imgs||(w.img?[w.img]:[])).length;if(n<2||w.of)return false;return sentsOfW(w).length!==n}
@@ -111,12 +116,12 @@ function sentMiss(w){const n=(w.imgs||(w.img?[w.img]:[])).length;if(n<2||w.of)re
 // Anlam örtüşmesi: türev ile kökün Türkçe ya da İngilizce anlamlarında ortak kök var mı (yanlış bağlamayı önler: letter≠let, news≠new)
 const MSTOP=new Set('bir ve ile için olan olmak etmek yapmak gibi çok daha kendi bu şu ya da veya ama değil var yok vermek almak kimse şey birini şeyi kişi the a an to of and or be is are something someone sb sth one'.split(' '));
 function mtoks(s){return new Set((String(s||'').toLocaleLowerCase('tr').replace(/\([^)]*\)/g,' ').match(/[\p{L}]+/gu)||[]).filter(w=>w.length>=2&&!MSTOP.has(w)))}
-function mOverlap(a,b){const A=mtoks(a),B=mtoks(b);for(const x of A)for(const y of B){let c=0;while(c<x.length&&c<y.length&&x[c]===y[c])c++;const m=Math.min(x.length,y.length);if(c>=3||(m<=2&&c===m))return true}return false}
+function mOverlap(a,b){const A=mtoks(a),B=mtoks(b);for(const x of A)for(const y of B){let c=0;while(c<x.length&&c<y.length&&x[c]===y[c])c++;const m=Math.min(x.length,y.length);if(c>=3||(m<=2&&c===m))return true;const vx=trVerb(x);if(vx&&vx===trVerb(y))return true}return false}
 function goodLink(form,base){return !!(form&&base)&&(!(form.tr||form.en)||mOverlap(form.tr,base.tr)||mOverlap(form.en,base.en))}
 // Bir kerelik: LingQ'dan gelip yanlış köke bağlanmış türevleri çöz
 function fixLinks(){let n=0;for(const[k,w]of Object.entries(D.words)){if(!w.of||w.src!=='lingq')continue;const b=D.words[w.of],l=k.slice(0,2),t=k.slice(3);
  const ok=b&&!/\s/.test(t)&&lemmaCands(t,l).map(x=>l+':'+x).includes(w.of)&&goodLink(w,b);if(!ok){delete w.of;n++}}lemmaIdx=null;return n}
-function unlinkForm(k){const w=D.words[k];if(!w)return;delete w.of;w.nolink=1;lemmaIdx=null;save();toast('Bağlantı kaldırıldı, ayrı kelime oldu');$('#sh').innerHTML='';draw()}
+function unlinkForm(k){const w=D.words[k];if(!w)return;delete w.of;delete w.lem;w.nolink=1;lemmaIdx=null;save();toast('Bağlantı kaldırıldı, ayrı kelime oldu');$('#sh').innerHTML='';draw()}
 
 // Sağdaki A–Z hızlı kaydırma: harfe dokun ya da parmağını sürükle
 const fold=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();

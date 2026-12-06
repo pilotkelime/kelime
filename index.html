@@ -130,7 +130,7 @@ textarea.mean{font-size:20px;line-height:1.35;resize:none;overflow:hidden;min-he
 <nav class="row" id="nav"></nav><div id="v"><div class="box" style="text-align:center;margin-top:30vh">⏳ Kelime deposu yükleniyor…</div></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
-<script>const APPV=83</script>
+<script>const APPV=84</script>
 <script src="anki.js"></script>
 <script src="lingq.js"></script>
 <script src="backup.js"></script>
@@ -168,6 +168,7 @@ async function boot(){const t0=Date.now(),wd=setTimeout(()=>bootMsg(`⏳ Hâlâ 
  if(!D.ankiPreset1){try{applyAnkiPreset()}catch(e){console.error(e)}D.ankiPreset1=1;save()}
  if(!D.possFix){try{fixPossIgnored()}catch(e){}D.possFix=1;save()}
  if(!D.ofFix){try{const n=fixLinks();if(n)setTimeout(()=>toast(`🔗 ${n} yanlış kök bağlantısı düzeltildi`),1500)}catch(e){console.error(e)}D.ofFix=1;save()}
+ if(!D.lemLink){try{const n=linkForms();if(n)setTimeout(()=>toast(`🔗 ${n} çekimli biçim köküne bağlandı (seviyeleri ortak)`),2600)}catch(e){console.error(e)}D.lemLink=1;save()}
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}window.booted=1;try{draw()}catch(e){showErr('Ekran çizilemedi: '+(e&&e.message||e));try{tab='lib';draw()}catch(x){}}sharedIn()}
 let noSave=false;
 function showErr(m){let b=document.getElementById('errbox');if(!b){b=document.createElement('div');b.id='errbox';b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#fde2e2;color:#7a1010;border:1px solid #e99;border-radius:12px;padding:10px 12px;font-size:14px;box-shadow:0 4px 14px #0003';b.onclick=()=>b.remove();document.body.appendChild(b)}b.textContent='⚠️ '+m+' (kapatmak için dokun · sürüm '+APPV+')'}
@@ -286,7 +287,7 @@ const mkl=$('#mkl')&&$('#mkl').checked;let cid=null;if(mkl){const cs=$('#cs');ci
 const CH=keys.length>150?100:keys.length,tag='apkg:'+name;D.texts=D.texts.filter(t=>!(t.src===tag&&t.c===cid));
 for(let i=0;i<keys.length;i+=CH){const ks=keys.slice(i,i+CH),cv=ks.map(k=>D.words[k].img).find(Boolean)||'';D.texts.push({id:uid('t'),l,c:cid,src:tag,n:keys.length>CH?`${name} · ${i+1}–${i+ks.length}`:name,t:ex.slice(i,i+CH).join('\n'),keys:ks,cover:cv})}
 const cc=courseOf(cid);if(cc&&cover&&!cc.cover)cc.cover=cover}lemmaIdx=null;save();
-m.innerHTML=`✅ ${keys.length-upd-same} yeni kart eklendi · 🖼 ${upd} kartın resmi güncellendi · ${same} kart zaten aynıydı (dokunulmadı) · ${stored} medya dosyası.<br><small>Depodaki kartların seviyesi, tekrar takvimi, anlamları ve cümleleri korundu; yalnız resimler eklendi.</small>`;const sum=m.innerHTML;if(cid)openC(cid);else{tab='dict';draw()}busyDone('✅ Yükleme başarılı',sum+(upd?`<br><button class="brb" style="margin-top:10px" onclick="showUpd()">🖼 Güncellenen ${upd} kartı göster</button>`:''))
+try{linkForms()}catch(e){}m.innerHTML=`✅ ${keys.length-upd-same} yeni kart eklendi · 🖼 ${upd} kartın resmi güncellendi · ${same} kart zaten aynıydı (dokunulmadı) · ${stored} medya dosyası.<br><small>Depodaki kartların seviyesi, tekrar takvimi, anlamları ve cümleleri korundu; yalnız resimler eklendi.</small>`;const sum=m.innerHTML;if(cid)openC(cid);else{tab='dict';draw()}busyDone('✅ Yükleme başarılı',sum+(upd?`<br><button class="brb" style="margin-top:10px" onclick="showUpd()">🖼 Güncellenen ${upd} kartı göster</button>`:''))
 if(warn)$('#v').insertAdjacentHTML('afterbegin','<div class="box">Bazı resimler kaydedilemedi (telefonda yer az olabilir).</div>')
 }catch(e){const em=String(e&&e.message||e);busyDone('❌ Yüklenemedi',/central directory|zip/i.test(em)?'Bu dosya bir Anki destesi (.apkg) değil ya da bozuk. AnkiDroid/Anki\'de "Dışa aktar → Anki Deste Paketi (.apkg)" ile alınmış dosyayı seç.':esc(em),true)}el.value=''}
 let yp=null,yti=null;
