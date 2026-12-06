@@ -1156,3 +1156,19 @@ body {
 .lx-header-row .lx-brand-stack .lx-sub{width:100%;margin:0;text-align:center;font-size:10px;line-height:1.12;white-space:normal;word-break:normal}
 .lx-header-row .lx-top-actions{display:flex;flex:0 0 auto;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
 @media(max-width:400px){.lx-header-row{gap:6px}.lx-header-row .lx-brand-stack{flex-basis:88px;min-width:78px}.lx-header-row .lx-brand-stack .lx-avatar{width:54px;height:54px}.lx-header-row .lx-brand-stack .lx-sub{font-size:8.5px}.lx-header-row .lx-top-actions{gap:4px}.lx-header-row .lx-icon-btn{width:36px;height:38px;border-radius:12px}.lx-header-row .lx-lang-current{min-height:38px;gap:4px;padding:0 6px}.lx-header-row .lx-lang-count{display:inline-block;max-width:48px;overflow:hidden;text-overflow:ellipsis}}
+
+/* Home header v155: brand lockup left; greeting scrolls horizontally above controls on the right. */
+.lx-topbar{display:block;width:100%;box-sizing:border-box;padding:0 2px 2px}
+.lx-header-row{display:grid;grid-template-columns:minmax(88px,132px) minmax(0,1fr);align-items:center;gap:12px;width:100%;min-width:0}
+.lx-header-row .lx-brand-stack{display:flex;flex:initial;flex-direction:column;align-items:center;gap:4px;width:100%;min-width:0}
+.lx-header-row .lx-brand-stack .lx-avatar{width:72px;height:72px;border-radius:20px}
+.lx-header-row .lx-brand-stack .lx-sub{width:100%;margin:0;text-align:center;font-size:10px;line-height:1.12;white-space:normal;word-break:normal}
+.lx-header-right{display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:0}
+.lx-greet-window{width:100%;min-width:0;overflow:hidden;white-space:nowrap;color:var(--ink)}
+.lx-greet-track{display:flex;width:max-content;gap:24px;animation:lx-greet-scroll 9s linear infinite}
+.lx-greet-track span{flex:none;white-space:nowrap;font-size:clamp(18px,4.7vw,22px);font-weight:750;line-height:1.2}
+@keyframes lx-greet-scroll{to{transform:translateX(-50%)}}
+.lx-greet-window:hover .lx-greet-track{animation-play-state:paused}
+.lx-header-right .lx-top-actions{display:flex;flex:0 0 auto;align-items:center;justify-content:flex-start;gap:6px;min-width:0}
+@media(prefers-reduced-motion:reduce){.lx-greet-track{animation:none}}
+@media(max-width:400px){.lx-header-row{grid-template-columns:82px minmax(0,1fr);gap:8px}.lx-header-row .lx-brand-stack .lx-avatar{width:58px;height:58px;border-radius:16px}.lx-header-row .lx-brand-stack .lx-sub{font-size:8.5px}.lx-header-right{gap:6px}.lx-header-right .lx-top-actions{gap:4px}.lx-header-right .lx-icon-btn{width:36px;height:38px;border-radius:12px}.lx-header-right .lx-lang-current{min-height:38px;gap:4px;padding:0 6px}.lx-header-right .lx-lang-count{display:inline-block;max-width:44px;overflow:hidden;text-overflow:ellipsis}.lx-greet-track{gap:18px}}

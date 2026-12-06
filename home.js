@@ -168,24 +168,28 @@
     return `
       <section class="lx-dash" aria-label="Lexora özet">
         <div class="lx-topbar">
-          <div class="lx-greet-line">${lxEsc(lxGreeting())}</div>
           <div class="lx-header-row">
             <div class="lx-brand-stack">
-              <div class="lx-avatar"><img src="lexora-192-v3.png" alt="Lexora" width="64" height="64"></div>
+              <div class="lx-avatar"><img src="lexora-192-v3.png" alt="Lexora" width="72" height="72"></div>
               <div class="lx-sub">Öğren. Hatırla. Ustalaş.</div>
             </div>
-            <div class="lx-top-actions">
-              <details class="lx-language">
-                <summary class="lx-lang-current" aria-label="Dil seçimi: ${l === 'de' ? 'Almanca' : 'İngilizce'}, ${activeLangCount} kelime">
-                  <span aria-hidden="true">${l === 'de' ? '🇩🇪' : '🇬🇧'}</span><b>${l === 'de' ? 'DE' : 'EN'}</b><span class="lx-lang-count">${activeLangCount.toLocaleString('tr')} kelime</span><span class="lx-lang-caret" aria-hidden="true">⌄</span>
-                </summary>
-                <div class="lx-language-menu" role="group" aria-label="Dil seç">
-                  <button type="button" class="${l === 'en' ? 'selected' : ''}" aria-pressed="${l === 'en'}" onclick="lxSetLanguage('en')"><span>🇬🇧 İngilizce</span><b>${enCount.toLocaleString('tr')} kelime</b></button>
-                  <button type="button" class="${l === 'de' ? 'selected' : ''}" aria-pressed="${l === 'de'}" onclick="lxSetLanguage('de')"><span>🇩🇪 Almanca</span><b>${deCount.toLocaleString('tr')} kelime</b></button>
-                </div>
-              </details>
-              <button type="button" class="lx-icon-btn" aria-label="Görünüm temasını değiştir" title="Görünüm" onclick="if(typeof cycleTheme==='function')cycleTheme()">🌓</button>
-              <button type="button" class="lx-icon-btn" aria-label="Ayarlar" onclick="go('settings')">⚙️</button>
+            <div class="lx-header-right">
+              <div class="lx-greet-window" aria-label="${lxEsc(lxGreeting())}">
+                <div class="lx-greet-track"><span>${lxEsc(lxGreeting())}</span><span aria-hidden="true">${lxEsc(lxGreeting())}</span></div>
+              </div>
+              <div class="lx-top-actions">
+                <details class="lx-language">
+                  <summary class="lx-lang-current" aria-label="Dil seçimi: ${l === 'de' ? 'Almanca' : 'İngilizce'}, ${activeLangCount} kelime">
+                    <span aria-hidden="true">${l === 'de' ? '🇩🇪' : '🇬🇧'}</span><b>${l === 'de' ? 'DE' : 'EN'}</b><span class="lx-lang-count">${activeLangCount.toLocaleString('tr')} kelime</span><span class="lx-lang-caret" aria-hidden="true">⌄</span>
+                  </summary>
+                  <div class="lx-language-menu" role="group" aria-label="Dil seç">
+                    <button type="button" class="${l === 'en' ? 'selected' : ''}" aria-pressed="${l === 'en'}" onclick="lxSetLanguage('en')"><span>🇬🇧 İngilizce</span><b>${enCount.toLocaleString('tr')} kelime</b></button>
+                    <button type="button" class="${l === 'de' ? 'selected' : ''}" aria-pressed="${l === 'de'}" onclick="lxSetLanguage('de')"><span>🇩🇪 Almanca</span><b>${deCount.toLocaleString('tr')} kelime</b></button>
+                  </div>
+                </details>
+                <button type="button" class="lx-icon-btn" aria-label="Görünüm temasını değiştir" title="Görünüm" onclick="if(typeof cycleTheme==='function')cycleTheme()">🌓</button>
+                <button type="button" class="lx-icon-btn" aria-label="Ayarlar" onclick="go('settings')">⚙️</button>
+              </div>
             </div>
           </div>
         </div>
