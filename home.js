@@ -145,12 +145,14 @@
       <section class="lx-dash" aria-label="Lexora özet">
         <div class="lx-topbar">
           <div class="lx-brand-left">
-            <div class="lx-avatar">
-              <img src="lexora-192-v3.png" alt="Lexora" width="44" height="44">
+            <div class="lx-brand-stack">
+              <div class="lx-avatar">
+                <img src="lexora-192-v3.png" alt="Lexora" width="44" height="44">
+              </div>
+              <div class="lx-sub">Öğren. Hatırla. Ustalaş.</div>
             </div>
             <div class="lx-greet-wrap">
               <div class="lx-greet">${lxEsc(lxGreeting())}</div>
-              <div class="lx-sub">Lexora · Öğren. Hatırla. Ustalaş.</div>
             </div>
           </div>
           <div class="lx-top-actions">
