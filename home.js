@@ -18,6 +18,27 @@
     return 'İyi akşamlar, Hanifi!';
   }
 
+  function lxCalendarDay() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  function lxIsDailyWordReviewed(l, day) {
+    try { return localStorage.getItem('lexora-daily-reviewed-' + l) === day; } catch (_) { return false; }
+  }
+  window.lxMarkDailyWordReviewed = function (key) {
+    const l = String(key || '').slice(0,2);
+    if (l !== 'en' && l !== 'de') return;
+    try { localStorage.setItem('lexora-daily-reviewed-' + l, lxCalendarDay()); } catch (_) {}
+  };
+  function lxScheduleMidnightRefresh() {
+    clearTimeout(window.__lxWotdMidnightTimer);
+    const n = new Date();
+    const next = new Date(n.getFullYear(), n.getMonth(), n.getDate()+1, 0, 0, 1);
+    window.__lxWotdMidnightTimer = setTimeout(() => {
+      if ((typeof tab === 'undefined' || tab === 'lib') && typeof draw === 'function') draw();
+    }, Math.max(1000, next.getTime()-n.getTime()));
+  }
+
   function lxSpeak(word, l) {
     if (!word) return;
     if (typeof speak === 'function') {
@@ -129,7 +150,10 @@
     const k = typeof counts === 'function' ? counts('@L:' + l) : { n: 0, l: 0, r: 0 };
     const due = (k.n || 0) + (k.l || 0) + (k.r || 0);
     const newToday = typeof dayVal === 'function' ? dayVal(dk, 'lq', l) : (k.n || 0);
-    const wotd = lxPickDailyWord(l, dk);
+    const wotdDay = lxCalendarDay();
+    const wotd = lxPickDailyWord(l, wotdDay);
+    const wotdDone = lxIsDailyWordReviewed(l, wotdDay);
+    lxScheduleMidnightRefresh();
     const daily = wotd.key && D.words[wotd.key];
     window.__lxWotd = { key: wotd.key, word: wotd.word, lang: l, mean: wotd.mean, img: wotd.img, example: daily && (daily.ex || daily.s || '') };
 
@@ -146,14 +170,10 @@
         <div class="lx-topbar">
           <div class="lx-brand-left">
             <div class="lx-brand-stack">
-              <div class="lx-avatar">
-                <img src="lexora-192-v3.png" alt="Lexora" width="44" height="44">
-              </div>
+              <div class="lx-avatar"><img src="lexora-192-v3.png" alt="Lexora" width="60" height="60"></div>
               <div class="lx-sub">Öğren. Hatırla. Ustalaş.</div>
             </div>
-            <div class="lx-greet-wrap">
-              <div class="lx-greet">${lxEsc(lxGreeting())}</div>
-            </div>
+            <div class="lx-greet-wrap"><div class="lx-greet">${lxEsc(lxGreeting())}</div></div>
           </div>
           <div class="lx-top-actions">
             <details class="lx-language">
@@ -209,7 +229,7 @@
           </button>
         </div>
 
-        <div class="lx-wotd">
+        ${wotdDone ? '' : `<div class="lx-wotd">
           <button type="button" class="lx-wotd-main" onclick="lxOpenDailyWord()" aria-label="Günün kelimesini aç: ${lxEsc(wotd.word)}">
             <div class="lx-wotd-thumb">
               ${wotd.img ? `<span class="lx-wotd-letter">${lxEsc(wotd.word.slice(0, 1).toUpperCase())}</span><img data-img="${lxEsc(wotd.img)}" alt="${lxEsc(wotd.word)}" onload="this.previousElementSibling&&(this.previousElementSibling.style.display='none')">` : lxEsc(wotd.word.slice(0, 1).toUpperCase())}
@@ -222,7 +242,8 @@
             <span class="lx-chev" aria-hidden="true">›</span>
           </button>
           <button type="button" class="lx-tts-btn" aria-label="Kelimeyi seslendir" onclick="lxSpeakDailyWord()">🔊</button>
-        </div>
+        </div>`}
+
       </section>`;
   };
 
