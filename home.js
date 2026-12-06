@@ -175,7 +175,7 @@
             </div>
             <div class="lx-header-right">
               <div class="lx-greet-window" aria-label="${lxEsc(lxGreeting())}">
-                <div class="lx-greet-track"><span>${lxEsc(lxGreeting())}</span><span aria-hidden="true">${lxEsc(lxGreeting())}</span></div>
+                <div class="lx-greet-track"><span>${lxEsc(lxGreeting())}</span></div>
               </div>
               <div class="lx-top-actions">
                 <details class="lx-language">
