@@ -55,6 +55,8 @@ async function importGo(){const r=pendingImport,l=$('#l').value;if(!r)return;con
  if(cover)c.cover=cover;pendingImport=null;save();toast(r.lessons.length+' ders eklendi');openC(c.id)}
 // Android paylaş menüsünden gelen metin (paylaşım hedefi)
 function sharedIn(){const p=new URLSearchParams(location.search);if(!p.has('text')&&!p.has('url'))return;const t=[p.get('text'),p.get('url')].filter(Boolean).join('\n');history.replaceState(null,'',location.pathname);
+ const ym=t.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})[^\s]*/);if(ym){const i=D.texts.findIndex(x=>ytId(x)===ym[1]);if(i>=0){const tm=(ym[0].match(/[?&#]t=([\dhms]+)/)||[])[1];let sec=0;if(tm){if(/^\d+s?$/.test(tm))sec=parseInt(tm);else{const g=k=>+((tm.match(new RegExp('(\\d+)'+k))||[])[1]||0);sec=g('h')*3600+g('m')*60+g('s')}}
+  const x=D.texts[i];if(sec){x.vt=sec;window._sharedPos=x.id}save();openL(i);toast(sec?`▶ ${x.n||'Ders'} · ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}'den devam`:'▶ Ders açıldı (paylaşımda zaman yoktu: YouTube\'da Paylaş → "Başlangıç" kutusunu işaretle)');return}}
  tab='add';draw();if($('#t')){$('#t').value=t;$('#n').value=p.get('title')||'';$('#t').scrollIntoView()}}
 
 // Ders paketi (.json): LingQ'dan aktarılan kurslar; YouTube bağlantısı, zaman damgalı cümleler ve Türkçe çevirilerle
