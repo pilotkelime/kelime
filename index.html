@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#122820"><title>Lexora — Kelime Atölyesi</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#122820"><title>Lexora — Kelime Atölyesi</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="lexora-192-v1.png"><link rel="apple-touch-icon" href="lexora-192-v1.png">
 <style>
 :root{--bg:#f6f7f5;--fg:#17211d;--card:#fff;--line:#d5dbd7;--ac:#0f6b55}
 @media(prefers-color-scheme:dark){:root{--bg:#111614;--fg:#e8eeeb;--card:#1a211e;--line:#333d38;--ac:#4cc3a2}}
@@ -196,12 +196,54 @@ main{max-width:1160px;margin:0 auto;padding:22px 22px 40px;min-height:calc(100vh
 @media(min-width:860px){body{padding-left:224px}#brandbar{padding-left:28px;padding-right:28px}main{max-width:1160px;padding:30px 38px 60px}#nav{top:0;bottom:0;right:auto;width:224px;box-sizing:border-box;padding:104px 14px 18px!important;border:0;border-right:1px solid var(--line);background:var(--card);box-shadow:8px 0 32px #14291d08;display:flex;flex-direction:column;align-items:stretch;gap:7px!important;z-index:3}#nav button{flex:0 0 auto;min-height:48px;justify-content:flex-start;flex-direction:row;gap:12px;padding:0 15px!important;border-radius:13px;text-align:left;font-size:15px}#nav button span{width:24px;font-size:18px}#nav button small{font-size:14px}#nav button.on{background:var(--soft);color:var(--ac);font-weight:700}#brandbar{margin-left:-224px;padding-left:250px}}
 @media(max-width:859px){#brandbar{height:64px;padding:0 14px}.brandmark{width:36px;height:36px;border-radius:12px}.brandcopy b{font-size:20px}.brandtag{display:none}main{padding:16px 14px 94px}#nav{box-shadow:0 -8px 28px #14291d0a;background:color-mix(in srgb,var(--card) 95%,transparent);backdrop-filter:blur(16px)}#nav button{min-height:54px;border-radius:13px}.box{padding:15px}.brandactions{gap:8px}.theme-toggle{padding:7px 9px}}
 body.reviewing #brandbar,body.editing #brandbar,body.vlmode #brandbar{display:none}body.reviewing{padding-left:0}body.reviewing main{min-height:100vh}.rev{background:var(--bg);color:var(--fg)}.rtop{background:var(--ink);color:var(--bg)}.rtop button{color:var(--bg)}#cf,.fcf{background:var(--card);color:var(--fg)}.rbot,.rmenu{background:var(--soft)}.rmenu button{background:var(--card);color:var(--fg)}body.editing{padding-left:0}body.vlmode{padding-left:0}
+
+#nav .nav-icon {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#nav button.on {
+  background: var(--soft);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+#nav button.on .nav-icon { stroke-width: 2; }
+.brandmark { object-fit: contain; }
+.lsw { border-color: var(--line); }
+.lsw button.on { background: #20533e; color: #fff9e9; }
+.dgoal {
+  background: linear-gradient(112deg, #163528, #285a45);
+  border: 1px solid #48644b;
+  border-radius: 20px;
+  padding: 17px;
+}
+.dgt span { color: #f0d498; }
+.dgb i { background: #dec18a; }
+.ccard, .lcard, .hcont {
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  border-radius: 17px;
+  padding: 10px;
+}
+.hci .bar i, .ccard .bar i { background: var(--ac); }
+#v .sec h3 { font-family: Georgia, serif; font-size: 1.25rem; }
 </style></head><body>
-<header id="brandbar"><a class="brand" href="#" onclick="go('lib');return false" aria-label="Lexora ana sayfa"><span class="brandmark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M12 9v24c0 3 2 5 5 5h17"/><path d="M19 9v22c0 2 1 3 3 3h12"/><path d="M27 16c5 1 8 5 8 10-5-1-8-4-8-10Z"/><path d="M10 12 8 9m28 27 4 2"/></svg></span><span class="brandcopy"><b>lexora</b><small>Kelime Atölyesi</small></span></a><div class="brandactions"><span class="brandtag">Dil öğrenme alanın</span><button id="themeToggle" class="theme-toggle" type="button" onclick="cycleTheme()" aria-label="Görünüm temasını değiştir" title="Temayı değiştir"><span id="themeGlyph">◐</span><span class="theme-label">Görünüm</span></button></div></header><main>
-<nav class="row" id="nav"></nav><div id="v"><div class="box" style="text-align:center;margin-top:30vh">⏳ Kelime deposu yükleniyor…</div></div><div id="sh"></div>
+<header id="brandbar"><a class="brand" href="#" onclick="go('lib');return false" aria-label="Lexora ana sayfa"><img class="brandmark" src="lexora-192-v1.png" width="40" height="40" alt=""><span class="brandcopy"><b>lexora</b><small>Kelime Atölyesi</small></span></a><div class="brandactions"><span class="brandtag">Dil öğrenme alanın</span><button id="themeToggle" class="theme-toggle" type="button" onclick="cycleTheme()" aria-label="Görünüm temasını değiştir" title="Temayı değiştir"><span id="themeGlyph">◐</span><span class="theme-label">Görünüm</span></button></div></header><main>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+  <symbol id="nav-lib" viewBox="0 0 24 24"><path d="M3 5h4v14H3z M10 5h3v14h-3z M15 6l3-1 4 13-3 1z"/></symbol>
+  <symbol id="nav-dict" viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 2.5 5v13c3.5-1 6.5-1 9.5 1 3-2 6-2 9.5-1V5C18 4 15 4 12 6Zm0 0v13"/></symbol>
+  <symbol id="nav-add" viewBox="0 0 24 24"><path d="M5 3.5h10l4 4V12M15 3.5V8h4M5 3.5v17h8M17.5 14v7m-3.5-3.5h7"/></symbol>
+  <symbol id="nav-rev" viewBox="0 0 24 24"><path d="M20.5 9a9 9 0 0 0-15-3L3 8.5m0-5v5h5M3.5 15a9 9 0 0 0 15 3l2.5-2.5m0 5v-5h-5"/></symbol>
+  <symbol id="nav-bak" viewBox="0 0 24 24"><path d="M7 17H5.5a4.5 4.5 0 0 1-.3-9A7 7 0 0 1 18.5 7a5 5 0 0 1 .5 10h-2M12 20v-9m-3 3 3-3 3 3"/></symbol>
+</defs></svg>
+<nav class="row" id="nav" aria-label="Ana menü"></nav><div id="v"><div class="box" style="text-align:center;margin-top:30vh">⏳ Kelime deposu yükleniyor…</div></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
-<script>const APPV=118;const THEME_KEY='lexora-theme';function applyTheme(){const x=localStorage.getItem(THEME_KEY);if(x==='light'||x==='dark')document.documentElement.dataset.theme=x;else delete document.documentElement.dataset.theme;const g=document.getElementById('themeGlyph');if(g)g.textContent=x==='light'?'☀':x==='dark'?'☾':'◐'}function cycleTheme(){const x=localStorage.getItem(THEME_KEY)||'system',n=x==='system'?'dark':x==='dark'?'light':'system';if(n==='system')localStorage.removeItem(THEME_KEY);else localStorage.setItem(THEME_KEY,n);applyTheme()}applyTheme()</script>
+<script>const APPV=119;const THEME_KEY='lexora-theme';function applyTheme(){const x=localStorage.getItem(THEME_KEY);if(x==='light'||x==='dark')document.documentElement.dataset.theme=x;else delete document.documentElement.dataset.theme;const g=document.getElementById('themeGlyph');if(g)g.textContent=x==='light'?'☀':x==='dark'?'☾':'◐'}function cycleTheme(){const x=localStorage.getItem(THEME_KEY)||'system',n=x==='system'?'dark':x==='dark'?'light':'system';if(n==='system')localStorage.removeItem(THEME_KEY);else localStorage.setItem(THEME_KEY,n);applyTheme()}applyTheme()</script>
 <script src="anki.js"></script>
 <script src="lingq.js"></script>
 <script src="backup.js"></script>
@@ -246,10 +288,24 @@ function showErr(m){let b=document.getElementById('errbox');if(!b){b=document.cr
 window.addEventListener('error',e=>showErr((e.message||'Hata')+(e.filename?' @'+String(e.filename).split('/').pop()+':'+e.lineno:'')));window.addEventListener('unhandledrejection',e=>showErr('İşlem hatası: '+(e.reason&&e.reason.message||e.reason)));
 const $=s=>document.querySelector(s),esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let tab='lib',mode='read',q=null,cur=0,flip=false;
-const T={lib:'📚 Kütüphane',dict:'📖 Sözlük',add:'➕ Ekle',rev:'🔁 Tekrar',bak:'💾 Yedek'};
+const navLabels = { lib: 'Kütüphane', dict: 'Sözlük', add: 'Ekle', rev: 'Tekrar', bak: 'Yedek' };
+const navParent = {
+  course: 'lib', lesson: 'lib', vlesson: 'lib', stats: 'lib', settings: 'lib',
+  study: 'rev', browse: 'rev', astats: 'rev', export: 'rev', vid: 'add'
+};
+function drawNavigation() {
+  const active = navParent[tab] || tab;
+  $('#nav').innerHTML = Object.entries(navLabels).map(([key, label]) => {
+    const selected = key === active ? 'class="on" aria-current="page"' : '';
+    return `<button ${selected} onclick="go('${key}')">
+      <svg class="nav-icon" aria-hidden="true"><use href="#nav-${key}"></use></svg>
+      <small>${label}</small>
+    </button>`;
+  }).join('');
+}
 function go(t){rv=null;document.body.classList.remove('reviewing');q=null;if(t=='rev')q=null;tab=t;flip=false;draw()}
 function draw(){rdStop();document.body.classList.toggle('vlmode',tab==='vlesson'||(tab==='lesson'&&(mode==='read'||mode==='sent')));document.body.classList.toggle('vmini',tab==='vlesson'&&!!D.vmini);document.documentElement.style.setProperty('--k',[1,1,1.12,1.25,1.4][D.fs||1]);$('#sh').innerHTML='';
-$('#nav').innerHTML=Object.keys(T).map(k=>{const[i,...n]=T[k].split(' ');return`<button class="${tab==k||(k=='lib'&&['course','lesson','vlesson','stats','settings'].includes(tab))||(k=='rev'&&['study','browse','astats','export'].includes(tab))||(k=='add'&&tab=='vid')?'on':''}" onclick="go('${k}')"><span>${i}</span><small>${n.join(' ')}</small></button>`}).join('');
+drawNavigation();
 const v=$('#v');
 if(tab=='lib')libScreen(v);
 if(tab=='dict')dictScreen(v);
