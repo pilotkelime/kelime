@@ -3,10 +3,11 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- v205: Save pasted Supadata key automatically on lesson import, show key state and separate Supadata/Gemini errors. Files: index.html, importer.js, sw.js, tests/youtube-import.cjs. Preserve lesson schema and keys.
+- v206: Make header logo, reader home icon, course home icon and bottom Kütüphane go directly to dashboard; retain phone-back route to lesson and paused video time. Files: index.html, library.js, sw.js, tests/home-navigation.cjs.
 
 
 ## Last releases
+- v206: Direct home navigation from lessons and courses; browser back restores previous lesson and video position.
 - v205: Entered caption key is used by the lesson save button without an extra click; failures identify both providers.
 - v204: Video preview now reveals save to existing/new course; shared importer handles both entry points, with course assignment test.
 - v203 (in progress): Supadata native timed captions, browser-accessible API response, Gemini fallback. Real authenticated caption result still requires a user API key for final verification.
