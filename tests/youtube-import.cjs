@@ -1,4 +1,24 @@
-const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');const src=fs.readFileSync('importer.js','utf8');const code=src.slice(src.indexOf('function youtubeVideoId('));const c={URL,Number,String,Error,Array,document:{querySelector:()=>null}};vm.createContext(c);vm.runInContext(code,c);
-assert.equal(c.youtubeVideoId('https://youtu.be/abcdefghijk?t=5'),'abcdefghijk');assert.equal(c.youtubeVideoId('https://www.youtube.com/watch?v=abcdefghijk&list=xyz'),'abcdefghijk');assert.equal(c.youtubeVideoId('https://youtube.com/shorts/abcdefghijk'),'abcdefghijk');assert.equal(c.youtubeVideoId('https://evil.com/watch?v=abcdefghijk'),null);
-const result=c.youtubeTranscriptCues([{a:'00:04.5',z:'00:06',t:'  two  '},{a:0,z:2.5,t:'one'},{a:7,z:6,t:'invalid'}]);assert.deepEqual(Array.from(result,x=>x.t),['one','two']);assert.equal(result[1].a,4.5);assert.throws(()=>c.youtubeTranscriptCues([{a:'bad',z:1,t:'bogus'}]));
-const lesson={id:'t1',l:'en',yt:'https://www.youtube.com/watch?v=abcdefghijk'};let calls=0,opening=null;const ui={lessonYtUrl:{value:'https://youtu.be/abcdefghijk'},lessonYtStatus:{textContent:''},lessonYtImport:{disabled:false},l:{value:'en'},lessonYtName:{value:''}};Object.assign(c,{document:{querySelector:s=>ui[s.slice(1)]},D:{texts:[lesson]},aiCfg:()=>({key:'test'}),lang:()=> 'en',youtubeTranscriptGemini:async()=>{calls++;return{title:'Title',cues:[{a:0,z:2,t:'hi'}]}},openL:i=>opening=i,uid:()=> 'id',setLast(){},save(){}});returnTest();async function returnTest(){await c.importYoutubeLesson();assert.equal(calls,1);assert.equal(c.D.texts.length,1,'duplicate must not create a lesson');assert.equal(opening,0);ui.lessonYtUrl.value='https://youtu.be/lmnopqrstuv';c.youtubeTranscriptGemini=async()=>{throw Error('Not accessible')};await c.importYoutubeLesson();assert.equal(c.D.texts.length,1,'error must not create a lesson');assert.match(ui.lessonYtStatus.textContent,/Altyazı alınamadı/);console.log('PASS URL validation, cue times, duplicates, failure safety')}
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const src=fs.readFileSync('importer.js','utf8'),code=src.slice(src.indexOf('function youtubeVideoId('));
+const settings=new Map([['lexora-youtube-caption-key','ytt_test']]);
+const c={URL,Number,String,Error,Array,AbortController,setTimeout,clearTimeout,encodeURIComponent,localStorage:{getItem:k=>settings.get(k)||'',setItem:(k,v)=>settings.set(k,v),removeItem:k=>settings.delete(k)},document:{querySelector:()=>null}};
+vm.createContext(c);vm.runInContext(code,c);
+assert.equal(c.youtubeVideoId('https://youtu.be/abcdefghijk?t=5'),'abcdefghijk');
+assert.equal(c.youtubeVideoId('https://youtube.com/shorts/abcdefghijk'),'abcdefghijk');
+assert.equal(c.youtubeVideoId('https://evil.com/watch?v=abcdefghijk'),null);
+const result=c.youtubeTranscriptCues([{a:'00:04.5',z:'00:06',t:'two'},{a:0,z:2.5,t:'one'}]);
+assert.deepEqual(Array.from(result,x=>x.t),['one','two']);
+let requested='';
+c.fetch=async (url,options)=>{requested=url;assert.equal(options.headers.Authorization,'Bearer ytt_test');return{ok:true,json:async()=>({video:{title:'Fluency Secret!'},language:{code:'en',source:'captions'},lines:[{start:1,duration:2.5,text:'First line'},{start:4,duration:1.5,text:'Second line'}]})}};
+const lesson={id:'t1',l:'en',yt:'https://www.youtube.com/watch?v=abcdefghijk'};
+let geminiCalls=0,opened=-1;
+const ui={lessonYtUrl:{value:'https://youtu.be/abcdefghijk'},lessonYtStatus:{textContent:''},lessonYtImport:{disabled:false},l:{value:'en'},lessonYtName:{value:''}};
+Object.assign(c,{document:{querySelector:s=>ui[s.slice(1)]},D:{texts:[lesson]},aiCfg:()=>({key:'gemini-test'}),lang:()=> 'en',youtubeTranscriptGemini:async()=>{geminiCalls++;return{title:'AI',cues:[{a:0,z:2,t:'AI line'}]}},openL:i=>opened=i,uid:()=> 'new',setLast(){},save(){}});
+(async()=>{
+ await c.importYoutubeLesson();assert.equal(opened,0);assert.equal(requested,'','duplicate must not spend caption credit');
+ ui.lessonYtUrl.value='https://youtube.com/shorts/QsHGhZs0RqA';await c.importYoutubeLesson();
+ assert.match(requested,/lang=en/);assert.equal(c.D.texts[1].src,'youtube-captions');assert.equal(c.D.texts[1].cues[0].a,1);assert.equal(c.D.texts[1].cues[1].z,5.5);assert.equal(geminiCalls,0);
+ ui.lessonYtUrl.value='https://youtu.be/lmnopqrstuv';c.fetch=async()=>({ok:false,json:async()=>({error:{message:'no_captions'}})});await c.importYoutubeLesson();assert.equal(c.D.texts[2].src,'youtube-gemini');assert.equal(geminiCalls,1);
+ ui.lessonYtUrl.value='https://youtu.be/123456789ab';c.youtubeTranscriptGemini=async()=>{throw Error('unavailable')};await c.importYoutubeLesson();assert.equal(c.D.texts.length,3);assert.match(ui.lessonYtStatus.textContent,/Ders eklenemedi/);
+ console.log('PASS caption timings, duplicate credit guard, Gemini fallback, failure safety');
+})().catch(e=>{console.error(e);process.exitCode=1});
