@@ -56,3 +56,5 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v200 (claude): ai.js: ⚡ Otomatik hazırla button in the prepare panel (bridgeAuto): loops pendingWords in batches of 8 via aiRaw (Claude ckey or Gemini key), applies with new bridgeCore (bridgeApply refactored onto it, same behavior), stop button, wake lock, stops on API error / 2 empty batches.
 
 - v209 (claude): UI audit: stats/Yedek hero text readable (.hero .goalrow, .lx-bak-hero), Tekrar deck rows labelled Yeni/Öğrenme/Tekrar + 🎯 Çalış, plainer deck-settings summary, header language chip shows number only, browser row no longer repeats Yeni · yeni.
+
+- v210 (claude): lingqcsv.js: LingQ CSV import now also RAISES levels of existing words (incl. picture cards) to the higher LingQ level (known=5, never lowers; ignored untouched) and reports it. German CSV (13796 rows) tested.
