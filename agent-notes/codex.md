@@ -3,11 +3,12 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- v213: Automatically translate and save first ten illustrated English cards when RU is selected; no manual transcription. Files: russian.js, index.html, sw.js, tests/russian-auto.cjs.
+- v214: Remove only the ten marked Russian pilot cards at startup and disable pilot auto-creation; keep Russian selection. Detect Russian APKG deck name on import. Files: russian.js, index.html, lemma.js, sw.js, tests/russian-auto.cjs.
 
 
 ## Last releases
-- v213 (pending): First ten Russian fronts are generated and saved automatically when RU is selected; original backs and image references remain intact.
+- v214: Remove the ten marked pilot cards on app startup, stop auto-creation, and route the 35-card Russian APKG to RU on import.
+- v213: Previous ten-card pilot (retired in v214).
 - v212: Russian selector and ten-card pilot; source English cards and backs preserved.
 - v211: Direct Drive selection of Anki decks through the existing import path. Requires one-time Google Picker API key and project number from the same Cloud project as the saved sync OAuth client.
 - v206: Direct home navigation from lessons and courses; browser back restores previous lesson and video position.
