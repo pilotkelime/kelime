@@ -1152,6 +1152,7 @@ body {
 .lx-add-fields { display: grid; gap: 10px; }
 .lx-add-fields select { margin: 4px 0 0; }
 .lx-add .lx-bak-card { white-space: normal; gap: 8px; border-radius: 16px; box-shadow: none; }
+.lx-youtube-import[hidden] { display: none; }
 .lx-add .lx-bak-card > b { margin: 0; }
 .lx-add .lx-bak-card textarea, .lx-add .lx-bak-card input:not([type]) { margin: 0; }
 .lx-add .lx-file-btn { box-sizing: border-box; min-height: 48px; padding: 9px 12px; border-style: solid; border-radius: 12px; }
