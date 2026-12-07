@@ -244,7 +244,7 @@ body:has(.lx-dash) #brandbar,body.reviewing #brandbar,body.editing #brandbar,bod
 <nav class="row" id="nav" aria-label="Ana menü"></nav><div id="v"><div class="box" style="text-align:center;margin-top:30vh">⏳ Kelime deposu yükleniyor…</div></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
-<script>const APPV=215;const THEME_KEY='lexora-theme';function applyTheme(){const x=localStorage.getItem(THEME_KEY);if(x==='light'||x==='dark')document.documentElement.dataset.theme=x;else delete document.documentElement.dataset.theme;const g=document.getElementById('themeGlyph');if(g)g.textContent=x==='light'?'☀':x==='dark'?'☾':'◐'}function cycleTheme(){const x=localStorage.getItem(THEME_KEY)||'system',n=x==='system'?'dark':x==='dark'?'light':'system';if(n==='system')localStorage.removeItem(THEME_KEY);else localStorage.setItem(THEME_KEY,n);applyTheme()}applyTheme()</script>
+<script>const APPV=216;const THEME_KEY='lexora-theme';function applyTheme(){const x=localStorage.getItem(THEME_KEY);if(x==='light'||x==='dark')document.documentElement.dataset.theme=x;else delete document.documentElement.dataset.theme;const g=document.getElementById('themeGlyph');if(g)g.textContent=x==='light'?'☀':x==='dark'?'☾':'◐'}function cycleTheme(){const x=localStorage.getItem(THEME_KEY)||'system',n=x==='system'?'dark':x==='dark'?'light':'system';if(n==='system')localStorage.removeItem(THEME_KEY);else localStorage.setItem(THEME_KEY,n);applyTheme()}applyTheme()</script>
 <script src="anki.js"></script>
 <script src="lingq.js"></script>
 <script src="backup.js"></script><script src="sync.js"></script><script src="drive-picker.js"></script>
@@ -356,7 +356,7 @@ const words=t=>t.t.match(/[\p{L}\p{M}'’-]+/gu)||[];
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const mean=w=>[w.tr,w.en].filter(Boolean).join(' / ');
 function openL(i,read){lessonWordStudy=null;cur=i;if(D.texts[i]){D.texts[i].id=D.texts[i].id||uid('t');D.last=D.texts[i].id}mode='read';q=null;tab=(!read&&D.texts[i]&&D.texts[i].yt&&(D.texts[i].cues||[]).length)?'vlesson':'lesson';draw();scrollTo(0,0)}
-function setMode(m){if(typeof onlyKeys!=='undefined')onlyKeys=null;mode=m;q=null;draw()}
+function setMode(m){if(typeof onlyKeys!=='undefined')onlyKeys=null;D.soOpen=false;mode=m;q=null;draw()}
 function pool0(){if(tab=='study')return cards(studyDeck,true).map(c=>c[1]).filter(w=>mean(w));const x=D.texts[cur],scoped=lessonWordPool(x);if(scoped!==null)return scoped;const s=new Set(words(x).map(w=>x.l+':'+w.toLowerCase()));const nt=' '+norm(x.t).replace(/[^\p{L}\p{M}'-]+/gu,' ')+' ';Object.keys(D.words).forEach(k=>{if(k.startsWith(x.l+':')&&k.includes(' ')&&nt.includes(' '+norm(k.slice(x.l.length+1))+' '))s.add(k)});(x.keys||[]).forEach(k=>s.add(k));return[...s].map(k=>D.words[k]).filter(w=>w&&(w.s==1||w.s==2)&&mean(w))}
 function play(){const candidates=pool0(),all=so().star?candidates.filter(isStar):candidates,sb=$('#sob');if(sb)sb.innerHTML=['learn','test','match','fc','write'].includes(mode)?soBar(candidates):'';if(mode=='learn')return learnPlay($('#p'),all);if(mode=='test')return testPlay($('#p'),all);if(mode=='match')return matchPlay($('#p'),all);const p=$('#p'),need=mode=='test'||mode=='match'?2:1;
 if(all.length<need){p.innerHTML=`<div class="box">Bu mod için derste en az ${need} kelimeyi anlamıyla kaydet.</div>`;return}

@@ -6,7 +6,7 @@ const nrm=s=>String(s||'').toLowerCase().normalize('NFKC').replace(/[’`]/g,"'"
 function lev(a,b){const m=a.length,n=b.length,d=[...Array(n+1).keys()];for(let i=1;i<=m;i++){let p=d[0];d[0]=i;for(let j=1;j<=n;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[n]}
 function firstMean(w){return(w.tr||w.en||'').split('\n')[0].split(' / ')[0].replace(/^\s*\d+[.)]\s*/,'')}
 let onlyKeys=null;
-function learnPlay(p,all){if(onlyKeys)all=all.filter(w=>onlyKeys.has(keyOf(w)));const st=lsState(),keys=all.map(keyOf).filter(Boolean),lv=k=>st.lv[k]||0,done=keys.filter(k=>lv(k)>=2).length,fam=keys.filter(k=>lv(k)===1).length;
+function learnPlay(p,all){const wordKeys=new Map(Object.entries(D.words).map(([k,w])=>[w,k]));if(onlyKeys)all=all.filter(w=>onlyKeys.has(wordKeys.get(w)));const st=lsState(),keys=all.map(w=>wordKeys.get(w)).filter(Boolean),lv=k=>st.lv[k]||0,done=keys.filter(k=>lv(k)>=2).length,fam=keys.filter(k=>lv(k)===1).length;
  if(!q||!q.learn){const pending=keys.filter(k=>lv(k)<2),pick=[...pending.filter(k=>lv(k)===1),...mix(pending.filter(k=>lv(k)===0))].slice(0,ROUND);q={learn:true,queue:mix(pick),round:pick,ok:0,bad:0,cur:null}}
  const bar=(onlyKeys?`<div class="fb bad" style="font-weight:400">Yalnızca testte yanlış yaptığın ${all.length} kelime <button class="link" style="width:auto" onclick="onlyKeys=null;q=null;draw()">Tümüne dön</button></div>`:'')+`<div class="lbar"><i class="m" style="width:${100*done/keys.length}%"></i><i class="f" style="width:${100*fam/keys.length}%"></i></div><small>${done} öğrenildi · ${fam} tanıdık · ${keys.length-done-fam} yeni</small>`;
  if(!keys.length){p.innerHTML='<div class="box">Bu ders/destede anlamı olan kelime yok.</div>';return}
