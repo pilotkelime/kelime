@@ -244,7 +244,7 @@ body:has(.lx-dash) #brandbar,body.reviewing #brandbar,body.editing #brandbar,bod
 <nav class="row" id="nav" aria-label="Ana menü"></nav><div id="v"><div class="box" style="text-align:center;margin-top:30vh">⏳ Kelime deposu yükleniyor…</div></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
-<script>const APPV=212;const THEME_KEY='lexora-theme';function applyTheme(){const x=localStorage.getItem(THEME_KEY);if(x==='light'||x==='dark')document.documentElement.dataset.theme=x;else delete document.documentElement.dataset.theme;const g=document.getElementById('themeGlyph');if(g)g.textContent=x==='light'?'☀':x==='dark'?'☾':'◐'}function cycleTheme(){const x=localStorage.getItem(THEME_KEY)||'system',n=x==='system'?'dark':x==='dark'?'light':'system';if(n==='system')localStorage.removeItem(THEME_KEY);else localStorage.setItem(THEME_KEY,n);applyTheme()}applyTheme()</script>
+<script>const APPV=213;const THEME_KEY='lexora-theme';function applyTheme(){const x=localStorage.getItem(THEME_KEY);if(x==='light'||x==='dark')document.documentElement.dataset.theme=x;else delete document.documentElement.dataset.theme;const g=document.getElementById('themeGlyph');if(g)g.textContent=x==='light'?'☀':x==='dark'?'☾':'◐'}function cycleTheme(){const x=localStorage.getItem(THEME_KEY)||'system',n=x==='system'?'dark':x==='dark'?'light':'system';if(n==='system')localStorage.removeItem(THEME_KEY);else localStorage.setItem(THEME_KEY,n);applyTheme()}applyTheme()</script>
 <script src="anki.js"></script>
 <script src="lingq.js"></script>
 <script src="backup.js"></script><script src="sync.js"></script><script src="drive-picker.js"></script>
@@ -318,13 +318,13 @@ function goHome(){
  tab='lib';libView='home';draw();scrollTo(0,0);
 }
 function openChatGPT(){const w=window.open('https://chatgpt.com/','_blank');if(w)w.opener=null;else location.href='https://chatgpt.com/'}
-function setAppLang(x){D.lang=x;save();draw()}
+function setAppLang(x){D.lang=x;save();draw();if(x==='ru')setTimeout(()=>russianTranslate(true),0)}
 function draw(){const brandLabel=document.querySelector('#brandbar .brandcopy small');if(brandLabel)brandLabel.textContent=tab==='dict'?'Kelime Atölyesi · Sözlük':'Kelime Atölyesi';lxTrackRoute();if(typeof rdStop==='function')rdStop();if(typeof applyReaderPrefs==='function')applyReaderPrefs();document.body.classList.toggle('vlmode',tab==='vlesson'||(tab==='lesson'&&(mode==='read'||mode==='sent'||mode==='scroll')));document.body.classList.toggle('vlscrollmode',tab==='vlesson'&&(D.vlMode||'scroll')==='scroll');document.body.classList.toggle('vlpagemode',tab==='vlesson'&&(D.vlMode||'scroll')==='page');document.body.classList.toggle('vmini',tab==='vlesson'&&!!D.vmini);document.documentElement.style.setProperty('--k',[1,1,1.12,1.25,1.4][D.fs||1]);$('#sh').innerHTML='';
 drawNavigation();
 const cf=$('#lx-chat-fab');if(cf)cf.hidden=!(tab==='lib'&&(!libView||libView==='home'));
 const v=$('#v');
 if(tab=='lib'){libScreen(v);russianHomePatch()}
-if(tab=='dict')dictScreen(v);
+if(tab=='dict'){dictScreen(v);if(lang()==='ru')russianAutoKick()}
 if(tab=='course')courseScreen(v);
 if(tab=='stats')statsScreen(v);
 if(tab=='browse')browseScreen(v);
