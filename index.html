@@ -244,7 +244,7 @@ body:has(.lx-dash) #brandbar,body.reviewing #brandbar,body.editing #brandbar,bod
 <nav class="row" id="nav" aria-label="Ana menü"></nav><div id="v"><div class="box" style="text-align:center;margin-top:30vh">⏳ Kelime deposu yükleniyor…</div></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
-<script>const APPV=206;const THEME_KEY='lexora-theme';function applyTheme(){const x=localStorage.getItem(THEME_KEY);if(x==='light'||x==='dark')document.documentElement.dataset.theme=x;else delete document.documentElement.dataset.theme;const g=document.getElementById('themeGlyph');if(g)g.textContent=x==='light'?'☀':x==='dark'?'☾':'◐'}function cycleTheme(){const x=localStorage.getItem(THEME_KEY)||'system',n=x==='system'?'dark':x==='dark'?'light':'system';if(n==='system')localStorage.removeItem(THEME_KEY);else localStorage.setItem(THEME_KEY,n);applyTheme()}applyTheme()</script>
+<script>const APPV=207;const THEME_KEY='lexora-theme';function applyTheme(){const x=localStorage.getItem(THEME_KEY);if(x==='light'||x==='dark')document.documentElement.dataset.theme=x;else delete document.documentElement.dataset.theme;const g=document.getElementById('themeGlyph');if(g)g.textContent=x==='light'?'☀':x==='dark'?'☾':'◐'}function cycleTheme(){const x=localStorage.getItem(THEME_KEY)||'system',n=x==='system'?'dark':x==='dark'?'light':'system';if(n==='system')localStorage.removeItem(THEME_KEY);else localStorage.setItem(THEME_KEY,n);applyTheme()}applyTheme()</script>
 <script src="anki.js"></script>
 <script src="lingq.js"></script>
 <script src="backup.js"></script><script src="sync.js"></script>
@@ -462,7 +462,7 @@ function parseSrt(s){return s.replace(/\r/g,'').split(/\n\n+/).map(b=>{const L=b
 function loadS(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{cues=parseSrt(r.result);cue=null;$('#sub').textContent=cues.length+' altyazı satırı yüklendi.'};r.readAsText(f)}
 function tick(){const t=vt(),c=cues.find(c=>t>=c.a&&t<=c.z);if(!c||c===cue)return;cue=c;vlang=$('#l').value;$('#sub').innerHTML=tokHtml(c.t,vlang)+(c.tr?`<div class="str vtr" hidden>🇹🇷 ${esc(c.tr)}</div>`:'')};markPhrases($('#sub'),vlang)
 function subTap(e){const s=e.target.closest('.w');if(!s){const tr=$('#sub .vtr');if(tr)tr.hidden=!tr.hidden;return}vpause();cardAt(s,$('#sub'),cue.t,vlang)}
-function addText(){const t=$('#t').value.trim();if(!t)return;const x={l:$('#l').value,t,n:$('#n').value.trim()};D.texts.push(x);setLast($('#l').value);save();queueLessonCovers([x]);openL(D.texts.length-1)}
+function addText(){const t=$('#t').value.trim();if(!t)return;const x={l:$('#l').value,t,n:$('#n').value.trim()};D.texts.push(x);setLast($('#l').value);save();queueLessonCovers([x]);if(typeof queueLessonTranslations==='function')queueLessonTranslations([x]);openL(D.texts.length-1)}
 function restore(){try{const n=JSON.parse($('#b').value);if(!Array.isArray(n.texts)||!n.texts.length||!n.words)throw 0;for(const t of n.texts)if(!['en','de'].includes(t.l))throw 0;for(const w of Object.values(n.words)){w.s=+w.s;w.lv=+w.lv||1}D=n;cur=0;save();go('lib')}catch(e){$('#m').textContent='Yedek okunamadı.'}}
 boot();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

@@ -52,7 +52,7 @@ async function importGo(){const r=pendingImport,l=$('#l').value;if(!r)return;con
  let c=D.courses.find(c=>c.l===l&&c.n===name);if(!c){c={id:uid('c'),l,n:name,at:Date.now()};D.courses.push(c)}
  let cover='';if(r.cover){try{await putImgs([[r.cover.name,r.cover.blob]]);cover=r.cover.name}catch(e){}}
  const added=[];r.lessons.forEach((x,i)=>{const lesson={id:uid('t'),l,c:c.id,n:x.n,t:x.t,cover:i===0?cover:'',src:'file'};D.texts.push(lesson);added.push(lesson)});
- if(cover)c.cover=cover;pendingImport=null;save();queueLessonCovers(added);toast(r.lessons.length+' ders eklendi');openC(c.id)}
+ if(cover)c.cover=cover;pendingImport=null;save();queueLessonCovers(added);queueLessonTranslations(added);toast(r.lessons.length+' ders eklendi');openC(c.id)}
 // Android paylaş menüsünden gelen metin (paylaşım hedefi)
 function sharedIn(){const p=new URLSearchParams(location.search);if(!p.has('text')&&!p.has('url'))return;const t=[p.get('text'),p.get('url')].filter(Boolean).join('\n');history.replaceState(null,'',location.pathname);
  const ym=t.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})[^\s]*/);if(ym){const i=D.texts.findIndex(x=>ytId(x)===ym[1]);if(i>=0){const tm=(ym[0].match(/[?&#]t=([\dhms]+)/)||[])[1];let sec=0;if(tm){if(/^\d+s?$/.test(tm))sec=parseInt(tm);else{const g=k=>+((tm.match(new RegExp('(\\d+)'+k))||[])[1]||0);sec=g('h')*3600+g('m')*60+g('s')}}
@@ -109,7 +109,81 @@ async function importYoutubeLesson(){
   }
   if(!result)throw new Error('Supadata: '+(captionError||'Altyazı servisi yanıt vermedi.'));
   const x={id:uid('t'),l,n:name||result.title||'YouTube dersi · '+id,t:result.cues.map(c=>c.t).join('\n'),yt:'https://www.youtube.com/watch?v='+id,cues:result.cues,src:result.src};
-  D.texts.push(x);setLast(l);save();openL(D.texts.length-1)
+  D.texts.push(x);setLast(l);save();queueLessonTranslations([x]);openL(D.texts.length-1)
  }catch(e){status.textContent='Ders eklenemedi: '+(e.message||e)+' SRT/VTT dosyası da içe aktarabilirsin.'}
  finally{button.disabled=false}
 }
+
+// Automatic per-sentence & subtitle Turkish translation for added lessons
+const _trActive=new WeakSet();
+async function translateBatchToTr(lines,lang){
+  const sl=lang==='de'?'de':'en';
+  const clean=lines.map(s=>String(s||'').replace(/\s+/g,' ').trim());
+  // 1. Try configured AI (Claude/Gemini) if key exists
+  if(typeof aiJson==='function'&&typeof aiCfg==='function'&&(aiCfg().key||aiCfg().ckey)){
+    try{
+      const prompt='Translate each '+(sl==='de'?'German':'English')+' sentence/subtitle into natural Turkish. Keep the exact same array length and order. Return JSON array of strings only.\n'+JSON.stringify(clean);
+      const res=await aiJson(prompt);
+      const arr=Array.isArray(res)?res:(res&&Array.isArray(res.translations)?res.translations:null);
+      if(arr&&arr.length===clean.length)return arr.map(x=>String(x||'').trim());
+    }catch(e){}
+  }
+  // 2. Fallback: built-in toTr() translator from lingq.js
+  const out=[];
+  for(const line of clean){
+    let tr='';
+    if(typeof toTr==='function'){try{tr=(await toTr(line,sl))||''}catch(e){}}
+    out.push(String(tr||'').trim());
+  }
+  return out;
+}
+async function translateLesson(x,opts){
+  opts=opts||{};
+  if(!x||_trActive.has(x))return;
+  _trActive.add(x);
+  let changed=false;
+  try{
+    if(opts.manual&&typeof toast==='function')toast('🇹🇷 Ders çevirileri hazırlanıyor...');
+    // Translate timed video cues (cues[].tr)
+    if(Array.isArray(x.cues)&&x.cues.length){
+      const todo=[];
+      x.cues.forEach((c,i)=>{if(c&&c.t&&!c.tr)todo.push(i)});
+      for(let p=0;p<todo.length;p+=20){
+        const chunk=todo.slice(p,p+20);
+        const trs=await translateBatchToTr(chunk.map(i=>x.cues[i].t),x.l);
+        chunk.forEach((idx,j)=>{if(trs[j]){x.cues[idx].tr=trs[j];changed=true}});
+        if(changed){x.mt=Date.now();save()}
+      }
+    }
+    // Translate text sentences (x.trs[i])
+    const sents=(typeof sentsOf==='function')?sentsOf(x):String(x.t||'').split(/(?<=[.!?])\s+|\n+/).map(s=>s.trim()).filter(Boolean);
+    if(sents.length){
+      if(!x.trs||typeof x.trs!=='object')x.trs={};
+      const todo=[];
+      sents.forEach((s,i)=>{if(s&&!x.trs[i])todo.push(i)});
+      for(let p=0;p<todo.length;p+=20){
+        const chunk=todo.slice(p,p+20);
+        const trs=await translateBatchToTr(chunk.map(i=>sents[i]),x.l);
+        chunk.forEach((idx,j)=>{if(trs[j]){x.trs[idx]=trs[j];changed=true}});
+        if(changed){x.mt=Date.now();save()}
+      }
+    }
+    if(changed){
+      if(opts.manual)D.vtr=true;
+      save();
+      if(typeof cur!=='undefined'&&D.texts[cur]===x&&typeof draw==='function')draw();
+      if(typeof toast==='function')toast('✅ Ders çevirileri hazır');
+    }else if(opts.manual&&typeof toast==='function'){
+      toast('Bu dersin çevirileri zaten mevcut.');
+    }
+  }catch(e){
+    if(opts.manual&&typeof toast==='function')toast('Çeviri alınamadı: '+(e.message||e));
+  }finally{_trActive.delete(x)}
+}
+function queueLessonTranslations(list){
+  const arr=(list||[]).filter(Boolean);
+  if(!arr.length)return;
+  (async()=>{for(const x of arr)await translateLesson(x)})();
+}
+window.translateLesson=translateLesson;
+window.queueLessonTranslations=queueLessonTranslations;
