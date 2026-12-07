@@ -3,10 +3,11 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- v216: Fix Learn mode freeze on large decks by indexing word keys once; enlarge Kart-mode images inside its iframe and collapse settings on mode switch. Files: quiz.js, anki.js, index.html, sw.js, tests/learn-large-deck.cjs.
+- v217: Add Learn question type and 1–50 question limit; give study a focused screen with accessible card actions. Files: quiz.js, study.js, index.html, anki.js, lexora-theme.css, sw.js, tests/study-focus.cjs.
 
 
 ## Last releases
+- v217: Configurable Learn question type/count, focused study screen, and bottom card actions with responsive images.
 - v216: Learn mode no longer scans all words for each of 14k cards; Kart images use more of the phone screen without changing Anki review cards.
 - v215: Study controls use native selects, choices update the card without resetting the learning round, and pictures fill the available card width.
 - v214: Remove the ten marked pilot cards on app startup, stop auto-creation, and route the 35-card Russian APKG to RU on import.

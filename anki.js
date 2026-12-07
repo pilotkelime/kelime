@@ -145,7 +145,7 @@ addEventListener("load",function(){colorSenses();contrastFix();setTimeout(functi
 addEventListener("message",e=>{if(!e.data||!e.data.ktap)return;const f=document.querySelector("#cf");if(!f||e.source!==f.contentWindow)return;
  if(document.body.classList.contains("reviewing")&&rv&&!rv.ans){rv.ans=true;revShow()}
  else if((tab=="lesson"||tab=="study")&&mode=="fc"&&q&&!q.flip){q.flip=true;draw()}});
-function sizeFc(){const f=document.querySelector(".fcf");if(!f)return;if((tab==='study'||tab==='lesson')&&mode==='fc'){f.style.height=Math.max(560,Math.round(innerHeight*.78))+"px";return}const nav=document.querySelector("#nav");f.style.height=Math.max(260,innerHeight-f.getBoundingClientRect().top-(nav?nav.offsetHeight:0)-74)+"px"}
+function sizeFc(){const f=document.querySelector(".fcf");if(!f)return;if(tab==='study'&&mode==='fc'){f.style.height='';return}if(tab==='lesson'&&mode==='fc'){f.style.height=Math.max(560,Math.round(innerHeight*.78))+"px";return}const nav=document.querySelector("#nav");f.style.height=Math.max(260,innerHeight-f.getBoundingClientRect().top-(nav?nav.offsetHeight:0)-74)+"px"}
 addEventListener("resize",sizeFc);
 async function showCard(frame,w,ans){frame.srcdoc=await cardHtml(w,ans,(tab==='study'||tab==='lesson')&&mode==='fc')}
 
