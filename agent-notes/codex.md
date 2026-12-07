@@ -3,10 +3,11 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- v192: Make statistics language lookup safe before the reader's `lang()` helper loads; fall back to saved EN/DE selection. No data migration.
+- (nothing claimed)
 
 
 ## Last releases
+- v197: Shared in-arrow 5 sn icons, identical mode icons, stable sentence seeking with stale-time guard and cue-end fallback, direct level controls from word badges. Preserve per-sense grading and image sizes.
 - v196: Organize settings with appearance/review/backup shortcuts and collapsible API/diagnostic sections. Inspected all five main menus in a clean browser; syntax checked.
 - v195: Consistent incomplete-lesson navigation on home and completion; grouped scrollable lesson settings and sentence translation toggle fix. Syntax checked.
 - v194: Fix malformed YouTube state callback that prevented library.js from loading. No data migration.
