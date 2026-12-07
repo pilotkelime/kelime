@@ -3,10 +3,11 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- (nothing claimed)
+- v202: YouTube import prefers caption tracks through an optional device-local transcript service key, then falls back to Gemini. Files: importer.js, index.html, ai.js, sw.js, tests/youtube-import.cjs. Do not change lesson schema or image sizing.
 
 
 ## Last releases
+- v202 (in progress): Caption-first YouTube/Shorts import with timed cues, duplicate credit guard, Gemini fallback, and one-time key setting. Live provider call still requires a real user key for end-to-end verification.
 - v201: Add YouTube URL lesson importer with Gemini timed transcription, validate cues and persist only after successful extraction; existing SRT/VTT path remains. No data migration.
 - v198: Shared book icon and searchable lesson-word panel with five study launchers; freeze the panel word keys across study modes/settings and restore video position on return. No data or image-layout changes.
 - v197: Shared in-arrow 5 sn icons, identical mode icons, stable sentence seeking with stale-time guard and cue-end fallback, direct level controls from word badges. Preserve per-sense grading and image sizes.
