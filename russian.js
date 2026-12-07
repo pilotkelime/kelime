@@ -1,38 +1,4 @@
-// Ten-card Russian pilot: translate and save automatically on the user's device.
-let russianDraft=[];
-function russianSources(){return Object.entries(D.words).filter(([k,w])=>k.startsWith('en:')&&!w.of&&w.s!==3&&(w.img||(w.imgs||[]).length)&&w.tr).slice(0,10)}
-function russianPanel(){const n=russianSources().length,done=Object.values(D.words).filter(w=>w.ruPilot).length;
- return `<div class="box" id="russianPilot"><b>🇷🇺 Rusça resimli kart denemesi</b><p>İngilizce ilk 10 resimli kartın yalnız ön yüzündeki kelime ve cümleler otomatik Rusçaya çevrilir. Resimler ile İngilizce ve Türkçe arka yüzler aynen kalır.</p><small>${n} uygun İngilizce kart · ${done} Rusça deneme kartı</small><div class="row"><button type="button" onclick="russianTranslate(true)">✨ İlk 10 Rusça kartı otomatik oluştur</button><button type="button" onclick="russianPreview()">Kartları görüntüle</button></div><div id="russianStatus" role="status" aria-live="polite"></div><div id="russianDraft"></div></div>`}
-function russianStatus(t){const e=document.getElementById('russianStatus');if(e)e.textContent=t}
-function russianPreview(){russianDraft=russianSources().map(([k,w])=>{const old=Object.values(D.words).find(r=>r.ruPilot&&r.sourceKey===k),front=fieldsOf(w)[1]['Cümle']||w.ex||'',example=String(front).replace(/<\/(div|p)>|<br\s*\/?\s*>/gi,'\n').replace(/<[^>]*>/g,' ').replace(/\n[ \t]+/g,'\n').trim();return{sourceKey:k,word:w.w,tr:w.tr||'',en:w.en||'',example,image:(w.imgs||[])[0]||w.img,ru:old&&old.w||'',sentence:old&&old.ex||''}});russianRender();if(!russianDraft.length)russianStatus('Önce İngilizce resimli kartlarını bu cihazda eşitle veya yükle.')}
-function russianRender(){const e=document.getElementById('russianDraft');if(!e)return;e.innerHTML=russianDraft.map((r,i)=>`<div class="box"><b>${i+1}. ${esc(r.word)}</b> · 🇹🇷 ${esc(r.tr)}${r.en?` · 🇬🇧 ${esc(r.en)}`:''}${r.example?`<br><small>${esc(r.example)}</small>`:''}<br>${((D.words[r.sourceKey]?.imgs)||[r.image]).filter(Boolean).map(img=>`<img data-img="${esc(img)}" alt="" style="max-width:90px;max-height:90px;border-radius:10px;margin:3px">`).join('')}<label>🇷🇺 Rusça kelime<input data-rui="${i}" data-ruf="ru" value="${esc(r.ru)}"></label><label>🇷🇺 Rusça örnek cümle<textarea data-rui="${i}" data-ruf="sentence" rows="2">${esc(r.sentence)}</textarea></label></div>`).join('')+(russianDraft.length?'<button type="button" onclick="russianSave()">Kontrol ettim · Rusça kartları kaydet</button>':'');fill()}
-function russianRead(){document.querySelectorAll('#russianDraft [data-rui]').forEach(e=>{const r=russianDraft[+e.dataset.rui];if(r)r[e.dataset.ruf]=e.value.trim()})}
-let russianBusy=false,russianAutoAttempted=false;
-function russianAutoKick(){if(russianAutoAttempted||russianBusy||!russianSources().length)return;russianAutoAttempted=true;setTimeout(()=>russianTranslate(true),0)}
-async function russianTranslate(autoSave=false){
- if(russianBusy)return false;russianPreview();if(!russianDraft.length)return false;
- if(autoSave&&russianDraft.every(r=>r.ru&&r.sentence)){russianStatus('İlk 10 Rusça kart zaten kaydedilmiş.');return true}
- if(typeof aiReady!=='function'||!aiReady()){russianStatus('Otomatik çeviri için Ayarlar bölümünde Gemini veya Claude anahtarı gerekli.');toast('Rusça kartları otomatik çevirmek için çeviri anahtarını ayarla.');return false}
- russianBusy=true;russianStatus('İlk 10 kartın Rusça ön yüzleri hazırlanıyor…');
- try{
-  const request=russianDraft.map((r,i)=>({i,word:r.word,turkish:r.tr,englishMeaning:r.en,example:r.example}));
-  const prompt='Translate these English vocabulary cards into natural Russian for a Turkish learner. Return ONLY a JSON array of objects {"i":number,"ru":string,"sentence":string}. ru is a Russian word matching ALL the source card senses and images; sentence translates ALL English example sentences preserving their order with newline separators. Both must use Cyrillic. Use different Russian words for distinct cards. Do not change Turkish or English back fields. Preserve item IDs. No Latin transliteration. Input: '+JSON.stringify(request);
-  const raw=await aiRaw(prompt,5000),json=raw.match(/\[[\s\S]*\]/);if(!json)throw Error('Çeviri listesi okunamadı.');
-  const rows=JSON.parse(json[0]);if(!Array.isArray(rows))throw Error('Çeviri biçimi yanlış.');
-  for(const row of rows){const d=russianDraft[row.i];if(d&&/\p{Script=Cyrillic}/u.test(row.ru||'')&&/\p{Script=Cyrillic}/u.test(row.sentence||'')){d.ru=String(row.ru).trim();d.sentence=String(row.sentence).trim()}}
-  const missing=russianDraft.findIndex(d=>!d.ru||!d.sentence);
-  if(missing>=0)throw Error((missing+1)+'. kartın Rusça kelimesi veya cümlesi üretilemedi.');
-  russianRender();
-  if(autoSave)return russianSave();
-  russianStatus('Rusça ön yüzler hazır.');return true;
- }catch(e){russianStatus('Rusça kartlar kaydedilmedi: '+(e.message||e));toast('Rusça çeviri tamamlanamadı; kartlar değiştirilmedi.');return false}
- finally{russianBusy=false}
-}
- function russianSave(){russianRead();if(!russianDraft.length)return;const missing=russianDraft.findIndex(r=>!/\p{Script=Cyrillic}/u.test(r.ru)||!/\p{Script=Cyrillic}/u.test(r.sentence));if(missing>=0){russianStatus((missing+1)+'. kartta Rusça kelime veya Rusça cümle eksik.');return}
- const targets=russianDraft.map(r=>wkey('ru',r.ru));if(new Set(targets).size!==targets.length){russianStatus('İki kart aynı Rusça kelimeye çevrilmiş. Anlamlarını inceleyip ayır.');return}if(targets.some((key,i)=>D.words[key]&&D.words[key].sourceKey!==russianDraft[i].sourceKey)){russianStatus('Rusça kelimelerden biri depoda başka bir kartta var. Mevcut kartı korumak için aktarım durdu.');return}
- const changed=russianDraft.find(r=>{const old=Object.entries(D.words).find(([k,w])=>w.ruPilot&&w.sourceKey===r.sourceKey);return old&&old[0]!==wkey('ru',r.ru)});if(changed){russianStatus('Önceden kaydedilen Rusça kelime değişmiş. Tekrar ilerlemesini korumak için mevcut kartı düzenle.');return}
- let added=0;for(let i=0;i<russianDraft.length;i++){const r=russianDraft[i],key=targets[i],src=D.words[r.sourceKey];if(!src)continue;const imgs=[...((src.imgs&&src.imgs.length)?src.imgs:[src.img])].filter(Boolean),note=src.note&&D.models&&D.models[src.note.mid]?{...src.note,f:[...(src.note.f||[])]}:null;
-  if(note){const fields=D.models[note.mid].flds||[],wi=fields.indexOf('Kelime'),si=fields.indexOf('Cümle');if(wi>=0)note.f[wi]=esc(r.ru);if(si>=0)note.f[si]=esc(r.sentence).replace(/\n/g,'<br>');delete note.nid;delete note.cid}
-  if(!D.words[key])added++;D.words[key]={...(D.words[key]||{}),w:r.ru,l:'ru',tr:src.tr||'',en:src.en||'',ex:r.sentence,img:src.img||imgs[0],imgs,s:1,lv:D.words[key]?.lv||1,deck:'Rusça · İlk 10',ruPilot:true,sourceKey:r.sourceKey,tags:(src.tags||'').split(/\s+/).filter(t=>/g[uü]ncel|kaynak::gemini/i.test(t)).join(' '),...(note?{note}:{})}}
- D.lang='ru';save();draw();toast(added+' yeni Rusça kart kaydedildi. İngilizce kartlar ve arka yüzleri korundu.')}
+// Remove only the ten-card Russian pilot created by the previous app version.
+// Run on every boot so a later cloud sync cannot reintroduce pilot cards.
+function russianClearPilot(){let removed=0;for(const [key,w] of Object.entries(D.words||{})){if(key.startsWith('ru:')&&w.ruPilot===true&&w.deck==='Rusça · İlk 10'&&typeof w.sourceKey==='string'&&w.sourceKey.startsWith('en:')){delete D.words[key];removed++}}return removed}
 function russianHomePatch(){const dash=document.querySelector('.lx-dash'),menu=dash&&dash.querySelector('.lx-language-menu');if(!menu)return;const count=Object.keys(D.words).filter(k=>k.startsWith('ru:')).length;menu.insertAdjacentHTML('beforeend',`<button type="button" class="${lang()==='ru'?'selected':''}" aria-pressed="${lang()==='ru'}" onclick="setAppLang('ru')"><span>🇷🇺 Rusça</span><b>${count.toLocaleString('tr')} kelime</b></button>`);if(lang()!=='ru')return;const chip=dash.querySelector('.lx-level-chip');if(chip)chip.style.display='none';const s=dash.querySelector('.lx-lang-current');if(s){s.setAttribute('aria-label','Dil seçimi: Rusça, '+count+' kelime');s.querySelector('span').textContent='🇷🇺';s.querySelector('b').textContent='RU';s.querySelector('.lx-lang-count').textContent=count.toLocaleString('tr')}}
