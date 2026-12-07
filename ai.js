@@ -26,7 +26,7 @@ async function aiJson(prompt){const c=aiCfg();
  const t=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');try{return JSON.parse(t.replace(/^```json|```$/g,''))}catch(e){throw new Error('Yapay zekâ cevabı okunamadı')}}
 function cardPrompt(word,sentence,l){const de=l==='de',L=de?'German':'English';return`You are an expert ${L}-Turkish linguist and YDS/YÖKDİL exam teacher preparing a vocabulary card for a Turkish learner (Pilot). Target: "${word}"${sentence?` as used in this sentence: "${sentence}"`:''}.
 RULES (follow exactly):
-- Meanings sorted by everyday frequency; only common meanings (usually 1-3). ALWAYS include the most common everyday meaning, even if the given sentence uses a rarer one. Add a well-known YDS/academic or figurative sense only if it is common in exams. No rare, archaic or slang senses.
+- Meanings sorted by everyday frequency; only common meanings (usually 1-4). ALWAYS include the most common everyday meaning, even if the given sentence uses a rarer one. Add a well-known YDS/academic or figurative sense only if it is common in exams. No rare, archaic or slang senses.
 - Watch -ed/-ing words: decide verb vs adjective from the sentence and translate accordingly.
 - Clearly different meanings get SEPARATE senses, each with its own short, clear example sentence.${sentence?' The given sentence is only where the learner met the word: use it ONLY to decide which sense is meant and put that sense FIRST. Do NOT copy it (it may be long, unclear or a list). For EVERY sense write a NEW short, simple, vivid example sentence (6-12 words, everyday situation, easy to picture and memorize).':''}
 - In every sentence the target appears exactly as it is (same form), wrapped in <b></b>, followed IMMEDIATELY by ONE fitting emoji placed before any punctuation: "He walked <b>home</b> 🏠." Emoji: single code point only — no ZWJ sequences, no variation selector FE0F, no flags, no keycaps, no skin tones, nothing inappropriate. Different senses use different emojis.
@@ -43,7 +43,7 @@ const TOG='onclick="var t=this.nextElementSibling;t.style.display=(t.style.displ
 const safeB=s=>esc(String(s||'')).replace(/&lt;b&gt;/g,'<b>').replace(/&lt;\/b&gt;/g,'</b>').replace(/\n/g,'<br>');
 // Yapay zekâ sonucunu kelimeye ve not alanlarına Pilot'un kart formatında uygula
 const NUM=(i,h)=>`<div style="margin:6px 0"><b style="opacity:.75">${i+1}.</b> ${h}</div>`;
-function aiSenses(r){if(Array.isArray(r.senses)&&r.senses.length)return r.senses.slice(0,3);return[{tr:r.tr,en:r.en,sentence:r.sentence,sentence_tr:r.sentence_tr,image_prompt:r.image_prompt}]}
+function aiSenses(r){if(Array.isArray(r.senses)&&r.senses.length)return r.senses.slice(0,4);return[{tr:r.tr,en:r.en,sentence:r.sentence,sentence_tr:r.sentence_tr,image_prompt:r.image_prompt}]}
 function aiApply(k,r){const w=D.words[k];if(!w)return;delete w.prep;delete w.misq;const plainS=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim(),de=k.startsWith('de:'),S=aiSenses(r),multi=S.length>1;
  w.tr=S.map(x=>plainS(x.tr)).filter(Boolean).join(' / ');w.en=S.map(x=>plainS(x.en)).filter(Boolean).join(' / ');if(r.forms)w.ar=plainS(r.forms);if(r.pos)w.pos=r.pos;if(r.hint)w.hint=plainS(r.hint);
  if(S[0].sentence)w.ex=plainS(S[0].sentence);if(S[0].sentence_tr)w.extr=plainS(S[0].sentence_tr);w.aiSenses=S.map(x=>({ex:plainS(x.sentence),img:x.image_prompt||''}));
@@ -66,7 +66,7 @@ function aiTagsOnly(k,r){const w=D.words[k];if(!w)return false;const plainS=x=>S
  const tg=new Set((w.tags||'').split(/\s+/).filter(t=>t&&!/^Siklik::/.test(t)));tg.add(['','Siklik::1_Nadir','Siklik::2_Orta','Siklik::3_Cok_sik'][fq]);w.tags=[...tg].join(' ');
  w.note={...(w.note||{}),mid:n.mid,f,ord:w.note&&w.note.ord||0};return true}
 async function aiImage(k){const w=D.words[k],c=aiCfg();if(!c.img)throw new Error('Resim modeli seçili değil. ⚙️ Ayarlar → Gemini → Modelleri getir.');
- const senses=(w.aiSenses&&w.aiSenses.length?w.aiSenses:[{ex:w.ex||w.w,img:w.aiPrompt||''}]).slice(0,3),names=[],d8=new Date().toISOString().slice(0,10).replace(/-/g,''),lg=k.slice(0,2);
+ const senses=(w.aiSenses&&w.aiSenses.length?w.aiSenses:[{ex:w.ex||w.w,img:w.aiPrompt||''}]).slice(0,4),names=[],d8=new Date().toISOString().slice(0,10).replace(/-/g,''),lg=k.slice(0,2);
  for(let i=0;i<senses.length;i++){const sc0=senses[i],prompt=`NO text, words, letters, numbers or captions anywhere in the image. ${sc0.img||('A simple scene that clearly shows: '+sc0.ex)} Warm hand-drawn illustration, plain white background, no frame, no border, no shadow, nothing cropped, anatomically correct hands, portrait 3:4.`;
   const body=g=>({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:Object.assign({responseModalities:['IMAGE']},g)});let j;
   try{j=await gemFetch(`models/${c.img}:generateContent`,body({imageConfig:{aspectRatio:'3:4'}}))}catch(e){j=await gemFetch(`models/${c.img}:generateContent`,body({}))}
@@ -181,14 +181,14 @@ function bigOk(n,m){const d=document.createElement('div');d.style.cssText='posit
 function senseCheckList(l){return Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s==1&&!w.of&&!w.sck&&w.note&&senseList(w.tr).length===1)}
 function senseCheckPrompt(list,l){const L=l==='de'?'German':'English';return`You are an expert ${L}-Turkish linguist and YDS/YÖKDİL teacher. Below are vocabulary cards that currently have ONLY ONE meaning. For each word decide whether it has another COMMON, clearly different, everyday or exam-relevant meaning that a learner must know (e.g. a noun and a very common verb use, or a second everyday sense). Do NOT add rare, archaic, slang or near-synonym senses, and never repeat the existing meaning.
 Return ONLY a JSON array (no other text). One element per item, in this shape: {"word":"<exactly as given>","add":true,"senses":[{"tr":"","en":"","sentence":"","sentence_tr":"","image_prompt":""}]}.
-- senses contains ONLY the NEW meanings (max 2). If the word has no important extra meaning return "senses":[].
+- senses contains ONLY the NEW meanings (max 3). If the word has no important extra meaning return "senses":[].
 - tr: Turkish meaning (synonyms comma separated). en: ${L==='English'?'English synonyms (NOT a definition)':'English equivalents'}, comma separated.
 - sentence: a NEW short, simple, vivid example sentence (6-12 words) in ${L}, the target exactly as given wrapped in <b></b>, followed IMMEDIATELY by ONE fitting single code point emoji before the punctuation. sentence_tr: natural Turkish, its Turkish equivalent in <b></b>.
 - image_prompt: one clear scene for this meaning only.
 ITEMS (word | current meaning | current sentence):
 ${list.map(([k,w],i)=>`${i+1}. ${w.w} | ${String(w.tr||'').slice(0,120)} | ${String(w.ex||'').replace(/<[^>]*>/g,'').slice(0,160)}`).join('\n')}`}
 async function senseCheckCopy(){const l=lang(),t=senseCheckPrompt(senseCheckList(l).slice(0,bsz()),l);try{await navigator.clipboard.writeText(t);toast('Kopyalandı. Claude\'a yapıştır.')}catch(e){$('#bjson').value=t;$('#bjson').select();toast('Kutudaki metni kopyala')}}
-function aiAddSenses(k,r){const w=D.words[k];if(!w)return 0;w.sck=1;const S=(Array.isArray(r.senses)?r.senses:[]).filter(x=>x&&x.tr&&x.sentence).slice(0,2);if(!S.length||!w.note)return 0;
+function aiAddSenses(k,r){const w=D.words[k];if(!w)return 0;w.sck=1;const S=(Array.isArray(r.senses)?r.senses:[]).filter(x=>x&&x.tr&&x.sentence).slice(0,3);if(!S.length||!w.note)return 0;
  const plainS=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim(),de=k.startsWith('de:'),c=Math.max(1,senseList(w.tr).length),n=noteOf(w),m=D.models[n.mid],f=[...n.f];
  const sent=x=>de?`${safeB(x.sentence)}<div class="strz">(${safeB(x.sentence_tr)})</div>`:`${safeB(x.sentence)} <span ${TOG}>🇹🇷</span><span style="display:none;font-size:16px;font-style:italic;opacity:.85;margin:2px 0 4px">${safeB(x.sentence_tr)}</span>`;
  const addF=(name,items)=>{const i=m.flds.indexOf(name);if(i<0)return;let cur=String(f[i]||'');if(c<=1){let inner=cur;const mm=cur.match(/^\s*<div>([\s\S]*)<\/div>\s*$/);if(mm&&name==='Cümle')inner=mm[1];cur=NUM(0,inner)}f[i]=cur+items.map((h,j)=>NUM(c+j,h)).join('')};

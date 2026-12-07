@@ -50,3 +50,5 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v178 (claude): sync.js kelime catismasi: iki taraf da degisince kaybeden tarafin hint/tr/en/ex/pos/ar/note/img alanlari kazananda bossa korunur (ipuclari her esitlemede siliniyordu). Test: /root/scr/t127.
 
 - v180 (claude): hints.json (2610 hazir ipucu) + ai.js healHints(): acilista ipucu eksik kelimeleri otomatik tamamlar (sync/eski surum silse de geri gelir). Yeni ipuclari gerekirse hints.json e eklenmeli.
+
+- v199 (claude): sense cap 3 -> 4: cardPrompt "usually 1-4", aiSenses/aiImage slice(0,4) (2x2 via .pgrid), Eksik anlam kontrolü adds up to 3 new senses (single-sense cards reach 4). Existing cards untouched.
