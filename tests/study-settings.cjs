@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
+const D={so:{ans:'term',lang:'tr',img:true,pic:true,star:false},words:{}};
+let saves=0,plays=0,draws=0;
+const ctx={D,mode:'learn',q:{learn:true,queue:['en:guard'],cur:'en:guard',opts:['old'],ok:2,bad:1},onlyKeys:new Set(['en:guard']),save(){saves++},play(){plays++},draw(){draws++}};
+vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'../study.js'),'utf8'),ctx);
+const round=ctx.q;vm.runInContext("soChanged('ans')",ctx);
+assert.equal(ctx.q,round);assert.equal(ctx.q.cur,'en:guard');assert.equal(ctx.q.opts,null);
+assert.equal(ctx.onlyKeys.size,1);assert.equal(D.soOpen,false);assert.equal(saves,1);assert.equal(plays,1);assert.equal(draws,0);
+const bar=vm.runInContext('soBar([{tags:"marked"}])',ctx);
+assert.match(bar,/<select/);assert.match(bar,/Yıldızlılar \(1\)/);
+vm.runInContext('q=null',ctx);vm.runInContext('so().star=true;soChanged("star")',ctx);
+assert.equal(ctx.q,null);assert.equal(saves,2);assert.equal(plays,2);
+console.log('PASS: compact choices preserve the learning round and only refresh the card');

@@ -1512,3 +1512,18 @@ body.vlpagemode #v .vnav{margin-bottom:12px}
 .deckrow .st{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1}
 .deckrow .st small{font-size:10px;font-weight:700}
 .lx-lang-count{max-width:none!important}
+
+/* Compact study choices leave the card and its image visible on phones. */
+#v .sob{margin:6px 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+#v .sob summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:16px;font-weight:650}
+#v .sob summary small{font-size:12px;font-weight:400}
+#v .sob .sorow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+#v .sob .sorow label{min-width:0;font-size:13px;font-weight:600}
+#v .sob .sorow select{display:block;width:100%;min-width:0;min-height:48px;margin-top:5px;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:15px}
+#v .sob .so-toggles{display:flex;flex-wrap:wrap;gap:6px}
+#v .sob .so-toggles label{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:7px 9px;border:1px solid var(--line);border-radius:12px;font-size:13px}
+#v .sob .so-toggles input{width:18px;height:18px;margin:0;accent-color:var(--ac)}
+#v .so-summary{padding:8px 12px;color:var(--ink);font-size:13px}
+#v .so-summary small{display:block;color:var(--muted)}
+#v .qbox .pics{width:100%;gap:10px;scroll-snap-type:x mandatory}
+#v .qbox .pics img.pic{flex:0 0 100%;width:100%;max-width:100%;max-height:min(58vh,600px);height:auto;object-fit:contain;margin:8px 0;scroll-snap-align:center}

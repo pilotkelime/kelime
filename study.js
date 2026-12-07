@@ -17,12 +17,13 @@ const answerText=(w,side)=>side==='def'?defOf(w):w.w;
 function checkTyped(typed,w,side){const a=nrm(typed);if(!a)return'no';const cands=side==='def'?[...String(w.tr||'').split(/[,;\/\n]/),...String(w.en||'').split(/[,;\/\n]/)].map(s=>nrm(s.replace(/^\s*\d+[.)]\s*/,''))).filter(Boolean):[nrm(w.w)];
  if(cands.includes(a))return'ok';if(cands.some(c=>c.length>4&&lev(a,c)===1))return'near';return'no'}
 function soSummary(){const o=so();return[{mix:'Karışık',def:'Anlamı bul',term:'Kelimeyi bul'}[o.ans],{tr:'🇹🇷',en:'🇬🇧',both:'🇹🇷+🇬🇧'}[o.lang],o.pic?'resimden':'',o.star?'⭐ yıldızlılar':''].filter(Boolean).join(' · ')}
-function soBar(){const o=so(),n=(typeof pool0==='function'?pool0():[]).filter(isStar).length,ch=(k,v,t)=>`<button class="${o[k]===v?'on':''}" onclick="so().${k}=${JSON.stringify(v).replace(/"/g,"'")};soChanged()">${t}</button>`;
- return`<details class="sob" ${D.soOpen?'open':''} ontoggle="D.soOpen=this.open"><summary>⚙️ Çalışma ayarları <small>${soSummary()}</small></summary>
- <div class="sorow"><span>Cevap</span>${ch('ans','mix','Karışık')}${ch('ans','def','Anlamı bul')}${ch('ans','term','Kelimeyi bul')}</div>
- <div class="sorow"><span>Anlam</span>${ch('lang','tr','🇹🇷 Türkçe')}${ch('lang','en','🇬🇧 İngilizce')}${ch('lang','both','İkisi')}</div>
- <label class="auto"><input type="checkbox" ${o.img?'checked':''} onchange="so().img=this.checked;soChanged()"> Resimleri göster</label>
- <label class="auto"><input type="checkbox" ${o.pic?'checked':''} onchange="so().pic=this.checked;soChanged()"> Resimden sor (kelimeyi bulurken anlamı gizle)</label>
- <label class="auto"><input type="checkbox" ${o.star?'checked':''} onchange="so().star=this.checked;soChanged()"> ⭐ Yalnızca yıldızlılar (${n})</label></details>`}
-function soChanged(){D.soOpen=true;save();q=null;if(typeof onlyKeys!=='undefined')onlyKeys=null;draw()}
+function soBar(candidates){const o=so(),n=candidates.filter(isStar).length;
+ if((mode==='test'&&q?.test&&q.phase==='run')||(mode==='match'&&q?.match&&q.phase==='run'))return`<div class="so-summary">⚙️ ${soSummary()} <small>Ayarlara sonraki turda dön</small></div>`;
+ const choices=(key,items)=>`<select aria-label="${key==='ans'?'Cevap yönü':'Anlam dili'}" onchange="so().${key}=this.value;soChanged('${key}')">${items.map(([v,t])=>`<option value="${v}" ${o[key]===v?'selected':''}>${t}</option>`).join('')}</select>`;
+ return`<details class="sob" ${D.soOpen?'open':''} ontoggle="if(this.isConnected)D.soOpen=this.open"><summary>⚙️ Çalışma ayarları <small>${soSummary()}</small></summary>
+ <div class="sorow"><label>Cevap${choices('ans',[['mix','Karışık'],['def','Anlamı bul'],['term','Kelimeyi bul']])}</label><label>Anlam${choices('lang',[['tr','🇹🇷 Türkçe'],['en','🇬🇧 İngilizce'],['both','İkisi']])}</label></div>
+ <div class="so-toggles"><label><input type="checkbox" ${o.img?'checked':''} onchange="so().img=this.checked;soChanged('img')"> Resimler</label>
+ <label><input type="checkbox" ${o.pic?'checked':''} onchange="so().pic=this.checked;soChanged('pic')"> Resimden sor</label>
+ <label><input type="checkbox" ${o.star?'checked':''} ${n?'':'disabled'} onchange="so().star=this.checked;soChanged('star')"> ⭐ Yıldızlılar (${n})</label></div></details>`}
+function soChanged(key){D.soOpen=false;save();if(key==='star'||(mode==='match'&&q?.match))q=null;else if(q?.learn)q.opts=null;play()}
 function pool(){const l=pool0();return so().star?l.filter(isStar):l}
