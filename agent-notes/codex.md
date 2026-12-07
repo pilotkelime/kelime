@@ -3,10 +3,11 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- v214: Remove only the ten marked Russian pilot cards at startup and disable pilot auto-creation; keep Russian selection. Detect Russian APKG deck name on import. Files: russian.js, index.html, lemma.js, sw.js, tests/russian-auto.cjs.
+- v215: Compact study settings, preserve the current learning round when choosing options, and enlarge study images. Files: study.js, index.html, lexora-theme.css, sw.js, tests/study-settings.cjs.
 
 
 ## Last releases
+- v215: Study controls use native selects, choices update the card without resetting the learning round, and pictures fill the available card width.
 - v214: Remove the ten marked pilot cards on app startup, stop auto-creation, and route the 35-card Russian APKG to RU on import.
 - v213: Previous ten-card pilot (retired in v214).
 - v212: Russian selector and ten-card pilot; source English cards and backs preserved.
