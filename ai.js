@@ -148,6 +148,7 @@ ${list.map(([k,w],i)=>{const c=(w.seen&&w.seen[0]&&w.seen[0].s)||w.ex;return`${i
 function bridgePanel(){const l=lang(),p=memo('pend'+l+(D.prepAll?1:0),()=>pendingWords(l)),n=Math.min(bsz(),p.length);
  return`<details class="box bp"><summary><span class="bpi">✨</span><span class="bpt"><b>Claude ile hazırla</b><small>${p.length?(D.prepAll?(()=>{const m=p.filter(([k,w])=>!w.tr||!(w.ex||w.note)).length;return (m?m+' anlamsız + ':'')+(p.length-m)+' kelimede 💡 ipucu/⭐ eksik (anlamı var)'})():p.length+' kelimenin anlamı eksik'):'Bekleyen kelime yok'}</small></span>${p.length?`<span class="bpc">${p.length}</span>`:''}</summary>
  <div class="bpb">
+ <button class="bpgo" id="bpauto" style="width:100%;margin-bottom:8px" onclick="bridgeAuto()" ${p.length?'':'disabled'}>⚡ Otomatik hazırla (${p.length})</button><small class="bph">Kopyalamadan, tek tıkla. ⚙️ Ayarlar'daki API anahtarını kullanır (Claude: Haiku ile çok ucuz). Ekranı açık tut; ⏹ ile durdurabilirsin.</small>
  <ol class="bsteps"><li><b>Kopyala</b></li><li><b>Claude'a yapıştır</b> ve gönder</li><li>Cevabın <b>tamamını kopyala</b></li><li>Aşağı yapıştır → <b>Uygula</b></li></ol>
  ${p.length?`<details class="plist"><summary>📋 Bekleyen kelimeler <span>${p.length}</span></summary><div class="pl">${p.slice(0,300).map(([k,w],i)=>`<div class="plr${i<bsz()?' nx':''}" data-k="${esc(k)}"><span class="pln">${i+1}</span><b>${esc(w.w)}</b><small>${esc(cleanM(w.tr)||cleanM(w.en)||'anlam yok')}</small><button class="plx" title="Listeden çıkar">✕</button></div>`).join('')}${p.length>300?`<small style="padding:8px 10px;display:block">+${p.length-300} kelime daha</small>`:''}</div><small class="bph">Dokun → kart açılır · ✕ → listeden çıkar (kelime silinmez) · yeşil numaralar sıradaki partide</small></details>`:''}
  <div class="bprow"><select class="bpsz" onchange="D.bsz=+this.value;save();draw()" title="Bir partide kaç kelime">${[20,40,60,80,100,150].map(x=>`<option value="${x}" ${x==bsz()?'selected':''}>${x}'lik parti</option>`).join('')}</select><button class="bpgo" onclick="bridgeCopy()" ${p.length?'':'disabled'}>📋 ${n} kelimeyi kopyala</button></div>
@@ -158,13 +159,32 @@ function bridgePanel(){const l=lang(),p=memo('pend'+l+(D.prepAll?1:0),()=>pendin
  <small class="bph">Cevap yarıda kesilse de tamamlanan kelimeler alınır, kalanlar sonraki partiye kalır.</small>
  ${(()=>{const sc=memo('sck'+l,()=>senseCheckList(l));return sc.length?`<details class="plist"><summary>🔍 Eksik anlam kontrolü <span>${sc.length}</span></summary><small class="bph" style="display:block;padding:8px 10px">Tek anlamı olan kelimeleri Claude'a kontrol ettir: önemli başka anlamı varsa eklenir (yeni anlam seviye 1 başlar, resmi Gemini listesine düşer). Cevabı yukarıdaki kutuya yapıştırıp <b>Uygula</b>.</small><button class="bpgo" style="margin:0 10px 10px" onclick="senseCheckCopy()">📋 ${Math.min(bsz(),sc.length)} kelimeyi kopyala</button></details>`:''})()}</div></details>`}
 async function bridgeCopy(){const l=lang(),t=batchPrompt(pendingWords(l).slice(0,bsz()),l);try{await navigator.clipboard.writeText(t);toast('Kopyalandı. Claude\'a yapıştır.')}catch(e){$('#bjson').value=t;$('#bjson').select();toast('Kutudaki metni kopyala')}}
-function bridgeApply(){const m=$('#bmsg'),raw=$('#bjson').value,arr=jsonObjs(raw);if(!arr.length){m.textContent='Cevapta tamamlanmış kelime bulunamadı. Claude\'un cevabını kopyaladığından emin ol.';return}
- const l=lang();let ok=0,addN=0,miss=[];for(const r of arr){const word=String(r.word||r.lemma||'').trim();if(!word)continue;const k=wkey(l,word);if(!D.words[k]){miss.push(word);continue}
+function bridgeCore(arr,l){let ok=0,addN=0,miss=[];for(const r of arr){const word=String(r.word||r.lemma||'').trim();if(!word)continue;const k=wkey(l,word);if(!D.words[k]){miss.push(word);continue}
   if(r.add){addN+=aiAddSenses(k,r);ok++;continue}
   if(r.tagsonly){if(aiTagsOnly(k,r))ok++;continue}
   const lem=String(r.lemma||word).replace(/<[^>]*>/g,'').trim(),lk=wkey(l,lem);
   if(lk!==k&&!/\s/.test(word)){const base=D.words[lk]||{w:lem,s:1,lv:1,int:0};D.words[lk]=base;aiApply(lk,r);syncLv(base);Object.assign(D.words[k],{of:lk,tr:base.tr,en:base.en})}else{aiApply(k,r);syncLv(D.words[k])}ok++;if(D.words[k]){delete D.words[k].misq;delete D.words[k].prep}}
- save();bigOk(ok,miss.length);const left=pendingWords(l).length;m.innerHTML=`✅ ${ok} kelime işlendi${addN?` · ➕ ${addN} yeni anlam eklendi`:''}. ${left} kelime bekliyor.${miss.length?' Bulunamayan: '+esc(miss.join(', ')):''}`;$('#bjson').value='';setTimeout(draw,1800)}
+ save();return{ok,addN,miss}}
+function bridgeApply(){const m=$('#bmsg'),raw=$('#bjson').value,arr=jsonObjs(raw);if(!arr.length){m.textContent='Cevapta tamamlanmış kelime bulunamadı. Claude\'un cevabını kopyaladığından emin ol.';return}
+ const l=lang(),{ok,addN,miss}=bridgeCore(arr,l);bigOk(ok,miss.length);const left=pendingWords(l).length;m.innerHTML=`✅ ${ok} kelime işlendi${addN?` · ➕ ${addN} yeni anlam eklendi`:''}. ${left} kelime bekliyor.${miss.length?' Bulunamayan: '+esc(miss.join(', ')):''}`;$('#bjson').value='';setTimeout(draw,1800)}
+// Tek tık: kopyala-yapıştır olmadan, API anahtarıyla partiler halinde hazırlar
+let autoStop=false,autoBusy=false;const AUTOSZ=8;
+async function aiRaw(prompt,max){const c=aiCfg();
+ if(aiProv()==='claude'){const j=await antFetch('messages',{model:c.cmodel||'claude-haiku-5-5',max_tokens:max,messages:[{role:'user',content:prompt}]});return(j.content||[]).map(p=>p.text||'').join('')}
+ const m=c.txt||'gemini-flash-latest',j=await gemFetch(`models/${m}:generateContent`,{contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:0.4,maxOutputTokens:max}});
+ return((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('')}
+async function bridgeAuto(){if(autoBusy){autoStop=true;const b=$('#bpauto');if(b)b.textContent='Durduruluyor…';return}
+ const m=$('#bmsg'),b=$('#bpauto'),l=lang();autoBusy=true;autoStop=false;let tot=0,add=0,bad=0,err='',wl=null;
+ try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}
+ if(b)b.textContent='⏹ Durdur';
+ try{for(let round=0;round<600&&!autoStop;round++){const p=pendingWords(l);if(!p.length)break;
+   if(m)m.innerHTML=`⚡ Hazırlanıyor… <b>${tot}</b> tamam · ${p.length} bekliyor`;
+   let raw;try{raw=await aiRaw(batchPrompt(p.slice(0,AUTOSZ),l)+'\nOutput only the JSON array, no markdown fences.',12000)}catch(e){err=e.message;break}
+   const r=bridgeCore(jsonObjs(raw),l);tot+=r.ok;add+=r.addN;if(!r.ok){if(++bad>=2){err='Cevap işlenemedi (art arda 2 parti).';break}}else bad=0}}
+ catch(e){err=e.message}
+ autoBusy=false;try{wl&&wl.release()}catch(e){}const left=pendingWords(l).length;
+ if(m)m.innerHTML=`${err?'⚠️ Durdu: '+esc(err)+'<br>':''}✅ ${tot} kelime hazırlandı${add?` · ➕ ${add} yeni anlam`:''}. ${left} kelime bekliyor.`;
+ if(tot)bigOk(tot,0);setTimeout(draw,2200)}
 const bsz=()=>D.bsz||40;
 // Yarıda kesilmiş/parça parça yapıştırılmış cevaptan tamamlanmış kelime nesnelerini çıkarır
 function jsonObjs(raw){const out=[];let d=0,st=-1,str=false,esc2=false;for(let i=0;i<raw.length;i++){const c=raw[i];if(str){if(esc2)esc2=false;else if(c==='\\')esc2=true;else if(c==='"')str=false;continue}

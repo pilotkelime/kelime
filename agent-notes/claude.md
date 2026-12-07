@@ -52,3 +52,5 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v180 (claude): hints.json (2610 hazir ipucu) + ai.js healHints(): acilista ipucu eksik kelimeleri otomatik tamamlar (sync/eski surum silse de geri gelir). Yeni ipuclari gerekirse hints.json e eklenmeli.
 
 - v199 (claude): sense cap 3 -> 4: cardPrompt "usually 1-4", aiSenses/aiImage slice(0,4) (2x2 via .pgrid), Eksik anlam kontrolü adds up to 3 new senses (single-sense cards reach 4). Existing cards untouched.
+
+- v200 (claude): ai.js: ⚡ Otomatik hazırla button in the prepare panel (bridgeAuto): loops pendingWords in batches of 8 via aiRaw (Claude ckey or Gemini key), applies with new bridgeCore (bridgeApply refactored onto it, same behavior), stop button, wake lock, stops on API error / 2 empty batches.
