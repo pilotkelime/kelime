@@ -111,7 +111,7 @@ function tmpl(t,f,front){const val=n=>{n=n.trim();const p=n.split(':'),name=p.po
 const dataUrls={};
 async function imgData(k){if(dataUrls[k])return dataUrls[k];const b=await getImg(k).catch(()=>null);if(!b)return'';return dataUrls[k]=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(b)})}
 const plain=t=>String(t||'').replace(/<[^>]*>/g,' ').replace(/[^\p{L}\p{N}\s'’,.;:!?()-]/gu,' ').replace(/\s+/g,' ').trim();
-function soundBar(w){const lg=cardLang(w)=='de'?'de-DE':'en-US',ex=plain(w.ex),tr=plain((w.tr||'').split('\n')[0]),b=(t,l,cls,lab)=>t?`<button class="ttsb ${cls}" data-lang="${l}" data-rate="0.9" data-t="${esc(t)}">${lab}</button>`:'';
+function soundBar(w){const lg=cardLang(w)==='de'?'de-DE':cardLang(w)==='ru'?'ru-RU':'en-US',ex=plain(w.ex),tr=plain((w.tr||'').split('\n')[0]),b=(t,l,cls,lab)=>t?`<button class="ttsb ${cls}" data-lang="${l}" data-rate="0.9" data-t="${esc(t)}">${lab}</button>`:'';
  return`<div class="kbar">${b(plain(w.w),lg,'','🔊 Kelime')}${b(ex,lg,'kauto','🔊 Cümle')}${b(tr,'tr-TR','','🔊 Türkçe')}</div>`}
 async function cardHtml(w,ans){const[m,f]=fieldsOf(w),tp=(m.tmpls?m.tmpls[w.note&&w.note.ord||0]:m)||m;let q=tmpl(tp.qfmt,f),h=ans?tmpl(tp.afmt,f,q)+soundBar(w):q;
  const names=[...new Set([...h.matchAll(/<img[^>]+src=["']([^"']+)["']/g)].map(x=>x[1]))];
@@ -150,7 +150,7 @@ async function showCard(frame,w,ans){frame.srcdoc=await cardHtml(w,ans)}
 
 // tekrar ekranı
 let rv=null;
-function deckRows(){const row=(key,label)=>{const k=counts(key),e=encodeURIComponent(key);return`<div class="deckrow"><button class="deck decklg" onclick="startRev('${e}')"><span>${label}</span><b class="cn">${k.n}<small>Yeni</small></b><b class="cl">${k.l}<small>Öğrenme</small></b><b class="cr">${k.r}<small>Tekrar</small></b></button><button class="st" title="Çalış: Kart, Eşleştir, Test, Yaz" onclick="studyDeckOpen('${e}')">🎯<small>Çalış</small></button></div>`};let h='';for(const lg of ['en','de'])if(Object.entries(D.words).some(([k,w])=>k.startsWith(lg+':')&&isCard(w)))h+=row('@L:'+lg,esc(dkLabel('@L:'+lg)));return h||'<div class="box">Henüz kart yok. Anki destesi yükle ya da derste kelime işaretle.</div>'}
+function deckRows(){const row=(key,label)=>{const k=counts(key),e=encodeURIComponent(key);return`<div class="deckrow"><button class="deck decklg" onclick="startRev('${e}')"><span>${label}</span><b class="cn">${k.n}<small>Yeni</small></b><b class="cl">${k.l}<small>Öğrenme</small></b><b class="cr">${k.r}<small>Tekrar</small></b></button><button class="st" title="Çalış: Kart, Eşleştir, Test, Yaz" onclick="studyDeckOpen('${e}')">🎯<small>Çalış</small></button></div>`};let h='';for(const lg of ['en','de','ru'])if(Object.entries(D.words).some(([k,w])=>k.startsWith(lg+':')&&isCard(w)))h+=row('@L:'+lg,esc(dkLabel('@L:'+lg)));return h||'<div class="box">Henüz kart yok. Anki destesi yükle ya da derste kelime işaretle.</div>'}
 function needReimport(){return!Object.keys(D.models||{}).length&&Object.values(D.words).some(w=>w.img&&!w.note)}
 const reimportMsg='<div class="box">📥 Kartların Anki şablonunla birebir görünmesi için .apkg desteni <b>➕ Ekle</b> ekranından bir kez daha yükle. İlerlemen korunur.</div>';
 function revScreen(){const v=$('#v');document.body.classList.remove('reviewing');rv=null;const c=conf();
@@ -173,7 +173,7 @@ function revShow(){const v=$('#v'),k=counts(rv.deck),cur=rv.only?[rv.only,D.word
  const fl=w.flag?`<div class="flagbar" style="background:${FLAGS[w.flag][1]}"></div>`:'',mk=/(^|\s)marked(\s|$)/.test(w.tags||'')?'<span class="mark">⭐</span>':'';
  v.innerHTML=`<div class="rev">${top}${fl}${mk}<iframe id="cf" sandbox="allow-scripts" allow="autoplay" title="Kart"></iframe><div class="rbot">${rv.ans?[['Tekrar','a1','↑'],['Zor','a2','←'],['İyi','a3','→'],['Kolay','a4','↓']].map(([n,c,ar],i)=>`<button class="${c}" onclick="answer(${i+1})"><small>${btnLabel(s,i+1,now)}</small>${n}<em class="ar">${ar}</em></button>`).join(''):'<button class="show" onclick="rv.ans=true;revShow()">CEVABI GÖSTER</button>'}</div></div>`;
  if(!rv.ans||!rv.shown||rv.sk!==rv.k){rv.shown=Date.now();rv.sk=rv.k}rv.snd=false;const sa=rv.ans,sk=rv.k;showCard($('#cf'),w,sa).then(()=>setTimeout(()=>{if(rv&&rv.k===sk&&rv.ans===sa)autoTts(w,sa)},700))}
-function cardLang(w){const k=Object.keys(D.words).find(k=>D.words[k]===w)||'';return k.slice(0,2)==='de'?'de':'en'}
+function cardLang(w){const k=Object.keys(D.words).find(k=>D.words[k]===w)||'';return k.slice(0,2)==='de'?'de':k.slice(0,2)==='ru'?'ru':'en'}
 function autoTts(w,ans){const c=conf();if(rv&&rv.snd)return;if(!ans&&c.ttsFront)speak(w.w,cardLang(w));}
 function replay(){const w=D.words[rv.k];if(!w)return;speak(rv.ans&&w.ex?w.ex.replace(/[^\p{L}\p{N}\s'’,.!?-]/gu,' '):w.w,cardLang(w))}
 const appAudio=new Audio();

@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
+const fields=['Kelime','Resim','Cümle','Türkçe','İngilizce'];
+const original={w:'apple',s:1,tr:'elma',en:'apple',ex:'I ate an apple.',img:'a.jpg',imgs:['a.jpg','b.jpg'],note:{mid:1,nid:91,f:['apple','<img src="a.jpg"><img src="b.jpg">','I ate an apple.','elma','apple']}};
+const D={words:{'en:apple':original},models:{1:{flds:fields}}};let saved=0;
+const context={D,document:{getElementById:()=>null,querySelectorAll:()=>[]},fieldsOf:w=>[D.models[1],Object.fromEntries(fields.map((f,i)=>[f,w.note.f[i]]))],wkey:(l,w)=>l+':'+w.toLowerCase(),esc:s=>String(s).replace(/</g,'&lt;'),fill(){},save(){saved++},draw(){},toast(){},lang:()=>D.lang};
+vm.createContext(context);vm.runInContext(fs.readFileSync(path.join(__dirname,'../russian.js'),'utf8'),context);
+vm.runInContext("russianPreview();russianDraft[0].ru='яблоко';russianDraft[0].sentence='Я съел яблоко.';russianSave()",context);
+const ru=D.words['ru:яблоко'];assert.ok(ru);assert.equal(ru.w,'яблоко');assert.equal(ru.ex,'Я съел яблоко.');assert.equal(ru.tr,original.tr);assert.equal(ru.en,original.en);assert.deepEqual(Array.from(ru.imgs),original.imgs);assert.deepEqual(Array.from(ru.note.f.slice(3)),original.note.f.slice(3));assert.equal(ru.note.f[2],'Я съел яблоко.');assert.equal(ru.note.nid,undefined);assert.equal(original.note.f[2],'I ate an apple.');assert.equal(D.lang,'ru');assert.equal(saved,1);
+vm.runInContext("russianPreview();russianSave()",context);assert.equal(Object.keys(D.words).length,2);assert.equal(saved,2);
+console.log('PASS: Russian pilot copies all images and back fields, translates front, preserves English and is repeatable');

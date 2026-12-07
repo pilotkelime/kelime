@@ -7,7 +7,7 @@ const isCard=w=>w&&w.s==1&&!w.of;
 function buildLemmaIdx(){lemmaIdx={};for(const k in D.words){const w=D.words[k];if(w.of||w.s==3)continue;const l=k.slice(0,2),add=f=>{f=f.toLowerCase().replace(/[^\p{L}'’-]/gu,'');if(f.length>1){const kk=l+':'+f;if(!D.words[kk]&&!lemmaIdx[kk])lemmaIdx[kk]=k}};
   const forms=String(w.ar||'');for(const p of forms.split(/[–—,/;()]|\s-\s/))p.trim().split(/\s+/).forEach(t=>{if(!/^(der|die|das|sich)$/i.test(t))add(t)});
   const pl=forms.match(/,\s*-(\p{L}+)/u);if(pl&&l==='de')add(w.w+pl[1])}}
-function lemmaCands(t,l){const c=[];if(l==='en'){if(IRR_EN[t])c.push(IRR_EN[t]);const r=[[/ies$/,'y'],[/ied$/,'y'],[/ves$/,'f'],[/(s|x|z|ch|sh)es$/,'$1'],[/'s$/,''],[/’s$/,''],[/s$/,''],[/ed$/,''],[/ed$/,'e'],[/d$/,''],[/ing$/,''],[/ing$/,'e']];
+function lemmaCands(t,l){if(l==='ru')return[];const c=[];if(l==='en'){if(IRR_EN[t])c.push(IRR_EN[t]);const r=[[/ies$/,'y'],[/ied$/,'y'],[/ves$/,'f'],[/(s|x|z|ch|sh)es$/,'$1'],[/'s$/,''],[/’s$/,''],[/s$/,''],[/ed$/,''],[/ed$/,'e'],[/d$/,''],[/ing$/,''],[/ing$/,'e']];
   for(const[a,b]of r)if(a.test(t)){const x=t.replace(a,b);c.push(x);if(/(ed|ing)$/.test(t)&&/([bdgklmnprtz])\1$/.test(x))c.push(x.slice(0,-1))}} else{for(const s of['ern','en','er','es','em','e','n','s','t','st','et','te','ten','test'])if(t.endsWith(s)&&t.length-s.length>2)c.push(t.slice(0,-s.length));
   const g=t.match(/^ge(\p{L}+?)(t|en)$/u);if(g){c.push(g[1]+'en',g[1]+'n')}c.push(...c.map(x=>x+'en'),...c.map(x=>x+'n'))}
  return[...new Set(c)].filter(x=>x.length>1&&x!==t)}
@@ -21,7 +21,7 @@ function dictAll(l){return Object.entries(D.words).filter(([k,w])=>k.startsWith(
 const DSORT={pos:'Anki sırası',az:'A–Z',lv:'Seviye',new:'🕒 En yeni'};
 // Satır küçük resmi: çok anlamlı kelimede, en düşük seviyeli (en az bilinen) anlamın resmi
 // Gerçek (Gemini) resim: etiketi "…Guncel" ile biten/içeren ya da uygulamada Gemini ile üretilmiş. Emoji resimler bu sayılmaz.
-const picGood=w=>!!(w&&(w.img||(w.imgs&&w.imgs.length))&&/(^|\s)\S*(g[uü]ncel|kaynak::gemini)\S*(\s|$)/i.test(w.tags||''));
+const picGood=w=>!!(w&&(w.img||(w.imgs&&w.imgs.length))&&(w.ruPilot||/(^|\s)\S*(g[uü]ncel|kaynak::gemini)\S*(\s|$)/i.test(w.tags||'')));
 // Resmi çizilmesi gereken anlam indeksleri: resmi hiç olmayanlar, anlam sayısı resim sayısından fazlaysa sondakiler, 🎨 ile işaretlenenler
 const imgCount=w=>(w.imgs&&w.imgs.length)||(w.img?1:0);
 const imgGaps=w=>{if(!w||w.s==3||w.of||!(w.tr||w.en||w.note))return[];const n=Math.max(1,String(w.tr||w.en||'').split(/\s+\/\s+|\n/).filter(x=>x.trim()).length),c=picGood(w)?imgCount(w):0,out=new Set();for(let i=c;i<n;i++)out.add(i);(w.rd||[]).forEach(i=>{if(i<n)out.add(i)});return[...out].sort((a,b)=>a-b)};
@@ -35,12 +35,12 @@ function showUpd(){const f=dfo();Object.assign(f,{lv:'all',img:'all',src:'all',c
 function whenTxt(t){if(!t)return'';const d=new Date(t),n=new Date(),hm=d.toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===n.toDateString()?'bugün '+hm:d.toLocaleDateString('tr',d.getFullYear()===n.getFullYear()?{day:'2-digit',month:'2-digit'}:{day:'2-digit',month:'2-digit',year:'2-digit'})+' '+hm}
 function dictScreen(v){const l=lang(),all=memo('dall'+l,()=>dictAll(l)),withImg=memo('dimg'+l,()=>all.filter(([k,w])=>picGood(w)).length),f=dfo(),ch=(key,val,lab)=>`<button class="dch ${f[key]==val?'on':''}" onclick="dfSet('${key}','${val}')">${lab}</button>`;
  const nd=memo('dup',()=>dupGroups()).filter(([g])=>g.startsWith(l+':')).length;
- v.innerHTML=`<div class="phead dhead"><div class="dsearch"><input id="dq" type="search" placeholder="${l=='de'?'Almanca':'İngilizce'} kelime veya Türkçe anlam ara…" value="${esc(dq)}" autocapitalize="off" autocomplete="off" spellcheck="false">${dq?'<button onclick="dq=\'\';draw()" title="Temizle">✕</button>':''}</div>
+ v.innerHTML=`<div class="phead dhead"><div class="dsearch"><input id="dq" type="search" placeholder="${l==='ru'?'Rusça':l==='de'?'Almanca':'İngilizce'} kelime veya Türkçe anlam ara…" value="${esc(dq)}" autocapitalize="off" autocomplete="off" spellcheck="false">${dq?'<button onclick="dq=\'\';draw()" title="Temizle">✕</button>':''}</div>
  <div class="dchips">${ch('lv','all','Tümü')}${ch('lv','1','1')}${ch('lv','2','2')}${ch('lv','3','3')}${ch('lv','4','4')}${ch('lv','k','✓ Bilinen')}${ch('lv','ign','🚫 Yok sayılan')}<i></i>${ch('img','img','🖼 Resimli')}${ch('img','no','📝 Resimsiz')}<i></i>${ch('src','anki','🃏 Anki')}${ch('src','lingq','🟡 LingQ')}<i></i>${ch('chk','mis','⚠️ Cümlesi eksik')}${ch('chk','upd','🕒 Son güncellenen')}${ch('chk','weak','🌗 Zayıf anlamı olan')}${ch('chk','sus','⏸ Askıdaki')}<i></i><button class="dch" onclick="dfSort()">↕ ${DSORT[f.sort]}</button></div>${f.lv==='ign'?`<div class="dchips">${igChips(l)}</div>`:''}
  <small class="sub" id="dcount"></small></div>
  ${nd?`<div class="row"><button onclick="dedupUI()">🧹 ${nd} yinelenen kelimeyi birleştir</button></div>`:''}
- ${bridgePanel()}
- <div id="dtop"></div><div class="dlist" id="dlist"></div><div id="dmore"></div><div class="azbar" id="azbar">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c=>`<span data-c="${c}">${c}</span>`).join('')}</div><div class="azbub" id="azbub" hidden></div>`;azBind();
+ ${l==='ru'?russianPanel():bridgePanel()}
+ <div id="dtop"></div><div class="dlist" id="dlist"></div><div id="dmore"></div><div class="azbar" id="azbar">${(l==='ru'?'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЫЭЮЯ':'ABCDEFGHIJKLMNOPQRSTUVWXYZ').split('').map(c=>`<span data-c="${c}">${c}</span>`).join('')}</div><div class="azbub" id="azbub" hidden></div>`;azBind();
  v._all=all;v._withImg=withImg;dictList();
  const inp=$('#dq');let t;inp.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{dq=inp.value;dictList()},200)}}
 function dfSet(k,val){const f=dfo();f[k]=f[k]===val&&k!=='lv'?'all':val;save();draw()}
