@@ -20,6 +20,16 @@ Object.assign(c,{document:{querySelector:s=>ui[s.slice(1)]},D:{texts:[lesson]},a
  assert.match(requested,/lang=en&mode=native&text=false/);assert.equal(c.D.texts[1].src,'youtube-captions');assert.equal(c.D.texts[1].cues[0].a,1);assert.equal(c.D.texts[1].cues[1].z,5.5);assert.equal(geminiCalls,0);
  ui.lessonYtUrl.value='https://youtu.be/lmnopqrstuv';c.fetch=async()=>({status:206,ok:true,json:async()=>({error:'transcript-unavailable',message:'No captions'})});await c.importYoutubeLesson();assert.equal(c.D.texts[2].src,'youtube-gemini');assert.equal(geminiCalls,1);
  ui.lessonYtUrl.value='https://youtu.be/123456789ab';c.youtubeTranscriptGemini=async()=>{throw Error('unavailable')};await c.importYoutubeLesson();assert.equal(c.D.texts.length,3);assert.match(ui.lessonYtStatus.textContent,/Ders eklenemedi/);
+ // A key pasted into the form is saved and used by the same lesson click.
+ settings.delete('lexora-youtube-caption-key');ui.ytCapKey={value:'new-caption-key'};
+ ui.lessonYtUrl.value='https://youtu.be/123456789ac';
+ c.fetch=async(_url,options)=>{assert.equal(options.headers['x-api-key'],'new-caption-key');return{status:200,ok:true,json:async()=>({lang:'en',content:[{offset:0,duration:1500,text:'Saved with pasted key'}]})}};
+ await c.importYoutubeLesson();assert.equal(c.D.texts.at(-1).t,'Saved with pasted key');assert.equal(ui.ytCapKey.value,'');assert.equal(settings.get('lexora-youtube-caption-key'),'new-caption-key');
+ // Show both provider errors, since a Gemini billing error alone hides the caption failure.
+ ui.lessonYtUrl.value='https://youtu.be/123456789ad';c.fetch=async()=>({status:401,ok:false,json:async()=>({message:'Invalid Supadata key'})});
+ c.youtubeTranscriptGemini=async()=>{throw Error('Gemini credits depleted')};await c.importYoutubeLesson();
+ assert.match(ui.lessonYtStatus.textContent,/Supadata: Invalid Supadata key.*Gemini: Gemini credits depleted/);
+ assert.equal(c.D.texts.length,4);
  // The video preview screen uses #yt, while the Add screen uses #lessonYtUrl.
  // Exercise both course choices through the actual course assignment functions.
  const library=fs.readFileSync('library.js','utf8');
@@ -32,5 +42,5 @@ Object.assign(c,{document:{querySelector:s=>ui[s.slice(1)]},D:{texts:[lesson]},a
  await c.importYoutubeLesson();assert.equal(c.D.texts.at(-1).c,'existing-course');assert.equal(c.D.texts.at(-1).yt,'https://www.youtube.com/watch?v=abcdefghij1');
  ui.yt.value='https://youtube.com/shorts/abcdefghij2';ui.cs.value='+';ui.cnw.value='Yeni video kursum';
  await c.importYoutubeLesson();assert.equal(c.D.texts.at(-1).c,'c-new');assert.equal(c.D.courses.at(-1).n,'Yeni video kursum');assert.equal(opened,c.D.texts.length-1);
- console.log('PASS caption timings, duplicate credit guard, Gemini fallback, failure safety, preview save to existing/new course');
+ console.log('PASS caption timings, duplicate guard, pasted key, provider errors, preview save to existing/new course');
 })().catch(e=>{console.error(e);process.exitCode=1});
