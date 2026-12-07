@@ -1457,3 +1457,49 @@ body.vlpagemode #v .vnav{margin-bottom:12px}
 .lesson-words-list button[hidden]{display:none!important}.lesson-words-list button{min-height:48px}
 .lesson-words-close{flex-shrink:0;min-height:44px;margin:0!important}
 .lesson-study-summary{display:flex;align-items:center;gap:10px;padding:12px;margin:8px 0;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);font-size:14px;flex-wrap:wrap}.lesson-study-summary span:nth-child(2){flex:1;min-width:140px}.lesson-study-summary button{min-height:44px}
+
+/* === 1-Tap Lesson Translation Toggle & Inline Reader Translations === */
+.rd-title-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 12px 2px;
+}
+.rd-title-line .rdt {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+}
+.lx-tr-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(11, 31, 58, 0.06);
+}
+.lx-tr-pill.on {
+  background: var(--ac);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(15, 139, 141, 0.28);
+}
+.rd2 .rdtr {
+  font-size: 0.78em;
+  line-height: 1.45;
+  font-style: italic;
+  color: var(--muted);
+  margin: 3px 0 12px;
+  padding-left: 10px;
+  border-left: 2.5px solid color-mix(in srgb, var(--ac) 45%, var(--line));
+}
