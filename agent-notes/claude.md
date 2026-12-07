@@ -54,3 +54,5 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v199 (claude): sense cap 3 -> 4: cardPrompt "usually 1-4", aiSenses/aiImage slice(0,4) (2x2 via .pgrid), Eksik anlam kontrolü adds up to 3 new senses (single-sense cards reach 4). Existing cards untouched.
 
 - v200 (claude): ai.js: ⚡ Otomatik hazırla button in the prepare panel (bridgeAuto): loops pendingWords in batches of 8 via aiRaw (Claude ckey or Gemini key), applies with new bridgeCore (bridgeApply refactored onto it, same behavior), stop button, wake lock, stops on API error / 2 empty batches.
+
+- v209 (claude): UI audit: stats/Yedek hero text readable (.hero .goalrow, .lx-bak-hero), Tekrar deck rows labelled Yeni/Öğrenme/Tekrar + 🎯 Çalış, plainer deck-settings summary, header language chip shows number only, browser row no longer repeats Yeni · yeni.

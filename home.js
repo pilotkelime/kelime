@@ -191,7 +191,7 @@
               <div class="lx-top-actions">
                 <details class="lx-language">
                   <summary class="lx-lang-current" aria-label="Dil seçimi: ${l === 'de' ? 'Almanca' : 'İngilizce'}, ${activeLangCount} kelime">
-                    <span aria-hidden="true">${l === 'de' ? '🇩🇪' : '🇬🇧'}</span><b>${l === 'de' ? 'DE' : 'EN'}</b><span class="lx-lang-count">${activeLangCount.toLocaleString('tr')} kelime</span><span class="lx-lang-caret" aria-hidden="true">⌄</span>
+                    <span aria-hidden="true">${l === 'de' ? '🇩🇪' : '🇬🇧'}</span><b>${l === 'de' ? 'DE' : 'EN'}</b><span class="lx-lang-count">${activeLangCount.toLocaleString('tr')}</span><span class="lx-lang-caret" aria-hidden="true">⌄</span>
                   </summary>
                   <div class="lx-language-menu" role="group" aria-label="Dil seç">
                     <button type="button" class="${l === 'en' ? 'selected' : ''}" aria-pressed="${l === 'en'}" onclick="lxSetLanguage('en')"><span>🇬🇧 İngilizce</span><b>${enCount.toLocaleString('tr')} kelime</b></button>
