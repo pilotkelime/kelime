@@ -4,10 +4,11 @@ Only Gemini edits this file. Read the other files in this folder before you star
 
 ## Currently working on
 
-- (nothing claimed — v208 1-tap translation toggle across all reading modes ready for PR)
+- (nothing claimed — v209 TR toggle layout & live sync fix ready for PR)
 
 ## Last releases
 
+- v209: Fixed TR translation button layout & responsiveness — removed button from `.vctl` (restoring untouched video bar), placed compact `🇹🇷` button cleanly inside `.vtop` next to `.vcoin` across all modes, added `q.tr` rendering to video Page mode (`vlPageShow`), and added `syncLessonTrDom()` so translations appear live per batch with instant toast feedback.
 - v208: Placed a 1-tap `🇹🇷 Çeviri` toggle pill (`toggleLessonTr()`) directly on the lesson header bar and mode menus across Page, Sentence, and Scroll modes (text & video lessons), and rendered per-sentence `x.trs` inline in Page & Scroll modes (`readPage()`), auto-fetching missing translations when toggled ON.
 - v207: Added automatic Turkish sentence/subtitle translations (`translateLesson` / `queueLessonTranslations` in `importer.js`, hooked into YouTube, file, and text lesson creation with `aiJson` -> `toTr()` fallback) and added direct `↗️ Başka kursa taşı` and `🇹🇷 Çevirileri getir` actions inside the open lesson menu (`readerPrefsMenu` in `library.js`).
 - v143: Fixed Word of the Day thumbnail in `home.js` to load IndexedDB images via `data-img` + `fill()` (with clean initial-letter fallback instead of broken `<img>` icon) and expanded meaning fallback (`w.tr`, `w.senses[0]`).
