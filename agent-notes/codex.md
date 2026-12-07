@@ -3,10 +3,11 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- v204: Connect Video ile çalış preview to course selection and timed-caption lesson save. Files: index.html, importer.js, lexora-theme.css, sw.js, tests/youtube-import.cjs. Do not change lesson schema or image sizing.
+- v205: Save pasted Supadata key automatically on lesson import, show key state and separate Supadata/Gemini errors. Files: index.html, importer.js, sw.js, tests/youtube-import.cjs. Preserve lesson schema and keys.
 
 
 ## Last releases
+- v205: Entered caption key is used by the lesson save button without an extra click; failures identify both providers.
 - v204: Video preview now reveals save to existing/new course; shared importer handles both entry points, with course assignment test.
 - v203 (in progress): Supadata native timed captions, browser-accessible API response, Gemini fallback. Real authenticated caption result still requires a user API key for final verification.
 - v202: Caption-first YouTube/Shorts import with timed cues, duplicate credit guard, Gemini fallback, and one-time key setting. Browser test found the first provider blocked cross-origin requests, so v203 replaces it.
