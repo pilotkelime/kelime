@@ -3,11 +3,12 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- v211: Google Drive Picker for Anki .apkg imports, separate drive.file permission and per-device Picker key/project number. Files: drive-picker.js, index.html, sw.js, tests/drive-picker.cjs.
+- v212: Russian language selector and 10-card image reuse pilot. Files: russian.js, index.html, library.js, lemma.js, anki.js, lingq.js, importer.js, sw.js, tests/russian-pilot.cjs.
 
 
 ## Last releases
-- v211 (pending): Direct Drive selection of Anki decks through the existing import path. Requires one-time Google Picker API key and project number from the same Cloud project as the saved sync OAuth client.
+- v212 (pending): Russian words and examples on the front of the first 10 illustrated English cards; all image references and original English/Turkish back fields stay intact. Translation preview before saving.
+- v211: Direct Drive selection of Anki decks through the existing import path. Requires one-time Google Picker API key and project number from the same Cloud project as the saved sync OAuth client.
 - v206: Direct home navigation from lessons and courses; browser back restores previous lesson and video position.
 - v205: Entered caption key is used by the lesson save button without an extra click; failures identify both providers.
 - v204: Video preview now reveals save to existing/new course; shared importer handles both entry points, with course assignment test.
