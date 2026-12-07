@@ -7,6 +7,7 @@ Only ChatGPT/Codex edits this file. Read the other files in this folder before y
 
 
 ## Last releases
+- v201: Add YouTube URL lesson importer with Gemini timed transcription, validate cues and persist only after successful extraction; existing SRT/VTT path remains. No data migration.
 - v198: Shared book icon and searchable lesson-word panel with five study launchers; freeze the panel word keys across study modes/settings and restore video position on return. No data or image-layout changes.
 - v197: Shared in-arrow 5 sn icons, identical mode icons, stable sentence seeking with stale-time guard and cue-end fallback, direct level controls from word badges. Preserve per-sense grading and image sizes.
 - v196: Organize settings with appearance/review/backup shortcuts and collapsible API/diagnostic sections. Inspected all five main menus in a clean browser; syntax checked.
