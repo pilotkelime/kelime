@@ -1,0 +1,197 @@
+name: Apply Lexora Translation Toggle All Modes
+on:
+  push:
+    branches:
+      - gemini/lexora-tr-all-modes
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Add 1-tap TR toggle across page, sentence & scroll modes and auto-bump version
+        run: |
+          if [ ! -f .github/workflows/apply-tr-all-modes.yml ]; then
+            exit 0
+          fi
+          git config user.name "pilotkelime"
+          git config user.email "pilotkelime@users.noreply.github.com"
+
+          NEXT_V=$(python3 - << 'PYEOF'
+          import re
+
+          # 1. Auto-bump APPV in index.html
+          with open("index.html", "r", encoding="utf-8") as f:
+              idx = f.read()
+          m = re.search(r'const APPV=(\d+);', idx)
+          assert m, "APPV not found"
+          cur_v = int(m.group(1))
+          next_v = cur_v + 1
+          idx_new = re.sub(r'const APPV=\d+;', f'const APPV={next_v};', idx, count=1)
+          assert len(idx_new) >= len(idx), "index.html shrank!"
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(idx_new)
+
+          # 2. Auto-bump sw.js cache
+          with open("sw.js", "r", encoding="utf-8") as f:
+              sw = f.read()
+          sw_new, n = re.subn(r"const C='kelime-v\d+'", f"const C='kelime-v{next_v}'", sw, count=1)
+          assert n == 1, "sw.js version not found"
+          with open("sw.js", "w", encoding="utf-8") as f:
+              f.write(sw_new)
+
+          # 3. Update library.js:
+          #    a) Render per-sentence Turkish translations (x.trs[gi]) in readPage() (both Page & Scroll modes)
+          #    b) Add 1-tap 🇹🇷 toggle button in rdHead() (top title bar of Page, Sentence & Scroll modes),
+          #       in rdModeMenu() & vlModeMenu() (#vmm), and next to vl-mode-btn in vlessonScreen()
+          #    c) Add toggleLessonTr() that toggles D.vtr & x.showTr, updates all visible translations,
+          #       and automatically fetches missing translations via translateLesson() when turned ON.
+          with open("library.js", "r", encoding="utf-8") as f:
+              lib = f.read()
+
+          # 3a. readPage(): render x.trs[globalIdx] under each sentence when D.vtr is on
+          old_rp_ss = "const ss=sentsOf(x).filter(([s,e])=>e>a&&s<b);"
+          new_rp_ss = "const allS=sentsOf(x),ss=allS.map((se,gi)=>[se[0],se[1],gi]).filter(([s,e])=>e>a&&s<b);"
+          assert old_rp_ss in lib, "readPage ss line not found"
+          lib = lib.replace(old_rp_ss, new_rp_ss, 1)
+
+          old_rp_map = "${ss.map(([s0,e0],j)=>`<span class=\"ss\" data-j=\"${j}\">${tokHtml(x.t.slice(Math.max(s0,a),Math.min(e0,b)).trim(),x.l)}</span>${/\\n\\s*\\n/.test(x.t.slice(e0,(ss[j+1]||[e0])[0]+1))?'<br><br>':' '}`).join('')}"
+          new_rp_map = "${ss.map(([s0,e0,gi],j)=>{const tr=(x.trs||{})[gi];const br=/\\n\\s*\\n/.test(x.t.slice(e0,(ss[j+1]||[e0])[0]+1));return `<span class=\"ss\" data-j=\"${j}\">${tokHtml(x.t.slice(Math.max(s0,a),Math.min(e0,b)).trim(),x.l)}</span>${tr?`<div class=\"str rdtr\"${D.vtr?'':' hidden'}>🇹🇷 ${esc(tr)}</div>`:(br?'<br><br>':' ')}`}).join('')}"
+          assert old_rp_map in lib, "readPage map line not found"
+          lib = lib.replace(old_rp_map, new_rp_map, 1)
+
+          # 3b. rdHead(): add 1-tap 🇹🇷 toggle button right on the top title line (visible in Page, Sentence, and Scroll modes)
+          old_rdh = "<div class=\"rd-title-line\"><div class=\"rdt\">${c?esc(c.n)+' · ':''}<b>${esc(x.n||'Ders')}</b></div></div>"
+          new_rdh = "<div class=\"rd-title-line\"><div class=\"rdt\">${c?esc(c.n)+' · ':''}<b>${esc(x.n||'Ders')}</b></div><button type=\"button\" class=\"lx-tr-pill ${D.vtr?'on':''}\" onclick=\"toggleLessonTr()\" title=\"Türkçe çeviriyi aç/kapat\" aria-label=\"Türkçe çeviri\">🇹🇷 ${D.vtr?'Açık':'Çeviri'}</button></div>"
+          assert old_rdh in lib, "rdHead title line not found"
+          lib = lib.replace(old_rdh, new_rdh, 1)
+
+          # 3c. vlessonScreen(): add 1-tap 🇹🇷 toggle button right next to vl-mode-btn
+          old_vlbtn = '<button class="vl-action-btn vl-mode-btn"'
+          new_vlbtn = '<button type="button" class="lx-tr-pill ${D.vtr?\'on\':\'\'}" onclick="toggleLessonTr()" title="Türkçe çeviriyi aç/kapat" aria-label="Türkçe çeviri">🇹🇷 ${D.vtr?\'Açık\':\'Çeviri\'}</button><button class="vl-action-btn vl-mode-btn"'
+          if old_vlbtn in lib:
+              lib = lib.replace(old_vlbtn, new_vlbtn, 1)
+
+          # 3d. rdModeMenu() & vlModeMenu(): add 🇹🇷 Çeviri toggle inside #vmm popup as well
+          old_rdmm = "document.body.append(m);\n      setTimeout(()=>addEventListener('click',function h(e){if(!m.contains(e.target)){m.remove();removeEventListener('click',h,true)}},true),0)}"
+          new_rdmm = "m.insertAdjacentHTML('beforeend',`<button class=\"${D.vtr?'on':''}\" onclick=\"document.getElementById('vmm').remove();toggleLessonTr()\"><span>🇹🇷</span><span>${D.vtr?'Çeviriyi gizle':'Çeviriyi göster'}</span></button>`);document.body.append(m);\n      setTimeout(()=>addEventListener('click',function h(e){if(!m.contains(e.target)){m.remove();removeEventListener('click',h,true)}},true),0)}"
+          if old_rdmm in lib:
+              lib = lib.replace(old_rdmm, new_rdmm, 1)
+
+          old_vlmm = "m.innerHTML=[['page','📄','Sayfa Modu'],['sent','💬','Cümle Modu'],['scroll','📜','Kaydırma Modu']].map(([k,i,n])=>`<button class=\"${cur0===k?'on':''}\" onclick=\"document.getElementById('vmm').remove();vlSetMode('${k}')\"><span class=\"vl-mode-icon\">${vlModeIcon(k)}</span><span>${n}</span></button>`).join('');document.body.append(m);"
+          new_vlmm = "m.innerHTML=[['page','📄','Sayfa Modu'],['sent','💬','Cümle Modu'],['scroll','📜','Kaydırma Modu']].map(([k,i,n])=>`<button class=\"${cur0===k?'on':''}\" onclick=\"document.getElementById('vmm').remove();vlSetMode('${k}')\"><span class=\"vl-mode-icon\">${vlModeIcon(k)}</span><span>${n}</span></button>`).join('')+`<button class=\"${D.vtr?'on':''}\" onclick=\"document.getElementById('vmm').remove();toggleLessonTr()\"><span>🇹🇷</span><span>${D.vtr?'Çeviriyi gizle':'Çeviriyi göster'}</span></button>`;document.body.append(m);"
+          if old_vlmm in lib:
+              lib = lib.replace(old_vlmm, new_vlmm, 1)
+
+          # 3e. Sync sentMode initial visibility with D.vtr as well
+          lib = lib.replace("${x.showTr&&tr?'':'display:none'}", "${(D.vtr||x.showTr)&&tr?'':'display:none'}", 1)
+
+          # 3f. Append global toggleLessonTr() helper
+          toggle_fn = r"""
+          function toggleLessonTr(){
+            const x=typeof cur!=='undefined'?D.texts[cur]:null;
+            D.vtr=!D.vtr;
+            if(x)x.showTr=D.vtr;
+            save();
+            document.querySelectorAll('.lx-tr-pill').forEach(b=>{b.classList.toggle('on',D.vtr);b.textContent='🇹🇷 '+(D.vtr?'Açık':'Çeviri')});
+            document.querySelectorAll('#txt .rdtr,#vls .str,#vsent .str,#vpage .str').forEach(e=>{e.hidden=!D.vtr});
+            const trb=document.getElementById('trb');
+            if(trb&&x){
+              const curTr=(x.trs||{})[x.si];
+              if(D.vtr&&curTr){trb.textContent=curTr;trb.style.display=''}
+              else if(!D.vtr){trb.style.display='none'}
+            }
+            if(D.vtr&&x&&typeof translateLesson==='function'){
+              const hasCueTr=Array.isArray(x.cues)&&x.cues.some(c=>c&&c.tr);
+              const hasTxtTr=x.trs&&Object.values(x.trs).some(Boolean);
+              if((Array.isArray(x.cues)&&x.cues.length&&!hasCueTr)||(!hasTxtTr&&x.t)){
+                translateLesson(x,{manual:true});
+              }
+            }
+          }
+          window.toggleLessonTr=toggleLessonTr;
+          """
+          if "function toggleLessonTr(" not in lib:
+              lib = lib.rstrip() + "\n" + "\n".join(line[10:] if line.startswith("          ") else line for line in toggle_fn.splitlines()) + "\n"
+
+          with open("library.js", "w", encoding="utf-8") as f:
+              f.write(lib)
+
+          # 4. Add crisp pill & inline translation CSS to lexora-theme.css
+          with open("lexora-theme.css", "r", encoding="utf-8") as f:
+              css = f.read()
+          tr_css = """
+          /* === 1-Tap Lesson Translation Toggle & Inline Reader Translations === */
+          .rd-title-line {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 0 12px 2px;
+          }
+          .rd-title-line .rdt {
+            flex: 1;
+            min-width: 0;
+            padding: 0;
+          }
+          .lx-tr-pill {
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            min-height: 36px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            border: 1.5px solid var(--line);
+            background: var(--card);
+            color: var(--ink);
+            font-size: 12.5px;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(11, 31, 58, 0.06);
+          }
+          .lx-tr-pill.on {
+            background: var(--ac);
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 4px 12px rgba(15, 139, 141, 0.28);
+          }
+          .rd2 .rdtr {
+            font-size: 0.78em;
+            line-height: 1.45;
+            font-style: italic;
+            color: var(--muted);
+            margin: 3px 0 12px;
+            padding-left: 10px;
+            border-left: 2.5px solid color-mix(in srgb, var(--ac) 45%, var(--line));
+          }
+          """
+          if "/* === 1-Tap Lesson Translation Toggle" not in css:
+              css = css.rstrip() + "\n" + "\n".join(line[10:] if line.startswith("          ") else line for line in tr_css.splitlines()) + "\n"
+              assert css.count("{") == css.count("}"), "CSS brace mismatch!"
+              with open("lexora-theme.css", "w", encoding="utf-8") as f:
+                  f.write(css)
+
+          # 5. Update agent-notes/gemini.md
+          with open("agent-notes/gemini.md", "r", encoding="utf-8") as f:
+              gm = f.read()
+          entry = f"- v{next_v}: Placed a 1-tap `🇹🇷 Çeviri` toggle pill (`toggleLessonTr()`) directly on the lesson header bar and mode menus across Page, Sentence, and Scroll modes (text & video lessons), and rendered per-sentence `x.trs` inline in Page & Scroll modes (`readPage()`), auto-fetching missing translations when toggled ON.\n"
+          gm = gm.replace("## Last releases\n\n", f"## Last releases\n\n{entry}", 1)
+          gm = re.sub(r'## Currently working on\n\n- .*', f'## Currently working on\n\n- (nothing claimed — v{next_v} 1-tap translation toggle across all reading modes ready for PR)', gm, count=1)
+          with open("agent-notes/gemini.md", "w", encoding="utf-8") as f:
+              f.write(gm)
+
+          print(next_v)
+          PYEOF
+          )
+
+          echo "Auto-bumped to v${NEXT_V}"
+          node --check sw.js importer.js library.js home.js backup.js
+          git rm -f .github/workflows/apply-tr-all-modes.yml
+          git add index.html sw.js library.js lexora-theme.css agent-notes/gemini.md
+          git commit -m "feat: v${NEXT_V} add 1-tap TR translation toggle across page, sentence & scroll modes"
+          git push origin gemini/lexora-tr-all-modes
