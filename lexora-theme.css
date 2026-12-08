@@ -1519,7 +1519,7 @@ body.vlpagemode #v .vnav{margin-bottom:12px}
 #v .sob summary small{font-size:12px;font-weight:400}
 #v .sob .sorow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
 #v .sob .sorow label{min-width:0;font-size:13px;font-weight:600}
-#v .sob .sorow select{display:block;width:100%;min-width:0;min-height:48px;margin-top:5px;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:15px}
+#v .sob .sorow select,#v .sob .sorow input[type=number]{display:block;width:100%;min-width:0;min-height:48px;margin-top:5px;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:15px}
 #v .sob .so-toggles{display:flex;flex-wrap:wrap;gap:6px}
 #v .sob .so-toggles label{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:7px 9px;border:1px solid var(--line);border-radius:12px;font-size:13px}
 #v .sob .so-toggles input{width:18px;height:18px;margin:0;accent-color:var(--ac)}
@@ -1527,3 +1527,26 @@ body.vlpagemode #v .vnav{margin-bottom:12px}
 #v .so-summary small{display:block;color:var(--muted)}
 #v .qbox .pics{width:100%;gap:10px;scroll-snap-type:x mandatory}
 #v .qbox .pics img.pic{flex:0 0 100%;width:100%;max-width:100%;max-height:min(58vh,600px);height:auto;object-fit:contain;margin:8px 0;scroll-snap-align:center}
+
+/* A dedicated study screen keeps card actions within thumb reach. */
+body.study-focus #brandbar,body.study-focus #nav{display:none}
+body.study-focus main{width:100%;max-width:680px;height:100dvh;min-height:0;margin:0 auto;padding:0!important;box-sizing:border-box}
+body.study-focus #v{height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#v .study-head{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:var(--card);border-bottom:1px solid var(--line)}
+#v .study-head>div{flex:1;min-width:0;line-height:1.2}
+#v .study-head b,#v .study-head small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#v .study-head small{font-size:12px;color:var(--muted);margin-top:3px}
+#v .study-head button{flex:0 0 auto;min-height:46px;border-radius:12px}
+#v .study-modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:8px 10px;background:var(--card)}
+#v .study-modes[hidden]{display:none}
+#v .study-modes button{min-width:0;min-height:48px;padding:5px 1px;font-size:12px;font-weight:650}
+body.study-focus #sob{flex:0 0 auto;padding:0 10px}
+body.study-focus #sob .sob{margin:6px 0}
+body.study-focus #p{flex:1;min-height:0;overflow-y:auto;padding:8px 12px calc(18px + env(safe-area-inset-bottom))}
+body.study-card-mode #p{display:flex;flex-direction:column;overflow:hidden;padding:4px 8px 0}
+body.study-card-mode #p .study-count{flex:0 0 auto;padding:0 4px 4px;font-variant-numeric:tabular-nums;color:var(--muted)}
+body.study-card-mode #p iframe.fcf{flex:1;min-height:0;height:auto!important;width:100%;box-sizing:border-box;border-radius:14px}
+body.study-card-mode #p .study-card-actions{flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr) 46px 46px minmax(0,1fr);gap:6px;padding:9px 2px calc(9px + env(safe-area-inset-bottom));background:var(--card)}
+body.study-card-mode #p .study-card-actions button{min-width:0;min-height:52px;padding:7px 4px;font-size:14px;font-weight:650}
+body.study-card-mode #p .study-card-actions .star{position:static;font-size:25px}
+@media(max-width:360px){#v .study-modes button{font-size:11px}body.study-card-mode #p .study-card-actions{grid-template-columns:minmax(0,1fr) 42px 42px minmax(0,1fr)}}
