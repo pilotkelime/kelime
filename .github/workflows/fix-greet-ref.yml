@@ -71,7 +71,7 @@ jobs:
 
           echo "Auto-bumped to v${NEXT_V}"
           node --check sw.js home.js
-          node -e "global.window={};global.document={readyState:'complete',addEventListener:()=>{}};global.D={lang:'en',words:{}};require('./home.js');const out=global.window.lxRenderHome();if(!out||out.includes('undefined'))throw new Error('Bad render');console.log('Runtime render OK, length:',out.length)"
+          node -e "global.window={};global.document={readyState:'complete',addEventListener:()=>{}};global.D={lang:'en',words:{}};require('./home.js');const out=global.window.lxRenderHome();if(!out||out.includes('undefined'))throw new Error('Bad render');console.log('Runtime render OK, length:',out.length);process.exit(0)"
           git rm -f .github/workflows/fix-greet-ref.yml
           git add index.html sw.js home.js agent-notes/gemini.md
           git commit -m "fix: v${NEXT_V} define greet variable in lxRenderHome()"
