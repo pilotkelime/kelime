@@ -1838,3 +1838,33 @@ body.vl-controls-collapsed.vlpagemode #v #vlpagescroll{padding-bottom:calc(70px 
   border-color: transparent;
   box-shadow: 0 4px 10px rgba(15, 139, 141, 0.25);
 }
+
+.lx-ai-bridge {
+  border-top: 1px dashed var(--line);
+  padding-top: 10px;
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lx-ai-bridge summary {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ac);
+  cursor: pointer;
+  list-style: none;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+}
+.lx-ai-bridge summary::-webkit-details-marker { display: none; }
+.lx-inline-link {
+  border: 0;
+  background: transparent;
+  color: var(--ac);
+  font-weight: 700;
+  text-decoration: underline;
+  padding: 2px 4px;
+  min-height: 0;
+  cursor: pointer;
+}

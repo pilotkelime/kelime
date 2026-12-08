@@ -375,6 +375,79 @@ ${wotdDone ? '' : `<div class="lx-wotd">
     }
   };
 
+  function lxBuildAiLessonPrompt(topic) {
+    const l = curLang();
+    const langName = l === 'de' ? 'German' : l === 'ru' ? 'Russian' : 'English';
+    const targetWords = aiLen === 'short' ? '110-140' : aiLen === 'long' ? '300-360' : '190-240';
+    return (
+      'Write an engaging, natural ' + langName + ' reading lesson at CEFR ' + aiLevel +
+      ' level about: "' + topic + '". Target length: ' + targetWords + ' words.\n' +
+      'Return ONLY valid JSON (no markdown, no explanation) in this exact format:\n' +
+      '{"title":"Short lesson title in ' + langName + '","sentences":[{"text":"Sentence 1 in ' + langName + '","tr":"Natural Turkish translation 1"}]}'
+    );
+  }
+
+  function lxParseLessonJson(raw) {
+    let s = String(raw || '').trim();
+    s = s.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+    const a = s.indexOf('{');
+    const b = s.lastIndexOf('}');
+    if (a !== -1 && b > a) s = s.slice(a, b + 1);
+    return JSON.parse(s);
+  }
+
+  function lxSaveAndOpenAiLesson(res, topic) {
+    const sents = res && Array.isArray(res.sentences) ? res.sentences.filter((s) => s && s.text) : [];
+    if (!sents.length) throw new Error('Geçerli cümle listesi bulunamadı.');
+    const l = curLang();
+    const text = sents.map((s) => String(s.text).trim()).join(' ');
+    const trs = {};
+    sents.forEach((s, i) => { if (s.tr) trs[i] = String(s.tr).trim(); });
+    const lesson = {
+      id: typeof uid === 'function' ? uid('t') : 't_' + Date.now(),
+      l,
+      n: (res.title && String(res.title).trim()) || (topic + ' (' + aiLevel + ')'),
+      t: text,
+      trs,
+      src: 'ai'
+    };
+    D.texts.push(lesson);
+    if (typeof setLast === 'function') setLast(l);
+    D.vtr = true;
+    if (typeof save === 'function') save();
+    if (typeof queueLessonCovers === 'function') queueLessonCovers([lesson]);
+    if (typeof toast === 'function') toast('✨ Ders Türkçe çevirileriyle hazır!');
+    if (typeof openL === 'function') openL(D.texts.length - 1);
+  }
+
+  async function lxCallAiJsonWithFallback(prompt) {
+    const cfg = typeof aiCfg === 'function' ? aiCfg() : {};
+    const primary = typeof aiProv === 'function' ? aiProv() : (cfg.ckey ? 'claude' : 'gemini');
+    const order = primary === 'claude' ? ['claude', 'gemini'] : ['gemini', 'claude'];
+    let lastErr = null;
+    for (const pv of order) {
+      if (pv === 'claude' && !cfg.ckey) continue;
+      if (pv === 'gemini' && !cfg.key) continue;
+      const prevProv = cfg.prov;
+      try {
+        if (typeof aiSave === 'function') {
+          const tmp = Object.assign({}, cfg, { prov: pv });
+          aiSave(tmp);
+        }
+        const res = await aiJson(prompt);
+        return res;
+      } catch (e) {
+        lastErr = e;
+      } finally {
+        if (typeof aiSave === 'function') {
+          const restore = Object.assign({}, aiCfg(), { prov: prevProv });
+          aiSave(restore);
+        }
+      }
+    }
+    throw lastErr || new Error('API anahtarı bulunamadı.');
+  }
+
   window.lxGenAiLesson = async function lxGenAiLesson() {
     const topicEl = document.getElementById('lxAiTopic');
     const btn = document.getElementById('lxAiGo');
@@ -386,45 +459,72 @@ ${wotdDone ? '' : `<div class="lx-wotd">
       return;
     }
     if (typeof aiJson !== 'function' || typeof aiCfg !== 'function' || !(aiCfg().key || aiCfg().ckey)) {
-      if (st) st.textContent = '⚠️ Ayarlar bölümünden Gemini veya Claude API anahtarını eklemen gerekiyor.';
+      if (st) st.innerHTML = '⚠️ API anahtarı yok. Aşağıdaki <b>📋 Gemini / Claude için kopyala</b> ile ücretsiz olarak da oluşturabilirsin.';
       return;
     }
     const l = curLang();
-    const langName = l === 'de' ? 'German' : l === 'ru' ? 'Russian' : 'English';
-    const targetWords = aiLen === 'short' ? '110-140' : aiLen === 'long' ? '300-360' : '190-240';
+    const langName = l === 'de' ? 'Almanca' : l === 'ru' ? 'Rusça' : 'İngilizce';
     if (btn) btn.disabled = true;
     if (st) st.textContent = '✨ ' + langName + ' (' + aiLevel + ') dersi ve Türkçe çevirileri hazırlanıyor...';
     try {
-      const prompt =
-        'Write an engaging, natural ' + langName + ' reading lesson at CEFR ' + aiLevel +
-        ' level about: "' + topic + '". Target length: ' + targetWords + ' words.\n' +
-        'Return ONLY valid JSON in this exact format:\n' +
-        '{"title":"Short lesson title in ' + langName + '","sentences":[{"text":"Sentence 1 in ' + langName + '","tr":"Natural Turkish translation 1"}]}';
-      const res = await aiJson(prompt);
-      const sents = res && Array.isArray(res.sentences) ? res.sentences.filter((s) => s && s.text) : [];
-      if (!sents.length) throw new Error('Yapay zekâ geçerli cümle listesi döndürmedi.');
-      const text = sents.map((s) => String(s.text).trim()).join(' ');
-      const trs = {};
-      sents.forEach((s, i) => { if (s.tr) trs[i] = String(s.tr).trim(); });
-      const lesson = {
-        id: typeof uid === 'function' ? uid('t') : 't_' + Date.now(),
-        l,
-        n: (res.title && String(res.title).trim()) || (topic + ' (' + aiLevel + ')'),
-        t: text,
-        trs,
-        src: 'ai'
-      };
-      D.texts.push(lesson);
-      if (typeof setLast === 'function') setLast(l);
-      D.vtr = true;
-      if (typeof save === 'function') save();
-      if (typeof queueLessonCovers === 'function') queueLessonCovers([lesson]);
-      if (typeof toast === 'function') toast('✨ AI dersi Türkçe çevirileriyle hazır!');
-      if (typeof openL === 'function') openL(D.texts.length - 1);
+      const prompt = lxBuildAiLessonPrompt(topic);
+      const res = await lxCallAiJsonWithFallback(prompt);
+      lxSaveAndOpenAiLesson(res, topic);
     } catch (e) {
-      if (st) st.textContent = 'Ders oluşturulamadı: ' + (e.message || e);
+      const msg = String((e && e.message) || e || '');
+      const isCredit = /credit|quota|billing|prepay|limit/i.test(msg);
+      if (st) {
+        st.innerHTML = (isCredit
+          ? '⚠️ <b>API kredisi/kotası dolu.</b> Hiç kredi harcamadan aşağıdaki <b>📋 Gemini / Claude için kopyala</b> düğmesiyle dersi anında üretebilirsin.'
+          : '⚠️ Ders oluşturulamadı: ' + lxEsc(msg)) +
+          ' <button type="button" class="lx-inline-link" onclick="go(\'settings\')">⚙️ API Ayarları</button>';
+      }
+      const det = document.getElementById('lxAiBridgeDet');
+      if (det) det.open = true;
     } finally {
       if (btn) btn.disabled = false;
+    }
+  };
+
+  window.lxCopyAiLessonPrompt = async function lxCopyAiLessonPrompt() {
+    const topicEl = document.getElementById('lxAiTopic');
+    const st = document.getElementById('lxAiStatus');
+    const topic = (topicEl && topicEl.value.trim()) || '';
+    if (!topic) {
+      if (typeof toast === 'function') toast('Önce bir konu yaz.');
+      if (topicEl) topicEl.focus();
+      return;
+    }
+    const prompt = lxBuildAiLessonPrompt(topic);
+    const det = document.getElementById('lxAiBridgeDet');
+    if (det) det.open = true;
+    try {
+      await navigator.clipboard.writeText(prompt);
+      if (typeof toast === 'function') toast('📋 Kopyalandı! Gemini veya Claude sohbetine yapıştır, cevabı aşağıya yapıştır.');
+      if (st) st.textContent = '✅ Komut kopyalandı. Gemini/Claude cevabını aşağıdaki kutuya yapıştırıp "Cevaptan dersi oluştur"a bas.';
+    } catch (_) {
+      const ta = document.getElementById('lxAiJson');
+      if (ta) { ta.value = prompt; ta.select(); }
+      if (typeof toast === 'function') toast('Kutudaki komutu kopyalayıp Gemini/Claude\'a yapıştır.');
+    }
+  };
+
+  window.lxApplyAiLessonJson = function lxApplyAiLessonJson() {
+    const ta = document.getElementById('lxAiJson');
+    const st = document.getElementById('lxAiStatus');
+    const topicEl = document.getElementById('lxAiTopic');
+    const raw = (ta && ta.value.trim()) || '';
+    if (!raw) {
+      if (typeof toast === 'function') toast('Önce Gemini/Claude\'dan gelen cevabı kutuya yapıştır.');
+      if (ta) ta.focus();
+      return;
+    }
+    try {
+      const res = lxParseLessonJson(raw);
+      lxSaveAndOpenAiLesson(res, (topicEl && topicEl.value.trim()) || 'AI Dersi');
+      if (ta) ta.value = '';
+    } catch (e) {
+      if (st) st.textContent = '⚠️ Cevap okunamadı: JSON formatının tamamını yapıştırdığından emin ol (' + (e.message || e) + ')';
     }
   };
 
@@ -513,7 +613,13 @@ ${wotdDone ? '' : `<div class="lx-wotd">
       ).join('') +
       '</div>' +
       '<button type="button" id="lxAiGo" class="lx-btn lx-btn-primary" onclick="lxGenAiLesson()">✨ Dersi oluştur ve aç</button>' +
-      '<div id="lxAiStatus" class="lx-bak-msg" role="status" aria-live="polite"></div>';
+      '<div id="lxAiStatus" class="lx-bak-msg" role="status" aria-live="polite"></div>' +
+      '<details id="lxAiBridgeDet" class="lx-ai-bridge"><summary>💬 Ücretsiz Gemini / Claude sohbetiyle üret (kredisiz)</summary>' +
+      '<small class="lx-add-desc">API kredin yoksa: 1) Komutu kopyala → 2) Gemini/Claude uygulamasına yapıştır → 3) Gelen cevabı buraya yapıştırıp dersi aç.</small>' +
+      '<button type="button" class="lx-btn lx-btn-secondary" onclick="lxCopyAiLessonPrompt()">📋 Gemini / Claude için kopyala</button>' +
+      '<textarea id="lxAiJson" rows="3" placeholder="Gemini veya Claude cevabını (JSON) buraya yapıştır..."></textarea>' +
+      '<button type="button" class="lx-btn lx-btn-primary" onclick="lxApplyAiLessonJson()">📥 Cevaptan dersi oluştur ve aç</button>' +
+      '</details>';
     fields.append(aiCard);
 
     // Activate remembered or default tab
