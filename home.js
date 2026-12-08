@@ -193,7 +193,6 @@
 
   window.lxRenderHome = function lxRenderHome() {
     if (typeof D === 'undefined') return '';
-    const greet = lxGreeting();
     const l = typeof lang === 'function' ? lang() : (D.lang || 'en');
     const dk = typeof dkey === 'function' ? dkey() : new Date().toISOString().slice(0, 10);
     const cn = typeof coins === 'function' ? coins(dk, l) : 0;
@@ -229,8 +228,8 @@
               <div class="lx-sub">Öğren. Hatırla. Ustalaş.</div>
             </div>
             <div class="lx-header-right">
-              <div class="lx-greet-window" aria-label="${lxEsc(greet)}">
-                <div class="lx-greet-track"><span>${lxEsc(greet)}</span></div>
+              <div class="lx-greet-window" aria-label="${lxEsc(lxGreeting())}">
+                <div class="lx-greet-track"><span>${lxEsc(lxGreeting())}</span></div>
               </div>
               <div class="lx-top-actions">
                 <details class="lx-language">

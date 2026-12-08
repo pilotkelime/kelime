@@ -4,10 +4,11 @@ Only Gemini edits this file. Read the other files in this folder before you star
 
 ## Currently working on
 
-- (nothing claimed — v227 greet ReferenceError hotfix ready for PR)
+- (nothing claimed — v228 home.js greet ReferenceError complete fix ready for PR)
 
 ## Last releases
 
+- v228: Replaced all `lxEsc(greet)` references in `home.js` (including line 231 outside `lxRenderHome`) with deterministic `lxEsc(lxGreeting())`, eliminating `ReferenceError: greet is not defined`.
 - v227: Hotfix for `ReferenceError: greet is not defined` in `home.js` (`lxRenderHome()`), defining `const greet = lxGreeting();` before rendering.
 - v226: Replaced named greeting in `home.js` (`lxGreeting()`) with 7 time-of-day witty Turkish messages rotating by day+hour (no user name) and smoothed `.lx-greet-track` marquee duration from `9s` to `13s` in `lexora-theme.css`.
 - v225: Upgraded AI lesson generator in `home.js` with automatic Gemini ↔ Claude API fallback (`lxCallAiJsonWithFallback`), clearer quota/credit error messaging with a 1-tap `⚙️ API Ayarları` shortcut, and a zero-cost Gemini/Claude chat copy-paste bridge (`lxCopyAiLessonPrompt` + `lxApplyAiLessonJson`).
