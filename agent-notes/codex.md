@@ -7,6 +7,7 @@ Only ChatGPT/Codex edits this file. Read the other files in this folder before y
 
 
 ## Last releases
+- v221: Compact Eşleştir header/status and fill the remaining screen with larger image tiles. No data migration.
 - v220: Move expanded study settings into a compact bottom sheet, keeping the card area clear on phones. No data migration.
 - v219: Visible automatic card audio toggle, respected on both faces, modern study launcher and redesigned deck/study navigation. No data migration.
 - v218: Inline outlined audio controls after card sentences, words, and each meaning; removed bottom sound pills. Screen-off sequential playback remains a later request. No data migration.
