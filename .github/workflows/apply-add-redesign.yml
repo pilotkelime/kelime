@@ -1,0 +1,532 @@
+name: Apply Lexora Add Screen Redesign
+on:
+  push:
+    branches:
+      - gemini/lexora-add-redesign
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Redesign Add screen with 4 tabs, AI lesson generator, smart paste & live stats
+        run: |
+          if [ ! -f .github/workflows/apply-add-redesign.yml ]; then
+            exit 0
+          fi
+          git config user.name "pilotkelime"
+          git config user.email "pilotkelime@users.noreply.github.com"
+
+          NEXT_V=$(python3 - << 'PYEOF'
+          import re
+
+          # 1. Auto-bump APPV in index.html
+          with open("index.html", "r", encoding="utf-8") as f:
+              idx = f.read()
+          m = re.search(r'const APPV=(\d+);', idx)
+          assert m, "APPV not found"
+          cur_v = int(m.group(1))
+          next_v = cur_v + 1
+          idx_new = re.sub(r'const APPV=\d+;', f'const APPV={next_v};', idx, count=1)
+          assert len(idx_new) >= len(idx), "index.html shrank!"
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(idx_new)
+
+          # 2. Auto-bump sw.js cache
+          with open("sw.js", "r", encoding="utf-8") as f:
+              sw = f.read()
+          sw_new, n = re.subn(r"const C='kelime-v\d+'", f"const C='kelime-v{next_v}'", sw, count=1)
+          assert n == 1, "sw.js version not found"
+          with open("sw.js", "w", encoding="utf-8") as f:
+              f.write(sw_new)
+
+          # 3. Append non-invasive Add Screen Redesign + AI Lesson Generator + Smart Paste + Live Word Stats to home.js
+          with open("home.js", "r", encoding="utf-8") as f:
+              home = f.read()
+
+          marker = "/* === Lexora Add Screen Redesign ==="
+          if marker in home:
+              home = home[:home.index(marker)].rstrip() + "\n"
+
+          add_module = r"""
+          /* === Lexora Add Screen Redesign === */
+          (function () {
+            const ADD_TABS = [
+              ['video', '🎬', 'Video'],
+              ['text', '📝', 'Metin'],
+              ['file', '📄', 'Dosya'],
+              ['vocab', '🃏', 'Kelime']
+            ];
+            let aiLevel = 'B1';
+            let aiLen = 'medium';
+
+            function curLang() {
+              return (typeof lang === 'function' ? lang() : (typeof D !== 'undefined' && D.lang) || 'en');
+            }
+
+            function classifyCard(el) {
+              const txt = (el.textContent || '').toLowerCase();
+              if (el.classList.contains('lx-youtube-import') || el.querySelector('#lessonYtUrl') || el.classList.contains('lx-add-video')) return 'video';
+              if (el.querySelector('#t') || el.querySelector('#n')) return 'text';
+              if (el.querySelector('#ankiIm') || txt.includes('.apkg') || txt.includes('lingq') || txt.includes('.csv')) return 'vocab';
+              if (el.querySelector('#im') || txt.includes('pdf') || txt.includes('epub') || txt.includes('dosyadan')) return 'file';
+              return 'file';
+            }
+
+            window.lxSetAddTab = function lxSetAddTab(t) {
+              window._lxAddTab = t;
+              const root = document.querySelector('.lx-add');
+              if (!root) return;
+              root.querySelectorAll('.lx-add-tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
+              root.querySelectorAll('[data-add-pane]').forEach((el) => {
+                el.hidden = el.dataset.addPane !== t;
+              });
+            };
+
+            window.lxUpdateTextStats = function lxUpdateTextStats() {
+              const ta = document.getElementById('t');
+              const box = document.getElementById('lxTextStats');
+              if (!ta || !box) return;
+              const raw = ta.value.trim();
+              if (!raw) {
+                box.innerHTML = '<span>Metin yapıştırdığında kelime sayısı, okuma süresi ve yeni kelimeler burada görünür.</span>';
+                return;
+              }
+              const words = raw.match(/[\p{L}'-]+/gu) || [];
+              const total = words.length;
+              const mins = Math.max(1, Math.round(total / 170));
+              const l = curLang();
+              const seen = new Set();
+              let known = 0;
+              let fresh = 0;
+              const dict = (typeof D !== 'undefined' && D.words) || {};
+              for (const w of words) {
+                const k = l + ':' + w.toLowerCase();
+                if (seen.has(k)) continue;
+                seen.add(k);
+                const entry = dict[k];
+                if (entry && (entry.s === 2 || entry.s === 3)) known++;
+                else fresh++;
+              }
+              box.innerHTML = `<span>📝 <b>${total}</b> kelime</span><span>⏱ ~<b>${mins}</b> dk</span><span>🔵 <b>${fresh}</b> yeni</span><span>✓ <b>${known}</b> bilinen</span>`;
+            };
+
+            window.lxSmartPaste = async function lxSmartPaste() {
+              try {
+                if (!navigator.clipboard || !navigator.clipboard.readText) {
+                  if (typeof toast === 'function') toast('Bu tarayıcı pano erişimini desteklemiyor; kutuya elle yapıştırabilirsin.');
+                  return;
+                }
+                const txt = (await navigator.clipboard.readText() || '').trim();
+                if (!txt) {
+                  if (typeof toast === 'function') toast('Pano boş.');
+                  return;
+                }
+                if (/(?:youtube\.com|youtu\.be)\//i.test(txt)) {
+                  window.lxSetAddTab('video');
+                  const inp = document.getElementById('lessonYtUrl');
+                  if (inp) { inp.value = txt; inp.focus(); }
+                  if (typeof toast === 'function') toast('🎬 YouTube bağlantısı yapıştırıldı');
+                } else {
+                  window.lxSetAddTab('text');
+                  const ta = document.getElementById('t');
+                  if (ta) { ta.value = txt; ta.focus(); window.lxUpdateTextStats(); }
+                  if (typeof toast === 'function') toast('📝 Metin yapıştırıldı');
+                }
+              } catch (e) {
+                if (typeof toast === 'function') toast('Pano okunamadı; kutuya dokunup yapıştırabilirsin.');
+              }
+            };
+
+            window.lxPickAiLevel = function lxPickAiLevel(lv, btn) {
+              aiLevel = lv;
+              if (btn && btn.parentElement) {
+                btn.parentElement.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === btn));
+              }
+            };
+
+            window.lxPickAiLen = function lxPickAiLen(ln, btn) {
+              aiLen = ln;
+              if (btn && btn.parentElement) {
+                btn.parentElement.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === btn));
+              }
+            };
+
+            window.lxGenAiLesson = async function lxGenAiLesson() {
+              const topicEl = document.getElementById('lxAiTopic');
+              const btn = document.getElementById('lxAiGo');
+              const st = document.getElementById('lxAiStatus');
+              const topic = (topicEl && topicEl.value.trim()) || '';
+              if (!topic) {
+                if (typeof toast === 'function') toast('Önce bir konu yaz (ör. Havalimanında pasaport kontrolü).');
+                if (topicEl) topicEl.focus();
+                return;
+              }
+              if (typeof aiJson !== 'function' || typeof aiCfg !== 'function' || !(aiCfg().key || aiCfg().ckey)) {
+                if (st) st.textContent = '⚠️ Ayarlar bölümünden Gemini veya Claude API anahtarını eklemen gerekiyor.';
+                return;
+              }
+              const l = curLang();
+              const langName = l === 'de' ? 'German' : l === 'ru' ? 'Russian' : 'English';
+              const targetWords = aiLen === 'short' ? '110-140' : aiLen === 'long' ? '300-360' : '190-240';
+              if (btn) btn.disabled = true;
+              if (st) st.textContent = '✨ ' + langName + ' (' + aiLevel + ') dersi ve Türkçe çevirileri hazırlanıyor...';
+              try {
+                const prompt =
+                  'Write an engaging, natural ' + langName + ' reading lesson at CEFR ' + aiLevel +
+                  ' level about: "' + topic + '". Target length: ' + targetWords + ' words.\n' +
+                  'Return ONLY valid JSON in this exact format:\n' +
+                  '{"title":"Short lesson title in ' + langName + '","sentences":[{"text":"Sentence 1 in ' + langName + '","tr":"Natural Turkish translation 1"}]}';
+                const res = await aiJson(prompt);
+                const sents = res && Array.isArray(res.sentences) ? res.sentences.filter((s) => s && s.text) : [];
+                if (!sents.length) throw new Error('Yapay zekâ geçerli cümle listesi döndürmedi.');
+                const text = sents.map((s) => String(s.text).trim()).join(' ');
+                const trs = {};
+                sents.forEach((s, i) => { if (s.tr) trs[i] = String(s.tr).trim(); });
+                const lesson = {
+                  id: typeof uid === 'function' ? uid('t') : 't_' + Date.now(),
+                  l,
+                  n: (res.title && String(res.title).trim()) || (topic + ' (' + aiLevel + ')'),
+                  t: text,
+                  trs,
+                  src: 'ai'
+                };
+                D.texts.push(lesson);
+                if (typeof setLast === 'function') setLast(l);
+                D.vtr = true;
+                if (typeof save === 'function') save();
+                if (typeof queueLessonCovers === 'function') queueLessonCovers([lesson]);
+                if (typeof toast === 'function') toast('✨ AI dersi Türkçe çevirileriyle hazır!');
+                if (typeof openL === 'function') openL(D.texts.length - 1);
+              } catch (e) {
+                if (st) st.textContent = 'Ders oluşturulamadı: ' + (e.message || e);
+              } finally {
+                if (btn) btn.disabled = false;
+              }
+            };
+
+            window.lxEnhanceAdd = function lxEnhanceAdd() {
+              const root = document.querySelector('.lx-add');
+              if (!root || root.dataset.lxEnhanced) return;
+              root.dataset.lxEnhanced = '1';
+
+              // 1. Polish header + Smart Paste button
+              const head = root.querySelector('.lx-add-head');
+              if (head) {
+                head.innerHTML =
+                  '<div class="lx-add-head-row"><div><h2>Ders ekle</h2><p>Video, metin, AI dersi veya dosya ile başla.</p></div>' +
+                  '<button type="button" class="lx-paste-btn" onclick="lxSmartPaste()" title="Panodan yapıştır">📋 Yapıştır</button></div>';
+              }
+
+              // 2. Fix EN/DE -> EN/DE/RU note and wrap target language + course into one compact bar
+              const fields = root.querySelector('.lx-add-fields');
+              if (!fields) return;
+              const langNote = fields.querySelector('.lx-langnote');
+              const csw = fields.querySelector('#csw');
+              if (langNote) {
+                langNote.innerHTML = langNote.innerHTML.replace('EN/DE', 'EN · DE · RU');
+              }
+              const targetBar = document.createElement('div');
+              targetBar.className = 'lx-add-target';
+              if (langNote) targetBar.append(langNote);
+              if (csw) targetBar.append(csw);
+
+              // 3. Build 4-tab bar
+              const tabBar = document.createElement('div');
+              tabBar.className = 'lx-add-tabs';
+              tabBar.setAttribute('role', 'tablist');
+              tabBar.innerHTML = ADD_TABS.map(([k, ic, label]) =>
+                `<button type="button" role="tab" class="lx-add-tab" data-tab="${k}" onclick="lxSetAddTab('${k}')"><span>${ic}</span><b>${label}</b></button>`
+              ).join('');
+
+              // Move top "Video ile çalış" button inside fields so it lives cleanly under Video tab
+              const topVidBtn = root.querySelector(':scope > .lx-add-video');
+              if (topVidBtn) {
+                topVidBtn.dataset.addPane = 'video';
+                fields.append(topVidBtn);
+              }
+
+              // Classify all existing cards inside fields without removing any ID or handler
+              Array.from(fields.children).forEach((child) => {
+                if (child.tagName === 'INPUT' && child.type === 'hidden') return;
+                if (child.dataset.addPane) return;
+                child.dataset.addPane = classifyCard(child);
+              });
+
+              // Insert targetBar and tabBar cleanly at top of fields
+              fields.prepend(tabBar);
+              fields.prepend(targetBar);
+
+              // 4. Add Live Word & Reading Time stats to Text card
+              const ta = fields.querySelector('#t');
+              if (ta && !document.getElementById('lxTextStats')) {
+                const stats = document.createElement('div');
+                stats.id = 'lxTextStats';
+                stats.className = 'lx-text-stats';
+                ta.insertAdjacentElement('afterend', stats);
+                ta.addEventListener('input', window.lxUpdateTextStats);
+                window.lxUpdateTextStats();
+              }
+
+              // 5. Add AI Lesson Generator card inside Text tab
+              const aiCard = document.createElement('div');
+              aiCard.className = 'box lx-bak-card lx-ai-card';
+              aiCard.dataset.addPane = 'text';
+              aiCard.innerHTML =
+                '<div class="lx-ai-badge">✨ Yapay Zekâ</div>' +
+                '<b>Konu ve seviyeye göre ders üret</b>' +
+                '<small class="lx-add-desc">Seçili dilde, Türkçe cümle çevirileriyle hazır okuma dersi oluşturur.</small>' +
+                '<input id="lxAiTopic" placeholder="Örn: Havalimanında pasaport kontrolü, kahve siparişi...">' +
+                '<div class="lx-pill-label">Seviye</div>' +
+                '<div class="lx-level-pills">' +
+                ['A1', 'A2', 'B1', 'B2', 'C1'].map((lv) =>
+                  `<button type="button" class="${lv === aiLevel ? 'on' : ''}" onclick="lxPickAiLevel('${lv}',this)">${lv}</button>`
+                ).join('') +
+                '</div>' +
+                '<div class="lx-pill-label">Uzunluk</div>' +
+                '<div class="lx-level-pills">' +
+                [['short', 'Kısa (~120)'], ['medium', 'Orta (~220)'], ['long', 'Uzun (~350)']].map(([k, lbl]) =>
+                  `<button type="button" class="${k === aiLen ? 'on' : ''}" onclick="lxPickAiLen('${k}',this)">${lbl}</button>`
+                ).join('') +
+                '</div>' +
+                '<button type="button" id="lxAiGo" class="lx-btn lx-btn-primary" onclick="lxGenAiLesson()">✨ Dersi oluştur ve aç</button>' +
+                '<div id="lxAiStatus" class="lx-bak-msg" role="status" aria-live="polite"></div>';
+              fields.append(aiCard);
+
+              // Activate remembered or default tab
+              const active = window._lxAddTab || 'video';
+              window.lxSetAddTab(active);
+            };
+
+            function wrapDrawForAdd() {
+              if (typeof window.draw !== 'function' || window.draw.__lxAddWrapped) return;
+              const orig = window.draw;
+              window.draw = function () {
+                const r = orig.apply(this, arguments);
+                if (typeof tab !== 'undefined' && tab === 'add') {
+                  try { window.lxEnhanceAdd(); } catch (_) {}
+                }
+                return r;
+              };
+              window.draw.__lxAddWrapped = true;
+              if (typeof tab !== 'undefined' && tab === 'add') {
+                try { window.lxEnhanceAdd(); } catch (_) {}
+              }
+            }
+
+            if (document.readyState === 'loading') {
+              document.addEventListener('DOMContentLoaded', wrapDrawForAdd);
+            } else {
+              wrapDrawForAdd();
+            }
+          })();
+          """
+          home_final = home.rstrip() + "\n" + "\n".join(line[10:] if line.startswith("          ") else line for line in add_module.splitlines()) + "\n"
+          with open("home.js", "w", encoding="utf-8") as f:
+              f.write(home_final)
+
+          # 4. Append sleek Add Screen styles to lexora-theme.css
+          with open("lexora-theme.css", "r", encoding="utf-8") as f:
+              css = f.read()
+
+          css_marker = "/* === Lexora Add Screen 4-Tab Redesign ==="
+          if css_marker in css:
+              css = css[:css.index(css_marker)].rstrip() + "\n"
+
+          add_css = """
+          /* === Lexora Add Screen 4-Tab Redesign === */
+          .lx-add {
+            gap: 12px;
+          }
+          .lx-add-head {
+            border-radius: 20px;
+            padding: 16px 18px;
+            background: var(--lx-hero-bg);
+            border: 1px solid var(--lx-hero-border);
+            box-shadow: var(--shadow);
+          }
+          .lx-add-head-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+          }
+          .lx-add-head h2 {
+            margin: 0 0 3px;
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--ink);
+          }
+          .lx-add-head p {
+            margin: 0;
+            font-size: 13px;
+            color: var(--muted);
+          }
+          .lx-paste-btn {
+            flex: 0 0 auto;
+            min-height: 44px;
+            padding: 8px 13px;
+            border-radius: 13px;
+            border: 1.5px solid color-mix(in srgb, var(--ac) 36%, var(--line));
+            background: var(--card);
+            color: var(--ink);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(11, 31, 58, 0.07);
+            white-space: nowrap;
+          }
+          .lx-paste-btn:active { transform: scale(0.97); }
+
+          .lx-add-target {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 12px 14px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+          }
+          .lx-add-target .lx-langnote {
+            font-size: 13px;
+            color: var(--muted);
+            margin: 0;
+          }
+          .lx-add-target .lx-langnote b { color: var(--ink); }
+          .lx-add-target #csw label { margin: 0; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+          .lx-add-target #csw select { margin: 4px 0 0; }
+
+          .lx-add-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 6px;
+            padding: 5px;
+            border-radius: 18px;
+            background: var(--soft);
+            border: 1px solid var(--line);
+          }
+          .lx-add-tab {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            min-height: 56px;
+            padding: 6px 4px;
+            border: 0;
+            border-radius: 13px;
+            background: transparent;
+            color: var(--muted);
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+          }
+          .lx-add-tab span { font-size: 18px; line-height: 1; }
+          .lx-add-tab b { font-weight: 700; font-size: 12px; line-height: 1.1; }
+          .lx-add-tab.on {
+            background: var(--ac);
+            color: #ffffff;
+            box-shadow: 0 5px 14px rgba(15, 139, 141, 0.28);
+          }
+
+          .lx-add [data-add-pane][hidden] { display: none !important; }
+          .lx-add .lx-add-video {
+            width: 100%;
+            justify-content: flex-start;
+            text-align: left;
+            padding: 12px 15px;
+          }
+          .lx-add .lx-add-video small {
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--muted);
+          }
+
+          .lx-text-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+            padding: 8px 12px;
+            border-radius: 12px;
+            background: var(--soft);
+            border: 1px solid var(--line);
+            font-size: 12.5px;
+            color: var(--muted);
+          }
+          .lx-text-stats b { color: var(--ink); }
+
+          .lx-ai-card {
+            border-color: color-mix(in srgb, var(--ac2) 45%, var(--line));
+            background: linear-gradient(160deg, color-mix(in srgb, var(--ac2) 7%, var(--card)) 0%, var(--card) 55%);
+          }
+          .lx-ai-badge {
+            display: inline-flex;
+            align-items: center;
+            align-self: flex-start;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 800;
+            background: color-mix(in srgb, var(--ac2) 20%, var(--card));
+            color: var(--ink);
+            border: 1px solid color-mix(in srgb, var(--ac2) 45%, var(--line));
+          }
+          .lx-pill-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            margin-top: 2px;
+          }
+          .lx-level-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+          }
+          .lx-level-pills button {
+            flex: 1 1 auto;
+            min-height: 40px;
+            padding: 6px 10px;
+            border-radius: 11px;
+            border: 1.5px solid var(--line);
+            background: var(--card);
+            color: var(--ink);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+          }
+          .lx-level-pills button.on {
+            background: var(--ac);
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 4px 10px rgba(15, 139, 141, 0.25);
+          }
+          """
+          css_final = css.rstrip() + "\n" + "\n".join(line[10:] if line.startswith("          ") else line for line in add_css.splitlines()) + "\n"
+          assert css_final.count("{") == css_final.count("}"), "CSS brace mismatch!"
+          with open("lexora-theme.css", "w", encoding="utf-8") as f:
+              f.write(css_final)
+
+          # 5. Update agent-notes/gemini.md
+          with open("agent-notes/gemini.md", "r", encoding="utf-8") as f:
+              gm = f.read()
+          entry = f"- v{next_v}: Redesigned the Add screen (`tab==='add'`) via non-invasive `lxEnhanceAdd()` in `home.js` + `lexora-theme.css`: 4-tab switcher (`🎬 Video`, `📝 Metin`, `📄 Dosya`, `🃏 Kelime`), unified Target Language (`EN · DE · RU`) & Course card, 1-tap `📋 Yapıştır` smart clipboard paste, live word/reading-time/new-word counter for pasted text, and `✨ Yapay Zekâ` CEFR (A1–C1) lesson generator with Turkish translations.\n"
+          gm = gm.replace("## Last releases\n\n", f"## Last releases\n\n{entry}", 1)
+          gm = re.sub(r'## Currently working on\n\n- .*', f'## Currently working on\n\n- (nothing claimed — v{next_v} Add screen 4-tab redesign & AI lesson generator ready for PR)', gm, count=1)
+          with open("agent-notes/gemini.md", "w", encoding="utf-8") as f:
+              f.write(gm)
+
+          print(next_v)
+          PYEOF
+          )
+
+          echo "Auto-bumped to v${NEXT_V}"
+          node --check sw.js home.js importer.js library.js
+          git rm -f .github/workflows/apply-add-redesign.yml
+          git add index.html sw.js home.js lexora-theme.css agent-notes/gemini.md
+          git commit -m "feat: v${NEXT_V} redesign Add screen with 4 tabs, AI lesson generator, smart paste & live word stats"
+          git push origin gemini/lexora-add-redesign
