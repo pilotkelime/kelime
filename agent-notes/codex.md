@@ -3,10 +3,11 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- v217: Add Learn question type and 1–50 question limit; give study a focused screen with accessible card actions. Files: quiz.js, study.js, index.html, anki.js, lexora-theme.css, sw.js, tests/study-focus.cjs.
+- (nothing claimed)
 
 
 ## Last releases
+- v219: Visible automatic card audio toggle, respected on both faces, modern study launcher and redesigned deck/study navigation. No data migration.
 - v218: Inline outlined audio controls after card sentences, words, and each meaning; removed bottom sound pills. Screen-off sequential playback remains a later request. No data migration.
 - v217: Configurable Learn question type/count, focused study screen, and bottom card actions with responsive images.
 - v216: Learn mode no longer scans all words for each of 14k cards; Kart images use more of the phone screen without changing Anki review cards.
