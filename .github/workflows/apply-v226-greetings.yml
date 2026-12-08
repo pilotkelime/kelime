@@ -1,0 +1,140 @@
+name: Apply Lexora Witty Greetings v226
+on:
+  push:
+    branches:
+      - gemini/lexora-witty-greetings
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Update lxGreeting, marquee duration and auto-bump version
+        run: |
+          if [ ! -f .github/workflows/apply-v226-greetings.yml ]; then
+            exit 0
+          fi
+          git config user.name "pilotkelime"
+          git config user.email "pilotkelime@users.noreply.github.com"
+
+          NEXT_V=$(python3 - << 'PYEOF'
+          import re
+
+          # 1. Auto-bump APPV in index.html
+          with open("index.html", "r", encoding="utf-8") as f:
+              idx = f.read()
+          m = re.search(r'const APPV=(\d+);', idx)
+          assert m, "APPV not found"
+          cur_v = int(m.group(1))
+          next_v = cur_v + 1
+          idx_new = re.sub(r'const APPV=\d+;', f'const APPV={next_v};', idx, count=1)
+          assert len(idx_new) >= len(idx), "index.html shrank!"
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(idx_new)
+
+          # 2. Auto-bump sw.js cache
+          with open("sw.js", "r", encoding="utf-8") as f:
+              sw = f.read()
+          sw_new, n = re.subn(r"const C='kelime-v\d+'", f"const C='kelime-v{next_v}'", sw, count=1)
+          assert n == 1, "sw.js version not found"
+          with open("sw.js", "w", encoding="utf-8") as f:
+              f.write(sw_new)
+
+          # 3. Replace lxGreeting() in home.js
+          with open("home.js", "r", encoding="utf-8") as f:
+              home = f.read()
+
+          new_greet = """  function lxGreeting() {
+            const h = new Date().getHours();
+            const dayNum = Math.floor(Date.now() / 86400000);
+            let msgs;
+            if (h < 5) {
+              msgs = [
+                '🦉 Gece kuşu mesaisi — sessizlikte kelimeler daha iyi oturur',
+                '🌙 Herkes uyurken kelime avı — gece kuşuna saygı!',
+                '✨ Saat geç ama hafıza taze, birkaç kelime daha kapalım'
+              ];
+            } else if (h < 8) {
+              msgs = [
+                '🌅 Erken kalkan kelime alır — günaydın!',
+                '☕ Güneşten önce uyanmışsın, zihin jilet gibi!',
+                '🌄 Sabahın ilk ışıklarıyla birkaç kelime iyi gider'
+              ];
+            } else if (h < 12) {
+              msgs = [
+                '☀️ Günaydın! Kahve soğumadan birkaç kelime kapalım',
+                '☀️ Günaydın — güne taze bir kelimeyle başla',
+                '⚡ Sabah enerjisi yerindeyken seri büyüsün!'
+              ];
+            } else if (h < 15) {
+              msgs = [
+                '🍽️ Öğle molasına 3 dakikalık kelime arası',
+                '🌤️ Gün ortası zihin molası — birkaç tekrar iyi gelir',
+                '⚡ Öğle arası şarjı: kısa bir kelime turu!'
+              ];
+            } else if (h < 18) {
+              msgs = [
+                '☕ İkindi rehavetini birkaç kelimeyle dağıtalım',
+                '🔋 Öğleden sonra pil tazeleme vakti — haydi devam!',
+                '🌤️ Günün ikinci yarısında tempo düşmesin'
+              ];
+            } else if (h < 21) {
+              msgs = [
+                '🌆 İyi akşamlar! Günün yorgunluğunu birkaç kelimeyle at',
+                '✨ Akşam serinliğinde kısa bir tekrar iyi gider',
+                '🌇 Gün biterken hedefi tamamlamaya az kaldı'
+              ];
+            } else {
+              msgs = [
+                '🌙 Gece kuşu modu açıldı — uyumadan son bir tur!',
+                '🦉 Yatmadan önce 5 dakika: uyurken beyin pekiştirsin',
+                '🌌 Günün son kelimeleri en kalıcı olanlardır'
+              ];
+            }
+            return msgs[(dayNum + h) % msgs.length];
+          }"""
+          new_greet = "\n".join(line[8:] if line.startswith("          ") else line for line in new_greet.splitlines())
+
+          home_new, ng = re.subn(r'  function lxGreeting\(\)\s*\{[^}]*\}', new_greet, home, count=1)
+          assert ng == 1, "lxGreeting() not found in home.js"
+
+          # Ensure greet is computed once inside lxRenderHome if lxGreeting() is used multiple times
+          if home_new.count("lxGreeting()") > 2:
+              home_new = home_new.replace("const wotd = lxPickDailyWord(l, dk);", "const wotd = lxPickDailyWord(l, dk);\n    const greet = lxGreeting();", 1)
+              home_new = home_new.replace("${lxEsc(lxGreeting())}", "${lxEsc(greet)}")
+
+          with open("home.js", "w", encoding="utf-8") as f:
+              f.write(home_new)
+
+          # 4. Adjust .lx-greet-track animation duration from 9s to 13s in lexora-theme.css
+          with open("lexora-theme.css", "r", encoding="utf-8") as f:
+              css = f.read()
+          m_tr = re.search(r'(\.lx-greet-track\s*\{[^}]*?)9s([^}]*\})', css)
+          if m_tr:
+              css = css[:m_tr.start()] + m_tr.group(1) + "13s" + m_tr.group(2) + css[m_tr.end():]
+              assert css.count("{") == css.count("}"), "CSS brace mismatch!"
+              with open("lexora-theme.css", "w", encoding="utf-8") as f:
+                  f.write(css)
+
+          # 5. Update agent-notes/gemini.md
+          with open("agent-notes/gemini.md", "r", encoding="utf-8") as f:
+              gm = f.read()
+          entry = f"- v{next_v}: Replaced named greeting in `home.js` (`lxGreeting()`) with 7 time-of-day witty Turkish messages rotating by day+hour (no user name) and smoothed `.lx-greet-track` marquee duration from `9s` to `13s` in `lexora-theme.css`.\n"
+          gm = gm.replace("## Last releases\n\n", f"## Last releases\n\n{entry}", 1)
+          gm = re.sub(r'## Currently working on\n\n- .*', f'## Currently working on\n\n- (nothing claimed — v{next_v} witty time-of-day greetings ready for PR)', gm, count=1)
+          with open("agent-notes/gemini.md", "w", encoding="utf-8") as f:
+              f.write(gm)
+
+          print(next_v)
+          PYEOF
+          )
+
+          echo "Auto-bumped to v${NEXT_V}"
+          node --check sw.js home.js
+          git rm -f .github/workflows/apply-v226-greetings.yml
+          git add index.html sw.js home.js lexora-theme.css agent-notes/gemini.md
+          git commit -m "feat: v${NEXT_V} witty time-of-day header greetings without name"
+          git push origin gemini/lexora-witty-greetings
