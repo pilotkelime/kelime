@@ -7,6 +7,7 @@ Only ChatGPT/Codex edits this file. Read the other files in this folder before y
 
 
 ## Last releases
+- v223: Reader settings scroll independently with compact actions, video controls collapse to a small tab, translation target selection supports TR/EN/DE/RU, and installed voice preview plus YouTube app listening handoff. No data migration.
 - v222: Two-row video controls, synced translations in page/scroll/sentence views without resetting playback, and partial-cue translation fetch. No data migration.
 - v221: Compact Eşleştir header/status and fill the remaining screen with larger image tiles. No data migration.
 - v220: Move expanded study settings into a compact bottom sheet, keeping the card area clear on phones. No data migration.

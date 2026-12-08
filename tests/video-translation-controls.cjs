@@ -4,7 +4,7 @@ function row(index){return {dataset:{i:String(index)},children:{},querySelector(
 const scroll=[row(0),row(1)],page=[row(0),row(1)],pill={classList:{toggle(){}},setAttribute(k,v){this[k]=v},textContent:''};
 const document={querySelectorAll(s){return ({'.lx-tr-pill':[pill],'#vls .vs[data-i]':scroll,'#vpage .vps[data-i]':page,'#vsent .vsb button:first-child':[],'#txt .rdtr':[]})[s]||[]},getElementById:()=>null,createElement:tag=>({tag,hidden:false,textContent:'',className:''})};
 const x={l:'en',cues:[{t:'First',tr:'Birinci'},{t:'Second',tr:''}]},D={texts:[x],vtr:false};let fetches=0,saves=0;
-const c={D,tab:'vlesson',cur:0,vlIdx:0,document,save:()=>saves++,translateLesson:()=>fetches++,sentsOf:()=>[]};vm.createContext(c);
+const c={D,lessonTranslateButton:()=>'<svg></svg>TR',lessonTranslation:(x,i)=>x.cues[i]?.tr||'',lessonTranslationMissing:x=>x.cues.some(q=>q.t&&!q.tr),lessonTargetLang:()=> 'tr',vlCap:()=>{},tab:'vlesson',cur:0,vlIdx:0,document,save:()=>saves++,translateLesson:()=>fetches++,sentsOf:()=>[]};vm.createContext(c);
 vm.runInContext(lib.slice(lib.indexOf('function syncLessonTrDom('),lib.indexOf('window.toggleLessonTr=toggleLessonTr')),c);
 c.toggleLessonTr();assert.equal(D.vtr,true);assert.equal(fetches,1,'partially translated cues must request the remaining translation');
 assert.equal(page[0].children['.vps-tr'].textContent,'Birinci');assert.equal(page[0].children['.vps-tr'].hidden,false);
