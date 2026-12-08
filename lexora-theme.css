@@ -1669,3 +1669,172 @@ body.vl-controls-collapsed.vlmode .vctl.vlctl .vlctl-right>*:not(.vlctl-collapse
 body.vl-controls-collapsed.vlmode #vlscroll{padding-bottom:calc(65px + env(safe-area-inset-bottom))}
 body.vl-controls-collapsed.vlpagemode #v #vlpagescroll{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 @media(max-width:360px){body.vlmode .vctl.vlctl .vlctl-right .vl-action-btn,body.vlmode .vctl.vlctl .vlctl-right .vl-action-btn.vcl,body.vlmode .vctl.vlctl .vlctl-collapse{flex-basis:39px;width:39px;min-width:39px;height:39px}}
+
+/* === Lexora Add Screen 4-Tab Redesign === */
+.lx-add {
+  gap: 12px;
+}
+.lx-add-head {
+  border-radius: 20px;
+  padding: 16px 18px;
+  background: var(--lx-hero-bg);
+  border: 1px solid var(--lx-hero-border);
+  box-shadow: var(--shadow);
+}
+.lx-add-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.lx-add-head h2 {
+  margin: 0 0 3px;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.lx-add-head p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.lx-paste-btn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 8px 13px;
+  border-radius: 13px;
+  border: 1.5px solid color-mix(in srgb, var(--ac) 36%, var(--line));
+  background: var(--card);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(11, 31, 58, 0.07);
+  white-space: nowrap;
+}
+.lx-paste-btn:active { transform: scale(0.97); }
+
+.lx-add-target {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lx-add-target .lx-langnote {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+.lx-add-target .lx-langnote b { color: var(--ink); }
+.lx-add-target #csw label { margin: 0; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.lx-add-target #csw select { margin: 4px 0 0; }
+
+.lx-add-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 5px;
+  border-radius: 18px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+.lx-add-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 56px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+.lx-add-tab span { font-size: 18px; line-height: 1; }
+.lx-add-tab b { font-weight: 700; font-size: 12px; line-height: 1.1; }
+.lx-add-tab.on {
+  background: var(--ac);
+  color: #ffffff;
+  box-shadow: 0 5px 14px rgba(15, 139, 141, 0.28);
+}
+
+.lx-add [data-add-pane][hidden] { display: none !important; }
+.lx-add .lx-add-video {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 12px 15px;
+}
+.lx-add .lx-add-video small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.lx-text-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.lx-text-stats b { color: var(--ink); }
+
+.lx-ai-card {
+  border-color: color-mix(in srgb, var(--ac2) 45%, var(--line));
+  background: linear-gradient(160deg, color-mix(in srgb, var(--ac2) 7%, var(--card)) 0%, var(--card) 55%);
+}
+.lx-ai-badge {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: color-mix(in srgb, var(--ac2) 20%, var(--card));
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--ac2) 45%, var(--line));
+}
+.lx-pill-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.lx-level-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lx-level-pills button {
+  flex: 1 1 auto;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 11px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lx-level-pills button.on {
+  background: var(--ac);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 4px 10px rgba(15, 139, 141, 0.25);
+}

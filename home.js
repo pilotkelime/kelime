@@ -271,3 +271,275 @@ ${wotdDone ? '' : `<div class="lx-wotd">
     wrapLibScreen();
   }
 })();
+
+/* === Lexora Add Screen Redesign === */
+(function () {
+  const ADD_TABS = [
+    ['video', '🎬', 'Video'],
+    ['text', '📝', 'Metin'],
+    ['file', '📄', 'Dosya'],
+    ['vocab', '🃏', 'Kelime']
+  ];
+  let aiLevel = 'B1';
+  let aiLen = 'medium';
+
+  function curLang() {
+    return (typeof lang === 'function' ? lang() : (typeof D !== 'undefined' && D.lang) || 'en');
+  }
+
+  function classifyCard(el) {
+    const txt = (el.textContent || '').toLowerCase();
+    if (el.classList.contains('lx-youtube-import') || el.querySelector('#lessonYtUrl') || el.classList.contains('lx-add-video')) return 'video';
+    if (el.querySelector('#t') || el.querySelector('#n')) return 'text';
+    if (el.querySelector('#ankiIm') || txt.includes('.apkg') || txt.includes('lingq') || txt.includes('.csv')) return 'vocab';
+    if (el.querySelector('#im') || txt.includes('pdf') || txt.includes('epub') || txt.includes('dosyadan')) return 'file';
+    return 'file';
+  }
+
+  window.lxSetAddTab = function lxSetAddTab(t) {
+    window._lxAddTab = t;
+    const root = document.querySelector('.lx-add');
+    if (!root) return;
+    root.querySelectorAll('.lx-add-tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
+    root.querySelectorAll('[data-add-pane]').forEach((el) => {
+      el.hidden = el.dataset.addPane !== t;
+    });
+  };
+
+  window.lxUpdateTextStats = function lxUpdateTextStats() {
+    const ta = document.getElementById('t');
+    const box = document.getElementById('lxTextStats');
+    if (!ta || !box) return;
+    const raw = ta.value.trim();
+    if (!raw) {
+      box.innerHTML = '<span>Metin yapıştırdığında kelime sayısı, okuma süresi ve yeni kelimeler burada görünür.</span>';
+      return;
+    }
+    const words = raw.match(/[\p{L}'-]+/gu) || [];
+    const total = words.length;
+    const mins = Math.max(1, Math.round(total / 170));
+    const l = curLang();
+    const seen = new Set();
+    let known = 0;
+    let fresh = 0;
+    const dict = (typeof D !== 'undefined' && D.words) || {};
+    for (const w of words) {
+      const k = l + ':' + w.toLowerCase();
+      if (seen.has(k)) continue;
+      seen.add(k);
+      const entry = dict[k];
+      if (entry && (entry.s === 2 || entry.s === 3)) known++;
+      else fresh++;
+    }
+    box.innerHTML = `<span>📝 <b>${total}</b> kelime</span><span>⏱ ~<b>${mins}</b> dk</span><span>🔵 <b>${fresh}</b> yeni</span><span>✓ <b>${known}</b> bilinen</span>`;
+  };
+
+  window.lxSmartPaste = async function lxSmartPaste() {
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.readText) {
+        if (typeof toast === 'function') toast('Bu tarayıcı pano erişimini desteklemiyor; kutuya elle yapıştırabilirsin.');
+        return;
+      }
+      const txt = (await navigator.clipboard.readText() || '').trim();
+      if (!txt) {
+        if (typeof toast === 'function') toast('Pano boş.');
+        return;
+      }
+      if (/(?:youtube\.com|youtu\.be)\//i.test(txt)) {
+        window.lxSetAddTab('video');
+        const inp = document.getElementById('lessonYtUrl');
+        if (inp) { inp.value = txt; inp.focus(); }
+        if (typeof toast === 'function') toast('🎬 YouTube bağlantısı yapıştırıldı');
+      } else {
+        window.lxSetAddTab('text');
+        const ta = document.getElementById('t');
+        if (ta) { ta.value = txt; ta.focus(); window.lxUpdateTextStats(); }
+        if (typeof toast === 'function') toast('📝 Metin yapıştırıldı');
+      }
+    } catch (e) {
+      if (typeof toast === 'function') toast('Pano okunamadı; kutuya dokunup yapıştırabilirsin.');
+    }
+  };
+
+  window.lxPickAiLevel = function lxPickAiLevel(lv, btn) {
+    aiLevel = lv;
+    if (btn && btn.parentElement) {
+      btn.parentElement.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === btn));
+    }
+  };
+
+  window.lxPickAiLen = function lxPickAiLen(ln, btn) {
+    aiLen = ln;
+    if (btn && btn.parentElement) {
+      btn.parentElement.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === btn));
+    }
+  };
+
+  window.lxGenAiLesson = async function lxGenAiLesson() {
+    const topicEl = document.getElementById('lxAiTopic');
+    const btn = document.getElementById('lxAiGo');
+    const st = document.getElementById('lxAiStatus');
+    const topic = (topicEl && topicEl.value.trim()) || '';
+    if (!topic) {
+      if (typeof toast === 'function') toast('Önce bir konu yaz (ör. Havalimanında pasaport kontrolü).');
+      if (topicEl) topicEl.focus();
+      return;
+    }
+    if (typeof aiJson !== 'function' || typeof aiCfg !== 'function' || !(aiCfg().key || aiCfg().ckey)) {
+      if (st) st.textContent = '⚠️ Ayarlar bölümünden Gemini veya Claude API anahtarını eklemen gerekiyor.';
+      return;
+    }
+    const l = curLang();
+    const langName = l === 'de' ? 'German' : l === 'ru' ? 'Russian' : 'English';
+    const targetWords = aiLen === 'short' ? '110-140' : aiLen === 'long' ? '300-360' : '190-240';
+    if (btn) btn.disabled = true;
+    if (st) st.textContent = '✨ ' + langName + ' (' + aiLevel + ') dersi ve Türkçe çevirileri hazırlanıyor...';
+    try {
+      const prompt =
+        'Write an engaging, natural ' + langName + ' reading lesson at CEFR ' + aiLevel +
+        ' level about: "' + topic + '". Target length: ' + targetWords + ' words.\n' +
+        'Return ONLY valid JSON in this exact format:\n' +
+        '{"title":"Short lesson title in ' + langName + '","sentences":[{"text":"Sentence 1 in ' + langName + '","tr":"Natural Turkish translation 1"}]}';
+      const res = await aiJson(prompt);
+      const sents = res && Array.isArray(res.sentences) ? res.sentences.filter((s) => s && s.text) : [];
+      if (!sents.length) throw new Error('Yapay zekâ geçerli cümle listesi döndürmedi.');
+      const text = sents.map((s) => String(s.text).trim()).join(' ');
+      const trs = {};
+      sents.forEach((s, i) => { if (s.tr) trs[i] = String(s.tr).trim(); });
+      const lesson = {
+        id: typeof uid === 'function' ? uid('t') : 't_' + Date.now(),
+        l,
+        n: (res.title && String(res.title).trim()) || (topic + ' (' + aiLevel + ')'),
+        t: text,
+        trs,
+        src: 'ai'
+      };
+      D.texts.push(lesson);
+      if (typeof setLast === 'function') setLast(l);
+      D.vtr = true;
+      if (typeof save === 'function') save();
+      if (typeof queueLessonCovers === 'function') queueLessonCovers([lesson]);
+      if (typeof toast === 'function') toast('✨ AI dersi Türkçe çevirileriyle hazır!');
+      if (typeof openL === 'function') openL(D.texts.length - 1);
+    } catch (e) {
+      if (st) st.textContent = 'Ders oluşturulamadı: ' + (e.message || e);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  window.lxEnhanceAdd = function lxEnhanceAdd() {
+    const root = document.querySelector('.lx-add');
+    if (!root || root.dataset.lxEnhanced) return;
+    root.dataset.lxEnhanced = '1';
+
+    // 1. Polish header + Smart Paste button
+    const head = root.querySelector('.lx-add-head');
+    if (head) {
+      head.innerHTML =
+        '<div class="lx-add-head-row"><div><h2>Ders ekle</h2><p>Video, metin, AI dersi veya dosya ile başla.</p></div>' +
+        '<button type="button" class="lx-paste-btn" onclick="lxSmartPaste()" title="Panodan yapıştır">📋 Yapıştır</button></div>';
+    }
+
+    // 2. Fix EN/DE -> EN/DE/RU note and wrap target language + course into one compact bar
+    const fields = root.querySelector('.lx-add-fields');
+    if (!fields) return;
+    const langNote = fields.querySelector('.lx-langnote');
+    const csw = fields.querySelector('#csw');
+    if (langNote) {
+      langNote.innerHTML = langNote.innerHTML.replace('EN/DE', 'EN · DE · RU');
+    }
+    const targetBar = document.createElement('div');
+    targetBar.className = 'lx-add-target';
+    if (langNote) targetBar.append(langNote);
+    if (csw) targetBar.append(csw);
+
+    // 3. Build 4-tab bar
+    const tabBar = document.createElement('div');
+    tabBar.className = 'lx-add-tabs';
+    tabBar.setAttribute('role', 'tablist');
+    tabBar.innerHTML = ADD_TABS.map(([k, ic, label]) =>
+      `<button type="button" role="tab" class="lx-add-tab" data-tab="${k}" onclick="lxSetAddTab('${k}')"><span>${ic}</span><b>${label}</b></button>`
+    ).join('');
+
+    // Move top "Video ile çalış" button inside fields so it lives cleanly under Video tab
+    const topVidBtn = root.querySelector(':scope > .lx-add-video');
+    if (topVidBtn) {
+      topVidBtn.dataset.addPane = 'video';
+      fields.append(topVidBtn);
+    }
+
+    // Classify all existing cards inside fields without removing any ID or handler
+    Array.from(fields.children).forEach((child) => {
+      if (child.tagName === 'INPUT' && child.type === 'hidden') return;
+      if (child.dataset.addPane) return;
+      child.dataset.addPane = classifyCard(child);
+    });
+
+    // Insert targetBar and tabBar cleanly at top of fields
+    fields.prepend(tabBar);
+    fields.prepend(targetBar);
+
+    // 4. Add Live Word & Reading Time stats to Text card
+    const ta = fields.querySelector('#t');
+    if (ta && !document.getElementById('lxTextStats')) {
+      const stats = document.createElement('div');
+      stats.id = 'lxTextStats';
+      stats.className = 'lx-text-stats';
+      ta.insertAdjacentElement('afterend', stats);
+      ta.addEventListener('input', window.lxUpdateTextStats);
+      window.lxUpdateTextStats();
+    }
+
+    // 5. Add AI Lesson Generator card inside Text tab
+    const aiCard = document.createElement('div');
+    aiCard.className = 'box lx-bak-card lx-ai-card';
+    aiCard.dataset.addPane = 'text';
+    aiCard.innerHTML =
+      '<div class="lx-ai-badge">✨ Yapay Zekâ</div>' +
+      '<b>Konu ve seviyeye göre ders üret</b>' +
+      '<small class="lx-add-desc">Seçili dilde, Türkçe cümle çevirileriyle hazır okuma dersi oluşturur.</small>' +
+      '<input id="lxAiTopic" placeholder="Örn: Havalimanında pasaport kontrolü, kahve siparişi...">' +
+      '<div class="lx-pill-label">Seviye</div>' +
+      '<div class="lx-level-pills">' +
+      ['A1', 'A2', 'B1', 'B2', 'C1'].map((lv) =>
+        `<button type="button" class="${lv === aiLevel ? 'on' : ''}" onclick="lxPickAiLevel('${lv}',this)">${lv}</button>`
+      ).join('') +
+      '</div>' +
+      '<div class="lx-pill-label">Uzunluk</div>' +
+      '<div class="lx-level-pills">' +
+      [['short', 'Kısa (~120)'], ['medium', 'Orta (~220)'], ['long', 'Uzun (~350)']].map(([k, lbl]) =>
+        `<button type="button" class="${k === aiLen ? 'on' : ''}" onclick="lxPickAiLen('${k}',this)">${lbl}</button>`
+      ).join('') +
+      '</div>' +
+      '<button type="button" id="lxAiGo" class="lx-btn lx-btn-primary" onclick="lxGenAiLesson()">✨ Dersi oluştur ve aç</button>' +
+      '<div id="lxAiStatus" class="lx-bak-msg" role="status" aria-live="polite"></div>';
+    fields.append(aiCard);
+
+    // Activate remembered or default tab
+    const active = window._lxAddTab || 'video';
+    window.lxSetAddTab(active);
+  };
+
+  function wrapDrawForAdd() {
+    if (typeof window.draw !== 'function' || window.draw.__lxAddWrapped) return;
+    const orig = window.draw;
+    window.draw = function () {
+      const r = orig.apply(this, arguments);
+      if (typeof tab !== 'undefined' && tab === 'add') {
+        try { window.lxEnhanceAdd(); } catch (_) {}
+      }
+      return r;
+    };
+    window.draw.__lxAddWrapped = true;
+    if (typeof tab !== 'undefined' && tab === 'add') {
+      try { window.lxEnhanceAdd(); } catch (_) {}
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', wrapDrawForAdd);
+  } else {
+    wrapDrawForAdd();
+  }
+})();

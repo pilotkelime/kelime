@@ -4,10 +4,11 @@ Only Gemini edits this file. Read the other files in this folder before you star
 
 ## Currently working on
 
-- (nothing claimed — v208 1-tap translation toggle across all reading modes ready for PR)
+- (nothing claimed — v224 Add screen 4-tab redesign & AI lesson generator ready for PR)
 
 ## Last releases
 
+- v224: Redesigned the Add screen (`tab==='add'`) via non-invasive `lxEnhanceAdd()` in `home.js` + `lexora-theme.css`: 4-tab switcher (`🎬 Video`, `📝 Metin`, `📄 Dosya`, `🃏 Kelime`), unified Target Language (`EN · DE · RU`) & Course card, 1-tap `📋 Yapıştır` smart clipboard paste, live word/reading-time/new-word counter for pasted text, and `✨ Yapay Zekâ` CEFR (A1–C1) lesson generator with Turkish translations.
 - v208: Placed a 1-tap `🇹🇷 Çeviri` toggle pill (`toggleLessonTr()`) directly on the lesson header bar and mode menus across Page, Sentence, and Scroll modes (text & video lessons), and rendered per-sentence `x.trs` inline in Page & Scroll modes (`readPage()`), auto-fetching missing translations when toggled ON.
 - v207: Added automatic Turkish sentence/subtitle translations (`translateLesson` / `queueLessonTranslations` in `importer.js`, hooked into YouTube, file, and text lesson creation with `aiJson` -> `toTr()` fallback) and added direct `↗️ Başka kursa taşı` and `🇹🇷 Çevirileri getir` actions inside the open lesson menu (`readerPrefsMenu` in `library.js`).
 - v143: Fixed Word of the Day thumbnail in `home.js` to load IndexedDB images via `data-img` + `fill()` (with clean initial-letter fallback instead of broken `<img>` icon) and expanded meaning fallback (`w.tr`, `w.senses[0]`).
