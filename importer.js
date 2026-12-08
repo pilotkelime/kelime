@@ -139,7 +139,9 @@ async function translateBatchToTr(lines,lang){
 }
 async function translateLesson(x,opts){
   opts=opts||{};
-  if(!x||_trActive.has(x))return;
+  if(!x)return;
+  if(opts.manual&&!opts.fromToggle){D.vtr=true;x.showTr=true;save();if(typeof syncLessonTrDom==='function')syncLessonTrDom(x)}
+  if(_trActive.has(x))return;
   _trActive.add(x);
   let changed=false;
   try{
@@ -152,7 +154,7 @@ async function translateLesson(x,opts){
         const chunk=todo.slice(p,p+20);
         const trs=await translateBatchToTr(chunk.map(i=>x.cues[i].t),x.l);
         chunk.forEach((idx,j)=>{if(trs[j]){x.cues[idx].tr=trs[j];changed=true}});
-        if(changed){x.mt=Date.now();save()}
+        if(changed){x.mt=Date.now();save();if(typeof syncLessonTrDom==='function')syncLessonTrDom(x)}
       }
     }
     // Translate text sentences (x.trs[i])
@@ -165,16 +167,16 @@ async function translateLesson(x,opts){
         const chunk=todo.slice(p,p+20);
         const trs=await translateBatchToTr(chunk.map(i=>sents[i]),x.l);
         chunk.forEach((idx,j)=>{if(trs[j]){x.trs[idx]=trs[j];changed=true}});
-        if(changed){x.mt=Date.now();save()}
+        if(changed){x.mt=Date.now();save();if(typeof syncLessonTrDom==='function')syncLessonTrDom(x)}
       }
     }
+    const remaining=(x.cues||[]).filter(c=>c&&c.t&&!c.tr).length+(x.cues&&x.cues.length?0:sents.filter((s,i)=>s&&!(x.trs||{})[i]).length);
     if(changed){
-      if(opts.manual)D.vtr=true;
       save();
-      if(typeof cur!=='undefined'&&D.texts[cur]===x&&typeof draw==='function')draw();
-      if(typeof toast==='function')toast('✅ Ders çevirileri hazır');
+      if(typeof cur!=='undefined'&&D.texts[cur]===x){if(typeof tab!=='undefined'&&tab==='vlesson'){if(typeof syncLessonTrDom==='function')syncLessonTrDom(x)}else if(typeof draw==='function')draw()}
+      if(typeof toast==='function')toast(remaining?'Çevirilerin bir kısmı alınamadı; tekrar deneyebilirsin.':'✅ Ders çevirileri hazır');
     }else if(opts.manual&&typeof toast==='function'){
-      toast('Bu dersin çevirileri zaten mevcut.');
+      toast(remaining?'Çeviri alınamadı. Bağlantıyı veya çeviri ayarlarını kontrol et.':'Bu dersin çevirileri zaten mevcut.');
     }
   }catch(e){
     if(opts.manual&&typeof toast==='function')toast('Çeviri alınamadı: '+(e.message||e));

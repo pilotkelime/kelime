@@ -1638,3 +1638,19 @@ body.study-match-mode #p .mt{display:flex;align-items:center;justify-content:cen
 body.study-match-mode #p .mt:has(img){padding:4px}
 body.study-match-mode #p .mt img{display:block;width:100%;height:100%;max-height:none;object-fit:contain;border-radius:10px}
 @media(max-width:360px){body.study-match-mode #v .so-summary small{font-size:10px}body.study-match-mode #p .mgrid{gap:5px}}
+
+/* v222: video lesson controls fit every action into two reachable rows. */
+body.vlmode .vctl.vlctl{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));padding:7px 10px 12px;overflow:visible;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--card) 96%,transparent);box-shadow:0 8px 28px #08152638}
+body.vlmode .vctl.vlctl .vlctl-left,body.vlmode .vctl.vlctl .vlctl-right{width:100%;min-width:0;justify-content:space-between;gap:4px;margin:0}
+body.vlmode .vctl.vlctl .vlctl-right{padding-top:5px;border-top:1px solid var(--line)}
+body.vlmode .vctl.vlctl .vlctl-left .vpl,body.vlmode .vctl.vlctl .vlctl-left .vl-skip,body.vlmode .vctl.vlctl .vlctl-left .vl-speed{flex:0 0 44px;width:44px;min-width:44px;height:44px;padding:0!important;justify-content:center}
+body.vlmode .vctl.vlctl .vlctl-right .vl-action-btn,body.vlmode .vctl.vlctl .vlctl-right .vl-action-btn.vcl{flex:0 0 44px;width:44px;min-width:44px;height:44px;border-radius:12px!important}
+body.vlmode .vctl.vlctl .lx-tr-pill{flex:0 0 auto;min-height:44px;margin:0;padding:6px 9px;border-radius:12px;font-size:13px!important;line-height:1;white-space:nowrap}
+body.vlmode .vctl.vlctl .lx-tr-pill.on{background:var(--ac)!important;color:#fff!important;border-color:var(--ac)!important}
+body.vlmode .vctl.vlctl .vlctl-divider{display:none}
+body.vlmode .vctl.vlctl .vtl{border-radius:0 0 18px 18px;overflow:hidden}
+body.vlmode #vlscroll{padding-bottom:calc(128px + env(safe-area-inset-bottom))}
+body.vlpagemode #v #vlpagescroll{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+#vpage .vps-tr:not([hidden]){display:block;margin:3px 0 9px;padding:5px 9px;border-left:3px solid var(--ac);border-radius:6px;background:color-mix(in srgb,var(--ac) 7%,var(--card));color:var(--muted);font-size:.72em;line-height:1.45;font-style:normal}
+#vls .str[hidden],#vsent .str[hidden],#vpage .str[hidden]{display:none!important}
+@media(max-width:360px){body.vlmode .vctl.vlctl{padding-inline:6px}body.vlmode .vctl.vlctl .vlctl-left,body.vlmode .vctl.vlctl .vlctl-right{gap:2px}body.vlmode .vctl.vlctl .lx-tr-pill{padding-inline:5px;font-size:12px!important}}
