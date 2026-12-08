@@ -1,0 +1,18 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const quiz=fs.readFileSync('quiz.js','utf8'),study=fs.readFileSync('study.js','utf8'),css=fs.readFileSync('lexora-theme.css','utf8'),html=fs.readFileSync('index.html','utf8');
+const words=Array.from({length:6},(_,i)=>({w:'word '+i,tr:'anlam '+i}));
+const tiles=words.flatMap((w,i)=>[{i,txt:w.w,img:'picture-'+i},{i,txt:w.tr,img:''}]);
+const p={innerHTML:'',querySelectorAll:()=>[]};
+const D={best:{},so:{ans:'mix',lang:'tr',img:true,pic:true,star:false}};
+const ctx={D,tab:'study',studyDeck:'@L:en',mode:'match',q:{match:true,phase:'run',left:6,t0:Date.now(),pen:0,tiles},firstMean:w=>w.tr,lsId:()=> 'deck',fill:()=>{},esc:s=>s,conf:()=>({autoSound:true})};
+vm.createContext(ctx);vm.runInContext(study,ctx);vm.runInContext(quiz,ctx);
+vm.runInContext('matchPlay(p,words)',Object.assign(ctx,{p,words}));
+assert.match(p.innerHTML,/class="mgrid"/);assert.equal((p.innerHTML.match(/class="mt /g)||[]).length,12);
+assert.equal((p.innerHTML.match(/<img data-img=/g)||[]).length,6);
+const summary=vm.runInContext('soBar(words)',ctx);assert.match(summary,/so-summary/);assert.doesNotMatch(summary,/study-settings-trigger|<br>/);
+assert.match(html,/classList\.toggle\('study-match-mode',tab==='study'&&mode==='match'\)/);
+assert.match(html,/mode==='match'\?'Eşleştir':'Çalış'/);
+assert.match(css,/body\.study-match-mode #p \.mgrid\{[^}]*grid-template-rows:repeat\(4,minmax\(0,1fr\)\)/);
+assert.match(css,/body\.study-match-mode #p \.mt img\{[^}]*height:100%/);
+assert.match(css,/body\.study-match-mode #p:has\(\.mgrid\)\{[^}]*flex-direction:column/);
+console.log('PASS: match game retains all 12 tiles and images use four viewport-filling rows');
