@@ -115,24 +115,25 @@ async function importYoutubeLesson(){
 }
 
 // Automatic per-sentence & subtitle Turkish translation for added lessons
-const _trActive=new WeakSet();
-async function translateBatchToTr(lines,lang){
+const _trActive=new WeakMap();
+async function translateBatchToTr(lines,lang,target='tr'){
   const sl=lang==='ru'?'ru':lang==='de'?'de':'en';
   const clean=lines.map(s=>String(s||'').replace(/\s+/g,' ').trim());
   // 1. Try configured AI (Claude/Gemini) if key exists
   if(typeof aiJson==='function'&&typeof aiCfg==='function'&&(aiCfg().key||aiCfg().ckey)){
     try{
-      const prompt='Translate each '+(sl==='ru'?'Russian':sl==='de'?'German':'English')+' sentence/subtitle into natural Turkish. Keep the exact same array length and order. Return JSON array of strings only.\n'+JSON.stringify(clean);
+      const languages={tr:'Turkish',en:'English',de:'German',ru:'Russian'};
+      const prompt='Translate each '+(languages[sl]||'English')+' sentence/subtitle into natural '+languages[target]+'. Keep the exact same array length and order. Return JSON array of strings only.\n'+JSON.stringify(clean);
       const res=await aiJson(prompt);
       const arr=Array.isArray(res)?res:(res&&Array.isArray(res.translations)?res.translations:null);
       if(arr&&arr.length===clean.length)return arr.map(x=>String(x||'').trim());
     }catch(e){}
   }
-  // 2. Fallback: built-in toTr() translator from lingq.js
+  // 2. Fallback to the existing translator or a direct language pair.
   const out=[];
   for(const line of clean){
     let tr='';
-    if(typeof toTr==='function'){try{tr=(await toTr(line,sl))||''}catch(e){}}
+    try{if(target==='tr'&&typeof toTr==='function'){const r=await toTr(line,sl);tr=Array.isArray(r)?r[0]:r}else if(typeof getJ==='function'){const r=await getJ('https://api.mymemory.translated.net/get?q='+encodeURIComponent(line)+'&langpair='+sl+'|'+target);tr=r.responseData?.translatedText||''}}catch(e){}
     out.push(String(tr||'').trim());
   }
   return out;
@@ -140,37 +141,42 @@ async function translateBatchToTr(lines,lang){
 async function translateLesson(x,opts){
   opts=opts||{};
   if(!x)return;
+  const target=opts.target||((opts.manual&&D.vtrLang)||'tr');
+  if(!['tr','en','de','ru'].includes(target)||target===x.l)return;
   if(opts.manual&&!opts.fromToggle){D.vtr=true;x.showTr=true;save();if(typeof syncLessonTrDom==='function')syncLessonTrDom(x)}
-  if(_trActive.has(x))return;
-  _trActive.add(x);
+  let active=_trActive.get(x);if(!active){active=new Set();_trActive.set(x,active)}if(active.has(target))return;active.add(target);
   let changed=false;
   try{
-    if(opts.manual&&typeof toast==='function')toast('🇹🇷 Ders çevirileri hazırlanıyor...');
+    if(opts.manual&&typeof toast==='function')toast('Çeviriler hazırlanıyor...');
+    const nonTr=target!=='tr';if(nonTr){x.translations=x.translations||{};x.translations[target]=x.translations[target]||{cues:{},sentences:{}}}
+    if(nonTr){x.translations[target].cues=x.translations[target].cues||{};x.translations[target].sentences=x.translations[target].sentences||{}}
+    const cueStore=nonTr?x.translations[target].cues:null,sentStore=nonTr?x.translations[target].sentences:null;
+    const cueAt=i=>nonTr?cueStore[i]:x.cues[i].tr,sentAt=i=>nonTr?sentStore[i]:(x.trs||{})[i];
     // Translate timed video cues (cues[].tr)
     if(Array.isArray(x.cues)&&x.cues.length){
       const todo=[];
-      x.cues.forEach((c,i)=>{if(c&&c.t&&!c.tr)todo.push(i)});
+      x.cues.forEach((c,i)=>{if(c&&c.t&&!cueAt(i))todo.push(i)});
       for(let p=0;p<todo.length;p+=20){
         const chunk=todo.slice(p,p+20);
-        const trs=await translateBatchToTr(chunk.map(i=>x.cues[i].t),x.l);
-        chunk.forEach((idx,j)=>{if(trs[j]){x.cues[idx].tr=trs[j];changed=true}});
+        const trs=await translateBatchToTr(chunk.map(i=>x.cues[i].t),x.l,target);
+        chunk.forEach((idx,j)=>{if(trs[j]){if(nonTr)cueStore[idx]=trs[j];else x.cues[idx].tr=trs[j];changed=true}});
         if(changed){x.mt=Date.now();save();if(typeof syncLessonTrDom==='function')syncLessonTrDom(x)}
       }
     }
     // Translate text sentences (x.trs[i])
     const sents=(typeof sentsOf==='function')?sentsOf(x):String(x.t||'').split(/(?<=[.!?])\s+|\n+/).map(s=>s.trim()).filter(Boolean);
     if(sents.length){
-      if(!x.trs||typeof x.trs!=='object')x.trs={};
+      if(!nonTr&&(!x.trs||typeof x.trs!=='object'))x.trs={};
       const todo=[];
-      sents.forEach((s,i)=>{if(s&&!x.trs[i])todo.push(i)});
+      sents.forEach((s,i)=>{if(s&&!sentAt(i))todo.push(i)});
       for(let p=0;p<todo.length;p+=20){
         const chunk=todo.slice(p,p+20);
-        const trs=await translateBatchToTr(chunk.map(i=>sents[i]),x.l);
-        chunk.forEach((idx,j)=>{if(trs[j]){x.trs[idx]=trs[j];changed=true}});
+        const trs=await translateBatchToTr(chunk.map(i=>sents[i]),x.l,target);
+        chunk.forEach((idx,j)=>{if(trs[j]){if(nonTr)sentStore[idx]=trs[j];else x.trs[idx]=trs[j];changed=true}});
         if(changed){x.mt=Date.now();save();if(typeof syncLessonTrDom==='function')syncLessonTrDom(x)}
       }
     }
-    const remaining=(x.cues||[]).filter(c=>c&&c.t&&!c.tr).length+(x.cues&&x.cues.length?0:sents.filter((s,i)=>s&&!(x.trs||{})[i]).length);
+    const remaining=(x.cues||[]).filter((c,i)=>c&&c.t&&!cueAt(i)).length+(x.cues&&x.cues.length?0:sents.filter((s,i)=>s&&!sentAt(i)).length);
     if(changed){
       save();
       if(typeof cur!=='undefined'&&D.texts[cur]===x){if(typeof tab!=='undefined'&&tab==='vlesson'){if(typeof syncLessonTrDom==='function')syncLessonTrDom(x)}else if(typeof draw==='function')draw()}
@@ -180,7 +186,7 @@ async function translateLesson(x,opts){
     }
   }catch(e){
     if(opts.manual&&typeof toast==='function')toast('Çeviri alınamadı: '+(e.message||e));
-  }finally{_trActive.delete(x)}
+  }finally{active.delete(target);if(!active.size)_trActive.delete(x)}
 }
 function queueLessonTranslations(list){
   const arr=(list||[]).filter(Boolean);
