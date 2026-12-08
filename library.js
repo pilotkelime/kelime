@@ -142,8 +142,8 @@ function rdToggle(){if(rdOn){rdStop();return}if(mode==='sent'){sayS(D.rspd||1);r
 async function rdSay(){const x=D.texts[cur],sp=[...document.querySelectorAll('#txt .ss')];if(!rdOn||!x)return;if(rdJ>=sp.length){rdJ=0;rdStop();return}
  sp.forEach((e,j)=>e.classList.toggle('on',j===rdJ));sp[rdJ].scrollIntoView({block:mode==='scroll'?'start':'center',behavior:'smooth'});
  if(typeof ttsEnabled==='function'&&ttsEnabled()){
-  const j=rdJ;try{await ttsPlay(sp[j].textContent,x.l,D.rspd||1);if(rdOn&&rdJ===j){rdJ++;rdSay()}return}
-  catch(e){if(!rdOn||rdJ!==j)return;toast('Bulut sesi alınamadı; telefon sesi kullanılıyor.')}}
+  const j=rdJ,play=ttsPlay(sp[j].textContent,x.l,D.rspd||1),epoch=ttsEpoch;try{await play;if(rdOn&&rdJ===j&&ttsEpoch===epoch){rdJ++;rdSay()}return}
+  catch(e){if(!rdOn||rdJ!==j||ttsEpoch!==epoch)return;toast('Bulut sesi alınamadı; telefon sesi kullanılıyor.')}}
  try{const u=new SpeechSynthesisUtterance(sp[rdJ].textContent);u.lang=x.l==='de'?'de-DE':x.l==='ru'?'ru-RU':'en-US';u.rate=D.rspd||1;if(typeof pickVoice==='function'){const v=pickVoice(u.lang);if(v){u.voice=v;u.lang=v.lang||u.lang}}u.onend=()=>{if(!rdOn)return;rdJ++;rdSay()};speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){rdStop()}}
 function rdSkip(d){if(mode==='sent'){sGo(d);return}const n=document.querySelectorAll('#txt .ss').length;rdJ=Math.max(0,Math.min(n-1,rdJ+d));if(rdOn){try{speechSynthesis.cancel()}catch(e){}if(typeof ttsStop==='function')ttsStop();setTimeout(rdSay,80)}else document.querySelectorAll('#txt .ss').forEach((e,j)=>e.classList.toggle('on',j===rdJ))}
 function rdSpeed(){const L=[1,0.75,0.5,1.25,1.5],i=L.indexOf(D.rspd||1);D.rspd=L[(i+1)%L.length];save();const b=$('#rdspd');if(b)b.textContent=D.rspd+'x'}
