@@ -1,0 +1,290 @@
+name: Apply Lexora Gemini Lesson Integration
+on:
+  push:
+    branches:
+      - gemini/lexora-ai-lesson-bridge
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Add Gemini/Claude fallback + free Gemini chat bridge to AI lesson generator
+        run: |
+          if [ ! -f .github/workflows/apply-ai-lesson-bridge.yml ]; then
+            exit 0
+          fi
+          git config user.name "pilotkelime"
+          git config user.email "pilotkelime@users.noreply.github.com"
+
+          NEXT_V=$(python3 - << 'PYEOF'
+          import re
+
+          # 1. Auto-bump APPV in index.html
+          with open("index.html", "r", encoding="utf-8") as f:
+              idx = f.read()
+          m = re.search(r'const APPV=(\d+);', idx)
+          assert m, "APPV not found"
+          cur_v = int(m.group(1))
+          next_v = cur_v + 1
+          idx_new = re.sub(r'const APPV=\d+;', f'const APPV={next_v};', idx, count=1)
+          assert len(idx_new) >= len(idx), "index.html shrank!"
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(idx_new)
+
+          # 2. Auto-bump sw.js cache
+          with open("sw.js", "r", encoding="utf-8") as f:
+              sw = f.read()
+          sw_new, n = re.subn(r"const C='kelime-v\d+'", f"const C='kelime-v{next_v}'", sw, count=1)
+          assert n == 1, "sw.js version not found"
+          with open("sw.js", "w", encoding="utf-8") as f:
+              f.write(sw_new)
+
+          # 3. Upgrade AI Lesson Generator inside home.js with:
+          #    - Shared prompt builder lxBuildAiLessonPrompt()
+          #    - Automatic Gemini <-> Claude fallback in lxGenAiLesson()
+          #    - Free Gemini/Claude chat bridge: lxCopyAiLessonPrompt() + lxApplyAiLessonJson()
+          #    - Robust JSON extraction (handles markdown fences & chatter)
+          with open("home.js", "r", encoding="utf-8") as f:
+              home = f.read()
+
+          old_gen_start = home.find("  window.lxGenAiLesson = async function lxGenAiLesson()")
+          old_enh_start = home.find("  window.lxEnhanceAdd = function lxEnhanceAdd()")
+          assert old_gen_start != -1 and old_enh_start != -1 and old_gen_start < old_enh_start, "lxGenAiLesson block not found in home.js"
+
+          new_gen_block = r"""  function lxBuildAiLessonPrompt(topic) {
+    const l = curLang();
+    const langName = l === 'de' ? 'German' : l === 'ru' ? 'Russian' : 'English';
+    const targetWords = aiLen === 'short' ? '110-140' : aiLen === 'long' ? '300-360' : '190-240';
+    return (
+      'Write an engaging, natural ' + langName + ' reading lesson at CEFR ' + aiLevel +
+      ' level about: "' + topic + '". Target length: ' + targetWords + ' words.\n' +
+      'Return ONLY valid JSON (no markdown, no explanation) in this exact format:\n' +
+      '{"title":"Short lesson title in ' + langName + '","sentences":[{"text":"Sentence 1 in ' + langName + '","tr":"Natural Turkish translation 1"}]}'
+    );
+  }
+
+  function lxParseLessonJson(raw) {
+    let s = String(raw || '').trim();
+    s = s.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+    const a = s.indexOf('{');
+    const b = s.lastIndexOf('}');
+    if (a !== -1 && b > a) s = s.slice(a, b + 1);
+    return JSON.parse(s);
+  }
+
+  function lxSaveAndOpenAiLesson(res, topic) {
+    const sents = res && Array.isArray(res.sentences) ? res.sentences.filter((s) => s && s.text) : [];
+    if (!sents.length) throw new Error('Geçerli cümle listesi bulunamadı.');
+    const l = curLang();
+    const text = sents.map((s) => String(s.text).trim()).join(' ');
+    const trs = {};
+    sents.forEach((s, i) => { if (s.tr) trs[i] = String(s.tr).trim(); });
+    const lesson = {
+      id: typeof uid === 'function' ? uid('t') : 't_' + Date.now(),
+      l,
+      n: (res.title && String(res.title).trim()) || (topic + ' (' + aiLevel + ')'),
+      t: text,
+      trs,
+      src: 'ai'
+    };
+    D.texts.push(lesson);
+    if (typeof setLast === 'function') setLast(l);
+    D.vtr = true;
+    if (typeof save === 'function') save();
+    if (typeof queueLessonCovers === 'function') queueLessonCovers([lesson]);
+    if (typeof toast === 'function') toast('✨ Ders Türkçe çevirileriyle hazır!');
+    if (typeof openL === 'function') openL(D.texts.length - 1);
+  }
+
+  async function lxCallAiJsonWithFallback(prompt) {
+    const cfg = typeof aiCfg === 'function' ? aiCfg() : {};
+    const primary = typeof aiProv === 'function' ? aiProv() : (cfg.ckey ? 'claude' : 'gemini');
+    const order = primary === 'claude' ? ['claude', 'gemini'] : ['gemini', 'claude'];
+    let lastErr = null;
+    for (const pv of order) {
+      if (pv === 'claude' && !cfg.ckey) continue;
+      if (pv === 'gemini' && !cfg.key) continue;
+      const prevProv = cfg.prov;
+      try {
+        if (typeof aiSave === 'function') {
+          const tmp = Object.assign({}, cfg, { prov: pv });
+          aiSave(tmp);
+        }
+        const res = await aiJson(prompt);
+        return res;
+      } catch (e) {
+        lastErr = e;
+      } finally {
+        if (typeof aiSave === 'function') {
+          const restore = Object.assign({}, aiCfg(), { prov: prevProv });
+          aiSave(restore);
+        }
+      }
+    }
+    throw lastErr || new Error('API anahtarı bulunamadı.');
+  }
+
+  window.lxGenAiLesson = async function lxGenAiLesson() {
+    const topicEl = document.getElementById('lxAiTopic');
+    const btn = document.getElementById('lxAiGo');
+    const st = document.getElementById('lxAiStatus');
+    const topic = (topicEl && topicEl.value.trim()) || '';
+    if (!topic) {
+      if (typeof toast === 'function') toast('Önce bir konu yaz (ör. Havalimanında pasaport kontrolü).');
+      if (topicEl) topicEl.focus();
+      return;
+    }
+    if (typeof aiJson !== 'function' || typeof aiCfg !== 'function' || !(aiCfg().key || aiCfg().ckey)) {
+      if (st) st.innerHTML = '⚠️ API anahtarı yok. Aşağıdaki <b>📋 Gemini / Claude için kopyala</b> ile ücretsiz olarak da oluşturabilirsin.';
+      return;
+    }
+    const l = curLang();
+    const langName = l === 'de' ? 'Almanca' : l === 'ru' ? 'Rusça' : 'İngilizce';
+    if (btn) btn.disabled = true;
+    if (st) st.textContent = '✨ ' + langName + ' (' + aiLevel + ') dersi ve Türkçe çevirileri hazırlanıyor...';
+    try {
+      const prompt = lxBuildAiLessonPrompt(topic);
+      const res = await lxCallAiJsonWithFallback(prompt);
+      lxSaveAndOpenAiLesson(res, topic);
+    } catch (e) {
+      const msg = String((e && e.message) || e || '');
+      const isCredit = /credit|quota|billing|prepay|limit/i.test(msg);
+      if (st) {
+        st.innerHTML = (isCredit
+          ? '⚠️ <b>API kredisi/kotası dolu.</b> Hiç kredi harcamadan aşağıdaki <b>📋 Gemini / Claude için kopyala</b> düğmesiyle dersi anında üretebilirsin.'
+          : '⚠️ Ders oluşturulamadı: ' + lxEsc(msg)) +
+          ' <button type="button" class="lx-inline-link" onclick="go(\'settings\')">⚙️ API Ayarları</button>';
+      }
+      const det = document.getElementById('lxAiBridgeDet');
+      if (det) det.open = true;
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  window.lxCopyAiLessonPrompt = async function lxCopyAiLessonPrompt() {
+    const topicEl = document.getElementById('lxAiTopic');
+    const st = document.getElementById('lxAiStatus');
+    const topic = (topicEl && topicEl.value.trim()) || '';
+    if (!topic) {
+      if (typeof toast === 'function') toast('Önce bir konu yaz.');
+      if (topicEl) topicEl.focus();
+      return;
+    }
+    const prompt = lxBuildAiLessonPrompt(topic);
+    const det = document.getElementById('lxAiBridgeDet');
+    if (det) det.open = true;
+    try {
+      await navigator.clipboard.writeText(prompt);
+      if (typeof toast === 'function') toast('📋 Kopyalandı! Gemini veya Claude sohbetine yapıştır, cevabı aşağıya yapıştır.');
+      if (st) st.textContent = '✅ Komut kopyalandı. Gemini/Claude cevabını aşağıdaki kutuya yapıştırıp "Cevaptan dersi oluştur"a bas.';
+    } catch (_) {
+      const ta = document.getElementById('lxAiJson');
+      if (ta) { ta.value = prompt; ta.select(); }
+      if (typeof toast === 'function') toast('Kutudaki komutu kopyalayıp Gemini/Claude\'a yapıştır.');
+    }
+  };
+
+  window.lxApplyAiLessonJson = function lxApplyAiLessonJson() {
+    const ta = document.getElementById('lxAiJson');
+    const st = document.getElementById('lxAiStatus');
+    const topicEl = document.getElementById('lxAiTopic');
+    const raw = (ta && ta.value.trim()) || '';
+    if (!raw) {
+      if (typeof toast === 'function') toast('Önce Gemini/Claude\'dan gelen cevabı kutuya yapıştır.');
+      if (ta) ta.focus();
+      return;
+    }
+    try {
+      const res = lxParseLessonJson(raw);
+      lxSaveAndOpenAiLesson(res, (topicEl && topicEl.value.trim()) || 'AI Dersi');
+      if (ta) ta.value = '';
+    } catch (e) {
+      if (st) st.textContent = '⚠️ Cevap okunamadı: JSON formatının tamamını yapıştırdığından emin ol (' + (e.message || e) + ')';
+    }
+  };
+
+"""
+
+          home = home[:old_gen_start] + new_gen_block + home[old_enh_start:]
+
+          # Add the free Gemini/Claude chat bridge UI inside aiCard.innerHTML
+          old_card_end = "'<div id=\"lxAiStatus\" class=\"lx-bak-msg\" role=\"status\" aria-live=\"polite\"></div>';"
+          new_card_end = (
+            "'<div id=\"lxAiStatus\" class=\"lx-bak-msg\" role=\"status\" aria-live=\"polite\"></div>' +\n"
+            "      '<details id=\"lxAiBridgeDet\" class=\"lx-ai-bridge\"><summary>💬 Ücretsiz Gemini / Claude sohbetiyle üret (kredisiz)</summary>' +\n"
+            "      '<small class=\"lx-add-desc\">API kredin yoksa: 1) Komutu kopyala → 2) Gemini/Claude uygulamasına yapıştır → 3) Gelen cevabı buraya yapıştırıp dersi aç.</small>' +\n"
+            "      '<button type=\"button\" class=\"lx-btn lx-btn-secondary\" onclick=\"lxCopyAiLessonPrompt()\">📋 Gemini / Claude için kopyala</button>' +\n"
+            "      '<textarea id=\"lxAiJson\" rows=\"3\" placeholder=\"Gemini veya Claude cevabını (JSON) buraya yapıştır...\"></textarea>' +\n"
+            "      '<button type=\"button\" class=\"lx-btn lx-btn-primary\" onclick=\"lxApplyAiLessonJson()\">📥 Cevaptan dersi oluştur ve aç</button>' +\n"
+            "      '</details>';"
+          )
+          assert old_card_end in home, "lxAiStatus end line not found in home.js"
+          home = home.replace(old_card_end, new_card_end, 1)
+
+          with open("home.js", "w", encoding="utf-8") as f:
+              f.write(home)
+
+          # 4. Style .lx-ai-bridge and .lx-inline-link in lexora-theme.css
+          with open("lexora-theme.css", "r", encoding="utf-8") as f:
+              css = f.read()
+          bridge_css = """
+          .lx-ai-bridge {
+            border-top: 1px dashed var(--line);
+            padding-top: 10px;
+            margin-top: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+          }
+          .lx-ai-bridge summary {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--ac);
+            cursor: pointer;
+            list-style: none;
+            min-height: 34px;
+            display: flex;
+            align-items: center;
+          }
+          .lx-ai-bridge summary::-webkit-details-marker { display: none; }
+          .lx-inline-link {
+            border: 0;
+            background: transparent;
+            color: var(--ac);
+            font-weight: 700;
+            text-decoration: underline;
+            padding: 2px 4px;
+            min-height: 0;
+            cursor: pointer;
+          }
+          """
+          if ".lx-ai-bridge {" not in css:
+              css = css.rstrip() + "\n" + "\n".join(line[10:] if line.startswith("          ") else line for line in bridge_css.splitlines()) + "\n"
+              assert css.count("{") == css.count("}"), "CSS brace mismatch!"
+              with open("lexora-theme.css", "w", encoding="utf-8") as f:
+                  f.write(css)
+
+          # 5. Update agent-notes/gemini.md
+          with open("agent-notes/gemini.md", "r", encoding="utf-8") as f:
+              gm = f.read()
+          entry = f"- v{next_v}: Upgraded AI lesson generator in `home.js` with automatic Gemini ↔ Claude API fallback (`lxCallAiJsonWithFallback`), clearer quota/credit error messaging with a 1-tap `⚙️ API Ayarları` shortcut, and a zero-cost Gemini/Claude chat copy-paste bridge (`lxCopyAiLessonPrompt` + `lxApplyAiLessonJson`).\n"
+          gm = gm.replace("## Last releases\n\n", f"## Last releases\n\n{entry}", 1)
+          gm = re.sub(r'## Currently working on\n\n- .*', f'## Currently working on\n\n- (nothing claimed — v{next_v} Gemini/Claude lesson generator fallback & free chat bridge ready for PR)', gm, count=1)
+          with open("agent-notes/gemini.md", "w", encoding="utf-8") as f:
+              f.write(gm)
+
+          print(next_v)
+          PYEOF
+          )
+
+          echo "Auto-bumped to v${NEXT_V}"
+          node --check sw.js home.js importer.js library.js ai.js
+          git rm -f .github/workflows/apply-ai-lesson-bridge.yml
+          git add index.html sw.js home.js lexora-theme.css agent-notes/gemini.md
+          git commit -m "feat: v${NEXT_V} add Gemini/Claude fallback & free Gemini chat bridge to AI lesson generator"
+          git push origin gemini/lexora-ai-lesson-bridge
