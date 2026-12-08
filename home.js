@@ -12,11 +12,54 @@
   }
 
   function lxGreeting() {
-    const h = new Date().getHours();
-    if (h < 12) return 'Günaydın, Hanifi!';
-    if (h < 18) return 'İyi günler, Hanifi!';
-    return 'İyi akşamlar, Hanifi!';
+  const h = new Date().getHours();
+  const dayNum = Math.floor(Date.now() / 86400000);
+  let msgs;
+  if (h < 5) {
+    msgs = [
+      '🦉 Gece kuşu mesaisi — sessizlikte kelimeler daha iyi oturur',
+      '🌙 Herkes uyurken kelime avı — gece kuşuna saygı!',
+      '✨ Saat geç ama hafıza taze, birkaç kelime daha kapalım'
+    ];
+  } else if (h < 8) {
+    msgs = [
+      '🌅 Erken kalkan kelime alır — günaydın!',
+      '☕ Güneşten önce uyanmışsın, zihin jilet gibi!',
+      '🌄 Sabahın ilk ışıklarıyla birkaç kelime iyi gider'
+    ];
+  } else if (h < 12) {
+    msgs = [
+      '☀️ Günaydın! Kahve soğumadan birkaç kelime kapalım',
+      '☀️ Günaydın — güne taze bir kelimeyle başla',
+      '⚡ Sabah enerjisi yerindeyken seri büyüsün!'
+    ];
+  } else if (h < 15) {
+    msgs = [
+      '🍽️ Öğle molasına 3 dakikalık kelime arası',
+      '🌤️ Gün ortası zihin molası — birkaç tekrar iyi gelir',
+      '⚡ Öğle arası şarjı: kısa bir kelime turu!'
+    ];
+  } else if (h < 18) {
+    msgs = [
+      '☕ İkindi rehavetini birkaç kelimeyle dağıtalım',
+      '🔋 Öğleden sonra pil tazeleme vakti — haydi devam!',
+      '🌤️ Günün ikinci yarısında tempo düşmesin'
+    ];
+  } else if (h < 21) {
+    msgs = [
+      '🌆 İyi akşamlar! Günün yorgunluğunu birkaç kelimeyle at',
+      '✨ Akşam serinliğinde kısa bir tekrar iyi gider',
+      '🌇 Gün biterken hedefi tamamlamaya az kaldı'
+    ];
+  } else {
+    msgs = [
+      '🌙 Gece kuşu modu açıldı — uyumadan son bir tur!',
+      '🦉 Yatmadan önce 5 dakika: uyurken beyin pekiştirsin',
+      '🌌 Günün son kelimeleri en kalıcı olanlardır'
+    ];
   }
+  return msgs[(dayNum + h) % msgs.length];
+}
 
   function lxCalendarDay() {
     const d = new Date();
@@ -185,8 +228,8 @@
               <div class="lx-sub">Öğren. Hatırla. Ustalaş.</div>
             </div>
             <div class="lx-header-right">
-              <div class="lx-greet-window" aria-label="${lxEsc(lxGreeting())}">
-                <div class="lx-greet-track"><span>${lxEsc(lxGreeting())}</span></div>
+              <div class="lx-greet-window" aria-label="${lxEsc(greet)}">
+                <div class="lx-greet-track"><span>${lxEsc(greet)}</span></div>
               </div>
               <div class="lx-top-actions">
                 <details class="lx-language">
