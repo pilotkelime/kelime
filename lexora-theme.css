@@ -1550,3 +1550,48 @@ body.study-card-mode #p .study-card-actions{flex:0 0 auto;display:grid;grid-temp
 body.study-card-mode #p .study-card-actions button{min-width:0;min-height:52px;padding:7px 4px;font-size:14px;font-weight:650}
 body.study-card-mode #p .study-card-actions .star{position:static;font-size:25px}
 @media(max-width:360px){#v .study-modes button{font-size:11px}body.study-card-mode #p .study-card-actions{grid-template-columns:minmax(0,1fr) 42px 42px minmax(0,1fr)}}
+
+/* v219: clear study entry and compact, always visible study navigation. */
+#v .rev-landing{max-width:760px;margin:0 auto;padding:4px 0 22px}
+#v .rev-intro{padding:24px 22px 18px;border:1px solid color-mix(in srgb,var(--ac) 25%,var(--line));border-radius:24px;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 13%,var(--card)),var(--card) 72%);box-shadow:var(--shadow)}
+#v .rev-eyebrow,#v .rev-section-title small{font-size:11px;font-weight:800;letter-spacing:.11em;color:var(--ac)}
+#v .rev-intro h2{margin:7px 0 5px;font-size:clamp(27px,6vw,36px);color:var(--ink)}
+#v .rev-intro p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+#v .rev-daily{display:flex;flex-wrap:wrap;gap:7px;margin-top:17px}
+#v .rev-daily span{padding:7px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);font-size:12px}
+#v .rev-daily strong{color:var(--ink);font-size:14px}
+#v .rev-section-title{display:flex;align-items:end;justify-content:space-between;gap:8px;margin:24px 3px 9px}
+#v .rev-section-title h3{margin:2px 0 0;font-size:20px;color:var(--ink)}
+#v .rev-section-title>span{font-size:12px;color:var(--muted);text-align:right}
+#v .rev-landing .decks{display:grid;gap:10px}
+#v .rev-landing .deckrow{gap:7px;min-width:0;padding:7px;border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:var(--shadow)}
+#v .rev-landing .deckrow .deck{min-width:0;min-height:64px;margin:0;border:0;box-shadow:none;background:transparent;padding:8px 5px}
+#v .rev-landing .deckrow .deck>span{min-width:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v .rev-landing .deck-hint{display:block;margin-top:2px;font-size:11px;font-weight:500;color:var(--muted)}
+#v .rev-landing .deckrow .deck>b{font-size:16px;line-height:1.1;text-align:center;min-width:34px}
+#v .rev-landing .deckrow .deck b small{font-size:10px;margin-top:4px}
+#v .rev-landing .deckrow .st{min-width:70px;min-height:68px;margin:0;border:0;border-radius:15px;background:color-mix(in srgb,var(--ac) 12%,var(--card));color:var(--ac);box-shadow:none}
+#v .rev-landing .deckrow .st svg{width:26px;height:26px}
+#v .rev-landing .deckrow .st small{font-size:12px}
+#v .rev-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}
+#v .rev-tools button{min-width:0;min-height:48px;padding:8px 5px;font-size:12px;font-weight:650}
+#v .rev-landing>details{margin-top:12px}
+#v .study-head{padding:calc(8px + env(safe-area-inset-top)) 12px 8px;gap:9px;background:var(--card)}
+#v .study-head .study-back{width:44px;padding:0;font-size:22px;border:0;background:transparent}
+#v .study-title-icon{display:flex;align-items:center;justify-content:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:color-mix(in srgb,var(--ac) 13%,var(--card));color:var(--ac)}
+#v .study-title-icon svg{width:24px;height:24px}
+#v .study-head .study-sound{display:flex;align-items:center;justify-content:center;gap:4px;min-width:74px;min-height:44px;padding:0 7px;border-radius:13px;color:var(--muted);font-size:11px;font-weight:700}
+#v .study-head .study-sound.on{color:var(--ac);background:color-mix(in srgb,var(--ac) 11%,var(--card));border-color:color-mix(in srgb,var(--ac) 35%,var(--line))}
+#v .study-sound svg{width:19px;height:19px;flex:0 0 19px}
+#v .study-modes{gap:6px;padding:9px 10px 10px;border-bottom:1px solid var(--line)}
+#v .study-modes button{min-height:46px;border-radius:12px;background:transparent;border-color:transparent;color:var(--muted);font-size:13px}
+#v .study-modes button.on{background:color-mix(in srgb,var(--ac) 12%,var(--card));border-color:color-mix(in srgb,var(--ac) 32%,var(--line));color:var(--ac);box-shadow:none}
+body.study-focus #sob{max-height:46dvh;overflow-y:auto;scrollbar-width:thin}
+#v .sob .so-audio{display:flex;align-items:center;gap:10px;min-height:56px;margin:10px 0 2px;padding:7px 10px;border:1px solid var(--line);border-radius:13px;cursor:pointer}
+#v .sob .so-audio input{width:21px;height:21px;margin:0;flex:0 0 auto;accent-color:var(--ac)}
+#v .sob .so-audio>span:nth-child(2){display:flex;color:var(--ac)}
+#v .sob .so-audio svg{width:23px;height:23px}
+#v .sob .so-audio b,#v .sob .so-audio small{display:block}
+#v .sob .so-audio b{font-size:13px;color:var(--ink)}
+#v .sob .so-audio small{font-size:11px;color:var(--muted);line-height:1.3}
+@media(max-width:390px){#v .rev-landing .deckrow .deck{gap:3px}#v .rev-landing .deckrow .deck>b{min-width:29px;font-size:14px}#v .rev-landing .deckrow .st{min-width:62px}#v .study-modes button{font-size:12px}}
