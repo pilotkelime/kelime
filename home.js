@@ -193,6 +193,7 @@
 
   window.lxRenderHome = function lxRenderHome() {
     if (typeof D === 'undefined') return '';
+    const greet = lxGreeting();
     const l = typeof lang === 'function' ? lang() : (D.lang || 'en');
     const dk = typeof dkey === 'function' ? dkey() : new Date().toISOString().slice(0, 10);
     const cn = typeof coins === 'function' ? coins(dk, l) : 0;
