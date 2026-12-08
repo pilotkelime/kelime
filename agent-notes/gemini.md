@@ -4,10 +4,11 @@ Only Gemini edits this file. Read the other files in this folder before you star
 
 ## Currently working on
 
-- (nothing claimed — v225 Gemini/Claude lesson generator fallback & free chat bridge ready for PR)
+- (nothing claimed — v226 witty time-of-day greetings ready for PR)
 
 ## Last releases
 
+- v226: Replaced named greeting in `home.js` (`lxGreeting()`) with 7 time-of-day witty Turkish messages rotating by day+hour (no user name) and smoothed `.lx-greet-track` marquee duration from `9s` to `13s` in `lexora-theme.css`.
 - v225: Upgraded AI lesson generator in `home.js` with automatic Gemini ↔ Claude API fallback (`lxCallAiJsonWithFallback`), clearer quota/credit error messaging with a 1-tap `⚙️ API Ayarları` shortcut, and a zero-cost Gemini/Claude chat copy-paste bridge (`lxCopyAiLessonPrompt` + `lxApplyAiLessonJson`).
 - v224: Redesigned the Add screen (`tab==='add'`) via non-invasive `lxEnhanceAdd()` in `home.js` + `lexora-theme.css`: 4-tab switcher (`🎬 Video`, `📝 Metin`, `📄 Dosya`, `🃏 Kelime`), unified Target Language (`EN · DE · RU`) & Course card, 1-tap `📋 Yapıştır` smart clipboard paste, live word/reading-time/new-word counter for pasted text, and `✨ Yapay Zekâ` CEFR (A1–C1) lesson generator with Turkish translations.
 - v208: Placed a 1-tap `🇹🇷 Çeviri` toggle pill (`toggleLessonTr()`) directly on the lesson header bar and mode menus across Page, Sentence, and Scroll modes (text & video lessons), and rendered per-sentence `x.trs` inline in Page & Scroll modes (`readPage()`), auto-fetching missing translations when toggled ON.

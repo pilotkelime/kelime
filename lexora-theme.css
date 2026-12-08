@@ -1205,7 +1205,7 @@ body {
 .lx-header-row .lx-brand-stack .lx-sub{width:100%;margin:0;text-align:center;font-size:10px;line-height:1.12;white-space:normal;word-break:normal}
 .lx-header-right{display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:0}
 .lx-greet-window{width:100%;min-width:0;overflow:hidden;white-space:nowrap;color:var(--ink)}
-.lx-greet-track{display:flex;width:max-content;animation:lx-greet-scroll 9s linear infinite}
+.lx-greet-track{display:flex;width:max-content;animation:lx-greet-scroll 13s linear infinite}
 .lx-greet-track span{flex:none;white-space:nowrap;font-size:clamp(18px,4.7vw,22px);font-weight:750;line-height:1.2}
 @keyframes lx-greet-scroll{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
 .lx-greet-window:hover .lx-greet-track{animation-play-state:paused}
