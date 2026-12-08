@@ -7,6 +7,7 @@ Only ChatGPT/Codex edits this file. Read the other files in this folder before y
 
 
 ## Last releases
+- v218: Inline outlined audio controls after card sentences, words, and each meaning; removed bottom sound pills. Screen-off sequential playback remains a later request. No data migration.
 - v217: Configurable Learn question type/count, focused study screen, and bottom card actions with responsive images.
 - v216: Learn mode no longer scans all words for each of 14k cards; Kart images use more of the phone screen without changing Anki review cards.
 - v215: Study controls use native selects, choices update the card without resetting the learning round, and pictures fill the available card width.
