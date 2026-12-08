@@ -17,7 +17,7 @@ assert.equal(vm.runInContext('q.round.length',ctx),5);assert.match(p.innerHTML,/
 vm.runInContext('D.ls[lsId()].lv[q.cur]=1;q=null;learnPlay(p,all)',ctx);
 assert.match(p.innerHTML,/id="la"/,'mixed mode switches to writing after a selected answer');
 vm.runInContext(fs.readFileSync('study.js','utf8'),ctx);
-const bar=vm.runInContext('soBar(all)',ctx);
+const bar=vm.runInContext('soBar(all,true)',ctx);
 assert.match(bar,/Öğren soru türü/);assert.match(bar,/Turda soru sayısı/);
 const html=fs.readFileSync('index.html','utf8'),css=fs.readFileSync('lexora-theme.css','utf8');
 assert.match(html,/class="study-head"/);assert.match(html,/class="study-card-actions"/);

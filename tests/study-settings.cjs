@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const D={so:{ans:'term',lang:'tr',img:true,pic:true,star:false},words:{}};
 let saves=0,plays=0,draws=0;
-const ctx={D,mode:'learn',q:{learn:true,queue:['en:guard'],cur:'en:guard',opts:['old'],ok:2,bad:1},onlyKeys:new Set(['en:guard']),learnType:()=> 'both',learnCount:()=>7,save(){saves++},play(){plays++},draw(){draws++}};
+const ctx={D,tab:'lesson',mode:'learn',q:{learn:true,queue:['en:guard'],cur:'en:guard',opts:['old'],ok:2,bad:1},onlyKeys:new Set(['en:guard']),learnType:()=> 'both',learnCount:()=>7,save(){saves++},play(){plays++},draw(){draws++}};
 vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'../study.js'),'utf8'),ctx);
 const round=ctx.q;vm.runInContext("soChanged('ans')",ctx);
 assert.equal(ctx.q,round);assert.equal(ctx.q.cur,'en:guard');assert.equal(ctx.q.opts,null);
