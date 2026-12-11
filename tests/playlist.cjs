@@ -1,6 +1,6 @@
 // Playlist: ekleme, sıralı oynatma (sahte YouTube oynatıcı), mini/tam görünüm
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
-(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
 const p=await (await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'})).newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
 await p.addInitScript(()=>{window.__yt=[];window.YT={Player:function(id,o){this.o=o;this.s=-1;window.__yt.push(this);this.loadVideoById=a=>{this.vid=a.videoId;this.s=1;o.events.onStateChange({data:1})};this.pauseVideo=()=>{this.s=2;o.events.onStateChange({data:2})};this.playVideo=()=>{this.s=1;o.events.onStateChange({data:1})};this.seekTo=()=>{};this.getCurrentTime=()=>5;this.getDuration=()=>100;this.setPlaybackRate=()=>{};setTimeout(()=>o.events.onReady(),20)}}});
 await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(1200);
@@ -16,4 +16,12 @@ await p.evaluate(()=>goHome());await p.waitForTimeout(400);
 const m=await p.evaluate(()=>document.getElementById('plhost').className);assert(/mini/.test(m),m);await p.screenshot({path:'/tmp/t/pl_mini.png'});
 await p.evaluate(()=>{D.curCourse='cv';tab='course';draw()});await p.waitForTimeout(400);
 assert(await p.evaluate(()=>!!document.querySelector('.lx-plbtn')&&!!document.querySelector('.lx-pl-addall')));
+
+// Ekran kapalı mod: sahte Gemini ses yanıtı
+await p.evaluate(()=>{plStop();D.playlist.eng='tts';localStorage.setItem('kelime-ai',JSON.stringify({key:'k',tts:'gemini-x-tts'}));D.texts[0].t='Hello there. This is a test lesson with enough text to read aloud.';const pcm=new Int16Array(12000);let s='';const u=new Uint8Array(pcm.buffer);for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);window.__tts=0;window.fetch=async()=>{window.__tts++;return{ok:true,json:async()=>({candidates:[{content:{parts:[{inlineData:{mimeType:'audio/L16;codec=pcm;rate=24000',data:btoa(s)}}]}}]})}};D.playlist.i=0;D.playlist.ids=D.texts.map(t=>t.id);plPlay(0)});
+await p.waitForTimeout(1500);
+const tt=await p.evaluate(()=>({n:window.__tts,dbg:__plDebug(),cls:document.getElementById('plhost').className,src:/^blob:/.test((document.querySelector('audio')||{}).src||'x')}));
+assert(tt.n>=1&&tt.dbg.T&&/tts/.test(tt.cls),JSON.stringify(tt));
+await p.evaluate(()=>plRowMenu(0));assert(await p.evaluate(()=>!!document.querySelector('#plsh .plsheet')));
+console.log('TTS',JSON.stringify(tt));
 console.log('OK',a,c,m,er.filter(e=>!/serviceWorker/.test(e)));await b.close()})().catch(e=>{console.error(e);process.exit(1)});

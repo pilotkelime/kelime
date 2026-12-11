@@ -2104,3 +2104,33 @@ body.rdpagemode .pgnav{flex:0 0 auto;margin:4px 0}
 body.rdpagemode .vfin{flex:0 0 auto;margin:2px 0 4px;min-height:52px}
 body.rdpagemode #pm{display:none}
 body.rdpagemode #v #txt{position:relative}
+
+/* v244: sayfa çevirme düğmesi son sayfada "Bitir ✓", geri al bildirimi */
+.pgnav button.pgdone{width:auto;min-width:92px;padding:0 18px;border-radius:24px;font-weight:800;font-size:15px;background:var(--accent,#14b8a6);color:#04211d;border:0}
+.toast.undo{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px}
+.toast.undo button{min-height:36px;padding:0 14px;border:0;border-radius:16px;background:#ffffff26;color:#fff;font-weight:700}
+.toast.upd{cursor:pointer}
+
+/* v244: Playlist — LingQ tarzı satırlar, ekran kapalı mod, seçenek sheet'i */
+.plnm b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+.plrow{min-height:64px}
+.plbtns button{min-width:44px}
+#plhost .plb{flex-wrap:wrap}
+#plhost .plb2{margin-top:6px}
+#plhost .plb2 .plpill{min-height:40px;font-size:.8rem;padding:0 10px}
+#plhost .plcov{display:none;width:100%;height:100%;background:#000 center/cover no-repeat}
+#plhost.tts .plv #plyt{display:none}
+#plhost.tts .plcov{display:block}
+#plhost.mini .plb2{display:none}
+#plhost.mini .plb{flex-wrap:nowrap}
+#plhost.mini .pl5{display:inline-flex}
+#plhost .plmore{margin-left:auto}
+#plhost .plmore+.plx{margin-left:0}
+#plhost.mini .plmore,#plhost.mini .plb:not(.plb2) button:first-child{display:none!important}
+#plhost.mini .plx{margin-left:auto}
+.plspin{width:20px;height:20px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;animation:plsp .8s linear infinite}
+@keyframes plsp{to{transform:rotate(360deg)}}
+.plsheet{display:flex;flex-direction:column;gap:2px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.plsheet button{min-height:52px;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font-size:1rem;padding:0 8px}
+.plsh-h{display:flex;flex-direction:column;padding:6px 8px 12px}.plsh-h small{color:var(--muted)}
+.plsh-n{color:var(--muted);padding:10px 8px}
