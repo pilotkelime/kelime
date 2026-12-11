@@ -2139,3 +2139,17 @@ body.rdpagemode #v #txt{position:relative}
 .plytpage{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin:6px 0 10px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--soft,var(--card));color:var(--ink);font-weight:800;white-space:nowrap;overflow:hidden}
 .plytpage small{color:var(--muted);font-weight:600;overflow:hidden;text-overflow:ellipsis}
 #plhost.full .plv{max-height:26vh}
+
+/* v250: Eşleştir — resim üstünde kelime, ayrı zeminler, tam ekran */
+body.study-match-mode #p .mt{position:relative}
+body.study-match-mode #p .mt.kw{background:color-mix(in srgb,var(--ac) 18%,var(--card));border-color:color-mix(in srgb,var(--ac) 55%,var(--line))}
+body.study-match-mode #p .mt.km{background:color-mix(in srgb,var(--ac2,#d3af70) 20%,var(--card));border-color:color-mix(in srgb,var(--ac2,#d3af70) 60%,var(--line))}
+body.study-match-mode #p .mt.sel{background:color-mix(in srgb,var(--ac) 38%,var(--card));border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+body.study-match-mode #p .mt.wrong{background:#e5484d33;border-color:#e5484d}
+body.study-match-mode #p .mcap{position:absolute;left:3px;right:3px;bottom:3px;padding:22px 6px 7px;border-radius:0 0 12px 12px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff;font-weight:800;font-size:clamp(14px,4.2vw,20px);line-height:1.15;text-align:center;text-shadow:0 1px 3px #000;pointer-events:none;overflow-wrap:anywhere}
+body.study-match-mode #p .mfs{margin-left:auto;flex:0 0 auto;min-width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;font-weight:700}
+body.study-match-mode #p .mhead{display:flex;align-items:center;gap:10px}
+body.match-full #p:has(.mgrid){position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);padding:calc(6px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}
+body.match-full #p .mgrid{flex:1 1 0;min-height:0;grid-template-rows:repeat(4,minmax(0,1fr));gap:8px}
+body.match-full #p .mt{min-height:0;font-size:clamp(17px,5vw,26px)}
+body.match-full #p .mcap{font-size:clamp(16px,4.8vw,24px)}

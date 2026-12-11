@@ -46,6 +46,7 @@
       try {
         document.body.classList.toggle('study-card-mode', tab === 'study' && mode === 'fc');
         document.body.classList.toggle('study-match-mode', tab === 'study' && mode === 'match');
+        document.body.classList.toggle('match-full', tab === 'study' && mode === 'match' && !!(q && q.match && q.phase === 'run') && !!so().mfull);
       } catch (_) {}
       return r;
     };
