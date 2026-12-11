@@ -162,3 +162,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 ## v249 (Claude) — LingQ-style categories
 - New lqcats.js (after lingqlib.js): `lqCatOf(c)` guesses a category from course name/desc/lesson tags (Podcast, Hikâye, Haber, Bilim ve Teknoloji, Dil Öğrenme, Havacılık ve Askerî, İş ve Kariyer, Günlük Konuşma, Kültür ve Yaşam, Video). `lqAutoCats()` fills only empty `c.cat` (or ones it set before, flagged `c.catAuto`); user-set categories are never touched. Runs after every `importPackData`; button "✨ Otomatik kategorile" in Library > Kategoriler.
 - tests/lq-cats.cjs added.
+
+## v253 (Claude) — background Drive sync + manual stop
+- sync.js: persistent bottom bar (#syncbar) shows sync progress on every screen with a "■ Durdur" button (44px); `syncStop()` sets stopReq, `api()` throws 'DURDURULDU', run() checkpoints so progress is kept. Manual sync sets `resumeWanted`; if interrupted (not stopped) it resumes when the app becomes visible again. Background auto-runs show the bar only after 2.5s. Sync box also has a Durdur button.
+- tests/sync-stop.cjs added.
