@@ -1,0 +1,121 @@
+// Web sayfasından ders: sayfadaki ana metni alır (reklam, menü, çerez uyarısı, yorum, ilgili haber ayıklanır),
+// dili algılar, düzenlenebilir önizleme gösterir ve ders olarak ekler. Derleme adımı yok.
+// Metin ayıklama: Mozilla Readability (lib/Readability.js, Apache-2.0) + kendi temizlik kuralları.
+const WEB_FETCHERS=[
+ {n:'doğrudan',u:u=>u,md:false},
+ {n:'allorigins',u:u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),md:false},
+ {n:'corsproxy',u:u=>'https://corsproxy.io/?url='+encodeURIComponent(u),md:false},
+ {n:'jina',u:u=>'https://r.jina.ai/'+u,md:true}
+];
+const WEB_LN={en:'İngilizce',de:'Almanca',ru:'Rusça',tr:'Türkçe'};
+let webPending=null;
+
+function webCharset(buf,ctype){let m=/charset=["']?([\w-]+)/i.exec(ctype||'');
+ if(!m){const head=new TextDecoder('latin1').decode(buf.slice(0,2048));m=/<meta[^>]+charset=["']?([\w-]+)/i.exec(head)}
+ return((m&&m[1])||'utf-8').toLowerCase()}
+async function webGet(f,url,ms){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms||12000);
+ try{const r=await fetch(f.u(url),{signal:ac.signal,credentials:'omit',redirect:'follow'});if(!r.ok)throw new Error('HTTP '+r.status);
+  const buf=await r.arrayBuffer();let s;try{s=new TextDecoder(webCharset(buf,r.headers.get('content-type'))).decode(buf)}catch(e){s=new TextDecoder('utf-8').decode(buf)}return s}
+ finally{clearTimeout(t)}}
+
+// ---- Dil algılama (en / de / ru / tr) ----
+const WEB_SW={
+ en:'the and of to in is that it for with as was on are this be by at from not have'.split(' '),
+ de:'der die das und ist nicht ein eine mit von zu den auch auf für im dem sich es wird sind nach bei'.split(' '),
+ tr:'ve bir bu için ile de da çok olarak daha gibi ama kadar sonra olan'.split(' ')};
+function webLang(text,hint){const L=text.match(/\p{L}/gu)||[];if(!L.length)return hint||'';
+ const cyr=L.filter(c=>/[Ѐ-ӿ]/.test(c)).length;if(cyr/L.length>0.4)return'ru';
+ const ws=text.slice(0,12000).toLowerCase().match(/[\p{L}']+/gu)||[],sc={};
+ for(const l in WEB_SW){const set=new Set(WEB_SW[l]);sc[l]=ws.filter(w=>set.has(w)).length/Math.max(1,ws.length)}
+ let best='',b=0;for(const l in sc)if(sc[l]>b){b=sc[l];best=l}
+ return b>=0.04?best:(['en','de','ru','tr'].includes(hint)?hint:'')}
+
+// ---- Başlık ----
+function webTitle(t,site){t=(t||'').replace(/\s+/g,' ').trim();if(!t)return'';
+ if(site&&t.toLowerCase().endsWith(site.toLowerCase())){const c=t.slice(0,t.length-site.length).replace(/[\s|–—·»:-]+$/,'');if(c.length>8)t=c}
+ const parts=t.split(/\s+[|–—·»]\s+|\s+-\s+|\s+::\s+/).filter(Boolean);if(parts.length>1)t=parts.reduce((a,b)=>b.length>a.length?b:a);
+ return t.length>90?t.slice(0,87).trimEnd()+'…':t}
+
+// ---- Temizlik ----
+const WEB_BAD_TAGS='script,style,noscript,iframe,object,embed,dialog,template,svg,canvas,video,audio,button,select,input,textarea,nav,aside,footer';
+const WEB_BAD_RE=/(^|[\s_-])(ads?|adv|advert|advertisement|adslot|adsbygoogle|sponsor(ed)?|banner|cookies?|consent|gdpr|newsletter|subscribe|subscription|paywall|promo|popup|modal|social|share|sharing|related|recommended|comments?|outbrain|taboola|breadcrumbs?|sidebar|widget)($|[\s_-])/i;
+const WEB_BAD_ROLE=/^(banner|complementary|navigation|contentinfo|dialog|alertdialog)$/;
+function webPreclean(doc){if(!doc.body)return;
+ doc.querySelectorAll(WEB_BAD_TAGS).forEach(e=>e.remove());
+ const total=doc.body.textContent.length;
+ doc.querySelectorAll('form').forEach(f=>{if(f.textContent.length<total*0.6)f.remove()}); // ASP.NET gibi sayfalar her şeyi bir form içine alır
+ doc.querySelectorAll('body *').forEach(e=>{if(!doc.body.contains(e))return;
+  const role=e.getAttribute('role')||'',k=(e.id||'')+' '+(typeof e.className==='string'?e.className:'')+' '+(e.getAttribute('aria-label')||'');
+  if(!(WEB_BAD_RE.test(k)||WEB_BAD_ROLE.test(role)))return;
+  if(e.matches('html,body,article,main')||e.querySelector('article,main')||e.textContent.length>total*0.6)return; // asıl içeriği taşıyan kapsayıcıya dokunma
+  e.remove()})}
+const WEB_JUNK_FULL=/^(advertisement|advertising|anzeige|werbung|реклама|sponsored|sponsored content|read more|continue reading|weiterlesen|share|share this|teilen|tweet|email|print|drucken|subscribe|sign up|newsletter|abonnieren|menu|search|skip to (main )?content|related articles?|related stories|more stories|comments?|kommentare|читайте также|подписаться|поделиться)[:.!\s]*$/i;
+const WEB_JUNK_START=/^(read (more|also)|mehr zum thema|lesen sie auch|photo:|image:|bild:|foto:|getty images|©|copyright|all rights reserved|we use cookies|diese website verwendet|wir verwenden cookies|accept (all )?cookies|by (continuing|using) (to )?(this )?(site|website)|sign up for|subscribe to|follow us|folgen sie uns|читайте также|фото:)/i;
+function webCleanLines(text){const out=[];let prev='';
+ for(let line of text.split('\n')){line=line.replace(/\s+/g,' ').trim();
+  if(!line){if(out.length&&out[out.length-1]!=='')out.push('');continue}
+  if(WEB_JUNK_FULL.test(line))continue;
+  if(WEB_JUNK_START.test(line)&&wc(line)<=18)continue;
+  if(/^(https?:\/\/|www\.)\S+$/i.test(line)||/^\S+@\S+\.\S+$/.test(line))continue;
+  if((line.match(/ [|•·»] /g)||[]).length>=2&&wc(line)<=20)continue; // menü kırıntısı
+  if(line===prev)continue;prev=line;out.push(line)}
+ return out.join('\n').replace(/\n{3,}/g,'\n\n').trim()}
+
+// ---- Ayıklama ----
+async function webLoadReadability(){if(typeof Readability==='undefined')await loadScript('lib/Readability.js')}
+async function webExtractHtml(html){
+ const doc=new DOMParser().parseFromString(html,'text/html');
+ const htmlLang=(doc.documentElement.getAttribute('lang')||'').slice(0,2).toLowerCase();
+ const title0=(doc.querySelector('meta[property="og:title"]')||{}).content||doc.title||'';
+ webPreclean(doc);
+ let art=null;try{await webLoadReadability();art=new Readability(doc.cloneNode(true),{charThreshold:120}).parse()}catch(e){art=null}
+ let text=art&&art.content?htmlText(art.content):'';
+ if(wc(text)<60){const el=doc.querySelector('article')||doc.querySelector('main')||doc.body;text=el?htmlText(el.innerHTML):''}
+ text=webCleanLines(text);
+ return{title:webTitle((art&&art.title)||title0,art&&art.siteName),text,lang:webLang(text,htmlLang),words:wc(text)}}
+function webFromMarkdown(md){const t=(/^Title:\s*(.*)$/m.exec(md)||[])[1]||'';
+ let s=md.replace(/^Title:.*$/m,'').replace(/^URL Source:.*$/m,'').replace(/^Published Time:.*$/m,'').replace(/^Markdown Content:\s*$/m,'')
+  .replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/^#{1,6}\s*/gm,'').replace(/^\s*[*+-]\s+/gm,'').replace(/^\s*>\s?/gm,'')
+  .replace(/[*_`]{1,3}([^*_`\n]+)[*_`]{1,3}/g,'$1').replace(/^\s*\|.*\|\s*$/gm,'').replace(/^[-=*_]{3,}$/gm,'');
+ const text=webCleanLines(tidy(s));return{title:webTitle(t),text,lang:webLang(text,''),words:wc(text)}}
+async function webFetchArticle(url,say){let last='';
+ for(const f of WEB_FETCHERS){say('Sayfa alınıyor ('+f.n+')…');
+  try{const raw=await webGet(f,url);const r=f.md?webFromMarkdown(raw):await webExtractHtml(raw);
+   if(r.words>=60){r.via=f.n;return r}last=f.n+': metin çok kısa ('+r.words+' kelime)'}
+  catch(e){last=f.n+': '+(e.name==='AbortError'?'zaman aşımı':(e.message||e))}}
+ throw new Error('Sayfadan yeterli metin alınamadı ('+last+'). Metni kopyalıp "Metin yapıştır" kartına yapıştırabilirsin.')}
+
+// ---- Arayüz ----
+function webUrlFrom(s){const m=(s||'').match(/https?:\/\/[^\s<>"']+/i);let u=m?m[0]:(s||'').trim();
+ if(!/^https?:\/\//i.test(u)&&/^[\w-]+(\.[\w-]+)+(\/|$)/.test(u))u='https://'+u;
+ try{const x=new URL(u);return/^https?:$/.test(x.protocol)?x.href:''}catch(e){return''}}
+async function importWebLesson(){
+ const st=$('#lessonWebStatus'),out=$('#lessonWebOut'),btn=$('#lessonWebGo');if(!st||!out||!btn||btn.disabled)return;
+ const url=webUrlFrom($('#lessonWebUrl').value);
+ if(!url){st.textContent='Geçerli bir web adresi yapıştır.';return}
+ if(typeof youtubeVideoId==='function'&&youtubeVideoId(url)&&$('#lessonYtUrl')){$('#lessonYtUrl').value=url;st.textContent='YouTube bağlantısı algılandı; videonun altyazısı alınıyor (Video sekmesi)…';window.lxSetAddTab&&window.lxSetAddTab('video');importYoutubeLesson();return}
+ const ex=D.texts.findIndex(t=>t.wu===url);if(ex>=0){st.textContent='Bu sayfa zaten ders olarak kayıtlı; mevcut ders açıldı.';openL(ex);return}
+ btn.disabled=true;out.innerHTML='';webPending=null;
+ try{const r=await webFetchArticle(url,s=>st.textContent=s);
+  webPending={url,title:r.title,via:r.via};
+  const app=$('#l')?.value||lang(),det=['en','de','ru'].includes(r.lang)?r.lang:app;
+  const host=new URL(url).hostname.replace(/^www\./,'');
+  const note=r.lang==='tr'?'Sayfa Türkçe görünüyor; dil olarak aşağıdan öğrendiğin dili seç.':(r.lang&&r.lang!==app&&det===r.lang?`Sayfa ${WEB_LN[r.lang]} görünüyor; ders ${WEB_LN[r.lang]} olarak eklenecek (üstteki dil seçimini değiştirmene gerek yok).`:'');
+  out.innerHTML=`<div class="box lx-web-prev"><label>Ders adı<input id="lessonWebName" value="${esc(r.title||host)}"></label>
+<label>Dil<select id="lessonWebLang">${['en','de','ru'].map(k=>`<option value="${k}" ${k===det?'selected':''}>${WEB_LN[k]}</option>`).join('')}</select></label>
+<small class="lx-add-desc">${r.words.toLocaleString('tr')} kelime · ${esc(host)} · reklam ve menüler ayıklandı. Artakalan istenmeyen satırları aşağıdan silebilirsin.</small>${note?`<small class="lx-add-desc"><b>${esc(note)}</b></small>`:''}
+<textarea id="lessonWebText" rows="10" aria-label="Sayfadan alınan metin">${esc(r.text)}</textarea>
+<div class="row"><button type="button" class="lx-btn lx-btn-primary" onclick="webSave()">Ders olarak ekle</button><button type="button" class="lx-btn lx-btn-secondary" onclick="webCancel()">Vazgeç</button></div></div>`;
+  st.textContent='✅ Metin alındı ('+r.via+'). Kontrol edip ekle.'}
+ catch(e){st.textContent=e.message||String(e)}
+ finally{btn.disabled=false}}
+function webCancel(){webPending=null;const o=$('#lessonWebOut'),s=$('#lessonWebStatus');if(o)o.innerHTML='';if(s)s.textContent=''}
+function webCourseFor(l){if($('#l')&&$('#l').value===l&&$('#cs'))return pickCourse(l);
+ let c=D.courses.find(c=>c.l===l&&c.n==='Derslerim');if(!c){c={id:uid('c'),l,n:'Derslerim',at:Date.now()};D.courses.push(c)}return c.id}
+function webSave(){const p=webPending;if(!p)return;
+ const l=$('#lessonWebLang').value,txt=tidy($('#lessonWebText').value),name=$('#lessonWebName').value.trim()||p.title||'Web sayfası';
+ if(wc(txt)<20){toast('Metin çok kısa; en az birkaç cümle olmalı.');return}
+ const c=webCourseFor(l),first=D.texts.length,added=[];
+ splitLong(name,txt).forEach(x=>{const t={id:uid('t'),l,c,n:x.n,t:x.t,src:'web',wu:p.url};D.texts.push(t);added.push(t)});
+ webPending=null;save();queueLessonCovers(added);queueLessonTranslations(added);
+ toast(added.length>1?added.length+' ders eklendi':'Ders eklendi');openL(first)}

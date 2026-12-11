@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v229 (claude): weblesson.js = 'Web sayfasından ders ekle' card (Ekle → Metin): fetch direct, else allorigins/corsproxy/jina, Mozilla Readability (lib/Readability.js) + own junk filters, charset-aware decode, en/de/ru/tr detection, editable preview, saves lesson with src:'web', wu:<url>. Add-screen tabs now really hide cards (root children were never classified in lxEnhanceAdd). Empty 'Kaydet ve oku' shows a toast. Tests: tests/web-import.cjs, tests/button-audit.cjs (236 buttons clicked, no JS errors).
 - v131: review swipes (↑Tekrar ←Zor →İyi ↓Kolay via iframe postMessage `kswipe`); per-sense image gaps (`imgGaps`, `needsPic`, `w.rd` 🎨 redraw flag) drive the Resimsiz filter + Gemini export; `aiAddSenses` / `senseCheckList` = 'Eksik anlam kontrolü' (`w.sck`) in the Claude panel;
 - v130: Tekrar screen shows only İngilizce / Almanca rows (no sub-decks);
 - v129: Anki review-history (.apkg revlog) import; v128: re-import takes newer Anki progress; v127: dictionary row shows weakest sense; v126: A–Z rail follows header height

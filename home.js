@@ -334,6 +334,7 @@ ${wotdDone ? '' : `<div class="lx-wotd">
     const txt = (el.textContent || '').toLowerCase();
     if (el.classList.contains('lx-youtube-import') || el.querySelector('#lessonYtUrl') || el.classList.contains('lx-add-video')) return 'video';
     if (el.querySelector('#t') || el.querySelector('#n')) return 'text';
+    if (el.querySelector('#c') || el.querySelector('#lessonWebUrl')) return el.querySelector('#c') ? 'vocab' : 'text';
     if (el.querySelector('#ankiIm') || txt.includes('.apkg') || txt.includes('lingq') || txt.includes('.csv')) return 'vocab';
     if (el.querySelector('#im') || txt.includes('pdf') || txt.includes('epub') || txt.includes('dosyadan')) return 'file';
     return 'file';
@@ -616,6 +617,13 @@ ${wotdDone ? '' : `<div class="lx-wotd">
     Array.from(fields.children).forEach((child) => {
       if (child.tagName === 'INPUT' && child.type === 'hidden') return;
       if (child.dataset.addPane) return;
+      child.dataset.addPane = classifyCard(child);
+    });
+
+    // The cards that follow the fields block are siblings of it, not children: classify them too,
+    // otherwise the tab bar hides nothing and every card shows under every tab.
+    Array.from(root.children).forEach((child) => {
+      if (child === head || child === fields || child.dataset.addPane) return;
       child.dataset.addPane = classifyCard(child);
     });
 

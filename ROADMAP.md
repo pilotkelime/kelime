@@ -35,7 +35,8 @@ Her adım bitince “✅ yapıldı, kontrol et” olarak işaretlenir.
 3. ✅ Sayfalı okuma, kaldığın yeri hatırlama, sayfa sonunda “kalan mavileri biliniyor yap”
 4. ✅ Kurslar: dersleri kurs altında toplama, kapak resmi, dil seçimi, “Devam et”
 5. ✅ Cümle modu: cümle cümle okuma, çeviri aç/kapa, sesli okuma, kaydırarak geçiş
-6. ✅ PDF, EPUB, Word, TXT, SRT içe aktarma; Android paylaş menüsünden metin alma (web sayfasını doğrudan çekme yok)
+6. ✅ PDF, EPUB, Word, TXT, SRT içe aktarma; Android paylaş menüsünden metin alma
+8. ✅ Web sayfasından ders: bağlantı yapıştır, reklam/menü/çerez uyarısı ayıklanır, dil algılanır, metni kontrol edip ekle (Ekle → Metin; `weblesson.js`). YouTube bağlantısı yapıştırılırsa video altyazısı yoluna yönlenir
 7. ✅ İstatistikler: bilinen kelime sayısı, günlük LingQ hedefi, seri (streak), 14 gün grafiği
 
 ## Aşama 2 – Anki
