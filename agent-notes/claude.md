@@ -149,3 +149,9 @@ Only Claude edits this file. Read the other files in this folder before you star
 - Library: chips "Seviyeler" (`libView==='levels'`, `lqLevelsView`) and "Sesli" (course kind 'audio'); course menu "Seviye ata" (`lqLevelMenu`); new screen tab 'lqimp' (`lqScreen`), also in the + sheet.
 - Tests: tests/lingq-import.cjs, tests/lingq-collector.cjs (mocked LingQ API), tests/lingq-audio.cjs (plain node, no browser).
 - Not verified: real LingQ API responses (field names guessed from earlier sessions: audioUrl, duration, sentences[].timestamp, collections/my, search?type=collection&level=N), UI in a real browser (no Chrome in this container).
+
+## v248 (Claude) — Playlist screen-off
+- Builds on v247's `au` audio lessons in playlist.js (no change to the library code).
+- With the screen off, when the next item is a YouTube lesson (which cannot start in the background) and a Gemini key is set, its text is read aloud instead of stopping (`ttsFor`). The next lesson's first TTS piece is prefetched ~45s before the current one ends.
+- Lock screen: position/seek for `au` lessons (`setPositionState`, `seekto`). A broken `au` file is skipped with a toast. Help texts in the options sheet and empty Playlist updated.
+- tests/playlist-screenoff.cjs: browser-free node test. Not checked on a real phone (no Chrome in my sandbox).
