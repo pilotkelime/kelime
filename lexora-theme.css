@@ -2013,3 +2013,14 @@ body.vl-controls-collapsed.vlpagemode #v #vlpagescroll{padding-bottom:calc(70px 
 @media(max-width:859px){
  body.study-focus main{height:calc(100dvh - 104px - env(safe-area-inset-bottom))}
 }
+/* v236: Ayarlar merkezi */
+.lx-sgroup{margin:20px 8px 8px;color:var(--muted);font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;font-weight:800}
+.lx-setcard{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.lx-setrow{border-radius:0;border-bottom:1px solid var(--line)}
+.lx-setrow:last-child{border-bottom:0}
+div.lx-setrow{cursor:default}
+.lx-mini-seg{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:14px}
+.lx-mini-seg button{min-width:36px;padding:0 4px;min-height:40px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-weight:800}
+.lx-mini-seg button.on{background:var(--ac);color:var(--on-ac,#fff)}
+.lx-num{width:84px;min-height:44px;text-align:center;font-weight:800;border-radius:12px}
+.lx-mini-seg{flex:0 0 auto}.lx-setrow .lx-crow-tx{flex:1 1 0}

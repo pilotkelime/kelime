@@ -90,3 +90,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 ## v235 (Claude)
 - Home top bar compacted: small logo left, language / theme / settings on one row (tagline hidden, header icons are SVG). CSS overrides at the end of lexora-theme.css (`.lx-dash .lx-header-*`).
 - Çalış (study-focus) now keeps the bottom nav visible; `body.study-focus main` height subtracts the nav. shell.js re-applies `study-card-mode` after each draw because `mode` flips read->fc inside the first draw.
+
+## v236 (Claude)
+- Settings screen (`settingsScreen` in ai.js) is now a grouped hub: Genel (language segment, theme sheet, daily coin goal `D.cgoal`), Çalışma (deck options, card browser, Anki stats), Veri (backup, Anki sync), Yapay zekâ (existing Claude/Gemini/YouTube detail panels), Ses ve okuma, Hakkında. Rows reuse `.lx-crow` + `.lx-setrow`.
+- Real gear icon (old one looked like a sun); the brandbar theme button uses the palette icon.
