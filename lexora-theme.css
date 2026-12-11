@@ -2153,3 +2153,7 @@ body.match-full #p:has(.mgrid){position:fixed;inset:0;z-index:300;display:flex;f
 body.match-full #p .mgrid{flex:1 1 0;min-height:0;grid-template-rows:repeat(4,minmax(0,1fr));gap:8px}
 body.match-full #p .mt{min-height:0;font-size:clamp(17px,5vw,26px)}
 body.match-full #p .mcap{font-size:clamp(16px,4.8vw,24px)}
+
+/* v251: uzun kelime kırılmaz, sığacak şekilde küçülür */
+body.study-match-mode #p .mt{word-break:normal;overflow-wrap:normal;hyphens:none}
+body.study-match-mode #p .mt .mtx{display:block;width:100%;text-align:center}

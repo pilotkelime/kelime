@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v251 (claude): Eşleştir: long words shrink to fit (`mFit`, `.mtx`, no mid-word breaks); 🇹🇷/🇬🇧 button in match header (`mLang()`) swaps meaning tiles to Turkish or English meaning mid-round (`q.pick`).
 - v250 (claude): Eşleştir: picture tiles carry the word as a caption (`.mcap`) in Resim↔Anlam mode; word tiles (`.kw`) and meaning tiles (`.km`) get different backgrounds; ⛶ button (`mFull()`, `so().mfull`) makes the grid a fixed full-screen overlay (`body.match-full`).
 - v229 (claude): weblesson.js = 'Web sayfasından ders ekle' card (Ekle → Metin): fetch direct, else allorigins/corsproxy/jina, Mozilla Readability (lib/Readability.js) + own junk filters, charset-aware decode, en/de/ru/tr detection, editable preview, saves lesson with src:'web', wu:<url>. Add-screen tabs now really hide cards (root children were never classified in lxEnhanceAdd). Empty 'Kaydet ve oku' shows a toast. Tests: tests/web-import.cjs, tests/button-audit.cjs (236 buttons clicked, no JS errors).
 - v131: review swipes (↑Tekrar ←Zor →İyi ↓Kolay via iframe postMessage `kswipe`); per-sense image gaps (`imgGaps`, `needsPic`, `w.rd` 🎨 redraw flag) drive the Resimsiz filter + Gemini export; `aiAddSenses` / `senseCheckList` = 'Eksik anlam kontrolü' (`w.sck`) in the Claude panel;
