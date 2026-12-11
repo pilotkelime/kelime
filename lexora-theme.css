@@ -1986,3 +1986,12 @@ body.vl-controls-collapsed.vlpagemode #v #vlpagescroll{padding-bottom:calc(70px 
 .lxl.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
 .lx-lvlab{display:flex;justify-content:space-between;color:var(--muted);font-size:.74rem;padding:0 4px}
 .lvc .lx-i{width:17px;height:17px;margin:0}
+.lib-search{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 16px;margin:2px 0 12px;border-radius:26px;background:var(--soft);border:1px solid var(--line);color:var(--muted)}
+.lib-search .lx-i{width:22px;height:22px;margin:0}
+.lib-search input{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;font-size:1rem;padding:0;margin:0!important;color:var(--fg);height:48px}
+.lib-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 10px;flex-wrap:nowrap!important}
+.lib-chips::-webkit-scrollbar{display:none}
+.lib-chips button{flex:0 0 auto;min-height:44px;border-radius:22px;padding:0 16px;white-space:nowrap}
+.lib-chips .lib-filter{width:48px;padding:0;display:flex;align-items:center;justify-content:center}
+.lib-chips .lib-filter .lx-i{width:22px;height:22px}
+.lx-dash ~ .dgoal{display:none}

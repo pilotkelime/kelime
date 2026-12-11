@@ -78,3 +78,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - Dictionary: speaker/level badges use SVG icons; tapping the level badge (`.lvc`) opens `lxLevelPick` (levels 1-4, known ✓, ignore) using `setLevel`. icons.js no longer skips `.drow` (only `.di>b`, `.di>span`).
 - Review: 5th button "Biliyorum" (`answer(5)`): scheduled as Easy (ease 4), sets `w.s=2` (leaves the review queue), revlog gets `e:4, kn:1`. Anki export is unchanged: revlog ease stays 1-4, cards still exported with their schedule.
 - tests/dict-review.cjs added.
+
+## v233 (Claude)
+- Home vs Kurslar are now different pages: dashboard (`.lx-dash`), goal and resume card only when `libView==='home'`; home body = recent lessons only. Kurslar (`libView!=='home'`) = pill search field (`.lib-search`), filter chips (`.lib-chips`: Tümü/Video/Okuma/Listeler/Kategoriler/Son eklenen/Etiketler) and shelves per course kind. Edit mode (D.libEdit) still uses the old list. Duplicate `.dgoal` hidden under `.lx-dash`.
+- Scheduler check: anki.js already has Anki v3 SM-2 and FSRS-6 (same formulas as Anki 25). Sync with Anki is still file based (.apkg export with schedule / import).

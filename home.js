@@ -300,7 +300,7 @@ ${wotdDone ? '' : `<div class="lx-wotd">
     const orig = window.libScreen;
     window.libScreen = function (v) {
       orig(v);
-      if (v && !v.querySelector('.lx-dash')) {
+      if (v && !v.querySelector('.lx-dash') && (typeof libView === 'undefined' || libView === 'home')) {
         v.insertAdjacentHTML('afterbegin', window.lxRenderHome());
         if (typeof fill === 'function') fill();
       }
