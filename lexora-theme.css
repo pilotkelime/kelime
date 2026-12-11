@@ -2039,3 +2039,8 @@ div.lx-setrow{cursor:default}
 #v label.lib-search{align-items:center;min-height:54px;height:54px;padding:0 16px;gap:12px}
 #v label.lib-search input#libq,#v label.lib-search input{margin:0!important;padding:0 4px!important;height:100%!important;line-height:normal;display:block;align-self:stretch}
 #v label.lib-search .lx-i{flex:0 0 22px}
+/* v239: önceki kart + çıkış düğmesi */
+#v .study-head .study-back{padding:0;width:44px;justify-content:center}
+#v .study-head .study-back span:first-child{font-size:18px}
+body.study-card-mode #p .study-card-actions{grid-template-columns:62px minmax(0,1fr) 42px 42px minmax(0,1fr)}
+body.study-card-mode #p .study-card-actions .study-prev:disabled{opacity:.4}

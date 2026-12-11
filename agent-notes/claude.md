@@ -104,3 +104,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 ## v238 (Claude)
 - Fixed `.lib-search` alignment (input had margin-bottom/padding from a global rule).
 - Existing lessons without covers: `backfillCovers(all,limit)` in ai.js (page/Wikipedia only, never Gemini). Runs automatically ~3s after load for the first lesson of up to 8 courses with no cover; `coverTry` timestamp suppresses retries for 7 days. Ayarlar > Veri has "Eksik ders kapaklarını tamamla" for all lessons.
+
+## v239 (Claude)
+- Study header button is now an icon-only exit (✕, `.study-back`). New "‹ Geri" in the Kart action bar goes to the previous card (`prevCard()`, `.study-prev`, disabled at card 1).

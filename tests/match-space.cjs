@@ -11,7 +11,7 @@ assert.match(p.innerHTML,/class="mgrid"/);assert.equal((p.innerHTML.match(/class
 assert.equal((p.innerHTML.match(/<img data-img=/g)||[]).length,6);
 const summary=vm.runInContext('soBar(words)',ctx);assert.match(summary,/so-summary/);assert.doesNotMatch(summary,/study-settings-trigger|<br>/);
 assert.match(html,/classList\.toggle\('study-match-mode',tab==='study'&&mode==='match'\)/);
-assert.match(html,/study-back/);assert.match(html,/<span>Geri<\/span>/);
+assert.match(html,/study-back/);
 assert.match(css,/body\.study-match-mode #p \.mgrid\{[^}]*grid-template-rows:repeat\(4,minmax\(0,1fr\)\)/);
 assert.match(css,/body\.study-match-mode #p \.mt img\{[^}]*height:100%/);
 assert.match(css,/body\.study-match-mode #p:has\(\.mgrid\)\{[^}]*flex-direction:column/);
