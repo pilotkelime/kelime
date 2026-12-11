@@ -86,3 +86,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 ## v234 (Claude)
 - Export screen is now "Anki ile eşitle" (exporter.js `exportPanel`): step 1 app -> Anki (.apkg with schedule+revlog), step 2 Anki -> app (existing `apkg` import, which keeps the schedule with more reps and merges revlog). `D.ankiSync={outAt,inAt}` stamps last syncs. `apkg` is wrapped on window load to set `inAt`.
 - tests/anki-sync.cjs added.
+
+## v235 (Claude)
+- Home top bar compacted: small logo left, language / theme / settings on one row (tagline hidden, header icons are SVG). CSS overrides at the end of lexora-theme.css (`.lx-dash .lx-header-*`).
+- Çalış (study-focus) now keeps the bottom nav visible; `body.study-focus main` height subtracts the nav. shell.js re-applies `study-card-mode` after each draw because `mode` flips read->fc inside the first draw.

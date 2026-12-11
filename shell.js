@@ -34,3 +34,21 @@
   };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') lxCloseCreate(); });
 })();
+
+/* v235: Çalış ilk açılışta mod 'read'->'fc' düzeltilince kart düzeni (study-card-mode) geç kalıyordu */
+(function () {
+  function wrap() {
+    if (typeof window.draw !== 'function' || window.draw.__lxStudy) return;
+    const o = window.draw;
+    window.draw = function () {
+      const r = o.apply(this, arguments);
+      try {
+        document.body.classList.toggle('study-card-mode', tab === 'study' && mode === 'fc');
+        document.body.classList.toggle('study-match-mode', tab === 'study' && mode === 'match');
+      } catch (_) {}
+      return r;
+    };
+    window.draw.__lxStudy = 1;
+  }
+  if (document.readyState === 'complete') wrap(); else addEventListener('load', wrap);
+})();

@@ -1529,7 +1529,7 @@ body.vlpagemode #v .vnav{margin-bottom:12px}
 #v .qbox .pics img.pic{flex:0 0 100%;width:100%;max-width:100%;max-height:min(58vh,600px);height:auto;object-fit:contain;margin:8px 0;scroll-snap-align:center}
 
 /* A dedicated study screen keeps card actions within thumb reach. */
-body.study-focus #brandbar,body.study-focus #nav{display:none}
+body.study-focus #brandbar{display:none}
 body.study-focus main{width:100%;max-width:680px;height:100dvh;min-height:0;margin:0 auto;padding:0!important;box-sizing:border-box}
 body.study-focus #v{height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 #v .study-head{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:var(--card);border-bottom:1px solid var(--line)}
@@ -1997,3 +1997,19 @@ body.vl-controls-collapsed.vlpagemode #v #vlpagescroll{padding-bottom:calc(70px 
 .lx-dash ~ .dgoal{display:none}
 .lx-sync-st{display:flex;flex-direction:column;gap:6px;margin:8px 0}
 .lx-sync-st span{display:flex;align-items:center;gap:6px}.lx-sync-st i{font-style:normal;font-weight:700;color:var(--ac)}
+
+/* v235: kompakt ana sayfa üst çubuğu, Çalış ekranında alt menü görünür */
+.lx-dash .lx-topbar{display:block;padding:0 0 2px}
+.lx-dash .lx-header-row{display:flex!important;align-items:center;gap:10px;flex-wrap:nowrap;min-height:48px}
+.lx-dash .lx-brand-stack{display:block;flex:0 0 auto;width:auto;margin:0}
+.lx-dash .lx-brand-stack .lx-avatar{width:42px;height:42px;border-radius:13px;margin:0}
+.lx-dash .lx-brand-stack .lx-sub{display:none}
+.lx-dash .lx-header-right{flex:1;flex-direction:row!important;min-width:0;display:flex!important;align-items:center;justify-content:flex-end;gap:8px;margin:0}
+.lx-dash .lx-greet-window{flex:1;min-width:0;max-width:none;margin:0;overflow:hidden;font-size:.92rem;font-weight:600;color:var(--muted)}
+.lx-dash .lx-top-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto;margin:0}
+.lx-dash .lx-icon-btn{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;padding:0}
+.lx-dash .lx-icon-btn .lx-i{width:22px;height:22px}
+.lx-dash .lx-lang-current{min-height:44px;padding:0 10px;border-radius:14px}
+@media(max-width:859px){
+ body.study-focus main{height:calc(100dvh - 104px - env(safe-area-inset-bottom))}
+}
