@@ -107,3 +107,9 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v239 (Claude)
 - Study header button is now an icon-only exit (✕, `.study-back`). New "‹ Geri" in the Kart action bar goes to the previous card (`prevCard()`, `.study-prev`, disabled at card 1).
+
+## v240 (Claude)
+- "Otomatik hazırla" (ai.js bridgeAuto/bridgeCopy): D.prepAll now defaults ON (`prepAllOn()`); words that already have a meaning get a tags-only prompt (`tagsPrompt`, `tagsonly:true` -> `aiTagsOnly`) so meanings/examples are never overwritten; words that fail twice get `ptry` and drop out of the queue. Errors now toast.
+- Hint rendering: `hintFmt()` (anki.js) unescapes only `<b>` so cards no longer show literal `<b>…</b>`.
+- Eşleştir: `shortDef(w)` short meanings, unique pairs, compact 4x3 grid; `so().picPair` ('def'|'word') chooses picture↔meaning or picture↔word.
+- tests/auto-prepare.cjs added.

@@ -38,8 +38,9 @@ function matchPlay(p,all){all=all.filter(w=>firstMean(w));if(all.length<2){p.inn
  const t=q.final,isRec=q.rec;p.innerHTML=`<div class="hero fin"><h2>${isRec?'🏆 Yeni rekor!':'✅ Bitti!'}</h2><div class="stats"><div><b>${fmtT(t)}</b><small>süren</small></div><div><b>${fmtT(D.best[id])}</b><small>rekorun</small></div><div><b>${q.miss}</b><small>yanlış (+${q.miss} sn)</small></div></div></div><button class="known" onclick="q={match:true,phase:'start'};mStart()">↺ Tekrar oyna</button>`}
 const fmtT=ms=>(ms/1000).toFixed(1)+' sn';
 const mNow=()=>q&&q.t0?Date.now()-q.t0+q.pen:0;
-function mStart(){const all=q.all||pool().filter(w=>firstMean(w)),pick=mix(all).slice(0,6);
- q={match:true,phase:'run',all,t0:Date.now(),pen:0,miss:0,left:pick.length,sel:null,tiles:mix(pick.flatMap((w,i)=>[{i,txt:w.w,img:so().pic&&hasPic(w)?(w.img||w.imgs[0]):''},{i,txt:defOf(w)}]))};
+function shortDef(w){const s=String(defOf(w)||'').split(' · ')[0].split(/\s*[,;/]\s*/).filter(Boolean);let o=s[0]||'';if(s[1]&&(o+', '+s[1]).length<=28)o+=', '+s[1];return o.length>40?o.slice(0,38)+'…':o}
+function mStart(){const all=q.all||pool().filter(w=>firstMean(w)),seen=new Set(),pick=[];for(const w of mix(all)){const d=shortDef(w).toLowerCase(),t=String(w.w).toLowerCase();if(seen.has('d'+d)||seen.has('t'+t))continue;seen.add('d'+d);seen.add('t'+t);pick.push(w);if(pick.length>=6)break}
+ q={match:true,phase:'run',all,t0:Date.now(),pen:0,miss:0,left:pick.length,sel:null,tiles:mix(pick.flatMap((w,i)=>{const pic=so().pic&&hasPic(w),img=pic?(w.img||w.imgs[0]):'';return[{i,txt:w.w,img},{i,txt:pic&&so().picPair==='word'?w.w:shortDef(w)}]}))};
  clearInterval(mTimer);mTimer=setInterval(()=>{const e=document.getElementById('mtime');if(!e||!q||q.phase!=='run'){clearInterval(mTimer);return}e.textContent=fmtT(mNow())},100);draw()}
 function mPick(i){const t=q.tiles[i];if(t.done)return;if(q.sel===null||q.sel===i){q.sel=q.sel===i?null:i;draw();return}
  const a=q.tiles[q.sel];if(a.i===t.i){a.done=t.done=true;q.left--;q.sel=null;

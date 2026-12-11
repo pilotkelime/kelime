@@ -179,13 +179,23 @@ function cModelSave(){const c=aiCfg();c.cmodel=$('#cam').value;aiSave(c);$('#cim
 
 // Ücretsiz köprü: kelimeleri Claude/Gemini sohbetinde (abonelikle) hazırlatıp JSON'u yapıştırma
 const prepared=w=>!!(w.hint||(w.note&&w.note.f&&w.note.f.join('').includes('class="hint"'))||(w.note&&/⭐/.test(w.note.f.join(''))));
-function pendingWords(l){return Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s==1&&!w.of&&(w.misq||!prepared(w))&&!w.noprep&&(D.prepAll||w.prep||!w.tr||!(w.ex||w.note)))}
+const prepAllOn=()=>D.prepAll!==false,needsMeaning=w=>!w.tr||!(w.ex||w.note);
+function pendingWords(l){return Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s==1&&!w.of&&(w.misq||!prepared(w))&&!w.noprep&&(w.ptry||0)<2&&(prepAllOn()||w.prep||!w.tr||!(w.ex||w.note)))}
 function batchPrompt(list,l){const one=cardPrompt('WORD','SENTENCE',l).split('Return ONLY a JSON object:')[0].replace(/Target: "WORD" as used in this sentence: "SENTENCE"\./,'Targets: each item below (word + the sentence it was seen in).');
  return one+`Return ONLY a JSON array (no other text). Each element: {"word":"<the target exactly as given>","lemma":"","forms":"","pos":"","cefr":"","yds":true,"freq":3,"category":"","senses":[{"tr":"","en":"","sentence":"","sentence_tr":"","image_prompt":""}],"hint":""}
 ITEMS:
 ${list.map(([k,w],i)=>{const c=(w.seen&&w.seen[0]&&w.seen[0].s)||w.ex;return`${i+1}. ${w.w}${c?` | ${String(c).replace(/<[^>]*>/g,'').slice(0,240)}`:''}`}).join('\n')}`}
-function bridgePanel(){const l=lang(),p=memo('pend'+l+(D.prepAll?1:0),()=>pendingWords(l)),n=Math.min(bsz(),p.length);
- return`<details class="box bp"><summary><span class="bpi">✨</span><span class="bpt"><b>Claude ile hazırla</b><small>${p.length?(D.prepAll?(()=>{const m=p.filter(([k,w])=>!w.tr||!(w.ex||w.note)).length;return (m?m+' anlamsız + ':'')+(p.length-m)+' kelimede 💡 ipucu/⭐ eksik (anlamı var)'})():p.length+' kelimenin anlamı eksik'):'Bekleyen kelime yok'}</small></span>${p.length?`<span class="bpc">${p.length}</span>`:''}</summary>
+function tagsPrompt(list,l){const L=l==='de'?'German':'English';return`You are an expert ${L}-Turkish linguist and YDS/YÖKDİL exam teacher. For each item below (word | its Turkish meaning | sentence) write ONLY the memory-card tags. Do NOT change or repeat the meanings.
+RULES:
+- hint: short Turkish memory tip; for single words a Turkish sound-alike (e.g. "SHED = <b>ŞE</b>yleri <b>D</b>ök", "GASKET ≈ <b>GAZ KESİK</b> → conta"); for compound/affixed words a morpheme split (e.g. "<b>UN + STOP + ABLE</b> → durdurulamaz"); for abbreviations the expansion. Key part in <b></b>. Never leave it empty.
+- freq: 3 = very common (Zipf >= 3.8), 2 = medium (3.0-3.8), 1 = rare (< 3.0). For multi-word phrases use the rarest part minus one level.
+- pos: Noun|Verb|Adjective|Adverb|Phrase|Phrasal verb|Idiom (or 'Noun / Verb'). cefr: A1-C2. yds: true/false. category: short Turkish context label (e.g. "Havacılık", "Günlük", "Hukuki / Tıbbi").
+Return ONLY a JSON array (no other text, no markdown). Each element: {"word":"<exactly as given>","tagsonly":true,"pos":"","cefr":"","yds":true,"freq":3,"category":"","hint":""}
+ITEMS:
+${list.map(([k,w],i)=>`${i+1}. ${w.w} | ${String(w.tr||w.en||'').replace(/<[^>]*>/g,'').slice(0,120)}${w.ex?` | ${String(w.ex).replace(/<[^>]*>/g,'').slice(0,160)}`:''}`).join('\n')}`}
+function promptFor(list,l){const need=list.filter(([k,w])=>needsMeaning(w));return need.length?batchPrompt(need,l):tagsPrompt(list,l)}
+function bridgePanel(){const l=lang(),p=memo('pend'+l+(prepAllOn()?1:0),()=>pendingWords(l)),n=Math.min(bsz(),p.length);
+ return`<details class="box bp"><summary><span class="bpi">✨</span><span class="bpt"><b>Claude ile hazırla</b><small>${p.length?(prepAllOn()?(()=>{const m=p.filter(([k,w])=>!w.tr||!(w.ex||w.note)).length;return (m?m+' anlamsız + ':'')+(p.length-m)+' kelimede 💡 ipucu/⭐ eksik (anlamı var)'})():p.length+' kelimenin anlamı eksik'):'Bekleyen kelime yok'}</small></span>${p.length?`<span class="bpc">${p.length}</span>`:''}</summary>
  <div class="bpb">
  <button class="bpgo" id="bpauto" style="width:100%;margin-bottom:8px" onclick="bridgeAuto()" ${p.length?'':'disabled'}>⚡ Otomatik hazırla (${p.length})</button><small class="bph">Kopyalamadan, tek tıkla. ⚙️ Ayarlar'daki API anahtarını kullanır (Claude: Haiku ile çok ucuz). Ekranı açık tut; ⏹ ile durdurabilirsin.</small>
  <ol class="bsteps"><li><b>Kopyala</b></li><li><b>Claude'a yapıştır</b> ve gönder</li><li>Cevabın <b>tamamını kopyala</b></li><li>Aşağı yapıştır → <b>Uygula</b></li></ol>
@@ -194,10 +204,10 @@ function bridgePanel(){const l=lang(),p=memo('pend'+l+(D.prepAll?1:0),()=>pendin
  ${bsz()>60?'<small class="bph">⚠️ 60 üstünde Claude cevabı bölebilir; "devam" yazıp kalanı da ekleyerek yapıştır.</small>':''}
  <textarea id="bjson" class="bpta" rows="3" placeholder="Claude'un cevabını buraya yapıştır…"></textarea>
  <button class="bpok" onclick="bridgeApply()">📥 Uygula</button><div id="bmsg"></div>
- <label class="bpopt"><input type="checkbox" ${D.prepAll?'checked':''} onchange="D.prepAll=this.checked;save();draw()"><span>Anlamı olan kelimelere de 💡 ipucu ve ⭐ ekle (Anki kart düzeni)</span></label>
+ <label class="bpopt"><input type="checkbox" ${prepAllOn()?'checked':''} onchange="D.prepAll=this.checked;save();draw()"><span>Anlamı olan kelimelere de 💡 ipucu ve ⭐ ekle (Anki kart düzeni)</span></label>
  <small class="bph">Cevap yarıda kesilse de tamamlanan kelimeler alınır, kalanlar sonraki partiye kalır.</small>
  ${(()=>{const sc=memo('sck'+l,()=>senseCheckList(l));return sc.length?`<details class="plist"><summary>🔍 Eksik anlam kontrolü <span>${sc.length}</span></summary><small class="bph" style="display:block;padding:8px 10px">Tek anlamı olan kelimeleri Claude'a kontrol ettir: önemli başka anlamı varsa eklenir (yeni anlam seviye 1 başlar, resmi Gemini listesine düşer). Cevabı yukarıdaki kutuya yapıştırıp <b>Uygula</b>.</small><button class="bpgo" style="margin:0 10px 10px" onclick="senseCheckCopy()">📋 ${Math.min(bsz(),sc.length)} kelimeyi kopyala</button></details>`:''})()}</div></details>`}
-async function bridgeCopy(){const l=lang(),t=batchPrompt(pendingWords(l).slice(0,bsz()),l);try{await navigator.clipboard.writeText(t);toast('Kopyalandı. Claude\'a yapıştır.')}catch(e){$('#bjson').value=t;$('#bjson').select();toast('Kutudaki metni kopyala')}}
+async function bridgeCopy(){const l=lang(),t=promptFor(pendingWords(l).slice(0,bsz()),l);try{await navigator.clipboard.writeText(t);toast('Kopyalandı. Claude\'a yapıştır.')}catch(e){$('#bjson').value=t;$('#bjson').select();toast('Kutudaki metni kopyala')}}
 function bridgeCore(arr,l){let ok=0,addN=0,miss=[];for(const r of arr){const word=String(r.word||r.lemma||'').trim();if(!word)continue;const k=wkey(l,word);if(!D.words[k]){miss.push(word);continue}
   if(r.add){addN+=aiAddSenses(k,r);ok++;continue}
   if(r.tagsonly){if(aiTagsOnly(k,r))ok++;continue}
@@ -218,16 +228,19 @@ async function bridgeAuto(){if(autoBusy){autoStop=true;const b=$('#bpauto');if(b
  if(b)b.textContent='⏹ Durdur';
  try{for(let round=0;round<600&&!autoStop;round++){const p=pendingWords(l);if(!p.length)break;
    if(m)m.innerHTML=`⚡ Hazırlanıyor… <b>${tot}</b> tamam · ${p.length} bekliyor`;
-   let raw;try{raw=await aiRaw(batchPrompt(p.slice(0,AUTOSZ),l)+'\nOutput only the JSON array, no markdown fences.',12000)}catch(e){err=e.message;break}
-   const r=bridgeCore(jsonObjs(raw),l);tot+=r.ok;add+=r.addN;if(!r.ok){if(++bad>=2){err='Cevap işlenemedi (art arda 2 parti).';break}}else bad=0}}
+   const batch=p.slice(0,AUTOSZ),need=batch.filter(([k,w])=>needsMeaning(w)),tg=need.length?[]:batch;
+   let raw;try{raw=await aiRaw(promptFor(batch,l)+'\nOutput only the JSON array, no markdown fences.',12000)}catch(e){err=e.message;break}
+   const objs=jsonObjs(raw);if(tg.length)objs.forEach(o=>o.tagsonly=true);const r=bridgeCore(objs,l);
+   batch.forEach(([k])=>{const w=D.words[k];if(w&&pendingWords(l).some(z=>z[0]===k)){w.ptry=(w.ptry||0)+1}});save();tot+=r.ok;add+=r.addN;if(!r.ok){if(++bad>=2){err='Cevap işlenemedi (art arda 2 parti).';break}}else bad=0}}
  catch(e){err=e.message}
+ if(err)toast('Otomatik hazırlama durdu: '+err);
  autoBusy=false;try{wl&&wl.release()}catch(e){}const left=pendingWords(l).length;
  if(m)m.innerHTML=`${err?'⚠️ Durdu: '+esc(err)+'<br>':''}✅ ${tot} kelime hazırlandı${add?` · ➕ ${add} yeni anlam`:''}. ${left} kelime bekliyor.`;
  if(tot)bigOk(tot,0);setTimeout(draw,2200)}
 const bsz=()=>D.bsz||40;
 // Yarıda kesilmiş/parça parça yapıştırılmış cevaptan tamamlanmış kelime nesnelerini çıkarır
 function jsonObjs(raw){const out=[];let d=0,st=-1,str=false,esc2=false;for(let i=0;i<raw.length;i++){const c=raw[i];if(str){if(esc2)esc2=false;else if(c==='\\')esc2=true;else if(c==='"')str=false;continue}
-  if(c==='"'){if(d>0)str=true;continue}if(c==='{'){if(d===0)st=i;d++}else if(c==='}'){if(d>0){d--;if(d===0&&st>=0){try{const o=JSON.parse(raw.slice(st,i+1));if(o&&(o.word||o.lemma)&&Array.isArray(o.senses))out.push(o)}catch(e){}st=-1}}}}return out}
+  if(c==='"'){if(d>0)str=true;continue}if(c==='{'){if(d===0)st=i;d++}else if(c==='}'){if(d>0){d--;if(d===0&&st>=0){try{const o=JSON.parse(raw.slice(st,i+1));if(o&&(o.word||o.lemma)&&(Array.isArray(o.senses)||o.tagsonly))out.push(o)}catch(e){}st=-1}}}}return out}
 
 // Hazırlanacak listesi: dokununca kart, ✕ ile listeden çıkar
 document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.plr');if(!r)return;const k=r.dataset.k,w=D.words[k];if(!w)return;
