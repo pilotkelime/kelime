@@ -38,7 +38,7 @@ const ratio=(a,b)=>{const x=lum(rgb(a)),y=lum(rgb(b));return(Math.max(x,y)+.05)/
  let c=await cfg();assert.deepEqual([c.theme,c.skin,c.accent],['dark','oled','violet']);assert.equal(await p.locator('#lxThemeSheet').count(),0);
  await p.evaluate(()=>{localStorage.clear();applyTheme()});
  // 4) Dosya bırakma alanı: sürüklenen TXT, içe aktarma önizlemesini açar
- await p.evaluate(()=>go('add'));await p.waitForTimeout(500);await p.click('.lx-add-tab[data-tab=file]');
+ await p.evaluate(()=>go('add'));await p.waitForTimeout(500);await p.evaluate(()=>lxSetAddTab('file'));
  assert.equal(await p.locator('#lxDrop').isVisible(),true);
  await p.evaluate(()=>{const dt=new DataTransfer();dt.items.add(new File(['The keeper climbed the stairs of the lighthouse every single evening. '.repeat(8)],'story.txt',{type:'text/plain'}));document.querySelector('#lxDrop').dispatchEvent(new DragEvent('drop',{dataTransfer:dt,bubbles:true,cancelable:true}))});
  await p.waitForFunction(()=>/İçe aktar/.test(document.querySelector('#im').textContent),null,{timeout:8000});

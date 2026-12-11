@@ -67,3 +67,9 @@ Only Claude edits this file. Read the other files in this folder before you star
 - Add > Dosya: drag-drop zone (.lx-drop) with format chips; web card note collapsed.
 - Tests: tests/lang-theme.cjs added; web-import and button-audit re-run OK.
 - Not verified: live Pages deploy, real websites, real YouTube import.
+
+## v231 (Claude)
+- Bottom nav is now a floating pill, icon-only: Ana sayfa (goHome), Kurslar (goCourses -> libView 'courses'), + (lxOpenCreate sheet in shell.js), Sözlük, Tekrar. Yedek left the nav; reachable from the + sheet and `go('bak')`.
+- icons.js: shared line-icon set (`lxIcon(name)`) + MutationObserver that swaps UI emoji (🔊🃏🎬📄📝…) inside buttons/headings for SVG. Skips lesson/word content. One speaker icon everywhere.
+- Add screen = Linko-style source chooser (segments own/stream/vocab, rows -> `lxOpenAddSrc(src)`; cards tagged `data-add-src`). `lxSetAddTab('video'|'text'|'file'|'vocab')` still works and maps to yt/paste/file/anki. Old `.lx-add-tab` bar is gone; tests updated.
+- Note: `.lx-hero` is the HOME card class; the add hero is `.lx-addhero`.

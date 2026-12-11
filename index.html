@@ -235,22 +235,23 @@ body:has(.lx-dash) #brandbar,body.reviewing #brandbar,body.editing #brandbar,bod
 <button id="lx-chat-fab" type="button" onclick="openChatGPT()" aria-label="ChatGPT'yi aç" title="ChatGPT'yi aç"><span aria-hidden="true">✳</span><b>ChatGPT</b></button>
 <header id="brandbar"><a class="brand" href="#" onclick="goHome();return false" aria-label="Lexora ana sayfa"><img class="brandmark" src="lexora-192-v2.png" width="40" height="40" alt=""><span class="brandcopy"><b>lexora</b><small>Kelime Atölyesi</small></span></a><div class="brandactions"><span class="brandtag">Dil öğrenme alanın</span><div class="app-lang-wrap" id="appLang" role="group" aria-label="Dil"><button type="button" data-l="en" onclick="setAppLang('en')">EN</button><button type="button" data-l="de" onclick="setAppLang('de')">DE</button><button type="button" data-l="ru" onclick="setAppLang('ru')">RU</button></div><button id="themeToggle" class="theme-toggle" type="button" onclick="openThemeSheet()" aria-label="Tema ve renk seç" title="Tema ve renk"><span id="themeGlyph">◐</span><span class="theme-label">Görünüm</span></button></div></header><main>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+  <symbol id="nav-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8.5a.5.5 0 0 1-.5.5H15v-5.5H9V20H4.5a.5.5 0 0 1-.5-.5V11Z"/></symbol>
   <symbol id="nav-lib" viewBox="0 0 24 24"><path d="M3 5h4v14H3z M10 5h3v14h-3z M15 6l3-1 4 13-3 1z"/></symbol>
   <symbol id="nav-dict" viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 2.5 5v13c3.5-1 6.5-1 9.5 1 3-2 6-2 9.5-1V5C18 4 15 4 12 6Zm0 0v13"/></symbol>
-  <symbol id="nav-add" viewBox="0 0 24 24"><path d="M5 3.5h10l4 4V12M15 3.5V8h4M5 3.5v17h8M17.5 14v7m-3.5-3.5h7"/></symbol>
+  <symbol id="nav-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="nav-rev" viewBox="0 0 24 24"><path d="M20.5 9a9 9 0 0 0-15-3L3 8.5m0-5v5h5M3.5 15a9 9 0 0 0 15 3l2.5-2.5m0 5v-5h-5"/></symbol>
   <symbol id="nav-bak" viewBox="0 0 24 24"><path d="M7 17H5.5a4.5 4.5 0 0 1-.3-9A7 7 0 0 1 18.5 7a5 5 0 0 1 .5 10h-2M12 20v-9m-3 3 3-3 3 3"/></symbol>
 </defs></svg>
 <nav class="row" id="nav" aria-label="Ana menü"></nav><div id="v"><div class="box" style="text-align:center;margin-top:30vh">⏳ Kelime deposu yükleniyor…</div></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
-<script>const APPV=230;const THEME_KEY='lexora-theme',ACCENT_KEY='lexora-accent',THEME_FORCE={oled:'dark',forest:'dark',paper:'light'};function applyTheme(){const x=localStorage.getItem(THEME_KEY),a=localStorage.getItem(ACCENT_KEY),r=document.documentElement,mode=THEME_FORCE[x]||(x==='light'||x==='dark'?x:'');if(mode)r.dataset.theme=mode;else delete r.dataset.theme;if(THEME_FORCE[x])r.dataset.skin=x;else delete r.dataset.skin;if(a)r.dataset.accent=a;else delete r.dataset.accent;const g=document.getElementById('themeGlyph');if(g)g.textContent=mode==='light'?'☀':mode==='dark'?'☾':'◐'}function cycleTheme(){const x=localStorage.getItem(THEME_KEY)||'system',n=x==='system'?'dark':x==='dark'?'light':'system';if(n==='system')localStorage.removeItem(THEME_KEY);else localStorage.setItem(THEME_KEY,n);applyTheme()}applyTheme()</script>
+<script>const APPV=231;const THEME_KEY='lexora-theme',ACCENT_KEY='lexora-accent',THEME_FORCE={oled:'dark',forest:'dark',paper:'light'};function applyTheme(){const x=localStorage.getItem(THEME_KEY),a=localStorage.getItem(ACCENT_KEY),r=document.documentElement,mode=THEME_FORCE[x]||(x==='light'||x==='dark'?x:'');if(mode)r.dataset.theme=mode;else delete r.dataset.theme;if(THEME_FORCE[x])r.dataset.skin=x;else delete r.dataset.skin;if(a)r.dataset.accent=a;else delete r.dataset.accent;const g=document.getElementById('themeGlyph');if(g)g.textContent=mode==='light'?'☀':mode==='dark'?'☾':'◐'}function cycleTheme(){const x=localStorage.getItem(THEME_KEY)||'system',n=x==='system'?'dark':x==='dark'?'light':'system';if(n==='system')localStorage.removeItem(THEME_KEY);else localStorage.setItem(THEME_KEY,n);applyTheme()}applyTheme()</script>
 <script src="anki.js"></script>
 <script src="lingq.js"></script>
 <script src="backup.js"></script><script src="sync.js"></script><script src="drive-picker.js"></script>
 <script src="library.js"></script><script src="home.js"></script>
 <script src="lemma.js"></script>
-<script src="importer.js"></script><script src="weblesson.js"></script><script src="themes.js"></script>
+<script src="importer.js"></script><script src="weblesson.js"></script><script src="themes.js"></script><script src="icons.js"></script><script src="shell.js"></script>
 <script src="stats.js"></script>
 <script src="editor.js"></script>
 <script src="browser.js"></script>
@@ -294,21 +295,28 @@ let lxRouteKey='',lxRouteValue=null,lxRouteDepth=0,lxRouteRestore=false;
 function lxRoute(){return{tab,cur,course:D&&D.curCourse||null,view:typeof libView!=='undefined'?libView:'home',studyDeck:typeof studyDeck!=='undefined'?studyDeck:null}}
 function lxTrackRoute(){if(!history.pushState)return;const r=lxRoute(),k=JSON.stringify(r),url=location.pathname+location.search+location.hash;if(lxRouteRestore){lxRouteKey=k;lxRouteValue=r;return}if(k===lxRouteKey)return;if(!lxRouteKey){history.replaceState({...history.state,lexoraRoute:r,lexoraDepth:0},'',url);lxRouteDepth=0}else{if(!history.state||!history.state.lexoraRoute)history.replaceState({lexoraRoute:lxRouteValue||r,lexoraDepth:lxRouteDepth},'',url);lxRouteDepth++;history.pushState({lexoraRoute:r,lexoraDepth:lxRouteDepth},'',url)}lxRouteKey=k;lxRouteValue=r}
 window.addEventListener('popstate',e=>{const modal=document.getElementById('sh2')||document.getElementById('vmm')||document.getElementById('vlSpeedMenu'),sheet=document.querySelector('#sh:not(:empty)');if(modal||sheet){if(modal)modal.remove();if(sheet)sheet.innerHTML='';history.pushState({lexoraRoute:lxRouteValue||lxRoute(),lexoraDepth:lxRouteDepth},'',location.href);return}const r=e.state&&e.state.lexoraRoute;if(!r)return;lxRouteRestore=true;tab=r.tab||'lib';cur=Number.isFinite(r.cur)?r.cur:0;if(D&&'course'in r)D.curCourse=r.course;if(typeof libView!=='undefined'&&r.view)libView=r.view;if(typeof studyDeck!=='undefined'&&r.studyDeck!==undefined)studyDeck=r.studyDeck;q=null;rv=null;flip=false;draw();lxRouteRestore=false;lxRouteDepth=e.state.lexoraDepth||0;lxRouteKey=JSON.stringify(lxRoute());lxRouteValue=lxRoute()});
-const navLabels = { lib: 'Kütüphane', dict: 'Sözlük', add: 'Ekle', rev: 'Tekrar', bak: 'Yedek' };
+const navLabels = { home: 'Ana sayfa', lib: 'Kurslar', add: 'Oluştur', dict: 'Sözlük', rev: 'Tekrar' };
 const navParent = {
   course: 'lib', lesson: 'lib', vlesson: 'lib', stats: 'lib', settings: 'lib',
   study: 'rev', browse: 'rev', astats: 'rev', export: 'rev', vid: 'add'
 };
+function navActive() {
+  const t = navParent[tab] || tab;
+  if (t === 'lib') return (tab === 'lib' && libView === 'home') ? 'home' : 'lib';
+  return t;
+}
 function drawNavigation() {
-  const active = navParent[tab] || tab;
+  const active = navActive();
   $('#nav').innerHTML = Object.entries(navLabels).map(([key, label]) => {
-    const selected = key === active ? 'class="on" aria-current="page"' : '';
-    return `<button ${selected} onclick="${key==='lib'?'goHome()':`go('${key}')`}">
+    const selected = key === active ? ' on" aria-current="page' : '';
+    const act = key === 'home' ? 'goHome()' : key === 'lib' ? 'goCourses()' : key === 'add' ? 'lxOpenCreate()' : `go('${key}')`;
+    return `<button class="nv-${key}${selected}" aria-label="${label}" title="${label}" onclick="${act}">
       <svg class="nav-icon" aria-hidden="true"><use href="#nav-${key}"></use></svg>
       <small>${label}</small>
     </button>`;
   }).join('');
 }
+function goCourses(){goHome();libSet('courses')}
 function go(t){const parent=navParent[tab],isBack=t===parent||(t==='lib'&&['course','lesson','vlesson','stats','settings'].includes(tab));if(isBack&&lxRouteDepth>0&&history.state&&history.state.lexoraRoute){history.back();return}rv=null;document.body.classList.remove('reviewing');q=null;if(t=='rev')q=null;tab=t;flip=false;draw()}
 function goHome(){
  if(tab==='vlesson'){

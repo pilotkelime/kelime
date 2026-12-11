@@ -340,14 +340,80 @@ ${wotdDone ? '' : `<div class="lx-wotd">
     return 'file';
   }
 
-  window.lxSetAddTab = function lxSetAddTab(t) {
-    window._lxAddTab = t;
+  const SEGS = [['own', 'Kendi dersini oluştur'], ['stream', 'Videolar'], ['vocab', 'Kelime ve deste']];
+  const SRC = {
+    paste: ['own', 'text', 'Yaz veya yapıştır', 'Metni doğrudan yaz ya da yapıştır', 'Metin'],
+    web: ['own', 'link', 'Web sayfası', 'Makale veya haber bağlantısından reklamsız metin', 'Web'],
+    file: ['own', 'file', 'Metin dosyaları ve e-kitaplar', 'PDF, EPUB, DOCX, TXT, SRT, JSON ve daha fazlası', 'Dosya'],
+    ai: ['own', 'sparkles', 'Yapay zekâ dersi', 'Konu ve seviyene göre Türkçe çevirili ders üret', 'Yapay zekâ'],
+    yt: ['stream', 'video', 'YouTube', 'Altyazılı bir videodan zaman damgalı ders', 'YouTube'],
+    vid: ['stream', 'play', 'Video ile çalış', 'YouTube, video dosyası ve altyazı ile oynatıcıda çalış', 'Video'],
+    anki: ['vocab', 'cards', 'Anki destesi', '.apkg dosyasından resimli kartlar', 'Anki'],
+    lingq: ['vocab', 'table', 'LingQ kelimeleri', 'LingQ’dan dışa aktarılan .csv dosyası', 'LingQ'],
+    list: ['vocab', 'clipboard', 'Kelime listesi', 'Kelime, Türkçe, İngilizce, örnek (csv/txt)', 'Liste']
+  };
+  const LEGACY = { video: 'yt', text: 'paste', file: 'file', vocab: 'anki' };
+  const BADGE = { file: 'DOSYA', ai: 'AI' };
+
+  function srcOf(el) {
+    if (el.classList.contains('lx-youtube-import') || el.querySelector('#lessonYtUrl') || el.classList.contains('lx-add-video')) return 'yt';
+    if (el.classList.contains('lx-ai-card')) return 'ai';
+    if (el.querySelector('#lessonWebUrl')) return 'web';
+    if (el.querySelector('#t') || el.querySelector('#n')) return 'paste';
+    if (el.querySelector('#lxDrop') || el.querySelector('#im')) return 'file';
+    const txt = (el.textContent || '').toLowerCase();
+    if (txt.includes('anki destesi')) return 'anki';
+    if (txt.includes('lingq kelimeleri')) return 'lingq';
+    if (el.querySelector('#c') || txt.includes('kelime listesi')) return 'list';
+    return 'file';
+  }
+
+  function srcRows(seg) {
+    return Object.keys(SRC).filter((k) => SRC[k][0] === seg).map((k) => {
+      const [, ic, ti, su] = SRC[k];
+      const bd = BADGE[k] ? `<em class="lx-src-bd">${BADGE[k]}</em>` : '';
+      const act = k === 'vid' ? "go('vid')" : `lxOpenAddSrc('${k}')`;
+      return `<button type="button" class="lx-src" data-src="${k}" onclick="${act}"><span class="lx-src-ico">${lxIcon(ic)}</span>` +
+        `<span class="lx-src-tx"><b>${ti}${bd}</b><small>${su}</small></span>${lxIcon('chevron', 'lx-src-go')}</button>`;
+    }).join('');
+  }
+
+  window.lxAddRefresh = function lxAddRefresh() {
     const root = document.querySelector('.lx-add');
     if (!root) return;
-    root.querySelectorAll('.lx-add-tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
-    root.querySelectorAll('[data-add-pane]').forEach((el) => {
-      el.hidden = el.dataset.addPane !== t;
-    });
+    const src = window._lxAddSrc && SRC[window._lxAddSrc] ? window._lxAddSrc : null;
+    const seg = window._lxAddSeg || (src ? SRC[src][0] : 'own');
+    const head = root.querySelector('.lx-add-head');
+    const list = root.querySelector('.lx-srcwrap');
+    if (head) {
+      head.innerHTML = src
+        ? `<div class="lx-add-head-row"><button type="button" class="lx-back" aria-label="Kaynaklara dön" onclick="lxAddBack()">${lxIcon('back')}</button><div><h2>${SRC[src][2]}</h2><p>${SRC[src][3]}</p></div></div>`
+        : '<div class="lx-addhero"><h2>Gerçek ilerleme, <span>gerçek içerikle</span> başlar.</h2><p>Sevdiğin içeriklerden kendi derslerini oluştur.</p></div>';
+    }
+    if (list) {
+      list.hidden = !!src;
+      list.querySelectorAll('.lx-seg button').forEach((b) => b.classList.toggle('on', b.dataset.seg === seg));
+      const box = list.querySelector('.lx-srclist');
+      if (box) box.innerHTML = srcRows(seg) + (seg === 'stream'
+        ? '<p class="lx-src-note">Netflix ve Prime Video doğrudan alınamaz; altyazı dosyasını (.srt) “Metin dosyaları” ile ekleyebilirsin.</p>' : '');
+    }
+    root.querySelectorAll('[data-add-src]').forEach((el) => { el.hidden = !src || el.dataset.addSrc !== src; });
+    const tb = root.querySelector('.lx-add-target');
+    if (tb) tb.hidden = !src;
+    if (typeof lxIconize === 'function') lxIconize(root);
+  };
+  window.lxOpenAddSrc = function (src) {
+    window._lxAddSrc = SRC[src] ? src : null;
+    window._lxAddSeg = null;
+    lxAddRefresh();
+    scrollTo(0, 0);
+  };
+  window.lxAddBack = function () { window._lxAddSrc = null; lxAddRefresh(); };
+  window.lxAddSeg = function (g) { window._lxAddSeg = g; window._lxAddSrc = null; lxAddRefresh(); };
+  // Eski çağrılar (video / text / file / vocab) yeni kaynaklara yönlenir
+  window.lxSetAddTab = function lxSetAddTab(t) {
+    window._lxAddTab = t;
+    window.lxOpenAddSrc(LEGACY[t] || (SRC[t] ? t : 'paste'));
   };
 
   window.lxUpdateTextStats = function lxUpdateTextStats() {
@@ -577,14 +643,7 @@ ${wotdDone ? '' : `<div class="lx-wotd">
     if (!root || root.dataset.lxEnhanced) return;
     root.dataset.lxEnhanced = '1';
 
-    // 1. Polish header + Smart Paste button
     const head = root.querySelector('.lx-add-head');
-    if (head) {
-      head.innerHTML =
-        '<div class="lx-add-head-row"><div><h2>Ders ekle</h2><p>Video, metin, AI dersi veya dosya ile başla.</p></div>' +
-        '<button type="button" class="lx-paste-btn" onclick="lxSmartPaste()" title="Panodan yapıştır">📋 Yapıştır</button></div>';
-    }
-
     // 2. Fix EN/DE -> EN/DE/RU note and wrap target language + course into one compact bar
     const fields = root.querySelector('.lx-add-fields');
     if (!fields) return;
@@ -598,37 +657,36 @@ ${wotdDone ? '' : `<div class="lx-wotd">
     if (langNote) targetBar.append(langNote);
     if (csw) targetBar.append(csw);
 
-    // 3. Build 4-tab bar
-    const tabBar = document.createElement('div');
-    tabBar.className = 'lx-add-tabs';
-    tabBar.setAttribute('role', 'tablist');
-    tabBar.innerHTML = ADD_TABS.map(([k, ic, label]) =>
-      `<button type="button" role="tab" class="lx-add-tab" data-tab="${k}" onclick="lxSetAddTab('${k}')"><span>${ic}</span><b>${label}</b></button>`
-    ).join('');
+    // 3. Kaynak seçici (Linko tarzı): segmentler + satır listesi
+    const srcWrap = document.createElement('div');
+    srcWrap.className = 'lx-srcwrap';
+    srcWrap.innerHTML = '<div class="lx-seg" role="tablist">' + SEGS.map(([k, l]) =>
+      `<button type="button" role="tab" data-seg="${k}" onclick="lxAddSeg('${k}')">${l}</button>`).join('') +
+      '</div><div class="lx-srclist"></div>';
+    root.insertBefore(srcWrap, fields);
 
     // Move top "Video ile çalış" button inside fields so it lives cleanly under Video tab
     const topVidBtn = root.querySelector(':scope > .lx-add-video');
     if (topVidBtn) {
-      topVidBtn.dataset.addPane = 'video';
+      topVidBtn.dataset.addSrc = 'yt';
       fields.append(topVidBtn);
     }
 
     // Classify all existing cards inside fields without removing any ID or handler
     Array.from(fields.children).forEach((child) => {
       if (child.tagName === 'INPUT' && child.type === 'hidden') return;
-      if (child.dataset.addPane) return;
-      child.dataset.addPane = classifyCard(child);
+      if (child.dataset.addSrc) return;
+      child.dataset.addSrc = srcOf(child);
     });
 
     // The cards that follow the fields block are siblings of it, not children: classify them too,
     // otherwise the tab bar hides nothing and every card shows under every tab.
     Array.from(root.children).forEach((child) => {
-      if (child === head || child === fields || child.dataset.addPane) return;
-      child.dataset.addPane = classifyCard(child);
+      if (child === head || child === fields || child === srcWrap || child.dataset.addSrc || child.classList.contains('lx-add-video')) return;
+      child.dataset.addSrc = srcOf(child);
     });
 
     // Insert targetBar and tabBar cleanly at top of fields
-    fields.prepend(tabBar);
     fields.prepend(targetBar);
 
     // 4. Add Live Word & Reading Time stats to Text card
@@ -645,7 +703,7 @@ ${wotdDone ? '' : `<div class="lx-wotd">
     // 5. Add AI Lesson Generator card inside Text tab
     const aiCard = document.createElement('div');
     aiCard.className = 'box lx-bak-card lx-ai-card';
-    aiCard.dataset.addPane = 'text';
+    aiCard.dataset.addSrc = 'ai';
     aiCard.innerHTML =
       '<div class="lx-ai-badge">✨ Yapay Zekâ</div>' +
       '<b>Konu ve seviyeye göre ders üret</b>' +
@@ -674,8 +732,7 @@ ${wotdDone ? '' : `<div class="lx-wotd">
     fields.append(aiCard);
 
     // Activate remembered or default tab
-    const active = window._lxAddTab || 'video';
-    window.lxSetAddTab(active);
+    window.lxAddRefresh();
   };
 
   function wrapDrawForAdd() {

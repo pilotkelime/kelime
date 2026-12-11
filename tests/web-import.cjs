@@ -21,10 +21,10 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
  await p.evaluate(()=>go('add'));await p.waitForTimeout(500);
  // 1) Sekmeler gerçekten kart gizliyor mu?
  const vis=async()=>p.evaluate(()=>[...document.querySelectorAll('.lx-add > .box, .lx-add-fields > .box')].filter(e=>e.offsetParent!==null).map(e=>(e.querySelector('b')||e).textContent.trim().slice(0,12)));
- await p.click('.lx-add-tab[data-tab=text]');let v=await vis();assert.ok(v.some(x=>x.includes('Web')),'Metin sekmesinde web kartı: '+v);assert.ok(!v.some(x=>x.includes('Dosyadan')),'Metin sekmesinde dosya kartı görünmemeli: '+v);
- await p.click('.lx-add-tab[data-tab=file]');v=await vis();assert.deepEqual(v.filter(x=>x.includes('Dosyadan')).length,1);assert.ok(!v.some(x=>x.includes('Web')));
- await p.click('.lx-add-tab[data-tab=vocab]');v=await vis();assert.ok(v.some(x=>x.includes('Anki'))&&v.some(x=>x.includes('LingQ')));
- await p.click('.lx-add-tab[data-tab=text]');
+ await p.evaluate(()=>lxOpenAddSrc('web'));let v=await vis();assert.ok(v.some(x=>x.includes('Web')),'Metin sekmesinde web kartı: '+v);assert.ok(!v.some(x=>x.includes('Dosyadan')),'Metin sekmesinde dosya kartı görünmemeli: '+v);
+ await p.evaluate(()=>lxSetAddTab('file'));v=await vis();assert.deepEqual(v.filter(x=>x.includes('Dosyadan')).length,1);assert.ok(!v.some(x=>x.includes('Web')));
+ await p.evaluate(()=>lxOpenAddSrc('anki'));v=await vis();assert.ok(v.some(x=>x.includes('Anki'))&&!v.some(x=>x.includes('LingQ')));await p.evaluate(()=>lxOpenAddSrc('lingq'));v=await vis();assert.ok(v.some(x=>x.includes('LingQ'))&&!v.some(x=>x.includes('Anki')));
+ await p.evaluate(()=>lxOpenAddSrc('web'));
  // 2) İngilizce haber sayfası: reklam/menü/çerez/yorum ayıklanmalı
  await p.fill('#lessonWebUrl','https://news.test/en');await p.click('#lessonWebGo');await p.waitForSelector('#lessonWebText',{timeout:20000});
  const txt=await p.inputValue('#lessonWebText'),name=await p.inputValue('#lessonWebName'),lg=await p.inputValue('#lessonWebLang');
@@ -36,10 +36,10 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
  const saved=await p.evaluate(()=>D.texts.filter(t=>t.src==='web').map(t=>({l:t.l,n:t.n,wu:t.wu,c:!!t.c,w:t.t.split(/\s+/).length})));
  assert.equal(saved.length,1);assert.deepEqual([saved[0].l,saved[0].wu,saved[0].c],['en','https://news.test/en',true]);
  // 4) Aynı adres ikinci kez: yeni ders oluşturmaz
- await p.evaluate(()=>go('add'));await p.waitForTimeout(400);await p.click('.lx-add-tab[data-tab=text]');await p.fill('#lessonWebUrl','news.test/en');await p.click('#lessonWebGo');await p.waitForTimeout(600);
+ await p.evaluate(()=>go('add'));await p.waitForTimeout(400);await p.evaluate(()=>lxOpenAddSrc('web'));await p.fill('#lessonWebUrl','news.test/en');await p.click('#lessonWebGo');await p.waitForTimeout(600);
  assert.equal(await p.evaluate(()=>D.texts.filter(t=>t.src==='web').length),1);
  // 5) Almanca (ISO-8859-1) sayfa: umlaut bozulmamalı, dil de olarak algılanmalı (uygulama dili EN iken)
- await p.evaluate(()=>go('add'));await p.waitForTimeout(400);await p.click('.lx-add-tab[data-tab=text]');await p.fill('#lessonWebUrl','Bakınız: https://news.test/de güzel');await p.click('#lessonWebGo');await p.waitForSelector('#lessonWebText',{timeout:20000});
+ await p.evaluate(()=>go('add'));await p.waitForTimeout(400);await p.evaluate(()=>lxOpenAddSrc('web'));await p.fill('#lessonWebUrl','Bakınız: https://news.test/de güzel');await p.click('#lessonWebGo');await p.waitForSelector('#lessonWebText',{timeout:20000});
  const de=await p.inputValue('#lessonWebText');assert.match(de,/Leuchtturmwärter/);assert.match(de,/verließen/);assert.equal(await p.inputValue('#lessonWebLang'),'de');
  assert.match(await p.textContent('#lessonWebOut'),/Almanca görünüyor/);
  // 6) Çok kısa sayfa ve bilinmeyen adres: anlaşılır hata, ders eklenmez

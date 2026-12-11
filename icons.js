@@ -1,0 +1,96 @@
+/* Lexora ortak ikon seti: emojilerin yerine tek tip çizgi ikonlar (v231) */
+(function () {
+  const P = {
+    speaker: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+    cards: '<rect x="3.5" y="6" width="12" height="14" rx="2.2"/><path d="M8 6V4.8A1.8 1.8 0 0 1 9.8 3h8.4A2.3 2.3 0 0 1 20.5 5.3v10A1.8 1.8 0 0 1 18.7 17H15.5"/>',
+    video: '<rect x="3" y="5.5" width="13" height="13" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3"/>',
+    play: '<path d="M8 5.5v13l11-6.5-11-6.5Z"/>',
+    file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+    text: '<path d="M5 6h14M5 11h14M5 16h9"/>',
+    books: '<path d="M4 4h4v16H4zM10 4h4v16h-4z"/><path d="m16 6 3.8-1 3 14.5-3.8 1z"/>',
+    table: '<rect x="3.5" y="5" width="17" height="14" rx="2.2"/><path d="M3.5 10h17M9.5 5v14"/>',
+    globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.5 3.6 5.4 3.6 8.5s-1 6-3.6 8.5c-2.6-2.5-3.6-5.4-3.6-8.5s1-6 3.6-8.5Z"/>',
+    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    download: '<path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/>',
+    clipboard: '<rect x="5.5" y="4.5" width="13" height="16" rx="2.2"/><path d="M9 4.5h6v2.5H9zM9 12h6M9 16h4"/>',
+    sparkles: '<path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3ZM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/>',
+    chat: '<path d="M4 5.5h16v10.5H10l-4.5 3.5V16H4z"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>',
+    scroll: '<path d="M7 4h11v13a3 3 0 0 1-3 3H6a3 3 0 0 0 3-3V4ZM7 4a2.5 2.5 0 0 0-2.5 2.5V8H7M11 9h4M11 13h4"/>',
+    bookopen: '<path d="M12 6c-2.6-1.8-5.6-2-9-1v13c3.4-1 6.4-.8 9 1 2.6-1.8 5.6-2 9-1V5c-3.4-1-6.4-.8-9 1ZM12 6v13"/>',
+    folder: '<path d="M3.5 7a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7Z"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    home: '<path d="M4 11 12 4l8 7v8.5a.5.5 0 0 1-.5.5H15v-5.5H9V20H4.5a.5.5 0 0 1-.5-.5V11Z"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    close: '<path d="M6 6l12 12M18 6 6 18"/>',
+    back: '<path d="M15 5 8 12l7 7"/>',
+    chevron: '<path d="m9 5 7 7-7 7"/>',
+    cloud: '<path d="M7 17H5.5a4.5 4.5 0 0 1-.3-9A7 7 0 0 1 18.5 7a5 5 0 0 1 .5 10h-2M12 20v-9m-3 3 3-3 3 3"/>',
+    palette: '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-.9 2-1.8 0-1.4-1.2-1.6-1.2-2.8 0-.9.7-1.4 1.6-1.4H17a3.5 3.5 0 0 0 3.5-3.5C20.5 6.6 16.7 3.5 12 3.5Z"/><circle cx="7.8" cy="11" r=".9"/><circle cx="10.5" cy="7.5" r=".9"/><circle cx="15" cy="7.8" r=".9"/>'
+  };
+  const MAP = {
+    '🔊': 'speaker', '🔈': 'speaker', '🔉': 'speaker', '🃏': 'cards', '🎬': 'video', '▶': 'play', '📄': 'file', '📝': 'text',
+    '📚': 'books', '🟡': 'table', '🌐': 'globe', '📥': 'download', '📋': 'clipboard', '✨': 'sparkles', '💬': 'chat',
+    '🗨': 'chat', '🗣': 'mic', '📜': 'scroll', '📖': 'bookopen', '🗂': 'folder', '⏱': 'clock', '🎨': 'palette'
+  };
+  window.lxIcon = function (n, cls) {
+    return '<svg class="lx-i' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (P[n] || '') + '</svg>';
+  };
+  function mount() {
+    if (document.getElementById('lxi-sprite')) return;
+    const s = document.createElement('div');
+    s.id = 'lxi-sprite';
+    s.style.display = 'none';
+    s.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg">' + Object.keys(P).map((k) =>
+      '<symbol id="lxi-' + k + '" viewBox="0 0 24 24">' + P[k] + '</symbol>').join('') + '</svg>';
+    document.body.prepend(s);
+  }
+  const RE = /^(\s*)(🔊|🔈|🔉|🃏|🎬|▶|📄|📝|📚|🟡|🌐|📥|📋|✨|💬|🗨|🗣|📜|📖|🗂|⏱|🎨)️?\s?/u;
+  const SKIP = '.lcard,.lrow2,.lrow,.drow,.vs,.psent,.vpage,.atr,.aen,.pair,.vsent,.mean,textarea,input,script,style,svg,[data-no-icons]';
+  const OK = 'button,summary,b,h2,h3,label,.lx-ai-badge,.lx-btn-ico,.lx-drop-ico,.lx-add-tab span,.lx-text-stats span,.lx-src-ico';
+  function walk(root) {
+    if (!root || root.nodeType !== 1 && root.nodeType !== 3) return;
+    const base = root.nodeType === 3 ? root.parentNode : root;
+    if (!base || !base.closest) return;
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const hits = [];
+    let n = root.nodeType === 3 ? root : tw.nextNode();
+    while (n) {
+      if (RE.test(n.nodeValue)) hits.push(n);
+      n = root.nodeType === 3 ? null : tw.nextNode();
+    }
+    hits.forEach((t) => {
+      const p = t.parentElement;
+      if (!p || p.closest(SKIP) || !(p.matches(OK) || p.closest(OK))) return;
+      const m = RE.exec(t.nodeValue);
+      if (!m) return;
+      const name = MAP[m[2]];
+      if (!name || !P[name]) return;
+      const sp = document.createElement('span');
+      sp.innerHTML = lxIcon(name);
+      const ic = sp.firstChild;
+      t.nodeValue = t.nodeValue.slice(m[0].length);
+      t.parentNode.insertBefore(ic, t);
+      if (!t.nodeValue.trim() && !ic.previousSibling && !t.nextSibling) ic.classList.add('solo');
+    });
+  }
+  let queue = new Set(), raf = 0;
+  function flush() {
+    raf = 0;
+    const q = queue; queue = new Set();
+    q.forEach((n) => { if (n.isConnected) walk(n); });
+  }
+  function start() {
+    mount();
+    walk(document.body);
+    new MutationObserver((recs) => {
+      for (const r of recs) {
+        r.addedNodes.forEach((n) => { if (!(n.nodeType === 1 && n.classList.contains('lx-i'))) queue.add(n); });
+        if (r.type === 'characterData') queue.add(r.target);
+      }
+      if (!raf && queue.size) raf = requestAnimationFrame(flush);
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  window.lxIconize = walk;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
