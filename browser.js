@@ -5,7 +5,7 @@ const ST=['Yeni','Öğrenme','Tekrar','Yeniden öğrenme'];
 function brCards(){const now=Date.now(),eod=dayStart(now)+DAY,toks=br.q.trim().split(/\s+/).filter(Boolean),txt=[],cond=[];
  for(const t of toks){const m=t.match(/^(is|deck|tag|flag):(.+)$/i);if(m)cond.push([m[1].toLowerCase(),m[2].toLowerCase()]);else txt.push(norm(t))}
  if(br.f!=='all')cond.push(['is',br.f]);
- let list=Object.entries(D.words).filter(([k,w])=>isCard(w)).map(([k,w])=>({k,w,s:sc(w)}));
+ const lg0=lang()+':';let list=Object.entries(D.words).filter(([k,w])=>k.startsWith(lg0)&&isCard(w)).map(([k,w])=>({k,w,s:sc(w)}));
  list=list.filter(({k,w,s})=>{for(const[c,v]of cond){
    if(c==='is'){if(v==='suspended'?!w.susp:w.susp)return false;if(v==='new'&&s.t!==0)return false;if(v==='learn'&&!(s.t===1||s.t===3))return false;if(v==='review'&&s.t!==2)return false;if(v==='due'&&!(s.t!==0&&s.due<eod))return false;if(v==='leech'&&!(/(^|\s)leech(\s|$)/.test(w.tags||'')||(s.lapses||0)>=8))return false;if(v==='marked'&&!/(^|\s)marked(\s|$)/.test(w.tags||''))return false;if(v==='flagged'&&!w.flag)return false;if(v==='buried'&&w.bury!==dayStart())return false}
    if(c==='flag'&&(w.flag||0)!==+v)return false;
@@ -34,7 +34,7 @@ function browseScreen(v){const list=brCards(),shown=list.slice(0,br.lim),selN=[.
 function bulk(a){const ks=[...br.sel].filter(k=>D.words[k]),m=$('#bm2'),done=msg=>{save();toast(msg);draw()};
  if(a==='susp'){ks.forEach(k=>D.words[k].susp=true);return done(ks.length+' kart askıya alındı')}
  if(a==='unsusp'){ks.forEach(k=>D.words[k].susp=false);return done(ks.length+' kart askıdan çıktı')}
- if(a==='deck'){m.innerHTML=`<div class="box"><select id="bd2">${deckList().map(d=>`<option>${esc(d)}</option>`).join('')}<option value="+">➕ Yeni deste…</option></select><input id="bd3" placeholder="Yeni deste adı" style="display:none"><div class="row"><button id="bdo">Taşı</button><button onclick="$('#bm2').textContent=''">Vazgeç</button></div></div>`;
+ if(a==='deck'){m.innerHTML=`<div class="box"><select id="bd2">${deckList(lang()).map(d=>`<option>${esc(d)}</option>`).join('')}<option value="+">➕ Yeni deste…</option></select><input id="bd3" placeholder="Yeni deste adı" style="display:none"><div class="row"><button id="bdo">Taşı</button><button onclick="$('#bm2').textContent=''">Vazgeç</button></div></div>`;
   $('#bd2').onchange=e=>$('#bd3').style.display=e.target.value==='+'?'':'none';$('#bdo').onclick=()=>{let d=$('#bd2').value;if(d==='+')d=$('#bd3').value.trim()||'Kendi kelimelerim';ks.forEach(k=>D.words[k].deck=d);done(ks.length+' kart taşındı')};return}
  if(a==='ai'){if(!aiReady()){m.innerHTML='<div class="box">Önce ⚙️ Ayarlar\'dan yapay zekâ anahtarını gir.</div>';return}m.innerHTML=`<div class="box"><b>${ks.length} kart</b> ${aiName()} ile doldurulsun mu? Mevcut anlam, cümle ve ipucu alanlarının üzerine yazılır.<label class="auto"><input type="checkbox" id="aiimg" ${aiCfg().key&&aiCfg().img?'':'disabled'}> Resim de üret (Gemini; daha yavaş ve ücretli)</label><div class="row"><button id="aigo">✨ Doldur</button><button onclick="$('#bm2').textContent=''">Vazgeç</button></div></div>`;$('#aigo').onclick=()=>aiBulk(ks,$('#aiimg').checked);return}
  if(a==='flag'){m.innerHTML=`<div class="box flags">${FLAGS.map(([n,c],i)=>`<button title="${n}" style="background:${c||'var(--card)'}" onclick="bulkFlag(${i})">${i?'':'✕'}</button>`).join('')}</div>`;return}

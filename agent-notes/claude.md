@@ -59,3 +59,11 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v209 (claude): UI audit: stats/Yedek hero text readable (.hero .goalrow, .lx-bak-hero), Tekrar deck rows labelled Yeni/Öğrenme/Tekrar + 🎯 Çalış, plainer deck-settings summary, header language chip shows number only, browser row no longer repeats Yeni · yeni.
 
 - v210 (claude): lingqcsv.js: LingQ CSV import now also RAISES levels of existing words (incl. picture cards) to the higher LingQ level (known=5, never lowers; ignored untouched) and reports it. German CSV (13796 rows) tested.
+
+## v230 (Claude)
+- themes.js: theme sheet (system/light/dark/oled/paper/forest) + accent colours (default/blue/gold/violet/rose); keys lexora-theme, lexora-accent. Both header and home 🌓 buttons open it (cycleTheme kept as fallback).
+- Default accent contrast fixed (light #0d7e80, dark button text --on-ac).
+- Language following: Tekrar (deckRows), card browser, Anki stats now filter by current language; setAppLang resets ast.deck.
+- Add > Dosya: drag-drop zone (.lx-drop) with format chips; web card note collapsed.
+- Tests: tests/lang-theme.cjs added; web-import and button-audit re-run OK.
+- Not verified: live Pages deploy, real websites, real YouTube import.

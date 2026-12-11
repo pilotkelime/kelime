@@ -1868,3 +1868,50 @@ body.vl-controls-collapsed.vlpagemode #v #vlpagescroll{padding-bottom:calc(70px 
   min-height: 0;
   cursor: pointer;
 }
+
+/* v230: varsayılan turkuaz, beyaz düğme metniyle 4.5:1 altındaydı (4.12); koyu temada beyaz metin okunmuyordu. */
+:root:not([data-skin]){--ac:#0d7e80;--ac-hover:#0a6466}
+:root[data-theme="dark"]:not([data-skin]){--ac:#26c2c5;--ac-hover:#35d6d9;--on-ac:#04202a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-skin]){--ac:#26c2c5;--ac-hover:#35d6d9;--on-ac:#04202a}}
+/* === v230: tema paletleri (themes.js) ve vurgu renkleri ===
+ * data-theme (light/dark) kipi belirler; data-skin palet, data-accent vurgu rengi ekler. Eski rozet/seviye renkleri data-theme'e bağlı kalır. */
+:root[data-skin="oled"]{color-scheme:dark;--bg:#0b0d12;--fg:#e8eaf0;--card:#151922;--line:#2a3140;--ac:#5b9dff;--ac-hover:#7db2ff;--ac2:#f2c14e;--ink:#f4f6fa;--muted:#9aa3b5;--soft:#1e2430;--shadow:0 12px 30px rgba(0,0,0,.5);--lx-hero-bg:linear-gradient(155deg,#10141c 0%,#171d29 55%,#0d1118 100%);--lx-hero-border:#262f40;--lx-streak-bg:linear-gradient(90deg,#1a1f2b 0%,#151922 100%);--lx-streak-border:#2e3648;--lx-ring-track:#263045;--on-ac:#06101f}
+:root[data-skin="paper"]{color-scheme:light;--bg:#f6f1e7;--fg:#2d2a24;--card:#fffdf7;--line:#e6dcc6;--ac:#1f7a6d;--ac-hover:#18635a;--ac2:#b8860b;--ink:#231f18;--muted:#6f6657;--soft:#efe7d6;--shadow:0 10px 28px rgba(80,60,20,.08);--lx-hero-bg:linear-gradient(155deg,#f3ead7 0%,#faf5ea 52%,#efe4cb 100%);--lx-hero-border:#e2d4b4;--lx-streak-bg:linear-gradient(90deg,#fbf0d6 0%,#fffdf7 100%);--lx-streak-border:#ead9ae;--lx-ring-track:#e6dcc6;--on-ac:#ffffff}
+:root[data-skin="forest"]{color-scheme:dark;--bg:#0e1a14;--fg:#e8eee9;--card:#16251c;--line:#25382c;--ac:#69c49c;--ac-hover:#86d6b2;--ac2:#d3af70;--ink:#e8f2ea;--muted:#9bb3a3;--soft:#1d3024;--shadow:0 12px 30px rgba(0,0,0,.4);--lx-hero-bg:linear-gradient(155deg,#122419 0%,#1a3224 55%,#0d1a12 100%);--lx-hero-border:#27402f;--lx-streak-bg:linear-gradient(90deg,#1c2b21 0%,#16251c 100%);--lx-streak-border:#2f4637;--lx-ring-track:#27402f;--on-ac:#06170f}
+:root[data-accent="blue"]{--ac:#2d6fcf;--ac-hover:#2459a8;--on-ac:#ffffff}
+:root[data-accent="gold"]{--ac:#8f6008;--ac-hover:#744d06;--on-ac:#ffffff}
+:root[data-accent="violet"]{--ac:#7050d0;--ac-hover:#5b3fb3;--on-ac:#ffffff}
+:root[data-accent="rose"]{--ac:#c42f5c;--ac-hover:#a32549;--on-ac:#ffffff}
+:root[data-theme="dark"][data-accent="blue"]{--ac:#6aa5ff;--ac-hover:#8bbaff;--on-ac:#06101f}
+:root[data-theme="dark"][data-accent="gold"]{--ac:#f0be5b;--ac-hover:#f5cf85;--on-ac:#1d1400}
+:root[data-theme="dark"][data-accent="violet"]{--ac:#a58bff;--ac-hover:#bba6ff;--on-ac:#120a2e}
+:root[data-theme="dark"][data-accent="rose"]{--ac:#ff7a9c;--ac-hover:#ff9bb5;--on-ac:#2a0612}
+:root:not([data-theme="light"]) .lx-btn-primary,.lx-btn-primary,.lx-bak > .box > .row > button:first-child{color:var(--on-ac,#ffffff)}
+.theme-toggle{min-height:44px}
+.lx-tsheet{position:fixed;inset:0;z-index:2000;display:flex;align-items:flex-end;justify-content:center}
+.lx-tback{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.lx-tpanel{position:relative;width:100%;max-width:560px;max-height:88vh;overflow:auto;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+.lx-thead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.lx-thead b{font-size:18px;color:var(--ink)}
+.lx-tclose{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--soft);color:var(--fg);font-size:16px;margin:0}
+.lx-tlabel{margin:14px 0 8px;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.lx-tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lx-topt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:0;padding:10px;text-align:left;background:var(--soft);color:var(--fg);border:2px solid var(--line);border-radius:14px;min-height:44px}
+.lx-topt b{font-size:15px;color:var(--ink)}.lx-topt small{font-size:12px;color:var(--muted)}
+.lx-topt[aria-pressed="true"],.lx-aopt[aria-pressed="true"] span{border-color:var(--ac);box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 35%,transparent)}
+.lx-tprev{position:relative;display:block;width:100%;height:52px;border-radius:9px;border:1px solid rgba(128,128,128,.35);overflow:hidden}
+.lx-tprev i{position:absolute;left:8px;top:8px;width:26px;height:8px;border-radius:4px}.lx-tprev u{position:absolute;left:8px;height:5px;border-radius:3px;opacity:.55;text-decoration:none}.lx-tprev u:nth-of-type(1){top:24px;width:70%}.lx-tprev u:nth-of-type(2){top:34px;width:48%}
+.lx-tacc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.lx-aopt{display:flex;flex-direction:column;align-items:center;gap:5px;margin:0;padding:4px 0;background:transparent;border:0;color:var(--fg);min-height:44px}
+.lx-aopt span{display:block;width:36px;height:36px;border-radius:50%;border:2px solid var(--line)}.lx-aopt small{font-size:11px;color:var(--muted)}
+
+/* === v230: Ekle ekranı — dosya bırakma alanı ve toparlanmış kartlar === */
+.lx-drop{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px 0 4px;padding:26px 16px;text-align:center;border:2px dashed color-mix(in srgb,var(--ac) 55%,var(--line));border-radius:18px;background:color-mix(in srgb,var(--ac) 6%,var(--card));color:var(--fg);cursor:pointer;transition:background-color .15s,border-color .15s}
+.lx-drop:hover,.lx-drop.over,.lx-drop:focus-within{background:color-mix(in srgb,var(--ac) 13%,var(--card));border-color:var(--ac)}
+.lx-drop-ico{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:16px;background:color-mix(in srgb,var(--ac) 16%,var(--card));font-size:26px}
+.lx-drop>b{font-size:16px;color:var(--ink)}
+.lx-fchips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.lx-fchips i{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.04em;padding:4px 9px;border-radius:999px;background:var(--soft);color:var(--muted);border:1px solid var(--line)}
+.lx-drop input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.lx-web-note{margin:6px 0 10px}.lx-web-note small{display:block;line-height:1.5}
+.lx-web-prev{margin-top:10px}.lx-web-prev textarea{width:100%;box-sizing:border-box}
+.lx-add .lx-bak-card{margin-bottom:14px}

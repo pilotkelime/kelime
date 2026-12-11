@@ -1,10 +1,10 @@
 // Anki istatistikleri: bugün, gelecek tahmini, kart sayıları, tekrarlar, aralıklar, kolaylık, cevap düğmeleri.
 let ast={deck:'',days:30};
-function aCards(){return Object.entries(D.words).filter(([k,w])=>w.s==1&&(!ast.deck||(w.deck||'Kendi kelimelerim')===ast.deck||(w.deck||'').startsWith(ast.deck+'::'))).map(([k,w])=>({k,w,s:sc(w)}))}
+function aCards(){const lg0=lang()+':';return Object.entries(D.words).filter(([k,w])=>k.startsWith(lg0)&&w.s==1&&(!ast.deck||(w.deck||'Kendi kelimelerim')===ast.deck||(w.deck||'').startsWith(ast.deck+'::'))).map(([k,w])=>({k,w,s:sc(w)}))}
 function bars(vals,labels,colors,h){const mx=Math.max(1,...vals.map(v=>Array.isArray(v)?v.reduce((a,b)=>a+b,0):v));
  return`<div class="achart" style="height:${h||130}px">${vals.map((v,i)=>{const parts=Array.isArray(v)?v:[v];return`<div class="acol" title="${labels[i]}: ${parts.reduce((a,b)=>a+b,0)}"><div class="astack">${parts.map((p,j)=>`<i style="height:${100*p/mx}%;background:${colors[j]}"></i>`).join('')}</div><small>${labels[i]}</small></div>`}).join('')}</div>`}
 function pct(a,b){return b?Math.round(100*a/b)+'%':'–'}
-function ankiStats(v){const cs=aCards(),ks=new Set(cs.map(c=>c.k)),now=Date.now(),ds=dayStart(now),log=(D.revlog||[]).filter(r=>ks.has(r.k)||!D.words[r.k]&&!ast.deck);
+function ankiStats(v){const cs=aCards(),ks=new Set(cs.map(c=>c.k)),now=Date.now(),ds=dayStart(now),log=(D.revlog||[]).filter(r=>ks.has(r.k)||!D.words[r.k]&&!ast.deck&&String(r.k).startsWith(lang()+':'));
  const tl=log.filter(r=>r.t>=ds),again=tl.filter(r=>r.e===1).length,trev=tl.filter(r=>r.ty===2),trc=trev.filter(r=>r.e>1).length,mins=Math.round(tl.reduce((a,r)=>a+(r.ms||0),0)/60000);
  // gelecek tahmini
  const N=ast.days,fut=Array(N).fill(0);let over=0;cs.forEach(({w,s})=>{if(w.susp||s.t===0)return;const d=Math.floor((dayStart(s.due)-ds)/DAY);if(d<=0)over++;else if(d<N)fut[d]++});fut[0]=over;
@@ -24,7 +24,7 @@ function ankiStats(v){const cs=aCards(),ks=new Set(cs.map(c=>c.k)),now=Date.now(
  const btn=grp.map(([n,f])=>{const r=lp.filter(f);return{n,c:[1,2,3,4].map(e=>r.filter(x=>x.e===e).length),ok:pct(r.filter(x=>x.e>1).length,r.length)}});
  const young=lp.filter(r=>r.ty===2&&r.iv<21),mature=lp.filter(r=>r.ty===2&&r.iv>=21);
  v.innerHTML=`<div class="phead"><button onclick="go('rev')" title="Desteler">←</button><b>📈 Anki istatistikleri</b></div>
- <div class="row"><select onchange="ast.deck=this.value;draw()"><option value="">Tüm desteler</option>${deckList().map(d=>`<option ${d===ast.deck?'selected':''}>${esc(d)}</option>`).join('')}</select><select onchange="ast.days=+this.value;draw()">${[[30,'1 ay'],[90,'3 ay'],[365,'1 yıl']].map(([n,t])=>`<option value="${n}" ${ast.days==n?'selected':''}>${t}</option>`).join('')}</select></div>
+ <div class="row"><select onchange="ast.deck=this.value;draw()"><option value="">Tüm desteler (${LNAME[lang()]||lang()})</option>${deckList(lang()).map(d=>`<option ${d===ast.deck?'selected':''}>${esc(d)}</option>`).join('')}</select><select onchange="ast.days=+this.value;draw()">${[[30,'1 ay'],[90,'3 ay'],[365,'1 yıl']].map(([n,t])=>`<option value="${n}" ${ast.days==n?'selected':''}>${t}</option>`).join('')}</select></div>
  <div class="box"><b>Bugün</b><div class="stats dk"><div><b>${tl.length}</b><small>kart çalışıldı</small></div><div><b>${mins}</b><small>dakika</small></div><div><b>${again}</b><small>Tekrar'a basıldı</small></div><div><b>${pct(trc,trev.length)}</b><small>tekrarda doğru</small></div></div></div>
  <div class="box"><b>Gelecek tahmini</b><small class="sub">Önümüzdeki günlerde gelecek tekrar sayısı (bugün: gecikenler dahil ${over})</small>${bars(fut,futL,['#30a46c'])}<small>Toplam ${fut.reduce((a,b)=>a+b,0)} tekrar · günlük ortalama ${(fut.reduce((a,b)=>a+b,0)/N).toFixed(1)}</small></div>
  <div class="box"><b>Kart sayıları</b><div class="stackbar">${[['yeni','#3b82f6','Yeni'],['ogr','#e5484d','Öğrenme'],['genc','#7ed79a','Genç'],['olgun','#1f7a45','Olgun'],['ask','#f2c037','Askıda']].map(([k,col])=>`<i style="width:${100*c[k]/tot}%;background:${col}"></i>`).join('')}</div>

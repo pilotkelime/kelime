@@ -119,3 +119,10 @@ function webSave(){const p=webPending;if(!p)return;
  splitLong(name,txt).forEach(x=>{const t={id:uid('t'),l,c,n:x.n,t:x.t,src:'web',wu:p.url};D.texts.push(t);added.push(t)});
  webPending=null;save();queueLessonCovers(added);queueLessonTranslations(added);
  toast(added.length>1?added.length+' ders eklendi':'Ders eklendi');openL(first)}
+
+// Dosya bırakma alanı (.lx-drop): sürüklenen ilk dosya, kartın dosya girişine verilip normal içe aktarma çalıştırılır.
+document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.closest('.lx-drop');if(d){e.preventDefault();d.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('.lx-drop');if(d)d.classList.remove('over')});
+document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('.lx-drop');if(!d)return;e.preventDefault();d.classList.remove('over');
+ const inp=d.querySelector('input[type=file]'),f=e.dataTransfer&&e.dataTransfer.files[0];if(!inp||!f)return;
+ const dt=new DataTransfer();dt.items.add(f);inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}))});

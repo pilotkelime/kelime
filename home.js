@@ -241,7 +241,7 @@
                     <button type="button" class="${l === 'de' ? 'selected' : ''}" aria-pressed="${l === 'de'}" onclick="lxSetLanguage('de')"><span>🇩🇪 Almanca</span><b>${deCount.toLocaleString('tr')} kelime</b></button>
                   </div>
                 </details>
-                <button type="button" class="lx-icon-btn" aria-label="Görünüm temasını değiştir" title="Görünüm" onclick="if(typeof cycleTheme==='function')cycleTheme()">🌓</button>
+                <button type="button" class="lx-icon-btn" aria-label="Tema ve renk seç" title="Tema ve renk" onclick="if(typeof openThemeSheet==='function')openThemeSheet();else if(typeof cycleTheme==='function')cycleTheme()">🌓</button>
                 <button type="button" class="lx-icon-btn" aria-label="Ayarlar" onclick="go('settings')">⚙️</button>
               </div>
             </div>
