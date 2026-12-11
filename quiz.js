@@ -43,7 +43,7 @@ function mStart(){const all=q.all||pool().filter(w=>firstMean(w)),seen=new Set()
  q={match:true,phase:'run',all,pick,t0:Date.now(),pen:0,miss:0,left:pick.length,sel:null,tiles:mix(pick.flatMap((w,i)=>{const pic=so().pic&&hasPic(w),img=pic?(w.img||w.imgs[0]):'';const wordSide=pic&&so().picPair==='word';return[{i,txt:w.w,img,k:'w',cap:img&&!wordSide?w.w:''},{i,txt:wordSide?w.w:shortDef(w),k:wordSide?'w':'m'}]}))};
  clearInterval(mTimer);mTimer=setInterval(()=>{const e=document.getElementById('mtime');if(!e||!q||q.phase!=='run'){clearInterval(mTimer);return}e.textContent=fmtT(mNow())},100);draw()}
 function mLang(){const o=so();o.lang=o.lang==='en'?'tr':'en';save();if(q&&q.pick)q.tiles.forEach(t=>{if(t.k==='m'&&!t.done)t.txt=shortDef(q.pick[t.i])});draw()}
-function mFit(){document.querySelectorAll('#p .mt .mtx').forEach(s=>{const b=s.parentNode;s.style.fontSize='';let fs=parseFloat(getComputedStyle(s).fontSize)||16,n=0;while(n++<40&&fs>9&&(s.scrollWidth>s.clientWidth+1||b.scrollHeight>b.clientHeight+1)){fs-=1;s.style.fontSize=fs+'px'}})}
+function mFit(){document.querySelectorAll('#p .mt .mtx,#p .mt .mcap').forEach(s=>{const b=s.parentNode;s.style.fontSize='';let fs=parseFloat(getComputedStyle(s).fontSize)||16,n=0;while(n++<40&&fs>9&&(s.scrollWidth>s.clientWidth+1||b.scrollHeight>b.clientHeight+1)){fs-=1;s.style.fontSize=fs+'px'}})}
 function mFitSoon(){if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>requestAnimationFrame(mFit))}
 function mFull(){so().mfull=!so().mfull;save();draw()}
 function mPick(i){const t=q.tiles[i];if(t.done)return;if(q.sel===null||q.sel===i){q.sel=q.sel===i?null:i;draw();return}

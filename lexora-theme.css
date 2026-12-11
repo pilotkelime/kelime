@@ -2157,3 +2157,6 @@ body.match-full #p .mcap{font-size:clamp(16px,4.8vw,24px)}
 /* v251: uzun kelime kırılmaz, sığacak şekilde küçülür */
 body.study-match-mode #p .mt{word-break:normal;overflow-wrap:normal;hyphens:none}
 body.study-match-mode #p .mt .mtx{display:block;width:100%;text-align:center}
+
+/* v252: resim yazısı da kırılmaz, sığdırılır */
+body.study-match-mode #p .mcap{overflow-wrap:normal;word-break:normal;hyphens:none}
