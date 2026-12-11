@@ -73,3 +73,8 @@ Only Claude edits this file. Read the other files in this folder before you star
 - icons.js: shared line-icon set (`lxIcon(name)`) + MutationObserver that swaps UI emoji (🔊🃏🎬📄📝…) inside buttons/headings for SVG. Skips lesson/word content. One speaker icon everywhere.
 - Add screen = Linko-style source chooser (segments own/stream/vocab, rows -> `lxOpenAddSrc(src)`; cards tagged `data-add-src`). `lxSetAddTab('video'|'text'|'file'|'vocab')` still works and maps to yt/paste/file/anki. Old `.lx-add-tab` bar is gone; tests updated.
 - Note: `.lx-hero` is the HOME card class; the add hero is `.lx-addhero`.
+
+## v232 (Claude)
+- Dictionary: speaker/level badges use SVG icons; tapping the level badge (`.lvc`) opens `lxLevelPick` (levels 1-4, known ✓, ignore) using `setLevel`. icons.js no longer skips `.drow` (only `.di>b`, `.di>span`).
+- Review: 5th button "Biliyorum" (`answer(5)`): scheduled as Easy (ease 4), sets `w.s=2` (leaves the review queue), revlog gets `e:4, kn:1`. Anki export is unchanged: revlog ease stays 1-4, cards still exported with their schedule.
+- tests/dict-review.cjs added.

@@ -26,12 +26,17 @@
     back: '<path d="M15 5 8 12l7 7"/>',
     chevron: '<path d="m9 5 7 7-7 7"/>',
     cloud: '<path d="M7 17H5.5a4.5 4.5 0 0 1-.3-9A7 7 0 0 1 18.5 7a5 5 0 0 1 .5 10h-2M12 20v-9m-3 3 3-3 3 3"/>',
+    ban: '<circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    image: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/>',
+    edit: '<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3ZM14 7l3 3"/>',
+    pause: '<path d="M8 5v14M16 5v14"/>',
     palette: '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-.9 2-1.8 0-1.4-1.2-1.6-1.2-2.8 0-.9.7-1.4 1.6-1.4H17a3.5 3.5 0 0 0 3.5-3.5C20.5 6.6 16.7 3.5 12 3.5Z"/><circle cx="7.8" cy="11" r=".9"/><circle cx="10.5" cy="7.5" r=".9"/><circle cx="15" cy="7.8" r=".9"/>'
   };
   const MAP = {
     '🔊': 'speaker', '🔈': 'speaker', '🔉': 'speaker', '🃏': 'cards', '🎬': 'video', '▶': 'play', '📄': 'file', '📝': 'text',
     '📚': 'books', '🟡': 'table', '🌐': 'globe', '📥': 'download', '📋': 'clipboard', '✨': 'sparkles', '💬': 'chat',
-    '🗨': 'chat', '🗣': 'mic', '📜': 'scroll', '📖': 'bookopen', '🗂': 'folder', '⏱': 'clock', '🎨': 'palette'
+    '🗨': 'chat', '🗣': 'mic', '📜': 'scroll', '📖': 'bookopen', '🗂': 'folder', '⏱': 'clock', '🎨': 'palette', '🚫': 'ban', '🖼': 'image', '✏': 'edit', '🕒': 'clock', '⏸': 'pause'
   };
   window.lxIcon = function (n, cls) {
     return '<svg class="lx-i' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (P[n] || '') + '</svg>';
@@ -45,8 +50,8 @@
       '<symbol id="lxi-' + k + '" viewBox="0 0 24 24">' + P[k] + '</symbol>').join('') + '</svg>';
     document.body.prepend(s);
   }
-  const RE = /^(\s*)(🔊|🔈|🔉|🃏|🎬|▶|📄|📝|📚|🟡|🌐|📥|📋|✨|💬|🗨|🗣|📜|📖|🗂|⏱|🎨)️?\s?/u;
-  const SKIP = '.lcard,.lrow2,.lrow,.drow,.vs,.psent,.vpage,.atr,.aen,.pair,.vsent,.mean,textarea,input,script,style,svg,[data-no-icons]';
+  const RE = /^(\s*)(🔊|🔈|🔉|🃏|🎬|▶|📄|📝|📚|🟡|🌐|📥|📋|✨|💬|🗨|🗣|📜|📖|🗂|⏱|🎨|🚫|🖼|✏|🕒|⏸)️?\s?/u;
+  const SKIP = '.lcard,.lrow2,.lrow,.di>b,.di>span:not(.dwhen),.vs,.psent,.vpage,.atr,.aen,.pair,.vsent,.mean,textarea,input,script,style,svg,[data-no-icons]';
   const OK = 'button,summary,b,h2,h3,label,.lx-ai-badge,.lx-btn-ico,.lx-drop-ico,.lx-add-tab span,.lx-text-stats span,.lx-src-ico';
   function walk(root) {
     if (!root || root.nodeType !== 1 && root.nodeType !== 3) return;
