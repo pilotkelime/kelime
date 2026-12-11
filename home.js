@@ -246,6 +246,7 @@
                   </div>
                 </details>
                 <button type="button" class="lx-icon-btn" aria-label="Tema ve renk seç" title="Tema ve renk" onclick="if(typeof openThemeSheet==='function')openThemeSheet();else if(typeof cycleTheme==='function')cycleTheme()">${lxIcon('palette','solo')}</button>
+                <button type="button" class="lx-icon-btn" aria-label="Playlist" onclick="tab='lib';libSet('playlist')">${lxIcon('headphones','solo')}</button>
                 <button type="button" class="lx-icon-btn" aria-label="Ayarlar" onclick="go('settings')">${lxIcon('gear','solo')}</button>
               </div>
             </div>

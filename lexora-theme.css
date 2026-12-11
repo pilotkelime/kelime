@@ -2088,3 +2088,8 @@ body.pl-on #v{padding-bottom:84px}
 .plpickrow button,.lx-pl-addall{min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--soft,var(--card));color:var(--ink);font-weight:800;padding:0 14px}
 .lx-pl-addall{margin:8px 0;width:100%}
 .lx-plbtn{min-width:44px;min-height:44px}.lx-plbtn.on{color:var(--ac);font-weight:900}
+/* v242: Playlist erişimi */
+.lx-plcard{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;margin:6px 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);text-align:left}
+.lx-plc-ico{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:14px;background:var(--ac);color:var(--on-ac,#fff);flex:0 0 46px}
+.lx-plc-ico .lx-i{width:24px;height:24px;stroke:currentColor}
+.lx-plc-tx{display:flex;flex-direction:column;flex:1;min-width:0}.lx-plc-tx small{color:var(--muted)}

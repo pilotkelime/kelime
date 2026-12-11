@@ -34,14 +34,13 @@ const updAt=w=>Math.max(w.imgAt||0,w.amod||0);
 function showUpd(){const f=dfo();Object.assign(f,{lv:'all',img:'all',src:'all',chk:'upd'});dq='';save();const b=document.getElementById('busy');if(b)b.remove();tab='dict';draw();setTimeout(()=>{const c=[...document.querySelectorAll('.dchips .dch.on')].pop();if(c)c.scrollIntoView({inline:'center',block:'nearest'})},50)}
 function whenTxt(t){if(!t)return'';const d=new Date(t),n=new Date(),hm=d.toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===n.toDateString()?'bugün '+hm:d.toLocaleDateString('tr',d.getFullYear()===n.getFullYear()?{day:'2-digit',month:'2-digit'}:{day:'2-digit',month:'2-digit',year:'2-digit'})+' '+hm}
 function dictScreen(v){const l=lang(),all=memo('dall'+l,()=>dictAll(l)),withImg=memo('dimg'+l,()=>all.filter(([k,w])=>picGood(w)).length),f=dfo(),ch=(key,val,lab)=>`<button class="dch ${f[key]==val?'on':''}" onclick="dfSet('${key}','${val}')">${lab}</button>`;
- const nd=memo('dup',()=>dupGroups()).filter(([g])=>g.startsWith(l+':')).length;
  v.innerHTML=`<div class="phead dhead"><div class="dsearch"><input id="dq" type="search" placeholder="${l==='ru'?'Rusça':l==='de'?'Almanca':'İngilizce'} kelime veya Türkçe anlam ara…" value="${esc(dq)}" autocapitalize="off" autocomplete="off" spellcheck="false">${dq?'<button onclick="dq=\'\';draw()" title="Temizle">✕</button>':''}</div>
  <div class="dchips">${ch('lv','all','Tümü')}${ch('lv','1','1')}${ch('lv','2','2')}${ch('lv','3','3')}${ch('lv','4','4')}${ch('lv','k','✓ Bilinen')}${ch('lv','ign','🚫 Yok sayılan')}<i></i>${ch('img','img','🖼 Resimli')}${ch('img','no','📝 Resimsiz')}<i></i>${ch('src','anki','🃏 Anki')}${ch('src','lingq','🟡 LingQ')}<i></i>${ch('chk','mis','⚠️ Cümlesi eksik')}${ch('chk','upd','🕒 Son güncellenen')}${ch('chk','weak','🌗 Zayıf anlamı olan')}${ch('chk','sus','⏸ Askıdaki')}<i></i><button class="dch" onclick="dfSort()">↕ ${DSORT[f.sort]}</button></div>${f.lv==='ign'?`<div class="dchips">${igChips(l)}</div>`:''}
  <small class="sub" id="dcount"></small></div>
- ${nd?`<div class="row"><button onclick="dedupUI()">🧹 ${nd} yinelenen kelimeyi birleştir</button></div>`:''}
- ${l==='ru'?'':bridgePanel()}
+ <div id="dxtra"></div>
  <div id="dtop"></div><div class="dlist" id="dlist"></div><div id="dmore"></div><div class="azbar" id="azbar">${(l==='ru'?'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЫЭЮЯ':'ABCDEFGHIJKLMNOPQRSTUVWXYZ').split('').map(c=>`<span data-c="${c}">${c}</span>`).join('')}</div><div class="azbub" id="azbub" hidden></div>`;azBind();
  v._all=all;v._withImg=withImg;dictList();
+ setTimeout(()=>{const h=document.getElementById('dxtra');if(!h||tab!=='dict')return;const nd=memo('dup',()=>dupGroups()).filter(([g])=>g.startsWith(l+':')).length;h.innerHTML=(nd?`<div class="row"><button onclick="dedupUI()">🧹 ${nd} yinelenen kelimeyi birleştir</button></div>`:'')+(l==='ru'?'':bridgePanel())},40);
  const inp=$('#dq');let t;inp.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{dq=inp.value;dictList()},200)}}
 function dfSet(k,val){const f=dfo();f[k]=f[k]===val&&k!=='lv'?'all':val;save();draw()}
 function dfSort(){const f=dfo(),ks=Object.keys(DSORT);f.sort=ks[(ks.indexOf(f.sort)+1)%ks.length];save();draw()}

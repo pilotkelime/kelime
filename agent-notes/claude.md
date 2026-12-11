@@ -120,3 +120,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - Library speed: `lessonStats` cached per lesson (WeakMap keyed on DV + text length), `cards()` memoized (`cardsRaw`), home counts / daily word / backupNag / russianHomePatch memoized with `memo()` (invalidated by `save()` -> DV++). Synthetic 33k words/480 lessons: home 100ms -> ~12ms.
 - New playlist.js: `D.playlist={ids,i,rep,rate}`, positions in localStorage `lexora-plpos`. A body-level `#plhost` holds the YouTube iframe (full in Library > Playlist, mini bar above nav elsewhere, stashed off-screen in study). Add via `♪` on video lessons in a course or "Videoları playlist'e ekle". Only YouTube lessons have original audio.
 - tests/playlist.cjs added (fake YT.Player).
+
+## v242 (Claude)
+- Playlist is easier to reach: headphones button in the home header, a "Playlist" card on Library home, and "♪ Playlist" is the 2nd chip in Library.
+- Navigation speed: dictionary's dedupe banner + "Claude ile hazırla" panel render after first paint (`#dxtra`); `lxWarm()` (library.js) pre-computes lessonStats, dictAll, dupGroups, pendingWords, senseCheckList when idle (every 3s if DV changed). Cold nav on synthetic 33k words: lib 95->26ms, dict 165->49ms.
