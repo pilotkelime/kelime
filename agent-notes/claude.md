@@ -155,3 +155,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - With the screen off, when the next item is a YouTube lesson (which cannot start in the background) and a Gemini key is set, its text is read aloud instead of stopping (`ttsFor`). The next lesson's first TTS piece is prefetched ~45s before the current one ends.
 - Lock screen: position/seek for `au` lessons (`setPositionState`, `seekto`). A broken `au` file is skipped with a toast. Help texts in the options sheet and empty Playlist updated.
 - tests/playlist-screenoff.cjs: browser-free node test. Not checked on a real phone (no Chrome in my sandbox).
+
+## v249 (Claude) — LingQ-style categories
+- New lqcats.js (after lingqlib.js): `lqCatOf(c)` guesses a category from course name/desc/lesson tags (Podcast, Hikâye, Haber, Bilim ve Teknoloji, Dil Öğrenme, Havacılık ve Askerî, İş ve Kariyer, Günlük Konuşma, Kültür ve Yaşam, Video). `lqAutoCats()` fills only empty `c.cat` (or ones it set before, flagged `c.catAuto`); user-set categories are never touched. Runs after every `importPackData`; button "✨ Otomatik kategorile" in Library > Kategoriler.
+- tests/lq-cats.cjs added.
