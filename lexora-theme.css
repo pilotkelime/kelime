@@ -2093,3 +2093,14 @@ body.pl-on #v{padding-bottom:84px}
 .lx-plc-ico{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:14px;background:var(--ac);color:var(--on-ac,#fff);flex:0 0 46px}
 .lx-plc-ico .lx-i{width:24px;height:24px;stroke:currentColor}
 .lx-plc-tx{display:flex;flex-direction:column;flex:1;min-width:0}.lx-plc-tx small{color:var(--muted)}
+/* v243: kitap gibi sayfa modu (metin sayfaya sığar, kaydırma yok) */
+body.rdpagemode{height:100dvh;overflow:hidden}
+body.rdpagemode main{height:100dvh;min-height:0;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;padding:0 14px}
+body.rdpagemode #v{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
+body.rdpagemode #v .vlhead{position:relative;top:auto;flex:0 0 auto}
+body.rdpagemode #v #p{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+body.rdpagemode #v #txt{flex:1 1 0;min-height:0;overflow:hidden;padding:6px 4px 4px}
+body.rdpagemode .pgnav{flex:0 0 auto;margin:4px 0}
+body.rdpagemode .vfin{flex:0 0 auto;margin:2px 0 4px;min-height:52px}
+body.rdpagemode #pm{display:none}
+body.rdpagemode #v #txt{position:relative}

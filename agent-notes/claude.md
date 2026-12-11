@@ -124,3 +124,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 ## v242 (Claude)
 - Playlist is easier to reach: headphones button in the home header, a "Playlist" card on Library home, and "♪ Playlist" is the 2nd chip in Library.
 - Navigation speed: dictionary's dedupe banner + "Claude ile hazırla" panel render after first paint (`#dxtra`); `lxWarm()` (library.js) pre-computes lessonStats, dictAll, dupGroups, pendingWords, senseCheckList when idle (every 3s if DV changed). Cold nav on synthetic 33k words: lib 95->26ms, dict 165->49ms.
+
+## v243 (Claude)
+- Text-lesson "read" (page) mode is now book-like: `readPaged()` in library.js measures sentences into the real `#txt` box (`rdMeasure`/`rdLayout`, cached in `LAY` per width/height/font/translation) so each page fits the screen without scrolling (`body.rdpagemode`). Progress is kept as char offset `x.po`; `x.pg` stays the legacy PGW page index (derived via `pageOfPos`) so library progress/AI chat/sentence mode are unchanged. `D.rdLegacyPages=true` restores the old scrolling pages. Scroll mode is untouched.
+- tests/book-pages.cjs added. Pre-existing stale tests (not from this change): home-navigation, russian-pilot, youtube-import.

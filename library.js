@@ -129,7 +129,38 @@ function lessonHomeIcon(){return `<svg viewBox="0 0 24 24" width="22" height="22
 function rdHead(x){const c=courseOf(x.c);let p=0;try{p=mode==='sent'?((x.si||0)+1)/sentsOf(x).length:((x.pg||0)+1)/pagesOf(x).length}catch(e){}
  return`<div class="vlhead lq5"><div class="vtop"><button class="vx" onclick="goHome()" title="Ana sayfa" aria-label="Ana sayfa">${lessonHomeIcon()}</button><div class="vprog"><i style="width:${Math.round(100*p)}%"></i></div><button class="vcoin" onclick="rdStop();tab='stats';draw()" title="Bugünkü coin">🪙<b>${coins(dkey(),x.l)}</b></button></div><div class="rd-title-line"><div class="rdt">${c?esc(c.n)+' · ':''}<b>${esc(x.n||'Ders')}</b></div><button type="button" class="lx-tr-pill ${D.vtr?'on':''}" onclick="toggleLessonTr()" title="Çeviriyi aç/kapat" aria-label="Çeviri">${lessonTranslateButton()}</button></div></div>`}
 function rdBar(x){return`<div class="vctl"><button class="vpl" id="rdpl" onclick="rdToggle()">▶</button><button onclick="rdSkip(-1)" title="Önceki cümle">⏮</button><button id="rdspd" onclick="rdSpeed()">${D.rspd||1}x</button><span class="vsp"></span><button onclick="rdModeMenu()" title="Okuma modu"><span class="vl-mode-icon">${vlModeIcon(mode)}</span></button><button onclick="lqWords()" title="Bu dersin kelimeleri"><span class="lesson-words-icon">${vlBookIcon()}</span></button>${aiBtn()}<button onclick="rdMenu()" title="Ayarlar">⚙️</button></div>`}
-function readPage(x){const ps=pagesOf(x);x.pg=Math.min(x.pg||0,ps.length-1);const[a,b]=mode==='scroll'?[0,x.t.length]:ps[x.pg],last=mode==='scroll'||x.pg===ps.length-1;D.last=x.id;
+// Kitap gibi sayfa: metin, ekranın boş alanına sığacak şekilde cümle sınırlarında sayfalara bölünür (kaydırma yok).
+let LAY=null;
+function rdMeasure(x,txt,pad){const ss=sentsOf(x),cs=getComputedStyle(txt),lh=parseFloat(cs.lineHeight)||(parseFloat(cs.fontSize)||22)*1.75,limit=txt.clientHeight-lh*0.35-pad-(parseFloat(cs.paddingBottom)||0),pages=[];
+ let start=0,cnt=0;txt.innerHTML='';const z=document.createElement('div');z.style.cssText='display:block;height:0;margin:0;padding:0;clear:both';txt.appendChild(z);const top0=()=>z.offsetTop;
+ const add=gi=>{const s=ss[gi],nodes=[],ins=n=>{txt.insertBefore(n,z);nodes.push(n)};const sp=document.createElement('span');sp.className='ss';sp.textContent=x.t.slice(s[0],s[1]).trim();ins(sp);const nx=ss[gi+1],br=nx&&/\n\s*\n/.test(x.t.slice(s[1],nx[0]+1));
+  if(D.vtr){const tr=lessonTranslation(x,gi,'sentences');if(tr){const d=document.createElement('div');d.className='str rdtr';d.textContent=tr;ins(d)}}
+  ins(br?document.createElement('br'):document.createTextNode(' '));if(br)ins(document.createElement('br'));return nodes};
+ for(let gi=0;gi<ss.length;gi++){const nodes=add(gi);cnt++;
+  if(cnt>1&&top0()>limit){nodes.forEach(n=>txt.removeChild(n));pages.push([start,gi-1]);while(txt.firstChild!==z)txt.removeChild(txt.firstChild);start=gi;add(gi);cnt=1}}
+ if(ss.length)pages.push([start,ss.length-1]);
+ txt.innerHTML='';
+ return pages.map(([a,b],k)=>[k?ss[a][0]:0,k<pages.length-1?ss[pages[k+1][0]][0]:x.t.length])}
+function rdLayout(x,txt){const cs=getComputedStyle(txt),sig=[txt.clientWidth,txt.clientHeight,cs.fontSize,cs.fontFamily,cs.lineHeight,D.vtr?1:0,x.t.length].join('|');
+ if(LAY&&LAY.id===x.id&&LAY.sig===sig)return LAY;const prev=LAY&&LAY.id===x.id?LAY.pad:0;LAY={id:x.id,sig,pad:prev,pages:rdMeasure(x,txt,prev),lp:0};return LAY}
+function rdLocate(x){const L=LAY;if(x.po==null||pageOfPos(x,x.po)!==Math.min(x.pg||0,pagesOf(x).length-1)){const lg=pagesOf(x);x.po=lg[Math.min(x.pg||0,lg.length-1)][0]}
+ let i=L.pages.findIndex(([a,b])=>x.po>=a&&x.po<b);if(i<0)i=x.po>=x.t.length?L.pages.length-1:0;L.lp=i;x.po=L.pages[i][0];x.pg=pageOfPos(x,x.po)}
+function rdGo(x,d){if(!LAY||LAY.id!==x.id){x.pg=(x.pg||0)+d;return}const n=LAY.pages.length;LAY.lp=Math.max(0,Math.min(n-1,LAY.lp+d));x.po=LAY.pages[LAY.lp][0];x.pg=pageOfPos(x,x.po);LAY.dir=d}
+function readPaged(x){D.last=x.id;
+ $('#p').innerHTML=`<div class="rd2" id="txt"></div><div class="pgnav"><button disabled onclick="turn(-1)" aria-label="Önceki sayfa">◀</button><span></span><button disabled onclick="turn(1)" aria-label="Sonraki sayfa">▶</button></div><button class="vfin" onclick="blueKnown(false)">Sayfayı tamamla →</button><div id="pm"></div>`;
+ const box=$('#txt');let L,ps,lp,last,a,b;
+ for(let tries=0;tries<4;tries++){L=rdLayout(x,box);rdLocate(x);ps=L.pages;lp=L.lp;last=lp===ps.length-1;[a,b]=ps[lp];
+  const allS=sentsOf(x),ss=allS.map((se,gi)=>[se[0],se[1],gi]).filter(([s,e])=>e>a&&s<b);
+  box.innerHTML=ss.map(([s0,e0,gi],j)=>{const tr=lessonTranslation(x,gi,'sentences');const br=/\n\s*\n/.test(x.t.slice(e0,(ss[j+1]||[e0])[0]+1));return `<span class="ss" data-j="${j}">${tokHtml(x.t.slice(Math.max(s0,a),Math.min(e0,b)).trim(),x.l)}</span>${tr?`<div class="str rdtr"${D.vtr?'':' hidden'}>${esc(tr)}</div>`:(br?'<br><br>':' ')}`}).join('');
+  const zz=document.createElement('div');zz.style.cssText='height:0;clear:both';box.appendChild(zz);const need=zz.offsetTop;zz.remove();if(need<=box.clientHeight-(parseFloat(getComputedStyle(box).paddingBottom)||0)+2||ss.length<=1||tries===3)break;
+  const lh=parseFloat(getComputedStyle(box).lineHeight)||36;L.pad=(L.pad||0)+lh;LAY=null;LAY={id:x.id,sig:'x',pad:L.pad,pages:[],lp:0};LAY.sig='';/* yeniden ölç */}
+ const nav=$('.pgnav');nav.children[0].disabled=lp===0;nav.children[1].textContent=`Sayfa ${lp+1} / ${ps.length}`;nav.children[2].disabled=last;
+ const fin=$('.vfin');fin.textContent=last?'Dersi Bitir':'Sayfayı tamamla →';fin.setAttribute('onclick',`blueKnown(${last})`);
+ markPhrases(box,x.l);box.onclick=e=>{const s=e.target.closest('.w');if(s){rdStop();cardAt(s,box,x.t,x.l)}};
+ let sx=null,sy=null;box.ontouchstart=e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY};box.ontouchend=e=>{if(sx==null)return;const d=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(d)>60&&Math.abs(d)>Math.abs(dy)*1.3){if(d<0&&!last)turn(1);else if(d>0&&lp>0)turn(-1)}};
+ try{if(L.dir&&box.animate){box.animate([{opacity:.2,transform:`translateX(${L.dir>0?28:-28}px)`},{opacity:1,transform:'none'}],{duration:170,easing:'ease-out'})}}catch(e){}L.dir=0;save()}
+let _rdRz;addEventListener('resize',()=>{clearTimeout(_rdRz);_rdRz=setTimeout(()=>{if(typeof tab!=='undefined'&&tab==='lesson'&&mode==='read'&&LAY)draw()},250)});
+function readPage(x){if(mode==='read'&&!D.rdLegacyPages)return readPaged(x);const ps=pagesOf(x);x.pg=Math.min(x.pg||0,ps.length-1);const[a,b]=mode==='scroll'?[0,x.t.length]:ps[x.pg],last=mode==='scroll'||x.pg===ps.length-1;D.last=x.id;
  const allS=sentsOf(x),ss=allS.map((se,gi)=>[se[0],se[1],gi]).filter(([s,e])=>e>a&&s<b);
  $('#p').innerHTML=`<div class="rd2" id="txt">${ss.map(([s0,e0,gi],j)=>{const tr=lessonTranslation(x,gi,'sentences');const br=/\n\s*\n/.test(x.t.slice(e0,(ss[j+1]||[e0])[0]+1));return `<span class="ss" data-j="${j}">${tokHtml(x.t.slice(Math.max(s0,a),Math.min(e0,b)).trim(),x.l)}</span>${tr?`<div class="str rdtr"${D.vtr?'':' hidden'}>${esc(tr)}</div>`:(br?'<br><br>':' ')}`}).join('')}</div>
  ${mode==='scroll'?'':`<div class="pgnav"><button ${x.pg?'':'disabled'} onclick="turn(-1)">◀</button><span>Sayfa ${x.pg+1} / ${ps.length}</span><button ${last?'disabled':''} onclick="turn(1)">▶</button></div>`}
@@ -185,9 +216,9 @@ function startLessonWordStudy(m,keys){const x=D.texts[cur];if(!x||!['fc','match'
 function lessonWordStudyHeader(x){const s=lessonWordStudy;if(!s||s.lesson!==x)return'';return `<div class="lesson-study-summary"><span class="lesson-words-icon">${vlBookIcon()}</span><span>Bu dersin ${s.keys.length} kelimesiyle çalışıyorsun</span><button onclick="returnFromWordStudy()">${s.video?'Videoya dön':'Derse dön'}</button></div>`}
 function returnFromWordStudy(){const s=lessonWordStudy;if(!s)return;const i=D.texts.indexOf(s.lesson);lessonWordStudy=null;if(i<0){go('lib');return}if(s.video)vlCarry={lessonId:s.lesson.id||String(i),time:s.time,playing:s.playing};openL(i,!s.video);if(!s.video&&['read','sent','scroll'].includes(s.readMode))setMode(s.readMode)}
 function lqWords(){lessonWordsPanel()}
-function turn(d){const x=D.texts[cur];x.pg=(x.pg||0)+d;rdJ=0;save();draw();scrollTo(0,0)}
+function turn(d){const x=D.texts[cur];if(mode==='read'&&!D.rdLegacyPages)rdGo(x,d);else x.pg=(x.pg||0)+d;rdJ=0;save();draw();scrollTo(0,0)}
 function blueKnown(last){const x=D.texts[cur];let n=0;document.querySelectorAll('#txt .w.s0').forEach(s=>{const k=x.l+':'+s.textContent.toLowerCase();if(!D.words[k]||D.words[k].s==0){D.words[k]={...(D.words[k]||{}),w:D.words[k]&&D.words[k].w||s.textContent,s:2};n++}});
- logAct('kn',n);logAct('rd',document.querySelectorAll('#txt .w').length);if(last){x.done=true;save();lessonDone(n)}else{x.pg=(x.pg||0)+1;save();draw();scrollTo(0,0);toast(n+' kelime biliniyor oldu')}}
+ logAct('kn',n);logAct('rd',document.querySelectorAll('#txt .w').length);if(last){x.done=true;save();lessonDone(n)}else{if(mode==='read'&&!D.rdLegacyPages)rdGo(x,1);else x.pg=(x.pg||0)+1;save();draw();scrollTo(0,0);toast(n+' kelime biliniyor oldu')}}
 function lessonDone(n){const x=D.texts[cur],ls=lessonsOf(x.c),i=ls.findIndex(([t])=>t===x),nx=ls.find(([t])=>!t.done&&t!==x),st=lessonStats(x),dk=dkey();rdStop();
  $('#p').innerHTML=`<div class="fin2"><div style="font-size:54px">🎉</div><h2>Ders tamamlandı!</h2><div class="cbig">🪙 ${coins(dk,x.l)}</div><small>bugünkü coin · hedef ${cgoal()} · 🔥 ${streak(x.l)} gün seri</small>
  <div class="stats dk sgrid"><div><b>${n}</b><small>yeni bilinen</small></div><div><b>${st.lq}</b><small>LingQ</small></div><div><b>%${st.known}</b><small>bilinen</small></div><div><b>${st.u}</b><small>farklı kelime</small></div><div><b>${fmtMin(dayVal(dk,'rt',x.l))}</b><small>bugün okuma</small></div><div><b>${fmtMin(dayVal(dk,'lt',x.l))}</b><small>bugün dinleme</small></div></div></div>
