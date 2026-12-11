@@ -1995,3 +1995,5 @@ body.vl-controls-collapsed.vlpagemode #v #vlpagescroll{padding-bottom:calc(70px 
 .lib-chips .lib-filter{width:48px;padding:0;display:flex;align-items:center;justify-content:center}
 .lib-chips .lib-filter .lx-i{width:22px;height:22px}
 .lx-dash ~ .dgoal{display:none}
+.lx-sync-st{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.lx-sync-st span{display:flex;align-items:center;gap:6px}.lx-sync-st i{font-style:normal;font-weight:700;color:var(--ac)}

@@ -82,3 +82,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 ## v233 (Claude)
 - Home vs Kurslar are now different pages: dashboard (`.lx-dash`), goal and resume card only when `libView==='home'`; home body = recent lessons only. Kurslar (`libView!=='home'`) = pill search field (`.lib-search`), filter chips (`.lib-chips`: Tümü/Video/Okuma/Listeler/Kategoriler/Son eklenen/Etiketler) and shelves per course kind. Edit mode (D.libEdit) still uses the old list. Duplicate `.dgoal` hidden under `.lx-dash`.
 - Scheduler check: anki.js already has Anki v3 SM-2 and FSRS-6 (same formulas as Anki 25). Sync with Anki is still file based (.apkg export with schedule / import).
+
+## v234 (Claude)
+- Export screen is now "Anki ile eşitle" (exporter.js `exportPanel`): step 1 app -> Anki (.apkg with schedule+revlog), step 2 Anki -> app (existing `apkg` import, which keeps the schedule with more reps and merges revlog). `D.ankiSync={outAt,inAt}` stamps last syncs. `apkg` is wrapped on window load to set `inAt`.
+- tests/anki-sync.cjs added.
