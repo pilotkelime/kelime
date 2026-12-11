@@ -137,3 +137,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 ## v245 (Claude)
 - Playlists are per language: `D.playlists[lang]` (old global `D.playlist` is migrated once by each lesson's language, left in place). `plCfg()` returns the current language's list. Switching language stops playback.
 - "YouTube uygulamasında aç (Premium)": `plYtApp()` opens `youtube.com/watch_videos?video_ids=…` (max 50, from current item) so the YouTube app plays it with Premium background play. Button in the player, options sheet and the Playlist page.
+
+## v246 (Claude)
+- Playlist player simplified (no pill rows; all options live in the ⋯ sheet). Slot height under the player is now capped and 0 when the host is hidden (fixes blank gap after opening/closing a video lesson); `study-focus` stash only applies on the study tab. Compact "YouTube uygulamasında dinle" row on the Playlist page.
