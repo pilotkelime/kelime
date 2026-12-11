@@ -166,3 +166,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 ## v253 (Claude) — background Drive sync + manual stop
 - sync.js: persistent bottom bar (#syncbar) shows sync progress on every screen with a "■ Durdur" button (44px); `syncStop()` sets stopReq, `api()` throws 'DURDURULDU', run() checkpoints so progress is kept. Manual sync sets `resumeWanted`; if interrupted (not stopped) it resumes when the app becomes visible again. Background auto-runs show the bar only after 2.5s. Sync box also has a Durdur button.
 - tests/sync-stop.cjs added.
+
+## v254 (Claude)
+- Home screen footer shows "Lexora · sürüm N" (APPV) in library.js home view.
