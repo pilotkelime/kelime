@@ -100,3 +100,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - Öğren question types are Quizlet-style checkboxes (Seçmeli / Yazma) -> `so().learnType` mc|wr|both. Default is now `mc` (no surprise written questions); Ayarlar hub has a switch for it. Kart mode never asks typed answers.
 - Lesson covers (`queueLessonCovers` in ai.js): `pageLessonCover(x)` first tries the web page's og:image (`x.coverUrl`, set in weblesson.js), then a Wikipedia topic thumbnail (lesson title, then top words), then Gemini if a key is set. `coverSrc` = page|wiki|gemini. No keys needed for page/wiki.
 - tests/lesson-cover.cjs added; study-focus/match-space tests updated to the v235+ UI.
+
+## v238 (Claude)
+- Fixed `.lib-search` alignment (input had margin-bottom/padding from a global rule).
+- Existing lessons without covers: `backfillCovers(all,limit)` in ai.js (page/Wikipedia only, never Gemini). Runs automatically ~3s after load for the first lesson of up to 8 courses with no cover; `coverTry` timestamp suppresses retries for 7 days. Ayarlar > Veri has "Eksik ders kapaklarını tamamla" for all lessons.

@@ -85,6 +85,15 @@ async function pageLessonCover(x){const l=['en','de','ru'].includes(x.l)?x.l:'en
  if(x.coverUrl){blob=await coverBlobFrom(x.coverUrl);if(blob)src='page'}
  if(!blob){const qs=[lessonTopicQuery(x),lessonTopWords(x).join(' ')].filter((q,i,ar)=>q&&ar.indexOf(q)===i);for(const q of qs){const u=await wikiThumbFor(l,q);if(u){blob=await coverBlobFrom(u);if(blob){src='wiki';break}}}}
  if(!blob)return null;const safe=String(x.id||Date.now()).replace(/[^\w-]/g,'_'),name=`lesson_${safe}_${Date.now()}.jpg`;await putImgs([[name,blob]]);if(!D.texts.includes(x))return null;x.cover=name;x.coverSrc=src;x.mt=Date.now();delete x.coverUrl;save();if(tab==='lib'||tab==='course')draw();return name}
+let coverBackfillBusy=false;
+function missingCoverLessons(all){const out=[],old=x=>Date.now()-(x.coverTry||0)>6048e5;
+ if(all)D.texts.forEach(x=>{if(x&&!x.cover&&!x.keys&&!thumbOf(x)&&old(x))out.push(x)});
+ else(D.courses||[]).forEach(c=>{if(c.cover||coverOf(c))return;const f=lessonsOf(c.id).map(z=>z[0]).find(x=>x&&!x.keys&&old(x));if(f)out.push(f)});return out}
+// Mevcut derslerde eksik kapakları tamamlar (sayfa/Wikipedia resmi). all=true: her ders; false: kapağı olmayan kursların ilk dersi
+async function backfillCovers(all,limit){if(coverBackfillBusy)return 0;const items=missingCoverLessons(all).slice(0,limit||999);if(!items.length){if(all)toast('Eksik ders kapağı yok.');return 0}
+ coverBackfillBusy=true;let ok=0;try{for(let i=0;i<items.length;i++){const x=items[i];if(!D.texts.includes(x)||x.cover)continue;if(all||items.length>2)toast(`🖼 Kapaklar aranıyor · ${i+1}/${items.length}`);let n=null;try{n=await pageLessonCover(x)}catch(e){}if(n)ok++;else{x.coverTry=Date.now();save()}}}finally{coverBackfillBusy=false}
+ if(all)toast(ok?`${ok} ders kapağı eklendi`:'Uygun resim bulunamadı');return ok}
+(function(){let tries=0;const t=setInterval(()=>{tries++;if(typeof D!=='undefined'&&D&&Array.isArray(D.texts)&&D.texts.length&&typeof coverOf==='function'){clearInterval(t);setTimeout(()=>{if(D.autoLessonCover!==false)backfillCovers(false,8).catch(()=>{})},3000)}else if(tries>40)clearInterval(t)},1000)})();
 function queueLessonCovers(lessons){const items=(lessons||[]).filter(x=>x&&!x.cover&&!x.keys&&!/(?:youtu\.be\/|v=|shorts\/|embed\/)[\w-]{11}/.test(x.yt||''));if(!items.length||D.autoLessonCover===false)return;
  lessonCoverJob=lessonCoverJob.then(async()=>{let miss=0;for(let i=0;i<items.length;i++){const x=items[i];if(!D.texts.includes(x)||x.cover)continue;toast(`🖼 Ders kapağı aranıyor · ${i+1}/${items.length}`);try{if(await pageLessonCover(x))continue}catch(e){}
   const c=aiCfg();if(c.key&&c.img){try{await aiLessonCover(x)}catch(e){toast(`Ders eklendi; kapak üretilemedi: ${e.message}`);break}}else miss++}
@@ -119,6 +128,7 @@ function settingsScreen(v){const c=aiCfg(),pv=aiProv();v.innerHTML=`<div class="
  <button type="button" class="lx-crow lx-setrow" onclick="tab='astats';draw()"><span class="lx-crow-ico">${lxIcon('clock')}</span><span class="lx-crow-tx"><b>Anki istatistikleri</b><small>Tekrar geçmişi, doğruluk, yoğunluk</small></span>${lxIcon('chevron','lx-crow-go')}</button>
 </div>
 <h4 class="lx-sgroup">Veri</h4><div class="lx-setcard">
+ <button type="button" class="lx-crow lx-setrow" onclick="backfillCovers(true)"><span class="lx-crow-ico">${lxIcon('image')}</span><span class="lx-crow-tx"><b>Eksik ders kapaklarını tamamla</b><small>Kapağı olmayan derslere konuya uygun sayfa resmi arar</small></span>${lxIcon('chevron','lx-crow-go')}</button>
  <button type="button" class="lx-crow lx-setrow" onclick="go('bak')"><span class="lx-crow-ico">${lxIcon('cloud')}</span><span class="lx-crow-tx"><b>Yedekleme ve eşitleme</b><small>Yedek indir, geri yükle, Drive ile eşitle</small></span>${lxIcon('chevron','lx-crow-go')}</button>
  <button type="button" class="lx-crow lx-setrow" onclick="tab='export';draw()"><span class="lx-crow-ico">${lxIcon('download')}</span><span class="lx-crow-tx"><b>Anki ile eşitle</b><small>.apkg ile AnkiDroid'e gönder veya oradan al</small></span>${lxIcon('chevron','lx-crow-go')}</button>
 </div>

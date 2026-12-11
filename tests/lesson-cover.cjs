@@ -9,6 +9,7 @@ await p.route('https://upload.test/**',r=>r.fulfill({contentType:'image/png',hea
 await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(1200);
 const r=await p.evaluate(async()=>{const x={id:'tcov1',l:'en',n:'Brown bears of Alaska',t:'bear bear bear salmon river'};D.texts.push(x);const n=await pageLessonCover(x);return{n,cover:x.cover,src:x.coverSrc}});
 assert(r.cover&&r.src==='wiki',JSON.stringify(r));
+const bf=await p.evaluate(async()=>{D.texts.push({id:'tcov2',l:'en',n:'Old lesson about bears',t:'bears'});const y=await backfillCovers(true);return[y,D.texts.find(x=>x.id==='tcov2').cover]});assert(bf[0]>=1&&bf[1],JSON.stringify(bf));
 const lt=await p.evaluate(()=>{delete D.so;const a=learnType();so().learnType='wr';return[a,learnType()]});assert.deepStrictEqual(lt,['mc','wr']);
 await p.evaluate(()=>{go('rev');});await p.waitForTimeout(300);
 const hdr=await p.evaluate(()=>{window.studyDeck=window.studyDeck;go('study');return document.querySelector('.study-head')?.innerText||''});
