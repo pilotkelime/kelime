@@ -1,6 +1,6 @@
 // Quizlet "Öğren" modu: seçilebilir tur boyu ve soru türü; yanlışlar tekrar sorulur.
 function learnCount(){return Math.min(50,Math.max(1,Math.round(+so().learnCount||7)))}
-function learnType(){return ['both','mc','wr'].includes(so().learnType)?so().learnType:'both'}
+function learnType(){return ['both','mc','wr'].includes(so().learnType)?so().learnType:'mc'}
 function lsId(){return tab=='study'?'D:'+studyDeck:'L:'+(D.texts[cur]&&D.texts[cur].id)}
 function lsState(){D.ls=D.ls||{};return D.ls[lsId()]=D.ls[lsId()]||{lv:{}}}
 const nrm=s=>String(s||'').toLowerCase().normalize('NFKC').replace(/[’`]/g,"'").replace(/[^\p{L}\p{N}' ]+/gu,' ').replace(/\s+/g,' ').trim();

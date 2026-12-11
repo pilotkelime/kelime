@@ -72,16 +72,17 @@ async function webExtractHtml(html){
  let text=art&&art.content?htmlText(art.content):'';
  if(wc(text)<60){const el=doc.querySelector('article')||doc.querySelector('main')||doc.body;text=el?htmlText(el.innerHTML):''}
  text=webCleanLines(text);
- return{title:webTitle((art&&art.title)||title0,art&&art.siteName),text,lang:webLang(text,htmlLang),words:wc(text)}}
+ const img=((doc.querySelector('meta[property="og:image"]')||doc.querySelector('meta[name="twitter:image"]')||{}).content||'').trim();
+ return{title:webTitle((art&&art.title)||title0,art&&art.siteName),text,img,lang:webLang(text,htmlLang),words:wc(text)}}
 function webFromMarkdown(md){const t=(/^Title:\s*(.*)$/m.exec(md)||[])[1]||'';
  let s=md.replace(/^Title:.*$/m,'').replace(/^URL Source:.*$/m,'').replace(/^Published Time:.*$/m,'').replace(/^Markdown Content:\s*$/m,'')
   .replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/^#{1,6}\s*/gm,'').replace(/^\s*[*+-]\s+/gm,'').replace(/^\s*>\s?/gm,'')
   .replace(/[*_`]{1,3}([^*_`\n]+)[*_`]{1,3}/g,'$1').replace(/^\s*\|.*\|\s*$/gm,'').replace(/^[-=*_]{3,}$/gm,'');
- const text=webCleanLines(tidy(s));return{title:webTitle(t),text,lang:webLang(text,''),words:wc(text)}}
+ const text=webCleanLines(tidy(s));const img=(/!\[[^\]]*\]\((https?:[^)\s]+)\)/.exec(md)||[])[1]||'';return{title:webTitle(t),text,img,lang:webLang(text,''),words:wc(text)}}
 async function webFetchArticle(url,say){let last='';
  for(const f of WEB_FETCHERS){say('Sayfa alınıyor ('+f.n+')…');
   try{const raw=await webGet(f,url);const r=f.md?webFromMarkdown(raw):await webExtractHtml(raw);
-   if(r.words>=60){r.via=f.n;return r}last=f.n+': metin çok kısa ('+r.words+' kelime)'}
+   if(r.words>=60){r.via=f.n;if(r.img){try{r.img=new URL(r.img,url).href}catch(e){r.img=''}}return r}last=f.n+': metin çok kısa ('+r.words+' kelime)'}
   catch(e){last=f.n+': '+(e.name==='AbortError'?'zaman aşımı':(e.message||e))}}
  throw new Error('Sayfadan yeterli metin alınamadı ('+last+'). Metni kopyalıp "Metin yapıştır" kartına yapıştırabilirsin.')}
 
@@ -97,7 +98,7 @@ async function importWebLesson(){
  const ex=D.texts.findIndex(t=>t.wu===url);if(ex>=0){st.textContent='Bu sayfa zaten ders olarak kayıtlı; mevcut ders açıldı.';openL(ex);return}
  btn.disabled=true;out.innerHTML='';webPending=null;
  try{const r=await webFetchArticle(url,s=>st.textContent=s);
-  webPending={url,title:r.title,via:r.via};
+  webPending={url,title:r.title,via:r.via,img:r.img||''};
   const app=$('#l')?.value||lang(),det=['en','de','ru'].includes(r.lang)?r.lang:app;
   const host=new URL(url).hostname.replace(/^www\./,'');
   const note=r.lang==='tr'?'Sayfa Türkçe görünüyor; dil olarak aşağıdan öğrendiğin dili seç.':(r.lang&&r.lang!==app&&det===r.lang?`Sayfa ${WEB_LN[r.lang]} görünüyor; ders ${WEB_LN[r.lang]} olarak eklenecek (üstteki dil seçimini değiştirmene gerek yok).`:'');
@@ -116,7 +117,7 @@ function webSave(){const p=webPending;if(!p)return;
  const l=$('#lessonWebLang').value,txt=tidy($('#lessonWebText').value),name=$('#lessonWebName').value.trim()||p.title||'Web sayfası';
  if(wc(txt)<20){toast('Metin çok kısa; en az birkaç cümle olmalı.');return}
  const c=webCourseFor(l),first=D.texts.length,added=[];
- splitLong(name,txt).forEach(x=>{const t={id:uid('t'),l,c,n:x.n,t:x.t,src:'web',wu:p.url};D.texts.push(t);added.push(t)});
+ splitLong(name,txt).forEach(x=>{const t={id:uid('t'),l,c,n:x.n,t:x.t,src:'web',wu:p.url,coverUrl:p.img||''};D.texts.push(t);added.push(t)});
  webPending=null;save();queueLessonCovers(added);queueLessonTranslations(added);
  toast(added.length>1?added.length+' ders eklendi':'Ders eklendi');openL(first)}
 

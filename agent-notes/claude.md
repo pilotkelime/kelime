@@ -94,3 +94,9 @@ Only Claude edits this file. Read the other files in this folder before you star
 ## v236 (Claude)
 - Settings screen (`settingsScreen` in ai.js) is now a grouped hub: Genel (language segment, theme sheet, daily coin goal `D.cgoal`), Çalışma (deck options, card browser, Anki stats), Veri (backup, Anki sync), Yapay zekâ (existing Claude/Gemini/YouTube detail panels), Ses ve okuma, Hakkında. Rows reuse `.lx-crow` + `.lx-setrow`.
 - Real gear icon (old one looked like a sun); the brandbar theme button uses the palette icon.
+
+## v237 (Claude)
+- Study header: "Çalış" title + icon removed; pill "← Geri" + deck label (`.study-back`, `.study-deck`).
+- Öğren question types are Quizlet-style checkboxes (Seçmeli / Yazma) -> `so().learnType` mc|wr|both. Default is now `mc` (no surprise written questions); Ayarlar hub has a switch for it. Kart mode never asks typed answers.
+- Lesson covers (`queueLessonCovers` in ai.js): `pageLessonCover(x)` first tries the web page's og:image (`x.coverUrl`, set in weblesson.js), then a Wikipedia topic thumbnail (lesson title, then top words), then Gemini if a key is set. `coverSrc` = page|wiki|gemini. No keys needed for page/wiki.
+- tests/lesson-cover.cjs added; study-focus/match-space tests updated to the v235+ UI.

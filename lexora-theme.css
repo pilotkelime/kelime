@@ -2024,3 +2024,14 @@ div.lx-setrow{cursor:default}
 .lx-mini-seg button.on{background:var(--ac);color:var(--on-ac,#fff)}
 .lx-num{width:84px;min-height:44px;text-align:center;font-weight:800;border-radius:12px}
 .lx-mini-seg{flex:0 0 auto}.lx-setrow .lx-crow-tx{flex:1 1 0}
+/* v237: çalışma başlığı Geri düğmesi, soru türleri, ders kapağı */
+#v .study-head .study-back{display:inline-flex;align-items:center;gap:6px;width:auto;min-width:44px;min-height:44px;padding:0 16px 0 12px;border:1px solid var(--line);background:var(--card);border-radius:999px;font-weight:800;font-size:1rem;color:var(--ink)}
+#v .study-head .study-back span:first-child{font-size:22px;line-height:1}
+#v .study-head .study-deck{flex:1;min-width:0}
+#v .study-head .study-deck b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.so-qtypes{align-items:center;gap:14px}.so-qlabel{font-weight:800}
+.lx-setswitch input{width:26px;height:26px;flex:0 0 auto;accent-color:var(--ac)}
+#v .sorow.so-qtypes,.sorow.so-qtypes{display:flex!important;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.sorow.so-qtypes .so-qlabel{flex:1 1 100%}
+.sorow.so-qtypes label{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:8px;min-height:44px;margin:0;width:auto}
+.sorow.so-qtypes input{width:22px;height:22px;margin:0}
