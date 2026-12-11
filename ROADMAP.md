@@ -37,6 +37,8 @@ Her adım bitince “✅ yapıldı, kontrol et” olarak işaretlenir.
 5. ✅ Cümle modu: cümle cümle okuma, çeviri aç/kapa, sesli okuma, kaydırarak geçiş
 6. ✅ PDF, EPUB, Word, TXT, SRT içe aktarma; Android paylaş menüsünden metin alma
 8. ✅ Web sayfasından ders: bağlantı yapıştır, reklam/menü/çerez uyarısı ayıklanır, dil algılanır, metni kontrol edip ekle (Ekle → Metin; `weblesson.js`). YouTube bağlantısı yapıştırılırsa video altyazısı yoluna yönlenir
+9. ✅ LingQ kütüphanesi (v247): Kütüphane → Seviyeler (Başlangıç 1 – İleri 2), Sesli kurslar; LingQ'dan ders getir (kendi kursların ve/veya LingQ kütüphanesi seviye seviye) sesleri, cümle zamanları ve Türkçe çevirileriyle; sesli dersler ders ekranında ve Playlist'te ekran kapalı çalar
+   - ⬜ Gerçek LingQ hesabıyla ilk aktarım (bilgisayarda Chrome bağlıyken)
 7. ✅ İstatistikler: bilinen kelime sayısı, günlük LingQ hedefi, seri (streak), 14 gün grafiği
 
 ## Aşama 2 – Anki

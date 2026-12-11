@@ -140,3 +140,12 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v246 (Claude)
 - Playlist player simplified (no pill rows; all options live in the ⋯ sheet). Slot height under the player is now capped and 0 when the host is hidden (fixes blank gap after opening/closing a video lesson); `study-focus` stash only applies on the study tab. Compact "YouTube uygulamasında dinle" row on the Playlist page.
+
+## v247 (Claude) — LingQ library
+- New lingqlib.js (loaded after russian.js): levels (`lqLevel`, `courseLevel(c)`, `LQLV` Başlangıç 1…İleri 2; course field `c.lvl` 1–6), `importPackData(P)` (importPack in importer.js now delegates to it; re-import fills missing `au/dur/cues/lqid/lvl/cover/trs` of the same lesson, never touches progress), LingQ collector `LQ_COLLECT(opts)` that runs on lingq.com (bookmarklet / console / Claude in Chrome) and posts the pack to Lexora opened with `?lq=1` (only origin www.lingq.com accepted) or downloads a .json.
+- Lesson fields: `au` (https audio URL), `dur`, `lqid`, `lvl`, `cueEst` (cue times estimated from text length when LingQ had no timestamps; re-estimated on real duration). Course fields: `lvl`, `lqid`, `src` ('lingq'|'lingq-lib'), `desc`.
+- Audio lessons use the video-lesson screen: `lqAudioPlayer(elId,x,opts)` mimics YT.Player (getCurrentTime/seekTo/playVideo/pauseVideo/getPlayerState/setPlaybackRate/destroy); vlessonScreen picks it when the lesson has `au` and no YouTube id. openL opens vlesson for `yt||au` with cues. Body class `vl-audio` shrinks the player box.
+- Playlist: lessons with `au` always play the original LingQ file through the <audio> engine (works with screen off, no Gemini key). `window.plPause()` added.
+- Library: chips "Seviyeler" (`libView==='levels'`, `lqLevelsView`) and "Sesli" (course kind 'audio'); course menu "Seviye ata" (`lqLevelMenu`); new screen tab 'lqimp' (`lqScreen`), also in the + sheet.
+- Tests: tests/lingq-import.cjs, tests/lingq-collector.cjs (mocked LingQ API), tests/lingq-audio.cjs (plain node, no browser).
+- Not verified: real LingQ API responses (field names guessed from earlier sessions: audioUrl, duration, sentences[].timestamp, collections/my, search?type=collection&level=N), UI in a real browser (no Chrome in this container).

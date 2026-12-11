@@ -17,7 +17,8 @@ const setTtsPos=(id,n,t)=>{try{const o=JSON.parse(localStorage.getItem(TK)||'{}'
 let playLang='',P=null,ready=false,host=null,started=false,state=-1,loadedId='',A=null,T=null,sleepT=null,sleepMin=0;
 const hasKey=()=>{try{return !!aiCfg().key}catch(e){return false}};
 const vidOf=t=>typeof ytId==='function'&&t?ytId(t):'';
-const usesTts=t=>!!t&&(pl().eng==='tts'||!vidOf(t));
+const hasAu=t=>!!t&&/^https:\/\//.test(t.au||'');
+const usesTts=t=>!!t&&(hasAu(t)||pl().eng==='tts'||!vidOf(t));
 // ---- ses önbelleği (IndexedDB 'lexora-audio'; yedeğe girmez)
 const idb=(()=>{let db;const open=()=>db||(db=new Promise((ok,no)=>{const r=indexedDB.open('lexora-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
  return{get:async k=>{try{const d=await open();return await new Promise(ok=>{const q=d.transaction('a').objectStore('a').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})}catch(e){return null}},
@@ -35,11 +36,12 @@ function ttsGet(S,n){if(n>=S.chunks.length)return Promise.resolve(null);const k=
 function audio(){if(A)return A;A=new Audio();A.preload='auto';A.addEventListener('ended',ttsEnded);A.addEventListener('play',()=>{if(T){state=1;setBtns();msState()}});A.addEventListener('pause',()=>{if(T&&!T.sw){state=2;setBtns();msState()}});return A}
 function msState(){if('mediaSession' in navigator){try{navigator.mediaSession.playbackState=state===1?'playing':'paused'}catch(e){}}}
 async function ttsPlayChunk(n,at){const S=T;if(!S)return;S.n=n;S.sw=true;state=3;setBtns();let blob;
+ if(S.au){const a=audio();if(a.src!==S.au)a.src=S.au;a.playbackRate=pl().rate;const seek=()=>{if(at>0)try{a.currentTime=Math.min(at,Math.max(0,(a.duration||at+1)-.5))}catch(e){}};if(a.readyState>=1)seek();else a.onloadedmetadata=seek;try{await a.play()}catch(e){toast('Oynatma başlamadı, ▶ düğmesine dokun')}S.sw=false;return}
  try{blob=await ttsGet(S,n)}catch(e){if(T!==S)return;S.sw=false;state=2;setBtns();toast('Ses üretilemedi: '+(e.message||e));return}
  if(T!==S||S.n!==n)return;const a=audio(),u=URL.createObjectURL(blob),old=S.url;S.url=u;a.src=u;a.playbackRate=pl().rate;a.onloadedmetadata=()=>{if(at>0)try{a.currentTime=Math.min(at,Math.max(0,a.duration-.3))}catch(e){}};
  try{await a.play()}catch(e){toast('Oynatma başlamadı, ▶ düğmesine dokun')}S.sw=false;if(old)URL.revokeObjectURL(old);ttsGet(S,n+1).catch(()=>{});ttsGet(S,n+2).catch(()=>{})}
 function ttsEnded(){const S=T;if(!S)return;if(S.n+1<S.chunks.length){ttsPlayChunk(S.n+1,0);return}setTtsPos(S.id,0,0);if(pl().rep==='one'){ttsPlayChunk(0,0);return}window.plStep(1,true)}
-function ttsStart(t){const chunks=ttsChunks(t);if(!chunks.length){toast('Bu dersin okunacak metni yok');return false}const[n,s]=ttsPos(t.id);T={id:t.id,chunks,len:t.t.length,n:0,url:null,sw:false};ttsPlayChunk(Math.min(n,chunks.length-1),s);return true}
+function ttsStart(t){if(hasAu(t)){const[,s]=ttsPos(t.id);T={id:t.id,chunks:[0],len:0,n:0,url:null,sw:false,au:t.au};ttsPlayChunk(0,s);return true}const chunks=ttsChunks(t);if(!chunks.length){toast('Bu dersin okunacak metni yok');return false}const[n,s]=ttsPos(t.id);T={id:t.id,chunks,len:t.t.length,n:0,url:null,sw:false};ttsPlayChunk(Math.min(n,chunks.length-1),s);return true}
 function ttsStop(){try{A&&A.pause()}catch(e){}if(T&&T.url)URL.revokeObjectURL(T.url);T=null}
 // ---- arayüz
 function mount(){if(host&&document.body.contains(host))return host;host=document.createElement('div');host.id='plhost';host.className='off';
@@ -52,9 +54,9 @@ function title(){const t=cur();const c=t&&D.courses.find(x=>x.id===t.c);const p=
  if('mediaSession' in navigator&&t){try{navigator.mediaSession.metadata=new MediaMetadata({title:t.n,artist:c?c.n:'Lexora',artwork:cv&&/^https?:/.test(cv)?[{src:cv}]:[]})}catch(e){}}}
 function ensurePlayer(){return new Promise(ok=>{if(P&&ready)return ok(true);if(P)return ok(false);mount();if(typeof ytApi!=='function')return ok(false);ytApi().then(()=>{if(!window.YT||!YT.Player)return ok(false);P=new YT.Player('plyt',{width:'100%',height:'100%',playerVars:{playsinline:1,rel:0,modestbranding:1},events:{onReady:()=>{ready=true;ok(true)},onStateChange:e=>{if(T)return;state=e.data;setBtns();if(e.data===0)plEnded();if(e.data===1){try{P.setPlaybackRate(pl().rate)}catch(x){}}},onError:()=>{toast('Video açılamadı, sıradakine geçiliyor');setTimeout(()=>plStep(1,true),600)}}})}).catch(()=>ok(false))})}
 async function load(i,auto){const p=pl();if(!p.ids.length)return;p.i=Math.max(0,Math.min(i,p.ids.length-1));const t=cur();if(!t)return;const vid=vidOf(t);
- if(usesTts(t)&&!hasKey()){if(vid&&p.eng!=='tts'){}else{toast('Ekran kapalı dinleme için Ayarlar > Yapay zekâ bölümünde Gemini anahtarı gerekli');if(auto)plStep(1,true);return}}
+ if(usesTts(t)&&!hasAu(t)&&!hasKey()){if(vid&&p.eng!=='tts'){}else{toast('Ekran kapalı dinleme için Ayarlar > Yapay zekâ bölümünde Gemini anahtarı gerekli');if(auto)plStep(1,true);return}}
  started=true;playLang=D.lang;mount();
- if(usesTts(t)&&hasKey()){try{P&&P.pauseVideo()}catch(e){}loadedId='';ttsStop();title();plLayout();ttsStart(t);setBtns();save();if(tab==='lib')plRenderList();return}
+ if(usesTts(t)&&(hasAu(t)||hasKey())){try{P&&P.pauseVideo()}catch(e){}loadedId='';ttsStop();title();plLayout();ttsStart(t);setBtns();save();if(tab==='lib')plRenderList();return}
  if(!vid){toast('Bu dersin orijinal sesi yok');if(auto)plStep(1,true);return}
  ttsStop();title();plLayout();const ok=await ensurePlayer();if(!ok){toast('YouTube oynatıcısı yüklenemedi (internet?)');return}
  loadedId=t.id;P.loadVideoById({videoId:vid,startSeconds:getPos(t.id)});setBtns();save();if(tab==='lib')plRenderList()}
@@ -66,15 +68,16 @@ window.plRep=()=>{const p=pl();p.rep={all:'one',one:'off',off:'all'}[p.rep]||'al
 window.plRate=()=>{const p=pl(),r=[1,1.25,1.5,0.75],i=r.indexOf(p.rate);p.rate=r[(i+1)%r.length];save();setBtns();try{P&&P.setPlaybackRate(p.rate)}catch(e){}if(A)A.playbackRate=p.rate};
 window.plSeek=v=>{try{if(T){const a=audio(),f=T.chunks.length*v/1000,n=Math.min(T.chunks.length-1,Math.floor(f));if(n===T.n&&a.duration)a.currentTime=(f-n)*a.duration;else ttsPlayChunk(n,0);return}if(P&&ready){const d=P.getDuration()||0;P.seekTo(d*v/1000,true)}}catch(e){}};
 window.plBack5=()=>{try{if(T){const a=audio();a.currentTime=Math.max(0,a.currentTime-5);return}if(P&&ready)P.seekTo(Math.max(0,P.getCurrentTime()-5),true)}catch(e){}};
+window.plPause=()=>{try{P&&P.pauseVideo()}catch(e){}try{A&&A.pause()}catch(e){}};
 window.plStop=()=>{try{P&&P.pauseVideo()}catch(e){}ttsStop();started=false;state=-1;if(host)host.classList.add('off');document.body.classList.remove('pl-on')};
 window.plYtApp=()=>{const p=pl(),ids=p.ids.map(byId).filter(Boolean);const order=ids.slice(p.i).concat(ids.slice(0,p.i)).map(vidOf).filter(Boolean).slice(0,50);if(!order.length){toast('Playlist\'te YouTube videosu yok');return}
  try{P&&P.pauseVideo()}catch(e){}ttsStop();state=2;setBtns();window.open('https://www.youtube.com/watch_videos?video_ids='+order.join(','),'_blank','noopener')};
 window.plEng=()=>{const p=pl();p.eng=p.eng==='tts'?'yt':'tts';save();setBtns();if(started)load(p.i);else title()};
 window.plSleep=()=>{const o=[0,15,30,60],i=o.indexOf(sleepMin);sleepMin=o[(i+1)%o.length];clearTimeout(sleepT);sleepT=null;if(sleepMin)sleepT=setTimeout(()=>{try{P&&P.pauseVideo()}catch(e){}try{A&&A.pause()}catch(e){}sleepMin=0;setBtns();toast('Zamanlayıcı bitti, dinleme durdu')},sleepMin*60000);setBtns();toast(sleepMin?`${sleepMin} dk sonra duracak`:'Zamanlayıcı kapalı')};
 window.plHas=t=>!!t&&!!t.id&&pl().ids.includes(t.id);
-const canPlay=t=>!!t&&(!!vidOf(t)||((t.t||'').length>40));
+const canPlay=t=>!!t&&(!!vidOf(t)||hasAu(t)||((t.t||'').length>40));
 window.plToggleLesson=i=>{const t=D.texts[i];if(!t)return;if(!canPlay(t)){toast('Bu dersin dinlenecek içeriği yok');return}const p=pl(),k=p.ids.indexOf(t.id);if(k>=0){const was=p.ids[p.i];p.ids.splice(k,1);if(k<p.i)p.i--;if(p.i>=p.ids.length)p.i=Math.max(0,p.ids.length-1);if(was===t.id&&started){plStop();loadedId=''}}else p.ids.push(t.id);save();toast(k>=0?'Playlist\'ten çıkarıldı':'Playlist\'e eklendi');if(tab==='lib'||tab==='course')draw()};
-window.plAddCourse=cid=>{const p=pl();let n=0;for(const[t]of lessonsOf(cid)){if(t.id&&(vidOf(t)||(p.eng==='tts'&&canPlay(t)))&&!p.ids.includes(t.id)){p.ids.push(t.id);n++}}save();toast(n?`${n} ders playlist'e eklendi`:'Eklenecek yeni ders yok');if(tab==='lib'||tab==='course')draw()};
+window.plAddCourse=cid=>{const p=pl();let n=0;for(const[t]of lessonsOf(cid)){if(t.id&&(vidOf(t)||hasAu(t)||(p.eng==='tts'&&canPlay(t)))&&!p.ids.includes(t.id)){p.ids.push(t.id);n++}}save();toast(n?`${n} ders playlist'e eklendi`:'Eklenecek yeni ders yok');if(tab==='lib'||tab==='course')draw()};
 window.plRemove=i=>{const p=pl(),id=p.ids[i];if(id==null)return;p.ids.splice(i,1);if(i<p.i)p.i--;if(p.i>=p.ids.length)p.i=Math.max(0,p.ids.length-1);if(started&&id===(T?T.id:loadedId)){plStop();loadedId=''}save();draw()};
 window.plMove=(i,d)=>{const p=pl(),j=i+d;if(j<0||j>=p.ids.length)return;const cu=p.ids[p.i];[p.ids[i],p.ids[j]]=[p.ids[j],p.ids[i]];p.i=p.ids.indexOf(cu);save();draw()};
 window.plClear=()=>{if(!confirm('Playlist temizlensin mi? (Dersler silinmez.)'))return;plStop();loadedId='';const p=pl();p.ids=[];p.i=0;save();draw()};
@@ -87,8 +90,8 @@ window.plRowMenu=i=>{const p=pl(),t=byId(p.ids[i]);if(!t)return;const c=D.course
 window.plsClose=()=>{const o=document.getElementById('plsh');if(o)o.remove()};
 window.plOpts=()=>{const p=pl();sheet(`<div class="plsh-h"><b>Dinleme seçenekleri</b></div><button onclick="plRep();plOpts()">Döngü · ${{all:'Tümü',one:'Tek ders',off:'Kapalı'}[p.rep]}</button><button onclick="plRate();plOpts()">Oynatma hızı · ${p.rate}×</button><button onclick="plSleep();plOpts()">Zamanlayıcı · ${sleepMin?sleepMin+' dk':'Kapalı'}</button><button onclick="plEng();plsClose()">Ses kaynağı · ${p.eng==='tts'?'Ekran kapalı (Gemini sesi, metni okur)':'Videonun kendi sesi (ekran açık)'}</button><button onclick="plsClose();plYtApp()">YouTube uygulamasında aç · Premium ile ekran kapalı</button><button onclick="plClearAudio()">Ses önbelleğini temizle</button><small class="plsh-n">Ekran kapalı modunda ders metni Gemini sesiyle okunur; telefon kilitliyken de çalar. Gemini anahtarı gerekir, üretilen ses bu cihazda saklanır.</small>`)};
 function rowHtml(id,i){const t=byId(id),p=pl();if(!t)return'';const c=D.courses.find(x=>x.id===t.c),cv=typeof thumbOf==='function'?thumbOf(t):'',now=i===p.i&&started;
- return`<div class="plrow${now?' now':''}" data-i="${i}"><button type="button" class="plmain" onclick="plPlay(${i})"><span class="plth">${cv?`<img data-img="${esc(cv)}" alt="">`:''}<i>${now&&state===1?'♪':'▶'}</i></span><span class="plnm"><b>${esc(t.n)}</b><small>${esc(c?c.n:'')}${vidOf(t)?'':' · metin'}</small></span></button><span class="plbtns"><button type="button" onclick="plRowMenu(${i})" aria-label="Seçenekler" title="Seçenekler">${ic(I.more)}</button></span></div>`}
-window.plView=function(l){const p=pl();const vids=(D.courses||[]).filter(c=>c.l===l).map(c=>[c,lessonsOf(c.id).filter(([t])=>t.id&&(vidOf(t)||(p.eng==='tts'&&canPlay(t)))).length]).filter(z=>z[1]);
+ return`<div class="plrow${now?' now':''}" data-i="${i}"><button type="button" class="plmain" onclick="plPlay(${i})"><span class="plth">${cv?`<img data-img="${esc(cv)}" alt="">`:''}<i>${now&&state===1?'♪':'▶'}</i></span><span class="plnm"><b>${esc(t.n)}</b><small>${esc(c?c.n:'')}${hasAu(t)?' · LingQ sesi':vidOf(t)?'':' · metin'}</small></span></button><span class="plbtns"><button type="button" onclick="plRowMenu(${i})" aria-label="Seçenekler" title="Seçenekler">${ic(I.more)}</button></span></div>`}
+window.plView=function(l){const p=pl();const vids=(D.courses||[]).filter(c=>c.l===l).map(c=>[c,lessonsOf(c.id).filter(([t])=>t.id&&(vidOf(t)||hasAu(t)||(p.eng==='tts'&&canPlay(t)))).length]).filter(z=>z[1]);
  return`<div id="plslot" class="plslot"></div><div class="sec"><h3>Playlist · ${{en:'İngilizce',de:'Almanca',ru:'Rusça'}[l]||l} <small>${p.ids.length}</small></h3>${p.ids.length?`<button type="button" onclick="plClear()">Temizle</button>`:''}</div>${p.ids.some(id=>vidOf(byId(id)))?`<button type="button" class="plytpage" onclick="plYtApp()">▶ YouTube uygulamasında dinle <small>Premium · ekran kapalı</small></button>`:''}
  <div id="pllist" class="pllist">${p.ids.length?p.ids.map((id,i)=>rowHtml(id,i)).join(''):'<div class="box">Playlist boş. Aşağıdan bir kurs ekle ya da kurs içinde derslerin yanındaki <b>♪</b> düğmesine dokun. Video dersler orijinal sesiyle, istersen <b>Ekran kapalı</b> modunda telefon kilitliyken metin okunarak çalar.</div>'}</div>
  <div class="sec"><h3>Kurslardan ekle</h3></div><div class="lgrid">${vids.length?vids.map(([c,n])=>`<div class="plpickrow"><span><b>${esc(c.n)}</b><small>${n} ders</small></span><button type="button" onclick="plAddCourse('${c.id}')">＋ Hepsini ekle</button></div>`).join(''):'<div class="box">Bu dilde eklenecek ders yok. Videolu dersleri Ekle sayfasından içe aktar.</div>'}</div>`};

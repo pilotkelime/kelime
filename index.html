@@ -245,7 +245,7 @@ body:has(.lx-dash) #brandbar,body.reviewing #brandbar,body.editing #brandbar,bod
 <nav class="row" id="nav" aria-label="Ana menü"></nav><div id="v"><div class="box" style="text-align:center;margin-top:30vh">⏳ Kelime deposu yükleniyor…</div></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
-<script>const APPV=246;const THEME_KEY='lexora-theme',ACCENT_KEY='lexora-accent',THEME_FORCE={oled:'dark',forest:'dark',paper:'light'};function applyTheme(){const x=localStorage.getItem(THEME_KEY),a=localStorage.getItem(ACCENT_KEY),r=document.documentElement,mode=THEME_FORCE[x]||(x==='light'||x==='dark'?x:'');if(mode)r.dataset.theme=mode;else delete r.dataset.theme;if(THEME_FORCE[x])r.dataset.skin=x;else delete r.dataset.skin;if(a)r.dataset.accent=a;else delete r.dataset.accent;const g=document.getElementById('themeGlyph');if(g)g.textContent=mode==='light'?'☀':mode==='dark'?'☾':'◐'}function cycleTheme(){const x=localStorage.getItem(THEME_KEY)||'system',n=x==='system'?'dark':x==='dark'?'light':'system';if(n==='system')localStorage.removeItem(THEME_KEY);else localStorage.setItem(THEME_KEY,n);applyTheme()}applyTheme()</script>
+<script>const APPV=247;const THEME_KEY='lexora-theme',ACCENT_KEY='lexora-accent',THEME_FORCE={oled:'dark',forest:'dark',paper:'light'};function applyTheme(){const x=localStorage.getItem(THEME_KEY),a=localStorage.getItem(ACCENT_KEY),r=document.documentElement,mode=THEME_FORCE[x]||(x==='light'||x==='dark'?x:'');if(mode)r.dataset.theme=mode;else delete r.dataset.theme;if(THEME_FORCE[x])r.dataset.skin=x;else delete r.dataset.skin;if(a)r.dataset.accent=a;else delete r.dataset.accent;const g=document.getElementById('themeGlyph');if(g)g.textContent=mode==='light'?'☀':mode==='dark'?'☾':'◐'}function cycleTheme(){const x=localStorage.getItem(THEME_KEY)||'system',n=x==='system'?'dark':x==='dark'?'light':'system';if(n==='system')localStorage.removeItem(THEME_KEY);else localStorage.setItem(THEME_KEY,n);applyTheme()}applyTheme()</script>
 <script src="anki.js"></script>
 <script src="lingq.js"></script>
 <script src="backup.js"></script><script src="sync.js"></script><script src="drive-picker.js"></script>
@@ -261,7 +261,7 @@ body:has(.lx-dash) #brandbar,body.reviewing #brandbar,body.editing #brandbar,bod
 <script src="quiz.js"></script>
 <script src="test.js"></script>
 <script src="lingqcsv.js"></script>
-<script src="ai.js"></script><script src="russian.js"></script>
+<script src="ai.js"></script><script src="russian.js"></script><script src="lingqlib.js"></script>
 <script>
 const K='kelime-v1';
 let D={texts:[
@@ -298,7 +298,7 @@ window.addEventListener('popstate',e=>{const modal=document.getElementById('sh2'
 const navLabels = { home: 'Ana sayfa', lib: 'Kurslar', add: 'Oluştur', dict: 'Sözlük', rev: 'Tekrar' };
 const navParent = {
   course: 'lib', lesson: 'lib', vlesson: 'lib', stats: 'lib', settings: 'lib',
-  study: 'rev', browse: 'rev', astats: 'rev', export: 'rev', vid: 'add'
+  lqimp: 'lib', study: 'rev', browse: 'rev', astats: 'rev', export: 'rev', vid: 'add'
 };
 function navActive() {
   const t = navParent[tab] || tab;
@@ -328,7 +328,7 @@ function goHome(){
 }
 function openChatGPT(){const w=window.open('https://chatgpt.com/','_blank');if(w)w.opener=null;else location.href='https://chatgpt.com/'}
 function setAppLang(x){D.lang=x;if(typeof ast!=='undefined')ast.deck='';save();draw()}
-function lxTabTitle(){const T={dict:'Sözlük',rev:'Tekrar',add:'Ekle',bak:'Yedekleme',settings:'Ayarlar',stats:'İstatistikler',browse:'Kart tarayıcısı',export:'Anki ile eşitle',astats:'Anki istatistikleri',study:'Çalışma',course:'Kurs',lesson:'Ders',vlesson:'Video dersi'};if(tab==='lib')return typeof libView!=='undefined'&&libView==='home'?'Ana sayfa':typeof libView!=='undefined'&&libView==='playlist'?'Playlist':'Kütüphane';return T[tab]||'Kelime Atölyesi'}
+function lxTabTitle(){const T={dict:'Sözlük',rev:'Tekrar',add:'Ekle',bak:'Yedekleme',settings:'Ayarlar',stats:'İstatistikler',browse:'Kart tarayıcısı',export:'Anki ile eşitle',astats:'Anki istatistikleri',study:'Çalışma',course:'Kurs',lesson:'Ders',vlesson:'Video dersi',lqimp:'LingQ aktarımı'};if(tab==='lib')return typeof libView!=='undefined'&&libView==='home'?'Ana sayfa':typeof libView!=='undefined'&&libView==='playlist'?'Playlist':'Kütüphane';return T[tab]||'Kelime Atölyesi'}
 function draw(){const brandLabel=document.querySelector('#brandbar .brandcopy small');if(brandLabel)brandLabel.textContent=lxTabTitle();lxTrackRoute();if(typeof rdStop==='function')rdStop();if(typeof applyReaderPrefs==='function')applyReaderPrefs();document.body.classList.toggle('study-focus',tab==='study');document.body.classList.toggle('study-card-mode',tab==='study'&&mode==='fc');document.body.classList.toggle('study-match-mode',tab==='study'&&mode==='match');document.body.classList.toggle('rdpagemode',tab==='lesson'&&mode==='read'&&!D.rdLegacyPages);document.body.classList.toggle('vlmode',tab==='vlesson'||(tab==='lesson'&&(mode==='read'||mode==='sent'||mode==='scroll')));document.body.classList.toggle('vlscrollmode',tab==='vlesson'&&(D.vlMode||'scroll')==='scroll');document.body.classList.toggle('vlpagemode',tab==='vlesson'&&(D.vlMode||'scroll')==='page');document.documentElement.style.setProperty('--k',[1,1,1.12,1.25,1.4][D.fs||1]);$('#sh').innerHTML='';$('#sh').classList.remove('study-settings-host');
 drawNavigation();
 const cf=$('#lx-chat-fab');if(cf)cf.hidden=!(tab==='lib'&&(!libView||libView==='home'));
@@ -352,6 +352,7 @@ if(tab=='add'){v.innerHTML=`<div class="lx-bak lx-add"><header class="lx-add-hea
 <details class="box lx-bak-details"><summary>📋 Kelime listesi aktar</summary><p><small>Her satır: kelime, Türkçe, İngilizce, örnek. Sekme, noktalı virgül veya virgülle ayrılmış.</small></p><label class="lx-file-btn"><span class="lx-btn-ico" aria-hidden="true">📋</span><span class="lx-file-copy"><b>Kelime listesi dosyası seç</b></span><input type="file" accept=".csv,.txt,.tsv" onchange="readFile(this,'c')"></label><textarea id="c" rows="5" placeholder="crew;ekip;a team on an aircraft"></textarea><button type="button" class="lx-btn lx-btn-secondary" onclick="imp()">Listeyi aktar</button><div id="m"></div></details></div>`}
 if(tab=='study'){if(mode=='read')mode='fc';v.innerHTML=`<header class="study-head"><button class="study-back" type="button" onclick="go('rev')" aria-label="Çalışmadan çık, destelere dön" title="Destelere dön"><span aria-hidden="true">✕</span></button><div class="study-deck"><b>${esc(dkLabel(studyDeck))}</b></div>${mode==='match'?'':`<button class="study-sound ${conf().autoSound!==false?'on':''}" type="button" onclick="toggleStudyAutoSound()" aria-label="Otomatik sesi ${conf().autoSound!==false?'kapat':'aç'}" aria-pressed="${conf().autoSound!==false}">${STUDY_SOUND_ICON}<span>Otomatik</span></button>`}</header><div class="study-modes" id="studyModes" role="group" aria-label="Çalışma modu">${['learn','fc','match','test','write'].map(k=>`<button class="${mode==k?'on':''}" ${mode==k?'aria-current="true"':''} onclick="setMode('${k}')">${M[k]}</button>`).join('')}</div><div id="sob"></div><div id="p"></div>`;play()}
 if(tab=='vlesson'){vlessonScreen(v);return}
+if(tab=='lqimp'){lqScreen(v);return}
 if(tab=='lesson'){const x=D.texts[cur];if(!x){go('lib');return}
 if(mode=='read'||mode=='sent'||mode=='scroll'){v.innerHTML=rdHead(x)+`<div id="p"></div>`+rdBar(x);if(mode=='sent')sentMode(x);else readPage(x)}
 else{v.innerHTML=lessonHead(x)+lessonWordStudyHeader(x)+`<div class="row tabs"><button onclick="setMode('read')">📖 Okumaya dön</button>${Object.entries(M).filter(([k])=>!['read','sent'].includes(k)).map(([k,n])=>`<button class="${mode==k?'on':''}" onclick="setMode('${k}')">${n}</button>`).join('')}</div><div id="sob"></div><div id="p"></div>`;play()}}
@@ -365,7 +366,7 @@ const M={read:'Oku',sent:'Cümle',learn:'Öğren',fc:'Kart',match:'Eşleştir',t
 const words=t=>t.t.match(/[\p{L}\p{M}'’-]+/gu)||[];
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const mean=w=>[w.tr,w.en].filter(Boolean).join(' / ');
-function openL(i,read){lessonWordStudy=null;cur=i;if(D.texts[i]){D.texts[i].id=D.texts[i].id||uid('t');D.last=D.texts[i].id}mode='read';q=null;tab=(!read&&D.texts[i]&&D.texts[i].yt&&(D.texts[i].cues||[]).length)?'vlesson':'lesson';draw();scrollTo(0,0)}
+function openL(i,read){lessonWordStudy=null;cur=i;if(D.texts[i]){D.texts[i].id=D.texts[i].id||uid('t');D.last=D.texts[i].id}mode='read';q=null;tab=(!read&&D.texts[i]&&(D.texts[i].yt||D.texts[i].au)&&(D.texts[i].cues||[]).length)?'vlesson':'lesson';draw();scrollTo(0,0)}
 function setMode(m){if(typeof onlyKeys!=='undefined')onlyKeys=null;D.soOpen=false;mode=m;q=null;draw()}
 function pool0(){if(tab=='study')return cards(studyDeck,true).map(c=>c[1]).filter(w=>mean(w));const x=D.texts[cur],scoped=lessonWordPool(x);if(scoped!==null)return scoped;const s=new Set(words(x).map(w=>x.l+':'+w.toLowerCase()));const nt=' '+norm(x.t).replace(/[^\p{L}\p{M}'-]+/gu,' ')+' ';Object.keys(D.words).forEach(k=>{if(k.startsWith(x.l+':')&&k.includes(' ')&&nt.includes(' '+norm(k.slice(x.l.length+1))+' '))s.add(k)});(x.keys||[]).forEach(k=>s.add(k));return[...s].map(k=>D.words[k]).filter(w=>w&&(w.s==1||w.s==2)&&mean(w))}
 function play(){const candidates=pool0(),all=so().star?candidates.filter(isStar):candidates,sb=$('#sob');if(sb)sb.innerHTML=['learn','test','match','fc','write'].includes(mode)?soBar(candidates):'';if(mode=='learn')return learnPlay($('#p'),all);if(mode=='test')return testPlay($('#p'),all);if(mode=='match')return matchPlay($('#p'),all);const p=$('#p'),need=mode=='test'||mode=='match'?2:1;

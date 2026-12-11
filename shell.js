@@ -19,6 +19,7 @@
       '<i class="lx-grab" aria-hidden="true"></i><h3>Oluştur</h3>' +
       row('download', 'Ders içe aktar', 'Metin, web bağlantısı, dosya veya YouTube ile ders ekle.', "lxGoAdd(null)") +
       row('sparkles', 'Yapay zekâ ile ders üret', 'Konu ve seviye seç; Türkçe çevirili ders hazırlansın.', "lxGoAdd('ai')") +
+      row('headphones', "LingQ'dan ders getir", 'Kurslar sesleri, cümle zamanları ve seviyeleriyle gelir.', "lxCloseCreate();go('lqimp')") +
       row('cards', 'Anki / LingQ kelime içe aktar', 'Deste (.apkg), LingQ (.csv) veya kelime listesi.', "lxGoAdd('anki')") +
       row('cloud', 'Yedek ve eşitleme', 'Verilerini indir veya Drive ile eşitle.', "lxCloseCreate();go('bak')") +
       '</div>';
