@@ -162,6 +162,9 @@
   };
 
   function lxPickDailyWord(l, dk) {
+    return memo('wotd|' + l + '|' + dk, () => lxPickDailyWordRaw(l, dk));
+  }
+  function lxPickDailyWordRaw(l, dk) {
     const wordsObj = (typeof D !== 'undefined' && D.words) || {};
     const prefix = l + ':';
     const entries = Object.entries(wordsObj).filter(([k, w]) => k.startsWith(prefix) && w && w.s !== 3);
@@ -213,10 +216,11 @@
     const circ = +(2 * Math.PI * r).toFixed(2);
     const offset = +(circ * (1 - pct / 100)).toFixed(2);
 
-    const enCount = Object.keys(D.words || {}).filter((x) => x.startsWith('en:')).length;
-    const deCount = Object.keys(D.words || {}).filter((x) => x.startsWith('de:')).length;
+    const cnt = memo('homecnt', () => { let en = 0, de = 0, kn = {}; for (const [key, word] of Object.entries(D.words || {})) { const p = key.slice(0, 3); if (p === 'en:') en++; else if (p === 'de:') de++; if (word && word.s == 2) kn[p] = (kn[p] || 0) + 1; } return { en, de, kn }; });
+    const enCount = cnt.en;
+    const deCount = cnt.de;
     const activeLangCount = l === 'de' ? deCount : enCount;
-    const knownCount = Object.entries(D.words || {}).filter(([key, word]) => key.startsWith(l + ':') && word.s == 2).length;
+    const knownCount = cnt.kn[l + ':'] || 0;
     const level = lxVocabularyLevel(knownCount, l);
 
     return `

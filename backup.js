@@ -38,7 +38,7 @@ async function backupRestore(){const p=pendingRestore,m=$('#bm');if(!p)return;m.
   go('lib');$('#v').insertAdjacentHTML('afterbegin',`<div class="box">✅ Yedek geri yüklendi: ${Object.keys(D.words).length} kelime, ${list.length} resim.</div>`)}
  catch(e){m.textContent='Geri yüklenemedi: '+e.message}}
 function backupAge(){if(!D.lastBackup)return null;return Math.floor((Date.now()-D.lastBackup)/864e5)}
-function backupNag(){const n=Object.keys(D.words).length;if(n<10)return'';const sn=typeof syncNag==='function'?syncNag():'';const a=backupAge();if(a!==null&&a<7)return sn;
+function backupNag(){const n=memo('wcount',()=>Object.keys(D.words).length);if(n<10)return'';const sn=typeof syncNag==='function'?syncNag():'';const a=backupAge();if(a!==null&&a<7)return sn;
  return sn+`<div class="box nag" onclick="go('bak')">💾 ${a===null?'Henüz hiç yedek almadın.':a+' gündür yedek almadın.'} Yedek almak için dokun.</div>`}
 function draw2(){const s=$('#bs');if(s)s.innerHTML=backupStatus()}
 function backupStatus(){const a=backupAge();if(a===null)return'Henüz yedek alınmadı.';const t=new Date(D.lastBackup).toLocaleString('tr',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});return'Son yedek: '+t+(a===0?' (bugün)':' ('+a+' gün önce)')}

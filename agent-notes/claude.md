@@ -113,3 +113,10 @@ Only Claude edits this file. Read the other files in this folder before you star
 - Hint rendering: `hintFmt()` (anki.js) unescapes only `<b>` so cards no longer show literal `<b>…</b>`.
 - Eşleştir: `shortDef(w)` short meanings, unique pairs, compact 4x3 grid; `so().picPair` ('def'|'word') chooses picture↔meaning or picture↔word.
 - tests/auto-prepare.cjs added.
+
+## v241 (Claude)
+- Header subtitle under "lexora" now names the current tab (`lxTabTitle()` in index.html): Ana sayfa / Kütüphane / Sözlük / Tekrar / Ekle / Ayarlar / Playlist ...
+- `.dsay` (dictionary speaker) had a hardcoded light background; now theme-aware.
+- Library speed: `lessonStats` cached per lesson (WeakMap keyed on DV + text length), `cards()` memoized (`cardsRaw`), home counts / daily word / backupNag / russianHomePatch memoized with `memo()` (invalidated by `save()` -> DV++). Synthetic 33k words/480 lessons: home 100ms -> ~12ms.
+- New playlist.js: `D.playlist={ids,i,rep,rate}`, positions in localStorage `lexora-plpos`. A body-level `#plhost` holds the YouTube iframe (full in Library > Playlist, mini bar above nav elsewhere, stashed off-screen in study). Add via `♪` on video lessons in a course or "Videoları playlist'e ekle". Only YouTube lessons have original audio.
+- tests/playlist.cjs added (fake YT.Player).

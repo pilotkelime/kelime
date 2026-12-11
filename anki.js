@@ -82,7 +82,8 @@ function setLevel(w,lvl){if(lvl>=5){w.s=2;return}w.s=1;const s=sc(w),now=Date.no
 // kartlar ve desteler
 function dkParse(deck){if(deck&&deck.startsWith('@L:')){const [lg,dn]=deck.slice(3).split('|');return{lg,dn:dn||''}}return{lg:'',dn:deck||''}}
 function dkLabel(d){const x=dkParse(d);if(x.lg&&!x.dn)return x.lg==='all'?'📚 Tüm kelimeler':(FLAG[x.lg]||'')+' '+(LNAME[x.lg]||x.lg);return(x.dn||d).split('::').pop()}
-function cards(deck,incl){const bd=dayStart(),x=dkParse(deck),dn=x.dn,lg=x.lg&&x.lg!=='all'?x.lg+':':'';return Object.entries(D.words).filter(([k,w])=>w.s==1&&!w.of&&(incl||(!w.susp&&w.bury!==bd))&&(!lg||k.startsWith(lg))&&(!dn||(w.deck||'Kendi kelimelerim')===dn||(w.deck||'').startsWith(dn+'::'))).map(([k,w])=>[k,w,sc(w)])}
+function cards(deck,incl){return memo('cards|'+deck+'|'+(incl?1:0)+'|'+dayStart(),()=>cardsRaw(deck,incl)).slice()}
+function cardsRaw(deck,incl){const bd=dayStart(),x=dkParse(deck),dn=x.dn,lg=x.lg&&x.lg!=='all'?x.lg+':':'';return Object.entries(D.words).filter(([k,w])=>w.s==1&&!w.of&&(incl||(!w.susp&&w.bury!==bd))&&(!lg||k.startsWith(lg))&&(!dn||(w.deck||'Kendi kelimelerim')===dn||(w.deck||'').startsWith(dn+'::'))).map(([k,w])=>[k,w,sc(w)])}
 function counts(deck){const now=Date.now(),c=conf(),t=today(),eod=dayStart(now)+DAY,cs=cards(deck);
  return{n:Math.max(0,Math.min(cs.filter(x=>x[2].t===0).length,c.new.perDay-t.n)),l:cs.filter(x=>(x[2].t===1||x[2].t===3)&&x[2].due<eod).length,r:Math.max(0,Math.min(cs.filter(x=>x[2].t===2&&x[2].due<eod).length,c.rev.perDay-t.r))}}
 function nextCard(deck){const now=Date.now(),c=conf(),t=today(),eod=dayStart(now)+DAY,cs=cards(deck),by=(a,b)=>a[2].due-b[2].due;
