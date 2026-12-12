@@ -34,9 +34,11 @@ window.lxAuClear=async function(){const x=cur_();if(!x)return;if(x.auLocal&&x.au
 setTimeout(()=>{try{if(!window.D||!D.texts||D.auCueV>=1)return;let n=0;for(const t of D.texts)if(t.au&&t.src==='web'&&lxEstCues(t))n++;D.auCueV=1;if(n)save()}catch(e){}},4000);
 
 // Kaynak sesi (VOA vb.) cihaza indirilip kendi __audio adresimize alınır; eşitleme Drive'a yükler, başka cihaz ▶'e basınca Drive'dan çeker.
-window.lxAuImport=async function(t){try{if(!t||!t.au||t.auLocal||!/^https:/.test(t.au)||!('caches' in window))return false;const r=await fetch(t.au,{mode:'cors'});if(!r.ok)return false;const b=await r.blob();if(b.size<20000||b.size>80e6)return false;
+window.lxAuImport=async function(t){try{if(!t||!t.au||t.auLocal||!/^https:/.test(t.au)||!('caches' in window))return false;let b=null;for(const f of [u=>u,u=>'https://corsproxy.io/?url='+encodeURIComponent(u),u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u)]){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),60000);const r=await fetch(f(t.au),{mode:'cors',signal:ac.signal,credentials:'omit'});clearTimeout(tm);if(!r.ok)continue;const x=await r.blob();if(x.size>=20000&&x.size<=80e6&&!/^text\/|html|json/.test(x.type)){b=x;break}}catch(e){}}if(!b)return false;
  t.id=t.id||uid('t');const ty=/^audio\//.test(b.type)?b.type:'audio/mpeg',ext=/mp4|m4a|aac/.test(ty)?'m4a':/ogg/.test(ty)?'ogg':/wav/.test(ty)?'wav':'mp3',url=new URL('__audio/'+t.id+'-'+Date.now()+'.'+ext,location.href).href;
  await lxAuStore(url,new Blob([b],{type:ty}));if(!D.texts.includes(t))return false;t.auSrc=t.au;t.au=url;t.auLocal=1;t.mt=Date.now();save();return true}catch(e){return false}};
 let IQ=Promise.resolve();window.lxAuImportQ=t=>IQ=IQ.then(()=>lxAuImport(t));
+// Sesi kaydedilmemiş eski web derslerinde, kaynak sayfada ses var mı diye bir kez bakılır (açılışta en çok 3 ders; bulunamazsa 30 gün sonra tekrar).
+setTimeout(async()=>{try{if(!window.D||!D.texts||!window.webAudioFor)return;let n=0;for(const t of D.texts){if(n>=3)break;if(!t||t.src!=='web'||t.au||!/^https?:/.test(t.wu||'')||/wikipedia\.org|wikinews\.org/.test(t.wu)||Date.now()-(t.auChk||0)<2592e6)continue;t.auChk=Date.now();n++;const a=await webAudioFor(t.wu);if(a){t.au=a;lxEstCues(t);t.mt=Date.now();lxAuImportQ(t)}}if(n)save()}catch(e){}},12000);
 setTimeout(()=>{try{if(!window.D||!D.texts)return;let n=0;for(const t of D.texts){if(n>=4)break;if(t&&t.src==='web'&&t.au&&!t.auLocal&&/^https:/.test(t.au)&&Date.now()-(t.auTry||0)>864e5){t.auTry=Date.now();n++;lxAuImportQ(t)}}if(n)save()}catch(e){}},7000);
 })();

@@ -79,9 +79,22 @@ function webFromMarkdown(md){const t=(/^Title:\s*(.*)$/m.exec(md)||[])[1]||'';
   .replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/^#{1,6}\s*/gm,'').replace(/^\s*[*+-]\s+/gm,'').replace(/^\s*>\s?/gm,'')
   .replace(/[*_`]{1,3}([^*_`\n]+)[*_`]{1,3}/g,'$1').replace(/^\s*\|.*\|\s*$/gm,'').replace(/^[-=*_]{3,}$/gm,'');
  const text=webCleanLines(tidy(s));const img=(/!\[[^\]]*\]\((https?:[^)\s]+)\)/.exec(md)||[])[1]||'';return{title:webTitle(t),text,img,lang:webLang(text,''),words:wc(text)}}
+// Sayfada okuma parçasına ait ses dosyası var mı? og:audio, <audio>, <source>, JSON-LD contentUrl ya da düz .mp3/.m4a... bağlantısı
+function webFindAudio(raw,base){const h=String(raw||'').replace(/\\\//g,'/').replace(/&amp;/g,'&'),ext='(?:mp3|m4a|aac|ogg|oga|wav)',c=[];
+ const add=u=>{try{u=new URL(String(u).trim(),base).href;if(/^https:/.test(u)&&!/(?:ads?|doubleclick|adserver|beacon|pixel)[./?=_-]/i.test(u))c.push(u)}catch(e){}};
+ for(const m of h.matchAll(/<meta[^>]+(?:property|name)=["']og:audio(?::url|:secure_url)?["'][^>]*content=["']([^"']+)["']/gi))add(m[1]);
+ for(const m of h.matchAll(/<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name)=["']og:audio/gi))add(m[1]);
+ for(const m of h.matchAll(/<audio[^>]+src=["']([^"']+)["']/gi))add(m[1]);
+ for(const m of h.matchAll(/<source[^>]+src=["']([^"']+)["'][^>]*>/gi))if(/audio|\.(?:mp3|m4a|aac|ogg|oga|wav)(?:[?#]|$)/i.test(m[0]))add(m[1]);
+ for(const m of h.matchAll(/"(?:contentUrl|audioUrl|audio_url|mp3|mediaUrl)"\s*:\s*"([^"]+)"/gi))if(new RegExp('\\.'+ext+'(?:[?#]|$)','i').test(m[1]))add(m[1]);
+ for(const m of h.matchAll(new RegExp('(?:https?:)?//[^"\'\\s<>)\\]]+\\.'+ext+'(?:\\?[^"\'\\s<>)\\]]*)?','gi')))add(m[0].startsWith('//')?'https:'+m[0]:m[0]);
+ return c[0]||''}
+window.webFindAudio=webFindAudio;
+async function webAudioFor(url){for(const f of WEB_FETCHERS){if(f.md)continue;try{const raw=await webGet(f,url,9000);const a=webFindAudio(raw,url);if(a)return a;if(String(raw).length>2000)return''}catch(e){}}return''}
+window.webAudioFor=webAudioFor;
 async function webFetchArticle(url,say){let last='';
  for(const f of WEB_FETCHERS){say('Sayfa alınıyor ('+f.n+')…');
-  try{const raw=await webGet(f,url);const r=f.md?webFromMarkdown(raw):await webExtractHtml(raw);r.au=((String(raw).match(/https:\/\/[^"'\s<>)\\]+\.(?:mp3|m4a)(?:\?[^"'\s<>)\\]*)?/i))||[''])[0];
+  try{const raw=await webGet(f,url);const r=f.md?webFromMarkdown(raw):await webExtractHtml(raw);r.au=webFindAudio(raw,url);
    if(r.words>=60){r.via=f.n;if(r.img){try{r.img=new URL(r.img,url).href}catch(e){r.img=''}}return r}last=f.n+': metin çok kısa ('+r.words+' kelime)'}
   catch(e){last=f.n+': '+(e.name==='AbortError'?'zaman aşımı':(e.message||e))}}
  throw new Error('Sayfadan yeterli metin alınamadı ('+last+'). Metni kopyalıp "Metin yapıştır" kartına yapıştırabilirsin.')}
@@ -98,13 +111,13 @@ async function importWebLesson(){
  const ex=D.texts.findIndex(t=>t.wu===url);if(ex>=0){st.textContent='Bu sayfa zaten ders olarak kayıtlı; mevcut ders açıldı.';openL(ex);return}
  btn.disabled=true;out.innerHTML='';webPending=null;
  try{const r=await webFetchArticle(url,s=>st.textContent=s);
-  webPending={url,title:r.title,via:r.via,img:r.img||''};
+  webPending={url,title:r.title,via:r.via,img:r.img||'',au:r.au||''};
   const app=$('#l')?.value||lang(),det=['en','de','ru'].includes(r.lang)?r.lang:app;
   const host=new URL(url).hostname.replace(/^www\./,'');
   const note=r.lang==='tr'?'Sayfa Türkçe görünüyor; dil olarak aşağıdan öğrendiğin dili seç.':(r.lang&&r.lang!==app&&det===r.lang?`Sayfa ${WEB_LN[r.lang]} görünüyor; ders ${WEB_LN[r.lang]} olarak eklenecek (üstteki dil seçimini değiştirmene gerek yok).`:'');
   out.innerHTML=`<div class="box lx-web-prev"><label>Ders adı<input id="lessonWebName" value="${esc(r.title||host)}"></label>
 <label>Dil<select id="lessonWebLang">${['en','de','ru'].map(k=>`<option value="${k}" ${k===det?'selected':''}>${WEB_LN[k]}</option>`).join('')}</select></label>
-<small class="lx-add-desc">${r.words.toLocaleString('tr')} kelime · ${esc(host)} · reklam ve menüler ayıklandı. Artakalan istenmeyen satırları aşağıdan silebilirsin.</small>${note?`<small class="lx-add-desc"><b>${esc(note)}</b></small>`:''}
+<small class="lx-add-desc">${r.words.toLocaleString('tr')} kelime · ${esc(host)} · reklam ve menüler ayıklandı. Artakalan istenmeyen satırları aşağıdan silebilirsin.</small>${note?`<small class="lx-add-desc"><b>${esc(note)}</b></small>`:''}${r.au?'<small class="lx-add-desc"><b>🎧 Sayfada ses dosyası bulundu; derse eklenince indirilip Drive\'da saklanır.</b></small>':''}
 <textarea id="lessonWebText" rows="10" aria-label="Sayfadan alınan metin">${esc(r.text)}</textarea>
 <div class="row"><button type="button" class="lx-btn lx-btn-primary" onclick="webSave()">Ders olarak ekle</button><button type="button" class="lx-btn lx-btn-secondary" onclick="webCancel()">Vazgeç</button></div></div>`;
   st.textContent='✅ Metin alındı ('+r.via+'). Kontrol edip ekle.'}
@@ -117,8 +130,8 @@ function webSave(){const p=webPending;if(!p)return;
  const l=$('#lessonWebLang').value,txt=tidy($('#lessonWebText').value),name=$('#lessonWebName').value.trim()||p.title||'Web sayfası';
  if(wc(txt)<20){toast('Metin çok kısa; en az birkaç cümle olmalı.');return}
  const c=webCourseFor(l),first=D.texts.length,added=[];
- splitLong(name,txt).forEach(x=>{const t={id:uid('t'),l,c,n:x.n,t:x.t,src:'web',wu:p.url,coverUrl:p.img||''};D.texts.push(t);added.push(t)});
- webPending=null;save();queueLessonCovers(added);queueLessonTranslations(added);
+ (p.au?[{n:name,t:txt}]:splitLong(name,txt)).forEach(x=>{const t={id:uid('t'),l,c,n:x.n,t:x.t,src:'web',wu:p.url,coverUrl:p.img||''};if(p.au){t.au=p.au;if(window.lxEstCues)lxEstCues(t)}D.texts.push(t);added.push(t)});
+ webPending=null;save();queueLessonCovers(added);queueLessonTranslations(added);added.forEach(t=>{if(t.au&&window.lxAuImportQ)lxAuImportQ(t)});
  toast(added.length>1?added.length+' ders eklendi':'Ders eklendi');openL(first)}
 
 // Dosya bırakma alanı (.lx-drop): sürüklenen ilk dosya, kartın dosya girişine verilip normal içe aktarma çalıştırılır.

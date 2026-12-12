@@ -235,3 +235,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 ## v274 (Claude)
 - Source audio (VOA etc., CORS *) is downloaded on add (lxAuImport/lxAuImportQ) into the local __audio store and becomes auLocal, so sync uploads it to Drive and other devices pull it on play. Existing web lessons are migrated in the background (4 per start). YouTube audio is not downloaded (YouTube player).
 - Covers: thumbOf falls back to https coverUrl; backfillCovers("web") quietly fills missing covers of web lessons; Wikipedia items fetch a summary thumbnail at add time.
+
+## v275 (Claude)
+- Any site: webFindAudio (og:audio, audio/source, JSON-LD, plain links) runs in webFetchArticle; web lessons keep the audio unsplit, lxAuImportQ downloads it (direct, then CORS proxies) into the Drive-synced local store. Old web lessons are probed once in the background (3 per start, webAudioFor). Test: tests/web-audio.cjs.
