@@ -245,7 +245,7 @@ body:has(.lx-dash) #brandbar,body.reviewing #brandbar,body.editing #brandbar,bod
 <nav class="row" id="nav" aria-label="Ana menü"></nav><div id="v"><div class="box" style="text-align:center;margin-top:30vh">⏳ Kelime deposu yükleniyor…</div></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
-<script>const APPV=254;const THEME_KEY='lexora-theme',ACCENT_KEY='lexora-accent',THEME_FORCE={oled:'dark',forest:'dark',paper:'light'};function applyTheme(){const x=localStorage.getItem(THEME_KEY),a=localStorage.getItem(ACCENT_KEY),r=document.documentElement,mode=THEME_FORCE[x]||(x==='light'||x==='dark'?x:'');if(mode)r.dataset.theme=mode;else delete r.dataset.theme;if(THEME_FORCE[x])r.dataset.skin=x;else delete r.dataset.skin;if(a)r.dataset.accent=a;else delete r.dataset.accent;const g=document.getElementById('themeGlyph');if(g)g.textContent=mode==='light'?'☀':mode==='dark'?'☾':'◐'}function cycleTheme(){const x=localStorage.getItem(THEME_KEY)||'system',n=x==='system'?'dark':x==='dark'?'light':'system';if(n==='system')localStorage.removeItem(THEME_KEY);else localStorage.setItem(THEME_KEY,n);applyTheme()}applyTheme()</script>
+<script>const APPV=255;const THEME_KEY='lexora-theme',ACCENT_KEY='lexora-accent',THEME_FORCE={oled:'dark',forest:'dark',paper:'light'};function applyTheme(){const x=localStorage.getItem(THEME_KEY),a=localStorage.getItem(ACCENT_KEY),r=document.documentElement,mode=THEME_FORCE[x]||(x==='light'||x==='dark'?x:'');if(mode)r.dataset.theme=mode;else delete r.dataset.theme;if(THEME_FORCE[x])r.dataset.skin=x;else delete r.dataset.skin;if(a)r.dataset.accent=a;else delete r.dataset.accent;const g=document.getElementById('themeGlyph');if(g)g.textContent=mode==='light'?'☀':mode==='dark'?'☾':'◐'}function cycleTheme(){const x=localStorage.getItem(THEME_KEY)||'system',n=x==='system'?'dark':x==='dark'?'light':'system';if(n==='system')localStorage.removeItem(THEME_KEY);else localStorage.setItem(THEME_KEY,n);applyTheme()}applyTheme()</script>
 <script src="anki.js"></script>
 <script src="lingq.js"></script>
 <script src="backup.js"></script><script src="sync.js"></script><script src="drive-picker.js"></script>
@@ -261,7 +261,7 @@ body:has(.lx-dash) #brandbar,body.reviewing #brandbar,body.editing #brandbar,bod
 <script src="quiz.js"></script>
 <script src="test.js"></script>
 <script src="lingqcsv.js"></script>
-<script src="ai.js"></script><script src="russian.js"></script><script src="lingqlib.js"></script><script src="lqcats.js"></script>
+<script src="ai.js"></script><script src="russian.js"></script><script src="lingqlib.js"></script><script src="lqcats.js"></script><script src="dailylq.js"></script>
 <script>
 const K='kelime-v1';
 let D={texts:[

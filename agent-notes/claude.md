@@ -169,3 +169,8 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v254 (Claude)
 - Home screen footer shows "Lexora · sürüm N" (APPV) in library.js home view.
+
+## v255 (Claude) — LingQ-style lesson counters + Günün LingQ'leri
+- library.js: `lessonStats` also returns `nwC`/`knC`; `lnum(s)` renders blue(new)/yellow(learning)/white(known) pills (overlay on `.lcard` cover, inline in `.lrow2`); `lmeta(t,s)` = "%N yeni kelime · level · 🎧 duration" using `t.lvl`/`t.dur`.
+- New dailylq.js (after lqcats.js): home card "Günün LingQ'leri" (25 words/day, LingQ-status words first, deterministic per day; word of the day untouched). `lqPackOpen/lqPackStudy`; anki.js `revShow`/answer path got an `rv.seq` sequence mode; progress in `D.dailyLq`.
+- tests/daily-lq.cjs added.
