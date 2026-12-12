@@ -169,6 +169,13 @@ function setMsg(t,hideMs){curMsg=t;let b=document.getElementById('syncbar');if(!
  document.getElementById('syncbar-t').textContent='☁️ '+t;document.getElementById('syncstop').style.display=busy?'':'none';b.style.display=t?'flex':'none';if(hideMs)setTimeout(()=>{if(curMsg===t)setMsg('')},hideMs)}
 window.syncStop=function(){stopReq=true;resumeWanted=false;setMsg('Durduruluyor… (şimdiye kadarki ilerleme korunur)');const e=$('#sm');if(e)e.textContent='Durduruluyor…'};
 window.lxDriveAudio=async function(key){const was=inter;inter=true;try{const q=encodeURIComponent("name='a-"+String(key).replace(/'/g,"\\'")+"'"),j=await (await api('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q='+q+'&fields=files(id,size)')).json(),f=(j.files||[])[0];if(!f)throw new Error('Ses Drive\'da yok (ses eklenen cihaz henüz eşitlemedi)');return await getBlob(f.id)}finally{inter=was}};
+async function fileByName(name){const safe=String(name).replace(/'/g,"\\'"),q=encodeURIComponent("name='"+safe+"'");const j=await(await api('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q='+q+'&fields=files(id,name,size,appProperties)')).json();return(j.files||[])[0]||null}
+window.lxDriveAudioReady=async function(){if(!localStorage.getItem(CID))throw new Error('Google Drive eşitlemesi kurulmadı');const was=inter;inter=true;stopReq=false;try{await token();return true}finally{inter=was}};
+window.lxDriveSaveLessonAudio=async function(x,blob){if(!x||!x.id||!x.auLocal||!x.au||!blob)throw new Error('Ders sesi eksik');if(!localStorage.getItem(CID))throw new Error('Google Drive eşitlemesi kurulmadı');
+ while(busy)await sleep(300);const was=inter;inter=true;stopReq=false;try{await token();const key=decodeURIComponent(String(x.au).split('/').pop()),an='a-'+key,ln='L-'+x.id,af=await fileByName(an),lf=await fileByName(ln);
+  await put(an,blob,blob.type||'audio/mpeg',af&&af.id,{});x.auDriveAt=Date.now();delete x.auDrivePending;x.mt=Date.now();save();const h=hj(x);await put(ln,JSON.stringify(x),'application/json',lf&&lf.id,{h});
+  const base=(await kvGet('sync'))||{};base.th=base.th||{};base.th[x.id]=h;await kvPut('sync',base);localStorage.setItem(ON,'1');return true
+ }finally{inter=was}};
 window.syncNow=async function(){if(busy){setMsg('Eşitleme arkada sürüyor: '+(curMsg||'devam ediyor'));const e=$('#sm');if(e)e.textContent='Eşitleme arkada sürüyor; istediğin ekrana geçebilirsin. Durdurmak için ■ Durdur.';return}
  resumeWanted=true;
  let wl=null;try{wl=await navigator.wakeLock.request('screen')}catch(e){}const m=$('#sm');const say=t=>{setMsg(t);const e=$('#sm');if(e)e.textContent=t};say('Başlıyor…');if(m)m.scrollIntoView({block:'center'});

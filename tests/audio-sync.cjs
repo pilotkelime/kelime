@@ -12,10 +12,11 @@ const r=await p.evaluate(async()=>{
   return new Response('{}',{status:200})};
  const au=new URL('__audio/t1-1.mp3',location.href).href;D.courses=[{id:'c1',l:'en',n:'K'}];D.texts=[{id:'t1',l:'en',c:'c1',n:'Own',t:'Hello there. Second line.',au,auLocal:1}];D.gone=[];
  await lxAuStore(au,new Blob(['ABCDEFGHIJ'],{type:'audio/mpeg'}));save();window.booted=true;
- await syncNow2();const uploaded=up.filter(n=>n.startsWith('a-'));
+ await syncNow2();const uploaded=up.filter(n=>n.startsWith('a-')),before=up.length;
+ await lxDriveSaveLessonAudio(D.texts[0],new Blob(['KLMNOP'],{type:'audio/mpeg'}));const direct=up.slice(before);
  // 2. cihaz: yerel ses sil, eşitle
  await (await caches.open('lexora-audio')).delete(au);const had=await lxAuHas(au);
  await syncNow2();const lazy=!(await lxAuHas(au));await lxAuEnsure({au});const back=await lxAuHas(au);const bl=await lxAuBlob(au);
- return{uploaded,had,lazy,back,size:bl&&bl.size}});
-assert(r.uploaded.length===1&&r.uploaded[0]==='a-t1-1.mp3'&&!r.had&&r.lazy&&r.back&&r.size===10,JSON.stringify(r));
+ return{uploaded,direct,had,lazy,back,size:bl&&bl.size}});
+assert(r.uploaded.length===1&&r.uploaded[0]==='a-t1-1.mp3'&&r.direct.includes('a-t1-1.mp3')&&r.direct.includes('L-t1')&&!r.had&&r.lazy&&r.back&&r.size===6,JSON.stringify(r));
 console.log('OK',JSON.stringify(r),er);await b.close()})().catch(e=>{console.error(e);process.exit(1)});
