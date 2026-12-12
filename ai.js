@@ -133,7 +133,7 @@ function settingsScreen(v){const c=aiCfg(),pv=aiProv();v.innerHTML=`<div class="
  <button type="button" class="lx-crow lx-setrow" onclick="tab='export';draw()"><span class="lx-crow-ico">${lxIcon('download')}</span><span class="lx-crow-tx"><b>Anki ile eşitle</b><small>.apkg ile AnkiDroid'e gönder veya oradan al</small></span>${lxIcon('chevron','lx-crow-go')}</button>
 </div>
 <h4 class="lx-sgroup">Yapay zekâ</h4>
-<div class="box"><label class="auto"><input type="checkbox" ${D.showAI?'checked':''} onchange="D.showAI=this.checked;save()"> Kelime penceresinde Claude/Gemini ile hazırla düğmesini göster</label></div>
+<div class="box"><label class="auto"><input type="checkbox" ${D.showAI?'checked':''} onchange="D.showAI=this.checked;save()"> Kelime penceresinde Claude/Gemini ile hazırla düğmesini göster</label><label class="auto"><input type="checkbox" ${D.showGemImg?'checked':''} onchange="D.showGemImg=this.checked;save()"> Kelime penceresinde "Gemini resim" düğmesini de göster (yavaş ve API kotası harcar)</label></div>
  <div class="box"><h3>✨ Yapay zekâ</h3><small class="sub">Anlam bulma ve kart doldurma hangisiyle yapılsın? Resim üretme her zaman Gemini ile.</small>
  <div class="sorow"><button class="${pv==='claude'?'on':''}" onclick="aiSetProv('claude')">🤖 Claude</button><button class="${pv==='gemini'?'on':''}" onclick="aiSetProv('gemini')">✨ Gemini</button></div></div>
  <details class="box"><summary>🤖 Claude · API ve model ayarları</summary><small class="sub">Anahtar yalnızca bu telefonda saklanır; yedeğe ve GitHub'a girmez. Claude API kullanımı Claude aboneliğinden ayrı, console.anthropic.com'daki krediyle ödenir.</small>

@@ -206,3 +206,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v266 (Claude)
 - Güncel: tap a card (image/title) opens a preview sheet (#fdpv) with the full text (first ~3200 chars), word count, source link and "＋ Derse ekle". `feedGet(kind,i)` is shared with `feedAdd` and cached in G.
+
+## v267 (Claude)
+- Güncel: YouTube channels (feeds/youtube.json via tools/fetch-feeds.mjs YT list; handle->id cache in feeds/channels.json). Adding a video fetches captions with the existing Supadata/Gemini key (ytAdd). Audio: BBC pages scanned for mp3/m4a (weblesson.js r.au); lessons with audio are not split.
+- "Gemini resim" button in the word sheet is now off by default (D.showGemImg, toggle in AI settings).

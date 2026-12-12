@@ -81,7 +81,7 @@ function webFromMarkdown(md){const t=(/^Title:\s*(.*)$/m.exec(md)||[])[1]||'';
  const text=webCleanLines(tidy(s));const img=(/!\[[^\]]*\]\((https?:[^)\s]+)\)/.exec(md)||[])[1]||'';return{title:webTitle(t),text,img,lang:webLang(text,''),words:wc(text)}}
 async function webFetchArticle(url,say){let last='';
  for(const f of WEB_FETCHERS){say('Sayfa alınıyor ('+f.n+')…');
-  try{const raw=await webGet(f,url);const r=f.md?webFromMarkdown(raw):await webExtractHtml(raw);
+  try{const raw=await webGet(f,url);const r=f.md?webFromMarkdown(raw):await webExtractHtml(raw);r.au=((String(raw).match(/https:\/\/[^"'\s<>)\\]+\.(?:mp3|m4a)(?:\?[^"'\s<>)\\]*)?/i))||[''])[0];
    if(r.words>=60){r.via=f.n;if(r.img){try{r.img=new URL(r.img,url).href}catch(e){r.img=''}}return r}last=f.n+': metin çok kısa ('+r.words+' kelime)'}
   catch(e){last=f.n+': '+(e.name==='AbortError'?'zaman aşımı':(e.message||e))}}
  throw new Error('Sayfadan yeterli metin alınamadı ('+last+'). Metni kopyalıp "Metin yapıştır" kartına yapıştırabilirsin.')}
