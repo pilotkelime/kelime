@@ -3,6 +3,8 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
+- v306 home and shared control redesign: `home.js`, `icons.js`,
+  `lexora-theme.css`; unified icons, buttons, cards and floating navigation.
 - v291: zero-setup ElevenLabs reader audio. Lexora uses the fixed Worker without
   a device token; the Worker keeps the provider key secret, accepts only the
   production origin, rate-limits by client IP, and falls back to permitted
@@ -23,6 +25,9 @@ Only ChatGPT/Codex edits this file. Read the other files in this folder before y
 
 
 ## Last releases
+- v306: Modern home hierarchy, compact two-card shortcuts, consistent SVG
+  dashboard icons, 48px shared controls, focus/pressed states and updated
+  floating navigation across menus. No data migration.
 - v223: Reader settings scroll independently with compact actions, video controls collapse to a small tab, translation target selection supports TR/EN/DE/RU, and installed voice preview plus YouTube app listening handoff. No data migration.
 - v222: Two-row video controls, synced translations in page/scroll/sentence views without resetting playback, and partial-cue translation fetch. No data migration.
 - v221: Compact Eşleştir header/status and fill the remaining screen with larger image tiles. No data migration.
