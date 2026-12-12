@@ -220,3 +220,8 @@ Only Claude edits this file. Read the other files in this folder before you star
 ## v270 (Claude)
 - Güncel: feed cache now versioned (c.v===2) so old image-less caches refresh; imgFill() fetches Wikipedia summary thumbnails for items without image; lesson covers get ex.img for all Wikipedia kinds; cards (VOA) and the preview hero show LingQ-style new/learning/known counters via lessonStats on the full text.
 - Checked reader modes for en/de/ru: identical markup; differences users see come from data (LingQ lessons have audio, cues, translations).
+
+## v271 (Claude)
+- Own audio: reader settings (rdMenu) has a "🎧 Ses" tab: attach audio file (stored in Cache API lexora-audio, served by sw.js at /__audio/<id> with Range support) or paste an https link; estimated sentence cues (cueEst) so the lesson opens in the audio player (vlesson). Not synced to Drive/other devices (blob is per device); link audio is.
+- Feed lessons with au get estimated cues; one-time migration D.auCueV for existing web lessons with audio.
+- Test: tests/audio-attach.cjs.
