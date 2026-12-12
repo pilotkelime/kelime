@@ -3,6 +3,11 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
+- v290: text-reader Play generates one reusable ElevenLabs MP3, stores it in
+  the existing lesson-audio cache, attaches it to the lesson, uploads both the
+  audio and updated lesson to Drive appDataFolder, then plays it. Other devices
+  lazily fetch the same file from Drive. ElevenLabs appears directly in the
+  voice selector; a fragment link provisions the device-only Worker token.
 - v265 draft rebased on v264. Required TTS_LIMIT binding. Live service pending.
 - ElevenLabs prototype (reader audio in `library.js`, client cache in `tts.js`,
   isolated Cloudflare Worker in `elevenlabs-worker/`). Requires the user's
