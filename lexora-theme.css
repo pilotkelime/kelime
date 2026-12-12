@@ -2348,3 +2348,6 @@ body.vl-controls-collapsed .vctl .vlgrab{display:none}
 .vctl .vlgrab{left:0!important;right:0;transform:none!important;width:auto!important;touch-action:none;-webkit-tap-highlight-color:transparent;cursor:grab}
 .vctl .vlgrab::before{content:'';position:absolute;left:0;right:0;top:-16px;height:16px}
 .vside button svg{width:24px;height:24px}
+
+/* v302: bar order = speed, -5s, play, +5s, translate */
+body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl .vlctl-left{grid-template-columns:1.1fr 1fr 1.2fr 1fr 1.1fr}
