@@ -207,3 +207,12 @@ setTimeout(function fixBadTr(){if(!window.booted||typeof D==='undefined'||!Array
   if(Array.isArray(t.cues))t.cues.forEach(c=>{if(c&&c.tr&&bad(c.t,c.tr)){delete c.tr;n++}});
   const tt=t.translations;if(tt&&typeof tt==='object')for(const lg of Object.keys(tt)){const ss=tt[lg]&&tt[lg].sentences;if(ss)for(const k of Object.keys(ss))if(bad(srcOf(t,+k),ss[k])){delete ss[k];n++}}if(n>n0)fixed.add(t)}
  D.trFixV=2;if(n){save();try{if(typeof draw==='function')draw()}catch(e){}try{if(fixed.size&&typeof queueLessonTranslations==='function')queueLessonTranslations([...fixed].slice(0,12))}catch(e){}}},3000);
+
+// Ses dosyasından Gemini ile zaman damgalı döküm (BBC Global News Podcast gibi metni olmayan sesler için). Satır içi ses ≤ ~14 MB.
+async function audioTranscriptGemini(blob,l){const c=aiCfg();if(!c.key)throw new Error('Döküm için Ayarlar → Gemini bölümüne API anahtarı ekle.');if(blob.size>14e6)throw new Error('Ses dosyası Gemini için çok büyük.');
+ const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>no(r.error);r.readAsDataURL(blob)});
+ const model=c.txt||'gemini-flash-latest',language=l==='ru'?'Russian':l==='de'?'German':'English';
+ const prompt=`Transcribe the spoken ${language} in this audio verbatim, in order, as complete sentences. Skip music and jingles. Give start and end times in seconds for each sentence. Never invent content. Return JSON only: {"cues":[{"a":0.0,"z":2.5,"t":"sentence"}]}. If there is no speech, return {"cues":[]}.`;
+ const j=await gemFetch(`models/${model}:generateContent`,{contents:[{role:'user',parts:[{inlineData:{mimeType:blob.type&&/^audio\//.test(blob.type)?blob.type:'audio/mpeg',data:b64}},{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0,maxOutputTokens:32768}});
+ const raw=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');let data;try{data=JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g,''))}catch(_){throw new Error('Döküm yanıtı eksik geldi; tekrar dene.')}
+ return youtubeTranscriptCues(data.cues).map(c=>({a:c.a,b:c.z,t:c.t,tr:''}))}

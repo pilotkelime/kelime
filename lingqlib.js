@@ -71,7 +71,7 @@ function msHandlers(){if(!('mediaSession' in navigator))return;const h=(n,f)=>{t
  h('seekbackward',()=>mine()?LQA.seekTo(LQA.getCurrentTime()-5):window.plBack5&&window.plBack5());h('seekforward',()=>{if(mine())LQA.seekTo(LQA.getCurrentTime()+10)})}
 window.lqAudioPlayer=function(elId,x,o){o=o||{};if(LQA)try{LQA.destroy()}catch(e){}
  const box=document.getElementById(elId),cv=typeof thumbOf==='function'?thumbOf(x):'',c=typeof courseOf==='function'?courseOf(x.c):null;
- if(box)box.innerHTML=`<div class="lq-aud">${/^https?:/.test(cv)?`<img src="${H(cv)}" alt="">`:''}<div class="lq-aud-tx"><span class="lq-aud-ic" aria-hidden="true">🎧</span><b>${H(x.n||'Ders')}</b><small>${H(c?c.n:'')}${x.cueEst?' · cümle zamanları tahmini':''}</small></div></div>`;
+ if(box)box.innerHTML=`<div class="lq-aud">${/^https?:/.test(cv)?`<img src="${H(cv)}" alt="">`:''}<div class="lq-aud-tx"><span class="lq-aud-ic" aria-hidden="true">🎧</span><b>${H(x.n||'Ders')}</b><small>${H(c?c.n:'')}${x.cueAl?' · ses analiziyle hizalandı':x.cueEst?' · cümle zamanları tahmini':''}</small></div></div>`;
  document.body.classList.add('vl-audio');
  const a=new Audio();a.preload='auto';const ev=o.events||{};let st=-1,ready=false,dead=false,needLoad=false;
  const P={audio:a,getCurrentTime:()=>a.currentTime||0,getDuration:()=>a.duration||x.dur||0,seekTo:t=>{try{a.currentTime=Math.max(0,+t||0)}catch(e){}},
@@ -83,7 +83,7 @@ window.lqAudioPlayer=function(elId,x,o){o=o||{};if(LQA)try{LQA.destroy()}catch(e
  a.addEventListener('playing',()=>{emit(1);try{window.plPause&&window.plPause()}catch(e){}if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:x.n||'Ders',artist:c?c.n:'Lexora',artwork:/^https:/.test(cv)?[{src:cv}]:[]});navigator.mediaSession.playbackState='playing'}catch(e){}msHandlers()}});
  a.addEventListener('pause',()=>{if(!a.ended)emit(2);try{navigator.mediaSession.playbackState='paused'}catch(e){}});
  a.addEventListener('ended',()=>emit(0));a.addEventListener('waiting',()=>emit(3));
- a.addEventListener('loadedmetadata',()=>{const d=a.duration;if(d>0&&isFinite(d)){let ch=false;if(!x.dur||Math.abs(x.dur-d)>2){x.dur=Math.round(d);ch=true}if(x.cueEst&&Math.abs((+x.cueEst||0)-d)>2){lqEstimate(x,d);ch=true;try{draw()}catch(e){}return}if(ch)save()}
+ a.addEventListener('loadedmetadata',()=>{const d=a.duration;if(d>0&&isFinite(d)){let ch=false;if(!x.dur||Math.abs(x.dur-d)>2){x.dur=Math.round(d);ch=true}if(x.cueEst&&!x.cueAl&&Math.abs((+x.cueEst||0)-d)>2){lqEstimate(x,d);ch=true;try{draw()}catch(e){}return}if(ch)save()}
   if(o.start>0)try{a.currentTime=Math.min(o.start,Math.max(0,(a.duration||o.start+1)-.5))}catch(e){}
   if(!ready){ready=true;try{ev.onReady&&ev.onReady({target:P})}catch(e){}if(o.autoplay)P.playVideo()}});
  a.addEventListener('error',()=>{try{toast('Ders sesi açılamadı (internet bağlantısı?)')}catch(e){}});

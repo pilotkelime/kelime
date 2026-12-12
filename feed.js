@@ -6,7 +6,7 @@ const e=s=>typeof esc==='function'?esc(s):String(s==null?'':s).replace(/[&<>"]/g
 const strip=h=>String(h||'').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#0?39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').trim();
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'/'+pad(d.getMonth()+1)+'/'+pad(d.getDate());
 let F={},busy={},err={},V={},B={};
-const Y={};
+const Y={},A={};
 const FILES={en:'voa.json',de:'wikinews-de.json'};
 const lk=(l,d)=>'lexora-feed|'+l+'|'+d;
 async function getJson(u){const r=await fetch(u,{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
@@ -17,8 +17,9 @@ function norm(j){const out={news:[],read:[],tfa:null,otd:[]};
  for(const o of ((j.onthisday||[]).slice(0,6)))out.otd.push({title:(o.year!=null?o.year+' — ':'')+strip(o.text),year:o.year,pages:(o.pages||[]).slice(0,1).map(p=>({t:p.titles&&p.titles.normalized||p.title,key:p.title}))});
  return out}
 async function jf(n){const r=await fetch('feeds/'+n+'?d='+ymd(new Date()),{cache:'no-store'});if(!r.ok)return[];const j=await r.json();return j.items||[]}
+async function aLoad(l){if(A[l]!==undefined||l!=='en')return;A[l]=null;try{A[l]=(await jf('bbcaudio.json')).filter(x=>x&&x.au&&x.title).slice(0,16)}catch(x){}if(tab==='lib'&&libView==='feed')draw()}
 async function ytLoad(l){if(Y[l]!==undefined)return;Y[l]=null;try{Y[l]=(await jf('youtube.json')).filter(x=>x&&x.id&&x.lang===l).slice(0,80)}catch(x){}if(tab==='lib'&&libView==='feed')draw()}
-async function voaLoad(l){ytLoad(l);if(V[l]!==undefined||!FILES[l])return;V[l]=null;try{V[l]=(await jf(FILES[l])).filter(x=>x&&x.text&&x.text.length>=120).slice(0,15)}catch(x){}
+async function voaLoad(l){ytLoad(l);aLoad(l);if(V[l]!==undefined||!FILES[l])return;V[l]=null;try{V[l]=(await jf(FILES[l])).filter(x=>x&&x.text&&x.text.length>=120).slice(0,15)}catch(x){}
  if(l==='en'){try{B[l]=(await jf('bbc.json')).filter(x=>x&&x.title&&x.link).slice(0,20)}catch(x){}}if(tab==='lib'&&libView==='feed')draw()}
 const IMGQ={},FC={};
 async function wpThumb(l,k){try{const r=await fetch('https://'+WK[l]+'.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(String(k).replace(/ /g,'_')));if(!r.ok)return'';const j=await r.json();return j.thumbnail&&j.thumbnail.source||''}catch(e){return''}}
@@ -46,6 +47,7 @@ const G={};
 async function feedGet(kind,i){const l=lang(),d=F[l],ck=l+'|'+kind+i+'|'+((V[l]||[])[i]||{}).link;if(G[ck])return G[ck];let name,text,key,ex;
  if(kind==='v'){const v=(V[l]||[])[i];name=v.title;key=v.link;text=v.text;ex={url:v.link,course:v.name||'VOA Learning English',au:v.au,img:v.img}}
  else if(kind==='b'){const v=(B[l]||[])[i];if(typeof webFetchArticle!=='function')throw new Error('Sayfa alma kapalı');const r=await webFetchArticle(v.link,()=>{});name=v.title;key=v.link;text=r.text;ex={url:v.link,course:'BBC News',img:r.img||v.img||'',au:r.au||''}}
+ else if(kind==='a'){const v=(A[l]||[])[i];return{name:v.title,text:v.desc||v.title,key:v.au,aud:1,a:v,ex:{url:v.link||'',au:v.au,img:v.img,course:v.name}}}
  else if(kind==='y'){const v=(Y[l]||[])[i];return{name:v.title,text:v.desc||v.title,key:v.link,yt:1,ex:{url:v.link,id:v.id,course:'YouTube · '+(v.ch||'kanal'),img:v.img}}}
  else{if(!d)throw new Error('Akış yok');
   if(kind==='n'){const n=d.news[i];name=n.title;key=n.links[0]&&n.links[0].t;text=n.story+'\n\n'+n.links.map(x=>x.x).filter(Boolean).map(strip).join('\n\n');ex={img:(n.links[0]||{}).img||''}}
@@ -55,6 +57,17 @@ async function feedGet(kind,i){const l=lang(),d=F[l],ck=l+'|'+kind+i+'|'+((V[l]|
  if(ex&&!ex.img&&'nrto'.includes(kind)&&key)ex.img=await wpThumb(l,key);
  if(!text||text.length<60)throw new Error('Metin çok kısa');
  return G[ck]={name,text,key,ex}}
+// BBC 6 Minute English sayfasından transkripti ayıkla (konuşmacı adı satırları atılır); bulunamazsa '' döner
+function bbcTranscript(t){const L=String(t||'').split(/\n+/).map(x=>x.trim()).filter(Boolean);let i=L.findIndex(x=>/^transcript\b/i.test(x));if(i<0)return'';let out=[];for(i++;i<L.length;i++){const x=L[i];if(/^(vocabulary|more on this story|related|you may also|download|quiz|worksheet)\b/i.test(x))break;if(/^note:/i.test(x)||/word for word transcript/i.test(x))continue;if(/^[A-ZÀ-Ý][\p{L}'. -]{0,24}$/u.test(x)&&x.split(' ').length<=3&&!/[.!?,]/.test(x))continue;out.push(x)}return out.join('\n')}
+async function audAdd(l,g){const a=g.a,mark=()=>{D.feedSeen=(D.feedSeen||[]).concat(['k:'+l+':'+g.key]).slice(-400)};
+ if(D.texts.some(t=>t.l===l&&(t.auSrc===g.ex.au||t.au===g.ex.au))){mark();save();return null}
+ const r=await fetch(g.ex.au,{mode:'cors'});if(!r.ok)throw new Error('Ses indirilemedi ('+r.status+')');const blob=await r.blob();if(blob.size<20000)throw new Error('Ses dosyası boş geldi');
+ let text='',cues=null;if(a.src==='6min'&&a.link&&typeof webFetchArticle==='function'){try{const w=await webFetchArticle(a.link,()=>{});text=bbcTranscript(w.text)}catch(e){}}
+ if(text.length<400){if(typeof audioTranscriptGemini!=='function'||!aiCfg().key)throw new Error(a.src==='6min'?'Sayfadaki transkript alınamadı; Gemini anahtarı olursa sesten dökümü çıkarırım':'Bu podcast\'in yazılı metni yok; sesten döküm için Ayarlar\'a Gemini anahtarı ekle');cues=await audioTranscriptGemini(blob,l);text=cues.map(c=>c.t).join('\n')}
+ const t={id:uid('t'),l,c:course(l,g.ex.course),n:g.name,t:text,src:'web',wu:g.ex.url||g.ex.au,coverUrl:g.ex.img||''},ty=/^audio\//.test(blob.type)?blob.type:'audio/mpeg',url=new URL('__audio/'+t.id+'-'+Date.now()+'.mp3',location.href).href;
+ await lxAuStore(url,new Blob([blob],{type:ty}));t.au=url;t.auLocal=1;t.auSrc=g.ex.au;
+ if(cues){t.cues=cues}else lxEstCues(t);
+ D.texts.push(t);mark();save();try{queueLessonCovers([t]);queueLessonTranslations([t])}catch(e){}if(t.cueEst)lxAlign(t);return t}
 async function ytAdd(l,g){const id=g.ex.id,mark=()=>{D.feedSeen=(D.feedSeen||[]).concat(['k:'+l+':'+g.key]).slice(-400)};
  if(D.texts.some(t=>t.l===l&&typeof youtubeVideoId==='function'&&youtubeVideoId(t.yt||'')===id)){mark();save();return null}
  if(typeof youtubeCaptionKey!=='function'||(!youtubeCaptionKey()&&!aiCfg().key))throw new Error('Altyazı için Ayarlar\'dan Supadata veya Gemini anahtarı gerekli');
@@ -64,23 +77,25 @@ async function ytAdd(l,g){const id=g.ex.id,mark=()=>{D.feedSeen=(D.feedSeen||[])
  const x={id:uid('t'),l,c:course(l,g.ex.course),n:g.name,t:r.cues.map(c=>c.t).join('\n'),yt:g.ex.url,cues:r.cues,src:r.src,coverUrl:g.ex.img||''};
  D.texts.push(x);mark();save();try{queueLessonTranslations([x])}catch(e){}return x}
 window.feedAdd=async function(kind,i,fromPv){const l=lang();const b=document.querySelector('[data-fd="'+kind+i+'"]'),pb=document.getElementById('fdpv-add');if(b){b.disabled=true;b.innerHTML='<small>…</small>'}if(pb){pb.disabled=true;pb.textContent='Ekleniyor…'}
- try{const g=await feedGet(kind,i);if(g.yt){const x=await ytAdd(l,g);toast(x?'Ders eklendi: '+g.name:'Bu video zaten derslerinde');feedClosePv();if(tab==='lib'&&libView==='feed')draw();return}const added=addLesson(l,g.name,g.text,g.key,g.ex);toast(added.length>1?added.length+' ders eklendi':'Ders eklendi: '+g.name);feedClosePv();if(tab==='lib'&&libView==='feed')draw()}
+ try{const g=await feedGet(kind,i);if(g.aud){const x=await audAdd(l,g);toast(x?'Ders eklendi: '+g.name+' 🎧':'Bu ders zaten ekli');feedClosePv();if(tab==='lib'&&libView==='feed')draw();return}if(g.yt){const x=await ytAdd(l,g);toast(x?'Ders eklendi: '+g.name:'Bu video zaten derslerinde');feedClosePv();if(tab==='lib'&&libView==='feed')draw();return}const added=addLesson(l,g.name,g.text,g.key,g.ex);toast(added.length>1?added.length+' ders eklendi':'Ders eklendi: '+g.name);feedClosePv();if(tab==='lib'&&libView==='feed')draw()}
  catch(x){toast('Eklenemedi: '+(x.message||x));if(b){b.disabled=false;b.innerHTML='<span>＋</span><small>'+(kind==='b'?'Çıkar':'Ekle')+'</small>'}if(pb){pb.disabled=false;pb.textContent='＋ Derse ekle'}}};
 window.feedClosePv=function(){const o=document.getElementById('fdpv');if(o)o.remove();document.body.classList.remove('fdpv-open')};
 window.feedPreview=async function(kind,i){feedClosePv();const l=lang(),en=entries(l).find(x=>x.kind===kind&&x.i===i);if(!en)return;const m=SRC[en.src];
  const o=document.createElement('div');o.id='fdpv';o.className='fdpv-bg';o.onclick=ev=>{if(ev.target===o)feedClosePv()};
  o.innerHTML=`<div class="fdpv" role="dialog" aria-label="Önizleme"><div class="fdpv-h"><span class="fdm"><i style="background:${m.c}"></i>${e(m.n)}${en.sub?' · '+e(en.sub):''}</span><button type="button" class="fdpv-x" onclick="feedClosePv()" aria-label="Kapat">✕</button></div><div class="fdpv-cv" id="fdpv-cv" style="--c:${m.c}">${en.img?`<img src="${e(en.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span>${e(m.n.slice(0,1))}</span></div><h3>${e(en.title)}</h3><div class="fdpv-b" id="fdpv-b"><p class="fdpv-ld">Metin yükleniyor…</p></div><div class="fdpv-f"><button type="button" id="fdpv-add" class="fdpv-add" disabled onclick="feedAdd('${kind}',${i},1)">＋ Derse ekle</button></div></div>`;document.body.append(o);document.body.classList.add('fdpv-open');
- try{const g=await feedGet(kind,i);if(!document.getElementById('fdpv'))return;const words=(g.text.match(/\S+/g)||[]).length,ytm=g.yt?'▶ Video · altyazı, derse eklenirken alınır':words+' kelime'+(g.ex&&g.ex.au?' · 🎧 sesli':''),paras=g.text.split(/\n{2,}|\n/).map(x=>x.trim()).filter(Boolean);let shown=0,html='';for(const p of paras){if(shown>3200){html+='<p class="fdpv-more">… devamı derse eklenince okunur</p>';break}html+='<p>'+e(p)+'</p>';shown+=p.length}
-  document.getElementById('fdpv-b').innerHTML=`<p class="fdpv-meta">${ytm}${g.ex&&g.ex.url?` · <a href="${e(g.ex.url)}" target="_blank" rel="noopener">kaynakta aç</a>`:''}</p>${html}`;const cv=document.getElementById('fdpv-cv'),st=!g.yt&&cnt(l+kind+i+(en.key||''),l,g.text);if(cv&&st&&!cv.querySelector('.lnum')){cv.insertAdjacentHTML('beforeend',lnum(st));const mt=document.querySelector('.fdpv-meta');if(mt)mt.innerHTML+=` · <b>${st.nwC}</b> yeni · ${st.lq} öğreniyor · ${st.knC} biliniyor`;if(tab==='lib'&&libView==='feed')draw()}const b=document.getElementById('fdpv-add');if(b)b.disabled=false}
+ try{const g=await feedGet(kind,i);if(!document.getElementById('fdpv'))return;const words=(g.text.match(/\S+/g)||[]).length,ytm=g.yt?'▶ Video · altyazı, derse eklenirken alınır':g.aud?'🎧 Orijinal ses · ses ve metin birlikte eklenir':words+' kelime'+(g.ex&&g.ex.au?' · 🎧 sesli':''),paras=g.text.split(/\n{2,}|\n/).map(x=>x.trim()).filter(Boolean);let shown=0,html='';for(const p of paras){if(shown>3200){html+='<p class="fdpv-more">… devamı derse eklenince okunur</p>';break}html+='<p>'+e(p)+'</p>';shown+=p.length}
+  document.getElementById('fdpv-b').innerHTML=`<p class="fdpv-meta">${ytm}${g.ex&&g.ex.url?` · <a href="${e(g.ex.url)}" target="_blank" rel="noopener">kaynakta aç</a>`:''}</p>${html}`;const cv=document.getElementById('fdpv-cv'),st=!g.yt&&!g.aud&&cnt(l+kind+i+(en.key||''),l,g.text);if(cv&&st&&!cv.querySelector('.lnum')){cv.insertAdjacentHTML('beforeend',lnum(st));const mt=document.querySelector('.fdpv-meta');if(mt)mt.innerHTML+=` · <b>${st.nwC}</b> yeni · ${st.lq} öğreniyor · ${st.knC} biliniyor`;if(tab==='lib'&&libView==='feed')draw()}const b=document.getElementById('fdpv-add');if(b)b.disabled=false}
  catch(x){const b=document.getElementById('fdpv-b');if(b)b.innerHTML='<p class="fdpv-ld">Metin alınamadı: '+e(x.message||x)+'</p><p><button type="button" class="fdpv-add" onclick="feedPreview(\''+kind+'\','+i+')">Tekrar dene</button></p>'}};
 window.feedAuto=function(on){D.feedAuto=!!on;save();draw()};
 window.feedRefresh=function(){const l=lang();delete F[l];feedLoad(l,true);draw()};
-const SRC={yt:{n:'YouTube',c:'#c4302b'},voa:{n:'VOA',c:'#1b5fc1'},bbc:{n:'BBC',c:'#bb1919'},wp:{n:'Wikipedia',c:'#4a4f57'},wn:{n:'Wikinews',c:'#23804f'}};
+const SRC={b6:{n:'6 Minute English',c:'#0a7a5a'},gnp:{n:'Global News',c:'#8a1c1c'},yt:{n:'YouTube',c:'#c4302b'},voa:{n:'VOA',c:'#1b5fc1'},bbc:{n:'BBC',c:'#bb1919'},wp:{n:'Wikipedia',c:'#4a4f57'},wn:{n:'Wikinews',c:'#23804f'}};
 let feedSrc='all';
 window.feedSrcSet=function(k){feedSrc=k;draw()};
+function durMin(d){d=String(d||'');let s=0;if(/:/.test(d))d.split(':').forEach(p=>s=s*60+(+p||0));else s=+d||0;return s?Math.max(1,Math.round(s/60))+' dk':'ses'}
 function entries(l){const d=F[l]||{news:[],read:[],otd:[],tfa:null},out=[];
  (V[l]||[]).forEach((x,i)=>out.push({src:l==='de'?'wn':'voa',kind:'v',i,title:x.title,sub:(x.au?'🎧 sesli':''),x:x.desc||x.text,full:x.text,img:x.img,key:x.link}));
  (B[l]||[]).forEach((x,i)=>out.push({src:'bbc',kind:'b',i,title:x.title,sub:x.cat&&x.cat!=='top'?x.cat.replace(/_/g,' '):'',x:x.desc,img:x.img,key:x.link,lab:'Dersi çıkar'}));
+ (A[l]||[]).forEach((x,i)=>out.push({src:x.src==='6min'?'b6':'gnp',kind:'a',i,title:x.title,sub:'🎧 '+durMin(x.dur),x:x.desc,img:x.img,key:x.au,lab:'Dersi çıkar'}));
  (Y[l]||[]).forEach((x,i)=>out.push({src:'yt',kind:'y',i,title:x.title,sub:x.ch,x:x.desc,img:x.img,key:x.link}));
  (d.news||[]).forEach((x,i)=>out.push({src:'wp',kind:'n',i,title:x.title,sub:'Haberlerde',x:x.story,img:(x.links[0]||{}).img,key:(x.links[0]&&x.links[0].t)||x.title}));
  if(d.tfa)out.push({src:'wp',kind:'t',i:0,title:d.tfa.title,sub:'Günün seçkin maddesi',x:d.tfa.x,img:d.tfa.img,key:d.tfa.key});

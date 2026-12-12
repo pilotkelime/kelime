@@ -238,3 +238,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v275 (Claude)
 - Any site: webFindAudio (og:audio, audio/source, JSON-LD, plain links) runs in webFetchArticle; web lessons keep the audio unsplit, lxAuImportQ downloads it (direct, then CORS proxies) into the Drive-synced local store. Old web lessons are probed once in the background (3 per start, webAudioFor). Test: tests/web-audio.cjs.
+
+## v276-277 (Claude)
+- audioalign.js: lxAlign(x) decodes local audio (16 kHz), finds pauses via energy frames and picks sentence boundaries with a Viterbi over pauses (replaces proportional estimate; x.cueAl=1). Runs after audio import/attach and at boot for cueEst lessons with local audio. Test tests/audio-align.cjs (synthetic speech). Real forced alignment (wav2vec2/WhisperX) is NOT implemented; candidate for Actions on public audio only.
+- feeds/bbcaudio.json (tools/fetch-feeds.mjs bbcaudio): BBC 6 Minute English (episode page URL resolved from pubDate, transcript extracted on device via bbcTranscript) + Global News Podcast (no text -> audioTranscriptGemini in importer.js with the user key). Audio fetched CORS-direct into local __audio store (Drive-synced).
