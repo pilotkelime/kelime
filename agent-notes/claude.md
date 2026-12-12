@@ -249,3 +249,5 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v279: Güncel entries sorted newest→oldest by item date (tsOf); wp items (no date) use today midnight; card meta shows relative age (ago).
 
 - v280: route persisted in localStorage lexora-route (tab/libView/course/lesson id/scrollY) and restored at boot (lxRouteLoad); version chip #lxVer in header.
+
+- v281: option states were hidden by #v .opt specificity; added #v .opt.on/.ok/.bad rules (+✓/✗), kart-test ans() marks buttons, learn auto-advance 1100ms.
