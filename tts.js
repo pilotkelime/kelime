@@ -1,24 +1,18 @@
 // ElevenLabs reader voice. The provider API key stays in the Cloudflare Worker.
-// The separate Worker access token stays in this device's localStorage.
-const TTS_CONFIG_KEY='lexora-tts-config',TTS_DEFAULT_URL='https://lexora-tts.askarhanifi.workers.dev';
+// Lexora uses its fixed Worker URL, so no API key or connection code is stored on the device.
+const TTS_DEFAULT_URL='https://lexora-tts.askarhanifi.workers.dev';
 let ttsAudio=null,ttsEpoch=0,ttsController=null;
 const ttsLessonJobs={};
-function ttsConfig(){try{return JSON.parse(localStorage.getItem(TTS_CONFIG_KEY))||{}}catch(e){return{}}}
-function ttsConfigured(){const c=ttsConfig();return !!(c.enabled&&/^https:\/\//.test(c.url)&&c.token)}
+function ttsConfig(){return{url:TTS_DEFAULT_URL,enabled:true}}
+function ttsConfigured(){return true}
 function ttsEnabled(lang){if(!ttsConfigured())return false;const v=typeof D==='object'&&D.rvoice&&D.rvoice[lang];return v==='elevenlabs'||!v}
-function ttsSave(){const url=(document.getElementById('tts-url').value.trim()||TTS_DEFAULT_URL).replace(/\/$/,''),token=document.getElementById('tts-token').value.trim()||ttsConfig().token||'',enabled=document.getElementById('tts-on').checked;
- if(!/^https:\/\//.test(url)){toast('Güvenli https adresi gerekli.');return}
- if(enabled&&!token){toast('Erişim kodunu gir.');document.getElementById('tts-token').focus();return}
- localStorage.setItem(TTS_CONFIG_KEY,JSON.stringify({url,token,enabled}));
- if(enabled&&typeof D==='object'){const l=D.texts&&D.texts[cur]&&D.texts[cur].l||'en';D.rvoice=D.rvoice||{};D.rvoice[l]='elevenlabs';save()}
- readerPrefsMenu();toast('ElevenLabs sesi bu telefonda kaydedildi.')}
 function ttsStop(){ttsEpoch++;ttsController?.abort();ttsController=null;if(ttsAudio){const audio=ttsAudio;ttsAudio=null;audio.pause();audio.onended?.()}}
 const ttsSleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function ttsHash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(s)));return[...new Uint8Array(b)].map(n=>n.toString(16).padStart(2,'0')).join('')}
 async function ttsFetchBlob(text,lang,signal){const c=ttsConfig(),clean=String(text||'').replace(/\s+/g,' ').trim();if(!ttsConfigured()||!clean)throw Error('ElevenLabs bağlantısı hazır değil');
  const hash=await ttsHash(JSON.stringify([c.url,clean,lang])),key=new Request(new URL('tts-cache/'+hash+'.mp3',location.href)),cache=await caches.open('lexora-tts-audio-v1');
  const hit=await cache.match(key);if(hit)return hit.blob();
- let response;for(let attempt=0;attempt<4;attempt++){response=await fetch(c.url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+c.token},body:JSON.stringify({text:clean,lang}),signal});
+ let response;for(let attempt=0;attempt<4;attempt++){response=await fetch(c.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:clean,lang}),signal});
   if(response.status!==429)break;await ttsSleep(10000)}
  if(!response||!response.ok)throw Error('Ses servisi '+(response?response.status:'yanıt vermedi'));
  await cache.put(key,response.clone()).catch(()=>{});return response.blob()}
@@ -38,6 +32,3 @@ async function ttsGenerateLesson(x,onProgress){if(!x||x.au)return x;if(!ttsConfi
   if(!window.lxAuStore)throw Error('Ses deposu hazır değil');await lxAuStore(url,blob);x.au=url;x.auLocal=1;x.auTts='elevenlabs';x.auTextHash=sig;x.mt=Date.now();if(window.lxEstCues)lxEstCues(x);save();
   try{if(window.lxDriveSaveLessonAudio)await lxDriveSaveLessonAudio(x,blob);else throw Error('Drive eşitlemesi hazır değil');delete x.auDrivePending;save()}catch(e){x.auDrivePending=1;save();toast('Ses telefona kaydedildi. Drive yüklemesi ilk eşitlemede tamamlanacak.')}
   return x})().finally(()=>{delete ttsLessonJobs[x.id]})}
-// The URL fragment is removed immediately and never sent to GitHub Pages or the Worker.
-(function ttsReceiveLink(){const m=location.hash.match(/^#lexora-voice=([a-f0-9]{48})$/i);if(!m)return;localStorage.setItem(TTS_CONFIG_KEY,JSON.stringify({url:TTS_DEFAULT_URL,token:m[1],enabled:true}));sessionStorage.setItem('lexora-tts-linked','1');history.replaceState(null,'',location.pathname+location.search)})();
-addEventListener('load',()=>{if(sessionStorage.getItem('lexora-tts-linked')!=='1'||typeof D!=='object')return;D.rvoice=D.rvoice||{};D.rvoice.en='elevenlabs';D.rvoice.de='elevenlabs';save();sessionStorage.removeItem('lexora-tts-linked');toast('ElevenLabs sesi hazır')});
