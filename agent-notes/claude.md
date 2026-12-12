@@ -182,3 +182,5 @@ Only Claude edits this file. Read the other files in this folder before you star
 ## v257 (Claude) — VOA Learning English daily feed via GitHub Actions
 - tools/fetch-feeds.mjs + .github/workflows/feeds.yml (cron 04:17 UTC + manual): reads VOA Learning English RSS (public domain), scrapes article text (`class="wsw"` paragraphs, mp3 link if any) and commits feeds/voa.json. Selectors/feed URLs are unverified from the sandbox: check the first Action run log; adjust `articleText`/SOURCES if items come out empty.
 - feed.js: for EN, section "VOA Learning English" from `feeds/voa.json` (missing file is fine); lessons go to course "VOA Learning English" with `au` set when an mp3 exists; auto mode adds up to 2 VOA + others (max 3/day).
+
+- v258: fetch-feeds keeps only items with >=400 chars of article text (drops generic podcast stubs). First Actions run worked: ~16 VOA articles with mp3.

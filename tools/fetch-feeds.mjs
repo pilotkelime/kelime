@@ -18,7 +18,7 @@ async function main(){const all=[];for(const S of SOURCES){const seen=new Set();
  all.sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));const top=all.slice(0,40);
  for(const it of top){try{const a=articleText(await get(it.link));it.text=a.text;if(!it.au&&a.au)it.au=a.au}catch(e){console.log('article fail',it.link,e.message);it.text=''}
   if(!it.text||it.text.length<200)it.text=it.desc||''}
- const keep=top.filter(it=>it.text&&it.text.length>=120);
+ const keep=top.filter(it=>it.text&&it.text.length>=400&&!/^Learning English Podcast$/i.test(it.title));
  const out={updated:new Date().toISOString(),items:keep};if(!keep.length){console.log('no items; keeping previous file');return}
  fs.mkdirSync('feeds',{recursive:true});fs.writeFileSync('feeds/voa.json',JSON.stringify(out));console.log('wrote',keep.length)}
 if(process.argv[1]&&process.argv[1].endsWith('fetch-feeds.mjs'))main().catch(e=>{console.error(e);process.exit(1)});
