@@ -200,3 +200,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v264 (Claude)
 - Reader bottom-bar speed button (#rdspd) now opens a menu #rsm (0.5 … 1.5, incl. 0.6/0.7/0.8/0.9/1.1) instead of cycling; `rdSetSpeed(v)` restarts speech if playing. tests/read-speed.cjs added.
+
+## v265 (Claude)
+- Güncel view redesigned: card list with thumbnails (VOA enclosure img, Wikipedia thumbnails, BBC media:thumbnail via fetch-feeds), source filter chips (Tümü/VOA/BBC/Wikipedia/Wikinews), already-added items hidden (D.feedSeen), compact ＋ button, auto-add as a switch row. "📰 Güncel" chip moved next to Seviyeler and a Güncel card added on the library home.

@@ -10,9 +10,9 @@ const FILES={en:'voa.json',de:'wikinews-de.json'};
 const lk=(l,d)=>'lexora-feed|'+l+'|'+d;
 async function getJson(u){const r=await fetch(u,{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
 function norm(j){const out={news:[],read:[],tfa:null,otd:[]};
- for(const n of j.news||[]){const lks=(n.links||[]).filter(x=>x&&x.titles);const t=strip(n.story);if(t.length<20)continue;out.news.push({title:t.length>110?t.slice(0,107)+'…':t,story:t,links:lks.slice(0,3).map(x=>({t:x.titles.normalized||x.title,x:x.extract||''}))})}
- for(const m of ((j.mostread||{}).articles||[]).filter(a=>a&&a.titles&&a.extract&&a.extract.length>60&&!/^(Main_Page|Special:|Wikipedia:|Portal:|Help:)/.test(a.title||'')).slice(0,10))out.read.push({title:m.titles.normalized||m.title,key:m.title,blurb:m.description||'',x:m.extract,views:m.views});
- if(j.tfa&&j.tfa.extract)out.tfa={title:j.tfa.titles.normalized||j.tfa.title,key:j.tfa.title,blurb:j.tfa.description||'',x:j.tfa.extract};
+ for(const n of j.news||[]){const lks=(n.links||[]).filter(x=>x&&x.titles);const t=strip(n.story);if(t.length<20)continue;out.news.push({title:t.length>110?t.slice(0,107)+'…':t,story:t,links:lks.slice(0,3).map(x=>({t:x.titles.normalized||x.title,x:x.extract||'',img:x.thumbnail&&x.thumbnail.source||''}))})}
+ for(const m of ((j.mostread||{}).articles||[]).filter(a=>a&&a.titles&&a.extract&&a.extract.length>60&&!/^(Main_Page|Special:|Wikipedia:|Portal:|Help:)/.test(a.title||'')).slice(0,10))out.read.push({title:m.titles.normalized||m.title,key:m.title,blurb:m.description||'',x:m.extract,views:m.views,img:m.thumbnail&&m.thumbnail.source||''});
+ if(j.tfa&&j.tfa.extract)out.tfa={title:j.tfa.titles.normalized||j.tfa.title,key:j.tfa.title,blurb:j.tfa.description||'',x:j.tfa.extract,img:j.tfa.thumbnail&&j.tfa.thumbnail.source||''};
  for(const o of ((j.onthisday||[]).slice(0,6)))out.otd.push({title:(o.year!=null?o.year+' — ':'')+strip(o.text),year:o.year,pages:(o.pages||[]).slice(0,1).map(p=>({t:p.titles&&p.titles.normalized||p.title,key:p.title}))});
  return out}
 async function jf(n){const r=await fetch('feeds/'+n+'?d='+ymd(new Date()),{cache:'no-store'});if(!r.ok)return[];const j=await r.json();return j.items||[]}
@@ -33,7 +33,7 @@ function addLesson(l,name,text,key,ex){const w=WK[l],url=ex&&ex.url||(key?'https
  for(const x of parts){const t={id:uid('t'),l,c:cid,n:x.n,t:x.t,src:'web',wu:url,coverUrl:ex&&ex.img||''};if(ex&&ex.au&&parts.length===1)t.au=ex.au;D.texts.push(t);added.push(t)}
  D.feedSeen=(D.feedSeen||[]).concat(['k:'+l+':'+(key||name)]).slice(-400);save();try{queueLessonCovers(added);queueLessonTranslations(added)}catch(x){}return added}
 const seen=(l,key)=>(D.feedSeen||[]).includes('k:'+l+':'+key);
-window.feedAdd=async function(kind,i){const l=lang(),d=F[l];if(kind!=='v'&&!d)return;const b=document.querySelector('[data-fd="'+kind+i+'"]');if(b){b.disabled=true;b.textContent='Ekleniyor…'}
+window.feedAdd=async function(kind,i){const l=lang(),d=F[l];if(kind!=='v'&&!d)return;const b=document.querySelector('[data-fd="'+kind+i+'"]');if(b){b.disabled=true;b.innerHTML='<small>…</small>'}
  try{let name,text,key,ex;
   if(kind==='v'){const v=(V[l]||[])[i];name=v.title;key=v.link;text=v.text;ex={url:v.link,course:v.name||'VOA Learning English',au:v.au,img:v.img}}
   else if(kind==='b'){const v=(B[l]||[])[i];if(typeof webFetchArticle!=='function')throw new Error('Sayfa alma kapalı');const r=await webFetchArticle(v.link,()=>{});name=v.title;key=v.link;text=r.text;ex={url:v.link,course:'BBC News',img:r.img||''}}
@@ -43,17 +43,32 @@ window.feedAdd=async function(kind,i){const l=lang(),d=F[l];if(kind!=='v'&&!d)re
    else{name=a.title;key=a.key;text=await fullText(l,a.key);if(text.length<200)text=a.x}}
   if(!text||text.length<60)throw new Error('Metin çok kısa');
   const added=addLesson(l,name,text,key,ex);toast(added.length>1?added.length+' ders eklendi':'Ders eklendi: '+name);if(tab==='lib'&&libView==='feed')draw()}
- catch(x){toast('Eklenemedi: '+(x.message||x));if(b){b.disabled=false;b.textContent=kind==='b'?'Dersi çıkar':'Derse ekle'}}};
+ catch(x){toast('Eklenemedi: '+(x.message||x));if(b){b.disabled=false;b.innerHTML='<span>＋</span><small>'+(kind==='b'?'Çıkar':'Ekle')+'</small>'}}};
 window.feedAuto=function(on){D.feedAuto=!!on;save();draw()};
 window.feedRefresh=function(){const l=lang();delete F[l];feedLoad(l,true);draw()};
-function item(kind,i,x,l,lab){const done=seen(l,x.key||x.title);return`<div class="fdi"><div class="fdt"><b>${e(x.title)}</b>${x.blurb?`<small>${e(x.blurb)}</small>`:''}<p>${e(strip(x.x||x.story||'').slice(0,170))}${(x.x||x.story||'').length>170?'…':''}</p></div><button type="button" data-fd="${kind}${i}" ${done?'disabled':''} onclick="feedAdd('${kind}',${i})">${done?'Eklendi ✓':(lab||'Derse ekle')}</button></div>`}
+const SRC={voa:{n:'VOA',c:'#1b5fc1'},bbc:{n:'BBC',c:'#bb1919'},wp:{n:'Wikipedia',c:'#4a4f57'},wn:{n:'Wikinews',c:'#23804f'}};
+let feedSrc='all';
+window.feedSrcSet=function(k){feedSrc=k;draw()};
+function entries(l){const d=F[l]||{news:[],read:[],otd:[],tfa:null},out=[];
+ (V[l]||[]).forEach((x,i)=>out.push({src:l==='de'?'wn':'voa',kind:'v',i,title:x.title,sub:(x.au?'🎧 sesli':''),x:x.desc||x.text,img:x.img,key:x.link}));
+ (B[l]||[]).forEach((x,i)=>out.push({src:'bbc',kind:'b',i,title:x.title,sub:x.cat&&x.cat!=='top'?x.cat.replace(/_/g,' '):'',x:x.desc,img:x.img,key:x.link,lab:'Dersi çıkar'}));
+ (d.news||[]).forEach((x,i)=>out.push({src:'wp',kind:'n',i,title:x.title,sub:'Haberlerde',x:x.story,img:(x.links[0]||{}).img,key:(x.links[0]&&x.links[0].t)||x.title}));
+ if(d.tfa)out.push({src:'wp',kind:'t',i:0,title:d.tfa.title,sub:'Günün seçkin maddesi',x:d.tfa.x,img:d.tfa.img,key:d.tfa.key});
+ (d.read||[]).forEach((x,i)=>out.push({src:'wp',kind:'r',i,title:x.title,sub:'En çok okunan',x:x.x,img:x.img,key:x.key}));
+ (d.otd||[]).forEach((x,i)=>out.push({src:'wp',kind:'o',i,title:x.title,sub:'Tarihte bugün',x:'',img:'',key:(x.pages[0]&&x.pages[0].key)||x.title.slice(0,80)}));
+ return out}
+function card(x,l){const m=SRC[x.src],ini=e(m.n.slice(0,1)),ex=strip(x.x||'').slice(0,150);
+ return`<div class="fdc"><div class="fdimg" style="--c:${m.c}">${x.img?`<img src="${e(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span>${ini}</span></div><div class="fdb"><div class="fdm"><i style="background:${m.c}"></i>${e(m.n)}${x.sub?' · '+e(x.sub):''}</div><b>${e(x.title)}</b>${ex?`<p>${e(ex)}${strip(x.x||'').length>150?'…':''}</p>`:''}</div><button type="button" class="fdadd" data-fd="${x.kind}${x.i}" aria-label="${e(x.lab||'Derse ekle')}: ${e(x.title)}" onclick="feedAdd('${x.kind}',${x.i})"><span>＋</span><small>${e(x.lab==='Dersi çıkar'?'Çıkar':'Ekle')}</small></button></div>`}
 window.feedView=function(l){if(!WK[l])return`<div class="box">Güncel akış şimdilik İngilizce, Almanca ve Rusça için var.</div>`;
  if(!F[l]&&!busy[l]&&!err[l])feedLoad(l);const d=F[l];
- const top=`<div class="sec"><h3>📰 Güncel</h3><button type="button" onclick="feedRefresh()">↻ Yenile</button></div><label class="auto fdauto"><input type="checkbox" ${D.feedAuto?'checked':''} onchange="feedAuto(this.checked)"> Her gün 3 güncel dersi kendiliğinden ekle (Güncel (Wikipedia) kursuna)</label>`;
- if(err[l])return top+`<div class="box">${e(err[l])}</div>`;if(!d)return top+`<div class="box">Akış yükleniyor…</div>`;
- const sec=(h,a)=>a.length?`<div class="sec"><h3>${h}</h3></div>${a.join('')}`:'';
- const voa=(V[l]||[]).map((x,i)=>item('v',i,{title:x.title,key:x.link,blurb:(x.au?'🎧 sesli · ':'')+(x.name||''),x:x.desc||x.text},l)),bbc=(B[l]||[]).map((x,i)=>item('b',i,{title:x.title,key:x.link,blurb:'BBC News · '+(x.cat||''),x:x.desc},l,'Dersi çıkar'));
- return top+sec(l==='de'?'Wikinews (Deutsch)':'VOA Learning English (sade İngilizce)',voa)+sec('BBC News (başlıklar; metin sayfadan alınır)',bbc)+sec('Haberlerde',d.news.map((x,i)=>item('n',i,x,l)))+(d.tfa?sec('Günün seçkin maddesi',[item('t',0,d.tfa,l)]):'')+sec('En çok okunanlar',d.read.map((x,i)=>item('r',i,x,l)))+sec('Tarihte bugün',d.otd.map((x,i)=>item('o',i,x,l)))+`<small class="fdsrc">Kaynaklar: Wikipedia (CC BY-SA 4.0), VOA Learning English (kamu malı), Wikinews (CC BY 2.5), BBC News (yalnız başlık; metin kendi cihazından alınır). Her dersin kaynak adresi derste kayıtlıdır.</small>`};
+ const top=`<div class="fdhead"><div><h3>📰 Güncel</h3><small>Haber ve makaleleri tek dokunuşla derse çevir</small></div><button type="button" class="fdref" onclick="feedRefresh()" aria-label="Yenile">↻</button></div>`;
+ const auto=`<label class="fdauto"><span>Her gün 3 yeni ders kendiliğinden eklensin</span><input type="checkbox" ${D.feedAuto?'checked':''} onchange="feedAuto(this.checked)"></label>`;
+ if(err[l]&&!V[l]&&!B[l])return top+auto+`<div class="box">${e(err[l])}</div>`;
+ const all=entries(l).filter(x=>!seen(l,x.key)),srcs=[...new Set(all.map(x=>x.src))];if(feedSrc!=='all'&&!srcs.includes(feedSrc))feedSrc='all';
+ const chips=`<div class="fdchips"><button type="button" class="${feedSrc==='all'?'on':''}" onclick="feedSrcSet('all')">Tümü <small>${all.length}</small></button>${srcs.map(k=>`<button type="button" class="${feedSrc===k?'on':''}" onclick="feedSrcSet('${k}')"><i style="background:${SRC[k].c}"></i>${SRC[k].n} <small>${all.filter(x=>x.src===k).length}</small></button>`).join('')}</div>`;
+ const list=all.filter(x=>feedSrc==='all'||x.src===feedSrc);
+ const body=!d&&!V[l]&&!B[l]?'<div class="box">Akış yükleniyor…</div>':list.length?list.map(x=>card(x,l)).join(''):'<div class="box">Hepsini ekledin 🎉 Yeni içerik için yarın tekrar bak ya da ↻ ile yenile.</div>';
+ return top+chips+body+auto+`<small class="fdsrc">Kaynaklar: Wikipedia (CC BY-SA 4.0), VOA Learning English (kamu malı), Wikinews (CC BY 2.5), BBC News (yalnız başlık; metin kendi cihazından alınır). Her dersin kaynak adresi derste kayıtlıdır.</small>`};
 // günde bir kez otomatik ekleme
 async function auto(){if(!D||!D.feedAuto||!window.booted)return;const l=lang();if(!WK[l])return;const dk=ymd(new Date()),k='lexora-feedauto|'+l;if(localStorage.getItem(k)===dk)return;
  try{await feedLoad(l);await voaLoad(l);const d=F[l];if(!d)return;let n=0;const cand=[...(V[l]||[]).slice(0,2).map((x,i)=>['v',i,x.link]),...(d.news||[]).map((x,i)=>['n',i,x.links[0]&&x.links[0].t||x.title]),...(d.tfa?[['t',0,d.tfa.key]]:[]),...(d.read||[]).slice(0,4).map((x,i)=>['r',i,x.key])];
