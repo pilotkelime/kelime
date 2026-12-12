@@ -253,3 +253,5 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v281: option states were hidden by #v .opt specificity; added #v .opt.on/.ok/.bad rules (+✓/✗), kart-test ans() marks buttons, learn auto-advance 1100ms.
 
 - v282: vlesson progress bar is a draggable slider (vlScrubInit, pointer events, vlProgress force flag, window.vlScrub); sentence-mode translate/Tekrar buttons restyled (#v .vsb).
+
+- v283: lxFixSplitWords(x) (importer.js) merges caption words split across cues when the joined word is known (D.words or in-lesson); runs on vlessonScreen open, x.fixW=2. Progress thumb/fill driven by --p; drag shows .vprog-tip overlay (n / total · time · sentence).

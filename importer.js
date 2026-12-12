@@ -216,3 +216,12 @@ async function audioTranscriptGemini(blob,l){const c=aiCfg();if(!c.key)throw new
  const j=await gemFetch(`models/${model}:generateContent`,{contents:[{role:'user',parts:[{inlineData:{mimeType:blob.type&&/^audio\//.test(blob.type)?blob.type:'audio/mpeg',data:b64}},{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0,maxOutputTokens:32768}});
  const raw=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');let data;try{data=JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g,''))}catch(_){throw new Error('Döküm yanıtı eksik geldi; tekrar dene.')}
  return youtubeTranscriptCues(data.cues).map(c=>({a:c.a,b:c.z,t:c.t,tr:''}))}
+
+// Altyazı kaynağında kelime iki satıra bölünmüş olabilir ("…is u" / "sually considered…"). Bilinen bir kelimeye
+// birleşiyorsa ve ikinci parça kendi başına kelime değilse parçaları birleştirir.
+function lxFixSplitWords(x){const cs=x&&x.cues;if(!cs||cs.length<2||x.fixW===2)return false;const l=x.l||lang(),hasW=w=>{const k=l+':'+w;return !!(D.words&&D.words[k])};
+ const cnt={};for(const c of cs)for(const t of(c.t.toLowerCase().match(/[\p{L}'’-]+/gu)||[]))cnt[t]=(cnt[t]||0)+1;
+ const isW=w=>hasW(w)||(cnt[w]||0)>=3;let n=0;
+ for(let i=1;i<cs.length;i++){const A=cs[i-1],B=cs[i];if(/[.!?…:;,"”)]$/.test(A.t.trim()))continue;const am=A.t.match(/^(.*?)(?:^|\s)([\p{L}]{1,3})\s*$/su),bm=B.t.match(/^\s*([\p{L}]{3,})([\s\S]*)$/u);if(!am||!bm)continue;const f=am[2],g=bm[1];if(g!==g.toLowerCase()||f!==f.toLowerCase())continue;const j=(f+g).toLowerCase();if(isW(g.toLowerCase()))continue;if(!(hasW(j)||(cnt[j]||0)>=1))continue;
+  A.t=A.t.replace(/\s*[\p{L}]{1,3}\s*$/u,'').trim();B.t=f+g+bm[2];n++;if(x.t)x.t=x.t.replace(new RegExp('\\b'+f+'\\s+'+g+'\\b'),f+g)}
+ x.fixW=2;return n>0}

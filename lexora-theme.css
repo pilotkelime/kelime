@@ -2254,3 +2254,12 @@ body.study-match-mode #p .mcap{overflow-wrap:normal;word-break:normal;hyphens:no
 #v .vsb .vl-repeat{width:auto;min-width:96px;padding:0 16px;gap:8px;font-size:15px;font-weight:700}
 #v .vsb .vl-repeat .vl-repeat-label{font-size:15px}
 #v .vnav button{font-size:15px;font-weight:700}
+
+/* ilerleme: dolgu ve tutamaç aynı değişkenden, tam ortalı */
+#v .vprog::before{top:0;bottom:0;margin:auto 0;height:12px}
+#v .vprog i{top:0;bottom:0;margin:auto 0;height:12px;width:var(--p,0%)!important;transition:width .3s}
+#v .vprog::after{top:0;bottom:0;margin:auto 0 auto -11px;height:22px;transition:left .3s}
+#v .vprog.drag i,#v .vprog.drag::after{transition:none}
+.vprog-tip{position:fixed;left:50%;top:78px;transform:translateX(-50%) scale(.96);z-index:60;max-width:88vw;padding:10px 16px;border-radius:16px;background:#0b1f3af2;color:#fff;font-size:16px;text-align:center;box-shadow:0 8px 24px #0006;opacity:0;pointer-events:none;transition:opacity .12s}
+.vprog-tip.on{opacity:1;transform:translateX(-50%) scale(1)}
+.vprog-tip b{font-size:20px}.vprog-tip small{display:block;margin-top:4px;font-size:13px;opacity:.8;font-weight:400}
