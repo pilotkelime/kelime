@@ -245,13 +245,13 @@ body:has(.lx-dash) #brandbar,body.reviewing #brandbar,body.editing #brandbar,bod
 <nav class="row" id="nav" aria-label="Ana menü"></nav><div id="v"><div class="box" style="text-align:center;margin-top:30vh">⏳ Kelime deposu yükleniyor…</div></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
-<script>const APPV=306;const THEME_KEY='lexora-theme',ACCENT_KEY='lexora-accent',THEME_FORCE={oled:'dark',forest:'dark',paper:'light'};function applyTheme(){const x=localStorage.getItem(THEME_KEY),a=localStorage.getItem(ACCENT_KEY),r=document.documentElement,mode=THEME_FORCE[x]||(x==='light'||x==='dark'?x:'');if(mode)r.dataset.theme=mode;else delete r.dataset.theme;if(THEME_FORCE[x])r.dataset.skin=x;else delete r.dataset.skin;if(a)r.dataset.accent=a;else delete r.dataset.accent;const g=document.getElementById('themeGlyph');if(g)g.textContent=mode==='light'?'☀':mode==='dark'?'☾':'◐'}function cycleTheme(){const x=localStorage.getItem(THEME_KEY)||'system',n=x==='system'?'dark':x==='dark'?'light':'system';if(n==='system')localStorage.removeItem(THEME_KEY);else localStorage.setItem(THEME_KEY,n);applyTheme()}applyTheme()</script>
-<script src="anki.js"></script>
+<script>const APPV=307;const THEME_KEY='lexora-theme',ACCENT_KEY='lexora-accent',THEME_FORCE={oled:'dark',forest:'dark',paper:'light'};function applyTheme(){const x=localStorage.getItem(THEME_KEY),a=localStorage.getItem(ACCENT_KEY),r=document.documentElement,mode=THEME_FORCE[x]||(x==='light'||x==='dark'?x:'');if(mode)r.dataset.theme=mode;else delete r.dataset.theme;if(THEME_FORCE[x])r.dataset.skin=x;else delete r.dataset.skin;if(a)r.dataset.accent=a;else delete r.dataset.accent;const g=document.getElementById('themeGlyph');if(g)g.textContent=mode==='light'?'☀':mode==='dark'?'☾':'◐'}function cycleTheme(){const x=localStorage.getItem(THEME_KEY)||'system',n=x==='system'?'dark':x==='dark'?'light':'system';if(n==='system')localStorage.removeItem(THEME_KEY);else localStorage.setItem(THEME_KEY,n);applyTheme()}applyTheme()</script>
+<script src="icons.js"></script><script src="anki.js"></script>
 <script src="lingq.js"></script>
 <script src="backup.js"></script><script src="sync.js"></script><script src="drive-picker.js"></script>
 <script src="tts.js"></script><script src="library.js"></script><script src="home.js"></script>
 <script src="lemma.js"></script>
-<script src="importer.js"></script><script src="weblesson.js"></script><script src="themes.js"></script><script src="icons.js"></script><script src="shell.js"></script><script src="playlist.js"></script>
+<script src="importer.js"></script><script src="weblesson.js"></script><script src="themes.js"></script><script src="shell.js"></script><script src="playlist.js"></script>
 <script src="stats.js"></script>
 <script src="editor.js"></script>
 <script src="browser.js"></script>
@@ -313,8 +313,9 @@ function drawNavigation() {
   $('#nav').innerHTML = Object.entries(navLabels).map(([key, label]) => {
     const selected = key === active ? ' on" aria-current="page' : '';
     const act = key === 'home' ? 'goHome()' : key === 'lib' ? 'goCourses()' : key === 'add' ? 'lxOpenCreate()' : `go('${key}')`;
+    const icon = {home:'home',lib:'books',add:'plus',dict:'bookopen',rev:'repeat'}[key];
     return `<button class="nv-${key}${selected}" aria-label="${label}" title="${label}" onclick="${act}">
-      <svg class="nav-icon" aria-hidden="true"><use href="#nav-${key}"></use></svg>
+      ${lxIcon(icon,'nav-icon')}
       <small>${label}</small>
     </button>`;
   }).join('');

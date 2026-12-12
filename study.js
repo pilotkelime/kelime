@@ -17,7 +17,7 @@ const answerText=(w,side)=>side==='def'?defOf(w):w.w;
 function checkTyped(typed,w,side){const a=nrm(typed);if(!a)return'no';const cands=side==='def'?[...String(w.tr||'').split(/[,;\/\n]/),...String(w.en||'').split(/[,;\/\n]/)].map(s=>nrm(s.replace(/^\s*\d+[.)]\s*/,''))).filter(Boolean):[nrm(w.w)];
  if(cands.includes(a))return'ok';if(cands.some(c=>c.length>4&&lev(a,c)===1))return'near';return'no'}
 function soSummary(){const o=so();return[{mix:'Karışık',def:'Anlamı bul',term:'Kelimeyi bul'}[o.ans],{tr:'🇹🇷',en:'🇬🇧',both:'🇹🇷+🇬🇧'}[o.lang],mode==='learn'?`${{both:'Seç + Yaz',mc:'Seçmeli',wr:'Yazma'}[learnType()]} · ${learnCount()} soru`:'',o.pic?'resimden':'',o.star?'⭐ yıldızlılar':'',mode==='fc'?(conf().autoSound!==false?'Otomatik ses':'Ses kapalı'):''].filter(Boolean).join(' · ')}
-const STUDY_SOUND_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>';
+const STUDY_SOUND_ICON=lxIcon('speaker','solo');
 function toggleStudyAutoSound(checked){conf().autoSound=checked===undefined?conf().autoSound===false:checked;save();draw()}
 function closeStudySettings(){const sh=document.getElementById('sh');if(sh){sh.innerHTML='';sh.classList.remove('study-settings-host')}D.soOpen=false}
 function openStudySettings(){const sh=document.getElementById('sh');if(!sh)return;sh.classList.add('study-settings-host');sh.innerHTML=`<section class="study-settings-sheet" aria-label="Çalışma ayarları"><header><div><small>ÇALIŞMA</small><h2>Ayarlar</h2></div><button type="button" onclick="closeStudySettings()" aria-label="Ayarları kapat">✕</button></header>${soBar(pool0(),true)}</section>`}
