@@ -2187,3 +2187,10 @@ body.study-match-mode #p .mcap{overflow-wrap:normal;word-break:normal;hyphens:no
 .fdt{flex:1;min-width:0}.fdt small{display:block;opacity:.65}.fdt p{margin:4px 0 0;font-size:13px;opacity:.8}
 .fdi button{min-height:44px;min-width:92px;border-radius:12px;flex:0 0 auto}
 .fdauto{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:13px}.fdsrc{display:block;opacity:.6;margin:14px 0}
+
+/* v264 okuma hızı menüsü */
+#rsm{position:fixed;left:16px;right:16px;bottom:92px;z-index:99990;background:var(--card,#fff);color:inherit;border-radius:18px;box-shadow:0 8px 28px #0005;padding:12px 12px 14px}
+#rsm b{display:block;margin:0 4px 8px}
+#rsm .rsg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+#rsm button{min-height:44px;border-radius:12px;border:1px solid #0002;background:transparent;color:inherit;font-weight:600}
+#rsm button.on{background:var(--accent,#0f8b8d);color:#fff;border-color:transparent}
