@@ -40,7 +40,7 @@ function card(word,src,lang,ext){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k
  if(ctx&&(w.s==1||w.s==2)){w.seen=[ctx,...(w.seen||[]).filter(e=>!(e.id===ctx.id&&e.s===ctx.s))].slice(0,6);if(D.words[k])D.words[k].seen=w.seen}
  const ok=base?lk:k,SL=senseList(w.tr),ctxI=ctx?senseOfCtx(SL,ctx.tr,ctx.s):null;if(ctx&&ctxI!=null)ctx.si=ctxI;window._sn={k,ok,l,ctxI,word};
  const lsrc=D.words[k]&&!D.words[k].of?D.words[k]:null;if(lsrc)syncLv(lsrc);const lvw=base||(D.words[k]&&lvW(D.words[k])!==D.words[k]&&lvW(D.words[k]))||lsrc||w,lv=lvw.s==1?(lvw.lv||1):lvw.s==2?5:0;window._sheet={word,src,lang,ext};
- $('#sh').innerHTML=`<div class="lq"><div class="lqh"><b class="lqw">${esc(word)}</b><button class="ic" id="sp">🔊</button><span class="lqp" id="pos">${esc(String(vb.pos||'').slice(0,40))}</span><button class="ic" id="z">✕</button></div>
+ $('#sh').innerHTML=`<div class="lq"><div class="lqh"><b class="lqw">${esc(word)}</b><button class="ic" id="sp">🔊</button>${tab==='vlesson'&&window.lxCardPlay&&((D.texts[cur]||{}).cues||[]).length?'<button class="ic" id="spl" title="Bu cümleyi buradan oynat" aria-label="Bu cümleyi buradan oynat">▶</button>':''}<span class="lqp" id="pos">${esc(String(vb.pos||'').slice(0,40))}</span><button class="ic" id="z">✕</button></div>
  ${ext&&(ext.canL||ext.canR||ext.one)?`<div class="ext">${ext.canL?'<button id="xl">◀ +</button>':''}${ext.dl?'<button id="xdl">− ◀</button>':''}${ext.one?'<button id="x1">Tek kelime</button>':'<small>Öbek için kelime ekle →</small>'}${ext.dr?'<button id="xdr">▶ −</button>':''}${ext.canR?'<button id="xr">+ ▶</button>':''}</div>`:''}
  ${base?`<button class="lemb" id="lemb">📖 Depoda: <b>${esc(base.w)}</b>${base.ar?' · '+esc(base.ar):''} <span>kartı aç ›</span></button>`:''}
  ${pairsHtml(w,vb,base,word)}
@@ -62,7 +62,7 @@ function card(word,src,lang,ext){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k
  window._snPut=put;bindSl();
  $('#z').onclick=()=>{if(D.words[k]){['tr','en','w','ar'].forEach(i=>{if($('#'+i))D.words[k][i]=$('#'+i).value.trim()});save()}close()};
  document.querySelectorAll('textarea.mean').forEach(t=>{const fit=()=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};fit();t.oninput=()=>{fit();const am=$('#ankim');if(am){const tv=$('#tr').value.trim(),ev=$('#en').value.trim();am.innerHTML=senseHtml(tv,ev);bindSl()}};t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();t.blur()}}});
- $('#sp').onclick=()=>speak(word,l);if($('#lemb'))$('#lemb').onclick=()=>card(base.w,base.ex||base.w,l);
+ $('#sp').onclick=()=>speak(word,l);if($('#spl'))$('#spl').onclick=()=>{close();lxCardPlay()};if($('#lemb'))$('#lemb').onclick=()=>card(base.w,base.ex||base.w,l);
  if($('#gib'))$('#gib').onclick=async()=>{const b=$('#gib');b.disabled=true;b.textContent='🖼 Üretiliyor…';try{const tk=base?lk:k;if(!base){['w','ar','tr','en'].forEach(i=>{if($('#'+i))w[i]=$('#'+i).value.trim()});if(!w.s){w.s=1;w.lv=1}const ai=window._aiLast&&window._aiLast.k===k?window._aiLast.r:null;D.words[k]=w;if(ai)aiApply(k,ai);save()}await aiImage(tk);toast('Resim eklendi');card(word,src,lang,ext)}catch(e){toast(e.message);b.disabled=false;b.textContent='🖼 Gemini resim'}};
  if($('#aib'))$('#aib').onclick=()=>aiReady()?aiForSheet(word,x.t,l,k):(()=>{$('#sh').innerHTML='';tab='settings';draw()})();if($('#xed'))$('#xed').onclick=()=>{$('#sh').innerHTML='';openEditor(k,()=>draw())};
  if(ext)[['xl','L'],['xr','R'],['x1','one'],['xdl','dl'],['xdr','dr']].forEach(([id,f])=>{const b=$('#'+id);if(b&&ext[f])b.onclick=ext[f]});

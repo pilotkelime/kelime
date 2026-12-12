@@ -2297,3 +2297,24 @@ body[data-reader-prefs-word-style="sentence"] #vsent .vt,body[data-reader-prefs-
 .lesson-words-list button small.lw-act{white-space:nowrap;overflow:visible;text-overflow:clip;max-width:none;flex:0 0 auto;margin-left:auto;opacity:1}
 .lw-why{font-style:normal;font-size:12px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto}
 .lw-nm{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}.lw-nm b{min-width:0!important}.lw-nm .lw-why{display:block;margin-top:2px}
+
+/* v298: LingQ-style expandable player */
+.vctl.vlctl{position:fixed}
+.vctl .vlgrab{position:absolute;left:50%;top:0;transform:translateX(-50%);width:96px;height:22px;border:0;background:transparent;padding:0;z-index:3;display:flex;align-items:center;justify-content:center}
+.vctl .vlgrab i{display:block;width:44px;height:5px;border-radius:5px;background:color-mix(in srgb,var(--fg) 24%,transparent)}
+.vctl .vlx{display:none;width:100%;padding:14px 4px 4px}
+body.vl-ctl-exp .vctl.vlctl{flex-wrap:wrap}
+body.vl-ctl-exp:not(.vl-controls-collapsed) .vctl.vlctl .vlctl-left,body.vl-ctl-exp:not(.vl-controls-collapsed) .vctl.vlctl .vlctl-right{display:none!important}
+body.vl-ctl-exp:not(.vl-controls-collapsed) .vctl.vlctl .vlx{display:block}
+.vlx-r1{display:flex;align-items:center;justify-content:center;gap:34px;margin:8px 0 12px}
+.vlx-r1 .vpl{width:68px;height:68px;border-radius:50%}
+.vlx-r2{display:flex;align-items:center;justify-content:space-between;padding:0 10px;margin-bottom:6px}
+.vlx-r2 button{min-width:44px;height:44px;border:0;border-radius:22px;background:color-mix(in srgb,var(--fg) 8%,transparent);color:var(--fg);font-size:18px;font-weight:700;padding:0 14px}
+.vlx-r3{padding:0 6px 6px}
+.vlx-r3 input[type=range]{width:100%;height:32px;margin:0;accent-color:#2f6fdc}
+.vlx-t{display:flex;justify-content:space-between;font-size:15px;opacity:.75;font-variant-numeric:tabular-nums}
+.vctl .vlgrab,.vctl .vlgrab:active{background:transparent!important;box-shadow:none!important;border:0!important;min-height:0}
+.vlx-r1 .vpl{background:color-mix(in srgb,#2f6fdc 14%,transparent)!important;color:#2f6fdc!important;box-shadow:none!important;border:0!important}
+.vlx-r1 .vpl svg{width:34px;height:34px}
+.vlx .vl-skip{background:transparent!important;box-shadow:none!important;border:0!important;width:56px!important;height:56px!important;flex:0 0 56px!important}
+.vlx .vl-skip svg{width:40px;height:40px}
