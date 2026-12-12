@@ -255,3 +255,5 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v282: vlesson progress bar is a draggable slider (vlScrubInit, pointer events, vlProgress force flag, window.vlScrub); sentence-mode translate/Tekrar buttons restyled (#v .vsb).
 
 - v283: lxFixSplitWords(x) (importer.js) merges caption words split across cues when the joined word is known (D.words or in-lesson); runs on vlessonScreen open, x.fixW=2. Progress thumb/fill driven by --p; drag shows .vprog-tip overlay (n / total · time · sentence).
+
+- v284: sentence mode: pen underline (.vpen, rAF vlPenStart), swipe to turn sentences (touch handlers, IIFE at end of library.js), new (blue) words as chips under sentence (.vsnew), progress scrub has fine mode (drag finger down = slower) + tip hint.

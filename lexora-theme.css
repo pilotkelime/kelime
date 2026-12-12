@@ -2263,3 +2263,18 @@ body.study-match-mode #p .mcap{overflow-wrap:normal;word-break:normal;hyphens:no
 .vprog-tip{position:fixed;left:50%;top:78px;transform:translateX(-50%) scale(.96);z-index:60;max-width:88vw;padding:10px 16px;border-radius:16px;background:#0b1f3af2;color:#fff;font-size:16px;text-align:center;box-shadow:0 8px 24px #0006;opacity:0;pointer-events:none;transition:opacity .12s}
 .vprog-tip.on{opacity:1;transform:translateX(-50%) scale(1)}
 .vprog-tip b{font-size:20px}.vprog-tip small{display:block;margin-top:4px;font-size:13px;opacity:.8;font-weight:400}
+
+/* kalem çizgisi */
+#v .vpen{height:5px;margin:8px 4px 0;border-radius:3px;background:#8882;overflow:hidden}
+#v .vpen i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#f5c542,#7bb86f 55%,#4a86c5)}
+#vsent{will-change:transform}
+.lvc.lnew{background:#2f6fd6;color:#fff;font-size:11px;font-weight:800;min-width:44px;height:30px;display:inline-grid;place-items:center;border-radius:15px;padding:0 8px}
+.vsnew{margin-bottom:6px}
+#v .vprog{height:44px}
+#v .vprog::after{width:26px;height:26px;margin-left:-13px}
+.vprog-tip em{display:block;margin-top:6px;font-size:12px;font-style:normal;color:#9fd2ff}
+#v .vsnew{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px;border:0}
+#v .vsnew .vswr{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 6px 0 14px;border-radius:22px;border:1.5px solid #2f6fd6;background:#2f6fd61a;width:auto}
+#v .vsnew .vswr .lvc,#v .vsnew .vswr small{display:none}
+#v .vsnew .vswr b{font-size:16px;color:#2f6fd6}
+#v .vsnew .vswr .vsay{min-width:36px;min-height:36px;width:36px;height:36px;padding:0;border-radius:50%}
