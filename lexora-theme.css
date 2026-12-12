@@ -2351,3 +2351,10 @@ body.vl-controls-collapsed .vctl .vlgrab{display:none}
 
 /* v302: bar order = speed, -5s, play, +5s, translate */
 body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl .vlctl-left{grid-template-columns:1.1fr 1fr 1.2fr 1fr 1.1fr}
+
+/* v304: audio-only lesson card — side buttons in two columns so none is clipped; bigger expanded labels */
+body.vl-audio .vlplayer .vside{display:grid!important;grid-template-rows:repeat(2,44px);grid-auto-flow:column;gap:6px;right:8px;top:50%;transform:translateY(-50%)}
+body.vl-audio .vlplayer .vside button{width:44px!important;height:44px!important}
+body.vl-audio .lq-aud{padding-right:112px!important}
+.vlx-t span:nth-child(2){font-weight:700;opacity:1;text-align:center;flex:1}
+.vlx-t{font-size:14px}

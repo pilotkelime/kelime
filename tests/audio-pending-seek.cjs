@@ -1,0 +1,10 @@
+// Seeks made before the audio element has metadata must not be lost (slider/labels stay in sync).
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});const p=await (await b.newContext({serviceWorkers:'block'})).newPage();const er=[];p.on('pageerror',e=>{if(!/textContent|YT|ytApi/.test(e.message))er.push(e.message)});
+await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&typeof D!=='undefined'&&window.lqAudioPlayer);
+const r=await p.evaluate(async()=>{const sr=8000,n=sr*20,buf=new ArrayBuffer(44+n),v=new DataView(buf);const w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);new Uint8Array(buf,44).fill(128);
+ const url=URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));const d=document.createElement('div');d.id='bx';document.body.append(d);
+ const x={id:'q',n:'T',au:url,cues:[{a:0,b:5,t:'a'}]};const P=lqAudioPlayer('bx',x,{});P.seekTo(7);const early=P.getCurrentTime();
+ await new Promise(r=>P.audio.addEventListener('loadedmetadata',r,{once:true}));await new Promise(r=>setTimeout(r,300));
+ const after=P.getCurrentTime();const raw=P.audio.currentTime;P.seekTo(12);const direct=P.audio.currentTime;window.lxAuHas=()=>Promise.resolve(false);const x2={id:'q2',n:'T',au:'https://x/__audio/zz.mp3',auLocal:1,cues:[{a:0,b:5,t:'a'}]};const P2=lqAudioPlayer('bx',x2,{});await new Promise(r=>setTimeout(r,100));P2.seekTo(9);const noSrc=P2.getCurrentTime();return{early,after,raw,direct,noSrc}});
+console.log(JSON.stringify(r),er);assert(r.early===7&&Math.abs(r.after-7)<.3&&Math.abs(r.raw-7)<.3&&Math.abs(r.direct-12)<.3&&r.noSrc===9,JSON.stringify(r));console.log('OK');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
