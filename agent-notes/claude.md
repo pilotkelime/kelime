@@ -286,3 +286,8 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v302: bottom bar order is now speed, -5s, play (center), +5s, translate (matches the user's request; side stack over the video already had speed first).
 - v303: reverted the side stack over the video to play on top, speed below (as before); only the bottom bar uses speed-first order.
 - v304: expanded player sheet: slider/elapsed/remaining labels are now driven by vlSheetTick() before the seek-ready gate (they no longer freeze at 0:00 for up to 4 s after a seek; target time shown optimistically), failed seeks are retried once, centre label = remaining time at current speed + sentence n/N (vlRemLabel); lqAudioPlayer keeps a pending seek until metadata (pend); audio-only card shows the side buttons in two columns so none is clipped. Tests: audio-pending-seek.cjs.
+
+## v305
+- Bug: body.vl-audio class lingered after an audio lesson, so YouTube lessons got the 132px card + 2x2 side grid. vlessonScreen now removes it for non-audio lessons before ytApi().
+- Seek slider (#vlseek) restyled (custom track/thumb, --p var set in vlSheetTick/vlSeekInput) so the thumb sits flush at 0:00.
+- Test: tests/audio-class-reset.cjs.

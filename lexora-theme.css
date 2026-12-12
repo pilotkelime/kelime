@@ -2358,3 +2358,11 @@ body.vl-audio .vlplayer .vside button{width:44px!important;height:44px!important
 body.vl-audio .lq-aud{padding-right:112px!important}
 .vlx-t span:nth-child(2){font-weight:700;opacity:1;text-align:center;flex:1}
 .vlx-t{font-size:14px}
+
+/* v305: deterministic slider (thumb flush at 0) */
+.vlx-r3 input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;accent-color:auto;--p:0;--th:22px;height:32px;margin:0;width:100%;cursor:pointer}
+.vlx-r3 input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#2f6fdc 0,#2f6fdc calc(var(--th)/2 + (100% - var(--th))*var(--p)/100),rgba(255,255,255,.22) 0)}
+.vlx-r3 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:var(--th);height:var(--th);margin-top:-8px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.vlx-r3 input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:rgba(255,255,255,.22)}
+.vlx-r3 input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:#2f6fdc}
+.vlx-r3 input[type=range]::-moz-range-thumb{width:var(--th);height:var(--th);border-radius:50%;background:#fff;border:0}
