@@ -251,3 +251,5 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v280: route persisted in localStorage lexora-route (tab/libView/course/lesson id/scrollY) and restored at boot (lxRouteLoad); version chip #lxVer in header.
 
 - v281: option states were hidden by #v .opt specificity; added #v .opt.on/.ok/.bad rules (+✓/✗), kart-test ans() marks buttons, learn auto-advance 1100ms.
+
+- v282: vlesson progress bar is a draggable slider (vlScrubInit, pointer events, vlProgress force flag, window.vlScrub); sentence-mode translate/Tekrar buttons restyled (#v .vsb).

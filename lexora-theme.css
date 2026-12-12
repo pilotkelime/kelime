@@ -2237,3 +2237,20 @@ body.study-match-mode #p .mcap{overflow-wrap:normal;word-break:normal;hyphens:no
 #v .opt.ok{background:#30a46c26;border-color:#30a46c;border-width:2px;box-shadow:0 0 0 3px #30a46c33;font-weight:800}
 #v .opt.bad{background:#e5484d26;border-color:#e5484d;border-width:2px;box-shadow:0 0 0 3px #e5484d33;font-weight:800}
 #v .opt.ok::after{content:" ✓";color:#30a46c}#v .opt.bad::after{content:" ✗";color:#e5484d}
+
+/* ilerleme çubuğu: sürüklenebilir */
+#v .vprog{height:30px;overflow:visible;background:none;border-radius:0;touch-action:none;cursor:pointer;position:relative;display:block}
+#v .vprog::before{content:"";position:absolute;left:0;right:0;top:50%;height:12px;margin-top:-6px;border-radius:6px;background:#8883}
+#v .vprog i{position:absolute;left:0;top:50%;height:12px;margin-top:-6px;bottom:auto;right:auto;width:0;border-radius:6px;opacity:.9;transition:width .35s}
+#v .vprog.drag i{transition:none}
+#v .vprog::after{content:"";position:absolute;top:50%;left:var(--p,0%);width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#fff;border:3px solid #30a46c;box-shadow:0 2px 6px #0003;transition:left .35s}
+#v .vprog.drag::after{transition:none;transform:scale(1.2)}
+#v .vprog-count,#v #vprog-count{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;pointer-events:none;font-size:10px}
+/* cümle modu düğmeleri */
+#v .vsb{display:flex;gap:10px;align-items:center;margin:16px 0 8px}
+#v .vsb button{width:48px;min-width:48px;height:48px;padding:0;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--ac) 28%,var(--line));background:color-mix(in srgb,var(--card) 80%,var(--ac) 6%);color:var(--fg);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 8px #0b1f3a0d}
+#v .vsb button svg{width:22px;height:22px;display:block}
+#v .vsb button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+#v .vsb .vl-repeat{width:auto;min-width:96px;padding:0 16px;gap:8px;font-size:15px;font-weight:700}
+#v .vsb .vl-repeat .vl-repeat-label{font-size:15px}
+#v .vnav button{font-size:15px;font-weight:700}
