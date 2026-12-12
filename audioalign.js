@@ -54,15 +54,35 @@ window.lxAlignWords=function(cues,asr,dur){const W=asr.map(w=>({n:nrm(w.t),s:w.s
  let i=0;while(i<n){if(T[i]!=null){i++;continue}let j=i;while(j<n&&T[j]==null)j++;const a=i>0?T[i-1]:Math.max(0,W[0].s-.1),z=j<n?T[j]:end;let tot=0;for(let q=i-1<0?0:i-1;q<j;q++)tot+=len[q];let acc=i>0?len[i-1]:0;for(let q=i;q<j;q++){T[q]=a+(z-a)*(acc/Math.max(1,tot));acc+=len[q]}i=j}
  if(T[0]>W[0].s)T[0]=Math.max(0,W[0].s-.1);
  return{T,end,matched:ok}};
-window.lxAlignWhisper=async function(x,say){say=say||(()=>{});if(!x||!x.auLocal||!(x.cues||[]).length)throw new Error('Önce bu cihazda saklı bir ses ekle.');const blob=await lxAuBlob(x.au);if(!blob)throw new Error('Ses dosyası bulunamadı.');
+async function wspRun(x,say){say=say||(()=>{});if(!x||!x.auLocal||!(x.cues||[]).length)throw new Error('Önce bu cihazda saklı bir ses ekle.');const blob=await lxAuBlob(x.au);if(!blob)throw new Error('Ses dosyası bulunamadı.');
  say('Ses hazırlanıyor…');const data=await pcm(blob);const dur=data.length/16000;if(dur>3600)throw new Error('Ses çok uzun.');
- say('Whisper yükleniyor (ilk seferde ~75 MB iner)…');let T;try{T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3')}catch(e){throw new Error('Whisper kütüphanesi yüklenemedi: internet bağlantısını kontrol et.')}
- let pipe;try{pipe=await T.pipeline('automatic-speech-recognition','Xenova/whisper-base',{progress_callback:p=>{if(p&&p.status==='progress'&&p.total)say('Model iniyor %'+Math.round(p.progress||0))}})}catch(e){throw new Error('Whisper modeli yüklenemedi: '+(e&&e.message||e))}
+ say('Whisper yükleniyor…');let pipe;
+ try{if(!window.lxWspPipe)window.lxWspPipe=(async()=>{let T;try{T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3')}catch(e){throw new Error('Whisper kütüphanesi yüklenemedi: internet bağlantısını kontrol et.')}
+  try{if(T.env&&T.env.backends&&T.env.backends.onnx&&T.env.backends.onnx.wasm)T.env.backends.onnx.wasm.proxy=true}catch(e){}
+  try{const p=await T.pipeline('automatic-speech-recognition','Xenova/whisper-base',{progress_callback:q=>{if(q&&q.status==='progress'&&q.total&&window.lxWspSay)window.lxWspSay('Model iniyor %'+Math.round(q.progress||0))}});try{localStorage.setItem('lexora-wsp-ready','1')}catch(e){}return p}catch(e){throw new Error('Whisper modeli yüklenemedi: '+(e&&e.message||e))}})();
+  window.lxWspSay=say;pipe=await window.lxWspPipe}catch(e){window.lxWspPipe=null;throw e}
  say('Dinleniyor, kelimeler zamanlanıyor… (uzun sürebilir)');const lang={en:'english',de:'german',ru:'russian'}[x.l]||'english';
  const out=await pipe(data,{return_timestamps:'word',chunk_length_s:30,stride_length_s:5,language:lang,task:'transcribe'});
  const asr=(out.chunks||[]).map(c=>({t:c.text,s:c.timestamp[0],e:c.timestamp[1]==null?c.timestamp[0]+.3:c.timestamp[1]})).filter(w=>w.s!=null);
  const r=lxAlignWords(x.cues,asr,dur);if(!r)throw new Error('Whisper çıktısı ders metniyle eşleşmedi (ses başka bir metni okuyor olabilir).');
- const n=x.cues.length;x.cues.forEach((q,i)=>{q.a=+r.T[i].toFixed(2);q.b=+(i<n-1?r.T[i+1]:r.end).toFixed(2)});x.cueEst=Math.round(dur);x.cueAl=3;x.dur=Math.round(dur);x.mt=Date.now();save();return true};
+ const n=x.cues.length;x.cues.forEach((q,i)=>{q.a=+r.T[i].toFixed(2);q.b=+(i<n-1?r.T[i+1]:r.end).toFixed(2)});x.cueEst=Math.round(dur);x.cueAl=3;x.dur=Math.round(dur);x.mt=Date.now();save();return true}
+window.lxAlignWhisper=async function(x,say){if(window.lxWspBusy)throw new Error('Başka bir ders hizalanıyor; bitince sıra bu derse gelir.');window.lxWspBusy=1;let wl=null;try{try{wl=await navigator.wakeLock.request('screen')}catch(e){}return await wspRun(x,say)}finally{window.lxWspBusy=0;try{wl&&wl.release()}catch(e){}}};
+// Otomatik arka plan sırası: ses cihazda + cümle zamanları Whisper'dan değilse sırayla hizalar.
+function alPill(m,ms){let p=document.getElementById('alpill');if(!m){if(p)p.remove();return}if(!p){p=document.createElement('div');p.id='alpill';p.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(max(2px,env(safe-area-inset-top)) + 30px);z-index:99998;background:#0b1f3ae6;color:#fff;border-radius:12px;padding:4px 12px;font-size:12px;pointer-events:none;max-width:90vw;text-align:center';document.body.append(p)}p.textContent=m;if(ms){clearTimeout(p._t);p._t=setTimeout(()=>{if(p.parentNode)p.remove()},ms)}}
+function wspPending(t){return !!(t&&t.auLocal&&(t.cues||[]).length&&t.cueAl!==3&&Date.now()-(t.alW||0)>864e5)}
+function wspNetOk(){if(localStorage.getItem('lexora-wsp-ready'))return true;const c=navigator.connection;return !(c&&(c.saveData||c.type==='cellular'))}
+let alRun=0;
+window.lxAutoAlign=async function(x){try{if(alRun||window.lxWspBusy)return;if(!wspNetOk())return;const q=x?[x]:[];if(!x&&typeof D!=='undefined'&&D.texts){for(const t of D.texts){if(q.length>=3)break;if(wspPending(t))q.push(t)}}if(!q.length)return;alRun=1;
+ for(const t of q){if(!wspPending(t))continue;const nm=(t.t||'Ders').slice(0,22);
+  try{
+   if(!t.cueAl&&window.lxAlign)await lxAlign(t);
+   const ok=await lxAlignWhisper(t,m=>alPill('🧠 '+nm+': '+m));
+   alPill('✅ '+nm+': cümle zamanları hazır',3500);try{if(tab==='vlesson'&&D.texts[cur]===t)draw()}catch(e){}
+  }catch(e){t.alW=Date.now();t.alWerr=String(e&&e.message||e).slice(0,160);try{save()}catch(_){}alPill('⚠️ '+nm+': '+t.alWerr,7000)}
+ }}finally{alRun=0}};
+// Açılışta ve ders açılınca otomatik başlat (kullanıcının bir şey yapması gerekmez).
+setTimeout(()=>{try{lxAutoAlign()}catch(e){}},15000);
+
 window.lxAlignBest=async function(x){try{if(aiCfg().key&&await lxAlignGemini(x))return true}catch(e){}return window.lxAlign(x)};
 window.lxAuRealign=async function(mode){const x=D.texts[cur];if(!x)return;try{toast(mode==='gem'?'Gemini dinliyor, cümle zamanları çıkarılıyor…':mode==='wsp'?'Whisper başlıyor…':'Ses analiz ediliyor…');let ok=false,gwhy='';if(mode==='wsp'){const pill=document.createElement('div');pill.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:max(2px,env(safe-area-inset-top));z-index:99999;background:#0b1f3ae6;color:#fff;border-radius:12px;padding:4px 12px;font-size:12px;pointer-events:none;max-width:90vw';document.body.append(pill);try{ok=await lxAlignWhisper(x,m=>pill.textContent='🧠 '+m)}finally{pill.remove()}}else if(mode==='gem'){try{ok=await lxAlignGemini(x)}catch(e){gwhy=String(e&&e.message||e);ok=await lxAlign(x);if(ok)toast('Gemini olmadı ('+gwhy+'); ses analiziyle hizalandı.')}}else ok=await lxAlign(x);if(!ok)throw new Error((gwhy?gwhy+' · ':'')+(window.lxAlignWhy||'Hizalama yapılamadı.'));const m=document.getElementById('sh2');if(m)m.remove();toast('✅ Cümle zamanları güncellendi');if(tab==='vlesson')draw()}catch(e){const t=document.createElement('div');t.className='toast';t.textContent='⚠️ '+(e&&e.message||e);document.body.append(t);setTimeout(()=>t.remove(),8000)}};
 
@@ -76,5 +96,5 @@ window.lxAlign=async function(x){window.lxAlignWhy='';try{if(!x||!(x.cues||[]).l
  const a=Math.max(0,r.start-.1),z=Math.min(an.dur,r.end+.2),B=[a,...r.b,z];x.cues.forEach((q,i)=>{q.a=+B[i].toFixed(2);q.b=+B[i+1].toFixed(2)});
  x.cueEst=Math.round(an.dur);x.cueAl=1;x.dur=Math.round(an.dur);x.mt=Date.now();save();try{if(tab==='vlesson'&&D.texts[cur]===x)draw()}catch(e){}return true}catch(e){window.lxAlignWhy=String(e&&e.message||e);return false}};
 // Açılışta: sesi cihazda olup zamanları hâlâ tahmini olan dersler (en çok 2) hizalanır.
-setTimeout(async()=>{try{if(!window.D||!D.texts)return;let n=0;for(const t of D.texts){if(n>=2)break;if(t&&t.auLocal&&t.cueEst&&!t.cueAl&&Date.now()-(t.alTry||0)>6048e5){t.alTry=Date.now();n++;await lxAlign(t)}}if(n)save()}catch(e){}},15000);
+setTimeout(async()=>{try{if(typeof D==='undefined'||!D.texts)return;let n=0;for(const t of D.texts){if(n>=2)break;if(t&&t.auLocal&&t.cueEst&&!t.cueAl&&Date.now()-(t.alTry||0)>6048e5){t.alTry=Date.now();n++;await lxAlign(t)}}if(n)save()}catch(e){}},15000);
 })();
