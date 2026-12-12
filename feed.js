@@ -21,6 +21,7 @@ async function ytLoad(l){if(Y[l]!==undefined)return;Y[l]=null;try{Y[l]=(await jf
 async function voaLoad(l){ytLoad(l);if(V[l]!==undefined||!FILES[l])return;V[l]=null;try{V[l]=(await jf(FILES[l])).filter(x=>x&&x.text&&x.text.length>=120).slice(0,15)}catch(x){}
  if(l==='en'){try{B[l]=(await jf('bbc.json')).filter(x=>x&&x.title&&x.link).slice(0,20)}catch(x){}}if(tab==='lib'&&libView==='feed')draw()}
 const IMGQ={},FC={};
+async function wpThumb(l,k){try{const r=await fetch('https://'+WK[l]+'.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(String(k).replace(/ /g,'_')));if(!r.ok)return'';const j=await r.json();return j.thumbnail&&j.thumbnail.source||''}catch(e){return''}}
 async function imgFill(l){if(IMGQ[l]||!F[l])return;IMGQ[l]=1;const d=F[l],w=WK[l],jobs=[];
  if(d.tfa&&!d.tfa.img)jobs.push([d.tfa,d.tfa.key]);(d.read||[]).forEach(a=>{if(!a.img)jobs.push([a,a.key])});(d.news||[]).forEach(n=>{const k=n.links[0];if(k&&!k.img)jobs.push([k,k.t])});(d.otd||[]).forEach(o=>{const p=o.pages[0];if(p&&!o.img)jobs.push([o,p.key])});
  let ch=0;for(const[o,k]of jobs.slice(0,24)){try{const r=await fetch('https://'+w+'.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(String(k).replace(/ /g,'_')));if(!r.ok)continue;const j=await r.json(),u=j.thumbnail&&j.thumbnail.source;if(u){o.img=u;ch++}}catch(e){}}
@@ -39,7 +40,7 @@ function course(l,n){n=n||'Güncel (Wikipedia)';let c=D.courses.find(c=>c.l===l&
 function addLesson(l,name,text,key,ex){const w=WK[l],url=ex&&ex.url||(key?'https://'+w+'.wikipedia.org/wiki/'+encodeURIComponent(key):'https://'+w+'.wikipedia.org/'),cid=course(l,ex&&ex.course);
  const parts=typeof splitLong==='function'&&!(ex&&ex.au)?splitLong(name,text):[{n:name,t:text}];const added=[];
  for(const x of parts){const t={id:uid('t'),l,c:cid,n:x.n,t:x.t,src:'web',wu:url,coverUrl:ex&&ex.img||''};if(ex&&ex.au&&parts.length===1){t.au=ex.au;if(window.lxEstCues)lxEstCues(t)}D.texts.push(t);added.push(t)}
- D.feedSeen=(D.feedSeen||[]).concat(['k:'+l+':'+(key||name)]).slice(-400);save();if(ex&&ex.au&&window.lxAudioSave)lxAudioSave(ex.au);try{queueLessonCovers(added);queueLessonTranslations(added)}catch(x){}return added}
+ D.feedSeen=(D.feedSeen||[]).concat(['k:'+l+':'+(key||name)]).slice(-400);save();if(ex&&ex.au&&window.lxAudioSave)lxAudioSave(ex.au);try{queueLessonCovers(added);queueLessonTranslations(added)}catch(x){}added.forEach(t=>{if(t.au&&window.lxAuImportQ)lxAuImportQ(t)});return added}
 const seen=(l,key)=>(D.feedSeen||[]).includes('k:'+l+':'+key);
 const G={};
 async function feedGet(kind,i){const l=lang(),d=F[l],ck=l+'|'+kind+i+'|'+((V[l]||[])[i]||{}).link;if(G[ck])return G[ck];let name,text,key,ex;
@@ -51,6 +52,7 @@ async function feedGet(kind,i){const l=lang(),d=F[l],ck=l+'|'+kind+i+'|'+((V[l]|
   else{const a=kind==='r'?d.read[i]:kind==='t'?d.tfa:null,o=kind==='o'?d.otd[i]:null;
    if(o){name=o.title.slice(0,80);key=o.pages[0]&&o.pages[0].key||name;text=o.title+(o.pages[0]?'\n\n'+await fullText(l,o.pages[0].key):'');ex={img:o.img||''}}
    else{name=a.title;key=a.key;text=await fullText(l,a.key);if(text.length<200)text=a.x;ex={img:a.img||''}}}}
+ if(ex&&!ex.img&&'nrto'.includes(kind)&&key)ex.img=await wpThumb(l,key);
  if(!text||text.length<60)throw new Error('Metin çok kısa');
  return G[ck]={name,text,key,ex}}
 async function ytAdd(l,g){const id=g.ex.id,mark=()=>{D.feedSeen=(D.feedSeen||[]).concat(['k:'+l+':'+g.key]).slice(-400)};

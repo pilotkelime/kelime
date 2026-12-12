@@ -28,7 +28,7 @@ function lmeta(t,s){const lv=typeof lqLevelName==='function'&&t.lvl?lqLevelName(
 function grad(i){return`linear-gradient(135deg,hsl(${i*67+200} 55% 30%),hsl(${i*67+240} 55% 42%))`}
 
 const ytId=t=>{const m=(t&&t.yt||'').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:''};
-function thumbOf(t){if(t.cover)return t.cover;const y=ytId(t);return y?`https://i.ytimg.com/vi/${y}/mqdefault.jpg`:''}
+function thumbOf(t){if(t.cover)return t.cover;if(/^https:/.test(t.coverUrl||''))return t.coverUrl;const y=ytId(t);return y?`https://i.ytimg.com/vi/${y}/mqdefault.jpg`:''}
 function coverOf(c){if(c.cover)return c.cover;for(const[t]of lessonsOf(c.id)){const u=thumbOf(t);if(u)return u}return''}
 function lcard(t,i){const s=lessonStats(t),cv=thumbOf(t);return`<button class="lcard" onclick="openL(${i})"><div class="lcv" style="background:${grad(i)}">${cv?`<img data-img="${esc(cv)}" alt="">`:`<span>${FLAG[t.l]}</span>`}${t.yt?'<i class="vbadge">🎬</i>':t.au?'<i class="vbadge">🎧</i>':''}${t.done?'<i class="dbadge">✓</i>':''}${lnum(s)}</div><b>${esc(t.n||t.t.slice(0,40))}</b><small>${lmeta(t,s)}</small></button>`}
 

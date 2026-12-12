@@ -231,3 +231,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v273 (Claude)
 - Audio is now fetched from Drive lazily: sync only uploads a-<file>; lxAuEnsure(x) (audiocache.js) downloads via sync.js lxDriveAudio when the user presses play (lqAudioPlayer playVideo / playlist ttsPlayChunk) if the device lacks the file.
+
+## v274 (Claude)
+- Source audio (VOA etc., CORS *) is downloaded on add (lxAuImport/lxAuImportQ) into the local __audio store and becomes auLocal, so sync uploads it to Drive and other devices pull it on play. Existing web lessons are migrated in the background (4 per start). YouTube audio is not downloaded (YouTube player).
+- Covers: thumbOf falls back to https coverUrl; backfillCovers("web") quietly fills missing covers of web lessons; Wikipedia items fetch a summary thumbnail at add time.
