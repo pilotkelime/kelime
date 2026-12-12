@@ -7,7 +7,7 @@ export const SOURCES=[
   'https://learningenglish.voanews.com/api/ztmp_l-vomx-tpek-__','https://learningenglish.voanews.com/api/zyk-il-vomx-tpetpqqm',
   'https://learningenglish.voanews.com/api/zkm-qem$-o','https://learningenglish.voanews.com/api/']}];
 const dec=s=>String(s||'').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;|&#0?39;/g,"'").replace(/&nbsp;/g,' ').replace(/&amp;/g,'&');
-const txt=h=>dec(String(h||'').replace(/<[^>]+>/g,' ')).replace(/\s+/g,' ').trim();
+const txt=h=>dec(String(h||'').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/<[^>]+>/g,' ')).replace(/\s+/g,' ').trim();
 const tag=(x,t)=>{const m=x.match(new RegExp('<'+t+'[^>]*>([\\s\\S]*?)</'+t+'>','i'));return m?m[1]:''};
 export function parseRss(xml){const out=[];for(const m of String(xml).matchAll(/<item>([\s\S]*?)<\/item>/gi)){const x=m[1];const link=txt(tag(x,'link'))||txt(tag(x,'guid'));if(!/^https:\/\//.test(link))continue;
  const enc=(x.match(/<enclosure[^>]+url="([^"]+)"[^>]*type="([^"]+)"/i)||[]);out.push({title:txt(tag(x,'title')),desc:txt(tag(x,'description')),link,date:txt(tag(x,'pubDate')),img:enc[2]&&enc[2].startsWith('image')?enc[1]:'',au:enc[2]&&enc[2].startsWith('audio')?enc[1]:'',cat:txt(tag(x,'category'))})}return out}

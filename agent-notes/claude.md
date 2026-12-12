@@ -187,3 +187,4 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v259 (Claude)
 - fetch-feeds.mjs now also writes feeds/bbc.json (BBC RSS: title+desc+link only; article text is NOT stored in the repo, the app fetches it on-device via weblesson webFetchArticle when the user taps "Dersi çıkar") and feeds/wikinews-de.json (German Wikinews via MediaWiki API, CC BY 2.5, category Kategorie:Veröffentlicht, unverified). feed.js: EN shows VOA + BBC sections, DE shows Wikinews.
+- v260: fixed CDATA titles in RSS parser (BBC titles were empty).
