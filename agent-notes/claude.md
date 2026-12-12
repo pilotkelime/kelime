@@ -194,3 +194,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v262 (Claude)
 - Sentence mode: removed the big "Bildim · Sonraki cümle" button. ▶ (and swipe-forward) now auto-marks blue words known (D.rdAutoKnown, with undo toast) via rdMarkPage; on the last sentence ▶ becomes "Bitir ✓" (sKnown). tests/sentence-mode.cjs added.
+
+## v263 (Claude) — translation pipeline hardening
+- importer.js: `trOk(src,tr)` validator (rejects empty, digits-only, MyMemory quota/error text, same-as-source, absurd length); sentence fallback now uses MyMemory responseData only (NOT toTr(), whose `matches` returned junk like ".104"), then Google gtx endpoint, else left empty so it retries later. AI results are validated per item. One-time cleanup `D.trFixV=2` removes invalid saved trs/cue tr/translations and re-queues those lessons (max 12). library.js `lessonTranslation` hides digits-only values.
