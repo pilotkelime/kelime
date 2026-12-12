@@ -257,3 +257,5 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v283: lxFixSplitWords(x) (importer.js) merges caption words split across cues when the joined word is known (D.words or in-lesson); runs on vlessonScreen open, x.fixW=2. Progress thumb/fill driven by --p; drag shows .vprog-tip overlay (n / total · time · sentence).
 
 - v284: sentence mode: pen underline (.vpen, rAF vlPenStart), swipe to turn sentences (touch handlers, IIFE at end of library.js), new (blue) words as chips under sentence (.vsnew), progress scrub has fine mode (drag finger down = slower) + tip hint.
+
+- v285: reader wordStyle options flow(A, rAF gradient underline per word, .vl-flow/--wp)/sentence(B, underline whole sentence)/underline(C)/marker/off; removed .vpen. Lesson words panel lists blue (new) words with filter chips (lwFilter).

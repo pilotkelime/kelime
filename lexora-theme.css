@@ -2278,3 +2278,12 @@ body.study-match-mode #p .mcap{overflow-wrap:normal;word-break:normal;hyphens:no
 #v .vsnew .vswr .lvc,#v .vsnew .vswr small{display:none}
 #v .vsnew .vswr b{font-size:16px;color:#2f6fd6}
 #v .vsnew .vswr .vsay{min-width:36px;min-height:36px;width:36px;height:36px;padding:0;border-radius:50%}
+
+/* A) akan çizgi */
+[data-vw].vl-flow{background-image:linear-gradient(90deg,var(--c1,#f5c542),var(--c2,#3b82f6));background-repeat:no-repeat;background-position:0 100%;background-size:calc(var(--wp,0)*100%) 4px;padding-bottom:3px;border-radius:2px}
+/* B) cümle çizgisi */
+body[data-reader-prefs-word-style="sentence"] #vsent .vt,body[data-reader-prefs-word-style="sentence"] #vls .vs.on .vt,body[data-reader-prefs-word-style="sentence"] #vpage .vps.on,body[data-reader-prefs-word-style="sentence"] #vcc{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px;text-decoration-color:var(--ac,#0d7e80)}
+.lw-filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+.lw-filters button{min-height:40px;padding:0 12px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:14px}
+.lw-filters button.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,var(--card))}
+.lesson-words-list .lvc.lnew{min-width:48px}
