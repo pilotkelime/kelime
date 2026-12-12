@@ -3,6 +3,7 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
+- v266: ElevenLabs appears in native voice list; secure one-tap fragment imports the existing access code into device-local settings. No credential in repository.
 - v265 draft rebased on v264. Required TTS_LIMIT binding. Live service pending.
 - ElevenLabs prototype (reader audio in `library.js`, client cache in `tts.js`,
   isolated Cloudflare Worker in `elevenlabs-worker/`). Requires the user's
