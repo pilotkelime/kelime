@@ -216,3 +216,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v269 (Claude)
 - More YouTube channels in YT list (aviation, tech, history, books, language learning, DE). Unresolvable handles are skipped.
+
+## v270 (Claude)
+- Güncel: feed cache now versioned (c.v===2) so old image-less caches refresh; imgFill() fetches Wikipedia summary thumbnails for items without image; lesson covers get ex.img for all Wikipedia kinds; cards (VOA) and the preview hero show LingQ-style new/learning/known counters via lessonStats on the full text.
+- Checked reader modes for en/de/ru: identical markup; differences users see come from data (LingQ lessons have audio, cues, translations).

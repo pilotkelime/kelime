@@ -10,7 +10,7 @@ const r=await p.evaluate(async()=>{D.lang='en';save();const long=('Sentence numb
   if(u.includes('w/api.php'))return new Response(JSON.stringify({query:{pages:{1:{extract:long+'\n\n'+long}}}}),{status:200});return new Response('{}',{status:404})};
  tab='lib';libView='feed';draw();await new Promise(r=>setTimeout(r,600));
  const items=document.querySelectorAll('.fdc').length;const before=D.texts.length;
-await feedPreview('r',0);await new Promise(r=>setTimeout(r,500));const pv=!!document.getElementById('fdpv')&&document.querySelectorAll('#fdpv-b p').length>1&&!document.getElementById('fdpv-add').disabled;const stillThere=document.querySelectorAll('.fdc').length;feedClosePv();
+await feedPreview('r',0);await new Promise(r=>setTimeout(r,500));const pv=!!document.querySelector('#fdpv-cv .lnum')&&!!document.getElementById('fdpv')&&document.querySelectorAll('#fdpv-b p').length>1&&!document.getElementById('fdpv-add').disabled;const stillThere=document.querySelectorAll('.fdc').length;feedClosePv();
  await feedLoad('en');await new Promise(r=>setTimeout(r,300));const hasYt=/YouTube/.test(feedView('en'));await feedAdd('y',0);await new Promise(r=>setTimeout(r,300));const ytL=D.texts.find(t=>t.yt==='https://www.youtube.com/watch?v=abcdefghijk');const ytOk=!!(ytL&&ytL.cues.length===2&&ytL.src);await feedAdd('b',0);await new Promise(r=>setTimeout(r,300));const bAu=D.texts.some(t=>t.au==='https://x.test/bbc.mp3');
  const chips=[...document.querySelectorAll('.fdchips button')].map(b=>b.textContent.trim());await feedAdd('r',0);await new Promise(r=>setTimeout(r,400));
  await feedAdd('v',0);await new Promise(r=>setTimeout(r,300));const va=D.texts[D.texts.length-1];

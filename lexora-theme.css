@@ -2224,3 +2224,7 @@ body.study-match-mode #p .mcap{overflow-wrap:normal;word-break:normal;hyphens:no
 .fdpv-add{width:100%;min-height:52px;border-radius:16px;border:0;background:var(--accent,#0f8b8d);color:#fff;font-weight:700;font-size:16px}.fdpv-add:disabled{opacity:.55}
 
 .fdpv-img{width:100%;max-height:170px;object-fit:cover;border-radius:14px;margin:8px 0 0}
+
+.fdimg>.lnum{position:absolute;left:4px;bottom:4px;flex-direction:column;gap:2px;z-index:2}.fdimg>.lnum i{box-shadow:0 1px 3px #0006;font-size:10px;padding:2px 6px;min-width:20px}
+.fdpv-cv{position:relative;height:170px;border-radius:16px;overflow:hidden;margin:8px 0 0;background:linear-gradient(135deg,var(--c),#0006);display:flex;align-items:center;justify-content:center;color:#fff;font-size:44px;font-weight:800;flex:0 0 auto}
+.fdpv-cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.fdpv-cv .lnum{position:absolute;left:10px;bottom:10px;z-index:2}.fdpv-cv .lnum i{box-shadow:0 1px 4px #0007;font-size:13px;padding:4px 9px}
