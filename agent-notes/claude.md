@@ -178,3 +178,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 ## v256 (Claude) — Güncel akış (library > 📰 Güncel)
 - New feed.js: reads Wikipedia's public REST feed (`/api/rest_v1/feed/featured/Y/M/D`, CORS-enabled, EN/DE/RU): news, most-read, featured article, on-this-day. "Derse ekle" fetches the article extract (`w/api.php?prop=extracts&explaintext`) and creates lessons in course "Güncel (Wikipedia)" (src:'web', wu=article URL). Cached per day in localStorage `lexora-feed|lang|date`. Optional `D.feedAuto`: once a day adds up to 3 lessons (tracked in `D.feedSeen`).
 - Not verified against the live Wikipedia API from the sandbox (network allowlist); tests/feed.cjs uses mocked fetch. Other sources (VOA Learning English, etc.) lack CORS: would need a GitHub Actions job writing JSON into the repo.
+
+## v257 (Claude) — VOA Learning English daily feed via GitHub Actions
+- tools/fetch-feeds.mjs + .github/workflows/feeds.yml (cron 04:17 UTC + manual): reads VOA Learning English RSS (public domain), scrapes article text (`class="wsw"` paragraphs, mp3 link if any) and commits feeds/voa.json. Selectors/feed URLs are unverified from the sandbox: check the first Action run log; adjust `articleText`/SOURCES if items come out empty.
+- feed.js: for EN, section "VOA Learning English" from `feeds/voa.json` (missing file is fine); lessons go to course "VOA Learning English" with `au` set when an mp3 exists; auto mode adds up to 2 VOA + others (max 3/day).
