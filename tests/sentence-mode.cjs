@@ -1,0 +1,11 @@
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const p=await (await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'})).newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(1200);
+const r=await p.evaluate(async()=>{D.lang='en';D.words={};D.rdAutoKnown=true;D.courses=[{id:'c1',l:'en',n:'K'}];D.texts=[{id:'t1',l:'en',c:'c1',n:'S',t:'The captain welcomed everyone. Passengers boarded quickly. We landed safely.',si:0}];save();cur=0;mode='sent';tab='lesson';draw();await new Promise(r=>setTimeout(r,300));
+ const noBtn=!document.querySelector('.vfin');const n0=document.querySelectorAll('#txt .w.s0').length;
+ sGo(1);await new Promise(r=>setTimeout(r,300));const known=Object.values(D.words).filter(w=>w.s==2).length,undo=!!document.querySelector('.toast.undo'),si1=D.texts[0].si;
+ sGo(1);await new Promise(r=>setTimeout(r,300));const fin=(document.querySelector('.pgnav .pgdone')||{}).textContent;
+ return{noBtn,n0,known,undo,si1,fin,si2:D.texts[0].si}});
+assert(r.noBtn&&r.known>=3&&r.undo&&r.si1===1&&/Bitir/.test(r.fin)&&r.si2===2,JSON.stringify(r));
+console.log('OK',JSON.stringify(r),er);await b.close()})().catch(e=>{console.error(e);process.exit(1)});

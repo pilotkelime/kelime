@@ -76,8 +76,28 @@ async function aiImage(k){const w=D.words[k],c=aiCfg();if(!c.img)throw new Error
  const n=noteOf(w),m=D.models[n.mid],i=m.flds.indexOf('Resim'),f=[...n.f];if(i>=0)f[i]=names.map(x=>`<img src="${x}">`).join('');w.note={...(w.note||{}),mid:n.mid,f,ord:w.note&&w.note.ord||0};w.imgs=names;w.img=names[0];
  const tg=new Set((w.tags||'').split(/\s+/).filter(Boolean));tg.add('Resim::Kaynak::Gemini');w.tags=[...tg].join(' ');save();return names[0]}
 let lessonCoverJob=Promise.resolve(),lessonCoverNoticeAt=0;
-function queueLessonCovers(lessons){const items=(lessons||[]).filter(x=>x&&!x.cover&&!/(?:youtu\.be\/|v=|shorts\/|embed\/)[\w-]{11}/.test(x.yt||''));if(!items.length||D.autoLessonCover===false)return;const c=aiCfg();if(!c.key||!c.img){if(Date.now()-lessonCoverNoticeAt>30000){lessonCoverNoticeAt=Date.now();toast('Otomatik ders kapağı için Ayarlar → Gemini bölümünde API anahtarı ve resim modeli gerekli.')}return}
- lessonCoverJob=lessonCoverJob.then(async()=>{for(let i=0;i<items.length;i++){const x=items[i];if(!D.texts.includes(x)||x.cover)continue;toast(`🖼 Ders kapağı hazırlanıyor · ${i+1}/${items.length}`);try{await aiLessonCover(x)}catch(e){toast(`Ders eklendi; kapak üretilemedi: ${e.message}`);break}}});return lessonCoverJob}
+function lessonTopicQuery(x){const n=String(x.n||'').replace(/\s*[·|]\s*\d+\s*[–-]\s*\d+\s*$/,'').replace(/[<>"]/g,' ').trim();return n}
+function lessonTopWords(x){const f={};String(x.t||'').toLowerCase().match(/[\p{L}]{6,}/gu)?.forEach(w=>f[w]=(f[w]||0)+1);return Object.entries(f).sort((a,b)=>b[1]-a[1]).slice(0,3).map(z=>z[0])}
+async function wikiThumbFor(l,q){if(!q)return'';const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),10000);try{const r=await fetch(`https://${l}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=6&prop=pageimages&piprop=thumbnail&pithumbsize=900&format=json&origin=*`,{signal:ac.signal,credentials:'omit'});if(!r.ok)return'';const j=await r.json(),pg=Object.values((j.query||{}).pages||{}).filter(p=>p.thumbnail&&p.thumbnail.source&&!/\.svg/i.test(p.thumbnail.source)).sort((a,b)=>a.index-b.index);return pg.length?pg[0].thumbnail.source:''}catch(e){return''}finally{clearTimeout(tm)}}
+async function coverBlobFrom(u){const fs=[u=>u,u=>'https://corsproxy.io/?url='+encodeURIComponent(u),u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u)];for(const f of fs){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);try{const r=await fetch(f(u),{signal:ac.signal,credentials:'omit'});if(!r.ok)continue;const b=await r.blob();if(!/^image\//.test(b.type)||b.size<3000)continue;return await shrink(b)}catch(e){}finally{clearTimeout(tm)}}return null}
+// Ders konusuna uygun sayfa resmi: önce web sayfasının kendi resmi (og:image), yoksa Wikipedia konu resmi
+async function pageLessonCover(x){const l=['en','de','ru'].includes(x.l)?x.l:'en';let blob=null,src='';
+ if(x.coverUrl){blob=await coverBlobFrom(x.coverUrl);if(blob)src='page'}
+ if(!blob){const qs=[lessonTopicQuery(x),lessonTopWords(x).join(' ')].filter((q,i,ar)=>q&&ar.indexOf(q)===i);for(const q of qs){const u=await wikiThumbFor(l,q);if(u){blob=await coverBlobFrom(u);if(blob){src='wiki';break}}}}
+ if(!blob)return null;const safe=String(x.id||Date.now()).replace(/[^\w-]/g,'_'),name=`lesson_${safe}_${Date.now()}.jpg`;await putImgs([[name,blob]]);if(!D.texts.includes(x))return null;x.cover=name;x.coverSrc=src;x.mt=Date.now();delete x.coverUrl;save();if(tab==='lib'||tab==='course')draw();return name}
+let coverBackfillBusy=false;
+function missingCoverLessons(all){const out=[],old=x=>Date.now()-(x.coverTry||0)>6048e5;
+ if(all)D.texts.forEach(x=>{if(x&&!x.cover&&!x.keys&&!thumbOf(x)&&old(x))out.push(x)});
+ else(D.courses||[]).forEach(c=>{if(c.cover||coverOf(c))return;const f=lessonsOf(c.id).map(z=>z[0]).find(x=>x&&!x.keys&&old(x));if(f)out.push(f)});return out}
+// Mevcut derslerde eksik kapakları tamamlar (sayfa/Wikipedia resmi). all=true: her ders; false: kapağı olmayan kursların ilk dersi
+async function backfillCovers(all,limit){if(coverBackfillBusy)return 0;const items=missingCoverLessons(all).slice(0,limit||999);if(!items.length){if(all)toast('Eksik ders kapağı yok.');return 0}
+ coverBackfillBusy=true;let ok=0;try{for(let i=0;i<items.length;i++){const x=items[i];if(!D.texts.includes(x)||x.cover)continue;if(all||items.length>2)toast(`🖼 Kapaklar aranıyor · ${i+1}/${items.length}`);let n=null;try{n=await pageLessonCover(x)}catch(e){}if(n)ok++;else{x.coverTry=Date.now();save()}}}finally{coverBackfillBusy=false}
+ if(all)toast(ok?`${ok} ders kapağı eklendi`:'Uygun resim bulunamadı');return ok}
+(function(){let tries=0;const t=setInterval(()=>{tries++;if(typeof D!=='undefined'&&D&&Array.isArray(D.texts)&&D.texts.length&&typeof coverOf==='function'){clearInterval(t);setTimeout(()=>{if(D.autoLessonCover!==false)backfillCovers(false,8).catch(()=>{})},3000)}else if(tries>40)clearInterval(t)},1000)})();
+function queueLessonCovers(lessons){const items=(lessons||[]).filter(x=>x&&!x.cover&&!x.keys&&!/(?:youtu\.be\/|v=|shorts\/|embed\/)[\w-]{11}/.test(x.yt||''));if(!items.length||D.autoLessonCover===false)return;
+ lessonCoverJob=lessonCoverJob.then(async()=>{let miss=0;for(let i=0;i<items.length;i++){const x=items[i];if(!D.texts.includes(x)||x.cover)continue;toast(`🖼 Ders kapağı aranıyor · ${i+1}/${items.length}`);try{if(await pageLessonCover(x))continue}catch(e){}
+  const c=aiCfg();if(c.key&&c.img){try{await aiLessonCover(x)}catch(e){toast(`Ders eklendi; kapak üretilemedi: ${e.message}`);break}}else miss++}
+  if(miss&&Date.now()-lessonCoverNoticeAt>30000){lessonCoverNoticeAt=Date.now();toast('Bu ders için uygun sayfa resmi bulunamadı. Ders ekranından kapağı elle seçebilirsin.')}});return lessonCoverJob}
 async function aiLessonCover(x){const c=aiCfg();if(!c.key||!c.img)throw new Error('Gemini resim ayarı tamamlanmamış.');const title=String(x.n||'Dil dersi').replace(/[<>]/g,' ').slice(0,140),excerpt=String(x.t||'').replace(/\s+/g,' ').slice(0,1300),prompt=`Create a polished, memorable landscape cover illustration for a language-learning lesson. Infer the main subject from the lesson title and excerpt. Show one clear, vivid scene that summarizes the lesson's topic and feels like an editorial illustration. Use a 16:9 composition with a strong central focal point and clean details that remain readable as a small thumbnail. No text, letters, numbers, captions, logos, flags, borders, or watermarks.\nLesson title: ${title}\nExcerpt: ${excerpt}`;
  const body=g=>({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:Object.assign({responseModalities:['IMAGE']},g)});let j;try{j=await gemFetch(`models/${c.img}:generateContent`,body({imageConfig:{aspectRatio:'16:9'}}))}catch(e){if(!/imageConfig|aspect.?ratio|unknown name|invalid argument/i.test(e.message))throw e;j=await gemFetch(`models/${c.img}:generateContent`,body({}))}
  const part=((j.candidates||[])[0]?.content?.parts||[]).find(p=>p.inlineData||p.inline_data);if(!part)throw new Error('Gemini görsel döndürmedi.');const d=part.inlineData||part.inline_data,bin=atob(d.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const blob=await shrink(new Blob([u],{type:d.mimeType||d.mime_type||'image/png'})),safe=String(x.id||Date.now()).replace(/[^\w-]/g,'_'),name=`lesson_${safe}_${Date.now()}.jpg`;await putImgs([[name,blob]]);if(!D.texts.includes(x))return null;x.cover=name;x.coverSrc='gemini';x.mt=Date.now();save();if(tab==='lib'||tab==='course')draw();return name}
@@ -95,9 +115,25 @@ async function aiBulk(keys,withImg){const m=$('#bm2');let ok=0,bad=0;for(let i=0
   try{const r=await aiJson(cardPrompt(w.w,w.ex||'',k.slice(0,2)));aiApply(k,r);syncLv(D.words[k]);if(withImg)await aiImage(k);ok++}catch(e){bad++;if(/key|anahtar|API_KEY|permission|quota/i.test(e.message)){m.innerHTML=`<div class="box">Durdu: ${esc(e.message)}</div>`;break}}}
  toast(`✨ ${ok} kart dolduruldu${bad?', '+bad+' hata':''}`);draw()}
 // Ayarlar ekranı
-function settingsScreen(v){const c=aiCfg(),pv=aiProv();v.innerHTML=`<div class="phead"><button onclick="go('lib')" title="Kütüphane">←</button><b>⚙️ Ayarlar</b></div><small class="sub">Uygulama sürümü: ${typeof APPV!='undefined'?APPV:'?'}</small>
-<div class="box"><h3>Görünüm ve çalışma</h3><div class="row"><button onclick="cycleTheme()">◐ Temayı değiştir</button><button onclick="go('rev')">🔁 Tekrar ve deste ayarları</button><button onclick="go('bak')">💾 Yedekleme ve eşitleme</button></div><small class="sub">Ders içindeki ⚙ düğmesinden yazı tipi, okuma modu, çeviri ve dinleme ayarlarını değiştirebilirsin.</small></div>
-<div class="box"><label class="auto"><input type="checkbox" ${D.showAI?'checked':''} onchange="D.showAI=this.checked;save()"> Kelime penceresinde ✨ Claude/Gemini ile hazırla düğmesini göster</label></div>
+function settingsScreen(v){const c=aiCfg(),pv=aiProv();v.innerHTML=`<div class="phead"><button onclick="go('lib')" title="Geri" aria-label="Geri">←</button><b>Ayarlar</b></div>
+<h4 class="lx-sgroup">Genel</h4><div class="lx-setcard">
+ <div class="lx-crow lx-setrow"><span class="lx-crow-ico">${lxIcon('globe')}</span><span class="lx-crow-tx"><b>Öğrenilen dil</b><small>Kütüphane, sözlük ve tekrar bu dile göre çalışır.</small></span><span class="lx-mini-seg">${['en','de','ru'].map(x=>`<button type="button" class="${lang()===x?'on':''}" onclick="setAppLang('${x}')">${x.toUpperCase()}</button>`).join('')}</span></div>
+ <button type="button" class="lx-crow lx-setrow" onclick="openThemeSheet()"><span class="lx-crow-ico">${lxIcon('palette')}</span><span class="lx-crow-tx"><b>Tema ve renk</b><small>Açık, koyu, Gece, Kâğıt, Orman ve vurgu rengi</small></span>${lxIcon('chevron','lx-crow-go')}</button>
+ <div class="lx-crow lx-setrow"><span class="lx-crow-ico">${lxIcon('clock')}</span><span class="lx-crow-tx"><b>Günlük hedef</b><small>Her gün kazanmak istediğin coin</small></span><input class="lx-num" type="number" inputmode="numeric" min="10" step="10" value="${cgoal()}" aria-label="Günlük coin hedefi" onchange="D.cgoal=Math.max(10,Math.round(+this.value)||50);save();toast('Günlük hedef: '+D.cgoal)"></div>
+</div>
+<h4 class="lx-sgroup">Çalışma</h4><div class="lx-setcard">
+ <button type="button" class="lx-crow lx-setrow" onclick="go('rev')"><span class="lx-crow-ico">${lxIcon('cards')}</span><span class="lx-crow-tx"><b>Tekrar ve deste ayarları</b><small>Yeni kart sayısı, aralıklar, FSRS</small></span>${lxIcon('chevron','lx-crow-go')}</button>
+ <label class="lx-crow lx-setrow lx-setswitch"><span class="lx-crow-ico">${lxIcon('edit')}</span><span class="lx-crow-tx"><b>Öğren'de yazma soruları</b><small>Kapalıyken yalnız seçmeli sorular gelir (Quizlet gibi)</small></span><input type="checkbox" role="switch" aria-label="Öğren'de yazma soruları" ${learnType()!=='mc'?'checked':''} onchange="so().learnType=this.checked?'both':'mc';save()"></label>
+ <button type="button" class="lx-crow lx-setrow" onclick="tab='browse';draw()"><span class="lx-crow-ico">${lxIcon('table')}</span><span class="lx-crow-tx"><b>Kart tarayıcısı</b><small>Kartları ara, düzenle, askıya al</small></span>${lxIcon('chevron','lx-crow-go')}</button>
+ <button type="button" class="lx-crow lx-setrow" onclick="tab='astats';draw()"><span class="lx-crow-ico">${lxIcon('clock')}</span><span class="lx-crow-tx"><b>Anki istatistikleri</b><small>Tekrar geçmişi, doğruluk, yoğunluk</small></span>${lxIcon('chevron','lx-crow-go')}</button>
+</div>
+<h4 class="lx-sgroup">Veri</h4><div class="lx-setcard">
+ <button type="button" class="lx-crow lx-setrow" onclick="backfillCovers(true)"><span class="lx-crow-ico">${lxIcon('image')}</span><span class="lx-crow-tx"><b>Eksik ders kapaklarını tamamla</b><small>Kapağı olmayan derslere konuya uygun sayfa resmi arar</small></span>${lxIcon('chevron','lx-crow-go')}</button>
+ <button type="button" class="lx-crow lx-setrow" onclick="go('bak')"><span class="lx-crow-ico">${lxIcon('cloud')}</span><span class="lx-crow-tx"><b>Yedekleme ve eşitleme</b><small>Yedek indir, geri yükle, Drive ile eşitle</small></span>${lxIcon('chevron','lx-crow-go')}</button>
+ <button type="button" class="lx-crow lx-setrow" onclick="tab='export';draw()"><span class="lx-crow-ico">${lxIcon('download')}</span><span class="lx-crow-tx"><b>Anki ile eşitle</b><small>.apkg ile AnkiDroid'e gönder veya oradan al</small></span>${lxIcon('chevron','lx-crow-go')}</button>
+</div>
+<h4 class="lx-sgroup">Yapay zekâ</h4>
+<div class="box"><label class="auto"><input type="checkbox" ${D.showAI?'checked':''} onchange="D.showAI=this.checked;save()"> Kelime penceresinde Claude/Gemini ile hazırla düğmesini göster</label></div>
  <div class="box"><h3>✨ Yapay zekâ</h3><small class="sub">Anlam bulma ve kart doldurma hangisiyle yapılsın? Resim üretme her zaman Gemini ile.</small>
  <div class="sorow"><button class="${pv==='claude'?'on':''}" onclick="aiSetProv('claude')">🤖 Claude</button><button class="${pv==='gemini'?'on':''}" onclick="aiSetProv('gemini')">✨ Gemini</button></div></div>
  <details class="box"><summary>🤖 Claude · API ve model ayarları</summary><small class="sub">Anahtar yalnızca bu telefonda saklanır; yedeğe ve GitHub'a girmez. Claude API kullanımı Claude aboneliğinden ayrı, console.anthropic.com'daki krediyle ödenir.</small>
@@ -116,7 +152,8 @@ function settingsScreen(v){const c=aiCfg(),pv=aiProv();v.innerHTML=`<div class="
  <small class="sub">Anahtarı almak için: aistudio.google.com → Get API key.</small></details>
  <details class="box"><summary>▶ YouTube dersleri · gerçek altyazı</summary><small class="sub">YouTube'un kendi altyazısını almak için bağımsız altyazı servisi anahtarını bir kez kaydet. Anahtar yalnızca bu cihazda saklanır. Servisin ücretsiz kotası olabilir. Başarısız olursa Gemini ayarlıysa döküm denenir.</small>
  <label>Altyazı servisi API anahtarı<input id="ytCapSettingsKey" type="password" autocomplete="off" placeholder="Supadata API anahtarı"></label><button onclick="saveYoutubeCaptionKey('ytCapSettingsKey')">Kaydet · boşsa sil</button><div id="ytCapSettingsStatus"></div><small class="sub">dash.supadata.ai → API key. ${youtubeCaptionKey()?'✅ Anahtar bu cihazda kayıtlı.':'Henüz anahtar kayıtlı değil.'}</small></details>
- <details class="box"><summary>🔊 Gelişmiş · Ses sorunlarını incele</summary><small class="sub">Otomatik okuma sorununu bulmak için. Her düğmeye bas, duyup duymadığını not et.</small><div id="sndt"></div></details>`;sndDiag()}
+ <h4 class="lx-sgroup">Ses ve okuma</h4><small class="sub" style="display:block;margin:0 6px 8px">Ders içindeki dişli düğmesinden yazı tipi, okuma modu, çeviri ve dinleme ayarlarını değiştirebilirsin.</small><details class="box"><summary>🔊 Gelişmiş · Ses sorunlarını incele</summary><small class="sub">Otomatik okuma sorununu bulmak için. Her düğmeye bas, duyup duymadığını not et.</small><div id="sndt"></div></details>
+<h4 class="lx-sgroup">Hakkında</h4><div class="box"><small class="sub">Uygulama sürümü: ${typeof APPV!='undefined'?APPV:'?'}</small></div>`;sndDiag()}
 function aiKeySave(){const c=aiCfg();c.key=$('#aik').value.trim();aiSave(c);$('#aim').textContent=c.key?'✅ Anahtar kaydedildi.':'Anahtar silindi.'}
 async function aiLoadModels(){aiKeySave();const m=$('#aim');m.textContent='Modeller getiriliyor…';try{const r=await aiModels(),c=aiCfg();c.txtList=r.txt;c.imgList=r.img;if(!c.txt||!r.txt.includes(c.txt))c.txt=r.defTxt;if(!c.img||!r.img.includes(c.img))c.img=r.defImg||'';aiSave(c);draw();$('#aim').textContent=`✅ ${r.txt.length} metin, ${r.img.length} resim modeli bulundu.`}catch(e){m.textContent='Hata: '+e.message}}
 function aiModelSave(){const c=aiCfg();c.txt=$('#aitm').value;c.img=$('#aiim').value;aiSave(c);$('#aim').textContent='✅ Model kaydedildi.'}
@@ -142,13 +179,23 @@ function cModelSave(){const c=aiCfg();c.cmodel=$('#cam').value;aiSave(c);$('#cim
 
 // Ücretsiz köprü: kelimeleri Claude/Gemini sohbetinde (abonelikle) hazırlatıp JSON'u yapıştırma
 const prepared=w=>!!(w.hint||(w.note&&w.note.f&&w.note.f.join('').includes('class="hint"'))||(w.note&&/⭐/.test(w.note.f.join(''))));
-function pendingWords(l){return Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s==1&&!w.of&&(w.misq||!prepared(w))&&!w.noprep&&(D.prepAll||w.prep||!w.tr||!(w.ex||w.note)))}
+const prepAllOn=()=>D.prepAll!==false,needsMeaning=w=>!w.tr||!(w.ex||w.note);
+function pendingWords(l){return Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s==1&&!w.of&&(w.misq||!prepared(w))&&!w.noprep&&(w.ptry||0)<2&&(prepAllOn()||w.prep||!w.tr||!(w.ex||w.note)))}
 function batchPrompt(list,l){const one=cardPrompt('WORD','SENTENCE',l).split('Return ONLY a JSON object:')[0].replace(/Target: "WORD" as used in this sentence: "SENTENCE"\./,'Targets: each item below (word + the sentence it was seen in).');
  return one+`Return ONLY a JSON array (no other text). Each element: {"word":"<the target exactly as given>","lemma":"","forms":"","pos":"","cefr":"","yds":true,"freq":3,"category":"","senses":[{"tr":"","en":"","sentence":"","sentence_tr":"","image_prompt":""}],"hint":""}
 ITEMS:
 ${list.map(([k,w],i)=>{const c=(w.seen&&w.seen[0]&&w.seen[0].s)||w.ex;return`${i+1}. ${w.w}${c?` | ${String(c).replace(/<[^>]*>/g,'').slice(0,240)}`:''}`}).join('\n')}`}
-function bridgePanel(){const l=lang(),p=memo('pend'+l+(D.prepAll?1:0),()=>pendingWords(l)),n=Math.min(bsz(),p.length);
- return`<details class="box bp"><summary><span class="bpi">✨</span><span class="bpt"><b>Claude ile hazırla</b><small>${p.length?(D.prepAll?(()=>{const m=p.filter(([k,w])=>!w.tr||!(w.ex||w.note)).length;return (m?m+' anlamsız + ':'')+(p.length-m)+' kelimede 💡 ipucu/⭐ eksik (anlamı var)'})():p.length+' kelimenin anlamı eksik'):'Bekleyen kelime yok'}</small></span>${p.length?`<span class="bpc">${p.length}</span>`:''}</summary>
+function tagsPrompt(list,l){const L=l==='de'?'German':'English';return`You are an expert ${L}-Turkish linguist and YDS/YÖKDİL exam teacher. For each item below (word | its Turkish meaning | sentence) write ONLY the memory-card tags. Do NOT change or repeat the meanings.
+RULES:
+- hint: short Turkish memory tip; for single words a Turkish sound-alike (e.g. "SHED = <b>ŞE</b>yleri <b>D</b>ök", "GASKET ≈ <b>GAZ KESİK</b> → conta"); for compound/affixed words a morpheme split (e.g. "<b>UN + STOP + ABLE</b> → durdurulamaz"); for abbreviations the expansion. Key part in <b></b>. Never leave it empty.
+- freq: 3 = very common (Zipf >= 3.8), 2 = medium (3.0-3.8), 1 = rare (< 3.0). For multi-word phrases use the rarest part minus one level.
+- pos: Noun|Verb|Adjective|Adverb|Phrase|Phrasal verb|Idiom (or 'Noun / Verb'). cefr: A1-C2. yds: true/false. category: short Turkish context label (e.g. "Havacılık", "Günlük", "Hukuki / Tıbbi").
+Return ONLY a JSON array (no other text, no markdown). Each element: {"word":"<exactly as given>","tagsonly":true,"pos":"","cefr":"","yds":true,"freq":3,"category":"","hint":""}
+ITEMS:
+${list.map(([k,w],i)=>`${i+1}. ${w.w} | ${String(w.tr||w.en||'').replace(/<[^>]*>/g,'').slice(0,120)}${w.ex?` | ${String(w.ex).replace(/<[^>]*>/g,'').slice(0,160)}`:''}`).join('\n')}`}
+function promptFor(list,l){const need=list.filter(([k,w])=>needsMeaning(w));return need.length?batchPrompt(need,l):tagsPrompt(list,l)}
+function bridgePanel(){const l=lang(),p=memo('pend'+l+(prepAllOn()?1:0),()=>pendingWords(l)),n=Math.min(bsz(),p.length);
+ return`<details class="box bp"><summary><span class="bpi">✨</span><span class="bpt"><b>Claude ile hazırla</b><small>${p.length?(prepAllOn()?(()=>{const m=p.filter(([k,w])=>!w.tr||!(w.ex||w.note)).length;return (m?m+' anlamsız + ':'')+(p.length-m)+' kelimede 💡 ipucu/⭐ eksik (anlamı var)'})():p.length+' kelimenin anlamı eksik'):'Bekleyen kelime yok'}</small></span>${p.length?`<span class="bpc">${p.length}</span>`:''}</summary>
  <div class="bpb">
  <button class="bpgo" id="bpauto" style="width:100%;margin-bottom:8px" onclick="bridgeAuto()" ${p.length?'':'disabled'}>⚡ Otomatik hazırla (${p.length})</button><small class="bph">Kopyalamadan, tek tıkla. ⚙️ Ayarlar'daki API anahtarını kullanır (Claude: Haiku ile çok ucuz). Ekranı açık tut; ⏹ ile durdurabilirsin.</small>
  <ol class="bsteps"><li><b>Kopyala</b></li><li><b>Claude'a yapıştır</b> ve gönder</li><li>Cevabın <b>tamamını kopyala</b></li><li>Aşağı yapıştır → <b>Uygula</b></li></ol>
@@ -157,10 +204,10 @@ function bridgePanel(){const l=lang(),p=memo('pend'+l+(D.prepAll?1:0),()=>pendin
  ${bsz()>60?'<small class="bph">⚠️ 60 üstünde Claude cevabı bölebilir; "devam" yazıp kalanı da ekleyerek yapıştır.</small>':''}
  <textarea id="bjson" class="bpta" rows="3" placeholder="Claude'un cevabını buraya yapıştır…"></textarea>
  <button class="bpok" onclick="bridgeApply()">📥 Uygula</button><div id="bmsg"></div>
- <label class="bpopt"><input type="checkbox" ${D.prepAll?'checked':''} onchange="D.prepAll=this.checked;save();draw()"><span>Anlamı olan kelimelere de 💡 ipucu ve ⭐ ekle (Anki kart düzeni)</span></label>
+ <label class="bpopt"><input type="checkbox" ${prepAllOn()?'checked':''} onchange="D.prepAll=this.checked;save();draw()"><span>Anlamı olan kelimelere de 💡 ipucu ve ⭐ ekle (Anki kart düzeni)</span></label>
  <small class="bph">Cevap yarıda kesilse de tamamlanan kelimeler alınır, kalanlar sonraki partiye kalır.</small>
  ${(()=>{const sc=memo('sck'+l,()=>senseCheckList(l));return sc.length?`<details class="plist"><summary>🔍 Eksik anlam kontrolü <span>${sc.length}</span></summary><small class="bph" style="display:block;padding:8px 10px">Tek anlamı olan kelimeleri Claude'a kontrol ettir: önemli başka anlamı varsa eklenir (yeni anlam seviye 1 başlar, resmi Gemini listesine düşer). Cevabı yukarıdaki kutuya yapıştırıp <b>Uygula</b>.</small><button class="bpgo" style="margin:0 10px 10px" onclick="senseCheckCopy()">📋 ${Math.min(bsz(),sc.length)} kelimeyi kopyala</button></details>`:''})()}</div></details>`}
-async function bridgeCopy(){const l=lang(),t=batchPrompt(pendingWords(l).slice(0,bsz()),l);try{await navigator.clipboard.writeText(t);toast('Kopyalandı. Claude\'a yapıştır.')}catch(e){$('#bjson').value=t;$('#bjson').select();toast('Kutudaki metni kopyala')}}
+async function bridgeCopy(){const l=lang(),t=promptFor(pendingWords(l).slice(0,bsz()),l);try{await navigator.clipboard.writeText(t);toast('Kopyalandı. Claude\'a yapıştır.')}catch(e){$('#bjson').value=t;$('#bjson').select();toast('Kutudaki metni kopyala')}}
 function bridgeCore(arr,l){let ok=0,addN=0,miss=[];for(const r of arr){const word=String(r.word||r.lemma||'').trim();if(!word)continue;const k=wkey(l,word);if(!D.words[k]){miss.push(word);continue}
   if(r.add){addN+=aiAddSenses(k,r);ok++;continue}
   if(r.tagsonly){if(aiTagsOnly(k,r))ok++;continue}
@@ -181,16 +228,19 @@ async function bridgeAuto(){if(autoBusy){autoStop=true;const b=$('#bpauto');if(b
  if(b)b.textContent='⏹ Durdur';
  try{for(let round=0;round<600&&!autoStop;round++){const p=pendingWords(l);if(!p.length)break;
    if(m)m.innerHTML=`⚡ Hazırlanıyor… <b>${tot}</b> tamam · ${p.length} bekliyor`;
-   let raw;try{raw=await aiRaw(batchPrompt(p.slice(0,AUTOSZ),l)+'\nOutput only the JSON array, no markdown fences.',12000)}catch(e){err=e.message;break}
-   const r=bridgeCore(jsonObjs(raw),l);tot+=r.ok;add+=r.addN;if(!r.ok){if(++bad>=2){err='Cevap işlenemedi (art arda 2 parti).';break}}else bad=0}}
+   const batch=p.slice(0,AUTOSZ),need=batch.filter(([k,w])=>needsMeaning(w)),tg=need.length?[]:batch;
+   let raw;try{raw=await aiRaw(promptFor(batch,l)+'\nOutput only the JSON array, no markdown fences.',12000)}catch(e){err=e.message;break}
+   const objs=jsonObjs(raw);if(tg.length)objs.forEach(o=>o.tagsonly=true);const r=bridgeCore(objs,l);
+   batch.forEach(([k])=>{const w=D.words[k];if(w&&pendingWords(l).some(z=>z[0]===k)){w.ptry=(w.ptry||0)+1}});save();tot+=r.ok;add+=r.addN;if(!r.ok){if(++bad>=2){err='Cevap işlenemedi (art arda 2 parti).';break}}else bad=0}}
  catch(e){err=e.message}
+ if(err)toast('Otomatik hazırlama durdu: '+err);
  autoBusy=false;try{wl&&wl.release()}catch(e){}const left=pendingWords(l).length;
  if(m)m.innerHTML=`${err?'⚠️ Durdu: '+esc(err)+'<br>':''}✅ ${tot} kelime hazırlandı${add?` · ➕ ${add} yeni anlam`:''}. ${left} kelime bekliyor.`;
  if(tot)bigOk(tot,0);setTimeout(draw,2200)}
 const bsz=()=>D.bsz||40;
 // Yarıda kesilmiş/parça parça yapıştırılmış cevaptan tamamlanmış kelime nesnelerini çıkarır
 function jsonObjs(raw){const out=[];let d=0,st=-1,str=false,esc2=false;for(let i=0;i<raw.length;i++){const c=raw[i];if(str){if(esc2)esc2=false;else if(c==='\\')esc2=true;else if(c==='"')str=false;continue}
-  if(c==='"'){if(d>0)str=true;continue}if(c==='{'){if(d===0)st=i;d++}else if(c==='}'){if(d>0){d--;if(d===0&&st>=0){try{const o=JSON.parse(raw.slice(st,i+1));if(o&&(o.word||o.lemma)&&Array.isArray(o.senses))out.push(o)}catch(e){}st=-1}}}}return out}
+  if(c==='"'){if(d>0)str=true;continue}if(c==='{'){if(d===0)st=i;d++}else if(c==='}'){if(d>0){d--;if(d===0&&st>=0){try{const o=JSON.parse(raw.slice(st,i+1));if(o&&(o.word||o.lemma)&&(Array.isArray(o.senses)||o.tagsonly))out.push(o)}catch(e){}st=-1}}}}return out}
 
 // Hazırlanacak listesi: dokununca kart, ✕ ile listeden çıkar
 document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.plr');if(!r)return;const k=r.dataset.k,w=D.words[k];if(!w)return;

@@ -16,6 +16,11 @@ test('proxy rejects missing token and forwards a valid request without exposing 
   assert.equal(upstream,undefined);
   assert.equal((await context.worker.fetch(request('private-token','x'.repeat(1201)),env)).status,400);
   assert.equal(upstream,undefined);
+  assert.equal((await context.worker.fetch(request('private-token'),env)).status,503);
+  env.TTS_LIMIT={limit:async()=>({success:false})};
+  assert.equal((await context.worker.fetch(request('private-token'),env)).status,429);
+  assert.equal(upstream,undefined);
+  env.TTS_LIMIT={limit:async()=>({success:true})};
   const response=await context.worker.fetch(request('private-token'),env);
   assert.equal(response.status,200);
   assert.equal(response.headers.get('Content-Type'),'audio/mpeg');

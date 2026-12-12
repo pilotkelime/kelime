@@ -61,9 +61,7 @@ function sharedIn(){const p=new URLSearchParams(location.search);if(!p.has('text
 
 // Ders paketi (.json): LingQ'dan aktarılan kurslar; YouTube bağlantısı, zaman damgalı cümleler ve Türkçe çevirilerle
 async function importPack(f,prog){busyBox('📄 '+f.name,'Okunuyor…');let P;try{P=JSON.parse(await f.text())}catch(e){busyDone('❌ Yüklenemedi','Dosya okunamadı (JSON değil).',true);return}if(P&&P.kind==='kelime-durum'){const r=importStatus(P);prog(r);draw();busyDone('✅ Yükleme başarılı',r);return}if(!P||P.kind!=='kelime-dersleri'){busyDone('❌ Yüklenemedi','Bu dosya bir ders paketi ya da kelime listesi değil.',true);return}if(!P||P.kind!=='kelime-dersleri'||!Array.isArray(P.courses))throw new Error('Bu dosya bir ders paketi değil');
- let nL=0,first=null;const added=[];for(const C of P.courses){const l=C.l||'en';let c=D.courses.find(x=>x.l===l&&x.n===C.n);if(!c){c={id:uid('c'),l,n:C.n,at:Date.now()};D.courses.push(c)}if(C.cover&&!c.cover)c.cover=C.cover;first=first||c.id;
-  for(const L of C.lessons||[]){if(D.texts.some(t=>t.c===c.id&&t.n===L.n))continue;const hs=Array.isArray(L.sents)&&L.sents.length,o={id:uid('t'),l,c:c.id,n:L.n,t:hs?L.sents.map(z=>z[0]).join('\n'):L.t,yt:L.yt||'',cues:L.cues||null,cover:L.cover||'',src:'lingq'};if(L.done)o.done=true;{const tg=[...(Array.isArray(L.tags)?L.tags:[]),...(L.lvl?[L.lvl]:[]),...(L.by&&!/^Pilot_Ankara$/i.test(L.by)?['👤 '+L.by]:[])];if(tg.length)o.tg=[...new Set(tg)]}if(hs)o.trs=packTrs(o,L.sents);D.texts.push(o);added.push(o);nL++}}
- save();queueLessonCovers(added);prog(nL+' ders eklendi');if(first)openC(first);busyDone('✅ Yükleme başarılı',`${nL} ders eklendi. Kütüphane'de kursun açıldı.`)}
+ const r=importPackData(P);prog(r.nL+' ders eklendi');if(r.first)openC(r.first);busyDone('✅ Yükleme başarılı',`${r.nL} ders eklendi${r.nU?`, ${r.nU} ders güncellendi`:''}${r.nA?` (${r.nA} sesli)`:''}. Kütüphane'de kursun açıldı.`)}
 // Cümle listesi ([metin, çeviri]) -> dersin cümle indeksine göre çeviri haritası
 function packTrs(o,sents){const ss=sentsOf(o),trs={};let pos=0;for(const[t,tr]of sents){const p=pos+Math.max(0,t.search(/\p{L}/u));pos+=t.length+1;if(!tr)continue;const k=ss.findIndex(([a,b])=>p>=a&&p<b);if(k<0)continue;trs[k]=trs[k]?trs[k]+' '+tr:tr}return trs}
 // Dersin videosunu altyazılarıyla aç (YouTube + cümle zamanları)
@@ -116,6 +114,11 @@ async function importYoutubeLesson(){
 
 // Automatic per-sentence & subtitle Turkish translation for added lessons
 const _trActive=new WeakMap();
+// Çeviri geçerli mi? (boş, sadece rakam, sağlayıcı hata/kota mesajı, kaynakla aynı ya da çok uyumsuz uzunluk olmasın)
+window.trOk=function(src,tr){src=String(src||'').trim();tr=String(tr||'').trim();if(!tr)return false;if(/MYMEMORY|QUERY LENGTH|INVALID LANGUAGE|PLEASE SELECT|NO CONTENT|TRANSLATED\.NET/i.test(tr))return false;
+ const sl=(src.match(/\p{L}/gu)||[]).length,tl=(tr.match(/\p{L}/gu)||[]).length;if(sl>=3&&tl<2)return false;if(sl>=12&&(tr.length<src.length*.25||tr.length>src.length*4))return false;if(sl>=25&&tr.toLowerCase()===src.toLowerCase())return false;return true};
+async function sentGtx(line,sl,target){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),9000);try{const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl='+sl+'&tl='+target+'&q='+encodeURIComponent(line),{signal:ac.signal});if(!r.ok)return'';const j=await r.json();return((j&&j[0])||[]).map(p=>p&&p[0]||'').join('').trim()}catch(e){return''}finally{clearTimeout(t)}}
+async function sentMyMemory(line,sl,target){try{const r=await getJ('https://api.mymemory.translated.net/get?q='+encodeURIComponent(line)+'&langpair='+sl+'|'+target);return String(r&&r.responseData&&r.responseData.translatedText||'').trim()}catch(e){return''}}
 async function translateBatchToTr(lines,lang,target='tr'){
   const sl=lang==='ru'?'ru':lang==='de'?'de':'en';
   const clean=lines.map(s=>String(s||'').replace(/\s+/g,' ').trim());
@@ -126,14 +129,14 @@ async function translateBatchToTr(lines,lang,target='tr'){
       const prompt='Translate each '+(languages[sl]||'English')+' sentence/subtitle into natural '+languages[target]+'. Keep the exact same array length and order. Return JSON array of strings only.\n'+JSON.stringify(clean);
       const res=await aiJson(prompt);
       const arr=Array.isArray(res)?res:(res&&Array.isArray(res.translations)?res.translations:null);
-      if(arr&&arr.length===clean.length)return arr.map(x=>String(x||'').trim());
+      if(arr&&arr.length===clean.length)return arr.map((x,i)=>{x=String(x||'').trim();return window.trOk(clean[i],x)?x:''});
     }catch(e){}
   }
   // 2. Fallback to the existing translator or a direct language pair.
   const out=[];
   for(const line of clean){
     let tr='';
-    try{if(target==='tr'&&typeof toTr==='function'){const r=await toTr(line,sl);tr=Array.isArray(r)?r[0]:r}else if(typeof getJ==='function'){const r=await getJ('https://api.mymemory.translated.net/get?q='+encodeURIComponent(line)+'&langpair='+sl+'|'+target);tr=r.responseData?.translatedText||''}}catch(e){}
+    if(line){tr=await sentMyMemory(line,sl,target);if(!window.trOk(line,tr))tr=await sentGtx(line,sl,target);if(!window.trOk(line,tr))tr=''}
     out.push(String(tr||'').trim());
   }
   return out;
@@ -164,7 +167,7 @@ async function translateLesson(x,opts){
       }
     }
     // Translate text sentences (x.trs[i])
-    const sents=(typeof sentsOf==='function')?sentsOf(x):String(x.t||'').split(/(?<=[.!?])\s+|\n+/).map(s=>s.trim()).filter(Boolean);
+    const sents=(typeof sentsOf==='function')?sentsOf(x).map(z=>String(x.t||'').slice(z[0],z[1]).trim()):String(x.t||'').split(/(?<=[.!?])\s+|\n+/).map(s=>s.trim()).filter(Boolean);
     if(sents.length){
       if(!nonTr&&(!x.trs||typeof x.trs!=='object'))x.trs={};
       const todo=[];
@@ -195,3 +198,12 @@ function queueLessonTranslations(list){
 }
 window.translateLesson=translateLesson;
 window.queueLessonTranslations=queueLessonTranslations;
+
+// v262: bozuk kayıtlı çevirileri (rakam/hata mesajı) bir kez temizle; temizlik sürümü D.trFixV.
+setTimeout(function fixBadTr(){if(!window.booted||typeof D==='undefined'||!Array.isArray(D.texts)){setTimeout(fixBadTr,2500);return}if(D.trFixV>=2)return;let n=0;
+ const bad=(src,v)=>typeof v==='string'&&(v.trim()===''||!window.trOk(src,v)||(!/\p{L}/u.test(v)&&/\d/.test(v)));
+ const srcOf=(t,i)=>{try{const z=sentsOf(t)[i];return z?String(t.t||'').slice(z[0],z[1]).trim():''}catch(e){return''}};
+ const fixed=new Set();for(const t of D.texts){if(!t)continue;const n0=n;if(t.trs&&typeof t.trs==='object')for(const k of Object.keys(t.trs))if(bad(srcOf(t,+k),t.trs[k])){delete t.trs[k];n++}
+  if(Array.isArray(t.cues))t.cues.forEach(c=>{if(c&&c.tr&&bad(c.t,c.tr)){delete c.tr;n++}});
+  const tt=t.translations;if(tt&&typeof tt==='object')for(const lg of Object.keys(tt)){const ss=tt[lg]&&tt[lg].sentences;if(ss)for(const k of Object.keys(ss))if(bad(srcOf(t,+k),ss[k])){delete ss[k];n++}}if(n>n0)fixed.add(t)}
+ D.trFixV=2;if(n){save();try{if(typeof draw==='function')draw()}catch(e){}try{if(fixed.size&&typeof queueLessonTranslations==='function')queueLessonTranslations([...fixed].slice(0,12))}catch(e){}}},3000);

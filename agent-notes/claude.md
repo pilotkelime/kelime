@@ -6,6 +6,10 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v252 (claude): Eşleştir picture captions (.mcap) also shrink-to-fit, no mid-word breaks.
+- v251 (claude): Eşleştir: long words shrink to fit (`mFit`, `.mtx`, no mid-word breaks); 🇹🇷/🇬🇧 button in match header (`mLang()`) swaps meaning tiles to Turkish or English meaning mid-round (`q.pick`).
+- v250 (claude): Eşleştir: picture tiles carry the word as a caption (`.mcap`) in Resim↔Anlam mode; word tiles (`.kw`) and meaning tiles (`.km`) get different backgrounds; ⛶ button (`mFull()`, `so().mfull`) makes the grid a fixed full-screen overlay (`body.match-full`).
+- v229 (claude): weblesson.js = 'Web sayfasından ders ekle' card (Ekle → Metin): fetch direct, else allorigins/corsproxy/jina, Mozilla Readability (lib/Readability.js) + own junk filters, charset-aware decode, en/de/ru/tr detection, editable preview, saves lesson with src:'web', wu:<url>. Add-screen tabs now really hide cards (root children were never classified in lxEnhanceAdd). Empty 'Kaydet ve oku' shows a toast. Tests: tests/web-import.cjs, tests/button-audit.cjs (236 buttons clicked, no JS errors).
 - v131: review swipes (↑Tekrar ←Zor →İyi ↓Kolay via iframe postMessage `kswipe`); per-sense image gaps (`imgGaps`, `needsPic`, `w.rd` 🎨 redraw flag) drive the Resimsiz filter + Gemini export; `aiAddSenses` / `senseCheckList` = 'Eksik anlam kontrolü' (`w.sck`) in the Claude panel;
 - v130: Tekrar screen shows only İngilizce / Almanca rows (no sub-decks);
 - v129: Anki review-history (.apkg revlog) import; v128: re-import takes newer Anki progress; v127: dictionary row shows weakest sense; v126: A–Z rail follows header height
@@ -58,3 +62,141 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v209 (claude): UI audit: stats/Yedek hero text readable (.hero .goalrow, .lx-bak-hero), Tekrar deck rows labelled Yeni/Öğrenme/Tekrar + 🎯 Çalış, plainer deck-settings summary, header language chip shows number only, browser row no longer repeats Yeni · yeni.
 
 - v210 (claude): lingqcsv.js: LingQ CSV import now also RAISES levels of existing words (incl. picture cards) to the higher LingQ level (known=5, never lowers; ignored untouched) and reports it. German CSV (13796 rows) tested.
+
+## v230 (Claude)
+- themes.js: theme sheet (system/light/dark/oled/paper/forest) + accent colours (default/blue/gold/violet/rose); keys lexora-theme, lexora-accent. Both header and home 🌓 buttons open it (cycleTheme kept as fallback).
+- Default accent contrast fixed (light #0d7e80, dark button text --on-ac).
+- Language following: Tekrar (deckRows), card browser, Anki stats now filter by current language; setAppLang resets ast.deck.
+- Add > Dosya: drag-drop zone (.lx-drop) with format chips; web card note collapsed.
+- Tests: tests/lang-theme.cjs added; web-import and button-audit re-run OK.
+- Not verified: live Pages deploy, real websites, real YouTube import.
+
+## v231 (Claude)
+- Bottom nav is now a floating pill, icon-only: Ana sayfa (goHome), Kurslar (goCourses -> libView 'courses'), + (lxOpenCreate sheet in shell.js), Sözlük, Tekrar. Yedek left the nav; reachable from the + sheet and `go('bak')`.
+- icons.js: shared line-icon set (`lxIcon(name)`) + MutationObserver that swaps UI emoji (🔊🃏🎬📄📝…) inside buttons/headings for SVG. Skips lesson/word content. One speaker icon everywhere.
+- Add screen = Linko-style source chooser (segments own/stream/vocab, rows -> `lxOpenAddSrc(src)`; cards tagged `data-add-src`). `lxSetAddTab('video'|'text'|'file'|'vocab')` still works and maps to yt/paste/file/anki. Old `.lx-add-tab` bar is gone; tests updated.
+- Note: `.lx-hero` is the HOME card class; the add hero is `.lx-addhero`.
+
+## v232 (Claude)
+- Dictionary: speaker/level badges use SVG icons; tapping the level badge (`.lvc`) opens `lxLevelPick` (levels 1-4, known ✓, ignore) using `setLevel`. icons.js no longer skips `.drow` (only `.di>b`, `.di>span`).
+- Review: 5th button "Biliyorum" (`answer(5)`): scheduled as Easy (ease 4), sets `w.s=2` (leaves the review queue), revlog gets `e:4, kn:1`. Anki export is unchanged: revlog ease stays 1-4, cards still exported with their schedule.
+- tests/dict-review.cjs added.
+
+## v233 (Claude)
+- Home vs Kurslar are now different pages: dashboard (`.lx-dash`), goal and resume card only when `libView==='home'`; home body = recent lessons only. Kurslar (`libView!=='home'`) = pill search field (`.lib-search`), filter chips (`.lib-chips`: Tümü/Video/Okuma/Listeler/Kategoriler/Son eklenen/Etiketler) and shelves per course kind. Edit mode (D.libEdit) still uses the old list. Duplicate `.dgoal` hidden under `.lx-dash`.
+- Scheduler check: anki.js already has Anki v3 SM-2 and FSRS-6 (same formulas as Anki 25). Sync with Anki is still file based (.apkg export with schedule / import).
+
+## v234 (Claude)
+- Export screen is now "Anki ile eşitle" (exporter.js `exportPanel`): step 1 app -> Anki (.apkg with schedule+revlog), step 2 Anki -> app (existing `apkg` import, which keeps the schedule with more reps and merges revlog). `D.ankiSync={outAt,inAt}` stamps last syncs. `apkg` is wrapped on window load to set `inAt`.
+- tests/anki-sync.cjs added.
+
+## v235 (Claude)
+- Home top bar compacted: small logo left, language / theme / settings on one row (tagline hidden, header icons are SVG). CSS overrides at the end of lexora-theme.css (`.lx-dash .lx-header-*`).
+- Çalış (study-focus) now keeps the bottom nav visible; `body.study-focus main` height subtracts the nav. shell.js re-applies `study-card-mode` after each draw because `mode` flips read->fc inside the first draw.
+
+## v236 (Claude)
+- Settings screen (`settingsScreen` in ai.js) is now a grouped hub: Genel (language segment, theme sheet, daily coin goal `D.cgoal`), Çalışma (deck options, card browser, Anki stats), Veri (backup, Anki sync), Yapay zekâ (existing Claude/Gemini/YouTube detail panels), Ses ve okuma, Hakkında. Rows reuse `.lx-crow` + `.lx-setrow`.
+- Real gear icon (old one looked like a sun); the brandbar theme button uses the palette icon.
+
+## v237 (Claude)
+- Study header: "Çalış" title + icon removed; pill "← Geri" + deck label (`.study-back`, `.study-deck`).
+- Öğren question types are Quizlet-style checkboxes (Seçmeli / Yazma) -> `so().learnType` mc|wr|both. Default is now `mc` (no surprise written questions); Ayarlar hub has a switch for it. Kart mode never asks typed answers.
+- Lesson covers (`queueLessonCovers` in ai.js): `pageLessonCover(x)` first tries the web page's og:image (`x.coverUrl`, set in weblesson.js), then a Wikipedia topic thumbnail (lesson title, then top words), then Gemini if a key is set. `coverSrc` = page|wiki|gemini. No keys needed for page/wiki.
+- tests/lesson-cover.cjs added; study-focus/match-space tests updated to the v235+ UI.
+
+## v238 (Claude)
+- Fixed `.lib-search` alignment (input had margin-bottom/padding from a global rule).
+- Existing lessons without covers: `backfillCovers(all,limit)` in ai.js (page/Wikipedia only, never Gemini). Runs automatically ~3s after load for the first lesson of up to 8 courses with no cover; `coverTry` timestamp suppresses retries for 7 days. Ayarlar > Veri has "Eksik ders kapaklarını tamamla" for all lessons.
+
+## v239 (Claude)
+- Study header button is now an icon-only exit (✕, `.study-back`). New "‹ Geri" in the Kart action bar goes to the previous card (`prevCard()`, `.study-prev`, disabled at card 1).
+
+## v240 (Claude)
+- "Otomatik hazırla" (ai.js bridgeAuto/bridgeCopy): D.prepAll now defaults ON (`prepAllOn()`); words that already have a meaning get a tags-only prompt (`tagsPrompt`, `tagsonly:true` -> `aiTagsOnly`) so meanings/examples are never overwritten; words that fail twice get `ptry` and drop out of the queue. Errors now toast.
+- Hint rendering: `hintFmt()` (anki.js) unescapes only `<b>` so cards no longer show literal `<b>…</b>`.
+- Eşleştir: `shortDef(w)` short meanings, unique pairs, compact 4x3 grid; `so().picPair` ('def'|'word') chooses picture↔meaning or picture↔word.
+- tests/auto-prepare.cjs added.
+
+## v241 (Claude)
+- Header subtitle under "lexora" now names the current tab (`lxTabTitle()` in index.html): Ana sayfa / Kütüphane / Sözlük / Tekrar / Ekle / Ayarlar / Playlist ...
+- `.dsay` (dictionary speaker) had a hardcoded light background; now theme-aware.
+- Library speed: `lessonStats` cached per lesson (WeakMap keyed on DV + text length), `cards()` memoized (`cardsRaw`), home counts / daily word / backupNag / russianHomePatch memoized with `memo()` (invalidated by `save()` -> DV++). Synthetic 33k words/480 lessons: home 100ms -> ~12ms.
+- New playlist.js: `D.playlist={ids,i,rep,rate}`, positions in localStorage `lexora-plpos`. A body-level `#plhost` holds the YouTube iframe (full in Library > Playlist, mini bar above nav elsewhere, stashed off-screen in study). Add via `♪` on video lessons in a course or "Videoları playlist'e ekle". Only YouTube lessons have original audio.
+- tests/playlist.cjs added (fake YT.Player).
+
+## v242 (Claude)
+- Playlist is easier to reach: headphones button in the home header, a "Playlist" card on Library home, and "♪ Playlist" is the 2nd chip in Library.
+- Navigation speed: dictionary's dedupe banner + "Claude ile hazırla" panel render after first paint (`#dxtra`); `lxWarm()` (library.js) pre-computes lessonStats, dictAll, dupGroups, pendingWords, senseCheckList when idle (every 3s if DV changed). Cold nav on synthetic 33k words: lib 95->26ms, dict 165->49ms.
+
+## v243 (Claude)
+- Text-lesson "read" (page) mode is now book-like: `readPaged()` in library.js measures sentences into the real `#txt` box (`rdMeasure`/`rdLayout`, cached in `LAY` per width/height/font/translation) so each page fits the screen without scrolling (`body.rdpagemode`). Progress is kept as char offset `x.po`; `x.pg` stays the legacy PGW page index (derived via `pageOfPos`) so library progress/AI chat/sentence mode are unchanged. `D.rdLegacyPages=true` restores the old scrolling pages. Scroll mode is untouched.
+- tests/book-pages.cjs added. Pre-existing stale tests (not from this change): home-navigation, russian-pilot, youtube-import.
+
+## v244 (Claude)
+- Paged reader: separator bug fixed (hidden translation div replaced the space -> "dresses.The"). "Sayfayı tamamla" button removed in paged mode: ▶ turns the page and (D.rdAutoKnown!==false) marks blue words known with a "Geri al" toast (`rdMarkPage`/`rdUndoKnown`); last page's ▶ becomes "Bitir ✓" (blueKnown(true)). Toggle in reader prefs > Okuma. Legacy `D.rdLegacyPages` page mode unchanged.
+- index.html: service worker `controllerchange` shows "Yeni sürüm hazır — yenilemek için dokun" (old JS stays loaded until reload).
+- playlist.js rewritten: rows have one ⋯ menu (`plRowMenu`), player has 5s back, ⋯ options sheet (loop/speed/sleep timer/engine), `p.eng` 'yt'|'tts'. TTS engine ("Ekran kapalı"): lesson text -> Gemini TTS (model auto-picked via models list, cached in aiCfg().tts), chunks ~900 chars, WAV blobs cached in IndexedDB `lexora-audio`, played via <audio> + Media Session so it keeps playing with the screen off. YouTube iframe cannot (YouTube blocks it). UNTESTED with real Gemini key/phone (tests use mocked fetch).
+
+## v245 (Claude)
+- Playlists are per language: `D.playlists[lang]` (old global `D.playlist` is migrated once by each lesson's language, left in place). `plCfg()` returns the current language's list. Switching language stops playback.
+- "YouTube uygulamasında aç (Premium)": `plYtApp()` opens `youtube.com/watch_videos?video_ids=…` (max 50, from current item) so the YouTube app plays it with Premium background play. Button in the player, options sheet and the Playlist page.
+
+## v246 (Claude)
+- Playlist player simplified (no pill rows; all options live in the ⋯ sheet). Slot height under the player is now capped and 0 when the host is hidden (fixes blank gap after opening/closing a video lesson); `study-focus` stash only applies on the study tab. Compact "YouTube uygulamasında dinle" row on the Playlist page.
+
+## v247 (Claude) — LingQ library
+- New lingqlib.js (loaded after russian.js): levels (`lqLevel`, `courseLevel(c)`, `LQLV` Başlangıç 1…İleri 2; course field `c.lvl` 1–6), `importPackData(P)` (importPack in importer.js now delegates to it; re-import fills missing `au/dur/cues/lqid/lvl/cover/trs` of the same lesson, never touches progress), LingQ collector `LQ_COLLECT(opts)` that runs on lingq.com (bookmarklet / console / Claude in Chrome) and posts the pack to Lexora opened with `?lq=1` (only origin www.lingq.com accepted) or downloads a .json.
+- Lesson fields: `au` (https audio URL), `dur`, `lqid`, `lvl`, `cueEst` (cue times estimated from text length when LingQ had no timestamps; re-estimated on real duration). Course fields: `lvl`, `lqid`, `src` ('lingq'|'lingq-lib'), `desc`.
+- Audio lessons use the video-lesson screen: `lqAudioPlayer(elId,x,opts)` mimics YT.Player (getCurrentTime/seekTo/playVideo/pauseVideo/getPlayerState/setPlaybackRate/destroy); vlessonScreen picks it when the lesson has `au` and no YouTube id. openL opens vlesson for `yt||au` with cues. Body class `vl-audio` shrinks the player box.
+- Playlist: lessons with `au` always play the original LingQ file through the <audio> engine (works with screen off, no Gemini key). `window.plPause()` added.
+- Library: chips "Seviyeler" (`libView==='levels'`, `lqLevelsView`) and "Sesli" (course kind 'audio'); course menu "Seviye ata" (`lqLevelMenu`); new screen tab 'lqimp' (`lqScreen`), also in the + sheet.
+- Tests: tests/lingq-import.cjs, tests/lingq-collector.cjs (mocked LingQ API), tests/lingq-audio.cjs (plain node, no browser).
+- Not verified: real LingQ API responses (field names guessed from earlier sessions: audioUrl, duration, sentences[].timestamp, collections/my, search?type=collection&level=N), UI in a real browser (no Chrome in this container).
+
+## v248 (Claude) — Playlist screen-off
+- Builds on v247's `au` audio lessons in playlist.js (no change to the library code).
+- With the screen off, when the next item is a YouTube lesson (which cannot start in the background) and a Gemini key is set, its text is read aloud instead of stopping (`ttsFor`). The next lesson's first TTS piece is prefetched ~45s before the current one ends.
+- Lock screen: position/seek for `au` lessons (`setPositionState`, `seekto`). A broken `au` file is skipped with a toast. Help texts in the options sheet and empty Playlist updated.
+- tests/playlist-screenoff.cjs: browser-free node test. Not checked on a real phone (no Chrome in my sandbox).
+
+## v249 (Claude) — LingQ-style categories
+- New lqcats.js (after lingqlib.js): `lqCatOf(c)` guesses a category from course name/desc/lesson tags (Podcast, Hikâye, Haber, Bilim ve Teknoloji, Dil Öğrenme, Havacılık ve Askerî, İş ve Kariyer, Günlük Konuşma, Kültür ve Yaşam, Video). `lqAutoCats()` fills only empty `c.cat` (or ones it set before, flagged `c.catAuto`); user-set categories are never touched. Runs after every `importPackData`; button "✨ Otomatik kategorile" in Library > Kategoriler.
+- tests/lq-cats.cjs added.
+
+## v253 (Claude) — background Drive sync + manual stop
+- sync.js: persistent bottom bar (#syncbar) shows sync progress on every screen with a "■ Durdur" button (44px); `syncStop()` sets stopReq, `api()` throws 'DURDURULDU', run() checkpoints so progress is kept. Manual sync sets `resumeWanted`; if interrupted (not stopped) it resumes when the app becomes visible again. Background auto-runs show the bar only after 2.5s. Sync box also has a Durdur button.
+- tests/sync-stop.cjs added.
+
+## v254 (Claude)
+- Home screen footer shows "Lexora · sürüm N" (APPV) in library.js home view.
+
+## v255 (Claude) — LingQ-style lesson counters + Günün LingQ'leri
+- library.js: `lessonStats` also returns `nwC`/`knC`; `lnum(s)` renders blue(new)/yellow(learning)/white(known) pills (overlay on `.lcard` cover, inline in `.lrow2`); `lmeta(t,s)` = "%N yeni kelime · level · 🎧 duration" using `t.lvl`/`t.dur`.
+- New dailylq.js (after lqcats.js): home card "Günün LingQ'leri" (25 words/day, LingQ-status words first, deterministic per day; word of the day untouched). `lqPackOpen/lqPackStudy`; anki.js `revShow`/answer path got an `rv.seq` sequence mode; progress in `D.dailyLq`.
+- tests/daily-lq.cjs added.
+
+## v256 (Claude) — Güncel akış (library > 📰 Güncel)
+- New feed.js: reads Wikipedia's public REST feed (`/api/rest_v1/feed/featured/Y/M/D`, CORS-enabled, EN/DE/RU): news, most-read, featured article, on-this-day. "Derse ekle" fetches the article extract (`w/api.php?prop=extracts&explaintext`) and creates lessons in course "Güncel (Wikipedia)" (src:'web', wu=article URL). Cached per day in localStorage `lexora-feed|lang|date`. Optional `D.feedAuto`: once a day adds up to 3 lessons (tracked in `D.feedSeen`).
+- Not verified against the live Wikipedia API from the sandbox (network allowlist); tests/feed.cjs uses mocked fetch. Other sources (VOA Learning English, etc.) lack CORS: would need a GitHub Actions job writing JSON into the repo.
+
+## v257 (Claude) — VOA Learning English daily feed via GitHub Actions
+- tools/fetch-feeds.mjs + .github/workflows/feeds.yml (cron 04:17 UTC + manual): reads VOA Learning English RSS (public domain), scrapes article text (`class="wsw"` paragraphs, mp3 link if any) and commits feeds/voa.json. Selectors/feed URLs are unverified from the sandbox: check the first Action run log; adjust `articleText`/SOURCES if items come out empty.
+- feed.js: for EN, section "VOA Learning English" from `feeds/voa.json` (missing file is fine); lessons go to course "VOA Learning English" with `au` set when an mp3 exists; auto mode adds up to 2 VOA + others (max 3/day).
+
+- v258: fetch-feeds keeps only items with >=400 chars of article text (drops generic podcast stubs). First Actions run worked: ~16 VOA articles with mp3.
+
+## v259 (Claude)
+- fetch-feeds.mjs now also writes feeds/bbc.json (BBC RSS: title+desc+link only; article text is NOT stored in the repo, the app fetches it on-device via weblesson webFetchArticle when the user taps "Dersi çıkar") and feeds/wikinews-de.json (German Wikinews via MediaWiki API, CC BY 2.5, category Kategorie:Veröffentlicht, unverified). feed.js: EN shows VOA + BBC sections, DE shows Wikinews.
+- v260: fixed CDATA titles in RSS parser (BBC titles were empty).
+
+## v261 (Claude)
+- importer.js translateLesson: sentsOf() returns [start,end] pairs, but the code translated them as strings (so trs held "0, 101"). Now slices x.t. One-time cleanup (D.trFixV) deletes numeric-looking trs/translations entries. tests/tr-sentences.cjs added. After cleanup the user must tap translate again.
+
+## v262 (Claude)
+- Sentence mode: removed the big "Bildim · Sonraki cümle" button. ▶ (and swipe-forward) now auto-marks blue words known (D.rdAutoKnown, with undo toast) via rdMarkPage; on the last sentence ▶ becomes "Bitir ✓" (sKnown). tests/sentence-mode.cjs added.
+
+## v263 (Claude) — translation pipeline hardening
+- importer.js: `trOk(src,tr)` validator (rejects empty, digits-only, MyMemory quota/error text, same-as-source, absurd length); sentence fallback now uses MyMemory responseData only (NOT toTr(), whose `matches` returned junk like ".104"), then Google gtx endpoint, else left empty so it retries later. AI results are validated per item. One-time cleanup `D.trFixV=2` removes invalid saved trs/cue tr/translations and re-queues those lessons (max 12). library.js `lessonTranslation` hides digits-only values.
+
+## v264 (Claude)
+- Reader bottom-bar speed button (#rdspd) now opens a menu #rsm (0.5 … 1.5, incl. 0.6/0.7/0.8/0.9/1.1) instead of cycling; `rdSetSpeed(v)` restarts speech if playing. tests/read-speed.cjs added.

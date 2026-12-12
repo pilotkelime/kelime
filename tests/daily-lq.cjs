@@ -1,0 +1,15 @@
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const p=await (await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'})).newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(1200);
+const r=await p.evaluate(async()=>{D.lang='en';for(let i=0;i<40;i++)D.words['en:w'+i]={w:'w'+i,s:i<30?1:0,m:'anlam'+i};
+ D.texts=[{id:'x',l:'en',n:'Ders',t:'w1 w2 w3 w50 w51. Another one here.',lvl:'Intermediate 2',dur:403}];save();
+ goHome();await new Promise(r=>setTimeout(r,400));
+ const card=!!document.querySelector('.lx-lqp'),chip=(document.querySelector('.lx-lqp-n')||{}).textContent;
+ lqPackOpen();const rows=document.querySelectorAll('.lqpack-r').length;lqPackStudy(0);await new Promise(r=>setTimeout(r,300));
+ const top=(document.querySelector('.rdn')||{}).textContent;
+ tab='lib';libView='recent';draw();await new Promise(r=>setTimeout(r,300));
+ const nums=document.querySelectorAll('.lnum').length,meta=(document.querySelector('.lrow2 small, .lcard small')||{}).textContent;
+ return{card,chip,rows,top,nums,meta}});
+assert(r.card&&r.rows===25&&/1\/25/.test(r.top),JSON.stringify(r));assert(r.nums>0,JSON.stringify(r));
+console.log('OK',JSON.stringify(r),er);await b.close()})().catch(e=>{console.error(e);process.exit(1)});

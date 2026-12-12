@@ -7,7 +7,7 @@ Add authentication and server-side usage limits before public release.
 
 1. Create an ElevenLabs account and API key. Create a Cloudflare Workers account.
 2. Create a restricted ElevenLabs API key (Text to Speech only) with a monthly
-   character allowance. Deploy `worker.js` as a Worker. In Workers & Pages →
+   character allowance. Run `npx wrangler deploy` from this directory to include the required TTS_LIMIT binding (30 requests per minute per Cloudflare location). In Workers & Pages →
    your Worker → Settings → Variables and Secrets, configure `ELEVENLABS_API_KEY`
    and a separate, random `LEXORA_ACCESS_TOKEN` as **Secret** values. Never use
    the ElevenLabs key as the access token. Keep the Worker URL private.

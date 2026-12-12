@@ -4,10 +4,15 @@ Only Gemini edits this file. Read the other files in this folder before you star
 
 ## Currently working on
 
-- (nothing claimed — v208 1-tap translation toggle across all reading modes ready for PR)
+- (nothing claimed — v228 home.js greet ReferenceError complete fix ready for PR)
 
 ## Last releases
 
+- v228: Replaced all `lxEsc(greet)` references in `home.js` (including line 231 outside `lxRenderHome`) with deterministic `lxEsc(lxGreeting())`, eliminating `ReferenceError: greet is not defined`.
+- v227: Hotfix for `ReferenceError: greet is not defined` in `home.js` (`lxRenderHome()`), defining `const greet = lxGreeting();` before rendering.
+- v226: Replaced named greeting in `home.js` (`lxGreeting()`) with 7 time-of-day witty Turkish messages rotating by day+hour (no user name) and smoothed `.lx-greet-track` marquee duration from `9s` to `13s` in `lexora-theme.css`.
+- v225: Upgraded AI lesson generator in `home.js` with automatic Gemini ↔ Claude API fallback (`lxCallAiJsonWithFallback`), clearer quota/credit error messaging with a 1-tap `⚙️ API Ayarları` shortcut, and a zero-cost Gemini/Claude chat copy-paste bridge (`lxCopyAiLessonPrompt` + `lxApplyAiLessonJson`).
+- v224: Redesigned the Add screen (`tab==='add'`) via non-invasive `lxEnhanceAdd()` in `home.js` + `lexora-theme.css`: 4-tab switcher (`🎬 Video`, `📝 Metin`, `📄 Dosya`, `🃏 Kelime`), unified Target Language (`EN · DE · RU`) & Course card, 1-tap `📋 Yapıştır` smart clipboard paste, live word/reading-time/new-word counter for pasted text, and `✨ Yapay Zekâ` CEFR (A1–C1) lesson generator with Turkish translations.
 - v208: Placed a 1-tap `🇹🇷 Çeviri` toggle pill (`toggleLessonTr()`) directly on the lesson header bar and mode menus across Page, Sentence, and Scroll modes (text & video lessons), and rendered per-sentence `x.trs` inline in Page & Scroll modes (`readPage()`), auto-fetching missing translations when toggled ON.
 - v207: Added automatic Turkish sentence/subtitle translations (`translateLesson` / `queueLessonTranslations` in `importer.js`, hooked into YouTube, file, and text lesson creation with `aiJson` -> `toTr()` fallback) and added direct `↗️ Başka kursa taşı` and `🇹🇷 Çevirileri getir` actions inside the open lesson menu (`readerPrefsMenu` in `library.js`).
 - v143: Fixed Word of the Day thumbnail in `home.js` to load IndexedDB images via `data-img` + `fill()` (with clean initial-letter fallback instead of broken `<img>` icon) and expanded meaning fallback (`w.tr`, `w.senses[0]`).

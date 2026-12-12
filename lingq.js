@@ -45,7 +45,7 @@ function card(word,src,lang,ext){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k
  ${base?`<button class="lemb" id="lemb">📖 Depoda: <b>${esc(base.w)}</b>${base.ar?' · '+esc(base.ar):''} <span>kartı aç ›</span></button>`:''}
  ${pairsHtml(w,vb,base,word)}
 
- ${vb.hint?`<div class="hintb">💡 ${esc(vb.hint)}</div>`:''}<div class="ankim" id="ankim">${senseHtml(w.tr,w.en,{sl:(D.words[ok]||{}).sl,ci:ctxI,rd:(D.words[ok]||{}).rd})}</div>${seenHtml(w,base,word)}
+ ${vb.hint?`<div class="hintb">💡 ${hintFmt(vb.hint)}</div>`:''}<div class="ankim" id="ankim">${senseHtml(w.tr,w.en,{sl:(D.words[ok]||{}).sl,ci:ctxI,rd:(D.words[ok]||{}).rd})}</div>${seenHtml(w,base,word)}
  <div class="lvl">${[1,2,3,4].map(n=>`<button data-l="${n}" class="${lv==n?'on':''}">${n}</button>`).join('')}<button data-l="5" class="${lv==5?'on':''}">✓</button><button data-l="0" class="ign ${w.s==3?'on':''}">Yok say</button></div>
  ${D.showAI?`<div class="aibar"><button id="aib">✨ ${aiName()} ile hazırla</button>${aiCfg().key&&aiCfg().img?'<button id="gib">🖼 Gemini resim</button>':''}${aiReady()?'':'<small>⚙️ Ayarlar\'dan anahtar ekleyince çalışır</small>'}</div>`:''}
  <div class="sug" id="sug">${w.tr?'':'Anlam aranıyor…'}</div>

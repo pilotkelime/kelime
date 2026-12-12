@@ -46,15 +46,25 @@ async function buildApkg(deck,withSched,withMedia,prog){const SQL=await initSqlJ
  const map={};let mi=0;if(withMedia){for(const nm of media){prog(`Medya ekleniyor… ${mi+1}/${media.size}`);const b=await getImg(nm).catch(()=>null);if(!b)continue;z.file(String(mi),b);map[mi]=nm;mi++}}
  z.file('media',JSON.stringify(map));const blob=await z.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:1}});
  return{blob,n:list.length,m:mi}}
-function exportPanel(){const decks=deckList();$('#v').innerHTML=`<div class="phead"><button onclick="go('rev')" title="Desteler">←</button><b>📤 Anki'ye aktar (.apkg)</b></div>
- <div class="box"><label>Deste<select id="xd"><option value="">Tüm desteler</option><option value="@noimg:en">🖼 Resimsiz İngilizce kelimeler (Gemini için)</option><option value="@noimg:de">🖼 Resimsiz Almanca kelimeler (Gemini için)</option>${decks.map(d=>`<option>${esc(d)}</option>`).join('')}</select></label>
+function syncAgo(t){if(!t)return'henüz yok';const m=Math.round((Date.now()-t)/6e4);if(m<1)return'az önce';if(m<60)return m+' dk önce';const h=Math.round(m/60);if(h<24)return h+' sa önce';return Math.round(h/24)+' gün önce'}
+function exportPanel(){const decks=deckList(),sy=D.ankiSync||{};$('#v').innerHTML=`<div class="phead"><button onclick="go('rev')" title="Desteler">←</button><b>Anki ile eşitle</b></div>
+ <div class="box lx-sync-top"><b>Son eşitleme</b><div class="lx-sync-st"><span>${lxIcon('download')}Uygulamadan Anki'ye: <i>${syncAgo(sy.outAt)}</i></span><span>${lxIcon('cloud')}Anki'den uygulamaya: <i>${syncAgo(sy.inAt)}</i></span></div>
+  <small>İki dosya yolu aynı notları kimliklerinden tanır; yinelenmez. Çakışmada daha çok tekrar yapılan taraf (tekrar sayısı fazla olan) kalır, iki tarafın tekrar geçmişi birleşir.</small></div>
+ <div class="box"><b>1 · Uygulamadan Anki'ye</b>
+ <label>Deste<select id="xd"><option value="">Tüm desteler</option><option value="@noimg:en">Resimsiz İngilizce kelimeler (Gemini için)</option><option value="@noimg:de">Resimsiz Almanca kelimeler (Gemini için)</option>${decks.map(d=>`<option>${esc(d)}</option>`).join('')}</select></label>
  <label class="auto"><input type="checkbox" id="xs" checked> İlerlemeyi ve tekrar geçmişini dahil et</label>
  <label class="auto"><input type="checkbox" id="xm" checked> Resimleri ve sesleri dahil et</label>
- <small>Anki'den gelen notlar kendi kimlikleriyle çıkar: AnkiDroid'de içe aktarınca aynı notlar yinelenmez, güncellenir. Kart düzenin (not türü) aynen korunur.</small>
- <div class="row"><button class="known" onclick="doExport(false)">⬇️ İndir</button><button class="known" onclick="doExport(true)">📤 Paylaş</button></div><div id="xmsg"></div></div>`}
+ <small>AnkiDroid'de: dosyaya dokun → AnkiDroid ile aç (ya da AnkiDroid → ⋮ → İçe aktar). Aynı notlar güncellenir.</small>
+ <div class="row"><button class="known" onclick="doExport(false)">${lxIcon('download')}İndir</button><button class="known" onclick="doExport(true)">${lxIcon('cloud')}Paylaş</button></div><div id="xmsg"></div></div>
+ <div class="box"><b>2 · Anki'den uygulamaya</b>
+ <small>AnkiDroid → deste → ⋮ → <b>Dışa aktar</b> → “Zamanlama bilgisini dahil et” açık → .apkg dosyasını buradan seç. Tekrarlarınız, aralıklar ve askıya alma bilgisi alınır.</small>
+ <input type="hidden" id="l" value="${lang()}">
+ <label class="lx-file-btn"><span class="lx-btn-ico" aria-hidden="true">${lxIcon('cards')}</span><span class="lx-file-copy"><b>Anki dosyasını seç (.apkg)</b></span><input type="file" multiple accept=".apkg,.zip" onchange="apkg(this)"></label></div>`}
+function lxPatchApkg(){const o=window.apkg;if(typeof o!=='function'||o.__sy)return;window.apkg=async function(el){const had=el&&el.files&&el.files.length;const r=await o.apply(this,arguments);if(had){D.ankiSync=Object.assign(D.ankiSync||{},{inAt:Date.now()});save();if(tab==='export')exportPanel()}return r};window.apkg.__sy=1}
+if(document.readyState==='complete')lxPatchApkg();else addEventListener('load',lxPatchApkg);
 async function doExport(share,over){const m=$('#xmsg')||{set textContent(t){if(t)toast(t)},set innerHTML(t){toast('Dosya hazır')}},deck=over||$('#xd').value,prog=t=>m.textContent=t;prog('Hazırlanıyor…');
  try{const{blob,n,m:mc}=await buildApkg(deck,over?false:$('#xs').checked,over?false:$('#xm').checked,prog),name=(deck?deck.replace(/^@noimg:(\w+)$/,(a,b)=>'Resimsiz '+(LNAME[b]||b)).replace(/::/g,' - '):'Kelime Atolyesi')+' '+ymd()+'.apkg',safe=name.replace(/[^\p{L}\p{N} ._-]/gu,'');
   if(share){const f=new File([blob],safe,{type:'application/octet-stream'});if(!navigator.canShare||!navigator.canShare({files:[f]}))throw new Error('Paylaşım desteklenmiyor, İndir düğmesini kullan.');await navigator.share({files:[f],title:safe})}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=safe;document.body.append(a);a.click();a.remove()}
-  m.innerHTML=`✅ <b>${esc(safe)}</b> hazır: ${n} kart, ${mc} medya dosyası, ${(blob.size/1048576).toFixed(1)} MB.<br>AnkiDroid'de: dosyaya dokun → AnkiDroid ile aç, ya da AnkiDroid → ⋮ → İçe aktar.`}
+  D.ankiSync=Object.assign(D.ankiSync||{},{outAt:Date.now()});save();m.innerHTML=`✅ <b>${esc(safe)}</b> hazır: ${n} kart, ${mc} medya dosyası, ${(blob.size/1048576).toFixed(1)} MB.<br>AnkiDroid'de: dosyaya dokun → AnkiDroid ile aç, ya da AnkiDroid → ⋮ → İçe aktar.`}
  catch(e){if(e.name!=='AbortError')m.textContent='Dışa aktarılamadı: '+e.message;else m.textContent=''}}

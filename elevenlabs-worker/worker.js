@@ -18,9 +18,12 @@ export default {
     if (Number(request.headers.get('Content-Length')) > 5000) return new Response('Request too large', { status: 413, headers });
     let data;
     try { data = await request.json(); } catch { return new Response('Invalid JSON', { status: 400, headers }); }
-    const text = String(data.text || '').trim();
+    const text = typeof data?.text === 'string' ? data.text.trim() : '';
     if (!text || text.length > 1200 || !['en', 'de', 'ru'].includes(data.lang))
       return new Response('Invalid text or language', { status: 400, headers });
+    if (!env.TTS_LIMIT) return new Response('Limiter unavailable', {status:503,headers});
+    const {success} = await env.TTS_LIMIT.limit({key:'personal-reader'});
+    if (!success) return new Response('Too many requests', {status:429,headers});
     const voice = data.lang === 'de' ? env.VOICE_DE : data.lang === 'ru' ? env.VOICE_RU : env.VOICE_EN;
     const voiceId = voice || DEFAULT_VOICE;
     if (!/^[a-zA-Z0-9]{20}$/.test(voiceId)) return new Response('Voice configuration invalid', { status: 503, headers });

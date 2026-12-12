@@ -4,7 +4,7 @@
 const CID='lexora-gclient',TOK='lexora-gtok',ON='lexora-gsync',LAST='lexora-gsynclast',ERR='lexora-gsyncerr',SCOPE='https://www.googleapis.com/auth/drive.appdata',NSH=64;
 const UNION=new Set(['texts','courses']);
 const SKIP_REST=new Set(['texts','words','revlog','lastBackup','lang','curCourse','rspd','vspd','vcc','vmini','vlMode','vloop','fs','soOpen','so','showAI','aiChat','autoSay','igSz','igPart','df','bsz','testOpt','vtr']);
-let busy=false,inter=false,seenDV=-1,lastRun=0;
+let busy=false,inter=false,seenDV=-1,lastRun=0,stopReq=false,resumeWanted=false;
 function h53(s){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
 const hj=o=>o===undefined?undefined:h53(JSON.stringify(o));
 const shard=k=>parseInt(h53(k).slice(-6),36)%NSH;
@@ -17,7 +17,7 @@ function gsLoad(){return window.google&&google.accounts&&google.accounts.oauth2?
 function cached(){try{const t=JSON.parse(localStorage.getItem(TOK)||'null');if(t&&t.exp>Date.now()+90000)return t.tok}catch(e){}return null}
 async function token(){const c=cached();if(c)return c;if(!inter)throw new Error('GIRIS');const cid=localStorage.getItem(CID);if(!cid)throw new Error('Önce Client ID gir.');await gsLoad();
  return new Promise((ok,no)=>{const cl=google.accounts.oauth2.initTokenClient({client_id:cid,scope:SCOPE,callback:r=>{if(r.error)return no(new Error(r.error_description||r.error));localStorage.setItem(TOK,JSON.stringify({tok:r.access_token,exp:Date.now()+(r.expires_in||3600)*1000}));ok(r.access_token)},error_callback:e=>no(new Error('Giriş penceresi açılamadı veya iptal edildi ('+(e&&e.type||e)+')'))});cl.requestAccessToken({prompt:''})})}
-async function api(url,opt,retry){const tok=await token();let r;for(let a=0;;a++){try{r=await fetch(url,Object.assign({},opt,{headers:Object.assign({},opt&&opt.headers,{Authorization:'Bearer '+tok})}));break}catch(e){if(a>=4)throw new Error('Ağ hatası (internet kesildi veya ekran kapandı?): '+e.message);await sleep(1500*(a+1))}}
+async function api(url,opt,retry){if(stopReq)throw new Error('DURDURULDU');const tok=await token();let r;for(let a=0;;a++){try{r=await fetch(url,Object.assign({},opt,{headers:Object.assign({},opt&&opt.headers,{Authorization:'Bearer '+tok})}));break}catch(e){if(a>=4)throw new Error('Ağ hatası (internet kesildi veya ekran kapandı?): '+e.message);await sleep(1500*(a+1))}}
  if(r.status===401&&!retry){localStorage.removeItem(TOK);return api(url,opt,1)}
  if(!r.ok)throw new Error('Drive '+r.status+': '+(await r.text()).slice(0,140));return r}
 async function list(){const out=[];let pt='';do{const r=await api('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&pageSize=1000&fields=nextPageToken,files(id,name,size,appProperties)'+(pt?'&pageToken='+encodeURIComponent(pt):''));const j=await r.json();out.push(...j.files);pt=j.nextPageToken||''}while(pt);return out}
@@ -40,7 +40,7 @@ const prog=w=>(w&&w.sc&&w.sc.reps)||0;
 
 // ---------- ana eşitleme ----------
 async function run(say,interactive){
- if(busy)return;if(!window.booted)throw new Error('Uygulama henüz yüklenmedi.');busy=true;inter=!!interactive;const t0=Date.now();let base=null;
+ if(busy)return;if(!window.booted)throw new Error('Uygulama henüz yüklenmedi.');busy=true;stopReq=false;inter=!!interactive;const t0=Date.now();let base=null;const say0=say;say=t=>{try{say0(t)}catch(e){}if(inter||Date.now()-t0>2500)setMsg(t)};
  const ckpt=async()=>{await dataPut(D);await kvPut('sync',base)};
  try{
   say('Drive\'a bağlanılıyor…');const files=await list(),F={};files.forEach(f=>F[f.name]=f);
@@ -148,7 +148,7 @@ async function run(say,interactive){
   if(applied||nd){save();try{await flush()}catch(e){}if(!document.body.classList.contains('reviewing')){try{draw()}catch(e){}}}
   seenDV=dvAtStart;lastRun=Date.now();localStorage.setItem(LAST,String(lastRun));localStorage.removeItem(ERR);localStorage.setItem(ON,'1');
   return{words:Object.keys(D.words).length,applied,up:nu,down:nd,sec:Math.round((Date.now()-t0)/1000)};
- }catch(e){try{if(base)await ckpt()}catch(x){}throw e}finally{busy=false;inter=false}}
+ }catch(e){try{if(base)await ckpt()}catch(x){}throw e}finally{busy=false;inter=false;if(!resumeWanted||stopReq)setMsg('')}}
 
 // ---------- arayüz ----------
 const fmt=t=>new Date(+t).toLocaleString('tr',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -156,21 +156,24 @@ window.syncStatusLine=function(){const last=localStorage.getItem(LAST),err=local
 window.syncBox=function(){const cid=localStorage.getItem(CID),last=localStorage.getItem(LAST),err=localStorage.getItem(ERR);
  const guide=`<details><summary>Kurulum adımları (bir kerelik)</summary><ol style="padding-left:18px;font-size:14px;line-height:1.5"><li><b>console.cloud.google.com</b> → yeni proje oluştur.</li><li><b>API'ler ve hizmetler → Kitaplık</b> → "Google Drive API" → Etkinleştir.</li><li><b>OAuth onay ekranı</b> (Google Auth Platform) → Harici → uygulama adı: Lexora, e-posta: kendi adresin. Sonunda <b>"Yayınla / In production"</b> yap (yoksa 7 günde bağlantı düşer).</li><li><b>Veri erişimi (Scopes)</b> → <code>.../auth/drive.appdata</code> ekle.</li><li><b>İstemciler → İstemci oluştur</b> → Tür: <b>Web uygulaması</b> → "Yetkili JavaScript kaynakları"na <code>https://pilotkelime.github.io</code> ekle → Oluştur.</li><li>Çıkan <b>İstemci kimliğini</b> (…apps.googleusercontent.com) aşağıya yapıştır.</li></ol></details>`;
  if(!cid)return`<div class="box"><b>☁️ Cihazlar arası eşitleme (Google Drive)</b><br><small>Telefon ve bilgisayardaki kelimeler, ilerleme ve resimler senkron kalır. Verilerin sadece kendi Drive'ındaki gizli uygulama klasörüne yazılır.</small>${guide}<input id="gcid" placeholder="…apps.googleusercontent.com" style="width:100%;margin:8px 0"><div class="row"><button onclick="syncSetId()">Kaydet</button></div><div id="sm"></div></div>`;
- return`<div class="box"><b>☁️ Cihazlar arası eşitleme (Google Drive)</b><br><div class="row"><button onclick="syncNow()">☁️ Şimdi eşitle</button><button onclick="syncReset()">Client ID değiştir</button></div><small>İlk eşitleme resim sayısına göre birkaç dakika sürebilir; ekranı kapatma. Yarım kalırsa tekrar bas, kaldığı yerden devam eder.</small><div id="sm">${busy?"Eşitleme sürüyor: "+esc(curMsg):""}</div></div>`};
+ return`<div class="box"><b>☁️ Cihazlar arası eşitleme (Google Drive)</b><br><div class="row"><button onclick="syncNow()">☁️ Şimdi eşitle</button><button onclick="syncStop()">■ Durdur</button><button onclick="syncReset()">Client ID değiştir</button></div><small>Eşitleme arkada çalışır: başka ekrana geçebilirsin, altta ilerleme çubuğu görünür. İstersen ■ Durdur ile elle durdur; tekrar basınca kaldığı yerden devam eder.</small><div id="sm">${busy?"Eşitleme sürüyor: "+esc(curMsg):""}</div></div>`};
 window.syncSetId=function(){const v=($('#gcid').value||'').trim();if(!/\.apps\.googleusercontent\.com$/.test(v)){$('#sm').textContent='Geçerli bir istemci kimliği değil (…apps.googleusercontent.com ile bitmeli).';return}localStorage.setItem(CID,v);go('bak')};
 window.syncReset=function(){localStorage.removeItem(CID);localStorage.removeItem(TOK);localStorage.removeItem(ON);go('bak')};
 let curMsg='';
-function setMsg(t,hideMs){curMsg=t;let b=document.getElementById('syncbar');if(!b){b=document.createElement('div');b.id='syncbar';b.style.cssText='position:fixed;left:8px;right:8px;bottom:76px;z-index:99999;background:#0b1f3a;color:#fff;border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.35;box-shadow:0 2px 10px #0006;display:none';document.body.appendChild(b)}b.textContent='☁️ '+t;b.style.display=t?'block':'none';if(hideMs)setTimeout(()=>{if(curMsg===t)setMsg('')},hideMs)}
-window.syncNow=async function(){if(busy){setMsg('Eşitleme sürüyor: '+(curMsg||'devam ediyor')+' (başka ekrana geçebilirsin)',6000);const e=$('#sm');if(e)e.textContent='Eşitleme sürüyor, bekle…';return}
+function setMsg(t,hideMs){curMsg=t;let b=document.getElementById('syncbar');if(!b){b=document.createElement('div');b.id='syncbar';b.style.cssText='position:fixed;left:8px;right:8px;bottom:76px;z-index:99999;background:#0b1f3a;color:#fff;border-radius:12px;padding:6px 6px 6px 12px;font-size:13px;line-height:1.35;box-shadow:0 2px 10px #0006;display:none;align-items:center;gap:8px';b.innerHTML='<span id="syncbar-t" style="flex:1;min-width:0"></span><button type="button" id="syncstop" onclick="syncStop()" style="min-height:44px;min-width:88px;border-radius:10px;border:1px solid #fff6;background:#ffffff1f;color:#fff;font-weight:600">■ Durdur</button>';document.body.appendChild(b)}
+ document.getElementById('syncbar-t').textContent='☁️ '+t;document.getElementById('syncstop').style.display=busy?'':'none';b.style.display=t?'flex':'none';if(hideMs)setTimeout(()=>{if(curMsg===t)setMsg('')},hideMs)}
+window.syncStop=function(){stopReq=true;resumeWanted=false;setMsg('Durduruluyor… (şimdiye kadarki ilerleme korunur)');const e=$('#sm');if(e)e.textContent='Durduruluyor…'};
+window.syncNow=async function(){if(busy){setMsg('Eşitleme arkada sürüyor: '+(curMsg||'devam ediyor'));const e=$('#sm');if(e)e.textContent='Eşitleme arkada sürüyor; istediğin ekrana geçebilirsin. Durdurmak için ■ Durdur.';return}
+ resumeWanted=true;
  let wl=null;try{wl=await navigator.wakeLock.request('screen')}catch(e){}const m=$('#sm');const say=t=>{setMsg(t);const e=$('#sm');if(e)e.textContent=t};say('Başlıyor…');if(m)m.scrollIntoView({block:'center'});
- try{const r=await run(say,true);if(!r){say('Eşitleme zaten sürüyordu.');return}const fin='✅ Eşitlendi: '+r.words+' kelime · ↑'+r.up+' ↓'+r.down+' resim · '+r.sec+' sn'+(r.applied?' · '+r.applied+' değişiklik alındı':'');say(fin);{const q=document.querySelector('.lx-sync');if(q){const b=$('#bs');q.innerHTML=syncStatusLine()+(b?b.outerHTML:'')}}setMsg(fin,6000);const s=$('#sst');if(s)s.textContent='Son eşitleme: '+fmt(Date.now())}
- catch(e){localStorage.setItem(ERR,e.message);say('Eşitleme başarısız: '+e.message+' — tekrar bas, kaldığı yerden devam eder.');setMsg('Eşitleme başarısız: '+e.message,8000)}finally{try{wl&&wl.release()}catch(e){}}};
+ try{const r=await run(say,true);if(!r){say('Eşitleme zaten sürüyordu.');return}resumeWanted=false;const fin='✅ Eşitlendi: '+r.words+' kelime · ↑'+r.up+' ↓'+r.down+' resim · '+r.sec+' sn'+(r.applied?' · '+r.applied+' değişiklik alındı':'');say(fin);{const q=document.querySelector('.lx-sync');if(q){const b=$('#bs');q.innerHTML=syncStatusLine()+(b?b.outerHTML:'')}}setMsg(fin,6000);const s=$('#sst');if(s)s.textContent='Son eşitleme: '+fmt(Date.now())}
+ catch(e){if(e.message==='DURDURULDU'){resumeWanted=false;say('⏸ Durduruldu. Tekrar basınca kaldığı yerden devam eder.');setMsg('⏸ Eşitleme durduruldu',6000)}else{localStorage.setItem(ERR,e.message);say('Eşitleme kesildi: '+e.message+' — uygulamaya dönünce kendiliğinden devam eder.');setMsg('Eşitleme kesildi: '+e.message,8000)}}finally{try{wl&&wl.release()}catch(e){}}};
 window.syncNag=function(){if(!localStorage.getItem(CID)||localStorage.getItem(ON)!=='1')return'';if(cached())return'';return`<div class="box nag" onclick="syncNow2()">☁️ Eşitlemek için dokun.</div>`};
 window.syncNow2=async function(){try{toast('☁️ Eşitleniyor…');const r=await run(()=>{},true);toast('☁️ Eşitlendi'+(r.applied||r.down?' (yeni veri alındı)':''))}catch(e){localStorage.setItem(ERR,e.message);toast('Eşitleme başarısız: '+e.message)}};
 // otomatik: açılışta ve ara sıra (jeton geçerliyse sessizce)
 async function auto(){if(busy||localStorage.getItem(ON)!=='1'||!cached()||!window.booted)return;if(document.body.classList.contains('reviewing'))return;if(DV===seenDV&&Date.now()-lastRun<10*60*1000)return;
  try{await run(()=>{},false)}catch(e){if(e.message!=='GIRIS')localStorage.setItem(ERR,e.message)}}
 setTimeout(auto,2000);setInterval(auto,3*60*1000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastRun>(localStorage.getItem(ERR)?20*1000:5*60*1000))setTimeout(auto,800)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&resumeWanted&&!busy&&!stopReq)setTimeout(()=>window.syncNow(),600);if(document.visibilityState==='visible'&&Date.now()-lastRun>(localStorage.getItem(ERR)?20*1000:5*60*1000))setTimeout(auto,800)});
 window.syncDebug={h53,decide,shard};
 })();

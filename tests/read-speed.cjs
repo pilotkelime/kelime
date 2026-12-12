@@ -1,0 +1,11 @@
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const p=await (await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'})).newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(1200);
+const r=await p.evaluate(async()=>{D.lang='en';D.rspd=0.75;D.courses=[{id:'c1',l:'en',n:'K'}];D.texts=[{id:'t1',l:'en',c:'c1',n:'S',t:'The captain welcomed everyone. Passengers boarded quickly.'}];save();cur=0;mode='read';tab='lesson';draw();await new Promise(r=>setTimeout(r,300));
+ document.getElementById('rdspd').click();await new Promise(r=>setTimeout(r,100));
+ const opts=[...document.querySelectorAll('#rsm button')].map(x=>x.textContent),on=(document.querySelector('#rsm button.on')||{}).textContent,h=document.querySelector('#rsm button').getBoundingClientRect().height;
+ [...document.querySelectorAll('#rsm button')].find(x=>x.textContent==='0.9x').click();await new Promise(r=>setTimeout(r,200));
+ return{opts,on,h,rspd:D.rspd,label:document.getElementById('rdspd').textContent,closed:!document.getElementById('rsm')}});
+assert(r.opts.includes('0.9x')&&r.opts.includes('0.8x')&&r.on==='0.75x'&&r.h>=44&&r.rspd===0.9&&r.label==='0.9x'&&r.closed,JSON.stringify(r));
+console.log('OK',JSON.stringify(r),er);await b.close()})().catch(e=>{console.error(e);process.exit(1)});
