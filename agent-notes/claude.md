@@ -265,3 +265,5 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v287: purple category widened: lwUseless() flags fillers/interjections, single letters, Roman numerals, no-vowel/abbreviation tokens besides proper names; each row shows reason. Listing only, text colors unchanged; user decides.
 
 - v288: words panel study buttons are explicit: only yellow (in-system, with meaning) words are asked; disabled with note on blue/pur filters. Could not reproduce blue words entering study pool (lessonWordStudy.keys excludes them).
+
+- v289: words panel opens on yellow (lq) filter; study buttons enabled only on lq filter (user wants list == study scope).
