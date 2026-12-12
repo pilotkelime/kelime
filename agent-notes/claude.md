@@ -188,3 +188,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 ## v259 (Claude)
 - fetch-feeds.mjs now also writes feeds/bbc.json (BBC RSS: title+desc+link only; article text is NOT stored in the repo, the app fetches it on-device via weblesson webFetchArticle when the user taps "Dersi çıkar") and feeds/wikinews-de.json (German Wikinews via MediaWiki API, CC BY 2.5, category Kategorie:Veröffentlicht, unverified). feed.js: EN shows VOA + BBC sections, DE shows Wikinews.
 - v260: fixed CDATA titles in RSS parser (BBC titles were empty).
+
+## v261 (Claude)
+- importer.js translateLesson: sentsOf() returns [start,end] pairs, but the code translated them as strings (so trs held "0, 101"). Now slices x.t. One-time cleanup (D.trFixV) deletes numeric-looking trs/translations entries. tests/tr-sentences.cjs added. After cleanup the user must tap translate again.

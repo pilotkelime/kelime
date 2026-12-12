@@ -162,7 +162,7 @@ async function translateLesson(x,opts){
       }
     }
     // Translate text sentences (x.trs[i])
-    const sents=(typeof sentsOf==='function')?sentsOf(x):String(x.t||'').split(/(?<=[.!?])\s+|\n+/).map(s=>s.trim()).filter(Boolean);
+    const sents=(typeof sentsOf==='function')?sentsOf(x).map(z=>String(x.t||'').slice(z[0],z[1]).trim()):String(x.t||'').split(/(?<=[.!?])\s+|\n+/).map(s=>s.trim()).filter(Boolean);
     if(sents.length){
       if(!nonTr&&(!x.trs||typeof x.trs!=='object'))x.trs={};
       const todo=[];
@@ -193,3 +193,9 @@ function queueLessonTranslations(list){
 }
 window.translateLesson=translateLesson;
 window.queueLessonTranslations=queueLessonTranslations;
+
+// v261: sentsOf() konum çifti ([başlangıç,bitiş]) döndürür; eski sürüm bunları metin sanıp "0, 101" gibi sahte çeviriler kaydetmişti. Bir kez temizle.
+setTimeout(function fixBadTr(){if(!window.booted||typeof D==='undefined'||!Array.isArray(D.texts)){setTimeout(fixBadTr,2500);return}if(D.trFixV>=1)return;let n=0;const bad=v=>typeof v==='string'&&/^\s*\d+(?:\s*[.,]\s*\d+)*\s*$/.test(v);
+ for(const t of D.texts){if(!t||!t.trs||typeof t.trs!=='object')continue;for(const k of Object.keys(t.trs))if(bad(t.trs[k])){delete t.trs[k];n++}
+  const tt=t.translations;if(tt&&typeof tt==='object')for(const lg of Object.keys(tt)){const ss=tt[lg]&&tt[lg].sentences;if(ss)for(const k of Object.keys(ss))if(bad(ss[k])){delete ss[k];n++}}}
+ D.trFixV=1;if(n){save();try{if(typeof draw==='function')draw()}catch(e){}}},3000);
