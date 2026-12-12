@@ -242,3 +242,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 ## v276-277 (Claude)
 - audioalign.js: lxAlign(x) decodes local audio (16 kHz), finds pauses via energy frames and picks sentence boundaries with a Viterbi over pauses (replaces proportional estimate; x.cueAl=1). Runs after audio import/attach and at boot for cueEst lessons with local audio. Test tests/audio-align.cjs (synthetic speech). Real forced alignment (wav2vec2/WhisperX) is NOT implemented; candidate for Actions on public audio only.
 - feeds/bbcaudio.json (tools/fetch-feeds.mjs bbcaudio): BBC 6 Minute English (episode page URL resolved from pubDate, transcript extracted on device via bbcTranscript) + Global News Podcast (no text -> audioTranscriptGemini in importer.js with the user key). Audio fetched CORS-direct into local __audio store (Drive-synced).
+
+## v278 (Claude)
+- Güncel hides only items whose lesson currently exists (wu/yt/auSrc match); deleting a lesson makes it reappear. Auto-add still uses D.feedSeen (seenEver) so deleted lessons are not re-added automatically. delL drops the local audio blob from Cache API (Drive copy stays).

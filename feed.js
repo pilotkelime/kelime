@@ -42,7 +42,10 @@ function addLesson(l,name,text,key,ex){const w=WK[l],url=ex&&ex.url||(key?'https
  const parts=typeof splitLong==='function'&&!(ex&&ex.au)?splitLong(name,text):[{n:name,t:text}];const added=[];
  for(const x of parts){const t={id:uid('t'),l,c:cid,n:x.n,t:x.t,src:'web',wu:url,coverUrl:ex&&ex.img||''};if(ex&&ex.au&&parts.length===1){t.au=ex.au;if(window.lxEstCues)lxEstCues(t)}D.texts.push(t);added.push(t)}
  D.feedSeen=(D.feedSeen||[]).concat(['k:'+l+':'+(key||name)]).slice(-400);save();if(ex&&ex.au&&window.lxAudioSave)lxAudioSave(ex.au);try{queueLessonCovers(added);queueLessonTranslations(added)}catch(x){}added.forEach(t=>{if(t.au&&window.lxAuImportQ)lxAuImportQ(t)});return added}
-const seen=(l,key)=>(D.feedSeen||[]).includes('k:'+l+':'+key);
+const seenEver=(l,key)=>(D.feedSeen||[]).includes('k:'+l+':'+key);
+// Listede yalnız şu an kitaplıkta gerçekten var olan dersler gizlenir: dersi silersen Güncel'de tekrar çıkar (otomatik ekleme ise silinenleri yeniden eklemez: seenEver).
+let _hk=null;function have(l){if(_hk&&_hk.v===DV&&_hk.l===l)return _hk.s;const s=new Set();for(const t of D.texts||[]){if(!t||t.l!==l)continue;[t.wu,t.yt,t.auSrc,t.au].forEach(u=>{if(u)s.add(u)})}_hk={v:DV,l,s};return s}
+const seen=(l,key)=>{const s=have(l);if(!key)return false;if(s.has(key))return true;const w=WK[l];return !!w&&s.has('https://'+w+'.wikipedia.org/wiki/'+encodeURIComponent(key))};
 const G={};
 async function feedGet(kind,i){const l=lang(),d=F[l],ck=l+'|'+kind+i+'|'+((V[l]||[])[i]||{}).link;if(G[ck])return G[ck];let name,text,key,ex;
  if(kind==='v'){const v=(V[l]||[])[i];name=v.title;key=v.link;text=v.text;ex={url:v.link,course:v.name||'VOA Learning English',au:v.au,img:v.img}}
@@ -117,7 +120,7 @@ window.feedView=function(l){if(!WK[l])return`<div class="box">Güncel akış şi
 // günde bir kez otomatik ekleme
 async function auto(){if(!D||!D.feedAuto||!window.booted)return;const l=lang();if(!WK[l])return;const dk=ymd(new Date()),k='lexora-feedauto|'+l;if(localStorage.getItem(k)===dk)return;
  try{await feedLoad(l);await voaLoad(l);const d=F[l];if(!d)return;let n=0;const cand=[...(V[l]||[]).slice(0,2).map((x,i)=>['v',i,x.link]),...(d.news||[]).map((x,i)=>['n',i,x.links[0]&&x.links[0].t||x.title]),...(d.tfa?[['t',0,d.tfa.key]]:[]),...(d.read||[]).slice(0,4).map((x,i)=>['r',i,x.key])];
-  for(const[kind,i,key]of cand){if(n>=3)break;if(seen(l,key))continue;try{let name,text,k2=key,ex;if(kind==='v'){const x=V[l][i];name=x.title;text=x.text;ex={url:x.link,course:x.name||'VOA Learning English',au:x.au,img:x.img}}else if(kind==='n'){const x=d.news[i];name=x.title;text=x.story+'\n\n'+x.links.map(y=>y.x).filter(Boolean).map(strip).join('\n\n')}else{const a=kind==='t'?d.tfa:d.read[i];name=a.title;text=await fullText(l,a.key);if(text.length<200)text=a.x}
+  for(const[kind,i,key]of cand){if(n>=3)break;if(seenEver(l,key)||seen(l,key))continue;try{let name,text,k2=key,ex;if(kind==='v'){const x=V[l][i];name=x.title;text=x.text;ex={url:x.link,course:x.name||'VOA Learning English',au:x.au,img:x.img}}else if(kind==='n'){const x=d.news[i];name=x.title;text=x.story+'\n\n'+x.links.map(y=>y.x).filter(Boolean).map(strip).join('\n\n')}else{const a=kind==='t'?d.tfa:d.read[i];name=a.title;text=await fullText(l,a.key);if(text.length<200)text=a.x}
    if(text&&text.length>=60){addLesson(l,name,text,k2,ex);n++}}catch(x){}}
   localStorage.setItem(k,dk);if(n)toast('📰 '+n+' güncel ders eklendi')}catch(x){}}
 setTimeout(auto,6000);
