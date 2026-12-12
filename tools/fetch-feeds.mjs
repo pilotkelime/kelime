@@ -37,5 +37,7 @@ async function youtube(){let cache={};try{cache=JSON.parse(fs.readFileSync('feed
  for(const c of YT){try{const id=await ytId(c.h,cache);const xml=await get('https://www.youtube.com/feeds/videos.xml?channel_id='+id);out.push(...parseYt(xml,c.lang).slice(0,4))}catch(e){console.log('yt fail',c.h,e.message)}}
  fs.mkdirSync('feeds',{recursive:true});fs.writeFileSync('feeds/channels.json',JSON.stringify(cache,null,1));
  out.sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));return out}
-async function main(){const jobs=[['youtube.json',youtube],['voa.json',voa],['bbc.json',bbc],['wikinews-de.json',()=>wikinews('de','Kategorie:Veröffentlicht')]];for(const[n,f]of jobs){try{write(n,await f())}catch(e){console.log(n,'failed',e.message)}}}
+async function corsProbe(){// CORSPROBE: Lexora ses dosyasını tarayıcıdan indirebilir mi? (yalnız başlık günlüğe yazılır)
+ try{const v=JSON.parse(fs.readFileSync('feeds/voa.json','utf8')).items.find(x=>x.au);if(v){const r=await fetch(v.au,{method:'HEAD',headers:{Origin:'https://pilotkelime.github.io','User-Agent':'Mozilla/5.0'}});console.log('CORS voa',v.au.slice(0,80),r.status,'acao=',r.headers.get('access-control-allow-origin'),'len=',r.headers.get('content-length'),'type=',r.headers.get('content-type'))}}catch(e){console.log('CORS voa err',e.message)}}
+async function main(){await corsProbe();const jobs=[['youtube.json',youtube],['voa.json',voa],['bbc.json',bbc],['wikinews-de.json',()=>wikinews('de','Kategorie:Veröffentlicht')]];for(const[n,f]of jobs){try{write(n,await f())}catch(e){console.log(n,'failed',e.message)}}}
 if(process.argv[1]&&process.argv[1].endsWith('fetch-feeds.mjs'))main().catch(e=>{console.error(e);process.exit(1)});
