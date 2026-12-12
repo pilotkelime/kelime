@@ -36,12 +36,17 @@
     gear: '<path d="M12 2.8l1.5 2.5 2.9-.7.9 2.8 2.8.9-.7 2.9L21.2 12l-2.5 1.5.7 2.9-2.8.9-.9 2.8-2.9-.7L12 21.2l-1.5-2.5-2.9.7-.9-2.8-2.8-.9.7-2.9L2.8 12l2.5-1.5-.7-2.9 2.8-.9.9-2.8 2.9.7Z"/><circle cx="12" cy="12" r="3.1"/>',
     repeat: '<path d="M20.5 9a9 9 0 0 0-15-3L3 8.5m0-5v5h5M3.5 15a9 9 0 0 0 15 3l2.5-2.5m0 5v-5h-5"/>',
     headphones: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.5" height="7" rx="1.6"/><rect x="16.5" y="14" width="4.5" height="7" rx="1.6"/>',
-    palette: '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-.9 2-1.8 0-1.4-1.2-1.6-1.2-2.8 0-.9.7-1.4 1.6-1.4H17a3.5 3.5 0 0 0 3.5-3.5C20.5 6.6 16.7 3.5 12 3.5Z"/><circle cx="7.8" cy="11" r=".9"/><circle cx="10.5" cy="7.5" r=".9"/><circle cx="15" cy="7.8" r=".9"/>'
+    palette: '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-.9 2-1.8 0-1.4-1.2-1.6-1.2-2.8 0-.9.7-1.4 1.6-1.4H17a3.5 3.5 0 0 0 3.5-3.5C20.5 6.6 16.7 3.5 12 3.5Z"/><circle cx="7.8" cy="11" r=".9"/><circle cx="10.5" cy="7.5" r=".9"/><circle cx="15" cy="7.8" r=".9"/>',
+    flame: '<path d="M13.2 3.5c.7 3-1.4 4.2-1.4 6.3 0 1.2.7 2 1.7 2.6-.2-2.2 1.2-3.7 2.6-4.8 1.7 2 3 4.1 3 6.7a7.1 7.1 0 0 1-14.2 0c0-3.8 2.3-6.9 5.7-9.4-.2 2.2.2 3.8 1.2 4.8.2-2.3 1.7-3.8 1.4-6.2Z"/>',
+    star: '<path d="m12 3.5 2.7 5.4 6 .9-4.3 4.2 1 6-5.4-2.9L6.6 20l1-6-4.3-4.2 6-.9L12 3.5Z"/>',
+    chart: '<path d="M5 19V9m7 10V5m7 14v-7"/><path d="M3.5 20.5h17"/>',
+    newspaper: '<rect x="3.5" y="5" width="17" height="14" rx="2.2"/><path d="M7 9h4v4H7zM14 9h3.5M14 12h3.5M7 16h10.5"/>',
+    target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>'
   };
   const MAP = {
     '🔊': 'speaker', '🔈': 'speaker', '🔉': 'speaker', '🃏': 'cards', '🎬': 'video', '▶': 'play', '📄': 'file', '📝': 'text',
     '📚': 'books', '🟡': 'table', '🌐': 'globe', '📥': 'download', '📋': 'clipboard', '✨': 'sparkles', '💬': 'chat',
-    '🗨': 'chat', '🗣': 'mic', '📜': 'scroll', '📖': 'bookopen', '🗂': 'folder', '⏱': 'clock', '🎨': 'palette', '⚙': 'gear', '💾': 'cloud', '🔁': 'repeat', '🤖': 'sparkles', '🚫': 'ban', '🖼': 'image', '✏': 'edit', '🕒': 'clock', '⏸': 'pause'
+    '🗨': 'chat', '🗣': 'mic', '📜': 'scroll', '📖': 'bookopen', '🗂': 'folder', '⏱': 'clock', '🎨': 'palette', '⚙': 'gear', '💾': 'cloud', '🔁': 'repeat', '🤖': 'sparkles', '🚫': 'ban', '🖼': 'image', '✏': 'edit', '🕒': 'clock', '⏸': 'pause', '🔥': 'flame', '⭐': 'star', '📰': 'newspaper'
   };
   window.lxIcon = function (n, cls) {
     return '<svg class="lx-i' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (P[n] || '') + '</svg>';
@@ -55,7 +60,7 @@
       '<symbol id="lxi-' + k + '" viewBox="0 0 24 24">' + P[k] + '</symbol>').join('') + '</svg>';
     document.body.prepend(s);
   }
-  const RE = /^(\s*)(🔊|🔈|🔉|🃏|🎬|▶|📄|📝|📚|🟡|🌐|📥|📋|✨|💬|🗨|🗣|📜|📖|🗂|⏱|🎨|⚙|💾|🔁|🤖|🚫|🖼|✏|🕒|⏸)️?\s?/u;
+  const RE = /^(\s*)(🔊|🔈|🔉|🃏|🎬|▶|📄|📝|📚|🟡|🌐|📥|📋|✨|💬|🗨|🗣|📜|📖|🗂|⏱|🎨|⚙|💾|🔁|🤖|🚫|🖼|✏|🕒|⏸|🔥|⭐|📰)️?\s?/u;
   const SKIP = '.lcard,.lrow2,.lrow,.di>b,.di>span:not(.dwhen),.vs,.psent,.vpage,.atr,.aen,.pair,.vsent,.mean,textarea,input,script,style,svg,[data-no-icons]';
   const OK = 'button,summary,b,h2,h3,label,.lx-ai-badge,.lx-btn-ico,.lx-drop-ico,.lx-add-tab span,.lx-text-stats span,.lx-src-ico';
   function walk(root) {

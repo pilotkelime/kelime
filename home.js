@@ -270,14 +270,14 @@
             <div class="lx-hero-info">
               <div class="lx-hero-count">${cn} / ${g} coin</div>
               <div class="lx-hero-meta">${pct >= 100 ? 'Günlük hedef tamamlandı!' : `${Math.max(0, g - cn)} coin kaldı`}</div>
-              <button type="button" class="lx-cta" onclick="${due > 0 ? "go('rev')" : "go('dict')"}">▶ Öğrenmeye devam et</button>
+              <button type="button" class="lx-cta" onclick="${due > 0 ? "go('rev')" : "go('dict')"}">${lxIcon('play','solo')}<span>Öğrenmeye devam et</span></button>
             </div>
           </div>
         <div class="lx-hero-stats" role="group" aria-label="Günlük öğrenme özeti">
-          <button type="button" class="lx-hero-stat" onclick="go('stats')" aria-label="${st} günlük seri"><span>🔥</span><small>Seri</small><b>${st}</b></button>
-          <button type="button" class="lx-hero-stat" onclick="go('rev')" aria-label="Tekrar edilecek ${due} kelime"><span>🔁</span><small>Tekrar</small><b>${due}</b></button>
-          <button type="button" class="lx-hero-stat" onclick="go('dict')" aria-label="${newToday} yeni kelime"><span>⭐</span><small>Yeni</small><b>${newToday}</b></button>
-          <button type="button" class="lx-hero-stat" onclick="go('dict')" aria-label="${knownCount} bilinen kelime"><span>✓</span><small>Bilinen</small><b>${knownCount.toLocaleString('tr')}</b></button>
+          <button type="button" class="lx-hero-stat" onclick="go('stats')" aria-label="${st} günlük seri"><span class="lx-stat-icon">${lxIcon('flame','solo')}</span><small>Seri</small><b>${st}</b></button>
+          <button type="button" class="lx-hero-stat" onclick="go('rev')" aria-label="Tekrar edilecek ${due} kelime"><span class="lx-stat-icon">${lxIcon('repeat','solo')}</span><small>Tekrar</small><b>${due}</b></button>
+          <button type="button" class="lx-hero-stat" onclick="go('dict')" aria-label="${newToday} yeni kelime"><span class="lx-stat-icon">${lxIcon('star','solo')}</span><small>Yeni</small><b>${newToday}</b></button>
+          <button type="button" class="lx-hero-stat" onclick="go('dict')" aria-label="${knownCount} bilinen kelime"><span class="lx-stat-icon">${lxIcon('check','solo')}</span><small>Bilinen</small><b>${knownCount.toLocaleString('tr')}</b></button>
         </div>
         </div>
 
@@ -293,7 +293,7 @@ ${wotdDone ? '' : `<div class="lx-wotd">
             </div>
             <span class="lx-chev" aria-hidden="true">›</span>
           </button>
-          <button type="button" class="lx-tts-btn" aria-label="Kelimeyi seslendir" onclick="lxSpeakDailyWord()">🔊</button>
+          <button type="button" class="lx-tts-btn" aria-label="Kelimeyi seslendir" onclick="lxSpeakDailyWord()">${lxIcon('speaker','solo')}</button>
         </div>`}
 
       </section>`;
@@ -307,6 +307,15 @@ ${wotdDone ? '' : `<div class="lx-wotd">
       orig(v);
       if (v && !v.querySelector('.lx-dash') && (typeof libView === 'undefined' || libView === 'home')) {
         v.insertAdjacentHTML('afterbegin', window.lxRenderHome());
+        const shortcuts = Array.from(v.children).filter((el) => el.classList && el.classList.contains('lx-plcard')).slice(0, 2);
+        if (shortcuts.length === 2) {
+          const group = document.createElement('div');
+          group.className = 'lx-home-shortcuts';
+          shortcuts[0].before(group);
+          shortcuts.forEach((el) => group.appendChild(el));
+        }
+        const recent = Array.from(v.querySelectorAll(':scope > .sec')).find((el) => /Son eklenen dersler/i.test(el.textContent || ''));
+        if (recent) recent.classList.add('lx-home-section');
         if (typeof fill === 'function') fill();
       }
     };
