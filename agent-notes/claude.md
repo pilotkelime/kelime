@@ -191,3 +191,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v261 (Claude)
 - importer.js translateLesson: sentsOf() returns [start,end] pairs, but the code translated them as strings (so trs held "0, 101"). Now slices x.t. One-time cleanup (D.trFixV) deletes numeric-looking trs/translations entries. tests/tr-sentences.cjs added. After cleanup the user must tap translate again.
+
+## v262 (Claude)
+- Sentence mode: removed the big "Bildim · Sonraki cümle" button. ▶ (and swipe-forward) now auto-marks blue words known (D.rdAutoKnown, with undo toast) via rdMarkPage; on the last sentence ▶ becomes "Bitir ✓" (sKnown). tests/sentence-mode.cjs added.
