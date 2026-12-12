@@ -132,12 +132,11 @@ async function run(say,interactive){
   for(const[k,v,h]of restOps){if(hj(D[k])!==h)continue;D[k]=v;applied++}
   if(revMerged){const seen=new Set(revMerged.map(rk));for(const e of D.revlog||[])if(!seen.has(rk(e))){revMerged.push(e);seen.add(rk(e))}revMerged.sort((a,b)=>a.t-b.t);if(!D.revlog||revMerged.length!==D.revlog.length){D.revlog=revMerged;applied++}}
   await ckpt();
-  // 3b) cihazda saklı ders sesleri: a-<ad> olarak appDataFolder'a gider, diğer cihazlar sırayla indirir (her turda en çok 6)
+  // 3b) cihazda saklı ders sesleri: a-<ad> olarak appDataFolder'a gider. Diğer cihazlar indirmez; oynat'a basınca lxDriveAudio ile o dosya çekilir.
   if(window.lxAuHas){let ua=0,da=0;for(const t of (D.texts||[])){if(!t||!t.auLocal||!t.au)continue;let key;try{key=decodeURIComponent(String(t.au).split('/').pop())}catch(e){continue}
    const name='a-'+key,rem=F[name],have=await lxAuHas(t.au);
    if(have&&!rem){say('Ses yükleniyor… '+(t.n||''));const b=await lxAuBlob(t.au);if(b){await put(name,b,b.type||'audio/mpeg',null,{});ua++}}
-   else if(!have&&rem&&da<6){say('Ses indiriliyor… '+(t.n||''));const b=await getBlob(rem.id);await lxAuStore(t.au,b);da++}}
-   if(da){try{draw()}catch(e){}}}
+   }}
   // 4) resimler
   say('Resimler karşılaştırılıyor…');
   const LI={};{const db=await idb();await new Promise((ok,no)=>{const r=db.transaction('i').objectStore('i').openCursor();r.onsuccess=()=>{const c=r.result;if(c){if(!String(c.key).startsWith('t:')&&c.value&&c.value.size!==undefined)LI[c.key]=c.value.size;c.continue()}else ok()};r.onerror=()=>no(r.error)})}
@@ -169,6 +168,7 @@ let curMsg='';
 function setMsg(t,hideMs){curMsg=t;let b=document.getElementById('syncbar');if(!b){b=document.createElement('div');b.id='syncbar';b.style.cssText='position:fixed;left:8px;right:8px;bottom:76px;z-index:99999;background:#0b1f3a;color:#fff;border-radius:12px;padding:6px 6px 6px 12px;font-size:13px;line-height:1.35;box-shadow:0 2px 10px #0006;display:none;align-items:center;gap:8px';b.innerHTML='<span id="syncbar-t" style="flex:1;min-width:0"></span><button type="button" id="syncstop" onclick="syncStop()" style="min-height:44px;min-width:88px;border-radius:10px;border:1px solid #fff6;background:#ffffff1f;color:#fff;font-weight:600">■ Durdur</button>';document.body.appendChild(b)}
  document.getElementById('syncbar-t').textContent='☁️ '+t;document.getElementById('syncstop').style.display=busy?'':'none';b.style.display=t?'flex':'none';if(hideMs)setTimeout(()=>{if(curMsg===t)setMsg('')},hideMs)}
 window.syncStop=function(){stopReq=true;resumeWanted=false;setMsg('Durduruluyor… (şimdiye kadarki ilerleme korunur)');const e=$('#sm');if(e)e.textContent='Durduruluyor…'};
+window.lxDriveAudio=async function(key){const was=inter;inter=true;try{const q=encodeURIComponent("name='a-"+String(key).replace(/'/g,"\\'")+"'"),j=await (await api('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q='+q+'&fields=files(id,size)')).json(),f=(j.files||[])[0];if(!f)throw new Error('Ses Drive\'da yok (ses eklenen cihaz henüz eşitlemedi)');return await getBlob(f.id)}finally{inter=was}};
 window.syncNow=async function(){if(busy){setMsg('Eşitleme arkada sürüyor: '+(curMsg||'devam ediyor'));const e=$('#sm');if(e)e.textContent='Eşitleme arkada sürüyor; istediğin ekrana geçebilirsin. Durdurmak için ■ Durdur.';return}
  resumeWanted=true;
  let wl=null;try{wl=await navigator.wakeLock.request('screen')}catch(e){}const m=$('#sm');const say=t=>{setMsg(t);const e=$('#sm');if(e)e.textContent=t};say('Başlıyor…');if(m)m.scrollIntoView({block:'center'});

@@ -4,6 +4,8 @@ window.lxAudioSave=async function(url){try{if(!/^https:/.test(url||'')||!('cache
 window.lxAuHas=async function(url){try{return!!(await (await caches.open(AC)).match(url))}catch(e){return false}};
 window.lxAuBlob=async function(url){try{const r=await (await caches.open(AC)).match(url);return r?await r.blob():null}catch(e){return null}};
 window.lxAuStore=async function(url,blob){await (await caches.open(AC)).put(url,new Response(blob,{headers:{'Content-Type':blob.type||'audio/mpeg'}}))};
+const INF={};
+window.lxAuEnsure=function(x){const url=x.au;if(INF[url])return INF[url];return INF[url]=(async()=>{if(await lxAuHas(url))return true;if(!window.lxDriveAudio)throw new Error('Drive eşitlemesi kapalı');const key=decodeURIComponent(String(url).split('/').pop());const b=await lxDriveAudio(key);await lxAuStore(url,b);return true})().finally(()=>{delete INF[url]})};
 window.lxAudioLocal=async function(url){try{if(!('caches' in window))return'';const r=await (await caches.open(AC)).match(url);return r?URL.createObjectURL(await r.blob()):''}catch(e){return''}};
 
 const HH=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

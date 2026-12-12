@@ -73,9 +73,9 @@ window.lqAudioPlayer=function(elId,x,o){o=o||{};if(LQA)try{LQA.destroy()}catch(e
  const box=document.getElementById(elId),cv=typeof thumbOf==='function'?thumbOf(x):'',c=typeof courseOf==='function'?courseOf(x.c):null;
  if(box)box.innerHTML=`<div class="lq-aud">${/^https?:/.test(cv)?`<img src="${H(cv)}" alt="">`:''}<div class="lq-aud-tx"><span class="lq-aud-ic" aria-hidden="true">🎧</span><b>${H(x.n||'Ders')}</b><small>${H(c?c.n:'')}${x.cueEst?' · cümle zamanları tahmini':''}</small></div></div>`;
  document.body.classList.add('vl-audio');
- const a=new Audio();a.preload='auto';const ev=o.events||{};let st=-1,ready=false,dead=false;
+ const a=new Audio();a.preload='auto';const ev=o.events||{};let st=-1,ready=false,dead=false,needLoad=false;
  const P={audio:a,getCurrentTime:()=>a.currentTime||0,getDuration:()=>a.duration||x.dur||0,seekTo:t=>{try{a.currentTime=Math.max(0,+t||0)}catch(e){}},
-  playVideo:()=>{a.play().catch(()=>{try{toast('Ses başlamadı, ▶ düğmesine dokun')}catch(e){}})},pauseVideo:()=>{try{a.pause()}catch(e){}},
+  playVideo:()=>{const go=()=>a.play().catch(()=>{try{toast('Ses başlamadı, ▶ düğmesine dokun')}catch(e){}});if(needLoad){needLoad=false;try{toast('Ses Drive\'dan alınıyor…')}catch(e){}lxAuEnsure(x).then(()=>{if(dead)return;a.src=x.au;a.addEventListener('loadedmetadata',()=>{if(o.start>0)try{a.currentTime=o.start}catch(e){}},{once:true});go()}).catch(e=>{needLoad=true;try{toast('Ses alınamadı: '+(e.message||e))}catch(_){}})}else go()},pauseVideo:()=>{try{a.pause()}catch(e){}},
   getPlayerState:()=>a.ended?0:a.paused?(st===-1?-1:2):(a.readyState<3?3:1),setPlaybackRate:r=>{a.playbackRate=+r||1},getPlaybackRate:()=>a.playbackRate,
   mute:()=>{a.muted=true},unMute:()=>{a.muted=false},isMuted:()=>a.muted,setVolume:v=>{a.volume=Math.max(0,Math.min(1,v/100))},
   destroy:()=>{dead=true;try{a.pause();a.removeAttribute('src');a.load()}catch(e){}document.body.classList.remove('vl-audio');if(LQA===P)LQA=null}};
@@ -87,7 +87,7 @@ window.lqAudioPlayer=function(elId,x,o){o=o||{};if(LQA)try{LQA.destroy()}catch(e
   if(o.start>0)try{a.currentTime=Math.min(o.start,Math.max(0,(a.duration||o.start+1)-.5))}catch(e){}
   if(!ready){ready=true;try{ev.onReady&&ev.onReady({target:P})}catch(e){}if(o.autoplay)P.playVideo()}});
  a.addEventListener('error',()=>{try{toast('Ders sesi açılamadı (internet bağlantısı?)')}catch(e){}});
- a.playbackRate=D.vspd||1;a.src=x.au;if(window.lxAudioLocal)lxAudioLocal(x.au).then(u=>{if(u&&a.paused&&!a.currentTime)a.src=u});LQA=P;window.LQA=P;return P};
+ a.playbackRate=D.vspd||1;if(x.auLocal&&window.lxAuHas){lxAuHas(x.au).then(h=>{if(dead)return;if(h)a.src=x.au;else{needLoad=true;ready=true;try{ev.onReady&&ev.onReady({target:P})}catch(e){}}})}else{a.src=x.au;if(window.lxAudioLocal)lxAudioLocal(x.au).then(u=>{if(u&&a.paused&&!a.currentTime)a.src=u})}LQA=P;window.LQA=P;return P};
 
 // ---- toplayıcı: lingq.com'da çalışır (yer imi / Claude). Dışarıya hiçbir şey göndermez; sadece Lexora penceresine veya dosyaya verir.
 function LQ_COLLECT(O){(async()=>{

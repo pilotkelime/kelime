@@ -228,3 +228,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v272 (Claude)
 - sync.js stage 3b: lessons with auLocal upload their cached audio to appDataFolder as a-<file>; other devices download missing ones (max 6 per run) into Cache lexora-audio. Helpers lxAuHas/lxAuBlob/lxAuStore in audiocache.js. Test: tests/audio-sync.cjs (mock Drive).
+
+## v273 (Claude)
+- Audio is now fetched from Drive lazily: sync only uploads a-<file>; lxAuEnsure(x) (audiocache.js) downloads via sync.js lxDriveAudio when the user presses play (lqAudioPlayer playVideo / playlist ttsPlayChunk) if the device lacks the file.
