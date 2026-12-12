@@ -203,3 +203,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v265 (Claude)
 - Güncel view redesigned: card list with thumbnails (VOA enclosure img, Wikipedia thumbnails, BBC media:thumbnail via fetch-feeds), source filter chips (Tümü/VOA/BBC/Wikipedia/Wikinews), already-added items hidden (D.feedSeen), compact ＋ button, auto-add as a switch row. "📰 Güncel" chip moved next to Seviyeler and a Güncel card added on the library home.
+
+## v266 (Claude)
+- Güncel: tap a card (image/title) opens a preview sheet (#fdpv) with the full text (first ~3200 chars), word count, source link and "＋ Derse ekle". `feedGet(kind,i)` is shared with `feedAdd` and cached in G.

@@ -33,17 +33,27 @@ function addLesson(l,name,text,key,ex){const w=WK[l],url=ex&&ex.url||(key?'https
  for(const x of parts){const t={id:uid('t'),l,c:cid,n:x.n,t:x.t,src:'web',wu:url,coverUrl:ex&&ex.img||''};if(ex&&ex.au&&parts.length===1)t.au=ex.au;D.texts.push(t);added.push(t)}
  D.feedSeen=(D.feedSeen||[]).concat(['k:'+l+':'+(key||name)]).slice(-400);save();try{queueLessonCovers(added);queueLessonTranslations(added)}catch(x){}return added}
 const seen=(l,key)=>(D.feedSeen||[]).includes('k:'+l+':'+key);
-window.feedAdd=async function(kind,i){const l=lang(),d=F[l];if(kind!=='v'&&!d)return;const b=document.querySelector('[data-fd="'+kind+i+'"]');if(b){b.disabled=true;b.innerHTML='<small>…</small>'}
- try{let name,text,key,ex;
-  if(kind==='v'){const v=(V[l]||[])[i];name=v.title;key=v.link;text=v.text;ex={url:v.link,course:v.name||'VOA Learning English',au:v.au,img:v.img}}
-  else if(kind==='b'){const v=(B[l]||[])[i];if(typeof webFetchArticle!=='function')throw new Error('Sayfa alma kapalı');const r=await webFetchArticle(v.link,()=>{});name=v.title;key=v.link;text=r.text;ex={url:v.link,course:'BBC News',img:r.img||''}}
-  else if(kind==='n'){const n=d.news[i];name=n.title;key=n.links[0]&&n.links[0].t;text=n.story+'\n\n'+n.links.map(x=>x.x).filter(Boolean).map(strip).join('\n\n')}
+const G={};
+async function feedGet(kind,i){const l=lang(),d=F[l],ck=l+'|'+kind+i+'|'+((V[l]||[])[i]||{}).link;if(G[ck])return G[ck];let name,text,key,ex;
+ if(kind==='v'){const v=(V[l]||[])[i];name=v.title;key=v.link;text=v.text;ex={url:v.link,course:v.name||'VOA Learning English',au:v.au,img:v.img}}
+ else if(kind==='b'){const v=(B[l]||[])[i];if(typeof webFetchArticle!=='function')throw new Error('Sayfa alma kapalı');const r=await webFetchArticle(v.link,()=>{});name=v.title;key=v.link;text=r.text;ex={url:v.link,course:'BBC News',img:r.img||v.img||''}}
+ else{if(!d)throw new Error('Akış yok');
+  if(kind==='n'){const n=d.news[i];name=n.title;key=n.links[0]&&n.links[0].t;text=n.story+'\n\n'+n.links.map(x=>x.x).filter(Boolean).map(strip).join('\n\n')}
   else{const a=kind==='r'?d.read[i]:kind==='t'?d.tfa:null,o=kind==='o'?d.otd[i]:null;
    if(o){name=o.title.slice(0,80);key=o.pages[0]&&o.pages[0].key||name;text=o.title+(o.pages[0]?'\n\n'+await fullText(l,o.pages[0].key):'')}
-   else{name=a.title;key=a.key;text=await fullText(l,a.key);if(text.length<200)text=a.x}}
-  if(!text||text.length<60)throw new Error('Metin çok kısa');
-  const added=addLesson(l,name,text,key,ex);toast(added.length>1?added.length+' ders eklendi':'Ders eklendi: '+name);if(tab==='lib'&&libView==='feed')draw()}
- catch(x){toast('Eklenemedi: '+(x.message||x));if(b){b.disabled=false;b.innerHTML='<span>＋</span><small>'+(kind==='b'?'Çıkar':'Ekle')+'</small>'}}};
+   else{name=a.title;key=a.key;text=await fullText(l,a.key);if(text.length<200)text=a.x}}}
+ if(!text||text.length<60)throw new Error('Metin çok kısa');
+ return G[ck]={name,text,key,ex}}
+window.feedAdd=async function(kind,i,fromPv){const l=lang();const b=document.querySelector('[data-fd="'+kind+i+'"]'),pb=document.getElementById('fdpv-add');if(b){b.disabled=true;b.innerHTML='<small>…</small>'}if(pb){pb.disabled=true;pb.textContent='Ekleniyor…'}
+ try{const g=await feedGet(kind,i);const added=addLesson(l,g.name,g.text,g.key,g.ex);toast(added.length>1?added.length+' ders eklendi':'Ders eklendi: '+g.name);feedClosePv();if(tab==='lib'&&libView==='feed')draw()}
+ catch(x){toast('Eklenemedi: '+(x.message||x));if(b){b.disabled=false;b.innerHTML='<span>＋</span><small>'+(kind==='b'?'Çıkar':'Ekle')+'</small>'}if(pb){pb.disabled=false;pb.textContent='＋ Derse ekle'}}};
+window.feedClosePv=function(){const o=document.getElementById('fdpv');if(o)o.remove();document.body.classList.remove('fdpv-open')};
+window.feedPreview=async function(kind,i){feedClosePv();const l=lang(),en=entries(l).find(x=>x.kind===kind&&x.i===i);if(!en)return;const m=SRC[en.src];
+ const o=document.createElement('div');o.id='fdpv';o.className='fdpv-bg';o.onclick=ev=>{if(ev.target===o)feedClosePv()};
+ o.innerHTML=`<div class="fdpv" role="dialog" aria-label="Önizleme"><div class="fdpv-h"><span class="fdm"><i style="background:${m.c}"></i>${e(m.n)}${en.sub?' · '+e(en.sub):''}</span><button type="button" class="fdpv-x" onclick="feedClosePv()" aria-label="Kapat">✕</button></div><h3>${e(en.title)}</h3><div class="fdpv-b" id="fdpv-b"><p class="fdpv-ld">Metin yükleniyor…</p></div><div class="fdpv-f"><button type="button" id="fdpv-add" class="fdpv-add" disabled onclick="feedAdd('${kind}',${i},1)">＋ Derse ekle</button></div></div>`;document.body.append(o);document.body.classList.add('fdpv-open');
+ try{const g=await feedGet(kind,i);if(!document.getElementById('fdpv'))return;const words=(g.text.match(/\S+/g)||[]).length,paras=g.text.split(/\n{2,}|\n/).map(x=>x.trim()).filter(Boolean);let shown=0,html='';for(const p of paras){if(shown>3200){html+='<p class="fdpv-more">… devamı derse eklenince okunur</p>';break}html+='<p>'+e(p)+'</p>';shown+=p.length}
+  document.getElementById('fdpv-b').innerHTML=`<p class="fdpv-meta">${words} kelime${g.ex&&g.ex.au?' · 🎧 sesli':''}${g.ex&&g.ex.url?` · <a href="${e(g.ex.url)}" target="_blank" rel="noopener">kaynakta aç</a>`:''}</p>${html}`;const b=document.getElementById('fdpv-add');if(b)b.disabled=false}
+ catch(x){const b=document.getElementById('fdpv-b');if(b)b.innerHTML='<p class="fdpv-ld">Metin alınamadı: '+e(x.message||x)+'</p><p><button type="button" class="fdpv-add" onclick="feedPreview(\''+kind+'\','+i+')">Tekrar dene</button></p>'}};
 window.feedAuto=function(on){D.feedAuto=!!on;save();draw()};
 window.feedRefresh=function(){const l=lang();delete F[l];feedLoad(l,true);draw()};
 const SRC={voa:{n:'VOA',c:'#1b5fc1'},bbc:{n:'BBC',c:'#bb1919'},wp:{n:'Wikipedia',c:'#4a4f57'},wn:{n:'Wikinews',c:'#23804f'}};
@@ -58,7 +68,7 @@ function entries(l){const d=F[l]||{news:[],read:[],otd:[],tfa:null},out=[];
  (d.otd||[]).forEach((x,i)=>out.push({src:'wp',kind:'o',i,title:x.title,sub:'Tarihte bugün',x:'',img:'',key:(x.pages[0]&&x.pages[0].key)||x.title.slice(0,80)}));
  return out}
 function card(x,l){const m=SRC[x.src],ini=e(m.n.slice(0,1)),ex=strip(x.x||'').slice(0,150);
- return`<div class="fdc"><div class="fdimg" style="--c:${m.c}">${x.img?`<img src="${e(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span>${ini}</span></div><div class="fdb"><div class="fdm"><i style="background:${m.c}"></i>${e(m.n)}${x.sub?' · '+e(x.sub):''}</div><b>${e(x.title)}</b>${ex?`<p>${e(ex)}${strip(x.x||'').length>150?'…':''}</p>`:''}</div><button type="button" class="fdadd" data-fd="${x.kind}${x.i}" aria-label="${e(x.lab||'Derse ekle')}: ${e(x.title)}" onclick="feedAdd('${x.kind}',${x.i})"><span>＋</span><small>${e(x.lab==='Dersi çıkar'?'Çıkar':'Ekle')}</small></button></div>`}
+ return`<div class="fdc"><div class="fdimg" style="--c:${m.c}" onclick="feedPreview('${x.kind}',${x.i})">${x.img?`<img src="${e(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span>${ini}</span></div><div class="fdb" onclick="feedPreview('${x.kind}',${x.i})"><div class="fdm"><i style="background:${m.c}"></i>${e(m.n)}${x.sub?' · '+e(x.sub):''}</div><b>${e(x.title)}</b>${ex?`<p>${e(ex)}${strip(x.x||'').length>150?'…':''}</p>`:''}</div><button type="button" class="fdadd" data-fd="${x.kind}${x.i}" aria-label="${e(x.lab||'Derse ekle')}: ${e(x.title)}" onclick="feedAdd('${x.kind}',${x.i})"><span>＋</span><small>${e(x.lab==='Dersi çıkar'?'Çıkar':'Ekle')}</small></button></div>`}
 window.feedView=function(l){if(!WK[l])return`<div class="box">Güncel akış şimdilik İngilizce, Almanca ve Rusça için var.</div>`;
  if(!F[l]&&!busy[l]&&!err[l])feedLoad(l);const d=F[l];
  const top=`<div class="fdhead"><div><h3>📰 Güncel</h3><small>Haber ve makaleleri tek dokunuşla derse çevir</small></div><button type="button" class="fdref" onclick="feedRefresh()" aria-label="Yenile">↻</button></div>`;

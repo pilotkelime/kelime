@@ -9,11 +9,12 @@ const r=await p.evaluate(async()=>{D.lang='en';save();const long=('Sentence numb
   if(u.includes('w/api.php'))return new Response(JSON.stringify({query:{pages:{1:{extract:long+'\n\n'+long}}}}),{status:200});return new Response('{}',{status:404})};
  tab='lib';libView='feed';draw();await new Promise(r=>setTimeout(r,600));
  const items=document.querySelectorAll('.fdc').length;const before=D.texts.length;
+await feedPreview('r',0);await new Promise(r=>setTimeout(r,500));const pv=!!document.getElementById('fdpv')&&document.querySelectorAll('#fdpv-b p').length>1&&!document.getElementById('fdpv-add').disabled;const stillThere=document.querySelectorAll('.fdc').length;feedClosePv();
  const chips=[...document.querySelectorAll('.fdchips button')].map(b=>b.textContent.trim());await feedAdd('r',0);await new Promise(r=>setTimeout(r,400));
  await feedAdd('v',0);await new Promise(r=>setTimeout(r,300));const va=D.texts[D.texts.length-1];
  await feedAdd('b',0);await new Promise(r=>setTimeout(r,300));const bb=D.courses.find(c=>c.n==='BBC News');
  await feedAdd('n',0);await new Promise(r=>setTimeout(r,400));
  const c=D.courses.find(c=>c.n==='Güncel (Wikipedia)');
- const left=document.querySelectorAll('.fdc').length;return{chips,left,bbc:!!bb,voa:va&&va.au,voaCourse:!!D.courses.find(c=>c.n==='VOA Learning English'),items,added:D.texts.length-before,course:!!c,wu:(D.texts[D.texts.length-1]||{}).wu,seen:(D.feedSeen||[]).length,tabs:[...document.querySelectorAll('.lib-chips button')].map(b=>b.textContent).includes('📰 Güncel')}});
-assert(r.left===r.items-4&&r.chips.length>=3&&r.bbc&&r.voa==='https://x.test/a.mp3'&&r.voaCourse&&r.items>=6&&r.added>=4&&r.course&&r.tabs&&/wikipedia/.test(r.wu),JSON.stringify(r));
+ const left=document.querySelectorAll('.fdc').length;return{pv,stillThere,chips,left,bbc:!!bb,voa:va&&va.au,voaCourse:!!D.courses.find(c=>c.n==='VOA Learning English'),items,added:D.texts.length-before,course:!!c,wu:(D.texts[D.texts.length-1]||{}).wu,seen:(D.feedSeen||[]).length,tabs:[...document.querySelectorAll('.lib-chips button')].map(b=>b.textContent).includes('📰 Güncel')}});
+assert(r.pv&&r.stillThere===r.items&&r.left===r.items-4&&r.chips.length>=3&&r.bbc&&r.voa==='https://x.test/a.mp3'&&r.voaCourse&&r.items>=6&&r.added>=4&&r.course&&r.tabs&&/wikipedia/.test(r.wu),JSON.stringify(r));
 console.log('OK',JSON.stringify(r),er);await b.close()})().catch(e=>{console.error(e);process.exit(1)});
