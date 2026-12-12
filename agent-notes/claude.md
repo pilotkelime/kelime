@@ -291,3 +291,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - Bug: body.vl-audio class lingered after an audio lesson, so YouTube lessons got the 132px card + 2x2 side grid. vlessonScreen now removes it for non-audio lessons before ytApi().
 - Seek slider (#vlseek) restyled (custom track/thumb, --p var set in vlSheetTick/vlSeekInput) so the thumb sits flush at 0:00.
 - Test: tests/audio-class-reset.cjs.
+
+## v306
+- Sentence mode: new (blue) words under the sentence are LingQ-style rows (+ circle, word, "anlamı gör", ignore|known pill, speaker) instead of chips. `vlQuickSet(t,s)` sets s=3/2 and refreshes.
+- Purple auto-ignore candidate (`.w.sa`) is now vivid violet with underline in light/dark.
