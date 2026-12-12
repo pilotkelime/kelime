@@ -125,7 +125,7 @@
     modal.innerHTML = `<button class="lx-anki-scrim" type="button" aria-label="Kapat" onclick="this.closest('.lx-anki-modal').remove()"></button>
       <section class="lx-anki-card"><button class="lx-anki-close" type="button" aria-label="Kapat" onclick="this.closest('.lx-anki-modal').remove()">×</button>
       <div class="lx-wotd-kicker">Günün kelimesi · ${w.lang === 'de' ? 'Almanca' : 'İngilizce'}</div>
-      <div class="lx-anki-front"><div class="lx-anki-thumb">${w.img ? `<span>${lxEsc(w.word.slice(0,1).toUpperCase())}</span><img data-img="${lxEsc(w.img)}" alt="">` : lxEsc(w.word.slice(0,1).toUpperCase())}</div><h2>${lxEsc(w.word)}</h2><button type="button" class="lx-anki-sound" onclick="lxSpeakDailyWord()" aria-label="Kelimeyi seslendir">🔊</button></div>
+      <div class="lx-anki-front"><div class="lx-anki-thumb">${w.img ? `<span>${lxEsc(w.word.slice(0,1).toUpperCase())}</span><img data-img="${lxEsc(w.img)}" alt="">` : lxEsc(w.word.slice(0,1).toUpperCase())}</div><h2>${lxEsc(w.word)}</h2><button type="button" class="lx-anki-sound" onclick="lxSpeakDailyWord()" aria-label="Kelimeyi seslendir">${lxIcon('speaker','solo')}</button></div>
       <div class="lx-anki-answer" hidden><div class="lx-anki-divider"></div><div class="lx-anki-label">Anlamı</div><p>${lxEsc(w.mean || 'Anlam eklenmemiş')}</p>${w.example ? `<div class="lx-anki-label">Örnek</div><p class="lx-anki-example">${lxEsc(w.example)}</p>` : ''}</div>
       <button type="button" class="lx-anki-reveal" onclick="lxRevealDailyWord(this)">Cevabı göster</button>
       <button type="button" class="lx-anki-open" hidden onclick="lxOpenDailyWordExact()">Kartı aç</button></section>`;

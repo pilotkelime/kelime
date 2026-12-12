@@ -1,10 +1,22 @@
-/* Lexora ortak ikon seti: emojilerin yerine tek tip çizgi ikonlar (v231) */
+/* Lexora ortak ikon seti: bütün eylemler için tek tip çizgi ikonlar (v307) */
 (function () {
   const P = {
     speaker: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
     cards: '<rect x="3.5" y="6" width="12" height="14" rx="2.2"/><path d="M8 6V4.8A1.8 1.8 0 0 1 9.8 3h8.4A2.3 2.3 0 0 1 20.5 5.3v10A1.8 1.8 0 0 1 18.7 17H15.5"/>',
     video: '<rect x="3" y="5.5" width="13" height="13" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3"/>',
     play: '<path d="M8 5.5v13l11-6.5-11-6.5Z"/>',
+    previous: '<path d="M6 5v14M18 6l-9 6 9 6V6Z"/>',
+    next: '<path d="M18 5v14M6 6l9 6-9 6V6Z"/>',
+    up: '<path d="m5 15 7-7 7 7"/>',
+    down: '<path d="m5 9 7 7 7-7"/>',
+    undo: '<path d="M9 7 4 12l5 5M5 12h8a6 6 0 0 1 6 6"/>',
+    more: '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',
+    translate: '<path d="M3 5h12M9 2v3c0 5-2 8-5 10m2-7c2 3 4 5 8 7M14 21l5-11 4 11m-7-4h6"/>',
+    fullscreen: '<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>',
+    external: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v6H5V6h6"/>',
+    trash: '<path d="M4 7h16M9 7V4h6v3m3 0-1 14H7L6 7M10 11v6M14 11v6"/>',
+    tag: '<path d="M20 13 13 20 4 11V4h7l9 9Z"/><circle cx="8" cy="8" r="1"/>',
+    eyeoff: '<path d="M3 3l18 18M10.5 5.2A10.7 10.7 0 0 1 21 12a12 12 0 0 1-2.1 3.1M6.2 6.2A12.5 12.5 0 0 0 3 12a10.8 10.8 0 0 0 9 6 9.7 9.7 0 0 0 3.2-.5M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
     file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
     text: '<path d="M5 6h14M5 11h14M5 16h9"/>',
     books: '<path d="M4 4h4v16H4zM10 4h4v16h-4z"/><path d="m16 6 3.8-1 3 14.5-3.8 1z"/>',
@@ -44,9 +56,9 @@
     target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>'
   };
   const MAP = {
-    '🔊': 'speaker', '🔈': 'speaker', '🔉': 'speaker', '🃏': 'cards', '🎬': 'video', '▶': 'play', '📄': 'file', '📝': 'text',
+    '🔊': 'speaker', '🔈': 'speaker', '🔉': 'speaker', '🃏': 'cards', '🎬': 'video', '▶': 'play', '⏮': 'previous', '⏭': 'next', '◀': 'back', '📄': 'file', '📝': 'text',
     '📚': 'books', '🟡': 'table', '🌐': 'globe', '📥': 'download', '📋': 'clipboard', '✨': 'sparkles', '💬': 'chat',
-    '🗨': 'chat', '🗣': 'mic', '📜': 'scroll', '📖': 'bookopen', '🗂': 'folder', '⏱': 'clock', '🎨': 'palette', '⚙': 'gear', '💾': 'cloud', '🔁': 'repeat', '🤖': 'sparkles', '🚫': 'ban', '🖼': 'image', '✏': 'edit', '🕒': 'clock', '⏸': 'pause', '🔥': 'flame', '⭐': 'star', '📰': 'newspaper'
+    '🗨': 'chat', '🗣': 'mic', '🎙': 'mic', '📜': 'scroll', '📖': 'bookopen', '🗂': 'folder', '📁': 'folder', '⏱': 'clock', '🎨': 'palette', '⚙': 'gear', '💾': 'cloud', '🔁': 'repeat', '↶': 'undo', '↺': 'repeat', '🤖': 'sparkles', '🚫': 'ban', '🖼': 'image', '✏': 'edit', '🕒': 'clock', '⏸': 'pause', '🔥': 'flame', '⭐': 'star', '📰': 'newspaper', '✕': 'close', '×': 'close', '⋯': 'more', '▲': 'up', '▼': 'down', '⌃': 'up', '⌄': 'down', '⛶': 'fullscreen', '↗': 'external', '🏷': 'tag', '🗑': 'trash'
   };
   window.lxIcon = function (n, cls) {
     return '<svg class="lx-i' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (P[n] || '') + '</svg>';
@@ -60,8 +72,8 @@
       '<symbol id="lxi-' + k + '" viewBox="0 0 24 24">' + P[k] + '</symbol>').join('') + '</svg>';
     document.body.prepend(s);
   }
-  const RE = /^(\s*)(🔊|🔈|🔉|🃏|🎬|▶|📄|📝|📚|🟡|🌐|📥|📋|✨|💬|🗨|🗣|📜|📖|🗂|⏱|🎨|⚙|💾|🔁|🤖|🚫|🖼|✏|🕒|⏸|🔥|⭐|📰)️?\s?/u;
-  const SKIP = '.lcard,.lrow2,.lrow,.di>b,.di>span:not(.dwhen),.vs,.psent,.vpage,.atr,.aen,.pair,.vsent,.mean,textarea,input,script,style,svg,[data-no-icons]';
+  const RE = /^(\s*)(🔊|🔈|🔉|🃏|🎬|▶|⏮|⏭|◀|📄|📝|📚|🟡|🌐|📥|📋|✨|💬|🗨|🗣|🎙|📜|📖|🗂|📁|⏱|🎨|⚙|💾|🔁|↶|↺|🤖|🚫|🖼|✏|🕒|⏸|🔥|⭐|📰|✕|×|⋯|▲|▼|⌃|⌄|⛶|↗|🏷|🗑)️?\s?/u;
+  const SKIP = '.lcard,.lrow2,.lrow,.di>b,.di>span:not(.dwhen),.atr,.aen,.pair,.mean,textarea,input,script,style,svg,[data-no-icons]';
   const OK = 'button,summary,b,h2,h3,label,.lx-ai-badge,.lx-btn-ico,.lx-drop-ico,.lx-add-tab span,.lx-text-stats span,.lx-src-ico';
   function walk(root) {
     if (!root || root.nodeType !== 1 && root.nodeType !== 3) return;
