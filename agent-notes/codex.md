@@ -3,7 +3,13 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- (nothing claimed)
+- v265 draft rebased on v264. Required TTS_LIMIT binding. Live service pending.
+- ElevenLabs prototype (reader audio in `library.js`, client cache in `tts.js`,
+  isolated Cloudflare Worker in `elevenlabs-worker/`). Requires the user's
+  ElevenLabs and Cloudflare accounts before a real audio request can be tested.
+  Follow-up: fixed canceled-playback race and fetch cancellation; Worker now
+  supports per-language voice IDs, validates requests, and handles upstream
+  timeout. Account sign-in and live synthesis still pending; keep PR draft.
 
 
 ## Last releases
