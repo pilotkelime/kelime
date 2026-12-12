@@ -2295,3 +2295,5 @@ body[data-reader-prefs-word-style="sentence"] #vsent .vt,body[data-reader-prefs-
 .lw-act .lw-ign{border-color:#b04a4a;color:#b04a4a}
 .lw-bulk{width:100%;min-height:46px;margin:8px 0 2px;border-radius:14px;border:1.5px solid #b04a4a;background:#b04a4a14;color:#b04a4a;font-weight:800}
 .lesson-words-list button small.lw-act{white-space:nowrap;overflow:visible;text-overflow:clip;max-width:none;flex:0 0 auto;margin-left:auto;opacity:1}
+.lw-why{font-style:normal;font-size:12px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto}
+.lw-nm{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}.lw-nm b{min-width:0!important}.lw-nm .lw-why{display:block;margin-top:2px}

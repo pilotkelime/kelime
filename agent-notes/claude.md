@@ -261,3 +261,5 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v285: reader wordStyle options flow(A, rAF gradient underline per word, .vl-flow/--wp)/sentence(B, underline whole sentence)/underline(C)/marker/off; removed .vpen. Lesson words panel lists blue (new) words with filter chips (lwFilter).
 
 - v286: lesson words panel has purple (auto-detected proper names via autoIgn) filter: per-row Yoksay / Mavi yap (unign) and bulk ignore with undo toast (lwIgnore, lwUnpurple).
+
+- v287: purple category widened: lwUseless() flags fillers/interjections, single letters, Roman numerals, no-vowel/abbreviation tokens besides proper names; each row shows reason. Listing only, text colors unchanged; user decides.
