@@ -11,9 +11,9 @@ const ctx={console,crypto:webcrypto,TextEncoder,Blob,Response,Request,URL,AbortC
  lxDriveSaveLessonAudio:async(x,b)=>{drive={x,b}},
  fetch:async(u,o)=>{fetches++;const body=JSON.parse(o.body);assert(body.text.length<=1050);return new Response(new Blob(['MP3-'+fetches],{type:'audio/mpeg'}),{status:200,headers:{'Content-Type':'audio/mpeg'}})}};
 ctx.window=ctx;vm.createContext(ctx);vm.runInContext(src,ctx);
-localStorage.setItem('lexora-tts-config',JSON.stringify({url:'https://worker.example',token:'x'.repeat(48),enabled:true}));
 const text=('This is a sentence with several words. '.repeat(80)+'The end.').trim(),lesson={id:'lesson1',l:'en',n:'Long lesson',t:text};
 (async()=>{const progress=[];await ctx.ttsGenerateLesson(lesson,(n,t)=>progress.push([n,t]));
+ assert.strictEqual(ctx.ttsConfigured(),true);assert.strictEqual(ctx.ttsConfig().url,'https://lexora-tts.askarhanifi.workers.dev');
  assert(fetches>1);assert.strictEqual(ready,1);assert(stored&&stored.b.size>0);assert(drive&&drive.x===lesson&&drive.b.size===stored.b.size);
  assert(lesson.auLocal===1&&lesson.auTts==='elevenlabs'&&/lesson1-tts-/.test(lesson.au));assert(lesson.cueEst===1);assert(progress.length===fetches);
  const before=fetches;await ctx.ttsGenerateLesson(lesson);assert.strictEqual(fetches,before);assert(saves>=2);

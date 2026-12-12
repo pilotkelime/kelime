@@ -3,6 +3,11 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
+- v291: zero-setup ElevenLabs reader audio. Lexora uses the fixed Worker without
+  a device token; the Worker keeps the provider key secret, accepts only the
+  production origin, rate-limits by client IP, and falls back to permitted
+  premade voices when a paid Voice Library voice returns 402. Play still creates
+  one lesson MP3, attaches it, and immediately hands it to Drive sync.
 - v290: text-reader Play generates one reusable ElevenLabs MP3, stores it in
   the existing lesson-audio cache, attaches it to the lesson, uploads both the
   audio and updated lesson to Drive appDataFolder, then plays it. Other devices
