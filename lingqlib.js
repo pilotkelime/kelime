@@ -87,7 +87,7 @@ window.lqAudioPlayer=function(elId,x,o){o=o||{};if(LQA)try{LQA.destroy()}catch(e
   if(o.start>0)try{a.currentTime=Math.min(o.start,Math.max(0,(a.duration||o.start+1)-.5))}catch(e){}
   if(!ready){ready=true;try{ev.onReady&&ev.onReady({target:P})}catch(e){}if(o.autoplay)P.playVideo()}});
  a.addEventListener('error',()=>{try{toast('Ders sesi açılamadı (internet bağlantısı?)')}catch(e){}});
- a.playbackRate=D.vspd||1;a.src=x.au;LQA=P;window.LQA=P;return P};
+ a.playbackRate=D.vspd||1;a.src=x.au;if(window.lxAudioLocal)lxAudioLocal(x.au).then(u=>{if(u&&a.paused&&!a.currentTime)a.src=u});LQA=P;window.LQA=P;return P};
 
 // ---- toplayıcı: lingq.com'da çalışır (yer imi / Claude). Dışarıya hiçbir şey göndermez; sadece Lexora penceresine veya dosyaya verir.
 function LQ_COLLECT(O){(async()=>{

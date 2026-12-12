@@ -33,7 +33,7 @@ function course(l,n){n=n||'Güncel (Wikipedia)';let c=D.courses.find(c=>c.l===l&
 function addLesson(l,name,text,key,ex){const w=WK[l],url=ex&&ex.url||(key?'https://'+w+'.wikipedia.org/wiki/'+encodeURIComponent(key):'https://'+w+'.wikipedia.org/'),cid=course(l,ex&&ex.course);
  const parts=typeof splitLong==='function'&&!(ex&&ex.au)?splitLong(name,text):[{n:name,t:text}];const added=[];
  for(const x of parts){const t={id:uid('t'),l,c:cid,n:x.n,t:x.t,src:'web',wu:url,coverUrl:ex&&ex.img||''};if(ex&&ex.au&&parts.length===1)t.au=ex.au;D.texts.push(t);added.push(t)}
- D.feedSeen=(D.feedSeen||[]).concat(['k:'+l+':'+(key||name)]).slice(-400);save();try{queueLessonCovers(added);queueLessonTranslations(added)}catch(x){}return added}
+ D.feedSeen=(D.feedSeen||[]).concat(['k:'+l+':'+(key||name)]).slice(-400);save();if(ex&&ex.au&&window.lxAudioSave)lxAudioSave(ex.au);try{queueLessonCovers(added);queueLessonTranslations(added)}catch(x){}return added}
 const seen=(l,key)=>(D.feedSeen||[]).includes('k:'+l+':'+key);
 const G={};
 async function feedGet(kind,i){const l=lang(),d=F[l],ck=l+'|'+kind+i+'|'+((V[l]||[])[i]||{}).link;if(G[ck])return G[ck];let name,text,key,ex;
