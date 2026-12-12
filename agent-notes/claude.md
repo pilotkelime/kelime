@@ -259,3 +259,5 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v284: sentence mode: pen underline (.vpen, rAF vlPenStart), swipe to turn sentences (touch handlers, IIFE at end of library.js), new (blue) words as chips under sentence (.vsnew), progress scrub has fine mode (drag finger down = slower) + tip hint.
 
 - v285: reader wordStyle options flow(A, rAF gradient underline per word, .vl-flow/--wp)/sentence(B, underline whole sentence)/underline(C)/marker/off; removed .vpen. Lesson words panel lists blue (new) words with filter chips (lwFilter).
+
+- v286: lesson words panel has purple (auto-detected proper names via autoIgn) filter: per-row Yoksay / Mavi yap (unign) and bulk ignore with undo toast (lwIgnore, lwUnpurple).

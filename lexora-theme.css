@@ -2287,3 +2287,11 @@ body[data-reader-prefs-word-style="sentence"] #vsent .vt,body[data-reader-prefs-
 .lw-filters button{min-height:40px;padding:0 12px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:14px}
 .lw-filters button.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,var(--card))}
 .lesson-words-list .lvc.lnew{min-width:48px}
+
+.lesson-words-list .lvc.lpur{min-width:48px;background:#e4d5fb;color:#4b2a8a}
+:root[data-theme=dark] .lesson-words-list .lvc.lpur{background:#3b2f5a;color:#e4d5fb}
+.lw-act{display:flex;gap:8px;margin-left:auto}
+.lw-act span{min-height:36px;display:inline-flex;align-items:center;padding:0 9px;border-radius:18px;border:1.5px solid var(--line);font-weight:700;font-size:13px;background:var(--card);color:var(--fg)}
+.lw-act .lw-ign{border-color:#b04a4a;color:#b04a4a}
+.lw-bulk{width:100%;min-height:46px;margin:8px 0 2px;border-radius:14px;border:1.5px solid #b04a4a;background:#b04a4a14;color:#b04a4a;font-weight:800}
+.lesson-words-list button small.lw-act{white-space:nowrap;overflow:visible;text-overflow:clip;max-width:none;flex:0 0 auto;margin-left:auto;opacity:1}
