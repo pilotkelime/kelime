@@ -213,3 +213,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v268 (Claude)
 - audiocache.js: lxAudioSave/lxAudioLocal store feed-lesson audio in Cache API "lexora-audio" (best effort, needs CORS); lqAudioPlayer prefers the local copy.
+
+## v269 (Claude)
+- More YouTube channels in YT list (aviation, tech, history, books, language learning, DE). Unresolvable handles are skipped.

@@ -17,7 +17,7 @@ function norm(j){const out={news:[],read:[],tfa:null,otd:[]};
  for(const o of ((j.onthisday||[]).slice(0,6)))out.otd.push({title:(o.year!=null?o.year+' — ':'')+strip(o.text),year:o.year,pages:(o.pages||[]).slice(0,1).map(p=>({t:p.titles&&p.titles.normalized||p.title,key:p.title}))});
  return out}
 async function jf(n){const r=await fetch('feeds/'+n+'?d='+ymd(new Date()),{cache:'no-store'});if(!r.ok)return[];const j=await r.json();return j.items||[]}
-async function ytLoad(l){if(Y[l]!==undefined)return;Y[l]=null;try{Y[l]=(await jf('youtube.json')).filter(x=>x&&x.id&&x.lang===l).slice(0,40)}catch(x){}if(tab==='lib'&&libView==='feed')draw()}
+async function ytLoad(l){if(Y[l]!==undefined)return;Y[l]=null;try{Y[l]=(await jf('youtube.json')).filter(x=>x&&x.id&&x.lang===l).slice(0,80)}catch(x){}if(tab==='lib'&&libView==='feed')draw()}
 async function voaLoad(l){ytLoad(l);if(V[l]!==undefined||!FILES[l])return;V[l]=null;try{V[l]=(await jf(FILES[l])).filter(x=>x&&x.text&&x.text.length>=120).slice(0,15)}catch(x){}
  if(l==='en'){try{B[l]=(await jf('bbc.json')).filter(x=>x&&x.title&&x.link).slice(0,20)}catch(x){}}if(tab==='lib'&&libView==='feed')draw()}
 window.feedLoad=async function(l,force){voaLoad(l);const w=WK[l];if(!w){err[l]='Bu dil için akış yok (EN, DE, RU).';return}const dk=ymd(new Date());
