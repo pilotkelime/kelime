@@ -95,18 +95,21 @@ const SRC={b6:{n:'6 Minute English',c:'#0a7a5a'},gnp:{n:'Global News',c:'#8a1c1c
 let feedSrc='all';
 window.feedSrcSet=function(k){feedSrc=k;draw()};
 function durMin(d){d=String(d||'');let s=0;if(/:/.test(d))d.split(':').forEach(p=>s=s*60+(+p||0));else s=+d||0;return s?Math.max(1,Math.round(s/60))+' dk':'ses'}
+function tsOf(d){const t=Date.parse(d||'');return isNaN(t)?0:t}
+function today0(){const d=new Date();d.setHours(0,0,0,0);return d.getTime()}
+function ago(t){if(!t)return'';const m=(Date.now()-t)/6e4;if(m<60)return Math.max(1,Math.round(m))+' dk önce';if(m<1440)return Math.round(m/60)+' sa önce';const d=Math.round(m/1440);if(d<2)return'dün';if(d<30)return d+' gün önce';return new Date(t).toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:d>300?'numeric':undefined})}
 function entries(l){const d=F[l]||{news:[],read:[],otd:[],tfa:null},out=[];
- (V[l]||[]).forEach((x,i)=>out.push({src:l==='de'?'wn':'voa',kind:'v',i,title:x.title,sub:(x.au?'🎧 sesli':''),x:x.desc||x.text,full:x.text,img:x.img,key:x.link}));
- (B[l]||[]).forEach((x,i)=>out.push({src:'bbc',kind:'b',i,title:x.title,sub:x.cat&&x.cat!=='top'?x.cat.replace(/_/g,' '):'',x:x.desc,img:x.img,key:x.link,lab:'Dersi çıkar'}));
- (A[l]||[]).forEach((x,i)=>out.push({src:x.src==='6min'?'b6':'gnp',kind:'a',i,title:x.title,sub:'🎧 '+durMin(x.dur),x:x.desc,img:x.img,key:x.au,lab:'Dersi çıkar'}));
- (Y[l]||[]).forEach((x,i)=>out.push({src:'yt',kind:'y',i,title:x.title,sub:x.ch,x:x.desc,img:x.img,key:x.link}));
+ (V[l]||[]).forEach((x,i)=>out.push({src:l==='de'?'wn':'voa',kind:'v',i,title:x.title,sub:(x.au?'🎧 sesli':''),x:x.desc||x.text,full:x.text,img:x.img,key:x.link,ts:tsOf(x.date)}));
+ (B[l]||[]).forEach((x,i)=>out.push({src:'bbc',kind:'b',i,title:x.title,sub:x.cat&&x.cat!=='top'?x.cat.replace(/_/g,' '):'',x:x.desc,img:x.img,key:x.link,lab:'Dersi çıkar',ts:tsOf(x.date)}));
+ (A[l]||[]).forEach((x,i)=>out.push({src:x.src==='6min'?'b6':'gnp',kind:'a',i,title:x.title,sub:'🎧 '+durMin(x.dur),x:x.desc,img:x.img,key:x.au,lab:'Dersi çıkar',ts:tsOf(x.date)}));
+ (Y[l]||[]).forEach((x,i)=>out.push({src:'yt',kind:'y',i,title:x.title,sub:x.ch,x:x.desc,img:x.img,key:x.link,ts:tsOf(x.date)}));
  (d.news||[]).forEach((x,i)=>out.push({src:'wp',kind:'n',i,title:x.title,sub:'Haberlerde',x:x.story,img:(x.links[0]||{}).img,key:(x.links[0]&&x.links[0].t)||x.title}));
  if(d.tfa)out.push({src:'wp',kind:'t',i:0,title:d.tfa.title,sub:'Günün seçkin maddesi',x:d.tfa.x,img:d.tfa.img,key:d.tfa.key});
  (d.read||[]).forEach((x,i)=>out.push({src:'wp',kind:'r',i,title:x.title,sub:'En çok okunan',x:x.x,img:x.img,key:x.key}));
  (d.otd||[]).forEach((x,i)=>out.push({src:'wp',kind:'o',i,title:x.title,sub:'Tarihte bugün',x:'',img:x.img||'',key:(x.pages[0]&&x.pages[0].key)||x.title.slice(0,80)}));
- return out}
+ return out.map((x,n)=>(x.dt=x.ts,x.ts||(x.ts=today0()-n),x)).sort((a,b)=>b.ts-a.ts)}
 function card(x,l){const m=SRC[x.src],ini=e(m.n.slice(0,1)),ex=strip(x.x||'').slice(0,150);
- return`<div class="fdc"><div class="fdimg" style="--c:${m.c}" onclick="feedPreview('${x.kind}',${x.i})">${x.img?`<img src="${e(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span>${ini}</span>${(()=>{const c=cnt(l+x.kind+x.i+(x.key||''),l,x.full);return c?lnum(c):''})()}</div><div class="fdb" onclick="feedPreview('${x.kind}',${x.i})"><div class="fdm"><i style="background:${m.c}"></i>${e(m.n)}${x.sub?' · '+e(x.sub):''}</div><b>${e(x.title)}</b>${ex?`<p>${e(ex)}${strip(x.x||'').length>150?'…':''}</p>`:''}</div><button type="button" class="fdadd" data-fd="${x.kind}${x.i}" aria-label="${e(x.lab||'Derse ekle')}: ${e(x.title)}" onclick="feedAdd('${x.kind}',${x.i})"><span>＋</span><small>${e(x.lab==='Dersi çıkar'?'Çıkar':'Ekle')}</small></button></div>`}
+ return`<div class="fdc"><div class="fdimg" style="--c:${m.c}" onclick="feedPreview('${x.kind}',${x.i})">${x.img?`<img src="${e(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span>${ini}</span>${(()=>{const c=cnt(l+x.kind+x.i+(x.key||''),l,x.full);return c?lnum(c):''})()}</div><div class="fdb" onclick="feedPreview('${x.kind}',${x.i})"><div class="fdm"><i style="background:${m.c}"></i>${e(m.n)}${x.sub?' · '+e(x.sub):''}${x.dt?' · '+e(ago(x.dt)):''}</div><b>${e(x.title)}</b>${ex?`<p>${e(ex)}${strip(x.x||'').length>150?'…':''}</p>`:''}</div><button type="button" class="fdadd" data-fd="${x.kind}${x.i}" aria-label="${e(x.lab||'Derse ekle')}: ${e(x.title)}" onclick="feedAdd('${x.kind}',${x.i})"><span>＋</span><small>${e(x.lab==='Dersi çıkar'?'Çıkar':'Ekle')}</small></button></div>`}
 window.feedView=function(l){if(!WK[l])return`<div class="box">Güncel akış şimdilik İngilizce, Almanca ve Rusça için var.</div>`;
  if(!F[l]&&!busy[l]&&!err[l])feedLoad(l);const d=F[l];if(d)imgFill(l);
  const top=`<div class="fdhead"><div><h3>📰 Güncel</h3><small>Haber ve makaleleri tek dokunuşla derse çevir</small></div><button type="button" class="fdref" onclick="feedRefresh()" aria-label="Yenile">↻</button></div>`;

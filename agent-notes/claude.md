@@ -245,3 +245,5 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v278 (Claude)
 - Güncel hides only items whose lesson currently exists (wu/yt/auSrc match); deleting a lesson makes it reappear. Auto-add still uses D.feedSeen (seenEver) so deleted lessons are not re-added automatically. delL drops the local audio blob from Cache API (Drive copy stays).
+
+- v279: Güncel entries sorted newest→oldest by item date (tsOf); wp items (no date) use today midnight; card meta shows relative age (ago).
