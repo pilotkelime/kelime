@@ -8,7 +8,7 @@ const r=await p.evaluate(async()=>{
  let puts=0;window.fetch=async(u,o)=>{await new Promise(r=>setTimeout(r,80));if(o&&o.method)puts++;return new Response(JSON.stringify({files:[],id:'f'+puts}),{status:200})};
  syncNow();await new Promise(r=>setTimeout(r,600));
  go('rev');await new Promise(r=>setTimeout(r,200));          // başka ekrana geç
- const bar=document.getElementById('syncbar'),vis=bar&&bar.style.display!=='none',btn=document.getElementById('syncstop'),h=btn.getBoundingClientRect().height;
+ document.getElementById('syncbar-t').click();const bar=document.getElementById('syncbar'),vis=bar&&bar.style.display!=='none',btn=document.getElementById('syncstop'),h=btn.getBoundingClientRect().height;
  const p0=puts;syncStop();await new Promise(r=>setTimeout(r,1500));
  const p1=puts;await new Promise(r=>setTimeout(r,800));
  return{vis,h,stoppedGrowth:puts-p1,putsBefore:p0,putsAfter:p1,msg:document.getElementById('syncbar-t').textContent}});

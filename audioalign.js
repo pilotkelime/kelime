@@ -37,8 +37,34 @@ window.lxAlignGemini=async function(x){if(!x||!x.auLocal||!(x.cues||[]).length)t
  for(let i=1;i<n;i++)if(B[i]<=B[i-1]+.2)B[i]=Math.min(B[i-1]+.3,dur);
  x.cues.forEach((q,i)=>{q.a=+B[i].toFixed(2);q.b=+(i<n-1?B[i+1]:(an?Math.min(dur,an.end+.2):dur)).toFixed(2)});
  x.cueEst=Math.round(dur);x.cueAl=2;x.dur=Math.round(dur);x.mt=Date.now();save();return true};
+
+// Whisper (cihaz içinde, anahtarsız): transformers.js ile kelime zamanlı döküm → ders metnine hizalama. İlk kullanımda model (~75 MB) iner.
+function nrm(s){return String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^\p{L}\p{N}]/gu,'')}
+function lev1(a,b){if(a===b)return true;if(a.length<4||b.length<4)return false;if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;if(a.slice(i+1)===b.slice(i+1))return true;if(a.slice(i)===b.slice(i+1))return true;if(a.slice(i+1)===b.slice(i))return true;return false}
+window.lxAlignWords=function(cues,asr,dur){const W=asr.map(w=>({n:nrm(w.t),s:w.s,e:w.e})).filter(w=>w.n);if(!W.length)return null;
+ const starts=[];let ptr=0;
+ for(const c of cues){const tk=String(c.t||'').split(/\s+/).map(nrm).filter(Boolean),k=Math.min(4,tk.length);if(!k){starts.push(null);continue}
+  const need=k>=3?2:1;let found=-1;for(const win of [tk.length*2+25,250]){let best=-1,bs=0;for(let i=ptr;i<Math.min(W.length,ptr+win);i++){let sc=0;for(let j=0;j<k&&i+j<W.length;j++)if(lev1(W[i+j].n,tk[j]))sc++;if(sc>=need&&sc>bs){bs=sc;best=i;if(sc===k)break}}if(best>=0){found=best;break}}
+  if(found<0){starts.push(null);continue}starts.push(found);ptr=found+Math.max(1,Math.floor(tk.length*.8))}
+ const n=cues.length,T=new Array(n).fill(null);starts.forEach((i,ci)=>{if(i==null)return;const prevEnd=i>0?W[i-1].e:0,t=i>0?(prevEnd+W[i].s)/2:Math.max(0,W[i].s-.1);T[ci]=Math.min(W[i].s,Math.max(prevEnd,t))});
+ let ok=T.filter(v=>v!=null).length;if(ok<Math.max(2,n*.4))return null;
+ // monotonik yap, eksikleri karakter oranıyla doldur
+ let lastv=-1;for(let i=0;i<n;i++){if(T[i]!=null){if(T[i]<=lastv)T[i]=null;else lastv=T[i]}}
+ const end=Math.min(dur,W[W.length-1].e+.25),len=cues.map(c=>Math.max(4,String(c.t||'').length));
+ let i=0;while(i<n){if(T[i]!=null){i++;continue}let j=i;while(j<n&&T[j]==null)j++;const a=i>0?T[i-1]:Math.max(0,W[0].s-.1),z=j<n?T[j]:end;let tot=0;for(let q=i-1<0?0:i-1;q<j;q++)tot+=len[q];let acc=i>0?len[i-1]:0;for(let q=i;q<j;q++){T[q]=a+(z-a)*(acc/Math.max(1,tot));acc+=len[q]}i=j}
+ if(T[0]>W[0].s)T[0]=Math.max(0,W[0].s-.1);
+ return{T,end,matched:ok}};
+window.lxAlignWhisper=async function(x,say){say=say||(()=>{});if(!x||!x.auLocal||!(x.cues||[]).length)throw new Error('Önce bu cihazda saklı bir ses ekle.');const blob=await lxAuBlob(x.au);if(!blob)throw new Error('Ses dosyası bulunamadı.');
+ say('Ses hazırlanıyor…');const data=await pcm(blob);const dur=data.length/16000;if(dur>3600)throw new Error('Ses çok uzun.');
+ say('Whisper yükleniyor (ilk seferde ~75 MB iner)…');let T;try{T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3')}catch(e){throw new Error('Whisper kütüphanesi yüklenemedi: internet bağlantısını kontrol et.')}
+ let pipe;try{pipe=await T.pipeline('automatic-speech-recognition','Xenova/whisper-base',{progress_callback:p=>{if(p&&p.status==='progress'&&p.total)say('Model iniyor %'+Math.round(p.progress||0))}})}catch(e){throw new Error('Whisper modeli yüklenemedi: '+(e&&e.message||e))}
+ say('Dinleniyor, kelimeler zamanlanıyor… (uzun sürebilir)');const lang={en:'english',de:'german',ru:'russian'}[x.l]||'english';
+ const out=await pipe(data,{return_timestamps:'word',chunk_length_s:30,stride_length_s:5,language:lang,task:'transcribe'});
+ const asr=(out.chunks||[]).map(c=>({t:c.text,s:c.timestamp[0],e:c.timestamp[1]==null?c.timestamp[0]+.3:c.timestamp[1]})).filter(w=>w.s!=null);
+ const r=lxAlignWords(x.cues,asr,dur);if(!r)throw new Error('Whisper çıktısı ders metniyle eşleşmedi (ses başka bir metni okuyor olabilir).');
+ const n=x.cues.length;x.cues.forEach((q,i)=>{q.a=+r.T[i].toFixed(2);q.b=+(i<n-1?r.T[i+1]:r.end).toFixed(2)});x.cueEst=Math.round(dur);x.cueAl=3;x.dur=Math.round(dur);x.mt=Date.now();save();return true};
 window.lxAlignBest=async function(x){try{if(aiCfg().key&&await lxAlignGemini(x))return true}catch(e){}return window.lxAlign(x)};
-window.lxAuRealign=async function(mode){const x=D.texts[cur];if(!x)return;try{toast(mode==='gem'?'Gemini dinliyor, cümle zamanları çıkarılıyor…':'Ses analiz ediliyor…');let ok=false,gwhy='';if(mode==='gem'){try{ok=await lxAlignGemini(x)}catch(e){gwhy=String(e&&e.message||e);ok=await lxAlign(x);if(ok)toast('Gemini olmadı ('+gwhy+'); ses analiziyle hizalandı.')}}else ok=await lxAlign(x);if(!ok)throw new Error((gwhy?gwhy+' · ':'')+(window.lxAlignWhy||'Hizalama yapılamadı.'));const m=document.getElementById('sh2');if(m)m.remove();toast('✅ Cümle zamanları güncellendi');if(tab==='vlesson')draw()}catch(e){const t=document.createElement('div');t.className='toast';t.textContent='⚠️ '+(e&&e.message||e);document.body.append(t);setTimeout(()=>t.remove(),8000)}};
+window.lxAuRealign=async function(mode){const x=D.texts[cur];if(!x)return;try{toast(mode==='gem'?'Gemini dinliyor, cümle zamanları çıkarılıyor…':mode==='wsp'?'Whisper başlıyor…':'Ses analiz ediliyor…');let ok=false,gwhy='';if(mode==='wsp'){const pill=document.createElement('div');pill.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:max(2px,env(safe-area-inset-top));z-index:99999;background:#0b1f3ae6;color:#fff;border-radius:12px;padding:4px 12px;font-size:12px;pointer-events:none;max-width:90vw';document.body.append(pill);try{ok=await lxAlignWhisper(x,m=>pill.textContent='🧠 '+m)}finally{pill.remove()}}else if(mode==='gem'){try{ok=await lxAlignGemini(x)}catch(e){gwhy=String(e&&e.message||e);ok=await lxAlign(x);if(ok)toast('Gemini olmadı ('+gwhy+'); ses analiziyle hizalandı.')}}else ok=await lxAlign(x);if(!ok)throw new Error((gwhy?gwhy+' · ':'')+(window.lxAlignWhy||'Hizalama yapılamadı.'));const m=document.getElementById('sh2');if(m)m.remove();toast('✅ Cümle zamanları güncellendi');if(tab==='vlesson')draw()}catch(e){const t=document.createElement('div');t.className='toast';t.textContent='⚠️ '+(e&&e.message||e);document.body.append(t);setTimeout(()=>t.remove(),8000)}};
 
 window.lxAlignWhy='';
 function greedy(cs,an){const n=cs.length,tot=cs.reduce((a,b)=>a+b,0),span=an.end-an.start,b=[];let cum=0,last=an.start;for(let i=0;i<n-1;i++){cum+=cs[i];const e=an.start+span*cum/tot;let best=e,bd=4;for(const p of an.pauses){const m=(p.s+p.e)/2,d=Math.abs(m-e);if(d<bd&&m>last+.3){bd=d;best=m}}if(best<=last+.3)best=Math.min(an.end-.3,last+.3);b.push(best);last=best}return{b,start:an.start,end:an.end}}

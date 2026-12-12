@@ -271,3 +271,5 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v290: lxAlignGemini (Gemini gives sentence start times, snapped to real pauses, cueAl=2) + lxAlignBest (Gemini then silence fallback) used on audio attach; Ses tab has "Gemini ile hizala" / "Ses analiziyle hizala" buttons (lxAuRealign). tests/audio-align-gemini.cjs.
 
 - v291: lxAlign now sets lxAlignWhy with a specific reason and falls back to greedy pause snapping when Viterbi finds no path; realign errors shown 8s; Gemini failure falls back to silence analysis.
+
+- v292: sync status bar is now a small top pill (tap = panel with Durdur/Gizle) so it no longer covers controls. Added on-device Whisper alignment (lxAlignWhisper via transformers.js from jsdelivr, model Xenova/whisper-base, word timestamps) + lxAlignWords (fuzzy cue<->ASR word matching, tests/audio-whisper-words.cjs); Ses tab button. Model load itself untested in sandbox (network blocked). tests/audio-sync.cjs fails at HEAD with "Google Drive eşitlemesi kurulmadı" (pre-existing, not investigated).

@@ -71,7 +71,7 @@ function msHandlers(){if(!('mediaSession' in navigator))return;const h=(n,f)=>{t
  h('seekbackward',()=>mine()?LQA.seekTo(LQA.getCurrentTime()-5):window.plBack5&&window.plBack5());h('seekforward',()=>{if(mine())LQA.seekTo(LQA.getCurrentTime()+10)})}
 window.lqAudioPlayer=function(elId,x,o){o=o||{};if(LQA)try{LQA.destroy()}catch(e){}
  const box=document.getElementById(elId),cv=typeof thumbOf==='function'?thumbOf(x):'',c=typeof courseOf==='function'?courseOf(x.c):null;
- if(box)box.innerHTML=`<div class="lq-aud">${/^https?:/.test(cv)?`<img src="${H(cv)}" alt="">`:''}<div class="lq-aud-tx"><span class="lq-aud-ic" aria-hidden="true">🎧</span><b>${H(x.n||'Ders')}</b><small>${H(c?c.n:'')}${x.cueAl?' · ses analiziyle hizalandı':x.cueEst?' · cümle zamanları tahmini':''}</small></div></div>`;
+ if(box)box.innerHTML=`<div class="lq-aud">${/^https?:/.test(cv)?`<img src="${H(cv)}" alt="">`:''}<div class="lq-aud-tx"><span class="lq-aud-ic" aria-hidden="true">🎧</span><b>${H(x.n||'Ders')}</b><small>${H(c?c.n:'')}${x.cueAl?(x.cueAl===3?' · Whisper ile hizalandı':x.cueAl===2?' · Gemini ile hizalandı':' · ses analiziyle hizalandı'):x.cueEst?' · cümle zamanları tahmini':''}</small></div></div>`;
  document.body.classList.add('vl-audio');
  const a=new Audio();a.preload='auto';const ev=o.events||{};let st=-1,ready=false,dead=false,needLoad=false;
  const P={audio:a,getCurrentTime:()=>a.currentTime||0,getDuration:()=>a.duration||x.dur||0,seekTo:t=>{try{a.currentTime=Math.max(0,+t||0)}catch(e){}},
