@@ -1,0 +1,15 @@
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const p=await (await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'})).newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(1200);
+const r=await p.evaluate(async()=>{D.lang='en';save();const long=('Sentence number one is here. '.repeat(30)).trim();
+ window.fetch=async u=>{u=String(u);if(u.includes('rest_v1/feed/featured'))return new Response(JSON.stringify({news:[{story:'<a>Storm</a> hits the <b>coast</b> of a country, causing wide damage and many evacuations.',links:[{titles:{normalized:'Storm'},extract:'A storm is a disturbance of the atmosphere.'}]}],mostread:{articles:[{title:'Foo_bar',titles:{normalized:'Foo bar'},extract:long,views:5,description:'thing'}]},tfa:{title:'Tfa_x',titles:{normalized:'Tfa x'},extract:long},onthisday:[{year:1900,text:'Something happened that day in history.',pages:[{title:'Hist',titles:{normalized:'Hist'}}]}]}),{status:200});
+  if(u.includes('w/api.php'))return new Response(JSON.stringify({query:{pages:{1:{extract:long+'\n\n'+long}}}}),{status:200});return new Response('{}',{status:404})};
+ tab='lib';libView='feed';draw();await new Promise(r=>setTimeout(r,600));
+ const items=document.querySelectorAll('.fdi').length;const before=D.texts.length;
+ await feedAdd('r',0);await new Promise(r=>setTimeout(r,400));
+ await feedAdd('n',0);await new Promise(r=>setTimeout(r,400));
+ const c=D.courses.find(c=>c.n==='Güncel (Wikipedia)');
+ return{items,added:D.texts.length-before,course:!!c,wu:(D.texts[D.texts.length-1]||{}).wu,seen:(D.feedSeen||[]).length,tabs:[...document.querySelectorAll('.lib-chips button')].map(b=>b.textContent).includes('📰 Güncel')}});
+assert(r.items>=4&&r.added>=2&&r.course&&r.tabs&&/wikipedia/.test(r.wu),JSON.stringify(r));
+console.log('OK',JSON.stringify(r),er);await b.close()})().catch(e=>{console.error(e);process.exit(1)});

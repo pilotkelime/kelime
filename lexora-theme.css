@@ -2181,3 +2181,9 @@ body.study-match-mode #p .mcap{overflow-wrap:normal;word-break:normal;hyphens:no
 .lqpack-r{display:block;width:100%;min-height:48px;text-align:left;padding:8px 10px;border-radius:12px;border:0;background:transparent;color:inherit}
 .lqpack-r b{display:block}.lqpack-r small{display:block;opacity:.7}.lqpack-r.ok{opacity:.5}.lqpack-r.ok b::after{content:' ✓'}
 .lqpack-go{min-height:48px;border-radius:14px;font-weight:700}
+
+/* v256 Güncel akış */
+.fdi{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid #0001}
+.fdt{flex:1;min-width:0}.fdt small{display:block;opacity:.65}.fdt p{margin:4px 0 0;font-size:13px;opacity:.8}
+.fdi button{min-height:44px;min-width:92px;border-radius:12px;flex:0 0 auto}
+.fdauto{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:13px}.fdsrc{display:block;opacity:.6;margin:14px 0}

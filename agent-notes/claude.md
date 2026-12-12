@@ -174,3 +174,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - library.js: `lessonStats` also returns `nwC`/`knC`; `lnum(s)` renders blue(new)/yellow(learning)/white(known) pills (overlay on `.lcard` cover, inline in `.lrow2`); `lmeta(t,s)` = "%N yeni kelime · level · 🎧 duration" using `t.lvl`/`t.dur`.
 - New dailylq.js (after lqcats.js): home card "Günün LingQ'leri" (25 words/day, LingQ-status words first, deterministic per day; word of the day untouched). `lqPackOpen/lqPackStudy`; anki.js `revShow`/answer path got an `rv.seq` sequence mode; progress in `D.dailyLq`.
 - tests/daily-lq.cjs added.
+
+## v256 (Claude) — Güncel akış (library > 📰 Güncel)
+- New feed.js: reads Wikipedia's public REST feed (`/api/rest_v1/feed/featured/Y/M/D`, CORS-enabled, EN/DE/RU): news, most-read, featured article, on-this-day. "Derse ekle" fetches the article extract (`w/api.php?prop=extracts&explaintext`) and creates lessons in course "Güncel (Wikipedia)" (src:'web', wu=article URL). Cached per day in localStorage `lexora-feed|lang|date`. Optional `D.feedAuto`: once a day adds up to 3 lessons (tracked in `D.feedSeen`).
+- Not verified against the live Wikipedia API from the sandbox (network allowlist); tests/feed.cjs uses mocked fetch. Other sources (VOA Learning English, etc.) lack CORS: would need a GitHub Actions job writing JSON into the repo.
