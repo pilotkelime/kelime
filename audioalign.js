@@ -38,13 +38,17 @@ window.lxAlignGemini=async function(x){if(!x||!x.auLocal||!(x.cues||[]).length)t
  x.cues.forEach((q,i)=>{q.a=+B[i].toFixed(2);q.b=+(i<n-1?B[i+1]:(an?Math.min(dur,an.end+.2):dur)).toFixed(2)});
  x.cueEst=Math.round(dur);x.cueAl=2;x.dur=Math.round(dur);x.mt=Date.now();save();return true};
 window.lxAlignBest=async function(x){try{if(aiCfg().key&&await lxAlignGemini(x))return true}catch(e){}return window.lxAlign(x)};
-window.lxAuRealign=async function(mode){const x=D.texts[cur];if(!x)return;try{toast(mode==='gem'?'Gemini dinliyor, cümle zamanları çıkarılıyor…':'Ses analiz ediliyor…');const ok=mode==='gem'?await lxAlignGemini(x):await lxAlign(x);if(!ok)throw new Error('Hizalama yapılamadı.');const m=document.getElementById('sh2');if(m)m.remove();toast('✅ Cümle zamanları güncellendi');if(tab==='vlesson')draw()}catch(e){toast('⚠️ '+(e&&e.message||e))}};
+window.lxAuRealign=async function(mode){const x=D.texts[cur];if(!x)return;try{toast(mode==='gem'?'Gemini dinliyor, cümle zamanları çıkarılıyor…':'Ses analiz ediliyor…');let ok=false,gwhy='';if(mode==='gem'){try{ok=await lxAlignGemini(x)}catch(e){gwhy=String(e&&e.message||e);ok=await lxAlign(x);if(ok)toast('Gemini olmadı ('+gwhy+'); ses analiziyle hizalandı.')}}else ok=await lxAlign(x);if(!ok)throw new Error((gwhy?gwhy+' · ':'')+(window.lxAlignWhy||'Hizalama yapılamadı.'));const m=document.getElementById('sh2');if(m)m.remove();toast('✅ Cümle zamanları güncellendi');if(tab==='vlesson')draw()}catch(e){const t=document.createElement('div');t.className='toast';t.textContent='⚠️ '+(e&&e.message||e);document.body.append(t);setTimeout(()=>t.remove(),8000)}};
 
-window.lxAlign=async function(x){try{if(!x||!x.auLocal||!(x.cues||[]).length||!window.lxAuBlob)return false;const blob=await lxAuBlob(x.au);if(!blob)return false;
- const data=await pcm(blob);if(data.length/16000>1800)return false;const an=analyze(frames(data));if(!an)return false;
- const cs=x.cues.map(q=>Math.max(4,(q.t||'').length)),r=solve(cs,an);if(!r)return false;
+window.lxAlignWhy='';
+function greedy(cs,an){const n=cs.length,tot=cs.reduce((a,b)=>a+b,0),span=an.end-an.start,b=[];let cum=0,last=an.start;for(let i=0;i<n-1;i++){cum+=cs[i];const e=an.start+span*cum/tot;let best=e,bd=4;for(const p of an.pauses){const m=(p.s+p.e)/2,d=Math.abs(m-e);if(d<bd&&m>last+.3){bd=d;best=m}}if(best<=last+.3)best=Math.min(an.end-.3,last+.3);b.push(best);last=best}return{b,start:an.start,end:an.end}}
+window.lxAlign=async function(x){window.lxAlignWhy='';try{if(!x||!(x.cues||[]).length){window.lxAlignWhy='Dersin cümle listesi yok.';return false}if(!x.auLocal){window.lxAlignWhy='Ses bu cihazda saklı değil (bağlantı). Sesi dosya olarak ekle.';return false}if(!window.lxAuBlob)return false;const blob=await lxAuBlob(x.au);if(!blob){window.lxAlignWhy='Ses dosyası cihazda bulunamadı; sesi yeniden ekle.';return false}
+ let data;try{data=await pcm(blob)}catch(e){window.lxAlignWhy='Ses çözülemedi ('+(e&&e.message||'biçim')+'). mp3 veya m4a dene.';return false}
+ if(data.length/16000>1800){window.lxAlignWhy='Ses 30 dakikadan uzun; ses analizi bu uzunlukta çalışmıyor.';return false}
+ const an=analyze(frames(data));if(!an){window.lxAlignWhy='Seste konuşma algılanmadı.';return false}
+ const cs=x.cues.map(q=>Math.max(4,(q.t||'').length));let r=solve(cs,an);if(!r)r=greedy(cs,an);
  const a=Math.max(0,r.start-.1),z=Math.min(an.dur,r.end+.2),B=[a,...r.b,z];x.cues.forEach((q,i)=>{q.a=+B[i].toFixed(2);q.b=+B[i+1].toFixed(2)});
- x.cueEst=Math.round(an.dur);x.cueAl=1;x.dur=Math.round(an.dur);x.mt=Date.now();save();try{if(tab==='vlesson'&&D.texts[cur]===x)draw()}catch(e){}return true}catch(e){return false}};
+ x.cueEst=Math.round(an.dur);x.cueAl=1;x.dur=Math.round(an.dur);x.mt=Date.now();save();try{if(tab==='vlesson'&&D.texts[cur]===x)draw()}catch(e){}return true}catch(e){window.lxAlignWhy=String(e&&e.message||e);return false}};
 // Açılışta: sesi cihazda olup zamanları hâlâ tahmini olan dersler (en çok 2) hizalanır.
 setTimeout(async()=>{try{if(!window.D||!D.texts)return;let n=0;for(const t of D.texts){if(n>=2)break;if(t&&t.auLocal&&t.cueEst&&!t.cueAl&&Date.now()-(t.alTry||0)>6048e5){t.alTry=Date.now();n++;await lxAlign(t)}}if(n)save()}catch(e){}},15000);
 })();

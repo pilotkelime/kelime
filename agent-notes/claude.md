@@ -269,3 +269,5 @@ Only Claude edits this file. Read the other files in this folder before you star
 - v289: words panel opens on yellow (lq) filter; study buttons enabled only on lq filter (user wants list == study scope).
 
 - v290: lxAlignGemini (Gemini gives sentence start times, snapped to real pauses, cueAl=2) + lxAlignBest (Gemini then silence fallback) used on audio attach; Ses tab has "Gemini ile hizala" / "Ses analiziyle hizala" buttons (lxAuRealign). tests/audio-align-gemini.cjs.
+
+- v291: lxAlign now sets lxAlignWhy with a specific reason and falls back to greedy pause snapping when Viterbi finds no path; realign errors shown 8s; Gemini failure falls back to silence analysis.
