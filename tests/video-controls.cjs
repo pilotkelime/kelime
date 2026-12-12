@@ -9,9 +9,9 @@ vm.runInContext(source.slice(source.indexOf('// Ignore stale YouTube'),source.in
 vm.runInContext(source.slice(source.indexOf('function vlPause('),source.indexOf('// Ignore stale YouTube')),c);
 const tick=source.slice(source.indexOf('vlTimer=setInterval(()=>{')+'vlTimer=setInterval(()=>{'.length,source.indexOf('},200)});vlCap()'));
 vm.runInContext('function tick(){const x=D.texts[cur];'+tick+'}',c);
-c.vlGo(1);assert.equal(c.vlIdx,1);assert.equal(c.window.vlStopAt,8);
+c.vlGo(1);assert.equal(c.vlIdx,1);assert.equal(c.window.vlStopAt,null,'sentence mode now auto-advances');
 c.tick();assert.equal(c.vlIdx,1,'stale playback time cannot reset selection');assert.equal(state,1);
-c.vlGo(1);c.vlGo(-1);assert.equal(c.vlIdx,1);assert.deepEqual(seek,[4,8,4]);
+c.D.vAutoSent=false;c.vlGo(1);c.vlGo(-1);assert.equal(c.vlIdx,1);assert.deepEqual(seek,[4,8,4]);
 time=4;c.tick();time=8;c.tick();assert.equal(state,2);assert.equal(c.vlIdx,1,'end pause retains selected sentence');c.tick();assert.equal(c.vlIdx,1);
 c.vlGo(0);assert.equal(seek.at(-1),4);assert.equal(state,1);c.tick();assert.equal(state,1,'old end time cannot pause repeated sentence');
 time=4;c.tick();time=7;c.tick();assert.equal(state,1);

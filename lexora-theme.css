@@ -2343,3 +2343,8 @@ body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl .vlctl-right{padding-top:4px
 body.vlmode .vctl.vlctl .vlctl-right .vl-action-btn,body.vlmode .vctl.vlctl .vlctl-right .vlctl-collapse{height:42px}
 #vsent~.sub{display:block;margin-bottom:170px}
 body.vl-controls-collapsed .vctl .vlgrab{display:none}
+
+/* v301: full-width grab strip, stable sheet gesture */
+.vctl .vlgrab{left:0!important;right:0;transform:none!important;width:auto!important;touch-action:none;-webkit-tap-highlight-color:transparent;cursor:grab}
+.vctl .vlgrab::before{content:'';position:absolute;left:0;right:0;top:-16px;height:16px}
+.vside button svg{width:24px;height:24px}
