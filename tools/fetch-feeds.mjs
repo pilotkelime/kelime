@@ -1,4 +1,4 @@
-// Günlük çalışır (GitHub Actions): VOA Learning English akışlarını (ABD kamu malı içerik) okuyup feeds/voa.json üretir.
+// Günlük çalışır (GitHub Actions): feeds/voa.json (VOA Learning English, kamu malı), feeds/bbc.json (BBC RSS: yalnız başlık+özet+bağlantı, makale metni DEPOLANMAZ), feeds/wikinews-de.json (Almanca Wikinews, CC BY 2.5).
 // Lexora bunu aynı adresten (CORS sorunu olmadan) okur. Yeni kaynak eklemek için SOURCES listesine satır ekle.
 import fs from 'node:fs';
 export const SOURCES=[
@@ -14,11 +14,18 @@ export function parseRss(xml){const out=[];for(const m of String(xml).matchAll(/
 export function articleText(html){const h=String(html);const i=h.search(/class="wsw"/i);const part=i>=0?h.slice(i,i+60000):h;const ps=[];for(const m of part.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)){const t=txt(m[1]);if(t.length>40&&!/^(Related|Words in This Story|Quiz|Hello! |We want to hear)/i.test(t))ps.push(t)}
  const au=(h.match(/https:\/\/[^"'\s<>]+\.mp3/i)||[''])[0];return{text:ps.join('\n\n').slice(0,6000),au}}
 async function get(u){const r=await fetch(u,{headers:{'User-Agent':'Mozilla/5.0 (LexoraFeedBot)','Accept':'*/*'}});if(!r.ok)throw new Error(u+' '+r.status);return r.text()}
-async function main(){const all=[];for(const S of SOURCES){const seen=new Set();for(const f of S.feeds){let xml;try{xml=await get(f)}catch(e){console.log('feed fail',f,e.message);continue}for(const it of parseRss(xml).slice(0,12)){if(seen.has(it.link))continue;seen.add(it.link);all.push({...it,src:S.id,lang:S.lang,name:S.name,lic:S.lic})}}}
+
+async function getJ(u){return JSON.parse(await get(u))}
+async function voa(){const S=SOURCES[0],all=[],seen=new Set();for(const f of S.feeds){let xml;try{xml=await get(f)}catch(e){console.log('feed fail',f,e.message);continue}for(const it of parseRss(xml).slice(0,12)){if(seen.has(it.link))continue;seen.add(it.link);all.push({...it,src:S.id,lang:S.lang,name:S.name,lic:S.lic})}}
  all.sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));const top=all.slice(0,40);
- for(const it of top){try{const a=articleText(await get(it.link));it.text=a.text;if(!it.au&&a.au)it.au=a.au}catch(e){console.log('article fail',it.link,e.message);it.text=''}
-  if(!it.text||it.text.length<200)it.text=it.desc||''}
- const keep=top.filter(it=>it.text&&it.text.length>=400&&!/^Learning English Podcast$/i.test(it.title));
- const out={updated:new Date().toISOString(),items:keep};if(!keep.length){console.log('no items; keeping previous file');return}
- fs.mkdirSync('feeds',{recursive:true});fs.writeFileSync('feeds/voa.json',JSON.stringify(out));console.log('wrote',keep.length)}
+ for(const it of top){try{const a=articleText(await get(it.link));it.text=a.text;if(!it.au&&a.au)it.au=a.au}catch(e){console.log('article fail',it.link,e.message);it.text=''}if(!it.text||it.text.length<200)it.text=it.desc||''}
+ return top.filter(it=>it.text&&it.text.length>=400&&!/^Learning English Podcast$/i.test(it.title))}
+export const BBC=['https://feeds.bbci.co.uk/news/rss.xml','https://feeds.bbci.co.uk/news/world/rss.xml','https://feeds.bbci.co.uk/news/technology/rss.xml','https://feeds.bbci.co.uk/news/science_and_environment/rss.xml','https://feeds.bbci.co.uk/news/health/rss.xml','https://feeds.bbci.co.uk/news/business/rss.xml'];
+async function bbc(){const seen=new Set(),out=[];for(const f of BBC){let xml;try{xml=await get(f)}catch(e){console.log('bbc fail',f,e.message);continue}const cat=(f.match(/news\/([a-z_]+)\/rss/)||[,'top'])[1];for(const it of parseRss(xml).slice(0,8)){const link=it.link.split('?')[0];if(seen.has(link))continue;seen.add(link);out.push({title:it.title,desc:it.desc.slice(0,220),link,date:it.date,cat,name:'BBC News'})}}
+ out.sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));return out.slice(0,30)}
+async function wikinews(lang,cat){const base='https://'+lang+'.wikinews.org/w/api.php',out=[];let j;try{j=await getJ(base+'?action=query&list=categorymembers&cmtitle='+encodeURIComponent(cat)+'&cmprop=title|timestamp&cmsort=timestamp&cmdir=desc&cmnamespace=0&cmlimit=15&format=json')}catch(e){console.log('wikinews list fail',e.message);return out}
+ for(const m of (j.query&&j.query.categorymembers)||[]){try{const r=await getJ(base+'?action=query&prop=extracts|info&explaintext=1&exsectionformat=plain&inprop=url&redirects=1&format=json&titles='+encodeURIComponent(m.title));const p=Object.values(r.query.pages)[0];let t=(p.extract||'').replace(/\n{3,}/g,'\n\n').trim();t=t.split(/\n(?:Quellen|Sources|Einzelnachweise|Weblinks|Siehe auch)\s*\n/)[0].trim().slice(0,6000);
+  if(t.length>=400)out.push({title:m.title,desc:t.slice(0,160),link:p.fullurl||('https://'+lang+'.wikinews.org/wiki/'+encodeURIComponent(m.title)),date:m.timestamp,text:t,au:'',name:'Wikinews ('+lang+')',lic:'CC BY 2.5',lang})}catch(e){console.log('wikinews article fail',m.title,e.message)}}return out}
+function write(name,items){if(!items.length){console.log(name,': no items; keeping previous file');return}fs.mkdirSync('feeds',{recursive:true});fs.writeFileSync('feeds/'+name,JSON.stringify({updated:new Date().toISOString(),items}));console.log('wrote',name,items.length)}
+async function main(){const jobs=[['voa.json',voa],['bbc.json',bbc],['wikinews-de.json',()=>wikinews('de','Kategorie:Veröffentlicht')]];for(const[n,f]of jobs){try{write(n,await f())}catch(e){console.log(n,'failed',e.message)}}}
 if(process.argv[1]&&process.argv[1].endsWith('fetch-feeds.mjs'))main().catch(e=>{console.error(e);process.exit(1)});

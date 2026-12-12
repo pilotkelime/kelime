@@ -184,3 +184,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 - feed.js: for EN, section "VOA Learning English" from `feeds/voa.json` (missing file is fine); lessons go to course "VOA Learning English" with `au` set when an mp3 exists; auto mode adds up to 2 VOA + others (max 3/day).
 
 - v258: fetch-feeds keeps only items with >=400 chars of article text (drops generic podcast stubs). First Actions run worked: ~16 VOA articles with mp3.
+
+## v259 (Claude)
+- fetch-feeds.mjs now also writes feeds/bbc.json (BBC RSS: title+desc+link only; article text is NOT stored in the repo, the app fetches it on-device via weblesson webFetchArticle when the user taps "Dersi çıkar") and feeds/wikinews-de.json (German Wikinews via MediaWiki API, CC BY 2.5, category Kategorie:Veröffentlicht, unverified). feed.js: EN shows VOA + BBC sections, DE shows Wikinews.
