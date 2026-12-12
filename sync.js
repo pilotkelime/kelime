@@ -132,6 +132,12 @@ async function run(say,interactive){
   for(const[k,v,h]of restOps){if(hj(D[k])!==h)continue;D[k]=v;applied++}
   if(revMerged){const seen=new Set(revMerged.map(rk));for(const e of D.revlog||[])if(!seen.has(rk(e))){revMerged.push(e);seen.add(rk(e))}revMerged.sort((a,b)=>a.t-b.t);if(!D.revlog||revMerged.length!==D.revlog.length){D.revlog=revMerged;applied++}}
   await ckpt();
+  // 3b) cihazda saklı ders sesleri: a-<ad> olarak appDataFolder'a gider, diğer cihazlar sırayla indirir (her turda en çok 6)
+  if(window.lxAuHas){let ua=0,da=0;for(const t of (D.texts||[])){if(!t||!t.auLocal||!t.au)continue;let key;try{key=decodeURIComponent(String(t.au).split('/').pop())}catch(e){continue}
+   const name='a-'+key,rem=F[name],have=await lxAuHas(t.au);
+   if(have&&!rem){say('Ses yükleniyor… '+(t.n||''));const b=await lxAuBlob(t.au);if(b){await put(name,b,b.type||'audio/mpeg',null,{});ua++}}
+   else if(!have&&rem&&da<6){say('Ses indiriliyor… '+(t.n||''));const b=await getBlob(rem.id);await lxAuStore(t.au,b);da++}}
+   if(da){try{draw()}catch(e){}}}
   // 4) resimler
   say('Resimler karşılaştırılıyor…');
   const LI={};{const db=await idb();await new Promise((ok,no)=>{const r=db.transaction('i').objectStore('i').openCursor();r.onsuccess=()=>{const c=r.result;if(c){if(!String(c.key).startsWith('t:')&&c.value&&c.value.size!==undefined)LI[c.key]=c.value.size;c.continue()}else ok()};r.onerror=()=>no(r.error)})}

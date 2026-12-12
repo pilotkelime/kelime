@@ -225,3 +225,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 - Own audio: reader settings (rdMenu) has a "🎧 Ses" tab: attach audio file (stored in Cache API lexora-audio, served by sw.js at /__audio/<id> with Range support) or paste an https link; estimated sentence cues (cueEst) so the lesson opens in the audio player (vlesson). Not synced to Drive/other devices (blob is per device); link audio is.
 - Feed lessons with au get estimated cues; one-time migration D.auCueV for existing web lessons with audio.
 - Test: tests/audio-attach.cjs.
+
+## v272 (Claude)
+- sync.js stage 3b: lessons with auLocal upload their cached audio to appDataFolder as a-<file>; other devices download missing ones (max 6 per run) into Cache lexora-audio. Helpers lxAuHas/lxAuBlob/lxAuStore in audiocache.js. Test: tests/audio-sync.cjs (mock Drive).
