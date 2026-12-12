@@ -2,6 +2,7 @@
 // 16 kHz tek kanal çözülür, 20 ms'lik enerji çerçeveleriyle konuşma/sessizlik ayrılır; cümle sınırları, beklenen konuma yakın duraklar arasından
 // dinamik programlamayla (Viterbi) seçilir. Sonuç x.cues[i].a/b (sn) olarak yazılır, x.cueAl=1 olur; oynatıcı yalnız currentTime'a bakar.
 (function(){
+const pcmBlob=b=>pcm(b);
 async function pcm(blob){const C=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!C)throw new Error('Ses çözme desteklenmiyor');const ab=await new C(1,16000,16000).decodeAudioData(await blob.arrayBuffer());const n=ab.numberOfChannels,L=ab.length,out=new Float32Array(L);for(let c=0;c<n;c++){const d=ab.getChannelData(c);for(let i=0;i<L;i++)out[i]+=d[i]/n}return out}
 function frames(x){const F=320,n=Math.floor(x.length/F),db=new Float32Array(n);for(let f=0;f<n;f++){let s=0;for(let i=f*F;i<f*F+F;i++)s+=x[i]*x[i];db[f]=10*Math.log10(s/F+1e-10)}return db}
 function pct(a,p){const s=[...a].sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(p*s.length))]}
@@ -22,6 +23,23 @@ function solve(cs,an){const n=cs.length,tot=cs.reduce((a,b)=>a+b,0),span=an.end-
  const b=[];for(let i=n-2;i>=0;i--){const st=trace[i][bi];b[i]=cand[st.k].t;bi=st.from}
  return{b,start:an.start,end:an.end}}
 window.lxAlignSolve=solve;window.lxAlignAnalyze=analyze;
+// Gemini ile hizalama: dinleyip her cümlenin başladığı zamanı söyler; sonuç gerçek sessizliklere oturtulur (±1,5 sn).
+window.lxAlignGemini=async function(x){if(!x||!x.auLocal||!(x.cues||[]).length)throw new Error('Önce bu cihazda saklı bir ses ekle.');const c=aiCfg();if(!c.key)throw new Error('Gemini anahtarı yok (Ayarlar → Gemini).');
+ const blob=await lxAuBlob(x.au);if(!blob)throw new Error('Ses dosyası bulunamadı.');if(blob.size>14e6)throw new Error('Ses Gemini için büyük (14 MB üstü); ses analiziyle hizala.');
+ const n=x.cues.length,b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>no(r.error);r.readAsDataURL(blob)});
+ const list=x.cues.map((q,i)=>(i+1)+'. '+String(q.t||'').replace(/\s+/g,' ').trim()).join('\n'),model=c.txt||'gemini-flash-latest';
+ const prompt=`Listen to the audio. It reads the following ${n} numbered sentences in order. For EACH sentence give the time in seconds (decimal) at which the speaker starts saying it. Return JSON only: {"starts":[t1,t2,...]} with exactly ${n} ascending numbers. Never invent. Sentences:\n${list}`;
+ const j=await gemFetch(`models/${model}:generateContent`,{contents:[{role:'user',parts:[{inlineData:{mimeType:blob.type&&/^audio\//.test(blob.type)?blob.type:'audio/mpeg',data:b64}},{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0,maxOutputTokens:16384}});
+ const raw=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');let d;try{d=JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g,''))}catch(_){throw new Error('Gemini yanıtı okunamadı; tekrar dene.')}
+ const g=(d.starts||[]).map(Number);if(g.length!==n||g.some(v=>!Number.isFinite(v)))throw new Error('Gemini '+(g.length||0)+' zaman döndürdü, '+n+' bekleniyordu.');
+ const data=await pcmBlob(blob),an=analyze(frames(data));const dur=data.length/16000;
+ const B=g.map((t,i)=>{if(!an)return t;if(i===0)return Math.abs(an.start-t)<2?Math.max(0,an.start-.1):t;let best=null,bd=1.5;for(const p of an.pauses){const m=(p.s+p.e)/2,dd=Math.abs(m-t);if(dd<bd){bd=dd;best=m}}return best==null?t:best});
+ for(let i=1;i<n;i++)if(B[i]<=B[i-1]+.2)B[i]=Math.min(B[i-1]+.3,dur);
+ x.cues.forEach((q,i)=>{q.a=+B[i].toFixed(2);q.b=+(i<n-1?B[i+1]:(an?Math.min(dur,an.end+.2):dur)).toFixed(2)});
+ x.cueEst=Math.round(dur);x.cueAl=2;x.dur=Math.round(dur);x.mt=Date.now();save();return true};
+window.lxAlignBest=async function(x){try{if(aiCfg().key&&await lxAlignGemini(x))return true}catch(e){}return window.lxAlign(x)};
+window.lxAuRealign=async function(mode){const x=D.texts[cur];if(!x)return;try{toast(mode==='gem'?'Gemini dinliyor, cümle zamanları çıkarılıyor…':'Ses analiz ediliyor…');const ok=mode==='gem'?await lxAlignGemini(x):await lxAlign(x);if(!ok)throw new Error('Hizalama yapılamadı.');const m=document.getElementById('sh2');if(m)m.remove();toast('✅ Cümle zamanları güncellendi');if(tab==='vlesson')draw()}catch(e){toast('⚠️ '+(e&&e.message||e))}};
+
 window.lxAlign=async function(x){try{if(!x||!x.auLocal||!(x.cues||[]).length||!window.lxAuBlob)return false;const blob=await lxAuBlob(x.au);if(!blob)return false;
  const data=await pcm(blob);if(data.length/16000>1800)return false;const an=analyze(frames(data));if(!an)return false;
  const cs=x.cues.map(q=>Math.max(4,(q.t||'').length)),r=solve(cs,an);if(!r)return false;
