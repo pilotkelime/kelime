@@ -302,7 +302,7 @@ function vlessonScreen(v){vlFree=0;vlTapIdx=-1;document.body.classList.toggle('v
 
  ${mode==='scroll'?`<div class="vlscroll-content" id="vlscroll"><div class="vls" id="vls">${(x.cues||[]).map((q,j)=>`<div class="vs" data-i="${j}"><span class="vt">${vlWords(q.t,x.l)}</span>${lessonTranslation(x,j)?`<div class="str"${D.vtr?'':' hidden'}>${esc(lessonTranslation(x,j))}</div>`:''}</div>`).join('')}</div></div>`
  :mode==='page'?`<div class="vlscroll-content" id="vlpagescroll"><div class="vpage" id="vpage"></div><div class="vnav"><button onclick="vlPage(-1)">◀ Sayfa</button><button class="known" onclick="vlDonePage()">✓ Sayfa bitti</button><button onclick="vlPage(1)">Sayfa ▶</button></div><small class="sub">✓ Sayfa bitti: sayfadaki mavi (yeni) kelimeleri bilinen yapar, sonraki sayfaya geçer.</small></div>`
- :`<div class="vsent" id="vsent"></div><div class="vnav"><button onclick="vlGo(-1)">◀</button><button onclick="vlGo(0)">⟳ Tekrar</button><button onclick="vlGo(1)">▶</button></div><small class="sub">Kelimeye dokunarak anlamını ve seviyesini görebilirsin.</small>`}`;
+ :`<div class="vsent" id="vsent"></div><small class="sub">Kelimeye dokun: anlamı ve seviyesi. Sağa/sola kaydır: önceki/sonraki cümle.</small>`}`;
  vlFinishCta();vlScrubInit();vlPenStart();
  if(mode==='scroll'){markPhrases($('#vls'),x.l);$('#vls').onclick=e=>{const s=e.target.closest('.w'),row=e.target.closest('.vs');if(!row)return;const q=x.cues[+row.dataset.i];
   if(s){vlTapIdx=+row.dataset.i;vlPause();cardAt(s,row.querySelector('.vt'),q.t,x.l);return}vlSeek(+row.dataset.i)};const sc=$('#vlscroll');if(sc){sc.addEventListener('touchstart',vlTouch,{passive:true});sc.addEventListener('wheel',vlTouch,{passive:true});sc.addEventListener('touchmove',vlUserScroll,{passive:true})}}

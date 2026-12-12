@@ -2318,3 +2318,6 @@ body.vl-ctl-exp:not(.vl-controls-collapsed) .vctl.vlctl .vlx{display:block}
 .vlx-r1 .vpl svg{width:34px;height:34px}
 .vlx .vl-skip{background:transparent!important;box-shadow:none!important;border:0!important;width:56px!important;height:56px!important;flex:0 0 56px!important}
 .vlx .vl-skip svg{width:40px;height:40px}
+
+/* v299: room for the player grab handle */
+.vctl.vlctl{padding-top:22px}
