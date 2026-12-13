@@ -349,3 +349,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v327
 - Pen line leak fix: the rAF tick stopped when leaving the video lesson but left #vlpen displayed (position:fixed, so it floated over other screens). Now tick hides it on exit AND draw() hides it whenever tab!=='vlesson'. Test: tests/pen-line.cjs checks it disappears after navigating to lib/stats.
+
+## v328
+- Mode switching (Cümle/Kaydırma/Sayfa) no longer rebuilds the whole lesson screen (which re-created the YouTube iframe and caused the freeze/lag on fast switching). vlessonScreen body split into vlBodyHtml(x,mode) + vlBodyBind(x,mode); vlSetMode swaps only that region in place, updates the mode button and YouTube launcher, keeps player/timer alive. Falls back to the old full redraw if there is no live player. Test: tests/vl-mode-switch.cjs (10 rapid switches in ~44 ms, draw() never called).
