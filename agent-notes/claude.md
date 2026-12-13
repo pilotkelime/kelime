@@ -450,3 +450,6 @@ Silme kolaylaştı: okuyucu (metin+video) alt çubuğuna ⋯ düğmesi → lesso
 
 ## v358
 'Karşılaştığın yer' varsayılan kapalı: başlık + sayı + ok, dokununca açılır (.seen.open). Test seen-others genişletildi.
+
+## v359
+Dışa aktar → 'Gemini resmi olmayanlar · Almanca/İngilizce (N kart)': @noimg modu (needsPic = Gemini/Güncel etiketsiz: resimsiz + ChatGPT dahil), notlardan <img> temizlenir, deste adı 'Gemini resmi bekleyen …'. Test: tests/export-nogem.cjs (sql.js/jszip npm'den route edilir).

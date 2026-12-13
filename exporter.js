@@ -13,6 +13,7 @@ function dconfJson(){const c=conf(),now=Math.floor(Date.now()/1000);return{id:1,
  new:{bury:false,delays:c.new.delays,initialFactor:c.new.initialFactor,ints:[c.new.ints[0],c.new.ints[1],0],order:1,perDay:c.new.perDay},
  rev:{bury:false,ease4:c.rev.ease4,ivlFct:c.rev.ivlFct,maxIvl:c.rev.maxIvl,perDay:c.rev.perDay,hardFactor:c.rev.hardFactor},
  lapse:{delays:c.lapse.delays,leechAction:c.lapse.leechAction!=null?c.lapse.leechAction:1,leechFails:c.lapse.leechFails||8,minInt:c.lapse.minInt,mult:c.lapse.mult},desiredRetention:c.dr||0.9}}
+const noGemN=l=>Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s!=3&&!w.of&&needsPic(w)&&!!(w.tr||w.en||w.note)).length;
 async function buildApkg(deck,withSched,withMedia,prog){const SQL=await initSqlJs(),db=new SQL.Database(),now=Date.now(),nowS=Math.floor(now/1000);
  db.run(`CREATE TABLE col (id integer primary key,crt integer not null,mod integer not null,scm integer not null,ver integer not null,dty integer not null,usn integer not null,ls integer not null,conf text not null,models text not null,decks text not null,dconf text not null,tags text not null);
  CREATE TABLE notes (id integer primary key,guid text not null,mid integer not null,mod integer not null,usn integer not null,tags text not null,flds text not null,sfld integer not null,csum integer not null,flags integer not null,data text not null);
@@ -26,9 +27,9 @@ async function buildApkg(deck,withSched,withMedia,prog){const SQL=await initSqlJ
  const did=n=>{if(!deckId[n]){const parts=n.split('::');for(let i=1;i<=parts.length;i++){const p=parts.slice(0,i).join('::');if(!deckId[p]){deckId[p]=strId('deck:'+p);decks[deckId[p]]=deckJson(deckId[p],p)}}}return deckId[n]};
  const nst=db.prepare('insert into notes values (?,?,?,?,?,?,?,?,?,?,?)'),cst=db.prepare('insert into cards values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'),cidOf={};let pos=0,i=0;
  for(const[k,w]of list){if(++i%50===0)prog(`Kartlar hazırlanıyor… ${i}/${list.length}`);
-  const n=noteOf(w),m=D.models[n.mid],dk=did(noimg?'Resimsiz '+(LNAME[nlg]||nlg):(w.deck||'Kendi kelimelerim'));const mid=n.mid==='builtin'?strId('model:builtin'):+n.mid;
+  const n=noteOf(w),m=D.models[n.mid],dk=did(noimg?'Gemini resmi bekleyen '+(LNAME[nlg]||nlg):(w.deck||'Kendi kelimelerim'));const mid=n.mid==='builtin'?strId('model:builtin'):+n.mid;
   if(!models[mid])models[mid]=Object.assign(modelJson(mid,m,dk),{id:mid});
-  const f=n.f.map(x=>String(x||''));for(const x of f.join(' ').matchAll(/<img[^>]+src=["']([^"']+)["']|\[sound:([^\]]+)\]/g)){const nm=x[1]||x[2];if(!/^(data:|https?:)/.test(nm))media.add(nm)}
+  const f=n.f.map(x=>noimg?String(x||'').replace(/<img\b[^>]*>/gi,''):String(x||''));for(const x of f.join(' ').matchAll(/<img[^>]+src=["']([^"']+)["']|\[sound:([^\]]+)\]/g)){const nm=x[1]||x[2];if(!/^(data:|https?:)/.test(nm))media.add(nm)}
   const nid=uid2(w.note&&w.note.nid||now-list.length+i),cid=uid2(w.note&&w.note.cid||nid),sf=stripF(f[(m.raw&&m.raw.sortf)||0]);
   nst.run([nid,w.note&&w.note.guid||newGuid(),mid,nowS,-1,(w.tags?' '+w.tags.trim()+' ':''),f.join('\x1f'),sf,await csum(stripF(f[0])),0,'']);
   const s=sc(w);let type=0,queue=0,due=pos++,ivl=0,fac=0,left=0,data='{}';
@@ -51,7 +52,7 @@ function exportPanel(){const decks=deckList(),sy=D.ankiSync||{};$('#v').innerHTM
  <div class="box lx-sync-top"><b>Son eşitleme</b><div class="lx-sync-st"><span>${lxIcon('download')}Uygulamadan Anki'ye: <i>${syncAgo(sy.outAt)}</i></span><span>${lxIcon('cloud')}Anki'den uygulamaya: <i>${syncAgo(sy.inAt)}</i></span></div>
   <small>İki dosya yolu aynı notları kimliklerinden tanır; yinelenmez. Çakışmada daha çok tekrar yapılan taraf (tekrar sayısı fazla olan) kalır, iki tarafın tekrar geçmişi birleşir.</small></div>
  <div class="box"><b>1 · Uygulamadan Anki'ye</b>
- <label>Deste<select id="xd"><option value="">Tüm desteler</option><option value="@noimg:en">Resimsiz İngilizce kelimeler (Gemini için)</option><option value="@noimg:de">Resimsiz Almanca kelimeler (Gemini için)</option>${decks.map(d=>`<option>${esc(d)}</option>`).join('')}</select></label>
+ <label>Deste<select id="xd"><option value="">Tüm desteler</option><option value="@noimg:en">Gemini resmi olmayanlar · İngilizce (${noGemN('en')} kart)</option><option value="@noimg:de">Gemini resmi olmayanlar · Almanca (${noGemN('de')} kart)</option>${decks.map(d=>`<option>${esc(d)}</option>`).join('')}</select></label>
  <label class="auto"><input type="checkbox" id="xs" checked> İlerlemeyi ve tekrar geçmişini dahil et</label>
  <label class="auto"><input type="checkbox" id="xm" checked> Resimleri ve sesleri dahil et</label>
  <small>AnkiDroid'de: dosyaya dokun → AnkiDroid ile aç (ya da AnkiDroid → ⋮ → İçe aktar). Aynı notlar güncellenir.</small>
@@ -63,7 +64,7 @@ function exportPanel(){const decks=deckList(),sy=D.ankiSync||{};$('#v').innerHTM
 function lxPatchApkg(){const o=window.apkg;if(typeof o!=='function'||o.__sy)return;window.apkg=async function(el){const had=el&&el.files&&el.files.length;const r=await o.apply(this,arguments);if(had){D.ankiSync=Object.assign(D.ankiSync||{},{inAt:Date.now()});save();if(tab==='export')exportPanel()}return r};window.apkg.__sy=1}
 if(document.readyState==='complete')lxPatchApkg();else addEventListener('load',lxPatchApkg);
 async function doExport(share,over){const m=$('#xmsg')||{set textContent(t){if(t)toast(t)},set innerHTML(t){toast('Dosya hazır')}},deck=over||$('#xd').value,prog=t=>m.textContent=t;prog('Hazırlanıyor…');
- try{const{blob,n,m:mc}=await buildApkg(deck,over?false:$('#xs').checked,over?false:$('#xm').checked,prog),name=(deck?deck.replace(/^@noimg:(\w+)$/,(a,b)=>'Resimsiz '+(LNAME[b]||b)).replace(/::/g,' - '):'Kelime Atolyesi')+' '+ymd()+'.apkg',safe=name.replace(/[^\p{L}\p{N} ._-]/gu,'');
+ try{const{blob,n,m:mc}=await buildApkg(deck,over?false:$('#xs').checked,over?false:$('#xm').checked,prog),name=(deck?deck.replace(/^@noimg:(\w+)$/,(a,b)=>'Gemini resmi bekleyen '+(LNAME[b]||b)).replace(/::/g,' - '):'Kelime Atolyesi')+' '+ymd()+'.apkg',safe=name.replace(/[^\p{L}\p{N} ._-]/gu,'');
   if(share){const f=new File([blob],safe,{type:'application/octet-stream'});if(!navigator.canShare||!navigator.canShare({files:[f]}))throw new Error('Paylaşım desteklenmiyor, İndir düğmesini kullan.');await navigator.share({files:[f],title:safe})}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=safe;document.body.append(a);a.click();a.remove()}
   D.ankiSync=Object.assign(D.ankiSync||{},{outAt:Date.now()});save();m.innerHTML=`✅ <b>${esc(safe)}</b> hazır: ${n} kart, ${mc} medya dosyası, ${(blob.size/1048576).toFixed(1)} MB.<br>AnkiDroid'de: dosyaya dokun → AnkiDroid ile aç, ya da AnkiDroid → ⋮ → İçe aktar.`}
