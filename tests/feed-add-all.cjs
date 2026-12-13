@@ -2,6 +2,7 @@
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
 const p=await(await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'})).newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+if(process.env.SHOT)await p.exposeFunction('__shot',async n=>{await p.evaluate(()=>{const e=document.querySelector('.fdmore,.fdend');e&&e.scrollIntoView({block:'center'})});await p.waitForTimeout(250);await p.screenshot({path:'/tmp/t/'+n+'.png'})});
 await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&typeof D!=='undefined');
 const r=await p.evaluate(async()=>{D.lang='en';D.texts=[];D.courses=[];D.feedSeen=[];save();const wait=ms=>new Promise(r=>setTimeout(r,ms));
  const long=('This is a sentence for the lesson text. '.repeat(30)).trim(),out={};const toasts=[];const _t=window.toast;window.toast=(m,ms)=>{toasts.push(m);_t(m,ms)};
@@ -33,7 +34,7 @@ const r=await p.evaluate(async()=>{D.lang='en';D.texts=[];D.courses=[];D.feedSee
  D.texts=D.texts.filter(t=>t.n!=='Global ep');D.feedSeen=[];window._aiDown=Date.now()+600000;let dl=0;window.lxFetchAudio=async()=>{dl++;return new Blob([new Uint8Array(30000)])};
  const tt=toasts.length;await feedAdd('a',1);out.gnpDownMsg=toasts.slice(tt).some(x=>/⚠️ Eklenemedi.*kredisi/.test(x));out.noDownload=dl===0;window._aiDown=0;
  // sayfalama: bilim dergisi 25 kayıt (1 eklendi) -> 10 + eskileri yükle
- D.feedSeen=[];D.texts=[];save();feedSrcSet('sd');await wait(100);out.sd0=document.querySelectorAll('.fdc').length;out.more0=!!document.querySelector('.fdmore');feedMore();await wait(100);out.sd1=document.querySelectorAll('.fdc').length;feedMore();await wait(100);out.sd2=document.querySelectorAll('.fdc').length;out.end=!document.querySelector('.fdmore')&&!!document.querySelector('.fdend');
+ D.feedSeen=[];D.texts=[];save();feedSrcSet('sd');await wait(100);out.sd0=document.querySelectorAll('.fdc').length;out.more0=!!document.querySelector('.fdmore');if(window.__shot)await window.__shot('more');feedMore();await wait(100);out.sd1=document.querySelectorAll('.fdc').length;feedMore();await wait(100);out.sd2=document.querySelectorAll('.fdc').length;out.end=!document.querySelector('.fdmore')&&!!document.querySelector('.fdend');if(window.__shot)await window.__shot('end');
  out.toasts=toasts.filter(x=>/⚠️/.test(x));return out});
 console.log(JSON.stringify(r),er);
 assert(r.pvOpen&&r.pvClosedAtOnce&&r.queued&&r.done,'background add');assert(r.syncMs<100,'feedAdd returned slowly '+r.syncMs);assert.strictEqual(r.dup,1,'dup');

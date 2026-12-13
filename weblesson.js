@@ -5,6 +5,7 @@ const WEB_FETCHERS=[
  {n:'doğrudan',u:u=>u,md:false},
  {n:'allorigins',u:u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),md:false},
  {n:'corsproxy',u:u=>'https://corsproxy.io/?url='+encodeURIComponent(u),md:false},
+ {n:'codetabs',u:u=>'https://api.codetabs.com/v1/proxy/?quest='+encodeURIComponent(u),md:false},
  {n:'jina',u:u=>'https://r.jina.ai/'+u,md:true}
 ];
 const WEB_LN={en:'İngilizce',de:'Almanca',ru:'Rusça',tr:'Türkçe'};
@@ -92,12 +93,14 @@ function webFindAudio(raw,base){const h=String(raw||'').replace(/\\\//g,'/').rep
 window.webFindAudio=webFindAudio;
 async function webAudioFor(url){for(const f of WEB_FETCHERS){if(f.md)continue;try{const raw=await webGet(f,url,9000);const a=webFindAudio(raw,url);if(a)return a;if(String(raw).length>2000)return''}catch(e){}}return''}
 window.webAudioFor=webAudioFor;
-async function webFetchArticle(url,say){let last='';
- for(const f of WEB_FETCHERS){say('Sayfa alınıyor ('+f.n+')…');
-  try{const raw=await webGet(f,url);const r=f.md?webFromMarkdown(raw):await webExtractHtml(raw);r.au=webFindAudio(raw,url);
-   if(r.words>=60){r.via=f.n;if(r.img){try{r.img=new URL(r.img,url).href}catch(e){r.img=''}}return r}last=f.n+': metin çok kısa ('+r.words+' kelime)'}
-  catch(e){last=f.n+': '+(e.name==='AbortError'?'zaman aşımı':(e.message||e))}}
- throw new Error('Sayfadan yeterli metin alınamadı ('+last+'). Metni kopyalıp "Metin yapıştır" kartına yapıştırabilirsin.')}
+// v340: bütün kaynaklar AYNI ANDA denenir, metin yeterliyse ilk gelen kazanır (eskiden sırayla 12 sn x 4 bekleniyordu)
+const WEB_CACHE={};
+async function webFetchArticle(url,say){if(WEB_CACHE[url])return WEB_CACHE[url];say&&say('Sayfa alınıyor…');const errs=[];
+ const one=async f=>{try{const raw=await webGet(f,url,18000);const r=f.md?webFromMarkdown(raw):await webExtractHtml(raw);r.au=webFindAudio(raw,url);
+   if(r.words>=60){r.via=f.n;if(r.img){try{r.img=new URL(r.img,url).href}catch(e){r.img=''}}return r}throw new Error('metin çok kısa ('+r.words+' kelime)')}
+  catch(e){errs.push(f.n+': '+(e.name==='AbortError'?'zaman aşımı':(e.message||e)));throw e}};
+ try{const r=await new Promise((ok,no)=>{let n=WEB_FETCHERS.length;WEB_FETCHERS.forEach(f=>one(f).then(ok,()=>{if(--n===0)no()}))});WEB_CACHE[url]=r;return r}
+ catch(e){throw new Error('Sayfadan yeterli metin alınamadı ('+errs.join('; ')+'). Metni kopyalıp "Metin yapıştır" kartına yapıştırabilirsin.')}}
 
 // ---- Arayüz ----
 function webUrlFrom(s){const m=(s||'').match(/https?:\/\/[^\s<>"']+/i);let u=m?m[0]:(s||'').trim();

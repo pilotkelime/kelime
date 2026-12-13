@@ -387,3 +387,8 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v339
 - Güncel feed (feed.js): feedAdd runs in the background (preview closes at once, toasts ⏳/✅/⚠️, ADD map marks the card busy with a spinner, duplicate taps ignored, timeouts via tmo()). audAdd now tries the page transcript first, fails fast (before downloading audio) when AI key/credit is missing. Lists show the newest 10 per source filter with 'Eskileri yükle' (feedMore, feedLim). tools/fetch-feeds.mjs write() merges with the previous file (mergeHistory, per-source caps) so history grows daily; client caps raised. toast(m,ms). Tests: tests/feed-add-all.cjs (all kinds + pagination + AI-down).
+
+## v340
+- weblesson.js `webFetchArticle`: tüm WEB_FETCHERS (doğrudan, allorigins, corsproxy, codetabs, jina) AYNI ANDA denenir, ilk yeterli metin kazanır; `WEB_CACHE` ile aynı sayfa tekrar çekilmez. Sebep: BBC/dergi önizlemesi "Metin yükleniyor…"da takılıyordu (sıralı 12 sn x 4 > feed.js 30 sn tmo).
+- feed.js: kart etiketi her zaman "Ekle" ("Çıkar" kalktı). "Eskileri yükle" düğmesi ikonlu/ilerleme çubuklu (.fdmore/.fdm-*), bitiş notu `.fdend` tik rozetli.
+- Test: tests/web-race.cjs; feed-add-all.cjs `SHOT=1` ile ekran görüntüsü alır.

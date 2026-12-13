@@ -2565,3 +2565,16 @@ body.vlmode.vl-controls-collapsed:not(.rdpagemode) #v:has(.rdctl){padding-bottom
 .fdmore{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:56px;margin:12px 0;border-radius:16px;border:1px dashed var(--line);background:var(--soft,var(--card));color:var(--ink);font-weight:800;font-size:15px}
 .fdmore small{font-weight:600;opacity:.7;font-size:12px}
 .fdend{display:block;text-align:center;margin:12px 0;opacity:.6}
+
+/* v340: Eskileri yükle düğmesi */
+.fdmore{flex-direction:row;gap:12px;justify-content:flex-start;text-align:left;padding:12px 14px;border:1.5px solid color-mix(in srgb,var(--acc,#1f7a6d) 35%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--acc,#1f7a6d) 10%,var(--card,#fff)),var(--card,#fff));box-shadow:0 6px 18px rgba(0,0,0,.07);transition:transform .12s}
+.fdmore:active{transform:scale(.98)}
+.fdm-ico{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--acc,#1f7a6d);color:#fff}
+.fdm-tx{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.fdm-tx b{font-size:16px}
+.fdm-tx small{opacity:.7;font-size:12.5px;font-weight:600}
+.fdm-bar{display:block;height:5px;border-radius:5px;background:color-mix(in srgb,var(--acc,#1f7a6d) 18%,transparent);overflow:hidden;margin-top:3px}
+.fdm-bar i{display:block;height:100%;border-radius:5px;background:var(--acc,#1f7a6d)}
+.fdm-go{flex:none;font-size:22px;opacity:.55}
+.fdend{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0;font-size:13px;opacity:.7}
+.fdend span{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--acc,#1f7a6d);color:#fff;font-size:12px}
