@@ -372,3 +372,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 ## v334
 - Gemini billing error (credits depleted) surfaced as uncaught-rejection banner: lxCtxSense call now .catch()ed; aiDownMark sets window._aiDown (10 min cooldown) so AI auto calls pause. aiForSheet shows friendly credit message.
 - Free fallback: gtxTr() (translate.googleapis gtx with dt=bd dictionary meanings) is now first in toTr(); MyMemory is toTrMM() fallback. New-word auto-fill takes up to 3 meanings. AI auto-prep now runs for every auto-added blue word (improves free meanings) when AI not down. Tests: ai-down, ai-auto-tr.
+
+## v335
+- Text lessons (rdBar in library.js) now render the SAME bottom player as video lessons (.vctl.vlctl.rdctl: speed/back/play/forward/mode + words/AI/settings/collapse). Skip buttons are sentence skips (icon says '1 cümle'). vlCtlStep never uses the expanded state outside vlesson; vlUiSet re-flows paged text. CSS padding for rdpagemode + :has(.rdctl). Test: tests/text-player-standard.cjs.

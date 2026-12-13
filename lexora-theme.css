@@ -2530,3 +2530,10 @@ body[data-reader-theme="dark"] #vlpen,[data-theme="dark"] #vlpen{background:line
 body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl .vlctl-right{grid-template-columns:repeat(5,1fr)}
 body.vlmode .vctl.vlctl .vlctl-left .vl-mode-btn{width:48px;height:48px;min-width:48px;flex:none;border:0!important;background:color-mix(in srgb,var(--fg) 9%,transparent)!important;box-shadow:none!important;border-radius:14px;display:flex;align-items:center;justify-content:center;padding:0}
 body.vlmode .vctl.vlctl .vlctl-left .vl-mode-btn svg{width:26px;height:26px}
+
+/* v335: metin dersi alt oynatıcısı (video dersiyle aynı kart) için içerik payı */
+body.rdpagemode #v{padding-bottom:calc(158px + env(safe-area-inset-bottom))!important}
+body.rdpagemode.vl-controls-collapsed #v{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+.vctl.rdctl .vl-mode-btn svg,.vctl.rdctl .vl-skip svg{display:block}
+body.vlmode:not(.rdpagemode) #v:has(.rdctl){padding-bottom:calc(170px + env(safe-area-inset-bottom))!important}
+body.vlmode.vl-controls-collapsed:not(.rdpagemode) #v:has(.rdctl){padding-bottom:calc(90px + env(safe-area-inset-bottom))!important}
