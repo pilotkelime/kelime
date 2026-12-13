@@ -17,5 +17,6 @@ const text=('This is a sentence with several words. '.repeat(80)+'The end.').tri
  assert(fetches>1);assert.strictEqual(ready,1);assert(stored&&stored.b.size>0);assert(drive&&drive.x===lesson&&drive.b.size===stored.b.size);
  assert(lesson.auLocal===1&&lesson.auTts==='elevenlabs'&&/lesson1-tts-/.test(lesson.au));assert(lesson.cueEst===1);assert(progress.length===fetches);
  const before=fetches;await ctx.ttsGenerateLesson(lesson);assert.strictEqual(fetches,before);assert(saves>=2);
+ const localOnly={id:'lesson2',l:'en',n:'Offline Drive',t:'Drive is temporarily unavailable.'};ctx.lxDriveAudioReady=async()=>{throw Error('Google Drive eşitlemesi kurulmadı')};stored=null;drive=null;await ctx.ttsGenerateLesson(localOnly);assert(stored&&stored.b.size>0);assert.equal(localOnly.auLocal,1);assert.equal(localOnly.auDrivePending,1);assert.equal(drive,null);
  console.log('OK ElevenLabs lesson generation and Drive handoff',fetches+' chunks',stored.b.size+' bytes');
 })().catch(e=>{console.error(e);process.exit(1)});
