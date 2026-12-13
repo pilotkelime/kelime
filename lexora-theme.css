@@ -2586,3 +2586,11 @@ body.vlmode.vl-controls-collapsed:not(.rdpagemode) #v:has(.rdctl){padding-bottom
 #nav button .nav-icon,#nav .nv-add .nav-icon{margin-left:0!important;margin-right:0!important}
 .nag.bak-nag{display:flex;align-items:center;gap:10px}.nag.bak-nag span{flex:1}
 .bak-snooze{flex:0 0 auto;min-height:36px;padding:6px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700}
+
+/* v351: toplu ders seçimi + belirgin sil düğmesi */
+.lbt .lmore{color:#c0392b;background:color-mix(in srgb,#e5484d 10%,var(--card));border-color:color-mix(in srgb,#e5484d 30%,var(--line))}
+.lrow2.selm{cursor:pointer}.lrow2.seled{outline:2px solid var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--card))}
+.lth{position:relative}.lth .selk{position:absolute;left:6px;top:6px;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--ac);color:var(--ac);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px;z-index:2}.lrow2.seled .selk{background:var(--ac);color:#fff}
+#selbar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:9000;display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 12px;box-shadow:0 8px 28px #0003}
+#selbar span{flex:1;font-weight:700}#selbar button{min-height:40px;padding:0 12px;border-radius:12px}#selbar .selbad{background:#e5484d;color:#fff;border:0}#selbar .selbad:disabled{opacity:.45}
+.lrow2.selm .lbt{display:none}

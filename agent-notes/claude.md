@@ -426,3 +426,6 @@ Kelime belirteci: baştaki/sondaki ' ve - artık kelimeye dahil değil (lingq/li
 
 ## v350
 autoIgn: metinde küçük harfle de geçen kelime, satır başı ve açılış tırnağından sonraki kelime özel ad sayılmaz (mor 'gereksiz' kategorisi şişiyordu). Test: tests/auto-ign.cjs
+
+## v351
+Ders silme: 🗑 belirgin düğme + kurs menüsünde 'Seç ve toplu sil' (selStart/selDel, #selbar). Test: tests/bulk-delete.cjs
