@@ -45,12 +45,13 @@ export default {
     let response;
     try {
       response = await synthesize(env, preferred, text);
-      // Voice Library voices require a paid ElevenLabs plan. Keep Lexora working
-      // on the free plan by retrying with a permitted premade voice.
-      if (response.status === 402 && preferred !== FALLBACK_VOICE[data.lang])
+      // Library voices can fail with 400/402/403/404/422 depending on account,
+      // sharing and plan state. Retry any non-rate-limit failure with a premade
+      // voice so a broken preferred voice does not break the reader.
+      if (!response.ok && response.status !== 429 && preferred !== FALLBACK_VOICE[data.lang])
         response = await synthesize(env, FALLBACK_VOICE[data.lang], text);
     } catch { return new Response('Speech service unavailable', { status: 502, headers }); }
-    if (!response.ok) return new Response('Speech service unavailable', { status: 502, headers });
+    if (!response.ok) return new Response(`Speech service unavailable (ElevenLabs ${response.status})`, { status: 502, headers });
     return new Response(response.body, { headers: { ...headers, 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store' } });
   }
 };
