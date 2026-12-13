@@ -9,5 +9,5 @@ rem=$(git show origin/main:index.html 2>/dev/null | grep -o 'APPV=[0-9]*' | head
 max=$(( ${rem:-0} > ${loc:-0} ? ${rem:-0} : ${loc:-0} ))
 n=$((max+1))
 sed -i "s/APPV=[0-9]*/APPV=$n/" index.html
-sed -i "s/kelime-v[0-9]*/kelime-v$n/" sw.js
+sed -i "s/kelime-v[0-9][0-9]*/kelime-v$n/" sw.js
 echo "sürüm -> $n"

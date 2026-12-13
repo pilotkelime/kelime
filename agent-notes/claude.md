@@ -477,3 +477,6 @@ Okuyucu üst çubuk: ev düğmesi 52px/ikon 32px (.vx,.cbk); coin düğmesi halk
 
 ## v367
 Ev düğmesi 58px/ikon 38px; .vtop sağ boşluk + halka rozeti içeri alındı (taşma).
+
+## v368
+HATA: bump-version.sh sed'i sw.js activate regex'ini (kelime-v\d+) 'kelime-v367\d+' yaptı → eski önbellekler hiç silinmiyordu (telefonda şişme/takılma). Activate artık 'kelime-' önekli tüm eski önbellekleri siler; sed 'kelime-v[0-9][0-9]*' yapıldı.
