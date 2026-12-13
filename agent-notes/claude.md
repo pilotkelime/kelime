@@ -409,3 +409,8 @@ Only Claude edits this file. Read the other files in this folder before you star
 - home.js/lexora-theme.css: `.lx-ring-wrap svg{width:100%;height:100%}` (svg 84px, kutu 92–104px idi, halka metne göre sol üstte kalıyordu); `#nav button .nav-icon{margin:0!important}` (+ simgesi 2,5 px solda duruyordu).
 - "Günün LingQ'leri" → "Günün Kelime Paketi" (dailylq.js, anki.js); seviye etiketi "Kelime seviyesi" (marka adı yok).
 - backup.js: `driveFresh()` (Drive eşitlemesi açık ve <3 gün ise yedek uyarısı çıkmaz), `backupSnooze()` ("Sonra" 3 gün), günlük otomatik kopya `autoSnap()` (IndexedDB kv 'autosnap', son 3, Yedek ekranında geri yükleme). Test: tests/home-polish-backup.cjs.
+
+## v346 (Drive yedeği)
+- sync.js: `silentToken()` (GIS `prompt:'none'`) jeton bitince `auto()` içinde sessizce yenilemeyi dener (en çok 30 dk'da bir; son eşitleme <20 sa ise denemez). Başarısızsa `lexora-gneed`. `syncNag()` artık bayat Drive yedeğinde (>36 sa) "dokun" uyarısı verir; yeni telefon adımları ve Client ID/kaynak/scope kopyalama düğmeleri eklendi. Test: tests/sync-silent.cjs.
+- backup.js: Drive kurulu değilse yedek uyarısı "Drive'a otomatik yedek kurmak için dokun" der.
+- GERÇEK DURUM: Drive eşitlemesi kullanıcının KENDİ Google OAuth Client ID'sini ister (Google Cloud Console'da tek seferlik kurulum); bunu uygulama içinden yapamayız. Gerçek Google ile sessiz yenileme bu ortamdan denenemedi (accounts.google.com kapalı).

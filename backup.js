@@ -43,7 +43,7 @@ function driveFresh(){try{if(localStorage.getItem('lexora-gsync')!=='1'||!localS
 function backupSnooze(ev){if(ev)ev.stopPropagation();try{localStorage.setItem('lexora-bak-snooze',String(Date.now()+3*864e5))}catch(e){}const n=document.querySelector('.nag.bak-nag');if(n)n.remove()}
 function backupNag(){const n=memo('wcount',()=>Object.keys(D.words).length);if(n<10)return'';const sn=typeof syncNag==='function'?syncNag():'';if(driveFresh())return sn;const a=backupAge();if(a!==null&&a<7)return sn;
  try{if((+localStorage.getItem('lexora-bak-snooze')||0)>Date.now())return sn}catch(e){}
- return sn+`<div class="box nag bak-nag" onclick="go('bak')"><span>💾 ${a===null?'Henüz hiç yedek almadın.':a+' gündür yedek almadın.'} Yedek almak için dokun.</span><button type="button" class="bak-snooze" onclick="backupSnooze(event)" aria-label="3 gün sonra hatırlat">Sonra</button></div>`}
+ return sn+`<div class="box nag bak-nag" onclick="go('bak')"><span>💾 ${localStorage.getItem('lexora-gclient')?(a===null?'Henüz hiç yedek almadın.':a+' gündür yedek almadın.')+' Yedek almak için dokun.':'Verilerin yalnızca bu telefonda duruyor. Drive\'a otomatik yedek kurmak için dokun.'}</span><button type="button" class="bak-snooze" onclick="backupSnooze(event)" aria-label="3 gün sonra hatırlat">Sonra</button></div>`}
 // v345: günlük otomatik kopya (yalnız telefonun içinde, son 3 gün). Uygulama hatasına/yanlış geri yüklemeye karşı; telefon silinirse korumaz, onun için Drive eşitlemesi ya da zip yedeği gerekir.
 const SNAPN=3;
 async function snapGet(){try{const db=await dataDb();return await new Promise(ok=>{const r=db.transaction('kv').objectStore('kv').get('autosnap');r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])})}catch(e){return[]}}
