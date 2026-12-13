@@ -316,3 +316,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 ## v316
 - Word tracking style A (flow): only the spoken word gets the filling accent underline; the 1-2 words before get a grey solid trail (`.vl-trail`), the 1-2 after an amber dashed mark (`.vl-ahead`); everything else unmarked (was: rainbow gradient on every word). Logic in the rAF tick in library.js.
 - Sentence-mode new-word rows now show a short Turkish gloss (sentGtx -> MyMemory fallback, cached in localStorage 'lexora-gloss', `lxGlossGet/lxGlossFill`), "anlamı gör" while loading/unknown. Test: tests/word-window-gloss.cjs.
+
+## v317
+- "Bu dersteki kelimelerin" sheet: order is now Kelimeler (chips: Hepsi / Mavi / Mor / Öğreniyorum / Yok sayılan, single scrollable row, search, list) then a "Çalış" box (target icon + Kart/Eşleştir/Test/Yaz/Öğren with icons) then Kapat. New `lessonIgnoredRows` (words with s===3 found in the lesson) and `lwRestore` (back to blue). Study buttons still only enabled on the Öğreniyorum filter (earlier decision). "Hepsi" excludes ignored words. Test: tests/lesson-words-layout.cjs.

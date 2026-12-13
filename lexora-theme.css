@@ -2466,3 +2466,16 @@ html[data-theme="dark"] .w.sa{background:#8b5cf6b8;box-shadow:inset 0 -2px 0 #c4
 .seen .seens{font-size:15px;line-height:1.4}
 .seen .seenm{gap:6px;margin-top:2px}.seen .seenm small{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seen .seenm button{min-height:44px;padding:0 14px;flex:0 0 auto;white-space:nowrap}
+
+/* v317: Bu dersteki kelimeler: Kelimeler (süzgeç + liste) üstte, Çalış altta */
+.lw-h{display:block;font-size:15px;margin:0 0 2px}
+.lesson-words-sheet .lw-filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:6px -2px 8px;padding:2px}.lesson-words-sheet .lw-filters::-webkit-scrollbar{display:none}
+.lesson-words-sheet .lw-filters button{flex:0 0 auto;min-height:44px;white-space:nowrap}
+.lvc.lign{min-width:48px;background:#8882;color:inherit;font-size:11px;font-weight:800}
+.lw-rs{display:inline-flex;align-items:center;min-height:36px;padding:0 10px;border-radius:18px;background:#8882;font-size:13px;font-weight:700}
+.lesson-study-box{flex-shrink:0;padding:10px 12px;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--ac) 6%,var(--card))}
+.lesson-study-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.lesson-study-h b{font-size:16px}.lesson-study-h small{margin:0!important;flex:1;min-width:0}
+.lesson-study-ico{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--ac);color:var(--on-ac,#fff)}.lesson-study-ico svg{width:19px;height:19px}
+.lesson-study-box .lesson-study-actions{margin:8px 0 0}
+.lesson-study-actions .lesson-words-icon svg,.lesson-study-actions .lx-i{width:20px;height:20px}
+.lesson-words-sheet .lw-filters button small{display:inline;margin:0 0 0 4px}
