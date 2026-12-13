@@ -459,3 +459,6 @@ Ayarlar'daki 'Anki ile eşitle' satırı 'Dışa aktar (.apkg) · Anki ile eşit
 
 ## v361
 Claude ile hazırla: karışık partide (anlamsız + yalnız ipucu/etiket) kopyalanan prompt artık partideki TÜM kelimeleri içerir (önceden yalnız anlamsız olanlar → '150 deyince 5 kopyalıyor'; otomatikte de ptry yanlış artıyordu). promptFor: batchPrompt(need)+PART 2 tagsPrompt(rest). Test: tests/copy-mixed-batch.cjs
+
+## v362
+autoIgn(p,parts,i,l): dil parametresi; Almanca'da büyük harfli isimler özel ad sayılmaz; tireli sözcükte küçük harfli parça varsa (Year-plan) değil; küçük harfli hali/yalın kökü kelime deposunda varsa (lxCommonWord: costed→cost) değil. Test: tests/auto-ign-common.cjs
