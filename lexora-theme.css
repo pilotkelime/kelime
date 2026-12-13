@@ -2681,3 +2681,11 @@ body.rdpagemode.vl-controls-collapsed .nxts{display:flex;flex-direction:column;g
 .nxts small{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.55}
 .nxts span{font-size:15px;line-height:1.3;font-weight:600}
 .nxts em{font-size:13px;opacity:.65;line-height:1.25}
+
+/* v367: ev biraz daha büyük, halka taşmasın */
+.vx,.cbk{min-width:58px!important;min-height:58px!important}
+.vx .lx-i,.vx svg,.cbk .lx-i,.cbk svg{width:38px!important;height:38px!important}
+.vtop{padding-right:18px!important}
+.vcoin.vring{flex:0 0 52px!important;margin-right:4px!important}
+.vcoin.vring b{right:-2px;bottom:-2px}
+.vprog{min-width:0}

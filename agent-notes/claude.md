@@ -474,3 +474,6 @@ Kelime kartı: 'Karşılaştığın yer' → 'Cümlelerim'; alt bölüm .lqtools
 
 ## v366
 Okuyucu üst çubuk: ev düğmesi 52px/ikon 32px (.vx,.cbk); coin düğmesi halka ilerleme (rdCoinBtn, --p = coin/hedef, yeşil=tamam), dokununca LingQ tarzı alt sayfa (lessonStatsSheet: bugünkü ilerleme + 6 kutu). Sayfalı okuyucuda alt oynatıcı küçükken #nxts 'Sıradaki cümle' şeridi (yalnız body.rdpagemode.vl-controls-collapsed).
+
+## v367
+Ev düğmesi 58px/ikon 38px; .vtop sağ boşluk + halka rozeti içeri alındı (taşma).
