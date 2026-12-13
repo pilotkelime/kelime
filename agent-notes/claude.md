@@ -417,3 +417,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v347
 Yedek ekranı sadeleştirildi: tek 'Şimdi yedekle' (çalışırken ■ Durdur), Client ID/zip/otomatik kopyalar katlanır bölümlerde; syncNow2 null hatası (reading 'applied') düzeltildi.
+
+## v348
+Live Science vb. siteler tüm proxyleri engelliyor: önizleme hata ekranında 'Makaleyi aç' + 'Panodan ekle' (feedPaste); fetcher listesine wayback eklendi. Test: tests/feed-paste-fallback.cjs

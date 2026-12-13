@@ -6,6 +6,7 @@ const WEB_FETCHERS=[
  {n:'allorigins',u:u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),md:false},
  {n:'corsproxy',u:u=>'https://corsproxy.io/?url='+encodeURIComponent(u),md:false},
  {n:'codetabs',u:u=>'https://api.codetabs.com/v1/proxy/?quest='+encodeURIComponent(u),md:false},
+ {n:'wayback',u:u=>'https://web.archive.org/web/2id_/'+u,md:false},
  {n:'jina',u:u=>'https://r.jina.ai/'+u,md:true}
 ];
 const WEB_LN={en:'İngilizce',de:'Almanca',ru:'Rusça',tr:'Türkçe'};
