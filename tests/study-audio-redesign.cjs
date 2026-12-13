@@ -2,7 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const anki=fs.readFileSync('anki.js','utf8'),study=fs.readFileSync('study.js','utf8'),html=fs.readFileSync('index.html','utf8'),css=fs.readFileSync('lexora-theme.css','utf8');
 const c={autoSound:false,ttsFront:true,ttsBack:true};let draws=0,saves=0;
 const D={so:{ans:'mix',lang:'tr',img:true,pic:false,star:false},words:{},soOpen:true};
-const ctx={D,tab:'study',mode:'fc',q:{list:[1],i:0},conf:()=>c,save:()=>saves++,draw:()=>draws++,learnType:()=> 'both',learnCount:()=>7};
+const ctx={D,tab:'study',mode:'fc',q:{list:[1],i:0},conf:()=>c,save:()=>saves++,draw:()=>draws++,lxIcon:()=>'<svg></svg>',learnType:()=> 'both',learnCount:()=>7};
 vm.createContext(ctx);vm.runInContext(study,ctx);
 assert.match(vm.runInContext('soBar([],true)',ctx),/Kart sesini otomatik oynat/);
 assert.match(vm.runInContext('soBar([])',ctx),/study-settings-trigger/);

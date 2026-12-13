@@ -3,7 +3,7 @@ const source=fs.readFileSync('study.js','utf8'),css=fs.readFileSync('lexora-them
 const sh={innerHTML:'',classList:{values:new Set(),add(x){this.values.add(x)},remove(x){this.values.delete(x)}}};
 const D={so:{ans:'mix',lang:'en',img:true,pic:true,star:false},soOpen:true};
 const q={list:[{w:'word'}],i:0};let saves=0,plays=0;
-const ctx={D,tab:'study',mode:'fc',q,conf:()=>({autoSound:false}),document:{getElementById:id=>id==='sh'?sh:null},pool0:()=>[],save:()=>saves++,play:()=>plays++};
+const ctx={D,tab:'study',mode:'fc',q,conf:()=>({autoSound:false}),lxIcon:()=>'<svg></svg>',document:{getElementById:id=>id==='sh'?sh:null},pool0:()=>[],save:()=>saves++,play:()=>plays++};
 vm.createContext(ctx);vm.runInContext(source,ctx);
 const mini=vm.runInContext('soBar([])',ctx);
 assert.match(mini,/study-settings-trigger/);assert.doesNotMatch(mini,/<select|so-toggles|so-audio/);

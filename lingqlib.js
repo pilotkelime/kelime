@@ -83,7 +83,7 @@ window.lqAudioPlayer=function(elId,x,o){o=o||{};if(LQA)try{LQA.destroy()}catch(e
  a.addEventListener('playing',()=>{emit(1);try{window.plPause&&window.plPause()}catch(e){}if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:x.n||'Ders',artist:c?c.n:'Lexora',artwork:/^https:/.test(cv)?[{src:cv}]:[]});navigator.mediaSession.playbackState='playing'}catch(e){}msHandlers()}});
  a.addEventListener('pause',()=>{if(!a.ended)emit(2);try{navigator.mediaSession.playbackState='paused'}catch(e){}});
  a.addEventListener('ended',()=>emit(0));a.addEventListener('waiting',()=>emit(3));
- a.addEventListener('loadedmetadata',()=>{const d=a.duration;if(d>0&&isFinite(d)){let ch=false;if(!x.dur||Math.abs(x.dur-d)>2){x.dur=Math.round(d);ch=true}if(x.cueEst&&!x.cueAl&&Math.abs((+x.cueEst||0)-d)>2){lqEstimate(x,d);ch=true;try{draw()}catch(e){}return}if(ch)save()}
+ a.addEventListener('loadedmetadata',()=>{const d=a.duration;if(d>0&&isFinite(d)){let ch=false;if(!x.dur||Math.abs(x.dur-d)>2){x.dur=Math.round(d);ch=true}if(x.cueEst&&!x.cueAl&&Math.abs((+x.cueEst||0)-d)>2){lqEstimate(x,d);ch=true}if(ch)save()}
   if(pend!=null){try{a.currentTime=Math.min(pend,Math.max(0,(a.duration||pend+1)-.3))}catch(e){}pend=null}else if(o.start>0)try{a.currentTime=Math.min(o.start,Math.max(0,(a.duration||o.start+1)-.5))}catch(e){}
   if(!ready){ready=true;try{ev.onReady&&ev.onReady({target:P})}catch(e){}if(o.autoplay)P.playVideo()}});
  a.addEventListener('error',()=>{try{toast('Ders sesi açılamadı (internet bağlantısı?)')}catch(e){}});

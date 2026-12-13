@@ -13,7 +13,7 @@ const ctx={console,setTimeout,clearTimeout,setInterval:(f)=>{ctx.__tick=f;return
  localStorage:{m:{},getItem(k){return this.m[k]??null},setItem(k,v){this.m[k]=String(v)},removeItem(k){delete this.m[k]}},
  navigator:{mediaSession:{setActionHandler:(n,f)=>ms.handlers[n]=f,setPositionState:o=>ms.pos=o,metadata:null,playbackState:''}},MediaMetadata:function(o){Object.assign(this,o)},
  document:{hidden:false,body,createElement:t=>new El(t),getElementById:()=>null,querySelector:()=>null,activeElement:null},
- toast:m=>toasts.push(m),save:()=>{},tab:'home',draw:()=>{},esc:s=>s,thumbOf:()=>'',ytId:t=>t&&t.yt?t.yt.slice(-11):'',
+ toast:m=>toasts.push(m),save:()=>{},tab:'home',draw:()=>{},esc:s=>s,lxIcon:()=>'<svg></svg>',thumbOf:()=>'',ytId:t=>t&&t.yt?t.yt.slice(-11):'',
  aiCfg:()=>({key:ctx.__key||'',tts:'gemini-x-tts'}),aiSave:()=>{},lessonsOf:cid=>ctx.D.texts.filter(t=>t.c===cid).map(t=>[t]),sentsOf:t=>[[0,t.t.length]],
  gemFetch:async()=>{ctx.__gem=(ctx.__gem||0)+1;return{candidates:[{content:{parts:[{inlineData:{mimeType:'audio/L16;rate=24000',data:Buffer.from(new Uint8Array(100)).toString('base64')}}]}}]}},
  atob:s=>Buffer.from(s,'base64').toString('binary'),indexedDB:{open:()=>{const r={};setTimeout(()=>r.onerror&&r.onerror());return r}},

@@ -4,7 +4,7 @@ const words=Array.from({length:6},(_,i)=>({w:'word '+i,tr:'anlam '+i}));
 const tiles=words.flatMap((w,i)=>[{i,txt:w.w,img:'picture-'+i},{i,txt:w.tr,img:''}]);
 const p={innerHTML:'',querySelectorAll:()=>[]};
 const D={best:{},so:{ans:'mix',lang:'tr',img:true,pic:true,star:false}};
-const ctx={D,tab:'study',studyDeck:'@L:en',mode:'match',q:{match:true,phase:'run',left:6,t0:Date.now(),pen:0,tiles},firstMean:w=>w.tr,lsId:()=> 'deck',fill:()=>{},esc:s=>s,conf:()=>({autoSound:true})};
+const ctx={D,tab:'study',studyDeck:'@L:en',mode:'match',q:{match:true,phase:'run',left:6,t0:Date.now(),pen:0,tiles},firstMean:w=>w.tr,lsId:()=> 'deck',fill:()=>{},esc:s=>s,lxIcon:()=>'<svg></svg>',conf:()=>({autoSound:true})};
 vm.createContext(ctx);vm.runInContext(study,ctx);vm.runInContext(quiz,ctx);
 vm.runInContext('matchPlay(p,words)',Object.assign(ctx,{p,words}));
 assert.match(p.innerHTML,/class="mgrid"/);assert.equal((p.innerHTML.match(/class="mt /g)||[]).length,12);
