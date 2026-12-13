@@ -340,3 +340,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v324
 - Pen line hidden while a word card/sheet is open (#sh .lq, #sh2, .lesson-words-sheet) and z-index 15 (< sheet 20); thickness 3px. Expanded player slider (.vlx-r3): no bordered box, 3px track, 14px thumb, visible grey unfilled track.
+
+## v325
+- Resync control (vlResyncChip): the 'Çalan cümleye dön' text pill is now a 56px round button with a waveform icon at the right edge above the player (LingQ style); same id #vlresync, data-a=back, aria-label kept.
