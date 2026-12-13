@@ -28,9 +28,9 @@ async function ttsPlay(text,lang,rate=1){const epoch=++ttsEpoch,clean=String(tex
  try{await new Promise((resolve,reject)=>{let done=false;const finish=(fn,v)=>{if(done)return;done=true;if(ttsCancelPlayback===stop)ttsCancelPlayback=null;fn(v)},stop=e=>finish(reject,e);ttsCancelPlayback=stop;audio.onended=()=>finish(resolve);audio.onerror=()=>finish(reject,Error('Audio playback failed'));audio.play().catch(e=>finish(reject,e))})}
  finally{URL.revokeObjectURL(url);if(ttsAudio===audio)ttsAudio=null}}
 async function ttsGenerateLesson(x,onProgress){if(!x||x.au)return x;if(!ttsConfigured())throw Error('ElevenLabs bağlantısı hazır değil');x.id=x.id||uid('t');if(ttsLessonJobs[x.id])return ttsLessonJobs[x.id];
- return ttsLessonJobs[x.id]=(async()=>{if(window.lxDriveAudioReady)await lxDriveAudioReady();const chunks=ttsChunks(x.t);if(!chunks.length)throw Error('Bu derste okunacak metin yok');
+ return ttsLessonJobs[x.id]=(async()=>{let driveReady=true;if(window.lxDriveAudioReady)try{await lxDriveAudioReady()}catch(_){driveReady=false}const chunks=ttsChunks(x.t);if(!chunks.length)throw Error('Bu derste okunacak metin yok');
   const blobs=[];for(let i=0;i<chunks.length;i++){onProgress?.(i+1,chunks.length);blobs.push(await ttsFetchBlob(chunks[i],x.l))}
   const blob=new Blob(blobs,{type:'audio/mpeg'}),sig=(await ttsHash(x.l+'|'+x.t)).slice(0,12),url=new URL('__audio/'+x.id+'-tts-'+sig+'.mp3',location.href).href;
   if(!window.lxAuStore)throw Error('Ses deposu hazır değil');await lxAuStore(url,blob);x.au=url;x.auLocal=1;x.auTts='elevenlabs';x.auTextHash=sig;x.mt=Date.now();if(window.lxEstCues)lxEstCues(x);save();
-  try{if(window.lxDriveSaveLessonAudio)await lxDriveSaveLessonAudio(x,blob);else throw Error('Drive eşitlemesi hazır değil');delete x.auDrivePending;save()}catch(e){x.auDrivePending=1;save();toast('Ses telefona kaydedildi. Drive yüklemesi ilk eşitlemede tamamlanacak.')}
+  try{if(!driveReady)throw Error('Drive eşitlemesi hazır değil');if(window.lxDriveSaveLessonAudio)await lxDriveSaveLessonAudio(x,blob);else throw Error('Drive eşitlemesi hazır değil');delete x.auDrivePending;save()}catch(e){x.auDrivePending=1;save();toast('Ses telefona kaydedildi. Drive yüklemesi ilk eşitlemede tamamlanacak.')}
   return x})().finally(()=>{delete ttsLessonJobs[x.id]})}
