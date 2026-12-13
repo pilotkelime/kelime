@@ -453,3 +453,6 @@ Silme kolaylaştı: okuyucu (metin+video) alt çubuğuna ⋯ düğmesi → lesso
 
 ## v359
 Dışa aktar → 'Gemini resmi olmayanlar · Almanca/İngilizce (N kart)': @noimg modu (needsPic = Gemini/Güncel etiketsiz: resimsiz + ChatGPT dahil), notlardan <img> temizlenir, deste adı 'Gemini resmi bekleyen …'. Test: tests/export-nogem.cjs (sql.js/jszip npm'den route edilir).
+
+## v360
+Ayarlar'daki 'Anki ile eşitle' satırı 'Dışa aktar (.apkg) · Anki ile eşitle' olarak yeniden adlandırıldı (kullanıcı bulamadı).
