@@ -540,8 +540,9 @@ function vlScrubInit(){const el=document.querySelector('.vprog');if(!el||el._sc)
  let pen=null,penTop=null;
  function penEl(){if(pen&&pen.isConnected)return pen;pen=document.createElement('i');pen.id='vlpen';pen.setAttribute('aria-hidden','true');document.body.append(pen);return pen}
  function penHide(){if(pen&&pen.isConnected)pen.style.display='none'}
- function penShow(x,r,h,L,R){const e=penEl(),pl=document.querySelector('.vlx'),lim=pl&&pl.getBoundingClientRect().height>0?pl.getBoundingClientRect().top:innerHeight;
+ function penShow(x,r,h,L,R,wel){const e=penEl(),pl=document.querySelector('.vlx'),lim=pl&&pl.getBoundingClientRect().height>0?pl.getBoundingClientRect().top:innerHeight;
   if(r.bottom>lim-2||r.top<0||document.querySelector('#sh .lq,#sh2,.lesson-words-sheet')){e.style.display='none';return}
+  if(wel){const hit=document.elementFromPoint(Math.min(r.right-1,Math.max(r.left+1,x)),r.top+r.height/2);if(hit&&hit!==wel&&!wel.contains(hit)&&!hit.contains(wel)){e.style.display='none';return}}// v364: kelime üstteki sabit oynatıcı kartının/başlığın arkasındaysa kalem çizgisi kartın üstüne çıkmasın
   const w=Math.max(150,Math.min(260,h*8)),y=r.bottom+1,lf=x-w/2,cl=Math.max(0,L-lf),cr=Math.max(0,lf+w-R);
   if(penTop!==null&&Math.abs(y-penTop)>h*.6)e.classList.add('jump');else e.classList.remove('jump');penTop=y;
   e.style.display='block';e.style.width=w+'px';e.style.clipPath='inset(0 '+cr.toFixed(1)+'px 0 '+cl.toFixed(1)+'px)';e.style.transform='translate('+lf.toFixed(1)+'px,'+y.toFixed(1)+'px)'}
@@ -563,7 +564,7 @@ function vlScrubInit(){const el=document.querySelector('.vprog');if(!el||el._sc)
   if(!nx)px=cA+u*A.width/2;
   else if(Math.abs(nx.top-A.top)<A.height*.6){px=cA+u*((nx.left+nx.width/2)-cA)}
   else{px=cA+Math.min(1,u*2)*(A.right-cA)}
-  let L=1e9,R=-1e9;els.forEach(e=>{const q=e&&e.getClientRects()[0];if(q&&Math.abs(q.top-A.top)<A.height*.6){L=Math.min(L,q.left);R=Math.max(R,q.right)}});penShow(px,A,A.height,L,R)}
+  let L=1e9,R=-1e9;els.forEach(e=>{const q=e&&e.getClientRects()[0];if(q&&Math.abs(q.top-A.top)<A.height*.6){L=Math.min(L,q.left);R=Math.max(R,q.right)}});penShow(px,A,A.height,L,R,els[ci])}
  window.vlPenStart=function(){if(run)return;run=true;lastK=-2;requestAnimationFrame(tick)};
 let sx=0,sy=0,dx=0,on=false,lock=0,el=null;
  function box(){return document.getElementById('vsent')}

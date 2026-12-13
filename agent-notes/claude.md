@@ -465,3 +465,6 @@ autoIgn(p,parts,i,l): dil parametresi; Almanca'da büyük harfli isimler özel a
 
 ## v363
 LingQ aktarım ekranına 'Rusça (A1–B1)' eklendi; toplayıcıda ru için kütüphane seviyeleri en fazla 3 (A1–B1). Bilgisayar/Chrome bağlı değildi, asıl çekim yapılmadı.
+
+## v364
+(1) Kalem çizgisi (vlpen) kelime sabit üst kartın arkasındaysa gizlenir (elementFromPoint). (2) Ayarlar'ın en üstüne '☁️ Şimdi yedekle', senkron balonu panelinde 'Yedek ekranı' düğmesi. (3) Android yerel arama/seçim balonu: body user-select:none (input/textarea hariç); API anahtarı alanları type=password değil (Chrome 'kayıtlı parola' önerisini tetikliyordu). Test: tests/native-ui-guard.cjs

@@ -2629,3 +2629,9 @@ body.vlmode.vl-controls-collapsed:not(.rdpagemode) #v:has(.rdctl){padding-bottom
 .seen.open .seenchev{transform:rotate(180deg)}
 .seen .seenbody{display:none}.seen.open .seenbody{display:block}
 .seen{padding-top:4px!important;padding-bottom:4px!important}.seen.open{padding-bottom:14px!important}
+
+/* v364: yerel Android seçim/arama balonları ve parola önerisi uygulama arayüzünde çıkmasın */
+html,body{-webkit-touch-callout:none}
+body,body *{-webkit-user-select:none;user-select:none}
+input,textarea,[contenteditable]:not([contenteditable="false"]),.lx-selectable{-webkit-user-select:text;user-select:text}
+input.secretin{-webkit-text-security:disc}
