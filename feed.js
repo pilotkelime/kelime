@@ -52,8 +52,8 @@ const seen=(l,key)=>{const s=have(l);if(!key)return false;if(s.has(key))return t
 const G={};
 async function feedGet(kind,i){const l=lang(),d=F[l],ck=l+'|'+kind+i+'|'+((V[l]||[])[i]||{}).link;if(G[ck])return G[ck];let name,text,key,ex;
  if(kind==='v'){const v=(V[l]||[])[i];name=v.title;key=v.link;text=v.text;ex={url:v.link,course:v.name||'VOA Learning English',au:v.au,img:v.img}}
- else if(kind==='b'){const v=(B[l]||[])[i];if(typeof webFetchArticle!=='function')throw new Error('Sayfa alma kapalı');const r=await tmo(webFetchArticle(v.link,()=>{}),30000,'Sayfa 30 sn içinde alınamadı');name=v.title;key=v.link;text=r.text;ex={url:v.link,course:'BBC News',img:r.img||v.img||'',au:r.au||''}}
- else if(kind==='m'){const v=(M[l]||[])[i];if(typeof webFetchArticle!=='function')throw new Error('Sayfa alma kapalı');const r=await tmo(webFetchArticle(v.link,()=>{}),30000,'Sayfa 30 sn içinde alınamadı');name=v.title;key=v.link;text=r.text;ex={url:v.link,course:v.name||'Dergi',img:r.img||v.img||'',au:r.au||''}}
+ else if(kind==='b'){const v=(B[l]||[])[i];if(typeof webFetchArticle!=='function')throw new Error('Sayfa alma kapalı');const r=await tmo(webFetchArticle(v.link,()=>{},v.title),30000,'Sayfa 30 sn içinde alınamadı');name=v.title;key=v.link;text=r.text;ex={url:v.link,course:'BBC News',img:r.img||v.img||'',au:r.au||''}}
+ else if(kind==='m'){const v=(M[l]||[])[i];if(typeof webFetchArticle!=='function')throw new Error('Sayfa alma kapalı');const r=await tmo(webFetchArticle(v.link,()=>{},v.title),30000,'Sayfa 30 sn içinde alınamadı');name=v.title;key=v.link;text=r.text;ex={url:v.link,course:v.name||'Dergi',img:r.img||v.img||'',au:r.au||''}}
  else if(kind==='ys'){const v=(YS[l]||[])[i];return{name:v.title,text:v.desc||v.title,key:v.link,yt:1,ex:{url:v.link,id:v.id,course:'YouTube · '+(v.ch||'arama'),img:v.img}}}
  else if(kind==='a'){const v=(A[l]||[])[i];return{name:v.title,text:v.desc||v.title,key:v.au,aud:1,a:v,ex:{url:v.link||'',au:v.au,img:v.img,course:v.name}}}
  else if(kind==='y'){const v=(Y[l]||[])[i];return{name:v.title,text:v.desc||v.title,key:v.link,yt:1,ex:{url:v.link,id:v.id,course:'YouTube · '+(v.ch||'kanal'),img:v.img}}}

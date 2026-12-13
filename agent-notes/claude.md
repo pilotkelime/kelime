@@ -393,3 +393,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - feed.js: kart etiketi her zaman "Ekle" ("Çıkar" kalktı). "Eskileri yükle" düğmesi ikonlu/ilerleme çubuklu (.fdmore/.fdm-*), bitiş notu `.fdend` tik rozetli.
 - Test: tests/web-race.cjs; feed-add-all.cjs `SHOT=1` ile ekran görüntüsü alır.
 - SÜRÜM KURALI: iş bitince push'tan ÖNCE `git fetch && git show origin/main:index.html | grep -o "APPV=[0-9]*"` ve `origin/main:sw.js` bak; sürümü orada görünen en yüksek numaranın +1'i yap (ChatGPT/Codex de aynı depoya push ediyor). APPV ve sw.js önbellek adı hep aynı numara olmalı.
+
+## v342
+- weblesson.js `webNoise(text,title)`: web sayfası metninden "Final URL:", URL'ler, menü sözcük dizileri (Watch Live Sign In Home News…), başlık öncesi, "1 hour ago Save Add as preferred…", yazar/muhabir/Reuters künye satırı ve "Related topics/Top Stories" sonrası atılır. `webFetchArticle(url,say,title)` artık ilk sonuçtan sonra 2,5 sn bekleyip `webQuality` ile en temiz metni seçer. feed.js BBC/dergi çağrılarına `v.title` verilir.
+- Test: tests/web-noise.cjs. Sürüm 342.

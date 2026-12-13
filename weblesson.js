@@ -93,14 +93,35 @@ function webFindAudio(raw,base){const h=String(raw||'').replace(/\\\//g,'/').rep
 window.webFindAudio=webFindAudio;
 async function webAudioFor(url){for(const f of WEB_FETCHERS){if(f.md)continue;try{const raw=await webGet(f,url,9000);const a=webFindAudio(raw,url);if(a)return a;if(String(raw).length>2000)return''}catch(e){}}return''}
 window.webAudioFor=webAudioFor;
-// v340: bütün kaynaklar AYNI ANDA denenir, metin yeterliyse ilk gelen kazanır (eskiden sırayla 12 sn x 4 bekleniyordu)
+// v342: menü/reklam/URL/yazar-satırı kırıntılarını ayıkla (BBC gibi sitelerde sayfa üstü ve altı metne karışıyordu)
+const WEB_NAVW=['Watch Live','Sign In','Sign in','Register','Home','News','Sport','Business','Technology','Health','Culture','Arts','Travel','Earth','Audio','Video','Live','Documentaries','Site search','Weather','Newsletters','Innovation','Menu','Search','iPlayer','Sounds','Future','Reel','Worklife','Science','Climate','World','Politics','In Pictures','BBC Verify','US & Canada','UK','Africa','Asia','Australia','Europe','Latin America','Middle East','Opinion','Podcasts','Magazine','Entertainment','Education','Environment','Subscribe','Log in','Login','Sign up','Skip to content','Accessibility Help','More'];
+const WEB_NAVRE=new RegExp('(?:(?:^|[\\s,|·•>/])(?:'+WEB_NAVW.slice().sort((x,y)=>y.length-x.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?=$|[\\s,|·•<>/])){4,}','g');
+const WEB_LEADJ=/^\s*(?:\d+\s+(?:second|minute|hour|day|week|month)s?\s+ago|(?:Updated|Published)\b[^.\n]{0,40}?\bago|Save|Share|Add as preferred on Google|Follow|Listen|Print|Email|Copy link|Comments?)\b[\s,:|·•-]*/i;
+const WEB_TAILRE=/\b(?:Related topics|Related Topics|More on this story|Top Stories|Most read|Most Read|Follow BBC|BBC is not responsible|Copyright\s*©?\s*\d{4}|Get in touch|Sign up for (?:our|the)|Share this (?:page|article)|More from the BBC|Read more:|Recommended for you|You may also like|Advertisement)\b/;
+function webNoise(text,title){let t=String(text||'');
+ t=t.replace(/\b(?:Final URL|URL Source|Source URL)[ \t]*:[ \t]*\S+/gi,' ').replace(/^[ \t]*(?:Published Time|Markdown Content|Title)[ \t]*:[^\n]*$/gim,' ');
+ t=t.replace(/(?:https?:\/\/|www\.)[^\s)>\]"']+/gi,' ');
+ t=t.replace(WEB_NAVRE,' ');
+ if(title){const k=title.replace(/[‘’“”"']/g,'').replace(/\s+/g,' ').trim().toLowerCase(),flat=t.replace(/[‘’“”"']/g,'');if(k.length>12){const i=flat.toLowerCase().indexOf(k.slice(0,Math.min(40,k.length)));if(i>=0&&i<700&&i===t.toLowerCase().replace(/[‘’“”"']/g,'').indexOf(k.slice(0,Math.min(40,k.length)))){const e=i+k.length,rest=t.slice(Math.min(t.length,e));if((i>8||/^\s*\n/.test(rest))&&rest.length>200)t=rest}}}
+ for(let n=0;n<8&&WEB_LEADJ.test(t);n++)t=t.replace(WEB_LEADJ,'');
+ // yazar/muhabir satırı: ilk cümle sonundan önceki lead içinde son "künye" işaretinden sonrası gerçek metindir
+ const se=/[.!?]["”’']?(?=\s+[A-Z]|\s*\n|$)/.exec(t.slice(60)),lead=t.slice(0,se?60+se.index:0);
+ if(lead&&lead.length<420){let end=-1;const re=/(?:\bBy\s+[A-Z][\w'’-]+(?:\s+[A-Z][\w'’-]+){0,2}|\b(?:[Cc]orrespondent|[Rr]eporter|[Ee]ditor|Reuters|Getty Images|Getty|PA Media|AFP|EPA|Shutterstock|BBC News|BBC Verify|Image source|Image caption|Words by)\b(?:\s+(?:and|&)\s+[A-Z][\w'’-]+(?:\s+[A-Z][\w'’-]+){0,2})?)/g;let m;while((m=re.exec(lead)))end=m.index+m[0].length;if(end>0&&end<lead.length-30)t=t.slice(end).replace(/^[\s,:|·•-]+/,'')}
+ const ti=t.search(WEB_TAILRE);if(ti>120)t=t.slice(0,ti);
+ return t.replace(/[ \t]{2,}/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n').trim()}
+window.webNoise=webNoise;
+function webQuality(r){const parts=String(r.text||'').split(/\n+|(?<=[.!?])\s+/);let good=0,nav=0;for(const l of parts){const w=l.trim().split(/\s+/).length;if(w>=7&&/[.!?"”’']$/.test(l.trim()))good+=w;nav+=(l.match(/\b(Sign In|Watch Live|Site search|Documentaries|Newsletters|Add as preferred|Skip to)\b/g)||[]).length}return good-40*nav+(r.via&&r.via!=='jina'?30:0)}
+// v340/v342: kaynaklar AYNI ANDA denenir; ilk yeterli sonuçtan sonra 2,5 sn daha beklenir ve en temiz metin seçilir
 const WEB_CACHE={};
-async function webFetchArticle(url,say){if(WEB_CACHE[url])return WEB_CACHE[url];say&&say('Sayfa alınıyor…');const errs=[];
+async function webFetchArticle(url,say,title){if(WEB_CACHE[url])return WEB_CACHE[url];say&&say('Sayfa alınıyor…');const errs=[],got=[];
  const one=async f=>{try{const raw=await webGet(f,url,18000);const r=f.md?webFromMarkdown(raw):await webExtractHtml(raw);r.au=webFindAudio(raw,url);
+   r.text=webNoise(r.text,title||r.title);r.words=wc(r.text);
    if(r.words>=60){r.via=f.n;if(r.img){try{r.img=new URL(r.img,url).href}catch(e){r.img=''}}return r}throw new Error('metin çok kısa ('+r.words+' kelime)')}
   catch(e){errs.push(f.n+': '+(e.name==='AbortError'?'zaman aşımı':(e.message||e)));throw e}};
- try{const r=await new Promise((ok,no)=>{let n=WEB_FETCHERS.length;WEB_FETCHERS.forEach(f=>one(f).then(ok,()=>{if(--n===0)no()}))});WEB_CACHE[url]=r;return r}
- catch(e){throw new Error('Sayfadan yeterli metin alınamadı ('+errs.join('; ')+'). Metni kopyalıp "Metin yapıştır" kartına yapıştırabilirsin.')}}
+ const best=await new Promise((ok,no)=>{let n=WEB_FETCHERS.length,tm=null;const fin=()=>{clearTimeout(tm);got.length?ok(got.slice().sort((x,y)=>webQuality(y)-webQuality(x))[0]):no()};
+  WEB_FETCHERS.forEach(f=>one(f).then(r=>{got.push(r);if(got.length===1)tm=setTimeout(fin,2500);if(--n===0)fin()},()=>{if(--n===0)fin()}))}).catch(()=>null);
+ if(!best)throw new Error('Sayfadan yeterli metin alınamadı ('+errs.join('; ')+'). Metni kopyalıp "Metin yapıştır" kartına yapıştırabilirsin.');
+ WEB_CACHE[url]=best;return best}
 
 // ---- Arayüz ----
 function webUrlFrom(s){const m=(s||'').match(/https?:\/\/[^\s<>"']+/i);let u=m?m[0]:(s||'').trim();

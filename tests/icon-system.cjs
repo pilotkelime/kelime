@@ -8,8 +8,8 @@ const ui = ['ai.js', 'anki.js', 'home.js', 'library.js', 'lingq.js', 'playlist.j
   .map(read).join('\n');
 
 assert(html.indexOf('src="icons.js"') < html.indexOf('src="anki.js"'), 'icons.js must load before feature modules');
-assert.match(html, /const APPV=341\b/);
-assert.match(read('sw.js'), /kelime-v341/);
+assert.match(html, /const APPV=342\b/);
+assert.match(read('sw.js'), /kelime-v342/);
 assert.doesNotMatch(ui, /🔊|🔈|🔉/, 'speaker emoji must not be used by application UI');
 for (const name of ['speaker', 'play', 'pause', 'previous', 'next', 'repeat', 'translate', 'gear', 'close', 'more']) {
   assert(icons.includes(`${name}:`), `missing canonical ${name} icon`);
