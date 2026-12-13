@@ -359,3 +359,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 ## v330
 - Root cause of 'scroll mode unstable / resync button does nothing': v328's in-place mode switch skipped draw(), which toggles body.vlscrollmode / body.vlpagemode (they make #vlscroll the scroll container). vlSetMode live path now toggles both classes. Test covers it (scrollable container, resync scrolls back, row visible above the bar).
 - Translate (TR) pill moved from the bottom bar to the top bar under the video (vlTopBar): left of the 'YouTube'da devam et' button in scroll/page modes; sentence mode keeps its own translate button. Audio-only lessons get the bar too (pill only).
+
+## v331
+- Bottom player bar: the reading-mode button (.vl-mode-btn) moved to the right end of the top row (where the TR pill used to be); the bottom row (words, AI, settings, ^, v) is now repeat(5,1fr) so the 5 buttons are evenly spread.
