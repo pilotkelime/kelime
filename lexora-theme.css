@@ -2578,3 +2578,6 @@ body.vlmode.vl-controls-collapsed:not(.rdpagemode) #v:has(.rdctl){padding-bottom
 .fdm-go{flex:none;font-size:22px;opacity:.55}
 .fdend{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0;font-size:13px;opacity:.7}
 .fdend span{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--acc,#1f7a6d);color:#fff;font-size:12px}
+/* v343: ders kelimeleri: Çalış kutusu başlığın altında, liste kaydırılırken sabit kalır */
+.lesson-words-sheet>.lesson-study-box{flex-shrink:0;margin:0}
+.lesson-words-sheet>.lesson-study-box .lesson-study-actions{margin:8px 0 0}

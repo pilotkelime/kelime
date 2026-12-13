@@ -75,7 +75,7 @@ function card(word,src,lang,ext){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k
  window._snPut=put;bindSl();
  $('#z').onclick=()=>{if(D.words[k]){['tr','en','w','ar'].forEach(i=>{if($('#'+i))D.words[k][i]=$('#'+i).value.trim()});save()}close()};
  document.querySelectorAll('textarea.mean').forEach(t=>{const fit=()=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};fit();t.oninput=()=>{fit();const am=$('#ankim');if(am){const tv=$('#tr').value.trim(),ev=$('#en').value.trim();am.innerHTML=senseHtml(tv,ev);bindSl()}};t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();t.blur()}}});
- try{lxCtxSense({word,l,k,ok,w,ctx,sent:(ctx&&ctx.s)||sent||src,ctxI}).catch(e=>aiDownMark(e))}catch(_){}
+ try{lxCtxSense({word,l,k,ok,w,ctx,sent:(ctx&&ctx.s)||sent||String(src||'').slice(0,300),ctxI}).catch(e=>aiDownMark(e))}catch(_){}
  $('#sp').onclick=()=>speak(word,l);if($('#spl'))$('#spl').onclick=()=>{close();lxCardPlay()};if($('#lemb'))$('#lemb').onclick=()=>card(base.w,base.ex||base.w,l);
  if($('#gib'))$('#gib').onclick=async()=>{const b=$('#gib');b.disabled=true;b.textContent='🖼 Üretiliyor…';try{const tk=base?lk:k;if(!base){['w','ar','tr','en'].forEach(i=>{if($('#'+i))w[i]=$('#'+i).value.trim()});if(!w.s){w.s=1;w.lv=1}const ai=window._aiLast&&window._aiLast.k===k?window._aiLast.r:null;D.words[k]=w;if(ai)aiApply(k,ai);save()}await aiImage(tk);toast('Resim eklendi');card(word,src,lang,ext)}catch(e){toast(e.message);b.disabled=false;b.textContent='🖼 Gemini resim'}};
  if($('#aib'))$('#aib').onclick=()=>aiReady()?aiForSheet(word,x.t,l,k):(()=>{$('#sh').innerHTML='';tab='settings';draw()})();if($('#xed'))$('#xed').onclick=()=>{$('#sh').innerHTML='';openEditor(k,()=>draw())};
@@ -133,7 +133,7 @@ function openSel(sp,a,b,t,src,lang){const ext={canL:a>0&&gapOk(sp[a-1],sp[a]),ca
 // Kelimenin tüm örnek cümleleri (Anki notunun Cümle alanından ya da " / " ile ayrılmış LingQ cümlesinden)
 function sentsOfW(w){try{if(w.note&&w.note.f){const names=(D.models[String(w.note.mid)]||{}).flds||[],i=names.indexOf('Cümle');if(i>=0&&w.note.f[i]){const cs=doc(w.note.f[i]),trs=[...cs.querySelectorAll('span[style*="display:none"],.strz')].map(e=>keepB(e.innerHTML).replace(/^\s*\(|\)\s*$/g,'').trim());cs.querySelectorAll('span,.strz').forEach(e=>e.remove());
   const ss=txt(cs).split('\n').map(x=>x.replace(/^\s*\d+[.)]\s*/,'').trim()).filter(Boolean);if(ss.length)return ss.map((x,j)=>({s:x,t:trs[j]||'',h:1}))}}}catch(e){}
- const ex=String(w.ex||'');if(!ex)return[];const ps=ex.split(/\s+\/\s+/).filter(Boolean),ts=String(w.extr||'').split(/\s+\/\s+/);return ps.map((x,j)=>({s:x,t:ps.length==ts.length?ts[j]:(j?'':w.extr||'')}))}
+ let ex=String(w.ex||'');if(!ex)return[];if(ex.length>260&&!/\s\/\s/.test(ex))ex=sentenceOf(ex,w.w||'')||ex.slice(0,260);const ps=ex.split(/\s+\/\s+/).filter(Boolean),ts=String(w.extr||'').split(/\s+\/\s+/);return ps.map((x,j)=>({s:x,t:ps.length==ts.length?ts[j]:(j?'':w.extr||'')}))}
 
 // Her resmin altında kendi örnek cümlesi (Anki kartındaki gibi). Fazla resim/cümle sırayla eklenir.
 function pairsHtml(w,vb,base,word){const own=sentsOfW(w),bs=base?sentsOfW(base):[],ss=bs.length&&(base.note||!own.some(x=>x.t))?bs:own,im=vb.imgs||(vb.img?[vb.img]:[]);if(!ss.length&&!im.length)return'<div id="str" hidden></div>';
@@ -222,3 +222,8 @@ async function lxCtxSense(o){
  n.ctxI=idx;o.ctx.si=idx;const sv=D.words[o.k];if(sv&&sv.seen)sv.seen.forEach(e=>{if(e.id===o.ctx.id&&e.s===o.ctx.s)e.si=idx});
  am.innerHTML=senseHtml(tr,en,{sl:(own||{}).sl,ci:idx,rd:(own||{}).rd});bindSl();save();
  if(added)toast('📍 Bu cümledeki anlam eklendi: '+r.tr)}
+
+// v343: eski kayıtlarda örnek cümle yerine dersin tüm metni saklanmıştı (ders kelimeleri panelindeki hızlı seviye butonu). Bir kez onarılır.
+function lxFixLongEx(){let n=0;try{for(const k in D.words){const w=D.words[k];if(!w||typeof w.ex!=='string'||w.ex.length<=260||/\s\/\s/.test(w.ex)||w.note)continue;const one=sentenceOf(w.ex,w.w||k.slice(3));w.ex=(one&&one.length<=300?one:w.ex.slice(0,200).replace(/\s+\S*$/,'')+'…');n++}if(n)save()}catch(e){}return n}
+window.lxFixLongEx=lxFixLongEx;
+setTimeout(()=>{if(typeof D!=='undefined')lxFixLongEx()},2500);

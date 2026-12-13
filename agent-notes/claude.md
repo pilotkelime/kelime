@@ -397,3 +397,8 @@ Only Claude edits this file. Read the other files in this folder before you star
 ## v342
 - weblesson.js `webNoise(text,title)`: web sayfası metninden "Final URL:", URL'ler, menü sözcük dizileri (Watch Live Sign In Home News…), başlık öncesi, "1 hour ago Save Add as preferred…", yazar/muhabir/Reuters künye satırı ve "Related topics/Top Stories" sonrası atılır. `webFetchArticle(url,say,title)` artık ilk sonuçtan sonra 2,5 sn bekleyip `webQuality` ile en temiz metni seçer. feed.js BBC/dergi çağrılarına `v.title` verilir.
 - Test: tests/web-noise.cjs. Sürüm 342.
+
+## v344 (343 numarası ChatGPT'de kısa süre yayında kaldığı için atlandı)
+- Ders kelimeleri paneli (library.js `lessonWordsPanel`): "Çalış" kutusu (Kart/Eşleştir/Test/Yaz/Öğren) başlığın hemen altına taşındı; liste altta kalır. tests/lesson-words-layout.cjs yeni sıraya göre güncellendi.
+- KÖK NEDEN (kelime kartında cümle yerine paragraf): `lwQuickLevel` metin derslerinde `r.st` (= dersin TÜM metni, `lessonBlueRows` parts=[x.t]) örnek cümle `w.ex` olarak kaydediyordu. Artık `sentenceOf(r.st,r.t)` kullanılır. `sentsOfW` 260 karakterden uzun tek örneği tek cümleye indirir; `lxFixLongEx()` açılışta (2,5 sn) eski bozuk `w.ex` kayıtlarını onarır. card() içindeki AI bağlam çağrısı `src` yedeğini 300 karakterle sınırlar.
+- Test: tests/ex-sentence.cjs. Tam test turu: audio-sync (Drive kurulu değil), home-navigation, russian-pilot, video-translation-controls v342 temiz sürümünde de başarısız (test kurulum hataları, ChatGPT'nin testleri).
