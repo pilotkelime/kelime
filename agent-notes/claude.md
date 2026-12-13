@@ -438,3 +438,6 @@ Ders kelimeleri sheet: başlık ortalı, Çalış sağda düğme (kutu altında 
 
 ## v354
 Eski bozuk web dersleri: webCleanAll (açılışta, ≥4 menü kelimesi koşusu varsa) + ders menüsünde 'Metni temizle'; trs/translations sıfırlanır. Test: tests/web-clean-lesson.cjs
+
+## v355
+Öbek (LingQ gibi): öbek içindeki kelimeye 1. dokunuş kelime kartı, aynı kelimeye 2. dokunuş (45 sn içinde) öbek kartı. Test: tests/phrase-two-tap.cjs

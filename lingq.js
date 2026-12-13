@@ -124,7 +124,8 @@ function markPhrases(box,l){if(!box)return;const sp=wordSpans(box),idx={};
   if(ok){const w=D.words[k],cl=w.s==2?'pk':w.s==1?'pl':'pn';for(let j=0;j<parts.length;j++){const t=sp[i+j];if(t.dataset.ph&&+t.dataset.pn>=parts.length)continue;t.classList.remove('pk','pl','pn');t.classList.add('ph',cl);t.dataset.ph=k;t.dataset.pi=i;t.dataset.pn=parts.length}}}})}
 function selText(sp,a,b){let t=sp[a].textContent;for(let i=a+1;i<=b;i++){const g=gapText(sp[i-1],sp[i])||' ';t+=(g.trim()?g:' ')+sp[i].textContent}return t}
 function cardAt(span,box,src,lang){window._tapAuto=!!(span&&span.classList&&(span.classList.contains('sa')||span.classList.contains('s3')));const sp=wordSpans(box),t=sp.indexOf(span);let a=t,b=t;
- if(span.dataset.ph){a=+span.dataset.pi;b=a+(+span.dataset.pn)-1}openSel(sp,a,b,t,src,lang)}
+ // v355 (LingQ gibi): öbeğin içindeki kelimeye ilk dokunuş o kelimenin kendi anlamını açar; aynı kelimeye ikinci dokunuş öbeği açar
+ if(span.dataset.ph){const same=window._phTap&&window._phTap.span===span&&Date.now()-window._phTap.t<45000;if(same){window._phTap=null;a=+span.dataset.pi;b=a+(+span.dataset.pn)-1}else window._phTap={span,t:Date.now()}}openSel(sp,a,b,t,src,lang)}
 function openSel(sp,a,b,t,src,lang){const ext={canL:a>0&&gapOk(sp[a-1],sp[a]),canR:b<sp.length-1&&gapOk(sp[b],sp[b+1]),
   L:()=>openSel(sp,a-1,b,t,src,lang),R:()=>openSel(sp,a,b+1,t,src,lang),one:a!==b?()=>openSel(sp,t,t,t,src,lang):null,
   dl:a<t?()=>openSel(sp,a+1,b,t,src,lang):null,dr:b>t?()=>openSel(sp,a,b-1,t,src,lang):null};
