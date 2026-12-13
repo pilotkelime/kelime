@@ -343,3 +343,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v325
 - Resync control (vlResyncChip): the 'Çalan cümleye dön' text pill is now a 56px round button with a waveform icon at the right edge above the player (LingQ style); same id #vlresync, data-a=back, aria-label kept.
+
+## v326
+- lxWorkedShelf(l,skip): 'Son çalıştıkların' shelf now also on the library 'Tümü' view and the 'Son eklenen' tab, above 'Son eklenen dersler' (home already had it).

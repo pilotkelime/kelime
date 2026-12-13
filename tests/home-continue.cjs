@@ -12,8 +12,8 @@ const r=await p.evaluate(()=>{D.lang='en';D.words={};D.courses=[{id:'c1',l:'en',
  D.last='c';D.recent=['c'];out.doneNoNext=show();                // done, next undone exists in course -> b
  D.texts.find(t=>t.id==='b').done=true;out.allDone=show();       // everything done -> still shows the last one
  D.texts.find(t=>t.id==='b').done=false;openL(0);out.afterOpen={recent:D.recent.slice(0,2),last:D.last};
- openL(1);D.texts[1].done=false;tab='lib';libView='home';draw();out.worked=heads();out.nag=document.querySelector('.nag')?1:0;return out});
+ openL(1);D.texts[1].done=false;tab='lib';libView='home';draw();out.worked=heads();out.nag=document.querySelector('.nag')?1:0;libView='courses';draw();const c=[...document.querySelectorAll('.sec h3')].some(h=>/Son çalıştıkların/.test(h.textContent));libView='recent';draw();const rc=[...document.querySelectorAll('.sec h3')].some(h=>/Son çalıştıkların/.test(h.textContent))&&[...document.querySelectorAll('.sec h3')].some(h=>/Son eklenen/.test(h.textContent));out.lib={courses:c,recent:rc};libView='home';return out});
 console.log(JSON.stringify(r));
 for(const k of ['none','otherLang','doneNoNext','allDone'])assert(r[k].h.includes('Kaldığın yerden devam et'),k);
 assert(r.doneNoNext.cont==='B2'&&r.otherLang.cont!=='D4','continue target');assert(r.afterOpen.recent[0]==='a'||r.afterOpen.recent[0]==='b','touch');
-assert(r.worked.includes('Son çalıştıkların')&&r.worked.includes('Son eklenen dersler'),JSON.stringify(r.worked));assert(r.nag===0);console.log('OK');await b.close()})();
+assert(r.worked.includes('Son çalıştıkların')&&r.worked.includes('Son eklenen dersler'),JSON.stringify(r.worked));assert(r.nag===0);assert(r.lib&&r.lib.courses&&r.lib.recent,'library shelves '+JSON.stringify(r.lib));console.log('OK');await b.close()})();
