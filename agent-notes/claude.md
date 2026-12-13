@@ -355,3 +355,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v329
 - Lesson words sheet: blue rows (.lw-blue) now carry one-tap buttons 1-4 / ✓ (.lw-q [data-q]) via lwQuickLevel(): sets level with setLevel(), keeps the sentence as example and a cached short gloss as meaning (if available), logs activity, re-renders the sheet keeping filter + scroll, and shows the undo bar (z-index above the sheet). Rows show the short Turkish gloss. Test: tests/lesson-words-quick.cjs.
+
+## v330
+- Root cause of 'scroll mode unstable / resync button does nothing': v328's in-place mode switch skipped draw(), which toggles body.vlscrollmode / body.vlpagemode (they make #vlscroll the scroll container). vlSetMode live path now toggles both classes. Test covers it (scrollable container, resync scrolls back, row visible above the bar).
+- Translate (TR) pill moved from the bottom bar to the top bar under the video (vlTopBar): left of the 'YouTube'da devam et' button in scroll/page modes; sentence mode keeps its own translate button. Audio-only lessons get the bar too (pill only).

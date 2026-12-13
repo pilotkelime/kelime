@@ -2520,3 +2520,8 @@ body[data-reader-theme="dark"] #vlpen,[data-theme="dark"] #vlpen{background:line
 .lesson-words-sheet .lesson-words-list button.lw-blue{height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;display:flex!important;flex-wrap:wrap!important;align-items:center;margin:0 0 8px}
 .lesson-words-sheet .lesson-words-list .lw-blue .lw-q{order:5}
 .lesson-words-sheet .lesson-words-list button.lw-blue{flex:0 0 auto!important}
+
+/* v330: çeviri düğmesi videonun altında, YouTube düğmesinin solunda (sayfa / kaydırma modu) */
+.vl-youtube-wrap{justify-content:space-between!important;align-items:center;gap:10px}
+.vl-youtube-wrap .lx-tr-pill{flex:0 0 auto;height:48px;min-width:64px;padding:0 14px;border-radius:14px;font-size:14px!important;box-shadow:none}
+.vl-youtube-wrap .lx-tr-pill.on{background:var(--ac)!important;color:#fff!important;border-color:var(--ac)!important}
