@@ -45,3 +45,12 @@ test('proxy falls back from a paid library voice on ElevenLabs 402',async()=>{
   assert.match(urls[0],/sEvGe9OwdHzYMnAxOHZM/);
   assert.match(urls[1],/CwhRBWXzGAHq8TQ4Fs17/);
 });
+
+test('proxy falls back when a shared voice is missing and exposes only provider status on failure',async()=>{
+  const code=fs.readFileSync(require('node:path').join(__dirname,'../elevenlabs-worker/worker.js'),'utf8').replace('export default','globalThis.worker =');
+  let calls=0;const context={Request,Response,URL,AbortSignal,fetch:async()=>new Response('provider-secret-detail',{status:++calls===1?404:401})};
+  vm.runInNewContext(code,context);
+  const env={ELEVENLABS_API_KEY:'private-key',VOICE_EN:'sEvGe9OwdHzYMnAxOHZM',TTS_LIMIT:{limit:async()=>({success:true})}};
+  const req=new Request('https://lexora-tts.example.workers.dev/',{method:'POST',headers:{Origin:'https://pilotkelime.github.io','Content-Type':'application/json'},body:JSON.stringify({text:'Hello',lang:'en'})});
+  const response=await context.worker.fetch(req,env);assert.equal(calls,2);assert.equal(response.status,502);assert.equal(await response.text(),'Speech service unavailable (ElevenLabs 401)');
+});

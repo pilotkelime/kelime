@@ -16,7 +16,7 @@ async function ttsFetchBlob(text,lang,signal){const c=ttsConfig(),clean=String(t
  const hit=await cache.match(key);if(hit)return hit.blob();
  let response;for(let attempt=0;attempt<4;attempt++){response=await fetch(c.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:clean,lang}),signal});
   if(response.status!==429)break;await ttsSleep(10000)}
- if(!response||!response.ok)throw Error('Ses servisi '+(response?response.status:'yanıt vermedi'));
+ if(!response||!response.ok){const detail=response?await response.text().catch(()=>''):'';throw Error(detail||('Ses servisi '+(response?response.status:'yanıt vermedi')))}
  await cache.put(key,response.clone()).catch(()=>{});return response.blob()}
 function ttsChunks(text,limit=1050){const clean=String(text||'').replace(/[\p{Extended_Pictographic}️‍]/gu,'').replace(/\s+/g,' ').trim(),parts=clean.match(/[^.!?]+(?:[.!?]+[\"'”’)]*|$)/g)||[clean],out=[];let cur='';
  const add=s=>{s=s.trim();if(!s)return;if(s.length>limit){if(cur){out.push(cur);cur=''}const ws=s.split(/\s+/);let z='';for(const w of ws){if(z&&(z.length+w.length+1)>limit){out.push(z);z=''}z+=(z?' ':'')+w}if(z)out.push(z);return}if(cur&&(cur.length+s.length+1)>limit){out.push(cur);cur=''}cur+=(cur?' ':'')+s};
