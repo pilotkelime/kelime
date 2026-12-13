@@ -404,3 +404,8 @@ Only Claude edits this file. Read the other files in this folder before you star
 - Test: tests/ex-sentence.cjs. Tam test turu: audio-sync (Drive kurulu değil), home-navigation, russian-pilot, video-translation-controls v342 temiz sürümünde de başarısız (test kurulum hataları, ChatGPT'nin testleri).
 
 - Sürüm: `bash tools/bump-version.sh` (origin/main +1, index.html + sw.js birlikte). Testlerde sabit sürüm yok; tests/version-sync.cjs eşleşmeyi doğrular. v343 numarası atlandı (geri alınmıştı), sorun değil: sw.js eski kelime-v* önbelleklerini siler.
+
+## v345
+- home.js/lexora-theme.css: `.lx-ring-wrap svg{width:100%;height:100%}` (svg 84px, kutu 92–104px idi, halka metne göre sol üstte kalıyordu); `#nav button .nav-icon{margin:0!important}` (+ simgesi 2,5 px solda duruyordu).
+- "Günün LingQ'leri" → "Günün Kelime Paketi" (dailylq.js, anki.js); seviye etiketi "Kelime seviyesi" (marka adı yok).
+- backup.js: `driveFresh()` (Drive eşitlemesi açık ve <3 gün ise yedek uyarısı çıkmaz), `backupSnooze()` ("Sonra" 3 gün), günlük otomatik kopya `autoSnap()` (IndexedDB kv 'autosnap', son 3, Yedek ekranında geri yükleme). Test: tests/home-polish-backup.cjs.

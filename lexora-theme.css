@@ -2581,3 +2581,8 @@ body.vlmode.vl-controls-collapsed:not(.rdpagemode) #v:has(.rdctl){padding-bottom
 /* v343: ders kelimeleri: Çalış kutusu başlığın altında, liste kaydırılırken sabit kalır */
 .lesson-words-sheet>.lesson-study-box{flex-shrink:0;margin:0}
 .lesson-words-sheet>.lesson-study-box .lesson-study-actions{margin:8px 0 0}
+/* v345: halka ve + simgesi tam ortalı */
+.lx-ring-wrap svg{width:100%;height:100%}
+#nav button .nav-icon,#nav .nv-add .nav-icon{margin-left:0!important;margin-right:0!important}
+.nag.bak-nag{display:flex;align-items:center;gap:10px}.nag.bak-nag span{flex:1}
+.bak-snooze{flex:0 0 auto;min-height:36px;padding:6px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700}

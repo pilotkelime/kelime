@@ -38,13 +38,27 @@ async function backupRestore(){const p=pendingRestore,m=$('#bm');if(!p)return;m.
   go('lib');$('#v').insertAdjacentHTML('afterbegin',`<div class="box">✅ Yedek geri yüklendi: ${Object.keys(D.words).length} kelime, ${list.length} resim.</div>`)}
  catch(e){m.textContent='Geri yüklenemedi: '+e.message}}
 function backupAge(){if(!D.lastBackup)return null;return Math.floor((Date.now()-D.lastBackup)/864e5)}
-function backupNag(){const n=memo('wcount',()=>Object.keys(D.words).length);if(n<10)return'';const sn=typeof syncNag==='function'?syncNag():'';const a=backupAge();if(a!==null&&a<7)return sn;
- return sn+`<div class="box nag" onclick="go('bak')">💾 ${a===null?'Henüz hiç yedek almadın.':a+' gündür yedek almadın.'} Yedek almak için dokun.</div>`}
+// v345: uyarı yalnız gerçekten korumasızsan çıkar: Drive eşitlemesi açık ve yakın zamanda çalıştıysa veri zaten Drive'da; "Sonra" 3 gün erteler.
+function driveFresh(){try{if(localStorage.getItem('lexora-gsync')!=='1'||!localStorage.getItem('lexora-gclient'))return false;const t=+localStorage.getItem('lexora-gsynclast')||0;return Date.now()-t<3*864e5}catch(e){return false}}
+function backupSnooze(ev){if(ev)ev.stopPropagation();try{localStorage.setItem('lexora-bak-snooze',String(Date.now()+3*864e5))}catch(e){}const n=document.querySelector('.nag.bak-nag');if(n)n.remove()}
+function backupNag(){const n=memo('wcount',()=>Object.keys(D.words).length);if(n<10)return'';const sn=typeof syncNag==='function'?syncNag():'';if(driveFresh())return sn;const a=backupAge();if(a!==null&&a<7)return sn;
+ try{if((+localStorage.getItem('lexora-bak-snooze')||0)>Date.now())return sn}catch(e){}
+ return sn+`<div class="box nag bak-nag" onclick="go('bak')"><span>💾 ${a===null?'Henüz hiç yedek almadın.':a+' gündür yedek almadın.'} Yedek almak için dokun.</span><button type="button" class="bak-snooze" onclick="backupSnooze(event)" aria-label="3 gün sonra hatırlat">Sonra</button></div>`}
+// v345: günlük otomatik kopya (yalnız telefonun içinde, son 3 gün). Uygulama hatasına/yanlış geri yüklemeye karşı; telefon silinirse korumaz, onun için Drive eşitlemesi ya da zip yedeği gerekir.
+const SNAPN=3;
+async function snapGet(){try{const db=await dataDb();return await new Promise(ok=>{const r=db.transaction('kv').objectStore('kv').get('autosnap');r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])})}catch(e){return[]}}
+async function snapPut(v){const db=await dataDb();return new Promise((ok,no)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,'autosnap');t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)})}
+async function autoSnap(force){try{if(!window.booted||typeof D==='undefined'||Object.keys(D.words||{}).length<10)return;const day=new Date().toISOString().slice(0,10),list=await snapGet();if(!force&&list[0]&&list[0].day===day)return;const data=JSON.stringify(D);if(data.length>60e6)return;list.unshift({day,at:Date.now(),words:Object.keys(D.words).length,texts:(D.texts||[]).length,data});await snapPut(list.slice(0,SNAPN));return true}catch(e){return false}}
+async function snapRestore(i){const list=await snapGet(),s=list[i];if(!s)return;if(!confirm('Telefondaki mevcut veriler '+s.day+' tarihli otomatik kopyayla değişecek. Devam edilsin mi?'))return;try{await autoSnap(true)}catch(e){}D=JSON.parse(s.data);cur=0;save();go('lib');try{toast('✅ '+s.day+' tarihli kopya geri yüklendi')}catch(e){}}
+async function snapFill(){const el=document.getElementById('asn');if(!el)return;const list=await snapGet();el.innerHTML='<div class="lx-bak-title">Otomatik kopyalar</div><p class="lx-bak-desc">Her gün telefonun içine son 3 günün kopyası kendiliğinden alınır. Yanlışlıkla bir şey bozulursa buradan dönebilirsin. Telefon sıfırlanırsa bu kopyalar da gider; bunun için Drive eşitlemesi ya da zip yedeği gerekir.</p>'+(list.length?list.map((s,i)=>`<div class="row lx-bak-actions"><span style="flex:1">${s.day} · ${s.words} kelime, ${s.texts} ders</span><button type="button" class="lx-btn lx-btn-secondary" onclick="snapRestore(${i})">Geri yükle</button></div>`).join(''):'<p class="lx-bak-desc">Henüz kopya yok; bugün ilk kopya birkaç saniye içinde alınır.</p>')}
+window.autoSnap=autoSnap;window.snapRestore=snapRestore;
+setTimeout(()=>{autoSnap()},9000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')autoSnap()});
 function draw2(){const s=$('#bs');if(s)s.innerHTML=backupStatus()}
 function backupStatus(){const a=backupAge();if(a===null)return'Henüz yedek alınmadı.';const t=new Date(D.lastBackup).toLocaleString('tr',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});return'Son yedek: '+t+(a===0?' (bugün)':' ('+a+' gün önce)')}
 function backupScreen(){return`<div class="lx-bak">
   <div class="hero lx-bak-hero"><h2>💾 Yedek</h2><div class="lx-sync">${typeof syncStatusLine==='function'?syncStatusLine():''}<span id="bs" class="lx-bak-sub">💾 ${backupStatus()}</span></div></div>
   ${typeof syncBox==='function'?syncBox():''}
+  <div class="box lx-bak-card" id="asn"></div>${(setTimeout(snapFill,60),'')}
   <div class="box lx-bak-card">
     <div class="lx-bak-title">Tam yedek</div>
     <p class="lx-bak-desc">Kelimeler, seviyeler, Anki ilerlemesi, dersler, kart şablonları ve resimler tek veya parçalı <code>.zip</code> dosyası olarak yedeklenir.</p>
