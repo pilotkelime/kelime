@@ -2689,3 +2689,6 @@ body.rdpagemode.vl-controls-collapsed .nxts{display:flex;flex-direction:column;g
 .vcoin.vring{flex:0 0 52px!important;margin-right:4px!important}
 .vcoin.vring b{right:-2px;bottom:-2px}
 .vprog{min-width:0}
+
+/* v369: ses/video dersi alt çubuğunda 6 düğme tek satırda kalsın (⋯ eklenince sonuncusu alta düşüyordu) */
+body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl .vlctl-right:has(.vl-mini-btn){grid-template-columns:repeat(6,1fr)!important}

@@ -480,3 +480,6 @@ Ev düğmesi 58px/ikon 38px; .vtop sağ boşluk + halka rozeti içeri alındı (
 
 ## v368
 HATA: bump-version.sh sed'i sw.js activate regex'ini (kelime-v\d+) 'kelime-v367\d+' yaptı → eski önbellekler hiç silinmiyordu (telefonda şişme/takılma). Activate artık 'kelime-' önekli tüm eski önbellekleri siler; sed 'kelime-v[0-9][0-9]*' yapıldı.
+
+## v369
+Ses/video dersi alt çubuğu: sağ grupta 6 düğme (kitap, AI, ⋯, ayar, mini, gizle) 5 sütuna sığmayıp sonuncusu alt satıra düşüyordu → .vlctl-right:has(.vl-mini-btn) 6 sütun.
