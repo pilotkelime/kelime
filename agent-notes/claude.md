@@ -444,3 +444,6 @@ Eski bozuk web dersleri: webCleanAll (açılışta, ≥4 menü kelimesi koşusu 
 
 ## v356
 Silme kolaylaştı: okuyucu (metin+video) alt çubuğuna ⋯ düğmesi → lessonMenu(cur) (sil/taşı/etiket/temizle); ana sayfa 'Kaldığın yerden devam et' kartına ⋯ + uzun basma; okuyucudayken silince kütüphaneye döner. Test: tests/reader-delete.cjs
+
+## v357
+'Karşılaştığın yer' kartı: cümle (kalın kelime) + Türkçe çeviri altta soluk + kaynak satırı + '▷ Buradan oynat' solda, kopyala/oku ikonları sağda (Cümle bölümü gibi).
