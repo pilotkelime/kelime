@@ -368,3 +368,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v333
 - New word card: when free dictionaries give no Turkish (lookup() in lingq.js), aiForSheet runs automatically (Turkish senses, example, emoji). aiJson (ai.js) now falls back to the other provider (Gemini<->Claude) when keys for both exist. window._aiFresh skips the ctx-sense call right after AI prep. Test: tests/ai-auto-tr.cjs.
+
+## v334
+- Gemini billing error (credits depleted) surfaced as uncaught-rejection banner: lxCtxSense call now .catch()ed; aiDownMark sets window._aiDown (10 min cooldown) so AI auto calls pause. aiForSheet shows friendly credit message.
+- Free fallback: gtxTr() (translate.googleapis gtx with dt=bd dictionary meanings) is now first in toTr(); MyMemory is toTrMM() fallback. New-word auto-fill takes up to 3 meanings. AI auto-prep now runs for every auto-added blue word (improves free meanings) when AI not down. Tests: ai-down, ai-auto-tr.

@@ -13,7 +13,12 @@ function speak(t,l,rate,cb){if(!t)return;try{const ss=speechSynthesis,lg=l=='de'
  if(ss.speaking||ss.pending){ss.cancel();setTimeout(go,350)}else go()}catch(e){toast('Bu cihazda sesli okuma yok')}}
 async function getJ(u,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||8000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
 const clean=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
-async function toTr(text,l){const j=await getJ('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+l+'|tr');
+// v334: ücretsiz çeviri: önce Google (sözlük anlamlarıyla birlikte), olmazsa MyMemory
+async function gtxTr(text,l){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);try{const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&dt=bd&sl='+l+'&tl=tr&q='+encodeURIComponent(text),{signal:ac.signal});if(!r.ok)return[];const j=await r.json(),main=clean(((j[0]||[]).map(x=>x&&x[0]).filter(Boolean).join('')));
+  const alt=((Array.isArray(j[1])?j[1]:[]).flatMap(p=>Array.isArray(p&&p[1])?p[1]:[])).map(clean);return[...new Set([main,...alt].filter(s=>s&&s.toLowerCase()!==String(text).toLowerCase()).map(s=>s.replace(/[.!?]$/,'')))].slice(0,6)}catch(e){return[]}finally{clearTimeout(t)}}
+function aiDownMark(e){if(/credit|quota|billing|prepay|429|exhaust|key|anahtar|permission/i.test((e&&e.message)||''))window._aiDown=Date.now()+600000}
+async function toTr(text,l){const g=await gtxTr(text,l);if(g.length)return g;return toTrMM(text,l)}
+async function toTrMM(text,l){const j=await getJ('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+l+'|tr');
  const out=[j.responseData&&j.responseData.translatedText,...(j.matches||[]).filter(m=>+m.match>=0.7).map(m=>m.translation)].map(clean).filter(s=>s&&s.toLowerCase()!==text.toLowerCase()&&!/MYMEMORY|QUERY LENGTH/i.test(s));
  return[...new Set(out.map(s=>s.replace(/[.!?]$/,'')))].slice(0,4)}
 async function wikt(word,l){for(const q of[...new Set([word,word.toLowerCase(),word[0].toUpperCase()+word.slice(1).toLowerCase()])]){
@@ -70,7 +75,7 @@ function card(word,src,lang,ext){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k
  window._snPut=put;bindSl();
  $('#z').onclick=()=>{if(D.words[k]){['tr','en','w','ar'].forEach(i=>{if($('#'+i))D.words[k][i]=$('#'+i).value.trim()});save()}close()};
  document.querySelectorAll('textarea.mean').forEach(t=>{const fit=()=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};fit();t.oninput=()=>{fit();const am=$('#ankim');if(am){const tv=$('#tr').value.trim(),ev=$('#en').value.trim();am.innerHTML=senseHtml(tv,ev);bindSl()}};t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();t.blur()}}});
- try{lxCtxSense({word,l,k,ok,w,ctx,sent:(ctx&&ctx.s)||sent||src,ctxI})}catch(_){}
+ try{lxCtxSense({word,l,k,ok,w,ctx,sent:(ctx&&ctx.s)||sent||src,ctxI}).catch(e=>aiDownMark(e))}catch(_){}
  $('#sp').onclick=()=>speak(word,l);if($('#spl'))$('#spl').onclick=()=>{close();lxCardPlay()};if($('#lemb'))$('#lemb').onclick=()=>card(base.w,base.ex||base.w,l);
  if($('#gib'))$('#gib').onclick=async()=>{const b=$('#gib');b.disabled=true;b.textContent='🖼 Üretiliyor…';try{const tk=base?lk:k;if(!base){['w','ar','tr','en'].forEach(i=>{if($('#'+i))w[i]=$('#'+i).value.trim()});if(!w.s){w.s=1;w.lv=1}const ai=window._aiLast&&window._aiLast.k===k?window._aiLast.r:null;D.words[k]=w;if(ai)aiApply(k,ai);save()}await aiImage(tk);toast('Resim eklendi');card(word,src,lang,ext)}catch(e){toast(e.message);b.disabled=false;b.textContent='🖼 Gemini resim'}};
  if($('#aib'))$('#aib').onclick=()=>aiReady()?aiForSheet(word,x.t,l,k):(()=>{$('#sh').innerHTML='';tab='settings';draw()})();if($('#xed'))$('#xed').onclick=()=>{$('#sh').innerHTML='';openEditor(k,()=>draw())};
@@ -92,9 +97,9 @@ async function lookup(word,l,w){const sug=$('#sug'),str=$('#str');
   const p=wk.e[0]&&wk.e[0].pos;if(p&&!w.pos){w.pos=POS[p]||p;const pe=$('#pos');if(pe)pe.textContent=w.pos}
   h+=wk.e.map(x=>`<div class="defs"><small>${esc(POS[x.pos]||x.pos)}</small>${x.defs.map(d=>`<button class="chip en" data-t="en">${esc(d)}</button>`).join('')}</div>`).join('')}
  sug.innerHTML=h||'<small>Sözlükte bulunamadı. Aşağıdaki sözlüklerden bakabilirsin.</small>';
- const ti=$('#tr'),ei=$('#en'),prop=wk&&wk.e[0]&&/proper/i.test(wk.e[0].pos||'');if(!prop){if(ti&&!ti.value&&trs[0])ti.value=trs[0];if(ei&&!ei.value&&wk&&wk.e[0]&&wk.e[0].defs[0])ei.value=wk.e[0].defs[0]}
+ const ti=$('#tr'),ei=$('#en'),prop=wk&&wk.e[0]&&/proper/i.test(wk.e[0].pos||'');if(!prop){if(ti&&!ti.value&&trs[0])ti.value=/\s/.test(word)?trs[0]:trs.slice(0,3).join(', ');if(ei&&!ei.value&&wk&&wk.e[0]&&wk.e[0].defs[0])ei.value=wk.e[0].defs[0]}
  const ak=window._autoLq;if(ak&&D.words[ak]===w&&w.prep){if(!w.tr&&ti&&ti.value)w.tr=ti.value;if(!w.en&&ei&&ei.value)w.en=ei.value;if(w.pos===undefined&&$('#pos'))w.pos=$('#pos').textContent||undefined;const am=$('#ankim');if(am&&(w.tr||w.en)){am.innerHTML=senseHtml(w.tr,w.en);bindSl()}save()}
- if(!prop&&!(ti&&ti.value.trim())&&!w.tr&&typeof aiReady==='function'&&aiReady()&&window._sheet&&window._sheet.word===word){sug.insertAdjacentHTML('afterbegin','<small class="sub" id="aiauto">✨ Türkçe anlam yapay zekâdan alınıyor…</small>');
+ if(!prop&&ak&&D.words[ak]===w&&w.prep&&typeof aiReady==='function'&&aiReady()&&!(window._aiDown>Date.now())&&window._sheet&&window._sheet.word===word){sug.insertAdjacentHTML('afterbegin','<small class="sub" id="aiauto">✨ Yapay zekâ anlamları iyileştiriyor…</small>');
   aiForSheet(word,window._sheet.src||(D.texts[cur]||{}).t||'',l,wkey(l,word)).catch(()=>{})}
  sug.querySelectorAll('.chip[data-t=tr]').forEach(x=>x.classList.toggle('on',ti&&ti.value.split(',').map(s=>s.trim()).includes(x.textContent)));
  sug.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const i=$('#'+c.dataset.t);if(!i)return;const v=c.textContent;
@@ -197,7 +202,8 @@ Decide which meaning the word has in THIS sentence.
 Return ONLY a JSON object: {"match": <number of the known sense that fits, or 0 if none fits>, "tr": "short Turkish meaning in this sentence, 1-3 words, synonyms comma separated", "en": "short English synonym(s) for this sense, comma separated"}`}
 const ctxClean=(s,n)=>String(s||'').replace(/<[^>]*>/g,'').replace(/[.。]+$/,'').replace(/\s+/g,' ').trim().slice(0,n||60);
 async function lxCtxSense(o){
- const sent=String(o.sent||'').trim();if(window._aiFresh&&(window._aiFresh===o.k||window._aiFresh===o.ok)){window._aiFresh=null;return}
+ const sent=String(o.sent||'').trim();if(window._aiDown>Date.now())return;
+ if(window._aiFresh&&(window._aiFresh===o.k||window._aiFresh===o.ok)){window._aiFresh=null;return}
  if(!sent||o.ctxI!=null||!o.ctx||!aiReady()||(typeof navigator!=='undefined'&&navigator.onLine===false))return;
  const T0=senseList(o.w.tr);if(!T0.length)return;
  const key=ctxSenseKey(o.l,o.word,sent);D.ctxSense=D.ctxSense||{};let r=D.ctxSense[key];

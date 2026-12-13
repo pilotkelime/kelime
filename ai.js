@@ -113,7 +113,7 @@ async function aiForSheet(word,src,l,k){const b=$('#aib');if(b){b.disabled=true;
    D.words[k]={...old,w:word,of:lk,s:old.s&&old.s!=3?old.s:1,lv:old.lv||1,tr:D.words[lk].tr,en:D.words[lk].en};target=lk}
   else{const w={...old,w:old.w||word};if(sent&&!w.ex)w.ex=sent;if(!w.s||w.s==3){w.s=1;w.lv=1;logAct('lq')}D.words[k]=w;aiApply(k,r);syncLv(D.words[k])}
   window._aiLast=null;save();toast('✨ Sözlüğe eklendi: '+(D.words[target].w));const sh=window._sheet;window._aiFresh=target;if(sh)card(sh.word,sh.src,sh.lang,sh.ext)}
- catch(e){if(b){b.disabled=false;b.textContent='✨ '+aiName()+' ile hazırla'}const au=$('#aiauto');if(au)au.textContent='⚠️ Yapay zekâ anlamı getiremedi: '+e.message;toast(e.message)}}
+ catch(e){if(b){b.disabled=false;b.textContent='✨ '+aiName()+' ile hazırla'}aiDownMark(e);const nice=/credit|prepay|billing|quota|exhaust/i.test(e.message||'')?aiName()+' kredisi/kotası bitmiş (AI Studio\'dan yükle ya da Ayarlar\'dan başka anahtar ekle). Ücretsiz sözlük anlamı kullanıldı.':e.message;const au=$('#aiauto');if(au)au.textContent='⚠️ '+nice;toast(nice)}}
 // Toplu doldurma (kart tarayıcısından)
 async function aiBulk(keys,withImg){const m=$('#bm2');let ok=0,bad=0;for(let i=0;i<keys.length;i++){const k=keys[i],w=D.words[k];if(!w)continue;m.innerHTML=`<div class="box">✨ ${i+1}/${keys.length}: <b>${esc(w.w)}</b>…</div>`;
   try{const r=await aiJson(cardPrompt(w.w,w.ex||'',k.slice(0,2)));aiApply(k,r);syncLv(D.words[k]);if(withImg)await aiImage(k);ok++}catch(e){bad++;if(/key|anahtar|API_KEY|permission|quota/i.test(e.message)){m.innerHTML=`<div class="box">Durdu: ${esc(e.message)}</div>`;break}}}

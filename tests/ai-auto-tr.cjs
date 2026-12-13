@@ -3,6 +3,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await(await b.newContext({serviceWorkers:'block',viewport:{width:390,height:844}})).newPage();
 await p.route('**en.wiktionary.org/**',r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({en:[{partOfSpeech:'Noun',definitions:[{definition:'The property of being repairable.'}]}]})}));
 await p.route('**api.mymemory.translated.net/**',r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({responseData:{translatedText:'repairability'},matches:[]})}));
+await p.route('**translate.googleapis.com/**',r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify([[['onarım kolaylığı','repairability']],[['noun',['onarılabilirlik','tamir edilebilirlik'],[]]]])}));
 await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&typeof D!=='undefined');
 const r=await p.evaluate(async()=>{D.lang='en';D.vlMode='sent';D.words={};D.courses=[{id:'c1',l:'en',n:'K'}];const text='Designed this phone with repairability.';
  D.texts=[{id:'t1',l:'en',c:'c1',n:'L',t:text,cues:[{a:0,b:5,t:text}]}];aiSave({key:'g',ckey:'c',prov:'gemini'});
