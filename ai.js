@@ -197,7 +197,10 @@ RULES:
 Return ONLY a JSON array (no other text, no markdown). Each element: {"word":"<exactly as given>","tagsonly":true,"pos":"","cefr":"","yds":true,"freq":3,"category":"","hint":""}
 ITEMS:
 ${list.map(([k,w],i)=>`${i+1}. ${w.w} | ${String(w.tr||w.en||'').replace(/<[^>]*>/g,'').slice(0,120)}${w.ex?` | ${String(w.ex).replace(/<[^>]*>/g,'').slice(0,160)}`:''}`).join('\n')}`}
-function promptFor(list,l){const need=list.filter(([k,w])=>needsMeaning(w));return need.length?batchPrompt(need,l):tagsPrompt(list,l)}
+function promptFor(list,l){const need=list.filter(([k,w])=>needsMeaning(w)),rest=list.filter(([k,w])=>!needsMeaning(w));
+ if(!need.length)return tagsPrompt(list,l);if(!rest.length)return batchPrompt(need,l);
+ // Karışık parti: anlamı eksik olanlar tam kart, anlamı olanlar yalnız etiket — TEK JSON dizisinde
+ return batchPrompt(need,l)+'\n\n=== PART 2: the SAME JSON array must ALSO contain one extra element for each item below (their Turkish meaning is already known). Do not write a second array. ===\n'+tagsPrompt(rest,l).replace('Return ONLY a JSON array (no other text, no markdown). Each element:','For the items below, each extra element:')}
 function bridgePanel(){const l=lang(),p=memo('pend'+l+(prepAllOn()?1:0),()=>pendingWords(l)),n=Math.min(bsz(),p.length);
  return`<details class="box bp"><summary><span class="bpi">✨</span><span class="bpt"><b>Claude ile hazırla</b><small>${p.length?(prepAllOn()?(()=>{const m=p.filter(([k,w])=>!w.tr||!(w.ex||w.note)).length;return (m?m+' anlamsız + ':'')+(p.length-m)+' kelimede 💡 ipucu/⭐ eksik (anlamı var)'})():p.length+' kelimenin anlamı eksik'):'Bekleyen kelime yok'}</small></span>${p.length?`<span class="bpc">${p.length}</span>`:''}</summary>
  <div class="bpb">
@@ -211,7 +214,7 @@ function bridgePanel(){const l=lang(),p=memo('pend'+l+(prepAllOn()?1:0),()=>pend
  <label class="bpopt"><input type="checkbox" ${prepAllOn()?'checked':''} onchange="D.prepAll=this.checked;save();draw()"><span>Anlamı olan kelimelere de 💡 ipucu ve ⭐ ekle (Anki kart düzeni)</span></label>
  <small class="bph">Cevap yarıda kesilse de tamamlanan kelimeler alınır, kalanlar sonraki partiye kalır.</small>
  ${(()=>{const sc=memo('sck'+l,()=>senseCheckList(l));return sc.length?`<details class="plist"><summary>🔍 Eksik anlam kontrolü <span>${sc.length}</span></summary><small class="bph" style="display:block;padding:8px 10px">Tek anlamı olan kelimeleri Claude'a kontrol ettir: önemli başka anlamı varsa eklenir (yeni anlam seviye 1 başlar, resmi Gemini listesine düşer). Cevabı yukarıdaki kutuya yapıştırıp <b>Uygula</b>.</small><button class="bpgo" style="margin:0 10px 10px" onclick="senseCheckCopy()">📋 ${Math.min(bsz(),sc.length)} kelimeyi kopyala</button></details>`:''})()}</div></details>`}
-async function bridgeCopy(){const l=lang(),t=promptFor(pendingWords(l).slice(0,bsz()),l);try{await navigator.clipboard.writeText(t);toast('Kopyalandı. Claude\'a yapıştır.')}catch(e){$('#bjson').value=t;$('#bjson').select();toast('Kutudaki metni kopyala')}}
+async function bridgeCopy(){const l=lang(),b=pendingWords(l).slice(0,bsz()),t=promptFor(b,l);try{await navigator.clipboard.writeText(t);toast(b.length+' kelime kopyalandı. Claude\'a yapıştır.')}catch(e){$('#bjson').value=t;$('#bjson').select();toast('Kutudaki metni kopyala')}}
 function bridgeCore(arr,l){let ok=0,addN=0,miss=[];for(const r of arr){const word=String(r.word||r.lemma||'').trim();if(!word)continue;const k=wkey(l,word);if(!D.words[k]){miss.push(word);continue}
   if(r.add){addN+=aiAddSenses(k,r);ok++;continue}
   if(r.tagsonly){if(aiTagsOnly(k,r))ok++;continue}

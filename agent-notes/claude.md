@@ -456,3 +456,6 @@ Dışa aktar → 'Gemini resmi olmayanlar · Almanca/İngilizce (N kart)': @noim
 
 ## v360
 Ayarlar'daki 'Anki ile eşitle' satırı 'Dışa aktar (.apkg) · Anki ile eşitle' olarak yeniden adlandırıldı (kullanıcı bulamadı).
+
+## v361
+Claude ile hazırla: karışık partide (anlamsız + yalnız ipucu/etiket) kopyalanan prompt artık partideki TÜM kelimeleri içerir (önceden yalnız anlamsız olanlar → '150 deyince 5 kopyalıyor'; otomatikte de ptry yanlış artıyordu). promptFor: batchPrompt(need)+PART 2 tagsPrompt(rest). Test: tests/copy-mixed-batch.cjs
