@@ -17,7 +17,7 @@ const r=await p.evaluate(async()=>{const out={};const L=localStorage;L.setItem('
  // 5) kurulu ve taze ise yedek uyarısı yok
  L.setItem('lexora-gclient','x.apps.googleusercontent.com');L.setItem('lexora-gsync','1');L.setItem('lexora-gsynclast',String(Date.now()-3600e3));go('lib');libSet('home');await new Promise(r=>setTimeout(r,500));out.nagFreshHome=!!document.querySelector('.nag');
  // 6) kurulum kutusu: kopyala düğmeleri
- go('bak');await new Promise(r=>setTimeout(r,400));out.copyBtn=/Client ID'yi kopyala/.test(document.body.innerText);out.newPhone=/yeni telefon/i.test(document.body.innerText);
+ go('bak');await new Promise(r=>setTimeout(r,400));out.copyBtn=/Client ID'yi kopyala/.test(document.body.textContent);out.newPhone=/yeni telefon/i.test(document.body.innerText);
  return out});
 console.log(JSON.stringify(r));
 assert.equal(r.tok,'TOK1');assert.equal(r.stored,'TOK1');assert.equal(r.prompt,'none','sessiz istek prompt:none');assert(/sessiz giriş/.test(r.err),'hata: '+r.err);

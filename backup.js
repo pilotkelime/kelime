@@ -56,11 +56,12 @@ setTimeout(()=>{autoSnap()},9000);document.addEventListener('visibilitychange',(
 function draw2(){const s=$('#bs');if(s)s.innerHTML=backupStatus()}
 function backupStatus(){const a=backupAge();if(a===null)return'Henüz yedek alınmadı.';const t=new Date(D.lastBackup).toLocaleString('tr',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});return'Son yedek: '+t+(a===0?' (bugün)':' ('+a+' gün önce)')}
 function backupScreen(){return`<div class="lx-bak">
-  <div class="hero lx-bak-hero"><h2>💾 Yedek</h2><div class="lx-sync">${typeof syncStatusLine==='function'?syncStatusLine():''}<span id="bs" class="lx-bak-sub">💾 ${backupStatus()}</span></div></div>
+  <div class="hero lx-bak-hero"><h2>💾 Yedek</h2><div class="lx-sync">${typeof syncStatusLine==='function'?syncStatusLine():''}${localStorage.getItem('lexora-gclient')?'':'<span id="bs" class="lx-bak-sub">💾 '+backupStatus()+'</span>'}</div></div>
   ${typeof syncBox==='function'?syncBox():''}
-  <div class="box lx-bak-card" id="asn"></div>${(setTimeout(snapFill,60),'')}
-  <div class="box lx-bak-card">
-    <div class="lx-bak-title">Tam yedek</div>
+  <details class="box lx-bak-details"><summary>Diğer yedek seçenekleri</summary><div class="lx-bak-details-body">
+  <div class="lx-bak-card" id="asn"></div>${(setTimeout(snapFill,60),'')}
+  <div class="lx-bak-card">
+    <div class="lx-bak-title">Dosya olarak yedek (zip)</div>
     <p class="lx-bak-desc">Kelimeler, seviyeler, Anki ilerlemesi, dersler, kart şablonları ve resimler tek veya parçalı <code>.zip</code> dosyası olarak yedeklenir.</p>
     <div class="row lx-bak-grid">
       <button type="button" class="lx-btn lx-btn-primary" onclick="backupDownload()"><span class="lx-btn-ico" aria-hidden="true">⬇️</span><span>Yedeği indir</span></button>
@@ -73,6 +74,7 @@ function backupScreen(){return`<div class="lx-bak">
     </label>
     <div id="bm" class="lx-bak-msg"></div>
   </div>
+  </div></details>
   <details class="box lx-bak-details">
     <summary>Kelime listesi (Anki / Quizlet için metin)</summary>
     <div class="lx-bak-details-body">

@@ -414,3 +414,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 - sync.js: `silentToken()` (GIS `prompt:'none'`) jeton bitince `auto()` içinde sessizce yenilemeyi dener (en çok 30 dk'da bir; son eşitleme <20 sa ise denemez). Başarısızsa `lexora-gneed`. `syncNag()` artık bayat Drive yedeğinde (>36 sa) "dokun" uyarısı verir; yeni telefon adımları ve Client ID/kaynak/scope kopyalama düğmeleri eklendi. Test: tests/sync-silent.cjs.
 - backup.js: Drive kurulu değilse yedek uyarısı "Drive'a otomatik yedek kurmak için dokun" der.
 - GERÇEK DURUM: Drive eşitlemesi kullanıcının KENDİ Google OAuth Client ID'sini ister (Google Cloud Console'da tek seferlik kurulum); bunu uygulama içinden yapamayız. Gerçek Google ile sessiz yenileme bu ortamdan denenemedi (accounts.google.com kapalı).
+
+## v347
+Yedek ekranı sadeleştirildi: tek 'Şimdi yedekle' (çalışırken ■ Durdur), Client ID/zip/otomatik kopyalar katlanır bölümlerde; syncNow2 null hatası (reading 'applied') düzeltildi.
