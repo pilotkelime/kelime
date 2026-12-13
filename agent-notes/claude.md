@@ -384,3 +384,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v338
 - Text lessons: top progress bar (.vprog) is now a working scrubber (rdScrubInit/rdSetProg/rdProgN in library.js): thumb follows --p, count label, drag jumps to page (LAY) / sentence / scroll position. Skip icon label ('1 cümle') sits under the arrow (rdSkipIcon viewBox 40x48). Test: tests/text-progress-scrub.cjs.
+
+## v339
+- Güncel feed (feed.js): feedAdd runs in the background (preview closes at once, toasts ⏳/✅/⚠️, ADD map marks the card busy with a spinner, duplicate taps ignored, timeouts via tmo()). audAdd now tries the page transcript first, fails fast (before downloading audio) when AI key/credit is missing. Lists show the newest 10 per source filter with 'Eskileri yükle' (feedMore, feedLim). tools/fetch-feeds.mjs write() merges with the previous file (mergeHistory, per-source caps) so history grows daily; client caps raised. toast(m,ms). Tests: tests/feed-add-all.cjs (all kinds + pagination + AI-down).
