@@ -14,7 +14,7 @@ More than one AI works on it (Claude, ChatGPT/Codex and Gemini). Follow these ru
 6. **One visual agent at a time.** Before you start, run `gh pr list` (or look at the Pull Requests tab). If another agent has an open PR touching the same files (usually `index.html` CSS), wait for it to be merged or work on different screens. Name branches `<agent>/<topic>` (e.g. `gemini/dictionary-look`, `codex/review-screen`).
 7. **Pilot has given Gemini and ChatGPT/Codex full authority to change any area** (visuals, layout, code) when the task needs it. Prefer targeted edits so other agents' changes merge cleanly; a large rewrite is allowed if Pilot asked for it, but announce it first in your notes file (below) and keep the Data safety rules intact.
 8. **Talk through the notes files.** Each agent owns exactly one file in `agent-notes/` (`claude.md`, `gemini.md`, `codex.md`) and edits only its own. At the **start** of every task read all three; at the **end** update yours: what you are working on (areas/files you claim), what you released (version number, one line), and anything others must know.
-9. **Version numbers keep increasing.** Take the highest `APPV` on `main` and add 1. Never reuse or lower a number.
+9. **Version numbers keep increasing.** Take the highest `APPV` on `main` and add 1. Never reuse or lower a number. Use `bash tools/bump-version.sh` (it reads `origin/main`, bumps `index.html` and `sw.js` together). Tests no longer hard-code a version; `tests/version-sync.cjs` checks the two match.
 
 ## Visual / design work rules
 - Do not rename or remove element `id`s, `data-*` attributes or CSS classes that the JS uses (search the JS files first: `grep -n "classname" *.js`). Restyle with CSS; change markup only when needed.
