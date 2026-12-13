@@ -2605,3 +2605,7 @@ body.vlmode.vl-controls-collapsed:not(.rdpagemode) #v:has(.rdctl){padding-bottom
 .lesson-words-sheet .lw-filters{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:visible!important;flex-wrap:wrap;margin:6px 0 8px;padding:0}
 .lesson-words-sheet .lw-filters button{width:100%;min-height:44px;justify-content:flex-start;text-align:left;white-space:normal;flex:initial}
 .lesson-words-sheet .lw-filters button:last-child:nth-child(odd){grid-column:1/-1}
+
+/* v356: ders menüsü ⋯ düğmeleri */
+.hcwrap{position:relative}.hcmore{position:absolute;top:6px;right:6px;z-index:2;width:34px;height:34px;border-radius:12px;border:0;background:transparent;color:var(--mut,#8a97a6);font-size:22px;line-height:1;font-weight:700}
+.hcont{-webkit-touch-callout:none}.vl-more-btn{font-size:22px;font-weight:700;line-height:1}

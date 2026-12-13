@@ -441,3 +441,6 @@ Eski bozuk web dersleri: webCleanAll (açılışta, ≥4 menü kelimesi koşusu 
 
 ## v355
 Öbek (LingQ gibi): öbek içindeki kelimeye 1. dokunuş kelime kartı, aynı kelimeye 2. dokunuş (45 sn içinde) öbek kartı. Test: tests/phrase-two-tap.cjs
+
+## v356
+Silme kolaylaştı: okuyucu (metin+video) alt çubuğuna ⋯ düğmesi → lessonMenu(cur) (sil/taşı/etiket/temizle); ana sayfa 'Kaldığın yerden devam et' kartına ⋯ + uzun basma; okuyucudayken silince kütüphaneye döner. Test: tests/reader-delete.cjs
