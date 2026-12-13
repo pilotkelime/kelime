@@ -303,3 +303,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v312
 - Bug: picking "Otomatik · telefon sesi" deleted D.rvoice[l], and ttsEnabled() treats "no choice" as ElevenLabs, so the phone voice could never be selected; rdToggle also generated ElevenLabs lesson audio regardless of the choice. Now the auto option stores 'system' and rdToggle is gated by ttsEnabled. Default (never chosen) is still ElevenLabs. Test: tests/tts-system-voice.cjs.
+
+## v313
+- Phone voice: `speak(t,l,rate,cb)` now retries once with the system default voice if the chosen voice errors (synthesis-failed etc.) and reports via cb; reader prefs (Okuma tab) show a status line (#rdvst) with voice count/names + "↻ Sesleri yenile". rdVoiceList falls back to any en-/de-/ru- voice when the strict list is empty. Test: tests/tts-voice-fallback.cjs (stubbed speechSynthesis). Real VoxSherpa behaviour unverified: Android Chrome may need a full app restart after switching the system TTS engine.
