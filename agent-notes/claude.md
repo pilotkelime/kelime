@@ -319,3 +319,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v317
 - "Bu dersteki kelimelerin" sheet: order is now Kelimeler (chips: Hepsi / Mavi / Mor / Öğreniyorum / Yok sayılan, single scrollable row, search, list) then a "Çalış" box (target icon + Kart/Eşleştir/Test/Yaz/Öğren with icons) then Kapat. New `lessonIgnoredRows` (words with s===3 found in the lesson) and `lwRestore` (back to blue). Study buttons still only enabled on the Öğreniyorum filter (earlier decision). "Hepsi" excludes ignored words. Test: tests/lesson-words-layout.cjs.
+
+## v318
+- Word tracking style A ("Akan çizgi") is now ONE continuous pen line (`#vlpen`, position:fixed, moved per rAF in the flow tick in library.js) instead of per-word underlines: it glides between word centres including the gap, goes to the end of the word at a line end then drops to the next line (`.jump` transition). Blue->cyan gradient so it never collides with the yellow level-4 underline. Old `.vl-flow/.vl-trail/.vl-ahead` CSS left in place but unused. Test: tests/pen-line.cjs.

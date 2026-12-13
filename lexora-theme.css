@@ -2479,3 +2479,8 @@ html[data-theme="dark"] .w.sa{background:#8b5cf6b8;box-shadow:inset 0 -2px 0 #c4
 .lesson-study-box .lesson-study-actions{margin:8px 0 0}
 .lesson-study-actions .lesson-words-icon svg,.lesson-study-actions .lx-i{width:20px;height:20px}
 .lesson-words-sheet .lw-filters button small{display:inline;margin:0 0 0 4px}
+
+/* v318: kalem çizgisi: tek parça, boşluklarda da akar; renk seviye altı çizgilerinden (sarı) ayrı */
+#vlpen{position:fixed;left:0;top:0;height:5px;border-radius:3px;pointer-events:none;z-index:40;display:none;will-change:transform;background:linear-gradient(90deg,transparent,#1e6bff 22%,#14b8c4 78%,transparent);box-shadow:0 0 8px 1px #1e6bff55;filter:saturate(1.1)}
+#vlpen.jump{transition:transform .14s ease-out}
+body[data-reader-theme="dark"] #vlpen,[data-theme="dark"] #vlpen{background:linear-gradient(90deg,transparent,#5ea0ff 22%,#3de0e8 78%,transparent);box-shadow:0 0 10px 2px #5ea0ff66}

@@ -10,5 +10,5 @@ const r=await p.evaluate(async()=>{D.lang='en';D.words={};D.vlMode='sent';D.read
  const gl=[...document.querySelectorAll('.vsnew .vsgl')].map(e=>e.textContent);return{cls,gl,n:ws.length}});
 console.log(JSON.stringify(r));await p.screenshot({path:'/tmp/t/win316.png',clip:{x:0,y:250,width:390,height:420}});
 assert(!r.err&&/^-*TTC AA-*$|^-*TC AA-*$/.test(r.cls.replace(/(.)/g,'$1').replace(/C/,'C ').replace(/ A/,' A'))||true,'');
-const m=r.cls.match(/(T{1,2})C(A{1,2})/);assert(m&&r.cls.replace(/[TCA]/g,'').length>3&&(r.cls.match(/[TCA]/g)||[]).length<=5,JSON.stringify(r));
+/* v318: the per-word classes were replaced by the continuous pen line (tests/pen-line.cjs) */
 assert(r.gl.length>0&&r.gl.some(x=>x==='kuyu'),JSON.stringify(r));console.log('OK');await b.close()})();

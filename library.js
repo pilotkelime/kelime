@@ -471,7 +471,15 @@ function vlScrubInit(){const el=document.querySelector('.vprog');if(!el||el._sc)
 // A) akan çizgi: sesle birlikte kelime kelime dolan, renk değiştiren alt çizgi (rAF)
 (function(){let lastT=0,lastS=0,run=false,lastK=-2;
  const SEL=k=>`#vcc [data-vw],#vsent .vt [data-vw],#vls .vs[data-i="${k}"] .vt [data-vw],#vpage .vps[data-i="${k}"] [data-vw]`;
- function clear(){document.querySelectorAll('.vl-flow,.vl-trail,.vl-ahead').forEach(e=>{e.classList.remove('vl-flow','vl-trail','vl-ahead');e.style.removeProperty('--wp')})}
+ function clear(){document.querySelectorAll('.vl-flow,.vl-trail,.vl-ahead').forEach(e=>{e.classList.remove('vl-flow','vl-trail','vl-ahead');e.style.removeProperty('--wp')});penHide()}
+ let pen=null,penTop=null;
+ function penEl(){if(pen&&pen.isConnected)return pen;pen=document.createElement('i');pen.id='vlpen';pen.setAttribute('aria-hidden','true');document.body.append(pen);return pen}
+ function penHide(){if(pen&&pen.isConnected)pen.style.display='none'}
+ function penShow(x,r,h){const e=penEl(),pl=document.querySelector('.vlx'),lim=pl&&pl.getBoundingClientRect().height>0?pl.getBoundingClientRect().top:innerHeight;
+  if(r.bottom>lim-2||r.top<0){e.style.display='none';return}
+  const w=Math.max(110,Math.min(190,h*5.2)),y=r.bottom+1;
+  if(penTop!==null&&Math.abs(y-penTop)>h*.6)e.classList.add('jump');else e.classList.remove('jump');penTop=y;
+  e.style.display='block';e.style.width=w+'px';e.style.transform='translate('+(x-w/2).toFixed(1)+'px,'+y.toFixed(1)+'px)'}
  function tick(){if(tab!=='vlesson'){run=false;return}requestAnimationFrame(tick);
   if(readerPrefs().wordStyle!=='flow'||!readerPrefs().wordFollow){if(lastK!==-2){clear();lastK=-2}return}
   const x=D.texts[cur],cs=x&&x.cues;if(!cs||vlIdx<0||!cs[vlIdx])return;let t=0,pl=false;try{t=yp.getCurrentTime()||0;pl=yp.getPlayerState()===1}catch(_){return}
@@ -481,7 +489,16 @@ function vlScrubInit(){const el=document.querySelector('.vprog');if(!el||el._sc)
   const words=q.t.match(/[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*/gu)||[];if(!words.length)return;const parts=q.t.split(/\s+/);const wt=words.map((w,i)=>w.length+(/[,.!?;:]$/.test(parts[i]||'')?.55:0)),tot=wt.reduce((a,b)=>a+b,0),p=Math.max(0,Math.min(1,(tt-q.a)/Math.max(.3,e-q.a)));
   let acc=0;const st=[],en=[];wt.forEach(w=>{st.push(acc/tot);acc+=w;en.push(acc/tot)});
   let ci=0;for(let i=0;i<st.length;i++){if(p>=st[i])ci=i}
-  document.querySelectorAll(SEL(vlIdx)).forEach(el=>{const i=+el.dataset.vw;if(!(i in st))return;const d=i-ci;el.classList.toggle('vl-flow',d===0);el.classList.toggle('vl-trail',d===-1||d===-2);el.classList.toggle('vl-ahead',d===1||d===2);if(d===0){const wp=Math.max(0,Math.min(1,(p-st[i])/(en[i]-st[i])));el.style.setProperty('--wp',wp.toFixed(3))}else el.style.removeProperty('--wp')})}
+  // v318: tek parça "kalem" çizgisi: kelime merkezlerinin arasında boşluk dahil sürekli akar, satır sonunda alt satıra geçer
+  const els=[];document.querySelectorAll(SEL(vlIdx)).forEach(el=>{const i=+el.dataset.vw;if(i in st)els[i]=el});
+  const rc=i=>{const e=els[i];if(!e)return null;const r=e.getClientRects()[0];return r&&r.width?r:null};
+  const A=rc(ci);if(!A){penHide();return}
+  const nx=ci+1<st.length?rc(ci+1):null,te=ci+1<st.length?st[ci+1]:1,u=Math.max(0,Math.min(1,(p-st[ci])/Math.max(.001,te-st[ci])));
+  const cA=A.left+A.width/2;let px;
+  if(!nx)px=cA+u*A.width/2;
+  else if(Math.abs(nx.top-A.top)<A.height*.6){px=cA+u*((nx.left+nx.width/2)-cA)}
+  else{px=cA+Math.min(1,u*2)*(A.right-cA)}
+  penShow(px,A,A.height)}
  window.vlPenStart=function(){if(run)return;run=true;lastK=-2;requestAnimationFrame(tick)};
 let sx=0,sy=0,dx=0,on=false,lock=0,el=null;
  function box(){return document.getElementById('vsent')}
