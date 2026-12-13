@@ -2456,3 +2456,7 @@ html[data-theme="dark"] .w.sa{background:#8b5cf6b8;box-shadow:inset 0 -2px 0 #c4
 /* v307: feed search + magazine sources */
 .fdsearch{display:flex;gap:8px;margin:2px 0 12px}.fdsearch input{flex:1;min-width:0;height:44px;padding:0 14px;border-radius:12px;border:1px solid #8884;background:transparent;color:inherit;font-size:16px}.fdsearch button{flex:0 0 auto;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--ac,#2f6fd6);color:var(--on-ac,#fff);font-weight:700}
 .fdsrh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 8px}.fdsrh button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #8884;background:transparent;color:inherit}
+
+/* v314: reader prefs: audio + word tracking live under Okuma, study is its own tab */
+.reader-audio-sec{margin-top:18px;padding-top:14px;border-top:1px solid #8883}
+.reader-content>.row+small,.reader-content>small{margin-top:14px}

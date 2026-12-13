@@ -306,3 +306,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v313
 - Phone voice: `speak(t,l,rate,cb)` now retries once with the system default voice if the chosen voice errors (synthesis-failed etc.) and reports via cb; reader prefs (Okuma tab) show a status line (#rdvst) with voice count/names + "↻ Sesleri yenile". rdVoiceList falls back to any en-/de-/ru- voice when the strict list is empty. Test: tests/tts-voice-fallback.cjs (stubbed speechSynthesis). Real VoxSherpa behaviour unverified: Android Chrome may need a full app restart after switching the system TTS engine.
+
+## v314
+- Reader prefs sheet: tabs are now Tema | Yazı Tipi | Okuma | Çalış. Kelime takibi moved from Tema to the end of Okuma, followed by the lesson-audio pane (lxAuPane, "DERS SESİ"). The study buttons (Kart/Eşleştir/Test/Yaz/Öğren) are their own "Çalış" tab. Old readerPrefTab='audio' maps to 'read'. Test: tests/reader-prefs-tabs.cjs.

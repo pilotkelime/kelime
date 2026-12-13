@@ -1,0 +1,9 @@
+// v314: Okuma tab holds voice, word tracking and lesson audio; Çalış is its own tab; no Ses tab; 'audio' tab key still works.
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await(await b.newContext({serviceWorkers:'block',viewport:{width:390,height:844}})).newPage();
+await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&typeof D!=='undefined');
+const r=await p.evaluate(async()=>{D.lang='en';D.courses=[{id:'c1',l:'en',n:'K'}];D.texts=[{id:'t1',l:'en',c:'c1',n:'Own',t:'The captain welcomed everyone. Passengers boarded quickly.'}];save();cur=0;tab='lesson';draw();const o={};const q=()=>{const h=document.querySelector('#sh2 .reader-content').innerText;return{tabs:[...document.querySelectorAll('#sh2 .reader-tabs button')].map(b=>b.textContent.trim()),has:{track:/KELİME TAKİBİ/.test(h),audio:/DERS SESİ/.test(h),study:/ÇALIŞ/.test(h),voice:/Sesli okuma/.test(h)}}};
+ window.readerPrefTab='theme';readerPrefsMenu();o.theme=q();window.readerPrefTab='read';readerPrefsMenu();o.read=q();window.readerPrefTab='study';readerPrefsMenu();o.study=q();window.readerPrefTab='audio';readerPrefsMenu();o.legacy=q();window.readerPrefTab='read';readerPrefsMenu();return o});
+console.log(JSON.stringify(r));
+assert(r.theme.tabs.join()==='Tema,Yazı Tipi,Okuma,Çalış'&&!r.theme.has.track&&r.read.has.track&&r.read.has.audio&&r.read.has.voice&&!r.read.has.study&&r.study.has.study&&!r.study.has.voice&&r.legacy.has.audio,JSON.stringify(r));
+await p.evaluate(()=>{document.querySelector('#sh2 .reader-content').scrollTo(0,9999)});await p.screenshot({path:'/tmp/t/prefs314.png'});console.log('OK');await b.close()})();
