@@ -2595,3 +2595,13 @@ body.vlmode.vl-controls-collapsed:not(.rdpagemode) #v:has(.rdctl){padding-bottom
 #selbar span{flex:1;font-weight:700}#selbar button{min-height:40px;padding:0 12px;border-radius:12px}#selbar .selbad{background:#e5484d;color:#fff;border:0}#selbar .selbad:disabled{opacity:.45}
 .lrow2.selm .lbt{display:none}
 .lrow2[data-i]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+
+/* v353: ders kelimeleri: başlık ortalı, Çalış sağda düğme (altında açılır), filtreler 2'li ızgara */
+.lesson-words-sheet header{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:8px}
+.lesson-words-sheet header .lw-ttl{text-align:center}.lesson-words-sheet header .lw-ttl small{text-align:center}
+.lesson-words-sheet .lw-studybtn{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-weight:700}
+.lesson-words-sheet .lw-studybtn.on{background:color-mix(in srgb,var(--ac) 14%,var(--card));border-color:var(--ac);color:var(--ac)}
+.lesson-words-sheet .lesson-study-box[hidden]{display:none!important}
+.lesson-words-sheet .lw-filters{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:visible!important;flex-wrap:wrap;margin:6px 0 8px;padding:0}
+.lesson-words-sheet .lw-filters button{width:100%;min-height:44px;justify-content:flex-start;text-align:left;white-space:normal;flex:initial}
+.lesson-words-sheet .lw-filters button:last-child:nth-child(odd){grid-column:1/-1}

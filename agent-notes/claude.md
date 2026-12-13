@@ -432,3 +432,6 @@ Ders silme: 🗑 belirgin düğme + kurs menüsünde 'Seç ve toplu sil' (selSta
 
 ## v352
 Ders satırına basılı tutma → lessonMenu (Sil/Taşı/Etiket/Seç); touch + contextmenu. Test: tests/lesson-longpress.cjs
+
+## v353
+Ders kelimeleri sheet: başlık ortalı, Çalış sağda düğme (kutu altında açılır, lq filtresinde otomatik açık), filtreler 2'li ızgara.
