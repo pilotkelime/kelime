@@ -481,7 +481,7 @@ function vlScrubInit(){const el=document.querySelector('.vprog');if(!el||el._sc)
  function penEl(){if(pen&&pen.isConnected)return pen;pen=document.createElement('i');pen.id='vlpen';pen.setAttribute('aria-hidden','true');document.body.append(pen);return pen}
  function penHide(){if(pen&&pen.isConnected)pen.style.display='none'}
  function penShow(x,r,h,L,R){const e=penEl(),pl=document.querySelector('.vlx'),lim=pl&&pl.getBoundingClientRect().height>0?pl.getBoundingClientRect().top:innerHeight;
-  if(r.bottom>lim-2||r.top<0){e.style.display='none';return}
+  if(r.bottom>lim-2||r.top<0||document.querySelector('#sh .lq,#sh2,.lesson-words-sheet')){e.style.display='none';return}
   const w=Math.max(150,Math.min(260,h*8)),y=r.bottom+1,lf=x-w/2,cl=Math.max(0,L-lf),cr=Math.max(0,lf+w-R);
   if(penTop!==null&&Math.abs(y-penTop)>h*.6)e.classList.add('jump');else e.classList.remove('jump');penTop=y;
   e.style.display='block';e.style.width=w+'px';e.style.clipPath='inset(0 '+cr.toFixed(1)+'px 0 '+cl.toFixed(1)+'px)';e.style.transform='translate('+lf.toFixed(1)+'px,'+y.toFixed(1)+'px)'}

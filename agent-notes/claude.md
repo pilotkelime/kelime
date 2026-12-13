@@ -337,3 +337,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v323
 - Bottom nav z-index raised to 12 (lesson-card count badges .lcv>.lnum use z-index:2 and used to draw over the nav). Removed the floating ChatGPT button (#lx-chat-fab) from index.html; the JS that toggles it is null-guarded; AI shortcuts stay in the lesson AI menu. Test: tests/nav-above-badges.cjs.
+
+## v324
+- Pen line hidden while a word card/sheet is open (#sh .lq, #sh2, .lesson-words-sheet) and z-index 15 (< sheet 20); thickness 3px. Expanded player slider (.vlx-r3): no bordered box, 3px track, 14px thumb, visible grey unfilled track.

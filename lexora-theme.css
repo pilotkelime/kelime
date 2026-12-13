@@ -2498,3 +2498,12 @@ body[data-reader-theme="dark"] #vlpen,[data-theme="dark"] #vlpen{background:line
 
 /* v323: alt menü kart rozetlerinin (z-index:2) üstünde kalsın */
 #nav{z-index:12!important}
+
+/* v324: ince kalem çizgisi (kart/sheet açıkken gizlenir); ilerleme çubuğu kutusuz, ince */
+#vlpen{height:3px;z-index:15}
+#v .vlx-r3 input[type=range],.vlx-r3 input[type=range]{--th:14px;height:28px;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;outline:0}
+.vlx-r3 input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px}
+.vlx-r3 input[type=range]::-webkit-slider-thumb{margin-top:-5.5px;box-shadow:0 1px 3px rgba(0,0,0,.45)}
+.vlx-r3 input[type=range]::-moz-range-track,.vlx-r3 input[type=range]::-moz-range-progress{height:3px}
+.vlx-r3 input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,#2f6fdc 0,#2f6fdc calc(var(--th)/2 + (100% - var(--th))*var(--p)/100),rgba(120,132,152,.38) 0)}
+.vlx-r3 input[type=range]::-moz-range-track{background:rgba(120,132,152,.38)}
