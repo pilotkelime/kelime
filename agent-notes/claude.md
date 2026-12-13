@@ -309,3 +309,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v314
 - Reader prefs sheet: tabs are now Tema | Yazı Tipi | Okuma | Çalış. Kelime takibi moved from Tema to the end of Okuma, followed by the lesson-audio pane (lxAuPane, "DERS SESİ"). The study buttons (Kart/Eşleştir/Test/Yaz/Öğren) are their own "Çalış" tab. Old readerPrefTab='audio' maps to 'read'. Test: tests/reader-prefs-tabs.cjs.
+
+## v315
+- Word card "Karşılaştığın yer": was only the sentences recorded when the user tapped the word (w.seen), so the same word in other lessons never showed. `seenHtml` now appends sentences from other same-language lessons (`seenOthers`, newest first, max 4 total, with video time/translation when cues exist) and shows a ~110-char window around the word (`seenSnip`); data stays full. Compact CSS (one-line meta, "▶ Oynat"). Test: tests/seen-others.cjs.

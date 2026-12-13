@@ -2460,3 +2460,7 @@ html[data-theme="dark"] .w.sa{background:#8b5cf6b8;box-shadow:inset 0 -2px 0 #c4
 /* v314: reader prefs: audio + word tracking live under Okuma, study is its own tab */
 .reader-audio-sec{margin-top:18px;padding-top:14px;border-top:1px solid #8883}
 .reader-content>.row+small,.reader-content>small{margin-top:14px}
+/* v315: compact "Karşılaştığın yer" */
+.seen .seens{font-size:15px;line-height:1.4}
+.seen .seenm{gap:6px;margin-top:2px}.seen .seenm small{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seen .seenm button{min-height:44px;padding:0 14px;flex:0 0 auto;white-space:nowrap}
