@@ -2495,3 +2495,6 @@ body[data-reader-theme="dark"] #vlpen,[data-theme="dark"] #vlpen{background:line
 
 /* v321: kelime kartında kapat (X) başlıkla birlikte yukarıda sabit kalır */
 #sh .lq>.lqh{position:sticky;top:-12px;z-index:5;background:var(--card);margin:-12px -14px 8px;padding:12px 14px 8px;border-radius:16px 16px 0 0}
+
+/* v323: alt menü kart rozetlerinin (z-index:2) üstünde kalsın */
+#nav{z-index:12!important}

@@ -334,3 +334,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v322
 - Home: syncNag() now returns '' (background sync exists; the 'Eşitlemek için dokun' banner is gone). New D.recent (ids, newest first, max 30) via lxTouch() in openL/readPaged; lxLastLesson(l) always resolves a 'Kaldığın yerden devam et' lesson (recent -> D.last -> newest undone; a finished lesson jumps to the next undone one in its course, else stays). New home section 'Son çalıştıkların' (lxRecentLessons) before 'Son eklenen dersler'. Test: tests/home-continue.cjs.
+
+## v323
+- Bottom nav z-index raised to 12 (lesson-card count badges .lcv>.lnum use z-index:2 and used to draw over the nav). Removed the floating ChatGPT button (#lx-chat-fab) from index.html; the JS that toggles it is null-guarded; AI shortcuts stay in the lesson AI menu. Test: tests/nav-above-badges.cjs.
