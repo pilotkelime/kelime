@@ -2484,3 +2484,7 @@ html[data-theme="dark"] .w.sa{background:#8b5cf6b8;box-shadow:inset 0 -2px 0 #c4
 #vlpen{position:fixed;left:0;top:0;height:5px;border-radius:3px;pointer-events:none;z-index:40;display:none;will-change:transform;background:linear-gradient(90deg,transparent,#1e6bff 22%,#14b8c4 78%,transparent);box-shadow:0 0 8px 1px #1e6bff55;filter:saturate(1.1)}
 #vlpen.jump{transition:transform .14s ease-out}
 body[data-reader-theme="dark"] #vlpen,[data-theme="dark"] #vlpen{background:linear-gradient(90deg,transparent,#5ea0ff 22%,#3de0e8 78%,transparent);box-shadow:0 0 10px 2px #5ea0ff66}
+
+/* v318b: ince, kenar yuvarlağı/parıltı yok, cümle sınırında durur */
+#vlpen{height:3px;border-radius:0;box-shadow:none;filter:none;background:linear-gradient(90deg,transparent,#1e6bff 18%,#14b8c4 82%,transparent)}
+body[data-reader-theme="dark"] #vlpen,[data-theme="dark"] #vlpen{box-shadow:none;background:linear-gradient(90deg,transparent,#5ea0ff 18%,#3de0e8 82%,transparent)}

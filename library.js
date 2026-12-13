@@ -475,11 +475,11 @@ function vlScrubInit(){const el=document.querySelector('.vprog');if(!el||el._sc)
  let pen=null,penTop=null;
  function penEl(){if(pen&&pen.isConnected)return pen;pen=document.createElement('i');pen.id='vlpen';pen.setAttribute('aria-hidden','true');document.body.append(pen);return pen}
  function penHide(){if(pen&&pen.isConnected)pen.style.display='none'}
- function penShow(x,r,h){const e=penEl(),pl=document.querySelector('.vlx'),lim=pl&&pl.getBoundingClientRect().height>0?pl.getBoundingClientRect().top:innerHeight;
+ function penShow(x,r,h,L,R){const e=penEl(),pl=document.querySelector('.vlx'),lim=pl&&pl.getBoundingClientRect().height>0?pl.getBoundingClientRect().top:innerHeight;
   if(r.bottom>lim-2||r.top<0){e.style.display='none';return}
-  const w=Math.max(110,Math.min(190,h*5.2)),y=r.bottom+1;
+  const w=Math.min(Math.max(150,Math.min(260,h*8)),Math.max(40,R-L)),y=r.bottom+1,lf=Math.max(L,Math.min(x-w/2,R-w));
   if(penTop!==null&&Math.abs(y-penTop)>h*.6)e.classList.add('jump');else e.classList.remove('jump');penTop=y;
-  e.style.display='block';e.style.width=w+'px';e.style.transform='translate('+(x-w/2).toFixed(1)+'px,'+y.toFixed(1)+'px)'}
+  e.style.display='block';e.style.width=w+'px';e.style.transform='translate('+lf.toFixed(1)+'px,'+y.toFixed(1)+'px)'}
  function tick(){if(tab!=='vlesson'){run=false;return}requestAnimationFrame(tick);
   if(readerPrefs().wordStyle!=='flow'||!readerPrefs().wordFollow){if(lastK!==-2){clear();lastK=-2}return}
   const x=D.texts[cur],cs=x&&x.cues;if(!cs||vlIdx<0||!cs[vlIdx])return;let t=0,pl=false;try{t=yp.getCurrentTime()||0;pl=yp.getPlayerState()===1}catch(_){return}
@@ -498,7 +498,7 @@ function vlScrubInit(){const el=document.querySelector('.vprog');if(!el||el._sc)
   if(!nx)px=cA+u*A.width/2;
   else if(Math.abs(nx.top-A.top)<A.height*.6){px=cA+u*((nx.left+nx.width/2)-cA)}
   else{px=cA+Math.min(1,u*2)*(A.right-cA)}
-  penShow(px,A,A.height)}
+  let L=1e9,R=-1e9;els.forEach(e=>{const q=e&&e.getClientRects()[0];if(q&&Math.abs(q.top-A.top)<A.height*.6){L=Math.min(L,q.left);R=Math.max(R,q.right)}});penShow(px,A,A.height,L,R)}
  window.vlPenStart=function(){if(run)return;run=true;lastK=-2;requestAnimationFrame(tick)};
 let sx=0,sy=0,dx=0,on=false,lock=0,el=null;
  function box(){return document.getElementById('vsent')}

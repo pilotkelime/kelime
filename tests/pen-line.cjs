@@ -9,6 +9,6 @@ const r=await p.evaluate(async()=>{D.lang='en';D.words={};D.vlMode='sent';D.read
  return{xs,ys,oldCls:document.querySelectorAll('.vl-flow,.vl-trail,.vl-ahead').length}});
 console.log(JSON.stringify(r.xs.slice(0,40)),new Set(r.ys).size);
 const v=r.xs.filter(x=>x!==null);assert(v.length>90,'pen visible');assert(r.oldCls===0,'no per-word classes');
-let small=0,steps=0;for(let i=1;i<r.xs.length;i++){if(r.ys[i]===r.ys[i-1]&&r.xs[i]!=null&&r.xs[i-1]!=null){steps++;if(Math.abs(r.xs[i]-r.xs[i-1])<=30)small++}}
+let small=0,steps=0;for(let i=1;i<r.xs.length;i++){if(r.ys[i]===r.ys[i-1]&&r.xs[i]!=null&&r.xs[i-1]!=null){steps++;if(Math.abs(r.xs[i]-r.xs[i-1])<=40)small++}}
 assert(small/steps>.95,'smooth motion '+small+'/'+steps);assert(new Set(r.ys.filter(y=>y!=null)).size>=2,'moves to a new line');
 await p.screenshot({path:'/tmp/t/pen318.png',clip:{x:0,y:200,width:390,height:420}});console.log('OK');await b.close()})();

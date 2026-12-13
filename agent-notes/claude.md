@@ -322,3 +322,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v318
 - Word tracking style A ("Akan çizgi") is now ONE continuous pen line (`#vlpen`, position:fixed, moved per rAF in the flow tick in library.js) instead of per-word underlines: it glides between word centres including the gap, goes to the end of the word at a line end then drops to the next line (`.jump` transition). Blue->cyan gradient so it never collides with the yellow level-4 underline. Old `.vl-flow/.vl-trail/.vl-ahead` CSS left in place but unused. Test: tests/pen-line.cjs.
+
+## v319
+- Pen line: thinner (3px), longer (150-260px), no glow/rounded ends, clamped to the current line's text extent so it never runs past the sentence end.
