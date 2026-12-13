@@ -8,7 +8,7 @@ Lexora'nın güçlü tarafı ders, kelime, tekrar ve dinlemeyi tek uygulamada bi
 
 v308'de ElevenLabs ile yeni üretilen sesin otomatik başlamasını kesen hata giderildi, durdurma/atlama akışı güvenli hâle getirildi ve ders ayarları içerik türüne göre sadeleştirildi.
 
-## Canlı doğrulama sonucu — v339
+## Canlı doğrulama sonucu — v340
 
 - Cloudflare Worker fallback davranışı düzeltildi; sağlayıcı hataları artık açıklayıcı ve güvenli biçimde kullanıcıya iletiliyor.
 - Süresi geçmiş/geçersiz ElevenLabs anahtarı yalnızca **Text to Speech** yetkili yeni anahtarla değiştirildi; anahtar uygulama ve GitHub koduna yazılmadı.
@@ -16,6 +16,7 @@ v308'de ElevenLabs ile yeni üretilen sesin otomatik başlamasını kesen hata g
 - Sayfa, kaydırma ve cümle görünümü canlı arayüzde açıldı; oynatma ve mod değiştirme düğmeleri yanıt verdi.
 - Metin okuyucusundaki yanlış “video kelimesi” etiketi düzeltildi. Cümle otomatik okuma seçeneği yalnız cümle modunda gösteriliyor.
 - Ses eylemlerinde ortak hoparlör simgesi kullanılarak ▶ / 🎧 karışıklığı azaltıldı.
+- Cloud tarafından daha önce yayımlanan v339 ile sürüm/cache adı çakışması giderildi; paket benzersiz `APPV=340` ve `kelime-v340` önbelleğiyle yayımlandı.
 
 ## Kullanıcı gözüyle temel sorunlar
 
