@@ -429,3 +429,6 @@ autoIgn: metinde küçük harfle de geçen kelime, satır başı ve açılış t
 
 ## v351
 Ders silme: 🗑 belirgin düğme + kurs menüsünde 'Seç ve toplu sil' (selStart/selDel, #selbar). Test: tests/bulk-delete.cjs
+
+## v352
+Ders satırına basılı tutma → lessonMenu (Sil/Taşı/Etiket/Seç); touch + contextmenu. Test: tests/lesson-longpress.cjs

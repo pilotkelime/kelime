@@ -2594,3 +2594,4 @@ body.vlmode.vl-controls-collapsed:not(.rdpagemode) #v:has(.rdctl){padding-bottom
 #selbar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:9000;display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 12px;box-shadow:0 8px 28px #0003}
 #selbar span{flex:1;font-weight:700}#selbar button{min-height:40px;padding:0 12px;border-radius:12px}#selbar .selbad{background:#e5484d;color:#fff;border:0}#selbar .selbad:disabled{opacity:.45}
 .lrow2.selm .lbt{display:none}
+.lrow2[data-i]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
