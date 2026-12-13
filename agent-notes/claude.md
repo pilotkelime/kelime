@@ -423,3 +423,6 @@ Live Science vb. siteler tüm proxyleri engelliyor: önizleme hata ekranında 'M
 
 ## v349
 Kelime belirteci: baştaki/sondaki ' ve - artık kelimeye dahil değil (lingq/library/index/importer). lxFixEdgeWords eski sahte kayıtları ('social) temizler/birleştirir. Test: tests/edge-apostrophe.cjs
+
+## v350
+autoIgn: metinde küçük harfle de geçen kelime, satır başı ve açılış tırnağından sonraki kelime özel ad sayılmaz (mor 'gereksiz' kategorisi şişiyordu). Test: tests/auto-ign.cjs
