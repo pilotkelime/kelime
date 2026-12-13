@@ -5,7 +5,7 @@ const WK={en:'en',de:'de',ru:'ru'};
 const e=s=>typeof esc==='function'?esc(s):String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const strip=h=>String(h||'').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#0?39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').trim();
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'/'+pad(d.getMonth()+1)+'/'+pad(d.getDate());
-let F={},busy={},err={},V={},B={};
+let F={},busy={},err={},V={},B={},M={},YS={};
 const Y={},A={};
 const FILES={en:'voa.json',de:'wikinews-de.json'};
 const lk=(l,d)=>'lexora-feed|'+l+'|'+d;
@@ -20,7 +20,7 @@ async function jf(n){const r=await fetch('feeds/'+n+'?d='+ymd(new Date()),{cache
 async function aLoad(l){if(A[l]!==undefined||l!=='en')return;A[l]=null;try{A[l]=(await jf('bbcaudio.json')).filter(x=>x&&x.au&&x.title).slice(0,16)}catch(x){}if(tab==='lib'&&libView==='feed')draw()}
 async function ytLoad(l){if(Y[l]!==undefined)return;Y[l]=null;try{Y[l]=(await jf('youtube.json')).filter(x=>x&&x.id&&x.lang===l).slice(0,80)}catch(x){}if(tab==='lib'&&libView==='feed')draw()}
 async function voaLoad(l){ytLoad(l);aLoad(l);if(V[l]!==undefined||!FILES[l])return;V[l]=null;try{V[l]=(await jf(FILES[l])).filter(x=>x&&x.text&&x.text.length>=120).slice(0,15)}catch(x){}
- if(l==='en'){try{B[l]=(await jf('bbc.json')).filter(x=>x&&x.title&&x.link).slice(0,20)}catch(x){}}if(tab==='lib'&&libView==='feed')draw()}
+ if(l==='en'){try{B[l]=(await jf('bbc.json')).filter(x=>x&&x.title&&x.link).slice(0,20)}catch(x){}try{M[l]=(await jf('mags.json')).filter(x=>x&&x.title&&x.link&&SRC[x.src]).slice(0,80)}catch(x){}}if(tab==='lib'&&libView==='feed')draw()}
 const IMGQ={},FC={};
 async function wpThumb(l,k){try{const r=await fetch('https://'+WK[l]+'.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(String(k).replace(/ /g,'_')));if(!r.ok)return'';const j=await r.json();return j.thumbnail&&j.thumbnail.source||''}catch(e){return''}}
 async function imgFill(l){if(IMGQ[l]||!F[l])return;IMGQ[l]=1;const d=F[l],w=WK[l],jobs=[];
@@ -50,6 +50,8 @@ const G={};
 async function feedGet(kind,i){const l=lang(),d=F[l],ck=l+'|'+kind+i+'|'+((V[l]||[])[i]||{}).link;if(G[ck])return G[ck];let name,text,key,ex;
  if(kind==='v'){const v=(V[l]||[])[i];name=v.title;key=v.link;text=v.text;ex={url:v.link,course:v.name||'VOA Learning English',au:v.au,img:v.img}}
  else if(kind==='b'){const v=(B[l]||[])[i];if(typeof webFetchArticle!=='function')throw new Error('Sayfa alma kapalı');const r=await webFetchArticle(v.link,()=>{});name=v.title;key=v.link;text=r.text;ex={url:v.link,course:'BBC News',img:r.img||v.img||'',au:r.au||''}}
+ else if(kind==='m'){const v=(M[l]||[])[i];if(typeof webFetchArticle!=='function')throw new Error('Sayfa alma kapalı');const r=await webFetchArticle(v.link,()=>{});name=v.title;key=v.link;text=r.text;ex={url:v.link,course:v.name||'Dergi',img:r.img||v.img||'',au:r.au||''}}
+ else if(kind==='ys'){const v=(YS[l]||[])[i];return{name:v.title,text:v.desc||v.title,key:v.link,yt:1,ex:{url:v.link,id:v.id,course:'YouTube · '+(v.ch||'arama'),img:v.img}}}
  else if(kind==='a'){const v=(A[l]||[])[i];return{name:v.title,text:v.desc||v.title,key:v.au,aud:1,a:v,ex:{url:v.link||'',au:v.au,img:v.img,course:v.name}}}
  else if(kind==='y'){const v=(Y[l]||[])[i];return{name:v.title,text:v.desc||v.title,key:v.link,yt:1,ex:{url:v.link,id:v.id,course:'YouTube · '+(v.ch||'kanal'),img:v.img}}}
  else{if(!d)throw new Error('Akış yok');
@@ -81,7 +83,7 @@ async function ytAdd(l,g){const id=g.ex.id,mark=()=>{D.feedSeen=(D.feedSeen||[])
  D.texts.push(x);mark();save();try{queueLessonTranslations([x])}catch(e){}return x}
 window.feedAdd=async function(kind,i,fromPv){const l=lang();const b=document.querySelector('[data-fd="'+kind+i+'"]'),pb=document.getElementById('fdpv-add');if(b){b.disabled=true;b.innerHTML='<small>…</small>'}if(pb){pb.disabled=true;pb.textContent='Ekleniyor…'}
  try{const g=await feedGet(kind,i);if(g.aud){const x=await audAdd(l,g);toast(x?'Ders eklendi: '+g.name+' 🎧':'Bu ders zaten ekli');feedClosePv();if(tab==='lib'&&libView==='feed')draw();return}if(g.yt){const x=await ytAdd(l,g);toast(x?'Ders eklendi: '+g.name:'Bu video zaten derslerinde');feedClosePv();if(tab==='lib'&&libView==='feed')draw();return}const added=addLesson(l,g.name,g.text,g.key,g.ex);toast(added.length>1?added.length+' ders eklendi':'Ders eklendi: '+g.name);feedClosePv();if(tab==='lib'&&libView==='feed')draw()}
- catch(x){toast('Eklenemedi: '+(x.message||x));if(b){b.disabled=false;b.innerHTML='<span>＋</span><small>'+(kind==='b'?'Çıkar':'Ekle')+'</small>'}if(pb){pb.disabled=false;pb.textContent='＋ Derse ekle'}}};
+ catch(x){toast('Eklenemedi: '+(x.message||x));if(b){b.disabled=false;b.innerHTML='<span>＋</span><small>'+(kind==='b'||kind==='m'?'Çıkar':'Ekle')+'</small>'}if(pb){pb.disabled=false;pb.textContent='＋ Derse ekle'}}};
 window.feedClosePv=function(){const o=document.getElementById('fdpv');if(o)o.remove();document.body.classList.remove('fdpv-open')};
 window.feedPreview=async function(kind,i){feedClosePv();const l=lang(),en=entries(l).find(x=>x.kind===kind&&x.i===i);if(!en)return;const m=SRC[en.src];
  const o=document.createElement('div');o.id='fdpv';o.className='fdpv-bg';o.onclick=ev=>{if(ev.target===o)feedClosePv()};
@@ -90,8 +92,13 @@ window.feedPreview=async function(kind,i){feedClosePv();const l=lang(),en=entrie
   document.getElementById('fdpv-b').innerHTML=`<p class="fdpv-meta">${ytm}${g.ex&&g.ex.url?` · <a href="${e(g.ex.url)}" target="_blank" rel="noopener">kaynakta aç</a>`:''}</p>${html}`;const cv=document.getElementById('fdpv-cv'),st=!g.yt&&!g.aud&&cnt(l+kind+i+(en.key||''),l,g.text);if(cv&&st&&!cv.querySelector('.lnum')){cv.insertAdjacentHTML('beforeend',lnum(st));const mt=document.querySelector('.fdpv-meta');if(mt)mt.innerHTML+=` · <b>${st.nwC}</b> yeni · ${st.lq} öğreniyor · ${st.knC} biliniyor`;if(tab==='lib'&&libView==='feed')draw()}const b=document.getElementById('fdpv-add');if(b)b.disabled=false}
  catch(x){const b=document.getElementById('fdpv-b');if(b)b.innerHTML='<p class="fdpv-ld">Metin alınamadı: '+e(x.message||x)+'</p><p><button type="button" class="fdpv-add" onclick="feedPreview(\''+kind+'\','+i+')">Tekrar dene</button></p>'}};
 window.feedAuto=function(on){D.feedAuto=!!on;save();draw()};
+function ytResults(html){let j=null;const m=html.match(/(?:var\s+)?ytInitialData\s*=\s*(\{[\s\S]*?\});\s*<\/script>/);if(m){try{j=JSON.parse(m[1])}catch(x){}}if(!j)return[];const out=[],seenId=new Set();(function walk(o,d){if(!o||typeof o!=='object'||d>30||out.length>=24)return;if(o.videoRenderer&&o.videoRenderer.videoId){const v=o.videoRenderer;if(!seenId.has(v.videoId)&&v.lengthText){seenId.add(v.videoId);const tx=r=>r&&(r.simpleText||(r.runs||[]).map(a=>a.text).join(''))||'';const th=(v.thumbnail&&v.thumbnail.thumbnails||[]);out.push({id:v.videoId,title:tx(v.title),ch:tx(v.ownerText||v.longBylineText),desc:[tx(v.lengthText),tx(v.publishedTimeText),tx(v.viewCountText)].filter(Boolean).join(' · '),img:'https://i.ytimg.com/vi/'+v.videoId+'/hqdefault.jpg',link:'https://www.youtube.com/watch?v='+v.videoId})}return}for(const k in o)walk(o[k],d+1)})(j,0);return out}
+window.ytParseResults=ytResults;
+async function ytSearchFetch(q,l){const u='https://www.youtube.com/results?hl='+encodeURIComponent(l||'en')+'&sp=EgIQAQ%253D%253D&search_query='+encodeURIComponent(q);let last='';for(const p of [x=>x,x=>'https://corsproxy.io/?'+encodeURIComponent(x),x=>'https://api.allorigins.win/raw?url='+encodeURIComponent(x)]){try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),12000);const r=await fetch(p(u),{signal:ctl.signal});clearTimeout(tm);if(!r.ok){last='HTTP '+r.status;continue}const t=await r.text();const res=ytResults(t);if(res.length)return res;last='sonuç ayrıştırılamadı'}catch(x){last=x.name==='AbortError'?'zaman aşımı':(x.message||String(x))}}throw new Error('YouTube araması yapılamadı ('+last+'). Biraz sonra tekrar dene.')}
+window.feedYtSearch=function(f){const q=(f.q.value||'').trim();if(!q)return false;const l=lang();YS.q=q;YS.busy=1;YS.err='';YS[l]=[];draw();ytSearchFetch(q,l).then(r=>{YS[l]=r}).catch(x=>{YS.err=x.message||String(x)}).finally(()=>{YS.busy=0;if(tab==='lib'&&libView==='feed')draw()});return false};
+window.feedYtClear=function(){const l=lang();YS[l]=[];YS.q='';YS.err='';YS.busy=0;draw()};
 window.feedRefresh=function(){const l=lang();delete F[l];feedLoad(l,true);draw()};
-const SRC={b6:{n:'6 Minute English',c:'#0a7a5a'},gnp:{n:'Global News',c:'#8a1c1c'},yt:{n:'YouTube',c:'#c4302b'},voa:{n:'VOA',c:'#1b5fc1'},bbc:{n:'BBC',c:'#bb1919'},wp:{n:'Wikipedia',c:'#4a4f57'},wn:{n:'Wikinews',c:'#23804f'}};
+const SRC={b6:{n:'6 Minute English',c:'#0a7a5a'},gnp:{n:'Global News',c:'#8a1c1c'},yt:{n:'YouTube',c:'#c4302b'},voa:{n:'VOA',c:'#1b5fc1'},bbc:{n:'BBC',c:'#bb1919'},wp:{n:'Wikipedia',c:'#4a4f57'},wn:{n:'Wikinews',c:'#23804f'},sciam:{n:'Scientific American',c:'#1d6fa5'},newsci:{n:'New Scientist',c:'#d6246e'},sd:{n:'ScienceDaily',c:'#2e7d32'},disc:{n:'Discover',c:'#e07b00'},pop:{n:'Popular Science',c:'#c62828'},live:{n:'Live Science',c:'#6a4bc4'},smith:{n:'Smithsonian',c:'#7a5230'},guard:{n:'Guardian Science',c:'#05598f'}};
 let feedSrc='all';
 window.feedSrcSet=function(k){feedSrc=k;draw()};
 function durMin(d){d=String(d||'');let s=0;if(/:/.test(d))d.split(':').forEach(p=>s=s*60+(+p||0));else s=+d||0;return s?Math.max(1,Math.round(s/60))+' dk':'ses'}
@@ -102,6 +109,8 @@ function entries(l){const d=F[l]||{news:[],read:[],otd:[],tfa:null},out=[];
  (V[l]||[]).forEach((x,i)=>out.push({src:l==='de'?'wn':'voa',kind:'v',i,title:x.title,sub:(x.au?'🎧 sesli':''),x:x.desc||x.text,full:x.text,img:x.img,key:x.link,ts:tsOf(x.date)}));
  (B[l]||[]).forEach((x,i)=>out.push({src:'bbc',kind:'b',i,title:x.title,sub:x.cat&&x.cat!=='top'?x.cat.replace(/_/g,' '):'',x:x.desc,img:x.img,key:x.link,lab:'Dersi çıkar',ts:tsOf(x.date)}));
  (A[l]||[]).forEach((x,i)=>out.push({src:x.src==='6min'?'b6':'gnp',kind:'a',i,title:x.title,sub:'🎧 '+durMin(x.dur),x:x.desc,img:x.img,key:x.au,lab:'Dersi çıkar',ts:tsOf(x.date)}));
+ (M[l]||[]).forEach((x,i)=>out.push({src:x.src,kind:'m',i,title:x.title,sub:'',x:x.desc,img:x.img,key:x.link,lab:'Dersi çıkar',ts:tsOf(x.date)}));
+ (YS[l]||[]).forEach((x,i)=>out.push({src:'yt',kind:'ys',sr:1,i,title:x.title,sub:x.ch,x:x.desc,img:x.img,key:x.link,ts:0}));
  (Y[l]||[]).forEach((x,i)=>out.push({src:'yt',kind:'y',i,title:x.title,sub:x.ch,x:x.desc,img:x.img,key:x.link,ts:tsOf(x.date)}));
  (d.news||[]).forEach((x,i)=>out.push({src:'wp',kind:'n',i,title:x.title,sub:'Haberlerde',x:x.story,img:(x.links[0]||{}).img,key:(x.links[0]&&x.links[0].t)||x.title}));
  if(d.tfa)out.push({src:'wp',kind:'t',i:0,title:d.tfa.title,sub:'Günün seçkin maddesi',x:d.tfa.x,img:d.tfa.img,key:d.tfa.key});
@@ -115,11 +124,12 @@ window.feedView=function(l){if(!WK[l])return`<div class="box">Güncel akış şi
  const top=`<div class="fdhead"><div><h3>📰 Güncel</h3><small>Haber ve makaleleri tek dokunuşla derse çevir</small></div><button type="button" class="fdref" onclick="feedRefresh()" aria-label="Yenile">↻</button></div>`;
  const auto=`<label class="fdauto"><span>Her gün 3 yeni ders kendiliğinden eklensin</span><input type="checkbox" ${D.feedAuto?'checked':''} onchange="feedAuto(this.checked)"></label>`;
  if(err[l]&&!V[l]&&!B[l])return top+auto+`<div class="box">${e(err[l])}</div>`;
- const all=entries(l).filter(x=>!seen(l,x.key)),srcs=[...new Set(all.map(x=>x.src))];if(feedSrc!=='all'&&!srcs.includes(feedSrc))feedSrc='all';
+ const all0=entries(l).filter(x=>!seen(l,x.key)),all=all0.filter(x=>!x.sr),sres=all0.filter(x=>x.sr),srcs=[...new Set(all.map(x=>x.src))];if(feedSrc!=='all'&&!srcs.includes(feedSrc))feedSrc='all';
  const chips=`<div class="fdchips"><button type="button" class="${feedSrc==='all'?'on':''}" onclick="feedSrcSet('all')">Tümü <small>${all.length}</small></button>${srcs.map(k=>`<button type="button" class="${feedSrc===k?'on':''}" onclick="feedSrcSet('${k}')"><i style="background:${SRC[k].c}"></i>${SRC[k].n} <small>${all.filter(x=>x.src===k).length}</small></button>`).join('')}</div>`;
  const list=all.filter(x=>feedSrc==='all'||x.src===feedSrc);
+ const sbox=`<form class="fdsearch" onsubmit="return feedYtSearch(this)"><input name="q" type="search" placeholder="YouTube'da video ara (ör. TED climate)" value="${e(YS.q||'')}" autocomplete="off" enterkeyhint="search"><button type="submit">Ara</button></form>${YS.busy?'<div class="box">Aranıyor…</div>':YS.err?`<div class="box">${e(YS.err)}</div>`:YS.q?`<div class="fdsrh"><b>“${e(YS.q)}” sonuçları</b><button type="button" onclick="feedYtClear()">Temizle</button></div>${sres.length?sres.map(x=>card(x,l)).join(''):'<div class="box">Sonuç yok.</div>'}`:''}`;
  const body=!d&&!V[l]&&!B[l]?'<div class="box">Akış yükleniyor…</div>':list.length?list.map(x=>card(x,l)).join(''):'<div class="box">Hepsini ekledin 🎉 Yeni içerik için yarın tekrar bak ya da ↻ ile yenile.</div>';
- return top+chips+body+auto+`<small class="fdsrc">Kaynaklar: Wikipedia (CC BY-SA 4.0), VOA Learning English (kamu malı), Wikinews (CC BY 2.5), YouTube (yalnız başlık ve özet), BBC News (yalnız başlık; metin kendi cihazından alınır). Her dersin kaynak adresi derste kayıtlıdır.</small>`};
+ return top+sbox+chips+body+auto+`<small class="fdsrc">Kaynaklar: Wikipedia (CC BY-SA 4.0), VOA Learning English (kamu malı), Wikinews (CC BY 2.5), Scientific American, New Scientist, ScienceDaily, Discover, Popular Science, Live Science, Smithsonian, Guardian Science (yalnız başlık ve özet; metin kendi cihazından alınır), YouTube (yalnız başlık ve özet), BBC News (yalnız başlık; metin kendi cihazından alınır). Her dersin kaynak adresi derste kayıtlıdır.</small>`};
 // günde bir kez otomatik ekleme
 async function auto(){if(!D||!D.feedAuto||!window.booted)return;const l=lang();if(!WK[l])return;const dk=ymd(new Date()),k='lexora-feedauto|'+l;if(localStorage.getItem(k)===dk)return;
  try{await feedLoad(l);await voaLoad(l);const d=F[l];if(!d)return;let n=0;const cand=[...(V[l]||[]).slice(0,2).map((x,i)=>['v',i,x.link]),...(d.news||[]).map((x,i)=>['n',i,x.links[0]&&x.links[0].t||x.title]),...(d.tfa?[['t',0,d.tfa.key]]:[]),...(d.read||[]).slice(0,4).map((x,i)=>['r',i,x.key])];

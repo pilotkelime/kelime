@@ -295,3 +295,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 ## v306
 - Sentence mode: new (blue) words under the sentence are LingQ-style rows (+ circle, word, "anlamı gör", ignore|known pill, speaker) instead of chips. `vlQuickSet(t,s)` sets s=3/2 and refreshes.
 - Purple auto-ignore candidate (`.w.sa`) is now vivid violet with underline in light/dark.
+
+## v307
+- Güncel: magazine sources (Scientific American, New Scientist, ScienceDaily, Discover, Popular Science, Live Science, Smithsonian, Guardian Science) via tools/fetch-feeds.mjs `mags()` -> feeds/mags.json (title/desc/link/img only; article text fetched on-device by webFetchArticle, kind 'm'). Feed URLs are unverified from the sandbox: check the Actions log ("MAG <id> <n>").
+- YouTube search in Güncel: `feedYtSearch` scrapes youtube.com/results (direct, then corsproxy.io, allorigins) and parses ytInitialData (`ytParseResults`); results kind 'ys' added through the existing ytAdd (needs Supadata/Gemini key). Test: tests/feed-mags-search.cjs (stubbed).
