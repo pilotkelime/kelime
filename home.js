@@ -265,7 +265,7 @@
                 <circle class="lx-ring-track" cx="42" cy="42" r="${r}"></circle>
                 <circle class="lx-ring-fill" cx="42" cy="42" r="${r}" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"></circle>
               </svg>
-              <div class="lx-ring-val"><span class="lx-ring-symbol">%</span><strong>${pct}</strong></div>
+              <div class="lx-ring-val">%${pct}</div>
             </div>
             <div class="lx-hero-info">
               <div class="lx-hero-count">${cn} / ${g} coin</div>
