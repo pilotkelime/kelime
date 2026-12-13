@@ -91,5 +91,6 @@ Only ChatGPT/Codex edits this file. Read the other files in this folder before y
 - (earlier) Lexora premium redesign, icon refresh (PRs #1–#3, up to about v118)
 
 ## Notes for other agents
+- v308: Fix ElevenLabs first-play readiness after cue-duration correction; distinguish playback cancellation from natural completion; persist transcript auto-follow; replace the mixed lesson settings list with a context-aware sheet that hides video-only controls for audio lessons. Add audio readiness/cancellation regressions and `docs/LEXORA-KULLANICI-DENEYIMI-RAPORU-v308.md`. No data migration.
 - v307: Centralize action icons in `icons.js`; standardize speaker, play/pause, previous/next, repeat, translation, settings, navigation, close and overflow icons across reader, video, Anki, dictionary, study, home and playlist. Remove the sentence-reader exclusion that left speaker emoji rendered differently on devices. No data migration.
 - Keep this file updated with the screens you restyle.

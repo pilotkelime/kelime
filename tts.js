@@ -2,11 +2,13 @@
 // Lexora uses its fixed Worker URL, so no API key or connection code is stored on the device.
 const TTS_DEFAULT_URL='https://lexora-tts.askarhanifi.workers.dev';
 let ttsAudio=null,ttsEpoch=0,ttsController=null;
+let ttsCancelPlayback=null;
 const ttsLessonJobs={};
 function ttsConfig(){return{url:TTS_DEFAULT_URL,enabled:true}}
 function ttsConfigured(){return true}
 function ttsEnabled(lang){if(!ttsConfigured())return false;const v=typeof D==='object'&&D.rvoice&&D.rvoice[lang];return v==='elevenlabs'||!v}
-function ttsStop(){ttsEpoch++;ttsController?.abort();ttsController=null;if(ttsAudio){const audio=ttsAudio;ttsAudio=null;audio.pause();audio.onended?.()}}
+function ttsAbortError(){try{return new DOMException('Playback stopped','AbortError')}catch(_){const e=Error('Playback stopped');e.name='AbortError';return e}}
+function ttsStop(){ttsEpoch++;ttsController?.abort();ttsController=null;const cancel=ttsCancelPlayback;ttsCancelPlayback=null;if(ttsAudio){const audio=ttsAudio;ttsAudio=null;audio.onended=null;audio.onerror=null;audio.pause()}if(cancel)cancel(ttsAbortError())}
 const ttsSleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function ttsHash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(s)));return[...new Uint8Array(b)].map(n=>n.toString(16).padStart(2,'0')).join('')}
 async function ttsFetchBlob(text,lang,signal){const c=ttsConfig(),clean=String(text||'').replace(/\s+/g,' ').trim();if(!ttsConfigured()||!clean)throw Error('ElevenLabs bağlantısı hazır değil');
@@ -20,10 +22,10 @@ function ttsChunks(text,limit=1050){const clean=String(text||'').replace(/[\p{Ex
  const add=s=>{s=s.trim();if(!s)return;if(s.length>limit){if(cur){out.push(cur);cur=''}const ws=s.split(/\s+/);let z='';for(const w of ws){if(z&&(z.length+w.length+1)>limit){out.push(z);z=''}z+=(z?' ':'')+w}if(z)out.push(z);return}if(cur&&(cur.length+s.length+1)>limit){out.push(cur);cur=''}cur+=(cur?' ':'')+s};
  parts.forEach(add);if(cur)out.push(cur);return out}
 async function ttsPlay(text,lang,rate=1){const epoch=++ttsEpoch,clean=String(text||'').trim();if(!ttsEnabled(lang)||!clean)throw Error('Cloud voice unavailable');
- ttsController?.abort();if(ttsAudio){const old=ttsAudio;ttsAudio=null;old.pause();old.onended?.()}
+ ttsController?.abort();const cancel=ttsCancelPlayback;ttsCancelPlayback=null;if(ttsAudio){const old=ttsAudio;ttsAudio=null;old.onended=null;old.onerror=null;old.pause()}if(cancel)cancel(ttsAbortError())
  const controller=new AbortController();ttsController=controller;let blob;try{blob=await ttsFetchBlob(clean,lang,controller.signal)}finally{if(ttsController===controller)ttsController=null}
  if(epoch!==ttsEpoch)return;const url=URL.createObjectURL(blob),audio=new Audio(url);ttsAudio=audio;audio.playbackRate=rate;
- try{await new Promise((resolve,reject)=>{audio.onended=resolve;audio.onerror=()=>reject(Error('Audio playback failed'));audio.play().catch(reject)})}
+ try{await new Promise((resolve,reject)=>{let done=false;const finish=(fn,v)=>{if(done)return;done=true;if(ttsCancelPlayback===stop)ttsCancelPlayback=null;fn(v)},stop=e=>finish(reject,e);ttsCancelPlayback=stop;audio.onended=()=>finish(resolve);audio.onerror=()=>finish(reject,Error('Audio playback failed'));audio.play().catch(e=>finish(reject,e))})}
  finally{URL.revokeObjectURL(url);if(ttsAudio===audio)ttsAudio=null}}
 async function ttsGenerateLesson(x,onProgress){if(!x||x.au)return x;if(!ttsConfigured())throw Error('ElevenLabs bağlantısı hazır değil');x.id=x.id||uid('t');if(ttsLessonJobs[x.id])return ttsLessonJobs[x.id];
  return ttsLessonJobs[x.id]=(async()=>{if(window.lxDriveAudioReady)await lxDriveAudioReady();const chunks=ttsChunks(x.t);if(!chunks.length)throw Error('Bu derste okunacak metin yok');

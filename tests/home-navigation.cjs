@@ -2,7 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync('index.html','utf8'),library=fs.readFileSync('library.js','utf8');
 const inline=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 for(const [,script] of inline)new Function(script);
-assert.match(html,/onclick="\$\{key==='lib'\?'goHome\(\)'/);
+assert.match(html,/key === 'home' \? 'goHome\(\)' : key === 'lib' \? 'goCourses\(\)'/);
 assert.match(html,/onclick="goHome\(\);return false" aria-label="Lexora ana sayfa"/);
 assert.match(library,/onclick="goHome\(\)" title="Ana sayfa" aria-label="Ana sayfa"/);
 const stack=[],events={};let index=-1,stopped=0,saved=0;
