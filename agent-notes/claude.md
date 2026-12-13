@@ -325,3 +325,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v319
 - Pen line: thinner (3px), longer (150-260px), no glow/rounded ends, clamped to the current line's text extent so it never runs past the sentence end.
+
+## v320
+- Pen line shape: lens/ellipse (thick at the read position, thin both ends), clip-path inset to the current line's text extent; first word of a sentence/line anchors at the line's left edge so the pen grows in from the left.

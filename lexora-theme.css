@@ -2488,3 +2488,7 @@ body[data-reader-theme="dark"] #vlpen,[data-theme="dark"] #vlpen{background:line
 /* v318b: ince, kenar yuvarlağı/parıltı yok, cümle sınırında durur */
 #vlpen{height:3px;border-radius:0;box-shadow:none;filter:none;background:linear-gradient(90deg,transparent,#1e6bff 18%,#14b8c4 82%,transparent)}
 body[data-reader-theme="dark"] #vlpen,[data-theme="dark"] #vlpen{box-shadow:none;background:linear-gradient(90deg,transparent,#5ea0ff 18%,#3de0e8 82%,transparent)}
+
+/* v319b: kalem şekli: ortası (okunan yer) kalın, iki ucu ince; cümle/satır başında soldan uzar */
+#vlpen{height:5px;border-radius:50%;background:linear-gradient(90deg,#1e6bff,#14b8c4)}
+body[data-reader-theme="dark"] #vlpen,[data-theme="dark"] #vlpen{background:linear-gradient(90deg,#5ea0ff,#3de0e8)}

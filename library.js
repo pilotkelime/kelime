@@ -477,9 +477,9 @@ function vlScrubInit(){const el=document.querySelector('.vprog');if(!el||el._sc)
  function penHide(){if(pen&&pen.isConnected)pen.style.display='none'}
  function penShow(x,r,h,L,R){const e=penEl(),pl=document.querySelector('.vlx'),lim=pl&&pl.getBoundingClientRect().height>0?pl.getBoundingClientRect().top:innerHeight;
   if(r.bottom>lim-2||r.top<0){e.style.display='none';return}
-  const w=Math.min(Math.max(150,Math.min(260,h*8)),Math.max(40,R-L)),y=r.bottom+1,lf=Math.max(L,Math.min(x-w/2,R-w));
+  const w=Math.max(150,Math.min(260,h*8)),y=r.bottom+1,lf=x-w/2,cl=Math.max(0,L-lf),cr=Math.max(0,lf+w-R);
   if(penTop!==null&&Math.abs(y-penTop)>h*.6)e.classList.add('jump');else e.classList.remove('jump');penTop=y;
-  e.style.display='block';e.style.width=w+'px';e.style.transform='translate('+lf.toFixed(1)+'px,'+y.toFixed(1)+'px)'}
+  e.style.display='block';e.style.width=w+'px';e.style.clipPath='inset(0 '+cr.toFixed(1)+'px 0 '+cl.toFixed(1)+'px)';e.style.transform='translate('+lf.toFixed(1)+'px,'+y.toFixed(1)+'px)'}
  function tick(){if(tab!=='vlesson'){run=false;return}requestAnimationFrame(tick);
   if(readerPrefs().wordStyle!=='flow'||!readerPrefs().wordFollow){if(lastK!==-2){clear();lastK=-2}return}
   const x=D.texts[cur],cs=x&&x.cues;if(!cs||vlIdx<0||!cs[vlIdx])return;let t=0,pl=false;try{t=yp.getCurrentTime()||0;pl=yp.getPlayerState()===1}catch(_){return}
@@ -494,7 +494,7 @@ function vlScrubInit(){const el=document.querySelector('.vprog');if(!el||el._sc)
   const rc=i=>{const e=els[i];if(!e)return null;const r=e.getClientRects()[0];return r&&r.width?r:null};
   const A=rc(ci);if(!A){penHide();return}
   const nx=ci+1<st.length?rc(ci+1):null,te=ci+1<st.length?st[ci+1]:1,u=Math.max(0,Math.min(1,(p-st[ci])/Math.max(.001,te-st[ci])));
-  const cA=A.left+A.width/2;let px;
+  const pv=ci>0?rc(ci-1):null,first=!pv||Math.abs(pv.top-A.top)>A.height*.6,cA=first?A.left:A.left+A.width/2;let px;
   if(!nx)px=cA+u*A.width/2;
   else if(Math.abs(nx.top-A.top)<A.height*.6){px=cA+u*((nx.left+nx.width/2)-cA)}
   else{px=cA+Math.min(1,u*2)*(A.right-cA)}
