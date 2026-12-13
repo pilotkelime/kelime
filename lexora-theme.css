@@ -2537,3 +2537,9 @@ body.rdpagemode.vl-controls-collapsed #v{padding-bottom:calc(76px + env(safe-are
 .vctl.rdctl .vl-mode-btn svg,.vctl.rdctl .vl-skip svg{display:block}
 body.vlmode:not(.rdpagemode) #v:has(.rdctl){padding-bottom:calc(170px + env(safe-area-inset-bottom))!important}
 body.vlmode.vl-controls-collapsed:not(.rdpagemode) #v:has(.rdctl){padding-bottom:calc(90px + env(safe-area-inset-bottom))!important}
+
+/* v336: playlist oynatıcısı müzik uygulaması gibi: küçült/büyüt düğmesi; durdurunca boşluk kalmaz */
+#plhost .plsz{position:absolute;top:8px;right:8px;z-index:3;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:20px;line-height:1;padding:0}
+#plhost:not(.plview) .plsz{display:none}
+#plhost.mini .plsz{top:50%;transform:translateY(-50%);right:auto;left:10px;background:transparent;color:var(--ink)}
+#plhost.mini.plview .plv{margin-left:46px}

@@ -375,3 +375,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v335
 - Text lessons (rdBar in library.js) now render the SAME bottom player as video lessons (.vctl.vlctl.rdctl: speed/back/play/forward/mode + words/AI/settings/collapse). Skip buttons are sentence skips (icon says '1 cümle'). vlCtlStep never uses the expanded state outside vlesson; vlUiSet re-flows paged text. CSS padding for rdpagemode + :has(.rdctl). Test: tests/text-player-standard.cjs.
+
+## v336
+- Playlist: plStop() now calls plLayout() so the #plslot spacer collapses (was leaving a big blank after closing the player). New plSize()/D.plFull: on the playlist screen the player can be minimised to the mini bar above the nav (music-app style) and expanded again (.plsz button). Test: tests/playlist.cjs extended.

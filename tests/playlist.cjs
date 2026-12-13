@@ -10,6 +10,12 @@ const a=await p.evaluate(()=>[document.querySelectorAll('.plrow').length,plCfg()
 await p.evaluate(()=>plPlay(0));await p.waitForTimeout(400);
 const c=await p.evaluate(()=>[window.__yt[0].vid,document.getElementById('plhost').className]);assert.strictEqual(c[0],'aaaaaaaaaaa',JSON.stringify(c));assert(/full/.test(c[1]),c[1]);
 await p.screenshot({path:'/tmp/t/pl_full.png'});
+// v336: küçült/büyüt + durdurunca boşluk kalmaz
+{const h0=await p.evaluate(()=>document.getElementById('plslot').offsetHeight);assert(h0>100,'slot with player '+h0);
+ await p.evaluate(()=>plSize());await p.waitForTimeout(300);const mn=await p.evaluate(()=>[document.getElementById('plhost').className,document.getElementById('plslot').offsetHeight]);assert(/mini/.test(mn[0])&&mn[1]===0,JSON.stringify(mn));
+ await p.evaluate(()=>plSize());await p.waitForTimeout(300);assert(await p.evaluate(()=>/full/.test(document.getElementById('plhost').className)));
+ await p.evaluate(()=>plStop());await p.waitForTimeout(300);const z=await p.evaluate(()=>document.getElementById('plslot').offsetHeight);assert.strictEqual(z,0,'blank after stop '+z);
+ await p.evaluate(()=>plPlay(0));await p.waitForTimeout(400);}
 await p.evaluate(()=>{window.__yt[0].o.events.onStateChange({data:0})});await p.waitForTimeout(400);
 assert.strictEqual(await p.evaluate(()=>window.__yt[0].vid),'bbbbbbbbbbb');
 await p.evaluate(()=>goHome());await p.waitForTimeout(400);
