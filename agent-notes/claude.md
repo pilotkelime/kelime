@@ -352,3 +352,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v328
 - Mode switching (Cümle/Kaydırma/Sayfa) no longer rebuilds the whole lesson screen (which re-created the YouTube iframe and caused the freeze/lag on fast switching). vlessonScreen body split into vlBodyHtml(x,mode) + vlBodyBind(x,mode); vlSetMode swaps only that region in place, updates the mode button and YouTube launcher, keeps player/timer alive. Falls back to the old full redraw if there is no live player. Test: tests/vl-mode-switch.cjs (10 rapid switches in ~44 ms, draw() never called).
+
+## v329
+- Lesson words sheet: blue rows (.lw-blue) now carry one-tap buttons 1-4 / ✓ (.lw-q [data-q]) via lwQuickLevel(): sets level with setLevel(), keeps the sentence as example and a cached short gloss as meaning (if available), logs activity, re-renders the sheet keeping filter + scroll, and shows the undo bar (z-index above the sheet). Rows show the short Turkish gloss. Test: tests/lesson-words-quick.cjs.

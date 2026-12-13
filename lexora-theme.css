@@ -2507,3 +2507,16 @@ body[data-reader-theme="dark"] #vlpen,[data-theme="dark"] #vlpen{background:line
 .vlx-r3 input[type=range]::-moz-range-track,.vlx-r3 input[type=range]::-moz-range-progress{height:3px}
 .vlx-r3 input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,#2f6fdc 0,#2f6fdc calc(var(--th)/2 + (100% - var(--th))*var(--p)/100),rgba(120,132,152,.38) 0)}
 .vlx-r3 input[type=range]::-moz-range-track{background:rgba(120,132,152,.38)}
+
+/* v329: mavi kelime satırında hızlı seviye / bilinen düğmeleri */
+.lesson-words-list button.lw-blue{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;height:auto;padding:10px 12px;text-align:left}
+.lesson-words-list .lw-blue .lw-gl{flex:1 1 40%;min-width:0;margin:0;font-size:13px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lw-q{flex:1 0 100%;display:flex;gap:6px;margin-top:2px}
+.lw-q>span{flex:1;min-height:44px;display:grid;place-items:center;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:800;font-size:16px}
+.lw-q>span[data-q="1"]{border-color:#f2b705}.lw-q>span[data-q="2"]{border-color:#e9a400}.lw-q>span[data-q="3"]{border-color:#d98f00}.lw-q>span[data-q="4"]{border-color:#c47a00}
+.lw-q>span.ok{border-color:#2fa36b;color:#2fa36b}
+.lw-q>span:active{transform:scale(.94);background:color-mix(in srgb,var(--ac) 18%,var(--card))}
+.undob{z-index:70!important}
+.lesson-words-sheet .lesson-words-list button.lw-blue{height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;display:flex!important;flex-wrap:wrap!important;align-items:center;margin:0 0 8px}
+.lesson-words-sheet .lesson-words-list .lw-blue .lw-q{order:5}
+.lesson-words-sheet .lesson-words-list button.lw-blue{flex:0 0 auto!important}

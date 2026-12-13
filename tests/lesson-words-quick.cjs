@@ -1,0 +1,13 @@
+// v329: blue words in the lesson words sheet get one-tap level (1-4) and known (✓) buttons, with undo.
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await(await b.newContext({serviceWorkers:'block',viewport:{width:390,height:844}})).newPage();
+await p.route('**translate.googleapis.com/**',r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify([[['kuyu','well']]])}));
+await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&typeof D!=='undefined');
+const r=await p.evaluate(async()=>{D.lang='en';D.words={};D.courses=[{id:'c1',l:'en',n:'K'}];const text='Grouchy neighbours doubted countries between oceans.';D.texts=[{id:'t1',l:'en',c:'c1',n:'L',t:text,cues:[{a:0,b:5,t:text}],yt:'https://www.youtube.com/watch?v=aaaaaaaaaaa'}];save();cur=0;tab='vlesson';vlIdx=0;draw();window.lwFilter='blue';lessonWordsPanel();
+ await new Promise(r=>setTimeout(r,300));const q=()=>[...document.querySelectorAll('.lesson-words-list [data-k="blue"]')].filter(e=>!e.hidden).map(e=>e.querySelector('b').textContent);const out={before:q(),hasQ:document.querySelectorAll('.lw-blue .lw-q [data-q]').length};
+ const rows=[...document.querySelectorAll('.lw-blue')];const first=rows[0].querySelector('b').textContent.toLowerCase();rows[0].querySelector('[data-q="3"]').click();await new Promise(r=>setTimeout(r,200));
+ const k1='en:'+first;out.lv=D.words[k1]&&[D.words[k1].s,D.words[k1].lv];out.after=q();out.filter=window.lwFilter;
+ const second=document.querySelectorAll('.lw-blue')[0].querySelector('b').textContent.toLowerCase();document.querySelectorAll('.lw-blue')[0].querySelector('[data-q="5"]').click();await new Promise(r=>setTimeout(r,200));out.known=D.words['en:'+second]&&D.words['en:'+second].s;out.after2=q();
+ document.querySelector('#undob button').click();await new Promise(r=>setTimeout(r,300));out.undone=!D.words['en:'+second]||D.words['en:'+second].s!==2;out.back=q();return out});
+console.log(JSON.stringify(r));assert(r.hasQ>=5*3&&r.lv&&r.lv[0]===1&&r.lv[1]===3&&r.after.length===r.before.length-1&&r.filter==='blue','level');assert(r.known===2&&r.after2.length===r.before.length-2,'known');assert(r.undone&&r.back.length===r.before.length-1,'undo '+JSON.stringify(r));
+await p.evaluate(()=>{window.lwFilter='blue';lessonWordsPanel()});await p.screenshot({path:'/tmp/t/quick329.png',clip:{x:0,y:300,width:390,height:544}});console.log('OK');await b.close()})();
