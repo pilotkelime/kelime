@@ -2492,3 +2492,6 @@ body[data-reader-theme="dark"] #vlpen,[data-theme="dark"] #vlpen{box-shadow:none
 /* v319b: kalem şekli: ortası (okunan yer) kalın, iki ucu ince; cümle/satır başında soldan uzar */
 #vlpen{height:5px;border-radius:50%;background:linear-gradient(90deg,#1e6bff,#14b8c4)}
 body[data-reader-theme="dark"] #vlpen,[data-theme="dark"] #vlpen{background:linear-gradient(90deg,#5ea0ff,#3de0e8)}
+
+/* v321: kelime kartında kapat (X) başlıkla birlikte yukarıda sabit kalır */
+#sh .lq>.lqh{position:sticky;top:-12px;z-index:5;background:var(--card);margin:-12px -14px 8px;padding:12px 14px 8px;border-radius:16px 16px 0 0}

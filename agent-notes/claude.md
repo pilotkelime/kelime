@@ -328,3 +328,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v320
 - Pen line shape: lens/ellipse (thick at the read position, thin both ends), clip-path inset to the current line's text extent; first word of a sentence/line anchors at the line's left edge so the pen grows in from the left.
+
+## v321
+- Word card (#sh .lq): header with the close X is sticky so it stays visible while the sheet scrolls. New setting D.vCardResume (reader prefs > Okuma > 'Kelimeye bakınca'): tapping a word in a video/audio lesson records whether it was playing (vlCardPause); closing the card resumes only if the setting is on (default off = stays paused). Test: tests/card-close-resume.cjs.
