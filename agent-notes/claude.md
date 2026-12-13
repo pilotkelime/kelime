@@ -471,3 +471,6 @@ LingQ aktarım ekranına 'Rusça (A1–B1)' eklendi; toplayıcıda ru için küt
 
 ## v365
 Kelime kartı: 'Karşılaştığın yer' → 'Cümlelerim'; alt bölüm .lqtools: 2 sütun araç ızgarası (AI hazırla | Sözlüklerde ara | Kartı düzenle), katlanır 'Düzenle' kartı, 'Dış sözlükler' 4'lü eşit ızgara. #dlu artık sabit düğme (sug içinde değil).
+
+## v366
+Okuyucu üst çubuk: ev düğmesi 52px/ikon 32px (.vx,.cbk); coin düğmesi halka ilerleme (rdCoinBtn, --p = coin/hedef, yeşil=tamam), dokununca LingQ tarzı alt sayfa (lessonStatsSheet: bugünkü ilerleme + 6 kutu). Sayfalı okuyucuda alt oynatıcı küçükken #nxts 'Sıradaki cümle' şeridi (yalnız body.rdpagemode.vl-controls-collapsed).

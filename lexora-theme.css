@@ -2654,3 +2654,30 @@ input.secretin{-webkit-text-security:disc}
 .lqtools .dictl>small{display:block;margin:0 2px 6px;opacity:.6;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .lqtools .dict{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .lqtools .dict a{min-height:46px;display:flex;align-items:center;justify-content:center;padding:6px 4px;border-radius:14px;text-align:center;font-size:14px;font-weight:600;border:1px solid var(--lx-hairline,rgba(127,127,127,.28));background:var(--lx-card,rgba(127,127,127,.06))}
+
+/* v366: okuyucu üst çubuğu — büyük ev düğmesi, halka coin, alt çubukta sıradaki cümle */
+.vtop{gap:8px!important;padding:6px 10px!important}
+.vx,.cbk{min-width:52px!important;min-height:52px!important;border-radius:16px}
+.vx .lx-i,.vx svg,.cbk .lx-i,.cbk svg{width:32px!important;height:32px!important}
+.vcoin.vring{position:relative;flex:0 0 52px;width:52px;height:52px;min-width:52px;padding:0!important;border-radius:50%!important;background:conic-gradient(#f2b705 calc(var(--p,0)*1%),color-mix(in srgb,var(--fg,#222) 14%,transparent) 0)!important;display:grid!important;place-items:center}
+.vcoin.vring.done{background:conic-gradient(#30a46c 100%,#30a46c 0)!important}
+.vcoin.vring .vr-in{width:40px;height:40px;border-radius:50%;background:var(--card,#fff);display:grid;place-items:center;font-size:22px}
+.vcoin.vring b{position:absolute;right:-4px;bottom:-4px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#2563eb;color:#fff;font-size:12px;display:grid;place-items:center;box-sizing:border-box}
+.lqstats{gap:14px!important;max-height:86dvh;overflow:auto;padding-bottom:calc(18px + env(safe-area-inset-bottom))!important}
+.lqs-grab{width:44px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--fg,#222) 25%,transparent);margin:0 auto 4px}
+.lqstats .lqs-all{align-self:flex-end;border:0!important;background:none!important;color:#16a34a!important;font-weight:800;min-height:40px;padding:0 4px;width:auto}
+.lqs-day{padding:14px;border-radius:18px;background:var(--lx-surface-2,rgba(127,127,127,.1))}
+.lqs-h{display:flex;justify-content:space-between;align-items:center;font-size:17px;margin-bottom:10px}
+.lqs-bar{height:10px;border-radius:5px;background:color-mix(in srgb,var(--fg,#222) 14%,transparent);overflow:hidden}
+.lqs-bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#f59e0b,#fcd34d)}
+.lqs-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lqs-grid .stt{position:relative;padding:14px;border-radius:18px;background:var(--lx-surface-2,rgba(127,127,127,.1));min-height:92px;display:flex;flex-direction:column;justify-content:space-between}
+.lqs-grid .stt span{font-size:14px;opacity:.75;padding-right:34px}
+.lqs-grid .stt b{font-size:28px;font-weight:800}
+.lqs-grid .stt b small{font-size:15px;font-weight:600;opacity:.7;margin-left:2px}
+.lqs-grid .stt i{position:absolute;right:12px;top:12px;font-style:normal;font-size:22px}
+.nxts{display:none}
+body.rdpagemode.vl-controls-collapsed .nxts{display:flex;flex-direction:column;gap:2px;position:fixed;left:12px;right:80px;bottom:max(10px,env(safe-area-inset-bottom));z-index:14;min-height:54px;max-height:96px;overflow:hidden;padding:8px 12px;border-radius:16px;background:var(--card,#fff);box-shadow:0 4px 16px #0002;cursor:pointer}
+.nxts small{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.55}
+.nxts span{font-size:15px;line-height:1.3;font-weight:600}
+.nxts em{font-size:13px;opacity:.65;line-height:1.25}
