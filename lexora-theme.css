@@ -2543,3 +2543,13 @@ body.vlmode.vl-controls-collapsed:not(.rdpagemode) #v:has(.rdctl){padding-bottom
 #plhost:not(.plview) .plsz{display:none}
 #plhost.mini .plsz{top:50%;transform:translateY(-50%);right:auto;left:10px;background:transparent;color:var(--ink)}
 #plhost.mini.plview .plv{margin-left:46px}
+
+/* v337: Anki tekrarı ile çalışma modları açıkça iki ayrı düğme */
+#v .rev-landing .deckrow2{flex-direction:column;align-items:stretch;gap:6px}
+#v .rev-landing .deckrow2 .deck{width:100%;flex:none}
+#v .rev-landing .deckrow2 .deck .go{font-style:normal;font-weight:800;font-size:13px;color:var(--ac,#0f766e);white-space:nowrap;margin-left:4px}
+#v .rev-landing .deckrow2 .st.stwide{flex-direction:row;justify-content:flex-start;align-items:center;gap:12px;width:100%;min-height:58px;padding:0 14px;text-align:left}
+#v .rev-landing .deckrow2 .st.stwide>span{display:flex;flex-direction:column;flex:1;min-width:0}
+#v .rev-landing .deckrow2 .st.stwide b{font-size:15px}
+#v .rev-landing .deckrow2 .st.stwide small{font-size:12px;font-weight:600;opacity:.75}
+#v .rev-landing .deckrow2 .st.stwide>i{font-style:normal;font-size:22px;opacity:.6}

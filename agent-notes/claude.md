@@ -378,3 +378,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v336
 - Playlist: plStop() now calls plLayout() so the #plslot spacer collapses (was leaving a big blank after closing the player). New plSize()/D.plFull: on the playlist screen the player can be minimised to the mini bar above the nav (music-app style) and expanded again (.plsz button). Test: tests/playlist.cjs extended.
+
+## v337
+- Tekrar screen: Anki review (startRev) and study modes (studyDeckOpen) were both present but looked like one card. deckRows() now shows two explicit rows: 'Anki tekrarı · aralıklı' with Yeni/Öğrenme/Tekrar counts + 'Başla ›', and a wide 'Çalışma modları: Kart · Eşleştir · Test · Yaz · Öğren' button.
