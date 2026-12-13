@@ -346,3 +346,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v326
 - lxWorkedShelf(l,skip): 'Son çalıştıkların' shelf now also on the library 'Tümü' view and the 'Son eklenen' tab, above 'Son eklenen dersler' (home already had it).
+
+## v327
+- Pen line leak fix: the rAF tick stopped when leaving the video lesson but left #vlpen displayed (position:fixed, so it floated over other screens). Now tick hides it on exit AND draw() hides it whenever tab!=='vlesson'. Test: tests/pen-line.cjs checks it disappears after navigating to lib/stats.

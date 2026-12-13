@@ -11,4 +11,5 @@ console.log(JSON.stringify(r.xs.slice(0,40)),new Set(r.ys).size);
 const v=r.xs.filter(x=>x!==null);assert(v.length>90,'pen visible');assert(r.oldCls===0,'no per-word classes');
 let small=0,steps=0;for(let i=1;i<r.xs.length;i++){if(r.ys[i]===r.ys[i-1]&&r.xs[i]!=null&&r.xs[i-1]!=null){steps++;if(Math.abs(r.xs[i]-r.xs[i-1])<=40)small++}}
 assert(small/steps>.95,'smooth motion '+small+'/'+steps);assert(new Set(r.ys.filter(y=>y!=null)).size>=2,'moves to a new line');
+const gone=await p.evaluate(async()=>{const e=document.getElementById('vlpen');const was=e.style.display;tab='lib';libView='home';draw();await new Promise(r=>setTimeout(r,200));const a=getComputedStyle(e).display;tab='stats';draw();await new Promise(r=>setTimeout(r,200));return{was,a}});console.log(JSON.stringify(gone));assert(gone.was==='block'||gone.a==='none');assert(gone.a==='none','pen must hide when leaving the lesson');
 await p.screenshot({path:'/tmp/t/pen318.png',clip:{x:0,y:200,width:390,height:420}});console.log('OK');await b.close()})();

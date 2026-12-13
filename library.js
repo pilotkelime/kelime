@@ -486,7 +486,7 @@ function vlScrubInit(){const el=document.querySelector('.vprog');if(!el||el._sc)
   const w=Math.max(150,Math.min(260,h*8)),y=r.bottom+1,lf=x-w/2,cl=Math.max(0,L-lf),cr=Math.max(0,lf+w-R);
   if(penTop!==null&&Math.abs(y-penTop)>h*.6)e.classList.add('jump');else e.classList.remove('jump');penTop=y;
   e.style.display='block';e.style.width=w+'px';e.style.clipPath='inset(0 '+cr.toFixed(1)+'px 0 '+cl.toFixed(1)+'px)';e.style.transform='translate('+lf.toFixed(1)+'px,'+y.toFixed(1)+'px)'}
- function tick(){if(tab!=='vlesson'){run=false;return}requestAnimationFrame(tick);
+ function tick(){if(tab!=='vlesson'){run=false;penHide();return}requestAnimationFrame(tick);
   if(readerPrefs().wordStyle!=='flow'||!readerPrefs().wordFollow){if(lastK!==-2){clear();lastK=-2}return}
   const x=D.texts[cur],cs=x&&x.cues;if(!cs||vlIdx<0||!cs[vlIdx])return;let t=0,pl=false;try{t=yp.getCurrentTime()||0;pl=yp.getPlayerState()===1}catch(_){return}
   const now=performance.now();if(Math.abs(t-lastT)>1e-3){lastT=t;lastS=now}const tt=pl?lastT+(now-lastS)/1000*(D.vspd||1):t;
