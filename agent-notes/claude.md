@@ -435,3 +435,6 @@ Ders satırına basılı tutma → lessonMenu (Sil/Taşı/Etiket/Seç); touch + 
 
 ## v353
 Ders kelimeleri sheet: başlık ortalı, Çalış sağda düğme (kutu altında açılır, lq filtresinde otomatik açık), filtreler 2'li ızgara.
+
+## v354
+Eski bozuk web dersleri: webCleanAll (açılışta, ≥4 menü kelimesi koşusu varsa) + ders menüsünde 'Metni temizle'; trs/translations sıfırlanır. Test: tests/web-clean-lesson.cjs

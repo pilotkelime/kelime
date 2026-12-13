@@ -111,6 +111,12 @@ function webNoise(text,title){let t=String(text||'');
  const ti=t.search(WEB_TAILRE);if(ti>120)t=t.slice(0,ti);
  return t.replace(/[ \t]{2,}/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n').trim()}
 window.webNoise=webNoise;
+// v354: eski/bozuk eklenmiş web derslerini onar: menü/reklam yazılarını (Watch Live Home News Sport…) kaldır
+window.webCleanLesson=function(t,force){if(!t||t.yt||t.au||(t.cues&&t.cues.length)||typeof t.t!=='string')return false;const before=t.t;if(!force){WEB_NAVRE.lastIndex=0;if(!WEB_NAVRE.test(before))return false}
+ const nt=webNoise(before,t.n);if(nt.length<200||nt.length>=before.trim().length-12)return false;t.t=nt;t.pg=0;delete t.trs;delete t.translations;t.mt=Date.now();return true};
+window.webCleanAll=function(){let n=0;try{for(const t of D.texts)if(webCleanLesson(t))n++}catch(e){}if(n){try{DV++;save();toast('🧹 '+n+' derste menü/reklam yazıları temizlendi',4200)}catch(e){}}return n};
+setTimeout(()=>{if(typeof D!=='undefined'&&window.booted)webCleanAll()},3500);
+
 function webQuality(r){const parts=String(r.text||'').split(/\n+|(?<=[.!?])\s+/);let good=0,nav=0;for(const l of parts){const w=l.trim().split(/\s+/).length;if(w>=7&&/[.!?"”’']$/.test(l.trim()))good+=w;nav+=(l.match(/\b(Sign In|Watch Live|Site search|Documentaries|Newsletters|Add as preferred|Skip to)\b/g)||[]).length}return good-40*nav+(r.via&&r.via!=='jina'?30:0)}
 // v340/v342: kaynaklar AYNI ANDA denenir; ilk yeterli sonuçtan sonra 2,5 sn daha beklenir ve en temiz metin seçilir
 const WEB_CACHE={};
