@@ -468,3 +468,6 @@ LingQ aktarım ekranına 'Rusça (A1–B1)' eklendi; toplayıcıda ru için küt
 
 ## v364
 (1) Kalem çizgisi (vlpen) kelime sabit üst kartın arkasındaysa gizlenir (elementFromPoint). (2) Ayarlar'ın en üstüne '☁️ Şimdi yedekle', senkron balonu panelinde 'Yedek ekranı' düğmesi. (3) Android yerel arama/seçim balonu: body user-select:none (input/textarea hariç); API anahtarı alanları type=password değil (Chrome 'kayıtlı parola' önerisini tetikliyordu). Test: tests/native-ui-guard.cjs
+
+## v365
+Kelime kartı: 'Karşılaştığın yer' → 'Cümlelerim'; alt bölüm .lqtools: 2 sütun araç ızgarası (AI hazırla | Sözlüklerde ara | Kartı düzenle), katlanır 'Düzenle' kartı, 'Dış sözlükler' 4'lü eşit ızgara. #dlu artık sabit düğme (sug içinde değil).

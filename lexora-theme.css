@@ -2635,3 +2635,22 @@ html,body{-webkit-touch-callout:none}
 body,body *{-webkit-user-select:none;user-select:none}
 input,textarea,[contenteditable]:not([contenteditable="false"]),.lx-selectable{-webkit-user-select:text;user-select:text}
 input.secretin{-webkit-text-security:disc}
+
+/* v365: kelime kartı alt bölümü — orantılı araç ızgarası */
+.lqtools{margin:12px 0 4px}
+.lqtools .lqgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lqtools .tool{min-height:52px;padding:10px 6px;border-radius:16px;border:1px solid var(--lx-hairline,rgba(127,127,127,.28));background:var(--lx-card,rgba(127,127,127,.08));color:inherit;font-size:14px;font-weight:700;line-height:1.2;text-align:center;display:flex;align-items:center;justify-content:center;gap:6px;width:auto;margin:0}
+.lqtools .tool.ai{background:linear-gradient(135deg,rgba(109,93,252,.16),rgba(15,107,85,.16));border-color:rgba(109,93,252,.35)}
+.lqtools .tool#xed{grid-column:1/-1}
+.lqtools .lqnote{display:block;margin-top:6px;opacity:.65;font-size:12.5px}
+.lqtools .sug{margin:10px 2px 0}
+.lqtools .medit{margin-top:12px;border:1px solid var(--lx-hairline,rgba(127,127,127,.28));border-radius:16px;padding:0 14px;background:var(--lx-card,rgba(127,127,127,.06))}
+.lqtools .medit>summary{min-height:50px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;cursor:pointer;list-style:none}
+.lqtools .medit>summary::-webkit-details-marker{display:none}
+.lqtools .medit>summary::after{content:'⌄';margin-left:auto;opacity:.55;font-size:20px;transition:transform .2s}
+.lqtools .medit[open]>summary::after{transform:rotate(180deg)}
+.lqtools .medit[open]{padding-bottom:12px}
+.lqtools .dictl{margin-top:14px}
+.lqtools .dictl>small{display:block;margin:0 2px 6px;opacity:.6;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.lqtools .dict{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.lqtools .dict a{min-height:46px;display:flex;align-items:center;justify-content:center;padding:6px 4px;border-radius:14px;text-align:center;font-size:14px;font-weight:600;border:1px solid var(--lx-hairline,rgba(127,127,127,.28));background:var(--lx-card,rgba(127,127,127,.06))}
