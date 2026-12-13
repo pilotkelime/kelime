@@ -381,3 +381,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v337
 - Tekrar screen: Anki review (startRev) and study modes (studyDeckOpen) were both present but looked like one card. deckRows() now shows two explicit rows: 'Anki tekrarı · aralıklı' with Yeni/Öğrenme/Tekrar counts + 'Başla ›', and a wide 'Çalışma modları: Kart · Eşleştir · Test · Yaz · Öğren' button.
+
+## v338
+- Text lessons: top progress bar (.vprog) is now a working scrubber (rdScrubInit/rdSetProg/rdProgN in library.js): thumb follows --p, count label, drag jumps to page (LAY) / sentence / scroll position. Skip icon label ('1 cümle') sits under the arrow (rdSkipIcon viewBox 40x48). Test: tests/text-progress-scrub.cjs.

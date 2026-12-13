@@ -244,7 +244,7 @@ body:has(.lx-dash) #brandbar,body.reviewing #brandbar,body.editing #brandbar,bod
 <nav class="row" id="nav" aria-label="Ana menü"></nav><div id="v"><div class="box" style="text-align:center;margin-top:30vh">⏳ Kelime deposu yükleniyor…</div></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
-<script>const APPV=337;const THEME_KEY='lexora-theme',ACCENT_KEY='lexora-accent',THEME_FORCE={oled:'dark',forest:'dark',paper:'light'};function applyTheme(){const x=localStorage.getItem(THEME_KEY),a=localStorage.getItem(ACCENT_KEY),r=document.documentElement,mode=THEME_FORCE[x]||(x==='light'||x==='dark'?x:'');if(mode)r.dataset.theme=mode;else delete r.dataset.theme;if(THEME_FORCE[x])r.dataset.skin=x;else delete r.dataset.skin;if(a)r.dataset.accent=a;else delete r.dataset.accent;const g=document.getElementById('themeGlyph');if(g)g.textContent=mode==='light'?'☀':mode==='dark'?'☾':'◐'}function cycleTheme(){const x=localStorage.getItem(THEME_KEY)||'system',n=x==='system'?'dark':x==='dark'?'light':'system';if(n==='system')localStorage.removeItem(THEME_KEY);else localStorage.setItem(THEME_KEY,n);applyTheme()}applyTheme()</script>
+<script>const APPV=338;const THEME_KEY='lexora-theme',ACCENT_KEY='lexora-accent',THEME_FORCE={oled:'dark',forest:'dark',paper:'light'};function applyTheme(){const x=localStorage.getItem(THEME_KEY),a=localStorage.getItem(ACCENT_KEY),r=document.documentElement,mode=THEME_FORCE[x]||(x==='light'||x==='dark'?x:'');if(mode)r.dataset.theme=mode;else delete r.dataset.theme;if(THEME_FORCE[x])r.dataset.skin=x;else delete r.dataset.skin;if(a)r.dataset.accent=a;else delete r.dataset.accent;const g=document.getElementById('themeGlyph');if(g)g.textContent=mode==='light'?'☀':mode==='dark'?'☾':'◐'}function cycleTheme(){const x=localStorage.getItem(THEME_KEY)||'system',n=x==='system'?'dark':x==='dark'?'light':'system';if(n==='system')localStorage.removeItem(THEME_KEY);else localStorage.setItem(THEME_KEY,n);applyTheme()}applyTheme()</script>
 <script src="icons.js"></script><script src="anki.js"></script>
 <script src="lingq.js"></script>
 <script src="backup.js"></script><script src="sync.js"></script><script src="drive-picker.js"></script>
@@ -357,7 +357,7 @@ if(tab=='study'){if(mode=='read')mode='fc';v.innerHTML=`<header class="study-hea
 if(tab=='vlesson'){vlessonScreen(v);return}
 if(tab=='lqimp'){lqScreen(v);return}
 if(tab=='lesson'){const x=D.texts[cur];if(!x){go('lib');return}
-if(mode=='read'||mode=='sent'||mode=='scroll'){v.innerHTML=rdHead(x)+`<div id="p"></div>`+rdBar(x);if(mode=='sent')sentMode(x);else readPage(x)}
+if(mode=='read'||mode=='sent'||mode=='scroll'){v.innerHTML=rdHead(x)+`<div id="p"></div>`+rdBar(x);if(mode=='sent')sentMode(x);else readPage(x);try{rdScrubInit()}catch(_){}}
 else{v.innerHTML=lessonHead(x)+lessonWordStudyHeader(x)+`<div class="row tabs"><button onclick="setMode('read')">📖 Okumaya dön</button>${Object.entries(M).filter(([k])=>!['read','sent'].includes(k)).map(([k,n])=>`<button class="${mode==k?'on':''}" onclick="setMode('${k}')">${n}</button>`).join('')}</div><div id="sob"></div><div id="p"></div>`;play()}}
 if(tab=='rev'){if(rv)revShow();else revScreen()}
 if(tab=='bak'){v.innerHTML=backupScreen()}
