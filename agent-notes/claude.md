@@ -331,3 +331,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v321
 - Word card (#sh .lq): header with the close X is sticky so it stays visible while the sheet scrolls. New setting D.vCardResume (reader prefs > Okuma > 'Kelimeye bakınca'): tapping a word in a video/audio lesson records whether it was playing (vlCardPause); closing the card resumes only if the setting is on (default off = stays paused). Test: tests/card-close-resume.cjs.
+
+## v322
+- Home: syncNag() now returns '' (background sync exists; the 'Eşitlemek için dokun' banner is gone). New D.recent (ids, newest first, max 30) via lxTouch() in openL/readPaged; lxLastLesson(l) always resolves a 'Kaldığın yerden devam et' lesson (recent -> D.last -> newest undone; a finished lesson jumps to the next undone one in its course, else stays). New home section 'Son çalıştıkların' (lxRecentLessons) before 'Son eklenen dersler'. Test: tests/home-continue.cjs.
