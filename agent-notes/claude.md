@@ -312,3 +312,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v315
 - Word card "Karşılaştığın yer": was only the sentences recorded when the user tapped the word (w.seen), so the same word in other lessons never showed. `seenHtml` now appends sentences from other same-language lessons (`seenOthers`, newest first, max 4 total, with video time/translation when cues exist) and shows a ~110-char window around the word (`seenSnip`); data stays full. Compact CSS (one-line meta, "▶ Oynat"). Test: tests/seen-others.cjs.
+
+## v316
+- Word tracking style A (flow): only the spoken word gets the filling accent underline; the 1-2 words before get a grey solid trail (`.vl-trail`), the 1-2 after an amber dashed mark (`.vl-ahead`); everything else unmarked (was: rainbow gradient on every word). Logic in the rAF tick in library.js.
+- Sentence-mode new-word rows now show a short Turkish gloss (sentGtx -> MyMemory fallback, cached in localStorage 'lexora-gloss', `lxGlossGet/lxGlossFill`), "anlamı gör" while loading/unknown. Test: tests/word-window-gloss.cjs.
