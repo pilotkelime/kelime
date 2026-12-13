@@ -2620,3 +2620,12 @@ body.vlmode.vl-controls-collapsed:not(.rdpagemode) #v:has(.rdctl){padding-bottom
 .seen .seenm{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
 .seen .seenm .seenplay{min-height:44px;padding:0 16px;border-radius:14px;border:0;background:rgba(127,127,127,.14);color:inherit;font-weight:700;font-size:15px;white-space:nowrap}
 .seen .seenic{display:flex;gap:4px}.seen .seenic button{width:46px;height:44px;border:0;background:transparent;color:inherit;display:grid;place-items:center;border-radius:12px}
+
+/* v358: Karşılaştığın yer katlanır */
+.seen .seenhd{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0;border:0;background:transparent;color:inherit;text-align:left}
+.seen .seenhd b{flex:1;font-size:15px;opacity:.8}
+.seen .seencnt{min-width:24px;height:24px;border-radius:12px;display:grid;place-items:center;font-size:13px;font-weight:700;background:rgba(127,127,127,.18)}
+.seen .seenchev{font-style:normal;font-size:20px;line-height:1;opacity:.6;transition:transform .2s}
+.seen.open .seenchev{transform:rotate(180deg)}
+.seen .seenbody{display:none}.seen.open .seenbody{display:block}
+.seen{padding-top:4px!important;padding-bottom:4px!important}.seen.open{padding-bottom:14px!important}

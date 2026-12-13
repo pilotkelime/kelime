@@ -447,3 +447,6 @@ Silme kolaylaştı: okuyucu (metin+video) alt çubuğuna ⋯ düğmesi → lesso
 
 ## v357
 'Karşılaştığın yer' kartı: cümle (kalın kelime) + Türkçe çeviri altta soluk + kaynak satırı + '▷ Buradan oynat' solda, kopyala/oku ikonları sağda (Cümle bölümü gibi).
+
+## v358
+'Karşılaştığın yer' varsayılan kapalı: başlık + sayı + ok, dokununca açılır (.seen.open). Test seen-others genişletildi.

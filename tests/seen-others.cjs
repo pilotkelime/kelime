@@ -7,4 +7,6 @@ const r=await p.evaluate(()=>{D.lang='en';D.courses=[{id:'c1',l:'en',n:'K'}];con
  const w={seen:[{id:'t1',n:'Chess',s:long,pg:0}]};const h=seenHtml(w,null,'challenger');const d=document.createElement('div');d.innerHTML=h;
  return{rows:d.querySelectorAll('.seenr').length,names:[...d.querySelectorAll('.seenm small')].map(x=>x.textContent.trim()),first:d.querySelector('.seens').textContent,tr:!!d.querySelector('.seentr'),vid:/playFrom\('t3',12.5/.test(h),de:/Deutsch/.test(h)}});
 console.log(JSON.stringify(r));
-assert(r.rows===3&&r.first.length<=125&&/challenger/.test(r.first)&&/^…|…$/.test(r.first)&&r.tr&&r.vid&&!r.de,JSON.stringify(r));console.log('OK');await b.close()})();
+assert(r.rows===3&&r.first.length<=125&&/challenger/.test(r.first)&&/^…|…$/.test(r.first)&&r.tr&&r.vid&&!r.de,JSON.stringify(r));
+const t=await p.evaluate(()=>{const d=document.createElement('div');d.style.cssText='position:fixed;top:0;left:0;width:360px';d.innerHTML=seenHtml({seen:[{id:'t1',n:'Chess',s:'The challenger won.',pg:0}]},null,'challenger');document.body.append(d);const bd=d.querySelector('.seenbody'),hd=d.querySelector('.seenhd'),c0=getComputedStyle(bd).display;hd.click();const c1=getComputedStyle(bd).display;hd.click();return{c0,c1,c2:getComputedStyle(bd).display,cnt:d.querySelector('.seencnt').textContent}});
+console.log(JSON.stringify(t));assert(t.c0==='none'&&t.c1==='block'&&t.c2==='none'&&+t.cnt>=1,JSON.stringify(t));console.log('OK');await b.close()})();
