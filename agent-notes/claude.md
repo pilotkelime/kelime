@@ -362,3 +362,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v331
 - Bottom player bar: the reading-mode button (.vl-mode-btn) moved to the right end of the top row (where the TR pill used to be); the bottom row (words, AI, settings, ^, v) is now repeat(5,1fr) so the 5 buttons are evenly spread.
+
+## v332
+- Word card: lxCtxSense (lingq.js). When a word is tapped in a lesson and no sense is already matched to the sentence, AI (Gemini/Claude via aiJson) picks which known sense fits; if none fits, a short Turkish/English meaning is appended to w.tr/w.en and highlighted as 'bu cümlede'. Result cached in D.ctxSense (key lang:word|sentenceHash, max ~400). Test: tests/ctx-sense.cjs.

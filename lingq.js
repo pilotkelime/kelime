@@ -70,6 +70,7 @@ function card(word,src,lang,ext){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k
  window._snPut=put;bindSl();
  $('#z').onclick=()=>{if(D.words[k]){['tr','en','w','ar'].forEach(i=>{if($('#'+i))D.words[k][i]=$('#'+i).value.trim()});save()}close()};
  document.querySelectorAll('textarea.mean').forEach(t=>{const fit=()=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};fit();t.oninput=()=>{fit();const am=$('#ankim');if(am){const tv=$('#tr').value.trim(),ev=$('#en').value.trim();am.innerHTML=senseHtml(tv,ev);bindSl()}};t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();t.blur()}}});
+ try{lxCtxSense({word,l,k,ok,w,ctx,sent:(ctx&&ctx.s)||sent||src,ctxI})}catch(_){}
  $('#sp').onclick=()=>speak(word,l);if($('#spl'))$('#spl').onclick=()=>{close();lxCardPlay()};if($('#lemb'))$('#lemb').onclick=()=>card(base.w,base.ex||base.w,l);
  if($('#gib'))$('#gib').onclick=async()=>{const b=$('#gib');b.disabled=true;b.textContent='🖼 Üretiliyor…';try{const tk=base?lk:k;if(!base){['w','ar','tr','en'].forEach(i=>{if($('#'+i))w[i]=$('#'+i).value.trim()});if(!w.s){w.s=1;w.lv=1}const ai=window._aiLast&&window._aiLast.k===k?window._aiLast.r:null;D.words[k]=w;if(ai)aiApply(k,ai);save()}await aiImage(tk);toast('Resim eklendi');card(word,src,lang,ext)}catch(e){toast(e.message);b.disabled=false;b.textContent='🖼 Gemini resim'}};
  if($('#aib'))$('#aib').onclick=()=>aiReady()?aiForSheet(word,x.t,l,k):(()=>{$('#sh').innerHTML='';tab='settings';draw()})();if($('#xed'))$('#xed').onclick=()=>{$('#sh').innerHTML='';openEditor(k,()=>draw())};
@@ -183,3 +184,32 @@ function tokHtml(t,l){const parts=fixHy(t,l).split(/([\p{L}\p{M}'’-]+)/u);retu
 
 // Open the existing editor at its level controls; retain per-sense grading handlers.
 function wordLevelCard(word,src,l){card(word,src||word,l);const sheet=document.querySelector('#sh .lq'),head=sheet&&sheet.querySelector('.lqh'),levels=sheet&&sheet.querySelector('.lvl'),senses=sheet&&sheet.querySelector('#ankim');if(!head||!levels)return;head.after(levels);if(senses&&senses.querySelector('.slv'))levels.after(senses);sheet.scrollTop=0;const host=document.querySelector('#sh');if(host)host.scrollTop=0;levels.querySelector('button.on,button')?.focus({preventScroll:true})}
+
+
+// v332: Cümleye göre anlam. Kelimenin bu cümledeki anlamını yapay zekâya seçtirir; listede yoksa anlam listesine ekler.
+// Sonuç (kelime+cümle) başına bir kez sorulur ve D.ctxSense içinde saklanır.
+function ctxSenseKey(l,word,s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return l+':'+String(word).toLowerCase()+'|'+(h>>>0).toString(36)}
+function ctxSensePrompt(word,sent,T,l){const L=l==='de'?'German':'English';return`You are a ${L}-Turkish linguist. Target word: "${word}". It appears in this sentence: "${String(sent).slice(0,300)}".
+Known Turkish senses of the word (numbered): ${T.map((t,i)=>(i+1)+') '+t).join(' ; ')}.
+Decide which meaning the word has in THIS sentence.
+Return ONLY a JSON object: {"match": <number of the known sense that fits, or 0 if none fits>, "tr": "short Turkish meaning in this sentence, 1-3 words, synonyms comma separated", "en": "short English synonym(s) for this sense, comma separated"}`}
+const ctxClean=(s,n)=>String(s||'').replace(/<[^>]*>/g,'').replace(/[.。]+$/,'').replace(/\s+/g,' ').trim().slice(0,n||60);
+async function lxCtxSense(o){
+ const sent=String(o.sent||'').trim();if(!sent||o.ctxI!=null||!o.ctx||!aiReady()||(typeof navigator!=='undefined'&&navigator.onLine===false))return;
+ const T0=senseList(o.w.tr);if(!T0.length)return;
+ const key=ctxSenseKey(o.l,o.word,sent);D.ctxSense=D.ctxSense||{};let r=D.ctxSense[key];
+ if(!r){const j=await aiJson(ctxSensePrompt(o.word,sent,T0,o.l));if(!j)return;
+  r={m:Math.max(0,Math.min(T0.length,Math.round(+j.match)||0)),tr:ctxClean(j.tr),en:ctxClean(j.en),at:Date.now()};if(!r.m&&!r.tr)return;
+  D.ctxSense[key]=r;const ks=Object.keys(D.ctxSense);if(ks.length>400)ks.sort((a,b)=>D.ctxSense[a].at-D.ctxSense[b].at).slice(0,ks.length-300).forEach(x=>delete D.ctxSense[x]);save()}
+ const am=document.getElementById('ankim'),n=window._sn;if(!am||!n||n.k!==o.k)return;
+ const trEl=document.getElementById('tr'),enEl=document.getElementById('en'),own=D.words[o.ok];
+ let tr=trEl?trEl.value:(o.w.tr||''),en=enEl?enEl.value:(o.w.en||'');const T=senseList(tr),E=senseList(en);let idx=-1,added=false;
+ if(r.m>=1&&r.m<=T.length)idx=r.m-1;
+ else if(r.tr){const low=r.tr.toLocaleLowerCase('tr');idx=T.findIndex(t=>t.toLocaleLowerCase('tr')===low);
+  if(idx<0){idx=T.length;added=true;const aligned=E.length===T.length;tr=(tr.trim()?tr.trim()+' / ':'')+r.tr;if(aligned&&r.en)en=(en.trim()?en.trim()+' / ':'')+r.en;
+   if(trEl){trEl.value=tr;trEl.dispatchEvent(new Event('input'))}if(enEl){enEl.value=en;enEl.dispatchEvent(new Event('input'))}
+   o.w.tr=tr;o.w.en=en;if(own){own.tr=tr;own.en=en;if(own.note){setNoteField(own,'Türkçe',tr);setNoteField(own,'İngilizce',en)}}}}
+ if(idx<0)return;
+ n.ctxI=idx;o.ctx.si=idx;const sv=D.words[o.k];if(sv&&sv.seen)sv.seen.forEach(e=>{if(e.id===o.ctx.id&&e.s===o.ctx.s)e.si=idx});
+ am.innerHTML=senseHtml(tr,en,{sl:(own||{}).sl,ci:idx,rd:(own||{}).rd});bindSl();save();
+ if(added)toast('📍 Bu cümledeki anlam eklendi: '+r.tr)}
