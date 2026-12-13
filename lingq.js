@@ -187,7 +187,7 @@ function autoIgn(p,parts,i){const caps=x=>!!x&&/\p{Lu}/u.test(x)&&x===x.toUpperC
 // Metin hatası düzeltme: "occur-even", "on-that" gibi yanlışlıkla tireyle birleşmiş kelimeler (aslında — tire) ayrı kelime gösterilir
 const HYS=new Set('even that which who whom whose and but or then this these those there it its they we you he she is was are were the an if when because although though while yet not also'.split(' ')),HYA=new Set(['that','and','but','which','who','because','although']);
 function fixHy(t,l){return String(t||'').replace(/(?<![\p{L}'’-])(\p{L}{2,})-(\p{L}{2,})(?![\p{L}'’-])/gu,(m,a,b)=>(!D.words[l+':'+m.toLowerCase()]&&(HYS.has(b.toLowerCase())||HYA.has(a.toLowerCase())))?a+'\u2009—\u2009'+b:m)}
-function tokHtml(t,l){const parts=fixHy(t,l).split(/([\p{L}\p{M}'’-]+)/u);return parts.map((p,i)=>{if(i%2===0||!/\p{L}/u.test(p))return esc(p);let c=wcls(l+':'+p.toLowerCase()),a='';const dw=D.words[l+':'+p.toLowerCase()];if(c==='s0'&&!(dw&&dw.unign)&&autoIgn(p,parts,i)){c='s3 sa';a=' data-a="1"'}return`<span class="w ${c}"${a}>${esc(p)}</span>`}).join('')}
+function tokHtml(t,l){const parts=fixHy(t,l).split(/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*)/u);return parts.map((p,i)=>{if(i%2===0||!/\p{L}/u.test(p))return esc(p);let c=wcls(l+':'+p.toLowerCase()),a='';const dw=D.words[l+':'+p.toLowerCase()];if(c==='s0'&&!(dw&&dw.unign)&&autoIgn(p,parts,i)){c='s3 sa';a=' data-a="1"'}return`<span class="w ${c}"${a}>${esc(p)}</span>`}).join('')}
 
 // Open the existing editor at its level controls; retain per-sense grading handlers.
 function wordLevelCard(word,src,l){card(word,src||word,l);const sheet=document.querySelector('#sh .lq'),head=sheet&&sheet.querySelector('.lqh'),levels=sheet&&sheet.querySelector('.lvl'),senses=sheet&&sheet.querySelector('#ankim');if(!head||!levels)return;head.after(levels);if(senses&&senses.querySelector('.slv'))levels.after(senses);sheet.scrollTop=0;const host=document.querySelector('#sh');if(host)host.scrollTop=0;levels.querySelector('button.on,button')?.focus({preventScroll:true})}
@@ -226,4 +226,8 @@ async function lxCtxSense(o){
 // v343: eski kayıtlarda örnek cümle yerine dersin tüm metni saklanmıştı (ders kelimeleri panelindeki hızlı seviye butonu). Bir kez onarılır.
 function lxFixLongEx(){let n=0;try{for(const k in D.words){const w=D.words[k];if(!w||typeof w.ex!=='string'||w.ex.length<=260||/\s\/\s/.test(w.ex)||w.note)continue;const one=sentenceOf(w.ex,w.w||k.slice(3));w.ex=(one&&one.length<=300?one:w.ex.slice(0,200).replace(/\s+\S*$/,'')+'…');n++}if(n)save()}catch(e){}return n}
 window.lxFixLongEx=lxFixLongEx;
+// v349: kesme işareti/tire ile başlayan-biten sahte kelimeleri ('social → social) temizle; varsa mevcut kelimeyle birleştir
+function lxFixEdgeWords(){let n=0;try{const ks=Object.keys(D.words);for(const k of ks){const i=k.indexOf(':'),l=k.slice(0,i),w=k.slice(i+1);if(!/^['’-]|['’-]$/.test(w))continue;const c=w.replace(/^['’-]+|['’-]+$/g,'');if(!c||!/\p{L}/u.test(c)){continue}const nk=l+':'+c,o=D.words[k];if(!D.words[nk]){if(o&&typeof o.tr==='string')o.tr=o.tr.replace(/^['’]+/,'');D.words[nk]=o}delete D.words[k];n++}}catch(e){}if(n){try{DV++;save()}catch(e){}}return n}
+window.lxFixEdgeWords=lxFixEdgeWords;
+setTimeout(()=>{if(typeof D!=='undefined')lxFixEdgeWords()},2600);
 setTimeout(()=>{if(typeof D!=='undefined')lxFixLongEx()},2500);

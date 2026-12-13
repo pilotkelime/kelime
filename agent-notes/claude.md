@@ -420,3 +420,6 @@ Yedek ekranı sadeleştirildi: tek 'Şimdi yedekle' (çalışırken ■ Durdur),
 
 ## v348
 Live Science vb. siteler tüm proxyleri engelliyor: önizleme hata ekranında 'Makaleyi aç' + 'Panodan ekle' (feedPaste); fetcher listesine wayback eklendi. Test: tests/feed-paste-fallback.cjs
+
+## v349
+Kelime belirteci: baştaki/sondaki ' ve - artık kelimeye dahil değil (lingq/library/index/importer). lxFixEdgeWords eski sahte kayıtları ('social) temizler/birleştirir. Test: tests/edge-apostrophe.cjs
