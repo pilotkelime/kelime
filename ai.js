@@ -18,12 +18,15 @@ async function aiModels(){const j=await gemFetch('models?pageSize=1000'),ms=(j.m
  const txt=ms.filter(n=>/gemini/.test(n)&&!/image|tts|live|audio|embed|native|computer|robotics/.test(n)),img=ms.filter(n=>/image/.test(n)&&/gemini/.test(n));
  const ver=n=>+((n.match(/(\d+(?:\.\d+)?)/)||[])[1]||0),best=(l,re)=>l.filter(n=>re.test(n)).sort((a,b)=>ver(b)-ver(a)||a.length-b.length)[0];
  return{txt,img,defTxt:best(txt,/flash(?!-lite)/)||best(txt,/flash/)||txt[0],defImg:best(img,/flash-lite-image/)||best(img,/flash-image/)||img[0]}}
-async function aiJson(prompt){const c=aiCfg();
- if(aiProv()==='claude'){const j=await antFetch('messages',{model:c.cmodel||'claude-haiku-5-5',max_tokens:1500,messages:[{role:'user',content:prompt+'\nRespond with the JSON object only, no other text.'}]});
+async function aiJsonOne(prompt,prov){const c=aiCfg();
+ if(prov==='claude'){const j=await antFetch('messages',{model:c.cmodel||'claude-haiku-5-5',max_tokens:1500,messages:[{role:'user',content:prompt+'\nRespond with the JSON object only, no other text.'}]});
   const t=(j.content||[]).map(p=>p.text||'').join(''),a=t.indexOf('{'),b=t.lastIndexOf('}');try{return JSON.parse(t.slice(a,b+1))}catch(e){throw new Error('Yapay zekâ cevabı okunamadı')}}
  const m=c.txt||'gemini-flash-latest';
  const j=await gemFetch(`models/${m}:generateContent`,{contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.4}});
  const t=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');try{return JSON.parse(t.replace(/^```json|```$/g,''))}catch(e){throw new Error('Yapay zekâ cevabı okunamadı')}}
+// v333: seçili sağlayıcı hata verirse (kota, ağ, bozuk cevap) anahtarı girili diğer sağlayıcıyı dener
+async function aiJson(prompt){const p=aiProv(),c=aiCfg(),o=p==='claude'?'gemini':'claude',has=o==='claude'?!!c.ckey:!!c.key;
+ try{return await aiJsonOne(prompt,p)}catch(e){if(!has||/anahtar/i.test(e.message||''))throw e;try{return await aiJsonOne(prompt,o)}catch(_){throw e}}}
 function cardPrompt(word,sentence,l){const de=l==='de',L=de?'German':'English';return`You are an expert ${L}-Turkish linguist and YDS/YÖKDİL exam teacher preparing a vocabulary card for a Turkish learner (Pilot). Target: "${word}"${sentence?` as used in this sentence: "${sentence}"`:''}.
 RULES (follow exactly):
 - Meanings sorted by everyday frequency; only common meanings (usually 1-4). ALWAYS include the most common everyday meaning, even if the given sentence uses a rarer one. Add a well-known YDS/academic or figurative sense only if it is common in exams. No rare, archaic or slang senses.
@@ -109,8 +112,8 @@ async function aiForSheet(word,src,l,k){const b=$('#aib');if(b){b.disabled=true;
   if(lk!==k&&!/\s/.test(word)&&lem){const base=D.words[lk]||{w:lem,s:0,int:0};if(!base.s){base.s=1;base.lv=1}D.words[lk]=base;aiApply(lk,r);syncLv(base);
    D.words[k]={...old,w:word,of:lk,s:old.s&&old.s!=3?old.s:1,lv:old.lv||1,tr:D.words[lk].tr,en:D.words[lk].en};target=lk}
   else{const w={...old,w:old.w||word};if(sent&&!w.ex)w.ex=sent;if(!w.s||w.s==3){w.s=1;w.lv=1;logAct('lq')}D.words[k]=w;aiApply(k,r);syncLv(D.words[k])}
-  window._aiLast=null;save();toast('✨ Sözlüğe eklendi: '+(D.words[target].w));const sh=window._sheet;if(sh)card(sh.word,sh.src,sh.lang,sh.ext)}
- catch(e){if(b){b.disabled=false;b.textContent='✨ '+aiName()+' ile hazırla'}toast(e.message)}}
+  window._aiLast=null;save();toast('✨ Sözlüğe eklendi: '+(D.words[target].w));const sh=window._sheet;window._aiFresh=target;if(sh)card(sh.word,sh.src,sh.lang,sh.ext)}
+ catch(e){if(b){b.disabled=false;b.textContent='✨ '+aiName()+' ile hazırla'}const au=$('#aiauto');if(au)au.textContent='⚠️ Yapay zekâ anlamı getiremedi: '+e.message;toast(e.message)}}
 // Toplu doldurma (kart tarayıcısından)
 async function aiBulk(keys,withImg){const m=$('#bm2');let ok=0,bad=0;for(let i=0;i<keys.length;i++){const k=keys[i],w=D.words[k];if(!w)continue;m.innerHTML=`<div class="box">✨ ${i+1}/${keys.length}: <b>${esc(w.w)}</b>…</div>`;
   try{const r=await aiJson(cardPrompt(w.w,w.ex||'',k.slice(0,2)));aiApply(k,r);syncLv(D.words[k]);if(withImg)await aiImage(k);ok++}catch(e){bad++;if(/key|anahtar|API_KEY|permission|quota/i.test(e.message)){m.innerHTML=`<div class="box">Durdu: ${esc(e.message)}</div>`;break}}}

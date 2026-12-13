@@ -365,3 +365,6 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## v332
 - Word card: lxCtxSense (lingq.js). When a word is tapped in a lesson and no sense is already matched to the sentence, AI (Gemini/Claude via aiJson) picks which known sense fits; if none fits, a short Turkish/English meaning is appended to w.tr/w.en and highlighted as 'bu cümlede'. Result cached in D.ctxSense (key lang:word|sentenceHash, max ~400). Test: tests/ctx-sense.cjs.
+
+## v333
+- New word card: when free dictionaries give no Turkish (lookup() in lingq.js), aiForSheet runs automatically (Turkish senses, example, emoji). aiJson (ai.js) now falls back to the other provider (Gemini<->Claude) when keys for both exist. window._aiFresh skips the ctx-sense call right after AI prep. Test: tests/ai-auto-tr.cjs.

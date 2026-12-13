@@ -94,6 +94,8 @@ async function lookup(word,l,w){const sug=$('#sug'),str=$('#str');
  sug.innerHTML=h||'<small>Sözlükte bulunamadı. Aşağıdaki sözlüklerden bakabilirsin.</small>';
  const ti=$('#tr'),ei=$('#en'),prop=wk&&wk.e[0]&&/proper/i.test(wk.e[0].pos||'');if(!prop){if(ti&&!ti.value&&trs[0])ti.value=trs[0];if(ei&&!ei.value&&wk&&wk.e[0]&&wk.e[0].defs[0])ei.value=wk.e[0].defs[0]}
  const ak=window._autoLq;if(ak&&D.words[ak]===w&&w.prep){if(!w.tr&&ti&&ti.value)w.tr=ti.value;if(!w.en&&ei&&ei.value)w.en=ei.value;if(w.pos===undefined&&$('#pos'))w.pos=$('#pos').textContent||undefined;const am=$('#ankim');if(am&&(w.tr||w.en)){am.innerHTML=senseHtml(w.tr,w.en);bindSl()}save()}
+ if(!prop&&!(ti&&ti.value.trim())&&!w.tr&&typeof aiReady==='function'&&aiReady()&&window._sheet&&window._sheet.word===word){sug.insertAdjacentHTML('afterbegin','<small class="sub" id="aiauto">✨ Türkçe anlam yapay zekâdan alınıyor…</small>');
+  aiForSheet(word,window._sheet.src||(D.texts[cur]||{}).t||'',l,wkey(l,word)).catch(()=>{})}
  sug.querySelectorAll('.chip[data-t=tr]').forEach(x=>x.classList.toggle('on',ti&&ti.value.split(',').map(s=>s.trim()).includes(x.textContent)));
  sug.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const i=$('#'+c.dataset.t);if(!i)return;const v=c.textContent;
   if(c.dataset.t==='en'){i.value=v;sug.querySelectorAll('.chip.en').forEach(x=>x.classList.toggle('on',x===c));return}
@@ -195,7 +197,8 @@ Decide which meaning the word has in THIS sentence.
 Return ONLY a JSON object: {"match": <number of the known sense that fits, or 0 if none fits>, "tr": "short Turkish meaning in this sentence, 1-3 words, synonyms comma separated", "en": "short English synonym(s) for this sense, comma separated"}`}
 const ctxClean=(s,n)=>String(s||'').replace(/<[^>]*>/g,'').replace(/[.。]+$/,'').replace(/\s+/g,' ').trim().slice(0,n||60);
 async function lxCtxSense(o){
- const sent=String(o.sent||'').trim();if(!sent||o.ctxI!=null||!o.ctx||!aiReady()||(typeof navigator!=='undefined'&&navigator.onLine===false))return;
+ const sent=String(o.sent||'').trim();if(window._aiFresh&&(window._aiFresh===o.k||window._aiFresh===o.ok)){window._aiFresh=null;return}
+ if(!sent||o.ctxI!=null||!o.ctx||!aiReady()||(typeof navigator!=='undefined'&&navigator.onLine===false))return;
  const T0=senseList(o.w.tr);if(!T0.length)return;
  const key=ctxSenseKey(o.l,o.word,sent);D.ctxSense=D.ctxSense||{};let r=D.ctxSense[key];
  if(!r){const j=await aiJson(ctxSensePrompt(o.word,sent,T0,o.l));if(!j)return;
