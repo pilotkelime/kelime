@@ -462,3 +462,6 @@ Claude ile hazırla: karışık partide (anlamsız + yalnız ipucu/etiket) kopya
 
 ## v362
 autoIgn(p,parts,i,l): dil parametresi; Almanca'da büyük harfli isimler özel ad sayılmaz; tireli sözcükte küçük harfli parça varsa (Year-plan) değil; küçük harfli hali/yalın kökü kelime deposunda varsa (lxCommonWord: costed→cost) değil. Test: tests/auto-ign-common.cjs
+
+## v363
+LingQ aktarım ekranına 'Rusça (A1–B1)' eklendi; toplayıcıda ru için kütüphane seviyeleri en fazla 3 (A1–B1). Bilgisayar/Chrome bağlı değildi, asıl çekim yapılmadı.

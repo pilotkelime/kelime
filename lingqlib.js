@@ -105,7 +105,7 @@ function LQ_COLLECT(O){(async()=>{
  const pack={kind:'kelime-dersleri',v:2,from:'lingq',at:Date.now(),courses:[]},notes=[];let nLes=0,nAu=0;
  for(const l of O.langs||['en']){let colls=[];
   if(O.mine){for(const u of[`/api/v3/${l}/collections/my/?page_size=100`,`/api/v3/${l}/search/?shelf=my_lessons&type=collection&page_size=100&sortBy=recentlyOpened`]){say(l.toUpperCase()+': kurs listesi okunuyor…');const a=await all(u,O.maxC||400);if(a.length){colls.push(...a.map(c=>({c,src:'lingq'})));break}}if(!colls.length)notes.push(l.toUpperCase()+': kendi kursların okunamadı')}
-  if(O.lib){for(let lv=O.lvFrom||1;lv<=(O.lvTo||6);lv++){say(l.toUpperCase()+': kütüphane seviye '+lv+' okunuyor…');const a=await all(`/api/v3/${l}/search/?type=collection&level=${lv}&sortBy=${O.sort||'mostLiked'}&page_size=${O.per||6}`,O.per||6);if(!a.length)notes.push(l.toUpperCase()+' seviye '+lv+': kütüphane listesi boş geldi');a.forEach(c=>colls.push({c,src:'lingq-lib',lv}))}}
+  if(O.lib){for(let lv=O.lvFrom||1;lv<=(l==='ru'?Math.min(O.lvTo||6,3):(O.lvTo||6));lv++){say(l.toUpperCase()+': kütüphane seviye '+lv+' okunuyor…');const a=await all(`/api/v3/${l}/search/?type=collection&level=${lv}&sortBy=${O.sort||'mostLiked'}&page_size=${O.per||6}`,O.per||6);if(!a.length)notes.push(l.toUpperCase()+' seviye '+lv+': kütüphane listesi boş geldi');a.forEach(c=>colls.push({c,src:'lingq-lib',lv}))}}
   const seen=new Set();colls=colls.filter(z=>{const id=z.c&&(z.c.id||z.c.pk);if(!id||seen.has(id))return false;seen.add(id);return true});
   let ci=0;for(const{c,src,lv}of colls){ci++;const cid=c.id||c.pk,cn=pick(c,'title','name')||('LingQ '+cid);
    const C={l,n:cn,lqid:cid,src,lvl:pick(c,'level','difficulty')||lv||null,cover:pick(c,'imageUrl','image','originalImageUrl')||'',desc:String(pick(c,'description')||'').slice(0,400),cat:src==='lingq-lib'?'LingQ kütüphanesi':'',lessons:[]};
@@ -161,7 +161,7 @@ window.lqScreen=function(v){const o=lqOpts(),last=D.lqLast,lb=o.langs,seg=(k,val
  const by={};for(const t of D.texts)if(t.src==='lingq'){const k=t.l;by[k]=by[k]||{n:0,a:0};by[k].n++;if(t.au)by[k].a++}
  v.innerHTML=`<div class="lx-bak lq-imp"><header class="lx-add-head"><h2>LingQ'dan ders getir</h2><p>Kurslar sesleri, cümle zamanları ve Türkçe çevirileriyle, seviye seviye kütüphanene gelir.</p></header>
  <div class="box lq-card"><b>Ne gelsin?</b>
-  <div class="lq-seg"><span>Dil</span>${seg('lang','en','İngilizce',lb.includes('en'))}${seg('lang','de','Almanca',lb.includes('de'))}</div>
+  <div class="lq-seg"><span>Dil</span>${seg('lang','en','İngilizce',lb.includes('en'))}${seg('lang','de','Almanca',lb.includes('de'))}${seg('lang','ru','Rusça (A1–B1)',lb.includes('ru'))}</div>
   <div class="lq-seg"><span>Kaynak</span>${seg('mine',!o.mine,'Kendi kurslarım',o.mine)}${seg('lib',!o.lib,'LingQ kütüphanesi',o.lib)}</div>
   ${o.lib?`<div class="lq-seg"><span>Her seviyeden</span>${[4,6,10,15].map(n=>seg('per',n,n+' kurs',o.per===n)).join('')}</div>`:''}
   <div class="lq-seg"><span>Kurs başına</span>${[[20,'20 ders'],[50,'50 ders'],[300,'Tümü']].map(([n,t])=>seg('maxL',n,t,o.maxL===n)).join('')}</div>
