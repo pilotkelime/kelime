@@ -1,0 +1,12 @@
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const mk=async ua=>{const p=await(await b.newContext({serviceWorkers:'block',viewport:{width:400,height:850},userAgent:ua})).newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);return p};
+const p=await mk('Mozilla/5.0 (Linux; Android 14; Pixel) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36');
+await p.evaluate(()=>{D.lang='en';D.courses=[{id:'c1',n:'Kurs',l:'en'}];D.texts=[{id:'r1',l:'en',c:'c1',n:'Ders bir',t:'Hello world. Foo bar.'}];D.last='r1';tab='lib';libView='courses';draw()});await p.waitForTimeout(600);
+const r=await p.evaluate(()=>{const v=document.getElementById('v');const h=v.querySelector('.hcont'),s=v.querySelector('.lib-search');return{cont:!!h,before:h&&s?!!(h.compareDocumentPosition(s)&Node.DOCUMENT_POSITION_FOLLOWING):null,h3:v.innerHTML.includes('Kaldığın yerden devam et')}});
+await p.evaluate(()=>card('plethora','A plethora of options.','en'));await p.waitForSelector('#sh .dict a');
+const g=await p.evaluate(()=>document.querySelector('#sh .dict a.first').getAttribute('href'));
+const p2=await mk('Mozilla/5.0 (X11; Linux x86_64) Chrome/120');await p2.evaluate(()=>card('plethora','x','en'));await p2.waitForSelector('#sh .dict a');
+const g2=await p2.evaluate(()=>document.querySelector('#sh .dict a.first').getAttribute('href'));
+console.log(JSON.stringify(r),g.slice(0,90),g2.slice(0,60));
+const ok=r.cont&&r.before&&g.startsWith('intent://')&&g.includes('TEXT=plethora')&&g.includes('browser_fallback_url')&&g2.startsWith('https://translate.google.com');console.log(ok?'PASS':'FAIL');await b.close();process.exit(ok?0:1)})();

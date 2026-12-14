@@ -528,3 +528,6 @@ Sayfa çubuğu: SVG ok (◀▶ glifi simetrik değildi), 48px düğmeler, menü 
 
 ## v384
 Alt menü tutamacı: ince çizgi yerine çıkıntılı sekme (104x27, yukarı ok), dokunma alanı büyütüldü; #v alt boşluk 166px (sayfa çubuğu sekmeye çarpmasın).
+
+## v385
+Kütüphane: lxContinueHtml(last,l) ortak fonksiyon; libBody home/playlist/feed/düzenleme dışında en üstte (aramanın üstünde) 'Kaldığın yerden devam et' kartı. Google Çeviri bağlantısı Android'de intent://...action.SEND (package com.google.android.apps.translate, TEXT=kelime, browser_fallback_url=web) — uygulama kelimeyi doğrudan alır; masaüstünde web URL. Test tests/lib-continue.cjs. (Telefonda doğrulanmadı.)
