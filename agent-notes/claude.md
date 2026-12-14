@@ -593,3 +593,7 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v399
 - Anlam başına seviye (`w.sl[i]`, kart "anlam seviyesi" ile ayarlanır) okuma yüzeylerine bağlandı: `lxSenseLv(w,i)`; bağlamdaki anlam seviyesi 5 ise gloss yazılmaz, 5 altıysa o seviyenin rengi+anlamı gösterilir (`lxSenseColor`, lxDecorate içinde). Test: tests/sense-level.cjs
+
+## v400
+- Video derslerde `.vside` 2x2 blok, solda, player yüksekliğinin %27'sinde (YouTube başlık satırı ile alt kontrolleri arasındaki boşluk). Ses-only derste değişmedi.
+- Koyu temalarda (app dark, reader night/ocean) anlam renkleri `--m0..m4` açık tonlara çekildi; ipucu satırı ve seviye düğmeleri okunur. Test: tests/sense-contrast.cjs

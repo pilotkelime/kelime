@@ -2875,3 +2875,12 @@ body:not([data-gloss="off"])[data-gloss] :is(#txt,#vls .vs,#vpage .vps,#vsent .v
 #v .vsb{flex-wrap:wrap}
 #v .vsb .lx-gl-pill{position:static!important;transform:none!important;margin:0!important;min-width:48px;width:auto!important;color:#fff}
 #v .vsb .vl-repeat{flex:none!important}
+
+/* v400: video lessons — our buttons as a 2x2 block in the free band between YouTube's title row and its bottom controls */
+body:not(.vl-audio) .vlplayer .vside{display:grid!important;grid-template-columns:repeat(2,30px);grid-auto-flow:row;gap:4px;left:6px;right:auto;top:27%;transform:none}
+body:not(.vl-audio) .vlplayer .vside button{width:30px!important;height:30px!important}
+/* v400: koyu temalarda anlam renkleri okunur olsun (kart: anlam başlıkları, ipucu satırı) */
+:root[data-theme="dark"],body[data-reader-theme="night"],body[data-reader-theme="ocean"]{--m0:#5fe0b4;--m1:#ff9a90;--m2:#8fb8ff;--m3:#dcb0ff;--m4:#ffc266}
+:root[data-theme="dark"] .hintb,body[data-reader-theme="night"] .hintb,body[data-reader-theme="ocean"] .hintb{color:#ffe7a3!important;background:color-mix(in srgb,#ffc21a 14%,transparent)!important}
+:root[data-theme="dark"] .sense .aen,body[data-reader-theme="night"] .sense .aen,body[data-reader-theme="ocean"] .sense .aen{opacity:1;filter:brightness(1.1)}
+:root[data-theme="dark"] .slv button:not(.on),body[data-reader-theme="night"] .slv button:not(.on),body[data-reader-theme="ocean"] .slv button:not(.on){opacity:1;border-color:currentColor;font-weight:700;background:color-mix(in srgb,currentColor 10%,transparent)}
