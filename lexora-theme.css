@@ -2887,3 +2887,10 @@ body:not(.vl-audio) .vlplayer .vside button{width:30px!important;height:30px!imp
 
 /* v401: tema değişirken geçişleri/animasyonları kapat (yüzlerce öğe aynı anda renk geçişi yapıp takılıyordu) */
 html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:none!important;animation:none!important}
+
+/* v402: tek tema listesi — krem / nane / okyanus ana uygulama teması olarak da seçilebilir */
+:root[data-skin="cream"]{color-scheme:light;--bg:#f5f0e5;--fg:#322b1e;--card:#fffaf0;--line:#e8dcc0;--ac:#a87916;--ac-hover:#89600e;--ac2:#1f7a6d;--ink:#322b1e;--muted:#71634c;--soft:#eee5d2;--shadow:0 10px 28px rgba(80,60,20,.08);--lx-hero-bg:linear-gradient(155deg,#f1e7d0 0%,#fbf5e8 52%,#eadfc4 100%);--lx-hero-border:#e2d4b4;--lx-streak-bg:linear-gradient(90deg,#fbf0d6 0%,#fffaf0 100%);--lx-streak-border:#ead9ae;--lx-ring-track:#e8dcc0;--on-ac:#ffffff}
+:root[data-skin="mint"]{color-scheme:light;--bg:#e5efe8;--fg:#18372e;--card:#f6fbf7;--line:#c7dfd0;--ac:#1f7a6d;--ac-hover:#18635a;--ac2:#b8860b;--ink:#18372e;--muted:#4e7060;--soft:#d8e8de;--shadow:0 10px 28px rgba(20,60,40,.08);--lx-hero-bg:linear-gradient(155deg,#d6e8dc 0%,#eef7f0 52%,#cfe3d6 100%);--lx-hero-border:#bcd6c5;--lx-streak-bg:linear-gradient(90deg,#dcebe1 0%,#f6fbf7 100%);--lx-streak-border:#c1dac9;--lx-ring-track:#c7dfd0;--on-ac:#ffffff}
+:root[data-skin="ocean"]{color-scheme:dark;--bg:#0b2035;--fg:#edf6ff;--card:#13314f;--line:#294763;--ac:#58d2ce;--ac-hover:#7be0dc;--ac2:#f2c14e;--ink:#edf6ff;--muted:#b0c6dd;--soft:#1b3a56;--shadow:0 12px 30px rgba(0,0,0,.4);--lx-hero-bg:linear-gradient(155deg,#0f2b47 0%,#163a5c 55%,#0a1c30 100%);--lx-hero-border:#2a4a68;--lx-streak-bg:linear-gradient(90deg,#16324f 0%,#13314f 100%);--lx-streak-border:#2f506f;--lx-ring-track:#294763;--on-ac:#04202a}
+.rp-sep{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:12px;margin:14px 4px 6px;font-weight:700;font-size:15px}
+.rp-sep input{width:24px!important;height:24px!important;min-width:24px;margin:0;flex:none;accent-color:var(--ac)}

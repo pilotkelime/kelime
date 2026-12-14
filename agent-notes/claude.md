@@ -600,3 +600,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v401
 - Tema değişiminde takılma: `lxThemeSwap()` (index.html) `html.theme-swap` sınıfıyla 350 ms transition/animation kapatır; applyTheme ve applyReaderPrefs (okuyucu teması değişince) çağırır. Ölçüm (4x CPU kısma): kare gecikmesi toplamı ~100–160 ms → 0–30 ms. Test: tests/theme-swap.cjs
+
+## v402
+- Tek tema listesi: THEMES'e cream/mint/ocean eklendi (app skin'leri). Okuyucu teması artık yalnız `readerPrefs().sepTheme` açıksa ayrı; kapalıysa `body[data-reader-theme]='app'` (uygulama temasını izler). pickTheme (ana ekran) ve readerGlobalTheme sepTheme'i kapatır. Eski okuyucu teması seçmiş kullanıcıda sepTheme otomatik açık (migrasyon). Menü: "TEMA" (global) + "Okuyucu için ayrı tema" anahtarı + (açıksa) okuyucu temaları. Test: tests/theme-unify.cjs; lang-theme 9 tema sayar.

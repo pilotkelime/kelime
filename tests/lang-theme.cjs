@@ -25,7 +25,7 @@ const ratio=(a,b)=>{const x=lum(rgb(a)),y=lum(rgb(b));return(Math.max(x,y)+.05)/
  }
  // 2) Tema seçici: her tema/vurgu birleşimi okunaklı mı (düğme metni ve gövde metni)
  await p.evaluate(()=>{localStorage.clear();applyTheme();setAppLang('en')});await p.click('#themeToggle');await p.waitForSelector('#lxThemeSheet .lx-topt');
- assert.equal(await p.locator('.lx-topt').count(),6);assert.equal(await p.locator('.lx-aopt').count(),5);
+ assert.equal(await p.locator('.lx-topt').count(),9);assert.equal(await p.locator('.lx-aopt').count(),5);
  const cfg=async()=>p.evaluate(()=>{const cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim();return{ac:g('--ac'),on:g('--on-ac')||'#ffffff',bg:g('--bg'),fg:g('--fg'),card:g('--card'),muted:g('--muted'),theme:document.documentElement.dataset.theme||'',skin:document.documentElement.dataset.skin||'',accent:document.documentElement.dataset.accent||''}});
  const exp={system:['',''],light:['light',''],dark:['dark',''],oled:['dark','oled'],paper:['light','paper'],forest:['dark','forest']};
  for(const k of Object.keys(exp)){for(const a of ['','blue','gold','violet','rose']){
