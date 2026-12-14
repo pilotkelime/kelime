@@ -150,15 +150,20 @@ const wordSpans=box=>[...box.querySelectorAll('.w')];
 function gapText(a,b){try{const r=document.createRange();r.setStartAfter(a);r.setEndBefore(b);return r.toString()}catch(e){return null}}
 function gapOk(a,b){const t=gapText(a,b);return t!==null&&t.length<4&&!/[.!?;:\n]/.test(t)}
 function markPhrases(box,l){if(!box)return;const sp=wordSpans(box),idx={};
- for(const k in D.words){if(!k.startsWith(l+':'))continue;const ph=k.slice(l.length+1);if(!/\s/.test(ph)||D.words[k].s==3)continue;const parts=norm(ph).split(/\s+/);(idx[parts[0]]=idx[parts[0]]||[]).push([parts,k])}
+ // v394: önce eski işaretleri temizle (yeniden çağrılabilir olsun)
+ sp.forEach(t=>{if(t.dataset.ph==null)return;if(t.classList.contains('ph-w')&&t.dataset.ow!==undefined){t.classList.remove('s0','s1','s2','l1','l2','l3','l4','l5');t.dataset.ow.split(' ').filter(Boolean).forEach(c=>t.classList.add(c))}t.classList.remove('ph','ph-k','ph-l','ph-b','ph-x','ph-y','ph-w');delete t.dataset.ph;delete t.dataset.pi;delete t.dataset.pn});
+ for(const k in D.words){if(!k.startsWith(l+':'))continue;const ph=k.slice(l.length+1),e=D.words[k];if(!/\s/.test(ph)||!e.s||e.s==3)continue;const parts=norm(ph).split(/\s+/);(idx[parts[0]]=idx[parts[0]]||[]).push([parts,k])}
  if(!Object.keys(idx).length)return;
- sp.forEach((s,i)=>{for(const[parts,k]of idx[norm(s.textContent)]||[]){let ok=true;for(let j=1;j<parts.length&&ok;j++){const t=sp[i+j];ok=!!t&&norm(t.textContent)===parts[j]&&gapOk(sp[i+j-1],t)}
-  if(ok){const w=D.words[k],cl=w.s==2?'ph-k':w.s==1?'ph-l':'ph-b',pv=w.s==1?((typeof lvW==='function'?lvW(w).lv:w.lv)||1):0;for(let j=0;j<parts.length;j++){const t=sp[i+j];if(t.dataset.ph&&+t.dataset.pn>=parts.length)continue;
-   // v391: önce kelimenin kendi sınıflarını geri koy (yeniden işaretlemede), sonra öbek daha koyuysa öbek rengini kullan
-   if(t.classList.contains('ph-w')&&t.dataset.ow!==undefined){t.classList.remove('s0','s1','s2','l1','l2','l3','l4','l5');t.dataset.ow.split(' ').filter(Boolean).forEach(c=>t.classList.add(c))}t.dataset.ow=[...t.classList].filter(c=>/^(s[0-3]|l[1-5])$/.test(c)).join(' ');
-   t.classList.remove('ph-k','ph-l','ph-b','ph-x','ph-w');t.classList.add('ph',cl);if(j<parts.length-1)t.classList.add('ph-x');t.dataset.ph=k;t.dataset.pi=i;t.dataset.pn=parts.length;
+ // v394: eşleşmeleri topla; uzun öbek önce, aynı uzunlukta metinde önce gelen; çakışan öbek ASLA kısmen çizilmez
+ const M=[];sp.forEach((s,i)=>{for(const[parts,k]of idx[norm(s.textContent)]||[]){let ok=true;for(let j=1;j<parts.length&&ok;j++){const t=sp[i+j];ok=!!t&&norm(t.textContent)===parts[j]&&gapOk(sp[i+j-1],t)}if(ok)M.push({i,n:parts.length,k})}});
+ M.sort((a,b)=>b.n-a.n||a.i-b.i);const used=new Set();
+ for(const m of M){let free=true;for(let j=0;j<m.n;j++)if(used.has(m.i+j)){free=false;break}if(!free)continue;for(let j=0;j<m.n;j++)used.add(m.i+j);
+  const w=D.words[m.k],cl=w.s==2?'ph-k':'ph-l',pv=w.s==1?((typeof lvW==='function'?lvW(w).lv:w.lv)||1):0;
+  for(let j=0;j<m.n;j++){const t=sp[m.i+j];
+   t.dataset.ow=[...t.classList].filter(c=>/^(s[0-3]|l[1-5])$/.test(c)).join(' ');
+   t.classList.add('ph',cl);if(j<m.n-1)t.classList.add('ph-x');if(j>0)t.classList.add('ph-y');t.dataset.ph=m.k;t.dataset.pi=m.i;t.dataset.pn=m.n;
    if(pv&&!t.classList.contains('sa')&&!t.classList.contains('s3')){const ow=t.dataset.ow,own=/\bs1\b/.test(ow)?(+((ow.match(/\bl(\d)\b/)||[])[1])||1):99;
-    if(own>=pv){t.classList.remove('s0','s1','s2','l1','l2','l3','l4','l5');t.classList.add('s1','l'+pv,'ph-w')}}}}}});
+    if(own>=pv){t.classList.remove('s0','s1','s2','l1','l2','l3','l4','l5');t.classList.add('s1','l'+pv,'ph-w')}}}}
  lxPhUnify(box)}
 function lxPhUnify(box){if(!box)return; const grp={};box.querySelectorAll('.w.ph').forEach(x=>{if(x.dataset.ph==null)return;const g=x.dataset.ph+'@'+x.dataset.pi;(grp[g]=grp[g]||[]).push(x)});
  Object.values(grp).forEach(a=>{if(a.some(x=>x.classList.contains('hasgl')))a.forEach(x=>{if(!x.classList.contains('hasgl')){x.dataset.gl='';x.classList.add('hasgl')}})})}
@@ -275,3 +280,27 @@ function lxFixEdgeWords(){let n=0;try{const ks=Object.keys(D.words);for(const k 
 window.lxFixEdgeWords=lxFixEdgeWords;
 setTimeout(()=>{if(typeof D!=='undefined')lxFixEdgeWords()},2600);
 setTimeout(()=>{if(typeof D!=='undefined')lxFixLongEx()},2500);
+
+// ====== v394: uzun bas + sürükle ile 2-3 kelimeyi doğrudan öbek olarak seç (tüm okuma yüzeyleri) ======
+// Kısa dokunuş eskisi gibi kelime kartını açar; kelimeye ~0.35 sn basılı tutup parmağı komşu kelimelere kaydırınca aralık seçilir, bırakınca öbek kartı açılır.
+(function(){const SEL='#txt .w,#vls .w,#vpage .w,#vsent .w';let st=null;
+ const spanAt=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.closest?e.closest('.w'):null};
+ const ctxOf=span=>{const x=D.texts[cur];if(!x)return null;const row=span.closest('.vs,.vps');let src=x.t,ri=-1;
+  if(x.cues&&x.cues.length&&(row||span.closest('#vsent'))){ri=row?+row.dataset.i:Math.max(0,typeof vlIdx==='number'?vlIdx:0);src=(x.cues[ri]||{}).t||x.t}
+  return{x,src,ri,box:span.closest('.vt')||span.closest('#txt')}};
+ const clear=()=>document.querySelectorAll('.w.lx-drag').forEach(e=>e.classList.remove('lx-drag'));
+ const range=(sp,a0,c)=>{let lo=a0,hi=a0;if(c>a0){while(hi<c&&hi+1<sp.length&&gapOk(sp[hi],sp[hi+1]))hi++}else if(c<a0){while(lo>c&&lo-1>=0&&gapOk(sp[lo-1],sp[lo]))lo--}return[lo,hi]};
+ const paint=()=>{clear();for(let i=st.lo;i<=st.hi;i++)st.sp[i].classList.add('lx-drag')};
+ document.addEventListener('touchstart',e=>{if(e.touches.length!==1){st=null;return}const w=e.target.closest&&e.target.closest(SEL);if(!w){st=null;return}
+  const c=ctxOf(w);if(!c||!c.box){st=null;return}const sp=wordSpans(c.box),a0=sp.indexOf(w);if(a0<0){st=null;return}
+  const t=e.touches[0];st={x:t.clientX,y:t.clientY,c,sp,a0,lo:a0,hi:a0,on:false,w,timer:setTimeout(()=>{if(!st)return;st.on=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}paint()},350)}},{passive:true,capture:true});
+ document.addEventListener('touchmove',e=>{if(!st)return;const t=e.touches[0];if(!st.on){if(Math.hypot(t.clientX-st.x,t.clientY-st.y)>12){clearTimeout(st.timer);st=null}return}
+  e.preventDefault();e.stopPropagation();const w=spanAt(t.clientX,t.clientY);if(!w)return;const c=st.sp.indexOf(w);if(c<0)return;const[lo,hi]=range(st.sp,st.a0,c);if(lo!==st.lo||hi!==st.hi){st.lo=lo;st.hi=hi;paint()}},{passive:false,capture:true});
+ const end=e=>{if(!st)return;clearTimeout(st.timer);const s=st;st=null;if(!s.on)return;e.preventDefault();e.stopPropagation();clear();
+  try{if(tab==='vlesson'){if(s.c.ri>=0)vlTapIdx=s.c.ri;vlCardPause()}else rdStop()}catch(_){}
+  window._lxNoClick=Date.now();openSel(s.sp,s.lo,s.hi,s.a0,s.c.src,s.c.x.l)};
+ document.addEventListener('touchend',end,{passive:false,capture:true});
+ document.addEventListener('touchcancel',()=>{if(st){clearTimeout(st.timer);st=null;clear()}},{capture:true});
+ document.addEventListener('click',e=>{if(window._lxNoClick&&Date.now()-window._lxNoClick<600){e.stopPropagation();e.preventDefault();window._lxNoClick=0}},true);
+ document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest(SEL))e.preventDefault()},true);
+})();

@@ -565,3 +565,9 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Yazım hatası yakalama: lxTypoSuggest (en: bitişik iki sözcük), kartta bant + 'Metinde düzelt', lxFixText (x.t + cues).
 - Hızlı kelime altı anlam düğmesi (lxGlossPill/lxGlossCycle): çeviri düğmesinin yanında; sınıf lx-gl-pill (lx-tr-pill DEĞİL: testler ve toggle sayar).
 - Testler: surface-parity, typo-fix-gloss-pill, run-all.sh, known-failing.txt (ağ gerektiren 8 eski kırık).
+
+## v394
+- Öbek: s0/s3 öbek çizilmez; çakışmada uzun öbek kazanır (kısmi çizim yok); iç köşeler yuvarlanmaz (ph-y); yeniden çağrılabilir temizleme.
+- Uzun bas + sürükle ile çok kelime seçimi (tüm yüzeyler), tests/drag-select.cjs.
+- Sesli ders alt çizgisi #vtl2 = okuma ilerlemesi (üst çubukla aynı).
+- Testler: phrase-overlap, drag-select.

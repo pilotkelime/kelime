@@ -20,3 +20,8 @@ Ek yüzeyler: kelime kartı (`card()` lingq.js), sözlük (lemma.js).
 - `tests/surface-parity.cjs` : yüzey x dil eşlik testi. Yeni süs eklenince önce buraya denetimini ekle.
 - Bilinen eski kırıklar `tests/known-failing.txt` içinde; düzelince sil.
 - Her push öncesi: `bash tools/bump-version.sh`, `node tests/version-sync.cjs`, `bash tests/run-all.sh`.
+
+## v394 eklemeleri
+- Öbek kuralı: s0/s3 öbek çizilmez; çakışmada uzun öbek kazanır, kısmen çizim yok (markPhrases).
+- Uzun bas + sürükle seçimi tek global dinleyici (lingq.js sonu); yeni yüzey eklenirse SEL seçicisine ve ctxOf'a eklenmeli. Test: tests/drag-select.cjs.
+- Sesli derste alt çizgi (#vtl2) artık okuma ilerlemesi (cümle/kesir); medya zamanı çizgisi video üstündeki #vtl.

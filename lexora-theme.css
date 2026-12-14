@@ -2822,3 +2822,10 @@ body[data-reader-theme="night"] :is(#txt,#vls,#vpage,#vsent) .w.s1.hasgl::after,
 .typo .typob{background:#fff3c4;border-color:#e0a800;color:#4a3500}
 .typo .typoi{flex:1;min-width:0;min-height:40px;border-radius:12px;border:1px solid var(--line,#8886);padding:6px 10px;font:inherit;font-size:16px;background:var(--card,#fff);color:inherit}
 .rd-pills{display:inline-flex;align-items:center;gap:6px;flex:none}.rd-pills .lx-gl-pill{margin-left:0}
+
+/* v394: öbek çizgisi kesintisiz: kelime kutularının iç köşeleri yuvarlanmaz; mavi (yeni) öbek çizilmez */
+:is(#txt,#vls,#vpage,#vsent) .w.ph-x{border-top-right-radius:0;border-bottom-right-radius:0}
+:is(#txt,#vls,#vpage,#vsent) .w.ph-y{border-top-left-radius:0;border-bottom-left-radius:0}
+/* v394: uzun bas + sürükle seçimi */
+:is(#txt,#vls,#vpage,#vsent) .w{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.w.lx-drag{outline:2px solid var(--ac,#0f8b8d);outline-offset:1px;background-color:rgba(15,139,141,.22)!important;border-radius:4px}
