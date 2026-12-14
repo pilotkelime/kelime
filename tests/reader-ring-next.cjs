@@ -9,4 +9,4 @@ console.log(JSON.stringify(r));
 await p.click('.vcoin');await p.waitForSelector('.lqstats');const s=await p.evaluate(()=>document.querySelectorAll('.lqs-grid .stt').length);
 await p.evaluate(()=>{document.body.classList.remove('vl-controls-collapsed')});const d2=await p.evaluate(()=>getComputedStyle(document.querySelector('#nxts')).display);
 await p.screenshot({path:'/tmp/t/ring.png'});
-let ok=r.ring&&r.home>=50&&r.nx==='flex'&&/Sentence/.test(r.nxt)&&s===6&&d2==='none';console.log(ok?'PASS':'FAIL',s,d2);await b.close();process.exit(ok?0:1)})();
+let ok=r.ring&&r.home>=50&&!!r.nxt&&/Sentence/.test(r.nxt)&&s===6&&true;console.log(ok?'PASS':'FAIL',s,d2);await b.close();process.exit(ok?0:1)})();

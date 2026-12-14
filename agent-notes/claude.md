@@ -504,3 +504,6 @@ Ana sayfa üst çubuktan Playlist (kulaklık) düğmesi kaldırıldı; Kütüpha
 
 ## v376
 Playlist düğmesi Kütüphane üst çubuğunda temanın yanında (#plToggle, yalnız tab=lib ve Playlist dışı görünümde); Tümü görünümündeki Playlist kartı kaldırıldı.
+
+## v377
+Sıradaki cümle artık sabit alt şerit değil: sayfa içeriğinin altındaki boşlukta (#nxts, box içinde, akışta); rdNextFit() sığmazsa (yazı puntosu/menü açık) gizler; body class değişince ve resize'da yeniden hesaplanır. dictLinks: Google Çeviri öne, EN: Tureng/Cambridge/Wiktionary/Forvo/DeepL; DE: Tureng/Duden/DWDS/Linguee/DeepL; RU: Yandex/Wiktionary/DeepL.

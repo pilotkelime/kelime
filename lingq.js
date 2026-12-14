@@ -29,8 +29,11 @@ const POS={Noun:'İsim',Verb:'Fiil',Adjective:'Sıfat',Adverb:'Zarf',Phrase:'Öb
 function sentenceOf(text,word){const re=new RegExp('(^|[^\\p{L}])'+word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}])','iu');return((text.match(/[^.!?\n]+[.!?]*/g)||[]).find(s=>re.test(s))||'').trim()}
 function bold(s,word){const e=esc(s),q=esc(word).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),st=q.length>4?q.replace(/(ies|es|s|ed|ing|e|y)$/i,''):q;const r1=new RegExp('(^|[^\\p{L}])('+q+')(?![\\p{L}])','iu');if(r1.test(e))return e.replace(r1,'$1<b>$2</b>');return e.replace(new RegExp('(^|[^\\p{L}])('+st+'\\p{L}{0,4})(?![\\p{L}])','iu'),'$1<b>$2</b>')}
 function dictLinks(word,sent,l){const W=encodeURIComponent(word),S=encodeURIComponent(sent||word);
- const L=l=='de'?[['Tureng','https://tureng.com/tr/almanca-turkce/'+W],['Duden','https://www.duden.de/suchen/dudenonline/'+W]]:[['Tureng','https://tureng.com/tr/turkce-ingilizce/'+W],['Cambridge','https://dictionary.cambridge.org/dictionary/english/'+W]];
- return L.concat([['DeepL','https://www.deepl.com/translator#'+l+'/tr/'+S],['Google','https://translate.google.com/?sl='+l+'&tl=tr&text='+S]]).map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}
+ const G=['Google Çeviri','https://translate.google.com/?sl='+l+'&tl=tr&op=translate&text='+W],DL=['DeepL','https://www.deepl.com/translator#'+l+'/tr/'+S];
+ const L=l=='de'?[G,['Tureng','https://tureng.com/tr/almanca-turkce/'+W],['Duden','https://www.duden.de/suchen/dudenonline/'+W],['DWDS','https://www.dwds.de/wb/'+W],['Linguee','https://www.linguee.com/german-english/search?query='+W],DL]
+ :l=='ru'?[G,['Yandex','https://translate.yandex.com/?source_lang=ru&target_lang=tr&text='+W],['Wiktionary','https://ru.wiktionary.org/wiki/'+W],DL]
+ :[G,['Tureng','https://tureng.com/tr/turkce-ingilizce/'+W],['Cambridge','https://dictionary.cambridge.org/dictionary/english/'+W],['Wiktionary','https://en.wiktionary.org/wiki/'+W],['Forvo','https://forvo.com/word/'+W+'/#en'],DL];
+ return L.map(([n,u],i)=>`<a href="${u}" target="_blank" rel="noopener"${i==0?' class="first"':''}>${n}</a>`).join('')}
 function setNoteField(w,name,val){if(!w.note||!D.models||!D.models[w.note.mid])return;const i=D.models[w.note.mid].flds.indexOf(name);if(i>=0)w.note.f[i]=esc(val)}
 
 // Karşılaşılan yer (LingQ gibi): kelimeyi işaretlediğin cümle + ders + video saniyesi; ders silinse de cümle kelimede kalır
