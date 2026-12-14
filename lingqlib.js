@@ -18,7 +18,7 @@ function lqLevel(v){if(v==null||v==='')return 0;if(typeof v==='number')return v>
  const c=s.match(/(?:^|[^a-z])([abc])([12])(?:$|[^0-9])/);if(c)return {a:0,b:2,c:4}[c[1]]+(+c[2]);return 0}
 window.lqLevel=lqLevel;
 const _cl=new WeakMap();
-function courseLevel(c){if(!c)return 0;if(c.lvl)return lqLevel(c.lvl);const k=_cl.get(c);if(k&&k.v===DV)return k.r;const n=[0,0,0,0,0,0,0];
+function courseLevel(c){if(!c)return 0;if(c.lvl)return lqLevel(c.lvl);const k=_cl.get(c);if(k&&k.v===DV)return k.r;const nl=lqLevel(c.n);if(nl){_cl.set(c,{v:DV,r:nl});return nl}const n=[0,0,0,0,0,0,0];
  for(const t of D.texts){if(t.c!==c.id)continue;let v=lqLevel(t.lvl);if(!v)for(const g of (t.tg||[])){v=lqLevel(g);if(v)break}if(v)n[v]++}
  let r=0;for(let i=1;i<=6;i++)if(n[i]>n[r])r=i;_cl.set(c,{v:DV,r});return r}
 window.courseLevel=courseLevel;
@@ -60,7 +60,22 @@ window.importPackData=function(P){let nL=0,nU=0,nA=0,first=null;const added=[],n
    if(L.done)o.done=true;if(L.pos!=null&&isFinite(+L.pos))o.so=+L.pos;
    {const tg=[...(Array.isArray(L.tags)?L.tags:[]),...(L.lvl&&!lqLevel(L.lvl)?[L.lvl]:[]),...(L.by&&!/^Pilot_Ankara$/i.test(L.by)?['👤 '+L.by]:[])].map(String).filter(Boolean);if(tg.length)o.tg=[...new Set(tg)].slice(0,8)}
    if(hs)o.trs=packTrs(o,L.sents);lqApply(o,L);if(!o.cues)o.cues=null;if(o.au)nA++;D.texts.push(o);added.push(o);nL++}}
- save();try{queueLessonCovers(added)}catch(e){}return{nL,nU,nA,first}};
+ try{ensureCourses()}catch(e){}save();try{queueLessonCovers(added)}catch(e){}return{nL,nU,nA,first}};
+
+// ---- aynı dersin kopyalarını birleştir (aynı dil + aynı başlık + aynı metin). İlerlemesi/sesi en çok olan kalır, eksik alanlar kopyalardan tamamlanır,
+//      ders LingQ numaralı (lqid'li) kopyanın kursuna taşınır; boşalan kurs ensureCourses ile silinir. Silinen id'ler D.gone'a (eşitleme) yazılır.
+window.lqDedupeLessons=function(){const T=D.texts||[];if(T.length<2)return 0;const sig=(typeof DV!=='undefined'?DV:0)+'|'+T.length;if(window.__lqdd===sig)return 0;
+ const nz=s=>String(s||'').replace(/\s+/g,' ').trim().toLowerCase(),G={};
+ for(const t of T){if(!t||!t.id||!t.n)continue;const x=nz(t.t);(G[t.l+'|'+nz(t.n)+'|'+(x.length>=20?x:'#'+(t.yt||t.au||t.id))]=G[t.l+'|'+nz(t.n)+'|'+(x.length>=20?x:'#'+(t.yt||t.au||t.id))]||[]).push(t)}
+ const sc=t=>(t.done?1e6:0)+(t.pg||0)*10+(t.si||0)+(t.showTr?1:0)+(t.au?5:0)+(t.cues&&t.cues.length?3:0)+(t.trs?2:0)+(t.lqid?1:0),rm=new Set(),map={},now=Date.now();
+ for(const a of Object.values(G)){if(a.length<2)continue;a.sort((x,y)=>sc(y)-sc(x)||(x.id<y.id?-1:1));const keep=a[0],home=a.find(t=>t.lqid);
+  for(const o of a.slice(1)){for(const k of Object.keys(o)){if(k==='id'||k==='c'||k==='so'||k==='mt')continue;const v=keep[k];if(v==null||v===''||v===false||(Array.isArray(v)&&!v.length))keep[k]=o[k]}map[o.id]=keep.id;rm.add(o)}
+  if(home&&home!==keep){keep.c=home.c;if(home.so!=null)keep.so=home.so}keep.mt=now}
+ if(rm.size){D.texts=D.texts.filter(t=>!rm.has(t));D.gone=Array.isArray(D.gone)?D.gone:[];rm.forEach(t=>D.gone.push(t.id));
+  const re=id=>map[id]||id;if(D.last)D.last=re(D.last);if(Array.isArray(D.recent))D.recent=[...new Set(D.recent.map(re))];
+  for(const pl of Object.values(D.playlists||{}))if(pl&&Array.isArray(pl.ids))pl.ids=[...new Set(pl.ids.map(re))]}
+ window.__lqdd=(typeof DV!=='undefined'?DV:0)+'|'+D.texts.length;return rm.size};
+
 
 // ---- sesli ders oynatıcısı: YT.Player benzeri arayüz
 let LQA=null;
@@ -147,7 +162,7 @@ window.lqLevelsView=function(l,cs){const by=[[],[],[],[],[],[],[]];for(const c o
  const st=(()=>{let au=0,lq=0;for(const t of D.texts)if(t.l===l){if(t.au)au++;if(t.src==='lingq')lq++}return{au,lq}})();
  let h=`<div class="lq-lvhead"><div><b>Seviyelere göre kurslar</b><small>${st.lq} LingQ dersi · ${st.au} sesli</small></div><button type="button" onclick="go('lqimp')">LingQ'dan getir</button></div>`;
  if(!any)h+=`<div class="box">Henüz seviyesi belli kurs yok. <b>LingQ'dan getir</b> ile kurslar seviyeleriyle gelir; mevcut bir kursa kurs menüsünden (⋯ → Seviye ata) seviye verebilirsin.</div>`;
- for(let v=1;v<=6;v++){const g=by[v];if(!g.length)continue;h+=`<div class="sec"><h3><span class="lq-lvb lv${v}">${LQCEFR[v]}</span> ${LQLV[v]} <small>${g.length}</small></h3></div><div class="shelf">${g.map(c=>ccardHtml(c,l)).join('')}</div>`}
+ for(let v=1;v<=6;v++){const g=typeof sortedCourses==="function"?sortedCourses(by[v]):by[v];if(!g.length)continue;h+=`<div class="sec"><h3><span class="lq-lvb lv${v}">${LQCEFR[v]}</span> ${LQLV[v]} <small>${g.length}</small></h3></div><div class="shelf">${g.map(c=>ccardHtml(c,l)).join('')}</div>`}
  if(by[0].length)h+=`<details class="lq-nolv"><summary>Seviyesi belirsiz kurslar <small>${by[0].length}</small></summary><div class="lgrid">${by[0].map(c=>`<div class="lq-lvrow"><span>${H(c.n)}</span><select aria-label="Seviye" onchange="lqSetLevel('${c.id}',this.value)"><option value="0">Seviye seç</option>${LQLV.slice(1).map((n,i)=>`<option value="${i+1}">${n}</option>`).join('')}</select></div>`).join('')}</div></details>`;
  return h};
 window.lqSetLevel=(id,v)=>{const c=courseOf(id);if(!c)return;v=+v||0;if(v)c.lvl=v;else delete c.lvl;c.mt=Date.now();save();toast(v?`${c.n}: ${LQLV[v]}`:'Seviye kaldırıldı');if(tab==='lib'||tab==='course')draw()};

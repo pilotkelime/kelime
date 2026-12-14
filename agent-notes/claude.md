@@ -608,3 +608,9 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v403
 - Durum çubuğu/alt çubuk: sabit `<meta theme-color>` (#0b1f3a lacivert) yerine `lxSyncBars()` (index.html) seçili temanın/okuyucunun `--bg` değerini meta'ya ve html arka planına yazar (MutationObserver: data-theme/skin/accent, body class/data-reader-theme). `viewport-fit=cover` eklendi (safe-area padding'leri zaten var). Test: tests/bars-color.cjs. Manifest theme_color statik kalır (ilk açılış/splash).
+
+## v404
+- Aynı dersin kopyaları birleşir: `lqDedupeLessons()` (lingqlib.js; `dedupeLib` ve içe aktarma sonrası `ensureCourses` çağırır). Anahtar: dil + başlık + metin (boşluk normalize). İlerlemesi/sesi en çok olan ders kalır, eksik alanlar kopyadan tamamlanır, ders lqid'li kopyanın kursuna taşınır, boşalan eski kurs silinir, silinen id'ler `D.gone`'a, `D.last/recent/playlists` yeni id'ye çevrilir. Aynı ad + farklı metin birleşmez.
+- Kurs seviyesi: önce `c.lvl`, sonra kurs adındaki A1..C2/Beginner.., sonra ders seviyesi çoğunluğu (`courseLevel`).
+- Sıralama: "Akıllı sıra" seviye varsa önce seviye (A1→C2), seviyesizler sonda; yeni "Seviyeye göre" seçeneği; "Elle" sırada ord yoksa seviye+ad; Seviyeler görünümünde her grup sıralı.
+- Test: tests/lq-dedupe.cjs
