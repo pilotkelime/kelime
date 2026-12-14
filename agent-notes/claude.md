@@ -540,3 +540,6 @@ Okuyucuda (#syncbar) eşitleme uyarısı gizli (body.vlmode/rdpagemode). Sayfa s
 
 ## v388
 Anlam satırı seviye düğmeleri (.slv button.on.lN): 1 sarı → 2 sarı-yeşil → 3 limon yeşili → 4 yeşil → ✓ koyu yeşil (daha doygun).
+
+## v389
+Kindle tarzı kelime altı anlam: Okuma görünümü > Okuma > 'Kelime altı anlam' (Kapalı/Öğrendiklerim/Hepsi), readerPrefs.gloss; lxWordGloss(box,l) readPaged'de fit kontrolünden önce çalışır; sarı kelimeler kendi tr'sinin ilk anlamı, 'Hepsi'nde mavi kelimeler Google (lxGlossFill önbellek) ile. Sadece sayfa modunda.

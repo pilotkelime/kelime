@@ -2795,3 +2795,9 @@ body[data-reader-theme="night"] #v .vprog .vprog-count,body[data-reader-theme="o
 .slv button.on.l4{background:#6fc46a!important;color:#0d3318!important}
 .slv button.on.l5{background:#2f9e63!important;color:#fff!important}
 .slv button.on{box-shadow:0 1px 4px rgba(0,0,0,.18);opacity:1}
+
+/* v389: kelime altı anlam */
+#txt .w.hasgl{display:inline-block;position:relative;padding-bottom:.66em;line-height:1.12;vertical-align:top}
+#txt .w .wgl{position:absolute;left:50%;bottom:-.02em;transform:translateX(-50%);font-size:.4em;font-weight:700;font-style:normal;white-space:nowrap;color:var(--muted,#6b7280);letter-spacing:0;line-height:1;pointer-events:none;max-width:9em;overflow:hidden;text-overflow:ellipsis}
+#txt .w.s1 .wgl{color:#9a6a00}
+body[data-reader-theme="night"] #txt .w.s1 .wgl,body[data-reader-theme="ocean"] #txt .w.s1 .wgl{color:#f2c14e}
