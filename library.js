@@ -613,4 +613,5 @@ window.lxWordGloss=function(box,l,trOf){const m=(readerPrefs().gloss)||'off';if(
   let g='';if(w&&w.tr){const SL=senseList(w.tr);let i=0;if(SL.length>1&&trOf){try{const t=trOf(sp),c=senseOfCtx(SL,t,'');if(c!=null)i=c}catch(_){}}let tt='';try{tt=trOf?trOf(sp):''}catch(_){}g=short(pickPart(SL[i]||SL[0],tt,word))}
   if(!g&&m==='all'&&blue)g=short(lxGlossGet(l,word));
   if(g){sp.dataset.gl=g;sp.classList.add('hasgl')}
-  else if(m==='all'&&blue){sp.dataset.gl='';sp.classList.add('hasgl');lxGlossAsk(l,word).then(x=>{if(x&&sp.isConnected)sp.dataset.gl=short(x)}).catch(()=>{})}});};
+  else if(m==='all'&&blue){sp.dataset.gl='';sp.classList.add('hasgl');lxGlossAsk(l,word).then(x=>{if(x&&sp.isConnected)sp.dataset.gl=short(x)}).catch(()=>{})}});
+};

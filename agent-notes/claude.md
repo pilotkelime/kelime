@@ -546,3 +546,9 @@ Kindle tarzı kelime altı anlam: Okuma görünümü > Okuma > 'Kelime altı anl
 
 ## v390
 Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçiş ücreti' (kelime+anlam) gidiyordu → artık ::after + data-gl (textContent'e karışmaz). Anlam seçimi bağlama göre: cümle çevirisiyle senseOfCtx + pickPart (virgüllü parçalardan cümleye uyan). lxGlossAsk eklendi (async önbellek). Test tests/word-gloss.cjs.
+
+## v391
+- Öbek (entitled to) ile tek kelime (entitled) çakışması: öbek seviyesi kelimeden koyuysa öbek rengi kullanılır (markPhrases pw sınıfı, dataset.ow ile geri alınır).
+- Öbek alt çizgisi arka plan gradyanı ile kesintisiz (boşluk dahil), gloss'lu kelimede metin altında; öbek üyelerine hasgl eşitlenir.
+- Hata: .pl (çalma listesi kutusu) öbek sınıfıyla çakışıyordu (kenarlık/overflow:auto → baseline yukarı kayıyordu); #txt .w.pl sıfırlandı. gloss'lu kelime vertical-align:baseline.
+- Test: tests/phrase-underline.cjs

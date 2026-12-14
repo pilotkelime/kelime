@@ -1,0 +1,17 @@
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await(await b.newContext({serviceWorkers:'block',viewport:{width:400,height:850}})).newPage();let err=[];p.on('pageerror',e=>err.push(e.message));
+await p.route('**/translate.googleapis.com/**',r=>r.abort());await p.route('**/wiktionary.org/**',r=>r.abort());
+await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);
+await p.evaluate(()=>{D.lang='en';D.vtr=true;D.readerPrefs={gloss:'all'};
+ D.words['en:entitled']={w:'entitled',l:'en',s:1,lv:3,tr:'yetkili'};
+ D.words['en:entitled to']={w:'entitled to',l:'en',s:1,lv:1,tr:'hakkı olmak'};
+ D.words['en:lifelong']={w:'lifelong',l:'en',s:1,lv:2,tr:'ömür boyu'};
+ D.texts=[{id:'r1',l:'en',n:'T',t:'Victims of sexual crimes in the UK are automatically entitled to lifelong anonymity, to protect them.',trs:null}];cur=0;mode='read';tab='lesson';draw()});
+await p.waitForTimeout(900);
+const r=await p.evaluate(()=>{const W=[...document.querySelectorAll('#txt .w')];const by=t=>W.find(e=>e.textContent===t);
+ const base=e=>{const rg=document.createRange();rg.selectNodeContents(e.firstChild||e);const q=rg.getClientRects();return Math.round(q[0].bottom)};
+ const en=by('entitled'),to=by('to'),ll=by('lifelong'),au=by('automatically');
+ return{b:[au,en,to,ll].map(base),enC:en.className,toC:to.className,enBp:getComputedStyle(en).backgroundPosition,toBp:getComputedStyle(to).backgroundPosition,ov:getComputedStyle(en).overflow,bw:getComputedStyle(en).borderTopWidth,gl:to.classList.contains('hasgl'),txt:en.textContent+'|'+to.textContent}});
+console.log(JSON.stringify(r),err.join('|'));
+const ok=new Set(r.b).size===1&&/pw/.test(r.enC)&&/pw/.test(r.toC)&&/l1/.test(r.enC)&&r.enBp===r.toBp&&r.ov==='visible'&&r.bw==='0px'&&r.gl&&r.txt==='entitled|to'&&!err.length;
+console.log(ok?'PASS':'FAIL');await b.close();process.exit(ok?0:1)})();

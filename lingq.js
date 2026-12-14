@@ -131,7 +131,15 @@ function markPhrases(box,l){if(!box)return;const sp=wordSpans(box),idx={};
  for(const k in D.words){if(!k.startsWith(l+':'))continue;const ph=k.slice(l.length+1);if(!/\s/.test(ph)||D.words[k].s==3)continue;const parts=norm(ph).split(/\s+/);(idx[parts[0]]=idx[parts[0]]||[]).push([parts,k])}
  if(!Object.keys(idx).length)return;
  sp.forEach((s,i)=>{for(const[parts,k]of idx[norm(s.textContent)]||[]){let ok=true;for(let j=1;j<parts.length&&ok;j++){const t=sp[i+j];ok=!!t&&norm(t.textContent)===parts[j]&&gapOk(sp[i+j-1],t)}
-  if(ok){const w=D.words[k],cl=w.s==2?'pk':w.s==1?'pl':'pn';for(let j=0;j<parts.length;j++){const t=sp[i+j];if(t.dataset.ph&&+t.dataset.pn>=parts.length)continue;t.classList.remove('pk','pl','pn');t.classList.add('ph',cl);t.dataset.ph=k;t.dataset.pi=i;t.dataset.pn=parts.length}}}})}
+  if(ok){const w=D.words[k],cl=w.s==2?'pk':w.s==1?'pl':'pn',pv=w.s==1?((typeof lvW==='function'?lvW(w).lv:w.lv)||1):0;for(let j=0;j<parts.length;j++){const t=sp[i+j];if(t.dataset.ph&&+t.dataset.pn>=parts.length)continue;
+   // v391: önce kelimenin kendi sınıflarını geri koy (yeniden işaretlemede), sonra öbek daha koyuysa öbek rengini kullan
+   if(t.classList.contains('pw')&&t.dataset.ow!==undefined){t.classList.remove('s0','s1','s2','l1','l2','l3','l4','l5');t.dataset.ow.split(' ').filter(Boolean).forEach(c=>t.classList.add(c))}t.dataset.ow=[...t.classList].filter(c=>/^(s[0-3]|l[1-5])$/.test(c)).join(' ');
+   t.classList.remove('pk','pl','pn','phn','pw');t.classList.add('ph',cl);if(j<parts.length-1)t.classList.add('phn');t.dataset.ph=k;t.dataset.pi=i;t.dataset.pn=parts.length;
+   if(pv&&!t.classList.contains('sa')&&!t.classList.contains('s3')){const ow=t.dataset.ow,own=/\bs1\b/.test(ow)?(+((ow.match(/\bl(\d)\b/)||[])[1])||1):99;
+    if(own>=pv){t.classList.remove('s0','s1','s2','l1','l2','l3','l4','l5');t.classList.add('s1','l'+pv,'pw')}}}}}});
+ // v391: öbeğin kelimelerinden biri anlam satırı (hasgl) alıyorsa hepsi aynı kutu yüksekliğini alsın: alt çizgi aynı hizada ve kesintisiz
+ const grp={};box.querySelectorAll('.w.ph').forEach(x=>{if(x.dataset.ph==null)return;const g=x.dataset.ph+'@'+x.dataset.pi;(grp[g]=grp[g]||[]).push(x)});
+ Object.values(grp).forEach(a=>{if(a.some(x=>x.classList.contains('hasgl')))a.forEach(x=>{if(!x.classList.contains('hasgl')){x.dataset.gl='';x.classList.add('hasgl')}})})}
 function selText(sp,a,b){let t=sp[a].textContent;for(let i=a+1;i<=b;i++){const g=gapText(sp[i-1],sp[i])||' ';t+=(g.trim()?g:' ')+sp[i].textContent}return t}
 function cardAt(span,box,src,lang){window._tapAuto=!!(span&&span.classList&&(span.classList.contains('sa')||span.classList.contains('s3')));const sp=wordSpans(box),t=sp.indexOf(span);let a=t,b=t;
  // v355 (LingQ gibi): öbeğin içindeki kelimeye ilk dokunuş o kelimenin kendi anlamını açar; aynı kelimeye ikinci dokunuş öbeği açar
