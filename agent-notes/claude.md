@@ -543,3 +543,6 @@ Anlam satırı seviye düğmeleri (.slv button.on.lN): 1 sarı → 2 sarı-yeşi
 
 ## v389
 Kindle tarzı kelime altı anlam: Okuma görünümü > Okuma > 'Kelime altı anlam' (Kapalı/Öğrendiklerim/Hepsi), readerPrefs.gloss; lxWordGloss(box,l) readPaged'de fit kontrolünden önce çalışır; sarı kelimeler kendi tr'sinin ilk anlamı, 'Hepsi'nde mavi kelimeler Google (lxGlossFill önbellek) ile. Sadece sayfa modunda.
+
+## v390
+Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçiş ücreti' (kelime+anlam) gidiyordu → artık ::after + data-gl (textContent'e karışmaz). Anlam seçimi bağlama göre: cümle çevirisiyle senseOfCtx + pickPart (virgüllü parçalardan cümleye uyan). lxGlossAsk eklendi (async önbellek). Test tests/word-gloss.cjs.
