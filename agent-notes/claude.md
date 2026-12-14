@@ -516,3 +516,6 @@ Paragraf boşluğu: çift <br> yerine .rdpb (0.6em) hem render hem rdMeasure'da.
 
 ## v380
 lxCopy(): kelime kartı açılınca kelime panoya kopyalanır (sessiz); dış sözlük bağlantılarına data-c ile tıklamada kopyalama (DeepL için cümle) + toast. Test tests/copy-word.cjs.
+
+## v381
+Okuyucu (sayfa modu): kaynak+başlık kalın ve çok satırlı (kesilmez), üst boşluklar azaltıldı, menü gizliyken alt boşluk kaldırıldı ve sayfa numarası çubuğu ^ düğmesinin soluna alındı (pgnav margin-right 68px), #txt padding küçüldü.
