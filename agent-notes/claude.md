@@ -525,3 +525,6 @@ Kelime kartı (#sh:has(.lq .lqw)) tam ekran. Geri tuşu/hareketi: kart açılın
 
 ## v383
 Sayfa çubuğu: SVG ok (◀▶ glifi simetrik değildi), 48px düğmeler, menü açıkken #v padding 144px → çubuk metin ile menü arasında ortada. Alt menü tutamacı (vlgrab) metin dersinde yukarı çekince/dokununca rdMenu() (Okuma görünümü) açar. Yazı boyutu −/+ düğmeleri (rpSize, 14–36). Yeni yazı tipleri: El yazısı, Komik, Dar, İnce, Eğik, Geniş (sistem font yığınları; cihazda yoksa serif/sans'a düşer).
+
+## v384
+Alt menü tutamacı: ince çizgi yerine çıkıntılı sekme (104x27, yukarı ok), dokunma alanı büyütüldü; #v alt boşluk 166px (sayfa çubuğu sekmeye çarpmasın).

@@ -2768,6 +2768,10 @@ body[data-reader-font="ital"] #txt,body[data-reader-font="ital"] .vsent,body[dat
 body.rdpagemode .pgnav{height:52px;margin:8px 0 2px!important;align-items:center}
 .pgnav button{display:flex;align-items:center;justify-content:center;width:48px;height:48px}
 .pgnav button svg{display:block}
-body.rdpagemode:not(.vl-controls-collapsed) #v{padding-bottom:calc(144px + env(safe-area-inset-bottom))!important}
+body.rdpagemode:not(.vl-controls-collapsed) #v{padding-bottom:calc(166px + env(safe-area-inset-bottom))!important}
 body[data-reader-font="wide"] #txt,body[data-reader-font="wide"] .vsent,body[data-reader-font="wide"] .vpage,body[data-reader-font="wide"] .vls .vs{font-family:Verdana,"Noto Sans",sans-serif!important;letter-spacing:.035em}
 .rf-wide{font-family:Verdana,"Noto Sans",sans-serif;letter-spacing:.035em}
+/* v384: menü tutamacı — çıkıntılı sekme (ayraç): büyük dokunma alanı, yukarı çekilebilir ok */
+body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl .vlgrab i{position:absolute;left:50%;top:-25px;transform:translateX(-50%);width:104px;height:27px;border-radius:15px 15px 0 0;background:var(--bg,#f4f7fa);border:1px solid var(--line,#8884);border-bottom:0;box-shadow:0 -3px 8px rgba(0,0,0,.07);display:flex;align-items:center;justify-content:center}
+body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl .vlgrab i::after{content:'';width:11px;height:11px;margin-top:5px;border-left:3px solid color-mix(in srgb,var(--fg,#222) 55%,transparent);border-top:3px solid color-mix(in srgb,var(--fg,#222) 55%,transparent);transform:rotate(45deg);border-radius:2px}
+body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl .vlgrab::before{top:-34px;height:34px}
