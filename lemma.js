@@ -37,11 +37,11 @@ function dictScreen(v){const l=lang(),all=memo('dall'+l,()=>dictAll(l)),withImg=
  v.innerHTML=`<div class="phead dhead"><div class="dsearch"><input id="dq" type="search" placeholder="${l==='ru'?'Rusça':l==='de'?'Almanca':'İngilizce'} kelime veya Türkçe anlam ara…" value="${esc(dq)}" autocapitalize="off" autocomplete="off" spellcheck="false">${dq?'<button onclick="dq=\'\';draw()" title="Temizle">✕</button>':''}</div>
  <div class="dchips">${ch('lv','all','Tümü')}${ch('lv','1','1')}${ch('lv','2','2')}${ch('lv','3','3')}${ch('lv','4','4')}${ch('lv','k','✓ Bilinen')}${ch('lv','ign','🚫 Yok sayılan')}<i></i>${ch('img','img','🖼 Resimli')}${ch('img','no','📝 Resimsiz')}<i></i>${ch('src','anki','🃏 Anki')}${ch('src','lingq','🟡 LingQ')}<i></i>${ch('chk','mis','⚠️ Cümlesi eksik')}${ch('chk','upd','🕒 Son güncellenen')}${ch('chk','weak','🌗 Zayıf anlamı olan')}${ch('chk','sus','⏸ Askıdaki')}<i></i><button class="dch" onclick="dfSort()">↕ ${DSORT[f.sort]}</button></div>${f.lv==='ign'?`<div class="dchips">${igChips(l)}</div>`:''}
  <small class="sub" id="dcount"></small></div>
- <div id="dxtra"></div>
+ <div id="dnet"></div><div id="dxtra"></div>
  <div id="dtop"></div><div class="dlist" id="dlist"></div><div id="dmore"></div><div class="azbar" id="azbar">${(l==='ru'?'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЫЭЮЯ':'ABCDEFGHIJKLMNOPQRSTUVWXYZ').split('').map(c=>`<span data-c="${c}">${c}</span>`).join('')}</div><div class="azbub" id="azbub" hidden></div>`;azBind();
- v._all=all;v._withImg=withImg;dictList();
+ v._all=all;v._withImg=withImg;dictList();if((dq||'').trim().length>=2)setTimeout(dictNet,50);
  setTimeout(()=>{const h=document.getElementById('dxtra');if(!h||tab!=='dict')return;const nd=memo('dup',()=>dupGroups()).filter(([g])=>g.startsWith(l+':')).length;h.innerHTML=(nd?`<div class="row"><button onclick="dedupUI()">🧹 ${nd} yinelenen kelimeyi birleştir</button></div>`:'')+(l==='ru'?'':bridgePanel())},40);
- const inp=$('#dq');let t;inp.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{dq=inp.value;dictList()},200)}}
+ const inp=$('#dq');let t;inp.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{dq=inp.value;window._dnDir=null;dictList();clearTimeout(window._dnT);window._dnT=setTimeout(dictNet,500)},200)}}
 function dfSet(k,val){const f=dfo();f[k]=f[k]===val&&k!=='lv'?'all':val;save();draw()}
 function dfSort(){const f=dfo(),ks=Object.keys(DSORT);f.sort=ks[(ks.indexOf(f.sort)+1)%ks.length];save();draw()}
 function dictList(keep){const l=lang(),f=dfo(),q=norm(dq.trim());let all=f.lv==='ign'?memo('dign'+l,()=>Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s==3&&!w.of)):((document.querySelector('#dlist').parentNode._all)||dictAll(l));
@@ -190,3 +190,33 @@ function lxLevelPick(k,row){const w=D.words[k];if(!w)return;const old=document.g
  d.innerHTML=`<div class="lx-cbg"></div><div class="lx-lvbox" role="dialog" aria-label="Bilme düzeyi"><b>${esc(w.w)}</b><small>Bilme düzeyi</small><div class="lx-lvbtns">${lxLevelHtml(w)}</div><div class="lx-lvlab"><span>Yeni</span><span>Biliniyor</span><span>Yok say</span></div></div>`;
  document.body.appendChild(d);const close=()=>d.remove();d.querySelector('.lx-cbg').onclick=close;
  d.querySelectorAll('.lxl').forEach(b=>b.onclick=()=>{const n=+b.dataset.l;if(n===0)w.s=3;else{setLevel(w,n);if(w.of&&D.words[w.of])setLevel(D.words[w.of],n)}save();const v=w.s==3?{s:3}:lvW(w);const c=row&&row.querySelector('.lvc');if(c){c.className='lvc '+(v.s==2||v.s==3?'':'l'+(v.lv||1));c.innerHTML=v.s==2?lxIcon('check','solo'):v.s==3?lxIcon('ban','solo'):(v.lv||1)}toast(n===0?'Yok sayıldı':n===5?'Bilinen olarak işaretlendi':'Seviye '+n);close()})}
+
+// v378: Sözlük ekranında çevrimiçi arama paneli — Google Çeviri (türe göre alternatifler), ters arama (TR→EN/DE), Wiktionary, kendi kartın; sonuçlar önbelleklenir
+const DPOS={noun:'İsim',verb:'Fiil',adjective:'Sıfat',adverb:'Zarf',preposition:'Edat',pronoun:'Zamir',conjunction:'Bağlaç',interjection:'Ünlem',abbreviation:'Kısaltma',article:'Tanımlık',particle:'Parçacık',numeral:'Sayı',phrase:'Öbek',determiner:'Belirleyici'};
+const DLN={en:'🇬🇧 İngilizce',de:'🇩🇪 Almanca',ru:'🇷🇺 Rusça',tr:'🇹🇷 Türkçe'};
+function dnCache(k,v){try{const m=JSON.parse(localStorage.getItem('lx-dnet')||'{}');if(v===undefined){const e=m[k];return e&&e.v}m[k]={t:Date.now(),v};const ks=Object.keys(m);if(ks.length>400){ks.sort((a,b)=>m[a].t-m[b].t).slice(0,100).forEach(x=>delete m[x])}localStorage.setItem('lx-dnet',JSON.stringify(m))}catch(_){}}
+async function gtxFull(q,sl,tl){const key=sl+'|'+tl+'|'+q.toLowerCase(),c=dnCache(key);if(c)return c;
+ const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);try{const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&dt=bd&sl='+sl+'&tl='+tl+'&q='+encodeURIComponent(q),{signal:ac.signal});if(!r.ok)return null;const j=await r.json(),main=clean((j[0]||[]).map(x=>x&&x[0]).filter(Boolean).join(''));
+  const pos=(Array.isArray(j[1])?j[1]:[]).map(p=>({p:DPOS[String(p[0]).toLowerCase()]||p[0],t:(Array.isArray(p[2])?p[2]:[]).map(e=>({t:clean(e[0]),b:(Array.isArray(e[1])?e[1]:[]).map(clean).slice(0,3)})).filter(e=>e.t).slice(0,8)})).filter(p=>p.t.length).slice(0,5);
+  const v={main,pos};dnCache(key,v);return v}catch(e){return null}finally{clearTimeout(t)}}
+let _dnTok=0;
+function dnetDir(q,l){return window._dnDir||(/[çğıöşİÇĞÖŞÜ]/.test(q)?'rev':'fwd')}
+async function dictNet(){const host=document.getElementById('dnet');if(!host)return;const q=(dq||'').trim(),l=lang();if(q.length<2||q.length>60){host.innerHTML='';return}
+ const tok=++_dnTok;let dir=dnetDir(q,l);host.innerHTML=`<div class="dnet"><div class="dnh"><b>🌐 Çevrimiçi sözlük</b><span class="dnd"><button data-d="fwd" class="${dir=='fwd'?'on':''}">${DLN[l].replace(/^\S+\s/,'')} → Türkçe</button><button data-d="rev" class="${dir=='rev'?'on':''}">Türkçe → ${DLN[l].replace(/^\S+\s/,'')}</button></span></div><small class="sub">Aranıyor…</small></div>`;
+ const bind=()=>host.querySelectorAll('.dnd button').forEach(b=>b.onclick=()=>{window._dnDir=b.dataset.d;dictNet()});bind();
+ const key=wkey(l,q),own=D.words[key];let h='';
+ if(own&&own.w){h+=`<div class="dnown"><small class="sub">Kartın</small>${rowHtml(key,own)}</div>`}
+ let body='';
+ if(dir==='fwd'){const[g,wk]=await Promise.all([gtxFull(q,l,'tr'),wikt(q,l).catch(()=>null)]);if(tok!==_dnTok)return;
+  if(!window._dnDir&&g&&!g.pos.length&&g.main.toLowerCase()===q.toLowerCase()&&!wk&&!own){window._dnDir='rev';window._dnAuto=1;return dictNet()}
+  if(!g&&!wk)body='<small class="sub">Sonuç alınamadı (internet yok olabilir). Aşağıdaki sözlüklere bakabilirsin.</small>';
+  else{if(g&&g.main&&g.main.toLowerCase()!==q.toLowerCase())body+=`<div class="dnmain"><span>${esc(g.main)}</span><button class="dnsay" title="Dinle">🔊</button></div>`;
+   if(g)body+=g.pos.map(p=>`<div class="dnpos"><small>${esc(p.p)}</small><div class="chips">${p.t.map(e=>`<button class="chip" data-w="${esc(e.b[0]||'')}" title="${esc(e.b.join(', '))}">${esc(e.t)}${e.b.length?`<i>${esc(e.b.slice(0,2).join(', '))}</i>`:''}</button>`).join('')}</div></div>`).join('');
+   if(wk)body+=`<details class="dnwk"><summary>📖 Wiktionary tanımları</summary>${wk.e.map(x=>`<div class="defs"><small>${esc(POS[x.pos]||x.pos)}</small>${x.defs.map(d=>`<div class="dnd1">${esc(d)}</div>`).join('')}</div>`).join('')}</details>`}}
+ else{const tg=l=='ru'?['ru','en']:[l,l=='en'?'de':'en'];const rs=await Promise.all(tg.map(t=>gtxFull(q,'tr',t)));if(tok!==_dnTok)return;
+  body=tg.map((t,i)=>{const g=rs[i];if(!g)return'';const w=[g.main,...g.pos.flatMap(p=>p.t.map(e=>e.t))].filter(Boolean),u=[...new Set(w.map(x=>x.trim()))].slice(0,10);return u.length?`<div class="dnpos"><small>${DLN[t]}</small><div class="chips">${u.map(x=>`<button class="chip" data-w="${esc(x)}" data-l="${t}">${esc(x)}</button>`).join('')}</div></div>`:''}).join('')||'<small class="sub">Karşılık bulunamadı.</small>'}
+ host.innerHTML=`<div class="dnet"><div class="dnh"><b>🌐 Çevrimiçi sözlük</b><span class="dnd"><button data-d="fwd" class="${dir=='fwd'?'on':''}">${DLN[l].replace(/^\S+\s/,'')} → Türkçe</button><button data-d="rev" class="${dir=='rev'?'on':''}">Türkçe → ${DLN[l].replace(/^\S+\s/,'')}</button></span></div>${h}${body}<div class="dnact">${dir=='fwd'?`<button class="dnadd" id="dnopen">${own?'🃏 Kartı aç':'＋ Kartı aç ve listeye ekle'}</button>`:''}</div><div class="dict dnlinks">${dictLinks(q,q,l)}</div></div>`;bind();
+ const rw=host.querySelector('.dnown .drow');if(rw)dictBind([rw]);
+ const sy=host.querySelector('.dnsay');if(sy)sy.onclick=()=>speak(q,l);
+ const op=host.querySelector('#dnopen');if(op)op.onclick=()=>card(q,q,l);
+ host.querySelectorAll('.dnpos .chip').forEach(c=>c.onclick=()=>{if(dir==='rev'){const w=c.dataset.w;dq=w;window._dnDir='fwd';const i=$('#dq');if(i)i.value=w;dictList();dictNet()}else{try{navigator.clipboard.writeText(c.firstChild.textContent)}catch(_){}toast('Kopyalandı: '+c.firstChild.textContent)}})}

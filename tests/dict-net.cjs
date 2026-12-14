@@ -1,0 +1,17 @@
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const ctx=await b.newContext({serviceWorkers:'block',viewport:{width:400,height:850}});const p=await ctx.newPage();let err=[];p.on('pageerror',e=>err.push(e.message));
+await p.route('**/translate.googleapis.com/**',r=>{const u=new URL(r.request().url()),tl=u.searchParams.get('tl'),q=u.searchParams.get('q');
+ const out=tl==='tr'&&q==='kitap'?[[['kitap',q]]]:tl==='tr'?[[['kitap',q]],[['noun',['kitap','eser'],[['kitap',['book','volume'],null,0.5],['eser',['work'],null,0.2]]],['verb',['ayırtmak'],[['ayırtmak',['book'],null,0.1]]]]]:[[[tl==='de'?'Buch':'book',q]],[['noun',['x'],[[tl==='de'?'Buch':'book',['kitap'],null,1]]]]];
+ r.fulfill({json:out})});
+await p.route('**/en.wiktionary.org/**',r=>r.request().url().toLowerCase().includes('kitap')?r.fulfill({status:404,body:'{}'}):r.fulfill({json:{en:[{partOfSpeech:'Noun',definitions:[{definition:'A bound set of pages.'}]}]}}));
+await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);
+await p.evaluate(()=>{D.lang='en';tab='dict';draw()});await p.waitForSelector('#dq');
+await p.fill('#dq','book');await p.waitForSelector('#dnet .dnmain',{timeout:5000});
+const t1=await p.evaluate(()=>({main:document.querySelector('.dnmain').textContent,pos:document.querySelectorAll('.dnpos').length,open:!!document.querySelector('#dnopen'),links:document.querySelectorAll('.dnlinks a').length,wk:!!document.querySelector('.dnwk')}));
+console.log(JSON.stringify(t1));
+await p.screenshot({path:'/tmp/t/dn1.png'});
+await p.fill('#dq','kitap');await p.waitForTimeout(2500);console.log((await p.evaluate(()=>document.getElementById('dnet').innerText)).slice(0,300));await p.waitForSelector('#dnet .dnpos .chip[data-l]',{timeout:3000});
+const t2=await p.evaluate(()=>({sec:[...document.querySelectorAll('.dnpos small')].map(x=>x.textContent)}));console.log(JSON.stringify(t2));
+await p.click('#dnet .chip[data-l="de"]');await p.waitForTimeout(900);console.log('after tap q=',await p.inputValue('#dq'));
+await p.screenshot({path:'/tmp/t/dn2.png'});
+const ok=t1.main==='kitap'&&t1.pos>=2&&t1.open&&t1.links>=5&&t2.sec.length===2&&!err.length;console.log(err.join('|'));console.log(ok?'PASS':'FAIL');await b.close();process.exit(ok?0:1)})();

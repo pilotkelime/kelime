@@ -2718,3 +2718,18 @@ body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl .vlctl-right:has(.vl-mini-bt
 body.rdpagemode.vl-controls-collapsed .nxts,.nxts{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;box-shadow:none!important;background:transparent!important;display:flex;flex-direction:column;gap:3px;margin:18px 0 0;padding:12px 14px;border-radius:14px;border:1px dashed color-mix(in srgb,var(--fg,#222) 25%,transparent);min-height:0;max-height:none;opacity:.78;cursor:pointer}
 .lqtools .dict{grid-template-columns:repeat(3,1fr)}
 .lqtools .dict a.first{background:linear-gradient(135deg,rgba(66,133,244,.14),rgba(52,168,83,.14));border-color:rgba(66,133,244,.4)}
+
+/* v378: çevrimiçi sözlük paneli */
+.dnet{margin:10px 0 14px;padding:12px;border-radius:16px;background:var(--card,#fff);border:1px solid color-mix(in srgb,var(--fg,#222) 14%,transparent)}
+.dnh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.dnd{display:inline-flex;border-radius:10px;overflow:hidden;border:1px solid color-mix(in srgb,var(--fg,#222) 20%,transparent)}
+.dnd button{border:0;background:transparent;color:inherit;font-size:12px;padding:6px 10px;min-height:32px}
+.dnd button.on{background:var(--ac,#2f6fd6);color:var(--on-ac,#fff);font-weight:700}
+.dnmain{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;margin:4px 0 8px}.dnsay{border:0;background:transparent;font-size:18px}
+.dnpos{margin:8px 0}.dnpos>small{display:block;opacity:.65;font-weight:700;margin-bottom:4px}
+.dnpos .chip i{display:block;font-size:10px;opacity:.6;font-style:normal;font-weight:400}
+.dnwk{margin:8px 0}.dnwk summary{cursor:pointer;font-weight:600}.dnd1{font-size:13px;margin:3px 0;opacity:.85}
+.dnown{margin-bottom:8px}.dnact{margin:8px 0}.dnadd{width:100%;min-height:44px;border-radius:12px;border:0;background:var(--ac,#2f6fd6);color:var(--on-ac,#fff);font-weight:700}
+.dnlinks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.dnlinks a{min-height:42px;display:flex;align-items:center;justify-content:center;padding:6px 4px;border-radius:12px;text-align:center;font-size:13px;font-weight:600;border:1px solid color-mix(in srgb,var(--fg,#222) 18%,transparent);color:inherit;text-decoration:none}
+.dnlinks a.first{background:linear-gradient(135deg,rgba(66,133,244,.14),rgba(52,168,83,.14));border-color:rgba(66,133,244,.4)}

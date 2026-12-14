@@ -507,3 +507,6 @@ Playlist düğmesi Kütüphane üst çubuğunda temanın yanında (#plToggle, ya
 
 ## v377
 Sıradaki cümle artık sabit alt şerit değil: sayfa içeriğinin altındaki boşlukta (#nxts, box içinde, akışta); rdNextFit() sığmazsa (yazı puntosu/menü açık) gizler; body class değişince ve resize'da yeniden hesaplanır. dictLinks: Google Çeviri öne, EN: Tureng/Cambridge/Wiktionary/Forvo/DeepL; DE: Tureng/Duden/DWDS/Linguee/DeepL; RU: Yandex/Wiktionary/DeepL.
+
+## v378
+Sözlük sekmesi: arama kutusuna yazınca altında '🌐 Çevrimiçi sözlük' paneli (#dnet, lemma.js dictNet/gtxFull): Google Çeviri ana çeviri + türe göre alternatifler (geri çeviri ipuçlu), Wiktionary tanımları (details), kendi kartın (varsa), 'Kartı aç ve listeye ekle', dış sözlük bağlantıları. Ters arama: Türkçe karakter ya da çeviri kendisiyle aynıysa otomatik TR→EN/DE; yön düğmesi manuel. Sonuç yerel önbellekte (lx-dnet, 400 kayıt). Test tests/dict-net.cjs.
