@@ -2775,3 +2775,9 @@ body[data-reader-font="wide"] #txt,body[data-reader-font="wide"] .vsent,body[dat
 body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl .vlgrab i{position:absolute;left:50%;top:-25px;transform:translateX(-50%);width:104px;height:27px;border-radius:15px 15px 0 0;background:var(--bg,#f4f7fa);border:1px solid var(--line,#8884);border-bottom:0;box-shadow:0 -3px 8px rgba(0,0,0,.07);display:flex;align-items:center;justify-content:center}
 body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl .vlgrab i::after{content:'';width:11px;height:11px;margin-top:5px;border-left:3px solid color-mix(in srgb,var(--fg,#222) 55%,transparent);border-top:3px solid color-mix(in srgb,var(--fg,#222) 55%,transparent);transform:rotate(45deg);border-radius:2px}
 body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl .vlgrab::before{top:-34px;height:34px}
+/* v386: okuyucuda eşitleme çubuğu gizli; sayfa sayısı kaydırıcı düğmesinin üstünde (imleçle birlikte gider) */
+body.vlmode #syncbar,body.rdpagemode #syncbar{display:none!important}
+#v .vprog:has(.vprog-count)::after{display:none!important}
+#v .vprog .vprog-count,#v .vprog #vprog-count{left:clamp(36px,var(--p,0%),calc(100% - 36px))!important;right:auto!important;top:50%;transform:translate(-50%,-50%)!important;transition:left .3s;z-index:4;min-width:48px;width:auto;text-align:center;padding:3px 8px;border-radius:15px;font-size:13px!important;font-weight:800;background:#fff!important;color:#17332b!important;border:2.5px solid #30a46c;box-shadow:0 2px 8px #0003;line-height:1.1}
+#v .vprog.drag .vprog-count{transition:none;transform:translate(-50%,-50%) scale(1.12)!important}
+body[data-reader-theme="night"] #v .vprog .vprog-count,body[data-reader-theme="ocean"] #v .vprog .vprog-count{background:#1c293a!important;color:#eef1f6!important}

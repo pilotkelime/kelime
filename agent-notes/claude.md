@@ -531,3 +531,6 @@ Alt menü tutamacı: ince çizgi yerine çıkıntılı sekme (104x27, yukarı ok
 
 ## v385
 Kütüphane: lxContinueHtml(last,l) ortak fonksiyon; libBody home/playlist/feed/düzenleme dışında en üstte (aramanın üstünde) 'Kaldığın yerden devam et' kartı. Google Çeviri bağlantısı Android'de intent://...action.SEND (package com.google.android.apps.translate, TEXT=kelime, browser_fallback_url=web) — uygulama kelimeyi doğrudan alır; masaüstünde web URL. Test tests/lib-continue.cjs. (Telefonda doğrulanmadı.)
+
+## v386
+Okuyucuda (#syncbar) eşitleme uyarısı gizli (body.vlmode/rdpagemode). Sayfa sayısı (#vprog-count) kaydırıcı düğmesinin yerine geçti: pill, left:clamp(36px,var(--p),calc(100%-36px)), imleçle birlikte hareket eder; ::after yuvarlak düğme gizlendi.
