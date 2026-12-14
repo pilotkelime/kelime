@@ -196,7 +196,7 @@ function fixHy(t,l){return String(t||'').replace(/(?<![\p{L}'’-])(\p{L}{2,})-(
 function tokHtml(t,l){const parts=fixHy(t,l).split(/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*)/u);return parts.map((p,i)=>{if(i%2===0||!/\p{L}/u.test(p))return esc(p);let c=wcls(l+':'+p.toLowerCase()),a='';const dw=D.words[l+':'+p.toLowerCase()];if(c==='s0'&&!(dw&&dw.unign)&&autoIgn(p,parts,i,l)){c='s3 sa';a=' data-a="1"'}return`<span class="w ${c}"${a}>${esc(p)}</span>`}).join('')}
 
 // Open the existing editor at its level controls; retain per-sense grading handlers.
-function wordLevelCard(word,src,l){card(word,src||word,l);const sheet=document.querySelector('#sh .lq'),head=sheet&&sheet.querySelector('.lqh'),levels=sheet&&sheet.querySelector('.lvl'),senses=sheet&&sheet.querySelector('#ankim');if(!head||!levels)return;head.after(levels);if(senses&&senses.querySelector('.slv'))levels.after(senses);sheet.scrollTop=0;const host=document.querySelector('#sh');if(host)host.scrollTop=0;levels.querySelector('button.on,button')?.focus({preventScroll:true})}
+function wordLevelCard(word,src,l){card(word,src||word,l);const sheet=document.querySelector('#sh .lq'),head=sheet&&sheet.querySelector('.lqh'),levels=sheet&&sheet.querySelector('.lvl'),senses=sheet&&sheet.querySelector('#ankim');if(!head||!levels)return;sheet.scrollTop=0;const host=document.querySelector('#sh');if(host)host.scrollTop=0;levels.querySelector('button.on,button')?.focus({preventScroll:true})}
 
 
 // v332: Cümleye göre anlam. Kelimenin bu cümledeki anlamını yapay zekâya seçtirir; listede yoksa anlam listesine ekler.

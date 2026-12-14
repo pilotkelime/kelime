@@ -492,3 +492,6 @@ Coin halkası: köşe rozeti kaldırıldı, sayı halkanın içinde ortada (🪙
 
 ## v372
 İlerleme sayısı (6/18) çubuğun sağ ucunda rozetli, topuzun altında kalmaz; 'Okuma görünümü' başlığı sola hizalı; 'Diğer ders işlemleri' kart satırı.
+
+## v373
+wordLevelCard (cümle listesindeki seviye halkasından açılan kart) seviye düğmelerini ve anlam listesini en üste taşıyıp resimleri aşağı itiyordu; normal kartla aynı sıra: resimler üstte.
