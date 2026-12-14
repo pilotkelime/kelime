@@ -618,3 +618,9 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v408
 - Ekle → Dosya: `multiple` seçim. Birden fazla .json ders paketi `importMany` ile sırayla (Başlangıç → Orta → İleri, sonra ada göre) eklenir; ilerleme çubuğu "i/n · dosya", sonda özet (yeni/güncellenen/sesli ders), bozuk dosya raporlanır ama diğerlerini durdurmaz, .json olmayanlar atlanır (tek tek eklenir). Sürükle-bırak (weblesson.js) çoklu dosya verir. Test: tests/multi-import.cjs
+
+## v410
+- Bug: feed.js (lingqlib.js'ten sonra yüklenir) global `tsOf(d)` (tarih) tanımlıyordu ve lingqlib'in `tsOf`'unu eziyordu; LingQ paketlerindeki gerçek cümle zamanları kayboluyor, dersler metin uzunluğuna göre tahmini zaman (cueEst) alıyordu. lingqlib'deki ad `lqTsOf` oldu.
+- Yeniden içe aktarma onarır: `lqApply` derste cueEst varsa ve cueAl yoksa (elle/ses analizi/Whisper hizalaması yapılmamış) paketteki gerçek zamanlarla cue'ları değiştirir; çeviri, ilerleme (done/po) korunur. Yani Drive'daki lexora-lingq-*.json dosyaları Ekle → Dosya ile tekrar seçilince kopya oluşmadan zamanlar düzelir.
+- Test: tests/lingq-ts-clash.cjs (eski kodla başarısız, yenisiyle geçer).
+- Not: playlist.js/tts.js (ttsChunks, ttsStop), lemma.js/playlist.js (rowHtml), ankistats.js/audioalign.js (pct), dailylq/feed/lingq (card) aynı adlı fonksiyonlar taşıyor; IIFE içinde olabilirler, kontrol edilmedi.
