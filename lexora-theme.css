@@ -2851,3 +2851,16 @@ body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#txt,#vls,#
 body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#txt,#vls,#vpage,#vsent) .w.l2{background:rgba(255,196,60,.27);color:inherit}
 body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#txt,#vls,#vpage,#vsent) .w.l3{background:rgba(255,196,60,.14);color:inherit}
 body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#txt,#vls,#vpage,#vsent) .w.l4{background:none;border-bottom:2px dotted #f2c14e;color:inherit}
+
+/* v396: video lessons — our buttons on the LEFT edge, clear of YouTube's gear (top-right) and seek bar (bottom) */
+body:not(.vl-audio) .vlplayer .vside{right:auto;left:6px;top:50%;gap:4px}
+body:not(.vl-audio) .vlplayer .vside button{width:30px!important;height:30px!important}
+body:not(.vl-audio) .vlplayer .vside button svg{width:18px;height:18px}
+body:not(.vl-audio) .vlplayer .vcc{padding-left:44px;padding-right:12px}
+/* v396: thin colour-changing progress line, short word-follow underline */
+.vctl .vtl{height:2px!important}
+.vctl .vtl i{background:#1e6bff;transition:width .25s linear,background-color .4s}
+#vlpen{height:2px!important;border-radius:2px!important;box-shadow:none!important;background:linear-gradient(90deg,#1e6bff,#14b8c4 60%,#a855f7)!important;background-size:200% 100%;animation:vlpenc 1.6s linear infinite}
+@keyframes vlpenc{0%{background-position:0 0}100%{background-position:200% 0}}
+/* v396: gloss on -> uniform extra line height on every reader surface */
+body:not([data-gloss="off"])[data-gloss] :is(#txt,#vls .vs,#vpage .vps,#vsent .vt){line-height:calc(var(--reader-line,1.65) + .5)!important}

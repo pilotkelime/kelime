@@ -576,3 +576,8 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Kelime altı anlam hızlı düğme menü açmadan döner: kapalı/sarı/mavi/mavi+sarı (yeni 'blue' modu).
 - Anlam rengi currentColor; night/ocean temalarında vurgu renkleri koyu uyumlu.
 - Cümleyi düzenle penceresi (lxOpenEditor) + aynı hatayı derste toplu düzeltme; lxRerender; testler sentence-editor, typo-fix-gloss-pill.
+
+## v396
+- Video sesli ders: `.vside` düğmeleri sola (YouTube dişlisi sağ üstte, seek bar altta; çakışma yok), 30px. Ses-only derste değişmedi.
+- Alt çizgi `#vtl2` 2px, ilerlemeye göre renk (hsl 205→315). Kelime altı kalem `#vlpen` 2px, kısa (64–120px), renk akışlı.
+- Gloss açıkken tüm yüzeylerde satır aralığı +.5 (`body[data-gloss]`, applyReaderPrefs set eder). Test: tests/video-layout-gloss-spacing.cjs
