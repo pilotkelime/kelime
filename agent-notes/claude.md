@@ -519,3 +519,6 @@ lxCopy(): kelime kartı açılınca kelime panoya kopyalanır (sessiz); dış s�
 
 ## v381
 Okuyucu (sayfa modu): kaynak+başlık kalın ve çok satırlı (kesilmez), üst boşluklar azaltıldı, menü gizliyken alt boşluk kaldırıldı ve sayfa numarası çubuğu ^ düğmesinin soluna alındı (pgnav margin-right 68px), #txt padding küçüldü.
+
+## v382
+Kelime kartı (#sh:has(.lq .lqw)) tam ekran. Geri tuşu/hareketi: kart açılınca history marker (lxShOpen, lexoraSheet) itilir; popstate kartı window._cardClose ile kapatır (video dersinde oynatma devam eder); X ile kapanınca lxShDrop marker'ı geri alır; artık marker'lar otomatik atlanır. Test tests/card-back.cjs.

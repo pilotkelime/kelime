@@ -2749,3 +2749,6 @@ body.rdpagemode #v .vlhead{padding-top:2px!important;margin-bottom:0!important}
 body.rdpagemode #v #txt{padding:2px 4px 2px!important}
 body.rdpagemode.vl-controls-collapsed #v{padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}
 body.rdpagemode.vl-controls-collapsed .pgnav{margin:2px 68px 2px 0}
+
+/* v382: kelime kartı tam ekran */
+#sh:has(.lq .lqw){box-sizing:border-box;top:0;max-height:none!important;height:100dvh;max-width:none!important;width:100%;border-radius:0!important;padding-top:max(12px,env(safe-area-inset-top))!important;padding-bottom:calc(18px + env(safe-area-inset-bottom))!important;box-shadow:none;overflow-y:auto;overscroll-behavior:contain}
