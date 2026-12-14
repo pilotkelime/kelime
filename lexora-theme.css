@@ -2752,3 +2752,22 @@ body.rdpagemode.vl-controls-collapsed .pgnav{margin:2px 68px 2px 0}
 
 /* v382: kelime kartı tam ekran */
 #sh:has(.lq .lqw){box-sizing:border-box;top:0;max-height:none!important;height:100dvh;max-width:none!important;width:100%;border-radius:0!important;padding-top:max(12px,env(safe-area-inset-top))!important;padding-bottom:calc(18px + env(safe-area-inset-bottom))!important;box-shadow:none;overflow-y:auto;overscroll-behavior:contain}
+
+/* v383: yeni yazı tipleri, boyut +/−, sayfa çubuğu */
+body[data-reader-font="hand"] #txt,body[data-reader-font="hand"] .vsent,body[data-reader-font="hand"] .vpage,body[data-reader-font="hand"] .vls .vs{font-family:cursive,"Segoe Script","Brush Script MT"!important}
+.rf-hand{font-family:cursive,"Segoe Script","Brush Script MT"}
+body[data-reader-font="fun"] #txt,body[data-reader-font="fun"] .vsent,body[data-reader-font="fun"] .vpage,body[data-reader-font="fun"] .vls .vs{font-family:casual,"Comic Sans MS","Chalkboard SE",fantasy!important}
+.rf-fun{font-family:casual,"Comic Sans MS","Chalkboard SE",fantasy}
+body[data-reader-font="cond"] #txt,body[data-reader-font="cond"] .vsent,body[data-reader-font="cond"] .vpage,body[data-reader-font="cond"] .vls .vs{font-family:"sans-serif-condensed","Arial Narrow",sans-serif!important}
+.rf-cond{font-family:"sans-serif-condensed","Arial Narrow",sans-serif}
+body[data-reader-font="thin"] #txt,body[data-reader-font="thin"] .vsent,body[data-reader-font="thin"] .vpage,body[data-reader-font="thin"] .vls .vs{font-family:"sans-serif-light","Segoe UI Light",sans-serif!important}
+.rf-thin{font-family:"sans-serif-light","Segoe UI Light",sans-serif}
+body[data-reader-font="ital"] #txt,body[data-reader-font="ital"] .vsent,body[data-reader-font="ital"] .vpage,body[data-reader-font="ital"] .vls .vs{font-family:Georgia,"Times New Roman",serif!important;font-style:italic}
+.rf-ital{font-family:Georgia,"Times New Roman",serif;font-style:italic}
+.rpsize{display:flex;align-items:center;gap:10px;margin:6px 0 14px}.rpsize input{flex:1;min-width:0}.rpsize button{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:1px solid var(--line,#8884);background:var(--bg);color:inherit;font-size:26px;line-height:1;padding:0}
+body.rdpagemode .pgnav{height:52px;margin:8px 0 2px!important;align-items:center}
+.pgnav button{display:flex;align-items:center;justify-content:center;width:48px;height:48px}
+.pgnav button svg{display:block}
+body.rdpagemode:not(.vl-controls-collapsed) #v{padding-bottom:calc(144px + env(safe-area-inset-bottom))!important}
+body[data-reader-font="wide"] #txt,body[data-reader-font="wide"] .vsent,body[data-reader-font="wide"] .vpage,body[data-reader-font="wide"] .vls .vs{font-family:Verdana,"Noto Sans",sans-serif!important;letter-spacing:.035em}
+.rf-wide{font-family:Verdana,"Noto Sans",sans-serif;letter-spacing:.035em}

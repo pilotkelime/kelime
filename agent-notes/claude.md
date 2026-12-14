@@ -522,3 +522,6 @@ Okuyucu (sayfa modu): kaynak+başlık kalın ve çok satırlı (kesilmez), üst 
 
 ## v382
 Kelime kartı (#sh:has(.lq .lqw)) tam ekran. Geri tuşu/hareketi: kart açılınca history marker (lxShOpen, lexoraSheet) itilir; popstate kartı window._cardClose ile kapatır (video dersinde oynatma devam eder); X ile kapanınca lxShDrop marker'ı geri alır; artık marker'lar otomatik atlanır. Test tests/card-back.cjs.
+
+## v383
+Sayfa çubuğu: SVG ok (◀▶ glifi simetrik değildi), 48px düğmeler, menü açıkken #v padding 144px → çubuk metin ile menü arasında ortada. Alt menü tutamacı (vlgrab) metin dersinde yukarı çekince/dokununca rdMenu() (Okuma görünümü) açar. Yazı boyutu −/+ düğmeleri (rpSize, 14–36). Yeni yazı tipleri: El yazısı, Komik, Dar, İnce, Eğik, Geniş (sistem font yığınları; cihazda yoksa serif/sans'a düşer).
