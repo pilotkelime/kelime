@@ -501,3 +501,6 @@ Tekrar: yeni kart kuyruğu = önce Anki'den gelen yeni kartlar (sc.pos sırası)
 
 ## v375
 Ana sayfa üst çubuktan Playlist (kulaklık) düğmesi kaldırıldı; Kütüphane > Tümü görünümünün en üstüne Playlist kartı eklendi (home görünümündeki gibi).
+
+## v376
+Playlist düğmesi Kütüphane üst çubuğunda temanın yanında (#plToggle, yalnız tab=lib ve Playlist dışı görünümde); Tümü görünümündeki Playlist kartı kaldırıldı.
