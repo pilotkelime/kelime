@@ -498,3 +498,6 @@ wordLevelCard (cümle listesindeki seviye halkasından açılan kart) seviye dü
 
 ## v374
 Tekrar: yeni kart kuyruğu = önce Anki'den gelen yeni kartlar (sc.pos sırası), sonra Lexora'da eklenen kelimeler önem sırasıyla (Siklik etiketi, CEFR, YDS, LingQ seviyesi, görülme; 15 tek kelime + 5 öbek blokları). conf.newMinLv (varsayılan 2): seviye 1 yerel kelimeler kuyruğa girmez. Tekrar ekranında 'Sıra ve ilerleme' kutusu + 'Anki'den ilerlemeyi al' (mevcut apkg içe aktarma reps'i yüksek olan zamanlamayı birleştirir). Test tests/new-queue-importance.cjs.
+
+## v375
+Ana sayfa üst çubuktan Playlist (kulaklık) düğmesi kaldırıldı; Kütüphane > Tümü görünümünün en üstüne Playlist kartı eklendi (home görünümündeki gibi).
