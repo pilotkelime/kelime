@@ -9,7 +9,7 @@ await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>win
 const res=await p.evaluate(async([L,txt,w])=>{const out={};
  D.lang=L;D.vtr=true;D.readerPrefs={gloss:'learn',wordStyle:'flow',wordFollow:true};
  D.words[L+':'+w[0]]={w:w[0],l:L,s:2,lv:5,tr:'x'};          // known phrase
- D.words[L+':'+w[1]]={w:w[1],l:L,s:1,lv:4,tr:'tek anlam'};   // lv4 single sense -> no gloss
+ D.words[L+':'+w[1]]={w:w[1],l:L,s:1,lv:5,tr:'tek anlam'};   // lv5 first sense -> no gloss
  D.words[L+':'+w[2]]={w:w[2],l:L,s:1,lv:1,tr:'yeni'};       // lv1 -> gloss
  const cues=[{t:txt,a:0,e:6}];D.texts=[{id:'y1',l:L,n:'T',t:txt,au:'x',yt:'abcdefghijk',cues}];cur=0;tab='vlesson';mode='read';
  for(const m of['sent','scroll','page']){D.vlMode=m;draw();await new Promise(r=>setTimeout(r,500));out['pill_'+m]=!!document.querySelector('.lx-gl-pill');

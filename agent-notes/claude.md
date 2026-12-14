@@ -587,3 +587,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Kelime altı akan çizgi: ayrı #vlpen katmanı kaldırıldı (display:none); geçerli kelimede `.vl-flow` + `--wp` (kelime içi dolum) + `--wc` (renk). Tüm yüzeylerde aynı.
 - İlerleme çubuğu rozetle çakışmaz (#v .vprog margin). Gloss pill'i cümle modunda çeviri/Tekrar yanında (.vsb).
 - Testler: v397-fixes, pen-line yeniden yazıldı; phrase/parity fixture'ları lv güncellendi.
+
+## v398
+- Gloss kuralı (kullanıcı kararı): seviye 5 + bağlamdaki anlam ilk anlam ise yazma; seviye 5 değilse HER ZAMAN yaz; bilinen (s2/lv5) kelimenin başka (2.+) anlamı bağlamda seçilmişse onu yaz. (lxWordGloss: `known`, `lv>=5&&i===0`)
