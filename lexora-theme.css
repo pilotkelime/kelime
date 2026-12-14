@@ -2788,3 +2788,10 @@ body[data-reader-theme="night"] #v .vprog .vprog-count,body[data-reader-theme="o
 #v .vprog .vprog-count,#v .vprog #vprog-count{top:calc(50% + 17px)!important;transform:translateX(-50%)!important;min-width:0;padding:0 2px;border:0;box-shadow:none;background:transparent!important;font-size:12px!important;line-height:14px;font-weight:800;color:var(--ink,#222)!important;opacity:.85}
 #v .vprog.drag .vprog-count{transform:translateX(-50%) scale(1.15)!important}
 #v .vx{display:flex;align-items:center;justify-content:center}
+/* v388: anlam satırı seviye düğmeleri: sarıdan yeşile (1 sarı → 4 yeşil → ✓ koyu yeşil) */
+.slv button.on.l1{background:#ffc21a!important;color:#3b2a00!important}
+.slv button.on.l2{background:#e2d546!important;color:#2f3300!important}
+.slv button.on.l3{background:#b3d953!important;color:#1f3300!important}
+.slv button.on.l4{background:#6fc46a!important;color:#0d3318!important}
+.slv button.on.l5{background:#2f9e63!important;color:#fff!important}
+.slv button.on{box-shadow:0 1px 4px rgba(0,0,0,.18);opacity:1}

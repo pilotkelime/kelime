@@ -537,3 +537,6 @@ Okuyucuda (#syncbar) eşitleme uyarısı gizli (body.vlmode/rdpagemode). Sayfa s
 
 ## v387
 İlerleme imleci yine boş yuvarlak; sayfa sayısı (#vprog-count) noktanın altında, imleçle birlikte. Üst sol düğme artık Geri (ok+köşeli parantez ikonu, lessonBack → goHome('back') = history.back, video dersinde konum kaydedilir); gerçek Ana sayfa '⋯' ders menüsünün en üstünde. Test tests/lesson-back.cjs.
+
+## v388
+Anlam satırı seviye düğmeleri (.slv button.on.lN): 1 sarı → 2 sarı-yeşil → 3 limon yeşili → 4 yeşil → ✓ koyu yeşil (daha doygun).
