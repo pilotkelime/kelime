@@ -2884,3 +2884,6 @@ body:not(.vl-audio) .vlplayer .vside button{width:30px!important;height:30px!imp
 :root[data-theme="dark"] .hintb,body[data-reader-theme="night"] .hintb,body[data-reader-theme="ocean"] .hintb{color:#ffe7a3!important;background:color-mix(in srgb,#ffc21a 14%,transparent)!important}
 :root[data-theme="dark"] .sense .aen,body[data-reader-theme="night"] .sense .aen,body[data-reader-theme="ocean"] .sense .aen{opacity:1;filter:brightness(1.1)}
 :root[data-theme="dark"] .slv button:not(.on),body[data-reader-theme="night"] .slv button:not(.on),body[data-reader-theme="ocean"] .slv button:not(.on){opacity:1;border-color:currentColor;font-weight:700;background:color-mix(in srgb,currentColor 10%,transparent)}
+
+/* v401: tema değişirken geçişleri/animasyonları kapat (yüzlerce öğe aynı anda renk geçişi yapıp takılıyordu) */
+html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:none!important;animation:none!important}

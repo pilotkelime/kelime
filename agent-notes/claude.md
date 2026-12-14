@@ -597,3 +597,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 ## v400
 - Video derslerde `.vside` 2x2 blok, solda, player yüksekliğinin %27'sinde (YouTube başlık satırı ile alt kontrolleri arasındaki boşluk). Ses-only derste değişmedi.
 - Koyu temalarda (app dark, reader night/ocean) anlam renkleri `--m0..m4` açık tonlara çekildi; ipucu satırı ve seviye düğmeleri okunur. Test: tests/sense-contrast.cjs
+
+## v401
+- Tema değişiminde takılma: `lxThemeSwap()` (index.html) `html.theme-swap` sınıfıyla 350 ms transition/animation kapatır; applyTheme ve applyReaderPrefs (okuyucu teması değişince) çağırır. Ölçüm (4x CPU kısma): kare gecikmesi toplamı ~100–160 ms → 0–30 ms. Test: tests/theme-swap.cjs
