@@ -169,5 +169,5 @@ function webSave(){const p=webPending;if(!p)return;
 document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.closest('.lx-drop');if(d){e.preventDefault();d.classList.add('over')}});
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('.lx-drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('.lx-drop');if(!d)return;e.preventDefault();d.classList.remove('over');
- const inp=d.querySelector('input[type=file]'),f=e.dataTransfer&&e.dataTransfer.files[0];if(!inp||!f)return;
- const dt=new DataTransfer();dt.items.add(f);inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}))});
+ const inp=d.querySelector('input[type=file]'),fl=e.dataTransfer?[...e.dataTransfer.files]:[],f=fl[0];if(!inp||!f)return;
+ const dt=new DataTransfer();(inp.multiple?fl:[f]).forEach(x=>dt.items.add(x));inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}))});

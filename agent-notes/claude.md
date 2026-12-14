@@ -615,3 +615,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Kurs seviyesi: önce `c.lvl`, sonra kurs adındaki A1..C2/Beginner.., sonra ders seviyesi çoğunluğu (`courseLevel`).
 - Sıralama: "Akıllı sıra" seviye varsa önce seviye (A1→C2), seviyesizler sonda; yeni "Seviyeye göre" seçeneği; "Elle" sırada ord yoksa seviye+ad; Seviyeler görünümünde her grup sıralı.
 - Test: tests/lq-dedupe.cjs
+
+## v408
+- Ekle → Dosya: `multiple` seçim. Birden fazla .json ders paketi `importMany` ile sırayla (Başlangıç → Orta → İleri, sonra ada göre) eklenir; ilerleme çubuğu "i/n · dosya", sonda özet (yeni/güncellenen/sesli ders), bozuk dosya raporlanır ama diğerlerini durdurmaz, .json olmayanlar atlanır (tek tek eklenir). Sürükle-bırak (weblesson.js) çoklu dosya verir. Test: tests/multi-import.cjs

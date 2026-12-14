@@ -42,7 +42,17 @@ async function readDocx(file){const z=await JSZip.loadAsync(file),d=z.file('word
 async function readTxt(file){let s=await file.text();if(/\.srt$/i.test(file.name))s=s.replace(/\r/g,'').replace(/^\d+\n.*-->.*$/gm,'').replace(/<[^>]+>/g,'').replace(/\n{2,}/g,'\n').replace(/\n/g,' ');
  const title=file.name.replace(/\.\w+$/,'');return{title,lessons:splitLong(title,tidy(s))}}
 let pendingImport=null;
-async function importFile(el){const f=el.files[0],m=$('#im');if(!f)return;const prog=s=>m.textContent=s;prog('Okunuyor…');
+// birden fazla ders paketi (.json) tek seferde: Başlangıç → Orta → İleri sırasıyla eklenir; her paket kendi hatasından bağımsız
+async function importMany(fs,el){const js=fs.filter(f=>/\.json$/i.test(f.name)),skipped=fs.length-js.length,m=$('#im');
+ if(!js.length){if(m)m.textContent='Birden fazla dosya için .json ders paketlerini seç. PDF, EPUB, DOCX ve TXT dosyalarını tek tek ekle.';el.value='';return}
+ const rk=n=>/ba[sş]lang[ıi]c|beginner/i.test(n)?0:/orta|inter/i.test(n)?1:/ileri|adv/i.test(n)?2:3;js.sort((a,b)=>rk(a.name)-rk(b.name)||a.name.localeCompare(b.name,'tr',{numeric:true}));
+ const T={ok:0,nL:0,nU:0,nA:0,bad:[]};busyBox('📚 '+js.length+' ders paketi','Başlıyor…');
+ for(let i=0;i<js.length;i++){const f=js[i],t=document.getElementById('busyt');if(t)t.textContent=`${i+1}/${js.length} · ${f.name}`;busyPct(i/js.length);await new Promise(r=>setTimeout(r,60));
+  try{const P=JSON.parse(await f.text());if(P&&P.kind==='kelime-durum'){importStatus(P);T.ok++;continue}if(!P||P.kind!=='kelime-dersleri'||!Array.isArray(P.courses))throw new Error('ders paketi değil');
+   const r=importPackData(P);T.ok++;T.nL+=r.nL;T.nU+=r.nU;T.nA+=r.nA}catch(e){T.bad.push(f.name+' ('+(e.message||e)+')')}}
+ el.value='';try{libView='levels'}catch(e){}draw();
+ busyDone(T.bad.length===js.length?'❌ Yüklenemedi':'✅ '+T.ok+' paket yüklendi',`${T.nL} yeni ders eklendi${T.nU?`, ${T.nU} ders güncellendi`:''}${T.nA?` (${T.nA} sesli)`:''}. Aynı dersler tek ders olarak birleşti.${T.bad.length?`<br>⚠️ Yüklenemeyen: ${T.bad.map(esc).join(', ')}`:''}${skipped?`<br><small>${skipped} dosya .json olmadığı için atlandı; onları tek tek ekle.</small>`:''}`,T.bad.length===js.length)}
+async function importFile(el){if(el.files&&el.files.length>1)return importMany([...el.files],el);const f=el.files[0],m=$('#im');if(!f)return;const prog=s=>m.textContent=s;prog('Okunuyor…');
  try{const ext=(f.name.match(/\.(\w+)$/)||[])[1]||'';if(ext.toLowerCase()==='json'){await importPack(f,prog);el.value='';return}const r=ext.toLowerCase()==='pdf'?await readPdf(f,prog):ext.toLowerCase()==='epub'?await readEpub(f,prog):ext.toLowerCase()==='docx'?await readDocx(f):await readTxt(f);
   pendingImport=r;const words=r.lessons.reduce((a,x)=>a+wc(x.t),0);
   m.innerHTML=`<div class="box"><b>${esc(r.title)}</b><br>${r.lessons.length} ders · ${words.toLocaleString('tr')} kelime<ol class="ilist">${r.lessons.slice(0,8).map(x=>`<li>${esc(x.n)} <small>(${wc(x.t)} kelime)</small></li>`).join('')}${r.lessons.length>8?'<li>…</li>':''}</ol>
