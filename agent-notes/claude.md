@@ -483,3 +483,6 @@ HATA: bump-version.sh sed'i sw.js activate regex'ini (kelime-v\d+) 'kelime-v367\
 
 ## v369
 Ses/video dersi alt çubuğu: sağ grupta 6 düğme (kitap, AI, ⋯, ayar, mini, gizle) 5 sütuna sığmayıp sonuncusu alt satıra düşüyordu → .vlctl-right:has(.vl-mini-btn) 6 sütun.
+
+## v370
+Ders (video/ses) alt çubuk dişlisi artık tek panel: 'Okuma görünümü' (readerPrefsMenu, Tema sekmesi açılır). Eski 'Ders ayarları' içeriği (okuma modu, takip, cümle oynatma, video/altyazı/tam ekran/YouTube, metin okuyucuda aç) Okuma sekmesine taşındı (vlMenuGroups, window.rpVl). Kapat X .rp-close ile ortalı (lxIcon close).

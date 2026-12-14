@@ -2692,3 +2692,8 @@ body.rdpagemode.vl-controls-collapsed .nxts{display:flex;flex-direction:column;g
 
 /* v369: ses/video dersi alt çubuğunda 6 düğme tek satırda kalsın (⋯ eklenince sonuncusu alta düşüyordu) */
 body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl .vlctl-right:has(.vl-mini-btn){grid-template-columns:repeat(6,1fr)!important}
+
+/* v370: ders ayarları tek panel (Okuma görünümü); kapat düğmesi ortalı */
+#sh2 .reader-prefs .reader-prefs-head .rp-close{display:grid;place-items:center;width:44px;height:44px;min-width:44px;padding:0;line-height:1;border-radius:50%}
+#sh2 .reader-prefs .rp-close svg{width:22px;height:22px;display:block}
+.reader-prefs .rp-vl{display:flex;flex-direction:column;gap:14px;margin-bottom:14px}
