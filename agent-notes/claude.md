@@ -603,3 +603,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v402
 - Tek tema listesi: THEMES'e cream/mint/ocean eklendi (app skin'leri). Okuyucu teması artık yalnız `readerPrefs().sepTheme` açıksa ayrı; kapalıysa `body[data-reader-theme]='app'` (uygulama temasını izler). pickTheme (ana ekran) ve readerGlobalTheme sepTheme'i kapatır. Eski okuyucu teması seçmiş kullanıcıda sepTheme otomatik açık (migrasyon). Menü: "TEMA" (global) + "Okuyucu için ayrı tema" anahtarı + (açıksa) okuyucu temaları. Test: tests/theme-unify.cjs; lang-theme 9 tema sayar.
+
+## v403
+- Durum çubuğu/alt çubuk: sabit `<meta theme-color>` (#0b1f3a lacivert) yerine `lxSyncBars()` (index.html) seçili temanın/okuyucunun `--bg` değerini meta'ya ve html arka planına yazar (MutationObserver: data-theme/skin/accent, body class/data-reader-theme). `viewport-fit=cover` eklendi (safe-area padding'leri zaten var). Test: tests/bars-color.cjs. Manifest theme_color statik kalır (ilk açılış/splash).
