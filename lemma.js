@@ -45,7 +45,7 @@ function showUpd(){const f=dfo();Object.assign(f,{lv:'all',img:'all',src:'all',c
 function whenTxt(t){if(!t)return'';const d=new Date(t),n=new Date(),hm=d.toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===n.toDateString()?'bugün '+hm:d.toLocaleDateString('tr',d.getFullYear()===n.getFullYear()?{day:'2-digit',month:'2-digit'}:{day:'2-digit',month:'2-digit',year:'2-digit'})+' '+hm}
 function dictScreen(v){const l=lang(),all=memo('dall'+l,()=>dictAll(l)),withImg=memo('dimg'+l,()=>all.filter(([k,w])=>picGood(w)).length),f=dfo(),ch=(key,val,lab)=>`<button class="dch ${f[key]==val?'on':''}" onclick="dfSet('${key}','${val}')">${lab}</button>`;
  v.innerHTML=`<div class="phead dhead"><div class="dsearch"><input id="dq" type="search" placeholder="${l==='ru'?'Rusça':l==='de'?'Almanca':'İngilizce'} kelime veya Türkçe anlam ara…" value="${esc(dq)}" autocapitalize="off" autocomplete="off" spellcheck="false">${dq?'<button onclick="dq=\'\';draw()" title="Temizle">✕</button>':''}</div>
- <div class="dchips">${ch('lv','all','Tümü')}${ch('lv','1','1')}${ch('lv','2','2')}${ch('lv','3','3')}${ch('lv','4','4')}${ch('lv','k','✓ Bilinen')}${ch('lv','ign','🚫 Yok sayılan')}<i></i>${ch('img','img','🖼 Resimli')}${ch('img','no','📝 Resimsiz')}<i></i>${ch('src','anki','🃏 Anki')}${ch('src','lingq','🟡 LingQ')}<i></i>${ch('chk','mis','⚠️ Cümlesi eksik')}${ch('chk','upd','🕒 Son güncellenen')}${ch('chk','weak','🌗 Zayıf anlamı olan')}${ch('chk','sus','⏸ Askıdaki')}<i></i><button class="dch" onclick="dfSort()">↕ ${DSORT[f.sort]}</button></div>${f.lv==='ign'?`<div class="dchips">${igChips(l)}</div>`:''}
+ ${dfBar(f,l)}
  <small class="sub" id="dcount"></small></div>
  <div id="dnet"></div><div id="dxtra"></div>
  <div id="dtop"></div><div class="dlist" id="dlist"></div><div id="dmore"></div><div class="azbar" id="azbar">${(l==='ru'?'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЫЭЮЯ':'ABCDEFGHIJKLMNOPQRSTUVWXYZ').split('').map(c=>`<span data-c="${c}">${c}</span>`).join('')}</div><div class="azbub" id="azbub" hidden></div>`;azBind();
@@ -54,6 +54,28 @@ function dictScreen(v){const l=lang(),all=memo('dall'+l,()=>dictAll(l)),withImg=
  const inp=$('#dq');let t;inp.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{dq=inp.value;window._dnDir=null;dictList();clearTimeout(window._dnT);window._dnT=setTimeout(dictNet,500)},200)}}
 function dfSet(k,val){const f=dfo();f[k]=f[k]===val&&k!=='lv'?'all':val;save();draw()}
 function dfSort(){const f=dfo(),ks=Object.keys(DSORT);f.sort=ks[(ks.indexOf(f.sort)+1)%ks.length];save();draw()}
+// v406: Sözlük araç çubuğu — filtreler alttan açılan sayfada (Uygula/İptal), sıralama açılır menüde. Filtre ölçütleri (D.df: lv, img, src, chk, sort) aynen korunur.
+const DFK=['lv','img','src','chk'];
+const DFL={lv:{1:'1',2:'2',3:'3',4:'4',k:'✓ Bilinen',ign:'🚫 Yok sayılan'},img:{img:'🖼 Resimli',no:'📝 Resimsiz'},src:{anki:'🃏 Anki',lingq:'🟡 LingQ'},chk:{mis:'⚠️ Cümlesi eksik',upd:'🕒 Son güncellenen',weak:'🌗 Zayıf anlamı olan',sus:'⏸ Askıdaki'}};
+const DFT={lv:'SEVİYE',img:'RESİM',src:'KAYNAK',chk:'KONTROL'};
+const DF_ICO={f:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>',s:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 16l4 4 4-4M16 20V4M12 8l4-4 4 4"/></svg>',c:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'};
+const dfAct=f=>DFK.filter(k=>f[k]&&f[k]!=='all'&&DFL[k][f[k]]);
+const dsortName=k=>String(DSORT[k]||DSORT.pos).replace(/^[^\p{L}\p{N}]+/u,'');
+function dfBar(f,l){const act=dfAct(f);
+ return`<div class="dtool"><button type="button" class="dtb dtf" onclick="dfSheet()" aria-label="Filtreler">${DF_ICO.f}${act.length?`<i class="dtn">${act.length}</i>`:''}</button><button type="button" class="dtb dts" onclick="dfMenu(this)" aria-haspopup="menu">${DF_ICO.s}<span>${esc(dsortName(f.sort))}</span></button></div>${act.length?`<div class="dchips dact">${act.map(k=>`<button type="button" class="dch on" onclick="dfClear('${k}')">${DFL[k][f[k]]} ✕</button>`).join('')}</div>`:''}${f.lv==='ign'?`<div class="dchips">${igChips(l)}</div>`:''}`}
+function dfClose(){const d=document.getElementById('dfLayer');if(d)d.remove()}
+function dfMenu(btn){dfClose();const r=btn.getBoundingClientRect(),f=dfo(),d=document.createElement('div');d.id='dfLayer';
+ d.innerHTML=`<div class="dfx-bg dfx-clear"></div><div class="dfx-menu" role="menu" style="top:${Math.round(r.bottom+6)}px;left:${Math.max(8,Math.round(r.left))}px">${Object.keys(DSORT).map(k=>`<button type="button" role="menuitem" data-k="${k}" class="${f.sort===k?'on':''}"><span>${esc(dsortName(k))}</span>${f.sort===k?DF_ICO.c:''}</button>`).join('')}</div>`;
+ document.body.appendChild(d);d.querySelector('.dfx-bg').onclick=dfClose;d.querySelectorAll('.dfx-menu button').forEach(b=>b.onclick=()=>{f.sort=b.dataset.k;save();dfClose();draw()})}
+let dfDr=null;
+function dfSheet(){dfClose();const f=dfo();dfDr={};DFK.forEach(k=>dfDr[k]=f[k]||'all');const d=document.createElement('div');d.id='dfLayer';
+ d.innerHTML=`<div class="dfx-bg"></div><div class="dfx-sheet" role="dialog" aria-label="Filtreler"><div class="dfx-grip"></div><div class="dfx-hd"><b>${DF_ICO.f} Filtreler</b><button type="button" class="dfx-clr" onclick="dfdClear()">↺ Tümünü temizle</button></div><div class="dfx-body">${DFK.map(k=>`<div class="dfx-sec">${DFT[k]}</div><div class="dfx-chips">${(k==='lv'?[['all','Tümü']]:[]).concat(Object.entries(DFL[k])).map(([v,lab])=>`<button type="button" class="dch" data-k="${k}" data-v="${v}" onclick="dfdSet('${k}','${v}')">${lab}</button>`).join('')}</div>`).join('')}</div><div class="dfx-ft"><button type="button" class="dfx-b" onclick="dfClose()">İptal et</button><button type="button" class="dfx-b pri" onclick="dfdApply()">Uygula</button></div></div>`;
+ document.body.appendChild(d);d.querySelector('.dfx-bg').onclick=dfClose;dfdMark()}
+function dfdMark(){document.querySelectorAll('#dfLayer .dfx-chips .dch').forEach(b=>b.classList.toggle('on',dfDr[b.dataset.k]===b.dataset.v))}
+function dfdSet(k,v){dfDr[k]=dfDr[k]===v&&k!=='lv'?'all':v;dfdMark()}
+function dfdClear(){DFK.forEach(k=>dfDr[k]='all');dfdMark()}
+function dfdApply(){const f=dfo();DFK.forEach(k=>f[k]=dfDr[k]);save();dfClose();draw()}
+function dfClear(k){const f=dfo();f[k]='all';save();draw()}
 function dictList(keep){const l=lang(),f=dfo(),q=norm(dq.trim());let all=f.lv==='ign'?memo('dign'+l,()=>Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s==3&&!w.of)):((document.querySelector('#dlist').parentNode._all)||dictAll(l));
  const host=document.querySelector('#dlist').parentNode,lvOf=w0=>{const w=lvW(w0);return w.s==2?'k':String(Math.min(4,w.lv||1))};
  let res=all.filter(([k,w])=>dictMatch(w,f));

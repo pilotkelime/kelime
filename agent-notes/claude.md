@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v406 (claude): Dictionary toolbar: the inline chip row is gone; `dfBar()` shows a filter button (badge = active filter count) that opens a bottom sheet (`dfSheet`, draft state `dfDr`, Uygula / İptal et / Tümünü temizle) and a sort button that opens a dropdown (`dfMenu`, checkmark on current). Same criteria and same `D.df` fields (lv, img, src, chk, sort) — only the UI moved; active filters appear as removable chips (`.dact`, `dfClear`). `dfSort()` is no longer used by the UI. CSS appended to lexora-theme.css (`.dtool .dtb .dfx-*`). Tests: tests/dict-filter-sheet.cjs, tests/dict-freq-sort.cjs. No data migration.
 - v405 (claude): Dictionary sort '📊 Kullanım sıklığı' now uses real corpus frequency (python `wordfreq`, top 100k words per language as rank lists freq-en/de/ru.txt, lazy-fetched by `fqLoad(l)`, not in SW CORE; `fqRank(l,w)` = rank, phrases use rarest part, leading 'to'/German article stripped). Unknown words go last, ordered by the old Siklik tag (`fqOf`) then A–Z; rows show '📊 #rank'. Test: tests/dict-freq-sort.cjs. No data migration. Regenerate lists with wordfreq if ever needed.
 - v252 (claude): Eşleştir picture captions (.mcap) also shrink-to-fit, no mid-word breaks.
 - v251 (claude): Eşleştir: long words shrink to fit (`mFit`, `.mtx`, no mid-word breaks); 🇹🇷/🇬🇧 button in match header (`mLang()`) swaps meaning tiles to Turkish or English meaning mid-round (`q.pick`).

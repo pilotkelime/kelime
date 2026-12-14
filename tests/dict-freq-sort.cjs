@@ -14,7 +14,8 @@ await run('en',[['serendipity'],['apple'],['the'],['house'],['to run'],['zzqxv',
 assert.ok((await p.textContent('.drow')).includes('📊 #1'),'satırda sıra gösterilmeli');
 await run('de',[['Zeitgeist'],['der Tag'],['Haus'],['und']],['und','der Tag','Haus','Zeitgeist']);
 // düğme döngüsü: freq'ten sonra pos'a döner
-await p.click('button.dch[onclick="dfSort()"]');await p.waitForTimeout(200);
-assert.equal(await p.evaluate(()=>D.df.sort),'pos');
+assert.ok((await p.textContent('.dts')).includes('Kullanım sıklığı'),'sıralama düğmesi etiketi');
+await p.click('.dts');await p.click('.dfx-menu button[data-k="az"]');await p.waitForTimeout(300);
+assert.equal(await p.evaluate(()=>D.df.sort),'az');
 assert.deepEqual(errs.filter(e=>!/serviceWorker|sql|JSZip/i.test(e)),[]);
 console.log('dict-freq-sort OK');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
