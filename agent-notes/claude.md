@@ -495,3 +495,6 @@ Coin halkası: köşe rozeti kaldırıldı, sayı halkanın içinde ortada (🪙
 
 ## v373
 wordLevelCard (cümle listesindeki seviye halkasından açılan kart) seviye düğmelerini ve anlam listesini en üste taşıyıp resimleri aşağı itiyordu; normal kartla aynı sıra: resimler üstte.
+
+## v374
+Tekrar: yeni kart kuyruğu = önce Anki'den gelen yeni kartlar (sc.pos sırası), sonra Lexora'da eklenen kelimeler önem sırasıyla (Siklik etiketi, CEFR, YDS, LingQ seviyesi, görülme; 15 tek kelime + 5 öbek blokları). conf.newMinLv (varsayılan 2): seviye 1 yerel kelimeler kuyruğa girmez. Tekrar ekranında 'Sıra ve ilerleme' kutusu + 'Anki'den ilerlemeyi al' (mevcut apkg içe aktarma reps'i yüksek olan zamanlamayı birleştirir). Test tests/new-queue-importance.cjs.
