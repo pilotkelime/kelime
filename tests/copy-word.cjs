@@ -1,0 +1,11 @@
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const ctx=await b.newContext({serviceWorkers:'block',viewport:{width:400,height:850}});await ctx.grantPermissions(['clipboard-read','clipboard-write'],{origin:'http://localhost:8123'});const p=await ctx.newPage();let err=[];p.on('pageerror',e=>err.push(e.message));
+await p.route('**/translate.google*/**',r=>r.fulfill({body:'ok'}));await p.route('**/*tureng*/**',r=>r.fulfill({body:'ok'}));
+await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);
+await p.evaluate(()=>{D.lang='en';card('plethora','A plethora of options.','en')});await p.waitForSelector('#sh .dict a');
+const c1=await p.evaluate(()=>navigator.clipboard.readText());
+await p.evaluate(()=>navigator.clipboard.writeText('x'));
+await p.evaluate(()=>{document.querySelector('#sh .dict a').addEventListener('click',e=>e.preventDefault())});
+await p.click('#sh .dict a.first');await p.waitForTimeout(300);
+const c2=await p.evaluate(()=>navigator.clipboard.readText());
+console.log(c1,c2,err.join('|'));const ok=c1==='plethora'&&c2==='plethora'&&!err.length;console.log(ok?'PASS':'FAIL');await b.close();process.exit(ok?0:1)})();

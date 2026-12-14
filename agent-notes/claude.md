@@ -513,3 +513,6 @@ Sözlük sekmesi: arama kutusuna yazınca altında '🌐 Çevrimiçi sözlük' p
 
 ## v379
 Paragraf boşluğu: çift <br> yerine .rdpb (0.6em) hem render hem rdMeasure'da. Sıradaki cümle: etiket/kutu yok, normal .ss + .str.rdtr stilinde (opacity .5), sığmazsa rdNextFit gizler.
+
+## v380
+lxCopy(): kelime kartı açılınca kelime panoya kopyalanır (sessiz); dış sözlük bağlantılarına data-c ile tıklamada kopyalama (DeepL için cümle) + toast. Test tests/copy-word.cjs.

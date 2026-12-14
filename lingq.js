@@ -33,7 +33,7 @@ function dictLinks(word,sent,l){const W=encodeURIComponent(word),S=encodeURIComp
  const L=l=='de'?[G,['Tureng','https://tureng.com/tr/almanca-turkce/'+W],['Duden','https://www.duden.de/suchen/dudenonline/'+W],['DWDS','https://www.dwds.de/wb/'+W],['Linguee','https://www.linguee.com/german-english/search?query='+W],DL]
  :l=='ru'?[G,['Yandex','https://translate.yandex.com/?source_lang=ru&target_lang=tr&text='+W],['Wiktionary','https://ru.wiktionary.org/wiki/'+W],DL]
  :[G,['Tureng','https://tureng.com/tr/turkce-ingilizce/'+W],['Cambridge','https://dictionary.cambridge.org/dictionary/english/'+W],['Wiktionary','https://en.wiktionary.org/wiki/'+W],['Forvo','https://forvo.com/word/'+W+'/#en'],DL];
- return L.map(([n,u],i)=>`<a href="${u}" target="_blank" rel="noopener"${i==0?' class="first"':''}>${n}</a>`).join('')}
+ return L.map(([n,u],i)=>`<a href="${u}" target="_blank" rel="noopener" data-c="${esc(n==='DeepL'?String(sent||word).slice(0,400):word)}"${i==0?' class="first"':''}>${n}</a>`).join('')}
 function setNoteField(w,name,val){if(!w.note||!D.models||!D.models[w.note.mid])return;const i=D.models[w.note.mid].flds.indexOf(name);if(i>=0)w.note.f[i]=esc(val)}
 
 // Karşılaşılan yer (LingQ gibi): kelimeyi işaretlediğin cümle + ders + video saniyesi; ders silinse de cümle kelimede kalır
@@ -52,7 +52,9 @@ function seenHtml(w,base,word){const saved=[...(w.seen||[]),...((base&&base.seen
   <div class="seenm">${L?`<button class="seenplay" onclick="playFrom('${e.id}',${e.v!=null?e.v:'null'},${e.pg!=null?e.pg:'null'})">▷ Buradan oynat</button>`:'<small class="gone">ders silindi</small>'}<span class="seenic"><button type="button" aria-label="Kopyala" data-t="${esc(e.s)}" onclick="try{navigator.clipboard.writeText(this.dataset.t);toast('📋 Kopyalandı')}catch(_){}">${ico.copy}</button><button type="button" aria-label="Oku" data-t="${esc(e.s)}" data-l="${esc(lg)}" onclick="speak(this.dataset.t,this.dataset.l)">${ico.spk}</button></span></div></div>`}).join('')}</div></div>`}
 function playFrom(id,v,pg){const i=D.texts.findIndex(t=>t.id===id);if(i<0)return;const L=D.texts[i];$('#sh').innerHTML='';
  if(v!=null){L.vt=Math.max(0,v-0.5);if(tab==='vlesson'&&cur===i&&typeof yp!=='undefined'&&yp&&yp.seekTo){try{yp.seekTo(L.vt,true);yp.playVideo()}catch(_){}return}save();openL(i)}else{if(pg!=null)L.pg=pg;save();openL(i,true)}}
-function card(word,src,lang,ext){const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k=wkey(l,word),sent=sentenceOf(x.t,word),ctx=encCtx(sent||src,src,word);
+function lxCopy(t,quiet){t=String(t||'').trim();if(!t)return;try{navigator.clipboard.writeText(t).then(()=>{if(!quiet)toast('📋 Kopyalandı: '+(t.length>30?t.slice(0,28)+'…':t))}).catch(()=>{})}catch(_){}}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-c]');if(a)lxCopy(a.dataset.c)},true);
+function card(word,src,lang,ext){lxCopy(word,1);const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k=wkey(l,word),sent=sentenceOf(x.t,word),ctx=encCtx(sent||src,src,word);
  const w={...(D.words[k]||{w:word,s:0,int:0})};if(!w.ex&&sent)w.ex=sent;
  const lk=(!ext||!ext.one)&&!/\s/.test(word)?findLemma(l,word):null,base=lk&&lk!==k?D.words[lk]:null,vb=base||w;if(base&&!w.tr){w.tr=base.tr;w.en=base.en}
  if(ctx&&(w.s==1||w.s==2)){w.seen=[ctx,...(w.seen||[]).filter(e=>!(e.id===ctx.id&&e.s===ctx.s))].slice(0,6);if(D.words[k])D.words[k].seen=w.seen}
