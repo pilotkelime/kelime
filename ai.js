@@ -185,7 +185,9 @@ function cModelSave(){const c=aiCfg();c.cmodel=$('#cam').value;aiSave(c);$('#cim
 // Ücretsiz köprü: kelimeleri Claude/Gemini sohbetinde (abonelikle) hazırlatıp JSON'u yapıştırma
 const prepared=w=>!!(w.hint||(w.note&&w.note.f&&w.note.f.join('').includes('class="hint"'))||(w.note&&/⭐/.test(w.note.f.join(''))));
 const prepAllOn=()=>D.prepAll!==false,needsMeaning=w=>!w.tr||!(w.ex||w.note);
-function pendingWords(l){return Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s==1&&!w.of&&(w.misq||!prepared(w))&&!w.noprep&&(w.ptry||0)<2&&(prepAllOn()||w.prep||!w.tr||!(w.ex||w.note)))}
+function pendingWords(l){const p=Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s==1&&!w.of&&(w.misq||!prepared(w))&&!w.noprep&&(w.ptry||0)<2&&(prepAllOn()||w.prep||!w.tr||!(w.ex||w.note)));
+ // v408: kelimeler gerçek derlem sıklığına göre (en sık önce) sıralanır; sıklık dosyası yüklenmediyse sıra değişmez
+ if(typeof fqReady==='function'&&fqReady(l)){const r=new Map(p.map(e=>[e[0],fqRank(l,e[1])||1e9]));p.sort((x,y)=>r.get(x[0])-r.get(y[0]))}return p}
 function batchPrompt(list,l){const one=cardPrompt('WORD','SENTENCE',l).split('Return ONLY a JSON object:')[0].replace(/Target: "WORD" as used in this sentence: "SENTENCE"\./,'Targets: each item below (word + the sentence it was seen in).');
  return one+`Return ONLY a JSON array (no other text). Each element: {"word":"<the target exactly as given>","lemma":"","forms":"","pos":"","cefr":"","yds":true,"freq":3,"category":"","senses":[{"tr":"","en":"","sentence":"","sentence_tr":"","image_prompt":""}],"hint":""}
 ITEMS:
@@ -202,13 +204,13 @@ function promptFor(list,l){const need=list.filter(([k,w])=>needsMeaning(w)),rest
  if(!need.length)return tagsPrompt(list,l);if(!rest.length)return batchPrompt(need,l);
  // Karışık parti: anlamı eksik olanlar tam kart, anlamı olanlar yalnız etiket — TEK JSON dizisinde
  return batchPrompt(need,l)+'\n\n=== PART 2: the SAME JSON array must ALSO contain one extra element for each item below (their Turkish meaning is already known). Do not write a second array. ===\n'+tagsPrompt(rest,l).replace('Return ONLY a JSON array (no other text, no markdown). Each element:','For the items below, each extra element:')}
-function bridgePanel(){const l=lang(),p=memo('pend'+l+(prepAllOn()?1:0),()=>pendingWords(l)),n=Math.min(bsz(),p.length);
+function bridgePanel(){const l=lang();if(typeof fqReady==='function'&&!fqReady(l))fqLoad(l).then(()=>{DV++;if(typeof draw==='function')draw()});const p=memo('pend'+l+(prepAllOn()?1:0),()=>pendingWords(l)),n=Math.min(bsz(),p.length);
  return`<details class="box bp"><summary><span class="bpi">✨</span><span class="bpt"><b>Claude ile hazırla</b><small>${p.length?(prepAllOn()?(()=>{const m=p.filter(([k,w])=>!w.tr||!(w.ex||w.note)).length;return (m?m+' anlamsız + ':'')+(p.length-m)+' kelimede 💡 ipucu/⭐ eksik (anlamı var)'})():p.length+' kelimenin anlamı eksik'):'Bekleyen kelime yok'}</small></span>${p.length?`<span class="bpc">${p.length}</span>`:''}</summary>
  <div class="bpb">
  <button class="bpgo" id="bpauto" style="width:100%;margin-bottom:8px" onclick="bridgeAuto()" ${p.length?'':'disabled'}>⚡ Otomatik hazırla (${p.length})</button><small class="bph">Kopyalamadan, tek tıkla. ⚙️ Ayarlar'daki API anahtarını kullanır (Claude: Haiku ile çok ucuz). Ekranı açık tut; ⏹ ile durdurabilirsin.</small>
  <ol class="bsteps"><li><b>Kopyala</b></li><li><b>Claude'a yapıştır</b> ve gönder</li><li>Cevabın <b>tamamını kopyala</b></li><li>Aşağı yapıştır → <b>Uygula</b></li></ol>
  ${p.length?`<details class="plist"><summary>📋 Bekleyen kelimeler <span>${p.length}</span></summary><div class="pl">${p.slice(0,300).map(([k,w],i)=>`<div class="plr${i<bsz()?' nx':''}" data-k="${esc(k)}"><span class="pln">${i+1}</span><b>${esc(w.w)}</b><small>${esc(cleanM(w.tr)||cleanM(w.en)||'anlam yok')}</small><button class="plx" title="Listeden çıkar">✕</button></div>`).join('')}${p.length>300?`<small style="padding:8px 10px;display:block">+${p.length-300} kelime daha</small>`:''}</div><small class="bph">Dokun → kart açılır · ✕ → listeden çıkar (kelime silinmez) · yeşil numaralar sıradaki partide</small></details>`:''}
- <div class="bprow"><select class="bpsz" onchange="D.bsz=+this.value;save();draw()" title="Bir partide kaç kelime">${[20,40,60,80,100,150].map(x=>`<option value="${x}" ${x==bsz()?'selected':''}>${x}'lik parti</option>`).join('')}</select><button class="bpgo" onclick="bridgeCopy()" ${p.length?'':'disabled'}>📋 ${n} kelimeyi kopyala</button></div>
+ <div class="bprow"><select class="bpsz" onchange="D.bsz=+this.value;save();draw()" title="Bir partide kaç kelime">${[20,40,60,80,100,150,250,500].map(x=>`<option value="${x}" ${x==bsz()?'selected':''}>${x}'lik parti</option>`).join('')}</select><button class="bpgo" onclick="bridgeCopy()" ${p.length?'':'disabled'}>📋 ${n} kelimeyi kopyala</button></div>
  ${bsz()>60?'<small class="bph">⚠️ 60 üstünde Claude cevabı bölebilir; "devam" yazıp kalanı da ekleyerek yapıştır.</small>':''}
  <textarea id="bjson" class="bpta" rows="3" placeholder="Claude'un cevabını buraya yapıştır…"></textarea>
  <button class="bpok" onclick="bridgeApply()">📥 Uygula</button><div id="bmsg"></div>
