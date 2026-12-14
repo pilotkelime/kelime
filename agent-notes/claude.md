@@ -557,3 +557,11 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Sesli/videolu dersler (cues+au/yt, ör. Almanca) vlesson görünümünde açılıyor; v389-v391 özellikleri sadece readPaged'deydi. Artık kaydırma/sayfa/cümle modlarında da kelime altı anlam (vlGloss, scroll için IntersectionObserver), öbek çizgisi (cümle modunda markPhrases), CSS :is(#txt,#vls,#vpage,#vsent).
 - İlerleme çizgisi: vlSmooth ile cümle içi kesirle akıcı (k+frac)/n; vlProgress başlangıç k/n.
 - lxPhUnify ayrı fonksiyon. Test: tests/vlesson-gloss.cjs
+
+## v393
+- ORTAK KATMAN: lxDecorate/lxDecorateLazy (library.js) tüm okuma yüzeyleri; lxGlossRefresh; kurallar agent-notes/okuma-kurallari.md.
+- Sınıf adları ad alanlı: öbek pk/pl/pn -> ph-k/ph-l/ph-b (.pl çalma listesi ile çakışıyordu).
+- gapText Range tabanlı: sesli derste öbek çizgisi hiç çalışmıyordu (düzeldi).
+- Yazım hatası yakalama: lxTypoSuggest (en: bitişik iki sözcük), kartta bant + 'Metinde düzelt', lxFixText (x.t + cues).
+- Hızlı kelime altı anlam düğmesi (lxGlossPill/lxGlossCycle): çeviri düğmesinin yanında; sınıf lx-gl-pill (lx-tr-pill DEĞİL: testler ve toggle sayar).
+- Testler: surface-parity, typo-fix-gloss-pill, run-all.sh, known-failing.txt (ağ gerektiren 8 eski kırık).

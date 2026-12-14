@@ -13,5 +13,5 @@ const r=await p.evaluate(()=>{const W=[...document.querySelectorAll('#txt .w')];
  const en=by('entitled'),to=by('to'),ll=by('lifelong'),au=by('automatically');
  return{b:[au,en,to,ll].map(base),enC:en.className,toC:to.className,enBp:getComputedStyle(en).backgroundPosition,toBp:getComputedStyle(to).backgroundPosition,ov:getComputedStyle(en).overflow,bw:getComputedStyle(en).borderTopWidth,gl:to.classList.contains('hasgl'),txt:en.textContent+'|'+to.textContent}});
 console.log(JSON.stringify(r),err.join('|'));
-const ok=new Set(r.b).size===1&&/pw/.test(r.enC)&&/pw/.test(r.toC)&&/l1/.test(r.enC)&&r.enBp===r.toBp&&r.ov==='visible'&&r.bw==='0px'&&r.gl&&r.txt==='entitled|to'&&!err.length;
+const ok=new Set(r.b).size===1&&/ph-w/.test(r.enC)&&/ph-w/.test(r.toC)&&/l1/.test(r.enC)&&r.enBp===r.toBp&&r.ov==='visible'&&r.bw==='0px'&&r.gl&&r.txt==='entitled|to'&&!err.length;
 console.log(ok?'PASS':'FAIL');await b.close();process.exit(ok?0:1)})();

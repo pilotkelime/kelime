@@ -1,0 +1,22 @@
+# Okuma yüzeyleri: değişiklik kuralları (v393'ten beri)
+
+Kullanıcı kuralı: **Her düzeltme/özellik TÜM okuma yüzeylerinde ve TÜM dillerde (en/de/ru) çalışmalı.** Tek yüzeye yazılan özellik eksik sayılır.
+
+## Yüzeyler
+Düz okuma (`tab==='lesson'`): `readPaged` (sayfa), `readPage` (kaydırma), `sentMode` (cümle).
+Sesli/videolu ders (`tab==='vlesson'`, cues + au/yt): kaydırma `#vls`, sayfa `#vpage`, cümle `#vsent`.
+Ek yüzeyler: kelime kartı (`card()` lingq.js), sözlük (lemma.js).
+
+## Kurallar
+1. Metne **süs** (öbek, kelime altı anlam, yeni bir vurgu) eklemek için SADECE `lxDecorate(box,l,trOf)` / `lxDecorateLazy(box,rowSel,l,trOf)` (library.js) içine yazılır. Yüzeylerde ayrı ayrı `markPhrases`/`lxWordGloss` çağrılmaz.
+2. Süs, kelimenin `textContent`'ini ASLA değiştirmez (kart kelimesi bozulur). Ek metin `data-*` + `::after` ile çizilir.
+3. CSS seçicileri `:is(#txt,#vls,#vpage,#vsent) .w…` ile yazılır; yalnız `#txt` yazılmaz.
+4. Sınıf adları ad alanlıdır: öbek `ph`, `ph-k/l/b/x/w`; genel kısa adlar (`pl`, `pn`, `pk`) kullanılmaz — index.html'de aynı adlı genel stiller vardır (çalma listesi `.pl`) ve çakışır.
+5. Ayar değişince yeniden çizim `lxGlossRefresh()` gibi TEK işlevden geçer.
+6. Dile özel kod yok: sınama üç dille (`en`, `de`, `ru`) yapılır.
+
+## Test
+- `bash tests/run-all.sh` : hepsi; YENİ kırık varsa hata verir. `bash tests/run-all.sh gloss` : desenle.
+- `tests/surface-parity.cjs` : yüzey x dil eşlik testi. Yeni süs eklenince önce buraya denetimini ekle.
+- Bilinen eski kırıklar `tests/known-failing.txt` içinde; düzelince sil.
+- Her push öncesi: `bash tools/bump-version.sh`, `node tests/version-sync.cjs`, `bash tests/run-all.sh`.
