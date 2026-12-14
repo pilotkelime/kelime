@@ -244,7 +244,7 @@ body:has(.lx-dash) #brandbar,body.reviewing #brandbar,body.editing #brandbar,bod
 <nav class="row" id="nav" aria-label="Ana menü"></nav><div id="v"><div class="box" style="text-align:center;margin-top:30vh">⏳ Kelime deposu yükleniyor…</div></div><div id="sh"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
-<script>const APPV=386;const THEME_KEY='lexora-theme',ACCENT_KEY='lexora-accent',THEME_FORCE={oled:'dark',forest:'dark',paper:'light'};function applyTheme(){const x=localStorage.getItem(THEME_KEY),a=localStorage.getItem(ACCENT_KEY),r=document.documentElement,mode=THEME_FORCE[x]||(x==='light'||x==='dark'?x:'');if(mode)r.dataset.theme=mode;else delete r.dataset.theme;if(THEME_FORCE[x])r.dataset.skin=x;else delete r.dataset.skin;if(a)r.dataset.accent=a;else delete r.dataset.accent;const g=document.getElementById('themeGlyph');if(g)g.textContent=mode==='light'?'☀':mode==='dark'?'☾':'◐'}function cycleTheme(){const x=localStorage.getItem(THEME_KEY)||'system',n=x==='system'?'dark':x==='dark'?'light':'system';if(n==='system')localStorage.removeItem(THEME_KEY);else localStorage.setItem(THEME_KEY,n);applyTheme()}applyTheme()</script>
+<script>const APPV=387;const THEME_KEY='lexora-theme',ACCENT_KEY='lexora-accent',THEME_FORCE={oled:'dark',forest:'dark',paper:'light'};function applyTheme(){const x=localStorage.getItem(THEME_KEY),a=localStorage.getItem(ACCENT_KEY),r=document.documentElement,mode=THEME_FORCE[x]||(x==='light'||x==='dark'?x:'');if(mode)r.dataset.theme=mode;else delete r.dataset.theme;if(THEME_FORCE[x])r.dataset.skin=x;else delete r.dataset.skin;if(a)r.dataset.accent=a;else delete r.dataset.accent;const g=document.getElementById('themeGlyph');if(g)g.textContent=mode==='light'?'☀':mode==='dark'?'☾':'◐'}function cycleTheme(){const x=localStorage.getItem(THEME_KEY)||'system',n=x==='system'?'dark':x==='dark'?'light':'system';if(n==='system')localStorage.removeItem(THEME_KEY);else localStorage.setItem(THEME_KEY,n);applyTheme()}applyTheme()</script>
 <script src="icons.js"></script><script src="anki.js"></script>
 <script src="lingq.js"></script>
 <script src="backup.js"></script><script src="sync.js"></script><script src="drive-picker.js"></script>
@@ -321,12 +321,13 @@ function drawNavigation() {
 }
 function goCourses(){goHome();libSet('courses')}
 function go(t){const parent=navParent[tab],isBack=t===parent||(t==='lib'&&['course','lesson','vlesson','stats','settings'].includes(tab));if(isBack&&lxRouteDepth>0&&history.state&&history.state.lexoraRoute){history.back();return}rv=null;document.body.classList.remove('reviewing');q=null;if(t=='rev')q=null;tab=t;flip=false;draw()}
-function goHome(){
- if(tab==='vlesson'){
+function goHome(how){
+ const fromV=tab==='vlesson';if(fromV){
   const x=D.texts[cur];if(x){try{const time=yp&&yp.getCurrentTime?yp.getCurrentTime():x.vt||0;if(Number.isFinite(time)){x.vt=time;vlCarry={lessonId:x.id||String(cur),time,playing:false}}}catch(_){}save()}
   vlStop(true);
  }
  rv=null;q=null;flip=false;document.body.classList.remove('reviewing');
+ if(how==='back'&&history.state&&history.state.lexoraDepth>0){try{rdStop()}catch(_){}history.back();return}
  tab='lib';libView='home';draw();scrollTo(0,0);
 }
 function openChatGPT(){const w=window.open('https://chatgpt.com/','_blank');if(w)w.opener=null;else location.href='https://chatgpt.com/'}

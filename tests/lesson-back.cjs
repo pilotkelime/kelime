@@ -1,0 +1,13 @@
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await(await b.newContext({serviceWorkers:'block',viewport:{width:400,height:850},deviceScaleFactor:2})).newPage();let err=[];p.on('pageerror',e=>err.push(e.message));
+await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);
+await p.evaluate(()=>{D.lang='en';D.courses=[{id:'c1',n:'Kurs',l:'en'}];D.texts=[{id:'r1',l:'en',c:'c1',n:'Ders',pg:2,t:Array.from({length:120},(_,i)=>'This is sentence number '+(i+1)+' of the lesson.').join(' ')}];tab='lib';libView='courses';draw()});await p.waitForTimeout(500);
+await p.evaluate(()=>openL(0));await p.waitForTimeout(900);
+await p.screenshot({path:'/tmp/t/lb.png',clip:{x:0,y:0,width:400,height:170}});
+const pos=await p.evaluate(()=>{const d=document.querySelector('.vprog'),t=document.querySelector('.vprog-count'),a=getComputedStyle(d,'::after');return{dot:a.display,cnt:t.textContent,top:Math.round(t.getBoundingClientRect().top-d.getBoundingClientRect().top),h:Math.round(d.getBoundingClientRect().height)}});
+await p.click('.vx');await p.waitForTimeout(700);
+const after=await p.evaluate(()=>({tab,libView}));
+await p.evaluate(()=>openL(0));await p.waitForTimeout(700);
+await p.evaluate(()=>lessonMenu(0));const home=await p.evaluate(()=>[...document.querySelectorAll('#sh2 .msh button')].some(b=>b.textContent.includes('Ana sayfa')));
+console.log(JSON.stringify({pos,after,home}),err.join('|'));
+const ok=pos.dot==='block'&&after.tab==='lib'&&home&&!err.length;console.log(ok?'PASS':'FAIL');await b.close();process.exit(ok?0:1)})();

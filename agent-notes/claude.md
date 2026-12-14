@@ -534,3 +534,6 @@ Kütüphane: lxContinueHtml(last,l) ortak fonksiyon; libBody home/playlist/feed/
 
 ## v386
 Okuyucuda (#syncbar) eşitleme uyarısı gizli (body.vlmode/rdpagemode). Sayfa sayısı (#vprog-count) kaydırıcı düğmesinin yerine geçti: pill, left:clamp(36px,var(--p),calc(100%-36px)), imleçle birlikte hareket eder; ::after yuvarlak düğme gizlendi.
+
+## v387
+İlerleme imleci yine boş yuvarlak; sayfa sayısı (#vprog-count) noktanın altında, imleçle birlikte. Üst sol düğme artık Geri (ok+köşeli parantez ikonu, lessonBack → goHome('back') = history.back, video dersinde konum kaydedilir); gerçek Ana sayfa '⋯' ders menüsünün en üstünde. Test tests/lesson-back.cjs.

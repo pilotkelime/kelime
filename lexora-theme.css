@@ -2781,3 +2781,10 @@ body.vlmode #syncbar,body.rdpagemode #syncbar{display:none!important}
 #v .vprog .vprog-count,#v .vprog #vprog-count{left:clamp(36px,var(--p,0%),calc(100% - 36px))!important;right:auto!important;top:50%;transform:translate(-50%,-50%)!important;transition:left .3s;z-index:4;min-width:48px;width:auto;text-align:center;padding:3px 8px;border-radius:15px;font-size:13px!important;font-weight:800;background:#fff!important;color:#17332b!important;border:2.5px solid #30a46c;box-shadow:0 2px 8px #0003;line-height:1.1}
 #v .vprog.drag .vprog-count{transition:none;transform:translate(-50%,-50%) scale(1.12)!important}
 body[data-reader-theme="night"] #v .vprog .vprog-count,body[data-reader-theme="ocean"] #v .vprog .vprog-count{background:#1c293a!important;color:#eef1f6!important}
+
+/* v387: ilerleme düğmesi yine yuvarlak nokta; sayfa sayısı noktanın ALTINDA (imleçle gider); geri düğmesi */
+#v .vprog:has(.vprog-count){height:52px}
+#v .vprog:has(.vprog-count)::after{display:block!important}
+#v .vprog .vprog-count,#v .vprog #vprog-count{top:calc(50% + 17px)!important;transform:translateX(-50%)!important;min-width:0;padding:0 2px;border:0;box-shadow:none;background:transparent!important;font-size:12px!important;line-height:14px;font-weight:800;color:var(--ink,#222)!important;opacity:.85}
+#v .vprog.drag .vprog-count{transform:translateX(-50%) scale(1.15)!important}
+#v .vx{display:flex;align-items:center;justify-content:center}
