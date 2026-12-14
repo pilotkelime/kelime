@@ -590,3 +590,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v398
 - Gloss kuralı (kullanıcı kararı): seviye 5 + bağlamdaki anlam ilk anlam ise yazma; seviye 5 değilse HER ZAMAN yaz; bilinen (s2/lv5) kelimenin başka (2.+) anlamı bağlamda seçilmişse onu yaz. (lxWordGloss: `known`, `lv>=5&&i===0`)
+
+## v399
+- Anlam başına seviye (`w.sl[i]`, kart "anlam seviyesi" ile ayarlanır) okuma yüzeylerine bağlandı: `lxSenseLv(w,i)`; bağlamdaki anlam seviyesi 5 ise gloss yazılmaz, 5 altıysa o seviyenin rengi+anlamı gösterilir (`lxSenseColor`, lxDecorate içinde). Test: tests/sense-level.cjs
