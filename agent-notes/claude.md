@@ -552,3 +552,8 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Öbek alt çizgisi arka plan gradyanı ile kesintisiz (boşluk dahil), gloss'lu kelimede metin altında; öbek üyelerine hasgl eşitlenir.
 - Hata: .pl (çalma listesi kutusu) öbek sınıfıyla çakışıyordu (kenarlık/overflow:auto → baseline yukarı kayıyordu); #txt .w.pl sıfırlandı. gloss'lu kelime vertical-align:baseline.
 - Test: tests/phrase-underline.cjs
+
+## v392
+- Sesli/videolu dersler (cues+au/yt, ör. Almanca) vlesson görünümünde açılıyor; v389-v391 özellikleri sadece readPaged'deydi. Artık kaydırma/sayfa/cümle modlarında da kelime altı anlam (vlGloss, scroll için IntersectionObserver), öbek çizgisi (cümle modunda markPhrases), CSS :is(#txt,#vls,#vpage,#vsent).
+- İlerleme çizgisi: vlSmooth ile cümle içi kesirle akıcı (k+frac)/n; vlProgress başlangıç k/n.
+- lxPhUnify ayrı fonksiyon. Test: tests/vlesson-gloss.cjs

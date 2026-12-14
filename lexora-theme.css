@@ -2797,19 +2797,19 @@ body[data-reader-theme="night"] #v .vprog .vprog-count,body[data-reader-theme="o
 .slv button.on{box-shadow:0 1px 4px rgba(0,0,0,.18);opacity:1}
 
 /* v389/v390: kelime altı anlam (::after ile; kelime metnine karışmaz) */
-#txt .w.hasgl{display:inline-block;position:relative;padding-bottom:.66em;line-height:1.12;vertical-align:top}
-#txt .w.hasgl::after{content:attr(data-gl);position:absolute;left:50%;bottom:-.02em;transform:translateX(-50%);font-size:.4em;font-weight:700;font-style:normal;white-space:nowrap;color:var(--muted,#6b7280);letter-spacing:0;line-height:1;pointer-events:none;max-width:9em;overflow:hidden;text-overflow:ellipsis}
-#txt .w.s1.hasgl::after{color:#9a6a00}
-body[data-reader-theme="night"] #txt .w.s1.hasgl::after,body[data-reader-theme="ocean"] #txt .w.s1.hasgl::after{color:#f2c14e}
+:is(#txt,#vls,#vpage,#vsent) .w.hasgl{display:inline-block;position:relative;padding-bottom:.66em;line-height:1.12;vertical-align:top}
+:is(#txt,#vls,#vpage,#vsent) .w.hasgl::after{content:attr(data-gl);position:absolute;left:50%;bottom:-.02em;transform:translateX(-50%);font-size:.4em;font-weight:700;font-style:normal;white-space:nowrap;color:var(--muted,#6b7280);letter-spacing:0;line-height:1;pointer-events:none;max-width:9em;overflow:hidden;text-overflow:ellipsis}
+:is(#txt,#vls,#vpage,#vsent) .w.s1.hasgl::after{color:#9a6a00}
+body[data-reader-theme="night"] :is(#txt,#vls,#vpage,#vsent) .w.s1.hasgl::after,body[data-reader-theme="ocean"] :is(#txt,#vls,#vpage,#vsent) .w.s1.hasgl::after{color:#f2c14e}
 
 /* v391: öbek altı çizgisi kesintisiz (boşluğun altından da geçer); gloss'lu kelime satır hizasında kalır */
-#txt .w.ph{text-decoration:none;--phc:#e0a800;background-image:linear-gradient(var(--phc),var(--phc));background-repeat:no-repeat;background-position:0 100%;background-size:100% 3px}
-#txt .w.ph.pn{--phc:#3b82f6}
-#txt .w.ph.pk{--phc:#30a46c}
-#txt .w.ph.phn{padding-right:.28em;margin-right:-.28em}
-#txt .w.hasgl{vertical-align:baseline}
+:is(#txt,#vls,#vpage,#vsent) .w.ph{text-decoration:none;--phc:#e0a800;background-image:linear-gradient(var(--phc),var(--phc));background-repeat:no-repeat;background-position:0 100%;background-size:100% 3px}
+:is(#txt,#vls,#vpage,#vsent) .w.ph.pn{--phc:#3b82f6}
+:is(#txt,#vls,#vpage,#vsent) .w.ph.pk{--phc:#30a46c}
+:is(#txt,#vls,#vpage,#vsent) .w.ph.phn{padding-right:.28em;margin-right:-.28em}
+:is(#txt,#vls,#vpage,#vsent) .w.hasgl{vertical-align:baseline}
 /* '.pl' (çalma listesi) sınıfı öbek sınıfıyla çakışıyordu: kutu/kaydırma/kenarlık geliyor, kelime satırdan yukarı çıkıyordu */
-#txt .w.pl{max-height:none;overflow:visible;border:0;margin-top:0;border-radius:4px}
+:is(#txt,#vls,#vpage,#vsent) .w.pl{max-height:none;overflow:visible;border:0;margin-top:0;border-radius:4px}
 /* öbek çizgisi, altı anlamlı kelimede de metnin hemen altında (anlam satırının üstünde) kalsın: öbeğin tüm kelimelerinde aynı yükseklik */
-#txt .w.ph.hasgl{background-position:0 calc(100% - .66em)}
-#txt .w.ph.phn.hasgl::after{left:calc(50% - .14em)}
+:is(#txt,#vls,#vpage,#vsent) .w.ph.hasgl{background-position:0 calc(100% - .66em)}
+:is(#txt,#vls,#vpage,#vsent) .w.ph.phn.hasgl::after{left:calc(50% - .14em)}

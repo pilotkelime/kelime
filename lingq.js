@@ -137,8 +137,8 @@ function markPhrases(box,l){if(!box)return;const sp=wordSpans(box),idx={};
    t.classList.remove('pk','pl','pn','phn','pw');t.classList.add('ph',cl);if(j<parts.length-1)t.classList.add('phn');t.dataset.ph=k;t.dataset.pi=i;t.dataset.pn=parts.length;
    if(pv&&!t.classList.contains('sa')&&!t.classList.contains('s3')){const ow=t.dataset.ow,own=/\bs1\b/.test(ow)?(+((ow.match(/\bl(\d)\b/)||[])[1])||1):99;
     if(own>=pv){t.classList.remove('s0','s1','s2','l1','l2','l3','l4','l5');t.classList.add('s1','l'+pv,'pw')}}}}}});
- // v391: öbeğin kelimelerinden biri anlam satırı (hasgl) alıyorsa hepsi aynı kutu yüksekliğini alsın: alt çizgi aynı hizada ve kesintisiz
- const grp={};box.querySelectorAll('.w.ph').forEach(x=>{if(x.dataset.ph==null)return;const g=x.dataset.ph+'@'+x.dataset.pi;(grp[g]=grp[g]||[]).push(x)});
+ lxPhUnify(box)}
+function lxPhUnify(box){if(!box)return; const grp={};box.querySelectorAll('.w.ph').forEach(x=>{if(x.dataset.ph==null)return;const g=x.dataset.ph+'@'+x.dataset.pi;(grp[g]=grp[g]||[]).push(x)});
  Object.values(grp).forEach(a=>{if(a.some(x=>x.classList.contains('hasgl')))a.forEach(x=>{if(!x.classList.contains('hasgl')){x.dataset.gl='';x.classList.add('hasgl')}})})}
 function selText(sp,a,b){let t=sp[a].textContent;for(let i=a+1;i<=b;i++){const g=gapText(sp[i-1],sp[i])||' ';t+=(g.trim()?g:' ')+sp[i].textContent}return t}
 function cardAt(span,box,src,lang){window._tapAuto=!!(span&&span.classList&&(span.classList.contains('sa')||span.classList.contains('s3')));const sp=wordSpans(box),t=sp.indexOf(span);let a=t,b=t;
