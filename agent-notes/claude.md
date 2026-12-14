@@ -489,3 +489,6 @@ Ders (video/ses) alt çubuk dişlisi artık tek panel: 'Okuma görünümü' (rea
 
 ## v371
 Coin halkası: köşe rozeti kaldırıldı, sayı halkanın içinde ortada (🪙 küçük + sayı alt alta).
+
+## v372
+İlerleme sayısı (6/18) çubuğun sağ ucunda rozetli, topuzun altında kalmaz; 'Okuma görünümü' başlığı sola hizalı; 'Diğer ders işlemleri' kart satırı.

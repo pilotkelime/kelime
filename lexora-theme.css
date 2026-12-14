@@ -2702,3 +2702,14 @@ body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl .vlctl-right:has(.vl-mini-bt
 .vcoin.vring .vr-in{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1}
 .vcoin.vring .vr-in i{font-style:normal;font-size:15px;line-height:1}
 .vcoin.vring .vr-in b{position:static!important;min-width:0!important;height:auto!important;padding:0!important;background:none!important;color:inherit!important;font-size:16px;font-weight:800;line-height:1.05;display:block!important;border-radius:0}
+
+/* v372: ilerleme sayısı sağda okunaklı, panel başlığı sola hizalı, "Diğer ders işlemleri" satırı */
+#v .vprog-count,#v #vprog-count{left:auto!important;right:8px;transform:translateY(-50%)!important;z-index:3;font-size:13px!important;font-weight:800;padding:2px 9px;border-radius:12px;background:color-mix(in srgb,var(--bg,#fff) 88%,transparent);text-shadow:none!important;color:var(--ink,#222)!important;line-height:1.2}
+.reader-prefs-head>div{align-items:flex-start!important;text-align:left!important}
+.reader-prefs-head small,.reader-prefs-head b{text-align:left!important;margin:0!important;padding:0!important}
+.reader-more{margin:14px 0 6px;border:1px solid var(--lx-hairline,rgba(127,127,127,.28));border-radius:16px;background:var(--lx-card,rgba(127,127,127,.06));padding:0 14px}
+.reader-more>summary{min-height:50px;display:flex;align-items:center;font-weight:700;font-size:15px;list-style:none;cursor:pointer;margin:0;padding:0}
+.reader-more>summary::-webkit-details-marker{display:none}
+.reader-more>summary::after{content:'⌄';margin-left:auto;font-size:20px;opacity:.55;transition:transform .2s}
+.reader-more[open]>summary::after{transform:rotate(180deg)}
+.reader-more[open]{padding-bottom:12px}
