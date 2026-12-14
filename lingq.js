@@ -64,17 +64,40 @@ let _lexN=-1,_lex=null;function lxLex(l){const n=Object.keys(D.words).length;if(
 function lxTypoSuggest(word,l){if(l!=='en'||!word||word.length<4||/[^a-z]/i.test(word))return '';const w=word.toLowerCase(),lex=lxLex(l);if(lex.has(w)||TYPO_OK.has(w))return '';try{if(findLemma(l,word))return ''}catch(_){}
  const okp=p=>p.length===1?(p==='a'||p==='i'):(TYPO_OK.has(p)||lex.has(p));let best='';for(let i=1;i<w.length;i++){const a=w.slice(0,i),b=w.slice(i);if(!okp(a)||!okp(b))continue;if(!(TYPO_OK.has(a)||TYPO_OK.has(b)))continue;if(a.length+b.length<4)continue;best=a+' '+b;if(TYPO_OK.has(a)&&TYPO_OK.has(b))break}return best}
 function lxTypoCtx(word,l){const x=D.texts[cur];return (tab==='lesson'||tab==='vlesson')&&x&&x.l===l&&String(x.t||'').toLowerCase().includes(String(word).toLowerCase())}
-function typoHtml(word,l){if(!lxTypoCtx(word,l))return'';const sg=lxTypoSuggest(word,l);return`<div class="typo" id="typo">${sg?`<button type="button" class="typob" id="typob" data-fix="${esc(sg)}">✎ Yazım hatası olabilir · <b>${esc(sg)}</b> olarak düzelt</button>`:''}<button type="button" class="typol" id="typol">✎ Metinde düzelt</button></div>`}
-function typoBind(word,l){const b=$('#typob'),o=$('#typol');if(b)b.onclick=()=>lxFixText(word,b.dataset.fix);if(o)o.onclick=()=>{const box=$('#typo');if(!box)return;box.innerHTML=`<input id="typoi" class="typoi" value="${esc(word)}" autocapitalize="off" spellcheck="false"><button type="button" class="typob" id="typog">Düzelt</button>`;const i=$('#typoi');i.focus();i.select();const go=()=>lxFixText(word,i.value.trim());$('#typog').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go()}}}
+function typoHtml(word,l){if(!lxTypoCtx(word,l))return'';const sg=lxTypoSuggest(word,l);return`<div class="typo" id="typo">${sg?`<button type="button" class="typob" id="typob" data-fix="${esc(sg)}">✎ Yazım hatası olabilir · <b>${esc(sg)}</b> olarak düzelt</button>`:''}<button type="button" class="typol" id="typol">✎ Cümleyi düzenle</button></div>`}
+function typoBind(word,l){const b=$('#typob'),o=$('#typol');if(b)b.onclick=()=>lxFixText(word,b.dataset.fix);if(o)o.onclick=()=>lxOpenEditor(word,l)}
 // Dersin metninde (ve varsa sesli ders cümlelerinde) tüm geçişleri değiştirir; büyük/küçük harf korunur.
-function lxFixText(from,to){const x=D.texts[cur];if(!x||!from||!to||from===to)return 0;const re=new RegExp('(^|[^\\p{L}\\p{M}])'+from.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{M}])','giu');let n=0;
+function lxFixText(from,to,quiet){const x=D.texts[cur];if(!x||!from||!to||from===to)return 0;const re=new RegExp('(^|[^\\p{L}\\p{M}])'+from.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{M}])','giu');let n=0;
  const fx=t=>String(t).replace(re,(m,p1)=>{n++;const o=m.slice(p1.length);return p1+(/^\p{Lu}/u.test(o)&&/^\p{Ll}/u.test(to)?to.charAt(0).toUpperCase()+to.slice(1):to)});
- x.t=fx(x.t);(x.cues||[]).forEach(q=>{if(q&&q.t)q.t=fx(q.t)});if(!n){toast('Metinde bulunamadı');return 0}
- try{for(const c of [pgCache,snCache])for(const k in c)if(k.startsWith(x.id+':'))delete c[k]}catch(_){}try{LAY=null}catch(_){}
- try{const ek=x.l+':'+String(from).toLowerCase(),e=D.words[ek];if(e&&(e.s||0)<=1&&!e.tr&&!e.en)delete D.words[ek]}catch(_){}
- save();try{if(window._cardClose)window._cardClose()}catch(_){}
- try{if(tab==='vlesson'){vlPg=-1;document.querySelectorAll('#vls .vs').forEach(r=>{const q=x.cues[+r.dataset.i],vt=r.querySelector('.vt');if(q&&vt)vt.innerHTML=vlWords(q.t,x.l);r._gl=0});if(D.vlMode==='page')vlPageShow(Math.max(0,vlIdx));else if(D.vlMode==='sent')vlSentShow(Math.max(0,vlIdx));else lxDecorateLazy($('#vls'),'.vs',x.l,vlTrOf());vlCap()}else draw()}catch(_){}
- toast('✎ '+n+' yerde düzeltildi: '+from+' → '+to);return n}
+ x.t=fx(x.t);(x.cues||[]).forEach(q=>{if(q&&q.t)q.t=fx(q.t)});if(!n){if(!quiet)toast('Metinde bulunamadı');return 0}
+ lxClearTextCaches(x);try{const ek=x.l+':'+String(from).toLowerCase(),e=D.words[ek];if(e&&(e.s||0)<=1&&!e.tr&&!e.en)delete D.words[ek]}catch(_){}
+ if(quiet)return n;save();try{if(window._cardClose)window._cardClose()}catch(_){}lxRerender();toast('✎ '+n+' yerde düzeltildi: '+from+' → '+to);return n}
+function lxClearTextCaches(x){try{for(const c of [pgCache,snCache])for(const k in c)if(k.startsWith(x.id+':'))delete c[k]}catch(_){}try{LAY=null}catch(_){}}
+// Bir cümleyi (metinde ve varsa sesli ders cümlelerinde) yenisiyle değiştirir.
+function lxEditSentence(old,nw){const x=D.texts[cur];if(!x||!old||old===nw)return 0;let n=0;
+ if(x.t){let i=x.t.indexOf(old);if(i<0){const re=new RegExp(old.trim().split(/\s+/).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\s+'));const m=re.exec(x.t);if(m){i=m.index;old=m[0]}}if(i>=0){x.t=x.t.slice(0,i)+nw+x.t.slice(i+old.length);n++}}
+ (x.cues||[]).forEach(q=>{if(q&&q.t&&q.t.trim()===String(old).trim()){q.t=nw;n++}});return n}
+// ====== v395: cümle düzenleme penceresi (kartın dışında, kendi başına; klavye açılınca kartı bozmaz) ======
+function lxOpenEditor(word,l){const x=D.texts[cur];if(!x)return;const sh=window._sheet||{};let sent='';
+ if(tab==='vlesson'&&(x.cues||[]).length){const sr=String(sh.src||'');const q=x.cues.find(c=>c&&c.t&&c.t.trim()===sr.trim())||x.cues.find(c=>c&&c.t&&c.t.toLowerCase().includes(String(word).toLowerCase()));sent=q?q.t.trim():''}
+ if(!sent)sent=sentenceOf(sh.src||x.t,word)||sentenceOf(x.t,word)||word;
+ try{if(window._cardClose)window._cardClose()}catch(_){}
+ setTimeout(()=>{const old=document.getElementById('lxed');if(old)old.remove();const m=document.createElement('div');m.id='lxed';m.className='lxed';
+  m.innerHTML='<div class="lxed-bg"></div><div class="lxed-box" role="dialog" aria-modal="true" aria-label="Cümleyi düzenle"><b>✎ Cümleyi düzenle</b><textarea id="lxedt" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><label class="lxed-all" id="lxedl" hidden><input type="checkbox" id="lxedg" checked><span id="lxedn"></span></label><div class="lxed-b"><button type="button" id="lxedx">Vazgeç</button><button type="button" id="lxeds" class="pri">Kaydet</button></div></div>';
+  document.body.appendChild(m);const ta=m.querySelector('#lxedt');ta.value=sent;
+  ['keydown','keyup','keypress','touchstart','touchmove','touchend','click','pointerdown'].forEach(ev=>m.addEventListener(ev,e=>e.stopPropagation()));
+  const close=()=>{m.remove();removeEventListener('popstate',close)};addEventListener('popstate',close);
+  const tok=a=>a.trim().split(/\s+/).filter(Boolean),P=/[.,;:!?"”’)]+$/;
+  const diff=()=>{const A=tok(sent),B=tok(ta.value);let i=0;while(i<A.length&&i<B.length&&A[i]===B[i])i++;let j=0;while(j<A.length-i&&j<B.length-i&&A[A.length-1-j]===B[B.length-1-j])j++;const o=A.slice(i,A.length-j),n=B.slice(i,B.length-j);
+   if(o.length===1&&n.length>=1){let a=o[0],b=n[n.length-1];const pa=(a.match(P)||[''])[0],pb=(b.match(P)||[''])[0];if(pa===pb&&pa){a=a.slice(0,-pa.length);n[n.length-1]=b.slice(0,-pb.length);return{o:a,n:n.join(' ')}}return{o:a,n:n.join(' ')}}return null};
+  const count=w=>{const re=new RegExp('(^|[^\\p{L}\\p{M}])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{M}])','giu');return(String(x.t||'').match(re)||[]).length};
+  const upd=()=>{const d=diff(),box=m.querySelector('#lxedl');if(d&&d.o&&d.n&&d.o.toLowerCase()!==d.n.toLowerCase()&&/\p{L}/u.test(d.o)){const c=count(d.o)-1;if(c>0){box.hidden=false;m.querySelector('#lxedn').textContent='Derste '+c+' yerde daha: '+d.o+' → '+d.n;return}}box.hidden=true};
+  ta.addEventListener('input',upd);m.querySelector('#lxedx').onclick=close;m.querySelector('.lxed-bg').onclick=close;
+  m.querySelector('#lxeds').onclick=()=>{const nv=ta.value.replace(/\s*\n\s*/g,' ').trim();if(!nv||nv===sent.trim()){close();return}
+   const d=diff(),g=m.querySelector('#lxedg').checked&&!m.querySelector('#lxedl').hidden&&d;let n1=lxEditSentence(sent,nv),n2=0;if(g)n2=lxFixText(d.o,d.n,true)||0;
+   if(!n1&&!n2){toast('Cümle metinde bulunamadı');return}lxClearTextCaches(x);save();close();lxRerender();toast('✎ Kaydedildi'+(n2?' · derste '+n2+' yer daha düzeltildi':''))};
+  setTimeout(()=>{try{ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}catch(_){}},60)},280)}
+
 function card(word,src,lang,ext){lxCopy(word,1);const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k=wkey(l,word),sent=sentenceOf(x.t,word),ctx=encCtx(sent||src,src,word);
  const w={...(D.words[k]||{w:word,s:0,int:0})};if(!w.ex&&sent)w.ex=sent;
  const lk=(!ext||!ext.one)&&!/\s/.test(word)?findLemma(l,word):null,base=lk&&lk!==k?D.words[lk]:null,vb=base||w;if(base&&!w.tr){w.tr=base.tr;w.en=base.en}

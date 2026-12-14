@@ -25,3 +25,6 @@ Ek yüzeyler: kelime kartı (`card()` lingq.js), sözlük (lemma.js).
 - Öbek kuralı: s0/s3 öbek çizilmez; çakışmada uzun öbek kazanır, kısmen çizim yok (markPhrases).
 - Uzun bas + sürükle seçimi tek global dinleyici (lingq.js sonu); yeni yüzey eklenirse SEL seçicisine ve ctxOf'a eklenmeli. Test: tests/drag-select.cjs.
 - Sesli derste alt çizgi (#vtl2) artık okuma ilerlemesi (cümle/kesir); medya zamanı çizgisi video üstündeki #vtl.
+- v395: kelime altı anlam rengi = currentColor (tema ile uyumlu). Koyu okuma temaları (night/ocean) için vurgu renkleri ayrıca tanımlı; yeni tema eklenirse `.w.s0/.l1..l4` renkleri de eklenmeli (anlam yazısı kelimenin rengini izler, ayrı renk verme).
+- Kelime altı anlam modları: off | learn (sarı) | blue (mavi) | all (mavi+sarı). Hızlı düğme menü AÇMAZ (lxGlossCycle). Yeniden çizim: lxRerender().
+- Metin düzeltme: kartta "Cümleyi düzenle" (lxOpenEditor) ayrı pencere; aynı hata başka yerdeyse onay kutusu; lxEditSentence/lxFixText.

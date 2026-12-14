@@ -15,6 +15,6 @@ await p.screenshot({path:'/tmp/t/typo.png',clip:{x:0,y:0,width:400,height:500}})
 await p.click('#typob');await p.waitForTimeout(600);
 const after=await p.evaluate(()=>({t:D.texts[0].t,open:!!document.querySelector('#sh .lqw')}));
 // gloss cycle
-await p.evaluate(()=>lxGlossCycle());const g1=await p.evaluate(()=>readerPrefs().gloss);await p.evaluate(()=>lxGlossCycle());const g2=await p.evaluate(()=>readerPrefs().gloss);await p.evaluate(()=>lxGlossCycle());const g3=await p.evaluate(()=>readerPrefs().gloss);
-console.log(JSON.stringify({pill,hasB,after,g:[g1,g2,g3]}),err.join('|'));
-const ok=pill.length>=1&&hasB.b==='was the'&&hasB.l&&after.t.startsWith('There was the high')&&/Was the case/.test(after.t)&&!after.open&&g1==='learn'&&g2==='all'&&g3==='off'&&!err.length;console.log(ok?'PASS':'FAIL');await b.close();process.exit(ok?0:1)})();
+await p.evaluate(()=>lxGlossCycle());const g1=await p.evaluate(()=>readerPrefs().gloss);await p.evaluate(()=>lxGlossCycle());const g2=await p.evaluate(()=>readerPrefs().gloss);await p.evaluate(()=>lxGlossCycle());const g3=await p.evaluate(()=>readerPrefs().gloss);await p.evaluate(()=>lxGlossCycle());const g4=await p.evaluate(()=>readerPrefs().gloss);const menuOpen=await p.evaluate(()=>!!document.querySelector('#sh2'));
+console.log(JSON.stringify({pill,hasB,after,g:[g1,g2,g3,g4],menuOpen}),err.join('|'));
+const ok=pill.length>=1&&hasB.b==='was the'&&hasB.l&&after.t.startsWith('There was the high')&&/Was the case/.test(after.t)&&!after.open&&g1==='learn'&&g2==='blue'&&g3==='all'&&g4==='off'&&!menuOpen&&!err.length;console.log(ok?'PASS':'FAIL');await b.close();process.exit(ok?0:1)})();

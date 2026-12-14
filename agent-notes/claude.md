@@ -571,3 +571,8 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Uzun bas + sürükle ile çok kelime seçimi (tüm yüzeyler), tests/drag-select.cjs.
 - Sesli ders alt çizgisi #vtl2 = okuma ilerlemesi (üst çubukla aynı).
 - Testler: phrase-overlap, drag-select.
+
+## v395
+- Kelime altı anlam hızlı düğme menü açmadan döner: kapalı/sarı/mavi/mavi+sarı (yeni 'blue' modu).
+- Anlam rengi currentColor; night/ocean temalarında vurgu renkleri koyu uyumlu.
+- Cümleyi düzenle penceresi (lxOpenEditor) + aynı hatayı derste toplu düzeltme; lxRerender; testler sentence-editor, typo-fix-gloss-pill.

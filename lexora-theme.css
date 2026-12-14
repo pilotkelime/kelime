@@ -2798,9 +2798,7 @@ body[data-reader-theme="night"] #v .vprog .vprog-count,body[data-reader-theme="o
 
 /* v389/v390: kelime altı anlam (::after ile; kelime metnine karışmaz) */
 :is(#txt,#vls,#vpage,#vsent) .w.hasgl{display:inline-block;position:relative;padding-bottom:.66em;line-height:1.12;vertical-align:top}
-:is(#txt,#vls,#vpage,#vsent) .w.hasgl::after{content:attr(data-gl);position:absolute;left:50%;bottom:-.02em;transform:translateX(-50%);font-size:.4em;font-weight:700;font-style:normal;white-space:nowrap;color:var(--muted,#6b7280);letter-spacing:0;line-height:1;pointer-events:none;max-width:9em;overflow:hidden;text-overflow:ellipsis}
-:is(#txt,#vls,#vpage,#vsent) .w.s1.hasgl::after{color:#9a6a00}
-body[data-reader-theme="night"] :is(#txt,#vls,#vpage,#vsent) .w.s1.hasgl::after,body[data-reader-theme="ocean"] :is(#txt,#vls,#vpage,#vsent) .w.s1.hasgl::after{color:#f2c14e}
+:is(#txt,#vls,#vpage,#vsent) .w.hasgl::after{content:attr(data-gl);position:absolute;left:50%;bottom:-.02em;transform:translateX(-50%);font-size:.4em;font-weight:700;font-style:normal;white-space:nowrap;color:currentColor;opacity:.86;letter-spacing:0;line-height:1;pointer-events:none;max-width:9em;overflow:hidden;text-overflow:ellipsis}
 
 /* v391: öbek altı çizgisi kesintisiz (boşluğun altından da geçer); gloss'lu kelime satır hizasında kalır */
 :is(#txt,#vls,#vpage,#vsent) .w.ph{text-decoration:none;--phc:#e0a800;background-image:linear-gradient(var(--phc),var(--phc));background-repeat:no-repeat;background-position:0 100%;background-size:100% 3px}
@@ -2829,3 +2827,27 @@ body[data-reader-theme="night"] :is(#txt,#vls,#vpage,#vsent) .w.s1.hasgl::after,
 /* v394: uzun bas + sürükle seçimi */
 :is(#txt,#vls,#vpage,#vsent) .w{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .w.lx-drag{outline:2px solid var(--ac,#0f8b8d);outline-offset:1px;background-color:rgba(15,139,141,.22)!important;border-radius:4px}
+
+/* v395: kelime altı anlam rengi kelimenin kendi (temaya uygun) rengini kullanır; kahverengi üstünde kahverengi okunmama sorunu biter */
+:is(#txt,#vls,#vpage,#vsent) .w.hasgl::after{color:currentColor;opacity:.86;font-weight:800}
+.lx-gl-pill span{display:inline-flex;align-items:center;gap:4px}
+.lx-gl-pill .gld{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;border:1.5px solid rgba(0,0,0,.25)}
+.lx-gl-pill .gld.y{background:#ffc21a}.lx-gl-pill .gld.b{background:#6aa7ff}
+.lx-gl-pill.on .gld{border-color:rgba(255,255,255,.7)}
+/* v395: cümle düzenleme penceresi */
+.lxed{position:fixed;inset:0;z-index:100000;display:flex;align-items:flex-start;justify-content:center;padding:max(env(safe-area-inset-top),14px) 12px 12px}
+.lxed-bg{position:absolute;inset:0;background:rgba(10,20,30,.45)}
+.lxed-box{position:relative;width:min(100%,560px);background:var(--card,#fff);color:var(--ink,#111);border-radius:18px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px;max-height:calc(100dvh - 24px);overflow:auto}
+.lxed-box textarea{width:100%;box-sizing:border-box;min-height:7.5em;font:inherit;font-size:18px;line-height:1.4;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line,#8886);background:var(--bg,#fff);color:inherit;resize:vertical}
+.lxed-all{display:flex;gap:8px;align-items:center;font-size:14px;padding:6px 2px}.lxed-all[hidden]{display:none}
+.lxed-all input{width:20px;height:20px;flex:none}
+.lxed-b{display:flex;gap:10px;justify-content:flex-end}
+.lxed-b button{min-height:46px;padding:0 20px;border-radius:14px;border:1.5px solid var(--line,#8886);background:var(--soft,var(--card,#fff));color:inherit;font:inherit;font-size:16px;font-weight:700}
+.lxed-b .pri{background:var(--ac,#0f8b8d);color:#fff;border-color:transparent}
+
+/* v395: koyu okuma temalarında (gece/okyanus/koyu) vurgu renkleri koyu uyumlu: açık zemin + açık yazı sorunu biter; anlam rengi (currentColor) de buna uyar */
+body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#txt,#vls,#vpage,#vsent) .w.s0{background:rgba(88,153,255,.40);color:#eef4ff}
+body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#txt,#vls,#vpage,#vsent) .w.l1{background:rgba(255,196,60,.42);color:#fff6dc}
+body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#txt,#vls,#vpage,#vsent) .w.l2{background:rgba(255,196,60,.27);color:inherit}
+body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#txt,#vls,#vpage,#vsent) .w.l3{background:rgba(255,196,60,.14);color:inherit}
+body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#txt,#vls,#vpage,#vsent) .w.l4{background:none;border-bottom:2px dotted #f2c14e;color:inherit}
