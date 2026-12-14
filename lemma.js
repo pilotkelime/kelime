@@ -18,7 +18,9 @@ function findLemma(l,word){const t=word.toLowerCase(),k=l+':'+t,w=D.words[k];if(
 let dq='';
 function dfo(){return D.df||(D.df={lv:'all',img:'all',src:'all',sort:'pos'})}
 function dictAll(l){return Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s!=3&&(w.of?!!w.tr:(w.tr||w.note)))}
-const DSORT={pos:'Anki sırası',az:'A–Z',lv:'Seviye',new:'🕒 En yeni'};
+const DSORT={pos:'Anki sırası',az:'A–Z',lv:'Seviye',new:'🕒 En yeni',freq:'⭐ Kullanım sıklığı'};
+// Kullanım sıklığı: Siklik::3 (çok sık) > 2 (orta) > 1 (nadir); etiketsiz kelime en sonda. Çekimli biçim, kök kelimenin etiketini kullanır.
+const fqOf=w=>{const g=x=>{const t=String(x&&x.tags||'');return/Siklik::3/.test(t)?3:/Siklik::2/.test(t)?2:/Siklik::1/.test(t)?1:0};return g(w)||(w&&w.of&&D.words[w.of]?g(D.words[w.of]):0)};
 // Satır küçük resmi: çok anlamlı kelimede, en düşük seviyeli (en az bilinen) anlamın resmi
 // Gerçek (Gemini) resim: etiketi "…Guncel" ile biten/içeren ya da uygulamada Gemini ile üretilmiş. Emoji resimler bu sayılmaz.
 const picGood=w=>!!(w&&(w.img||(w.imgs&&w.imgs.length))&&(w.ruPilot||/(^|\s)\S*(g[uü]ncel|kaynak::gemini)\S*(\s|$)/i.test(w.tags||'')));
@@ -50,6 +52,7 @@ function dictList(keep){const l=lang(),f=dfo(),q=norm(dq.trim());let all=f.lv===
  if(q){const pre=[],inW=[],inM=[];for(const e of res){const ww=norm(e[1].w);if(ww===q||ww.startsWith(q))pre.push(e);else if(ww.includes(q))inW.push(e);else if(norm((e[1].tr||'')+' '+(e[1].en||'')).includes(q))inM.push(e)}res=[...pre.sort((a,b)=>a[1].w.length-b[1].w.length||a[1].w.localeCompare(b[1].w)),...inW,...inM]}
  else if(f.chk==='upd')res.sort((a,b)=>updAt(b[1])-updAt(a[1]));
  else if(f.sort==='new')res.sort((a,b)=>wAt(b[1])-wAt(a[1]));
+ else if(f.sort==='freq')res.sort((a,b)=>fqOf(b[1])-fqOf(a[1])||wCefr(a[1])-wCefr(b[1])||a[1].w.localeCompare(b[1].w,l));
  else if(f.sort==='az')res.sort((a,b)=>a[1].w.localeCompare(b[1].w,l));
  else if(f.sort==='lv'){const o={1:0,2:1,3:2,4:3,k:4};res.sort((a,b)=>o[lvOf(a[1])]-o[lvOf(b[1])]||a[1].w.localeCompare(b[1].w,l))}
  else res.sort((a,b)=>((a[1].note?0:1)-(b[1].note?0:1))||((sc(a[1]).pos||0)-(sc(b[1]).pos||0)));
@@ -58,7 +61,7 @@ function dictList(keep){const l=lang(),f=dfo(),q=norm(dq.trim());let all=f.lv===
  $('#dcount').textContent=`${res.length.toLocaleString('tr')} sonuç · ${all.length.toLocaleString('tr')} kelime · ${(host._withImg||0).toLocaleString('tr')} resimli`;
  dictRender(0);if(!res.length)$('#dlist').innerHTML='<div class="box">Sonuç yok. Filtreleri değiştir ya da aramayı kısalt.</div>'}
 // Sanal liste: DOM'da en fazla ~300 satır tutulur, aşağı/yukarı kaydırdıkça eklenir/çıkarılır (33 bin kelimede akıcı)
-function rowHtml(k,w){const im=wThumb(w)||w.img||(w.of&&D.words[w.of]&&D.words[w.of].img),v=w.s==3?{s:3}:lvW(w);return`<div class="drow" data-k="${esc(k)}">${im?`<img class="th" data-th="${esc(im)}" alt="">`:`<span class="dimg">${lxIcon('file','solo')}</span>`}<div class="di"><b>${esc(w.w)}</b>${w.susp?' <small title="Anki tekrarında askıda">⏸</small>':''}${w.ar?` <small>${esc(w.ar)}</small>`:''}${w.of&&D.words[w.of]?` <small class="dof">→ ${esc(D.words[w.of].w)}</small>`:''}${dfo().chk==='mis'?` <small class="dwhen">🖼 ${(w.imgs||(w.img?[w.img]:[])).length} · 💬 ${sentsOfW(w).length}</small>`:''}${(()=>{const f=dfo(),t=f.chk==='upd'?updAt(w):f.sort==='new'?wAt(w):0;return t?` <small class="dwhen">${f.chk==='upd'?((w.imgAt||0)>=(w.amod||0)?'🖼 ':'✏️ '):'🕒 '}${whenTxt(t)}</small>`:''})()}<span>${esc(cleanM(wMean(w))||cleanM(w.tr)||cleanM(w.en))||(w.s==3?'<i>yok sayıldı · dokun, seviye vererek geri ekle</i>':'')}</span></div><button class="dsay" aria-label="Seslendir">${lxIcon('speaker','solo')}</button><span class="lvc ${v.s==2||v.s==3?'':'l'+(v.lv||1)}">${v.s==2?lxIcon('check','solo'):v.s==3?lxIcon('ban','solo'):(v.lv||1)}</span></div>`}
+function rowHtml(k,w){const im=wThumb(w)||w.img||(w.of&&D.words[w.of]&&D.words[w.of].img),v=w.s==3?{s:3}:lvW(w);return`<div class="drow" data-k="${esc(k)}">${im?`<img class="th" data-th="${esc(im)}" alt="">`:`<span class="dimg">${lxIcon('file','solo')}</span>`}<div class="di"><b>${esc(w.w)}</b>${w.susp?' <small title="Anki tekrarında askıda">⏸</small>':''}${w.ar?` <small>${esc(w.ar)}</small>`:''}${w.of&&D.words[w.of]?` <small class="dof">→ ${esc(D.words[w.of].w)}</small>`:''}${dfo().sort==='freq'?` <small class="dwhen">${'⭐'.repeat(fqOf(w))||'—'}</small>`:''}${dfo().chk==='mis'?` <small class="dwhen">🖼 ${(w.imgs||(w.img?[w.img]:[])).length} · 💬 ${sentsOfW(w).length}</small>`:''}${(()=>{const f=dfo(),t=f.chk==='upd'?updAt(w):f.sort==='new'?wAt(w):0;return t?` <small class="dwhen">${f.chk==='upd'?((w.imgAt||0)>=(w.amod||0)?'🖼 ':'✏️ '):'🕒 '}${whenTxt(t)}</small>`:''})()}<span>${esc(cleanM(wMean(w))||cleanM(w.tr)||cleanM(w.en))||(w.s==3?'<i>yok sayıldı · dokun, seviye vererek geri ekle</i>':'')}</span></div><button class="dsay" aria-label="Seslendir">${lxIcon('speaker','solo')}</button><span class="lvc ${v.s==2||v.s==3?'':'l'+(v.lv||1)}">${v.s==2?lxIcon('check','solo'):v.s==3?lxIcon('ban','solo'):(v.lv||1)}</span></div>`}
 const DWIN=300,DSTEP=80;
 function dhost(){const l=document.querySelector('#dlist');return l&&l.parentNode}
 function dictRender(start){const host=dhost();if(!host||!host._res)return;const res=host._res;start=Math.max(0,Math.min(start,Math.max(0,res.length-1)));host._a=host._n=start;$('#dlist').innerHTML='';dictMore(true);dictWatch()}

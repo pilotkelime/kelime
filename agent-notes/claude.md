@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v404 (claude): Dictionary sort button gets '⭐ Kullanım sıklığı' (`DSORT.freq`, `fqOf(w)` in lemma.js): Siklik::3 > 2 > 1 > untagged (inflections use their base word's tag), ties by CEFR (easier first) then A–Z; row shows ⭐ count. Test: tests/dict-freq-sort.cjs. No data migration.
 - v252 (claude): Eşleştir picture captions (.mcap) also shrink-to-fit, no mid-word breaks.
 - v251 (claude): Eşleştir: long words shrink to fit (`mFit`, `.mtx`, no mid-word breaks); 🇹🇷/🇬🇧 button in match header (`mLang()`) swaps meaning tiles to Turkish or English meaning mid-round (`q.pick`).
 - v250 (claude): Eşleştir: picture tiles carry the word as a caption (`.mcap`) in Resim↔Anlam mode; word tiles (`.kw`) and meaning tiles (`.km`) get different backgrounds; ⛶ button (`mFull()`, `so().mfull`) makes the grid a fixed full-screen overlay (`body.match-full`).
