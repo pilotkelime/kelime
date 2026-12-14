@@ -175,7 +175,7 @@ function gapOk(a,b){const t=gapText(a,b);return t!==null&&t.length<4&&!/[.!?;:\n
 function markPhrases(box,l){if(!box)return;const sp=wordSpans(box),idx={};
  // v394: önce eski işaretleri temizle (yeniden çağrılabilir olsun)
  sp.forEach(t=>{if(t.dataset.ph==null)return;if(t.classList.contains('ph-w')&&t.dataset.ow!==undefined){t.classList.remove('s0','s1','s2','l1','l2','l3','l4','l5');t.dataset.ow.split(' ').filter(Boolean).forEach(c=>t.classList.add(c))}t.classList.remove('ph','ph-k','ph-l','ph-b','ph-x','ph-y','ph-w');delete t.dataset.ph;delete t.dataset.pi;delete t.dataset.pn});
- for(const k in D.words){if(!k.startsWith(l+':'))continue;const ph=k.slice(l.length+1),e=D.words[k];if(!/\s/.test(ph)||!e.s||e.s==3)continue;const parts=norm(ph).split(/\s+/);(idx[parts[0]]=idx[parts[0]]||[]).push([parts,k])}
+ for(const k in D.words){if(!k.startsWith(l+':'))continue;const ph=k.slice(l.length+1),e=D.words[k];if(!/\s/.test(ph)||!e.s||e.s==2||e.s==3)continue;const parts=norm(ph).split(/\s+/);(idx[parts[0]]=idx[parts[0]]||[]).push([parts,k])}
  if(!Object.keys(idx).length)return;
  // v394: eşleşmeleri topla; uzun öbek önce, aynı uzunlukta metinde önce gelen; çakışan öbek ASLA kısmen çizilmez
  const M=[];sp.forEach((s,i)=>{for(const[parts,k]of idx[norm(s.textContent)]||[]){let ok=true;for(let j=1;j<parts.length&&ok;j++){const t=sp[i+j];ok=!!t&&norm(t.textContent)===parts[j]&&gapOk(sp[i+j-1],t)}if(ok)M.push({i,n:parts.length,k})}});

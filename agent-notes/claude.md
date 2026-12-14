@@ -581,3 +581,9 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Video sesli ders: `.vside` düğmeleri sola (YouTube dişlisi sağ üstte, seek bar altta; çakışma yok), 30px. Ses-only derste değişmedi.
 - Alt çizgi `#vtl2` 2px, ilerlemeye göre renk (hsl 205→315). Kelime altı kalem `#vlpen` 2px, kısa (64–120px), renk akışlı.
 - Gloss açıkken tüm yüzeylerde satır aralığı +.5 (`body[data-gloss]`, applyReaderPrefs set eder). Test: tests/video-layout-gloss-spacing.cjs
+
+## v397
+- Bilinen (s2) öbek artık çizilmez (yeşil çizgi kalktı). Kelime altı anlam: lv>=3 ve bağlamdaki anlam ilk/standart anlamsa gloss yok; farklı (2.+) anlam ise gösterilir.
+- Kelime altı akan çizgi: ayrı #vlpen katmanı kaldırıldı (display:none); geçerli kelimede `.vl-flow` + `--wp` (kelime içi dolum) + `--wc` (renk). Tüm yüzeylerde aynı.
+- İlerleme çubuğu rozetle çakışmaz (#v .vprog margin). Gloss pill'i cümle modunda çeviri/Tekrar yanında (.vsb).
+- Testler: v397-fixes, pen-line yeniden yazıldı; phrase/parity fixture'ları lv güncellendi.

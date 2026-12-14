@@ -2,9 +2,9 @@
 // Yeni bir okuma süsü eklendiğinde buraya da onun denetimi eklenir.
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
 const FX={
- en:{t:'Victims are entitled to lifelong anonymity.',words:{'entitled':[3,'yetkili'],'lifelong':[2,'ömür boyu'],'entitled to':[1,'hakkı olmak']},ph:['entitled','to'],gl:'lifelong',glv:'ömür boyu'},
- de:{t:'Er hat Anspruch auf lebenslange Anonymität.',words:{'anspruch':[3,'talep'],'lebenslange':[2,'ömür boyu'],'anspruch auf':[1,'hakkı olmak']},ph:['Anspruch','auf'],gl:'lebenslange',glv:'ömür boyu'},
- ru:{t:'Он имеет право на пожизненную анонимность.',words:{'имеет':[3,'sahip'],'пожизненную':[2,'ömür boyu'],'имеет право':[1,'hakkı olmak']},ph:['имеет','право'],gl:'пожизненную',glv:'ömür boyu'}};
+ en:{t:'Victims are entitled to lifelong anonymity.',words:{'entitled':[2,'yetkili'],'lifelong':[2,'ömür boyu'],'entitled to':[1,'hakkı olmak']},ph:['entitled','to'],gl:'lifelong',glv:'ömür boyu'},
+ de:{t:'Er hat Anspruch auf lebenslange Anonymität.',words:{'anspruch':[2,'talep'],'lebenslange':[2,'ömür boyu'],'anspruch auf':[1,'hakkı olmak']},ph:['Anspruch','auf'],gl:'lebenslange',glv:'ömür boyu'},
+ ru:{t:'Он имеет право на пожизненную анонимность.',words:{'имеет':[2,'sahip'],'пожизненную':[2,'ömür boyu'],'имеет право':[1,'hakkı olmak']},ph:['имеет','право'],gl:'пожизненную',glv:'ömür boyu'}};
 const SURF=['paged','scroll','sent','vscroll','vpage','vsent'];
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const bad=[];
 for(const L of Object.keys(FX))for(const S of SURF){const p=await(await b.newContext({serviceWorkers:'block',viewport:{width:420,height:850}})).newPage();const err=[];p.on('pageerror',e=>err.push(e.message));

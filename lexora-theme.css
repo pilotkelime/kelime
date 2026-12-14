@@ -2864,3 +2864,14 @@ body:not(.vl-audio) .vlplayer .vcc{padding-left:44px;padding-right:12px}
 @keyframes vlpenc{0%{background-position:0 0}100%{background-position:200% 0}}
 /* v396: gloss on -> uniform extra line height on every reader surface */
 body:not([data-gloss="off"])[data-gloss] :is(#txt,#vls .vs,#vpage .vps,#vsent .vt){line-height:calc(var(--reader-line,1.65) + .5)!important}
+
+/* v397: kelime altı akan çizgi = kelimenin kendi alt çizgisi (ince, renk değiştiren) */
+[data-vw].vl-flow{background-image:linear-gradient(var(--wc,#1e6bff),var(--wc,#1e6bff)),linear-gradient(#8a98ad33,#8a98ad33)!important;background-size:calc(var(--wp,0)*100%) 2px,100% 2px!important;padding-bottom:2px!important;border-radius:1px!important}
+#vlpen{display:none!important}
+/* v397: ilerleme çubuğu rozetin altına taşmasın */
+#v .vprog{margin-right:18px!important;margin-left:12px!important}
+/* v397: sesli/video cümle modunda gloss düğmesi, çeviri/Tekrar ile aynı sırada */
+#v .vsb .lx-gl-pill{margin:0;height:48px;padding:0 12px;border-radius:14px;flex:none}
+#v .vsb{flex-wrap:wrap}
+#v .vsb .lx-gl-pill{position:static!important;transform:none!important;margin:0!important;min-width:48px;width:auto!important;color:#fff}
+#v .vsb .vl-repeat{flex:none!important}

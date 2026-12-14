@@ -2,7 +2,7 @@
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await(await b.newContext({serviceWorkers:'block',viewport:{width:420,height:850}})).newPage();const err=[];p.on('pageerror',e=>err.push(e.message));
 await p.route(/translate|wiktionary|youtube|googleapis/,r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);
-await p.evaluate(()=>{D.lang='de';D.readerPrefs={gloss:'off'};D.words['de:ich bin']={w:'ich bin',l:'de',s:2};D.words['de:bin bereit']={w:'bin bereit',l:'de',s:0};D.words['de:ich bin bereit']={w:'ich bin bereit',l:'de',s:1,lv:2,tr:'hazırım'};
+await p.evaluate(()=>{D.lang='de';D.readerPrefs={gloss:'off'};D.words['de:ich bin']={w:'ich bin',l:'de',s:1,lv:4};D.words['de:bin bereit']={w:'bin bereit',l:'de',s:0};D.words['de:ich bin bereit']={w:'ich bin bereit',l:'de',s:1,lv:2,tr:'hazırım'};
  D.texts=[{id:'x',l:'de',n:'T',t:'Ich bin bereit. Ich bin hier.',trs:null}];cur=0;tab='lesson';mode='read';draw()});await p.waitForTimeout(800);
 const r=await p.evaluate(()=>[...document.querySelectorAll('#txt .w')].map(e=>e.textContent+':'+(e.dataset.ph||'-')+':'+getComputedStyle(e).borderTopRightRadius));
 console.log(JSON.stringify(r));

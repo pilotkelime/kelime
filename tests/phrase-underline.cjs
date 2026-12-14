@@ -3,7 +3,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
 await p.route('**/translate.googleapis.com/**',r=>r.abort());await p.route('**/wiktionary.org/**',r=>r.abort());
 await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);
 await p.evaluate(()=>{D.lang='en';D.vtr=true;D.readerPrefs={gloss:'all'};
- D.words['en:entitled']={w:'entitled',l:'en',s:1,lv:3,tr:'yetkili'};
+ D.words['en:entitled']={w:'entitled',l:'en',s:1,lv:2,tr:'yetkili'};
  D.words['en:entitled to']={w:'entitled to',l:'en',s:1,lv:1,tr:'hakkı olmak'};
  D.words['en:lifelong']={w:'lifelong',l:'en',s:1,lv:2,tr:'ömür boyu'};
  D.texts=[{id:'r1',l:'en',n:'T',t:'Victims of sexual crimes in the UK are automatically entitled to lifelong anonymity, to protect them.',trs:null}];cur=0;mode='read';tab='lesson';draw()});
