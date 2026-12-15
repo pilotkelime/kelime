@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v416: Bilgi Kartları tek yüzlü Anki düzeni — günün kelimeleri kartı doğrudan çalışmayı açar (resim, ses, anlam, cümle, tür, seviye çubuğu: yoksay/1-4/✓); ayarlar dişliden.
 - v415: Bilgi Kartları — ana sayfada günün kelimeleri kartı, ayar sayfası (ön/geri anahtarları, Resim, sabit Çalış), sade çalışma sayfası (cümle+çeviri, resim büyütme, kaydırarak yanıt). cards.js, tests/bilgi-kartlari.cjs
 - v408 (claude): 'Claude ile hazırla' batch size options now include 250 and 500; `pendingWords(l)` is sorted by real corpus frequency (`fqRank`, most frequent first) once freq-<l>.txt is loaded (`bridgePanel` triggers `fqLoad`, bumps `DV`, redraws once). Test: tests/bridge-freq-order.cjs. No data migration.
 - v406 (claude): Dictionary toolbar: the inline chip row is gone; `dfBar()` shows a filter button (badge = active filter count) that opens a bottom sheet (`dfSheet`, draft state `dfDr`, Uygula / İptal et / Tümünü temizle) and a sort button that opens a dropdown (`dfMenu`, checkmark on current). Same criteria and same `D.df` fields (lv, img, src, chk, sort) — only the UI moved; active filters appear as removable chips (`.dact`, `dfClear`). `dfSort()` is no longer used by the UI. CSS appended to lexora-theme.css (`.dtool .dtb .dfx-*`). Tests: tests/dict-filter-sheet.cjs, tests/dict-freq-sort.cjs. No data migration.
