@@ -2981,3 +2981,4 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 .lib-more{display:block;width:100%;min-height:48px;margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:var(--fg);font-weight:700}
 /* v433 ders kelimeleri: filtre dışı satırlar gerçekten gizlensin ([hidden] display:flex tarafından eziliyordu) */
 .lesson-words-list [hidden],.lesson-words-list>button[hidden]{display:none!important}
+.lesson-words-sheet .lesson-words-list button[hidden],.lesson-words-sheet .lesson-words-list button.lw-blue[hidden]{display:none!important}

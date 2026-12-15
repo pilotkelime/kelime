@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v433: Ders kelimeleri paneli: filtre dışı satırlar gizlenmiyordu ([hidden] display:flex ile eziliyordu), mavi kelimeler 'Özel ad/gereksiz' filtresinde görünüyordu. CSS düzeltildi; toplu düğmede 'Mor' sözü kaldırıldı. tests/lib-view-menu.cjs
 - v432: Sıralama gerçekten görünür: 'Tümü' görünümü artık sıralı düz liste (türe göre raflar değil), 60'ar kurs sayfalama (takılma), sıralama düğmesi etiketli (A–Z/Seviye/...), yalnız sıralanabilir görünümlerde. libLimit, LIBSORTNAME. tests/lib-sort.cjs
 - v431: Kütüphane sıralama sayfası düzeltildi: ✓ artık satırın sağında (eskiden altına düşüp kartı şişiriyordu), sola hizalı başlık, kaydırılabilir sayfa. tests/lib-sort.cjs
 - v430: Kütüphane arama kutusu modernleştirildi: tek parça ince pill (46px), iç kutu/çift çerçeve yok, focus halkası kapsayıcıda, özel ✕ temizle düğmesi (libClearQ). tests/lib-view-menu.cjs
