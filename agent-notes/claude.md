@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v445: Cümle modunda (okuyucu + video) pembe/özel ad kelimeler de alt listede satır olur: 'ad' rozeti, anlam, Yok say düğmesi (s=3); isme basınca sözlük kartı. tests/sent-pink.cjs
 - v444: Kelime takip çizgisi (.vl-flow) ::after ile: 4px, kelimenin iki yanından 7px taşar, en az 2.4em; kısa kelimelerde de belirgin. tests/word-follow.cjs
 - v443: 'YouTube'da nerede kaldın?' sorusu yalnız YouTube iframe ile çalan derslerde (yt && !au) çıkar; kendi sesiyle/ses dosyasıyla çalan derslerde çıkmaz (stats.js visibilitychange + extListenEnd). tests/yt-resume-ask.cjs
 - v442: Tür uyumsuzluğu denetimi (ai.js posAuditList/posAuditRun): anlam fiil gibi (yönetir/yönetmek) ama kelime örnekte isim kullanımında (the pilots) → eksik-anlam kontrolüne w.posq + w.sckCtx ile eklenir, prompt'a 'SEEN AS' bağlamı girer. Ayarlar > Claude ile hazırla > Eksik anlam kontrolü > 🧭 tara. tests/pos-audit.cjs
