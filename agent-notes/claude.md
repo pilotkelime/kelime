@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v469: Anki tekrarında kart resimleri dokununca küçülmez (iframe fit() kapalı, NOFIT); üst sayaçlar 22->16px; vadesi gelen tekrar kartları kullanım sıklığına göre (conf.revFreq=false ile eski rastgele). tests/rev-freq-nofit.cjs
 - v468: Anki modunda kart kendiliğinden bitmez/askıya alınmaz: seviye 1-4 arası Anki mekanizmasıyla döner; sadece Biliyorum askıya alır. Sülük kart artık yalnızca etiketlenir (otomatik askıya alma kapatıldı). tests/no-auto-finish.cjs
 - v467: Tekrar girişi kartları simetrik: aynı kalıp (ikon+başlık, açıklama, 4'lü istatistik kutuları: Yeni/Öğrenme/Tekrar/Toplam ve Seviye 1-4), eşit genişlik/yükseklik (.rc-grid). tests/rev-chooser.cjs simetri denetimi
 - v466: Anki modu desteleri: her dil için tek deste (İngilizce, Almanca…; altında Anki alt desteleri/Kendi kelimelerim). Günlük yeni kart sınırı dil başına (D.day.nl[lg], newQuota). Yeni kart sırası derlem sıklığına göre (fqRank; freq-*.txt, yüklenmediyse eski sıra), 15 tek:5 öbek karışımı korunur. cardReady(): anlam+ipucu(prepared)+örnek yoksa yeni kuyruğa girmez (Anki'den gelenler hariç). newMinLv varsayılanı 1 (c.nm1 göçü). tests/ad-quota-freq.cjs; anki-review/ankidroid-deck/lang-theme/new-queue-importance güncellendi
