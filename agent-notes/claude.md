@@ -6,7 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
-- v428: Kütüphane: "Kaldığın yerden devam et" artık arama + Görünüm çubuğunun altında (libBody dönüşü chips+cont+body).
+- v429: Kütüphane: "Kaldığın yerden devam et" artık arama + Görünüm çubuğunun altında (libBody dönüşü chips+cont+body).
 - v427: Ana sayfada "Kategoriler" bölümü: iki sütunlu alçak kapak kartları (en çok kurslu 8 kategori, lxHomeCats/libCatOpen in library.js), dokununca kategoriler görünümü; "Tümünü gör" tüm kategorileri açar. tests/home-categories.cjs
 - v426: Ana ekran sadeleştirme 1: Drive/yedek uyarı kutuları (backupNag/syncNag) ana sayfadan kaldırıldı (library.js libScreen); işlevler duruyor, Yedek ekranında durum görünür. Bildirim paneli yapılmadı (gerek yok).
 - v425: Pilot isteğiyle Günün Kelime Paketi kaldırıldı (dailylq.js, ana sayfa kartı, paket listesi/çalışma akışı, CSS, tests/daily-lq.cjs); Günün kelimesi (wotd) kaldı. Eski D.bk ayarı home render'da silinir. Tekrar çalışması Anki tekrar kısmında yapılacak.
