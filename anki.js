@@ -2,7 +2,7 @@ function hintFmt(h){return esc(String(h||'')).replace(/&lt;(\/?)b&gt;/g,'<$1b>')
 // Anki uyumlu tekrar motoru (SM-2, Anki v3 kuralları) ve Anki şablon çizici.
 const DEF_CONF={new:{delays:[1,10],ints:[1,4],initialFactor:2500,perDay:20},rev:{perDay:200,ease4:1.3,hardFactor:1.2,ivlFct:1,maxIvl:36500},lapse:{delays:[10],mult:0,minInt:1},learnAhead:20,rollover:4};
 const MIN=6e4,DAY=864e5;
-function conf(){if(!D.conf)D.conf=JSON.parse(JSON.stringify(DEF_CONF));return D.conf}
+function conf(){if(!D.conf)D.conf=JSON.parse(JSON.stringify(DEF_CONF));const c=D.conf;if(!c.rst471){c.rst471=1;if(c.new)c.new.perDay=20;D.day=null}return c}
 function dayStart(t){t=t||Date.now();const d=new Date(t);d.setHours(conf().rollover,0,0,0);if(d.getTime()>t)d.setDate(d.getDate()-1);return d.getTime()}
 function today(){const k=new Date(dayStart()).toDateString();if(!D.day||D.day.k!==k)D.day={k,n:0,r:0,nl:{}};if(!D.day.nl)D.day.nl={};return D.day}
 /* v466 günlük yeni kart sınırı her dil için ayrı (Almanca 20, İngilizce 20) */
@@ -44,7 +44,7 @@ function nextScF(s0,ease,now,fz){const c=conf(),s={...s0},G=ease;W=fwFor(typeof 
    s.stab=S[G];s.diff=nextD(d,G);s.ivl=fzI([0,0,ih,ig,ie][G]);s.due=dayStart(now)+s.ivl*DAY;s.lr=now}}
  return s}
 // Anki'deki ayarlar (5.12.2026, AnkiDroid/Anki "İngilizce Tümü 25" ön ayarı)
-const ANKI_PRESET={fsrs:true,dr:0.9,newPerDay:25,revPerDay:1200,learn:[1,10],relearn:[10],leech:8,leechAction:1,maxIvl:36500,revRandom:true};
+const ANKI_PRESET={fsrs:true,dr:0.9,newPerDay:20,revPerDay:1200,learn:[1,10],relearn:[10],leech:8,leechAction:1,maxIvl:36500,revRandom:true};
 function applyAnkiPreset(){const c=conf(),p=ANKI_PRESET;c.fsrs=p.fsrs;c.dr=p.dr;c.new.perDay=p.newPerDay;c.rev.perDay=p.revPerDay;c.new.delays=p.learn.slice();c.lapse.delays=p.relearn.slice();c.lapse.leechFails=p.leech;c.lapse.leechAction=p.leechAction;c.rev.maxIvl=p.maxIvl;c.revRandom=p.revRandom;c.fw=FW_EN.slice();c.fwDe=null;c.preset='Anki: İngilizce Tümü 25'}
 
 // ease: 1 Tekrar, 2 Zor, 3 İyi, 4 Kolay
