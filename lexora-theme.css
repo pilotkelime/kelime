@@ -2974,3 +2974,8 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 #sh2 .msh.lsort>button.on{border-color:var(--ac)}
 #sh2 .msh.lsort>button.sort-close{justify-content:center;font-weight:700}
 #sh2 .msh.lsort>button.sort-close{justify-content:center!important;text-align:center!important}
+/* v432 sıralama düğmesi etiketli + daha fazla göster */
+.lib-bar .lib-sortbtn{width:auto!important;min-width:44px;padding:0 14px!important;gap:6px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;flex:0 0 auto}
+.lib-bar .lib-sortbtn span{white-space:nowrap}
+.lib-sortnote{margin-left:auto;color:var(--muted);font-size:.8rem}
+.lib-more{display:block;width:100%;min-height:48px;margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:var(--fg);font-weight:700}

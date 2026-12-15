@@ -11,10 +11,14 @@ await p.screenshot({path:'/tmp/t/sort-'+cs+'.png'});
 await p.click('text=Ada göre');await p.waitForTimeout(300);
 assert.equal(await p.evaluate(()=>D.libSort),'name');assert.equal(await p.locator('#sh2').count(),0,'sayfa kapanır');
 const names=await p.evaluate(()=>sortedCourses(D.courses.filter(c=>c.l==='en')).map(c=>c.n));assert.deepEqual(names,['Alfa','Mavi','Zeta']);
+assert.deepEqual(await p.$$eval('.lgrid .lrow2 .li>b',e=>e.map(x=>x.textContent)),['Alfa','Mavi','Zeta'],'ekranda A-Z');
+assert.ok((await p.textContent('.lib-sortbtn')).includes('A–Z'),'düğme etiketi');
 await p.click('.lib-filter');await p.click('text=Seviyeye göre');await p.waitForTimeout(200);
+assert.deepEqual(await p.$$eval('.lgrid .lrow2 .li>b',e=>e.map(x=>x.textContent)),['Alfa','Mavi','Zeta'],'seviye A1,A2,B1');
 assert.equal(await p.evaluate(()=>D.libSort),'level');
 await p.click('.lib-filter');await p.click('text=Elle sırala');await p.waitForTimeout(200);
 assert.equal(await p.evaluate(()=>D.libEdit),true);
 await p.click('.lib-filter');await p.waitForTimeout(200);assert.equal(await p.evaluate(()=>D.libEdit),false,'elle modu ikinci dokunuşta kapanır');
+if(cs==='light'){await p.evaluate(()=>{D.libEdit=false;D.libSort='name';for(let i=0;i<400;i++){D.courses.push({id:'x'+i,n:'Kurs '+i,l:'en',cat:'C'+(i%9)});D.texts.push({id:'xt'+i,l:'en',c:'x'+i,n:'L'+i,t:'Hello world. Test.'})}libView='courses';libLimit=60});const ms=await p.evaluate(async()=>{const t=performance.now();draw();await new Promise(r=>setTimeout(r,50));return performance.now()-t});await p.waitForTimeout(300);console.log('draw ms',Math.round(ms));assert.ok(await p.locator('.lib-more').count()===1,'daha fazla');assert.ok(await p.locator('.lgrid .lrow2').count()<=60,'60 ile sınırlı')}
 await p.close()}
 await b.close();console.log('OK sort')})().catch(e=>{console.error(e);process.exit(1)});
