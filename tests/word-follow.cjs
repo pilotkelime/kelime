@@ -1,0 +1,7 @@
+const {chromium}=require(process.env.PLAYWRIGHT_PATH);const assert=require('assert');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+for(const cs of['light','dark']){const p=await (await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block',colorScheme:cs})).newPage();await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(1000);
+const r=await p.evaluate(()=>{const d=document.createElement('div');d.id='tvw';d.style.cssText='position:fixed;top:10px;left:0;z-index:99999;background:var(--bg,#fff);color:var(--fg,#000);font-size:30px;font-weight:700;padding:30px;line-height:2';d.innerHTML='<span data-vw="0" class="vl-flow" style="--wp:.5;--wc:#1e6bff">a</span> <span data-vw="1" class="vl-flow" style="--wp:.5;--wc:#1e6bff">body</span> can <span data-vw="2" class="vl-flow" style="--wp:.5;--wc:#1e6bff">Irishman</span>';document.body.append(d);const o=[...d.querySelectorAll('[data-vw]')].map(e=>{const w=e.getBoundingClientRect().width,a=getComputedStyle(e,'::after');return{w:Math.round(w),track:parseFloat(a.width),h:a.height,pos:a.position}});window.scrollTo(0,0);return o});
+console.log(JSON.stringify(r));assert.ok(r[0].track>=30&&r[1].track>=r[1].w+12&&r[2].track>=r[2].w+12,'çizgi uzun');assert.equal(r[1].h,'4px');
+await (await p.$('#tvw')).screenshot({path:'/tmp/t/follow-'+cs+'.png'});await p.close()}
+await b.close();console.log('OK word-follow')})().catch(e=>{console.error(e);process.exit(1)});

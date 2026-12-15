@@ -3030,3 +3030,6 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 .lrow2{align-items:stretch!important}
 .lrow2 .lth{flex:0 0 34%!important;width:34%;height:auto!important;min-height:72px;align-self:stretch}
 .lrow2 .li{display:flex;flex-direction:column;justify-content:center;min-width:0;flex:1 1 auto}
+/* v444 kelime takip çizgisi: daha uzun ve kalın; kısa kelimelerde de belirgin (kelimenin iki yanından taşar, en az 2.4em) */
+[data-vw].vl-flow{background-image:none!important;position:relative;padding-bottom:4px!important}
+[data-vw].vl-flow::after{content:"";position:absolute;left:50%;bottom:-2px;height:4px;width:max(calc(100% + 14px),2.4em);transform:translateX(-50%);border-radius:3px;pointer-events:none;background:linear-gradient(var(--wc,#1e6bff),var(--wc,#1e6bff)) 0 0/calc(var(--wp,0)*100%) 100% no-repeat,color-mix(in srgb,var(--ac,#1e6bff) 22%,transparent)}
