@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v444: Kelime takip çizgisi (.vl-flow) ::after ile: 4px, kelimenin iki yanından 7px taşar, en az 2.4em; kısa kelimelerde de belirgin. tests/word-follow.cjs
 - v443: 'YouTube'da nerede kaldın?' sorusu yalnız YouTube iframe ile çalan derslerde (yt && !au) çıkar; kendi sesiyle/ses dosyasıyla çalan derslerde çıkmaz (stats.js visibilitychange + extListenEnd). tests/yt-resume-ask.cjs
 - v442: Tür uyumsuzluğu denetimi (ai.js posAuditList/posAuditRun): anlam fiil gibi (yönetir/yönetmek) ama kelime örnekte isim kullanımında (the pilots) → eksik-anlam kontrolüne w.posq + w.sckCtx ile eklenir, prompt'a 'SEEN AS' bağlamı girer. Ayarlar > Claude ile hazırla > Eksik anlam kontrolü > 🧭 tara. tests/pos-audit.cjs
 - v441: Video cümle modu: mavi + artık kelimeyi doğrudan ekler (vlAddWord: s=1/lv1, gösterilen kısa anlam + örnek cümle, prep=1 → 'Claude ile hazırla' listesi, Geri al çubuğu); kelime adına dokunmak sözlüğü açar. tests/vl-add-word.cjs
