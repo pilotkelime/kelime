@@ -227,7 +227,7 @@ function pairsHtml(w,vb,base,word){const own=sentsOfW(w),bs=base?sentsOfW(base):
  const bw=ss===bs&&base?base.w:word,cap=(x,i,num)=>`<div class="psent" onclick="const t=this.querySelector('.str');if(t)t.hidden=!t.hidden">${num?`<b class="lqn mt${i%5}">${i+1}.</b> `:''}${bold(x.s,bw)}${x.t?`<div class="str" hidden>${trBold(x.h?x.t:esc(x.t),vb.tr||w.tr,i,ss.length)}</div>`:''}</div>`;
  const tile=(src,i)=>`<div class="pimg">${im.length>1?`<span class="pnum mc${i%5}">${i+1}.</span>`:''}<img class="pic" data-img="${esc(src)}" alt=""></div>`;
  // Anki kartındaki kural: resim sayısı = cümle sayısı ise her cümle kendi resminin altında; değilse resimler ızgarada, cümleler altta sırayla
- if(im.length>1&&im.length===ss.length)return`<div class="pairs pgrid${im.length%2?' podd':''}">${im.map((src,i)=>`<div class="pair">${tile(src,i)}${cap(ss[i],i,false)}</div>`).join('')}</div><div id="str" hidden></div>`;
+ if(im.length>1&&ss.length>1){const m=Math.min(im.length,ss.length),rest=ss.slice(m);return`<div class="pairs pgrid${im.length%2?' podd':''}">${im.map((src,i)=>`<div class="pair">${tile(src,i)}${i<m?cap(ss[i],i,false):''}</div>`).join('')}</div>${rest.length?`<div class="pcaps">${rest.map((x,j)=>cap(x,m+j,true)).join('')}</div>`:''}<div id="str" hidden></div>`}
  let h='';if(im.length===1)h+=`<div class="pairs"><div class="pair">${tile(im[0],0)}</div></div>`;else if(im.length>1)h+=`<div class="pairs pgrid${im.length%2?' podd':''}">${im.map((src,i)=>`<div class="pair">${tile(src,i)}</div>`).join('')}</div>`;
  if(ss.length)h+=`<div class="pcaps${ss.length==2&&im.length!=1?' ptwo':''}">${ss.map((x,i)=>cap(x,i,ss.length>2||(ss.length>1&&im.length<2))).join('')}</div>`;
  return h+'<div id="str" hidden></div>'}
