@@ -3215,3 +3215,8 @@ body.adfull main{padding-top:0!important;padding-bottom:0!important}
 /* v474 tekrar: üst çubuk daha ince, kart yukarı yaslı */
 .rtop.rtop-anki{padding:2px 10px!important;min-height:0}
 body.reviewing .rev #cf{margin-top:0}
+
+/* v477 anlam rozeti: resmin sağ üst köşesinde, düzeni itmez */
+.rev .rsense{position:absolute!important;top:58px;right:14px;left:auto;z-index:6;margin:0!important;align-self:auto;min-height:32px!important;padding:3px 12px!important;gap:4px;font-size:14px!important;font-weight:700;color:#fff!important;background:rgba(10,18,32,.62)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.rev .rsense::before{content:"";position:absolute;inset:-6px}
+.rev .rsense span{font-size:17px}

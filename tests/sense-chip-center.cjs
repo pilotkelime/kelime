@@ -13,6 +13,6 @@ await p.evaluate(()=>{const now=Date.now();D.words['en:bank']={w:'bank',l:'en',s
 await p.waitForTimeout(800);
 const ch=await p.evaluate(()=>{const e=document.querySelector('.rsense');return e?e.textContent.trim():''});
 console.log(ch);assert.ok(/Anlam \d\/2 · bank/.test(ch),'rozet yok: '+ch);
-await p.click('.rsense');await p.waitForTimeout(600);
+const lay=await p.evaluate(()=>{const c=document.querySelector('.rsense').getBoundingClientRect(),f=document.querySelector('#cf').getBoundingClientRect(),b=document.querySelector('.rtop').getBoundingClientRect();return{right:Math.round(innerWidth-c.right),fy:Math.round(f.top),bb:Math.round(b.bottom),top:Math.round(c.top)}});console.log(JSON.stringify(lay));assert.ok(lay.right<=20&&Math.abs(lay.fy-lay.bb)<=2&&lay.top>=lay.bb-2,'rozet sağ üstte, kartı itmemeli '+JSON.stringify(lay));await p.click('.rsense');await p.waitForTimeout(600);
 const open=await p.evaluate(()=>!!document.querySelector('#sh,.ankim,.lvl')&&document.body.innerText.includes('bank'));
 assert.ok(open,'kelime paneli açılmalı');console.log('OK sense-chip-center');await b.close()})().catch(e=>{console.error(e.message);process.exit(1)})
