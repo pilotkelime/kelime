@@ -3041,3 +3041,6 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 #p .vsact button{width:48px;height:44px;min-height:44px;border:0;background:transparent;color:inherit;display:grid;place-items:center;padding:0;cursor:pointer}
 #p .vspk .vswr{align-items:center}
 #p .vspk .vsgl{display:block;opacity:.75}
+#v .vspk .lvc.lpur{min-width:48px;background:#ffd0e2;color:#8a1f4b}
+:root[data-theme=dark] #v .vspk .lvc.lpur{background:#5f2a45;color:#ffd0e2}
+#v .vspk .vsgl{display:block;opacity:.75}
