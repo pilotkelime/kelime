@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v485: Tekrar ekranı ⋮ menüsü AnkiDroid gibi açılır liste (Yeniden yap, Bayrak ▸, Notu İşaretle/düzenle, Kartı Göm/Askıya Al, Notu Sil, Yazı tahtası); Seslendir/Deste ayarları/Kart bilgisi/Vadeyi ayarla/Unut üst çubukta yeni ⚙ çarkına taşındı; gerçek 'Yeniden yap' (revRedo). tests/rev-menu.cjs
 - v484: Bayrak AnkiDroid gibi: kartın sol üst köşesinde renkli bayrak ikonu (eski 5px çizgi kalktı, kartı itmiyor); ⋮ menüsünde tek 'Bayrak' satırı, açılınca ikonlu liste (Bayrak Yok, Kırmızı…Mor). tests/flag-icon.cjs
 - v483: Kart düzeni kuralı: ön yüz resim → resmin altında örnek cümle → kelime; arka yüz çeviriler. normFront() şablonu çalışma anında bu sıraya çevirir (cümle üstteyse indirir, yalnız arka yüzdeyse öne alır, tekrarı siler; senseSentBack açıksa dokunmaz). tests/card-order.cjs
 - v482: ankiplus.js (yeni): Kart bilgisi, Vadeyi ayarla (revDueSheet), Unut, Sil, Beyaz tahta, klavye kısayolları, kardeş anlam kartı gömme (conf.buryRel, varsayılan açık), Özel çalışma (limit artır/ileri tekrar/unutulanlar: D.day.xn/xr/ah/fg), deste yeniden adlandır/sil, Bul ve değiştir. anki.js: newQuota/revDone/revDue. tests/ankiplus.cjs

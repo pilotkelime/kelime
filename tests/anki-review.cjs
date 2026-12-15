@@ -10,7 +10,7 @@ const land=await p.evaluate(()=>({deck:!!document.querySelector('.ad .ad-row'),b
 await p.click('.ad-row');await p.waitForTimeout(900);
 const top=await p.evaluate(()=>{const t=document.querySelector('.rtop');const bt=[...t.querySelectorAll('button')].map(e=>e.getAttribute('aria-label')||e.title);return{btns:bt,counts:[...t.querySelectorAll('.rcounts b')].map(e=>e.textContent+(e.classList.contains('cur')?'*':'')),deckName:!!t.querySelector('.rdn'),show:document.querySelector('.rbot .show').getBoundingClientRect().height,showTxt:document.querySelector('.rbot .show').textContent}});
 console.log('top',JSON.stringify(top));
-assert.ok(top.btns.join()==='Geri,Seçenekler'&&!top.deckName&&top.counts.length===3&&top.counts.some(c=>c.endsWith('*')),'üst çubuk');
+assert.ok(top.btns.join()==='Geri,Ayarlar,Seçenekler'&&!top.deckName&&top.counts.length===3&&top.counts.some(c=>c.endsWith('*')),'üst çubuk');
 assert.ok(top.show>=64&&top.showTxt==='Cevabı göster','büyük cevap düğmesi');
 await p.screenshot({path:'/tmp/t/anki-q.png'});
 await p.click('.rbot .show');await p.waitForTimeout(500);

@@ -5,7 +5,7 @@ const r=await p.evaluate(async()=>{
  D.lang='en';D.words={};for(let i=0;i<3;i++)D.words['en:n'+i]={w:'n'+i,l:'en',s:1,lv:1,tr:'x',en:'y',hint:'h',ex:'e n'+i,deck:'D',addAt:Date.now(),sc:{t:0,due:0,ivl:0,fac:0,reps:0,lapses:0,step:0,pos:i}};DV++;
  window._adIn=true;startRev(encodeURIComponent('@L:en|D'));await new Promise(r=>setTimeout(r,600));
  const o={};o.k=rv.k;D.words[rv.k].flag=0;revShow();await new Promise(r=>setTimeout(r,300));o.none=!!document.querySelector('.flagic');
- revMenu();o.mrow=!!document.querySelector('.msh .fgrow');revFlagMenu();o.rows=document.querySelectorAll('.flagmenu .fgrow').length;
+ revMenu();o.mrow=!![...document.querySelectorAll('.rv-menu button')].find(x=>/Bayrak/.test(x.textContent));revFlagMenu();o.rows=document.querySelectorAll('.rv-menu .fgrow').length;
  revAct('flag',1);await new Promise(r=>setTimeout(r,300));o.flag=D.words[rv.k].flag;o.ic=!!document.querySelector('.flagic svg');o.pos=document.querySelector('.flagic')&&getComputedStyle(document.querySelector('.flagic')).position;o.bar=!!document.querySelector('.flagbar');
  revFlagMenu();revAct('flag',0);await new Promise(r=>setTimeout(r,300));o.off=D.words[rv.k].flag;o.ic2=!!document.querySelector('.flagic');return o});
 console.log(JSON.stringify(r));
