@@ -13,7 +13,7 @@ const r=await p.evaluate(async()=>{const out={};const L=localStorage;L.setItem('
  out.nagStale=syncNag().includes('Drive yedeği');out.nagText=syncNag().replace(/<[^>]+>/g,'').slice(0,80);
  L.setItem('lexora-gsynclast',String(Date.now()-3600e3));out.nagFresh=syncNag()==='';
  // 4) kurulu değilse yedek uyarısı Drive kurulumunu önerir
- L.removeItem('lexora-gclient');L.removeItem('lexora-gsync');L.removeItem('lexora-bak-snooze');D.words={};for(let i=0;i<40;i++)D.words['en:w'+i]={w:'w'+i,s:2};delete D.lastBackup;save();go('lib');libSet('home');await new Promise(r=>setTimeout(r,500));out.nagSetup=(document.querySelector('.bak-nag')||{}).textContent||'';
+ L.removeItem('lexora-gclient');L.removeItem('lexora-gsync');L.removeItem('lexora-bak-snooze');D.words={};for(let i=0;i<40;i++)D.words['en:w'+i]={w:'w'+i,s:2};delete D.lastBackup;save();out.nagSetup=backupNag().replace(/<[^>]+>/g,'');
  // 5) kurulu ve taze ise yedek uyarısı yok
  L.setItem('lexora-gclient','x.apps.googleusercontent.com');L.setItem('lexora-gsync','1');L.setItem('lexora-gsynclast',String(Date.now()-3600e3));go('lib');libSet('home');await new Promise(r=>setTimeout(r,500));out.nagFreshHome=!!document.querySelector('.nag');
  // 6) kurulum kutusu: kopyala düğmeleri

@@ -94,7 +94,6 @@ function libScreen(v){ensureCourses();const l=lang();
  const recent=D.texts.map((t,i)=>[t,i]).filter(([t])=>t.l===l&&t!==last).slice(-12).reverse();
  const top=libView!=='home'?'':`<div class="dgoal" onclick="tab='stats';draw()"><div class="dgt"><b>🪙 ${cn} / ${g}</b><small>bugünkü hedef</small><span>${cn>=g?'🎉 Tamam!':Math.max(0,g-cn)+' coin kaldı'}</span></div><div class="dgb"><i style="width:${Math.min(100,100*cn/g)}%"></i></div>
  <div class="dgs"><span>⏱ ${fmtMin(dayVal(dk,'rt',l))}</span><span>🎧 ${fmtMin(dayVal(dk,'lt',l))}</span><span>🆕 ${dayVal(dk,'lq',l)}</span><span>🔁 ${dayVal(dk,'rev',l)}</span></div></div>
- ${backupNag()}
  ${lxContinueHtml(last,l)}`;v.innerHTML=top+libBody(l,cs);fill()}
 function openC(id){D.curCourse=id;tab='course';draw()}
 function lessonRow(t,i,n){const s=lessonStats(t),pg=pagesOf(t).length,tv=thumbOf(t);const sm=typeof SELM!=='undefined'&&SELM,on=sm&&SELM.has(t.id);return`<div class="lrow2${t.done?' done':''}${sm?' selm':''}${on?' seled':''}" data-i="${i}" onclick="${sm?`selToggle(${i})`:`openL(${i})`}"><div class="lth" style="background:${grad(n)}">${sm?`<i class="selk">${on?'✓':''}</i>`:''}${tv?`<img data-img="${esc(tv)}" alt="">`:`<span>${n+1}</span>`}${t.yt?'<i class="vbadge">🎬</i>':t.au?'<i class="vbadge">🎧</i>':''}${t.done?'<i class="dbadge">✓</i>':''}</div>
