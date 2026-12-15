@@ -73,7 +73,7 @@ function libBody(l,cs){const all=D.texts.map((t,i)=>[t,i]).filter(([t])=>t.l===l
  else if(libView==='recent')body=lxWorkedShelf(l)+`<div class="sec"><h3>Son eklenen dersler</h3></div><div class="lgrid">${all.slice(-40).reverse().map(([t,i])=>lrowHtml(t,i)).join('')||'<div class="box">Ders yok.</div>'}</div>`;
  else body=`<div class="sec"><h3>${KIND[libView][0]} ${KIND[libView][1]}</h3></div><div class="lgrid">${sc.filter(c=>courseKind(c)===libView).map(c=>crowHtml(c,l)).join('')||'<div class="box">Bu türde kurs yok.</div>'}</div>`;
  const cont=(libView==='home'||libView==='playlist'||libView==='feed'||D.libEdit)?'':lxContinueHtml(last,l);
- return cont+chips+body}
+ return chips+cont+body}
 
 // ---- Etiket ve sıralama ----
 let libTag='',libCategory='*';
