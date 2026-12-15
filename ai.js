@@ -253,7 +253,7 @@ async function bridgeAuto(){if(autoBusy){autoStop=true;const b=$('#bpauto');if(b
 const bsz=()=>D.bsz||40;
 // Yarıda kesilmiş/parça parça yapıştırılmış cevaptan tamamlanmış kelime nesnelerini çıkarır
 function jsonObjs(raw){const out=[];let d=0,st=-1,str=false,esc2=false;for(let i=0;i<raw.length;i++){const c=raw[i];if(str){if(esc2)esc2=false;else if(c==='\\')esc2=true;else if(c==='"')str=false;continue}
-  if(c==='"'){if(d>0)str=true;continue}if(c==='{'){if(d===0)st=i;d++}else if(c==='}'){if(d>0){d--;if(d===0&&st>=0){try{const o=JSON.parse(raw.slice(st,i+1));if(o&&(o.word||o.lemma)&&(Array.isArray(o.senses)||o.tagsonly))out.push(o)}catch(e){}st=-1}}}}return out}
+  if(c==='"'){if(d>0)str=true;continue}if(c==='{'){if(d===0)st=i;d++}else if(c==='}'){if(d>0){d--;if(d===0&&st>=0){try{const o=JSON.parse(raw.slice(st,i+1));if(o&&(o.word||o.lemma)&&(Array.isArray(o.senses)||Array.isArray(o.fill)||o.tagsonly))out.push(o)}catch(e){}st=-1}}}}return out}
 
 // Hazırlanacak listesi: dokununca kart, ✕ ile listeden çıkar
 document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.plr');if(!r)return;const k=r.dataset.k,w=D.words[k];if(!w)return;

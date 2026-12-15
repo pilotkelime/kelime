@@ -9,12 +9,12 @@ const r=await p.evaluate(()=>{const now=Date.now(),o={};D.lang='en';D.models={'7
   'en:ok':{w:'ok',l:'en',s:1,lv:1,tr:'a / b',en:'a / b',deck:'D',addAt:now,ex:'A. / B.',aiSenses:[{ex:'A.',img:''},{ex:'B.',img:''}],sc:{t:0}}};DV++;
  conf().senseCards=true;D.words['en:at once#1']=undefined;delete D.words['en:at once#1'];senseSync();
  o.list=sentGapList('en').map(x=>x[0]).sort();o.prompt=sentGapPrompt(sentGapList('en').filter(x=>x[0]==='en:at once'),'en');
- const res=bridgeCore([{word:'at once',fill:[{sense:2,sentence:'Come here <b>at once</b> ⚡!',sentence_tr:'Hemen buraya gel!',image_prompt:'a parent calling'}]},{word:'full',fill:[{sense:2,sentence:'I paid the <b>full</b> price 💰.',sentence_tr:'<b>Tam</b> fiyatı ödedim.',image_prompt:'x'}]}],'en');
+ const raw='Tamam, işte:\n```json\n'+JSON.stringify([{word:'at once',fill:[{sense:2,sentence:'Come here <b>at once</b> ⚡!',sentence_tr:'Hemen buraya gel!',image_prompt:'a parent calling'}]},{word:'full',fill:[{sense:2,sentence:'I paid the <b>full</b> price 💰.',sentence_tr:'<b>Tam</b> fiyatı ödedim.',image_prompt:'x'}]}])+'\n```';o.parsed=jsonObjs(raw).length;const res=bridgeCore(jsonObjs(raw),'en');
  o.res=res;const a=D.words['en:at once'],f=D.words['en:full'];
  o.cnt=[sentCount(a),sentCount(f)];o.cum=a.note.f[2];o.fa=f.aiSenses.map(x=>x.ex);o.fex=f.ex;o.fextr=f.extr;o.img=a.aiSenses[1]&&a.aiSenses[1].img;o.child=D.words['en:at once#2']&&D.words['en:at once#2'].ex;
  o.left=sentGapList('en').map(x=>x[0]);return o});
 console.log(JSON.stringify(r));
 assert.deepEqual(r.list,['en:at once','en:full']);assert.ok(/MISSING|\| 2$/m.test(r.prompt)&&/at once \| 1\) aynı anda; 2\) hemen/.test(r.prompt),'istem');
-assert.equal(r.res.fillN,2);assert.deepEqual(r.cnt,[2,2]);assert.ok(/Everyone/.test(r.cum)&&/Come here/.test(r.cum)&&/<b[^>]*>2\.<\/b>/.test(r.cum),'Cümle alanı');
+assert.equal(r.parsed,2,'ayrıştırıcı fill kayıtlarını almalı');assert.equal(r.res.fillN,2);assert.deepEqual(r.cnt,[2,2]);assert.ok(/Everyone/.test(r.cum)&&/Come here/.test(r.cum)&&/<b[^>]*>2\.<\/b>/.test(r.cum),'Cümle alanı');
 assert.ok(/Tam fiyat|full price/.test(r.fa[1])&&/ \/ /.test(r.fex)&&/ \/ /.test(r.fextr),'aiSenses/ex');assert.equal(r.img,'a parent calling');assert.ok(/Come here/.test(r.child),'çocuk kart');assert.deepEqual(r.left,[]);
 assert.deepEqual(errs,[]);console.log('OK sent-gap');await b.close()})().catch(e=>{console.error(e.message);process.exit(1)})
