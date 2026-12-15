@@ -21,6 +21,6 @@ await feedPreview('r',0);await new Promise(r=>setTimeout(r,500));const pv=!!docu
  await feedAdd('b',0);await new Promise(r=>setTimeout(r,300));const bb=D.courses.find(c=>c.n==='BBC News');
  await feedAdd('n',0);await new Promise(r=>setTimeout(r,400));
  const c=D.courses.find(c=>c.n==='Güncel (Wikipedia)');
- const left=document.querySelectorAll('.fdc').length;return{back,sixOk,gnpErr,hasYt,ytOk,bAu,pv,stillThere,chips,left,bbc:!!bb,voa:va&&va.au,voaCourse:!!D.courses.find(c=>c.n==='VOA Learning English'),items,added:D.texts.length-before,course:!!c,wu:(D.texts[D.texts.length-1]||{}).wu,seen:(D.feedSeen||[]).length,tabs:[...document.querySelectorAll('.lib-chips button')].some(b=>/Güncel/.test(b.textContent))}});
+ const left=document.querySelectorAll('.fdc').length;return{back,sixOk,gnpErr,hasYt,ytOk,bAu,pv,stillThere,chips,left,bbc:!!bb,voa:va&&va.au,voaCourse:!!D.courses.find(c=>c.n==='VOA Learning English'),items,added:D.texts.length-before,course:!!c,wu:(D.texts[D.texts.length-1]||{}).wu,seen:(D.feedSeen||[]).length,tabs:LIBTABS.some(x=>/Güncel/.test(x[1]))}});
 assert(r.back&&r.sixOk&&r.gnpErr&&r.hasYt&&r.ytOk&&r.bAu&&r.pv&&r.stillThere===r.items&&r.left<=r.items-4&&r.chips.length>=3&&r.bbc&&r.voa==='https://x.test/a.mp3'&&r.voaCourse&&r.items>=6&&r.added>=4&&r.course&&r.tabs&&/wikipedia/.test(r.wu),JSON.stringify(r));
 console.log('OK',JSON.stringify(r),er);await b.close()})().catch(e=>{console.error(e);process.exit(1)});
