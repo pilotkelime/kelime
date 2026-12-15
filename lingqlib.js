@@ -51,7 +51,7 @@ window.lqApply=lqApply;
 window.importPackData=function(P){let nL=0,nU=0,nA=0,first=null;const added=[],now=Date.now();
  for(const C of P.courses||[]){if(!C||!C.n)continue;const l=C.l||'en';let c=(C.lqid&&D.courses.find(x=>x.l===l&&x.lqid==C.lqid))||D.courses.find(x=>x.l===l&&x.n===C.n);
   if(!c){c={id:uid('c'),l,n:String(C.n).slice(0,140),at:now};D.courses.push(c)}
-  const cv=httpsOnly(C.cover);if(cv&&!c.cover)c.cover=cv;const lv=lqLevel(C.lvl);if(lv&&!c.lvl)c.lvl=lv;if(C.lqid&&!c.lqid)c.lqid=C.lqid;if(C.src&&!c.src)c.src=C.src;if(C.desc&&!c.desc)c.desc=String(C.desc).slice(0,500);if(C.cat&&!c.cat)c.cat=String(C.cat).slice(0,40);c.mt=now;first=first||c.id;
+  const cv=httpsOnly(C.cover);if(cv&&!c.cover)c.cover=cv;const lv=lqLevel(C.lvl);if(lv&&!c.lvl)c.lvl=lv;if(C.lqid&&!c.lqid)c.lqid=C.lqid;if(C.src&&!c.src)c.src=C.src;if(C.desc&&!c.desc)c.desc=String(C.desc).slice(0,500);if(C.cat&&(!c.cat||c.catAuto)){c.cat=String(C.cat).slice(0,40);delete c.catAuto}c.mt=now;first=first||c.id;
   for(const L of C.lessons||[]){if(!L||!L.n)continue;const hs=Array.isArray(L.sents)&&L.sents.length;
    const ex=(L.lqid&&D.texts.find(t=>t.l===l&&t.lqid==L.lqid))||D.texts.find(t=>t.c===c.id&&t.n===L.n);
    if(ex){let ch=lqApply(ex,L);if(hs&&!ex.trs&&L.sents.some(z=>z[1])){ex.trs=packTrs(ex,L.sents);ch=true}if(L.done&&!ex.done){ex.done=true;ch=true}if(ch){ex.mt=now;nU++;if(ex.au)nA++}continue}

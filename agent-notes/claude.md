@@ -703,3 +703,8 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v414
 - İngilizce kısaltmalar (I'll, you're, they've, don't…): `lxContr` (lingq.js) yardımcı fiil tablosundan anlam/genişletme verir; `gtxTr`/`sentGtx` kısaltmayı artık "ill" diye çevirmez. Eski yanlış kayıtlar `lxFixContractions` ile bir kez düzeltilir (`D.contrFix`; eski değer `w.trOld`'a taşınır, silinmez). Test: tests/contractions.cjs.
+
+## v479 (Claude, LingQ paketleri)
+- `packPick(js)` (importer.js): Ekle → Dosya çoklu seçimde `x-parcaN.json` parçaları varsa aynı içerikli büyük `x.json` atlanır ve özet satırında söylenir. Sebep: Drive/Lexora'da lexora-lingq-ingilizce-kitaplar2.json (≈39 MB) ile 8 parçası aynı (aynı `at`, toplam boyut eşit); büyük dosya telefonda belleği zorlar.
+- importPackData: paketteki LingQ kategorisi (`C.cat`) artık otomatik kategoriyi (`c.catAuto`) geçer; elle verilen kategoriye dokunulmaz. Seviye paketleri önce yüklenip lqAutoCats kategori koyunca konu paketlerinin (bilim, kitaplar…) kategorisi kayboluyordu.
+- Test: tests/lingq-pack-pick.cjs
