@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v488: 'Son güncellenen' artık her içerik değişikliğini görür: aiApply/aiTagsOnly/aiAddSenses/aiFillSents/Gemini resim/editör kaydı/Bul-değiştir/LingQ anlam düzenleme w.amod=Date.now() yazar (eskiden sadece Anki senkronu ve resim). Satırda ✏️ + zaman.
 - v487: Düzeltme: jsonObjs 'fill' kayıtlarını kabul etmiyordu (Eksik cümle kontrolü cevabı 'tamamlanmış kelime bulunamadı' diyordu). Test artık ayrıştırıcıdan geçiyor.
 - v486: 'Eksik cümle kontrolü' (ai.js: sentGapList/sentGapPrompt/aiFillSents): çok anlamlı ama anlamdan az cümlesi olan kelimeleri bulur, Claude'a kopyalanacak istem üretir; cevap {word,fill:[{sense,sentence,sentence_tr,image_prompt}]} aynı Uygula kutusundan işlenir (Anki Cümle alanı, aiSenses, ex/extr, anlam çocuk kartları). tests/sent-gap.cjs
 - v485: Tekrar ekranı ⋮ menüsü AnkiDroid gibi açılır liste (Yeniden yap, Bayrak ▸, Notu İşaretle/düzenle, Kartı Göm/Askıya Al, Notu Sil, Yazı tahtası); Seslendir/Deste ayarları/Kart bilgisi/Vadeyi ayarla/Unut üst çubukta yeni ⚙ çarkına taşındı; gerçek 'Yeniden yap' (revRedo). tests/rev-menu.cjs
