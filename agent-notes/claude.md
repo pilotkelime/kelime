@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v425: Pilot isteğiyle Günün Kelime Paketi kaldırıldı (dailylq.js, ana sayfa kartı, paket listesi/çalışma akışı, CSS, tests/daily-lq.cjs); Günün kelimesi (wotd) kaldı. Eski D.bk ayarı home render'da silinir. Tekrar çalışması Anki tekrar kısmında yapılacak.
 - v424: v423'teki anki.js sözdizimi hatasını (geri alma kalıntısı) düzeltti; Anki ekranı yeniden çalışıyor.
 - v423: Bilgi Kartları / günün kelimeleri özelliği Pilot'un isteğiyle tamamen geri alındı (cards.js, ana sayfa kartı, Anki ekranı kancaları, CSS, test). Mevcut Günün Kelime Paketi (rv.seq) ve Anki ekranı olduğu gibi kaldı; ileride yalnız oradaki çalışma konuşulacak.
 - v422: Günün kelimeleri Anki ekranı: ince üst çubuk (geri, sayaç, ⚙, ⋮; bkTop) ve altta seviye çubuğu (yoksay, 1-4 = Anki Tekrar/Zor/İyi/Kolay, ✓ biliyorum; bkBar). Yalnız rv.bk için.

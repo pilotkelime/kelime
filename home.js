@@ -195,6 +195,7 @@
   }
 
   window.lxRenderHome = function lxRenderHome() {
+    if (D && D.bk !== undefined) { try { delete D.bk; save(); } catch (e) {} } // eski Bilgi Kartları ayarı (kaldırıldı)
     if (typeof D === 'undefined') return '';
     const l = typeof lang === 'function' ? lang() : (D.lang || 'en');
     const dk = typeof dkey === 'function' ? dkey() : new Date().toISOString().slice(0, 10);

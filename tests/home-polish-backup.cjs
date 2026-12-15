@@ -8,7 +8,7 @@ const r=await p.evaluate(async()=>{const out={};D.lang='en';D.words={};for(let i
  const svg=document.querySelector('.lx-ring-wrap svg'),wrap=document.querySelector('.lx-ring-wrap');out.ring=[Math.abs(R(svg).cx-R(wrap).cx),Math.abs(R(svg).cy-R(wrap).cy)];
  const pl=document.querySelector('#nav .nv-add'),ic=pl.querySelector('svg');out.plus=[Math.abs(R(ic).cx-R(pl).cx),Math.abs(R(ic).cy-R(pl).cy)];
  const nav=document.querySelector('#nav');out.navMid=Math.abs(R(pl).cx-innerWidth/2);
- out.pack=(document.querySelector('.lx-lqp-h b')||{}).textContent;out.html=document.body.innerText.includes('LingQ');
+ out.html=document.body.innerText.includes('LingQ');
  out.nag1=!!document.querySelector('.bak-nag');
  document.querySelector('.bak-snooze').click();out.nagAfterSnooze=!!document.querySelector('.bak-nag');await show();out.nagReload=!!document.querySelector('.bak-nag');
  localStorage.removeItem('lexora-bak-snooze');localStorage.setItem('lexora-gsync','1');localStorage.setItem('lexora-gclient','x');localStorage.setItem('lexora-gsynclast',String(Date.now()-3600e3));await show();out.nagDrive=!!document.querySelector('.bak-nag');
@@ -17,6 +17,6 @@ const r=await p.evaluate(async()=>{const out={};D.lang='en';D.words={};for(let i
  out.snap=await autoSnap(true);D.words['en:extra']={w:'extra',s:1};save();window.confirm=()=>true;go('bak');await new Promise(r=>setTimeout(r,500));out.listed=document.querySelectorAll('#asn .row').length;await snapRestore(0);await new Promise(r=>setTimeout(r,300));out.restored=!D.words['en:extra']&&Object.keys(D.words).length===40;return out});
 console.log(JSON.stringify(r));
 assert(r.ring[0]<.6&&r.ring[1]<.6,'halka svg kutusuyla ortalı olmalı '+r.ring);assert(r.plus[0]<.6&&r.plus[1]<.6,'+ simgesi düğmede ortalı '+r.plus);assert(r.navMid<1,'+ ekranın ortasında '+r.navMid);
-assert.equal(r.pack,'Günün Kelime Paketi');assert(!r.html,'ana ekranda LingQ yazmamalı');
+assert(!r.pack,'paket kartı kaldırıldı');assert(!r.html,'ana ekranda LingQ yazmamalı');
 assert(r.nag1&&!r.nagAfterSnooze&&!r.nagReload,'Sonra ertelemeli');assert(!r.nagDrive,'Drive taze iken uyarı yok');assert(r.nagDriveOld,'Drive eski ise uyarı var');
 assert(r.snap&&r.listed>=1&&r.restored,'otomatik kopya');assert.deepEqual(errs,[]);console.log('OK');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
