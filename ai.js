@@ -49,7 +49,7 @@ const NUM=(i,h)=>`<div style="margin:6px 0"><b style="opacity:.75">${i+1}.</b> $
 function aiSenses(r){if(Array.isArray(r.senses)&&r.senses.length)return r.senses.slice(0,4);return[{tr:r.tr,en:r.en,sentence:r.sentence,sentence_tr:r.sentence_tr,image_prompt:r.image_prompt}]}
 function aiApply(k,r){const w=D.words[k];if(!w)return;w.amod=Date.now();delete w.prep;delete w.misq;const plainS=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim(),de=k.startsWith('de:'),S=aiSenses(r),multi=S.length>1;
  w.tr=S.map(x=>plainS(x.tr)).filter(Boolean).join(' / ');w.en=S.map(x=>plainS(x.en)).filter(Boolean).join(' / ');if(r.forms)w.ar=plainS(r.forms);if(r.pos)w.pos=r.pos;if(r.hint)w.hint=plainS(r.hint);
- if(S[0].sentence)w.ex=plainS(S[0].sentence);if(S[0].sentence_tr)w.extr=plainS(S[0].sentence_tr);w.aiSenses=S.map(x=>({ex:plainS(x.sentence),img:x.image_prompt||''}));
+ if(S[0].sentence)w.ex=plainS(S[0].sentence);if(S[0].sentence_tr)w.extr=plainS(S[0].sentence_tr);w.aiSenses=S.map(x=>({ex:plainS(x.sentence),tr:plainS(x.sentence_tr),img:x.image_prompt||''}));
  const sent=x=>de?`${safeB(x.sentence)}<div class="strz">(${safeB(x.sentence_tr)})</div>`:`${safeB(x.sentence)} <span ${TOG}>🇹🇷</span><span style="display:none;font-size:16px;font-style:italic;opacity:.85;margin:2px 0 4px">${safeB(x.sentence_tr)}</span>`;
  const n=noteOf(w),m=D.models[n.mid],f=[...n.f],set=(name,v)=>{const i=m.flds.indexOf(name);if(i>=0&&v!=null)f[i]=v};
  const head=de&&r.forms&&/^(der|die|das)\s/i.test(r.forms)?esc(plainS(r.forms)):esc(w.w);
@@ -287,9 +287,9 @@ function aiFillSents(k,r){const w=D.words[k];if(!w)return 0;w.sgk=1;const plainS
  const sent=x=>de?`${safeB(x.sentence)}<div class="strz">(${safeB(x.sentence_tr)})</div>`:`${safeB(x.sentence)} <span ${TOG}>🇹🇷</span><span style="display:none;font-size:16px;font-style:italic;opacity:.85;margin:2px 0 4px">${safeB(x.sentence_tr)}</span>`;
  let old=[];try{old=sentsOfW(w)}catch(e){}
  if(w.note){try{const nt=noteOf(w),m=D.models[nt.mid],i=m?m.flds.indexOf('Cümle'):-1;if(i>=0){const f=[...nt.f];let cur=String(f[i]||'');if(c<=1){let inner=cur;const mm=cur.match(/^\s*<div>([\s\S]*)<\/div>\s*$/);if(mm)inner=mm[1];cur=NUM(0,inner)}f[i]=cur+F.map((x,j)=>NUM(c+j,sent(x))).join('');w.note={...w.note,f}}}catch(e){}}
- const A=(w.aiSenses||[]).slice();for(let j=0;j<n;j++){if(!A[j])A[j]={ex:'',img:''};if(!A[j].ex&&old[j])A[j].ex=plainS(old[j].s)}F.forEach((x,j)=>{A[c+j]={ex:plainS(x.sentence),img:A[c+j]&&A[c+j].img||x.image_prompt||''}});w.aiSenses=A;
+ const A=(w.aiSenses||[]).slice();for(let j=0;j<n;j++){if(!A[j])A[j]={ex:'',img:''};if(!A[j].ex&&old[j]){A[j].ex=plainS(old[j].s);if(old[j].t&&!A[j].tr)A[j].tr=plainS(old[j].t)}}F.forEach((x,j)=>{A[c+j]={ex:plainS(x.sentence),tr:plainS(x.sentence_tr),img:A[c+j]&&A[c+j].img||x.image_prompt||''}});w.aiSenses=A;
  if(!w.note){const ex=String(w.ex||''),ps=ex?ex.split(/\s+\/\s+/):[],ts=String(w.extr||'').split(/\s+\/\s+/).filter(Boolean);w.ex=[...ps,...F.map(x=>plainS(x.sentence))].join(' / ');if(ts.length===ps.length)w.extr=[...ts,...F.map(x=>plainS(x.sentence_tr))].join(' / ')}
- for(let j=1;j<=n;j++){const ch=D.words[k+'#'+j];if(ch&&!ch.ex&&A[j-1]&&A[j-1].ex)ch.ex=A[j-1].ex}
+ for(let j=1;j<=n;j++){const ch=D.words[k+'#'+j];if(ch&&A[j-1]){if(!ch.ex&&A[j-1].ex)ch.ex=A[j-1].ex;if(!ch.extr&&A[j-1].tr)ch.extr=A[j-1].tr}}
  F.forEach((x,j)=>{const ch=D.words[k+'#'+(c+j+1)];if(ch&&x.sentence_tr&&!ch.extr)ch.extr=plainS(x.sentence_tr)});
  w.amod=Date.now();return F.length}
 function senseCheckPrompt(list,l){const L=l==='de'?'German':'English';return`You are an expert ${L}-Turkish linguist and YDS/YÖKDİL teacher. Below are vocabulary cards that currently have ONLY ONE meaning. For each word decide whether it has another COMMON, clearly different, everyday or exam-relevant meaning that a learner must know (e.g. a noun and a very common verb use, or a second everyday sense). Do NOT add rare, archaic, slang or near-synonym senses, and never repeat the existing meaning.
@@ -307,6 +307,6 @@ function aiAddSenses(k,r){const w=D.words[k];if(!w)return 0;w.sck=1;delete w.pos
  const addF=(name,items)=>{const i=m.flds.indexOf(name);if(i<0)return;let cur=String(f[i]||'');if(c<=1){let inner=cur;const mm=cur.match(/^\s*<div>([\s\S]*)<\/div>\s*$/);if(mm&&name==='Cümle')inner=mm[1];cur=NUM(0,inner)}f[i]=cur+items.map((h,j)=>NUM(c+j,h)).join('')};
  addF('Cümle',S.map(sent));addF('Türkçe',S.map(x=>esc(plainS(x.tr))));addF('İngilizce',S.map(x=>esc(plainS(x.en))));
  w.tr=[w.tr,...S.map(x=>plainS(x.tr))].filter(Boolean).join(' / ');if(w.en)w.en=[w.en,...S.map(x=>plainS(x.en))].filter(Boolean).join(' / ');
- w.aiSenses=(w.aiSenses||[{ex:w.ex||'',img:''}]).concat(S.map(x=>({ex:plainS(x.sentence),img:x.image_prompt||''})));
+ w.aiSenses=(w.aiSenses||[{ex:w.ex||'',img:''}]).concat(S.map(x=>({ex:plainS(x.sentence),tr:plainS(x.sentence_tr),img:x.image_prompt||''})));
  if(!w.sl){w.sl={};for(let j=0;j<c;j++)w.sl[j]=w.s==2?5:(w.lv||1)}S.forEach((_,j)=>w.sl[c+j]=1);
  w.note={...w.note,f};w.amod=Date.now();try{setLevel(w,Math.min(...Object.values(w.sl)))}catch(e){}return S.length}
