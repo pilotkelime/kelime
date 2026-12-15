@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v480: Günlük tekrar sınırı dil başına ayrı (D.day.rl, revDone); sayaç bir dilde azalınca diğeri etkilenmez, geri al düzeltir. tests/rev-quota-lang.cjs
 - v478: Anlam kartı örnek cümlesi: cümle sayısı anlam sayısından az/eşitse sırayla eşlenir (eskiden tam eşleşme şartı vardı); Deste ayarları > c15 'örnek cümle arka yüzde' (conf.senseSentBack, BUILTIN_B). tests/sense-cards-anki.cjs
 - v477: Anlam rozeti (.rsense) resmin sağ üst köşesinde yarı saydam rozet olarak üstüne biner (position:absolute), kartı aşağı itmez. tests/sense-chip-center.cjs düzen denetimi
 - v476: Anlam başına kart artık Anki'den gelen notları da böler (senseParts: tr/en ' / ' ile ayrık anlamlar + sentsOfW cümleleri + imgs sırayla; çocuk kart yerleşik şablonla çizilir). Ayar satırı düzeni. tests/sense-cards-anki.cjs
