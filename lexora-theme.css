@@ -3033,3 +3033,11 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 /* v444 kelime takip çizgisi: daha uzun ve kalın; kısa kelimelerde de belirgin (kelimenin iki yanından taşar, en az 2.4em) */
 [data-vw].vl-flow{background-image:none!important;position:relative;padding-bottom:4px!important}
 [data-vw].vl-flow::after{content:"";position:absolute;left:50%;bottom:-2px;height:4px;width:max(calc(100% + 14px),2.4em);transform:translateX(-50%);border-radius:3px;pointer-events:none;background:linear-gradient(var(--wc,#1e6bff),var(--wc,#1e6bff)) 0 0/calc(var(--wp,0)*100%) 100% no-repeat,color-mix(in srgb,var(--ac,#1e6bff) 22%,transparent)}
+
+/* v445 okuyucu cümle modu: pembe (özel ad) kelimeler de altta satır olarak çıkar; Yok say düğmesi */
+#p .vspk .lvc.lpur{min-width:48px;background:#ffd0e2;color:#8a1f4b}
+:root[data-theme=dark] #p .vspk .lvc.lpur{background:#5f2a45;color:#ffd0e2}
+#p .vsact{display:inline-flex;align-items:center;flex:0 0 auto;height:44px;border-radius:22px;background:#8882}
+#p .vsact button{width:48px;height:44px;min-height:44px;border:0;background:transparent;color:inherit;display:grid;place-items:center;padding:0;cursor:pointer}
+#p .vspk .vswr{align-items:center}
+#p .vspk .vsgl{display:block;opacity:.75}
