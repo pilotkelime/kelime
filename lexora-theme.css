@@ -2980,3 +2980,14 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 .bk-hint{text-align:center;color:var(--muted);font-size:13px;min-height:20px;padding-bottom:6px}
 .bk-end{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.bk-bigok{font-size:64px;color:var(--ac)}
 #bkZ{position:fixed;inset:0;z-index:9100;background:#000d;display:flex;align-items:center;justify-content:center}#bkZ img{max-width:96vw;max-height:90vh;border-radius:12px}#bkZ button{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;width:44px;height:44px;border:0;border-radius:50%;background:#fff3;color:#fff;font-size:20px}
+/* v416 tek yüzlü kart (Anki düzeni) */
+.bk-card{display:flex;flex-direction:column;text-align:center;padding:14px}.bk-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 4px}
+.bk-imgs{margin-bottom:6px}.bk-spk{width:64px;height:64px;border-radius:50%;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;color:var(--ink);margin:8px 0}.bk-spk svg{width:26px;height:26px}
+.bk-term{font-size:32px;font-weight:700;margin:10px 0;display:block}.bk-mean{font-size:20px;line-height:1.35;color:var(--muted);margin:10px 0;text-align:center}
+.bk-sents{font-style:italic;font-size:19px;line-height:1.45;margin:14px 0;text-align:center;color:var(--muted)}.bk-sent{margin:6px 0}.bk-sent b{color:var(--ink);font-style:italic}.bk-str{font-style:normal;font-size:15px}
+.bk-pos{color:#4a86d8;font-weight:700;font-size:17px;margin-top:8px}
+.bk-lvb{display:flex;align-items:center;justify-content:space-between;gap:4px;border:1px solid var(--line);border-radius:18px;padding:8px 10px}
+.bk-lvb button{width:48px;height:48px;border-radius:50%;border:2px solid transparent;background:none;color:var(--ink);font:inherit;font-size:20px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.bk-lvb .bk-l1,.bk-lvb .bk-l2{background:#fde68a;color:#5b4500}.bk-lvb .bk-l3{background:#fef3b8;color:#5b4500}.bk-lvb .bk-l4{background:#fff8d6;color:#5b4500}
+.bk-lvb .cur{border-color:#6b5200}.bk-lvb svg{width:22px;height:22px}
+.bk-card{margin:0!important;align-self:stretch}

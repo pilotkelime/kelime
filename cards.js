@@ -1,13 +1,13 @@
 // Bilgi Kartları: günün kelimeleri → ayar sayfası → sade çalışma sayfası (resim, cümle, örnek)
 (function(){
 const DEF={n:25,shuf:true,auto:true,swipe:true,zoom:true,
- f:{term:true,src:false,tr:false,img:true,tags:false,bar:true},
- b:{term:true,src:true,tr:true,img:true,tags:false,note:true,bar:true}};
+ f:{term:true,src:true,tr:true,img:true,tags:false,bar:true},
+ b:{term:true,src:true,tr:true,img:true,tags:false,note:false,bar:true}};
 const FR=[['term','Terim'],['src','Kaynak Metin'],['tr','Çeviri'],['img','Resim'],['tags','Etiketler'],['bar','Durum Çubuğu']];
 const BK=[['term','Terim'],['src','Kaynak Metin'],['tr','Çeviri'],['img','Resim'],['tags','Etiketler'],['note','Not'],['bar','Durum Çubuğu']];
 const E=s=>typeof esc==='function'?esc(s):String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const L=()=>typeof lang==='function'?lang():(D.lang||'en');
-function opt(){const b=D.bk=D.bk||{};for(const k of Object.keys(DEF)){if(b[k]===undefined)b[k]=typeof DEF[k]==='object'?{...DEF[k]}:DEF[k]}
+function opt(){const b=D.bk=D.bk||{};if(b.v!==2){b.v=2;b.f=undefined;b.b=undefined}for(const k of Object.keys(DEF)){if(b[k]===undefined)b[k]=typeof DEF[k]==='object'?{...DEF[k]}:DEF[k]}
  for(const s of['f','b'])for(const k of Object.keys(DEF[s]))if(b[s][k]===undefined)b[s][k]=DEF[s][k];return b}
 const dayK=()=>new Date(typeof dayStart==='function'?dayStart():Date.now()).toDateString();
 const imgsOf=w=>(w.imgs&&w.imgs.length?w.imgs:(w.img?[w.img]:[])).filter(Boolean);
@@ -38,7 +38,7 @@ window.bkClose=function(fromPop){if(!root)return;const z=document.getElementById
 const sw=(on,fn)=>`<button type="button" class="bk-sw${on?' on':''}" role="switch" aria-checked="${on}" onclick="${fn}"><i></i></button>`;
 const row=(t,r)=>`<div class="bk-row"><span>${t}</span>${r}</div>`;
 window.bkOpen=function(){const l=L();if(!(history.state&&history.state.bk))try{history.pushState({bk:1},'')}catch(e){}
- bkSettings()};
+ const e=daily(l);if(e.keys.some(k=>!e.done[k]))bkStart();else bkSettings()};
 window.bkSettings=function(){const l=L(),b=opt(),e=daily(l),left=e.keys.filter(k=>!e.done[k]).length;
  const grp=(s,list)=>list.map(([k,t])=>row(t,sw(b[s][k],`bkTog('${s}','${k}')`))).join('');
  show(`<div class="bk-page"><div class="bk-top"><button type="button" class="bk-ib" onclick="bkClose()" aria-label="Geri">‹</button><b>Bilgi Kartları</b><span class="bk-ib"></span></div>
@@ -47,49 +47,50 @@ window.bkSettings=function(){const l=L(),b=opt(),e=daily(l),left=e.keys.filter(k
  ${row('Kelime sayısı',`<span class="bk-n"><button type="button" onclick="bkN(-5)" aria-label="Azalt">−</button><b>${b.n}</b><button type="button" onclick="bkN(5)" aria-label="Artır">+</button></span>`)}</div>
  <div class="bk-sec">ÖNÜ</div><div class="bk-box">${grp('f',FR)}</div>
  <div class="bk-sec">GERİ</div><div class="bk-box">${grp('b',BK)}</div><div style="height:96px"></div></div>
- <div class="bk-foot"><button type="button" class="bk-go" onclick="bkStart()" ${left?'':'disabled'}>Çalış · ${left} kelime</button></div></div>`)};
+ <div class="bk-foot"><button type="button" class="bk-go" onclick="${st&&st.q&&st.i<st.q.length?'bkCard()':'bkStart()'}" ${left?'':'disabled'}>Çalış · ${left} kelime</button></div></div>`)};
 window.bkTog=function(s,k){const b=opt();if(s)b[s][k]=!b[s][k];else b[k]=!b[k];save();const sc=root&&root.querySelector('.bk-scroll'),y=sc?sc.scrollTop:0;bkSettings();const n=root.querySelector('.bk-scroll');if(n)n.scrollTop=y};
 window.bkN=function(d){const b=opt();b.n=Math.max(5,Math.min(100,b.n+d));save();const sc=root.querySelector('.bk-scroll'),y=sc.scrollTop;bkSettings();root.querySelector('.bk-scroll').scrollTop=y};
 
 // ---------- Çalışma sayfası ----------
-window.bkStart=function(){const l=L(),b=opt(),e=daily(l);let q=e.keys.filter(k=>!e.done[k]);if(!q.length)return;
+window.bkStart=function(){st=null;const l=L(),b=opt(),e=daily(l);let q=e.keys.filter(k=>!e.done[k]);if(!q.length)return;
  if(b.shuf)q=q.map(k=>[Math.random(),k]).sort((a,c)=>a[0]-c[0]).map(x=>x[1]);
  st={l,q,i:0,flip:false,know:0,rep:0};bkCard()};
 function chips(w){const t=String(w.tags||'').split(/\s+/).filter(x=>x&&!/::/.test(x));return t.length?`<div class="bk-tags">${t.slice(0,6).map(x=>`<span>${E(x)}</span>`).join('')}</div>`:''}
 function bar(w){const v=w.s==2?5:(w.lv||1);return`<div class="bk-lv" aria-label="Seviye ${v}">${[1,2,3,4,5].map(n=>`<i class="${n<=v?'on':''}"></i>`).join('')}</div>`}
 function imgs(w){const a=imgsOf(w);if(!a.length)return'';const z=opt().zoom;return`<div class="bk-imgs${a.length>1?' m':''}">${a.map(s=>`<img class="bk-img" data-img="${E(s)}" alt="" ${z?'onclick="bkZoom(this,event)"':''}>`).join('')}</div>`}
-function sentences(w,showTr){let ss=[];try{ss=sentsOfW(w)}catch(e){}if(!ss.length)return'';const sn=String(w.tr||'');
- return`<div class="bk-sents">${ss.slice(0,4).map((x,i)=>`<div class="bk-sent">${ss.length>1?`<b class="bk-no">${i+1}.</b> `:''}${bold(x.s,w.w)}${showTr&&x.t?`<div class="bk-str">${trBold(x.h?x.t:E(x.t),sn,i,ss.length)}</div>`:''}</div>`).join('')}</div>`}
-function meaning(w){const p=mean(w).split(/\s+\/\s+/).filter(Boolean);if(!p.length)return'';return`<div class="bk-mean">${p.map((x,i)=>`<div>${p.length>1?`<b class="bk-no">${i+1}.</b> `:''}${E(x)}</div>`).join('')}</div>`}
+function sentences(w){let ss=[];try{ss=sentsOfW(w)}catch(e){}if(!ss.length)return'';const sn=String(w.tr||'');
+ return`<div class="bk-sents">${ss.slice(0,4).map((x,i)=>`<div class="bk-sent" onclick="event.stopPropagation();const t=this.querySelector('.bk-str');if(t)t.hidden=!t.hidden">${bold(x.s,w.w)}${x.t?`<div class="bk-str" hidden>${trBold(x.h?x.t:E(x.t),sn,i,ss.length)}</div>`:''}</div>`).join('')}</div>`}
+function meaning(w){const m=mean(w);return m?`<div class="bk-mean">${E(m)}</div>`:''}
+function posOf(w){return w.pos?`<div class="bk-pos">${E(w.pos)}</div>`:''}
+function lvBar(w){const v=w.s==2?5:(w.lv||1);return`<div class="bk-lvb"><button type="button" class="bk-l0" onclick="bkAns('i')" aria-label="Yoksay">${typeof lxIcon==='function'?lxIcon('eyeoff','solo'):'🚫'}</button>${[1,2,3,4].map(n=>`<button type="button" class="bk-l bk-l${n}${v===n?' cur':''}" onclick="bkAns(${n})" aria-label="Seviye ${n}">${n}</button>`).join('')}<button type="button" class="bk-l5${v===5?' cur':''}" onclick="bkAns(5)" aria-label="Biliyorum">✓</button></div>`}
 function face(w,back){const o=opt()[back?'b':'f'];let h='';
  if(o.img)h+=imgs(w);
- if(o.term)h+=`<div class="bk-term">${E(w.w)}<button type="button" class="bk-spk" onclick="bkSay(event)" aria-label="Seslendir">🔊</button></div>`;
+ h+=`<div class="bk-body">`;
+ if(o.term)h+=`<button type="button" class="bk-spk" onclick="bkSay(event)" aria-label="Seslendir">${typeof lxIcon==='function'?lxIcon('speaker','solo'):'🔊'}</button><div class="bk-term">${E(w.w)}</div>`;
  if(o.tr)h+=meaning(w);
- if(o.src)h+=sentences(w,back&&o.tr);
- if(back&&o.note&&w.hint)h+=`<div class="bk-note">${E(w.hint)}</div>`;
+ if(o.src)h+=sentences(w);
+ if(o.note&&w.hint)h+=`<div class="bk-note">${E(w.hint)}</div>`;
+ if(o.tr)h+=posOf(w);
  if(o.tags)h+=chips(w);
- if(o.bar)h+=bar(w);
- if(!h)h=`<div class="bk-term">${E(w.w)}</div>`;
+ h+=`</div>`;
+ if(o.bar)h+=lvBar(w);
  return h}
-function bkCard(){if(!st)return;const l=st.l,k=st.q[st.i];
- if(!k){const tot=st.q.length;show(`<div class="bk-page"><div class="bk-top"><span class="bk-ib"></span><b>Tamamlandı</b><button type="button" class="bk-ib" onclick="bkClose()" aria-label="Kapat">✕</button></div><div class="bk-end"><div class="bk-bigok">✓</div><h2>${tot} kelime bitti</h2><p>${st.know} biliyorum · ${st.rep} tekrar</p></div><div class="bk-foot"><button type="button" class="bk-go" onclick="bkClose()">Kapat</button></div></div>`);return}
+window.bkCard=bkCard;function bkCard(){if(!st)return;const l=st.l,k=st.q[st.i];
+ if(!k){const tot=st.q.length;show(`<div class="bk-page"><div class="bk-top"><span class="bk-ib"></span><b>Tamamlandı</b><button type="button" class="bk-ib" onclick="bkClose()" aria-label="Kapat">✕</button></div><div class="bk-end"><div class="bk-bigok">✓</div><h2>${tot} kelime bitti</h2></div><div class="bk-foot"><button type="button" class="bk-go" onclick="bkClose()">Kapat</button></div></div>`);return}
  const w=D.words[k],back=st.flip;
- show(`<div class="bk-page"><div class="bk-top"><button type="button" class="bk-ib" onclick="bkSettings()" aria-label="Ayarlar">⚙</button><b>${st.i+1} / ${st.q.length}</b><button type="button" class="bk-ib" onclick="bkClose()" aria-label="Kapat">✕</button></div>
- <div class="bk-prog"><i style="width:${Math.round(100*st.i/st.q.length)}%"></i></div>
- <div class="bk-stage"><div class="bk-card${back?' back':''}" id="bkC">${face(w,back)}</div></div>
- <div class="bk-hint">${back?(opt().swipe?'Sağa kaydır: biliyorum · Sola: tekrar':''):'Çevirmek için karta dokun'}</div>
- <div class="bk-foot two">${back?`<button type="button" class="bk-btn no" onclick="bkAns(0)">Tekrar</button><button type="button" class="bk-btn yes" onclick="bkAns(1)">Biliyorum</button>`:`<button type="button" class="bk-go" onclick="bkFlip()">Göster</button>`}</div></div>`);
+ show(`<div class="bk-page"><div class="bk-top"><button type="button" class="bk-ib" onclick="bkClose()" aria-label="Kapat">✕</button><b>${st.i+1}/${st.q.length}</b><button type="button" class="bk-ib" onclick="bkSettings()" aria-label="Ayarlar">⚙</button></div>
+ <div class="bk-stage"><div class="bk-card${back?' back':''}" id="bkC">${face(w,back)}</div></div></div>`);
  if(typeof fill==='function')fill();bind();
- if(opt().auto&&!back)setTimeout(()=>bkSay(),250)}
+ if(opt().auto)setTimeout(()=>bkSay(),250)}
 window.bkSay=function(ev){if(ev){ev.stopPropagation()}if(!st)return;const w=D.words[st.q[st.i]];if(w&&typeof speak==='function')speak(w.w,st.l,1)};
 window.bkFlip=function(){if(!st)return;st.flip=!st.flip;bkCard()};
-window.bkAns=function(ok){if(!st)return;const k=st.q[st.i],w=D.words[k],e=daily(st.l);
- if(ok){try{setLevel(w,Math.min(5,(w.lv||1)+1))}catch(x){}st.know++}else st.rep++;
+window.bkAns=function(a){if(!st)return;const k=st.q[st.i],w=D.words[k],e=daily(st.l);
+ try{if(a==='i')w.s=3;else if(a==='n'){}else setLevel(w,a)}catch(x){}
  e.done[k]=1;save();st.i++;st.flip=false;bkCard()};
 function bind(){const c=document.getElementById('bkC');if(!c)return;let x0=0,y0=0,dx=0,on=false,moved=false;
  c.addEventListener('touchstart',ev=>{const t=ev.touches[0];x0=t.clientX;y0=t.clientY;dx=0;on=true;moved=false},{passive:true});
  c.addEventListener('touchmove',ev=>{if(!on)return;const t=ev.touches[0];dx=t.clientX-x0;if(Math.abs(dx)>10)moved=true;if(st.flip&&opt().swipe&&Math.abs(dx)>Math.abs(t.clientY-y0)){c.style.transform=`translateX(${dx}px) rotate(${dx/40}deg)`;c.classList.toggle('r',dx>60);c.classList.toggle('l',dx<-60)}},{passive:true});
- c.addEventListener('touchend',()=>{on=false;if(st&&st.flip&&opt().swipe&&Math.abs(dx)>90){bkAns(dx>0?1:0);return}c.style.transform='';c.classList.remove('r','l');if(moved)c._sw=Date.now()});
- c.addEventListener('click',ev=>{if(c._sw&&Date.now()-c._sw<350)return;if(ev.target.closest('.bk-spk,.bk-img'))return;bkFlip()})}
+ c.addEventListener('touchend',()=>{on=false;if(st&&st.flip&&opt().swipe&&Math.abs(dx)>90){bkAns(dx>0?Math.min(5,(D.words[st.q[st.i]].lv||1)+1):'n');return}c.style.transform='';c.classList.remove('r','l');if(moved)c._sw=Date.now()});
+ c.addEventListener('click',ev=>{if(c._sw&&Date.now()-c._sw<350)return;if(ev.target.closest('.bk-spk,.bk-img,.bk-lvb,.bk-sent'))return;bkFlip()})}
 window.bkZoom=function(im,ev){if(ev)ev.stopPropagation();if(!im.src)return;const z=document.createElement('div');z.id='bkZ';z.innerHTML=`<img src="${im.src}" alt=""><button type="button" aria-label="Kapat">✕</button>`;z.onclick=()=>z.remove();document.body.appendChild(z)};
 })();
