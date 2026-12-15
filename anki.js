@@ -147,7 +147,14 @@ function tmpl(t,f,front){const val=n=>{n=n.trim();const p=n.split(':'),name=p.po
 const dataUrls={};
 async function imgData(k){if(dataUrls[k])return dataUrls[k];const b=await getImg(k).catch(()=>null);if(!b)return'';return dataUrls[k]=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(b)})}
 const plain=t=>String(t||'').replace(/<[^>]*>/g,' ').replace(/[^\p{L}\p{N}\s'’,.;:!?()-]/gu,' ').replace(/\s+/g,' ').trim();
-async function cardHtml(w,ans,large=false,nofit=false){const[m,f]=fieldsOf(w),tp=(m.tmpls?m.tmpls[w.note&&w.note.ord||0]:m)||m;let q=tmpl(tp.qfmt,f),h=ans?tmpl(tp.afmt,f,q):q;
+// v483: kural — ön yüz: resim → resmin altında örnek cümle → kelime; arka yüz: çeviriler. Şablon farklıysa sırayı düzeltir.
+function normFront(q,a){const F=n=>`\\{\\{(?:[^}:]*:)*${n}\\}\\}`,W=n=>new RegExp(`(<(div|p|span)\\b[^>]*>\\s*${F(n)}\\s*</\\2>)`),B=n=>new RegExp(F(n));
+ const sw=(s,x,y)=>{const i=s.indexOf(x),j=s.indexOf(y);if(i<0||j<0||i>=j)return s;return s.slice(0,i)+y+s.slice(i+x.length,j)+x+s.slice(j+y.length)};
+ let hq=q,ha=a;const sM=hq.match(W('Cümle')),iM=hq.match(W('Resim'));
+ if(sM&&iM)hq=sw(hq,sM[1],iM[1]);else if(!sM&&!iM){const s2=hq.match(B('Cümle')),i2=hq.match(B('Resim'));if(s2&&i2)hq=sw(hq,s2[0],i2[0])}
+ if(!B('Cümle').test(hq)&&B('Resim').test(hq)&&B('Cümle').test(ha)){const aM=ha.match(W('Cümle'));const chunk=aM?aM[1]:'<div class="sent">{{Cümle}}</div>';const im=hq.match(W('Resim'))||hq.match(B('Resim'));const at=im?hq.indexOf(im[0])+im[0].length:hq.length;hq=hq.slice(0,at)+chunk+hq.slice(at);if(aM)ha=ha.replace(aM[1],'')}
+ return[hq,ha]}
+async function cardHtml(w,ans,large=false,nofit=false){const[m,f]=fieldsOf(w),tp=(m.tmpls?m.tmpls[w.note&&w.note.ord||0]:m)||m;const nf=(w.sn&&conf().senseSentBack)?[tp.qfmt,tp.afmt]:normFront(tp.qfmt||'',tp.afmt||'');let q=tmpl(nf[0],f),h=ans?tmpl(nf[1],f,q):q;
  const names=[...new Set([...h.matchAll(/<img[^>]+src=["']([^"']+)["']/g)].map(x=>x[1]))];
  for(const n of names){if(/^(data:|https?:|blob:)/.test(n))continue;const u=await imgData(n);h=h.split(`"${n}"`).join(`"${u}"`).split(`'${n}'`).join(`'${u}'`)}
  const snds=[...new Set([...h.matchAll(/data-snd="([^"]+)"/g)].map(x=>x[1]))];for(const n of snds){const u=await imgData(n.replace(/&amp;/g,'&'));h=h.split(`data-snd="${n}"`).join(u?`data-src="${u}"`:'disabled')}
