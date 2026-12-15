@@ -11,4 +11,4 @@ const ok=xs.filter(Boolean);assert.ok(ok.length>10,'kalem görünmüyor');
 let maxJump=0,lines=1;for(let i=1;i<ok.length;i++){if(Math.abs(ok[i][1]-ok[i-1][1])>8){lines++;continue}maxJump=Math.max(maxJump,Math.abs(ok[i][0]-ok[i-1][0]))}
 console.log('maxJump',maxJump,'lines',lines);assert.ok(maxJump<150,'zıplama '+maxJump);
 
-await p.evaluate(t=>{window.__t=t},2.6);await p.waitForTimeout(500);await p.screenshot({path:'/tmp/t/pen.png',clip:{x:0,y:230,width:390,height:260}});console.log('OK pen-follow',er);await b.close()})().catch(e=>{console.error(e);process.exit(1)});
+await p.evaluate(t=>{window.__t=t},2.6);await p.waitForTimeout(500);await p.screenshot({path:'/tmp/t/pen.png',clip:{x:0,y:230,width:390,height:260}});await p.evaluate(()=>{go('home')});await p.waitForTimeout(500);const gone=await p.evaluate(()=>{const e=document.getElementById('vlpen2');return !e||getComputedStyle(e).display==='none'});assert.ok(gone,'ders dışında kalem görünür kaldı');console.log('OK pen-follow',er);await b.close()})().catch(e=>{console.error(e);process.exit(1)});

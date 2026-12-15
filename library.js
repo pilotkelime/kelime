@@ -597,13 +597,13 @@ function vlScrubInit(){const el=document.querySelector('.vprog');if(!el||el._sc)
   const w=Math.max(64,Math.min(120,h*3.6)),y=r.bottom+1,lf=x-w/2,cl=Math.max(0,L-lf),cr=Math.max(0,lf+w-R);
   if(penTop!==null&&Math.abs(y-penTop)>h*.6)e.classList.add('jump');else e.classList.remove('jump');penTop=y;
   e.style.display='block';e.style.width=w+'px';e.style.clipPath='inset(0 '+cr.toFixed(1)+'px 0 '+cl.toFixed(1)+'px)';e.style.transform='translate('+lf.toFixed(1)+'px,'+y.toFixed(1)+'px)'}
- function tick(){if(tab!=='vlesson'){run=false;penHide();return}requestAnimationFrame(tick);
-  if(readerPrefs().wordStyle!=='flow'||!readerPrefs().wordFollow){if(lastK!==-2){clear();lastK=-2}return}
-  const x=D.texts[cur],cs=x&&x.cues;if(!cs||vlIdx<0||!cs[vlIdx])return;let t=0,pl=false;try{t=yp.getCurrentTime()||0;pl=yp.getPlayerState()===1}catch(_){return}
+ function tick(){if(tab!=='vlesson'){run=false;penHide();pen2Hide();return}requestAnimationFrame(tick);
+  if(readerPrefs().wordStyle!=='flow'||!readerPrefs().wordFollow){if(lastK!==-2){clear();lastK=-2}pen2Hide();return}
+  const x=D.texts[cur],cs=x&&x.cues;if(!cs||vlIdx<0||!cs[vlIdx]){pen2Hide();return}let t=0,pl=false;try{t=yp.getCurrentTime()||0;pl=yp.getPlayerState()===1}catch(_){return}
   const now=performance.now();if(Math.abs(t-lastT)>1e-3){lastT=t;lastS=now}const tt=pl?lastT+(now-lastS)/1000*(D.vspd||1):t;
   const q=cs[vlIdx],end=Number(q.z??q.b??cs[vlIdx+1]?.a),e=Number.isFinite(end)&&end>q.a?end:q.a+Math.max(1,(q.t.match(/\S+/g)||[]).length*.38);
   if(vlIdx!==lastK){clear();lastK=vlIdx}
-  const words=q.t.match(/[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*/gu)||[];if(!words.length)return;const parts=q.t.split(/\s+/);const wt=words.map((w,i)=>w.length+(/[,.!?;:]$/.test(parts[i]||'')?.55:0)),tot=wt.reduce((a,b)=>a+b,0),p=Math.max(0,Math.min(1,(tt-q.a)/Math.max(.3,e-q.a)));
+  const words=q.t.match(/[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*/gu)||[];if(!words.length){pen2Hide();return}const parts=q.t.split(/\s+/);const wt=words.map((w,i)=>w.length+(/[,.!?;:]$/.test(parts[i]||'')?.55:0)),tot=wt.reduce((a,b)=>a+b,0),p=Math.max(0,Math.min(1,(tt-q.a)/Math.max(.3,e-q.a)));
   let acc=0;const st=[],en=[];wt.forEach(w=>{st.push(acc/tot);acc+=w;en.push(acc/tot)});
   let ci=0;for(let i=0;i<st.length;i++){if(p>=st[i])ci=i}
   // v397: ayrı katman yok; çizgi kelimenin kendi altına (arka plan) çizilir -> yer kayması olmaz, tüm yüzeylerde aynı
