@@ -3124,3 +3124,9 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 #v .vl-youtube-wrap .vsb .lx-tr-pill{width:44px!important;min-width:44px!important;height:44px!important;padding:0!important;border-radius:13px;justify-content:center;flex:0 0 auto}
 #v .vl-youtube-wrap .vsb .lx-tr-pill span{display:none}
 #v .vl-youtube-wrap .vsb .lx-gl-pill{height:44px!important;min-width:44px;padding:0 11px!important;border-radius:13px}
+
+/* v461 kalınlık ayarı tüm modlarda aynı: okuma (sayfa/cümle), video (kaydırma/sayfa/cümle) */
+body[data-reader-weight="normal"] :is(#txt,#vls .vs,#vpage .vps,#vsent .vt,#p .sent2),
+body[data-reader-weight="normal"] :is(#txt,#vls .vs,#vpage .vps,#vsent .vt,#p .sent2) .w{font-weight:400!important}
+body[data-reader-weight="bold"] :is(#txt,#vls .vs,#vpage .vps,#vsent .vt,#p .sent2),
+body[data-reader-weight="bold"] :is(#txt,#vls .vs,#vpage .vps,#vsent .vt,#p .sent2) .w{font-weight:650!important}
