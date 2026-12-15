@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v446: Kelime takip çizgisi artık satır boyunca kesintisiz kayan tek kalem (#vlpen2, library.js pen2Show): sarı->turuncu->mavi baş, boşluklarda zıplamaz, satır sonunda yeni satıra geçer. Kelime başı .vl-flow kullanılmıyor. tests/pen-follow.cjs
 - v445: Cümle modunda (okuyucu + video) pembe/özel ad kelimeler de alt listede satır olur: 'ad' rozeti, anlam, Yok say düğmesi (s=3); isme basınca sözlük kartı. tests/sent-pink.cjs
 - v444: Kelime takip çizgisi (.vl-flow) ::after ile: 4px, kelimenin iki yanından 7px taşar, en az 2.4em; kısa kelimelerde de belirgin. tests/word-follow.cjs
 - v443: 'YouTube'da nerede kaldın?' sorusu yalnız YouTube iframe ile çalan derslerde (yt && !au) çıkar; kendi sesiyle/ses dosyasıyla çalan derslerde çıkmaz (stats.js visibilitychange + extListenEnd). tests/yt-resume-ask.cjs
