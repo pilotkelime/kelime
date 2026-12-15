@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v419: Bilgi Kartları cevapları Anki zamanlayıcısına işler (1 Tekrar, 2 Zor, 3 İyi, 4 Kolay, ✓ bilinen; revlog + günlük sayaç); sağa kaydırma = İyi.
 - v418: Bilgi Kartları — ön yüz yalnız terim + örnek cümle (anlam yeri boş), dokununca resim + anlam + tür açılır; D.bk varsayılanları v3.
 - v417: Bilgi Kartları — kart içeriği kutudan taşmıyor, seviye çubuğu altta sabit, tek kalan 3. resim ortalı.
 - v416: Bilgi Kartları tek yüzlü Anki düzeni — günün kelimeleri kartı doğrudan çalışmayı açar (resim, ses, anlam, cümle, tür, seviye çubuğu: yoksay/1-4/✓); ayarlar dişliden.
