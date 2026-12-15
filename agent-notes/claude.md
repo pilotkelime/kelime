@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v434: Roma rakamı ayrımı (lxRoman in lingq.js): 'CHAPTER I', 'Act IV', tek başına 'II.' kelime sayılmaz (tıklanmaz, listeye girmez); cümle içindeki 'I' (ben) kelime olarak kalır. tests/roman-numeral.cjs
 - v433: Ders kelimeleri paneli: filtre dışı satırlar gizlenmiyordu ([hidden] display:flex ile eziliyordu), mavi kelimeler 'Özel ad/gereksiz' filtresinde görünüyordu. CSS düzeltildi; toplu düğmede 'Mor' sözü kaldırıldı. tests/lib-view-menu.cjs
 - v432: Sıralama gerçekten görünür: 'Tümü' görünümü artık sıralı düz liste (türe göre raflar değil), 60'ar kurs sayfalama (takılma), sıralama düğmesi etiketli (A–Z/Seviye/...), yalnız sıralanabilir görünümlerde. libLimit, LIBSORTNAME. tests/lib-sort.cjs
 - v431: Kütüphane sıralama sayfası düzeltildi: ✓ artık satırın sağında (eskiden altına düşüp kartı şişiriyordu), sola hizalı başlık, kaydırılabilir sayfa. tests/lib-sort.cjs
