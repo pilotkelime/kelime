@@ -3094,3 +3094,13 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 .reader-prefs .rp-lesson-acts{display:flex;flex-direction:column;gap:8px;margin:8px 0}
 .reader-prefs .rp-lesson-acts button{min-height:50px;border-radius:15px;text-align:left;padding:0 16px;font-weight:700;display:flex;align-items:center;gap:8px}
 .reader-tabs button{font-size:14px;padding-left:4px;padding-right:4px}
+
+/* v457 Okuma sekmesi: Yazı tipi / Okuma açılır bölümler (aşağı uzun kaydırma yok) */
+.reader-prefs .rp-acc{margin:0 0 10px;border:1px solid var(--lx-hairline,rgba(127,127,127,.28));border-radius:16px;background:var(--lx-card,rgba(127,127,127,.06));overflow:hidden}
+.reader-prefs .rp-acc>summary{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px;font-weight:800;font-size:16px;list-style:none;cursor:pointer}
+.reader-prefs .rp-acc>summary::-webkit-details-marker{display:none}
+.reader-prefs .rp-acc>summary small{margin-left:auto;font-weight:600;opacity:.65;font-size:13px}
+.reader-prefs .rp-acc>summary::after{content:"";width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-4px 2px 0 4px;opacity:.6;transition:transform .15s}
+.reader-prefs .rp-acc[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.reader-prefs .rp-acc[open]>summary{border-bottom:1px solid var(--lx-hairline,rgba(127,127,127,.28))}
+.reader-prefs .rp-acc-body{padding:6px 14px 14px}
