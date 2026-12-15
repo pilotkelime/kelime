@@ -47,7 +47,7 @@ const safeB=s=>esc(String(s||'')).replace(/&lt;b&gt;/g,'<b>').replace(/&lt;\/b&g
 // Yapay zekâ sonucunu kelimeye ve not alanlarına Pilot'un kart formatında uygula
 const NUM=(i,h)=>`<div style="margin:6px 0"><b style="opacity:.75">${i+1}.</b> ${h}</div>`;
 function aiSenses(r){if(Array.isArray(r.senses)&&r.senses.length)return r.senses.slice(0,4);return[{tr:r.tr,en:r.en,sentence:r.sentence,sentence_tr:r.sentence_tr,image_prompt:r.image_prompt}]}
-function aiApply(k,r){const w=D.words[k];if(!w)return;delete w.prep;delete w.misq;const plainS=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim(),de=k.startsWith('de:'),S=aiSenses(r),multi=S.length>1;
+function aiApply(k,r){const w=D.words[k];if(!w)return;w.amod=Date.now();delete w.prep;delete w.misq;const plainS=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim(),de=k.startsWith('de:'),S=aiSenses(r),multi=S.length>1;
  w.tr=S.map(x=>plainS(x.tr)).filter(Boolean).join(' / ');w.en=S.map(x=>plainS(x.en)).filter(Boolean).join(' / ');if(r.forms)w.ar=plainS(r.forms);if(r.pos)w.pos=r.pos;if(r.hint)w.hint=plainS(r.hint);
  if(S[0].sentence)w.ex=plainS(S[0].sentence);if(S[0].sentence_tr)w.extr=plainS(S[0].sentence_tr);w.aiSenses=S.map(x=>({ex:plainS(x.sentence),img:x.image_prompt||''}));
  const sent=x=>de?`${safeB(x.sentence)}<div class="strz">(${safeB(x.sentence_tr)})</div>`:`${safeB(x.sentence)} <span ${TOG}>🇹🇷</span><span style="display:none;font-size:16px;font-style:italic;opacity:.85;margin:2px 0 4px">${safeB(x.sentence_tr)}</span>`;
@@ -62,7 +62,7 @@ function aiApply(k,r){const w=D.words[k];if(!w)return;delete w.prep;delete w.mis
  const tg=new Set((w.tags||'').split(/\s+/).filter(t=>t&&!/^Siklik::/.test(t)));tg.add(['','Siklik::1_Nadir','Siklik::2_Orta','Siklik::3_Cok_sik'][fq]);w.tags=[...tg].join(' ');
  w.note={...(w.note||{}),mid:n.mid,f,ord:w.note&&w.note.ord||0};w.aiPrompt=S[0].image_prompt||w.aiPrompt;save()}
 // Anlamı olan kelimeye yalnızca ⭐ sıklık, tür, 💡 ipucu ekler (anlam/cümleye dokunmaz)
-function aiTagsOnly(k,r){const w=D.words[k];if(!w)return false;const plainS=x=>String(x||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();delete w.prep;delete w.misq;
+function aiTagsOnly(k,r){const w=D.words[k];if(!w)return false;w.amod=Date.now();const plainS=x=>String(x||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();delete w.prep;delete w.misq;
  const fq=Math.max(1,Math.min(3,+r.freq||1));if(r.hint)w.hint=plainS(r.hint);if(r.pos)w.pos=r.pos;
  const n=noteOf(w),m=D.models[n.mid],f=[...n.f],i=m.flds.indexOf('Etiketler');
  if(i>=0)f[i]=`${'⭐'.repeat(fq)} ${esc(r.pos||'')}${r.cefr?' · '+esc(r.cefr):''}${r.yds?' · YDS':''}${r.category?' · '+esc(r.category):''}${r.hint?hintHtml(safeB(r.hint)):''}`;
@@ -76,7 +76,7 @@ async function aiImage(k){const w=D.words[k],c=aiCfg();if(!c.img)throw new Error
   const part=((j.candidates||[])[0]?.content?.parts||[]).find(p=>p.inlineData||p.inline_data);if(!part)throw new Error('Resim üretilemedi (model resim döndürmedi).');
   const d=part.inlineData||part.inline_data,bin=atob(d.data),u=new Uint8Array(bin.length);for(let x=0;x<bin.length;x++)u[x]=bin.charCodeAt(x);
   const blob=await shrink(new Blob([u],{type:d.mimeType||d.mime_type||'image/png'})),name=`gem_${lg}_${(w.w||'img').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'_').slice(0,30)}${senses.length>1?'_'+(i+1):''}_${d8}.jpg`;await putImgs([[name,blob]]);names.push(name)}
- const n=noteOf(w),m=D.models[n.mid],i=m.flds.indexOf('Resim'),f=[...n.f];if(i>=0)f[i]=names.map(x=>`<img src="${x}">`).join('');w.note={...(w.note||{}),mid:n.mid,f,ord:w.note&&w.note.ord||0};w.imgs=names;w.img=names[0];
+ const n=noteOf(w),m=D.models[n.mid],i=m.flds.indexOf('Resim'),f=[...n.f];if(i>=0)f[i]=names.map(x=>`<img src="${x}">`).join('');w.note={...(w.note||{}),mid:n.mid,f,ord:w.note&&w.note.ord||0};w.imgs=names;w.img=names[0];w.amod=Date.now();
  const tg=new Set((w.tags||'').split(/\s+/).filter(Boolean));tg.add('Resim::Kaynak::Gemini');w.tags=[...tg].join(' ');save();return names[0]}
 let lessonCoverJob=Promise.resolve(),lessonCoverNoticeAt=0;
 function lessonTopicQuery(x){const n=String(x.n||'').replace(/\s*[·|]\s*\d+\s*[–-]\s*\d+\s*$/,'').replace(/[<>"]/g,' ').trim();return n}
@@ -291,7 +291,7 @@ function aiFillSents(k,r){const w=D.words[k];if(!w)return 0;w.sgk=1;const plainS
  if(!w.note){const ex=String(w.ex||''),ps=ex?ex.split(/\s+\/\s+/):[],ts=String(w.extr||'').split(/\s+\/\s+/).filter(Boolean);w.ex=[...ps,...F.map(x=>plainS(x.sentence))].join(' / ');if(ts.length===ps.length)w.extr=[...ts,...F.map(x=>plainS(x.sentence_tr))].join(' / ')}
  for(let j=1;j<=n;j++){const ch=D.words[k+'#'+j];if(ch&&!ch.ex&&A[j-1]&&A[j-1].ex)ch.ex=A[j-1].ex}
  F.forEach((x,j)=>{const ch=D.words[k+'#'+(c+j+1)];if(ch&&x.sentence_tr&&!ch.extr)ch.extr=plainS(x.sentence_tr)});
- return F.length}
+ w.amod=Date.now();return F.length}
 function senseCheckPrompt(list,l){const L=l==='de'?'German':'English';return`You are an expert ${L}-Turkish linguist and YDS/YÖKDİL teacher. Below are vocabulary cards that currently have ONLY ONE meaning. For each word decide whether it has another COMMON, clearly different, everyday or exam-relevant meaning that a learner must know (e.g. a noun and a very common verb use, or a second everyday sense). Do NOT add rare, archaic, slang or near-synonym senses, and never repeat the existing meaning.
 Return ONLY a JSON array (no other text). One element per item, in this shape: {"word":"<exactly as given>","add":true,"senses":[{"tr":"","en":"","sentence":"","sentence_tr":"","image_prompt":""}]}.
 - senses contains ONLY the NEW meanings (max 3). If the word has no important extra meaning return "senses":[].
@@ -309,4 +309,4 @@ function aiAddSenses(k,r){const w=D.words[k];if(!w)return 0;w.sck=1;delete w.pos
  w.tr=[w.tr,...S.map(x=>plainS(x.tr))].filter(Boolean).join(' / ');if(w.en)w.en=[w.en,...S.map(x=>plainS(x.en))].filter(Boolean).join(' / ');
  w.aiSenses=(w.aiSenses||[{ex:w.ex||'',img:''}]).concat(S.map(x=>({ex:plainS(x.sentence),img:x.image_prompt||''})));
  if(!w.sl){w.sl={};for(let j=0;j<c;j++)w.sl[j]=w.s==2?5:(w.lv||1)}S.forEach((_,j)=>w.sl[c+j]=1);
- w.note={...w.note,f};try{setLevel(w,Math.min(...Object.values(w.sl)))}catch(e){}return S.length}
+ w.note={...w.note,f};w.amod=Date.now();try{setLevel(w,Math.min(...Object.values(w.sl)))}catch(e){}return S.length}

@@ -328,7 +328,7 @@ async function lxCtxSense(o){
  else if(r.tr){const low=r.tr.toLocaleLowerCase('tr');idx=T.findIndex(t=>t.toLocaleLowerCase('tr')===low);
   if(idx<0){idx=T.length;added=true;const aligned=E.length===T.length;tr=(tr.trim()?tr.trim()+' / ':'')+r.tr;if(aligned&&r.en)en=(en.trim()?en.trim()+' / ':'')+r.en;
    if(trEl){trEl.value=tr;trEl.dispatchEvent(new Event('input'))}if(enEl){enEl.value=en;enEl.dispatchEvent(new Event('input'))}
-   o.w.tr=tr;o.w.en=en;if(own){own.tr=tr;own.en=en;if(own.note){setNoteField(own,'Türkçe',tr);setNoteField(own,'İngilizce',en)}}}}
+   o.w.tr=tr;o.w.en=en;o.w.amod=Date.now();if(own){own.tr=tr;own.en=en;if(own.note){setNoteField(own,'Türkçe',tr);setNoteField(own,'İngilizce',en)}}}}
  if(idx<0)return;
  n.ctxI=idx;o.ctx.si=idx;const sv=D.words[o.k];if(sv&&sv.seen)sv.seen.forEach(e=>{if(e.id===o.ctx.id&&e.s===o.ctx.s)e.si=idx});
  am.innerHTML=senseHtml(tr,en,{sl:(own||{}).sl,ci:idx,rd:(own||{}).rd});bindSl();save();

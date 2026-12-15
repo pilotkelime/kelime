@@ -29,7 +29,7 @@ function addImg(i){const inp=$('#eimg');inp.value='';inp.onchange=async()=>{cons
 const strip=h=>{const d=document.createElement('div');d.innerHTML=safeIn(h);d.querySelectorAll('span[style*="display:none"],span[style*="display: none"]').forEach(s=>s.remove());d.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));d.querySelectorAll('div,p').forEach(e=>e.append('\n'));return d.textContent.replace(/[ \t]+/g,' ').replace(/\n+/g,'\n').trim()};
 function collectEditor(){const w=D.words[ed.k],m=D.models[ed.mid],f=m.flds.map((_,i)=>fieldVal(i));return{w,m,f}}
 async function saveEditor(){const{w,m,f}=collectEditor(),get=n=>{const i=m.flds.indexOf(n);return i<0?null:f[i]};
- w.note={mid:ed.mid,f,ord:w.note&&w.note.ord||0};w.tags=$('#etag').value.trim();let d=$('#edeck').value;if(d==='+')d=$('#edeckn').value.trim()||'Kendi kelimelerim';w.deck=d==='Kendi kelimelerim'&&!w.deck?undefined:d;
+ w.amod=Date.now();w.note={mid:ed.mid,f,ord:w.note&&w.note.ord||0};w.tags=$('#etag').value.trim();let d=$('#edeck').value;if(d==='+')d=$('#edeckn').value.trim()||'Kendi kelimelerim';w.deck=d==='Kendi kelimelerim'&&!w.deck?undefined:d;
  if(get('Türkçe')!=null)w.tr=strip(get('Türkçe'));if(get('İngilizce')!=null)w.en=strip(get('İngilizce'));
  if(get('Cümle')!=null){const c=document.createElement('div');c.innerHTML=safeIn(get('Cümle'));const hid=[...c.querySelectorAll('span[style*="display:none"],span[style*="display: none"]')].map(s=>s.textContent.trim()).join(' ');w.ex=strip(get('Cümle'));if(hid)w.extr=hid}
  if(get('Resim')!=null){const ims=[...get('Resim').matchAll(/<img[^>]+src=["']([^"']+)["']/g)].map(x=>x[1]);w.imgs=ims;w.img=ims[0]||''}
