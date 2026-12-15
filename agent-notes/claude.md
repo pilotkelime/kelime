@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v418: Bilgi Kartları — ön yüz yalnız terim + örnek cümle (anlam yeri boş), dokununca resim + anlam + tür açılır; D.bk varsayılanları v3.
 - v417: Bilgi Kartları — kart içeriği kutudan taşmıyor, seviye çubuğu altta sabit, tek kalan 3. resim ortalı.
 - v416: Bilgi Kartları tek yüzlü Anki düzeni — günün kelimeleri kartı doğrudan çalışmayı açar (resim, ses, anlam, cümle, tür, seviye çubuğu: yoksay/1-4/✓); ayarlar dişliden.
 - v415: Bilgi Kartları — ana sayfada günün kelimeleri kartı, ayar sayfası (ön/geri anahtarları, Resim, sabit Çalış), sade çalışma sayfası (cümle+çeviri, resim büyütme, kaydırarak yanıt). cards.js, tests/bilgi-kartlari.cjs
