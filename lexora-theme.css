@@ -2982,3 +2982,22 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 /* v433 ders kelimeleri: filtre dışı satırlar gerçekten gizlensin ([hidden] display:flex tarafından eziliyordu) */
 .lesson-words-list [hidden],.lesson-words-list>button[hidden]{display:none!important}
 .lesson-words-sheet .lesson-words-list button[hidden],.lesson-words-sheet .lesson-words-list button.lw-blue[hidden]{display:none!important}
+/* v437 ders kelimeleri: yerini gör (cümle) + kursta ara */
+.lesson-words-list .lw-nm{min-width:0}
+.lesson-words-list .lw-ctx{display:block;margin-top:3px;font-size:.8rem;line-height:1.35;color:var(--muted);font-weight:500;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.lesson-words-list .lw-ctx mark{background:color-mix(in srgb,var(--ac) 22%,transparent);color:var(--fg);border-radius:4px;padding:0 2px;font-weight:700}
+.lesson-words-list .lw-nm .lw-gl{display:block;margin-top:2px;font-size:.82rem}
+.lw-sr{display:flex;gap:8px;align-items:center}.lw-sr input{flex:1;min-width:0}
+.lw-find{flex:0 0 auto;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--fg);font-weight:700;font-size:.85rem;white-space:nowrap}
+.lw-fnote{margin:6px 2px 10px;color:var(--muted);font-size:.88rem}
+.lw-fres{display:block!important;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;border-radius:14px}
+.lw-fres b{display:block;font-size:.9rem}.lw-fres small{display:block;margin-top:3px;font-size:.82rem;color:var(--muted);line-height:1.35;white-space:normal}
+.lw-fres mark{background:color-mix(in srgb,var(--ac) 22%,transparent);color:var(--fg);border-radius:4px;padding:0 2px;font-weight:700}
+/* v437 özel ad / yok sayılan satırları: yüksekliği içeriğe göre, işlem düğmeleri alt satırda */
+.lesson-words-sheet .lesson-words-list button[data-k=pur],.lesson-words-sheet .lesson-words-list button[data-k=ign]{height:auto!important;max-height:none!important;min-height:64px!important;overflow:visible!important;display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;gap:6px 10px;padding:10px 12px;margin:0 0 8px;text-align:left}
+.lesson-words-sheet .lesson-words-list button[data-k=pur] .lw-nm,.lesson-words-sheet .lesson-words-list button[data-k=ign] .lw-nm{flex:1 1 0;min-width:0}
+.lesson-words-sheet .lesson-words-list button[data-k=pur] small.lw-act,.lesson-words-sheet .lesson-words-list button[data-k=ign] small.lw-act{flex:1 0 100%;display:flex;justify-content:flex-end;margin:2px 0 0;white-space:normal}
+.lesson-words-sheet .lesson-words-list button[data-k=pur] .lw-nm b,.lesson-words-sheet .lesson-words-list button[data-k=ign] .lw-nm b{display:block;white-space:normal}
+.lesson-words-sheet .lesson-words-list button[data-k=pur],.lesson-words-sheet .lesson-words-list button[data-k=ign],.lesson-words-sheet .lesson-words-list .lw-fres{flex:0 0 auto!important}
+.lw-fres,.lw-fres b,.lw-fres small{text-align:left!important}
+.lesson-words-list .lw-nm,.lesson-words-list .lw-nm *{text-align:left!important}.lesson-words-list .lw-nm .lw-gl{opacity:.8}
