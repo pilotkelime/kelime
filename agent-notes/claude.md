@@ -624,3 +624,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Yeniden içe aktarma onarır: `lqApply` derste cueEst varsa ve cueAl yoksa (elle/ses analizi/Whisper hizalaması yapılmamış) paketteki gerçek zamanlarla cue'ları değiştirir; çeviri, ilerleme (done/po) korunur. Yani Drive'daki lexora-lingq-*.json dosyaları Ekle → Dosya ile tekrar seçilince kopya oluşmadan zamanlar düzelir.
 - Test: tests/lingq-ts-clash.cjs (eski kodla başarısız, yenisiyle geçer).
 - Not: playlist.js/tts.js (ttsChunks, ttsStop), lemma.js/playlist.js (rowHtml), ankistats.js/audioalign.js (pct), dailylq/feed/lingq (card) aynı adlı fonksiyonlar taşıyor; IIFE içinde olabilirler, kontrol edilmedi.
+
+## v411
+- Ders bitişi: dinleme/video bitiş sayfasına (`vlFinish`) üstte kurs düğmesi ("📚 Kurs adı · Kursa bak ›"), altta "↻ Dersi tekrar dinle" (`vlReplay`: vlCarry time 0 + openL; tekrar dinlemede bitiş sayfası yine çıkar, `window._vlRe`) ve "📚 Kursu gözden geçir" (openC). Okuma bitişi (`lessonDone`) için aynı: kurs düğmesi + "↻ Dersi tekrar oku" (`lessonReplay`: pg/si=0) + kursu gözden geçir. Test: tests/finish-actions.cjs
