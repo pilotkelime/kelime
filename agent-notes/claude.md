@@ -637,3 +637,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 ## v413
 - Özel ad rengi lavantadan pembe/gülrengine (`.w.sa`, `.lvc.lpur`; AGENTS.md stil satırı güncellendi). Ders kelimeleri panelinde "🌸 Özel ad / gereksiz?".
 - Ana ekran "Bugünkü öğrenmen" kartı sıkıştırıldı (lexora-theme.css sonu, v413 bloğu): `.lx-hero` ızgara; head/body/info `display:contents`; coin yazısı halkanın üstünde, CTA seviye kartının altında, mobilde stat kutuları yatay. Kart 325 → ~260px. İşaretleme değişmedi. Test: tests/home-compact.cjs.
+
+## v414
+- İngilizce kısaltmalar (I'll, you're, they've, don't…): `lxContr` (lingq.js) yardımcı fiil tablosundan anlam/genişletme verir; `gtxTr`/`sentGtx` kısaltmayı artık "ill" diye çevirmez. Eski yanlış kayıtlar `lxFixContractions` ile bir kez düzeltilir (`D.contrFix`; eski değer `w.trOld`'a taşınır, silinmez). Test: tests/contractions.cjs.
