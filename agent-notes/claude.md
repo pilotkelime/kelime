@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v420: Günün kelimeleri artık Anki kuyruğu (counts/nextCard, limitler ve sıra Anki ayarlarından); ayarlarda Görünüm: Bilgi Kartı | Anki (Anki = startRev('@L:lang')); ana sayfa kartında ⚙ ayar düğmesi; D.bk.day/n/shuf kaldırıldı.
 - v419: Bilgi Kartları cevapları Anki zamanlayıcısına işler (1 Tekrar, 2 Zor, 3 İyi, 4 Kolay, ✓ bilinen; revlog + günlük sayaç); sağa kaydırma = İyi.
 - v418: Bilgi Kartları — ön yüz yalnız terim + örnek cümle (anlam yeri boş), dokununca resim + anlam + tür açılır; D.bk varsayılanları v3.
 - v417: Bilgi Kartları — kart içeriği kutudan taşmıyor, seviye çubuğu altta sabit, tek kalan 3. resim ortalı.
