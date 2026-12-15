@@ -277,7 +277,9 @@ async function dataPut(v){const db=await dataDb();return new Promise((ok,no)=>{c
 let saveT=null,saving=false,dirty=false;
 async function flush(){clearTimeout(saveT);saveT=null;if(noSave)return;if(saving){dirty=true;return}saving=true;try{await dataPut(D);store=true}catch(e){store=false;console.warn(e)}saving=false;if(dirty){dirty=false;flush()}}
 let DV=0;const memoC={};const memo=(k,f)=>{const m=memoC[k];if(m&&m.v===DV)return m.r;const r=f();memoC[k]={v:DV,r};return r};
-const save=()=>{DV++;if(typeof lemmaIdx!=='undefined')lemmaIdx=null;clearTimeout(saveT);saveT=setTimeout(flush,400)};
+window.__lt=0;['pointerdown','touchstart','touchmove','keydown','wheel'].forEach(ev=>addEventListener(ev,()=>{window.__lt=Date.now()},{passive:true,capture:true}));
+function flushSoon(){if(Date.now()-window.__lt<900){saveT=setTimeout(flushSoon,700);return}flush()}
+const save=()=>{DV++;if(typeof lemmaIdx!=='undefined')lemmaIdx=null;clearTimeout(saveT);saveT=setTimeout(flushSoon,1200)};
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&saveT)flush()});addEventListener('pagehide',()=>{if(saveT)flush()});
 async function boot(){const t0=Date.now(),wd=setTimeout(()=>bootMsg(`⏳ Hâlâ yükleniyor (${Math.round((Date.now()-t0)/1000)} sn)…<br><br><small>Uzun sürüyorsa telefonda eski bir pencere depoyu kilitliyor olabilir: <b>Ayarlar → Uygulamalar → Chrome → Durmaya zorla</b>, sonra uygulamayı yeniden aç.</small><br><br><button onclick="location.reload()">🔄 Yeniden dene</button>`),12000);bootMsg('⏳ 1/3 Depo açılıyor…');try{await dataDb();bootMsg('⏳ 2/3 Kelimeler okunuyor…');const v=await dataGet();clearTimeout(wd);bootMsg('⏳ 3/3 Hazırlanıyor…');await new Promise(r=>setTimeout(r,30));if(v&&v.words){D=v}else{const old=localStorage.getItem(K);if(old){D=JSON.parse(old);await dataPut(D);try{localStorage.removeItem(K)}catch(e){}}}}catch(e){noSave=true;showErr('Kelime deposu okunamadı: '+(e&&e.message||e)+' — Verilerin silinmedi. Uygulamayı kapatıp yeniden aç; düzelmezse bu ekranın görüntüsünü gönder.');return}
  if(russianClearPilot())save();

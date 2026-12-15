@@ -579,9 +579,9 @@ window.toggleLessonTr=toggleLessonTr;
 // Gezinme hızı: dersin kelime istatistiklerini ve sözlük/hazırlama hesaplarını boş zamanda önceden ısıt
 let _warmDV=-1,_warmBusy=false;
 function lxWarm(){if(_warmBusy||typeof D==='undefined'||!D||!D.texts)return;_warmBusy=true;const dv=DV,ts=D.texts.slice();let i=0;const ric=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>8}),30));
- const done=()=>{try{const l=lang();memo('dall'+l,()=>dictAll(l));memo('dup',()=>dupGroups());memo('pend'+l+(prepAllOn()?1:0),()=>pendingWords(l));memo('sck'+l,()=>senseCheckList(l))}catch(e){}_warmDV=dv;_warmBusy=false};
+ const done=()=>{const l=lang(),jobs=[()=>memo('dall'+l,()=>dictAll(l)),()=>memo('dup',()=>dupGroups()),()=>memo('pend'+l+(prepAllOn()?1:0),()=>pendingWords(l)),()=>memo('sck'+l,()=>senseCheckList(l))];const run=()=>{if(Date.now()-(window.__lt||0)<1500){setTimeout(run,1500);return}const j=jobs.shift();if(!j){_warmDV=dv;_warmBusy=false;return}try{j()}catch(e){}ric(run)};run()};
  const step=dl=>{try{while(i<ts.length&&dl.timeRemaining()>3){lessonStats(ts[i]);i++}}catch(e){i++}if(i<ts.length)ric(step);else ric(done)};ric(step)}
-setInterval(()=>{if(typeof DV!=='undefined'&&DV!==_warmDV&&!document.hidden)lxWarm()},3000);setTimeout(lxWarm,2500);
+setInterval(()=>{if(typeof DV!=='undefined'&&DV!==_warmDV&&!document.hidden&&Date.now()-(window.__lt||0)>1500)lxWarm()},3000);setTimeout(lxWarm,2500);
 
 function vlScrubInit(){const el=document.querySelector('.vprog');if(!el||el._sc)return;el._sc=1;el.setAttribute('role','slider');el.setAttribute('aria-label','Ders ilerlemesi');
  const N=()=>{const x=D.texts[cur];return(x&&x.cues||[]).length};let last=-1,ax=0,af=0,asp=1,y0=0;
