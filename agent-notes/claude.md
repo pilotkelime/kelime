@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v457: Okuma sekmesi iki açılır bölüm (tek seferde biri açık, window.rpOpen): 'Yazı tipi' (önce kalınlık/boyut/satır aralığı, sonra yazı tipleri) ve 'Okuma' (mod + diğer seçenekler). Uzun aşağı kaydırma yok. tests/prefs-lesson-tab.cjs güncellendi
 - v456: Okuma görünümü sheet: sekmeler Tema/Okuma/Çalış/Ders ayarları. Yazı tipi/kalınlık/boyut/satır aralığı Okuma sekmesinin en üstüne taşındı (eski 'font' sekmesi Okuma'ya düşer). 'Diğer ders işlemleri' açılır kutusu kalktı; içeriği (kursa taşı, çevirileri getir, video ile izle) yeni 'Ders ayarları' sekmesinde; ileride buraya ders ayarları eklenecek. tests/prefs-lesson-tab.cjs
 - v455: Yazı boyutu (--reader-size) cümle modunda çeviri satırını ve kelime listesini (ad, anlam, seviye yuvarlağı) da ölçekler; düğmeler sabit. tests/font-scale.cjs
 - v454: Cümle modu (video+okuma) kelime listesi: seviye yuvarlağına dokununca küçük seviye paneli (lvPicker: 1-4, ✓ Biliyorum, Sözlük, Yok say; geri al çubuğu), kelime adına dokununca sözlük kartı. tests/lv-picker.cjs
