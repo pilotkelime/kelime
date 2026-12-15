@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v483: Kart düzeni kuralı: ön yüz resim → resmin altında örnek cümle → kelime; arka yüz çeviriler. normFront() şablonu çalışma anında bu sıraya çevirir (cümle üstteyse indirir, yalnız arka yüzdeyse öne alır, tekrarı siler; senseSentBack açıksa dokunmaz). tests/card-order.cjs
 - v482: ankiplus.js (yeni): Kart bilgisi, Vadeyi ayarla (revDueSheet), Unut, Sil, Beyaz tahta, klavye kısayolları, kardeş anlam kartı gömme (conf.buryRel, varsayılan açık), Özel çalışma (limit artır/ileri tekrar/unutulanlar: D.day.xn/xr/ah/fg), deste yeniden adlandır/sil, Bul ve değiştir. anki.js: newQuota/revDone/revDue. tests/ankiplus.cjs
 - v481: Günlük tekrar sınırı 200 (tek seferlik geçiş conf.rv200, preset de 200). tests/day-reset.cjs
 - v480: Günlük tekrar sınırı dil başına ayrı (D.day.rl, revDone); sayaç bir dilde azalınca diğeri etkilenmez, geri al düzeltir. tests/rev-quota-lang.cjs
