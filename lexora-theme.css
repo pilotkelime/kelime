@@ -3044,3 +3044,7 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 #v .vspk .lvc.lpur{min-width:48px;background:#ffd0e2;color:#8a1f4b}
 :root[data-theme=dark] #v .vspk .lvc.lpur{background:#5f2a45;color:#ffd0e2}
 #v .vspk .vsgl{display:block;opacity:.75}
+
+/* v446 kesintisiz kayan takip kalemi: solu sarı, okunan kelimedeki baş kısım koyu mavi; uçlar yumuşakça solar */
+#vlpen2{position:fixed;left:0;top:0;height:4px;border-radius:3px;pointer-events:none;z-index:40;display:none;will-change:transform;background:linear-gradient(90deg,transparent 0,#f5d547 38%,#e9a23b 62%,#1e6bff 86%,rgba(30,107,255,0) 100%)}
+:root[data-theme=dark] #vlpen2,body[data-reader-theme="dark"] #vlpen2{background:linear-gradient(90deg,transparent 0,#d9b83a 38%,#c98a2b 62%,#5ea0ff 86%,rgba(94,160,255,0) 100%)}
