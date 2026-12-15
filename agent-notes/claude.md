@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v459: Okuma sekmesinde Yazı tipi | Okuma yan yana iki düğme (.rp-seg), seçilen altta açılır (varsayılan Okuma, window.rpOpen). Boyut kaydırıcıları/+- menüyü yeniden çizmeden yerinde güncellenir (rpQuick/rpSync) -> takılma yok. tests/list-gloss-size.cjs
 - v458: Yazı tipi bölümüne iki bağımsız boyut: kelime listesi (readerPrefs.listSize -> --list-size, boş=metne bağlı otomatik) ve kelime altı anlam (glSize -> --gl-scale, varsayılan %40). Her ikisinde 'Otomatik/Varsayılan' sıfırlama. tests/list-gloss-size.cjs
 - v457: Okuma sekmesi iki açılır bölüm (tek seferde biri açık, window.rpOpen): 'Yazı tipi' (önce kalınlık/boyut/satır aralığı, sonra yazı tipleri) ve 'Okuma' (mod + diğer seçenekler). Uzun aşağı kaydırma yok. tests/prefs-lesson-tab.cjs güncellendi
 - v456: Okuma görünümü sheet: sekmeler Tema/Okuma/Çalış/Ders ayarları. Yazı tipi/kalınlık/boyut/satır aralığı Okuma sekmesinin en üstüne taşındı (eski 'font' sekmesi Okuma'ya düşer). 'Diğer ders işlemleri' açılır kutusu kalktı; içeriği (kursa taşı, çevirileri getir, video ile izle) yeni 'Ders ayarları' sekmesinde; ileride buraya ders ayarları eklenecek. tests/prefs-lesson-tab.cjs
