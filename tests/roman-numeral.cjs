@@ -1,0 +1,14 @@
+const {chromium}=require(process.env.PLAYWRIGHT_PATH);const assert=require('assert');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const p=await (await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'})).newPage();await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(1000);
+const r=await p.evaluate(()=>{const o={};for(const s of['CHAPTER I.','I am here.','Then I went to Act IV: I left.','II.','I','Part III','So I think I know.','MIX it up']){const d=document.createElement('div');d.innerHTML=tokHtml(s,'en');o[s]=[[...d.querySelectorAll('.w')].map(x=>x.textContent).join('|'),[...d.querySelectorAll('.rn')].map(x=>x.textContent).join('|')]}
+D.courses=[{id:'c',n:'A',l:'en'}];D.texts=[{id:'t',l:'en',c:'c',n:'Ch',t:'CHAPTER I. Then I left the house.'}];save();setAppLang('en');
+o.blue=lessonBlueRows(D.texts[0]).map(r=>r.t).join('|');return o});
+console.log(JSON.stringify(r));
+assert.equal(r['CHAPTER I.'][0],'CHAPTER');assert.equal(r['CHAPTER I.'][1],'I');
+assert.equal(r['I am here.'][0],'I|am|here');assert.equal(r['I am here.'][1],'');
+assert.equal(r['Then I went to Act IV: I left.'][1],'IV');assert.ok(r['Then I went to Act IV: I left.'][0].split('|').filter(x=>x==='I').length===2);
+assert.equal(r['II.'][1],'II');assert.equal(r['I'][1],'I');assert.equal(r['Part III'][1],'III');
+assert.equal(r['So I think I know.'][1],'');assert.equal(r['MIX it up'][1],'');
+assert.ok(!r.blue.split('|').includes('I'),'listede Roma I yok: '+r.blue);
+await b.close();console.log('OK roman')})().catch(e=>{console.error(e);process.exit(1)});
