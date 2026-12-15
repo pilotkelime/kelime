@@ -2998,3 +2998,8 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 .bk-imgs.m .bk-img:last-child:nth-child(odd){grid-column:1/-1;width:calc(50% - 4px);justify-self:center}
 .bk-img{max-height:300px}
 .bk-mean.ph{min-height:84px;margin:10px 0}
+/* v420 Anki kuyruğu + görünüm seçici */
+.bk-home{display:flex;gap:8px;align-items:stretch}.bk-home-main{flex:1;min-width:0}.bk-home-gear{width:56px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);font-size:24px;cursor:pointer}
+.bk-seg{display:flex;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:4px;gap:4px}.bk-seg button{flex:1;min-height:44px;border:0;border-radius:11px;background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:600;cursor:pointer}.bk-seg button.on{background:var(--ac);color:#fff}
+.bk-fine{font-size:13px;color:var(--muted);margin:8px 4px 0;line-height:1.4}
+.bk-cnt{display:inline-flex;gap:12px;font-size:17px}.bk-cnt .n{color:#2f6fd8}.bk-cnt .l{color:#d6452e}.bk-cnt .r{color:#2e9d57}.bk-cnt .cur{text-decoration:underline;text-underline-offset:4px}
