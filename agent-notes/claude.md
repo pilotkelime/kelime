@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v450: Video cümle modu üst satırı tek satır: solda süre (.vl-time, dokununca geçen/kalan süre, D.vlRem), sağda küçük YouTube simgesi + çeviri + Tekrar + anlam. Cümle numarası kaldırıldı (üstte zaten yazıyor). tests/sent-head-row.cjs
 - v449: Takip kalemi (#vlpen2) kalınlığı 4px -> 3px.
 - v448: 'Kaldığın yer' bildirimi alttaki toast yerine videonun üstünde 3 sn'lik etiket (.vl-resume). tests/resume-chip.cjs
 - v447: Kalem (#vlpen2) ders dışına çıkınca/oynatma durunca gizlenir (ana ekranda asılı kalıyordu). pen-follow testi buna da bakar.
