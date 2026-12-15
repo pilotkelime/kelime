@@ -3204,3 +3204,6 @@ body.adfull main{padding-top:0!important;padding-bottom:0!important}
 .rc-stats .s-n b{color:#303f9f}.rc-stats .s-l b{color:#c62828}.rc-stats .s-r b{color:#2e7d32}.rc-stats .s-t b{color:var(--fg,#1f2a44)}
 .rc-stats .v1 b{color:#c98a00}.rc-stats .v2 b{color:#b89a00}.rc-stats .v3 b{color:#7f8a26}.rc-stats .v4 b{color:#2e7d32}
 @media(min-width:760px){.rc-grid{grid-template-columns:1fr 1fr}}
+
+/* v469 AnkiDroid tekrar: sayaçlar daha küçük */
+.rtop-anki .rcounts{font-size:16px!important;gap:12px!important}

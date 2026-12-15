@@ -106,8 +106,9 @@ let _nq=null;
 function newQueue(deck,cs){const key=deck+'|'+dayStart()+'|'+Object.keys(D.words).length+'|'+newMinLv()+'|'+(typeof fqReady==='function'?['en','de','ru'].map(l=>fqReady(l)?1:0).join(''):'');if(!_nq||_nq.key!==key)_nq={key,keys:newOrdered(cs).map(x=>x[0])};const pool=new Map(newPool(cs).map(x=>[x[0],x]));const out=[];for(const k of _nq.keys){const x=pool.get(k);if(x)out.push(x)}if(out.length<pool.size){_nq=null;return newOrdered(cs)}return out}
 function counts(deck){const now=Date.now(),c=conf(),t=today(),eod=dayStart(now)+DAY,cs=cards(deck);
  return{n:Math.min(newPool(cs).length,newQuota(deck)),l:cs.filter(x=>(x[2].t===1||x[2].t===3)&&x[2].due<eod).length,r:Math.max(0,Math.min(cs.filter(x=>x[2].t===2&&x[2].due<eod).length,c.rev.perDay-t.r))}}
+const _rk=new Map();function rkOf(k,w){const lg=k.split(':')[0];if(!fqReady(lg))return 1e9;let v=_rk.get(k+'|'+w.w);if(v===undefined){v=fqRank(lg,w)||1e9;_rk.set(k+'|'+w.w,v)}return v}
 function nextCard(deck){const now=Date.now(),c=conf(),t=today(),eod=dayStart(now)+DAY,cs=cards(deck),by=(a,b)=>a[2].due-b[2].due;
- const lrn=cs.filter(x=>x[2].t===1||x[2].t===3).sort(by),rev=cs.filter(x=>x[2].t===2&&x[2].due<eod).sort(c.revRandom?((a,b)=>hsh(a[0]+t.k)-hsh(b[0]+t.k)):by),nw=newQueue(deck,cs);
+ const lrn=cs.filter(x=>x[2].t===1||x[2].t===3).sort(by),rev=cs.filter(x=>x[2].t===2&&x[2].due<eod).sort(c.revFreq===false?(c.revRandom?((a,b)=>hsh(a[0]+t.k)-hsh(b[0]+t.k)):by):((a,b)=>rkOf(a[0],a[1])-rkOf(b[0],b[1])||hsh(a[0]+t.k)-hsh(b[0]+t.k))),nw=newQueue(deck,cs);
  const revLeft=Math.min(rev.length,c.rev.perDay-t.r),newLeft=Math.min(nw.length,newQuota(deck));
  if(lrn.length&&lrn[0][2].due<=now)return lrn[0];
  if(revLeft>0&&newLeft>0)return newLeft*(t.r+1)>revLeft*(t.n+1)?nw[0]:rev[0];
@@ -133,7 +134,7 @@ function tmpl(t,f,front){const val=n=>{n=n.trim();const p=n.split(':'),name=p.po
 const dataUrls={};
 async function imgData(k){if(dataUrls[k])return dataUrls[k];const b=await getImg(k).catch(()=>null);if(!b)return'';return dataUrls[k]=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(b)})}
 const plain=t=>String(t||'').replace(/<[^>]*>/g,' ').replace(/[^\p{L}\p{N}\s'’,.;:!?()-]/gu,' ').replace(/\s+/g,' ').trim();
-async function cardHtml(w,ans,large=false){const[m,f]=fieldsOf(w),tp=(m.tmpls?m.tmpls[w.note&&w.note.ord||0]:m)||m;let q=tmpl(tp.qfmt,f),h=ans?tmpl(tp.afmt,f,q):q;
+async function cardHtml(w,ans,large=false,nofit=false){const[m,f]=fieldsOf(w),tp=(m.tmpls?m.tmpls[w.note&&w.note.ord||0]:m)||m;let q=tmpl(tp.qfmt,f),h=ans?tmpl(tp.afmt,f,q):q;
  const names=[...new Set([...h.matchAll(/<img[^>]+src=["']([^"']+)["']/g)].map(x=>x[1]))];
  for(const n of names){if(/^(data:|https?:|blob:)/.test(n))continue;const u=await imgData(n);h=h.split(`"${n}"`).join(`"${u}"`).split(`'${n}'`).join(`'${u}'`)}
  const snds=[...new Set([...h.matchAll(/data-snd="([^"]+)"/g)].map(x=>x[1]))];for(const n of snds){const u=await imgData(n.replace(/&amp;/g,'&'));h=h.split(`data-snd="${n}"`).join(u?`data-src="${u}"`:'disabled')}
@@ -158,7 +159,7 @@ function ask(b){var d=b.dataset;parent.postMessage({ksound:1,kplay:{t:d.t||"",la
 function autoplay(){var B=document.body;if(B.hasAttribute("data-back")){var k=document.querySelector(".kauto");if(k){ask(k);return}}if(!B.hasAttribute("data-auto"))return;var all=[].slice.call(document.querySelectorAll(".snd[data-src],.ttsb")),hr=document.getElementById("answer"),list=hr?all.filter(function(b){return hr.compareDocumentPosition(b)&4}):all;if(!list.length)list=all;if(list.length)ask(list[0])}
 addEventListener("load",function(){setTimeout(autoplay,150)});
 (function(){var sx=0,sy=0,y0=0,st=0;addEventListener("touchstart",function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY;y0=window.scrollY;st=Date.now()},{passive:true});addEventListener("touchend",function(e){if(!document.getElementById("answer")||Date.now()-st>900)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy,ax=Math.abs(dx),ay=Math.abs(dy),d=null;if(ax>70&&ax>ay*1.6)d=dx<0?"l":"r";else if(ay>90&&ay>ax*1.6){var mx=document.documentElement.scrollHeight-innerHeight;if(dy<0){if(mx<=3||y0>=mx-3)d="u"}else if(y0<=3)d="d"}if(d)parent.postMessage({kswipe:d},"*")},{passive:true})})();document.addEventListener("click",tap);
-function fit(){if(document.body.classList.contains('study-large'))return;var imgs=[].slice.call(document.images).filter(function(i){return i.offsetParent&&i.naturalHeight});if(!imgs.length)return;var rows=imgs.length>1?Math.ceil(imgs.length/2):1,H=innerHeight;
+var NOFIT=${nofit?1:0};function fit(){if(NOFIT||document.body.classList.contains('study-large'))return;var imgs=[].slice.call(document.images).filter(function(i){return i.offsetParent&&i.naturalHeight});if(!imgs.length)return;var rows=imgs.length>1?Math.ceil(imgs.length/2):1,H=innerHeight;
  imgs.forEach(function(i){i.style.removeProperty("max-height")});var back=!!document.getElementById("answer");
  imgs.forEach(function(i){i._h0=i.getBoundingClientRect().height});
  for(var k=0;k<5;k++){var over=document.documentElement.scrollHeight-H;if(over<=2)break;
@@ -174,7 +175,7 @@ addEventListener("message",e=>{if(!e.data||!e.data.ktap)return;const f=document.
  else if((tab=="lesson"||tab=="study")&&mode=="fc"&&q&&!q.flip){q.flip=true;draw()}});
 function sizeFc(){const f=document.querySelector(".fcf");if(!f)return;if(tab==='study'&&mode==='fc'){f.style.height='';return}if(tab==='lesson'&&mode==='fc'){f.style.height=Math.max(560,Math.round(innerHeight*.78))+"px";return}const nav=document.querySelector("#nav");f.style.height=Math.max(260,innerHeight-f.getBoundingClientRect().top-(nav?nav.offsetHeight:0)-74)+"px"}
 addEventListener("resize",sizeFc);
-async function showCard(frame,w,ans){frame.srcdoc=await cardHtml(w,ans,(tab==='study'||tab==='lesson')&&mode==='fc')}
+async function showCard(frame,w,ans){frame.srcdoc=await cardHtml(w,ans,(tab==='study'||tab==='lesson')&&mode==='fc',document.body.classList.contains('reviewing'))}
 
 // tekrar ekranı
 let rv=null;
@@ -198,7 +199,7 @@ function revLegacy(){const v=$('#v');document.body.classList.remove('reviewing',
 function saveConf(){const c=conf(),num=(id,d)=>{const x=+$('#'+id).value;return x>0?x:d},steps=id=>$('#'+id).value.split(/[\s,]+/).map(Number).filter(x=>x>0);
  c.new.perDay=num('c1',20);c.rev.perDay=num('c2',200);c.new.delays=steps('c3');c.new.ints=[num('c4',1),num('c5',4),0];c.lapse.delays=steps('c6');c.new.initialFactor=num('c7',250)*10;c.fsrs=$('#c8').checked;c.newMinLv=+($('#c13')||{value:2}).value||2;_nq=null;c.autoSound=$('#c10').checked;c.ttsFront=$('#c11').checked;c.ttsBack=$('#c12').checked;c.dr=Math.min(.97,Math.max(.7,num('c9',90)/100));save();revScreen()}
 function revOne(key){if(!D.words[key])return false;rv={deck:'@L:'+key.split(':')[0],ans:false,undo:null,only:key};document.body.classList.add('reviewing');revShow();return true}
-function startRev(d){rv={deck:decodeURIComponent(d),ans:false,undo:null};document.body.classList.add('reviewing');revShow()}
+function startRev(d){rv={deck:decodeURIComponent(d),ans:false,undo:null};try{['en','de','ru'].forEach(l=>{if(typeof fqReady==='function'&&!fqReady(l))fqLoad(l).then(()=>{if(rv&&!rv.ans)_rk.clear()})})}catch(e){}document.body.classList.add('reviewing');revShow()}
 function revShow(){const v=$('#v'),k=counts(rv.deck),cur=rv.only?[rv.only,D.words[rv.only],sc(D.words[rv.only])]:nextCard(rv.deck);
  const ct=cur?cur[2].t:-1,ul=c=>cur&&((c==='cn'&&ct===0)||(c==='cl'&&(ct===1||ct===3))||(c==='cr'&&ct===2))?' cur':'';
  const top=`<div class="rtop rtop-anki"><button class="rback" title="Geri" aria-label="Geri" onclick="${rv.only?"go('lib')":'revScreen()'}">${lxIcon('back','solo')}</button><span class="rcounts"><b class="cn${ul('cn')}">${k.n}</b><b class="cl${ul('cl')}">${k.l}</b><b class="cr${ul('cr')}">${k.r}</b></span><span class="rsp"></span>${rv.undo?'<button title="Geri al" aria-label="Geri al" onclick="revUndo()">'+lxIcon('undo','solo')+'</button>':''}${cur?'<button title="Seçenekler" aria-label="Seçenekler" onclick="revMenu()">'+lxIcon('more','solo')+'</button>':''}</div>`;
