@@ -3001,3 +3001,4 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 .lesson-words-sheet .lesson-words-list button[data-k=pur],.lesson-words-sheet .lesson-words-list button[data-k=ign],.lesson-words-sheet .lesson-words-list .lw-fres{flex:0 0 auto!important}
 .lw-fres,.lw-fres b,.lw-fres small{text-align:left!important}
 .lesson-words-list .lw-nm,.lesson-words-list .lw-nm *{text-align:left!important}.lesson-words-list .lw-nm .lw-gl{opacity:.8}
+.lesson-words-sheet .lesson-words-list button[data-k=pur][hidden],.lesson-words-sheet .lesson-words-list button[data-k=ign][hidden],.lesson-words-sheet .lesson-words-list button[data-j][hidden]{display:none!important}
