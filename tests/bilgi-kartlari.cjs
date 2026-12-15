@@ -12,6 +12,8 @@ await p.waitForTimeout(600);
 assert.ok(await p.locator('.bk-home-main').isVisible(),'ana sayfada günün kelimeleri kartı');
 await p.evaluate(()=>{D.words['en:apple'].img='x';D.words['en:apple'].pos='noun'});
 await p.click('.bk-home-main');await p.waitForSelector('.bk-card');
+await p.evaluate(()=>{D.words['en:apple'].imgs=['a','b','c'];bkStart()});await p.waitForTimeout(300);
+{const m=await p.evaluate(()=>{const c=document.getElementById('bkC').getBoundingClientRect(),sp=document.querySelector('.bk-sents').getBoundingClientRect(),im=[...document.querySelectorAll('.bk-img')];return{ok:sp.bottom<=c.bottom+1,n:im.length}});assert.ok(m.ok,'cümle kartın dışına taşmamalı')}
 assert.equal(await p.locator('.bk-lvb button').count(),6,'ignore,1-4,known');
 assert.ok(await p.locator('.bk-sent').count()>=1&&await p.locator('.bk-mean').count()==1);
 await p.screenshot({path:'/tmp/t/bk-card-'+cs+'.png'});

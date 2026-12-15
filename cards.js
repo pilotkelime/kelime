@@ -73,13 +73,12 @@ function face(w,back){const o=opt()[back?'b':'f'];let h='';
  if(o.tr)h+=posOf(w);
  if(o.tags)h+=chips(w);
  h+=`</div>`;
- if(o.bar)h+=lvBar(w);
  return h}
 window.bkCard=bkCard;function bkCard(){if(!st)return;const l=st.l,k=st.q[st.i];
  if(!k){const tot=st.q.length;show(`<div class="bk-page"><div class="bk-top"><span class="bk-ib"></span><b>Tamamlandı</b><button type="button" class="bk-ib" onclick="bkClose()" aria-label="Kapat">✕</button></div><div class="bk-end"><div class="bk-bigok">✓</div><h2>${tot} kelime bitti</h2></div><div class="bk-foot"><button type="button" class="bk-go" onclick="bkClose()">Kapat</button></div></div>`);return}
  const w=D.words[k],back=st.flip;
  show(`<div class="bk-page"><div class="bk-top"><button type="button" class="bk-ib" onclick="bkClose()" aria-label="Kapat">✕</button><b>${st.i+1}/${st.q.length}</b><button type="button" class="bk-ib" onclick="bkSettings()" aria-label="Ayarlar">⚙</button></div>
- <div class="bk-stage"><div class="bk-card${back?' back':''}" id="bkC">${face(w,back)}</div></div></div>`);
+ <div class="bk-stage"><div class="bk-card${back?' back':''}" id="bkC">${face(w,back)}</div></div>${opt()[back?'b':'f'].bar?`<div class="bk-pin">${lvBar(w)}</div>`:''}</div>`);
  if(typeof fill==='function')fill();bind();
  if(opt().auto)setTimeout(()=>bkSay(),250)}
 window.bkSay=function(ev){if(ev){ev.stopPropagation()}if(!st)return;const w=D.words[st.q[st.i]];if(w&&typeof speak==='function')speak(w.w,st.l,1)};
