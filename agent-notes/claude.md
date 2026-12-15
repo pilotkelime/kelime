@@ -627,3 +627,9 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v411
 - Ders bitişi: dinleme/video bitiş sayfasına (`vlFinish`) üstte kurs düğmesi ("📚 Kurs adı · Kursa bak ›"), altta "↻ Dersi tekrar dinle" (`vlReplay`: vlCarry time 0 + openL; tekrar dinlemede bitiş sayfası yine çıkar, `window._vlRe`) ve "📚 Kursu gözden geçir" (openC). Okuma bitişi (`lessonDone`) için aynı: kurs düğmesi + "↻ Dersi tekrar oku" (`lessonReplay`: pg/si=0) + kursu gözden geçir. Test: tests/finish-actions.cjs
+
+## v412
+- Özel isim (Rob): `lxPn` (lingq.js) büyük/küçük harf duyarlı karar verir; "Rob" ad, "rob" fiil kalır. Kesin kurallar kelime listede olsa bile geçerli: dersteki konuşmacı etiketi ("Rob:" en az 2 kez, `lxSpeakers`; Note/Question gibi etiketler `PN_LABEL` ile hariç), "I'm/my name is/called Rob" ipuçları (en/de/ru), elle işaret `D.pn['en:Rob']` = 1 ad, 0 ad değil (D anahtarı olarak senkronlanır).
+- Ad kelime `w s3 sa pn` sınıfı alır (lavanta): altına anlam yazılmaz, yeni kelime/Tekrar sayılmaz. Kartta "👤 Özel isim olarak işaretle" ve "🔤 Özel isim değil" düğmeleri (`lxPnBtn`, `lxPnSet`).
+- `tokHtml(t,l,ctx)`: sesli ders `vlWords` artık cümle bağlamını geçirir; önceden video/dinleme yüzeylerinde otomatik ad tahmini bağlamsız çalışıyordu.
+- Test: tests/proper-names.cjs (6 yüzey x en/de/ru + kart düğmeleri).
