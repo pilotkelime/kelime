@@ -4,7 +4,9 @@ const DEF_CONF={new:{delays:[1,10],ints:[1,4],initialFactor:2500,perDay:20},rev:
 const MIN=6e4,DAY=864e5;
 function conf(){if(!D.conf)D.conf=JSON.parse(JSON.stringify(DEF_CONF));return D.conf}
 function dayStart(t){t=t||Date.now();const d=new Date(t);d.setHours(conf().rollover,0,0,0);if(d.getTime()>t)d.setDate(d.getDate()-1);return d.getTime()}
-function today(){const k=new Date(dayStart()).toDateString();if(!D.day||D.day.k!==k)D.day={k,n:0,r:0};return D.day}
+function today(){const k=new Date(dayStart()).toDateString();if(!D.day||D.day.k!==k)D.day={k,n:0,r:0,nl:{}};if(!D.day.nl)D.day.nl={};return D.day}
+/* v466 günlük yeni kart sınırı her dil için ayrı (Almanca 20, İngilizce 20) */
+function newQuota(deck){const c=conf(),t=today(),lg=dkParse(deck).lg;return Math.max(0,c.new.perDay-(lg&&lg!=='all'?(t.nl[lg]||0):t.n))}
 function sc(w){if(!w.sc)w.sc=w.int>0?{t:2,ivl:Math.max(1,Math.round(w.int)),fac:2500,due:dayStart(w.due||Date.now()),reps:1,lapses:0,step:0}:{t:0,due:0,ivl:0,fac:0,reps:0,lapses:0,step:0,pos:Date.now()};return w.sc}
 
 // Anki'nin aralık bulanıklığı (fuzz)
@@ -87,22 +89,26 @@ function cardsRaw(deck,incl){const bd=dayStart(),x=dkParse(deck),dn=x.dn,lg=x.lg
 // v374: yeni kart kuyruğu — Anki'den gelenler kendi sırasıyla, Lexora'da eklenenler önem sırasıyla sona eklenir
 const CEFRI={A1:0,A2:1,B1:2,B2:3,C1:4,C2:5};
 function isAnkiNew(w){return!!(w.note&&w.note.cid)}
-function newMinLv(){const v=conf().newMinLv;return v==null?2:v}
+function newMinLv(){const c=conf();if(!c.nm1){c.nm1=1;c.newMinLv=1}return c.newMinLv==null?1:c.newMinLv}
 function wCefr(w){const m=String(w.cefr||'')+' '+String(w.tags||'');let x=m.match(/\b([ABC][12])\b/);if(!x&&w.note&&w.note.f){const t=w.note.f.join(' ');x=t.match(/\b([ABC][12])\b/)}return x?CEFRI[x[1]]:3}
 function wFreq(w){const t=String(w.tags||'');return/Siklik::3/.test(t)?3:/Siklik::2/.test(t)?2:/Siklik::1/.test(t)?1:2}
 function wPhrase(k,w){return/\s/.test(k.split(':').slice(1).join(':'))||/phrase|idiom|öbek|deyim/i.test(String(w.pos||''))}
 function newScore(k,w){const seen=Array.isArray(w.seen)?w.seen.length:0;return wFreq(w)*100-wCefr(w)*10+(/YDS/.test(String(w.tags||''))?15:0)+(w.lv||1)*3+Math.min(seen,5)}
-function newPool(cs){const mn=newMinLv();return cs.filter(x=>x[2].t===0&&(isAnkiNew(x[1])||((x[1].lv||1)>=mn&&(x[1].tr||x[1].en))))}
-function newOrdered(cs){const pool=newPool(cs),an=pool.filter(x=>isAnkiNew(x[1])).sort((a,b)=>(a[2].pos||0)-(b[2].pos||0)),nat=pool.filter(x=>!isAnkiNew(x[1])).map(x=>[newScore(x[0],x[1]),x]).sort((a,b)=>b[0]-a[0]||a[1][0].localeCompare(b[1][0])).map(a=>a[1]);
- const S=nat.filter(x=>!wPhrase(x[0],x[1])),P=nat.filter(x=>wPhrase(x[0],x[1])),out=[];let i=0,j=0;while(i<S.length||j<P.length){for(let n=0;n<15&&i<S.length;n++)out.push(S[i++]);for(let n=0;n<5&&j<P.length;n++)out.push(P[j++]);if(i>=S.length&&j<P.length){while(j<P.length)out.push(P[j++])}if(j>=P.length&&i<S.length){while(i<S.length)out.push(S[i++])}}
- return[...an,...out]}
+/* v466 kelime tam hazırlanmadan (anlam + örnek + ipucu notu) desteye girmez; Anki'den gelen kartlar zaten hazır */
+function cardReady(w){if(isAnkiNew(w))return true;if(!(w.tr||w.en)||w.misq)return false;return typeof prepared==='function'?!!(prepared(w)&&(w.ex||w.note)):true}
+function newPool(cs){const mn=newMinLv();return cs.filter(x=>x[2].t===0&&(isAnkiNew(x[1])||((x[1].lv||1)>=mn&&cardReady(x[1]))))}
+function newOrdered(cs){const pool=newPool(cs),fq=x=>{const l=x[0].split(':')[0];return typeof fqRank==='function'?fqRank(l,x[1]):0};
+ const ranked=pool.map(x=>[fq(x),x]).filter(a=>a[0]>0).sort((a,b)=>a[0]-b[0]||a[1][0].localeCompare(b[1][0])).map(a=>a[1]),rest=pool.filter(x=>!(fq(x)>0));
+ const an=rest.filter(x=>isAnkiNew(x[1])).sort((a,b)=>(a[2].pos||0)-(b[2].pos||0)),nat=rest.filter(x=>!isAnkiNew(x[1])).map(x=>[newScore(x[0],x[1]),x]).sort((a,b)=>b[0]-a[0]||a[1][0].localeCompare(b[1][0])).map(a=>a[1]);
+ const mix=list=>{const S=list.filter(x=>!wPhrase(x[0],x[1])),P=list.filter(x=>wPhrase(x[0],x[1])),out=[];let i=0,j=0;while(i<S.length||j<P.length){for(let n=0;n<15&&i<S.length;n++)out.push(S[i++]);for(let n=0;n<5&&j<P.length;n++)out.push(P[j++]);if(i>=S.length&&j<P.length){while(j<P.length)out.push(P[j++])}if(j>=P.length&&i<S.length){while(i<S.length)out.push(S[i++])}}return out};
+ return[...mix(ranked),...an,...mix(nat)]}
 let _nq=null;
-function newQueue(deck,cs){const key=deck+'|'+dayStart()+'|'+Object.keys(D.words).length+'|'+newMinLv();if(!_nq||_nq.key!==key)_nq={key,keys:newOrdered(cs).map(x=>x[0])};const pool=new Map(newPool(cs).map(x=>[x[0],x]));const out=[];for(const k of _nq.keys){const x=pool.get(k);if(x)out.push(x)}if(out.length<pool.size){_nq=null;return newOrdered(cs)}return out}
+function newQueue(deck,cs){const key=deck+'|'+dayStart()+'|'+Object.keys(D.words).length+'|'+newMinLv()+'|'+(typeof fqReady==='function'?['en','de','ru'].map(l=>fqReady(l)?1:0).join(''):'');if(!_nq||_nq.key!==key)_nq={key,keys:newOrdered(cs).map(x=>x[0])};const pool=new Map(newPool(cs).map(x=>[x[0],x]));const out=[];for(const k of _nq.keys){const x=pool.get(k);if(x)out.push(x)}if(out.length<pool.size){_nq=null;return newOrdered(cs)}return out}
 function counts(deck){const now=Date.now(),c=conf(),t=today(),eod=dayStart(now)+DAY,cs=cards(deck);
- return{n:Math.max(0,Math.min(newPool(cs).length,c.new.perDay-t.n)),l:cs.filter(x=>(x[2].t===1||x[2].t===3)&&x[2].due<eod).length,r:Math.max(0,Math.min(cs.filter(x=>x[2].t===2&&x[2].due<eod).length,c.rev.perDay-t.r))}}
+ return{n:Math.min(newPool(cs).length,newQuota(deck)),l:cs.filter(x=>(x[2].t===1||x[2].t===3)&&x[2].due<eod).length,r:Math.max(0,Math.min(cs.filter(x=>x[2].t===2&&x[2].due<eod).length,c.rev.perDay-t.r))}}
 function nextCard(deck){const now=Date.now(),c=conf(),t=today(),eod=dayStart(now)+DAY,cs=cards(deck),by=(a,b)=>a[2].due-b[2].due;
  const lrn=cs.filter(x=>x[2].t===1||x[2].t===3).sort(by),rev=cs.filter(x=>x[2].t===2&&x[2].due<eod).sort(c.revRandom?((a,b)=>hsh(a[0]+t.k)-hsh(b[0]+t.k)):by),nw=newQueue(deck,cs);
- const revLeft=Math.min(rev.length,c.rev.perDay-t.r),newLeft=Math.min(nw.length,c.new.perDay-t.n);
+ const revLeft=Math.min(rev.length,c.rev.perDay-t.r),newLeft=Math.min(nw.length,newQuota(deck));
  if(lrn.length&&lrn[0][2].due<=now)return lrn[0];
  if(revLeft>0&&newLeft>0)return newLeft*(t.r+1)>revLeft*(t.n+1)?nw[0]:rev[0];
  if(revLeft>0)return rev[0];if(newLeft>0)return nw[0];
@@ -183,11 +189,11 @@ function queueInfo(){const lg=lang(),cs=cards('@L:'+lg),pool=newPool(cs),an=pool
 function revLegacy(){const v=$('#v');document.body.classList.remove('reviewing','adfull');rv=null;const c=conf();
  v.innerHTML=`<div class="rev-landing"><header class="rev-intro"><span class="rev-eyebrow">LEXORA · KELİME ATÖLYESİ</span><h2>Kelime çalış</h2><p>Anki gibi aralıklı tekrar yap ya da Quizlet tarzı çalışma modlarından birini aç.</p><div class="rev-daily"><span><strong>${c.new.perDay}</strong> günlük yeni</span><span><strong>${c.rev.perDay}</strong> günlük tekrar</span><span>${c.fsrs?'FSRS-6':'SM-2'}</span></div></header>${needReimport()?reimportMsg:''}${ankiStartBtn()}<div class="rev-section-title"><div><small>DESTEN</small><h3>${LNAME[lang()]||lang()}</h3></div><span>Anki tekrarı veya Çalışma</span></div><div class="decks">${deckRows()}</div>${queueInfo()}<div class="rev-tools"><button class="brb" onclick="tab='browse';draw()">Kart tarayıcısı</button><button class="brb" onclick="tab='astats';draw()">İstatistikler</button><button class="brb" onclick="tab='export';draw()">Anki ile eşitle</button></div>
  <details class="box"><summary>⚙️ Deste ayarları</summary>
- <label>Günlük yeni kart<input id="c1" type="number" value="${c.new.perDay}"></label><label>Günlük tekrar<input id="c2" type="number" value="${c.rev.perDay}"></label>
+ <label>Günlük yeni kart <small>her dil için ayrı</small><input id="c1" type="number" value="${c.new.perDay}"></label><label>Günlük tekrar<input id="c2" type="number" value="${c.rev.perDay}"></label>
  <label>Öğrenme adımları (dk)<input id="c3" value="${c.new.delays.join(' ')}"></label><label>Mezuniyet aralığı (gün)<input id="c4" type="number" value="${c.new.ints[0]}"></label><label>Kolay aralığı (gün)<input id="c5" type="number" value="${c.new.ints[1]}"></label>
  <label>Yeniden öğrenme adımları (dk)<input id="c6" value="${c.lapse.delays.join(' ')}"></label><label>Başlangıç kolaylığı (%)<input id="c7" type="number" value="${c.new.initialFactor/10}"></label>
  <b>Ses</b><label class="auto"><input type="checkbox" id="c10" ${c.autoSound!==false?'checked':''}> Karttaki sesleri otomatik çal</label><label class="auto"><input type="checkbox" id="c11" ${c.ttsFront?'checked':''}> Ön yüzde kelimeyi telefonun sesiyle oku</label><label class="auto"><input type="checkbox" id="c12" ${c.ttsBack!==false?'checked':''}> Arka yüzde örnek cümleyi otomatik oku</label><b>Algoritma</b>
- <label>Yeni kuyruğuna girmek için en düşük LingQ seviyesi <small>Lexora'da eklenen kelimeler için; 1 yaparsan dokunulmamış (mavi) kelimeler de girer</small><select id="c13"><option value="1" ${newMinLv()==1?'selected':''}>1 · hepsi</option><option value="2" ${newMinLv()==2?'selected':''}>2 · önerilen</option><option value="3" ${newMinLv()==3?'selected':''}>3</option></select></label><label class="auto"><input type="checkbox" id="c8" ${c.fsrs?'checked':''}> FSRS algoritmasını kullan</label><label>İstenen hatırlama oranı (%) <small>FSRS için; yükseldikçe tekrar sıklaşır</small><input id="c9" type="number" min="70" max="97" value="${Math.round((c.dr||0.9)*100)}"></label>
+ <label>Yeni kuyruğuna girmek için en düşük LingQ seviyesi <small>Lexora'da eklenen kelimeler için; 1 yaparsan dokunulmamış (mavi) kelimeler de girer</small><select id="c13"><option value="1" ${newMinLv()==1?'selected':''}>1 · hepsi (hazırlanmış olanlar)</option><option value="2" ${newMinLv()==2?'selected':''}>2</option><option value="3" ${newMinLv()==3?'selected':''}>3</option></select></label><label class="auto"><input type="checkbox" id="c8" ${c.fsrs?'checked':''}> FSRS algoritmasını kullan</label><label>İstenen hatırlama oranı (%) <small>FSRS için; yükseldikçe tekrar sıklaşır</small><input id="c9" type="number" min="70" max="97" value="${Math.round((c.dr||0.9)*100)}"></label>
  <button onclick="saveConf()">Kaydet</button></details></div>`}
 function saveConf(){const c=conf(),num=(id,d)=>{const x=+$('#'+id).value;return x>0?x:d},steps=id=>$('#'+id).value.split(/[\s,]+/).map(Number).filter(x=>x>0);
  c.new.perDay=num('c1',20);c.rev.perDay=num('c2',200);c.new.delays=steps('c3');c.new.ints=[num('c4',1),num('c5',4),0];c.lapse.delays=steps('c6');c.new.initialFactor=num('c7',250)*10;c.fsrs=$('#c8').checked;c.newMinLv=+($('#c13')||{value:2}).value||2;_nq=null;c.autoSound=$('#c10').checked;c.ttsFront=$('#c11').checked;c.ttsBack=$('#c12').checked;c.dr=Math.min(.97,Math.max(.7,num('c9',90)/100));save();revScreen()}
@@ -208,8 +214,8 @@ const appAudio=new Audio();
 addEventListener("message",e=>{const d=e.data;if(d&&d.kswipe&&rv&&rv.ans){const f=document.querySelector("#cf");if(f&&e.source===f.contentWindow){const m={u:[1,"↑ Tekrar"],l:[2,"← Zor"],r:[3,"→ İyi"],d:[4,"↓ Kolay"]}[d.kswipe];if(m){toast(m[1]);answer(m[0])}}return}if(!d||!d.kplay)return;const f=document.querySelector("#cf");if(!f||e.source!==f.contentWindow)return;if(rv)rv.snd=true;
  appAudio.pause();if(d.kplay.src){appAudio.src=d.kplay.src;appAudio.play().catch(()=>{})}else if(d.kplay.t)speak(d.kplay.t,d.kplay.lang,d.kplay.rate)});
 const FLAGS=[['Yok',''],['Kırmızı','#e5484d'],['Turuncu','#f76b15'],['Yeşil','#30a46c'],['Mavi','#3b82f6'],['Pembe','#e93d82'],['Turkuaz','#12a594'],['Mor','#8e4ec6']];
-function snap(){const k=rv.k;rv.undo={k,w:JSON.parse(JSON.stringify(D.words[k])),day:{...today()},rl:(D.revlog||[]).length}}
-function answer(e){const kn=e===5;if(kn)e=4;const w=D.words[rv.k],s=sc(w),t=today();logAct('rev');snap();if(s.t===0)t.n++;else if(s.t===2)t.r++;
+function snap(){const k=rv.k;rv.undo={k,w:JSON.parse(JSON.stringify(D.words[k])),day:JSON.parse(JSON.stringify(today())),rl:(D.revlog||[]).length}}
+function answer(e){const kn=e===5;if(kn)e=4;const w=D.words[rv.k],s=sc(w),t=today();logAct('rev');snap();if(s.t===0){t.n++;const lg0=rv.k.split(':')[0];t.nl[lg0]=(t.nl[lg0]||0)+1}else if(s.t===2)t.r++;
  const l0=w.lv||lvFromSc(s);w.sc=nextSc(s,e,Date.now(),true);w.due=w.sc.due;syncLv(w);if(!kn&&w.s==1&&w.lv&&w.lv!==l0)toast('📶 '+(w.w||'')+' · seviye '+l0+' → '+w.lv);if(kn){w.s=2;w.susp=true;logAct('kn')}D.revlog=D.revlog||[];D.revlog.push({t:Date.now(),k:rv.k,e,kn:kn?1:undefined,ty:s.t,iv:s.t===2?s.ivl:0,ni:w.sc.t===2?w.sc.ivl:0,ms:Math.min(60000,Date.now()-(rv.shown||Date.now()))});if(D.revlog.length>100000)D.revlog.splice(0,D.revlog.length-100000);
  if(e===1&&s.t===2){const lf=conf().lapse.leechFails||8,n=w.sc.lapses;if(n>=lf&&(n-lf)%Math.max(1,Math.ceil(lf/2))===0){addTag(w,'leech');if(conf().lapse.leechAction===0){w.susp=true;toast('⚠️ Sülük kart askıya alındı: '+n+' kez unuttun')}else toast('⚠️ Sülük kart: "'+w.w+'" '+n+' kez unutuldu. Kartı düzenlemeyi düşün.')}}
  if(rv.only){if(typeof lxMarkDailyWordReviewed==='function')lxMarkDailyWordReviewed(rv.only);const ws=D.words[rv.k]?D.words[rv.k].w:'';save();toast('✅ '+ws+' · '+(kn?'Biliyorum':['','Tekrar','Zor','İyi','Kolay'][e]));go('lib');return}

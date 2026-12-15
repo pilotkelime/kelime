@@ -4,7 +4,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH),assert=require('assert');
 const p=await (await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'})).newPage();
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(1000);
-await p.evaluate(()=>{D.lang='en';['house','apple','tree'].forEach((w,i)=>{D.words['en:'+w]={w,l:'en',s:1,lv:2,deck:'Kendi kelimelerim',tr:['ev','elma','ağaç'][i],due:Date.now()-1000,addAt:Date.now()}});save();setAppLang('en')});
+await p.evaluate(()=>{D.lang='en';['house','apple','tree'].forEach((w,i)=>{D.words['en:'+w]={w,l:'en',s:1,lv:2,deck:'Kendi kelimelerim',hint:'i',ex:'e',tr:['ev','elma','ağaç'][i],due:Date.now()-1000,addAt:Date.now()}});save();setAppLang('en')});
 await p.evaluate(()=>(window._adIn=true,go('rev')));await p.waitForTimeout(800);
 const land=await p.evaluate(()=>({deck:!!document.querySelector('.ad .ad-row'),bar:getComputedStyle(document.querySelector('.ad-bar')).backgroundColor,names:[...document.querySelectorAll('.ad-name')].map(e=>e.textContent)}));console.log('landing',JSON.stringify(land));assert.ok(land.deck,'deste satırı');
 await p.click('.ad-row');await p.waitForTimeout(900);

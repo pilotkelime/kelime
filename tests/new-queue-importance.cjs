@@ -2,8 +2,8 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await(await b.newContext({serviceWorkers:'block',viewport:{width:400,height:850}})).newPage();
 await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);
 const r=await p.evaluate(()=>{
- D.lang='en';D.words={};D.conf=undefined;
- const mk=(w,o)=>{D.words['en:'+w]={w,s:1,lv:2,tr:'x',...o}};
+ D.lang='en';D.words={};D.conf=undefined;conf().nm1=1;conf().newMinLv=2;
+ const mk=(w,o)=>{D.words['en:'+w]={w,s:1,lv:2,tr:'x',hint:'ipucu',ex:'örnek',...o}};
  // Anki'den gelen yeni kartlar (kendi sırası)
  mk('zeta',{note:{cid:1,f:[]},sc:{t:0,due:0,ivl:0,fac:0,reps:0,lapses:0,step:0,pos:2}});
  mk('alpha',{note:{cid:2,f:[]},sc:{t:0,due:0,ivl:0,fac:0,reps:0,lapses:0,step:0,pos:1}});

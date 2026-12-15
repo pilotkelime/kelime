@@ -3189,3 +3189,6 @@ body.adfull main{padding-top:0!important;padding-bottom:0!important}
 .rc-tx{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}.rc-tx b{font-size:20px}.rc-tx small{font-size:14px;line-height:1.35;color:var(--muted,#667)}
 .rc-n{display:flex;gap:8px;flex:none;font-style:normal;font-size:18px;font-weight:700}.rc-n b{min-width:0}.rc-n .cn{color:#303f9f}.rc-n .cl{color:#c62828}.rc-n .cr{color:#2e7d32}
 .rc-n.lv .l1{color:#d98e04}.rc-n.lv .l2{color:#c9a000}.rc-n.lv .l3{color:#8a8f2a}.rc-n.lv .l4{color:#2e7d32}
+
+/* v466 dil desteleri */
+.ad-name.top{font-size:calc(var(--ad-name,24px) + 2px)}
