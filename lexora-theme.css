@@ -3117,3 +3117,10 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 .reader-prefs .rp-seg button.on{border-color:var(--ac,#1e6bff);background:color-mix(in srgb,var(--ac,#1e6bff) 14%,var(--card,#fff))}
 .reader-prefs .rp-seg+.rp-acc-body{padding:0}
 .reader-prefs .rp-reset[hidden]{display:none}
+
+/* v460 tüm modlarda aynı başlık: solda süre (dokun: geçen/kalan), sağda çeviri · anlam · YouTube */
+#v .vl-sentence-head.vl-youtube-wrap{margin:6px 10px 8px;flex-wrap:nowrap;justify-content:space-between!important;gap:6px}
+#v .vl-youtube-wrap .vsb{margin-left:auto;gap:6px;flex:0 0 auto}
+#v .vl-youtube-wrap .vsb .lx-tr-pill{width:44px!important;min-width:44px!important;height:44px!important;padding:0!important;border-radius:13px;justify-content:center;flex:0 0 auto}
+#v .vl-youtube-wrap .vsb .lx-tr-pill span{display:none}
+#v .vl-youtube-wrap .vsb .lx-gl-pill{height:44px!important;min-width:44px;padding:0 11px!important;border-radius:13px}
