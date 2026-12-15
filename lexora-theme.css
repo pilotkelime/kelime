@@ -3220,3 +3220,12 @@ body.reviewing .rev #cf{margin-top:0}
 .rev .rsense{position:absolute!important;top:58px;right:14px;left:auto;z-index:6;margin:0!important;align-self:auto;min-height:32px!important;padding:3px 12px!important;gap:4px;font-size:14px!important;font-weight:700;color:#fff!important;background:rgba(10,18,32,.62)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 1px 6px rgba(0,0,0,.35)}
 .rev .rsense::before{content:"";position:absolute;inset:-6px}
 .rev .rsense span{font-size:17px}
+
+/* v482 ankiplus: sayfalar ve beyaz tahta */
+.msh.px{max-height:82dvh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.msh.px input{min-height:44px;font-size:17px;padding:8px 12px;border-radius:12px;border:1px solid var(--line,#0002);background:var(--card,#fff);color:var(--fg,#1f2a44)}
+.msh.px small{opacity:.75}.pxr{display:grid;grid-template-columns:1fr 84px auto;gap:8px;align-items:center;font-size:15px}.pxr input{width:100%}
+.pxt{width:100%;border-collapse:collapse;font-size:15px}.pxt td{padding:5px 4px;border-bottom:1px solid var(--line,#0001)}.pxt td:last-child{text-align:right}
+.msh.px .pxd{background:#d33a3a;color:#fff}
+#wb .wbc,#wb .wbx{position:absolute;top:8px;min-height:44px;min-width:44px;border:0;border-radius:22px;padding:0 14px;background:rgba(10,18,32,.62);color:#fff;font-weight:700}
+#wb .wbx{right:8px}#wb .wbc{right:64px}

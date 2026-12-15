@@ -15,7 +15,7 @@ window.revInfo=function(k){k=k||cur();const w=k&&D.words[k];if(!w)return;const s
  sheet(`<b>Kart bilgisi · ${esc(w.w||k)}</b><table class="pxt">${kv('Eklenme',fmtD(w.addAt))}${kv('İlk çalışma',fmtD(first))}${kv('Son çalışma',fmtD(s.lr))}${kv('Sıradaki tekrar',s.t===0?'Yeni':fmtD(s.due))}${kv('Tür',typeName(s.t))}${kv('Aralık',s.ivl?s.ivl+' gün':'—')}${kv('Kolaylık',s.fac?Math.round(s.fac/10)+'%':'—')}${kv('Tekrar sayısı',s.reps||0)}${kv('Unutma',s.lapses||0)}${kv('Seviye',w.lv||1)}${kv('Deste',esc(w.deck||'Kendi kelimelerim'))}</table>${rows?`<b>Geçmiş</b><table class="pxt"><tr><td>Tarih</td><td>Cevap</td><td>Aralık</td><td>Süre</td></tr>${rows}</table>`:''}<button onclick="closeSheet()">Kapat</button>`)};
 
 // ── Vadeyi ayarla ──
-window.revDue=function(){const k=cur();if(!k)return;sheet(`<b>Vadeyi ayarla</b><small>Kaç gün sonra tekrar edilsin? (0 = bugün)</small><input id="pdue" type="number" min="0" value="1" inputmode="numeric"><button onclick="revDueDo()">Uygula</button><button onclick="closeSheet()">Vazgeç</button>`)};
+window.revDueSheet=function(){const k=cur();if(!k)return;sheet(`<b>Vadeyi ayarla</b><small>Kaç gün sonra tekrar edilsin? (0 = bugün)</small><input id="pdue" type="number" min="0" value="1" inputmode="numeric"><button onclick="revDueDo()">Uygula</button><button onclick="closeSheet()">Vazgeç</button>`)};
 window.revDueDo=function(){const k=cur();if(!k)return;const n=Math.max(0,parseInt(document.getElementById('pdue').value,10)||0),w=D.words[k],s=sc(w);snap();if(s.t!==2){s.t=2;s.ivl=Math.max(1,n);s.fac=s.fac||2500;s.reps=Math.max(1,s.reps||0);delete s.step}s.due=dayStart()+n*DAY;w.due=s.due;syncLv(w);closeSheet();toast('📅 Vade: '+(n?n+' gün sonra':'bugün'));rv.ans=false;save();revShow()};
 
 // ── Unut (yeni karta çevir) / Sil ──
