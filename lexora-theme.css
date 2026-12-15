@@ -2940,3 +2940,9 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 .lx-hero .lx-hero-stat{grid-template-columns:22px max-content!important;justify-content:center;column-gap:4px;padding:4px 4px!important}
 .lx-hero .lx-hero-stat .lx-stat-icon{width:22px;height:22px}
 }
+/* v427 ana sayfa kategori kartları */
+.lx-cats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.lx-cat{position:relative;overflow:hidden;min-height:96px;height:96px;padding:0;border:0;border-radius:18px;text-align:left;color:#fff;cursor:pointer;font:inherit}
+.lx-cat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lx-cat::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,.05) 70%)}
+.lx-cat-t{position:absolute;left:12px;right:10px;bottom:9px;z-index:1;display:block}.lx-cat-t b{display:block;font-size:15px;line-height:1.2;text-shadow:0 1px 3px #0008}.lx-cat-t small{display:block;font-size:12px;opacity:.85}
