@@ -51,5 +51,5 @@ More than one AI works on it (Claude, ChatGPT/Codex and Gemini). Follow these ru
 - `study.js`, `quiz.js` — Quizlet-style modes. `importer.js`, `lingqcsv.js` — imports. `backup.js` — backups.
 
 ## Style
-- UI text is Turkish. Keep LingQ-like look: blue = new, yellow 1–4 = LingQ levels, no color = known, lavender = auto-detected names.
+- UI text is Turkish. Keep LingQ-like look: blue = new, yellow 1–4 = LingQ levels, no color = known, pink/rose = proper names (auto-detected or marked).
 - Mobile first; big tap targets; no horizontal overflow.

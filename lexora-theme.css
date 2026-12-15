@@ -2351,8 +2351,8 @@ body[data-reader-prefs-word-style="sentence"] #vsent .vt,body[data-reader-prefs-
 .lw-filters button.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,var(--card))}
 .lesson-words-list .lvc.lnew{min-width:48px}
 
-.lesson-words-list .lvc.lpur{min-width:48px;background:#e4d5fb;color:#4b2a8a}
-:root[data-theme=dark] .lesson-words-list .lvc.lpur{background:#3b2f5a;color:#e4d5fb}
+.lesson-words-list .lvc.lpur{min-width:48px;background:#ffd0e2;color:#8a1f4b}
+:root[data-theme=dark] .lesson-words-list .lvc.lpur{background:#5f2a45;color:#ffd0e2}
 .lw-act{display:flex;gap:8px;margin-left:auto}
 .lw-act span{min-height:36px;display:inline-flex;align-items:center;padding:0 9px;border-radius:18px;border:1.5px solid var(--line);font-weight:700;font-size:13px;background:var(--card);color:var(--fg)}
 .lw-act .lw-ign{border-color:#b04a4a;color:#b04a4a}
@@ -2440,9 +2440,9 @@ body.vl-audio .lq-aud{padding-right:112px!important}
 #v .vsact{display:inline-flex;align-items:center;flex:0 0 auto;height:44px;border-radius:22px;background:#8882}
 #v .vsact i{width:1px;height:22px;background:#8886}
 #v .vsact button{width:48px;height:44px;min-height:44px;border:0;background:transparent;color:inherit;display:grid;place-items:center;padding:0;cursor:pointer}
-html .w.sa{background:#d9b8ff;box-shadow:inset 0 -2px 0 #9333ea;color:inherit}
-html[data-theme="dark"] .w.sa{background:#8b5cf6b8;box-shadow:inset 0 -2px 0 #c4a1ff;color:#fff}
-@media(prefers-color-scheme:dark){html:not([data-theme="light"]) .w.sa{background:#8b5cf6b8;box-shadow:inset 0 -2px 0 #c4a1ff;color:#fff}}
+html .w.sa{background:#ffc2da;box-shadow:inset 0 -2px 0 #d6336c;color:inherit}
+html[data-theme="dark"] .w.sa{background:#f472b66b;box-shadow:inset 0 -2px 0 #f472b6;color:#fff}
+@media(prefers-color-scheme:dark){html:not([data-theme="light"]) .w.sa{background:#f472b66b;box-shadow:inset 0 -2px 0 #f472b6;color:#fff}}
 #v .vsnew .vswr>div{min-width:0}#v .vsnew .vswr small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* v308: one compact, context-aware lesson settings sheet */
@@ -2928,3 +2928,29 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 .vl-finish-course small{flex:none;color:var(--ac);font-weight:700}
 .vl-finish-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px}
 .vl-finish-row button{min-height:48px;padding:8px 10px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--fg);font-weight:700;line-height:1.25}
+
+/* v413: "Bugünkü öğrenmen" kartı sıkıştırıldı — coin yazısı halkanın üstünde, "Öğrenmeye devam et" seviye kartının hemen altında.
+   Markup değişmedi: head/body/info kutuları display:contents ile ızgaraya açılır. */
+.lx-hero{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"title chip" "count chip" "meta chip" "ring cta" "stats stats";column-gap:12px;row-gap:0;align-items:start;padding:13px 13px 9px}
+.lx-hero-head,.lx-hero-body,.lx-hero-info{display:contents}
+.lx-hero-head>span{grid-area:title;align-self:start;padding-top:2px;font-size:1.04rem;white-space:nowrap}
+.lx-level-chip{grid-area:chip;align-self:stretch;justify-self:stretch;max-width:none!important;min-height:0}
+.lx-hero-count{grid-area:count;margin-top:7px;font-size:1.22rem;line-height:1.15}
+.lx-hero-meta{grid-area:meta;margin-top:1px;font-size:.82rem}
+.lx-ring-wrap{grid-area:ring;width:78px;height:78px;flex:0 0 78px;margin-top:6px}
+.lx-ring-val{font-size:1.2rem}
+.lx-cta{grid-area:cta;align-self:center;min-height:42px;margin-top:6px!important;padding:0 10px!important;gap:6px;border-radius:14px!important;font-size:clamp(.66rem,3.55vw,.92rem)!important;white-space:nowrap;box-shadow:0 8px 16px color-mix(in srgb,var(--ac) 24%,transparent)!important}
+.lx-cta .lx-i{flex:0 0 auto;width:16px;height:16px}
+.lx-hero-stats{grid-area:stats;margin-top:8px;padding-top:8px;gap:5px}
+.lx-hero-stat{min-height:40px;padding:4px 6px!important}
+.lx-hero-stat .lx-stat-icon{width:26px;height:26px}
+@media(max-width:380px){.lx-hero{column-gap:9px;padding:11px 10px 8px}.lx-hero-head>span{font-size:.9rem}.lx-hero-count{font-size:1.12rem}}
+@media(max-width:430px){
+.lx-hero .lx-hero-stat{grid-template-columns:24px minmax(0,1fr)!important;grid-template-rows:auto auto!important;text-align:left!important;align-content:center;align-items:center;column-gap:5px;gap:0 5px;min-height:44px!important;padding:4px 5px!important}
+.lx-hero .lx-hero-stat .lx-stat-icon{grid-row:1/3!important;margin:0;width:24px;height:24px}
+.lx-hero .lx-hero-stat small,.lx-hero .lx-hero-stat b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lx-hero .lx-hero-stat b{font-size:.8rem!important}
+.lx-hero .lx-hero-stats{grid-template-columns:repeat(4,minmax(max-content,1fr));gap:4px}
+.lx-hero .lx-hero-stat{grid-template-columns:22px max-content!important;justify-content:center;column-gap:4px;padding:4px 4px!important}
+.lx-hero .lx-hero-stat .lx-stat-icon{width:22px;height:22px}
+}

@@ -633,3 +633,7 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Ad kelime `w s3 sa pn` sınıfı alır (lavanta): altına anlam yazılmaz, yeni kelime/Tekrar sayılmaz. Kartta "👤 Özel isim olarak işaretle" ve "🔤 Özel isim değil" düğmeleri (`lxPnBtn`, `lxPnSet`).
 - `tokHtml(t,l,ctx)`: sesli ders `vlWords` artık cümle bağlamını geçirir; önceden video/dinleme yüzeylerinde otomatik ad tahmini bağlamsız çalışıyordu.
 - Test: tests/proper-names.cjs (6 yüzey x en/de/ru + kart düğmeleri).
+
+## v413
+- Özel ad rengi lavantadan pembe/gülrengine (`.w.sa`, `.lvc.lpur`; AGENTS.md stil satırı güncellendi). Ders kelimeleri panelinde "🌸 Özel ad / gereksiz?".
+- Ana ekran "Bugünkü öğrenmen" kartı sıkıştırıldı (lexora-theme.css sonu, v413 bloğu): `.lx-hero` ızgara; head/body/info `display:contents`; coin yazısı halkanın üstünde, CTA seviye kartının altında, mobilde stat kutuları yatay. Kart 325 → ~260px. İşaretleme değişmedi. Test: tests/home-compact.cjs.
