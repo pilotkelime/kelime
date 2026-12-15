@@ -37,7 +37,7 @@ async function saveEditor(){const{w,m,f}=collectEditor(),get=n=>{const i=m.flds.
 function closeEditor(saved){const b=$('#ed');if(b)b.remove();document.body.classList.remove('editing');const a=ed&&ed.after;ed=null;if(a)a(saved);else draw()}
 async function previewCard(){const{w,m,f}=collectEditor(),tmp={...w,note:{mid:ed.mid,f,ord:w.note&&w.note.ord||0}};
  const p=document.createElement('div');p.className='pv';p.innerHTML=`<div class="rtop"><button onclick="this.closest('.pv').remove()">←</button><span class="rdn">Önizleme</span><button id="pvf">Ön</button><button id="pvb">Arka</button></div><iframe id="pvi" sandbox="allow-scripts" title="Önizleme"></iframe>`;document.body.append(p);
- const show=async a=>{$('#pvi').srcdoc=await cardHtml(tmp,a)};$('#pvf').onclick=()=>show(false);$('#pvb').onclick=()=>show(true);show(true)}
+ const show=async a=>{$('#pvi').srcdoc=await cardHtml(tmp,a,false,true)};$('#pvf').onclick=()=>show(false);$('#pvb').onclick=()=>show(true);show(true)}
 function resetCard(){$('#edm').innerHTML=`<div class="box">Kartın tekrar geçmişi silinip yeni kart yapılsın mı?<div class="row"><button onclick="const w=D.words[ed.k];w.sc={t:0,due:0,ivl:0,fac:0,reps:0,lapses:0,step:0,pos:Date.now()};save();$('#edm').textContent='Kart yeni karta çevrildi.'">Evet</button><button onclick="$('#edm').textContent=''">Vazgeç</button></div></div>`}
 function delCard(){$('#edm').innerHTML=`<div class="box"><b>Kart silinsin mi?</b> Kelime de havuzdan çıkar (metinde yeniden mavi görünür).<div class="row"><button onclick="delete D.words[ed.k];save();closeEditor(true)">Sil</button><button onclick="$('#edm').textContent=''">Vazgeç</button></div></div>`}
 

@@ -109,7 +109,7 @@ function counts(deck){const now=Date.now(),c=conf(),t=today(),eod=dayStart(now)+
 
 // v470: anlam başına kart — çok anlamlı kelime (AI hazırlığı: tr/en ' / ' ile ayrı, aiSenses[i].ex, imgs[i]) anlam kartlarına bölünür
 function senseParts(w){const S=w.aiSenses;if(!S||S.length<2)return null;const sp=s=>String(s||'').split(' / ').map(x=>x.trim()).filter(Boolean),tr=sp(w.tr),en=sp(w.en);if(tr.length!==S.length)return null;const im=w.imgs||(w.img?[w.img]:[]),per=im.length===S.length;return S.map((x,i)=>({tr:tr[i],en:en.length===S.length?en[i]:'',ex:x.ex||'',imgs:per?[im[i]]:im.slice()}))}
-function senseSync(){if(!conf().senseCards)return 0;let n=0;for(const[k,w]of Object.entries(D.words)){if(w.s!=1||w.of||w.sn||w.spl)continue;const P=senseParts(w);if(!P)continue;const cp=o=>JSON.parse(JSON.stringify(o));P.forEach((p,i)=>{const ck=k+'#'+(i+1);if(D.words[ck])return;D.words[ck]={w:w.w,l:w.l,s:1,lv:w.lv||1,tr:p.tr,en:p.en,ex:p.ex,img:p.imgs[0]||'',imgs:p.imgs,deck:w.deck,pos:w.pos,ar:w.ar,hint:w.hint,tags:w.tags,addAt:w.addAt,of:k,sn:i+1,sc:cp(sc(w)),due:w.due,susp:w.susp||undefined};n++});w.spl=P.length}if(n){DV++;save()}return n}
+function senseSync(){if(!conf().senseCards)return 0;let n=0;for(const[k,w]of Object.entries(D.words)){if(w.s!=1||w.of||w.sn)continue;const P=senseParts(w);if(!P||w.spl===P.length)continue;const cp=o=>JSON.parse(JSON.stringify(o));P.forEach((p,i)=>{const ck=k+'#'+(i+1);if(D.words[ck])return;D.words[ck]={w:w.w,l:w.l,s:1,lv:w.lv||1,tr:p.tr,en:p.en,ex:p.ex,img:p.imgs[0]||'',imgs:p.imgs,deck:w.deck,pos:w.pos,ar:w.ar,hint:w.hint,tags:w.tags,addAt:w.addAt,of:k,sn:i+1,sc:cp(sc(w)),due:w.due,susp:w.susp||undefined};n++});w.spl=P.length}if(n){DV++;save()}return n}
 function senseRoll(w){if(!w||!w.sn||!w.of)return;const p=D.words[w.of];if(!p)return;const ks=Object.entries(D.words).filter(([k,x])=>x.of===w.of&&x.sn);if(!ks.length)return;if(ks.every(([k,x])=>x.s==2)){p.s=2;p.susp=true}else{const lv=Math.min(...ks.filter(([k,x])=>x.s==1).map(([k,x])=>x.lv||1));if(isFinite(lv))p.lv=lv}}
 const _rk=new Map();function rkOf(k,w){const lg=k.split(':')[0];if(!fqReady(lg))return 1e9;let v=_rk.get(k+'|'+w.w);if(v===undefined){v=fqRank(lg,w)||1e9;_rk.set(k+'|'+w.w,v)}return v}
 function nextCard(deck){const now=Date.now(),c=conf(),t=today(),eod=dayStart(now)+DAY,cs=cards(deck),by=(a,b)=>a[2].due-b[2].due;
@@ -180,7 +180,7 @@ addEventListener("message",e=>{if(!e.data||!e.data.ktap)return;const f=document.
  else if((tab=="lesson"||tab=="study")&&mode=="fc"&&q&&!q.flip){q.flip=true;draw()}});
 function sizeFc(){const f=document.querySelector(".fcf");if(!f)return;if(tab==='study'&&mode==='fc'){f.style.height='';return}if(tab==='lesson'&&mode==='fc'){f.style.height=Math.max(560,Math.round(innerHeight*.78))+"px";return}const nav=document.querySelector("#nav");f.style.height=Math.max(260,innerHeight-f.getBoundingClientRect().top-(nav?nav.offsetHeight:0)-74)+"px"}
 addEventListener("resize",sizeFc);
-async function showCard(frame,w,ans){frame.srcdoc=await cardHtml(w,ans,(tab==='study'||tab==='lesson')&&mode==='fc',document.body.classList.contains('reviewing'))}
+async function showCard(frame,w,ans){const lg=(tab==='study'||tab==='lesson')&&mode==='fc';frame.srcdoc=await cardHtml(w,ans,lg,!lg)}
 
 // tekrar ekranı
 let rv=null;
