@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v437: Ders kelimeleri paneli: Özel ad/Yok sayılan satırlarında kelimenin geçtiği cümle (vurgulu) + anlam; '🔎 Kursta ara' ile kelime kursun tüm derslerinde aranır, sonuca dokununca ders açılır. lwSnip, lwFindHtml. tests/lw-context.cjs
 - v436: Video/cümle modunda çeviri-Tekrar-sözlük düğme satırı (.vsb) cümlenin üstüne alındı (diğer modlarla aynı); çeviri cümlenin hemen altında. library.js vlSentence kutusu
 - v435: Özel ad (pembe, otomatik öneri) 'Yok say' ile onaylanınca pembe kalkıyor (tokHtml: pn && D.words s===3 → yalın s3). tests/roman-numeral.cjs
 - v434: Roma rakamı ayrımı (lxRoman in lingq.js): 'CHAPTER I', 'Act IV', tek başına 'II.' kelime sayılmaz (tıklanmaz, listeye girmez); cümle içindeki 'I' (ben) kelime olarak kalır. tests/roman-numeral.cjs
