@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v461: Kalınlık ayarı yalnızca #txt'e bağlıydı; video modları kendi kalınlığını (650/700) kullanıyordu. Artık normal=400, kalın=650 tüm modlarda (kaydırma/sayfa/cümle, okuma sayfa/cümle). tests/mode-consistency.cjs: 12 yazı tipi x boyut/satır/kalınlık 5 modda aynı mı
 - v460: Kaydırma/sayfa modu başlığı cümle moduyla aynı yapıya bağlandı: solda süre (dokun: geçen/kalan, cümleyle güncellenir), sağda çeviri · anlam · YouTube. Eski !important space-between kuralı yüzünden v453 düzeni hiç uygulanmıyordu. tests/mode-head.cjs süre/sıra denetimi
 - v459: Okuma sekmesinde Yazı tipi | Okuma yan yana iki düğme (.rp-seg), seçilen altta açılır (varsayılan Okuma, window.rpOpen). Boyut kaydırıcıları/+- menüyü yeniden çizmeden yerinde güncellenir (rpQuick/rpSync) -> takılma yok. tests/list-gloss-size.cjs
 - v458: Yazı tipi bölümüne iki bağımsız boyut: kelime listesi (readerPrefs.listSize -> --list-size, boş=metne bağlı otomatik) ve kelime altı anlam (glSize -> --gl-scale, varsayılan %40). Her ikisinde 'Otomatik/Varsayılan' sıfırlama. tests/list-gloss-size.cjs
