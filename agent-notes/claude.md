@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v486: 'Eksik cümle kontrolü' (ai.js: sentGapList/sentGapPrompt/aiFillSents): çok anlamlı ama anlamdan az cümlesi olan kelimeleri bulur, Claude'a kopyalanacak istem üretir; cevap {word,fill:[{sense,sentence,sentence_tr,image_prompt}]} aynı Uygula kutusundan işlenir (Anki Cümle alanı, aiSenses, ex/extr, anlam çocuk kartları). tests/sent-gap.cjs
 - v485: Tekrar ekranı ⋮ menüsü AnkiDroid gibi açılır liste (Yeniden yap, Bayrak ▸, Notu İşaretle/düzenle, Kartı Göm/Askıya Al, Notu Sil, Yazı tahtası); Seslendir/Deste ayarları/Kart bilgisi/Vadeyi ayarla/Unut üst çubukta yeni ⚙ çarkına taşındı; gerçek 'Yeniden yap' (revRedo). tests/rev-menu.cjs
 - v484: Bayrak AnkiDroid gibi: kartın sol üst köşesinde renkli bayrak ikonu (eski 5px çizgi kalktı, kartı itmiyor); ⋮ menüsünde tek 'Bayrak' satırı, açılınca ikonlu liste (Bayrak Yok, Kırmızı…Mor). tests/flag-icon.cjs
 - v483: Kart düzeni kuralı: ön yüz resim → resmin altında örnek cümle → kelime; arka yüz çeviriler. normFront() şablonu çalışma anında bu sıraya çevirir (cümle üstteyse indirir, yalnız arka yüzdeyse öne alır, tekrarı siler; senseSentBack açıksa dokunmaz). tests/card-order.cjs
