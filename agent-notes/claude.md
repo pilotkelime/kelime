@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v431: Kütüphane sıralama sayfası düzeltildi: ✓ artık satırın sağında (eskiden altına düşüp kartı şişiriyordu), sola hizalı başlık, kaydırılabilir sayfa. tests/lib-sort.cjs
 - v430: Kütüphane arama kutusu modernleştirildi: tek parça ince pill (46px), iç kutu/çift çerçeve yok, focus halkası kapsayıcıda, özel ✕ temizle düğmesi (libClearQ). tests/lib-view-menu.cjs
 - v429: Kütüphane: "Kaldığın yerden devam et" artık arama + Görünüm çubuğunun altında (libBody dönüşü chips+cont+body).
 - v427: Ana sayfada "Kategoriler" bölümü: iki sütunlu alçak kapak kartları (en çok kurslu 8 kategori, lxHomeCats/libCatOpen in library.js), dokununca kategoriler görünümü; "Tümünü gör" tüm kategorileri açar. tests/home-categories.cjs
