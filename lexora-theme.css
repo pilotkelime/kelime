@@ -3002,3 +3002,22 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 .lw-fres,.lw-fres b,.lw-fres small{text-align:left!important}
 .lesson-words-list .lw-nm,.lesson-words-list .lw-nm *{text-align:left!important}.lesson-words-list .lw-nm .lw-gl{opacity:.8}
 .lesson-words-sheet .lesson-words-list button[data-k=pur][hidden],.lesson-words-sheet .lesson-words-list button[data-k=ign][hidden],.lesson-words-sheet .lesson-words-list button[data-j][hidden]{display:none!important}
+/* v439 cümle modu: solda zaman/sayaç, sağda düğmeler (tek satır); Kapalı/Sarı/Mavi hapı her durumda okunur */
+#v .vl-sentence-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 10px;margin:0 0 10px}
+#v .vl-sentence-head .vsn{flex:1 1 auto;min-width:0;white-space:nowrap;margin:0}
+#v .vl-sentence-head .vsb{margin:0 0 0 auto;gap:8px;flex-wrap:nowrap;flex:0 0 auto}
+#v .vl-sentence-head .vsb button{width:44px;min-width:44px;height:44px;border-radius:13px}
+#v .vl-sentence-head .vsb .vl-repeat{width:auto;min-width:0;padding:0 12px!important;height:44px!important}
+#v .vl-sentence-head .vsb .lx-gl-pill{height:44px;min-width:44px;padding:0 11px}
+#v .vl-sentence-head .vsb .vl-repeat-label{font-size:14px}
+.lx-gl-pill{background:var(--card);color:var(--fg)!important;border:1.5px solid color-mix(in srgb,var(--fg) 22%,var(--line));font-weight:700;box-shadow:none}
+.lx-gl-pill svg{color:currentColor}
+.lx-gl-pill.on{background:color-mix(in srgb,var(--ac) 14%,var(--card));color:var(--fg)!important;border-color:var(--ac);box-shadow:none}
+.lx-gl-pill[data-gl=learn].on{background:color-mix(in srgb,#ffc21a 28%,var(--card));border-color:#d99a00}
+.lx-gl-pill[data-gl=blue].on{background:color-mix(in srgb,#6aa7ff 26%,var(--card));border-color:#3b82f6}
+.lx-gl-pill .gld,.lx-gl-pill.on .gld{width:12px;height:12px;border:1.5px solid color-mix(in srgb,var(--fg) 55%,transparent)}
+#v .vsb .lx-gl-pill,#v .vsb .lx-gl-pill.on{color:var(--fg)!important}
+#v .vsb .lx-gl-pill{background:var(--card);border:1.5px solid color-mix(in srgb,var(--fg) 22%,var(--line))}
+#v .vsb .lx-gl-pill.on{background:color-mix(in srgb,var(--ac) 14%,var(--card));border-color:var(--ac)}
+#v .vsb .lx-gl-pill[data-gl=learn].on{background:color-mix(in srgb,#ffc21a 28%,var(--card));border-color:#d99a00}
+#v .vsb .lx-gl-pill[data-gl=blue].on{background:color-mix(in srgb,#6aa7ff 26%,var(--card));border-color:#3b82f6}
