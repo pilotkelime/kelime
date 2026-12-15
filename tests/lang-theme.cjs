@@ -18,7 +18,7 @@ const ratio=(a,b)=>{const x=lum(rgb(a)),y=lum(rgb(b));return(Math.max(x,y)+.05)/
  // 1) Dil takibi
  for(const[L,me,other,row,orow]of[['en',/lighthouse|keeper|stairs/i,/Leuchtturm|Treppe|Wärter/,'English Deck','Deutsch Deck'],['de',/Leuchtturm|Treppe|Wärter/,/lighthouse|keeper|stairs/i,'Deutsch Deck','English Deck']]){
   await p.evaluate(l=>setAppLang(l),L);await p.waitForTimeout(300);
-  let t=await txt("go('rev')");assert.ok(t.includes(row),L+' Tekrar: kendi dil satırı yok');assert.ok(!t.includes(orow),L+' Tekrar: diğer dil satırı görünmemeli');
+  let t=await txt("(window._adIn=true,go('rev'))");assert.ok(t.includes(row),L+' Tekrar: kendi dil satırı yok');assert.ok(!t.includes(orow),L+' Tekrar: diğer dil satırı görünmemeli');
   t=await txt("go('browse')");assert.ok(me.test(t),L+' tarayıcı: kendi kelimeleri');assert.ok(!other.test(t),L+' tarayıcı: diğer dilin kelimeleri görünmemeli');
   t=await txt("go('astats')");assert.ok(!other.test(t));
   t=await txt("go('dict')");assert.ok(me.test(t)&&!other.test(t),L+' sözlük');

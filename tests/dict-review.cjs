@@ -20,7 +20,7 @@ assert.equal(await p.evaluate(()=>D.words['en:tree'].s),3);
 await p.screenshot({path:'/tmp/t/d1.png'});
 // 2) Tekrar: 5 buton, 5. = bilinen, revlog 1-4
 await p.evaluate(()=>{D.words['en:apple'].s=1;D.words['en:tree'].s=1;D.words['en:house'].due=Date.now()-1000;save()});
-await p.evaluate(()=>go('rev'));await p.waitForTimeout(600);
+await p.evaluate(()=>(window._adIn=true,go('rev')));await p.waitForTimeout(600);
 await p.evaluate(()=>{const r=[...document.querySelectorAll('#v button,#v .drow,#v [onclick]')].find(e=>/en/i.test(e.getAttribute('onclick')||'')&&/rev|revStart|study/.test(e.getAttribute('onclick')||''));if(r)r.click()});
 await p.waitForTimeout(600);
 const started=await p.evaluate(()=>!!document.querySelector('.rev'));

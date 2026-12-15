@@ -3180,3 +3180,12 @@ body.adfull main{padding-top:0!important;padding-bottom:0!important}
 .ad-set label,.ad-add label{display:block;margin:8px 0}.ad-set input[type=text],.ad-set input:not([type]),.ad-add input{width:100%;box-sizing:border-box}
 .ad .ad-chev,.ad .ad-ib,.ad .ad-fab{background-color:transparent;box-shadow:none}.ad .ad-fab{background-color:var(--ad-bar,#03a9f4);box-shadow:0 4px 10px rgba(0,0,0,.3)}
 .ad .ad-chev{border:0}
+
+/* v465 Tekrar girişi: Anki modu / LingQ modu */
+.rev-choose{max-width:560px;margin:0 auto;padding:6px 14px 120px}
+.rc-card{display:flex;align-items:center;gap:14px;width:100%;min-height:112px;margin:12px 0;padding:16px;border:1.5px solid var(--line,#dfe4e9);border-radius:20px;background:var(--card,#fff);color:var(--fg,#1f2a44);text-align:left;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.rc-card:active{transform:scale(.99)}
+.rc-ic{display:grid;place-items:center;width:54px;height:54px;flex:none;border-radius:16px;color:#fff;background:#03a9f4}.rc-lq .rc-ic{background:var(--ac,#0f6b55)}.rc-ic .ad-i{width:30px;height:30px}
+.rc-tx{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}.rc-tx b{font-size:20px}.rc-tx small{font-size:14px;line-height:1.35;color:var(--muted,#667)}
+.rc-n{display:flex;gap:8px;flex:none;font-style:normal;font-size:18px;font-weight:700}.rc-n b{min-width:0}.rc-n .cn{color:#303f9f}.rc-n .cl{color:#c62828}.rc-n .cr{color:#2e7d32}
+.rc-n.lv .l1{color:#d98e04}.rc-n.lv .l2{color:#c9a000}.rc-n.lv .l3{color:#8a8f2a}.rc-n.lv .l4{color:#2e7d32}
