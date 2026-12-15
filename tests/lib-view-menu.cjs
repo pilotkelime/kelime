@@ -37,3 +37,11 @@ assert.ok(r.bw==='0px'&&(r.ol==='none'||r.ol==='')&&r.sh==='none','iç kutu yok 
 await p.screenshot({path:'/tmp/t/search-'+cs+'.png',clip:{x:0,y:0,width:390,height:420}});
 await p.click('.lib-clr');assert.equal(await p.inputValue('#libq'),'');await p.close()}
 await b.close();console.log('OK search')})().catch(e=>{console.error(e);process.exit(1)});
+// Ders kelimeleri paneli: filtre seçilince diğer satırlar görünmez
+(async()=>{const {chromium}=require(process.env.PLAYWRIGHT_PATH);const assert=require('assert');const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const p=await (await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'})).newPage();await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(1000);
+const r=await p.evaluate(async()=>{D.courses=[{id:'c',n:'A',l:'en'}];D.texts=[{id:'t',l:'en',c:'c',n:'Ch',t:'Marilla saw a hollow fringed with alders. Then Rachel Lynde, NTSB and Mrs Cuthbert came.'}];save();setAppLang('en');cur=0;window.lwFilter='pur';lessonWordsPanel();await new Promise(r=>setTimeout(r,300));const v=[...document.querySelectorAll('#sh2 [data-j]')].filter(b=>getComputedStyle(b).display!=='none').map(b=>b.dataset.k+':'+b.querySelector('b').textContent);return{v,bulk:document.querySelector('#lwBulk').textContent}});
+assert.ok(r.v.length&&r.v.every(x=>x.startsWith('pur:')),'yalnız özel ad/gereksiz görünür '+r.v);assert.ok(!r.v.join().includes('fringed'),'fringed mor değil');assert.ok(!/Mor/.test(r.bulk),r.bulk);
+await p.evaluate(()=>{window.lwFilter='blue';lessonWordsPanel()});await p.waitForTimeout(200);
+const bl=await p.evaluate(()=>[...document.querySelectorAll('#sh2 [data-j]')].filter(b=>getComputedStyle(b).display!=='none').map(b=>b.dataset.k+':'+b.querySelector('b').textContent));assert.ok(bl.every(x=>x.startsWith('blue:'))&&bl.join().includes('fringed'),'mavi filtre '+bl);
+await b.close();console.log('OK lw-filter')})().catch(e=>{console.error(e);process.exit(1)});
