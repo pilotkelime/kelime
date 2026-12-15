@@ -3082,3 +3082,9 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 .msh.lvpick .lvp-row .lvp-ok{background:#d9f2e3;color:#1b6b3a;border:0}
 .msh.lvpick .lvp-act{display:flex;gap:10px}
 .msh.lvpick .lvp-act button{flex:1;height:48px;border-radius:14px;border:1px solid var(--lx-hairline,#8884);background:var(--card);color:var(--fg);font-weight:700}
+
+/* v455 yazı boyutu ayarı çeviri satırını ve cümle modu kelime listesini de ölçekler (19px = varsayılan) */
+#vsent .str,#p #trb,#p .sent2+.str{font-size:calc(var(--reader-size,19px)*.95)!important;line-height:var(--reader-line,1.65)!important}
+#vsent .vswr b,#p .vspk .vswr b,#p .vsw .vswr b{font-size:calc(var(--reader-size,19px)*.95)!important}
+#vsent .vswr small,#p .vsw .vswr small{font-size:calc(var(--reader-size,19px)*.75)!important}
+#vsent .vswr .lvc,#p .vsw .vswr .lvc{font-size:calc(var(--reader-size,19px)*1.15)}
