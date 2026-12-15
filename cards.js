@@ -54,7 +54,7 @@ window.bkN=function(d){const b=opt();b.n=Math.max(5,Math.min(100,b.n+d));save();
 // ---------- Çalışma sayfası ----------
 window.bkStart=function(){st=null;const l=L(),b=opt(),e=daily(l);let q=e.keys.filter(k=>!e.done[k]);if(!q.length)return;
  if(b.shuf)q=q.map(k=>[Math.random(),k]).sort((a,c)=>a[0]-c[0]).map(x=>x[1]);
- st={l,q,i:0,flip:false,know:0,rep:0};bkCard()};
+ st={l,q,i:0,flip:false,know:0,rep:0,shown:Date.now()};bkCard()};
 function chips(w){const t=String(w.tags||'').split(/\s+/).filter(x=>x&&!/::/.test(x));return t.length?`<div class="bk-tags">${t.slice(0,6).map(x=>`<span>${E(x)}</span>`).join('')}</div>`:''}
 function bar(w){const v=w.s==2?5:(w.lv||1);return`<div class="bk-lv" aria-label="Seviye ${v}">${[1,2,3,4,5].map(n=>`<i class="${n<=v?'on':''}"></i>`).join('')}</div>`}
 function imgs(w){const a=imgsOf(w);if(!a.length)return'';const z=opt().zoom;return`<div class="bk-imgs${a.length>1?' m':''}">${a.map(s=>`<img class="bk-img" data-img="${E(s)}" alt="" ${z?'onclick="bkZoom(this,event)"':''}>`).join('')}</div>`}
@@ -83,13 +83,20 @@ window.bkCard=bkCard;function bkCard(){if(!st)return;const l=st.l,k=st.q[st.i];
  if(opt().auto)setTimeout(()=>bkSay(),250)}
 window.bkSay=function(ev){if(ev){ev.stopPropagation()}if(!st)return;const w=D.words[st.q[st.i]];if(w&&typeof speak==='function')speak(w.w,st.l,1)};
 window.bkFlip=function(){if(!st)return;st.flip=!st.flip;bkCard()};
+// Çalışma sonucu Anki zamanlayıcısına işlenir: 1 Tekrar, 2 Zor, 3 İyi, 4 Kolay, ✓ Biliyorum (bilinen).
+function grade(k,e,kn){const w=D.words[k];if(!w)return;const s=sc(w),t=today(),shown=st&&st.shown;logAct('rev');
+ if(s.t===0)t.n++;else if(s.t===2)t.r++;
+ w.sc=nextSc(s,e,Date.now(),true);w.due=w.sc.due;syncLv(w);if(kn){w.s=2;logAct('kn')}
+ D.revlog=D.revlog||[];D.revlog.push({t:Date.now(),k,e,kn:kn?1:undefined,ty:s.t,iv:s.t===2?s.ivl:0,ni:w.sc.t===2?w.sc.ivl:0,ms:Math.min(60000,Date.now()-(shown||Date.now()))});
+ if(D.revlog.length>100000)D.revlog.splice(0,D.revlog.length-100000);
+ if(e===1&&s.t===2){const lf=conf().lapse.leechFails||8,n=w.sc.lapses;if(n>=lf&&(n-lf)%Math.max(1,Math.ceil(lf/2))===0)addTag(w,'leech')}}
 window.bkAns=function(a){if(!st)return;const k=st.q[st.i],w=D.words[k],e=daily(st.l);
- try{if(a==='i')w.s=3;else if(a==='n'){}else setLevel(w,a)}catch(x){}
- e.done[k]=1;save();st.i++;st.flip=false;bkCard()};
+ try{if(a==='i')w.s=3;else if(a==='n'){}else if(a===5)grade(k,4,true);else grade(k,a,false)}catch(x){console.error(x)}
+ e.done[k]=1;save();st.i++;st.flip=false;st.shown=Date.now();bkCard()};
 function bind(){const c=document.getElementById('bkC');if(!c)return;let x0=0,y0=0,dx=0,on=false,moved=false;
  c.addEventListener('touchstart',ev=>{const t=ev.touches[0];x0=t.clientX;y0=t.clientY;dx=0;on=true;moved=false},{passive:true});
  c.addEventListener('touchmove',ev=>{if(!on)return;const t=ev.touches[0];dx=t.clientX-x0;if(Math.abs(dx)>10)moved=true;if(st.flip&&opt().swipe&&Math.abs(dx)>Math.abs(t.clientY-y0)){c.style.transform=`translateX(${dx}px) rotate(${dx/40}deg)`;c.classList.toggle('r',dx>60);c.classList.toggle('l',dx<-60)}},{passive:true});
- c.addEventListener('touchend',()=>{on=false;if(st&&st.flip&&opt().swipe&&Math.abs(dx)>90){bkAns(dx>0?Math.min(5,(D.words[st.q[st.i]].lv||1)+1):'n');return}c.style.transform='';c.classList.remove('r','l');if(moved)c._sw=Date.now()});
+ c.addEventListener('touchend',()=>{on=false;if(st&&st.flip&&opt().swipe&&Math.abs(dx)>90){bkAns(dx>0?3:'n');return}c.style.transform='';c.classList.remove('r','l');if(moved)c._sw=Date.now()});
  c.addEventListener('click',ev=>{if(c._sw&&Date.now()-c._sw<350)return;if(ev.target.closest('.bk-spk,.bk-img,.bk-lvb,.bk-sent'))return;bkFlip()})}
 window.bkZoom=function(im,ev){if(ev)ev.stopPropagation();if(!im.src)return;const z=document.createElement('div');z.id='bkZ';z.innerHTML=`<img src="${im.src}" alt=""><button type="button" aria-label="Kapat">✕</button>`;z.onclick=()=>z.remove();document.body.appendChild(z)};
 })();

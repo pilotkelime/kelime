@@ -29,8 +29,9 @@ const first=await p.textContent('.bk-counter,.bk-top b');assert.match(first,/1\/
 await p.click('.bk-lvb .bk-l2');await p.waitForTimeout(100);
 await p.click('.bk-lvb .bk-l5');await p.waitForTimeout(100);
 await p.click('.bk-l0');await p.waitForSelector('.bk-end');
-const ws=await p.evaluate(()=>Object.values(D.words).map(w=>[w.s,w.lv]));
-assert.ok(ws.some(x=>x[0]==2)&&ws.some(x=>x[0]==3)&&ws.some(x=>x[1]==2&&x[0]==1));
+assert.equal(await p.evaluate(()=>(D.revlog||[]).filter(r=>/^en:(apple|book|cat)$/.test(r.k)).length),2,'Anki geçmişine 2 cevap yazıldı');
+const ws=await p.evaluate(()=>Object.values(D.words).map(w=>[w.s,w.sc&&w.sc.t]));
+assert.ok(ws.some(x=>x[0]==2)&&ws.some(x=>x[0]==3)&&ws.some(x=>x[0]==1&&x[1]>0),'Anki zamanlayıcısı kartı ilerletti');
 await p.click('.bk-end ~ .bk-foot .bk-go');await p.waitForTimeout(300);
 assert.equal(await p.locator('#bkL').count(),0);
 assert.deepEqual(errs.filter(e=>!/serviceWorker/.test(e)),[]);
