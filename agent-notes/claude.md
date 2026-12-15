@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v476: Anlam başına kart artık Anki'den gelen notları da böler (senseParts: tr/en ' / ' ile ayrık anlamlar + sentsOfW cümleleri + imgs sırayla; çocuk kart yerleşik şablonla çizilir). Ayar satırı düzeni. tests/sense-cards-anki.cjs
 - v475: Cevabı göster hızlandı (4x CPU: 389->137ms): nextCard sort yerine minBy, cevap açılırken aynı kart yeniden hesaplanmaz (rv.cc), kaydırma animasyonsuz ve flash'sız (body gizli -> scroll -> göster).
 - v474: Anki tekrarında üst çubuk inceldi (48px), kart içeriği yukarı yaslı; cevap açılınca iframe içinde hr#answer en üste kayar (uzun arka yüz komple okunur). tests/rev-scroll-answer.cjs
 - v473: Kart önizlemesi (editor.js) ve showCard artık resimleri küçültmez (nofit, yalnız study fc large hariç); Eksik anlam kontrolü listesi 2 anlamlı sık kelimeleri (fqRank<=8000) de yakalar; senseSync sonradan eklenen anlamlar için yeni anlam kartı üretir. tests/sense-check-preview.cjs
