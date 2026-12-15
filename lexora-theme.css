@@ -3229,3 +3229,6 @@ body.reviewing .rev #cf{margin-top:0}
 .msh.px .pxd{background:#d33a3a;color:#fff}
 #wb .wbc,#wb .wbx{position:absolute;top:8px;min-height:44px;min-width:44px;border:0;border-radius:22px;padding:0 14px;background:rgba(10,18,32,.62);color:#fff;font-weight:700}
 #wb .wbx{right:8px}#wb .wbc{right:64px}
+
+/* v484 bayrak */
+.rmenu2 .fgrow{display:flex;align-items:center;gap:12px;justify-content:flex-start;text-align:left}.rmenu2 .fgrow span{flex:1}.rmenu2 .fgrow i{font-style:normal;opacity:.7}.rmenu2 .fgrow.on span{font-weight:700}
