@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v423: Bilgi Kartları / günün kelimeleri özelliği Pilot'un isteğiyle tamamen geri alındı (cards.js, ana sayfa kartı, Anki ekranı kancaları, CSS, test). Mevcut Günün Kelime Paketi (rv.seq) ve Anki ekranı olduğu gibi kaldı; ileride yalnız oradaki çalışma konuşulacak.
 - v422: Günün kelimeleri Anki ekranı: ince üst çubuk (geri, sayaç, ⚙, ⋮; bkTop) ve altta seviye çubuğu (yoksay, 1-4 = Anki Tekrar/Zor/İyi/Kolay, ✓ biliyorum; bkBar). Yalnız rv.bk için.
 - v421: Günün kelimeleri = tam Anki çalışma ekranı (rv.bk=1). cards.js yalnız ana sayfa kartı + ayarlar + bkFilter/bkExtra (cardHtml'de ön/geri alan süzme: Terim, Kaynak Metin, Çeviri, Resim, Etiketler, Not). Eski kendi kart arayüzü kaldırıldı. Anki ekranı üst çubuğuna ⚙ Görünüm düğmesi.
 - v420: Günün kelimeleri artık Anki kuyruğu (counts/nextCard, limitler ve sıra Anki ayarlarından); ayarlarda Görünüm: Bilgi Kartı | Anki (Anki = startRev('@L:lang')); ana sayfa kartında ⚙ ayar düğmesi; D.bk.day/n/shuf kaldırıldı.

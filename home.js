@@ -295,7 +295,6 @@ ${wotdDone ? '' : `<div class="lx-wotd">
           </button>
           <button type="button" class="lx-tts-btn" aria-label="Kelimeyi seslendir" onclick="lxSpeakDailyWord()">${lxIcon('speaker','solo')}</button>
         </div>`}
-${window.bkHomeCard ? window.bkHomeCard(l) : ''}
       </section>`;
   };
 
