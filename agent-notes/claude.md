@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v439: Cümle modları (video + okuma): sol zaman/sayaç, sağ çeviri-Tekrar-sözlük düğmeleri aynı satırda (.vl-sentence-head > .vsb). Sözlük hapı (Kapalı/Sarı/Mavi/Mavi+Sarı) her durumda okunur: açık zemin + koyu yazı, durum rengi çerçeve. #v .vsb button.on beyaz yazı kuralı ezildi. tests/sentence-head.cjs
 - v438: v437 regresyonu: pur/ign satırlarının display:flex!important kuralı filtre gizlemesini eziyordu; [hidden] istisnası eklendi.
 - v437: Ders kelimeleri paneli: Özel ad/Yok sayılan satırlarında kelimenin geçtiği cümle (vurgulu) + anlam; '🔎 Kursta ara' ile kelime kursun tüm derslerinde aranır, sonuca dokununca ders açılır. lwSnip, lwFindHtml. tests/lw-context.cjs
 - v436: Video/cümle modunda çeviri-Tekrar-sözlük düğme satırı (.vsb) cümlenin üstüne alındı (diğer modlarla aynı); çeviri cümlenin hemen altında. library.js vlSentence kutusu
