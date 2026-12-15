@@ -127,7 +127,7 @@ function tmpl(t,f,front){const val=n=>{n=n.trim();const p=n.split(':'),name=p.po
 const dataUrls={};
 async function imgData(k){if(dataUrls[k])return dataUrls[k];const b=await getImg(k).catch(()=>null);if(!b)return'';return dataUrls[k]=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(b)})}
 const plain=t=>String(t||'').replace(/<[^>]*>/g,' ').replace(/[^\p{L}\p{N}\s'’,.;:!?()-]/gu,' ').replace(/\s+/g,' ').trim();
-async function cardHtml(w,ans,large=false){const[m,f]=fieldsOf(w),tp=(m.tmpls?m.tmpls[w.note&&w.note.ord||0]:m)||m,let q=tmpl(tp.qfmt,f),h=ans?tmpl(tp.afmt,f,q):q;
+async function cardHtml(w,ans,large=false){const[m,f]=fieldsOf(w),tp=(m.tmpls?m.tmpls[w.note&&w.note.ord||0]:m)||m;let q=tmpl(tp.qfmt,f),h=ans?tmpl(tp.afmt,f,q):q;
  const names=[...new Set([...h.matchAll(/<img[^>]+src=["']([^"']+)["']/g)].map(x=>x[1]))];
  for(const n of names){if(/^(data:|https?:|blob:)/.test(n))continue;const u=await imgData(n);h=h.split(`"${n}"`).join(`"${u}"`).split(`'${n}'`).join(`'${u}'`)}
  const snds=[...new Set([...h.matchAll(/data-snd="([^"]+)"/g)].map(x=>x[1]))];for(const n of snds){const u=await imgData(n.replace(/&amp;/g,'&'));h=h.split(`data-snd="${n}"`).join(u?`data-src="${u}"`:'disabled')}
