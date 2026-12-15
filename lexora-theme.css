@@ -3021,3 +3021,12 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 #v .vsb .lx-gl-pill.on{background:color-mix(in srgb,var(--ac) 14%,var(--card));border-color:var(--ac)}
 #v .vsb .lx-gl-pill[data-gl=learn].on{background:color-mix(in srgb,#ffc21a 28%,var(--card));border-color:#d99a00}
 #v .vsb .lx-gl-pill[data-gl=blue].on{background:color-mix(in srgb,#6aa7ff 26%,var(--card));border-color:#3b82f6}
+/* v440 simetri: sol görsel kartın tüm yüksekliğini doldurur (Kaldığın yerden devam et + ders/kurs satırları) */
+.hcont{align-items:stretch!important;gap:14px!important}
+.hcont .hcv{flex:0 0 38%!important;width:38%;height:auto!important;min-height:92px;align-self:stretch}
+.hcont .hci{display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0;flex:1 1 auto}
+.hcont .hci>small:first-child{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35!important}
+.hcont .hci>b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+.lrow2{align-items:stretch!important}
+.lrow2 .lth{flex:0 0 34%!important;width:34%;height:auto!important;min-height:72px;align-self:stretch}
+.lrow2 .li{display:flex;flex-direction:column;justify-content:center;min-width:0;flex:1 1 auto}
