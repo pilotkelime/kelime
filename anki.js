@@ -4,8 +4,9 @@ const DEF_CONF={new:{delays:[1,10],ints:[1,4],initialFactor:2500,perDay:20},rev:
 const MIN=6e4,DAY=864e5;
 function conf(){if(!D.conf)D.conf=JSON.parse(JSON.stringify(DEF_CONF));const c=D.conf;if(!c.rst471){c.rst471=1;if(c.new)c.new.perDay=20;D.day=null}return c}
 function dayStart(t){t=t||Date.now();const d=new Date(t);d.setHours(conf().rollover,0,0,0);if(d.getTime()>t)d.setDate(d.getDate()-1);return d.getTime()}
-function today(){const k=new Date(dayStart()).toDateString();if(!D.day||D.day.k!==k)D.day={k,n:0,r:0,nl:{}};if(!D.day.nl)D.day.nl={};return D.day}
+function today(){const k=new Date(dayStart()).toDateString();if(!D.day||D.day.k!==k)D.day={k,n:0,r:0,nl:{},rl:{}};if(!D.day.nl)D.day.nl={};if(!D.day.rl)D.day.rl={};return D.day}
 /* v466 günlük yeni kart sınırı her dil için ayrı (Almanca 20, İngilizce 20) */
+function revDone(deck){const t=today(),lg=dkParse(deck).lg;return lg&&lg!=='all'?(t.rl[lg]||0):t.r}
 function newQuota(deck){const c=conf(),t=today(),lg=dkParse(deck).lg;return Math.max(0,c.new.perDay-(lg&&lg!=='all'?(t.nl[lg]||0):t.n))}
 function sc(w){if(!w.sc)w.sc=w.int>0?{t:2,ivl:Math.max(1,Math.round(w.int)),fac:2500,due:dayStart(w.due||Date.now()),reps:1,lapses:0,step:0}:{t:0,due:0,ivl:0,fac:0,reps:0,lapses:0,step:0,pos:Date.now()};return w.sc}
 
@@ -105,7 +106,7 @@ function newOrdered(cs){const pool=newPool(cs),fq=x=>{const l=x[0].split(':')[0]
 let _nq=null;
 function newQueue(deck,cs){const key=deck+'|'+dayStart()+'|'+Object.keys(D.words).length+'|'+newMinLv()+'|'+(typeof fqReady==='function'?['en','de','ru'].map(l=>fqReady(l)?1:0).join(''):'');if(!_nq||_nq.key!==key)_nq={key,keys:newOrdered(cs).map(x=>x[0])};const pool=new Map(newPool(cs).map(x=>[x[0],x]));const out=[];for(const k of _nq.keys){const x=pool.get(k);if(x)out.push(x)}if(out.length<pool.size){_nq=null;return newOrdered(cs)}return out}
 function counts(deck){const now=Date.now(),c=conf(),t=today(),eod=dayStart(now)+DAY,cs=cards(deck);
- return{n:Math.min(newPool(cs).length,newQuota(deck)),l:cs.filter(x=>(x[2].t===1||x[2].t===3)&&x[2].due<eod).length,r:Math.max(0,Math.min(cs.filter(x=>x[2].t===2&&x[2].due<eod).length,c.rev.perDay-t.r))}}
+ return{n:Math.min(newPool(cs).length,newQuota(deck)),l:cs.filter(x=>(x[2].t===1||x[2].t===3)&&x[2].due<eod).length,r:Math.max(0,Math.min(cs.filter(x=>x[2].t===2&&x[2].due<eod).length,c.rev.perDay-revDone(deck)))}}
 
 // v470: anlam başına kart — çok anlamlı kelime (AI hazırlığı: tr/en ' / ' ile ayrı, aiSenses[i].ex, imgs[i]) anlam kartlarına bölünür
 function senseNum(w){const n=senseList(w.tr).length;return n}
@@ -118,10 +119,10 @@ const _rk=new Map();function rkOf(k,w){const lg=k.split(':')[0];if(!fqReady(lg))
 function minBy(a,f){let m=a[0];for(let i=1;i<a.length;i++)if(f(a[i],m)<0)m=a[i];return m}
 function nextCard(deck){const now=Date.now(),c=conf(),t=today(),eod=dayStart(now)+DAY,cs=cards(deck),by=(a,b)=>a[2].due-b[2].due;
  const lrn=cs.filter(x=>x[2].t===1||x[2].t===3),rev=cs.filter(x=>x[2].t===2&&x[2].due<eod),rcmp=c.revFreq===false?(c.revRandom?((a,b)=>hsh(a[0]+t.k)-hsh(b[0]+t.k)):by):((a,b)=>rkOf(a[0],a[1])-rkOf(b[0],b[1])||hsh(a[0]+t.k)-hsh(b[0]+t.k)),nw=newQueue(deck,cs);
- const revLeft=Math.min(rev.length,c.rev.perDay-t.r),newLeft=Math.min(nw.length,newQuota(deck));
+ const dR=revDone(deck),lgk=dkParse(deck).lg,dN=lgk&&lgk!=='all'?(t.nl[lgk]||0):t.n,revLeft=Math.min(rev.length,c.rev.perDay-dR),newLeft=Math.min(nw.length,newQuota(deck));
  const L0=lrn.length?minBy(lrn,by):null,R0=()=>minBy(rev,rcmp);
  if(L0&&L0[2].due<=now)return L0;
- if(revLeft>0&&newLeft>0)return newLeft*(t.r+1)>revLeft*(t.n+1)?nw[0]:R0();
+ if(revLeft>0&&newLeft>0)return newLeft*(dR+1)>revLeft*(dN+1)?nw[0]:R0();
  if(revLeft>0)return R0();if(newLeft>0)return nw[0];
  if(L0&&L0[2].due<=now+c.learnAhead*MIN)return L0;
  return null}
@@ -229,7 +230,7 @@ addEventListener("message",e=>{const d=e.data;if(d&&d.kswipe&&rv&&rv.ans){const 
  appAudio.pause();if(d.kplay.src){appAudio.src=d.kplay.src;appAudio.play().catch(()=>{})}else if(d.kplay.t)speak(d.kplay.t,d.kplay.lang,d.kplay.rate)});
 const FLAGS=[['Yok',''],['Kırmızı','#e5484d'],['Turuncu','#f76b15'],['Yeşil','#30a46c'],['Mavi','#3b82f6'],['Pembe','#e93d82'],['Turkuaz','#12a594'],['Mor','#8e4ec6']];
 function snap(){const k=rv.k;rv.undo={k,w:JSON.parse(JSON.stringify(D.words[k])),day:JSON.parse(JSON.stringify(today())),rl:(D.revlog||[]).length}}
-function answer(e){const kn=e===5;if(kn)e=4;const w=D.words[rv.k],s=sc(w),t=today();logAct('rev');snap();if(s.t===0){t.n++;const lg0=rv.k.split(':')[0];t.nl[lg0]=(t.nl[lg0]||0)+1}else if(s.t===2)t.r++;
+function answer(e){const kn=e===5;if(kn)e=4;const w=D.words[rv.k],s=sc(w),t=today();logAct('rev');snap();if(s.t===0){t.n++;const lg0=rv.k.split(':')[0];t.nl[lg0]=(t.nl[lg0]||0)+1}else if(s.t===2){t.r++;const lg1=rv.k.split(':')[0];t.rl[lg1]=(t.rl[lg1]||0)+1}
  const l0=w.lv||lvFromSc(s);w.sc=nextSc(s,e,Date.now(),true);w.due=w.sc.due;syncLv(w);senseRoll(w);if(!kn&&w.s==1&&w.lv&&w.lv!==l0)toast('📶 '+(w.w||'')+' · seviye '+l0+' → '+w.lv);if(kn){w.s=2;w.susp=true;senseRoll(w);logAct('kn')}D.revlog=D.revlog||[];D.revlog.push({t:Date.now(),k:rv.k,e,kn:kn?1:undefined,ty:s.t,iv:s.t===2?s.ivl:0,ni:w.sc.t===2?w.sc.ivl:0,ms:Math.min(60000,Date.now()-(rv.shown||Date.now()))});if(D.revlog.length>100000)D.revlog.splice(0,D.revlog.length-100000);
  if(e===1&&s.t===2){const lf=conf().lapse.leechFails||8,n=w.sc.lapses;if(n>=lf&&(n-lf)%Math.max(1,Math.ceil(lf/2))===0){addTag(w,'leech');if(false){}else toast('⚠️ Sülük kart: "'+w.w+'" '+n+' kez unutuldu. Kartı düzenlemeyi düşün.')}}
  if(rv.only){if(typeof lxMarkDailyWordReviewed==='function')lxMarkDailyWordReviewed(rv.only);const ws=D.words[rv.k]?D.words[rv.k].w:'';save();toast('✅ '+ws+' · '+(kn?'Biliyorum':['','Tekrar','Zor','İyi','Kolay'][e]));go('lib');return}
