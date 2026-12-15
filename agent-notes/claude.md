@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v451: Cümle modu üst düğmeler karışması düzeltildi: (1) çeviri 'on' durumu '.vsb button:first-child'a yazılıyordu, YouTube düğmesi araya girince ona yazılıyordu -> .vl-trbtn; (2) #vsent onclick başlık/düğmelere basınca çeviri satırını gizliyordu -> başlık ve butonlar yok sayılır. YouTube düğmesi gerçek logo (kırmızı kutu+beyaz üçgen). tests/sent-head-row.cjs her düğmeyi ayrı sınar
 - v450: Video cümle modu üst satırı tek satır: solda süre (.vl-time, dokununca geçen/kalan süre, D.vlRem), sağda küçük YouTube simgesi + çeviri + Tekrar + anlam. Cümle numarası kaldırıldı (üstte zaten yazıyor). tests/sent-head-row.cjs
 - v449: Takip kalemi (#vlpen2) kalınlığı 4px -> 3px.
 - v448: 'Kaldığın yer' bildirimi alttaki toast yerine videonun üstünde 3 sn'lik etiket (.vl-resume). tests/resume-chip.cjs
