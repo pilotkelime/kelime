@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v472: Tek seferlik sıfırlama (conf.rst471): günlük yeni kart 20 (preset de 20), bugünün sayaçları (D.day n/r/nl) sıfırlanır; revlog ve kart ilerlemeleri korunur. tests/day-reset.cjs
 - v471: Anki tekrarında resimsiz kartlar dikey ortalanır (iframe body.noimg); anlam kartında 'Anlam n/N · kelime ›' rozeti, dokununca kelimenin tüm anlamlarının paneli (card()) açılır. tests/sense-chip-center.cjs
 - v470: 'Anlam başına kart' (Deste ayarları > c14, conf.senseCards, varsayılan kapalı): çok anlamlı kelime (aiSenses + ' / ' ayrılmış tr/en + imgs[i]) çocuk kayıtlara `key#n` (of=parent, sn=n) bölünür, ilerleme kopyalanır; Biliyorum yalnız o anlamı bitirir; senseRoll parent seviyesini min anlam seviyesine çeker. tests/sense-cards.cjs
 - v469: Anki tekrarında kart resimleri dokununca küçülmez (iframe fit() kapalı, NOFIT); üst sayaçlar 22->16px; vadesi gelen tekrar kartları kullanım sıklığına göre (conf.revFreq=false ile eski rastgele). tests/rev-freq-nofit.cjs
