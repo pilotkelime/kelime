@@ -2997,3 +2997,4 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 .bk-pin{padding:6px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg)}
 .bk-imgs.m .bk-img:last-child:nth-child(odd){grid-column:1/-1;width:calc(50% - 4px);justify-self:center}
 .bk-img{max-height:300px}
+.bk-mean.ph{min-height:84px;margin:10px 0}

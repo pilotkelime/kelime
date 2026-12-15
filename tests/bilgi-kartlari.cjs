@@ -15,14 +15,14 @@ await p.click('.bk-home-main');await p.waitForSelector('.bk-card');
 await p.evaluate(()=>{D.words['en:apple'].imgs=['a','b','c'];bkStart()});await p.waitForTimeout(300);
 {const m=await p.evaluate(()=>{const c=document.getElementById('bkC').getBoundingClientRect(),sp=document.querySelector('.bk-sents').getBoundingClientRect(),im=[...document.querySelectorAll('.bk-img')];return{ok:sp.bottom<=c.bottom+1,n:im.length}});assert.ok(m.ok,'cümle kartın dışına taşmamalı')}
 assert.equal(await p.locator('.bk-lvb button').count(),6,'ignore,1-4,known');
-assert.ok(await p.locator('.bk-sent').count()>=1&&await p.locator('.bk-mean').count()==1);
+assert.ok(await p.locator('.bk-sent').count()>=1);assert.equal(await p.locator('.bk-mean:not(.ph)').count(),0,'önde anlam yok');assert.equal(await p.locator('.bk-img').count(),0,'önde resim yok');await p.click('.bk-card',{position:{x:8,y:8}});assert.equal(await p.locator('.bk-mean:not(.ph)').count(),1,'dokununca anlam gelir');await p.click('.bk-card',{position:{x:8,y:8}});
 await p.screenshot({path:'/tmp/t/bk-card-'+cs+'.png'});
 // ayarlar dişlisi: sabit Çalış, anahtarlar
 await p.click('#bkL [aria-label=Ayarlar]');await p.waitForSelector('.bk-go');
 assert.match(await p.textContent('.bk-go'),/Çalış · 3/);
 const bb=await p.locator('.bk-foot').boundingBox();assert.ok(bb.y+bb.height>=840,'Çalış alta sabit');
 await p.screenshot({path:'/tmp/t/bk-set-'+cs+'.png'});
-await p.evaluate(()=>bkTog('f','img'));assert.equal(await p.evaluate(()=>D.bk.f.img),false);
+await p.evaluate(()=>bkTog('f','img'));assert.equal(await p.evaluate(()=>D.bk.f.img),true);
 await p.evaluate(()=>bkTog('f','img'));
 await p.click('.bk-go');await p.waitForSelector('.bk-card');
 const first=await p.textContent('.bk-counter,.bk-top b');assert.match(first,/1\/3/);

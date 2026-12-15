@@ -1,13 +1,13 @@
 // Bilgi Kartları: günün kelimeleri → ayar sayfası → sade çalışma sayfası (resim, cümle, örnek)
 (function(){
 const DEF={n:25,shuf:true,auto:true,swipe:true,zoom:true,
- f:{term:true,src:true,tr:true,img:true,tags:false,bar:true},
+ f:{term:true,src:true,tr:false,img:false,tags:false,bar:true},
  b:{term:true,src:true,tr:true,img:true,tags:false,note:false,bar:true}};
 const FR=[['term','Terim'],['src','Kaynak Metin'],['tr','Çeviri'],['img','Resim'],['tags','Etiketler'],['bar','Durum Çubuğu']];
 const BK=[['term','Terim'],['src','Kaynak Metin'],['tr','Çeviri'],['img','Resim'],['tags','Etiketler'],['note','Not'],['bar','Durum Çubuğu']];
 const E=s=>typeof esc==='function'?esc(s):String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const L=()=>typeof lang==='function'?lang():(D.lang||'en');
-function opt(){const b=D.bk=D.bk||{};if(b.v!==2){b.v=2;b.f=undefined;b.b=undefined}for(const k of Object.keys(DEF)){if(b[k]===undefined)b[k]=typeof DEF[k]==='object'?{...DEF[k]}:DEF[k]}
+function opt(){const b=D.bk=D.bk||{};if(b.v!==3){b.v=3;b.f=undefined;b.b=undefined}for(const k of Object.keys(DEF)){if(b[k]===undefined)b[k]=typeof DEF[k]==='object'?{...DEF[k]}:DEF[k]}
  for(const s of['f','b'])for(const k of Object.keys(DEF[s]))if(b[s][k]===undefined)b[s][k]=DEF[s][k];return b}
 const dayK=()=>new Date(typeof dayStart==='function'?dayStart():Date.now()).toDateString();
 const imgsOf=w=>(w.imgs&&w.imgs.length?w.imgs:(w.img?[w.img]:[])).filter(Boolean);
@@ -67,7 +67,7 @@ function face(w,back){const o=opt()[back?'b':'f'];let h='';
  if(o.img)h+=imgs(w);
  h+=`<div class="bk-body">`;
  if(o.term)h+=`<button type="button" class="bk-spk" onclick="bkSay(event)" aria-label="Seslendir">${typeof lxIcon==='function'?lxIcon('speaker','solo'):'🔊'}</button><div class="bk-term">${E(w.w)}</div>`;
- if(o.tr)h+=meaning(w);
+ h+=o.tr?meaning(w):'<div class="bk-mean ph"></div>';
  if(o.src)h+=sentences(w);
  if(o.note&&w.hint)h+=`<div class="bk-note">${E(w.hint)}</div>`;
  if(o.tr)h+=posOf(w);
