@@ -27,6 +27,14 @@ window.bkExtra=function(f,qfmt){const b=opt();if(!b.on)return'';const g=window.b
  if(!has('Türkçe')&&g.Türkçe)h+=`<div class="tr">${g.Türkçe}</div>`;if(!has('İngilizce')&&g.İngilizce)h+=`<div class="en">${g.İngilizce}</div>`;
  if(!has('Etiketler')&&g.Etiketler)h+=`<div class="tags">${g.Etiketler}</div>`;return h};
 
+// Anki ekranı (günün kelimeleri): ince üst çubuk + altta Bilgi Kartları seviye çubuğu; cevaplar Anki zamanlayıcısına gider
+window.bkTop=function(k,cur){const I=n=>typeof lxIcon==='function'?lxIcon(n,'solo'):'';
+ return`<div class="rtop bkt"><button onclick="bkExit()" aria-label="Geri">${I('back')}</button><span class="rdn"><b class="cn">${k.n}</b> <b class="cl">${k.l}</b> <b class="cr">${k.r}</b></span>${rv.undo?`<button title="Geri al" onclick="revUndo()">${I('undo')}</button>`:''}${cur?`<button title="Görünüm" onclick="bkViewOpen()">${I('gear')}</button><button title="Diğer" onclick="revMenu()">${I('more')}</button>`:''}</div>`};
+window.bkExit=function(){document.body.classList.remove('reviewing');rv=null;go('home')};
+window.bkBar=function(w){const v=w.s==2?5:(w.lv||1);
+ return`<div class="bk-lvb"><button type="button" class="bk-l0" onclick="bkIgnore()" aria-label="Yoksay">${typeof lxIcon==='function'?lxIcon('eyeoff','solo'):'🚫'}</button>${[1,2,3,4].map(n=>`<button type="button" class="bk-l bk-l${n}${v===n?' cur':''}" onclick="answer(${n})" aria-label="${['','Tekrar','Zor','İyi','Kolay'][n]}">${n}</button>`).join('')}<button type="button" class="bk-l5${v===5?' cur':''}" onclick="answer(5)" aria-label="Biliyorum">✓</button></div>`};
+window.bkIgnore=function(){const w=D.words[rv.k];if(!w)return;snap();w.s=3;save();rv.ans=false;revShow()};
+
 let root=null;
 function show(h){if(!root){root=document.createElement('div');root.id='bkL';document.body.appendChild(root);addEventListener('popstate',()=>{if(root&&root.dataset.open)bkClose(true)})}root.dataset.open='1';root.innerHTML=h}
 window.bkClose=function(fromPop){if(!root)return;const nh=root.dataset.nh;root.remove();root=null;if(!fromPop&&!nh&&history.state&&history.state.bk)history.back()};

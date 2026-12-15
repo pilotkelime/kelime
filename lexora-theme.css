@@ -3003,3 +3003,9 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 .bk-seg{display:flex;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:4px;gap:4px}.bk-seg button{flex:1;min-height:44px;border:0;border-radius:11px;background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:600;cursor:pointer}.bk-seg button.on{background:var(--ac);color:#fff}
 .bk-fine{font-size:13px;color:var(--muted);margin:8px 4px 0;line-height:1.4}
 .bk-cnt{display:inline-flex;gap:12px;font-size:17px}.bk-cnt .n{color:#2f6fd8}.bk-cnt .l{color:#d6452e}.bk-cnt .r{color:#2e9d57}.bk-cnt .cur{text-decoration:underline;text-underline-offset:4px}
+/* v422 günün kelimeleri: ince üst çubuk, alt seviye çubuğu */
+.rtop.bkt{padding:4px 6px;min-height:44px}.rtop.bkt .rdn{display:flex;justify-content:center;gap:14px;font-size:17px;flex:1}
+.rbot.bkbar{padding:6px 10px calc(10px + env(safe-area-inset-bottom));background:var(--bg)}
+.rbot.bkbar .bk-lvb{width:100%;flex:1;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:4px;border:1px solid var(--line);border-radius:18px;padding:8px 10px;background:var(--card)}
+.rbot.bkbar .bk-lvb button{flex:none;width:48px;height:48px;border-radius:50%;padding:0;border:2px solid transparent;background:none;color:var(--ink);font-size:20px;font-weight:500;display:inline-flex;align-items:center;justify-content:center}
+.rbot.bkbar .bk-lvb .bk-l1,.rbot.bkbar .bk-lvb .bk-l2{background:#fde68a;color:#5b4500}.rbot.bkbar .bk-lvb .bk-l3{background:#fef3b8;color:#5b4500}.rbot.bkbar .bk-lvb .bk-l4{background:#fff8d6;color:#5b4500}.rbot.bkbar .bk-lvb .cur{border-color:#6b5200}

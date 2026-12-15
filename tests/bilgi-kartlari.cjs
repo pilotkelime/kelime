@@ -20,7 +20,7 @@ await p.click('.rbot .show');await p.waitForTimeout(500);h=await src();
 assert.ok(/anlam /.test(h)&&/<img/.test(h)&&/ipucu/.test(h),'arkada çeviri+resim+not var');
 await p.screenshot({path:'/tmp/t/bk-anki-'+cs+'.png'});
 // ayar: arkada resim kapat, önde çeviri aç
-await p.click('.rtop button[title="Görünüm"]');await p.waitForSelector('.bk-page');
+assert.ok((await p.locator('.rtop').boundingBox()).height<=52,'üst çubuk ince');assert.equal(await p.locator('.rbot .bk-lvb button').count(),6,'altta seviye çubuğu');await p.click('.rtop button[title="Görünüm"]');await p.waitForSelector('.bk-page');
 await p.screenshot({path:'/tmp/t/bk-set-'+cs+'.png'});
 const bb=await p.locator('.bk-foot').boundingBox();assert.ok(bb.y+bb.height>=840,'alt buton sabit');
 await p.evaluate(()=>{bkTog('b','img');bkTog('f','tr')});
@@ -30,7 +30,7 @@ await p.evaluate(()=>{rv.ans=false;revShow()});await p.waitForTimeout(500);h=awa
 await p.click('.rbot .show');await p.waitForTimeout(500);
 // zamanlama Anki'nin: Anki düğmesi kartı ilerletir
 const before=await p.evaluate(()=>(D.revlog||[]).length);
-await p.click('.rbot .a3');await p.waitForTimeout(400);
+await p.click('.rbot .bk-l3');await p.waitForTimeout(400);
 assert.equal(await p.evaluate(()=>(D.revlog||[]).length),before+1,'cevap Anki geçmişine yazıldı');
 // ana ayarlar kapatılınca düz Anki
 await p.evaluate(()=>{D.bk.on=false;save()});await p.evaluate(()=>revShow());await p.waitForTimeout(500);
