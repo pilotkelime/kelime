@@ -4,7 +4,7 @@ const p=await (await b.newContext({viewport:{width:390,height:844},serviceWorker
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(1000);
 await p.evaluate(()=>{D.lang='en';D.words['en:house']={w:'house',l:'en',s:1,lv:1,tr:'ev',due:Date.now()};save();setAppLang('en');go('rev')});await p.waitForTimeout(500);
-await p.click('text=Anki ile eşitle');await p.waitForTimeout(400);
+await p.click('.ad-ib[aria-label="Eşitle"]');await p.waitForTimeout(400);
 assert.ok(await p.evaluate(()=>document.body.textContent.includes('Uygulamadan Anki')),'sync panel');
 assert.ok(await p.evaluate(()=>typeof window.apkg.__sy==='undefined'||window.apkg.__sy===1));
 await p.evaluate(()=>{D.ankiSync={outAt:Date.now()-3*36e5};exportPanel()});

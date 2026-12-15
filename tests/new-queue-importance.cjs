@@ -17,6 +17,6 @@ const r=await p.evaluate(()=>{
  return{q,c,pool:newPool(cs).length}});
 console.log(JSON.stringify(r));
 const ok=r.q.slice(0,2).join()==='alpha,zeta'&&r.q.indexOf('common')<r.q.indexOf('mid')&&r.q.indexOf('mid')<r.q.indexOf('rare')&&!r.q.includes('lvl1')&&r.q.includes('give up')&&r.c.r===1;
-await p.evaluate(()=>{tab='rev';draw()});await p.waitForTimeout(300);
+await p.evaluate(()=>{tab='rev';revLegacy()});await p.waitForTimeout(300);
 const ui=await p.evaluate(()=>!!document.querySelector('.rev-queue')&&/Anki'den ilerlemeyi al/.test(document.querySelector('.rev-queue').textContent));
 console.log(ok&&ui?'PASS':'FAIL',ok,ui);await b.close();process.exit(ok&&ui?0:1)})();

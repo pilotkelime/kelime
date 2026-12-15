@@ -12,11 +12,11 @@ const ratio=(a,b)=>{const x=lum(rgb(a)),y=lum(rgb(b));return(Math.max(x,y)+.05)/
  const ctx=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});await ctx.route(/^https?:\/\/(?!localhost)/,r=>r.abort());
  const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto(base+'/index.html');await p.waitForTimeout(900);
- await p.evaluate(()=>{const mk=(l,w)=>{D.words[l+':'+w]={w,l,s:1,lv:1,tr:'tr-'+w,en:'m '+w,ex:'',ivl:0,due:0,created:Date.now()}};
+ await p.evaluate(()=>{const mk=(l,w)=>{D.words[l+':'+w]={w,l,deck:l==='en'?'English Deck':'Deutsch Deck',s:1,lv:1,tr:'tr-'+w,en:'m '+w,ex:'',ivl:0,due:0,created:Date.now()}};
   ['lighthouse','keeper','stairs'].forEach(w=>mk('en',w));['Leuchtturm','Treppe','Wärter'].forEach(w=>mk('de',w));save()});
  const txt=async s=>{await p.evaluate(s);await p.waitForTimeout(450);return p.evaluate(()=>document.querySelector('#v').innerText)};
  // 1) Dil takibi
- for(const[L,me,other,row,orow]of[['en',/lighthouse|keeper|stairs/i,/Leuchtturm|Treppe|Wärter/,'İngilizce','Almanca'],['de',/Leuchtturm|Treppe|Wärter/,/lighthouse|keeper|stairs/i,'Almanca','İngilizce']]){
+ for(const[L,me,other,row,orow]of[['en',/lighthouse|keeper|stairs/i,/Leuchtturm|Treppe|Wärter/,'English Deck','Deutsch Deck'],['de',/Leuchtturm|Treppe|Wärter/,/lighthouse|keeper|stairs/i,'Deutsch Deck','English Deck']]){
   await p.evaluate(l=>setAppLang(l),L);await p.waitForTimeout(300);
   let t=await txt("go('rev')");assert.ok(t.includes(row),L+' Tekrar: kendi dil satırı yok');assert.ok(!t.includes(orow),L+' Tekrar: diğer dil satırı görünmemeli');
   t=await txt("go('browse')");assert.ok(me.test(t),L+' tarayıcı: kendi kelimeleri');assert.ok(!other.test(t),L+' tarayıcı: diğer dilin kelimeleri görünmemeli');
