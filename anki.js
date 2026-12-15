@@ -222,7 +222,7 @@ function revOne(key){if(!D.words[key])return false;rv={deck:'@L:'+key.split(':')
 function startRev(d){senseSync();rv={deck:decodeURIComponent(d),ans:false,undo:null};try{['en','de','ru'].forEach(l=>{if(typeof fqReady==='function'&&!fqReady(l))fqLoad(l).then(()=>{if(rv&&!rv.ans)_rk.clear()})})}catch(e){}document.body.classList.add('reviewing');revShow()}
 function revShow(){const v=$('#v'),k=counts(rv.deck),cur=rv.only?[rv.only,D.words[rv.only],sc(D.words[rv.only])]:(rv.ans&&rv.cc&&rv.cc===rv.k&&D.words[rv.k]&&D.words[rv.k].s==1?[rv.k,D.words[rv.k],sc(D.words[rv.k])]:nextCard(rv.deck));
  const ct=cur?cur[2].t:-1,ul=c=>cur&&((c==='cn'&&ct===0)||(c==='cl'&&(ct===1||ct===3))||(c==='cr'&&ct===2))?' cur':'';
- const top=`<div class="rtop rtop-anki"><button class="rback" title="Geri" aria-label="Geri" onclick="${rv.only?"go('lib')":'revScreen()'}">${lxIcon('back','solo')}</button><span class="rcounts"><b class="cn${ul('cn')}">${k.n}</b><b class="cl${ul('cl')}">${k.l}</b><b class="cr${ul('cr')}">${k.r}</b></span><span class="rsp"></span>${rv.undo?'<button title="Geri al" aria-label="Geri al" onclick="revUndo()">'+lxIcon('undo','solo')+'</button>':''}${cur?'<button title="Seçenekler" aria-label="Seçenekler" onclick="revMenu()">'+lxIcon('more','solo')+'</button>':''}</div>`;
+ const top=`<div class="rtop rtop-anki"><button class="rback" title="Geri" aria-label="Geri" onclick="${rv.only?"go('lib')":'revScreen()'}">${lxIcon('back','solo')}</button><span class="rcounts"><b class="cn${ul('cn')}">${k.n}</b><b class="cl${ul('cl')}">${k.l}</b><b class="cr${ul('cr')}">${k.r}</b></span><span class="rsp"></span>${rv.undo?'<button title="Geri al" aria-label="Geri al" onclick="revUndo()">'+lxIcon('undo','solo')+'</button>':''}${cur?'<button title="Ayarlar" aria-label="Ayarlar" onclick="revGear()">'+lxIcon('gear','solo')+'</button><button title="Seçenekler" aria-label="Seçenekler" onclick="revMenu()">'+lxIcon('more','solo')+'</button>':''}</div>`;
  if(!cur){const at=nextLearnAt(rv.deck);v.innerHTML=`<div class="rev">${top}<div class="rdone"><h2>🎉 Tebrikler!</h2><p>Bu deste için şimdilik bitti.${at?'<br>Sonraki öğrenme kartı '+new Date(at).toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'})+' sularında.':''}</p>${rv.undo?'<button onclick="revUndo()">↶ Geri al</button>':''}<button onclick="revScreen()">Destelere dön</button></div></div>`;return}
  rv.k=cur[0];rv.cc=rv.k;const w=cur[1],s=cur[2],now=Date.now();
  const fl=w.flag?`<span class="flagic" aria-label="Bayrak: ${FLAGS[w.flag][0]}">${flagSvg(w.flag)}</span>`:'',mk=/(^|\s)marked(\s|$)/.test(w.tags||'')?'<span class="mark">⭐</span>':'';
@@ -237,9 +237,9 @@ const appAudio=new Audio();
 addEventListener("message",e=>{const d=e.data;if(d&&d.kswipe&&rv&&rv.ans){const f=document.querySelector("#cf");if(f&&e.source===f.contentWindow){const m={u:[1,"↑ Tekrar"],l:[2,"← Zor"],r:[3,"→ İyi"],d:[4,"↓ Kolay"]}[d.kswipe];if(m){toast(m[1]);answer(m[0])}}return}if(!d||!d.kplay)return;const f=document.querySelector("#cf");if(!f||e.source!==f.contentWindow)return;if(rv)rv.snd=true;
  appAudio.pause();if(d.kplay.src){appAudio.src=d.kplay.src;appAudio.play().catch(()=>{})}else if(d.kplay.t)speak(d.kplay.t,d.kplay.lang,d.kplay.rate)});
 function flagSvg(i,sz){const c=i&&FLAGS[i]?FLAGS[i][1]:'none',s=i?'none':'#9aa4b2';return`<svg viewBox="0 0 24 24" width="${sz||22}" height="${sz||22}" aria-hidden="true"><path d="M5 21V4h2v1h11l-2.2 4.2L18 13.5H7V21z" fill="${c}" stroke="${s}" stroke-width="${i?0:1.6}" stroke-linejoin="round"/></svg>`}
-function revFlagMenu(){closeSheet();const w=D.words[rv.k],m=document.createElement('div');m.className='rmenu2';m.innerHTML=`<div class="mbg" onclick="closeSheet()"></div><div class="msh flagmenu"><b>Bayrak</b>${FLAGS.map(([n,c],i)=>`<button class="fgrow${(w.flag||0)===i?' on':''}" onclick="revAct('flag',${i})">${flagSvg(i,26)}<span>${i?n:'Bayrak Yok'}</span>${(w.flag||0)===i?'<i>✓</i>':''}</button>`).join('')}<button onclick="closeSheet()">Kapat</button></div>`;document.body.append(m)}
+function revFlagMenu(){const w=D.words[rv.k];rvPop(FLAGS.map(([n,c],i)=>`<button class="fgrow${(w.flag||0)===i?' on':''}" onclick="revAct('flag',${i})"><span class="rvi">${flagSvg(i,26)}</span><span>${i?n:'Bayrak Yok'}</span>${(w.flag||0)===i?'<i>✓</i>':''}</button>`).join(''))}
 const FLAGS=[['Yok',''],['Kırmızı','#e5484d'],['Turuncu','#f76b15'],['Yeşil','#30a46c'],['Mavi','#3b82f6'],['Pembe','#e93d82'],['Turkuaz','#12a594'],['Mor','#8e4ec6']];
-function snap(){const k=rv.k;rv.undo={k,w:JSON.parse(JSON.stringify(D.words[k])),day:JSON.parse(JSON.stringify(today())),rl:(D.revlog||[]).length}}
+function snap(){if(typeof rv!=='undefined'&&rv)rv.redo=null;const k=rv.k;rv.undo={k,w:JSON.parse(JSON.stringify(D.words[k])),day:JSON.parse(JSON.stringify(today())),rl:(D.revlog||[]).length}}
 function answer(e){const kn=e===5;if(kn)e=4;const w=D.words[rv.k],s=sc(w),t=today();logAct('rev');snap();if(s.t===0){t.n++;const lg0=rv.k.split(':')[0];t.nl[lg0]=(t.nl[lg0]||0)+1}else if(s.t===2){t.r++;const lg1=rv.k.split(':')[0];t.rl[lg1]=(t.rl[lg1]||0)+1}
  const l0=w.lv||lvFromSc(s);w.sc=nextSc(s,e,Date.now(),true);w.due=w.sc.due;syncLv(w);senseRoll(w);if(!kn&&w.s==1&&w.lv&&w.lv!==l0)toast('📶 '+(w.w||'')+' · seviye '+l0+' → '+w.lv);if(kn){w.s=2;w.susp=true;senseRoll(w);logAct('kn')}D.revlog=D.revlog||[];D.revlog.push({t:Date.now(),k:rv.k,e,kn:kn?1:undefined,ty:s.t,iv:s.t===2?s.ivl:0,ni:w.sc.t===2?w.sc.ivl:0,ms:Math.min(60000,Date.now()-(rv.shown||Date.now()))});if(D.revlog.length>100000)D.revlog.splice(0,D.revlog.length-100000);
  if(e===1&&s.t===2){const lf=conf().lapse.leechFails||8,n=w.sc.lapses;if(n>=lf&&(n-lf)%Math.max(1,Math.ceil(lf/2))===0){addTag(w,'leech');if(false){}else toast('⚠️ Sülük kart: "'+w.w+'" '+n+' kez unutuldu. Kartı düzenlemeyi düşün.')}}
@@ -247,20 +247,36 @@ function answer(e){const kn=e===5;if(kn)e=4;const w=D.words[rv.k],s=sc(w),t=toda
  rv.ans=false;save();revShow()}
 function addTag(w,t){const s=new Set((w.tags||'').split(/\s+/).filter(Boolean));s.add(t);w.tags=[...s].join(' ')}
 function togTag(w,t){const s=new Set((w.tags||'').split(/\s+/).filter(Boolean));s.has(t)?s.delete(t):s.add(t);w.tags=[...s].join(' ')}
-function revUndo(){if(!rv||!rv.undo)return;rv.cc=null;const u=rv.undo;D.words[u.k]=u.w;D.day=u.day;if(D.revlog&&u.rl!=null)D.revlog.length=Math.min(D.revlog.length,u.rl);rv.undo=null;rv.ans=true;save();revShow()}
+function revUndo(){if(!rv||!rv.undo)return;rv.cc=null;const u=rv.undo;try{rv.redo={k:u.k,w:JSON.parse(JSON.stringify(D.words[u.k])),day:JSON.parse(JSON.stringify(D.day)),rl:D.revlog&&u.rl!=null?D.revlog.slice(u.rl):[],u}}catch(e){rv.redo=null}D.words[u.k]=u.w;D.day=u.day;if(D.revlog&&u.rl!=null)D.revlog.length=Math.min(D.revlog.length,u.rl);rv.undo=null;rv.ans=true;save();revShow()}
 function revAct(a,x){const w=D.words[rv.k];closeSheet();snap();
  if(a==='susp'){w.susp=true;toast('Kart askıya alındı')}
  if(a==='bury'){w.bury=dayStart();toast('Kart yarına kadar gömüldü')}
  if(a==='flag'){w.flag=w.flag===x?0:x}
  if(a==='mark'){togTag(w,'marked')}
  if(a==='susp'||a==='bury')rv.ans=false;save();revShow()}
+function revRedo(){if(!rv||!rv.redo){return}closeSheet();const r=rv.redo;rv.redo=null;rv.cc=null;D.words[r.k]=r.w;D.day=r.day;if(D.revlog&&r.u.rl!=null){D.revlog.length=Math.min(D.revlog.length,r.u.rl);for(const e of r.rl)D.revlog.push(e)}rv.undo=r.u;rv.ans=false;DV++;save();revShow()}
 function suspend(){revAct('susp')}
 function closeSheet(){const m=document.querySelector('.rmenu2');if(m)m.remove()}
 function revSettings(){revLegacy();const d=document.querySelector('#v details.box');if(d){d.open=true;d.scrollIntoView({block:'start'})}}
-function revMenu(){closeSheet();const w=D.words[rv.k],m=document.createElement('div');m.className='rmenu2';
- m.innerHTML=`<div class="mbg" onclick="closeSheet()"></div><div class="msh"><button class="fgrow" onclick="revFlagMenu()">${flagSvg(w.flag||0,24)}<span>Bayrak${w.flag?': '+FLAGS[w.flag][0]:''}</span><i>›</i></button>
- <button onclick="revAct('mark')">⭐ ${/(^|\s)marked(\s|$)/.test(w.tags||'')?'İşareti kaldır':'İşaretle'}</button><button onclick="revAct('bury')">🪦 Göm (yarına kadar gizle)</button><button onclick="revAct('susp')">⏸ Askıya al</button><button onclick="closeSheet();openEditor(rv.k,()=>revShow())">✏️ Düzenle</button><button onclick="closeSheet();replay()">🔊 Seslendir</button><button onclick="closeSheet();revSettings()">⚙️ Deste ayarları</button><button onclick="closeSheet();revInfo()">ℹ️ Kart bilgisi</button><button onclick="closeSheet();revDueSheet()">📅 Vadeyi ayarla</button><button onclick="closeSheet();revForget()">♻️ Unut (yeni kart yap)</button><button onclick="closeSheet();revBoard()">🖍 Beyaz tahta</button><button onclick="closeSheet();revDelete()">🗑 Sil</button>
- <small>${esc(w.tags||'etiket yok')} · ${sc(w).lapses||0} kez unutuldu · ${sc(w).reps||0} tekrar${conf().fsrs&&fsrsInfo(sc(w))?'<br>'+fsrsInfo(sc(w)):''}</small><button onclick="closeSheet()">Kapat</button></div>`;document.body.append(m)}
+function rvPop(items){closeSheet();const m=document.createElement('div');m.className='rmenu2 rv-pop';m.innerHTML=`<div class="mbg" onclick="closeSheet()"></div><div class="rv-menu">${items}</div>`;document.body.append(m)}
+const RVI={bury:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v12H5z" stroke-dasharray="3 3"/><path d="M3 20h10"/><path d="M3 20V8"/></svg>',board:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-1 4-5 7-5s2 4 5 3"/><path d="M15 5l4 4-8 8H7v-4z"/></svg>'};
+function revMenu(){const w=D.words[rv.k],mk=/(^|\s)marked(\s|$)/.test(w.tags||''),I=n=>lxIcon(n,'solo');
+ rvPop(`<button class="rvm-dis${rv.redo?' on':''}" ${rv.redo?'':'disabled'} onclick="revRedo()"><span class="rvi rvi-redo">${I('undo')}</span><span>Yeniden yap</span></button>
+ <button onclick="revFlagMenu()"><span class="rvi">${flagSvg(w.flag||0,24)}</span><span>Bayrak</span><i class="ad-tri"></i></button>
+ <button onclick="revAct('mark')"><span class="rvi">${I('star')}</span><span>${mk?'İşareti kaldır':'Notu İşaretle'}</span></button>
+ <button onclick="closeSheet();openEditor(rv.k,()=>revShow())"><span class="rvi">${I('edit')}</span><span>Notu düzenle</span></button>
+ <button onclick="revAct('bury')"><span class="rvi">${RVI.bury}</span><span>Kartı Göm</span></button>
+ <button onclick="revAct('susp')"><span class="rvi">${I('pause')}</span><span>Kartı Askıya Al</span></button>
+ <button onclick="closeSheet();revDelete()"><span class="rvi">${I('trash')}</span><span>Notu Sil</span></button>
+ <button onclick="closeSheet();revBoard()"><span class="rvi">${RVI.board}</span><span>Yazı tahtasını etkinleştir</span></button>`)}
+function revGear(){const w=D.words[rv.k],I=n=>lxIcon(n,'solo');
+ rvPop(`<b class="ad-mh">Kart ve deste</b>
+ <button onclick="closeSheet();replay()"><span class="rvi">${I('speaker')}</span><span>Seslendir</span></button>
+ <button onclick="closeSheet();revSettings()"><span class="rvi">${I('gear')}</span><span>Deste ayarları</span></button>
+ <button onclick="closeSheet();revInfo()"><span class="rvi">${I('text')}</span><span>Kart bilgisi</span></button>
+ <button onclick="closeSheet();revDueSheet()"><span class="rvi">${I('clock')}</span><span>Vadeyi ayarla</span></button>
+ <button onclick="closeSheet();revForget()"><span class="rvi">${I('repeat')}</span><span>Unut (yeni kart yap)</span></button>
+ <small class="rv-sm">${esc(w.tags||'etiket yok')} · ${sc(w).lapses||0} kez unutuldu · ${sc(w).reps||0} tekrar${conf().fsrs&&fsrsInfo(sc(w))?'<br>'+fsrsInfo(sc(w)):''}</small>`)}
 
 // Anki dosyasından not türü, ayarlar ve zamanlama
 function ankiMeta(db,l){const col=db.exec('select models,dconf,decks,crt from col')[0].values[0],v18=!col[0]||col[0]==='{}'||col[0]==='',vm=v18?v18Meta(db):null,models=v18?vm.models:JSON.parse(col[0]),dconf=v18?{}:JSON.parse(col[1]),decks=v18?vm.decks:JSON.parse(col[2]),crt=col[3]*1000;
