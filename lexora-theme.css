@@ -3053,3 +3053,13 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 #vlbox{position:relative}
 #vlbox .vl-resume{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:6;max-width:calc(100% - 24px);padding:7px 14px;border-radius:16px;background:rgba(0,0,0,.74);color:#fff;font:600 13px/1.2 inherit;white-space:nowrap;pointer-events:none;animation:vlres 3.2s ease both}
 @keyframes vlres{0%{opacity:0;transform:translate(-50%,6px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+
+/* v450 cümle modu üst satırı: süre (dokununca kalan süre) solda; YouTube küçük simge + çeviri + Tekrar + anlam hepsi tek satırda */
+#v .vl-sentence-head{flex-wrap:nowrap}
+#v .vl-sentence-head .vsn.vl-time{flex:0 1 auto;min-width:44px;height:44px;padding:0 4px;border:0;background:none;color:inherit;font:inherit;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;text-align:left;opacity:.75;cursor:pointer}
+#v .vl-sentence-head .vsb{margin-left:auto;gap:6px}
+#v .vl-sentence-head .vsb .vl-youtube-mini{background:#ffe9e9;border:1.5px solid #e6a0a0;color:#d4141c}
+#v .vl-sentence-head .vsb .vl-youtube-mini svg{width:22px;height:22px}
+:root[data-theme=dark] #v .vl-sentence-head .vsb .vl-youtube-mini{background:#4a1d20;border-color:#8a3a3f;color:#ff6a70}
+@media(max-width:400px){#v .vl-sentence-head .vsb .vl-repeat-label{display:none}#v .vl-sentence-head .vsb .vl-repeat{width:44px!important;padding:0!important}}
+@media(max-width:400px){#v .vl-sentence-head{gap:4px}#v .vl-sentence-head .vsn.vl-time{min-width:38px;font-size:14px;padding:0 2px}#v .vl-sentence-head .vsb{gap:4px}#v .vl-sentence-head .vsb button{width:40px;min-width:40px}#v .vl-sentence-head .vsb .vl-repeat{width:40px!important}#v .vl-sentence-head .vsb .lx-gl-pill{padding:0 8px;min-width:40px}}
