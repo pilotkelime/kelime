@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v473: Kart önizlemesi (editor.js) ve showCard artık resimleri küçültmez (nofit, yalnız study fc large hariç); Eksik anlam kontrolü listesi 2 anlamlı sık kelimeleri (fqRank<=8000) de yakalar; senseSync sonradan eklenen anlamlar için yeni anlam kartı üretir. tests/sense-check-preview.cjs
 - v472: Tek seferlik sıfırlama (conf.rst471): günlük yeni kart 20 (preset de 20), bugünün sayaçları (D.day n/r/nl) sıfırlanır; revlog ve kart ilerlemeleri korunur. tests/day-reset.cjs
 - v471: Anki tekrarında resimsiz kartlar dikey ortalanır (iframe body.noimg); anlam kartında 'Anlam n/N · kelime ›' rozeti, dokununca kelimenin tüm anlamlarının paneli (card()) açılır. tests/sense-chip-center.cjs
 - v470: 'Anlam başına kart' (Deste ayarları > c14, conf.senseCards, varsayılan kapalı): çok anlamlı kelime (aiSenses + ' / ' ayrılmış tr/en + imgs[i]) çocuk kayıtlara `key#n` (of=parent, sn=n) bölünür, ilerleme kopyalanır; Biliyorum yalnız o anlamı bitirir; senseRoll parent seviyesini min anlam seviyesine çeker. tests/sense-cards.cjs
