@@ -31,7 +31,7 @@ function adRender(){const v=$('#v');if(!v)return;const u=adUi();document.body.cl
   L.onclick=e=>{if(lp){lp=false;return}const r=e.target.closest('.ad-row');if(!r)return;const n=r.dataset.d;if(e.target.closest('.ad-chev:not(.none)')){const o=adLS.get('open',{});o[n]=!o[n];adLS.set('open',o);adRender();return}adLS.set('last',n);startRev(encodeURIComponent(adKey(n)))}}
  const q=document.getElementById('adq');if(q){q.focus();q.oninput=()=>{adQ=q.value;const p=q.selectionStart;adRender();const n=document.getElementById('adq');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(_){}}}}}
 function adFreq(){if(typeof fqLoad!=='function')return;const need=adLangs().filter(l=>!fqReady(l));need.forEach(l=>fqLoad(l).then(()=>{if(typeof tab!=='undefined'&&tab==='rev'&&!rv&&window._adIn){DV++;adRender()}}))}
-function revScreen(){if(typeof rv!=='undefined'&&rv&&rv.undo)window._adUndo=rv.undo;rv=null;adDrawerOn=false;adRender();adFreq()}
+function revScreen(){try{senseSync()}catch(e){}if(typeof rv!=='undefined'&&rv&&rv.undo)window._adUndo=rv.undo;rv=null;adDrawerOn=false;adRender();adFreq()}
 function adDrawer(on){adDrawerOn=on;const r=document.getElementById('adroot');if(r)r.classList.toggle('open',on)}
 function adSearch(){adFiltering=!adFiltering;if(!adFiltering)adQ=null;adRender()}
 function adGo(t){adDrawerOn=false;document.body.classList.remove('adfull');tab=t;draw()}
