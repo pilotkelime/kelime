@@ -3108,3 +3108,12 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 /* v458 bağımsız boyutlar: kelime listesi (--list-size) ve kelime altı anlam (--gl-scale, kelimenin yüzdesi) */
 :is(#txt,#vls,#vpage,#vsent) .w.hasgl::after{font-size:calc(var(--gl-scale,.4)*1em)!important}
 .reader-prefs .rp-reset{margin:2px 0 8px;border:0;background:none;color:var(--ac,#1e6bff);font-weight:700;font-size:13px;padding:6px 2px;min-height:36px;cursor:pointer}
+
+/* v459 Yazı tipi | Okuma yan yana; seçilen altta açılır */
+.reader-prefs .rp-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.reader-prefs .rp-seg button{min-height:60px;border-radius:16px;border:1.5px solid var(--lx-hairline,rgba(127,127,127,.28));background:var(--lx-card,rgba(127,127,127,.06));color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 8px;cursor:pointer}
+.reader-prefs .rp-seg button span{font-weight:800;font-size:16px}
+.reader-prefs .rp-seg button small{font-size:12px;opacity:.65;font-weight:600}
+.reader-prefs .rp-seg button.on{border-color:var(--ac,#1e6bff);background:color-mix(in srgb,var(--ac,#1e6bff) 14%,var(--card,#fff))}
+.reader-prefs .rp-seg+.rp-acc-body{padding:0}
+.reader-prefs .rp-reset[hidden]{display:none}
