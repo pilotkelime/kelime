@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v482: ankiplus.js (yeni): Kart bilgisi, Vadeyi ayarla (revDueSheet), Unut, Sil, Beyaz tahta, klavye kısayolları, kardeş anlam kartı gömme (conf.buryRel, varsayılan açık), Özel çalışma (limit artır/ileri tekrar/unutulanlar: D.day.xn/xr/ah/fg), deste yeniden adlandır/sil, Bul ve değiştir. anki.js: newQuota/revDone/revDue. tests/ankiplus.cjs
 - v481: Günlük tekrar sınırı 200 (tek seferlik geçiş conf.rv200, preset de 200). tests/day-reset.cjs
 - v480: Günlük tekrar sınırı dil başına ayrı (D.day.rl, revDone); sayaç bir dilde azalınca diğeri etkilenmez, geri al düzeltir. tests/rev-quota-lang.cjs
 - v478: Anlam kartı örnek cümlesi: cümle sayısı anlam sayısından az/eşitse sırayla eşlenir (eskiden tam eşleşme şartı vardı); Deste ayarları > c15 'örnek cümle arka yüzde' (conf.senseSentBack, BUILTIN_B). tests/sense-cards-anki.cjs

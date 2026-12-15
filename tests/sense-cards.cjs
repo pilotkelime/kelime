@@ -5,7 +5,7 @@ const r=await p.evaluate(()=>{D.lang='en';D.words={};const now=Date.now();
  D.words['en:bank']={w:'bank',l:'en',s:1,lv:3,tr:'banka / kıyı / bankaya yatırmak',en:'bank / shore / deposit',ex:'I go to the <b>bank</b>.',deck:'D',addAt:now,imgs:['i1.jpg','i2.jpg','i3.jpg'],img:'i1.jpg',aiSenses:[{ex:'I go to the <b>bank</b>.'},{ex:'The river <b>bank</b>.'},{ex:'I <b>bank</b> money.'}],sc:{t:2,ivl:10,due:now-1000,fac:2500,reps:3,lapses:0}};
  D.words['en:cat']={w:'cat',l:'en',s:1,lv:1,tr:'kedi',en:'cat',ex:'A cat.',deck:'D',addAt:now,sc:{t:0}};
  const out={};conf().senseCards=false;DV++;out.off=cards('@L:en').map(x=>x[0]).sort();
- conf().senseCards=true;out.n=senseSync();DV++;out.on=cards('@L:en').map(x=>x[0]).sort();
+ conf().senseCards=true;conf().buryRel=false;out.n=senseSync();DV++;out.on=cards('@L:en').map(x=>x[0]).sort();
  const c2=D.words['en:bank#2'];out.c2={tr:c2.tr,ex:c2.ex,imgs:c2.imgs,lv:c2.lv,sn:c2.sn};
  rv={deck:'@L:en',k:'en:bank#2',ans:true,shown:now,undo:null};answer(5);out.after={c2s:c2.s,c2susp:!!c2.susp,p:D.words['en:bank'].s,p2:D.words['en:bank#1'].s};DV++;out.left=cards('@L:en').map(x=>x[0]).sort();
  return out});
