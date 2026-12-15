@@ -12,3 +12,9 @@ assert.equal(r['II.'][1],'II');assert.equal(r['I'][1],'I');assert.equal(r['Part 
 assert.equal(r['So I think I know.'][1],'');assert.equal(r['MIX it up'][1],'');
 assert.ok(!r.blue.split('|').includes('I'),'listede Roma I yok: '+r.blue);
 await b.close();console.log('OK roman')})().catch(e=>{console.error(e);process.exit(1)});
+// Özel ad: önerilen (pembe) → "Yok say" ile onaylanınca pembe kalkar
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const p=await (await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'})).newPage();await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(1000);
+const r=await p.evaluate(()=>{const h=()=>{const d=document.createElement('div');d.innerHTML=tokHtml('Mrs. Rachel Lynde is here','en');return[...d.querySelectorAll('.w')].filter(x=>/Rachel|Lynde/.test(x.textContent)).map(x=>x.className)};const a=h();D.words['en:rachel']={w:'rachel',s:3};const c=h();return{a,c}});
+assert.ok(r.a.every(x=>x.includes('sa')),'önce pembe '+r.a);assert.ok(r.c[0]&&!r.c[0].includes('sa')&&r.c[0].includes('s3'),'Rachel onaylanınca pembe değil '+r.c);assert.ok(r.c[1].includes('sa'),'Lynde hâlâ önerilen');
+await b.close();console.log('OK pn-confirm')})().catch(e=>{console.error(e);process.exit(1)});
