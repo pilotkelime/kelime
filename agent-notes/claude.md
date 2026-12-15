@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v441: Video cümle modu: mavi + artık kelimeyi doğrudan ekler (vlAddWord: s=1/lv1, gösterilen kısa anlam + örnek cümle, prep=1 → 'Claude ile hazırla' listesi, Geri al çubuğu); kelime adına dokunmak sözlüğü açar. tests/vl-add-word.cjs
 - v440: Simetri: 'Kaldığın yerden devam et' kartı ve ders/kurs satırlarında (.hcont, .lrow2) sol görsel kartın tüm yüksekliğini dolduruyor (align-items:stretch), metin dikey ortalı, kurs adı 1 satır/başlık 3 satır sınırlı. tests/card-symmetry.cjs
 - v439: Cümle modları (video + okuma): sol zaman/sayaç, sağ çeviri-Tekrar-sözlük düğmeleri aynı satırda (.vl-sentence-head > .vsb). Sözlük hapı (Kapalı/Sarı/Mavi/Mavi+Sarı) her durumda okunur: açık zemin + koyu yazı, durum rengi çerçeve. #v .vsb button.on beyaz yazı kuralı ezildi. tests/sentence-head.cjs
 - v438: v437 regresyonu: pur/ign satırlarının display:flex!important kuralı filtre gizlemesini eziyordu; [hidden] istisnası eklendi.
