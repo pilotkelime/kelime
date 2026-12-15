@@ -10,7 +10,7 @@ vm.runInContext('toggleStudyAutoSound(true)',ctx);assert.equal(c.autoSound,true)
 vm.runInContext('toggleStudyAutoSound(false)',ctx);assert.equal(c.autoSound,false);
 assert.equal(draws,2);assert.equal(saves,2);assert.deepEqual(ctx.q,{list:[1],i:0});
 const model={css:'',tmpls:[{qfmt:'<div class="sent">Example</div><div class="word">word</div>',afmt:'{{FrontSide}}<hr id="answer"><div class="tr">anlam</div>'}]};
-Object.assign(ctx,{fieldsOf:()=>[model,{}],tmpl:(s,f,front)=>s.replace('{{FrontSide}}',front||''),getComputedStyle:()=>({getPropertyValue:()=>'',colorScheme:'light'}),document:{documentElement:{},body:{}},cardLang:()=> 'en',imgData:async()=>''});
+Object.assign(ctx,{pairField:()=>null,normFront:(q,a)=>[q,a],fieldsOf:()=>[model,{}],tmpl:(s,f,front)=>s.replace('{{FrontSide}}',front||''),getComputedStyle:()=>({getPropertyValue:()=>'',colorScheme:'light'}),document:{documentElement:{},body:{}},cardLang:()=> 'en',imgData:async()=>''});
 vm.runInContext(anki.slice(anki.indexOf('async function cardHtml('),anki.indexOf('addEventListener("message",e=>')),ctx);
 (async()=>{
  c.autoSound=false;let back=await vm.runInContext('cardHtml({},true,true)',ctx),front=await vm.runInContext('cardHtml({},false,true)',ctx);

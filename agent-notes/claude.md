@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v491: Tekrar kartında da resim/cümle eşleşmesi (kelime paneliyle aynı kural): anki.js pairField → ≥2 resim ve ≥2 cümle varsa (Anki notunda sayılar farklıysa; yerleşik şablonda her zaman) Resim alanına eşleşmiş blok konur, Cümle boşaltılır; fazla cümleler altta numaralı. Eşit sayıdaki Anki notları kendi şablonunda kalır. tests/card-pairs.cjs
 - v490: Kelime panelinde resim/cümle eşleşmesi: resim sayısı ≠ cümle sayısı olsa da (≥2 cümle, ≥2 resim) ilk min(resim,cümle) cümle kendi resminin altında, fazla cümleler altta numaralı listelenir (eskiden hepsi alta düşüyordu). tests/pairs-extra.cjs
 - v489: Anlam kartlarında cümle çevirisi: aiSenses artık her anlam için tr (sentence_tr) saklıyor; senseParts extr'i oradan/sentsOfW'dan/ilk anlam için w.extr'den alır; senseBackfill (conf().xtr489) eski çocuk kartları bir kez doldurur; cümleye dokununca çeviri açılır (🇹🇷 ikonu kalır). Eski AI kelimelerinde 2. anlamdan sonrası çevirisiz kalabilir. tests/sense-sent-tr.cjs
 - v488: 'Son güncellenen' artık her içerik değişikliğini görür: aiApply/aiTagsOnly/aiAddSenses/aiFillSents/Gemini resim/editör kaydı/Bul-değiştir/LingQ anlam düzenleme w.amod=Date.now() yazar (eskiden sadece Anki senkronu ve resim). Satırda ✏️ + zaman.
