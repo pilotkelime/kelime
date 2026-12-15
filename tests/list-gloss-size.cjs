@@ -1,0 +1,14 @@
+const {chromium}=require(process.env.PLAYWRIGHT_PATH);const assert=require('assert');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const p=await (await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'})).newPage();await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(900);
+await p.evaluate(async()=>{D.courses=[{id:'c',n:'K',l:'de'}];D.words={'de:darfst':{w:'darfst',s:1,lv:4,tr:'-ebilir'}};D.vtr=true;D.readerPrefs={...(D.readerPrefs||{}),gloss:'learn',size:20};D.texts=[{id:'t',l:'de',c:'c',n:'V',t:'Du darfst noch hören.',trs:{0:'Daha.'},showTr:true,si:0}];save();localStorage.setItem('lexora-gloss',JSON.stringify({'de:darfst':'-ebilir'}));setAppLang('de');cur=0;mode='sent';tab='lesson';draw();await new Promise(r=>setTimeout(r,600))});
+const m=()=>p.evaluate(()=>{const f=q=>{const e=document.querySelector(q);return e?Math.round(parseFloat(getComputedStyle(e).fontSize)*10)/10:null};const g=document.querySelector('#txt .w.hasgl');const sentence=f('#txt .w');return{list:f('.vswr b'),gl:g?Math.round(parseFloat(getComputedStyle(g,'::after').fontSize)*10)/10:null,sentence}});
+const a=await m();console.log('auto',JSON.stringify(a));assert.ok(Math.abs(a.list-19)<=.6,'otomatik liste');
+await p.evaluate(()=>{window.rpOpen='font';window.readerPrefTab='read';readerPrefsMenu()});
+const ui=await p.evaluate(()=>({ls:!!document.getElementById('rplr'),gs:!!document.getElementById('rpgr'),t:document.querySelector('#sh2 .reader-content').innerText.includes('KELİME ALTI ANLAM BOYUTU')}));assert.ok(ui.ls&&ui.gs&&ui.t,'sliderlar yok');
+await p.evaluate(()=>{readerPrefSet('listSize',28);readerPrefSet('glSize',60)});await p.waitForTimeout(300);
+await p.evaluate(()=>{document.getElementById('sh2')?.remove();sentMode(D.texts[0])});await p.waitForTimeout(400);
+const c=await m();console.log('manual',JSON.stringify(c));assert.ok(Math.abs(c.list-28)<=.6,'liste 28');assert.ok(c.gl&&a.gl&&c.gl>a.gl*1.3,'gloss büyümedi '+a.gl+' '+c.gl);
+await p.evaluate(()=>{readerPrefSet('size',30)});await p.waitForTimeout(200);const d=await m();assert.ok(Math.abs(d.list-28)<=.6,'liste metne bağlı kalmamalı');
+await p.evaluate(()=>{readerPrefSet('listSize',null);readerPrefSet('glSize',null);document.getElementById('sh2')?.remove()});const e=await m();console.log('reset',JSON.stringify(e));assert.ok(e.list>26&&e.list<29.5,'otomatik geri');
+console.log('OK list-gloss-size');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

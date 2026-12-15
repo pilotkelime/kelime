@@ -3085,9 +3085,9 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 
 /* v455 yazı boyutu ayarı çeviri satırını ve cümle modu kelime listesini de ölçekler (19px = varsayılan) */
 #vsent .str,#p #trb,#p .sent2+.str{font-size:calc(var(--reader-size,19px)*.95)!important;line-height:var(--reader-line,1.65)!important}
-#vsent .vswr b,#p .vspk .vswr b,#p .vsw .vswr b{font-size:calc(var(--reader-size,19px)*.95)!important}
-#vsent .vswr small,#p .vsw .vswr small{font-size:calc(var(--reader-size,19px)*.75)!important}
-#vsent .vswr .lvc,#p .vsw .vswr .lvc{font-size:calc(var(--reader-size,19px)*1.15)}
+#vsent .vswr b,#p .vspk .vswr b,#p .vsw .vswr b{font-size:var(--list-size,calc(var(--reader-size,19px)*.95))!important}
+#vsent .vswr small,#p .vsw .vswr small{font-size:calc(var(--list-size,calc(var(--reader-size,19px)*.95))*.78)!important}
+#vsent .vswr .lvc,#p .vsw .vswr .lvc{font-size:calc(var(--list-size,calc(var(--reader-size,19px)*.95))*1.2)}
 
 /* v456 okuma ayarları: Yazı tipi Okuma sekmesinin en üstünde; "Ders ayarları" sekmesi (ders işlemleri burada) */
 .reader-prefs .rp-font{padding-bottom:12px;margin-bottom:10px;border-bottom:1px solid var(--lx-hairline,rgba(127,127,127,.28))}
@@ -3104,3 +3104,7 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 .reader-prefs .rp-acc[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
 .reader-prefs .rp-acc[open]>summary{border-bottom:1px solid var(--lx-hairline,rgba(127,127,127,.28))}
 .reader-prefs .rp-acc-body{padding:6px 14px 14px}
+
+/* v458 bağımsız boyutlar: kelime listesi (--list-size) ve kelime altı anlam (--gl-scale, kelimenin yüzdesi) */
+:is(#txt,#vls,#vpage,#vsent) .w.hasgl::after{font-size:calc(var(--gl-scale,.4)*1em)!important}
+.reader-prefs .rp-reset{margin:2px 0 8px;border:0;background:none;color:var(--ac,#1e6bff);font-weight:700;font-size:13px;padding:6px 2px;min-height:36px;cursor:pointer}
