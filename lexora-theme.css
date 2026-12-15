@@ -3072,3 +3072,13 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 .vl-youtube-mini{width:44px;min-width:44px;height:44px;padding:0;border-radius:13px;background:#fff;border:1.5px solid #e3d9cf;color:inherit;display:grid;place-items:center;cursor:pointer}
 .vl-youtube-mini svg{width:28px;height:20px}
 :root[data-theme=dark] .vl-youtube-mini{background:#2a2a2e;border-color:#555}
+
+/* v454 seviye seçici paneli */
+.msh.lvpick{padding:16px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.msh.lvpick header{display:flex;flex-direction:column;gap:2px}.msh.lvpick header b{font-size:20px}.msh.lvpick header small{opacity:.7}
+.msh.lvpick .lvp-row{display:flex;gap:10px;justify-content:space-between}
+.msh.lvpick .lvp-row button{flex:1;min-width:0;height:56px;border-radius:16px;font-size:22px;font-weight:800;border:2px solid transparent}
+.msh.lvpick .lvp-row .lvc.cur{border-color:var(--fg)}
+.msh.lvpick .lvp-row .lvp-ok{background:#d9f2e3;color:#1b6b3a;border:0}
+.msh.lvpick .lvp-act{display:flex;gap:10px}
+.msh.lvpick .lvp-act button{flex:1;height:48px;border-radius:14px;border:1px solid var(--lx-hairline,#8884);background:var(--card);color:var(--fg);font-weight:700}
