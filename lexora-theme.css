@@ -3088,3 +3088,9 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 #vsent .vswr b,#p .vspk .vswr b,#p .vsw .vswr b{font-size:calc(var(--reader-size,19px)*.95)!important}
 #vsent .vswr small,#p .vsw .vswr small{font-size:calc(var(--reader-size,19px)*.75)!important}
 #vsent .vswr .lvc,#p .vsw .vswr .lvc{font-size:calc(var(--reader-size,19px)*1.15)}
+
+/* v456 okuma ayarları: Yazı tipi Okuma sekmesinin en üstünde; "Ders ayarları" sekmesi (ders işlemleri burada) */
+.reader-prefs .rp-font{padding-bottom:12px;margin-bottom:10px;border-bottom:1px solid var(--lx-hairline,rgba(127,127,127,.28))}
+.reader-prefs .rp-lesson-acts{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.reader-prefs .rp-lesson-acts button{min-height:50px;border-radius:15px;text-align:left;padding:0 16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.reader-tabs button{font-size:14px;padding-left:4px;padding-right:4px}
