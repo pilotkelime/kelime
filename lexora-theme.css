@@ -3207,3 +3207,7 @@ body.adfull main{padding-top:0!important;padding-bottom:0!important}
 
 /* v469 AnkiDroid tekrar: sayaçlar daha küçük */
 .rtop-anki .rcounts{font-size:16px!important;gap:12px!important}
+
+/* v471 anlam kartı rozeti */
+.rev .rsense{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin:0 12px 6px;min-height:44px;padding:6px 14px;border:0;border-radius:22px;background:color-mix(in srgb,var(--ac,#0f8a6b) 12%,transparent);color:var(--ac,#0f8a6b);font-weight:700;font-size:15px}
+.rev .rsense span{font-size:20px;line-height:1}
