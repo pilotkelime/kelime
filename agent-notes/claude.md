@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v470: 'Anlam başına kart' (Deste ayarları > c14, conf.senseCards, varsayılan kapalı): çok anlamlı kelime (aiSenses + ' / ' ayrılmış tr/en + imgs[i]) çocuk kayıtlara `key#n` (of=parent, sn=n) bölünür, ilerleme kopyalanır; Biliyorum yalnız o anlamı bitirir; senseRoll parent seviyesini min anlam seviyesine çeker. tests/sense-cards.cjs
 - v469: Anki tekrarında kart resimleri dokununca küçülmez (iframe fit() kapalı, NOFIT); üst sayaçlar 22->16px; vadesi gelen tekrar kartları kullanım sıklığına göre (conf.revFreq=false ile eski rastgele). tests/rev-freq-nofit.cjs
 - v468: Anki modunda kart kendiliğinden bitmez/askıya alınmaz: seviye 1-4 arası Anki mekanizmasıyla döner; sadece Biliyorum askıya alır. Sülük kart artık yalnızca etiketlenir (otomatik askıya alma kapatıldı). tests/no-auto-finish.cjs
 - v467: Tekrar girişi kartları simetrik: aynı kalıp (ikon+başlık, açıklama, 4'lü istatistik kutuları: Yeni/Öğrenme/Tekrar/Toplam ve Seviye 1-4), eşit genişlik/yükseklik (.rc-grid). tests/rev-chooser.cjs simetri denetimi
