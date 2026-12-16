@@ -87,7 +87,7 @@ function setLevel(w,lvl){if(lvl>=5){w.s=2;return}w.s=1;const s=sc(w),now=Date.no
 function dkParse(deck){if(deck&&deck.startsWith('@L:')){const [lg,dn]=deck.slice(3).split('|');return{lg,dn:dn||''}}return{lg:'',dn:deck||''}}
 function dkLabel(d){const x=dkParse(d);if(x.lg&&!x.dn)return x.lg==='all'?'📚 Tüm kelimeler':(FLAG[x.lg]||'')+' '+(LNAME[x.lg]||x.lg);return(x.dn||d).split('::').pop()}
 function cards(deck,incl){return memo('cards|'+deck+'|'+(incl?1:0)+'|'+dayStart(),()=>cardsRaw(deck,incl)).slice()}
-function cardsRaw(deck,incl){const bd=dayStart(),x=dkParse(deck),dn=x.dn,lg=x.lg&&x.lg!=='all'?x.lg+':':'';const sn=conf().senseCards;return Object.entries(D.words).filter(([k,w])=>w.s==1&&(sn?(!w.of||w.sn)&&!w.spl:!w.of)&&(incl||(!w.susp&&w.bury!==bd))&&(!lg||k.startsWith(lg))&&(!dn||(w.deck||'Kendi kelimelerim')===dn||(w.deck||'').startsWith(dn+'::'))).map(([k,w])=>[k,w,sc(w)])}
+function cardsRaw(deck,incl){const bd=dayStart(),x=dkParse(deck),dn=x.dn,lg=x.lg&&x.lg!=='all'?x.lg+':':'';const sn=conf().senseCards;return Object.entries(D.words).filter(([k,w])=>w.s==1&&(sn?(!w.of||w.sn)&&!w.spl:!w.of)&&(incl||(!w.susp&&w.bury!==bd))&&(!lg||k.startsWith(lg))&&(!(D.adPaused&&D.adPaused[k.split(':')[0]])||(x.lg&&x.lg!=='all'))&&(!dn||(w.deck||'Kendi kelimelerim')===dn||(w.deck||'').startsWith(dn+'::'))).map(([k,w])=>[k,w,sc(w)])}
 // v374: yeni kart kuyruğu — Anki'den gelenler kendi sırasıyla, Lexora'da eklenenler önem sırasıyla sona eklenir
 const CEFRI={A1:0,A2:1,B1:2,B2:3,C1:4,C2:5};
 function isAnkiNew(w){return!!(w.note&&w.note.cid)}

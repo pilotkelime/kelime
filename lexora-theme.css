@@ -3239,3 +3239,7 @@ body.reviewing .rev #cf{margin-top:0}
 .rv-menu button:active{background:rgba(127,127,127,.2)}.rv-menu button span:nth-child(2){flex:1}.rv-menu button:disabled{opacity:.4}
 .rv-menu .rvi{display:inline-flex;width:28px;justify-content:center;flex:none}.rv-menu .rvi-redo svg{transform:scaleX(-1)}
 .rv-menu .ad-tri{border-left-color:currentColor;margin-right:4px}.rv-menu .ad-mh{color:inherit;opacity:.7;padding:10px 18px 4px}.rv-menu .rv-sm{display:block;padding:8px 18px 12px;opacity:.65;font-size:14px;line-height:1.4}.rv-menu i{font-style:normal}
+
+/* v499 deste beklemeye alma */
+.ad-pzb{flex:none;min-width:44px;min-height:44px;margin-left:auto;border:0;background:transparent;color:inherit;font-size:20px;opacity:.7}.ad-row.pz .ad-name{opacity:.45}.ad-pzt{flex:none;font-size:15px;opacity:.6;padding-right:6px}.ad-row .ad-pzb+.ad-cnt{margin-left:0}
+.msh.ad-set{max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
