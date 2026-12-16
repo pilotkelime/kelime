@@ -3,8 +3,8 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- v511 stacked draft on v510 restore-safety (not published): staged ZIP part loading and validation in `restore-parts.js` and `backup.js`, progress/retry, append-only missing image import. Existing different-image keys are rejected to avoid destructive overwrite; old v2 backups cannot prove set identity beyond name/part/CRC. No main merge without Pilot review.
-- v510 draft (NOT published; Pilot requires review before merge): restore safety only (`backup.js`, `sync.js`, version files). Local recovery record before replacement, atomic data/sync-baseline transaction, explicit Drive resume and local/cross-tab guard. VM regression `tests/restore-safety.cjs` covers confirmation, cloud-only record survival, failed storage, competing restores, stale tabs and recovery images; phone/browser test still required. Do not merge the draft automatically; separate simultaneous card-field merge and ZIP integrity issues remain.
+- v511 approved release: resumable ZIP restore (`restore-parts.js`, `backup.js`), persistent part progress, CRC and group validation, append-only missing images; conflicting existing image bytes stop restore. No active file claim after merge. Real-device and full-size backup verification remain outstanding.
+- v510 included in the v511 approved release: prior-state recovery copy, atomic data/baseline commit, explicit Drive resume and stale-tab guard. Both suites passed; word-field merge remains a separate task.
 - v306 home and shared control redesign: `home.js`, `icons.js`,
   `lexora-theme.css`; unified icons, buttons, cards and floating navigation.
 - v291: zero-setup ElevenLabs reader audio. Lexora uses the fixed Worker without
