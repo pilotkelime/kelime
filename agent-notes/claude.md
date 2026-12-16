@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v508: word sheet sense-level pills / Anlam ekle now call bgRefresh() so the sentence/video word list underneath updates immediately (sheet stays open).
 - v507: new manual sense clears sgk/altk so the word re-enters Eksik özeti ('Anlamdan az cümlesi/İngilizcesi olan'); sentence-gap prompt also asks `en` per missing sense and aiFillSents appends it to w.en/note İngilizce.
 - v506: senseOfCtx weighs visible meanings over hidden synonyms (new sense 'vaat etti' now wins over old hidden alt); adding a visible meaning removes the same word from w.alt; senseHtml shows English per sense when one sense has none (3rd blank instead of joined line under last).
 - v505: Anlam ekle chips multi-select (tap adds/removes word, joined with space) so two-word equivalents like 'vaat etti' can be picked.
