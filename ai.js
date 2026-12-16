@@ -123,7 +123,7 @@ async function aiBulk(keys,withImg){const m=$('#bm2');let ok=0,bad=0;for(let i=0
  toast(`✨ ${ok} kart dolduruldu${bad?', '+bad+' hata':''}`);draw()}
 // Ayarlar ekranı
 function settingsScreen(v){const c=aiCfg(),pv=aiProv();v.innerHTML=`<div class="phead"><button onclick="go('lib')" title="Geri" aria-label="Geri">←</button><b>Ayarlar</b></div>
-<div class="lx-setcard"><button type="button" class="lx-crow lx-setrow" onclick="syncGo()"><span class="lx-crow-ico">${lxIcon('cloud')}</span><span class="lx-crow-tx"><b>☁️ Şimdi yedekle</b><small>Drive'a yedekle; telefon ve bilgisayar arasında eşitle</small></span>${lxIcon('chevron','lx-crow-go')}</button></div>
+<div class="lx-setcard"><button type="button" class="lx-crow lx-setrow" onclick="go('bak')"><span class="lx-crow-ico">${lxIcon('cloud')}</span><span class="lx-crow-tx"><b>Veri Merkezi</b><small>Drive, içe / dışa aktar, yedek ve geri yükle</small></span>${lxIcon('chevron','lx-crow-go')}</button></div>
 <h4 class="lx-sgroup">Genel</h4><div class="lx-setcard">
  <div class="lx-crow lx-setrow lx-language-row"><span class="lx-crow-ico">${lxIcon('globe')}</span><span class="lx-crow-tx"><b>Öğrenilen dil</b><small>Kütüphane, sözlük ve tekrar bu dile göre çalışır.</small></span><span class="lx-mini-seg">${['en','de','ru'].map(x=>`<button type="button" class="${lang()===x?'on':''}" onclick="setAppLang('${x}')">${x.toUpperCase()}</button>`).join('')}</span></div>
  <button type="button" class="lx-crow lx-setrow" onclick="openThemeSheet()"><span class="lx-crow-ico">${lxIcon('palette')}</span><span class="lx-crow-tx"><b>Tema ve renk</b><small>Açık, koyu, Gece, Kâğıt, Orman ve vurgu rengi</small></span>${lxIcon('chevron','lx-crow-go')}</button>
@@ -135,10 +135,8 @@ function settingsScreen(v){const c=aiCfg(),pv=aiProv();v.innerHTML=`<div class="
  <button type="button" class="lx-crow lx-setrow" onclick="tab='browse';draw()"><span class="lx-crow-ico">${lxIcon('table')}</span><span class="lx-crow-tx"><b>Kart tarayıcısı</b><small>Kartları ara, düzenle, askıya al</small></span>${lxIcon('chevron','lx-crow-go')}</button>
  <button type="button" class="lx-crow lx-setrow" onclick="tab='astats';draw()"><span class="lx-crow-ico">${lxIcon('clock')}</span><span class="lx-crow-tx"><b>Anki istatistikleri</b><small>Tekrar geçmişi, doğruluk, yoğunluk</small></span>${lxIcon('chevron','lx-crow-go')}</button>
 </div>
-<h4 class="lx-sgroup">Veri</h4><div class="lx-setcard">
+<h4 class="lx-sgroup">Ders bakımı</h4><div class="lx-setcard">
  <button type="button" class="lx-crow lx-setrow" onclick="backfillCovers(true)"><span class="lx-crow-ico">${lxIcon('image')}</span><span class="lx-crow-tx"><b>Eksik ders kapaklarını tamamla</b><small>Kapağı olmayan derslere konuya uygun sayfa resmi arar</small></span>${lxIcon('chevron','lx-crow-go')}</button>
- <button type="button" class="lx-crow lx-setrow" onclick="go('bak')"><span class="lx-crow-ico">${lxIcon('cloud')}</span><span class="lx-crow-tx"><b>Yedekleme ve eşitleme</b><small>Yedek indir, geri yükle, Drive ile eşitle</small></span>${lxIcon('chevron','lx-crow-go')}</button>
- <button type="button" class="lx-crow lx-setrow" onclick="tab='export';draw()"><span class="lx-crow-ico">${lxIcon('download')}</span><span class="lx-crow-tx"><b>Dışa aktar (.apkg) · Anki ile eşitle</b><small>Kartları .apkg olarak indir/paylaş; Gemini resmi olmayanları ayrı al</small></span>${lxIcon('chevron','lx-crow-go')}</button>
 </div>
 <h4 class="lx-sgroup">Yapay zekâ</h4>
 <div class="box lx-settings-panel"><label class="auto"><input type="checkbox" ${D.showAI?'checked':''} onchange="D.showAI=this.checked;save()"> Kelime penceresinde Claude/Gemini ile hazırla düğmesini göster</label><label class="auto"><input type="checkbox" ${D.showGemImg?'checked':''} onchange="D.showGemImg=this.checked;save()"> Kelime penceresinde "Gemini resim" düğmesini de göster (yavaş ve API kotası harcar)</label></div>
