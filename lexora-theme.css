@@ -3246,3 +3246,4 @@ body.reviewing .rev #cf{margin-top:0}
 
 /* v501 anlam ekle */
 .addmb{margin:8px 0;padding:10px;border:1px solid var(--bd,#2a4a5a);border-radius:14px;display:grid;gap:8px}.addmb input,.addmb select{width:100%;box-sizing:border-box;min-height:44px;font:inherit}.addmc{display:flex;flex-wrap:wrap;gap:6px}.addmc button{min-height:44px;padding:0 12px;border-radius:22px;border:1px solid var(--bd,#2a4a5a);background:transparent;color:inherit;font:inherit}.addmr{display:flex;gap:8px}.addmr button{flex:1;min-height:44px;border-radius:12px;font:inherit;font-weight:700}
+.addmc button.on{background:var(--ac,#2a6f8f);color:#fff;border-color:transparent}

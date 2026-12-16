@@ -8,13 +8,13 @@ const r=await p.evaluate(async()=>{D.lang='en';conf().senseCards=true;D.models={
  const o={btn:!!document.getElementById('addm')};
  window._sn={...(window._sn||{}),k:'en:well',ok:'en:well',ctxI:null,ctxTr:'Kesinlikle bugün değil. Ama pekâlâ olabilir.'};
  if(!document.getElementById('ankim')){const a=document.createElement('div');a.id='ankim';document.body.append(a)}
- addMeanOpen();o.chips=[...document.querySelectorAll('.addmc button')].map(x=>x.innerText);
+ addMeanOpen();o.chips=[...document.querySelectorAll('.addmc button')].map(x=>x.innerText);{const cs=[...document.querySelectorAll('.addmc button')];cs[0].click();cs[1].click();o.multi=document.getElementById('addmi').value;cs[0].click();o.multi2=document.getElementById('addmi').value;cs[1].click();}
  document.getElementById('addmi').value='pekâlâ';document.getElementById('addms').value='1';addMeanDo('merge');
  o.tr1=D.words['en:well'].tr;o.note1=D.words['en:well'].note.f[3];
  if(!document.getElementById('addmb'))addMeanOpen();document.getElementById('addmi').value='iyi';addMeanDo('merge');o.dupToast=D.words['en:well'].tr;
  if(!document.getElementById('addmb'))addMeanOpen();document.getElementById('addmi').value='sağlıklı';addMeanDo('new');o.tr2=D.words['en:well'].tr;o.sl=D.words['en:well'].sl;o.child=Object.keys(D.words).filter(k=>k.startsWith('en:well#')).sort();return o});
 console.log(JSON.stringify(r));
-assert.ok(r.btn,'Anlam ekle düğmesi kelime penceresinde');assert.ok(r.chips.includes('pekâlâ'),'çeviriden öneri');
+assert.ok(r.btn,'Anlam ekle düğmesi kelime penceresinde');assert.ok(r.chips.includes('pekâlâ'),'çeviriden öneri');assert.strictEqual(r.multi,r.chips[0]+' '+r.chips[1],'iki chip birlikte');assert.strictEqual(r.multi2,r.chips[1],'chip tekrar dokununca çıkar');
 assert.equal(r.tr1,'kuyu / iyi, güzel, pekâlâ');assert.ok(/pekâlâ/.test(r.note1));assert.equal(r.dupToast,r.tr1,'tekrar eklenmemeli');
 assert.equal(r.tr2,'kuyu / iyi, güzel, pekâlâ / sağlıklı');assert.equal(r.sl[2],1);
 assert.deepEqual(errs,[]);console.log('OK add-meaning');await b.close()})().catch(e=>{console.error(e.message);process.exit(1)})
