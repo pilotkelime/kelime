@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v509: sentence/video word-row level circle now shows the level of the sense used in THIS sentence (ctxLv) instead of the word's min level, so changing a sense level in the word sheet shows at once; sheet close() bumps DV.
 - v508: word sheet sense-level pills / Anlam ekle now call bgRefresh() so the sentence/video word list underneath updates immediately (sheet stays open).
 - v507: new manual sense clears sgk/altk so the word re-enters Eksik özeti ('Anlamdan az cümlesi/İngilizcesi olan'); sentence-gap prompt also asks `en` per missing sense and aiFillSents appends it to w.en/note İngilizce.
 - v506: senseOfCtx weighs visible meanings over hidden synonyms (new sense 'vaat etti' now wins over old hidden alt); adding a visible meaning removes the same word from w.alt; senseHtml shows English per sense when one sense has none (3rd blank instead of joined line under last).
