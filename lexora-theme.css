@@ -2879,7 +2879,7 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 :root[data-skin="mint"]{color-scheme:light;--bg:#e5efe8;--fg:#18372e;--card:#f6fbf7;--line:#c7dfd0;--ac:#1f7a6d;--ac-hover:#18635a;--ac2:#b8860b;--ink:#18372e;--muted:#4e7060;--soft:#d8e8de;--shadow:0 10px 28px rgba(20,60,40,.08);--lx-hero-bg:linear-gradient(155deg,#d6e8dc 0%,#eef7f0 52%,#cfe3d6 100%);--lx-hero-border:#bcd6c5;--lx-streak-bg:linear-gradient(90deg,#dcebe1 0%,#f6fbf7 100%);--lx-streak-border:#c1dac9;--lx-ring-track:#c7dfd0;--on-ac:#ffffff}
 :root[data-skin="ocean"]{color-scheme:dark;--bg:#0b2035;--fg:#edf6ff;--card:#13314f;--line:#294763;--ac:#58d2ce;--ac-hover:#7be0dc;--ac2:#f2c14e;--ink:#edf6ff;--muted:#b0c6dd;--soft:#1b3a56;--shadow:0 12px 30px rgba(0,0,0,.4);--lx-hero-bg:linear-gradient(155deg,#0f2b47 0%,#163a5c 55%,#0a1c30 100%);--lx-hero-border:#2a4a68;--lx-streak-bg:linear-gradient(90deg,#16324f 0%,#13314f 100%);--lx-streak-border:#2f506f;--lx-ring-track:#294763;--on-ac:#04202a}
 .rp-sep{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:12px;margin:14px 4px 6px;font-weight:700;font-size:15px}
-.rp-sep input{width:24px!important;height:24px!important;min-width:24px;margin:0;flex:none;accent-color:var(--ac)}
+.rp-sep input{width:24px;height:24px;min-width:24px;margin:0;flex:none;accent-color:var(--ac)}
 
 /* v406: Sözlük araç çubuğu, sıralama menüsü ve filtre sayfası */
 .dtool{display:flex;align-items:center;gap:10px;margin:6px 0 4px}
@@ -3247,3 +3247,103 @@ body.reviewing .rev #cf{margin-top:0}
 /* v501 anlam ekle */
 .addmb{margin:8px 0;padding:10px;border:1px solid var(--bd,#2a4a5a);border-radius:14px;display:grid;gap:8px}.addmb input,.addmb select{width:100%;box-sizing:border-box;min-height:44px;font:inherit}.addmc{display:flex;flex-wrap:wrap;gap:6px}.addmc button{min-height:44px;padding:0 12px;border-radius:22px;border:1px solid var(--bd,#2a4a5a);background:transparent;color:inherit;font:inherit}.addmr{display:flex;gap:8px}.addmr button{flex:1;min-height:44px;border-radius:12px;font:inherit;font-weight:700}
 .addmc button.on{background:var(--ac,#2a6f8f);color:#fff;border-color:transparent}
+
+/* v518: shared settings controls, limited to settings and reader preference sheets.
+   Reuse live theme colors; no added assets, listeners, animations or storage. */
+:is(#v .lx-setcard,#v .lx-settings-panel,#sh2 .reader-prefs,#lxThemeSheet .lx-tpanel){
+  --lx-control-height:48px;
+  --lx-control-radius:12px;
+  --lx-control-gap:8px;
+  --lx-control-bg:var(--card);
+  --lx-control-selected:color-mix(in srgb,var(--ac) 12%,var(--card));
+  --lx-control-border:var(--line);
+  --lx-control-type:14px;
+}
+/* The same shell for one-of-many controls, including previews. */
+:is(#v .lx-setcard .lx-mini-seg,#v .lx-settings-panel .lx-settings-choices,
+    #sh2 .reader-prefs .reader-tabs,#sh2 .reader-prefs .rp-seg,
+    #sh2 .reader-prefs .reader-fonts,#sh2 .reader-prefs .reader-swatches,
+    #sh2 .reader-prefs .reader-accents,#sh2 .reader-prefs .rp-acc-body>.row,
+    #sh2 .reader-prefs .vl-menu-group>.row,#lxThemeSheet .lx-tgrid,#lxThemeSheet .lx-tacc) > button{
+  box-sizing:border-box;min-width:0;min-height:var(--lx-control-height);margin:0;
+  border:1px solid var(--lx-control-border);border-radius:var(--lx-control-radius);
+  background:var(--lx-control-bg);color:var(--fg);box-shadow:none;
+  font-size:var(--lx-control-type);font-weight:650;line-height:1.25;
+  white-space:normal;overflow-wrap:anywhere;transition:none;transform:none;
+}
+:is(#v .lx-setcard .lx-mini-seg,#v .lx-settings-panel .lx-settings-choices,
+    #sh2 .reader-prefs .reader-tabs,#sh2 .reader-prefs .rp-seg,
+    #sh2 .reader-prefs .reader-fonts,#sh2 .reader-prefs .reader-swatches,
+    #sh2 .reader-prefs .reader-accents,#sh2 .reader-prefs .rp-acc-body>.row,
+    #sh2 .reader-prefs .vl-menu-group>.row,#lxThemeSheet .lx-tgrid,#lxThemeSheet .lx-tacc) > button:is(.on,[aria-pressed="true"],[aria-selected="true"]){
+  background:var(--lx-control-selected);border-color:var(--ac);color:var(--fg);
+  box-shadow:inset 0 0 0 1px var(--ac);font-weight:750;
+}
+#v .lx-setcard .lx-mini-seg{padding:0;gap:4px;border:0;background:none}
+#v .lx-setcard .lx-mini-seg button{width:44px;min-width:44px;padding:4px 2px;font-size:13px}
+#v .lx-setcard .lx-setrow{gap:8px}
+#v .lx-setcard .lx-crow-tx{min-width:0;overflow-wrap:anywhere}
+#v .lx-setcard .lx-num{min-width:64px;max-width:84px;min-height:var(--lx-control-height);border-radius:var(--lx-control-radius)}
+#v .lx-settings-panel .lx-settings-choices{gap:var(--lx-control-gap)}
+#sh2 .reader-prefs .reader-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:0;border:0;background:none}
+#sh2 .reader-prefs .reader-tabs button{padding:6px 3px;font-size:13px}
+#sh2 .reader-prefs .rp-seg{gap:var(--lx-control-gap)}
+#sh2 .reader-prefs .rp-seg button{min-height:60px}
+#sh2 .reader-prefs .reader-fonts,#sh2 .reader-prefs .reader-swatches{gap:var(--lx-control-gap);grid-template-columns:repeat(3,minmax(0,1fr))}
+#sh2 .reader-prefs .reader-fonts button,#sh2 .reader-prefs .reader-swatches button{min-height:84px;position:relative;padding:10px 7px}
+#sh2 .reader-prefs .reader-fonts button small,#sh2 .reader-prefs .reader-swatches button span{font-size:12px;white-space:normal;overflow-wrap:anywhere}
+#sh2 .reader-prefs .reader-fonts button.on::after,
+#sh2 .reader-prefs .reader-swatches button.on::after{
+  content:"✓";position:absolute;right:6px;top:4px;color:var(--ac);font:750 13px/1.2 system-ui;
+}
+#sh2 .reader-prefs .reader-accents{gap:4px;grid-template-columns:repeat(6,minmax(0,1fr))}
+#sh2 .reader-prefs .reader-accents button{min-height:60px;font-size:11px;padding:6px 2px}
+#sh2 .reader-prefs .reader-accents button i{width:24px;height:24px}
+#sh2 .reader-prefs .rp-acc-body>.row,#sh2 .reader-prefs .vl-menu-group>.row{gap:var(--lx-control-gap);flex-wrap:wrap}
+#sh2 .reader-prefs .rp-acc-body>.row>button,#sh2 .reader-prefs .vl-menu-group>.row>button{flex:1 1 84px;padding:7px 8px}
+/* Action buttons retain their existing action colors and behavior. */
+#v .lx-settings-panel :is(.row button,.sorow button,select,input[type="number"]){min-height:var(--lx-control-height);border-radius:var(--lx-control-radius)}
+#v .lx-settings-panel .row{gap:var(--lx-control-gap)}
+#v .lx-settings-panel .row button{min-width:0;overflow-wrap:anywhere}
+#v .lx-settings-panel>summary{min-height:44px;align-content:center}
+#sh2 .reader-prefs :is(.reader-translate button,.reader-voice-row button,.reader-lock button,.rp-lesson-acts button,.reader-content>.row>button,.reader-prefs-foot button,.vl-menu-group>button,select){
+  min-height:var(--lx-control-height);border-radius:var(--lx-control-radius);font-size:var(--lx-control-type);white-space:normal;overflow-wrap:anywhere;
+}
+#sh2 .reader-prefs .reader-prefs-head>button,#lxThemeSheet .lx-thead .lx-tclose{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:var(--lx-control-radius)}
+#sh2 .reader-prefs .rpsize button{width:48px;height:48px;flex-basis:48px;border-radius:var(--lx-control-radius)}
+#sh2 .reader-prefs .rpsize input[type="range"]{min-height:44px;accent-color:var(--ac)}
+#sh2 .reader-prefs .rp-reset{min-height:44px}
+#lxThemeSheet .lx-tgrid,#lxThemeSheet .lx-tacc{gap:var(--lx-control-gap)}
+#lxThemeSheet .lx-topt,#lxThemeSheet .lx-aopt{min-height:var(--lx-control-height);overflow-wrap:anywhere}
+/* Boolean controls remain native checkboxes with their existing checked/change
+   semantics, but look like a consistent switch. Multi-choice checkboxes outside
+   these preference panels are not affected. */
+:is(#v .lx-settings-panel label.auto,#sh2 .reader-prefs label.auto,#sh2 .reader-prefs .rp-sep){
+  display:flex;align-items:center;gap:12px;min-height:48px;white-space:normal;
+}
+:is(#v .lx-setcard .lx-setswitch,#v .lx-settings-panel label.auto,#sh2 .reader-prefs label.auto,
+    #sh2 .reader-prefs .rp-sep,#sh2 .reader-prefs .vl-menu-toggle) input[type="checkbox"]{
+  appearance:none;-webkit-appearance:none;box-sizing:border-box;flex:0 0 44px;
+  width:44px;height:26px;min-width:44px;min-height:26px;margin:0;padding:0;border-radius:999px;
+  border:1px solid var(--line);background-color:var(--muted,#87929d);
+  background-image:radial-gradient(circle,#fff 0 9px,transparent 9.5px);
+  background-repeat:no-repeat;background-size:22px 22px;background-position:2px center;
+  cursor:pointer;box-shadow:none;transition:none;
+}
+:is(#v .lx-setcard .lx-setswitch,#v .lx-settings-panel label.auto,#sh2 .reader-prefs label.auto,
+    #sh2 .reader-prefs .rp-sep,#sh2 .reader-prefs .vl-menu-toggle) input[type="checkbox"]:checked{
+  border-color:var(--ac);background-color:var(--ac);background-position:18px center;
+}
+:is(#v .lx-setcard,#v .lx-settings-panel,#sh2 .reader-prefs,#lxThemeSheet .lx-tpanel) :is(button,input,select,summary):focus-visible{
+  outline:2px solid var(--ac);outline-offset:2px;
+}
+:is(#v .lx-setcard,#v .lx-settings-panel,#sh2 .reader-prefs,#lxThemeSheet .lx-tpanel) :is(button,input,select):disabled{
+  opacity:.5;cursor:not-allowed;
+}
+@media(max-width:380px){
+  #v .lx-setcard .lx-language-row{flex-wrap:wrap}
+  #v .lx-setcard .lx-mini-seg{margin-left:auto}
+  #sh2 .reader-prefs .reader-tabs button{font-size:12px}
+}
+
+@media(max-width:350px){#sh2 .reader-prefs .reader-accents{grid-template-columns:repeat(3,minmax(0,1fr))}}
