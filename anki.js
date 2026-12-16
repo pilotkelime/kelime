@@ -147,8 +147,30 @@ function fieldsOf(w){if(w.note&&D.models&&D.models[w.note.mid]){const m=D.models
 function tmpl(t,f,front){const val=n=>{n=n.trim();const p=n.split(':'),name=p.pop();if(name==='FrontSide')return front||'';let v=f[name]!=null?f[name]:'';if(p.includes('text'))v=v.replace(/<[^>]*>/g,'');const tt=p.find(x=>/^tts\b/.test(x));if(tt){const sp=(tt.match(/speed=([\d.]+)/)||[])[1]||'1',lg=(tt.split(/\s+/)[1]||'en_US').replace('_','-'),txt=String(v).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();return txt?`<button class="ttsb" data-lang="${lg}" data-rate="${sp}" data-t="${esc(txt)}">${lxIcon('speaker','solo')}</button>`:''}if(p.some(x=>/^(type|cloze|hint)/.test(x)))return'';return v};
  for(let i=0;i<5;i++)t=t.replace(/{{#([^}]+)}}([\s\S]*?){{\/\1}}/g,(m,n,b)=>String(val(n)).replace(/<[^>]*>/g,'').trim()||/<img/.test(val(n))?b:'').replace(/{{\^([^}]+)}}([\s\S]*?){{\/\1}}/g,(m,n,b)=>String(val(n)).trim()?'':b);
  return t.replace(/{{(?![#\/^!])([^}]+)}}/g,(m,n)=>val(n)).replace(/\[sound:([^\]]+)\]/g,(m,n)=>`<button class="snd" data-snd="${esc(n)}">${lxIcon('speaker','solo')}</button>`)}
-const dataUrls={};
-async function imgData(k){if(dataUrls[k])return dataUrls[k];const b=await getImg(k).catch(()=>null);if(!b)return'';return dataUrls[k]=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(b)})}
+// A small LRU for iframe/editor data URIs. The encoded strings cost
+// up to two bytes per character; cap both size and count.
+const dataUrls=Object.create(null),dataUrlOrder=new Map(),DATA_URL_BYTES=16*1048576,DATA_URL_COUNT=48;
+function dropImgData(k){delete dataUrls[k];dataUrlOrder.delete(k)}
+function clearImgData(){for(const k of Object.keys(dataUrls))delete dataUrls[k];dataUrlOrder.clear()}
+function cacheImgData(k,value){
+ if(!value||value.length*2>DATA_URL_BYTES)return;
+ dropImgData(k);dataUrls[k]=value;dataUrlOrder.set(k,value.length*2);
+ let size=0;for(const [key,n] of dataUrlOrder){if(!dataUrls[key])dataUrlOrder.delete(key);else size+=n}
+ while(size>DATA_URL_BYTES||dataUrlOrder.size>DATA_URL_COUNT){const key=dataUrlOrder.keys().next().value;size-=dataUrlOrder.get(key);dropImgData(key)}
+}
+async function imgData(k){
+ if(dataUrls[k]){const value=dataUrls[k];dataUrlOrder.delete(k);dataUrlOrder.set(k,value.length*2);return value}
+ for(let attempt=0;attempt<2;attempt++){
+  const token=typeof mediaReadStart==='function'?mediaReadStart(k):null;
+  try{
+   const b=await getImg(k).catch(()=>null);if(token&&!token.valid)continue;if(!b)return'';
+   const value=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result||''));r.onerror=r.onabort=()=>ok('');r.readAsDataURL(b)});
+   if(token&&!token.valid)continue;
+   cacheImgData(k,value);return value;
+  }finally{if(token)mediaReadEnd(token)}
+ }
+ return'';
+}
 const plain=t=>String(t||'').replace(/<[^>]*>/g,' ').replace(/[^\p{L}\p{N}\s'’,.;:!?()-]/gu,' ').replace(/\s+/g,' ').trim();
 // v483: kural — ön yüz: resim → resmin altında örnek cümle → kelime; arka yüz: çeviriler. Şablon farklıysa sırayı düzeltir.
 function normFront(q,a){const F=n=>`\\{\\{(?:[^}:]*:)*${n}\\}\\}`,W=n=>new RegExp(`(<(div|p|span)\\b[^>]*>\\s*${F(n)}\\s*</\\2>)`),B=n=>new RegExp(F(n));

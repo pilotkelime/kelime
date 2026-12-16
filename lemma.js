@@ -125,15 +125,20 @@ function dictCheck(){const host=dhost();if(!host)return;const m=$('#dmore'),t=$(
  while(m&&host._n<host._res.length&&m.getBoundingClientRect().top<H+700&&n++<5)dictMore();
  n=0;while(t&&host._a>0&&t.getBoundingClientRect().bottom>-700&&n++<3)dictLess()}
 // Küçük resimler: görününce yüklenir, 120 px önizleme bir kez üretilip saklanır (tam boy resim belleği şişirmez)
-const tURL={};let tq=[],tBusy=0,tio=null;
-function thumbObs(img){if(!img)return;if(tURL[img.dataset.th]){img.src=tURL[img.dataset.th];return}if(!('IntersectionObserver'in window)){thumbLoad(img);return}
- if(!tio)tio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){tio.unobserve(e.target);thumbLoad(e.target)}}),{rootMargin:'300px 0px'});tio.observe(img)}
-function thumbLoad(img){tq.push(img);thumbPump()}
-async function thumbPump(){while(tBusy<4&&tq.length){const img=tq.shift();if(!img.isConnected)continue;tBusy++;thumbURL(img.dataset.th).then(u=>{if(u)img.src=u;else img.replaceWith(Object.assign(document.createElement('span'),{className:'dimg',textContent:'📝'}))}).finally(()=>{tBusy--;thumbPump()})}}
-async function thumbURL(k){if(tURL[k])return tURL[k];try{const db=await idb();let t=await new Promise(ok=>{const r=db.transaction('i').objectStore('i').get('t:'+k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok()});
- if(!t){const b=await getImg(k);if(!b)return null;try{const bm=await createImageBitmap(b,{resizeWidth:120,resizeQuality:'medium'}),c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);bm.close&&bm.close();t=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.8))}catch(e){t=b}
-  if(t&&t!==b)db.transaction('i','readwrite').objectStore('i').put(t,'t:'+k)}
- return tURL[k]=URL.createObjectURL(t)}catch(e){return null}}
+let tq=[],tBusy=0,tio=null;const thumbObserved=new Set();
+function thumbSweep(){if(tio)for(const img of thumbObserved)if(!img.isConnected){tio.unobserve(img);thumbObserved.delete(img)}}
+function thumbObs(img){if(!img)return;watchMedia();if(!('IntersectionObserver'in window)){thumbLoad(img);return}
+ if(!tio)tio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){tio.unobserve(e.target);thumbObserved.delete(e.target);thumbLoad(e.target)}}),{rootMargin:'300px 0px'});thumbObserved.add(img);tio.observe(img)}
+function thumbLoad(img){if(!img.isConnected)return;tq.push(img);thumbPump()}
+async function thumbPump(){while(tBusy<4&&tq.length){const img=tq.shift();if(!img.isConnected)continue;tBusy++;const k=img.dataset.th;thumbBlob(k).then(b=>{if(!img.isConnected||img.dataset.th!==k)return;if(b)attachMedia(img,b);else img.replaceWith(Object.assign(document.createElement('span'),{className:'dimg',textContent:'📝'}))}).catch(()=>{}).finally(()=>{tBusy--;thumbPump()})}}
+async function thumbBlob(k){
+ try{
+  let t=await getImg('t:'+k);if(t)return t;const epoch=mediaEpoch,b=await getImg(k);if(!b)return null;let bm=null;
+  try{bm=await createImageBitmap(b,{resizeWidth:120,resizeQuality:'medium'});const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);t=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.8))||b}catch(e){t=b}finally{if(bm)bm.close?.()}
+  if(t!==b&&epoch===mediaEpoch){const db=await idb();try{await new Promise((ok,no)=>{const tx=db.transaction('i','readwrite');tx.oncomplete=ok;tx.onerror=tx.onabort=()=>no(tx.error);tx.objectStore('i').put(t,'t:'+k)})}catch(_){}finally{db.close?.()}}
+  return t;
+ }catch(e){return null}
+}
 // Kelime anahtarı normalleştirme: görünmez karakter, nbsp, HTML, baş/son noktalama, NFC, küçük harf.
 function nk(s){return String(s||'').normalize('NFC').replace(/<[^>]*>/g,'').replace(/&nbsp;/gi,' ').replace(/[­​-‏‪-‮⁠-⁤﻿]/g,'').replace(/[\s  - 　]+/g,' ').trim().replace(/^[.,;:!?"“”„«»()\[\]{}*_~\s]+|[.,;:!?"“”„«»()\[\]{}*_~\s]+$/g,'').toLowerCase()}
 const wkey=(l,w)=>l+':'+nk(w);
