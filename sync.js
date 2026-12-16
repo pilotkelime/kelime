@@ -36,7 +36,7 @@ async function token(){const c=cached();if(c)return c;if(!inter)throw new Error(
 const NEED='lexora-gneed';let lastSilent=0;
 function silentToken(){return new Promise(async(ok,no)=>{try{const cid=localStorage.getItem(CID);if(!cid)return no(new Error('cid yok'));await gsLoad();let done=false;const fin=(f,v)=>{if(done)return;done=true;clearTimeout(to);f(v)},to=setTimeout(()=>fin(no,new Error('sessiz giriş zaman aşımı')),9000);
  const cl=google.accounts.oauth2.initTokenClient({client_id:cid,scope:SCOPE,prompt:'none',callback:r=>{if(r.error)return fin(no,new Error(r.error));localStorage.setItem(TOK,JSON.stringify({tok:r.access_token,exp:Date.now()+(r.expires_in||3600)*1000}));fin(ok,r.access_token)},error_callback:e=>fin(no,new Error('sessiz giriş: '+(e&&e.type||e)))});cl.requestAccessToken({prompt:'none'})}catch(e){no(e)}})}
-async function api(url,opt,retry){if(stopReq)throw new Error('DURDURULDU');const tok=await token();let r;for(let a=0;;a++){try{r=await fetch(url,Object.assign({},opt,{headers:Object.assign({},opt&&opt.headers,{Authorization:'Bearer '+tok})}));break}catch(e){if(a>=4)throw new Error('Ağ hatası (internet kesildi veya ekran kapandı?): '+e.message);await sleep(1500*(a+1))}}
+async function api(url,opt,retry){if(stopReq)throw new Error('DURDURULDU');const tok=await token();let r;for(let a=0;;a++){if(stopReq)throw new Error('DURDURULDU');try{r=await fetch(url,Object.assign({},opt,{headers:Object.assign({},opt&&opt.headers,{Authorization:'Bearer '+tok})}));break}catch(e){if(stopReq)throw new Error('DURDURULDU');if(a>=4)throw new Error('Ağ hatası (internet kesildi veya ekran kapandı?): '+e.message);await sleep(1500*(a+1))}}
  if(r.status===401&&!retry){localStorage.removeItem(TOK);return api(url,opt,1)}
  if(!r.ok)throw new Error('Drive '+r.status+': '+(await r.text()).slice(0,140));return r}
 async function list(){const out=[];let pt='';do{const r=await api('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&pageSize=1000&fields=nextPageToken,files(id,name,size,appProperties)'+(pt?'&pageToken='+encodeURIComponent(pt):''));const j=await r.json();out.push(...j.files);pt=j.nextPageToken||''}while(pt);return out}
@@ -45,7 +45,11 @@ async function put(name,body,type,id,props){const meta={name,appProperties:props
  const r=await api('https://www.googleapis.com/upload/drive/v3/files'+(id?'/'+id:'')+'?uploadType=multipart&fields=id',{method:id?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:mp});return(await r.json()).id}
 const getText=async id=>(await api('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media')).text();
 const getBlob=async id=>(await api('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media')).blob();
-async function pool(items,n,fn){let i=0;await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(i<items.length){const it=items[i++];await fn(it)}}))}
+// Drain in-flight requests before checkpointing or releasing the sync lock.
+async function pool(items,n,fn){let i=0,failed=false,failure;
+ await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(!failed&&!stopReq&&i<items.length){const it=items[i++];try{await fn(it)}catch(e){if(!failed){failed=true;failure=e}}}}));
+ if(failed)throw failure;if(stopReq)throw new Error('DURDURULDU')
+}
 
 // ---------- üç yönlü birleştirme (anahtar -> nesne) ----------
 // l,r: yerel/uzak nesne (veya undefined), lh/rh: hash, bh: son eşitlemedeki hash. Dönüş: 'L' (yereli koru), 'R' (uzağı al), 'X' (sil)
@@ -135,19 +139,23 @@ async function runUnlocked(say,interactive){
   {say('Dersler karşılaştırılıyor…');await sleep(20);base.th=base.th||{};
    const G=new Set(Array.isArray(D.gone)?D.gone:[]),loc=new Map();(D.texts||[]).forEach(t=>{if(t&&t.id&&!G.has(t.id))loc.set(t.id,t)});
    const ids=new Set([...loc.keys(),...Object.keys(F).filter(n=>n.startsWith('L-')).map(n=>n.slice(2)),...Object.keys(base.th)]);
-   const down=[],up=[];
-   for(const id of ids){if(G.has(id))continue;const t=loc.get(id),lh2=t?hj(t):undefined,rem=F['L-'+id],rH=rem&&rem.appProperties&&rem.appProperties.h,bh=base.th[id];
+   const down=[],up=[];let lessonTotal=0,done=0;
+   for(const id of ids){if(G.has(id))continue;const t=loc.get(id),lh2=t?hj(t):undefined,rem=F['L-'+id],rH=rem&&rem.appProperties&&rem.appProperties.h,bh=base.th[id];if(t||rem)lessonTotal++;
     if(!rem){if(t)up.push([id,t,null]);else delete base.th[id];continue}
     if(!t){down.push([id,rem,false]);continue}
-    if(rH===lh2){base.th[id]=lh2;continue}
+    if(rH===lh2){base.th[id]=lh2;done++;continue}
     const remC=rH!==bh,locC=lh2!==bh;
     if(remC&&!locC)down.push([id,rem,false]);else if(locC&&!remC)up.push([id,t,rem]);else down.push([id,rem,true])}
-   let dn=0,upn=0;const tot=down.length+up.length;
+   const tot=down.length+up.length;
+   // Recompute verified progress from actual Drive hashes, not a stale saved counter.
+   const lessonProgress=label=>say(label+' '+done+'/'+lessonTotal+' · '+(lessonTotal-done)+' kaldı');
+   lessonProgress('Dersler eşitleniyor…');
+   const lessonDone=label=>{done++;if(done%10===0||done===lessonTotal)lessonProgress(label)};
    await pool(down,5,async([id,rem,both])=>{const o=JSON.parse(await getText(rem.id));const cur=(D.texts||[]).findIndex(x=>x&&x.id===id);
      if(both&&cur>=0&&((D.texts[cur].mt||0)>(o.mt||0))){up.push([id,D.texts[cur],rem]);return}
      if(cur>=0)D.texts[cur]=o;else{if(!D.texts)D.texts=[];D.texts.push(o)}
-     base.th[id]=hj(o);applied++;if(++dn%10===0)say('Dersler alınıyor… '+dn+'/'+down.length)});
-   await pool(up,4,async([id,t,rem])=>{const h=hj(t);await put('L-'+id,JSON.stringify(t),'application/json',rem&&rem.id,{h});base.th[id]=h;if(++upn%10===0)say('Dersler gönderiliyor… '+upn+'/'+up.length)});
+     base.th[id]=hj(o);applied++;lessonDone('Dersler alınıyor…')});
+   await pool(up,4,async([id,t,rem])=>{const h=hj(t);await put('L-'+id,JSON.stringify(t),'application/json',rem&&rem.id,{h});base.th[id]=h;lessonDone('Dersler gönderiliyor…')});
    if(tot)await ckpt()}
   // 2) ayarlar/dersler (anahtar bazlı)
   say('Ayarlar eşitleniyor…');
@@ -180,7 +188,7 @@ async function runUnlocked(say,interactive){
    const remoteChanged=!!rHash&&rHash!==base.sh[name],forceUp=!rem&&base.sh[name]!==undefined;
    const localChanged=changed.has(s)||forceUp;
    if(!remoteChanged&&!localChanged)continue;
-   say('Kelimeler eşitleniyor… '+(++doneN)+'/'+todoN.length+' değişen parça ('+(NSH-todoN.length)+' parça aynı, atlandı)');
+   say('Kelime parçaları eşitleniyor… '+(NSH-todoN.length+doneN)+'/'+NSH+' · '+(todoN.length-doneN)+' kaldı');
    let R={};if(remoteChanged)R=JSON.parse(await getText(rem.id));
    const keys=new Set([...byShard[s],...baseByShard[s],...Object.keys(R)]),fin={},sops=[],chosen=[];let differsFromRemote=false;
    const assertUnchanged=()=>{for(const k of keys)if(hj(D.words[k])!==lh[k])throw new Error('Eşitleme sırasında kelime değişti. Bu parça yeniden denenecek.');};assertUnchanged();
@@ -212,7 +220,7 @@ async function runUnlocked(say,interactive){
    for(const[k,v,h]of sops){if(v===undefined)delete D.words[k];else D.words[k]=v;applied++}
    if(nh!==undefined)base.sh[name]=nh;
    for(const k of keys){delete base.wconf[k];if(k in fin){base.wh[k]=hj(fin[k]);base.wf[k]=[...wordHashes(fin[k]),base.wh[k]]}else{delete base.wh[k];delete base.wf[k]}}
-   if(doneN%10===0)await ckpt()}
+   doneN++;if(doneN%10===0||doneN===todoN.length)say('Kelime parçaları eşitleniyor… '+(NSH-todoN.length+doneN)+'/'+NSH+' · '+(todoN.length-doneN)+' kaldı');if(doneN%10===0)await ckpt()}
   base.wconf={};await ckpt();
   // 3) tekrar geçmişi (birleşim)
   say('Tekrar geçmişi eşitleniyor…');
@@ -241,11 +249,15 @@ async function runUnlocked(say,interactive){
   const up=[],down=[];
   for(const k in LI){const r=RI[k];if(!r)up.push(k);else{const rs=+r.size,b=base.im[k];if(rs!==LI[k]){if(b!==undefined&&LI[k]!==b&&rs===b)up.push(k);else if(b!==undefined&&rs!==b&&LI[k]===b)down.push(k);else if(b===undefined)down.push(k)}else base.im[k]=rs}}
   for(const k in RI)if(!(k in LI))down.push(k);
-  let nu=0,nd=0;const total=up.length+down.length;
-  await pool(up,4,async k=>{const b=await getImg(k);if(!b)return;const r=RI[k];await put('i-'+encodeURIComponent(k),b,b.type||'application/octet-stream',r&&r.id,{});base.im[k]=b.size;nu++;if((nu+nd)%10===0)say('Resimler: '+(nu+nd)+'/'+total+' (↑'+nu+' ↓'+nd+')');if(nu%150===0)await kvPut('sync',base)});
+  let nu=0,nd=0;const matched=Object.keys(LI).filter(k=>RI[k]&&+RI[k].size===LI[k]).length,total=matched+up.length+down.length;
+  const imgProgress=()=>say('Resimler: '+(matched+nu+nd)+'/'+total+' · '+(total-matched-nu-nd)+' kaldı');
+  imgProgress();
+  await pool(up,4,async k=>{const b=await getImg(k);if(!b)return;const r=RI[k];await put('i-'+encodeURIComponent(k),b,b.type||'application/octet-stream',r&&r.id,{});base.im[k]=b.size;nu++;if((nu+nd)%10===0||matched+nu+nd===total)imgProgress();if(nu%150===0)await kvPut('sync',base)});
   let batch=[];
-  await pool(down,4,async k=>{const r=RI[k];const b=await getBlob(r.id);batch.push([k,b]);base.im[k]=b.size;nd++;if(batch.length>=20){const x=batch;batch=[];await putImgs(x);x.forEach(([kk])=>{try{delete urls[kk];delete dataUrls[kk]}catch(e){}})}if((nu+nd)%10===0)say('Resimler: '+(nu+nd)+'/'+total+' (↑'+nu+' ↓'+nd+')')});
-  if(batch.length){await putImgs(batch);batch.forEach(([kk])=>{try{delete urls[kk];delete dataUrls[kk]}catch(e){}})}
+  const flushImages=async()=>{if(!batch.length)return;const x=batch;batch=[];await putImgs(x);for(const [kk,b] of x){base.im[kk]=b.size;nd++;try{delete urls[kk];delete dataUrls[kk]}catch(e){}}imgProgress()};
+  // Commit downloaded images even when stopped; only acknowledge successful writes.
+  try{await pool(down,4,async k=>{const r=RI[k],b=await getBlob(r.id);batch.push([k,b]);if(batch.length>=20)await flushImages()})}
+  finally{await flushImages()}
   await kvPut('sync',base);
   if(applied||nd){save();try{await flush()}catch(e){}if(!document.body.classList.contains('reviewing')){try{draw()}catch(e){}}}
   seenDV=dvAtStart;lastRun=Date.now();localStorage.setItem(LAST,String(lastRun));localStorage.removeItem(ERR);localStorage.removeItem('lexora-gneed');localStorage.setItem(ON,'1');
@@ -308,7 +320,7 @@ window.syncNow=async function(){if(busy){setMsg('Eşitleme arkada sürüyor: '+(
  resumeWanted=true;
  let wl=null;try{wl=await navigator.wakeLock.request('screen')}catch(e){}const m=$('#sm');const say=t=>{setMsg(t);const e=$('#sm');if(e)e.textContent=t};say('Başlıyor…');if(m)m.scrollIntoView({block:'center'});
  try{const r=await run(say,true);if(!r){say('Eşitleme zaten sürüyordu.');return}resumeWanted=false;const fin='✅ Eşitlendi: '+r.words+' kelime · ↑'+r.up+' ↓'+r.down+' resim · '+r.sec+' sn'+(r.applied?' · '+r.applied+' değişiklik alındı':'');say(fin);{const q=document.querySelector('.lx-sync');if(q){const b=$('#bs');q.innerHTML=syncStatusLine()+(b?b.outerHTML:'')}}setMsg(fin,6000);const s=$('#sst');if(s)s.textContent='Son eşitleme: '+fmt(Date.now())}
- catch(e){if(e.message==='DURDURULDU'){resumeWanted=false;say('⏸ Durduruldu. Otomatik eşitleme kapalı. Şimdi eşitle ile devam edebilirsin.');setMsg('⏸ Eşitleme durduruldu',6000)}else{localStorage.setItem(ERR,e.message);say('Eşitleme kesildi: '+e.message+(e.message.startsWith('Kelime çakışması:')?'':' — yeniden eşitlemeyi deneyebilirsin.'));setMsg('Eşitleme kesildi: '+e.message,8000)}}finally{try{wl&&wl.release()}catch(e){}}};
+ catch(e){if(e.message==='DURDURULDU'){resumeWanted=false;say('⏸ Durduruldu. Otomatik eşitleme kapalı. Şimdi eşitle ile doğrulanmış kayıtları atlayıp devam edebilirsin.');setMsg('⏸ Eşitleme durduruldu',6000)}else{localStorage.setItem(ERR,e.message);say('Eşitleme kesildi: '+e.message+(e.message.startsWith('Kelime çakışması:')?'':' — yeniden eşitlemeyi deneyebilirsin.'));setMsg('Eşitleme kesildi: '+e.message,8000)}}finally{try{wl&&wl.release()}catch(e){}}};
 window.syncNag=function(){if((localStorage.getItem(ERR)||'').startsWith('Kelime çakışması:'))return'<div class="box nag" onclick="go(\'bak\')">⚠️ Kelime çakışması var. Çözmek için Veri Merkezi’ne dokun.</div>';if(restorePaused()&&localStorage.getItem(CID))return'<div class="box nag" onclick="go(\'bak\')">☁️ Geri yükleme sonrası Drive eşitlemesi duraklatıldı. Veri Merkezi’ne dokun.</div>';if(!autoEnabled()||!localStorage.getItem(CID)||localStorage.getItem(ON)!=='1')return'';const last=+localStorage.getItem(LAST)||0,age=last?Math.floor((Date.now()-last)/864e5):null;if(last&&Date.now()-last<36*3600*1000)return'';if(cached()&&last&&Date.now()-last<3*864e5)return'';return`<div class="box nag" onclick="syncNow2()">☁️ ${age===null?'Drive yedeği henüz alınmadı.':age<1?'Drive yedeği bir günden eski.':age+' gündür Drive yedeği alınmadı.'} Şimdi eşitlemek için dokun.</div>`};
 window.syncNow2=async function(){try{toast('☁️ Eşitleniyor…');const r=await run(()=>{},true);toast(r?'☁️ Yedeklendi'+(r.applied||r.down?' (yeni veri alındı)':''):'☁️ Yedekleme zaten sürüyor')}catch(e){localStorage.setItem(ERR,e.message);toast('Yedekleme başarısız: '+e.message)}};
 // otomatik: açılışta ve ara sıra (jeton geçerliyse sessizce)
