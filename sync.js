@@ -87,6 +87,30 @@ function mergeWord(l,r,b,bh){
  return m;
 }
 
+// Persist the exact versions shown to the user; choices never apply to a
+// later edit or a different Drive file. Copies are stored before replacement.
+const CONFLICT_COPIES='syncConflictCopies';
+function conflictRecord(k,l,r,bh,remoteId){
+ const lh=hj(l),rh=hj(r);
+ return {id:hj([k,lh,rh,bh,remoteId]),k,lh,rh,bh,remoteId,local:JSON.parse(JSON.stringify(l)),remote:JSON.parse(JSON.stringify(r))};
+}
+function sameConflict(a,b){return a&&a.id===b.id&&a.k===b.k&&a.lh===b.lh&&a.rh===b.rh&&a.bh===b.bh&&a.remoteId===b.remoteId&&JSON.stringify(a.local)===JSON.stringify(b.local)&&JSON.stringify(a.remote)===JSON.stringify(b.remote)}
+async function archiveChoices(entries){
+ if(!entries.length)return;
+ const copies=(await kvGet(CONFLICT_COPIES))||[];
+ if(!Array.isArray(copies))throw new Error('Çakışma kopyaları okunamadı. Veri değiştirilmedi.');
+ for(const x of entries)if(!copies.some(y=>sameConflict(y,x)&&y.choice===x.choice))copies.push({...x,savedAt:Date.now()});
+ await kvPut(CONFLICT_COPIES,copies);
+}
+async function chooseConflict(id,choice){
+ if(choice!=='L'&&choice!=='R')throw new Error('Geçersiz seçim.');
+ return syncGate(async()=>{
+  const base=await kvGet('sync'),x=base&&base.wconf&&Object.values(base.wconf).find(c=>c.id===id);
+  if(!x||hj(D.words[x.k])!==x.lh||base.wh[x.k]!==x.bh||JSON.stringify(D.words[x.k])!==JSON.stringify(x.local))throw new Error('Kayıt değişti. Önce yeniden eşitleyip güncel çakışmayı kontrol et.');
+  x.choice=choice;await kvPut('sync',base);
+ });
+}
+
 // ---------- ana eşitleme ----------
 async function run(say,interactive){
  if(gateBusy||busy)return;if(restorePaused()&&!interactive)return;
@@ -98,7 +122,7 @@ async function runUnlocked(say,interactive){
  const ckpt=async()=>{await dataPut(D);await kvPut('sync',base)};
  try{
   say('Drive\'a bağlanılıyor…');const files=await list(),F={};files.forEach(f=>F[f.name]=f);
-  base=(await kvGet('sync'))||{};base.wh=base.wh||{};base.wf=base.wf||{};base.sh=base.sh||{};base.rh=base.rh||{};base.im=base.im||{};
+  base=(await kvGet('sync'))||{};base.wh=base.wh||{};base.wf=base.wf||{};base.wconf=base.wconf||{};base.sh=base.sh||{};base.rh=base.rh||{};base.im=base.im||{};
   const dvAtStart=DV;let applied=0;
   // 1b) dersler: her ders ayrı küçük dosya (L-<id>); büyük tek dosya telefonda indirilemiyordu
   {say('Dersler karşılaştırılıyor…');await sleep(20);base.th=base.th||{};
@@ -151,27 +175,38 @@ async function runUnlocked(say,interactive){
    if(!remoteChanged&&!localChanged)continue;
    say('Kelimeler eşitleniyor… '+(++doneN)+'/'+todoN.length+' değişen parça ('+(NSH-todoN.length)+' parça aynı, atlandı)');
    let R={};if(remoteChanged)R=JSON.parse(await getText(rem.id));
-   const keys=new Set([...byShard[s],...baseByShard[s],...Object.keys(R)]),fin={},sops=[];let differsFromRemote=false;
+   const keys=new Set([...byShard[s],...baseByShard[s],...Object.keys(R)]),fin={},sops=[],chosen=[];let differsFromRemote=false;
    const assertUnchanged=()=>{for(const k of keys)if(hj(D.words[k])!==lh[k])throw new Error('Eşitleme sırasında kelime değişti. Bu parça yeniden denenecek.');};assertUnchanged();
    for(const k of keys){const l=L[k],r=R[k],rhh=hj(r);
     const d=remoteChanged?decide(l,r,lh[k],rhh,base.wh[k]):(l!==undefined?'L':'X');
     if(remoteChanged&&l!==undefined&&r!==undefined&&lh[k]!==rhh&&lh[k]!==base.wh[k]&&rhh!==base.wh[k]){
-     const m=mergeWord(l,r,base.wf[k],base.wh[k]);
-     if(!m)throw new Error('Kelime çakışması: '+k+' — iki cihazdaki kayıt farklı; güvenlik için bu parça yazılmadı. İki cihazdaki sürümü kontrol et.');
+     let m=mergeWord(l,r,base.wf[k],base.wh[k]);
+     if(!m){
+      const record=conflictRecord(k,l,r,base.wh[k],rem.id),prior=base.wconf[k];
+      if(sameConflict(prior,record)&&(prior.choice==='L'||prior.choice==='R')){m=prior.choice==='L'?l:r;chosen.push(prior)}
+      else{base.wconf[k]=record;resumeWanted=false;throw new Error('Kelime çakışması: '+k+' — iki sürüm korundu. Yedek ekranındaki Çakışmayı çöz bölümünü aç.');}
+     }
      fin[k]=m;if(hj(m)!==lh[k])sops.push([k,m,lh[k]]);if(hj(m)!==rhh)differsFromRemote=true;continue}
     if(d==='L'){fin[k]=l;if(remoteChanged&&lh[k]!==rhh)differsFromRemote=true}
     else if(d==='R'){fin[k]=r;sops.push([k,r,lh[k]])}
     else{if(l!==undefined){sops.push([k,undefined,lh[k]]);delPlan++}else if(remoteChanged&&r!==undefined)differsFromRemote=true}}
    const needUp=remoteChanged?(differsFromRemote||forceUp):localChanged;
    if(delPlan>500&&delPlan>baseN0*0.2)throw new Error('Çok sayıda kelime ('+delPlan+') silinecek görünüyor. Güvenlik için eşitleme durduruldu. Gerekirse bana yaz.');
+   assertUnchanged();
+   if(chosen.length){
+    await archiveChoices(chosen);
+    // Re-read before applying an explicit choice. Drive has no atomic
+    // cross-device transaction here, so this only narrows the upload race.
+    if(hj(JSON.parse(await getText(rem.id)))!==hj(R))throw new Error('Drive kaydı değişti. Seçim uygulanmadı; yeniden eşitle.');
+   }
    assertUnchanged();let nh=rHash;
    if(needUp){const str=JSON.stringify(fin);nh=h53(str);await put(name,str,'application/json',rem&&rem.id,{h:nh})}
    assertUnchanged();
    for(const[k,v,h]of sops){if(v===undefined)delete D.words[k];else D.words[k]=v;applied++}
    if(nh!==undefined)base.sh[name]=nh;
-   for(const k of keys){if(k in fin){base.wh[k]=hj(fin[k]);base.wf[k]=[...wordHashes(fin[k]),base.wh[k]]}else{delete base.wh[k];delete base.wf[k]}}
+   for(const k of keys){delete base.wconf[k];if(k in fin){base.wh[k]=hj(fin[k]);base.wf[k]=[...wordHashes(fin[k]),base.wh[k]]}else{delete base.wh[k];delete base.wf[k]}}
    if(doneN%10===0)await ckpt()}
-  await ckpt();
+  base.wconf={};await ckpt();
   // 3) tekrar geçmişi (birleşim)
   say('Tekrar geçmişi eşitleniyor…');
   const sig=a=>a.length+'-'+(a.length?a[a.length-1].t:0),rk=e=>e.t+'|'+e.k+'|'+(e.ty||'');
@@ -208,15 +243,43 @@ async function runUnlocked(say,interactive){
   if(applied||nd){save();try{await flush()}catch(e){}if(!document.body.classList.contains('reviewing')){try{draw()}catch(e){}}}
   seenDV=dvAtStart;lastRun=Date.now();localStorage.setItem(LAST,String(lastRun));localStorage.removeItem(ERR);localStorage.removeItem('lexora-gneed');localStorage.setItem(ON,'1');
   return{words:Object.keys(D.words).length,applied,up:nu,down:nd,sec:Math.round((Date.now()-t0)/1000)};
- }catch(e){try{if(base)await ckpt()}catch(x){}throw e}finally{busy=false;inter=false;if(!resumeWanted||stopReq)setMsg('')}}
+ }catch(e){try{if(base)await ckpt()}catch(x){}throw e}finally{busy=false;inter=false;if(!resumeWanted||stopReq)setMsg('');await refreshConflictPanel()}}
 
 // ---------- arayüz ----------
 const fmt=t=>new Date(+t).toLocaleString('tr',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+function conflictVersion(w,title){
+ const escText=v=>esc(String(v===undefined||v===null||v===''?'—':v));
+ const date=t=>Number.isFinite(t)&&t>0&&t<=8640000000000000?fmt(t):'Bilinmiyor';
+ return '<div style="border:1px solid var(--line, #8885);border-radius:12px;padding:12px;min-width:0;overflow-wrap:anywhere">'+
+  '<b>'+title+'</b><p style="margin:8px 0"><b>Türkçe:</b> '+escText(w.tr)+'<br><b>İngilizce:</b> '+escText(w.en)+'<br><b>Seviye:</b> '+escText(w.s===2?5:w.lv)+' · <b>Tekrar:</b> '+escText(w.sc&&w.sc.reps)+'<br><b>Son içerik düzenlemesi:</b> '+escText(date(w.amod))+'<br><b>Son çalışma:</b> '+escText(date(w.sc&&w.sc.lr))+'</p>'+
+  '<details><summary>Tüm kart alanları</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;font-size:12px">'+esc(JSON.stringify(w,null,2))+'</pre></details></div>';
+}
+function conflictPanelHtml(base,copies){
+ const entries=Object.values(base&&base.wconf||{}),x=entries.find(c=>!c.choice)||entries[0];
+ const archive=copies&&copies.length?'<button type="button" class="lx-btn lx-btn-secondary" style="min-height:44px;width:100%;margin-top:8px" onclick="syncConflictDownload()">Çakışma kopyalarını indir ('+copies.length+')</button>':'';
+ if(!x)return archive;
+ if(!/^[a-z0-9]+$/.test(x.id))return archive;
+ return '<div class="box" style="margin:10px 0;overflow-wrap:anywhere"><b>⚠️ Çakışmayı çöz: '+esc(x.k)+'</b><p>İki kayıt otomatik birleştirilemiyor. Tarihler yalnızca bilgi amaçlıdır. Seçilen kaydın tamamı geçerli olur; diğer sürüm bu cihazda ayrı kopya olarak saklanır. Kopyayı indirebilirsin.</p>'+
+  '<div style="display:grid;gap:8px;min-width:0">'+conflictVersion(x.local,'Bu cihaz')+conflictVersion(x.remote,'Google Drive')+'</div>'+
+  (x.choice?'<p>Seçim kaydedildi. Eşitleme tamamlanmadı; yeniden dene veya seçimini değiştir.</p>':'')+
+  `<div style="display:grid;gap:8px;margin-top:12px"><button type="button" class="lx-btn lx-btn-primary" style="min-height:44px" onclick="syncConflictChoose('${x.id}','L')">Bu cihazdaki kaydı koru</button><button type="button" class="lx-btn lx-btn-secondary" style="min-height:44px" onclick="syncConflictChoose('${x.id}','R')">Drive’daki kaydı koru</button></div></div>`+archive;
+}
+async function refreshConflictPanel(){
+ try{const host=document.getElementById&&document.getElementById('sync-conflicts');if(!host)return;const base=await kvGet('sync'),copies=await kvGet(CONFLICT_COPIES);if(document.getElementById('sync-conflicts')===host)host.innerHTML=conflictPanelHtml(base,copies)}
+ catch(e){const host=document.getElementById&&document.getElementById('sync-conflicts');if(host)host.textContent='Çakışma bilgisi okunamadı. Eşitlemeyi tekrar dene.'}
+}
+window.syncConflictChoose=async function(id,choice){
+ if(!confirm((choice==='L'?'Bu cihazdaki':'Drive’daki')+' kaydın tamamı geçerli olacak. Diğer sürüm yerel çakışma kopyasında korunacak. Onaylıyor musun?'))return;
+ try{await chooseConflict(id,choice);await refreshConflictPanel();await window.syncNow()}catch(e){toast(e.message);await refreshConflictPanel()}
+};
+window.syncConflictDownload=async function(){
+ try{const copies=await kvGet(CONFLICT_COPIES);if(!Array.isArray(copies)||!copies.length)return;const url=URL.createObjectURL(new Blob([JSON.stringify(copies,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='lexora-cakisma-kopyalari-'+Date.now()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}catch(e){toast('Çakışma kopyaları indirilemedi: '+e.message)}
+};
 window.syncStatusLine=function(){if(restorePaused())return'<span class="bad">☁️ Geri yükleme sonrası Drive eşitlemesi duraklatıldı.</span>';const last=localStorage.getItem(LAST),err=localStorage.getItem(ERR),on=localStorage.getItem(CID);if(!on)return'<span>☁️ Drive yedeği kurulmadı</span>';return'<span id="sst2" class="'+(last&&!err?'ok':'')+'">☁️ '+(last?'Son yedek: '+fmt(last):'Henüz yedeklenmedi')+'</span>'+(err?'<span class="bad">⚠️ Son hata: '+esc(err)+'</span>':'')};
-window.syncBox=function(){const cid=localStorage.getItem(CID),last=localStorage.getItem(LAST),err=localStorage.getItem(ERR);
+window.syncBox=function(){setTimeout(refreshConflictPanel,0);const cid=localStorage.getItem(CID),last=localStorage.getItem(LAST),err=localStorage.getItem(ERR);
  const guide=`<details><summary>Kurulum adımları (bir kerelik)</summary><ol style="padding-left:18px;font-size:14px;line-height:1.5"><li><b>console.cloud.google.com</b> → yeni proje oluştur.</li><li><b>API'ler ve hizmetler → Kitaplık</b> → "Google Drive API" → Etkinleştir.</li><li><b>OAuth onay ekranı</b> (Google Auth Platform) → Harici → uygulama adı: Lexora, e-posta: kendi adresin. Sonunda <b>"Yayınla / In production"</b> yap (yoksa 7 günde bağlantı düşer).</li><li><b>Veri erişimi (Scopes)</b> → <code>.../auth/drive.appdata</code> ekle.</li><li><b>İstemciler → İstemci oluştur</b> → Tür: <b>Web uygulaması</b> → "Yetkili JavaScript kaynakları"na <code>https://pilotkelime.github.io</code> ekle → Oluştur.</li><li>Çıkan <b>İstemci kimliğini</b> (…apps.googleusercontent.com) aşağıya yapıştır ve ayrıca bir yere not et (yeni telefonda gerekecek).</li></ol><div class="row"><button type="button" onclick="syncCopy('https://pilotkelime.github.io')">Kaynak adresini kopyala</button><button type="button" onclick="syncCopy('https://www.googleapis.com/auth/drive.appdata')">Scope'u kopyala</button></div></details>`;
  if(!cid)return`<div class="box"><b>☁️ Cihazlar arası eşitleme (Google Drive)</b><br><small>Telefon ve bilgisayardaki kelimeler, ilerleme ve resimler senkron kalır. Verilerin sadece kendi Drive'ındaki gizli uygulama klasörüne yazılır.</small>${guide}<input id="gcid" placeholder="…apps.googleusercontent.com" style="width:100%;margin:8px 0"><div class="row"><button onclick="syncSetId()">Kaydet</button></div><div id="sm"></div></div>`;
- const age=last?fmt(last):null;return`<div class="box lx-bak-card lx-drive"><div class="lx-bak-title">☁️ Drive yedeği</div><p class="lx-bak-desc">${restorePaused()?'⚠️ Geri yükleme sonrası otomatik eşitleme duraklatıldı. Yeniden birleştirmek için Şimdi yedekle düğmesine dokun.<br>':''}${age?'Son yedek: <b>'+age+'</b>':'Henüz yedeklenmedi.'}${err?'<br><span class="bad">⚠️ '+esc(err)+'</span>':''}<br>Kelimeler, dersler, ilerleme ve resimler kendi Drive'ındaki gizli klasöre yedeklenir; telefon gider veya değişirse oradan geri gelir. Uygulama açıkken kendiliğinden de yedeklenir.</p><div class="row"><button type="button" id="syncgo" class="lx-btn lx-btn-primary" onclick="syncGo()">${busy?'■ Durdur':'☁️ Şimdi yedekle'}</button></div><div id="sm">${busy?"Sürüyor: "+esc(curMsg):""}</div><details><summary>Kurulum ve yeni telefon</summary><ol style="padding-left:18px;font-size:14px;line-height:1.5"><li>Yeni telefonda Lexora'yı aç → Yedek ekranı.</li><li>Client ID'yi yapıştırıp Kaydet (aşağıdan kopyalayabilirsin).</li><li>Aynı Google hesabıyla <b>Şimdi yedekle</b>: her şey Drive'dan gelir.</li></ol><div class="row"><button type="button" class="lx-btn lx-btn-secondary" onclick="syncCopy(localStorage.getItem('lexora-gclient'))">Client ID'yi kopyala</button><button type="button" class="lx-btn lx-btn-ghost" onclick="syncReset()">Client ID değiştir</button></div></details></div>`};
+ const age=last?fmt(last):null;return`<div class="box lx-bak-card lx-drive"><div class="lx-bak-title">☁️ Drive yedeği</div><p class="lx-bak-desc">${restorePaused()?'⚠️ Geri yükleme sonrası otomatik eşitleme duraklatıldı. Yeniden birleştirmek için Şimdi yedekle düğmesine dokun.<br>':''}${age?'Son yedek: <b>'+age+'</b>':'Henüz yedeklenmedi.'}${err?'<br><span class="bad">⚠️ '+esc(err)+'</span>':''}<br>Kelimeler, dersler, ilerleme ve resimler kendi Drive'ındaki gizli klasöre yedeklenir; telefon gider veya değişirse oradan geri gelir. Uygulama açıkken kendiliğinden de yedeklenir.</p><div class="row"><button type="button" id="syncgo" class="lx-btn lx-btn-primary" onclick="syncGo()">${busy?'■ Durdur':'☁️ Şimdi yedekle'}</button></div><div id="sm">${busy?"Sürüyor: "+esc(curMsg):""}</div><div id="sync-conflicts"></div><details><summary>Kurulum ve yeni telefon</summary><ol style="padding-left:18px;font-size:14px;line-height:1.5"><li>Yeni telefonda Lexora'yı aç → Yedek ekranı.</li><li>Client ID'yi yapıştırıp Kaydet (aşağıdan kopyalayabilirsin).</li><li>Aynı Google hesabıyla <b>Şimdi yedekle</b>: her şey Drive'dan gelir.</li></ol><div class="row"><button type="button" class="lx-btn lx-btn-secondary" onclick="syncCopy(localStorage.getItem('lexora-gclient'))">Client ID'yi kopyala</button><button type="button" class="lx-btn lx-btn-ghost" onclick="syncReset()">Client ID değiştir</button></div></details></div>`};
 window.syncGo=function(){if(busy)window.syncStop();else window.syncNow()};
 window.syncCopy=function(t){try{navigator.clipboard.writeText(String(t||'')).then(()=>toast('Kopyalandı'),()=>toast('Kopyalanamadı'))}catch(e){toast('Kopyalanamadı')}};
 window.syncSetId=function(){const v=($('#gcid').value||'').trim();if(!/\.apps\.googleusercontent\.com$/.test(v)){$('#sm').textContent='Geçerli bir istemci kimliği değil (…apps.googleusercontent.com ile bitmeli).';return}localStorage.setItem(CID,v);go('bak')};
@@ -238,13 +301,13 @@ window.syncNow=async function(){if(busy){setMsg('Eşitleme arkada sürüyor: '+(
  resumeWanted=true;
  let wl=null;try{wl=await navigator.wakeLock.request('screen')}catch(e){}const m=$('#sm');const say=t=>{setMsg(t);const e=$('#sm');if(e)e.textContent=t};say('Başlıyor…');if(m)m.scrollIntoView({block:'center'});
  try{const r=await run(say,true);if(!r){say('Eşitleme zaten sürüyordu.');return}resumeWanted=false;const fin='✅ Eşitlendi: '+r.words+' kelime · ↑'+r.up+' ↓'+r.down+' resim · '+r.sec+' sn'+(r.applied?' · '+r.applied+' değişiklik alındı':'');say(fin);{const q=document.querySelector('.lx-sync');if(q){const b=$('#bs');q.innerHTML=syncStatusLine()+(b?b.outerHTML:'')}}setMsg(fin,6000);const s=$('#sst');if(s)s.textContent='Son eşitleme: '+fmt(Date.now())}
- catch(e){if(e.message==='DURDURULDU'){resumeWanted=false;say('⏸ Durduruldu. Tekrar basınca kaldığı yerden devam eder.');setMsg('⏸ Eşitleme durduruldu',6000)}else{localStorage.setItem(ERR,e.message);say('Eşitleme kesildi: '+e.message+' — uygulamaya dönünce kendiliğinden devam eder.');setMsg('Eşitleme kesildi: '+e.message,8000)}}finally{try{wl&&wl.release()}catch(e){}}};
-window.syncNag=function(){if(restorePaused()&&localStorage.getItem(CID))return'<div class="box nag" onclick="go(\'bak\')">☁️ Geri yükleme sonrası Drive eşitlemesi duraklatıldı. Yedek ekranına dokun.</div>';if(!localStorage.getItem(CID)||localStorage.getItem(ON)!=='1')return'';const last=+localStorage.getItem(LAST)||0,age=last?Math.floor((Date.now()-last)/864e5):null;if(last&&Date.now()-last<36*3600*1000)return'';if(cached()&&last&&Date.now()-last<3*864e5)return'';return`<div class="box nag" onclick="syncNow2()">☁️ ${age===null?'Drive yedeği henüz alınmadı.':age<1?'Drive yedeği bir günden eski.':age+' gündür Drive yedeği alınmadı.'} Şimdi yedeklemek için dokun.</div>`};
+ catch(e){if(e.message==='DURDURULDU'){resumeWanted=false;say('⏸ Durduruldu. Tekrar basınca kaldığı yerden devam eder.');setMsg('⏸ Eşitleme durduruldu',6000)}else{localStorage.setItem(ERR,e.message);say('Eşitleme kesildi: '+e.message+(e.message.startsWith('Kelime çakışması:')?'':' — yeniden eşitlemeyi deneyebilirsin.'));setMsg('Eşitleme kesildi: '+e.message,8000)}}finally{try{wl&&wl.release()}catch(e){}}};
+window.syncNag=function(){if((localStorage.getItem(ERR)||'').startsWith('Kelime çakışması:'))return'<div class="box nag" onclick="go(\'bak\')">⚠️ Kelime çakışması var. Çözmek için yedek ekranına dokun.</div>';if(restorePaused()&&localStorage.getItem(CID))return'<div class="box nag" onclick="go(\'bak\')">☁️ Geri yükleme sonrası Drive eşitlemesi duraklatıldı. Yedek ekranına dokun.</div>';if(!localStorage.getItem(CID)||localStorage.getItem(ON)!=='1')return'';const last=+localStorage.getItem(LAST)||0,age=last?Math.floor((Date.now()-last)/864e5):null;if(last&&Date.now()-last<36*3600*1000)return'';if(cached()&&last&&Date.now()-last<3*864e5)return'';return`<div class="box nag" onclick="syncNow2()">☁️ ${age===null?'Drive yedeği henüz alınmadı.':age<1?'Drive yedeği bir günden eski.':age+' gündür Drive yedeği alınmadı.'} Şimdi yedeklemek için dokun.</div>`};
 window.syncNow2=async function(){try{toast('☁️ Eşitleniyor…');const r=await run(()=>{},true);toast(r?'☁️ Yedeklendi'+(r.applied||r.down?' (yeni veri alındı)':''):'☁️ Yedekleme zaten sürüyor')}catch(e){localStorage.setItem(ERR,e.message);toast('Yedekleme başarısız: '+e.message)}};
 // otomatik: açılışta ve ara sıra (jeton geçerliyse sessizce)
 async function auto(){if(window.lexoraRestoreStale()||restorePaused()||gateBusy||busy||localStorage.getItem(ON)!=='1'||!window.booted)return;if(!cached()){if(Date.now()-lastSilent<30*60*1000||Date.now()-(+localStorage.getItem(LAST)||0)<20*3600*1000)return;lastSilent=Date.now();try{await silentToken();localStorage.removeItem(NEED)}catch(e){localStorage.setItem(NEED,'1');return}}if(document.body.classList.contains('reviewing'))return;if(DV===seenDV&&Date.now()-lastRun<10*60*1000)return;
  try{await run(()=>{},false)}catch(e){if(e.message!=='GIRIS')localStorage.setItem(ERR,e.message)}}
 setTimeout(auto,2000);setInterval(auto,3*60*1000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&resumeWanted&&!busy&&!stopReq)setTimeout(()=>window.syncNow(),600);if(document.visibilityState==='visible'&&Date.now()-lastRun>(localStorage.getItem(ERR)?20*1000:5*60*1000))setTimeout(auto,800)});
-window.syncDebug={h53,decide,shard,auto,silentToken,wordHashes,mergeWord};
+window.syncDebug={h53,decide,shard,auto,silentToken,wordHashes,mergeWord,chooseConflict,conflictPanelHtml};
 })();

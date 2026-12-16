@@ -7,15 +7,15 @@ const copy=v=>structuredClone(v);
 function fixture(){
  const key='en:newcard',word={w:'newcard',tr:'yeni kart',sc:{reps:4}},D={words:{[key]:word},texts:[],courses:[],revlog:[]};
  const kv=new Map([['D',copy(D)]]),images=new Map([['a.jpg',new Blob(['before'])]]),remote={},local=new Map([['lexora-gsync','1'],['lexora-gclient','test.apps.googleusercontent.com']]);
- let duringPut=null;let failWrite=false,failCommit=false,failImages=false,blocked=false,allow=false,fetches=0;
- function db(map){return {transaction(){const ops=[],t={error:null,objectStore(){return{get(k){let r={};queueMicrotask(()=>{r.result=copy(map.get(k));r.onsuccess?.()});return r},put(v,k){ops.push(['put',k,copy(v)])},delete(k){ops.push(['delete',k])},openCursor(){let r={};queueMicrotask(()=>{r.result=null;r.onsuccess?.()});return r}}},abort(){t.aborted=true}};queueMicrotask(()=>{if(t.aborted||((failWrite&&ops.some(o=>o[1]==='restoreRecovery'))||(failCommit&&ops.some(o=>o[1]==='D')))){t.error=Error('mock storage failure');t.onabort?.();return}for(const [op,k,v] of ops){if(op==='put')map.set(k,v);else map.delete(k)}t.oncomplete?.()});return t}}}
- const c={D,window:null,booted:true,DV:0,noSave:false,saving:false,saveT:null,cur:0,urls:{},dataUrls:{},navigator:{locks:{request:async(name,opts,fn)=>fn(blocked?null:{name})}},confirm:()=>allow,document:{addEventListener(){},body:{classList:{contains(){return false}}}},localStorage:{getItem:k=>local.get(k),setItem:(k,v)=>local.set(k,v),removeItem:k=>local.delete(k)},setTimeout:(f,t)=>{if(t===20||t===50)queueMicrotask(f);return 0},setInterval(){},clearTimeout(){},dataDb:async()=>db(kv),dataPut:async d=>kv.set('D',copy(d)),idb:async()=>db(images),save(){c.DV++},flush:async()=>{},draw(){},go(){},toast(){},putImgs:async a=>{if(failImages)throw Error('mock image write error');for(const [k,v] of a)images.set(k,v)},fakeList:async()=>{fetches++;return Object.entries(remote).map(([name,f])=>({name,id:name,appProperties:{h:f.h}}))},fakePut:async(name,body,type,id,props)=>{remote[name]={data:JSON.parse(body),h:props.h};if(duringPut)duringPut(name);return name},fakeText:async id=>JSON.stringify(remote[id].data)};
+ let duringPut=null,duringText=null,failArchive=false;let failWrite=false,failCommit=false,failImages=false,blocked=false,allow=false,fetches=0;
+ function db(map){return {transaction(){const ops=[],t={error:null,objectStore(){return{get(k){let r={};queueMicrotask(()=>{r.result=copy(map.get(k));r.onsuccess?.()});return r},put(v,k){ops.push(['put',k,copy(v)])},delete(k){ops.push(['delete',k])},openCursor(){let r={};queueMicrotask(()=>{r.result=null;r.onsuccess?.()});return r}}},abort(){t.aborted=true}};queueMicrotask(()=>{if(t.aborted||(failArchive&&ops.some(o=>o[1]==='syncConflictCopies'))||((failWrite&&ops.some(o=>o[1]==='restoreRecovery'))||(failCommit&&ops.some(o=>o[1]==='D')))){t.error=Error('mock storage failure');t.onabort?.();return}for(const [op,k,v] of ops){if(op==='put')map.set(k,v);else map.delete(k)}t.oncomplete?.()});return t}}}
+ const c={esc:v=>String(v).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch])),D,window:null,booted:true,DV:0,noSave:false,saving:false,saveT:null,cur:0,urls:{},dataUrls:{},navigator:{locks:{request:async(name,opts,fn)=>fn(blocked?null:{name})}},confirm:()=>allow,document:{addEventListener(){},body:{classList:{contains(){return false}}}},localStorage:{getItem:k=>local.get(k),setItem:(k,v)=>local.set(k,v),removeItem:k=>local.delete(k)},setTimeout:(f,t)=>{if(t===20||t===50)queueMicrotask(f);return 0},setInterval(){},clearTimeout(){},dataDb:async()=>db(kv),dataPut:async d=>kv.set('D',copy(d)),idb:async()=>db(images),save(){c.DV++},flush:async()=>{},draw(){},go(){},toast(){},putImgs:async a=>{if(failImages)throw Error('mock image write error');for(const [k,v] of a)images.set(k,v)},fakeList:async()=>{fetches++;return Object.entries(remote).map(([name,f])=>({name,id:name,appProperties:{h:f.h}}))},fakePut:async(name,body,type,id,props)=>{remote[name]={data:JSON.parse(body),h:props.h};if(duringPut)duringPut(name);return name},fakeText:async id=>{if(duringText)duringText(id);return JSON.stringify(remote[id].data)}};
  c.window=c;vm.createContext(c);
  // Substitute only network boundary and UI progress; exercise real restore and merge code.
  vm.runInContext(sync.replace('const getText=','let getText=').replace('window.syncDebug={','list=fakeList;put=fakePut;getText=fakeText;setMsg=()=>{};window.testRun=run;window.syncDebug={'),c);
 
  const hash=o=>c.syncDebug.h53(JSON.stringify(o)),name='w-'+c.syncDebug.shard(key),h=hash({[key]:word});remote[name]={data:{[key]:copy(word)},h};kv.set('sync',{wh:{[key]:hash(word)},sh:{[name]:h}});
- return {c,kv,images,remote,name,key,local,duringPut:f=>duringPut=f,fetches:()=>fetches,failWrite:v=>failWrite=v,failCommit:v=>failCommit=v,failImages:v=>failImages=v,blocked:v=>blocked=v,allow:v=>allow=v};
+ return {c,kv,images,remote,name,key,local,duringPut:f=>duringPut=f,duringText:f=>duringText=f,failArchive:v=>failArchive=v,fetches:()=>fetches,failWrite:v=>failWrite=v,failCommit:v=>failCommit=v,failImages:v=>failImages=v,blocked:v=>blocked=v,allow:v=>allow=v};
 }
 
 function changeRemote(f,change){
@@ -52,4 +52,30 @@ const run=f=>f.c.testRun(()=>{},true);
  console.log('PASS: edit during upload keeps both versions and does not advance baseline; retry safely reports conflict.');
  f=fixture();await run(f);const old=f.kv.get('sync');old.wh[f.key]='older-client-baseline';f.kv.set('sync',old);f.c.D.words[f.key].tr='edited';changeRemote(f,w=>w.sc.reps=9);await assert.rejects(run(f),/Kelime çakışması/);
  console.log('PASS: stale group baseline from an older client cannot be reused.');
+ const setupConflict=async()=>{const x=fixture();await run(x);x.c.D.words[x.key].tr='yerel <img src=x onerror=alert(1)>';x.c.D.words[x.key].amod=100;changeRemote(x,w=>{w.tr='uzak';w.amod=200});await assert.rejects(run(x),/Kelime çakışması/);return x};
+ const getConflict=x=>x.kv.get('sync').wconf[x.key];
+ const pick=(x,side)=>x.c.syncDebug.chooseConflict(getConflict(x).id,side);
+ for(const side of ['L','R']){
+  f=await setupConflict();const rec=getConflict(f);assert(rec.local.tr.startsWith('yerel'));assert.equal(rec.remote.tr,'uzak');
+  const panel=f.c.syncDebug.conflictPanelHtml(f.kv.get('sync'),[]);assert(panel.includes('Bu cihazdaki kaydı koru'));assert(panel.includes('Drive’daki kaydı koru'));assert(panel.includes('&lt;img'));assert(!panel.includes('<img src=x'));
+  await pick(f,side);assert.equal(f.c.D.words[f.key].tr,rec.local.tr);assert.equal(f.remote[f.name].data[f.key].tr,rec.remote.tr);await run(f);
+  const exp=side==='L'?rec.local.tr:rec.remote.tr;assert.equal(f.c.D.words[f.key].tr,exp);assert.equal(f.remote[f.name].data[f.key].tr,exp);assert.equal(Object.keys(f.kv.get('sync').wconf).length,0);
+  const copies=f.kv.get('syncConflictCopies');assert.equal(copies.length,1);assert.equal(copies[0].local.tr,rec.local.tr);assert.equal(copies[0].remote.tr,rec.remote.tr);assert.equal(copies[0].choice,side);await run(f);assert.equal(f.kv.get('syncConflictCopies').length,1);
+  assert(f.c.syncDebug.conflictPanelHtml(f.kv.get('sync'),copies).includes('Çakışma kopyalarını indir'));
+ }
+ console.log('PASS: both choice directions preserve exact copies, UI escapes markup, next sync stable.');
+ f=await setupConflict();const oldId=getConflict(f).id;f.c.D.words[f.key].tr='yeni yerel';await assert.rejects(f.c.syncDebug.chooseConflict(oldId,'R'),/Kayıt değişti/);assert.equal(f.remote[f.name].data[f.key].tr,'uzak');
+ console.log('PASS: stale local version cannot be selected.');
+ f=await setupConflict();await pick(f,'L');changeRemote(f,w=>w.tr='daha yeni uzak');await assert.rejects(run(f),/Kelime çakışması/);assert.equal(f.remote[f.name].data[f.key].tr,'daha yeni uzak');assert.equal(getConflict(f).choice,undefined);assert.equal(f.kv.has('syncConflictCopies'),false);
+ console.log('PASS: stale remote choice rejected; new conflict requires confirmation.');
+ f=await setupConflict();await pick(f,'R');f.failArchive(true);await assert.rejects(run(f),/mock storage failure/);assert(f.c.D.words[f.key].tr.startsWith('yerel'));assert.equal(f.remote[f.name].data[f.key].tr,'uzak');assert.equal(f.kv.has('syncConflictCopies'),false);
+ console.log('PASS: archive write failure blocks replacement.');
+ f=await setupConflict();await pick(f,'L');let reads=0;f.duringText(id=>{if(id===f.name&&++reads===2)changeRemote(f,w=>w.tr='yeniden değişti')});await assert.rejects(run(f),/Drive kaydı değişti/);assert.equal(f.remote[f.name].data[f.key].tr,'yeniden değişti');assert(f.c.D.words[f.key].tr.startsWith('yerel'));
+ console.log('PASS: final remote re-read prevents applying choice to changed shard.');
+ f=fixture();let k2='en:other';for(let i=0;f.c.syncDebug.shard(k2)!==f.c.syncDebug.shard(f.key);i++)k2='en:other'+i;
+ f.c.D.words[k2]={w:'other',tr:'initial'};await run(f);f.c.D.words[f.key].tr='local a';f.c.D.words[k2].tr='local b';changeRemote(f,w=>w.tr='remote a');f.remote[f.name].data[k2].tr='remote b';f.remote[f.name].h=f.c.syncDebug.h53(JSON.stringify(f.remote[f.name].data));
+ await assert.rejects(run(f),/Kelime çakışması/);let pending=Object.values(f.kv.get('sync').wconf)[0];await f.c.syncDebug.chooseConflict(pending.id,'L');await assert.rejects(run(f),/Kelime çakışması/);pending=Object.values(f.kv.get('sync').wconf).find(x=>!x.choice);await f.c.syncDebug.chooseConflict(pending.id,'R');await run(f);
+ assert.equal(f.kv.get('syncConflictCopies').length,2);assert.equal(Object.keys(f.kv.get('sync').wconf).length,0);assert.equal(f.c.D.words[f.key].tr,f.remote[f.name].data[f.key].tr);assert.equal(f.c.D.words[k2].tr,f.remote[f.name].data[k2].tr);
+ console.log('PASS: two conflicts in the same shard retain both decisions and copies.');
+
 })().catch(e=>{console.error(e);process.exitCode=1});
