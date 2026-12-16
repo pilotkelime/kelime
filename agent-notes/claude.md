@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v496: Sözlük filtresine 'TÜR' grubu (🔤 Tek kelime / 🧩 Öbek; boşluk içeren = öbek), kullanım sıklığı sıralamasıyla birlikte çalışır. tests/dict-kind.cjs
 - v495: 'Claude ile hazırla' panelinin başına '📊 Eksik özeti' (anlamı yok / ipucu eksik / tek anlamlı / eksik cümle; dokununca ilgili bölüme gider, bpGo). tests/bridge-summary.cjs
 - v494: '🈳 Türkçe anlamı eksik' filtresinde de '✨ N kelimeyi Claude hazırlığına ekle' düğmesi (misQueue).
 - v493: Eksik anlam kontrolünde yeni anlam kartta zaten varsa tekrar eklenmez (bildirim: ♻️); sözlük Kontrol filtresine '🈳 Türkçe anlamı eksik' eklendi. tests/sense-dup-notr.cjs
