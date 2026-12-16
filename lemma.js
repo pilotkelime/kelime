@@ -23,8 +23,22 @@ const DSORT={pos:'Anki sırası',az:'A–Z',lv:'Seviye',new:'🕒 En yeni',freq:
 const fqOf=w=>{const g=x=>{const t=String(x&&x.tags||'');return/Siklik::3/.test(t)?3:/Siklik::2/.test(t)?2:/Siklik::1/.test(t)?1:0};return g(w)||(w&&w.of&&D.words[w.of]?g(D.words[w.of]):0)};
 // Bilimsel sıklık verisi: wordfreq (derlem tabanlı) en sık 100.000 kelime, sıra numarasıyla (freq-en/de/ru.txt). Sıklık sırası = 1 en sık kelime.
 const FQ={};
-const fqReady=l=>!!(FQ[l]&&FQ[l].m);
-function fqLoad(l){if(FQ[l])return FQ[l].p||Promise.resolve();const e=FQ[l]={m:null,p:null};e.p=fetch('freq-'+l+'.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const m=new Map();let n=0;for(const x of t.split('\n')){if(x){m.set(x,++n)}}e.m=m}).catch(()=>{e.m=new Map()});return e.p}
+const fqReady=l=>!!(FQ[l]&&FQ[l].m&&(!FQ[l].failed||Date.now()<FQ[l].retryAt));
+function fqLoad(l){
+ if(FQ[l]&&(!FQ[l].failed||Date.now()<FQ[l].retryAt))return FQ[l].p||Promise.resolve();
+ const e=FQ[l]={m:null,p:null,failed:false};
+ e.p=fetch('freq-'+l+'.txt').then(r=>{if(!r.ok||/\b(?:text\/html|application\/xhtml\+xml)\b/i.test(r.headers?.get('content-type')||''))throw new Error('Sıklık dosyası yok');return r.text()}).then(t=>{
+  if(/^\s*</.test(t)||!t.trim())throw new Error('Geçersiz sıklık dosyası');
+  const m=new Map();let n=0;for(const x of t.split(/\r?\n/)){if(x){m.set(x,++n)}}e.m=m;
+ }).catch(()=>{e.failed=true;e.retryAt=Date.now()+30000;e.m=new Map()});return e.p;
+}
+// Keep the tag-based fallback while offline, but retry when the connection returns.
+// Never redraw an active review screen because a background file loaded.
+if(typeof window!=='undefined')window.addEventListener?.('online',()=>{
+ const failed=Object.keys(FQ).filter(l=>FQ[l].failed);
+ if(!failed.length)return;
+ Promise.all(failed.map(l=>{delete FQ[l];return fqLoad(l)})).then(()=>{if(failed.some(l=>!FQ[l].failed)&&typeof tab!=='undefined'&&tab==='dict'&&typeof draw==='function')draw()});
+});
 // Kelimenin sıklık sırası (küçük sayı = sık). Öbeklerde en nadir parça esas alınır; bilinmeyen/yüklenmemiş = 0
 function fqRank(l,w){const m=FQ[l]&&FQ[l].m;if(!m||!w||!w.w)return 0;let t=norm(String(w.w).normalize('NFC')).replace(/\([^)]*\)/g,' ').replace(/[.,;:!?"«»„“]+/g,' ').trim().split(/\s+/).filter(Boolean);
  if(t.length>1&&((l==='en'&&t[0]==='to')||(l==='de'&&/^(der|die|das|ein|eine|sich)$/.test(t[0]))))t=t.slice(1);
