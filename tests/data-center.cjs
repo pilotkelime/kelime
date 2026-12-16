@@ -6,7 +6,7 @@ const read = n => fs.readFileSync(require('node:path').join(__dirname,'..',n),'u
 const backup = read('backup.js'), sync = read('sync.js'), ai = read('ai.js'), index = read('index.html'), ex = read('exporter.js'), css = read('lexora-theme.css');
 const slice = (s,a,b) => s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)+a.length));
 const calls = [], data = new Map(), els = new Map();
-const ctx = vm.createContext({window:{},localStorage:{getItem:k=>data.get(k)||null},CID:'cid',LAST:'last',ERR:'err',busy:false,curMsg:'',restorePaused:()=>false,fmt:x=>'DATE:'+x,esc:x=>String(x),backupStatus:()=> 'ZIP status',lxIcon:x=>'<svg data-icon="'+x+'"></svg>',setTimeout:()=>{},refreshConflictPanel:()=>{},snapFill:()=>{},document:{getElementById:id=>els.get(id)},go:x=>calls.push(['go',x]),lxOpenAddSrc:x=>calls.push(['source',x]),history:{state:{lexoraRoute:{}},back:()=>calls.push(['back'])},lxRouteDepth:1});
+const ctx = vm.createContext({window:{},localStorage:{getItem:k=>data.get(k)||null},autoEnabled:()=>data.get('auto')==='1',CID:'cid',LAST:'last',ERR:'err',busy:false,curMsg:'',restorePaused:()=>false,fmt:x=>'DATE:'+x,esc:x=>String(x),backupStatus:()=> 'ZIP status',lxIcon:x=>'<svg data-icon="'+x+'"></svg>',setTimeout:()=>{},refreshConflictPanel:()=>{},snapFill:()=>{},document:{getElementById:id=>els.get(id)},go:x=>calls.push(['go',x]),lxOpenAddSrc:x=>calls.push(['source',x]),history:{state:{lexoraRoute:{}},back:()=>calls.push(['back'])},lxRouteDepth:1});
 vm.runInContext(slice(sync,'window.syncStatusLine=','window.syncGo='),ctx);
 ctx.syncBox=ctx.window.syncBox;ctx.syncStatusLine=ctx.window.syncStatusLine;
 vm.runInContext(backup.slice(backup.indexOf('function lxDataTile(')), ctx);
@@ -19,6 +19,9 @@ assert.match(html,/id="bs"/);
 data.set('cid','mock.apps.googleusercontent.com');data.set('last','100');
 html=out();
 assert.match(html,/Son eşitleme: DATE:100/);
+assert.match(html,/id="lx-sync-auto" type="checkbox" role="switch"/);
+assert.doesNotMatch(html,/id="lx-sync-auto"[^>]*checked\s+onchange/);
+data.set('auto','1');assert.match(out(),/id="lx-sync-auto"[^>]*checked\s+onchange/);
 assert.equal((html.match(/onclick="syncGo\(\)"/g)||[]).length,1);
 assert.match(html,/id="sync-conflicts"/);
 assert.match(html,/syncReset\(\)/);
