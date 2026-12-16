@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v499: AnkiDroid deste ekranı: her zaman 3 dil destesi (İngilizce/Almanca/Rusça), alt desteler varsayılan gizli (Ayarlar'da 'Alt desteleri göster'), dil destesi ⏸/▶ ile beklemeye alınır (D.adPaused; Tüm kelimeler ve toplam sayıma girmez, doğrudan açılınca çalışır). tests/deck-pause.cjs
 - v498: Sözlük filtresine 'ANLAM GÖRÜNÜMÜ' (📚 Anlamlar tek kelimede / 🧩 Her anlam ayrı satır; varsayılan her anlam ayrı), yalnız dictList'te uygulanır (dictMatch/imgItems/misQueue etkilenmez). tests/dict-sense-view.cjs
 - v497: Çok anlamlı kelime satırları: yeni anlam eklenince / sözlük açılınca eksik anlam kartları oluşur (senseSyncLazy, bridgeCore addN), resmi olmayan anlam boş kalır (senseParts positional imgs), çocuk satırı ana resmi ödünç almaz, '· N. anlam' etiketi, ana satır tüm anlamları gösterir. tests/sense-rows.cjs
 - v496: Sözlük filtresine 'TÜR' grubu (🔤 Tek kelime / 🧩 Öbek; boşluk içeren = öbek), kullanım sıklığı sıralamasıyla birlikte çalışır. tests/dict-kind.cjs
