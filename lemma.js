@@ -55,9 +55,9 @@ function dictScreen(v){const l=lang(),all=memo('dall'+l,()=>dictAll(l)),withImg=
 function dfSet(k,val){const f=dfo();f[k]=f[k]===val&&k!=='lv'?'all':val;save();draw()}
 function dfSort(){const f=dfo(),ks=Object.keys(DSORT);f.sort=ks[(ks.indexOf(f.sort)+1)%ks.length];save();draw()}
 // v406: Sözlük araç çubuğu — filtreler alttan açılan sayfada (Uygula/İptal), sıralama açılır menüde. Filtre ölçütleri (D.df: lv, img, src, chk, sort) aynen korunur.
-const DFK=['lv','img','src','chk'];
-const DFL={lv:{1:'1',2:'2',3:'3',4:'4',k:'✓ Bilinen',ign:'🚫 Yok sayılan'},img:{img:'🖼 Resimli',no:'📝 Resimsiz'},src:{anki:'🃏 Anki',lingq:'🟡 LingQ'},chk:{mis:'⚠️ Cümlesi eksik',upd:'🕒 Son güncellenen',weak:'🌗 Zayıf anlamı olan',sus:'⏸ Askıdaki',notr:'🈳 Türkçe anlamı eksik'}};
-const DFT={lv:'SEVİYE',img:'RESİM',src:'KAYNAK',chk:'KONTROL'};
+const DFK=['lv','kind','img','src','chk'];
+const DFL={lv:{1:'1',2:'2',3:'3',4:'4',k:'✓ Bilinen',ign:'🚫 Yok sayılan'},img:{img:'🖼 Resimli',no:'📝 Resimsiz'},src:{anki:'🃏 Anki',lingq:'🟡 LingQ'},kind:{word:'🔤 Tek kelime',phrase:'🧩 Öbek'},chk:{mis:'⚠️ Cümlesi eksik',upd:'🕒 Son güncellenen',weak:'🌗 Zayıf anlamı olan',sus:'⏸ Askıdaki',notr:'🈳 Türkçe anlamı eksik'}};
+const DFT={lv:'SEVİYE',kind:'TÜR',img:'RESİM',src:'KAYNAK',chk:'KONTROL'};
 const DF_ICO={f:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>',s:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 16l4 4 4-4M16 20V4M12 8l4-4 4 4"/></svg>',c:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'};
 const dfAct=f=>DFK.filter(k=>f[k]&&f[k]!=='all'&&DFL[k][f[k]]);
 const dsortName=k=>String(DSORT[k]||DSORT.pos).replace(/^[^\p{L}\p{N}]+/u,'');
@@ -191,7 +191,7 @@ function dictRefreshRows(){const host=dhost();let gone=0;document.querySelectorA
  if(gone&&host){const c=$('#dcount');if(c)c.textContent=c.textContent.replace(/^[\d.]+ sonuç/,host._res.length.toLocaleString('tr')+' sonuç');dictFoot()}}
 
 function dLvOf(w0){const w=lvW(w0);return w.s==2?'k':String(Math.min(4,w.lv||1))}
-function dictMatch(w,f){f=f||dfo();if(f.lv==='ign')return w.s==3&&(!f.ig||f.ig==='all'||igKind(w)===f.ig)&&(f.src==='all'||(f.src==='anki'?!!w.note:/lingq/.test(w.src||'')||w.deck==='LingQ'));return w.s!=3&&(f.lv==='all'||dLvOf(w)===f.lv)&&(f.img==='all'||(f.img==='img'?picGood(w)&&!needsPic(w):needsPic(w)))&&(f.src==='all'||(f.src==='anki'?!!w.note:(w.src==='lingq'||w.deck==='LingQ')))&&(f.chk!=='mis'||sentMiss(w))&&(f.chk!=='upd'||updAt(w)>0)&&(f.chk!=='weak'||weakSense(w))&&(f.chk!=='sus'||!!w.susp)&&(f.chk!=='notr'||(!w.of&&!cleanM(w.tr)))}
+function dictMatch(w,f){f=f||dfo();if(f.kind==='word'||f.kind==='phrase'){if((f.kind==='phrase')!==/\s/.test(String(w.w||'').trim()))return false}if(f.lv==='ign')return w.s==3&&(!f.ig||f.ig==='all'||igKind(w)===f.ig)&&(f.src==='all'||(f.src==='anki'?!!w.note:/lingq/.test(w.src||'')||w.deck==='LingQ'));return w.s!=3&&(f.lv==='all'||dLvOf(w)===f.lv)&&(f.img==='all'||(f.img==='img'?picGood(w)&&!needsPic(w):needsPic(w)))&&(f.src==='all'||(f.src==='anki'?!!w.note:(w.src==='lingq'||w.deck==='LingQ')))&&(f.chk!=='mis'||sentMiss(w))&&(f.chk!=='upd'||updAt(w)>0)&&(f.chk!=='weak'||weakSense(w))&&(f.chk!=='sus'||!!w.susp)&&(f.chk!=='notr'||(!w.of&&!cleanM(w.tr)))}
 
 // Yok sayılanları türüne göre ayıkla
 const IG_REAL=new Set("alderman badger bale bloodshed bowler cant catheterization chary citations colt crowning defectors dolly elan err felling glazier grove hammy hurly lancet lancing laugher nonfictional parsec planer plait pong possum privet proctor puss regent relitigating reprints rial rover shoo spinel timewise toed tory tuff yuck yum nighter dotterel kea daemon finders insta mod prof ping slowmo writership superthin semiserious unboil undersleep nilly hench bossa doobly gooning".split(' '));
