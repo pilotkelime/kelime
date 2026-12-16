@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v504: Gizli karşılık listesi (w.alt, anlam başına ≤10 karşılık, ≤26 harf; kartta/dışa aktarımda görünmez): senseOfCtx 4. parametre alt, Claude ile toplu doldurma (altList/altPrompt/aiAlt, 'Gizli karşılık genişletme' bölümü + Eksik özeti satırı), sözlük filtresi '🧩 Gizli karşılığı yok', Anlam ekle > 'Gizli karşılık'. tests/alt-hidden.cjs
 - v503: Cümle altı kelime satırında (ctxMean) cümle çevirisiyle eşleşen karşılık sense içinde başa alınır (yalnız görüntü; depodaki sıra değişmez).
 - v502: Cümle/video altındaki kelime listesi: cümledeki anlam bilinen (✓) bir anlamsa kelime listelenmez (ctxKnown, lingq.js). tests/ctx-mean.cjs genişletildi
 - v501: Kelime penceresine '➕ Anlam ekle' (addMeanOpen/addMeanDo, lingq.js): cümle çevirisinden öneri çipleri, mevcut anlamın yanına ya da yeni anlam olarak; not alanı + anlam kartları eşitlenir. tests/add-meaning.cjs
