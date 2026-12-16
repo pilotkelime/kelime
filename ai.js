@@ -230,7 +230,7 @@ function bridgeCore(arr,l){AP={empty:0,bad:[],noNote:0,noTr:[],dup:[]};let ok=0,
   if(r.tagsonly){if(aiTagsOnly(k,r))ok++;continue}
   const lem=String(r.lemma||word).replace(/<[^>]*>/g,'').trim(),lk=wkey(l,lem);
   if(lk!==k&&!/\s/.test(word)){const base=D.words[lk]||{w:lem,s:1,lv:1,int:0};D.words[lk]=base;aiApply(lk,r);syncLv(base);Object.assign(D.words[k],{of:lk,tr:base.tr,en:base.en})}else{aiApply(k,r);syncLv(D.words[k])}ok++;if(D.words[k]){delete D.words[k].misq;delete D.words[k].prep}}
- if(fillN){try{senseSync()}catch(e){}DV++}
+ if(fillN||addN){try{senseSync()}catch(e){}DV++}
  save();return{ok,addN,fillN,miss}}
 function bridgeApply(){const m=$('#bmsg'),raw=$('#bjson').value,arr=jsonObjs(raw);if(!arr.length){m.textContent='Cevapta tamamlanmış kelime bulunamadı. Claude\'un cevabını kopyaladığından emin ol.';return}
  const l=lang(),{ok,addN,fillN,miss}=bridgeCore(arr,l);bigOk(ok,miss.length);const left=pendingWords(l).length;m.innerHTML=`✅ ${ok} kelime işlendi${addN?` · ➕ ${addN} yeni anlam eklendi`:''}${fillN?` · ✍️ ${fillN} eksik cümle tamamlandı`:''}${AP.empty?` · ℹ️ ${AP.empty} kelimede yeni anlam yok (cevapta boş dizi)`:''}${AP.dup.length?` · ♻️ ${AP.dup.length} kelimede yeni anlam kartta zaten vardı, tekrar eklenmedi (${esc(AP.dup.slice(0,4).join(', '))})`:''}${AP.bad.length?` · ⚠️ ${AP.bad.length} kelimede yeni anlamın Türkçesi veya cümlesi boş geldi, eklenmedi (${esc(AP.bad.slice(0,4).join(', '))})`:''}${AP.noNote?` · ⚠️ ${AP.noNote} kelime kart notu olmadığı için eklenemedi`:''}${AP.noTr.length?` · ⚠️ ${AP.noTr.length} kelimede Türkçe anlam boş geldi (${esc(AP.noTr.slice(0,4).join(', '))})`:''}. ${left} kelime bekliyor.${miss.length?' Bulunamayan: '+esc(miss.join(', ')):''}`;$('#bjson').value='';setTimeout(draw,1800)}
