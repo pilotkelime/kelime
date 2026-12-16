@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v517: one-time senseImgFix(): old sense child cards that carried ALL parent images now keep only their own sense image (parent and hand-edited images untouched); runs from cardsRaw when senseCards is on (conf().imgfix509).
 - v509: sentence/video word-row level circle now shows the level of the sense used in THIS sentence (ctxLv) instead of the word's min level, so changing a sense level in the word sheet shows at once; sheet close() bumps DV.
 - v508: word sheet sense-level pills / Anlam ekle now call bgRefresh() so the sentence/video word list underneath updates immediately (sheet stays open).
 - v507: new manual sense clears sgk/altk so the word re-enters Eksik özeti ('Anlamdan az cümlesi/İngilizcesi olan'); sentence-gap prompt also asks `en` per missing sense and aiFillSents appends it to w.en/note İngilizce.
