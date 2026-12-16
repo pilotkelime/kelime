@@ -15,13 +15,11 @@
     const d = document.createElement('div');
     d.id = 'lxCreate';
     d.className = 'lx-create';
-    d.innerHTML = '<div class="lx-cbg" onclick="lxCloseCreate()"></div><div class="lx-cpanel" role="dialog" aria-label="Oluştur">' +
-      '<i class="lx-grab" aria-hidden="true"></i><h3>Oluştur</h3>' +
+    d.innerHTML = '<div class="lx-cbg" onclick="lxCloseCreate()"></div><div class="lx-cpanel" role="dialog" aria-label="Ders ekle">' +
+      '<i class="lx-grab" aria-hidden="true"></i><h3>Ders ekle</h3>' +
       row('download', 'Ders içe aktar', 'Metin, web bağlantısı, dosya veya YouTube ile ders ekle.', "lxGoAdd(null)") +
       row('sparkles', 'Yapay zekâ ile ders üret', 'Konu ve seviye seç; Türkçe çevirili ders hazırlansın.', "lxGoAdd('ai')") +
       row('headphones', "LingQ'dan ders getir", 'Kurslar sesleri, cümle zamanları ve seviyeleriyle gelir.', "lxCloseCreate();go('lqimp')") +
-      row('cards', 'Anki / LingQ kelime içe aktar', 'Deste (.apkg), LingQ (.csv) veya kelime listesi.', "lxGoAdd('anki')") +
-      row('cloud', 'Yedek ve eşitleme', 'Verilerini indir veya Drive ile eşitle.', "lxCloseCreate();go('bak')") +
       '</div>';
     document.body.appendChild(d);
     const b = document.querySelector('#nav .nv-add');

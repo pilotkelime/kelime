@@ -3392,3 +3392,20 @@ body.reviewing .rev #cf{margin-top:0}
 #v .lx-data .lx-data-auto{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:10px 0;border-top:1px solid var(--line);box-sizing:border-box;cursor:pointer}
 #v .lx-data .lx-data-auto input[type=checkbox]{appearance:none;-webkit-appearance:none;box-sizing:border-box;flex:0 0 44px;width:44px;height:26px;min-width:44px;min-height:26px;margin:0;padding:0;border-radius:999px;border:1px solid var(--line);background-color:var(--muted,#87929d);background-image:radial-gradient(circle,#fff 0 9px,transparent 9.5px);background-repeat:no-repeat;background-size:22px 22px;background-position:2px center;cursor:pointer;box-shadow:none;transition:none}
 #v .lx-data .lx-data-auto input[type=checkbox]:checked{border-color:var(--ac);background-color:var(--ac);background-position:18px center}
+
+
+/* v523: a single compact playback shortcut, only while its player is hidden. */
+#v .vsb .vl-compact-play,#v .rd-pills .rd-compact-play{display:none!important}
+body.vmini #v .vl-sentence-head .vsb .vl-compact-play,
+body.vl-controls-collapsed #v .rd-pills .rd-compact-play{
+ display:inline-flex!important;align-items:center;justify-content:center;
+ box-sizing:border-box;flex:0 0 44px;width:44px;min-width:44px;height:44px;min-height:44px;
+ padding:0;border:1.5px solid var(--line,#8885);border-radius:13px;
+ background:var(--card,var(--bg));color:var(--fg);cursor:pointer
+}
+#v .vl-compact-play svg,#v .rd-compact-play svg{width:22px;height:22px}
+#v .vl-compact-play:focus-visible,#v .rd-compact-play:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+body.vmini #v .vl-sentence-head{flex-wrap:wrap}
+body.vmini #v .vl-sentence-head .vsb{min-width:0;max-width:100%;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end}
+body.vl-controls-collapsed #v .rd-title-line{flex-wrap:wrap}
+body.vl-controls-collapsed #v .rd-pills{max-width:100%;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
