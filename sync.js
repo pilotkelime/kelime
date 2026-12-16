@@ -47,8 +47,45 @@ function decide(l,r,lh,rh,bh,prefRemote){
  if(l!==undefined){if(bh===undefined)return'L';return lh===bh?'X':'L'}
  if(r!==undefined){if(bh===undefined)return'R';return rh===bh?'X':'R'}
  return'X'}
-const ENR=['hint','tr','en','ex','pos','ar','note','img'];
-const prog=w=>(w&&w.sc&&w.sc.reps)||0;
+// A scheduling record and its level/suspension fields must move together.
+const STUDY=new Set(['sc','s','lv','sl','due','int','susp','susp0','bury','flag']);
+const IDENTITY=['of','lem','sn','spl','deck','w','l'];
+function wordGroups(w){
+ const content={},study={};
+ for(const k of Object.keys(w).sort()){if(k==='amod')continue;(STUDY.has(k)?study:content)[k]=w[k]}
+ return {content,study,shape:[...IDENTITY.map(k=>w[k]),...['mid','nid','cid','guid','ord'].map(k=>w.note&&w.note[k])],tr:w.tr};
+}
+function wordHashes(w){
+ const g=wordGroups(w);
+ return [hj(g.content),hj(g.study),hj(g.shape),hj(g.tr)];
+}
+// Only merge disjoint changes with a known common baseline. Meaning order,
+// hidden synonyms, note fields and example/image positions stay together.
+function mergeWord(l,r,b,bh){
+ const a=wordGroups(l),z=wordGroups(r),lh=wordHashes(l),rh=wordHashes(r);
+ if(!Array.isArray(b)||b.length!==5||b[4]!==bh){
+  // A legacy baseline cannot distinguish edits; identical grouped values are safe.
+  if(lh[0]!==rh[0]||lh[1]!==rh[1])return null;
+  b=[...lh,bh];
+ }
+ const pick=i=>lh[i]===rh[i]?'L':lh[i]===b[i]?'R':rh[i]===b[i]?'L':null;
+ const c=pick(0),p=pick(1);
+ if(!c||!p)return null;
+ // A change of card identity or indexed meanings cannot be paired with
+ // independent progress on the old card/meaning positions.
+ if(c!==p){
+  const ch=c==='L'?lh:rh,other=c==='L'?rh:lh;
+  if(ch[2]!==b[2]&&other[1]!==b[1])return null;
+  if(ch[3]!==b[3]&&other[1]!==b[1]&&(l.sl||r.sl||l.sn||r.sn||l.spl||r.spl||/[\/]|(?:^|\s)\d+[.)]/.test(String(l.tr||'')+' '+String(r.tr||''))))return null;
+ }
+ const m=Object.assign({},c==='L'?a.content:z.content,p==='L'?a.study:z.study);
+ // amod is an edit timestamp, not card content. Preserve the latest one.
+ if(l.amod!==undefined||r.amod!==undefined){
+  if(l.amod!==undefined&&typeof l.amod!=='number'||r.amod!==undefined&&typeof r.amod!=='number')return null;
+  m.amod=Math.max(l.amod||0,r.amod||0);
+ }
+ return m;
+}
 
 // ---------- ana eşitleme ----------
 async function run(say,interactive){
@@ -61,7 +98,7 @@ async function runUnlocked(say,interactive){
  const ckpt=async()=>{await dataPut(D);await kvPut('sync',base)};
  try{
   say('Drive\'a bağlanılıyor…');const files=await list(),F={};files.forEach(f=>F[f.name]=f);
-  base=(await kvGet('sync'))||{};base.wh=base.wh||{};base.sh=base.sh||{};base.rh=base.rh||{};base.im=base.im||{};
+  base=(await kvGet('sync'))||{};base.wh=base.wh||{};base.wf=base.wf||{};base.sh=base.sh||{};base.rh=base.rh||{};base.im=base.im||{};
   const dvAtStart=DV;let applied=0;
   // 1b) dersler: her ders ayrı küçük dosya (L-<id>); büyük tek dosya telefonda indirilemiyordu
   {say('Dersler karşılaştırılıyor…');await sleep(20);base.th=base.th||{};
@@ -101,7 +138,7 @@ async function runUnlocked(say,interactive){
   // 1) kelimeler
   say('Kelimeler karşılaştırılıyor…');await sleep(20);
   const L=D.words,lh={},byShard=Array.from({length:NSH},()=>[]);
-  for(const k in L){lh[k]=hj(L[k]);byShard[shard(k)].push(k)}
+  for(const k in L){lh[k]=hj(L[k]);byShard[shard(k)].push(k);if(lh[k]===base.wh[k]&&(!Array.isArray(base.wf[k])||base.wf[k][4]!==lh[k]))base.wf[k]=[...wordHashes(L[k]),lh[k]]}
   const baseByShard=Array.from({length:NSH},()=>[]);for(const k in base.wh)baseByShard[shard(k)].push(k);
   const changed=new Set();for(const k in L)if(lh[k]!==base.wh[k])changed.add(shard(k));for(const k in base.wh)if(!(k in L))changed.add(shard(k));
   let delPlan=0;const newBase={},baseN0=Object.keys(base.wh).length;
@@ -115,23 +152,24 @@ async function runUnlocked(say,interactive){
    say('Kelimeler eşitleniyor… '+(++doneN)+'/'+todoN.length+' değişen parça ('+(NSH-todoN.length)+' parça aynı, atlandı)');
    let R={};if(remoteChanged)R=JSON.parse(await getText(rem.id));
    const keys=new Set([...byShard[s],...baseByShard[s],...Object.keys(R)]),fin={},sops=[];let differsFromRemote=false;
+   const assertUnchanged=()=>{for(const k of keys)if(hj(D.words[k])!==lh[k])throw new Error('Eşitleme sırasında kelime değişti. Bu parça yeniden denenecek.');};assertUnchanged();
    for(const k of keys){const l=L[k],r=R[k],rhh=hj(r);
-    const d=remoteChanged?decide(l,r,lh[k],rhh,base.wh[k],(a,b)=>prog(b)>prog(a)):(l!==undefined?'L':'X');
+    const d=remoteChanged?decide(l,r,lh[k],rhh,base.wh[k]):(l!==undefined?'L':'X');
     if(remoteChanged&&l!==undefined&&r!==undefined&&lh[k]!==rhh&&lh[k]!==base.wh[k]&&rhh!==base.wh[k]){
-     // iki taraf da değişti: kazananı seç ama kaybedenin zenginleştirmesini (ipucu, anlam, örnek…) kaybetme
-     const win=d==='R'?r:l,los=d==='R'?l:r,m=Object.assign({},win);let ch=false;
-     for(const f of ENR){const e=m[f];if((e==null||e===''||(Array.isArray(e)&&!e.length))&&los[f]!=null&&los[f]!==''){m[f]=los[f];ch=true}}
-     if(ch){fin[k]=m;if(hj(m)!==lh[k])sops.push([k,m,lh[k]]);if(hj(m)!==rhh)differsFromRemote=true;continue}}
+     const m=mergeWord(l,r,base.wf[k],base.wh[k]);
+     if(!m)throw new Error('Kelime çakışması: '+k+' — iki cihazdaki kayıt farklı; güvenlik için bu parça yazılmadı. İki cihazdaki sürümü kontrol et.');
+     fin[k]=m;if(hj(m)!==lh[k])sops.push([k,m,lh[k]]);if(hj(m)!==rhh)differsFromRemote=true;continue}
     if(d==='L'){fin[k]=l;if(remoteChanged&&lh[k]!==rhh)differsFromRemote=true}
     else if(d==='R'){fin[k]=r;sops.push([k,r,lh[k]])}
     else{if(l!==undefined){sops.push([k,undefined,lh[k]]);delPlan++}else if(remoteChanged&&r!==undefined)differsFromRemote=true}}
    const needUp=remoteChanged?(differsFromRemote||forceUp):localChanged;
    if(delPlan>500&&delPlan>baseN0*0.2)throw new Error('Çok sayıda kelime ('+delPlan+') silinecek görünüyor. Güvenlik için eşitleme durduruldu. Gerekirse bana yaz.');
-   let nh=rHash;
+   assertUnchanged();let nh=rHash;
    if(needUp){const str=JSON.stringify(fin);nh=h53(str);await put(name,str,'application/json',rem&&rem.id,{h:nh})}
-   for(const[k,v,h]of sops){const cur=D.words[k];if(hj(cur)!==h)continue;if(v===undefined)delete D.words[k];else D.words[k]=v;applied++}
+   assertUnchanged();
+   for(const[k,v,h]of sops){if(v===undefined)delete D.words[k];else D.words[k]=v;applied++}
    if(nh!==undefined)base.sh[name]=nh;
-   for(const k of keys){if(k in fin)base.wh[k]=hj(fin[k]);else delete base.wh[k]}
+   for(const k of keys){if(k in fin){base.wh[k]=hj(fin[k]);base.wf[k]=[...wordHashes(fin[k]),base.wh[k]]}else{delete base.wh[k];delete base.wf[k]}}
    if(doneN%10===0)await ckpt()}
   await ckpt();
   // 3) tekrar geçmişi (birleşim)
@@ -208,5 +246,5 @@ async function auto(){if(window.lexoraRestoreStale()||restorePaused()||gateBusy|
  try{await run(()=>{},false)}catch(e){if(e.message!=='GIRIS')localStorage.setItem(ERR,e.message)}}
 setTimeout(auto,2000);setInterval(auto,3*60*1000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&resumeWanted&&!busy&&!stopReq)setTimeout(()=>window.syncNow(),600);if(document.visibilityState==='visible'&&Date.now()-lastRun>(localStorage.getItem(ERR)?20*1000:5*60*1000))setTimeout(auto,800)});
-window.syncDebug={h53,decide,shard,auto,silentToken};
+window.syncDebug={h53,decide,shard,auto,silentToken,wordHashes,mergeWord};
 })();
