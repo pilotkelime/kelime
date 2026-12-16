@@ -3387,3 +3387,8 @@ body.reviewing .rev #cf{margin-top:0}
 #v .lx-setcard .lx-language-row>.lx-mini-seg button{width:100%;min-width:0}
 @media(min-width:600px){#v .lx-setcard .lx-language-row{grid-template-columns:46px minmax(0,1fr) minmax(132px,180px)}#v .lx-setcard .lx-language-row>.lx-mini-seg{grid-column:3}}
 @media(max-width:340px){#v .lx-data .lx-data-tile{padding:10px;min-height:118px}}
+
+/* Data center: same native control and dimensions as settings switches. */
+#v .lx-data .lx-data-auto{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:10px 0;border-top:1px solid var(--line);box-sizing:border-box;cursor:pointer}
+#v .lx-data .lx-data-auto input[type=checkbox]{appearance:none;-webkit-appearance:none;box-sizing:border-box;flex:0 0 44px;width:44px;height:26px;min-width:44px;min-height:26px;margin:0;padding:0;border-radius:999px;border:1px solid var(--line);background-color:var(--muted,#87929d);background-image:radial-gradient(circle,#fff 0 9px,transparent 9.5px);background-repeat:no-repeat;background-size:22px 22px;background-position:2px center;cursor:pointer;box-shadow:none;transition:none}
+#v .lx-data .lx-data-auto input[type=checkbox]:checked{border-color:var(--ac);background-color:var(--ac);background-position:18px center}
