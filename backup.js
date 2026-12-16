@@ -25,6 +25,32 @@ async function backupShare(){const m=$('#bm');m.textContent='Hazırlanıyor… (
   await navigator.share({files:fs,title:'Lexora yedek'});m.textContent='✅ Paylaşıldı ('+fs.length+' dosya). Drive veya e-postaya kaydettiysen yedeğin güvende.';draw2()}
  catch(e){if(e.name!=='AbortError')m.textContent=e.message;else m.textContent=''}}
 let pendingRestore=null;
+// Independent of rolling daily snapshots; keep the state immediately before a restore.
+const RESTORE_RECOVERY='restoreRecovery',RESTORE_RECOVERY_META='restoreRecoveryMeta';
+async function restoreRecoveryGet(key=RESTORE_RECOVERY){const db=await dataDb();return new Promise((ok,no)=>{const r=db.transaction('kv').objectStore('kv').get(key);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function restoreKv(write){const db=await dataDb();return new Promise((ok,no)=>{const t=db.transaction('kv','readwrite');t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error);try{write(t.objectStore('kv'))}catch(e){try{t.abort()}catch(_){}no(e)}})}
+async function restoreImageGet(k){const db=await idb();return new Promise((ok,no)=>{const r=db.transaction('i').objectStore('i').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function safeRestore(next,images=[]){
+ if(!next||!next.words||!Array.isArray(next.texts)||!window.booted||noSave)throw new Error('Veri deposu geri yüklemeye hazır değil.');
+ if(typeof window.syncRestoreGuard!=='function')throw new Error('Güvenli geri yükleme hazır değil; uygulamayı yeniden aç.');
+ return window.syncRestoreGuard(async()=>{
+  const originals=[];for(const [k] of images){const b=await restoreImageGet(k);if(b)originals.push([k,b])}
+  while(saving)await new Promise(r=>setTimeout(r,50));
+  const beforeDV=DV;
+  const at=Date.now();await restoreKv(kv=>{kv.put({at,data:D,images:originals},RESTORE_RECOVERY);kv.put({at},RESTORE_RECOVERY_META)});
+  let imageAttempt=false;
+  try{
+   if(images.length){imageAttempt=true;await putImgs(images)}
+   if(DV!==beforeDV)throw new Error('Geri yükleme sırasında mevcut veri değişti. Tekrar dene.');
+   clearTimeout(saveT);saveT=null;while(saving)await new Promise(r=>setTimeout(r,50));
+   if(DV!==beforeDV)throw new Error('Geri yükleme sırasında mevcut veri değişti. Tekrar dene.');
+   // Commit restored data and invalidate the old sync baseline atomically.
+   await restoreKv(kv=>{kv.put(next,'D');kv.delete('sync')});
+   D=next;cur=0;save();for(const k in urls)delete urls[k];for(const k in dataUrls)delete dataUrls[k];
+  }catch(e){if(imageAttempt&&originals.length){try{await putImgs(originals)}catch(_){throw new Error('Geri yükleme tamamlanmadı; önceki kopya saklandı, resimleri kurtarma kopyasından geri yükle.')}}throw e}
+ });
+}
+async function recoverBeforeRestore(){try{const r=await restoreRecoveryGet();if(!r||!r.data)return;if(!confirm('Son geri yükleme öncesindeki kelime, ders ve değiştirilen resimleri kurtar? Mevcut durum da geri dönüş için saklanır.'))return;await safeRestore(r.data,r.images||[]);go('lib');toast('✅ Önceki veriler kurtarıldı. Drive eşitlemesi duraklatıldı.')}catch(e){toast('Kurtarılamadı: '+e.message)}}
 async function backupPick(el){const fl=[...el.files],m=$('#bm');if(!fl.length)return;m.textContent='Okunuyor…';
  try{let o=null;const zs=[];for(const f of fl){const z=await JSZip.loadAsync(f);zs.push(z);const j=z.file('veri.json');if(j){o=JSON.parse(await j.async('string'));if(o.app!=='kelime-atolyesi'||!o.data||!o.data.words||!Array.isArray(o.data.texts))throw new Error('Yedek dosyası bozuk.')}}
   if(!o)throw new Error('veri.json bulunamadı. Bu bir Kelime Atölyesi yedeği değil ya da 1. parça seçilmedi.');
@@ -34,8 +60,8 @@ async function backupPick(el){const fl=[...el.files],m=$('#bm');if(!fl.length)re
  catch(e){m.textContent='Okunamadı: '+e.message}el.value=''}
 async function backupRestore(){const p=pendingRestore,m=$('#bm');if(!p)return;m.textContent='Geri yükleniyor…';
  try{const list=[];for(const x of p.files){const k=decodeURIComponent(x.name.slice('resimler/'.length));const b=await x.async('blob');list.push([k,new Blob([b],{type:/png$/i.test(k)?'image/png':/webp$/i.test(k)?'image/webp':'image/jpeg'})])}
-  await putImgs(list);try{await dataDb().then(db=>new Promise(ok=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').delete('sync');t.oncomplete=ok;t.onerror=ok}))}catch(e){}D=p.o.data;cur=0;pendingRestore=null;save();for(const k in urls)delete urls[k];for(const k in dataUrls)delete dataUrls[k];
-  go('lib');$('#v').insertAdjacentHTML('afterbegin',`<div class="box">✅ Yedek geri yüklendi: ${Object.keys(D.words).length} kelime, ${list.length} resim.</div>`)}
+  await safeRestore(p.o.data,list);pendingRestore=null;
+  go('lib');$('#v').insertAdjacentHTML('afterbegin',`<div class="box">✅ Yedek geri yüklendi: ${Object.keys(D.words).length} kelime, ${list.length} resim. Drive eşitlemesi duraklatıldı; önceki kopya Yedek ekranında.</div>`)}
  catch(e){m.textContent='Geri yüklenemedi: '+e.message}}
 function backupAge(){if(!D.lastBackup)return null;return Math.floor((Date.now()-D.lastBackup)/864e5)}
 // v345: uyarı yalnız gerçekten korumasızsan çıkar: Drive eşitlemesi açık ve yakın zamanda çalıştıysa veri zaten Drive'da; "Sonra" 3 gün erteler.
@@ -49,8 +75,8 @@ const SNAPN=3;
 async function snapGet(){try{const db=await dataDb();return await new Promise(ok=>{const r=db.transaction('kv').objectStore('kv').get('autosnap');r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])})}catch(e){return[]}}
 async function snapPut(v){const db=await dataDb();return new Promise((ok,no)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,'autosnap');t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)})}
 async function autoSnap(force){try{if(!window.booted||typeof D==='undefined'||Object.keys(D.words||{}).length<10)return;const day=new Date().toISOString().slice(0,10),list=await snapGet();if(!force&&list[0]&&list[0].day===day)return;const data=JSON.stringify(D);if(data.length>60e6)return;list.unshift({day,at:Date.now(),words:Object.keys(D.words).length,texts:(D.texts||[]).length,data});await snapPut(list.slice(0,SNAPN));return true}catch(e){return false}}
-async function snapRestore(i){const list=await snapGet(),s=list[i];if(!s)return;if(!confirm('Telefondaki mevcut veriler '+s.day+' tarihli otomatik kopyayla değişecek. Devam edilsin mi?'))return;try{await autoSnap(true)}catch(e){}D=JSON.parse(s.data);cur=0;save();go('lib');try{toast('✅ '+s.day+' tarihli kopya geri yüklendi')}catch(e){}}
-async function snapFill(){const el=document.getElementById('asn');if(!el)return;const list=await snapGet();el.innerHTML='<div class="lx-bak-title">Otomatik kopyalar</div><p class="lx-bak-desc">Her gün telefonun içine son 3 günün kopyası kendiliğinden alınır. Yanlışlıkla bir şey bozulursa buradan dönebilirsin. Telefon sıfırlanırsa bu kopyalar da gider; bunun için Drive eşitlemesi ya da zip yedeği gerekir.</p>'+(list.length?list.map((s,i)=>`<div class="row lx-bak-actions"><span style="flex:1">${s.day} · ${s.words} kelime, ${s.texts} ders</span><button type="button" class="lx-btn lx-btn-secondary" onclick="snapRestore(${i})">Geri yükle</button></div>`).join(''):'<p class="lx-bak-desc">Henüz kopya yok; bugün ilk kopya birkaç saniye içinde alınır.</p>')}
+async function snapRestore(i){const list=await snapGet(),s=list[i];if(!s)return;if(!confirm('Telefondaki mevcut veriler '+s.day+' tarihli otomatik kopyayla değişecek. Devam edilsin mi?'))return;try{await safeRestore(JSON.parse(s.data));go('lib');toast('✅ '+s.day+' tarihli kopya geri yüklendi. Drive eşitlemesi duraklatıldı.')}catch(e){toast('Geri yüklenemedi: '+e.message)}}
+async function snapFill(){const el=document.getElementById('asn');if(!el)return;const list=await snapGet(),rec=await restoreRecoveryGet(RESTORE_RECOVERY_META).catch(()=>null);el.innerHTML='<div class="lx-bak-title">Otomatik kopyalar</div><p class="lx-bak-desc">Her gün telefonun içine son 3 günün kopyası kendiliğinden alınır. Yanlışlıkla bir şey bozulursa buradan dönebilirsin. Telefon sıfırlanırsa bu kopyalar da gider; bunun için Drive eşitlemesi ya da zip yedeği gerekir.</p>'+(rec?'<div class="row lx-bak-actions"><span style="flex:1">Geri yükleme öncesi güvenli kopya · '+new Date(rec.at).toLocaleString('tr')+'</span><button type="button" class="lx-btn lx-btn-secondary" onclick="recoverBeforeRestore()">Kurtar</button></div>':'')+(list.length?list.map((s,i)=>`<div class="row lx-bak-actions"><span style="flex:1">${s.day} · ${s.words} kelime, ${s.texts} ders</span><button type="button" class="lx-btn lx-btn-secondary" onclick="snapRestore(${i})">Geri yükle</button></div>`).join(''):'<p class="lx-bak-desc">Henüz kopya yok; bugün ilk kopya birkaç saniye içinde alınır.</p>')}
 window.autoSnap=autoSnap;window.snapRestore=snapRestore;
 setTimeout(()=>{autoSnap()},9000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')autoSnap()});
 function draw2(){const s=$('#bs');if(s)s.innerHTML=backupStatus()}
