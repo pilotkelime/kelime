@@ -671,7 +671,7 @@ window.lxWordGloss=function(box,l,trOf){const m=(readerPrefs().gloss)||'off';if(
  box.querySelectorAll('.w').forEach(sp=>{if(sp.dataset.gl!==undefined||sp.classList.contains('s3'))return;const known=sp.classList.contains('s2'),learn=sp.classList.contains('s1')||known,blue=sp.classList.contains('s0');const useY=m==='learn'||m==='all',useB=m==='blue'||m==='all';if(!((learn&&useY)||(blue&&useB)))return;
   const word=sp.textContent.trim();if(!word||word.length<2)return;if(!learn&&(word.length<4||SKIP.test(word)))return;
   let w=D.words[l+':'+word.toLowerCase()];if(w&&w.of&&D.words[w.of])w=D.words[w.of];if(!w||!w.tr){let lk=null;try{lk=findLemma(l,word)}catch(_){}if(lk&&D.words[lk])w=D.words[lk]}
-  let g='';if(w&&w.tr){const SL=senseList(w.tr);let i=0;if(SL.length>1&&trOf){try{const t=trOf(sp),c=senseOfCtx(SL,t,'');if(c!=null)i=c}catch(_){}}let tt='';try{tt=trOf?trOf(sp):''}catch(_){}g=short(pickPart(SL[i]||SL[0],tt,word));try{if(learn&&lxSenseLv(w,i)>=5)g=''}catch(_){}}
+  let g='';if(w&&w.tr){const SL=senseList(w.tr);let i=0;if(SL.length>1&&trOf){try{const t=trOf(sp),c=senseOfCtx(SL,t,'',w.alt);if(c!=null)i=c}catch(_){}}let tt='';try{tt=trOf?trOf(sp):''}catch(_){}g=short(pickPart(SL[i]||SL[0],tt,word));try{if(learn&&lxSenseLv(w,i)>=5)g=''}catch(_){}}
   if(!g&&useB&&blue)g=short(lxGlossGet(l,word));
   if(g){sp.dataset.gl=g;sp.classList.add('hasgl')}
   else if(useB&&blue){sp.dataset.gl='';sp.classList.add('hasgl');lxGlossAsk(l,word).then(x=>{if(x&&sp.isConnected)sp.dataset.gl=short(x)}).catch(()=>{})}});
@@ -685,7 +685,7 @@ window.lxSenseLv=function(w,i){if(!w)return 1;if(w.sl&&w.sl[i]!=null)return w.sl
 // bağlamdaki anlamın seviyesine göre kelime rengi (yalnız anlam başına seviyesi olan kelimeler)
 window.lxSenseColor=function(box,l,trOf){if(!box||!trOf)return;box.querySelectorAll('.w').forEach(sp=>{if(sp.dataset.ph!=null||sp.classList.contains('s3')||sp.classList.contains('s0'))return;
  const word=sp.textContent.trim().toLowerCase();let w=D.words[l+':'+word];if(w&&w.of&&D.words[w.of])w=D.words[w.of];if(!w||!w.sl||!w.tr)return;
- const SL=senseList(w.tr);if(SL.length<2)return;let i=0;try{const c=senseOfCtx(SL,trOf(sp),'');if(c!=null)i=c}catch(_){return}
+ const SL=senseList(w.tr);if(SL.length<2)return;let i=0;try{const c=senseOfCtx(SL,trOf(sp),'',w.alt);if(c!=null)i=c}catch(_){return}
  const lv=lxSenseLv(w,i);sp.classList.remove('s1','s2','l1','l2','l3','l4','l5');if(lv>=5)sp.classList.add('s2');else sp.classList.add('s1','l'+Math.max(1,lv))})};
 window.lxDecorate=function(box,l,trOf){if(!box)return;try{markPhrases(box,l)}catch(_){}try{lxSenseColor(box,l,trOf)}catch(_){}try{lxWordGloss(box,l,trOf)}catch(_){}try{lxPhUnify(box)}catch(_){}};
 // Uzun listelerde (kaydırma modları) öbekler hemen, kelime altı anlam ekrana gelen satırlara göre işlenir.

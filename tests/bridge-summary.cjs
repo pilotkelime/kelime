@@ -7,5 +7,5 @@ const r=await p.evaluate(()=>{D.lang='en';D.models={'7':{flds:['Kelime','Resim',
  const d=document.createElement('div');d.id='tb';d.innerHTML=bridgePanel();document.body.prepend(d);d.querySelector('details.bp').open=true;
  const t=d.querySelector('.bpsums').innerText;bpGo('bp-sc');return{t,open:document.getElementById('bp-sc').open,n:d.querySelectorAll('.bpsum').length}});
 console.log(JSON.stringify(r));
-assert.equal(r.n,4);assert.ok(/Türkçe anlamı yok\s*1/.test(r.t),r.t);assert.ok(r.open);
+assert.equal(r.n,5);assert.ok(/Türkçe anlamı yok\s*1/.test(r.t),r.t);assert.ok(r.open);
 await p.screenshot({path:'/tmp/bs.png'});assert.deepEqual(errs,[]);console.log('OK bridge-summary');await b.close()})().catch(e=>{console.error(e.message);process.exit(1)})
