@@ -4,11 +4,11 @@ async function allImgs(){const db=await idb();return new Promise((ok,no)=>{const
 const ymd=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'_'+p(d.getHours())+'-'+p(d.getMinutes())};
 const PART=40*1048576;
 async function makeBackup(say){say=say||(()=>{});if(typeof JSZip==='undefined')throw new Error('JSZip yüklenemedi (internet gerekli). Bağlantıyı kontrol edip tekrar dene.');
- say('1/3 Resimler okunuyor…');const imgs=await allImgs().catch(()=>[]);const bt=Date.now();
+ say('1/3 Resimler okunuyor…');const imgs=await allImgs();const bt=Date.now(),backupId=bt+'-'+Math.random().toString(36).slice(2);
  const groups=[[]];let sz=0;for(const it of imgs){const b=(it[1]&&it[1].size)||0;if(sz+b>PART&&groups[groups.length-1].length){groups.push([]);sz=0}groups[groups.length-1].push(it);sz+=b}
  const parts=[],N=groups.length,d=ymd();
  for(let g=0;g<N;g++){say('2/3 Parça '+(g+1)+'/'+N+' hazırlanıyor ('+groups[g].length+' resim)…');await new Promise(r=>setTimeout(r,30));
-  const z=new JSZip();if(g===0)z.file('veri.json',JSON.stringify({app:'kelime-atolyesi',v:2,at:bt,parts:N,data:D}));
+  const z=new JSZip();z.file('lexora-part.json',JSON.stringify({app:'kelime-atolyesi',v:1,id:backupId,part:g+1,total:N}));if(g===0)z.file('veri.json',JSON.stringify({app:'kelime-atolyesi',v:2,at:bt,parts:N,data:D}));
   const m=z.folder('resimler');groups[g].forEach(([k,b])=>m.file(encodeURIComponent(k),b));
   const blob=await z.generateAsync({type:'blob',compression:'STORE'},mt=>say('3/3 Parça '+(g+1)+'/'+N+' dosyası oluşturuluyor… %'+Math.round(mt.percent)));
   parts.push({blob,name:'kelime-yedek-'+d+(N>1?'-parca'+(g+1)+'of'+N:'')+'.zip',n:groups[g].length})}
@@ -17,20 +17,19 @@ async function makeBackup(say){say=say||(()=>{});if(typeof JSZip==='undefined')t
 async function backupDownload(){const m=$('#bm');m.textContent='Hazırlanıyor… (resim çoksa 1–2 dk sürebilir, ekranı kapatma)';m.scrollIntoView({block:'center'});
  try{const{parts,n,mb}=await makeBackup(t=>{m.textContent=t});
   for(const p of parts){const a=document.createElement('a');a.href=URL.createObjectURL(p.blob);a.download=p.name;document.body.append(a);a.click();a.remove();await new Promise(r=>setTimeout(r,800))}
-  m.innerHTML=`✅ ${parts.length} dosya indirildi (${Object.keys(D.words).length} kelime, ${n} resim, ${mb.toFixed(0)} MB). Telefonda <b>İndirilenler</b> klasöründe: <b>${parts.map(p=>p.name).join('</b>, <b>')}</b>.${parts.length>1?'<br>Geri yüklerken tüm parçaları birlikte seç.':''}`;draw2()}
+  m.innerHTML=`✅ ${parts.length} dosya indirildi (${Object.keys(D.words).length} kelime, ${n} resim, ${mb.toFixed(0)} MB). Telefonda <b>İndirilenler</b> klasöründe: <b>${parts.map(p=>p.name).join('</b>, <b>')}</b>.${parts.length>1?'<br>Geri yüklerken parçaları sırayla veya gruplar hâlinde seçebilirsin.':''}`;draw2()}
  catch(e){m.textContent='Yedek alınamadı: '+e.message}}
 async function backupShare(){const m=$('#bm');m.textContent='Hazırlanıyor… (resim çoksa 1–2 dk sürebilir, ekranı kapatma)';m.scrollIntoView({block:'center'});
  try{const{parts}=await makeBackup(t=>{m.textContent=t}),fs=parts.map(p=>new File([p.blob],p.name,{type:'application/zip'}));
   if(!navigator.canShare||!navigator.canShare({files:fs}))throw new Error('Bu tarayıcı dosya paylaşmayı desteklemiyor. İndir düğmesini kullan.');
   await navigator.share({files:fs,title:'Lexora yedek'});m.textContent='✅ Paylaşıldı ('+fs.length+' dosya). Drive veya e-postaya kaydettiysen yedeğin güvende.';draw2()}
  catch(e){if(e.name!=='AbortError')m.textContent=e.message;else m.textContent=''}}
-let pendingRestore=null;
 // Independent of rolling daily snapshots; keep the state immediately before a restore.
 const RESTORE_RECOVERY='restoreRecovery',RESTORE_RECOVERY_META='restoreRecoveryMeta';
 async function restoreRecoveryGet(key=RESTORE_RECOVERY){const db=await dataDb();return new Promise((ok,no)=>{const r=db.transaction('kv').objectStore('kv').get(key);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 async function restoreKv(write){const db=await dataDb();return new Promise((ok,no)=>{const t=db.transaction('kv','readwrite');t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error);try{write(t.objectStore('kv'))}catch(e){try{t.abort()}catch(_){}no(e)}})}
 async function restoreImageGet(k){const db=await idb();return new Promise((ok,no)=>{const r=db.transaction('i').objectStore('i').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
-async function safeRestore(next,images=[]){
+async function safeRestore(next,images=[],prepare){
  if(!next||!next.words||!Array.isArray(next.texts)||!window.booted||noSave)throw new Error('Veri deposu geri yüklemeye hazır değil.');
  if(typeof window.syncRestoreGuard!=='function')throw new Error('Güvenli geri yükleme hazır değil; uygulamayı yeniden aç.');
  return window.syncRestoreGuard(async()=>{
@@ -41,6 +40,7 @@ async function safeRestore(next,images=[]){
   let imageAttempt=false;
   try{
    if(images.length){imageAttempt=true;await putImgs(images)}
+   if(prepare)await prepare();
    if(DV!==beforeDV)throw new Error('Geri yükleme sırasında mevcut veri değişti. Tekrar dene.');
    clearTimeout(saveT);saveT=null;while(saving)await new Promise(r=>setTimeout(r,50));
    if(DV!==beforeDV)throw new Error('Geri yükleme sırasında mevcut veri değişti. Tekrar dene.');
@@ -51,18 +51,8 @@ async function safeRestore(next,images=[]){
  });
 }
 async function recoverBeforeRestore(){try{const r=await restoreRecoveryGet();if(!r||!r.data)return;if(!confirm('Son geri yükleme öncesindeki kelime, ders ve değiştirilen resimleri kurtar? Mevcut durum da geri dönüş için saklanır.'))return;await safeRestore(r.data,r.images||[]);go('lib');toast('✅ Önceki veriler kurtarıldı. Drive eşitlemesi duraklatıldı.')}catch(e){toast('Kurtarılamadı: '+e.message)}}
-async function backupPick(el){const fl=[...el.files],m=$('#bm');if(!fl.length)return;m.textContent='Okunuyor…';
- try{let o=null;const zs=[];for(const f of fl){const z=await JSZip.loadAsync(f);zs.push(z);const j=z.file('veri.json');if(j){o=JSON.parse(await j.async('string'));if(o.app!=='kelime-atolyesi'||!o.data||!o.data.words||!Array.isArray(o.data.texts))throw new Error('Yedek dosyası bozuk.')}}
-  if(!o)throw new Error('veri.json bulunamadı. Bu bir Kelime Atölyesi yedeği değil ya da 1. parça seçilmedi.');
-  if(o.parts&&o.parts>fl.length)throw new Error('Yedek '+o.parts+' parçadan oluşuyor, '+fl.length+' dosya seçtin. Hepsini birlikte seç.');
-  const files=[];zs.forEach(z=>Object.values(z.files).filter(x=>!x.dir&&x.name.startsWith('resimler/')).forEach(x=>files.push(x)));pendingRestore={o,files};
-  m.innerHTML=`<div class="box"><b>${new Date(o.at).toLocaleString('tr')}</b> tarihli yedek: ${Object.keys(o.data.words).length} kelime, ${o.data.texts.length} ders, ${files.length} resim.<br>Geri yüklersen bu telefondaki mevcut veriler <b>yedektekilerle değişir</b>.<div class="row lx-bak-actions"><button type="button" class="lx-btn lx-btn-primary" onclick="backupRestore()">Geri yükle</button><button type="button" class="lx-btn lx-btn-ghost" onclick="pendingRestore=null;$('#bm').textContent=''">Vazgeç</button></div></div>`}
- catch(e){m.textContent='Okunamadı: '+e.message}el.value=''}
-async function backupRestore(){const p=pendingRestore,m=$('#bm');if(!p)return;m.textContent='Geri yükleniyor…';
- try{const list=[];for(const x of p.files){const k=decodeURIComponent(x.name.slice('resimler/'.length));const b=await x.async('blob');list.push([k,new Blob([b],{type:/png$/i.test(k)?'image/png':/webp$/i.test(k)?'image/webp':'image/jpeg'})])}
-  await safeRestore(p.o.data,list);pendingRestore=null;
-  go('lib');$('#v').insertAdjacentHTML('afterbegin',`<div class="box">✅ Yedek geri yüklendi: ${Object.keys(D.words).length} kelime, ${list.length} resim. Drive eşitlemesi duraklatıldı; önceki kopya Yedek ekranında.</div>`)}
- catch(e){m.textContent='Geri yüklenemedi: '+e.message}}
+async function backupPick(el){if(window.restoreParts)return window.restoreParts.pick(el);$('#bm').textContent='Yedek hazırlama modülü yüklenmedi. Uygulamayı yeniden aç.'}
+async function backupRestore(){if(window.restoreParts)return window.restoreParts.apply()}
 function backupAge(){if(!D.lastBackup)return null;return Math.floor((Date.now()-D.lastBackup)/864e5)}
 // v345: uyarı yalnız gerçekten korumasızsan çıkar: Drive eşitlemesi açık ve yakın zamanda çalıştıysa veri zaten Drive'da; "Sonra" 3 gün erteler.
 function driveFresh(){try{if(localStorage.getItem('lexora-gsync')!=='1'||!localStorage.getItem('lexora-gclient'))return false;const t=+localStorage.getItem('lexora-gsynclast')||0;return Date.now()-t<3*864e5}catch(e){return false}}
@@ -95,10 +85,11 @@ function backupScreen(){return`<div class="lx-bak">
     </div>
     <label class="lx-file-btn">
       <span class="lx-btn-ico" aria-hidden="true">📥</span>
-      <span class="lx-file-copy"><b>Yedekten geri yükle</b><small>Bir veya birden fazla .zip parçası seç</small></span>
+      <span class="lx-file-copy"><b>Yedekten geri yükle</b><small>Parçaları tek tek veya gruplar hâlinde seç</small></span>
       <input type="file" multiple accept=".zip,application/zip" onchange="backupPick(this)">
     </label>
-    <div id="bm" class="lx-bak-msg"></div>
+    <div id="restoreStage" class="lx-bak-msg" aria-live="polite"></div>${(setTimeout(()=>window.restoreParts&&window.restoreParts.status(),80),'')}
+    <div id="bm" class="lx-bak-msg" aria-live="polite"></div>
   </div>
   </div></details>
   <details class="box lx-bak-details">
