@@ -21,9 +21,10 @@ const STUDY_SOUND_ICON=lxIcon('speaker','solo');
 function toggleStudyAutoSound(checked){conf().autoSound=checked===undefined?conf().autoSound===false:checked;save();draw()}
 function closeStudySettings(){const sh=document.getElementById('sh');if(sh){sh.innerHTML='';sh.classList.remove('study-settings-host')}D.soOpen=false}
 function openStudySettings(){const sh=document.getElementById('sh');if(!sh)return;sh.classList.add('study-settings-host');sh.innerHTML=`<section class="study-settings-sheet" aria-label="Çalışma ayarları"><header><div><small>ÇALIŞMA</small><h2>Ayarlar</h2></div><button type="button" onclick="closeStudySettings()" aria-label="Ayarları kapat">✕</button></header>${soBar(pool0(),true)}</section>`}
-function soBar(candidates,expanded=false){const o=so(),n=candidates.filter(isStar).length;
+function soBar(candidates,expanded=false){const o=so();
  if((mode==='test'&&q?.test&&q.phase==='run')||(mode==='match'&&q?.match&&q.phase==='run'))return`<div class="so-summary"><span>${soSummary()}</span><small>Tur bitince ayarlanır</small></div>`;
  if(tab==='study'&&!expanded)return`<button class="study-settings-trigger" type="button" onclick="openStudySettings()" aria-label="Çalışma ayarlarını aç"><span class="study-settings-glyph">⚙</span><b>Ayarlar</b><small>${soSummary()}</small><span class="study-settings-chevron" aria-hidden="true">›</span></button>`;
+ const n=candidates.filter(isStar).length;
  const choices=(key,items)=>`<select aria-label="${key==='ans'?'Cevap yönü':'Anlam dili'}" onchange="so().${key}=this.value;soChanged('${key}')">${items.map(([v,t])=>`<option value="${v}" ${o[key]===v?'selected':''}>${t}</option>`).join('')}</select>`;
  return`<details class="sob" ${expanded||D.soOpen?'open':''} ontoggle="if(this.isConnected)D.soOpen=this.open"><summary>⚙️ Çalışma ayarları <small>${soSummary()}</small></summary>
  <div class="sorow"><label>Cevap${choices('ans',[['mix','Karışık'],['def','Anlamı bul'],['term','Kelimeyi bul']])}</label><label>Anlam${choices('lang',[['tr','🇹🇷 Türkçe'],['en','🇬🇧 İngilizce'],['both','İkisi']])}</label></div>

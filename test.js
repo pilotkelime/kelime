@@ -22,17 +22,17 @@ function testPlay(p,all){all=all.filter(w=>firstMean(w));if(all.length<4){p.inne
   $('#tsend').onclick=()=>{const total=q.qs.reduce((a,x)=>a+(x.t==='mt'?x.items.length:1),0),got=Object.keys(q.ans).filter(k=>q.ans[k]!==''&&q.ans[k]!=null).length;
    if(got<total&&!q.warned){q.warned=true;$('#tw').innerHTML=`<div class="fb bad">${total-got} soru boş. Yine de göndermek için tekrar bas.</div>`;return}grade2();q.phase='done';draw();scrollTo(0,0)};return}
  // sonuç
- const r=q.res,pc=Math.round(100*r.ok/r.total),msg=pc===100?'Mükemmel!':pc>=80?'Çok iyi!':pc>=50?'Fena değil, biraz daha çalış.':'Öğren modunda biraz çalışmaya ne dersin?';
+ const resultKeys=studyResultKeys(D.words),r=q.res,pc=Math.round(100*r.ok/r.total),msg=pc===100?'Mükemmel!':pc>=80?'Çok iyi!':pc>=50?'Fena değil, biraz daha çalış.':'Öğren modunda biraz çalışmaya ne dersin?';
  p.innerHTML=`<div class="hero fin"><h2>${pc}% · ${msg}</h2><div class="stats"><div><b>${r.ok}</b><small>doğru</small></div><div><b>${r.total-r.ok}</b><small>yanlış</small></div><div><b>${r.total}</b><small>soru</small></div></div></div>
  <div class="row"><button class="known" onclick="q={test:true,phase:'setup'};draw()">↺ Yeni test</button>${r.wrong.length?'<button onclick="wrongToLearn()">Yanlışları Öğren\'de çalış</button>':''}</div>
- <h3>Cevaplar</h3>${r.rows.map(x=>`<div class="box trow ${x.ok?'ok':'bad'}"><span>${x.ok?'✅':'❌'}</span><div><small>${TT[x.t]}</small><br>${starBtn(keyOf(x.w))}<b>${esc(x.w.w)}</b> — ${esc(defOf(x.w))}${x.ok?'':`<br><small>Senin cevabın: ${esc(x.given||'boş')}</small>`}</div></div>`).join('')}`}
-function makeTest(all,n,types){const pick=mix(all).slice(0,n),qs=[];let id=0,i=0;const other=w=>mix(all.filter(o=>o!==w&&firstMean(o)!==firstMean(w)));
+ <h3>Cevaplar</h3>${r.rows.map(x=>`<div class="box trow ${x.ok?'ok':'bad'}"><span>${x.ok?'✅':'❌'}</span><div><small>${TT[x.t]}</small><br>${starBtn(resultKeys.get(x.w))}<b>${esc(x.w.w)}</b> — ${esc(defOf(x.w))}${x.ok?'':`<br><small>Senin cevabın: ${esc(x.given||'boş')}</small>`}</div></div>`).join('')}`}
+function makeTest(all,n,types){const pick=studySample(all,n),qs=[];let id=0,i=0,byMeaning=null;const other=(w,count)=>{if(!byMeaning)byMeaning=studyMeaningSampler(all,firstMean);return byMeaning(w,count)};
  const mtN=types.includes('mt')?Math.min(5,Math.max(types.length===1?n:Math.round(n/types.length),pick.length>=3?3:0)):0,mtItems=mtN?pick.splice(0,Math.min(mtN,pick.length)):[],rest=types.filter(t=>t!=='mt');
  if(mtItems.length){const opts=mix([...mtItems]);qs.push({t:'mt',items:mtItems,opts})}
  if(!rest.length&&pick.length){const opts=mix(pick.splice(0,5));qs.push({t:'mt',items:opts,opts:mix([...opts])})}
  for(const w of pick){const t=rest[i++%rest.length];if(!t)break;const x={t,w,id:'q'+(id++)};
-  if(t==='tf'){x.truth=Math.random()<.5;x.shown=x.truth?w:other(w)[0]||w;if(x.shown===w)x.truth=true}
-  if(t==='mc')x.opts=mix([w,...(sideFor('mc')==='term'?mix(all.filter(o=>o!==w)):other(w)).slice(0,3)]);qs.push(x)}
+  if(t==='tf'){x.truth=Math.random()<.5;x.shown=x.truth?w:other(w,1)[0]||w;if(x.shown===w)x.truth=true}
+  if(t==='mc')x.opts=mix([w,...(sideFor('mc')==='term'?studySample(all,3,o=>o!==w):other(w,3))]);qs.push(x)}
  return qs.sort((a,b)=>Object.keys(TT).indexOf(a.t)-Object.keys(TT).indexOf(b.t))}
 function grade2(){const rows=[];for(const x of q.qs){
   if(x.t==='mt'){x.items.forEach((w,i)=>{const a=q.ans['mt'+i],ok=a!=null&&x.opts[a]===w;rows.push({t:'mt',w,ok,given:a!=null?'ABCDE'[a]+': '+defOf(x.opts[a]):''})});continue}
@@ -41,6 +41,6 @@ function grade2(){const rows=[];for(const x of q.qs){
   if(x.t==='mc'){ok=a!=null&&x.opts[a]===x.w;given=a!=null?answerText(x.opts[a],sideFor('mc')):''}
   if(x.t==='wr'){given=a||'';ok=checkTyped(given,x.w,sideFor('wr'))==='ok'}
   rows.push({t:x.t,w:x.w,ok,given})}
- const wrong=rows.filter(r=>!r.ok).map(r=>keyOf(r.w)).filter(Boolean);q.res={rows,ok:rows.filter(r=>r.ok).length,total:rows.length,wrong};
+ const resultKeys=studyResultKeys(D.words),wrong=rows.filter(r=>!r.ok).map(r=>resultKeys.get(r.w)).filter(Boolean);q.res={rows,ok:rows.filter(r=>r.ok).length,total:rows.length,wrong};
  D.testLog=D.testLog||[];D.testLog.push({t:Date.now(),id:lsId(),ok:q.res.ok,total:q.res.total});save()}
 function wrongToLearn(){const st=lsState(),w=q.res.wrong;w.forEach(k=>st.lv[k]=0);save();setMode('learn');onlyKeys=new Set(w);q=null;draw()}
