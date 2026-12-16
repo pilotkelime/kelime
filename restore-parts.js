@@ -63,7 +63,7 @@ function imageType(k){return /\.png$/i.test(k)?'image/png':/\.webp$/i.test(k)?'i
 async function imageBlob(k,f){return new Blob([await f.async('blob')],{type:imageType(k)})}
 async function sameBytes(a,b){if(!a||!b||a.size!==b.size)return false;const step=1024*1024;for(let i=0;i<a.size;i+=step){const x=new Uint8Array(await a.slice(i,i+step).arrayBuffer()),y=new Uint8Array(await b.slice(i,i+step).arrayBuffer());for(let j=0;j<x.length;j++)if(x[j]!==y[j])return false}return true}
 // Add only, never overwrite a live image. Partial additions after interruption are reusable.
-async function addImages(batch){if(!batch.length)return;const d=await idb();await new Promise((ok,no)=>{const t=d.transaction('i','readwrite'),os=t.objectStore('i');for(const [k,b] of batch)os.add(b,k);t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)});for(const [k] of batch){delete mem[k];delete urls[k];delete dataUrls[k]}}
+async function addImages(batch){if(!batch.length)return;const d=await idb();try{await new Promise((ok,no)=>{const t=d.transaction('i','readwrite'),os=t.objectStore('i');for(const [k,b] of batch)os.add(b,k);t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)})}finally{d.close?.()}if(typeof invalidateMedia==='function')invalidateMedia(batch.map(([k])=>k));else for(const [k] of batch){delete mem[k];delete urls[k];delete dataUrls[k]}}
 async function scanImages(m,write){
  for(let i=1;i<=m.total;i++){
   show((write?'Resimler yükleniyor: ':'Mevcut resimlerle karşılaştırılıyor: ')+i+' / '+m.total);

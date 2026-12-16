@@ -1,0 +1,27 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const slice=(f,a,b)=>{const s=fs.readFileSync(f,'utf8');return s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)))};
+const disk=new Map(),live=new Set();let opened=0,closed=0,serial=0,fail=false,holdReader=null,images=[],bitmapClosed=0;
+const indexedDB={open(){const r={};queueMicrotask(()=>{opened++;r.result={close(){closed++},transaction(_,mode){const staged=new Map(),t={objectStore(){return {put(b,k){staged.set(k,b)},get(k){const q={};queueMicrotask(()=>{q.result=disk.get(k);q.onsuccess()});return q}}},abort(){t.error=new Error('aborted');t.onabort?.()}};if(mode==='readwrite')queueMicrotask(()=>{if(fail){t.error=new Error('failed');t.onabort()}else{for(const [k,b] of staged)disk.set(k,b);t.oncomplete()}});return t}};r.onsuccess()});return r}};
+class FileReader{readAsDataURL(b){const finish=async()=>{this.result='data:'+b.type+';base64,'+Buffer.from(await b.arrayBuffer()).toString('base64');this.onload()};if(holdReader){const h=holdReader;holdReader=null;h(finish)}else finish()}}
+const document={body:{},querySelectorAll(){return images.filter(x=>x.isConnected&&!x.dataset.f)},createElement(){return {getContext(){return {drawImage(){}}},toBlob(cb){cb(new Blob(['thumb']))}}}};
+const c=vm.createContext({Blob,FileReader,indexedDB,document,window:{},setTimeout,URL:{createObjectURL(){const u='blob:'+ ++serial;live.add(u);return u},revokeObjectURL(u){assert(live.delete(u))}},createImageBitmap:async()=>({width:120,height:80,close(){bitmapClosed++}})});
+vm.runInContext(slice('index.html','const mem=Object.create(null)','const doc=s=>')+'\n'+slice('anki.js','const dataUrls=','const plain=')+'\n'+slice('lemma.js','let tq=[]','// Kelime anahtarı'),c);
+const run=s=>vm.runInContext(s,c),blob=s=>new Blob([s],{type:'image/png'}),img=k=>({dataset:{img:k},isConnected:true,getAttribute(){return this.src},remove(){this.isConnected=false}});
+const until=async(fn)=>{for(let i=0;i<300;i++){if(fn())return;await new Promise(r=>setTimeout(r,1))}throw Error('timeout')};
+const test=(s)=>console.log('PASS '+s);
+(async()=>{
+ await c.putImgs(Array.from({length:100},(_,i)=>['i'+i,blob('image'+i)]));
+ assert.equal(disk.size,100);assert.equal(run('Object.keys(mem).length'),0);assert.equal(await (await c.getImg('i0')).text(),'image0');assert.equal(opened,closed);test('committed originals on disk, no duplicate Blob dictionary');
+ const old=await c.imgData('i0');fail=true;await assert.rejects(c.putImgs([['i0',blob('bad')]]));fail=false;assert.equal(await c.imgData('i0'),old);assert.equal(await (await c.getImg('i0')).text(),'image0');test('failed writes preserve existing data and cache');
+ for(let i=1;i<60;i++)await c.imgData('i'+i);
+ assert.equal(run('dataUrlOrder.size'),48);assert.equal(run('Boolean(dataUrls.i0)'),false);await c.imgData('i12');await c.imgData('i60');assert(run('Boolean(dataUrls.i12)'));assert(!run('Boolean(dataUrls.i13)'));test('48-entry LRU and refresh on hit');
+ run("clearImgData();for(let i=0;i<8;i++)cacheImgData('big'+i,'x'.repeat(2*1048576));cacheImgData('oversized','x'.repeat(9*1048576))");
+ assert.equal(run('dataUrlOrder.size'),4);assert.equal(run('[...dataUrlOrder.values()].reduce((a,b)=>a+b,0)'),16*1048576);assert(!run('Boolean(dataUrls.oversized)'));test('16 MiB encoded-string budget and oversized exclusion');
+ run('clearImgData()');let finish;holdReader=f=>finish=f;const pending=c.imgData('i0');await until(()=>finish);await c.putImgs([['i0',blob('new')]]);await finish();assert.equal(await pending,'data:image/png;base64,'+Buffer.from('new').toString('base64'));assert.equal(run('mediaReads.size'),0);const a=c.mediaReadStart('i1'),b=c.mediaReadStart('i2');c.invalidateMedia(['i1']);assert(!a.valid&&b.valid);c.resetImageCaches();assert(!b.valid);c.mediaReadEnd(a);c.mediaReadEnd(b);test('in-flight overwrite retries; reset invalidates active reads');
+ for(let batch=0;batch<10;batch++){images=Array.from({length:100},(_,i)=>img('i'+i));c.fill();await until(()=>run('mediaBusy===0&&mediaQueue.length===0'));assert.equal(live.size,100);images.slice(0,99).forEach(x=>x.remove());c.mediaSweep();assert.equal(live.size,1);images[99].src='replacement';c.mediaSweep();assert.equal(live.size,0)}
+ assert.equal(run('mediaLinks.size'),0);test('1,000 image renders release detached/replaced URLs');
+ const originalGet=c.getImg;let active=0,peak=0;c.getImg=async k=>{active++;peak=Math.max(peak,active);await new Promise(r=>setTimeout(r,3));try{return await originalGet(k)}finally{active--}};
+ images=Array.from({length:100},(_,i)=>img('i'+i));images.push(img('https://example.com/image.png'));c.fill();images.slice(6,99).forEach(x=>x.remove());await until(()=>run('mediaBusy===0&&mediaQueue.length===0'));assert.equal(peak,6);assert.equal(images[100].src,'https://example.com/image.png');images.forEach(x=>x.remove());c.mediaSweep();assert.equal(live.size,0);c.getImg=originalGet;test('at most six full-media reads; disconnected queue and remote image handling');
+ assert.equal(await (await c.thumbBlob('i1')).text(),'thumb');assert.equal(await (await c.thumbBlob('i1')).text(),'thumb');assert.equal(bitmapClosed,1);assert.equal(await disk.get('i1').text(),'image1');assert.equal(await disk.get('t:i1').text(),'thumb');assert.equal(live.size,0);assert.equal(opened,closed);test('derived thumbnail persisted once, bitmap and DB handles closed, original retained');
+ assert.equal(disk.size,101);test('all 100 original records retained');
+})().catch(e=>{console.error(e);process.exitCode=1});

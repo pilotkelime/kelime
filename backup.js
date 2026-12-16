@@ -1,6 +1,6 @@
 // Tam yedek: kelimeler, ilerleme, dersler ve resimler tek .zip dosyasında.
-async function allImgs(){const db=await idb();return new Promise((ok,no)=>{const out=[],r=db.transaction('i').objectStore('i').openCursor();
- r.onsuccess=()=>{const c=r.result;if(c){if(!String(c.key).startsWith('t:'))out.push([c.key,c.value]);c.continue()}else ok(out)};r.onerror=()=>no(r.error)})}
+async function allImgs(){const db=await idb();try{return await new Promise((ok,no)=>{const out=[],r=db.transaction('i').objectStore('i').openCursor();
+ r.onsuccess=()=>{const c=r.result;if(c){if(!String(c.key).startsWith('t:'))out.push([c.key,c.value]);c.continue()}else ok(out)};r.onerror=()=>no(r.error)})}finally{db.close?.()}}
 const ymd=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'_'+p(d.getHours())+'-'+p(d.getMinutes())};
 const PART=40*1048576;
 async function makeBackup(say){say=say||(()=>{});if(typeof JSZip==='undefined')throw new Error('JSZip yüklenemedi (internet gerekli). Bağlantıyı kontrol edip tekrar dene.');
@@ -28,7 +28,7 @@ async function backupShare(){const m=$('#bm');m.textContent='Hazırlanıyor… (
 const RESTORE_RECOVERY='restoreRecovery',RESTORE_RECOVERY_META='restoreRecoveryMeta';
 async function restoreRecoveryGet(key=RESTORE_RECOVERY){const db=await dataDb();return new Promise((ok,no)=>{const r=db.transaction('kv').objectStore('kv').get(key);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 async function restoreKv(write){const db=await dataDb();return new Promise((ok,no)=>{const t=db.transaction('kv','readwrite');t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error);try{write(t.objectStore('kv'))}catch(e){try{t.abort()}catch(_){}no(e)}})}
-async function restoreImageGet(k){const db=await idb();return new Promise((ok,no)=>{const r=db.transaction('i').objectStore('i').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function restoreImageGet(k){const db=await idb();try{return await new Promise((ok,no)=>{const r=db.transaction('i').objectStore('i').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}finally{db.close?.()}}
 async function safeRestore(next,images=[],prepare){
  if(!next||!next.words||!Array.isArray(next.texts)||!window.booted||noSave)throw new Error('Veri deposu geri yüklemeye hazır değil.');
  if(typeof window.syncRestoreGuard!=='function')throw new Error('Güvenli geri yükleme hazır değil; uygulamayı yeniden aç.');
@@ -46,7 +46,7 @@ async function safeRestore(next,images=[],prepare){
    if(DV!==beforeDV)throw new Error('Geri yükleme sırasında mevcut veri değişti. Tekrar dene.');
    // Commit restored data and invalidate the old sync baseline atomically.
    await restoreKv(kv=>{kv.put(next,'D');kv.delete('sync')});
-   D=next;cur=0;save();for(const k in urls)delete urls[k];for(const k in dataUrls)delete dataUrls[k];
+   D=next;cur=0;save();if(typeof resetImageCaches==='function')resetImageCaches();else{for(const k in urls)delete urls[k];for(const k in dataUrls)delete dataUrls[k]}
   }catch(e){if(imageAttempt&&originals.length){try{await putImgs(originals)}catch(_){throw new Error('Geri yükleme tamamlanmadı; önceki kopya saklandı, resimleri kurtarma kopyasından geri yükle.')}}throw e}
  });
 }

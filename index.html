@@ -247,7 +247,7 @@ body:has(.lx-dash) #brandbar,body.reviewing #brandbar,body.editing #brandbar,bod
 <script>(function(){let q=0;function sync(){q=0;try{const b=document.body,c=getComputedStyle(b.classList.contains('vlmode')?b:document.documentElement).getPropertyValue('--bg').trim()||getComputedStyle(b).backgroundColor;if(!c)return;let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.append(m)}if(m.content!==c)m.content=c;document.documentElement.style.backgroundColor=c}catch(_){}}
 window.lxSyncBars=function(){if(!q)q=requestAnimationFrame(sync)};
 const mo=new MutationObserver(window.lxSyncBars);document.addEventListener('DOMContentLoaded',()=>{mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-skin','data-accent']});mo.observe(document.body,{attributes:true,attributeFilter:['class','data-reader-theme']});window.lxSyncBars()})})();</script>
-<script>const APPV=514;const THEME_KEY='lexora-theme',ACCENT_KEY='lexora-accent',THEME_FORCE={oled:'dark',forest:'dark',paper:'light',cream:'light',mint:'light',ocean:'dark'};function lxThemeSwap(){const h=document.documentElement;h.classList.add('theme-swap');clearTimeout(window._lxTs);window._lxTs=setTimeout(()=>h.classList.remove('theme-swap'),350)}function applyTheme(){lxThemeSwap();const x=localStorage.getItem(THEME_KEY),a=localStorage.getItem(ACCENT_KEY),r=document.documentElement,mode=THEME_FORCE[x]||(x==='light'||x==='dark'?x:'');if(mode)r.dataset.theme=mode;else delete r.dataset.theme;if(THEME_FORCE[x])r.dataset.skin=x;else delete r.dataset.skin;if(a)r.dataset.accent=a;else delete r.dataset.accent;const g=document.getElementById('themeGlyph');if(g)g.textContent=mode==='light'?'☀':mode==='dark'?'☾':'◐'}function cycleTheme(){const x=localStorage.getItem(THEME_KEY)||'system',n=x==='system'?'dark':x==='dark'?'light':'system';if(n==='system')localStorage.removeItem(THEME_KEY);else localStorage.setItem(THEME_KEY,n);applyTheme()}applyTheme()</script>
+<script>const APPV=515;const THEME_KEY='lexora-theme',ACCENT_KEY='lexora-accent',THEME_FORCE={oled:'dark',forest:'dark',paper:'light',cream:'light',mint:'light',ocean:'dark'};function lxThemeSwap(){const h=document.documentElement;h.classList.add('theme-swap');clearTimeout(window._lxTs);window._lxTs=setTimeout(()=>h.classList.remove('theme-swap'),350)}function applyTheme(){lxThemeSwap();const x=localStorage.getItem(THEME_KEY),a=localStorage.getItem(ACCENT_KEY),r=document.documentElement,mode=THEME_FORCE[x]||(x==='light'||x==='dark'?x:'');if(mode)r.dataset.theme=mode;else delete r.dataset.theme;if(THEME_FORCE[x])r.dataset.skin=x;else delete r.dataset.skin;if(a)r.dataset.accent=a;else delete r.dataset.accent;const g=document.getElementById('themeGlyph');if(g)g.textContent=mode==='light'?'☀':mode==='dark'?'☾':'◐'}function cycleTheme(){const x=localStorage.getItem(THEME_KEY)||'system',n=x==='system'?'dark':x==='dark'?'light':'system';if(n==='system')localStorage.removeItem(THEME_KEY);else localStorage.setItem(THEME_KEY,n);applyTheme()}applyTheme()</script>
 <script src="icons.js"></script><script src="anki.js"></script><script src="ankidroid.js"></script><script src="ankiplus.js"></script>
 <script src="lingq.js"></script>
 <script src="backup.js"></script><script src="restore-parts.js"></script><script src="sync.js"></script><script src="drive-picker.js"></script>
@@ -402,12 +402,63 @@ if(!keys.length){$('#m').textContent='Aktarılacak satır yok.';return}
 D.texts.push({l,n:$('#n').value.trim()||'Kelime listesi',t:keys.map(k=>D.words[k].w).join(', '),keys});setLast(l);const added=D.texts[D.texts.length-1];save();queueLessonCovers([added]);openL(D.texts.length-1)}
 function exp(){$('#b').value=Object.values(D.words).filter(w=>w.s==1||w.s==2).map(w=>[w.w,mean(w),w.ex].map(s=>String(s||'').replace(/[\t\n]/g,' ')).join('\t')).join('\n')}
 let cue=null,cues=[],vlang='en';
-const mem={};
+// Keep legacy empty cache names for existing restore/sync invalidation callers.
+// Original media is stored in IndexedDB, not retained in a second Blob dictionary.
+const mem=Object.create(null),urls=Object.create(null);
+let mediaEpoch=0;const mediaReads=new Map();
+function mediaReadStart(k){const token={k,valid:true};let set=mediaReads.get(k);if(!set)mediaReads.set(k,set=new Set());set.add(token);return token}
+function mediaReadEnd(token){const set=mediaReads.get(token.k);if(set){set.delete(token);if(!set.size)mediaReads.delete(token.k)}}
+
 const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('kelime-img',1);r.onupgradeneeded=()=>r.result.createObjectStore('i');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-async function putImgs(list){list.forEach(([k,b])=>mem[k]=b);const db=await idb();await new Promise((ok,no)=>{const t=db.transaction('i','readwrite');list.forEach(([k,b])=>t.objectStore('i').put(b,k));t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)})}
-async function getImg(k){if(mem[k])return mem[k];const db=await idb();return new Promise(ok=>{const r=db.transaction('i').objectStore('i').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok()})}
-const urls={};
-function fill(){if(!document.querySelectorAll)return;document.querySelectorAll('img[data-img]:not([data-f])').forEach(async e=>{e.dataset.f=1;const k=e.dataset.img;if(/^https?:/.test(k)){e.onerror=()=>e.remove();e.src=k;return}try{if(!urls[k]){const b=await getImg(k);if(b)urls[k]=URL.createObjectURL(b)}}catch(x){}if(urls[k])e.src=urls[k];else e.remove()})}
+function invalidateMedia(keys){
+ mediaEpoch++;
+ for(const k of keys){for(const token of mediaReads.get(k)||[])token.valid=false;delete mem[k];delete urls[k];if(typeof dropImgData==='function')dropImgData(k)}
+}
+function resetImageCaches(){
+ mediaEpoch++;for(const set of mediaReads.values())for(const token of set)token.valid=false;
+ for(const k in mem)delete mem[k];for(const k in urls)delete urls[k];
+ if(typeof clearImgData==='function')clearImgData();
+}
+async function putImgs(list){
+ const db=await idb();
+ try{await new Promise((ok,no)=>{const t=db.transaction('i','readwrite');t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error);try{for(const [k,b] of list)t.objectStore('i').put(b,k)}catch(e){try{t.abort()}catch(_){}no(e)}})}
+ finally{db.close?.()}
+ // Invalidate only after the transaction commits; failed writes never become visible.
+ invalidateMedia(list.map(([k])=>k));
+}
+async function getImg(k){
+ const db=await idb();try{return await new Promise(ok=>{const r=db.transaction('i').objectStore('i').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok()})}finally{db.close?.()}
+}
+// Each attached image owns its object URL until it is removed or replaced.
+// Avoid revoking while visible (including long-press/save operations).
+const mediaLinks=new Map();let mediaObserver=null,mediaSweepPending=false;
+function releaseMedia(img){const u=mediaLinks.get(img);if(u){mediaLinks.delete(img);URL.revokeObjectURL(u)}}
+function mediaSweep(){
+ mediaSweepPending=false;for(const [img,u] of mediaLinks)if(!img.isConnected||img.getAttribute('src')!==u){if(!img.isConnected&&img.dataset.img)delete img.dataset.f;releaseMedia(img)}
+ if(typeof thumbSweep==='function')thumbSweep();
+}
+function watchMedia(){
+ if(mediaObserver||typeof MutationObserver==='undefined'||!document.body)return;
+ mediaObserver=new MutationObserver(()=>{if(!mediaSweepPending){mediaSweepPending=true;setTimeout(mediaSweep,0)}});
+ mediaObserver.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['src']});
+}
+function attachMedia(img,blob){
+ if(!img.isConnected||!blob)return false;
+ const u=URL.createObjectURL(blob);releaseMedia(img);mediaLinks.set(img,u);
+ try{img.src=u;watchMedia();return true}catch(e){releaseMedia(img);throw e}
+}
+const mediaQueue=[];let mediaBusy=0;
+function mediaPump(){
+ while(mediaBusy<6&&mediaQueue.length){
+  const img=mediaQueue.shift();if(!img.isConnected)continue;mediaBusy++;
+  (async()=>{const k=img.dataset.img;for(let attempt=0;attempt<2;attempt++){const token=mediaReadStart(k);let b;try{b=await getImg(k)}finally{mediaReadEnd(token)}
+    if(!img.isConnected||img.dataset.img!==k)return;if(!token.valid)continue;
+    if(!attachMedia(img,b))img.remove();return;
+   }delete img.dataset.f;
+  })().catch(()=>{if(img.isConnected)img.remove()}).finally(()=>{mediaBusy--;mediaPump()})
+ }
+}
+function fill(){if(!document.querySelectorAll)return;watchMedia();mediaSweep();document.querySelectorAll('img[data-img]:not([data-f])').forEach(e=>{e.dataset.f=1;const k=e.dataset.img;if(/^https?:/.test(k)){e.onerror=()=>e.remove();e.src=k;return}mediaQueue.push(e)});mediaPump()}
 const doc=s=>new DOMParser().parseFromString(s||'','text/html').body;
 const txt=e=>{e.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));e.querySelectorAll('div,p,li').forEach(b=>b.append('\n'));return e.textContent.replace(/[ \t\u00a0]+/g,' ').replace(/ ?\n ?/g,'\n').replace(/\n+/g,'\n').trim()};
 function parseNoteNamed(f,names,l){const get=(...ns)=>{for(const n of ns){const i=names.indexOf(n);if(i>=0)return f[i]||''}return null};
