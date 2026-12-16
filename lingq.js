@@ -253,7 +253,7 @@ function undoBar(msg,snap){let b=document.getElementById('undob');if(b)b.remove(
 // Anlam bazlı seviye: her numaralı anlamın kendi seviyesi (w.sl), kelimenin seviyesi en zayıf anlamdan gelir
 const senseList=tr=>String(tr||'').split(/\s+\/\s+|\n/).map(y=>y.trim()).filter(Boolean);
 function senseOfCtx(T,tr,s,alt){if(!tr||!T||T.length<2)return null;const toks=[...mtoks(tr)];let best=null,bs=0,tie=false;
- T.forEach((t,i)=>{let sc=0;for(const a of mtoks(t.replace(/^\s*\d+[.)]\s*/,'')+' '+((alt&&alt[i])||'')))for(const b of toks){if(a.length>=4){if(b.startsWith(a.slice(0,Math.max(4,a.length-3)))){sc++;continue}}else if(b===a||(b.startsWith(a)&&b.length<=a.length+3)){sc++;continue}const va=trVerb(a);if(va&&va===trVerb(b))sc++}
+ T.forEach((t,i)=>{let sc=0;const hid=new Set(mtoks((alt&&alt[i])||''));for(const a of [...mtoks(t.replace(/^\s*\d+[.)]\s*/,'')),...hid])for(const b of toks){const w=hid.has(a)?1:3;if(a.length>=4){if(b.startsWith(a.slice(0,Math.max(4,a.length-3)))){sc+=w;continue}}else if(b===a||(b.startsWith(a)&&b.length<=a.length+3)){sc+=w;continue}const va=trVerb(a);if(va&&va===trVerb(b))sc+=w}
   if(sc>bs){bs=sc;best=i;tie=false}else if(sc&&sc===bs)tie=true});return bs&&!tie?best:null}
 // Gizli karşılık listesi (w.alt = {anlamSırası: "karşılık, karşılık"}): kartta/sözlükte/dışa aktarımda görünmez, yalnız cümleye göre anlam seçmede kullanılır. Şişmesin diye sınırlı.
 const ALT_MAX=10,ALT_LEN=26;
@@ -272,6 +272,7 @@ function addMeanDo(mode){const n=window._sn,inp=document.getElementById('addmi')
  else{idx=T.length;T.push(val);if(T.length>1){if(!own.sl){own.sl={};for(let j=0;j<T.length-1;j++)own.sl[j]=own.s==2?5:(own.lv||1)}own.sl[idx]=1;try{setLevel(own,Math.min(...Object.values(own.sl)))}catch(e){}}}
  own.tr=T.join(' / ');own.amod=Date.now();try{setNoteField(own,'Türkçe',own.tr)}catch(e){}
  const te=document.getElementById('tr');if(te)te.value=own.tr;const am=document.getElementById('ankim');if(am){am.innerHTML=senseHtml(own.tr,own.en,{sl:own.sl,ci:idx,rd:own.rd});try{bindSl()}catch(e){}}
+ if(own.alt){const lv=val.toLocaleLowerCase('tr');for(const k of Object.keys(own.alt)){own.alt[k]=String(own.alt[k]).split(/\s*,\s*/).filter(x=>x&&x.toLocaleLowerCase('tr')!==lv).join(', ');if(!own.alt[k])delete own.alt[k]}}
  n.ctxI=idx;save();try{DV++;senseSync()}catch(e){}const b=document.getElementById('addmb');if(b)b.remove();toast(mode==='merge'?'✓ Karşılık eklendi':'✓ Yeni anlam eklendi'+(own.note?' · cümlesi Eksik cümle kontrolünde görünür':''))}
 // Cümle çevirisine göre bu cümlede geçen anlamı seçer (yoksa ilk anlam)
 function ctxMean(w,tr){const SL=senseList(w&&w.tr);let i=0;if(SL.length>1&&tr){try{const c=senseOfCtx(SL,tr,'',w.alt);if(c!=null)i=c}catch(_){}}const m=cleanM(SL[i]||SL[0]||'');if(!tr)return m;const parts=m.split(/\s*,\s*/).filter(Boolean);if(parts.length<2)return m;const T=[...mtoks(tr)],hit=parts.findIndex(p=>[...mtoks(p)].some(a=>a.length>=3&&T.some(b=>b.startsWith(a.slice(0,Math.max(3,a.length-2))))));if(hit<=0)return m;return [parts[hit],...parts.filter((_,j)=>j!==hit)].join(', ')}
@@ -287,6 +288,7 @@ function bindSl(){document.querySelectorAll('#sh .slv .rdb').forEach(b=>b.onclic
 function senseHtml(tr,en,o){o=o||{};const sp=senseList,T=sp(tr),E=sp(en);if(!T.length&&!E.length)return'';const multi=T.length>1,pl=i=>multi?slPills(i,o.sl,o.ci,o.rd):'',cc=i=>multi&&o.ci===i?' ctxs':'';
  if(T.length<=1&&E.length<=1)return(T[0]?`<div class="atr">${esc(T[0])}</div>`:'')+(E[0]?`<div class="aen">${esc(E[0])}</div>`:'');
  if(T.length===E.length)return T.map((t,i)=>`<div class="sense mt${i%5}${cc(i)}"><div class="atr"><b class="snum">${i+1}.</b> ${esc(t)}</div><div class="aen">${esc(E[i])}</div>${pl(i)}</div>`).join('');
+ if(E.length&&E.length===T.length-1)return T.map((t,i)=>`<div class="sense mt${i%5}${cc(i)}"><div class="atr"><b class="snum">${i+1}.</b> ${esc(t)}</div>${E[i]?`<div class="aen">${esc(E[i])}</div>`:''}${pl(i)}</div>`).join('');
  return T.map((t,i)=>`<div class="sense${cc(i)}"><div class="atr mt${i%5}"><b class="snum">${i+1}.</b> ${esc(t)}</div>${pl(i)}</div>`).join('')+(E.length?`<div class="aen">${E.map((e,i)=>`<span class="mt${i%5}">${esc(e)}</span>`).join(' / ')}</div>`:'')}
 
 // Metni dokunulabilir kelimelere böler. Harf içermeyen parçalar kelime sayılmaz (tire, sayı).
