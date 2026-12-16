@@ -71,35 +71,46 @@ window.autoSnap=autoSnap;window.snapRestore=snapRestore;
 setTimeout(()=>{autoSnap()},9000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')autoSnap()});
 function draw2(){const s=$('#bs');if(s)s.innerHTML=backupStatus()}
 function backupStatus(){const a=backupAge();if(a===null)return'Henüz yedek alınmadı.';const t=new Date(D.lastBackup).toLocaleString('tr',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});return'Son yedek: '+t+(a===0?' (bugün)':' ('+a+' gün önce)')}
-function backupScreen(){return`<div class="lx-bak">
-  <div class="hero lx-bak-hero"><h2>💾 Yedek</h2><div class="lx-sync">${typeof syncStatusLine==='function'?syncStatusLine():''}${localStorage.getItem('lexora-gclient')?'':'<span id="bs" class="lx-bak-sub">💾 '+backupStatus()+'</span>'}</div></div>
+// Data center: presentation only. Existing transfer handlers remain the source of truth.
+function lxDataTile(id,icon,title,desc){return `<button type="button" class="lx-data-tile" aria-expanded="false" aria-controls="${id}" onclick="lxDataOpen('${id}',this)"><span class="lx-crow-ico">${lxIcon(icon)}</span><b>${title}</b><small>${desc}</small></button>`}
+function lxDataRow(icon,title,desc,action){return `<button type="button" class="lx-crow lx-data-row" onclick="${action}"><span class="lx-crow-ico">${lxIcon(icon)}</span><span class="lx-crow-tx"><b>${title}</b><small>${desc}</small></span>${lxIcon('chevron','lx-crow-go')}</button>`}
+function lxDataOpen(id,button){const panel=document.getElementById(id);if(!panel)return;const open=panel.hidden;panel.hidden=!open;button.setAttribute('aria-expanded',String(open));if(open)panel.scrollIntoView({block:'nearest'})}
+function lxDataImport(src){go('add');if(typeof lxOpenAddSrc==='function')lxOpenAddSrc(src)}
+function lxDataBack(fallback='settings'){if(typeof lxRouteDepth==='number'&&lxRouteDepth>0&&history.state&&history.state.lexoraRoute)history.back();else go(fallback)}
+function backupScreen(){return`<div class="lx-bak lx-data">
+  <div class="phead"><button type="button" onclick="lxDataBack()" aria-label="Geri">${lxIcon('back')}</button><b>Veri Merkezi</b></div>
   ${typeof syncBox==='function'?syncBox():''}
-  <details class="box lx-bak-details"><summary>Diğer yedek seçenekleri</summary><div class="lx-bak-details-body">
-  <div class="lx-bak-card" id="asn"></div>${(setTimeout(snapFill,60),'')}
-  <div class="lx-bak-card">
-    <div class="lx-bak-title">Dosya olarak yedek (zip)</div>
-    <p class="lx-bak-desc">Kelimeler, seviyeler, Anki ilerlemesi, dersler, kart şablonları ve resimler tek veya parçalı <code>.zip</code> dosyası olarak yedeklenir.</p>
-    <div class="row lx-bak-grid">
-      <button type="button" class="lx-btn lx-btn-primary" onclick="backupDownload()"><span class="lx-btn-ico" aria-hidden="true">⬇️</span><span>Yedeği indir</span></button>
-      <button type="button" class="lx-btn lx-btn-secondary" onclick="backupShare()"><span class="lx-btn-ico" aria-hidden="true">📤</span><span>Drive'a / paylaş</span></button>
-    </div>
-    <label class="lx-file-btn">
-      <span class="lx-btn-ico" aria-hidden="true">📥</span>
-      <span class="lx-file-copy"><b>Yedekten geri yükle</b><small>Parçaları tek tek veya gruplar hâlinde seç</small></span>
-      <input type="file" multiple accept=".zip,application/zip" onchange="backupPick(this)">
-    </label>
-    <div id="restoreStage" class="lx-bak-msg" aria-live="polite"></div>${(setTimeout(()=>window.restoreParts&&window.restoreParts.status(),80),'')}
-    <div id="bm" class="lx-bak-msg" aria-live="polite"></div>
+  <h4 class="lx-sgroup">Dosya işlemleri</h4>
+  <div class="lx-data-grid">
+    ${lxDataTile('lx-data-in','download','İçe aktar','Anki, LingQ, ders dosyaları')}
+    ${lxDataTile('lx-data-out','external','Dışa aktar','Anki, Quizlet, kelime listesi')}
+    ${lxDataTile('lx-data-zip','folder','Tam yedek al','Tüm veriler · ZIP')}
+    ${lxDataTile('lx-data-restore','undo','Geri yükle','Tek veya çok parçalı ZIP')}
   </div>
-  </div></details>
-  <details class="box lx-bak-details">
-    <summary>Kelime listesi (Anki / Quizlet için metin)</summary>
-    <div class="lx-bak-details-body">
-      <div class="row lx-bak-actions">
-        <button type="button" class="lx-btn lx-btn-secondary" onclick="exp()">Listeyi oluştur</button>
-        <button type="button" class="lx-btn lx-btn-ghost" onclick="navigator.clipboard.writeText($('#b').value).catch(()=>$('#b').select())">Kopyala</button>
-      </div>
-      <textarea id="b" rows="8"></textarea>
-    </div>
-  </details>
+  <section id="lx-data-in" class="box lx-data-panel" hidden aria-label="İçe aktar">
+    ${lxDataRow('cards','Anki destesi (.apkg)','Cihazdan veya Drive’dan seç · tekrar geçmişi ve medya',"lxDataImport('anki')")}
+    ${lxDataRow('table','LingQ kelimeleri','CSV, TSV, TXT',"lxDataImport('lingq')")}
+    ${lxDataRow('clipboard','Kelime listesi','Dosya seç veya metin yapıştır',"lxDataImport('list')")}
+    ${lxDataRow('file','Ders dosyaları','PDF, EPUB, DOCX, TXT, SRT, JSON',"lxDataImport('file')")}
+  </section>
+  <section id="lx-data-out" class="box lx-data-panel" hidden aria-label="Dışa aktar">
+    ${lxDataRow('cards','Anki ile dosya üzerinden eşitle','Deste, tekrar geçmişi, resim ve ses seçenekleri',"go('export')")}
+    <details class="lx-bak-details"><summary>Kelime listesi (Anki / Quizlet)</summary><div class="lx-bak-details-body">
+      <div class="row lx-bak-actions"><button type="button" class="lx-btn lx-btn-secondary" onclick="exp()">Listeyi oluştur</button><button type="button" class="lx-btn lx-btn-ghost" onclick="navigator.clipboard.writeText($('#b').value).catch(()=>$('#b').select())">Kopyala</button></div>
+      <textarea id="b" rows="8" aria-label="Dışa aktarılan kelime listesi"></textarea>
+    </div></details>
+  </section>
+  <section id="lx-data-zip" class="box lx-bak-card lx-data-panel" hidden aria-label="Tam yedek al">
+    <div class="lx-bak-title">Bağımsız ZIP yedeği</div>
+    <p class="lx-bak-desc">Kelimeler, seviyeler, Anki ilerlemesi, dersler, kart şablonları ve resimler tek veya parçalı ZIP dosyası olarak yedeklenir.</p>
+    <div class="row lx-bak-grid"><button type="button" class="lx-btn lx-btn-primary" onclick="backupDownload()">${lxIcon('download')}<span>Yedeği indir</span></button><button type="button" class="lx-btn lx-btn-secondary" onclick="backupShare()">${lxIcon('cloud')}<span>Drive’a / paylaş</span></button></div>
+  </section>
+  <section id="lx-data-restore" class="box lx-bak-card lx-data-panel" hidden aria-label="Geri yükle">
+    <p class="lx-bak-desc">Tüm parçalar doğrulanmadan mevcut veriler değiştirilmez. Tek tek veya gruplar hâlinde seçebilirsin.</p>
+    <label class="lx-file-btn"><span class="lx-btn-ico" aria-hidden="true">${lxIcon('download')}</span><span class="lx-file-copy"><b>Yedek dosyalarını seç</b><small>.zip · Tek veya çok parçalı</small></span><input type="file" multiple accept=".zip,application/zip" onchange="backupPick(this)"></label>
+    <div id="restoreStage" class="lx-bak-msg" aria-live="polite"></div>${(setTimeout(()=>window.restoreParts&&window.restoreParts.status(),80),'')}
+  </section>
+  <div id="bm" class="lx-bak-msg" aria-live="polite"></div>
+  <h4 class="lx-sgroup">Veri güvenliği</h4>
+  <details class="box lx-bak-details lx-data-safety"><summary><span class="lx-crow-ico">${lxIcon('clock')}</span><span class="lx-crow-tx"><b>Otomatik güvenlik kopyaları</b><small>Son 3 gün ve geri yükleme öncesi kurtarma</small></span></summary><div id="asn" class="lx-bak-details-body"></div>${(setTimeout(snapFill,60),'')}</details>
 </div>`}
