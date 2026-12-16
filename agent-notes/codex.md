@@ -3,6 +3,8 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
+- v511 approved release: resumable ZIP restore (`restore-parts.js`, `backup.js`), persistent part progress, CRC and group validation, append-only missing images; conflicting existing image bytes stop restore. No active file claim after merge. Real-device and full-size backup verification remain outstanding.
+- v510 included in the v511 approved release: prior-state recovery copy, atomic data/baseline commit, explicit Drive resume and stale-tab guard. Both suites passed; word-field merge remains a separate task.
 - v306 home and shared control redesign: `home.js`, `icons.js`,
   `lexora-theme.css`; unified icons, buttons, cards and floating navigation.
 - v291: zero-setup ElevenLabs reader audio. Lexora uses the fixed Worker without
