@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v494: '🈳 Türkçe anlamı eksik' filtresinde de '✨ N kelimeyi Claude hazırlığına ekle' düğmesi (misQueue).
 - v493: Eksik anlam kontrolünde yeni anlam kartta zaten varsa tekrar eklenmez (bildirim: ♻️); sözlük Kontrol filtresine '🈳 Türkçe anlamı eksik' eklendi. tests/sense-dup-notr.cjs
 - v492: Uygula artık neden anlam gelmediğini söylüyor (AP: boş senses, tr/cümle boş, notu yok, Türkçe boş). senseNorm takma alan adları (turkish/meaning_tr/example…), jsonObjs sarmalayıcı nesne ve düz kayıtları da okur; sense-check isteminde tr/en boş olamaz + örnek. tests/ai-apply-diag.cjs
 - v491: Tekrar kartında da resim/cümle eşleşmesi (kelime paneliyle aynı kural): anki.js pairField → ≥2 resim ve ≥2 cümle varsa (Anki notunda sayılar farklıysa; yerleşik şablonda her zaman) Resim alanına eşleşmiş blok konur, Cümle boşaltılır; fazla cümleler altta numaralı. Eşit sayıdaki Anki notları kendi şablonunda kalır. tests/card-pairs.cjs
