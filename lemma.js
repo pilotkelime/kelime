@@ -55,9 +55,9 @@ function dictScreen(v){const l=lang(),all=memo('dall'+l,()=>dictAll(l)),withImg=
 function dfSet(k,val){const f=dfo();f[k]=f[k]===val&&k!=='lv'?'all':val;save();draw()}
 function dfSort(){const f=dfo(),ks=Object.keys(DSORT);f.sort=ks[(ks.indexOf(f.sort)+1)%ks.length];save();draw()}
 // v406: Sözlük araç çubuğu — filtreler alttan açılan sayfada (Uygula/İptal), sıralama açılır menüde. Filtre ölçütleri (D.df: lv, img, src, chk, sort) aynen korunur.
-const DFK=['lv','kind','img','src','chk'];
-const DFL={lv:{1:'1',2:'2',3:'3',4:'4',k:'✓ Bilinen',ign:'🚫 Yok sayılan'},img:{img:'🖼 Resimli',no:'📝 Resimsiz'},src:{anki:'🃏 Anki',lingq:'🟡 LingQ'},kind:{word:'🔤 Tek kelime',phrase:'🧩 Öbek'},chk:{mis:'⚠️ Cümlesi eksik',upd:'🕒 Son güncellenen',weak:'🌗 Zayıf anlamı olan',sus:'⏸ Askıdaki',notr:'🈳 Türkçe anlamı eksik'}};
-const DFT={lv:'SEVİYE',kind:'TÜR',img:'RESİM',src:'KAYNAK',chk:'KONTROL'};
+const DFK=['lv','kind','sv','img','src','chk'];
+const DFL={lv:{1:'1',2:'2',3:'3',4:'4',k:'✓ Bilinen',ign:'🚫 Yok sayılan'},img:{img:'🖼 Resimli',no:'📝 Resimsiz'},src:{anki:'🃏 Anki',lingq:'🟡 LingQ'},kind:{word:'🔤 Tek kelime',phrase:'🧩 Öbek'},sv:{one:'📚 Anlamlar tek kelimede',each:'🧩 Her anlam ayrı satır'},chk:{mis:'⚠️ Cümlesi eksik',upd:'🕒 Son güncellenen',weak:'🌗 Zayıf anlamı olan',sus:'⏸ Askıdaki',notr:'🈳 Türkçe anlamı eksik'}};
+const DFT={lv:'SEVİYE',kind:'TÜR',sv:'ANLAM GÖRÜNÜMÜ',img:'RESİM',src:'KAYNAK',chk:'KONTROL'};
 const DF_ICO={f:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>',s:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 16l4 4 4-4M16 20V4M12 8l4-4 4 4"/></svg>',c:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'};
 const dfAct=f=>DFK.filter(k=>f[k]&&f[k]!=='all'&&DFL[k][f[k]]);
 const dsortName=k=>String(DSORT[k]||DSORT.pos).replace(/^[^\p{L}\p{N}]+/u,'');
@@ -79,6 +79,7 @@ function dfClear(k){const f=dfo();f[k]='all';save();draw()}
 function dictList(keep){try{senseSyncLazy()}catch(e){}const l=lang(),f=dfo(),q=norm(dq.trim());let all=f.lv==='ign'?memo('dign'+l,()=>Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s==3&&!w.of)):((document.querySelector('#dlist').parentNode._all)||dictAll(l));
  const host=document.querySelector('#dlist').parentNode,lvOf=w0=>{const w=lvW(w0);return w.s==2?'k':String(Math.min(4,w.lv||1))};
  let res=all.filter(([k,w])=>dictMatch(w,f));
+ if(f.lv!=='ign'){const one=f.sv==='one';res=res.filter(([k,w])=>one?!w.sn:!(w.spl>1&&!w.sn&&!w.of&&conf().senseCards))}
  if(q){const pre=[],inW=[],inM=[];for(const e of res){const ww=norm(e[1].w);if(ww===q||ww.startsWith(q))pre.push(e);else if(ww.includes(q))inW.push(e);else if(norm((e[1].tr||'')+' '+(e[1].en||'')).includes(q))inM.push(e)}res=[...pre.sort((a,b)=>a[1].w.length-b[1].w.length||a[1].w.localeCompare(b[1].w)),...inW,...inM]}
  else if(f.chk==='upd')res.sort((a,b)=>updAt(b[1])-updAt(a[1]));
  else if(f.sort==='new')res.sort((a,b)=>wAt(b[1])-wAt(a[1]));
