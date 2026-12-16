@@ -8,8 +8,10 @@ const r=await p.evaluate(()=>{const now=Date.now(),o={};D.lang='en';D.models={'7
  const S=(tr)=>({tr,en:'x',sentence:'A <b>w</b> 🙂.',sentence_tr:'<b>w</b>',image_prompt:'p'});
  const arr=[{word:'author',add:true,senses:[S('yazar')]},{word:'piece',add:true,senses:[S('parça, dilim, adet')]},{word:'tense',add:true,senses:[S('zaman (dilbilgisi)')]}];
  const res=bridgeCore(arr,'en');o.AP=JSON.parse(JSON.stringify(AP));o.author=D.words['en:author'].tr;o.piece=D.words['en:piece'].tr;o.tense=D.words['en:tense'].tr;
- o.cnt=Object.entries(D.words).filter(([k,w])=>dictMatch(w,{lv:'all',img:'all',src:'all',chk:'notr'})).map(x=>x[0]);return o});
+ o.cnt=Object.entries(D.words).filter(([k,w])=>dictMatch(w,{lv:'all',img:'all',src:'all',chk:'notr'})).map(x=>x[0]);
+ const f=dfo();Object.assign(f,{chk:'notr'});try{misQueue()}catch(e){o.err=String(e)}
+ o.q=D.words['en:blank'].misq;o.q2=D.words['en:ok'].misq;o.pend=pendingWords('en').map(x=>x[0]||x);return o});
 console.log(JSON.stringify(r));
 assert.equal(r.author,'yazar','tekrar anlam eklenmemeli');assert.equal(r.piece,'parça','tekrar anlam eklenmemeli');assert.equal(r.tense,'gergin / zaman (dilbilgisi)');
 assert.deepEqual(r.AP.dup.sort(),['author','piece']);assert.deepEqual(r.cnt,['en:blank'],'Türkçe anlamı eksik filtresi');
-assert.deepEqual(errs,[]);console.log('OK sense-dup-notr');await b.close()})().catch(e=>{console.error(e.message);process.exit(1)})
+assert.ok(r.q,'misq: '+JSON.stringify(r));assert.ok(!r.q2,'anlamı olan kelime kuyruğa girmemeli');assert.ok(JSON.stringify(r.pend).includes('blank'));assert.deepEqual(errs,[]);console.log('OK sense-dup-notr');await b.close()})().catch(e=>{console.error(e.message);process.exit(1)})
