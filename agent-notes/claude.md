@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v502: Cümle/video altındaki kelime listesi: cümledeki anlam bilinen (✓) bir anlamsa kelime listelenmez (ctxKnown, lingq.js). tests/ctx-mean.cjs genişletildi
 - v501: Kelime penceresine '➕ Anlam ekle' (addMeanOpen/addMeanDo, lingq.js): cümle çevirisinden öneri çipleri, mevcut anlamın yanına ya da yeni anlam olarak; not alanı + anlam kartları eşitlenir. tests/add-meaning.cjs
 - v500: Cümle modu/video kelime satırları artık cümle çevirisine göre anlam seçer (ctxMean, senseOfCtx); mtoks â/î/û normalize. tests/ctx-mean.cjs
 - v499: AnkiDroid deste ekranı: her zaman 3 dil destesi (İngilizce/Almanca/Rusça), alt desteler varsayılan gizli (Ayarlar'da 'Alt desteleri göster'), dil destesi ⏸/▶ ile beklemeye alınır (D.adPaused; Tüm kelimeler ve toplam sayıma girmez, doğrudan açılınca çalışır). tests/deck-pause.cjs
