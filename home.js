@@ -354,7 +354,7 @@ ${wotdDone ? '' : `<div class="lx-wotd">
     return 'file';
   }
 
-  const SEGS = [['own', 'Kendi dersini oluştur'], ['stream', 'Videolar'], ['vocab', 'Kelime ve deste']];
+  const SEGS = [['own', 'Kendi dersini oluştur'], ['stream', 'Videolar']];
   const SRC = {
     paste: ['own', 'text', 'Yaz veya yapıştır', 'Metni doğrudan yaz ya da yapıştır', 'Metin'],
     web: ['own', 'link', 'Web sayfası', 'Makale veya haber bağlantısından reklamsız metin', 'Web'],
@@ -396,7 +396,8 @@ ${wotdDone ? '' : `<div class="lx-wotd">
     const root = document.querySelector('.lx-add');
     if (!root) return;
     const src = window._lxAddSrc && SRC[window._lxAddSrc] ? window._lxAddSrc : null;
-    const seg = window._lxAddSeg || (src ? SRC[src][0] : 'own');
+    // Only lesson groups belong in the + menu; direct data-center routes still use SRC.
+    const seg = SEGS.some(([k]) => k === window._lxAddSeg) ? window._lxAddSeg : (src && SRC[src][0] === 'stream' ? 'stream' : 'own');
     const head = root.querySelector('.lx-add-head');
     const list = root.querySelector('.lx-srcwrap');
     if (head) {
