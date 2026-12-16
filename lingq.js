@@ -273,6 +273,7 @@ function addMeanDo(mode){const n=window._sn,inp=document.getElementById('addmi')
  own.tr=T.join(' / ');own.amod=Date.now();try{setNoteField(own,'Türkçe',own.tr)}catch(e){}
  const te=document.getElementById('tr');if(te)te.value=own.tr;const am=document.getElementById('ankim');if(am){am.innerHTML=senseHtml(own.tr,own.en,{sl:own.sl,ci:idx,rd:own.rd});try{bindSl()}catch(e){}}
  if(own.alt){const lv=val.toLocaleLowerCase('tr');for(const k of Object.keys(own.alt)){own.alt[k]=String(own.alt[k]).split(/\s*,\s*/).filter(x=>x&&x.toLocaleLowerCase('tr')!==lv).join(', ');if(!own.alt[k])delete own.alt[k]}}
+ if(mode==='new'){delete own.sgk;delete own.altk}
  n.ctxI=idx;save();try{DV++;senseSync()}catch(e){}const b=document.getElementById('addmb');if(b)b.remove();toast(mode==='merge'?'✓ Karşılık eklendi':'✓ Yeni anlam eklendi'+(own.note?' · cümlesi Eksik cümle kontrolünde görünür':''))}
 // Cümle çevirisine göre bu cümlede geçen anlamı seçer (yoksa ilk anlam)
 function ctxMean(w,tr){const SL=senseList(w&&w.tr);let i=0;if(SL.length>1&&tr){try{const c=senseOfCtx(SL,tr,'',w.alt);if(c!=null)i=c}catch(_){}}const m=cleanM(SL[i]||SL[0]||'');if(!tr)return m;const parts=m.split(/\s*,\s*/).filter(Boolean);if(parts.length<2)return m;const T=[...mtoks(tr)],hit=parts.findIndex(p=>[...mtoks(p)].some(a=>a.length>=3&&T.some(b=>b.startsWith(a.slice(0,Math.max(3,a.length-2))))));if(hit<=0)return m;return [parts[hit],...parts.filter((_,j)=>j!==hit)].join(', ')}
