@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v498: Sözlük filtresine 'ANLAM GÖRÜNÜMÜ' (📚 Anlamlar tek kelimede / 🧩 Her anlam ayrı satır; varsayılan her anlam ayrı), yalnız dictList'te uygulanır (dictMatch/imgItems/misQueue etkilenmez). tests/dict-sense-view.cjs
 - v497: Çok anlamlı kelime satırları: yeni anlam eklenince / sözlük açılınca eksik anlam kartları oluşur (senseSyncLazy, bridgeCore addN), resmi olmayan anlam boş kalır (senseParts positional imgs), çocuk satırı ana resmi ödünç almaz, '· N. anlam' etiketi, ana satır tüm anlamları gösterir. tests/sense-rows.cjs
 - v496: Sözlük filtresine 'TÜR' grubu (🔤 Tek kelime / 🧩 Öbek; boşluk içeren = öbek), kullanım sıklığı sıralamasıyla birlikte çalışır. tests/dict-kind.cjs
 - v495: 'Claude ile hazırla' panelinin başına '📊 Eksik özeti' (anlamı yok / ipucu eksik / tek anlamlı / eksik cümle; dokununca ilgili bölüme gider, bpGo). tests/bridge-summary.cjs
