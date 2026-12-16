@@ -6,16 +6,39 @@ function lsState(){D.ls=D.ls||{};return D.ls[lsId()]=D.ls[lsId()]||{lv:{}}}
 const nrm=s=>String(s||'').toLowerCase().normalize('NFKC').replace(/[’`]/g,"'").replace(/[^\p{L}\p{N}' ]+/gu,' ').replace(/\s+/g,' ').trim();
 function lev(a,b){const m=a.length,n=b.length,d=[...Array(n+1).keys()];for(let i=1;i<=m;i++){let p=d[0];d[0]=i;for(let j=1;j<=n;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[n]}
 function firstMean(w){return(w.tr||w.en||'').split('\n')[0].split(' / ')[0].replace(/^\s*\d+[.)]\s*/,'')}
+// Partial Fisher-Yates over virtual indices, without copying or shuffling
+// the whole deck. Rejected candidates are still consumed, so sampling
+// remains uniform without replacement even when meanings repeat.
+function studySampleIndices(size,n,accept){
+ const out=[],swap=new Map();let left=size;const limit=Math.min(size,Math.max(0,Math.trunc(n)||0));
+ while(left&&out.length<limit){
+  const pos=Math.floor(Math.random()*left),last=--left,idx=swap.get(pos)??pos,tail=swap.get(last)??last;
+  if(pos!==last)swap.set(pos,tail);swap.delete(last);
+  if(!accept||accept(idx))out.push(idx);
+ }
+ return out;
+}
+function studySample(list,n,accept){return studySampleIndices(list.length,n,accept?i=>accept(list[i]):null).map(i=>list[i])}
+// Build one meaning index per test. Excluding an entire meaning group is
+// then just sampling the remaining virtual indices, even for duplicate cards.
+function studyMeaningSampler(list,keyOf){
+ const groups=new Map(),ranges=new Map(),flat=[];
+ for(const w of list){const key=keyOf(w);let g=groups.get(key);if(!g)groups.set(key,g=[]);g.push(w)}
+ for(const [key,g] of groups){ranges.set(key,[flat.length,g.length]);for(const w of g)flat.push(w)}
+ return (w,n)=>{const [start,count]=ranges.get(keyOf(w))||[flat.length,0];return studySampleIndices(flat.length-count,n).map(i=>flat[i<start?i:i+count])};
+}
+// Same first-match behavior as keyOf(), but a single index for result rows.
+function studyResultKeys(words){const keys=new Map();for(const [k,w] of Object.entries(words))if(!keys.has(w))keys.set(w,k);return keys}
 let onlyKeys=null;
 function learnPlay(p,all){const wordKeys=new Map(Object.entries(D.words).map(([k,w])=>[w,k]));if(onlyKeys)all=all.filter(w=>onlyKeys.has(wordKeys.get(w)));const st=lsState(),keys=all.map(w=>wordKeys.get(w)).filter(Boolean),lv=k=>st.lv[k]||0,done=keys.filter(k=>lv(k)>=2).length,fam=keys.filter(k=>lv(k)===1).length;
- if(!q||!q.learn){const pending=keys.filter(k=>lv(k)<2),pick=[...pending.filter(k=>lv(k)===1),...mix(pending.filter(k=>lv(k)===0))].slice(0,learnCount());q={learn:true,queue:mix(pick),round:pick,limit:learnCount(),asked:0,ok:0,bad:0,cur:null}}
+ if(!q||!q.learn){const pending=keys.filter(k=>lv(k)<2),limit=learnCount(),familiar=pending.filter(k=>lv(k)===1).slice(0,limit),pick=familiar.concat(studySample(pending.filter(k=>lv(k)===0),limit-familiar.length));q={learn:true,queue:mix(pick),round:pick,limit:learnCount(),asked:0,ok:0,bad:0,cur:null}}
  const bar=(onlyKeys?`<div class="fb bad" style="font-weight:400">Yalnızca testte yanlış yaptığın ${all.length} kelime <button class="link" style="width:auto" onclick="onlyKeys=null;q=null;draw()">Tümüne dön</button></div>`:'')+`<div class="lbar"><i class="m" style="width:${100*done/keys.length}%"></i><i class="f" style="width:${100*fam/keys.length}%"></i></div><small>Tur: ${Math.min(q.asked+1,q.limit)} / ${q.limit} · ${done} öğrenildi · ${fam} tanıdık · ${keys.length-done-fam} yeni</small>`;
  if(!keys.length){p.innerHTML='<div class="box">Bu ders/destede anlamı olan kelime yok.</div>';return}
  if(done===keys.length){p.innerHTML=`${bar}<div class="hero fin"><h2>🎉 Hepsini öğrendin!</h2>${keys.length} kelimenin tamamını hem seçerek hem yazarak bildin.</div><button class="known" onclick="lsState().lv={};q=null;draw()">↺ Baştan başla</button><button onclick="setMode('test')">📝 Test ol</button>`;return}
  if(q.asked>=q.limit||!q.queue.length){const r=q.round;p.innerHTML=`${bar}<div class="box"><h3>Tur bitti</h3>✅ ${q.ok} doğru · ❌ ${q.bad} yanlış<ul class="rlist">${r.map(k=>{const w=D.words[k];return w?`<li><b>${esc(w.w)}</b> — ${esc(defOf(w))} <span>${lv(k)>=2?'🟢 öğrenildi':lv(k)===1?'🟡 tanıdık':'⚪ tekrar'}</span></li>`:''}).join('')}</ul></div><button class="known" onclick="q=null;draw()">▶ Sonraki tur</button>`;return}
  const k=q.cur||(q.cur=q.queue[0]),w=D.words[k];if(!w){q.queue.shift();q.cur=null;return learnPlay(p,all)}
  const written=learnType()==='wr'||(learnType()==='both'&&lv(k)===1);
- if(!written){const side=sideFor('mc');if(!q.opts){const key=o=>side==='def'?defOf(o):o.w,others=mix(all.filter(o=>o!==w&&key(o)&&key(o)!==key(w))).slice(0,3);q.opts=mix([w,...others])}
+ if(!written){const side=sideFor('mc');if(!q.opts){const key=o=>side==='def'?defOf(o):o.w,answer=key(w),others=studySample(all,3,o=>{if(o===w)return false;const v=key(o);return!!v&&v!==answer});q.opts=mix([w,...others])}
   p.innerHTML=`${bar}<div class="box qbox">${starBtn(k)}${promptHtml(w,side,side==='def'?'Kelime · anlamını seç':'Anlam · kelimeyi seç')}</div><div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(answerText(o,side))}</button>`).join('')}</div><button class="link" onclick="lFeedback(false,true)">Bilmiyorum</button><div id="lf"></div>`;fill();
   p.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(q.answered)return;const o=q.opts[+b.dataset.i],ok=o===w;b.classList.add(ok?'ok':'bad');if(!ok)p.querySelectorAll('.opt').forEach(x=>{if(q.opts[+x.dataset.i]===w)x.classList.add('ok')});lFeedback(ok)})}
  else{const side=sideFor('wr');p.innerHTML=`${bar}<div class="box qbox">${starBtn(k)}${promptHtml(w,side,side==='def'?'Kelime · anlamını yaz':'Anlam · kelimeyi yaz')}</div><input id="la" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${side==='def'?'Anlamını yaz':k.startsWith('de:')?'Almancası':k.startsWith('ru:')?'Rusçası':'İngilizcesi'}"><div class="row"><button class="known" id="lc">Kontrol et</button><button onclick="lFeedback(false,true)">Bilmiyorum</button></div><div id="lf"></div>`;fill();
