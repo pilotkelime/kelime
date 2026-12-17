@@ -64,7 +64,7 @@ function dictScreen(v){const l=lang(),all=memo('dall'+l,()=>dictAll(l)),withImg=
  <div id="dnet"></div><div id="dxtra"></div>
  <div id="dtop"></div><div class="dlist" id="dlist"></div><div id="dmore"></div><div class="azbar" id="azbar">${(l==='ru'?'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЫЭЮЯ':'ABCDEFGHIJKLMNOPQRSTUVWXYZ').split('').map(c=>`<span data-c="${c}">${c}</span>`).join('')}</div><div class="azbub" id="azbub" hidden></div>`;azBind();
  v._all=all;v._withImg=withImg;dictList();if((dq||'').trim().length>=2)setTimeout(dictNet,50);
- setTimeout(()=>{const h=document.getElementById('dxtra');if(!h||tab!=='dict')return;const nd=memo('dup',()=>dupGroups()).filter(([g])=>g.startsWith(l+':')).length;h.innerHTML=(nd?`<div class="row"><button onclick="dedupUI()">🧹 ${nd} yinelenen kelimeyi birleştir</button></div>`:'')+lxAuditPanel()+(l==='ru'?'':bridgePanel())},40);
+ setTimeout(()=>{const h=document.getElementById('dxtra');if(!h||tab!=='dict')return;const nd=memo('dup',()=>dupGroups()).filter(([g])=>g.startsWith(l+':')).length;h.innerHTML=(nd?`<div class="row"><button onclick="dedupUI()">🧹 ${nd} yinelenen kelimeyi birleştir</button></div>`:'')+lxReplyPanel()+lxAuditPanel()+(l==='ru'?'':bridgePanel())},40);
  const inp=$('#dq');let t;inp.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{dq=inp.value;window._dnDir=null;dictList();clearTimeout(window._dnT);window._dnT=setTimeout(dictNet,500)},200)}}
 function dfSet(k,val){const f=dfo();f[k]=f[k]===val&&k!=='lv'?'all':val;save();draw()}
 function dfSort(){const f=dfo(),ks=Object.keys(DSORT);f.sort=ks[(ks.indexOf(f.sort)+1)%ks.length];save();draw()}
@@ -102,7 +102,7 @@ function dictList(keep){try{senseSyncLazy()}catch(e){}const l=lang(),f=dfo(),q=n
  else if(f.sort==='lv'){const o={1:0,2:1,3:2,4:3,k:4};res.sort((a,b)=>o[lvOf(a[1])]-o[lvOf(b[1])]||a[1].w.localeCompare(b[1].w,l))}
  else res.sort((a,b)=>((a[1].note?0:1)-(b[1].note?0:1))||((sc(a[1]).pos||0)-(sc(b[1]).pos||0)));
  host._res=res;host._n=0;host._a=0;if(keep)return;$('#dlist').innerHTML='';window.scrollTo(0,0);
- {let b=$('#dmisq');if(b)b.remove();const f0=dfo();if((f0.chk==='mis'||f0.chk==='notr')&&res.length||f0.img==='no'&&f0.lv!=='ign'&&res.length){b=document.createElement('div');b.id='dmisq';b.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin:6px 0';b.innerHTML=(f0.chk==='notr'&&l!=='ru'&&f0.lv!=='ign'?'<button class="dch on" onclick="copyTrGaps(true)">📋 İlk '+Math.min(bsz(),res.length)+' kelimeyi kopyala</button>':f0.chk==='mis'?'<button class="dch on" onclick="misQueue()">✨ '+res.length+' kelimeyi Claude hazırlığına ekle</button>':'')+(f0.img==='no'?'<button class="dch on" onclick="imgExport()">🖼 '+res.length+' resimsiz kelimeyi Gemini için aktar</button>':'');$('#dcount').after(b)}azPos()}
+ {let b=$('#dmisq');if(b)b.remove();const f0=dfo();if((f0.chk==='mis'||f0.chk==='notr')&&res.length||f0.img==='no'&&f0.lv!=='ign'&&res.length){b=document.createElement('div');b.id='dmisq';b.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin:6px 0';b.innerHTML=(f0.chk==='notr'&&l!=='ru'&&f0.lv!=='ign'?'<button class="dch on" onclick="copyTrGaps(true)">📋 Uygun partiyi kopyala</button>':f0.chk==='mis'?'<button class="dch on" onclick="misQueue()">✨ '+res.length+' kelimeyi Claude hazırlığına ekle</button>':'')+(f0.img==='no'?'<button class="dch on" onclick="imgExport()">🖼 '+res.length+' resimsiz kelimeyi Gemini için aktar</button>':'');$('#dcount').after(b)}azPos()}
  $('#dcount').textContent=`${res.length.toLocaleString('tr')} sonuç · ${all.length.toLocaleString('tr')} kelime · ${(host._withImg||0).toLocaleString('tr')} resimli`;
  dictRender(0);if(!res.length)$('#dlist').innerHTML='<div class="box">Sonuç yok. Filtreleri değiştir ya da aramayı kısalt.</div>'}
 // Sanal liste: DOM'da en fazla ~300 satır tutulur, aşağı/yukarı kaydırdıkça eklenir/çıkarılır (33 bin kelimede akıcı)
@@ -423,7 +423,7 @@ async function lxRunAudit(panel){
  select.setAttribute('aria-label','Kontrol türü');
  select.add(new Option('Tüm farklılıklar ('+rows.length+')',''));
  for(const [g,n] of groups)select.add(new Option(g+' ('+n+')',g));
- copy.className='dch';copy.textContent='Raporu kopyala';const controls=document.createElement('div');body.append(copy,select,controls,list);
+ copy.className='dch';copy.textContent='Raporu indir';const controls=document.createElement('div');body.append(copy,select,controls,list);
  const lastFilter=panel._filter??lxBatchState(l).filter;
  if(groups.has(lastFilter))select.value=lastFilter;
  function render(){
@@ -431,10 +431,10 @@ async function lxRunAudit(panel){
   panel._filter=select.value;lxBatchControls(panel,controls,visible,select.value,l);
   const label=r=>r.word+(r.sense?' · '+r.sense+'. anlam':'');
   const desc=r=>r.issues.map(([,name,i])=>(i&&!r.sense?i+'. anlam · ':'')+name).join(' • ');
-  copy.onclick=async()=>{
+  copy.onclick=()=>{
    const report=visible.map(r=>label(r)+' — '+desc(r)).join('\n');
-   try{await navigator.clipboard.writeText(report);toast(visible.length+' kayıt kopyalandı')}
-   catch{const a=document.createElement('textarea');a.value=report;list.prepend(a);a.select()}
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([report],{type:'text/plain;charset=utf-8'}));
+   a.download='lexora-'+l+'-rapor.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
   };
   list.replaceChildren();let offset=0;
   function more(){
@@ -463,21 +463,27 @@ function lxBatchControls(panel,host,visible,filter,l){
  const all=visible.filter(r=>D.words[r.key]?.w&&lxRepairNeeds(r.issues,filter).length);
  const queue=lxBatchOrder(all,same?state.after:null);
  const images=visible.filter(r=>r.issues.some(([g,,i])=>g==='Görsel'&&i));
- host.innerHTML='<div style="display:grid;gap:8px;margin:10px 0"><label>Parti boyutu <select style="min-height:44px;background:var(--card);color:inherit"></select></label><small></small><button class="bpgo" data-copy></button><button class="dch" data-next>Sonraki partiye geç</button><button class="dch" data-img>Görselleri Gemini için hazırla</button><textarea rows="4" style="width:100%;box-sizing:border-box" class="bpta" placeholder="Yapay zekâdan gelen JSON yanıtını buraya yapıştır"></textarea><button class="bpok" data-apply>Eksikleri uygula</button><div role="status"></div></div>';
- const el=s=>host.querySelector(s),size=el('select'),box=el('textarea'),copy=el('[data-copy]'),next=el('[data-next]'),apply=el('[data-apply]'),msg=el('[role=status]'),img=el('[data-img]');
- for(const n of [5,10,20,40,60,80,100,150,250,500])size.add(new Option(n,n));
- size.value=String(state.size||bsz());if(!size.value)size.value='20';
- let offset=0;
- const current=()=>queue.slice(offset,offset+Number(size.value));
+ host.innerHTML='<div style="display:grid;gap:8px;margin:10px 0"><label>Parti üst sınırı <select style="min-height:44px;background:var(--card);color:inherit"></select></label><small></small><button class="bpgo" style="min-height:46px" data-copy></button><button class="dch" data-retry>Kalanları daha küçük partiyle kopyala</button><button class="dch" data-next>Sonraki partiye geç</button><button class="dch" data-img>Görselleri Gemini için hazırla</button><div role="status"></div></div>';
+ const el=s=>host.querySelector(s),size=el('select'),copy=el('[data-copy]'),next=el('[data-next]'),retry=el('[data-retry]'),msg=el('[role=status]'),img=el('[data-img]');
+ size.add(new Option('Otomatik','auto'));
+ for(const n of [5,10,20,40,60,100,150,250,500,1000])size.add(new Option('En çok '+n,n));
+ size.value=state.maxCards||'auto';if(!size.value)size.value='auto';
+ let offset=0,plan;
+ const limit=()=>Number(size.value)||1000;
  function refresh(){
-  const batch=current();
-  el('small').textContent=all.length+' kart hazırlatılabilir · '+(visible.length-all.length)+' kayıt görsel veya elle kontrol gerektiriyor. '+(batch.length?'Sırada '+batch[0].word+' … '+batch.at(-1).word:'');
-  copy.textContent=batch.length?batch.length+' kartın eksiklerini kopyala':'Metin eksiği yok';
-  copy.disabled=!batch.length;next.disabled=queue.length<=Number(size.value);
-  next.textContent=offset+Number(size.value)>=queue.length?'İlk partiye dön':'Sonraki partiye geç'
+  plan=lxMakeBatch(l,queue.slice(offset,offset+limit()),filter,limit());
+  const n=plan.entries.length;
+  el('small').textContent=all.length+' kart hazırlanabilir. '+(n?'Bu parti '+n+' kart · İstek '+plan.prompt.length+' karakter · Tahmini yanıt '+plan.output+' karakter.':'')+(plan.oversize?' Tek kart uzunluk sınırını aşıyor.':'');
+  copy.textContent=n?n+' kartı kopyala':'Metin eksiği yok';
+  copy.disabled=!n;next.disabled=!n||(!offset&&n>=queue.length);
+  next.textContent=offset+n>=queue.length?'İlk partiye dön':'Sonraki partiye geç'
  }
  size.onchange=()=>{offset=0;refresh()};
- next.onclick=()=>{offset+=Number(size.value);if(offset>=queue.length)offset=0;refresh()};
+ next.onclick=()=>{offset+=plan.entries.length;if(offset>=queue.length)offset=0;refresh()};
+ const pending=new Set([...(state.deferred||[]),...(state.entries||[]).map(e=>e.key)]);
+ const remaining=same?all.filter(r=>pending.has(r.key)):[];
+ if(!remaining.length)retry.style.display='none';
+ else retry.textContent='Kalan '+remaining.length+' karttan küçük parti kopyala';
  img.hidden=!images.length||!!filter&&filter!=='Görsel';if(img.hidden)img.style.display='none';
  img.onclick=()=>{
   const items=[];
@@ -489,26 +495,23 @@ function lxBatchControls(panel,host,visible,filter,l){
   }
   if(items.length)imgExport(items)
  };
- copy.onclick=async()=>{
-  if(lang()!==l||!current().length)return;
-  const batch=lxMakeBatch(l,current(),filter),{prompt,...stored}=batch;
-  if(!batch.entries.length){msg.textContent='Liste değişti. Yeniden tara.';return}
+ async function send(batch,isRetry){
+  if(lang()!==l||!batch.entries.length)return;
+  if($('#bjson').value.trim()){$('#bmsg').textContent='Önce kutudaki yanıtı uygula veya temizle.';bpGo('bjson');return}
   const old=lxBatchState(l);
-  if(old.entries?.length&&!confirm('Önceki partide uygulanmamış kartlar var. Yeni parti kopyalansın mı? Eksikler listede kalacak.'))return;
-  lxBatchState(l,{...stored,size:+size.value,after:old.filter===filter?old.after:null});
-  try{await navigator.clipboard.writeText(prompt);msg.textContent=batch.entries.length+' kart kopyalandı. Yanıtı bu kutuya yapıştır.'}
-  catch{box.value=prompt;box.select();msg.textContent='Seçili isteği kopyala, ardından yanıtla değiştir.'}
+  if(old.entries?.length&&!isRetry&&!confirm('Bekleyen yanıt var. Yeni parti kopyalanırsa eski yanıt geçersiz olur. Eksikler listede kalır. Devam edilsin mi?'))return;
+  const {prompt,...stored}=batch;
+  const selected=new Set(stored.entries.map(e=>e.key));
+  const deferred=isRetry?remaining.map(r=>r.key).filter(k=>!selected.has(k)):[];
+  lxBatchState(l,{...stored,deferred,retryCap:isRetry?selected.size:undefined,maxCards:size.value,after:old.filter===filter?old.after:null});
+  await lxCopyRequest(prompt,stored.entries.length);
+  msg.textContent='Yanıtı üstteki tek kutuya yapıştır ve Yanıtı uygula düğmesine dokun.'
+ }
+ copy.onclick=()=>send(plan,false);
+ retry.onclick=()=>{
+  const cap=Math.min(limit(),state.retryCap||Math.max(1,Math.ceil(remaining.length/2)));
+  send(lxMakeBatch(l,remaining,filter,cap),true)
  };
- apply.onclick=()=>{
-  if(lang()!==l)return;
-  const arr=jsonObjs(box.value).filter(x=>x.patch&&x.batch);
-  if(!arr.length){msg.textContent='Yanıtta batch ve patch alanları bulunamadı. Kopyaladığın isteğin yanıtını JSON olarak yapıştır.';return}
-  const r=lxApplyBatch(l,arr);
-  const text=lxBatchMessage(r);
-  if(!r.ok){msg.textContent=text;return}
-  panel._result=text;panel._filter=filter;panel.scrollIntoView?.({block:'start'});lxRunAudit(panel)
- };
- box.oninput=()=>{msg.textContent=box.value.trim()?'Yanıtı kaydetmek için Eksikleri uygula düğmesine dokun.':''};
- msg.textContent=state.entries?.length?state.entries.length+' kartın yanıtı bekleniyor.':'';
+ msg.textContent=state.entries?.length?state.entries.length+' kart için yanıt bekleniyor.':'';
  refresh()
 }
