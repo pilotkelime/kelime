@@ -74,17 +74,22 @@ function backupStatus(){const a=backupAge();if(a===null)return'Henüz yedek alı
 // Data center: presentation only. Existing transfer handlers remain the source of truth.
 function lxDataTile(id,icon,title,desc){return `<button type="button" class="lx-data-tile" aria-expanded="false" aria-controls="${id}" onclick="lxDataOpen('${id}',this)"><span class="lx-crow-ico">${lxIcon(icon)}</span><b>${title}</b><small>${desc}</small></button>`}
 function lxDataRow(icon,title,desc,action){return `<button type="button" class="lx-crow lx-data-row" onclick="${action}"><span class="lx-crow-ico">${lxIcon(icon)}</span><span class="lx-crow-tx"><b>${title}</b><small>${desc}</small></span>${lxIcon('chevron','lx-crow-go')}</button>`}
-function lxDataOpen(id,button){const panel=document.getElementById(id);if(!panel)return;const open=panel.hidden;panel.hidden=!open;button.setAttribute('aria-expanded',String(open));if(open)panel.scrollIntoView({block:'nearest'})}
+function lxDataOpen(id,button){const panel=document.getElementById(id);if(!panel)return;const open=panel.hidden;panel.hidden=!open;button.setAttribute('aria-expanded',String(open));if(open)panel.scrollIntoView({block:'center'})}
 function lxDataImport(src){go('add');if(typeof lxOpenAddSrc==='function')lxOpenAddSrc(src)}
 function lxDataBack(fallback='settings'){if(typeof lxRouteDepth==='number'&&lxRouteDepth>0&&history.state&&history.state.lexoraRoute)history.back();else go(fallback)}
 function backupScreen(){return`<div class="lx-bak lx-data">
   <div class="phead"><button type="button" onclick="lxDataBack()" aria-label="Geri">${lxIcon('back')}</button><b>Veri Merkezi</b></div>
   ${typeof syncBox==='function'?syncBox():''}
   <h4 class="lx-sgroup">Dosya işlemleri</h4>
+  <section class="box lx-bak-card" aria-label="Kart inceleme dosyası">
+    <button type="button" class="lx-btn lx-btn-primary" style="min-height:48px;width:100%" onclick="lxReviewDownload(this)">${lxIcon('cards')}<span>Kart dosyası hazırla</span></button>
+    <small>Tüm diller tek dosyada. Görseller, dersler ve tekrar geçmişi dışarıda kalır. Bu dosya yalnızca kart incelemesi içindir.</small>
+    <div id="lxReviewStatus" role="status" aria-live="polite" style="overflow-wrap:anywhere"></div>
+  </section>
   <div class="lx-data-grid">
     ${lxDataTile('lx-data-in','download','İçe aktar','Anki, LingQ, ders dosyaları')}
     ${lxDataTile('lx-data-out','external','Dışa aktar','Anki, Quizlet, kelime listesi')}
-    ${lxDataTile('lx-data-zip','folder','Tam yedek al','Tüm veriler · ZIP')}
+    ${lxDataTile('lx-data-zip','folder','Tam yedek al','İndirme seçeneklerini aç · ZIP')}
     ${lxDataTile('lx-data-restore','undo','Geri yükle','Tek veya çok parçalı ZIP')}
   </div>
   <section id="lx-data-in" class="box lx-data-panel" hidden aria-label="İçe aktar">
@@ -114,3 +119,80 @@ function backupScreen(){return`<div class="lx-bak lx-data">
   <h4 class="lx-sgroup">Veri güvenliği</h4>
   <details class="box lx-bak-details lx-data-safety"><summary><span class="lx-crow-ico">${lxIcon('clock')}</span><span class="lx-crow-tx"><b>Otomatik güvenlik kopyaları</b><small>Son 3 gün ve geri yükleme öncesi kurtarma</small></span></summary><div id="asn" class="lx-bak-details-body"></div>${(setTimeout(snapFill,60),'')}</details>
 </div>`}
+
+// Portable, read-only card review data. Never open the media store or serialize D.
+function lxReviewText(value){
+ return String(value??'').replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,'')
+  .replace(/<img\b[^>]*>|\[sound:[^\]]*\]/gi,'').replace(/data:(?:image|audio|video)\/[^\s"'<>]+/gi,'')
+  .replace(/<br\b[^>]*>|<\/div>|<\/p>/gi,'\n')
+  .replace(/<([^>]+)>/g,(_,tag)=>/^(?:b|strong)(?:\s|$)/i.test(tag)?'<b>':/^\/(?:b|strong)$/i.test(tag)?'</b>':'')
+  .replace(/[ \t]+/g,' ').replace(/\n+/g,'\n').trim()
+}
+function lxReviewRow(key,w,models){
+ const row={key,rev:lxRevision(w),word:lxReviewText(w.w),status:w.s};
+ for(const name of ['tr','en','ex','extr','ar','pos','hint','category','cefr','aiPrompt','of','lem']){
+  if(w[name])row[name]=lxReviewText(w[name])
+ }
+ if(w.sn)row.sn=w.sn;
+ if(w.alt)row.alt=Object.fromEntries(Object.entries(w.alt).map(([i,x])=>[i,lxReviewText(x)]));
+ const freq=String(w.tags||'').match(/Siklik::([123])/i);
+ if(freq)row.freq=+freq[1];
+ if(Array.isArray(w.aiSenses))row.senses=w.aiSenses.map(x=>[x?.ex,x?.tr,x?.img].map(lxReviewText));
+ row.imageCount=w.imgs?.length||(w.img?1:0);
+ const names=models?.[w.note?.mid]?.flds;
+ if(w.note&&Array.isArray(w.note.f)){
+  row.fields=w.note.f.flatMap((v,i)=>{
+   const name=names?.[i]||String(i);
+   if(/^(resim|image|picture|audio|ses|media)$/i.test(name))return [];
+   return [[name,lxReviewText(v)]]
+  })
+ }
+ return row
+}
+async function lxReviewFile(data,say,compress=typeof CompressionStream==='function'){
+ const words=data.words||{},keys=Object.keys(words),total=keys.length;
+ if(!total)throw new Error('Bu cihazda kelime bulunamadı.');
+ const encoder=new TextEncoder(),chunks=[];
+ const stream=compress?new CompressionStream('gzip'):null;
+ const writer=stream?.writable.getWriter(),result=stream?new Response(stream.readable).blob():null;
+ const push=async str=>{const buf=encoder.encode(str);if(writer)await writer.write(buf);else chunks.push(buf)};
+ try{
+  await push('{"format":"lexora-card-review-v1","count":'+total+',"cards":[');
+  for(let start=0;start<total;start+=150){
+   const rows=keys.slice(start,start+150).map(k=>JSON.stringify(lxReviewRow(k,words[k],data.models)));
+   await push((start?',':'')+rows.join(','));
+   say(Math.min(total,start+rows.length),total);
+   await new Promise(resolve=>setTimeout(resolve,0))
+  }
+  await push(']}');
+  if(writer)await writer.close();
+  const blob=stream?await result:new Blob(chunks,{type:'application/json'});
+  return {blob,total,name:'lexora-kartlar-'+ymd()+'.json'+(stream?'.gz':'')}
+ }catch(e){if(writer){await writer.abort().catch(()=>{});await result.catch(()=>{})}throw e}
+}
+let lxReviewUrl;
+async function lxReviewDownload(button){
+ const out=document.getElementById('lxReviewStatus');
+ if(!out||button.disabled)return;
+ button.disabled=true;
+ if(lxReviewUrl){URL.revokeObjectURL(lxReviewUrl);lxReviewUrl=null}
+ out.textContent='Kartlar hazırlanıyor…';
+ try{
+  const {blob,total,name}=await lxReviewFile(D,(n,t)=>{out.textContent=n.toLocaleString('tr-TR')+' / '+t.toLocaleString('tr-TR')+' kayıt hazırlandı.'});
+  if(!out.isConnected)return;
+  const file=new File([blob],name,{type:name.endsWith('.gz')?'application/gzip':'application/json'});
+  const link=document.createElement('a');
+  lxReviewUrl=URL.createObjectURL(file);link.href=lxReviewUrl;link.download=name;
+  link.textContent='Kart dosyasını indir';link.className='lx-btn lx-btn-primary';
+  link.style.cssText='display:flex;min-height:48px;align-items:center;justify-content:center;margin:8px 0;text-decoration:none';
+  out.textContent=total.toLocaleString('tr-TR')+' kayıt hazır · '+(blob.size/1048576).toFixed(1)+' MB · '+name;
+  out.append(link);
+  let shareable=false;try{shareable=navigator.share&&navigator.canShare?.({files:[file]})}catch{}
+  if(shareable){
+   const share=document.createElement('button');share.type='button';share.textContent='Dosyayı paylaş';share.className='lx-btn lx-btn-secondary';
+   share.onclick=async()=>{try{await navigator.share({files:[file],title:'Lexora kartları'})}catch(e){if(e.name!=='AbortError')toast('Paylaşım açılamadı. Kart dosyasını indir düğmesini kullan.')}};
+   out.append(share)
+  }
+ }catch(e){out.textContent='Kart dosyası hazırlanamadı. '+e.message}
+ finally{button.disabled=false}
+}
