@@ -1,6 +1,11 @@
 /* Lexora ortak ikon seti: bütün eylemler için tek tip çizgi ikonlar (v307) */
 (function () {
   const P = {
+    navHome: '<path d="m3 10 8-6.6a1.6 1.6 0 0 1 2 0L21 10v8.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 20.5V15a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v5.5"/>',
+    navBooks: '<rect x="3" y="4" width="4" height="16" rx="1"/><rect x="7" y="4" width="4" height="16" rx="1"/><path d="M3 8h8m2-2 4-1 4 14-4 1zM16 16l4-1"/>',
+    navAdd: '<path d="M12 3v18M3 12h18"/>',
+    navDict: '<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14M5.5 9l3 .5m7 0 3-.5"/>',
+    navReview: '<path d="M4 10a8.3 8.3 0 0 1 14-4l2 2m0-5v5h-5M20 14a8.3 8.3 0 0 1-14 4l-2-2m0 5v-5h5"/><path d="m9 12 2 2 4-4"/>',
     speaker: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
     cards: '<rect x="3.5" y="6" width="12" height="14" rx="2.2"/><path d="M8 6V4.8A1.8 1.8 0 0 1 9.8 3h8.4A2.3 2.3 0 0 1 20.5 5.3v10A1.8 1.8 0 0 1 18.7 17H15.5"/>',
     video: '<rect x="3" y="5.5" width="13" height="13" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3"/>',
