@@ -226,10 +226,11 @@ function misQueue(){const f=dfo(),l=lang();let n=0;Object.entries(D.words).forEa
 
 // Resimsiz kelimeleri Gemini için dışa aktar: anlam başına 1 satır, 4'lü ızgara partileri
 function imgItems(){const f=dfo(),l=lang(),out=[];Object.entries(D.words).forEach(([k,w])=>{if(!k.startsWith(l+':')||!dictMatch(w,f))return;const gaps=imgGaps(w);if(!gaps.length)return;const ms=String(w.tr||w.en||'').split(/\s+\/\s+|\n/).map(x=>cleanM(x)).filter(Boolean),ss=(typeof sentsOfW==='function'?sentsOfW(w):[]).map(x=>String(x.s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim()),part=ms.length>1;gaps.forEach(i=>out.push({w:w.w,m:ms[i]||ms[0]||'',s:ss[i]||ss[0]||'',n:part?`${i+1}/${ms.length}. anlam`:'',redo:(w.rd||[]).includes(i)&&imgCount(w)>i,others:part?ms.filter((_,j)=>!gaps.includes(j)).join(' / '):''}))});return out}
-function imgExport(){const it=imgItems(),n=it.length,sz=+(D.igSz||20),parts=Math.max(1,Math.ceil(n/sz)),cur=Math.min(+(D.igPart||0),parts-1);
+function imgExport(custom){const it=custom||imgItems(),n=it.length,sz=+(D.igSz||20),parts=Math.max(1,Math.ceil(n/sz)),cur=Math.min(+(D.igPart||0),parts-1);
  const sl=it.slice(cur*sz,cur*sz+sz),hdr='Aşağıdaki her satır için ayrı bir resim üret (satırda anlam numarası varsa yalnızca o anlamı çiz, kelimenin başka anlamlarını karıştırma). 4 resim = 1 adet 2x2 ızgara (her ızgara tek görsel), düz beyaz zemin, yazı/etiket YOK, tutarlı çizgi film stili, her anlam için tek bir net sahne. Her ızgaranın hangi numaralara ait olduğunu belirt.\n\n',txt=hdr+sl.map((x,i)=>`${i+1}. ${x.w}${x.n?' ['+x.n+(x.redo?', YENİDEN ÇİZ':'')+']':x.redo?' [YENİDEN ÇİZ]':''} — ${x.m}${x.s?' — Cümle: '+x.s:''}${x.others?' (diğer anlamların resmi hazır: '+x.others+'; yalnızca bu anlamı çiz)':''}`).join('\n');
  const m=document.createElement('div');m.id='igx';m.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end';m.innerHTML=`<div class="box" style="width:100%;max-height:86vh;overflow:auto;border-radius:22px 22px 0 0;margin:0"><b>🖼 Gemini için resimsiz kelimeler</b><small class="sub" style="display:block;margin:4px 0 8px">${n} anlam · ${parts} parti · bu partide ${sl.length}</small><div class="row"><select id="igs">${[10,20,40].map(x=>`<option value="${x}" ${x==sz?'selected':''}>${x}'lik parti</option>`).join('')}</select><select id="igp">${Array.from({length:parts},(_,i)=>`<option value="${i}" ${i==cur?'selected':''}>Parti ${i+1}</option>`).join('')}</select></div><textarea id="igt" rows="9" style="width:100%;margin:8px 0" readonly>${esc(txt)}</textarea><div class="row"><button class="bpgo" id="igc">📋 Kopyala</button><button id="igd">⬇️ .txt</button><button id="iga">📦 .apkg</button><button id="igx2">Kapat</button></div></div>`;document.body.append(m);
- $('#igs').onchange=e=>{D.igSz=+e.target.value;D.igPart=0;save();m.remove();imgExport()};$('#igp').onchange=e=>{D.igPart=+e.target.value;save();m.remove();imgExport()};
+ if(custom)$('#iga').hidden=true;
+ $('#igs').onchange=e=>{D.igSz=+e.target.value;D.igPart=0;save();m.remove();imgExport(custom)};$('#igp').onchange=e=>{D.igPart=+e.target.value;save();m.remove();imgExport(custom)};
  $('#igc').onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast('Kopyalandı. Gemini\'ye yapıştır.')}catch(e){$('#igt').select();toast('Metni elle kopyala')}};
  $('#igd').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=`resimsiz-${lang()}-parti${cur+1}.txt`;a.click()};$('#iga').onclick=()=>{toast('.apkg hazırlanıyor…');doExport(false,'@noimg:'+lang())};$('#igx2').onclick=()=>m.remove()}
 
@@ -395,15 +396,18 @@ async function lxRunAudit(panel){
  if(!active())return;
  body.innerHTML='<b>'+checked+' kayıt · '+rows.length+' inceleme gerekiyor</b><p>Bilinenler dahil. Kendi kartı olmayan çekimlerde bağlantı denetlenir. '+(files?'Yerel dosya adları kontrol edildi.':'Görsel dosyalarına erişilemedi.')+'</p><button class="dch">Yeniden tara</button>';
  body.querySelector('button').onclick=()=>lxRunAudit(panel);
- if(!rows.length)return;
+ if(!rows.length){if(panel._result)body.append(document.createTextNode(panel._result));return;}
  const select=document.createElement('select'),list=document.createElement('div'),copy=document.createElement('button');
  select.style.cssText='width:100%;min-height:44px;margin:8px 0;color:inherit;background:var(--card)';
  select.setAttribute('aria-label','Kontrol türü');
  select.add(new Option('Tüm farklılıklar ('+rows.length+')',''));
  for(const [g,n] of groups)select.add(new Option(g+' ('+n+')',g));
- copy.className='dch';copy.textContent='Raporu kopyala';body.append(copy,select,list);
+ copy.className='dch';copy.textContent='Raporu kopyala';const controls=document.createElement('div');body.append(copy,select,controls,list);
+ const lastFilter=panel._filter??lxBatchState(l).filter;
+ if(groups.has(lastFilter))select.value=lastFilter;
  function render(){
   const visible=rows.filter(r=>!select.value||r.issues.some(x=>x[0]===select.value));
+  panel._filter=select.value;lxBatchControls(panel,controls,visible,select.value,l);
   const label=r=>r.word+(r.sense?' · '+r.sense+'. anlam':'');
   const desc=r=>r.issues.map(([,name,i])=>(i&&!r.sense?i+'. anlam · ':'')+name).join(' • ');
   copy.onclick=async()=>{
@@ -426,4 +430,63 @@ async function lxRunAudit(panel){
   more()
  }
  select.onchange=render;render()
+}
+
+function lxBatchOrder(rows,after){
+ if(!after)return rows;
+ const i=rows.findIndex(r=>r.key===after);
+ return i<0?rows:rows.slice(i+1).concat(rows.slice(0,i+1))
+}
+function lxBatchControls(panel,host,visible,filter,l){
+ const state=lxBatchState(l),same=state.filter===filter;
+ const all=visible.filter(r=>D.words[r.key]?.w&&lxRepairNeeds(r.issues,filter).length);
+ const queue=lxBatchOrder(all,same?state.after:null);
+ const images=visible.filter(r=>r.issues.some(([g,,i])=>g==='Görsel'&&i));
+ host.innerHTML='<div style="display:grid;gap:8px;margin:10px 0"><label>Parti boyutu <select style="min-height:44px;background:var(--card);color:inherit"></select></label><small></small><button class="bpgo" data-copy></button><button class="dch" data-next>Sonraki partiye geç</button><button class="dch" data-img>Görselleri Gemini için hazırla</button><textarea rows="4" style="width:100%;box-sizing:border-box" class="bpta" placeholder="Yapay zekâdan gelen JSON yanıtını buraya yapıştır"></textarea><button class="bpok" data-apply>Eksikleri uygula</button><div role="status"></div></div>';
+ const el=s=>host.querySelector(s),size=el('select'),box=el('textarea'),copy=el('[data-copy]'),next=el('[data-next]'),apply=el('[data-apply]'),msg=el('[role=status]'),img=el('[data-img]');
+ for(const n of [5,10,20,40,60,80,100,150,250,500])size.add(new Option(n,n));
+ size.value=String(state.size||bsz());if(!size.value)size.value='20';
+ let offset=0;
+ const current=()=>queue.slice(offset,offset+Number(size.value));
+ function refresh(){
+  const batch=current();
+  el('small').textContent=all.length+' kart hazırlatılabilir · '+(visible.length-all.length)+' kayıt görsel veya elle kontrol gerektiriyor. '+(batch.length?'Sırada '+batch[0].word+' … '+batch.at(-1).word:'');
+  copy.textContent=batch.length?batch.length+' kartın eksiklerini kopyala':'Metin eksiği yok';
+  copy.disabled=!batch.length;next.disabled=queue.length<=Number(size.value);
+  next.textContent=offset+Number(size.value)>=queue.length?'İlk partiye dön':'Sonraki partiye geç'
+ }
+ size.onchange=()=>{offset=0;refresh()};
+ next.onclick=()=>{offset+=Number(size.value);if(offset>=queue.length)offset=0;refresh()};
+ img.hidden=!images.length||!!filter&&filter!=='Görsel';if(img.hidden)img.style.display='none';
+ img.onclick=()=>{
+  const items=[];
+  for(const r of images){
+   const w=D.words[r.key],{senses}=lxRepairContext(w),seen=new Set();
+   for(const [g,,i] of r.issues)if(g==='Görsel'&&i&&!seen.has(i)){
+    seen.add(i);const x=senses[i-1];if(x)items.push({w:w.w,m:x.tr||x.en,s:x.example,n:i+'. anlam',redo:!!(w.imgs?.[i-1]||(!w.imgs&&w.img)),others:''})
+   }
+  }
+  if(items.length)imgExport(items)
+ };
+ copy.onclick=async()=>{
+  if(lang()!==l||!current().length)return;
+  const batch=lxMakeBatch(l,current(),filter),{prompt,...stored}=batch;
+  if(!batch.entries.length){msg.textContent='Liste değişti. Yeniden tara.';return}
+  const old=lxBatchState(l);
+  if(old.entries?.length&&!confirm('Önceki partide uygulanmamış kartlar var. Yeni parti kopyalansın mı? Eksikler listede kalacak.'))return;
+  lxBatchState(l,{...stored,size:+size.value,after:old.filter===filter?old.after:null});
+  try{await navigator.clipboard.writeText(prompt);msg.textContent=batch.entries.length+' kart kopyalandı. Yanıtı bu kutuya yapıştır.'}
+  catch{box.value=prompt;box.select();msg.textContent='Seçili isteği kopyala, ardından yanıtla değiştir.'}
+ };
+ apply.onclick=()=>{
+  if(lang()!==l)return;
+  const arr=jsonObjs(box.value).filter(x=>x.patch&&x.batch);
+  if(!arr.length){msg.textContent='Bu partiye ait JSON yanıtı bulunamadı.';return}
+  const r=lxApplyBatch(l,arr);
+  const text=r.ok+' kart güncellendi · '+r.left+' kart bu partide bekliyor · '+r.rejected+' yanıt atlandı.';
+  if(!r.ok){msg.textContent=text+' Dil, parti ve kartların değişmediğini kontrol et.';return}
+  panel._result=text;panel._filter=filter;lxRunAudit(panel)
+ };
+ msg.textContent=panel._result||(state.entries?.length?state.entries.length+' kartın yanıtı bekleniyor.':'');
+ refresh()
 }

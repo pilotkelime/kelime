@@ -1,0 +1,55 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const names=['Kelime','Resim','Cümle','Türkçe','İngilizce','Etiketler'];
+const D={models:{1:{flds:names}},words:{}},store=new Map();
+let saves=0;
+const ctx=vm.createContext({D,lxIcon:String,document:{addEventListener(){}},window:{},addEventListener(){},setTimeout(){},setInterval(){},
+ localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},save(){saves++},
+ sentsOfW:w=>w.sent||[],noteOf:w=>({mid:1,f:[w.w,w.img?'<img src="'+w.img+'">':'','',w.tr||'',w.en||'','']}),
+ esc:s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')});
+for(const f of ['lemma.js','ai.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f,'utf8'),ctx,{filename:f});
+const blank={w:'abode',s:2,lv:4,img:'cottage.jpg',hint:'İpucu',tags:'Siklik::2_Orta',sc:{reps:15},susp:true};
+const other={w:'abolition',s:1,lv:2,tr:'kaldırma',en:'abolishment'};
+D.words={'en:abode':blank,'en:abolition':other};
+const rows=Object.entries(D.words).map(([key,w])=>({key,issues:ctx.lxCardIssues(key,w)}));
+const make=(rows,filter='')=>{const batch=ctx.lxMakeBatch('en',rows,filter);ctx.lxBatchState('en',batch);return batch};
+const reply=(b,k,patch)=>({batch:b.id,key:k,word:D.words[k].w,patch});
+const b=make(rows,'Türkçe');
+assert.equal(b.entries.length,1);assert.equal(b.entries[0].need.join(),'tr1');
+const a=reply(b,'en:abode',{tr1:'mesken',en1:'FORBIDDEN',hint:'FORBIDDEN',freq:1});
+assert.equal(ctx.lxApplyBatch('de',[a]).ok,0);
+assert.equal(ctx.lxApplyBatch('en',[{...a,batch:'bad'}]).ok,0);
+const parsed=ctx.jsonObjs('['+JSON.stringify(a)+',{"batch":"incomplete');
+assert.equal(parsed.length,1);assert.equal(ctx.lxApplyBatch('en',parsed).ok,1);
+assert.equal(ctx.lxApplyBatch('en',[a]).ok,0);assert.equal(blank.tr,'mesken');
+assert.equal(blank.en,undefined);assert.equal(blank.hint,'İpucu');assert.equal(blank.note.f[3],'mesken');
+assert.equal(blank.s,2);assert.equal(blank.sc.reps,15);assert(blank.susp);assert.equal(blank.img,'cottage.jpg');
+const batch=make(rows.map(r=>({...r,issues:ctx.lxCardIssues(r.key,D.words[r.key])})),'İpucu');
+const result=ctx.lxApplyBatch('en',[reply(batch,'en:abode',{hint:'<b>Ev</b>'})]);
+assert.equal(result.left,1);assert.equal(result.ok,1);
+other.tr='elle düzenlendi';
+assert.equal(ctx.lxApplyBatch('en',[reply(batch,'en:abolition',{hint:'yanlış'})]).ok,0);
+assert.equal(other.tr,'elle düzenlendi');assert.equal(saves,2);
+const two={w:'bank',s:1,tr:'banka / kıyı',en:'bank',imgs:['one','two'],sent:[{s:'The bank.',t:'Banka.'},{s:'A river bank.'}],
+ note:{mid:1,ord:0,cid:12,f:['bank','<img src="one"><img src="two">','<div><b>1.</b> The <b>bank</b>. <span style="display:none"><b>Banka</b>.</span></div><div><b>2.</b> A river <b>bank</b>.</div>','banka / kıyı','bank','⭐ Noun · B1 · YDS · Günlük']}};
+D.words['en:bank']=two;
+const m=make([{key:'en:bank',issues:[['Çeviri','',2],['İngilizce','',2]]}]);
+const r=reply(m,'en:bank',{translation2:'Bir nehir <b>kıyısı</b>.',en2:'shore',tr1:'YANLIŞ'});
+assert.equal(ctx.lxApplyBatch('en',[r]).ok,1);
+assert.equal(two.en,'bank / shore');assert.equal(two.tr,'banka / kıyı');
+assert.equal(two.note.cid,12);assert.equal(two.note.f[5],'⭐ Noun · B1 · YDS · Günlük');
+assert.match(two.note.f[2],/nehir <b>kıyısı/);assert.match(two.note.f[2],/The <b>bank/);
+assert.equal(two.aiSenses[1].tr,'Bir nehir kıyısı.');
+assert.equal(ctx.lxBatchOrder(rows,'en:abode')[0].key,'en:abolition');
+console.log('repair-batch OK');
+const word={w:'abolished',s:2,lv:3,img:'a.jpg',sc:{reps:7},susp:true};
+D.words['en:abolished']=word;
+const full=make([{key:'en:abolished',issues:ctx.lxCardIssues('en:abolished',word)}]);
+const patch={tr1:'yürürlükten kaldırdı',en1:'repealed',example1:'They <b>abolished</b> 📜 it.',translation1:'Onu <b>kaldırdılar</b>.',pos:'Verb',cefr:'B2',category:'Hukuk',freq:2,hint:'<b>AB</b> kuralı kaldırdı',layout:true};
+const response=reply(full,'en:abolished',patch);
+vm.runInContext('lxBatchCache.clear()',ctx);
+assert.equal(ctx.lxApplyBatch('en',[response]).ok,1);
+assert.equal(word.sc.reps,7);assert.equal(word.img,'a.jpg');assert.equal(word.s,2);
+assert.equal(word.note.f[3],patch.tr1);assert.match(word.note.f[2],/<b>abolished<\/b>/);
+assert.match(word.note.f[5],/⭐⭐ Verb · B2 · Hukuk/);
+assert.equal(JSON.stringify(ctx.lxCardIssues('en:abolished',word)),'[]');
+console.log('full repair and reload OK');
