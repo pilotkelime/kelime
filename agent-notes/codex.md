@@ -3,7 +3,10 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- v528 draft on released v527: Settings > Ders Ayarları, reading first, native dialog with Lexora styling and existing preferences. Unsupported settings are inactive rows only. Voice selection can save without reopening the in-lesson sheet. No changes to data schema or sync. Tests with mocked controls, real phone pending. Hold for user review.
+- v529 draft on released v528: scoped menu, lesson and dictionary appearance, live preview and shared reader preferences. Files: appearance.js, ai.js, library.js, lemma.js, lexora-theme.css, index.html, sw.js, tests/appearance.cjs. No sync or backup edits. Node checks passed. Browser/phone checks and publication pending.
+
+## Earlier work
+- v528 on released v527: Settings > Ders Ayarları, reading first, native dialog with Lexora styling and existing preferences. Unsupported settings are inactive rows only. Voice selection can save without reopening the in-lesson sheet. No changes to data schema or sync. Tests with mocked controls, real phone pending. Hold for user review.
 - v527 draft on #101: settings order, reading and sound controls, local manual lesson checks, pause/resume in current settings view, lazy results. No network during inspection, link syntax only, duplicate candidates only, no deletion. Existing cover search separate with confirmation. Tests on synthetic data; mobile and live libraries unverified. Held with v525–526.
 - v526 draft on #100 (v525): equal mobile navigation slots, scoped navigation icons, General first, language and AI disclosures, data and maintenance grouped. No changes to storage, top language switch, import or sync. Mocked navigation/settings and regression checks only; real mobile/light/dark check pending. Keep unpublished while Pilot lists remaining changes.
 - v525 on released v524: + > Kelime ve deste içe aktar reuses lxDataImport for Anki, LingQ, lists. No transfer, backup or storage changes. shell.js, tests/create-menu.cjs, version files. Physical phone check pending.

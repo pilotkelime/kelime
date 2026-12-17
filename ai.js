@@ -207,9 +207,7 @@ function settingsScreen(v){const c=aiCfg(),pv=aiProv();const keepAI=v.querySelec
 <dialog id="lxLessonSettings" aria-labelledby="lxLessonTitle">
 <div class="lx-lesson-inner"><header><button type="button" autofocus aria-label="Ayarlara dön" onclick="this.closest('dialog').close()">←</button><b id="lxLessonTitle">Ders Ayarları</b></header>
 <h4 class="lx-sgroup">Okuma</h4><div class="lx-setcard">
-<details id="lxReadPrefs" class="lx-setting-fold"><summary class="lx-crow lx-setrow"><span class="lx-crow-ico">${lxIcon('bookopen')}</span><span class="lx-crow-tx"><b>Yazı görünümü</b><small>Yazı tipi ve boyutu</small></span>${lxIcon('chevron','lx-crow-go')}</summary>
-<div class="lx-pref-body"><label>Yazı tipi<select onchange="D.readerPrefs={...readerPrefs(),font:this.value};save();applyReaderPrefs()">${[['system','Sistem'],['sans','Modern'],['rounded','Yuvarlak'],['serif','Klasik'],['book','Kitap'],['mono','Tek aralıklı']].map(([id,n])=>`<option value="${id}" ${readerPrefs().font===id?'selected':''}>${n}</option>`).join('')}</select></label>
-<label>Yazı boyutu<input type="number" min="14" max="36" value="${readerPrefs().size}" onchange="if(this.value&&this.checkValidity()){D.readerPrefs={...readerPrefs(),size:+this.value};save();applyReaderPrefs()}else this.value=readerPrefs().size"></label></div></details>
+<button type="button" class="lx-crow lx-setrow" id="lxReadPrefs" onclick="lxTypeOpen('main')"><span class="lx-crow-ico">${lxIcon('bookopen')}</span><span class="lx-crow-tx"><b>Yazı ve metin görünümü</b><small>Ders metni, cümleler, çeviriler ve altyazılar</small></span>${lxIcon('chevron','lx-crow-go')}</button>
 ${empty('Kelime pencereleri','Önerilen ifadeler')}
 ${toggle('Cümle çevirilerini göster','vtr',D.vtr,'Sayfa ve kaydırma modundaki kayıtlı çeviriler')}
 ${empty('Kelime penceresi açıkken videoyu oynat')}
@@ -240,6 +238,8 @@ ${toggle('Sıradaki cümleye otomatik geç','vAutoSent',D.vAutoSent!==false,'Ses
 <h4 class="lx-sgroup">Genel</h4><div class="lx-setcard">
  <details class="lx-setting-fold" id="lxLangSettings"><summary class="lx-crow lx-setrow lx-language-row"><span class="lx-crow-ico">${lxIcon('globe')}</span><span class="lx-crow-tx"><b>Öğrenilen dil</b><small>${langs[lang()]||'Dil seç'}</small></span>${lxIcon('chevron','lx-crow-go')}</summary>
  <div class="lx-lang-options">${Object.entries(langs).map(([x,label])=>`<button type="button" aria-pressed="${lang()===x}" onclick="setAppLang('${x}')">${label}</button>`).join('')}</div></details>
+ <button type="button" class="lx-crow lx-setrow" onclick="lxTypeOpen('ui')"><span class="lx-crow-ico">${lxIcon('palette')}</span><span class="lx-crow-tx"><b>Uygulama görünümü</b><small>Menü yazıları, simgeler ve satır boşlukları</small></span>${lxIcon('chevron','lx-crow-go')}</button>
+ <button type="button" class="lx-crow lx-setrow" onclick="lxTypeOpen('dict')"><span class="lx-crow-ico">${lxIcon('bookopen')}</span><span class="lx-crow-tx"><b>Sözlük listesi</b><small>Kelime, anlam ve görsel boyutları</small></span>${lxIcon('chevron','lx-crow-go')}</button>
  <button type="button" class="lx-crow lx-setrow" onclick="openThemeSheet()"><span class="lx-crow-ico">${lxIcon('palette')}</span><span class="lx-crow-tx"><b>Tema ve renk</b><small>Açık, koyu, Gece, Kâğıt, Orman ve vurgu rengi</small></span>${lxIcon('chevron','lx-crow-go')}</button>
  <div class="lx-crow lx-setrow"><span class="lx-crow-ico">${lxIcon('clock')}</span><span class="lx-crow-tx"><b>Günlük hedef</b><small>Her gün kazanmak istediğin coin</small></span><input class="lx-num" type="number" inputmode="numeric" min="10" step="10" value="${cgoal()}" aria-label="Günlük coin hedefi" onchange="D.cgoal=Math.max(10,Math.round(+this.value)||50);save();toast('Günlük hedef: '+D.cgoal)"></div>
 </div>
