@@ -3,6 +3,7 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
+- v531: ai.js and lemma.js share an independent missing Turkish meaning audit for learning and known headwords. Repair only empty glosses. No storage migration. Node fixtures passed, device check pending.
 - v530: reload HTTP cache for core installation and reject stale HTML before activation. Old version observed after the update prompt. No changes to user data or runtime cache-first flow.
 - v529 merged (#104) on v528: scoped menu, lesson and dictionary appearance, live preview and shared reader preferences. Files: appearance.js, ai.js, library.js, lemma.js, lexora-theme.css, index.html, sw.js, tests/appearance.cjs. No sync or backup edits. Shared icon set in icons.js, home.js and menu entries. Seven Node suites passed. SVG previews reviewed on dark and light backgrounds. Device checks pending.
 
