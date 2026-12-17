@@ -15,12 +15,29 @@
     const d = document.createElement('div');
     d.id = 'lxCreate';
     d.className = 'lx-create';
-    d.innerHTML = '<div class="lx-cbg" onclick="lxCloseCreate()"></div><div class="lx-cpanel" role="dialog" aria-label="Ders ekle">' +
-      '<i class="lx-grab" aria-hidden="true"></i><h3>Ders ekle</h3>' +
+    d.innerHTML = '<div class="lx-cbg" onclick="lxCloseCreate()"></div><div class="lx-cpanel" role="dialog" style="max-height:calc(100% - 104px - env(safe-area-inset-bottom));overflow-y:auto"></div>';
+    const panel = d.querySelector('.lx-cpanel');
+    function show(imports) {
+      const title = imports ? 'Kelime ve deste içe aktar' : 'Ekle';
+      panel.setAttribute('aria-label', title);
+      panel.innerHTML = '<i class="lx-grab" aria-hidden="true"></i><h3>' +
+        (imports ? '<button type="button" class="ic" id="lxImportBack" aria-label="Ekle menüsüne dön" style="min-width:44px;min-height:44px">←</button> ' : '') +
+        title + '</h3>' + (imports ?
+        row('cards', 'Anki destesi (.apkg)', 'Cihazdan veya Google Drive’dan seç.', "lxCloseCreate();lxDataImport('anki')") +
+        row('table', 'LingQ kelimeleri', 'CSV, TSV veya TXT dosyası seç.', "lxCloseCreate();lxDataImport('lingq')") +
+        row('clipboard', 'Kelime listesi', 'Dosya seç veya metin yapıştır.', "lxCloseCreate();lxDataImport('list')") :
       row('download', 'Ders içe aktar', 'Metin, web bağlantısı, dosya veya YouTube ile ders ekle.', "lxGoAdd(null)") +
       row('sparkles', 'Yapay zekâ ile ders üret', 'Konu ve seviye seç; Türkçe çevirili ders hazırlansın.', "lxGoAdd('ai')") +
       row('headphones', "LingQ'dan ders getir", 'Kurslar sesleri, cümle zamanları ve seviyeleriyle gelir.', "lxCloseCreate();go('lqimp')") +
-      '</div>';
+      row('cards', 'Kelime ve deste içe aktar', 'Anki, LingQ veya kelime listesi.', ''));
+      panel.scrollTop = 0;
+      const toggle = panel.querySelector(imports ? '#lxImportBack' : '.lx-crow:last-child');
+      toggle.onclick = () => {
+        show(!imports);
+        panel.querySelector(imports ? '.lx-crow:last-child' : '#lxImportBack').focus();
+      };
+    }
+    show(false);
     document.body.appendChild(d);
     const b = document.querySelector('#nav .nv-add');
     if (b) b.classList.add('open');
