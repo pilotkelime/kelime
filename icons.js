@@ -1,11 +1,11 @@
 /* Lexora ortak ikon seti: bütün eylemler için tek tip çizgi ikonlar (v307) */
 (function () {
   const P = {
-    navHome: '<path d="m3 10 8-6.6a1.6 1.6 0 0 1 2 0L21 10v8.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 20.5V15a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v5.5"/>',
-    navBooks: '<rect x="3" y="4" width="4" height="16" rx="1"/><rect x="7" y="4" width="4" height="16" rx="1"/><path d="M3 8h8m2-2 4-1 4 14-4 1zM16 16l4-1"/>',
-    navAdd: '<path d="M12 3v18M3 12h18"/>',
-    navDict: '<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14M5.5 9l3 .5m7 0 3-.5"/>',
-    navReview: '<path d="M4 10a8.3 8.3 0 0 1 14-4l2 2m0-5v5h-5M20 14a8.3 8.3 0 0 1-14 4l-2-2m0 5v-5h5"/><path d="m9 12 2 2 4-4"/>',
+    dictionary: '<path d="M6 20.8a2.5 2.5 0 0 1 0-5h14V3.3H6A2.5 2.5 0 0 0 3.5 5.8v12.5M6 20.8h14m-1.5-5v5"/><path d="m9 12.5 2.7-6 2.8 6M10 10.6h3.5"/>',
+    review: '<path d="M3 10a9 9 0 1 1 2 8M3 4.8V10h5.2"/><path d="m8.8 12.8 2.2 2.1 4.7-5"/>',
+    appearance: '<rect x="3" y="3.5" width="18" height="17" rx="3"/><path d="M3 9h18M9 9v11.5M13 13h4m-4 3.5h2"/>',
+    tools: '<path d="M14.2 4.1a5.5 5.5 0 0 0-2.1 6L3.7 18.5a2 2 0 0 0 2.8 2.8l8.4-8.4a5.5 5.5 0 0 0 6.8-6.7l-3.8 3.3-3.3-3.3L18 2.9a5.5 5.5 0 0 0-3.8 1.2Z"/>',
+    sort: '<path d="M8 4v16M4 16l4 4 4-4M16 20V4M12 8l4-4 4 4"/>',
     speaker: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
     cards: '<rect x="3.5" y="6" width="12" height="14" rx="2.2"/><path d="M8 6V4.8A1.8 1.8 0 0 1 9.8 3h8.4A2.3 2.3 0 0 1 20.5 5.3v10A1.8 1.8 0 0 1 18.7 17H15.5"/>',
     video: '<rect x="3" y="5.5" width="13" height="13" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3"/>',
@@ -24,7 +24,7 @@
     eyeoff: '<path d="M3 3l18 18M10.5 5.2A10.7 10.7 0 0 1 21 12a12 12 0 0 1-2.1 3.1M6.2 6.2A12.5 12.5 0 0 0 3 12a10.8 10.8 0 0 0 9 6 9.7 9.7 0 0 0 3.2-.5M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
     file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
     text: '<path d="M5 6h14M5 11h14M5 16h9"/>',
-    books: '<path d="M4 4h4v16H4zM10 4h4v16h-4z"/><path d="m16 6 3.8-1 3 14.5-3.8 1z"/>',
+    books: '<path d="M3 4h4v16H3zM3 8h4m3-4v16m3-15 4-1 4 15-4 1zM16 16l4-1"/>',
     table: '<rect x="3.5" y="5" width="17" height="14" rx="2.2"/><path d="M3.5 10h17M9.5 5v14"/>',
     globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.5 3.6 5.4 3.6 8.5s-1 6-3.6 8.5c-2.6-2.5-3.6-5.4-3.6-8.5s1-6 3.6-8.5Z"/>',
     link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
@@ -34,11 +34,11 @@
     chat: '<path d="M4 5.5h16v10.5H10l-4.5 3.5V16H4z"/>',
     mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>',
     scroll: '<path d="M7 4h11v13a3 3 0 0 1-3 3H6a3 3 0 0 0 3-3V4ZM7 4a2.5 2.5 0 0 0-2.5 2.5V8H7M11 9h4M11 13h4"/>',
-    bookopen: '<path d="M12 6c-2.6-1.8-5.6-2-9-1v13c3.4-1 6.4-.8 9 1 2.6-1.8 5.6-2 9-1V5c-3.4-1-6.4-.8-9 1ZM12 6v13"/>',
+    bookopen: '<path d="M12 6Q7.5 3 2 5v14q5.5-2 10 1 4.5-3 10-1V5Q16.5 3 12 6v14M5.5 9l3 .5m7 0 3-.5"/>',
     folder: '<path d="M3.5 7a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7Z"/>',
     clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-    home: '<path d="M4 11 12 4l8 7v8.5a.5.5 0 0 1-.5.5H15v-5.5H9V20H4.5a.5.5 0 0 1-.5-.5V11Z"/>',
-    plus: '<path d="M12 5v14M5 12h14"/>',
+    home: '<path d="M2.8 10.4 10.5 4a2.4 2.4 0 0 1 3 0l7.7 6.4v8a2.4 2.4 0 0 1-2.4 2.4h-4v-6.2H9.2v6.2h-4a2.4 2.4 0 0 1-2.4-2.4Z"/>',
+    plus: '<path d="M12 3.5v17M3.5 12h17"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
     back: '<path d="M15 5 8 12l7 7"/>',
     chevron: '<path d="m9 5 7 7-7 7"/>',
@@ -49,7 +49,7 @@
     edit: '<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3ZM14 7l3 3"/>',
     pause: '<path d="M8 5v14M16 5v14"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
-    filter: '<path d="M4 7h16M7 12h10M10 17h4"/>',
+    filter: '<path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m6 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/>',
     gear: '<path d="M12 2.8l1.5 2.5 2.9-.7.9 2.8 2.8.9-.7 2.9L21.2 12l-2.5 1.5.7 2.9-2.8.9-.9 2.8-2.9-.7L12 21.2l-1.5-2.5-2.9.7-.9-2.8-2.8-.9.7-2.9L2.8 12l2.5-1.5-.7-2.9 2.8-.9.9-2.8 2.9.7Z"/><circle cx="12" cy="12" r="3.1"/>',
     repeat: '<path d="M20.5 9a9 9 0 0 0-15-3L3 8.5m0-5v5h5M3.5 15a9 9 0 0 0 15 3l2.5-2.5m0 5v-5h-5"/>',
     headphones: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.5" height="7" rx="1.6"/><rect x="16.5" y="14" width="4.5" height="7" rx="1.6"/>',
@@ -60,6 +60,8 @@
     newspaper: '<rect x="3.5" y="5" width="17" height="14" rx="2.2"/><path d="M7 9h4v4H7zM14 9h3.5M14 12h3.5M7 16h10.5"/>',
     target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>'
   };
+  // Keep all entry points for an action on the same drawing.
+  Object.assign(P,{navHome:P.home,navBooks:P.books,navAdd:P.plus,navDict:P.dictionary,navReview:P.review});
   const MAP = {
     '🔊': 'speaker', '🔈': 'speaker', '🔉': 'speaker', '🃏': 'cards', '🎬': 'video', '▶': 'play', '⏮': 'previous', '⏭': 'next', '◀': 'back', '📄': 'file', '📝': 'text',
     '📚': 'books', '🟡': 'table', '🌐': 'globe', '📥': 'download', '📋': 'clipboard', '✨': 'sparkles', '💬': 'chat',
