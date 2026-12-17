@@ -276,7 +276,7 @@
           </div>
         <div class="lx-hero-stats" role="group" aria-label="Günlük öğrenme özeti">
           <button type="button" class="lx-hero-stat" onclick="go('stats')" aria-label="${st} günlük seri"><span class="lx-stat-icon">${lxIcon('flame','solo')}</span><small>Seri</small><b>${st}</b></button>
-          <button type="button" class="lx-hero-stat" onclick="go('rev')" aria-label="Tekrar edilecek ${due} kelime"><span class="lx-stat-icon">${lxIcon('repeat','solo')}</span><small>Tekrar</small><b>${due}</b></button>
+          <button type="button" class="lx-hero-stat" onclick="go('rev')" aria-label="Tekrar edilecek ${due} kelime"><span class="lx-stat-icon">${lxIcon('review','solo')}</span><small>Tekrar</small><b>${due}</b></button>
           <button type="button" class="lx-hero-stat" onclick="go('dict')" aria-label="${newToday} yeni kelime"><span class="lx-stat-icon">${lxIcon('star','solo')}</span><small>Yeni</small><b>${newToday}</b></button>
           <button type="button" class="lx-hero-stat" onclick="go('dict')" aria-label="${knownCount} bilinen kelime"><span class="lx-stat-icon">${lxIcon('check','solo')}</span><small>Bilinen</small><b>${knownCount.toLocaleString('tr')}</b></button>
         </div>

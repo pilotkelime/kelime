@@ -72,7 +72,7 @@ function dfSort(){const f=dfo(),ks=Object.keys(DSORT);f.sort=ks[(ks.indexOf(f.so
 const DFK=['lv','kind','sv','img','src','chk'];
 const DFL={lv:{1:'1',2:'2',3:'3',4:'4',k:'✓ Bilinen',ign:'🚫 Yok sayılan'},img:{img:'🖼 Resimli',no:'📝 Resimsiz'},src:{anki:'🃏 Anki',lingq:'🟡 LingQ'},kind:{word:'🔤 Tek kelime',phrase:'🧩 Öbek'},sv:{one:'📚 Anlamlar tek kelimede',each:'🧩 Her anlam ayrı satır'},chk:{mis:'⚠️ Cümlesi eksik',upd:'🕒 Son güncellenen',weak:'🌗 Zayıf anlamı olan',sus:'⏸ Askıdaki',notr:'🈳 Türkçe anlamı eksik',noalt:'🧩 Gizli karşılığı yok (çok anlamlı)'}};
 const DFT={lv:'SEVİYE',kind:'TÜR',sv:'ANLAM GÖRÜNÜMÜ',img:'RESİM',src:'KAYNAK',chk:'KONTROL'};
-const DF_ICO={f:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>',s:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 16l4 4 4-4M16 20V4M12 8l4-4 4 4"/></svg>',c:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'};
+const DF_ICO={f:lxIcon('filter','solo'),s:lxIcon('sort','solo'),c:lxIcon('check','solo')};
 const dfAct=f=>DFK.filter(k=>f[k]&&f[k]!=='all'&&DFL[k][f[k]]);
 const dsortName=k=>String(DSORT[k]||DSORT.pos).replace(/^[^\p{L}\p{N}]+/u,'');
 function dfBar(f,l){const act=dfAct(f);

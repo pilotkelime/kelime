@@ -3,7 +3,7 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- v529 draft on released v528: scoped menu, lesson and dictionary appearance, live preview and shared reader preferences. Files: appearance.js, ai.js, library.js, lemma.js, lexora-theme.css, index.html, sw.js, tests/appearance.cjs. No sync or backup edits. Node checks passed. Browser/phone checks and publication pending.
+- v529 release candidate on v528: scoped menu, lesson and dictionary appearance, live preview and shared reader preferences. Files: appearance.js, ai.js, library.js, lemma.js, lexora-theme.css, index.html, sw.js, tests/appearance.cjs. No sync or backup edits. Shared icon set in icons.js, home.js and menu entries. Seven Node suites passed. SVG previews reviewed on dark and light backgrounds. Device checks pending.
 
 ## Earlier work
 - v528 on released v527: Settings > Ders Ayarları, reading first, native dialog with Lexora styling and existing preferences. Unsupported settings are inactive rows only. Voice selection can save without reopening the in-lesson sheet. No changes to data schema or sync. Tests with mocked controls, real phone pending. Hold for user review.

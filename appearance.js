@@ -125,10 +125,10 @@ window.lxTypeOpen=start=>{
   box.style.cssText='';box.className='lt-example';
   if(k==='ui'){
    box.style.cssText=face(o)+`font-size:${o.size}px;padding-block:${o.gap}px`;
-   box.innerHTML=`<span style="display:inline-flex;width:${o.icon}px;height:${o.icon}px">${lxIcon('bookopen')}</span><b>Ders ayarları</b>`;
+   box.innerHTML=`<span style="display:inline-flex;width:${o.icon}px;height:${o.icon}px">${lxIcon('bookopen','solo')}</span><b>Ders ayarları</b>`;
   }else if(k==='dict'){
    box.style.cssText=face(o)+'line-height:'+o.line;
-   box.innerHTML=`<span style="width:${o.image}px;height:${o.image}px">${lxIcon('bookopen')}</span><div><b style="font-size:${o.size}px">book</b><div style="font-size:${o.tr}px">kitap</div><div style="font-size:${o.en}px">a written work</div></div>`;
+   box.innerHTML=`<span style="width:${o.image}px;height:${o.image}px">${lxIcon('dictionary','solo')}</span><div><b style="font-size:${o.size}px">book</b><div style="font-size:${o.tr}px">kitap</div><div style="font-size:${o.en}px">a written work</div></div>`;
   }else{
    const m=read(p,'main');
    box.style.cssText=type(k==='gloss'?m:o);
