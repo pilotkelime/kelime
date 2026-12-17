@@ -3,6 +3,7 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
+- v527 draft on #101: settings order, reading and sound controls, local manual lesson checks, pause/resume in current settings view, lazy results. No network during inspection, link syntax only, duplicate candidates only, no deletion. Existing cover search separate with confirmation. Tests on synthetic data; mobile and live libraries unverified. Held with v525–526.
 - v526 draft on #100 (v525): equal mobile navigation slots, scoped navigation icons, General first, language and AI disclosures, data and maintenance grouped. No changes to storage, top language switch, import or sync. Mocked navigation/settings and regression checks only; real mobile/light/dark check pending. Keep unpublished while Pilot lists remaining changes.
 - v525 on released v524: + > Kelime ve deste içe aktar reuses lxDataImport for Anki, LingQ, lists. No transfer, backup or storage changes. shell.js, tests/create-menu.cjs, version files. Physical phone check pending.
 - v524 draft on v523: dictionary separate-sense rows open the exact child record in the word sheet. Render one image without rewriting old galleries. Combined view and regular reader calls unchanged. Claims lemma.js, lingq.js, tests/dict-sense-sheet.cjs and version files. Mocked DOM, word-open and version tests pass. No physical phone or browser screenshot check. Awaiting publication approval.

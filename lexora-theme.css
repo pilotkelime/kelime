@@ -3427,3 +3427,12 @@ body.vl-controls-collapsed #v .rd-pills{max-width:100%;flex-wrap:wrap;justify-co
 #v .lx-lang-options button[aria-pressed=true]{color:var(--on-ac,#fff);background:var(--ac)}
 #v #lxAISettings[open]{padding-bottom:6px}
 #v #lxAISettings>.lx-settings-panel{margin:8px;min-width:0}
+
+/* Settings: manual lesson checks and nested controls. */
+#v .lx-settings-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:16px}
+#v .lx-pref-body{padding:4px 14px 14px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+#v .lx-pref-body :is(button,select,input[type=number]){min-height:44px;min-width:0;max-width:100%}
+#v .lx-pref-body [data-results]> *{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
+#v .lx-pref-body [data-results] summary{cursor:pointer;font-weight:650;padding:12px 0}
+#v .lx-pref-body [data-results] button{display:block;text-align:left;width:100%;margin:5px 0;white-space:normal;overflow-wrap:anywhere}
+#v .lx-setting-fold+.lx-setting-fold{border-top:1px solid var(--line)}
