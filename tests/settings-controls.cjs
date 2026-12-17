@@ -46,3 +46,21 @@ for(const key of ['--lx-control-height:48px','--lx-control-radius:12px','--lx-co
 assert(!scoped.includes('@import'));assert(!scoped.includes('url('));assert(!scoped.includes('@keyframes'));assert(!css.includes('.rp-sep input{width:24px!important'));
 assert.equal((scoped.match(/{/g)||[]).length,(scoped.match(/}/g)||[]).length);
 console.log('PASS preference-only styling, theme variables, focus and switch states; no new external assets');
+
+const screen=v.innerHTML,lessonPanel=part(screen,'<dialog id="lxLessonSettings"','</dialog>');
+assert(screen.indexOf('lxOpenLessonSettings()')<screen.indexOf('>Genel</h4>'));
+assert(lessonPanel.includes('lxReadPrefs'));assert(!screen.split('</dialog>')[1].includes('lxReadPrefs'));
+let last=-1;
+for(const title of ['Okuma','Metinden sese','Sözlük','Cümle görünümü','Genel','Sözlük dilleri','Altyazı ve ses araçları']){
+ const i=lessonPanel.indexOf('>'+title+'</h4>');assert(i>last,title);last=i;
+}
+const pending=[...lessonPanel.matchAll(/<div class="lx-lesson-blank" aria-disabled="true">([^<]+)<\/div>/g)];
+assert.equal(pending.length,17);
+for(const flag of ['autoSay','rdAutoKnown','vCardResume','vAutoSent','vtr'])assert(lessonPanel.includes('D.'+flag+'=this.checked;save()'));
+let saved=0,reopened=0;const voice={},dlg={querySelector:()=>voice,showModal(){this.open=true}};
+c.document.getElementById=()=>dlg;c.save=()=>saved++;c.readerPrefsMenu=()=>reopened++;
+c.lxOpenLessonSettings();assert(dlg.open);assert(voice.innerHTML.includes('Sample voice'));
+vm.runInContext(part(lib,'function rdVoiceSet(','function rdVoiceInfo('),c);
+c.rdVoiceSet('en','system',false);assert.equal(D.rvoice.en,'system');assert.equal(reopened,0);
+c.rdVoiceSet('en','test');assert.equal(reopened,1);assert.equal(saved,2);
+console.log('PASS lesson groups, inactive placeholders, stored options and both voice entry points');
