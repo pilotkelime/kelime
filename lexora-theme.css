@@ -3409,3 +3409,30 @@ body.vmini #v .vl-sentence-head{flex-wrap:wrap}
 body.vmini #v .vl-sentence-head .vsb{min-width:0;max-width:100%;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end}
 body.vl-controls-collapsed #v .rd-title-line{flex-wrap:wrap}
 body.vl-controls-collapsed #v .rd-pills{max-width:100%;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+
+/* v526: equal tap areas, retaining the existing navigation visibility rules. */
+@media(max-width:859px){
+ #nav>button,#nav>button.nv-add{box-sizing:border-box;flex:1 1 0!important;width:0;min-width:0;margin:0;padding:0;border:0;height:56px;min-height:56px;border-radius:18px}
+ #nav>button.nv-add{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 40%,var(--line))}
+ #nav>button .nav-icon,#nav>button.nv-add .nav-icon{width:26px;height:26px;stroke-width:1.85}
+ #nav>button.nv-add .nav-icon{width:28px;height:28px;stroke-width:2}
+}
+#v .lx-setting-fold>summary.lx-setrow{display:flex;list-style:none;cursor:pointer;border-bottom:0}
+#v .lx-setting-fold>summary::-webkit-details-marker{display:none}
+#v .lx-setting-fold[open]>summary .lx-crow-go{transform:rotate(90deg)}
+#v .lx-setting-fold>summary:focus-visible{outline:2px solid var(--ac);outline-offset:-3px}
+#v #lxLangSettings{border-bottom:1px solid var(--line)}
+#v .lx-lang-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:6px;padding:0 12px 12px}
+#v .lx-lang-options button{min-height:48px;min-width:0;padding:4px;border-radius:12px}
+#v .lx-lang-options button[aria-pressed=true]{color:var(--on-ac,#fff);background:var(--ac)}
+#v #lxAISettings[open]{padding-bottom:6px}
+#v #lxAISettings>.lx-settings-panel{margin:8px;min-width:0}
+
+/* Settings: manual lesson checks and nested controls. */
+#v .lx-settings-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:16px}
+#v .lx-pref-body{padding:4px 14px 14px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+#v .lx-pref-body :is(button,select,input[type=number]){min-height:44px;min-width:0;max-width:100%}
+#v .lx-pref-body [data-results]> *{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
+#v .lx-pref-body [data-results] summary{cursor:pointer;font-weight:650;padding:12px 0}
+#v .lx-pref-body [data-results] button{display:block;text-align:left;width:100%;margin:5px 0;white-space:normal;overflow-wrap:anywhere}
+#v .lx-setting-fold+.lx-setting-fold{border-top:1px solid var(--line)}
