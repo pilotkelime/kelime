@@ -139,17 +139,29 @@ function lxOpenEditor(word,l){const x=D.texts[cur];if(!x)return;const sh=window.
    if(!n1&&!n2){toast('Cümle metinde bulunamadı');return}lxClearTextCaches(x);save();close();lxRerender();toast('✎ Kaydedildi'+(n2?' · derste '+n2+' yer daha düzeltildi':''))};
   setTimeout(()=>{try{ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}catch(_){}},60)},280)}
 
-function card(word,src,lang,ext){lxCopy(word,1);const x=src?{l:lang,t:src}:D.texts[cur],l=x.l,k=wkey(l,word),sent=sentenceOf(x.t,word),ctx=encCtx(sent||src,src,word);
+// A split dictionary row has its own key even though the spelling is shared.
+function dictSenseMedia(w){
+ const parent=D.words[w.of],pi=parent&&(parent.imgs||(parent.img?[parent.img]:[]));
+ const ci=w.imgs&&w.imgs.length?w.imgs:(w.img?[w.img]:[]);
+ // Older cards may still contain the whole parent gallery. Never persist this view.
+ const copied=ci.length>1&&pi&&ci.length===pi.length&&ci.every((id,i)=>id===pi[i]);
+ const img=copied?ci[w.sn-1]:(w.img||ci[0]);
+ return {...w,img:img||'',imgs:img?[img]:[]}
+}
+function card(word,src,lang,ext){lxCopy(word,1);const x=src?{l:lang,t:src}:D.texts[cur],l=x.l;
+ const sk=ext&&ext.dictSenseKey,child=sk&&D.words[sk];
+ if(sk&&(!child||!child.sn||!child.of||child.w!==word||!sk.startsWith(l+':')))return;
+ const k=sk||wkey(l,word),sent=sk?'':sentenceOf(x.t,word),ctx=sk?null:encCtx(sent||src,src,word);
  const w={...(D.words[k]||{w:word,s:0,int:0})};if(!w.ex&&sent)w.ex=sent;
- const lk=(!ext||!ext.one)&&!/\s/.test(word)?findLemma(l,word):null,base=lk&&lk!==k?D.words[lk]:null,vb=base||w;if(base&&!w.tr){w.tr=base.tr;w.en=base.en}
+ const lk=!sk&&(!ext||!ext.one)&&!/\s/.test(word)?findLemma(l,word):null,base=lk&&lk!==k?D.words[lk]:null,vb=base||w;if(base&&!w.tr){w.tr=base.tr;w.en=base.en}
  if(ctx&&(w.s==1||w.s==2)){w.seen=[ctx,...(w.seen||[]).filter(e=>!(e.id===ctx.id&&e.s===ctx.s))].slice(0,6);if(D.words[k])D.words[k].seen=w.seen}
  const ok=base?lk:k,SL=senseList(w.tr),ctxI=ctx?senseOfCtx(SL,ctx.tr,ctx.s,w.alt):null;if(ctx&&ctxI!=null)ctx.si=ctxI;window._sn={k,ok,l,ctxI,word,ctxTr:ctx&&ctx.tr||''};
- const lsrc=D.words[k]&&!D.words[k].of?D.words[k]:null;if(lsrc)syncLv(lsrc);const lvw=base||(D.words[k]&&lvW(D.words[k])!==D.words[k]&&lvW(D.words[k]))||lsrc||w,lv=lvw.s==1?(lvw.lv||1):lvw.s==2?5:0;window._sheet={word,src,lang,ext};
+ const lsrc=D.words[k]&&!D.words[k].of?D.words[k]:null;if(lsrc)syncLv(lsrc);const lvw=sk?w:base||(D.words[k]&&lvW(D.words[k])!==D.words[k]&&lvW(D.words[k]))||lsrc||w,lv=lvw.s==1?(lvw.lv||1):lvw.s==2?5:0;window._sheet={word,src,lang,ext};
  $('#sh').innerHTML=`<div class="lq"><div class="lqh"><b class="lqw">${esc(word)}</b><button class="ic" id="sp" aria-label="Seslendir">${lxIcon('speaker','solo')}</button>${tab==='vlesson'&&window.lxCardPlay&&((D.texts[cur]||{}).cues||[]).length?'<button class="ic" id="spl" title="Bu cümleyi buradan oynat" aria-label="Bu cümleyi buradan oynat">'+lxIcon('play','solo')+'</button>':''}<span class="lqp" id="pos">${esc(String(vb.pos||'').slice(0,40))}</span><button class="ic" id="z" aria-label="Kapat">${lxIcon('close','solo')}</button></div>
  ${ext&&(ext.canL||ext.canR||ext.one)?`<div class="ext">${ext.canL?'<button id="xl">◀ +</button>':''}${ext.dl?'<button id="xdl">− ◀</button>':''}${ext.one?'<button id="x1">Tek kelime</button>':'<small>Öbek için kelime ekle →</small>'}${ext.dr?'<button id="xdr">▶ −</button>':''}${ext.canR?'<button id="xr">+ ▶</button>':''}</div>`:''}
  ${typoHtml(word,l)}
  ${base?`<button class="lemb" id="lemb">📖 Depoda: <b>${esc(base.w)}</b>${base.ar?' · '+esc(base.ar):''} <span>kartı aç ›</span></button>`:''}
- ${pairsHtml(w,vb,base,word)}
+ ${pairsHtml(w,sk?dictSenseMedia(w):vb,base,word)}
 
  ${vb.hint?`<div class="hintb">💡 ${hintFmt(vb.hint)}</div>`:''}<div class="ankim" id="ankim">${senseHtml(w.tr,w.en,{sl:(D.words[ok]||{}).sl,ci:ctxI,rd:(D.words[ok]||{}).rd})}</div>${seenPendingHtml(w,base)}
  <div class="lvl">${[1,2,3,4].map(n=>`<button data-l="${n}" class="${lv==n?'on':''}">${n}</button>`).join('')}<button data-l="5" class="${lv==5?'on':''}">✓</button><button data-l="0" class="ign ${w.s==3?'on':''}">Yok say</button></div>
@@ -161,7 +173,7 @@ function card(word,src,lang,ext){lxCopy(word,1);const x=src?{l:lang,t:src}:D.tex
  <div class="dictl"><small>Dış sözlükler</small><div class="dict">${dictLinks(word,w.ex,l)}</div></div></div></div>`;fill();bindSeen(w,base,word,l);
  const close=()=>{DV++;lxShDrop();if(tab=='vlesson'){$('#sh').innerHTML='';vlRefresh();try{vlCardResume()}catch(_){}}else if(tab=='vid'){$('#sh').innerHTML='';cue=null;tick()}else if(tab=='dict'&&$('#dlist')){$('#sh').innerHTML='';dictRefreshRows()}else draw()};
  window._cardClose=close;lxShOpen();
- const put=lvl=>{const o=D.words[k]||{},ov=(r=>r&&r.s==2?5:r&&r.s==1?(r.lv||1):0)(base||lvW(o)),snap={[k]:D.words[k]?JSON.parse(JSON.stringify(D.words[k])):null};if(base&&lk)snap[lk]=JSON.parse(JSON.stringify(D.words[lk]));['w','ar','tr','en'].forEach(i=>{if($('#'+i))w[i]=$('#'+i).value.trim()});if(!w.w)w.w=word;
+ const put=lvl=>{const o=D.words[k]||{},ov=(r=>r&&r.s==2?5:r&&r.s==1?(r.lv||1):0)(sk?o:base||lvW(o)),snap={[k]:D.words[k]?JSON.parse(JSON.stringify(D.words[k])):null};if(base&&lk)snap[lk]=JSON.parse(JSON.stringify(D.words[lk]));['w','ar','tr','en'].forEach(i=>{if($('#'+i))w[i]=$('#'+i).value.trim()});if(!w.w)w.w=word;
   if(w.note){if(w.tr!==o.tr)setNoteField(w,'Türkçe',w.tr);if(w.en!==o.en)setNoteField(w,'İngilizce',w.en)}
   if(base){if(w.note)w.lem=lk;else w.of=lk}if(lvl>=1&&lvl<=5){if(base){const bw=D.words[lk];setLevel(bw,lvl)}setLevel(w,lvl)}else w.s=3;w.due=w.due||Date.now();const ai=window._aiLast&&window._aiLast.k===k?window._aiLast.r:null;window._aiLast=null;if(!(o.s>=1&&o.s<=2)&&w.s==1)logAct('lq');if(o.s!=2&&w.s==2)logAct('kn');if(ctx&&lvl>=1){const sn=(w.seen||[]).filter(e=>!(e.id===ctx.id&&e.s===ctx.s));w.seen=[ctx,...sn].slice(0,6)}if(ov>=1&&lvl>ov&&lvl<5)logAct('up',lvl-ov);D.words[k]=w;if(ai&&w.s==1&&!w.of){const keep={tr:w.tr,en:w.en,w:w.w,ar:w.ar};aiApply(k,ai);Object.assign(D.words[k],keep)}if(lvl>=1&&lvl<=5&&SL.length>1){const own=D.words[ok]||w,prev=base?(snap[lk]||{}).sl:(o.sl);own.sl={...(prev||{})};if(!prev&&ov>=1&&ov<=5)SL.forEach((_,i)=>own.sl[i]=ov);if(window._slPend){own.sl[window._slPend.i]=window._slPend.l;window._slPend=null}else if(ctxI!=null)own.sl[ctxI]=lvl;else SL.forEach((_,i)=>own.sl[i]=lvl);const m=Math.min(...Object.values(own.sl));if(m!==lvl){setLevel(own,m);if(own!==w&&D.words[k]&&!D.words[k].of)setLevel(D.words[k],m)}}
   save();close();undoBar(lvl==0?`🚫 ${word} yok sayıldı`:lvl==5?`✓ ${word} biliniyor`:`${word} → seviye ${lvl}`,snap)};
