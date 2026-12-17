@@ -85,6 +85,10 @@ function backupScreen(){return`<div class="lx-bak lx-data">
     <button type="button" class="lx-btn lx-btn-primary" style="min-height:48px;width:100%" onclick="lxReviewDownload(this)">${lxIcon('cards')}<span>Kart dosyası hazırla</span></button>
     <small>Tüm diller tek dosyada. Görseller, dersler ve tekrar geçmişi dışarıda kalır. Bu dosya yalnızca kart incelemesi içindir.</small>
     <div id="lxReviewStatus" role="status" aria-live="polite" style="overflow-wrap:anywhere"></div>
+    <button type="button" class="lx-btn lx-btn-primary" style="width:100%;min-height:48px" onclick="this.nextElementSibling.click()">Kart onarım dosyasını seç</button>
+    <input hidden type="file" accept=".json,application/json" onchange="if(this.files.length)lxImportRepair(this.files[0]);this.value=''">
+    <button type="button" class="lx-btn lx-btn-secondary" onclick="lxImportRepair(null)">Son kart onarımını geri al</button>
+    <div id="lxRepairStatus" role="status" aria-live="polite"></div>
   </section>
   <div class="lx-data-grid">
     ${lxDataTile('lx-data-in','download','İçe aktar','Anki, LingQ, ders dosyaları')}
@@ -195,4 +199,129 @@ async function lxReviewDownload(button){
   }
  }catch(e){out.textContent='Kart dosyası hazırlanamadı. '+e.message}
  finally{button.disabled=false}
+}
+
+// Sparse text recovery. Media and scheduling are never patch targets.
+const lxUndoKey='lx-card-repair-undo-v1';
+async function lxParseRepair(file){
+ if(file.size>24*1024*1024)throw Error('Onarım dosyası çok büyük.');
+ const {format,rows,sha256}=JSON.parse(await file.text());
+ const fail=()=>{throw Error('Geçerli bir Lexora onarım dosyası seç. Kart dışa aktarımı bu alana yüklenemez.')};
+ if(format!=='lexora-repair-1'||!Array.isArray(rows)||!rows.length||rows.length>100000)fail();
+ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(rows)));
+ if(Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')!==sha256)fail();
+ const seen=new Set(),text=x=>typeof x==='string'&&x.length<=2000&&!/[<>\x00-\x08]/.test(x);
+ for(const r of rows){
+  if(!r||!text(r.key)||!/^([a-z]{2}):.+/.test(r.key)||seen.has(r.key)||!Number.isInteger(r.rev)||!text(r.word))fail();
+  seen.add(r.key);
+  for(const k of Object.keys(r)){
+   if(['key','word','rev'].includes(k))continue;
+   if(['tr','en','extr'].includes(k)&&text(r[k])&&r[k].trim())continue;
+   if(k==='meta'&&r.meta===true)continue;
+   if(k==='ss'&&Array.isArray(r.ss)&&r.ss.length&&r.ss.length<=10&&r.ss.every(p=>Array.isArray(p)&&p.length===2&&p.every(text)&&p[0].trim()))continue;
+   fail()
+  }
+ }
+ return rows
+}
+function lxRepairBold(s,keys){
+ const a=keys.map(x=>String(x).trim()).filter(Boolean).sort((a,b)=>b.length-a.length);
+ for(const k of a){
+  const lower=s.toLowerCase(),needle=k.toLowerCase();
+  if(lower.length!==s.length||needle.length!==k.length)continue;
+  for(let i=lower.indexOf(needle);i>=0;i=lower.indexOf(needle,i+1)){
+   if(/[\p{L}\p{N}]/u.test((s[i-1]||'')+(s[i+k.length]||'')))continue;
+   return esc(s.slice(0,i))+'<b>'+esc(s.slice(i,i+k.length))+'</b>'+esc(s.slice(i+k.length))
+  }
+ }
+ return esc(s)
+}
+function lxRepairDelta(w,r,models){
+ const delta={},fields=models?.[w.note?.mid]?.flds,raw=w.note?.f;
+ const split=s=>String(s||'').split(/\s+\/\s+|\n/);
+ const render=a=>a.length===1?a[0]:a.map((s,i)=>NUM(i,s)).join('');
+ const put=(name,value,blank)=>{
+  if(!value||!Array.isArray(fields)||!Array.isArray(raw)||fields.length!==raw.length)return false;
+  const i=fields.indexOf(name);
+  if(i<0||/<(?:img|audio|video|svg)\b|\[sound:/i.test(raw[i])||!blank.test(lxText(raw[i])))return false;
+  if(!delta.note)delta.note={...w.note,f:raw.slice()};
+  delta.note.f[i]=value;return true
+ };
+ for(const k of ['tr','en','extr'])if(r[k]&&!String(w[k]||'').trim())delta[k]=r[k];
+ for(const [k,name] of [['tr','Türkçe'],['en','İngilizce']]){
+  if(delta[k])put(name,render(split(delta[k]).map(esc)),/^$/)
+ }
+ if(r.ss){
+  const means=split(w.tr||delta.tr);
+  const lines=r.ss.map(([s,t],i)=>{
+   const ex=lxRepairBold(s,[w.w]),tr=lxRepairBold(t,(means[i]||'').split(','));
+   return ex+(!tr?'':r.key.startsWith('de:')?'<div class="strz">('+tr+')</div>':' <span '+TOG+'>🇹🇷</span><span style="display:none">'+tr+'</span>')
+  });
+  if(put('Cümle',lines.length===1?'<div>'+lines[0]+'</div>':render(lines),/^(?:\(\s*\)|🇹🇷)?$/)){
+   const ai=(w.aiSenses||[]).slice();
+   r.ss.forEach(([ex,tr],i)=>{
+    const old=ai[i]||{};
+    if(!old.ex||lxText(old.ex)===ex)ai[i]={...old,ex:old.ex||ex,tr:old.tr||tr}
+   });
+   delta.aiSenses=ai
+  }
+ }
+ if(r.meta){
+  const stars=String(raw?.[fields?.indexOf('Etiketler')]||'').match(/⭐/g)?.join('')||'';
+  const pos=lxText(w.pos),tip=lxText(w.hint);
+  if(pos||tip)put('Etiketler',(!pos.includes('⭐')?stars+' ':'')+esc(pos)+(tip?hintHtml(esc(tip)):''),/^[⭐\s]*$/)
+ }
+ return delta
+}
+function lxRepairPlan(data,rows,undo){
+ const plan=[];
+ for(const r of rows){
+  const w=data.words[r.key];
+  if(!w||w.of||![1,2].includes(w.s)||lxReviewText(w.w)!==r.word||lxRevision(w)!==r.rev)continue;
+  const changes=undo?r.old:lxRepairDelta(w,r,data.models);
+  if(!Object.keys(changes).length)continue;
+  const next={...w,...changes,amod:Date.now()};
+  for(const k of Object.keys(changes))if(changes[k]===undefined)delete next[k];
+  const rev=lxRevision(next);
+  if(rev===r.rev)continue;
+  const old=Object.fromEntries(Object.keys(changes).map(k=>[k,w[k]]));
+  plan.push({key:r.key,next,back:{key:r.key,word:r.word,rev,old}})
+ }
+ return plan
+}
+let lxRepairBusy=false;
+async function lxImportRepair(file){
+ const out=document.getElementById('lxRepairStatus');
+ if(lxRepairBusy||!out)return;
+ lxRepairBusy=true;out.textContent='Kontrol ediliyor…';
+ try{
+  const parsed=file?await lxParseRepair(file):null;
+  await window.lxRepairGuard(async()=>{
+   const rows=parsed||await restoreRecoveryGet(lxUndoKey);
+   if(!rows?.length)throw Error('Geri alınacak onarım yok.');
+   if(noSave||saving||window.lexoraRestoreStale?.())throw Error('Şu anda kayıt yapılamıyor. Biraz sonra tekrar dene.');
+   const plan=lxRepairPlan(D,rows,!file),n=plan.length;
+   const summary=n+' kart uygun. '+(rows.length-n)+' kayıt değişmiş, bulunamadı veya zaten tamamlandı.';
+   out.textContent=summary;
+   if(!n||!out.isConnected)return;
+   const preview=plan.slice(0,3).map(p=>p.next.w+' → '+(p.next.tr||p.next.en||'').slice(0,65)).join('\n');
+   if(!confirm(summary+'\n'+preview+'\n'+(file?'Son onarımın geri alma kaydı yenilenecek. Bu kartlara uygula?':'Son onarımı bu kartlarda geri al?'))){out.textContent='İptal edildi. '+summary;return}
+   const words={...D.words};
+   for(const p of plan)words[p.key]=p.next;
+   const modal=document.createElement('dialog');
+   modal.textContent='Kartlar kaydediliyor…';document.body.append(modal);
+   try{
+    modal.oncancel=e=>e.preventDefault();modal.showModal();
+    clearTimeout(saveT);saving=true;
+    await restoreKv(s=>{
+    if(file)s.put(plan.map(p=>p.back),lxUndoKey);
+    else s.delete(lxUndoKey);
+    s.put({...D,words},'D')
+   });
+    D.words=words
+   }finally{modal.remove();saving=false;save()}
+   out.textContent=n+(file?' kart onarıldı. ':' kart geri alındı. ')+(rows.length-n)+' atlandı. Kart formatı kontrolünde Yeniden tara düğmesine dokun.'
+  })
+ }catch(e){out.textContent='İşlem tamamlanamadı. '+e.message}
+ finally{lxRepairBusy=false}
 }
