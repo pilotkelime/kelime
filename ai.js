@@ -388,8 +388,8 @@ function bridgeCore(arr,l){AP={empty:0,bad:[],noNote:0,noTr:[],dup:[]};let ok=0,
 function bridgeApply(){const m=$('#bmsg'),raw=$('#bjson').value,arr=jsonObjs(raw);if(!arr.length){m.textContent='Cevapta tamamlanmış kelime bulunamadı. Claude\'un cevabını kopyaladığından emin ol.';return}
  if(arr.some(x=>x.batch&&x.patch)){
   const result=lxApplyBatch(lang(),arr);
-  m.textContent=result.ok+' kart güncellendi · '+result.left+' kart bekliyor · '+result.rejected+' yanıt atlandı.';
-  if(result.ok){$('#bjson').value='';const panel=$('#lxAudit');if(panel?.open)lxRunAudit(panel)}
+  m.textContent=lxBatchMessage(result);
+  if(result.ok){$('#bjson').value='';const panel=$('#lxAudit');if(panel?.open){panel._result=m.textContent;lxRunAudit(panel)}}
   return
  }
  const l=lang(),{ok,addN,fillN,altN,miss}=bridgeCore(arr,l);bigOk(ok,miss.length);const left=pendingWords(l).length;m.innerHTML=`✅ ${ok} kelime işlendi${addN?` · ➕ ${addN} yeni anlam eklendi`:''}${fillN?` · ✍️ ${fillN} eksik cümle tamamlandı`:''}${altN?` · 🧩 ${altN} gizli karşılık eklendi`:''}${AP.empty?` · ℹ️ ${AP.empty} kelimede yeni anlam yok (cevapta boş dizi)`:''}${AP.dup.length?` · ♻️ ${AP.dup.length} kelimede yeni anlam kartta zaten vardı, tekrar eklenmedi (${esc(AP.dup.slice(0,4).join(', '))})`:''}${AP.bad.length?` · ⚠️ ${AP.bad.length} kelimede yeni anlamın Türkçesi veya cümlesi boş geldi, eklenmedi (${esc(AP.bad.slice(0,4).join(', '))})`:''}${AP.noNote?` · ⚠️ ${AP.noNote} kelime kart notu olmadığı için eklenemedi`:''}${AP.noTr.length?` · ⚠️ ${AP.noTr.length} kelimede Türkçe anlam boş geldi (${esc(AP.noTr.slice(0,4).join(', '))})`:''}. ${left} kelime bekliyor.${miss.length?' Eşleşmeyen veya atlanan: '+esc(miss.join(', ')):''}`;$('#bjson').value='';setTimeout(draw,1800)}
@@ -509,7 +509,7 @@ function lxRevision(w){
  return h>>>0
 }
 const lxText=v=>String(v??'').replace(/<[^>]*>/g,'').replace(/&nbsp;/gi,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
-const lxEmpty=v=>!hasMeaningText(v)||/^(x|eksik|anlam yok)$/i.test(lxText(v));
+const lxEmpty=v=>!hasMeaningText(v)||/^(x|anlam yok)$/i.test(lxText(v));
 function lxRepairNeeds(issues,filter=''){
  const set=new Set(),keys={'Türkçe':'tr','İngilizce':'en','Cümle':'example','Çeviri':'translation','Görsel komutu':'image_prompt','Gizli karşılık':'variants','İpucu':'hint','Sıklık':'freq','Tür':'pos','Kategori':'category','Seviye':'cefr'};
  for(const [g,t,i] of issues){
@@ -650,19 +650,41 @@ function lxPatchCard(k,w,need,patch){
 }
 function lxApplyBatch(l,arr){
  const state=lxBatchState(l),entries=state.entries||[],index=new Map(entries.map(e=>[e.key,e]));
- const done=new Set();let rejected=0;
+ const done=new Set(),reasons=new Map(),remaining=new Map(),examples=[];
+ let rejected=0,fixed=0,partial=0;
+ function skip(reason){rejected++;reasons.set(reason,(reasons.get(reason)||0)+1)}
  for(const r of arr){
   const item=index.get(r?.key),w=D.words[r?.key];
-  if(!item||!w||![1,2].includes(+w.s)||done.has(r.key)||r.batch!==state.id||!r.key.startsWith(l+':')||r.word!==w.w||!r.patch||lxRevision(w)!==item.rev){rejected++;continue}
+  if(!state.id||r?.batch!==state.id){skip('Farklı parti veya dil');continue}
+  if(!item||done.has(r.key)){skip('Partide yok veya daha önce işlendi');continue}
+  if(!w||![1,2].includes(+w.s)||!r.key.startsWith(l+':')||r.word!==w.w){skip('Kelime eşleşmedi');continue}
+  if(lxRevision(w)!==item.rev){skip('Kart kopyalamadan sonra değişti');continue}
+  if(!r.patch||typeof r.patch!=='object'||Array.isArray(r.patch)){skip('Yanıt biçimi hatalı');continue}
   try{
    const temp=JSON.parse(JSON.stringify(w));
-   if(!lxPatchCard(r.key,temp,item.need,r.patch)){rejected++;continue}
+   const before=lxCardIssues(r.key,w);
+   if(!lxPatchCard(r.key,temp,item.need,r.patch)||lxRevision(temp)===item.rev){skip('Uygulanabilir değişiklik yok');continue}
+   const after=lxCardIssues(r.key,temp);
+   const outstanding=new Set(after.map(x=>JSON.stringify(x)));
+   const resolved=before.filter(x=>!outstanding.has(JSON.stringify(x))&&lxRepairNeeds([x],state.filter).some(k=>item.need.includes(k)));
+   if(!resolved.length){skip('İstenen eksik giderilmedi');continue}
+   fixed+=resolved.length;
+   if(examples.length<3)examples.push(w.w+' ('+resolved.map(x=>x[0]).filter((x,i,a)=>a.indexOf(x)===i).join(', ')+')');
+   const need=lxRepairNeeds(after,state.filter).filter(k=>item.need.includes(k));
+   if(need.length){partial++;remaining.set(r.key,{...item,need,rev:lxRevision(temp)})}
    temp.amod=Date.now();Object.assign(w,temp);done.add(r.key)
-  }catch{rejected++}
+  }catch{skip('Kart okunamadı veya işlenemedi')}
  }
  if(done.size){
   save();
-  lxBatchState(l,{...state,entries:entries.filter(e=>!done.has(e.key)),after:entries.at(-1)?.key||state.after})
+  lxBatchState(l,{...state,entries:entries.filter(e=>!done.has(e.key)||remaining.has(e.key)).map(e=>remaining.get(e.key)||e),after:entries.at(-1)?.key||state.after})
  }
- return {ok:done.size,rejected,left:entries.length-done.size}
+ return {ok:done.size,rejected,left:entries.length-done.size+partial,partial,fixed,examples,reasons:[...reasons]}
+}
+function lxBatchMessage(r){
+ const parts=[r.ok+' kart güncellendi',r.fixed+' eksik giderildi',r.left+' kart bu partide bekliyor'];
+ if(r.partial)parts.push(r.partial+' kart kısmen tamamlandı');
+ if(r.rejected)parts.push(r.rejected+' yanıt atlandı',...r.reasons.map(([why,n])=>why+' ('+n+')'));
+ if(r.examples.length)parts.push(r.examples.join(' · '));
+ return parts.join(' · ')+'.'
 }
