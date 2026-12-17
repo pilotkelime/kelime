@@ -9,6 +9,25 @@ assert(v.innerHTML.includes('lx-language-row'));assert(v.innerHTML.includes('lx-
 assert(v.innerHTML.includes('id="cak"'));assert(v.innerHTML.includes('id="aik"'));assert(v.innerHTML.includes('id="ytCapSettingsKey"'));
 assert(v.innerHTML.includes('Uygulama sürümü: '+c.APPV));
 console.log('PASS actual general settings markup retains all representative navigation, option controls and inputs');
+assert(v.innerHTML.indexOf('>Genel</h4>')<v.innerHTML.indexOf('>Veri Merkezi</b>'));
+for(const [code,name] of Object.entries({en:'İngilizce',de:'Almanca',ru:'Rusça'})){
+ c.lang=()=>code;c.settingsScreen(v);
+ const summary=part(v.innerHTML,'<details class="lx-setting-fold" id="lxLangSettings">','</summary>');
+ assert(summary.includes('<small>'+name+'</small>'));assert(!summary.includes('setAppLang'));
+ assert.equal((v.innerHTML.match(/aria-pressed="true"/g)||[]).length,1);
+ assert(v.innerHTML.includes('id="lxAISettings" class="lx-setcard lx-setting-fold">'));
+ assert(v.innerHTML.indexOf('id="lxAISettings"')<v.innerHTML.indexOf('id="cak"'));
+}
+v.querySelector=()=>({});c.settingsScreen(v);assert(v.innerHTML.includes('lx-setting-fold" open>'));
+c.lang=()=> 'en';
+const nav={},nc=vm.createContext({tab:'lib',libView:'home',$:()=>nav,lxIcon:n=>n});
+vm.runInContext(part(html,'const navLabels =','function goCourses()')+'drawNavigation()',nc);
+assert.equal((nav.innerHTML.match(/<button /g)||[]).length,5);
+for(const icon of ['navHome','navBooks','navAdd','navDict','navReview']){
+ assert(nav.innerHTML.includes(icon));assert(fs.readFileSync('icons.js','utf8').includes(icon+':'));
+}
+assert(css.includes('#nav>button,#nav>button.nv-add{box-sizing:border-box;flex:1 1 0!important'));
+console.log('PASS five navigation slots, all three language summaries, AI collapsed and redraw');
 const render=(tab,open='read',video=0)=>{c.window.readerPrefTab=tab;c.window.rpOpen=open;c.window.rpVl=video;c.readerPrefsMenu();return sheets.at(-1)};
 const font=render('read','font');for(const key of ['rpsr','rplr','rpgr','rpsz','rpls','rpgs'])assert(font.includes('id="'+key+'"'));
 assert(font.includes("readerPrefSet('font','serif')"));assert(font.includes("readerPrefSet('weight','bold')"));assert(font.includes('rpSize(-1)'));assert(font.includes('rpSize(1)'));assert(font.includes('rpListSize(-1)'));assert(font.includes('rpGlSize(2)'));
