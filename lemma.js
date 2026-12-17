@@ -90,10 +90,10 @@ function dfdSet(k,v){dfDr[k]=dfDr[k]===v&&k!=='lv'?'all':v;dfdMark()}
 function dfdClear(){DFK.forEach(k=>dfDr[k]='all');dfdMark()}
 function dfdApply(){const f=dfo();DFK.forEach(k=>f[k]=dfDr[k]);save();dfClose();draw()}
 function dfClear(k){const f=dfo();f[k]='all';save();draw()}
-function dictList(keep){try{senseSyncLazy()}catch(e){}const l=lang(),f=dfo(),q=norm(dq.trim());let all=f.lv==='ign'?memo('dign'+l,()=>Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s==3&&!w.of)):((document.querySelector('#dlist').parentNode._all)||dictAll(l));
+function dictList(keep){try{senseSyncLazy()}catch(e){}const l=lang(),f=dfo(),q=norm(dq.trim());let all=f.chk==='notr'&&f.lv!=='ign'?memo('trg'+l,()=>trGaps(l)):f.lv==='ign'?memo('dign'+l,()=>Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s==3&&!w.of)):((document.querySelector('#dlist').parentNode._all)||dictAll(l));
  const host=document.querySelector('#dlist').parentNode,lvOf=w0=>{const w=lvW(w0);return w.s==2?'k':String(Math.min(4,w.lv||1))};
  let res=all.filter(([k,w])=>dictMatch(w,f));
- if(f.lv!=='ign'){const one=f.sv==='one';res=res.filter(([k,w])=>one?!w.sn:!(w.spl>1&&!w.sn&&!w.of&&conf().senseCards))}
+ if(f.lv!=='ign'&&f.chk!=='notr'){const one=f.sv==='one';res=res.filter(([k,w])=>one?!w.sn:!(w.spl>1&&!w.sn&&!w.of&&conf().senseCards))}
  if(q){const pre=[],inW=[],inM=[];for(const e of res){const ww=norm(e[1].w);if(ww===q||ww.startsWith(q))pre.push(e);else if(ww.includes(q))inW.push(e);else if(norm((e[1].tr||'')+' '+(e[1].en||'')).includes(q))inM.push(e)}res=[...pre.sort((a,b)=>a[1].w.length-b[1].w.length||a[1].w.localeCompare(b[1].w)),...inW,...inM]}
  else if(f.chk==='upd')res.sort((a,b)=>updAt(b[1])-updAt(a[1]));
  else if(f.sort==='new')res.sort((a,b)=>wAt(b[1])-wAt(a[1]));
@@ -102,7 +102,7 @@ function dictList(keep){try{senseSyncLazy()}catch(e){}const l=lang(),f=dfo(),q=n
  else if(f.sort==='lv'){const o={1:0,2:1,3:2,4:3,k:4};res.sort((a,b)=>o[lvOf(a[1])]-o[lvOf(b[1])]||a[1].w.localeCompare(b[1].w,l))}
  else res.sort((a,b)=>((a[1].note?0:1)-(b[1].note?0:1))||((sc(a[1]).pos||0)-(sc(b[1]).pos||0)));
  host._res=res;host._n=0;host._a=0;if(keep)return;$('#dlist').innerHTML='';window.scrollTo(0,0);
- {let b=$('#dmisq');if(b)b.remove();const f0=dfo();if((f0.chk==='mis'||f0.chk==='notr')&&res.length||f0.img==='no'&&f0.lv!=='ign'&&res.length){b=document.createElement('div');b.id='dmisq';b.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin:6px 0';b.innerHTML=((f0.chk==='mis'||f0.chk==='notr')?'<button class="dch on" onclick="misQueue()">✨ '+res.length+' kelimeyi Claude hazırlığına ekle</button>':'')+(f0.img==='no'?'<button class="dch on" onclick="imgExport()">🖼 '+res.length+' resimsiz kelimeyi Gemini için aktar</button>':'');$('#dcount').after(b)}azPos()}
+ {let b=$('#dmisq');if(b)b.remove();const f0=dfo();if((f0.chk==='mis'||f0.chk==='notr')&&res.length||f0.img==='no'&&f0.lv!=='ign'&&res.length){b=document.createElement('div');b.id='dmisq';b.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin:6px 0';b.innerHTML=(f0.chk==='notr'&&l!=='ru'&&f0.lv!=='ign'?'<button class="dch on" onclick="copyTrGaps(true)">📋 İlk '+Math.min(bsz(),res.length)+' kelimeyi kopyala</button>':f0.chk==='mis'?'<button class="dch on" onclick="misQueue()">✨ '+res.length+' kelimeyi Claude hazırlığına ekle</button>':'')+(f0.img==='no'?'<button class="dch on" onclick="imgExport()">🖼 '+res.length+' resimsiz kelimeyi Gemini için aktar</button>':'');$('#dcount').after(b)}azPos()}
  $('#dcount').textContent=`${res.length.toLocaleString('tr')} sonuç · ${all.length.toLocaleString('tr')} kelime · ${(host._withImg||0).toLocaleString('tr')} resimli`;
  dictRender(0);if(!res.length)$('#dlist').innerHTML='<div class="box">Sonuç yok. Filtreleri değiştir ya da aramayı kısalt.</div>'}
 // Sanal liste: DOM'da en fazla ~300 satır tutulur, aşağı/yukarı kaydırdıkça eklenir/çıkarılır (33 bin kelimede akıcı)
@@ -207,7 +207,7 @@ function dictRefreshRows(){const host=dhost();let gone=0;document.querySelectorA
 
 function dLvOf(w0){const w=lvW(w0);return w.s==2?'k':String(Math.min(4,w.lv||1))}
 const altMiss=w=>!!w&&w.s==1&&!w.of&&!w.sn&&!w.altk&&senseList(w.tr).length>=2;
-function dictMatch(w,f){f=f||dfo();if(f.kind==='word'||f.kind==='phrase'){if((f.kind==='phrase')!==/\s/.test(String(w.w||'').trim()))return false}if(f.lv==='ign')return w.s==3&&(!f.ig||f.ig==='all'||igKind(w)===f.ig)&&(f.src==='all'||(f.src==='anki'?!!w.note:/lingq/.test(w.src||'')||w.deck==='LingQ'));return w.s!=3&&(f.lv==='all'||dLvOf(w)===f.lv)&&(f.img==='all'||(f.img==='img'?picGood(w)&&!needsPic(w):needsPic(w)))&&(f.src==='all'||(f.src==='anki'?!!w.note:(w.src==='lingq'||w.deck==='LingQ')))&&(f.chk!=='mis'||sentMiss(w))&&(f.chk!=='upd'||updAt(w)>0)&&(f.chk!=='weak'||weakSense(w))&&(f.chk!=='sus'||!!w.susp)&&(f.chk!=='notr'||(!w.of&&!cleanM(w.tr)))&&(f.chk!=='noalt'||altMiss(w))}
+function dictMatch(w,f){f=f||dfo();if(f.kind==='word'||f.kind==='phrase'){if((f.kind==='phrase')!==/\s/.test(String(w.w||'').trim()))return false}if(f.lv==='ign')return w.s==3&&(!f.ig||f.ig==='all'||igKind(w)===f.ig)&&(f.src==='all'||(f.src==='anki'?!!w.note:/lingq/.test(w.src||'')||w.deck==='LingQ'));return w.s!=3&&(f.lv==='all'||dLvOf(w)===f.lv)&&(f.img==='all'||(f.img==='img'?picGood(w)&&!needsPic(w):needsPic(w)))&&(f.src==='all'||(f.src==='anki'?!!w.note:(w.src==='lingq'||w.deck==='LingQ')))&&(f.chk!=='mis'||sentMiss(w))&&(f.chk!=='upd'||updAt(w)>0)&&(f.chk!=='weak'||weakSense(w))&&(f.chk!=='sus'||!!w.susp)&&(f.chk!=='notr'||missingTr(w))&&(f.chk!=='noalt'||altMiss(w))}
 
 // Yok sayılanları türüne göre ayıkla
 const IG_REAL=new Set("alderman badger bale bloodshed bowler cant catheterization chary citations colt crowning defectors dolly elan err felling glazier grove hammy hurly lancet lancing laugher nonfictional parsec planer plait pong possum privet proctor puss regent relitigating reprints rial rover shoo spinel timewise toed tory tuff yuck yum nighter dotterel kea daemon finders insta mod prof ping slowmo writership superthin semiserious unboil undersleep nilly hench bossa doobly gooning".split(' '));
