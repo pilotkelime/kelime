@@ -200,8 +200,43 @@ async function lxLessonCheck(btn){
  };
  step();
 }
-function settingsScreen(v){const c=aiCfg(),pv=aiProv();const keepAI=v.querySelector?.('#lxAISettings[open]'),langs={en:'İngilizce',de:'Almanca',ru:'Rusça'};v.innerHTML=`<div class="phead"><button onclick="go('lib')" title="Geri" aria-label="Geri">←</button><b>Ayarlar</b></div>
-
+function settingsScreen(v){const c=aiCfg(),pv=aiProv();const keepAI=v.querySelector?.('#lxAISettings[open]'),langs={en:'İngilizce',de:'Almanca',ru:'Rusça'};const empty=(...titles)=>titles.map(t=>`<div class="lx-lesson-blank" aria-disabled="true">${t}</div>`).join('');
+ const toggle=(title,key,on,desc='')=>`<label class="lx-crow lx-setrow lx-setswitch"><span class="lx-crow-tx"><b>${title}</b>${desc?'<small>'+desc+'</small>':''}</span><input type="checkbox" ${on?'checked':''} onchange="D.${key}=this.checked;save()"></label>`;
+ v.innerHTML=`<div class="phead"><button onclick="go('lib')" title="Geri" aria-label="Geri">←</button><b>Ayarlar</b></div>
+<div class="lx-setcard"><button type="button" class="lx-crow lx-setrow" onclick="lxOpenLessonSettings()" aria-haspopup="dialog"><span class="lx-crow-ico">${lxIcon('bookopen')}</span><span class="lx-crow-tx"><b>Ders Ayarları</b><small>Okuma, seslendirme ve sözlük</small></span>${lxIcon('chevron','lx-crow-go')}</button></div>
+<dialog id="lxLessonSettings" aria-labelledby="lxLessonTitle">
+<div class="lx-lesson-inner"><header><button type="button" autofocus aria-label="Ayarlara dön" onclick="this.closest('dialog').close()">←</button><b id="lxLessonTitle">Ders Ayarları</b></header>
+<h4 class="lx-sgroup">Okuma</h4><div class="lx-setcard">
+<details id="lxReadPrefs" class="lx-setting-fold"><summary class="lx-crow lx-setrow"><span class="lx-crow-ico">${lxIcon('bookopen')}</span><span class="lx-crow-tx"><b>Yazı görünümü</b><small>Yazı tipi ve boyutu</small></span>${lxIcon('chevron','lx-crow-go')}</summary>
+<div class="lx-pref-body"><label>Yazı tipi<select onchange="D.readerPrefs={...readerPrefs(),font:this.value};save();applyReaderPrefs()">${[['system','Sistem'],['sans','Modern'],['rounded','Yuvarlak'],['serif','Klasik'],['book','Kitap'],['mono','Tek aralıklı']].map(([id,n])=>`<option value="${id}" ${readerPrefs().font===id?'selected':''}>${n}</option>`).join('')}</select></label>
+<label>Yazı boyutu<input type="number" min="14" max="36" value="${readerPrefs().size}" onchange="if(this.value&&this.checkValidity()){D.readerPrefs={...readerPrefs(),size:+this.value};save();applyReaderPrefs()}else this.value=readerPrefs().size"></label></div></details>
+${empty('Kelime pencereleri','Önerilen ifadeler')}
+${toggle('Cümle çevirilerini göster','vtr',D.vtr,'Sayfa ve kaydırma modundaki kayıtlı çeviriler')}
+${empty('Kelime penceresi açıkken videoyu oynat')}
+${toggle('Kartı kapatınca oynatmaya devam et','vCardResume',D.vCardResume)}
+${empty('Dokunarak sayfa çevirme','Odak modu','E-mürekkep ekranı')}
+<div class="lx-pref-body"><label>Sesle kelime takibi<select onchange="D.readerPrefs={...readerPrefs(),wordStyle:this.value};save();applyReaderPrefs()">${[['flow','Akan çizgi'],['sentence','Cümle çizgisi'],['underline','Kelime atlama'],['marker','Kelime zemini'],['off','Kapalı']].map(([key,name])=>`<option value="${key}" ${readerPrefs().wordStyle===key?'selected':''}>${name}</option>`).join('')}</select></label></div>
+${empty('Cümle altındaki kelime listesi')}
+</div>
+<h4 class="lx-sgroup">Metinden sese</h4><div class="lx-setcard">
+${empty('Dokunulan kelimeyi otomatik seslendir','Telaffuz sırasında ders sesini duraklat')}
+<div class="lx-pref-body"><label>Metin okuma hızı<select onchange="D.rspd=+this.value;save()">${[0.5,0.6,0.7,0.75,0.8,0.9,1,1.1,1.25,1.5].map(n=>`<option value="${n}" ${(D.rspd||1)===n?'selected':''}>${n}×</option>`).join('')}</select></label>
+<label>Ses · ${langs[lang()]||lang()}<select id="lxCourseVoice" onchange="rdVoiceSet(lang(),this.value,false)"></select></label></div></div>
+<h4 class="lx-sgroup">Sözlük</h4><div class="lx-setcard">
+${toggle('Sayfa geçişinde mavi kelimeleri bilinen yap','rdAutoKnown',D.rdAutoKnown!==false,'Kapalıyken yeni kelimeler mavi kalır.')}
+${empty('Ders sonunda yeni kelimeleri gözden geçir','Yeni kelimeleri otomatik kaydet','Bağlama göre yeni anlam ekle','Anlamları birlikte göster','Otomatik dil bilgisi etiketleri')}
+</div>
+<h4 class="lx-sgroup">Cümle görünümü</h4><div class="lx-setcard">
+${toggle('Cümleyi açınca otomatik oku','autoSay',D.autoSay,'Metin dersleri')}
+${toggle('Sıradaki cümleye otomatik geç','vAutoSent',D.vAutoSent!==false,'Sesli ve videolu dersler')}
+</div>
+<h4 class="lx-sgroup">Genel</h4><div class="lx-setcard">${empty('Hedef ve seri bildirimleri')}</div>
+<h4 class="lx-sgroup">Sözlük dilleri</h4><div class="lx-setcard">${empty('Sözlük dili seçimi','Dil ekle')}</div>
+<h4 class="lx-sgroup">Altyazı ve ses araçları</h4>
+ <details class="box lx-settings-panel"><summary>▶ YouTube dersleri · gerçek altyazı</summary><small class="sub">YouTube'un kendi altyazısını almak için bağımsız altyazı servisi anahtarını bir kez kaydet. Anahtar yalnızca bu cihazda saklanır. Servisin ücretsiz kotası olabilir. Başarısız olursa Gemini ayarlıysa döküm denenir.</small>
+ <label>Altyazı servisi API anahtarı<input id="ytCapSettingsKey" type="text" class="secretin" name="x-ytCapSettingsKey" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="Supadata API anahtarı"></label><button onclick="saveYoutubeCaptionKey('ytCapSettingsKey')">Kaydet · boşsa sil</button><div id="ytCapSettingsStatus"></div><small class="sub">dash.supadata.ai → API key. ${youtubeCaptionKey()?'✅ Anahtar bu cihazda kayıtlı.':'Henüz anahtar kayıtlı değil.'}</small></details>
+<details class="box lx-settings-panel"><summary>${lxIcon('speaker','solo')} Gelişmiş · Ses sorunlarını incele</summary><small class="sub">Otomatik okuma sorununu bulmak için. Her düğmeye bas, duyup duymadığını not et.</small><div id="sndt"></div></details>
+</div></dialog>
 <h4 class="lx-sgroup">Genel</h4><div class="lx-setcard">
  <details class="lx-setting-fold" id="lxLangSettings"><summary class="lx-crow lx-setrow lx-language-row"><span class="lx-crow-ico">${lxIcon('globe')}</span><span class="lx-crow-tx"><b>Öğrenilen dil</b><small>${langs[lang()]||'Dil seç'}</small></span>${lxIcon('chevron','lx-crow-go')}</summary>
  <div class="lx-lang-options">${Object.entries(langs).map(([x,label])=>`<button type="button" aria-pressed="${lang()===x}" onclick="setAppLang('${x}')">${label}</button>`).join('')}</div></details>
@@ -211,16 +246,7 @@ function settingsScreen(v){const c=aiCfg(),pv=aiProv();const keepAI=v.querySelec
 <h4 class="lx-sgroup">Çalışma</h4><div class="lx-setcard">
  <button type="button" class="lx-crow lx-setrow" onclick="go('rev')"><span class="lx-crow-ico">${lxIcon('cards')}</span><span class="lx-crow-tx"><b>Tekrar ve deste ayarları</b><small>Yeni kart sayısı, aralıklar, FSRS</small></span>${lxIcon('chevron','lx-crow-go')}</button>
  <label class="lx-crow lx-setrow lx-setswitch"><span class="lx-crow-ico">${lxIcon('edit')}</span><span class="lx-crow-tx"><b>Öğren'de yazma soruları</b><small>Kapalıyken yalnız seçmeli sorular gelir (Quizlet gibi)</small></span><input type="checkbox" role="switch" aria-label="Öğren'de yazma soruları" ${learnType()!=='mc'?'checked':''} onchange="so().learnType=this.checked?'both':'mc';save()"></label>
-<details id="lxReadPrefs" class="lx-setting-fold"><summary class="lx-crow lx-setrow"><span class="lx-crow-ico">${lxIcon('bookopen')}</span><span class="lx-crow-tx"><b>Okuma ayarları</b><small>Yazı tipi ve boyutu</small></span>${lxIcon('chevron','lx-crow-go')}</summary>
-<div class="lx-pref-body"><label>Yazı tipi<select onchange="D.readerPrefs={...readerPrefs(),font:this.value};save();applyReaderPrefs()">${[['system','Sistem'],['sans','Modern'],['rounded','Yuvarlak'],['serif','Klasik'],['book','Kitap'],['mono','Tek aralıklı']].map(([id,n])=>`<option value="${id}" ${readerPrefs().font===id?'selected':''}>${n}</option>`).join('')}</select></label>
-<label>Yazı boyutu<input type="number" min="14" max="36" value="${readerPrefs().size}" onchange="if(this.value&&this.checkValidity()){D.readerPrefs={...readerPrefs(),size:+this.value};save();applyReaderPrefs()}else this.value=readerPrefs().size"></label></div></details>
-<details id="lxSoundPrefs" class="lx-setting-fold"><summary class="lx-crow lx-setrow"><span class="lx-crow-ico">${lxIcon('speaker')}</span><span class="lx-crow-tx"><b>Ses ve dinleme</b><small>Okuma hızı, otomatik ses ve altyazı</small></span>${lxIcon('chevron','lx-crow-go')}</summary>
-<div class="lx-pref-body"><label>Metin okuma hızı<select onchange="D.rspd=+this.value;save()">${[0.5,0.6,0.7,0.75,0.8,0.9,1,1.1,1.25,1.5].map(n=>`<option value="${n}" ${(D.rspd||1)===n?'selected':''}>${n}×</option>`).join('')}</select></label>
-<label class="auto"><input type="checkbox" ${D.autoSay?'checked':''} onchange="D.autoSay=this.checked;save()"> Cümleyi açınca otomatik oku</label>
- <details class="box lx-settings-panel"><summary>▶ YouTube dersleri · gerçek altyazı</summary><small class="sub">YouTube'un kendi altyazısını almak için bağımsız altyazı servisi anahtarını bir kez kaydet. Anahtar yalnızca bu cihazda saklanır. Servisin ücretsiz kotası olabilir. Başarısız olursa Gemini ayarlıysa döküm denenir.</small>
- <label>Altyazı servisi API anahtarı<input id="ytCapSettingsKey" type="text" class="secretin" name="x-ytCapSettingsKey" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="Supadata API anahtarı"></label><button onclick="saveYoutubeCaptionKey('ytCapSettingsKey')">Kaydet · boşsa sil</button><div id="ytCapSettingsStatus"></div><small class="sub">dash.supadata.ai → API key. ${youtubeCaptionKey()?'✅ Anahtar bu cihazda kayıtlı.':'Henüz anahtar kayıtlı değil.'}</small></details>
-<details class="box lx-settings-panel"><summary>${lxIcon('speaker','solo')} Gelişmiş · Ses sorunlarını incele</summary><small class="sub">Otomatik okuma sorununu bulmak için. Her düğmeye bas, duyup duymadığını not et.</small><div id="sndt"></div></details>
-</div></details></div>
+</div>
 <div class="lx-settings-stack"><details id="lxAISettings" class="lx-setcard lx-setting-fold"${keepAI?' open':''}><summary class="lx-crow lx-setrow"><span class="lx-crow-ico">${lxIcon('sparkles')}</span><span class="lx-crow-tx"><b>Yapay zekâ</b><small>Claude, Gemini ve görsel ayarları</small></span>${lxIcon('chevron','lx-crow-go')}</summary>
 <div class="box lx-settings-panel"><label class="auto"><input type="checkbox" ${D.showAI?'checked':''} onchange="D.showAI=this.checked;save()"> Kelime penceresinde Claude/Gemini ile hazırla düğmesini göster</label><label class="auto"><input type="checkbox" ${D.showGemImg?'checked':''} onchange="D.showGemImg=this.checked;save()"> Kelime penceresinde "Gemini resim" düğmesini de göster (yavaş ve API kotası harcar)</label></div>
  <div class="box lx-settings-panel"><small class="sub">Anlam bulma ve kart doldurma hangisiyle yapılsın? Resim üretme her zaman Gemini ile.</small>
@@ -249,7 +275,8 @@ function settingsScreen(v){const c=aiCfg(),pv=aiProv();const keepAI=v.querySelec
  <button type="button" class="lx-crow lx-setrow" onclick="tab='astats';draw()"><span class="lx-crow-ico">${lxIcon('clock')}</span><span class="lx-crow-tx"><b>Anki istatistikleri</b><small>Tekrar geçmişi, doğruluk, yoğunluk</small></span>${lxIcon('chevron','lx-crow-go')}</button>
  <button type="button" class="lx-crow lx-setrow" onclick="tab='browse';draw()"><span class="lx-crow-ico">${lxIcon('table')}</span><span class="lx-crow-tx"><b>Kart tarayıcısı</b><small>Kartları ara, düzenle, askıya al</small></span>${lxIcon('chevron','lx-crow-go')}</button>
 </div>
-<h4 class="lx-sgroup">Hakkında</h4><div class="box lx-settings-panel"><small class="sub">Uygulama sürümü: ${typeof APPV!='undefined'?APPV:'?'}</small></div>`;sndDiag()}
+<h4 class="lx-sgroup">Hakkında</h4><div class="box lx-settings-panel"><small class="sub">Uygulama sürümü: ${typeof APPV!='undefined'?APPV:'?'}</small></div>`;}
+function lxOpenLessonSettings(){const dlg=document.getElementById('lxLessonSettings');if(!dlg||dlg.open)return;const voice=dlg.querySelector('#lxCourseVoice');voice.innerHTML=rdVoiceOptions(lang());dlg.showModal();dlg.scrollTop=0;sndDiag()}
 function aiKeySave(){const c=aiCfg();c.key=$('#aik').value.trim();aiSave(c);$('#aim').textContent=c.key?'✅ Anahtar kaydedildi.':'Anahtar silindi.'}
 async function aiLoadModels(){aiKeySave();const m=$('#aim');m.textContent='Modeller getiriliyor…';try{const r=await aiModels(),c=aiCfg();c.txtList=r.txt;c.imgList=r.img;if(!c.txt||!r.txt.includes(c.txt))c.txt=r.defTxt;if(!c.img||!r.img.includes(c.img))c.img=r.defImg||'';aiSave(c);draw();$('#aim').textContent=`✅ ${r.txt.length} metin, ${r.img.length} resim modeli bulundu.`}catch(e){m.textContent='Hata: '+e.message}}
 function aiModelSave(){const c=aiCfg();c.txt=$('#aitm').value;c.img=$('#aiim').value;aiSave(c);$('#aim').textContent='✅ Model kaydedildi.'}
