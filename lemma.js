@@ -275,7 +275,7 @@ async function dictNet(){const host=document.getElementById('dnet');if(!host)ret
 function lxCardIssues(key,w,files){
  const out=[],add=(group,label,i)=>out.push([group,label,i==null?0:i+1]);
  const plain=x=>String(x??'').replace(/<[^>]*>/g,'').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
- const usable=x=>hasMeaningText(x)&&!/^\s*(?:x|❌|✗|eksik|anlam yok)\s*$/i.test(plain(x));
+ const usable=x=>hasMeaningText(x)&&!/^\s*(?:x|❌|✗|anlam yok)\s*$/i.test(plain(x));
  const parts=x=>String(x||'').split(/\s+\/\s+|\n/).map(t=>plain(t).replace(/^\d+[.)]\s*/,''));
  const n=w.note,fields=D.models?.[n?.mid]?.flds,field=name=>String(n?.f?.[fields?.indexOf(name)]||'');
  const langCode=key.split(':')[0],parent=D.words[w.of];
@@ -357,7 +357,9 @@ function lxCardIssues(key,w,files){
  if(!usable(w.category)&&!segments.slice(1).some(t=>usable(t)&&!/^([ABC][12]|YDS)$/i.test(t)))add('Kategori','Kategori eksik');
  if(langCode==='de'&&/\b(noun|isim|substantiv)\b/i.test(pos)&&!/^\s*(der|die|das)\s/i.test(plain(field('Kelime')||w.ar||w.w)))add('Biçim','Almanca isim artikeli');
  if(!n)add('Şablon','Kayıtlı Anki kartı yok');
- return out
+ // A missing value and the corresponding empty note field represent one gap.
+ const empty={'Cümle alanı boş':'Cümle','İngilizce alanı boş':'İngilizce','Türkçe alanı boş':'Türkçe','Etiketler alanı boş':'İpucu','Resim alanı boş':'Görsel','Kartta örnek cümle yok':'Cümle','Kartta çeviri yok':'Çeviri'};
+ return out.filter(([g,t,i])=>g!=='Şablon'||!empty[t]||!out.some(([kind,,j])=>kind===empty[t]&&(!i||i===j)))
 }
 
 function lxAuditPanel(){
@@ -370,9 +372,25 @@ async function lxAuditFiles(){
   r.onsuccess=()=>resolve(new Set(r.result));r.onerror=()=>reject(r.error)
  })}finally{db.close()}
 }
+function lxAuditTotals(rows){
+ const t={cards:rows.length,issues:0,text:0,images:0,manual:0};
+ for(const row of rows){
+  const fields=lxRepairNeeds(row.issues);
+  t.issues+=row.issues.length;
+  if(fields.length)t.text++;
+  else if(row.issues.every(([g,label])=>g==='Görsel'||label==='Resim alanı boş'))t.images++;
+  else t.manual++
+ }
+ return t
+}
+function lxAuditSummary(total,prev){
+ const show=k=>prev&&prev[k]!==total[k]?prev[k]+' → '+total[k]:String(total[k]);
+ return 'Hazırlatılabilir kart '+show('text')+' · Yalnız görsel '+show('images')+' · Elle kontrol '+show('manual')+' · Toplam bulgu '+show('issues')
+}
 async function lxRunAudit(panel){
  const body=panel.querySelector('div'),l=lang(),job=Symbol();panel._job=job;
- body.textContent='Görsel dizini okunuyor…';
+ const status=panel._result?panel._result+' ':'';
+ body.textContent=status+'Görsel dizini okunuyor…';
  const files=await lxAuditFiles().catch(()=>null);
  const keys=Object.keys(D.words).filter(k=>k.startsWith(l+':')&&[1,2].includes(+D.words[k]?.s));
  const rows=[],groups=new Map();let checked=0;
@@ -389,14 +407,17 @@ async function lxRunAudit(panel){
    for(const g of new Set(issues.map(x=>x[0])))groups.set(g,(groups.get(g)||0)+1)
   }
   if(performance.now()-start>12){
-   body.textContent='Taranıyor… '+checked+' / '+keys.length;
+   body.textContent=status+'Taranıyor… '+checked+' / '+keys.length;
    await new Promise(r=>setTimeout(r,0));start=performance.now()
   }
  }
  if(!active())return;
- body.innerHTML='<b>'+checked+' kayıt · '+rows.length+' inceleme gerekiyor</b><p>Bilinenler dahil. Kendi kartı olmayan çekimlerde bağlantı denetlenir. '+(files?'Yerel dosya adları kontrol edildi.':'Görsel dosyalarına erişilemedi.')+'</p><button class="dch">Yeniden tara</button>';
- body.querySelector('button').onclick=()=>lxRunAudit(panel);
- if(!rows.length){if(panel._result)body.append(document.createTextNode(panel._result));return;}
+ const totals=lxAuditTotals(rows),summary=lxAuditSummary(totals,panel._totals);
+ panel._totals=totals;
+ body.innerHTML='<div role="status" style="font-weight:600;margin:8px 0"></div><b>'+checked+' kayıt · '+rows.length+' kartta bulgu</b><p>'+summary+'</p><small>Bir kartta başka eksikler kaldığı sürece kart sayısı düşmez. '+(files?'Yerel görsel adları kontrol edildi.':'Görsel dosyalarına erişilemedi.')+'</small><div><button class="dch">Yeniden tara</button></div>';
+ body.querySelector('[role=status]').textContent=status;
+ body.querySelector('button').onclick=()=>{panel._result='';lxRunAudit(panel)};
+ if(!rows.length)return;
  const select=document.createElement('select'),list=document.createElement('div'),copy=document.createElement('button');
  select.style.cssText='width:100%;min-height:44px;margin:8px 0;color:inherit;background:var(--card)';
  select.setAttribute('aria-label','Kontrol türü');
@@ -481,12 +502,13 @@ function lxBatchControls(panel,host,visible,filter,l){
  apply.onclick=()=>{
   if(lang()!==l)return;
   const arr=jsonObjs(box.value).filter(x=>x.patch&&x.batch);
-  if(!arr.length){msg.textContent='Bu partiye ait JSON yanıtı bulunamadı.';return}
+  if(!arr.length){msg.textContent='Yanıtta batch ve patch alanları bulunamadı. Kopyaladığın isteğin yanıtını JSON olarak yapıştır.';return}
   const r=lxApplyBatch(l,arr);
-  const text=r.ok+' kart güncellendi · '+r.left+' kart bu partide bekliyor · '+r.rejected+' yanıt atlandı.';
-  if(!r.ok){msg.textContent=text+' Dil, parti ve kartların değişmediğini kontrol et.';return}
-  panel._result=text;panel._filter=filter;lxRunAudit(panel)
+  const text=lxBatchMessage(r);
+  if(!r.ok){msg.textContent=text;return}
+  panel._result=text;panel._filter=filter;panel.scrollIntoView?.({block:'start'});lxRunAudit(panel)
  };
- msg.textContent=panel._result||(state.entries?.length?state.entries.length+' kartın yanıtı bekleniyor.':'');
+ box.oninput=()=>{msg.textContent=box.value.trim()?'Yanıtı kaydetmek için Eksikleri uygula düğmesine dokun.':''};
+ msg.textContent=state.entries?.length?state.entries.length+' kartın yanıtı bekleniyor.':'';
  refresh()
 }
