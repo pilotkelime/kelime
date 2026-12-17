@@ -1,4 +1,4 @@
-const C='kelime-v529',CORE=['./','index.html','lexora-theme.css','home.js','anki.js','ankidroid.js','ankiplus.js','lingq.js','backup.js','restore-parts.js','sync.js','drive-picker.js','russian.js','library.js','tts.js','playlist.js','audiocache.js','audioalign.js','lingqlib.js','lqcats.js','feed.js','lemma.js','importer.js','weblesson.js','themes.js','icons.js','shell.js','stats.js','editor.js','browser.js','ankistats.js','exporter.js','study.js','lingqcsv.js','ai.js','appearance.js','quiz.js','test.js','manifest.webmanifest','lexora-192-v3.png','lexora-512-v3.png','lexora-icon.svg'];
+const C='kelime-v530',CORE=['./','index.html','lexora-theme.css','home.js','anki.js','ankidroid.js','ankiplus.js','lingq.js','backup.js','restore-parts.js','sync.js','drive-picker.js','russian.js','library.js','tts.js','playlist.js','audiocache.js','audioalign.js','lingqlib.js','lqcats.js','feed.js','lemma.js','importer.js','weblesson.js','themes.js','icons.js','shell.js','stats.js','editor.js','browser.js','ankistats.js','exporter.js','study.js','lingqcsv.js','ai.js','appearance.js','quiz.js','test.js','manifest.webmanifest','lexora-192-v3.png','lexora-512-v3.png','lexora-icon.svg'];
 // Core files belong to one version. Optional resources never prevent an update.
 const SCOPE=new URL(self.registration.scope),CORE_URLS=new Set(CORE.map(x=>new URL(x,SCOPE).href));
 const FREQ=['freq-en.txt','freq-de.txt','freq-ru.txt'].map(x=>new URL(x,SCOPE).href);
@@ -9,7 +9,16 @@ async function cacheOptional(c,url){
  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),6000);
  try{const r=await fetch(url,{cache:'no-cache',signal:ac.signal,mode:'cors'});if(usable(r))await c.put(url,r)}catch(_){}finally{clearTimeout(timer)}
 }
-self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(C);await c.addAll(CORE);for(const url of CORE_URLS){const doc=url===SCOPE.href||url===new URL('index.html',SCOPE).href;if(!usable(await c.match(url),doc))throw new Error('Invalid core response: '+url)}await Promise.all([...FREQ,...CDN].map(x=>cacheOptional(c,x)));await self.skipWaiting()})())});
+self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(C);
+ // Re-fetch the shell on install only. A warm HTTP cache may still hold the old build.
+ await c.addAll([...CORE_URLS].map(url=>new Request(url,{cache:'reload'})));
+ for(const url of CORE_URLS){
+  const doc=url===SCOPE.href||url===new URL('index.html',SCOPE).href;
+  const r=await c.match(url);
+  if(!usable(r,doc))throw new Error('Invalid core response: '+url);
+  if(doc&&'kelime-v'+/APPV=(\d+)/.exec(await r.text())?.[1]!==C)throw new Error('Invalid core response: wrong version '+url);
+ }
+ await Promise.all([...FREQ,...CDN].map(x=>cacheOptional(c,x)));await self.skipWaiting()})())});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.slice(0,7)==="kelime-"&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
 const isAu=u=>u.origin===location.origin&&u.pathname.includes('/__audio/');
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||!isAu(u))return;e.respondWith((async()=>{const r=await (await caches.open('lexora-audio')).match(u.origin+u.pathname);if(!r)return new Response('Ses bu cihazda yok',{status:404});const b=await r.blob(),ty=b.type||'audio/mpeg',rg=e.request.headers.get('range');if(!rg)return new Response(b,{status:200,headers:{'Content-Type':ty,'Content-Length':String(b.size),'Accept-Ranges':'bytes'}});const m=/bytes=(\d*)-(\d*)/.exec(rg)||[],s0=m[1]?+m[1]:0,en=Math.min(m[2]?+m[2]:b.size-1,b.size-1);return new Response(b.slice(s0,en+1),{status:206,headers:{'Content-Type':ty,'Content-Range':'bytes '+s0+'-'+en+'/'+b.size,'Content-Length':String(en-s0+1),'Accept-Ranges':'bytes'}})})())});
