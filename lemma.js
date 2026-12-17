@@ -64,7 +64,7 @@ function dictScreen(v){const l=lang(),all=memo('dall'+l,()=>dictAll(l)),withImg=
  <div id="dnet"></div><div id="dxtra"></div>
  <div id="dtop"></div><div class="dlist" id="dlist"></div><div id="dmore"></div><div class="azbar" id="azbar">${(l==='ru'?'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЫЭЮЯ':'ABCDEFGHIJKLMNOPQRSTUVWXYZ').split('').map(c=>`<span data-c="${c}">${c}</span>`).join('')}</div><div class="azbub" id="azbub" hidden></div>`;azBind();
  v._all=all;v._withImg=withImg;dictList();if((dq||'').trim().length>=2)setTimeout(dictNet,50);
- setTimeout(()=>{const h=document.getElementById('dxtra');if(!h||tab!=='dict')return;const nd=memo('dup',()=>dupGroups()).filter(([g])=>g.startsWith(l+':')).length;h.innerHTML=(nd?`<div class="row"><button onclick="dedupUI()">🧹 ${nd} yinelenen kelimeyi birleştir</button></div>`:'')+(l==='ru'?'':bridgePanel())},40);
+ setTimeout(()=>{const h=document.getElementById('dxtra');if(!h||tab!=='dict')return;const nd=memo('dup',()=>dupGroups()).filter(([g])=>g.startsWith(l+':')).length;h.innerHTML=(nd?`<div class="row"><button onclick="dedupUI()">🧹 ${nd} yinelenen kelimeyi birleştir</button></div>`:'')+lxAuditPanel()+(l==='ru'?'':bridgePanel())},40);
  const inp=$('#dq');let t;inp.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{dq=inp.value;window._dnDir=null;dictList();clearTimeout(window._dnT);window._dnT=setTimeout(dictNet,500)},200)}}
 function dfSet(k,val){const f=dfo();f[k]=f[k]===val&&k!=='lv'?'all':val;save();draw()}
 function dfSort(){const f=dfo(),ks=Object.keys(DSORT);f.sort=ks[(ks.indexOf(f.sort)+1)%ks.length];save();draw()}
@@ -269,3 +269,161 @@ async function dictNet(){const host=document.getElementById('dnet');if(!host)ret
  const sy=host.querySelector('.dnsay');if(sy)sy.onclick=()=>speak(q,l);
  const op=host.querySelector('#dnopen');if(op)op.onclick=()=>card(q,q,l);
  host.querySelectorAll('.dnpos .chip').forEach(c=>c.onclick=()=>{if(dir==='rev'){const w=c.dataset.w;dq=w;window._dnDir='fwd';const i=$('#dq');if(i)i.value=w;dictList();dictNet()}else{try{navigator.clipboard.writeText(c.firstChild.textContent)}catch(_){}toast('Kopyalandı: '+c.firstChild.textContent)}})}
+
+// Read-only checks against Lexora's card template. Do not use preparation flags.
+function lxCardIssues(key,w,files){
+ const out=[],add=(group,label,i)=>out.push([group,label,i==null?0:i+1]);
+ const plain=x=>String(x??'').replace(/<[^>]*>/g,'').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
+ const usable=x=>hasMeaningText(x)&&!/^\s*(?:x|❌|✗|eksik|anlam yok)\s*$/i.test(plain(x));
+ const parts=x=>String(x||'').split(/\s+\/\s+|\n/).map(t=>plain(t).replace(/^\d+[.)]\s*/,''));
+ const n=w.note,fields=D.models?.[n?.mid]?.flds,field=name=>String(n?.f?.[fields?.indexOf(name)]||'');
+ const langCode=key.split(':')[0],parent=D.words[w.of];
+ if(!plain(w.w))add('Kelime','Kelime boş');
+ if(w.of&&!parent)add('Bağlantı','Ana kelime bulunamadı');
+ if(w.of&&!w.sn&&!n&&!w.ex&&!w.img&&!w.imgs?.length&&!w.aiSenses?.length)return out;
+ if(n){
+  if(!Array.isArray(fields)||!Array.isArray(n.f))add('Şablon','Kart modeli veya alanları okunamadı');
+  else{
+   if(fields.length!==n.f.length)add('Şablon','Alan sayısı şablonla farklı');
+   for(const name of ['Kelime','Resim','Cümle','Türkçe','İngilizce','Etiketler']){
+    if(!fields.includes(name))add('Şablon',name+' alanı tanımlı değil');
+    else if(name==='Resim'?!/<img\b/i.test(field(name)):!plain(field(name)))add('Şablon',name+' alanı boş');
+   }
+  }
+ }
+ const tr=parts(w.tr),en=parts(w.en),ai=Array.isArray(w.aiSenses)?w.aiSenses:[];
+ const imgs=w.imgs?.length&&Array.isArray(w.imgs)?w.imgs:[w.img||''];
+ const refs=Array.from(field('Resim').matchAll(/<img\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']/gi),m=>m[1]);
+ if(refs.length&&refs.join('|')!==imgs.join('|'))add('Tutarsızlık','Kart ve sözlük görselleri farklı');
+ const raw=field('Cümle'),sent=sentsOfW(w);
+ const count=Math.max(1,tr.length,en.length,sent.length,ai.length);
+ if(imgs.length>count)add('Görsel','Anlamdan fazla görsel');
+ if(w.sn&&parent&&parts(parent.tr)[w.sn-1]!==tr[0])add('Tutarsızlık','Ana karttaki anlam farklı');
+ const normText=x=>plain(String(x??'').replace(/<\/div>|<br\s*\/?>/gi,' ')).replace(/(^|\s)\d+[.)]\s*/g,'').replace(/[^\p{L}\p{N}]/gu,'').toLowerCase();
+ for(const [name,values] of [['Türkçe',tr],['İngilizce',en]]){
+  const h=field(name);
+  if(h&&normText(h)!==normText(values.join(' ')))add('Tutarsızlık',name+' kartta ve sözlükte farklı');
+ }
+ if(n&&plain(field('Kelime'))&&w.w&&!normText(field('Kelime')).includes(normText(w.w)))add('Tutarsızlık','Kart başlığı ve kelime farklı');
+ if(ai.length&&ai.length!==count)add('Tutarsızlık','Anlam ve örnek kayıt sayıları farklı');
+ if(new Set(imgs.filter(Boolean)).size<imgs.filter(Boolean).length)add('Görsel','Aynı görsel birden çok anlamda kullanılmış');
+ const numbered=h=>Array.from(h.matchAll(/<b[^>]*>\s*(\d+)[.)]\s*<\/b>/gi),m=>Number(m[1]));
+ if(count>1&&n)for(const name of ['Türkçe','İngilizce','Cümle']){
+  const nums=numbered(field(name));
+  if(nums.length!==count||nums.some((v,i)=>v!==i+1))add('Biçim',name+' numaralandırması');
+ }
+ const blocks=raw.split(/<b[^>]*>\s*\d+[.)]\s*<\/b>/gi);
+ if(blocks.length>1)blocks.shift();
+ for(let i=0;i<count;i++){
+  if(!usable(tr[i]))add('Türkçe','Türkçe anlam',i);
+  if(!usable(en[i]))add('İngilizce','İngilizce karşılık',i);
+  const s=sent[i],ex=s?.s||ai[i]?.ex,t=s?.t||ai[i]?.tr||(!i?w.extr:'');
+  if(s?.s&&ai[i]?.ex&&normText(s.s)!==normText(ai[i].ex))add('Tutarsızlık','Kayıtlı örnek ve kart cümlesi farklı',i);
+  if(s?.t&&ai[i]?.tr&&normText(s.t)!==normText(ai[i].tr))add('Tutarsızlık','Kayıtlı çeviri ve kart çevirisi farklı',i);
+  if(!usable(ex))add('Cümle','Örnek cümle',i);
+  if(!usable(t))add('Çeviri','Cümle çevirisi',i);
+  const img=imgs[i];
+  if(!String(img||'').trim())add('Görsel','Görsel yok',i);
+  else if(files&&!/^(?:https?:|data:|blob:)/i.test(img)&&!files.has(img))add('Görsel','Görsel dosyası cihazda yok',i);
+  if(w.rd?.includes(i))add('Görsel','Yenilenmesi işaretlenmiş',i);
+  if(!img&&!usable(ai[i]?.img||(!i&&w.aiPrompt)||''))add('Görsel komutu','Görsel komutu yok',i);
+  if(count>1&&!w.sn&&!plain(w.alt?.[i]))add('Gizli karşılık','Gizli karşılık yok',i);
+  if(n&&raw){
+   const [front,back]=(blocks[i]||'').split(/<(?:span|div)\b[^>]*(?:display\s*:\s*none|class=["'](?:strz|xtr)["'])[^>]*>/i);
+   if(!usable(front))add('Şablon','Kartta örnek cümle yok',i);
+   if(!usable(back))add('Şablon','Kartta çeviri yok',i);
+   else if(!/<(?:b|strong)\b[^>]*>[^<]+<\//i.test(back))add('Biçim','Çeviride vurgu yok',i);
+   if(usable(front)){
+    const bolds=Array.from(front.matchAll(/<(?:b|strong)\b[^>]*>(.*?)<\/(?:b|strong)>/gi),m=>normText(m[1]));
+    if(!bolds.includes(normText(w.w)))add('Biçim','Hedef sözcüğün vurgusunu kontrol et',i);
+    if(!/<\/(?:b|strong)>\s*\p{Extended_Pictographic}/iu.test(front))add('Biçim','Hedef sözcükten sonra emoji yok',i);
+   }
+  }
+ }
+ if(w.sn&&!n)return out;
+ const tags=field('Etiketler'),meta=plain(tags.split(/<div[^>]*class=["']hint["']/i)[0]);
+ const hint=tags.split(/<div[^>]*class=["']hint["'][^>]*>/i)[1]||'';
+ const tip=plain(hint).replace(/^💡\s*Hafıza ipucu/i,'').trim();
+ if(!usable(n?tip:w.hint))add('İpucu','Hafıza ipucu yok');
+ else if(n&&!/<(?:strong|b)\b/i.test(hint))add('Biçim','İpucunda vurgu yok');
+ const stars=(meta.match(/⭐/g)||[]).length,freq=String(w.tags||'').match(/Siklik::([123])/i)?.[1];
+ if(n?stars<1||stars>3:!freq)add('Sıklık','1–3 sıklık yıldızı gerekli');
+ if(stars&&freq&&stars!==Number(freq))add('Tutarsızlık','Yıldız ve sıklık etiketi farklı');
+ const segments=meta.replace(/⭐/g,'').split('·').map(s=>s.trim()),pos=n?segments[0]:w.pos;
+ if(!usable(pos)||/^[ABC][12]$/i.test(pos))add('Tür','Kelime türü eksik');
+ else if(!/^(noun|verb|adjective|adverb|phrase|phrasal verb|idiom|pronoun|preposition|conjunction|interjection|determiner|article|numeral|auxiliary|modal verb|abbreviation|proper noun)(\s*\/\s*[a-z ]+)*$/i.test(pos))add('Tür','Kelime türü farklı biçimde');
+ if(!/\b[ABC][12]\b/i.test(meta+' '+(w.cefr||'')))add('Seviye','CEFR düzeyi eksik');
+ if(!usable(w.category)&&!segments.slice(1).some(t=>usable(t)&&!/^([ABC][12]|YDS)$/i.test(t)))add('Kategori','Kategori eksik');
+ if(langCode==='de'&&/\b(noun|isim|substantiv)\b/i.test(pos)&&!/^\s*(der|die|das)\s/i.test(plain(field('Kelime')||w.ar||w.w)))add('Biçim','Almanca isim artikeli');
+ if(!n)add('Şablon','Kayıtlı Anki kartı yok');
+ return out
+}
+
+function lxAuditPanel(){
+ return '<details class="box" id="lxAudit" ontoggle="if(this.open)lxRunAudit(this)"><summary style="padding:14px;cursor:pointer"><b>Kart formatı kontrolü</b></summary><div style="padding:0 12px 12px;overflow-wrap:anywhere"></div></details>'
+}
+async function lxAuditFiles(){
+ const db=await idb();
+ try{return await new Promise((resolve,reject)=>{
+  const r=db.transaction('i','readonly').objectStore('i').getAllKeys();
+  r.onsuccess=()=>resolve(new Set(r.result));r.onerror=()=>reject(r.error)
+ })}finally{db.close()}
+}
+async function lxRunAudit(panel){
+ const body=panel.querySelector('div'),l=lang(),job=Symbol();panel._job=job;
+ body.textContent='Görsel dizini okunuyor…';
+ const files=await lxAuditFiles().catch(()=>null);
+ const keys=Object.keys(D.words).filter(k=>k.startsWith(l+':')&&[1,2].includes(+D.words[k]?.s));
+ const rows=[],groups=new Map();let checked=0;
+ const active=()=>panel._job===job&&panel.isConnected&&panel.open&&l===lang();
+ let start=performance.now();
+ for(const k of keys){
+  if(!active())return;
+  const w=D.words[k];if(!w)continue;
+  let issues;
+  try{issues=lxCardIssues(k,w,files)}catch{issues=[['Şablon','Kayıt okunamadı',0]]}
+  checked++;
+  if(issues.length){
+   rows.push({key:k,word:w.w||k,sense:w.sn||0,issues});
+   for(const g of new Set(issues.map(x=>x[0])))groups.set(g,(groups.get(g)||0)+1)
+  }
+  if(performance.now()-start>12){
+   body.textContent='Taranıyor… '+checked+' / '+keys.length;
+   await new Promise(r=>setTimeout(r,0));start=performance.now()
+  }
+ }
+ if(!active())return;
+ body.innerHTML='<b>'+checked+' kayıt · '+rows.length+' inceleme gerekiyor</b><p>Bilinenler dahil. Kendi kartı olmayan çekimlerde bağlantı denetlenir. '+(files?'Yerel dosya adları kontrol edildi.':'Görsel dosyalarına erişilemedi.')+'</p><button class="dch">Yeniden tara</button>';
+ body.querySelector('button').onclick=()=>lxRunAudit(panel);
+ if(!rows.length)return;
+ const select=document.createElement('select'),list=document.createElement('div'),copy=document.createElement('button');
+ select.style.cssText='width:100%;min-height:44px;margin:8px 0;color:inherit;background:var(--card)';
+ select.setAttribute('aria-label','Kontrol türü');
+ select.add(new Option('Tüm farklılıklar ('+rows.length+')',''));
+ for(const [g,n] of groups)select.add(new Option(g+' ('+n+')',g));
+ copy.className='dch';copy.textContent='Raporu kopyala';body.append(copy,select,list);
+ function render(){
+  const visible=rows.filter(r=>!select.value||r.issues.some(x=>x[0]===select.value));
+  const label=r=>r.word+(r.sense?' · '+r.sense+'. anlam':'');
+  const desc=r=>r.issues.map(([,name,i])=>(i&&!r.sense?i+'. anlam · ':'')+name).join(' • ');
+  copy.onclick=async()=>{
+   const report=visible.map(r=>label(r)+' — '+desc(r)).join('\n');
+   try{await navigator.clipboard.writeText(report);toast(visible.length+' kayıt kopyalandı')}
+   catch{const a=document.createElement('textarea');a.value=report;list.prepend(a);a.select()}
+  };
+  list.replaceChildren();let offset=0;
+  function more(){
+   for(const r of visible.slice(offset,offset+30)){
+    const b=document.createElement('button');
+    b.style.cssText='display:block;width:100%;min-height:44px;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;padding:12px 0;font:inherit;overflow-wrap:anywhere';
+    b.innerHTML='<b>'+esc(label(r))+'</b><br><small>'+esc(desc(r))+'</small>';
+    b.onclick=()=>{const w=D.words[r.key];if(w?.w)card(w.w,w.ex||w.w,l,w.sn?{dictSenseKey:r.key}:undefined)};
+    list.append(b)
+   }
+   offset+=30;
+   if(offset<visible.length){const next=document.createElement('button');next.className='dch';next.textContent='Daha fazla göster';next.onclick=()=>{next.remove();more()};list.append(next)}
+  }
+  more()
+ }
+ select.onchange=render;render()
+}
