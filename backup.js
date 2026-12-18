@@ -81,15 +81,20 @@ function backupScreen(){return`<div class="lx-bak lx-data">
   <div class="phead"><button type="button" onclick="lxDataBack()" aria-label="Geri">${lxIcon('back')}</button><b>Veri Merkezi</b></div>
   ${typeof syncBox==='function'?syncBox():''}
   <h4 class="lx-sgroup">Dosya işlemleri</h4>
+  <section class="box lx-bak-card" aria-label="Kart onarımı" style="min-width:0;overflow-wrap:anywhere">
+    <b>Kart onarımı</b>
+    <small>Gemini’nin verdiği JSON dosyasını seç. Önce sonucu göreceksin. Onaylamadan hiçbir kart değişmez.</small>
+    <button type="button" class="lx-btn lx-btn-primary" style="width:100%;min-height:48px" onclick="this.nextElementSibling.click()">Kart onarım dosyasını seç</button>
+    <input hidden type="file" multiple accept=".json,.txt,application/json,text/plain" onchange="if(this.files.length)lxImportRepair([...this.files]);this.value=''" oncancel="lxRepairNotice('Dosya seçilmedi. Kartlar değişmedi.')">
+    <div id="lxRepairStatus" role="status" aria-live="polite" style="white-space:pre-line;line-height:1.45"></div>
+    <div id="lxRepairLast" style="padding:12px;border:1px solid var(--line);border-radius:14px;white-space:pre-line;line-height:1.45;font-size:14px">Son kayıt kontrol ediliyor…</div>
+    <button type="button" class="lx-btn lx-btn-secondary" style="min-height:44px" onclick="lxImportRepair(null)">Son kart onarımını geri al</button>
+    ${(setTimeout(lxRepairHistory,0),'')}
+  </section>
   <section class="box lx-bak-card" aria-label="Kart inceleme dosyası">
     <button type="button" class="lx-btn lx-btn-primary" style="min-height:48px;width:100%" onclick="lxReviewDownload(this)">${lxIcon('cards')}<span>Kart dosyası hazırla</span></button>
     <small>Tüm diller tek dosyada. Görseller, dersler ve tekrar geçmişi dışarıda kalır. Bu dosya yalnızca kart incelemesi içindir.</small>
     <div id="lxReviewStatus" role="status" aria-live="polite" style="overflow-wrap:anywhere"></div>
-    <button type="button" class="lx-btn lx-btn-primary" style="width:100%;min-height:48px" onclick="this.nextElementSibling.click()">Kart onarım dosyasını seç</button>
-    <input hidden type="file" multiple accept=".json,.txt,application/json,text/plain" onchange="if(this.files.length)lxImportRepair([...this.files]);this.value=''">
-    <small>Gemini G01–G06 için yanıt JSON dosyasını doğrudan seçebilirsin.</small>
-    <button type="button" class="lx-btn lx-btn-secondary" onclick="lxImportRepair(null)">Son kart onarımını geri al</button>
-    <div id="lxRepairStatus" role="status" aria-live="polite"></div>
   </section>
   <div class="lx-data-grid">
     ${lxDataTile('lx-data-in','download','İçe aktar','Anki, LingQ, ders dosyaları')}
@@ -261,9 +266,14 @@ async function lxGeminiRows(data,input,source){
   }
  }
  const rows=[],used=new Set();
+ rows.same=0;rows.filled=0;
  for(const [id,tr] of answers){
   const ref=refs.get(id);if(!ref||!tr||/^(?:null|x|-)$/i.test(tr))continue;
   const {key,src,rev}=ref,w=data.words[key];
+  if(w&&src&&lxGSource(w)===src&&String(w.extr||'').trim()){
+   if(String(w.extr).trim()===tr)rows.same++;else rows.filled++;
+   continue
+  }
   if(!key?.startsWith('en:')||!w||w.of||w.sn||used.has(key)||!src||lxGSource(w)!==src||lxRevision(w)!==rev||String(w.extr||'').trim()||tr===src)continue;
   used.add(key);
   rows.push({key,word:lxReviewText(w.w),rev,tx:[[src,tr]]})
@@ -416,43 +426,138 @@ function lxRepairPlan(data,rows,undo){
  }
  return plan
 }
-let lxRepairBusy=false;
-async function lxImportRepair(file){
- const out=document.getElementById('lxRepairStatus');
- if(lxRepairBusy||!out)return;
- lxRepairBusy=true;out.textContent='Kontrol ediliyor…';
+const lxReceiptKey='lx-card-repair-receipt-v1';
+let lxRepairBusy=false,lxRepairRead=0;
+const lxCount=n=>n.toLocaleString('tr-TR');
+function lxRepairNotice(msg){
+ const el=document.getElementById('lxRepairStatus');
+ if(el)el.textContent=msg
+}
+async function lxRepairHistory(){
+ const el=document.getElementById('lxRepairLast'),seq=++lxRepairRead;
+ if(!el)return;
+ let msg='Bu cihazda kayıtlı bir onarım sonucu bulunamadı.';
  try{
-  const files=Array.isArray(file)?file:file?[file]:[];
-  const source=files.find(f=>/\.txt$/i.test(f.name)),answer=files.find(f=>f!==source);
-  if(file&&(!answer||files.length!==(source?2:1)))throw Error('Tek bir JSON seç. Gerekirse yanında bir kaynak TXT seçebilirsin.');
+  const receipt=await restoreRecoveryGet(lxReceiptKey);
+  if(receipt)msg='Son kayıt · '+new Date(receipt.at).toLocaleString('tr-TR')+'\n'+receipt.message;
+  else{
+   const old=await restoreRecoveryGet(lxUndoKey);
+   if(old?.length){
+    msg='Önceki onarım · '+lxCount(old.length)+' kart\nEski sürüm dosya adını kaydetmemiş.';
+    if(old.length===2200){
+     const index=new Map(Object.keys(D.words).map((k,i)=>[k,i+1]));
+     const pairs=old.map(r=>['E'+String(index.get(r.key)).padStart(5,'0')+'-1',lxGSource(D.words[r.key])]);
+     const pack=lxGChecks.indexOf(await lxGHash(pairs));
+     if(pack>=0){
+      const count=old.filter(r=>String(D.words[r.key]?.extr||'').trim()).length;
+      msg='Önceki onarım · Gemini G0'+(pack+1)+' ile eşleşti\n'+lxCount(count)+' / 2.200 kartta Türkçe örnek çevirisi var.'
+     }
+    }
+   }
+  }
+ }catch{msg='Son kayıt okunamadı. Dosyayı seçerek içeriğini kontrol edebilirsin.'}
+ if(seq===lxRepairRead)el.textContent=msg
+}
+function lxRepairSummary(rows,n){
+ const total=rows.total??rows.length;
+ const parts=[rows.gemini?'Gemini '+rows.gemini+' · '+lxCount(total)+' / 2.200 satır':lxCount(total)+' kayıt'];
+ if(rows.same)parts.push(lxCount(rows.same)+' çeviri zaten aynı.');
+ if(rows.filled)parts.push(lxCount(rows.filled)+' farklı mevcut çeviri korundu.');
+ const skipped=total-n-(rows.same||0)-(rows.filled||0);
+ if(skipped)parts.push(lxCount(skipped)+' kayıt boş, değişmiş veya eşleşmedi.');
+ return parts.join('\n')
+}
+function lxRepairDialog(name){
+ const modal=document.createElement('dialog');
+ modal.style.cssText='box-sizing:border-box;width:min(420px,92vw);max-height:85dvh;overflow:auto;padding:20px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);overflow-wrap:anywhere;line-height:1.45';
+ modal.setAttribute('aria-label','Kart onarımı');
+ modal.innerHTML='<strong style="font-size:19px"></strong><div style="margin:8px 0;color:var(--muted);font-size:14px"></div><progress style="width:100%;accent-color:var(--ac)"></progress><div role="status" style="white-space:pre-line;margin:12px 0"></div><div style="display:grid;gap:8px"></div>';
+ const [title,label,bar,body,buttons]=modal.children;
+ label.textContent=name;
+ document.body.append(modal);
+ modal.oncancel=e=>e.preventDefault();
+ modal.showModal();
+ function show(heading,detail,busy=false){
+  title.textContent=heading;body.textContent=detail;bar.hidden=!busy;
+  buttons.replaceChildren();modal.scrollTop=0;lxRepairNotice(heading+'\n'+name+'\n'+detail)
+ }
+ function ask(action,cancel){
+  return new Promise(resolve=>{
+   const finish=ok=>{modal.oncancel=e=>e.preventDefault();buttons.replaceChildren();resolve(ok)};
+   modal.oncancel=e=>{e.preventDefault();finish(false)};
+   for(const [text,yes] of [[action,true],[cancel,false]]){
+    if(!text)continue;
+    const b=document.createElement('button');b.type='button';b.textContent=text;
+    b.style.minHeight='48px';b.className='lx-btn lx-btn-'+(yes?'primary':'secondary');
+    b.onclick=()=>finish(yes);buttons.append(b)
+   }
+  })
+ }
+ return {show,ask,close:()=>modal.remove()}
+}
+async function lxImportRepair(file){
+ if(lxRepairBusy)return;
+ lxRepairBusy=true;
+ const files=Array.isArray(file)?file:file?[file]:[];
+ const source=files.find(f=>/\.txt$/i.test(f.name)),answer=files.find(f=>f!==source);
+ const name=file?files.map(f=>f.name).join(' + '):'Son onarımı geri al';
+ let ui,committed=false;
+ const paint=()=>new Promise(resolve=>setTimeout(resolve,40));
+ try{
+  ui=lxRepairDialog(name);
+  ui.show(file?'Dosya seçildi':'Geri alma','1/3 · '+(file?'Dosya okunuyor…':'Son kayıt okunuyor…'),true);
+  await paint();
+  if(file&&(!answer||files.length!==(source?2:1)))throw Error('Gemini’den indirdiğin tek bir JSON seç. TXT tek başına çeviri içermez.');
   const parsed=file?await lxParseRepair(answer,source):null;
+  ui.show('Kartlar kontrol ediliyor','2/3 · Eşleşmeler ve mevcut çeviriler kontrol ediliyor…',true);
+  await paint();
   await window.lxRepairGuard(async()=>{
    const rows=parsed||await restoreRecoveryGet(lxUndoKey);
-   if(!rows?.length)throw Error(rows?.gemini?'Bu pakette uygulanabilir yeni çeviri yok.':'Geri alınacak onarım yok.');
-   if(noSave||saving||window.lexoraRestoreStale?.())throw Error('Şu anda kayıt yapılamıyor. Biraz sonra tekrar dene.');
+   if(!rows?.length&&!rows?.gemini){ui.show('Geri alınacak onarım yok','Hiçbir kart değişmedi.');return}
    const plan=lxRepairPlan(D,rows,!file),n=plan.length;
-   const summary=(rows.gemini?'Gemini '+rows.gemini+' · '+rows.total+' / 2200 satır. ':'')+n+' kart uygun. '+((rows.total??rows.length)-n)+' kayıt değişmiş, bulunamadı veya zaten tamamlandı.';
-   out.textContent=summary;
-   if(!n||!out.isConnected)return;
+   const summary=lxRepairSummary(rows,n);
+   if(!n){
+    ui.show(rows.same===rows.total&&rows.total?'Tüm çeviriler zaten kayıtlı':'Değişiklik yok',summary+'\nHiçbir karta yazılmadı.');
+    return
+   }
    const tx=new Map(rows.filter(r=>r.tx).map(r=>[r.key,r.tx[0][1]]));
    const preview=plan.slice(0,3).map(p=>p.next.w+' → '+(tx.get(p.key)||p.next.tr||p.next.en||'').slice(0,85)).join('\n');
-   if(!confirm(summary+'\n'+preview+'\n'+(file?'Son onarımın geri alma kaydı yenilenecek. Bu kartlara uygula?':'Son onarımı bu kartlarda geri al?'))){out.textContent='İptal edildi. '+summary;return}
+   ui.show('Onay bekliyor',summary+'\n'+lxCount(n)+' kart değişecek. Henüz kaydedilmedi.\n\n'+preview+'\n\n'+(file?'Yalnızca son onarımı geri alabilirsin.':'Sadece değişmemiş kartlar geri alınır.'));
+   if(!await ui.ask(lxCount(n)+(file?' karta uygula':' kartı geri al'),'Vazgeç')){
+    ui.show('İptal edildi','Hiçbir kart değişmedi.');return
+   }
+   ui.show('Kaydediliyor','3/3 · '+lxCount(n)+' kart kaydediliyor. Uygulamayı açık tut.',true);
+   await paint();
+   if(noSave||saving||window.lexoraRestoreStale?.())throw Error('Şu anda kayıt yapılamıyor. Biraz sonra tekrar dene.');
+   const revs=new Map(rows.map(r=>[r.key,r.rev]));
+   if(plan.some(p=>!D.words[p.key]||lxRevision(D.words[p.key])!==revs.get(p.key)))throw Error('Önizleme sırasında kartlar değişti. Dosyayı yeniden seç.');
    const words={...D.words};
-   for(const p of plan)words[p.key]=p.next;
-   const modal=document.createElement('dialog');
-   modal.textContent='Kartlar kaydediliyor…';document.body.append(modal);
+   for(const p of plan){
+    const updated={...words[p.key],amod:Date.now()};
+    for(const field of Object.keys(p.back.old)){if(p.next[field]===undefined)delete updated[field];else updated[field]=p.next[field]}
+    words[p.key]=updated
+   }
+   const message=name+'\n'+lxCount(n)+(file?' kart kaydedildi.':' kart geri alındı.')+'\n'+summary;
+   clearTimeout(saveT);saving=true;
    try{
-    modal.oncancel=e=>e.preventDefault();modal.showModal();
-    clearTimeout(saveT);saving=true;
     await restoreKv(s=>{
-    if(file)s.put(plan.map(p=>p.back),lxUndoKey);
-    else s.delete(lxUndoKey);
-    s.put({...D,words},'D')
-   });
-    D.words=words
-   }finally{modal.remove();saving=false;save()}
-   out.textContent=n+(file?' kart onarıldı. ':' kart geri alındı. ')+((rows.total??rows.length)-n)+' atlandı. Kart formatı kontrolünde Yeniden tara düğmesine dokun.'
+     if(file)s.put(plan.map(p=>p.back),lxUndoKey);
+     else s.delete(lxUndoKey);
+     s.put({at:Date.now(),message},lxReceiptKey);
+     s.put({...D,words},'D')
+    });
+    committed=true;D.words=words
+   }finally{saving=false;save()}
+   ui.show('Tamamlandı',message.slice(name.length+1));
+   lxRepairHistory()
   })
- }catch(e){out.textContent='İşlem tamamlanamadı. '+e.message}
- finally{lxRepairBusy=false}
+ }catch(e){
+  const reason=e instanceof SyntaxError?'JSON okunamadı. Gemini’nin verdiği eksiksiz JSON dosyasını seç.':e.message;
+  const title=committed?'Kaydedildi':'Kaydedilmedi';
+  const detail=committed?'Sonucu görmek için Veri Merkezi’ni yeniden aç.':'Hiçbir kart değişmedi. '+reason;
+  if(ui)ui.show(title,detail);else lxRepairNotice(title+'\n'+detail)
+ }finally{
+  if(ui){await ui.ask('Kapat');ui.close()}
+  lxRepairBusy=false
+ }
 }

@@ -3,6 +3,7 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
+- v539: Data Center repair progress, confirmation, atomic local receipt and previous Gemini pack recognition in backup.js. Tests in tests/repair-status.cjs. Physical phone UI not verified.
 - v538: Direct Gemini G01–G06 in the existing repair picker. Verify aggregate source hashes before matching. Optional original TXT for partial results. Regression tests in tests/gemini-direct.cjs.
 - v537: Exact-source translation-only repair rows in backup.js via the existing Data Center file picker. Existing examples, images and translations are preserved. Node regression tests added.
 - v536: Separate image-only APKG flow (anki.js, index.html, drive-picker.js). Does not install models or sync schedules. Manual first-example recovery uses local card data only. Mobile verification pending.
