@@ -278,22 +278,70 @@ async function lxSlotImport(file,l){
 window.lxPhotoImportOld=window.lxPhotoImport;
 window.lxPhotoImport=lxSlotImport;
 
-// ---------- Kart Onarımı: sözlükteki tek giriş ----------
-// 1 · Eksik bilgiler (kart formatı denetimi) · 2 · Resim kutuları (Gemini .apkg dışa/içe) · 3 · Yeni kelime hazırlığı ve diğer araçlar
+// ---------- Kart Onarımı: sözlükteki tek giriş (v549) ----------
+// Kural (Pilot): eksik eksiktir. Uygulama eksikleri kendisi bulur, tek düğme sıradaki partiyi kopyalar;
+// cevap tek kutuya yapıştırılır. Sıra: yeni kelime → Türkçe anlam → eksik cümle → diğer eksikler → anlam kontrolü. Resim en son (2).
+function lxTextQueues(l){
+ const q=(f)=>{try{return f()}catch(e){return[]}};
+ return [
+  {id:'new',name:'Yeni kelime hazırlığı',list:()=>q(()=>pendingWords(l)),copy:()=>bridgeCopy()},
+  {id:'tr',name:'Türkçe anlamı yok',list:()=>q(()=>trGaps(l).filter(([,w])=>missingTr(w))),copy:()=>copyTrGaps(false)},
+  {id:'sent',name:'Anlamı olup cümlesi olmayan',list:()=>q(()=>sentGapList(l)),copy:()=>sentGapCopy()},
+  {id:'fix',name:'Diğer eksikler (çeviri, İngilizce, ipucu, biçim)',list:()=>q(()=>lxFixRows(l)),copy:()=>lxFixCopy(l)},
+  {id:'sense',name:'Anlam kontrolü (eksik temel anlam)',list:()=>q(()=>senseCheckList(l)),copy:()=>senseCheckCopy()}
+ ]
+}
+function lxFixRows(l){
+ const rows=[];
+ for(const k of Object.keys(D.words)){
+  if(!k.startsWith(l+':'))continue;const w=D.words[k];if(!w||![1,2].includes(+w.s))continue;
+  let issues;try{issues=lxCardIssues(k,w,null)}catch(e){continue}
+  if(issues.length&&lxRepairNeeds(issues,'').length)rows.push({key:k,word:w.w||k,sense:w.sn||0,issues})
+ }
+ return rows
+}
+async function lxFixCopy(l){
+ if($('#bjson')?.value.trim()){$('#bmsg').textContent='Önce kutudaki yanıtı uygula veya temizle.';return}
+ const rows=lxFixRows(l);if(!rows.length)return toast('Bekleyen kart yok.');
+ const batch=lxMakeBatch(l,rows,'',1000);if(!batch.entries.length)return toast('Bekleyen kart yok.');
+ const {prompt,...stored}=batch;
+ lxBatchState(l,{...stored,deferred:[],maxCards:'auto',after:null});
+ return lxCopyRequest(prompt,stored.entries.length)
+}
+function lxQueueCounts(l){return memo('txq'+l,()=>lxTextQueues(l).map(x=>x.id==='fix'?-1:x.list().length))}
+async function lxNextBatch(l){
+ l=l||lang();const box=$('#bjson'),msg=$('#bmsg');
+ if(box&&box.value.trim()){msg.textContent='Önce kutudaki yanıtı uygula (ya da temizle), sonra sıradaki partiye geç.';return}
+ if(msg)msg.textContent='Eksikler taranıyor…';await new Promise(r=>setTimeout(r,30));
+ for(const x of lxTextQueues(l)){
+  const n=x.list().length;if(!n)continue;
+  await x.copy();
+  const m=$('#bmsg');if(m)m.textContent='📋 '+x.name+' ('+n+' kelime bekliyor) partisi kopyalandı. Claude ya da Gemini sohbetine yapıştır, gelen yanıtı yukarıdaki kutuya yapıştırıp “Yanıtı uygula”ya dokun. Sonra yine “Sıradaki partiyi kopyala”.';
+  return
+ }
+ if(msg)msg.textContent='✅ Metin eksiği kalmadı. Sıra resimlerde: 2 · Resim kutuları.'
+}
 function lxSlotPick(l){const i=document.createElement('input');i.type='file';i.multiple=true;i.onchange=()=>{if(i.files.length)lxSlotImport([...i.files],l)};i.click()}
 // Cümle değişikliği kontrolü yalnız Kart Onarımı açılınca (her çizimde değil; ~14 bin kelimede telefonda yavaş olur)
 function lxHubOpen(l){try{const n=lxSlotWatch(l);if(n)toast('🖼 Cümlesi değişen '+n+' resim yeniden çizim listesine alındı')}catch(e){}}
 function lxRepairHub(l){
- const slots=memo('slots'+l,()=>lxSlotCount(l));
+ const slots=memo('slots'+l,()=>lxSlotCount(l)),Q=lxTextQueues(l),C=lxQueueCounts(l);
+ const known=C.filter(n=>n>0).reduce((a,b)=>a+b,0);
  let audit='',bridge='';
- try{audit=lxAuditPanel().replace('<b>Kart formatı kontrolü</b>','<b>1 · Eksik bilgiler</b> <small class="sub">anlam, cümle, çeviri, ipucu</small>')}catch(e){}
- try{bridge=l==='ru'?'':bridgePanel().replace('<b>Diğer kart işlemleri</b>','<b>3 · Yeni kelime hazırlığı ve diğer araçlar</b>')}catch(e){}
- const img=`<details class="box" id="lxSlots"><summary style="padding:14px;cursor:pointer"><b>2 · Resim kutuları</b> <small class="sub">${slots?slots+' anlamın resmi eksik':'eksik resim yok'}</small></summary>
- <div style="display:grid;gap:8px;padding:0 12px 12px;overflow-wrap:anywhere">
- <small class="sub">Her anlamın resmi ayrı bir kutudur. Gemini'ye yalnızca boş kutular gider; gelen resim, cümlesine bakılarak kendi anlamına yerleşir. Cümlesi değişmiş ya da yeri belirsiz resimler incelemeye ayrılır.</small>
+ try{audit=lxAuditPanel().replace('<b>Kart formatı kontrolü</b>','<b>Kart formatı raporu</b>')}catch(e){}
+ try{bridge=l==='ru'?'':bridgePanel().replace('<b>Diğer kart işlemleri</b>','<b>Tek tek araçlar</b>')}catch(e){}
+ const rows=Q.map((x,i)=>`<li style="display:flex;justify-content:space-between;gap:8px;padding:4px 0"><span>${esc(x.name)}</span><b>${C[i]<0?'…':C[i]}</b></li>`).join('');
+ const text=`<section class="box" style="display:grid;gap:8px;padding:12px;overflow-wrap:anywhere"><b>1 · Metin eksikleri</b>
+ <small class="sub">Uygulama eksikleri sırayla seçer. Kopyala → Claude ya da Gemini sohbetine yapıştır → yanıtı aşağıdaki kutuya yapıştır → Yanıtı uygula. Liste bitene kadar tekrarla.</small>
+ <ul style="list-style:none;margin:0;padding:0">${rows}</ul>
+ <button class="bpgo" style="min-height:48px" onclick="lxNextBatch('${l}')">Sıradaki partiyi kopyala</button>
+ ${lxReplyPanel().replace('class="box"','class=""').replace('<label for="bjson"><b>Yapay zekâ yanıtı</b></label>','<label for="bjson"><b>Yanıt</b></label>')}</section>`;
+ const img=`<section class="box" id="lxSlots" style="display:grid;gap:8px;padding:12px;overflow-wrap:anywhere"><b>2 · Resim kutuları <small class="sub">${slots?slots+' anlamın resmi eksik':'eksik resim yok'}</small></b>
+ <small class="sub">Metin eksikleri bitince. Gemini'ye yalnızca cümlesi hazır, resmi boş kutular gider; gelen resim cümlesine göre kendi anlamına yerleşir.</small>
  <button class="bpgo" style="min-height:46px" onclick="lxSlotExport('${l}')" ${slots?'':'disabled'}>Gemini için .apkg indir (${slots})</button>
- <button class="dch" style="min-height:46px" onclick="lxSlotPick('${l}')">Gemini'den gelen .apkg'yi yükle</button>
+ <button class="dch" style="min-height:46px" onclick="lxSlotPick('${l}')">Gemini'den gelen .apkg'leri yükle</button>
  <button class="dch" style="min-height:46px" onclick="pickApkgFromDrive('${l}')">Drive'dan .apkg yükle</button>
- <div id="lxPhotoStatus" role="status"></div></div></details>`;
- return `<details class="box" id="lxHub" ontoggle="if(this.open)lxHubOpen('${l}')"><summary style="padding:14px;cursor:pointer"><b>🛠 Kart Onarımı</b> <small class="sub">${slots?slots+' resim kutusu boş':''}</small></summary><div style="display:grid;gap:8px;padding:0 8px 8px">${lxReplyPanel()}${audit}${img}${bridge}</div></details>`
+ <div id="lxPhotoStatus" role="status"></div></section>`;
+ const more=`<details class="box"><summary style="padding:14px;cursor:pointer"><b>Ayrıntılar</b> <small class="sub">rapor ve tek tek araçlar</small></summary><div style="display:grid;gap:8px;padding:0 8px 8px">${audit}${bridge}</div></details>`;
+ return `<details class="box" id="lxHub" ontoggle="if(this.open)lxHubOpen('${l}')"><summary style="padding:14px;cursor:pointer"><b>🛠 Kart Onarımı</b> <small class="sub">${known?known+' metin eksiği':''}${known&&slots?' · ':''}${slots?slots+' resim':''}</small></summary><div style="display:grid;gap:8px;padding:0 8px 8px">${text}${img}${more}</div></details>`
 }
