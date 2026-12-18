@@ -46,6 +46,17 @@ const r=await p.evaluate(async()=>{
  out.lightOk=(await h(li[0]))===(await hb('g3.png'))&&(await h(li[1]))===(await hb('g2.png'));
  out.lightTag=D.words['en:light'].tags;out.lightGaps=imgGaps(D.words['en:light']);
  out.bankGaps=imgGaps(D.words['en:bank']);out.bankNote=lxPhotoParts(D.words['en:bank'].note.f[1]).imgs;out.run=D.words['en:run'].imgs;
+ // 3) doğum belgesi: yerleşen resim cümlesini hatırlar; cümle değişince yeniden çizime girer
+ out.gshBank=JSON.stringify(D.words['en:bank'].gsh||{});
+ lxSlotWatch('en');out.gshRun=JSON.stringify(D.words['en:run'].gsh||{});
+ out.watch0=lxSlotWatch('en');
+ D.words['en:bank'].aiSenses[2].ex='I bank all my savings at the local branch.';
+ out.watch1=lxSlotWatch('en');out.bankRd=D.words['en:bank'].rd;out.bankGaps2=imgGaps(D.words['en:bank']);
+ out.bankExport=lxSlotList('en').list.some(([k])=>k==='en:bank@2');
+ // 4) iki dosya birlikte
+ const two=await mk([['m1',withImg(bankSlot,['g1.png'])]]),three=await mk([['m2',withImg(run3,['g4.png'])]]);
+ lxSlotImport([two,three],'en');await new Promise(r=>setTimeout(r,2500));
+ out.multi=(document.querySelector('dialog[open]')||{}).textContent||'';document.querySelector('dialog[open]')?.close();
  // 2) etiketli not, cümle değişmiş
  const bank2=lxSlotList('en').list;out.after=bank2.map(([k])=>k);
  D.words['en:run'].aiSenses[1].ex='She manages a small shop.';
@@ -59,6 +70,7 @@ console.log(JSON.stringify(r,null,1));
 assert.deepStrictEqual(r.exported.sort(),['en:bank@2 lxslot_3_'+r.exported.find(x=>x.startsWith('en:bank')).split('lxslot_3_')[1],'en:light@0 '+r.exported.find(x=>x.startsWith('en:light@0')).split(' ')[1],'en:light@1 '+r.exported.find(x=>x.startsWith('en:light@1')).split(' ')[1],'en:run@1 '+r.exported.find(x=>x.startsWith('en:run@1')).split(' ')[1],'en:run@2 '+r.exported.find(x=>x.startsWith('en:run@2')).split(' ')[1]].sort());
 assert.ok(r.bankKeep,'bank: yalnız 3. kutu dolmalı, eski resimler aynı kalmalı');
 assert.deepStrictEqual(r.bankNote,r.bank,'Anki notunun Resim alanı da güncellenmeli');
+assert.ok(/"2":/.test(r.gshBank),'yerleşen resmin cümle kaydı');assert.ok(/"0":/.test(r.gshRun),'eski Gemini resmi başlatıldı');assert.strictEqual(r.watch0,0);assert.strictEqual(r.watch1,1);assert.deepStrictEqual(r.bankRd,[2]);assert.ok(r.bankGaps2.includes(2)&&r.bankExport,'cümle değişince yeniden çizime');assert.ok(/2 dosya/.test(r.multi),'çoklu dosya');
 assert.ok(r.lightOk,'light: ters sıralı resimler cümleye göre doğru anlama girmeli');
 assert.ok(/kaynak::gemini/.test(r.lightTag),'light: tüm kutular Gemini ile dolunca etiket');
 assert.deepStrictEqual(r.lightGaps,[]);assert.deepStrictEqual(r.bankGaps,[]);
