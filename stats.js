@@ -4,11 +4,17 @@ function statsLang(){try{return typeof lang==='function'?lang():(typeof D!=='und
 function goal(){return D.goal||20}
 function cgoal(){return D.cgoal||50}
 // Coin kuralları: her biri bir satır, ekranda da aynen gösterilir
-const COIN=[['lq',1,'yeni kelime (LingQ)','🆕'],['up',1,'seviye atlatma','⬆️'],['kn',1,'biliniyor oldu','✅'],['rev',0.2,'Anki tekrarı (5 tekrar = 1)','🔁'],['rd',0.01,'okunan kelime (100 = 1)','📖'],['lt',1/60,'dinleme dakikası','🎧'],['rt',0.5/60,'okuma dakikası (2 dk = 1)','⏱']];
+const COIN=[['lq',1,'yeni kelime (LingQ)','🆕'],['up',1,'seviye atlatma','⬆️'],['kn',1,'biliniyor oldu','✅'],['rev',0.2,'Anki tekrarı (eski hesap; 18 Aralık 2026 öncesi günler)','🔁'],['r1',0.05,'Anki: Tekrar (unuttum)','🔴'],['r2',0.15,'Anki: Zor','⚪'],['r3',0.25,'Anki: İyi','🟢'],['r4',0.35,'Anki: Kolay','🔵'],['gr',0.5,'yeni kart öğrenildi (öğrenme bitti)','🎓'],['rd',0.01,'okunan kelime (100 = 1)','📖'],['lt',1/60,'dinleme dakikası','🎧'],['rt',0.5/60,'okuma dakikası (2 dk = 1)','⏱']];
 function dayVal(k,kind,l){const e=(D.log||{})[k]||{};return e[kind+'_'+l]||0}
-function coins(k,l){return Math.floor(COIN.reduce((a,[f,c])=>a+dayVal(k,f,l)*c,0))}
-function logAct(kind,n,l0){if(n===0)return;n=n||1;D.log=D.log||{};const k=dkey(),l=l0||statsLang(),e=D.log[k]=D.log[k]||{};const c0=coins(k,l);
- e[kind+'_'+l]=(e[kind+'_'+l]||0)+n;const c1=coins(k,l);if(c1>c0){coinPop(c1-c0);if(c0<cgoal()&&c1>=cgoal())setTimeout(()=>toast('🎯 Günlük coin hedefi tamam! 🔥 '+streak(l)+' gün seri'),400)}}
+const COIN_CUT='2026-12-18';
+function coinsF(k,l){return COIN.reduce((a,[f,c])=>a+(f==='rev'&&k>=COIN_CUT?0:dayVal(k,f,l)*c),0)}
+function coins(k,l){return Math.floor(coinsF(k,l)+1e-9)}
+// Rütbe: toplam coin'e göre
+const RANKS=[[0,'Çaylak','🌱'],[100,'Acemi','📘'],[300,'Öğrenci','🎒'],[700,'Gezgin','🧭'],[1500,'Usta','🛠️'],[3000,'Kâşif','🗺️'],[6000,'Bilge','🦉'],[12000,'Efsane','👑']];
+function coinTotal(l){return Object.keys(D.log||{}).reduce((a,k)=>a+coinsF(k,l),0)}
+function rankOf(l){const t=coinTotal(l);let i=0;RANKS.forEach((r,j)=>{if(t>=r[0])i=j});const n=RANKS[i+1];return{t,r:RANKS[i],next:n,left:n?Math.ceil(n[0]-t):0,p:n?Math.round(100*(t-RANKS[i][0])/(n[0]-RANKS[i][0])):100}}
+function logAct(kind,n,l0){if(n===0)return;n=n||1;D.log=D.log||{};const k=dkey(),l=l0||statsLang(),e=D.log[k]=D.log[k]||{};const c0=coins(k,l),f0=coinsF(k,l),rk0=rankOf(l).r[1];
+ e[kind+'_'+l]=(e[kind+'_'+l]||0)+n;const c1=coins(k,l);if(/^(r[1-4]|gr)$/.test(kind)&&c1===c0){const d=coinsF(k,l)-f0;if(d>0)coinPop((Math.round(d*100)/100)+'')}if(rankOf(l).r[1]!==rk0)setTimeout(()=>toast('🏅 Yeni rütbe: '+rankOf(l).r[2]+' '+rankOf(l).r[1]+'!'),700);if(c1>c0){coinPop(c1-c0);if(c0<cgoal()&&c1>=cgoal())setTimeout(()=>toast('🎯 Günlük coin hedefi tamam! 🔥 '+streak(l)+' gün seri'),400)}}
 function coinPop(n){try{if(typeof rdCoinRefresh==='function')rdCoinRefresh()}catch(e){}try{const d=document.createElement('div');d.className='cpop';d.textContent='+'+n+' 🪙';document.body.append(d);setTimeout(()=>d.remove(),1300)}catch(e){}}
 function streak(l){let n=0;const d=new Date();if(coins(dkey(d),l)<cgoal())d.setDate(d.getDate()-1);
  while(coins(dkey(d),l)>=cgoal()){n++;d.setDate(d.getDate()-1)}return n}
@@ -55,7 +61,7 @@ addEventListener('visibilitychange',()=>{const now=Date.now();
 setTimeout(()=>{if(document.visibilityState==='visible')extListenEnd()},4000);
 
 function heroStats(){const l=statsLang(),t=coins(dkey(),l),g=cgoal(),p=Math.min(100,Math.round(100*t/g));
- return`<div class="goalrow" onclick="tab='stats';draw()"><div class="ring" style="--p:${p}"><span>${t}</span></div><div><b>🪙 ${t}/${g} coin · 🔥 ${streak(l)} gün seri</b><small>⏱ ${fmtMin(dayVal(dkey(),'rt',l))} okuma · 🎧 ${fmtMin(dayVal(dkey(),'lt',l))} dinleme · istatistikler için dokun</small></div></div>`}
+ return`<div class="goalrow" onclick="tab='stats';draw()"><div class="ring" style="--p:${p}"><span>${t}</span></div><div><b>🪙 ${t}/${g} coin · 🔥 ${streak(l)} gün seri · ${rankOf(l).r[2]} ${rankOf(l).r[1]}</b><small>⏱ ${fmtMin(dayVal(dkey(),'rt',l))} okuma · 🎧 ${fmtMin(dayVal(dkey(),'lt',l))} dinleme · istatistikler için dokun</small></div></div>`}
 function statsScreen(v){const l=statsLang(),all=Object.entries(D.words).filter(([k])=>k.startsWith(l+':')).map(x=>x[1]),lv=[1,2,3,4].map(n=>all.filter(w=>w.s==1&&!w.of&&(w.lv||1)==n).length);
  const N=D.sdays||14,days=[...Array(N)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(N-1)+i);return d}),F=['lq','kn','up','rev','rd','rt','lt','lx','at'],
   rows=days.map(d=>{const k=dkey(d),r={d,k,c:coins(k,l)};F.forEach(f=>r[f]=dayVal(k,f,l));return r}),td=rows[N-1],sum=f=>rows.reduce((a,r)=>a+r[f],0);
@@ -70,8 +76,9 @@ function statsScreen(v){const l=statsLang(),all=Object.entries(D.words).filter((
  <div class="box"><b>Süre · son ${N} gün</b><small class="lg"><i class="c4"></i>okuma <i class="c5"></i>dinleme</small>
  <div class="chart">${rows.map(r=>`<div class="col" title="${r.k}: okuma ${fmtMin(r.rt)}, dinleme ${fmtMin(r.lt)}"><div class="bars"><i class="b4" style="height:${100*r.rt/mt}%"></i><i class="b5" style="height:${100*r.lt/mt}%"></i></div><small>${N>14&&r.d.getDate()%3?'':r.d.getDate()}</small></div>`).join('')}</div>
  <small>${N} günde: ⏱ ${fmtMin(sum('rt'))} okuma · 🎧 ${fmtMin(sum('lt'))} dinleme (${fmtMin(sum('lx'))} ekran kapalı/YouTube'da) · 🔁 ${fmtMin(sum('at'))} Anki</small></div>
+ <div class="box"><b>Rütben: ${rankOf(l).r[2]} ${rankOf(l).r[1]}</b><div class="rkbar"><i style="width:${rankOf(l).p}%"></i></div><small>${rankOf(l).next?`Sonraki rütbe ${rankOf(l).next[2]} ${rankOf(l).next[1]} için ${rankOf(l).left} coin kaldı`:'En yüksek rütbedesin!'}</small></div>
  <div class="box"><b>Toplam</b><div class="stats dk sgrid">${tile('🪙 '+totC.toLocaleString('tr'),'coin')}${tile(act,'çalışılan gün')}${tile(fmtMin(tot('rt')),'okuma')}${tile(fmtMin(tot('lt')),'dinleme')}</div></div>
  <div class="box"><b>Kelimelerin</b><div class="stats dk"><div><b>${all.filter(w=>w.s==2).length}</b><small>bilinen</small></div><div><b>${all.filter(w=>w.s==1).length}</b><small>LingQ</small></div><div><b>${all.filter(w=>w.s==3).length}</b><small>yok sayılan</small></div></div>
  <div class="lvbar">${lv.map((n,i)=>`<div><i class="l${i+1}" style="height:${Math.max(4,100*n/Math.max(1,...lv))}%"></i><b>${n}</b><small>Seviye ${i+1}</small></div>`).join('')}</div></div>
  <div class="box"><b>Günlük coin hedefi</b><small style="display:block">Hedefe ulaştığın her gün 🔥 seri bir artar.</small><div class="row">${[20,50,100,150,250].map(n=>`<button class="${cgoal()==n?'on':''}" onclick="D.cgoal=${n};save();draw()">${n}</button>`).join('')}</div>
- <details style="margin-top:8px"><summary>🪙 Coin nasıl kazanılır?</summary><small>${COIN.map(([f,c,lab,ic])=>`${ic} ${lab}${c>=1?' = '+c+' coin':''}`).join('<br>')}<br>Süreler: ekran açıkken ve son 1 dakikada ekrana dokunduysan okuma sayılır; video ya da ses çalarken dinleme sayılır (ekran kapalıyken bile).</small></details></div>`}
+ <details style="margin-top:8px"><summary>🪙 Coin nasıl kazanılır?</summary><small>${COIN.filter(x=>x[0]!=='rev').map(([f,c,lab,ic])=>`${ic} ${lab}${c>=1?' = '+c+' coin':''}`).join('<br>')}<br>Anki'de her cevap derecesine göre: Tekrar 0,05 · Zor 0,15 · İyi 0,25 · Kolay 0,35 coin.<br>Rütbeler: ${RANKS.map(r=>r[2]+' '+r[1]+' ('+r[0]+')').join(' → ')}<br>Süreler: ekran açıkken ve son 1 dakikada ekrana dokunduysan okuma sayılır; video ya da ses çalarken dinleme sayılır (ekran kapalıyken bile).</small></details></div>`}

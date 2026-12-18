@@ -763,3 +763,4 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - v556: seviye rozeti renkli (1 kırmızı, 2 turuncu, 3 yeşil, 4 mavi)
 - v557: AnkiDroid kart tarayıcısı (Sıralama Alanı/Vade/Kolaylık/Hatalar, uzun basış seçim), ⋮ Kontrol et alt menüsü (Boş Kartlar), Ayarlar kategori listesi (adSettings; görünüm=adLook).
 - v560: Çalışma ayarları paneli (adStudySet): resim yeri (conf.imgPos both/front/back), her anlam ayrı/tek kart (conf.senseCards); kart ⚙ Deste ayarları + Ayarlar>Çalışma buradan açılır.
+- v568: coin sistemi: Anki cevap derecesine göre coin (r1 .05/r2 .15/r3 .25/r4 .35, gr .5; rev eski ağırlık 18 Aralık öncesi), rütbeler (RANKS, rankOf), çalışma üst çubuğunda coin çipi, deste listesi altında coin/seri/rütbe satırı.

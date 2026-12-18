@@ -3515,3 +3515,12 @@ body.dark .brd,html[data-theme=dark] .brd{background:#fff}
 .rv-menu .fgrow .rvi{width:24px}.rv-menu .fgrow .rvi svg{width:22px;height:22px}
 .rv-menu .fgrow span:nth-child(2){flex:1;text-align:left}
 .rmenu2.rv-pop .rv-menu:has(.fgh){width:min(62vw,250px)}
+
+/* v568 coin göstergesi + rütbe */
+.rcoin{display:inline-flex;align-items:baseline;gap:2px;margin-left:8px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;align-self:center;white-space:nowrap;background:linear-gradient(90deg,#d99a00 calc(var(--p,0)*1%),#4b5563 calc(var(--p,0)*1%))}
+.rcoin small{font-size:11px;opacity:.85;font-weight:600}.rcoin.done{background:#2fa56b}
+.rkbar{height:10px;border-radius:6px;background:rgba(127,127,127,.25);margin:8px 0;overflow:hidden}.rkbar i{display:block;height:100%;background:linear-gradient(90deg,#f2c200,#ff8a00)}
+.ad-foot{line-height:1.5}
+
+.rtop-anki .rcounts{font-size:19px;gap:9px;margin-left:2px}.rtop-anki .rlvl{padding:3px 8px;gap:5px;margin-left:4px}.rtop-anki .rcoin{margin-left:4px;padding:3px 8px}.rtop-anki .rlb i{width:4px;height:12px}
+.rtop.rtop-anki{padding:10px 6px;gap:2px}.rtop.rtop-anki button{min-width:40px}
