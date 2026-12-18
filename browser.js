@@ -2,7 +2,9 @@
 // Arama: düz metin + is:new|learn|review|due|suspended  deck:Ad  tag:etiket
 let br={q:'',f:'all',sort:'add',sel:new Set(),lim:100};
 const ST=['Yeni','Öğrenme','Tekrar','Yeniden öğrenme'];
-function brCards(){const now=Date.now(),eod=dayStart(now)+DAY,toks=br.q.trim().split(/\s+/).filter(Boolean),txt=[],cond=[];
+let _brC=null;
+function brCards(){const ck=[DV,lang(),br.q,br.f,br.sort,dayStart()].join('|');if(_brC&&_brC.k===ck)return _brC.l;const l=brCards0();_brC={k:ck,l};return l}
+function brCards0(){const now=Date.now(),eod=dayStart(now)+DAY,toks=br.q.trim().split(/\s+/).filter(Boolean),txt=[],cond=[];
  for(const t of toks){const m=t.match(/^(is|deck|tag|flag):(.+)$/i);if(m)cond.push([m[1].toLowerCase(),m[2].toLowerCase()]);else txt.push(norm(t))}
  if(br.f!=='all')cond.push(['is',br.f]);
  const lg0=lang()+':';let list=Object.entries(D.words).filter(([k,w])=>k.startsWith(lg0)&&isCard(w)).map(([k,w])=>({k,w,s:sc(w)}));
@@ -20,7 +22,9 @@ function brCards(){const now=Date.now(),eod=dayStart(now)+DAY,toks=br.q.trim().s
  return list}
 function dueTxt(s){if(s.t===0)return'yeni';const d=s.due-Date.now();if(d<=0)return'şimdi';return fmtIvl(d).replace('<','')+' sonra'}
 function brDate(t){const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function brNewRank(){const lg=lang()+':',all=Object.entries(D.words).filter(([k,w])=>k.startsWith(lg)&&isCard(w)).map(([k,w])=>[k,sc(w)]).filter(x=>x[1].t===0).sort((a,b)=>(a[1].pos||0)-(b[1].pos||0)),m=new Map();all.forEach((x,i)=>m.set(x[0],i+1));return m}
+let _brR=null;
+function brNewRank(){const ck=DV+'|'+lang();if(_brR&&_brR.k===ck)return _brR.m;const m=brNewRank0();_brR={k:ck,m};return m}
+function brNewRank0(){const lg=lang()+':',all=Object.entries(D.words).filter(([k,w])=>k.startsWith(lg)&&isCard(w)).map(([k,w])=>[k,sc(w)]).filter(x=>x[1].t===0).sort((a,b)=>(a[1].pos||0)-(b[1].pos||0)),m=new Map();all.forEach((x,i)=>m.set(x[0],i+1));return m}
 // v557: AnkiDroid kart tarayıcısı görünümü: Sıralama Alanı / Vade / Kolaylık / Hatalar
 function browseScreen(v){const list=brCards(),shown=list.slice(0,br.lim),selN=[...br.sel].filter(k=>D.words[k]).length,rank=brNewRank(),lg=lang(),title=(LNAME[lg]||lg)+' Tümü';
  document.body.classList.add('adfull');
@@ -31,7 +35,7 @@ function browseScreen(v){const list=brCards(),shown=list.slice(0,br.lim),selN=[.
  <div class="brd-l">${shown.map(({k,w,s})=>{const sus=!!w.susp,mk=/(^|\s)marked(\s|$)/.test(w.tags||''),bur=w.bury===dayStart(),due=s.t===0?'Yeni #'+(rank.get(k)||'?'):brDate(s.due),ease=s.t===0?'(yeni)':(s.t===1||s.t===3)?'(öğrenme)':Math.round((s.fac||2500)/10)+'%',cls=(sel=>sel?'sel':w.flag?'fl':sus||bur?'sus':mk?'mk':'')(br.sel.has(k));return`<div class="brd-r ${cls}" data-k="${esc(k)}"${w.flag&&!br.sel.has(k)?` style="background:${FLAGS[w.flag][1]}"`:''}><span class="c1">${esc(w.w)}</span><span>${sus||bur?'('+due+')':due}</span><span>${ease}</span><span>${s.lapses||0}</span></div>`}).join('')}</div>
  ${list.length>shown.length?`<button class="brd-more" onclick="br.lim+=200;draw()">Daha fazla göster (${list.length-shown.length})</button>`:''}</div>`;
  const q=$('#bq');if(q){let t;q.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{br.q=q.value;br.lim=100;const p=q.selectionStart;draw();const n=$('#bq');n.focus();n.setSelectionRange(p,p)},300)}}
- v.querySelectorAll('.brd-r').forEach(r=>{const k=r.dataset.k;let tm=null,lp=false;const tog=()=>{br.sel.has(k)?br.sel.delete(k):br.sel.add(k);draw()};
+ v.querySelectorAll('.brd-r').forEach(r=>{const k=r.dataset.k;let tm=null,lp=false;const tog=()=>{br.sel.has(k)?br.sel.delete(k):br.sel.add(k);brSelUi()};
   r.addEventListener('touchstart',()=>{lp=false;clearTimeout(tm);tm=setTimeout(()=>{lp=true;tog()},520)},{passive:true});['touchend','touchmove','touchcancel'].forEach(ev=>r.addEventListener(ev,()=>clearTimeout(tm),{passive:true}));
   r.oncontextmenu=e=>{e.preventDefault()};r.onclick=()=>{if(lp){lp=false;return}if(br.sel.size)tog();else openEditor(k,()=>draw())}})}
 function brMenu(){adMenuSheet([`<button onclick="closeSheet();br.sel=new Set(brCards().slice(0,br.lim).map(x=>x.k));draw()">Hepsini seç</button>`,`<button onclick="closeSheet();br.sel.clear();draw()">Seçimi kaldır</button>`,`<button onclick="closeSheet();br.so=true;draw()">Ara ve sırala</button>`])}
@@ -51,3 +55,5 @@ function bulk(a){const ks=[...br.sel].filter(k=>D.words[k]),m=$('#bm2'),done=msg
  if(a==='del')conf2(`<b>${ks.length} kart silinsin mi?</b> Kelimeler havuzdan çıkar.`,()=>{ks.forEach(k=>delete D.words[k]);br.sel.clear();done(ks.length+' kart silindi')})}
 
 function bulkFlag(i){const ks=[...br.sel].filter(k=>D.words[k]);ks.forEach(k=>D.words[k].flag=i);save();toast(i?ks.length+' karta bayrak':'Bayraklar kaldırıldı');draw()}
+
+function brSelUi(){document.querySelectorAll('.brd-r').forEach(r=>{const s=br.sel.has(r.dataset.k);r.classList.toggle('sel',s);if(s)r.style.background='';});const n=br.sel.size,t=document.querySelector('.brd-t b');if(t)t.textContent=n?n+' seçili':((LNAME[lang()]||lang())+' Tümü');if(!!n!==!!document.querySelector('.bulk'))draw()}

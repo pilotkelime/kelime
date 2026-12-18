@@ -3485,7 +3485,8 @@ body:has(#lxType[open]){overflow:hidden}
 .rtop-anki .rlvl{margin-left:8px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;align-self:center;color:#fff;background:#6b7280}.rtop-anki .rlv1{background:#e5484d}.rtop-anki .rlv2{background:#e08a1e}.rtop-anki .rlv3{background:#2fa56b}.rtop-anki .rlv4{background:#3578e5}.rtop-anki .rlv5{background:#6b4fd1}
 
 /* v557 AnkiDroid kart tarayıcısı + ayarlar listesi */
-.brd{background:var(--card,#fff);color:#212121;min-height:100vh}
+.brd{background:#fff;color:#212121;min-height:100vh}.brd-l{content-visibility:auto}.brd-r{contain:content}
+body.dark .brd,html[data-theme=dark] .brd{background:#fff}
 .brd-bar{display:flex;align-items:center;gap:2px;height:56px;padding:0 4px;background:var(--ad-bar,#03a9f4);color:#fff;position:sticky;top:0;z-index:5}
 .brd-bar .ad-ib{color:#fff}.brd-t{display:flex;flex-direction:column;margin-left:8px;min-width:0}.brd-t b{font-size:20px;font-weight:500;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brd-t small{font-size:14px;opacity:.9}
 .brd-s{padding:8px 12px;display:grid;gap:8px}.brd-s input,.brd-s select{width:100%;box-sizing:border-box;font-size:16px}
