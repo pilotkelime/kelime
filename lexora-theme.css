@@ -3481,3 +3481,5 @@ body:has(#lxType[open]){overflow:hidden}
 .dtool .lt-dict{margin-inline-start:auto;min-width:44px;justify-content:center;padding:0 9px}
 .dtool:has(.lt-dict) .dts{min-width:0;overflow-wrap:anywhere;white-space:normal}
 #lxType button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+
+.rtop-anki .rlvl{margin-left:10px;font-size:12px;opacity:.7;white-space:nowrap;align-self:center}

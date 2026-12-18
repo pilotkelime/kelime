@@ -757,3 +757,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Çözüm: `lxSaveLazy` (yazma en geç 15 sn'de bir; kapanış/arka plan zaten flush eder), `lxAnsSave` (cevaplanan kartın üçlüsü cards-memo içinde yerinde güncellenir; Biliyorum/bury/askıya alma yapısal değişimdir → yeniden tarama), `newPool` önbelleği (`window.NPV` her save()'de artar), `senseRoll`/kardeş gizleme 68 bin taraması yerine `kök#n` aramasıyla.
 - `D.day` (günlük sayaçlar) artık Drive ile eşitlenmez (sync.js SKIP_REST + uzaktan gelen `day` yok sayılır): başka cihaz eski sayacı geri yazıp yeşil sayacı 200'e döndüremez.
 - Test: tests/answer-speed.cjs. Ölçüm (68k kayıt): cevap ~105 ms + 240 ms donma → ~28 ms, diske yazma cevapla birlikte yok.
+
+## v555 — Tekrar ekranı seviye rozeti
+- Üst çubukta `Sv N · X g` (kelime seviyesi · kartın aralığı). Seviye cevaptan sonra `lvFromSc`: aralık ≥21 g → 4, ≥7 g → 3, kısa → 2, öğrenme/yeni → 1. Kaydırma: ↑ Tekrar, ← Zor, → İyi, ↓ Kolay (cevap açıkken).
