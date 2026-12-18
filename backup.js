@@ -86,7 +86,8 @@ function backupScreen(){return`<div class="lx-bak lx-data">
     <small>Tüm diller tek dosyada. Görseller, dersler ve tekrar geçmişi dışarıda kalır. Bu dosya yalnızca kart incelemesi içindir.</small>
     <div id="lxReviewStatus" role="status" aria-live="polite" style="overflow-wrap:anywhere"></div>
     <button type="button" class="lx-btn lx-btn-primary" style="width:100%;min-height:48px" onclick="this.nextElementSibling.click()">Kart onarım dosyasını seç</button>
-    <input hidden type="file" accept=".json,application/json" onchange="if(this.files.length)lxImportRepair(this.files[0]);this.value=''">
+    <input hidden type="file" multiple accept=".json,.txt,application/json,text/plain" onchange="if(this.files.length)lxImportRepair([...this.files]);this.value=''">
+    <small>Gemini G01–G06 için yanıt JSON dosyasını doğrudan seçebilirsin.</small>
     <button type="button" class="lx-btn lx-btn-secondary" onclick="lxImportRepair(null)">Son kart onarımını geri al</button>
     <div id="lxRepairStatus" role="status" aria-live="polite"></div>
   </section>
@@ -203,9 +204,80 @@ async function lxReviewDownload(button){
 
 // Sparse text recovery. Media and scheduling are never patch targets.
 const lxUndoKey='lx-card-repair-undo-v1';
-async function lxParseRepair(file){
+// Only aggregate SHA-256 checksums of the six existing source packs.
+// Never accept a positional ID as proof of identity.
+const lxGChecks=[
+'73fe49a9c0dc46be7b7adbcb336be7ddc6f19797e43465a73b8bc826d8361b51',
+'22d913ef8b39d958db07d0ccb84083eeee533d7f745563dd1c29cb9e22a15c74',
+'b15baa2521b059cd8876dc99e7e402b0288bd0f264f90cdeabdaa3344332c5e9',
+'dd5c59872b643ec7964f274cc30ea08dc4712ad1d5e9f98f5af6a06fcbb96572',
+'509911d3ef977d37d25dece61fa3418061b2e5bff23b147e8b94388325415388',
+'481e1252411494e8a360347889459e9b55b14e7e8d8be498ac9321056f1d5709'
+];
+async function lxGHash(pairs){
+ const raw=JSON.stringify([...pairs].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0));
+ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
+ return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')
+}
+function lxGSource(w){return lxReviewText(w?.ex).split(' / ')[0]}
+async function lxGeminiRows(data,input,source){
+ const answers=new Map(),refs=new Map(),pairs=[];
+ const fail=()=>{throw Error('Gemini yanıtında geçersiz veya tekrarlanan kimlik, satır ya da çeviri var. Hiçbir kart değişmedi.')};
+ if(!input.length||input.length>2200)fail();
+ for(const row of input){
+  if(!Array.isArray(row)||row.length!==2)fail();
+  const [id,t]=row;
+  if(typeof id!=='string'||!/^E\d{5}-1$/.test(id)||answers.has(id))fail();
+  if(t!==null&&(typeof t!=='string'||!t.trim()||t.length>2000||/[<>\x00-\x1f]|\s\/\s/.test(t)))fail();
+  answers.set(id,t?.trim())
+ }
+ const keys=Object.keys(data.words);
+ if(source){
+  if(source.size>4*1024*1024)fail();
+  for(const line of (await source.text()).split(/\r?\n/)){
+   if(line.trim().startsWith('["E'))pairs.push(JSON.parse(line))
+  }
+ }else{
+  for(const id of answers.keys()){
+   const key=keys[Number(id.slice(1,6))-1],w=data.words[key];
+   const src=lxGSource(w);
+   refs.set(id,{key,src,rev:w?lxRevision(w):null});
+   pairs.push([id,src])
+  }
+ }
+ const pack=pairs.length===2200?lxGChecks.indexOf(await lxGHash(pairs)):-1;
+ if(pack<0)throw Error(source?'Kaynak dosya doğrulanamadı. Hiçbir kart değişmedi.':'Paket eksik veya kart sırası ya da örnekler değişmiş. Gemini JSON ile ona gönderdiğin orijinal G01–G06 TXT dosyasını birlikte seç. Hiçbir kart değişmedi.');
+ if(source){
+  const byText=new Map(),original=new Map(pairs);
+  for(const key of keys){
+   if(!key.startsWith('en:'))continue;
+   const w=data.words[key];if(w.of||w.sn)continue;
+   const s=lxGSource(w);if(s)byText.set(s,byText.has(s)?null:key)
+  }
+  for(const id of answers.keys()){
+   if(!original.has(id))throw Error('JSON ile TXT farklı paketlere ait.');
+   const src=original.get(id),key=byText.get(src);
+   if(key)refs.set(id,{key,src,rev:lxRevision(data.words[key])})
+  }
+ }
+ const rows=[],used=new Set();
+ for(const [id,tr] of answers){
+  const ref=refs.get(id);if(!ref||!tr||/^(?:null|x|-)$/i.test(tr))continue;
+  const {key,src,rev}=ref,w=data.words[key];
+  if(!key?.startsWith('en:')||!w||w.of||w.sn||used.has(key)||!src||lxGSource(w)!==src||lxRevision(w)!==rev||String(w.extr||'').trim()||tr===src)continue;
+  used.add(key);
+  rows.push({key,word:lxReviewText(w.w),rev,tx:[[src,tr]]})
+ }
+ rows.gemini='G0'+(pack+1);rows.total=answers.size;
+ return rows
+}
+async function lxParseRepair(file,source){
+
  if(file.size>24*1024*1024)throw Error('Onarım dosyası çok büyük.');
- const {format,rows,sha256}=JSON.parse(await file.text());
+ const payload=JSON.parse((await file.text()).replace(/^\uFEFF/,''));
+ if(Array.isArray(payload))return lxGeminiRows(D,payload,source);
+ if(source)throw Error('Lexora onarımı için yalnızca JSON dosyasını seç.');
+ const {format,rows,sha256}=payload;
  const fail=()=>{throw Error('Geçerli bir Lexora onarım dosyası seç. Kart dışa aktarımı bu alana yüklenemez.')};
  if(format!=='lexora-repair-1'||!Array.isArray(rows)||!rows.length||rows.length>100000)fail();
  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(rows)));
@@ -350,13 +422,16 @@ async function lxImportRepair(file){
  if(lxRepairBusy||!out)return;
  lxRepairBusy=true;out.textContent='Kontrol ediliyor…';
  try{
-  const parsed=file?await lxParseRepair(file):null;
+  const files=Array.isArray(file)?file:file?[file]:[];
+  const source=files.find(f=>/\.txt$/i.test(f.name)),answer=files.find(f=>f!==source);
+  if(file&&(!answer||files.length!==(source?2:1)))throw Error('Tek bir JSON seç. Gerekirse yanında bir kaynak TXT seçebilirsin.');
+  const parsed=file?await lxParseRepair(answer,source):null;
   await window.lxRepairGuard(async()=>{
    const rows=parsed||await restoreRecoveryGet(lxUndoKey);
-   if(!rows?.length)throw Error('Geri alınacak onarım yok.');
+   if(!rows?.length)throw Error(rows?.gemini?'Bu pakette uygulanabilir yeni çeviri yok.':'Geri alınacak onarım yok.');
    if(noSave||saving||window.lexoraRestoreStale?.())throw Error('Şu anda kayıt yapılamıyor. Biraz sonra tekrar dene.');
    const plan=lxRepairPlan(D,rows,!file),n=plan.length;
-   const summary=n+' kart uygun. '+(rows.length-n)+' kayıt değişmiş, bulunamadı veya zaten tamamlandı.';
+   const summary=(rows.gemini?'Gemini '+rows.gemini+' · '+rows.total+' / 2200 satır. ':'')+n+' kart uygun. '+((rows.total??rows.length)-n)+' kayıt değişmiş, bulunamadı veya zaten tamamlandı.';
    out.textContent=summary;
    if(!n||!out.isConnected)return;
    const tx=new Map(rows.filter(r=>r.tx).map(r=>[r.key,r.tx[0][1]]));
@@ -376,7 +451,7 @@ async function lxImportRepair(file){
    });
     D.words=words
    }finally{modal.remove();saving=false;save()}
-   out.textContent=n+(file?' kart onarıldı. ':' kart geri alındı. ')+(rows.length-n)+' atlandı. Kart formatı kontrolünde Yeniden tara düğmesine dokun.'
+   out.textContent=n+(file?' kart onarıldı. ':' kart geri alındı. ')+((rows.total??rows.length)-n)+' atlandı. Kart formatı kontrolünde Yeniden tara düğmesine dokun.'
   })
  }catch(e){out.textContent='İşlem tamamlanamadı. '+e.message}
  finally{lxRepairBusy=false}

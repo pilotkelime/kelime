@@ -3,6 +3,7 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
+- v538: Direct Gemini G01–G06 in the existing repair picker. Verify aggregate source hashes before matching. Optional original TXT for partial results. Regression tests in tests/gemini-direct.cjs.
 - v537: Exact-source translation-only repair rows in backup.js via the existing Data Center file picker. Existing examples, images and translations are preserved. Node regression tests added.
 - v536: Separate image-only APKG flow (anki.js, index.html, drive-picker.js). Does not install models or sync schedules. Manual first-example recovery uses local card data only. Mobile verification pending.
 - v531: ai.js and lemma.js share an independent missing Turkish meaning audit for learning and known headwords. Repair only empty glosses. No storage migration. Node fixtures passed, device check pending.
