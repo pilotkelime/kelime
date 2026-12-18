@@ -17,7 +17,7 @@ await p.click('.ad-ib[aria-label=Diğer]');await p.waitForTimeout(200);
 const mn=await p.evaluate(()=>[...document.querySelectorAll('.ad-menu > button')].map(e=>e.textContent.trim()));console.log(JSON.stringify(mn));assert.deepEqual(mn.slice(0,7),['Kartı Cevapla geri al','Kontrol et','Yedekle','Yedekten geri yükle','Not türlerini yönet','İçe Aktar','Dışa Aktar']);
 await p.evaluate(()=>closeSheet());
 // ayarlar: renk + başlık + boyut
-await p.evaluate(()=>adSettings());await p.waitForTimeout(200);
+await p.evaluate(()=>adLook());await p.waitForTimeout(200);
 await p.click('.ad-sw button:nth-child(3)');await p.waitForTimeout(200);
 await p.evaluate(()=>{const i=document.querySelector('.ad-set input[oninput*=title]');i.value='Kelime Atölyesi';i.dispatchEvent(new Event('input'))});
 await p.evaluate(()=>{const i=document.querySelector('.ad-set input[type=range]');i.value=30;i.dispatchEvent(new Event('input'))});

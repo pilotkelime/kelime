@@ -3483,3 +3483,21 @@ body:has(#lxType[open]){overflow:hidden}
 #lxType button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 
 .rtop-anki .rlvl{margin-left:8px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;align-self:center;color:#fff;background:#6b7280}.rtop-anki .rlv1{background:#e5484d}.rtop-anki .rlv2{background:#e08a1e}.rtop-anki .rlv3{background:#2fa56b}.rtop-anki .rlv4{background:#3578e5}.rtop-anki .rlv5{background:#6b4fd1}
+
+/* v557 AnkiDroid kart tarayıcısı + ayarlar listesi */
+.brd{background:var(--card,#fff);color:#212121;min-height:100vh}
+.brd-bar{display:flex;align-items:center;gap:2px;height:56px;padding:0 4px;background:var(--ad-bar,#03a9f4);color:#fff;position:sticky;top:0;z-index:5}
+.brd-bar .ad-ib{color:#fff}.brd-t{display:flex;flex-direction:column;margin-left:8px;min-width:0}.brd-t b{font-size:20px;font-weight:500;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brd-t small{font-size:14px;opacity:.9}
+.brd-s{padding:8px 12px;display:grid;gap:8px}.brd-s input,.brd-s select{width:100%;box-sizing:border-box;font-size:16px}
+.brd-h,.brd-r{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.1fr) minmax(0,1fr) 54px;gap:6px;align-items:center;padding:0 12px}
+.brd-h{height:44px;font-size:14px;font-weight:700;color:#555;border-bottom:1px solid #ddd;background:#fafafa}
+.brd-r{min-height:48px;font-size:16px;border-bottom:1px solid #eee;user-select:none;-webkit-user-select:none}
+.brd-r span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.brd-r .c1{font-size:17px}
+.brd-r.sel{background:#d9d27a}.brd-r.sus{background:#fff59d}.brd-r.mk{background:#d1c4e9}
+.brd-more{display:block;margin:12px auto}
+.adset{position:fixed;inset:0;z-index:40;background:#fff;color:#212121;overflow:auto}
+.adset .ad-bar{display:flex;align-items:center;height:56px;padding:0 4px;background:var(--ad-bar,#03a9f4);color:#fff}.adset .ad-bar .ad-ib{color:#fff}.adset .ad-title b{font-size:20px;font-weight:500;margin-left:8px}
+.adset-q{padding:10px 14px}.adset-q input{width:100%;box-sizing:border-box;font-size:17px;padding:10px 12px;border:0;border-bottom:2px solid var(--ad-bar,#03a9f4);background:#f4f4f4}
+.adset-r{display:flex;align-items:center;gap:20px;width:100%;min-height:72px;padding:8px 18px;border:0;background:none;color:inherit;text-align:left}
+.adset-i{display:grid;place-items:center;width:40px;height:40px;color:var(--ad-bar,#03a9f4)}.adset-i .ad-i{width:26px;height:26px}
+.adset-t{display:flex;flex-direction:column;gap:2px;min-width:0}.adset-t b{font-size:17px;font-weight:500}.adset-t small{font-size:14px;color:#666;line-height:1.3}
