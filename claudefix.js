@@ -58,12 +58,15 @@ function lxClaudeCheck(x){
  if(!S.length||S.length>4)return 'Anlam sayısı 1–4 olmalı';
  if(S.some(s=>!lxCPlain(s.tr)||!lxCPlain(s.sentence)||!lxCPlain(s.sentence_tr)||!lxCPlain(s.en)))return 'Anlamda boş alan var';
  const oldN=w.tr?Math.max(1,senseList(w.tr).length):0,from=S.map(s=>+s.from||0);
- const used=from.filter(f=>f>0);
+ const drop=Array.isArray(c.drop)?c.drop.map(Number):[];
+ if(drop.some(d=>!(d>=1&&d<=oldN))||drop.some(d=>from.includes(d)))return 'Kaldırılacak anlam hatalı';
+ const used=from.filter(f=>f>0).concat(drop);
  if(used.some(f=>f>oldN)||new Set(used).size!==used.length)return 'Anlam eşleşmesi hatalı';
  for(let i=1;i<=oldN;i++)if(!used.includes(i))return 'Eski '+i+'. anlam düşürülmüş';
  // Resimler anlam sırasıyla eşlenir; anlamdan fazla resmi olan karta dokunulmaz (fazla resim kaybolmasın)
  const imgs=lxPhotoOld(w).filter(x=>x!==LX_BLANK);
  if(imgs.length>Math.max(1,oldN))return 'Anlamdan fazla resim var';
+ if(drop.length&&drop.length>=oldN&&!S.some(s=>+s.from>0))return 'Bütün eski anlamlar kaldırılamaz';
  if(!oldN&&imgs.length&&+S[0].from!==0)return 'Anlam eşleşmesi hatalı';
  return ''
 }
@@ -73,10 +76,12 @@ function lxClaudeApply(k,card){
  const kids={};for(let i=1;i<=6;i++){const c=D.words[k+'#'+i];if(c&&c.of===k)kids[i-1]=c}
  const S=card.senses.map(s=>({...s,from:(+s.from||0)-1}));
  const snap={sl:w0.sl,alt:w0.alt,gs:w0.gs,gsh:w0.gsh,rd:w0.rd,oldImgsLen:oldImgs.length};
- aiApply(k,{...card,senses:S.map(({from,...s})=>s)});
+ const {drop:_d,...cardText}=card;
+ aiApply(k,{...cardText,senses:S.map(({from,...s})=>s)});
  const w=D.words[k];
  if(card.cefr)w.cefr=String(card.cefr);if(card.category)w.category=lxCPlain(card.category);
- w.sck=1;w.sgk=1;delete w.posq;delete w.sckCtx;delete w.misq;delete w.prep;
+ w.sck=1;w.sgk=1;w.cfx=Date.now();// Claude ile düzeltildi: tam deste aktarımı bu kartın metnini/resmini değiştiremez
+delete w.posq;delete w.sckCtx;delete w.misq;delete w.prep;
  const N=S.length,names=[],rd=new Set(),gs=new Set(),gsh={},sl={},alt={};
  const ex=i=>lxPhotoNorm(lxCPlain(S[i].sentence));
  S.forEach((s,i)=>{
@@ -107,7 +112,7 @@ function lxClaudeApply(k,card){
  // Anlam kartları anlamıyla birlikte taşınır (zamanlama sc nesnenin içinde)
  const had=Object.keys(kids).length;
  if(had){
-  for(const i of Object.keys(kids))delete D.words[k+'#'+(+i+1)];
+  for(const i of Object.keys(kids))delete D.words[k+'#'+(+i+1)];// kaldırılan anlamın kartı geri gelmez
   S.forEach((s,i)=>{const c=s.from>=0?kids[s.from]:null;if(!c)return;const im=out[i]&&out[i]!==LX_BLANK?out[i]:'';
    D.words[k+'#'+(i+1)]={...c,sn:i+1,tr:lxCPlain(s.tr),en:lxCPlain(s.en),ex:lxCPlain(s.sentence),extr:lxCPlain(s.sentence_tr),img:im,imgs:im?[im]:[]}})
  }
@@ -178,3 +183,31 @@ function lxClaudeSection(){
  <button class="dch" style="min-height:44px" onclick="lxClaudeUndo()">Son Claude düzeltmesini geri al</button>
  <div id="lxClaudeStatus" role="status"></div></section>`
 }
+
+// v552: Tam deste aktarımı (apkg1) düzeltilmiş kartları bozamaz; Gemini resim paketleri yalnız resim yoluna gider.
+const LX_TEXT=['w','tr','en','ex','extr','aiSenses','hint','pos','cefr','category','ar','alt','note','imgs','img','imgAt','gs','gsh','rd','sl','cfx','sck','sgk'];
+async function lxIsImagePack(f){
+ try{const z=await JSZip.loadAsync(f),col=z.file('collection.anki21b')||z.file('collection.anki21')||z.file('collection.anki2');if(!col)return false;
+  const SQL=await initSqlJs(),raw=await col.async('uint8array');let db=new SQL.Database(z.file('collection.anki21b')?await unz(raw):raw);
+  try{if(z.file('collection.anki21b'))db=v18Fix(SQL,db);const t=(db.exec("select tags from notes limit 400")[0]?.values||[]).map(x=>x[0]).join(' ');
+   let decks='';try{decks=db.exec('select decks from col')[0]?.values[0][0]||''}catch(e){}
+   return /lxslot_|Resim::Guncel|Resim::Paket|kaynak::gemini/i.test(t)||/Gemini/i.test(decks)}finally{db.close()}
+ }catch(e){return false}
+}
+function lxGuardApkg(){if(typeof window.apkg1!=='function'||window.apkg1._lx)return;
+ const orig=window.apkg1;
+ window.apkg1=async function(f,mu){
+  if(await lxIsImagePack(f)){toast('🖼 Bu bir Gemini resim paketi: yalnızca resimler alınıyor, kelime ve cümlelere dokunulmuyor.');lxSlotImport([f],typeof lang==='function'?lang():'en');return {add:0,upd:0,same:0,stored:0,l:typeof lang==='function'?lang():'en'}}
+  const snap={};for(const [k,w] of Object.entries(D.words))if(w&&w.cfx)snap[k]=JSON.parse(JSON.stringify(w));
+  const r=await orig.apply(this,arguments);
+  let kept=0;
+  for(const [k,old] of Object.entries(snap)){const cur=D.words[k];if(!cur){D.words[k]=old;kept++;continue}
+   let ch=false;for(const f of LX_TEXT)if(JSON.stringify(cur[f])!==JSON.stringify(old[f])){ch=true;if(old[f]===undefined)delete cur[f];else cur[f]=old[f]}
+   if(ch)kept++}
+  if(kept){DV++;save();toast('🛡 Claude ile düzeltilmiş '+kept+' kartın metni ve resmi korundu.')}
+  return r
+ };
+ window.apkg1._lx=1
+}
+// apkg1 index.html'de bu dosyadan SONRA tanımlanır: sayfa yüklenince ve her ihtimale karşı ilk kullanımdan önce kurulur
+lxGuardApkg();document.addEventListener('DOMContentLoaded',lxGuardApkg);window.addEventListener('load',lxGuardApkg);

@@ -22,7 +22,9 @@ const r=await p.evaluate(async()=>{
   'en:old':{w:'old',l:'en',s:1,lv:1,tr:'eski / yaşlı',ex:'x'},
   'en:pic':{w:'pic',l:'en',s:1,lv:1,tr:'',imgs:['a.png'],img:'a.png'},
   'en:two':{w:'two',l:'en',s:1,lv:1,tr:'iki',ex:'two',imgs:['a.png','b.png'],img:'a.png'},
-  'en:gone':{w:'gone',l:'en',s:3,tr:'gitmiş',ex:'g'}
+  'en:gone':{w:'gone',l:'en',s:3,tr:'gitmiş',ex:'g'},
+  'de:war':{w:'war',l:'de',s:1,lv:1,tr:'idi / savaş',ex:'Das Essen war lecker.',aiSenses:[{ex:'Das Essen war lecker.'},{ex:'Der Krieg dauerte viele Jahre.'}]},
+  'de:war#1':{w:'war',l:'de',s:1,of:'de:war',sn:1,tr:'idi',sc:{due:5}},'de:war#2':{w:'war',l:'de',s:1,of:'de:war',sn:2,tr:'savaş',sc:{due:6}}
  };
  lxSlotWatch('en');lxSlotWatch('de');
  const rev=k=>lxRevision(D.words[k]);
@@ -39,7 +41,8 @@ const r=await p.evaluate(async()=>{
   {key:'en:old',rev:rev('en:old'),card:{senses:[S('eski','old','a b c','d e f',1)]}},
   {key:'en:pic',rev:rev('en:pic'),card:{senses:[S('resim','picture','He took a nice <b>pic</b> 📷.','Güzel bir resim çekti.',0)]}},
   {key:'en:two',rev:rev('en:two'),card:{senses:[S('iki','two','I have <b>two</b> cats 🐈.','İki kedim var.',1)]}},
-  {key:'en:gone',rev:rev('en:gone'),card:{senses:[S('gitmiş','gone','He is <b>gone</b> 🚶.','Gitti.',1)]}}
+  {key:'en:gone',rev:rev('en:gone'),card:{senses:[S('gitmiş','gone','He is <b>gone</b> 🚶.','Gitti.',1)]}},
+  {key:'de:war',rev:rev('de:war'),card:{cefr:'A1',hint:'x',senses:[S('idi, -dı','was','Das Essen gestern Abend <b>war</b> 🍝 wirklich sehr lecker.','Dün akşamki yemek gerçekten çok lezzetliydi.',1)],drop:[2]}}
  ]};
  const file=new File([JSON.stringify(fix)],'fix.json');
  lxClaudeImport([file]);await new Promise(r=>setTimeout(r,800));
@@ -59,12 +62,34 @@ const r=await p.evaluate(async()=>{
  const keep=D.words;D.words={x:{...ent,deck:'G',note:{mid:n.mid,f}}};const blob=(await buildApkg('G',false,true,()=>{})).blob;D.words=keep;
  const sc=await lxSlotRead(blob,'de'),plan=lxSlotPlan(sc.notes,'de');out.plan=[plan.ok.length,plan.rv.map(x=>x.why)];out.dbg={l:sc.l,notes:sc.notes.map(n=>({key:n.key,w:n.w,imgs:n.imgs,tags:n.tags,ex:n.ex})),outside:plan.outside,noImg:plan.noImg};
  await lxSlotCommit(plan.ok,sc.read);out.arAfter={imgs:D.words['de:arbeiten'].imgs.map(x=>x.slice(0,12)),rd:D.words['de:arbeiten'].rd};
+ out.war=[D.words['de:war'].tr,!!D.words['de:war#1'],!!D.words['de:war#2'],D.words['de:war#1']&&D.words['de:war#1'].sc.due,!!D.words['de:war'].cfx];
+ // tam deste aktarımı düzeltilmiş kartı bozamaz
+ if(!document.getElementById('l')){const sel=document.createElement('select');sel.id='l';sel.innerHTML='<option value="en">en</option><option value="de">de</option>';document.body.append(sel)}
+ document.getElementById('l').value='en';
+ const mk2=async(entries)=>{const keep=D.words;D.words=Object.fromEntries(entries);try{return (await buildApkg('Z',false,true,()=>{})).blob}finally{D.words=keep}};
+ const bank=D.words['en:bank'];const hostile={...bank,deck:'Z',tr:'BOZUK',imgs:['g.png'],img:'g.png',note:{...bank.note,f:bank.note.f.map((x,i)=>i===3?'BOZUK':i===1?'<img src="g.png">':x)},tags:'eski'};const imgsBefore=JSON.stringify(D.words['en:bank'].imgs);
+ delete hostile.cfx;
+ const T=[];const ot=window.toast;window.toast=m=>{T.push(String(m));ot&&ot(m)};
+ window.__busy='';const _bb=window.busyBox;window.busyBox=(a,b)=>{const m=_bb(a,b);const o=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(m),'textContent');return new Proxy(m,{set(t,k,v){if(k==='textContent')window.__busy+=' | '+v;t[k]=v;return true},get(t,k){const v=t[k];return typeof v==='function'?v.bind(t):v}})};
+ D.words['en:bank'].amod=1;// deste kartı yerelden daha yeni görünsün: aktarım ezmeye çalışacak
+ out.imp=await apkg1(new File([await mk2([['en:bank',hostile]])],'normal.apkg'));out.toasts=T.slice();out.busy=window.__busy.slice(-400);out.imgsKept=JSON.stringify(D.words['en:bank'].imgs)===imgsBefore;await new Promise(r=>setTimeout(r,300));
+ document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+ out.protect=[D.words['en:bank'].tr,D.words['en:bank'].note.f[3].replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim()];
+ // Gemini paketi tam aktarıma verilirse yalnız resim yoluna gider
+ const gem={...hostile,tags:'Resim::Guncel lxslot_1_abcdef'};
+ const gf=new File([await mk2([['en:bank',gem]])],'gemini.apkg');out.det=await lxIsImagePack(gf);out.wrapped=!!window.apkg1._lx;
+ await apkg1(gf);await new Promise(r=>setTimeout(r,1500));out.dlgs=document.querySelectorAll('dialog').length;
+ out.gemDialog=(document.querySelector('dialog[open]')||{}).textContent?.slice(0,60)||'';document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+ out.gemSafe=D.words['en:bank'].tr;
  // geri al
  await lxClaudeUndo();out.undo={bank:D.words['en:bank'].tr,kid1:D.words['en:bank#1'].tr,kid1due:D.words['en:bank#1'].sc.due,ar:D.words['de:arbeiten'].tr};
  out.row=Object.keys(lxClaudeRow('en:bank',D.words['en:bank'])).join(',');
  return out});
 console.log(JSON.stringify(r,null,1));
-assert.ok(/3 kart düzeltilecek/.test(r.summary)&&/4 atlanacak/.test(r.summary),'özet');
+assert.ok(/4 kart düzeltilecek/.test(r.summary)&&/4 atlanacak/.test(r.summary),'özet');
+assert.deepStrictEqual(r.war,['idi, -dı',true,false,5,true],'yanlış anlam kaldırıldı, doğru anlamın kartı kaldı');
+assert.strictEqual(r.protect[0],'banka / kıyı, nehir kenarı / bankaya yatırmak','tam aktarım düzeltilmiş kartı bozamadı');assert.ok(!/BOZUK/.test(r.protect[1]));assert.ok(r.toasts.some(t=>/korundu/.test(t)),'koruma gerçekten devreye girdi');assert.ok(r.imgsKept,'resimler korundu');
+assert.ok(/Gemini resimleri/.test(r.gemDialog),'Gemini paketi resim yoluna gitti');assert.ok(!/BOZUK/.test(r.gemSafe));
 assert.ok(/fazla resim/.test(r.summary)&&/bilinen kelime değil/.test(r.summary),'yeni atlama sebepleri');
 assert.deepStrictEqual(r.pic,['resim',['a.png'],[0]],'anlamsız kartın resmi korunur, yeniden çizime');
 assert.deepStrictEqual(r.two,[['a.png','b.png']]);assert.strictEqual(r.gone,'g');
