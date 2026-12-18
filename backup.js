@@ -88,6 +88,7 @@ function backupScreen(){return`<div class="lx-bak lx-data">
     <input hidden type="file" multiple accept=".json,.txt,application/json,text/plain" onchange="if(this.files.length)lxImportRepair([...this.files]);this.value=''" oncancel="lxRepairNotice('Dosya seçilmedi. Kartlar değişmedi.')">
     <div id="lxRepairStatus" role="status" aria-live="polite" style="white-space:pre-line;line-height:1.45"></div>
     <div id="lxRepairLast" style="padding:12px;border:1px solid var(--line);border-radius:14px;white-space:pre-line;line-height:1.45;font-size:14px">Son kayıt kontrol ediliyor…</div>
+    <button type="button" class="lx-btn lx-btn-secondary" style="min-height:48px" onclick="lxImportRepair(lxLinkedRepair)">Bağlı kartları düzelt</button>
     <button type="button" class="lx-btn lx-btn-secondary" style="min-height:44px" onclick="lxImportRepair(null)">Son kart onarımını geri al</button>
     ${(setTimeout(lxRepairHistory,0),'')}
   </section>
@@ -410,19 +411,48 @@ function lxRepairDelta(w,r,models){
  }
  return delta
 }
+// Built locally, never accepted as a file or applied without preview.
+const lxLinkedRepair=Symbol('linked');
+function lxLinkedRows(data){
+ const rows=[],split=x=>String(x||'').split(' / ').map(s=>s.trim());
+ const plain=x=>String(x||'').replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
+ for(const key of Object.keys(data.words)){
+  const w=data.words[key];
+  if(w?.sn!==1||!w.of||key!==w.of+'#1'||!key.startsWith('en:')||w.aiSenses?.length||!w.note?.f||!w.extr||split(w.extr).length!==1)continue;
+  const p=data.words[w.of];
+  if(!p||p.of||p.sn||p.w!==w.w||w.ex!==p.ex||!p.aiSenses?.length)continue;
+  const tr=split(p.tr),n=tr.length,en=split(p.en),own=split(w.tr);
+  if(n<2||en.length!==n||own.length!==n||own[0]!==tr[0]||w.en!==en[0]||!en[0]||!tr[0])continue;
+  const pair=lxJoinedExamples(p,n)?.[0];
+  if(!pair)continue;
+  const names=data.models?.[w.note.mid]?.flds,fi=names?.indexOf('Cümle'),ti=names?.indexOf('Türkçe');
+  if(!(fi>=0&&ti>=0)||names.length!==w.note.f.length)continue;
+  const f=w.note.f.slice(),raw=f[fi],gloss=f[ti];
+  if(/<(?:img|audio|video|svg|object|iframe)\b|\[sound:|url\(/i.test(raw+gloss))continue;
+  if(plain(raw).replace(/\s*🇹🇷\s*/g,' ')!==plain(w.ex+' '+w.extr))continue;
+  const meanings=String(gloss).split(/<b[^>]*>\s*\d+[.)]\s*<\/b>/gi);
+  if(meanings.length!==n+1||plain(meanings[0])||own.some((v,i)=>plain(meanings[i+1])!==plain(v)))continue;
+  f[ti]=esc(own[0]);
+  f[fi]=lxRepairBold(pair.ex,[w.w])+' <span '+TOG+'>🇹🇷</span><span style="display:none">'+lxRepairBold(pair.extr,own[0].split(','))+'</span>';
+  rows.push({key,word:lxReviewText(w.w),rev:lxRevision(w),parent:w.of,parentRev:lxRevision(p),
+   [lxLinkedRepair]:{...pair,tr:own[0],note:{...w.note,f}}})
+ }
+ return rows
+}
 function lxRepairPlan(data,rows,undo){
  const plan=[];
  for(const r of rows){
   const w=data.words[r.key];
-  if(!w||w.of||![1,2].includes(w.s)||lxReviewText(w.w)!==r.word||lxRevision(w)!==r.rev)continue;
-  const changes=undo?r.old:lxRepairDelta(w,r,data.models);
+  const linked=undo?r.linked===true:!!r[lxLinkedRepair];
+  if(!w||(w.of&&!linked)||![1,2].includes(w.s)||lxReviewText(w.w)!==r.word||lxRevision(w)!==r.rev)continue;
+  const changes=undo?r.old:r[lxLinkedRepair]||lxRepairDelta(w,r,data.models);
   if(!Object.keys(changes).length)continue;
   const next={...w,...changes,amod:Date.now()};
   for(const k of Object.keys(changes))if(changes[k]===undefined)delete next[k];
   const rev=lxRevision(next);
   if(rev===r.rev)continue;
   const old=Object.fromEntries(Object.keys(changes).map(k=>[k,w[k]]));
-  plan.push({key:r.key,next,back:{key:r.key,word:r.word,rev,old}})
+  plan.push({key:r.key,next,back:{key:r.key,word:r.word,rev,old,linked}})
  }
  return plan
 }
@@ -498,30 +528,33 @@ function lxRepairDialog(name){
 async function lxImportRepair(file){
  if(lxRepairBusy)return;
  lxRepairBusy=true;
- const files=Array.isArray(file)?file:file?[file]:[];
+ const linked=file===lxLinkedRepair;
+ const files=linked?[]:Array.isArray(file)?file:file?[file]:[];
  const source=files.find(f=>/\.txt$/i.test(f.name)),answer=files.find(f=>f!==source);
- const name=file?files.map(f=>f.name).join(' + '):'Son onarımı geri al';
+ const name=linked?'Bağlı kart düzeltmesi':file?files.map(f=>f.name).join(' + '):'Son onarımı geri al';
  let ui,committed=false;
  const paint=()=>new Promise(resolve=>setTimeout(resolve,40));
  try{
   ui=lxRepairDialog(name);
-  ui.show(file?'Dosya seçildi':'Geri alma','1/3 · '+(file?'Dosya okunuyor…':'Son kayıt okunuyor…'),true);
+  if(linked)ui.show(name,'1/3 · Ana kartlar bulunuyor…',true);
+  else ui.show(file?'Dosya seçildi':'Geri alma','1/3 · '+(file?'Dosya okunuyor…':'Son kayıt okunuyor…'),true);
   await paint();
-  if(file&&(!answer||files.length!==(source?2:1)))throw Error('Gemini’den indirdiğin tek bir JSON seç. TXT tek başına çeviri içermez.');
-  const parsed=file?await lxParseRepair(answer,source):null;
+  if(file&&!linked&&(!answer||files.length!==(source?2:1)))throw Error('Gemini’den indirdiğin tek bir JSON seç. TXT tek başına çeviri içermez.');
+  const parsed=file&&!linked?await lxParseRepair(answer,source):null;
   ui.show('Kartlar kontrol ediliyor','2/3 · Eşleşmeler ve mevcut çeviriler kontrol ediliyor…',true);
   await paint();
   await window.lxRepairGuard(async()=>{
-   const rows=parsed||await restoreRecoveryGet(lxUndoKey);
+   const rows=linked?lxLinkedRows(D):parsed||await restoreRecoveryGet(lxUndoKey);
+   if(linked&&!rows.length){ui.show('Değişiklik yok','Bu düzeltmeye uygun bağlı kart bulunamadı.');return}
    if(!rows?.length&&!rows?.gemini){ui.show('Geri alınacak onarım yok','Hiçbir kart değişmedi.');return}
    const plan=lxRepairPlan(D,rows,!file),n=plan.length;
-   const summary=lxRepairSummary(rows,n);
+   const summary=linked?'İlk anlama ait örnek, çeviri ve Türkçe anlam ayrılır. Ana kartlar ve görseller korunur.':lxRepairSummary(rows,n);
    if(!n){
     ui.show(rows.same===rows.total&&rows.total?'Tüm çeviriler zaten kayıtlı':'Değişiklik yok',summary+'\nHiçbir karta yazılmadı.');
     return
    }
    const tx=new Map(rows.filter(r=>r.tx).map(r=>[r.key,r.tx[0][1]]));
-   const preview=plan.slice(0,3).map(p=>p.next.w+' → '+(tx.get(p.key)||p.next.tr||p.next.en||'').slice(0,85)).join('\n');
+   const preview=plan.slice(0,3).map(p=>p.next.w+' → '+((linked?p.next.ex+' → '+p.next.extr:'')||tx.get(p.key)||p.next.tr||p.next.en||'').slice(0,85)).join('\n');
    ui.show('Onay bekliyor',summary+'\n'+lxCount(n)+' kart değişecek. Henüz kaydedilmedi.\n\n'+preview+'\n\n'+(file?'Yalnızca son onarımı geri alabilirsin.':'Sadece değişmemiş kartlar geri alınır.'));
    if(!await ui.ask(lxCount(n)+(file?' karta uygula':' kartı geri al'),'Vazgeç')){
     ui.show('İptal edildi','Hiçbir kart değişmedi.');return
@@ -529,6 +562,7 @@ async function lxImportRepair(file){
    ui.show('Kaydediliyor','3/3 · '+lxCount(n)+' kart kaydediliyor. Uygulamayı açık tut.',true);
    await paint();
    if(noSave||saving||window.lexoraRestoreStale?.())throw Error('Şu anda kayıt yapılamıyor. Biraz sonra tekrar dene.');
+   if(linked&&rows.some(r=>!D.words[r.parent]||lxRevision(D.words[r.parent])!==r.parentRev))throw Error('Ana kart değişti. Tekrar dene.');
    const revs=new Map(rows.map(r=>[r.key,r.rev]));
    if(plan.some(p=>!D.words[p.key]||lxRevision(D.words[p.key])!==revs.get(p.key)))throw Error('Önizleme sırasında kartlar değişti. Dosyayı yeniden seç.');
    const words={...D.words};
@@ -546,7 +580,7 @@ async function lxImportRepair(file){
      s.put({at:Date.now(),message},lxReceiptKey);
      s.put({...D,words},'D')
     });
-    committed=true;D.words=words
+    committed=true;D.words=words;if(typeof DV!=='undefined')DV++
    }finally{saving=false;save()}
    ui.show('Tamamlandı',message.slice(name.length+1));
    lxRepairHistory()
