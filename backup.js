@@ -282,7 +282,61 @@ async function lxGeminiRows(data,input,source){
  rows.gemini='G0'+(pack+1);rows.total=answers.size;
  return rows
 }
-async function lxParseRepair(file,source){
+// Match the original word, gloss and example. Earlier translation and synonym
+// imports can legitimately change the revision without changing this context.
+async function lxReadTags(rows,data,fail,progress){
+ const seen=new Set(),out=[];
+ const pos=/^(Noun|Verb|Adjective|Adverb|Phrase|Phrasal verb|Idiom|Pronoun|Preposition|Conjunction|Interjection|Determiner|Article|Numeral|Auxiliary|Modal verb|Abbreviation|Proper noun)$/;
+ for(const r of rows){
+  if(!Array.isArray(r)||r.length!==5)fail();
+  if(progress&&seen.size%250===0)await progress(seen.size,rows.length);
+  const [key,word,tr,ex,fill]=r;
+  if(!r.slice(0,4).every(v=>typeof v==='string'&&v.length<=2000)||!word.trim()||!tr.trim()||!/^(en|de):.+/.test(key)||seen.has(key))fail();
+  seen.add(key);
+  if(!fill||typeof fill!=='object'||Array.isArray(fill)||!Object.keys(fill).length)fail();
+  for(const [k,v] of Object.entries(fill)){
+   if(k==='freq'&&[1,2,3].includes(v))continue;
+   if(typeof v!=='string'||!v.trim()||v.length>240||/[<>\x00-\x1f]/.test(v))fail();
+   if(k==='cefr'&&/^[ABC][12]$/.test(v))continue;
+   if(k==='pos'&&v.split(' / ').every(p=>pos.test(p)))continue;
+   if(k==='hint'&&!/^(null|x|none|-)$/i.test(v.trim()))continue;
+   fail()
+  }
+  const w=data.words[key];
+  if(!w||w.of||w.sn||lxReviewText(w.w)!==word||lxReviewText(w.tr)!==tr||lxReviewText(w.ex)!==ex)continue;
+  out.push({key,word,rev:lxRevision(w),fill})
+ }
+ out.tagsOnly=true;out.total=rows.length;
+ return out
+}
+function lxTagDelta(w,v,models){
+ const delta={},fields=models?.[w.note?.mid]?.flds,idx=fields?.indexOf('Etiketler')??-1;
+ if(w.note&&(!Array.isArray(w.note.f)||w.note.f.length!==fields?.length))return delta;
+ const raw=String(w.note?.f[idx]||''),cut=raw.search(/<div\b[^>]*class=["']hint["']/i);
+ let head=cut<0?raw:raw.slice(0,cut),tail=cut<0?'':raw.slice(cut);
+ const label=lxText(head),type=label.replace(/⭐/g,'').split('·')[0].trim();
+ const absent=t=>!t||/^[ABC][12]$/i.test(t);
+ if(v.freq&&!/Siklik::/i.test(w.tags||'')&&!label.includes('⭐')){
+  delta.tags=[w.tags,['','Siklik::1_Nadir','Siklik::2_Orta','Siklik::3_Cok_sik'][v.freq]].filter(Boolean).join(' ');
+  head='⭐'.repeat(v.freq)+' '+head
+ }
+ if(v.pos&&!lxText(w.pos).replace(/⭐/g,'').trim()&&absent(type)){
+  delta.pos=v.pos;
+  const stars=head.match(/^[\s⭐]*/)[0],rest=head.slice(stars.length);
+  head=stars+esc(v.pos)+(rest&&!/^\s*·/.test(rest)?' · ':'')+rest
+ }
+ if(v.cefr&&!lxText(w.cefr)&&!(/\b[ABC][12]\b/i.test(label))){
+  delta.cefr=v.cefr;head+=' · '+v.cefr
+ }
+ if(v.hint&&!lxText(w.hint)&&!tail&&!raw.includes('💡')){
+  delta.hint=v.hint.trim();tail=hintHtml(esc(delta.hint))
+ }
+ if(idx>=0&&head+tail!==raw){
+  const f=w.note.f.slice();f[idx]=head+tail;delta.note={...w.note,f}
+ }
+ return delta
+}
+async function lxParseRepair(file,source,progress){
 
  if(file.size>24*1024*1024)throw Error('Onarım dosyası çok büyük.');
  const payload=JSON.parse((await file.text()).replace(/^\uFEFF/,''));
@@ -290,9 +344,10 @@ async function lxParseRepair(file,source){
  if(source)throw Error('Lexora onarımı için yalnızca JSON dosyasını seç.');
  const {format,rows,sha256}=payload;
  const fail=()=>{throw Error('Geçerli bir Lexora onarım dosyası seç. Kart dışa aktarımı bu alana yüklenemez.')};
- if(format!=='lexora-repair-1'||!Array.isArray(rows)||!rows.length||rows.length>100000)fail();
+ if(!['lexora-repair-1','lexora-tags-1'].includes(format)||!Array.isArray(rows)||!rows.length||rows.length>100000)fail();
  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(rows)));
  if(Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')!==sha256)fail();
+ if(format==='lexora-tags-1')return lxReadTags(rows,D,fail,progress);
  const seen=new Set(),text=x=>typeof x==='string'&&x.length<=2000&&!/[<>\x00-\x08]/.test(x);
  for(const r of rows){
   if(!r||!text(r.key)||!/^([a-z]{2}):.+/.test(r.key)||seen.has(r.key)||!Number.isInteger(r.rev)||!text(r.word))fail();
@@ -374,6 +429,7 @@ function lxTranslationDelta(w,r,models){
  return delta
 }
 function lxRepairDelta(w,r,models){
+ if(r.fill)return lxTagDelta(w,r.fill,models);
  if(r.tx)return lxTranslationDelta(w,r,models);
  const delta={},fields=models?.[w.note?.mid]?.flds,raw=w.note?.f;
  const split=s=>String(s||'').split(/\s+\/\s+|\n/);
@@ -490,11 +546,11 @@ async function lxRepairHistory(){
 }
 function lxRepairSummary(rows,n){
  const total=rows.total??rows.length;
- const parts=[rows.gemini?'Gemini '+rows.gemini+' · '+lxCount(total)+' / 2.200 satır':lxCount(total)+' kayıt'];
+ const parts=[rows.tagsOnly?'Eksik etiketler · '+lxCount(total)+' kayıt':rows.gemini?'Gemini '+rows.gemini+' · '+lxCount(total)+' / 2.200 satır':lxCount(total)+' kayıt'];
  if(rows.same)parts.push(lxCount(rows.same)+' çeviri zaten aynı.');
  if(rows.filled)parts.push(lxCount(rows.filled)+' farklı mevcut çeviri korundu.');
  const skipped=total-n-(rows.same||0)-(rows.filled||0);
- if(skipped)parts.push(lxCount(skipped)+' kayıt boş, değişmiş veya eşleşmedi.');
+ if(skipped)parts.push(lxCount(skipped)+(rows.tagsOnly?' kart zaten dolu, değişmiş veya eşleşmedi.':' kayıt boş, değişmiş veya eşleşmedi.'));
  return parts.join('\n')
 }
 function lxRepairDialog(name){
@@ -540,20 +596,34 @@ async function lxImportRepair(file){
   else ui.show(file?'Dosya seçildi':'Geri alma','1/3 · '+(file?'Dosya okunuyor…':'Son kayıt okunuyor…'),true);
   await paint();
   if(file&&!linked&&(!answer||files.length!==(source?2:1)))throw Error('Gemini’den indirdiğin tek bir JSON seç. TXT tek başına çeviri içermez.');
-  const parsed=file&&!linked?await lxParseRepair(answer,source):null;
+  const parsed=file&&!linked?await lxParseRepair(answer,source,async(i,n)=>{
+   ui.show('Etiketler okunuyor','1/3 · '+lxCount(i)+' / '+lxCount(n),true);
+   await new Promise(done=>setTimeout(done,0))
+  }):null;
   ui.show('Kartlar kontrol ediliyor','2/3 · Eşleşmeler ve mevcut çeviriler kontrol ediliyor…',true);
   await paint();
   await window.lxRepairGuard(async()=>{
    const rows=linked?lxLinkedRows(D):parsed||await restoreRecoveryGet(lxUndoKey);
    if(linked&&!rows.length){ui.show('Değişiklik yok','Bu düzeltmeye uygun bağlı kart bulunamadı.');return}
-   if(!rows?.length&&!rows?.gemini){ui.show('Geri alınacak onarım yok','Hiçbir kart değişmedi.');return}
-   const plan=lxRepairPlan(D,rows,!file),n=plan.length;
+   if(!rows?.length&&!rows?.gemini&&!rows?.tagsOnly){ui.show('Geri alınacak onarım yok','Hiçbir kart değişmedi.');return}
+   const plan=[];
+   for(let i=0;i<rows.length;i+=250){
+    if(rows.length>3000){
+     ui.show('Kartlar kontrol ediliyor','2/3 · '+lxCount(i)+' / '+lxCount(rows.length),true);
+     await new Promise(done=>setTimeout(done,0))
+    }
+    plan.push(...lxRepairPlan(D,rows.slice(i,i+250),!file))
+   }
+   const n=plan.length;
    const summary=linked?'İlk anlama ait örnek, çeviri ve Türkçe anlam ayrılır. Ana kartlar ve görseller korunur.':lxRepairSummary(rows,n);
    if(!n){
     ui.show(rows.same===rows.total&&rows.total?'Tüm çeviriler zaten kayıtlı':'Değişiklik yok',summary+'\nHiçbir karta yazılmadı.');
     return
    }
-   const tx=new Map(rows.filter(r=>r.tx).map(r=>[r.key,r.tx[0][1]]));
+   const tx=rows.tagsOnly?new Map(plan.slice(0,3).map(p=>{
+    const keys=Object.keys(p.back.old),w=p.next;
+    return [p.key,[keys.includes('pos')&&w.pos,keys.includes('cefr')&&w.cefr,keys.includes('tags')&&'⭐'.repeat(Number(w.tags.match(/Siklik::([123])/)[1])),keys.includes('hint')&&w.hint].filter(Boolean).join(' · ')]
+   })):new Map(rows.filter(r=>r.tx).map(r=>[r.key,r.tx[0][1]]));
    const preview=plan.slice(0,3).map(p=>p.next.w+' → '+((linked?p.next.ex+' → '+p.next.extr:'')||tx.get(p.key)||p.next.tr||p.next.en||'').slice(0,85)).join('\n');
    ui.show('Onay bekliyor',summary+'\n'+lxCount(n)+' kart değişecek. Henüz kaydedilmedi.\n\n'+preview+'\n\n'+(file?'Yalnızca son onarımı geri alabilirsin.':'Sadece değişmemiş kartlar geri alınır.'));
    if(!await ui.ask(lxCount(n)+(file?' karta uygula':' kartı geri al'),'Vazgeç')){
