@@ -221,7 +221,7 @@ ${empty('Cümle altındaki kelime listesi')}
 <h4 class="lx-sgroup">Metinden sese</h4><div class="lx-setcard">
 ${empty('Dokunulan kelimeyi otomatik seslendir','Telaffuz sırasında ders sesini duraklat')}
 <div class="lx-pref-body"><label>Metin okuma hızı<select onchange="D.rspd=+this.value;save()">${[0.5,0.6,0.7,0.75,0.8,0.9,1,1.1,1.25,1.5].map(n=>`<option value="${n}" ${(D.rspd||1)===n?'selected':''}>${n}×</option>`).join('')}</select></label>
-<label>Ses · ${langs[lang()]||lang()}<select id="lxCourseVoice" onchange="rdVoiceSet(lang(),this.value,false)"></select></label></div></div>
+<label>Ses · ${langs[lang()]||lang()}<select id="lxCourseVoice" onchange="rdVoiceSet(window.lang(),this.value,false)"></select></label></div></div>
 <h4 class="lx-sgroup">Sözlük</h4><div class="lx-setcard">
 ${toggle('Sayfa geçişinde mavi kelimeleri bilinen yap','rdAutoKnown',D.rdAutoKnown!==false,'Kapalıyken yeni kelimeler mavi kalır.')}
 ${empty('Ders sonunda yeni kelimeleri gözden geçir','Yeni kelimeleri otomatik kaydet','Bağlama göre yeni anlam ekle','Anlamları birlikte göster','Otomatik dil bilgisi etiketleri')}
