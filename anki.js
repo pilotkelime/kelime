@@ -112,7 +112,7 @@ function counts(deck){const now=Date.now(),c=conf(),t=today(),eod=dayStart(now)+
  return{n:Math.min(newPool(cs).length,newQuota(deck)),l:cs.filter(x=>(x[2].t===1||x[2].t===3)&&x[2].due<eod).length,r:Math.max(0,Math.min(cs.filter(x=>x[2].t===2&&revDue(x,deck,eod)).length,c.rev.perDay-revDone(deck)))}}
 
 // v470: anlam başına kart — çok anlamlı kelime (AI hazırlığı: tr/en ' / ' ile ayrı, aiSenses[i].ex, imgs[i]) anlam kartlarına bölünür
-function senseNum(w){const n=senseList(w.tr).length;return n}
+const _snC=new Map();function senseNum(w){const t=w.tr;if(typeof t!=='string')return senseList(t).length;let n=_snC.get(t);if(n===undefined){n=senseList(t).length;if(_snC.size>200000)_snC.clear();_snC.set(t,n)}return n}
 // A joined example stored in slot one must not become one child's sentence.
 function lxJoinedExamples(w,n){
  const parts=v=>String(v||'').split(' / ').map(x=>x.trim());
@@ -246,7 +246,7 @@ function revLegacy(){const v=$('#v');document.body.classList.remove('reviewing',
 function saveConf(){const c=conf(),num=(id,d)=>{const x=+$('#'+id).value;return x>0?x:d},steps=id=>$('#'+id).value.split(/[\s,]+/).map(Number).filter(x=>x>0);
  c.new.perDay=num('c1',20);c.rev.perDay=num('c2',200);c.new.delays=steps('c3');c.new.ints=[num('c4',1),num('c5',4),0];c.lapse.delays=steps('c6');c.new.initialFactor=num('c7',250)*10;c.fsrs=$('#c8').checked;c.newMinLv=+($('#c13')||{value:2}).value||2;_nq=null;c.autoSound=$('#c10').checked;c.senseCards=!!($('#c14')&&$('#c14').checked);c.senseSentBack=!!($('#c15')&&$('#c15').checked);c.buryRel=!!($('#c16')&&$('#c16').checked);c.imgPos=($('#c17')||{value:'both'}).value;c.ttsFront=$('#c11').checked;c.ttsBack=$('#c12').checked;c.dr=Math.min(.97,Math.max(.7,num('c9',90)/100));save();revScreen()}
 function revOne(key){if(!D.words[key])return false;rv={deck:'@L:'+key.split(':')[0],ans:false,undo:null,only:key};document.body.classList.add('reviewing');revShow();return true}
-function startRev(d){senseSync();rv={deck:decodeURIComponent(d),ans:false,undo:null};try{['en','de','ru'].forEach(l=>{if(typeof fqReady==='function'&&!fqReady(l))fqLoad(l).then(()=>{if(rv&&!rv.ans)_rk.clear()})})}catch(e){}document.body.classList.add('reviewing');revShow()}
+function startRev(d){senseSyncLazy();rv={deck:decodeURIComponent(d),ans:false,undo:null};try{['en','de','ru'].forEach(l=>{if(typeof fqReady==='function'&&!fqReady(l))fqLoad(l).then(()=>{if(rv&&!rv.ans)_rk.clear()})})}catch(e){}document.body.classList.add('reviewing');revShow()}
 function revShow(){const v=$('#v'),k=counts(rv.deck),cur=rv.only?[rv.only,D.words[rv.only],sc(D.words[rv.only])]:(rv.ans&&rv.cc&&rv.cc===rv.k&&D.words[rv.k]&&D.words[rv.k].s==1?[rv.k,D.words[rv.k],sc(D.words[rv.k])]:nextCard(rv.deck));
  const ct=cur?cur[2].t:-1,ul=c=>cur&&((c==='cn'&&ct===0)||(c==='cl'&&(ct===1||ct===3))||(c==='cr'&&ct===2))?' cur':'';
  const top=`<div class="rtop rtop-anki"><button class="rback" title="Geri" aria-label="Geri" onclick="${rv.only?"go('lib')":'revScreen()'}">${lxIcon('back','solo')}</button><span class="rcounts"><b class="cn${ul('cn')}">${k.n}</b><b class="cl${ul('cl')}">${k.l}</b><b class="cr${ul('cr')}">${k.r}</b></span>${lxCoinChip()}${cur?(lv=>`<span class="rlvl rlv${lv}" title="Kelime seviyesi · aralık"><span class="rlb">${[1,2,3,4,5].map(i=>`<i class="${i<=lv?'on':''}"></i>`).join('')}</span><b>Sv ${lv}</b></span>`)(cur[1].lv||lvFromSc(cur[2])):''}<span class="rsp"></span>${rv.undo?'<button title="Geri al" aria-label="Geri al" onclick="revUndo()">'+lxIcon('undo','solo')+'</button>':''}${cur?'<button title="Ayarlar" aria-label="Ayarlar" onclick="revGear()">'+lxIcon('gear','solo')+'</button><button title="Seçenekler" aria-label="Seçenekler" onclick="revMenu()">'+lxIcon('more','solo')+'</button>':''}</div>`;
@@ -270,7 +270,7 @@ function snap(){if(typeof rv!=='undefined'&&rv)rv.redo=null;const k=rv.k;rv.undo
 
 // v554: cevap hızı — her cevapta 54 MB'lık depoyu yazmak ve 68 bin kartı yeniden taramak telefonu donduruyordu.
 // Yazma en geç 15 sn'de bir toplanır (kapanırken/arka plana geçerken zaten yazılır); kart listeleri cevaplanan kart için yerinde güncellenir.
-function lxSaveLazy(){DV++;if(typeof lemmaIdx!=='undefined')lemmaIdx=null;if(!saveT)saveT=setTimeout(flushSoon,15000)}
+function lxSaveLazy(){DV++;if(typeof lemmaIdx!=='undefined')lemmaIdx=null;if(!saveT)saveT=setTimeout(flushSoon,40000)}
 function lxAnsSave(keys,structural,wasNew){if(wasNew||structural)window.NPV=(window.NPV||0)+1;
  const keep=[];if(!structural){for(const k in memoC){const m=memoC[k];if(k.startsWith('cards|')&&m.v===DV)keep.push(m)}
   for(const k of keys){const w=D.words[k];if(w&&(w.s!=1||w.susp||w.bury))structural=true}}
