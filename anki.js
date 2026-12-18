@@ -319,3 +319,249 @@ function v18Meta(db){const models={},decks={};const nt=(db.exec('select id,name,
  for(const[ntid,ord,name]of(db.exec('select ntid,ord,name from fields order by ntid,ord')[0]||{values:[]}).values)if(models[ntid])models[ntid].flds[ord]={name};
  for(const[ntid,ord,name,cfg]of(db.exec('select ntid,ord,name,config from templates order by ntid,ord')[0]||{values:[]}).values)if(models[ntid]){const c=pbRead(cfg);models[ntid].tmpls[ord]={name,qfmt:pbStr((c[1]||[])[0]),afmt:pbStr((c[2]||[])[0])}}
  for(const[id,name]of(db.exec('select id,name from decks')[0]||{values:[]}).values)decks[id]={name:String(name).split('\x1f').join('::'),conf:1};return{models,decks}}
+
+// A read-only APKG scan. Do not call ankiMeta here: it installs models and settings.
+function lxPhotoParts(raw){
+ const t=document.createElement('template');t.innerHTML=raw||'';
+ const root=t.content;
+ const imgs=[...root.querySelectorAll('img')].map(e=>e.getAttribute('src')||'');
+ const tr=[...root.querySelectorAll('.strz,.xtr,span[style*="display:none"],span[style*="display: none"]')].map(e=>e.textContent.trim().replace(/^\((.*)\)$/,'$1'));
+ root.querySelectorAll('script,style,.strz,.xtr,span[onclick],span[style*="display:none"],span[style*="display: none"]').forEach(e=>e.remove());
+ const lines=txt(root).split('\n').map(s=>s.replace(/^\s*\d+[.)]\s*/,'').replace(/🇹🇷/gu,'').trim()).filter(Boolean);
+ return {lines,imgs,tr}
+}
+function lxPhotoSource(fields,names,l){
+ const read=name=>fields[names.indexOf(name)]||'';
+ const word=lxPhotoParts(read('Kelime')).lines[0]||'';
+ const w=l==='de'?word.replace(/^(der|die|das)\s+/i,'').split(',')[0]:word;
+ const cs=lxPhotoParts(read('Cümle'));
+ return {key:wkey(l,w),w,imgs:lxPhotoParts(read('Resim')).imgs,means:lxPhotoParts(read('Türkçe')).lines,ex:cs.lines,tr:cs.tr}
+}
+const lxPhotoNorm=s=>String(s||'').normalize('NFC').replace(/<[^>]+>/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const lxPhotoEqual=(a,b)=>a.length===b.length&&a.every((s,i)=>lxPhotoNorm(s)&&lxPhotoNorm(s)===lxPhotoNorm(b[i]));
+const lxPhotoOld=w=>w.imgs?.length?w.imgs:w.img?[w.img]:[];
+function lxPhotoCompare(w,r,models){
+ const fields=models?.[w.note?.mid]?.flds||[],i=fields.indexOf('Resim'),j=fields.indexOf('Cümle');
+ const old=lxPhotoOld(w),means=senseList(w.tr),cs=w.note?lxPhotoParts(w.note.f?.[j]).lines:senseList(w.ex);
+ const fail=why=>({why,old,cs,i,j});
+ if(w.note&&(i<0||j<0||!Array.isArray(w.note.f)||fields.length!==w.note.f.length))return fail('Kart şablonu farklı');
+ if(w.note){
+  const raw=w.note.f[i]||'',refs=lxPhotoParts(raw).imgs;
+  if(JSON.stringify(refs)!==JSON.stringify(old)||/\[sound:|<(audio|video)\b/i.test(raw))return fail('Resim alanı farklı');
+  if(!lxPhotoEqual(lxPhotoParts(w.note.f[fields.indexOf('Türkçe')]).lines,means))return fail('Kart ve sözlük anlamları farklı')
+ }
+ if(!lxPhotoEqual(means,r.means)||means.some(s=>/^(x|anlam yok)$/i.test(s.trim()))||means.length!==r.imgs.length||!means.length||new Set(r.imgs).size!==r.imgs.length||old.length>r.imgs.length)return fail('Anlam sırası veya resim sayısı farklı');
+ if(new Set(r.ex.map(lxPhotoNorm)).size!==r.ex.length)return fail('Örnek sırası belirsiz');
+ if(!lxPhotoEqual(cs,r.ex)||cs.length!==means.length||r.ex.some(s=>/^(x|anlam yok)$/i.test(s)||/\s\/\s/.test(s)))return fail('Cümle eksik veya farklı');
+ const ex=senseList(w.ex);
+ if(ex.length&&!lxPhotoEqual(ex,cs.slice(0,ex.length))||w.aiSenses?.some((s,a)=>s?.ex&&lxPhotoNorm(s.ex)!==lxPhotoNorm(cs[a])))return fail('Kayıtlı örnekler farklı');
+ return fail('')
+}
+async function lxPhotoRead(f,l,progress){
+ const z=await JSZip.loadAsync(f),modern=!!z.file('collection.anki21b'),col=z.file('collection.anki21b')||z.file('collection.anki21')||z.file('collection.anki2');
+ if(!col)throw Error('Anki koleksiyonu bulunamadı.');
+ const SQL=await initSqlJs(),raw=await col.async('uint8array');
+ let db=new SQL.Database(modern?await unz(raw):raw),models,rows;
+ try{
+  if(modern)db=v18Fix(SQL,db);
+  const defs=db.exec('select models from col')[0]?.values[0][0];
+  models=defs&&defs!=='{}'?JSON.parse(defs):v18Meta(db).models;
+  rows=db.exec('select id,mid,flds from notes')[0]?.values||[]
+ }finally{db.close()}
+ const files=new Map();
+ for(const [i,name] of Object.entries(await apkgMedia(z)))if(/^\d+$/.test(i)&&z.file(i))files.set(name,files.has(name)?null:i);
+ const seen=new Map(),items=[];let skipped=0;
+ for(let a=0;a<rows.length;a++){
+  if(a%100===0){progress.textContent=a+' / '+rows.length;await new Promise(ok=>setTimeout(ok,0))}
+  const [,mid,raw]=rows[a],names=models[mid]?.flds?.map(x=>x?.name)||[];
+  const r=lxPhotoSource(raw.split('\x1f'),names,l),w=D.words[r.key];
+  if(!r.w||!w||w.of||w.sn||!r.imgs.length||nk(w.w)!==nk(r.w)){skipped++;continue}
+  const item={...r,...lxPhotoCompare(w,r,D.models),rev:lxRevision(w)};
+  if(r.w.normalize('NFC').toLowerCase()!==w.w.normalize('NFC').toLowerCase())item.why='Kart başlığı farklı';
+  if(r.imgs.some(n=>!files.get(n)||!(/\.(png|webp|gif|jpe?g)$/i.test(n))))item.why='Medya eksik veya desteklenmiyor';
+  if(seen.has(r.key))item.why=seen.get(r.key).why='Aynı kelime birden fazla notta';
+  seen.set(r.key,item);items.push(item)
+ }
+ return {items,skipped,async read(name){
+  if(!files.get(name))throw Error('Resim dosyası bulunamadı.');
+  const data=await apkgFile(z,files.get(name),modern);
+  const blob=new Blob([data],{type:MIME[name.split('.').pop().toLowerCase()]});
+  const bitmap=await createImageBitmap(blob);bitmap.close();
+  return blob
+ }}
+}
+async function lxPhotoHash(blob){
+ const hash=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());
+ return Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('')
+}
+function lxPhotoPatch(w,names,idx){
+ const next={...w,img:names[0],imgs:names,imgAt:Date.now()};
+ if(w.note){
+  const f=w.note.f.slice(),raw=f[idx]||'';let n=0;
+  const replaced=raw.replace(/(<img\b[^>]*?\s+src\s*=\s*)(?:"[^"]*"|'[^']*'|[^\s>]+)/gi,(_,prefix)=>prefix+'"'+names[n++]+'"');
+  if(n!==lxPhotoOld(w).length)throw Error('Resim alanı okunamadı.');
+  f[idx]=replaced+names.slice(n).map(k=>'<img src="'+k+'">').join('');
+  if(JSON.stringify(lxPhotoParts(f[idx]).imgs)!==JSON.stringify(names))throw Error('Resim sırası doğrulanamadı.');
+  next.note={...w.note,f}
+ }
+ return next
+}
+async function lxPhotoCommit(scan,items,progress){
+ const changes=new Map(),children=new Map(),pending=new Map();
+ for(const [k,w] of Object.entries(D.words))if(w.of&&w.sn){
+  if(!children.has(w.of))children.set(w.of,[]);
+  children.get(w.of).push([k,w])
+ }
+ let count=0,unchanged=0,skipped=0;
+ for(const r of items){
+  const w=D.words[r.key];
+  if(r.why||!w||lxRevision(w)!==r.rev||lxPhotoCompare(w,r,D.models).why){skipped++;continue}
+  const kids=children.get(r.key)||[];
+  if(kids.some(([,x])=>x.note||!r.means[x.sn-1]||lxPhotoNorm(x.tr)!==lxPhotoNorm(r.means[x.sn-1])||x.ex&&lxPhotoNorm(x.ex)!==lxPhotoNorm(r.ex[x.sn-1])||lxPhotoOld(x).length>1||x.img&&x.img!==r.old[x.sn-1])){skipped++;continue}
+  const names=[],digests=new Set(),staged=new Map();
+  try{
+   for(const [i,n] of r.imgs.entries()){
+    const b=await scan.read(n),h=await lxPhotoHash(b),old=r.old[i]&&await getImg(r.old[i]);
+    if(digests.has(h))throw Error('Tekrarlanan resim');digests.add(h);
+    if(old&&await lxPhotoHash(old)===h){names.push(r.old[i]);continue}
+    const name='lxpic_'+h+'.'+n.split('.').pop().toLowerCase();
+    const existing=await getImg(name);
+    if(existing&&await lxPhotoHash(existing)!==h)throw Error('Resim adı çakıştı.');
+    if(!existing)staged.set(name,b);
+    names.push(name)
+   }
+   if(new Set(names).size!==names.length)throw Error('Tekrarlanan resim');
+   if(JSON.stringify(names)===JSON.stringify(r.old)){unchanged++;continue}
+   changes.set(r.key,[w,lxPhotoPatch(w,names,r.i),r.rev]);
+   for(const [name,b] of staged)pending.set(name,b);
+   for(const [k,x] of kids)changes.set(k,[x,lxPhotoPatch(x,[names[x.sn-1]],-1),lxRevision(x)]);
+   count++
+  }catch(e){skipped++;continue}
+  if(pending.size>=20){await putImgs([...pending]);pending.clear()}
+  progress.textContent=count+' kart hazırlandı'
+ }
+ if(pending.size)await putImgs([...pending]);
+ if(count){
+  if(noSave||saving||window.lexoraRestoreStale?.())throw Error('Kayıt meşgul. Tekrar dene.');
+  const words={...D.words};
+  for(const [k,[old,next,rev]] of changes){
+   if(words[k]!==old||lxRevision(old)!==rev)throw Error('Kart değişti. Dosyayı tekrar seç.');
+   words[k]={...old,img:next.img,imgs:next.imgs,imgAt:next.imgAt,...(old.note?{note:next.note}:{})}
+  }
+  clearTimeout(saveT);saving=true;
+  try{await restoreKv(s=>s.put({...D,words},'D'));D.words=words}finally{saving=false;save()}
+ }
+ return count+' kartın resmi güncellendi. '+unchanged+' aynı kaldı. '+skipped+' atlandı.'
+}
+function lxPhotoDialog(title){
+ const d=document.createElement('dialog');
+ d.style.cssText='width:min(94vw,490px);max-height:90dvh;box-sizing:border-box;padding:16px;border:1px solid #81949365;border-radius:20px;background:var(--bg,#fff);color:inherit;overflow-wrap:anywhere';
+ d.innerHTML='<h3 style="margin:0 0 10px">'+esc(title)+'</h3><div role="status"></div><section></section><footer style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px"></footer>';
+ const button=(s,fn,primary=false)=>{
+  const b=document.createElement('button');b.textContent=s;b.type='button';b.className='lx-btn '+(primary?'lx-btn-primary':'lx-btn-secondary');
+  b.style.cssText='min-height:46px;flex:1 1 auto;white-space:normal';b.onclick=fn;d.querySelector('footer').append(b);return b
+ };
+ const out=d.querySelector('div'),body=d.querySelector('section'),urls=[];
+ function clear(){body.replaceChildren();urls.splice(0).forEach(url=>URL.revokeObjectURL(url))}
+ function show(label,text,blobs){
+  const block=document.createElement('div');block.style.cssText='padding:10px 0;border-top:1px solid #82969955';
+  const h=document.createElement('b');h.textContent=label;block.append(h);body.append(block);
+  blobs.forEach((b,i)=>{
+   const img=document.createElement('img');img.alt=(i+1)+'. resim';img.style.cssText='width:30%;max-height:110px;object-fit:contain;border-radius:8px;margin:4px';if(!i)block.append(document.createElement('br'));block.append(img);
+   Promise.resolve(b).then(blob=>{if(blob&&img.isConnected){const u=URL.createObjectURL(blob);urls.push(u);img.src=u}}).catch(()=>{})
+  });
+  const p=document.createElement('div');p.style.whiteSpace='pre-line';p.textContent=text;block.append(p)
+ }
+ function lock(v){d.oncancel=v?e=>e.preventDefault():null;d.querySelectorAll('button').forEach(b=>b.disabled=v)}
+ d.onclose=()=>{clear();d.remove()};document.body.append(d);d.showModal();
+ return {d,button,show,body,out,clear,lock}
+}
+async function lxPhotoImport(file,l){
+ const ui=lxPhotoDialog('Resimleri karşılaştır · '+l.toUpperCase()),{d,button,show,out,clear,lock}=ui;
+ const close=button('Kapat',()=>d.close());
+ try{
+  out.textContent='Deste okunuyor…';const scan=await lxPhotoRead(file,l,out);if(!d.open)return;
+  const safe=scan.items.filter(r=>!r.why),issues=scan.items.filter(r=>r.why);
+  let list=issues.length?issues:safe,pos=0;
+  const render=()=>{
+   clear();out.textContent=safe.length+' eşleşme · '+issues.length+' inceleme · '+scan.skipped+' kapsam dışı';
+   if(!list.length)return;
+   const r=list[pos],w=D.words[r.key],fmt=a=>a.map((x,i)=>(i+1)+'. '+x).join('\n');
+   show((pos+1)+' / '+list.length+' · '+r.w,r.why||'Anlam ve örnek sırası eşleşti.',[]);
+   show('Lexora',[(w?.tr||''),fmt(r.cs)||'Kartta cümle yok',w?.ex&&lxPhotoNorm(w.ex)!==lxPhotoNorm(r.cs.join(' '))?'Kayıtlı örnek · '+w.ex:''].filter(Boolean).join('\n'),r.old.map(n=>getImg(n)));
+   show('APKG',r.means.join(' / ')+'\n'+(fmt(r.ex)||'Örnek yok'),r.imgs.map(n=>scan.read(n)));
+   d.scrollTop=0
+  };
+  if(scan.items.length){
+   button('Önceki',()=>{pos=(pos+list.length-1)%list.length;render()});
+   button('Sonraki',()=>{pos=(pos+1)%list.length;render()});
+   if(safe.length&&issues.length)button('Eşleşenleri göster',e=>{list=list===issues?safe:issues;e.currentTarget.textContent=list===issues?'Eşleşenleri göster':'Farkları göster';pos=0;render()})
+  }
+  if(safe.length)button('Eşleşen resimleri güncelle',async()=>{
+   if(!confirm(safe.length+' kartın eşleşen resimleri işlenecek. Cümleler ve ilerleme korunacak. Devam edilsin mi?'))return;
+   lock(true);clear();out.textContent='Resimler doğrulanıyor…';
+   try{
+    const result=await window.lxRepairGuard(()=>lxPhotoCommit(scan,safe,out));
+    out.textContent=result+' İncelemeye ayrılan '+issues.length+' kart korunuyor.';
+    const status=document.getElementById('lxPhotoStatus');if(status)status.textContent=out.textContent
+   }catch(e){out.textContent='Güncelleme durdu. '+e.message}
+   finally{lock(false);d.querySelector('footer').replaceChildren(close)}
+  },true);
+  render()
+ }catch(e){out.textContent='Dosya okunamadı. '+e.message}
+}
+// Independent manual recovery. No APKG field is ever used as a sentence.
+function lxMissingCaption(w,models){
+ const fields=models?.[w.note?.mid]?.flds,i=fields?.indexOf('Cümle')??-1;
+ if(i<0||!w.note.f?.[i]||!w.ex||w.of||!lxPhotoOld(w).length||!lxPhotoNorm(w.ex)||/\s\/\s|\n/.test(w.ex))return null;
+ const raw=w.note.f[i],marks=[...raw.matchAll(/<b\b[^>]*>\s*\d+[.)]\s*<\/b>/gi)];
+ if(marks.some((m,i)=>Number(m[0].split('>')[1].match(/\d+/)?.[0])!==i+1))return null;
+ if(marks.length&&(!/>\s*1[.)]/.test(marks[0][0])||lxText(raw.slice(0,marks[0].index))))return null;
+ const first=marks.length?raw.slice(marks[0].index+marks[0][0].length,marks[1]?.index):raw;
+ if(!/^(?:\(\s*\)|🇹🇷)?$/.test(lxText(first))||/<(?:img|audio|video)\b|\[sound:/i.test(first))return null;
+ if(w.aiSenses?.[0]?.ex&&lxPhotoNorm(w.aiSenses[0].ex)!==lxPhotoNorm(w.ex))return null;
+ const at=marks.length?marks[0].index+marks[0][0].length:0;
+ return {i,raw,at,end:at+first.length}
+}
+function lxCaptionNext(w,slot,l){
+ const {i,raw,at,end}=slot,f=w.note.f.slice(),ai=(w.aiSenses||[]).slice(),prev=ai[0]||{};
+ const ex=lxRepairBold(lxText(w.ex),[w.w]),tr=esc(lxText(prev.tr||w.extr||''));
+ const line=ex+(!tr?'':l==='de'?'<div class="strz">('+tr+')</div>':' <span '+TOG+'>🇹🇷</span><span style="display:none">'+tr+'</span>');
+ const tail=raw.slice(end),separator=raw.slice(at,end).match(/<\/div>\s*<div\b[^>]*>\s*$/i)?.[0]||'<br>';
+ f[i]=raw.slice(0,at)+' '+line+(tail?separator+tail:at&&/<div\b/i.test(raw.slice(0,at))?'</div>':'');
+ ai[0]={...prev,ex:w.ex,tr:prev.tr||w.extr||''};
+ return {...w,aiSenses:ai,note:{...w.note,f},amod:Date.now()}
+}
+function lxReviewCaptions(l){
+ const {d,button,show,out,clear,lock}=lxPhotoDialog('Eksik ilk cümle · '+l.toUpperCase());
+ const keys=Object.keys(D.words).filter(k=>k.startsWith(l+':')&&[1,2].includes(D.words[k].s)&&lxMissingCaption(D.words[k],D.models));
+ let pos=0,rev;
+ function drawOne(){
+  clear();out.textContent=keys.length?'Kart '+(pos+1)+' / '+keys.length+' · Resmi ve anlamı kontrol et.':'Kayıtlı örneği olan başka boş ilk cümle bulunamadı.';
+  if(!keys.length)return;
+  const w=D.words[keys[pos]];rev=lxRevision(w);
+  show(w.w,w.tr||'',lxPhotoOld(w).slice(0,1).map(n=>getImg(n)));
+  show('Kayıtlı ilk örnek',[w.ex,w.aiSenses?.[0]?.tr||w.extr].filter(Boolean).join('\n'),[]);
+  d.scrollTop=0
+ }
+ const close=button('Kapat',()=>d.close());
+ if(keys.length){
+  button('Atla',()=>{pos=(pos+1)%keys.length;drawOne()});
+  button('İlk cümleyi geri getir',async()=>{
+   if(!confirm('Bu kayıtlı örnek ilk resim ve anlamla uyumlu mu? Sadece bu kartın boş ilk cümlesi doldurulacak.'))return;
+   lock(true);
+   try{
+    await window.lxRepairGuard(async()=>{
+     const k=keys[pos],w=D.words[k],slot=w&&lxMissingCaption(w,D.models);
+     if(!slot||lxRevision(w)!==rev||noSave||saving||window.lexoraRestoreStale?.())throw Error('Kartı yeniden açıp kontrol et.');
+     const words={...D.words,[k]:lxCaptionNext(w,slot,l)};
+     clearTimeout(saveT);saving=true;
+     try{await restoreKv(s=>s.put({...D,words},'D'));D.words=words}finally{saving=false;save()}
+    });
+    keys.splice(pos,1);if(pos>=keys.length)pos=0;drawOne();
+    if(!keys.length)d.querySelector('footer').replaceChildren(close)
+   }catch(e){out.textContent=e.message}finally{lock(false)}
+  },true)
+ }
+ drawOne()
+}
