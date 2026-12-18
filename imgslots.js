@@ -243,7 +243,7 @@ window.lxPhotoImport=lxSlotImport;
 
 // ---------- Kart Onarımı: sözlükteki tek giriş ----------
 // 1 · Eksik bilgiler (kart formatı denetimi) · 2 · Resim kutuları (Gemini .apkg dışa/içe) · 3 · Yeni kelime hazırlığı ve diğer araçlar
-function lxSlotPick(l){const i=document.createElement('input');i.type='file';i.accept='.apkg,.zip';i.onchange=()=>{if(i.files[0])lxSlotImport(i.files[0],l)};i.click()}
+function lxSlotPick(l){const i=document.createElement('input');i.type='file';i.onchange=()=>{if(i.files[0])lxSlotImport(i.files[0],l)};i.click()}
 function lxRepairHub(l){
  const slots=memo('slots'+l,()=>lxSlotCount(l));
  let audit='',bridge='';
