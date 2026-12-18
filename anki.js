@@ -111,11 +111,21 @@ function counts(deck){const now=Date.now(),c=conf(),t=today(),eod=dayStart(now)+
 
 // v470: anlam başına kart — çok anlamlı kelime (AI hazırlığı: tr/en ' / ' ile ayrı, aiSenses[i].ex, imgs[i]) anlam kartlarına bölünür
 function senseNum(w){const n=senseList(w.tr).length;return n}
+// A joined example stored in slot one must not become one child's sentence.
+function lxJoinedExamples(w,n){
+ const parts=v=>String(v||'').split(' / ').map(x=>x.trim());
+ const ex=parts(w.ex),tr=parts(w.extr);
+ if(n<2||ex.length!==n||tr.length!==n||[...ex,...tr].some(x=>!x||/^(?:x|❌|✗|null)$/i.test(x)))return null;
+ const first=w.aiSenses?.[0];
+ if(first&&(first.ex!==w.ex||first.tr!==w.extr))return null;
+ return ex.map((s,i)=>({ex:s,extr:tr[i]}))
+}
 function senseParts(w){const sp=s=>senseList(s).map(x=>x.replace(/^\s*\d+[.)]\s*/,'').trim()).filter(Boolean),tr=sp(w.tr),n=tr.length;if(n<2)return null;const en=sp(w.en),S=w.aiSenses&&w.aiSenses.length===n?w.aiSenses:null;let ss=null;try{const x=typeof sentsOfW==='function'?sentsOfW(w):[];if(x.length&&x.length<=n)ss=x}catch(e){}
  const im=w.imgs||(w.img?[w.img]:[]),per=im.length===n,plain=h=>String(h||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
- return tr.map((t,i)=>({tr:t,en:en.length===n?en[i]:'',ex:S?(S[i].ex||''):ss&&ss[i]?ss[i].s:'',extr:(S&&S[i]&&S[i].tr)||(ss&&ss[i]?plain(ss[i].t):'')||(S&&i===0?plain(w.extr):''),imgs:per?[im[i]]:(im[i]?[im[i]]:[])}))}
+ const joined=lxJoinedExamples(w,n);
+ return tr.map((t,i)=>({tr:t,en:en.length===n?en[i]:'',ex:joined&&(!S||!i||!S[i]?.ex)?joined[i].ex:S?(S[i].ex||''):ss&&ss[i]?ss[i].s:'',extr:joined&&(!S||!i||!S[i]?.ex)?joined[i].extr:(S&&S[i]&&S[i].tr)||(ss&&ss[i]?plain(ss[i].t):'')||(S&&i===0?plain(w.extr):''),imgs:per?[im[i]]:(im[i]?[im[i]]:[])}))}
 // v489: eski anlam kartlarında eksik cümle çevirisini ana kelimeden bir kez doldurur
-function senseBackfill(){if(conf().xtr489)return 0;conf().xtr489=1;let n=0;const done={};for(const[k,w]of Object.entries(D.words)){if(!w.sn||!w.of||w.extr)continue;const p=D.words[w.of];if(!p)continue;const P=done[w.of]||(done[w.of]=senseParts(p)||[]),x=P[w.sn-1];if(x&&x.extr){w.extr=x.extr;n++}if(x&&x.ex&&!w.ex){w.ex=x.ex;n++}}if(n){DV++;save()}return n}
+function senseBackfill(){if(conf().xtr489)return 0;conf().xtr489=1;let n=0;const done={};for(const[k,w]of Object.entries(D.words)){if(!w.sn||!w.of||w.extr)continue;const p=D.words[w.of];if(!p)continue;const P=done[w.of]||(done[w.of]=senseParts(p)||[]),x=P[w.sn-1];if(x&&x.extr&&(!w.ex||w.ex===x.ex)){w.extr=x.extr;n++}if(x&&x.ex&&!w.ex){w.ex=x.ex;n++}}if(n){DV++;save()}return n}
 // v509: eski sürümlerde anlam kartlarına ana kelimenin TÜM resimleri kopyalanmıştı (resim sayısı anlam sayısına eşit değilse). Tek seferlik onarım: çocuk kartın resimleri ana kelimeyle aynıysa yalnız kendi anlamının resmi kalır. Ana kelime ve özel (elle değiştirilmiş) resimler değişmez.
 function senseImgFix(){if(conf().imgfix509)return 0;conf().imgfix509=1;let n=0;const J=a=>JSON.stringify(a||[]);const done={};for(const[k,w]of Object.entries(D.words)){if(!w.sn||!w.of)continue;const p=D.words[w.of];if(!p)continue;const pi=p.imgs||(p.img?[p.img]:[]),ci=w.imgs||(w.img?[w.img]:[]);if(ci.length<2||J(ci)!==J(pi))continue;const P=done[w.of]||(done[w.of]=senseParts(p)||[]),x=P[w.sn-1];if(!x)continue;w.imgs=x.imgs.slice();w.img=x.imgs[0]||'';n++}if(n){DV++}save();return n}
 let _ssDV=-1;function senseSyncLazy(){if(_ssDV===DV)return 0;const n=senseSync();_ssDV=DV;return n}
