@@ -221,7 +221,7 @@
     const enCount = cnt.en;
     const deCount = cnt.de;
     const activeLangCount = l === 'de' ? deCount : enCount;
-    const knownCount = cnt.kn[l + ':'] || 0;
+    const knownCount = typeof knownRoots === 'function' ? knownRoots(l) : (cnt.kn[l + ':'] || 0);
     const level = lxVocabularyLevel(knownCount, l);
 
     return `
