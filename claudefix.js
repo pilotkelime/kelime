@@ -52,6 +52,7 @@ function lxClaudeCheck(x){
  const w=D.words[x&&x.key];
  if(!w)return 'Kelime yok';
  if(w.of)return 'Bağlı kayıt';
+ if(![1,2].includes(+w.s))return 'Öğrenilen ya da bilinen kelime değil';
  if(lxRevision(w)!==x.rev)return 'Dosyadan sonra kart değişmiş';
  const c=x.card||{},S=Array.isArray(c.senses)?c.senses:[];
  if(!S.length||S.length>4)return 'Anlam sayısı 1–4 olmalı';
@@ -60,11 +61,15 @@ function lxClaudeCheck(x){
  const used=from.filter(f=>f>0);
  if(used.some(f=>f>oldN)||new Set(used).size!==used.length)return 'Anlam eşleşmesi hatalı';
  for(let i=1;i<=oldN;i++)if(!used.includes(i))return 'Eski '+i+'. anlam düşürülmüş';
+ // Resimler anlam sırasıyla eşlenir; anlamdan fazla resmi olan karta dokunulmaz (fazla resim kaybolmasın)
+ const imgs=lxPhotoOld(w).filter(x=>x!==LX_BLANK);
+ if(imgs.length>Math.max(1,oldN))return 'Anlamdan fazla resim var';
+ if(!oldN&&imgs.length&&+S[0].from!==0)return 'Anlam eşleşmesi hatalı';
  return ''
 }
 // Tek kelimeyi uygula (D.words üzerinde; çağıran yedekler)
 function lxClaudeApply(k,card){
- const w0=D.words[k],oldInfo=lxSlotInfo(w0),oldImgs=lxPhotoOld(w0).slice();
+ const w0=D.words[k],oldInfo=lxSlotInfo(w0),oldImgs=lxPhotoOld(w0).slice(),oldTr=lxCPlain(w0.tr);// aiApply kaydı yerinde değiştirir: öncesi burada okunur
  const kids={};for(let i=1;i<=6;i++){const c=D.words[k+'#'+i];if(c&&c.of===k)kids[i-1]=c}
  const S=card.senses.map(s=>({...s,from:(+s.from||0)-1}));
  const snap={sl:w0.sl,alt:w0.alt,gs:w0.gs,gsh:w0.gsh,rd:w0.rd,oldImgsLen:oldImgs.length};
@@ -75,7 +80,10 @@ function lxClaudeApply(k,card){
  const N=S.length,names=[],rd=new Set(),gs=new Set(),gsh={},sl={},alt={};
  const ex=i=>lxPhotoNorm(lxCPlain(S[i].sentence));
  S.forEach((s,i)=>{
-  const f=s.from,img=f>=0?(oldImgs[f]&&oldImgs[f]!==LX_BLANK?oldImgs[f]:''):'';
+  // Anlamı hiç olmayan eski kartın resmi 1. anlama kalır (yeniden çizime alınır)
+  const f=s.from,orphan=i===0&&f<0&&!oldTr&&oldImgs[0]&&oldImgs[0]!==LX_BLANK;
+  const img=orphan?oldImgs[0]:f>=0?(oldImgs[f]&&oldImgs[f]!==LX_BLANK?oldImgs[f]:''):'';
+  if(orphan)rd.add(0);
   names[i]=img;
   const changed=f<0||ex(i)!==lxPhotoNorm(oldInfo[f]?.ex||'');
   if(f>=0&&(snap.rd||[]).includes(f))rd.add(i);

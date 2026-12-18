@@ -19,7 +19,10 @@ const r=await p.evaluate(async()=>{
   'en:bank#2':{w:'bank',l:'en',s:1,lv:4,of:'en:bank',sn:2,tr:'banka',sc:{t:2,ivl:30,due:222},img:'b.png',imgs:['b.png']},
   'de:arbeiten':{w:'arbeiten',l:'de',s:1,lv:1,tr:'işe yaramak',en:'to function',ex:'Wir müssen heute lange arbeiten.',tags:'Resim::Guncel',imgs:['a.png'],img:'a.png',aiSenses:[{ex:'Wir müssen heute lange arbeiten.'}],
    note:{mid:'builtin',f:['arbeiten','<img src="a.png">','<div>Wir müssen heute lange <b>arbeiten</b>.</div>','işe yaramak','to function','']}},
-  'en:old':{w:'old',l:'en',s:1,lv:1,tr:'eski / yaşlı',ex:'x'}
+  'en:old':{w:'old',l:'en',s:1,lv:1,tr:'eski / yaşlı',ex:'x'},
+  'en:pic':{w:'pic',l:'en',s:1,lv:1,tr:'',imgs:['a.png'],img:'a.png'},
+  'en:two':{w:'two',l:'en',s:1,lv:1,tr:'iki',ex:'two',imgs:['a.png','b.png'],img:'a.png'},
+  'en:gone':{w:'gone',l:'en',s:3,tr:'gitmiş',ex:'g'}
  };
  lxSlotWatch('en');lxSlotWatch('de');
  const rev=k=>lxRevision(D.words[k]);
@@ -33,7 +36,10 @@ const r=await p.evaluate(async()=>{
    S('çalışmak','to work','Mein Vater <b>arbeitet</b> jeden Tag im Büro am Computer 💼.','Babam her gün ofiste bilgisayarda çalışır.',0),
    S('işe yaramak, çalışır durumda olmak','to function','Die alte Kaffeemaschine <b>arbeitet</b> wieder ohne Probleme ☕.','Eski kahve makinesi yine sorunsuz çalışıyor.',1)]}},
   {key:'en:old',rev:'eski',card:{senses:[S('eski','old','a','b',1),S('yaşlı','old','c','d',2)]}},
-  {key:'en:old',rev:rev('en:old'),card:{senses:[S('eski','old','a b c','d e f',1)]}}
+  {key:'en:old',rev:rev('en:old'),card:{senses:[S('eski','old','a b c','d e f',1)]}},
+  {key:'en:pic',rev:rev('en:pic'),card:{senses:[S('resim','picture','He took a nice <b>pic</b> 📷.','Güzel bir resim çekti.',0)]}},
+  {key:'en:two',rev:rev('en:two'),card:{senses:[S('iki','two','I have <b>two</b> cats 🐈.','İki kedim var.',1)]}},
+  {key:'en:gone',rev:rev('en:gone'),card:{senses:[S('gitmiş','gone','He is <b>gone</b> 🚶.','Gitti.',1)]}}
  ]};
  const file=new File([JSON.stringify(fix)],'fix.json');
  lxClaudeImport([file]);await new Promise(r=>setTimeout(r,800));
@@ -44,7 +50,7 @@ const r=await p.evaluate(async()=>{
  const bk=D.words['en:bank'],ar=D.words['de:arbeiten'];
  out.bank={tr:bk.tr,imgs:bk.imgs,rd:bk.rd,sl:bk.sl,gs:bk.gs,gsh:bk.gsh,resim:lxPhotoParts(bk.note.f[1]).imgs,turkce:bk.note.f[3].replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim(),kid1:[bk&&D.words['en:bank#1'].tr,D.words['en:bank#1'].sc.due,D.words['en:bank#1'].img],kid2:[D.words['en:bank#2'].tr,D.words['en:bank#2'].sc.due,D.words['en:bank#2'].img],kid3:!!D.words['en:bank#3']};
  out.ar={tr:ar.tr,imgs:ar.imgs,rd:ar.rd,lv:ar.lv,sl:ar.sl,head:ar.note.f[0].replace(/<[^>]*>/g,' ').trim(),cefr:ar.cefr,etiket:ar.note.f[5].replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').slice(0,80)};
- out.old=D.words['en:old'].tr;
+ out.old=D.words['en:old'].tr;out.pic=[D.words['en:pic'].tr,D.words['en:pic'].imgs,D.words['en:pic'].rd];out.two=[D.words['en:two'].imgs];out.gone=D.words['en:gone'].ex;
  out.slotsDe=lxSlotList('de').list.map(([k])=>k);out.slotsEn=lxSlotList('en').list.map(([k])=>k);
  out.blank=!!(await getImg('lxslot_bos.png'));
  // Gemini, arbeiten 1. anlamının resmini getirsin
@@ -58,7 +64,10 @@ const r=await p.evaluate(async()=>{
  out.row=Object.keys(lxClaudeRow('en:bank',D.words['en:bank'])).join(',');
  return out});
 console.log(JSON.stringify(r,null,1));
-assert.ok(/2 kart düzeltilecek/.test(r.summary)&&/2 atlanacak/.test(r.summary),'özet');
+assert.ok(/3 kart düzeltilecek/.test(r.summary)&&/4 atlanacak/.test(r.summary),'özet');
+assert.ok(/fazla resim/.test(r.summary)&&/bilinen kelime değil/.test(r.summary),'yeni atlama sebepleri');
+assert.deepStrictEqual(r.pic,['resim',['a.png'],[0]],'anlamsız kartın resmi korunur, yeniden çizime');
+assert.deepStrictEqual(r.two,[['a.png','b.png']]);assert.strictEqual(r.gone,'g');
 assert.ok(/değişmiş/.test(r.summary)&&/düşürülmüş/.test(r.summary),'atlama sebepleri');
 assert.strictEqual(r.bank.tr,'banka / kıyı, nehir kenarı / bankaya yatırmak');
 assert.deepStrictEqual(r.bank.imgs,['b.png','k.png'],'resimler anlamıyla taşındı');
