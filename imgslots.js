@@ -243,7 +243,7 @@ async function lxSlotImport(file,l){
    clear();out.textContent=summary();
    if(!plan.rv.length){show('İnceleme yok','Tüm resimler anlamlarıyla eşleşti.',[]);return}
    pos=Math.min(pos,plan.rv.length-1);const it=plan.rv[pos],v=slotView(it);
-   show((pos+1)+' / '+plan.rv.length+' · '+it.w,'⚠️ '+it.why,[]);
+   show((pos+1)+' / '+plan.rv.length+' · '+it.w,'⚠️ '+it.why+'\nBu resim yerleştirilmeyecek. Kutu boşsa bir sonraki Gemini paketine kendi cümlesiyle girer.',[]);
    show('Sözlükte',v.text,v.img);
    show('Gelen resim',(it.src.tr||'')+'\n'+(it.src.ex||'Cümle yok'),[(it.read||read)(it.img)]);
    d.scrollTop=0
@@ -256,10 +256,8 @@ async function lxSlotImport(file,l){
   if(plan.rv.length){
    button('Önceki',()=>{pos=(pos+plan.rv.length-1)%plan.rv.length;render()});
    button('Sonraki',()=>{pos=(pos+1)%plan.rv.length;render()});
-   button('Bu anlama koy',()=>{const it=plan.rv[pos];if(!it)return;
-    if(it.j<0){toast('Anlam belirlenemedi; bu resim kullanılamaz.');return}
-    if(!confirm(it.w+' · '+(it.j+1)+'. anlamın resmi bu resimle '+(it.replace?'değişecek':'doldurulacak')+'. Devam edilsin mi?'))return;
-    one(it,'✅ Resim yerleşti')});
+   // v546: 'Bu anlama koy' kaldırıldı (Pilot): yalnız birebir eşleşen resimler yerleşir; incelenenler bilgi amaçlıdır
+
   }
   if(plan.ok.length)button('Eşleşenleri yerleştir ('+plan.ok.length+')',async e=>{
    if(!confirm(plan.ok.length+' resim kendi anlamının kutusuna yerleşecek. Diğer resimler, cümleler ve ilerleme değişmez. Devam edilsin mi?'))return;

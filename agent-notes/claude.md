@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v546: Resim içe aktarımında 'Bu anlama koy' kaldırıldı (Pilot isteği): yalnız birebir eşleşen resimler yerleşir; inceleme listesi bilgi amaçlı, eşleşmeyen kutu boş kalıp sonraki Gemini paketine kendi cümlesiyle girer. Cümle değiştirme yok.
 - v545: Doğum belgesi w.gsh {anlamNo: cümle parmak izi}: lxSlotApply yazar; lxSlotWatch(l) Gemini resimli (picGood/gs) kaydı olmayan kelimeleri bugünkü cümleyle başlatır, cümlesi değişen kutuyu w.rd (yeniden çiz) yapar → imgGaps → sonraki Gemini paketi. Yalnız Kart Onarımı açılınca (lxHubOpen) ve dışa aktarımda çalışır (8000 kelime ~130 ms masaüstü). Resim içe aktarımı çoklu .apkg seçer (her öğe kendi dosyasının okuyucusunu taşır).
 - v544: Resim .apkg içe aktarımı paketin dilini kendisi bulur (seçili dil yerine sözlükte en çok eşleşen dil; lxSlotRead {notes,read,l}). Almanca paket EN açıkken yüklenince 34 kelime sözlükte yok sayılıyordu.
 - v543: Resim .apkg seçicilerinde accept kısıtı kaldırıldı (Android .apkg dosyasını gri gösteriyordu). Gerçek Gemini paketiyle (35 not, DE) denendi: 35 resim yerleşti.

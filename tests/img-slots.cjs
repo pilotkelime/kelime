@@ -77,4 +77,4 @@ assert.deepStrictEqual(r.lightGaps,[]);assert.deepStrictEqual(r.bankGaps,[]);
 assert.ok(r.rv.some(x=>x.startsWith('en:run#2')&&/2\. anlamın resmi eksik/.test(x)),'run: boşluk bırakan resim incelemeye');
 assert.deepStrictEqual(r.run,['a.png'],'run değişmemeli');
 assert.ok(r.changed.length===1&&/Cümle/.test(r.changed[0])&&r.changedOk===0,'değişen cümle incelemeye');
-assert.ok(/1 inceleme/.test(r.dlg)&&/Bu anlama koy/.test(r.dlg),'içe aktarma penceresi');console.log('OK img-slots');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
+assert.ok(/1 inceleme/.test(r.dlg)&&!/Bu anlama koy/.test(r.dlg)&&/yerleştirilmeyecek/.test(r.dlg),'içe aktarma penceresi');console.log('OK img-slots');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
