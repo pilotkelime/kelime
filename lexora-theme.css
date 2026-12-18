@@ -3508,3 +3508,10 @@ body.dark .brd,html[data-theme=dark] .brd{background:#fff}
 .rtop-anki .rlvl b{font-weight:700;font-size:13px}.rtop-anki .rlvl small{font-size:12px;opacity:.9;padding-left:8px;border-left:1px solid rgba(255,255,255,.5)}
 .rlb{display:inline-flex;gap:2px}.rlb i{width:5px;height:14px;border-radius:2px;background:rgba(255,255,255,.35)}.rlb i.on{background:#fff}
 .rlv1{--lvc:#e5484d}.rlv2{--lvc:#e08a1e}.rlv3{--lvc:#2fa56b}.rlv4{--lvc:#3578e5}.rlv5{--lvc:#6b4fd1}
+
+/* v561 bayrak menüsü: AnkiDroid boyutu, sola dayalı */
+.rv-menu .fgh{padding:14px 18px 6px;font-size:15px;font-weight:700}
+.rv-menu .fgrow{min-height:44px;gap:14px;font-size:16px;justify-content:flex-start;text-align:left;padding:0 18px}
+.rv-menu .fgrow .rvi{width:24px}.rv-menu .fgrow .rvi svg{width:22px;height:22px}
+.rv-menu .fgrow span:nth-child(2){flex:1;text-align:left}
+.rmenu2.rv-pop .rv-menu:has(.fgh){width:min(62vw,250px)}
