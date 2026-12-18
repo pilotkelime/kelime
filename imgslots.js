@@ -12,12 +12,12 @@ function lxSlotHash(k,ex){
 }
 // Her anlam için: anlam, İngilizce, örnek cümle, cümle çevirisi, mevcut resim
 function lxSlotInfo(w){
- const im=w.imgs&&w.imgs.length?w.imgs:(w.img?[w.img]:[]);
+ const raw=w.imgs&&w.imgs.length?w.imgs:(w.img?[w.img]:[]),BL='lxslot_bos.png',im=raw.map(x=>x===BL?'':x),blank=i=>raw[i]===BL;
  let P=null;try{P=senseParts(w)}catch(e){}
- if(P)return P.map((p,i)=>({tr:lxSlotPlain(p.tr),en:lxSlotPlain(p.en),ex:lxSlotPlain(p.ex),extr:lxSlotPlain(p.extr),img:im[i]||''}));
+ if(P)return P.map((p,i)=>({tr:lxSlotPlain(p.tr),en:lxSlotPlain(p.en),ex:lxSlotPlain(p.ex),extr:lxSlotPlain(p.extr),img:im[i]||'',blank:blank(i)}));
  let ss=[];try{ss=sentsOfW(w)||[]}catch(e){}
  const ex=w.aiSenses?.[0]?.ex||ss[0]?.s||senseList(w.ex)[0]||w.ex||'';
- return [{tr:lxSlotPlain(senseList(w.tr)[0]||w.tr),en:lxSlotPlain(senseList(w.en)[0]||''),ex:lxSlotPlain(ex),extr:lxSlotPlain(w.aiSenses?.[0]?.tr||ss[0]?.t||w.extr||''),img:im[0]||''}]
+ return [{tr:lxSlotPlain(senseList(w.tr)[0]||w.tr),en:lxSlotPlain(senseList(w.en)[0]||''),ex:lxSlotPlain(ex),extr:lxSlotPlain(w.aiSenses?.[0]?.tr||ss[0]?.t||w.extr||''),img:im[0]||'',blank:blank(0)}]
 }
 // Bir kutunun kabul edilen cümle biçimleri (sözlük, kart Cümle alanı, AI anlam listesi)
 function lxSlotSents(w,info){
@@ -42,7 +42,7 @@ function lxSlotWatch(l){
   let info;try{info=lxSlotInfo(w)}catch(e){continue}
   if(!w.gsh){
    const g={},ok=good?im.map((_,j)=>j):w.gs;
-   for(const j of ok)if(im[j]&&info[j]?.ex)g[j]=lxSlotHash(k,info[j].ex);
+   for(const j of ok)if(im[j]&&im[j]!=='lxslot_bos.png'&&info[j]?.ex)g[j]=lxSlotHash(k,info[j].ex);
    if(Object.keys(g).length){w.gsh=g;base++}
    continue
   }
@@ -109,7 +109,9 @@ async function lxSlotRead(f,l,progress){
   return new Blob([data],{type:MIME[name.split('.').pop().toLowerCase()]||'image/jpeg'})
  };
  const build=lg=>rows.map(([mid,flds,tags])=>{
-  const names=models[mid]?.flds?.map(x=>x?.name)||[],r=lxPhotoSource(String(flds).split('\x1f'),names,lg);
+  const names=models[mid]?.flds?.map(x=>x?.name)||[],F=String(flds).split('\x1f'),r=lxPhotoSource(F,names,lg);
+  // Kelime alanında çekim satırı (<div>…</div>) kelimeye yapışmasın: yalnız ilk satır kelimedir
+  {const raw=F[names.indexOf('Kelime')]||'',first=lxSlotPlain(raw.split(/<div|<br/i)[0]);if(first){const w=lg==='de'?first.replace(/^(der|die|das)\s+/i,'').split(',')[0].trim():first;if(w){r.w=w;r.key=wkey(lg,w)}}}
   r.imgs=r.imgs.filter(n=>files.get(n)&&/\.(png|webp|gif|jpe?g)$/i.test(n));r.tags=String(tags||'');return r});
  // v544: Paketin dili, seçili dilden bağımsız olarak sözlükte en çok eşleşen dile göre bulunur
  let best=null;
@@ -164,7 +166,7 @@ function lxSlotPlan(notes,l){
  for(const c of cache.values()){
   const fill=new Set([...c.taken.keys()]);let last=-1;
   c.info.forEach((s,j)=>{if(s.img||fill.has(j))last=j});
-  let gapAt=c.info.findIndex((s,j)=>j<last&&!s.img&&!fill.has(j));
+  let gapAt=c.info.findIndex((s,j)=>j<last&&!s.img&&!s.blank&&!fill.has(j));
   if(gapAt>=0)for(const [j,it] of c.taken)if(j>gapAt){it.why=(gapAt+1)+'. anlamın resmi eksik; önce o gelmeli';ok.splice(ok.indexOf(it),1);rv.push(it);c.taken.delete(j)}
  }
  return {ok,rv,outside,noImg}
@@ -185,7 +187,7 @@ async function lxSlotApply(words,k,items,read,staged){
   A[it.j]=name;changed++
  }
  if(!changed)return {changed,same};
- const last=A.reduce((m,x,i)=>x?i:m,-1),names=A.slice(0,last+1);
+ const last=A.reduce((m,x,i)=>x?i:m,-1),names=A.slice(0,last+1).map((x,i)=>x||(info[i]?.blank?'lxslot_bos.png':''));
  if(names.some(x=>!x))throw Error('Anlam sırasında boşluk kalıyor');
  const idx=(D.models?.[w.note?.mid]?.flds||[]).indexOf('Resim');
  if(w.note&&idx<0)throw Error('Kartta Resim alanı yok');
@@ -331,6 +333,7 @@ function lxRepairHub(l){
  try{audit=lxAuditPanel().replace('<b>Kart formatı kontrolü</b>','<b>Kart formatı raporu</b>')}catch(e){}
  try{bridge=l==='ru'?'':bridgePanel().replace('<b>Diğer kart işlemleri</b>','<b>Tek tek araçlar</b>')}catch(e){}
  const rows=Q.map((x,i)=>`<li style="display:flex;justify-content:space-between;gap:8px;padding:4px 0"><span>${esc(x.name)}</span><b>${C[i]<0?'…':C[i]}</b></li>`).join('');
+ const claude=typeof lxClaudeSection==='function'?lxClaudeSection():'';
  const text=`<section class="box" style="display:grid;gap:8px;padding:12px;overflow-wrap:anywhere"><b>1 · Metin eksikleri</b>
  <small class="sub">Uygulama eksikleri sırayla seçer. Kopyala → Claude ya da Gemini sohbetine yapıştır → yanıtı aşağıdaki kutuya yapıştır → Yanıtı uygula. Liste bitene kadar tekrarla.</small>
  <ul style="list-style:none;margin:0;padding:0">${rows}</ul>
@@ -343,5 +346,5 @@ function lxRepairHub(l){
  <button class="dch" style="min-height:46px" onclick="pickApkgFromDrive('${l}')">Drive'dan .apkg yükle</button>
  <div id="lxPhotoStatus" role="status"></div></section>`;
  const more=`<details class="box"><summary style="padding:14px;cursor:pointer"><b>Ayrıntılar</b> <small class="sub">rapor ve tek tek araçlar</small></summary><div style="display:grid;gap:8px;padding:0 8px 8px">${audit}${bridge}</div></details>`;
- return `<details class="box" id="lxHub" ontoggle="if(this.open)lxHubOpen('${l}')"><summary style="padding:14px;cursor:pointer"><b>🛠 Kart Onarımı</b> <small class="sub">${known?known+' metin eksiği':''}${known&&slots?' · ':''}${slots?slots+' resim':''}</small></summary><div style="display:grid;gap:8px;padding:0 8px 8px">${text}${img}${more}</div></details>`
+ return `<details class="box" id="lxHub" ontoggle="if(this.open)lxHubOpen('${l}')"><summary style="padding:14px;cursor:pointer"><b>🛠 Kart Onarımı</b> <small class="sub">${known?known+' metin eksiği':''}${known&&slots?' · ':''}${slots?slots+' resim':''}</small></summary><div style="display:grid;gap:8px;padding:0 8px 8px">${claude}${text}${img}${more}</div></details>`
 }
