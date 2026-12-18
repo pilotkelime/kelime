@@ -3,6 +3,7 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
+- v537: Exact-source translation-only repair rows in backup.js via the existing Data Center file picker. Existing examples, images and translations are preserved. Node regression tests added.
 - v536: Separate image-only APKG flow (anki.js, index.html, drive-picker.js). Does not install models or sync schedules. Manual first-example recovery uses local card data only. Mobile verification pending.
 - v531: ai.js and lemma.js share an independent missing Turkish meaning audit for learning and known headwords. Repair only empty glosses. No storage migration. Node fixtures passed, device check pending.
 - v530: reload HTTP cache for core installation and reject stale HTML before activation. Old version observed after the update prompt. No changes to user data or runtime cache-first flow.

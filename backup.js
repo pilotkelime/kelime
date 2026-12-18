@@ -214,6 +214,10 @@ async function lxParseRepair(file){
  for(const r of rows){
   if(!r||!text(r.key)||!/^([a-z]{2}):.+/.test(r.key)||seen.has(r.key)||!Number.isInteger(r.rev)||!text(r.word))fail();
   seen.add(r.key);
+  if('tx'in r){
+   if(Object.keys(r).some(k=>!['key','word','rev','tx'].includes(k))||!Array.isArray(r.tx)||!r.tx.length||r.tx.length>10||!r.tx.every(a=>Array.isArray(a)&&a.length===2&&a.every(v=>text(v)&&v.trim()&&!/[\r\n]/.test(v))&&!/\s\/\s/.test(a[1])))fail();
+   continue
+  }
   for(const k of Object.keys(r)){
    if(['key','word','rev'].includes(k))continue;
    if(['tr','en','extr'].includes(k)&&text(r[k])&&r[k].trim())continue;
@@ -236,7 +240,58 @@ function lxRepairBold(s,keys){
  }
  return esc(s)
 }
+// Attach a translation only to its exact source. Preserve the original sentence HTML.
+function lxTranslationDelta(w,r,models){
+ const delta={},pairs=new Map();
+ const plain=s=>lxText(s).replace(/&#39;|&apos;/gi,"'").replace(/&quot;/gi,'"').replace(/\s+/gu,' ').normalize('NFC').trim();
+ for(const [src,tr] of r.tx){
+  const k=plain(src);
+  if(!k||pairs.has(k))return {};
+  pairs.set(k,tr.trim())
+ }
+ const note=w.note,fields=models?.[note?.mid]?.flds;
+ if(note&&(!Array.isArray(fields)||!Array.isArray(note.f)||fields.length!==note.f.length))return {};
+ const i=fields?.indexOf('Cümle')??-1,raw=note?.f?.[i]||'';
+ const blocks=raw.split(/(<b\b[^>]*>\s*\d+[.)]\s*<\/b>)/gi);
+ const known=new Map();
+ for(let j=0;j<blocks.length;j+=2){
+  const m=blocks[j].match(/^([\s\S]*?)<(?:span|div)\b[^>]*(?:display\s*:\s*none|class=["'](?:strz|xtr)["'])[^>]*>([\s\S]*?)<\/(?:span|div)>/i);
+  if(!m)continue;
+  const src=plain(m[1]).replace(/🇹🇷$/u,'').trim(),tr=plain(m[2]).replace(/^\((.*)\)$/,'$1');
+  if(src&&tr)known.set(src,known.has(src)&&known.get(src)!==tr?'':tr)
+ }
+ const lookup=s=>{
+  const tokens=plain(s).split(/\s+\/\s+/);
+  if(!tokens.some(k=>pairs.has(k)))return '';
+  const parts=tokens.map(k=>known.get(k)||pairs.get(k));
+  return parts.every(Boolean)?parts.join(' / '):''
+ };
+ const first=lookup(w.ex);
+ if(first&&!String(w.extr||'').trim())delta.extr=first;
+ if(Array.isArray(w.aiSenses)){
+  w.aiSenses.forEach((a,i)=>{
+   if(!a?.ex||String(a.tr||'').trim())return;
+   const tr=lookup(a.ex);
+   if(tr){delta.aiSenses??=w.aiSenses.slice();delta.aiSenses[i]={...a,tr}}
+  })
+ }
+ if(!note)return delta;
+ if(!raw)return {};
+ let changed=false;
+ for(let j=0;j<blocks.length;j+=2){
+  const part=blocks[j];
+  if(/(?:display\s*:\s*none|\b(?:strz|xtr)\b|<img\b|\[sound:)/i.test(part))continue;
+  const tr=lookup(part);
+  if(!tr)continue;
+  const suffix=part.match(/(?:\s*<\/?(?:div|p|li|br)\b[^>]*>\s*)*$/i)[0];
+  const html=r.key.startsWith('de:')?'<div class="strz">('+esc(tr)+')</div>':' <span '+TOG+'>🇹🇷</span><span style="display:none">'+esc(tr)+'</span>';
+  blocks[j]=part.slice(0,part.length-suffix.length)+html+suffix;changed=true
+ }
+ if(changed){const f=note.f.slice();f[i]=blocks.join('');delta.note={...note,f}}
+ return delta
+}
 function lxRepairDelta(w,r,models){
+ if(r.tx)return lxTranslationDelta(w,r,models);
  const delta={},fields=models?.[w.note?.mid]?.flds,raw=w.note?.f;
  const split=s=>String(s||'').split(/\s+\/\s+|\n/);
  const render=a=>a.length===1?a[0]:a.map((s,i)=>NUM(i,s)).join('');
@@ -304,7 +359,8 @@ async function lxImportRepair(file){
    const summary=n+' kart uygun. '+(rows.length-n)+' kayıt değişmiş, bulunamadı veya zaten tamamlandı.';
    out.textContent=summary;
    if(!n||!out.isConnected)return;
-   const preview=plan.slice(0,3).map(p=>p.next.w+' → '+(p.next.tr||p.next.en||'').slice(0,65)).join('\n');
+   const tx=new Map(rows.filter(r=>r.tx).map(r=>[r.key,r.tx[0][1]]));
+   const preview=plan.slice(0,3).map(p=>p.next.w+' → '+(tx.get(p.key)||p.next.tr||p.next.en||'').slice(0,85)).join('\n');
    if(!confirm(summary+'\n'+preview+'\n'+(file?'Son onarımın geri alma kaydı yenilenecek. Bu kartlara uygula?':'Son onarımı bu kartlarda geri al?'))){out.textContent='İptal edildi. '+summary;return}
    const words={...D.words};
    for(const p of plan)words[p.key]=p.next;
