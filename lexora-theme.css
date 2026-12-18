@@ -3527,4 +3527,4 @@ body.dark .brd,html[data-theme=dark] .brd{background:#fff}
 .adimp{display:grid;gap:2px;max-height:46vh;overflow:auto;margin:8px 0}.adimp div{display:flex;gap:10px;align-items:center;padding:4px 6px;border-bottom:1px solid rgba(127,127,127,.2)}.adimp span{width:26px;opacity:.6}.adimp b{flex:1}.adimp i{font-style:normal;font-size:13px}
 .ad-imp{color:#d99a00;font-weight:700;text-decoration:underline}
 .ad-fab{bottom:calc(var(--adfh,56px) + 14px + env(safe-area-inset-bottom))!important}
-.rev .rsense::before{content:'';flex:none;width:12px;height:12px;border-radius:50%;background:var(--sc,transparent)}.rev .rsense span{color:var(--sc,inherit)}
+
