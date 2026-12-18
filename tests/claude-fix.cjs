@@ -22,6 +22,7 @@ const r=await p.evaluate(async()=>{
   'en:old':{w:'old',l:'en',s:1,lv:1,tr:'eski / yaşlı',ex:'x'},
   'en:pic':{w:'pic',l:'en',s:1,lv:1,tr:'',imgs:['a.png'],img:'a.png'},
   'en:two':{w:'two',l:'en',s:1,lv:1,tr:'iki',ex:'two',imgs:['a.png','b.png'],img:'a.png'},
+  'en:two2':{w:'two2',l:'en',s:1,lv:1,tr:'iki',ex:'I have two2 cats.',imgs:['a.png','b.png'],img:'a.png',note:{mid:'builtin',f:['two2','<img src="a.png"><img src="b.png">','<div>I have <b>two2</b> cats.</div>','iki','two','']}},
   'en:gone':{w:'gone',l:'en',s:3,tr:'gitmiş',ex:'g'},
   'de:war':{w:'war',l:'de',s:1,lv:1,tr:'idi / savaş',ex:'Das Essen war lecker.',aiSenses:[{ex:'Das Essen war lecker.'},{ex:'Der Krieg dauerte viele Jahre.'}]},
   'de:war#1':{w:'war',l:'de',s:1,of:'de:war',sn:1,tr:'idi',sc:{due:5}},'de:war#2':{w:'war',l:'de',s:1,of:'de:war',sn:2,tr:'savaş',sc:{due:6}}
@@ -41,6 +42,7 @@ const r=await p.evaluate(async()=>{
   {key:'en:old',rev:rev('en:old'),card:{senses:[S('eski','old','a b c','d e f',1)]}},
   {key:'en:pic',rev:rev('en:pic'),card:{senses:[S('resim','picture','He took a nice <b>pic</b> 📷.','Güzel bir resim çekti.',0)]}},
   {key:'en:two',rev:rev('en:two'),card:{senses:[S('iki','two','I have <b>two</b> cats 🐈.','İki kedim var.',1)]}},
+  {key:'en:two2',rev:rev('en:two2'),card:{extraImgs:true,senses:[S('ikiz','twin','Two <b>two2</b> cats 🐈.','İki.',0),S('iki','two','I have <b>two2</b> cats 🐈.','İki kedim var.',1)]}},
   {key:'en:gone',rev:rev('en:gone'),card:{senses:[S('gitmiş','gone','He is <b>gone</b> 🚶.','Gitti.',1)]}},
   {key:'de:war',rev:rev('de:war'),card:{cefr:'A1',hint:'x',senses:[S('idi, -dı','was','Das Essen gestern Abend <b>war</b> 🍝 wirklich sehr lecker.','Dün akşamki yemek gerçekten çok lezzetliydi.',1)],drop:[2]}}
  ]};
@@ -53,7 +55,7 @@ const r=await p.evaluate(async()=>{
  const bk=D.words['en:bank'],ar=D.words['de:arbeiten'];
  out.bank={tr:bk.tr,imgs:bk.imgs,rd:bk.rd,sl:bk.sl,gs:bk.gs,gsh:bk.gsh,resim:lxPhotoParts(bk.note.f[1]).imgs,turkce:bk.note.f[3].replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim(),kid1:[bk&&D.words['en:bank#1'].tr,D.words['en:bank#1'].sc.due,D.words['en:bank#1'].img],kid2:[D.words['en:bank#2'].tr,D.words['en:bank#2'].sc.due,D.words['en:bank#2'].img],kid3:!!D.words['en:bank#3']};
  out.ar={tr:ar.tr,imgs:ar.imgs,rd:ar.rd,lv:ar.lv,sl:ar.sl,head:ar.note.f[0].replace(/<[^>]*>/g,' ').trim(),cefr:ar.cefr,etiket:ar.note.f[5].replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').slice(0,80)};
- out.old=D.words['en:old'].tr;out.pic=[D.words['en:pic'].tr,D.words['en:pic'].imgs,D.words['en:pic'].rd];out.two=[D.words['en:two'].imgs];out.gone=D.words['en:gone'].ex;
+ out.old=D.words['en:old'].tr;out.two2=[D.words['en:two2'].imgs,D.words['en:two2'].rd,lxPhotoParts(D.words['en:two2'].note.f[1]).imgs];out.pic=[D.words['en:pic'].tr,D.words['en:pic'].imgs,D.words['en:pic'].rd];out.two=[D.words['en:two'].imgs];out.gone=D.words['en:gone'].ex;
  out.slotsDe=lxSlotList('de').list.map(([k])=>k);out.slotsEn=lxSlotList('en').list.map(([k])=>k);
  out.blank=!!(await getImg('lxslot_bos.png'));
  // Gemini, arbeiten 1. anlamının resmini getirsin
@@ -86,7 +88,8 @@ const r=await p.evaluate(async()=>{
  out.row=Object.keys(lxClaudeRow('en:bank',D.words['en:bank'])).join(',');
  return out});
 console.log(JSON.stringify(r,null,1));
-assert.ok(/4 kart düzeltilecek/.test(r.summary)&&/4 atlanacak/.test(r.summary),'özet');
+assert.deepStrictEqual(r.two2,[['lxslot_bos.png','a.png'],[0,1],['lxslot_bos.png','a.png']],'fazla resim: anlam sayısı kadar, hepsi yeniden çizim');
+assert.ok(/5 kart düzeltilecek/.test(r.summary)&&/4 atlanacak/.test(r.summary),'özet');
 assert.deepStrictEqual(r.war,['idi, -dı',true,false,5,true],'yanlış anlam kaldırıldı, doğru anlamın kartı kaldı');
 assert.strictEqual(r.protect[0],'banka / kıyı, nehir kenarı / bankaya yatırmak','tam aktarım düzeltilmiş kartı bozamadı');assert.ok(!/BOZUK/.test(r.protect[1]));assert.ok(r.toasts.some(t=>/korundu/.test(t)),'koruma gerçekten devreye girdi');assert.ok(r.imgsKept,'resimler korundu');
 assert.ok(/Gemini resimleri/.test(r.gemDialog),'Gemini paketi resim yoluna gitti');assert.ok(!/BOZUK/.test(r.gemSafe));

@@ -65,18 +65,21 @@ function lxClaudeCheck(x){
  for(let i=1;i<=oldN;i++)if(!used.includes(i))return 'Eski '+i+'. anlam düşürülmüş';
  // Resimler anlam sırasıyla eşlenir; anlamdan fazla resmi olan karta dokunulmaz (fazla resim kaybolmasın)
  const imgs=lxPhotoOld(w).filter(x=>x!==LX_BLANK);
- if(imgs.length>Math.max(1,oldN))return 'Anlamdan fazla resim var';
+ if(imgs.length>Math.max(1,oldN)&&!c.extraImgs)return 'Anlamdan fazla resim var';
  if(drop.length&&drop.length>=oldN&&!S.some(s=>+s.from>0))return 'Bütün eski anlamlar kaldırılamaz';
  if(!oldN&&imgs.length&&+S[0].from!==0)return 'Anlam eşleşmesi hatalı';
  return ''
 }
 // Tek kelimeyi uygula (D.words üzerinde; çağıran yedekler)
 function lxClaudeApply(k,card){
- const w0=D.words[k],oldInfo=lxSlotInfo(w0),oldImgs=lxPhotoOld(w0).slice(),oldTr=lxCPlain(w0.tr);// aiApply kaydı yerinde değiştirir: öncesi burada okunur
+ const w0=D.words[k],oldInfo=lxSlotInfo(w0),oldTr=lxCPlain(w0.tr);
+ // extraImgs: anlamdan fazla resmi olan kart (aynı cümleye iki Gemini resmi ya da kayıp anlam): yalnız anlam sayısı kadar resim kalır, hepsi yeniden çizilir
+ const origImgs=lxPhotoOld(w0).slice();let oldImgs=origImgs.slice();const redrawAll=!!card.extraImgs&&oldImgs.length>Math.max(1,senseList(w0.tr).length);
+ if(redrawAll)oldImgs=oldImgs.slice(0,Math.max(1,senseList(w0.tr).length));// aiApply kaydı yerinde değiştirir: öncesi burada okunur
  const kids={};for(let i=1;i<=6;i++){const c=D.words[k+'#'+i];if(c&&c.of===k)kids[i-1]=c}
  const S=card.senses.map(s=>({...s,from:(+s.from||0)-1}));
  const snap={sl:w0.sl,alt:w0.alt,gs:w0.gs,gsh:w0.gsh,rd:w0.rd,oldImgsLen:oldImgs.length};
- const {drop:_d,...cardText}=card;
+ const {drop:_d,extraImgs:_x,...cardText}=card;
  aiApply(k,{...cardText,senses:S.map(({from,...s})=>s)});
  const w=D.words[k];
  if(card.cefr)w.cefr=String(card.cefr);if(card.category)w.category=lxCPlain(card.category);
@@ -92,6 +95,7 @@ delete w.posq;delete w.sckCtx;delete w.misq;delete w.prep;
   names[i]=img;
   const changed=f<0||ex(i)!==lxPhotoNorm(oldInfo[f]?.ex||'');
   if(f>=0&&(snap.rd||[]).includes(f))rd.add(i);
+  if(redrawAll&&img)rd.add(i);
   if(img&&changed&&oldInfo[f]?.ex)rd.add(i);
   if(img&&!changed){if((snap.gs||[]).includes(f))gs.add(i);if(snap.gsh&&snap.gsh[f])gsh[i]=snap.gsh[f]}
   const lvl=f>=0&&snap.sl&&snap.sl[f]!=null?snap.sl[f]:f>=0?(w.s==2?5:(w.lv||1)):1;sl[i]=lvl;
@@ -100,7 +104,7 @@ delete w.posq;delete w.sckCtx;delete w.misq;delete w.prep;
  let last=-1;names.forEach((n,i)=>{if(n)last=i});
  const out=names.slice(0,last+1).map((n,i)=>{if(!n){rd.add(i);return LX_BLANK}return n});
  const idx=(D.models?.[w.note?.mid]?.flds||[]).indexOf('Resim');
- if(JSON.stringify(out)!==JSON.stringify(oldImgs)){
+ if(JSON.stringify(out)!==JSON.stringify(origImgs)){
   if(w.note&&idx>=0){const f=w.note.f.slice();f[idx]=out.map(n=>'<img src="'+n+'">').join('');w.note={...w.note,f}}
   w.imgs=out;w.img=out[0]||'';w.imgAt=Date.now()
  }
