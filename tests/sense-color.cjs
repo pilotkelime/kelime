@@ -1,0 +1,6 @@
+const {chromium}=require(process.env.PLAYWRIGHT_PATH),assert=require('assert');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const p=await (await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(1000);
+const r=await p.evaluate(async()=>{const m0=getComputedStyle(document.documentElement).getPropertyValue('--m0').trim(),m1=getComputedStyle(document.documentElement).getPropertyValue('--m1').trim();const mk=n=>({w:'prime',l:'en',s:1,lv:1,tr:'ana',en:'main',sn:n,of:'en:prime',sc:{t:0,due:0,ivl:0,fac:0,reps:0,lapses:0}});D.words['en:prime']={w:'prime',l:'en',s:1,tr:'ana / asal',spl:2};const h1=await cardHtml(mk(1),true),h2=await cardHtml(mk(2),true);return{m0,m1,c1:h1.includes('.word *'),has0:h1.includes(m0+'!important'),has1:h2.includes(m1+'!important')}});
+console.log(JSON.stringify(r));assert.ok(r.m0&&r.m1&&r.m0!==r.m1);assert.ok(r.has0&&r.has1);assert.deepEqual(errs.filter(e=>!/serviceWorker/.test(e)),[]);console.log('OK sense-color');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
