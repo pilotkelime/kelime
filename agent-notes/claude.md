@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v548: Ortak örnek cümle standardı LX_SENT_RULE (ai.js): 8-14 kelime, anlamı bağlamdan öğretir, diğer anlamlara uymaz, A2-B1 çevre kelimeler, tek çizilebilir sahne. cardPrompt/batchPrompt, sentGapPrompt, senseCheckPrompt ve lxMakeBatch başlığı kullanır. Akış: önce metin (1 · Eksik bilgiler), sonra resim (2 · Resim kutuları, cümlesi olmayan anlam pakete girmez).
 - v547: Satır içi işleyicilerde lang() → window.lang() (öğenin lang özelliğine çarpıp 'lang is not a function' veriyordu: Resim için .apkg seç, Drive'dan resim güncelle, Eksik ilk cümleler, ses seçimi). tests/inline-lang.cjs.
 - v546: Resim içe aktarımında 'Bu anlama koy' kaldırıldı (Pilot isteği): yalnız birebir eşleşen resimler yerleşir; inceleme listesi bilgi amaçlı, eşleşmeyen kutu boş kalıp sonraki Gemini paketine kendi cümlesiyle girer. Cümle değiştirme yok.
 - v545: Doğum belgesi w.gsh {anlamNo: cümle parmak izi}: lxSlotApply yazar; lxSlotWatch(l) Gemini resimli (picGood/gs) kaydı olmayan kelimeleri bugünkü cümleyle başlatır, cümlesi değişen kutuyu w.rd (yeniden çiz) yapar → imgGaps → sonraki Gemini paketi. Yalnız Kart Onarımı açılınca (lxHubOpen) ve dışa aktarımda çalışır (8000 kelime ~130 ms masaüstü). Resim içe aktarımı çoklu .apkg seçer (her öğe kendi dosyasının okuyucusunu taşır).
