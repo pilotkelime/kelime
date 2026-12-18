@@ -3,6 +3,7 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
+- v541: lexora-tags-1 in backup.js. Match on key, word, meaning and source, fill only missing metadata, preserve prior imports. Tested synthetic tags on export simulation. Mobile verification pending.
 - v540: Data Center local preview and undo for joined English first-sense cards. Protect existing examples when splitting in anki.js. Checked 301 matches on a local export simulation, no device write or real phone UI test.
 - v539: Data Center repair progress, confirmation, atomic local receipt and previous Gemini pack recognition in backup.js. Tests in tests/repair-status.cjs. Physical phone UI not verified.
 - v538: Direct Gemini G01–G06 in the existing repair picker. Verify aggregate source hashes before matching. Optional original TXT for partial results. Regression tests in tests/gemini-direct.cjs.
