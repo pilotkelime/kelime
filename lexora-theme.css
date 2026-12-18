@@ -3482,4 +3482,4 @@ body:has(#lxType[open]){overflow:hidden}
 .dtool:has(.lt-dict) .dts{min-width:0;overflow-wrap:anywhere;white-space:normal}
 #lxType button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 
-.rtop-anki .rlvl{margin-left:10px;font-size:12px;opacity:.7;white-space:nowrap;align-self:center}
+.rtop-anki .rlvl{margin-left:8px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;align-self:center;color:#fff;background:#6b7280}.rtop-anki .rlv1{background:#e5484d}.rtop-anki .rlv2{background:#e08a1e}.rtop-anki .rlv3{background:#2fa56b}.rtop-anki .rlv4{background:#3578e5}.rtop-anki .rlv5{background:#6b4fd1}

@@ -760,3 +760,4 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v555 — Tekrar ekranı seviye rozeti
 - Üst çubukta `Sv N · X g` (kelime seviyesi · kartın aralığı). Seviye cevaptan sonra `lvFromSc`: aralık ≥21 g → 4, ≥7 g → 3, kısa → 2, öğrenme/yeni → 1. Kaydırma: ↑ Tekrar, ← Zor, → İyi, ↓ Kolay (cevap açıkken).
+- v556: seviye rozeti renkli (1 kırmızı, 2 turuncu, 3 yeşil, 4 mavi)
