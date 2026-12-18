@@ -15,7 +15,7 @@ async function lxBlankEnsure(){
  x.fillText('Resim bekleniyor',160,128);
  await putImgs([[LX_BLANK,await c.convertToBlob({type:'image/png'})]])
 }
-const LX_KEEP=['w','l','s','lv','tr','en','ex','extr','ar','pos','hint','cefr','category','tags','aiSenses','imgs','img','gs','gsh','rd','sl','alt','of','sn','susp','sck','sgk'];
+const LX_KEEP=['cfxH','w','l','s','lv','tr','en','ex','extr','ar','pos','hint','cefr','category','tags','aiSenses','imgs','img','gs','gsh','rd','sl','alt','of','sn','susp','sck','sgk'];
 function lxClaudeRow(k,w){
  const r={rev:lxRevision(w)};
  for(const n of LX_KEEP)if(w[n]!==undefined&&w[n]!==''&&w[n]!==null)r[n]=w[n];
@@ -118,7 +118,7 @@ delete w.posq;delete w.sckCtx;delete w.misq;delete w.prep;
  if(had){
   for(const i of Object.keys(kids))delete D.words[k+'#'+(+i+1)];// kaldırılan anlamın kartı geri gelmez
   S.forEach((s,i)=>{const c=s.from>=0?kids[s.from]:null;if(!c)return;const im=out[i]&&out[i]!==LX_BLANK?out[i]:'';
-   D.words[k+'#'+(i+1)]={...c,sn:i+1,tr:lxCPlain(s.tr),en:lxCPlain(s.en),ex:lxCPlain(s.sentence),extr:lxCPlain(s.sentence_tr),img:im,imgs:im?[im]:[]}})
+   D.words[k+'#'+(i+1)]={...c,hint:w.hint,pos:w.pos,cefr:w.cefr,category:w.category,cfxH:w.cfx,sn:i+1,tr:lxCPlain(s.tr),en:lxCPlain(s.en),ex:lxCPlain(s.sentence),extr:lxCPlain(s.sentence_tr),img:im,imgs:im?[im]:[]}})
  }
  delete w.spl;w.amod=Date.now();
  return {added:S.filter(s=>s.from<0).length,moved:S.some((s,i)=>s.from>=0&&s.from!==i),redraw:rd.size}

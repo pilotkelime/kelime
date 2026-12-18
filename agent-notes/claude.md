@@ -765,3 +765,5 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - v560: Çalışma ayarları paneli (adStudySet): resim yeri (conf.imgPos both/front/back), her anlam ayrı/tek kart (conf.senseCards); kart ⚙ Deste ayarları + Ayarlar>Çalışma buradan açılır.
 - v568: coin sistemi: Anki cevap derecesine göre coin (r1 .05/r2 .15/r3 .25/r4 .35, gr .5; rev eski ağırlık 18 Aralık öncesi), rütbeler (RANKS, rankOf), çalışma üst çubuğunda coin çipi, deste listesi altında coin/seri/rütbe satırı.
 - v570: Yeni kart sırası = önem derecesi (lxImp: frekans sırası, yoksa ⭐ Siklik etiketi); sözlük sıralama etiketi 'Önem derecesi'; deste ayarlarında 'Önem sırasını kontrol et' (haftalık, D.impChk, deste listesinde 7 gün sonra uyarı); günlük yeni kart bir kerelik 1'e çekildi (conf.nd1).
+
+- v574: Claude düzeltmesi anlam kartlarına (kelime#n) ipucu/tür/seviye/kategori taşımıyordu; claudefix + kidFix (anki.js) ile ebeveynden eşitlenir.
