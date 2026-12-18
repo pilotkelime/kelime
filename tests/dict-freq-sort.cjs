@@ -1,4 +1,4 @@
-// Sözlük: "📊 Kullanım sıklığı" — wordfreq tabanlı sıra (freq-en/de.txt); bilinmeyenler sonda, etiket yedek ölçüt.
+// Sözlük: "📊 Önem derecesi" — wordfreq tabanlı sıra (freq-en/de.txt); bilinmeyenler sonda, etiket yedek ölçüt.
 const {chromium}=require(process.env.PLAYWRIGHT_PATH),assert=require('assert');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
 const p=await (await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'})).newPage();
@@ -14,7 +14,7 @@ await run('en',[['serendipity'],['apple'],['the'],['house'],['to run'],['zzqxv',
 assert.ok((await p.textContent('.drow')).includes('📊 #1'),'satırda sıra gösterilmeli');
 await run('de',[['Zeitgeist'],['der Tag'],['Haus'],['und']],['und','der Tag','Haus','Zeitgeist']);
 // düğme döngüsü: freq'ten sonra pos'a döner
-assert.ok((await p.textContent('.dts')).includes('Kullanım sıklığı'),'sıralama düğmesi etiketi');
+assert.ok((await p.textContent('.dts')).includes('Önem derecesi'),'sıralama düğmesi etiketi');
 await p.click('.dts');await p.click('.dfx-menu button[data-k="az"]');await p.waitForTimeout(300);
 assert.equal(await p.evaluate(()=>D.df.sort),'az');
 assert.deepEqual(errs.filter(e=>!/serviceWorker|sql|JSZip/i.test(e)),[]);
