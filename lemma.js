@@ -48,7 +48,7 @@ function fqRank(l,w){const m=FQ[l]&&FQ[l].m;if(!m||!w||!w.w)return 0;let t=norm(
 const picGood=w=>!!(w&&(w.img||(w.imgs&&w.imgs.length))&&(w.ruPilot||/(^|\s)\S*(g[uü]ncel|kaynak::gemini)\S*(\s|$)/i.test(w.tags||'')));
 // Resmi çizilmesi gereken anlam indeksleri: resmi hiç olmayanlar, anlam sayısı resim sayısından fazlaysa sondakiler, 🎨 ile işaretlenenler
 const imgCount=w=>(w.imgs&&w.imgs.length)||(w.img?1:0);
-const imgGaps=w=>{if(!w||w.s==3||w.of||!(w.tr||w.en||w.note))return[];const n=Math.max(1,String(w.tr||w.en||'').split(/\s+\/\s+|\n/).filter(x=>x.trim()).length),c=picGood(w)?imgCount(w):0,out=new Set();for(let i=c;i<n;i++)out.add(i);(w.rd||[]).forEach(i=>{if(i<n)out.add(i)});return[...out].sort((a,b)=>a-b)};
+const imgGaps=w=>{if(!w||w.s==3||w.of||!(w.tr||w.en||w.note))return[];const n=Math.max(1,String(w.tr||w.en||'').split(/\s+\/\s+|\n/).filter(x=>x.trim()).length),c=picGood(w)?imgCount(w):0,out=new Set();const gs=new Set(w.gs||[]);for(let i=c;i<n;i++)if(c||!gs.has(i))out.add(i);(w.rd||[]).forEach(i=>{if(i<n)out.add(i)});return[...out].sort((a,b)=>a-b)};
 const needsPic=w=>imgGaps(w).length>0;
 const wWeakI=w=>{const im=w.imgs&&w.imgs.length>1?w.imgs:null,sl=w.sl;if(!im||!sl)return-1;let bi=-1,bv=99;Object.keys(sl).map(Number).sort((a,b)=>a-b).forEach(i=>{if(i<im.length&&sl[i]<bv){bv=sl[i];bi=i}});return bi},wThumb=w=>{const i=wWeakI(w);return i>=0?w.imgs[i]:w.img};
 const wMean=w=>{const i=wWeakI(w),t=String(w.tr||'').split(/\s+\/\s+|\n/).map(x=>x.trim()).filter(Boolean);return i>0&&t[i]?t[i]:''};
@@ -64,7 +64,7 @@ function dictScreen(v){const l=lang(),all=memo('dall'+l,()=>dictAll(l)),withImg=
  <div id="dnet"></div><div id="dxtra"></div>
  <div id="dtop"></div><div class="dlist" id="dlist"></div><div id="dmore"></div><div class="azbar" id="azbar">${(l==='ru'?'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЫЭЮЯ':'ABCDEFGHIJKLMNOPQRSTUVWXYZ').split('').map(c=>`<span data-c="${c}">${c}</span>`).join('')}</div><div class="azbub" id="azbub" hidden></div>`;azBind();
  v._all=all;v._withImg=withImg;dictList();if((dq||'').trim().length>=2)setTimeout(dictNet,50);
- setTimeout(()=>{const h=document.getElementById('dxtra');if(!h||tab!=='dict')return;const nd=memo('dup',()=>dupGroups()).filter(([g])=>g.startsWith(l+':')).length;h.innerHTML=(nd?`<div class="row"><button onclick="dedupUI()">🧹 ${nd} yinelenen kelimeyi birleştir</button></div>`:'')+lxReplyPanel()+lxAuditPanel()+(l==='ru'?'':bridgePanel())},40);
+ setTimeout(()=>{const h=document.getElementById('dxtra');if(!h||tab!=='dict')return;const nd=memo('dup',()=>dupGroups()).filter(([g])=>g.startsWith(l+':')).length;h.innerHTML=(nd?`<div class="row"><button onclick="dedupUI()">🧹 ${nd} yinelenen kelimeyi birleştir</button></div>`:'')+(typeof lxRepairHub==='function'?lxRepairHub(l):lxReplyPanel()+lxAuditPanel()+(l==='ru'?'':bridgePanel()))},40);
  const inp=$('#dq');let t;inp.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{dq=inp.value;window._dnDir=null;dictList();clearTimeout(window._dnT);window._dnT=setTimeout(dictNet,500)},200)}}
 function dfSet(k,val){const f=dfo();f[k]=f[k]===val&&k!=='lv'?'all':val;save();draw()}
 function dfSort(){const f=dfo(),ks=Object.keys(DSORT);f.sort=ks[(ks.indexOf(f.sort)+1)%ks.length];save();draw()}
@@ -102,7 +102,7 @@ function dictList(keep){try{senseSyncLazy()}catch(e){}const l=lang(),f=dfo(),q=n
  else if(f.sort==='lv'){const o={1:0,2:1,3:2,4:3,k:4};res.sort((a,b)=>o[lvOf(a[1])]-o[lvOf(b[1])]||a[1].w.localeCompare(b[1].w,l))}
  else res.sort((a,b)=>((a[1].note?0:1)-(b[1].note?0:1))||((sc(a[1]).pos||0)-(sc(b[1]).pos||0)));
  host._res=res;host._n=0;host._a=0;if(keep)return;$('#dlist').innerHTML='';window.scrollTo(0,0);
- {let b=$('#dmisq');if(b)b.remove();const f0=dfo();if((f0.chk==='mis'||f0.chk==='notr')&&res.length||f0.img==='no'&&f0.lv!=='ign'&&res.length){b=document.createElement('div');b.id='dmisq';b.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin:6px 0';b.innerHTML=(f0.chk==='notr'&&l!=='ru'&&f0.lv!=='ign'?'<button class="dch on" onclick="copyTrGaps(true)">📋 Uygun partiyi kopyala</button>':f0.chk==='mis'?'<button class="dch on" onclick="misQueue()">✨ '+res.length+' kelimeyi Claude hazırlığına ekle</button>':'')+(f0.img==='no'?'<button class="dch on" onclick="imgExport()">🖼 '+res.length+' resimsiz kelimeyi Gemini için aktar</button>':'');$('#dcount').after(b)}azPos()}
+ {let b=$('#dmisq');if(b)b.remove();const f0=dfo();if((f0.chk==='mis'||f0.chk==='notr')&&res.length||f0.img==='no'&&f0.lv!=='ign'&&res.length){b=document.createElement('div');b.id='dmisq';b.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin:6px 0';b.innerHTML=(f0.chk==='notr'&&l!=='ru'&&f0.lv!=='ign'?'<button class="dch on" onclick="copyTrGaps(true)">📋 Uygun partiyi kopyala</button>':f0.chk==='mis'?'<button class="dch on" onclick="misQueue()">✨ '+res.length+' kelimeyi Claude hazırlığına ekle</button>':'')+(f0.img==='no'?'<button class="dch on" onclick="typeof lxSlotExport===\'function\'?lxSlotExport():imgExport()">🖼 Boş resim kutularını Gemini için indir</button>':'');$('#dcount').after(b)}azPos()}
  $('#dcount').textContent=`${res.length.toLocaleString('tr')} sonuç · ${all.length.toLocaleString('tr')} kelime · ${(host._withImg||0).toLocaleString('tr')} resimli`;
  dictRender(0);if(!res.length)$('#dlist').innerHTML='<div class="box">Sonuç yok. Filtreleri değiştir ya da aramayı kısalt.</div>'}
 // Sanal liste: DOM'da en fazla ~300 satır tutulur, aşağı/yukarı kaydırdıkça eklenir/çıkarılır (33 bin kelimede akıcı)
@@ -484,7 +484,8 @@ function lxBatchControls(panel,host,visible,filter,l){
  const remaining=same?all.filter(r=>pending.has(r.key)):[];
  if(!remaining.length)retry.style.display='none';
  else retry.textContent='Kalan '+remaining.length+' karttan küçük parti kopyala';
- img.hidden=!images.length||!!filter&&filter!=='Görsel';if(img.hidden)img.style.display='none';
+ img.hidden=true;// v541: resimler '2 · Resim kutuları' bölümünden gider
+ if(img.hidden)img.style.display='none';
  img.onclick=()=>{
   const items=[];
   for(const r of images){

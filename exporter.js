@@ -22,12 +22,12 @@ async function buildApkg(deck,withSched,withMedia,prog){const SQL=await initSqlJ
  CREATE TABLE graves (usn integer not null,oid integer not null,type integer not null);
  CREATE INDEX ix_notes_usn on notes (usn);CREATE INDEX ix_cards_usn on cards (usn);CREATE INDEX ix_revlog_usn on revlog (usn);CREATE INDEX ix_cards_nid on cards (nid);CREATE INDEX ix_cards_sched on cards (did, queue, due);CREATE INDEX ix_revlog_cid on revlog (cid);CREATE INDEX ix_notes_csum on notes (csum);`);
  const crtD=new Date(dayStart(now));crtD.setDate(crtD.getDate()-3650);const crt=Math.floor(crtD.getTime()/1000);
- const noimg=/^@noimg:/.test(deck||''),nlg=noimg?deck.slice(7):'';const list=Object.entries(D.words).filter(([k,w])=>noimg?(k.startsWith(nlg+':')&&w.s!=3&&!w.of&&needsPic(w)&&!!(w.tr||w.en||w.note)):isCard(w)&&(!deck||(w.deck||'Kendi kelimelerim')===deck||(w.deck||'').startsWith(deck+'::')));
+ const slots=/^@slots:/.test(deck||''),noimg=slots||/^@noimg:/.test(deck||''),nlg=noimg?deck.slice(7):'';const list=slots?(window._lxSlotList||[]):Object.entries(D.words).filter(([k,w])=>noimg?(k.startsWith(nlg+':')&&w.s!=3&&!w.of&&needsPic(w)&&!!(w.tr||w.en||w.note)):isCard(w)&&(!deck||(w.deck||'Kendi kelimelerim')===deck||(w.deck||'').startsWith(deck+'::')));
  const decks={'1':deckJson(1,'Default')},deckId={},models={},media=new Set(),usedIds=new Set(),uid2=x=>{while(usedIds.has(x))x++;usedIds.add(x);return x};
  const did=n=>{if(!deckId[n]){const parts=n.split('::');for(let i=1;i<=parts.length;i++){const p=parts.slice(0,i).join('::');if(!deckId[p]){deckId[p]=strId('deck:'+p);decks[deckId[p]]=deckJson(deckId[p],p)}}}return deckId[n]};
  const nst=db.prepare('insert into notes values (?,?,?,?,?,?,?,?,?,?,?)'),cst=db.prepare('insert into cards values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'),cidOf={};let pos=0,i=0;
  for(const[k,w]of list){if(++i%50===0)prog(`Kartlar hazırlanıyor… ${i}/${list.length}`);
-  const n=noteOf(w),m=D.models[n.mid],dk=did(noimg?'Gemini resmi bekleyen '+(LNAME[nlg]||nlg):(w.deck||'Kendi kelimelerim'));const mid=n.mid==='builtin'?strId('model:builtin'):+n.mid;
+  const n=noteOf(w),m=D.models[n.mid],dk=did(slots?'Gemini resim kutulari '+(LNAME[nlg]||nlg):noimg?'Gemini resmi bekleyen '+(LNAME[nlg]||nlg):(w.deck||'Kendi kelimelerim'));const mid=n.mid==='builtin'?strId('model:builtin'):+n.mid;
   if(!models[mid])models[mid]=Object.assign(modelJson(mid,m,dk),{id:mid});
   const f=n.f.map(x=>noimg?String(x||'').replace(/<img\b[^>]*>/gi,''):String(x||''));for(const x of f.join(' ').matchAll(/<img[^>]+src=["']([^"']+)["']|\[sound:([^\]]+)\]/g)){const nm=x[1]||x[2];if(!/^(data:|https?:)/.test(nm))media.add(nm)}
   const nid=uid2(w.note&&w.note.nid||now-list.length+i),cid=uid2(w.note&&w.note.cid||nid),sf=stripF(f[(m.raw&&m.raw.sortf)||0]);

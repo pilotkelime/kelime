@@ -1,0 +1,260 @@
+// v541 (Claude): Resim kutuları — her anlamın resmi ayrı bir "kutu".
+// Dışa aktarım: yalnızca resmi eksik/yeniden çizilecek kutular, kutu başına 1 not, etiket lxslot_<anlamNo>_<cümleParmakİzi>.
+// İçe aktarım: gelen her resim, etiketine ya da altındaki cümleye göre KENDİ anlamının kutusuna girer.
+// Cümle değişmişse, anlam bulunamazsa veya kutu zaten (Gemini resmiyle) doluysa resim "İncele" listesine düşer; hiçbir şey sessizce silinmez.
+// Veri: w.imgs sırası anlam sırasıdır (anki.js senseParts). Yeni isteğe bağlı alan w.gs = Gemini ile doldurulan kutu numaraları.
+
+const lxSlotPlain=h=>String(h||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&#39;|&apos;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g,' ').trim();
+function lxSlotHash(k,ex){
+ const raw=k+'|'+lxPhotoNorm(ex).toLowerCase();
+ let h=2166136261;for(let i=0;i<raw.length;i++)h=Math.imul(h^raw.charCodeAt(i),16777619);
+ return (h>>>0).toString(36).padStart(6,'0').slice(-6)
+}
+// Her anlam için: anlam, İngilizce, örnek cümle, cümle çevirisi, mevcut resim
+function lxSlotInfo(w){
+ const im=w.imgs&&w.imgs.length?w.imgs:(w.img?[w.img]:[]);
+ let P=null;try{P=senseParts(w)}catch(e){}
+ if(P)return P.map((p,i)=>({tr:lxSlotPlain(p.tr),en:lxSlotPlain(p.en),ex:lxSlotPlain(p.ex),extr:lxSlotPlain(p.extr),img:im[i]||''}));
+ let ss=[];try{ss=sentsOfW(w)||[]}catch(e){}
+ const ex=w.aiSenses?.[0]?.ex||ss[0]?.s||senseList(w.ex)[0]||w.ex||'';
+ return [{tr:lxSlotPlain(senseList(w.tr)[0]||w.tr),en:lxSlotPlain(senseList(w.en)[0]||''),ex:lxSlotPlain(ex),extr:lxSlotPlain(w.aiSenses?.[0]?.tr||ss[0]?.t||w.extr||''),img:im[0]||''}]
+}
+// Bir kutunun kabul edilen cümle biçimleri (sözlük, kart Cümle alanı, AI anlam listesi)
+function lxSlotSents(w,info){
+ const out=info.map(s=>new Set([lxPhotoNorm(s.ex)].filter(Boolean)));
+ try{const f=D.models?.[w.note?.mid]?.flds||[],i=f.indexOf('Cümle');if(i>=0){const L=lxPhotoParts(w.note.f?.[i]).lines;if(L.length===info.length)L.forEach((s,j)=>{const n=lxPhotoNorm(s);if(n)out[j].add(n)})}}catch(e){}
+ (w.aiSenses||[]).forEach((s,j)=>{const n=lxPhotoNorm(s?.ex);if(n&&out[j])out[j].add(n)});
+ return out
+}
+// Resmi gereken kutular (lemma.js imgGaps ile aynı kural + w.gs)
+function lxSlotGaps(w){try{return imgGaps(w)}catch(e){return[]}}
+function lxSlotTag(k,j,ex){return 'lxslot_'+(j+1)+'_'+lxSlotHash(k,ex)}
+
+// ---------- Dışa aktarım ----------
+function lxSlotList(l){
+ const out=[],noSent=[];
+ for(const [k,w] of Object.entries(D.words)){
+  if(!k.startsWith(l+':')||w.of)continue;
+  const gaps=lxSlotGaps(w);if(!gaps.length)continue;
+  const info=lxSlotInfo(w);let n;try{n=noteOf(w)}catch(e){continue}
+  const F=n.m.flds;
+  for(const j of gaps){
+   const s=info[j];if(!s)continue;
+   if(!s.ex){noSent.push(w.w+(info.length>1?' ('+(j+1)+'. anlam)':''));continue}
+   const f=n.f.slice(),set=(name,v)=>{const i=F.indexOf(name);if(i>=0)f[i]=v};
+   const tr=esc(s.extr);
+   set('Türkçe',esc(s.tr));set('İngilizce',esc(s.en));set('Resim','');
+   set('Cümle',lxRepairBold(s.ex,[w.w])+(!tr?'':l==='de'?'<div class="strz">('+tr+')</div>':' <span '+TOG+'>🇹🇷</span><span style="display:none">'+tr+'</span>'));
+   out.push([k+'@'+j,{...w,note:{mid:n.mid,f},tags:((w.tags||'')+' '+lxSlotTag(k,j,s.ex)).trim(),susp:false,bury:0}])
+  }
+ }
+ return {list:out,noSent}
+}
+function lxSlotCount(l){try{return lxSlotList(l).list.length}catch(e){return 0}}
+async function lxSlotExport(l){
+ l=l||lang();const {list,noSent}=lxSlotList(l);
+ if(!list.length){toast(noSent.length?'Resmi eksik '+noSent.length+' anlamın cümlesi yok. Önce cümleleri tamamla.':'Resmi eksik anlam yok.');return}
+ toast(list.length+' resim kutusu hazırlanıyor…');
+ try{
+  window._lxSlotList=list;
+  const {blob}=await buildApkg('@slots:'+l,false,false,t=>{});
+  const name='Gemini resim kutulari '+(LNAME[l]||l)+' '+ymd()+'.apkg';
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  toast('✅ '+list.length+' kutu dışa aktarıldı'+(noSent.length?' · cümlesi olmayan '+noSent.length+' anlam atlandı':''))
+ }catch(e){toast('Dışa aktarılamadı: '+e.message)}finally{window._lxSlotList=null}
+}
+
+// ---------- İçe aktarım ----------
+async function lxSlotRead(f,l,progress){
+ const z=await JSZip.loadAsync(f),modern=!!z.file('collection.anki21b'),col=z.file('collection.anki21b')||z.file('collection.anki21')||z.file('collection.anki2');
+ if(!col)throw Error('Anki koleksiyonu bulunamadı.');
+ const SQL=await initSqlJs(),raw=await col.async('uint8array');
+ let db=new SQL.Database(modern?await unz(raw):raw),models,rows;
+ try{
+  if(modern)db=v18Fix(SQL,db);
+  const defs=db.exec('select models from col')[0]?.values[0][0];
+  models=defs&&defs!=='{}'?JSON.parse(defs):v18Meta(db).models;
+  rows=db.exec('select mid,flds,tags from notes')[0]?.values||[]
+ }finally{db.close()}
+ const files=new Map();
+ for(const [i,name] of Object.entries(await apkgMedia(z)))if(/^\d+$/.test(i)&&z.file(i))files.set(name,files.has(name)?null:i);
+ const read=async name=>{
+  if(!files.get(name))throw Error('Resim dosyası bulunamadı.');
+  const data=await apkgFile(z,files.get(name),modern);
+  return new Blob([data],{type:MIME[name.split('.').pop().toLowerCase()]||'image/jpeg'})
+ };
+ const notes=[];
+ for(let a=0;a<rows.length;a++){
+  if(a%200===0&&progress){progress.textContent='Okunuyor '+a+' / '+rows.length;await new Promise(ok=>setTimeout(ok,0))}
+  const [mid,flds,tags]=rows[a],names=models[mid]?.flds?.map(x=>x?.name)||[];
+  const r=lxPhotoSource(String(flds).split('\x1f'),names,l);
+  r.imgs=r.imgs.filter(n=>files.get(n)&&/\.(png|webp|gif|jpe?g)$/i.test(n));
+  r.tags=String(tags||'');notes.push(r)
+ }
+ return {notes,read}
+}
+// Gelen notları kutulara dağıt: ok = otomatik yerleşecek, rv = incelenecek
+function lxSlotPlan(notes,l){
+ const ok=[],rv=[],cache=new Map();let outside=0,noImg=0;
+ const ctx=k=>{if(!cache.has(k)){const w=D.words[k],info=lxSlotInfo(w);cache.set(k,{w,info,sents:lxSlotSents(w,info),gaps:new Set(lxSlotGaps(w)),taken:new Map()})}return cache.get(k)};
+ const byMean=(c,m)=>{const n=lxPhotoNorm(m);return n?c.info.findIndex(s=>lxPhotoNorm(s.tr)===n):-1};
+ const bySent=(c,s)=>{const n=lxPhotoNorm(s);return n?c.sents.findIndex(set=>set.has(n)):-1};
+ const push=(c,k,j,img,src,why)=>{
+  const it={k,w:c.w.w,j,img,src,why:why||''};
+  if(!why&&j>=0){
+   if(c.taken.has(j)){it.why='Aynı anlama birden fazla resim geldi'}
+   else if(c.info[j].img&&!c.gaps.has(j)){it.why='Bu anlamın resmi zaten var';it.replace=true}
+  }
+  if(!it.why&&j>=0)c.taken.set(j,it);
+  (it.why?rv:ok).push(it)
+ };
+ for(const r of notes){
+  const w=D.words[r.key];
+  if(!r.w||!w||w.of||nk(w.w)!==nk(r.w)){outside++;continue}
+  if(!r.imgs.length){noImg++;continue}
+  const c=ctx(r.key),tag=r.tags.match(/(?:^|\s)lxslot_(\d+)_([0-9a-z]{6})(?=\s|$)/);
+  if(tag){
+   const j=+tag[1]-1,s=c.info[j];
+   if(!s)push(c,r.key,byMean(c,r.means[0]),r.imgs[0],{ex:r.ex[0],tr:r.means[0]},'Bu anlam artık yok');
+   else if(lxSlotHash(r.key,s.ex)!==tag[2]&&bySent(c,r.ex[0])!==j)push(c,r.key,j,r.imgs[0],{ex:r.ex[0],tr:r.means[0]},'Cümle dışa aktarımdan sonra değişti');
+   else push(c,r.key,j,r.imgs[0],{ex:r.ex[0],tr:r.means[0]});
+   continue
+  }
+  if(r.imgs.length===r.ex.length){
+   r.imgs.forEach((img,i)=>{const j=bySent(c,r.ex[i]),m=byMean(c,r.means[i]);
+    push(c,r.key,j>=0?j:m,img,{ex:r.ex[i],tr:r.means[i]},j>=0?'':m>=0?'Cümle bizdekiyle aynı değil':'Eşleşen anlam bulunamadı')});
+   continue
+  }
+  if(r.imgs.length===r.means.length){
+   r.imgs.forEach((img,i)=>push(c,r.key,byMean(c,r.means[i]),img,{ex:r.ex[i]||'',tr:r.means[i]},'Resmin cümlesi yok, yalnız anlama göre bulundu'));
+   continue
+  }
+  r.imgs.forEach((img,i)=>push(c,r.key,-1,img,{ex:r.ex[i]||'',tr:r.means[i]||''},'Resim ve cümle sayısı farklı'))
+ }
+ // Kutu sırası boşluk bırakamaz (kart, resimleri cümlelerle sırayla eşler)
+ for(const c of cache.values()){
+  const fill=new Set([...c.taken.keys()]);let last=-1;
+  c.info.forEach((s,j)=>{if(s.img||fill.has(j))last=j});
+  let gapAt=c.info.findIndex((s,j)=>j<last&&!s.img&&!fill.has(j));
+  if(gapAt>=0)for(const [j,it] of c.taken)if(j>gapAt){it.why=(gapAt+1)+'. anlamın resmi eksik; önce o gelmeli';ok.splice(ok.indexOf(it),1);rv.push(it);c.taken.delete(j)}
+ }
+ return {ok,rv,outside,noImg}
+}
+async function lxSlotHash256(b){return lxPhotoHash(b)}
+// Bir kelimeye kutu yerleşimlerini uygula (D.words kopyasına yazar)
+async function lxSlotApply(words,k,items,read,staged){
+ const w=words[k];if(!w)throw Error('Kelime bulunamadı');
+ const info=lxSlotInfo(w),A=info.map(s=>s.img);let changed=0,same=0;
+ for(const it of items){
+  const b=await read(it.img),h=await lxPhotoHash(b);
+  const old=A[it.j]&&await getImg(A[it.j]).catch(()=>null);
+  if(old&&await lxPhotoHash(old)===h){same++;continue}
+  const name='lxpic_'+h+'.'+(it.img.split('.').pop().toLowerCase()||'jpg');
+  const ex=await getImg(name).catch(()=>null);
+  if(ex&&await lxPhotoHash(ex)!==h)throw Error('Resim adı çakıştı');
+  if(!ex)staged.set(name,b);
+  A[it.j]=name;changed++
+ }
+ if(!changed)return {changed,same};
+ const last=A.reduce((m,x,i)=>x?i:m,-1),names=A.slice(0,last+1);
+ if(names.some(x=>!x))throw Error('Anlam sırasında boşluk kalıyor');
+ const idx=(D.models?.[w.note?.mid]?.flds||[]).indexOf('Resim');
+ if(w.note&&idx<0)throw Error('Kartta Resim alanı yok');
+ const next=lxPhotoPatch(w,names,idx);
+ const gs=new Set(w.gs||[]);items.forEach(it=>gs.add(it.j));
+ const rd=(w.rd||[]).filter(j=>!items.some(it=>it.j===j));
+ const upd={...w,img:next.img,imgs:next.imgs,imgAt:Date.now(),amod:Date.now(),gs:[...gs].sort((a,b)=>a-b),...(w.note?{note:next.note}:{})};
+ if(rd.length)upd.rd=rd;else delete upd.rd;
+ if(info.every((_,j)=>gs.has(j))&&!/(^|\s)kaynak::gemini(\s|$)/i.test(w.tags||''))upd.tags=((w.tags||'')+' kaynak::gemini').trim();
+ words[k]=upd;
+ for(const it of items){const ck=k+'#'+(it.j+1),x=words[ck];if(x&&x.of===k&&!x.note)words[ck]={...x,img:names[it.j],imgs:[names[it.j]]}}
+ return {changed,same}
+}
+async function lxSlotCommit(items,read,progress){
+ if(noSave||saving||window.lexoraRestoreStale?.())throw Error('Kayıt meşgul. Tekrar dene.');
+ const by=new Map();items.forEach(it=>{if(!by.has(it.k))by.set(it.k,[]);by.get(it.k).push(it)});
+ const words={...D.words},staged=new Map(),revs=new Map();let cards=0,imgs=0,same=0,fail=[];
+ let i=0;
+ for(const [k,list] of by){
+  if(++i%20===0&&progress){progress.textContent=i+' / '+by.size+' kelime';await new Promise(ok=>setTimeout(ok,0))}
+  revs.set(k,lxRevision(D.words[k]));
+  try{const r=await lxSlotApply(words,k,list,read,staged);if(r.changed){cards++;imgs+=r.changed}same+=r.same}
+  catch(e){words[k]=D.words[k];fail.push(list[0].w+': '+e.message)}
+  if(staged.size>=20){await putImgs([...staged]);staged.clear()}
+ }
+ if(staged.size)await putImgs([...staged]);
+ if(cards){
+  for(const [k,rev] of revs)if(lxRevision(D.words[k])!==rev)throw Error('Bu sırada kart değişti. Dosyayı tekrar seç.');
+  clearTimeout(saveT);saving=true;
+  try{await restoreKv(s=>s.put({...D,words},'D'));D.words=words}finally{saving=false;DV++;save()}
+ }
+ return {cards,imgs,same,fail}
+}
+async function lxSlotImport(file,l){
+ l=l||lang();
+ const ui=lxPhotoDialog('Gemini resimleri · '+l.toUpperCase()),{d,button,show,out,clear,lock}=ui;
+ const close=button('Kapat',()=>d.close());
+ try{
+  out.textContent='Deste okunuyor…';
+  const {notes,read}=await lxSlotRead(file,l,out);if(!d.open)return;
+  let plan=lxSlotPlan(notes,l),pos=0;
+  const summary=()=>plan.ok.length+' resim kendi anlamına yerleşecek · '+plan.rv.length+' inceleme'+(plan.outside?' · sözlükte olmayan '+plan.outside:'')+(plan.noImg?' · resimsiz not '+plan.noImg:'');
+  const slotView=it=>{const w=D.words[it.k],s=w&&it.j>=0?lxSlotInfo(w)[it.j]:null;return s?{text:(it.j+1)+'. anlam · '+s.tr+'\n'+(s.ex||'Cümle yok'),img:s.img?[getImg(s.img)]:[]}:{text:'Anlam belirlenemedi',img:[]}};
+  const render=()=>{
+   clear();out.textContent=summary();
+   if(!plan.rv.length){show('İnceleme yok','Tüm resimler anlamlarıyla eşleşti.',[]);return}
+   pos=Math.min(pos,plan.rv.length-1);const it=plan.rv[pos],v=slotView(it);
+   show((pos+1)+' / '+plan.rv.length+' · '+it.w,'⚠️ '+it.why,[]);
+   show('Sözlükte',v.text,v.img);
+   show('Gelen resim',(it.src.tr||'')+'\n'+(it.src.ex||'Cümle yok'),[read(it.img)]);
+   d.scrollTop=0
+  };
+  const one=async(it,msg)=>{
+   lock(true);try{const r=await window.lxRepairGuard(()=>lxSlotCommit([it],read,out));
+    if(r.fail.length)toast('Olmadı: '+r.fail[0]);else{plan.rv.splice(plan.rv.indexOf(it),1);toast(msg)}}
+   catch(e){toast(e.message)}finally{lock(false);render()}
+  };
+  if(plan.rv.length){
+   button('Önceki',()=>{pos=(pos+plan.rv.length-1)%plan.rv.length;render()});
+   button('Sonraki',()=>{pos=(pos+1)%plan.rv.length;render()});
+   button('Bu anlama koy',()=>{const it=plan.rv[pos];if(!it)return;
+    if(it.j<0){toast('Anlam belirlenemedi; bu resim kullanılamaz.');return}
+    if(!confirm(it.w+' · '+(it.j+1)+'. anlamın resmi bu resimle '+(it.replace?'değişecek':'doldurulacak')+'. Devam edilsin mi?'))return;
+    one(it,'✅ Resim yerleşti')});
+  }
+  if(plan.ok.length)button('Eşleşenleri yerleştir ('+plan.ok.length+')',async e=>{
+   if(!confirm(plan.ok.length+' resim kendi anlamının kutusuna yerleşecek. Diğer resimler, cümleler ve ilerleme değişmez. Devam edilsin mi?'))return;
+   lock(true);clear();out.textContent='Resimler yerleştiriliyor…';
+   try{
+    const r=await window.lxRepairGuard(()=>lxSlotCommit(plan.ok,read,out));
+    plan.ok=[];e.target.remove();
+    const msg='✅ '+r.imgs+' resim '+r.cards+' kelimeye yerleşti. '+(r.same?r.same+' resim zaten aynıydı. ':'')+(r.fail.length?r.fail.length+' kelime atlandı ('+r.fail.slice(0,3).join('; ')+'). ':'')+plan.rv.length+' resim incelemede.';
+    const st=document.getElementById('lxPhotoStatus');if(st)st.textContent=msg;
+    toast(msg);render();out.textContent=msg
+   }catch(err){out.textContent='Durdu: '+err.message}
+   finally{lock(false)}
+  },true);
+  render()
+ }catch(e){out.textContent='Dosya okunamadı. '+e.message}
+}
+// Eski "Yalnızca resimleri güncelle" girişleri yeni kutu eşleştirmesini kullanır
+window.lxPhotoImportOld=window.lxPhotoImport;
+window.lxPhotoImport=lxSlotImport;
+
+// ---------- Kart Onarımı: sözlükteki tek giriş ----------
+// 1 · Eksik bilgiler (kart formatı denetimi) · 2 · Resim kutuları (Gemini .apkg dışa/içe) · 3 · Yeni kelime hazırlığı ve diğer araçlar
+function lxSlotPick(l){const i=document.createElement('input');i.type='file';i.accept='.apkg,.zip';i.onchange=()=>{if(i.files[0])lxSlotImport(i.files[0],l)};i.click()}
+function lxRepairHub(l){
+ const slots=memo('slots'+l,()=>lxSlotCount(l));
+ let audit='',bridge='';
+ try{audit=lxAuditPanel().replace('<b>Kart formatı kontrolü</b>','<b>1 · Eksik bilgiler</b> <small class="sub">anlam, cümle, çeviri, ipucu</small>')}catch(e){}
+ try{bridge=l==='ru'?'':bridgePanel().replace('<b>Diğer kart işlemleri</b>','<b>3 · Yeni kelime hazırlığı ve diğer araçlar</b>')}catch(e){}
+ const img=`<details class="box" id="lxSlots"><summary style="padding:14px;cursor:pointer"><b>2 · Resim kutuları</b> <small class="sub">${slots?slots+' anlamın resmi eksik':'eksik resim yok'}</small></summary>
+ <div style="display:grid;gap:8px;padding:0 12px 12px;overflow-wrap:anywhere">
+ <small class="sub">Her anlamın resmi ayrı bir kutudur. Gemini'ye yalnızca boş kutular gider; gelen resim, cümlesine bakılarak kendi anlamına yerleşir. Cümlesi değişmiş ya da yeri belirsiz resimler incelemeye ayrılır.</small>
+ <button class="bpgo" style="min-height:46px" onclick="lxSlotExport('${l}')" ${slots?'':'disabled'}>Gemini için .apkg indir (${slots})</button>
+ <button class="dch" style="min-height:46px" onclick="lxSlotPick('${l}')">Gemini'den gelen .apkg'yi yükle</button>
+ <button class="dch" style="min-height:46px" onclick="pickApkgFromDrive('${l}')">Drive'dan .apkg yükle</button>
+ <div id="lxPhotoStatus" role="status"></div></div></details>`;
+ return `<details class="box" id="lxHub"><summary style="padding:14px;cursor:pointer"><b>🛠 Kart Onarımı</b> <small class="sub">${slots?slots+' resim kutusu boş':''}</small></summary><div style="display:grid;gap:8px;padding:0 8px 8px">${lxReplyPanel()}${audit}${img}${bridge}</div></details>`
+}
