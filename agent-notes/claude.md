@@ -751,3 +751,9 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - `packPick(js)` (importer.js): Ekle → Dosya çoklu seçimde `x-parcaN.json` parçaları varsa aynı içerikli büyük `x.json` atlanır ve özet satırında söylenir. Sebep: Drive/Lexora'da lexora-lingq-ingilizce-kitaplar2.json (≈39 MB) ile 8 parçası aynı (aynı `at`, toplam boyut eşit); büyük dosya telefonda belleği zorlar.
 - importPackData: paketteki LingQ kategorisi (`C.cat`) artık otomatik kategoriyi (`c.catAuto`) geçer; elle verilen kategoriye dokunulmaz. Seviye paketleri önce yüklenip lqAutoCats kategori koyunca konu paketlerinin (bilim, kitaplar…) kategorisi kayboluyordu.
 - Test: tests/lingq-pack-pick.cjs
+
+## v554 — Tekrar ekranı donması
+- Neden: her cevapta (1) 54 MB'lık depo diske yazılıyordu, (2) 68 bin kart yeniden taranıyordu (DV++ ile memo düşüyordu).
+- Çözüm: `lxSaveLazy` (yazma en geç 15 sn'de bir; kapanış/arka plan zaten flush eder), `lxAnsSave` (cevaplanan kartın üçlüsü cards-memo içinde yerinde güncellenir; Biliyorum/bury/askıya alma yapısal değişimdir → yeniden tarama), `newPool` önbelleği (`window.NPV` her save()'de artar), `senseRoll`/kardeş gizleme 68 bin taraması yerine `kök#n` aramasıyla.
+- `D.day` (günlük sayaçlar) artık Drive ile eşitlenmez (sync.js SKIP_REST + uzaktan gelen `day` yok sayılır): başka cihaz eski sayacı geri yazıp yeşil sayacı 200'e döndüremez.
+- Test: tests/answer-speed.cjs. Ölçüm (68k kayıt): cevap ~105 ms + 240 ms donma → ~28 ms, diske yazma cevapla birlikte yok.

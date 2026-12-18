@@ -98,14 +98,14 @@ function wPhrase(k,w){return/\s/.test(k.split(':').slice(1).join(':'))||/phrase|
 function newScore(k,w){const seen=Array.isArray(w.seen)?w.seen.length:0;return wFreq(w)*100-wCefr(w)*10+(/YDS/.test(String(w.tags||''))?15:0)+(w.lv||1)*3+Math.min(seen,5)}
 /* v466 kelime tam hazırlanmadan (anlam + örnek + ipucu notu) desteye girmez; Anki'den gelen kartlar zaten hazır */
 function cardReady(w){if(isAnkiNew(w))return true;if(!(w.tr||w.en)||w.misq)return false;return typeof prepared==='function'?!!(prepared(w)&&(w.ex||w.note)):true}
-function newPool(cs){const mn=newMinLv();return cs.filter(x=>x[2].t===0&&(isAnkiNew(x[1])||((x[1].lv||1)>=mn&&cardReady(x[1]))))}
+let _npC=null;function newPool(cs){const mn=newMinLv(),key=cs.length+'|'+mn+'|'+dayStart()+'|'+(window.NPV||0)+'|'+(cs.length?cs[0][0]+cs[cs.length-1][0]:'');if(_npC&&_npC.key===key&&_npC.ref===(cs[0]&&cs[0][1]))return _npC.out.slice();const out=cs.filter(x=>x[2].t===0&&(isAnkiNew(x[1])||((x[1].lv||1)>=mn&&cardReady(x[1]))));_npC={key,ref:cs[0]&&cs[0][1],out};return out.slice()}
 function newOrdered(cs){const pool=newPool(cs),fq=x=>{const l=x[0].split(':')[0];return typeof fqRank==='function'?fqRank(l,x[1]):0};
  const ranked=pool.map(x=>[fq(x),x]).filter(a=>a[0]>0).sort((a,b)=>a[0]-b[0]||a[1][0].localeCompare(b[1][0])).map(a=>a[1]),rest=pool.filter(x=>!(fq(x)>0));
  const an=rest.filter(x=>isAnkiNew(x[1])).sort((a,b)=>(a[2].pos||0)-(b[2].pos||0)),nat=rest.filter(x=>!isAnkiNew(x[1])).map(x=>[newScore(x[0],x[1]),x]).sort((a,b)=>b[0]-a[0]||a[1][0].localeCompare(b[1][0])).map(a=>a[1]);
  const mix=list=>{const S=list.filter(x=>!wPhrase(x[0],x[1])),P=list.filter(x=>wPhrase(x[0],x[1])),out=[];let i=0,j=0;while(i<S.length||j<P.length){for(let n=0;n<15&&i<S.length;n++)out.push(S[i++]);for(let n=0;n<5&&j<P.length;n++)out.push(P[j++]);if(i>=S.length&&j<P.length){while(j<P.length)out.push(P[j++])}if(j>=P.length&&i<S.length){while(i<S.length)out.push(S[i++])}}return out};
  return[...mix(ranked),...an,...mix(nat)]}
-let _nq=null;
-function newQueue(deck,cs){const key=deck+'|'+dayStart()+'|'+Object.keys(D.words).length+'|'+newMinLv()+'|'+(typeof fqReady==='function'?['en','de','ru'].map(l=>fqReady(l)?1:0).join(''):'');if(!_nq||_nq.key!==key)_nq={key,keys:newOrdered(cs).map(x=>x[0])};const pool=new Map(newPool(cs).map(x=>[x[0],x]));const out=[];for(const k of _nq.keys){const x=pool.get(k);if(x)out.push(x)}if(out.length<pool.size){_nq=null;return newOrdered(cs)}return out}
+let _nq=null,_wn=null;function lxWordN(){const v=window.NPV||0;if(!_wn||_wn.v!==v||_wn.d!==D)_wn={v,d:D,n:Object.keys(D.words).length};return _wn.n}
+function newQueue(deck,cs){const key=deck+'|'+dayStart()+'|'+lxWordN()+'|'+newMinLv()+'|'+(typeof fqReady==='function'?['en','de','ru'].map(l=>fqReady(l)?1:0).join(''):'');if(!_nq||_nq.key!==key)_nq={key,keys:newOrdered(cs).map(x=>x[0])};const pool=new Map(newPool(cs).map(x=>[x[0],x]));const out=[];for(const k of _nq.keys){const x=pool.get(k);if(x)out.push(x)}if(out.length<pool.size){_nq=null;return newOrdered(cs)}return out}
 function counts(deck){const now=Date.now(),c=conf(),t=today(),eod=dayStart(now)+DAY,cs=cards(deck);
  return{n:Math.min(newPool(cs).length,newQuota(deck)),l:cs.filter(x=>(x[2].t===1||x[2].t===3)&&x[2].due<eod).length,r:Math.max(0,Math.min(cs.filter(x=>x[2].t===2&&revDue(x,deck,eod)).length,c.rev.perDay-revDone(deck)))}}
 
@@ -130,7 +130,7 @@ function senseBackfill(){if(conf().xtr489)return 0;conf().xtr489=1;let n=0;const
 function senseImgFix(){if(conf().imgfix509)return 0;conf().imgfix509=1;let n=0;const J=a=>JSON.stringify(a||[]);const done={};for(const[k,w]of Object.entries(D.words)){if(!w.sn||!w.of)continue;const p=D.words[w.of];if(!p)continue;const pi=p.imgs||(p.img?[p.img]:[]),ci=w.imgs||(w.img?[w.img]:[]);if(ci.length<2||J(ci)!==J(pi))continue;const P=done[w.of]||(done[w.of]=senseParts(p)||[]),x=P[w.sn-1];if(!x)continue;w.imgs=x.imgs.slice();w.img=x.imgs[0]||'';n++}if(n){DV++}save();return n}
 let _ssDV=-1;function senseSyncLazy(){if(_ssDV===DV)return 0;const n=senseSync();_ssDV=DV;return n}
 function senseSync(){if(!conf().senseCards)return 0;senseBackfill();let n=0;for(const[k,w]of Object.entries(D.words)){if(w.s!=1||w.of||w.sn)continue;const nn=senseNum(w);if(nn<2||w.spl===nn)continue;const P=senseParts(w);if(!P||w.spl===P.length)continue;const cp=o=>JSON.parse(JSON.stringify(o));P.forEach((p,i)=>{const ck=k+'#'+(i+1);if(D.words[ck])return;D.words[ck]={w:w.w,l:w.l,s:1,lv:w.lv||1,tr:p.tr,en:p.en,ex:p.ex,extr:p.extr||undefined,img:p.imgs[0]||'',imgs:p.imgs,deck:w.deck,pos:w.pos,ar:w.ar,hint:w.hint,tags:w.tags,addAt:w.addAt,of:k,sn:i+1,sc:cp(sc(w)),due:w.due,susp:w.susp||undefined};n++});w.spl=P.length}if(n){DV++;save()}return n}
-function senseRoll(w){if(!w||!w.sn||!w.of)return;const p=D.words[w.of];if(!p)return;const ks=Object.entries(D.words).filter(([k,x])=>x.of===w.of&&x.sn);if(!ks.length)return;if(ks.every(([k,x])=>x.s==2)){p.s=2;p.susp=true}else{const lv=Math.min(...ks.filter(([k,x])=>x.s==1).map(([k,x])=>x.lv||1));if(isFinite(lv))p.lv=lv}}
+function senseRoll(w){if(!w||!w.sn||!w.of)return;const p=D.words[w.of];if(!p)return;const ks=[];for(let n=1;n<=12;n++){const x=D.words[w.of+'#'+n];if(x&&x.of===w.of&&x.sn)ks.push([w.of+'#'+n,x])}if(!ks.length)return;if(ks.every(([k,x])=>x.s==2)){p.s=2;p.susp=true}else{const lv=Math.min(...ks.filter(([k,x])=>x.s==1).map(([k,x])=>x.lv||1));if(isFinite(lv))p.lv=lv}}
 const _rk=new Map();function rkOf(k,w){const lg=k.split(':')[0];if(!fqReady(lg))return 1e9;let v=_rk.get(k+'|'+w.w);if(v===undefined){v=fqRank(lg,w)||1e9;_rk.set(k+'|'+w.w,v)}return v}
 function minBy(a,f){let m=a[0];for(let i=1;i<a.length;i++)if(f(a[i],m)<0)m=a[i];return m}
 function nextCard(deck){const now=Date.now(),c=conf(),t=today(),eod=dayStart(now)+DAY,cs=cards(deck),by=(a,b)=>a[2].due-b[2].due;
@@ -259,11 +259,22 @@ function flagSvg(i,sz){const c=i&&FLAGS[i]?FLAGS[i][1]:'none',s=i?'none':'#9aa4b
 function revFlagMenu(){const w=D.words[rv.k];rvPop(FLAGS.map(([n,c],i)=>`<button class="fgrow${(w.flag||0)===i?' on':''}" onclick="revAct('flag',${i})"><span class="rvi">${flagSvg(i,26)}</span><span>${i?n:'Bayrak Yok'}</span>${(w.flag||0)===i?'<i>✓</i>':''}</button>`).join(''))}
 const FLAGS=[['Yok',''],['Kırmızı','#e5484d'],['Turuncu','#f76b15'],['Yeşil','#30a46c'],['Mavi','#3b82f6'],['Pembe','#e93d82'],['Turkuaz','#12a594'],['Mor','#8e4ec6']];
 function snap(){if(typeof rv!=='undefined'&&rv)rv.redo=null;const k=rv.k;rv.undo={k,w:JSON.parse(JSON.stringify(D.words[k])),day:JSON.parse(JSON.stringify(today())),rl:(D.revlog||[]).length}}
+
+// v554: cevap hızı — her cevapta 54 MB'lık depoyu yazmak ve 68 bin kartı yeniden taramak telefonu donduruyordu.
+// Yazma en geç 15 sn'de bir toplanır (kapanırken/arka plana geçerken zaten yazılır); kart listeleri cevaplanan kart için yerinde güncellenir.
+function lxSaveLazy(){DV++;if(typeof lemmaIdx!=='undefined')lemmaIdx=null;if(!saveT)saveT=setTimeout(flushSoon,15000)}
+function lxAnsSave(keys,structural,wasNew){if(wasNew||structural)window.NPV=(window.NPV||0)+1;
+ const keep=[];if(!structural){for(const k in memoC){const m=memoC[k];if(k.startsWith('cards|')&&m.v===DV)keep.push(m)}
+  for(const k of keys){const w=D.words[k];if(w&&(w.s!=1||w.susp||w.bury))structural=true}}
+ lxSaveLazy();
+ if(structural)return;
+ for(const m of keep){for(const k of keys){const w=D.words[k];if(!w)continue;const e=m.r.find(x=>x[0]===k);if(e)e[2]=sc(w)}m.v=DV}
+}
 function answer(e){const kn=e===5;if(kn)e=4;const w=D.words[rv.k],s=sc(w),t=today();logAct('rev');snap();if(s.t===0){t.n++;const lg0=rv.k.split(':')[0];t.nl[lg0]=(t.nl[lg0]||0)+1}else if(s.t===2){t.r++;const lg1=rv.k.split(':')[0];t.rl[lg1]=(t.rl[lg1]||0)+1}
  const l0=w.lv||lvFromSc(s);w.sc=nextSc(s,e,Date.now(),true);w.due=w.sc.due;syncLv(w);senseRoll(w);if(!kn&&w.s==1&&w.lv&&w.lv!==l0)toast('📶 '+(w.w||'')+' · seviye '+l0+' → '+w.lv);if(kn){w.s=2;w.susp=true;senseRoll(w);logAct('kn')}D.revlog=D.revlog||[];D.revlog.push({t:Date.now(),k:rv.k,e,kn:kn?1:undefined,ty:s.t,iv:s.t===2?s.ivl:0,ni:w.sc.t===2?w.sc.ivl:0,ms:Math.min(60000,Date.now()-(rv.shown||Date.now()))});if(D.revlog.length>100000)D.revlog.splice(0,D.revlog.length-100000);
  if(e===1&&s.t===2){const lf=conf().lapse.leechFails||8,n=w.sc.lapses;if(n>=lf&&(n-lf)%Math.max(1,Math.ceil(lf/2))===0){addTag(w,'leech');if(false){}else toast('⚠️ Sülük kart: "'+w.w+'" '+n+' kez unutuldu. Kartı düzenlemeyi düşün.')}}
  if(rv.only){if(typeof lxMarkDailyWordReviewed==='function')lxMarkDailyWordReviewed(rv.only);const ws=D.words[rv.k]?D.words[rv.k].w:'';save();toast('✅ '+ws+' · '+(kn?'Biliyorum':['','Tekrar','Zor','İyi','Kolay'][e]));go('lib');return}
- rv.ans=false;save();revShow()}
+ rv.ans=false;lxAnsSave([rv.k,w.of].filter(Boolean),kn,s.t===0);revShow()}
 function addTag(w,t){const s=new Set((w.tags||'').split(/\s+/).filter(Boolean));s.add(t);w.tags=[...s].join(' ')}
 function togTag(w,t){const s=new Set((w.tags||'').split(/\s+/).filter(Boolean));s.has(t)?s.delete(t):s.add(t);w.tags=[...s].join(' ')}
 function revUndo(){if(!rv||!rv.undo)return;rv.cc=null;const u=rv.undo;try{rv.redo={k:u.k,w:JSON.parse(JSON.stringify(D.words[u.k])),day:JSON.parse(JSON.stringify(D.day)),rl:D.revlog&&u.rl!=null?D.revlog.slice(u.rl):[],u}}catch(e){rv.redo=null}D.words[u.k]=u.w;D.day=u.day;if(D.revlog&&u.rl!=null)D.revlog.length=Math.min(D.revlog.length,u.rl);rv.undo=null;rv.ans=true;save();revShow()}

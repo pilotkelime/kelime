@@ -3,7 +3,7 @@
 (function(){
 const CID='lexora-gclient',TOK='lexora-gtok',ON='lexora-gsync',LAST='lexora-gsynclast',ERR='lexora-gsyncerr',SCOPE='https://www.googleapis.com/auth/drive.appdata',NSH=64;
 const UNION=new Set(['texts','courses']);
-const SKIP_REST=new Set(['texts','words','revlog','lastBackup','lang','curCourse','rspd','vspd','vcc','vmini','vlMode','vloop','fs','soOpen','so','showAI','aiChat','autoSay','igSz','igPart','df','bsz','testOpt','vtr']);
+const SKIP_REST=new Set(['day','texts','words','revlog','lastBackup','lang','curCourse','rspd','vspd','vcc','vmini','vlMode','vloop','fs','soOpen','so','showAI','aiChat','autoSay','igSz','igPart','df','bsz','testOpt','vtr']);
 let busy=false,inter=false,seenDV=-1,lastRun=0,stopReq=false,resumeWanted=false;
 // Device-local consent: opt in again after updating; manual sync never enables it.
 const AUTO_PREF='lexora-gauto';
@@ -165,8 +165,8 @@ async function runUnlocked(say,interactive){
   const restLocalChanged=Object.keys(lrh).some(k=>lrh[k]!==base.rh[k])||Object.keys(base.rh).some(k=>!(k in lrh))||(!rr&&base.rv!==undefined);
   let restOps=[];
   if(rrChanged||restLocalChanged){
-   let R={};if(rrChanged){R=JSON.parse(await getText(rr.id));delete R.texts}
-   const fin={},keys=new Set([...Object.keys(LR),...Object.keys(R),...Object.keys(base.rh)]);let diff=false;
+   let R={};if(rrChanged){R=JSON.parse(await getText(rr.id));delete R.texts;delete R.day}
+   const fin={},keys=new Set([...Object.keys(LR),...Object.keys(R),...Object.keys(base.rh)]);keys.delete('day');let diff=false;
    for(const k of keys){const l=LR[k],r=R[k],rh2=hj(r);const d=rrChanged?decide(l,r,lrh[k],rh2,base.rh[k]):(l!==undefined?'L':'X');
     if(rrChanged&&k==='gone'&&Array.isArray(r)&&lrh[k]!==rh2){const mg=[...new Set([...(Array.isArray(l)?l:[]),...r])];fin[k]=mg;restOps.push([k,mg,lrh[k]]);diff=true;continue}
     if(rrChanged&&UNION.has(k)&&Array.isArray(l)&&Array.isArray(r)&&lrh[k]!==rh2){const G=new Set([...(Array.isArray(LR.gone)?LR.gone:[]),...(Array.isArray(R.gone)?R.gone:[])]);const ids=new Set(l.map(x=>x&&x.id)),rm=new Map(r.map(x=>[x&&x.id,x])),mg=l.map(x=>{const q=x&&rm.get(x.id);return q&&(q.mt||0)>(x.mt||0)?q:x}).concat(r.filter(x=>x&&!ids.has(x.id))).filter(x=>!(x&&G.has(x.id)));fin[k]=mg;restOps.push([k,mg,lrh[k]]);diff=true;continue}

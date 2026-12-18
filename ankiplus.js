@@ -37,7 +37,7 @@ window.revBoard=function(){closeSheet();const f=document.querySelector('#cf');if
 // ── Kardeş (aynı kelimenin diğer anlam kartları) bugün gizlensin ──
 const _ans=window.answer;
 window.answer=function(e){const k=typeof rv!=='undefined'&&rv&&rv.k,w=k&&D.words[k];let sib=[];
- if(w&&w.sn&&w.of&&conf().buryRel!==false){sib=Object.keys(D.words).filter(x=>x!==k&&D.words[x].of===w.of&&D.words[x].sn&&D.words[x].s==1);const bd=dayStart();sib.forEach(x=>{D.words[x].bury=bd});if(sib.length)DV++}
+ if(w&&w.sn&&w.of&&conf().buryRel!==false){for(let n=1;n<=12;n++){const x=w.of+'#'+n,y=D.words[x];if(x!==k&&y&&y.of===w.of&&y.sn&&y.s==1)sib.push(x)}const bd=dayStart();sib.forEach(x=>{D.words[x].bury=bd});if(sib.length){const S=new Set(sib);for(const kk in memoC){const m=memoC[kk];if(kk.startsWith('cards|')&&kk.split('|')[2]==='0'&&m.v===DV)m.r=m.r.filter(x=>!S.has(x[0]))}}}
  const r=_ans.apply(this,arguments);if(sib.length&&rv&&rv.undo)rv.undo.sib=sib;return r};
 const _undo=window.revUndo;
 window.revUndo=function(){const u=typeof rv!=='undefined'&&rv&&rv.undo,sib=u&&u.sib;const r=_undo.apply(this,arguments);if(sib){sib.forEach(x=>{if(D.words[x])delete D.words[x].bury});DV++;save()}return r};
