@@ -83,15 +83,18 @@ async function lxSlotRead(f,l,progress){
   const data=await apkgFile(z,files.get(name),modern);
   return new Blob([data],{type:MIME[name.split('.').pop().toLowerCase()]||'image/jpeg'})
  };
- const notes=[];
- for(let a=0;a<rows.length;a++){
-  if(a%200===0&&progress){progress.textContent='Okunuyor '+a+' / '+rows.length;await new Promise(ok=>setTimeout(ok,0))}
-  const [mid,flds,tags]=rows[a],names=models[mid]?.flds?.map(x=>x?.name)||[];
-  const r=lxPhotoSource(String(flds).split('\x1f'),names,l);
-  r.imgs=r.imgs.filter(n=>files.get(n)&&/\.(png|webp|gif|jpe?g)$/i.test(n));
-  r.tags=String(tags||'');notes.push(r)
+ const build=lg=>rows.map(([mid,flds,tags])=>{
+  const names=models[mid]?.flds?.map(x=>x?.name)||[],r=lxPhotoSource(String(flds).split('\x1f'),names,lg);
+  r.imgs=r.imgs.filter(n=>files.get(n)&&/\.(png|webp|gif|jpe?g)$/i.test(n));r.tags=String(tags||'');return r});
+ // v544: Paketin dili, seçili dilden bağımsız olarak sözlükte en çok eşleşen dile göre bulunur
+ let best=null;
+ for(const lg of [l,...['en','de','ru'].filter(x=>x!==l)]){
+  if(progress){progress.textContent='Dil kontrol ediliyor ('+lg.toUpperCase()+')…';await new Promise(ok=>setTimeout(ok,0))}
+  const notes=build(lg),hits=notes.filter(r=>{const w=D.words[r.key];return r.w&&w&&!w.of&&nk(w.w)===nk(r.w)}).length;
+  if(!best||hits>best.hits)best={l:lg,notes,hits};
+  if(hits===notes.length)break
  }
- return {notes,read}
+ return {notes:best.notes,read,l:best.l}
 }
 // Gelen notları kutulara dağıt: ok = otomatik yerleşecek, rv = incelenecek
 function lxSlotPlan(notes,l){
@@ -192,11 +195,12 @@ async function lxSlotCommit(items,read,progress){
 }
 async function lxSlotImport(file,l){
  l=l||lang();
- const ui=lxPhotoDialog('Gemini resimleri · '+l.toUpperCase()),{d,button,show,out,clear,lock}=ui;
+ const ui=lxPhotoDialog('Gemini resimleri'),{d,button,show,out,clear,lock}=ui;
  const close=button('Kapat',()=>d.close());
  try{
   out.textContent='Deste okunuyor…';
-  const {notes,read}=await lxSlotRead(file,l,out);if(!d.open)return;
+  const scan=await lxSlotRead(file,l,out),{notes,read}=scan;if(!d.open)return;
+  l=scan.l;const h3=d.querySelector('h3');if(h3)h3.textContent='Gemini resimleri · '+(LNAME[l]||l.toUpperCase())+' sözlüğü';
   let plan=lxSlotPlan(notes,l),pos=0;
   const summary=()=>plan.ok.length+' resim kendi anlamına yerleşecek · '+plan.rv.length+' inceleme'+(plan.outside?' · sözlükte olmayan '+plan.outside:'')+(plan.noImg?' · resimsiz not '+plan.noImg:'');
   const slotView=it=>{const w=D.words[it.k],s=w&&it.j>=0?lxSlotInfo(w)[it.j]:null;return s?{text:(it.j+1)+'. anlam · '+s.tr+'\n'+(s.ex||'Cümle yok'),img:s.img?[getImg(s.img)]:[]}:{text:'Anlam belirlenemedi',img:[]}};
