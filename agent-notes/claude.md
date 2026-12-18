@@ -767,3 +767,5 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - v570: Yeni kart sırası = önem derecesi (lxImp: frekans sırası, yoksa ⭐ Siklik etiketi); sözlük sıralama etiketi 'Önem derecesi'; deste ayarlarında 'Önem sırasını kontrol et' (haftalık, D.impChk, deste listesinde 7 gün sonra uyarı); günlük yeni kart bir kerelik 1'e çekildi (conf.nd1).
 
 - v574: Claude düzeltmesi anlam kartlarına (kelime#n) ipucu/tür/seviye/kategori taşımıyordu; claudefix + kidFix (anki.js) ile ebeveynden eşitlenir.
+
+- v577: imgPos=back: arka yüzde resim artık "both" ile aynı şablon/yerleşimle (ayrı .vis eklemesi kaldırıldı).
