@@ -217,7 +217,7 @@ function lxArtLoad(l){if(!LX_ART_RE[l])return Promise.resolve();const e=LX_ART[l
  o.p=fetch('art-'+l+'.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const m=new Map();for(const x of t.split('\n')){if(!x||x[0]==='#')continue;const i=x.indexOf('\t');if(i>0)m.set(x.slice(0,i),x.slice(i+1))}o.m=m;o.p=null}).catch(()=>{o.p=null;o.m=null;delete LX_ART[l]});return o.p}
 // açılışta artikel dosyası yüklenir: çalışma modlarının ilk ekranında da artikel görünür
 setTimeout(function lxArtPre(){try{if(!window.booted||!D||!D.words)return setTimeout(lxArtPre,1500);const ks=Object.keys(D.words);Object.keys(LX_ART_RE).forEach(l=>{if(ks.some(k=>k.startsWith(l+':')))lxArtLoad(l)})}catch(e){}},1500);
-function lxArticle(l,w){const re=LX_ART_RE[l];if(!re||!w)return'';const ar=String(w.ar||'').replace(/<[^>]*>/g,' ').trim(),ma=ar.match(re);if(ma)return ma[1].toLowerCase();
+function lxArticle(l,w){const re=LX_ART_RE[l];if(!re||!w)return'';if(String(w.ar||'').trim()==='-')return'';const ar=String(w.ar||'').replace(/<[^>]*>/g,' ').trim(),ma=ar.match(re);if(ma)return ma[1].toLowerCase();
  const m=LX_ART[l]&&LX_ART[l].m;if(!m)return'';const raw=String(w.w||'').trim();if(!raw||/\s/.test(raw))return'';const C=raw[0].toUpperCase()+raw.slice(1);
  let a=m.get(raw)||m.get(C);if(!a)for(let i=1;i<C.length-2;i++){const t=C[i].toUpperCase()+C.slice(i+1);if(t.length>=3&&m.has(t)){a=m.get(t);break}}
  if(!a)return'';return a.replace('*','')}
@@ -393,11 +393,11 @@ function revSettings(){revLegacy();const d=document.querySelector('#v details.bo
 function rvPop(items){closeSheet();const m=document.createElement('div');m.className='rmenu2 rv-pop';m.innerHTML=`<div class="mbg" onclick="closeSheet()"></div><div class="rv-menu">${items}</div>`;document.body.append(m)}
 const RVI={bury:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v12H5z" stroke-dasharray="3 3"/><path d="M3 20h10"/><path d="M3 20V8"/></svg>',board:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-1 4-5 7-5s2 4 5 3"/><path d="M15 5l4 4-8 8H7v-4z"/></svg>'};
 function revMenu(){const w=D.words[rv.k],mk=/(^|\s)marked(\s|$)/.test(w.tags||''),I=n=>lxIcon(n,'solo');
- rvPop(`<button class="rvm-dis${rv.redo?' on':''}" ${rv.redo?'':'disabled'} onclick="revRedo()"><span class="rvi rvi-redo">${I('undo')}</span><span>Yeniden yap</span></button>
+ rvPop(`<button onclick="closeSheet();openEditor(rv.k,()=>revShow())"><span class="rvi">${I('edit')}</span><span>Kartı düzenle${LX_ART_RE[w.l]?' · artikel':''}</span></button>
+ <button class="rvm-dis${rv.redo?' on':''}" ${rv.redo?'':'disabled'} onclick="revRedo()"><span class="rvi rvi-redo">${I('undo')}</span><span>Yeniden yap</span></button>
  <button onclick="revFlagMenu()"><span class="rvi">${flagSvg(w.flag||0,24)}</span><span>Bayrak</span><i class="ad-tri"></i></button>
  <button onclick="revAct('mark')"><span class="rvi">${I('star')}</span><span>${mk?'İşareti kaldır':'Notu İşaretle'}</span></button>
- <button onclick="closeSheet();openEditor(rv.k,()=>revShow())"><span class="rvi">${I('edit')}</span><span>Notu düzenle</span></button>
- <button onclick="revAct('bury')"><span class="rvi">${RVI.bury}</span><span>Kartı Göm</span></button>
+  <button onclick="revAct('bury')"><span class="rvi">${RVI.bury}</span><span>Kartı Göm</span></button>
  <button onclick="revAct('susp')"><span class="rvi">${I('pause')}</span><span>Kartı Askıya Al</span></button>
  <button onclick="closeSheet();revDelete()"><span class="rvi">${I('trash')}</span><span>Notu Sil</span></button>
  <button onclick="closeSheet();revBoard()"><span class="rvi">${RVI.board}</span><span>Yazı tahtasını etkinleştir</span></button>`)}

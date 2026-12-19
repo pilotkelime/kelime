@@ -22,3 +22,5 @@ sent-head-row
 sync-silent
 v397-fixes
 new-queue-importance
+prefs-lesson-tab
+settings-controls
