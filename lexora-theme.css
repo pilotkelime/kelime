@@ -3610,3 +3610,13 @@ html:has(#cf),html:has(#cf) body,html.lx-card,html.lx-card body{overscroll-behav
 .lxsl-b button{min-width:38px;min-height:40px;padding:0;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-weight:700}
 .lxsl-b button.on{background:var(--ac);border-color:var(--ac);color:#fff}
 .lxsl-b button.on.l5{background:#2e7d32;border-color:#2e7d32}
+
+/* v621: Eşleştir başlığı — bayrak ve tam ekran sağda yan yana; çalışma resimleri köşesiz ve büyük, seçenekler daha sıkı */
+body.study-match-mode #p .mhead .mfs{margin-left:0}
+body.study-match-mode #p .mhead .mfs.mlang{margin-left:auto}
+body.study-match-mode #p .mhead small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sm .pics img.pic,#v .qbox .pics img.pic{border-radius:0!important}
+.sm .pics img.pic{max-height:max(220px,calc(100dvh - 440px))}
+.sm-body{gap:8px}
+.sm-foot .sm-opt{min-height:52px;padding:8px 12px;margin:0}
+.sm-foot{gap:6px}
