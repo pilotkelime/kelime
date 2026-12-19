@@ -834,3 +834,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v600
 - Sözlük filtresi: Seviye çoklu seçim (f.lv = "1,2,k,ign"; dfLvSet, dfdSet toggle, dfClearLv). tests/dict-lv-multi.cjs
+
+## v601
+- Çekimli biçim (hiring) kart sayfasında: kökte resim yoksa kendi resmi gösterilir (pairsHtml). tests/form-own-image.cjs
