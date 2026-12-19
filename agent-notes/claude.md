@@ -853,3 +853,4 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - v610: bayrak çevirisi gizleme/işaretleme kartın her yerinde (#qa span), özel şablonlu modellerde de çalışır; cümle dokunuşu bayrağın bulunduğu bloğa bağlı.
 - v611: bayrak/çeviri düzeni #qa olmayan (apkg) şablonlarda da: tüm body span taranır, gizleme .lxtr{display:none!important} sınıfıyla, açma .on sınıfı; şablon CSS ezemez. Ses okuması .lxtr atlar.
 - v612: tüm dillerde kelime kartları (Kelime/Cümle/Türkçe alanlı modeller) standart BUILTIN şablonla çizilir; içe aktarılan modellerin şablon/CSS'i kullanılmaz (notlar değişmez). Notsuz kartlar da aynı bayrak yapısını kullanır. tests/std-template.cjs
+- v613: cümle/çeviri düzeni cardHtml içinde (lxStdSent, DOMParser) kurulur; gizleme sabit head CSS, aç/kapa satır içi onclick. Kart içi betik hiç çalışmasa da doğru görünür. tests/static-flag.cjs
