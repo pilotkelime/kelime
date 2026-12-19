@@ -851,3 +851,4 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - v608: cümle sonunda cümlenin dilinin bayrağı (🇩🇪/🇬🇧/🇷🇺, dokununca çeviriyi açar), Türkçe çevirinin sonunda 🇹🇷 (dokununca kapatır). Ses okumada bayraklar atlanır.
 - v609: ders menüsüne "Dersin kursuna git" ve "Kursun biten dersleri" (lessonCourseGo). tests/lesson-course-go.cjs
 - v610: bayrak çevirisi gizleme/işaretleme kartın her yerinde (#qa span), özel şablonlu modellerde de çalışır; cümle dokunuşu bayrağın bulunduğu bloğa bağlı.
+- v611: bayrak/çeviri düzeni #qa olmayan (apkg) şablonlarda da: tüm body span taranır, gizleme .lxtr{display:none!important} sınıfıyla, açma .on sınıfı; şablon CSS ezemez. Ses okuması .lxtr atlar.
