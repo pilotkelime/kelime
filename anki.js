@@ -188,8 +188,8 @@ function normFront(q,a){const F=n=>`\\{\\{(?:[^}:]*:)*${n}\\}\\}`,W=n=>new RegEx
  if(!B('Cümle').test(hq)&&B('Resim').test(hq)&&B('Cümle').test(ha)){const aM=ha.match(W('Cümle'));const chunk=aM?aM[1]:'<div class="sent">{{Cümle}}</div>';const im=hq.match(W('Resim'))||hq.match(B('Resim'));const at=im?hq.indexOf(im[0])+im[0].length:hq.length;hq=hq.slice(0,at)+chunk+hq.slice(at);if(aM)ha=ha.replace(aM[1],'')}
  return[hq,ha]}
 // v491: çok resimli kartta resimler ve cümleler eşleşir (kelime paneliyle aynı kural): ilk min(resim,cümle) cümle kendi resminin altında, fazla cümleler altta numaralı.
-function pairField(w){if(w.sn)return null;const im=w.imgs||(w.img?[w.img]:[]);if(im.length<2)return null;let ss=[];try{ss=sentsOfW(w)}catch(e){}if(ss.length<2)return null;if(w.note&&im.length===ss.length)return null;
- const m=Math.min(im.length,ss.length),word=w.w||'',cap=(x,i,num)=>`<div class="vs-cap pcap">${num?`<b class="pcn">${i+1}.</b> `:''}${bold(x.s,word)}${x.t?`<span class="vs-tr">${x.h?x.t:esc(x.t)}</span>`:''}</div>`;
+function pairField(w){if(w.sn)return null;const im=w.imgs||(w.img?[w.img]:[]);if(im.length<2)return null;let ss=[];try{ss=sentsOfW(w)}catch(e){}if(ss.length<2)return null;if(w.note&&im.length===ss.length&&!lxStdModel(D.models&&D.models[w.note.mid]))return null;// v617: standart şablonda çok anlamlı kart her zaman yan yana numaralı düzenle
+ const m=Math.min(im.length,ss.length),word=w.w||'',L=(()=>{try{return cardLang(w)}catch(e){return'en'}})(),cap=(x,i,num)=>`<div class="vs-cap pcap">${num?`<b class="pcn">${i+1}.</b> `:''}${x.t?lxStdSent(bold(x.s,word)+' <span>🇹🇷</span><span>'+(x.h?x.t:esc(x.t))+'</span>',L,''):bold(x.s,word)}</div>`;
  return`<div class="pp${im.length%2?' odd':''}">${im.map((src,i)=>`<div class="pr"><span class="pn">${i+1}.</span><img src="${esc(src)}">${i<m?cap(ss[i],i,false):''}</div>`).join('')}</div>${ss.length>m?`<div class="pprest">${ss.slice(m).map((x,j)=>cap(x,m+j,true)).join('')}</div>`:''}`}
 // v613: cümle/çeviri düzeni kart HTML'i üretilirken kurulur (kart içi betiğe bağlı değil):
 // cümle sonunda dilin bayrağı, çeviri gizli (.lxtr, sabit CSS) ve sonunda 🇹🇷; dokununca açılır/kapanır.

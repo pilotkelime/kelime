@@ -21,5 +21,5 @@ const r=await p.evaluate(async()=>{const now=Date.now(),o={},base={l:'en',s:1,lv
 console.log(JSON.stringify(r));
 for(const k of['builtin','note']){const x=r[k];assert.equal(x.pr.length,2,k+': 2 resim');assert.ok(/company sells/.test(x.pr[0])&&/traitor/.test(x.pr[1]),k+': hazır cümleler kendi resminin altında');assert.equal(x.rest.length,1,k);assert.ok(/^3\./.test(x.rest[0])&&/popular/.test(x.rest[0]),k+': 3. cümle altta');assert.equal(x.sentOnce,1,k+': cümle iki kez çıkmamalı');assert.ok(x.hasWord)}
 assert.equal(r.builtinEq.pr.length,2);assert.equal(r.builtinEq.rest.length,0);assert.ok(/One brand/.test(r.builtinEq.pr[0])&&/Two brand/.test(r.builtinEq.pr[1]),'yerleşik şablonda eşit sayı da eşleşmeli');
-assert.equal(r.noteEq.pr.length,0,'eşit sayıda Anki notu kendi şablonunda kalır');assert.equal(r.single.pr.length,0);
+assert.equal(r.noteEq.pr.length,3,'v617: eşit sayıda Anki notu da standart yan yana düzende');assert.equal(r.single.pr.length,0);
 assert.deepEqual(errs,[]);console.log('OK card-pairs');await b.close()})().catch(e=>{console.error(e.message);process.exit(1)})
