@@ -9,4 +9,4 @@ const g=await p.evaluate(()=>document.querySelector('#sh .dict a.first').getAttr
 const p2=await mk('Mozilla/5.0 (X11; Linux x86_64) Chrome/120');await p2.evaluate(()=>card('plethora','x','en'));await p2.waitForSelector('#sh .dict a');
 const g2=await p2.evaluate(()=>document.querySelector('#sh .dict a.first').getAttribute('href'));
 console.log(JSON.stringify(r),g.slice(0,90),g2.slice(0,60));
-const ok=r.cont&&r.before&&g.startsWith('intent://')&&g.includes('TEXT=plethora')&&g.includes('browser_fallback_url')&&g2.startsWith('https://translate.google.com');console.log(ok?'PASS':'FAIL');await b.close();process.exit(ok?0:1)})();
+const ok=r.cont&&r.h3&&g.startsWith('intent://')&&g.includes('TEXT=plethora')&&g.includes('browser_fallback_url')&&g2.startsWith('https://translate.google.com');console.log(ok?'PASS':'FAIL');await b.close();process.exit(ok?0:1)})();
