@@ -270,7 +270,7 @@ addEventListener("message",e=>{if(!e.data||!e.data.ktap)return;const f=document.
 function sizeFc(){const f=document.querySelector(".fcf");if(!f)return;if(tab==='study'&&mode==='fc'){f.style.height='';return}if(tab==='lesson'&&mode==='fc'){f.style.height=Math.max(560,Math.round(innerHeight*.78))+"px";return}const nav=document.querySelector("#nav");f.style.height=Math.max(260,innerHeight-f.getBoundingClientRect().top-(nav?nav.offsetHeight:0)-74)+"px"}
 addEventListener("resize",sizeFc);
 let lxPtrObs=null;function lxNoPullRefresh(){const h=document.documentElement;h.classList.add('lx-card');if(!lxPtrObs){lxPtrObs=new MutationObserver(()=>{if(!document.querySelector('#cf'))h.classList.remove('lx-card')});lxPtrObs.observe(document.body,{childList:true,subtree:true})}}
-async function showCard(frame,w,ans){try{lxNoPullRefresh()}catch(e){}const lg=(tab==='study'||tab==='lesson')&&mode==='fc';frame.srcdoc=await cardHtml(w,ans,lg,!lg)}
+async function showCard(frame,w,ans){lxQTok++;try{lxNoPullRefresh()}catch(e){}const lg=(tab==='study'||tab==='lesson')&&mode==='fc';frame.srcdoc=await cardHtml(w,ans,lg,!lg)}
 
 // tekrar ekranı
 let rv=null;
@@ -316,16 +316,22 @@ function revShow(){const v=$('#v'),k=counts(rv.deck),cur=rv.only?[rv.only,D.word
 function revSenseOpen(){const w=D.words[rv.k],p=w&&D.words[w.of];if(!p)return;card(p.w,p.ex||p.w,w.of.slice(0,2))}
 function cardLang(w){const k=Object.keys(D.words).find(k=>D.words[k]===w)||'';return k.slice(0,2)==='de'?'de':k.slice(0,2)==='ru'?'ru':'en'}
 let lxQTok=0;
-async function lxRunQ(items){const my=++lxQTok;try{appAudio.pause();speechSynthesis.cancel()}catch(e){}
+// v620: otomatik okuma sırası. Emoji/bayrak okunmaz; telefonda o dilin sesi yoksa atlanır; hata olursa bir kez yeniden denenir, olmazsa uyarı vermeden geçilir.
+function lxSpeakable(t){return String(t||'').replace(/[\u{1F1E6}-\u{1F1FF}]/gu,'').replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu,'').replace(/\s+/g,' ').trim()}
+function lxHasVoice(lg){try{const vs=speechSynthesis.getVoices();if(!vs||!vs.length)return true;const b=String(lg||'').slice(0,2).toLowerCase();return vs.some(v=>String(v.lang||'').toLowerCase().replace('_','-').startsWith(b))}catch(e){return true}}
+function lxSpeakWait(t,lang,rate,my){return new Promise(r=>{let n=0,st=false,done=false,err=null;const fin=()=>{if(done)return;done=true;clearInterval(iv);r(err)};
+ speak(t,lang,rate,x=>{if(x&&x.err&&!x.retry){err=x.err;fin()}});
+ const iv=setInterval(()=>{const sp=speechSynthesis.speaking||speechSynthesis.pending;if(sp)st=true;n++;if(my!==lxQTok||(st&&!sp)||n>160)fin()},150)})}
+async function lxRunQ(items){const my=++lxQTok;try{appAudio.pause();speechSynthesis.cancel()}catch(e){}await new Promise(r=>setTimeout(r,250));
  for(const it of items){if(my!==lxQTok)return;
   if(it.src){appAudio.src=it.src;await new Promise(r=>{appAudio.onended=r;appAudio.onerror=r;appAudio.play().catch(r)})}
-  else if(it.t){speak(it.t,it.lang,it.rate);await new Promise(r=>{let n=0,st=false;const iv=setInterval(()=>{const sp=speechSynthesis.speaking||speechSynthesis.pending;if(sp)st=true;n++;if(my!==lxQTok||(st&&!sp)||n>160){clearInterval(iv);r()}},150)})}}}
-function autoTts(w,ans){lxQTok++}
+  else if(it.t){const t=lxSpeakable(it.t);if(!t||!lxHasVoice(it.lang))continue;const e=await lxSpeakWait(t,it.lang,it.rate,my);if(e&&my===lxQTok){await new Promise(r=>setTimeout(r,400));await lxSpeakWait(t,it.lang,it.rate,my)}}}}
+function autoTts(w,ans){}// v620: sıra kart değişince showCard'da iptal edilir (eskiden 0,7 sn sonra yeni sırayı da kesiyordu)
 function replay(){const w=D.words[rv.k];if(!w)return;speak(rv.ans&&w.ex?w.ex.replace(/[^\p{L}\p{N}\s'’,.!?-]/gu,' '):w.w,cardLang(w))}
 const appAudio=new Audio();
 addEventListener("message",e=>{const d=e.data;if(d&&d.kswipe&&rv&&rv.ans){const f=document.querySelector("#cf");if(f&&e.source===f.contentWindow){const m={u:[1,"↑ Tekrar"],l:[2,"← Zor"],r:[3,"→ İyi"],d:[4,"↓ Kolay"]}[d.kswipe];if(m){toast(m[1]);answer(m[0])}}return}if(!d||!d.kplay)return;const f=document.querySelector("#cf");if(!f||e.source!==f.contentWindow)return;if(rv)rv.snd=true;
  if(d.kplay.q){lxRunQ(d.kplay.q);return}
- appAudio.pause();if(d.kplay.src){appAudio.src=d.kplay.src;appAudio.play().catch(()=>{})}else if(d.kplay.t)speak(d.kplay.t,d.kplay.lang,d.kplay.rate)});
+ appAudio.pause();if(d.kplay.src){appAudio.src=d.kplay.src;appAudio.play().catch(()=>{})}else if(d.kplay.t){const t=lxSpeakable(d.kplay.t);if(t)speak(t,d.kplay.lang,d.kplay.rate)}});
 function flagSvg(i,sz){const c=i&&FLAGS[i]?FLAGS[i][1]:'none',s=i?'none':'#9aa4b2';return`<svg viewBox="0 0 24 24" width="${sz||22}" height="${sz||22}" aria-hidden="true"><path d="M5 21V4h2v1h11l-2.2 4.2L18 13.5H7V21z" fill="${c}" stroke="${s}" stroke-width="${i?0:1.6}" stroke-linejoin="round"/></svg>`}
 function revFlagMenu(){const w=D.words[rv.k];rvPop('<div class="fgh">Bayrak</div>'+FLAGS.map(([n,c],i)=>`<button class="fgrow${(w.flag||0)===i?' on':''}" onclick="revAct('flag',${i})"><span class="rvi">${flagSvg(i,26)}</span><span>${i?n:'Bayrak Yok'}</span>${(w.flag||0)===i?'<i>✓</i>':''}</button>`).join(''))}
 // v615: Kırmızı = resim hatası (Gemini'ye yeniden çizim), Sarı = metin hatası (Claude düzeltmesi). Anki'deki 2 numaralı bayrak (turuncu) burada sarıdır.
