@@ -24,7 +24,7 @@ assert.ok(await p.evaluate(()=>!!document.querySelector('.rtop button[aria-label
 await p.click('.rtop button[aria-label="Geri al"]');await p.waitForTimeout(400);
 const w2=await p.evaluate(k=>({susp:!!D.words[k].susp,s:D.words[k].s}),key);assert.ok(!w2.susp&&w2.s===1,'geri al');
 await p.click('.rtop button[aria-label="Seçenekler"]');await p.waitForTimeout(300);
-const mn=await p.evaluate(()=>document.querySelector('.rmenu2').textContent);assert.ok(/Yeniden yap/.test(mn)&&/Bayrak/.test(mn)&&/Notu düzenle/.test(mn)&&/Kartı Askıya Al/.test(mn),'menü');
+const mn=await p.evaluate(()=>document.querySelector('.rmenu2').textContent);assert.ok(/Yeniden yap/.test(mn)&&/Bayrak/.test(mn)&&/Kartı düzenle/.test(mn)&&/Kartı Askıya Al/.test(mn),'menü');
 await p.evaluate(()=>closeSheet());await p.click('.rtop button[aria-label="Ayarlar"]');await p.waitForTimeout(300);
 const gn=await p.evaluate(()=>document.querySelector('.rmenu2').textContent);assert.ok(/Seslendir/.test(gn)&&/Deste ayarları/.test(gn)&&/Kart bilgisi/.test(gn),'çark menüsü');
 await p.evaluate(()=>closeSheet());
