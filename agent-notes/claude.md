@@ -789,3 +789,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v585
 - newOrdered: cfx (Claude düzeltmeli) kartlar önce, sonra diğerleri; ikisi de önem sırasıyla.
+
+## v586
+- claudefix.js: lxAnkiReset (çalışılmış aktif kartlar → yeni+seviye 1; s!=1/susp/bury dokunulmaz; D.scUndo ile geri al; günlük yeni 30). study.js: so().ord (imp/lesson/level/rnd) + lxOrd; Öğren modu sırayı izler (quiz.js). tests/ankireset-order.cjs

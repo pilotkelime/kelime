@@ -1,0 +1,11 @@
+const {chromium}=require(process.env.PLAYWRIGHT_PATH);(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await(await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'})).newPage();const errs=[];p.on('pageerror',e=>{if(!/serviceWorker/i.test(e.message))errs.push(e.message)});p.on('dialog',d=>d.accept());
+await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(900);
+const r=await p.evaluate(async()=>{D.words={};const mk=(w,o)=>D.words['en:'+w]={w,l:'en',s:1,lv:1,tr:'x'+w,en:w,pos:'Noun',ex:'a '+w,...o};
+ mk('old',{lv:4,sc:{t:2,ivl:40,fac:2500,due:1,reps:5,lapses:0,pos:1}});mk('lrn',{lv:1,sc:{t:1,ivl:0,due:1,reps:1,lapses:0,pos:2}});mk('knw',{s:2,susp:true,lv:4,sc:{t:2,ivl:90,due:1,reps:9,lapses:0,pos:3}});mk('nw',{sc:{t:0,due:0,ivl:0,fac:0,reps:0,lapses:0,pos:4}});
+ const oldDays=conf().new.perDay;lxAnkiReset();const a={old:D.words['en:old'].sc.t,oldlv:D.words['en:old'].lv,lrn:D.words['en:lrn'].sc.t,knwT:D.words['en:knw'].sc.t,knwS:D.words['en:knw'].s,knwI:D.words['en:knw'].sc.ivl,per:conf().new.perDay,tr:D.words['en:old'].tr};
+ lxAnkiResetUndo();const u={old:D.words['en:old'].sc.t,oldlv:D.words['en:old'].lv,per:conf().new.perDay,oldDays};
+ const l=[D.words['en:old'],D.words['en:nw']];so().ord='imp';const o1=lxOrd(l).map(w=>w.w);so().ord='lesson';const o2=lxOrd(l).map(w=>w.w);so().ord='level';const o3=lxOrd(l).map(w=>w.w);
+ return{a,u,o1,o2,o3}});
+console.log(JSON.stringify(r),errs.join('|'));const a=r.a,u=r.u;
+const ok=a.old===0&&a.oldlv===1&&a.lrn===0&&a.knwT===2&&a.knwS===2&&a.knwI===90&&a.per===30&&a.tr==='xold'&&u.old===2&&u.oldlv===4&&u.per===u.oldDays&&r.o2.join()==='old,nw'&&r.o3[0]==='nw'&&!errs.length;
+console.log(ok?'OK ankireset-order':'FAIL');await b.close();process.exit(ok?0:1)})();
