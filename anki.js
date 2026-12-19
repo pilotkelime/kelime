@@ -304,7 +304,8 @@ addEventListener("message",e=>{const d=e.data;if(d&&d.kswipe&&rv&&rv.ans){const 
  appAudio.pause();if(d.kplay.src){appAudio.src=d.kplay.src;appAudio.play().catch(()=>{})}else if(d.kplay.t)speak(d.kplay.t,d.kplay.lang,d.kplay.rate)});
 function flagSvg(i,sz){const c=i&&FLAGS[i]?FLAGS[i][1]:'none',s=i?'none':'#9aa4b2';return`<svg viewBox="0 0 24 24" width="${sz||22}" height="${sz||22}" aria-hidden="true"><path d="M5 21V4h2v1h11l-2.2 4.2L18 13.5H7V21z" fill="${c}" stroke="${s}" stroke-width="${i?0:1.6}" stroke-linejoin="round"/></svg>`}
 function revFlagMenu(){const w=D.words[rv.k];rvPop('<div class="fgh">Bayrak</div>'+FLAGS.map(([n,c],i)=>`<button class="fgrow${(w.flag||0)===i?' on':''}" onclick="revAct('flag',${i})"><span class="rvi">${flagSvg(i,26)}</span><span>${i?n:'Bayrak Yok'}</span>${(w.flag||0)===i?'<i>✓</i>':''}</button>`).join(''))}
-const FLAGS=[['Yok',''],['Kırmızı','#e5484d'],['Turuncu','#f76b15'],['Yeşil','#30a46c'],['Mavi','#3b82f6'],['Pembe','#e93d82'],['Turkuaz','#12a594'],['Mor','#8e4ec6']];
+// v615: Kırmızı = resim hatası (Gemini'ye yeniden çizim), Sarı = metin hatası (Claude düzeltmesi). Anki'deki 2 numaralı bayrak (turuncu) burada sarıdır.
+const FLAGS=[['Yok',''],['Kırmızı · resim hatası','#e5484d'],['Sarı · metin hatası','#f5c400'],['Yeşil','#30a46c'],['Mavi','#3b82f6'],['Pembe','#e93d82'],['Turkuaz','#12a594'],['Mor','#8e4ec6']];
 function snap(){if(typeof rv!=='undefined'&&rv)rv.redo=null;const k=rv.k;rv.undo={k,w:JSON.parse(JSON.stringify(D.words[k])),day:JSON.parse(JSON.stringify(today())),rl:(D.revlog||[]).length}}
 
 // v554: cevap hızı — her cevapta 54 MB'lık depoyu yazmak ve 68 bin kartı yeniden taramak telefonu donduruyordu.
@@ -324,13 +325,13 @@ function lxStudyRes(k,r){try{const w=D.words[k];if(!w||w.s!==1||(w.of&&!w.sn))re
  if(!ex){if(e>=3){if(recent)return 0;if(s.t===2&&s.due>dayStart(now)+DAY-1)return 0}
   else{if(s.t===0)return 0;if(now-(s.lr||0)<2*6e4)return 0}}
  const t=today(),lg=k.split(':')[0],l0=w.lv||lvFromSc(s);
- logAct('rev');logAct('r'+e);if(s.t===0){t.n++;t.nl[lg]=(t.nl[lg]||0)+1}else if(s.t===2){t.r++;t.rl[lg]=(t.rl[lg]||0)+1}
- w.sc=nextSc(s,e,now,true);w.sc.lr=now;w.due=w.sc.due;if(s.t!==2&&w.sc.t===2)logAct('gr');syncLv(w);senseRoll(w);
- if(kn){w.s=2;w.susp=true;senseRoll(w);logAct('kn')}else if(w.lv&&w.lv!==l0)toast('📶 '+(w.w||'')+' · seviye '+l0+' → '+w.lv);
+ logAct('rev',1,lg);logAct('r'+e,1,lg);if(s.t===0){t.n++;t.nl[lg]=(t.nl[lg]||0)+1}else if(s.t===2){t.r++;t.rl[lg]=(t.rl[lg]||0)+1}
+ w.sc=nextSc(s,e,now,true);w.sc.lr=now;w.due=w.sc.due;if(s.t!==2&&w.sc.t===2)logAct('gr',1,lg);syncLv(w);senseRoll(w);
+ if(kn){w.s=2;w.susp=true;senseRoll(w);logAct('kn',1,lg)}else if(w.lv&&w.lv!==l0)toast('📶 '+(w.w||'')+' · seviye '+l0+' → '+w.lv);
  D.revlog=D.revlog||[];D.revlog.push({t:now,k,e,kn:kn?1:undefined,ty:s.t,iv:s.t===2?s.ivl:0,ni:w.sc.t===2?w.sc.ivl:0,ms:0,src:'st'});if(D.revlog.length>100000)D.revlog.splice(0,D.revlog.length-100000);
  if(typeof _nq!=='undefined')_nq=null;DV++;save();return 1}catch(x){return 0}}
-function answer(e){const kn=e===5;if(kn)e=4;const w=D.words[rv.k],s=sc(w),t=today();logAct('rev');logAct('r'+(kn?4:e));snap();if(s.t===0){t.n++;const lg0=rv.k.split(':')[0];t.nl[lg0]=(t.nl[lg0]||0)+1}else if(s.t===2){t.r++;const lg1=rv.k.split(':')[0];t.rl[lg1]=(t.rl[lg1]||0)+1}
- const l0=w.lv||lvFromSc(s);w.sc=nextSc(s,e,Date.now(),true);w.due=w.sc.due;if(s.t!==2&&w.sc.t===2)logAct('gr');syncLv(w);senseRoll(w);if(!kn&&w.s==1&&w.lv&&w.lv!==l0)toast('📶 '+(w.w||'')+' · seviye '+l0+' → '+w.lv);if(kn){w.s=2;w.susp=true;senseRoll(w);logAct('kn')}D.revlog=D.revlog||[];D.revlog.push({t:Date.now(),k:rv.k,e,kn:kn?1:undefined,ty:s.t,iv:s.t===2?s.ivl:0,ni:w.sc.t===2?w.sc.ivl:0,ms:Math.min(60000,Date.now()-(rv.shown||Date.now()))});if(D.revlog.length>100000)D.revlog.splice(0,D.revlog.length-100000);
+function answer(e){const kn=e===5;if(kn)e=4;const w=D.words[rv.k],s=sc(w),t=today(),lgA=rv.k.split(':')[0];logAct('rev',1,lgA);logAct('r'+(kn?4:e),1,lgA);snap();if(s.t===0){t.n++;const lg0=rv.k.split(':')[0];t.nl[lg0]=(t.nl[lg0]||0)+1}else if(s.t===2){t.r++;const lg1=rv.k.split(':')[0];t.rl[lg1]=(t.rl[lg1]||0)+1}
+ const l0=w.lv||lvFromSc(s);w.sc=nextSc(s,e,Date.now(),true);w.due=w.sc.due;if(s.t!==2&&w.sc.t===2)logAct('gr',1,lgA);syncLv(w);senseRoll(w);if(!kn&&w.s==1&&w.lv&&w.lv!==l0)toast('📶 '+(w.w||'')+' · seviye '+l0+' → '+w.lv);if(kn){w.s=2;w.susp=true;senseRoll(w);logAct('kn',1,lgA)}D.revlog=D.revlog||[];D.revlog.push({t:Date.now(),k:rv.k,e,kn:kn?1:undefined,ty:s.t,iv:s.t===2?s.ivl:0,ni:w.sc.t===2?w.sc.ivl:0,ms:Math.min(60000,Date.now()-(rv.shown||Date.now()))});if(D.revlog.length>100000)D.revlog.splice(0,D.revlog.length-100000);
  if(e===1&&s.t===2){const lf=conf().lapse.leechFails||8,n=w.sc.lapses;if(n>=lf&&(n-lf)%Math.max(1,Math.ceil(lf/2))===0){addTag(w,'leech');if(false){}else toast('⚠️ Sülük kart: "'+w.w+'" '+n+' kez unutuldu. Kartı düzenlemeyi düşün.')}}
  if(rv.only){if(typeof lxMarkDailyWordReviewed==='function')lxMarkDailyWordReviewed(rv.only);const ws=D.words[rv.k]?D.words[rv.k].w:'';save();toast('✅ '+ws+' · '+(kn?'Biliyorum':['','Tekrar','Zor','İyi','Kolay'][e]));go('lib');return}
  rv.ans=false;lxAnsSave([rv.k,w.of].filter(Boolean),kn,s.t===0);revShow()}

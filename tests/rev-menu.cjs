@@ -15,6 +15,6 @@ const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),
  revRedo();await W(400);o.afterRedo=D.words[k0].sc.reps;o.redoCleared=!rv.redo;
  revMenu();document.querySelectorAll('.rv-menu button')[1].click();o.flagRows=document.querySelectorAll('.rv-menu .fgrow').length;closeSheet();return o});
 console.log(JSON.stringify(r));
-assert.ok(r.gearBtn);assert.deepEqual(r.menu.map(x=>x.replace(/\s+/g,' ')).length,8);assert.ok(r.redoDis);assert.equal(r.gear.length,5);
+assert.ok(r.gearBtn);assert.deepEqual(r.menu.map(x=>x.replace(/\s+/g,' ')).length,8);assert.ok(r.redoDis);assert.equal(r.gear.length,6);assert.ok(r.gear.includes("Otomatik ses ayarı"));
 assert.ok(r.afterAns>r.afterUndo,'geri al çalışmalı');assert.ok(r.redoSet&&r.redoOn,'yeniden yap açılmalı');assert.equal(r.afterRedo,r.afterAns,'yeniden yap cevabı geri getirmeli');assert.ok(r.redoCleared);assert.equal(r.flagRows,8);
 assert.deepEqual(errs,[]);console.log('OK rev-menu');await b.close()})().catch(e=>{console.error(e.message);process.exit(1)})

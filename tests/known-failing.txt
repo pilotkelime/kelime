@@ -7,3 +7,18 @@ button-audit
 feed-paste-fallback
 text-player-standard
 youtube-import
+# 19.12.2026 (Claude): v603'te de bozuk olduğu doğrulandı (bugünkü işlerden önce)
+ad-quota-freq
+bulk-delete
+card-inline-audio
+claude-fix
+export-nogem
+font-scale
+native-ui-guard
+pen-line
+restore-parts
+sense-sent-tr
+sent-head-row
+sync-silent
+v397-fixes
+new-queue-importance

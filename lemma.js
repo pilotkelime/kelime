@@ -55,7 +55,7 @@ function fqRank(l,w){const m=FQ[l]&&FQ[l].m;if(!m||!w||!w.w)return 0;let t=norm(
 const picGood=w=>!!(w&&(w.img||(w.imgs&&w.imgs.length))&&(w.ruPilot||/(^|\s)\S*(g[uü]ncel|kaynak::gemini)\S*(\s|$)/i.test(w.tags||'')));
 // Resmi çizilmesi gereken anlam indeksleri: resmi hiç olmayanlar, anlam sayısı resim sayısından fazlaysa sondakiler, 🎨 ile işaretlenenler
 const imgCount=w=>(w.imgs&&w.imgs.length)||(w.img?1:0);
-const imgGaps=w=>{if(!w||w.s==3||w.of||!(w.tr||w.en||w.note))return[];const n=Math.max(1,String(w.tr||w.en||'').split(/\s+\/\s+|\n/).filter(x=>x.trim()).length),c=picGood(w)?imgCount(w):0,out=new Set();const gs=new Set(w.gs||[]);for(let i=c;i<n;i++)if(c||!gs.has(i))out.add(i);(w.rd||[]).forEach(i=>{if(i<n)out.add(i)});return[...out].sort((a,b)=>a-b)};
+const imgGaps=w=>{if(!w||w.s==3||w.of||!(w.tr||w.en||w.note))return[];const n=Math.max(1,String(w.tr||w.en||'').split(/\s+\/\s+|\n/).filter(x=>x.trim()).length),c=picGood(w)?imgCount(w):0,out=new Set();const gs=new Set(w.gs||[]);for(let i=c;i<n;i++)if(c||!gs.has(i))out.add(i);(w.rd||[]).forEach(i=>{if(i<n)out.add(i)});if(w.flag===1)for(let i=0;i<n;i++)out.add(i);return[...out].sort((a,b)=>a-b)};
 const needsPic=w=>imgGaps(w).length>0;
 const wWeakI=w=>{const im=w.imgs&&w.imgs.length>1?w.imgs:null,sl=w.sl;if(!im||!sl)return-1;let bi=-1,bv=99;Object.keys(sl).map(Number).sort((a,b)=>a-b).forEach(i=>{if(i<im.length&&sl[i]<bv){bv=sl[i];bi=i}});return bi},wThumb=w=>{const i=wWeakI(w);return i>=0?w.imgs[i]:w.img};
 const wMean=w=>{const i=wWeakI(w),t=String(w.tr||'').split(/\s+\/\s+|\n/).map(x=>x.trim()).filter(Boolean);return i>0&&t[i]?t[i]:''};

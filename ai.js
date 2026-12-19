@@ -119,7 +119,7 @@ async function aiForSheet(word,src,l,k){const b=$('#aib');if(b){b.disabled=true;
   const old=D.words[k]||{w:word,s:0,int:0};let target=k;
   if(lk!==k&&!/\s/.test(word)&&lem){const base=D.words[lk]||{w:lem,s:0,int:0};if(!base.s){base.s=1;base.lv=1}D.words[lk]=base;aiApply(lk,r);syncLv(base);
    D.words[k]={...old,w:word,of:lk,s:old.s&&old.s!=3?old.s:1,lv:old.lv||1,tr:D.words[lk].tr,en:D.words[lk].en};target=lk}
-  else{const w={...old,w:old.w||word};if(sent&&!w.ex)w.ex=sent;if(!w.s||w.s==3){w.s=1;w.lv=1;logAct('lq')}D.words[k]=w;aiApply(k,r);syncLv(D.words[k])}
+  else{const w={...old,w:old.w||word};if(sent&&!w.ex)w.ex=sent;if(!w.s||w.s==3){w.s=1;w.lv=1;logAct('lq',1,k.split(':')[0])}D.words[k]=w;aiApply(k,r);syncLv(D.words[k])}
   window._aiLast=null;save();toast('✨ Sözlüğe eklendi: '+(D.words[target].w));const sh=window._sheet;window._aiFresh=target;if(sh)card(sh.word,sh.src,sh.lang,sh.ext)}
  catch(e){if(b){b.disabled=false;b.textContent='✨ '+aiName()+' ile hazırla'}aiDownMark(e);const nice=/credit|prepay|billing|quota|exhaust/i.test(e.message||'')?aiName()+' kredisi/kotası bitmiş (AI Studio\'dan yükle ya da Ayarlar\'dan başka anahtar ekle). Ücretsiz sözlük anlamı kullanıldı.':e.message;const au=$('#aiauto');if(au)au.textContent='⚠️ '+nice;toast(nice)}}
 // Toplu doldurma (kart tarayıcısından)

@@ -29,9 +29,10 @@ async function lxClaudeExport(only){
   say('Sözlük hazırlanıyor…');
   const models={};for(const [id,m] of Object.entries(D.models||{}))models[id]={name:m.name,flds:m.flds};
   const words={};let n=0;
-  for(const [k,w] of Object.entries(D.words)){if(only&&!(w&&w.sc&&(w.sc.reps>0||w.sc.t>0)))continue;words[k]=lxClaudeRow(k,w);if(++n%2000===0){say(n+' kart…');await new Promise(r=>setTimeout(r,0))}}
+  const YF=new Set();if(only==='flag')for(const [k,w] of Object.entries(D.words))if(w&&w.flag===2){const p=k.includes('#')?k.split('#')[0]:(w.of||k);YF.add(p)}
+  for(const [k,w] of Object.entries(D.words)){if(only==='flag'){if(!YF.has(k.split('#')[0])&&!(w&&YF.has(w.of)))continue}else if(only&&!(w&&w.sc&&(w.sc.reps>0||w.sc.t>0)))continue;words[k]=lxClaudeRow(k,w);if(++n%2000===0){say(n+' kart…');await new Promise(r=>setTimeout(r,0))}}
   const json=JSON.stringify({format:'lexora-claude-v1',appv:typeof APPV!=='undefined'?APPV:0,at:Date.now(),models,words});
-  let blob=new Blob([json],{type:'application/json'}),name='lexora-claude-'+(only?'calistigim-':'sozluk-')+ymd()+'.json';
+  let blob=new Blob([json],{type:'application/json'}),name='lexora-claude-'+(only==='flag'?'sari-bayrak-':only?'calistigim-':'sozluk-')+ymd()+'.json';
   if(typeof CompressionStream==='function'){blob=await new Response(blob.stream().pipeThrough(new CompressionStream('gzip'))).blob();name+='.gz'}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   say('✅ '+n+' kart · '+(blob.size/1048576).toFixed(1)+' MB · '+name+'. Bu dosyayı Claude sohbetine yükle.')
@@ -120,6 +121,8 @@ delete w.posq;delete w.sckCtx;delete w.misq;delete w.prep;
   S.forEach((s,i)=>{const c=s.from>=0?kids[s.from]:null;if(!c)return;const im=out[i]&&out[i]!==LX_BLANK?out[i]:'';
    D.words[k+'#'+(i+1)]={...c,hint:w.hint,pos:w.pos,cefr:w.cefr,category:w.category,cfxH:w.cfx,sn:i+1,tr:lxCPlain(s.tr),en:lxCPlain(s.en),ex:lxCPlain(s.sentence),extr:lxCPlain(s.sentence_tr),img:im,imgs:im?[im]:[]}})
  }
+ // sarı bayrak (metin hatası) düzeltme gelince kalkar
+ if(w.flag===2)w.flag=0;for(let i=1;i<=8;i++){const x=D.words[k+'#'+i];if(x&&x.flag===2)x.flag=0}
  delete w.spl;w.amod=Date.now();
  return {added:S.filter(s=>s.from<0).length,moved:S.some((s,i)=>s.from>=0&&s.from!==i),redraw:rd.size}
 }
@@ -201,6 +204,7 @@ function lxClaudeSection(){
  <small class="sub">Sözlük dosyasını indir ve Claude sohbetine yükle. Claude bütün kartları tek şablona göre düzeltip sana bir düzeltme dosyası verir; onu buradan yükle.</small>
  <button class="bpgo" style="min-height:48px" onclick="lxClaudeExport()">Sözlük dosyasını indir</button>
  <button class="dch" style="min-height:46px" onclick="lxClaudeExport(true)">Yalnız çalıştığım kartları indir (küçük dosya)</button>
+ <button class="dch" style="min-height:46px" onclick="lxClaudeExport('flag')">🟨 Sarı bayraklı (metin hatası) kartları indir (${Object.values(D.words).filter(w=>w&&w.flag===2).length})</button>
  <button class="dch" style="min-height:46px" onclick="lxClaudePick()">Claude düzeltme dosyasını yükle</button>
  <button class="dch" style="min-height:44px" onclick="lxClaudeUndo()">Son Claude düzeltmesini geri al</button>
  <button class="dch" style="min-height:46px" onclick="lxAnkiReset()">Anki planını sıfırla (30 yeni/gün)</button>
