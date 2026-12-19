@@ -822,3 +822,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v596
 - Gemini dışa aktarım: indirilen kutular D.gslSent ile işaretlenir, sonraki indirmede tekrar gelmez (resmi yüklenince otomatik temizlenir); "Gönderilenleri unut"; hızlı sayı düğmeleri 500–5000. tests/slot-sent.cjs
+
+## v597
+- Gemini bölümü: dil başlığı + EN/DE düğmeleri bölüm içinde, cümlesi olmayan anlamlar ismen listelenir (lxSlotList(l).noSent, tüm dil), sade toast.
