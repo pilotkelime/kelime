@@ -423,7 +423,7 @@ function lxTranslationDelta(w,r,models){
   const tr=lookup(part);
   if(!tr)continue;
   const suffix=part.match(/(?:\s*<\/?(?:div|p|li|br)\b[^>]*>\s*)*$/i)[0];
-  const html=r.key.startsWith('de:')?'<div class="strz">('+esc(tr)+')</div>':' <span '+TOG+'>🇹🇷</span><span style="display:none">'+esc(tr)+'</span>';
+  const html=' <span '+TOG+'>🇹🇷</span><span style="display:none">'+esc(tr)+'</span>';
   blocks[j]=part.slice(0,part.length-suffix.length)+html+suffix;changed=true
  }
  if(changed){const f=note.f.slice();f[i]=blocks.join('');delta.note={...note,f}}
@@ -450,7 +450,7 @@ function lxRepairDelta(w,r,models){
   const means=split(w.tr||delta.tr);
   const lines=r.ss.map(([s,t],i)=>{
    const ex=lxRepairBold(s,[w.w]),tr=lxRepairBold(t,(means[i]||'').split(','));
-   return ex+(!tr?'':r.key.startsWith('de:')?'<div class="strz">('+tr+')</div>':' <span '+TOG+'>🇹🇷</span><span style="display:none">'+tr+'</span>')
+   return ex+(!tr?'':' <span '+TOG+'>🇹🇷</span><span style="display:none">'+tr+'</span>')
   });
   if(put('Cümle',lines.length===1?'<div>'+lines[0]+'</div>':render(lines),/^(?:\(\s*\)|🇹🇷)?$/)){
    const ai=(w.aiSenses||[]).slice();

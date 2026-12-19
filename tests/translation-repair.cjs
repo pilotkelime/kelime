@@ -14,7 +14,7 @@ assert.equal(ctx.lxRepairPlan(d,[{...r,tx:[['Other.','Başka.']]}],false).length
 d.words[r.key]=next;assert.equal(ctx.lxRepairPlan(d,[r],false).length,0);
 assert.equal(ctx.lxRevision(ctx.lxRepairPlan(d,[back],true)[0].next),r.rev);
 assert.equal(ctx.lxTranslationDelta({ex:'A. / B.'},{key:'en:b',tx:[['B.','İki.'],['A.','Bir.']]},{}).extr,'Bir. / İki.');
-assert.match(ctx.lxTranslationDelta({ex:'Haus',note:{mid:1,f:['pic','<div>Haus</div>']}},{key:'de:haus',tx:[['Haus','Ev']]},d.models).note.f[1],/strz/);
+assert.match(ctx.lxTranslationDelta({ex:'Haus',note:{mid:1,f:['pic','<div>Haus</div>']}},{key:'de:haus',tx:[['Haus','Ev']]},d.models).note.f[1],/🇹🇷/);
 async function parse(row){
  const rows=[row],sha256=require('node:crypto').createHash('sha256').update(JSON.stringify(rows)).digest('hex');
  return ctx.lxParseRepair(new Blob([JSON.stringify({rows,sha256,format:'lexora-repair-1'})]))

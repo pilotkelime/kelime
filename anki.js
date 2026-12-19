@@ -161,7 +161,9 @@ function lxAutoAudioHtml(){const c=conf(),bs=c.autoBS!==undefined?c.autoBS:c.tts
 function lxAutoAudioSheet(){closeSheet();const m=document.createElement('div');m.className='rmenu2';m.innerHTML=`<div class="mbg" onclick="closeSheet()"></div><div class="msh ad-set"><b>Otomatik ses</b><small>Seçtiklerin sırayla okunur: kelime, cümle, Türkçe, İngilizce.</small>${lxAutoAudioHtml()}<button onclick="closeSheet()">Tamam</button></div>`;document.body.appendChild(m)}
 // v604: otomatik seslendirme parçaları (ön yüz: kelime; arka yüz: kelime, cümle, Türkçe, İngilizce) — sırayla çalınır
 function lxAutoSeq(c,ans){if(!ans)return c.autoFW!==false?['word']:[];const bs=c.autoBS!==undefined?c.autoBS:c.ttsBack!==false;return [c.autoBW&&'word',bs&&'sent',c.autoBT&&'tr',c.autoBE&&'en'].filter(Boolean)}
-function fieldsOf(w){if(w.note&&D.models&&D.models[w.note.mid]){const m=D.models[w.note.mid],f={};m.flds.forEach((n,i)=>f[n]=w.note.f[i]||'');try{lxMergeMeans(f)}catch(e){}return[m,f]}
+// Almanca kartlardaki görünür '(çeviri)' bloğu, İngilizce kartlardaki gibi 🇹🇷 bayrağının arkasına alınır (yalnız gösterimde; kayıtlı not değişmez)
+function lxFlagTr(h){return String(h||'').replace(/\s*<div class="strz">\(?([\s\S]*?)\)?<\/div>/g,(m,t)=>t.trim()?' <span '+TOG+'>🇹🇷</span><span style="display:none;font-size:16px;font-style:italic;opacity:.85;margin:2px 0 4px">'+t+'</span>':'')}
+function fieldsOf(w){if(w.note&&D.models&&D.models[w.note.mid]){const m=D.models[w.note.mid],f={};m.flds.forEach((n,i)=>f[n]=w.note.f[i]||'');try{lxMergeMeans(f)}catch(e){}if(f['Cümle'])f['Cümle']=lxFlagTr(f['Cümle']);return[m,f]}
  const m=w.sn&&conf().senseSentBack?BUILTIN_B:(Object.values(D.models||{}).find(x=>['Kelime','Resim','Türkçe'].every(n=>x.flds.includes(n)))||BUILTIN);
  const im=(w.imgs||(w.img?[w.img]:[])).map(s=>`<img src="${esc(s)}">`).join(''),f={Kelime:esc(w.w),Resim:im,Cümle:w.ex?`<div${w.extr?` onclick="if(event.target.closest('button'))return;var t=this.querySelector('.xtr');t.style.display=(t.style.display=='block')?'none':'block'" style="cursor:pointer"`:''}>${bold(w.ex,w.w)}${w.extr?` <span style="font-size:15px;padding:0 4px">🇹🇷</span><span class="xtr" style="display:none;font-size:16px;font-style:italic;opacity:.85">${esc(w.extr)}</span>`:''}</div>`:'',Türkçe:esc(w.tr||'').replace(/\n/g,'<br>'),İngilizce:esc(w.en||'').replace(/\n/g,'<br>'),Etiketler:esc(w.pos||'')+(w.ar?' · '+esc(w.ar):'')+(w.hint?`<div class="hint"><span style="display:block;font-size:13px;font-weight:bold;opacity:.8;margin-bottom:2px">💡 Hafıza ipucu</span>${hintFmt(w.hint)}</div>`:'')};
  m.flds.forEach(n=>{if(!(n in f))f[n]=''});try{lxMergeMeans(f)}catch(e){}return[m,f]}
@@ -584,7 +586,7 @@ function lxMissingCaption(w,models){
 function lxCaptionNext(w,slot,l){
  const {i,raw,at,end}=slot,f=w.note.f.slice(),ai=(w.aiSenses||[]).slice(),prev=ai[0]||{};
  const ex=lxRepairBold(lxText(w.ex),[w.w]),tr=esc(lxText(prev.tr||w.extr||''));
- const line=ex+(!tr?'':l==='de'?'<div class="strz">('+tr+')</div>':' <span '+TOG+'>🇹🇷</span><span style="display:none">'+tr+'</span>');
+ const line=ex+(!tr?'':' <span '+TOG+'>🇹🇷</span><span style="display:none">'+tr+'</span>');
  const tail=raw.slice(end),separator=raw.slice(at,end).match(/<\/div>\s*<div\b[^>]*>\s*$/i)?.[0]||'<br>';
  f[i]=raw.slice(0,at)+' '+line+(tail?separator+tail:at&&/<div\b/i.test(raw.slice(0,at))?'</div>':'');
  ai[0]={...prev,ex:w.ex,tr:prev.tr||w.extr||''};

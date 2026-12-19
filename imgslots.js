@@ -74,7 +74,7 @@ function lxSlotList(l,scope){const b=lxSlotLite(l);if(!scope)return b;return{lis
 // Ağır not/cümle kartı yalnız dışa aktarılacak kutular için kurulur
 function lxSlotBuild(l,x){const [id,w]=x,k=id.split('@')[0],j=+id.split('@')[1],s=lxSlotInfo(w)[j],n=noteOf(w),F=n.m.flds,f=n.f.slice(),set=(name,v)=>{const i=F.indexOf(name);if(i>=0)f[i]=v},tr=esc(s.extr);
  set('Türkçe',esc(s.tr));set('İngilizce',esc(s.en));set('Resim','');
- set('Cümle',lxRepairBold(s.ex,[w.w])+(!tr?'':l==='de'?'<div class="strz">('+tr+')</div>':' <span '+TOG+'>🇹🇷</span><span style="display:none">'+tr+'</span>'));
+ set('Cümle',lxRepairBold(s.ex,[w.w])+(!tr?'':' <span '+TOG+'>🇹🇷</span><span style="display:none">'+tr+'</span>'));
  return [id,{...w,note:{mid:n.mid,f},tags:((w.tags||'')+' '+lxSlotTag(k,j,s.ex)).trim(),susp:false,bury:0}]}
 function lxSlotCount(l){try{return lxSlotList(l).list.length}catch(e){return 0}}
 function lxSlotForget(l){D.gslSent={};save();toast('Gönderilenler unutuldu: hepsi yeniden indirilebilir');const sh=$('#sh2');if(sh&&typeof lxGeminiSheet==='function')lxGeminiSheet(l)}

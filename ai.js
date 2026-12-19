@@ -57,7 +57,7 @@ function validCardTr(r){return aiSenses(r).some(x=>hasMeaningText(x?.tr))}
 function aiApply(k,r){const w=D.words[k];if(!w)return;if(!validCardTr(r))throw Error('Türkçe anlam boş geldi.');w.amod=Date.now();delete w.prep;delete w.misq;const plainS=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim(),de=k.startsWith('de:'),S=aiSenses(r),multi=S.length>1;
  w.tr=S.map(x=>plainS(x.tr)).filter(Boolean).join(' / ');w.en=S.map(x=>plainS(x.en)).filter(Boolean).join(' / ');if(r.forms)w.ar=plainS(r.forms);if(r.pos)w.pos=r.pos;if(r.hint)w.hint=plainS(r.hint);
  if(S[0].sentence)w.ex=plainS(S[0].sentence);if(S[0].sentence_tr)w.extr=plainS(S[0].sentence_tr);w.aiSenses=S.map(x=>({ex:plainS(x.sentence),tr:plainS(x.sentence_tr),img:x.image_prompt||''}));
- const sent=x=>de?`${safeB(x.sentence)}<div class="strz">(${safeB(x.sentence_tr)})</div>`:`${safeB(x.sentence)} <span ${TOG}>🇹🇷</span><span style="display:none;font-size:16px;font-style:italic;opacity:.85;margin:2px 0 4px">${safeB(x.sentence_tr)}</span>`;
+ const sent=x=>`${safeB(x.sentence)} <span ${TOG}>🇹🇷</span><span style="display:none;font-size:16px;font-style:italic;opacity:.85;margin:2px 0 4px">${safeB(x.sentence_tr)}</span>`;
  const n=noteOf(w),m=D.models[n.mid],f=[...n.f],set=(name,v)=>{const i=m.flds.indexOf(name);if(i>=0&&v!=null)f[i]=v};
  const head=de&&r.forms&&/^(der|die|das)\s/i.test(r.forms)?esc(plainS(r.forms)):esc(w.w);
  set('Kelime',head+(r.forms&&!(de&&/^(der|die|das)\s/i.test(r.forms))?`<div style="font-size:15px;font-weight:normal;opacity:.7">${esc(plainS(r.forms))}</div>`:''));
@@ -471,7 +471,7 @@ async function sentGapCopy(){const l=lang();return lxLegacyCopy(sentGapList(l),l
 function aiFillSents(k,r){const w=D.words[k];if(!w)return 0;w.sgk=1;const plainS=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim(),de=k.startsWith('de:'),n=senseList(w.tr).length,c=sentCount(w);
  let F=(Array.isArray(r.fill)?r.fill:[]).filter(x=>x&&x.sentence&&+x.sense>c&&+x.sense<=n).sort((a,b)=>a.sense-b.sense);const ok=[];for(const x of F){if(+x.sense===c+ok.length+1)ok.push(x);else break}F=ok;if(!F.length)return 0;
  {const E0=senseList(w.en);if(E0.length&&E0.length===n-F.length&&F.every(x=>x.en&&String(x.en).trim())){w.en=[...E0,...F.map(x=>plainS(x.en).replace(/\s*\/\s*/g,', '))].join(' / ');try{setNoteField(w,'İngilizce',w.en)}catch(e){}}}
- const sent=x=>de?`${safeB(x.sentence)}<div class="strz">(${safeB(x.sentence_tr)})</div>`:`${safeB(x.sentence)} <span ${TOG}>🇹🇷</span><span style="display:none;font-size:16px;font-style:italic;opacity:.85;margin:2px 0 4px">${safeB(x.sentence_tr)}</span>`;
+ const sent=x=>`${safeB(x.sentence)} <span ${TOG}>🇹🇷</span><span style="display:none;font-size:16px;font-style:italic;opacity:.85;margin:2px 0 4px">${safeB(x.sentence_tr)}</span>`;
  let old=[];try{old=sentsOfW(w)}catch(e){}
  if(w.note){try{const nt=noteOf(w),m=D.models[nt.mid],i=m?m.flds.indexOf('Cümle'):-1;if(i>=0){const f=[...nt.f];let cur=String(f[i]||'');if(c<=1){let inner=cur;const mm=cur.match(/^\s*<div>([\s\S]*)<\/div>\s*$/);if(mm)inner=mm[1];cur=NUM(0,inner)}f[i]=cur+F.map((x,j)=>NUM(c+j,sent(x))).join('');w.note={...w.note,f}}}catch(e){}}
  const A=(w.aiSenses||[]).slice();for(let j=0;j<n;j++){if(!A[j])A[j]={ex:'',img:''};if(!A[j].ex&&old[j]){A[j].ex=plainS(old[j].s);if(old[j].t&&!A[j].tr)A[j].tr=plainS(old[j].t)}}F.forEach((x,j)=>{A[c+j]={ex:plainS(x.sentence),tr:plainS(x.sentence_tr),img:A[c+j]&&A[c+j].img||x.image_prompt||''}});w.aiSenses=A;
@@ -494,7 +494,7 @@ function senseParts0(t){return String(t||'').replace(/<[^>]*>/g,'').toLocaleLowe
 function senseDup(w,x){const ex=new Set(senseParts0(w.tr)),nw=senseParts0(x.tr);return !!nw.length&&ex.has(nw[0])}
 function aiAddSenses(k,r){const w=D.words[k];if(!w)return 0;w.sck=1;delete w.posq;delete w.sckCtx;const raw=Array.isArray(r.senses)?r.senses:[],S0=raw.map(senseNorm).filter(x=>x&&x.tr&&x.sentence).slice(0,3),S=S0.filter(x=>!senseDup(w,x));if(S0.length>S.length)AP.dup.push(w.w);if(!raw.length)AP.empty++;else if(!S0.length)AP.bad.push(w.w);if(!S.length||!w.note){if(S.length&&!w.note)AP.noNote++;return 0}
  const plainS=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim(),de=k.startsWith('de:'),c=Math.max(1,senseList(w.tr).length),n=noteOf(w),m=D.models[n.mid],f=[...n.f];
- const sent=x=>de?`${safeB(x.sentence)}<div class="strz">(${safeB(x.sentence_tr)})</div>`:`${safeB(x.sentence)} <span ${TOG}>🇹🇷</span><span style="display:none;font-size:16px;font-style:italic;opacity:.85;margin:2px 0 4px">${safeB(x.sentence_tr)}</span>`;
+ const sent=x=>`${safeB(x.sentence)} <span ${TOG}>🇹🇷</span><span style="display:none;font-size:16px;font-style:italic;opacity:.85;margin:2px 0 4px">${safeB(x.sentence_tr)}</span>`;
  const addF=(name,items)=>{const i=m.flds.indexOf(name);if(i<0)return;let cur=String(f[i]||'');if(c<=1){let inner=cur;const mm=cur.match(/^\s*<div>([\s\S]*)<\/div>\s*$/);if(mm&&name==='Cümle')inner=mm[1];cur=NUM(0,inner)}f[i]=cur+items.map((h,j)=>NUM(c+j,h)).join('')};
  addF('Cümle',S.map(sent));addF('Türkçe',S.map(x=>esc(plainS(x.tr))));addF('İngilizce',S.map(x=>esc(plainS(x.en))));
  w.tr=[w.tr,...S.map(x=>plainS(x.tr))].filter(Boolean).join(' / ');if(w.en)w.en=[w.en,...S.map(x=>plainS(x.en))].filter(Boolean).join(' / ');
@@ -699,7 +699,7 @@ function lxPatchCard(k,w,need,patch){
   ai[i]=a;
   if(!i&&modified){if(ex&&get('example1'))w.ex=lxText(ex);if(tr&&get('translation1'))w.extr=lxText(tr)}
   if(!modified&&prev&&oldSent.length===senses.length)return multi?prev.replace(/<\/div>\s*(?:<div[^>]*>\s*)?$/i,''):prev;
-  return safeB(ex)+(tr?(k.startsWith('de:')?'<div class="strz">('+safeB(tr)+')</div>':' <span '+TOG+'>🇹🇷</span><span style="display:none">'+safeB(tr)+'</span>'):'')
+  return safeB(ex)+(tr?(' <span '+TOG+'>🇹🇷</span><span style="display:none">'+safeB(tr)+'</span>'):'')
  });
  if(sentences||layout&&(!field('Cümle')||multi&&oldSent.length!==senses.length))write['Cümle']=multi?render(html):'<div>'+html[0]+'</div>';
  if(sentences||need.some(t=>t.startsWith('image_prompt')&&get(t)))w.aiSenses=ai;

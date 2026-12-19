@@ -846,3 +846,4 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 - v604: cümleye dokununca Türkçe çeviri açılır; otomatik ses seçenekleri (ön: kelime; arka: kelime/cümle/Türkçe/İngilizce, sırayla) Deste ayarları → Ses, çalışma ayarları ve kart ⚙ menüsü "Otomatik ses ayarı". tests/auto-audio.cjs
 - v605: iki ayrı resim yükleme girişi aynı işi yapıyordu (lxPhotoImport=lxSlotImport); adları birleştirildi: "Gemini resimli paketini yükle".
+- v606: Almanca kartlarda çeviri de İngilizce gibi 🇹🇷 bayrağının arkasında (eski strz notlar gösterimde lxFlagTr ile çevrilir; üreticiler bayraklı yazar).
