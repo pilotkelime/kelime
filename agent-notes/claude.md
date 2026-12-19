@@ -783,3 +783,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v583 — Derse git
 - Ders ekranı üst çubuğunda ve menüde "Kurstaki dersler" (lessonJump): aynı kurstaki tüm dersler, mevcut ders işaretli, dokununca açılır. tests/lesson-jump.cjs
+
+## v584
+- Kart Onarımı: "Yalnız çalıştığım kartları indir" (lxClaudeExport(true), sc.reps>0 veya sc.t>0).

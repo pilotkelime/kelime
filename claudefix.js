@@ -23,15 +23,15 @@ function lxClaudeRow(k,w){
  if(Array.isArray(w.seen)&&w.seen.length)r.seen=w.seen.slice(0,2).map(x=>String(x&&x.s||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,240));
  return r
 }
-async function lxClaudeExport(){
+async function lxClaudeExport(only){
  const st=document.getElementById('lxClaudeStatus');const say=t=>{if(st)st.textContent=t};
  try{
   say('Sözlük hazırlanıyor…');
   const models={};for(const [id,m] of Object.entries(D.models||{}))models[id]={name:m.name,flds:m.flds};
   const words={};let n=0;
-  for(const [k,w] of Object.entries(D.words)){words[k]=lxClaudeRow(k,w);if(++n%2000===0){say(n+' kart…');await new Promise(r=>setTimeout(r,0))}}
+  for(const [k,w] of Object.entries(D.words)){if(only&&!(w&&w.sc&&(w.sc.reps>0||w.sc.t>0)))continue;words[k]=lxClaudeRow(k,w);if(++n%2000===0){say(n+' kart…');await new Promise(r=>setTimeout(r,0))}}
   const json=JSON.stringify({format:'lexora-claude-v1',appv:typeof APPV!=='undefined'?APPV:0,at:Date.now(),models,words});
-  let blob=new Blob([json],{type:'application/json'}),name='lexora-claude-sozluk-'+ymd()+'.json';
+  let blob=new Blob([json],{type:'application/json'}),name='lexora-claude-'+(only?'calistigim-':'sozluk-')+ymd()+'.json';
   if(typeof CompressionStream==='function'){blob=await new Response(blob.stream().pipeThrough(new CompressionStream('gzip'))).blob();name+='.gz'}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   say('✅ '+n+' kart · '+(blob.size/1048576).toFixed(1)+' MB · '+name+'. Bu dosyayı Claude sohbetine yükle.')
@@ -183,6 +183,7 @@ function lxClaudeSection(){
  return `<section class="box" style="display:grid;gap:8px;padding:12px;overflow-wrap:anywhere"><b>Claude ile tüm sözlük</b>
  <small class="sub">Sözlük dosyasını indir ve Claude sohbetine yükle. Claude bütün kartları tek şablona göre düzeltip sana bir düzeltme dosyası verir; onu buradan yükle.</small>
  <button class="bpgo" style="min-height:48px" onclick="lxClaudeExport()">Sözlük dosyasını indir</button>
+ <button class="dch" style="min-height:46px" onclick="lxClaudeExport(true)">Yalnız çalıştığım kartları indir (küçük dosya)</button>
  <button class="dch" style="min-height:46px" onclick="lxClaudePick()">Claude düzeltme dosyasını yükle</button>
  <button class="dch" style="min-height:44px" onclick="lxClaudeUndo()">Son Claude düzeltmesini geri al</button>
  <div id="lxClaudeStatus" role="status"></div></section>`
