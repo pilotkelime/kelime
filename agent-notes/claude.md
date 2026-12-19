@@ -772,3 +772,5 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - v577: imgPos=back: arka yüzde resim artık "both" ile aynı şablon/yerleşimle (ayrı .vis eklemesi kaldırıldı).
 
 - v578: lxPicShare (lemma.js): resmi olmayan kök kelime, resimli çekimli biçimin resmini ödünç alır (teddys→teddy); eklemeli, 6 saatte bir, dictList içinden.
+
+- v580: kurs ekranı: "Biten dersler" varsayılan açık + altına "Tüm dersler (sırayla)" tam liste. (tests/lib-continue.cjs bu değişiklikten bağımsız olarak zaten FAIL veriyordu.)
