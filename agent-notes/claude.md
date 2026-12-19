@@ -798,3 +798,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v588
 - lxAnkiReset: eski formatlı (w.int, sc yok) kartları da sıfırlar; tekrar çalışınca ilk geri-al kaydını korur. newOrdered: cfx kartlar kendi içinde karışır, cfx olmayanlar sona (deyim karışımı hazırlanmamış kartları öne çekmesin).
+
+## v589
+- imgslots.js: Gemini resim kutuları önem sırasıyla (cfx önce); "Gemini için ilk 500" düğmesi (lxSlotExport(l,500)).

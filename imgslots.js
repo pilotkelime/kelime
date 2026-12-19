@@ -73,17 +73,19 @@ function lxSlotList(l){
    out.push([k+'@'+j,{...w,note:{mid:n.mid,f},tags:((w.tags||'')+' '+lxSlotTag(k,j,s.ex)).trim(),susp:false,bury:0}])
   }
  }
+ // v589: önem sırası — Claude ile düzeltilmiş (hazır) kartlar önce, sonra sözlüğün önem sırası
+ if(typeof lxImp==='function'){const sc=new Map(out.map(([k,w],i)=>[k,lxImp([k.split('@')[0],w])+(w.cfx?0:5e7)]));out.sort((a,b)=>(sc.get(a[0])-sc.get(b[0]))||0)}
  return {list:out,noSent}
 }
 function lxSlotCount(l){try{return lxSlotList(l).list.length}catch(e){return 0}}
-async function lxSlotExport(l){
- l=l||lang();try{lxSlotWatch(l)}catch(e){}const {list,noSent}=lxSlotList(l);
+async function lxSlotExport(l,limit){
+ l=l||lang();try{lxSlotWatch(l)}catch(e){}const all=lxSlotList(l),noSent=all.noSent,list=limit?all.list.slice(0,limit):all.list;
  if(!list.length){toast(noSent.length?'Resmi eksik '+noSent.length+' anlamın cümlesi yok. Önce cümleleri tamamla.':'Resmi eksik anlam yok.');return}
  toast(list.length+' resim kutusu hazırlanıyor…');
  try{
   window._lxSlotList=list;
   const {blob}=await buildApkg('@slots:'+l,false,false,t=>{});
-  const name='Gemini resim kutulari '+(LNAME[l]||l)+' '+ymd()+'.apkg';
+  const name='Gemini resim kutulari '+(LNAME[l]||l)+' '+(limit?'ilk '+list.length+' ':'')+ymd()+'.apkg';
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   toast('✅ '+list.length+' kutu dışa aktarıldı'+(noSent.length?' · cümlesi olmayan '+noSent.length+' anlam atlandı':''))
  }catch(e){toast('Dışa aktarılamadı: '+e.message)}finally{window._lxSlotList=null}
@@ -341,7 +343,8 @@ function lxRepairHub(l){
  ${lxReplyPanel().replace('class="box"','class=""').replace('<label for="bjson"><b>Yapay zekâ yanıtı</b></label>','<label for="bjson"><b>Yanıt</b></label>')}</section>`;
  const img=`<section class="box" id="lxSlots" style="display:grid;gap:8px;padding:12px;overflow-wrap:anywhere"><b>2 · Resim kutuları <small class="sub">${slots?slots+' anlamın resmi eksik':'eksik resim yok'}</small></b>
  <small class="sub">Metin eksikleri bitince. Gemini'ye yalnızca cümlesi hazır, resmi boş kutular gider; gelen resim cümlesine göre kendi anlamına yerleşir.</small>
- <button class="bpgo" style="min-height:46px" onclick="lxSlotExport('${l}')" ${slots?'':'disabled'}>Gemini için .apkg indir (${slots})</button>
+ <button class="bpgo" style="min-height:46px" onclick="lxSlotExport('${l}',500)" ${slots?'':'disabled'}>Gemini için ilk 500 (önem sırasıyla)</button>
+ <button class="dch" style="min-height:44px" onclick="lxSlotExport('${l}')" ${slots?'':'disabled'}>Hepsini indir (${slots})</button>
  <button class="dch" style="min-height:46px" onclick="lxSlotPick('${l}')">Gemini'den gelen .apkg'leri yükle</button>
  <button class="dch" style="min-height:46px" onclick="pickApkgFromDrive('${l}')">Drive'dan .apkg yükle</button>
  <div id="lxPhotoStatus" role="status"></div></section>`;
