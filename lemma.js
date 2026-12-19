@@ -14,6 +14,12 @@ function lemmaCands(t,l){if(l==='ru')return[];const c=[];if(l==='en'){if(IRR_EN[
 function findLemma(l,word){const t=word.toLowerCase(),k=l+':'+t,w=D.words[k];if(w&&w.of&&D.words[w.of])return w.of;if(w&&w.lem&&D.words[w.lem])return w.lem;if(w&&(w.tr||w.note))return null;
  if(!lemmaIdx)buildLemmaIdx();if(lemmaIdx[k]&&D.words[lemmaIdx[k]])return lemmaIdx[k];
  for(const x of lemmaCands(t,l)){const kk=l+':'+x;if(D.words[kk]&&!D.words[kk].of&&(D.words[kk].tr||D.words[kk].note))return kk}return null}
+// Resmi olmayan kök kelime, resmi olan çekimli biçiminin resmini ödünç alır (teddys→teddy). Eklemeli: var olan resme dokunmaz.
+function lxPicShare(force){try{if(!force&&D.picSh&&Date.now()-D.picSh<6*36e5)return 0;D.picSh=Date.now();if(!lemmaIdx)buildLemmaIdx();let n=0;
+ for(const[k,w]of Object.entries(D.words)){if(!w||w.of||w.s===3||!(w.img||(w.imgs&&w.imgs.length)))continue;const l=k.slice(0,k.indexOf(':')),t=k.slice(k.indexOf(':')+1);let rk=lemmaIdx[k];
+  if(!rk||rk===k||!D.words[rk]){rk=null;for(const x of lemmaCands(t,l)){const kk=l+':'+x;if(kk!==k&&D.words[kk]&&!D.words[kk].of&&(D.words[kk].tr||D.words[kk].note)){rk=kk;break}}}
+  const r=rk&&D.words[rk];if(!r||r.of||r.s===3||r.img||(r.imgs&&r.imgs.length))continue;r.img=w.img||w.imgs[0];r.imgAt=r.imgAt||Date.now();r.picSh=k;n++}
+ if(n){DV++;save()}return n}catch(e){return 0}}
 // Sözlük ekranı
 let dq='';
 function dfo(){return D.df||(D.df={lv:'all',img:'all',src:'all',sort:'pos'})}
@@ -90,7 +96,7 @@ function dfdSet(k,v){dfDr[k]=dfDr[k]===v&&k!=='lv'?'all':v;dfdMark()}
 function dfdClear(){DFK.forEach(k=>dfDr[k]='all');dfdMark()}
 function dfdApply(){const f=dfo();DFK.forEach(k=>f[k]=dfDr[k]);save();dfClose();draw()}
 function dfClear(k){const f=dfo();f[k]='all';save();draw()}
-function dictList(keep){try{senseSyncLazy()}catch(e){}const l=lang(),f=dfo(),q=norm(dq.trim());let all=f.chk==='notr'&&f.lv!=='ign'?memo('trg'+l,()=>trGaps(l)):f.lv==='ign'?memo('dign'+l,()=>Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s==3&&!w.of)):((document.querySelector('#dlist').parentNode._all)||dictAll(l));
+function dictList(keep){try{senseSyncLazy();lxPicShare()}catch(e){}const l=lang(),f=dfo(),q=norm(dq.trim());let all=f.chk==='notr'&&f.lv!=='ign'?memo('trg'+l,()=>trGaps(l)):f.lv==='ign'?memo('dign'+l,()=>Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s==3&&!w.of)):((document.querySelector('#dlist').parentNode._all)||dictAll(l));
  const host=document.querySelector('#dlist').parentNode,lvOf=w0=>{const w=lvW(w0);return w.s==2?'k':String(Math.min(4,w.lv||1))};
  let res=all.filter(([k,w])=>dictMatch(w,f));
  if(f.lv!=='ign'&&f.chk!=='notr'){const one=f.sv==='one';res=res.filter(([k,w])=>one?!w.sn:!(w.spl>1&&!w.sn&&!w.of&&conf().senseCards))}

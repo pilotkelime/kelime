@@ -770,3 +770,5 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - v574: Claude düzeltmesi anlam kartlarına (kelime#n) ipucu/tür/seviye/kategori taşımıyordu; claudefix + kidFix (anki.js) ile ebeveynden eşitlenir.
 
 - v577: imgPos=back: arka yüzde resim artık "both" ile aynı şablon/yerleşimle (ayrı .vis eklemesi kaldırıldı).
+
+- v578: lxPicShare (lemma.js): resmi olmayan kök kelime, resimli çekimli biçimin resmini ödünç alır (teddys→teddy); eklemeli, 6 saatte bir, dictList içinden.
