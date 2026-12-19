@@ -78,6 +78,9 @@ function lxSlotList(l){
  return {list:out,noSent}
 }
 function lxSlotCount(l){try{return lxSlotList(l).list.length}catch(e){return 0}}
+function lxSlotN(){const e=document.getElementById('gslN'),v=Math.max(1,Math.round(+(e&&e.value)||D.gslN||1000));D.gslN=v;save();return v}
+function lxSlotExportN(l){return lxSlotExport(l,lxSlotN())}
+async function lxSlotExportBoth(){const n=lxSlotN();await lxSlotExport('en',n);await new Promise(r=>setTimeout(r,1500));await lxSlotExport('de',n)}
 async function lxSlotExport(l,limit){
  l=l||lang();try{lxSlotWatch(l)}catch(e){}const all=lxSlotList(l),noSent=all.noSent,list=limit?all.list.slice(0,limit):all.list;
  if(!list.length){toast(noSent.length?'Resmi eksik '+noSent.length+' anlamın cümlesi yok. Önce cümleleri tamamla.':'Resmi eksik anlam yok.');return}
@@ -344,7 +347,9 @@ function lxRepairHub(l){
  const img=`<section class="box" id="lxSlots" style="display:grid;gap:8px;padding:12px;overflow-wrap:anywhere"><b>2 · Resim kutuları <small class="sub">${slots?slots+' anlamın resmi eksik':'eksik resim yok'}</small></b>
  <small class="sub">Metin eksikleri bitince. Gemini'ye yalnızca cümlesi hazır, resmi boş kutular gider; gelen resim cümlesine göre kendi anlamına yerleşir.</small>
  ${(()=>{try{const L=lxSlotList(l).list,multi=L.filter(x=>x[0].includes('@')&&D.words[x[0].split('@')[0]]&&(D.words[x[0].split('@')[0]].imgs||[]).length>1).length;return `<details class="dnl"><summary>Sıradaki ilk 30 eksik resim · çok anlamlı kelimede ${multi}</summary><ol style="margin:6px 0;padding-left:22px">${L.slice(0,30).map(x=>{const[k,j]=x[0].split('@'),w=D.words[k],n=lxSlotInfo(w).length;return `<li>${esc(w.w)}${n>1?` <small>(${+j+1}. anlam / ${n})</small>`:''}</li>`}).join('')}</ol></details>`}catch(e){return''}})()}
- <button class="bpgo" style="min-height:46px" onclick="lxSlotExport('${l}',500)" ${slots?'':'disabled'}>Gemini için ilk 500 (önem sırasıyla)</button>
+ <label style="display:flex;gap:8px;align-items:center">Kaç kutu <input id="gslN" type="number" inputmode="numeric" min="1" value="${D.gslN||1000}" style="width:96px" onchange="D.gslN=Math.max(1,+this.value||1000);save()"></label>
+ <button class="bpgo" style="min-height:46px" onclick="lxSlotExportN('${l}')" ${slots?'':'disabled'}>Gemini için .apkg indir (önem sırasıyla)</button>
+ <button class="dch" style="min-height:44px" onclick="lxSlotExportBoth()">İngilizce + Almanca birlikte indir</button>
  <button class="dch" style="min-height:44px" onclick="lxSlotExport('${l}')" ${slots?'':'disabled'}>Hepsini indir (${slots})</button>
  <button class="dch" style="min-height:46px" onclick="lxSlotPick('${l}')">Gemini'den gelen .apkg'leri yükle</button>
  <button class="dch" style="min-height:46px" onclick="pickApkgFromDrive('${l}')">Drive'dan .apkg yükle</button>

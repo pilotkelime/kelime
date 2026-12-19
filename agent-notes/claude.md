@@ -804,3 +804,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v590
 - Gemini bölümüne "Sıradaki ilk 30 eksik resim" listesi (hangi anlamın resmi eksik: "(2. anlam / 3)").
+
+## v591
+- Gemini dışa aktarım: kutu sayısı girişi (D.gslN), EN+DE birlikte düğmesi.
