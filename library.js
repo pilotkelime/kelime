@@ -653,7 +653,9 @@ function vlScrubInit(){const el=document.querySelector('.vprog');if(!el||el._sc)
  function pen2Show(hx,r,h,wel,q){if(!pen2||!pen2.isConnected){pen2=document.createElement('i');pen2.id='vlpen2';pen2.setAttribute('aria-hidden','true');document.body.append(pen2)}
   const pl=document.querySelector('.vlx'),lim=pl&&pl.getBoundingClientRect().height>0?pl.getBoundingClientRect().top:innerHeight;
   if(r.bottom>lim-2||r.top<0||document.querySelector('#vmm,#sh .lq,#sh .msh,#sh2,.lesson-words-sheet')){pen2.style.display='none';return}
-  const y=r.bottom+1,w=Math.max(110,Math.min(200,h*5.5)),same=p2x!==null&&p2k===vlIdx&&Math.abs(y-p2y)<h*.6;
+  // v627: kelime altı anlam açıksa çizgi her zaman anlamların altından geçer (anlamı olmayan kelimede de aynı hizada)
+  let gp=0;try{if(wel&&!wel.classList.contains('hasgl')){const ln=wel.closest('#txt,#vls,#vpage,#vsent,.vs-cap,#vcc');if(ln&&ln.querySelector('.w.hasgl'))gp=.66*(parseFloat(getComputedStyle(wel).fontSize)||18)}}catch(_){}
+  const y=r.bottom+1+gp,w=Math.max(110,Math.min(200,h*5.5)),same=p2x!==null&&p2k===vlIdx&&Math.abs(y-p2y)<h*.6;
   if(!same||Math.abs(hx-p2x)>w*1.6)p2x=hx;else p2x+=(hx-p2x)*.3;
   p2y=y;p2k=vlIdx;const par=wel.parentElement.getBoundingClientRect(),lf=p2x-w*.82,cl=Math.max(0,par.left-lf),cr=Math.max(0,lf+w-par.right-8);
   pen2.style.display='block';pen2.style.width=w+'px';pen2.style.clipPath='inset(0 '+cr.toFixed(1)+'px 0 '+cl.toFixed(1)+'px)';pen2.style.transform='translate('+lf.toFixed(1)+'px,'+y.toFixed(1)+'px)'}
@@ -684,20 +686,36 @@ window.vlQuickSet=function(t,st){const x=D.texts[cur];if(!x)return;const k=x.l+'
 (function(){let C={};try{C=JSON.parse(localStorage.getItem('lexora-gloss')||'{}')||{}}catch(e){}let dirty=0;const pend={};
  const key=(l,t)=>l+':'+String(t).toLowerCase();
  window.lxGlossGet=(l,t)=>C[key(l,t)]||'';
- async function fetchG(l,t){let g='';try{if(typeof sentGtx==='function')g=await sentGtx(t,l,'tr')}catch(e){}if(!g&&typeof toTr==='function'){try{const r=await toTr(t,l);g=Array.isArray(r)?r[0]:String(r||'')}catch(e){}}g=String(g||'').split(/[;\n]/)[0].trim();return g}
- window.lxGlossAsk=(l,t)=>{const k=key(l,t);if(C[k])return Promise.resolve(C[k]);return(pend[k]=pend[k]||fetchG(l,t).then(g=>{delete pend[k];if(g&&g.toLowerCase()!==t.toLowerCase()){C[k]=g.slice(0,40);dirty=1;clearTimeout(window.__lxGt);window.__lxGt=setTimeout(()=>{try{localStorage.setItem('lexora-gloss',JSON.stringify(C))}catch(e){}},800)}return C[k]||''}))};
- window.lxGlossFill=function(box,l){if(!box||!l)return;box.querySelectorAll('.vsgl').forEach(el=>{const t=el.dataset.g;if(!t||C[key(l,t)])return;const k=key(l,t);(pend[k]=pend[k]||fetchG(l,t).then(g=>{delete pend[k];if(g&&g.toLowerCase()!==t.toLowerCase()){C[k]=g.slice(0,40);dirty=1;const ks=Object.keys(C);if(ks.length>1200)for(const x of ks.slice(0,300))delete C[x];clearTimeout(window.__lxGt);window.__lxGt=setTimeout(()=>{try{localStorage.setItem('lexora-gloss',JSON.stringify(C))}catch(e){}},800)}return C[k]||''})).then(g=>{if(g&&el.isConnected)el.textContent=g})})}})();
+ // v627: en çok 3 istek aynı anda (servis toplu isteği reddediyordu → anlam boş kalıyordu); birkaç aday saklanır ('|' ile), bağlama göre seçilir
+ let act=0;const Q=[];const slot=()=>new Promise(r=>{if(act<3){act++;r()}else Q.push(r)}),free=()=>{const n=Q.shift();if(n)n();else act--};
+ async function fetchG(l,t){await slot();try{let c=[];try{if(typeof toTr==='function'){const r=await toTr(t,l);c=(Array.isArray(r)?r:[String(r||'')]).map(x=>String(x||'').split(/[;\n]/)[0].trim()).filter(Boolean)}}catch(e){}
+  if(!c.length){try{if(typeof sentGtx==='function'){const g=String(await sentGtx(t,l,'tr')||'').split(/[;\n]/)[0].trim();if(g)c=[g]}}catch(e){}}
+  c=[...new Set(c.filter(x=>x.toLowerCase()!==String(t).toLowerCase()))].slice(0,6);return c.join('|')}finally{free()}}
+ window.lxGlossAsk=(l,t)=>{const k=key(l,t);if(C[k])return Promise.resolve(C[k]);return(pend[k]=pend[k]||fetchG(l,t).then(g=>{delete pend[k];if(g&&g.toLowerCase()!==t.toLowerCase()){C[k]=g.slice(0,120);dirty=1;clearTimeout(window.__lxGt);window.__lxGt=setTimeout(()=>{try{localStorage.setItem('lexora-gloss',JSON.stringify(C))}catch(e){}},800)}return C[k]||''}))};
+ window.lxGlossFill=function(box,l){if(!box||!l)return;box.querySelectorAll('.vsgl').forEach(el=>{const t=el.dataset.g;if(!t||C[key(l,t)])return;const k=key(l,t);(pend[k]=pend[k]||fetchG(l,t).then(g=>{delete pend[k];if(g&&g.toLowerCase()!==t.toLowerCase()){C[k]=g.slice(0,120);dirty=1;const ks=Object.keys(C);if(ks.length>1200)for(const x of ks.slice(0,300))delete C[x];clearTimeout(window.__lxGt);window.__lxGt=setTimeout(()=>{try{localStorage.setItem('lexora-gloss',JSON.stringify(C))}catch(e){}},800)}return C[k]||''})).then(g=>{if(g&&el.isConnected)el.textContent=String(g).split('|')[0]})})}})();
 
+// v627: bağlamdaki anlam — bütün anlamların bütün parçaları (ve eş anlamlıları) cümle çevirisinde aranır; bulunan, çevirideki kelimedir
+function lxGlTok(s){try{return [...mtoks(s)]}catch(e){return String(s||'').toLowerCase().match(/[\p{L}]+/gu)||[]}}
+function lxGlIn(T,p){const ms=lxGlTok(p);return ms.length&&ms.every(a=>a.length<3||T.some(b=>b.startsWith(a.slice(0,Math.max(3,a.length-2)))))&&ms.some(a=>a.length>=3)}
+function lxGlCtx(SL,alt,i0,tt,word){if(!tt)return null;const T=lxGlTok(tt),order=[i0,...SL.map((_,j)=>j).filter(j=>j!==i0)];
+ for(const j of order){const parts=String(SL[j]||'').replace(/^\s*\d+[.)]\s*/,'').replace(/\([^)]*\)/g,' ').split(/[,;]/).map(x=>x.trim()).filter(x=>x&&x.toLowerCase()!==String(word).toLowerCase());
+  const al=alt&&alt[j]?String(alt[j]).split(/[,;]/).map(x=>x.trim()).filter(Boolean):[];for(const p of [...parts,...al])if(lxGlIn(T,p))return[j,p]}return null}
+function lxGlPickCand(c,tt){const L=String(c||'').split('|').filter(Boolean);if(L.length<2||!tt)return L[0]||'';const T=lxGlTok(tt);return L.find(p=>lxGlIn(T,p.replace(/\([^)]*\)/g,' ')))||L[0]}
+// üst üste binmeyi önle: anlam kelimeden genişse kelimeye iki yandan boşluk verilir
+let _glCv=null;function lxGlSpace(sp){try{const g=sp.dataset.gl;if(!g){sp.style.removeProperty('margin-left');sp.style.removeProperty('margin-right');return}const cs=getComputedStyle(sp),fs=parseFloat(cs.fontSize)||18,sc=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gl-scale'))||.4;
+ _glCv=_glCv||document.createElement('canvas').getContext('2d');_glCv.font='800 '+(fs*sc)+'px '+cs.fontFamily;const gw=_glCv.measureText(g).width+4,ww=sp.getBoundingClientRect().width;const ex=Math.max(0,(gw-ww)/2);
+ if(ex>0.5){sp.style.marginLeft=ex.toFixed(1)+'px';sp.style.marginRight=ex.toFixed(1)+'px'}else{sp.style.removeProperty('margin-left');sp.style.removeProperty('margin-right')}}catch(e){}}
 // v389: Kindle tarzı kelime altı anlam (Okuma görünümü > Okuma > Kelime altı anlam): kapalı / öğrendiklerim (sarı) / hepsi (mavi+sarı)
 function pickPart(sense,tr,word){let parts=String(sense).replace(/^\s*\d+[.)]\s*/,'').split(/[,;]/).map(x=>x.trim()).filter(Boolean);const f=parts.filter(x=>x.toLowerCase()!==word.toLowerCase());if(f.length)parts=f;if(!parts.length)return sense;if(tr){const T=[...mtoks(tr)];for(const p of parts){const ms=[...mtoks(p)];if(ms.some(a=>a.length>=3&&T.some(b=>b.startsWith(a.slice(0,Math.max(3,a.length-2))))))return p}}return parts[0]}
-window.lxWordGloss=function(box,l,trOf){const m=(readerPrefs().gloss)||'off';if(m==='off'||!box)return;const SKIP=/^(that|this|with|from|have|they|were|been|will|would|there|their|what|when|your|about|which|them|then|than|into|also|some|more|only|over)$/i,short=g=>{g=String(g||'').replace(/^\s*\d+[.)]\s*/,'').split(/[,;]/)[0].trim();return g.length>16?g.slice(0,15)+'…':g};
+window.lxWordGloss=function(box,l,trOf){const m=(readerPrefs().gloss)||'off';if(m==='off'||!box)return;const SKIP=/^(that|this|with|from|have|they|were|been|will|would|there|their|what|when|your|about|which|them|then|than|into|also|some|more|only|over)$/i,short=g=>{g=String(g||'').split('|')[0].replace(/^\s*\d+[.)]\s*/,'').replace(/\([^)]*\)/g,' ').split(/[,;]/)[0].replace(/\s+/g,' ').trim();if(g.length>16){const c=g.slice(0,16),i=c.lastIndexOf(' ');g=(i>6?c.slice(0,i):c.slice(0,15))+'…'}return g};
  box.querySelectorAll('.w').forEach(sp=>{if(sp.dataset.gl!==undefined||sp.classList.contains('s3'))return;const known=sp.classList.contains('s2'),learn=sp.classList.contains('s1')||known,blue=sp.classList.contains('s0');const useY=m==='learn'||m==='all',useB=m==='blue'||m==='all';if(!((learn&&useY)||(blue&&useB)))return;
   const word=sp.textContent.trim();if(!word||word.length<2)return;if(!learn&&(word.length<4||SKIP.test(word)))return;
   let w=D.words[l+':'+word.toLowerCase()];if(w&&w.of&&D.words[w.of])w=D.words[w.of];if(!w||!w.tr){let lk=null;try{lk=findLemma(l,word)}catch(_){}if(lk&&D.words[lk])w=D.words[lk]}
-  let g='';if(w&&w.tr){const SL=senseList(w.tr);let i=0;if(SL.length>1&&trOf){try{const t=trOf(sp),c=senseOfCtx(SL,t,'',w.alt);if(c!=null)i=c}catch(_){}}let tt='';try{tt=trOf?trOf(sp):''}catch(_){}g=short(pickPart(SL[i]||SL[0],tt,word));try{if(learn&&lxSenseLv(w,i)>=5)g=''}catch(_){}}
-  if(!g&&useB&&blue)g=short(lxGlossGet(l,word));
+  let g='',tt='';try{tt=trOf?trOf(sp):''}catch(_){}if(w&&w.tr){const SL=senseList(w.tr);let i=0;if(SL.length>1&&tt){try{const c=senseOfCtx(SL,tt,'',w.alt);if(c!=null)i=c}catch(_){}}const hit=lxGlCtx(SL,w.alt,i,tt,word);if(hit){i=hit[0];g=short(hit[1])}else g=short(pickPart(SL[i]||SL[0],tt,word));try{if(learn&&lxSenseLv(w,i)>=5)g=''}catch(_){}}
+  if(!g&&useB&&blue)g=short(lxGlPickCand(lxGlossGet(l,word),tt));
   if(g){sp.dataset.gl=g;sp.classList.add('hasgl')}
-  else if(useB&&blue){sp.dataset.gl='';sp.classList.add('hasgl');lxGlossAsk(l,word).then(x=>{if(x&&sp.isConnected)sp.dataset.gl=short(x)}).catch(()=>{})}});
+  else if(useB&&blue){sp.dataset.gl='';sp.classList.add('hasgl');lxGlossAsk(l,word).then(x=>{if(!sp.isConnected)return;if(x){sp.dataset.gl=short(lxGlPickCand(x,tt));lxGlSpace(sp)}else{sp.classList.remove('hasgl');delete sp.dataset.gl}}).catch(()=>{if(sp.isConnected){sp.classList.remove('hasgl');delete sp.dataset.gl}})}});
+ try{box.querySelectorAll('.w.hasgl').forEach(lxGlSpace)}catch(_){}
  try{lxPhUnify(box)}catch(_){}};
 // ====== v393: ORTAK SÜSLEME KATMANI ======
 // Okuma yüzeylerinin HEPSİ (düz okuma: sayfa/kaydırma/cümle; sesli ders: kaydırma/sayfa/cümle) ve TÜM diller bu iki işlevi çağırır.

@@ -12,4 +12,4 @@ const g=await p.evaluate(()=>[...document.querySelectorAll('#txt .w.hasgl')].map
 await p.evaluate(()=>{const s=document.querySelector('#txt .w.hasgl');s.click()});await p.waitForSelector('#sh .lqw',{timeout:4000});
 const cw=await p.evaluate(()=>document.querySelector('#sh .lqw').textContent);
 console.log(JSON.stringify({g,cw}),err.join('|'));
-const ok=g.length===2&&g[0].startsWith('(taş) levha|tablet')&&g[1].startsWith('hap|tablet')&&cw==='tablet'&&!err.length;console.log(ok?'PASS':'FAIL');await b.close();process.exit(ok?0:1)})();
+const ok=g.length===2&&g[0].startsWith('levha|tablet')&&g[1].startsWith('hap|tablet')&&cw==='tablet'&&!err.length;console.log(ok?'PASS':'FAIL');await b.close();process.exit(ok?0:1)})();
