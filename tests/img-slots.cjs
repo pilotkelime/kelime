@@ -23,7 +23,7 @@ const r=await p.evaluate(async()=>{
  {noteOf(D.words['en:bank']);D.words['en:bank'].note={mid:'builtin',f:['bank','<div><img src="a.png"><img src="b.png"></div>','<b>1.</b> I go to the <b>bank</b>.<br><b>2.</b> We sat on the river <b>bank</b>.<br><b>3.</b> I <b>bank</b> my salary every month.','<b>1.</b> banka<br><b>2.</b> kıyı<br><b>3.</b> para yatırmak','','']}}
  const out={};
  // 1) Dışa aktarım yalnız boş kutular
- const L=lxSlotList('en').list;out.exported=L.map(([k,w])=>k+' '+w.tags.split(' ').pop());
+ const L=lxSlotList('en').list.map(x=>lxSlotBuild('en',x));out.exported=L.map(([k,w])=>k+' '+w.tags.split(' ').pop());
  // Gemini'yi taklit et: dışa aktarılan notlara resim koy, ayrıca eski tip bütün not
  const mk=async(entries)=>{const keep=D.words;D.words=Object.fromEntries(entries);try{return (await buildApkg('G',false,true,()=>{})).blob}finally{D.words=keep}};
  const withImg=(w,names)=>{const n=noteOf(w),f=n.f.slice(),i=n.m.flds.indexOf('Resim');f[i]=names.map(x=>'<img src="'+x+'">').join('');return{...w,deck:'G',note:{mid:n.mid,f}}};
@@ -60,7 +60,7 @@ const r=await p.evaluate(async()=>{
  // 2) etiketli not, cümle değişmiş
  const bank2=lxSlotList('en').list;out.after=bank2.map(([k])=>k);
  D.words['en:run'].aiSenses[1].ex='She manages a small shop.';
- const run2=lxSlotList('en').list.find(([k])=>k==='en:run@1')[1];
+ const run2=lxSlotBuild('en',lxSlotList('en').list.find(([k])=>k==='en:run@1'))[1];
  D.words['en:run'].aiSenses[1].ex='She runs a small company.';
  const blob2=await mk([['y',withImg(run2,['g1.png'])]]);const s2=await lxSlotRead(blob2,'en');const p2=lxSlotPlan(s2.notes,'en');
  out.changed=p2.rv.map(i=>i.why);out.changedOk=p2.ok.length;
