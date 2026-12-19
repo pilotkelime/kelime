@@ -780,3 +780,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 ## v582 — Yeni çalışma modları + tam ekran düzen
 - modes2.js: Boşluk (karışık/seçenekli/yazarak, benzer çeldiriciler), Dikte, Hızlı tur (60 sn), Zayıf kelimeler. Hepsi `lxStudyRes` ile Anki planına işler.
 - Çalışırken alt menü (#nav) gizli, main 100dvh; kompakt başlık + kayan mod çubuğu. Çıkış sol üst ✕.
+
+## v583 — Derse git
+- Ders ekranı üst çubuğunda ve menüde "Kurstaki dersler" (lessonJump): aynı kurstaki tüm dersler, mevcut ders işaretli, dokununca açılır. tests/lesson-jump.cjs
