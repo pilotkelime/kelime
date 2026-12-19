@@ -617,7 +617,7 @@ function vlScrubInit(){const el=document.querySelector('.vprog');if(!el||el._sc)
  const end=ev=>{if(!window.vlScrub)return;const o=frac(ev),j=idx(o.f);window.vlScrub=false;el.classList.remove('drag');tip.classList.remove('on');last=-1;const x=D.texts[cur];vlSeek(j,D.vlMode==='sent'?vlCueEnd(x.cues,j):null)};
  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',()=>{window.vlScrub=false;el.classList.remove('drag');tip.classList.remove('on');last=-1})}
 // A) akan çizgi: sesle birlikte kelime kelime dolan, renk değiştiren alt çizgi (rAF)
-(function(){let lastT=0,lastS=0,run=false,lastK=-2;
+(function(){let lastT=0,lastS=0,run=false,lastK=-2,clk=null,clkAt=0,elsK=-1,elsAt=0,elsC=[];
  const SEL=k=>`#vcc [data-vw],#vsent .vt [data-vw],#vls .vs[data-i="${k}"] .vt [data-vw],#vpage .vps[data-i="${k}"] [data-vw]`;
  function clear(){document.querySelectorAll('.vl-flow,.vl-trail,.vl-ahead').forEach(e=>{e.classList.remove('vl-flow','vl-trail','vl-ahead');e.style.removeProperty('--wp')});penHide();pen2Hide()}
  let pen=null,penTop=null;
@@ -632,7 +632,9 @@ function vlScrubInit(){const el=document.querySelector('.vprog');if(!el||el._sc)
  function tick(){if(tab!=='vlesson'){run=false;penHide();pen2Hide();return}requestAnimationFrame(tick);
   if(readerPrefs().wordStyle!=='flow'||!readerPrefs().wordFollow){if(lastK!==-2){clear();lastK=-2}pen2Hide();return}
   const x=D.texts[cur],cs=x&&x.cues;if(!cs||vlIdx<0||!cs[vlIdx]){pen2Hide();return}let t=0,pl=false;try{t=yp.getCurrentTime()||0;pl=yp.getPlayerState()===1}catch(_){return}
-  const now=performance.now();if(Math.abs(t-lastT)>1e-3){lastT=t;lastS=now}const tt=pl?lastT+(now-lastS)/1000*(D.vspd||1):t;
+  const now=performance.now();if(Math.abs(t-lastT)>1e-3||!lastS||!pl||now-lastS>2500){lastT=t;lastS=now}const raw=pl?lastT+Math.min(1,(now-lastS)/1000)*(D.vspd||1):t;
+  // v631: düzgün saat — oynatıcı zamanı kaba adımlarla gelir; çizgi geri sıçramaz, farkı yavaşça kapatır
+  const dt=Math.min(.1,(now-(clkAt||now))/1000);clkAt=now;const dd=raw-(clk??raw);if(!pl||clk==null||dd>1.2||dd<-1.5)clk=raw;else clk+=dt*(D.vspd||1)*Math.min(1.8,Math.max(.25,1+dd*1.5));const tt=clk;
   const q=cs[vlIdx],end=Number(q.z??q.b??cs[vlIdx+1]?.a),e=Number.isFinite(end)&&end>q.a?end:q.a+Math.max(1,(q.t.match(/\S+/g)||[]).length*.38);
   if(vlIdx!==lastK){clear();lastK=vlIdx}
   const words=q.t.match(/[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*/gu)||[];if(!words.length){pen2Hide();return}const parts=q.t.split(/\s+/);const wt=words.map((w,i)=>w.length+(/[,.!?;:]$/.test(parts[i]||'')?.55:0)),tot=wt.reduce((a,b)=>a+b,0),p=Math.max(0,Math.min(1,(tt-q.a)/Math.max(.3,e-q.a)));
@@ -642,7 +644,7 @@ function vlScrubInit(){const el=document.querySelector('.vprog');if(!el||el._sc)
   const u=Math.max(0,Math.min(1,(p-st[ci])/Math.max(.001,en[ci]-st[ci])));
   // v446: kelime başına değil, satır boyunca kesintisiz kayan tek bir "kalem" çizgisi (zıplama yok; boşluklarda da akar)
   document.querySelectorAll('.vl-flow').forEach(el=>{el.classList.remove('vl-flow');el.style.removeProperty('--wp')});
-  let els=[...document.querySelectorAll(SEL(vlIdx))].filter(el=>el.getClientRects().length);if(els.some(el=>!el.closest('#vcc')))els=els.filter(el=>!el.closest('#vcc'));const A=els.find(el=>+el.dataset.vw===ci);
+  let els=elsC;if(elsK!==vlIdx||now-elsAt>400||!els.length||!els[0].isConnected){els=[...document.querySelectorAll(SEL(vlIdx))].filter(el=>el.getClientRects().length);if(els.some(el=>!el.closest('#vcc')))els=els.filter(el=>!el.closest('#vcc'));elsC=els;elsK=vlIdx;elsAt=now}const A=els.find(el=>+el.dataset.vw===ci);
   if(!A){pen2Hide();return}
   const B=els.find(el=>+el.dataset.vw===ci+1&&el.parentElement===A.parentElement),ra=A.getClientRects()[0],h=ra.height||20;let hx;
   if(B){const rb=B.getClientRects()[0];hx=Math.abs(rb.top-ra.top)<h*.6?ra.left+(rb.left-ra.left)*u:ra.left+ra.width*u}else hx=ra.left+ra.width*u;
@@ -654,10 +656,11 @@ function vlScrubInit(){const el=document.querySelector('.vprog');if(!el||el._sc)
   const pl=document.querySelector('.vlx'),lim=pl&&pl.getBoundingClientRect().height>0?pl.getBoundingClientRect().top:innerHeight;
   if(r.bottom>lim-2||r.top<0||document.querySelector('#vmm,#sh .lq,#sh .msh,#sh2,.lesson-words-sheet')){pen2.style.display='none';return}
   // v627: kelime altı anlam açıksa çizgi her zaman anlamların altından geçer (anlamı olmayan kelimede de aynı hizada)
-  let gp=0;try{if(wel&&!wel.classList.contains('hasgl')){const ln=wel.closest('#txt,#vls,#vpage,#vsent,.vs-cap,#vcc');if(ln&&ln.querySelector('.w.hasgl'))gp=.66*(parseFloat(getComputedStyle(wel).fontSize)||18)}}catch(_){}
-  const y=r.bottom+1+gp,w=Math.max(110,Math.min(200,h*5.5)),same=p2x!==null&&p2k===vlIdx&&Math.abs(y-p2y)<h*.6;
-  if(!same||Math.abs(hx-p2x)>w*1.6)p2x=hx;else p2x+=(hx-p2x)*.3;
-  p2y=y;p2k=vlIdx;const par=wel.parentElement.getBoundingClientRect(),lf=p2x-w*.82,cl=Math.max(0,par.left-lf),cr=Math.max(0,lf+w-par.right-8);
+  // v631: çizgi kelimenin hemen altından geçer (kelime ile altındaki anlamın arasından); satır içinde yükseklik sabit
+  let gp=0;if(wel&&wel.classList.contains('hasgl')){if(!wel._fs)wel._fs=parseFloat(getComputedStyle(wel).fontSize)||18;gp=.66*wel._fs}
+  const y0=r.bottom-gp+1,w=Math.max(110,Math.min(200,h*5.5)),same=p2x!==null&&p2k===vlIdx&&Math.abs(y0-p2y)<h*.6;
+  if(!same||Math.abs(hx-p2x)>w*1.6)p2x=hx;else p2x+=(hx-p2x)*.55;
+  const y=same?Math.min(p2y,y0):y0;p2y=y;p2k=vlIdx;const par=wel.parentElement.getBoundingClientRect(),lf=p2x-w*.82,cl=Math.max(0,par.left-lf),cr=Math.max(0,lf+w-par.right-8);
   pen2.style.display='block';pen2.style.width=w+'px';pen2.style.clipPath='inset(0 '+cr.toFixed(1)+'px 0 '+cl.toFixed(1)+'px)';pen2.style.transform='translate('+lf.toFixed(1)+'px,'+y.toFixed(1)+'px)'}
  window.vlPenStart=function(){if(run)return;run=true;lastK=-2;requestAnimationFrame(tick)};
 let sx=0,sy=0,dx=0,on=false,lock=0,el=null;
@@ -697,9 +700,11 @@ window.vlQuickSet=function(t,st){const x=D.texts[cur];if(!x)return;const k=x.l+'
 // v627: bağlamdaki anlam — bütün anlamların bütün parçaları (ve eş anlamlıları) cümle çevirisinde aranır; bulunan, çevirideki kelimedir
 function lxGlTok(s){try{return [...mtoks(s)]}catch(e){return String(s||'').toLowerCase().match(/[\p{L}]+/gu)||[]}}
 function lxGlIn(T,p){const ms=lxGlTok(p);return ms.length&&ms.every(a=>a.length<3||T.some(b=>b.startsWith(a.slice(0,Math.max(3,a.length-2)))))&&ms.some(a=>a.length>=3)}
+// v631: önce anlamların KENDİ parçaları tam kelime olarak, sonra gizli karşılıklar tam, en son ek (önek) eşleşmesi; böylece 'beyaz' 2. anlamı bulur, 1. anlamın 'beyazı' karşılığına kaymaz
+function lxGlEx(T,p){const ms=lxGlTok(p).filter(a=>a.length>=3);return ms.length>0&&ms.every(a=>T.includes(a))}
 function lxGlCtx(SL,alt,i0,tt,word){if(!tt)return null;const T=lxGlTok(tt),order=[i0,...SL.map((_,j)=>j).filter(j=>j!==i0)];
- for(const j of order){const parts=String(SL[j]||'').replace(/^\s*\d+[.)]\s*/,'').replace(/\([^)]*\)/g,' ').split(/[,;]/).map(x=>x.trim()).filter(x=>x&&x.toLowerCase()!==String(word).toLowerCase());
-  const al=alt&&alt[j]?String(alt[j]).split(/[,;]/).map(x=>x.trim()).filter(Boolean):[];for(const p of [...parts,...al])if(lxGlIn(T,p))return[j,p]}return null}
+ const P=j=>String(SL[j]||'').replace(/^\s*\d+[.)]\s*/,'').replace(/\([^)]*\)/g,' ').split(/[,;]/).map(x=>x.trim()).filter(x=>x&&x.toLowerCase()!==String(word).toLowerCase()),A=j=>alt&&alt[j]?String(alt[j]).split(/[,;]/).map(x=>x.trim()).filter(Boolean):[];
+ for(const [src,fn] of [[P,lxGlEx],[A,lxGlEx],[P,lxGlIn],[A,lxGlIn]])for(const j of order)for(const p of src(j))if(fn(T,p))return[j,p];return null}
 function lxGlPickCand(c,tt){const L=String(c||'').split('|').filter(Boolean);if(L.length<2||!tt)return L[0]||'';const T=lxGlTok(tt);return L.find(p=>lxGlIn(T,p.replace(/\([^)]*\)/g,' ')))||L[0]}
 // üst üste binmeyi önle: anlam kelimeden genişse kelimeye iki yandan boşluk verilir
 let _glCv=null;function lxGlSpace(sp){try{const g=sp.dataset.gl;if(!g){sp.style.removeProperty('margin-left');sp.style.removeProperty('margin-right');return}const cs=getComputedStyle(sp),fs=parseFloat(cs.fontSize)||18,sc=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gl-scale'))||.4;
@@ -708,13 +713,13 @@ let _glCv=null;function lxGlSpace(sp){try{const g=sp.dataset.gl;if(!g){sp.style.
 // v389: Kindle tarzı kelime altı anlam (Okuma görünümü > Okuma > Kelime altı anlam): kapalı / öğrendiklerim (sarı) / hepsi (mavi+sarı)
 function pickPart(sense,tr,word){let parts=String(sense).replace(/^\s*\d+[.)]\s*/,'').split(/[,;]/).map(x=>x.trim()).filter(Boolean);const f=parts.filter(x=>x.toLowerCase()!==word.toLowerCase());if(f.length)parts=f;if(!parts.length)return sense;if(tr){const T=[...mtoks(tr)];for(const p of parts){const ms=[...mtoks(p)];if(ms.some(a=>a.length>=3&&T.some(b=>b.startsWith(a.slice(0,Math.max(3,a.length-2))))))return p}}return parts[0]}
 window.lxWordGloss=function(box,l,trOf){const m=(readerPrefs().gloss)||'off';if(m==='off'||!box)return;const SKIP=/^(that|this|with|from|have|they|were|been|will|would|there|their|what|when|your|about|which|them|then|than|into|also|some|more|only|over)$/i,short=g=>{g=String(g||'').split('|')[0].replace(/^\s*\d+[.)]\s*/,'').replace(/\([^)]*\)/g,' ').split(/[,;]/)[0].replace(/\s+/g,' ').trim();if(g.length>16){const c=g.slice(0,16),i=c.lastIndexOf(' ');g=(i>6?c.slice(0,i):c.slice(0,15))+'…'}return g};
- box.querySelectorAll('.w').forEach(sp=>{if(sp.dataset.gl!==undefined||sp.classList.contains('s3'))return;const known=sp.classList.contains('s2'),learn=sp.classList.contains('s1')||known,blue=sp.classList.contains('s0');const useY=m==='learn'||m==='all',useB=m==='blue'||m==='all';if(!((learn&&useY)||(blue&&useB)))return;
+ box.querySelectorAll('.w').forEach(sp=>{if(sp.dataset.gl!==undefined||sp.classList.contains('s3'))return;const known=sp.classList.contains('s2'),learn=sp.classList.contains('s1'),blue=sp.classList.contains('s0');const useY=m==='learn'||m==='all',useB=m==='blue'||m==='all';if(known||!((learn&&useY)||(blue&&useB)))return;
   const word=sp.textContent.trim();if(!word||word.length<2)return;if(!learn&&(word.length<4||SKIP.test(word)))return;
   let w=D.words[l+':'+word.toLowerCase()];if(w&&w.of&&D.words[w.of])w=D.words[w.of];if(!w||!w.tr){let lk=null;try{lk=findLemma(l,word)}catch(_){}if(lk&&D.words[lk])w=D.words[lk]}
-  let g='',tt='';try{tt=trOf?trOf(sp):''}catch(_){}if(w&&w.tr){const SL=senseList(w.tr);let i=0;if(SL.length>1&&tt){try{const c=senseOfCtx(SL,tt,'',w.alt);if(c!=null)i=c}catch(_){}}const hit=lxGlCtx(SL,w.alt,i,tt,word);if(hit){i=hit[0];g=short(hit[1])}else g=short(pickPart(SL[i]||SL[0],tt,word));try{if(learn&&lxSenseLv(w,i)>=5)g=''}catch(_){}}
+  let g='',tt='';try{tt=trOf?trOf(sp):''}catch(_){}if(w&&w.tr){const cx=lxGlSense(w,tt,word),SL=cx.SL,i=cx.i;g=cx.hit?short(cx.hit[1]):short(pickPart(SL[i]||SL[0],tt,word));try{if(lxSenseLv(w,i)>=5){g='';sp.classList.remove('s1','l1','l2','l3','l4','l5');sp.classList.add('s2');sp.dataset.gl='';return}}catch(_){}}
   if(!g&&useB&&blue)g=short(lxGlPickCand(lxGlossGet(l,word),tt));
   if(g){sp.dataset.gl=g;sp.classList.add('hasgl')}
-  else if(useB&&blue){sp.dataset.gl='';sp.classList.add('hasgl');lxGlossAsk(l,word).then(x=>{if(!sp.isConnected)return;if(x){sp.dataset.gl=short(lxGlPickCand(x,tt));lxGlSpace(sp)}else{sp.classList.remove('hasgl');delete sp.dataset.gl}}).catch(()=>{if(sp.isConnected){sp.classList.remove('hasgl');delete sp.dataset.gl}})}});
+  else if(useB&&blue){sp.dataset.gl='';sp.classList.add('hasgl');lxGlossAsk(l,word).then(x=>{if(!sp.isConnected)return;if(x){sp.dataset.gl=short(lxGlPickCand(x,tt));lxGlSpace(sp)}}).catch(()=>{})}});
  try{box.querySelectorAll('.w.hasgl').forEach(lxGlSpace)}catch(_){}
  try{lxPhUnify(box)}catch(_){}};
 // ====== v393: ORTAK SÜSLEME KATMANI ======
@@ -722,11 +727,13 @@ window.lxWordGloss=function(box,l,trOf){const m=(readerPrefs().gloss)||'off';if(
 // Yeni bir metin süsü (öbek, kelime altı anlam, ...) eklenecekse yalnız burada eklenir; böylece yüzeyler birbirinden ayrışmaz.
 // Sıra: öbekleri işaretle -> kelime altı anlam -> öbek üyelerinin kutu yüksekliğini eşitle.
 // v399: anlam başına seviye (w.sl[i]); yoksa kelimenin seviyesi (bilinen=5)
-window.lxSenseLv=function(w,i){if(!w)return 1;if(w.sl&&w.sl[i]!=null)return w.sl[i];return w.s==2?5:(w.lv||1)};
+window.lxSenseLv=function(w,i){if(!w)return 1;if(w.s==2)return 5;try{const k=w.l&&w.w?w.l+':'+String(w.w).toLowerCase():null,c=k&&D.words[k+'#'+(i+1)];if(c&&c.of===k&&c.s==2)return 5}catch(_){}if(w.sl&&w.sl[i]!=null)return +w.sl[i];return w.lv||1};
+// v631: bağlamdaki anlamın sırası TEK yerden (renk ve kelime altı aynı anlamı kullanır)
+window.lxGlSense=function(w,tt,word){const SL=senseList(w.tr||'');let i=0;if(SL.length>1&&tt){try{const c=senseOfCtx(SL,tt,'',w.alt);if(c!=null)i=c}catch(_){}}let hit=null;try{hit=lxGlCtx(SL,w.alt,i,tt,word)}catch(_){}if(hit)i=hit[0];return{SL,i,hit}};
 // bağlamdaki anlamın seviyesine göre kelime rengi (yalnız anlam başına seviyesi olan kelimeler)
 window.lxSenseColor=function(box,l,trOf){if(!box||!trOf)return;box.querySelectorAll('.w').forEach(sp=>{if(sp.dataset.ph!=null||sp.classList.contains('s3')||sp.classList.contains('s0'))return;
  const word=sp.textContent.trim().toLowerCase();let w=D.words[l+':'+word];if(w&&w.of&&D.words[w.of])w=D.words[w.of];if(!w||!w.sl||!w.tr)return;
- const SL=senseList(w.tr);if(SL.length<2)return;let i=0;try{const c=senseOfCtx(SL,trOf(sp),'',w.alt);if(c!=null)i=c}catch(_){return}
+ const SL=senseList(w.tr);if(SL.length<2&&w.s!=2)return;let i=0;try{i=lxGlSense(w,trOf(sp),word).i}catch(_){return}
  const lv=lxSenseLv(w,i);sp.classList.remove('s1','s2','l1','l2','l3','l4','l5');if(lv>=5)sp.classList.add('s2');else sp.classList.add('s1','l'+Math.max(1,lv))})};
 window.lxDecorate=function(box,l,trOf){if(!box)return;box._lxDec=[l,trOf];(window._lxDecB=window._lxDecB||new Set()).add(box);try{markPhrases(box,l)}catch(_){}try{lxSenseColor(box,l,trOf)}catch(_){}try{lxWordGloss(box,l,trOf)}catch(_){}try{lxPhUnify(box)}catch(_){}};
 // Uzun listelerde (kaydırma modları) öbekler hemen, kelime altı anlam ekrana gelen satırlara göre işlenir.
@@ -738,5 +745,5 @@ function vlTrOf(idx){const x=D.texts[cur];return sp=>{const r=sp.closest('.vs,.v
 
 // v628: kelimenin (ya da anlamının) seviyesi değişince açık metindeki o kelimenin kelime altı anlamı ve rengi hemen yenilenir
 window.lxDecorRefresh=function(word){try{const t=String(word||'').toLowerCase();if(!t||!window._lxDecB)return;for(const box of [...window._lxDecB]){if(!box.isConnected){window._lxDecB.delete(box);continue}let n=0;
- box.querySelectorAll('.w').forEach(sp=>{if(sp.textContent.trim().toLowerCase()!==t)return;delete sp.dataset.gl;sp.classList.remove('hasgl');sp.style.removeProperty('margin-left');sp.style.removeProperty('margin-right');n++});
+ box.querySelectorAll('.w').forEach(sp=>{if(sp.textContent.trim().toLowerCase()!==t)return;try{const l0=box._lxDec[0];let w=D.words[l0+':'+t];if(w&&w.of&&D.words[w.of])w=D.words[w.of];if(w&&(w.s==1||w.s==2)){sp.classList.remove('s0','s1','s2','l1','l2','l3','l4','l5');if(w.s==2)sp.classList.add('s2');else sp.classList.add('s1','l'+Math.max(1,w.lv||1))}}catch(_){}delete sp.dataset.gl;sp.classList.remove('hasgl');sp.style.removeProperty('margin-left');sp.style.removeProperty('margin-right');n++});
  if(!n)continue;const [l,trOf]=box._lxDec;try{lxSenseColor(box,l,trOf)}catch(_){}try{lxWordGloss(box,l,trOf)}catch(_){}}}catch(e){}};
