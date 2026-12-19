@@ -774,3 +774,5 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - v578: lxPicShare (lemma.js): resmi olmayan kök kelime, resimli çekimli biçimin resmini ödünç alır (teddys→teddy); eklemeli, 6 saatte bir, dictList içinden.
 
 - v580: kurs ekranı: "Biten dersler" varsayılan açık + altına "Tüm dersler (sırayla)" tam liste. (tests/lib-continue.cjs bu değişiklikten bağımsız olarak zaten FAIL veriyordu.)
+
+- v581: LingQ/çalışma modları ↔ Anki tek ilerleme: lxStudyRes(k,r) (anki.js) — Öğren/Test/Yaz/Kart sonuçları w.sc planına ve w.lv seviyesine işler (otomatik: 20 dk içinde bir kez, vadesi gelmemiş doğru sayılmaz, yanlış=Tekrar; Kart modunda elle puan düğmeleri her zaman işler). Çalışma ekranında "Anki vadesi gelen / yeni" şeridi. Testler: tests/study-sync.cjs

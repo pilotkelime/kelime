@@ -280,6 +280,18 @@ function lxAnsSave(keys,structural,wasNew){if(wasNew||structural)window.NPV=(win
  if(structural)return;
  for(const m of keep){for(const k of keys){const w=D.words[k];if(!w)continue;const e=m.r.find(x=>x[0]===k);if(e)e[2]=sc(w)}m.v=DV}
 }
+// Çalışma modları (Kart/Öğren/Test/Yaz) ve LingQ dersleri → Anki planı ve seviye (tek ilerleme).
+// r: true/false (otomatik: aynı kelime 20 dk içinde bir kez ilerler, vadesi gelmemiş doğru sayılmaz) ya da 1–5 (elle puan: Tekrar/Zor/İyi/Kolay/Biliyorum, her zaman işler).
+function lxStudyRes(k,r){try{const w=D.words[k];if(!w||w.s!==1||(w.of&&!w.sn))return 0;const s=sc(w),now=Date.now();let e=typeof r==='number'?r:(r?3:1);const kn=e===5;if(kn)e=4;
+ const ex=typeof r==='number',recent=now-(s.lr||0)<20*6e4;
+ if(!ex){if(e>=3){if(recent)return 0;if(s.t===2&&s.due>dayStart(now)+DAY-1)return 0}
+  else{if(s.t===0)return 0;if(now-(s.lr||0)<2*6e4)return 0}}
+ const t=today(),lg=k.split(':')[0],l0=w.lv||lvFromSc(s);
+ logAct('rev');logAct('r'+e);if(s.t===0){t.n++;t.nl[lg]=(t.nl[lg]||0)+1}else if(s.t===2){t.r++;t.rl[lg]=(t.rl[lg]||0)+1}
+ w.sc=nextSc(s,e,now,true);w.sc.lr=now;w.due=w.sc.due;if(s.t!==2&&w.sc.t===2)logAct('gr');syncLv(w);senseRoll(w);
+ if(kn){w.s=2;w.susp=true;senseRoll(w);logAct('kn')}else if(w.lv&&w.lv!==l0)toast('📶 '+(w.w||'')+' · seviye '+l0+' → '+w.lv);
+ D.revlog=D.revlog||[];D.revlog.push({t:now,k,e,kn:kn?1:undefined,ty:s.t,iv:s.t===2?s.ivl:0,ni:w.sc.t===2?w.sc.ivl:0,ms:0,src:'st'});if(D.revlog.length>100000)D.revlog.splice(0,D.revlog.length-100000);
+ if(typeof _nq!=='undefined')_nq=null;DV++;save();return 1}catch(x){return 0}}
 function answer(e){const kn=e===5;if(kn)e=4;const w=D.words[rv.k],s=sc(w),t=today();logAct('rev');logAct('r'+(kn?4:e));snap();if(s.t===0){t.n++;const lg0=rv.k.split(':')[0];t.nl[lg0]=(t.nl[lg0]||0)+1}else if(s.t===2){t.r++;const lg1=rv.k.split(':')[0];t.rl[lg1]=(t.rl[lg1]||0)+1}
  const l0=w.lv||lvFromSc(s);w.sc=nextSc(s,e,Date.now(),true);w.due=w.sc.due;if(s.t!==2&&w.sc.t===2)logAct('gr');syncLv(w);senseRoll(w);if(!kn&&w.s==1&&w.lv&&w.lv!==l0)toast('📶 '+(w.w||'')+' · seviye '+l0+' → '+w.lv);if(kn){w.s=2;w.susp=true;senseRoll(w);logAct('kn')}D.revlog=D.revlog||[];D.revlog.push({t:Date.now(),k:rv.k,e,kn:kn?1:undefined,ty:s.t,iv:s.t===2?s.ivl:0,ni:w.sc.t===2?w.sc.ivl:0,ms:Math.min(60000,Date.now()-(rv.shown||Date.now()))});if(D.revlog.length>100000)D.revlog.splice(0,D.revlog.length-100000);
  if(e===1&&s.t===2){const lf=conf().lapse.leechFails||8,n=w.sc.lapses;if(n>=lf&&(n-lf)%Math.max(1,Math.ceil(lf/2))===0){addTag(w,'leech');if(false){}else toast('⚠️ Sülük kart: "'+w.w+'" '+n+' kez unutuldu. Kartı düzenlemeyi düşün.')}}

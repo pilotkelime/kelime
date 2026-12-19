@@ -42,5 +42,5 @@ function grade2(){const rows=[];for(const x of q.qs){
   if(x.t==='wr'){given=a||'';ok=checkTyped(given,x.w,sideFor('wr'))==='ok'}
   rows.push({t:x.t,w:x.w,ok,given})}
  const resultKeys=studyResultKeys(D.words),wrong=rows.filter(r=>!r.ok).map(r=>resultKeys.get(r.w)).filter(Boolean);q.res={rows,ok:rows.filter(r=>r.ok).length,total:rows.length,wrong};
- D.testLog=D.testLog||[];D.testLog.push({t:Date.now(),id:lsId(),ok:q.res.ok,total:q.res.total});save()}
+ if(typeof lxStudyRes==='function')rows.forEach(r=>{const k=resultKeys.get(r.w);if(k)lxStudyRes(k,!!r.ok)});D.testLog=D.testLog||[];D.testLog.push({t:Date.now(),id:lsId(),ok:q.res.ok,total:q.res.total});save()}
 function wrongToLearn(){const st=lsState(),w=q.res.wrong;w.forEach(k=>st.lv[k]=0);save();setMode('learn');onlyKeys=new Set(w);q=null;draw()}
