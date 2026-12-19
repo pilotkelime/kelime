@@ -825,3 +825,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v597
 - Gemini bölümü: dil başlığı + EN/DE düğmeleri bölüm içinde, cümlesi olmayan anlamlar ismen listelenir (lxSlotList(l).noSent, tüm dil), sade toast.
+
+## v598
+- Gemini: "Daha önce indirdiklerimi hariç tut" onay kutusu (D.gslSkip, varsayılan kapalı → her indirmede en baştan N kutu); "İndirme kaydını sıfırla".
