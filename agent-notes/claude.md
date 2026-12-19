@@ -843,3 +843,5 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v603
 - Kart iframe: 🇹🇷 bayrağı capture tıklamasıyla çalışır; gizli çeviri kardeşi boş/eksikse kelimenin extr değerinden üretir (anki.js cardHtml). tests/flag-translation.cjs
+
+- v604: cümleye dokununca Türkçe çeviri açılır; otomatik ses seçenekleri (ön: kelime; arka: kelime/cümle/Türkçe/İngilizce, sırayla) Deste ayarları → Ses, çalışma ayarları ve kart ⚙ menüsü "Otomatik ses ayarı". tests/auto-audio.cjs
