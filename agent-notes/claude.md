@@ -848,3 +848,4 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - v605: iki ayrı resim yükleme girişi aynı işi yapıyordu (lxPhotoImport=lxSlotImport); adları birleştirildi: "Gemini resimli paketini yükle".
 - v606: Almanca kartlarda çeviri de İngilizce gibi 🇹🇷 bayrağının arkasında (eski strz notlar gösterimde lxFlagTr ile çevrilir; üreticiler bayraklı yazar).
 - v607: kart iframe açılışında bayrak çevirisi zorla gizlenir (görünür/ham biçimli kayıtlar dahil); açılınca yeni satırda. tests/de-flag.cjs
+- v608: cümle sonunda cümlenin dilinin bayrağı (🇩🇪/🇬🇧/🇷🇺, dokununca çeviriyi açar), Türkçe çevirinin sonunda 🇹🇷 (dokununca kapatır). Ses okumada bayraklar atlanır.

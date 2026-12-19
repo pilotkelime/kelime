@@ -9,7 +9,7 @@ for(const v of ['plain','ok','empty','nosib']){
   D.words['en:sucks']=w;return await cardHtml(w,true,true)},v);
  await p.setContent('<iframe id=f sandbox="allow-scripts" style="width:390px;height:700px"></iframe>');await p.evaluate(h=>{document.getElementById('f').srcdoc=h},html);await p.waitForTimeout(1000);
  const fr=p.frames().find(f=>f!==p.mainFrame());const vis=()=>fr.evaluate(()=>[...document.querySelectorAll('span')].filter(s=>/Burnuna/.test(s.textContent)&&!s.children.length).map(s=>getComputedStyle(s).display).join());
- const fl=await fr.$('text=🇹🇷');const bb=await fl.boundingBox();const tap=()=>p.touchscreen.tap(bb.x+bb.width/2,bb.y+bb.height/2);
+ const fl=await fr.$('.lxflag, span:text-is("🇹🇷")');const bb=await fl.boundingBox();const tap=()=>p.touchscreen.tap(bb.x+bb.width/2,bb.y+bb.height/2);
  const a=await vis();await tap();await p.waitForTimeout(250);const c=await vis();await tap();await p.waitForTimeout(250);const d=await vis();
  const good=a.includes('none')||a==='' ,r=c==='block'&&d==='none';console.log(v,a,c,d);ok=ok&&r}
 console.log(errs.join('|'));console.log(ok&&!errs.length?'OK flag-translation':'FAIL');await b.close();process.exit(ok&&!errs.length?0:1)})();
