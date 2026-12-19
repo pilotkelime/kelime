@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v578: AnkiDroid deste ekranı yazısı küçüldü (Pilot isteği): deste adı varsayılanı 24→20px (dil destesi +2), sayaçlar artık deste adı boyutunu izler (calc(var(--ad-name) - 1px), eskiden sabit 23px). Kayıtlı D.adUi.nameSize bir kez 4px küçülür (bayrak ns20, alt sınır 16). tests/ad-name-size.cjs.
 - v553: Claude düzeltmesi card.extraImgs: anlamdan fazla resmi olan kart (aynı cümleye iki Gemini resmi / kayıp anlam) atlanmaz; yalnız anlam sayısı kadar resim kalır, hepsi w.rd (yeniden çizim). Karşılaştırma asıl resim listesiyle.
 - v552: Claude düzeltmesi: card.drop=[eski no] ile yanlış anlam kaldırılır (anlam kartı silinir, geri alma kaydında); düzeltilen karta w.cfx. Tam deste aktarımı (apkg1) sarıldı (lxGuardApkg, sayfa yüklenince kurulur): Gemini resim paketi (lxslot_/Resim::Guncel/Resim::Paket/kaynak::gemini etiketi ya da Gemini destesi) otomatik lxSlotImport'a gider; cfx kartların metni/notu/resimleri aktarımdan sonra geri konur (apkg1 notu olan kartta Resim alanının tamamını değiştiriyordu).
 - v551: Claude düzeltmesi güvenlik: yalnız s=1/2 kartlar; anlamdan fazla resmi olan kart atlanır (fazla resim kaybolmasın); anlamı olmayan eski kartın resmi 1. anlamda kalır + yeniden çizim (oldTr aiApply öncesi okunur).
