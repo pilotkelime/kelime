@@ -1,0 +1,11 @@
+// Uygulama doğrudan bir derse açılınca (kaldığı yerden) ders içindeki geri tuşu ve telefonun geri tuşu ana sayfaya değil dersin kursuna, sonra kurslara gider; ders rozetinde sayı görünmez
+const {chromium}=require(process.env.PLAYWRIGHT_PATH);(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const ctx=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});const p=await ctx.newPage();let ok=true;const chk=(n,c)=>{console.log(c?'ok ':'FAIL',n);ok=ok&&!!c};
+await p.route(/translate|wiktionary|youtube|googleapis|ytimg|wikipedia|mymemory/,r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);
+await p.evaluate(async()=>{D.lang='en';D.courses=[{id:'c1',l:'en',n:'Animal Farm',at:1}];D.texts=[{id:'t1',l:'en',c:'c1',n:'Chapter 1',t:'Hello world here.',at:1}];save();await new Promise(r=>setTimeout(r,2000));localStorage.setItem('lexora-route',JSON.stringify({tab:'lesson',view:'home',course:'c1',tid:'t1',cur:0,y:0,t:Date.now()}))});
+await p.reload();await p.waitForFunction(()=>window.booted);await p.waitForTimeout(1000);
+const st=await p.evaluate(()=>({n:D.texts.length,r:localStorage.getItem('lexora-route'),tab,coinNum:(()=>{const e=document.querySelector('.vcoin.vring b');return e?getComputedStyle(e).display:'yok'})()}));chk('derse açıldı '+JSON.stringify(st),st.tab==='lesson');chk('rozette sayı yok',st.coinNum==='none'||st.coinNum==='yok');
+await p.evaluate(()=>lessonBack());await p.waitForTimeout(700);let t=await p.evaluate(()=>({tab,c:D.curCourse}));chk('ders geri → kurs '+JSON.stringify(t),t.tab==='course'&&t.c==='c1');
+await p.goBack().catch(()=>{});await p.waitForTimeout(700);t=await p.evaluate(()=>({tab,v:libView}));chk('telefon geri → kurslar '+JSON.stringify(t),t.tab==='lib'&&t.v==='courses');
+// normal akış: kurstan derse girip geri → kurs
+await p.evaluate(()=>{D.curCourse='c1';tab='course';draw()});await p.waitForTimeout(300);await p.evaluate(()=>openL(0));await p.waitForTimeout(500);await p.goBack();await p.waitForTimeout(700);t=await p.evaluate(()=>tab);chk('kurs→ders→geri = kurs',t==='course');
+console.log(ok?'OK back-parent':'FAIL');await b.close();process.exit(ok?0:1)})();

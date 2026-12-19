@@ -3663,3 +3663,6 @@ label.lx-rep-chk{display:flex!important;flex-direction:row!important;justify-con
 .vsb .vl-mode-pill[data-mode="scroll"]{color:#0f9c82!important;background:color-mix(in srgb,#12b99a 12%,transparent)!important;border-color:color-mix(in srgb,#12b99a 45%,transparent)!important}
 .vsb .vl-mode-pill svg{width:24px;height:24px;display:block}
 body.vlmode .vctl.vlctl .vlctl-left .vl-mini-btn{width:48px;height:48px;min-width:48px;flex:none}
+/* v634: ders ve diğer ekranlardaki ilerleme rozetinde sayı yok (sayı ana sayfada); yalnız halka ilerlemesi ve para simgesi */
+.vcoin.vring .vr-in b,.vcoin.vring b#vcoin{display:none!important}
+.vcoin.vring .vr-in i{font-size:22px!important}
