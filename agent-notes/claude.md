@@ -850,3 +850,4 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - v607: kart iframe açılışında bayrak çevirisi zorla gizlenir (görünür/ham biçimli kayıtlar dahil); açılınca yeni satırda. tests/de-flag.cjs
 - v608: cümle sonunda cümlenin dilinin bayrağı (🇩🇪/🇬🇧/🇷🇺, dokununca çeviriyi açar), Türkçe çevirinin sonunda 🇹🇷 (dokununca kapatır). Ses okumada bayraklar atlanır.
 - v609: ders menüsüne "Dersin kursuna git" ve "Kursun biten dersleri" (lessonCourseGo). tests/lesson-course-go.cjs
+- v610: bayrak çevirisi gizleme/işaretleme kartın her yerinde (#qa span), özel şablonlu modellerde de çalışır; cümle dokunuşu bayrağın bulunduğu bloğa bağlı.
