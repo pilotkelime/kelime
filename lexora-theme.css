@@ -3652,3 +3652,14 @@ label.lx-rep-chk{display:flex!important;flex-direction:row!important;justify-con
 
 /* v629: kelime altı anlam Kindle gibi düz yazı — renk zemini yalnız kelimenin kendisinde, alttaki anlamda zemin yok */
 :is(#txt,#vls,#vpage,#vsent) .w.hasgl:not(.ph){background-clip:content-box!important;-webkit-background-clip:content-box!important}
+/* v632: ders ayarları > Çalış: 3×3 küçük kutucuk */
+#sh2 .rp-study-modes{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex-wrap:nowrap}
+#sh2 .rp-study-modes button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;height:auto;width:auto;min-width:0;padding:8px 4px;writing-mode:horizontal-tb;white-space:nowrap;font-size:13px;font-weight:700;border-radius:14px;line-height:1.1}
+#sh2 .rp-study-modes button i{font-style:normal;font-size:22px;line-height:1}
+#sh2 .rp-study-modes button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* v632: okuma modu düğmesi üstte, çeviri düğmesiyle aynı boyda */
+.vsb .vl-mode-pill{flex:none;height:48px;border-radius:14px;margin:0;box-shadow:none;display:inline-flex;align-items:center;justify-content:center;min-width:64px;padding:0 12px;color:#0e8fbf!important;background:color-mix(in srgb,#22b8e6 12%,transparent)!important;border:2px solid color-mix(in srgb,#22b8e6 45%,transparent)!important}
+.vsb .vl-mode-pill[data-mode="sent"]{color:#7d4fd6!important;background:color-mix(in srgb,#9a69ee 12%,transparent)!important;border-color:color-mix(in srgb,#9a69ee 45%,transparent)!important}
+.vsb .vl-mode-pill[data-mode="scroll"]{color:#0f9c82!important;background:color-mix(in srgb,#12b99a 12%,transparent)!important;border-color:color-mix(in srgb,#12b99a 45%,transparent)!important}
+.vsb .vl-mode-pill svg{width:24px;height:24px;display:block}
+body.vlmode .vctl.vlctl .vlctl-left .vl-mini-btn{width:48px;height:48px;min-width:48px;flex:none}
