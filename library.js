@@ -728,10 +728,15 @@ window.lxSenseColor=function(box,l,trOf){if(!box||!trOf)return;box.querySelector
  const word=sp.textContent.trim().toLowerCase();let w=D.words[l+':'+word];if(w&&w.of&&D.words[w.of])w=D.words[w.of];if(!w||!w.sl||!w.tr)return;
  const SL=senseList(w.tr);if(SL.length<2)return;let i=0;try{const c=senseOfCtx(SL,trOf(sp),'',w.alt);if(c!=null)i=c}catch(_){return}
  const lv=lxSenseLv(w,i);sp.classList.remove('s1','s2','l1','l2','l3','l4','l5');if(lv>=5)sp.classList.add('s2');else sp.classList.add('s1','l'+Math.max(1,lv))})};
-window.lxDecorate=function(box,l,trOf){if(!box)return;try{markPhrases(box,l)}catch(_){}try{lxSenseColor(box,l,trOf)}catch(_){}try{lxWordGloss(box,l,trOf)}catch(_){}try{lxPhUnify(box)}catch(_){}};
+window.lxDecorate=function(box,l,trOf){if(!box)return;box._lxDec=[l,trOf];(window._lxDecB=window._lxDecB||new Set()).add(box);try{markPhrases(box,l)}catch(_){}try{lxSenseColor(box,l,trOf)}catch(_){}try{lxWordGloss(box,l,trOf)}catch(_){}try{lxPhUnify(box)}catch(_){}};
 // Uzun listelerde (kaydırma modları) öbekler hemen, kelime altı anlam ekrana gelen satırlara göre işlenir.
 window.lxDecorateLazy=function(box,rowSel,l,trOf){if(!box)return;try{markPhrases(box,l)}catch(_){}if(window._lxGo){try{window._lxGo.disconnect()}catch(_){}window._lxGo=null}
  if((readerPrefs().gloss||'off')==='off')return;const rows=[...box.querySelectorAll(rowSel)];const run=r=>{if(r._gl)return;r._gl=1;try{lxWordGloss(r,l,trOf)}catch(_){}};
  if(!('IntersectionObserver' in window)){rows.forEach(run);return}
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)run(e.target)}),{rootMargin:'300px 0px'});window._lxGo=io;rows.forEach(r=>io.observe(r))};
 function vlTrOf(idx){const x=D.texts[cur];return sp=>{const r=sp.closest('.vs,.vps');const i=r?+r.dataset.i:(idx!=null?idx:Math.max(0,vlIdx));return x?lessonTranslation(x,i)||'':''}}
+
+// v628: kelimenin (ya da anlamının) seviyesi değişince açık metindeki o kelimenin kelime altı anlamı ve rengi hemen yenilenir
+window.lxDecorRefresh=function(word){try{const t=String(word||'').toLowerCase();if(!t||!window._lxDecB)return;for(const box of [...window._lxDecB]){if(!box.isConnected){window._lxDecB.delete(box);continue}let n=0;
+ box.querySelectorAll('.w').forEach(sp=>{if(sp.textContent.trim().toLowerCase()!==t)return;delete sp.dataset.gl;sp.classList.remove('hasgl');sp.style.removeProperty('margin-left');sp.style.removeProperty('margin-right');n++});
+ if(!n)continue;const [l,trOf]=box._lxDec;try{lxSenseColor(box,l,trOf)}catch(_){}try{lxWordGloss(box,l,trOf)}catch(_){}}}catch(e){}};

@@ -324,7 +324,7 @@ function bindSl(){document.querySelectorAll('#sh .slv .rdb').forEach(b=>b.onclic
  if(!own||!(own.s==1||own.s==2)){window._slPend={i,l:lv};window._snPut&&window._snPut(lv);return}
  const ov=own.s==2?5:(own.lv||1);if(!own.sl){own.sl={};senseList(own.tr).forEach((_,j)=>own.sl[j]=ov)}own.sl[i]=lv;const m=Math.min(...Object.values(own.sl));setLevel(own,m);if(n.k!==n.ok&&D.words[n.k]&&!D.words[n.k].of&&D.words[n.k].note)setLevel(D.words[n.k],m);if(m>ov&&m<5)logAct('up',m-ov,n.l);if(ov<5&&m===5)logAct('kn',1,n.l);save();
  document.querySelectorAll(`#sh .slv button[data-i="${i}"]`).forEach(x=>x.className=+x.dataset.l===lv?'on l'+lv:'');document.querySelectorAll('#sh .lvl button').forEach(x=>x.classList.toggle('on',+x.dataset.l===m));
- toast(`${i+1}. anlam → ${lv==5?'biliniyor':'seviye '+lv} · kelime: ${m==5?'biliniyor':'seviye '+m}`);bgRefresh()})}
+ toast(`${i+1}. anlam → ${lv==5?'biliniyor':'seviye '+lv} · kelime: ${m==5?'biliniyor':'seviye '+m}`);bgRefresh();try{lxDecorRefresh(own.w||String(n.ok||'').slice(3));if(n.k&&n.k!==n.ok)lxDecorRefresh(String(n.k).slice(3))}catch(_){}})}
 function senseHtml(tr,en,o){o=o||{};const sp=senseList,T=sp(tr),E=sp(en);if(!T.length&&!E.length)return'';const multi=T.length>1,pl=i=>multi?slPills(i,o.sl,o.ci,o.rd):'',cc=i=>multi&&o.ci===i?' ctxs':'';
  if(T.length<=1&&E.length<=1)return(T[0]?`<div class="atr">${esc(T[0])}</div>`:'')+(E[0]?`<div class="aen">${esc(E[0])}</div>`:'');
  if(T.length===E.length)return T.map((t,i)=>`<div class="sense mt${i%5}${cc(i)}"><div class="atr"><b class="snum">${i+1}.</b> ${esc(t)}</div><div class="aen">${esc(E[i])}</div>${pl(i)}</div>`).join('');
