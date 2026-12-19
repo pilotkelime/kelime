@@ -56,10 +56,10 @@ function lxSlotWatch(l){
  return n
 }
 // ---------- Dışa aktarım ----------
-function lxSlotList(l){
+function lxSlotList(l,scope){
  const out=[],noSent=[];
  for(const [k,w] of Object.entries(D.words)){
-  if(!k.startsWith(l+':')||w.of)continue;// v593: bilinen dahil hepsi, önem sırasıyla
+  if(!k.startsWith(l+':')||w.of)continue;if(scope){const kn=w.s!==1||w.susp;if(scope==='act'&&kn||scope==='known'&&!kn)continue}// v594: kapsam: act=çalıştıklarım, known=bilinen/askıdaki, boş=hepsi; hepsi önem sırasıyla
   const gaps=lxSlotGaps(w);if(!gaps.length)continue;
   const info=lxSlotInfo(w);let n;try{n=noteOf(w)}catch(e){continue}
   const F=n.m.flds;
@@ -79,16 +79,17 @@ function lxSlotList(l){
 }
 function lxSlotCount(l){try{return lxSlotList(l).list.length}catch(e){return 0}}
 function lxSlotN(){const e=document.getElementById('gslN'),v=Math.max(1,Math.round(+(e&&e.value)||D.gslN||1000));D.gslN=v;save();return v}
-function lxSlotExportN(l){return lxSlotExport(l,lxSlotN())}
-async function lxSlotExportBoth(){const n=lxSlotN();await lxSlotExport('en',n);await new Promise(r=>setTimeout(r,1500));await lxSlotExport('de',n)}
-async function lxSlotExport(l,limit){
- l=l||lang();try{lxSlotWatch(l)}catch(e){}const all=lxSlotList(l),noSent=all.noSent,list=limit?all.list.slice(0,limit):all.list;
+function lxSlotScope(){const e=document.getElementById('gslS'),v=e?e.value:(D.gslS||'act');D.gslS=v;save();return v==='all'?undefined:v}
+function lxSlotExportN(l){return lxSlotExport(l,lxSlotN(),lxSlotScope())}
+async function lxSlotExportBoth(){const n=lxSlotN();const sc=lxSlotScope();await lxSlotExport('en',n,sc);await new Promise(r=>setTimeout(r,1500));await lxSlotExport('de',n,sc)}
+async function lxSlotExport(l,limit,scope){
+ l=l||lang();try{lxSlotWatch(l)}catch(e){}const all=lxSlotList(l,scope),noSent=all.noSent,list=limit?all.list.slice(0,limit):all.list;
  if(!list.length){toast(noSent.length?'Resmi eksik '+noSent.length+' anlamın cümlesi yok. Önce cümleleri tamamla.':'Resmi eksik anlam yok.');return}
  toast(list.length+' resim kutusu hazırlanıyor…');
  try{
   window._lxSlotList=list;
   const {blob}=await buildApkg('@slots:'+l,false,false,t=>{});
-  const name='Gemini resim kutulari '+(LNAME[l]||l)+' '+(limit?'ilk '+list.length+' ':'')+ymd()+'.apkg';
+  const name='Gemini resim kutulari '+(LNAME[l]||l)+' '+(scope==='known'?'bilinen ':scope==='act'?'calistigim ':'')+(limit?'ilk '+list.length+' ':'')+ymd()+'.apkg';
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   toast('✅ '+list.length+' kutu dışa aktarıldı'+(noSent.length?' · cümlesi olmayan '+noSent.length+' anlam atlandı':''))
  }catch(e){toast('Dışa aktarılamadı: '+e.message)}finally{window._lxSlotList=null}
@@ -346,7 +347,8 @@ function lxRepairHub(l){
  ${lxReplyPanel().replace('class="box"','class=""').replace('<label for="bjson"><b>Yapay zekâ yanıtı</b></label>','<label for="bjson"><b>Yanıt</b></label>')}</section>`;
  const img=`<section class="box" id="lxSlots" style="display:grid;gap:8px;padding:12px;overflow-wrap:anywhere"><b>2 · Resim kutuları <small class="sub">${slots?slots+' anlamın resmi eksik':'eksik resim yok'}</small></b>
  <small class="sub">Metin eksikleri bitince. Gemini'ye yalnızca cümlesi hazır, resmi boş kutular gider; gelen resim cümlesine göre kendi anlamına yerleşir.</small>
- ${(()=>{try{const L=lxSlotList(l).list,kn=L.filter(x=>{const w=D.words[x[0].split('@')[0]];return w&&(w.s!==1||w.susp)}).length,multi=L.filter(x=>x[0].includes('@')&&D.words[x[0].split('@')[0]]&&(D.words[x[0].split('@')[0]].imgs||[]).length>1).length;return `<details class="dnl"><summary>Sıradaki ilk 30 eksik resim · toplam ${L.length} kutu · bilinen/askıdaki ${kn} · çok anlamlı ${multi}</summary><ol style="margin:6px 0;padding-left:22px">${L.slice(0,30).map(x=>{const[k,j]=x[0].split('@'),w=D.words[k],n=lxSlotInfo(w).length;return `<li>${esc(w.w)}${n>1?` <small>(${+j+1}. anlam / ${n})</small>`:''}</li>`}).join('')}</ol></details>`}catch(e){return''}})()}
+ ${(()=>{try{const L0=lxSlotList(l).list,kn=L0.filter(x=>{const w=D.words[x[0].split('@')[0]];return w&&(w.s!==1||w.susp)}).length,SC=D.gslS||'act',L=SC==='all'?L0:L0.filter(x=>{const w=D.words[x[0].split('@')[0]],k=w&&(w.s!==1||w.susp);return SC==='known'?k:!k}),multi=L.filter(x=>x[0].includes('@')&&D.words[x[0].split('@')[0]]&&(D.words[x[0].split('@')[0]].imgs||[]).length>1).length;return `<details class="dnl"><summary>Sıradaki ilk 30 eksik resim · çalıştığım ${L0.length-kn} · bilinen/askıdaki ${kn} · çok anlamlı ${multi}</summary><ol style="margin:6px 0;padding-left:22px">${L.slice(0,30).map(x=>{const[k,j]=x[0].split('@'),w=D.words[k],n=lxSlotInfo(w).length;return `<li>${esc(w.w)}${n>1?` <small>(${+j+1}. anlam / ${n})</small>`:''}</li>`}).join('')}</ol></details>`}catch(e){return''}})()}
+ <label style="display:flex;gap:8px;align-items:center">Hangi kartlar <select id="gslS" onchange="D.gslS=this.value;save()">${[['act','Çalıştıklarım (resimsiz)'],['known','Bilinen / askıdaki (resimsiz)'],['all','Hepsi']].map(([v,t])=>`<option value="${v}" ${(D.gslS||'act')===v?'selected':''}>${t}</option>`).join('')}</select></label>
  <label style="display:flex;gap:8px;align-items:center">Kaç kutu <input id="gslN" type="number" inputmode="numeric" min="1" value="${D.gslN||1000}" style="width:96px" onchange="D.gslN=Math.max(1,+this.value||1000);save()"></label>
  <button class="bpgo" style="min-height:46px" onclick="lxSlotExportN('${l}')" ${slots?'':'disabled'}>Gemini için .apkg indir (önem sırasıyla)</button>
  <button class="dch" style="min-height:44px" onclick="lxSlotExportBoth()">İngilizce + Almanca birlikte indir</button>

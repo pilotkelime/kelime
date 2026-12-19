@@ -813,3 +813,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v593
 - Gemini listesi yeniden bilinen/askıdaki kelimeleri de içerir (önem sırası); özet satırında toplam / bilinen / çok anlamlı sayıları.
+
+## v594
+- Gemini dışa aktarım kapsamı: Çalıştıklarım / Bilinen-askıdaki / Hepsi (D.gslS, lxSlotList(l,scope)); hepsi önem sırasıyla; dosya adı kapsamı belirtir.
