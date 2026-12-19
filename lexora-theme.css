@@ -3536,3 +3536,41 @@ body.study-card-mode #p .study-rate button{min-width:0;min-height:50px;padding:4
 
 .due-chip{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:0 0 6px;padding:7px 12px;border-radius:12px;background:color-mix(in srgb,var(--ac) 9%,var(--card));border:1px solid color-mix(in srgb,var(--ac) 25%,var(--line));font-size:13px}
 .due-chip small{color:var(--muted);font-size:11px}
+
+/* v582: çalışma ekranı ekranı daha dolu kullanır (kompakt üst), yeni modlar (Boşluk/Dikte/Hızlı/Zayıf) */
+body.study-focus #v .study-head{padding:calc(4px + env(safe-area-inset-top)) 8px 3px;gap:6px}
+body.study-focus #v .study-head button{min-height:40px}
+body.study-focus #v .study-head .study-sound{min-height:40px}
+body.study-focus #v .study-head small{margin-top:0;font-size:11.5px}
+#v .study-modes{display:flex;gap:6px;padding:5px 8px 6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#v .study-modes::-webkit-scrollbar{display:none}
+#v .study-modes button{flex:0 0 auto;min-height:38px;padding:0 14px;font-size:13px;white-space:nowrap;border-radius:19px}
+#v .study-modes button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+body.study-focus #sob{padding:0 8px}
+body.study-focus #sob .sob{margin:3px 0}
+body.study-focus #p{padding:4px 10px calc(10px + env(safe-area-inset-bottom))}
+body.study-card-mode #p{padding:2px 6px 0}
+body.study-card-mode #p .study-card-actions{padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
+body.study-card-mode #p .study-card-actions button{min-height:48px}
+.sm{display:flex;flex-direction:column;min-height:100%;gap:8px}
+.sm-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto}
+.sm-top small,.sm-top b{color:var(--muted);font-size:13px}
+.sm-seg{display:flex;gap:4px}.sm-seg button{min-height:34px;padding:0 10px;font-size:12px;border-radius:17px}.sm-seg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.sm-body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;min-height:0;overflow-y:auto}
+.sm-sent{font-size:23px;line-height:1.45;font-weight:600}
+.sm-gap{display:inline-block;min-width:90px;padding:0 6px;border-bottom:3px solid var(--ac);color:var(--ac);letter-spacing:2px}
+.sm-gap.ok{color:#1f9d55;border-color:#1f9d55;letter-spacing:0}.sm-gap.bad{color:#d33;border-color:#d33;letter-spacing:0}
+.sm-hint{font-size:16px;color:var(--muted)}
+.sm-q{font-size:30px;font-weight:750;line-height:1.25}
+.sm-big{font-size:56px;font-weight:800;color:var(--ac)}
+.sm-play{width:96px;height:96px;border-radius:50%;font-size:42px;background:color-mix(in srgb,var(--ac) 14%,var(--card));border:2px solid var(--ac)}
+.sm-foot{flex:0 0 auto;display:grid;gap:8px;padding-bottom:2px}
+.sm-foot input{min-height:54px;font-size:20px;text-align:center;border-radius:14px}
+.sm-foot button,.sm-opt{min-height:54px;font-size:17px;font-weight:650;border-radius:14px}
+.sm-opt.ok{background:#1f9d55!important;color:#fff!important;border-color:#1f9d55!important}.sm-opt.bad{background:#d33!important;color:#fff!important;border-color:#d33!important}
+.sm-wr{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.sm-wr span{padding:4px 10px;border-radius:12px;background:color-mix(in srgb,#d33 12%,var(--card));font-size:14px}
+.sm .pics img.pic{max-height:22vh;border-radius:12px}
+/* v582: çalışırken alt menü gizli — alt düğmeler ve seçenekler tam görünür (çıkış: sol üst ✕) */
+body.study-focus #nav{display:none!important}
+body.study-focus main{padding-bottom:0!important}
+@media(max-width:859px){body.study-focus main{height:100dvh!important}body.study-focus #p{padding-bottom:calc(12px + env(safe-area-inset-bottom))}}

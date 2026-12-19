@@ -776,3 +776,7 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - v580: kurs ekranı: "Biten dersler" varsayılan açık + altına "Tüm dersler (sırayla)" tam liste. (tests/lib-continue.cjs bu değişiklikten bağımsız olarak zaten FAIL veriyordu.)
 
 - v581: LingQ/çalışma modları ↔ Anki tek ilerleme: lxStudyRes(k,r) (anki.js) — Öğren/Test/Yaz/Kart sonuçları w.sc planına ve w.lv seviyesine işler (otomatik: 20 dk içinde bir kez, vadesi gelmemiş doğru sayılmaz, yanlış=Tekrar; Kart modunda elle puan düğmeleri her zaman işler). Çalışma ekranında "Anki vadesi gelen / yeni" şeridi. Testler: tests/study-sync.cjs
+
+## v582 — Yeni çalışma modları + tam ekran düzen
+- modes2.js: Boşluk (karışık/seçenekli/yazarak, benzer çeldiriciler), Dikte, Hızlı tur (60 sn), Zayıf kelimeler. Hepsi `lxStudyRes` ile Anki planına işler.
+- Çalışırken alt menü (#nav) gizli, main 100dvh; kompakt başlık + kayan mod çubuğu. Çıkış sol üst ✕.

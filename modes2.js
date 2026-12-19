@@ -1,0 +1,65 @@
+// Çalışma modları 2: Boşluk doldur (yazarak / seçenekli), Dikte, Hızlı tur, Zayıf kelimeler.
+// Her cevap lxStudyRes ile Anki planına ve seviyeye işler (anki.js). q = ortak oturum nesnesi.
+const SM_N=10;
+const smK=w=>{if(!q.km)q.km=studyResultKeys(D.words);return q.km.get(w)};
+const smLang=w=>(smK(w)||'en:').split(':')[0];
+const smPlain=s=>String(s||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+const smRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function smBlank(w){const s=smPlain(w.ex),t=String(w.w||'').trim();if(!s||!t||/\s/.test(t))return null;
+ const m=new RegExp('(?<![\\p{L}\\p{M}])'+smRe(t)+'(?![\\p{L}\\p{M}])','iu').exec(s);if(!m)return null;
+ const post=s.slice(m.index+m[0].length).replace(/^\s*\p{Extended_Pictographic}\uFE0F?/u,'');return{pre:s.slice(0,m.index),form:m[0],post}}
+// Çeldirici: aynı dil, aynı tür, benzer uzunluk/yazım. Havuz + (varsa) sözlükten rastgele örnek.
+function smCands(all,l){if(q.cd&&q.cdL===l)return q.cd;const seen=new Set(all),out=[...all];const ks=Object.keys(D.words),n=ks.length;let g=0;for(let t=0;t<3000&&g<500;t++){const k=ks[Math.random()*n|0];if(!k.startsWith(l+':'))continue;const x=D.words[k];if(!x||x.of||x.s===3||seen.has(x)||/\s/.test(x.w||'')||!(x.tr||x.en))continue;seen.add(x);out.push(x);g++}q.cd=out;q.cdL=l;return out}
+function smDistract(w,all,n,by){const c=smCands(all,smLang(w)),t=String(w.w||'').toLowerCase(),L=t.length,pos=String(w.pos||'').split(' / ')[0].toLowerCase(),mean=cleanM(w.tr).toLowerCase();const sc=[];
+ for(const x of c){if(x===w)continue;const xt=String(x.w||'').toLowerCase();if(!xt||xt===t)continue;if(by==='def'&&cleanM(x.tr).toLowerCase()===mean)continue;
+  let s=Math.random()*2;const xp=String(x.pos||'').split(' / ')[0].toLowerCase();if(pos&&xp===pos)s+=3;
+  if(by!=='def'){const d=Math.abs(xt.length-L);s+=Math.max(0,3-d);if(xt[0]===t[0])s+=1.5;if(xt.slice(-2)===t.slice(-2))s+=1.5;if(L<=12&&xt.length<=14){const e=lev(xt,t);if(e<=2)s+=5;else if(e<=3)s+=2.5}}
+  else{const xm=cleanM(x.tr).toLowerCase();s+=Math.max(0,2-Math.abs(xm.length-mean.length)/6)}
+  sc.push([s,x])}
+ sc.sort((a,b)=>b[0]-a[0]);return mix(sc.slice(0,Math.max(n*3,9)).map(x=>x[1])).slice(0,n)}
+const smShell=(top,body,foot)=>`<div class="sm"><div class="sm-top">${top}</div><div class="sm-body">${body}</div><div class="sm-foot">${foot}</div></div>`;
+function smEnd(p,title){const n=q.ok+q.bad,pc=n?Math.round(100*q.ok/n):0,wr=q.wrong||[];
+ p.innerHTML=smShell(`<small>${title}</small>`,`<div class="sm-big">${pc}%</div><div>${q.ok} doğru · ${q.bad} yanlış</div>${wr.length?`<div class="sm-wr">${wr.slice(0,8).map(w=>`<span>${esc(w.w)}</span>`).join('')}</div>`:'<div>🎉 Hepsi doğru</div>'}`,`<button class="known" onclick="q=null;draw()">↺ Yeni tur</button>${wr.length?`<button onclick="smRetry()">Yanlışları tekrar çalış</button>`:''}`)}
+function smRetry(){const w=q.wrong||[],m=q.sm;q={sm:m,list:mix(w),i:0,ok:0,bad:0,wrong:[],km:q.km};draw()}
+function smSeg(key,opts){const v=so()[key]||opts[0][0];return`<div class="sm-seg">${opts.map(([k,n])=>`<button class="${v===k?'on':''}" onclick="so().${key}='${k}';q=null;save();draw()">${n}</button>`).join('')}</div>`}
+function smSession(all,need,filter){if(q&&q.sm===mode&&q.list)return true;const L=(filter?all.filter(filter):all).slice();if(L.length<need)return false;q={sm:mode,list:studySample?studySample(L,Math.min(SM_N,L.length)):mix(L).slice(0,SM_N),i:0,ok:0,bad:0,wrong:[]};return true}
+function smResult(w,ok){const k=smK(w);if(k)lxStudyRes(k,!!ok);if(ok)q.ok++;else{q.bad++;q.wrong.push(w)}save()}
+// ---------- Boşluk doldur ----------
+function clozePlay(p,all){const need=1,usable=all.filter(w=>smBlank(w));if(!smSession(usable,need)){p.innerHTML=`<div class="box">Bu mod için cümlesi olan kelime gerekli. Derste/destede cümleli kelime bulunamadı.</div>`;return}
+ if(q.i>=q.list.length)return smEnd(p,'Boşluk doldur');
+ const w=q.list[q.i],b=smBlank(w),ty=so().clType||'mix',type=ty==='mix'?(q.i%2?'wr':'mc'):ty,cur=`<small>${q.i+1} / ${q.list.length}</small>`,
+  seg=smSeg('clType',[['mix','Karışık'],['mc','Seçenekli'],['wr','Yazarak']]),
+  body=`<div class="sm-sent">${esc(b.pre)}<span class="sm-gap" id="gap">${'_'.repeat(Math.max(4,Math.min(10,b.form.length)))}</span>${esc(b.post)}</div><div class="sm-hint">${esc(defOf(w))}</div>${picsOf(w)}`;
+ q.cur=w;q.done=false;
+ if(type==='mc'){q.opt=mix([w,...smDistract(w,usable,3)]);p.innerHTML=smShell(cur+seg,body,q.opt.map((o,j)=>`<button class="sm-opt" onclick="clozeAns(${j})">${esc(o.w)}</button>`).join('')+'<div id="sf"></div>')}
+ else{p.innerHTML=smShell(cur+seg,body,`<input id="sa" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Boşluğa gelen kelime"><button class="known" id="sc">Kontrol et</button><button onclick="clozeAns(-1)">Bilmiyorum</button><div id="sf"></div>`);const inp=$('#sa');inp.focus();$('#sc').onclick=()=>clozeAns(-2);inp.onkeydown=e=>{if(e.key==='Enter')clozeAns(-2)}}}
+function clozeAns(j){if(q.done)return;const w=q.cur,b=smBlank(w);let ok,typed='';
+ if(j>=0)ok=q.opt[j]===w;else if(j===-1)ok=false;else{typed=($('#sa')||{}).value||'';if(!nrm(typed))return;ok=nrm(typed)===nrm(b.form)||nrm(typed)===nrm(w.w)}
+ q.done=true;const near=!ok&&typed&&nrm(b.form).length>=5&&lev(nrm(typed),nrm(b.form))<=1;
+ const gap=$('#gap');if(gap){gap.textContent=b.form;gap.className='sm-gap '+(ok?'ok':'bad')}
+ document.querySelectorAll('.sm-opt').forEach((x,i)=>{if(q.opt&&q.opt[i]===w)x.classList.add('ok');else if(i===j)x.classList.add('bad');x.disabled=true});
+ smResult(w,ok);const f=$('#sf'),keep=q;
+ f.innerHTML=ok?`<div class="fb ok">✅ Doğru</div>`:`<div class="fb bad">${near?'Çok yaklaştın! ':''}❌ Doğrusu: <b>${esc(b.form)}</b> = ${esc(defOf(w))}</div><button class="known" onclick="smNext()">Devam</button>`;
+ if(ok)setTimeout(()=>{if(q===keep)smNext()},900)}
+function smNext(){q.i++;draw()}
+// ---------- Dikte ----------
+function dictPlay(p,all){if(!smSession(all,1)){p.innerHTML=`<div class="box">Dikte için kelime yok.</div>`;return}
+ if(q.i>=q.list.length)return smEnd(p,'Dikte');const w=q.list[q.i];q.cur=w;q.done=false;
+ p.innerHTML=smShell(`<small>${q.i+1} / ${q.list.length}</small>`,`<button class="sm-play" onclick="dictSay()" aria-label="Dinle">🔊</button><div class="sm-hint">Dinle ve yaz</div><div class="sm-hint" id="dh"></div>`,`<input id="sa" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Duyduğun kelimeyi yaz"><button class="known" id="sc">Kontrol et</button><div class="row"><button onclick="document.getElementById('dh').textContent=defOf(q.cur)">İpucu: anlamı</button><button onclick="dictAns(true)">Bilmiyorum</button></div><div id="sf"></div>`);
+ const inp=$('#sa');$('#sc').onclick=()=>dictAns();inp.onkeydown=e=>{if(e.key==='Enter')dictAns()};setTimeout(()=>{dictSay();inp.focus()},120)}
+function dictSay(){const w=q.cur;if(w)speak(w.w,smLang(w))}
+function dictAns(skip){if(q.done)return;const w=q.cur,typed=($('#sa')||{}).value||'';if(!skip&&!nrm(typed))return;const ok=!skip&&nrm(typed)===nrm(w.w);q.done=true;smResult(w,ok);const f=$('#sf'),keep=q,near=!ok&&!skip&&nrm(w.w).length>=5&&lev(nrm(typed),nrm(w.w))<=1;
+ f.innerHTML=ok?`<div class="fb ok">✅ Doğru</div>`:`<div class="fb bad">${near?'Çok yaklaştın! ':''}❌ Doğrusu: <b>${esc(w.w)}</b> = ${esc(defOf(w))}</div><button class="known" onclick="smNext()">Devam</button>`;if(ok)setTimeout(()=>{if(q===keep)smNext()},900)}
+// ---------- Hızlı tur (60 sn) ----------
+function fastPlay(p,all){if(all.length<4){p.innerHTML=`<div class="box">Hızlı tur için en az 4 kelime gerekli.</div>`;return}
+ if(!q||q.sm!=='fast'||!q.t0){q={sm:'fast',t0:0,ok:0,bad:0,wrong:[],pool:all,order:mix(all),i:0,left:60};p.innerHTML=smShell('<small>Hızlı tur</small>',`<div class="sm-big">60 sn</div><div>Süre bitene kadar çoktan seçmeli sorular. Çeldiriciler benzer kelimelerdir.</div>`,`<button class="known" onclick="fastGo()">▶ Başla</button>`);q.t0=0;q.ready=true;return}
+ if(q.t0===-1)return smEnd(p,'Hızlı tur');fastQ(p)}
+function fastGo(){q.t0=Date.now();q.left=60;const keep=q,iv=setInterval(()=>{if(q!==keep||tab==='x'){clearInterval(iv);return}const l=Math.max(0,60-Math.round((Date.now()-keep.t0)/1000));const e=$('#ft');if(e)e.textContent=l+' sn';if(l<=0){clearInterval(iv);keep.t0=-1;const b=(D.fastBest=D.fastBest||{}),lg=smLang(keep.order[0]||{});if(keep.ok>(b[lg]||0)){b[lg]=keep.ok;keep.rec=1}save();draw()}},250);draw()}
+function fastQ(p){const w=q.order[q.i%q.order.length];q.i++;const by=Math.random()<.5?'def':'term';q.cur=w;q.by=by;q.opt=mix([w,...smDistract(w,q.pool,3,by)]);q.done=false;
+ const body=by==='def'?`<div class="sm-q">${esc(w.w)}</div>`:`<div class="sm-q">${esc(defOf(w))}</div>`,lab=o=>by==='def'?esc(defOf(o)):esc(o.w);
+ p.innerHTML=smShell(`<small>✅ ${q.ok} · ❌ ${q.bad}</small><b id="ft">${Math.max(0,60-Math.round((Date.now()-q.t0)/1000))} sn</b>`,body,q.opt.map((o,j)=>`<button class="sm-opt" onclick="fastAns(${j})">${lab(o)}</button>`).join(''))}
+function fastAns(j){if(q.done||q.t0<=0)return;q.done=true;const w=q.cur,ok=q.opt[j]===w;smResult(w,ok);document.querySelectorAll('.sm-opt').forEach((x,i)=>{if(q.opt[i]===w)x.classList.add('ok');else if(i===j)x.classList.add('bad');x.disabled=true});const keep=q;setTimeout(()=>{if(q===keep&&q.t0>0)draw()},ok?250:700)}
+// ---------- Zayıf kelimeler ----------
+function weakPlay(p,all){const ks=studyResultKeys(D.words),rows=[];for(const w of all){if(w.s!==1)continue;const s=w.sc||{},sc=(s.lapses||0)*2+(s.t===3?3:0)+((D.ls&&Object.values(D.ls).some(o=>o&&o.lv&&o.lv[ks.get(w)]===0&&ks.get(w)))?1:0);if(sc>0)rows.push([sc,ks.get(w)])}
+ rows.sort((a,b)=>b[0]-a[0]);if(!rows.length){p.innerHTML=`<div class="box">🎉 Zayıf kelime yok. Unuttuğun ya da yanlış yaptığın kelimeler burada toplanır.</div>`;return}
+ onlyKeys=new Set(rows.slice(0,20).map(r=>r[1]));p.insertAdjacentHTML('beforebegin',`<div class="due-chip"><span>⚠️ Zayıf kelimeler: <b>${Math.min(20,rows.length)}</b></span><small>Çok unuttuğun / yanlış yaptığın kelimeler Öğren turunda</small></div>`);learnPlay(p,all)}
