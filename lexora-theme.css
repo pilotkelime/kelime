@@ -3583,3 +3583,6 @@ body.study-focus main{padding-bottom:0!important}
 .lj-row .lj-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .lj-row.on{border-color:var(--ac,#0f8b7f);background:color-mix(in srgb,var(--ac,#0f8b7f) 12%,transparent)}
 .lj-row.done .lj-t{opacity:.65}
+
+/* v614: kart çalışırken Android'in aşağı çek-yenile hareketi kapalı; aşağı kaydırma kart hareketi olarak kullanılır */
+html:has(#cf),html:has(#cf) body,html.lx-card,html.lx-card body{overscroll-behavior-y:none!important}
