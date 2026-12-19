@@ -163,7 +163,7 @@ function lxAutoAudioSheet(){closeSheet();const m=document.createElement('div');m
 async function lxTtsTest(){const out=document.getElementById('ttst'),L=[];const w=x=>{L.push(x);if(out)out.textContent=L.join('\n')};
  try{if(!('speechSynthesis' in window)){w('Bu tarayıcıda sesli okuma yok.');return}let vs=speechSynthesis.getVoices();if(!vs.length){await new Promise(r=>setTimeout(r,800));vs=speechSynthesis.getVoices()}
   w('Sesler: '+vs.length+' · '+[...new Set(vs.map(v=>v.lang))].slice(0,12).join(', '));const c=conf();w('Otomatik ses: '+(c.autoSound!==false?'açık':'kapalı')+' · sıra: ön '+lxAutoSeq(c,false).join('+')+' / arka '+lxAutoSeq(c,true).join('+'));
-  for(const [t,lg] of [['This is a test.','en-US'],['Das ist ein Test.','de-DE']]){const v=pickVoice(lg);const r=await new Promise(res=>{let ok=0;const u=new SpeechSynthesisUtterance(t);u.lang=lg;if(v){u.voice=v;u.lang=v.lang||lg}u.onstart=()=>{ok=1};u.onend=()=>res(ok?'✅ okundu':'⚠️ bitti ama başlamadı');u.onerror=e=>res('❌ '+(e&&e.error||'hata'));try{speechSynthesis.cancel()}catch(e){}setTimeout(()=>{try{speechSynthesis.speak(u)}catch(e){res('❌ '+e.message)}},400);setTimeout(()=>res(ok?'⏳ sürüyor':'❌ 6 sn içinde başlamadı'),6000)});w(lg+' ('+(v?v.name:'varsayılan ses')+'): '+r)}
+  for(const [t,lg,rt] of [['This is a test.','en-US',1],['This is a test.','en-US',0.9],['Das ist ein Test.','de-DE',1]]){const v=pickVoice(lg);const r=await new Promise(res=>{let ok=0;const u=new SpeechSynthesisUtterance(t);u.lang=lg;u.rate=rt;if(v){u.voice=v;u.lang=v.lang||lg}u.onstart=()=>{ok=1};u.onend=()=>res(ok?'✅ okundu':'⚠️ bitti ama başlamadı');u.onerror=e=>res('❌ '+(e&&e.error||'hata'));try{speechSynthesis.cancel()}catch(e){}setTimeout(()=>{try{speechSynthesis.speak(u)}catch(e){res('❌ '+e.message)}},400);setTimeout(()=>res(ok?'⏳ sürüyor':'❌ 6 sn içinde başlamadı'),6000)});w(lg+' hız '+rt+' ('+(v?v.name:'varsayılan ses')+'): '+r)}
   try{const g=JSON.parse(localStorage.getItem('kelime-ttslog')||'[]').slice(0,4);if(g.length)w('Son hatalar: '+g.map(x=>x.err+' '+x.lang+(x.voice?' '+x.voice:'')).join(' | '))}catch(e){}
  }catch(e){w('Test hatası: '+e.message)}}
 // v604: otomatik seslendirme parçaları (ön yüz: kelime; arka yüz: kelime, cümle, Türkçe, İngilizce) — sırayla çalınır
@@ -336,7 +336,8 @@ async function lxRunQ(items){const my=++lxQTok;try{appAudio.pause()}catch(e){}
  try{if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();await new Promise(r=>setTimeout(r,400))}}catch(e){}if(my!==lxQTok)return;
  for(const it of items){if(my!==lxQTok)return;
   if(it.src){appAudio.src=it.src;await new Promise(r=>{appAudio.onended=r;appAudio.onerror=r;appAudio.play().catch(r)})}
-  else if(it.t){const t=lxSpeakable(it.t);if(!t||!lxHasVoice(it.lang))continue;const e=await lxSpeakWait(t,it.lang,it.rate,my);if(e&&my===lxQTok){await new Promise(r=>setTimeout(r,400));await lxSpeakWait(t,it.lang,it.rate,my)}}}}
+  else if(it.t){const t=lxSpeakable(it.t);if(!t||!lxHasVoice(it.lang))continue;// v625: normal hız (1). Bazı Android ses motorları 0,9 hızda synthesis-failed veriyor
+   const e=await lxSpeakWait(t,it.lang,1,my);if(e&&my===lxQTok){await new Promise(r=>setTimeout(r,400));await lxSpeakWait(t,it.lang,1,my)}}}}
 function autoTts(w,ans){}// v620: sıra kart değişince showCard'da iptal edilir (eskiden 0,7 sn sonra yeni sırayı da kesiyordu)
 function replay(){const w=D.words[rv.k];if(!w)return;speak(rv.ans&&w.ex?w.ex.replace(/[^\p{L}\p{N}\s'’,.!?-]/gu,' '):w.w,cardLang(w))}
 const appAudio=new Audio();
