@@ -786,3 +786,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v584
 - Kart Onarımı: "Yalnız çalıştığım kartları indir" (lxClaudeExport(true), sc.reps>0 veya sc.t>0).
+
+## v585
+- newOrdered: cfx (Claude düzeltmeli) kartlar önce, sonra diğerleri; ikisi de önem sırasıyla.

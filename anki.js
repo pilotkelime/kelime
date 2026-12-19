@@ -102,7 +102,7 @@ let _npC=null;function newPool(cs){const mn=newMinLv(),key=cs.length+'|'+mn+'|'+
 // v570: Yeni kart sırası = ÖNEM DERECESİ. Önce kullanım sıklığı listesindeki sıra (fqRank), listede olmayanlar ⭐ önem yıldızına (Siklik::1-3 etiketi) göre; eşitlikte Anki sırası. 15 tek kelime + 5 öbek dizilimi korunur.
 function lxStars(w){const m=String((w&&w.tags)||'').match(/Siklik::([123])/i);if(m)return+m[1];const s=String((w&&w.pos)||'').match(/⭐/g);return s?Math.min(3,s.length):0}
 function lxImp(x){const l=x[0].split(':')[0],r=typeof fqRank==='function'?fqRank(l,x[1]):0;if(r>0)return r;const st=lxStars(x[1]);return 1e6+(3-st)*1e5}
-function newOrdered(cs){const pool=newPool(cs),sc=new Map(pool.map(x=>[x[0],lxImp(x)]));
+function newOrdered(cs){const pool=newPool(cs),sc=new Map(pool.map(x=>[x[0],lxImp(x)+(x[1]&&x[1].cfx?0:5e7)]));// v585: Claude ile düzeltilmiş (hazır) kartlar önce, kendi içinde önem sırasıyla
  const all=pool.slice().sort((a,b)=>sc.get(a[0])-sc.get(b[0])||(isAnkiNew(b[1])-isAnkiNew(a[1]))||((a[2].pos||0)-(b[2].pos||0))||a[0].localeCompare(b[0]));
  const mix=list=>{const S=list.filter(x=>!wPhrase(x[0],x[1])),P=list.filter(x=>wPhrase(x[0],x[1])),out=[];let i=0,j=0;while(i<S.length||j<P.length){for(let n=0;n<15&&i<S.length;n++)out.push(S[i++]);for(let n=0;n<5&&j<P.length;n++)out.push(P[j++]);if(i>=S.length&&j<P.length){while(j<P.length)out.push(P[j++])}if(j>=P.length&&i<S.length){while(i<S.length)out.push(S[i++])}}return out};
  return mix(all)}
