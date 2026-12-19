@@ -208,6 +208,8 @@ function lxStdSent(h,l,extr){if(!h||!String(h).trim())return h;const d=new DOMPa
 const LX_ART_RE={de:/^(der|die|das)\s/i},LX_ART={};
 function lxArtLoad(l){if(!LX_ART_RE[l])return Promise.resolve();const e=LX_ART[l];if(e&&(e.m||e.p))return e.p||Promise.resolve();const o=LX_ART[l]={m:null,p:null};
  o.p=fetch('art-'+l+'.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const m=new Map();for(const x of t.split('\n')){if(!x||x[0]==='#')continue;const i=x.indexOf('\t');if(i>0)m.set(x.slice(0,i),x.slice(i+1))}o.m=m;o.p=null}).catch(()=>{o.p=null;o.m=null;delete LX_ART[l]});return o.p}
+// açılışta artikel dosyası yüklenir: çalışma modlarının ilk ekranında da artikel görünür
+setTimeout(function lxArtPre(){try{if(!window.booted||!D||!D.words)return setTimeout(lxArtPre,1500);const ks=Object.keys(D.words);Object.keys(LX_ART_RE).forEach(l=>{if(ks.some(k=>k.startsWith(l+':')))lxArtLoad(l)})}catch(e){}},1500);
 function lxArticle(l,w){const re=LX_ART_RE[l];if(!re||!w)return'';const ar=String(w.ar||'').replace(/<[^>]*>/g,' ').trim(),ma=ar.match(re);if(ma)return ma[1].toLowerCase();
  const m=LX_ART[l]&&LX_ART[l].m;if(!m)return'';const raw=String(w.w||'').trim();if(!raw||/\s/.test(raw))return'';const C=raw[0].toUpperCase()+raw.slice(1);
  let a=m.get(raw)||m.get(C);if(!a)for(let i=1;i<C.length-2;i++){const t=C[i].toUpperCase()+C.slice(i+1);if(t.length>=3&&m.has(t)){a=m.get(t);break}}

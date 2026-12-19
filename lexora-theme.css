@@ -3586,3 +3586,17 @@ body.study-focus main{padding-bottom:0!important}
 
 /* v614: kart çalışırken Android'in aşağı çek-yenile hareketi kapalı; aşağı kaydırma kart hareketi olarak kullanılır */
 html:has(#cf),html:has(#cf) body,html.lx-card,html.lx-card body{overscroll-behavior-y:none!important}
+
+/* v618: çalışma ekranı başlığı tek satır — ✕ · kaydırılabilir modlar · ses simgesi; resimler büyük ve cümlenin üstünde */
+#v .study-head{gap:4px;padding:calc(6px + env(safe-area-inset-top)) 6px 6px}
+#v .study-head .study-deck{display:none!important}
+#v .study-head .study-modes{flex:1 1 auto;min-width:0;display:flex!important;grid-template-columns:none;overflow-x:auto;gap:4px;padding:0!important;border:0!important;background:transparent!important;scrollbar-width:none;scroll-snap-type:x proximity}
+#v .study-head .study-modes::-webkit-scrollbar{display:none}
+#v .study-head .study-modes button{flex:0 0 auto;min-width:0;min-height:44px;padding:0 11px;font-size:14px;scroll-snap-align:center}
+#v .study-head .study-sound{min-width:44px!important;width:44px;padding:0!important}
+#v .study-head .study-sound span{display:none}
+#v .study-head .study-back{width:44px;min-width:44px;padding:0;justify-content:center}
+.sm-top{min-height:40px}
+.sm .pics{width:100%}
+.sm .pics img.pic{width:100%;max-width:100%;max-height:max(200px,calc(100dvh - 520px));object-fit:contain;border-radius:14px;margin:0 auto}
+#v .qbox .pics img.pic{max-height:max(170px,calc(100dvh - 600px))}

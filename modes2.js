@@ -5,8 +5,15 @@ const smK=w=>{if(!q.km)q.km=studyResultKeys(D.words);return q.km.get(w)};
 const smLang=w=>(smK(w)||'en:').split(':')[0];
 const smPlain=s=>String(s||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
 const smRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-function smBlank(w){const s=smPlain(w.ex),t=String(w.w||'').trim();if(!s||!t||/\s/.test(t))return null;
- const m=new RegExp('(?<![\\p{L}\\p{M}])'+smRe(t)+'(?![\\p{L}\\p{M}])','iu').exec(s);if(!m)return null;
+// v618: sonuç kart başına önbellekte (cümle/kelime değişince yenilenir); önce ucuz içerme kontrolü — büyük destede donmayı önler
+const SM_BC=new WeakMap(),SM_LET=/[\p{L}\p{M}]/u;
+function smBlankRe(s,t){const m=new RegExp('(?<![\\p{L}\\p{M}])'+smRe(t)+'(?![\\p{L}\\p{M}])','iu').exec(s);if(!m)return null;const post=s.slice(m.index+m[0].length).replace(/^\s*\p{Extended_Pictographic}\uFE0F?/u,'');return{pre:s.slice(0,m.index),form:m[0],post}}
+function smBlank(w){if(!w)return null;const c=SM_BC.get(w);if(c&&c.ex===w.ex&&c.w===w.w)return c.r;const r=smBlank0(w);SM_BC.set(w,{ex:w.ex,w:w.w,r});return r}
+function smBlank0(w){if(!w.ex||!w.w)return null;const t=String(w.w||'').trim();if(!t||/\s/.test(t))return null;if(String(w.ex).toLowerCase().indexOf(t.toLowerCase())<0&&!/<|&/.test(String(w.ex)))return null;const s=smPlain(w.ex);if(!s)return null;
+ // kelime sınırlı, büyük/küçük harf duyarsız arama (her kartta yeni Unicode RegExp derlemek çok yavaştı)
+ const ls=s.toLowerCase(),lt=t.toLowerCase();let at=-1,from=0;if(ls.length!==s.length)return smBlankRe(s,t);
+ while((from=ls.indexOf(lt,from))>=0){if(!SM_LET.test(s[from-1]||' ')&&!SM_LET.test(s[from+lt.length]||' ')){at=from;break}from++}
+ if(at<0)return null;const m={index:at,0:s.slice(at,at+lt.length)};
  const post=s.slice(m.index+m[0].length).replace(/^\s*\p{Extended_Pictographic}\uFE0F?/u,'');return{pre:s.slice(0,m.index),form:m[0],post}}
 // Çeldirici: aynı dil, aynı tür, benzer uzunluk/yazım. Havuz + (varsa) sözlükten rastgele örnek.
 function smCands(all,l){if(q.cd&&q.cdL===l)return q.cd;const seen=new Set(all),out=[...all];const ks=Object.keys(D.words),n=ks.length;let g=0;for(let t=0;t<3000&&g<500;t++){const k=ks[Math.random()*n|0];if(!k.startsWith(l+':'))continue;const x=D.words[k];if(!x||x.of||x.s===3||seen.has(x)||/\s/.test(x.w||'')||!(x.tr||x.en))continue;seen.add(x);out.push(x);g++}q.cd=out;q.cdL=l;return out}
@@ -29,7 +36,7 @@ function clozePlay(p,all){const need=1,usable=all.filter(w=>smBlank(w));if(!smSe
  if(q.i>=q.list.length)return smEnd(p,'Boşluk doldur');
  const w=q.list[q.i],b=smBlank(w),ty=so().clType||'mix',type=ty==='mix'?(q.i%2?'wr':'mc'):ty,cur=`<small>${q.i+1} / ${q.list.length}</small>`,
   seg=smSeg('clType',[['mix','Karışık'],['mc','Seçenekli'],['wr','Yazarak']]),
-  body=`<div class="sm-sent">${esc(b.pre)}<span class="sm-gap" id="gap">${'_'.repeat(Math.max(4,Math.min(10,b.form.length)))}</span>${esc(b.post)}</div><div class="sm-hint">${esc(defOf(w))}</div>${picsOf(w)}`;
+  body=`${picsOf(w)}<div class="sm-sent">${esc(b.pre)}<span class="sm-gap" id="gap">${'_'.repeat(Math.max(4,Math.min(10,b.form.length)))}</span>${esc(b.post)}</div><div class="sm-hint">${esc(defOf(w))}</div>`;
  q.cur=w;q.done=false;
  if(type==='mc'){q.opt=mix([w,...smDistract(w,usable,3)]);p.innerHTML=smShell(cur+seg,body,q.opt.map((o,j)=>`<button class="sm-opt" onclick="clozeAns(${j})">${esc(o.w)}</button>`).join('')+'<div id="sf"></div>')}
  else{p.innerHTML=smShell(cur+seg,body,`<input id="sa" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Boşluğa gelen kelime"><button class="known" id="sc">Kontrol et</button><button onclick="clozeAns(-1)">Bilmiyorum</button><div id="sf"></div>`);const inp=$('#sa');inp.focus();$('#sc').onclick=()=>clozeAns(-2);inp.onkeydown=e=>{if(e.key==='Enter')clozeAns(-2)}}}

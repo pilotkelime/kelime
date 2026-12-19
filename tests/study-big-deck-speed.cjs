@@ -1,0 +1,6 @@
+// Büyük destede (gerçek kart sayısı ölçeğinde 60 bin kart) çalışma modları donmadan açılır — Boşluk modu eskiden 15 sn+ donuyordu
+const {chromium}=require(process.env.PLAYWRIGHT_PATH);(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await(await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'})).newPage();await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(1000);let ok=true;
+const r=await p.evaluate(()=>{D.lang='de';D.words={};const V=['Haus','Tisch','Lampe','Garten','Fenster','Straße','läuft','Brücke'];for(let i=0;i<60000;i++){const w=V[i%8]+(i>=8?i:'');D.words['de:'+w.toLowerCase()]={w,l:'de',s:1,lv:1,tr:'anlam '+i,en:'m'+i,ex:'Hier ist '+w+' 🙂 mit Text und noch etwas mehr Inhalt.',pos:'Noun',deck:'Almanca',sc:{t:0,due:0,ivl:0,fac:0,reps:0,lapses:0}}}DV++;
+ const o={};for(const m of ['cloze','learn','test','write','match']){const t=performance.now();tab='study';studyDeck='';mode=m;q=null;draw();o[m]=Math.round(performance.now()-t)}return o});
+console.log(JSON.stringify(r));for(const [m,t] of Object.entries(r)){const g=t<2500;console.log(g?'ok ':'FAIL',m,t+'ms');ok=ok&&g}
+console.log(ok?'OK study-big-deck-speed':'FAIL');await b.close();process.exit(ok?0:1)})();
