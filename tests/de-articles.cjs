@@ -1,0 +1,8 @@
+// Almanca isim kartlarında başlıkta artikel (der/die/das) görünür — Pilot'un gerçek kartlarıyla; fiil ve İngilizce kartlar etkilenmez; çalışma modlarında da aynı
+const {chromium}=require(process.env.PLAYWRIGHT_PATH);const S=require('./fixtures/de-articles.json');(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await(await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(1000);let ok=true;const chk=(n,c)=>{console.log(c?'ok ':'FAIL',n);ok=ok&&!!c};
+const want={'de:beutel':/^der Beutel/,'de:haus':/^das Haus/,'de:zugfahrkarte':/^die Zugfahrkarte/,'de:bezahlte':/^bezahlte/,'de:brieffreunde':/^die Brieffreunde/,'de:osterhase':/^der Osterhase/,'de:rechnung':/^die Rechnung/,'en:compulsion':/^compulsion/i};
+const r=await p.evaluate(async S=>{D.models=S.models;D.words={...S.words};const o={};for(const k of Object.keys(S.words)){const h=await cardHtml(D.words[k],true,true);const d=new DOMParser().parseFromString(h,'text/html');o[k]=(d.querySelector('.word')||{}).textContent.trim()}
+ const w=D.words['de:haus'];w.l='de';o.study=(new DOMParser().parseFromString(lxHW(w),'text/html')).body.textContent;return o},S);
+for(const [k,re] of Object.entries(want))chk(k+' → '+r[k],re.test(r[k]||''));
+chk('çalışma modu başlığı: '+r.study,/^das Haus/.test(r.study));
+const e2=errs.filter(e=>!/serviceWorker/.test(e));chk('hata yok',!e2.length);console.log(ok?'OK de-articles':'FAIL');await b.close();process.exit(ok?0:1)})();

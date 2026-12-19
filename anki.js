@@ -203,7 +203,20 @@ function lxStdSent(h,l,extr){if(!h||!String(h).trim())return h;const d=new DOMPa
   for(const a of [...f.attributes])f.removeAttribute(a.name);f.className='lxflag';f.textContent=LX_LF[l]||LX_LF.en;f.setAttribute('onclick',LX_TOGJS);
   n.removeAttribute('style');n.className='lxtr';n.setAttribute('onclick',LX_TOGJS);if(!n.textContent.includes(LX_TRF))n.append(' '+LX_TRF);found++});
  return `<div class="lxs" onclick="${LX_TOGJS.replace(/"/g,'&quot;')}">${d.innerHTML}</div>`}
-async function cardHtml(w,ans,large=false,nofit=false){const[m,f]=fieldsOf(w);try{if(f['Cümle'])f['Cümle']=lxStdSent(f['Cümle'],cardLang(w),w.extr)}catch(e){}{const pf=pairField(w);if(pf){f.Resim=pf;f.Cümle=''}}const tp=(m.tmpls?m.tmpls[w.note&&w.note.ord||0]:m)||m;const nf=(w.sn&&conf().senseSentBack)?[tp.qfmt,tp.afmt]:normFront(tp.qfmt||'',tp.afmt||'');const ip=conf().imgPos||'both',qNo=tmpl(nf[0],{...f,Resim:''});let q=ip==='back'?qNo:tmpl(nf[0],f),h;
+// v616: artikelli dillerde (şimdilik Almanca) isim kartının başlığına artikel eklenir. Kaynak sırası: kelime alanı → kartın biçim alanı (w.ar) → art-<dil>.txt.
+// Yeni artikelli dil eklemek için LX_ART_RE'ye bir satır ve art-<dil>.txt dosyası yeter.
+const LX_ART_RE={de:/^(der|die|das)\s/i},LX_ART={};
+function lxArtLoad(l){if(!LX_ART_RE[l])return Promise.resolve();const e=LX_ART[l];if(e&&(e.m||e.p))return e.p||Promise.resolve();const o=LX_ART[l]={m:null,p:null};
+ o.p=fetch('art-'+l+'.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const m=new Map();for(const x of t.split('\n')){if(!x||x[0]==='#')continue;const i=x.indexOf('\t');if(i>0)m.set(x.slice(0,i),x.slice(i+1))}o.m=m;o.p=null}).catch(()=>{o.p=null;o.m=null;delete LX_ART[l]});return o.p}
+function lxArticle(l,w){const re=LX_ART_RE[l];if(!re||!w)return'';const ar=String(w.ar||'').replace(/<[^>]*>/g,' ').trim(),ma=ar.match(re);if(ma)return ma[1].toLowerCase();
+ const m=LX_ART[l]&&LX_ART[l].m;if(!m)return'';const raw=String(w.w||'').trim();if(!raw||/\s/.test(raw))return'';const C=raw[0].toUpperCase()+raw.slice(1);
+ let a=m.get(raw)||m.get(C);if(!a)for(let i=1;i<C.length-2;i++){const t=C[i].toUpperCase()+C.slice(i+1);if(t.length>=3&&m.has(t)){a=m.get(t);break}}
+ if(!a)return'';return a.replace('*','')}
+function lxIsNoun(l,w,tags){const t=String(tags||'')+' '+String(w.pos||'');if(/\b(Nomen|Substantiv|Noun|isim)\b/i.test(t))return true;if(/\b(Verb|Adjektiv|Adjective|Adverb|Präposition|Pronomen|Konjunktion|Eigenname|Name|Proper|Ausdruck|Phrase|Abkürzung|Kürzel|Interjektion|Numeral|Zahlwort|Partikel|Artikel)\b/i.test(t))return false;return l==='de'&&/^[A-ZÄÖÜ]/.test(String(w.w||''))}
+// Çalışma modlarında (Öğren/Test/Eşleştir) kelime başlığı: kartla aynı artikel kuralı
+function lxHW(w){try{if(!w)return'';const l=w.l||(typeof lang==='function'?lang():'en');if(LX_ART_RE[l]&&!LX_ART[l])lxArtLoad(l);return lxHead(l,w,esc(w.w),'')}catch(e){return esc(w&&w.w||'')}}
+function lxHead(l,w,html,tags){const re=LX_ART_RE[l];if(!re)return html;const plain=String(html||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').trim();if(!plain||re.test(plain)||!lxIsNoun(l,w,tags))return html;const a=lxArticle(l,w);return a?a+' '+html:html}
+async function cardHtml(w,ans,large=false,nofit=false){const[m,f]=fieldsOf(w);try{const cl=cardLang(w);if(LX_ART_RE[cl]){await lxArtLoad(cl);if(f['Kelime'])f['Kelime']=lxHead(cl,w,f['Kelime'],f['Etiketler'])}}catch(e){}try{if(f['Cümle'])f['Cümle']=lxStdSent(f['Cümle'],cardLang(w),w.extr)}catch(e){}{const pf=pairField(w);if(pf){f.Resim=pf;f.Cümle=''}}const tp=(m.tmpls?m.tmpls[w.note&&w.note.ord||0]:m)||m;const nf=(w.sn&&conf().senseSentBack)?[tp.qfmt,tp.afmt]:normFront(tp.qfmt||'',tp.afmt||'');const ip=conf().imgPos||'both',qNo=tmpl(nf[0],{...f,Resim:''});let q=ip==='back'?qNo:tmpl(nf[0],f),h;
  if(ip==='both')h=ans?tmpl(nf[1],f,q):q;else if(ip==='front')h=ans?tmpl(nf[1],f,qNo):q;else h=ans?tmpl(nf[1],f,tmpl(nf[0],f)):q
  const names=[...new Set([...h.matchAll(/<img[^>]+src=["']([^"']+)["']/g)].map(x=>x[1]))];
  for(const n of names){if(/^(data:|https?:|blob:)/.test(n))continue;const u=await imgData(n);h=h.split(`"${n}"`).join(`"${u}"`).split(`'${n}'`).join(`'${u}'`)}

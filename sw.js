@@ -1,7 +1,7 @@
-const C='kelime-v615',CORE=['./','index.html','lexora-theme.css','home.js','anki.js','ankidroid.js','ankiplus.js','lingq.js','backup.js','restore-parts.js','sync.js','drive-picker.js','russian.js','library.js','tts.js','playlist.js','audiocache.js','audioalign.js','lingqlib.js','lqcats.js','feed.js','lemma.js','imgslots.js','claudefix.js','importer.js','weblesson.js','themes.js','icons.js','shell.js','stats.js','editor.js','browser.js','ankistats.js','exporter.js','study.js','lingqcsv.js','ai.js','appearance.js','quiz.js','modes2.js','test.js','manifest.webmanifest','lexora-192-v3.png','lexora-512-v3.png','lexora-icon.svg'];
+const C='kelime-v616',CORE=['./','index.html','lexora-theme.css','home.js','anki.js','ankidroid.js','ankiplus.js','lingq.js','backup.js','restore-parts.js','sync.js','drive-picker.js','russian.js','library.js','tts.js','playlist.js','audiocache.js','audioalign.js','lingqlib.js','lqcats.js','feed.js','lemma.js','imgslots.js','claudefix.js','importer.js','weblesson.js','themes.js','icons.js','shell.js','stats.js','editor.js','browser.js','ankistats.js','exporter.js','study.js','lingqcsv.js','ai.js','appearance.js','quiz.js','modes2.js','test.js','manifest.webmanifest','lexora-192-v3.png','lexora-512-v3.png','lexora-icon.svg'];
 // Core files belong to one version. Optional resources never prevent an update.
 const SCOPE=new URL(self.registration.scope),CORE_URLS=new Set(CORE.map(x=>new URL(x,SCOPE).href));
-const FREQ=['freq-en.txt','freq-de.txt','freq-ru.txt'].map(x=>new URL(x,SCOPE).href);
+const FREQ=['freq-en.txt','freq-de.txt','freq-ru.txt','art-de.txt'].map(x=>new URL(x,SCOPE).href);
 const CDN=['https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js','https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js'];
 const isHTML=r=>/\b(?:text\/html|application\/xhtml\+xml)\b/i.test(r.headers.get('content-type')||'');
 const usable=(r,doc=false)=>!!r&&r.ok&&r.status!==206&&(doc?isHTML(r):!isHTML(r));

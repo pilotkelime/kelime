@@ -10,7 +10,7 @@ const hasPic=w=>!!(w.img||(w.imgs&&w.imgs.length));
 // Cevabın neye göre verileceği: 'def' = kelimeyi gör, anlamı bul; 'term' = anlamı/resmi gör, kelimeyi bul
 function sideFor(kind){const a=so().ans;return a==='mix'?(kind==='mc'?'def':'term'):a}
 function promptHtml(w,side,label){const o=so();
- if(side==='def')return`<small>${label||'Kelime'}</small><h2>${esc(w.w)}</h2>${picsOf(w)}`;
+ if(side==='def')return`<small>${label||'Kelime'}</small><h2>${(typeof lxHW==='function'?lxHW:w=>esc(w&&w.w||''))(w)}</h2>${picsOf(w)}`;
  if(o.pic&&hasPic(w))return`<small>Resimdeki kelime ne?</small>${pics(w)}`;
  return`<small>${label||'Anlam'}</small><h2>${esc(defOf(w))}</h2>${so().lang!=='en'&&w.en&&w.tr&&so().lang!=='both'?`<small>🇬🇧 ${esc(cleanM(w.en))}</small>`:''}${picsOf(w)}`}
 const answerText=(w,side)=>side==='def'?defOf(w):w.w;

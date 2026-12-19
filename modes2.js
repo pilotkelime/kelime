@@ -56,7 +56,7 @@ function fastPlay(p,all){if(all.length<4){p.innerHTML=`<div class="box">Hızlı 
  if(q.t0===-1)return smEnd(p,'Hızlı tur');fastQ(p)}
 function fastGo(){q.t0=Date.now();q.left=60;const keep=q,iv=setInterval(()=>{if(q!==keep||tab==='x'){clearInterval(iv);return}const l=Math.max(0,60-Math.round((Date.now()-keep.t0)/1000));const e=$('#ft');if(e)e.textContent=l+' sn';if(l<=0){clearInterval(iv);keep.t0=-1;const b=(D.fastBest=D.fastBest||{}),lg=smLang(keep.order[0]||{});if(keep.ok>(b[lg]||0)){b[lg]=keep.ok;keep.rec=1}save();draw()}},250);draw()}
 function fastQ(p){const w=q.order[q.i%q.order.length];q.i++;const by=Math.random()<.5?'def':'term';q.cur=w;q.by=by;q.opt=mix([w,...smDistract(w,q.pool,3,by)]);q.done=false;
- const body=by==='def'?`<div class="sm-q">${esc(w.w)}</div>`:`<div class="sm-q">${esc(defOf(w))}</div>`,lab=o=>by==='def'?esc(defOf(o)):esc(o.w);
+ const body=by==='def'?`<div class="sm-q">${(typeof lxHW==='function'?lxHW:w=>esc(w&&w.w||''))(w)}</div>`:`<div class="sm-q">${esc(defOf(w))}</div>`,lab=o=>by==='def'?esc(defOf(o)):(typeof lxHW==='function'?lxHW:w=>esc(w&&w.w||''))(o);
  p.innerHTML=smShell(`<small>✅ ${q.ok} · ❌ ${q.bad}</small><b id="ft">${Math.max(0,60-Math.round((Date.now()-q.t0)/1000))} sn</b>`,body,q.opt.map((o,j)=>`<button class="sm-opt" onclick="fastAns(${j})">${lab(o)}</button>`).join(''))}
 function fastAns(j){if(q.done||q.t0<=0)return;q.done=true;const w=q.cur,ok=q.opt[j]===w;smResult(w,ok);document.querySelectorAll('.sm-opt').forEach((x,i)=>{if(q.opt[i]===w)x.classList.add('ok');else if(i===j)x.classList.add('bad');x.disabled=true});const keep=q;setTimeout(()=>{if(q===keep&&q.t0>0)draw()},ok?250:700)}
 // ---------- Zayıf kelimeler ----------
