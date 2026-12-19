@@ -1,0 +1,7 @@
+// Tüm dillerde kelime kartı standart şablonla çizilir; içe aktarılan modelin şablon/CSS'i kullanılmaz
+const {chromium}=require(process.env.PLAYWRIGHT_PATH);(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await(await b.newContext({serviceWorkers:'block'})).newPage();await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(900);let ok=true;
+for(const l of ['en','de','ru']){const r=await p.evaluate(async l=>{D.models={9:{name:'Eski',flds:['Kelime','Resim','Cümle','Türkçe','İngilizce','Etiketler'],tmpls:[{name:'k',qfmt:'<p class=ESKI>{{Kelime}}</p>{{Cümle}}',afmt:'{{FrontSide}}{{Türkçe}}'}],css:'.ESKICSS{}span{display:inline!important}'}};
+ const w={w:'x',l,s:1,lv:1,tr:'t',note:{mid:9,ord:0,f:['x','','<div>A <b>x</b>.<div class="strz">(Bu.)</div></div>','t','e','']}};D.words[l+':x']=w;const h=await cardHtml(w,true,true);return [h.includes('ESKI'),h.includes('class="sent"'),h.includes('class="word"')]},l);
+ const g=!r[0]&&r[1]&&r[2];console.log(g?'ok ':'FAIL',l,r);ok=ok&&g}
+const nn=await p.evaluate(async()=>{const w={w:'y',l:'en',s:1,lv:1,tr:'t',ex:'A y.',extr:'Bu y.'};D.words['en:y']=w;const h=await cardHtml(w,false,true);return h.includes('ESKI')?'eski':h.includes('🇹🇷')?'ok':'bayraksız'});console.log(nn==='ok'?'ok ':'FAIL','notsuz kart',nn);ok=ok&&nn==='ok';
+console.log(ok?'OK std-template':'FAIL');await b.close();process.exit(ok?0:1)})();
