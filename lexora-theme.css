@@ -3600,3 +3600,13 @@ html:has(#cf),html:has(#cf) body,html.lx-card,html.lx-card body{overscroll-behav
 .sm .pics{width:100%}
 .sm .pics img.pic{width:100%;max-width:100%;max-height:max(200px,calc(100dvh - 520px));object-fit:contain;border-radius:14px;margin:0 auto}
 #v .qbox .pics img.pic{max-height:max(170px,calc(100dvh - 600px))}
+
+/* v619: Günün kelimesi — anlam başına seviye */
+.lxsl{padding:6px 12px 2px;display:grid;gap:4px;background:var(--card);border-top:1px solid var(--line)}
+.lxsl>small{color:var(--muted);font-size:12px}
+.lxsl-r{display:flex;align-items:center;gap:6px;min-width:0}
+.lxsl-t{flex:1;min-width:0;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lxsl-b{display:flex;gap:3px;flex:0 0 auto}
+.lxsl-b button{min-width:38px;min-height:40px;padding:0;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-weight:700}
+.lxsl-b button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.lxsl-b button.on.l5{background:#2e7d32;border-color:#2e7d32}
