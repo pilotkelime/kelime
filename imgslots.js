@@ -347,8 +347,8 @@ function lxImgSection(l){const slots=memo('slots'+l,()=>lxSlotCount(l));return `
  <button class="bpgo" style="min-height:46px" onclick="lxSlotExportN('${l}')" ${slots?'':'disabled'}>Gemini için .apkg indir (önem sırasıyla)</button>
  <button class="dch" style="min-height:44px" onclick="lxSlotExportBoth()">İngilizce + Almanca birlikte indir</button>
  <button class="dch" style="min-height:44px" onclick="lxSlotExport('${l}')" ${slots?'':'disabled'}>Hepsini indir (${slots})</button>
- <button class="dch" style="min-height:46px" onclick="lxSlotPick('${l}')">Gemini'den gelen .apkg'leri yükle</button>
- <button class="dch" style="min-height:46px" onclick="pickApkgFromDrive('${l}')">Drive'dan .apkg yükle</button>
+ <button class="dch" style="min-height:46px" onclick="lxSlotPick('${l}')">Gemini resimli paketini yükle</button>
+ <button class="dch" style="min-height:46px" onclick="pickApkgFromDrive('${l}')">Drive'dan Gemini paketini yükle</button>
  <div id="lxPhotoStatus" role="status"></div></section>`}
 function lxGeminiSheet(l){l=l||lang();if(l!=='en'&&l!=='de')l='en';const old=$('#sh2');if(old)old.remove();const m=document.createElement('div');m.id='sh2';
  m.innerHTML=`<div class="mbg" onclick="this.parentNode.remove()"></div><section class="msh reader-prefs" role="dialog" aria-modal="true" aria-label="Resimsiz kartlar"><header class="reader-prefs-head"><div><small>GEMINI</small><b>Resimsiz kartlar</b></div><button type="button" class="vx" onclick="this.closest('#sh2').remove()" aria-label="Kapat">✕</button></header><div style="padding:0 12px calc(14px + env(safe-area-inset-bottom));overflow-y:auto;max-height:72dvh">${lxImgSection(l)}</div></section>`;document.body.appendChild(m)}
