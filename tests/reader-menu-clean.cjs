@@ -13,6 +13,7 @@ chk('sesli: tekrar eden seçenek yok '+r.dup.join('|'),!r.dup.length);
 chk('sesli: sıra Okuma modu → Kelime altı → Takip → Çeviri',order(r.heads));
 chk('sesli: iç içe kaydırma yok',r.scrollers===0);
 chk('sesli: hizalama tek sol kenar '+r.lefts,r.lefts.length<=2);
+const al=await p.evaluate(()=>{const t=document.querySelector('#sh2 .reader-tabs').getBoundingClientRect(),its=[...document.querySelectorAll('#sh2 .reader-content button,#sh2 .reader-content label.auto,#sh2 .reader-content small')].filter(e=>e.offsetParent),f=document.querySelector('#sh2 .reader-prefs-foot button').getBoundingClientRect();return{d1:Math.abs(Math.min(...its.map(e=>e.getBoundingClientRect().left))-t.left),d2:Math.abs(Math.max(...its.map(e=>e.getBoundingClientRect().right))-t.right),f1:Math.abs(f.left-t.left),f2:Math.abs(f.right-t.right)}});chk('içerik ve Tamam sekmelerle aynı kenarda '+JSON.stringify(al),al.d1<=1&&al.d2<=1&&al.f1<=1&&al.f2<=1);
 const fr=await p.evaluate(()=>new Promise(res=>{let n=0,t0=performance.now(),mx=0,last=t0;const f=()=>{const t=performance.now();mx=Math.max(mx,t-last);last=t;n++;if(t-t0<1000)requestAnimationFrame(f);else res({n,mx:Math.round(mx)})};requestAnimationFrame(f)}));
 chk('menü açıkken akıcı (kare '+fr.n+', en uzun '+fr.mx+' ms)',fr.n>45&&fr.mx<60);
 let st=await swipe();chk('parmakla aşağı kayıyor ('+st+'px)',st>150);

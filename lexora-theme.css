@@ -3671,3 +3671,7 @@ body:not(.lx-senthl) .vpage .vps.on,body:not(.lx-senthl) #vpage .vps.on{backgrou
 body:not(.lx-senthl) #vpage .vps.on .vt,body:not(.lx-senthl) #vls .vs.on .vt{color:inherit!important}
 body:not(.lx-senthl) #vls .vs.on{background:transparent!important;border-left-color:transparent!important}
 body.lx-senthl #vls .vs.on .vt,body.lx-senthl #vpage .vps.on .vt{background:color-mix(in srgb,var(--ac,#0d7e80) 13%,transparent)!important;color:color-mix(in srgb,var(--ac,#0d7e80) 75%,var(--tx,#10243d))!important;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+/* v638: ayarlar menüsünün içeriği ve Tamam düğmesi üstteki sekmelerle aynı sol/sağ kenarda */
+#sh2 .reader-prefs .reader-content{padding-left:16px!important;padding-right:16px!important;scrollbar-gutter:auto}
+#sh2 .reader-prefs .rp-acc-body,#sh2 .reader-prefs .reader-content>.rp-acc-body{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}
+#sh2 .reader-prefs .reader-prefs-foot{padding-left:16px!important;padding-right:16px!important}

@@ -229,7 +229,7 @@ function gapText(a,b){try{const r=document.createRange();r.setStartAfter(a);r.se
 function gapOk(a,b){const t=gapText(a,b);return t!==null&&t.length<4&&!/[.!?;:\n]/.test(t)}
 function markPhrases(box,l){if(!box)return;const sp=wordSpans(box),idx={};
  // v394: önce eski işaretleri temizle (yeniden çağrılabilir olsun)
- sp.forEach(t=>{if(t.dataset.ph==null)return;if(t.classList.contains('ph-w')&&t.dataset.ow!==undefined){t.classList.remove('s0','s1','s2','l1','l2','l3','l4','l5');t.dataset.ow.split(' ').filter(Boolean).forEach(c=>t.classList.add(c))}t.classList.remove('ph','ph-k','ph-l','ph-b','ph-x','ph-y','ph-w');delete t.dataset.ph;delete t.dataset.pi;delete t.dataset.pn});
+ sp.forEach(t=>{if(t.dataset.ph==null)return;if(t.classList.contains('ph-w')&&t.dataset.ow!==undefined){t.classList.remove('s0','s1','s2','l1','l2','l3','l4','l5');t.dataset.ow.split(' ').filter(Boolean).forEach(c=>t.classList.add(c))}t.classList.remove('ph','ph-k','ph-l','ph-b','ph-x','ph-y','ph-w');delete t.dataset.ph;delete t.dataset.pi;delete t.dataset.pln});
  for(const k in D.words){if(!k.startsWith(l+':'))continue;const ph=k.slice(l.length+1),e=D.words[k];if(!/\s/.test(ph)||!e.s||e.s==2||e.s==3)continue;const parts=norm(ph).split(/\s+/);(idx[parts[0]]=idx[parts[0]]||[]).push([parts,k])}
  if(!Object.keys(idx).length)return;
  // v394: eşleşmeleri topla; uzun öbek önce, aynı uzunlukta metinde önce gelen; çakışan öbek ASLA kısmen çizilmez
@@ -239,7 +239,7 @@ function markPhrases(box,l){if(!box)return;const sp=wordSpans(box),idx={};
   const w=D.words[m.k],cl=w.s==2?'ph-k':'ph-l',pv=w.s==1?((typeof lvW==='function'?lvW(w).lv:w.lv)||1):0;
   for(let j=0;j<m.n;j++){const t=sp[m.i+j];
    t.dataset.ow=[...t.classList].filter(c=>/^(s[0-3]|l[1-5])$/.test(c)).join(' ');
-   t.classList.add('ph',cl);if(j<m.n-1)t.classList.add('ph-x');if(j>0)t.classList.add('ph-y');t.dataset.ph=m.k;t.dataset.pi=m.i;t.dataset.pn=m.n;
+   t.classList.add('ph',cl);if(j<m.n-1)t.classList.add('ph-x');if(j>0)t.classList.add('ph-y');t.dataset.ph=m.k;t.dataset.pi=m.i;t.dataset.pln=m.n;
    if(pv&&!t.classList.contains('sa')&&!t.classList.contains('s3')){const ow=t.dataset.ow,own=/\bs1\b/.test(ow)?(+((ow.match(/\bl(\d)\b/)||[])[1])||1):99;
     if(own>=pv){t.classList.remove('s0','s1','s2','l1','l2','l3','l4','l5');t.classList.add('s1','l'+pv,'ph-w')}}}}
  lxPhUnify(box)}
@@ -248,7 +248,7 @@ function lxPhUnify(box){if(!box)return; const grp={};box.querySelectorAll('.w.ph
 function selText(sp,a,b){let t=sp[a].textContent;for(let i=a+1;i<=b;i++){const g=gapText(sp[i-1],sp[i])||' ';t+=(g.trim()?g:' ')+sp[i].textContent}return t}
 function cardAt(span,box,src,lang){window._tapAuto=!!(span&&span.classList&&(span.classList.contains('sa')||span.classList.contains('s3')));window._tapPn=!!(span&&span.classList&&span.classList.contains('pn'));const sp=wordSpans(box),t=sp.indexOf(span);let a=t,b=t;
  // v355 (LingQ gibi): öbeğin içindeki kelimeye ilk dokunuş o kelimenin kendi anlamını açar; aynı kelimeye ikinci dokunuş öbeği açar
- if(span.dataset.ph){const same=window._phTap&&window._phTap.span===span&&Date.now()-window._phTap.t<45000;if(same){window._phTap=null;a=+span.dataset.pi;b=a+(+span.dataset.pn)-1}else window._phTap={span,t:Date.now()}}openSel(sp,a,b,t,src,lang)}
+ if(span.dataset.ph){const same=window._phTap&&window._phTap.span===span&&Date.now()-window._phTap.t<45000;if(same){window._phTap=null;a=+span.dataset.pi;b=a+(+span.dataset.pln)-1}else window._phTap={span,t:Date.now()}}openSel(sp,a,b,t,src,lang)}
 function openSel(sp,a,b,t,src,lang){const ext={canL:a>0&&gapOk(sp[a-1],sp[a]),canR:b<sp.length-1&&gapOk(sp[b],sp[b+1]),
   L:()=>openSel(sp,a-1,b,t,src,lang),R:()=>openSel(sp,a,b+1,t,src,lang),one:a!==b?()=>openSel(sp,t,t,t,src,lang):null,
   dl:a<t?()=>openSel(sp,a+1,b,t,src,lang):null,dr:b>t?()=>openSel(sp,a,b-1,t,src,lang):null};

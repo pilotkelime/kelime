@@ -538,7 +538,12 @@ function vlMark(k,force){document.querySelectorAll('#vls .vs.on').forEach(e=>e.c
  if(vlFree&&!force){if(vlRowSeen(r)){vlFree=0;vlResyncChip(false)}else{vlResyncChip(true);return}}
  if(force||Date.now()-vlUser>4000){vlResyncChip(false);vlTextTop.t=0;vlScrollBy(r.getBoundingClientRect().top-(vlTextTop()+12))}}
 function vlStop(keep){vlResyncChip(false);vlHeld=false;vlSeeking=null;window.vlStopAt=null;vlWake(false);clearInterval(vlTimer);vlTimer=null;removeEventListener('touchmove',vlTouch);try{yp&&yp.pauseVideo&&yp.pauseVideo()}catch(_){}if(!keep)vlIdx=-1}
-function vlRefresh(){const x=D.texts[cur];if(!x)return;const sent=$('#vsent');if(sent){vlSentShow(Math.max(0,vlIdx));return}const box=$('#vls')||$('#vpage');if(!box)return;box.querySelectorAll('.w').forEach(s=>{const c=wcls(x.l+':'+s.textContent.toLowerCase());s.className='w '+(s.dataset.pn?'s3 sa pn':c==='s0'&&s.dataset.a?'s3 sa':c)});markPhrases(box,x.l)}
+function vlRefresh(){const x=D.texts[cur];if(!x)return;const sent=$('#vsent');if(sent){vlSentShow(Math.max(0,vlIdx));return}const box=$('#vls')||$('#vpage');if(!box)return;box.querySelectorAll('.w').forEach(s=>{const k=x.l+':'+s.textContent.toLowerCase(),c=wcls(k),dw=D.words[k],gl=s.classList.contains('hasgl');
+  // v638: özel ad (data-pn="1") ve otomatik yok sayılan (data-a) kelimeler: kullanıcı seviye verdiyse ya da yok saydıysa o geçerli; pembe yalnız dokunulmamış otomatik olanlarda
+  let n=c;if(s.dataset.pn==='1')n=dw&&dw.s===3?'s3':dw&&(dw.s==1||dw.s==2)?c:'s3 sa pn';else if(s.dataset.a&&c==='s0'&&!(dw&&dw.unign))n='s3 sa';
+  s.className='w '+n+(gl?' hasgl':'')});markPhrases(box,x.l);try{lxDecorRefreshAll(box)}catch(_){}}
+// renk değişince kelime altı anlamları da yeniden hesaplanır (bilinen/yok sayılan anlamsız olur)
+function lxDecorRefreshAll(box){if(!box||!box._lxDec)return;box.querySelectorAll('.w').forEach(sp=>{delete sp.dataset.gl;sp.classList.remove('hasgl');sp.style.removeProperty('margin-left');sp.style.removeProperty('margin-right')});const [l,trOf]=box._lxDec;try{lxSenseColor(box,l,trOf)}catch(_){}try{lxWordGloss(box,l,trOf)}catch(_){}try{lxPhUnify(box)}catch(_){}}
 
 const VPS=8;let vlPg=-1;
 function vlShowAny(k,force){const m=D.vlMode||'scroll';if(m==='scroll')vlMark(k,force);else if(m==='sent')vlSentShow(k);else vlPageShow(k)}
