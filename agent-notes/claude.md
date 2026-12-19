@@ -819,3 +819,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v595
 - Gemini resim bölümü bağımsız sayfa: lxGeminiSheet(l) (EN/DE sekmeli); Kart onarımı (bak) sayfasının en üstünde "Resimsiz kartlar → Gemini" düğmesi. lxImgSection(l) çıkarıldı.
+
+## v596
+- Gemini dışa aktarım: indirilen kutular D.gslSent ile işaretlenir, sonraki indirmede tekrar gelmez (resmi yüklenince otomatik temizlenir); "Gönderilenleri unut"; hızlı sayı düğmeleri 500–5000. tests/slot-sent.cjs

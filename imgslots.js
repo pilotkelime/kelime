@@ -78,12 +78,15 @@ function lxSlotList(l,scope){
  return {list:out,noSent}
 }
 function lxSlotCount(l){try{return lxSlotList(l).list.length}catch(e){return 0}}
+function lxSlotForget(l){D.gslSent={};save();toast('Gönderilenler unutuldu: hepsi yeniden indirilebilir');const sh=$('#sh2');if(sh&&typeof lxGeminiSheet==='function')lxGeminiSheet(l)}
+function lxSlotSentClean(l){const S=D.gslSent;if(!S)return 0;let n=0;try{const open=new Set(lxSlotList(l).list.map(x=>x[0]));for(const k of Object.keys(S)){if(!k.startsWith(l+':'))continue;if(!open.has(k))delete S[k];else n++}}catch(e){}return n}
 function lxSlotN(){const e=document.getElementById('gslN'),v=Math.max(1,Math.round(+(e&&e.value)||D.gslN||1000));D.gslN=v;save();return v}
 function lxSlotScope(){const e=document.getElementById('gslS'),v=e?e.value:(D.gslS||'act');D.gslS=v;save();return v==='all'?undefined:v}
 function lxSlotExportN(l){return lxSlotExport(l,lxSlotN(),lxSlotScope())}
 async function lxSlotExportBoth(){const n=lxSlotN();const sc=lxSlotScope();await lxSlotExport('en',n,sc);await new Promise(r=>setTimeout(r,1500));await lxSlotExport('de',n,sc)}
 async function lxSlotExport(l,limit,scope){
- l=l||lang();try{lxSlotWatch(l)}catch(e){}const all=lxSlotList(l,scope),noSent=all.noSent,list=limit?all.list.slice(0,limit):all.list;
+ l=l||lang();try{lxSlotWatch(l)}catch(e){}const all=lxSlotList(l,scope),noSent=all.noSent,sent=(D.gslSent=D.gslSent||{}),fresh=all.list.filter(x=>!sent[x[0]]),skipped=all.list.length-fresh.length,list=limit?fresh.slice(0,limit):fresh;
+ if(!list.length&&skipped){toast('Kalan '+skipped+' kutu zaten indirildi, Gemini sonucu bekleniyor. Yeniden indirmek için "Gönderilenleri unut"a bas.');return}
  if(!list.length){toast(noSent.length?'Resmi eksik '+noSent.length+' anlamın cümlesi yok. Önce cümleleri tamamla.':'Resmi eksik anlam yok.');return}
  toast(list.length+' resim kutusu hazırlanıyor…');
  try{
@@ -91,7 +94,8 @@ async function lxSlotExport(l,limit,scope){
   const {blob}=await buildApkg('@slots:'+l,false,false,t=>{});
   const name='Gemini resim kutulari '+(LNAME[l]||l)+' '+(scope==='known'?'bilinen ':scope==='act'?'calistigim ':'')+(limit?'ilk '+list.length+' ':'')+ymd()+'.apkg';
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-  toast('✅ '+list.length+' kutu dışa aktarıldı'+(noSent.length?' · cümlesi olmayan '+noSent.length+' anlam atlandı':''))
+  list.forEach(x=>{sent[x[0]]=Date.now()});save();
+  toast('✅ '+list.length+' kutu dışa aktarıldı'+(skipped?' · daha önce indirilen '+skipped+' atlandı':'')+(noSent.length?' · cümlesi olmayan '+noSent.length+' anlam atlandı':''))
  }catch(e){toast('Dışa aktarılamadı: '+e.message)}finally{window._lxSlotList=null}
 }
 
@@ -336,7 +340,8 @@ function lxImgSection(l){const slots=memo('slots'+l,()=>lxSlotCount(l));return `
  <small class="sub">Metin eksikleri bitince. Gemini'ye yalnızca cümlesi hazır, resmi boş kutular gider; gelen resim cümlesine göre kendi anlamına yerleşir.</small>
  ${(()=>{try{const L0=lxSlotList(l).list,kn=L0.filter(x=>{const w=D.words[x[0].split('@')[0]];return w&&(w.s!==1||w.susp)}).length,SC=D.gslS||'act',L=SC==='all'?L0:L0.filter(x=>{const w=D.words[x[0].split('@')[0]],k=w&&(w.s!==1||w.susp);return SC==='known'?k:!k}),multi=L.filter(x=>x[0].includes('@')&&D.words[x[0].split('@')[0]]&&(D.words[x[0].split('@')[0]].imgs||[]).length>1).length;return `<details class="dnl"><summary>Sıradaki ilk 30 eksik resim · çalıştığım ${L0.length-kn} · bilinen/askıdaki ${kn} · çok anlamlı ${multi}</summary><ol style="margin:6px 0;padding-left:22px">${L.slice(0,30).map(x=>{const[k,j]=x[0].split('@'),w=D.words[k],n=lxSlotInfo(w).length;return `<li>${esc(w.w)}${n>1?` <small>(${+j+1}. anlam / ${n})</small>`:''}</li>`}).join('')}</ol></details>`}catch(e){return''}})()}
  <label style="display:flex;gap:8px;align-items:center">Hangi kartlar <select id="gslS" onchange="D.gslS=this.value;save()">${[['act','Çalıştıklarım (resimsiz)'],['known','Bilinen / askıdaki (resimsiz)'],['all','Hepsi']].map(([v,t])=>`<option value="${v}" ${(D.gslS||'act')===v?'selected':''}>${t}</option>`).join('')}</select></label>
- <label style="display:flex;gap:8px;align-items:center">Kaç kutu <input id="gslN" type="number" inputmode="numeric" min="1" value="${D.gslN||1000}" style="width:96px" onchange="D.gslN=Math.max(1,+this.value||1000);save()"></label>
+ <label style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">Kaç kutu <input id="gslN" type="number" inputmode="numeric" min="1" max="50000" value="${D.gslN||1000}" style="width:110px" onchange="D.gslN=Math.max(1,+this.value||1000);save()">${[500,1000,2000,3000,5000].map(n=>`<button type="button" class="dch" style="min-height:40px;padding:0 10px" onclick="document.getElementById('gslN').value=${n};D.gslN=${n};save()">${n}</button>`).join('')}</label>
+ ${(()=>{const n=lxSlotSentClean(l);return n?`<small class="sub">⏳ Gemini'de bekleyen: ${n} kutu (indirildi, resmi henüz yüklenmedi). Yeni indirmede bunlar tekrar gelmez.</small><button type="button" class="dch" style="min-height:40px" onclick="lxSlotForget('${l}')">Gönderilenleri unut (hepsini yeniden indir)</button>`:''})()}
  <button class="bpgo" style="min-height:46px" onclick="lxSlotExportN('${l}')" ${slots?'':'disabled'}>Gemini için .apkg indir (önem sırasıyla)</button>
  <button class="dch" style="min-height:44px" onclick="lxSlotExportBoth()">İngilizce + Almanca birlikte indir</button>
  <button class="dch" style="min-height:44px" onclick="lxSlotExport('${l}')" ${slots?'':'disabled'}>Hepsini indir (${slots})</button>
