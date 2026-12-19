@@ -56,27 +56,26 @@ function lxSlotWatch(l){
  return n
 }
 // ---------- Dışa aktarım ----------
-function lxSlotList(l,scope){
+function lxSlotLite(l){return memo('slotlite'+l,()=>{
  const out=[],noSent=[];
  for(const [k,w] of Object.entries(D.words)){
-  if(!k.startsWith(l+':')||w.of)continue;if(scope){const kn=w.s!==1||w.susp;if(scope==='act'&&kn||scope==='known'&&!kn)continue}// v594: kapsam: act=çalıştıklarım, known=bilinen/askıdaki, boş=hepsi; hepsi önem sırasıyla
+  if(!k.startsWith(l+':')||w.of)continue;
   const gaps=lxSlotGaps(w);if(!gaps.length)continue;
-  const info=lxSlotInfo(w);let n;try{n=noteOf(w)}catch(e){continue}
-  const F=n.m.flds;
-  for(const j of gaps){
-   const s=info[j];if(!s)continue;
+  const info=lxSlotInfo(w);
+  for(const j of gaps){const s=info[j];if(!s)continue;
    if(!s.ex){noSent.push(w.w+(info.length>1?' ('+(j+1)+'. anlam)':''));continue}
-   const f=n.f.slice(),set=(name,v)=>{const i=F.indexOf(name);if(i>=0)f[i]=v};
-   const tr=esc(s.extr);
-   set('Türkçe',esc(s.tr));set('İngilizce',esc(s.en));set('Resim','');
-   set('Cümle',lxRepairBold(s.ex,[w.w])+(!tr?'':l==='de'?'<div class="strz">('+tr+')</div>':' <span '+TOG+'>🇹🇷</span><span style="display:none">'+tr+'</span>'));
-   out.push([k+'@'+j,{...w,note:{mid:n.mid,f},tags:((w.tags||'')+' '+lxSlotTag(k,j,s.ex)).trim(),susp:false,bury:0}])
-  }
+   out.push([k+'@'+j,w])}
  }
- // v589: önem sırası — Claude ile düzeltilmiş (hazır) kartlar önce, sonra sözlüğün önem sırası
- if(typeof lxImp==='function'){const sc=new Map(out.map(([k,w],i)=>[k,lxImp([k.split('@')[0],w])+(w.cfx?0:5e7)]));out.sort((a,b)=>(sc.get(a[0])-sc.get(b[0]))||0)}
- return {list:out,noSent}
-}
+ // önem sırası — Claude ile düzeltilmiş (hazır) kartlar önce, sonra sözlüğün önem sırası (bir kez hesaplanır, önbellekte)
+ if(typeof lxImp==='function'){const sc=new Map(out.map(([k,w])=>[k,lxImp([k.split('@')[0],w])+(w.cfx?0:5e7)]));out.sort((a,b)=>(sc.get(a[0])-sc.get(b[0]))||0)}
+ return {list:out,noSent}})}
+// kapsam: act=çalıştıklarım, known=bilinen/askıdaki, boş=hepsi
+function lxSlotList(l,scope){const b=lxSlotLite(l);if(!scope)return b;return{list:b.list.filter(x=>{const kn=x[1].s!==1||x[1].susp;return scope==='known'?kn:!kn}),noSent:b.noSent}}
+// Ağır not/cümle kartı yalnız dışa aktarılacak kutular için kurulur
+function lxSlotBuild(l,x){const [id,w]=x,k=id.split('@')[0],j=+id.split('@')[1],s=lxSlotInfo(w)[j],n=noteOf(w),F=n.m.flds,f=n.f.slice(),set=(name,v)=>{const i=F.indexOf(name);if(i>=0)f[i]=v},tr=esc(s.extr);
+ set('Türkçe',esc(s.tr));set('İngilizce',esc(s.en));set('Resim','');
+ set('Cümle',lxRepairBold(s.ex,[w.w])+(!tr?'':l==='de'?'<div class="strz">('+tr+')</div>':' <span '+TOG+'>🇹🇷</span><span style="display:none">'+tr+'</span>'));
+ return [id,{...w,note:{mid:n.mid,f},tags:((w.tags||'')+' '+lxSlotTag(k,j,s.ex)).trim(),susp:false,bury:0}]}
 function lxSlotCount(l){try{return lxSlotList(l).list.length}catch(e){return 0}}
 function lxSlotForget(l){D.gslSent={};save();toast('Gönderilenler unutuldu: hepsi yeniden indirilebilir');const sh=$('#sh2');if(sh&&typeof lxGeminiSheet==='function')lxGeminiSheet(l)}
 function lxSlotSentClean(l){const S=D.gslSent;if(!S)return 0;let n=0;try{const open=new Set(lxSlotList(l).list.map(x=>x[0]));for(const k of Object.keys(S)){if(!k.startsWith(l+':'))continue;if(!open.has(k))delete S[k];else n++}}catch(e){}return n}
@@ -90,7 +89,7 @@ async function lxSlotExport(l,limit,scope){
  if(!list.length){toast(noSent.length?'Resmi eksik '+noSent.length+' anlamın cümlesi yok. Önce cümleleri tamamla.':'Resmi eksik anlam yok.');return}
  toast(list.length+' resim kutusu hazırlanıyor…');
  try{
-  window._lxSlotList=list;
+  window._lxSlotList=list.map(x=>lxSlotBuild(l,x));
   const {blob}=await buildApkg('@slots:'+l,false,false,t=>{});
   const name='Gemini resim kutulari '+(LNAME[l]||l)+' '+(scope==='known'?'bilinen ':scope==='act'?'calistigim ':'')+(limit?'ilk '+list.length+' ':'')+ymd()+'.apkg';
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);

@@ -36,7 +36,8 @@ function soBar(candidates,expanded=false){const o=so();
  ${mode==='fc'?`<label class="so-audio"><input type="checkbox" ${conf().autoSound!==false?'checked':''} onchange="toggleStudyAutoSound(this.checked)"><span>${STUDY_SOUND_ICON}</span><span><b>Kart sesini otomatik oynat</b><small>Ön ve arka yüzdeki ses ayarını uygular</small></span></label>`:''}</details>`}
 function setLearnTypes(el){const box=el.closest('.so-qtypes'),mc=box.querySelector('[data-q=mc]'),wr=box.querySelector('[data-q=wr]');if(!mc.checked&&!wr.checked){el.checked=true;toast('En az bir soru türü açık olmalı.');return}so().learnType=mc.checked&&wr.checked?'both':wr.checked?'wr':'mc';soChanged('learnType')}
 function soChanged(key){if(tab==='study')closeStudySettings();D.soOpen=false;save();if(key==='star'||key==='learnCount'||key==='ord'||(mode==='match'&&q?.match))q=null;else if(q?.learn)q.opts=null;play()}
-function lxOrd(list){const m=so().ord||'imp';if(m==='lesson'||m==='rnd'&&false)return list;const imp=w=>lxImp([(w.l||'en')+':',w])+(w.cfx?0:5e7);
+const LXIMPC=new WeakMap();// v599: önem puanı kelime başına bir kez hesaplanır (her çizimde 14 bin kez değil)
+function lxOrd(list){const m=so().ord||'imp';if(m==='lesson'||m==='rnd'&&false)return list;const imp=w=>{let v=LXIMPC.get(w);if(v===undefined){v=lxImp([(w.l||'en')+':',w])+(w.cfx?0:5e7);LXIMPC.set(w,v)}return v};
  if(m==='rnd')return mix(list);const a=list.map((w,i)=>[w,i,imp(w)]);
  a.sort(m==='level'?((x,y)=>((x[0].lv||1)-(y[0].lv||1))||(x[2]-y[2])||x[1]-y[1]):((x,y)=>(x[2]-y[2])||x[1]-y[1]));return a.map(x=>x[0])}
 function pool(){const l=pool0();return so().star?l.filter(isStar):l}

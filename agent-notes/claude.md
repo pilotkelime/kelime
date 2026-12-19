@@ -828,3 +828,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v598
 - Gemini: "Daha önce indirdiklerimi hariç tut" onay kutusu (D.gslSkip, varsayılan kapalı → her indirmede en baştan N kutu); "İndirme kaydını sıfırla".
+
+## v599
+- Performans: Gemini kutu listesi önbellekli (lxSlotLite memo) ve ağır kart yalnız dışa aktarılan kutular için kurulur (lxSlotBuild); lxOrd önem puanı WeakMap önbelleği.
