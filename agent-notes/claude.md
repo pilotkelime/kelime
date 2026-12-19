@@ -792,3 +792,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v586
 - claudefix.js: lxAnkiReset (çalışılmış aktif kartlar → yeni+seviye 1; s!=1/susp/bury dokunulmaz; D.scUndo ile geri al; günlük yeni 30). study.js: so().ord (imp/lesson/level/rnd) + lxOrd; Öğren modu sırayı izler (quiz.js). tests/ankireset-order.cjs
+
+## v587
+- AnkiDroid ⋮ menüsüne "Planı sıfırla" / "Sıfırlamayı geri al".
