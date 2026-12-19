@@ -807,3 +807,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v591
 - Gemini dışa aktarım: kutu sayısı girişi (D.gslN), EN+DE birlikte düğmesi.
+
+## v592
+- lxSlotList: s!==1 veya susp olan kelimeler Gemini resim listesine girmez.

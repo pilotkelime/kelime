@@ -59,7 +59,7 @@ function lxSlotWatch(l){
 function lxSlotList(l){
  const out=[],noSent=[];
  for(const [k,w] of Object.entries(D.words)){
-  if(!k.startsWith(l+':')||w.of)continue;
+  if(!k.startsWith(l+':')||w.of||w.s!==1||w.susp)continue;// v592: bilinen/yok sayılan/askıdaki kelimeler Gemini listesine girmez
   const gaps=lxSlotGaps(w);if(!gaps.length)continue;
   const info=lxSlotInfo(w);let n;try{n=noteOf(w)}catch(e){continue}
   const F=n.m.flds;
