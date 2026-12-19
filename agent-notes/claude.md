@@ -840,3 +840,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v602
 - Çekimli biçim sayfası: önce kendi resmi, yoksa kök resmi.
+
+## v603
+- Kart iframe: 🇹🇷 bayrağı capture tıklamasıyla çalışır; gizli çeviri kardeşi boş/eksikse kelimenin extr değerinden üretir (anki.js cardHtml). tests/flag-translation.cjs
