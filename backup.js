@@ -83,6 +83,7 @@ function backupScreen(){return`<div class="lx-bak lx-data">
   <h4 class="lx-sgroup">Dosya işlemleri</h4>
   <section class="box lx-bak-card" aria-label="Kart onarımı" style="min-width:0;overflow-wrap:anywhere">
     <b>Kart onarımı</b>
+    <button type="button" class="lx-btn" style="min-height:52px;font-weight:800" onclick="lxGeminiSheet()">🖼 Resimsiz kartlar → Gemini (.apkg indir)</button>
     <small>Gemini’nin verdiği JSON dosyasını seç. Önce sonucu göreceksin. Onaylamadan hiçbir kart değişmez.</small>
     <button type="button" class="lx-btn lx-btn-primary" style="width:100%;min-height:48px" onclick="this.nextElementSibling.click()">Kart onarım dosyasını seç</button>
     <input hidden type="file" multiple accept=".json,.txt,application/json,text/plain" onchange="if(this.files.length)lxImportRepair([...this.files]);this.value=''" oncancel="lxRepairNotice('Dosya seçilmedi. Kartlar değişmedi.')">

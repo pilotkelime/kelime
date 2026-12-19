@@ -332,6 +332,19 @@ async function lxNextBatch(l){
 function lxSlotPick(l){const i=document.createElement('input');i.type='file';i.multiple=true;i.onchange=()=>{if(i.files.length)lxSlotImport([...i.files],l)};i.click()}
 // Cümle değişikliği kontrolü yalnız Kart Onarımı açılınca (her çizimde değil; ~14 bin kelimede telefonda yavaş olur)
 function lxHubOpen(l){try{const n=lxSlotWatch(l);if(n)toast('🖼 Cümlesi değişen '+n+' resim yeniden çizim listesine alındı')}catch(e){}}
+function lxImgSection(l){const slots=memo('slots'+l,()=>lxSlotCount(l));return `<section class="box" id="lxSlots" style="display:grid;gap:8px;padding:12px;overflow-wrap:anywhere"><b>2 · Resim kutuları <small class="sub">${slots?slots+' anlamın resmi eksik':'eksik resim yok'}</small></b>
+ <small class="sub">Metin eksikleri bitince. Gemini'ye yalnızca cümlesi hazır, resmi boş kutular gider; gelen resim cümlesine göre kendi anlamına yerleşir.</small>
+ ${(()=>{try{const L0=lxSlotList(l).list,kn=L0.filter(x=>{const w=D.words[x[0].split('@')[0]];return w&&(w.s!==1||w.susp)}).length,SC=D.gslS||'act',L=SC==='all'?L0:L0.filter(x=>{const w=D.words[x[0].split('@')[0]],k=w&&(w.s!==1||w.susp);return SC==='known'?k:!k}),multi=L.filter(x=>x[0].includes('@')&&D.words[x[0].split('@')[0]]&&(D.words[x[0].split('@')[0]].imgs||[]).length>1).length;return `<details class="dnl"><summary>Sıradaki ilk 30 eksik resim · çalıştığım ${L0.length-kn} · bilinen/askıdaki ${kn} · çok anlamlı ${multi}</summary><ol style="margin:6px 0;padding-left:22px">${L.slice(0,30).map(x=>{const[k,j]=x[0].split('@'),w=D.words[k],n=lxSlotInfo(w).length;return `<li>${esc(w.w)}${n>1?` <small>(${+j+1}. anlam / ${n})</small>`:''}</li>`}).join('')}</ol></details>`}catch(e){return''}})()}
+ <label style="display:flex;gap:8px;align-items:center">Hangi kartlar <select id="gslS" onchange="D.gslS=this.value;save()">${[['act','Çalıştıklarım (resimsiz)'],['known','Bilinen / askıdaki (resimsiz)'],['all','Hepsi']].map(([v,t])=>`<option value="${v}" ${(D.gslS||'act')===v?'selected':''}>${t}</option>`).join('')}</select></label>
+ <label style="display:flex;gap:8px;align-items:center">Kaç kutu <input id="gslN" type="number" inputmode="numeric" min="1" value="${D.gslN||1000}" style="width:96px" onchange="D.gslN=Math.max(1,+this.value||1000);save()"></label>
+ <button class="bpgo" style="min-height:46px" onclick="lxSlotExportN('${l}')" ${slots?'':'disabled'}>Gemini için .apkg indir (önem sırasıyla)</button>
+ <button class="dch" style="min-height:44px" onclick="lxSlotExportBoth()">İngilizce + Almanca birlikte indir</button>
+ <button class="dch" style="min-height:44px" onclick="lxSlotExport('${l}')" ${slots?'':'disabled'}>Hepsini indir (${slots})</button>
+ <button class="dch" style="min-height:46px" onclick="lxSlotPick('${l}')">Gemini'den gelen .apkg'leri yükle</button>
+ <button class="dch" style="min-height:46px" onclick="pickApkgFromDrive('${l}')">Drive'dan .apkg yükle</button>
+ <div id="lxPhotoStatus" role="status"></div></section>`}
+function lxGeminiSheet(l){l=l||lang();if(l!=='en'&&l!=='de')l='en';const old=$('#sh2');if(old)old.remove();const m=document.createElement('div');m.id='sh2';
+ m.innerHTML=`<div class="mbg" onclick="this.parentNode.remove()"></div><section class="msh reader-prefs" role="dialog" aria-modal="true" aria-label="Resimsiz kartlar"><header class="reader-prefs-head"><div><small>GEMINI</small><b>Resimsiz kartlar</b></div><button type="button" class="vx" onclick="this.closest('#sh2').remove()" aria-label="Kapat">✕</button></header><div style="display:flex;gap:8px;padding:0 12px 8px">${[['en','🇬🇧 İngilizce'],['de','🇩🇪 Almanca']].map(([k,t])=>`<button type="button" class="dch${k===l?' on':''}" style="flex:1;min-height:44px" onclick="lxGeminiSheet('${k}')">${t}</button>`).join('')}</div><div style="padding:0 12px calc(14px + env(safe-area-inset-bottom));overflow-y:auto;max-height:72dvh">${lxImgSection(l)}</div></section>`;document.body.appendChild(m)}
 function lxRepairHub(l){
  const slots=memo('slots'+l,()=>lxSlotCount(l)),Q=lxTextQueues(l),C=lxQueueCounts(l);
  const known=C.filter(n=>n>0).reduce((a,b)=>a+b,0);
@@ -345,17 +358,7 @@ function lxRepairHub(l){
  <ul style="list-style:none;margin:0;padding:0">${rows}</ul>
  <button class="bpgo" style="min-height:48px" onclick="lxNextBatch('${l}')">Sıradaki partiyi kopyala</button>
  ${lxReplyPanel().replace('class="box"','class=""').replace('<label for="bjson"><b>Yapay zekâ yanıtı</b></label>','<label for="bjson"><b>Yanıt</b></label>')}</section>`;
- const img=`<section class="box" id="lxSlots" style="display:grid;gap:8px;padding:12px;overflow-wrap:anywhere"><b>2 · Resim kutuları <small class="sub">${slots?slots+' anlamın resmi eksik':'eksik resim yok'}</small></b>
- <small class="sub">Metin eksikleri bitince. Gemini'ye yalnızca cümlesi hazır, resmi boş kutular gider; gelen resim cümlesine göre kendi anlamına yerleşir.</small>
- ${(()=>{try{const L0=lxSlotList(l).list,kn=L0.filter(x=>{const w=D.words[x[0].split('@')[0]];return w&&(w.s!==1||w.susp)}).length,SC=D.gslS||'act',L=SC==='all'?L0:L0.filter(x=>{const w=D.words[x[0].split('@')[0]],k=w&&(w.s!==1||w.susp);return SC==='known'?k:!k}),multi=L.filter(x=>x[0].includes('@')&&D.words[x[0].split('@')[0]]&&(D.words[x[0].split('@')[0]].imgs||[]).length>1).length;return `<details class="dnl"><summary>Sıradaki ilk 30 eksik resim · çalıştığım ${L0.length-kn} · bilinen/askıdaki ${kn} · çok anlamlı ${multi}</summary><ol style="margin:6px 0;padding-left:22px">${L.slice(0,30).map(x=>{const[k,j]=x[0].split('@'),w=D.words[k],n=lxSlotInfo(w).length;return `<li>${esc(w.w)}${n>1?` <small>(${+j+1}. anlam / ${n})</small>`:''}</li>`}).join('')}</ol></details>`}catch(e){return''}})()}
- <label style="display:flex;gap:8px;align-items:center">Hangi kartlar <select id="gslS" onchange="D.gslS=this.value;save()">${[['act','Çalıştıklarım (resimsiz)'],['known','Bilinen / askıdaki (resimsiz)'],['all','Hepsi']].map(([v,t])=>`<option value="${v}" ${(D.gslS||'act')===v?'selected':''}>${t}</option>`).join('')}</select></label>
- <label style="display:flex;gap:8px;align-items:center">Kaç kutu <input id="gslN" type="number" inputmode="numeric" min="1" value="${D.gslN||1000}" style="width:96px" onchange="D.gslN=Math.max(1,+this.value||1000);save()"></label>
- <button class="bpgo" style="min-height:46px" onclick="lxSlotExportN('${l}')" ${slots?'':'disabled'}>Gemini için .apkg indir (önem sırasıyla)</button>
- <button class="dch" style="min-height:44px" onclick="lxSlotExportBoth()">İngilizce + Almanca birlikte indir</button>
- <button class="dch" style="min-height:44px" onclick="lxSlotExport('${l}')" ${slots?'':'disabled'}>Hepsini indir (${slots})</button>
- <button class="dch" style="min-height:46px" onclick="lxSlotPick('${l}')">Gemini'den gelen .apkg'leri yükle</button>
- <button class="dch" style="min-height:46px" onclick="pickApkgFromDrive('${l}')">Drive'dan .apkg yükle</button>
- <div id="lxPhotoStatus" role="status"></div></section>`;
+ const img=lxImgSection(l);
  const more=`<details class="box"><summary style="padding:14px;cursor:pointer"><b>Ayrıntılar</b> <small class="sub">rapor ve tek tek araçlar</small></summary><div style="display:grid;gap:8px;padding:0 8px 8px">${audit}${bridge}</div></details>`;
  return `<details class="box" id="lxHub" ontoggle="if(this.open)lxHubOpen('${l}')"><summary style="padding:14px;cursor:pointer"><b>🛠 Kart Onarımı</b> <small class="sub">${known?known+' metin eksiği':''}${known&&slots?' · ':''}${slots?slots+' resim':''}</small></summary><div style="display:grid;gap:8px;padding:0 8px 8px">${claude}${text}${img}${more}</div></details>`
 }

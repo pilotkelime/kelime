@@ -816,3 +816,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v594
 - Gemini dışa aktarım kapsamı: Çalıştıklarım / Bilinen-askıdaki / Hepsi (D.gslS, lxSlotList(l,scope)); hepsi önem sırasıyla; dosya adı kapsamı belirtir.
+
+## v595
+- Gemini resim bölümü bağımsız sayfa: lxGeminiSheet(l) (EN/DE sekmeli); Kart onarımı (bak) sayfasının en üstünde "Resimsiz kartlar → Gemini" düğmesi. lxImgSection(l) çıkarıldı.
