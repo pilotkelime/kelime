@@ -810,3 +810,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v592
 - lxSlotList: s!==1 veya susp olan kelimeler Gemini resim listesine girmez.
+
+## v593
+- Gemini listesi yeniden bilinen/askıdaki kelimeleri de içerir (önem sırası); özet satırında toplam / bilinen / çok anlamlı sayıları.
