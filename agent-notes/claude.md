@@ -801,3 +801,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v589
 - imgslots.js: Gemini resim kutuları önem sırasıyla (cfx önce); "Gemini için ilk 500" düğmesi (lxSlotExport(l,500)).
+
+## v590
+- Gemini bölümüne "Sıradaki ilk 30 eksik resim" listesi (hangi anlamın resmi eksik: "(2. anlam / 3)").

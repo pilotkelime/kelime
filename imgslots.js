@@ -343,6 +343,7 @@ function lxRepairHub(l){
  ${lxReplyPanel().replace('class="box"','class=""').replace('<label for="bjson"><b>Yapay zekâ yanıtı</b></label>','<label for="bjson"><b>Yanıt</b></label>')}</section>`;
  const img=`<section class="box" id="lxSlots" style="display:grid;gap:8px;padding:12px;overflow-wrap:anywhere"><b>2 · Resim kutuları <small class="sub">${slots?slots+' anlamın resmi eksik':'eksik resim yok'}</small></b>
  <small class="sub">Metin eksikleri bitince. Gemini'ye yalnızca cümlesi hazır, resmi boş kutular gider; gelen resim cümlesine göre kendi anlamına yerleşir.</small>
+ ${(()=>{try{const L=lxSlotList(l).list,multi=L.filter(x=>x[0].includes('@')&&D.words[x[0].split('@')[0]]&&(D.words[x[0].split('@')[0]].imgs||[]).length>1).length;return `<details class="dnl"><summary>Sıradaki ilk 30 eksik resim · çok anlamlı kelimede ${multi}</summary><ol style="margin:6px 0;padding-left:22px">${L.slice(0,30).map(x=>{const[k,j]=x[0].split('@'),w=D.words[k],n=lxSlotInfo(w).length;return `<li>${esc(w.w)}${n>1?` <small>(${+j+1}. anlam / ${n})</small>`:''}</li>`}).join('')}</ol></details>`}catch(e){return''}})()}
  <button class="bpgo" style="min-height:46px" onclick="lxSlotExport('${l}',500)" ${slots?'':'disabled'}>Gemini için ilk 500 (önem sırasıyla)</button>
  <button class="dch" style="min-height:44px" onclick="lxSlotExport('${l}')" ${slots?'':'disabled'}>Hepsini indir (${slots})</button>
  <button class="dch" style="min-height:46px" onclick="lxSlotPick('${l}')">Gemini'den gelen .apkg'leri yükle</button>
