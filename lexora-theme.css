@@ -3649,3 +3649,6 @@ body.study-match-mode #p .mhead small{white-space:nowrap;overflow:hidden;text-ov
 label.lx-rep-chk{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center;text-align:left;gap:10px}
 .lx-rep-chk input{width:22px!important;height:22px!important;min-height:0!important;flex:0 0 22px;margin:0}
 .lx-rep-more summary{display:block}
+
+/* v629: kelime altı anlam Kindle gibi düz yazı — renk zemini yalnız kelimenin kendisinde, alttaki anlamda zemin yok */
+:is(#txt,#vls,#vpage,#vsent) .w.hasgl:not(.ph){background-clip:content-box!important;-webkit-background-clip:content-box!important}
