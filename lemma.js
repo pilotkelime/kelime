@@ -22,6 +22,7 @@ function lxPicShare(force){try{if(!force&&D.picSh&&Date.now()-D.picSh<6*36e5)ret
  if(n){DV++;save()}return n}catch(e){return 0}}
 // Sözlük ekranı
 let dq='';
+const dfLvSet=f=>f.lv&&f.lv!=='all'?new Set(String(f.lv).split(',').filter(Boolean)):null;// v600: seviye çoklu seçim ('1,2,k')
 function dfo(){return D.df||(D.df={lv:'all',img:'all',src:'all',sort:'pos'})}
 function dictAll(l){return Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s!=3&&(w.of?!!w.tr:(w.tr||w.note)))}
 const DSORT={pos:'Anki sırası',az:'A–Z',lv:'Seviye',new:'🕒 En yeni',freq:'📊 Önem derecesi'};
@@ -79,10 +80,10 @@ const DFK=['lv','kind','sv','img','src','chk'];
 const DFL={lv:{1:'1',2:'2',3:'3',4:'4',k:'✓ Bilinen',ign:'🚫 Yok sayılan'},img:{img:'🖼 Resimli',no:'📝 Resimsiz'},src:{anki:'🃏 Anki',lingq:'🟡 LingQ'},kind:{word:'🔤 Tek kelime',phrase:'🧩 Öbek'},sv:{one:'📚 Anlamlar tek kelimede',each:'🧩 Her anlam ayrı satır'},chk:{mis:'⚠️ Cümlesi eksik',upd:'🕒 Son güncellenen',weak:'🌗 Zayıf anlamı olan',sus:'⏸ Askıdaki',notr:'🈳 Türkçe anlamı eksik',noalt:'🧩 Gizli karşılığı yok (çok anlamlı)'}};
 const DFT={lv:'SEVİYE',kind:'TÜR',sv:'ANLAM GÖRÜNÜMÜ',img:'RESİM',src:'KAYNAK',chk:'KONTROL'};
 const DF_ICO={f:lxIcon('filter','solo'),s:lxIcon('sort','solo'),c:lxIcon('check','solo')};
-const dfAct=f=>DFK.filter(k=>f[k]&&f[k]!=='all'&&DFL[k][f[k]]);
+const dfAct=f=>DFK.filter(k=>k==='lv'?[...(dfLvSet(f)||[])].some(v=>DFL.lv[v]):f[k]&&f[k]!=='all'&&DFL[k][f[k]]);
 const dsortName=k=>String(DSORT[k]||DSORT.pos).replace(/^[^\p{L}\p{N}]+/u,'');
 function dfBar(f,l){const act=dfAct(f);
- return`<div class="dtool"><button type="button" class="dtb dtf" onclick="dfSheet()" aria-label="Filtreler">${DF_ICO.f}${act.length?`<i class="dtn">${act.length}</i>`:''}</button><button type="button" class="dtb dts" onclick="dfMenu(this)" aria-haspopup="menu">${DF_ICO.s}<span>${esc(dsortName(f.sort))}</span></button><button type="button" class="dtb lt-dict" aria-label="Liste görünümü" title="Liste görünümü" onclick="lxTypeOpen('dict')">Aa</button></div>${act.length?`<div class="dchips dact">${act.map(k=>`<button type="button" class="dch on" onclick="dfClear('${k}')">${DFL[k][f[k]]} ✕</button>`).join('')}</div>`:''}${f.lv==='ign'?`<div class="dchips">${igChips(l)}</div>`:''}`}
+ return`<div class="dtool"><button type="button" class="dtb dtf" onclick="dfSheet()" aria-label="Filtreler">${DF_ICO.f}${act.length?`<i class="dtn">${act.length}</i>`:''}</button><button type="button" class="dtb dts" onclick="dfMenu(this)" aria-haspopup="menu">${DF_ICO.s}<span>${esc(dsortName(f.sort))}</span></button><button type="button" class="dtb lt-dict" aria-label="Liste görünümü" title="Liste görünümü" onclick="lxTypeOpen('dict')">Aa</button></div>${act.length?`<div class="dchips dact">${act.map(k=>k==='lv'?[...dfLvSet(f)].filter(v=>DFL.lv[v]).map(v=>`<button type="button" class="dch on" onclick="dfClearLv('${v}')">${DFL.lv[v]} ✕</button>`).join(''):`<button type="button" class="dch on" onclick="dfClear('${k}')">${DFL[k][f[k]]} ✕</button>`).join('')}</div>`:''}${(dfLvSet(f)||new Set()).has('ign')?`<div class="dchips">${igChips(l)}</div>`:''}`}
 function dfClose(){const d=document.getElementById('dfLayer');if(d)d.remove()}
 function dfMenu(btn){dfClose();const r=btn.getBoundingClientRect(),f=dfo(),d=document.createElement('div');d.id='dfLayer';
  d.innerHTML=`<div class="dfx-bg dfx-clear"></div><div class="dfx-menu" role="menu" style="top:${Math.round(r.bottom+6)}px;left:${Math.max(8,Math.round(r.left))}px">${Object.keys(DSORT).map(k=>`<button type="button" role="menuitem" data-k="${k}" class="${f.sort===k?'on':''}"><span>${esc(dsortName(k))}</span>${f.sort===k?DF_ICO.c:''}</button>`).join('')}</div>`;
@@ -91,15 +92,16 @@ let dfDr=null;
 function dfSheet(){dfClose();const f=dfo();dfDr={};DFK.forEach(k=>dfDr[k]=f[k]||'all');const d=document.createElement('div');d.id='dfLayer';
  d.innerHTML=`<div class="dfx-bg"></div><div class="dfx-sheet" role="dialog" aria-label="Filtreler"><div class="dfx-grip"></div><div class="dfx-hd"><b>${DF_ICO.f} Filtreler</b><button type="button" class="dfx-clr" onclick="dfdClear()">↺ Tümünü temizle</button></div><div class="dfx-body">${DFK.map(k=>`<div class="dfx-sec">${DFT[k]}</div><div class="dfx-chips">${(k==='lv'?[['all','Tümü']]:[]).concat(Object.entries(DFL[k])).map(([v,lab])=>`<button type="button" class="dch" data-k="${k}" data-v="${v}" onclick="dfdSet('${k}','${v}')">${lab}</button>`).join('')}</div>`).join('')}</div><div class="dfx-ft"><button type="button" class="dfx-b" onclick="dfClose()">İptal et</button><button type="button" class="dfx-b pri" onclick="dfdApply()">Uygula</button></div></div>`;
  document.body.appendChild(d);d.querySelector('.dfx-bg').onclick=dfClose;dfdMark()}
-function dfdMark(){document.querySelectorAll('#dfLayer .dfx-chips .dch').forEach(b=>b.classList.toggle('on',dfDr[b.dataset.k]===b.dataset.v))}
-function dfdSet(k,v){dfDr[k]=dfDr[k]===v&&k!=='lv'?'all':v;dfdMark()}
+function dfdMark(){document.querySelectorAll('#dfLayer .dfx-chips .dch').forEach(b=>{const k=b.dataset.k,v=b.dataset.v;b.classList.toggle('on',k==='lv'&&v!=='all'?new Set(String(dfDr.lv||'all').split(',')).has(v):dfDr[k]===v)})}
+function dfdSet(k,v){if(k==='lv'){if(v==='all')dfDr.lv='all';else{const S=new Set(String(dfDr.lv||'all').split(',').filter(x=>x&&x!=='all'));S.has(v)?S.delete(v):S.add(v);dfDr.lv=S.size?[...S].join(','):'all'}}else dfDr[k]=dfDr[k]===v?'all':v;dfdMark()}
 function dfdClear(){DFK.forEach(k=>dfDr[k]='all');dfdMark()}
 function dfdApply(){const f=dfo();DFK.forEach(k=>f[k]=dfDr[k]);save();dfClose();draw()}
+function dfClearLv(v){const f=dfo(),S=dfLvSet(f)||new Set();S.delete(v);f.lv=S.size?[...S].join(','):'all';save();draw()}
 function dfClear(k){const f=dfo();f[k]='all';save();draw()}
-function dictList(keep){try{senseSyncLazy();lxPicShare()}catch(e){}const l=lang(),f=dfo(),q=norm(dq.trim());let all=f.chk==='notr'&&f.lv!=='ign'?memo('trg'+l,()=>trGaps(l)):f.lv==='ign'?memo('dign'+l,()=>Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s==3&&!w.of)):((document.querySelector('#dlist').parentNode._all)||dictAll(l));
+function dictList(keep){try{senseSyncLazy();lxPicShare()}catch(e){}const l=lang(),f=dfo(),q=norm(dq.trim());const LS=dfLvSet(f),wi=!!(LS&&LS.has('ign')),oi=wi&&LS.size===1,igAll=()=>memo('dign'+l,()=>Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s==3&&!w.of));let all=f.chk==='notr'&&!oi?memo('trg'+l,()=>trGaps(l)):oi?igAll():((document.querySelector('#dlist').parentNode._all)||dictAll(l));if(wi&&!oi)all=all.concat(igAll());
  const host=document.querySelector('#dlist').parentNode,lvOf=w0=>{const w=lvW(w0);return w.s==2?'k':String(Math.min(4,w.lv||1))};
  let res=all.filter(([k,w])=>dictMatch(w,f));
- if(f.lv!=='ign'&&f.chk!=='notr'){const one=f.sv==='one';res=res.filter(([k,w])=>one?!w.sn:!(w.spl>1&&!w.sn&&!w.of&&conf().senseCards))}
+ if(!oi&&f.chk!=='notr'){const one=f.sv==='one';res=res.filter(([k,w])=>one?!w.sn:!(w.spl>1&&!w.sn&&!w.of&&conf().senseCards))}
  if(q){const pre=[],inW=[],inM=[];for(const e of res){const ww=norm(e[1].w);if(ww===q||ww.startsWith(q))pre.push(e);else if(ww.includes(q))inW.push(e);else if(norm((e[1].tr||'')+' '+(e[1].en||'')).includes(q))inM.push(e)}res=[...pre.sort((a,b)=>a[1].w.length-b[1].w.length||a[1].w.localeCompare(b[1].w)),...inW,...inM]}
  else if(f.chk==='upd')res.sort((a,b)=>updAt(b[1])-updAt(a[1]));
  else if(f.sort==='new')res.sort((a,b)=>wAt(b[1])-wAt(a[1]));
@@ -213,7 +215,7 @@ function dictRefreshRows(){const host=dhost();let gone=0;document.querySelectorA
 
 function dLvOf(w0){const w=lvW(w0);return w.s==2?'k':String(Math.min(4,w.lv||1))}
 const altMiss=w=>!!w&&w.s==1&&!w.of&&!w.sn&&!w.altk&&senseList(w.tr).length>=2;
-function dictMatch(w,f){f=f||dfo();if(f.kind==='word'||f.kind==='phrase'){if((f.kind==='phrase')!==/\s/.test(String(w.w||'').trim()))return false}if(f.lv==='ign')return w.s==3&&(!f.ig||f.ig==='all'||igKind(w)===f.ig)&&(f.src==='all'||(f.src==='anki'?!!w.note:/lingq/.test(w.src||'')||w.deck==='LingQ'));return w.s!=3&&(f.lv==='all'||dLvOf(w)===f.lv)&&(f.img==='all'||(f.img==='img'?picGood(w)&&!needsPic(w):needsPic(w)))&&(f.src==='all'||(f.src==='anki'?!!w.note:(w.src==='lingq'||w.deck==='LingQ')))&&(f.chk!=='mis'||sentMiss(w))&&(f.chk!=='upd'||updAt(w)>0)&&(f.chk!=='weak'||weakSense(w))&&(f.chk!=='sus'||!!w.susp)&&(f.chk!=='notr'||missingTr(w))&&(f.chk!=='noalt'||altMiss(w))}
+function dictMatch(w,f){f=f||dfo();if(f.kind==='word'||f.kind==='phrase'){if((f.kind==='phrase')!==/\s/.test(String(w.w||'').trim()))return false}const LS=dfLvSet(f),wi=!!(LS&&LS.has('ign'));if(w.s==3)return wi&&(!f.ig||f.ig==='all'||igKind(w)===f.ig)&&(f.src==='all'||(f.src==='anki'?!!w.note:/lingq/.test(w.src||'')||w.deck==='LingQ'));if(wi&&LS.size===1)return false;return (!LS||LS.has(dLvOf(w)))&&(f.img==='all'||(f.img==='img'?picGood(w)&&!needsPic(w):needsPic(w)))&&(f.src==='all'||(f.src==='anki'?!!w.note:(w.src==='lingq'||w.deck==='LingQ')))&&(f.chk!=='mis'||sentMiss(w))&&(f.chk!=='upd'||updAt(w)>0)&&(f.chk!=='weak'||weakSense(w))&&(f.chk!=='sus'||!!w.susp)&&(f.chk!=='notr'||missingTr(w))&&(f.chk!=='noalt'||altMiss(w))}
 
 // Yok sayılanları türüne göre ayıkla
 const IG_REAL=new Set("alderman badger bale bloodshed bowler cant catheterization chary citations colt crowning defectors dolly elan err felling glazier grove hammy hurly lancet lancing laugher nonfictional parsec planer plait pong possum privet proctor puss regent relitigating reprints rial rover shoo spinel timewise toed tory tuff yuck yum nighter dotterel kea daemon finders insta mod prof ping slowmo writership superthin semiserious unboil undersleep nilly hench bossa doobly gooning".split(' '));

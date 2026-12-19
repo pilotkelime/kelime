@@ -831,3 +831,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v599
 - Performans: Gemini kutu listesi önbellekli (lxSlotLite memo) ve ağır kart yalnız dışa aktarılan kutular için kurulur (lxSlotBuild); lxOrd önem puanı WeakMap önbelleği.
+
+## v600
+- Sözlük filtresi: Seviye çoklu seçim (f.lv = "1,2,k,ign"; dfLvSet, dfdSet toggle, dfClearLv). tests/dict-lv-multi.cjs
