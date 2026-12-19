@@ -80,24 +80,8 @@ function lxDataBack(fallback='settings'){if(typeof lxRouteDepth==='number'&&lxRo
 function backupScreen(){return`<div class="lx-bak lx-data">
   <div class="phead"><button type="button" onclick="lxDataBack()" aria-label="Geri">${lxIcon('back')}</button><b>Veri Merkezi</b></div>
   ${typeof syncBox==='function'?syncBox():''}
+  <button type="button" class="box lx-rep-entry" onclick="go('repair')"><span class="lx-crow-ico">🛠</span><span class="lx-crow-tx"><b>Kart onarımı</b><small>Claude ile metin, Gemini ile resim · hata bayrakları</small></span><span aria-hidden="true">›</span></button>
   <h4 class="lx-sgroup">Dosya işlemleri</h4>
-  <section class="box lx-bak-card" aria-label="Kart onarımı" style="min-width:0;overflow-wrap:anywhere">
-    <b>Kart onarımı</b>
-    <button type="button" class="lx-btn" style="min-height:52px;font-weight:800" onclick="lxGeminiSheet()">🖼 Resimsiz kartlar → Gemini (.apkg indir)</button>
-    <small>Gemini’nin verdiği JSON dosyasını seç. Önce sonucu göreceksin. Onaylamadan hiçbir kart değişmez.</small>
-    <button type="button" class="lx-btn lx-btn-primary" style="width:100%;min-height:48px" onclick="this.nextElementSibling.click()">Kart onarım dosyasını seç</button>
-    <input hidden type="file" multiple accept=".json,.txt,application/json,text/plain" onchange="if(this.files.length)lxImportRepair([...this.files]);this.value=''" oncancel="lxRepairNotice('Dosya seçilmedi. Kartlar değişmedi.')">
-    <div id="lxRepairStatus" role="status" aria-live="polite" style="white-space:pre-line;line-height:1.45"></div>
-    <div id="lxRepairLast" style="padding:12px;border:1px solid var(--line);border-radius:14px;white-space:pre-line;line-height:1.45;font-size:14px">Son kayıt kontrol ediliyor…</div>
-    <button type="button" class="lx-btn lx-btn-secondary" style="min-height:48px" onclick="lxImportRepair(lxLinkedRepair)">Bağlı kartları düzelt</button>
-    <button type="button" class="lx-btn lx-btn-secondary" style="min-height:44px" onclick="lxImportRepair(null)">Son kart onarımını geri al</button>
-    ${(setTimeout(lxRepairHistory,0),'')}
-  </section>
-  <section class="box lx-bak-card" aria-label="Kart inceleme dosyası">
-    <button type="button" class="lx-btn lx-btn-primary" style="min-height:48px;width:100%" onclick="lxReviewDownload(this)">${lxIcon('cards')}<span>Kart dosyası hazırla</span></button>
-    <small>Tüm diller tek dosyada. Görseller, dersler ve tekrar geçmişi dışarıda kalır. Bu dosya yalnızca kart incelemesi içindir.</small>
-    <div id="lxReviewStatus" role="status" aria-live="polite" style="overflow-wrap:anywhere"></div>
-  </section>
   <div class="lx-data-grid">
     ${lxDataTile('lx-data-in','download','İçe aktar','Anki, LingQ, ders dosyaları')}
     ${lxDataTile('lx-data-out','external','Dışa aktar','Anki, Quizlet, kelime listesi')}

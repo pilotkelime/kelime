@@ -9,9 +9,9 @@ const r=await p.evaluate(async()=>{
  D.words={'de:arbeiten':{w:'arbeiten',l:'de',s:1,lv:1,tr:'işe yaramak, çalışır durumda olmak',ex:'Wir müssen heute lange arbeiten.',aiSenses:[{ex:'Wir müssen heute lange arbeiten.'}],hint:'x',deck:'D',addAt:now},
   'de:neu':{w:'neu',l:'de',s:1,lv:1,deck:'D',addAt:now}};
  save();go('dict');await new Promise(r=>setTimeout(r,500));
- const out={};out.hub=!!document.querySelector('#lxHub');
- document.querySelector('#lxHub').open=true;await new Promise(r=>setTimeout(r,300));
- out.list=[...document.querySelectorAll('#lxHub ul li')].map(li=>li.textContent.trim().replace(/\s+/g,' '));
+ const out={};out.hub=!!document.querySelector('.lx-rep-entry');// v622: sözlükte giriş satırı, ekran go('repair')
+ go('repair');await new Promise(r=>setTimeout(r,300));document.querySelectorAll('.lx-rep details').forEach(d=>d.open=true);
+ out.list=[...document.querySelectorAll('.lx-rep-q li')].map(li=>li.textContent.trim().replace(/\s+/g,' '));
  const step=async()=>{window.__clip='';document.getElementById('bjson').value='';await lxNextBatch('de');await new Promise(r=>setTimeout(r,200));return {clip:(window.__clip||document.getElementById('bjson').value).slice(0,90),msg:document.getElementById('bmsg').textContent.slice(0,60)}};
  out.first=await step();
  D.words['de:neu'].noprep=1;DV++;
