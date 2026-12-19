@@ -317,12 +317,16 @@ function revSenseOpen(){const w=D.words[rv.k],p=w&&D.words[w.of];if(!p)return;ca
 function cardLang(w){const k=Object.keys(D.words).find(k=>D.words[k]===w)||'';return k.slice(0,2)==='de'?'de':k.slice(0,2)==='ru'?'ru':'en'}
 let lxQTok=0;
 // v620: otomatik okuma sırası. Emoji/bayrak okunmaz; telefonda o dilin sesi yoksa atlanır; hata olursa bir kez yeniden denenir, olmazsa uyarı vermeden geçilir.
-function lxSpeakable(t){return String(t||'').replace(/[\u{1F1E6}-\u{1F1FF}]/gu,'').replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu,'').replace(/\s+/g,' ').trim()}
+// eski, telefonda çalışan temizleme kuralı (replay ile aynı): yalnız harf, rakam ve noktalama okunur
+function lxSpeakable(t){return String(t||'').replace(/[^\p{L}\p{N}\p{M}\s'’,.!?;:-]/gu,' ').replace(/\s+/g,' ').trim()}
 function lxHasVoice(lg){try{const vs=speechSynthesis.getVoices();if(!vs||!vs.length)return true;const b=String(lg||'').slice(0,2).toLowerCase();return vs.some(v=>String(v.lang||'').toLowerCase().replace('_','-').startsWith(b))}catch(e){return true}}
+let lxTtsWarned=0;
 function lxSpeakWait(t,lang,rate,my){return new Promise(r=>{let n=0,st=false,done=false,err=null;const fin=()=>{if(done)return;done=true;clearInterval(iv);r(err)};
- speak(t,lang,rate,x=>{if(x&&x.err&&!x.retry){err=x.err;fin()}});
+ speak(t,lang,rate,x=>{if(x&&x.retry)window._ttsV=x.voice;if(x&&x.err&&!x.retry){err=x.err;try{const L=JSON.parse(localStorage.getItem('kelime-ttslog')||'[]');L.unshift({at:Date.now(),err:x.err,lang,voice:window._ttsV||'',n:t.length});localStorage.setItem('kelime-ttslog',JSON.stringify(L.slice(0,20)))}catch(e){}if(!lxTtsWarned++)toast('🔇 Otomatik ses çalınamadı ('+x.err+' · '+lang+(window._ttsV?' · '+window._ttsV:'')+')');fin()}});
  const iv=setInterval(()=>{const sp=speechSynthesis.speaking||speechSynthesis.pending;if(sp)st=true;n++;if(my!==lxQTok||(st&&!sp)||n>160)fin()},150)})}
-async function lxRunQ(items){const my=++lxQTok;try{appAudio.pause();speechSynthesis.cancel()}catch(e){}await new Promise(r=>setTimeout(r,250));
+async function lxRunQ(items){const my=++lxQTok;try{appAudio.pause()}catch(e){}
+ // Android Chrome: cancel() hemen ardından speak() gelince okuma yutulabiliyor — yalnız gerekiyorsa durdur ve yeterince bekle
+ try{if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();await new Promise(r=>setTimeout(r,400))}}catch(e){}if(my!==lxQTok)return;
  for(const it of items){if(my!==lxQTok)return;
   if(it.src){appAudio.src=it.src;await new Promise(r=>{appAudio.onended=r;appAudio.onerror=r;appAudio.play().catch(r)})}
   else if(it.t){const t=lxSpeakable(it.t);if(!t||!lxHasVoice(it.lang))continue;const e=await lxSpeakWait(t,it.lang,it.rate,my);if(e&&my===lxQTok){await new Promise(r=>setTimeout(r,400));await lxSpeakWait(t,it.lang,it.rate,my)}}}}

@@ -8,7 +8,7 @@ try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthe
 // Android Chrome: cancel() hemen ardından speak() gelirse yeni okuma yutulabiliyor; bu yüzden kısa bekleme var.
 function speak(t,l,rate,cb){if(!t)return;try{const ss=speechSynthesis,lg=l=='de'?'de-DE':l=='ru'?'ru-RU':l=='en'||!l?'en-US':l,go=()=>{let tried=0;const say=useV=>{const u=new SpeechSynthesisUtterance(t);u.lang=lg;u.rate=rate||1;const v=useV?pickVoice(lg):null;if(v){u.voice=v;u.lang=v.lang||lg}
   u.onstart=()=>{if(cb)cb({ok:1,voice:v&&v.name||''})};
-  u.onerror=e=>{const c=e&&e.error||'?';if(c==='interrupted'||c==='canceled')return;if(useV&&v&&!tried){tried=1;if(cb)cb({retry:1,err:c,voice:v.name});setTimeout(()=>say(false),150);return}if(cb)cb({err:c});else toast('Telefon sesi çalınamadı ('+c+')')};
+  u.onerror=e=>{const c=e&&e.error||'?';if(c==='interrupted'||c==='canceled')return;if(useV&&v&&!tried){tried=1;if(cb)cb({retry:1,err:c,voice:v.name});setTimeout(()=>say(false),150);return}if(cb)cb({err:c});else toast('Telefon sesi çalınamadı ('+c+' · '+(u.lang||lg)+(v?' · '+v.name:'')+')')};
   ss.resume();ss.speak(u)};say(true)};
  if(ss.speaking||ss.pending){ss.cancel();setTimeout(go,350)}else go()}catch(e){toast('Bu cihazda sesli okuma yok')}}
 async function getJ(u,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||8000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
