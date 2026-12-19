@@ -795,3 +795,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v587
 - AnkiDroid ⋮ menüsüne "Planı sıfırla" / "Sıfırlamayı geri al".
+
+## v588
+- lxAnkiReset: eski formatlı (w.int, sc yok) kartları da sıfırlar; tekrar çalışınca ilk geri-al kaydını korur. newOrdered: cfx kartlar kendi içinde karışır, cfx olmayanlar sona (deyim karışımı hazırlanmamış kartları öne çekmesin).

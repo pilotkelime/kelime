@@ -105,7 +105,7 @@ function lxImp(x){const l=x[0].split(':')[0],r=typeof fqRank==='function'?fqRank
 function newOrdered(cs){const pool=newPool(cs),sc=new Map(pool.map(x=>[x[0],lxImp(x)+(x[1]&&x[1].cfx?0:5e7)]));// v585: Claude ile düzeltilmiş (hazır) kartlar önce, kendi içinde önem sırasıyla
  const all=pool.slice().sort((a,b)=>sc.get(a[0])-sc.get(b[0])||(isAnkiNew(b[1])-isAnkiNew(a[1]))||((a[2].pos||0)-(b[2].pos||0))||a[0].localeCompare(b[0]));
  const mix=list=>{const S=list.filter(x=>!wPhrase(x[0],x[1])),P=list.filter(x=>wPhrase(x[0],x[1])),out=[];let i=0,j=0;while(i<S.length||j<P.length){for(let n=0;n<15&&i<S.length;n++)out.push(S[i++]);for(let n=0;n<5&&j<P.length;n++)out.push(P[j++]);if(i>=S.length&&j<P.length){while(j<P.length)out.push(P[j++])}if(j>=P.length&&i<S.length){while(i<S.length)out.push(S[i++])}}return out};
- return mix(all)}
+ const R=all.filter(x=>x[1]&&x[1].cfx),U=all.filter(x=>!(x[1]&&x[1].cfx));return mix(R).concat(mix(U))}// v588: hazır kartlar kendi içinde karışır, hazır olmayanlar sona
 let _nq=null,_wn=null;function lxWordN(){const v=window.NPV||0;if(!_wn||_wn.v!==v||_wn.d!==D)_wn={v,d:D,n:Object.keys(D.words).length};return _wn.n}
 function newQueue(deck,cs){const key=deck+'|'+dayStart()+'|'+lxWordN()+'|'+newMinLv()+'|'+(typeof fqReady==='function'?['en','de','ru'].map(l=>fqReady(l)?1:0).join(''):'');if(!_nq||_nq.key!==key)_nq={key,keys:newOrdered(cs).map(x=>x[0])};const pool=new Map(newPool(cs).map(x=>[x[0],x]));const out=[];for(const k of _nq.keys){const x=pool.get(k);if(x)out.push(x)}if(out.length<pool.size){_nq=null;return newOrdered(cs)}return out}
 function counts(deck){const now=Date.now(),c=conf(),t=today(),eod=dayStart(now)+DAY,cs=cards(deck);

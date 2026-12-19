@@ -182,16 +182,18 @@ function lxClaudePick(){const i=document.createElement('input');i.type='file';i.
 // v586: Anki planını sıfırla — çalışılmış aktif kartlar yeni kart + seviye 1; Biliyorum/askıya alınan/gömülü kartlara dokunmaz. Kart içeriği, not, resim, D.revlog korunur. Geri alınabilir (D.scUndo).
 function lxAnkiReset(){
  if(!confirm('Anki planı sıfırlansın mı?\n\n• Çalıştığın kartlar yeni kart olur, seviye 1\n• "Biliyorum" ve askıdaki kartlar aynen kalır\n• Kart metni, resim, not ve geçmiş kaydı silinmez\n• Günlük yeni kart 30 olur\n\nGeri Al ile dönebilirsin.'))return;
- const map={};let n=0;
- for(const[k,w] of Object.entries(D.words)){if(!w||w.s!=1||w.susp||w.bury)continue;const o=w.sc;if(!o||!(o.t>0||o.reps>0))continue;
-  map[k]={sc:o,lv:w.lv,due:w.due};w.sc={t:0,due:0,ivl:0,fac:0,reps:0,lapses:0,step:0,pos:o.pos||Date.now()};w.due=0;w.lv=1;n++}
- D.scUndo={at:Date.now(),map,perDay:conf().new.perDay};conf().new.perDay=30;D.day=null;_nq=null;window.NPV=(window.NPV||0)+1;DV++;save();
+ const map=(D.scUndo&&D.scUndo.map)||{};let n=0;
+ for(const[k,w] of Object.entries(D.words)){if(!w||w.s!=1||w.susp)continue;
+  const o=w.sc||(w.int>0?sc(w):null);if(!o||!(o.t>0||o.reps>0||w.int>0))continue;
+  if(!map[k])map[k]={sc:o,lv:w.lv,due:w.due,int:w.int,bury:w.bury};
+  w.sc={t:0,due:0,ivl:0,fac:0,reps:0,lapses:0,step:0,pos:o.pos||Date.now()};w.due=0;w.int=0;delete w.bury;w.lv=1;n++}
+ D.scUndo={at:Date.now(),map,perDay:(D.scUndo&&D.scUndo.perDay)||conf().new.perDay};conf().new.perDay=30;D.day=null;_nq=null;window.NPV=(window.NPV||0)+1;DV++;save();
  const st=document.getElementById('lxClaudeStatus');if(st)st.textContent='✅ '+n+' kart sıfırlandı · günlük yeni 30';toast('♻️ '+n+' kart sıfırlandı');draw()
 }
 function lxAnkiResetUndo(){
  const u=D.scUndo;if(!u||!u.map){toast('Geri alınacak sıfırlama yok');return}
  if(!confirm('Sıfırlama geri alınsın mı? Sıfırdan sonra çalıştığın kartların ilerlemesi silinir.'))return;
- let n=0;for(const[k,o] of Object.entries(u.map)){const w=D.words[k];if(!w)continue;w.sc=o.sc;w.lv=o.lv;w.due=o.due;n++}
+ let n=0;for(const[k,o] of Object.entries(u.map)){const w=D.words[k];if(!w)continue;w.sc=o.sc;w.lv=o.lv;w.due=o.due;if(o.int!==undefined)w.int=o.int;if(o.bury!==undefined)w.bury=o.bury;n++}
  conf().new.perDay=u.perDay||20;delete D.scUndo;D.day=null;_nq=null;window.NPV=(window.NPV||0)+1;DV++;save();toast('↩️ '+n+' kart geri yüklendi');draw()
 }
 function lxClaudeSection(){
