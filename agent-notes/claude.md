@@ -837,3 +837,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## v601
 - Çekimli biçim (hiring) kart sayfasında: kökte resim yoksa kendi resmi gösterilir (pairsHtml). tests/form-own-image.cjs
+
+## v602
+- Çekimli biçim sayfası: önce kendi resmi, yoksa kök resmi.

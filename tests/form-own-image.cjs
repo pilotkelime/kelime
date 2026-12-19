@@ -4,5 +4,5 @@ const r=await p.evaluate(()=>{D.words={};D.words['en:hire']={w:'hire',l:'en',s:1
  const a=pairsHtml(D.words['en:hiring'],D.words['en:hire'],D.words['en:hire'],'hiring');
  const c=pairsHtml(D.words['en:hire'],D.words['en:hire'],null,'hire');
  const d=pairsHtml({...D.words['en:hiring']},{...D.words['en:hire'],imgs:['y.jpg']},D.words['en:hire'],'hiring');
- return {own:/data-img="x.jpg"/.test(a),none:!/data-img/.test(c),base:/data-img="y.jpg"/.test(d)&&!/data-img="x.jpg"/.test(d)}});
-console.log(JSON.stringify(r),errs.join('|'));const ok=r.own&&r.none&&r.base&&!errs.length;console.log(ok?'OK form-own-image':'FAIL');await b.close();process.exit(ok?0:1)})();
+ return {own:/data-img="x.jpg"/.test(a),none:!/data-img/.test(c),base:/data-img="x.jpg"/.test(d)&&!/data-img="y.jpg"/.test(d),fb:/data-img="y.jpg"/.test(pairsHtml({...D.words['en:hiring'],img:'',imgs:[]},{...D.words['en:hire'],imgs:['y.jpg']},D.words['en:hire'],'hiring'))}});
+console.log(JSON.stringify(r),errs.join('|'));const ok=r.own&&r.none&&r.base&&r.fb&&!errs.length;console.log(ok?'OK form-own-image':'FAIL');await b.close();process.exit(ok?0:1)})();

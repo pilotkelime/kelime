@@ -258,7 +258,7 @@ function sentsOfW(w){try{if(w.note&&w.note.f){const names=(D.models[String(w.not
  let ex=String(w.ex||'');if(!ex)return[];if(ex.length>260&&!/\s\/\s/.test(ex))ex=sentenceOf(ex,w.w||'')||ex.slice(0,260);const ps=ex.split(/\s+\/\s+/).filter(Boolean),ts=String(w.extr||'').split(/\s+\/\s+/);return ps.map((x,j)=>({s:x,t:ps.length==ts.length?ts[j]:(j?'':w.extr||'')}))}
 
 // Her resmin altında kendi örnek cümlesi (Anki kartındaki gibi). Fazla resim/cümle sırayla eklenir.
-function pairsHtml(w,vb,base,word){const own=sentsOfW(w),bs=base?sentsOfW(base):[],ss=bs.length&&(base.note||!own.some(x=>x.t))?bs:own,im0=vb.imgs&&vb.imgs.length?vb.imgs:(vb.img?[vb.img]:[]),im=im0.length?im0:(w.imgs&&w.imgs.length?w.imgs:(w.img?[w.img]:[]));if(!ss.length&&!im.length)return'<div id="str" hidden></div>';
+function pairsHtml(w,vb,base,word){const own=sentsOfW(w),bs=base?sentsOfW(base):[],ss=bs.length&&(base.note||!own.some(x=>x.t))?bs:own,im0=vb.imgs&&vb.imgs.length?vb.imgs:(vb.img?[vb.img]:[]),imw=w.imgs&&w.imgs.length?w.imgs:(w.img?[w.img]:[]),im=base&&imw.length?imw:(im0.length?im0:imw);if(!ss.length&&!im.length)return'<div id="str" hidden></div>';
  const bw=ss===bs&&base?base.w:word,cap=(x,i,num)=>`<div class="psent" onclick="const t=this.querySelector('.str');if(t)t.hidden=!t.hidden">${num?`<b class="lqn mt${i%5}">${i+1}.</b> `:''}${bold(x.s,bw)}${x.t?`<div class="str" hidden>${trBold(x.h?x.t:esc(x.t),vb.tr||w.tr,i,ss.length)}</div>`:''}</div>`;
  const tile=(src,i)=>`<div class="pimg">${im.length>1?`<span class="pnum mc${i%5}">${i+1}.</span>`:''}<img class="pic" data-img="${esc(src)}" alt=""></div>`;
  // Anki kartındaki kural: resim sayısı = cümle sayısı ise her cümle kendi resminin altında; değilse resimler ızgarada, cümleler altta sırayla
