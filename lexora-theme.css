@@ -3666,3 +3666,8 @@ body.vlmode .vctl.vlctl .vlctl-left .vl-mini-btn{width:48px;height:48px;min-widt
 /* v634: ders ve diğer ekranlardaki ilerleme rozetinde sayı yok (sayı ana sayfada); yalnız halka ilerlemesi ve para simgesi */
 .vcoin.vring .vr-in b,.vcoin.vring b#vcoin{display:none!important}
 .vcoin.vring .vr-in i{font-size:22px!important}
+/* v635: okunan cümlenin tamamını renklendirme isteğe bağlı (Okuma > Kelime takibi > "Okunan cümlenin hepsini renkli göster"), varsayılan kapalı */
+body:not(.lx-senthl) .vpage .vps.on,body:not(.lx-senthl) #vpage .vps.on{background:transparent!important;box-shadow:none!important;color:inherit!important}
+body:not(.lx-senthl) #vpage .vps.on .vt,body:not(.lx-senthl) #vls .vs.on .vt{color:inherit!important}
+body:not(.lx-senthl) #vls .vs.on{background:transparent!important;border-left-color:transparent!important}
+body.lx-senthl #vls .vs.on .vt,body.lx-senthl #vpage .vps.on .vt{background:color-mix(in srgb,var(--ac,#0d7e80) 13%,transparent)!important;color:color-mix(in srgb,var(--ac,#0d7e80) 75%,var(--tx,#10243d))!important;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
