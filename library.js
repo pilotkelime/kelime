@@ -464,7 +464,254 @@ function vlOverlayWake(){const box=document.getElementById('vlbox');if(!box)retu
 // YouTube videos can contain a short intro/outro that is absent from the
 // imported transcript. Keep the original card data untouched and map cue
 // times only for the current player session.
-function vlCueTime(q,k='a'){return Number(q?(q['_vl'+k.toUpperCase()]??q[k]??0):0)}
+// TED J6--CMhcCfQ, English caption boundaries from https://eng.lish.video/watch/TED/ca/J6--CMhcCfQ
+// Three-token fingerprint, start ms, duration ms, token count. No transcript stored.
+const kraneAnchors=[
+[4086005499,15260,2000,6],
+[295928853,17260,2000,9],
+[3986218395,21260,3000,12],
+[1599633377,28260,2000,6],
+[1939164965,30260,2000,7],
+[36421113,32260,3000,11],
+[160774468,35260,2000,5],
+[1651929478,37260,2000,9],
+[4018837407,39260,2000,11],
+[2151927500,41260,2000,5],
+[1432026807,43260,2000,5],
+[3635179805,45260,2000,10],
+[602874704,47260,2000,7],
+[4189374361,49260,3000,9],
+[1514922430,52260,2000,6],
+[1796446154,54260,3000,7],
+[3097068851,57260,3000,10],
+[266348419,60260,2000,2],
+[1354316446,62260,2000,4],
+[3801413607,64260,2000,4],
+[4036577415,66260,2000,4],
+[3701092770,68260,2000,5],
+[4023985946,70260,3000,14],
+[232408408,73260,2000,7],
+[4051413747,75260,3000,11],
+[349993606,78260,2000,5],
+[1167323633,80260,2000,8],
+[2443265176,82260,3000,7],
+[383608138,85260,2000,6],
+[1167323633,87260,2000,6],
+[3807296239,89260,2000,4],
+[3715500265,93260,2000,4],
+[2967037544,95260,2000,10],
+[2250913037,97260,3000,8],
+[3700861010,100260,2000,7],
+[1243398042,102260,3000,9],
+[3390215691,105260,2000,6],
+[1621814600,107260,2000,7],
+[852505569,109260,3000,11],
+[2685857632,112260,2000,6],
+[1331355517,114260,3000,11],
+[719352294,117260,2000,6],
+[2158321783,119260,3000,7],
+[3741932870,122260,2000,8],
+[1011021690,124260,2000,6],
+[477180032,126260,2000,9],
+[776003163,128260,2000,11],
+[3689512454,130260,3000,8],
+[3443400928,133260,2000,10],
+[3020368291,135260,3000,10],
+[1650949629,138260,2000,8],
+[733294840,140260,2000,8],
+[1919890919,142260,2000,4],
+[3185901801,144260,2000,6],
+[1970265128,146260,2000,8],
+[1205042355,148260,2000,7],
+[3875610751,150260,3000,11],
+[786567535,154260,2000,7],
+[2114211347,156260,3000,12],
+[536063797,159260,2000,8],
+[3308332800,161260,2000,3],
+[3646150799,163260,2000,7],
+[4159528689,165260,2000,5],
+[4223426850,167260,3000,7],
+[3072663441,170260,3000,10],
+[3563898146,173260,3000,10],
+[2941200791,176260,2000,7],
+[2216286436,178260,2000,5],
+[2021941740,180260,3000,11],
+[1741609764,183260,3000,8],
+[1223617059,186260,3000,10],
+[3793015613,189260,2000,7],
+[3000150943,191260,2000,6],
+[669538484,193260,2000,5],
+[4291218525,195260,3000,14],
+[2076852177,198260,4000,4],
+[1520491984,202260,3000,9],
+[1520491984,205260,2000,5],
+[2117963838,207260,2000,4],
+[435321754,209260,2000,6],
+[4115725902,211260,3000,7],
+[313302812,214260,2000,6],
+[539281937,216260,3000,11],
+[3466834904,219260,2000,5],
+[2349288649,221260,2000,8],
+[2752589634,223260,3000,11],
+[3923237089,226260,3000,9],
+[1208022049,229260,2000,11],
+[1208022049,231260,3000,11],
+[2728989470,234260,4000,10],
+[3208021464,238260,2000,8],
+[3445179841,240260,3000,11],
+[2835962780,243260,3000,11],
+[2493892948,246260,2000,5],
+[1032619831,248260,2000,7],
+[4253397548,250260,4000,11],
+[3705634303,254260,2000,9],
+[2005541781,256260,3000,6],
+[1609864143,259260,2000,6],
+[2714695003,261260,2000,8],
+[3635838873,263260,3000,11],
+[1716414157,266260,2000,6],
+[600049582,268260,3000,5],
+[2537024814,271260,3000,7],
+[4224943138,274260,2000,4],
+[3733610073,276260,2000,8],
+[2731006149,278260,3000,9],
+[1868913140,281260,2000,4],
+[2030838255,283260,3000,4],
+[2550788030,286260,2000,5],
+[2697789048,288260,2000,5],
+[3308109844,290260,2000,7],
+[299632136,292260,2000,11],
+[384216438,294260,2000,3],
+[1012269753,296260,2000,4],
+[1039214010,298260,2000,7],
+[971034133,300260,2000,4],
+[2254154882,302260,3000,8],
+[4270187956,305260,3000,3],
+[1330266278,308260,2000,5],
+[330460127,310260,2000,7],
+[3040697360,312260,2000,3],
+[855087268,314260,2000,5],
+[1868913140,316260,3000,6],
+[3789424412,319260,2000,5],
+[4093187075,321260,3000,11],
+[3794528249,324260,2000,4],
+[2795358165,326260,2000,5],
+[137558723,328260,2000,9],
+[3313710529,330260,2000,4],
+[919416263,332260,2000,11],
+[2521606502,334260,2000,6],
+[2182534529,336260,2000,5],
+[1627026936,338260,2000,6],
+[2162622975,340260,2000,2],
+[3709530129,342260,2000,6],
+[4095764785,344260,2000,3],
+[2915081218,346260,3000,8],
+[1021011651,349260,2000,5],
+[3262650660,351260,2000,5],
+[1961276674,353260,2000,4],
+[2601027502,355260,2000,7],
+[2124092399,357260,3000,9],
+[3276453970,360260,2000,9],
+[3317857946,362260,2000,5],
+[1630232221,364260,3000,7],
+[41248796,367260,2000,1],
+[502236867,369260,2000,6],
+[2234116398,371260,2000,5],
+[2650126469,373260,2000,8],
+[1175992744,375260,2000,4],
+[2059984623,377260,2000,9],
+[677900740,379260,3000,6],
+[1420688740,382260,4000,9],
+[3805242224,386260,3000,6],
+[2663065750,389260,3000,8],
+[565266467,392260,3000,3],
+[1813187216,395260,3000,6],
+[1572892227,398260,2000,6],
+[3745608393,400260,2000,6],
+[565197291,402260,3000,5],
+[3787856199,405260,3000,7],
+[3064545582,408260,2000,3],
+[3800596157,410260,2000,3],
+[2315408135,412260,2000,2],
+[477180032,414260,2000,9],
+[1909977292,416260,2000,8],
+[1463282523,418260,2000,6],
+[722993420,420260,2000,7],
+[489807069,422260,3000,11],
+[2445714158,425260,2000,5],
+[1914559558,427260,4000,7],
+[2089693965,431260,3000,5],
+[4021216469,434260,2000,6],
+[1554607103,436260,3000,6],
+[2512139102,439260,2000,5],
+[3834531507,441260,2000,4],
+[2981924747,443260,3000,7],
+[441089437,446260,2000,11],
+[2841599543,448260,2000,5],
+[4082090008,450260,2000,4],
+[3353705600,452260,3000,5],
+[3441368876,455260,3000,11],
+[4072799105,458260,2000,2],
+[669031838,460260,2000,4],
+[1890712280,462260,2000,4],
+[491182635,464260,2000,7],
+[3481332754,466260,2000,4],
+[4201335680,468260,2000,4],
+[3517847683,470260,3000,9],
+[3422422494,473260,2000,4],
+[4227413973,475260,3000,4],
+[3596867580,479260,2000,4]
+];
+function kraneTokens(t){return t.toLowerCase().replace(/[’']/g,'').match(/[a-z0-9]+/g)||[]}
+function kraneKey(words,i){
+ let h=2166136261;
+ for(const ch of words.slice(i,i+3).join(' '))h=Math.imul(h^ch.charCodeAt(0),16777619);
+ return h>>>0;
+}
+const kraneTimes=new WeakMap();
+function kraneAlign(x){
+ const cues=x.cues||[];
+ for(const q of cues)kraneTimes.delete(q);
+ if(vlMediaChoices.get(x)==='audio'||!cues.length)return;
+ const words=[],offsets=[];
+ for(const q of cues){offsets.push(words.length);words.push(...kraneTokens(q.t||''))}
+ if(words.length<1000||words.length>1700)return;
+ const positions=new Map();
+ for(let i=0;i<words.length;i++){
+   const key=kraneKey(words,i);
+   if(!positions.has(key))positions.set(key,[]);
+   positions.get(key).push(i);
+ }
+ const points=[];
+ let expected=0;
+ for(const [key,start,duration,count] of kraneAnchors){
+   const target=expected*words.length/1317;
+   expected+=count;
+   const candidates=(positions.get(key)||[]).filter(i=>Math.abs(i-target)<45&&i>(points.at(-1)?.i??-1));
+   if(candidates.length>1){
+     const prev=points.at(-1);
+     const predicted=prev?prev.i+prev.count:target;
+     candidates.sort((a,b)=>Math.abs(a-predicted)-Math.abs(b-predicted));
+     if(Math.abs(candidates[0]-predicted)>1)continue;
+   }
+   if(!candidates.length)continue;
+   points.push({i:candidates[0],start,duration,count});
+ }
+ if(points.length<150||points[0].i>12||words.length-points.at(-1).i>20)return;
+ function time(i,end){
+   let j=points.findLastIndex(p=>end?p.i<i:p.i<=i);
+   if(j<0)return points[0].start/1000;
+   const p=points[j],next=points[j+1],span=(next?.i??words.length)-p.i;
+   const stop=next&&span>p.count+1?next.start:Math.min(next?.start??Infinity,p.start+p.duration);
+   return (p.start+(stop-p.start)*(i-p.i)/span)/1000;
+ }
+ const times=offsets.map((i,j)=>({
+   a:time(i,false),b:time(offsets[j+1]??words.length,true),
+   starts:Array.from({length:(offsets[j+1]??words.length)-i},(_,n)=>time(i+n,false))
+ }));
+ if(times.some(q=>q.b<q.a))return;
+ cues.forEach((q,j)=>kraneTimes.set(q,times[j]));
+}
+function vlCueTime(q,k='a'){if(kraneTimes.has(q))return kraneTimes.get(q)[k];return Number(q?(q['_vl'+k.toUpperCase()]??q[k]??0):0)}
 function vlSyncVideoTimeline(x,dur){
  if(!x||!Number.isFinite(dur)||dur<=0||!(x.cues||[]).length)return;
  const cs=x.cues,first=vlCueTime(cs[0]),last=vlCueTime(cs[cs.length-1],'b')||vlCueTime(cs[cs.length-1]);
@@ -474,7 +721,9 @@ function vlSyncVideoTimeline(x,dur){
  cs.forEach(q=>{Object.defineProperty(q,'_vlA',{value:+(first+(vlCueTime(q)-first)*scale).toFixed(3),writable:true,configurable:true});Object.defineProperty(q,'_vlB',{value:+(first+(vlCueTime(q,'b')-first)*scale).toFixed(3),writable:true,configurable:true})});
 }
 function vlWords(t,l){let i=0;const full=String(t||''),pp=full.split(/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*)/u);return full.replace(/[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*/gu,w=>{const k=i++;return`<span data-vw="${k}">${tokHtml(w,l,{parts:pp,pi:2*k+1})}</span>`})}
-function vlWordAt(q,t,end){if(!q)return-1;const words=q.t.match(/[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*/gu)||[];if(!words.length)return-1;const times=q.words||q.tokens;if(Array.isArray(times)){const z=times.findIndex(w=>t>=(w.a??w.start??0)&&t<=(w.z??w.end??-1));if(z>=0)return z}const span=Math.max(.3,end-q.a),progress=Math.max(0,Math.min(.999,(t-q.a)/span)),parts=q.t.split(/\s+/);const weights=words.map((w,i)=>w.length+(/[,.!?;:]$/.test(parts[i]||'') ? .55 : 0));const total=weights.reduce((a,b)=>a+b,0);let acc=0;for(let i=0;i<weights.length;i++){acc+=weights[i];if(progress<acc/total)return i}return words.length-1}
+function vlWordAt(q,t,end){if(kraneTimes.has(q)){const {a,b,starts}=kraneTimes.get(q);if(t<a||t>=b)return -1;
+ if(starts.length===(q.t.match(/[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*/gu)||[]).length)return starts.findLastIndex(at=>at<=t);
+ q={t:q.t,a};end=b;}if(!q)return-1;const words=q.t.match(/[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*/gu)||[];if(!words.length)return-1;const times=q.words||q.tokens;if(Array.isArray(times)){const z=times.findIndex(w=>t>=(w.a??w.start??0)&&t<=(w.z??w.end??-1));if(z>=0)return z}const span=Math.max(.3,end-q.a),progress=Math.max(0,Math.min(.999,(t-q.a)/span)),parts=q.t.split(/\s+/);const weights=words.map((w,i)=>w.length+(/[,.!?;:]$/.test(parts[i]||'') ? .55 : 0));const total=weights.reduce((a,b)=>a+b,0);let acc=0;for(let i=0;i<weights.length;i++){acc+=weights[i];if(progress<acc/total)return i}return words.length-1}
 function vlSyncWord(k,t,cs){const q=cs[k],p=readerPrefs(),all='.vl-word-current,.vl-word-past,.vl-word-next';document.querySelectorAll(all).forEach(e=>e.classList.remove('vl-word-current','vl-word-past','vl-word-next'));if(!q||!p.wordFollow||p.wordStyle==='flow'||p.wordStyle==='sentence'||p.wordStyle==='off')return;const end=Number(q.z??vlCueTime(q,'b')??vlCueTime(cs[k+1])??(vlCueTime(q)+Math.max(1,(q.t.match(/\S+/g)||[]).length*.38))),i=vlWordAt(q,t,end);if(i<0)return;document.querySelectorAll(`#vcc [data-vw],#vsent .vt [data-vw],#vls .vs[data-i="${k}"] .vt [data-vw],#vpage .vps[data-i="${k}"] [data-vw]`).forEach(e=>e.classList.add(+e.dataset.vw<i?'vl-word-past':+e.dataset.vw===i?'vl-word-current':'vl-word-next'))}
 const mmss=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const VCC={off:'Altyazı kapalı',en:'EN',tr:'TR',both:'EN+TR'};
@@ -508,7 +757,7 @@ function vlBodyBind(x,mode){
  else if(mode==='page'){$('#vpage').onclick=e=>{const s=e.target.closest('.w'),row=e.target.closest('.vps');if(!row)return;const q=x.cues[+row.dataset.i];if(s){vlTapIdx=+row.dataset.i;vlCardPause();cardAt(s,row,q.t,x.l);return}vlSeek(+row.dataset.i)};const sc=$('#vlpagescroll');if(sc){sc.addEventListener('touchstart',vlTouch,{passive:true});sc.addEventListener('wheel',vlTouch,{passive:true});sc.addEventListener('touchmove',vlUserScroll,{passive:true})}vlPageShow(Math.max(0,vlIdx))}
  else{$('#vsent').onclick=e=>{if(e.target.closest('.vl-sentence-head,button,.vsw'))return;const s=e.target.closest('.w');const q=x.cues[Math.max(0,vlIdx)];if(s&&q){vlCardPause();cardAt(s,$('#vsent .vt'),q.t,x.l);return}const tr=$('#vsent .str');if(tr)tr.hidden=!tr.hidden};vlSentShow(Math.max(0,vlIdx))}
 }
-function vlessonScreen(v){vlFree=0;vlTapIdx=-1;document.body.classList.toggle('vmini',!!D.vmini);document.body.classList.toggle('vl-controls-collapsed',vlCol());document.body.classList.toggle('vl-ctl-exp',vlExpd()&&!vlCol());vlPg=-1;const x=D.texts[cur];if(!x){go('lib');return}try{if(lxFixSplitWords(x))save()}catch(e){}try{window.lxAutoAlign&&lxAutoAlign(x)}catch(e){}const c=courseOf(x.c),i=cur,mode=D.vlMode||'scroll',cc=D.vcc||'en',carry=vlCarry&&vlCarry.lessonId===(x.id||String(cur))?vlCarry:null;if(carry)vlCarry=null;
+function vlessonScreen(v){vlFree=0;vlTapIdx=-1;document.body.classList.toggle('vmini',!!D.vmini);document.body.classList.toggle('vl-controls-collapsed',vlCol());document.body.classList.toggle('vl-ctl-exp',vlExpd()&&!vlCol());vlPg=-1;const x=D.texts[cur];if(!x){go('lib');return}try{if(lxFixSplitWords(x))save()}catch(e){}try{window.lxAutoAlign&&lxAutoAlign(x)}catch(e){}if(vlVideoId(x)==='J6--CMhcCfQ')kraneAlign(x);const c=courseOf(x.c),i=cur,mode=D.vlMode||'scroll',cc=D.vcc||'en',carry=vlCarry&&vlCarry.lessonId===(x.id||String(cur))?vlCarry:null;if(carry)vlCarry=null;
  const ncue=(x.cues||[]).length||1,cn=coins(dkey(),x.l);
  v.innerHTML=`<div class="vlhead lq5"><div class="vtop"><button class="vx" onclick="lessonBack()" title="Geri" aria-label="Geri">${lessonBackIcon()}</button><div class="vprog"><i id="vprog" style="width:${Math.max(0,100*Math.max(1,vlIdx+1)/ncue)}%"></i><span id="vprog-count">${Math.max(1,Math.min(ncue,vlIdx+1))}/${ncue}</span></div><button type="button" class="vx vcourse" onclick="lessonJump()" title="Kurstaki dersler" aria-label="Kurstaki dersler">${lxIcon('books','solo')}</button>${rdCoinBtn(x.l,'vlStop()')}</div>
  <div class="vlplayer" id="vlbox"><div id="vlp"></div><div class="vcc" id="vcc"></div><div class="vside"><button class="vpl" id="vpl" onclick="vlToggle()" aria-label="Oynat veya duraklat">${vlPlayIcon(false)}</button><button id="vspd" class="vl-speed" onclick="vlSpeedMenu(this)" title="Oynatma hızı">${vlSpeedLabel()}</button><button onclick="vlLingqs()" title="Bu dersin kelimeleri" aria-label="Bu dersin kelimeleri">${vlBookIcon()}</button><button onclick="vlMenu()" title="Görünüm ve ayarlar" aria-label="Ayarlar">${vlSettingsIcon()}</button></div><div class="vtl"><i id="vtl"></i></div><div class="vfs" id="vfs"><button onclick="vfsTap(event,vlCC)" id="vccf">💬 ${VCC[cc]}</button><button onclick="vfsTap(event,()=>vlFull(false))">✕ Küçült</button></div></div></div>
@@ -520,8 +769,8 @@ function vlessonScreen(v){vlFree=0;vlTapIdx=-1;document.body.classList.toggle('v
  vlFinishCta();vlScrubInit();vlPenStart();vlBodyBind(x,mode);vlOverlayWake();document.getElementById('vlbox')?.addEventListener('pointerdown',vlOverlayWake,{passive:true});
  const video=vlVideoId(x),m=video?[null,video]:null,au=(!m||vlMediaChoices.get(x)==='audio')&&x.au&&typeof lqAudioPlayer==='function';if(!m&&!au)return;
  if(!au)document.body.classList.remove('vl-audio');vlWake(true);(au?Promise.resolve():ytApi()).then(()=>{if(tab!=='vlesson')return;const cz=x.cues||[],endT=cz.length?(vlCueTime(cz[cz.length-1],'b')||vlCueTime(cz[cz.length-1])):0,start=carry?Math.floor(carry.time):vlIdx>0&&x.cues[vlIdx]?Math.floor(vlCueTime(x.cues[vlIdx])):(x.vt>3&&(!endT||x.vt<endT-3)?Math.floor(x.vt):0);let resumed=0;const vlEv={onError:()=>vlMediaError(x),onReady:ev=>{if(carry){try{ev.target.seekTo(carry.time,true);ev.target.setPlaybackRate(D.vspd||1);if(carry.playing)ev.target.playVideo()}catch(_){}}},onStateChange:ev=>{vlCompactSync(ev.data===1||ev.data===3);if(!resumed&&ev.data===1){resumed=1;try{if(start>3&&yp.getCurrentTime()<start-3)yp.seekTo(start,true)}catch(_){}}if(ev.data===0&&(!x.done||window._vlRe===(x.id||String(cur))))vlFinish()}};yp=au?lqAudioPlayer('vlp',x,{start,autoplay:carry&&carry.playing,events:vlEv}):new YT.Player('vlp',{videoId:m[1],playerVars:{playsinline:1,rel:0,modestbranding:1,cc_load_policy:0,iv_load_policy:3,start,autoplay:carry&&carry.playing?1:0},events:vlEv});if(start>3)setTimeout(()=>{const b=document.getElementById('vlbox');if(!b||tab!=='vlesson')return;b.querySelectorAll('.vl-resume').forEach(e=>e.remove());const c=document.createElement('div');c.className='vl-resume';c.setAttribute('role','status');c.textContent='▶ Kaldığın yer: '+mmss(start);b.append(c);setTimeout(()=>c.remove(),3200)},600);clearInterval(vlTimer);
- vlTimer=setInterval(()=>{if(tab!=='vlesson'){vlStop();return}let t=0;try{t=yp.getCurrentTime()||0}catch(_){return}try{vlSheetTick(vlSeeking?vlSeeking.at:t)}catch(_){}if(!vlSeekReady(t))return;if(vlHeld){try{if(yp.getPlayerState()!==1)return}catch(_){return}vlHeld=false;}if(D.vlMode==='sent'&&window.vlStopAt!=null&&t>=window.vlStopAt-.05){window.vlStopAt=null;vlHeld=true;vlPause();return}if(t>1&&Math.abs(t-(x.vt||0))>=5){x.vt=t;clearTimeout(saveT);saveT=setTimeout(flush,400)}const cs=x.cues||[];let k=-1;for(let j=0;j<cs.length;j++){if(Number(cs[j]._vlA??cs[j].a??0)<=t+0.05)k=j;else break}
-   if(k!==vlIdx){const pk=vlIdx;if(D.vloop&&window.vlStopAt==null&&pk>=0&&k===pk+1&&cs[pk]&&!window._vlLoopSkip){try{yp.seekTo(cs[pk].a,true)}catch(_){}return}window._vlLoopSkip=0;vlIdx=k;vlTimeRefresh();vlShowAny(k);vlCap();vlProgress(k,cs.length)}
+ vlTimer=setInterval(()=>{if(tab!=='vlesson'){vlStop();return}let t=0;try{t=yp.getCurrentTime()||0}catch(_){return}try{vlSheetTick(vlSeeking?vlSeeking.at:t)}catch(_){}if(!vlSeekReady(t))return;if(vlHeld){try{if(yp.getPlayerState()!==1)return}catch(_){return}vlHeld=false;}if(D.vlMode==='sent'&&window.vlStopAt!=null&&t>=window.vlStopAt-.05){window.vlStopAt=null;vlHeld=true;vlPause();return}if(t>1&&Math.abs(t-(x.vt||0))>=5){x.vt=t;clearTimeout(saveT);saveT=setTimeout(flush,400)}const cs=x.cues||[];let k=-1;for(let j=0;j<cs.length;j++){if(vlCueTime(cs[j])<=t+0.05)k=j;else break}
+   if(k!==vlIdx){const pk=vlIdx;if(D.vloop&&window.vlStopAt==null&&pk>=0&&k===pk+1&&cs[pk]&&!window._vlLoopSkip){try{yp.seekTo(kraneTimes.get(cs[pk])?.a??cs[pk].a,true)}catch(_){}return}window._vlLoopSkip=0;vlIdx=k;vlTimeRefresh();vlShowAny(k);vlCap();vlProgress(k,cs.length)}
    if(k>=0){vlSyncWord(k,t,cs);try{vlSmooth(k,t,cs)}catch(_){}}try{const st=yp.getPlayerState(),pb=0;['#vpl','#vpl2','#vpl3'].forEach(q=>{const b=$(q);if(b)b.innerHTML=vlPlayIcon(st===1||st===3)});vlCompactSync(st===1||st===3);vlSheetTick(t)}catch(_){}
    if(D.vlMode==='sent'&&window.vlStopAt!=null&&t>=window.vlStopAt){window.vlStopAt=null;vlPause()}},200)}).catch(()=>vlMediaError(x));vlCap()}
 function vlControlsToggle(){vlUiSet(!vlCol(),vlExpd())}
@@ -574,12 +823,12 @@ function vlPause(){try{yp&&yp.pauseVideo&&yp.pauseVideo()}catch(_){}}
 let vlSeeking=null,vlHeld=false;
 window.vlSheetTick=function(t){let du=0;try{du=yp.getDuration()||0}catch(_){}if(!du)return;if(!window.vlSeekDrag&&document.body.classList.contains('vl-ctl-exp')){const sk=$('#vlseek');if(sk){sk.value=Math.round(1000*t/du);sk.style.setProperty('--p',sk.value/10)}const e=$('#vtE'),r=$('#vtR'),tt=$('#vtT');if(e)e.textContent=mmss(t);if(r)r.textContent=vlRemLabel(t,du);if(tt)tt.textContent=mmss(du)}['#vtl'].forEach(q=>{const tl=$(q);if(tl)tl.style.width=(100*t/du)+'%'})};
 function vlSeekReady(t){if(!vlSeeking)return true;const p=vlSeeking;if(Date.now()>=p.until&&Math.abs(t-p.at)>=.75&&!p.retry){p.retry=1;p.until=Date.now()+3000;try{yp.seekTo(p.at,true)}catch(_){}return false}if(Math.abs(t-p.at)<.75||Date.now()>=p.until){vlSeeking=null;window._vlLoopSkip=0;return true}return false}
-function vlCueEnd(cs,j){const q=cs[j],end=Number(q.z??q.b??cs[j+1]?.a);return Number.isFinite(end)&&end>q.a?end:q.a+Math.max(1,(q.t.match(/\S+/g)||[]).length*.38)}
-function vlSeek(j,stopAt=null){const x=D.texts[cur],q=x&&x.cues[j];if(!q)return;const at=Number(q._vlA??q.a??0);vlFree=0;vlTapIdx=-1;vlResyncChip(false);vlHeld=false;window.vlStopAt=stopAt;window._vlLoopSkip=1;vlSeeking={at,until:Date.now()+4000};vlIdx=j;try{yp.seekTo(at,true);yp.playVideo()}catch(_){vlSeeking=null;window.vlStopAt=null}try{vlSheetTick(at)}catch(_){}vlProgress(j,x.cues.length);vlShowAny(j,true);vlCap()}
+function vlCueEnd(cs,j){if(kraneTimes.has(cs[j]))return kraneTimes.get(cs[j]).b;const q=cs[j],end=Number(q.z??q.b??cs[j+1]?.a);return Number.isFinite(end)&&end>q.a?end:q.a+Math.max(1,(q.t.match(/\S+/g)||[]).length*.38)}
+function vlSeek(j,stopAt=null){const x=D.texts[cur],q=x&&x.cues[j];if(!q)return;const at=vlCueTime(q);vlFree=0;vlTapIdx=-1;vlResyncChip(false);vlHeld=false;window.vlStopAt=stopAt;window._vlLoopSkip=1;vlSeeking={at,until:Date.now()+4000};vlIdx=j;try{yp.seekTo(at,true);yp.playVideo()}catch(_){vlSeeking=null;window.vlStopAt=null}try{vlSheetTick(at)}catch(_){}vlProgress(j,x.cues.length);vlShowAny(j,true);vlCap()}
 function vlGo(d){const x=D.texts[cur],cs=x&&x.cues||[];if(!cs.length)return;const j=Math.min(cs.length-1,Math.max(0,(vlIdx<0?0:vlIdx)+d));vlSeek(j,D.vlMode==='sent'&&D.vAutoSent===false?vlCueEnd(cs,j):null)}
 function vlSentShow(k){const box=$('#vsent'),x=D.texts[cur];if(!box||!x)return;const q=(x.cues||[])[Math.max(0,k)];if(!q){box.innerHTML='';return}
  const seen=new Set(),lw=[],nw=[],pk=[],pq=q.t.split(/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*)/u);for(let pi=1;pi<pq.length;pi+=2){const t=pq[pi];const kk=x.l+':'+t.toLowerCase();if(seen.has(kk))continue;const w=D.words[kk],pn=lxPn(t,pq,pi,x.l);if(pn===true||(pn!==false&&(!w||!w.s)&&!(w&&w.unign)&&autoIgn(t,pq,pi,x.l))){seen.add(kk);if((!w||!w.s)&&pk.length<6&&t.replace(/[^\p{L}]/gu,'').length>=3)pk.push(t);continue}seen.add(kk);if(w&&w.s==1){if(!ctxKnown(w,lessonTranslation(x,Math.max(0,k))))lw.push([t,lvW(w)])}else if((!w||!w.s)&&t.replace(/[^\p{L}]/gu,'').length>=3&&nw.length<8)nw.push(t)}
- box.innerHTML=`<div class="vl-sentence-head"><button type="button" class="vsn vl-time" onclick="event.stopPropagation();vlTimeToggle()" aria-label="Süre: dokununca geçen / kalan süre değişir">${vlTimeLabel(q,x)}</button><div class="vsb">${vlCompactPlay()}<button class="vl-trbtn ${D.vtr?'on':''}" onclick="event.stopPropagation();toggleLessonTr()" title="Çeviri" aria-label="Çeviri" aria-pressed="${!!D.vtr}">${TRANSLATE_ICON}</button><button class="vl-repeat" onclick="event.stopPropagation();vlGo(0)" title="Cümleyi baştan oynat" aria-label="Cümleyi baştan oynat">${vlRepeatIcon()}<span class="vl-repeat-label">Tekrar</span></button>${lxGlossPill()}${vlModePill('sent')}${vlVideoId(x)?vlYoutubeMini(q.a):''}</div></div><div class="vt">${vlWords(q.t,x.l)}</div>${lessonTranslation(x,Math.max(0,k))?`<div class="str"${D.vtr?'':' hidden'}>${esc(lessonTranslation(x,Math.max(0,k)))}</div>`:''}
+ box.innerHTML=`<div class="vl-sentence-head"><button type="button" class="vsn vl-time" onclick="event.stopPropagation();vlTimeToggle()" aria-label="Süre: dokununca geçen / kalan süre değişir">${vlTimeLabel(q,x)}</button><div class="vsb">${vlCompactPlay()}<button class="vl-trbtn ${D.vtr?'on':''}" onclick="event.stopPropagation();toggleLessonTr()" title="Çeviri" aria-label="Çeviri" aria-pressed="${!!D.vtr}">${TRANSLATE_ICON}</button><button class="vl-repeat" onclick="event.stopPropagation();vlGo(0)" title="Cümleyi baştan oynat" aria-label="Cümleyi baştan oynat">${vlRepeatIcon()}<span class="vl-repeat-label">Tekrar</span></button>${lxGlossPill()}${vlModePill('sent')}${vlVideoId(x)?vlYoutubeMini(kraneTimes.get(q)?.a??q.a):''}</div></div><div class="vt">${vlWords(q.t,x.l)}</div>${lessonTranslation(x,Math.max(0,k))?`<div class="str"${D.vtr?'':' hidden'}>${esc(lessonTranslation(x,Math.max(0,k)))}</div>`:''}
  ${nw.length?`<div class="vsw vsnew">${nw.map(t=>`<div class="vswr" data-t="${esc(t)}"><button type="button" class="lvc lnew" aria-label="Kelimeyi ekle" title="Kelimeyi ekle">+</button><div><b>${esc(t)}</b><small class="vsgl" data-g="${esc(t)}">${esc(lxGlossGet(x.l,t)||'anlamı gör')}</small></div><span class="vsact"><button type="button" data-q="3" aria-label="Yoksay" title="Yoksay"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg></button><i></i><button type="button" data-q="2" aria-label="Biliyorum" title="Biliyorum"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></button></span><button class="vsay" data-t="${esc(t)}" onclick="event.stopPropagation();speak(this.dataset.t,'${x.l}')">${lxIcon('speaker','solo')}</button></div>`).join('')}</div>`:''}${pk.length?`<div class="vsw vspk">${pk.map(t=>`<div class="vswr" data-t="${esc(t)}"><span class="lvc lpur" aria-hidden="true">ad</span><div><b>${esc(t)}</b><small class="vsgl" data-g="${esc(t)}">${esc(lxGlossGet(x.l,t)||'anlamı gör')}</small></div><span class="vsact"><button type="button" data-q="3" aria-label="Yok say" title="Yok say"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg></button></span></div>`).join('')}</div>`:''}${lw.length?`<div class="vsw">${lw.map(([t,w])=>{const cl=ctxLv(w,lessonTranslation(x,Math.max(0,k)));return`<div class="vswr" data-t="${esc(t)}"><button type="button" class="lvc l${cl}" aria-label="Kelime seviyesini değiştir">${cl}</button><div><b>${esc(t)}</b><small>${esc(ctxMean(w,lessonTranslation(x,Math.max(0,k)))||cleanM(w.en)||'')}</small></div><button class="vsay" data-t="${esc(t)}" onclick="event.stopPropagation();speak(this.dataset.t,'${x.l}')">${lxIcon('speaker','solo')}</button></div>`}).join('')}</div>`:''}`;markPhrases(box,x.l);lxGlossFill(box,x.l);
  lxDecorate(box.querySelector('.vt'),x.l,vlTrOf(Math.max(0,k)));
  box.querySelectorAll('.vswr').forEach(r=>r.onclick=e=>{e.stopPropagation();const qb=e.target.closest('.vsact button');if(qb){vlQuickSet(r.dataset.t,+qb.dataset.q);return}if(e.target.closest('.lnew')){vlAddWord(r.dataset.t,q.t);return}vlPause();if(e.target.closest('.lvc:not(.lpur)'))lvPicker(r.dataset.t,q.t,x.l);else card(r.dataset.t,q.t,x.l)})}
