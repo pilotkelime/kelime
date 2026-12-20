@@ -3718,3 +3718,21 @@ body.dsel-mode #nav,body.dsel-mode .bottomnav{visibility:hidden}
 .drow .dflag{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:6px;vertical-align:middle}
 .drow .dflag.f1{background:#e5484d}.drow .dflag.f2{background:#f5c400}.drow .dflag.f3{background:#30a46c}
 .lx-flagrow button{font-size:12.5px;white-space:nowrap;padding:0 4px;letter-spacing:-.1px}
+
+/* Shared lesson toolbar. Its reserved left gutter never covers the embedded player's controls. */
+#v .vlhead .vlplayer{min-height:202px}
+#v .vlhead .vlplayer .vside{display:flex!important;flex-direction:column;align-items:center;gap:4px;left:5px;right:auto;top:6px;bottom:auto;transform:none;grid-template-columns:none;grid-template-rows:none}
+#v .vlhead .vlplayer .vside button{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;flex:0 0 44px}
+#v .vlhead .vlplayer .vside button svg{width:22px;height:22px}
+#v .vlhead .vlplayer iframe,#v .vlhead .vlplayer>#vlp{left:54px;right:0;width:calc(100% - 54px)!important}
+#v .vlhead .vlplayer .vcc{left:54px;padding-left:12px;padding-right:12px}
+#v .vlhead .vlplayer .vtl{left:54px}
+body.vl-audio #v .vlhead .vlplayer .lq-aud{padding:12px!important;flex-wrap:wrap;align-content:center}
+body.vl-audio #v .vlhead .vlplayer .lq-aud img{width:72px;height:72px}
+body.vl-audio #v .vlhead .vlplayer .lq-aud-tx{flex:1 1 120px}
+.vl-media-source{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:5px 14px;font-size:13px}
+.vl-media-source button{min-height:44px;padding:6px 12px;border-radius:12px}
+.vl-media-source small{flex-basis:100%;color:var(--muted)}
+.vl-media-source small:empty{display:none}
+body.vmini #v .vlhead .vlplayer .vside{display:none!important}
+body.vmini #v .vlhead .vlplayer{min-height:0}

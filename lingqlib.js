@@ -38,7 +38,10 @@ function lqCues(sents,ts,dur){const rows=[];sents.forEach((s,i)=>{const t=String
   cues.sort((p,q)=>p.a-q.a);return{cues,est:false}}
  const cues=rows.map(r=>({a:0,b:0,t:r.t,tr:r.tr})),o={cues};if(dur>0)lqEstimate(o,dur);return{cues,est:true}}
 // Paketteki ders bilgisinden ses/cue alanlarını kur (yeni derste ve eksik alanları tamamlarken)
-function lqApply(o,L){let ch=false;const au=httpsOnly(L.au||L.audio);if(au&&!o.au){o.au=au;ch=true}
+function lqApply(o,L){let ch=false;
+ const video=[L.yt,L.videoUrl,L.video].find(v=>typeof ytId==='function'&&ytId({yt:v}));
+ if(video&&!o.yt){o.yt='https://www.youtube.com/watch?v='+ytId({yt:video});ch=true}
+ const au=httpsOnly(L.au||L.audio);if(au&&!o.au){o.au=au;ch=true}
  const dur=+L.dur||0;if(dur&&!o.dur){o.dur=Math.round(dur);ch=true}
  if(L.lqid&&!o.lqid){o.lqid=L.lqid;ch=true}const lv=lqLevel(L.lvl);if(lv&&!o.lvl){o.lvl=lv;ch=true}
  const cv=httpsOnly(L.cover);if(cv&&!o.cover){o.cover=cv;ch=true}
@@ -116,7 +119,7 @@ function LQ_COLLECT(O){(async()=>{
   if(r.status===429){await sleep(((+r.headers.get('retry-after'))||3)*1000+400);continue}if(!r.ok)return null;try{return await r.json()}catch(e){return null}}return null}
  async function all(u,max){const out=[];let url=u;while(url&&out.length<max){const j=await get(url);if(!j)break;const a=Array.isArray(j)?j:(j.results||[]);out.push(...a);url=Array.isArray(j)?null:j.next;if(url)url=url.replace(/^http:/,'https:')}return out.slice(0,max)}
  const pick=(o,...ks)=>{for(const k of ks){const v=k.split('.').reduce((a,b)=>a==null?a:a[b],o);if(v!=null&&v!=='')return v}return null};
- const ytu=u=>{const m=String(u||'').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);return m?'https://www.youtube.com/watch?v='+m[1]:''};
+ const ytu=value=>{const raw=String(value||'').trim();let id='';if(/^[\w-]{11}$/.test(raw))id=raw;else try{const u=new URL(raw),h=u.hostname.toLowerCase().replace(/^www\./,'');if(['http:','https:'].includes(u.protocol))id=h==='youtu.be'?u.pathname.slice(1).split('/')[0]:/^(?:m\.|music\.)?youtube\.com$|^youtube-nocookie\.com$/.test(h)?(u.searchParams.get('v')||u.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]{11})(?:\/|$)/)?.[1]||''):''}catch(_){}return /^[\w-]{11}$/.test(id)?'https://www.youtube.com/watch?v='+id:''};
  const pack={kind:'kelime-dersleri',v:2,from:'lingq',at:Date.now(),courses:[]},notes=[];let nLes=0,nAu=0;
  for(const l of O.langs||['en']){let colls=[];
   if(O.mine){for(const u of[`/api/v3/${l}/collections/my/?page_size=100`,`/api/v3/${l}/search/?shelf=my_lessons&type=collection&page_size=100&sortBy=recentlyOpened`]){say(l.toUpperCase()+': kurs listesi okunuyor…');const a=await all(u,O.maxC||400);if(a.length){colls.push(...a.map(c=>({c,src:'lingq'})));break}}if(!colls.length)notes.push(l.toUpperCase()+': kendi kursların okunamadı')}

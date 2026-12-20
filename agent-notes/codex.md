@@ -3,7 +3,14 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- No files claimed after dictionary safety PR.
+- No files claimed after lesson media release.
+
+## Lesson video and toolbar · v659
+- Consistent 44px toolbar in a reserved left gutter for YouTube and audio lessons, ordered play, speed, vocabulary, settings. Leaves the embedded seek bar and native controls uncovered. Audio card adapts to narrow widths.
+- Recognize bare YouTube IDs, mobile/live/short/embed and nocookie URLs. Fill missing lesson video URLs on repeat LingQ import without replacing existing sources or cues.
+- Recover the exact Julian Treasure: The 4 ways sound affects us title using TED's official upload rRepnhXq33s. Runtime choice only. Provide audio/video switching with retained time and visible video error status. No lesson/word migration.
+- Unit checks passed for sources, import, audio, playback and dictionary safety. Physical playback and screenshots were blocked by the execution environment. The existing video-translation-controls unit test fails identically on baseline main and this branch (missing test translation callback).
+- Prior dictionary work stays separate. Do not reapply the 1,540-hint package; Pilot confirmed importing it.
 
 ## Dictionary safety · v658
 - Expose the next 1000 in the active repair screen. Download receipts are local and resettable. Never use them as cfx. Export flag, cfx and independent-form links. Yellow exports cover all languages.

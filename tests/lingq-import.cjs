@@ -39,3 +39,11 @@ W.ccardHtml=c=>'<card '+c.n+'>';W.LNAME={en:'İngilizce',de:'Almanca'};W.courseO
 const h=W.lqLevelsView('en',W.D.courses);assert(/Başlangıç 1/.test(h)&&/card Who Is She/.test(h));
 const v={};W.lqScreen(v);assert(/LingQ'dan ders getir/.test(v.innerHTML)&&/javascript:/.test(v.innerHTML));
 console.log('OK unit');
+
+// Reimport fills a missing video source and keeps the existing audio, cue times and progress.
+vm.runInContext(grab(lib,'lxYoutubeId')+";var ytId=t=>lxYoutubeId(t.yt)",ctx);
+const existing={yt:'',au:'https://audio.test/a.mp3',vt:42,cues:[{a:7,b:9,t:'Keep this example.'}]};
+const previous=JSON.stringify(existing.cues);W.lqApply(existing,{videoUrl:'https://youtu.be/rRepnhXq33s'});
+eq(existing.yt,'https://www.youtube.com/watch?v=rRepnhXq33s');eq(JSON.stringify(existing.cues),previous);eq(existing.vt,42);
+W.lqApply(existing,{yt:'https://youtu.be/aaaaaaaaaaa'});eq(existing.yt,'https://www.youtube.com/watch?v=rRepnhXq33s');eq(existing.au,'https://audio.test/a.mp3');
+console.log('OK existing lesson video recovery');
