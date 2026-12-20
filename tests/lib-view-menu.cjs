@@ -6,13 +6,13 @@ const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(1000);
 await p.evaluate(()=>{D.lang='en';D.courses=[{id:'c1',n:'A',l:'en',cat:'Haber'}];D.texts=[{id:'a',l:'en',c:'c1',n:'La',t:'Hello world. Lesson.'}];save();setAppLang('en');tab='lib';libView='courses';draw()});
 await p.waitForTimeout(500);
-assert.equal(await p.locator('.lib-chips').count(),0,'sekme satırı kalktı');
-const r=await p.evaluate(()=>({sx:document.documentElement.scrollWidth,sy:document.querySelector('.lib-search').getBoundingClientRect().top,vy:document.querySelector('.lib-view').getBoundingClientRect().top,h:document.querySelector('.lib-view').getBoundingClientRect().height}));
-assert.ok(r.sx<=390&&r.h>=44&&r.sy<r.vy,'arama üstte, menü altında '+JSON.stringify(r));
-await p.click('.lib-view');await p.waitForSelector('.msh.lvm');
-assert.ok(await p.locator('.msh.lvm button').count()>=11);await p.screenshot({path:'/tmp/t/libmenu-'+cs+'.png'});
-await p.click('.msh.lvm button:has-text("Kategoriler")');await p.waitForTimeout(300);
-assert.equal(await p.evaluate(()=>libView),'categories');assert.match(await p.textContent('.lib-view span'),/Kategoriler/);
+assert.equal(await p.locator('.lib-view').count(),0,'uzun görünüm menüsü kalktı');
+const r=await p.evaluate(()=>({sx:document.documentElement.scrollWidth,sy:document.querySelector('.lib-search').getBoundingClientRect().top,ky:document.querySelector('.lib-kinds').getBoundingClientRect().top,h:Math.min(...[...document.querySelectorAll('.lib-kinds>button,.lib-fbtn')].map(e=>e.getBoundingClientRect().height)),n:document.querySelectorAll('.lib-kinds>button').length}));
+assert.ok(r.sx<=390&&r.h>=44&&r.sy<r.ky&&r.n===7,'arama üstte, sekmeler altında '+JSON.stringify(r));
+await p.click('.lib-fbtn');await p.waitForSelector('.msh.lfs');await p.screenshot({path:'/tmp/t/libmenu-'+cs+'.png'});
+await p.click('.msh.lfs .lfs-list button:has-text("Haber")');await p.waitForTimeout(300);
+assert.equal(await p.evaluate(()=>libF.cat),'Haber');await p.click('.lfs-go');await p.waitForTimeout(200);
+assert.equal(await p.locator('#sh2').count(),0);assert.match(await p.textContent('.lib-act'),/Haber/);await p.evaluate(()=>libFClear());
 assert.deepEqual(errs.filter(e=>!/serviceWorker/.test(e)),[]);await p.close()}
 await b.close();console.log('OK')})().catch(e=>{console.error(e);process.exit(1)});
 // "Kaldığın yerden devam et" arama + görünüm çubuğunun altında olmalı
@@ -21,8 +21,8 @@ const p=await (await b.newContext({viewport:{width:390,height:844},serviceWorker
 await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(1000);
 await p.evaluate(()=>{D.lang='en';D.courses=[{id:'c1',n:'A',l:'en'}];D.texts=[{id:'a',l:'en',c:'c1',n:'La',t:'Hello world. Lesson.',pg:0}];save();setAppLang('en');tab='lib';libView='courses';draw()});
 await p.waitForTimeout(500);
-const y=await p.evaluate(()=>{const q=s=>document.querySelector(s),t=e=>e?e.getBoundingClientRect().top:-1,h=[...document.querySelectorAll('.sec h3,h3')].find(e=>/Kaldığın yerden/.test(e.textContent));return{s:t(q('.lib-search')),v:t(q('.lib-view')),c:t(h)}});
-assert.ok(y.c>0&&y.s<y.v&&y.v<y.c,'sıra: arama, görünüm, devam et '+JSON.stringify(y));
+const y=await p.evaluate(()=>{const q=s=>document.querySelector(s),t=e=>e?e.getBoundingClientRect().top:-1,h=[...document.querySelectorAll('.sec h3,h3')].find(e=>/Kaldığın yerden/.test(e.textContent));return{s:t(q('.lib-search')),v:t(q('.lib-kinds')),c:t(h)}});
+assert.ok(y.c>0&&y.s<y.v&&y.v<y.c,'sıra: arama, sekmeler, devam et '+JSON.stringify(y));
 await b.close();console.log('OK order')})().catch(e=>{console.error(e);process.exit(1)});
 // Arama kutusu: tek parça pill, iç kutu/çift çerçeve yok, ince
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});

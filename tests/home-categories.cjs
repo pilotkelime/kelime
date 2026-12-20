@@ -1,4 +1,4 @@
-// Ana sayfa: kategori kartları (iki sütun), dokununca kategori görünümü
+// Ana sayfa: kategori kartları (iki sütun), dokununca kütüphane o kategoriyle süzülür
 const {chromium}=require(process.env.PLAYWRIGHT_PATH),assert=require('assert');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
 for(const cs of['light','dark']){const p=await (await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block',colorScheme:cs})).newPage();
@@ -10,6 +10,6 @@ const m=await p.evaluate(()=>{const c=[...document.querySelectorAll('.lx-cat')].
 assert.equal(m.n,2);assert.ok(m.h>=44&&m.h<=110,'kart alçak '+m.h);assert.ok(m.sx<=390,'yatay kaydırma yok');assert.equal(m.w[0],m.w[1]);
 await p.evaluate(()=>document.querySelector('.lx-cats').scrollIntoView({block:'center'}));await p.waitForTimeout(200);await p.screenshot({path:'/tmp/t/cats-'+cs+'.png'});
 await p.click('.lx-cat[data-cat="Haber"]');await p.waitForTimeout(300);
-assert.ok(await p.evaluate(()=>libView==='categories'&&libCategory==='Haber'),'kategori açıldı');
+assert.ok(await p.evaluate(()=>libView==='courses'&&libF.cat==='Haber'&&document.querySelectorAll('.lgrid .lrow2').length===2),'kategori açıldı');
 assert.deepEqual(errs.filter(e=>!/serviceWorker/.test(e)),[]);await p.close()}
 await b.close();console.log('OK')})().catch(e=>{console.error(e);process.exit(1)});

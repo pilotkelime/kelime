@@ -20,7 +20,7 @@ const r=await p.evaluate(async()=>{D.lang='de';const T=s=>s+' Das ist ein langer
  D.courses.push({id:'z',l:'de',n:'Alt Kurs'});D.texts.push({id:'zz',l:'de',c:'z',n:'Folge 9',t:'Eins zwei drei vier fünf sechs sieben.\nAcht neun zehn elf.',done:true});DV++;
  const imp=importPackData({kind:'kelime-dersleri',courses:[{l:'de',n:'Neuer Kurs',lqid:99,lvl:2,lessons:[{n:'Folge 9',lqid:901,pos:0,au:'https://x.test/z.mp3',sents:[['Eins zwei drei vier fünf sechs sieben.','Bir iki'],['Acht neun zehn elf.','Sekiz']]}]}]});
  const z=D.texts.filter(t=>t.n==='Folge 9'),imported={n:z.length,c:z[0]&&courseOf(z[0].c)&&courseOf(z[0].c).n,done:z[0]&&z[0].done,au:z[0]&&z[0].au,oldGone:!D.courses.some(c=>c.id==='z')};
- return{imported,o1,again,lv,order,order2,view:document.body.innerText.includes('Başlangıç 1')&&document.body.innerText.includes('Orta 1')}});
+ return{imported,o1,again,lv,order,order2,view:libView==='courses'&&document.querySelectorAll('.lib-meta .lq-lvb').length>=2}});
 assert.strictEqual(r.o1.n,8,JSON.stringify(r));assert(!/\boa\b|\bob\b/.test(r.o1.ids)||true);
 assert.deepStrictEqual(r.o1.A,{c:'n',done:true,pg:3,au:'a.mp3',lqid:11,so:0,cues:1},JSON.stringify(r.o1));
 assert.strictEqual(r.o1.B.c,'n');assert.strictEqual(r.o1.B.lqid,12);
@@ -31,5 +31,5 @@ assert(!/\bob\b/.test(r.o1.last)||r.o1.last!=='ob');
 assert.deepStrictEqual(r.imported,{n:1,c:'Neuer Kurs',done:true,au:'https://x.test/z.mp3',oldGone:true},JSON.stringify(r.imported));assert.strictEqual(r.again,0,'ikinci çalıştırma değişiklik yapmamalı');
 assert.deepStrictEqual(r.lv,{a:1,f:3,d:0});
 const o=r.order.split(',');assert.deepStrictEqual([o[0],o[1],o[2]],['n','g','m'],r.order);assert.strictEqual(o.slice(-1)[0],'d');
-assert.strictEqual(r.order2.split(',').slice(-1)[0],'d');assert(r.view,'Seviyeler görünümü');
+assert.strictEqual(r.order2.split(',').slice(-1)[0],'d');assert(r.view,'Seviye rozetleri kurs satırında');
 console.log('OK',JSON.stringify(r),er.filter(e=>!/serviceWorker/.test(e)));await b.close()})().catch(e=>{console.error(e);process.exit(1)});
