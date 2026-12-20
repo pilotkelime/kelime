@@ -65,8 +65,19 @@ const r=await p.evaluate(async()=>{
  const blob2=await mk([['y',withImg(run2,['g1.png'])]]);const s2=await lxSlotRead(blob2,'en');const p2=lxSlotPlan(s2.notes,'en');
  out.changed=p2.rv.map(i=>i.why);out.changedOk=p2.ok.length;
  lxSlotImport(blob2,'en');await new Promise(r=>setTimeout(r,1500));out.dlg=(document.querySelector('dialog[open]')||{}).textContent||'';
+document.querySelector('dialog[open]')?.close();
+ // 5) v650 kırmızı bayrak: resmi olan anlama bayrak → yeni Gemini resmi doğrudan eskisinin yerine geçer, bayrak kalkar
+ D.words['en:light#2']={w:'light',l:'en',of:'en:light',sn:2,s:1,lv:2,tr:'hafif',flag:1};
+ const lightBefore=lxSlotInfo(D.words['en:light']).map(s=>s.img);
+ const redList=lxSlotList('en',0,'red').list;out.redExport=redList.map(([k])=>k);
+ const lr=redList.find(([k])=>k==='en:light@1')||lxSlotList('en').list.find(([k])=>k==='en:light@1');
+ if(lr){const rb=await mk([['r1',withImg(lxSlotBuild('en',lr)[1],['old1.png'])]]);const rs=await lxSlotRead(rb,'en');const rp=lxSlotPlan(rs.notes,'en');out.redOk=rp.ok.map(i=>i.k+'#'+(i.j+1));out.redRv=rp.rv.map(i=>i.why);
+  await lxSlotCommit(rp.ok,rs.read,{textContent:''});out.lightAfter=lxSlotInfo(D.words['en:light']).map(s=>s.img);out.redFlagAfter=D.words['en:light#2'].flag}
+ out.lightBefore=lightBefore;
  return out});
 console.log(JSON.stringify(r,null,1));
+assert.ok(r.redOk&&r.redOk.includes('en:light#2')&&!r.redRv.length,'kırmızı bayraklı anlam: yeni resim incelemesiz yerleşir');
+assert.ok(r.lightAfter[1]!==r.lightBefore[1]&&r.redFlagAfter===0,'kırmızı bayraklı anlamın resmi değişti, bayrak kalktı');
 assert.deepStrictEqual(r.exported.sort(),['en:bank@2 lxslot_3_'+r.exported.find(x=>x.startsWith('en:bank')).split('lxslot_3_')[1],'en:light@0 '+r.exported.find(x=>x.startsWith('en:light@0')).split(' ')[1],'en:light@1 '+r.exported.find(x=>x.startsWith('en:light@1')).split(' ')[1],'en:run@1 '+r.exported.find(x=>x.startsWith('en:run@1')).split(' ')[1],'en:run@2 '+r.exported.find(x=>x.startsWith('en:run@2')).split(' ')[1]].sort());
 assert.ok(r.bankKeep,'bank: yalnız 3. kutu dolmalı, eski resimler aynı kalmalı');
 assert.deepStrictEqual(r.bankNote,r.bank,'Anki notunun Resim alanı da güncellenmeli');

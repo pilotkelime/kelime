@@ -139,7 +139,9 @@ async function lxSlotRead(f,l,progress){
 // Gelen notları kutulara dağıt: ok = otomatik yerleşecek, rv = incelenecek
 function lxSlotPlan(notes,l){
  const ok=[],rv=[],cache=new Map();let outside=0,noImg=0;
- const ctx=k=>{if(!cache.has(k)){const w=D.words[k],info=lxSlotInfo(w);cache.set(k,{w,info,sents:lxSlotSents(w,info),gaps:new Set(lxSlotGaps(w)),taken:new Map()})}return cache.get(k)};
+ // v650: kırmızı bayraklı (resim hatası) anlamlar boş sayılır → yeni gelen resim eskisinin yerine doğrudan geçer (inceleme yok), bayrak yerleşince kalkar
+ const redOf=(k,w,info)=>{const r=new Set();const all=()=>info.forEach((_,j)=>r.add(j));if(w&&w.flag===1)all();for(let j=0;j<info.length;j++){const c=D.words[k+'#'+(j+1)];if(c&&c.of===k&&c.flag===1)r.add(j)}for(const [k2,x] of Object.entries(D.words)){if(x&&x.flag===1&&x.of===k&&!k2.includes('#'))all()}return r};
+ const ctx=k=>{if(!cache.has(k)){const w=D.words[k],info=lxSlotInfo(w),g=new Set(lxSlotGaps(w)),red=redOf(k,w,info);red.forEach(j=>g.add(j));cache.set(k,{w,info,sents:lxSlotSents(w,info),gaps:g,red,taken:new Map()})}return cache.get(k)};
  const byMean=(c,m)=>{const n=lxPhotoNorm(m);return n?c.info.findIndex(s=>lxPhotoNorm(s.tr)===n):-1};
  const bySent=(c,s)=>{const n=lxPhotoNorm(s);return n?c.sents.findIndex(set=>set.has(n)):-1};
  const push=(c,k,j,img,src,why)=>{
@@ -147,6 +149,7 @@ function lxSlotPlan(notes,l){
   if(!why&&j>=0){
    if(c.taken.has(j)){it.why='Aynı anlama birden fazla resim geldi'}
    else if(c.info[j].img&&!c.gaps.has(j)){it.why='Bu anlamın resmi zaten var';it.replace=true}
+   else if(c.red&&c.red.has(j))it.red=true
   }
   if(!it.why&&j>=0)c.taken.set(j,it);
   (it.why?rv:ok).push(it)
@@ -214,6 +217,8 @@ async function lxSlotApply(words,k,items,read,staged){
  if(upd.flag===1)upd.flag=0;
  words[k]=upd;
  for(const it of items){const ck=k+'#'+(it.j+1),x=words[ck];if(x&&x.of===k&&!x.note)words[ck]={...x,img:names[it.j],imgs:[names[it.j]]};if(words[ck]&&words[ck].flag===1)words[ck]={...words[ck],flag:0}}
+ // kökün biçimlerine konmuş kırmızı bayrak da kalkar
+ for(const [k2,x] of Object.entries(words))if(x&&x.flag===1&&x.of===k&&!k2.includes('#'))words[k2]={...x,flag:0};
  return {changed,same}
 }
 async function lxSlotCommit(items,read,progress){
