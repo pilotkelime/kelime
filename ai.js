@@ -32,8 +32,9 @@ const LX_SENT_RULE='EXAMPLE SENTENCE STANDARD: every example sentence is NEW and
 function cardPrompt(word,sentence,l){const de=l==='de',L=de?'German':'English';return`You are an expert ${L}-Turkish linguist and YDS/YÖKDİL exam teacher preparing a vocabulary card for a Turkish learner (Pilot). Target: "${word}"${sentence?` as used in this sentence: "${sentence}"`:''}.
 RULES (follow exactly):
 - Meanings sorted by everyday frequency; only common meanings (usually 1-4). ALWAYS include the most common everyday meaning, even if the given sentence uses a rarer one. Add a well-known YDS/academic or figurative sense only if it is common in exams. No rare, archaic or slang senses.
+- If the target is a clear inflection, give the dictionary lemma and its meanings, retaining the encountered form in the example. Keep lexicalized or distinct meanings independent. Never guess a root from spelling alone.
 - Watch -ed/-ing words: decide verb vs adjective from the sentence and translate accordingly.
-- Clearly different meanings get SEPARATE senses, each with its own short, clear example sentence.${sentence?' The given sentence is only where the learner met the word: use it ONLY to decide which sense is meant and put that sense FIRST. Do NOT copy it (it may be long, unclear or a list). For EVERY sense write a NEW example sentence that follows the standard below.':''}
+- Clearly different meanings get SEPARATE senses, each with its own short, clear example sentence.${sentence?' The given sentence is only where the learner met the word: use it to identify the intended sense. Keep the most common everyday sense first. Do NOT copy it (it may be long, unclear or a list). For EVERY sense write a NEW example sentence that follows the standard below.':''}
 - ${LX_SENT_RULE}
 - In every sentence the target appears exactly as it is (same form), wrapped in <b></b>, followed IMMEDIATELY by ONE fitting emoji placed before any punctuation: "He walked <b>home</b> 🏠." Emoji: single code point only — no ZWJ sequences, no variation selector FE0F, no flags, no keycaps, no skin tones, nothing inappropriate. Different senses use different emojis.
 - sentence_tr: natural Turkish translation; the Turkish equivalent of the target wrapped in <b></b>.
@@ -113,18 +114,43 @@ async function aiLessonCover(x){const c=aiCfg();if(!c.key||!c.img)throw new Erro
  const body=g=>({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:Object.assign({responseModalities:['IMAGE']},g)});let j;try{j=await gemFetch(`models/${c.img}:generateContent`,body({imageConfig:{aspectRatio:'16:9'}}))}catch(e){if(!/imageConfig|aspect.?ratio|unknown name|invalid argument/i.test(e.message))throw e;j=await gemFetch(`models/${c.img}:generateContent`,body({}))}
  const part=((j.candidates||[])[0]?.content?.parts||[]).find(p=>p.inlineData||p.inline_data);if(!part)throw new Error('Gemini görsel döndürmedi.');const d=part.inlineData||part.inline_data,bin=atob(d.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const blob=await shrink(new Blob([u],{type:d.mimeType||d.mime_type||'image/png'})),safe=String(x.id||Date.now()).replace(/[^\w-]/g,'_'),name=`lesson_${safe}_${Date.now()}.jpg`;await putImgs([[name,blob]]);if(!D.texts.includes(x))return null;x.cover=name;x.coverSrc='gemini';x.mt=Date.now();save();if(tab==='lib'||tab==='course')draw();return name}
 // Okumadaki kelime kartı için
+// Only link a recognized form supplied with a lemma. No bulk migration or rewriting an existing root.
+function lxPrepareForm(k,word,l,r){
+ const w=D.words[k]||{w:word,l,s:1,lv:1},lem=String(r.lemma||'').replace(/<[^>]*>/g,'').trim(),lk=wkey(l,lem);
+ if(!lem||lk===k||w.nolink||w.sn||w.s===3||!/^\p{L}+$/u.test(lem)||!/^[\p{L}’']+$/u.test(word))return null;
+ const base=D.words[lk],bound=w.lem||w.of;
+ if(!validCardTr(r)||!nk(lem)||!k.startsWith(l+':')||k.includes('#'))return null;
+ if(bound&&bound!==lk||base&&(base.of||base.lem||base.s===3))return null;
+ if(!bound&&l==='en'&&lxIndependentForms.has(nk(word)))return null;
+ if(!bound&&!lemmaCands(nk(word),l).includes(nk(lem))&&!(base&&findLemma(l,word)===lk))return null;
+ const tr=aiSenses(r).map(x=>x.tr).join(' / ');
+ if((base?.tr&&!mOverlap(tr,base.tr))||(w.tr&&!mOverlap(w.tr,tr))||(base?.tr&&w.tr&&!mOverlap(w.tr,base.tr)))return null;
+ if(!base){
+  D.words[lk]={w:lem,l,s:1,lv:1,int:0};
+  try{aiApply(lk,r);syncLv(D.words[lk])}catch(e){delete D.words[lk];throw e}
+ }
+ const root=D.words[lk],own=!!(w.note||w.img||w.imgs?.length||w.aiSenses?.length||w.cfx||w.lem);
+ const next={...w,w:w.w||word,l,s:w.s||1,lv:w.lv||1};
+ if(own){next.lem=lk;delete next.of}
+ else{next.of=lk;delete next.lem}
+ if(!next.tr)next.tr=root.tr||tr;if(!next.en)next.en=root.en||'';
+ if(base&&!base.tr&&!base.note&&!base.en&&!base.cfx&&!base.img&&!base.imgs?.length&&base.s===1)base.prep=1;
+ D.words[k]=next;
+ return lk
+}
 async function aiForSheet(word,src,l,k){const b=$('#aib');if(b){b.disabled=true;b.textContent='✨ Hazırlanıyor…'}
- try{const sent=sentenceOf(src||'',word)||'',r=await aiJson(cardPrompt(word,sent,l)),lem=String(r.lemma||word).replace(/<[^>]*>/g,'').trim(),lk=wkey(l,lem);
+ try{const sent=sentenceOf(src||'',word)||'',r=await aiJson(cardPrompt(word,sent,l));
   if(!validCardTr(r))throw Error('Türkçe anlam boş geldi.');
   const old=D.words[k]||{w:word,s:0,int:0};let target=k;
-  if(lk!==k&&!/\s/.test(word)&&lem){const base=D.words[lk]||{w:lem,s:0,int:0};if(!base.s){base.s=1;base.lv=1}D.words[lk]=base;aiApply(lk,r);syncLv(base);
-   D.words[k]={...old,w:word,of:lk,s:old.s&&old.s!=3?old.s:1,lv:old.lv||1,tr:D.words[lk].tr,en:D.words[lk].en};target=lk}
+  const linked=lxPrepareForm(k,word,l,r);
+  if(linked)target=linked;
+  else if(old.of||old.lem)throw Error('Kök bağlantısını kontrol et. Kart değiştirilmedi.');
   else{const w={...old,w:old.w||word};if(sent&&!w.ex)w.ex=sent;if(!w.s||w.s==3){w.s=1;w.lv=1;logAct('lq',1,k.split(':')[0])}D.words[k]=w;aiApply(k,r);syncLv(D.words[k])}
   window._aiLast=null;save();toast('✨ Sözlüğe eklendi: '+(D.words[target].w));const sh=window._sheet;window._aiFresh=target;if(sh)card(sh.word,sh.src,sh.lang,sh.ext)}
  catch(e){if(b){b.disabled=false;b.textContent='✨ '+aiName()+' ile hazırla'}aiDownMark(e);const nice=/credit|prepay|billing|quota|exhaust/i.test(e.message||'')?aiName()+' kredisi/kotası bitmiş (AI Studio\'dan yükle ya da Ayarlar\'dan başka anahtar ekle). Ücretsiz sözlük anlamı kullanıldı.':e.message;const au=$('#aiauto');if(au)au.textContent='⚠️ '+nice;toast(nice)}}
 // Toplu doldurma (kart tarayıcısından)
 async function aiBulk(keys,withImg){const m=$('#bm2');let ok=0,bad=0;for(let i=0;i<keys.length;i++){const k=keys[i],w=D.words[k];if(!w)continue;m.innerHTML=`<div class="box">✨ ${i+1}/${keys.length}: <b>${esc(w.w)}</b>…</div>`;
-  try{const r=await aiJson(cardPrompt(w.w,w.ex||'',k.slice(0,2)));aiApply(k,r);syncLv(D.words[k]);if(withImg)await aiImage(k);ok++}catch(e){bad++;if(/key|anahtar|API_KEY|permission|quota/i.test(e.message)){m.innerHTML=`<div class="box">Durdu: ${esc(e.message)}</div>`;break}}}
+  try{const r=await aiJson(cardPrompt(w.w,w.ex||'',k.slice(0,2)));const linked=lxPrepareForm(k,w.w,k.slice(0,2),r);if(!linked){if(w.of||w.lem)throw Error('Kök bağlantısı');aiApply(k,r);syncLv(D.words[k]);if(withImg)await aiImage(k)}ok++}catch(e){bad++;if(/key|anahtar|API_KEY|permission|quota/i.test(e.message)){m.innerHTML=`<div class="box">Durdu: ${esc(e.message)}</div>`;break}}}
  toast(`✨ ${ok} kart dolduruldu${bad?', '+bad+' hata':''}`);draw()}
 // Ayarlar ekranı
 // Manual, read-only lesson check. No Drive calls or media downloads.
@@ -375,8 +401,7 @@ function bridgeCore(arr,l){AP={empty:0,bad:[],noNote:0,noTr:[],dup:[]};let ok=0,
   if(Array.isArray(r.alt)){altN+=aiAlt(k,r);ok++;continue}
   if(r.tagsonly){if(aiTagsOnly(k,r))ok++;continue}
   if(!validCardTr(r)){AP.noTr.push(word);continue}
-  const lem=String(r.lemma||word).replace(/<[^>]*>/g,'').trim(),lk=wkey(l,lem);
-  if(lk!==k&&!/\s/.test(word)){const base=D.words[lk]||{w:lem,s:1,lv:1,int:0};D.words[lk]=base;aiApply(lk,r);syncLv(base);Object.assign(D.words[k],{of:lk,tr:base.tr,en:base.en})}else{aiApply(k,r);syncLv(D.words[k])}ok++;if(D.words[k]){delete D.words[k].misq;delete D.words[k].prep}}
+  if(!lxPrepareForm(k,word,l,r)){if(D.words[k].of||D.words[k].lem){miss.push(word);continue}aiApply(k,r);syncLv(D.words[k])}ok++;if(D.words[k]){delete D.words[k].misq;delete D.words[k].prep}}
  if(fillN||addN||altN){try{senseSync()}catch(e){}DV++}
  save();return{ok,addN,fillN,altN,miss}}
 function bridgeApply(){
