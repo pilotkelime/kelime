@@ -207,7 +207,7 @@ function dedupWords(){let merged=0,rekeyed=0,skipped=0;const remap={};
   // v674: asıl kart (gk) duruyorken yanında kalmış hafif kopya (notu, resmi, tekrar geçmişi, anlam kartı yok; ör. satır sonunda bölünmüş "hähn-chen") asıl karta katılır: kopya silinir, asıl karta dokunulmaz.
   {const main=D.words[gk],light=k=>{const w=D.words[k];return k!==gk&&!w.note&&!w.img&&!(w.imgs&&w.imgs.length)&&!(w.sc&&(w.sc.reps>0||w.sc.t>0))&&!w.of&&!w.sn&&!w.lem&&!w.flag&&!D.words[k+'#1']&&w.s!=3};
    if(main&&!main.of&&(main.tr||main.note)&&ks.every(k=>k===gk||light(k))&&ks.some(k=>k!==gk)){for(const k of ks)if(k!==gk){delete D.words[k];remap[k]=gk;merged++}continue}}
-  if((D.words[gk]&&!ks.includes(gk))||ks.some(k=>D.words[k].sn||D.words[k].of||D.words[k].lem||D.words[k].cfx||D.words[k+'#1'])||
+  if((D.words[gk]&&!ks.includes(gk))||ks.some(k=>D.words[k].sn||D.words[k].of||D.words[k].lem||(D.words[k].cfx&&!(ks.length==1&&!D.words[gk]))||D.words[k+'#1'])||
     ['tr','en','flag','imgs','img','ex','sc','sl','aiSenses'].some(f=>new Set(group.filter(w=>w[f]).map(w=>JSON.stringify(w[f]))).size>1)){skipped++;continue}
   ks.sort((x,y)=>wScore(D.words[y])-wScore(D.words[x]));const win=D.words[ks[0]];if(win.w)win.w=String(win.w).normalize('NFC').replace(/[\u00AD\u200B-\u200F\u2060\uFEFF]/g,'').replace(/\u00A0/g,' ').trim().replace(/[.,;:!?]+$/,'');
   for(const k of ks.slice(1)){mergeW(win,D.words[k]);merged++}
