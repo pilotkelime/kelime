@@ -155,25 +155,40 @@ function ytLessonMatch(id,l){
  if(ready)return ready;
  return D.texts.find(t=>matches(t)&&(t.ytPending||(!String(t.t||'').trim()&&!t.au&&!t.cues?.length)));
 }
-async function importYoutubeLesson(videoOnly=false){
- const url=(document.querySelector('#lessonYtUrl')||document.querySelector('#yt'))?.value.trim();
- const id=youtubeVideoId(url),status=document.querySelector('#lessonYtStatus'),button=document.querySelector('#lessonYtImport');
+async function importYoutubeLesson(videoOnly=false,trigger=null){
+ const form=trigger?.closest('.lx-youtube-import')||document;
+ const field=form.querySelector('#lessonYtUrl')||form.querySelector('#yt');
+ const id=youtubeVideoId(field?.value.trim()),status=form.querySelector('#lessonYtStatus'),button=form.querySelector('#lessonYtImport');
+ const active=()=>button.isConnected&&field.isConnected&&youtubeVideoId(field.value.trim())===id;
+ function openTarget(lesson){
+  if(!active())return;
+  const i=D.texts.indexOf(lesson);
+  if(i<0||youtubeVideoId(lesson.yt)!==id||lesson.l!==l){
+   status.textContent='Video bağlantısı değişti. Dersi tekrar ekle.';return;
+  }
+  clearInterval(yti);
+  if(yp?.destroy)try{yp.destroy()}catch(_){}
+  yp=null;
+  vlStop();
+  vlCarry=null;
+  openL(i);
+ }
  if(!status||!button)return;
  if(!id){status.textContent='Geçerli bir YouTube bağlantısı yapıştır.';return}
  if(button.disabled)return;
- const l=document.querySelector('#l')?.value||lang(),name=document.querySelector('#lessonYtName')?.value.trim();
- const found=ytLessonMatch(id,l),existing=D.texts.indexOf(found);
+ const l=document.querySelector('#l')?.value||lang(),name=form.querySelector('#lessonYtName')?.value.trim();
+ const found=ytLessonMatch(id,l);
  const pending=found&&(found.ytPending||!ytHasCaptions(found));
- if(found&&(!pending||videoOnly)){status.textContent='Bu video zaten derste kayıtlı; mevcut ders açıldı.';openL(existing);return}
+ if(found&&(!pending||videoOnly)){status.textContent='Bu video zaten derste kayıtlı; mevcut ders açıldı.';openTarget(found);return}
  // A pasted key must work when the user presses the lesson button directly.
  const keyInput=document.querySelector('#ytCapKey'),draftKey=keyInput?.value.trim();
  if(draftKey){localStorage.setItem(YT_CAP_KEY,draftKey);keyInput.value='';const hint=document.querySelector('#lessonYtKeyState');if(hint)hint.textContent='✅ Altyazı anahtarı bu cihazda kayıtlı.'}
  const auto=ytAutoTranscript();
- const local=document.querySelector('#yt')?.lxCaptions;
+ const local=field.lxCaptions;
  const manual=local?.id===id?local.cues:null;
  if(!manual&&!videoOnly&&!youtubeCaptionKey()&&!auto){status.textContent='Hazır altyazı için Supadata anahtarını kaydet veya otomatik dökümü aç.';return}
  if(!manual&&!videoOnly&&!youtubeCaptionKey()&&!aiCfg().key){status.textContent='Otomatik altyazı için Supadata veya Gemini anahtarı gerekiyor. Ayarlar’da kayıtlı anahtarı kontrol et.';return}
- const fallback=document.querySelector('#lessonYtOnly');
+ const fallback=form.querySelector('#lessonYtOnly');
  if(fallback)fallback.disabled=true;
  button.disabled=true;status.textContent=youtubeCaptionKey()?'Supadata altyazısı alınıyor…':'Gemini video dökümü hazırlanıyor…';
  try{
@@ -187,11 +202,11 @@ async function importYoutubeLesson(videoOnly=false){
    catch(e){throw new Error((captionError?'Supadata: '+captionError+' | ':'')+'Gemini: '+(e.message||e))}
   }
   if(!result)throw new Error('Supadata: '+(captionError||'Altyazı servisi yanıt vermedi.'));
-  if(!button.isConnected||youtubeVideoId((document.querySelector('#lessonYtUrl')||document.querySelector('#yt'))?.value.trim())!==id)return;
+  if(!active()){status.textContent='Bağlantı değişti. Yeni video için Dersi ekle’ye dokun.';return}
   const x={id:uid('t'),l,n:name||result.title||'YouTube dersi · '+id,t:result.cues.map(c=>c.t).join('\n'),yt:'https://www.youtube.com/watch?v='+id,cues:result.cues,src:result.src};
   if(videoOnly)x.ytPending=true;
   const current=ytLessonMatch(id,l);
-  if(current&&ytHasCaptions(current)&&!current.ytPending){openL(D.texts.indexOf(current));return}
+  if(current&&ytHasCaptions(current)&&!current.ytPending){openTarget(current);return}
   if(current!==found){status.textContent='Ders listesi değişti. Lütfen tekrar dene.';return}
   const saved=pending?found:x;
   if(pending){
@@ -203,7 +218,7 @@ async function importYoutubeLesson(videoOnly=false){
   }
   save();
   if(!videoOnly)queueLessonTranslations([saved]);
-  openL(D.texts.indexOf(saved))
+  openTarget(saved)
  }catch(e){status.textContent='Ders eklenemedi: '+(e.message||e)+' SRT/VTT dosyası da içe aktarabilirsin.'}
  finally{button.disabled=false;if(fallback)fallback.disabled=false}
 }
