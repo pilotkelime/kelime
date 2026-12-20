@@ -3675,3 +3675,14 @@ body.lx-senthl #vls .vs.on .vt,body.lx-senthl #vpage .vps.on .vt{background:colo
 #sh2 .reader-prefs .reader-content{padding-left:16px!important;padding-right:16px!important;scrollbar-gutter:auto}
 #sh2 .reader-prefs .rp-acc-body,#sh2 .reader-prefs .reader-content>.rp-acc-body{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}
 #sh2 .reader-prefs .reader-prefs-foot{padding-left:16px!important;padding-right:16px!important}
+/* v643: normal okuyucuda da okunan cümlenin rengi isteğe bağlı (kapalıyken renk yok) */
+body:not(.lx-senthl) .rd2 .ss.on,body:not(.lx-senthl) #txt .ss.on{background:transparent!important;box-shadow:none!important}
+/* v643: menü başlığı uzunsa kapat düğmesinin altına girmez; çeviri satırındaki seçim kutusu ve düğme aynı hizada */
+#sh2 .reader-prefs-head{display:flex;align-items:flex-start;gap:12px}
+#sh2 .reader-prefs-head>div{flex:1;min-width:0}
+#sh2 .reader-prefs-head>div b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sh2 .reader-prefs-head>button{flex:none}
+#sh2 .reader-prefs .reader-content .row,#sh2 .reader-prefs .reader-content .rp-mode-row{margin-left:0!important;margin-right:0!important;width:100%;box-sizing:border-box}
+#sh2 .reader-prefs .reader-content select{margin:0!important;box-sizing:border-box}
+#sh2 .reader-prefs .reader-content .row>*{margin-top:0!important;margin-bottom:0!important}
+#sh2 .reader-prefs-head>div b{align-self:stretch!important;max-width:100%!important;width:100%}

@@ -253,7 +253,7 @@ function readPage(x){if(mode==='read'&&!D.rdLegacyPages)return readPaged(x);cons
 let rdOn=false,rdJ=0,rdRunId=0,rdPreparing=false;
 function rdPlayButtons(html,playing,busy=false){for(const id of ['rdpl','rdcompact']){const b=document.getElementById(id);if(!b)continue;b.innerHTML=html;b.disabled=busy;const label=busy?'Ses hazırlanıyor':playing?'Duraklat':'Oynat';b.setAttribute('aria-label',label);b.title=label}}
 function rdPlayState(){rdPlayButtons(lxIcon(rdOn?'pause':'play','solo'),rdOn)}
-function rdStop(){rdRunId++;if(rdOn){rdOn=false;try{speechSynthesis.cancel()}catch(e){} }if(typeof ttsStop==='function')ttsStop();removeEventListener('scroll',rdScrollProgress);rdPlayState();document.querySelectorAll('#txt .ss.on').forEach(e=>e.classList.remove('on'))}
+function rdStop(){rdRunId++;if(rdOn){rdOn=false;try{speechSynthesis.cancel()}catch(e){} }if(typeof ttsStop==='function')ttsStop();removeEventListener('scroll',rdScrollProgress);rdPlayState();document.querySelectorAll('#txt .ss.on').forEach(e=>e.classList.remove('on'));try{rdPen.stop()}catch(_){}}
 function rdScrollProgress(){const box=$('#txt'),bar=$('.vprog i');if(!box||!bar)return;const start=scrollY+box.getBoundingClientRect().top,max=Math.max(0,box.offsetHeight-innerHeight+Math.max(0,start));const pct=max?Math.max(0,Math.min(100,Math.round(100*(scrollY-start)/max))):100;bar.style.width=pct+'%';rdSetProg(pct/100,pct+'%')}
 async function rdToggle(){if(rdPreparing)return;if(rdOn){rdStop();return}const x=D.texts[cur];if(x&&!x.au&&typeof ttsGenerateLesson==='function'&&typeof ttsConfigured==='function'&&ttsConfigured()&&typeof ttsEnabled==='function'&&ttsEnabled(x.l)){
  const run=++rdRunId;rdPreparing=true;rdPlayButtons('<span class="plspin" aria-label="Ses hazırlanıyor"></span>',false,true);try{await ttsGenerateLesson(x,(n,total)=>{if(rdRunId===run)rdPlayButtons(n+'/'+total,false,true);toast('ElevenLabs sesi hazırlanıyor · '+n+'/'+total)});
@@ -261,15 +261,38 @@ async function rdToggle(){if(rdPreparing)return;if(rdOn){rdStop();return}const x
  }catch(e){if(rdRunId===run)toast('Ses üretilemedi: '+(e.message||e));return}finally{rdPreparing=false;if(tab==='lesson')rdPlayState()}}
  rdOn=true;rdPlayState();rdSay()}
 function rdSentenceStart(){rdOn=true;rdPlayState();rdSay()}
+// v643: normal okuyucuda (seslendirme) akan çizgi: kelimelere telefonun bildirdiği konum (onboundary) ya da süre tahmini ile; sesli dersteki çizginin aynısı (#vlpen2)
+window.rdPen=(()=>{let st=null,raf=0;const pen=()=>{let p=document.getElementById('vlpen2');if(!p){p=document.createElement('i');p.id='vlpen2';p.setAttribute('aria-hidden','true');document.body.append(p)}return p};
+ const hide=()=>{const p=document.getElementById('vlpen2');if(p)p.style.display='none'};
+ function start(el,text,rate){stop();if(!el)return;const ws=[...el.querySelectorAll('.w')];if(!ws.length)return;let ptr=0;const low=text.toLowerCase();const at=ws.map(w=>{const i=low.indexOf(w.textContent.toLowerCase(),ptr);const k=i<0?ptr:i;ptr=k+w.textContent.length;return k});
+  const words=(text.match(/\S+/g)||[]).length;st={el,ws,at,len:text.length,t0:performance.now(),dur:Math.max(.8,words*.4/(rate||1)),ci:-1,ciAt:0,cps:null,off:null,lk:null,x:null};loop()}
+ function mark(ci){if(!st||ci==null)return;const now=performance.now();st.ci=ci;st.ciAt=now;const el=(now-st.t0)/1000;if(ci>3&&el>.2)st.cps=ci/el}
+ function stop(){st=null;cancelAnimationFrame(raf);hide()}
+ function loop(){raf=requestAnimationFrame(loop);if(!st||!st.el.isConnected||!rdOn||tab!=='lesson'){if(!rdOn||tab!=='lesson')stop();return}
+  const P=readerPrefs();if(!P.wordFollow||P.wordStyle!=='flow'||document.querySelector('#sh2,#sh:not(:empty)')){hide();return}
+  const now=performance.now(),cps=st.cps||st.len/st.dur;let pos=st.ci>=0?st.ci+(now-st.ciAt)/1000*cps:(now-st.t0)/1000*cps;
+  // telefon kelime konumu bildiriyorsa çizgi bildirilen kelimeyi en fazla bir kelime aşar; bildirmiyorsa (1,2 sn içinde hiç gelmezse) süre tahmini; hiçbir zaman geri gitmez
+  const bd=st.ci>=0,noBd=!bd&&now-st.t0>1200;if(bd){let k=0;while(k<st.at.length-1&&st.at[k+1]<=st.ci)k++;const cap=st.at[k+2]??st.len;pos=Math.min(pos,cap-.01)}else if(!noBd)pos=Math.min(pos,(st.at[1]??st.len)-.01);
+  pos=Math.max(pos,st.last||0);st.last=pos;let i=0;while(i<st.at.length-1&&st.at[i+1]<=pos)i++;
+  const A=st.ws[i],B=st.ws[i+1],a=st.at[i],b=st.at[i+1]??st.len,u=Math.max(0,Math.min(1,(pos-a)/Math.max(1,b-a)));const ra=A.getClientRects()[0];if(!ra){hide();return}
+  const h=ra.height||20,rb=B&&B.getClientRects()[0],sameLine=rb&&Math.abs(rb.top-ra.top)<h*.6;const hx=sameLine?ra.left+(rb.left-ra.left)*u:ra.left+ra.width*u;
+  if(ra.bottom<0||ra.top>innerHeight-60){hide();return}
+  try{const hit=document.elementFromPoint(Math.min(innerWidth-2,Math.max(2,ra.left+ra.width/2)),ra.top+Math.min(h/2,10));if(hit&&hit!==A&&!A.contains(hit)&&!hit.contains(A)){hide();return}}catch(_){}
+  const gp=A.classList.contains('hasgl')?.66*(parseFloat(getComputedStyle(A).fontSize)||18):0,ref=st.el.getBoundingClientRect().top,y0=ra.bottom-gp+1,lk=Math.round((A.offsetTop||0)/Math.max(8,h*.6));
+  const same=st.lk===lk&&st.x!=null;st.off=same?Math.min(st.off,y0-ref):y0-ref;st.lk=lk;st.x=same&&Math.abs(hx-st.x)<300?st.x+(hx-st.x)*.55:hx;
+  const w=Math.max(110,Math.min(200,h*5.5)),lf=st.x-w*.82,par=st.el.getBoundingClientRect(),cl=Math.max(0,par.left-lf),cr=Math.max(0,lf+w-par.right-4),p=pen();
+  p.style.display='block';p.style.width=w+'px';p.style.clipPath='inset(0 '+cr.toFixed(1)+'px 0 '+cl.toFixed(1)+'px)';p.style.transform='translate('+lf.toFixed(1)+'px,'+(ref+st.off).toFixed(1)+'px)'}
+ return{start,mark,stop}})();
 async function rdSay(){const x=D.texts[cur],single=mode==='sent',sp=[...document.querySelectorAll('#txt .ss')];if(!rdOn||!x)return;if(!single&&rdJ>=sp.length){rdJ=0;rdStop();return}
  const run=++rdRunId,j=rdJ,text=single?sentText(x):sp[j].textContent;
  if(!single){sp.forEach((e,i)=>e.classList.toggle('on',i===j));sp[j].scrollIntoView({block:mode==='scroll'?'start':'center',behavior:'smooth'})}
+ try{rdPen.start(single?document.querySelector('#txt'):sp[j],text,D.rspd||1)}catch(_){}
  const current=()=>rdOn&&rdRunId===run&&rdJ===j;
  const next=()=>{if(!current())return;if(single){rdStop();return}rdJ++;rdSay()};
  if(typeof ttsEnabled==='function'&&ttsEnabled(x.l)){
   let epoch;try{const play=ttsPlay(text,x.l,D.rspd||1);epoch=ttsEpoch;await play;if(current()){if(ttsEpoch===epoch)next();else{rdOn=false;rdPlayState()}}return}
   catch(e){if(!current())return;if(e.name==='AbortError'||(epoch!==undefined&&ttsEpoch!==epoch)){rdOn=false;rdPlayState();return}toast('Bulut sesi alınamadı; telefon sesi kullanılıyor.')}}
- try{const u=new SpeechSynthesisUtterance(text);u.lang=x.l==='de'?'de-DE':x.l==='ru'?'ru-RU':'en-US';u.rate=D.rspd||1;if(typeof pickVoice==='function'){const v=pickVoice(u.lang);if(v){u.voice=v;u.lang=v.lang||u.lang}}u.onend=next;u.onerror=()=>{if(current())rdStop()};speechSynthesis.cancel();speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){if(current())rdStop()}}
+ try{const u=new SpeechSynthesisUtterance(text);u.lang=x.l==='de'?'de-DE':x.l==='ru'?'ru-RU':'en-US';u.rate=D.rspd||1;if(typeof pickVoice==='function'){const v=pickVoice(u.lang);if(v){u.voice=v;u.lang=v.lang||u.lang}}u.onboundary=e=>{try{if(current())rdPen.mark(e.charIndex)}catch(_){}};u.onend=next;u.onerror=()=>{if(current())rdStop()};speechSynthesis.cancel();speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){if(current())rdStop()}}
 function rdSkip(d){if(mode==='sent'){sGo(d);return}const n=document.querySelectorAll('#txt .ss').length;rdJ=Math.max(0,Math.min(n-1,rdJ+d));if(rdOn){rdRunId++;try{speechSynthesis.cancel()}catch(e){}if(typeof ttsStop==='function')ttsStop();setTimeout(rdSay,80)}else document.querySelectorAll('#txt .ss').forEach((e,j)=>e.classList.toggle('on',j===rdJ))}
 const RD_SPEEDS=[0.5,0.6,0.7,0.75,0.8,0.9,1,1.1,1.25,1.5];
 function rdSpeed(){const old=document.getElementById('rsm');if(old){old.remove();return}const cur0=D.rspd||1,m=document.createElement('div');m.id='rsm';m.setAttribute('role','menu');m.setAttribute('aria-label','Okuma hızı');
