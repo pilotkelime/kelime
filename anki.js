@@ -523,8 +523,9 @@ function lxPhotoPatch(w,names,idx){
  if(w.note){
   const f=w.note.f.slice(),raw=f[idx]||'';let n=0;
   const replaced=raw.replace(/(<img\b[^>]*?\s+src\s*=\s*)(?:"[^"]*"|'[^']*'|[^\s>]+)/gi,(_,prefix)=>prefix+'"'+names[n++]+'"');
-  if(n!==lxPhotoOld(w).length)throw Error('Resim alanı okunamadı.');
-  f[idx]=replaced+names.slice(n).map(k=>'<img src="'+k+'">').join('');
+  // v671: nottaki <img> sayısı sözlükteki resim sayısıyla aynı değilse (ör. notta emoji var, resim yalnız sözlükte) alan baştan kurulur; eskiden 'Resim alanı okunamadı' deyip kartı atlıyordu
+  if(n!==lxPhotoOld(w).length){const rest=raw.replace(/<img\b[^>]*>/gi,''),keep=/[\p{L}\p{N}]/u.test(rest.replace(/<[^>]+>/g,''))?rest:'';f[idx]=keep+names.map(k=>'<img src="'+k+'">').join('')}
+  else f[idx]=replaced+names.slice(n).map(k=>'<img src="'+k+'">').join('');
   if(JSON.stringify(lxPhotoParts(f[idx]).imgs)!==JSON.stringify(names))throw Error('Resim sırası doğrulanamadı.');
   next.note={...w.note,f}
  }
