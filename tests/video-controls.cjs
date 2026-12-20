@@ -7,7 +7,7 @@ const c={D:{texts:[{cues:cs}],vlMode:'sent',vloop:true},cur:0,vlIdx:0,window:{},
 vm.createContext(c);
 vm.runInContext(source.slice(source.indexOf('// Ignore stale YouTube'),source.indexOf('function vlSentShow')),c);
 vm.runInContext(source.slice(source.indexOf('function vlPause('),source.indexOf('// Ignore stale YouTube')),c);
-const tick=source.slice(source.indexOf('vlTimer=setInterval(()=>{')+'vlTimer=setInterval(()=>{'.length,source.indexOf('},200)});vlCap()'));
+const tick=source.slice(source.indexOf('vlTimer=setInterval(()=>{')+'vlTimer=setInterval(()=>{'.length,source.indexOf('},200)}).catch('));
 vm.runInContext('function tick(){const x=D.texts[cur];'+tick+'}',c);
 c.vlGo(1);assert.equal(c.vlIdx,1);assert.equal(c.window.vlStopAt,null,'sentence mode now auto-advances');
 c.tick();assert.equal(c.vlIdx,1,'stale playback time cannot reset selection');assert.equal(state,1);
