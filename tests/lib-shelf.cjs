@@ -8,7 +8,7 @@ await p.evaluate((lg)=>{localStorage.removeItem('lexora-libf');libFClear();libSh
  const C=[['Alfa','Haberler',1],['Beta','Haber',2],['Gama','Bilim-Teknik',2],['Delta','Bilim ve Teknoloji',3],['Epsilon','İş-Finans',3],['Zeta','Kitaplar',0],['Eta','Benim Özel',4],['Teta','',5]];
  D.courses=C.map((x,i)=>({id:'c'+i,n:x[0],l:lg,cat:x[1]||undefined,lvl:x[2]||undefined}));
  D.texts=[];D.courses.forEach((c,i)=>{for(let k=1;k<=3;k++)D.texts.push({id:'t'+i+k,l:lg,c:c.id,n:c.n+' '+k,t:'Hello world. Test lesson.',yt:i===2?'dQw4w9WgXcQ':undefined,au:i===3?'https://x.test/a.mp3':undefined})});
- D.texts[0].done=D.texts[1].done=D.texts[2].done=true;D.texts[3].done=true;D.texts[4].tg=['uçak'];
+ D.texts[0].done=D.texts[1].done=D.texts[2].done=true;D.texts[3].done=true;D.texts[4].tg=['uçak'];D.texts[2].yt='dQw4w9WgXcQ';D.texts.filter(t=>t.c==='c1').forEach(t=>t.cover='https://x.test/c.jpg');
  D.libEdit=false;D.libSort='smart';save();setAppLang(lg);tab='lib';libView='courses';draw()},lg);
 await p.waitForTimeout(400);
 const cats=await p.evaluate(()=>D.courses.map(c=>libMeta(c).cat));
@@ -38,7 +38,13 @@ assert.deepEqual(await p.$$eval('.lgrid .lrow2 .li>b',e=>e.map(x=>x.textContent)
 await p.evaluate(()=>{libFClear();libFTog('lv',6);document.getElementById('sh2').remove();libShow('c')});await p.waitForTimeout(150);
 assert.equal(await p.locator('.lib-empty').count(),1);await p.click('.lib-empty button');await p.waitForTimeout(150);assert.equal(await p.locator('.lgrid .lrow2').count(),8);
 // tür sekmeleri + eski görünüm adları
-await p.click('.lib-kinds>button:has-text("Video")');await p.waitForTimeout(150);assert.deepEqual(await p.$$eval('.lgrid .lrow2 .li>b',e=>e.map(x=>x.textContent)),['Gama']);
+await p.click('.lib-kinds>button:has-text("Video")');await p.waitForTimeout(150);assert.deepEqual(await p.$$eval('.lgrid .lrow2 .li>b',e=>e.map(x=>x.textContent)),['Alfa','Gama'],'videolu dersi olan her kurs');
+assert.match(await p.textContent('.lgrid .lrow2 .lib-meta'),/1 video · 3 ders/);
+await p.click('.lib-seg>button:has-text("Dersler")');await p.waitForTimeout(150);assert.deepEqual(await p.$$eval('.lgrid .lrow2 .li>b',e=>e.map(x=>x.textContent)),['Alfa 3','Gama 1','Gama 2','Gama 3'],'yalnız videolu dersler');
+await p.click('.lib-kinds>button:has-text("Okuma")');await p.waitForTimeout(150);assert.equal(await p.locator('.lgrid .lrow2').count(),17,'metin dersleri');await p.click('.lib-seg>button:has-text("Kurslar")');
+await p.click('.lib-kinds>button:has-text("Listeler")');await p.waitForTimeout(150);assert.equal(await p.locator('.lgrid .lrow2').count(),0,'kapaklı ders liste sayılmaz');
+assert.deepEqual(await p.$$eval('.lib-kinds>button',e=>e.slice(0,3).map(x=>x.textContent)),['Güncel','Playlist','Tümü']);
+await p.click('.lib-sortbtn');await p.click('.lsort-info .lx-info');await p.waitForTimeout(150);assert.match(await p.textContent('#lxInfoPop'),/A1/);await p.mouse.click(5,5);await p.evaluate(()=>{const m=document.getElementById('sh2');if(m)m.remove();const i=document.getElementById('lxInfoPop');if(i)i.remove()});
 await p.click('.lib-kinds>button:has-text("Sesli")');await p.waitForTimeout(150);assert.deepEqual(await p.$$eval('.lgrid .lrow2 .li>b',e=>e.map(x=>x.textContent)),['Delta']);
 for(const v of['levels','categories','tags']){await p.evaluate(v=>{libShow('c');libSet(v)},v);assert.equal(await p.evaluate(()=>libView),'courses',v)}
 await p.evaluate(()=>{libShow('c');libCategory='Bilim-Teknik';libView='categories';draw()});await p.waitForTimeout(150);assert.equal(await p.evaluate(()=>libF.cat),'Bilim ve Teknoloji');assert.equal(await p.locator('.lgrid .lrow2').count(),2);

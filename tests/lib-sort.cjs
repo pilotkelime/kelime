@@ -13,7 +13,7 @@ assert.equal(await p.evaluate(()=>D.libSort),'name');assert.equal(await p.locato
 const names=await p.evaluate(()=>sortedCourses(D.courses.filter(c=>c.l==='en')).map(c=>c.n));assert.deepEqual(names,['Alfa','Mavi','Zeta']);
 assert.deepEqual(await p.$$eval('.lgrid .lrow2 .li>b',e=>e.map(x=>x.textContent)),['Alfa','Mavi','Zeta'],'ekranda A-Z');
 assert.ok((await p.textContent('.lib-sortbtn')).includes('A–Z'),'düğme etiketi');
-await p.click('.lib-sortbtn');await p.click('text=Akıllı sıra');await p.waitForTimeout(200);
+await p.click('.lib-sortbtn');await p.click('.lsort>button:has-text("Akıllı sıra")');await p.waitForTimeout(200);
 assert.deepEqual(await p.$$eval('.lgrid .lrow2 .li>b',e=>e.map(x=>x.textContent)),['Alfa','Mavi','Zeta'],'seviye A1,A2,B1');
 assert.equal(await p.evaluate(()=>D.libSort),'smart');
 await p.click('.lib-sortbtn');await p.click('text=Elle sırala');await p.waitForTimeout(200);
