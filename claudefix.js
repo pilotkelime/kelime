@@ -23,7 +23,7 @@ function lxClaudeRow(k,w){
  if(Array.isArray(w.seen)&&w.seen.length)r.seen=w.seen.slice(0,2).map(x=>String(x&&x.s||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,240));
  return r
 }
-function lxClaudeTodo(){return Object.entries(D.words).filter(([k,w])=>w&&!w.of&&!w.cfx&&(w.tr||w.en||w.note)).sort((x,y)=>(lxImp(x)-lxImp(y))||0)}
+function lxClaudeTodo(){return Object.entries(D.words).filter(([k,w])=>w&&!w.of&&!w.cfx&&[1,2].includes(+w.s)&&(w.tr||w.en||w.note)).sort((x,y)=>(lxImp(x)-lxImp(y))||0)}
 async function lxClaudeExport(only,cnt){
  const st=document.getElementById('lxClaudeStatus');const say=t=>{if(st)st.textContent=t};
  try{
