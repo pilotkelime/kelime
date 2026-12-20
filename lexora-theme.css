@@ -3691,3 +3691,8 @@ body.rdpagemode #v{padding-bottom:calc(var(--rdbar,86px) + 6px)!important}
 /* v645: okunan cümle hiçbir modda yazı rengini değiştirmez (kelime renkleri/zeminleri okunur kalır); renkli zemin yalnız ayar açıkken ve çok açık */
 #vls .vs.on .vt,#vpage .vps.on,#vpage .vps.on .vt,#txt .ss.on{color:inherit!important}
 body.lx-senthl .rd2 .ss.on{background:color-mix(in srgb,var(--ac,#0d7e80) 8%,transparent)!important;box-shadow:none!important}
+/* v647: ders kelimeleri penceresindeki çalışma kutucukları ayarlar > Çalış ile aynı (3×3) */
+.lesson-study-actions.rp-study-modes{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lesson-study-actions.rp-study-modes button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;padding:8px 4px;font-size:13px;font-weight:700;border-radius:14px;line-height:1.1;white-space:nowrap}
+.lesson-study-actions.rp-study-modes button i{font-style:normal;font-size:22px;line-height:1}
+.lesson-study-actions.rp-study-modes button[disabled]{opacity:.45}

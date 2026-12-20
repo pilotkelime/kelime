@@ -219,7 +219,7 @@ async function lookup(word,l,w){const sug=$('#sug'),str=$('#str');
 
 // Quizlet tarzı deste çalışması
 let studyDeck='';
-function studyDeckOpen(d){studyDeck=decodeURIComponent(d);rv=null;document.body.classList.remove('reviewing');tab='study';mode='fc';q=null;draw()}
+function studyDeckOpen(d){try{lessonWordStudy=null}catch(_){}studyDeck=decodeURIComponent(d);rv=null;document.body.classList.remove('reviewing');tab='study';mode='fc';q=null;draw()}
 
 // Öbekler (LingQ): kelime grubu seçme ve metinde altı çizili gösterme
 const norm=s=>String(s).toLowerCase().replace(/’/g,"'");
