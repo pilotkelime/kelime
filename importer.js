@@ -93,8 +93,68 @@ function youtubeTranscriptCues(items){if(!Array.isArray(items))throw new Error('
 const YT_CAP_KEY='lexora-youtube-caption-key';
 function youtubeCaptionKey(){return localStorage.getItem(YT_CAP_KEY)||''}
 function saveYoutubeCaptionKey(inputId='ytCapKey'){const el=document.getElementById(inputId),key=el?.value.trim()||'';if(!el)return;if(key)localStorage.setItem(YT_CAP_KEY,key);else localStorage.removeItem(YT_CAP_KEY);el.value='';const m=document.getElementById(inputId==='ytCapKey'?'lessonYtStatus':'ytCapSettingsStatus');if(m)m.textContent=key?'Altyazı anahtarı bu cihazda kaydedildi.':'Altyazı anahtarı bu cihazdan silindi.';const hint=document.getElementById('lessonYtKeyState');if(hint)hint.textContent=key?'✅ Altyazı anahtarı bu cihazda kayıtlı.':'Altyazı anahtarı henüz kayıtlı değil.'}
-async function youtubeTranscriptCaptions(id,l){const key=youtubeCaptionKey();if(!key)throw new Error('Altyazı servisi anahtarı kayıtlı değil.');const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);try{let u='https://api.supadata.ai/v1/transcript?url='+encodeURIComponent('https://www.youtube.com/watch?v='+id)+'&lang='+encodeURIComponent(l)+'&mode=native&text=false';for(let attempt=0;attempt<30;attempt++){const r=await fetch(u,{headers:{'x-api-key':key},signal:controller.signal});let data;try{data=await r.json()}catch(_){throw new Error('Altyazı servisi okunabilir yanıt vermedi.')}if(r.status===202&&data.jobId){u='https://api.supadata.ai/v1/transcript/'+encodeURIComponent(data.jobId);await new Promise(ok=>setTimeout(ok,1000));continue}if(data.status==='queued'||data.status==='active'){await new Promise(ok=>setTimeout(ok,1000));continue}if(!r.ok||r.status===206||data.status==='failed')throw new Error(data.details||data.message||data.error?.details||data.error?.message||'Altyazı servisi HTTP '+r.status);if(data.status==='completed'&&data.result)data=data.result;if(data.lang&&!data.lang.toLowerCase().startsWith(l))throw new Error('Videonun seçilen dilde altyazısı bulunamadı.');const cues=youtubeTranscriptCues((data.content||[]).map(s=>({a:Number(s.offset)/1000,z:(Number(s.offset)+Number(s.duration))/1000,t:s.text})));return{title:'',cues,src:'youtube-captions'}}throw new Error('Altyazı servisi zaman aşımına uğradı.')}finally{clearTimeout(timer)}}
+function youtubeNativeCues(data){
+ const rows=Array.isArray(data.content)?data.content:data.transcript;
+ if(!Array.isArray(rows))throw new Error('Zamanlı altyazı alınamadı.');
+ const cues=youtubeTranscriptCues(rows.map(s=>({a:Number(s.offset)/1000,z:(Number(s.offset)+Number(s.duration))/1000,t:s.text})));
+ // Rolling captions often remain visible after the next line starts.
+ for(let i=1;i<cues.length;i++){
+  const prev=cues[i-1],next=cues[i];
+  if(next.a>prev.a&&prev.z>next.a)prev.z=next.a;
+ }
+ return cues;
+}
+function ytAutoTranscript(){
+ return localStorage.getItem('lexora-yt-auto-transcript')!=='off';
+}
+function ytCaptionPreference(){
+ return `<label style="display:flex;align-items:center;gap:8px;margin:8px 0">
+ <input type="checkbox" style="width:auto;flex:none" ${ytAutoTranscript()?'checked':''}
+ onchange="localStorage.setItem('lexora-yt-auto-transcript',this.checked?'on':'off')">
+ <span>Hazır altyazı yoksa konuşmayı otomatik yazıya dök</span></label>
+ <small class="lx-add-desc">Ses dökümü ek kredi kullanabilir. Kapalıyken yalnızca hazır altyazı aranır.</small>`;
+}
+async function youtubeTranscriptCaptions(id,l,auto=ytAutoTranscript(),progress=()=>{}){
+ const key=youtubeCaptionKey();
+ if(!key)throw new Error('Altyazı servisi anahtarı kayıtlı değil.');
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),600000);
+ let url='https://api.supadata.ai/v1/transcript?url='+encodeURIComponent('https://www.youtube.com/watch?v='+id)
+   +'&lang='+encodeURIComponent(l)+'&mode='+(auto?'auto':'native')+'&text=false';
+ try{
+  for(let attempt=0;attempt<130;attempt++){
+   const r=await fetch(url,{headers:{'x-api-key':key},signal:controller.signal});
+   let data=await r.json().catch(()=>null);
+   if(!data)throw new Error('Altyazı servisi okunabilir yanıt vermedi.');
+   if(r.ok&&(r.status===202||['queued','active','processing','pending','running'].includes(data.status))){
+    if(data.jobId)url='https://api.supadata.ai/v1/transcript/'+encodeURIComponent(data.jobId);
+    if(!url.includes('/transcript/'))throw new Error('Altyazı işlem numarası alınamadı.');
+    progress('Zamanlı altyazı hazırlanıyor… Uzun videolarda bu işlem birkaç dakika sürebilir.');
+    await new Promise(ok=>setTimeout(ok,Math.min(5000,1000+attempt*500)));
+    continue;
+   }
+   if(r.status===206)throw new Error('Bu video için hazır altyazı bulunamadı.');
+   if(!r.ok||data.status==='failed')throw new Error(data.details||data.message||data.error?.details||data.error?.message||'Altyazı servisi HTTP '+r.status);
+   if(data.status==='completed'&&data.result)data=data.result;
+   if(data.lang&&!data.lang.toLowerCase().startsWith(l))throw new Error('Seçilen dilde altyazı bulunamadı. Mevcut diller: '+(data.availableLangs||[data.lang]).join(', '));
+   return {title:'',cues:youtubeNativeCues(data),src:'youtube-captions'};
+  }
+  throw new Error('Altyazı servisi zaman aşımına uğradı.');
+ }catch(e){
+  if(controller.signal.aborted)throw new Error('Altyazı işlemi 10 dakika içinde tamamlanmadı.');
+  throw e;
+ }finally{clearTimeout(timer)}
+}
 async function youtubeTranscriptGemini(id,l){const c=aiCfg();if(!c.key)throw new Error('Otomatik döküm için Ayarlar → Gemini bölümüne API anahtarı ekle.');const model=c.txt||'gemini-flash-latest',url='https://www.youtube.com/watch?v='+id,language=l==='ru'?'Russian':l==='de'?'German':'English';const prompt=`Listen to the public YouTube video and transcribe its spoken ${language} verbatim in the original language. Return EVERY spoken sentence in order with start and end times in seconds. Never invent content or timestamps. Do not translate. Return JSON only: {"title":"short descriptive title","cues":[{"a":0.0,"z":2.5,"t":"spoken words"}]}. If the audio cannot be accessed or there is no ${language} speech, return {"cues":[]}.`;const j=await gemFetch(`models/${model}:generateContent`,{contents:[{role:'user',parts:[{fileData:{fileUri:url}},{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0,maxOutputTokens:16384}});const raw=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');let data;try{data=JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g,''))}catch(_){throw new Error('Otomatik döküm tamamlanamadı veya yanıt eksik geldi. Kısa video ya da SRT/VTT dosyası dene.')}return{title:String(data.title||'').slice(0,120),cues:youtubeTranscriptCues(data.cues)}}
+function ytHasCaptions(lesson){
+ return Array.isArray(lesson?.cues)&&lesson.cues.some(q=>q&&String(q.t||'').trim()&&Number.isFinite(+q.a)&&+q.a>=0);
+}
+function ytLessonMatch(id,l){
+ const matches=t=>t&&t.l===l&&youtubeVideoId(t.yt||'')===id;
+ // Prefer a usable lesson even if an earlier import left a blank record.
+ const ready=D.texts.find(t=>matches(t)&&ytHasCaptions(t)&&!t.ytPending);
+ if(ready)return ready;
+ return D.texts.find(t=>matches(t)&&(t.ytPending||(!String(t.t||'').trim()&&!t.au&&!t.cues?.length)));
+}
 async function importYoutubeLesson(videoOnly=false){
  const url=(document.querySelector('#lessonYtUrl')||document.querySelector('#yt'))?.value.trim();
  const id=youtubeVideoId(url),status=document.querySelector('#lessonYtStatus'),button=document.querySelector('#lessonYtImport');
@@ -102,15 +162,17 @@ async function importYoutubeLesson(videoOnly=false){
  if(!id){status.textContent='Geçerli bir YouTube bağlantısı yapıştır.';return}
  if(button.disabled)return;
  const l=document.querySelector('#l')?.value||lang(),name=document.querySelector('#lessonYtName')?.value.trim();
- const existing=D.texts.findIndex(t=>youtubeVideoId(t.yt||'')===id&&t.l===l);
- const pending=existing>=0&&D.texts[existing].ytPending;
- if(existing>=0&&(!pending||videoOnly)){status.textContent='Bu video zaten derste kayıtlı; mevcut ders açıldı.';openL(existing);return}
+ const found=ytLessonMatch(id,l),existing=D.texts.indexOf(found);
+ const pending=found&&(found.ytPending||!ytHasCaptions(found));
+ if(found&&(!pending||videoOnly)){status.textContent='Bu video zaten derste kayıtlı; mevcut ders açıldı.';openL(existing);return}
  // A pasted key must work when the user presses the lesson button directly.
  const keyInput=document.querySelector('#ytCapKey'),draftKey=keyInput?.value.trim();
  if(draftKey){localStorage.setItem(YT_CAP_KEY,draftKey);keyInput.value='';const hint=document.querySelector('#lessonYtKeyState');if(hint)hint.textContent='✅ Altyazı anahtarı bu cihazda kayıtlı.'}
+ const auto=ytAutoTranscript();
  const local=document.querySelector('#yt')?.lxCaptions;
  const manual=local?.id===id?local.cues:null;
- if(!manual&&!videoOnly&&!youtubeCaptionKey()&&!aiCfg().key){status.textContent='Otomatik altyazı için Supadata veya Gemini anahtarı gerekiyor. Videoyu altyazısız kaydedebilirsin.';return}
+ if(!manual&&!videoOnly&&!youtubeCaptionKey()&&!auto){status.textContent='Hazır altyazı için Supadata anahtarını kaydet veya otomatik dökümü aç.';return}
+ if(!manual&&!videoOnly&&!youtubeCaptionKey()&&!aiCfg().key){status.textContent='Otomatik altyazı için Supadata veya Gemini anahtarı gerekiyor. Ayarlar’da kayıtlı anahtarı kontrol et.';return}
  const fallback=document.querySelector('#lessonYtOnly');
  if(fallback)fallback.disabled=true;
  button.disabled=true;status.textContent=youtubeCaptionKey()?'Supadata altyazısı alınıyor…':'Gemini video dökümü hazırlanıyor…';
@@ -118,8 +180,8 @@ async function importYoutubeLesson(videoOnly=false){
   let result,captionError='';
   if(videoOnly)result={cues:[],src:'youtube-video'};
   else if(manual)result={cues:youtubeTranscriptCues(manual),src:'youtube-srt'};
-  else if(youtubeCaptionKey()){try{result=await youtubeTranscriptCaptions(id,l)}catch(e){captionError=e.message||String(e)}}
-  if(!result&&aiCfg().key){
+  else if(youtubeCaptionKey()){try{result=await youtubeTranscriptCaptions(id,l,auto,msg=>{status.textContent=msg})}catch(e){captionError=e.message||String(e)}}
+  if(!result&&auto&&aiCfg().key&&button.isConnected){
    status.textContent=captionError?'Supadata: '+captionError+' · Gemini deneniyor…':'Gemini video dökümü hazırlanıyor…';
    try{result={...await youtubeTranscriptGemini(id,l),src:'youtube-gemini'}}
    catch(e){throw new Error((captionError?'Supadata: '+captionError+' | ':'')+'Gemini: '+(e.message||e))}
@@ -128,7 +190,10 @@ async function importYoutubeLesson(videoOnly=false){
   if(!button.isConnected||youtubeVideoId((document.querySelector('#lessonYtUrl')||document.querySelector('#yt'))?.value.trim())!==id)return;
   const x={id:uid('t'),l,n:name||result.title||'YouTube dersi · '+id,t:result.cues.map(c=>c.t).join('\n'),yt:'https://www.youtube.com/watch?v='+id,cues:result.cues,src:result.src};
   if(videoOnly)x.ytPending=true;
-  const saved=pending?D.texts[existing]:x;
+  const current=ytLessonMatch(id,l);
+  if(current&&ytHasCaptions(current)&&!current.ytPending){openL(D.texts.indexOf(current));return}
+  if(current!==found){status.textContent='Ders listesi değişti. Lütfen tekrar dene.';return}
+  const saved=pending?found:x;
   if(pending){
    Object.assign(saved,{t:x.t,cues:x.cues,src:x.src,mt:Date.now()});
    delete saved.ytPending;
