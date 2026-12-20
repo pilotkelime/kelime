@@ -3686,3 +3686,4 @@ body:not(.lx-senthl) .rd2 .ss.on,body:not(.lx-senthl) #txt .ss.on{background:tra
 #sh2 .reader-prefs .reader-content select{margin:0!important;box-sizing:border-box}
 #sh2 .reader-prefs .reader-content .row>*{margin-top:0!important;margin-bottom:0!important}
 #sh2 .reader-prefs-head>div b{align-self:stretch!important;max-width:100%!important;width:100%}
+body.rdpagemode #v{padding-bottom:calc(var(--rdbar,86px) + 6px)!important}
