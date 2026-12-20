@@ -155,10 +155,10 @@ try{
  const saved=localStorage.getItem('lexora-dict-view');
  if(lxDictOptions.some(([id])=>id===saved))lxDictMode=saved;
 }catch(_){}
-function lxDictControls(){
- return `<div class="lx-dict-view" role="group" aria-label="Sözlük dili">${lxDictOptions.map(([id,label])=>
-   `<button type="button" data-view="${id}" aria-pressed="${lxDictMode===id}">${label}</button>`).join('')}</div>
- <div class="lx-equivalents" aria-live="polite"></div>`;
+function lxSetDictMode(mode){
+ if(!lxDictOptions.some(([id])=>id===mode))return;
+ lxDictMode=mode;
+ try{localStorage.setItem('lexora-dict-view',mode)}catch(_){}
 }
 const lxDictCache=new Map();
 async function lxEnglishTerms(word,l){
@@ -178,13 +178,10 @@ async function lxEnglishTerms(word,l){
  return values;
 }
 function lxBindDictView(word,l,ignored){
- const group=$('#sh .lx-dict-view');
- if(!group)return;
- const box=group.nextElementSibling,root=group.closest('.lq');
+ const box=$('#sh .lx-equivalents');
+ if(!box)return;
  let pending=false;
  async function render(){
-   root.dataset.dictView=lxDictMode;
-   for(const b of group.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.view===lxDictMode));
    if(ignored||lxDictMode==='tr'||pending||box.dataset.loaded)return;
    pending=true;
    box.textContent='İngilizce aranıyor…';
@@ -200,11 +197,6 @@ function lxBindDictView(word,l,ignored){
      box.firstElementChild.onclick=render;
    }finally{pending=false}
  }
- for(const b of group.querySelectorAll('button'))b.onclick=()=>{
-   lxDictMode=b.dataset.view;
-   try{localStorage.setItem('lexora-dict-view',lxDictMode)}catch(_){}
-   render();
- };
  render();
 }
 function card(word,src,lang,ext){lxCopy(word,1);const x=src?{l:lang,t:src}:D.texts[cur],l=x.l;
@@ -216,13 +208,13 @@ function card(word,src,lang,ext){lxCopy(word,1);const x=src?{l:lang,t:src}:D.tex
  if(ctx&&(w.s==1||w.s==2)){w.seen=[ctx,...(w.seen||[]).filter(e=>!(e.id===ctx.id&&e.s===ctx.s))].slice(0,6);if(D.words[k])D.words[k].seen=w.seen}
  const ok=base?lk:k,SL=senseList(w.tr),ctxI=ctx?(()=>{try{if(SL.length>1&&typeof lxGlSense==='function'){const g=lxGlSense(w,ctx.tr,word);if(g&&g.hit)return g.i}}catch(_){}return senseOfCtx(SL,ctx.tr,ctx.s,w.alt)})():null;if(ctx&&ctxI!=null)ctx.si=ctxI;window._sn={k,ok,l,ctxI,word,ctxTr:ctx&&ctx.tr||''};
  const lsrc=D.words[k]&&!D.words[k].of?D.words[k]:null;if(lsrc)syncLv(lsrc);const lvw=sk?w:base||(D.words[k]&&lvW(D.words[k])!==D.words[k]&&lvW(D.words[k]))||lsrc||w,lv=lvw.s==1?(lvw.lv||1):lvw.s==2?5:0;window._sheet={word,src,lang,ext};
- $('#sh').innerHTML=`<div class="lq"><div class="lqh"><b class="lqw">${(()=>{try{const ww=D.words[k]||w;if(LX_ART_RE[l]&&!/\s/.test(word)){if(!LX_ART[l])lxArtLoad(l);if(lxIsNoun(l,ww,'')){const a=lxArticle(l,{...ww,w:word});if(a)return a+' '+esc(word.charAt(0).toUpperCase()+word.slice(1))}}}catch(_){}return esc(word)})()}</b><button class="ic" id="sp" aria-label="Seslendir">${lxIcon('speaker','solo')}</button>${tab==='vlesson'&&window.lxCardPlay&&((D.texts[cur]||{}).cues||[]).length?'<button class="ic" id="spl" title="Bu cümleyi buradan oynat" aria-label="Bu cümleyi buradan oynat">'+lxIcon('play','solo')+'</button>':''}<span class="lqp" id="pos">${esc(String(vb.pos||'').slice(0,40))}</span><button class="ic" id="z" aria-label="Kapat">${lxIcon('close','solo')}</button></div>
+ $('#sh').innerHTML=`<div class="lq" data-dict-view="${lxDictMode}"><div class="lqh"><b class="lqw">${(()=>{try{const ww=D.words[k]||w;if(LX_ART_RE[l]&&!/\s/.test(word)){if(!LX_ART[l])lxArtLoad(l);if(lxIsNoun(l,ww,'')){const a=lxArticle(l,{...ww,w:word});if(a)return a+' '+esc(word.charAt(0).toUpperCase()+word.slice(1))}}}catch(_){}return esc(word)})()}</b><button class="ic" id="sp" aria-label="Seslendir">${lxIcon('speaker','solo')}</button>${tab==='vlesson'&&window.lxCardPlay&&((D.texts[cur]||{}).cues||[]).length?'<button class="ic" id="spl" title="Bu cümleyi buradan oynat" aria-label="Bu cümleyi buradan oynat">'+lxIcon('play','solo')+'</button>':''}<span class="lqp" id="pos">${esc(String(vb.pos||'').slice(0,40))}</span><button class="ic" id="z" aria-label="Kapat">${lxIcon('close','solo')}</button></div>
  ${ext&&(ext.canL||ext.canR||ext.one)?`<div class="ext">${ext.canL?'<button id="xl">◀ +</button>':''}${ext.dl?'<button id="xdl">− ◀</button>':''}${ext.one?'<button id="x1">Tek kelime</button>':'<small>Öbek için kelime ekle →</small>'}${ext.dr?'<button id="xdr">▶ −</button>':''}${ext.canR?'<button id="xr">+ ▶</button>':''}</div>`:''}
  ${typoHtml(word,l)}
  ${base?`<button class="lemb" id="lemb">📖 Depoda: <b>${esc(base.w)}</b>${base.ar?' · '+esc(base.ar):''} <span>kartı aç ›</span></button>`:''}
  ${pairsHtml(w,sk?dictSenseMedia(w):vb,base,word)}
 
- ${vb.hint?`<div class="hintb">💡 ${hintFmt(vb.hint)}</div>`:''}${lxDictControls()}<div class="ankim" id="ankim">${senseHtml(w.tr,w.en,{sl:(D.words[ok]||{}).sl,ci:ctxI,rd:(D.words[ok]||{}).rd})}</div>${seenPendingHtml(w,base)}
+ ${vb.hint?`<div class="hintb">💡 ${hintFmt(vb.hint)}</div>`:''}<div class="lx-equivalents" aria-live="polite"></div><div class="ankim" id="ankim">${senseHtml(w.tr,w.en,{sl:(D.words[ok]||{}).sl,ci:ctxI,rd:(D.words[ok]||{}).rd})}</div>${seenPendingHtml(w,base)}
  <div class="lvl">${[1,2,3,4].map(n=>`<button data-l="${n}" class="${lv==n?'on':''}">${n}</button>`).join('')}<button data-l="5" class="${lv==5?'on':''}">✓</button><button data-l="0" class="ign ${w.s==3?'on':''}">Yok say</button></div>
  <div class="lqtools"><div class="lqgrid">${D.showAI?`<button type="button" class="tool ai" id="aib">✨ ${aiName()} ile hazırla</button>`:''}<button type="button" class="tool" id="dlu">🔎 Sözlüklerde ara</button>${D.showAI&&D.showGemImg&&aiCfg().key&&aiCfg().img?'<button type="button" class="tool" id="gib">🖼 Gemini resim</button>':''}${D.words[k]&&D.words[k].s==1?'<button type="button" class="tool" id="xed">✏️ Kartı düzenle</button>':''}${D.words[ok]?'<button type="button" class="tool" id="addm" onclick="addMeanOpen()">➕ Anlam ekle</button>':''}</div>${D.showAI&&!aiReady()?'<small class="lqnote">⚙️ Ayarlar\'dan anahtar ekleyince yapay zekâ çalışır</small>':''}
  <div class="sug" id="sug">${w.tr?'':'Anlam aranıyor…'}</div>
