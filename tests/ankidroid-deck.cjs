@@ -30,5 +30,5 @@ await p.evaluate(()=>closeSheet());assert.equal(await p.evaluate(()=>D.adUi.colo
 // ekleme
 await p.evaluate(()=>adAdd());await p.fill('#adw','Hello');await p.fill('#adm','Merhaba');await p.click('.ad-add button');await p.waitForTimeout(200);assert.ok(await p.evaluate(()=>!!D.words['en:hello']));
 // Lexora'ya dön
-await p.click('.ad-ib[aria-label=Menü]');await p.click('.ad-di:last-child');await p.waitForTimeout(400);assert.notEqual(await p.evaluate(()=>getComputedStyle(document.getElementById('brandbar')).display),'none','Lexora çubuğu geri geldi');
+await p.click('.ad-ib[aria-label=Menü]');await p.click('.ad-di:last-child');await p.waitForTimeout(400);assert.deepEqual(await p.evaluate(()=>[tab,libView,document.body.classList.contains('adfull'),!!document.querySelector('.lx-plcard')]),['lib','home',false,true],"Lexora'ya dön ana sayfayı açar");
 const real=errs.filter(e=>!/serviceWorker/.test(e));assert.ok(!real.length,real.join());console.log('OK ankidroid-deck');await b.close()})().catch(e=>{console.error(e.message||e);process.exit(1)});

@@ -2925,8 +2925,9 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 .lx-hero-meta{grid-area:meta;margin-top:1px;font-size:.82rem}
 .lx-ring-wrap{grid-area:ring;width:78px;height:78px;flex:0 0 78px;margin-top:6px}
 .lx-ring-val{font-size:1.2rem}
-.lx-cta{grid-area:cta;align-self:center;min-height:42px;margin-top:6px!important;padding:0 10px!important;gap:6px;border-radius:14px!important;font-size:clamp(.66rem,3.55vw,.92rem)!important;white-space:nowrap;box-shadow:0 8px 16px color-mix(in srgb,var(--ac) 24%,transparent)!important}
+.lx-cta{grid-area:cta;align-self:center;min-height:42px;margin-top:6px!important;padding:0 8px!important;gap:6px;border-radius:14px!important;font-size:clamp(.6rem,3vw,.92rem)!important;white-space:nowrap;min-width:0;box-shadow:0 8px 16px color-mix(in srgb,var(--ac) 24%,transparent)!important}
 .lx-cta .lx-i{flex:0 0 auto;width:16px;height:16px}
+.lx-cta>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .lx-hero-stats{grid-area:stats;margin-top:8px;padding-top:8px;gap:5px}
 .lx-hero-stat{min-height:40px;padding:4px 6px!important}
 .lx-hero-stat .lx-stat-icon{width:26px;height:26px}
