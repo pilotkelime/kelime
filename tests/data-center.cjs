@@ -9,7 +9,7 @@ const calls = [], data = new Map(), els = new Map();
 const ctx = vm.createContext({window:{},localStorage:{getItem:k=>data.get(k)||null},autoEnabled:()=>data.get('auto')==='1',CID:'cid',LAST:'last',ERR:'err',busy:false,curMsg:'',restorePaused:()=>false,fmt:x=>'DATE:'+x,esc:x=>String(x),backupStatus:()=> 'ZIP status',lxIcon:x=>'<svg data-icon="'+x+'"></svg>',setTimeout:()=>{},refreshConflictPanel:()=>{},snapFill:()=>{},document:{getElementById:id=>els.get(id)},go:x=>calls.push(['go',x]),lxOpenAddSrc:x=>calls.push(['source',x]),history:{state:{lexoraRoute:{}},back:()=>calls.push(['back'])},lxRouteDepth:1});
 vm.runInContext(slice(sync,'window.syncStatusLine=','window.syncGo='),ctx);
 ctx.syncBox=ctx.window.syncBox;ctx.syncStatusLine=ctx.window.syncStatusLine;
-vm.runInContext(backup.slice(backup.indexOf('function lxDataTile(')), ctx);
+vm.runInContext(backup.slice(backup.indexOf('function lxI(')), ctx);
 const out=()=>vm.runInContext('backupScreen()',ctx);
 let html=out();
 assert.match(html,/Google Drive/);
