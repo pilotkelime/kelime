@@ -245,10 +245,12 @@ function markPhrases(box,l){if(!box)return;const sp=wordSpans(box),idx={};
  lxPhUnify(box)}
 function lxPhUnify(box){if(!box)return; const grp={};box.querySelectorAll('.w.ph').forEach(x=>{if(x.dataset.ph==null)return;const g=x.dataset.ph+'@'+x.dataset.pi;(grp[g]=grp[g]||[]).push(x)});
  Object.values(grp).forEach(a=>{if(a.some(x=>x.classList.contains('hasgl')))a.forEach(x=>{if(!x.classList.contains('hasgl')){x.dataset.gl='';x.classList.add('hasgl')}})})}
-function selText(sp,a,b){let t=sp[a].textContent;for(let i=a+1;i<=b;i++){const g=gapText(sp[i-1],sp[i])||' ';t+=(g.trim()?g:' ')+sp[i].textContent}return t}
+function selText(sp,a,b){a=Math.max(0,Math.min(a,sp.length-1));b=Math.max(a,Math.min(b,sp.length-1));let t=sp[a].textContent;for(let i=a+1;i<=b;i++){const g=gapText(sp[i-1],sp[i])||' ';t+=(g.trim()?g:' ')+sp[i].textContent}return t}
 function cardAt(span,box,src,lang){window._tapAuto=!!(span&&span.classList&&(span.classList.contains('sa')||span.classList.contains('s3')));window._tapPn=!!(span&&span.classList&&span.classList.contains('pn'));const sp=wordSpans(box),t=sp.indexOf(span);let a=t,b=t;
  // v355 (LingQ gibi): öbeğin içindeki kelimeye ilk dokunuş o kelimenin kendi anlamını açar; aynı kelimeye ikinci dokunuş öbeği açar
- if(span.dataset.ph){const same=window._phTap&&window._phTap.span===span&&Date.now()-window._phTap.t<45000;if(same){window._phTap=null;a=+span.dataset.pi;b=a+(+span.dataset.pln)-1}else window._phTap={span,t:Date.now()}}openSel(sp,a,b,t,src,lang)}
+ if(span.dataset.ph){const same=window._phTap&&window._phTap.span===span&&Date.now()-window._phTap.t<45000;if(same){window._phTap=null;
+  // v641: öbeğin sınırları komşu kelimelerden bulunur (pi başka bir kutuya göre sayılmış olabilir → eskiden hata veriyordu)
+  const g=x=>x&&x.dataset&&x.dataset.ph===span.dataset.ph&&x.dataset.pi===span.dataset.pi;while(a>0&&g(sp[a-1]))a--;while(b<sp.length-1&&g(sp[b+1]))b++}else window._phTap={span,t:Date.now()}}openSel(sp,a,b,t,src,lang)}
 function openSel(sp,a,b,t,src,lang){const ext={canL:a>0&&gapOk(sp[a-1],sp[a]),canR:b<sp.length-1&&gapOk(sp[b],sp[b+1]),
   L:()=>openSel(sp,a-1,b,t,src,lang),R:()=>openSel(sp,a,b+1,t,src,lang),one:a!==b?()=>openSel(sp,t,t,t,src,lang):null,
   dl:a<t?()=>openSel(sp,a+1,b,t,src,lang):null,dr:b>t?()=>openSel(sp,a,b-1,t,src,lang):null};

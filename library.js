@@ -669,7 +669,7 @@ function vlScrubInit(){const el=document.querySelector('.vprog');if(!el||el._sc)
   if(B){const rb=B.getClientRects()[0];hx=Math.abs(rb.top-ra.top)<h*.6?ra.left+(rb.left-ra.left)*u:ra.left+ra.width*u}else hx=ra.left+ra.width*u;
   pen2Show(hx,ra,h,A,q)}
  // kalem: tek eleman, yatayda yumuşak takip (EMA), satır değişince doğrudan geçer
- let pen2=null,p2x=null,p2y=null,p2k=-1;
+ let pen2=null,p2x=null,p2y=null,p2k=-1,p2lk=null,p2off=null;
  function pen2Hide(){if(pen2&&pen2.isConnected)pen2.style.display='none';p2x=null}
  function pen2Show(hx,r,h,wel,q){if(!pen2||!pen2.isConnected){pen2=document.createElement('i');pen2.id='vlpen2';pen2.setAttribute('aria-hidden','true');document.body.append(pen2)}
   const pl=document.querySelector('.vlx'),lim=pl&&pl.getBoundingClientRect().height>0?pl.getBoundingClientRect().top:innerHeight;
@@ -682,9 +682,10 @@ function vlScrubInit(){const el=document.querySelector('.vprog');if(!el||el._sc)
   // v627: kelime altı anlam açıksa çizgi her zaman anlamların altından geçer (anlamı olmayan kelimede de aynı hizada)
   // v631: çizgi kelimenin hemen altından geçer (kelime ile altındaki anlamın arasından); satır içinde yükseklik sabit
   let gp=0;if(wel&&wel.classList.contains('hasgl')){if(!wel._fs)wel._fs=parseFloat(getComputedStyle(wel).fontSize)||18;gp=.66*wel._fs}
-  const y0=r.bottom-gp+1,w=Math.max(110,Math.min(200,h*5.5)),same=p2x!==null&&p2k===vlIdx&&Math.abs(y0-p2y)<h*.6;
+  const y0=r.bottom-gp+1,w=Math.max(110,Math.min(200,h*5.5)),rowEl=wel.closest('.vs,.vps,.vt,#vsent')||wel.parentElement,ref=rowEl.getBoundingClientRect().top,lk=vlIdx+':'+Math.round((wel.offsetTop||0)/Math.max(8,h*.6)),same=p2x!==null&&p2lk===lk;
   if(!same||Math.abs(hx-p2x)>w*1.6)p2x=hx;else p2x+=(hx-p2x)*.55;
-  const y=same?Math.min(p2y,y0):y0;p2y=y;p2k=vlIdx;const par=wel.parentElement.getBoundingClientRect(),lf=p2x-w*.82,cl=Math.max(0,par.left-lf),cr=Math.max(0,lf+w-par.right-8);
+  // v641: satır içinde yükseklik sabit ama sayfaya bağlı (satırın kendi konumuna göre) → sayfa kayınca çizgi metinle birlikte kayar
+  const off0=y0-ref;p2off=same&&p2off!=null?Math.min(p2off,off0):off0;const y=ref+p2off;p2y=y;p2k=vlIdx;p2lk=lk;const par=wel.parentElement.getBoundingClientRect(),lf=p2x-w*.82,cl=Math.max(0,par.left-lf),cr=Math.max(0,lf+w-par.right-8);
   pen2.style.display='block';pen2.style.width=w+'px';pen2.style.clipPath='inset(0 '+cr.toFixed(1)+'px 0 '+cl.toFixed(1)+'px)';pen2.style.transform='translate('+lf.toFixed(1)+'px,'+y.toFixed(1)+'px)'}
  window.vlPenStart=function(){if(run)return;run=true;lastK=-2;requestAnimationFrame(tick)};
 let sx=0,sy=0,dx=0,on=false,lock=0,el=null;
@@ -761,7 +762,8 @@ window.lxSenseColor=function(box,l,trOf){if(!box||!trOf)return;box.querySelector
  const lv=lxSenseLv(w,i);sp.classList.remove('s1','s2','l1','l2','l3','l4','l5');if(lv>=5)sp.classList.add('s2');else sp.classList.add('s1','l'+Math.max(1,lv))})};
 window.lxDecorate=function(box,l,trOf){if(!box)return;box._lxDec=[l,trOf];(window._lxDecB=window._lxDecB||new Set()).add(box);try{markPhrases(box,l)}catch(_){}try{lxSenseColor(box,l,trOf)}catch(_){}try{lxWordGloss(box,l,trOf)}catch(_){}try{lxPhUnify(box)}catch(_){}};
 // Uzun listelerde (kaydırma modları) öbekler hemen, kelime altı anlam ekrana gelen satırlara göre işlenir.
-window.lxDecorateLazy=function(box,rowSel,l,trOf){if(!box)return;try{markPhrases(box,l)}catch(_){}if(window._lxGo){try{window._lxGo.disconnect()}catch(_){}window._lxGo=null}
+window.lxDecorateLazy=function(box,rowSel,l,trOf){if(!box)return;box._lxDec=[l,trOf];try{(window._lxDecB=window._lxDecB||new Set()).add(box)}catch(_){}
+ try{markPhrases(box,l)}catch(_){}if(window._lxGo){try{window._lxGo.disconnect()}catch(_){}window._lxGo=null}
  if((readerPrefs().gloss||'off')==='off')return;const rows=[...box.querySelectorAll(rowSel)];const run=r=>{if(r._gl)return;r._gl=1;try{lxWordGloss(r,l,trOf)}catch(_){}};
  if(!('IntersectionObserver' in window)){rows.forEach(run);return}
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)run(e.target)}),{rootMargin:'300px 0px'});window._lxGo=io;rows.forEach(r=>io.observe(r))};
