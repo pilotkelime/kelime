@@ -3670,7 +3670,7 @@ body.vlmode .vctl.vlctl .vlctl-left .vl-mini-btn{width:48px;height:48px;min-widt
 body:not(.lx-senthl) .vpage .vps.on,body:not(.lx-senthl) #vpage .vps.on{background:transparent!important;box-shadow:none!important;color:inherit!important}
 body:not(.lx-senthl) #vpage .vps.on .vt,body:not(.lx-senthl) #vls .vs.on .vt{color:inherit!important}
 body:not(.lx-senthl) #vls .vs.on{background:transparent!important;border-left-color:transparent!important}
-body.lx-senthl #vls .vs.on .vt,body.lx-senthl #vpage .vps.on .vt{background:color-mix(in srgb,var(--ac,#0d7e80) 13%,transparent)!important;color:color-mix(in srgb,var(--ac,#0d7e80) 75%,var(--tx,#10243d))!important;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+body.lx-senthl #vls .vs.on .vt,body.lx-senthl #vpage .vps.on .vt{background:color-mix(in srgb,var(--ac,#0d7e80) 8%,transparent)!important;color:inherit!important;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 /* v638: ayarlar menüsünün içeriği ve Tamam düğmesi üstteki sekmelerle aynı sol/sağ kenarda */
 #sh2 .reader-prefs .reader-content{padding-left:16px!important;padding-right:16px!important;scrollbar-gutter:auto}
 #sh2 .reader-prefs .rp-acc-body,#sh2 .reader-prefs .reader-content>.rp-acc-body{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}
@@ -3687,3 +3687,7 @@ body:not(.lx-senthl) .rd2 .ss.on,body:not(.lx-senthl) #txt .ss.on{background:tra
 #sh2 .reader-prefs .reader-content .row>*{margin-top:0!important;margin-bottom:0!important}
 #sh2 .reader-prefs-head>div b{align-self:stretch!important;max-width:100%!important;width:100%}
 body.rdpagemode #v{padding-bottom:calc(var(--rdbar,86px) + 6px)!important}
+
+/* v645: okunan cümle hiçbir modda yazı rengini değiştirmez (kelime renkleri/zeminleri okunur kalır); renkli zemin yalnız ayar açıkken ve çok açık */
+#vls .vs.on .vt,#vpage .vps.on,#vpage .vps.on .vt,#txt .ss.on{color:inherit!important}
+body.lx-senthl .rd2 .ss.on{background:color-mix(in srgb,var(--ac,#0d7e80) 8%,transparent)!important;box-shadow:none!important}
