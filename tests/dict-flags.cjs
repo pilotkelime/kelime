@@ -13,6 +13,11 @@ const r=await p.evaluate(async()=>{D.lang='de';D.words={};['wettbewerb','lateini
  // yeşil (kontrol edildi) + süzgeç
  dSelStart('de:baum');dSel.add('de:floh');[...document.querySelectorAll('#dselbar button')].find(b=>/Kontrol edildi/.test(b.textContent)).click();o.green=['baum','floh'].map(w=>D.words['de:'+w].flag);D.df={...dfo(),flag:'unchk'};save();draw();await new Promise(r=>setTimeout(r,500));o.unchk=[...document.querySelectorAll('#dlist .drow')].map(r=>r.dataset.k.slice(3)).sort().join(',');D.df={...dfo(),flag:'grn'};draw();await new Promise(r=>setTimeout(r,500));o.grn=[...document.querySelectorAll('#dlist .drow')].map(r=>r.dataset.k.slice(3)).sort().join(',');o.dot=document.querySelectorAll('#dlist .dflag.f3').length;D.df={...dfo(),flag:'all'};save();
  row('de:haus')&&0;
+ // v672: toplu silme (onaylı): kök + anlam kartı gider, bağlı biçimin bağı çözülür
+ {D.words['de:zzsil']={w:'zzsil',l:'de',s:1,lv:1,tr:'a / b'};D.words['de:zzsil#1']={w:'zzsil',l:'de',of:'de:zzsil',sn:1,tr:'a'};D.words['de:zzsile']={w:'zzsile',l:'de',s:1,of:'de:zzsil'};
+  window.dSel=new Set(['de:zzsil']);dSelBar();o.delBtn=!!document.querySelector('#dselbar button.del');
+  window.confirm=()=>false;dSelDel();o.delCancel=!!D.words['de:zzsil'];window.dSel=new Set(['de:zzsil']);
+  window.confirm=()=>true;dSelDel();o.delDone=!D.words['de:zzsil']&&!D.words['de:zzsil#1']&&!!D.words['de:zzsile']&&!D.words['de:zzsile'].of&&!document.getElementById('dselbar');delete D.words['de:zzsile']}
  go('lib');await new Promise(r=>setTimeout(r,300));o.barAfterLeave=!document.getElementById('dselbar');return o});
 console.log(JSON.stringify(r),errs.slice(0,2));
 chk('kelime penceresinde bayrak düğmeleri, aç/kapa',r.flagRow&&r.f1===1&&r.f0===0);
@@ -23,6 +28,7 @@ chk('basılı tutunca seçim, bayrağı kaldır',r.lpSel&&r.hausAfter===0);
 chk('bayrak işareti listede hemen görünür',r.dotNow&&r.dotsNow);
 chk('yeşil bayrak toplu',JSON.stringify(r.green)==='[3,3]');
 chk('süzgeç: kontrol edilmeyenler / edilenler',r.unchk==='haus,lateinisch,wettbewerb'&&r.grn==='baum,floh'&&r.dot===2);
+chk('toplu silme: düğme, vazgeç, sil',r.delBtn&&r.delCancel&&r.delDone);
 chk('sözlükten çıkınca seçim çubuğu kapanır',r.barAfterLeave);
 chk('hata yok',!errs.filter(e=>!/onerror/.test(e)).length);
 console.log(ok?'OK dict-flags':'FAIL');await b.close();process.exit(ok?0:1)})();

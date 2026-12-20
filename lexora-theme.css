@@ -3750,3 +3750,5 @@ body.vmini #v .vlhead .vlplayer{min-height:0}
 #v .vlhead .vlplayer .vside button:active,#v .vlhead .vlplayer .vside button.on{background:rgba(255,255,255,.22)!important}
 #v .vlhead .vlplayer.vl-overlay-idle .vside{opacity:1;pointer-events:auto}
 @media(max-width:480px){#v .vlhead .vlplayer .vside{left:6px!important;bottom:27px!important;gap:1px;padding:2px 4px}#v .vlhead .vlplayer .vside button{width:27px!important;height:27px!important;min-width:27px!important;min-height:27px!important}}
+
+.dselbar .dselacts button.del{color:#c62828;border-color:#e6a5a5}
