@@ -3712,3 +3712,9 @@ body.lx-senthl .rd2 .ss.on{background:color-mix(in srgb,var(--ac,#0d7e80) 8%,tra
 .dselacts button.y{background:#fff4c2;border-color:#e0b400;color:#7a5a00}
 .dselacts button[disabled]{opacity:.45}
 body.dsel-mode #nav,body.dsel-mode .bottomnav{visibility:hidden}
+.lx-flagrow button{font-size:13px;padding:0 6px}
+.lx-flagrow button.on.g{background:#dcf5e6;border-color:#30a46c;color:#16643d}
+.dselacts button.g{background:#dcf5e6;border-color:#30a46c;color:#16643d}
+.drow .dflag{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:6px;vertical-align:middle}
+.drow .dflag.f1{background:#e5484d}.drow .dflag.f2{background:#f5c400}.drow .dflag.f3{background:#30a46c}
+.lx-flagrow button{font-size:12.5px;white-space:nowrap;padding:0 4px;letter-spacing:-.1px}

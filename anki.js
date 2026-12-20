@@ -347,7 +347,7 @@ addEventListener("message",e=>{const d=e.data;if(d&&d.kswipe&&rv&&rv.ans){const 
 function flagSvg(i,sz){const c=i&&FLAGS[i]?FLAGS[i][1]:'none',s=i?'none':'#9aa4b2';return`<svg viewBox="0 0 24 24" width="${sz||22}" height="${sz||22}" aria-hidden="true"><path d="M5 21V4h2v1h11l-2.2 4.2L18 13.5H7V21z" fill="${c}" stroke="${s}" stroke-width="${i?0:1.6}" stroke-linejoin="round"/></svg>`}
 function revFlagMenu(){const w=D.words[rv.k];rvPop('<div class="fgh">Bayrak</div>'+FLAGS.map(([n,c],i)=>`<button class="fgrow${(w.flag||0)===i?' on':''}" onclick="revAct('flag',${i})"><span class="rvi">${flagSvg(i,26)}</span><span>${i?n:'Bayrak Yok'}</span>${(w.flag||0)===i?'<i>✓</i>':''}</button>`).join(''))}
 // v615: Kırmızı = resim hatası (Gemini'ye yeniden çizim), Sarı = metin hatası (Claude düzeltmesi). Anki'deki 2 numaralı bayrak (turuncu) burada sarıdır.
-const FLAGS=[['Yok',''],['Kırmızı · resim hatası','#e5484d'],['Sarı · metin hatası','#f5c400'],['Yeşil','#30a46c'],['Mavi','#3b82f6'],['Pembe','#e93d82'],['Turkuaz','#12a594'],['Mor','#8e4ec6']];
+const FLAGS=[['Yok',''],['Kırmızı · resim hatası','#e5484d'],['Sarı · metin hatası','#f5c400'],['Yeşil · kontrol edildi','#30a46c'],['Mavi','#3b82f6'],['Pembe','#e93d82'],['Turkuaz','#12a594'],['Mor','#8e4ec6']];
 function snap(){if(typeof rv!=='undefined'&&rv)rv.redo=null;const k=rv.k;rv.undo={k,w:JSON.parse(JSON.stringify(D.words[k])),day:JSON.parse(JSON.stringify(today())),rl:(D.revlog||[]).length}}
 
 // v554: cevap hızı — her cevapta 54 MB'lık depoyu yazmak ve 68 bin kartı yeniden taramak telefonu donduruyordu.
