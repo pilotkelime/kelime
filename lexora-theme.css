@@ -2331,7 +2331,7 @@ button:focus-visible,summary:focus-visible,[role="button"]:focus-visible,input:f
 [data-vw].vl-trail{background-image:linear-gradient(#8a98ad,#8a98ad);background-repeat:no-repeat;background-position:0 100%;background-size:100% 3px;padding-bottom:3px;border-radius:2px}
 [data-vw].vl-ahead{background-image:repeating-linear-gradient(90deg,#f0a020 0 6px,transparent 6px 10px);background-repeat:repeat-x;background-position:0 100%;background-size:100% 3px;padding-bottom:3px}
 /* B) cümle çizgisi */
-body[data-reader-prefs-word-style="sentence"] #vsent .vt,body[data-reader-prefs-word-style="sentence"] #vls .vs.on .vt,body[data-reader-prefs-word-style="sentence"] #vpage .vps.on,body[data-reader-prefs-word-style="sentence"] #vcc{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px;text-decoration-color:var(--ac,#0d7e80)}
+body[data-reader-prefs-word-style="sentence"] #txt .ss.on,body[data-reader-prefs-word-style="sentence"] #vsent .vt,body[data-reader-prefs-word-style="sentence"] #vls .vs.on .vt,body[data-reader-prefs-word-style="sentence"] #vpage .vps.on,body[data-reader-prefs-word-style="sentence"] #vcc{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px;text-decoration-color:var(--ac,#0d7e80)}
 .lw-filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
 .lw-filters button{min-height:40px;padding:0 12px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:14px}
 .lw-filters button.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,var(--card))}
