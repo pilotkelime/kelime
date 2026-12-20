@@ -392,7 +392,7 @@ function lxRepairScreen(v){const l=['en','de','ru'].includes(lang())?lang():'en'
  let other='';try{const Q=lxTextQueues(l),C=lxQueueCounts(l),rows=Q.map((x,i)=>`<li><span>${esc(x.name)}</span><b>${C[i]<0?'…':C[i]}</b></li>`).join('');
   let audit='',bridge='';try{audit=lxAuditPanel()}catch(e){}try{bridge=l==='ru'?'':bridgePanel()}catch(e){}
   other=`<details class="box lx-rep-more"><summary><b>Diğer araçlar</b> <small class="sub">geri alma, eski kopyala-yapıştır akışı, raporlar</small></summary><div class="lx-rep-more-b">
-   <div class="lx-rep-row"><button class="lx-btn lx-btn-secondary" onclick="lxClaudeUndo()">Son Claude düzeltmesini geri al</button>${l==='ru'?'':`<button class="lx-btn lx-btn-secondary" onclick="lxSlotExportBoth()">EN + DE resim paketi</button>`}</div>
+   <div class="lx-rep-row"><button class="lx-btn lx-btn-secondary" onclick="lxClaudeUndo()">Son düzeltmeyi geri al</button>${l==='ru'?'':`<button class="lx-btn lx-btn-secondary" onclick="lxSlotExportBoth()">EN + DE resim paketi</button>`}</div>
    ${sentN?`<button class="lx-btn lx-btn-secondary" onclick="lxSlotForget('${l}')">Resim indirme kaydını sıfırla</button>`:''}
    <div class="lx-rep-row"><button class="lx-btn lx-btn-secondary" onclick="lxAnkiReset()">Anki planını sıfırla</button><button class="lx-btn lx-btn-secondary" onclick="lxAnkiResetUndo()">Sıfırlamayı geri al</button></div>
    <details class="dnl"><summary>Kopyala-yapıştır ile metin eksikleri</summary><ul class="lx-rep-q">${rows}</ul><button class="lx-btn lx-btn-secondary" onclick="lxNextBatch('${l}')">Sıradaki partiyi kopyala</button>${lxReplyPanel().replace('class="box"','class=""')}</details>

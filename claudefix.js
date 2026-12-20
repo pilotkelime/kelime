@@ -35,7 +35,7 @@ async function lxClaudeExport(only){
   let blob=new Blob([json],{type:'application/json'}),name='lexora-claude-'+(only==='flag'?'sari-bayrak-':only?'calistigim-':'sozluk-')+ymd()+'.json';
   if(typeof CompressionStream==='function'){blob=await new Response(blob.stream().pipeThrough(new CompressionStream('gzip'))).blob();name+='.gz'}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-  say('✅ '+n+' kart · '+(blob.size/1048576).toFixed(1)+' MB · '+name+'. Bu dosyayı Claude sohbetine yükle.')
+  say('✅ '+n+' kart · '+(blob.size/1048576).toFixed(1)+' MB · '+name+'. Bu dosyayı yapay zekâ sohbetine yükle.')
  }catch(e){say('Hazırlanamadı: '+e.message)}
 }
 async function lxClaudeReadFile(f){
@@ -171,7 +171,7 @@ async function lxClaudeImport(files){
 }
 async function lxClaudeUndo(){
  const u=await lxClaudeUndoGet().catch(()=>null);
- if(!u||!u.words){toast('Geri alınacak Claude düzeltmesi yok.');return}
+ if(!u||!u.words){toast('Geri alınacak düzeltme yok.');return}
  const n=Object.values(u.words).filter(Boolean).filter(w=>!w.of).length;
  if(!confirm(new Date(u.at).toLocaleString('tr-TR')+' tarihli Claude düzeltmesi ('+n+' kart) geri alınsın mı? O zamandan beri bu kartlarda yaptığın değişiklikler de geri döner.'))return;
  await window.lxRepairGuard(async()=>{
@@ -179,7 +179,7 @@ async function lxClaudeUndo(){
   clearTimeout(saveT);saving=true;
   try{await restoreKv(s=>{s.put({...D},'D');s.delete(LX_UNDO)})}finally{saving=false;DV++;save()}
  });
- toast('↩️ Claude düzeltmesi geri alındı');draw()
+ toast('↩️ Düzeltme geri alındı');draw()
 }
 function lxClaudePick(){const i=document.createElement('input');i.type='file';i.multiple=true;i.onchange=()=>{if(i.files.length)lxClaudeImport([...i.files])};i.click()}
 // v586: Anki planını sıfırla — çalışılmış aktif kartlar yeni kart + seviye 1; Biliyorum/askıya alınan/gömülü kartlara dokunmaz. Kart içeriği, not, resim, D.revlog korunur. Geri alınabilir (D.scUndo).
@@ -200,13 +200,13 @@ function lxAnkiResetUndo(){
  conf().new.perDay=u.perDay||20;delete D.scUndo;D.day=null;_nq=null;window.NPV=(window.NPV||0)+1;DV++;save();toast('↩️ '+n+' kart geri yüklendi');draw()
 }
 function lxClaudeSection(){
- return `<section class="box" style="display:grid;gap:8px;padding:12px;overflow-wrap:anywhere"><b>Claude ile tüm sözlük</b>
- <small class="sub">Sözlük dosyasını indir ve Claude sohbetine yükle. Claude bütün kartları tek şablona göre düzeltip sana bir düzeltme dosyası verir; onu buradan yükle.</small>
+ return `<section class="box" style="display:grid;gap:8px;padding:12px;overflow-wrap:anywhere"><b>Yapay zekâ ile tüm sözlük</b>
+ <small class="sub">Sözlük dosyasını indir ve yapay zekâ sohbetine (Claude, ChatGPT…) yükle. Bütün kartları tek şablona göre düzeltip sana bir düzeltme dosyası verir; onu buradan yükle.</small>
  <button class="bpgo" style="min-height:48px" onclick="lxClaudeExport()">Sözlük dosyasını indir</button>
  <button class="dch" style="min-height:46px" onclick="lxClaudeExport(true)">Yalnız çalıştığım kartları indir (küçük dosya)</button>
  <button class="dch" style="min-height:46px" onclick="lxClaudeExport('flag')">🟨 Sarı bayraklı (metin hatası) kartları indir (${Object.values(D.words).filter(w=>w&&w.flag===2).length})</button>
- <button class="dch" style="min-height:46px" onclick="lxClaudePick()">Claude düzeltme dosyasını yükle</button>
- <button class="dch" style="min-height:44px" onclick="lxClaudeUndo()">Son Claude düzeltmesini geri al</button>
+ <button class="dch" style="min-height:46px" onclick="lxClaudePick()">Düzeltme dosyasını yükle</button>
+ <button class="dch" style="min-height:44px" onclick="lxClaudeUndo()">Son düzeltmeyi geri al</button>
  <button class="dch" style="min-height:46px" onclick="lxAnkiReset()">Anki planını sıfırla (30 yeni/gün)</button>
  <button class="dch" style="min-height:44px" onclick="lxAnkiResetUndo()">Anki sıfırlamasını geri al</button>
  <div id="lxClaudeStatus" role="status"></div></section>`

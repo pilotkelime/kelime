@@ -897,3 +897,4 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - v652: 🟩 yeşil bayrak (flag=3) "kontrol edildi": kelime penceresinde 3. düğme, sözlük çoklu seçim çubuğunda, Anki bayrak adında; sözlük süzgecine BAYRAK (🟩 kontrol edildi / ⬜ kontrol edilmedi / 🟥 / 🟨, anlam kartları dahil, lxFlagMatch); sözlük satırında küçük renkli bayrak işareti. tests/dict-flags.cjs genişletildi
 - v653: bayrak konunca (kelime penceresi ya da çoklu seçim) sözlük satırı hemen yenilenir (lxDictRowRefresh) → renkli işaret anında görünür.
 - v654: kırmızı bayrak Anki tekrar ekranından ya da kitaplık toplu seçiminden konunca DV artmıyordu → Gemini dışa aktarma listesi eski kalabiliyordu (2. tur düzeltme dışarı çıkmıyordu); ikisi de DV++ ve amod. img-slots testine 2. tur senaryosu eklendi.
+- v655: Kart Onarımı düğme/metinleri markasız (Düzeltme dosyasını yükle, Son düzeltmeyi geri al, 'yapay zekâ sohbeti'); ChatGPT de aynı akışı kullanır.
