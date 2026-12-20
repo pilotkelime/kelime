@@ -51,7 +51,7 @@ const screen=v.innerHTML,lessonPanel=part(screen,'<dialog id="lxLessonSettings"'
 assert(screen.indexOf('lxOpenLessonSettings()')<screen.indexOf('>Genel</h4>'));
 assert(lessonPanel.includes('lxReadPrefs'));assert(!screen.split('</dialog>')[1].includes('lxReadPrefs'));
 let last=-1;
-for(const title of ['Okuma','Metinden sese','Sözlük','Cümle görünümü','Genel','Sözlük dilleri','Altyazı ve ses araçları']){
+for(const title of ['Okuma','Metinden sese','Sözlük','Cümle görünümü','Genel','Altyazı ve ses araçları']){
  const i=lessonPanel.indexOf('>'+title+'</h4>');assert(i>last,title);last=i;
 }
 const pending=[...lessonPanel.matchAll(/<div class="lx-lesson-blank" aria-disabled="true">([^<]+)<\/div>/g)];

@@ -148,57 +148,6 @@ function dictSenseMedia(w){
  const img=copied?ci[w.sn-1]:(w.img||ci[0]);
  return {...w,img:img||'',imgs:img?[img]:[]}
 }
-// Sözlük görünümü kart verisinden ve cümle çevirisinden bağımsızdır.
-const lxDictOptions=[['tr','Türkçe'],['both','Türkçe + İngilizce'],['en','İngilizce']];
-let lxDictMode='tr';
-try{
- const saved=localStorage.getItem('lexora-dict-view');
- if(lxDictOptions.some(([id])=>id===saved))lxDictMode=saved;
-}catch(_){}
-function lxSetDictMode(mode){
- if(!lxDictOptions.some(([id])=>id===mode))return;
- lxDictMode=mode;
- try{localStorage.setItem('lexora-dict-view',mode)}catch(_){}
-}
-const lxDictCache=new Map();
-async function lxEnglishTerms(word,l){
- const q=word.trim().toLowerCase(),key=l+':'+q;
- if(lxDictCache.has(key))return lxDictCache.get(key);
- let terms;
- if(l==='en'){
-   const data=await getJ('https://api.datamuse.com/words?rel_syn='+encodeURIComponent(q)+'&max=8',5000);
-   terms=data.map(item=>item.word);
- }else{
-   const data=await getJ('https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&dt=bd&tl=en&sl='+encodeURIComponent(l)+'&q='+encodeURIComponent(q),5000);
-   terms=[(data[0]||[]).map(row=>row?.[0]||'').join(''),...(data[1]||[]).flatMap(row=>row?.[1]||[])];
- }
- const values=[...new Set(terms.filter(t=>typeof t==='string'&&t.trim()&&t.toLowerCase()!==q))].slice(0,6);
- if(lxDictCache.size>=200)lxDictCache.delete(lxDictCache.keys().next().value);
- if(values.length)lxDictCache.set(key,values);
- return values;
-}
-function lxBindDictView(word,l,ignored){
- const box=$('#sh .lx-equivalents');
- if(!box)return;
- let pending=false;
- async function render(){
-   if(ignored||lxDictMode==='tr'||pending||box.dataset.loaded)return;
-   pending=true;
-   box.textContent='İngilizce aranıyor…';
-   try{
-     const terms=await lxEnglishTerms(word,l);
-     if(!box.isConnected)return;
-     const title=l==='en'?'İngilizce eş anlamlılar':'İngilizce karşılıklar';
-     box.innerHTML=terms.length?`<small>${title}</small><div lang="en">${terms.map(esc).join(' · ')}</div>`:
-       `<small>${l==='en'?'Eş anlamlı bulunamadı.':'İngilizce karşılık bulunamadı.'}</small>`;
-     box.dataset.loaded='1';
-   }catch(_){
-     box.innerHTML='<button type="button" class="link">İngilizce yüklenemedi · Tekrar dene</button>';
-     box.firstElementChild.onclick=render;
-   }finally{pending=false}
- }
- render();
-}
 function card(word,src,lang,ext){lxCopy(word,1);const x=src?{l:lang,t:src}:D.texts[cur],l=x.l;
  const sk=ext&&ext.dictSenseKey,child=sk&&D.words[sk];
  if(sk&&(!child||!child.sn||!child.of||child.w!==word||!sk.startsWith(l+':')))return;
@@ -208,13 +157,13 @@ function card(word,src,lang,ext){lxCopy(word,1);const x=src?{l:lang,t:src}:D.tex
  if(ctx&&(w.s==1||w.s==2)){w.seen=[ctx,...(w.seen||[]).filter(e=>!(e.id===ctx.id&&e.s===ctx.s))].slice(0,6);if(D.words[k])D.words[k].seen=w.seen}
  const ok=base?lk:k,SL=senseList(w.tr),ctxI=ctx?(()=>{try{if(SL.length>1&&typeof lxGlSense==='function'){const g=lxGlSense(w,ctx.tr,word);if(g&&g.hit)return g.i}}catch(_){}return senseOfCtx(SL,ctx.tr,ctx.s,w.alt)})():null;if(ctx&&ctxI!=null)ctx.si=ctxI;window._sn={k,ok,l,ctxI,word,ctxTr:ctx&&ctx.tr||''};
  const lsrc=D.words[k]&&!D.words[k].of?D.words[k]:null;if(lsrc)syncLv(lsrc);const lvw=sk?w:base||(D.words[k]&&lvW(D.words[k])!==D.words[k]&&lvW(D.words[k]))||lsrc||w,lv=lvw.s==1?(lvw.lv||1):lvw.s==2?5:0;window._sheet={word,src,lang,ext};
- $('#sh').innerHTML=`<div class="lq" data-dict-view="${lxDictMode}"><div class="lqh"><b class="lqw">${(()=>{try{const ww=D.words[k]||w;if(LX_ART_RE[l]&&!/\s/.test(word)){if(!LX_ART[l])lxArtLoad(l);if(lxIsNoun(l,ww,'')){const a=lxArticle(l,{...ww,w:word});if(a)return a+' '+esc(word.charAt(0).toUpperCase()+word.slice(1))}}}catch(_){}return esc(word)})()}</b><button class="ic" id="sp" aria-label="Seslendir">${lxIcon('speaker','solo')}</button>${tab==='vlesson'&&window.lxCardPlay&&((D.texts[cur]||{}).cues||[]).length?'<button class="ic" id="spl" title="Bu cümleyi buradan oynat" aria-label="Bu cümleyi buradan oynat">'+lxIcon('play','solo')+'</button>':''}<span class="lqp" id="pos">${esc(String(vb.pos||'').slice(0,40))}</span><button class="ic" id="z" aria-label="Kapat">${lxIcon('close','solo')}</button></div>
+ $('#sh').innerHTML=`<div class="lq"><div class="lqh"><b class="lqw">${(()=>{try{const ww=D.words[k]||w;if(LX_ART_RE[l]&&!/\s/.test(word)){if(!LX_ART[l])lxArtLoad(l);if(lxIsNoun(l,ww,'')){const a=lxArticle(l,{...ww,w:word});if(a)return a+' '+esc(word.charAt(0).toUpperCase()+word.slice(1))}}}catch(_){}return esc(word)})()}</b><button class="ic" id="sp" aria-label="Seslendir">${lxIcon('speaker','solo')}</button>${tab==='vlesson'&&window.lxCardPlay&&((D.texts[cur]||{}).cues||[]).length?'<button class="ic" id="spl" title="Bu cümleyi buradan oynat" aria-label="Bu cümleyi buradan oynat">'+lxIcon('play','solo')+'</button>':''}<span class="lqp" id="pos">${esc(String(vb.pos||'').slice(0,40))}</span><button class="ic" id="z" aria-label="Kapat">${lxIcon('close','solo')}</button></div>
  ${ext&&(ext.canL||ext.canR||ext.one)?`<div class="ext">${ext.canL?'<button id="xl">◀ +</button>':''}${ext.dl?'<button id="xdl">− ◀</button>':''}${ext.one?'<button id="x1">Tek kelime</button>':'<small>Öbek için kelime ekle →</small>'}${ext.dr?'<button id="xdr">▶ −</button>':''}${ext.canR?'<button id="xr">+ ▶</button>':''}</div>`:''}
  ${typoHtml(word,l)}
  ${base?`<button class="lemb" id="lemb">📖 Depoda: <b>${esc(base.w)}</b>${base.ar?' · '+esc(base.ar):''} <span>kartı aç ›</span></button>`:''}
  ${pairsHtml(w,sk?dictSenseMedia(w):vb,base,word)}
 
- ${vb.hint?`<div class="hintb">💡 ${hintFmt(vb.hint)}</div>`:''}<div class="lx-equivalents" aria-live="polite"></div><div class="ankim" id="ankim">${senseHtml(w.tr,w.en,{sl:(D.words[ok]||{}).sl,ci:ctxI,rd:(D.words[ok]||{}).rd})}</div>${seenPendingHtml(w,base)}
+ ${vb.hint?`<div class="hintb">💡 ${hintFmt(vb.hint)}</div>`:''}<div class="ankim" id="ankim">${senseHtml(w.tr,w.en,{sl:(D.words[ok]||{}).sl,ci:ctxI,rd:(D.words[ok]||{}).rd})}</div>${seenPendingHtml(w,base)}
  <div class="lvl">${[1,2,3,4].map(n=>`<button data-l="${n}" class="${lv==n?'on':''}">${n}</button>`).join('')}<button data-l="5" class="${lv==5?'on':''}">✓</button><button data-l="0" class="ign ${w.s==3?'on':''}">Yok say</button></div>
  <div class="lqtools"><div class="lqgrid">${D.showAI?`<button type="button" class="tool ai" id="aib">✨ ${aiName()} ile hazırla</button>`:''}<button type="button" class="tool" id="dlu">🔎 Sözlüklerde ara</button>${D.showAI&&D.showGemImg&&aiCfg().key&&aiCfg().img?'<button type="button" class="tool" id="gib">🖼 Gemini resim</button>':''}${D.words[k]&&D.words[k].s==1?'<button type="button" class="tool" id="xed">✏️ Kartı düzenle</button>':''}${D.words[ok]?'<button type="button" class="tool" id="addm" onclick="addMeanOpen()">➕ Anlam ekle</button>':''}</div>${D.showAI&&!aiReady()?'<small class="lqnote">⚙️ Ayarlar\'dan anahtar ekleyince yapay zekâ çalışır</small>':''}
  <div class="sug" id="sug">${w.tr?'':'Anlam aranıyor…'}</div>
@@ -245,7 +194,6 @@ function card(word,src,lang,ext){lxCopy(word,1);const x=src?{l:lang,t:src}:D.tex
  const blue=!ign&&(!D.words[k]||!D.words[k].s)&&!/\s/.test(word)&&!(ext&&ext.one===false);
  if(blue){w.s=1;w.lv=1;w.w=w.w||word;w.l=l;w.prep=1;w.due=w.due||Date.now();w.addAt=Date.now();if(base&&!w.note)w.of=lk;if(ctx)w.seen=[ctx];if(base&&!w.tr){delete w.tr;delete w.en}D.words[k]=w;logAct('lq',1,k.split(':')[0]);save();window._autoLq=k;const am0=$('#ankim');if(am0&&!$('#sh .seen')){am0.insertAdjacentHTML('afterend',seenPendingHtml(w,base));bindSeen(w,base,word,l)}
   document.querySelectorAll('#sh .lvl button').forEach(b=>b.classList.toggle('on',b.dataset.l==='1'));toast(`🟡 ${word} → seviye 1 · Claude ile hazırla listesine eklendi`)}
- lxBindDictView(word,l,ign);
  const sg0=$('#dlu');if(sg0)sg0.onclick=()=>{$('#sug').textContent='Anlam aranıyor…';lookup(word,l,w)};if(vb.tr||vb.en||vb.note||base||ign){const sg=$('#sug');sg.innerHTML=(ign?(pnTap?'<small class="sub">👤 Özel isim: anlam gösterilmez, yeni kelime sayılmaz, Tekrar\'a girmez. </small>':'<small class="sub">🚫 Özel ad / yok sayılan kelime: otomatik anlam aranmadı. </small>')+(autoN?'<button class="link" id="unign" style="width:auto;display:block;margin:4px 0">'+(pnTap?'🔤 Özel isim değil · normal kelime yap':'🔵 Özel ad değil · normal (mavi) kelime yap')+'</button>':''):'');const ub=$('#unign');if(ub)ub.onclick=()=>{if(pnTap){lxPnSet(l,word,0);toast(`🔤 ${word} artık normal kelime`);close();return}D.words[k]={...(D.words[k]||{}),w:D.words[k]&&D.words[k].w||word,s:0,unign:1};save();toast(`🔵 ${word} artık normal kelime`);close()}}else lookup(word,l,w);lxPnBtn(word,l,pnTap,close);try{lxFlagRow(sk||k)}catch(_){}}
 
 async function lookup(word,l,w){const sug=$('#sug'),str=$('#str');
