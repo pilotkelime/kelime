@@ -14,11 +14,13 @@ Sonunda bana kısa bir RAPOR ver: hangi maddeden kaç kart hatalı, her madde i�
 "bunu şöyle düzelteceğim" cümlesi. Sonra Aşama 2'ye geç.
 
 ### Kontrol listesi (her kart için, hepsi zorunlu)
-1. KÖK / LEMMA: Kart kelimesi sözlük (kök) biçiminde olmalı. Çekimli biçim olan kartları (ör. "lateinischen", "gesehen",
-   "linkes", "ran", "better") DÜZELTME DOSYASINA KOYMA ve kartın metnini değiştirme: uygulama şu an kart anahtarını/kelimesini
-   değiştiremiyor. Bunları raporda ayrı bir "KÖK DEĞİŞECEKLER" listesine yaz: key → doğru kök ("de:lateinischen → lateinisch").
-   Sık kullanılan biçim kendi anlamıyla ayrı kelimeyse ("hardly", "interested", "eventually") kök değildir, olduğu gibi kalır.
-   Kökü belli değilse listede "belirsiz" yaz.
+1. KÖK BAĞLANTISI ("Kök biçim"): Uygulamada çekimli bir kelime (linkes, lateinischen, gesehen, ran, better…) kendi kartı
+   olmamalı; kartın altında "Kök biçim: link" satırı görünür ve kelime köke bağlanır (çekimli biçim → kök kart).
+   Dosyadaki bir ana kart aslında çekimli bir biçimse, kartı düzeltme dosyasına KOYMA ve metnini değiştirme; raporda
+   ayrı bir "KÖK BAĞLANTILARI" listesine yaz: key → doğru kök ("de:linkes → de:link", "de:lateinischen → de:lateinisch").
+   Kök kartı zaten dosyada varsa onun anlam/cümle/ipucu eksiklerini normal şekilde düzelt. Kök dosyada yoksa listede
+   "kök kart yok" diye belirt. Sık kullanılan biçim kendi anlamıyla ayrı kelimeyse ("hardly", "interested", "eventually")
+   kök değildir, olduğu gibi kalır. Kökü belli değilse "belirsiz" yaz. (Bağlantıyı uygulamada ben kuracağım.)
 2. ALMANCA ARTİKEL: Her Almanca isim "artikel + tekil + çoğul eki" olmalı: "der Tag, -e", "die Frau, -en",
    "das Kind, -er". Lemma alanı artikelsiz (Tag), forms alanında artikelli biçim. İsim olmayan kelimede artikel yok.
    Artikeli kesin bilmiyorsan tahmin etme; raporda "artikel belirsiz" yaz.
@@ -69,7 +71,7 @@ Yalnızca kontrol listesine uymayan kartları düzelt (zaten tam uyanlara dokunm
 - Yalnız ana kayıtlar (of alanı olmayan). "from": eski anlam numarası (1'den), yeni eklenen anlam için 0.
 - Her eski anlam bir kez eşlenmeli (ya from ya drop). Kart başına en fazla 4 anlam.
 - Boş alan bırakma (tr, en, sentence, sentence_tr hepsi dolu).
-- Kartın kelimesini (lemma / key) değiştirme; çekimli kartlar yalnız "KÖK DEĞİŞECEKLER" listesinde bana bildirilir. Diğer alanlarını (anlam, cümle, ipucu) o kart için de düzeltebilirsin.
+- Kartın kelimesini (lemma / key) değiştirme; çekimli kartlar yalnız "KÖK BAĞLANTILARI" listesinde bildirilir. Diğer alanlarını (anlam, cümle, ipucu) o kart için de düzeltebilirsin.
 - Emin olmadığın kartı dosyaya KOYMA; raporun sonunda "elle bakılacaklar" listesine key + sebep ile yaz.
 - Dosyaya hiçbir API anahtarı, parola, kişisel veri yazma. Uygulama dışı alan ekleme.
 - Resimle ilgili alanlara (imgs, gs, gsh, rd) dokunma. Resimler ayrıca Gemini ile yapılır; sen yalnızca image_prompt yaz.
