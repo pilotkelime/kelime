@@ -898,3 +898,4 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - v653: bayrak konunca (kelime penceresi ya da çoklu seçim) sözlük satırı hemen yenilenir (lxDictRowRefresh) → renkli işaret anında görünür.
 - v654: kırmızı bayrak Anki tekrar ekranından ya da kitaplık toplu seçiminden konunca DV artmıyordu → Gemini dışa aktarma listesi eski kalabiliyordu (2. tur düzeltme dışarı çıkmıyordu); ikisi de DV++ ve amod. img-slots testine 2. tur senaryosu eklendi.
 - v655: Kart Onarımı düğme/metinleri markasız (Düzeltme dosyasını yükle, Son düzeltmeyi geri al, 'yapay zekâ sohbeti'); ChatGPT de aynı akışı kullanır.
+- v656: Kart Onarımı: 'Düzeltilmemiş sıradaki 1000 kartı indir' (lxClaudeTodo: cfx'siz ana kartlar, lxImp önem sırası, çocuk kartları dahil; kalan sayısı düğmede). Her düzeltme yüklenince cfx işaretlenir, sonraki indirme otomatik sıradaki 1000'i verir. tests/claude-todo.cjs

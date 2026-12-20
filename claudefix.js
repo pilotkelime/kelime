@@ -23,16 +23,18 @@ function lxClaudeRow(k,w){
  if(Array.isArray(w.seen)&&w.seen.length)r.seen=w.seen.slice(0,2).map(x=>String(x&&x.s||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,240));
  return r
 }
-async function lxClaudeExport(only){
+function lxClaudeTodo(){return Object.entries(D.words).filter(([k,w])=>w&&!w.of&&!w.cfx&&(w.tr||w.en||w.note)).sort((x,y)=>(lxImp(x)-lxImp(y))||0)}
+async function lxClaudeExport(only,cnt){
  const st=document.getElementById('lxClaudeStatus');const say=t=>{if(st)st.textContent=t};
  try{
   say('Sözlük hazırlanıyor…');
   const models={};for(const [id,m] of Object.entries(D.models||{}))models[id]={name:m.name,flds:m.flds};
   const words={};let n=0;
+  const TD=new Set();if(only==='todo'){const N=cnt||1000;for(const [k] of lxClaudeTodo().slice(0,N))TD.add(k)}
   const YF=new Set();if(only==='flag')for(const [k,w] of Object.entries(D.words))if(w&&w.flag===2){const p=k.includes('#')?k.split('#')[0]:(w.of||k);YF.add(p)}
-  for(const [k,w] of Object.entries(D.words)){if(only==='flag'){if(!YF.has(k.split('#')[0])&&!(w&&YF.has(w.of)))continue}else if(only&&!(w&&w.sc&&(w.sc.reps>0||w.sc.t>0)))continue;words[k]=lxClaudeRow(k,w);if(++n%2000===0){say(n+' kart…');await new Promise(r=>setTimeout(r,0))}}
+  for(const [k,w] of Object.entries(D.words)){if(only==='todo'){if(!TD.has(k.split('#')[0]))continue}else if(only==='flag'){if(!YF.has(k.split('#')[0])&&!(w&&YF.has(w.of)))continue}else if(only&&!(w&&w.sc&&(w.sc.reps>0||w.sc.t>0)))continue;words[k]=lxClaudeRow(k,w);if(++n%2000===0){say(n+' kart…');await new Promise(r=>setTimeout(r,0))}}
   const json=JSON.stringify({format:'lexora-claude-v1',appv:typeof APPV!=='undefined'?APPV:0,at:Date.now(),models,words});
-  let blob=new Blob([json],{type:'application/json'}),name='lexora-claude-'+(only==='flag'?'sari-bayrak-':only?'calistigim-':'sozluk-')+ymd()+'.json';
+  let blob=new Blob([json],{type:'application/json'}),name='lexora-claude-'+(only==='todo'?'duzeltilecek-ilk'+(cnt||1000)+'-':only==='flag'?'sari-bayrak-':only?'calistigim-':'sozluk-')+ymd()+'.json';
   if(typeof CompressionStream==='function'){blob=await new Response(blob.stream().pipeThrough(new CompressionStream('gzip'))).blob();name+='.gz'}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   say('✅ '+n+' kart · '+(blob.size/1048576).toFixed(1)+' MB · '+name+'. Bu dosyayı yapay zekâ sohbetine yükle.')
@@ -203,6 +205,7 @@ function lxClaudeSection(){
  return `<section class="box" style="display:grid;gap:8px;padding:12px;overflow-wrap:anywhere"><b>Yapay zekâ ile tüm sözlük</b>
  <small class="sub">Sözlük dosyasını indir ve yapay zekâ sohbetine (Claude, ChatGPT…) yükle. Bütün kartları tek şablona göre düzeltip sana bir düzeltme dosyası verir; onu buradan yükle.</small>
  <button class="bpgo" style="min-height:48px" onclick="lxClaudeExport()">Sözlük dosyasını indir</button>
+ <button class="bpgo" style="min-height:48px" onclick="lxClaudeExport('todo',1000)">Düzeltilmemiş sıradaki 1000 kartı indir (önem sırasıyla · kalan ${lxClaudeTodo().length})</button>
  <button class="dch" style="min-height:46px" onclick="lxClaudeExport(true)">Yalnız çalıştığım kartları indir (küçük dosya)</button>
  <button class="dch" style="min-height:46px" onclick="lxClaudeExport('flag')">🟨 Sarı bayraklı (metin hatası) kartları indir (${Object.values(D.words).filter(w=>w&&w.flag===2).length})</button>
  <button class="dch" style="min-height:46px" onclick="lxClaudePick()">Düzeltme dosyasını yükle</button>
