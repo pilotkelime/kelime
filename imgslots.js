@@ -252,8 +252,10 @@ async function lxSlotImport(file,l){
   if(!notes.length)throw Error(bad.join(' · ')||'Not bulunamadı.');
   l=[...langs][0];const h3=d.querySelector('h3');if(h3)h3.textContent='Gemini resimleri · '+[...langs].map(x=>LNAME[x]||x.toUpperCase()).join(' + ')+' sözlüğü'+(files.length>1?' · '+files.length+' dosya':'');
   if(bad.length)toast('Okunamayan: '+bad.join(' · '));
-  let plan=lxSlotPlan(notes,l),pos=0;
-  const summary=()=>plan.ok.length+' resim kendi anlamına yerleşecek · '+plan.rv.length+' inceleme'+(plan.outside?' · sözlükte olmayan '+plan.outside:'')+(plan.noImg?' · resimsiz not '+plan.noImg:'');
+  let plan=lxSlotPlan(notes,l),pos=0;plan.same=0;
+  // v648: aynı paket yeniden yüklenince zaten yerleşmiş resimler "incelemede" sayılmaz: resim birebir aynıysa "zaten yerinde" sayılır
+  {const reps=plan.rv.filter(it=>it.replace&&it.j>=0);let n=0;for(const it of reps){if(!d.open)return;if(++n%10===0)out.textContent='Yerleşmiş resimler karşılaştırılıyor… '+n+' / '+reps.length;try{const w=D.words[it.k],s=w&&lxSlotInfo(w)[it.j];if(!s||!s.img)continue;const [a,b]=await Promise.all([(it.read||read)(it.img),getImg(s.img)]);if(a&&b&&await lxPhotoHash(a)===await lxPhotoHash(b)){plan.rv.splice(plan.rv.indexOf(it),1);plan.same++}}catch(_){}}}
+  const summary=()=>plan.ok.length+' resim kendi anlamına yerleşecek · '+(plan.same?plan.same+' resim zaten yerinde · ':'')+plan.rv.length+' inceleme'+(plan.outside?' · sözlükte olmayan '+plan.outside:'')+(plan.noImg?' · resimsiz not '+plan.noImg:'');
   const slotView=it=>{const w=D.words[it.k],s=w&&it.j>=0?lxSlotInfo(w)[it.j]:null;return s?{text:(it.j+1)+'. anlam · '+s.tr+'\n'+(s.ex||'Cümle yok'),img:s.img?[getImg(s.img)]:[]}:{text:'Anlam belirlenemedi',img:[]}};
   const render=()=>{
    clear();out.textContent=summary();
@@ -281,7 +283,7 @@ async function lxSlotImport(file,l){
    try{
     const r=await window.lxRepairGuard(()=>lxSlotCommit(plan.ok,read,out));
     plan.ok=[];e.target.remove();
-    const msg='✅ '+r.imgs+' resim '+r.cards+' kelimeye yerleşti. '+(r.same?r.same+' resim zaten aynıydı. ':'')+(r.fail.length?r.fail.length+' kelime atlandı ('+r.fail.slice(0,3).join('; ')+'). ':'')+plan.rv.length+' resim incelemede.';
+    const msg='✅ '+r.imgs+' resim '+r.cards+' kelimeye yerleşti. '+(r.same?r.same+' resim zaten aynıydı. ':'')+(r.fail.length?r.fail.length+' kelime atlandı ('+r.fail.slice(0,3).join('; ')+'). ':'')+(plan.same?plan.same+' resim zaten yerindeydi. ':'')+plan.rv.length+' resim incelemede.';
     const st=document.getElementById('lxPhotoStatus');if(st)st.textContent=msg;
     toast(msg);render();out.textContent=msg
    }catch(err){out.textContent='Durdu: '+err.message}
