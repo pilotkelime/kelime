@@ -373,12 +373,18 @@ function lxRepairHub(l){
 function lxFlagCount(f,l){let n=0;for(const k in D.words){const w=D.words[k];if(w&&w.flag===f&&(!l||k.startsWith(l+':')))n++}return n}
 function lxRepairLang(l){D.lang=l;save();draw()}
 function lxRepairScreen(v){const l=['en','de','ru'].includes(lang())?lang():'en';try{lxHubOpen(l)}catch(e){}
- const slots=memo('slots'+l,()=>lxSlotCount(l)),red=lxRedSet(l).size,yel=lxFlagCount(2,l),cfx=Object.keys(D.words).filter(k=>k.startsWith(l+':')&&D.words[k]&&D.words[k].cfx).length;
+ const slots=memo('slots'+l,()=>lxSlotCount(l)),red=lxRedSet(l).size;
+ let todo=0,yel=0,cfx=0;const yellow=new Set();
+ for(const k in D.words){const w=D.words[k];if(!w)continue;if(lxTodoEligible(w))todo++;
+  if(w.flag===2)yellow.add(k.includes('#')?k.split('#')[0]:w.of||k);
+  if(k.startsWith(l+':')&&w.cfx)cfx++}
+ yel=yellow.size;
  const tile=(n,t,c)=>`<div class="lx-rep-stat${c?' '+c:''}"><b>${n.toLocaleString('tr')}</b><small>${t}</small></div>`;
  const langs=[['en','🇬🇧 İngilizce'],['de','🇩🇪 Almanca'],['ru','🇷🇺 Rusça']].map(([k,t])=>`<button type="button" class="${k===l?'on':''}" onclick="lxRepairLang('${k}')">${t}</button>`).join('');
- const claude=`<section class="box lx-rep-card"><div class="lx-rep-h"><b>✍️ Metin · Claude ile düzelt</b><small>Dosyayı indir → Claude sohbetine yükle → gelen düzeltme dosyasını buradan yükle. Onaylamadan kart değişmez.</small></div>
+ const claude=`<section class="box lx-rep-card"><div class="lx-rep-h"><b>✍️ Metin · Tüm diller</b><small>Dosyayı indir → yapay zekâya yükle → gelen düzeltme dosyasını buradan yükle. Onaylamadan kart değişmez.</small></div>
+  ${lxTodoUI(todo)}
   <div class="lx-rep-row"><button class="lx-btn lx-btn-primary" onclick="lxClaudeExport(true)">Çalıştıklarımı indir</button><button class="lx-btn lx-btn-secondary" onclick="lxClaudeExport()">Tüm sözlük</button></div>
-  ${yel?`<button class="lx-btn lx-btn-secondary lx-rep-flag y" onclick="lxClaudeExport('flag')">🟨 Sarı bayraklı kartlar (${yel})</button>`:''}
+  ${yel?`<button class="lx-btn lx-btn-secondary lx-rep-flag y" onclick="lxClaudeExport('flag')">🟨 Sarı bayraklı · tüm diller (${yel})</button>`:''}
   <button class="lx-btn lx-btn-primary lx-rep-up" onclick="lxClaudePick()">⬆️ Düzeltme dosyasını yükle</button>
   <div id="lxClaudeStatus" role="status"></div></section>`;
  const N=D.gslN||1000,SC=D.gslS||'act',sentN=(()=>{try{return lxSlotSentClean(l)}catch(e){return 0}})();
@@ -400,5 +406,5 @@ function lxRepairScreen(v){const l=['en','de','ru'].includes(lang())?lang():'en'
    ${audit}${bridge}</div></details>`}catch(e){}
  v.innerHTML=`<div class="lx-rep"><div class="phead"><button type="button" onclick="lxDataBack('dict')" aria-label="Geri">${lxIcon('back')}</button><b>Kart onarımı</b></div>
   <div class="lx-rep-langs">${langs}</div>
-  <div class="lx-rep-stats">${tile(cfx,'Claude ile düzeltildi')}${tile(slots,'resmi eksik')}${tile(red,'🟥 resim hatası','r')}${tile(yel,'🟨 metin hatası','y')}</div>
+  <div class="lx-rep-stats">${tile(cfx,'düzeltildi')}${tile(slots,'resmi eksik')}${tile(red,'🟥 resim hatası','r')}${tile(yel,'🟨 tüm diller','y')}</div>
   ${claude}${img}${other}</div>`;try{fill()}catch(e){}}

@@ -15,7 +15,7 @@ async function lxBlankEnsure(){
  x.fillText('Resim bekleniyor',160,128);
  await putImgs([[LX_BLANK,await c.convertToBlob({type:'image/png'})]])
 }
-const LX_KEEP=['cfxH','w','l','s','lv','tr','en','ex','extr','ar','pos','hint','cefr','category','tags','aiSenses','imgs','img','gs','gsh','rd','sl','alt','of','sn','susp','sck','sgk'];
+const LX_KEEP=['flag','cfx','lem','nolink','cfxH','w','l','s','lv','tr','en','ex','extr','ar','pos','hint','cefr','category','tags','aiSenses','imgs','img','gs','gsh','rd','sl','alt','of','sn','susp','sck','sgk'];
 function lxClaudeRow(k,w){
  const r={rev:lxRevision(w)};
  for(const n of LX_KEEP)if(w[n]!==undefined&&w[n]!==''&&w[n]!==null)r[n]=w[n];
@@ -23,22 +23,53 @@ function lxClaudeRow(k,w){
  if(Array.isArray(w.seen)&&w.seen.length)r.seen=w.seen.slice(0,2).map(x=>String(x&&x.s||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,240));
  return r
 }
-function lxClaudeTodo(){return Object.entries(D.words).filter(([k,w])=>w&&!w.of&&!w.cfx&&[1,2].includes(+w.s)&&(w.tr||w.en||w.note)).sort((x,y)=>(lxImp(x)-lxImp(y))||0)}
-async function lxClaudeExport(only,cnt){
+// v658: receipt on this device only. Downloading must never set cfx or a flag.
+const LX_SENT_KEYS='lexora-todo-receipts-1';
+function lxSentKeys(){try{return new Map(JSON.parse(localStorage.getItem(LX_SENT_KEYS)||'[]'))}catch(_){return new Map()}}
+function lxTodoEligible(w){return !!(w&&!w.of&&!w.sn&&!w.cfx&&[1,2].includes(+w.s))}
+async function lxClaudeTodo(sent=new Map(),say=()=>{}){
+ const ranked=[];let scanned=0;
+ for(const k in D.words){
+  if(++scanned%1500===0){say(scanned+' kayıt kontrol edildi…');await new Promise(r=>setTimeout(r,0))}
+  const w=D.words[k];if(!lxTodoEligible(w)||sent.has(k)&&sent.get(k)===lxRevision(w))continue;
+ ranked.push([k,w,lxImp([k,w])])}
+ return ranked.sort((a,b)=>a[2]-b[2]).map(([k,w])=>[k,w])
+}
+function lxTodoReset(){
+ if(!confirm('Bu cihazdaki metin indirme geçmişi sıfırlansın mı? Kartlar, düzeltmeler ve resimler değişmez.'))return;
+ localStorage.removeItem(LX_SENT_KEYS);
+ const el=document.getElementById('lxClaudeStatus');if(el)el.textContent='İndirme geçmişi sıfırlandı.'
+}
+function lxTodoUI(n){return `<button class="lx-btn lx-btn-primary lx-rep-up" onclick="lxClaudeExport('todo',1000,this)">Düzeltilmemiş sıradaki 1000 kartı indir</button>
+ <small class="sub">Tüm diller · ${n.toLocaleString('tr')} ana kartta düzeltme kaydı yok. İndirilenler bu cihazda atlanır. İndirme, düzeltme sayılmaz.</small>
+ <button type="button" class="lx-btn lx-btn-secondary" onclick="lxTodoReset()">Metin indirme geçmişini sıfırla</button>`}
+let lxExportBusy=false;
+async function lxClaudeExport(only,cnt,btn){
+ if(lxExportBusy)return;lxExportBusy=true;if(btn)btn.disabled=true;
  const st=document.getElementById('lxClaudeStatus');const say=t=>{if(st)st.textContent=t};
  try{
   say('Sözlük hazırlanıyor…');
   const models={};for(const [id,m] of Object.entries(D.models||{}))models[id]={name:m.name,flds:m.flds};
   const words={};let n=0;
-  const TD=new Set();if(only==='todo'){const N=cnt||1000;for(const [k] of lxClaudeTodo().slice(0,N))TD.add(k)}
+  const TD=new Set(),sent=only==='todo'?lxSentKeys():null;
+  let left=0;
+  if(sent){const version=typeof DV==='undefined'?null:DV;const pool=await lxClaudeTodo(sent,say),N=Math.min(1000,cnt||1000);for(const [k] of pool.slice(0,N))TD.add(k);
+   if(version!==null&&version!==DV){say('Sözlük değişti. İndirmeyi tekrar başlat.');return}
+   left=pool.length-TD.size;if(!TD.size){say('İndirilmemiş kart kalmadı. Gerekirse metin indirme geçmişini sıfırla.');return}}
   const YF=new Set();if(only==='flag')for(const [k,w] of Object.entries(D.words))if(w&&w.flag===2){const p=k.includes('#')?k.split('#')[0]:(w.of||k);YF.add(p)}
   for(const [k,w] of Object.entries(D.words)){if(only==='todo'){if(!TD.has(k.split('#')[0]))continue}else if(only==='flag'){if(!YF.has(k.split('#')[0])&&!(w&&YF.has(w.of)))continue}else if(only&&!(w&&w.sc&&(w.sc.reps>0||w.sc.t>0)))continue;words[k]=lxClaudeRow(k,w);if(++n%2000===0){say(n+' kart…');await new Promise(r=>setTimeout(r,0))}}
   const json=JSON.stringify({format:'lexora-claude-v1',appv:typeof APPV!=='undefined'?APPV:0,at:Date.now(),models,words});
-  let blob=new Blob([json],{type:'application/json'}),name='lexora-claude-'+(only==='todo'?'duzeltilecek-ilk'+(cnt||1000)+'-':only==='flag'?'sari-bayrak-':only?'calistigim-':'sozluk-')+ymd()+'.json';
+  let blob=new Blob([json],{type:'application/json'}),name='lexora-claude-'+(only==='todo'?'duzeltilecek-ilk'+(cnt||1000)+'-'+Date.now()+'-':only==='flag'?'sari-bayrak-':only?'calistigim-':'sozluk-')+ymd()+'.json';
   if(typeof CompressionStream==='function'){blob=await new Response(blob.stream().pipeThrough(new CompressionStream('gzip'))).blob();name+='.gz'}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  if(sent){
+   for(const k of TD)sent.set(k,words[k].rev);
+   for(const k of sent.keys())if(!lxTodoEligible(D.words[k]))sent.delete(k);
+   let warn='';try{localStorage.setItem(LX_SENT_KEYS,JSON.stringify([...sent]))}catch(_){warn=' İndirme geçmişi kaydedilemedi, kartlar tekrarlanabilir.'}
+   say('İndirme başlatıldı · '+TD.size+' ana kart · '+n+' kayıt · sırada '+left+' · '+name+warn);return
+  }
   say('✅ '+n+' kart · '+(blob.size/1048576).toFixed(1)+' MB · '+name+'. Bu dosyayı yapay zekâ sohbetine yükle.')
- }catch(e){say('Hazırlanamadı: '+e.message)}
+ }catch(e){say('Hazırlanamadı: '+e.message)}finally{lxExportBusy=false;if(btn)btn.disabled=false}
 }
 async function lxClaudeReadFile(f){
  const buf=new Uint8Array(await f.arrayBuffer());
@@ -54,12 +85,16 @@ const lxCPlain=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim(
 function lxClaudeCheck(x){
  const w=D.words[x&&x.key];
  if(!w)return 'Kelime yok';
- if(w.of)return 'Bağlı kayıt';
+ if(w.of||w.sn)return 'Bağlı kayıt';
  if(![1,2].includes(+w.s))return 'Öğrenilen ya da bilinen kelime değil';
  if(lxRevision(w)!==x.rev)return 'Dosyadan sonra kart değişmiş';
  const c=x.card||{},S=Array.isArray(c.senses)?c.senses:[];
  if(!S.length||S.length>4)return 'Anlam sayısı 1–4 olmalı';
- if(S.some(s=>!lxCPlain(s.tr)||!lxCPlain(s.sentence)||!lxCPlain(s.sentence_tr)||!lxCPlain(s.en)))return 'Anlamda boş alan var';
+ const empty=v=>typeof v!=='string'||!hasMeaningText(v)||/^(?:x|anlam yok)$/i.test(lxCPlain(v).replace(/&nbsp;|&#160;|[\u200b-\u200d\ufeff]/gi,' ').trim());
+ if(S.some(s=>!s||[s.tr,s.en,s.sentence,s.sentence_tr].some(empty)))return 'Anlamda boş alan veya X var';
+ if(c.freq!=null&&![1,2,3].includes(+c.freq)||c.cefr!=null&&!/^[ABC][12]$/.test(c.cefr)||c.yds!=null&&typeof c.yds!=='boolean'||c.forms&&empty(c.forms))return 'Etiket değeri geçersiz';
+ if(['hint','pos','category','cefr'].some(f=>c[f]!=null&&empty(c[f]))||S.some(s=>s.image_prompt!=null&&empty(s.image_prompt)))return 'Etiket veya görsel komutu boş ya da X';
+ if(S.some(s=>!Number.isInteger(s.from)||s.from<0)||c.drop!=null&&(!Array.isArray(c.drop)||!c.drop.every(Number.isInteger)))return 'Anlam numarası hatalı';
  const oldN=w.tr?Math.max(1,senseList(w.tr).length):0,from=S.map(s=>+s.from||0);
  const drop=Array.isArray(c.drop)?c.drop.map(Number):[];
  if(drop.some(d=>!(d>=1&&d<=oldN))||drop.some(d=>from.includes(d)))return 'Kaldırılacak anlam hatalı';
@@ -69,6 +104,7 @@ function lxClaudeCheck(x){
  // Resimler anlam sırasıyla eşlenir; anlamdan fazla resmi olan karta dokunulmaz (fazla resim kaybolmasın)
  const imgs=lxPhotoOld(w).filter(x=>x!==LX_BLANK);
  if(imgs.length>Math.max(1,oldN)&&!c.extraImgs)return 'Anlamdan fazla resim var';
+ if(c.lemma!=null&&(typeof c.lemma!=='string'||nk(c.lemma)!==nk(w.w||x.key.slice(3))))return 'Kök biçim değişikliği ayrı incelenmeli';
  if(drop.length&&drop.length>=oldN&&!S.some(s=>+s.from>0))return 'Bütün eski anlamlar kaldırılamaz';
  if(!oldN&&imgs.length&&+S[0].from!==0)return 'Anlam eşleşmesi hatalı';
  return ''
@@ -83,8 +119,11 @@ function lxClaudeApply(k,card){
  const S=card.senses.map(s=>({...s,from:(+s.from||0)-1}));
  const snap={sl:w0.sl,alt:w0.alt,gs:w0.gs,gsh:w0.gsh,rd:w0.rd,oldImgsLen:oldImgs.length};
  const {drop:_d,extraImgs:_x,...cardText}=card;
+ // Never discard legacy archived notes when remapping hidden translations.
+ if(Array.isArray(snap.alt)){const archive=snap.alt.filter(v=>v&&typeof v==='object');if(archive.length)w0.mergedNotes=[...(w0.mergedNotes||[]),...archive]}
  aiApply(k,{...cardText,senses:S.map(({from,...s})=>s)});
  const w=D.words[k];
+ if(card.forms==='')delete w.ar;
  if(card.cefr)w.cefr=String(card.cefr);if(card.category)w.category=lxCPlain(card.category);
  w.sck=1;w.sgk=1;w.cfx=Date.now();// Claude ile düzeltildi: tam deste aktarımı bu kartın metnini/resmini değiştiremez
 delete w.posq;delete w.sckCtx;delete w.misq;delete w.prep;
@@ -102,7 +141,7 @@ delete w.posq;delete w.sckCtx;delete w.misq;delete w.prep;
   if(img&&changed&&oldInfo[f]?.ex)rd.add(i);
   if(img&&!changed){if((snap.gs||[]).includes(f))gs.add(i);if(snap.gsh&&snap.gsh[f])gsh[i]=snap.gsh[f]}
   const lvl=f>=0&&snap.sl&&snap.sl[f]!=null?snap.sl[f]:f>=0?(w.s==2?5:(w.lv||1)):1;sl[i]=lvl;
-  if(f>=0&&snap.alt&&snap.alt[f]!=null)alt[i]=snap.alt[f]
+  if(f>=0&&typeof snap.alt?.[f]==='string')alt[i]=snap.alt[f]
  });
  let last=-1;names.forEach((n,i)=>{if(n)last=i});
  const out=names.slice(0,last+1).map((n,i)=>{if(!n){rd.add(i);return LX_BLANK}return n});
@@ -114,7 +153,7 @@ delete w.posq;delete w.sckCtx;delete w.misq;delete w.prep;
  if(rd.size)w.rd=[...rd].sort((a,b)=>a-b);else delete w.rd;
  if(gs.size)w.gs=[...gs].sort((a,b)=>a-b);else delete w.gs;
  if(Object.keys(gsh).length)w.gsh=gsh;else delete w.gsh;
- if(N>1||snap.sl){w.sl=sl;try{setLevel(w,Math.min(...Object.values(sl)))}catch(e){}}
+ if(N>1||snap.sl)w.sl=sl; // Editing text is not a review. Preserve the parent schedule and learning status.
  if(Object.keys(alt).length)w.alt=alt;else delete w.alt;
  // Anlam kartları anlamıyla birlikte taşınır (zamanlama sc nesnenin içinde)
  const had=Object.keys(kids).length;
@@ -136,15 +175,22 @@ async function lxClaudeImport(files){
  try{
   out.textContent='Dosya okunuyor…';
   let cards=[];for(const f of files)cards=cards.concat(await lxClaudeReadFile(f));
-  const ok=[],bad={};
-  for(const x of cards){const why=lxClaudeCheck(x);if(why)(bad[why]=bad[why]||[]).push(x.key);else ok.push(x)}
+  const ok=[],bad=Object.create(null),seen=new Set(),dup=new Set();
+  for(const x of cards){if(!x||typeof x.key!=='string'||!Object.hasOwn(D.words,x.key))continue;if(seen.has(x.key))dup.add(x.key);seen.add(x.key)}
+  for(const x of cards){const why=!x||typeof x.key!=='string'||!Object.hasOwn(D.words,x.key)?'Kelime yok':dup.has(x.key)?'Tekrarlı anahtar':lxClaudeCheck(x);if(why)(bad[why]=bad[why]||[]).push(String(x?.key||'—'));else ok.push(x)}
   const badN=Object.values(bad).reduce((a,b)=>a+b.length,0);
   out.textContent=ok.length+' kart düzeltilecek'+(badN?' · '+badN+' atlanacak':'');
   if(badN)show('Atlananlar',Object.entries(bad).map(([w,l])=>w+': '+l.length+' ('+l.slice(0,4).map(k=>k.split(':')[1]).join(', ')+(l.length>4?'…':'')+')').join('\n'),[]);
   for(const x of ok.slice(0,6)){const w=D.words[x.key];show(w.w,'Önce: '+(w.tr||'—')+'\nSonra: '+x.card.senses.map((s,i)=>(i+1)+'. '+lxCPlain(s.tr)+(s.from?'':' (yeni)')).join('  '),[])}
   if(!ok.length)return;
+  let affected=0,dropped=0;
+  for(const x of ok){const w=D.words[x.key],imgs=lxPhotoOld(w),old=lxSlotInfo(w);
+   dropped+=(x.card.drop||[]).length;
+   for(const s of x.card.senses){const i=s.from-1;if(imgs[i]&&imgs[i]!==LX_BLANK&&old[i]?.ex&&lxPhotoNorm(s.sentence)!==lxPhotoNorm(old[i].ex))affected++}
+  }
+  if(dropped||affected)show('Anlam ve görsel etkisi',dropped+' eski anlam kaldırılacak · '+affected+' görselli örnek değişecek.',[]);
   button('Uygula ('+ok.length+')',async e=>{
-   if(!confirm(ok.length+' kart Claude düzeltmesiyle yeniden yazılacak. Seviyeler, tekrar zamanlaması ve resimler korunur; geri alınabilir. Devam edilsin mi?'))return;
+   if(!confirm(ok.length+' kart yeniden yazılacak. '+dropped+' anlam kaldırılacak, '+affected+' görselli örnek değişecek. Önceki geri alma kaydı değişir. Devam edilsin mi?'))return;
    lock(true);clear();out.textContent='Uygulanıyor…';
    try{
     await window.lxRepairGuard(async()=>{
@@ -205,7 +251,7 @@ function lxClaudeSection(){
  return `<section class="box" style="display:grid;gap:8px;padding:12px;overflow-wrap:anywhere"><b>Yapay zekâ ile tüm sözlük</b>
  <small class="sub">Sözlük dosyasını indir ve yapay zekâ sohbetine (Claude, ChatGPT…) yükle. Bütün kartları tek şablona göre düzeltip sana bir düzeltme dosyası verir; onu buradan yükle.</small>
  <button class="bpgo" style="min-height:48px" onclick="lxClaudeExport()">Sözlük dosyasını indir</button>
- <button class="bpgo" style="min-height:48px" onclick="lxClaudeExport('todo',1000)">Düzeltilmemiş sıradaki 1000 kartı indir (önem sırasıyla · kalan ${lxClaudeTodo().length})</button>
+ <button class="bpgo" style="min-height:48px" onclick="lxClaudeExport('todo',1000)">Düzeltilmemiş sıradaki 1000 kartı indir (önem sırasıyla · kalan ${Object.values(D.words).filter(lxTodoEligible).length})</button>
  <button class="dch" style="min-height:46px" onclick="lxClaudeExport(true)">Yalnız çalıştığım kartları indir (küçük dosya)</button>
  <button class="dch" style="min-height:46px" onclick="lxClaudeExport('flag')">🟨 Sarı bayraklı (metin hatası) kartları indir (${Object.values(D.words).filter(w=>w&&w.flag===2).length})</button>
  <button class="dch" style="min-height:46px" onclick="lxClaudePick()">Düzeltme dosyasını yükle</button>

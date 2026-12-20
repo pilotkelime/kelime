@@ -3,6 +3,14 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
+- No files claimed after dictionary safety PR.
+
+## Dictionary safety · v658
+- Expose the next 1000 in the active repair screen. Download receipts are local and resettable. Never use them as cfx. Export flag, cfx and independent-form links. Yellow exports cover all languages.
+- Keep root content and review schedules, reject duplicate repair keys and invalid mappings. Archive duplicate notes separately from alt. Do not batch relink existing vocabulary.
+- See tests/dictionary-safety.cjs. Node checks ran. Physical device, visual and live sync checks remain outstanding.
+
+## Earlier work
 - v541: lexora-tags-1 in backup.js. Match on key, word, meaning and source, fill only missing metadata, preserve prior imports. Tested synthetic tags on export simulation. Mobile verification pending.
 - v540: Data Center local preview and undo for joined English first-sense cards. Protect existing examples when splitting in anki.js. Checked 301 matches on a local export simulation, no device write or real phone UI test.
 - v539: Data Center repair progress, confirmation, atomic local receipt and previous Gemini pack recognition in backup.js. Tests in tests/repair-status.cjs. Physical phone UI not verified.
