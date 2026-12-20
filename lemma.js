@@ -72,7 +72,7 @@ function dictScreen(v){const l=lang(),all=memo('dall'+l,()=>dictAll(l)),withImg=
  <div id="dnet"></div><div id="dxtra"></div>
  <div id="dtop"></div><div class="dlist" id="dlist"></div><div id="dmore"></div><div class="azbar" id="azbar">${(l==='ru'?'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЫЭЮЯ':'ABCDEFGHIJKLMNOPQRSTUVWXYZ').split('').map(c=>`<span data-c="${c}">${c}</span>`).join('')}</div><div class="azbub" id="azbub" hidden></div>`;azBind();
  v._all=all;v._withImg=withImg;dictList();if((dq||'').trim().length>=2)setTimeout(dictNet,50);
- setTimeout(()=>{const h=document.getElementById('dxtra');if(!h||tab!=='dict')return;const nd=memo('dup',()=>dupGroups()).filter(([g])=>g.startsWith(l+':')).length;h.innerHTML=(nd?`<div class="row"><button onclick="dedupUI()">🧹 ${nd} yinelenen kelimeyi birleştir</button></div>`:'')+(typeof lxRepairHub==='function'?lxRepairHub(l):lxReplyPanel()+lxAuditPanel()+(l==='ru'?'':bridgePanel()))},40);
+ setTimeout(()=>{const h=document.getElementById('dxtra');if(!h||tab!=='dict')return;const nd=memo('dup',()=>dupGroups()).filter(([g])=>g.startsWith(l+':')).length;const ne=lxEmptyWords(l).length;h.innerHTML=(nd?`<div class="row"><button onclick="dedupUI()">🧹 ${nd} yinelenen kelimeyi birleştir</button></div>`:'')+(ne?`<div class="row"><button onclick="lxEmptyClean()">🗑 ${ne} boş kaydı sil (anlamı ve kartı olmayan)</button></div>`:'')+(typeof lxRepairHub==='function'?lxRepairHub(l):lxReplyPanel()+lxAuditPanel()+(l==='ru'?'':bridgePanel()))},40);
  const inp=$('#dq');let t;inp.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{dq=inp.value;window._dnDir=null;dictList();clearTimeout(window._dnT);window._dnT=setTimeout(dictNet,500)},200)}}
 function dfSet(k,val){const f=dfo();f[k]=f[k]===val&&k!=='lv'?'all':val;save();draw()}
 function dfSort(){const f=dfo(),ks=Object.keys(DSORT);f.sort=ks[(ks.indexOf(f.sort)+1)%ks.length];save();draw()}
@@ -132,6 +132,12 @@ function dSelDel(){if(!dSel||!dSel.size)return;const ks=[...dSel].filter(k=>D.wo
  const S=new Set(ks);for(const k of ks){delete D.words[k];for(let i=1;i<=8;i++)delete D.words[k+'#'+i]}
  for(const w of Object.values(D.words))if(w&&w.of&&S.has(w.of))delete w.of;
  try{DV++}catch(_){}save();dSelEnd();toast('🗑 '+ks.length+' kelime silindi');draw()}
+// v673: içi tamamen boş kayıtlar (anlam, cümle, kart, resim, tekrar geçmişi yok; yok sayılan/bağlı biçim değil) listede görünmez → tek düğmeyle silinir
+function lxEmptyWords(l){const T=v=>String(v==null?'':v).replace(/<[^>]*>/g,'').trim();return Object.entries(D.words).filter(([k,w])=>w&&k.startsWith(l+':')&&!k.includes('#')&&w.s!=3&&!w.of&&!w.sn&&!T(w.tr)&&!T(w.en)&&!w.note&&!T(w.ex)&&!w.img&&!(w.imgs&&w.imgs.length)&&!(w.aiSenses&&w.aiSenses.length)&&!(w.sc&&(w.sc.reps>0||w.sc.t>0))).map(x=>x[0])}
+function lxEmptyClean(){const l=lang(),ks=lxEmptyWords(l);if(!ks.length)return;const names=ks.slice(0,8).map(k=>D.words[k].w||k.slice(3)).join(', ')+(ks.length>8?'…':'');
+ if(!confirm(ks.length+' boş kayıt silinsin mi?\n'+names+'\nBunların anlamı, cümlesi, kartı ve resmi yok.'))return;
+ const S=new Set(ks);for(const k of ks)delete D.words[k];for(const w of Object.values(D.words))if(w&&w.of&&S.has(w.of))delete w.of;
+ try{DV++}catch(_){}save();toast('🗑 '+ks.length+' boş kayıt silindi');draw()}
 function dSelAll(){const h=dhost();(h&&h._res||[]).forEach(x=>dSel.add(Array.isArray(x)?x[0]:x));dSelStart()}
 // v653: bayrak konunca sözlük satırı hemen yenilenir (renkli işaret anında görünür)
 window.lxDictRowRefresh=function(keys){try{(keys||[]).forEach(k=>{const r=document.querySelector('#dlist .drow[data-k="'+CSS.escape(k)+'"]'),w=D.words[k];if(!r||!w)return;const t=document.createElement('div');t.innerHTML=rowHtml(k,w);const n=t.firstElementChild;r.replaceWith(n);dictBind([n])})}catch(_){}};

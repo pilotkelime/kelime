@@ -18,6 +18,10 @@ const r=await p.evaluate(async()=>{D.lang='de';D.words={};['wettbewerb','lateini
   window.dSel=new Set(['de:zzsil']);dSelBar();o.delBtn=!!document.querySelector('#dselbar button.del');
   window.confirm=()=>false;dSelDel();o.delCancel=!!D.words['de:zzsil'];window.dSel=new Set(['de:zzsil']);
   window.confirm=()=>true;dSelDel();o.delDone=!D.words['de:zzsil']&&!D.words['de:zzsil#1']&&!!D.words['de:zzsile']&&!D.words['de:zzsile'].of&&!document.getElementById('dselbar');delete D.words['de:zzsile']}
+ // v673: boş kayıt temizliği — yalnız içi tamamen boş olanlar
+ {D.words['de:zzbos']={w:'zzbos',l:'de',s:2};D.words['de:zzdolu']={w:'zzdolu',l:'de',s:2,ex:'Ein Satz.'};D.words['de:zzign']={w:'zzign',l:'de',s:3};
+  const e=lxEmptyWords('de');o.emptyList=e.includes('de:zzbos')&&!e.includes('de:zzdolu')&&!e.includes('de:zzign')&&!e.includes('de:haus');
+  window.confirm=()=>true;const before=Object.keys(D.words).length;lxEmptyClean();o.emptyDone=!D.words['de:zzbos']&&!!D.words['de:zzdolu']&&!!D.words['de:zzign']&&!!D.words['de:haus']&&Object.keys(D.words).length===before-e.length;delete D.words['de:zzdolu'];delete D.words['de:zzign']}
  go('lib');await new Promise(r=>setTimeout(r,300));o.barAfterLeave=!document.getElementById('dselbar');return o});
 console.log(JSON.stringify(r),errs.slice(0,2));
 chk('kelime penceresinde bayrak düğmeleri, aç/kapa',r.flagRow&&r.f1===1&&r.f0===0);
@@ -29,6 +33,7 @@ chk('bayrak işareti listede hemen görünür',r.dotNow&&r.dotsNow);
 chk('yeşil bayrak toplu',JSON.stringify(r.green)==='[3,3]');
 chk('süzgeç: kontrol edilmeyenler / edilenler',r.unchk==='haus,lateinisch,wettbewerb'&&r.grn==='baum,floh'&&r.dot===2);
 chk('toplu silme: düğme, vazgeç, sil',r.delBtn&&r.delCancel&&r.delDone);
+chk('boş kayıt temizliği yalnız boşları siler',r.emptyList&&r.emptyDone);
 chk('sözlükten çıkınca seçim çubuğu kapanır',r.barAfterLeave);
 chk('hata yok',!errs.filter(e=>!/onerror/.test(e)).length);
 console.log(ok?'OK dict-flags':'FAIL');await b.close();process.exit(ok?0:1)})();
