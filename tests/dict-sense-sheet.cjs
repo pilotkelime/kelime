@@ -8,7 +8,7 @@ tr.forEach((t,i)=>words['en:a#'+(i+1)]={w:'A',s:1,of:'en:a',sn:i+1,tr:t,ex:ex[i]
 const D={words,texts:[],df:{sv:'each'}},blank=()=>'',sh={querySelectorAll:()=>[]},els={'#sh':sh,'#z':{},'#sp':{},'#sug':{}};
 const c=vm.createContext({D,window:{},tab:'dict',document:{querySelectorAll:()=>[]},$:s=>els[s]||null,esc:x=>String(x||''),dfo:()=>D.df,thumbObs:blank,lxCopy:blank,wkey:()=> 'en:a',sentenceOf:x=>x,encCtx:()=>null,findLemma:()=>null,lvW:w=>words[w.of]||w,syncLv:blank,lxIcon:blank,typoHtml:blank,seenPendingHtml:blank,dictLinks:blank,bold:x=>x,slPills:blank,fill:blank,bindSeen:blank,lxShOpen:blank,bindSl:blank,typoBind:blank,lxPnBtn:blank,lxShDrop:blank,draw:blank,save:blank,DV:0});
 vm.runInContext([lines(dict,'function dictBind(','function dictMore('),lines(src,'function dictSenseMedia','async function lookup'),lines(src,'function sentsOfW','function pairsHtml'),lines(src,'function pairsHtml','return h+\'<div id="str" hidden></div>\'}')+"return h+'<div id=\"str\" hidden></div>'}",src.split('\n').find(l=>l.startsWith('const senseList=')),lines(src,'function senseHtml(', '\n\n')].join('\n'),c);
-function click(k){const row={dataset:{k},querySelector:()=>null};c.dictBind([row]);row.onclick({target:{closest:()=>null}});return sh.innerHTML}
+function click(k){const row={dataset:{k},querySelector:()=>null,addEventListener(){},classList:{toggle(){}}};c.dictBind([row]);row.onclick({target:{closest:()=>null}});return sh.innerHTML}
 const before=JSON.stringify(words);
 for(let i=0;i<3;i++){
  const key='en:a#'+(i+1),html=click(key);

@@ -3696,3 +3696,19 @@ body.lx-senthl .rd2 .ss.on{background:color-mix(in srgb,var(--ac,#0d7e80) 8%,tra
 .lesson-study-actions.rp-study-modes button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;padding:8px 4px;font-size:13px;font-weight:700;border-radius:14px;line-height:1.1;white-space:nowrap}
 .lesson-study-actions.rp-study-modes button i{font-style:normal;font-size:22px;line-height:1}
 .lesson-study-actions.rp-study-modes button[disabled]{opacity:.45}
+/* v651: kelime penceresinde hata bayrakları; sözlükte çoklu seçim */
+.lx-flagrow{display:flex;gap:8px;margin:8px 0}
+.lx-flagrow button{flex:1;min-height:44px;border-radius:12px;border:1.5px solid var(--bd,#d8dee6);background:var(--card,#fff);font-weight:700;font-size:14px;color:inherit}
+.lx-flagrow button.on.r{background:#fde2e2;border-color:#e05252;color:#9b1c1c}
+.lx-flagrow button.on.y{background:#fff4c2;border-color:#e0b400;color:#7a5a00}
+.dselrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dselbtn{min-height:36px;padding:0 12px;border-radius:10px;border:1.5px solid var(--bd,#d8dee6);background:var(--card,#fff);font-weight:700;color:inherit}
+#dlist .drow.dsel-on{outline:2.5px solid var(--ac,#0d7e80);outline-offset:-2px;background:color-mix(in srgb,var(--ac,#0d7e80) 10%,var(--card,#fff))}
+.dselbar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:60;background:var(--card,#fff);border:1px solid var(--bd,#d8dee6);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:10px 12px}
+.dselbar>b{display:block;margin-bottom:8px}
+.dselacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dselacts button{min-height:44px;border-radius:12px;border:1.5px solid var(--bd,#d8dee6);background:var(--bg,#f4f6f8);font-weight:700;color:inherit}
+.dselacts button.r{background:#fde2e2;border-color:#e05252;color:#9b1c1c}
+.dselacts button.y{background:#fff4c2;border-color:#e0b400;color:#7a5a00}
+.dselacts button[disabled]{opacity:.45}
+body.dsel-mode #nav,body.dsel-mode .bottomnav{visibility:hidden}

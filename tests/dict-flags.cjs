@@ -1,0 +1,22 @@
+// Sözlükte: kelime penceresinde 🟥/🟨 bayrak düğmeleri (aç/kapa); çoklu seçim (☑ Seç ya da basılı tut) ile seçilenlere toplu kırmızı/sarı bayrak ve kaldırma; kırmızı bayraklılar Kart onarımı sayısına yansır
+const {chromium}=require(process.env.PLAYWRIGHT_PATH);(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await(await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block',hasTouch:true})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));let ok=true;const chk=(n,c)=>{console.log(c?'ok ':'FAIL',n);ok=ok&&!!c};
+await p.route(/translate|wiktionary|youtube|googleapis|ytimg|wikipedia|mymemory/,r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);
+const r=await p.evaluate(async()=>{D.lang='de';D.words={};['wettbewerb','lateinisch','haus','baum','floh'].forEach((w,i)=>D.words['de:'+w]={w,l:'de',s:1,lv:2,tr:'anlam'+i,ex:'Der '+w+' ist hier.'});save();DV++;go('dict');await new Promise(r=>setTimeout(r,700));
+ const o={};const row=k=>document.querySelector('#dlist .drow[data-k="'+k+'"]');
+ row('de:wettbewerb').click();await new Promise(r=>setTimeout(r,700));o.flagRow=!!document.getElementById('lxflags');document.querySelector('#lxflags button[data-f="1"]').click();o.f1=D.words['de:wettbewerb'].flag;document.querySelector('#lxflags button[data-f="1"]').click();o.f0=D.words['de:wettbewerb'].flag;document.querySelector('#lxflags button[data-f="1"]').click();document.getElementById('sh').innerHTML='';
+ // çoklu seçim
+ document.querySelector('.dselbtn').click();row('de:lateinisch').click();row('de:haus').click();o.bar=document.getElementById('dselbar').querySelector('b').textContent;o.selCls=document.querySelectorAll('#dlist .drow.dsel-on').length;o.noCard=!document.querySelector('#sh .lvl');
+ [...document.querySelectorAll('#dselbar button')].find(b=>/Resim hatası/.test(b.textContent)).click();o.flags=['lateinisch','haus','baum'].map(w=>D.words['de:'+w].flag||0);o.barGone=!document.getElementById('dselbar');
+ o.redCount=lxFlagCount(1,'de');
+ // basılı tutma ile seçim + kaldır
+ const rr=row('de:haus');rr.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));await new Promise(r=>setTimeout(r,700));rr.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));rr.click();o.lpSel=window.dSel&&dSel.has('de:haus');[...document.querySelectorAll('#dselbar button')].find(b=>/kaldır/.test(b.textContent)).click();o.hausAfter=D.words['de:haus'].flag;
+ go('lib');await new Promise(r=>setTimeout(r,300));o.barAfterLeave=!document.getElementById('dselbar');return o});
+console.log(JSON.stringify(r),errs.slice(0,2));
+chk('kelime penceresinde bayrak düğmeleri, aç/kapa',r.flagRow&&r.f1===1&&r.f0===0);
+chk('☑ Seç ile seçim: kart açılmaz, 2 seçili',r.bar==='2 kelime seçili'&&r.selCls===2&&r.noCard);
+chk('toplu kırmızı bayrak yalnız seçilenlere',JSON.stringify(r.flags)==='[1,1,0]'&&r.barGone);
+chk('kırmızı bayrak sayısı (onarım ekranı) 3',r.redCount===3);
+chk('basılı tutunca seçim, bayrağı kaldır',r.lpSel&&r.hausAfter===0);
+chk('sözlükten çıkınca seçim çubuğu kapanır',r.barAfterLeave);
+chk('hata yok',!errs.filter(e=>!/onerror/.test(e)).length);
+console.log(ok?'OK dict-flags':'FAIL');await b.close();process.exit(ok?0:1)})();
