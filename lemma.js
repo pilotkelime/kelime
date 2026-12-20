@@ -11,14 +11,15 @@ function lemmaCands(t,l){if(l==='ru')return[];const c=[];if(l==='en'){if(IRR_EN[
   for(const[a,b]of r)if(a.test(t)){const x=t.replace(a,b);c.push(x);if(/(ed|ing)$/.test(t)&&/([bdgklmnprtz])\1$/.test(x))c.push(x.slice(0,-1))}} else{for(const s of['ern','en','er','es','em','e','n','s','t','st','et','te','ten','test'])if(t.endsWith(s)&&t.length-s.length>2)c.push(t.slice(0,-s.length));
   const g=t.match(/^ge(\p{L}+?)(t|en)$/u);if(g){c.push(g[1]+'en',g[1]+'n')}c.push(...c.map(x=>x+'en'),...c.map(x=>x+'n'))}
  return[...new Set(c)].filter(x=>x.length>1&&x!==t)}
-function findLemma(l,word){const t=word.toLowerCase(),k=l+':'+t,w=D.words[k];if(w&&w.of&&D.words[w.of])return w.of;if(w&&w.lem&&D.words[w.lem])return w.lem;if(w&&(w.tr||w.note))return null;
+const lxIndependentForms=new Set(['news','series','species','physics','mathematics','economics','politics','headquarters']);
+function findLemma(l,word){const t=word.toLowerCase(),k=l+':'+t,w=D.words[k];if(w&&w.nolink||l==='en'&&lxIndependentForms.has(t)&&!w?.of&&!w?.lem)return null;if(w&&w.of&&D.words[w.of])return w.of;if(w&&w.lem&&D.words[w.lem])return w.lem;if(w&&(w.tr||w.note))return null;
  if(!lemmaIdx)buildLemmaIdx();if(lemmaIdx[k]&&D.words[lemmaIdx[k]])return lemmaIdx[k];
  for(const x of lemmaCands(t,l)){const kk=l+':'+x;if(D.words[kk]&&!D.words[kk].of&&(D.words[kk].tr||D.words[kk].note))return kk}return null}
 // Resmi olmayan kök kelime, resmi olan çekimli biçiminin resmini ödünç alır (teddys→teddy). Eklemeli: var olan resme dokunmaz.
 function lxPicShare(force){try{if(!force&&D.picSh&&Date.now()-D.picSh<6*36e5)return 0;D.picSh=Date.now();if(!lemmaIdx)buildLemmaIdx();let n=0;
  for(const[k,w]of Object.entries(D.words)){if(!w||w.of||w.s===3||!(w.img||(w.imgs&&w.imgs.length)))continue;const l=k.slice(0,k.indexOf(':')),t=k.slice(k.indexOf(':')+1);let rk=lemmaIdx[k];
   if(!rk||rk===k||!D.words[rk]){rk=null;for(const x of lemmaCands(t,l)){const kk=l+':'+x;if(kk!==k&&D.words[kk]&&!D.words[kk].of&&(D.words[kk].tr||D.words[kk].note)){rk=kk;break}}}
-  const r=rk&&D.words[rk];if(!r||r.of||r.s===3||r.img||(r.imgs&&r.imgs.length))continue;r.img=w.img||w.imgs[0];r.imgAt=r.imgAt||Date.now();r.picSh=k;n++}
+  const r=rk&&D.words[rk];if(!r||w.nolink||l==='en'&&lxIndependentForms.has(t)||!(w.lem===rk||w.tr&&r.tr&&mOverlap(w.tr,r.tr))||r.of||r.s===3||r.img||(r.imgs&&r.imgs.length))continue;r.img=w.img||w.imgs[0];r.imgAt=r.imgAt||Date.now();r.picSh=k;n++}
  if(n){DV++;save()}return n}catch(e){return 0}}
 // Sözlük ekranı
 let dq='';
@@ -114,7 +115,7 @@ function dictList(keep){try{senseSyncLazy();lxPicShare()}catch(e){}const l=lang(
  $('#dcount').textContent=`${res.length.toLocaleString('tr')} sonuç · ${all.length.toLocaleString('tr')} kelime · ${(host._withImg||0).toLocaleString('tr')} resimli`;
  dictRender(0);if(!res.length)$('#dlist').innerHTML='<div class="box">Sonuç yok. Filtreleri değiştir ya da aramayı kısalt.</div>'}
 // Sanal liste: DOM'da en fazla ~300 satır tutulur, aşağı/yukarı kaydırdıkça eklenir/çıkarılır (33 bin kelimede akıcı)
-function rowHtml(k,w){const tr=cleanM(wMean(w))||(w.spl>1&&!w.sn?senseList(w.tr).map(x=>cleanM(x)).join(' / '):cleanM(w.tr)),im=wThumb(w)||w.img||(w.of&&!w.sn&&D.words[w.of]&&D.words[w.of].img),v=w.s==3?{s:3}:lvW(w);return`<div class="drow${window.dSel&&dSel.has(k)?' dsel-on':''}" data-k="${esc(k)}">${im?`<img class="th" data-th="${esc(im)}" alt="">`:`<span class="dimg">${lxIcon('file','solo')}</span>`}<div class="di"><b>${esc(w.w)}</b>${w.flag>=1&&w.flag<=3?`<span class="dflag f${w.flag}" title="${w.flag===1?'Resim hatası':w.flag===2?'Metin hatası':'Kontrol edildi'}"></span>`:''}${w.susp?' <small title="Anki tekrarında askıda">⏸</small>':''}${w.ar?` <small>${esc(w.ar)}</small>`:''}${w.sn&&w.of&&D.words[w.of]?` <small class="dof">· ${w.sn}. anlam</small>`:w.of&&D.words[w.of]?` <small class="dof">→ ${esc(D.words[w.of].w)}</small>`:''}${dfo().sort==='freq'?(()=>{const r=fqRank(lang(),w);return r?` <small class="dwhen">📊 #${r.toLocaleString('tr-TR')}</small>`:''})():''}${dfo().chk==='mis'?` <small class="dwhen">🖼 ${(w.imgs||(w.img?[w.img]:[])).length} · 💬 ${sentsOfW(w).length}</small>`:''}${(()=>{const f=dfo(),t=f.chk==='upd'?updAt(w):f.sort==='new'?wAt(w):0;return t?` <small class="dwhen">${f.chk==='upd'?((w.imgAt||0)>=(w.amod||0)?'🖼 ':'✏️ '):'🕒 '}${whenTxt(t)}</small>`:''})()}<span class="${tr?'lx-tr':'lx-en'}">${esc(tr||cleanM(w.en))||(w.s==3?'<i>yok sayıldı · dokun, seviye vererek geri ekle</i>':'')}</span></div><button class="dsay" aria-label="Seslendir">${lxIcon('speaker','solo')}</button><span class="lvc ${v.s==2||v.s==3?'':'l'+(v.lv||1)}">${v.s==2?lxIcon('check','solo'):v.s==3?lxIcon('ban','solo'):(v.lv||1)}</span></div>`}
+function rowHtml(k,w){const tr=cleanM(wMean(w))||(w.spl>1&&!w.sn?senseList(w.tr).map(x=>cleanM(x)).join(' / '):cleanM(w.tr)),im=wThumb(w)||w.img||(w.of&&!w.sn&&D.words[w.of]&&D.words[w.of].img),v=w.s==3?{s:3}:lvW(w);return`<div class="drow${window.dSel&&dSel.has(k)?' dsel-on':''}" data-k="${esc(k)}">${im?`<img class="th" data-th="${esc(im)}" alt="">`:`<span class="dimg">${lxIcon('file','solo')}</span>`}<div class="di"><b>${esc(w.w)}</b>${w.flag>=1&&w.flag<=3?`<span class="dflag f${w.flag}" title="${w.flag===1?'Resim hatası':w.flag===2?'Metin hatası':'Kontrol edildi'}"></span>`:''}${w.susp?' <small title="Anki tekrarında askıda">⏸</small>':''}${w.ar?` <small>${esc(w.ar)}</small>`:''}${w.sn&&w.of&&D.words[w.of]?` <small class="dof">· ${w.sn}. anlam</small>`:(w.of||w.lem)&&D.words[w.of||w.lem]?` <small class="dof">→ ${esc(D.words[w.of||w.lem].w)}</small>`:''}${dfo().sort==='freq'?(()=>{const r=fqRank(lang(),w);return r?` <small class="dwhen">📊 #${r.toLocaleString('tr-TR')}</small>`:''})():''}${dfo().chk==='mis'?` <small class="dwhen">🖼 ${(w.imgs||(w.img?[w.img]:[])).length} · 💬 ${sentsOfW(w).length}</small>`:''}${(()=>{const f=dfo(),t=f.chk==='upd'?updAt(w):f.sort==='new'?wAt(w):0;return t?` <small class="dwhen">${f.chk==='upd'?((w.imgAt||0)>=(w.amod||0)?'🖼 ':'✏️ '):'🕒 '}${whenTxt(t)}</small>`:''})()}<span class="${tr?'lx-tr':'lx-en'}">${esc(tr||cleanM(w.en))||(w.s==3?'<i>yok sayıldı · dokun, seviye vererek geri ekle</i>':'')}</span></div><button class="dsay" aria-label="Seslendir">${lxIcon('speaker','solo')}</button><span class="lvc ${v.s==2||v.s==3?'':'l'+(v.lv||1)}">${v.s==2?lxIcon('check','solo'):v.s==3?lxIcon('ban','solo'):(v.lv||1)}</span></div>`}
 const DWIN=300,DSTEP=80;
 function dhost(){const l=document.querySelector('#dlist');return l&&l.parentNode}
 function dictRender(start){const host=dhost();if(!host||!host._res)return;const res=host._res;start=Math.max(0,Math.min(start,Math.max(0,res.length-1)));host._a=host._n=start;$('#dlist').innerHTML='';dictMore(true);dictWatch()}
@@ -158,17 +159,41 @@ const wkey=(l,w)=>l+':'+nk(w);
 const nkey=k=>k.slice(0,3)+nk(k.slice(3));
 function wScore(w){const s=w.sc||{};return(w.note?1000:0)+(w.img?100:0)+(w.s==1?10:0)+(s.reps||0)}
 function uniM(a,b){const o=[];for(const p of[a,b].filter(Boolean).join('\n').split(/\n| \/ /)){const t=p.trim();if(t&&!o.some(x=>x.toLowerCase()===t.toLowerCase()))o.push(t)}return o.join(' / ')}
-function mergeW(a,b){const ai=a.imgs||(a.img?[a.img]:[]),bi=b.imgs||(b.img?[b.img]:[]);a.imgs=[...new Set([...ai,...bi])];a.img=a.imgs[0]||'';
+// Legacy alt arrays contain archived notes, not hidden translations. Keep both.
+function lxMergeHidden(a,b){
+ const hints={},archive=[...(a.mergedNotes||[]),...(b.mergedNotes||[])];
+ const split=t=>String(t||'').split(/\s+\/\s+|\n/).map(x=>x.trim()).filter(Boolean);
+ const senses=split(uniM(a.tr,b.tr));
+ for(const src of [a,b]){
+  const tr=split(src.tr);
+  for(const [i,v] of Object.entries(src.alt||{})){
+   if(v&&typeof v==='object'){archive.push(v);continue}
+   const j=senses.findIndex(s=>s.toLowerCase()===tr[i]?.toLowerCase());
+   if(j<0||typeof v!=='string')continue;
+   const terms=[...(hints[j]||'').split(','),...v.split(',')].map(x=>x.trim()).filter(Boolean);
+   if(terms.length)hints[j]=[...new Set(terms)].join(', ')
+  }
+ }
+ if(b.note){const bb={...b};delete bb.mergedNotes;archive.push(bb)}
+ if(archive.length)a.mergedNotes=archive;
+ if(Object.keys(hints).length)a.alt=hints;else delete a.alt
+}
+function mergeW(a,b){lxMergeHidden(a,b);const ai=a.imgs||(a.img?[a.img]:[]),bi=b.imgs||(b.img?[b.img]:[]);a.imgs=[...new Set([...ai,...bi])];a.img=a.imgs[0]||'';
  a.tr=uniM(a.tr,b.tr);a.en=uniM(a.en,b.en);for(const f of['ex','extr','ar','pos','hint','deck'])if(!a[f]&&b[f])a[f]=b[f];
  if(b.tags)a.tags=[...new Set(((a.tags||'')+' '+b.tags).split(/\s+/).filter(Boolean))].join(' ');
  const sa=a.sc||{},sb=b.sc||{};if(b.sc&&((sb.ivl||0)>(sa.ivl||0)||(sb.reps||0)>(sa.reps||0)&&!(sa.ivl>0))){a.sc=b.sc;a.due=b.due}
  a.lv=Math.max(a.lv||1,b.lv||1);if(b.s==1||a.s==1)a.s=1;else if(!a.s)a.s=b.s;
- if(b.note){const bb={...b};delete bb.alt;a.alt=[...(a.alt||[]),...(b.alt||[]),bb]}if(b.flag&&!a.flag)a.flag=b.flag;return a}
+ if(b.flag&&!a.flag)a.flag=b.flag;return a}
 // Aynı kelimenin farklı anahtarlarla tutulan kayıtlarını bul (anahtar ya da görünen yazım aynı)
 function dupGroups(){const g={};for(const k in D.words){const w=D.words[k],l=k.slice(0,2),gk=w.of?nkey(k):wkey(l,w.w||k.slice(3));(g[gk]=g[gk]||[]).push(k)}
  return Object.entries(g).filter(([gk,ks])=>ks.length>1||ks[0]!==gk)}
-function dedupWords(){let merged=0,rekeyed=0;const remap={};
- for(const[gk,ks]of dupGroups()){ks.sort((x,y)=>wScore(D.words[y])-wScore(D.words[x]));const win=D.words[ks[0]];if(win.w)win.w=String(win.w).normalize('NFC').replace(/[\u00AD\u200B-\u200F\u2060\uFEFF]/g,'').replace(/\u00A0/g,' ').trim().replace(/[.,;:!?]+$/,'');
+function dedupWords(){let merged=0,rekeyed=0,skipped=0;const remap={};
+ for(const[gk,ks]of dupGroups()){
+  // Avoid flattening different senses, conflicting flags or existing schedules.
+  const group=ks.map(k=>D.words[k]);
+  if((D.words[gk]&&!ks.includes(gk))||ks.some(k=>D.words[k].sn||D.words[k].of||D.words[k].lem||D.words[k].cfx||D.words[k+'#1'])||
+    ['tr','en','flag','imgs','img','ex','sc','sl','aiSenses'].some(f=>new Set(group.filter(w=>w[f]).map(w=>JSON.stringify(w[f]))).size>1)){skipped++;continue}
+  ks.sort((x,y)=>wScore(D.words[y])-wScore(D.words[x]));const win=D.words[ks[0]];if(win.w)win.w=String(win.w).normalize('NFC').replace(/[\u00AD\u200B-\u200F\u2060\uFEFF]/g,'').replace(/\u00A0/g,' ').trim().replace(/[.,;:!?]+$/,'');
   for(const k of ks.slice(1)){mergeW(win,D.words[k]);merged++}
   for(const k of ks){delete D.words[k];if(k!==gk)remap[k]=gk}
   const ex=D.words[gk];D.words[gk]=ex&&ex!==win?mergeW(win,ex):win;
@@ -176,14 +201,14 @@ function dedupWords(){let merged=0,rekeyed=0;const remap={};
  if(Object.keys(remap).length){for(const w of Object.values(D.words))if(w.of&&remap[w.of])w.of=remap[w.of];
   for(const r of D.revlog||[])if(remap[r.k])r.k=remap[r.k]}
  for(const w of Object.values(D.words))if(w.of&&(!D.words[w.of]||D.words[w.of]===w))delete w.of;
- lemmaIdx=null;return{merged,rekeyed}}
-function dedupUI(){const r=dedupWords();save();toast(`🧹 ${r.merged} yinelenen birleştirildi`);draw()}
+ lemmaIdx=null;return{merged,rekeyed,skipped}}
+function dedupUI(){const r=dedupWords();save();toast(`🧹 ${r.merged} yinelenen birleştirildi${r.skipped?" · "+r.skipped+" grup korundu":""}`);draw()}
 
 const lvW=w=>w&&w.of&&D.words[w.of]?D.words[w.of]:w&&w.lem&&D.words[w.lem]&&!D.words[w.lem].of&&D.words[w.lem].s!=3?D.words[w.lem]:w;
 // Türkçe fiil kökü: ödemek/ödüyorum → öd, saymak/sayıyor → say
 function trVerb(t){let s=null;if(/(mek|mak)$/.test(t))s=t.slice(0,-3);else{const m=t.match(/^(\p{L}+?)[ıiuü]?yor(um|sun|uz|sunuz|lar|du|dum|muş)?$/u);if(m)s=m[1]}if(!s)return null;s=s.replace(/[aeıioöuü]$/,'');return s.length>=2?s:null}
 // Bir kerelik: Anki'de ayrı kartı olan çekimli biçimleri (zahle, zahlt → zahlen) köke bağla; kartlar ve tekrarları olduğu gibi kalır, seviye kökten gelir
-function linkForms(){let n=0;lemmaIdx=null;for(const[k,w]of Object.entries(D.words)){if(w.of||w.lem||w.nolink||!(w.s==1||w.s==2)||!(w.tr||w.en))continue;const l=k.slice(0,2),t=k.slice(3);if(/\s/.test(t)||t.length<3)continue;
+function linkForms(){let n=0;lemmaIdx=null;for(const[k,w]of Object.entries(D.words)){if(w.of||w.lem||w.nolink||k.startsWith('en:')&&lxIndependentForms.has(k.slice(3))||!(w.s==1||w.s==2)||!(w.tr||w.en))continue;const l=k.slice(0,2),t=k.slice(3);if(/\s/.test(t)||t.length<3)continue;
   for(const x of lemmaCands(t,l)){const bk=l+':'+x,b=D.words[bk];if(!b||bk===k||b.of||b.lem||b.s==3||!(b.tr||b.note))continue;if(l==='de'&&/(en|ern|eln)$/.test(t)&&!/n$/.test(x)&&!/^\p{Lu}/u.test(b.w||''))continue;if(goodLink(w,b)){w.lem=bk;n++;break}}}return n}
 
 // Resim sayısı ile örnek cümle sayısı tutmayan kartlar (Anki'de de cümle resmin altına gelmez)
@@ -227,7 +252,16 @@ function dLvOf(w0){const w=lvW(w0);return w.s==2?'k':String(Math.min(4,w.lv||1))
 const altMiss=w=>!!w&&w.s==1&&!w.of&&!w.sn&&!w.altk&&senseList(w.tr).length>=2;
 function dictMatch(w,f){f=f||dfo();if(f.kind==='word'||f.kind==='phrase'){if((f.kind==='phrase')!==/\s/.test(String(w.w||'').trim()))return false}const LS=dfLvSet(f),wi=!!(LS&&LS.has('ign'));if(w.s==3)return wi&&(!f.ig||f.ig==='all'||igKind(w)===f.ig)&&(f.src==='all'||(f.src==='anki'?!!w.note:/lingq/.test(w.src||'')||w.deck==='LingQ'));if(wi&&LS.size===1)return false;return (!LS||LS.has(dLvOf(w)))&&(f.img==='all'||(f.img==='img'?picGood(w)&&!needsPic(w):needsPic(w)))&&(f.src==='all'||(f.src==='anki'?!!w.note:(w.src==='lingq'||w.deck==='LingQ')))&&(f.chk!=='mis'||sentMiss(w))&&(f.chk!=='upd'||updAt(w)>0)&&(f.chk!=='weak'||weakSense(w))&&(f.chk!=='sus'||!!w.susp)&&(f.chk!=='notr'||missingTr(w))&&(f.chk!=='noalt'||altMiss(w))&&lxFlagMatch(w,f.flag)}
 // v652: bayrak süzgeci (🟩 kontrol edildi / ⬜ edilmedi / 🟥 / 🟨); kelimenin kendisinde ya da anlam kartında
-function lxFlagMatch(w,fl){if(!fl||fl==='all')return true;const k=(w.l||lang())+':'+String(w.w||'').toLowerCase(),fs=new Set([w.flag||0]);for(let j=1;j<12;j++){const c=D.words[k+'#'+j];if(!c){if(j>1)break;continue}if(c.of===k)fs.add(c.flag||0)}const v={red:1,yel:2,grn:3}[fl];if(v)return fs.has(v);if(fl==='unchk')return !fs.has(3);return true}
+function lxFlagMatch(w,fl){
+ if(!fl||fl==='all')return true;
+ const v={red:1,yel:2,grn:3}[fl];
+ if(w.sn)return fl==='unchk'?w.flag!==3:w.flag===v;
+ const k=(w.l||lang())+':'+String(w.w||'').toLowerCase();
+ let count=0,all=true,hit=w.flag===v,issue=w.flag===1||w.flag===2;
+ for(let j=1;j<=12;j++){const c=D.words[k+'#'+j];if(c&&c.of===k){count++;if(c.flag!==3)all=false;if(c.flag===v)hit=true;if(c.flag===1||c.flag===2)issue=true}}
+ const checked=!issue&&(w.flag===3||count>0&&all&&count>=senseList(w.tr).length);
+ return fl==='unchk'?!checked:fl==='grn'?checked:hit
+}
 
 // Yok sayılanları türüne göre ayıkla
 const IG_REAL=new Set("alderman badger bale bloodshed bowler cant catheterization chary citations colt crowning defectors dolly elan err felling glazier grove hammy hurly lancet lancing laugher nonfictional parsec planer plait pong possum privet proctor puss regent relitigating reprints rial rover shoo spinel timewise toed tory tuff yuck yum nighter dotterel kea daemon finders insta mod prof ping slowmo writership superthin semiserious unboil undersleep nilly hench bossa doobly gooning".split(' '));
