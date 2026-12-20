@@ -3736,3 +3736,16 @@ body.vl-audio #v .vlhead .vlplayer .lq-aud-tx{flex:1 1 120px}
 .vl-media-source small:empty{display:none}
 body.vmini #v .vlhead .vlplayer .vside{display:none!important}
 body.vmini #v .vlhead .vlplayer{min-height:0}
+
+/* v660: controls float over the YouTube player instead of shrinking it.
+   They sit just above YouTube's seek bar, use a transparent YouTube-like
+   surface, and disappear after a short idle period. */
+#v .vlhead .vlplayer iframe,#v .vlhead .vlplayer>#vlp{left:0!important;right:0!important;width:100%!important}
+#v .vlhead .vlplayer .vcc{left:4%!important;right:4%!important;padding-left:0!important;padding-right:0!important}
+#v .vlhead .vlplayer .vtl{left:0!important}
+#v .vlhead .vlplayer .vside{position:absolute;left:8px!important;right:auto!important;top:auto!important;bottom:30px!important;transform:none!important;display:flex!important;flex-direction:row!important;align-items:center;gap:3px;z-index:8;padding:3px 5px;border-radius:8px;background:rgba(0,0,0,.28);backdrop-filter:blur(3px);opacity:1;transition:opacity .35s ease}
+#v .vlhead .vlplayer .vside button{width:29px!important;height:29px!important;min-width:29px!important;min-height:29px!important;flex:0 0 29px;border-radius:6px;background:transparent!important;box-shadow:none!important;border:0;color:#fff;padding:0!important;font-size:12px!important}
+#v .vlhead .vlplayer .vside button svg{width:17px;height:17px}
+#v .vlhead .vlplayer .vside button:active,#v .vlhead .vlplayer .vside button.on{background:rgba(255,255,255,.22)!important}
+#v .vlhead .vlplayer.vl-overlay-idle .vside{opacity:0;pointer-events:none}
+@media(max-width:480px){#v .vlhead .vlplayer .vside{left:6px!important;bottom:27px!important;gap:1px;padding:2px 4px}#v .vlhead .vlplayer .vside button{width:27px!important;height:27px!important;min-width:27px!important;min-height:27px!important}}
