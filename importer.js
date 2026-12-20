@@ -155,6 +155,13 @@ function ytLessonMatch(id,l){
  if(ready)return ready;
  return D.texts.find(t=>matches(t)&&(t.ytPending||(!String(t.t||'').trim()&&!t.au&&!t.cues?.length)));
 }
+// Sağlayıcı hata metinlerini kısa, anlaşılır Türkçeye çevirir (uzun İngilizce fatura metni ekrana dökülmesin)
+function ytErrTr(m){m=String(m||'');const out=[];
+ if(/Supadata:[^|]*(invalid api key|unauthori[sz]ed|401|403)/i.test(m))out.push('Supadata anahtarı geçersiz. Ayarlar → Altyazı ve ses araçları bölümünden anahtarı yeniden gir.');
+ else if(/Supadata:[^|]*(limit|quota|credit|402|429)/i.test(m))out.push('Supadata kredisi/limiti dolmuş.');
+ if(/Gemini:.*(prepayment credits are depleted|billing|quota|RESOURCE_EXHAUSTED|429)/i.test(m))out.push('Gemini kredisi bitmiş (AI Studio → Billing).');
+ else if(/Gemini:.*(api key not valid|API_KEY_INVALID|401|403)/i.test(m))out.push('Gemini anahtarı geçersiz.');
+ return out.length?out.join(' '):m.slice(0,300)}
 async function importYoutubeLesson(videoOnly=false,trigger=null){
  const form=trigger?.closest('.lx-youtube-import')||document;
  const field=form.querySelector('#lessonYtUrl')||form.querySelector('#yt');
@@ -219,7 +226,7 @@ async function importYoutubeLesson(videoOnly=false,trigger=null){
   save();
   if(!videoOnly)queueLessonTranslations([saved]);
   openTarget(saved)
- }catch(e){status.textContent='Ders eklenemedi: '+(e.message||e)+' SRT/VTT dosyası da içe aktarabilirsin.'}
+ }catch(e){status.textContent='Ders eklenemedi: '+ytErrTr(e.message||e)+' İstersen videoyu altyazısız ekleyebilir ya da SRT/VTT dosyası yükleyebilirsin.'}
  finally{button.disabled=false;if(fallback)fallback.disabled=false}
 }
 
