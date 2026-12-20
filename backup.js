@@ -73,7 +73,7 @@ function draw2(){const s=$('#bs');if(s)s.innerHTML=backupStatus()}
 function backupStatus(){const a=backupAge();if(a===null)return'Henüz yedek alınmadı.';const t=new Date(D.lastBackup).toLocaleString('tr',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});return'Son yedek: '+t+(a===0?' (bugün)':' ('+a+' gün önce)')}
 // Data center: presentation only. Existing transfer handlers remain the source of truth.
 // v676: açıklamalar ekranda durmaz; küçük (i) noktasına dokununca balon içinde görünür.
-function lxI(t){return `<button type="button" class="lx-i" aria-label="Bilgi" data-i="${String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" onclick="lxInfo(this,event)">i</button>`}
+function lxI(t){return `<button type="button" class="lx-info" aria-label="Bilgi" data-i="${String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" onclick="lxInfo(this,event)">i</button>`}
 function lxInfo(b,ev){if(ev){ev.preventDefault();ev.stopPropagation()}const old=document.getElementById('lxInfoPop');if(old){const same=old._for===b;old.remove();if(same)return}
  const r=b.getBoundingClientRect(),d=document.createElement('div');d.id='lxInfoPop';d.className='lx-ipop';d.setAttribute('role','tooltip');d._for=b;d.textContent=b.dataset.i||'';document.body.appendChild(d);
  const w=Math.min(300,innerWidth-24);d.style.width=w+'px';d.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+'px';const h=d.offsetHeight;d.style.top=(r.bottom+8+h>innerHeight-12?Math.max(12,r.top-8-h):r.bottom+8)+'px';
