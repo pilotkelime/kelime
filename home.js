@@ -547,11 +547,11 @@ ${wotdDone ? '' : `<div class="lx-wotd">
 
   async function lxCallAiJsonWithFallback(prompt) {
     const cfg = typeof aiCfg === 'function' ? aiCfg() : {};
-    const primary = typeof aiProv === 'function' ? aiProv() : (cfg.ckey ? 'claude' : 'gemini');
+    const primary = typeof aiProv === 'function' ? aiProv() : (cOn(cfg) ? 'claude' : 'gemini');
     const order = primary === 'claude' ? ['claude', 'gemini'] : ['gemini', 'claude'];
     let lastErr = null;
     for (const pv of order) {
-      if (pv === 'claude' && !cfg.ckey) continue;
+      if (pv === 'claude' && !cOn(cfg)) continue;
       if (pv === 'gemini' && !cfg.key) continue;
       const prevProv = cfg.prov;
       try {
@@ -583,7 +583,7 @@ ${wotdDone ? '' : `<div class="lx-wotd">
       if (topicEl) topicEl.focus();
       return;
     }
-    if (typeof aiJson !== 'function' || typeof aiCfg !== 'function' || !(aiCfg().key || aiCfg().ckey)) {
+    if (typeof aiJson !== 'function' || typeof aiCfg !== 'function' || !(aiCfg().key || cOn())) {
       if (st) st.innerHTML = '⚠️ API anahtarı yok. Aşağıdaki <b>📋 Gemini / Claude için kopyala</b> ile ücretsiz olarak da oluşturabilirsin.';
       return;
     }

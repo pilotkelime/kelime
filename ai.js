@@ -3,12 +3,15 @@ const GEM='https://generativelanguage.googleapis.com/v1beta/';
 const AIK='kelime-ai';
 function aiCfg(){try{return JSON.parse(localStorage.getItem(AIK))||{}}catch(e){return{}}}
 function aiSave(c){try{localStorage.setItem(AIK,JSON.stringify(c))}catch(e){}}
-const aiProv=()=>{const c=aiCfg();return c.prov||(c.ckey?'claude':'gemini')};
-const aiReady=()=>{const c=aiCfg();return aiProv()==='claude'?!!c.ckey:!!c.key};
+const cOn=c=>!!((c||aiCfg()).ckey||(c||aiCfg()).cpass);
+const aiProv=()=>{const c=aiCfg();return c.prov||(cOn(c)?'claude':'gemini')};
+const aiReady=()=>{const c=aiCfg();return aiProv()==='claude'?cOn(c):!!c.key};
 const aiName=()=>aiProv()==='claude'?'Claude':'Gemini';
 const ANT='https://api.anthropic.com/v1/';
-async function antFetch(path,body){const c=aiCfg();if(!c.ckey)throw new Error('Önce ⚙️ Ayarlar\'dan Claude API anahtarını gir.');
- const r=await fetch(ANT+path,{method:body?'POST':'GET',headers:{'x-api-key':c.ckey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true','content-type':'application/json'},body:body?JSON.stringify(body):undefined});
+const LX_CLAUDE_SRV='https://lexora.askarhanifi.workers.dev/v1/';
+async function antFetch(path,body){const c=aiCfg();if(!cOn(c))throw new Error('Önce ⚙️ Ayarlar > Yapay zekâ > Claude bölümüne sunucu şifresini gir.');
+ const h=c.ckey?{'x-api-key':c.ckey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true','content-type':'application/json'}:{'X-Lexora-Pass':c.cpass,'content-type':'application/json'};
+ const r=await fetch((c.ckey?ANT:LX_CLAUDE_SRV)+path,{method:body?'POST':'GET',headers:h,body:body?JSON.stringify(body):undefined});
  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));return j}
 async function antModels(){const j=await antFetch('models?limit=100'),ms=(j.data||[]).map(m=>m.id);return{list:ms,def:ms.find(m=>/haiku/.test(m))||ms.find(m=>/sonnet/.test(m))||ms[0]}}
 async function gemFetch(path,body){const c=aiCfg();if(!c.key)throw new Error('Önce ⚙️ Ayarlar\'dan Gemini API anahtarını gir.');
@@ -25,7 +28,7 @@ async function aiJsonOne(prompt,prov){const c=aiCfg();
  const j=await gemFetch(`models/${m}:generateContent`,{contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.4}});
  const t=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');try{return JSON.parse(t.replace(/^```json|```$/g,''))}catch(e){throw new Error('Yapay zekâ cevabı okunamadı')}}
 // v333: seçili sağlayıcı hata verirse (kota, ağ, bozuk cevap) anahtarı girili diğer sağlayıcıyı dener
-async function aiJson(prompt){const p=aiProv(),c=aiCfg(),o=p==='claude'?'gemini':'claude',has=o==='claude'?!!c.ckey:!!c.key;
+async function aiJson(prompt){const p=aiProv(),c=aiCfg(),o=p==='claude'?'gemini':'claude',has=o==='claude'?cOn(c):!!c.key;
  try{return await aiJsonOne(prompt,p)}catch(e){if(!has||/anahtar/i.test(e.message||''))throw e;try{return await aiJsonOne(prompt,o)}catch(_){throw e}}}
 // v548: Ortak örnek cümle standardı (Pilot): cümle kelimeyi öğretmeli, diğer anlamlarla karışmamalı, tek resimle çizilebilmeli. Cümle üreten tüm istemler bunu kullanır.
 const LX_SENT_RULE='EXAMPLE SENTENCE STANDARD: every example sentence is NEW and natural, 8-14 words, and TEACHES the meaning: the context alone must make THIS sense clear (a learner who does not know the word should be able to guess it from the sentence), and it must NOT also fit another sense of the same word. Use simple A2-B1 words around the target. Show ONE concrete, visible scene that can be drawn as a single picture (who + action + place or object). No abstract, generic or list-like sentences such as "This is very <b>important</b>." Never copy the sentence where the learner met the word.';
@@ -283,12 +286,12 @@ ${toggle('Sıradaki cümleye otomatik geç','vAutoSent',D.vAutoSent!==false,'Ses
 <div class="box lx-settings-panel"><label class="auto"><input type="checkbox" ${D.showAI?'checked':''} onchange="D.showAI=this.checked;save()"> Kelime penceresinde Claude/Gemini ile hazırla düğmesini göster</label><label class="auto"><input type="checkbox" ${D.showGemImg?'checked':''} onchange="D.showGemImg=this.checked;save()"> Kelime penceresinde "Gemini resim" düğmesini de göster (yavaş ve API kotası harcar)</label></div>
  <div class="box lx-settings-panel"><small class="sub">Anlam bulma ve kart doldurma hangisiyle yapılsın? Resim üretme her zaman Gemini ile.</small>
  <div class="sorow lx-settings-choices"><button class="${pv==='claude'?'on':''}" onclick="aiSetProv('claude')">🤖 Claude</button><button class="${pv==='gemini'?'on':''}" onclick="aiSetProv('gemini')">✨ Gemini</button></div></div>
- <details class="box lx-settings-panel"><summary>🤖 Claude · API ve model ayarları</summary><small class="sub">Anahtar yalnızca bu telefonda saklanır; yedeğe ve GitHub'a girmez. Claude API kullanımı Claude aboneliğinden ayrı, console.anthropic.com'daki krediyle ödenir.</small>
- <label>Claude API anahtarı<input id="cak" type="text" class="secretin" name="x-cak" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" value="${esc(c.ckey||'')}" placeholder="sk-ant-…"></label>
+ <details class="box lx-settings-panel"><summary>🤖 Claude · API ve model ayarları</summary><small class="sub">API anahtarı Lexora sunucusunda (Cloudflare) gizli; telefona gelmez. Buraya yalnız sunucu şifresini gir (bir kez). Kullanım Max planının aylık API kredisinden düşer.</small>
+ <label>Sunucu şifresi<input id="cak" type="text" class="secretin" name="x-cak" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" value="${esc(c.cpass||'')}" placeholder="Cloudflare'deki LEXORA_PASS"></label>
  <div class="row"><button onclick="cKeySave()">Kaydet</button><button onclick="cLoadModels()">Modelleri getir</button></div>
  <label>Model<select id="cam">${(c.clist||[c.cmodel||'claude-haiku-5-5']).map(n=>`<option ${n===(c.cmodel||'claude-haiku-5-5')?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
  <div class="row"><button onclick="cModelSave()">Modeli kaydet</button><button onclick="aiTest('claude')">Dene</button></div><div id="cim"></div>
- <small class="sub">Anahtarı almak için: console.anthropic.com → API Keys → Create Key. Önerilen model: Haiku (hızlı ve ucuz).</small></details>
+ <small class="sub">Önerilen model: Haiku (hızlı ve ucuz). Sunucu yalnız Haiku ve Sonnet'e izin verir.</small></details>
 <details class="box lx-settings-panel"><summary>✨ Gemini · API, model ve kapak ayarları</summary><small class="sub">Anahtar yalnızca bu telefonda saklanır; yedek dosyasına ve GitHub'a girmez. Kullanım ücreti Google hesabından ödenir; Google AI Studio'da harcama sınırı koymanı öneririm.</small>
  <label class="auto"><input type="checkbox" ${D.autoLessonCover!==false?'checked':''} onchange="D.autoLessonCover=this.checked;save()"> Yeni derslere otomatik konu kapağı üret</label><small class="sub">Gemini resim modeli gerekir. Ders başlığı ve metninden kısa bir bölüm görsel üretimi için Google'a gönderilir; API ücreti oluşabilir. Video ve kitap kapağı olan dersler korunur.</small>
  <label>API anahtarı<input id="aik" type="text" class="secretin" name="x-aik" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" value="${esc(c.key||'')}" placeholder="AIza…"></label>
@@ -328,7 +331,7 @@ function sdRun(id){if(id==='a')return sdSay('a',0);if(id==='b')return sdSay('b',
 addEventListener('message',e=>{if(e.data&&e.data.sd){const el=document.getElementById('sd'+e.data.sd);if(el)el.textContent=e.data.r}});
 
 function aiSetProv(p){const c=aiCfg();c.prov=p;aiSave(c);draw()}
-function cKeySave(){const c=aiCfg();c.ckey=$('#cak').value.trim();if(c.ckey&&!c.prov)c.prov='claude';aiSave(c);$('#cim').textContent=c.ckey?'✅ Anahtar kaydedildi.':'Anahtar silindi.'}
+function cKeySave(){const c=aiCfg(),v=$('#cak').value.trim();if(/^sk-ant-/.test(v)){$('#cim').textContent='Bu bir API anahtarı; telefona girilmez. Cloudflare\'deki LEXORA_PASS şifresini yaz.';return}c.cpass=v;delete c.ckey;if(c.cpass&&!c.prov)c.prov='claude';aiSave(c);$('#cim').textContent=c.cpass?'✅ Şifre kaydedildi.':'Şifre silindi.'}
 async function cLoadModels(){cKeySave();const m=$('#cim');m.textContent='Modeller getiriliyor…';try{const r=await antModels(),c=aiCfg();c.clist=r.list;if(!c.cmodel||!r.list.includes(c.cmodel))c.cmodel=r.def;aiSave(c);draw();$('#cim').textContent=`✅ ${r.list.length} model bulundu.`}catch(e){m.textContent='Hata: '+e.message}}
 function cModelSave(){const c=aiCfg();c.cmodel=$('#cam').value;aiSave(c);$('#cim').textContent='✅ Model kaydedildi.'}
 

@@ -248,7 +248,7 @@ async function translateBatchToTr(lines,lang,target='tr'){
   const sl=lang==='ru'?'ru':lang==='de'?'de':'en';
   const clean=lines.map(s=>String(s||'').replace(/\s+/g,' ').trim());
   // 1. Try configured AI (Claude/Gemini) if key exists
-  if(typeof aiJson==='function'&&typeof aiCfg==='function'&&(aiCfg().key||aiCfg().ckey)){
+  if(typeof aiJson==='function'&&typeof aiCfg==='function'&&(aiCfg().key||cOn())){
     try{
       const languages={tr:'Turkish',en:'English',de:'German',ru:'Russian'};
       const prompt='Translate each '+(languages[sl]||'English')+' sentence/subtitle into natural '+languages[target]+'. Keep the exact same array length and order. Return JSON array of strings only.\n'+JSON.stringify(clean);
