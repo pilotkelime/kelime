@@ -3781,3 +3781,8 @@ body.vmini #v .vlhead .vlplayer{min-height:0}
 #v .lx-data2 .lx-rep-entry,#v .lx-data2 .lx-data-safety>summary{min-height:56px}
 #v .lx-data2 .lx-data-drive .row>.lx-btn-primary{background:var(--ac)!important;color:var(--on-ac,#fff)!important;border-color:transparent!important}
 #v .lx-data2 :is(.lx-rep-entry,.lx-data-safety,.lx-data-tile,.lx-data-auto,.lx-data-row) b{font-size:1rem;font-weight:700;letter-spacing:0}
+
+/* v678: Ekle ekranı başlık + (i) */
+.lx-add .lx-add-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px}
+.lx-add .lx-add-hd>b{min-width:0}
+.lx-add details>summary .lx-info{margin-left:8px}

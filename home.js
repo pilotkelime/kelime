@@ -416,6 +416,7 @@ ${wotdDone ? '' : `<div class="lx-wotd">
     const tb = root.querySelector('.lx-add-target');
     if (tb) tb.hidden = !src;
     if (typeof lxIconize === 'function') lxIconize(root);
+    if (typeof lxAddTidy === 'function') { try { lxAddTidy(root); } catch (e) {} }
   };
   window.lxOpenAddSrc = function (src) {
     window._lxAddSrc = SRC[src] ? src : null;

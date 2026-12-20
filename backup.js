@@ -78,6 +78,12 @@ function lxInfo(b,ev){if(ev){ev.preventDefault();ev.stopPropagation()}const old=
  const r=b.getBoundingClientRect(),d=document.createElement('div');d.id='lxInfoPop';d.className='lx-ipop';d.setAttribute('role','tooltip');d._for=b;d.textContent=b.dataset.i||'';document.body.appendChild(d);
  const w=Math.min(300,innerWidth-24);d.style.width=w+'px';d.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+'px';const h=d.offsetHeight;d.style.top=(r.bottom+8+h>innerHeight-12?Math.max(12,r.top-8-h):r.bottom+8)+'px';
  const off=e=>{if(e.target===b)return;d.remove();document.removeEventListener('pointerdown',off,true);removeEventListener('scroll',off,true)};setTimeout(()=>{document.addEventListener('pointerdown',off,true);addEventListener('scroll',off,true)},0)}
+// v678: Ekle / Video ekranlarında başlık altındaki açıklama yazıları (i) noktasına taşınır; metinler kaynakta aynen durur.
+function lxAddTidy(root){root=root||document.querySelector('.lx-add');if(!root)return;
+ root.querySelectorAll('small.lx-add-desc:not([id]):not([role])').forEach(sm=>{const b=sm.previousElementSibling;if(!b||b.tagName!=='B'||sm.closest('details'))return;let t=sm.textContent.trim();
+  const nx=sm.nextElementSibling;if(nx&&nx.matches('details.lx-web-note')){const x=nx.querySelector('small');if(x)t+=' '+x.textContent.trim();nx.remove()}
+  const h=document.createElement('div');h.className='lx-add-hd';b.replaceWith(h);h.appendChild(b);h.insertAdjacentHTML('beforeend',lxI(t));sm.remove()});
+ root.querySelectorAll('details>summary').forEach(su=>{const sm=su.nextElementSibling;if(!sm||su.querySelector('.lx-info'))return;const x=sm.tagName==='SMALL'?sm:(sm.tagName==='P'&&sm.children.length===1&&sm.firstElementChild.tagName==='SMALL'?sm:null);if(!x)return;su.insertAdjacentHTML('beforeend',lxI(x.textContent.trim()));x.remove()})}
 function lxDataTile(id,icon,title){return `<button type="button" class="lx-data-tile" aria-expanded="false" aria-controls="${id}" onclick="lxDataOpen('${id}',this)"><span class="lx-crow-ico">${lxIcon(icon)}</span><b>${title}</b></button>`}
 function lxDataRow(icon,title,desc,action){return `<button type="button" class="lx-crow lx-data-row" onclick="${action}"><span class="lx-crow-ico">${lxIcon(icon)}</span><span class="lx-crow-tx"><b>${title}</b></span>${lxIcon('chevron','lx-crow-go')}</button>`}
 function lxDataHd(title,info){return `<div class="lx-data-hd"><b>${title}</b>${info?lxI(info):''}</div>`}
