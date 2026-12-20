@@ -118,6 +118,7 @@ async function youtubeTranscriptCaptions(id,l,auto=ytAutoTranscript(),progress=(
  const key=youtubeCaptionKey();
  if(!key)throw new Error('Altyazı servisi anahtarı kayıtlı değil.');
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),600000);
+ let retried=false;
  let url='https://api.supadata.ai/v1/transcript?url='+encodeURIComponent('https://www.youtube.com/watch?v='+id)
    +'&lang='+encodeURIComponent(l)+'&mode='+(auto?'auto':'native')+'&text=false';
  try{
@@ -135,7 +136,13 @@ async function youtubeTranscriptCaptions(id,l,auto=ytAutoTranscript(),progress=(
    if(r.status===206)throw new Error('Bu video için hazır altyazı bulunamadı.');
    if(!r.ok||data.status==='failed')throw new Error(data.details||data.message||data.error?.details||data.error?.message||'Altyazı servisi HTTP '+r.status);
    if(data.status==='completed'&&data.result)data=data.result;
-   if(data.lang&&!data.lang.toLowerCase().startsWith(l))throw new Error('Seçilen dilde altyazı bulunamadı. Mevcut diller: '+(data.availableLangs||[data.lang]).join(', '));
+   if(data.lang&&!data.lang.toLowerCase().startsWith(l)){
+    // Servis başka dili döndürdü: istenen dil listede varsa tam koduyla (en-US, en-GB…) bir kez daha iste
+    const av=(data.availableLangs||[]).map(String),hit=av.find(x=>x.toLowerCase().startsWith(l));
+    if(hit&&!retried){retried=true;url='https://api.supadata.ai/v1/transcript?url='+encodeURIComponent('https://www.youtube.com/watch?v='+id)+'&lang='+encodeURIComponent(hit)+'&mode=native&text=false';continue}
+    const LN={en:'İngilizce',de:'Almanca',ru:'Rusça'};
+    throw new Error('Ders dili '+(LN[l]||l)+' seçili ama bu videoda '+(LN[l]||l)+' altyazı '+(hit?'alınamadı':'yok')+'. Videodaki diller: '+(av.length?av:[data.lang]).join(', ')+'. Video başka dildeyse önce üstten o dili seç.');
+   }
    return {title:'',cues:youtubeNativeCues(data),src:'youtube-captions'};
   }
   throw new Error('Altyazı servisi zaman aşımına uğradı.');
