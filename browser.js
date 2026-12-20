@@ -54,6 +54,6 @@ function bulk(a){const ks=[...br.sel].filter(k=>D.words[k]),m=$('#bm2'),done=msg
  if(a==='reset')conf2(`<b>${ks.length} kartın</b> tekrar geçmişi silinip yeni kart yapılsın mı?`,()=>{ks.forEach(k=>D.words[k].sc={t:0,due:0,ivl:0,fac:0,reps:0,lapses:0,step:0,pos:Date.now()});done(ks.length+' kart sıfırlandı')});
  if(a==='del')conf2(`<b>${ks.length} kart silinsin mi?</b> Kelimeler havuzdan çıkar.`,()=>{ks.forEach(k=>delete D.words[k]);br.sel.clear();done(ks.length+' kart silindi')})}
 
-function bulkFlag(i){const ks=[...br.sel].filter(k=>D.words[k]);ks.forEach(k=>D.words[k].flag=i);save();toast(i?ks.length+' karta bayrak':'Bayraklar kaldırıldı');draw()}
+function bulkFlag(i){const ks=[...br.sel].filter(k=>D.words[k]);ks.forEach(k=>{D.words[k].flag=i;D.words[k].amod=Date.now()});try{DV++}catch(_){}save();toast(i?ks.length+' karta bayrak':'Bayraklar kaldırıldı');draw()}
 
 function brSelUi(){document.querySelectorAll('.brd-r').forEach(r=>{const s=br.sel.has(r.dataset.k);r.classList.toggle('sel',s);if(s)r.style.background='';});const n=br.sel.size,t=document.querySelector('.brd-t b');if(t)t.textContent=n?n+' seçili':((LNAME[lang()]||lang())+' Tümü');if(!!n!==!!document.querySelector('.bulk'))draw()}

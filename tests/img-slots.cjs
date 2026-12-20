@@ -73,12 +73,18 @@ document.querySelector('dialog[open]')?.close();
  const lr=redList.find(([k])=>k==='en:light@1')||lxSlotList('en').list.find(([k])=>k==='en:light@1');
  if(lr){const rb=await mk([['r1',withImg(lxSlotBuild('en',lr)[1],['old1.png'])]]);const rs=await lxSlotRead(rb,'en');const rp=lxSlotPlan(rs.notes,'en');out.redOk=rp.ok.map(i=>i.k+'#'+(i.j+1));out.redRv=rp.rv.map(i=>i.why);
   await lxSlotCommit(rp.ok,rs.read,{textContent:''});out.lightAfter=lxSlotInfo(D.words['en:light']).map(s=>s.img);out.redFlagAfter=D.words['en:light#2'].flag}
+ // 6) ikinci tur: yine hatalı → bayrak lxFlagSet ile tekrar konur, yeniden dışa aktar, yeni resim yine yerleşir
+ {const r1=lxSlotInfo(D.words['en:light']).map(s=>s.img);lxSlotList('en',0,'red');lxFlagSet('en:light#2',1);
+  const l2=lxSlotList('en',0,'red').list;out.r2Export=l2.map(([k])=>k);const lr2=l2.find(([k])=>k==='en:light@1');
+  if(lr2){const b2=await mk([['r2',withImg(lxSlotBuild('en',lr2)[1],['g4.png'])]]);const s2=await lxSlotRead(b2,'en');const p2=lxSlotPlan(s2.notes,'en');out.r2Ok=p2.ok.map(i=>i.k+'#'+(i.j+1));out.r2Rv=p2.rv.map(i=>i.why);
+   await lxSlotCommit(p2.ok,s2.read,{textContent:''});const r2=lxSlotInfo(D.words['en:light']).map(s=>s.img);out.r2Changed=r2[1]!==r1[1];out.r2Flag=D.words['en:light#2'].flag}}
  out.lightBefore=lightBefore;
  return out});
 console.log(JSON.stringify(r,null,1));
 assert.ok(r.redOk&&r.redOk.includes('en:light#2')&&!r.redRv.length,'kırmızı bayraklı anlam: yeni resim incelemesiz yerleşir');
 assert.ok(r.lightAfter[1]!==r.lightBefore[1]&&r.redFlagAfter===0,'kırmızı bayraklı anlamın resmi değişti, bayrak kalktı');
 assert.deepStrictEqual(r.exported.sort(),['en:bank@2 lxslot_3_'+r.exported.find(x=>x.startsWith('en:bank')).split('lxslot_3_')[1],'en:light@0 '+r.exported.find(x=>x.startsWith('en:light@0')).split(' ')[1],'en:light@1 '+r.exported.find(x=>x.startsWith('en:light@1')).split(' ')[1],'en:run@1 '+r.exported.find(x=>x.startsWith('en:run@1')).split(' ')[1],'en:run@2 '+r.exported.find(x=>x.startsWith('en:run@2')).split(' ')[1]].sort());
+assert.ok(r.r2Export.includes('en:light@1')&&r.r2Ok&&r.r2Ok.includes('en:light#2')&&!r.r2Rv.length&&r.r2Changed&&r.r2Flag===0,'ikinci tur kırmızı bayrak da yerleşir');
 assert.ok(r.bankKeep,'bank: yalnız 3. kutu dolmalı, eski resimler aynı kalmalı');
 assert.deepStrictEqual(r.bankNote,r.bank,'Anki notunun Resim alanı da güncellenmeli');
 assert.ok(/"2":/.test(r.gshBank),'yerleşen resmin cümle kaydı');assert.ok(/"0":/.test(r.gshRun),'eski Gemini resmi başlatıldı');assert.strictEqual(r.watch0,0);assert.strictEqual(r.watch1,1);assert.deepStrictEqual(r.bankRd,[2]);assert.ok(r.bankGaps2.includes(2)&&r.bankExport,'cümle değişince yeniden çizime');assert.ok(/2 dosya/.test(r.multi),'çoklu dosya');

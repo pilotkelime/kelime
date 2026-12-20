@@ -383,7 +383,7 @@ function revUndo(){if(!rv||!rv.undo)return;rv.cc=null;const u=rv.undo;try{rv.red
 function revAct(a,x){const w=D.words[rv.k];closeSheet();snap();
  if(a==='susp'){w.susp=true;toast('Kart askıya alındı')}
  if(a==='bury'){w.bury=dayStart();toast('Kart yarına kadar gömüldü')}
- if(a==='flag'){w.flag=w.flag===x?0:x}
+ if(a==='flag'){w.flag=w.flag===x?0:x;w.amod=Date.now();try{DV++}catch(_){}}
  if(a==='mark'){togTag(w,'marked')}
  if(a==='susp'||a==='bury')rv.ans=false;save();revShow()}
 function revRedo(){if(!rv||!rv.redo){return}closeSheet();const r=rv.redo;rv.redo=null;rv.cc=null;D.words[r.k]=r.w;D.day=r.day;if(D.revlog&&r.u.rl!=null){D.revlog.length=Math.min(D.revlog.length,r.u.rl);for(const e of r.rl)D.revlog.push(e)}rv.undo=r.u;rv.ans=false;DV++;save();revShow()}
