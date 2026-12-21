@@ -1,0 +1,14 @@
+// v707: right tab icon shows the NEXT action (line at top = video, line at bottom = bar): vidHide → barHide → barShow → vidShow;
+// hidden bar leaves a slim pocket that does not overlap the page row; lesson cards' bar = progress in the lesson; course heading "Çalışmaya devam et".
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await(await b.newContext({serviceWorkers:'block',viewport:{width:412,height:860},deviceScaleFactor:2})).newPage();const errs=[];p.on('pageerror',e=>{if(!/serviceWorker/.test(String(e)))errs.push(String(e))});
+await p.route('**/www.youtube.com/**',r=>r.abort());await p.route('**/api.mymemory.translated.net/**',r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&typeof D!=='undefined');
+const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));localStorage.setItem('lexora-vl-col','0');D.vmini=false;D.lang='en';D.vlMode='page';D.courses=[{id:'c1',l:'en',n:'K'}];const S=[];for(let i=0;i<60;i++)S.push('That is a very serious accusation number '+i+'.');
+ D.texts=[{id:'v1',l:'en',c:'c1',n:'L',t:S.join(' '),cues:S.map((t,i)=>({a:i*4,b:i*4+4,t,tr:'Ç'})),yt:'https://www.youtube.com/watch?v=aaaaaaaaaaa',dur:240,vt:60},{id:'r1',l:'en',c:'c1',n:'R',t:S.join(' ')}];save();openL(0);await W(900);
+ const k=()=>document.querySelector('.vlctl-collapse .lx-seq-ic')?.dataset.k;const o={seq:[k()]};for(let i=0;i<4;i++){vlSeqStep();await W(300);o.seq.push(k())}
+ vlSeqStep();await W(300);vlSeqStep();await W(500);const nav=document.querySelector('#v .vpgnav').getBoundingClientRect(),tb=document.querySelector('.vlctl-collapse').getBoundingClientRect();o.gap=Math.round(tb.top-nav.bottom);o.tabH=Math.round(tb.height);o.box=Math.round(document.querySelector('.vctl.vlctl').getBoundingClientRect().width);
+ vlSeqStep();await W(300);vlSeqStep();await W(300);vlMini();await W(300);o.afterExt=k();vlMini();await W(200);
+ D.texts[0].vt=120;D.texts[1].done=true;D.curCourse='c1';D.last='v1';save();go('course');await W(700);o.bars=[...document.querySelectorAll('.lx-lc .bar3.lx-prog .k')].map(e=>e.style.width);o.h=[...document.querySelectorAll('.sec h3')].map(h=>h.textContent).join('|');return o});
+console.log(JSON.stringify(r),errs);
+assert.deepStrictEqual(r.seq,['vidHide','barHide','barShow','vidShow','vidHide']);assert(r.gap>=0&&r.tabH<=40&&r.box<=60,'slim pocket, no overlap '+JSON.stringify(r));assert.strictEqual(r.afterExt,'barHide','icon follows video hidden from elsewhere');
+assert(r.bars.includes('50%')&&r.bars.includes('100%'),'progress bars '+r.bars);assert(/Çalışmaya devam et/.test(r.h)&&!/Kaldığın ders/.test(r.h));assert(!errs.length,errs.join());console.log('OK');await b.close()})();

@@ -4160,3 +4160,19 @@ body.vlmode .vctl.vlctl>.vlctl-right>button.vl-mini-btn.vl-action-btn{display:no
 
 /* v705: cümle modunda cümlenin aşağı inişi yumuşak olsun */
 .lx-lift{transition:margin-top .18s ease-out}
+
+/* v707: alt çubuk gizliyken sağ altta büyük kutu yerine ince bir cep (diğer ceplerle aynı biçim) kalır; sayfa satırı ortalı ve cebin üstünde */
+body.vlmode.vl-controls-collapsed .vctl.vlctl{left:auto!important;right:8px!important;bottom:0!important;width:54px!important;height:30px!important;min-height:0!important;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0!important;overflow:visible!important;display:block!important;transform:none!important}
+body.vlmode.vl-controls-collapsed .vctl.vlctl>:not(.vlctl-right),body.vlmode.vl-controls-collapsed .vctl.vlctl>.vlctl-right>:not(.vlctl-collapse){display:none!important}
+body.vlmode.vl-controls-collapsed .vctl.vlctl>.vlctl-right{display:block!important;position:static!important;width:auto!important;height:auto!important;padding:0!important;margin:0!important;background:none!important;border:0!important}
+body.vlmode.vl-controls-collapsed .vctl.vlctl>.vlctl-right>button.vlctl-collapse{display:grid!important;place-items:center;position:fixed!important;right:8px!important;left:auto!important;top:auto!important;bottom:0!important;width:54px!important;min-width:0!important;height:calc(30px + env(safe-area-inset-bottom))!important;min-height:0!important;padding:0 0 env(safe-area-inset-bottom)!important;margin:0!important;border-radius:12px 12px 0 0!important;background:var(--card,#fff)!important;color:var(--ink,#334155)!important;border:1px solid var(--line,#8884)!important;border-bottom:0!important;box-shadow:0 -2px 8px rgba(0,0,0,.10)!important;opacity:1!important;transform:none!important}
+body.vlmode.vl-controls-collapsed .vctl.vlctl>.vlctl-right>button.vlctl-collapse::after{content:"";position:absolute;left:-8px;right:-8px;top:-14px;bottom:0}
+.vlctl-collapse .lx-seq-ic{width:22px!important;height:22px!important;display:block}
+body:not(.vl-controls-collapsed) .vctl.vlctl>.vlctl-right>.vlctl-collapse .lx-seq-ic{width:20px!important;height:20px!important}
+body.vlpagemode.vl-controls-collapsed #v .vpgnav{margin:0 2px calc(36px + env(safe-area-inset-bottom))!important;height:30px!important}
+body.vlpagemode.vl-controls-collapsed #v .vpgnav button{height:30px!important;min-height:30px!important}
+body.vl-controls-collapsed.vlscrollmode #v .vlscroll-content{padding-bottom:calc(44px + env(safe-area-inset-bottom))!important}
+/* kart altı: ilerleme çizgisi tek renk */
+.lx-lc .bar3.lx-prog{background:var(--line,#8883)!important}
+.lx-lc .bar3.lx-prog .k{background:#22a06b!important}
+body.rdpagemode.vl-controls-collapsed .pgnav{margin:8px 0 calc(34px + env(safe-area-inset-bottom))!important}
