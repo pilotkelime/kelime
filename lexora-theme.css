@@ -4263,3 +4263,17 @@ body.rdpagemode.vl-controls-collapsed .pgnav{margin:8px 0 calc(34px + env(safe-a
 .msh.lesson-words-sheet:has(>.lesson-study-box:not([hidden])){overflow-y:auto;overscroll-behavior:contain}
 .msh.lesson-words-sheet:has(>.lesson-study-box:not([hidden])) .lesson-words-list{flex:0 0 auto;overflow:visible;max-height:none}
 .msh.lesson-words-sheet:has(>.lesson-study-box:not([hidden]))>.lesson-words-close{position:sticky;bottom:0;z-index:2;box-shadow:0 -10px 14px 6px var(--card)}
+
+/* v718: kart altı — araç düğmeleri eşit iki sütun (tek kalırsa sonuncu tam genişlik), dış sözlükler iki satırlı (ad + ne işe yarar), Düzenle en altta */
+.lqtools .tool#xed{grid-column:auto}
+.lqtools .lqgrid>.tool:last-child:nth-child(odd){grid-column:1/-1}
+.lqtools .dictl{margin-top:16px}
+.lqtools .dict{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lqtools .dict a{min-height:56px;flex-direction:column;gap:2px;padding:7px 4px;text-decoration:none;line-height:1.15}
+.lqtools .dict a b{font-size:14.5px;font-weight:800;color:var(--ac,#0d7e80)}
+.lqtools .dict a small{display:block;margin:0;font-size:11px;font-weight:600;opacity:.65;color:var(--fg,inherit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.lqtools .dictl+.medit{margin-top:16px}
+/* hızlı anlam penceresi: resim biraz büyük, pencere biraz dar */
+.lxpk.v2{width:min(318px,calc(100vw - 16px))}
+.lxpk.v2 .lxpk-imgb{flex:0 0 84px;width:84px;height:84px;border-radius:14px}
+.lxpk.v2 .lxpk-lv{gap:7px}
