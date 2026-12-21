@@ -336,7 +336,7 @@ async function translateLesson(x,opts){
     if(changed){
       save();
       if(typeof cur!=='undefined'&&D.texts[cur]===x){if(typeof tab!=='undefined'&&tab==='vlesson'){if(typeof syncLessonTrDom==='function')syncLessonTrDom(x)}else if(typeof draw==='function')draw()}
-      if(typeof toast==='function')toast(remaining?'Çevirilerin bir kısmı alınamadı; tekrar deneyebilirsin.':'✅ Ders çevirileri hazır');
+      if(typeof toast==='function'&&!opts.quiet)toast(remaining?'Çevirilerin bir kısmı alınamadı; tekrar deneyebilirsin.':'✅ Ders çevirileri hazır');
     }else if(opts.manual&&typeof toast==='function'){
       toast(remaining?'Çeviri alınamadı. Bağlantıyı veya çeviri ayarlarını kontrol et.':'Bu dersin çevirileri zaten mevcut.');
     }
