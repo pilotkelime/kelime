@@ -3,7 +3,11 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- No files claimed after lesson media release.
+- No files claimed after ZIP backup release.
+
+## ZIP backup and sharing · v706
+- Prepare one ZIP part at a time and share on a fresh tap. Direct Drive upload creates a private, visible folder with drive.file permission, separate from appData sync. Only verified Drive completion updates the backup date. Resume requires keeping this page open.
+- Kept the multipart restore format. Tested with synthetic IndexedDB images, real JSZip and mocked sharing and Google APIs in Chromium at 390×844 in both themes. Real Android share targets and live Google consent need device verification.
 
 ## Lesson video and toolbar · v659
 - Consistent 44px toolbar in a reserved left gutter for YouTube and audio lessons, ordered play, speed, vocabulary, settings. Leaves the embedded seek bar and native controls uncovered. Audio card adapts to narrow widths.
