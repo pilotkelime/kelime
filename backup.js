@@ -31,7 +31,7 @@ const lxZip=(()=>{
  }
  function access(id){
   try{grant=grant||JSON.parse(sessionStorage.getItem(sessionKey))}catch(_){}
-  if(grant?.until>Date.now()&&grant.id===id)return grant.token;
+  if(grant?.until>Date.now()+30000&&grant.cid===localStorage.getItem('lexora-gclient')&&grant.id===id)return grant.token;
   remember(null);return ''
  }
  const el=id=>document.getElementById('lz-'+id);
@@ -46,7 +46,7 @@ const lxZip=(()=>{
   const active=job?.state==='active';
   btn('drive',active?'Yükleniyor…':job?'Drive’a devam et':'Drive’a yedekle',finished,busy||active);
   const hint=el('drive')?.querySelector('small');
-  if(hint)hint.textContent=job&&!finished?(job.total?job.next+'/'+job.total+' ZIP doğrulandı':'Hazırlanıyor…'):'Resimli ZIP oluştur';
+  if(hint)hint.textContent=job&&!finished?(job.total?job.next+'/'+job.total+' ZIP doğrulandı':active?'Hazırlanıyor…':'Hazırlık durdu'):'Resimli ZIP oluştur';
   btn('pause',stop?'Durduruluyor…':'Duraklat',!active,stop);
   btn('share',ready?'Şimdi paylaş':'Paylaş',finished);
   btn('download',ready?'Parçayı indir':'İndir',finished);
@@ -134,13 +134,45 @@ const lxZip=(()=>{
   loading=new Promise(ok=>{s.onload=()=>ok(!!gis());s.onerror=()=>ok(false)});
   document.head.append(s);loading.then(()=>{loading=null});
  }
- function login(cid){
+ const hintKey='lexora-zip-account';
+ function account(){
+  try{const v=JSON.parse(localStorage.getItem(hintKey));return v?.cid===localStorage.getItem('lexora-gclient')?v.email||'':''}catch(_){return ''}
+ }
+ function forget(){
+  remember(null);localStorage.removeItem(hintKey)
+ }
+ function changeAccount(){
+  if(busy||job?.state==='active'){say('Hesabı değiştirmeden önce yedeği duraklat.');return}
+  forget();sessionStorage.setItem('lx-zip-choose','1');
+  const label=document.getElementById('lz-account');
+  if(label)label.textContent='Sonraki yedeklemede hesap seçilecek.'
+ }
+ async function identify(cid,auth,expected){
+  // The hint is local to Drive ZIP. Never infer a sync account from it.
+  let email='';
+  try{
+   const r=await fetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)',{
+    headers:{Authorization:'Bearer '+auth.token},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(5000)});
+   if(r.ok)email=(await r.json()).user?.emailAddress||''
+  }catch(_){}
+  if(!email)return;
+  if(expected&&email!==expected)throw Error('Farklı hesap açıldı. Bağlantı ayarlarından yedek hesabını seç.');
+  localStorage.setItem(hintKey,JSON.stringify({cid,email}));
+  const label=document.getElementById('lz-account');if(label)label.textContent='ZIP hesabı · '+email
+ }
+ function login(cid,chooseAccount){
+  const select=chooseAccount||sessionStorage.getItem('lx-zip-choose')==='1';
+  const hint=select?'':account();
   return new Promise((ok,no)=>{
    const cancel=()=>no(Error('Google bağlantısı açılmadı. Açılır pencereye izin verip yeniden dene.'));
-   const client=gis().initTokenClient({client_id:cid,scope,include_granted_scopes:false,
+   const client=gis().initTokenClient({client_id:cid,scope,prompt:'',...(hint?{login_hint:hint}:{}),include_granted_scopes:false,
     callback:r=>r.access_token&&!r.error?ok({token:r.access_token,until:Date.now()+1000*(Number(r.expires_in)||3600)}):no(Error('Drive dosya izni alınamadı. Yeniden bağlan veya Paylaş’ı kullan.')),
     error_callback:cancel});
-   client.requestAccessToken({prompt:'select_account'});
+   client.requestAccessToken({prompt:select?'select_account':''});
+  }).then(async auth=>{
+   await identify(cid,auth,hint);
+   sessionStorage.removeItem('lx-zip-choose');
+   return auth
   });
  }
  function present(j){
@@ -150,8 +182,8 @@ const lxZip=(()=>{
   if(finished&&window.booted&&j.epoch===epoch()&&!window.lexoraRestoreStale?.()&&(!D.lastBackup||D.lastBackup<j.at)){
    D.lastBackup=j.at;save();draw2()
   }
-  if(!j||finished||j.state==='error'||j.state==='paused')remember(null);
-  say(j?.msg||'');paint()
+  if(!j||finished||j.authError)remember(null);
+  say(/Failed to write blobs|IOError/i.test(j?.msg||'')?'Yedek yarım kaldı. “Drive’a devam et”e dokun.':j?.msg||'');paint()
  }
  async function dispatch(j,token){
   lastWake=Date.now();
@@ -201,13 +233,16 @@ const lxZip=(()=>{
   if(busy||finished)return;
   const cid=localStorage.getItem('lexora-gclient');
   if(!cid){say('Önce Google Drive bağlantısını kur veya Paylaş’ı kullan.');return}
-  if(!gis()){
+  const cachedToken=job&&!job.authError&&job.epoch===epoch()&&access(job.id);
+  if(!cachedToken&&!gis()){
    preload();say('Google bağlantısı hazırlanıyor…');
    return run('loader',async()=>say(await loading?'Google hazır. Drive düğmesine tekrar dokun.':'Google yüklenemedi. İnterneti kontrol et veya Paylaş’ı kullan.'));
   }
   return run('drive',async()=>{
-   say('Yedeğin kaydedileceği Google hesabını seç.');
-   const auth=await login(cid);
+   say(cachedToken?'Kayıtlı oturumla devam ediliyor…':'Google Drive bağlantısı kuruluyor…');
+   const auth=cachedToken?grant:await login(cid,job?.accountMismatch);
+   // Preserve a valid grant even when the local preparation or network fails.
+   if(job)remember({...auth,cid,id:job.id});
    let current=await lxTransfer.read();
    if(current){
     if(current.state==='done'){present(current);return}
@@ -216,11 +251,11 @@ const lxZip=(()=>{
     say('Yedek sırası cihaza kaydediliyor…');
     // Persist the dictionary before scanning images. The worker can now finish
     // preparing a large collection even if the initiating page goes away.
-    const begin=()=>plan?lxTransfer.stage(plan,epoch()):lxTransfer.seed(D,epoch(),ymd(),PART);
+    const begin=()=>lxTransfer.seed(D,epoch(),ymd(),PART);
     current=await (window.lxRepairGuard?window.lxRepairGuard(begin):begin())
    }
    if(!current){present(await lxTransfer.read());return}
-   remember({...auth,id:current.id});
+   remember({...auth,cid,id:current.id});
    ready=plan=null;present(current);
    await dispatch(current,auth.token)
   })
@@ -230,7 +265,7 @@ const lxZip=(()=>{
   stop=true;say('Bu işlem bitince duraklatılacak.');paint();
   await lxTransfer.pause(job.id)
  }
- return {drive,share,local,choose,paint,reset,preload,pause,refresh};
+ return {drive,share,local,choose,paint,reset,preload,pause,refresh,forget,changeAccount,account};
 })();
 function backupDownload(){return lxZip.local()}
 function backupShare(){return lxZip.share()}

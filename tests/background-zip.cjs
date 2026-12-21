@@ -59,8 +59,29 @@ async function until(f){for(let n=0;n<150;n++){if(await f())return;await sleep(1
   await putImgs([['A.jpg',new Blob(['first'])],['B.jpg',new Blob(['second'])],['C.jpg',new Blob(['third'])]]);
   go('bak')
  });
+ if(process.env.OLD_QUEUE){
+  await p.evaluate(async()=>{
+   const j={id:'old',stamp:'2026-12-21_15-30',epoch:'',at:Date.now(),limit:6,next:0,total:0,state:'error',folder:'',link:'',pending:'',verifiedFolder:false,msg:'Failed to write blobs (IOError)'};
+   await lxTransfer.read();
+   await new Promise((ok,no)=>{
+    const r=indexedDB.open(lxTransfer.name);
+    r.onsuccess=()=>{
+     const t=r.result.transaction('q','readwrite'),q=t.objectStore('q');
+     q.put(j,'job');q.put(new Blob([JSON.stringify({words:{old:{w:'old'}},texts:[]})]),'seed');
+     t.oncomplete=ok;t.onabort=()=>no(t.error)
+    }
+   });
+   await lxZip.refresh()
+  });
+  assert.match(await p.locator('#lz-status').textContent(),/Yedek yarım kaldı/);
+ }
  await p.tap('#lz-drive');
  try{await until(()=>second)}catch(e){console.log(await p.evaluate(()=>lxTransfer.read()),errors);throw e}
+ assert(await p.evaluate(async()=>{
+  const j=await lxTransfer.read();
+  const group=await new Promise(ok=>{const r=indexedDB.open(lxTransfer.name);r.onsuccess=()=>{const g=r.result.transaction('q').objectStore('q').get(2);g.onsuccess=()=>ok(g.result)}});
+  return j.indexed&&group[0][0]==='C.jpg'&&group[0][1]===5
+ }));
  await p.reload();await p.waitForFunction(()=>window.booted);
  await p.evaluate(()=>go('bak'));
  await p.waitForFunction(()=>document.querySelector('#lz-drive')?.textContent.includes('1/3'),null,{timeout:5000});
@@ -85,6 +106,7 @@ async function until(f){for(let n=0;n<150;n++){if(await f())return;await sleep(1
   const zip=await JSZip.loadAsync(b64,{base64:true,checkCRC32:true});
   return JSON.parse(await zip.file('veri.json').async('string'))
  },files[0].buf.toString('base64'));
+ if(process.env.OLD_QUEUE)assert.equal(archive.data.words.old.w,'old');
  assert.equal(archive.parts,3);assert(archive.data.words);assert.equal(archive.v,2);
  assert.equal(files.length,3);assert.equal(folders,1);assert.equal(new Set(files.map(x=>x.record.id)).size,3);
  assert.equal(new Set(files.map(x=>x.record.appProperties.lexoraSet)).size,1);
