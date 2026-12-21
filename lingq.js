@@ -295,7 +295,7 @@ function trBold(h,tr,i,n){if(/<b>/.test(h))return h;const low=x=>x.toLocaleLower
 // Geri al çubuğu: son seviye değişikliğini 6 sn içinde geri alır
 let undoT=null;
 function undoBar(msg,snap){let b=document.getElementById('undob');if(b)b.remove();b=document.createElement('div');b.id='undob';b.className='undob';b.innerHTML=`<span>${esc(msg)}</span><button>↩ Geri al</button>`;document.body.append(b);
- /* v730: geri al çubuğu küçük ve kısa süreli (3,5 sn) */clearTimeout(undoT);undoT=setTimeout(()=>b.remove(),3500);
+ /* v730: geri al çubuğu küçük ve kısa süreli (3,5 sn) */clearTimeout(undoT);undoT=setTimeout(()=>b.remove(),2000);
  b.querySelector('button').onclick=()=>{for(const[kk,v]of Object.entries(snap)){const cur=D.words[kk];if(v&&cur){for(const x of Object.keys(cur))delete cur[x];Object.assign(cur,v)}else if(v)D.words[kk]=v;else delete D.words[kk]}save();b.remove();clearTimeout(undoT);toast('Geri alındı');
   if(tab=='dict'&&$('#dlist')){const host=dhost(),y=scrollY,g=window.dGone||{};let back=0;for(const kk of Object.keys(snap)){const e=g[kk];if(e&&host._res&&!host._res.some(x=>x[0]===kk)){const i=Math.min(e[0],host._res.length);host._res.splice(i,0,e[1]);delete g[kk];back++;
    if(i>=host._a&&i<=host._n){const list=$('#dlist'),ref=list.children[i-host._a]||null,tmp=document.createElement('div');tmp.innerHTML=rowHtml(kk,D.words[kk]);const row=tmp.firstChild;list.insertBefore(row,ref);host._n++;dictBind([row])}else if(i<host._a){host._a++;host._n++}}}
