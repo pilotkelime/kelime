@@ -1,0 +1,30 @@
+// v704: page mode layout. Dialogue-like lessons open line by line (each sentence starts a new line), prose flows as a paragraph;
+// "Name:" sentences start a new line with the name highlighted; the setting (Otomatik / Düz yazı / Satır satır) overrides. Video lesson + text reader.
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await(await b.newContext({serviceWorkers:'block',viewport:{width:412,height:860},deviceScaleFactor:2})).newPage();const errs=[];p.on('pageerror',e=>{if(!/serviceWorker/.test(String(e)))errs.push(String(e))});
+await p.route('**/www.youtube.com/**',r=>r.abort());await p.route('**/api.mymemory.translated.net/**',r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&typeof D!=='undefined');
+const shot=process.env.SHOT;
+const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));localStorage.setItem('lexora-vl-col','0');D.vmini=false;D.lang='en';D.vtr=false;D.vlMode='page';D.courses=[{id:'c1',l:'en',n:'K'}];
+ const dlgBase=['Uncountable.','Fish.','Correct!','But, fish is countable!','Wait... er... fishes?','Oi!','She is cheating!','Well, I did not see anything.','That is a very serious accusation you are making.','Do you have any evidence?','Roll up her sleeve!','I can not, I am afraid!'];const dlg=[];for(let i=0;i<5;i++)dlg.push(...dlgBase);
+ const prose=[];for(let i=0;i<30;i++)prose.push('The national park in the north of the country is home to five of the six tallest mountains and it attracts visitors all year round number '+i+'.');prose[3]='Richard: Hiya, one ticket for the funicular please.';
+ const cue=a=>a.map((t,i)=>({a:i*4,b:i*4+4,t,tr:'Çeviri '+i}));
+ D.texts=[{id:'vd',l:'en',c:'c1',n:'Dlg',t:dlg.join(' '),cues:cue(dlg),yt:'https://www.youtube.com/watch?v=aaaaaaaaaaa'},{id:'vp',l:'en',c:'c1',n:'Prose',t:prose.join(' '),cues:cue(prose),yt:'https://www.youtube.com/watch?v=bbbbbbbbbbb'},{id:'td',l:'en',c:'c1',n:'TD',t:dlg.join(' ')},{id:'tp',l:'en',c:'c1',n:'TP',t:prose.join(' ')}];D.readerPrefs={...(D.readerPrefs||{}),pageFlow:null};save();
+ const out={};
+ const vstat=()=>{const box=document.getElementById('vpage'),sc=document.getElementById('vlpagescroll'),sr=sc.getBoundingClientRect();const vis=[...box.querySelectorAll('.vps')].filter(e=>{const r=e.getBoundingClientRect();return r.left>=sr.left-2&&r.right<=sr.right+2&&r.width>0});const firstLefts=vis.map(e=>Math.round(e.getClientRects()[0].left-sr.left));return{flow:box.dataset.flow,n:vis.length,startsAtLeft:firstLefts.filter(l=>l<=2).length,pages:vlPgCount(),drift:Math.round(Math.abs(sc.scrollLeft-vlPg*vlPgStep()))}};
+ openL(0);await W(900);out.vdlg=vstat();
+ vlPage(1);await W(400);vlPage(1);await W(400);out.vdlg3=vstat();
+ rpFlow('flow');await W(400);out.vdlgFlow=vstat();rpFlow('auto');await W(300);
+ openL(1);await W(900);out.vprose=vstat();const sp=document.querySelector('#vpage .vps.spk');out.vspk={mark:sp&&sp.querySelector('.lx-spk')?sp.querySelector('.lx-spk').textContent:null,left:sp?Math.round(sp.getClientRects()[0].left-document.getElementById('vlpagescroll').getBoundingClientRect().left):null,taps:sp?sp.querySelectorAll('.lx-spk .w').length:0};
+ rpFlow('lines');await W(400);out.vproseLines=vstat();rpFlow('auto');await W(300);
+ const tstat=()=>{const box=document.getElementById('txt'),br=box.getBoundingClientRect(),cs=getComputedStyle(box),pl=parseFloat(cs.paddingLeft)||0;const ss=[...box.querySelectorAll(':scope>.ss')];const last=ss[ss.length-1].getBoundingClientRect();return{n:ss.length,startsAtLeft:ss.filter(e=>e.getClientRects()[0].left-br.left-pl<=2).length,lb:box.querySelectorAll('.rdlb').length,fits:last.bottom<=br.bottom+1,label:document.querySelector('.pgnav span').textContent}};
+ openL(2,true);await W(700);setMode('read');await W(900);out.tdlg=tstat();
+ openL(3,true);await W(700);setMode('read');await W(900);out.tprose=tstat();const ts=document.querySelector('#txt .ss.spk');out.tspk=ts&&ts.querySelector('.lx-spk')?ts.querySelector('.lx-spk').textContent:null;
+ readerPrefsMenu();await W(300);out.menu=!!document.querySelector('.rp-flow')||/SAYFA MODU DÜZENİ/.test(document.getElementById('sh2')?.textContent||'');document.getElementById('sh2')?.remove();
+ return out});
+console.log(JSON.stringify(r,null,1),errs);
+if(shot){await p.evaluate(async()=>{openL(0);await new Promise(r=>setTimeout(r,900))});await p.screenshot({path:'/tmp/flow-video.png'});await p.evaluate(async()=>{openL(3,true);await new Promise(r=>setTimeout(r,500));setMode('read');await new Promise(r=>setTimeout(r,900))});await p.screenshot({path:'/tmp/flow-text.png'})}
+assert.strictEqual(r.vdlg.flow,'lines');assert(r.vdlg.n>=6&&r.vdlg.startsAtLeft===r.vdlg.n,'video dialogue: every sentence starts a line');assert(r.vdlg3.drift<=1&&r.vdlg3.startsAtLeft===r.vdlg3.n,'no drift on later pages');
+assert.strictEqual(r.vdlgFlow.flow,'flow');assert(r.vdlgFlow.startsAtLeft<r.vdlgFlow.n&&r.vdlgFlow.pages<r.vdlg.pages,'flow packs more per page');
+assert.strictEqual(r.vprose.flow,'spk');assert(r.vprose.startsAtLeft<r.vprose.n,'prose flows');assert(/^Richard:$/.test((r.vspk.mark||'').trim())&&r.vspk.left<=2&&r.vspk.taps===1,'speaker line '+JSON.stringify(r.vspk));
+assert(r.vproseLines.startsAtLeft===r.vproseLines.n,'manual lines');
+assert(r.tdlg.startsAtLeft===r.tdlg.n&&r.tdlg.lb>0&&r.tdlg.fits,'text dialogue lines '+JSON.stringify(r.tdlg));assert(r.tprose.startsAtLeft<r.tprose.n&&r.tprose.fits,'text prose flows');assert(/^Richard:$/.test((r.tspk||'').trim()),'text speaker');assert(r.menu,'setting in menu');assert(!errs.length,errs.join());console.log('OK');await b.close()})();

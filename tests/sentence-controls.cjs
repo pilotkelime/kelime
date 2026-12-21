@@ -6,7 +6,7 @@ vm.runInContext(part('const snCache=','async function showTr')+part('function rd
 c.sentMode(x);assert(p.innerHTML.startsWith('<div class="sent2" id="txt">'));assert(!p.innerHTML.includes('vl-sentence-head'));assert(!p.innerHTML.includes('onclick="showTr()"'));assert(!p.innerHTML.includes('onclick="sayS('));assert(p.innerHTML.includes('İlk cümle.'));assert(p.innerHTML.includes('sGo(1)'));assert.equal(prog[1],'1/2');assert.equal(typeof txt.onclick,'function');assert.equal(typeof p._sw,'function');// v626: kaydırma lxSwipe (pointer) ile
 console.log('PASS duplicate controls removed only from text-sentence render; sentence, translation, navigation and touch remain');
 const head=c.rdHead(x),bar=c.rdBar(x);
-assert(head.includes('onclick="toggleLessonTr()"'));for(const k of ['rdSpeed()','rdToggle()','rdSkip(-1)','rdSkip(1)','rdModeMenu()','rdMenu()','vlControlsToggle()'])assert(bar.includes(k),k);
+assert(head.includes('onclick="toggleLessonTr()"'));for(const k of ['rdSpeed()','rdToggle()','rdSkip(-1)','rdSkip(1)','rdModeMenu()','rdMenu()','vlSeqStep()'])assert(bar.includes(k),k);
 c.rdSpeed();assert(speedMenu.includes('rdSetSpeed(0.7)'));c.rdSetSpeed(.7);c.sayS(D.rspd);assert.deepEqual(spoken.at(-1),['First sentence.','en',.7]);
 console.log('PASS top translation and bottom controls remain, including 0.7x audio speed');
 assert(s.includes('function vlSentShow(k)'));assert(part('function vlSentShow','function vl').includes('class="vsb"'));assert(part('function vlTopBar','function vl').includes('class="vsb"'));console.log('PASS video reader controls remain');
