@@ -15,7 +15,7 @@ const r=await p.evaluate(async()=>{D.lang='en';D.readerPrefs={...(D.readerPrefs|
  try{court().click();await new Promise(r=>setTimeout(r,400));document.getElementById('sh').innerHTML='';court().click();await new Promise(r=>setTimeout(r,400));document.getElementById('sh').innerHTML='';}catch(e){o.tapErr=e.message}
  await new Promise(r=>setTimeout(r,600));
  // kaydır ve çizgiyi ölç
- const pen=document.getElementById('vlpen2');const meas=()=>{const w=[...document.querySelectorAll('#vls .vs[data-i="5"] [data-vw]')].find(e=>e.textContent.trim()==='Court'||e.textContent.trim()==='independent');const m=/translate\(([-\d.]+)px,\s*([-\d.]+)px/.exec(pen.style.transform||'');return pen.style.display==='block'&&m?{py:+m[2]}:{py:null}};
+ const pen=document.getElementById('vlpen2');const meas=()=>{const w=[...document.querySelectorAll('#vls .vs[data-i="5"] [data-vw]')].find(e=>e.textContent.trim()==='Court'||e.textContent.trim()==='independent');const m=/* v733: line lives inside the text row; read its real place on screen */(q=>[0,q.left,q.top])(pen.getBoundingClientRect());return pen.style.display==='block'&&m?{py:+m[2]}:{py:null}};
  const sc=document.getElementById('vlscroll');const scroller=sc&&sc.scrollHeight>sc.clientHeight?sc:document.scrollingElement;const D2=[];
  const steps=[0,...Array(15).fill(-6),...Array(15).fill(6)];for(let si=0;si<steps.length;si++){const dy=steps[si];vlTouch();scroller.scrollTop+=dy;await new Promise(r=>setTimeout(r,40));const m=meas();const rw=document.querySelector('#vls .vs[data-i="5"]');const ww=[...rw.querySelectorAll('.w')];const cur=ww.find(e=>Math.abs((e.getBoundingClientRect().bottom)-(m.py||0))<40);
   // en yakın kelimenin metin alt kenarı ile çizgi farkı

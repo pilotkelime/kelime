@@ -701,7 +701,7 @@ function lxRecolor(box,x){if(!box||!x)return;box.querySelectorAll('.w').forEach(
   let n=c;if(s.dataset.pn==='1')n=dw&&dw.s===3?'s3':dw&&(dw.s==1||dw.s==2)?c:'s3 sa pn';else if(s.dataset.a&&c==='s0'&&!(dw&&dw.unign))n='s3 sa';
   s.className='w '+n+(gl?' hasgl':'')});markPhrases(box,x.l);try{lxDecorRefreshAll(box)}catch(_){}}
 // renk değişince kelime altı anlamları da yeniden hesaplanır (bilinen/yok sayılan anlamsız olur)
-function lxDecorRefreshAll(box){if(!box||!box._lxDec)return;box.querySelectorAll('.w').forEach(sp=>{delete sp.dataset.gl;sp.classList.remove('hasgl');sp.style.removeProperty('margin-left');sp.style.removeProperty('margin-right')});const [l,trOf]=box._lxDec;try{lxSenseColor(box,l,trOf)}catch(_){}try{lxWordGloss(box,l,trOf)}catch(_){}try{lxPhUnify(box)}catch(_){}}
+function lxDecorRefreshAll(box){if(!box||!box._lxDec)return;box.querySelectorAll('.w').forEach(sp=>{delete sp.dataset.gl;sp.classList.remove('hasgl');sp.style.removeProperty('margin-left');sp.style.removeProperty('margin-right')});const [l,trOf]=box._lxDec;try{lxCodeNeutral(box)}catch(_){}try{lxSenseColor(box,l,trOf)}catch(_){}try{lxWordGloss(box,l,trOf)}catch(_){}try{lxPhUnify(box)}catch(_){}}
 
 // v682: sesli/videolu derste sayfa modu — bütün metin, ekrana tam sığan sayfalara kendiliğinden bölünür (CSS sütunları). Dikey kaydırma yok;
 // sayfa parmakla sağa/sola çevrilir. Çalan kelime sonraki sayfaya geçince sayfa kendiliğinden döner. Sayfa sayısı ekrana/yazı boyutuna göre değişir.
@@ -860,7 +860,9 @@ function vlScrubInit(){const el=document.querySelector('.vprog');if(!el||el._sc)
  // kalem: tek eleman, yatayda yumuşak takip (EMA), satır değişince doğrudan geçer
  let pen2=null,p2x=null,p2y=null,p2k=-1,p2lk=null,p2off=null;
  function pen2Hide(){if(pen2&&pen2.isConnected)pen2.style.display='none';p2x=null}
- function pen2Show(hx,r,h,wel,q){if(!pen2||!pen2.isConnected){pen2=document.createElement('i');pen2.id='vlpen2';pen2.setAttribute('aria-hidden','true');document.body.append(pen2)}
+ function pen2Show(hx,r,h,wel,q){if(!pen2){pen2=document.createElement('i');pen2.id='vlpen2';pen2.setAttribute('aria-hidden','true')}
+  // v733: çizgi metin satırının İÇİNDE durur (sabit ekran katmanı değil) → sayfa elle kaydırılınca metinle birlikte, takılmadan kayar
+  {const host=wel.closest('.vs,.vps,.vt,#vsent')||wel.parentElement;if(pen2.parentElement!==host){try{if(getComputedStyle(host).position==='static')host.style.position='relative'}catch(_){}host.append(pen2)}}
   const lim=vlBarTop();
   const tTop=vlTextTop();
   // v633: okunan satır aşağıda kaldıysa ya da üstteki oynatıcının/düğmelerin altına girdiyse sayfa kendiliğinden kayar (elle kaydırmadan 3,5 sn sonra)
@@ -875,7 +877,7 @@ function vlScrubInit(){const el=document.querySelector('.vprog');if(!el||el._sc)
   if(!same||Math.abs(hx-p2x)>w*1.6)p2x=hx;else p2x+=(hx-p2x)*.55;
   // v641: satır içinde yükseklik sabit ama sayfaya bağlı (satırın kendi konumuna göre) → sayfa kayınca çizgi metinle birlikte kayar
   const off0=y0-ref;p2off=same&&p2off!=null?Math.min(p2off,off0):off0;const y=ref+p2off;p2y=y;p2k=vlIdx;p2lk=lk;const par=wel.parentElement.getBoundingClientRect(),lf=p2x-w*.82,cl=Math.max(0,par.left-lf),cr=Math.max(0,lf+w-par.right-8);
-  pen2.style.display='block';pen2.style.width=w+'px';pen2.style.clipPath='inset(0 '+cr.toFixed(1)+'px 0 '+cl.toFixed(1)+'px)';pen2.style.transform='translate('+lf.toFixed(1)+'px,'+y.toFixed(1)+'px)'}
+  const rr=rowEl.getBoundingClientRect();pen2.style.display='block';pen2.style.width=w+'px';pen2.style.clipPath='inset(0 '+cr.toFixed(1)+'px 0 '+cl.toFixed(1)+'px)';pen2.style.transform='translate('+(lf-rr.left-(rowEl.clientLeft||0)).toFixed(1)+'px,'+(p2off-(rowEl.clientTop||0)).toFixed(1)+'px)'}
  window.vlPenStart=function(){if(run)return;run=true;lastK=-2;requestAnimationFrame(tick)};
 let sx=0,sy=0,dx=0,on=false,lock=0,el=null;
  function box(){return document.getElementById('vsent')}
@@ -923,7 +925,7 @@ function lxGlCtx(SL,alt,i0,tt,word){if(!tt)return null;const T=lxGlTok(tt),order
 function lxGlPickCand(c,tt){const L=String(c||'').split('|').filter(Boolean);if(L.length<2||!tt)return L[0]||'';const T=lxGlTok(tt);return L.find(p=>lxGlIn(T,p.replace(/\([^)]*\)/g,' ')))||L[0]}
 // üst üste binmeyi önle: anlam kelimeden genişse kelimeye iki yandan boşluk verilir
 let _glCv=null;function lxGlSpace(sp){try{const g=sp.dataset.gl;if(!g){sp.style.removeProperty('margin-left');sp.style.removeProperty('margin-right');return}const cs=getComputedStyle(sp),fs=parseFloat(cs.fontSize)||18,sc=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gl-scale'))||.4;
- _glCv=_glCv||document.createElement('canvas').getContext('2d');_glCv.font='800 '+(fs*sc)+'px '+cs.fontFamily;const gw=_glCv.measureText(g).width+4,ww=sp.getBoundingClientRect().width;const ex=Math.max(0,(gw-ww)/2);
+ _glCv=_glCv||document.createElement('canvas').getContext('2d');let ga=null;try{ga=getComputedStyle(sp,'::after')}catch(_){}const gfs=ga&&parseFloat(ga.fontSize)||fs*sc,gls=ga&&parseFloat(ga.letterSpacing)||0;_glCv.font=(ga&&ga.fontStyle||'normal')+' '+(ga&&ga.fontWeight||'800')+' '+gfs+'px '+(ga&&ga.fontFamily||cs.fontFamily);const gw0=_glCv.measureText(g).width+gls*g.length,gmax=ga&&parseFloat(ga.maxWidth)||0,gw=(gmax?Math.min(gw0,gmax):gw0)+gfs*.7,ww=sp.getBoundingClientRect().width-(parseFloat(sp.style.marginLeft)||0)*0;const ex=Math.max(0,(gw-ww)/2);
  if(ex>0.5){sp.style.marginLeft=ex.toFixed(1)+'px';sp.style.marginRight=ex.toFixed(1)+'px'}else{sp.style.removeProperty('margin-left');sp.style.removeProperty('margin-right')}}catch(e){}}
 // v389: Kindle tarzı kelime altı anlam (Okuma görünümü > Okuma > Kelime altı anlam): kapalı / öğrendiklerim (sarı) / hepsi (mavi+sarı)
 function pickPart(sense,tr,word){let parts=String(sense).replace(/^\s*\d+[.)]\s*/,'').split(/[,;]/).map(x=>x.trim()).filter(Boolean);const f=parts.filter(x=>x.toLowerCase()!==word.toLowerCase());if(f.length)parts=f;if(!parts.length)return sense;if(tr){const T=[...mtoks(tr)];for(const p of parts){const ms=[...mtoks(p)];if(ms.some(a=>a.length>=3&&T.some(b=>b.startsWith(a.slice(0,Math.max(3,a.length-2))))))return p}}return parts[0]}
@@ -950,9 +952,9 @@ window.lxSenseColor=function(box,l,trOf){if(!box||!trOf)return;box.querySelector
  const word=sp.textContent.trim().toLowerCase();let w=D.words[l+':'+word];if(w&&w.of&&D.words[w.of])w=D.words[w.of];if(!w||!w.sl||!w.tr)return;
  const SL=senseList(w.tr);if(SL.length<2&&w.s!=2)return;let i=0;try{i=lxGlSense(w,trOf(sp),word).i}catch(_){return}
  const lv=lxSenseLv(w,i);sp.classList.remove('s1','s2','l1','l2','l3','l4','l5');if(lv>=5)sp.classList.add('s2');else sp.classList.add('s1','l'+Math.max(1,lv))})};
-window.lxDecorate=function(box,l,trOf){if(!box)return;box._lxDec=[l,trOf];(window._lxDecB=window._lxDecB||new Set()).add(box);try{markPhrases(box,l)}catch(_){}try{lxSenseColor(box,l,trOf)}catch(_){}try{lxWordGloss(box,l,trOf)}catch(_){}try{lxPhUnify(box)}catch(_){}};
+window.lxDecorate=function(box,l,trOf){if(!box)return;box._lxDec=[l,trOf];(window._lxDecB=window._lxDecB||new Set()).add(box);try{lxCodeNeutral(box)}catch(_){}try{markPhrases(box,l)}catch(_){}try{lxSenseColor(box,l,trOf)}catch(_){}try{lxWordGloss(box,l,trOf)}catch(_){}try{lxPhUnify(box)}catch(_){}};
 // Uzun listelerde (kaydırma modları) öbekler hemen, kelime altı anlam ekrana gelen satırlara göre işlenir.
-window.lxDecorateLazy=function(box,rowSel,l,trOf){if(!box)return;box._lxDec=[l,trOf];try{(window._lxDecB=window._lxDecB||new Set()).add(box)}catch(_){}
+window.lxDecorateLazy=function(box,rowSel,l,trOf){if(!box)return;box._lxDec=[l,trOf];try{lxCodeNeutral(box)}catch(_){}try{(window._lxDecB=window._lxDecB||new Set()).add(box)}catch(_){}
  try{markPhrases(box,l)}catch(_){}if(window._lxGo){try{window._lxGo.disconnect()}catch(_){}window._lxGo=null}
  if((readerPrefs().gloss||'off')==='off')return;const rows=[...box.querySelectorAll(rowSel)];const run=r=>{if(r._gl)return;r._gl=1;try{lxWordGloss(r,l,trOf)}catch(_){}};
  if(!('IntersectionObserver' in window)){rows.forEach(run);return}
@@ -1198,3 +1200,7 @@ function lxFinishHtml(x,n,video){const l=x.l,k=dkey(),c=courseOf(x.c),ls=lessons
  ${nx?'':'<p class="vl-finish-note">✓ Kursun son dersi tamamlandı</p>'}<div class="lxfin-space"></div>`;
  const next=nx?`<button type="button" class="vfin lxfin-next" onclick="${close}openL(${nx[1]})">${(()=>{let t='';try{t=thumbOf(nx[0])}catch(_){}return t?`<img src="${esc(t)}" alt="" onerror="this.remove()">`:''})()}<span><small>Sıradaki: ${esc(nx[0].n||'Sonraki ders')}</small><b>Derse başla</b></span><i aria-hidden="true">›</i></button>`:'';
  return video?`<div class="mbg" onclick="this.parentNode.remove()"></div><section class="msh vl-finish-sheet lxfin" role="dialog" aria-modal="true" aria-labelledby="vlFinishTitle"><div class="lxfin-scroll">${body}</div>${next}</section>`:`<div class="lxfin inpage"><div class="lxfin-scroll">${body}</div>${next}</div>`}
+
+// v733: kod harfleri (A1-058, B2…) kelime değildir: sarı/mavi boyanmaz, seviye sınıfı almaz (liste, balon ve kelime altı anlamla aynı kural: lxCodeTok)
+function lxCodeNeutral(box){if(!box||typeof lxCodeTok!=='function')return;box.querySelectorAll('.w').forEach(sp=>{const t=sp.textContent.trim();if(t.length>3||!lxCodeTok(sp))return;sp.className='w s3 lxcode'})}
+(function(){['lxSenseColor','lxWordGloss'].forEach(n=>{const f=window[n];if(typeof f!=='function'||f._lxCode)return;const g=function(box){try{lxCodeNeutral(box)}catch(_){}return f.apply(this,arguments)};g._lxCode=1;window[n]=g})})();

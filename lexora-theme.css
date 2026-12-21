@@ -4392,3 +4392,6 @@ body.rdpagemode.vl-controls-collapsed .pgnav{margin:8px 0 calc(34px + env(safe-a
 .lxfin.inpage .vfin.lxfin-next{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));width:100%}
 .lxfin .vfin.lxfin-next,#sh2 .lxfin .vfin.lxfin-next{background:#3fa968!important;color:#fff!important;border:0!important;text-align:left!important;justify-content:flex-start}.lxfin .lxfin-next small,.lxfin .lxfin-next b{text-align:left!important;color:#fff!important;width:100%}
 .lxfin .lxfin-top h2{justify-content:center!important;text-align:center!important;width:100%;min-width:0}.lxfin .lxfin-top{width:100%}.lxfin .lxfin-x{border:0!important;background:transparent!important;box-shadow:none!important}
+
+/* v733: kayan çizgi metin satırının içinde → metinle birlikte kayar */
+#vlpen2{position:absolute!important;left:0;top:0}
