@@ -21,7 +21,8 @@ assert.strictEqual(await p.evaluate(()=>window.__yt[0].vid),'bbbbbbbbbbb');
 await p.evaluate(()=>goHome());await p.waitForTimeout(400);
 const m=await p.evaluate(()=>document.getElementById('plhost').className);assert(/mini/.test(m),m);await p.screenshot({path:'/tmp/t/pl_mini.png'});
 await p.evaluate(()=>{D.curCourse='cv';tab='course';draw()});await p.waitForTimeout(400);
-assert(await p.evaluate(()=>!!document.querySelector('.lx-plbtn')&&!!document.querySelector('.lx-pl-addall')));
+// v686: the per-lesson playlist toggle lives in the lesson's ⋯ menu
+assert(await p.evaluate(()=>{const m=document.querySelector('.lx-lc-more');if(!m)return false;m.click();const ok=!!document.querySelector('#sh2 .lx-plbtn');document.getElementById('sh2')?.remove();return ok&&!!document.querySelector('.lx-pl-addall')}));
 
 // Ekran kapalı mod: sahte Gemini ses yanıtı
 await p.evaluate(()=>{plStop();plCfg().eng='tts';localStorage.setItem('kelime-ai',JSON.stringify({key:'k',tts:'gemini-x-tts'}));D.texts[0].t='Hello there. This is a test lesson with enough text to read aloud.';const pcm=new Int16Array(12000);let s='';const u=new Uint8Array(pcm.buffer);for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);window.__tts=0;window.fetch=async()=>{window.__tts++;return{ok:true,json:async()=>({candidates:[{content:{parts:[{inlineData:{mimeType:'audio/L16;codec=pcm;rate=24000',data:btoa(s)}}]}}]})}};plCfg().i=0;plCfg().ids=D.texts.map(t=>t.id);plPlay(0)});
