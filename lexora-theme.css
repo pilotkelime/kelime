@@ -3085,10 +3085,10 @@ html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{transition:
 .msh.lvpick .lvp-act button{flex:1;height:48px;border-radius:14px;border:1px solid var(--lx-hairline,#8884);background:var(--card);color:var(--fg);font-weight:700}
 
 /* v455 yazı boyutu ayarı çeviri satırını ve cümle modu kelime listesini de ölçekler (19px = varsayılan) */
-#vsent .str,#p #trb,#p .sent2+.str{font-size:calc(var(--reader-size,19px)*.95)!important;line-height:var(--reader-line,1.65)!important}
-#vsent .vswr b,#p .vspk .vswr b,#p .vsw .vswr b{font-size:var(--list-size,calc(var(--reader-size,19px)*.95))!important}
-#vsent .vswr small,#p .vsw .vswr small{font-size:calc(var(--list-size,calc(var(--reader-size,19px)*.95))*.78)!important}
-#vsent .vswr .lvc,#p .vsw .vswr .lvc{font-size:calc(var(--list-size,calc(var(--reader-size,19px)*.95))*1.2)}
+#vsent .str,#p #trb,#p .sent2+.str{font-size:calc(var(--reader-size,19px)*.88)!important;line-height:var(--reader-line,1.65)!important}
+#vsent .vswr b,#p .vspk .vswr b,#p .vsw .vswr b{font-size:var(--list-size,calc(var(--reader-size,19px)*.8))!important}
+#vsent .vswr small,#p .vsw .vswr small{font-size:calc(var(--list-size,calc(var(--reader-size,19px)*.8))*.8)!important}
+#vsent .vswr .lvc,#p .vsw .vswr .lvc{font-size:calc(var(--list-size,calc(var(--reader-size,19px)*.8))*1.2)}
 
 /* v456 okuma ayarları: Yazı tipi Okuma sekmesinin en üstünde; "Ders ayarları" sekmesi (ders işlemleri burada) */
 .reader-prefs .rp-font{padding-bottom:12px;margin-bottom:10px;border-bottom:1px solid var(--lx-hairline,rgba(127,127,127,.28))}
@@ -4063,3 +4063,6 @@ body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>.vlctl-righ
 
 /* v697: sayfa modunda cümle ile çevirisi aynı sayfada kalır (çeviri görünürken cümle + çeviri bölünmez bir blok) */
 body.vlpagemode #v #vpage .vps:has(>.vps-tr:not([hidden])){display:block;break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid}
+
+/* v698: cümle modu oranları (asıl cümle %100): çeviri %88, kelime listesi %80, listedeki anlam %64; seviye yuvarlağı listeyle orantılı */
+#vsent .vswr .lvc,#p .vsw .vswr .lvc{font-size:calc(var(--list-size,calc(var(--reader-size,19px)*.8))*1.05)!important;width:calc(var(--list-size,calc(var(--reader-size,19px)*.8))*2.1)!important;height:calc(var(--list-size,calc(var(--reader-size,19px)*.8))*2.1)!important;min-width:0!important;min-height:0!important}

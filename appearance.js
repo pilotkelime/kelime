@@ -25,7 +25,7 @@ function range(k,f){
 function read(p,k){
  const a=p.appearance||{};
  const main={font:p.font,size:p.size,line:p.line,weight:p.weight,color:a.main?.color||'auto'};
- const fallback={sentence:p.size,translation:Math.round(p.size*.95),gloss:p.glSize||40,list:p.listSize||Math.round(p.size*.95),caption:16,word:26};
+ const fallback={sentence:p.size,translation:Math.round(p.size*.88),gloss:p.glSize||40,list:p.listSize||Math.round(p.size*.8),caption:16,word:26};
  const o=base[k]?{...base[k],...a[k]}:{...main,size:fallback[k]||p.size,...a[k]};
  if(k==='list'||k==='gloss')o.size=fallback[k];
  if(!Object.hasOwn(fonts,o.font))o.font='system';
