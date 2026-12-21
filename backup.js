@@ -3,27 +3,230 @@ async function allImgs(){const db=await idb();return new Promise((ok,no)=>{const
  r.onsuccess=()=>{const c=r.result;if(c){if(!String(c.key).startsWith('t:'))out.push([c.key,c.value]);c.continue()}else ok(out)};r.onerror=()=>no(r.error)})}
 const ymd=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'_'+p(d.getHours())+'-'+p(d.getMinutes())};
 const PART=40*1048576;
-async function makeBackup(say){say=say||(()=>{});if(typeof JSZip==='undefined')throw new Error('JSZip yüklenemedi (internet gerekli). Bağlantıyı kontrol edip tekrar dene.');
- say('1/3 Resimler okunuyor…');const imgs=await allImgs();const bt=Date.now(),backupId=bt+'-'+Math.random().toString(36).slice(2);
- const groups=[[]];let sz=0;for(const it of imgs){const b=(it[1]&&it[1].size)||0;if(sz+b>PART&&groups[groups.length-1].length){groups.push([]);sz=0}groups[groups.length-1].push(it);sz+=b}
- const parts=[],N=groups.length,d=ymd();
- for(let g=0;g<N;g++){say('2/3 Parça '+(g+1)+'/'+N+' hazırlanıyor ('+groups[g].length+' resim)…');await new Promise(r=>setTimeout(r,30));
-  const z=new JSZip();z.file('lexora-part.json',JSON.stringify({app:'kelime-atolyesi',v:1,id:backupId,part:g+1,total:N}));if(g===0)z.file('veri.json',JSON.stringify({app:'kelime-atolyesi',v:2,at:bt,parts:N,data:D}));
-  const m=z.folder('resimler');groups[g].forEach(([k,b])=>m.file(encodeURIComponent(k),b));
-  const blob=await z.generateAsync({type:'blob',compression:'STORE'},mt=>say('3/3 Parça '+(g+1)+'/'+N+' dosyası oluşturuluyor… %'+Math.round(mt.percent)));
-  parts.push({blob,name:'kelime-yedek-'+d+(N>1?'-parca'+(g+1)+'of'+N:'')+'.zip',n:groups[g].length})}
- D.lastBackup=bt;save();
- return{parts,n:imgs.length,mb:parts.reduce((a,p)=>a+p.blob.size,0)/1048576}}
-async function backupDownload(){const m=$('#bm');m.textContent='Hazırlanıyor… (resim çoksa 1–2 dk sürebilir, ekranı kapatma)';m.scrollIntoView({block:'center'});
- try{const{parts,n,mb}=await makeBackup(t=>{m.textContent=t});
-  for(const p of parts){const a=document.createElement('a');a.href=URL.createObjectURL(p.blob);a.download=p.name;document.body.append(a);a.click();a.remove();await new Promise(r=>setTimeout(r,800))}
-  m.innerHTML=`✅ ${parts.length} dosya indirildi (${Object.keys(D.words).length} kelime, ${n} resim, ${mb.toFixed(0)} MB). Telefonda <b>İndirilenler</b> klasöründe: <b>${parts.map(p=>p.name).join('</b>, <b>')}</b>.${parts.length>1?'<br>Geri yüklerken parçaları sırayla veya gruplar hâlinde seçebilirsin.':''}`;draw2()}
- catch(e){m.textContent='Yedek alınamadı: '+e.message}}
-async function backupShare(){const m=$('#bm');m.textContent='Hazırlanıyor… (resim çoksa 1–2 dk sürebilir, ekranı kapatma)';m.scrollIntoView({block:'center'});
- try{const{parts}=await makeBackup(t=>{m.textContent=t}),fs=parts.map(p=>new File([p.blob],p.name,{type:'application/zip'}));
-  if(!navigator.canShare||!navigator.canShare({files:fs}))throw new Error('Bu tarayıcı dosya paylaşmayı desteklemiyor. İndir düğmesini kullan.');
-  await navigator.share({files:fs,title:'Lexora yedek'});m.textContent='✅ Paylaşıldı ('+fs.length+' dosya). Drive veya e-postaya kaydettiysen yedeğin güvende.';draw2()}
- catch(e){if(e.name!=='AbortError')m.textContent=e.message;else m.textContent=''}}
+// Keep the original ZIP format. Snapshot references once and build one part at a time.
+async function zipSnapshot(){
+ if(typeof JSZip==='undefined')throw Error('ZIP bileşeni yüklenemedi. İnternete bağlanıp tekrar dene.');
+ const imgs=await allImgs(),groups=[[]],at=Date.now(),id=at+'-'+Math.random().toString(36).slice(2);
+ let size=0;
+ for(const pair of imgs){
+  const bytes=pair[1].size;
+  if(!Number.isFinite(bytes))throw Error('Okunamayan bir resim var. Yedek hazırlanamadı.');
+  if(size+bytes>PART&&groups.at(-1).length){groups.push([]);size=0}
+  groups.at(-1).push(pair);size+=bytes;
+ }
+ const total=groups.length,stamp=ymd(),data=new Blob([JSON.stringify({app:'kelime-atolyesi',v:2,at,parts:total,data:D})]);
+ return {groups,at,id,stamp,data,total,images:imgs.length,words:Object.keys(D.words).length};
+}
+async function zipFile(plan,i,progress){
+ const z=new JSZip(),total=plan.total,part=i+1;
+ // Stable timestamps also make retrying the same part reproducible.
+ const date=new Date(plan.at);
+ z.file('lexora-part.json',JSON.stringify({app:'kelime-atolyesi',v:1,id:plan.id,part,total}),{date});
+ if(!i)z.file('veri.json',plan.data,{date});
+ for(const [key,blob] of plan.groups[i])z.file('resimler/'+encodeURIComponent(key),blob,{date,createFolders:false});
+ let prev=-1;
+ const blob=await z.generateAsync({type:'blob',compression:'STORE'},m=>{
+  const pc=Math.floor(m.percent);if(pc!==prev){progress('Parça '+part+'/'+total+' hazırlanıyor · %'+pc);prev=pc}
+ });
+ const name='kelime-yedek-'+plan.stamp+(total>1?'-parca'+part+'of'+total:'')+'.zip';
+ return new File([blob],name,{type:'application/zip',lastModified:plan.at});
+}
+
+const lxZip=(()=>{
+ const api='https://www.googleapis.com/drive/v3/files',scope='https://www.googleapis.com/auth/drive.file';
+ let plan=null,ready=null,index=0,busy=false,mode='',msg='',stop=false,loading=null;
+ let folder='',verifiedFolder=false,next=0,pending='',link='',finished=false;
+ const el=id=>document.getElementById('lz-'+id);
+ function say(s){msg=s;const node=el('status');if(node)node.textContent=s}
+ function paint(){
+  if(!el('status'))return;
+  say(msg);
+  const btn=(id,label,hide=false,disabled=busy)=>{
+   const b=el(id);b.hidden=hide;b.disabled=disabled;
+   if(label)b.querySelector('span').textContent=label;
+  };
+  btn('drive',next||folder?'Drive’a devam et':'Drive’a yedekle',finished);
+  btn('pause',stop?'Durduruluyor…':'Duraklat',!busy||mode!=='drive',stop);
+  btn('share',ready?'Şimdi paylaş':'Paylaş',finished);
+  btn('download',ready?'Parçayı indir':'İndir',finished);
+  btn('reset','Yeni yedek',!plan&&!finished);
+  const pick=el('part');pick.disabled=busy;pick.hidden=!plan||plan.total<2;
+  if(!pick.hidden){
+   if(pick.options.length!==plan.total){
+    pick.replaceChildren();
+    for(let j=0;j<plan.total;j++)pick.add(new Option('Parça '+(j+1)+' / '+plan.total,j));
+   }
+   pick.value=String(index);
+  }
+  const a=el('link');a.hidden=!link;if(link)a.href=link;else a.removeAttribute('href');
+  el('info').textContent=plan?plan.words+' kelime · '+plan.images+' resim · '+plan.total+' ZIP':'';
+ }
+ function reset(){
+  if(busy)return;
+  if(folder&&!finished&&!confirm('Yeni yedek başlatılırsa bu yüklemeye devam edemezsin. Drive’daki parçalar korunur. Yeni yedek başlatılsın mı?'))return;
+  plan=ready=null;folder=pending=link='';index=next=0;verifiedFolder=finished=false;say('');paint();
+ }
+ async function run(kind,fn){
+  if(busy)return;
+  busy=true;mode=kind;stop=false;paint();
+  try{await fn()}catch(e){
+   const prefix=kind==='drive'&&plan?next+'/'+plan.total+' parça doğrulandı. ':'';
+   say(prefix+(e.message||'İşlem tamamlanamadı.'));
+  }finally{busy=false;mode='';paint()}
+ }
+ async function snapshot(){
+  if(plan)return;
+  say('Veriler ve resimler okunuyor…');
+  plan=await (window.lxRepairGuard?window.lxRepairGuard(zipSnapshot):zipSnapshot());
+  paint();
+ }
+ async function prepare(){
+  await snapshot();
+  ready=await zipFile(plan,index,say);
+  const size=(ready.size/1048576).toFixed(1);
+  say('Parça '+(index+1)+'/'+plan.total+' hazır ('+size+' MB). “Şimdi paylaş”a dokun veya indir.');
+ }
+ function choose(i){
+  if(busy||!plan||!Number.isInteger(i)||i<0||i>=plan.total)return;
+  index=i;ready=null;return run('prepare',prepare);
+ }
+ function share(){
+  if(busy)return;
+  if(!ready)return run('prepare',prepare);
+  // No await, timer, token request or ZIP work between the tap and navigator.share.
+  const payload={files:[ready],title:'Lexora yedek'};
+  return run('share',async()=>{
+   try{
+    if(!navigator.share||(navigator.canShare&&!navigator.canShare(payload)))throw Error();
+    await navigator.share(payload);
+    say('Parça '+(index+1)+'/'+plan.total+' paylaşım uygulamasına iletildi. Kaydı hedefte kontrol et.'+
+     (plan.total>1?' Diğer parçaları da tek tek seçip paylaş.':''));
+   }catch(e){say(e.name==='AbortError'?'Paylaşım iptal edildi. Dosya hazır.':'Bu ZIP paylaşılamadı. Parçayı indir veya Drive’a yedekle.')}
+  });
+ }
+ function download(file){
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+ }
+ function local(){
+  return run('download',async()=>{
+   if(ready){download(ready);say('Parça '+(index+1)+' için indirme isteği gönderildi. İndirilenler’i kontrol et.');return}
+   await snapshot();
+   for(let i=0;i<plan.total;i++){
+    const file=await zipFile(plan,i,say);download(file);
+    if(i+1<plan.total)await new Promise(ok=>setTimeout(ok,800));
+   }
+   say(plan.total+' ZIP için indirme başlatıldı. İndirilenler’i kontrol et. Eksik parçaları listeden seçebilirsin.');
+  });
+ }
+
+ // A visible backup belongs to the account chosen now. Never use or save the sync token.
+ const gis=()=>window.google?.accounts?.oauth2;
+ function preload(){
+  if(gis()||loading||!localStorage.getItem('lexora-gclient'))return;
+  const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';
+  loading=new Promise(ok=>{s.onload=()=>ok(!!gis());s.onerror=()=>ok(false)});
+  document.head.append(s);loading.then(()=>{loading=null});
+ }
+ function login(cid){
+  return new Promise((ok,no)=>{
+   const cancel=()=>no(Error('Google bağlantısı açılmadı. Açılır pencereye izin verip yeniden dene.'));
+   const client=gis().initTokenClient({client_id:cid,scope,include_granted_scopes:false,
+    callback:r=>r.access_token&&!r.error?ok(r.access_token):no(Error('Drive dosya izni alınamadı. Yeniden bağlan veya Paylaş’ı kullan.')),
+    error_callback:cancel});
+   client.requestAccessToken({prompt:'select_account'});
+  });
+ }
+ function checkStop(){if(stop)throw Error('Duraklatıldı. Bu sayfayı kapatmadan aynı hesapla devam edebilirsin.')}
+ async function request(token,url,init={},allow404=false){
+  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),init.method==='PUT'?900000:90000);
+  let r;
+  try{
+   r=await fetch(url,{...init,signal:ac.signal,redirect:'error',cache:'no-store',headers:{...init.headers,Authorization:'Bearer '+token}});
+  }catch(_){throw Error('Bağlantı kesildi. Sayfayı kapatmadan tekrar dene.')}
+  finally{clearTimeout(timer)}
+  if(r.status===404&&allow404)return null;
+  if(!r.ok){
+   if(r.status===401)throw Error('Google oturumu sona erdi. Aynı hesapla devam et.');
+   if(r.status===404)throw Error('Yedek klasörü bulunamadı. Aynı Google hesabını seç.');
+   if(r.status===403)throw Error('Drive iznini ve boş alanı kontrol et. Gerekirse Paylaş’ı kullan.');
+   throw Error('Drive işlemi tamamlanamadı ('+r.status+'). Aynı hesapla tekrar dene.');
+  }
+  return r;
+ }
+ async function newId(token){
+  const {ids}=await (await request(token,api+'/generateIds?count=1&space=drive')).json();
+  if(!ids?.[0])throw Error('Drive dosya kimliği alınamadı.');
+  return ids[0];
+ }
+ async function destination(token){
+  // Only create a private folder in My Drive. Never search by name or inherit family-folder sharing.
+  const fresh=!folder;
+  if(fresh)folder=await newId(token);
+  const fields='id,trashed,shared,webViewLink,appProperties,mimeType';
+  const meta=fresh?null:await request(token,api+'/'+folder+'?fields='+fields,{},true);
+  if(!meta&&verifiedFolder)throw Error('Klasör bulunamadı. İlk seçtiğin Google hesabıyla devam et.');
+  const response=meta||await request(token,api+'?fields='+fields,{
+   method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({id:folder,name:'Lexora Yedek - '+plan.stamp,mimeType:'application/vnd.google-apps.folder',appProperties:{lexoraSet:plan.id}})
+  });
+  const d=await response.json();
+  if(d.id!==folder||d.trashed||d.shared!==false||d.appProperties?.lexoraSet!==plan.id||d.mimeType!=='application/vnd.google-apps.folder')
+   throw Error('Özel klasör doğrulanamadı. Yükleme durdu. Aynı hesabı kullan veya yeni yedek başlat.');
+  verifiedFolder=true;
+  if(/^https:\/\/drive\.google\.com\//.test(d.webViewLink||''))link=d.webViewLink;
+ }
+ function verify(f,file){
+  if(f.id!==pending||f.trashed||f.shared!==false||f.name!==file.name||Number(f.size)!==file.size||
+     !f.parents?.includes(folder)||f.appProperties?.lexoraSet!==plan.id)
+   throw Error('Drive dosyası doğrulanamadı. Yükleme durdu.');
+ }
+ async function send(token,file){
+  const fields='id,name,size,parents,trashed,shared,appProperties';
+  if(pending){
+   // A lost final response is not permission to create a second copy.
+   const existing=await request(token,api+'/'+pending+'?fields='+fields,{},true);
+   if(existing)return verify(await existing.json(),file);
+  }else pending=await newId(token);
+  const start=await request(token,'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields='+fields,{
+   method:'POST',headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':'application/zip','X-Upload-Content-Length':String(file.size)},
+   body:JSON.stringify({id:pending,name:file.name,parents:[folder],mimeType:'application/zip',appProperties:{lexoraSet:plan.id}})
+  });
+  const url=start.headers.get('location');
+  if(!url||new URL(url).origin!=='https://www.googleapis.com')throw Error('Drive yükleme adresi alınamadı. Paylaş’ı kullanabilirsin.');
+  const end=await request(token,url,{method:'PUT',headers:{'Content-Type':'application/zip'},body:file});
+  verify(await end.json(),file);
+ }
+ function drive(){
+  if(busy||finished)return;
+  const cid=localStorage.getItem('lexora-gclient');
+  if(!cid){say('Üstteki Google Drive bölümünden bağlantıyı kur veya Paylaş’ı kullan.');return}
+  if(!gis()){
+   preload();say('Google bağlantısı hazırlanıyor…');
+   return run('loader',async()=>say(await loading?'Google hazır. Drive düğmesine tekrar dokun.':'Google yüklenemedi. İnterneti kontrol et veya Paylaş’ı kullan.'));
+  }
+  return run('drive',async()=>{
+   say('Yedeğin kaydedileceği Google hesabını seç.');
+   const token=await login(cid);
+   checkStop();await snapshot();checkStop();await destination(token);paint();
+   ready=null;
+   while(next<plan.total){
+    checkStop();index=next;
+    const file=await zipFile(plan,next,say);
+    checkStop();say('Drive’a yükleniyor · '+(next+1)+'/'+plan.total+' · Ekranı açık tut.');
+    await send(token,file);pending='';next++;
+   }
+   const count=plan.total,images=plan.images,at=plan.at;
+   finished=true;plan=null;index=next=0;
+   if(!window.lexoraRestoreStale?.()&&(!D.lastBackup||D.lastBackup<at)){D.lastBackup=at;save();draw2()}
+   say('Drive’da doğrulandı · '+count+'/'+count+' ZIP · '+images+' resim.');
+  });
+ }
+ return {drive,share,local,choose,paint,reset,preload,pause(){if(busy&&mode==='drive'){stop=true;say('Bu işlem bitince duraklatılacak.');paint()}}};
+})();
+function backupDownload(){return lxZip.local()}
+function backupShare(){return lxZip.share()}
+
 // Independent of rolling daily snapshots; keep the state immediately before a restore.
 const RESTORE_RECOVERY='restoreRecovery',RESTORE_RECOVERY_META='restoreRecoveryMeta';
 async function restoreRecoveryGet(key=RESTORE_RECOVERY){const db=await dataDb();return new Promise((ok,no)=>{const r=db.transaction('kv').objectStore('kv').get(key);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
@@ -87,7 +290,7 @@ function lxAddTidy(root){root=root||document.querySelector('.lx-add');if(!root)r
 function lxDataTile(id,icon,title){return `<button type="button" class="lx-data-tile" aria-expanded="false" aria-controls="${id}" onclick="lxDataOpen('${id}',this)"><span class="lx-crow-ico">${lxIcon(icon)}</span><b>${title}</b></button>`}
 function lxDataRow(icon,title,desc,action){return `<button type="button" class="lx-crow lx-data-row" onclick="${action}"><span class="lx-crow-ico">${lxIcon(icon)}</span><span class="lx-crow-tx"><b>${title}</b></span>${lxIcon('chevron','lx-crow-go')}</button>`}
 function lxDataHd(title,info){return `<div class="lx-data-hd"><b>${title}</b>${info?lxI(info):''}</div>`}
-function lxDataOpen(id,button){const panel=document.getElementById(id);if(!panel)return;const open=panel.hidden;panel.hidden=!open;button.setAttribute('aria-expanded',String(open));if(open)panel.scrollIntoView({block:'center'})}
+function lxDataOpen(id,button){const panel=document.getElementById(id);if(!panel)return;const open=panel.hidden;panel.hidden=!open;button.setAttribute('aria-expanded',String(open));if(open){if(id==='lx-data-zip'){lxZip.paint();lxZip.preload()}panel.scrollIntoView({block:'center'})}}
 function lxDataImport(src){go('add');if(typeof lxOpenAddSrc==='function')lxOpenAddSrc(src)}
 function lxDataBack(fallback='settings'){if(typeof lxRouteDepth==='number'&&lxRouteDepth>0&&history.state&&history.state.lexoraRoute)history.back();else go(fallback)}
 function backupScreen(){return`<div class="lx-bak lx-data lx-data2">
@@ -116,7 +319,21 @@ function backupScreen(){return`<div class="lx-bak lx-data lx-data2">
   </section>
   <section id="lx-data-zip" class="box lx-bak-card lx-data-panel" hidden aria-label="Tam yedek al">
     ${lxDataHd('Tam yedek (ZIP)','Kelimeler, seviyeler, Anki ilerlemesi, dersler, kart şablonları ve resimler tek veya parçalı ZIP dosyası olarak yedeklenir.')}
-    <div class="lx-pair"><button type="button" class="lx-btn lx-btn-primary" onclick="backupDownload()">${lxIcon('download')}<span>İndir</span></button><button type="button" class="lx-btn lx-btn-secondary" onclick="backupShare()">${lxIcon('cloud')}<span>Paylaş</span></button></div>
+    <div style="display:grid;gap:10px;min-width:0;overflow-wrap:anywhere" id="lz-box">
+      <button type="button" class="lx-btn lx-btn-primary" style="min-height:48px;width:100%" onclick="lxZip.drive()" id="lz-drive">${lxIcon('cloud')}<span>Drive’a yedekle</span></button>
+      <small>Drive’ımda yeni ve özel bir “Lexora Yedek” klasörü açılır. Yükleme bitene kadar sayfayı açık tut.</small>
+      <button type="button" class="lx-btn lx-btn-secondary" id="lz-pause" onclick="lxZip.pause()" hidden><span>Duraklat</span></button>
+      <div id="lz-info"></div>
+      <div id="lz-status" role="status" aria-live="polite"></div>
+      <a id="lz-link" class="lx-btn lx-btn-secondary" target="_blank" rel="noopener noreferrer" hidden>Drive klasörünü aç</a>
+      <select id="lz-part" aria-label="ZIP parçası" style="min-height:46px;width:100%" onchange="lxZip.choose(Number(this.value))" hidden></select>
+      <div class="lx-pair">
+        <button type="button" id="lz-download" class="lx-btn lx-btn-secondary" onclick="backupDownload()">${lxIcon('download')}<span>İndir</span></button>
+        <button type="button" id="lz-share" class="lx-btn lx-btn-secondary" onclick="backupShare()">${lxIcon('external')}<span>Paylaş</span></button>
+      </div>
+      <button type="button" id="lz-reset" class="lx-btn lx-btn-secondary" onclick="lxZip.reset()" hidden><span>Yeni yedek</span></button>
+    </div>
+    ${(setTimeout(()=>lxZip.paint(),0),'')}
   </section>
   <section id="lx-data-restore" class="box lx-bak-card lx-data-panel" hidden aria-label="Geri yükle">
     ${lxDataHd('Geri yükle','Tek veya çok parçalı .zip yedeği seç. Tüm parçalar doğrulanmadan mevcut veriler değiştirilmez; parçaları tek tek veya gruplar hâlinde seçebilirsin.')}
