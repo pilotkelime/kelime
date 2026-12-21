@@ -4327,3 +4327,6 @@ body.rdpagemode.vl-controls-collapsed .pgnav{margin:8px 0 calc(34px + env(safe-a
 /* resim kutusu resmin kendisi kadar olsun (contain'de köşe yuvarlaması görünmüyordu) */
 #v .qbox .pics,.sm .pics{justify-content:safe center}
 #v .qbox .pics img.pic,.sm .pics img.pic{flex:0 0 auto!important;width:auto!important;max-width:100%!important;object-fit:cover!important}
+
+/* v726: öbek çerçevesi — kelime çerçevesinden farklı renk (kehribar), tek parça */
+.lxph-box{position:fixed;z-index:65;pointer-events:none;border:2.5px solid #f59f00;border-radius:9px;box-shadow:0 0 0 2px color-mix(in srgb,#f59f00 22%,transparent)}

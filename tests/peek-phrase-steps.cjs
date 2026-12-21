@@ -1,3 +1,4 @@
+// v726: in the phrase step the whole phrase gets ONE frame (.lxph-box), words are not outlined one by one.
 // v719: a word inside a saved phrase: tap 1 = the word's own meaning (with a row leading to the phrase), tap 2 on the same word = the PHRASE meaning
 // (all phrase words framed), tap 3 = the phrase's dictionary card. Same in every reading surface (video: scroll/page/sentence; text: page/scroll/sentence) and language (en/de/ru).
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
@@ -12,13 +13,13 @@ const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));
  const first={de:'alles',en:'look',ru:'всё'},phrase={de:'Alles klar',en:'look forward to',ru:'Всё в порядке'},out={};
  const run=async(tag,l,boxSel)=>{try{lxPeekClose()}catch(_){}{const h=document.getElementById('sh');if(h)h.innerHTML=''}await W(150);const sp=[...document.querySelectorAll(boxSel+' .w')].find(e=>e.textContent.trim().toLowerCase()===first[l]);if(!sp){out[tag]='NO SPAN';return}
   sp.click();await W(350);let pk=document.getElementById('lxpk');const s1=pk?pk.querySelector('.lxpk-w').firstChild.textContent+'/'+(pk.querySelector('.lxpk-phr b')||{}).textContent+'/'+document.querySelectorAll('.w.lxpk-on').length:'none';
-  sp.click();await W(350);pk=document.getElementById('lxpk');const s2=pk?pk.querySelector('.lxpk-w').firstChild.textContent+'/'+!!pk.querySelector('.lxpk-phb')+'/'+pk.querySelector('.lxpk-mean b').textContent+'/'+document.querySelectorAll('.w.lxpk-on').length+'/'+pk.querySelectorAll('.lxpk-lv button').length:'none';
-  sp.click();await W(500);const hd=document.querySelector('#sh .lq .lqh, #sh .lq');const s3=(!document.getElementById('lxpk'))+'/'+(hd?hd.textContent.trim().slice(0,phrase[l].length).toLowerCase():'no card')+'/'+document.querySelectorAll('.w.lxpk-on').length;
+  sp.click();await W(350);pk=document.getElementById('lxpk');const s2=pk?pk.querySelector('.lxpk-w').firstChild.textContent+'/'+!!pk.querySelector('.lxpk-phb')+'/'+pk.querySelector('.lxpk-mean b').textContent+'/'+(document.querySelectorAll('.lxph-box').length===1&&document.querySelectorAll('.w.lxpk-on').length===0?'onebox':'boxes:'+document.querySelectorAll('.lxph-box').length+',outlines:'+document.querySelectorAll('.w.lxpk-on').length)+'/'+pk.querySelectorAll('.lxpk-lv button').length:'none';
+  sp.click();await W(500);const hd=document.querySelector('#sh .lq .lqh, #sh .lq');const s3=(!document.getElementById('lxpk'))+'/'+(hd?hd.textContent.trim().slice(0,phrase[l].length).toLowerCase():'no card')+'/'+(document.querySelectorAll('.w.lxpk-on').length+document.querySelectorAll('.lxph-box').length);
   out[tag]=s1+' | '+s2+' | '+s3;{const h=document.getElementById('sh');if(h)h.innerHTML=''}};
  for(const [i,l] of [[0,'de'],[2,'en'],[4,'ru']]){for(const m of ['scroll','page','sent']){D.vlMode=m;openL(i);await W(800);if(m==='sent'){vlSentShow(1);await W(300)}await run('v-'+l+'-'+m,l,m==='scroll'?'#vls':m==='page'?'#vpage':'#vsent')}
   for(const m of ['read','scroll','sent']){openL(i+1,true);await W(500);setMode(m);await W(600);if(m==='sent'){D.texts[i+1].si=1;sentMode(D.texts[i+1]);await W(300)}await run('t-'+l+'-'+m,l,'#txt')}}
  return out});
 console.log(JSON.stringify(r,null,1),errs);const words={de:3,en:4,ru:4},ph={de:'alles klar',en:'look forward to',ru:'всё в порядке'},n={de:2,en:3,ru:3};
 for(const [k,v] of Object.entries(r)){const l=k.split('-')[1],[s1,s2,s3]=v.split(' | ');assert(s1&&s2&&s3,k+': '+v);const a=s1.split('/'),b2=s2.split('/'),c=s3.split('/');
- assert(a[1]&&a[1].toLowerCase()===ph[l]&&a[2]==='1',k+' tap1 word + phrase row: '+s1);assert(b2[0].toLowerCase()===ph[l]&&b2[1]==='true'&&/yolunda|beklemek/.test(b2[2])&&+b2[3]===n[l]&&+b2[4]>=5,k+' tap2 phrase: '+s2);assert(c[0]==='true'&&c[1]===ph[l]&&c[2]==='0',k+' tap3 phrase card: '+s3)}
+ assert(a[1]&&a[1].toLowerCase()===ph[l]&&a[2]==='1',k+' tap1 word + phrase row: '+s1);assert(b2[0].toLowerCase()===ph[l]&&b2[1]==='true'&&/yolunda|beklemek/.test(b2[2])&&b2[3]==='onebox'&&+b2[4]>=5,k+' tap2 phrase: '+s2);assert(c[0]==='true'&&c[1]===ph[l]&&c[2]==='0',k+' tap3 phrase card: '+s3)}
 assert.strictEqual(Object.keys(r).length,18);assert(!errs.length,errs.join());console.log('OK');await b.close()})();
