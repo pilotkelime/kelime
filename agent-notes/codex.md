@@ -3,7 +3,11 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- No files claimed after Drive recovery release.
+- No files claimed after Drive conflict release.
+
+## Drive conflict batch · v740
+- Collect unresolved word conflicts across shards. Allow a confirmed device preference for this run only, including mid-run. Preserve individual choices and archive both records before replacing anything. Recheck remote shards, skip automatic retries while waiting for decisions.
+- Tested with 1,002 synthetic conflicts, stale choices, archive failure, Drive-only words and a later sync. Chromium 390×844 light and dark tested with simulated data. No physical phone or real Google account used.
 
 ## Drive ZIP recovery · v738
 - Reuse unexpired tab grants on resume. Keep the ZIP account hint only on the device when available. Explicit account switching lives under connection settings. Sync grants remain separate and network reconnect requires opt-in and an existing grant.
