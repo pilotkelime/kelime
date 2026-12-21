@@ -3889,3 +3889,6 @@ body.vlmode:not(.vl-controls-collapsed):not(.vl-ctl-exp) .vctl.vlctl .vlctl-left
 body.vlmode:not(.vl-controls-collapsed):not(.vl-ctl-exp) .vctl.vlctl :is(.vlctl-left,.vlctl-right)>button.vlctl-collapse{display:none!important}
 body.vlmode:not(.vl-controls-collapsed):not(.vl-ctl-exp) .vctl.vlctl .vl-skip svg.rd{width:34px;height:41px}
 body.vl-controls-collapsed #v .vpgnav{height:56px}
+
+/* v684: 'Buradan oynat' ile açılan cümle kısa süre vurgulanır */
+#txt .ss.lx-seenhit{background:rgba(245,200,66,.42)!important;border-radius:6px;box-shadow:0 0 0 3px rgba(245,200,66,.42)}
