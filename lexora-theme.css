@@ -4405,5 +4405,27 @@ body.rdpagemode.vl-controls-collapsed .pgnav{margin:8px 0 calc(34px + env(safe-a
 .dstudy-ic{display:inline-grid;place-items:center;width:22px;height:22px}.dstudy-ic svg{width:22px;height:22px;stroke:currentColor;fill:none}
 :root[data-theme=dark] .dstudy{color:var(--on-ac,#fff)!important}
 .azbar{transition:none}
-#dlist{padding-right:28px;box-sizing:border-box}
+#dlist{padding-right:4px;box-sizing:border-box}
 .azbar{bottom:calc(100px + env(safe-area-inset-bottom))!important}
+
+/* v736: Çalış sağda (harf şeridinin solunda); sayı rozeti dokunulabilir → sayı seçimi */
+.dstudy{left:auto!important;right:36px!important;transform:none!important}
+.dstudy small{cursor:pointer;position:relative;padding:0 8px 0 10px!important;gap:3px;display:inline-flex!important;align-items:center}
+.dstudy small::after{content:"";width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid currentColor;margin-left:4px;opacity:.85}
+#dsN{position:fixed;inset:0;z-index:80}.dsn-bg{position:absolute;inset:0}
+.dsn-pop{position:fixed;width:min(300px,calc(100vw - 24px));padding:14px;border-radius:18px;background:var(--card);color:var(--fg);border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:4px}
+.dsn-pop b{font-size:16px}.dsn-pop small{font-size:13px;opacity:.65;margin-bottom:8px}
+.dsn-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dsn-grid button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft,var(--card));color:var(--fg);font-size:15px;font-weight:800;padding:0 6px}
+.dsn-grid button i{font-style:normal;font-weight:600;font-size:12px;opacity:.7}
+.dsn-grid button.on{background:var(--ac);border-color:transparent;color:var(--on-ac,#fff)}.dsn-grid button.on i{opacity:.9}
+.dsn-grid button:last-child{grid-column:span 3}
+/* seçim: kalın çerçeve yok; resmin köşesinde yuvarlak tik (galeri gibi), satır hafif renkli */
+#dlist .drow.dsel-on{outline:0!important;background:color-mix(in srgb,var(--ac) 9%,transparent)!important}
+#dlist .drow{position:relative}
+body.dsel-mode #dlist .drow::before{content:"";position:absolute;left:var(--dsx,52px);top:var(--dsy,10px);width:26px;height:26px;border-radius:50%;box-sizing:border-box;border:2px solid #fff;background:rgba(20,30,40,.28);box-shadow:0 1px 4px rgba(0,0,0,.3);z-index:2;pointer-events:none}
+body.dsel-mode #dlist .drow.dsel-on::before{background:var(--ac) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/16px no-repeat;border-color:#fff}
+body.dsel-mode #dlist .drow.dsel-on :is(img.th,.dimg){opacity:.85}
+.dselacts button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.dselacts button svg{width:20px;height:20px;stroke:currentColor;fill:none}
+.dfdot{width:14px;height:14px;border-radius:4px;flex:none;display:inline-block}.dfdot.f1{background:#e5484d}.dfdot.f2{background:#f5b400}.dfdot.f3{background:#30a46c}
