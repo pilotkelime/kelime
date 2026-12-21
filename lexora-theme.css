@@ -4437,3 +4437,5 @@ body.dsel-mode #dlist .drow.dsel-on :is(img.th,.dimg){opacity:.85}
 #sh2 .reader-prefs .rp-font-part button.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,var(--bg));box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 25%,transparent)}
 #sh2 .reader-prefs .rp-font-same{display:block;margin:0 auto 6px;text-align:center}
 #sh2 .reader-prefs .rp-font-same[hidden]{display:none}
+/* v740: ders içinden açılan kelime kartında resim sözlükteki kartla AYNI: kırpılmaz, küçültülmez (eski: 24vh/34vh + cover alttan/üstten kesiyordu) */
+body.vlmode #sh .lq .pimg img.pic{object-fit:contain!important;max-height:none!important}
