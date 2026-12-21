@@ -4429,3 +4429,11 @@ body.dsel-mode #dlist .drow.dsel-on :is(img.th,.dimg){opacity:.85}
 .dselacts button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .dselacts button svg{width:20px;height:20px;stroke:currentColor;fill:none}
 .dfdot{width:14px;height:14px;border-radius:4px;flex:none;display:inline-block}.dfdot.f1{background:#e5484d}.dfdot.f2{background:#f5b400}.dfdot.f3{background:#30a46c}
+
+/* v739: Görünüm > YAZI TİPİ — hangi yazının tipi (ders metni / kelime altı / kelime listesi / hızlı bakış) */
+#sh2 .reader-prefs .rp-font-q{margin:2px 2px 8px;text-align:left}
+#sh2 .reader-prefs .rp-font-part{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--lx-control-gap,8px);margin:0 0 12px}
+#sh2 .reader-prefs .rp-font-part button{margin:0;min-height:44px;padding:6px 8px;border-radius:var(--lx-control-radius,12px);border:1px solid var(--line,#8883);background:var(--bg);color:var(--fg);font-weight:700;font-size:14px;line-height:1.2;text-align:center}
+#sh2 .reader-prefs .rp-font-part button.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,var(--bg));box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 25%,transparent)}
+#sh2 .reader-prefs .rp-font-same{display:block;margin:0 auto 6px;text-align:center}
+#sh2 .reader-prefs .rp-font-same[hidden]{display:none}

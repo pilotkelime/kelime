@@ -92,7 +92,10 @@ function css(p){
   // Preserve the native full-screen caption size when following the lesson.
   if(k==='caption'&&!a[k]){rule('body #v #vcc div',face(read(p,k)));continue}
   const o=read(p,k),s=(k==='word'?'body #sh ':'body #v ')+target;
-  if(!a[k]&&k!=='sentence'){
+  // A section that only picked its own font keeps every other inherited measure.
+  const fontOnly=a[k]&&Object.keys(a[k]).every(f=>f==='font');
+  if(fontOnly&&k==='list'){rule('body #v :is(#vsent,#p) .vswr :is(b,small)',face(o));continue}
+  if((!a[k]||fontOnly)&&k!=='sentence'){
    // Inherit the family and tint, leaving existing relative sizes and spacing intact.
    rule(s,face(o)+ink(o));continue;
   }
@@ -102,8 +105,32 @@ function css(p){
   if(k==='list')rule('body #v :is(#vsent,#p) .vswr small',type({...o,size:o.size*.78}));
   if(k==='word')rule('body #sh :is(.ankim .atr,.ankim .aen,.psent)',type({...o,size:o.size*.72}));
  }
+ // Quick word balloon (#lxpk): font only, sizes stay its own.
+ if(a.peek?.font&&Object.hasOwn(fonts,a.peek.font)){
+  rule('body #lxpk',face({font:a.peek.font}));
+  out+='body #lxpk *{font-family:inherit!important}\n';
+ }
  return out;
 }
+// Per-part font choice used by Ayarlar > Görünüm > YAZI TİPİ (main = p.font).
+window.lxPartFont={
+ parts:{main:'Ders metni',gloss:'Kelime altı',list:'Kelime listesi',peek:'Hızlı bakış'},
+ own(k,p=readerPrefs()){const f=k==='main'?p.font:p.appearance?.[k]?.font;return Object.hasOwn(fonts,f||'')?f:null},
+ get(k,p=readerPrefs()){return this.own(k,p)||this.own('main',p)||'system'},
+ css(k,p=readerPrefs()){return face({font:this.get(k,p)})},
+ set(k,f){
+  const p=readerPrefs();
+  if(f&&!Object.hasOwn(fonts,f))return;
+  if(k==='main'){if(f)p.font=f}
+  else{
+   const ap={...p.appearance},cur={...ap[k]};
+   if(f)cur.font=f;else delete cur.font;
+   if(Object.keys(cur).length)ap[k]=cur;else delete ap[k];
+   p.appearance=ap;
+  }
+  D.readerPrefs=p;save();applyReaderPrefs();
+ }
+};
 let last='',style;
 window.lxTypeApply=p=>{
  if(!p.appearance&&!style)return;
