@@ -4258,3 +4258,8 @@ body.rdpagemode.vl-controls-collapsed .pgnav{margin:8px 0 calc(34px + env(safe-a
 .lxpk.v2 button.lxpk-row.alt{width:100%;min-height:32px;padding:3px 6px 3px 0;border:0;border-radius:9px;background:none;color:inherit;text-align:left;box-shadow:none}
 .lxpk.v2 button.lxpk-row.alt[data-pin]:active,.lxpk.v2 .lxpk-mean[data-pin]:active{background:color-mix(in srgb,var(--ac,#0d7e80) 12%,transparent)}
 .lxpk.v2 .lxpk-ask{font-size:11.5px;font-weight:800;color:var(--ac,#0d7e80);margin:0 0 2px}
+
+/* v715: Çalış bölümü açıkken liste sıkışıp kaymıyordu → o durumda pencerenin tamamı kayar, Kapat altta sabit kalır */
+.msh.lesson-words-sheet:has(>.lesson-study-box:not([hidden])){overflow-y:auto;overscroll-behavior:contain}
+.msh.lesson-words-sheet:has(>.lesson-study-box:not([hidden])) .lesson-words-list{flex:0 0 auto;overflow:visible;max-height:none}
+.msh.lesson-words-sheet:has(>.lesson-study-box:not([hidden]))>.lesson-words-close{position:sticky;bottom:0;z-index:2;box-shadow:0 -10px 14px 6px var(--card)}
