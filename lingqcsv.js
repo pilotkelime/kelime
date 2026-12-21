@@ -21,9 +21,10 @@ function lqStatus(v){const s=String(v||'').trim().toLowerCase();if(!s)return{s:1
 function lqCols(h){const H=h.map(x=>String(x).trim().toLowerCase()),f=re=>H.findIndex(x=>re.test(x)),all=re=>H.map((x,i)=>re.test(x)&&!/language|locale|lang$/.test(x)?i:-1).filter(i=>i>=0);
  const c={term:f(/^(term|word|kelime|lingq|text)$/),ex:f(/phrase|fragment|example|sentence|cümle|context/),st:f(/status|level|seviye/),tags:all(/^tags?\d*$|^etiket/),mean:all(/hint|meaning|translation|anlam|definition/),trc:f(/^(türkçe|turkish|tr|meaning_tr|hint_tr)$/),enc:f(/^(ingilizce|i̇ngilizce|english|en|meaning_en|hint_en)$/)};
  return c.term>=0&&(c.mean.length||c.trc>=0||c.ex>=0)?c:null}
-async function lingqCsv(inp){const fl=inp.files[0];if(!fl)return;const l=$('#l')?$('#l').value:lang(),m=busyBox('🟡 '+fl.name,'Okunuyor…');
+async function lingqCsv(inp){const fl=inp.files[0];if(!fl)return;let l=$('#l')?$('#l').value:lang();const m=busyBox('🟡 '+fl.name,'Okunuyor…');
  const rows=csvRows(await fl.text());if(!rows.length){m.textContent='Dosya boş.';return}
  let c=lqCols(rows[0]),body=rows.slice(1);if(!c){body=rows;c={term:0,ex:-1,st:-1,tags:[],mean:[],trc:-1,enc:-1};const r=rows[0];for(let i=1;i<r.length;i++){const v=rows.slice(0,30).map(x=>x[i]||'');if(v.some(x=>/\s\S+\s\S+\s\S+/.test(x)&&x.length>25)&&c.ex<0)c.ex=i;else c.mean.push(i)}}
+ {const smp=body.slice(0,3000);l=lxTextLang(c.ex>=0?smp.map(r=>String(r[c.ex]||'')).join(' ').slice(0,12000):'',lxWordsLang(smp.map(r=>r[c.term]),l))}
  lemmaIdx=null;const hasPic=w=>w&&(w.note||w.img||w.of&&D.words[w.of]&&(D.words[w.of].note||D.words[w.of].img));
  let add=0,kept=0,linked=0,filled=0,skip=0,upg=0,i=0;
  for(const r of body){i++;if(i%2000===0){busyPct(i/body.length);m.textContent=`İşleniyor… ${i} / ${body.length}`;await new Promise(z=>setTimeout(z))}
@@ -36,4 +37,4 @@ async function lingqCsv(inp){const fl=inp.files[0];if(!fl)return;const l=$('#l')
   if(!/\s/.test(w)){const base=findLemma(l,w);if(base&&hasPic(D.words[base])&&base!==k&&goodLink(nw,D.words[base])){D.words[k]={...nw,of:base};linked++;continue}}
   D.words[k]=nw;if(st.s==1&&st.lv>1)setLevel(nw,st.lv);add++}
  lemmaIdx=null;save();
-try{linkForms()}catch(e){} m.innerHTML=`✅ ${add} yeni kelime eklendi.<br>🖼 ${kept} kelime zaten depodaydı (resimli kartlara dokunulmadı).<br>🔗 ${linked} çekimli biçim resimli köküne bağlandı.${filled?`<br>✏️ ${filled} kelimenin boş alanları dolduruldu.`:''}${upg?`<br>⬆️ ${upg} kelimenin seviyesi LingQ'daki yüksek seviyeye çıkarıldı.`:''}${skip?`<br>⏭ ${skip} satır atlandı.`:''}<br><small>Sütunlar: kelime=${c.term+1}, anlam=${c.trc>=0?'Türkçe '+(c.trc+1)+' · İngilizce '+(c.enc+1):c.mean.map(x=>x+1).join('+')||'-'}, cümle=${c.ex>=0?c.ex+1:'-'}, seviye=${c.st>=0?c.st+1:'-'}</small>`;inp.value='';busyDone('✅ Yükleme başarılı',m.innerHTML)}
+lxLandLang(l);try{linkForms()}catch(e){} m.innerHTML=`${FLAG[l]||''} <b>${LNAME[l]||l} sözlüğüne</b> yüklendi.<br>✅ ${add} yeni kelime eklendi.<br>🖼 ${kept} kelime zaten depodaydı (resimli kartlara dokunulmadı).<br>🔗 ${linked} çekimli biçim resimli köküne bağlandı.${filled?`<br>✏️ ${filled} kelimenin boş alanları dolduruldu.`:''}${upg?`<br>⬆️ ${upg} kelimenin seviyesi LingQ'daki yüksek seviyeye çıkarıldı.`:''}${skip?`<br>⏭ ${skip} satır atlandı.`:''}<br><small>Sütunlar: kelime=${c.term+1}, anlam=${c.trc>=0?'Türkçe '+(c.trc+1)+' · İngilizce '+(c.enc+1):c.mean.map(x=>x+1).join('+')||'-'}, cümle=${c.ex>=0?c.ex+1:'-'}, seviye=${c.st>=0?c.st+1:'-'}</small>`;inp.value='';busyDone('✅ Yükleme başarılı',m.innerHTML)}

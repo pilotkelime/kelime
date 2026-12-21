@@ -162,8 +162,8 @@ function webSave(){const p=webPending;if(!p)return;
  if(wc(txt)<20){toast('Metin çok kısa; en az birkaç cümle olmalı.');return}
  const c=webCourseFor(l),first=D.texts.length,added=[];
  (p.au?[{n:name,t:txt}]:splitLong(name,txt)).forEach(x=>{const t={id:uid('t'),l,c,n:x.n,t:x.t,src:'web',wu:p.url,coverUrl:p.img||''};if(p.au){t.au=p.au;if(window.lxEstCues)lxEstCues(t)}D.texts.push(t);added.push(t)});
- webPending=null;save();queueLessonCovers(added);queueLessonTranslations(added);added.forEach(t=>{if(t.au&&window.lxAuImportQ)lxAuImportQ(t)});
- toast(added.length>1?added.length+' ders eklendi':'Ders eklendi');openL(first)}
+ webPending=null;const moved=lxLandLang(l);save();queueLessonCovers(added);queueLessonTranslations(added);added.forEach(t=>{if(t.au&&window.lxAuImportQ)lxAuImportQ(t)});
+ if(!moved)toast(added.length>1?added.length+' ders eklendi':'Ders eklendi');openL(first)}
 
 // Dosya bırakma alanı (.lx-drop): sürüklenen ilk dosya, kartın dosya girişine verilip normal içe aktarma çalıştırılır.
 document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.closest('.lx-drop');if(d){e.preventDefault();d.classList.add('over')}});

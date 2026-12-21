@@ -3,6 +3,27 @@
 const LESSON_WORDS=1500;
 const wc=s=>(s.match(/[\p{L}]+/gu)||[]).length;
 function tidy(s){return s.replace(/\r/g,'').replace(/[ \t ]+/g,' ').replace(/(\p{L})-\n(\p{Ll})/gu,'$1$2').replace(/^\s*\d{1,4}\s*$/gm,'').replace(/\n{3,}/g,'\n\n').trim()}
+// v683: içerik hangi dildeyse o dilin bölümüne gider; seçili dil yalnızca karar verilemeyince kullanılır.
+const LX_LANGS=['en','de','ru'];
+function lxPickedLang(){const e=document.querySelector('#l');return (e&&LX_LANGS.includes(e.value)&&e.value)||lang()}
+// Akan metin (ders, altyazı, örnek cümle): Kiril oranı + sık kelimeler.
+function lxTextLang(text,fallback){const s=String(text||'');if((s.match(/[\p{L}']+/gu)||[]).length<6)return fallback;
+ const d=typeof webLang==='function'?webLang(s,''):'';return LX_LANGS.includes(d)?d:fallback}
+// Kelime listesi: sözlükte/sıklık listesinde yalnız bir dilde bulunan kelimeler, Almanca artikel ve harfler.
+function lxWordsLang(words,fallback){const ws=(words||[]).map(w=>String(w||'').replace(/<[^>]*>/g,' ').trim()).filter(Boolean).slice(0,3000);if(!ws.length)return fallback;
+ if(ws.filter(w=>/[Ѐ-ӿ]/.test(w)).length>ws.length*0.5)return'ru';
+ const has=(l,w)=>!!(D.words&&D.words[wkey(l,w)])||(typeof fqRank==='function'&&fqRank(l,{w})>0),sc={en:0,de:0};
+ for(const w0 of ws){const art=/^(der|die|das)\s+\S/i.test(w0),w=w0.replace(/^(der|die|das|to)\s+/i,'');
+  if(art||/[äöüß]/i.test(w))sc.de+=2;
+  const e=has('en',w),d=has('de',w);if(e&&!d)sc.en++;else if(d&&!e)sc.de++}
+ const best=sc.de>sc.en?'de':'en',hi=sc[best],lo=sc[best==='de'?'en':'de'];
+ return hi>=2&&hi>=lo*2&&hi>=ws.length*0.15?best:fallback}
+// Seçili dilin kurs seçimi yalnız o dil için geçerlidir; başka dile giden ders o dilin "Derslerim" kursuna girer.
+function lxCourseFor(l){if(lxPickedLang()===l)return pickCourse(l);
+ let c=D.courses.find(c=>c.l===l&&c.n==='Derslerim');if(!c){c={id:uid('c'),l,n:'Derslerim',at:Date.now()};D.courses.push(c)}return c.id}
+// İçerik başka dile gittiyse uygulama da o dile geçer ki eklenen şey görünsün.
+function lxLandLang(l){if(!LX_LANGS.includes(l)||D.lang===l)return false;D.lang=l;try{if(typeof ast!=='undefined')ast.deck=''}catch(e){}
+ try{toast((typeof FLAG!=='undefined'&&FLAG[l]?FLAG[l]+' ':'')+((typeof LNAME!=='undefined'&&LNAME[l])||l.toUpperCase())+' içerik: '+((typeof LNAME!=='undefined'&&LNAME[l])||l.toUpperCase())+' bölümüne eklendi')}catch(e){}return true}
 function splitLong(title,text){const paras=text.split(/\n\s*\n/),out=[];let cur='',n=0;
  for(const p of paras){const k=wc(p);if(n+k>LESSON_WORDS&&n>LESSON_WORDS*0.3){out.push(cur.trim());cur='';n=0}cur+=p+'\n\n';n+=k}
  if(cur.trim())out.push(cur.trim());return out.length<2?[{n:title,t:out[0]||text}]:out.map((t,i)=>({n:title+' · Bölüm '+(i+1),t}))}
@@ -60,11 +81,11 @@ async function importFile(el){if(el.files&&el.files.length>1)return importMany([
   m.innerHTML=`<div class="box"><b>${esc(r.title)}</b><br>${r.lessons.length} ders · ${words.toLocaleString('tr')} kelime<ol class="ilist">${r.lessons.slice(0,8).map(x=>`<li>${esc(x.n)} <small>(${wc(x.t)} kelime)</small></li>`).join('')}${r.lessons.length>8?'<li>…</li>':''}</ol>
   <label>Kurs adı<input id="ict" value="${esc(r.title)}"></label><small>Aynı adlı kurs varsa dersler onun sonuna eklenir.</small><div class="row"><button class="known" onclick="importGo()">İçe aktar</button></div></div>`}
  catch(e){m.textContent='Okunamadı: '+e.message}el.value=''}
-async function importGo(){const r=pendingImport,l=$('#l').value;if(!r)return;const name=$('#ict').value.trim()||r.title;
+async function importGo(){const r=pendingImport;if(!r)return;const l=lxTextLang(r.lessons.slice(0,6).map(x=>String(x.t||'').slice(0,3000)).join('\n'),lxPickedLang());const name=$('#ict').value.trim()||r.title;
  let c=D.courses.find(c=>c.l===l&&c.n===name);if(!c){c={id:uid('c'),l,n:name,at:Date.now()};D.courses.push(c)}
  let cover='';if(r.cover){try{await putImgs([[r.cover.name,r.cover.blob]]);cover=r.cover.name}catch(e){}}
  const added=[];r.lessons.forEach((x,i)=>{const lesson={id:uid('t'),l,c:c.id,n:x.n,t:x.t,cover:i===0?cover:'',src:'file'};D.texts.push(lesson);added.push(lesson)});
- if(cover)c.cover=cover;pendingImport=null;save();queueLessonCovers(added);queueLessonTranslations(added);toast(r.lessons.length+' ders eklendi');openC(c.id)}
+ if(cover)c.cover=cover;pendingImport=null;const moved=lxLandLang(l);save();queueLessonCovers(added);queueLessonTranslations(added);if(!moved)toast(r.lessons.length+' ders eklendi');openC(c.id)}
 // Android paylaş menüsünden gelen metin (paylaşım hedefi)
 function sharedIn(){const p=new URLSearchParams(location.search);if(!p.has('text')&&!p.has('url'))return;const t=[p.get('text'),p.get('url')].filter(Boolean).join('\n');history.replaceState(null,'',location.pathname);
  const ym=t.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})[^\s]*/);if(ym){const i=D.texts.findIndex(x=>ytId(x)===ym[1]);if(i>=0){const tm=(ym[0].match(/[?&#]t=([\dhms]+)/)||[])[1];let sec=0;if(tm){if(/^\d+s?$/.test(tm))sec=parseInt(tm);else{const g=k=>+((tm.match(new RegExp('(\\d+)'+k))||[])[1]||0);sec=g('h')*3600+g('m')*60+g('s')}}
@@ -140,8 +161,11 @@ async function youtubeTranscriptCaptions(id,l,auto=ytAutoTranscript(),progress=(
     // Servis başka dili döndürdü: istenen dil listede varsa tam koduyla (en-US, en-GB…) bir kez daha iste
     const av=(data.availableLangs||[]).map(String),hit=av.find(x=>x.toLowerCase().startsWith(l));
     if(hit&&!retried){retried=true;url='https://api.supadata.ai/v1/transcript?url='+encodeURIComponent('https://www.youtube.com/watch?v='+id)+'&lang='+encodeURIComponent(hit)+'&mode=native&text=false';continue}
+    const got=String(data.lang).toLowerCase().slice(0,2);
+    // v683: videoda istenen dil yok ama öğrenilen başka bir dilde altyazı var: o dilin dersi olarak alınır
+    if(!hit&&['en','de','ru'].includes(got))return {title:'',cues:youtubeNativeCues(data),src:'youtube-captions',lang:got};
     const LN={en:'İngilizce',de:'Almanca',ru:'Rusça'};
-    throw new Error('Ders dili '+(LN[l]||l)+' seçili ama bu videoda '+(LN[l]||l)+' altyazı '+(hit?'alınamadı':'yok')+'. Videodaki diller: '+(av.length?av:[data.lang]).join(', ')+'. Video başka dildeyse önce üstten o dili seç.');
+    throw new Error('Ders dili '+(LN[l]||l)+' seçili ama bu videoda '+(LN[l]||l)+' altyazı '+(hit?'alınamadı':'yok')+'. Videodaki diller: '+(av.length?av:[data.lang]).join(', ')+'. ');
    }
    return {title:'',cues:youtubeNativeCues(data),src:'youtube-captions'};
   }
@@ -151,7 +175,7 @@ async function youtubeTranscriptCaptions(id,l,auto=ytAutoTranscript(),progress=(
   throw e;
  }finally{clearTimeout(timer)}
 }
-async function youtubeTranscriptGemini(id,l){const c=aiCfg();if(!c.key)throw new Error('Otomatik döküm için Ayarlar → Gemini bölümüne API anahtarı ekle.');const model=c.txt||'gemini-flash-latest',url='https://www.youtube.com/watch?v='+id,language=l==='ru'?'Russian':l==='de'?'German':'English';const prompt=`Listen to the public YouTube video and transcribe its spoken ${language} verbatim in the original language. Return EVERY spoken sentence in order with start and end times in seconds. Never invent content or timestamps. Do not translate. Return JSON only: {"title":"short descriptive title","cues":[{"a":0.0,"z":2.5,"t":"spoken words"}]}. If the audio cannot be accessed or there is no ${language} speech, return {"cues":[]}.`;const j=await gemFetch(`models/${model}:generateContent`,{contents:[{role:'user',parts:[{fileData:{fileUri:url}},{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0,maxOutputTokens:16384}});const raw=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');let data;try{data=JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g,''))}catch(_){throw new Error('Otomatik döküm tamamlanamadı veya yanıt eksik geldi. Kısa video ya da SRT/VTT dosyası dene.')}return{title:String(data.title||'').slice(0,120),cues:youtubeTranscriptCues(data.cues)}}
+async function youtubeTranscriptGemini(id,l){const c=aiCfg();if(!c.key)throw new Error('Otomatik döküm için Ayarlar → Gemini bölümüne API anahtarı ekle.');const model=c.txt||'gemini-flash-latest',url='https://www.youtube.com/watch?v='+id,language=l==='ru'?'Russian':l==='de'?'German':'English';const prompt=`Listen to the public YouTube video and transcribe its speech verbatim in the original spoken language (expected ${language}; if the speech is English, German or Russian instead, transcribe that language). Return EVERY spoken sentence in order with start and end times in seconds. Never invent content or timestamps. Do not translate. Return JSON only: {"title":"short descriptive title","cues":[{"a":0.0,"z":2.5,"t":"spoken words"}]}. If the audio cannot be accessed or there is no English, German or Russian speech, return {"cues":[]}.`;const j=await gemFetch(`models/${model}:generateContent`,{contents:[{role:'user',parts:[{fileData:{fileUri:url}},{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0,maxOutputTokens:16384}});const raw=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');let data;try{data=JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g,''))}catch(_){throw new Error('Otomatik döküm tamamlanamadı veya yanıt eksik geldi. Kısa video ya da SRT/VTT dosyası dene.')}return{title:String(data.title||'').slice(0,120),cues:youtubeTranscriptCues(data.cues)}}
 function ytHasCaptions(lesson){
  return Array.isArray(lesson?.cues)&&lesson.cues.some(q=>q&&String(q.t||'').trim()&&Number.isFinite(+q.a)&&+q.a>=0);
 }
@@ -190,8 +214,8 @@ async function importYoutubeLesson(videoOnly=false,trigger=null){
  if(!status||!button)return;
  if(!id){status.textContent='Geçerli bir YouTube bağlantısı yapıştır.';return}
  if(button.disabled)return;
- const l=document.querySelector('#l')?.value||lang(),name=form.querySelector('#lessonYtName')?.value.trim();
- const found=ytLessonMatch(id,l);
+ let l=document.querySelector('#l')?.value||lang();const name=form.querySelector('#lessonYtName')?.value.trim();
+ let found=LX_LANGS.map(x=>ytLessonMatch(id,x)).find(t=>t&&ytHasCaptions(t)&&!t.ytPending)||ytLessonMatch(id,l)||LX_LANGS.map(x=>ytLessonMatch(id,x)).find(Boolean);if(found)l=found.l;
  const pending=found&&(found.ytPending||!ytHasCaptions(found));
  if(found&&(!pending||videoOnly)){status.textContent='Bu video zaten derste kayıtlı; mevcut ders açıldı.';openTarget(found);return}
  // A pasted key must work when the user presses the lesson button directly.
@@ -217,6 +241,9 @@ async function importYoutubeLesson(videoOnly=false,trigger=null){
   }
   if(!result)throw new Error('Supadata: '+(captionError||'Altyazı servisi yanıt vermedi.'));
   if(!active()){status.textContent='Bağlantı değişti. Yeni video için Dersi ekle’ye dokun.';return}
+  // v683: dersin dili altyazının dilidir (seçili dil değil)
+  {const dl=result.cues.length?lxTextLang(result.cues.slice(0,400).map(c=>c.t).join(' '),result.lang||l):l;
+   if(dl!==l){const other=ytLessonMatch(id,dl);if(other&&ytHasCaptions(other)&&!other.ytPending){lxLandLang(dl);openTarget(other);return}if(found&&found.l===l){found.l=dl;if(found.c&&courseOf(found.c)&&courseOf(found.c).l!==dl)found.c=lxCourseFor(dl)}l=dl}}
   const x={id:uid('t'),l,n:name||result.title||'YouTube dersi · '+id,t:result.cues.map(c=>c.t).join('\n'),yt:'https://www.youtube.com/watch?v='+id,cues:result.cues,src:result.src};
   if(videoOnly)x.ytPending=true;
   const current=ytLessonMatch(id,l);
@@ -227,9 +254,10 @@ async function importYoutubeLesson(videoOnly=false,trigger=null){
    Object.assign(saved,{t:x.t,cues:x.cues,src:x.src,mt:Date.now()});
    delete saved.ytPending;
   }else{
-   x.c=pickCourse(l);
+   x.c=lxCourseFor(l);
    D.texts.push(x);
   }
+  lxLandLang(l);
   save();
   if(!videoOnly)queueLessonTranslations([saved]);
   openTarget(saved)
