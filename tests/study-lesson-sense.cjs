@@ -1,0 +1,17 @@
+// v723: studying FROM A LESSON asks the meaning the word has in that lesson (not just the first one); the general deck still uses the first meaning.
+// Video lesson (cues) and text lesson (sentences), German and English.
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await(await b.newContext({serviceWorkers:'block',viewport:{width:412,height:860},deviceScaleFactor:2})).newPage();const errs=[];p.on('pageerror',e=>{if(!/serviceWorker/.test(String(e)))errs.push(String(e))});
+await p.route('**/www.youtube.com/**',r=>r.abort());await p.route('**/api.mymemory.translated.net/**',r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&typeof D!=='undefined');
+const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));D.vmini=true;D.courses=[{id:'c1',l:'de',n:'K'}];D.so={ans:'def',lang:'tr',img:true,pic:false,star:false,learnType:'mc',langs:{tr:true,en:true,syn:false}};
+ D.words['de:weg']={w:'Weg',l:'de',s:1,lv:1,tr:'yol / kayıp, gitmiş',en:'way, path · der Pfad / away, gone',imgs:['i-yol','i-kayip'],img:'i-yol'};D.words['de:brot']={w:'Brot',l:'de',s:1,lv:1,tr:'ekmek',en:'bread'};D.words['de:kosten']={w:'kosten',l:'de',s:1,lv:1,tr:'tutmak',en:'to cost'};D.words['de:halb']={w:'halb',l:'de',s:1,lv:1,tr:'yarım',en:'half'};
+ D.words['en:well']={w:'well',l:'en',s:1,lv:1,tr:'kuyu / iyi, güzel',en:'a deep hole / in a good way'};D.words['en:sings']={w:'sings',l:'en',s:1,lv:1,tr:'şarkı söyler',en:'sings'};
+ D.texts=[{id:'v',l:'de',c:'c1',n:'V',t:'x',cues:[{a:0,b:4,t:'Das Brot ist weg.',tr:'Ekmek kayıp, gitmiş.'},{a:4,b:8,t:'Was kosten sie? Halb so viel.',tr:'Ne kadar tutuyor? Yarım.'}],yt:'https://www.youtube.com/watch?v=aaaaaaaaaaa'},
+          {id:'t',l:'en',c:'c1',n:'T',t:'It is here. She sings well. That is all.',trs:{0:'Burada.',1:'Güzel şarkı söylüyor.',2:'Hepsi bu.'}}];save();const out={};
+ out.deck=defOf(D.words['de:weg']);
+ D.lang='de';openL(0);await W(800);startLessonWordStudy('learn',lessonWordRows(D.texts[0]).map(r=>r.key));await W(700);out.inStudy=tab+'/'+mode;out.vWeg=defOf(D.words['de:weg']);out.vPic=picsFor(D.words['de:weg']);out.vSingle=defOf(D.words['de:brot']);
+ soLangs().syn=true;out.vSyn=defOf(D.words['de:weg']);soLangs().syn=false;returnFromWordStudy();await W(700);
+ D.lang='en';openL(1,true);await W(700);startLessonWordStudy('learn',lessonWordRows(D.texts[1]).map(r=>r.key));await W(700);out.tWell=defOf(D.words['en:well']);returnFromWordStudy();await W(500);out.after=defOf(D.words['en:well']);return out});
+console.log(JSON.stringify(r),errs);
+assert.strictEqual(r.deck,'yol · way, path','general deck: first meaning');assert.strictEqual(r.inStudy,'study/learn');assert.strictEqual(r.vWeg,'kayıp, gitmiş · away, gone','lesson study: the meaning used in the lesson');assert(/i-kayip/.test(r.vPic)&&!/i-yol/.test(r.vPic),'picture of that sense');assert.strictEqual(r.vSingle,'ekmek · bread');assert.strictEqual(r.vSyn,'kayıp, gitmiş · away, gone','no synonym for this sense');
+assert.strictEqual(r.tWell,'iyi, güzel · in a good way','text lesson sentence');assert.strictEqual(r.after,'kuyu · a deep hole','outside lesson study: first meaning again');assert(!errs.length,errs.join());console.log('OK');await b.close()})();

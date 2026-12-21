@@ -7,19 +7,28 @@ const starBtn=k=>k?`<button class="star" title="Yıldızla" onclick="starTog('${
 function studyOpenCard(k){try{const w=D.words[k];if(!w)return;const pk=w.of&&D.words[w.of]?w.of:k,pw=D.words[pk],l=pk.split(':')[0];card(pw.w||pk.slice(l.length+1),pw.ex||pw.w||'',l)}catch(_){}}
 const dictBtn=k=>k&&D.words[k]?`<button type="button" class="qdict" title="Sözlükte aç" aria-label="Kelimeyi sözlükte aç ve düzelt" onclick="event.stopPropagation();studyOpenCard('${esc(k)}')">${typeof lxIcon==='function'?lxIcon('dictionary','solo'):'📖'}</button>`:'';
 const cleanM=s=>String(s||'').split('\n')[0].split(' / ')[0].replace(/^\s*\d+[.)]\s*/,'').trim();
+// v723: DERSTEN çalışırken ("Bu dersteki kelimelerin" > Çalış) çok anlamlı kelimede o DERSTE geçen anlam sorulur (ilk anlam değil).
+// Kelimenin derste geçtiği cümleler sırayla denenir; "cümledeki anlam" çözücüsü (lxCtx) emin olduğu ilk cümlenin anlamını verir. Emin olunamazsa ilk anlam.
+const LXSS=new WeakMap();
+function studySenseIx(w){try{const s=typeof lessonWordStudy!=='undefined'?lessonWordStudy:null;if(!s||s.dict||!s.lesson||tab!=='study'||!w||w.of||w.sn||typeof lxCtx!=='function')return 0;const SL=senseList(w.tr||'');if(SL.length<2)return 0;const x=s.lesson,dv=typeof DV==='undefined'?0:DV;let m=LXSS.get(x);if(!m||m.dv!==dv){m={dv,rows:null,ix:new Map()};LXSS.set(x,m)}if(m.ix.has(w))return m.ix.get(w);
+ if(!m.rows){m.rows=new Map();for(const r of lessonWordRows(x))if(r&&r.w&&!m.rows.has(r.w))m.rows.set(r.w,r);m.sents=(x.cues&&x.cues.length)?x.cues.map((q,i)=>[String(q.t||'').trim(),()=>lessonTranslation(x,i,'cues','tr')||'']):sentsOf(x).map(([a,b],i)=>[x.t.slice(a,b).trim(),()=>lessonTranslation(x,i,'sentences','tr')||''])}
+ const r=m.rows.get(w);let ix=0;if(r&&r.t){const re=new RegExp('(^|[^\\p{L}])'+String(r.t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}])','iu');for(const [st,trOf] of m.sents){if(!st||!re.test(st))continue;const c=lxCtx(x.l,r.t,w,st,trOf());if(c.sure&&c.i!=null){ix=c.i;break}}}
+ m.ix.set(w,ix);return ix}catch(_){return 0}}
+function studyField(w,f){const i=studySenseIx(w);if(!i)return w[f];const L=senseList(w[f]||''),T=senseList(w.tr||'');return f==='tr'?(L[i]||L[0]||''):(L.length===T.length?(L[i]||''):(L[0]||''))}
 // v720: anlamda gösterilecek diller işaret kutularıyla seçilir (so().langs = {tr,en,syn}); sıra HER ZAMAN Türkçe → İngilizce → dersin dilinde eş anlamlı.
 // Eş anlamlı: İngilizce alanında ' · ' (ya da • |) sonrasındaki kısım; yalnız İngilizce OLMAYAN kelimelerde ayrılır. Eski so().lang ('tr'|'en'|'both') bir kez çevrilir.
 function soLangs(){const o=so();if(!o.langs||typeof o.langs!=='object')o.langs={tr:o.lang!=='en',en:o.lang==='en'||o.lang==='both',syn:false};if(!o.langs.tr&&!o.langs.en&&!o.langs.syn)o.langs.tr=true;o.lang=o.langs.tr&&o.langs.en?'both':o.langs.en&&!o.langs.tr?'en':'tr';return o.langs}
-function lxEnParts(w){const raw=cleanM(String(w&&w.en||'').replace(/<br\s*\/?>/gi,' · ').replace(/<[^>]*>/g,'')),l=(w&&w.l)||(typeof lang==='function'?lang():'en');if(l==='en')return[raw,''];const a=raw.split(/\s*[·•∙‧・|]\s*/).map(x=>x.trim()).filter(Boolean);if(a.length>1)return[a[0],a.slice(1).join(', ')];if(l==='de'){const ps=raw.split(/\s*[,;]\s*/).filter(Boolean),de=ps.filter(x=>/^(der|die|das)\s+\p{Lu}/u.test(x));if(de.length&&de.length<ps.length)return[ps.filter(x=>!de.includes(x)).join(', '),de.join(', ')]}return[raw,'']}
-function defOf(w){const L=soLangs(),tr=cleanM(w.tr),[en,syn]=lxEnParts(w),out=[L.tr&&tr,L.en&&en,L.syn&&syn].filter(Boolean);return out.length?out.join(' · '):(tr||en||syn)}
+function lxEnParts(w){const raw=cleanM(String(w&&studyField(w,'en')||'').replace(/<br\s*\/?>/gi,' · ').replace(/<[^>]*>/g,'')),l=(w&&w.l)||(typeof lang==='function'?lang():'en');if(l==='en')return[raw,''];const a=raw.split(/\s*[·•∙‧・|]\s*/).map(x=>x.trim()).filter(Boolean);if(a.length>1)return[a[0],a.slice(1).join(', ')];if(l==='de'){const ps=raw.split(/\s*[,;]\s*/).filter(Boolean),de=ps.filter(x=>/^(der|die|das)\s+\p{Lu}/u.test(x));if(de.length&&de.length<ps.length)return[ps.filter(x=>!de.includes(x)).join(', '),de.join(', ')]}return[raw,'']}
+function defOf(w){const L=soLangs(),tr=cleanM(studyField(w,'tr')),[en,syn]=lxEnParts(w),out=[L.tr&&tr,L.en&&en,L.syn&&syn].filter(Boolean);return out.length?out.join(' · '):(tr||en||syn)}
 function setSoLang(el){const L=soLangs(),k=el.dataset.l;L[k]=el.checked;if(!L.tr&&!L.en&&!L.syn){L[k]=true;el.checked=true;toast('En az bir dil açık olmalı.');return}soLangs();soChanged('lang')}
-function picsOf(w){return so().img?pics(w):''}
+function picsFor(w){const i=studySenseIx(w);return i&&w.imgs&&w.imgs[i]?pics({...w,img:w.imgs[i],imgs:[w.imgs[i]]}):pics(w)}
+function picsOf(w){return so().img?picsFor(w):''}
 const hasPic=w=>!!(w.img||(w.imgs&&w.imgs.length));
 // Cevabın neye göre verileceği: 'def' = kelimeyi gör, anlamı bul; 'term' = anlamı/resmi gör, kelimeyi bul
 function sideFor(kind){const a=so().ans;return a==='mix'?(kind==='mc'?'def':'term'):a}
 function promptHtml(w,side,label){const o=so();
  if(side==='def')return`${picsOf(w)}${label?`<small>${label}</small>`:''}<h2>${(typeof lxHW==='function'?lxHW:w=>esc(w&&w.w||''))(w)}</h2>`;
- if(o.pic&&hasPic(w))return`<small>Resimdeki kelime ne?</small>${pics(w)}`;
+ if(o.pic&&hasPic(w))return`<small>Resimdeki kelime ne?</small>${picsFor(w)}`;
  return`${picsOf(w)}${label?`<small>${label}</small>`:''}<h2>${esc(defOf(w))}</h2>`}
 const answerText=(w,side)=>side==='def'?defOf(w):w.w;
 function checkTyped(typed,w,side){const a=nrm(typed);if(!a)return'no';const cands=side==='def'?[...String(w.tr||'').split(/[,;\/\n]/),...String(w.en||'').split(/[,;\/\n]/)].map(s=>nrm(s.replace(/^\s*\d+[.)]\s*/,''))).filter(Boolean):[nrm(w.w)];
