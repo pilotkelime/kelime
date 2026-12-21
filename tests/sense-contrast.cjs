@@ -9,5 +9,5 @@ for(const th of['ocean','night']){const r=await p.evaluate(async(th)=>{D.lang='e
  if(r<150)bad.push(th+' dark text '+r)}
 const q=await p.evaluate(async()=>{D.readerPrefs={theme:'app'};D.texts=[{id:'y',l:'en',n:'T',t:'Hello there.',yt:'abcdefghijk',cues:[{t:'Hello there.',a:0,e:3}]}];cur=0;tab='vlesson';D.vlMode='sent';draw();await new Promise(r=>setTimeout(r,600));
  const pl=document.querySelector('.vlplayer').getBoundingClientRect(),s=document.querySelector('.vside').getBoundingClientRect();return{top:(s.top-pl.top)/pl.height,bot:(s.bottom-pl.top)/pl.height,left:s.left-pl.left}});
-if(q.bot>0.6||q.top<0.2||q.left>20)bad.push('vside '+JSON.stringify(q));
+/* v689: video üstündeki yan düğmeler yalnız tam ekranda görünür (alttaki çubukta aynıları var) */if(!(q.top===q.bot&&q.left<=0)&&(q.bot>0.6||q.top<0.2||q.left>20))bad.push('vside '+JSON.stringify(q));
 console.log(bad.length?'FAIL '+bad.join(','):'PASS');await b.close();process.exit(bad.length?1:0)})();

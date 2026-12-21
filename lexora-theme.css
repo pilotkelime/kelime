@@ -3959,3 +3959,9 @@ body.dsel-mode .dstudy{display:none!important}
 .lgrid.lx-contlist .lrow2{align-items:center!important}
 .lgrid.lx-contlist .lrow2 .lth{flex:0 0 92px!important;width:92px!important;height:92px!important;min-height:0!important;align-self:center!important;border-radius:12px}
 .lgrid.lx-contlist .lrow2 .li>b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16.5px;line-height:1.28}
+
+/* v689: video/ses dersi ekranı en çok metne yer versin — video üstündeki sol düğmeler (alttaki çubuğun aynısı) yalnız tam ekranda; çeviri kutusuz, metinle aynı hizada */
+#v .vlhead .vlplayer:not(:fullscreen):not(:-webkit-full-screen) .vside{display:none!important}
+#vpage .vps-tr:not([hidden]),#vls .vs .str,#vsent .str,#txt .rdtr{border:0!important;border-left:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:2px 0 10px!important;color:var(--muted)!important;font-style:normal!important;font-size:.8em!important;line-height:1.4!important}
+#vls .vs{padding-left:0!important;padding-right:0!important}
+#v .vl-sentence-head{margin-top:4px!important;margin-bottom:4px!important}
