@@ -663,7 +663,8 @@ function lxDecorRefreshAll(box){if(!box||!box._lxDec)return;box.querySelectorAll
 // sayfa parmakla sağa/sola çevrilir. Çalan kelime sonraki sayfaya geçince sayfa kendiliğinden döner. Sayfa sayısı ekrana/yazı boyutuna göre değişir.
 const VPG_GAP=28;let vlPg=-1,vlPgAnchor=0;
 function vlShowAny(k,force){const m=D.vlMode||'scroll';if(m==='scroll')vlMark(k,force);else if(m==='sent')vlSentShow(k);else vlPageShow(k,force)}
-function vlPgStep(){const sc=$('#vlpagescroll');return sc?Math.max(1,sc.clientWidth+VPG_GAP):1}
+// v699: sayfa adımı KESİRLİ genişlikle hesaplanır — clientWidth tam sayıya yuvarlar; ekran genişliği kesirli telefonlarda (ör. 392,7px) her sayfada ~0,4px kayma birikip 50. sayfada metni 20px yana itiyordu
+function vlPgStep(){const sc=$('#vlpagescroll');if(!sc)return 1;const w=sc.getBoundingClientRect().width||sc.clientWidth;return Math.max(1,w+VPG_GAP)}
 function vlPgCount(){const sc=$('#vlpagescroll');return sc?Math.max(1,Math.round((sc.scrollWidth+VPG_GAP)/vlPgStep())):1}
 function vlPgX(r,sc){return r.left-sc.getBoundingClientRect().left+sc.scrollLeft}
 function vlPgOf(el){const sc=$('#vlpagescroll'),r=el&&el.getClientRects()[0];if(!sc||!r)return -1;return Math.max(0,Math.floor((vlPgX(r,sc)+4)/vlPgStep()))}
