@@ -4078,3 +4078,54 @@ body.vlmode.vl-ctl-exp .vctl.vlctl .vlgrab,body.vlmode:not(.vl-controls-collapse
 body.vlmode{--lx-bar:84px}
 body.vlpagemode:not(.vl-controls-collapsed) #v .vpgnav{height:30px!important;margin-bottom:calc(var(--lx-bar) + 20px + env(safe-area-inset-bottom))!important}
 body.vlpagemode:not(.vl-controls-collapsed) #v .vpgnav button{height:30px!important;min-height:30px!important}
+
+/* v701: ayarlar — açılır bölümler (rp-sec) ve Görünüm sekmesinde canlı örnek (rp-preview) */
+#sh2 .reader-prefs details.rp-sec{margin:0 0 8px;border:1px solid var(--line,#8883);border-radius:14px;background:var(--card,#fff);overflow:hidden}
+#sh2 .reader-prefs details.rp-sec>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#sh2 .reader-prefs details.rp-sec>summary::-webkit-details-marker{display:none}
+#sh2 .reader-prefs details.rp-sec>summary>.rp-sec-t{flex:0 1 auto;margin:0!important;padding:0!important;font-size:13px!important;font-weight:800!important;letter-spacing:.06em;text-transform:none!important;text-align:left!important;color:var(--fg,#10243d)!important;opacity:1!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sh2 .reader-prefs details.rp-sec>summary>.rp-sec-v{flex:1 1 auto;min-width:0;text-align:right;font-size:14px;font-weight:600;color:var(--ac,#0d7e80);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sh2 .reader-prefs details.rp-sec>summary>.rp-sec-c{flex:0 0 auto;width:9px;height:9px;border-right:2.4px solid color-mix(in srgb,var(--fg,#222) 60%,transparent);border-bottom:2.4px solid color-mix(in srgb,var(--fg,#222) 60%,transparent);transform:rotate(45deg);margin:-4px 4px 0 2px;transition:transform .2s}
+#sh2 .reader-prefs details.rp-sec[open]>summary>.rp-sec-c{transform:rotate(-135deg);margin-top:4px}
+#sh2 .reader-prefs details.rp-sec[open]>summary{border-bottom:1px solid var(--line,#8883)}
+#sh2 .reader-prefs details.rp-sec>.rp-sec-b{padding:12px 12px 12px;display:flex;flex-direction:column;gap:10px}
+#sh2 .reader-prefs details.rp-sec>.rp-sec-b>*{margin:0!important}
+#sh2 .reader-prefs details.rp-sec>.rp-sec-b>.row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important}
+#sh2 .reader-prefs details.rp-sec>.rp-sec-b>.row:has(>button:nth-child(4)),#sh2 .reader-prefs details.rp-sec>.rp-sec-b>.row:not(:has(>button:nth-child(3))){grid-template-columns:repeat(2,minmax(0,1fr))}
+#sh2 .reader-prefs details.rp-sec>.rp-sec-b>.row>button{width:100%!important;min-height:46px!important;margin:0!important;padding:6px 8px!important;border-radius:12px!important;font-size:15px!important;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+#sh2 .reader-prefs details.rp-sec>.rp-sec-b .reader-translate{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}
+#sh2 .reader-prefs details.rp-sec>.rp-sec-b .reader-translate>label{display:flex;flex-direction:column;gap:4px;margin:0!important;font-size:12px;font-weight:700;opacity:.8}
+#sh2 .reader-prefs details.rp-sec>.rp-sec-b .reader-translate select{width:100%;min-height:46px;border-radius:12px}
+#sh2 .reader-prefs details.rp-sec>.rp-sec-b .reader-translate>button{align-self:end;width:100%!important;min-height:46px!important;margin:0!important;border-radius:12px!important;display:flex;align-items:center;justify-content:center;gap:6px}
+#sh2 .reader-prefs details.rp-sec>.rp-sec-b .reader-voice-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+#sh2 .reader-prefs details.rp-sec>.rp-sec-b .reader-voice-row>select{width:100%;min-height:46px;border-radius:12px}
+#sh2 .reader-prefs details.rp-sec>.rp-sec-b .reader-voice-row>button{min-height:46px!important;margin:0!important;border-radius:12px!important;padding:0 14px!important;white-space:nowrap}
+#sh2 .reader-prefs details.rp-sec>.rp-sec-b .reader-voice-row>button:only-child{grid-column:1/-1}
+#sh2 .reader-prefs details.rp-sec>.rp-sec-b .reader-help,#sh2 .reader-prefs details.rp-sec>.rp-sec-b .reader-lock p{font-size:13px;line-height:1.4;opacity:.75;margin:0!important}
+#sh2 .reader-prefs details.rp-sec>.rp-sec-b .reader-lock{display:flex;flex-direction:column;gap:8px;padding:0!important;border:0!important;background:none!important}
+#sh2 .reader-prefs details.rp-sec>.rp-sec-b .reader-lock button{width:100%!important;min-height:46px!important;margin:0!important;border-radius:12px!important}
+#sh2 .reader-prefs details.rp-sec>.rp-sec-b>label.auto{margin:0!important}
+#sh2 .reader-prefs details.rp-sec>.rp-sec-b>.rp-reset{align-self:flex-start;min-height:40px}
+#sh2 .reader-prefs details.rp-sec>.rp-sec-b>.reader-audio-sec{padding:0!important;border:0!important;background:none!important}
+#sh2 .reader-prefs .rp-lesson-acts{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important}
+#sh2 .reader-prefs .rp-lesson-acts>button{width:100%!important;min-height:48px!important;margin:0!important;padding:6px 10px!important;border-radius:12px!important;font-size:15px!important;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+#sh2 .reader-prefs .rp-preview{position:sticky;top:0;z-index:6;margin:0 0 10px;padding:10px 14px 12px;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--ac,#0d7e80) 35%,var(--line,#8883));background:var(--card,#fff);box-shadow:0 8px 16px -8px rgba(0,0,0,.3);max-height:36vh;overflow:hidden}
+#sh2 .reader-prefs .rp-preview .rp-pv-cap{display:block;margin:0 0 4px!important;font-size:11px!important;font-weight:800;letter-spacing:.08em;opacity:.55;text-align:left!important}
+#sh2 .reader-prefs .rp-preview .rp-pv-s{font-size:var(--reader-size,19px);line-height:var(--reader-line,1.65);color:var(--fg,#10243d)}
+body[data-reader-weight="bold"] #sh2 .rp-preview .rp-pv-s{font-weight:700}
+#sh2 .reader-prefs .rp-preview .rp-pv-w{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;background:#ffd84d66;border-radius:5px;padding:0 3px;line-height:1.25}
+#sh2 .reader-prefs .rp-preview .rp-pv-w i{font-style:normal;font-weight:500;font-size:calc(var(--reader-size,19px)*var(--gl-scale,.4)*1.6);opacity:.8;line-height:1.2}
+#sh2 .reader-prefs .rp-preview .rp-pv-t{font-size:calc(var(--reader-size,19px)*.82);line-height:1.45;font-style:italic;color:var(--muted,#5a6f87);border-left:3px solid var(--ac,#0d7e80);border-radius:6px;padding:4px 7px;margin:4px 0 8px;background:color-mix(in srgb,var(--ac,#0d7e80) 7%,var(--card,#fff));font-weight:400}
+#sh2 .reader-prefs .rp-preview .rp-pv-l{display:flex;align-items:center;gap:10px;font-weight:400}
+#sh2 .reader-prefs .rp-preview .rp-pv-l b{display:block;font-size:var(--list-size,calc(var(--reader-size,19px)*.8));line-height:1.25;font-weight:700}
+#sh2 .reader-prefs .rp-preview .rp-pv-l small{display:block;font-size:calc(var(--list-size,calc(var(--reader-size,19px)*.8))*.8);opacity:.75;margin:0!important;text-align:left!important}
+#sh2 .reader-prefs .rp-preview .rp-pv-lv{flex:0 0 auto;width:calc(var(--list-size,calc(var(--reader-size,19px)*.8))*1.9);height:calc(var(--list-size,calc(var(--reader-size,19px)*.8))*1.9);border-radius:50%;background:#f2c037;color:#241b00;font-style:normal;font-weight:800;display:grid;place-items:center;font-size:var(--list-size,calc(var(--reader-size,19px)*.8))}
+
+/* v701: düz metin okuyucusunun alt çubuğu (.rdctl) video dersiyle AYNI düzen: kelimeler, hız, ⟲, OYNAT (ortada), ⟳, mod, AI, ayar (sol 3 × 4 pay = sağ 4 × 3 pay). v692-v700'de .rdctl ızgaraya girip iki satıra bölünmüştü */
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl.rdctl{grid-template-columns:repeat(3,minmax(0,4fr)) 64px repeat(4,minmax(0,3fr))!important}
+body.vlmode .vctl.vlctl.rdctl .vlctl-left>#rdspd{order:2}
+body.vlmode .vctl.vlctl.rdctl .vlctl-right>.vl-mode-btn{order:6}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl.rdctl #rdpl{order:4;width:58px!important;height:58px!important;min-width:58px!important;margin:-4px 0!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl.rdctl #rdspd{width:46px!important;font-size:14px!important;padding:0!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl.rdctl>.vlctl-right>*,body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl.rdctl>.vlctl-left>.vl-forward{width:38px!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl.rdctl>.vlctl-right>.vl-words-btn{width:44px!important}
