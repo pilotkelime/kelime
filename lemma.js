@@ -75,9 +75,9 @@ function whenTxt(t){if(!t)return'';const d=new Date(t),n=new Date(),hm=d.toLocal
 function dictScreen(v){const l=lang(),all=memo('dall'+l,()=>dictAll(l)),withImg=memo('dimg'+l,()=>all.filter(([k,w])=>picGood(w)).length),f=dfo(),ch=(key,val,lab)=>`<button class="dch ${f[key]==val?'on':''}" onclick="dfSet('${key}','${val}')">${lab}</button>`;
  v.innerHTML=`<div class="phead dhead"><div class="dsearch"><input id="dq" type="search" placeholder="${l==='ru'?'Rusça':l==='de'?'Almanca':'İngilizce'} kelime veya Türkçe anlam ara…" value="${esc(dq)}" autocapitalize="off" autocomplete="off" spellcheck="false">${dq?'<button onclick="dq=\'\';draw()" title="Temizle">✕</button>':''}</div>
  ${dfBar(f,l)}
- <div class="dselrow"><small class="sub" id="dcount"></small><button type="button" class="dselbtn" onclick="dSelStart()" aria-label="Birden fazla kelime seç">☑ Seç</button></div></div>
+ <div class="dselrow"><small class="sub" id="dcount"></small><button type="button" class="dselbtn dtb" onclick="dSelStart()" aria-label="Birden fazla kelime seç">${lxIcon('check','solo')}<span>Seç</span></button></div></div>
  <div id="dnet"></div><div id="dxtra"></div>
- <div id="dtop"></div><div class="dlist" id="dlist"></div><div id="dmore"></div><button type="button" id="dstudy" class="dstudy" hidden onclick="dictStudyGo()"><span class="dstudy-ic" aria-hidden="true">☑</span><b>Çalış</b><small id="dstudyn"></small></button><div class="azbar" id="azbar">${(l==='ru'?'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЫЭЮЯ':'ABCDEFGHIJKLMNOPQRSTUVWXYZ').split('').map(c=>`<span data-c="${c}">${c}</span>`).join('')}</div><div class="azbub" id="azbub" hidden></div>`;azBind();
+ <div id="dtop"></div><div class="dlist" id="dlist"></div><div id="dmore"></div><button type="button" id="dstudy" class="dstudy" hidden onclick="dictStudyGo()"><span class="dstudy-ic" aria-hidden="true">${lxIcon('cards','solo')}</span><b>Çalış</b><small id="dstudyn"></small></button><div class="azbar" id="azbar">${(l==='ru'?'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЫЭЮЯ':'ABCDEFGHIJKLMNOPQRSTUVWXYZ').split('').map(c=>`<span data-c="${c}">${c}</span>`).join('')}</div><div class="azbub" id="azbub" hidden></div>`;azBind();
  v._all=all;v._withImg=withImg;dictList();if((dq||'').trim().length>=2)setTimeout(dictNet,50);
  setTimeout(()=>{const h=document.getElementById('dxtra');if(!h||tab!=='dict')return;const nd=memo('dup',()=>dupGroups()).filter(([g])=>g.startsWith(l+':')).length;const ne=lxEmptyWords(l).length;h.innerHTML=(nd?`<div class="row"><button onclick="dedupUI()">🧹 ${nd} yinelenen kelimeyi birleştir</button></div>`:'')+(ne?`<div class="row"><button onclick="lxEmptyClean()">🗑 ${ne} boş kaydı sil (anlamı ve kartı olmayan)</button></div>`:'')+(typeof lxRepairHub==='function'?lxRepairHub(l):lxReplyPanel()+lxAuditPanel()+(l==='ru'?'':bridgePanel()))},40);
  const inp=$('#dq');let t;inp.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{dq=inp.value;window._dnDir=null;dictList();clearTimeout(window._dnT);window._dnT=setTimeout(dictNet,500)},200)}}
@@ -150,7 +150,7 @@ function dSelDel(){if(!dSel||!dSel.size)return;const ks=[...dSel].filter(k=>D.wo
  for(const w of Object.values(D.words))if(w&&w.of&&S.has(w.of))delete w.of;
  try{DV++}catch(_){}save();dSelEnd();toast('🗑 '+ks.length+' kelime silindi');draw()}
 // v673: içi tamamen boş kayıtlar (anlam, cümle, kart, resim, tekrar geçmişi yok; yok sayılan/bağlı biçim değil) listede görünmez → tek düğmeyle silinir
-function lxEmptyWords(l){const T=v=>String(v==null?'':v).replace(/<[^>]*>/g,'').trim();return Object.entries(D.words).filter(([k,w])=>w&&k.startsWith(l+':')&&!k.includes('#')&&w.s!=3&&!w.of&&!w.sn&&!T(w.tr)&&!T(w.en)&&!w.note&&!T(w.ex)&&!w.img&&!(w.imgs&&w.imgs.length)&&!(w.aiSenses&&w.aiSenses.length)&&!(w.sc&&(w.sc.reps>0||w.sc.t>0))).map(x=>x[0])}
+function lxEmptyWords(l){const T=v=>String(v==null?'':v).replace(/<[^>]*>/g,'').trim();return Object.entries(D.words).filter(([k,w])=>w&&k.startsWith(l+':')&&!k.includes('#')&&w.s!=3&&w.s!=1&&w.s!=2&&!w.addAt&&!w.lv&&!(w.seen&&w.seen.length)&&!w.at&&!w.amod&&!w.of&&!w.sn&&!T(w.tr)&&!T(w.en)&&!w.note&&!T(w.ex)&&!w.img&&!(w.imgs&&w.imgs.length)&&!(w.aiSenses&&w.aiSenses.length)&&!(w.sc&&(w.sc.reps>0||w.sc.t>0))).map(x=>x[0])}
 function lxEmptyClean(){const l=lang(),ks=lxEmptyWords(l);if(!ks.length)return;const names=ks.slice(0,8).map(k=>D.words[k].w||k.slice(3)).join(', ')+(ks.length>8?'…':'');
  if(!confirm(ks.length+' boş kayıt silinsin mi?\n'+names+'\nBunların anlamı, cümlesi, kartı ve resmi yok.'))return;
  const S=new Set(ks);for(const k of ks)delete D.words[k];for(const w of Object.values(D.words))if(w&&w.of&&S.has(w.of))delete w.of;
@@ -263,9 +263,11 @@ let azPend=null;
 function azJump(c){azPend=c;requestAnimationFrame(()=>{if(!azPend)return;const c2=azPend;azPend=null;azDo(c2)})}
 function azDo(c){const f=dfo();if(f.sort!=='az'&&!dq.trim()){f.sort='az';save();draw()}const host=dhost();if(!host||!host._res||!host._res.length)return;const res=host._res,lc=c.toLowerCase();
  let i=res.findIndex(([k,w])=>fold(w.w)[0]>=lc);if(i<0)i=res.length-1;dictRender(i);const list=$('#dlist'),hh=(document.querySelector('.dhead')||{}).offsetHeight||0;window.scrollTo(0,list.getBoundingClientRect().top+window.scrollY-hh-4);requestAnimationFrame(dictCheck)}
-function azPos(){const bar=$('#azbar'),h=document.querySelector('.dhead');if(bar&&h)bar.style.top=Math.max(120,Math.round(h.getBoundingClientRect().bottom)+6)+'px'}
+function azPos(){const bar=$('#azbar'),h=document.querySelector('.dhead');if(!bar||!h)return;const hb=h.getBoundingClientRect().bottom,lt=(($('#dlist')||{}).getBoundingClientRect?$('#dlist').getBoundingClientRect().top:0);bar.style.top=Math.max(120,Math.round(Math.max(hb,lt))+6)+'px'}
+// v735: liste yukarı kayınca harf şeridi de onunla yukarı çıkar (üstteki düğmelerin üstüne binmez)
+addEventListener('scroll',()=>{if(typeof tab!=='undefined'&&tab==='dict'){cancelAnimationFrame(azPos._f);azPos._f=requestAnimationFrame(azPos)}},{passive:true});
 addEventListener('resize',azPos);
-function azBind(){const bar=$('#azbar'),bub=$('#azbub');if(!bar)return;azPos();try{const h=document.querySelector('.dhead');if(h&&!h._ro){h._ro=new ResizeObserver(azPos);h._ro.observe(h)}}catch(e){}let last='';
+function azBind(){const bar=$('#azbar'),bub=$('#azbub');if(!bar)return;azPos();try{['.dhead','#dnet','#dxtra','#dtop'].forEach(q=>{const h=document.querySelector(q);if(h&&!h._ro){h._ro=new ResizeObserver(azPos);h._ro.observe(h)}})}catch(e){}let last='';
  const at=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.dataset&&e.dataset.c};
  let tm=null;const go=(c,now)=>{if(!c)return;if(c!==last){last=c;bub.textContent=c;bub.hidden=false;clearTimeout(tm);tm=setTimeout(()=>azJump(c),110)}if(now){clearTimeout(tm);azJump(c)}};
  bar.addEventListener('touchstart',e=>{e.preventDefault();last='';const t=e.touches[0];go(at(t.clientX,t.clientY))},{passive:false});

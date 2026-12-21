@@ -4395,3 +4395,15 @@ body.rdpagemode.vl-controls-collapsed .pgnav{margin:8px 0 calc(34px + env(safe-a
 
 /* v733: kayan çizgi metin satırının içinde → metinle birlikte kayar */
 #vlpen2{position:absolute!important;left:0;top:0}
+
+/* v735: sözlük — Seç düğmesi araç çubuğu stilinde; Çalış düğmesi alt ortada dolu vurgu renginde (harf şeridine ve seviye rozetlerine binmez) */
+.dselrow .dselbtn.dtb{min-height:44px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink,var(--fg));gap:7px}
+.dselrow .dselbtn.dtb svg{color:var(--ac)}
+.dstudy{left:50%!important;right:auto!important;transform:translateX(-50%);min-height:52px!important;padding:0 20px 0 16px!important;gap:10px!important;border-radius:999px!important;border:0!important;background:var(--ac)!important;color:var(--on-ac,#fff)!important;box-shadow:0 10px 26px color-mix(in srgb,var(--ac) 38%,transparent),0 2px 6px rgba(0,0,0,.12)!important;white-space:nowrap}
+.dstudy b{font-size:17px}
+.dstudy small{min-width:28px;height:26px;padding:0 9px;border-radius:13px;display:inline-grid;place-items:center;font-size:13px!important;font-weight:800!important;opacity:1!important;background:rgba(255,255,255,.22);color:inherit}
+.dstudy-ic{display:inline-grid;place-items:center;width:22px;height:22px}.dstudy-ic svg{width:22px;height:22px;stroke:currentColor;fill:none}
+:root[data-theme=dark] .dstudy{color:var(--on-ac,#fff)!important}
+.azbar{transition:none}
+#dlist{padding-right:28px;box-sizing:border-box}
+.azbar{bottom:calc(100px + env(safe-area-inset-bottom))!important}

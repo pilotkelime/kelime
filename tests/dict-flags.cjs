@@ -19,7 +19,7 @@ const r=await p.evaluate(async()=>{D.lang='de';D.words={};['wettbewerb','lateini
   window.confirm=()=>false;dSelDel();o.delCancel=!!D.words['de:zzsil'];window.dSel=new Set(['de:zzsil']);
   window.confirm=()=>true;dSelDel();o.delDone=!D.words['de:zzsil']&&!D.words['de:zzsil#1']&&!!D.words['de:zzsile']&&!D.words['de:zzsile'].of&&!document.getElementById('dselbar');delete D.words['de:zzsile']}
  // v673: boş kayıt temizliği — yalnız içi tamamen boş olanlar
- {D.words['de:zzbos']={w:'zzbos',l:'de',s:2};D.words['de:zzdolu']={w:'zzdolu',l:'de',s:2,ex:'Ein Satz.'};D.words['de:zzign']={w:'zzign',l:'de',s:3};
+ {D.words['de:zzbos']={w:'zzbos',l:'de',s:0};/* v735: a bare known/learning word is the user's status, not an empty record */D.words['de:zzdolu']={w:'zzdolu',l:'de',s:2,ex:'Ein Satz.'};D.words['de:zzign']={w:'zzign',l:'de',s:3};
   const e=lxEmptyWords('de');o.emptyList=e.includes('de:zzbos')&&!e.includes('de:zzdolu')&&!e.includes('de:zzign')&&!e.includes('de:haus');
   window.confirm=()=>true;const before=Object.keys(D.words).length;lxEmptyClean();o.emptyDone=!D.words['de:zzbos']&&!!D.words['de:zzdolu']&&!!D.words['de:zzign']&&!!D.words['de:haus']&&Object.keys(D.words).length===before-e.length;delete D.words['de:zzdolu'];delete D.words['de:zzign']}
  go('lib');await new Promise(r=>setTimeout(r,300));o.barAfterLeave=!document.getElementById('dselbar');return o});
