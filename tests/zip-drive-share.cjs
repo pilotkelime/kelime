@@ -2,7 +2,7 @@
 // In-process routes only. No accounts, API keys, Drive traffic or personal data.
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const root=path.resolve(__dirname,'..'),zip=process.env.JSZIP_BROWSER||path.join(path.dirname(require.resolve('jszip')),'../dist/jszip.min.js');
+const root=path.resolve(__dirname,'..'),zip=process.env.JSZIP_BROWSER||path.join(root,'vendor/jszip.min.js');
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
  try{
@@ -84,7 +84,7 @@ const root=path.resolve(__dirname,'..'),zip=process.env.JSZIP_BROWSER||path.join
   const shares=await p.evaluate(()=>window.shares);assert.equal(shares.length,3);
   assert(shares.every(x=>x.gesture&&x.one===1));assert(shares[2].name.endsWith('parca2of2.zip'));
   await hit('drive');await wait('Bağlantı kesildi');assert.equal(await p.evaluate(()=>D.lastBackup),undefined);
-  await p.evaluate(()=>window.wrong=true);await hit('drive');await wait('Klasör bulunamadı');
+  await p.evaluate(()=>window.wrong=true);await wait('Klasör bulunamadı');
   await p.evaluate(()=>window.wrong=false);await hit('drive');await wait('Drive’da doğrulandı');await screen('saved');
   const r=await p.evaluate(()=>({uploads,calls,time:D.lastBackup,saved:Object.values(localStorage).join('').includes('demo-only')}));
   assert.equal(r.uploads.length,2);assert(r.time&&!r.saved);assert.equal(r.uploads[0].index.id,r.uploads[1].index.id);
@@ -101,7 +101,7 @@ const root=path.resolve(__dirname,'..'),zip=process.env.JSZIP_BROWSER||path.join
   assert.equal(await hub.locator('#lz-drive').count(),0);
   assert(await hub.locator('#gcid').isHidden());
   await setup.tap();assert(await hub.locator('#gcid').isVisible());await setup.tap();
-  await hit('options');assert(await hub.locator('#lz-share').isVisible());
+  p.once('dialog',d=>d.accept());await hit('reset');await hit('options');assert(await hub.locator('#lz-share').isVisible());
   assert.deepEqual(errors,[]);await p.close();console.log(colorScheme,'OK');
  }
  }finally{await b.close()}

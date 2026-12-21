@@ -17,25 +17,23 @@ async function zipSnapshot(){
  const total=groups.length,stamp=ymd(),data=new Blob([JSON.stringify({app:'kelime-atolyesi',v:2,at,parts:total,data:D})]);
  return {groups,at,id,stamp,data,total,images:imgs.length,words:Object.keys(D.words).length};
 }
-async function zipFile(plan,i,progress){
- const z=new JSZip(),total=plan.total,part=i+1;
- // Stable timestamps also make retrying the same part reproducible.
- const date=new Date(plan.at);
- z.file('lexora-part.json',JSON.stringify({app:'kelime-atolyesi',v:1,id:plan.id,part,total}),{date});
- if(!i)z.file('veri.json',plan.data,{date});
- for(const [key,blob] of plan.groups[i])z.file('resimler/'+encodeURIComponent(key),blob,{date,createFolders:false});
- let prev=-1;
- const blob=await z.generateAsync({type:'blob',compression:'STORE'},m=>{
-  const pc=Math.floor(m.percent);if(pc!==prev){progress('Parça '+part+'/'+total+' hazırlanıyor · %'+pc);prev=pc}
- });
- const name='kelime-yedek-'+plan.stamp+(total>1?'-parca'+part+'of'+total:'')+'.zip';
- return new File([blob],name,{type:'application/zip',lastModified:plan.at});
-}
-
 const lxZip=(()=>{
- const api='https://www.googleapis.com/drive/v3/files',scope='https://www.googleapis.com/auth/drive.file';
+ const scope='https://www.googleapis.com/auth/drive.file';
  let plan=null,ready=null,index=0,busy=false,mode='',msg='',stop=false,loading=null;
- let folder='',verifiedFolder=false,next=0,pending='',link='',finished=false;
+ let job=null,link='',finished=false,dispatching=false,lastWake=0;
+ const epoch=()=>localStorage.getItem('lexora-restore-epoch')||'';
+ const sessionKey='lx-drive-tab-grant';
+ // A short-lived grant survives reload only in this tab. No refresh tokens.
+ let grant;
+ function remember(value){
+  grant=value;
+  try{if(value)sessionStorage.setItem(sessionKey,JSON.stringify(value));else sessionStorage.removeItem(sessionKey)}catch(_){}
+ }
+ function access(id){
+  try{grant=grant||JSON.parse(sessionStorage.getItem(sessionKey))}catch(_){}
+  if(grant?.until>Date.now()&&grant.id===id)return grant.token;
+  remember(null);return ''
+ }
  const el=id=>document.getElementById('lz-'+id);
  function say(s){msg=s;const node=el('status');if(node)node.textContent=s}
  function paint(){
@@ -45,14 +43,17 @@ const lxZip=(()=>{
    const b=el(id);if(!b)return;b.hidden=hide;b.disabled=disabled;
    if(label)b.querySelector('span').textContent=label;
   };
-  btn('drive',next||folder?'Drive’a devam et':'Drive’a yedekle',finished);
-  btn('pause',stop?'Durduruluyor…':'Duraklat',!busy||mode!=='drive',stop);
+  const active=job?.state==='active';
+  btn('drive',active?'Yükleniyor…':job?'Drive’a devam et':'Drive’a yedekle',finished,busy||active);
+  const hint=el('drive')?.querySelector('small');
+  if(hint)hint.textContent=job&&!finished?(job.total?job.next+'/'+job.total+' ZIP doğrulandı':'Hazırlanıyor…'):'Resimli ZIP oluştur';
+  btn('pause',stop?'Durduruluyor…':'Duraklat',!active,stop);
   btn('share',ready?'Şimdi paylaş':'Paylaş',finished);
   btn('download',ready?'Parçayı indir':'İndir',finished);
-  btn('reset','Yeni yedek',!plan&&!finished);
+  btn('reset','Yeni yedek',active||(!plan&&!job&&!finished),busy||active);
   const toggle=el('options');
-  toggle.hidden=finished;
-  if(finished)document.getElementById('lx-data-zip').hidden=true;
+  toggle.hidden=!!job;
+  if(job)document.getElementById('lx-data-zip').hidden=true;
   toggle.setAttribute('aria-expanded',String(!document.getElementById('lx-data-zip').hidden));
   const pick=el('part');pick.disabled=busy;pick.hidden=!plan||plan.total<2;
   if(!pick.hidden){
@@ -65,16 +66,17 @@ const lxZip=(()=>{
   const a=el('link');a.hidden=!link;if(link)a.href=link;else a.removeAttribute('href');
   el('info').textContent=plan?plan.words+' kelime · '+plan.images+' resim · '+plan.total+' ZIP':'';
  }
- function reset(){
-  if(busy)return;
-  if(folder&&!finished&&!confirm('Yeni yedek başlatılırsa bu yüklemeye devam edemezsin. Drive’daki parçalar korunur. Yeni yedek başlatılsın mı?'))return;
-  plan=ready=null;folder=pending=link='';index=next=0;verifiedFolder=finished=false;say('');paint();
+ async function reset(){
+  if(busy||job?.state==='active')return;
+  if(job&&!finished&&!confirm('Bekleyen yedeğin devam bilgisi silinecek. Drive’daki parçalar korunur. Yeni yedek başlatılsın mı?'))return;
+  if(job&&!(await lxTransfer.clear(job.id)))return refresh();
+  remember(null);job=plan=ready=null;link='';index=0;stop=finished=false;say('');paint()
  }
  async function run(kind,fn){
   if(busy)return;
   busy=true;mode=kind;stop=false;paint();
   try{await fn()}catch(e){
-   const prefix=kind==='drive'&&plan?next+'/'+plan.total+' parça doğrulandı. ':'';
+   const prefix=e.name==='QuotaExceededError'?'Yerel yedek için yeterli boş alan yok. ':'';
    say(prefix+(e.message||'İşlem tamamlanamadı.'));
   }finally{busy=false;mode='';paint()}
  }
@@ -136,70 +138,64 @@ const lxZip=(()=>{
   return new Promise((ok,no)=>{
    const cancel=()=>no(Error('Google bağlantısı açılmadı. Açılır pencereye izin verip yeniden dene.'));
    const client=gis().initTokenClient({client_id:cid,scope,include_granted_scopes:false,
-    callback:r=>r.access_token&&!r.error?ok(r.access_token):no(Error('Drive dosya izni alınamadı. Yeniden bağlan veya Paylaş’ı kullan.')),
+    callback:r=>r.access_token&&!r.error?ok({token:r.access_token,until:Date.now()+1000*(Number(r.expires_in)||3600)}):no(Error('Drive dosya izni alınamadı. Yeniden bağlan veya Paylaş’ı kullan.')),
     error_callback:cancel});
    client.requestAccessToken({prompt:'select_account'});
   });
  }
- function checkStop(){if(stop)throw Error('Duraklatıldı. Bu sayfayı kapatmadan aynı hesapla devam edebilirsin.')}
- async function request(token,url,init={},allow404=false){
-  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),init.method==='PUT'?900000:90000);
-  let r;
-  try{
-   r=await fetch(url,{...init,signal:ac.signal,redirect:'error',cache:'no-store',headers:{...init.headers,Authorization:'Bearer '+token}});
-  }catch(_){throw Error('Bağlantı kesildi. Sayfayı kapatmadan tekrar dene.')}
-  finally{clearTimeout(timer)}
-  if(r.status===404&&allow404)return null;
-  if(!r.ok){
-   if(r.status===401)throw Error('Google oturumu sona erdi. Aynı hesapla devam et.');
-   if(r.status===404)throw Error('Yedek klasörü bulunamadı. Aynı Google hesabını seç.');
-   if(r.status===403)throw Error('Drive iznini ve boş alanı kontrol et. Gerekirse Paylaş’ı kullan.');
-   throw Error('Drive işlemi tamamlanamadı ('+r.status+'). Aynı hesapla tekrar dene.');
+ function present(j){
+  if(!j&&!job)return;
+  job=j||null;finished=j?.state==='done';link=j?.link||'';
+  if(j?.state!=='active')stop=false;
+  if(finished&&window.booted&&j.epoch===epoch()&&!window.lexoraRestoreStale?.()&&(!D.lastBackup||D.lastBackup<j.at)){
+   D.lastBackup=j.at;save();draw2()
   }
-  return r;
+  if(!j||finished||j.state==='error'||j.state==='paused')remember(null);
+  say(j?.msg||'');paint()
  }
- async function newId(token){
-  const {ids}=await (await request(token,api+'/generateIds?count=1&space=drive')).json();
-  if(!ids?.[0])throw Error('Drive dosya kimliği alınamadı.');
-  return ids[0];
+ async function dispatch(j,token){
+  lastWake=Date.now();
+  const sw=navigator.serviceWorker?.controller;
+  if(sw&&navigator.locks){
+   sw.postMessage({type:lxTransfer.name,id:j.id,token});
+   return
+  }
+  await lxTransfer.run(j.id,token,present);
+  present(await lxTransfer.read())
  }
- async function destination(token){
-  // Only create a private folder in My Drive. Never search by name or inherit family-folder sharing.
-  const fresh=!folder;
-  if(fresh)folder=await newId(token);
-  const fields='id,trashed,shared,webViewLink,appProperties,mimeType';
-  const meta=fresh?null:await request(token,api+'/'+folder+'?fields='+fields,{},true);
-  if(!meta&&verifiedFolder)throw Error('Klasör bulunamadı. İlk seçtiğin Google hesabıyla devam et.');
-  const response=meta||await request(token,api+'?fields='+fields,{
-   method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({id:folder,name:'Lexora Yedek - '+plan.stamp,mimeType:'application/vnd.google-apps.folder',appProperties:{lexoraSet:plan.id}})
-  });
-  const d=await response.json();
-  if(d.id!==folder||d.trashed||d.shared!==false||d.appProperties?.lexoraSet!==plan.id||d.mimeType!=='application/vnd.google-apps.folder')
-   throw Error('Özel klasör doğrulanamadı. Yükleme durdu. Aynı hesabı kullan veya yeni yedek başlat.');
-  verifiedFolder=true;
-  if(/^https:\/\/drive\.google\.com\//.test(d.webViewLink||''))link=d.webViewLink;
+ async function refresh(wake=false){
+  if(dispatching||busy||!window.booted)return;
+  dispatching=true;
+  try{
+   let j=await lxTransfer.read();
+   present(j);
+   if(!j||!['active','waiting'].includes(j.state))return;
+   const token=access(j.id);
+   if(!token||j.epoch!==epoch()||!localStorage.getItem('lexora-gclient')){
+    const lock=await navigator.locks?.query();
+    if(lock?.held.some(l=>l.name===lxTransfer.name))return;
+    present({...j,state:'auth',msg:'Devam etmek için aynı Google hesabını seç.'});return
+   }
+   if(!wake||!navigator.onLine||Date.now()-lastWake<2000)return;
+   if(navigator.locks&&(await navigator.locks.query()).held.some(l=>l.name===lxTransfer.name))return;
+   if(j.state==='waiting'){
+    j=await lxTransfer.resume(j.id);if(!j)return;
+    present(j)
+   }
+   await dispatch(j,token)
+  }catch(e){say('Yedek durumu okunamadı. '+e.message)}
+  finally{dispatching=false}
  }
- function verify(f,file){
-  if(f.id!==pending||f.trashed||f.shared!==false||f.name!==file.name||Number(f.size)!==file.size||
-     !f.parents?.includes(folder)||f.appProperties?.lexoraSet!==plan.id)
-   throw Error('Drive dosyası doğrulanamadı. Yükleme durdu.');
- }
- async function send(token,file){
-  const fields='id,name,size,parents,trashed,shared,appProperties';
-  if(pending){
-   // A lost final response is not permission to create a second copy.
-   const existing=await request(token,api+'/'+pending+'?fields='+fields,{},true);
-   if(existing)return verify(await existing.json(),file);
-  }else pending=await newId(token);
-  const start=await request(token,'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields='+fields,{
-   method:'POST',headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':'application/zip','X-Upload-Content-Length':String(file.size)},
-   body:JSON.stringify({id:pending,name:file.name,parents:[folder],mimeType:'application/zip',appProperties:{lexoraSet:plan.id}})
-  });
-  const url=start.headers.get('location');
-  if(!url||new URL(url).origin!=='https://www.googleapis.com')throw Error('Drive yükleme adresi alınamadı. Paylaş’ı kullanabilirsin.');
-  const end=await request(token,url,{method:'PUT',headers:{'Content-Type':'application/zip'},body:file});
-  verify(await end.json(),file);
+ if(typeof lxTransfer!=='undefined'){
+  const wake=()=>refresh(true);
+  if(lxTransfer.channel)lxTransfer.channel.onmessage=()=>refresh();
+  window.addEventListener('online',()=>{lastWake=0;wake()});
+  window.addEventListener('pageshow',wake);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
+  navigator.serviceWorker?.addEventListener('controllerchange',wake);
+  const boot=()=>{if(!window.booted)return setTimeout(boot,400);wake()};
+  setTimeout(boot,200);
+  setInterval(()=>{if(job&&['active','waiting','auth'].includes(job.state))wake()},12000)
  }
  function drive(){
   if(busy||finished)return;
@@ -211,22 +207,30 @@ const lxZip=(()=>{
   }
   return run('drive',async()=>{
    say('Yedeğin kaydedileceği Google hesabını seç.');
-   const token=await login(cid);
-   checkStop();await snapshot();checkStop();await destination(token);paint();
-   ready=null;
-   while(next<plan.total){
-    checkStop();index=next;
-    const file=await zipFile(plan,next,say);
-    checkStop();say('Drive’a yükleniyor · '+(next+1)+'/'+plan.total+' · Ekranı açık tut.');
-    await send(token,file);pending='';next++;
+   const auth=await login(cid);
+   let current=await lxTransfer.read();
+   if(current){
+    if(current.state==='done'){present(current);return}
+    current=await lxTransfer.resume(current.id)
+   }else{
+    say('Yedek sırası cihaza kaydediliyor…');
+    // Persist the dictionary before scanning images. The worker can now finish
+    // preparing a large collection even if the initiating page goes away.
+    const begin=()=>plan?lxTransfer.stage(plan,epoch()):lxTransfer.seed(D,epoch(),ymd(),PART);
+    current=await (window.lxRepairGuard?window.lxRepairGuard(begin):begin())
    }
-   const count=plan.total,images=plan.images,at=plan.at;
-   finished=true;plan=null;index=next=0;
-   if(!window.lexoraRestoreStale?.()&&(!D.lastBackup||D.lastBackup<at)){D.lastBackup=at;save();draw2()}
-   say('Drive’da doğrulandı · '+count+'/'+count+' ZIP · '+images+' resim.');
-  });
+   if(!current){present(await lxTransfer.read());return}
+   remember({...auth,id:current.id});
+   ready=plan=null;present(current);
+   await dispatch(current,auth.token)
+  })
  }
- return {drive,share,local,choose,paint,reset,preload,pause(){if(busy&&mode==='drive'){stop=true;say('Bu işlem bitince duraklatılacak.');paint()}}};
+ async function pause(){
+  if(!job||job.state!=='active')return;
+  stop=true;say('Bu işlem bitince duraklatılacak.');paint();
+  await lxTransfer.pause(job.id)
+ }
+ return {drive,share,local,choose,paint,reset,preload,pause,refresh};
 })();
 function backupDownload(){return lxZip.local()}
 function backupShare(){return lxZip.share()}
@@ -294,17 +298,17 @@ function lxAddTidy(root){root=root||document.querySelector('.lx-add');if(!root)r
 function lxDataTile(id,icon,title){return `<button type="button" class="lx-data-tile" aria-expanded="false" aria-controls="${id}" onclick="lxDataOpen('${id}',this)"><span class="lx-crow-ico">${lxIcon(icon)}</span><b>${title}</b></button>`}
 function lxDataRow(icon,title,desc,action){return `<button type="button" class="lx-crow lx-data-row" onclick="${action}"><span class="lx-crow-ico">${lxIcon(icon)}</span><span class="lx-crow-tx"><b>${title}</b></span>${lxIcon('chevron','lx-crow-go')}</button>`}
 function lxDataHd(title,info){return `<div class="lx-data-hd"><b>${title}</b>${info?lxI(info):''}</div>`}
-function lxDataOpen(id,button){const panel=document.getElementById(id);if(!panel)return;const open=panel.hidden;panel.hidden=!open;button.setAttribute('aria-expanded',String(open));if(open){if(id==='lx-data-zip'){lxZip.paint();lxZip.preload()}panel.scrollIntoView({block:'center'})}}
+function lxDataOpen(id,button){const panel=document.getElementById(id);if(!panel)return;const open=panel.hidden;panel.hidden=!open;button.setAttribute('aria-expanded',String(open));if(open){if(id==='lx-data-zip'){lxZip.paint();lxZip.preload();lxZip.refresh()}panel.scrollIntoView({block:'center'})}}
 function lxDataImport(src){go('add');if(typeof lxOpenAddSrc==='function')lxOpenAddSrc(src)}
 function lxDataBack(fallback='settings'){if(typeof lxRouteDepth==='number'&&lxRouteDepth>0&&history.state&&history.state.lexoraRoute)history.back();else go(fallback)}
 // Share the same ZIP job, progress and resume controls with both delivery methods.
 function lxZipTools(){
- setTimeout(()=>{if(document.getElementById('lz-box')){lxZip.paint();lxZip.preload()}},0);
+ setTimeout(()=>{if(document.getElementById('lz-box')){lxZip.paint();lxZip.preload();lxZip.refresh()}},0);
  return `<div id="lz-box">
     <div id="lz-info"></div>
     <div id="lz-status" role="status" aria-live="polite"></div>
     <button type="button" class="lx-btn lx-btn-secondary" id="lz-pause" onclick="lxZip.pause()" hidden><span>Duraklat</span></button>
-    <a id="lz-link" class="lx-btn lx-btn-secondary" target="_blank" rel="noopener noreferrer" hidden>${lxIcon('folder')}Drive klasörünü aç</a>
+    <a id="lz-link" style="box-sizing:border-box" class="lx-btn lx-btn-secondary" target="_blank" rel="noopener noreferrer" hidden>${lxIcon('folder')}Drive klasörünü aç</a>
     <button type="button" id="lz-reset" class="lx-btn lx-btn-secondary" onclick="lxZip.reset()" hidden><span>Yeni yedek</span></button>
     <button type="button" id="lz-options" aria-expanded="false" aria-controls="lx-data-zip" onclick="lxDataOpen('lx-data-zip',this)">
       ${lxIcon('download')}<span>ZIP indir veya paylaş</span>${lxIcon('down')}
