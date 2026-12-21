@@ -3,6 +3,9 @@ function so(){return D.so=D.so||{ans:'mix',lang:'tr',img:true,pic:false,star:fal
 const isStar=w=>/(^|\s)marked(\s|$)/.test(w&&w.tags||'');
 function starTog(k){const w=D.words[k];if(!w)return;togTag(w,'marked');save();draw()}
 const starBtn=k=>k?`<button class="star" title="Yıldızla" onclick="starTog('${esc(k)}')">${isStar(D.words[k])?'⭐':'☆'}</button>`:'';
+// v722: soru kartının sol üstünde sözlük kısayolu — kelimenin kartını açar (düzeltme için); kapatınca soruya geri dönülür. Anlam kartında (kelime#2) ana kelimenin kartı açılır.
+function studyOpenCard(k){try{const w=D.words[k];if(!w)return;const pk=w.of&&D.words[w.of]?w.of:k,pw=D.words[pk],l=pk.split(':')[0];card(pw.w||pk.slice(l.length+1),pw.ex||pw.w||'',l)}catch(_){}}
+const dictBtn=k=>k&&D.words[k]?`<button type="button" class="qdict" title="Sözlükte aç" aria-label="Kelimeyi sözlükte aç ve düzelt" onclick="event.stopPropagation();studyOpenCard('${esc(k)}')">${typeof lxIcon==='function'?lxIcon('dictionary','solo'):'📖'}</button>`:'';
 const cleanM=s=>String(s||'').split('\n')[0].split(' / ')[0].replace(/^\s*\d+[.)]\s*/,'').trim();
 // v720: anlamda gösterilecek diller işaret kutularıyla seçilir (so().langs = {tr,en,syn}); sıra HER ZAMAN Türkçe → İngilizce → dersin dilinde eş anlamlı.
 // Eş anlamlı: İngilizce alanında ' · ' (ya da • |) sonrasındaki kısım; yalnız İngilizce OLMAYAN kelimelerde ayrılır. Eski so().lang ('tr'|'en'|'both') bir kez çevrilir.
