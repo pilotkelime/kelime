@@ -3,7 +3,7 @@ const words={};for(let i=0;i<14273;i++)words['en:word'+i]={w:'word'+i,s:1,tr:'me
 const p={innerHTML:'',querySelectorAll(){return[]}};
 const ctx={D:{words},p,all:Object.values(words),q:null,tab:'study',studyDeck:'@L:en',cur:0,
  keyOf(){throw Error('The old linear word lookup froze Learn mode')},so:()=>({learnCount:7,learnType:'both'}),mix:x=>x,sideFor:()=> 'def',defOf:w=>w.tr,
- starBtn:()=>'',promptHtml:w=>w.w,answerText:w=>w.tr,esc:x=>String(x),fill(){},save(){}};
+ starBtn:()=>'',dictBtn:()=>'',promptHtml:w=>w.w,answerText:w=>w.tr,esc:x=>String(x),fill(){},save(){}};
 vm.createContext(ctx);vm.runInContext(fs.readFileSync('quiz.js','utf8'),ctx);
 const t=Date.now();vm.runInContext('learnPlay(p,all)',ctx);const elapsed=Date.now()-t;
 assert.match(p.innerHTML,/class="opts"/);assert.equal(vm.runInContext('q.round.length',ctx),7);
