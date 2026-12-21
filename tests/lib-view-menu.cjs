@@ -21,7 +21,7 @@ const p=await (await b.newContext({viewport:{width:390,height:844},serviceWorker
 await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(1000);
 await p.evaluate(()=>{D.lang='en';D.courses=[{id:'c1',n:'A',l:'en'}];D.texts=[{id:'a',l:'en',c:'c1',n:'La',t:'Hello world. Lesson.',pg:0}];save();setAppLang('en');tab='lib';libView='courses';draw()});
 await p.waitForTimeout(500);
-const y=await p.evaluate(()=>{const q=s=>document.querySelector(s),t=e=>e?e.getBoundingClientRect().top:-1,h=[...document.querySelectorAll('.sec h3,h3')].find(e=>/Kaldığın yerden/.test(e.textContent));return{s:t(q('.lib-search')),v:t(q('.lib-kinds')),c:t(h)}});
+const y=await p.evaluate(()=>{const q=s=>document.querySelector(s),t=e=>e?e.getBoundingClientRect().top:-1,h=[...document.querySelectorAll('.sec h3,h3')].find(e=>/Çalışmaya devam et/.test(e.textContent));return{s:t(q('.lib-search')),v:t(q('.lib-kinds')),c:t(h)}});
 assert.ok(y.c>0&&y.s<y.v&&y.v<y.c,'sıra: arama, sekmeler, devam et '+JSON.stringify(y));
 await b.close();console.log('OK order')})().catch(e=>{console.error(e);process.exit(1)});
 // Arama kutusu: tek parça pill, iç kutu/çift çerçeve yok, ince

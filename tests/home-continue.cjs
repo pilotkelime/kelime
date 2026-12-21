@@ -14,6 +14,6 @@ const r=await p.evaluate(()=>{D.lang='en';D.words={};D.courses=[{id:'c1',l:'en',
  D.texts.find(t=>t.id==='b').done=false;openL(0);out.afterOpen={recent:D.recent.slice(0,2),last:D.last};
  openL(1);D.texts[1].done=false;tab='lib';libView='home';draw();out.worked=heads();out.nag=document.querySelector('.nag')?1:0;libView='courses';draw();const c=!!document.querySelector('.lib-seg');libView='recent';draw();const rc=libF.show==='l'&&D.libSort==='recent'&&!!document.querySelector('.lgrid .lrow2');out.lib={courses:c,recent:rc};libShow('c');D.libSort='smart';libView='home';return out});
 console.log(JSON.stringify(r));
-for(const k of ['none','otherLang','doneNoNext','allDone'])assert(r[k].h.includes('Kaldığın yerden devam et'),k);
+for(const k of ['none','otherLang','doneNoNext','allDone'])assert(r[k].h.includes('Çalışmaya devam et'),k);
 assert(r.doneNoNext.cont==='B2'&&r.otherLang.cont!=='D4','continue target');assert(r.afterOpen.recent[0]==='a'||r.afterOpen.recent[0]==='b','touch');
-assert(r.worked.includes('Son çalıştıkların')&&r.worked.includes('Son eklenen dersler'),JSON.stringify(r.worked));assert(r.nag===0);assert(r.lib&&r.lib.courses&&r.lib.recent,'library shelves '+JSON.stringify(r.lib));console.log('OK');await b.close()})();
+/* v688: 'Son çalıştıkların' ana sayfada 'Çalışmaya devam et' sırasına katıldı */assert(r.worked.includes('Çalışmaya devam et')&&r.worked.includes('Son eklenen dersler'),JSON.stringify(r.worked));assert(r.nag===0);assert(r.lib&&r.lib.courses&&r.lib.recent,'library shelves '+JSON.stringify(r.lib));console.log('OK');await b.close()})();
