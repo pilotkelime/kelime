@@ -4060,3 +4060,6 @@ body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl:has(.vl-min
 body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>.vlctl-right>.vl-mini-btn{position:absolute!important;right:8px!important;top:-22px!important;width:50px!important;height:23px!important;min-height:0!important;min-width:0!important;padding:0!important;margin:0!important;border-radius:12px 12px 0 0!important;background:var(--card,#fff)!important;border:1px solid var(--line,#8884)!important;border-bottom:0!important;box-shadow:0 -2px 6px rgba(0,0,0,.08)!important;display:grid!important;place-items:center}
 body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>.vlctl-right>.vl-mini-btn svg{width:20px!important;height:20px!important}
 body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>.vlctl-right>.vl-mini-btn::after{content:"";position:absolute;left:-6px;right:-6px;top:-14px;bottom:-4px}
+
+/* v697: sayfa modunda cümle ile çevirisi aynı sayfada kalır (çeviri görünürken cümle + çeviri bölünmez bir blok) */
+body.vlpagemode #v #vpage .vps:has(>.vps-tr:not([hidden])){display:block;break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid}
