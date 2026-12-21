@@ -2,6 +2,8 @@
 const safeIn=h=>String(h||'').replace(/<script[\s\S]*?<\/script>/gi,'').replace(/\son(\w+)=/gi,' data-on$1=');
 const safeOut=h=>String(h||'').replace(/\sdata-on(\w+)=/gi,' on$1=');
 function noteOf(w){const[m,f]=fieldsOf(w);let mid=w.note&&w.note.mid;
+ // v743: kartın not türü silinmiş/eksikse (mid var ama D.models'ta yok) standart türe düşülür; yoksa dışa aktarma 'flds' hatasıyla durur
+ if(mid&&!(D.models&&D.models[mid]&&D.models[mid].flds))mid=null;
  if(!mid){mid=Object.keys(D.models||{}).find(id=>D.models[id]===m);if(!mid){D.models=D.models||{};if(!D.models.builtin)D.models.builtin={name:BUILTIN.name,flds:BUILTIN.flds,tmpls:[{name:'Kart 1',qfmt:BUILTIN.qfmt,afmt:BUILTIN.afmt}],css:BUILTIN.css};mid='builtin'}}
  const mm=D.models[mid];return{mid,m:mm,f:mm.flds.map(n=>f[n]||'')}}
 async function edHtml(h){h=safeIn(h);const names=[...new Set([...h.matchAll(/<img[^>]+src=["']([^"']+)["']/g)].map(x=>x[1]))];
