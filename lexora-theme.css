@@ -4294,3 +4294,18 @@ body.rdpagemode.vl-controls-collapsed .pgnav{margin:8px 0 calc(34px + env(safe-a
 #v .qbox .pics::-webkit-scrollbar,.sm .pics::-webkit-scrollbar{display:none}
 #v .qbox h2{margin:10px 0 4px}
 .sorow.so-langs label{font-weight:700}
+
+/* v721: çalışma ayarlarında işaret kutuları yerine aç/kapa düğmeleri (seçili = dolu renk + ✓); kutu görünmez ama erişilebilir kalır */
+:is(#sh .study-settings-sheet,#v .sob) :is(.sorow.so-qtypes,.so-toggles){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+:is(#sh .study-settings-sheet,#v .sob) .sorow.so-langs{grid-template-columns:repeat(3,minmax(0,1fr))}
+:is(#sh .study-settings-sheet,#v .sob) .sorow.so-qtypes .so-qlabel{grid-column:1/-1;flex:none}
+:is(#sh .study-settings-sheet,#v .sob) :is(.sorow.so-qtypes,.so-toggles) label{position:relative;display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:6px;width:auto;min-width:0;min-height:46px;margin:0;padding:6px 8px;border:1.5px solid var(--line,#8884);border-radius:14px;background:var(--card,#fff);color:var(--fg,inherit);font-size:14px;font-weight:700;line-height:1.2;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .12s,border-color .12s}
+:is(#sh .study-settings-sheet,#v .sob) :is(.sorow.so-qtypes,.so-toggles) label input[type=checkbox]{position:absolute;inset:0;width:100%!important;height:100%!important;margin:0;opacity:0;cursor:pointer}
+:is(#sh .study-settings-sheet,#v .sob) :is(.sorow.so-qtypes,.so-toggles) label:has(input:checked){background:color-mix(in srgb,var(--ac,#0d7e80) 14%,var(--card,#fff));border-color:var(--ac,#0d7e80);color:var(--ac,#0d7e80)}
+:is(#sh .study-settings-sheet,#v .sob) :is(.sorow.so-qtypes,.so-toggles) label:has(input:checked)::before{content:"✓";font-weight:900;font-size:13px}
+:is(#sh .study-settings-sheet,#v .sob) :is(.sorow.so-qtypes,.so-toggles) label:has(input:disabled){opacity:.45}
+:is(#sh .study-settings-sheet,#v .sob) :is(.sorow.so-qtypes,.so-toggles) label:has(input:focus-visible){outline:2px solid var(--ac,#0d7e80);outline-offset:2px}
+:is(#sh .study-settings-sheet,#v .sob) .so-toggles label:last-child{grid-column:1/-1}
+:is(#sh .study-settings-sheet,#v .sob) .sorow.so-qtypes .so-qlabel{grid-column:1/-1!important;width:auto!important;max-width:none!important;white-space:nowrap;display:block;margin:2px 0 0}
+:is(#sh .study-settings-sheet,#v .sob) .sorow.so-langs label{font-size:13px;gap:4px;padding:6px 4px;white-space:nowrap}
+:is(#sh .study-settings-sheet,#v .sob) .sorow.so-langs label:has(input:checked)::before{font-size:11px}

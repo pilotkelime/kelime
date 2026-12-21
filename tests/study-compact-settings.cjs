@@ -13,7 +13,7 @@ assert(sh.classList.values.has('study-settings-host'));
 assert.match(sh.innerHTML,/study-settings-sheet/);assert.match(sh.innerHTML,/Cevap yönü/);
 assert.match(sh.innerHTML,/Resimler/);assert.match(sh.innerHTML,/Kart sesini otomatik oynat/);
 vm.runInContext("so().lang='tr';soChanged('lang')",ctx);
-assert.equal(sh.innerHTML,'');assert.equal(sh.classList.values.has('study-settings-host'),false);
+/* v721: a change no longer closes the sheet; it stays until the user presses ✕ */assert.match(sh.innerHTML,/study-settings-sheet/);assert.equal(sh.classList.values.has('study-settings-host'),true);vm.runInContext('closeStudySettings()',ctx);assert.equal(sh.innerHTML,'');assert.equal(sh.classList.values.has('study-settings-host'),false);
 assert.equal(ctx.q,q);assert.equal(plays,1);assert.equal(saves,1);
 assert.match(css,/#v \.study-settings-trigger\{[^}]*min-height:44px/);
 assert.match(css,/body\.study-card-mode #p iframe\.fcf\{flex:1/);
