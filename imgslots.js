@@ -90,7 +90,7 @@ function lxSlotScope(){const e=document.getElementById('gslS'),v=e?e.value:(D.gs
 function lxSlotExportN(l){return lxSlotExport(l,lxSlotN(),lxSlotScope())}
 async function lxSlotExportBoth(){const n=lxSlotN();const sc=lxSlotScope();await lxSlotExport('en',n,sc);await new Promise(r=>setTimeout(r,1500));await lxSlotExport('de',n,sc)}
 async function lxSlotExport(l,limit,scope){
- l=l||lang();try{if(typeof fqLoad==='function')await fqLoad(l)}catch(e){}try{lxSlotWatch(l)}catch(e){}const all=lxSlotList(l,scope),noSent=all.noSent,noTr=all.noTr||[],sent=(D.gslSent=D.gslSent||{}),skip=scope!=='red'&&D.gslSkip!==false,fresh=skip?all.list.filter(x=>!sent[x[0]]):all.list,skipped=all.list.length-fresh.length,list=limit?fresh.slice(0,limit):fresh;
+ l=l||lang();lxGslMigrate();try{if(typeof fqLoad==='function')await fqLoad(l)}catch(e){}try{lxSlotWatch(l)}catch(e){}const all=lxSlotList(l,scope),noSent=all.noSent,noTr=all.noTr||[],sent=(D.gslSent=D.gslSent||{}),skip=scope!=='red'&&D.gslSkip!==false,fresh=skip?all.list.filter(x=>!sent[x[0]]):all.list,skipped=all.list.length-fresh.length,list=limit?fresh.slice(0,limit):fresh;
  if(!list.length&&skipped){toast('Bu gruptaki '+skipped.toLocaleString('tr')+' eksik resmin hepsi Gemini\'ye gönderildi, resimleri bekleniyor.\nYeniden göndermek için "Baştan başla".');return}
  if(!list.length){toast(noSent.length+noTr.length?'Resmi eksik kartların metni tamamlanmamış ('+(noSent.length+noTr.length)+'). Önce ✍️ Metin bölümünden tamamla.':'Resmi eksik anlam yok.');return}
  const from=skipped+1,to=skipped+list.length;
@@ -262,6 +262,8 @@ async function lxSlotImport(file,l){
   l=[...langs][0];const h3=d.querySelector('h3');if(h3)h3.textContent='Gemini resimleri · '+[...langs].map(x=>LNAME[x]||x.toUpperCase()).join(' + ')+' sözlüğü'+(files.length>1?' · '+files.length+' dosya':'');
   if(bad.length)toast('Okunamayan: '+bad.join(' · '));
   let plan=lxSlotPlan(notes,l),pos=0;plan.same=0;
+  // v744: paket yüklenince bu dilin "indirildi" kaydı silinir: resmi hâlâ eksik olan her kart sıradaki pakete yeniden girer
+  try{[...langs].forEach(x=>{for(const k of Object.keys(D.gslSent||{}))if(k.startsWith(x+':'))delete D.gslSent[k]});save()}catch(_){}
   // v648: aynı paket yeniden yüklenince zaten yerleşmiş resimler "incelemede" sayılmaz: resim birebir aynıysa "zaten yerinde" sayılır
   {const reps=plan.rv.filter(it=>it.replace&&it.j>=0);let n=0;for(const it of reps){if(!d.open)return;if(++n%10===0)out.textContent='Yerleşmiş resimler karşılaştırılıyor… '+n+' / '+reps.length;try{const w=D.words[it.k],s=w&&lxSlotInfo(w)[it.j];if(!s||!s.img)continue;const [a,b]=await Promise.all([(it.read||read)(it.img),getImg(s.img)]);if(a&&b&&await lxPhotoHash(a)===await lxPhotoHash(b)){plan.rv.splice(plan.rv.indexOf(it),1);plan.same++}}catch(_){}}}
   const summary=()=>plan.ok.length+' resim kendi anlamına yerleşecek · '+(plan.same?plan.same+' resim zaten yerinde · ':'')+plan.rv.length+' inceleme'+(plan.outside?' · sözlükte olmayan '+plan.outside:'')+(plan.noImg?' · resimsiz not '+plan.noImg:'');
@@ -354,13 +356,13 @@ function lxHubOpen(l){try{const n=lxSlotWatch(l);if(n)toast('🖼 Cümlesi deği
 // v742: TEK resim kartı (Kart onarımı ekranı ve "Resimsiz kartlar" penceresi aynı kartı kullanır). Eski seçenek yığını yok:
 // her "indir" önem sırasındaki SIRADAKİ paketi verir (gönderilenler atlanır), resimleri yüklenince listeden düşer.
 function lxImgSection(l){return lxImgCard(l)}
-function lxImgCard(l){l=l||lang();try{lxSlotSentClean(l)}catch(e){}
+function lxImgCard(l){l=l||lang();lxGslMigrate();try{lxSlotSentClean(l)}catch(e){}
  const SC=D.gslS||'act',sc=SC==='all'?undefined:SC,N=D.gslN||2000,all=lxSlotList(l,sc),sent=D.gslSent||{},wait=all.list.filter(x=>sent[x[0]]).length,fresh=all.list.length-wait,nx=Math.min(N,fresh),
   miss=lxSlotCount(l),txt=(all.noSent||[]).concat(all.noTr||[]),red=lxRedSet(l).size,LN={en:'🇬🇧 İngilizce',de:'🇩🇪 Almanca'}[l]||l.toUpperCase(),f=n=>Number(n).toLocaleString('tr');
  const seg=(id,cur,opts,fn)=>`<div class="lx-gem-seg" role="group">${opts.map(([v,t])=>`<button type="button" class="${String(cur)===String(v)?'on':''}" onclick="${fn}('${l}','${v}')">${t}</button>`).join('')}</div>`;
  const firsts=all.list.filter(x=>!sent[x[0]]).slice(0,4).map(x=>esc(x[1].w)).join(', ');
- return `<section class="box lx-rep-card lx-gem" id="lxSlots"><div class="lx-rep-h"><b>🖼 Resim · Gemini · ${LN}</b><small>Resmi eksik kartlar önem sırasıyla paket paket indirilir. Gemini çizer, gelen paketi yüklersin; resmi gelenler listeden düşer.</small></div>
-  <div class="lx-gem-stats"><div><b>${f(miss)}</b><small>resmi eksik</small></div><div><b>${f(wait)}</b><small>Gemini'de bekliyor</small></div><div><b>${f(fresh)}</b><small>sırada</small></div></div>
+ return `<section class="box lx-rep-card lx-gem" id="lxSlots"><div class="lx-rep-h"><b>🖼 Resim · Gemini · ${LN}</b><small>Resmi eksik kartlar önem sırasıyla indirilir. Paketi yükleyince resmi gelenler düşer, gelmeyenler yeniden sıraya girer.</small></div>
+  <div class="lx-gem-stats"><div><b>${f(miss)}</b><small>resmi eksik</small></div><div><b>${f(wait)}</b><small>indirildi, yüklenmedi</small></div><div><b>${f(fresh)}</b><small>sırada</small></div></div>
   <div class="lx-gem-f"><span>Kartlar</span>${seg('gslS',SC,[['all','Hepsi'],['act','Çalıştıklarım'],['known','Bilinen']],'lxGemScope')}<input type="hidden" id="gslS" value="${SC}"></div>
   <div class="lx-gem-f"><span>Paket</span>${seg('gslN',N,[[500,'500'],[1000,'1.000'],[2000,'2.000'],[3000,'3.000']],'lxGemN')}<input type="hidden" id="gslN" value="${N}"></div>
   <button class="lx-btn lx-btn-primary lx-gem-go" onclick="lxSlotExportN('${l}')" ${nx?'':'disabled'}><span>⬇️ Gemini paketi indir</span><small>${nx?`sıradaki ${f(nx)} · önem sırasında ${f(wait+1)}–${f(wait+nx)}.${firsts?' · '+firsts+'…':''}`:fresh===0&&wait?'hepsi gönderildi, resimler bekleniyor':'indirilecek eksik yok'}</small></button>
@@ -374,7 +376,8 @@ function lxImgRefresh(l){const o=document.getElementById('lxSlots');if(!o)return
 function lxGemScope(l,v){D.gslS=v;save();lxImgRefresh(l)}
 function lxGemN(l,v){D.gslN=+v;save();lxImgRefresh(l)}
 // v742: bir kez — "gönderilenleri atla" artık her zaman açık (2.000 + 2.000 akışı için)
-try{if(!localStorage.getItem('lx-gsl742')){localStorage.setItem('lx-gsl742','1');if(typeof D!=='undefined'&&D&&D.gslSkip===false)D.gslSkip=true}}catch(e){}
+// tek seferlik düzeltmeler veriler yüklendikten SONRA, kart ilk açılınca/indirmede uygulanır (dosya yüklenirken D henüz boş)
+function lxGslMigrate(){try{if(typeof D==='undefined'||!D)return;if(!localStorage.getItem('lx-gsl742')){localStorage.setItem('lx-gsl742','1');if(D.gslSkip===false)D.gslSkip=true}if(!localStorage.getItem('lx-gsl744')){localStorage.setItem('lx-gsl744','1');D.gslSent={};save()}}catch(e){}}
 function lxGeminiSheet(l){l=l||lang();if(l!=='en'&&l!=='de')l='en';const old=$('#sh2');if(old)old.remove();const m=document.createElement('div');m.id='sh2';
  m.innerHTML=`<div class="mbg" onclick="this.parentNode.remove()"></div><section class="msh reader-prefs" role="dialog" aria-modal="true" aria-label="Resimsiz kartlar"><header class="reader-prefs-head"><div><small>GEMINI</small><b>Resimsiz kartlar</b></div><button type="button" class="vx" onclick="this.closest('#sh2').remove()" aria-label="Kapat">✕</button></header><div style="padding:0 12px calc(14px + env(safe-area-inset-bottom));overflow-y:auto;max-height:72dvh">${lxImgSection(l)}</div></section>`;document.body.appendChild(m)}
 // v622: Kart Onarımı tek ekranda — durum özeti, Claude ile metin düzeltme, Gemini resimleri; seyrek araçlar "Diğer araçlar"da.
