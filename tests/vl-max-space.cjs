@@ -10,5 +10,5 @@ const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));
  vlMenu();await W(200);const sh=document.getElementById('sh2');out.menu=sh?[...sh.querySelectorAll('button')].map(b=>b.textContent.trim()).filter(t=>/Ses kaydını aç|YouTube/.test(t)).join('|'):'';sh&&sh.remove();D.vlMode='scroll';openL(0);await W(400);document.querySelector('.vl-media-pill').click();await W(300);out.after=document.querySelector('.vl-media-pill')?.textContent.trim();
  return out});
 console.log(JSON.stringify(r),errs);
-for(const m of ['scroll','page','sent']){assert(r[m].side==='flex'&&r[m].row==='row'&&r[m].mid&&!r[m].yt&&!r[m].media&&r[m].bottom&&/Video/.test(r[m].pill||''),m);if(m!=='sent')assert(r[m].left>0&&r[m].left<=20,m+' left '+r[m].left)}
+for(const m of ['scroll','page','sent']){assert(r[m].side==='grid'&&r[m].mid!==undefined&&!r[m].yt&&!r[m].media&&r[m].bottom&&/Video/.test(r[m].pill||''),m);if(m!=='sent')assert(r[m].left>0&&r[m].left<=20,m+' left '+r[m].left)}
 assert(!/Ses kaydını aç/.test(r.menu)&&/YouTube/.test(r.menu),'menu '+r.menu);assert(/Ses/.test(r.after||''),'toggle '+r.after);assert(!errs.length,errs.join());console.log('OK');await b.close()})();

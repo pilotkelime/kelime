@@ -3961,9 +3961,9 @@ body.dsel-mode .dstudy{display:none!important}
 .lgrid.lx-contlist .lrow2 .li>b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16.5px;line-height:1.28}
 
 
-/* v690: video ders ekranı — (1) video üstü düğmeler: solda ortada yatay tek sıra, koyu yarı saydam şerit (YouTube'un sol üstteki logosu ve alttaki süre/çubuğuyla çakışmaz) */
-#v .vlhead .vlplayer .vside{top:50%!important;bottom:auto!important;left:8px!important;right:auto!important;transform:translateY(-50%)!important;flex-direction:row!important;align-items:center!important;gap:2px!important;padding:3px 6px!important;border-radius:22px!important;background:rgba(0,0,0,.42)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;transition:opacity .25s}
-#v .vlhead .vlplayer .vside button{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;flex:0 0 38px!important}
+/* v690: video ders ekranı — (1) video üstü düğmeler: solda ortada 2×2 küçük kutu (YouTube'un sol üst logosu, ortadaki oynat düğmesi ve alttaki süre/çubuğuyla çakışmaz) */
+#v .vlhead .vlplayer .vside{top:52%!important;bottom:auto!important;left:6px!important;right:auto!important;transform:translateY(-50%)!important;display:grid!important;grid-template-columns:38px 38px;gap:2px!important;padding:3px!important;border-radius:16px!important;background:rgba(0,0,0,.42)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;transition:opacity .25s}
+#v .vlhead .vlplayer .vside button{width:38px!important;height:36px!important;min-width:38px!important;min-height:36px!important;flex:none!important}
 #v .vlhead .vlplayer.vl-overlay-idle .vside{opacity:.35}
 /* (2) video ⇄ ses kaydı düğmesi (eski YouTube düğmesinin yerinde) */
 .vsb .vl-media-pill{flex:none;width:auto!important;min-width:76px!important;height:48px;margin:0 0 0 6px;padding:0 12px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;gap:5px;box-shadow:none;font-size:13px;color:#c0392b!important;background:color-mix(in srgb,#e5484d 10%,transparent)!important;border:2px solid color-mix(in srgb,#e5484d 40%,transparent)!important}
@@ -3972,6 +3972,5 @@ body.dsel-mode .dstudy{display:none!important}
 :root[data-theme=dark] .vsb .vl-media-pill{color:#ff9a9a!important}:root[data-theme=dark] .vsb .vl-media-pill.on{color:#ffd66b!important}
 /* (4) metin biraz daha sola: metin alanı kenara 4px daha yakın, çeviri kutusunun iç boşluğu azaldı */
 body.vlmode main,body.vlpagemode main{padding-inline:6px!important}
-body.vlpagemode #v #vlpagescroll{margin-left:0!important;margin-right:0!important}
-body.vlpagemode #v #vpage{padding-left:2px!important;padding-right:2px!important}
+body.vlpagemode #v #vlpagescroll{margin-left:2px!important;margin-right:2px!important}/* #vpage'e iç boşluk VERME: sayfa adımı (sütun genişliği + boşluk) kayar */
 #vpage .vps-tr:not([hidden]){padding-left:7px!important;padding-right:7px!important}
