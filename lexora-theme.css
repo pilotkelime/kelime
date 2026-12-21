@@ -4439,3 +4439,14 @@ body.dsel-mode #dlist .drow.dsel-on :is(img.th,.dimg){opacity:.85}
 #sh2 .reader-prefs .rp-font-same[hidden]{display:none}
 /* v740: ders içinden açılan kelime kartında resim sözlükteki kartla AYNI: kırpılmaz, küçültülmez (eski: 24vh/34vh + cover alttan/üstten kesiyordu) */
 body.vlmode #sh .lq .pimg img.pic{object-fit:contain!important;max-height:none!important}
+
+/* v742: Gemini resim kartı */
+.lx-gem{display:grid;gap:10px}
+.lx-gem-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.lx-gem-stats div{padding:10px 6px;border-radius:12px;background:var(--soft,var(--bg));text-align:center;display:flex;flex-direction:column;gap:2px}.lx-gem-stats b{font-size:20px;color:var(--fg)}.lx-gem-stats small{font-size:12px;opacity:.7}
+.lx-gem-f{display:grid;gap:6px}.lx-gem-f>span{font-size:13px;font-weight:700;opacity:.75}
+.lx-gem-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:14px;background:var(--soft,var(--bg));border:1px solid var(--line)}
+.lx-gem-seg button{min-height:40px;border:0;border-radius:10px;background:transparent;color:var(--fg);font-weight:700;font-size:14px;padding:0 4px}
+.lx-gem-seg button.on{background:var(--ac);color:var(--on-ac,#fff);box-shadow:0 2px 6px color-mix(in srgb,var(--ac) 35%,transparent)}
+.lx-gem-go{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px!important;text-align:center}.lx-gem-go span{font-size:16px;font-weight:800}.lx-gem-go small{font-size:12.5px;font-weight:600;opacity:.9;line-height:1.3}
+.lx-gem-reset{justify-self:center;border:0;background:transparent;color:var(--ac);font-weight:700;font-size:14px;min-height:40px}.lx-gem-reset small{font-weight:600;opacity:.75;color:var(--fg)}
+.lx-gem-txt summary{font-size:14px;font-weight:700}.lx-gem-txt summary small{font-weight:500;opacity:.7}.lx-gem-txt div{padding:6px 0;font-size:13px;opacity:.8}
