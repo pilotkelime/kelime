@@ -4042,3 +4042,14 @@ body.vlmode.vl-ctl-exp .vctl.vlctl .vlx-r1>.vl-skip{width:56px!important;height:
 #v .vl-sentence-head .vsb:has(.vl-media-pill) .vl-media-pill{min-width:0!important;padding:0 9px!important}
 body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>.vlctl-right>.vl-action-btn,body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>.vlctl-right>.vcl{height:50px!important;min-height:50px!important}
 body.vlmode.vl-ctl-exp .vctl.vlctl .vlx-r1{position:relative;left:-4px}
+
+/* v695: KAYDIRMA modu SAYFA moduyla aynı görünür (tek fark kaydırma yönü): aynı cümle aralığı, aynı hiza, çeviri aynı işaretle (sol çizgi + hafif zemin). Satır aralığı ayarı ikisinde ortak (--rd-line) */
+#v #vls .vs{padding:0 2px!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#v #vls .vs .str:not([hidden]){display:block!important;margin:0 0 .35em!important;padding:5px 7px!important;border:0!important;border-left:3px solid var(--ac)!important;border-radius:6px!important;background:color-mix(in srgb,var(--ac) 7%,var(--card))!important;color:var(--muted)!important;font-size:.82em!important;line-height:1.45!important;font-style:italic!important;opacity:.75}
+/* v695: coin = kendi çizimimiz (rakamsız, Lexora simgeli), halkaya yapışık; sağ kenardan kırpılmasın. Çeviri işareti düz okuyucuda da aynı */
+#v .lq5 .vtop{padding-right:14px!important}
+#v .lq5 .vcoin.vring{margin-right:2px!important;overflow:visible!important}
+#v .lq5 .vcoin.vring .vr-in i.lx-coin{display:block!important;width:34px!important;height:34px!important;margin:0!important;font-size:0!important;line-height:0!important}
+#v .lq5 .vcoin.vring .vr-in i.lx-coin svg{display:block;width:34px;height:34px}
+#v .lq5 .vcoin.vring .vr-in{width:34px!important;height:34px!important}
+#v #txt .rdtr:not([hidden]){display:block!important;margin:0 0 .35em!important;padding:5px 7px!important;border:0!important;border-left:3px solid var(--ac)!important;border-radius:6px!important;background:color-mix(in srgb,var(--ac) 7%,var(--card))!important;color:var(--muted)!important;font-size:.82em!important;line-height:1.45!important;font-style:italic!important;opacity:.75}
