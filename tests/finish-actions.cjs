@@ -6,7 +6,7 @@ await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(1200);
 const r=await p.evaluate(async()=>{D.lang='de';D.courses=[{id:'c1',l:'de',n:'Mein Kurs'}];
  D.texts=[0,1,2].map(i=>({id:'t'+i,l:'de',c:'c1',n:'Lektion '+i,t:'Das ist Satz eins. Und Satz zwei.',au:'https://x.test/a'+i+'.mp3',cues:[{a:0,b:2,t:'Das ist Satz eins.'},{a:2,b:4,t:'Und Satz zwei.'}],so:i}));save();
  cur=0;tab='vlesson';const o={};
- vlFinish();const sh=document.getElementById('sh2');o.sheet=!!sh;const txt=sh?sh.innerText:'';o.chip=/Mein Kurs/.test(txt)&&/Kursa bak/.test(txt);o.replayBtn=/Dersi tekrar dinle/.test(txt);o.reviewBtn=/Kursu gözden geçir/.test(txt);o.next=/Bir sonraki derse geç/.test(txt);
+ vlFinish();const sh=document.getElementById('sh2');o.sheet=!!sh;const txt=sh?sh.innerText:'';o.chip=/Mein Kurs/.test(txt)&&/Kursa bak/.test(txt);o.replayBtn=/Dersi tekrar dinle/.test(txt);o.reviewBtn=/Kursu gözden geçir/.test(txt);o.next=/Derse başla/.test(txt)&&/Sıradaki:/.test(txt);/* v732: next-lesson button text */
  const first=sh.querySelector('.vl-finish-course');const idx=[...sh.children].findIndex(e=>e.contains(first));o.chipFirst=idx<=1;
  const _o=window.openL;window.openL=function(i){o.carry=JSON.stringify(vlCarry);return _o.apply(this,arguments)};vlReplay();window.openL=_o;o.re=window._vlRe;o.sheetGone=!document.getElementById('sh2');o.tab=tab;await new Promise(r=>setTimeout(r,500));
  try{vlStop()}catch(e){}
