@@ -3996,15 +3996,15 @@ body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl:has(.vl-min
 body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>.vlctl-left>*,body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>.vlctl-right>*{flex:none!important;margin:0!important;min-width:0!important;max-width:100%!important}
 body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>.vlctl-left>*:not(.vpl),body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>.vlctl-right>*{width:44px!important;height:46px!important}
 body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl:has(.vl-mini-btn)>.vlctl-right>*,body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl:has(.vl-mini-btn)>.vlctl-left>.vl-forward{width:38px!important}
-body.vlmode .vctl.vlctl #vspd2{order:1}
-body.vlmode .vctl.vlctl .vl-words-btn{order:2}
-body.vlmode .vctl.vlctl .vl-back{order:3}
+body.vlmode .vctl.vlctl .vlctl-left>#vspd2{order:2}
+body.vlmode .vctl.vlctl .vlctl-right>.vl-words-btn{order:1}
+body.vlmode .vctl.vlctl .vlctl-left>.vl-back{order:3}
 body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl #vpl2{order:4;width:52px!important;height:52px!important;min-width:52px!important;margin:-2px 0 -3px!important}
 body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl #vspd2{width:48px!important;font-size:14px!important;padding:0!important}
-body.vlmode .vctl.vlctl .vl-forward{order:5}
+body.vlmode .vctl.vlctl .vlctl-left>.vl-forward{order:5}
 body.vlmode .vctl.vlctl .vlctl-right>.vcl,body.vlmode .vctl.vlctl .vlctl-right>.ai-orb{order:6}
-body.vlmode .vctl.vlctl .vl-settings-btn{order:7}
-body.vlmode .vctl.vlctl .vl-mini-btn{order:8}
+body.vlmode .vctl.vlctl .vlctl-right>.vl-settings-btn{order:7}
+body.vlmode .vctl.vlctl .vlctl-right>.vl-mini-btn{order:8}
 body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vlctl-collapse{display:none!important}
 body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl .vlgrab{left:50%!important;margin-left:-60px!important;transform:none!important}
 body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vlctl-right>.vl-words-btn{width:44px!important}
@@ -4020,3 +4020,25 @@ body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vlctl-righ
 #v .lq5 .vcoin.vring .vr-in i{font-size:27px!important;line-height:1!important;display:block;margin:0 0 0 -1px}
 body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl .vlgrab{top:-13px!important;width:64px!important;height:14px!important;margin-left:-32px!important;border-radius:10px 10px 0 0!important;background:var(--card,#fff)!important;border:1px solid var(--line,#8884)!important;border-bottom:0!important;box-shadow:0 -2px 6px rgba(0,0,0,.08)!important}
 body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl .vlgrab i{width:30px!important;height:4px!important;margin:5px auto 0!important;background:color-mix(in srgb,var(--fg,#222) 45%,transparent)!important}
+
+/* v694: alt çubuk biraz daha büyük (parmak için): düğmeler 50px, oynat 58px; sıra: kelimeler, hız, ⟲5, OYNAT, 5⟳, AI, ayar, [küçült] */
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl{padding-top:12px!important;padding-bottom:10px!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>.vlctl-left>*:not(.vpl),body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>.vlctl-right>*{height:50px!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl #vpl2{width:58px!important;height:58px!important;min-width:58px!important;margin:-4px 0!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl{grid-template-columns:repeat(3,minmax(0,1fr)) 64px repeat(3,minmax(0,1fr))}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl:has(.vl-mini-btn){grid-template-columns:repeat(3,minmax(0,4fr)) 64px repeat(4,minmax(0,3fr))}
+/* genişletilmiş oynatıcı: oynat ortada (geri · OYNAT · ileri), alt sıra: tam ekran · hız · küçült */
+body.vlmode.vl-ctl-exp .vctl.vlctl .vlx-r1{display:flex!important;align-items:center;justify-content:center;gap:34px}
+body.vlmode.vl-ctl-exp .vctl.vlctl .vlx-r1>*{order:0!important;margin:0!important;flex:none!important}
+body.vlmode.vl-ctl-exp .vctl.vlctl .vlx-r1>.vpl{width:76px!important;height:76px!important;min-width:76px!important;border-radius:50%!important;background:var(--ac,#0d7e80)!important;color:var(--on-ac,#fff)!important}
+body.vlmode.vl-ctl-exp .vctl.vlctl .vlx-r1>.vpl svg{width:34px!important;height:34px!important}
+body.vlmode.vl-ctl-exp .vctl.vlctl .vlx-r1>.vpl svg path{fill:currentColor;stroke:currentColor}
+body.vlmode.vl-ctl-exp .vctl.vlctl .vlx-r1>.vl-skip{width:56px!important;height:56px!important}
+/* cümle modu üst satırı: Video/Ses düğmesi varken taşmasın → Tekrar yalnız simge, düğmeler arası boşluk dar */
+#v .vl-sentence-head .vsb:has(.vl-media-pill) .vl-repeat-label{display:none!important}
+#v .vl-sentence-head .vsb:has(.vl-media-pill) .vl-repeat{width:46px!important;min-width:46px!important;padding:0!important}
+#v .vl-sentence-head .vsb:has(.vl-media-pill){gap:5px!important;flex-wrap:nowrap!important;min-width:0}
+#v .vl-sentence-head .vsb:has(.vl-media-pill)>*{margin-left:0!important;margin-right:0!important}
+#v .vl-sentence-head .vsb:has(.vl-media-pill) .vl-media-pill{min-width:0!important;padding:0 9px!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>.vlctl-right>.vl-action-btn,body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>.vlctl-right>.vcl{height:50px!important;min-height:50px!important}
+body.vlmode.vl-ctl-exp .vctl.vlctl .vlx-r1{position:relative;left:-4px}

@@ -14,4 +14,4 @@ await pos();await p.mouse.click(cx,cy);out.tap=await st();await p.locator('.vlct
 const order=await p.evaluate(()=>[...document.querySelectorAll('.vside button')].map(b=>b.id||b.title));out.order=order;
 out.gear=await p.evaluate(()=>!!document.querySelector('.vl-settings-btn svg circle')&&!document.querySelector('.vside button[title*="ayarlar"] ')?.textContent.includes('⚙'));
 console.log(JSON.stringify(out),er);
-assert(!out.s0.e&&!out.s0.c&&out.up.e&&!out.down.e&&!out.down.c&&out.tap.c&&!out.tap.e&&!out.tap2.c&&!out.tap2.e&&out.order[0]==='vpl'&&out.order[1]==='vspd'&&out.gear,JSON.stringify(out));console.log('OK');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
+assert(!out.s0.e&&!out.s0.c&&out.up.e&&!out.down.e&&!out.down.c&&out.tap.c&&!out.tap.e&&!out.tap2.c&&!out.tap2.e&&out.order[0]==='vpl'&&/Tam ekran/.test(out.order[1])&&out.gear,JSON.stringify(out));console.log('OK');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
