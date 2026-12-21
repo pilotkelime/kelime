@@ -262,8 +262,8 @@ async function lxSlotImport(file,l){
   l=[...langs][0];const h3=d.querySelector('h3');if(h3)h3.textContent='Gemini resimleri · '+[...langs].map(x=>LNAME[x]||x.toUpperCase()).join(' + ')+' sözlüğü'+(files.length>1?' · '+files.length+' dosya':'');
   if(bad.length)toast('Okunamayan: '+bad.join(' · '));
   let plan=lxSlotPlan(notes,l),pos=0;plan.same=0;
-  // v744: paket yüklenince bu dilin "indirildi" kaydı silinir: resmi hâlâ eksik olan her kart sıradaki pakete yeniden girer
-  try{[...langs].forEach(x=>{for(const k of Object.keys(D.gslSent||{}))if(k.startsWith(x+':'))delete D.gslSent[k]});save()}catch(_){}
+  // v745: yalnız BU paketteki kartların "indirildi" kaydı silinir (resmi gelmeyen yeniden sıraya girer); henüz yüklenmemiş başka paketlerin kartları tekrar inmez
+  try{const S=D.gslSent||{};notes.forEach(r=>{const m=/lxslot_(\d+)_/.exec(r.tags||'');if(r.key&&m)delete S[r.key+'@'+(+m[1]-1)]});save()}catch(_){}
   // v648: aynı paket yeniden yüklenince zaten yerleşmiş resimler "incelemede" sayılmaz: resim birebir aynıysa "zaten yerinde" sayılır
   {const reps=plan.rv.filter(it=>it.replace&&it.j>=0);let n=0;for(const it of reps){if(!d.open)return;if(++n%10===0)out.textContent='Yerleşmiş resimler karşılaştırılıyor… '+n+' / '+reps.length;try{const w=D.words[it.k],s=w&&lxSlotInfo(w)[it.j];if(!s||!s.img)continue;const [a,b]=await Promise.all([(it.read||read)(it.img),getImg(s.img)]);if(a&&b&&await lxPhotoHash(a)===await lxPhotoHash(b)){plan.rv.splice(plan.rv.indexOf(it),1);plan.same++}}catch(_){}}}
   const summary=()=>plan.ok.length+' resim kendi anlamına yerleşecek · '+(plan.same?plan.same+' resim zaten yerinde · ':'')+plan.rv.length+' inceleme'+(plan.outside?' · sözlükte olmayan '+plan.outside:'')+(plan.noImg?' · resimsiz not '+plan.noImg:'');
