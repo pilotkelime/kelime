@@ -4349,3 +4349,9 @@ body.rdpagemode.vl-controls-collapsed .pgnav{margin:8px 0 calc(34px + env(safe-a
 .msh.lvpick>header{display:flex!important;flex-direction:row!important;align-items:baseline!important;justify-content:center!important;gap:8px!important;text-align:center}
 .msh.lvpick>header b,.msh.lvpick>header small{display:inline!important;width:auto!important;margin:0!important}
 .msh.lvpick .lvp-row .lvc.l4{border:2px dotted #c79a00!important;background:transparent!important;color:var(--fg,inherit)!important}
+
+/* v730: geri al çubuğu — tam genişlikte kutu yerine ortada küçük hap */
+.undob{left:50%!important;right:auto!important;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;gap:10px!important;padding:6px 6px 6px 14px!important;border-radius:999px!important;font-size:13.5px!important;line-height:1.25;box-shadow:0 6px 18px #0004!important}
+.undob>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.undob>button{flex:0 0 auto;width:auto!important;min-height:0!important;height:34px;margin:0!important;padding:0 12px!important;border-radius:999px!important;font-size:13px!important;font-weight:800;white-space:nowrap}
+.lxph-box{box-sizing:border-box;border-width:2px;box-shadow:none}
