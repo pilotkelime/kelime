@@ -97,4 +97,49 @@ const run=f=>f.c.testRun(()=>{},true);
  console.log('PASS: manual level, known mark, flag, newer local edit or identity change still ask.');
  let ph=f.c.syncDebug.conflictPanelHtml(f.kv.get('sync'),[]);assert(ph.includes('Drive’daki kaydı koru · daha yeni'));assert(/lx-btn-primary[^>]*syncConflictChoose\('[a-z0-9]+','R'\)/.test(ph));assert(!ph.includes('Bu cihazdaki kaydı koru ·'));
  console.log('PASS: conflict panel highlights the newer record.');
+
+ // Many conflicting words in the same and different shards, plus a Drive-only card.
+ const batchFixture=async()=>{
+  const x=fixture();const keys=['de:birnen','de:perfekte',...Array.from({length:1000},(_,i)=>'en:batch'+i)];
+  for(const k of keys)x.c.D.words[k]={w:k,tr:'first',s:1,lv:1};
+  await run(x);
+  for(const k of keys){
+   x.c.D.words[k].tr='phone';x.c.D.words[k].amod=10;
+   const file=x.remote['w-'+x.c.syncDebug.shard(k)];
+   file.data[k].tr='cloud';file.data[k].amod=20
+  }
+  const only='de:cloudonly';x.remote['w-'+x.c.syncDebug.shard(only)].data[only]={w:'cloudonly',tr:'only'};
+  for(const [name,file] of Object.entries(x.remote))if(name.startsWith('w-'))file.h=x.c.syncDebug.h53(JSON.stringify(file.data));
+  x.c.syncNow=policy=>x.c.testRun(()=>{},true,policy);
+  return {x,keys,only}
+ };
+ {
+  const {x,keys,only}=await batchFixture();
+  await assert.rejects(run(x),/Kelime çakışması: 1002/);
+  assert.equal(Object.keys(x.kv.get('sync').wconf).length,keys.length);
+  const before=x.fetches();await x.c.syncUseDevice();assert.equal(x.fetches(),before,'declined bulk action does nothing');
+  x.allow(true);
+  const result=await x.c.syncUseDevice();assert.equal(x.fetches(),before+1);
+  const copies=x.kv.get('syncConflictCopies');assert.equal(copies.length,keys.length);
+  assert(copies.every(c=>c.choice==='L'&&c.batch&&c.local.tr==='phone'&&c.remote.tr==='cloud'));
+  for(const k of keys)assert.equal(x.remote['w-'+x.c.syncDebug.shard(k)].data[k].tr,'phone');
+  assert.equal(x.c.D.words[only].tr,'only');assert.deepEqual(Object.keys(x.kv.get('sync').wconf),[]);
+  await run(x);assert.equal(x.kv.get('syncConflictCopies').length,keys.length);
+  x.c.D.words[x.key].tr='new local';changeRemote(x,w=>w.tr='new cloud');
+  await assert.rejects(run(x),/Kelime çakışması/);
+ }
+ {
+  const {x,keys}=await batchFixture();x.allow(true);
+  let calls=0,consent;
+  const result=await x.c.testRun(t=>{if(t.startsWith('Kelime parçaları')&&++calls===4)consent=x.c.syncUseDevice()},true);
+  await consent;assert.equal(result.batch,keys.length);assert.equal(x.kv.get('syncConflictCopies').length,keys.length);
+  assert.equal(Object.keys(x.kv.get('sync').wconf).length,0);
+ }
+ {
+  const x=await setupConflict();x.c.syncNow=policy=>x.c.testRun(()=>{},true,policy);x.allow(true);
+  x.failArchive(true);await assert.rejects(x.c.syncUseDevice(),/mock storage failure/);assert.equal(x.remote[x.name].data[x.key].tr,'uzak');
+  x.failArchive(false);changeRemote(x,w=>w.tr='changed after confirmation');
+  await assert.rejects(x.c.syncUseDevice(),/Kelime çakışması/);assert.equal(x.remote[x.name].data[x.key].tr,'changed after confirmation');
+ }
+ console.log('PASS: 1,002 conflicts in one batch, mid-run consent, Drive-only words, cancel, archive failure, later edits and no permanent preference.');
 })().catch(e=>{console.error(e);process.exitCode=1});
