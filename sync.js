@@ -99,6 +99,27 @@ function mergeWord(l,r,b,bh){
  return m;
 }
 
+// v681: a side that was never reviewed and holds no newer content edit loses
+// whole to the reviewed side. Level, known/suspend state, flag and card identity
+// must match, and a card reset by "Anki planını sıfırla" is never overridden by
+// an older review. The losing version is archived like a manual choice.
+function idleSide(k,l,r){
+ const lr=w=>{const t=w&&w.sc&&w.sc.lr;return Number.isFinite(t)&&t>0?t:0};
+ const idle=w=>!lr(w)&&!(w.sc&&(w.sc.reps>0||w.sc.t>0))&&!(w.int>0);
+ const am=w=>Number.isFinite(w.amod)?w.amod:0;
+ const test=(o,w)=>{
+  if(!idle(o)||!lr(w))return false;
+  if(o.s!==w.s||!!o.susp!==!!w.susp||(o.flag||0)!==(w.flag||0))return false;
+  if((o.lv||0)>1&&o.lv!==w.lv)return false;
+  const oh=wordHashes(o),wh=wordHashes(w);
+  if(oh[2]!==wh[2])return false;
+  if(oh[0]!==wh[0]&&!(am(w)>am(o)))return false;
+  const u=typeof D==='object'&&D&&D.scUndo;
+  if(u&&u.map&&u.map[k]&&!(lr(w)>u.at))return false;
+  return true};
+ return test(l,r)?'R':test(r,l)?'L':null;
+}
+
 // Persist the exact versions shown to the user; choices never apply to a
 // later edit or a different Drive file. Copies are stored before replacement.
 const CONFLICT_COPIES='syncConflictCopies';
@@ -200,7 +221,8 @@ async function runUnlocked(say,interactive){
      if(!m){
       const record=conflictRecord(k,l,r,base.wh[k],rem.id),prior=base.wconf[k];
       if(sameConflict(prior,record)&&(prior.choice==='L'||prior.choice==='R')){m=prior.choice==='L'?l:r;chosen.push(prior)}
-      else{base.wconf[k]=record;resumeWanted=false;throw new Error('Kelime çakışması: '+k+' — iki sürüm korundu. Veri Merkezi’ndeki Çakışmayı çöz bölümünü aç.');}
+      else{const auto=idleSide(k,l,r);if(auto){m=auto==='L'?l:r;chosen.push({...record,choice:auto,auto:true})}}
+      if(!m){base.wconf[k]=record;resumeWanted=false;throw new Error('Kelime çakışması: '+k+' — iki sürüm korundu. Veri Merkezi’ndeki Çakışmayı çöz bölümünü aç.');}
      }
      fin[k]=m;if(hj(m)!==lh[k])sops.push([k,m,lh[k]]);if(hj(m)!==rhh)differsFromRemote=true;continue}
     if(d==='L'){fin[k]=l;if(remoteChanged&&lh[k]!==rhh)differsFromRemote=true}
@@ -279,10 +301,11 @@ function conflictPanelHtml(base,copies){
  const archive=copies&&copies.length?'<button type="button" class="lx-btn lx-btn-secondary" style="min-height:44px;width:100%;margin-top:8px" onclick="syncConflictDownload()">Çakışma kopyalarını indir ('+copies.length+')</button>':'';
  if(!x)return archive;
  if(!/^[a-z0-9]+$/.test(x.id))return archive;
+ const stamp=w=>Math.max(Number.isFinite(w&&w.amod)?w.amod:0,Number.isFinite(w&&w.sc&&w.sc.lr)?w.sc.lr:0),sl=stamp(x.local),sr=stamp(x.remote),newer=sl>sr?'L':sr>sl?'R':'';
  return '<div class="box" style="margin:10px 0;overflow-wrap:anywhere"><b>⚠️ Çakışmayı çöz: '+esc(x.k)+'</b><p>İki kayıt otomatik birleştirilemiyor. Tarihler yalnızca bilgi amaçlıdır. Seçilen kaydın tamamı geçerli olur; diğer sürüm bu cihazda ayrı kopya olarak saklanır. Kopyayı indirebilirsin.</p>'+
   '<div style="display:grid;gap:8px;min-width:0">'+conflictVersion(x.local,'Bu cihaz')+conflictVersion(x.remote,'Google Drive')+'</div>'+
   (x.choice?'<p>Seçim kaydedildi. Eşitleme tamamlanmadı; yeniden dene veya seçimini değiştir.</p>':'')+
-  `<div style="display:grid;gap:8px;margin-top:12px"><button type="button" class="lx-btn lx-btn-primary" style="min-height:44px" onclick="syncConflictChoose('${x.id}','L')">Bu cihazdaki kaydı koru</button><button type="button" class="lx-btn lx-btn-secondary" style="min-height:44px" onclick="syncConflictChoose('${x.id}','R')">Drive’daki kaydı koru</button></div></div>`+archive;
+  `<div style="display:grid;gap:8px;margin-top:12px"><button type="button" class="lx-btn ${newer==='R'?'lx-btn-secondary':'lx-btn-primary'}" style="min-height:44px" onclick="syncConflictChoose('${x.id}','L')">Bu cihazdaki kaydı koru${newer==='L'?' · daha yeni':''}</button><button type="button" class="lx-btn ${newer==='R'?'lx-btn-primary':'lx-btn-secondary'}" style="min-height:44px" onclick="syncConflictChoose('${x.id}','R')">Drive’daki kaydı koru${newer==='R'?' · daha yeni':''}</button></div></div>`+archive;
 }
 async function refreshConflictPanel(){
  try{const host=document.getElementById&&document.getElementById('sync-conflicts');if(!host)return;const base=await kvGet('sync'),copies=await kvGet(CONFLICT_COPIES);if(document.getElementById('sync-conflicts')===host)host.innerHTML=conflictPanelHtml(base,copies)}
@@ -330,5 +353,5 @@ async function auto(){if(!autoEnabled()||window.lexoraRestoreStale()||restorePau
  try{await run(()=>{},false)}catch(e){if(e.message!=='GIRIS'&&e.message!=='DURDURULDU')localStorage.setItem(ERR,e.message)}}
 setTimeout(auto,2000);setInterval(auto,3*60*1000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&autoEnabled()&&resumeWanted&&!busy&&!stopReq)setTimeout(()=>{if(autoEnabled()&&resumeWanted&&!busy&&!stopReq)window.syncNow()},600);if(document.visibilityState==='visible'&&Date.now()-lastRun>(localStorage.getItem(ERR)?20*1000:5*60*1000))setTimeout(auto,800)});
-window.syncDebug={h53,decide,shard,auto,silentToken,wordHashes,mergeWord,chooseConflict,conflictPanelHtml};
+window.syncDebug={h53,decide,shard,auto,silentToken,wordHashes,mergeWord,chooseConflict,conflictPanelHtml,idleSide};
 })();

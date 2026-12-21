@@ -78,4 +78,23 @@ const run=f=>f.c.testRun(()=>{},true);
  assert.equal(f.kv.get('syncConflictCopies').length,2);assert.equal(Object.keys(f.kv.get('sync').wconf).length,0);assert.equal(f.c.D.words[f.key].tr,f.remote[f.name].data[f.key].tr);assert.equal(f.c.D.words[k2].tr,f.remote[f.name].data[k2].tr);
  console.log('PASS: two conflicts in the same shard retain both decisions and copies.');
 
+ // v681: one side never reviewed, other side reviewed and newer -> resolved without asking.
+ const idleCase=async(prep)=>{const x=fixture();await run(x);const lw=x.c.D.words[x.key];lw.sc={t:0,reps:0};lw.lv=1;lw.s=1;lw.amod=100;lw.x=1;changeRemote(x,w=>{w.sc={t:1,reps:1,lr:150};w.lv=1;w.s=1;w.hint='uzak ipucu';w.amod=200});if(prep)prep(x);return x};
+ f=await idleCase();await run(f);assert.equal(f.c.D.words[f.key].sc.reps,1);assert.equal(f.c.D.words[f.key].hint,'uzak ipucu');assert.deepEqual(copy(f.c.D.words[f.key]),f.remote[f.name].data[f.key]);
+ assert.equal(Object.keys(f.kv.get('sync').wconf).length,0);let ac=f.kv.get('syncConflictCopies');assert.equal(ac.length,1);assert.equal(ac[0].choice,'R');assert.equal(ac[0].auto,true);assert.equal(ac[0].local.x,1);await run(f);assert.equal(f.kv.get('syncConflictCopies').length,1);
+ console.log('PASS: unreviewed older local copy yields to reviewed newer Drive copy automatically; loser archived; second sync stable.');
+ f=fixture();await run(f);f.c.D.words[f.key].sc={t:1,reps:1,lr:150};f.c.D.words[f.key].lv=1;f.c.D.words[f.key].s=1;f.c.D.words[f.key].amod=200;changeRemote(f,w=>{w.sc={t:0,reps:0};w.lv=1;w.s=1;w.x=1});await run(f);
+ assert.equal(f.c.D.words[f.key].sc.lr,150);assert.equal(f.remote[f.name].data[f.key].sc.lr,150);assert.equal(f.kv.get('syncConflictCopies')[0].choice,'L');
+ console.log('PASS: mirror case keeps the reviewed local copy and uploads it.');
+ f=await idleCase(x=>{x.c.D.scUndo={at:500,map:{[x.key]:{}}}});await assert.rejects(run(f),/Kelime çakışması/);assert.equal(f.c.D.words[f.key].sc.reps,0);
+ f=await idleCase(x=>{x.c.D.scUndo={at:120,map:{[x.key]:{}}}});await run(f);assert.equal(f.c.D.words[f.key].sc.reps,1);
+ console.log('PASS: a plan reset is not undone by an older review; a review after the reset wins.');
+ f=await idleCase(x=>{x.c.D.words[x.key].lv=3});await assert.rejects(run(f),/Kelime çakışması/);
+ f=await idleCase(x=>{x.c.D.words[x.key].s=2});await assert.rejects(run(f),/Kelime çakışması/);
+ f=await idleCase(x=>{x.c.D.words[x.key].flag=1});await assert.rejects(run(f),/Kelime çakışması/);
+ f=await idleCase(x=>{x.c.D.words[x.key].tr='yerel yeni anlam';x.c.D.words[x.key].amod=300});await assert.rejects(run(f),/Kelime çakışması/);assert.equal(f.c.D.words[f.key].tr,'yerel yeni anlam');
+ f=await idleCase(x=>{x.c.D.words[x.key].of='en:root'});await assert.rejects(run(f),/Kelime çakışması/);
+ console.log('PASS: manual level, known mark, flag, newer local edit or identity change still ask.');
+ let ph=f.c.syncDebug.conflictPanelHtml(f.kv.get('sync'),[]);assert(ph.includes('Drive’daki kaydı koru · daha yeni'));assert(/lx-btn-primary[^>]*syncConflictChoose\('[a-z0-9]+','R'\)/.test(ph));assert(!ph.includes('Bu cihazdaki kaydı koru ·'));
+ console.log('PASS: conflict panel highlights the newer record.');
 })().catch(e=>{console.error(e);process.exitCode=1});
