@@ -3810,7 +3810,7 @@ body.vlmode:not(.vl-controls-collapsed):not(.vl-ctl-exp) .vctl.vlctl :is(.vlctl-
 body.vlmode:not(.vl-controls-collapsed):not(.vl-ctl-exp) .vctl.vlctl :is(.vlctl-left,.vlctl-right)>button:active{background:color-mix(in srgb,var(--fg,#10243d) 10%,transparent)!important}
 body.vlmode:not(.vl-controls-collapsed):not(.vl-ctl-exp) .vctl.vlctl .vlctl-left>.vpl{flex:0 0 48px!important;width:48px!important;max-width:48px!important;height:48px!important;border-radius:50%!important;background:var(--ac,#0d7e80)!important;color:#fff!important;box-shadow:0 3px 10px rgba(0,0,0,.18)!important}
 body.vlmode:not(.vl-controls-collapsed):not(.vl-ctl-exp) .vctl.vlctl .vlctl-left>.vl-speed{font-size:15px!important;font-weight:800!important;background:color-mix(in srgb,var(--fg,#10243d) 8%,transparent)!important;max-width:46px!important;height:38px!important;min-height:38px!important;border-radius:12px!important}
-body.vlmode:not(.vl-controls-collapsed):not(.vl-ctl-exp) .vctl.vlctl .vlctl-collapse{display:none!important}
+/* v702: .vlctl-collapse artık sağ cep, normal durumda da görünür */
 body.vlmode:not(.vl-controls-collapsed):not(.vl-ctl-exp) .vctl.vlctl .vl-skip svg{width:32px;height:32px}
 body.vlmode:not(.vl-controls-collapsed):not(.vl-ctl-exp) .vctl.vlctl .vl-action-btn svg{width:25px;height:25px}
 body.vlmode:not(.vl-controls-collapsed):not(.vl-ctl-exp) .vctl.vlctl .ai-orb{width:34px;height:34px}
@@ -3886,7 +3886,7 @@ body.vl-controls-collapsed #v .vpgnav{margin:0 70px calc(10px + env(safe-area-in
 #v .vlhead .vlplayer .vside .vpl svg.lx-i path{fill:#fff}
 body.vlmode:not(.vl-controls-collapsed):not(.vl-ctl-exp) .vctl.vlctl .vlctl-left>.vpl svg.lx-i{border:0!important;border-radius:0!important;color:#fff!important;stroke:#fff;width:26px;height:26px}
 body.vlmode:not(.vl-controls-collapsed):not(.vl-ctl-exp) .vctl.vlctl .vlctl-left>.vpl svg.lx-i path{fill:#fff}
-body.vlmode:not(.vl-controls-collapsed):not(.vl-ctl-exp) .vctl.vlctl :is(.vlctl-left,.vlctl-right)>button.vlctl-collapse{display:none!important}
+/* v702: .vlctl-collapse artık sağ cep, normal durumda da görünür */
 body.vlmode:not(.vl-controls-collapsed):not(.vl-ctl-exp) .vctl.vlctl .vl-skip svg.rd{width:34px;height:41px}
 body.vl-controls-collapsed #v .vpgnav{height:56px}
 
@@ -4005,7 +4005,7 @@ body.vlmode .vctl.vlctl .vlctl-left>.vl-forward{order:5}
 body.vlmode .vctl.vlctl .vlctl-right>.vcl,body.vlmode .vctl.vlctl .vlctl-right>.ai-orb{order:6}
 body.vlmode .vctl.vlctl .vlctl-right>.vl-settings-btn{order:7}
 body.vlmode .vctl.vlctl .vlctl-right>.vl-mini-btn{order:8}
-body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vlctl-collapse{display:none!important}
+
 body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl .vlgrab{left:50%!important;margin-left:-60px!important;transform:none!important}
 body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vlctl-right>.vl-words-btn{width:44px!important}
 
@@ -4057,9 +4057,9 @@ body.vlmode.vl-ctl-exp .vctl.vlctl .vlx-r1{position:relative;left:-4px}
 /* v696: alt çubuk — videoyu küçült oku çubuğun içinden çıktı: sağ üstte, ayar düğmesinin üstünde küçük cep (ortadaki kulp gibi). Çubukta sağda 3 düğme kalır (5⟳, AI, ayar) → sol 3 / sağ 3 tam simetri, AI ile ayar arası açılır */
 body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl:has(.vl-mini-btn){grid-template-columns:repeat(3,minmax(0,1fr)) 64px repeat(3,minmax(0,1fr))!important}
 body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl:has(.vl-mini-btn)>.vlctl-right>*,body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl:has(.vl-mini-btn)>.vlctl-left>.vl-forward{width:44px!important}
-body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>.vlctl-right>.vl-mini-btn{position:absolute!important;right:8px!important;top:-22px!important;width:50px!important;height:23px!important;min-height:0!important;min-width:0!important;padding:0!important;margin:0!important;border-radius:12px 12px 0 0!important;background:var(--card,#fff)!important;border:1px solid var(--line,#8884)!important;border-bottom:0!important;box-shadow:0 -2px 6px rgba(0,0,0,.08)!important;display:grid!important;place-items:center}
-body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>.vlctl-right>.vl-mini-btn svg{width:20px!important;height:20px!important}
-body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>.vlctl-right>.vl-mini-btn::after{content:"";position:absolute;left:-6px;right:-6px;top:-14px;bottom:-4px}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>.vlctl-right>.vlctl-collapse{position:absolute!important;right:8px!important;top:-22px!important;width:50px!important;height:23px!important;min-height:0!important;min-width:0!important;padding:0!important;margin:0!important;border-radius:12px 12px 0 0!important;background:var(--card,#fff)!important;border:1px solid var(--line,#8884)!important;border-bottom:0!important;box-shadow:0 -2px 6px rgba(0,0,0,.08)!important;display:grid!important;place-items:center}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>.vlctl-right>.vlctl-collapse svg{width:20px!important;height:20px!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>.vlctl-right>.vlctl-collapse::after{content:"";position:absolute;left:-6px;right:-6px;top:-14px;bottom:-4px}
 
 /* v697: sayfa modunda cümle ile çevirisi aynı sayfada kalır (çeviri görünürken cümle + çeviri bölünmez bir blok) */
 body.vlpagemode #v #vpage .vps:has(>.vps-tr:not([hidden])){display:block;break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid}
@@ -4129,3 +4129,16 @@ body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl.rdctl #rdpl
 body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl.rdctl #rdspd{width:46px!important;font-size:14px!important;padding:0!important}
 body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl.rdctl>.vlctl-right>*,body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl.rdctl>.vlctl-left>.vl-forward{width:38px!important}
 body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl.rdctl>.vlctl-right>.vl-words-btn{width:44px!important}
+
+/* v702: ORTA cep tek ok (çekmece): normalde ⌃, büyük oynatıcı açıkken ⌄; düz okuyucuda orta cep yok. SAĞ cep (.vlctl-collapse) sıralı gizle/göster; çubuktaki eski küçült düğmesi (.vl-mini-btn) gizli */
+body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl .vlgrab{width:66px!important;margin-left:-33px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23334155' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 15l7-7 7 7'/%3E%3C/svg%3E")!important;background-position:center!important}
+:root[data-theme=dark] body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl .vlgrab{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 15l7-7 7 7'/%3E%3C/svg%3E")!important}
+body.vlmode.vl-ctl-exp .vctl.vlctl .vlgrab{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23334155' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")!important}
+:root[data-theme=dark] body.vlmode.vl-ctl-exp .vctl.vlctl .vlgrab{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")!important}
+body.vlmode .vctl.vlctl.rdctl .vlgrab{display:none!important}
+body.vlmode .vctl.vlctl .vl-mini-btn{display:none!important}
+body.vlmode.vl-ctl-exp .vctl.vlctl .vlctl-collapse{display:none!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>.vlctl-right>.vlctl-collapse{order:9;width:50px!important;height:23px!important;right:8px!important;top:-22px!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl:has(.vl-mini-btn){grid-template-columns:repeat(3,minmax(0,1fr)) 64px repeat(3,minmax(0,1fr))!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>:is(.vlctl-left,.vlctl-right)>button.vlctl-collapse{display:grid!important;place-items:center;position:absolute!important;right:8px!important;top:-22px!important;width:50px!important;min-width:0!important;height:23px!important;min-height:0!important;flex:none!important;padding:0!important;margin:0!important;border-radius:12px 12px 0 0!important;background:var(--card,#fff)!important;border:1px solid var(--line,#8884)!important;border-bottom:0!important;box-shadow:0 -2px 6px rgba(0,0,0,.08)!important}
+body.vlmode .vctl.vlctl>.vlctl-right>button.vl-mini-btn.vl-action-btn{display:none!important}

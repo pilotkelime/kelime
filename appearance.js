@@ -16,7 +16,7 @@ const fonts={
 };
 const names={main:'Ana ders metni',sentence:'Cümle modu',translation:'Cümle çevirileri',gloss:'Kelime altı anlamları',list:'Ders içi kelime listesi',caption:'Ses ve video altyazıları',word:'Kelime penceresi'};
 const colors={auto:'Otomatik',accent:'Vurgu',blue:'Mavi',green:'Yeşil'};
-const ranges={size:['Yazı boyutu',14,36],line:['Satır aralığı',1,2.5,.05],icon:['Simge boyutu',20,29],gap:['Satır içi boşluk',7,20],tr:['Türkçe anlam',11,24],en:['İngilizce anlam',11,24],image:['Görsel boyutu',36,88]};
+const ranges={size:['Yazı boyutu',10,36],line:['Satır aralığı',1,2.5,.05],icon:['Simge boyutu',20,29],gap:['Satır içi boşluk',7,20],tr:['Türkçe anlam',11,24],en:['İngilizce anlam',11,24],image:['Görsel boyutu',36,88]};
 const base={ui:{font:'system',size:16,icon:24,gap:12},dict:{font:'system',size:17,tr:14,en:14,image:52,line:1.35}};
 function range(k,f){
  if(f!=='size')return ranges[f];
@@ -42,7 +42,7 @@ function write(p,k,o){
  const a={...p.appearance};p.appearance=a;
  if(o)a[k]={...o};else delete a[k];
  if(k==='main'){
-  const {font,size,line,weight}=o||{font:'system',size:19,line:1.65,weight:'normal'};
+  const {font,size,line,weight}=o||{font:'system',size:17,line:1.6,weight:'normal'};
   Object.assign(p,{font,size,line,weight});
   if(o)a.main={color:o.color};
  }
