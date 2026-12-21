@@ -4177,7 +4177,6 @@ body.vl-controls-collapsed.vlscrollmode #v .vlscroll-content{padding-bottom:calc
 .lx-lc .bar3.lx-prog .k{background:#22a06b!important}
 body.rdpagemode.vl-controls-collapsed .pgnav{margin:8px 0 calc(34px + env(safe-area-inset-bottom))!important}
 
-<<<<<<< Updated upstream
 /* Data Center — shared Drive panel and local ZIP controls */
 #v .lx-data2 .lx-data-drive{gap:12px;padding:15px 15px 8px}
 #v .lx-data2 .lx-data-drive-title{gap:10px}
@@ -4212,8 +4211,6 @@ body.rdpagemode.vl-controls-collapsed .pgnav{margin:8px 0 calc(34px + env(safe-a
 #v .lx-data2 .lx-data-tile .lx-crow-ico{width:38px;height:38px}
 #v .lx-data2 .lx-data-tile b{font-size:.94rem}
 @media(max-width:359px){#v .lx-data2 .lx-drive-actions{grid-template-columns:1fr}#v .lx-data2 .lx-drive-actions button{min-height:76px}#v .lx-data2 .lx-data-tile{gap:6px;padding:7px}}
-=======
 /* v709: kartta "bu cümlede bu anlam" seçimi (📍) — seçili olmayan anlamlarda soluk iğne */
 .slv button.ctxp{width:34px;height:30px;font-size:14px;opacity:.45;filter:grayscale(1);border-style:dashed}
 .slv button.ctxp:active{opacity:1;filter:none}
->>>>>>> Stashed changes
