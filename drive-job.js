@@ -15,7 +15,7 @@ async function zipFile(plan,i,progress){
 
 
 // Same transfer engine in the service worker and the foreground fallback.
-// Credentials never enter the queue. Store immutable groups separately and
+// Credentials never enter the queue. Index existing images by key and
 // release them in the same transaction that advances the confirmed part.
 const lxTransfer=(()=>{
  const name='lexora-drive-job-v1',api='https://www.googleapis.com/drive/v3/files';
@@ -48,12 +48,28 @@ const lxTransfer=(()=>{
   const at=Date.now(),id=at+'-'+Math.random().toString(36).slice(2);
   const job={id,at,stamp,limit,epoch,words:Object.keys(D.words).length,total:0,images:0,next:0,state:'active',
    msg:'Resimler arka planda hazırlanıyor…',folder:'',link:'',pending:'',verifiedFolder:false};
-  const data=new Blob([JSON.stringify(D)]);
-  await tx(q=>{q.clear();q.put(data,'seed');q.put(job,'job')});notify();return job
+  // Keep the dictionary in bounded string records. No second Blob store.
+  const json=JSON.stringify(D),step=128*1024;
+  job.chunks=Math.ceil(json.length/step);
+  await tx(q=>{
+   q.clear();
+   for(let i=0;i<job.chunks;i++)q.put(json.slice(i*step,(i+1)*step),['json',i]);
+   q.put(job,'job')
+  });notify();return job
  });
- async function prepare(job){
-  const seed=await get('seed');
+ const imagesLock=fn=>navigator.locks?navigator.locks.request(name+'-images',fn):fn();
+ async function dictionary(job){
+  if(!job.indexed)return get('data'); // v735 already staged
+  let seed;
+  if(job.chunks){
+   const rows=await tx(q=>q.getAll(IDBKeyRange.bound(['json',0],['json',job.chunks-1])),false);
+   if(rows.length!==job.chunks)throw Error('Yedek verisi eksik.');
+   seed=rows.join('')
+  }else seed=await get('seed'); // v735 failed while copying images
   if(!seed)throw Error('Başlangıç verisi eksik.');
+  return new Blob(['{"app":"kelime-atolyesi","v":2,"at":'+job.at+',"parts":'+job.total+',"data":',seed,'}'])
+ }
+ async function prepare(job){
   const groups=[[]];let size=0,images=0;
   const db=await new Promise((ok,no)=>{
    const r=indexedDB.open('kelime-img',1);
@@ -70,32 +86,81 @@ const lxTransfer=(()=>{
       const blob=c.value;
       if(!Number.isFinite(blob?.size)){t.abort();return}
       if(size+blob.size>job.limit&&groups.at(-1).length){groups.push([]);size=0}
-      groups.at(-1).push([c.key,blob]);size+=blob.size;images++
+      groups.at(-1).push([c.key,blob.size]);size+=blob.size;images++
      }
      c.continue()
     }
    })
   }finally{db.close()}
   const total=groups.length;
-  const data=new Blob(['{"app":"kelime-atolyesi","v":2,"at":'+job.at+',"parts":'+total+',"data":',seed,'}']);
+  // The queue stores just IDs and sizes. The previous version duplicated
+  // the entire collection here in one multi-gigabyte write transaction.
+  const indexed=true;
   await tx(q=>{
    groups.forEach((g,i)=>q.put(g,i));
-   q.put(data,'data');q.delete('seed');q.put({...job,total,images},'job')
+   q.put({...job,total,images,indexed},'job')
   });
-  Object.assign(job,{total,images});notify()
+  Object.assign(job,{total,images,indexed});notify()
  }
- const stage=(plan,epoch)=>exclusive(async()=>{
-  const previous=await read();
-  if(previous)throw Error('Önce bekleyen yedeği tamamla veya Yeni yedek seç.');
-  const {groups,data,...meta}=plan;
-  const job={...meta,epoch,next:0,state:'active',msg:'Arka plan yedeği hazır.',folder:'',link:'',pending:'',verifiedFolder:false};
-  await tx(q=>{
-   q.clear();
-   groups.forEach((g,i)=>q.put(g,i));
-   q.put(data,'data');q.put(job,'job')
+ async function imageValues(keys){
+  const db=await new Promise((ok,no)=>{
+   const r=indexedDB.open('kelime-img',1);
+   r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)
   });
-  notify();return job
- });
+  try{
+   return await new Promise((ok,no)=>{
+    const t=db.transaction('i'),store=t.objectStore('i');
+    const rs=keys.map(key=>store.get(key));
+    t.oncomplete=()=>ok(rs.map(r=>r.result));t.onabort=()=>no(t.error)
+   })
+  }finally{db.close()}
+ }
+ // Preserve the old bytes only when the app is replacing an original
+ // that has not yet been confirmed. New imports never require a copy.
+ async function protect(list,write){
+  return imagesLock(async()=>{
+   const j=await read().catch(()=>null);
+   if(j?.indexed&&j.next<j.total){
+    const keys=[...new Set(list.map(x=>x[0]))];
+    const old=await imageValues(keys);
+    if(old.some(Boolean)){
+     const remaining=await tx(q=>q.getAll(IDBKeyRange.bound(j.next,j.total-1)),false);
+     const needed=new Set(remaining.flat().map(x=>x[0]));
+     for(let i=0;i<keys.length;i++){
+      if(!old[i]||!needed.has(keys[i]))continue;
+      const key=['original',j.id,keys[i]];
+      if(await get(key))continue;
+      const bytes=await old[i].arrayBuffer();
+      await tx(q=>{
+       const r=q.get('job');
+       r.onsuccess=()=>{if(r.result?.id===j.id&&r.result.next<j.total)q.put(bytes,key)}
+      })
+     }
+    }
+   }
+   return write()
+  })
+ }
+ async function loadGroup(job,i){
+  if(!job.indexed)return get(i);
+  return imagesLock(async()=>{
+   const refs=await get(i);
+   if(!refs)throw Error('Resim dizini eksik.');
+   const images=await imageValues(refs.map(row=>row[0]));
+   const pinned=await new Promise(async(ok,no)=>{
+    try{
+     const db=await database(),t=db.transaction('q'),q=t.objectStore('q');
+     const rs=refs.map(([key])=>q.get(['original',job.id,key]));
+     t.oncomplete=()=>ok(rs.map(r=>r.result));t.onabort=()=>no(t.error)
+    }catch(e){no(e)}
+   });
+   return refs.map(([key,size],n)=>{
+    const b=pinned[n]?new Blob([pinned[n]]):images[n];
+    if(!b||b.size!==size)throw Error('Yedek hazırlanırken bir resim değişti veya silindi. Yeni yedek başlat.');
+    return [key,b]
+   })
+  })
+ }
  const clear=id=>exclusive(async()=>{
   const j=await read();if(j?.id!==id)return false;
   await tx(q=>q.clear());notify();return true
@@ -105,7 +170,7 @@ const lxTransfer=(()=>{
   return exclusive(async()=>{
    const j=await read();
    if(!j||j.id!==id||j.state==='done')return null;
-   j.state='active';j.msg='Yedek sürdürülüyor…';
+   j.state='active';delete j.authError;delete j.accountMismatch;j.msg='Yedek sürdürülüyor…';
    await tx(q=>{q.delete('pause');q.put(j,'job')});notify();return j
   })
  }
@@ -119,7 +184,10 @@ const lxTransfer=(()=>{
    if(msg)plan.msg=msg;
    await tx(q=>{
     if(plan.state==='done')q.clear();
-    else if(remove!==undefined){q.delete(remove);if(remove===0)q.delete('data')}
+    else if(remove!==undefined){q.delete(remove);if(remove===0){
+     q.delete('data');q.delete('seed');
+     if(plan.chunks)q.delete(IDBKeyRange.bound(['json',0],['json',plan.chunks-1]))
+    }}
     q.put(plan,'job')
    });
    notify();report?.({...plan})
@@ -137,7 +205,7 @@ const lxTransfer=(()=>{
    if(r.status===404&&allow404)return null;
    if(!r.ok){
     if(r.status===429||r.status>=500)throw transient('Drive geçici olarak kullanılamıyor.')
-    if(r.status===401)throw Error('Google oturumu sona erdi. Aynı hesapla devam et.');
+    if(r.status===401){plan.authError=true;throw Error('Google oturumu sona erdi. Drive’a devam et düğmesine dokun.')}
     if(r.status===404)throw Error('Yedek klasörü bulunamadı. Aynı Google hesabını seç.');
     if(r.status===403)throw Error('Drive iznini ve boş alanı kontrol et.');
     throw Error('Drive işlemi tamamlanamadı ('+r.status+'). Aynı hesapla tekrar dene.');
@@ -155,7 +223,7 @@ const lxTransfer=(()=>{
    if(fresh){folder=await newId(token);await checkpoint()}
    const fields='id,trashed,shared,webViewLink,appProperties,mimeType';
    const meta=fresh?null:await request(token,api+'/'+folder+'?fields='+fields,{},true);
-   if(!meta&&verifiedFolder)throw Error('Klasör bulunamadı. İlk seçtiğin Google hesabıyla devam et.');
+   if(!meta&&verifiedFolder){plan.authError=plan.accountMismatch=true;throw Error('Klasör bulunamadı. İlk seçtiğin Google hesabıyla devam et.')}
    const response=meta||await request(token,api+'?fields='+fields,{
     method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({id:folder,name:'Lexora Yedek - '+plan.stamp,mimeType:'application/vnd.google-apps.folder',appProperties:{lexoraSet:plan.id}})
@@ -203,7 +271,7 @@ const lxTransfer=(()=>{
   }
 
   if(!plan.total){
-   try{await prepare(plan)}
+   try{await imagesLock(()=>prepare(plan))}
    catch(e){
     plan.state='error';
     await checkpoint(e.name==='QuotaExceededError'?'Yedek için cihazda yeterli boş alan yok.':e.message||'Resimler hazırlanamadı.');
@@ -216,7 +284,7 @@ const lxTransfer=(()=>{
     await check();
     await destination(token);
     await checkpoint();
-    const group=await get(next),data=next?null:await get('data');
+    const group=await loadGroup(plan,next),data=next?null:await dictionary(plan);
     if(!group||(!next&&!data))throw Error('Yerel yedek parçası bulunamadı.');
     await checkpoint('Arka planda hazırlanıyor · '+(next+1)+'/'+plan.total);
     const file=await zipFile({...plan,groups:{[next]:group},data},next,()=>{});
@@ -240,7 +308,7 @@ const lxTransfer=(()=>{
   return 'done'
  }
  const run=(id,token,report)=>exclusive(()=>process(id,token,report));
- return {read,seed,stage,run,pause,resume,clear,channel,name}
+ return {read,seed,protect,run,pause,resume,clear,channel,name}
 })();
 
 if(typeof ServiceWorkerGlobalScope!=='undefined'&&self instanceof ServiceWorkerGlobalScope){

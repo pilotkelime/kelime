@@ -3,7 +3,12 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- No files claimed after background ZIP release.
+- No files claimed after Drive recovery release.
+
+## Drive ZIP recovery · v738
+- Reuse unexpired tab grants on resume. Keep the ZIP account hint only on the device when available. Explicit account switching lives under connection settings. Sync grants remain separate and network reconnect requires opt-in and an existing grant.
+- Reopen v735 failed image preparation using its existing dictionary seed. Store image keys and sizes, read one group at a time and protect overwritten originals through putImgs. Keep all replacement writes routed through putImgs. Already staged v735 groups still work.
+- Chromium with local Drive double passed legacy queue recovery, 1,281 synthetic images at the production part threshold, lost response, pause without another grant, restart, offline, restore and sync checks. No physical phone or real Google authorization used.
 
 ## Background Drive ZIP · v735
 - Service worker runs a persistent, versioned IndexedDB queue. Save the seed first, stage immutable groups, verify each Drive receipt and remove only confirmed temporary data. Preserve the original restore format and existing user stores. JSZip 3.10.1 is served locally under MIT.

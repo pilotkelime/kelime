@@ -29,5 +29,8 @@ function fixture(local=new Map([['lexora-gclient','test.apps.googleusercontent.c
  const pending=f.timers.find(([,t])=>t===600);assert(pending);f.c.syncSetAuto(false);await pending[0]();assert.deepEqual(f.calls,[],'queued resume rechecks preference');
  f=fixture();f.c.syncSetAuto(true);f.c.testFlags(true,false,true);f.local.set('lexora-gauto','0');f.events.storage({key:'lexora-gauto'});assert.equal(f.c.testState().stopReq,true);assert.equal(f.toggle.checked,false);
  f=fixture();f.c.syncSetAuto(true);f.local.set('lexora-restore-paused','1');await f.c.syncDebug.auto();await f.c.testRun(()=>{},true);assert.deepEqual(f.calls,[],'restore pause overrides auto and still requires manual confirmation');
+ f=fixture();f.c.syncSetAuto(true);f.local.delete('lexora-gsync');f.local.set('lexora-gsyncerr','Ağ hatası: Failed to fetch');
+ f.events.online();await f.timers.find(([,ms])=>ms===600)[0]();assert.deepEqual(f.calls,[false],'reconnect uses a valid token with no interactive login');
+ f.local.delete('lexora-gtok');await f.timers.find(([,ms])=>ms===600)[0]();assert.deepEqual(f.calls,[false],'no login popup on reconnect');
  console.log('PASS: default pause, manual sync, opt-in, stop, reload, pending resume, cross-tab and restore guard.');
 })().catch(e=>{console.error(e);process.exitCode=1});

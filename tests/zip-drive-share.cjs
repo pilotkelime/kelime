@@ -30,14 +30,15 @@ const root=path.resolve(__dirname,'..'),zip=process.env.JSZIP_BROWSER||path.join
     shares.push({gesture:navigator.userActivation.isActive,name:payload.files[0].name,one:payload.files.length});
     if(shares.length===1)throw new DOMException('Cancel','AbortError');
    };
-   window.google={accounts:{oauth2:{initTokenClient:c=>({requestAccessToken(){
-    calls.push([c.scope,navigator.userActivation.isActive]);c.callback({access_token:'demo-only'});
+   window.google={accounts:{oauth2:{initTokenClient:c=>({requestAccessToken(options){
+    calls.push([c.scope,navigator.userActivation.isActive,options.prompt,c.login_hint]);c.callback({access_token:'demo-only'});
    }})}}};
    const real=window.fetch;let i=0,meta,dir;
    window.uploads=[];window.drop=true;
    window.fetch=async(url,init)=>{
     if(!String(url).startsWith('https://www.googleapis.com/'))return real(url,init);
     const u=new URL(url);if(init.headers.Authorization!=='Bearer demo-only')throw Error('Auth');
+    if(u.pathname.endsWith('/about'))return Response.json({user:{emailAddress:'sample@example.invalid'}});
     if(u.pathname.endsWith('/generateIds'))return Response.json({ids:['test'+ ++i]});
     if(u.pathname.endsWith('/files')&&init.method==='POST'){
      const obj=JSON.parse(init.body);
@@ -87,14 +88,17 @@ const root=path.resolve(__dirname,'..'),zip=process.env.JSZIP_BROWSER||path.join
   await p.evaluate(()=>window.wrong=true);await wait('Klasör bulunamadı');
   await p.evaluate(()=>window.wrong=false);await hit('drive');await wait('Drive’da doğrulandı');await screen('saved');
   const r=await p.evaluate(()=>({uploads,calls,time:D.lastBackup,saved:Object.values(localStorage).join('').includes('demo-only')}));
-  assert.equal(r.uploads.length,2);assert(r.time&&!r.saved);assert.equal(r.uploads[0].index.id,r.uploads[1].index.id);
+  assert.equal(r.calls[0][2],'');assert.equal(r.uploads.length,2);assert(r.time&&!r.saved);assert.equal(r.uploads[0].index.id,r.uploads[1].index.id);
   assert.deepEqual(r.uploads.map(x=>x.data),[true,false]);assert.deepEqual(r.uploads.map(x=>x.imgs),[['resimler/one.jpg'],['resimler/two.jpg']]);
   assert(r.calls.every(([scope,gesture])=>scope.endsWith('/drive.file')&&gesture));
   assert.match(await hub.locator('#bs').textContent(),/Son yedek/);
   await hit('reset');assert(await hub.locator('#lx-data-zip').isHidden());
   await p.evaluate(()=>{delete D.lastBackup;window.pauseTest=true});
-  await hit('drive');await wait('Duraklatıldı');assert.equal(await p.evaluate(()=>D.lastBackup),undefined);
+  await hit('drive');await wait('Duraklatıldı');
+  const n=await p.evaluate(()=>calls.length);
+  assert.deepEqual(await p.evaluate(()=>calls.at(-1).slice(2)),['','sample@example.invalid']);assert.equal(await p.evaluate(()=>D.lastBackup),undefined);
   await hit('drive');await wait('Drive’da doğrulandı');
+  assert.equal(await p.evaluate(()=>calls.length),n,'reusing login on resume');
   await hit('reset');await p.evaluate(()=>{window.bad=true;delete D.lastBackup});await hit('drive');await wait('dosyası doğrulanamadı');
   assert.equal(await p.evaluate(()=>D.lastBackup),undefined);
   await p.evaluate(()=>{localStorage.removeItem('lexora-gclient');go('bak')});
