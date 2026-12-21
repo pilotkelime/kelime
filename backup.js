@@ -42,7 +42,7 @@ const lxZip=(()=>{
   if(!el('status'))return;
   say(msg);
   const btn=(id,label,hide=false,disabled=busy)=>{
-   const b=el(id);b.hidden=hide;b.disabled=disabled;
+   const b=el(id);if(!b)return;b.hidden=hide;b.disabled=disabled;
    if(label)b.querySelector('span').textContent=label;
   };
   btn('drive',next||folder?'Drive’a devam et':'Drive’a yedekle',finished);
@@ -50,6 +50,10 @@ const lxZip=(()=>{
   btn('share',ready?'Şimdi paylaş':'Paylaş',finished);
   btn('download',ready?'Parçayı indir':'İndir',finished);
   btn('reset','Yeni yedek',!plan&&!finished);
+  const toggle=el('options');
+  toggle.hidden=finished;
+  if(finished)document.getElementById('lx-data-zip').hidden=true;
+  toggle.setAttribute('aria-expanded',String(!document.getElementById('lx-data-zip').hidden));
   const pick=el('part');pick.disabled=busy;pick.hidden=!plan||plan.total<2;
   if(!pick.hidden){
    if(pick.options.length!==plan.total){
@@ -200,7 +204,7 @@ const lxZip=(()=>{
  function drive(){
   if(busy||finished)return;
   const cid=localStorage.getItem('lexora-gclient');
-  if(!cid){say('Üstteki Google Drive bölümünden bağlantıyı kur veya Paylaş’ı kullan.');return}
+  if(!cid){say('Önce Google Drive bağlantısını kur veya Paylaş’ı kullan.');return}
   if(!gis()){
    preload();say('Google bağlantısı hazırlanıyor…');
    return run('loader',async()=>say(await loading?'Google hazır. Drive düğmesine tekrar dokun.':'Google yüklenemedi. İnterneti kontrol et veya Paylaş’ı kullan.'));
@@ -262,7 +266,7 @@ function driveFresh(){try{if(localStorage.getItem('lexora-gsync')!=='1'||!localS
 function backupSnooze(ev){if(ev)ev.stopPropagation();try{localStorage.setItem('lexora-bak-snooze',String(Date.now()+3*864e5))}catch(e){}const n=document.querySelector('.nag.bak-nag');if(n)n.remove()}
 function backupNag(){const n=memo('wcount',()=>Object.keys(D.words).length);if(n<10)return'';const sn=typeof syncNag==='function'?syncNag():'';if(driveFresh())return sn;const a=backupAge();if(a!==null&&a<7)return sn;
  try{if((+localStorage.getItem('lexora-bak-snooze')||0)>Date.now())return sn}catch(e){}
- return sn+`<div class="box nag bak-nag" onclick="go('bak')"><span>💾 ${localStorage.getItem('lexora-gclient')?(a===null?'Henüz hiç yedek almadın.':a+' gündür yedek almadın.')+' Yedek almak için dokun.':'Verilerin yalnızca bu telefonda duruyor. Drive\'a otomatik yedek kurmak için dokun.'}</span><button type="button" class="bak-snooze" onclick="backupSnooze(event)" aria-label="3 gün sonra hatırlat">Sonra</button></div>`}
+ return sn+`<div class="box nag bak-nag" onclick="go('bak')"><span>💾 ${localStorage.getItem('lexora-gclient')?(a===null?'Henüz hiç yedek almadın.':a+' gündür yedek almadın.')+' Yedek almak için dokun.':'Verilerin yalnızca bu telefonda duruyor. Drive eşitlemesini kurmak için dokun.'}</span><button type="button" class="bak-snooze" onclick="backupSnooze(event)" aria-label="3 gün sonra hatırlat">Sonra</button></div>`}
 // v345: günlük otomatik kopya (yalnız telefonun içinde, son 3 gün). Uygulama hatasına/yanlış geri yüklemeye karşı; telefon silinirse korumaz, onun için Drive eşitlemesi ya da zip yedeği gerekir.
 const SNAPN=3;
 async function snapGet(){try{const db=await dataDb();return await new Promise(ok=>{const r=db.transaction('kv').objectStore('kv').get('autosnap');r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])})}catch(e){return[]}}
@@ -293,14 +297,36 @@ function lxDataHd(title,info){return `<div class="lx-data-hd"><b>${title}</b>${i
 function lxDataOpen(id,button){const panel=document.getElementById(id);if(!panel)return;const open=panel.hidden;panel.hidden=!open;button.setAttribute('aria-expanded',String(open));if(open){if(id==='lx-data-zip'){lxZip.paint();lxZip.preload()}panel.scrollIntoView({block:'center'})}}
 function lxDataImport(src){go('add');if(typeof lxOpenAddSrc==='function')lxOpenAddSrc(src)}
 function lxDataBack(fallback='settings'){if(typeof lxRouteDepth==='number'&&lxRouteDepth>0&&history.state&&history.state.lexoraRoute)history.back();else go(fallback)}
+// Share the same ZIP job, progress and resume controls with both delivery methods.
+function lxZipTools(){
+ setTimeout(()=>{if(document.getElementById('lz-box')){lxZip.paint();lxZip.preload()}},0);
+ return `<div id="lz-box">
+    <div id="lz-info"></div>
+    <div id="lz-status" role="status" aria-live="polite"></div>
+    <button type="button" class="lx-btn lx-btn-secondary" id="lz-pause" onclick="lxZip.pause()" hidden><span>Duraklat</span></button>
+    <a id="lz-link" class="lx-btn lx-btn-secondary" target="_blank" rel="noopener noreferrer" hidden>${lxIcon('folder')}Drive klasörünü aç</a>
+    <button type="button" id="lz-reset" class="lx-btn lx-btn-secondary" onclick="lxZip.reset()" hidden><span>Yeni yedek</span></button>
+    <button type="button" id="lz-options" aria-expanded="false" aria-controls="lx-data-zip" onclick="lxDataOpen('lx-data-zip',this)">
+      ${lxIcon('download')}<span>ZIP indir veya paylaş</span>${lxIcon('down')}
+    </button>
+    <section id="lx-data-zip" hidden aria-label="Tam yedek al">
+      <small>Kelimeler, dersler, ilerleme ve resimler bir veya daha fazla ZIP dosyasına kaydedilir.</small>
+      <select id="lz-part" aria-label="ZIP parçası" onchange="lxZip.choose(Number(this.value))" hidden></select>
+      <div class="lx-pair">
+        <button type="button" id="lz-download" class="lx-btn lx-btn-secondary" onclick="backupDownload()">${lxIcon('download')}<span>İndir</span></button>
+        <button type="button" id="lz-share" class="lx-btn lx-btn-secondary" onclick="backupShare()">${lxIcon('external')}<span>Paylaş</span></button>
+      </div>
+    </section>
+  </div>`
+}
 function backupScreen(){return`<div class="lx-bak lx-data lx-data2">
   <div class="phead"><button type="button" onclick="lxDataBack()" aria-label="Geri">${lxIcon('back')}</button><b>Veri Merkezi</b></div>
-  ${typeof syncBox==='function'?syncBox():''}
+  ${typeof syncBox==='function'?syncBox(lxZipTools()):lxZipTools()}
   <div class="lx-data-grid">
     ${lxDataTile('lx-data-in','download','İçe aktar')}
     ${lxDataTile('lx-data-out','external','Dışa aktar')}
-    ${lxDataTile('lx-data-zip','folder','Yedek al')}
     ${lxDataTile('lx-data-restore','undo','Geri yükle')}
+    <button type="button" class="lx-data-tile lx-rep-entry" onclick="go('repair')"><span class="lx-crow-ico">${lxIcon('tools')}</span><b>Kart onarımı</b></button>
   </div>
   <section id="lx-data-in" class="box lx-data-panel" hidden aria-label="İçe aktar">
     ${lxDataHd('İçe aktar','Anki destesi (.apkg): cihazdan veya Drive’dan; tekrar geçmişi ve medya ile gelir. LingQ: CSV, TSV, TXT. Kelime listesi: dosya veya yapıştırılan metin. Ders: PDF, EPUB, DOCX, TXT, SRT, JSON.')}
@@ -317,31 +343,12 @@ function backupScreen(){return`<div class="lx-bak lx-data lx-data2">
       <textarea id="b" rows="6" aria-label="Dışa aktarılan kelime listesi"></textarea>
     </div></details>
   </section>
-  <section id="lx-data-zip" class="box lx-bak-card lx-data-panel" hidden aria-label="Tam yedek al">
-    ${lxDataHd('Tam yedek (ZIP)','Kelimeler, seviyeler, Anki ilerlemesi, dersler, kart şablonları ve resimler tek veya parçalı ZIP dosyası olarak yedeklenir.')}
-    <div style="display:grid;gap:10px;min-width:0;overflow-wrap:anywhere" id="lz-box">
-      <button type="button" class="lx-btn lx-btn-primary" style="min-height:48px;width:100%" onclick="lxZip.drive()" id="lz-drive">${lxIcon('cloud')}<span>Drive’a yedekle</span></button>
-      <small>Drive’ımda yeni ve özel bir “Lexora Yedek” klasörü açılır. Yükleme bitene kadar sayfayı açık tut.</small>
-      <button type="button" class="lx-btn lx-btn-secondary" id="lz-pause" onclick="lxZip.pause()" hidden><span>Duraklat</span></button>
-      <div id="lz-info"></div>
-      <div id="lz-status" role="status" aria-live="polite"></div>
-      <a id="lz-link" class="lx-btn lx-btn-secondary" target="_blank" rel="noopener noreferrer" hidden>Drive klasörünü aç</a>
-      <select id="lz-part" aria-label="ZIP parçası" style="min-height:46px;width:100%" onchange="lxZip.choose(Number(this.value))" hidden></select>
-      <div class="lx-pair">
-        <button type="button" id="lz-download" class="lx-btn lx-btn-secondary" onclick="backupDownload()">${lxIcon('download')}<span>İndir</span></button>
-        <button type="button" id="lz-share" class="lx-btn lx-btn-secondary" onclick="backupShare()">${lxIcon('external')}<span>Paylaş</span></button>
-      </div>
-      <button type="button" id="lz-reset" class="lx-btn lx-btn-secondary" onclick="lxZip.reset()" hidden><span>Yeni yedek</span></button>
-    </div>
-    ${(setTimeout(()=>lxZip.paint(),0),'')}
-  </section>
   <section id="lx-data-restore" class="box lx-bak-card lx-data-panel" hidden aria-label="Geri yükle">
     ${lxDataHd('Geri yükle','Tek veya çok parçalı .zip yedeği seç. Tüm parçalar doğrulanmadan mevcut veriler değiştirilmez; parçaları tek tek veya gruplar hâlinde seçebilirsin.')}
     <label class="lx-file-btn"><span class="lx-btn-ico" aria-hidden="true">${lxIcon('download')}</span><span class="lx-file-copy"><b>Yedek dosyası seç</b></span><input type="file" multiple accept=".zip,application/zip" onchange="backupPick(this)"></label>
     <div id="restoreStage" class="lx-bak-msg" aria-live="polite"></div>${(setTimeout(()=>window.restoreParts&&window.restoreParts.status(),80),'')}
   </section>
   <div id="bm" class="lx-bak-msg" aria-live="polite"></div>
-  <button type="button" class="box lx-rep-entry" onclick="go('repair')"><span class="lx-crow-ico">🛠</span><span class="lx-crow-tx"><b>Kart onarımı</b></span><span aria-hidden="true">›</span></button>
   <details class="box lx-bak-details lx-data-safety"><summary><span class="lx-crow-ico">${lxIcon('clock')}</span><span class="lx-crow-tx"><b>Otomatik güvenlik kopyaları</b></span></summary><div id="asn" class="lx-bak-details-body"></div>${(setTimeout(snapFill,60),'')}</details>
 </div>`}
 

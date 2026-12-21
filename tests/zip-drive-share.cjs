@@ -63,7 +63,19 @@ const root=path.resolve(__dirname,'..'),zip=process.env.JSZIP_BROWSER||path.join
   });
   const hit=id=>p.locator('#lz-'+id).tap(),wait=txt=>p.waitForFunction(t=>document.querySelector('#lz-status')?.textContent.includes(t),txt).catch(async e=>{console.error(await p.locator('#lz-status').textContent(),errors);throw e});
   const screen=async state=>{if(process.env.ZIP_SHOTS)await p.screenshot({path:path.join(process.env.ZIP_SHOTS,colorScheme+'-'+state+'.png')})};
-  await p.locator('[aria-controls="lx-data-zip"]').tap();await screen('start');
+  const hub=p.locator('.lx-data-drive');
+  const setup=hub.locator('[aria-controls="lx-drive-config"]');
+  for(const sel of ['#syncgo','#lz-drive','.lx-data-auto','#lz-options','.lx-drive-settings']){
+   const control=hub.locator(sel);
+   assert(await control.isVisible(),sel);
+   assert((await control.boundingBox()).height>=44,sel);
+  }
+  assert(await hub.locator('#lx-data-zip').isHidden());
+  await setup.tap();assert(await hub.locator('#lx-drive-config').isVisible());await setup.tap();
+  await hub.locator('.lx-data-auto').tap();assert(await p.isChecked('#lx-sync-auto'));
+  await hub.locator('.lx-data-auto').tap();assert(!await p.isChecked('#lx-sync-auto'));
+  assert.equal(await p.evaluate(()=>calls.length),0);
+  await hit('options');await screen('start');
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390);
   await hit('share');await wait('hazır');await screen('ready');
   assert.equal(await p.evaluate(()=>shares.length),0);
@@ -78,11 +90,18 @@ const root=path.resolve(__dirname,'..'),zip=process.env.JSZIP_BROWSER||path.join
   assert.equal(r.uploads.length,2);assert(r.time&&!r.saved);assert.equal(r.uploads[0].index.id,r.uploads[1].index.id);
   assert.deepEqual(r.uploads.map(x=>x.data),[true,false]);assert.deepEqual(r.uploads.map(x=>x.imgs),[['resimler/one.jpg'],['resimler/two.jpg']]);
   assert(r.calls.every(([scope,gesture])=>scope.endsWith('/drive.file')&&gesture));
-  await hit('reset');await p.evaluate(()=>{delete D.lastBackup;window.pauseTest=true});
+  assert.match(await hub.locator('#bs').textContent(),/Son yedek/);
+  await hit('reset');assert(await hub.locator('#lx-data-zip').isHidden());
+  await p.evaluate(()=>{delete D.lastBackup;window.pauseTest=true});
   await hit('drive');await wait('Duraklatıldı');assert.equal(await p.evaluate(()=>D.lastBackup),undefined);
   await hit('drive');await wait('Drive’da doğrulandı');
   await hit('reset');await p.evaluate(()=>{window.bad=true;delete D.lastBackup});await hit('drive');await wait('dosyası doğrulanamadı');
   assert.equal(await p.evaluate(()=>D.lastBackup),undefined);
+  await p.evaluate(()=>{localStorage.removeItem('lexora-gclient');go('bak')});
+  assert.equal(await hub.locator('#lz-drive').count(),0);
+  assert(await hub.locator('#gcid').isHidden());
+  await setup.tap();assert(await hub.locator('#gcid').isVisible());await setup.tap();
+  await hit('options');assert(await hub.locator('#lz-share').isVisible());
   assert.deepEqual(errors,[]);await p.close();console.log(colorScheme,'OK');
  }
  }finally{await b.close()}
