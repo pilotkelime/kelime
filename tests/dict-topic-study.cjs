@@ -1,0 +1,24 @@
+// v687: dictionary topic (category) filter, multi-select, + study the filtered list; "Çalış" for hand-selected words.
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await(await b.newContext({serviceWorkers:'block',viewport:{width:390,height:844},deviceScaleFactor:2})).newPage();const errs=[];p.on('pageerror',e=>{if(!/serviceWorker/.test(String(e)))errs.push(String(e))});
+await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&typeof D!=='undefined');
+const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));D.lang='en';D.words={};D.df=null;
+ [['altitude','irtifa','Havacılık'],['runway','pist','Havacılık'],['verdict','karar','Hukuk'],['plaintiff','davacı','Hukuki / Tıbbi'],['apple','elma','Günlük'],['cat','kedi','']].forEach(([w,tr,c],i)=>{D.words['en:'+w]={w,l:'en',tr,s:1,lv:1,category:c,due:Date.now(),addAt:Date.now()-i}});
+ D.words['en:runways']={w:'runways',l:'en',tr:'pistler',s:1,lv:1,of:'en:runway'};save();
+ const out={};tab='dict';dq='';draw();await W(150);
+ out.cats=dictCats('en').map(c=>c.name+':'+c.n).join(',');
+ dfSheet();await W(60);out.chips=document.querySelectorAll('#dfLayer .dfx-g-cat .dch').length;
+ document.querySelector('#dfLayer .dfx-g-cat .dch[data-v="havacılık"]').click();document.querySelector('#dfLayer .dfx-g-cat .dch[data-v="hukuk"]').click();window._shot&&await window._shot();
+ out.on=document.querySelectorAll('#dfLayer .dfx-g-cat .dch.on').length;dfdApply();await W(150);
+ out.rows=[...document.querySelectorAll('#dlist .drow b')].map(x=>x.textContent).sort().join(',');out.badge=document.querySelector('.dtf .dtn')?.textContent;out.act=document.querySelectorAll('.dact .dch').length;out.n=document.getElementById('dstudyn').textContent;
+ document.getElementById('dstudy').click();await W(200);out.pool=pool0().map(w=>w.w).sort().join(',');document.querySelector('.study-back').click();await W(200);
+ document.querySelector('.dact .dch[data-v="hukuk"]').click();await W(150);out.after=[...document.querySelectorAll('#dlist .drow b')].map(x=>x.textContent).sort().join(',');
+ D.df.cat='all';draw();await W(150);
+ dSelStart('en:apple');dSel.add('en:cat');dSelBar();await W(50);const sb=document.querySelector('#dselbar .st');out.selBtn=!!sb&&!sb.disabled;sb.click();await W(200);out.selTab=tab;out.selPool=pool0().map(w=>w.w).sort().join(',');out.selCleared=!window.dSel;document.querySelector('.study-back').click();await W(200);out.back=tab;
+ return out});
+console.log(JSON.stringify(r),errs);
+assert(r.cats.startsWith('Havacılık:2')&&/Hukuk:1/.test(r.cats)&&/Hukuki:1/.test(r.cats)&&/Tıbbi:1/.test(r.cats)&&r.chips===5&&r.on===2,'topics');
+assert(r.rows==='altitude,runway,runways,verdict'&&r.badge==='2'&&r.act===2&&r.n==='4'&&r.pool==='altitude,runway,runways,verdict'&&r.after==='altitude,runway,runways','filter+study');
+assert(r.selBtn&&r.selTab==='study'&&r.selPool==='apple,cat'&&r.selCleared&&r.back==='dict','selection study');assert(!errs.length,errs.join());console.log('OK');
+await p.evaluate(()=>{dfSheet();document.querySelector('#dfLayer .dfx-g-cat .dch').click();document.querySelector('#dfLayer .dfx-body').scrollTop=9999});await p.waitForTimeout(300);await p.screenshot({path:'/tmp/f3.png'});
+await p.evaluate(()=>{dfClose();dSelStart('en:apple');dSel.add('en:cat');dSelBar()});await p.waitForTimeout(200);await p.screenshot({path:'/tmp/s3.png'});await b.close()})();

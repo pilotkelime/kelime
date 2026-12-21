@@ -3925,3 +3925,9 @@ body.vl-controls-collapsed #v .vpgnav{height:56px}
 :root[data-theme=dark] .dstudy{color:#bff0d2}
 body.dsel-mode .dstudy{display:none!important}
 @media(min-width:860px){.dstudy{bottom:24px}}
+
+/* v687: sözlük süzgecinde KONU çipleri (ad + sayı) ve seçim çubuğunda Çalış */
+.dfx2 .dfx-g-cat .dch{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;padding:7px 14px}
+.dfx2 .dfx-g-cat .dch span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dfx2 .dfx-g-cat .dch small{flex:0 0 auto;font-size:12px;font-weight:700;opacity:.65}
+.dselbar .dselacts .st{background:color-mix(in srgb,#2e9e5b 16%,var(--card,#fff));border-color:color-mix(in srgb,#2e9e5b 40%,var(--line,#0002));font-weight:800}
