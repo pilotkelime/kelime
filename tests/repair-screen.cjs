@@ -4,7 +4,7 @@ const r=await p.evaluate(async()=>{const w=(o)=>({l:'de',s:1,lv:1,...o});D.lang=
  const o={};go('bak');await new Promise(r=>setTimeout(r,300));o.bak=!!document.querySelector('.lx-rep-entry');o.bakOld=!!document.querySelector('[aria-label="Kart inceleme dosyası"]');
  go('dict');await new Promise(r=>setTimeout(r,600));o.dict=!!document.querySelector('.lx-rep-entry');
  go('repair');await new Promise(r=>setTimeout(r,300));const t=document.querySelector('.lx-rep').textContent;
- o.main=['Çalıştıklarımı indir','Düzeltme dosyasını yükle','Gemini paketi indir','Paketi yükle','Sarı bayraklı kartlar (1)','Kırmızı bayraklı kartlar (1)'].map(x=>t.includes(x));
+ o.main=['Çalıştıklarımı indir','Düzeltme dosyasını yükle','Gemini paketi indir','Paketi yükle','Sarı bayraklı · tüm diller (1)','Kırmızı bayraklı kartlar (1)'].map(x=>t.includes(x));
  o.moreClosed=!document.querySelector('.lx-rep-more').open;o.ids=['gslN','gslS','lxClaudeStatus','lxPhotoStatus','bjson','lxRepairStatus'].every(i=>document.getElementById(i));
  o.langs=document.querySelectorAll('.lx-rep-langs button').length;return o});
 console.log(JSON.stringify(r));

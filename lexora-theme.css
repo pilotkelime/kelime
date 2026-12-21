@@ -4176,3 +4176,38 @@ body.vl-controls-collapsed.vlscrollmode #v .vlscroll-content{padding-bottom:calc
 .lx-lc .bar3.lx-prog{background:var(--line,#8883)!important}
 .lx-lc .bar3.lx-prog .k{background:#22a06b!important}
 body.rdpagemode.vl-controls-collapsed .pgnav{margin:8px 0 calc(34px + env(safe-area-inset-bottom))!important}
+
+/* Data Center — shared Drive panel and local ZIP controls */
+#v .lx-data2 .lx-data-drive{gap:12px;padding:15px 15px 8px}
+#v .lx-data2 .lx-data-drive-title{gap:10px}
+#v .lx-data2 .lx-data-drive-title .lx-sync{margin-top:2px;background:none;padding:0;font-size:.81rem;color:var(--muted);line-height:1.35}
+#v .lx-data2 .lx-drive-settings{display:grid;place-items:center;flex:0 0 44px;height:44px;margin:0;padding:0;border:0;background:none;border-radius:14px;color:var(--muted);box-shadow:none}
+#v .lx-data2 .lx-drive-settings[aria-expanded=true]{background:var(--soft);color:var(--ac)}
+#v .lx-data2 .lx-drive-settings svg{width:22px;height:22px}
+#v .lx-data2 #lx-drive-config{display:grid;gap:8px;padding:12px;border-radius:14px;background:var(--soft);min-width:0;grid-template-columns:minmax(0,1fr)}
+#v .lx-data2 #lx-drive-config :is(input,.lx-btn){min-width:0;min-height:46px;margin:0;width:100%;white-space:normal}
+#v .lx-data2 .lx-drive-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#v .lx-data2 .lx-drive-actions button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:100px;padding:12px 5px;margin:0;border-radius:16px;border:1px solid transparent;text-align:center;background:var(--ac);color:var(--on-ac,#fff);font:inherit;font-size:.96rem;font-weight:750;line-height:1.25;white-space:normal;box-shadow:none}
+#v .lx-data2 .lx-drive-actions #syncgo{color:var(--ac);background:color-mix(in srgb,var(--ac) 9%,var(--card));border-color:color-mix(in srgb,var(--ac) 25%,var(--line))}
+#v .lx-data2 .lx-drive-actions #syncgo:only-child,#v .lx-data2 .lx-drive-actions:has([hidden]) #syncgo{grid-column:1/-1}
+#v .lx-data2 .lx-drive-actions button svg{width:24px;height:24px;margin-bottom:3px}
+#v .lx-data2 .lx-drive-actions button small{margin:0;font-size:.76rem;line-height:1.3;font-weight:500;color:inherit}
+#v .lx-data2 .lx-drive-actions #syncgo small{color:var(--muted)}
+#v .lx-data2 .lx-drive-actions button:active{filter:brightness(.92)}
+#v .lx-data2 .lx-data-auto .lx-crow-tx{display:grid;gap:2px}
+#v .lx-data2 .lx-data-auto small{font-size:.79rem;line-height:1.3;margin:0;color:var(--muted)}
+#v .lx-data2 #bs{font-size:.81rem;margin:1px 0 0;line-height:1.35;color:var(--muted)}
+#v .lx-data2 #lz-box{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;border-top:1px solid var(--line);padding-top:6px}
+#v .lx-data2 #lz-box :is(#lz-info,#lz-status):empty{display:none}
+#v .lx-data2 #lz-info{color:var(--muted);font-size:.82rem}
+#v .lx-data2 :is(#lz-status,#sm){background:var(--soft);color:var(--fg);font-size:.88rem;line-height:1.45;padding:10px 12px;border-radius:12px}
+#v .lx-data2 #lz-options{display:flex;align-items:center;gap:10px;min-height:46px;width:100%;margin:0;padding:0;border:0;box-shadow:none;background:none;font:inherit;font-size:.95rem;font-weight:650;color:var(--fg)}
+#v .lx-data2 #lz-options svg{width:20px;height:20px;color:var(--ac)}
+#v .lx-data2 #lz-options svg:last-child{margin-left:auto;color:var(--muted)}
+#v .lx-data2 #lz-options[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+#v .lx-data2 #lx-data-zip{display:grid;gap:8px;padding-bottom:8px;scroll-margin:120px 0}
+#v .lx-data2 #lz-box :is(.lx-btn,select){min-height:46px;min-width:0;width:100%;white-space:normal}
+#v .lx-data2 .lx-data-tile{gap:9px;min-height:64px;padding:10px}
+#v .lx-data2 .lx-data-tile .lx-crow-ico{width:38px;height:38px}
+#v .lx-data2 .lx-data-tile b{font-size:.94rem}
+@media(max-width:359px){#v .lx-data2 .lx-drive-actions{grid-template-columns:1fr}#v .lx-data2 .lx-drive-actions button{min-height:76px}#v .lx-data2 .lx-data-tile{gap:6px;padding:7px}}

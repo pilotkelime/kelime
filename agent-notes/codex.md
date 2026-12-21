@@ -3,7 +3,11 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- No files claimed after ZIP backup release.
+- No files claimed after Data Center update.
+
+## Data Center · v708
+- Grouped manual sync, automatic sync, direct ZIP backup, separate timestamps and connection settings in one Drive panel. Local ZIP actions remain available before setup. Kept the existing sync preference, transfer logic and storage.
+- Checked phone layouts at 390×844 and 320×780 in light and dark. Tested opt-in, setup, independent ZIP controls, restart, stop, restore, sharing and Drive retries using mock services. No physical phone or live Google credentials used.
 
 ## ZIP backup and sharing · v706
 - Prepare one ZIP part at a time and share on a fresh tap. Direct Drive upload creates a private, visible folder with drive.file permission, separate from appData sync. Only verified Drive completion updates the backup date. Resume requires keeping this page open.
