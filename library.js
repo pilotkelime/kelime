@@ -997,3 +997,14 @@ window.lxQuickLevel=function(t,st,l,lv,tr){const k=l+':'+t.toLowerCase(),o=D.wor
   setTimeout(()=>{addEventListener('pointerdown',out,true);addEventListener('scroll',onScroll,true)},0);
   if(!has&&!lxGlossGet(l,t)){try{lxGlossAsk(l,t).then(g=>{if(!pk.isConnected)return;if(!g)pk._miss=1;draw()}).catch(()=>{if(pk.isConnected){pk._miss=1;draw()}})}catch(_){pk._miss=1;draw()}}};
 })();
+// v705: Cümle modunda cümle ekranın en tepesine yapışmasın: altta boş yer varsa cümle (çevirisi ve kelime listesiyle birlikte)
+// boş alanın ~%40'ı kadar aşağı iner (en fazla ekranın %25'i). İçerik ekranı dolduruyorsa hiç kaymaz. Video, düz metin: aynı kural.
+function lxSentTarget(){try{if(tab==='vlesson'&&(D.vlMode||'scroll')==='sent')return document.querySelector('#vsent>.vt');if(tab==='lesson'&&mode==='sent')return document.querySelector('#p>#txt.sent2')}catch(_){}return null}
+function lxSentLift(){const el=lxSentTarget();if(!el||!el.isConnected)return;const par=el.parentElement,kids=[...par.children],i=kids.indexOf(el);
+ const bar=[...document.querySelectorAll('.vctl')].find(b=>b.getBoundingClientRect().height>0&&getComputedStyle(b).visibility!=='hidden'),limit=(bar?bar.getBoundingClientRect().top:innerHeight)-14;
+ const cur0=parseFloat(el.style.marginTop)||0;let bottom=0;kids.slice(i).forEach(k=>{const r=k.getBoundingClientRect();if(r.height>0&&getComputedStyle(k).position!=='fixed')bottom=Math.max(bottom,r.bottom+scrollY)});
+ const free=limit-(bottom-cur0),pad=Math.round(Math.max(0,Math.min(free*.4,innerHeight*.25)));if(Math.abs(pad-cur0)>2)el.style.marginTop=pad+'px';el.classList.add('lx-lift');
+ if(par._lxLiftEl!==el){par._lxLiftEl=el;try{window._lxLiftRO&&window._lxLiftRO.disconnect();if('ResizeObserver' in window){window._lxLiftRO=new ResizeObserver(()=>lxSentLiftSoon());kids.slice(i).forEach(k=>window._lxLiftRO.observe(k))}}catch(_){}}}
+function lxSentLiftSoon(){cancelAnimationFrame(window._lxLiftF);window._lxLiftF=requestAnimationFrame(()=>{try{lxSentLift()}catch(_){}})}
+(function(){const wrap=n=>{const f=window[n];if(typeof f!=='function'||f._lxLift)return;const g=function(){const r=f.apply(this,arguments);lxSentLiftSoon();setTimeout(lxSentLiftSoon,350);return r};g._lxLift=1;window[n]=g};wrap('sentMode');wrap('vlSentShow');
+ addEventListener('resize',lxSentLiftSoon);try{new MutationObserver(lxSentLiftSoon).observe(document.body,{attributes:true,attributeFilter:['class']})}catch(_){}})();
