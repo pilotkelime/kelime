@@ -28,3 +28,9 @@ Ek yüzeyler: kelime kartı (`card()` lingq.js), sözlük (lemma.js).
 - v395: kelime altı anlam rengi = currentColor (tema ile uyumlu). Koyu okuma temaları (night/ocean) için vurgu renkleri ayrıca tanımlı; yeni tema eklenirse `.w.s0/.l1..l4` renkleri de eklenmeli (anlam yazısı kelimenin rengini izler, ayrı renk verme).
 - Kelime altı anlam modları: off | learn (sarı) | blue (mavi) | all (mavi+sarı). Hızlı düğme menü AÇMAZ (lxGlossCycle). Yeniden çizim: lxRerender().
 - Metin düzeltme: kartta "Cümleyi düzenle" (lxOpenEditor) ayrı pencere; aynı hata başka yerdeyse onay kutusu; lxEditSentence/lxFixText.
+
+## v682 eklemeleri
+- Kelimeye dokunma TEK işlevden geçer: `lxWordTap(span,box,src,l)` (küçük anlam balonu; ikinci dokunuş / "Sözlük ›" = `cardAt`). Yüzeylerde doğrudan `cardAt` çağrılmaz.
+- Seviye değişince yeniden boyama: `lxSurfRefresh()` (sesli: vlRefresh, metin: lxRecolor('#txt') / sentMode).
+- Sesli dersin sayfa modu CSS sütunlarıyla sayfalanır; sayfa hesabı `vlPgOf(el)` ile yapılır, sabit cümle sayısı varsayılmaz.
+

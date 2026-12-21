@@ -15,7 +15,7 @@ for(const S of['paged','vsent','vscroll']){const ctx=await b.newContext({service
  const ok=mid===3&&/^habe heute keine$/i.test(card.trim())&&!err.length;if(!ok)bad.push(S+':'+mid+':'+card+':'+err.join('|'));console.log(S,mid,JSON.stringify(card));
  // kısa dokunuş: tek kelime
  await p.evaluate(()=>{if(window._cardClose)window._cardClose()});await p.waitForTimeout(300);
- await p.touchscreen.tap(pos.habe[0],pos.habe[1]);await p.waitForTimeout(500);
- const c2=await p.evaluate(()=>(document.querySelector('#sh .lqw')||{}).textContent||'');if(c2.trim()!=='habe')bad.push(S+' tap:'+c2);
+ await p.touchscreen.tap(pos.habe[0],pos.habe[1]);await p.waitForTimeout(400);
+ const c2=await p.evaluate(()=>{const b=document.querySelector('#lxpk .lxpk-w');return b?b.firstChild.textContent:''});await p.evaluate(()=>{try{lxPeekClose()}catch(_){}});if(c2.trim()!=='habe')bad.push(S+' tap:'+c2);
  await ctx.close()}
 console.log(bad.length?'FAIL '+bad.join(';'):'PASS');await b.close();process.exit(bad.length?1:0)})();

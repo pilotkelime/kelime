@@ -9,7 +9,7 @@ await p.evaluate(()=>{D.lang='en';D.vtr=true;D.readerPrefs={gloss:'learn'};
  window.lessonTranslation=(x,gi)=>['Bilim insanı mağarada antik bir levha buldu.','O, suyla bir hap yuttu.'][gi]||'';draw()});
 await p.waitForTimeout(900);
 const g=await p.evaluate(()=>[...document.querySelectorAll('#txt .w.hasgl')].map(e=>e.dataset.gl+'|'+e.textContent));
-await p.evaluate(()=>{const s=document.querySelector('#txt .w.hasgl');s.click()});await p.waitForSelector('#sh .lqw',{timeout:4000});
+await p.evaluate(()=>{const s=document.querySelector('#txt .w.hasgl');s.click();s.click()});await p.waitForSelector('#sh .lqw',{timeout:4000});
 const cw=await p.evaluate(()=>document.querySelector('#sh .lqw').textContent);
 console.log(JSON.stringify({g,cw}),err.join('|'));
 const ok=g.length===2&&g[0].startsWith('levha|tablet')&&g[1].startsWith('hap|tablet')&&cw==='tablet'&&!err.length;console.log(ok?'PASS':'FAIL');await b.close();process.exit(ok?0:1)})();
