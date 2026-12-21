@@ -3961,10 +3961,12 @@ body.dsel-mode .dstudy{display:none!important}
 .lgrid.lx-contlist .lrow2 .li>b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16.5px;line-height:1.28}
 
 
-/* v690: video ders ekranı — (1) video üstü düğmeler: solda ortada 2×2 küçük kutu (YouTube'un sol üst logosu, ortadaki oynat düğmesi ve alttaki süre/çubuğuyla çakışmaz) */
-#v .vlhead .vlplayer .vside{top:52%!important;bottom:auto!important;left:6px!important;right:auto!important;transform:translateY(-50%)!important;display:grid!important;grid-template-columns:38px 38px;gap:2px!important;padding:3px!important;border-radius:16px!important;background:rgba(0,0,0,.42)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;transition:opacity .25s}
-#v .vlhead .vlplayer .vside button{width:38px!important;height:36px!important;min-width:38px!important;min-height:36px!important;flex:none!important}
-#v .vlhead .vlplayer.vl-overlay-idle .vside{opacity:.35}
+/* v690: video ders ekranı — (1) video üstü düğmeler: solda yukarıdan aşağı, zeminsiz beyaz; YouTube düğmeleri gibi oynarken 3 sn sonra tamamen gizlenir, videoya dokununca / duraklatınca geri gelir */
+#v .vlhead .vlplayer .vside{top:27%!important;bottom:auto!important;left:8px!important;right:auto!important;transform:none!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:0!important;padding:0!important;border-radius:0!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;opacity:1;transition:opacity .3s}
+#v .vlhead .vlplayer .vside button{width:40px!important;height:27px!important;min-width:40px!important;min-height:27px!important;flex:0 0 27px!important}
+#v .vlhead .vlplayer .vside button svg{width:21px!important;height:21px!important}
+#v .vlhead .vlplayer .vside .vpl svg.lx-i{width:23px!important;height:23px!important}
+#v .vlhead .vlplayer.vl-overlay-idle .vside{opacity:0!important;pointer-events:none!important}
 /* (2) video ⇄ ses kaydı düğmesi (eski YouTube düğmesinin yerinde) */
 .vsb .vl-media-pill{flex:none;width:auto!important;min-width:76px!important;height:48px;margin:0 0 0 6px;padding:0 12px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;gap:5px;box-shadow:none;font-size:13px;color:#c0392b!important;background:color-mix(in srgb,#e5484d 10%,transparent)!important;border:2px solid color-mix(in srgb,#e5484d 40%,transparent)!important}
 .vsb .vl-media-pill.on{color:#9a6700!important;background:color-mix(in srgb,#f2b705 14%,transparent)!important;border-color:color-mix(in srgb,#f2b705 50%,transparent)!important}
@@ -3974,3 +3976,35 @@ body.dsel-mode .dstudy{display:none!important}
 body.vlmode main,body.vlpagemode main{padding-inline:6px!important}
 body.vlpagemode #v #vlpagescroll{margin-left:2px!important;margin-right:2px!important}/* #vpage'e iç boşluk VERME: sayfa adımı (sütun genişliği + boşluk) kayar */
 #vpage .vps-tr:not([hidden]){padding-left:7px!important;padding-right:7px!important}
+
+/* v692: ders ekranı üst çubuğu daha ince (okuma + video ortak): ince ilerleme çizgisi, küçük simgeler, coin halkası coine yapışık; video kenardan kenara (biraz daha büyük) */
+#v .lq5 .vtop{padding:2px 10px 2px 6px!important;gap:6px!important;min-height:0}
+#v .lq5 .vtop button.vx{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;flex:0 0 44px!important}
+#v .lq5 .vtop .vx svg{width:27px!important;height:27px!important}
+#v .lq5 .vprog{height:44px!important;margin-left:6px!important;margin-right:10px!important}
+#v .lq5 .vprog::before{height:5px!important;border-radius:3px!important}
+#v .lq5 .vprog i,#v .lq5 #vprog{height:5px!important;border-radius:3px!important}
+#v .lq5 .vprog::after{width:16px!important;height:16px!important;margin-left:-8px!important;border-width:3px!important}
+#v .lq5 .vprog .vprog-count,#v .lq5 .vprog #vprog-count{top:calc(50% + 9px)!important;font-size:11px!important;line-height:13px!important}
+#v .lq5 .vcoin.vring{flex:0 0 38px!important;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;margin-right:0!important}
+#v .lq5 .vcoin.vring .vr-in{width:31px!important;height:31px!important}
+#v .lq5 .vcoin.vring .vr-in i{font-size:19px!important}
+body.vlmode:not(.vmini) #v .lq5 .vlplayer:not(:fullscreen){width:100vw!important;max-width:none!important;margin-left:calc(50% - 50vw)!important;margin-right:calc(50% - 50vw)!important;border-radius:0!important}
+/* v692: alt oynatıcı çubuğu — simetrik: oynat tam ortada ve büyük, iki yanında geri/ileri; solda hız + kelimeler, sağda AI + ayar (+ videoda en sağda küçült oku). Izgara: sol 3 × 4 pay = sağ 4 × 3 pay → oynat hep ortada */
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr)) 60px repeat(3,minmax(0,1fr));align-items:center!important;justify-items:center;gap:0!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl:has(.vl-mini-btn){grid-template-columns:repeat(3,minmax(0,4fr)) 60px repeat(4,minmax(0,3fr))}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>.vlctl-left>*,body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>.vlctl-right>*{flex:none!important;margin:0!important;min-width:0!important;max-width:100%!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>.vlctl-left>*:not(.vpl),body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>.vlctl-right>*{width:44px!important;height:46px!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl:has(.vl-mini-btn)>.vlctl-right>*,body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl:has(.vl-mini-btn)>.vlctl-left>.vl-forward{width:38px!important}
+body.vlmode .vctl.vlctl #vspd2{order:1}
+body.vlmode .vctl.vlctl .vl-words-btn{order:2}
+body.vlmode .vctl.vlctl .vl-back{order:3}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl #vpl2{order:4;width:52px!important;height:52px!important;min-width:52px!important;margin:-2px 0 -3px!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl #vspd2{width:48px!important;font-size:14px!important;padding:0!important}
+body.vlmode .vctl.vlctl .vl-forward{order:5}
+body.vlmode .vctl.vlctl .vlctl-right>.vcl,body.vlmode .vctl.vlctl .vlctl-right>.ai-orb{order:6}
+body.vlmode .vctl.vlctl .vl-settings-btn{order:7}
+body.vlmode .vctl.vlctl .vl-mini-btn{order:8}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vlctl-collapse{display:none!important}
+body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl .vlgrab{left:50%!important;margin-left:-60px!important;transform:none!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vlctl-right>.vl-words-btn{width:44px!important}

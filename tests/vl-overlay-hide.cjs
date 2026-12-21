@@ -1,0 +1,20 @@
+// v692: buttons over the video are a plain vertical column at the left; while playing they hide completely after ~3s (like YouTube's own controls), come back on pause / tap; bottom bar is symmetric with play centred; slim top bar; extra speed steps.
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await(await b.newContext({serviceWorkers:'block',viewport:{width:390,height:844},deviceScaleFactor:2})).newPage();const errs=[];p.on('pageerror',e=>{if(!/serviceWorker/.test(String(e)))errs.push(String(e))});
+await p.route('**/www.youtube.com/**',r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&typeof D!=='undefined');
+const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));D.lang='en';D.vtr=true;D.vlMode='page';D.courses=[{id:'c1',l:'en',n:'K'}];const S=[];for(let i=0;i<40;i++)S.push('Sentence number '+i+' is here.');
+ D.texts=[{id:'v1',l:'en',c:'c1',n:'L',t:S.join(' '),cues:S.map((t,i)=>({a:i*4,b:i*4+4,t,tr:'Çeviri '+i})),yt:'https://www.youtube.com/watch?v=aaaaaaaaaaa'}];save();let st=1;
+ openL(0);await W(600);yp={getCurrentTime:()=>1,getPlayerState:()=>st,getDuration:()=>160,seekTo(){},playVideo(){st=1},pauseVideo(){st=2},setPlaybackRate(){},getPlaybackRate:()=>1,destroy(){},getVideoData:()=>({})};
+ const sd=document.querySelector('.vside'),pl=document.querySelector('.vlplayer'),cs=()=>getComputedStyle(sd),out={};vlOverlayWake();await W(100);const pb=pl.getBoundingClientRect(),sb=sd.getBoundingClientRect();
+ out.col=cs().flexDirection;out.bg=cs().backgroundColor;out.vis=cs().opacity;out.box={l:Math.round(sb.left-pb.left),t:Math.round(sb.top-pb.top),b:Math.round(pb.bottom-sb.bottom),w:Math.round(sb.width)};out.player={l:Math.round(pb.left),w:Math.round(pb.width)};
+ await W(3900);out.hidden=cs().opacity+'|'+cs().pointerEvents;st=2;vlOverlayWake();await W(3700);out.paused=cs().opacity+'|'+cs().pointerEvents;
+ const bar=document.querySelector('.vctl.vlctl').getBoundingClientRect(),q=s=>{const e=document.querySelector(s).getBoundingClientRect();return Math.round(e.left+e.width/2)};out.barMid=Math.round(bar.left+bar.width/2);out.play=q('#vpl2');out.back=q('.vlctl-left .vl-back');out.fwd=q('.vlctl-left .vl-forward');out.grab=q('.vlgrab');
+ out.order=[...document.querySelectorAll('.vctl.vlctl>.vlctl-left>*,.vctl.vlctl>.vlctl-right>*')].filter(e=>e.getBoundingClientRect().width>0).sort((a,b)=>a.getBoundingClientRect().left-b.getBoundingClientRect().left).map(e=>e.id||[...e.classList].find(c=>/back|forward|words|settings|mini|vcl|orb/.test(c))||e.className).join(',');
+ out.top=Math.round(document.querySelector('.vtop').getBoundingClientRect().height);out.barH=Math.round(document.querySelector('#vprog').getBoundingClientRect().height)||parseInt(getComputedStyle(document.querySelector('#vprog')).height);
+ vlSpeedMenu(document.getElementById('vspd2'));out.speeds=[...document.querySelectorAll('#vlSpeedMenu button')].map(b=>b.textContent).join(' ');document.getElementById('vlSpeedMenu')?.remove();return out});
+console.log(JSON.stringify(r),errs);
+assert(r.col==='column'&&r.bg==='rgba(0, 0, 0, 0)'&&r.vis==='1'&&r.box.l<=12&&r.box.t>=50&&r.box.b>=45&&r.box.w<=44,'column '+JSON.stringify(r.box));
+assert(r.hidden==='0|none'&&r.paused==='1|auto','hide/show '+r.hidden+' '+r.paused);assert(r.player.l===0&&r.player.w===390,'full-width video');
+assert(Math.abs(r.play-r.barMid)<=1&&Math.abs(r.grab-r.barMid)<=1&&r.back<r.play&&r.fwd>r.play&&Math.abs((r.play-r.back)-(r.fwd-r.play))<=8,'bar symmetric '+JSON.stringify(r));
+assert(/^vspd2,vl-words-btn,vl-back,vpl2,vl-forward,(vcl|ai-orb),vl-settings-btn,vl-mini-btn$/.test(r.order),'order '+r.order);assert(r.top<=50&&r.barH<=6,'slim top '+r.top+' '+r.barH);assert(/1\.1x 1\.2x 1\.25x/.test(r.speeds),r.speeds);assert(!errs.length,errs.join());console.log('OK');
+await p.evaluate(()=>{vlOverlayWake()});await p.waitForTimeout(200);await p.screenshot({path:'/tmp/vl-j.png'});await b.close()})();
