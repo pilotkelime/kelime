@@ -3962,10 +3962,10 @@ body.dsel-mode .dstudy{display:none!important}
 
 
 /* v690: video ders ekranı — (1) video üstü düğmeler: solda yukarıdan aşağı, zeminsiz beyaz; YouTube düğmeleri gibi oynarken 3 sn sonra tamamen gizlenir, videoya dokununca / duraklatınca geri gelir */
-#v .vlhead .vlplayer .vside{top:27%!important;bottom:auto!important;left:8px!important;right:auto!important;transform:none!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:0!important;padding:0!important;border-radius:0!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;opacity:1;transition:opacity .3s}
-#v .vlhead .vlplayer .vside button{width:40px!important;height:27px!important;min-width:40px!important;min-height:27px!important;flex:0 0 27px!important}
-#v .vlhead .vlplayer .vside button svg{width:21px!important;height:21px!important}
-#v .vlhead .vlplayer .vside .vpl svg.lx-i{width:23px!important;height:23px!important}
+#v .vlhead .vlplayer .vside{top:4px!important;bottom:auto!important;left:4px!important;right:auto!important;transform:none!important;display:grid!important;grid-template-columns:46px 46px;gap:0!important;padding:0!important;border-radius:0!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;opacity:1;transition:opacity .3s}
+#v .vlhead .vlplayer .vside button{width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;flex:none!important;font-size:16px!important;font-weight:800!important;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.7)}
+#v .vlhead .vlplayer .vside button svg{width:27px!important;height:27px!important;filter:drop-shadow(0 1px 2px #000) drop-shadow(0 0 6px rgba(0,0,0,.7))!important}
+#v .vlhead .vlplayer .vside .vpl svg.lx-i{width:30px!important;height:30px!important}
 #v .vlhead .vlplayer.vl-overlay-idle .vside{opacity:0!important;pointer-events:none!important}
 /* (2) video ⇄ ses kaydı düğmesi (eski YouTube düğmesinin yerinde) */
 .vsb .vl-media-pill{flex:none;width:auto!important;min-width:76px!important;height:48px;margin:0 0 0 6px;padding:0 12px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;gap:5px;box-shadow:none;font-size:13px;color:#c0392b!important;background:color-mix(in srgb,#e5484d 10%,transparent)!important;border:2px solid color-mix(in srgb,#e5484d 40%,transparent)!important}
@@ -4008,3 +4008,15 @@ body.vlmode .vctl.vlctl .vl-mini-btn{order:8}
 body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vlctl-collapse{display:none!important}
 body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl .vlgrab{left:50%!important;margin-left:-60px!important;transform:none!important}
 body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vlctl-right>.vl-words-btn{width:44px!important}
+
+/* v693: üst çubuk — çıkış düğmesi büyük; ilerleme çizgisi ile sayı arasında boşluk; coin halkası coine yapışık (arada beyaz yok). Alt çubuk kulpu: oynat düğmesine yapışmayan, çubuğun üstünde küçük net çıkıntı */
+#v .lq5 .vtop{padding-top:4px!important;padding-bottom:6px!important}
+#v .lq5 .vtop button.vx:first-child svg{width:34px!important;height:34px!important}
+#v .lq5 .vprog::before,#v .lq5 .vprog i,#v .lq5 #vprog{transform:translateY(-6px)!important}
+#v .lq5 .vprog::after{transform:translateY(-6px)!important}
+#v .lq5 .vprog .vprog-count,#v .lq5 .vprog #vprog-count{top:calc(50% + 8px)!important;font-size:11.5px!important}
+#v .lq5 .vcoin.vring{flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important}
+#v .lq5 .vcoin.vring .vr-in{width:33px!important;height:33px!important;background:transparent!important;overflow:visible}
+#v .lq5 .vcoin.vring .vr-in i{font-size:27px!important;line-height:1!important;display:block;margin:0 0 0 -1px}
+body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl .vlgrab{top:-13px!important;width:64px!important;height:14px!important;margin-left:-32px!important;border-radius:10px 10px 0 0!important;background:var(--card,#fff)!important;border:1px solid var(--line,#8884)!important;border-bottom:0!important;box-shadow:0 -2px 6px rgba(0,0,0,.08)!important}
+body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl .vlgrab i{width:30px!important;height:4px!important;margin:5px auto 0!important;background:color-mix(in srgb,var(--fg,#222) 45%,transparent)!important}

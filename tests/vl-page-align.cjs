@@ -10,5 +10,5 @@ const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));
  const pl=document.querySelector('.vlplayer').getBoundingClientRect(),sd=document.querySelector('.vside').getBoundingClientRect();out.side={right:Math.round(sd.right-pl.left),top:Math.round(sd.top-pl.top),bot:Math.round(pl.bottom-sd.bottom),cx:Math.round(pl.width/2)};out.textLeft=Math.round(document.querySelector('#vpage .vps').getClientRects()[0].left);vlPgGo(Math.floor(n/2),false);await W(200);return out});
 console.log(JSON.stringify(r),errs);
 assert(r.n>10,'many pages');for(const o of r.off)assert(o==='0/0','page aligned '+r.off.join(' '));
-assert(r.side.right<r.side.cx-45&&r.side.top>=50&&r.side.bot>=50,'side box clear of logo/play/bottom '+JSON.stringify(r.side));assert(!errs.length,errs.join());console.log('OK');
+assert(r.side.right<r.side.cx-45&&r.side.bot>=110,'side box clear of logo/play/bottom '+JSON.stringify(r.side));assert(!errs.length,errs.join());console.log('OK');
 await p.screenshot({path:'/tmp/vl-h.png'});await b.close()})();
