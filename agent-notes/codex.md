@@ -3,7 +3,11 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- No files claimed after Drive conflict release.
+- No files claimed after Drive resume release.
+
+## Resume interrupted first Drive sync · v747
+- Keep a local job marker for opted-in runs with a valid grant. Re-list Drive after reload, resume or transient failures. Never persist blanket word decisions. A paused, stopped, or expired first sync cannot resume via this marker.
+- Verified with mocked Drive in Chromium at 390×844, including page reload during a hung request and HTTP 503 recovery. Stop, restore, expiry, conflict and progress checks passed. Browser suspension still pauses execution. No physical phone or live Drive tests.
 
 ## Drive conflict batch · v740
 - Collect unresolved word conflicts across shards. Allow a confirmed device preference for this run only, including mid-run. Preserve individual choices and archive both records before replacing anything. Recheck remote shards, skip automatic retries while waiting for decisions.
