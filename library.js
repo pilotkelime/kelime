@@ -978,21 +978,23 @@ window.lxQuickLevel=function(t,st,l,lv,tr){const k=l+':'+t.toLowerCase(),o=D.wor
  function eat(){const h=e=>{e.stopPropagation();e.preventDefault()};addEventListener('click',h,{capture:true,once:true});setTimeout(()=>removeEventListener('click',h,true),450)}
  function out(e){const pk=document.getElementById('lxpk');if(!pk)return;const t=e.target;if(pk.contains(t))return;if(t.closest&&t.closest('.w')&&t.closest(SURF))return;if(t.closest&&t.closest(SURF))eat();close(true)}
  function onScroll(e){const pk=document.getElementById('lxpk');if(!pk||(e.target&&e.target.nodeType===1&&pk.contains(e.target)))return;cancelAnimationFrame(pk._raf);pk._raf=requestAnimationFrame(()=>{if(!pk.isConnected)return;const sp=pk._span,r=sp&&sp.isConnected&&sp.getClientRects()[0];if(!r||r.bottom<40||r.top>(typeof vlBarTop==='function'?vlBarTop():innerHeight)-10||r.right<0||r.left>innerWidth){close(true);return}place(pk,sp)})}
- function close(resume){const pk=document.getElementById('lxpk');if(!pk)return;if(pk._span)pk._span.classList.remove('lxpk-on');pk.remove();removeEventListener('pointerdown',out,true);removeEventListener('scroll',onScroll,true);if(resume&&tab==='vlesson'){try{vlCardResume()}catch(_){}}}
+ function close(resume){const pk=document.getElementById('lxpk');if(!pk)return;if(pk._span)pk._span.classList.remove('lxpk-on');try{document.querySelectorAll('.w.lxpk-on').forEach(x=>x.classList.remove('lxpk-on'))}catch(_){}pk.remove();removeEventListener('pointerdown',out,true);removeEventListener('scroll',onScroll,true);if(resume&&tab==='vlesson'){try{vlCardResume()}catch(_){}}}
  window.lxPeekClose=function(resume){close(!!resume)};
  function place(pk,span){const r=span.getClientRects()[0]||span.getBoundingClientRect(),W=pk.offsetWidth,H=pk.offsetHeight,bar=typeof vlBarTop==='function'?vlBarTop():innerHeight,cx=r.left+r.width/2,left=Math.max(8,Math.min(innerWidth-W-8,cx-W/2));
   const below=r.bottom+10+H<=bar-6,top=below?r.bottom+10:Math.max(8,r.top-H-10);pk.style.left=left+'px';pk.style.top=top+'px';pk.classList.toggle('up',!below);pk.style.setProperty('--ax',Math.max(18,Math.min(W-18,cx-left))+'px')}
- window.lxWordTap=function(span,box,src,lang){const old=document.getElementById('lxpk'),was=!!old;
-  if(was&&old._span===span){close(false);cardAt(span,box,src,lang);return}
+ // v719: öbek üyesi kelimede dokunuş sırası (tüm diller, tüm okuma modları): 1) kelimenin kendi anlamı → 2) aynı kelimeye yine dokununca ÖBEĞİN anlamı (bütün öbek çerçevelenir) → 3) bir daha dokununca öbeğin sözlük kartı.
+ window.lxWordTap=function(span,box,src,lang,phMode){const old=document.getElementById('lxpk'),was=!!old,phK=span.dataset.ph,canPh=!!(phK&&D.words[phK]);phMode=!!phMode&&canPh;
+  if(was&&old._span===span&&!phMode){const wasPh=!!old._ph;close(false);if(canPh&&!wasPh){lxWordTap(span,box,src,lang,true);return}window._phTap=canPh?{span,t:Date.now()}:null;cardAt(span,box,src,lang);return}
+  let phSp=[span];if(phMode){try{const sp=wordSpans(box),i=sp.indexOf(span),g=x=>x&&x.dataset&&x.dataset.ph===phK&&x.dataset.pi===span.dataset.pi;let a=i,b=i;while(a>0&&g(sp[a-1]))a--;while(b<sp.length-1&&g(sp[b+1]))b++;if(i>=0)phSp=sp.slice(a,b+1)}catch(_){}}
   if(was)close(false);else if(tab==='vlesson'){try{vlCardPause()}catch(_){}}else{try{rdStop()}catch(_){}}
-  const l=lang,t=span.textContent,k=l+':'+t.toLowerCase(),own=D.words[k];let lk=null;try{lk=findLemma(l,t)}catch(_){}const base=lk&&lk!==k?D.words[lk]:null,vb=base&&(base.tr||base.en||!own||!own.tr)?base:own,sCx=(typeof lxSpanCtx==='function'&&lxSpanCtx(span))||null,trS=sCx?sCx.tr:trOfSpan(span),cxA=sCx?{l,word:t,s:sCx.s}:null;
-  if(span.dataset.ph)window._phTap={span,t:Date.now()};
+  const l=lang,t=phMode?phK.slice(l.length+1):span.textContent,tShow=phMode?phSp.map(x=>x.textContent).join(' '):t,k=phMode?phK:l+':'+t.toLowerCase(),own=D.words[k];let lk=null;try{if(!phMode)lk=findLemma(l,t)}catch(_){}const base=lk&&lk!==k?D.words[lk]:null,vb=base&&(base.tr||base.en||!own||!own.tr)?base:own,sCx=(typeof lxSpanCtx==='function'&&lxSpanCtx(span))||null,trS=sCx?sCx.tr:trOfSpan(span),cxA=sCx?{l,word:t,s:sCx.s}:null;
+  window._phTap=null;
   let senses=[];try{senses=vb&&vb.tr?senseList(vb.tr):[]}catch(_){}
   const st=own&&own.s?own.s:(base&&base.s?base.s:0),complex=!!(base||senses.length>1||(vb&&(vb.sl||vb.sn||vb.of))),has=!!(vb&&(vb.tr||vb.en));
   let lv=0;try{if(st==1)lv=ctxLv(own&&own.s==1?own:vb,trS,cxA)}catch(_){lv=1}
   const pk=document.createElement('div');pk.id='lxpk';pk.className='lxpk v2';pk.setAttribute('role','dialog');pk.setAttribute('aria-label','Kelime anlamı');pk._span=span;pk._at=Date.now();
   const badge=st==1?`<span class="lvc l${lv||1}" aria-label="Seviye ${lv||1}">${lv||1}</span>`:st==2?'<span class="lxpk-kn" aria-label="Biliniyor">✓</span>':st==3?'<span class="lxpk-ig">yok sayılıyor</span>':'<span class="lxpk-new">yeni</span>';
-  const full=()=>{close(false);cardAt(span,box,src,lang)};
+  const full=()=>{close(false);window._phTap=phMode?{span,t:Date.now()}:null;cardAt(span,box,src,lang)};
   // v711: görsel balon — bayraklı anlam satırları (🇹🇷 anlam, kaynak dil bayrağıyla açıklama), cümledeki anlam 📍 ile, varsa kartın resmi, diğer anlamlar numaralı;
   // seviye düğmeleri küçük yuvarlak; çok anlamlı kelimede düğmeler CÜMLEDEKİ anlamın seviyesini değiştirir (anlam belli değilse Sözlük'e yönlendirir)
   const vk=vb&&vb===base?lk:k;let cxr=null;try{cxr=has&&cxA&&typeof lxCtx==='function'?lxCtx(l,t,vb,cxA.s,trS):null}catch(_){}
@@ -1020,17 +1022,17 @@ window.lxQuickLevel=function(t,st,l,lv,tr){const k=l+':'+t.toLowerCase(),o=D.wor
     :complex?(multi&&ci<0&&canPin?'':`<button type="button" class="lxpk-more" data-a="full">Anlamlar ve seviye için Sözlük ›</button>`)
     :`<div class="lxpk-lv" role="group" aria-label="Seviye">${[1,2,3,4].map(n=>`<button type="button" data-q="${n}" class="lvc l${n}${st==1&&lv===n?' cur':''}" aria-label="Seviye ${n}">${n}</button>`).join('')}<button type="button" data-q="5" class="lxpk-ok${st==2?' cur':''}" aria-label="Biliyorum" title="Biliyorum">✓</button>${st==3?'':`<button type="button" data-a="ign" class="lxpk-ign" aria-label="Yok say" title="Yok say">${lxIcon('eyeoff','solo')||'⊘'}</button>`}</div>`;
    let bl=lv;try{if(senseLv)bl=slv}catch(_){}const bdg=st==1&&senseLv?(bl>=5?'<span class="lxpk-kn" aria-label="Biliniyor">✓</span>':`<span class="lvc l${bl||1}" aria-label="Seviye ${bl||1}">${bl||1}</span>`):badge;
-   return`<div class="lxpk-h"><button type="button" class="lxpk-say" data-a="say" aria-label="Seslendir">${lxIcon('speaker','solo')}</button><b class="lxpk-w">${esc(t)}${base&&base.w&&base.w.toLowerCase()!==t.toLowerCase()?`<small>${esc(base.w)}</small>`:''}</b>${bdg}<button type="button" class="lxpk-dict" data-a="full">Sözlük<span aria-hidden="true">›</span></button></div>${m}${lvRow}`};
+   return`<div class="lxpk-h"><button type="button" class="lxpk-say" data-a="say" aria-label="Seslendir">${lxIcon('speaker','solo')}</button><b class="lxpk-w">${esc(tShow)}${base&&base.w&&base.w.toLowerCase()!==t.toLowerCase()?`<small>${esc(base.w)}</small>`:''}</b>${phMode?'<span class="lxpk-phb">öbek</span>':''}${bdg}<button type="button" class="lxpk-dict" data-a="full">Sözlük<span aria-hidden="true">›</span></button></div>${m}${lvRow}${!phMode&&canPh?`<button type="button" class="lxpk-phr" data-a="ph" aria-label="Öbeğin anlamını göster"><span>Öbek</span><b>${esc(String(D.words[phK].w||phK.slice(l.length+1)))}</b><small>${esc(cleanM(D.words[phK].tr||''))}</small><i aria-hidden="true">›</i></button>`:''}`};
   const draw=()=>{pk.innerHTML=body();try{if(typeof fill==='function')fill()}catch(_){}if(pk.isConnected)place(pk,span)};
   pk.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const a=b.dataset.a;
-   if(a==='say'){try{speak(t,l)}catch(_){}return}if(a==='full'){full();return}
+   if(a==='say'){try{speak(tShow,l)}catch(_){}return}if(a==='full'){full();return}if(a==='ph'){close(false);lxWordTap(span,box,src,lang,true);return}
    if(a==='ign'){const o=D.words[k],snap={[k]:o?JSON.parse(JSON.stringify(o)):null};D.words[k]={...(o||{}),w:(o&&o.w)||t.toLowerCase(),s:3};delete D.words[k].unign;try{DV++}catch(_){}save();close(true);lxSurfRefresh();try{undoBar(`“${t}” yok sayıldı`,snap);const u=document.getElementById('undob');if(u)u.querySelector('button').addEventListener('click',()=>setTimeout(()=>{try{lxSurfRefresh()}catch(_){}},60))}catch(_){}return}
    if(b.dataset.tr!=null){close(true);lxQuickLevel(t,src,l,1,b.dataset.tr);return}
    if(b.dataset.pin!=null&&canPin){const i=+b.dataset.pin;try{D.ctxSense=D.ctxSense||{};D.ctxSense[ctxSenseKey(l,t,cxA.s)]={m:i+1,tr:'',st:String(senses[i]).replace(/^\s*\d+[.)]\s*/,'').trim(),u:1,at:Date.now()};save()}catch(_){}ci=i;cxr=null;draw();try{lxDecorRefresh(t)}catch(_){}span.classList.add('lxpk-on');return}
    if(b.dataset.bq){const n=+b.dataset.bq;close(true);try{const tgt=D.words[vk],ov=tgt.s==2?5:(tgt.lv||1);if(tgt.sl){lxSenseLevelSet(vk,0,n,l,k)}else{setLevel(tgt,n);if(vk!==k&&own&&!own.of&&(own.s==1||own.s==2)&&!own.sl)setLevel(own,n);try{if(n>ov&&n<5)logAct('up',n-ov,l);if(ov<5&&n===5)logAct('kn',1,l)}catch(_){}save();try{bgRefresh()}catch(_){}}}catch(_){cardAt(span,box,src,lang);return}try{DV++}catch(_){}lxSurfRefresh();try{toast(`“${(D.words[vk]||{}).w||t}” → ${n==5?'biliniyor':'seviye '+n}`)}catch(_){}return}
    if(b.dataset.sq){const n=+b.dataset.sq;close(true);const mm=lxSenseLevelSet(vk,ci,n,l,k);if(mm===false){cardAt(span,box,src,lang);return}try{DV++}catch(_){}lxSurfRefresh();try{toast(`${ci+1}. anlam → ${n==5?'biliniyor':'seviye '+n}`)}catch(_){}return}
    if(b.dataset.q){close(true);lxQuickLevel(t,src,l,+b.dataset.q);return}};
-  document.body.append(pk);span.classList.add('lxpk-on');draw();
+  pk._ph=phMode;document.body.append(pk);phSp.forEach(x=>x.classList.add('lxpk-on'));draw();
   setTimeout(()=>{addEventListener('pointerdown',out,true);addEventListener('scroll',onScroll,true)},0);
   if(!has&&!lxGlossGet(l,t)){try{lxGlossAsk(l,t).then(g=>{if(!pk.isConnected)return;if(!g)pk._miss=1;draw()}).catch(()=>{if(pk.isConnected){pk._miss=1;draw()}})}catch(_){pk._miss=1;draw()}}};
 })();

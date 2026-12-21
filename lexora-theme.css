@@ -4277,3 +4277,12 @@ body.rdpagemode.vl-controls-collapsed .pgnav{margin:8px 0 calc(34px + env(safe-a
 .lxpk.v2{width:min(318px,calc(100vw - 16px))}
 .lxpk.v2 .lxpk-imgb{flex:0 0 84px;width:84px;height:84px;border-radius:14px}
 .lxpk.v2 .lxpk-lv{gap:7px}
+
+/* v719: balonda öbek — başlıkta "öbek" rozeti, kelime balonunun altında öbeğe geçiş satırı; resim bir çıt daha büyük (sağ üstte sabit, aşağı-sola doğru büyür) */
+.lxpk.v2 .lxpk-imgb{flex:0 0 96px;width:96px;height:96px;align-self:flex-start}
+.lxpk.v2 .lxpk-phb{flex:0 0 auto;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:9px;background:color-mix(in srgb,var(--ac,#0d7e80) 14%,transparent);color:var(--ac,#0d7e80)}
+.lxpk.v2 .lxpk-phr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"tag w go" "tag m go";align-items:center;column-gap:9px;width:100%;min-height:44px;margin-top:8px;padding:6px 10px;border:1px dashed color-mix(in srgb,var(--ac,#0d7e80) 55%,transparent);border-radius:12px;background:color-mix(in srgb,var(--ac,#0d7e80) 7%,transparent);color:inherit;text-align:left}
+.lxpk.v2 .lxpk-phr>span{grid-area:tag;font-size:11px;font-weight:800;color:var(--ac,#0d7e80);text-transform:uppercase;letter-spacing:.03em}
+.lxpk.v2 .lxpk-phr>b{grid-area:w;font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lxpk.v2 .lxpk-phr>small{grid-area:m;display:block;margin:0;font-size:12.5px;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lxpk.v2 .lxpk-phr>i{grid-area:go;font-style:normal;font-size:20px;color:var(--ac,#0d7e80)}
