@@ -3,7 +3,12 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- No files claimed after Data Center update.
+- No files claimed after background ZIP release.
+
+## Background Drive ZIP · v735
+- Service worker runs a persistent, versioned IndexedDB queue. Save the seed first, stage immutable groups, verify each Drive receipt and remove only confirmed temporary data. Preserve the original restore format and existing user stores. JSZip 3.10.1 is served locally under MIT.
+- A short-lived drive.file grant stays in worker memory and tab sessionStorage during a job. No tokens in the durable queue. Android can suspend workers. Reopening recovers progress and may require account selection. Resume is at ZIP part granularity.
+- Chromium with a local Drive double passed reload, tab close, forced worker restart, missing Location header, lost response, wrong account, immutable images, pause/resume and CRC checks. Physical Android and production Drive untested.
 
 ## Data Center · v708
 - Grouped manual sync, automatic sync, direct ZIP backup, separate timestamps and connection settings in one Drive panel. Local ZIP actions remain available before setup. Kept the existing sync preference, transfer logic and storage.

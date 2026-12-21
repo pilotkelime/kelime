@@ -1,0 +1,269 @@
+async function zipFile(plan,i,progress){
+ const z=new JSZip(),total=plan.total,part=i+1;
+ // Stable timestamps also make retrying the same part reproducible.
+ const date=new Date(plan.at);
+ z.file('lexora-part.json',JSON.stringify({app:'kelime-atolyesi',v:1,id:plan.id,part,total}),{date});
+ if(!i)z.file('veri.json',plan.data,{date});
+ for(const [key,blob] of plan.groups[i])z.file('resimler/'+encodeURIComponent(key),blob,{date,createFolders:false});
+ let prev=-1;
+ const blob=await z.generateAsync({type:'blob',compression:'STORE'},m=>{
+  const pc=Math.floor(m.percent);if(pc!==prev){progress('Parça '+part+'/'+total+' hazırlanıyor · %'+pc);prev=pc}
+ });
+ const name='kelime-yedek-'+plan.stamp+(total>1?'-parca'+part+'of'+total:'')+'.zip';
+ return new File([blob],name,{type:'application/zip',lastModified:plan.at});
+}
+
+
+// Same transfer engine in the service worker and the foreground fallback.
+// Credentials never enter the queue. Store immutable groups separately and
+// release them in the same transaction that advances the confirmed part.
+const lxTransfer=(()=>{
+ const name='lexora-drive-job-v1',api='https://www.googleapis.com/drive/v3/files';
+ let opened;
+ function database(){
+  if(!opened)opened=new Promise((ok,no)=>{
+   const r=indexedDB.open(name,1);
+   r.onupgradeneeded=()=>r.result.createObjectStore('q');
+   r.onsuccess=()=>{r.result.onversionchange=()=>{r.result.close();opened=null};ok(r.result)};
+   r.onerror=()=>{opened=null;no(r.error)};
+  });
+  return opened
+ }
+ async function tx(fn,write=true){
+  const db=await database();
+  return new Promise((ok,no)=>{
+   const t=db.transaction('q',write?'readwrite':'readonly');
+   let r;
+   t.oncomplete=()=>ok(r?.result);
+   t.onabort=()=>no(t.error||Error('Yedek sırası kaydedilemedi.'));
+   try{r=fn(t.objectStore('q'))}catch(e){t.abort();no(e)}
+  })
+ }
+ const get=k=>tx(q=>q.get(k),false),read=()=>get('job');
+ const exclusive=fn=>navigator.locks?navigator.locks.request(name,{ifAvailable:true},l=>l?fn():null):fn();
+ const channel=typeof BroadcastChannel==='function'?new BroadcastChannel(name):null;
+ const notify=()=>channel?.postMessage('progress');
+ const seed=(D,epoch,stamp,limit)=>exclusive(async()=>{
+  if(await read())throw Error('Bekleyen yedek var.');
+  const at=Date.now(),id=at+'-'+Math.random().toString(36).slice(2);
+  const job={id,at,stamp,limit,epoch,words:Object.keys(D.words).length,total:0,images:0,next:0,state:'active',
+   msg:'Resimler arka planda hazırlanıyor…',folder:'',link:'',pending:'',verifiedFolder:false};
+  const data=new Blob([JSON.stringify(D)]);
+  await tx(q=>{q.clear();q.put(data,'seed');q.put(job,'job')});notify();return job
+ });
+ async function prepare(job){
+  const seed=await get('seed');
+  if(!seed)throw Error('Başlangıç verisi eksik.');
+  const groups=[[]];let size=0,images=0;
+  const db=await new Promise((ok,no)=>{
+   const r=indexedDB.open('kelime-img',1);
+   r.onupgradeneeded=()=>r.result.createObjectStore('i');
+   r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)
+  });
+  try{
+   await new Promise((ok,no)=>{
+    const t=db.transaction('i'),r=t.objectStore('i').openCursor();
+    t.onabort=()=>no(t.error||Error('Resim deposu okunamadı.'));t.oncomplete=()=>ok();
+    r.onsuccess=()=>{
+     const c=r.result;if(!c)return;
+     if(!String(c.key).startsWith('t:')){
+      const blob=c.value;
+      if(!Number.isFinite(blob?.size)){t.abort();return}
+      if(size+blob.size>job.limit&&groups.at(-1).length){groups.push([]);size=0}
+      groups.at(-1).push([c.key,blob]);size+=blob.size;images++
+     }
+     c.continue()
+    }
+   })
+  }finally{db.close()}
+  const total=groups.length;
+  const data=new Blob(['{"app":"kelime-atolyesi","v":2,"at":'+job.at+',"parts":'+total+',"data":',seed,'}']);
+  await tx(q=>{
+   groups.forEach((g,i)=>q.put(g,i));
+   q.put(data,'data');q.delete('seed');q.put({...job,total,images},'job')
+  });
+  Object.assign(job,{total,images});notify()
+ }
+ const stage=(plan,epoch)=>exclusive(async()=>{
+  const previous=await read();
+  if(previous)throw Error('Önce bekleyen yedeği tamamla veya Yeni yedek seç.');
+  const {groups,data,...meta}=plan;
+  const job={...meta,epoch,next:0,state:'active',msg:'Arka plan yedeği hazır.',folder:'',link:'',pending:'',verifiedFolder:false};
+  await tx(q=>{
+   q.clear();
+   groups.forEach((g,i)=>q.put(g,i));
+   q.put(data,'data');q.put(job,'job')
+  });
+  notify();return job
+ });
+ const clear=id=>exclusive(async()=>{
+  const j=await read();if(j?.id!==id)return false;
+  await tx(q=>q.clear());notify();return true
+ });
+ async function pause(id){await tx(q=>q.put(id,'pause'))}
+ async function resume(id){
+  return exclusive(async()=>{
+   const j=await read();
+   if(!j||j.id!==id||j.state==='done')return null;
+   j.state='active';j.msg='Yedek sürdürülüyor…';
+   await tx(q=>{q.delete('pause');q.put(j,'job')});notify();return j
+  })
+ }
+ const transient=msg=>Object.assign(Error(msg),{retry:true});
+ async function process(id,token,report){
+  const plan=await read();
+  if(!token||!plan||plan.id!==id||plan.state!=='active')return;
+  let {folder,verifiedFolder,link,pending,next}=plan;
+  async function checkpoint(msg,remove){
+   Object.assign(plan,{folder,verifiedFolder,link,pending,next});
+   if(msg)plan.msg=msg;
+   await tx(q=>{
+    if(plan.state==='done')q.clear();
+    else if(remove!==undefined){q.delete(remove);if(remove===0)q.delete('data')}
+    q.put(plan,'job')
+   });
+   notify();report?.({...plan})
+  }
+  async function check(){
+   if(await get('pause')===id)throw Object.assign(Error('Duraklatıldı.'),{paused:true})
+  }
+  async function request(token,url,init={},allow404=false){
+   const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),init.body instanceof Blob?900000:90000);
+   let r;
+   try{
+    r=await fetch(url,{...init,signal:ac.signal,redirect:'error',cache:'no-store',headers:{...init.headers,Authorization:'Bearer '+token}});
+   }catch(_){throw transient('Bağlantı kesildi.')}
+   finally{clearTimeout(timer)}
+   if(r.status===404&&allow404)return null;
+   if(!r.ok){
+    if(r.status===429||r.status>=500)throw transient('Drive geçici olarak kullanılamıyor.')
+    if(r.status===401)throw Error('Google oturumu sona erdi. Aynı hesapla devam et.');
+    if(r.status===404)throw Error('Yedek klasörü bulunamadı. Aynı Google hesabını seç.');
+    if(r.status===403)throw Error('Drive iznini ve boş alanı kontrol et.');
+    throw Error('Drive işlemi tamamlanamadı ('+r.status+'). Aynı hesapla tekrar dene.');
+   }
+   return r;
+  }
+  async function newId(token){
+   const {ids}=await (await request(token,api+'/generateIds?count=1&space=drive')).json();
+   if(!ids?.[0])throw Error('Drive dosya kimliği alınamadı.');
+   return ids[0];
+  }
+  async function destination(token){
+   // Only create a private folder in My Drive. Never search by name or inherit family-folder sharing.
+   const fresh=!folder;
+   if(fresh){folder=await newId(token);await checkpoint()}
+   const fields='id,trashed,shared,webViewLink,appProperties,mimeType';
+   const meta=fresh?null:await request(token,api+'/'+folder+'?fields='+fields,{},true);
+   if(!meta&&verifiedFolder)throw Error('Klasör bulunamadı. İlk seçtiğin Google hesabıyla devam et.');
+   const response=meta||await request(token,api+'?fields='+fields,{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({id:folder,name:'Lexora Yedek - '+plan.stamp,mimeType:'application/vnd.google-apps.folder',appProperties:{lexoraSet:plan.id}})
+   });
+   const d=await response.json();
+   if(d.id!==folder||d.trashed||d.shared!==false||d.appProperties?.lexoraSet!==plan.id||d.mimeType!=='application/vnd.google-apps.folder')
+    throw Error('Özel klasör doğrulanamadı. Yükleme durdu. Aynı hesabı kullan veya yeni yedek başlat.');
+   verifiedFolder=true;
+   if(/^https:\/\/drive\.google\.com\//.test(d.webViewLink||''))link=d.webViewLink;
+  }
+  function verify(f,file){
+   if(f.id!==pending||f.trashed||f.shared!==false||f.name!==file.name||Number(f.size)!==file.size||
+      !f.parents?.includes(folder)||f.appProperties?.lexoraSet!==plan.id)
+    throw Error('Drive dosyası doğrulanamadı. Yükleme durdu.');
+  }
+  async function send(token,file){
+   const fields='id,name,size,parents,trashed,shared,appProperties';
+   if(pending){
+    // A lost final response is not permission to create a second copy.
+    const existing=await request(token,api+'/'+pending+'?fields='+fields,{},true);
+    if(existing)return verify(await existing.json(),file);
+   }else{pending=await newId(token);await checkpoint()}
+   const start=await request(token,'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields='+fields,{
+    method:'POST',headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':'application/zip','X-Upload-Content-Length':String(file.size)},
+    body:JSON.stringify({id:pending,name:file.name,parents:[folder],mimeType:'application/zip',appProperties:{lexoraSet:plan.id}})
+   });
+   const url=start.headers.get('location');
+   if(!url){
+    // Some browsers do not expose Location on cross-origin responses.
+    // The first POST contained only metadata. Reuse the reserved file ID.
+    await check();
+    const boundary='lx'+crypto.randomUUID();
+    const metadata=JSON.stringify({id:pending,name:file.name,parents:[folder],mimeType:'application/zip',appProperties:{lexoraSet:plan.id}});
+    const body=new Blob(['--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n',metadata,
+     '\r\n--'+boundary+'\r\nContent-Type: application/zip\r\n\r\n',file,'\r\n--'+boundary+'--']);
+    const result=await request(token,'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields='+fields,{
+     method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body
+    });
+    return verify(await result.json(),file)
+   }
+   if(new URL(url).origin!=='https://www.googleapis.com')throw Error('Drive yükleme adresi doğrulanamadı.');
+   await check();
+   const end=await request(token,url,{method:'PUT',headers:{'Content-Type':'application/zip'},body:file});
+   verify(await end.json(),file);
+  }
+
+  if(!plan.total){
+   try{await prepare(plan)}
+   catch(e){
+    plan.state='error';
+    await checkpoint(e.name==='QuotaExceededError'?'Yedek için cihazda yeterli boş alan yok.':e.message||'Resimler hazırlanamadı.');
+    return 'error'
+   }
+  }
+  let errors=0;
+  while(next<plan.total){
+   try{
+    await check();
+    await destination(token);
+    await checkpoint();
+    const group=await get(next),data=next?null:await get('data');
+    if(!group||(!next&&!data))throw Error('Yerel yedek parçası bulunamadı.');
+    await checkpoint('Arka planda hazırlanıyor · '+(next+1)+'/'+plan.total);
+    const file=await zipFile({...plan,groups:{[next]:group},data},next,()=>{});
+    await check();
+    await checkpoint('Arka planda yükleniyor · '+(next+1)+'/'+plan.total);
+    await send(token,file);
+    const previous=pending,confirmed=next++;
+    pending='';errors=0;
+    if(next===plan.total)plan.state='done';
+    try{await checkpoint(plan.state==='done'?'Drive’da doğrulandı · '+next+'/'+plan.total+' ZIP · '+plan.images+' resim.':next+'/'+plan.total+' parça doğrulandı.',confirmed)}catch(e){next=confirmed;pending=previous;throw e}
+   }catch(e){
+    if(e.retry&&++errors<=3){
+     await checkpoint(e.message+' Otomatik deneme '+errors+'/3…');
+     await new Promise(ok=>setTimeout(ok,2000*2**(errors-1)));continue
+    }
+    plan.state=e.paused?'paused':e.retry?'waiting':'error';
+    await checkpoint(next+'/'+plan.total+' parça doğrulandı. '+(e.message||'Yükleme kesildi.'));
+    return plan.state
+   }
+  }
+  return 'done'
+ }
+ const run=(id,token,report)=>exclusive(()=>process(id,token,report));
+ return {read,seed,stage,run,pause,resume,clear,channel,name}
+})();
+
+if(typeof ServiceWorkerGlobalScope!=='undefined'&&self instanceof ServiceWorkerGlobalScope){
+ let grant;
+ const tag=lxTransfer.name;
+ async function pump(){
+  if(!grant)return;
+  const key=grant;
+  const state=await lxTransfer.run(key.id,key.token);
+  if(grant===key&&state&&state!=='waiting')grant=null;
+  if(state==='waiting')throw Error('Drive offline')
+ }
+ self.addEventListener('message',e=>{
+  if(e.data?.type!==tag||!e.source?.url||!e.source.url.startsWith(self.registration.scope))return;
+  if(e.data.token&&(!grant||grant.id!==e.data.id||grant.token!==e.data.token))grant={token:e.data.token,id:e.data.id};
+  e.waitUntil(pump().catch(async()=>{try{await self.registration.sync?.register(tag)}catch(_){}}))
+ });
+ self.addEventListener('sync',e=>{
+  if(e.tag!==tag)return;
+  e.waitUntil((async()=>{
+   const job=await lxTransfer.read();
+   if(job?.state==='waiting'&&grant?.id===job.id)await lxTransfer.resume(job.id);
+   await pump()
+  })())
+ })
+}
