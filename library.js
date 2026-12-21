@@ -985,21 +985,31 @@ window.lxQuickLevel=function(t,st,l,lv,tr){const k=l+':'+t.toLowerCase(),o=D.wor
   let senses=[];try{senses=vb&&vb.tr?senseList(vb.tr):[]}catch(_){}
   const st=own&&own.s?own.s:(base&&base.s?base.s:0),complex=!!(base||senses.length>1||(vb&&(vb.sl||vb.sn||vb.of))),has=!!(vb&&(vb.tr||vb.en));
   let lv=0;try{if(st==1)lv=ctxLv(own&&own.s==1?own:vb,trS,cxA)}catch(_){lv=1}
-  const pk=document.createElement('div');pk.id='lxpk';pk.className='lxpk';pk.setAttribute('role','dialog');pk.setAttribute('aria-label','Kelime anlamı');pk._span=span;pk._at=Date.now();
+  const pk=document.createElement('div');pk.id='lxpk';pk.className='lxpk v2';pk.setAttribute('role','dialog');pk.setAttribute('aria-label','Kelime anlamı');pk._span=span;pk._at=Date.now();
   const badge=st==1?`<span class="lvc l${lv||1}" aria-label="Seviye ${lv||1}">${lv||1}</span>`:st==2?'<span class="lxpk-kn" aria-label="Biliniyor">✓</span>':st==3?'<span class="lxpk-ig">yok sayılıyor</span>':'<span class="lxpk-new">yeni</span>';
   const full=()=>{close(false);cardAt(span,box,src,lang)};
-  const body=()=>{let m='';
-   if(has){let main='';try{main=ctxMean(vb,trS,cxA)}catch(_){}main=main||cleanM((senses[0]||vb.tr||''));const en=cleanM(vb.en||'');const rest=senses.map(x=>cleanM(x)).filter(x=>x&&x!==main&&!main.startsWith(x)).slice(0,2);
-    m=`<button type="button" class="lxpk-mean" data-a="full"><b>${esc(main||en)}</b>${rest.length?`<span>${rest.map(esc).join(' · ')}</span>`:''}${en&&main?`<small>${esc(en)}</small>`:''}</button>`}
+  // v711: görsel balon — bayraklı anlam satırları (🇹🇷 anlam, kaynak dil bayrağıyla açıklama), cümledeki anlam 📍 ile, varsa kartın resmi, diğer anlamlar numaralı;
+  // seviye düğmeleri küçük yuvarlak; çok anlamlı kelimede düğmeler CÜMLEDEKİ anlamın seviyesini değiştirir (anlam belli değilse Sözlük'e yönlendirir)
+  const vk=vb&&vb===base?lk:k;let cxr=null;try{cxr=has&&cxA&&typeof lxCtx==='function'?lxCtx(l,t,vb,cxA.s,trS):null}catch(_){}
+  const ci=senses.length>1?(cxr&&cxr.sure&&cxr.i!=null?cxr.i:-1):0,plain=!!(vb&&!vb.of&&!vb.sn&&D.words[vk]===vb),senseLv=senses.length>1&&ci>=0&&plain&&(vb.s==1||vb.s==2);
+  const body=()=>{let m='';const SF=FLAG[l]||'';
+   if(has){let main='';try{main=ctxMean(vb,trS,cxA)}catch(_){}main=main||cleanM((senses[0]||vb.tr||''));const E=senseList(vb.en||''),en=cleanM(senses.length>1?(E.length===senses.length&&ci>=0?E[ci]:''):(vb.en||''));
+    const ims=vb.imgs&&vb.imgs.length?vb.imgs:(vb.img?[vb.img]:[]),im=ims[ci>0?ci:0]||ims[0]||'';
+    const rest=senses.map((x,i)=>[i,cleanM(x)]).filter(([i,x])=>x&&i!==(ci>=0?ci:0)&&x!==main&&!main.startsWith(x)).slice(0,3);
+    m=`<div class="lxpk-body"><button type="button" class="lxpk-mean" data-a="full"><span class="lxpk-row main"><i class="lxpk-flag" aria-hidden="true">🇹🇷</i><b>${esc(main||en)}</b></span>${senses.length>1&&ci>=0?'<span class="lxpk-pin">📍 bu cümlede</span>':''}${en&&main?`<span class="lxpk-row en"><i class="lxpk-flag" aria-hidden="true">${SF}</i><small>${esc(en)}</small></span>`:''}${rest.map(([i,x])=>{let lvS=0;try{lvS=vb.s==2?5:lxSenseLv(vb,i)}catch(_){}return`<span class="lxpk-row alt"><i class="lxpk-num${vb.sl?' l'+lvS:''}" aria-hidden="true">${i+1}</i><span>${esc(x)}</span></span>`}).join('')}</button>${im?`<button type="button" class="lxpk-imgb" data-a="full" aria-label="Kartı aç"><img class="lxpk-img" data-img="${esc(im)}" alt=""></button>`:''}</div>`}
    else{let c=String(lxGlossGet(l,t)||'').split('|').map(x=>x.trim()).filter(Boolean);try{const r0=sCx&&D.ctxSense&&D.ctxSense[ctxSenseKey(l,t,sCx.s)];if(r0&&r0.tr)c=[r0.tr,...c.filter(x=>x.toLocaleLowerCase('tr')!==r0.tr.toLocaleLowerCase('tr'))];else if(trS&&c.length>1){const h=lxGlPickCand(c.join('|'),trS);if(h)c=[h,...c.filter(x=>x!==h)]}}catch(_){}c=c.slice(0,3);
-    m=c.length?`<div class="lxpk-cands" role="group" aria-label="Anlam seç: kelime 1. seviyeyle eklenir">${c.map(x=>`<button type="button" data-tr="${esc(x)}"><i aria-hidden="true">+</i>${esc(x)}</button>`).join('')}</div>`:`<div class="lxpk-wait">${pk._miss?'Kısa anlam bulunamadı · Sözlük’e bak':'Anlam aranıyor…'}</div>`}
-   const lvRow=complex?`<button type="button" class="lxpk-more" data-a="full">Anlamlar ve seviye için Sözlük ›</button>`:`<div class="lxpk-lv" role="group" aria-label="Seviye">${[1,2,3,4].map(n=>`<button type="button" data-q="${n}" class="lvc l${n}${st==1&&lv===n?' cur':''}" aria-label="Seviye ${n}">${n}</button>`).join('')}<button type="button" data-q="5" class="lxpk-ok${st==2?' cur':''}" aria-label="Biliyorum" title="Biliyorum">✓</button>${st==3?'':`<button type="button" data-a="ign" class="lxpk-ign" aria-label="Yok say" title="Yok say">${lxIcon('eyeoff','solo')||'⊘'}</button>`}</div>`;
-   return`<div class="lxpk-h"><button type="button" class="lxpk-say" data-a="say" aria-label="Seslendir">${lxIcon('speaker','solo')}</button><b class="lxpk-w">${esc(t)}${base&&base.w&&base.w.toLowerCase()!==t.toLowerCase()?`<small>${esc(base.w)}</small>`:''}</b>${badge}<button type="button" class="lxpk-dict" data-a="full">Sözlük ›</button></div>${m}${lvRow}`};
-  const draw=()=>{pk.innerHTML=body();if(pk.isConnected)place(pk,span)};
+    m=c.length?`<div class="lxpk-hint"><i class="lxpk-flag" aria-hidden="true">🇹🇷</i>Anlama dokun, kelime eklensin</div><div class="lxpk-cands" role="group" aria-label="Anlam seç: kelime 1. seviyeyle eklenir">${c.map(x=>`<button type="button" data-tr="${esc(x)}"><i aria-hidden="true">+</i>${esc(x)}</button>`).join('')}</div>`:`<div class="lxpk-wait">${pk._miss?'Kısa anlam bulunamadı · Sözlük’e bak':'Anlam aranıyor…'}</div>`}
+   let slv=0;try{if(senseLv)slv=lxSenseLv(vb,ci)}catch(_){}
+   const lvRow=senseLv?`<div class="lxpk-lvcap">📍 bu cümledeki anlamın seviyesi</div><div class="lxpk-lv sl" role="group" aria-label="Bu cümledeki anlamın seviyesi">${[1,2,3,4].map(n=>`<button type="button" data-sq="${n}" class="lvc l${n}${slv===n?' cur':''}" aria-label="Seviye ${n}">${n}</button>`).join('')}<button type="button" data-sq="5" class="lxpk-ok${slv>=5?' cur':''}" aria-label="Bu anlamı biliyorum" title="Biliyorum">✓</button></div>`
+    :complex?`<button type="button" class="lxpk-more" data-a="full">Anlamlar ve seviye için Sözlük ›</button>`
+    :`<div class="lxpk-lv" role="group" aria-label="Seviye">${[1,2,3,4].map(n=>`<button type="button" data-q="${n}" class="lvc l${n}${st==1&&lv===n?' cur':''}" aria-label="Seviye ${n}">${n}</button>`).join('')}<button type="button" data-q="5" class="lxpk-ok${st==2?' cur':''}" aria-label="Biliyorum" title="Biliyorum">✓</button>${st==3?'':`<button type="button" data-a="ign" class="lxpk-ign" aria-label="Yok say" title="Yok say">${lxIcon('eyeoff','solo')||'⊘'}</button>`}</div>`;
+   return`<div class="lxpk-h"><button type="button" class="lxpk-say" data-a="say" aria-label="Seslendir">${lxIcon('speaker','solo')}</button><b class="lxpk-w">${esc(t)}${base&&base.w&&base.w.toLowerCase()!==t.toLowerCase()?`<small>${esc(base.w)}</small>`:''}</b>${badge}<button type="button" class="lxpk-dict" data-a="full">Sözlük<span aria-hidden="true">›</span></button></div>${m}${lvRow}`};
+  const draw=()=>{pk.innerHTML=body();try{if(typeof fill==='function')fill()}catch(_){}if(pk.isConnected)place(pk,span)};
   pk.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const a=b.dataset.a;
    if(a==='say'){try{speak(t,l)}catch(_){}return}if(a==='full'){full();return}
    if(a==='ign'){const o=D.words[k],snap={[k]:o?JSON.parse(JSON.stringify(o)):null};D.words[k]={...(o||{}),w:(o&&o.w)||t.toLowerCase(),s:3};delete D.words[k].unign;try{DV++}catch(_){}save();close(true);lxSurfRefresh();try{undoBar(`“${t}” yok sayıldı`,snap);const u=document.getElementById('undob');if(u)u.querySelector('button').addEventListener('click',()=>setTimeout(()=>{try{lxSurfRefresh()}catch(_){}},60))}catch(_){}return}
    if(b.dataset.tr!=null){close(true);lxQuickLevel(t,src,l,1,b.dataset.tr);return}
+   if(b.dataset.sq){const n=+b.dataset.sq;close(true);const mm=lxSenseLevelSet(vk,ci,n,l,k);if(mm===false){cardAt(span,box,src,lang);return}try{DV++}catch(_){}lxSurfRefresh();try{toast(`${ci+1}. anlam → ${n==5?'biliniyor':'seviye '+n}`)}catch(_){}return}
    if(b.dataset.q){close(true);lxQuickLevel(t,src,l,+b.dataset.q);return}};
   document.body.append(pk);span.classList.add('lxpk-on');draw();
   setTimeout(()=>{addEventListener('pointerdown',out,true);addEventListener('scroll',onScroll,true)},0);
@@ -1096,3 +1106,9 @@ window.lxWordGloss=function(box,l,trOf){const m=(readerPrefs().gloss)||'off';if(
  try{box.querySelectorAll('.w.hasgl').forEach(lxGlSpace)}catch(_){}
  try{lxPhUnify(box)}catch(_){}
  if(needTr)try{lxCtxNeedTr()}catch(_){}};
+
+// v711: tek bir anlamın seviyesini değiştirir (karttaki anlam seviyesi düğmeleriyle aynı kural): kelimenin seviyesi en zayıf anlamdan gelir
+window.lxSenseLevelSet=function(ok,i,lv,l,k){try{const own=D.words[ok];if(!own||!(own.s==1||own.s==2)||!(i>=0))return false;const ov=own.s==2?5:(own.lv||1);if(!own.sl){own.sl={};senseList(own.tr).forEach((_,j)=>own.sl[j]=ov)}own.sl[i]=lv;
+ try{const c=D.words[ok+'#'+(i+1)];if(c&&c.of===ok){const of=c.of;delete c.of;try{setLevel(c,lv)}finally{c.of=of}c.susp=lv>=5}}catch(_){}
+ const m=Math.min(...Object.values(own.sl));setLevel(own,m);if(k&&k!==ok&&D.words[k]&&!D.words[k].of&&D.words[k].note)setLevel(D.words[k],m);
+ try{if(m>ov&&m<5)logAct('up',m-ov,l);if(ov<5&&m===5)logAct('kn',1,l)}catch(_){}save();try{bgRefresh()}catch(_){}return m}catch(_){return false}};
