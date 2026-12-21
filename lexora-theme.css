@@ -4315,3 +4315,15 @@ body.rdpagemode.vl-controls-collapsed .pgnav{margin:8px 0 calc(34px + env(safe-a
 .qbox .qdict svg{width:24px;height:24px}
 .qbox .qdict:active{background:color-mix(in srgb,var(--ac,#0d7e80) 12%,transparent)}
 .qbox .star{width:44px;height:44px;display:grid;place-items:center;padding:0}
+
+/* v725: soru kartı köşe düğmeleri — sözlük (sol üst) ve yıldız (sağ üst) birebir aynı kutu: çerçevesiz, 44px, simge tam ortada, kenarlardan eşit uzaklıkta */
+#v .qbox>.qdict,#v .qbox>.star{position:absolute!important;top:10px!important;width:44px!important;height:44px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:12px!important;background:none!important;box-shadow:none!important;display:grid!important;place-items:center!important;line-height:1!important;font-size:26px!important;color:var(--fg,inherit)!important;opacity:.85}
+#v .qbox>.qdict{left:10px!important;right:auto!important}
+#v .qbox>.star{right:10px!important;left:auto!important}
+#v .qbox>.qdict svg{display:block;width:26px!important;height:26px!important;margin:0!important}
+#v .qbox>.qdict:active,#v .qbox>.star:active{background:color-mix(in srgb,var(--ac,#0d7e80) 14%,transparent)!important}
+/* çalışma resimleri yuvarlak köşeli */
+.sm .pics img.pic,#v .qbox .pics img.pic,#v .study-card .pics img.pic{border-radius:16px!important}
+/* resim kutusu resmin kendisi kadar olsun (contain'de köşe yuvarlaması görünmüyordu) */
+#v .qbox .pics,.sm .pics{justify-content:safe center}
+#v .qbox .pics img.pic,.sm .pics img.pic{flex:0 0 auto!important;width:auto!important;max-width:100%!important;object-fit:cover!important}
