@@ -43,6 +43,21 @@ function lxTodoReset(){
 function lxTodoUI(n){return `<button class="lx-btn lx-btn-primary lx-rep-up" onclick="lxClaudeExport('todo',1000,this)">Düzeltilmemiş sıradaki 1000 kartı indir</button>
  <small class="sub">Tüm diller · ${n.toLocaleString('tr')} ana kartta düzeltme kaydı yok. İndirilenler bu cihazda atlanır. İndirme, düzeltme sayılmaz.</small>
  <button type="button" class="lx-btn lx-btn-secondary" onclick="lxTodoReset()">Metin indirme geçmişini sıfırla</button>`}
+// v761: Kart onarımı açılınca metin eksiği olan kart sayısı kendiliğinden yazılır (dışa aktarımla aynı kural: lxFixRows, ana kart sayılır; bütün diller).
+// Sözlük değişmediyse (DV) yeniden taranmaz.
+let lxGapMemo={dv:-1,n:0,by:{}},lxGapRun=0;
+function lxGapShow(){const el=document.getElementById('lxGapInfo');if(!el)return;const m=lxGapMemo,f=n=>Number(n).toLocaleString('tr'),FL={en:'🇬🇧',de:'🇩🇪',ru:'🇷🇺'};
+ el.className='lx-gap-info '+(m.n?'warn':'ok');
+ el.innerHTML=m.n?`<b>⚠️ ${f(m.n)} kartta metin eksiği var</b><small>${Object.entries(m.by).filter(([,n])=>n).map(([l,n])=>(FL[l]||l.toUpperCase())+' '+f(n)).join(' · ')}</small>`:'<b>✅ Metin eksiği olan kart yok</b><small>Yeni eklediğin kelimeler hazırlanınca burada sayılır.</small>'}
+async function lxGapRefresh(){const el=document.getElementById('lxGapInfo');if(!el)return;
+ if(lxGapMemo.dv===DV)return lxGapShow();
+ const run=++lxGapRun,dv=DV,by={},all=new Set(),LG=typeof LX_APP_LANGS!=='undefined'?LX_APP_LANGS.map(x=>x[0]):['en','de','ru'];
+ el.className='lx-gap-info';el.textContent='Kartlar denetleniyor…';
+ for(const lg of LG){await new Promise(r=>setTimeout(r,30));if(run!==lxGapRun)return;let rows=[];try{rows=lxFixRows(lg)}catch(e){}
+  const s=new Set();for(const r of rows){const w=D.words[r.key];s.add(r.key.includes('#')?r.key.split('#')[0]:((w&&w.of)||r.key))}
+  by[lg]=s.size;s.forEach(k=>all.add(k))}
+ if(dv!==DV)return lxGapRefresh();
+ lxGapMemo={dv,n:all.size,by};lxGapShow()}
 let lxExportBusy=false;
 async function lxClaudeExport(only,cnt,btn){
  if(lxExportBusy)return;lxExportBusy=true;if(btn)btn.disabled=true;
@@ -225,7 +240,7 @@ async function lxClaudeImport(files){
      try{await restoreKv(s=>{s.put({...D},'D');s.put({at:Date.now(),words:before},LX_UNDO)})}catch(err){saving=false;throw err}
      saving=false;DV++;save();
      out.textContent='✅ '+sum.cards+' kart düzeltildi · '+sum.added+' yeni anlam · '+sum.moved+' kartta anlam sırası düzeldi · '+sum.redraw+' resim yeniden çizime alındı'+(sum.fail.length?' · '+sum.fail.length+' atlandı ('+sum.fail.slice(0,3).join('; ')+')':'')+'. Resimler için: Kart Onarımı → Gemini için .apkg indir.';
-     const st=document.getElementById('lxClaudeStatus');if(st)st.textContent=out.textContent
+     const st=document.getElementById('lxClaudeStatus');if(st)st.textContent=out.textContent;try{lxGapRefresh()}catch(e){}
     });
     e.target.remove()
    }catch(err){saving=false;out.textContent='Durdu: '+err.message+' Hiçbir şey kaydedilmedi; uygulama yeniden yükleniyor.';setTimeout(()=>location.reload(),2500)}

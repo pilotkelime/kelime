@@ -418,12 +418,14 @@ function lxRepairScreen(v){const l=['en','de','ru'].includes(lang())?lang():'en'
  const tile=(n,t,c)=>`<div class="lx-rep-stat${c?' '+c:''}"><b>${n.toLocaleString('tr')}</b><small>${t}</small></div>`;
  const langs=[['en','🇬🇧 İngilizce'],['de','🇩🇪 Almanca'],['ru','🇷🇺 Rusça']].map(([k,t])=>`<button type="button" class="${k===l?'on':''}" onclick="lxRepairLang('${k}')">${t}</button>`).join('');
  const claude=`<section class="box lx-rep-card"><div class="lx-rep-h"><b>✍️ Metin · Tüm diller</b><small>Eksikleri bul → dosyayı yapay zekâya ver → gelen düzeltme dosyasını yükle. Onaylamadan kart değişmez.</small></div>
+  <div id="lxGapInfo" class="lx-gap-info" role="status" aria-live="polite">Kartlar denetleniyor…</div>
   <button class="lx-btn lx-btn-primary lx-rep-up" onclick="lxClaudeExport('gaps',0,this)">Eksiği olan kartları bul ve indir</button>
   <small class="sub">Bütün sözlük tek kurala göre denetlenir. Eksik yoksa dosya inmez; varsa yalnız eksiği olan kartlar, eksik listesiyle birlikte iner.</small>
   <div class="lx-rep-row"><button class="lx-btn lx-btn-secondary" onclick="lxClaudeExport(true)">Çalıştıklarım</button><button class="lx-btn lx-btn-secondary" onclick="lxClaudeExport()">Tüm sözlük</button></div>
   ${yel?`<button class="lx-btn lx-btn-secondary lx-rep-flag y" onclick="lxClaudeExport('flag')">🟨 Sarı bayraklı · tüm diller (${yel})</button>`:''}
   <button class="lx-btn lx-btn-primary lx-rep-up" onclick="lxClaudePick()">⬆️ Düzeltme dosyasını yükle</button>
   <div id="lxClaudeStatus" role="status"></div></section>`;
+ setTimeout(()=>{try{lxGapRefresh()}catch(e){}},80);
  const N=D.gslN||1000,SC=D.gslS||'act',sentN=(()=>{try{return lxSlotSentClean(l)}catch(e){return 0}})();
  let img='';try{img=lxImgCard(l)}catch(e){}/* v758: bütün dillerde aynı (Rusça dahil) */
  let other='';try{const Q=lxTextQueues(l),C=lxQueueCounts(l),rows=Q.map((x,i)=>`<li><span>${esc(x.name)}</span><b>${C[i]<0?'…':C[i]}</b></li>`).join('');

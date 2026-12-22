@@ -10,12 +10,12 @@ const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));
  for(const l of ['en','de','ru']){const [w,ex]=S[l],k=l+':'+w.toLowerCase();D.words[k]={w,l,s:1,lv:1};
   aiApply(k,{pos:'Noun',cefr:'A1',freq:3,category:'Günlük',hint:'<b>'+w+'</b> için ipucu',forms:l==='de'?'das Haus, Häuser':undefined,senses:[{tr:'ev',en:'home',sentence:ex,sentence_tr:'Bu benim eski nehrin yanındaki <b>evim</b>.'}]});D.words[k].cefr='A1';D.words[k].category='Günlük'}
  DV++;go('repair');await W(600);
- out.btn=[...document.querySelectorAll('#v button')].map(e=>e.textContent.trim());
+ await W(600);out.info0=document.getElementById('lxGapInfo').textContent; out.btn=[...document.querySelectorAll('#v button')].map(e=>e.textContent.trim());
  const before=lxFixRows('en').length+lxFixRows('de').length+lxFixRows('ru').length;
  await lxClaudeExport('gaps');await W(100);out.clean={before,files:files.length,msg:document.getElementById('lxClaudeStatus').textContent};
  // eksik kartlar: her dilde biri (cümlesi ve ipucu yok)
  for(const l of ['en','de','ru'])D.words[l+':eksik']={w:'eksik',l,s:1,lv:1,tr:'bir anlam',en:'x'};
- DV++;await lxClaudeExport('gaps');await W(300);out.msg=document.getElementById('lxClaudeStatus').textContent;out.name=files[0]&&files[0][0];
+ DV++;go('repair');await W(1200);out.info1=document.getElementById('lxGapInfo').textContent;const gi=document.getElementById('lxGapInfo').getBoundingClientRect();out.fit=gi.left>=0&&gi.right<=innerWidth&&document.documentElement.scrollWidth<=innerWidth;await lxClaudeExport('gaps');await W(300);out.msg=document.getElementById('lxClaudeStatus').textContent;out.name=files[0]&&files[0][0];
  const buf=new Uint8Array(await (await fetch(files[0][1])).arrayBuffer());out.b64=btoa(String.fromCharCode(...buf));return out});
 const j=JSON.parse(zlib.gunzipSync(Buffer.from(r.b64,'base64')).toString());const keys=Object.keys(j.words).sort();
 console.log(JSON.stringify({btn:r.btn.slice(0,12),clean:r.clean,msg:r.msg,name:r.name,keys,issues:(j.words['en:eksik']||{}).issues}));
@@ -24,4 +24,4 @@ assert.strictEqual(r.clean.before,0,'şablonla yazılan kart üç dilde de eksik
 assert.deepStrictEqual(keys,['de:eksik','en:eksik','ru:eksik'],'yalnız eksiği olan kartlar, üç dilden');assert(/3 kartta metin eksiği/.test(r.msg),r.msg);assert(/eksik-kartlar/.test(r.name));
 assert(Array.isArray(j.words['en:eksik'].issues)&&j.words['en:eksik'].issues.length>0,'eksik listesi dosyada');
 assert.deepStrictEqual(j.words['en:eksik'].issues.map(x=>x.replace(/\d+/g,'N')),j.words['de:eksik'].issues.map(x=>x.replace(/\d+/g,'N')).filter(x=>!/[Aa]rtikel/.test(x)),'aynı eksik üç dilde aynı adla');
-assert(!errs.length,errs.join());console.log('OK repair-gaps-export');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
+assert(/Metin eksiği olan kart yok/.test(r.info0),'eksik yokken sayı satırı: '+r.info0);assert(/3 kartta metin eksiği var/.test(r.info1)&&/🇬🇧 1 · 🇩🇪 1 · 🇷🇺 1/.test(r.info1),'ekran açılınca sayı: '+r.info1);assert(r.fit,'sayı satırı ekrana sığar');assert(!errs.length,errs.join());console.log('OK repair-gaps-export');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

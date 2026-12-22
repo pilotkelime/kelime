@@ -4502,3 +4502,8 @@ body.rdpagemode.vlmode #v>.vlhead{margin-top:4px}
 /* Geri düğmesi her ekranda aynı: 44 px yuvarlak, çerçeveli, aynı ok simgesi (sayfa başlıkları ve Ekle ekranları). */
 .phead>button:first-child,.lx-back{flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;margin:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg);display:flex;align-items:center;justify-content:center;font-size:0;line-height:1}
 .phead>button:first-child .lx-i,.lx-back .lx-i{width:22px;height:22px;margin:0}
+/* v761: Kart onarımı — metin eksiği sayısı */
+.lx-gap-info{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:var(--card2,rgba(127,127,127,.1));font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.lx-gap-info small{color:var(--muted);font-size:13px}
+.lx-gap-info.warn{background:rgba(242,194,0,.16)}
+.lx-gap-info.ok{background:rgba(46,160,67,.14)}
