@@ -232,12 +232,14 @@ async function runUnlocked(say,interactive,policy){
    let R={};if(rrChanged){R=JSON.parse(await getText(rr.id));delete R.texts;delete R.day}
    const fin={},keys=new Set([...Object.keys(LR),...Object.keys(R),...Object.keys(base.rh)]);keys.delete('day');let diff=false;
    for(const k of keys){const l=LR[k],r=R[k],rh2=hj(r);const d=rrChanged?decide(l,r,lrh[k],rh2,base.rh[k]):(l!==undefined?'L':'X');
+    /* v772: kart türleri kimliğe göre birleşir; bir tarafta olan tür silinmez (ortak kimlikte karar verilen taraf geçerli) */
+    if(rrChanged&&k==='models'&&l&&r&&typeof l==='object'&&typeof r==='object'&&!Array.isArray(l)&&!Array.isArray(r)&&lrh[k]!==rh2){const mg=d==='R'?{...l,...r}:{...r,...l};fin[k]=mg;if(hj(mg)!==lrh[k])restOps.push([k,mg,lrh[k]]);if(hj(mg)!==rh2)diff=true;continue}
     if(rrChanged&&k==='gone'&&Array.isArray(r)&&lrh[k]!==rh2){const mg=[...new Set([...(Array.isArray(l)?l:[]),...r])];fin[k]=mg;restOps.push([k,mg,lrh[k]]);diff=true;continue}
     if(rrChanged&&UNION.has(k)&&Array.isArray(l)&&Array.isArray(r)&&lrh[k]!==rh2){const G=new Set([...(Array.isArray(LR.gone)?LR.gone:[]),...(Array.isArray(R.gone)?R.gone:[])]);const ids=new Set(l.map(x=>x&&x.id)),rm=new Map(r.map(x=>[x&&x.id,x])),mg=l.map(x=>{const q=x&&rm.get(x.id);return q&&(q.mt||0)>(x.mt||0)?q:x}).concat(r.filter(x=>x&&!ids.has(x.id))).filter(x=>!(x&&G.has(x.id)));fin[k]=mg;restOps.push([k,mg,lrh[k]]);diff=true;continue}
     if(d==='L'){fin[k]=l;if(rrChanged&&lrh[k]!==rh2)diff=true}else if(d==='R'){fin[k]=r;restOps.push([k,r,lrh[k]])}else if(rrChanged&&r!==undefined)diff=true}
    let nh=rrHash;if(!rr||diff||(!rrChanged&&restLocalChanged)){const str=JSON.stringify(fin);nh=h53(str);await put('rest',str,'application/json',rr&&rr.id,{h:nh})}
    base.rv=nh;base.rh={};for(const k in fin)base.rh[k]=hj(fin[k])}
-  for(const[k,v,h]of restOps){if(hj(D[k])!==h)continue;D[k]=v;applied++}restOps=[];
+  for(const[k,v,h]of restOps){if(hj(D[k])!==h)continue;D[k]=v;applied++}restOps=[];try{if(typeof lxModelsHeal==='function')lxModelsHeal()}catch(e){}
   await ckpt();
   // 1) kelimeler
   say('Kelimeler karşılaştırılıyor…');await sleep(20);

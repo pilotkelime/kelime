@@ -341,7 +341,7 @@ function lxTextQueues(l){
 // v754: Metin listesi yalnız metin eksiklerini sayar. Resim işleri (Görsel…, Resim alanı boş) Resim bölümünde; gizli karşılık bir kart eksiği değildir.
 const lxTextIssue=([g,t])=>g!=='Görsel'&&g!=='Görsel komutu'&&g!=='Gizli karşılık'&&!(g==='Şablon'&&t==='Resim alanı boş')&&!(g==='Tutarsızlık'&&/görsel/i.test(t));
 function lxFixRows(l){
- const rows=[];
+ const rows=[];try{lxModelsHeal()}catch(e){}
  for(const k of Object.keys(D.words)){
   if(!k.startsWith(l+':'))continue;const w=D.words[k];if(!w||![1,2].includes(+w.s))continue;
   let issues;try{issues=lxCardIssues(k,w,null).filter(lxTextIssue)}catch(e){continue}

@@ -387,7 +387,7 @@ function lxCardIssues(key,w,files){
  const plain=x=>String(x??'').replace(/<[^>]*>/g,'').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
  const usable=x=>hasMeaningText(x)&&!/^\s*(?:x|❌|✗|anlam yok)\s*$/i.test(plain(x));
  const parts=x=>String(x||'').split(/\s+\/\s+|\n/).map(t=>plain(t).replace(/^\d+[.)]\s*/,''));
- const n=w.note,fields=D.models?.[n?.mid]?.flds,field=name=>String(n?.f?.[fields?.indexOf(name)]||'');
+ const n=w.note,fields=D.models?.[n?.mid]?.flds||(n&&n.mid==='builtin'&&typeof BUILTIN!=='undefined'?BUILTIN.flds:undefined),field=name=>String(n?.f?.[fields?.indexOf(name)]||'');
  const langCode=key.split(':')[0],parent=D.words[w.of];
  if(!plain(w.w))add('Kelime','Kelime boş');
  if(w.of&&!parent)add('Bağlantı','Ana kelime bulunamadı');
