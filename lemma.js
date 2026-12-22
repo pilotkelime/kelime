@@ -446,7 +446,7 @@ function lxCardIssues(key,w,files){
    if(usable(front)){
     const bolds=Array.from(front.matchAll(/<(?:b|strong)\b[^>]*>(.*?)<\/(?:b|strong)>/gi),m=>normText(m[1]));
     if(!bolds.some(Boolean))add('Biçim','Hedef sözcüğün vurgusunu kontrol et',i);// v754: çekimli biçim de kabul (sprang, dries, arbeitet)
-    if(!/<\/(?:b|strong)>\s*\p{Extended_Pictographic}/iu.test(front))add('Biçim','Hedef sözcükten sonra emoji yok',i);
+    if(!/<\/(?:b|strong)>\s*[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}]/iu.test(front))add('Biçim','Hedef sözcükten sonra emoji yok',i);/* v773: bayrak emojileri (🇬🇧 🇩🇪…) de emoji sayılır */
    }
   }
  }
