@@ -4191,6 +4191,9 @@ body.rdpagemode.vl-controls-collapsed .pgnav{margin:8px 0 calc(34px + env(safe-a
 #v .lx-data2 .lx-drive-actions #syncgo{color:var(--ac);background:color-mix(in srgb,var(--ac) 9%,var(--card));border-color:color-mix(in srgb,var(--ac) 25%,var(--line))}
 #v .lx-data2 .lx-drive-actions #syncgo:only-child,#v .lx-data2 .lx-drive-actions:has([hidden]) #syncgo{grid-column:1/-1}
 #v .lx-data2 .lx-drive-actions button svg{width:24px;height:24px;margin-bottom:3px}
+/* v791: kalıcı Google oturumu satırı */
+#v .lx-data #lx-perm.lx-btn{display:block;width:100%;min-height:48px;margin:10px 0 0;box-sizing:border-box}
+#v .lx-data .lx-perm-on{display:block;margin:8px 0 0;font-size:.8125rem;line-height:1.4;color:var(--muted);text-align:center;overflow-wrap:anywhere}
 #v .lx-data2 .lx-drive-actions button small{margin:0;font-size:.76rem;line-height:1.3;font-weight:500;color:inherit}
 #v .lx-data2 .lx-drive-actions #syncgo small{color:var(--muted)}
 #v .lx-data2 .lx-drive-actions button:active{filter:brightness(.92)}

@@ -8,6 +8,9 @@
 // - A worker event is stopped by the browser after a few minutes, so each run
 //   lasts SLICE and asks for the next one (Background Sync + open pages).
 // - The short-lived Drive token is kept with the job and removed when it ends.
+// - v791: with a permanent Google session (gauth.js) the job also carries the
+//   renewal details (`auth`), so the worker renews the one-hour token by itself
+//   with the screen off. They are removed with the token when the job ends.
 const lxUp=(()=>{
  const name='lexora-up-v1',host='https://www.googleapis.com';
  const SLICE=150000,PAR=4;
@@ -37,23 +40,23 @@ const lxUp=(()=>{
  const lock=(fn,wait)=>navigator.locks?navigator.locks.request(name,wait?{}:{ifAvailable:true},l=>l?fn():null):fn();
  const save=m=>tx(q=>q.put(m,'meta')).then(notify);
  // items: [[imageKey, existingDriveFileId|''], …]
- async function start(items,token,until){
+ async function start(items,token,until,auth){
   await tx(q=>q.put(1,'stop')); // a running slice leaves after its current pictures
   return lock(async()=>{
-   const m={id:Date.now()+'-'+Math.random().toString(36).slice(2),total:items.length,done:0,state:items.length?'active':'done',msg:'',token,until,at:Date.now()};
+   const m={id:Date.now()+'-'+Math.random().toString(36).slice(2),total:items.length,done:0,state:items.length?'active':'done',msg:'',token,until,at:Date.now()};if(auth&&items.length){m.auth=auth;m.self=true}
    await tx((q,k)=>{q.clear();k.clear();for(const [key,rid] of items)k.put({rid:rid||'',id:''},key);q.put(m,'meta')});
-   notify();return {...m,token:undefined}
+   notify();return {...m,token:undefined,auth:undefined}
   },true)
  }
- async function read(){const m=await meta();if(!m)return null;const {token,...rest}=m;return rest}
- async function grant(token,until){
+ async function read(){const m=await meta();if(!m)return null;const {token,auth,...rest}=m;return rest}
+ async function grant(token,until,auth){
   const m=await meta();if(!m||m.state==='done')return null;
-  Object.assign(m,{token,until});if(['auth','waiting','error'].includes(m.state))m.state='active';
+  Object.assign(m,{token,until});if(auth){m.auth=auth;m.self=true}if(['auth','waiting','error'].includes(m.state))m.state='active';
   await tx(q=>{q.delete('stop');q.put(m,'meta')});notify();return m.state
  }
  async function stop(){
   const m=await meta();
-  await tx(q=>{q.put(1,'stop');if(m&&m.state!=='done'){m.state='stopped';delete m.token;q.put(m,'meta')}});notify()
+  await tx(q=>{q.put(1,'stop');if(m&&m.state!=='done'){m.state='stopped';delete m.token;delete m.auth;m.self=false;q.put(m,'meta')}});notify()
  }
  async function resume(){const m=await meta();if(m?.state==='waiting'&&m.token){m.state='active';await save(m)}}
  const transient=msg=>Object.assign(Error(msg),{retry:true});
@@ -92,12 +95,34 @@ const lxUp=(()=>{
  async function process(until){
   let m=await meta();
   if(!m||m.state!=='active')return m?.state;
-  const end=async(state,msg)=>{m.state=state;m.msg=msg||'';if(state!=='active')delete m.token;await save(m);return state};
-  let errors=0;
+  const end=async(state,msg)=>{m.state=state;m.msg=msg||'';if(state!=='active'){delete m.token;delete m.auth;m.self=false}await save(m);return state};
+  // v791: renew the Drive token from the Lexora server (no Google window).
+  const renewSelf=async()=>{
+   if(!m.auth)return false;
+   let r;
+   try{r=await fetch(m.auth.url,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({client_id:m.auth.cid,refresh_token:m.auth.rt,scope:m.auth.scope})})}
+   catch(_){throw transient('Bağlantı kesildi.')}
+   let j={};try{j=await r.json()}catch(_){}
+   if(r.ok&&j.access_token){
+    const now=await meta();if(now&&now.id===m.id)m=now;
+    m.token=j.access_token;m.until=Date.now()+1000*(Number(j.expires_in)||3600);await save(m);return true
+   }
+   if(r.status===429||r.status===502||r.status===504||(r.status>=500&&r.status!==503))throw transient('Google oturumu yenilenemedi.');
+   return false // permission withdrawn or the server is not set up: the page asks the user
+  };
+  let errors=0,authRetried=false;
   for(;;){
    if(await tx(q=>q.get('stop'),false))return 'stopped';
    if(until&&Date.now()>until)return 'more';
-   if(!m.token||m.until<Date.now()+20000)return end('auth','Google oturumu yenilenmeli.');
+   if(!m.token||m.until<Date.now()+20000){
+    let renewed=false;
+    try{renewed=await renewSelf()}
+    catch(e){
+     if(++errors<=3){await new Promise(ok=>setTimeout(ok,2000*2**(errors-1)));continue}
+     m.state='waiting';m.msg=e.message;await save(m);return 'waiting'
+    }
+    if(!renewed)return end('auth','Google oturumu yenilenmeli.');
+   }
    const [keys,rows]=await Promise.all([tx((q,k)=>k.getAllKeys(null,PAR*3),false),tx((q,k)=>k.getAll(null,PAR*3),false)]);
    if(!keys.length)return end('done');
    try{
@@ -128,9 +153,9 @@ const lxUp=(()=>{
     m=await meta()||m;m.done+=removed.length;
     await tx((q,k)=>{for(const key of removed)k.delete(key);for(const i of again)k.put({rid:'',id:''},keys[i]);q.put(m,'meta')});notify();
     if(failure)throw failure;
-    errors=0
+    errors=0;authRetried=false
    }catch(e){
-    if(e.auth)return end('auth','Google oturumu yenilenmeli.');
+    if(e.auth){if(m.auth&&!authRetried){authRetried=true;m.until=0;continue}return end('auth','Google oturumu yenilenmeli.')}
     if(e.retry){
      if(++errors<=3){await new Promise(ok=>setTimeout(ok,2000*2**(errors-1)));continue}
      m.state='waiting';m.msg=e.message;await save(m);return 'waiting'

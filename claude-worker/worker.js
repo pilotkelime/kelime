@@ -1,4 +1,5 @@
-// Lexora's Claude API proxy. ANTHROPIC_API_KEY and LEXORA_PASS are Worker secrets;
+// Lexora's server: Claude API proxy and (/g/*) Google Drive session renewal.
+// Claude proxy: ANTHROPIC_API_KEY and LEXORA_PASS are Worker secrets;
 // the API key never reaches the browser. Only the Lexora origin, with the app
 // password, may call it; only Haiku/Sonnet text requests are forwarded.
 const ORIGIN = 'https://pilotkelime.github.io';
@@ -18,6 +19,37 @@ export default {
     const path = new URL(request.url).pathname;
     if (request.headers.get('Origin') !== ORIGIN) return new Response('Forbidden', { status: 403 });
     if (request.method === 'OPTIONS') return new Response(null, { headers });
+    // Google permanent session for the Drive backup (v791). The phone gets a
+    // refresh token once; later it renews the one-hour Drive token here with a
+    // plain request, so no Google window is needed (screen off included).
+    // GOOGLE_CLIENT_SECRET is a Worker secret; nothing is stored on this server.
+    if (path.startsWith('/g/')) {
+      if (path === '/g/status') return json({ ok: !!env.GOOGLE_CLIENT_SECRET }, 200);
+      if (request.method !== 'POST') return err('Bulunamadı.', 404);
+      if (!env.GOOGLE_CLIENT_SECRET) return err('Sunucu ayarı eksik (GOOGLE_CLIENT_SECRET).', 503);
+      let b;
+      try { b = await request.json(); } catch { return err('Geçersiz JSON.', 400); }
+      const cid = String(b.client_id || '');
+      if (!/^[\w.-]+\.apps\.googleusercontent\.com$/.test(cid)) return err('İstemci kimliği geçersiz.', 400);
+      if (env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_ID !== cid) return err('İstemci kimliği bu sunucuya ait değil.', 403);
+      const ask = async form => {
+        const g = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ client_id: cid, client_secret: env.GOOGLE_CLIENT_SECRET, ...form }), signal: AbortSignal.timeout(20000) });
+        return [g.status, await g.json().catch(() => ({}))];
+      };
+      try {
+        let st, j;
+        if (path === '/g/exchange' && b.code) {
+          // GIS popup mode: the redirect is "postmessage" (older clients: the page origin).
+          [st, j] = await ask({ grant_type: 'authorization_code', code: String(b.code), redirect_uri: 'postmessage' });
+          if (st >= 400 && j.error === 'redirect_uri_mismatch') [st, j] = await ask({ grant_type: 'authorization_code', code: String(b.code), redirect_uri: ORIGIN });
+        } else if (path === '/g/refresh' && b.refresh_token) {
+          [st, j] = await ask({ grant_type: 'refresh_token', refresh_token: String(b.refresh_token), ...(b.scope ? { scope: String(b.scope) } : {}) });
+        } else return err('Bulunamadı.', 404);
+        const out = { access_token: j.access_token, expires_in: j.expires_in, scope: j.scope, refresh_token: j.refresh_token, error: j.error, error_description: j.error_description };
+        return new Response(JSON.stringify(out), { status: st, headers: { ...headers, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+      } catch (e) { return err('Google sunucusuna ulaşılamadı.', 502); }
+    }
     if (!env.ANTHROPIC_API_KEY || !env.LEXORA_PASS) return err('Sunucu ayarı eksik (ANTHROPIC_API_KEY / LEXORA_PASS).', 503);
     if (request.headers.get('X-Lexora-Pass') !== env.LEXORA_PASS) return err('Sunucu şifresi yanlış.', 401);
     const up = { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' };

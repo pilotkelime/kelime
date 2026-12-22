@@ -16,12 +16,12 @@ const transient=msg=>/Ağ hatası|Failed to fetch|^Drive (429|5[0-9]{2})\b/i.tes
 function pending(){
  try{
   const p=JSON.parse(localStorage.getItem(PENDING)||'null');
-  return !!(p&&p.client&&p.client===localStorage.getItem(CID)&&p.epoch===restoreEpoch&&p.exp===JSON.parse(localStorage.getItem(TOK)||'null')?.exp&&cached())
+  return !!(p&&p.client&&p.client===localStorage.getItem(CID)&&p.epoch===restoreEpoch&&(perm()||p.exp===JSON.parse(localStorage.getItem(TOK)||'null')?.exp&&cached()))
  }catch(_){return false}
 }
 function markPending(){
- if(!autoEnabled()||stopReq||restorePaused()||!cached())return;
- const exp=JSON.parse(localStorage.getItem(TOK)).exp;
+ if(!autoEnabled()||stopReq||restorePaused()||!(cached()||perm()))return;
+ const exp=JSON.parse(localStorage.getItem(TOK)||'null')?.exp||0;
  localStorage.setItem(PENDING,JSON.stringify({client:localStorage.getItem(CID),epoch:restoreEpoch,exp}))
 }
 function clearPending(){
@@ -56,13 +56,38 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function gsLoad(){return window.google&&google.accounts&&google.accounts.oauth2?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>no(new Error('Google girişi yüklenemedi (internet?)'));document.head.append(s)})}
 function cached(){try{const t=JSON.parse(localStorage.getItem(TOK)||'null');if(t&&t.exp>Date.now()+90000)return t.tok}catch(e){}return null}
 let signingIn;
+// v791: kalıcı oturum (gauth.js). Varsa anahtar sunucudan penceresiz yenilenir
+// (ekran kapalıyken de). Yoksa eski pencere yolu aynen sürer.
+const perm=()=>typeof lxG!=='undefined'&&lxG.has(SCOPE);
+const permJob=()=>perm()?lxG.job(SCOPE):null;
+const permOffer=()=>typeof lxG!=='undefined'&&lxG.ready()&&!lxG.has(SCOPE)&&!!localStorage.getItem(CID);
 async function token(){
  const c=cached();if(c)return c;
+ if(perm()){try{return await lxG.token(SCOPE,TOK)}catch(e){if(e.message!=='GIRIS')throw new Error('Ağ hatası. Drive eşitlemesi kesildi.')}}
  if(!inter)throw new Error('GIRIS');
  if(!signingIn)signingIn=interactiveGrant().finally(()=>{signingIn=null});
  return signingIn
 }
-async function interactiveGrant(){const cid=localStorage.getItem(CID);if(!cid)throw new Error('Önce Client ID gir.');await gsLoad();
+// Kalıcı oturumu kur. Hesap güvenliği: geçerli eski anahtar varsa e-posta karşılaştırılır (gauth.js);
+// yoksa ve bu cihaz daha önce eşitlediyse, seçilen hesapta Lexora yedeği bulunmalı.
+async function permConnect(){
+ const old=cached(),r=await lxG.connect(old);
+ if(!old&&+localStorage.getItem(LAST)){
+  let empty=false;
+  try{const t=await lxG.fresh(SCOPE),q=await fetch('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&pageSize=1&fields=files(id)',{headers:{Authorization:'Bearer '+t.tok},cache:'no-store'});if(q.ok)empty=!((await q.json()).files||[]).length}catch(e){}
+  if(empty){lxG.forget();throw new Error('Bu Google hesabında Lexora yedeği yok. Yedeğinin bulunduğu hesabı seç.')}
+ }
+ return r
+}
+window.syncPerm=async function(){
+ const say=t=>{const e=$('#sm');if(e)e.textContent=t};
+ try{say('Google izin penceresi açılıyor…');const r=await permConnect();await lxG.token(SCOPE,TOK);localStorage.removeItem(NEED);
+  go('bak');setTimeout(()=>say('Kalıcı oturum açıldı'+(r.email?' · '+r.email:'')+'. Yedekleme artık ekran kapalıyken de kesilmez.'),50)
+ }catch(e){say(e.message==='GIRIS'?'Kalıcı oturum kurulamadı. Yeniden dene.':e.message)}
+};
+async function interactiveGrant(){const cid=localStorage.getItem(CID);if(!cid)throw new Error('Önce Client ID gir.');
+ if(permOffer()){await permConnect();return lxG.token(SCOPE,TOK)}
+ await gsLoad();
  return new Promise((ok,no)=>{const cl=google.accounts.oauth2.initTokenClient({client_id:cid,scope:SCOPE,callback:r=>{if(r.error)return no(new Error(r.error_description||r.error));localStorage.setItem(TOK,JSON.stringify({tok:r.access_token,exp:Date.now()+(r.expires_in||3600)*1000}));ok(r.access_token)},error_callback:e=>no(new Error('Giriş penceresi açılamadı veya iptal edildi ('+(e&&e.type||e)+')'))});cl.requestAccessToken({prompt:''})})}
 // v346: jeton (1 saat) bitince açılışta/arada sessizce yenilemeyi dene (Google oturumu açık ve izin verilmişse pencere çıkmaz); olmazsa "dokun" uyarısı gösterilir.
 const NEED='lexora-gneed';let lastSilent=0;
@@ -390,9 +415,9 @@ async function runUnlocked(say,interactive,policy,recovering){
   const worker=typeof lxUp!=='undefined'&&navigator.locks&&navigator.serviceWorker&&navigator.serviceWorker.controller;
   if(worker&&up.length>=12){
    const grantNow=()=>{const t=JSON.parse(localStorage.getItem(TOK)||'null');if(!t||!t.tok)throw new Error('GIRIS');return t};
-   const renew=async()=>{if(!cached()){try{await silentToken()}catch(e){await token()}}return grantNow()};
+   const renew=async()=>{if(!cached()){if(perm())await token();else try{await silentToken()}catch(e){await token()}}return grantNow()};
    let t=await renew();
-   const job=await lxUp.start(up.map(k=>[k,RI[k]?RI[k].id:'']),t.tok,t.exp);
+   const job=await lxUp.start(up.map(k=>[k,RI[k]?RI[k].id:'']),t.tok,t.exp,permJob());
    const kick=()=>{const w=navigator.serviceWorker.controller;if(w)w.postMessage({type:lxUp.name})};
    kick();let seen=-1,moved=Date.now();
    for(;;){
@@ -404,8 +429,8 @@ async function runUnlocked(say,interactive,policy,recovering){
     if(m.state==='done')break;
     if(m.state==='error')throw new Error('Drive yüklemesi durdu: '+m.msg);
     if(m.state==='stopped')throw new Error('DURDURULDU');
-    if(m.state==='auth'||!cached()){t=await renew();await lxUp.grant(t.tok,t.exp);kick();moved=Date.now();continue}
-    if(m.state==='waiting'){if(navigator.onLine!==false){await lxUp.grant(t.tok,t.exp);kick()}moved=Date.now();continue}
+    if(m.state==='auth'||(!cached()&&!(m.self&&perm()&&m.state==='active'))){t=await renew();await lxUp.grant(t.tok,t.exp,permJob());kick();moved=Date.now();continue}
+    if(m.state==='waiting'){if(navigator.onLine!==false){await lxUp.grant(t.tok,t.exp,permJob());kick()}moved=Date.now();continue}
     // Active but silent: the browser stopped the worker. Start the next run.
     if(m.done!==seen){seen=m.done;moved=Date.now()}
     else if(Date.now()-moved>8000){moved=Date.now();if(!(await navigator.locks.query()).held.some(l=>l.name===lxUp.name))kick()}
@@ -498,6 +523,14 @@ window.syncStatusLine=function(){
 function syncAction(){
  return lxIcon(busy?'pause':'repeat')+'<span>'+(busy?'Durdur':'Yedekle')+'</span><small>'+(busy?'Yedekleniyor…':'Drive’daki yedeği güncelle')+'</small>'
 }
+// v791: kalıcı oturum satırı. Sunucu hazırsa ve oturum yoksa tek düğme; varsa kısa durum.
+function permRow(){
+ if(typeof lxG==='undefined')return '';
+ setTimeout(()=>{const was=lxG.ready();lxG.probe().then(now=>{if(now!==was&&typeof tab!=='undefined'&&tab==='bak'&&!busy)go('bak')})},0);
+ if(perm()){const i=lxG.info();return '<small class="lx-perm-on" id="lx-perm">Kalıcı oturum açık'+(i&&i.email?' · '+esc(i.email):'')+' · ekran kapalıyken de yenilenir</small>'}
+ if(permOffer())return '<button type="button" class="lx-btn lx-btn-secondary" id="lx-perm" onclick="syncPerm()">Kalıcı oturumu aç</button><small class="lx-perm-on">Bir kez Google izni ver; yedekleme 1 saat sonra kesilmez, ekran kapalıyken de sürer.</small>';
+ return ''
+}
 window.syncBox=function(zipTools=''){
  setTimeout(refreshConflictPanel,0);
  const cid=localStorage.getItem(CID);
@@ -522,6 +555,7 @@ window.syncBox=function(zipTools=''){
     ${cid?`<div class="lx-drive-actions">
       <button type="button" id="syncgo" data-running="${busy}" onclick="syncGo()">${syncAction()}</button>
     </div>`:''}
+    ${cid?permRow():''}
     <div id="sm" role="status">${busy?'Sürüyor: '+esc(curMsg):''}</div>
     <div id="sync-conflicts"></div>
     ${cid?`<label class="lx-data-auto"><span class="lx-crow-tx"><b>Otomatik yedekleme</b><small>Her değişiklik Drive’daki tek yedeğe işlenir. Kesilirse uygulamaya döndüğünde geçerli Google oturumuyla devam eder.</small></span>
@@ -559,14 +593,14 @@ window.syncNow=async function(policy){if(busy){setMsg('Eşitleme arkada sürüyo
 window.syncNag=function(){if((localStorage.getItem(ERR)||'').startsWith('Kelime çakışması:'))return'<div class="box nag" onclick="go(\'bak\')">⚠️ Kelime çakışması var. Çözmek için Veri Merkezi’ne dokun.</div>';if(restorePaused()&&localStorage.getItem(CID))return'<div class="box nag" onclick="go(\'bak\')">☁️ Geri yükleme sonrası Drive eşitlemesi duraklatıldı. Veri Merkezi’ne dokun.</div>';if(!autoEnabled()||!localStorage.getItem(CID)||localStorage.getItem(ON)!=='1')return'';const last=+localStorage.getItem(LAST)||0,age=last?Math.floor((Date.now()-last)/864e5):null;if(last&&Date.now()-last<36*3600*1000)return'';if(cached()&&last&&Date.now()-last<3*864e5)return'';return`<div class="box nag" onclick="syncNow2()">☁️ ${age===null?'Henüz eşitlenmedi.':age<1?'Son eşitlemenin üzerinden bir gün geçti.':age+' gündür eşitlenmedi.'} Şimdi eşitlemek için dokun.</div>`};
 window.syncNow2=async function(){try{toast('☁️ Eşitleniyor…');const r=await run(()=>{},true);toast(r?'☁️ Eşitlendi'+(r.applied||r.down?' (yeni veri alındı)':''):'☁️ Eşitleme zaten sürüyor')}catch(e){localStorage.setItem(ERR,e.message);toast('Eşitleme başarısız: '+e.message)}};
 // otomatik: açılışta ve ara sıra (jeton geçerliyse sessizce)
-async function auto(){if(pending())return reconnect();if(localStorage.getItem(ERR)?.startsWith('Kelime çakışması:')||!autoEnabled()||window.lexoraRestoreStale()||restorePaused()||gateBusy||busy||localStorage.getItem(ON)!=='1'||!window.booted)return;if(!cached()){if(Date.now()-lastSilent<30*60*1000||Date.now()-(+localStorage.getItem(LAST)||0)<20*3600*1000)return;lastSilent=Date.now();try{await silentToken();localStorage.removeItem(NEED)}catch(e){localStorage.setItem(NEED,'1');return}}if(!autoEnabled()||document.body.classList.contains('reviewing'))return;if(DV===seenDV&&Date.now()-lastRun<10*60*1000)return;
+async function auto(){if(pending())return reconnect();if(localStorage.getItem(ERR)?.startsWith('Kelime çakışması:')||!autoEnabled()||window.lexoraRestoreStale()||restorePaused()||gateBusy||busy||localStorage.getItem(ON)!=='1'||!window.booted)return;if(!cached()&&perm()){try{await token();localStorage.removeItem(NEED)}catch(e){return}}if(!cached()){if(Date.now()-lastSilent<30*60*1000||Date.now()-(+localStorage.getItem(LAST)||0)<20*3600*1000)return;lastSilent=Date.now();try{await silentToken();localStorage.removeItem(NEED)}catch(e){localStorage.setItem(NEED,'1');return}}if(!autoEnabled()||document.body.classList.contains('reviewing'))return;if(DV===seenDV&&Date.now()-lastRun<10*60*1000)return;
  try{await run(()=>{},false)}catch(e){if(e.message!=='GIRIS'&&e.message!=='DURDURULDU')localStorage.setItem(ERR,e.message)}}
 setTimeout(auto,2000);setInterval(auto,3*60*1000);
 // Never open an OAuth popup from a background event. Resume even a first
 // interrupted sync, provided automatic sync is enabled and the grant is valid.
 async function reconnect(){
  if(!window.booted&&pending()&&autoEnabled()){setTimeout(reconnect,3000);return}
- if(!autoEnabled()||!window.booted||busy||gateBusy||stopReq||restorePaused()||window.lexoraRestoreStale()||navigator.onLine===false||!cached())return;
+ if(!autoEnabled()||!window.booted||busy||gateBusy||stopReq||restorePaused()||window.lexoraRestoreStale()||navigator.onLine===false||!(cached()||perm()))return;
  if(localStorage.getItem(PENDING)&&!pending())return;
  if(!pending()&&!resumeWanted&&!transient(localStorage.getItem(ERR)))return;
  resumeWanted=false;
@@ -587,5 +621,5 @@ document.addEventListener('visibilitychange',()=>{
  if(autoEnabled()&&!busy&&!stopReq&&(pending()||resumeWanted||localStorage.getItem(ERR)))setTimeout(reconnect,600);
  if(Date.now()-lastRun>(localStorage.getItem(ERR)?20*1000:5*60*1000))setTimeout(auto,800)
 });
-window.syncDebug={staleRemote,h53,decide,shard,auto,silentToken,wordHashes,mergeWord,chooseConflict,conflictPanelHtml,idleSide,noBaseMerge};
+window.syncDebug={token,permConnect,perm,permOffer,pending,setInter:v=>{inter=!!v},staleRemote,h53,decide,shard,auto,silentToken,wordHashes,mergeWord,chooseConflict,conflictPanelHtml,idleSide,noBaseMerge};
 })();

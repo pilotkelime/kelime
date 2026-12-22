@@ -12,7 +12,10 @@ const gsi=()=>window.google&&google.accounts&&google.accounts.oauth2?Promise.res
 const cached=()=>{try{const t=JSON.parse(localStorage.getItem(TOK)||'null');if(t&&t.exp>Date.now()+90000)return t.tok}catch(e){}return null};
 function grant(silent){return new Promise(async(ok,no)=>{try{const cid=localStorage.getItem(CID);if(!cid)return no(new Error('Önce Veri Merkezi’nde Google Drive bağlantısını kur.'));await gsi();let done=false;const fin=(f,v)=>{if(done)return;done=true;clearTimeout(to);f(v)},to=setTimeout(()=>fin(no,new Error(silent?'GIRIS':'Google girişi yanıt vermedi.')),silent?9000:180000);
  const cl=google.accounts.oauth2.initTokenClient({client_id:cid,scope:SCOPE,prompt:silent?'none':'',callback:r=>{if(r.error)return fin(no,new Error(silent?'GIRIS':(r.error_description||r.error)));localStorage.setItem(TOK,JSON.stringify({tok:r.access_token,exp:Date.now()+(r.expires_in||3600)*1000}));localStorage.setItem(OK,'1');fin(ok,r.access_token)},error_callback:e=>fin(no,new Error(silent?'GIRIS':'Giriş penceresi açılamadı veya iptal edildi.'))});cl.requestAccessToken({prompt:silent?'none':''})}catch(e){no(e)}})}
-async function tok(inter){const c=cached();if(c)return c;try{return await grant(true)}catch(e){if(!inter)throw new Error('GIRIS');return grant(false)}}
+async function tok(inter){const c=cached();if(c)return c;
+ // v791: kalıcı oturum varsa penceresiz yenile (gauth.js); yoksa eski yol.
+ if(typeof lxG!=='undefined'&&lxG.has(SCOPE)){try{const t=await lxG.token(SCOPE,TOK);localStorage.setItem(OK,'1');return t}catch(e){}}
+ try{return await grant(true)}catch(e){if(!inter)throw new Error('GIRIS');return grant(false)}}
 async function api(path,t,blob){const r=await fetch('https://www.googleapis.com/drive/v3/'+path,{headers:{Authorization:'Bearer '+t}});if(r.status===401||r.status===403&&!blob){localStorage.removeItem(TOK);throw new Error(r.status===401?'GIRIS':'Drive bu isteğe izin vermedi (403).')}if(!r.ok)throw new Error('Drive yanıtı '+r.status);return blob?r.blob():r.json()}
 const q=s=>encodeURIComponent(s);
 async function listPacks(t){const fo=(await api('files?q='+q("mimeType='application/vnd.google-apps.folder' and name contains 'Yüklenecek' and trashed=false")+'&fields=files(id,name)&pageSize=50',t)).files||[],out=[];

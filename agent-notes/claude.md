@@ -1072,3 +1072,14 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Adlar: Kütüphane sekmesi "Keşfet", + menüsü "Keşfet", başlık "Keşfet". `tab` hâlâ 'depo', işlev adları (depoAdd…) aynı. Dizin girdisine `lk` (beğeni) eklendi.
 - Yalnız telefon ikizinde ve sahte Drive ile denendi; depo Pilot'un Drive'ında henüz kurulmadı.
 - v790: (1) yazma sayacı kv 'Dgen' (index.html lxGenTx/lxStale, dataGet/dataPut, backup.js restoreKv): eski verisiyle açık kalmış ikinci pencere/sekme kayıt yapamaz, güncel veriyle yeniden açılır — Pilot'un düzeltilmiş 329 kartının eski hâline dönmesi için kanıtlanmış bir yol (tests/stale-window-v790.cjs, değişiklikten önce FAIL). (2) sync.js staleRemote: Drive kaydı bu cihazdakinden eski düzenlemeyse (amod küçük, içerik farklı) 'R' uygulanmaz, noBaseMerge ile birleşir ve Drive düzeltilir (tests/sync-stale-remote-v790.cjs). v784 çakışma kuralına (bu cihaz kazanır) dokunulmadı. Pilot'un telefonunda hangisinin yaşandığı kanıtlanmadı.
+
+## 22.12.2026 — v791 (Claude): kalıcı Google oturumu — yedekleme 1 saatte kesilmez
+- Sorun (Pilot): "Google süresi doluyor, yedekleme arada duruyor." Kod: Drive anahtarı 1 saatlik (GIS token client); yenilemek pencere ister, Android dokunuşsuz/ekran kapalıyken engeller.
+- Çözüm: `gauth.js` (`lxG`). Bir kez `initCodeClient` (popup) → kod → Lexora sunucusu (`claude-worker`, `/g/exchange`) → yenileme anahtarı. Sonraki yenilemeler `/g/refresh` ile düz istek; her bölüm kendi dar izniyle (scope) anahtar alır, davranış değişmez.
+- Yenileme anahtarı YALNIZ `localStorage['lexora-grt']` içinde ({rt,cid,scopes,email}); yedeğe/Drive'a/depoya yazılmaz. Arka plan yükleyicisi (drive-up.js) iş süresince `meta.auth` içinde taşır, iş bitince/durunca siler; `read()` dışarı vermez.
+- Bağlananlar: sync.js `token()` (önce `lxG.token`), `pending()`/`markPending()`/`reconnect()`/`auto()` kalıcı oturumla anahtar değişse de sürer; drive-up.js `renewSelf` (süre dolunca ve 401'de bir kez); depo.js + gemdrive.js `tok()`. backup.js (Drive ZIP) ve drive-picker.js'e DOKUNULMADI (eski pencere yolu).
+- Geri uyum: sunucuda `GOOGLE_CLIENT_SECRET` yoksa (`/g/status` → ok:false) ya da kalıcı oturum yoksa her şey eski yoldan aynen çalışır. Sunucu kodu çeviremezse o oturumda teklif kapanır (`lexora-gsrv-bad`).
+- Hesap güvenliği: geçerli eski anahtar varsa e-posta karşılaştırılır; yoksa ve cihaz daha önce eşitlediyse seçilen hesabın appDataFolder'ı boşsa oturum kurulmaz (`permConnect`).
+- Ekran: Veri Merkezi → Google Drive kartında "Kalıcı oturumu aç" düğmesi (sunucu hazır + oturum yok) / "Kalıcı oturum açık · e-posta" satırı.
+- Sunucu: worker.js'e `/g/*` eklendi — Cloudflare'e ELLE dağıtılmalı + `GOOGLE_CLIENT_SECRET` gizli değişkeni. Google Cloud'da uygulama "Yayında" olmalı (Test'te yenileme anahtarı 7 günde düşer).
+- Test: `tests/perm-session-v791.cjs` (sahte sunucu/Google/Drive, 384×824). DOĞRULANMADI: gerçek Google + gerçek Cloudflare + Pilot'un telefonu (sunucu adımları henüz yapılmadı).
