@@ -14,7 +14,7 @@ await p.click('.ad-ib[aria-label=Menü]');await p.waitForTimeout(300);assert.ok(
 assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.ad-di span')].map(e=>e.textContent)),['Desteler','Kart tarayıcısı','İstatistikler','Ayarlar','Yardım',"Lexora'ya dön"]);
 await p.click('.ad-bg',{position:{x:370,y:300}});await p.waitForTimeout(300);
 await p.click('.ad-ib[aria-label=Diğer]');await p.waitForTimeout(200);
-const mn=await p.evaluate(()=>[...document.querySelectorAll('.ad-menu > button')].map(e=>e.textContent.trim()));console.log(JSON.stringify(mn));assert.deepEqual(mn.slice(0,9),['Kartı Cevapla geri al','Kontrol et','Yedekle','♻️ Planı sıfırla (30 yeni/gün)','↩️ Sıfırlamayı geri al','Yedekten geri yükle','Not türlerini yönet','İçe Aktar','Dışa Aktar']);
+const mn=await p.evaluate(()=>[...document.querySelectorAll('.ad-menu > button')].map(e=>e.textContent.trim()));console.log(JSON.stringify(mn));assert.deepEqual(mn.slice(0,8),['Kontrol et','Yedekle','♻️ Planı sıfırla (30 yeni/gün)','↩️ Sıfırlamayı geri al','Yedekten geri yükle','Not türlerini yönet','İçe Aktar','Dışa Aktar']);
 await p.evaluate(()=>closeSheet());
 // ayarlar: renk + başlık + boyut
 await p.evaluate(()=>adLook());await p.waitForTimeout(200);
@@ -23,7 +23,7 @@ await p.evaluate(()=>{const i=document.querySelector('.ad-set input[oninput*=tit
 await p.evaluate(()=>{const i=document.querySelector('.ad-set input[type=range]');i.value=30;i.dispatchEvent(new Event('input'))});
 r=await q();assert.ok(/15, 107, 85|rgb\(15, 107, 85\)/.test(r.bar),'renk '+r.bar);
 assert.equal(await p.evaluate(()=>document.querySelector('.ad-title b').textContent),'Kelime Atölyesi');
-assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('.ad-name')).fontSize),'32px');
+assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('.ad-name')).fontSize),'35px');
 await p.screenshot({path:'/tmp/t/ad-set.png'});
 // kalıcı
 await p.evaluate(()=>closeSheet());assert.equal(await p.evaluate(()=>D.adUi.color),'#0f6b55');

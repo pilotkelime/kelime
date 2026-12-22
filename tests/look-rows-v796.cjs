@@ -8,7 +8,7 @@ const clear=c=>/rgba\(0, 0, 0, 0\)|\/ 0\)/.test(c);
 for(const l of ['en','de','ru']){
  await p.evaluate(([l,t])=>{document.getElementById('sh2')?.remove();lxLookReset(true);D.readerPrefs={gloss:'all',size:21};D.vtr=true;D.words={};D.words[wkey(l,t[1])]={w:t[1],tr:'kitap',s:1,lv:2};setAppLang(l);D.courses=[{id:'c1',l,n:'K'}];D.texts=[{id:'t1'+l,l,c:'c1',n:'Ders',t:t[0],trs:{0:'Çeviri bir.',1:'Çeviri iki.'},showTr:true}];save();cur=0;mode='read';tab='lesson';draw();applyReaderPrefs();window.readerPrefTab='theme';window.rpSecOpen={theme:'YAZI BOYUTU'};readerPrefsMenu()},[l,T[l]]);await W(400);
  const m=await p.evaluate(()=>[...document.querySelectorAll('#sh2 details.rp-sec')].map(d=>[d.dataset.k,[...d.querySelectorAll('.rp-pr>b')].map(x=>x.textContent).join()]).filter(x=>x[1]));const five='Ders metni,Kelime altı,Çeviri,Kelime listesi,Kelime penceresi';
- assert.deepEqual(m,[['YAZI TİPİ',five],['YAZI KALINLIĞI',five],['YAZI BOYUTU',five],['SATIR ARALIĞI','Ders metni,Kelime altı,Çeviri'],['ALT ZEMİN BOYASI',five]]);
+ assert.deepEqual(m,[['YAZI TİPİ',five],['YAZI KALINLIĞI',five],['YAZI BOYUTU',five],['SATIR ARALIĞI','Ders metni,Kelime altı,Çeviri,Kelime listesi'],['ALT ZEMİN BOYASI',five]]);
  await p.evaluate(()=>{window.__m=document.getElementById('sh2')});const tr0=await cs('#txt .rdtr');
  const btn=async(kind,part,q)=>{await p.evaluate(([k,a,q])=>document.querySelector(`#sh2 .rp-pr[data-kind=${k}][data-part=${a}] ${q}`).click(),[kind,part,q]);await W(30)},val=(kind,part)=>p.evaluate(([k,a])=>document.querySelector(`#sh2 .rp-pr[data-kind=${k}][data-part=${a}] output`).textContent,[kind,part]);
  const plus='.rp-st:last-child',minus='.rp-st';

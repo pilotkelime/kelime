@@ -4,12 +4,12 @@ const r=await p.evaluate(async()=>{D.lang='en';D.courses=[{id:'c1',l:'en',n:'Ani
  const o={};for(const t of ['read','lesson','study','theme']){window.readerPrefTab=t;readerPrefsMenu();o[t]=document.querySelector('#sh2 .reader-prefs-head small').textContent}
  window.readerPrefTab='study';readerPrefsMenu();o.modes=[...document.querySelectorAll('#sh2 .rp-study-modes button span')].map(b=>b.textContent.trim()).join(',');
  window.readerPrefTab='lesson';readerPrefsMenu();o.course=[...document.querySelectorAll('#sh2 .rp-lesson-acts button')].map(b=>b.textContent.trim());
- [...document.querySelectorAll('#sh2 .rp-lesson-acts button')].find(b=>/biten/.test(b.textContent)).click();await new Promise(r=>setTimeout(r,400));o.tab=tab;o.done=!!document.querySelector('details.dnl[open]');const W=['white','stripe','nose','down','his','cat','dog','sun','sky','tree'];W.forEach((w,i)=>D.words['en:'+w]={w,l:'en',s:1,lv:1,tr:'anlam'+i,ex:'The '+w+' is here today.',sc:{t:0,due:0,ivl:0,fac:0,reps:0,lapses:0}});D.texts[0].t=W.map(w=>'The '+w+' is here today.').join(' ');
+ [...document.querySelectorAll('#sh2 .rp-lesson-acts button')].find(b=>/biten/.test(b.textContent)).click();await new Promise(r=>setTimeout(r,400));o.tab=tab;o.done=document.querySelectorAll('.lesson-jump .lj-row').length===1;document.getElementById('sh2').remove();const W=['white','stripe','nose','down','his','cat','dog','sun','sky','tree'];W.forEach((w,i)=>D.words['en:'+w]={w,l:'en',s:1,lv:1,tr:'anlam'+i,ex:'The '+w+' is here today.',sc:{t:0,due:0,ivl:0,fac:0,reps:0,lapses:0}});D.texts[0].t=W.map(w=>'The '+w+' is here today.').join(' ');
  o.err=[];for(const k of ['learn','fc','cloze','match','test','write','dict','fast','weak']){try{openL(0);lessonStudyMode(k);await new Promise(r=>setTimeout(r,150));const t=document.getElementById('p').textContent;if(!t.trim())o.err.push(k+':boş')}catch(e){o.err.push(k+':'+e.message)}}return o});
 console.log(JSON.stringify(r));
 chk('başlık sekmeye göre',r.read==='OKUMA'&&r.lesson==='DERS'&&r.study==='ÇALIŞ'&&r.theme==='GÖRÜNÜM');
 chk('Çalış: tüm modlar aynı sırayla',r.modes==='Öğren,Kart,Boşluk,Cümle kur,Eşleştir,Test,Yaz,Dikte,Hızlı,Zayıf');
-chk('Ders: kursa git + biten dersler',/Kursa git/.test(r.course[0])&&/biten/.test(r.course[1]));
-chk('biten derslere gidildi',r.tab==='course'&&r.done);
+chk('Ders: kursa git + biten dersler',/Kursa git/.test(r.course[0])&&/biten/.test(r.course[2]));
+chk('biten derslere gidildi',r.tab==='lesson'&&r.done);
 chk('her mod bu derste açılır: '+r.err.join('|'),!r.err.length);
 chk('hata yok',!errs.filter(e=>!/serviceWorker/.test(e)).length);console.log(ok?'OK reader-menu-tabs':'FAIL');await b.close();process.exit(ok?0:1)})();

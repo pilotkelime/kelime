@@ -3459,29 +3459,29 @@ body:has(#lxType[open]){overflow:hidden}
 #lxType::backdrop{background:#06152799}
 #lxType header,#lxType .lt-link,#lxType .lt-example{display:flex;align-items:center;gap:10px}
 #lxType header{position:sticky;top:0;z-index:3;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 0 10px;justify-content:space-between}
-#lxType button,.reader-prefs button.lt-open{border-radius:14px;padding:9px;min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:15px;overflow-wrap:anywhere}
+:is(#lxType,#lxReadPrefs) button,.reader-prefs button.lt-open{border-radius:14px;padding:9px;min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:15px;overflow-wrap:anywhere}
 #lxType header button:first-child{width:44px;font-size:20px}
 #lxType header button:last-child{background:var(--ac);color:var(--on-ac,#fff);font-weight:700}
-#lxType p,#lxType small{font-size:13px;line-height:1.45;color:var(--muted);display:block;margin:4px 0 10px}
-#lxType button small{margin:4px 0 0}
-#lxType h4{margin:18px 0 9px}
-#lxType .lt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-#lxType button[aria-pressed=true]{background:color-mix(in srgb,var(--ac) 12%,var(--card));border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
-#lxType .lt-preview{margin:14px 0;background:var(--bg);padding:6px 0 10px}
-@media(min-height:620px){#lxType .lt-preview{position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:2}}
-#lxType .lt-example{box-sizing:border-box;max-height:27dvh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;overflow-wrap:anywhere}
-#lxType .lt-example>span{display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 12%,var(--card));border-radius:10px;color:var(--ac);flex-shrink:0}
-#lxType .lt-example svg{width:100%;height:100%;margin:0}
-#lxType .lt-caption{background:#071626;color:white}
-#lxType .lt-control{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px 12px;align-items:center;margin:14px 0}
-#lxType .lt-control label{grid-column:span 2}
-#lxType output{text-align:center;font-weight:bold;color:var(--ac)}
-#lxType input[type=range]{width:100%;margin:0;accent-color:var(--ac);padding:0}
-#lxType input[type=checkbox]{width:22px;height:22px;flex-shrink:0;accent-color:var(--ac)}
-#lxType .lt-reset,.reader-prefs button.lt-open{width:100%;margin-top:12px}
+:is(#lxType,#lxReadPrefs) p,:is(#lxType,#lxReadPrefs) small{font-size:13px;line-height:1.45;color:var(--muted);display:block;margin:4px 0 10px}
+:is(#lxType,#lxReadPrefs) button small{margin:4px 0 0}
+:is(#lxType,#lxReadPrefs) h4{margin:18px 0 9px}
+:is(#lxType,#lxReadPrefs) .lt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+:is(#lxType,#lxReadPrefs) button[aria-pressed=true]{background:color-mix(in srgb,var(--ac) 12%,var(--card));border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+:is(#lxType,#lxReadPrefs) .lt-preview{margin:14px 0;background:var(--bg);padding:6px 0 10px}
+@media(min-height:620px){:is(#lxType,#lxReadPrefs) .lt-preview{position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:2}}
+:is(#lxType,#lxReadPrefs) .lt-example{box-sizing:border-box;max-height:27dvh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;overflow-wrap:anywhere}
+:is(#lxType,#lxReadPrefs) .lt-example>span{display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 12%,var(--card));border-radius:10px;color:var(--ac);flex-shrink:0}
+:is(#lxType,#lxReadPrefs) .lt-example svg{width:100%;height:100%;margin:0}
+:is(#lxType,#lxReadPrefs) .lt-caption{background:#071626;color:white}
+:is(#lxType,#lxReadPrefs) .lt-control{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px 12px;align-items:center;margin:14px 0}
+:is(#lxType,#lxReadPrefs) .lt-control label{grid-column:span 2}
+:is(#lxType,#lxReadPrefs) output{text-align:center;font-weight:bold;color:var(--ac)}
+:is(#lxType,#lxReadPrefs) input[type=range]{width:100%;margin:0;accent-color:var(--ac);padding:0}
+:is(#lxType,#lxReadPrefs) input[type=checkbox]{width:22px;height:22px;flex-shrink:0;accent-color:var(--ac)}
+:is(#lxType,#lxReadPrefs) .lt-reset,.reader-prefs button.lt-open{width:100%;margin-top:12px}
 .dtool .lt-dict{margin-inline-start:auto;min-width:44px;justify-content:center;padding:0 9px}
 .dtool:has(.lt-dict) .dts{min-width:0;overflow-wrap:anywhere;white-space:normal}
-#lxType button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+:is(#lxType,#lxReadPrefs) button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 
 .rtop-anki .rlvl{margin-left:8px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;align-self:center;color:#fff;background:#6b7280}.rtop-anki .rlv1{background:#e5484d}.rtop-anki .rlv2{background:#e08a1e}.rtop-anki .rlv3{background:#2fa56b}.rtop-anki .rlv4{background:#3578e5}.rtop-anki .rlv5{background:#6b4fd1}
 
@@ -4828,7 +4828,7 @@ body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl :is(#vspd2,
 
 #sh2 .reader-prefs .rp-def{align-self:center!important;margin:0 auto!important}
 @media(max-width:385px){.rp-pr>b{font-size:14px;white-space:nowrap;letter-spacing:-.01em}.rp-prc{gap:3px}.rp-prc output{min-width:42px;font-size:15px}#sh2 .rp-prc .rp-rs{width:26px;min-width:26px}#sh2 .rp-prc .rp-st{width:42px;min-width:42px}#sh2 .rp-sg button{min-width:66px}#sh2 .rp-op{max-width:160px}}
-#lxType .lt-sw{display:flex;align-items:center;gap:12px;min-height:50px;font-size:16px;font-weight:650}
+:is(#lxType,#lxReadPrefs) .lt-sw{display:flex;align-items:center;gap:12px;min-height:50px;font-size:16px;font-weight:650}
 /* Dinle ve tekrar et */
 #shad{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:58;max-width:640px;margin:0 auto;padding:12px 14px 14px;border-radius:22px;background:var(--card);color:var(--fg);border:1px solid var(--line);box-shadow:0 10px 32px rgba(8,21,38,.28);display:grid;gap:10px}
 body.shad .vctl.vlctl,body.shad #vlFinishCta{visibility:hidden!important;pointer-events:none!important}
@@ -4841,10 +4841,65 @@ body.shad .vctl.vlctl,body.shad #vlFinishCta{visibility:hidden!important;pointer
 .sh-b{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#shad .sh-b button{min-height:54px;padding:0;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--fg);display:grid;place-items:center}#shad .sh-b button.sh-p{background:var(--ac);border-color:var(--ac);color:#fff}.sh-b svg{width:26px;height:26px}
 .sh-o{display:flex;flex-wrap:wrap;gap:6px}#shad .sh-o button{flex:1 1 auto;min-height:44px;padding:0 12px;border-radius:13px;border:1px solid var(--line);background:none;color:var(--fg);font-size:13.5px;font-weight:650}
 body.shad-hide :is(#txt.sent2,#vsent .vt,#trb,#vsent .str){filter:blur(9px)}
-#lxType .lt-sw{justify-content:space-between;flex-direction:row-reverse}
-#lxType .lt-sw input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:30px;min-height:30px!important;max-height:30px;padding:0;margin:0;border:0;border-radius:15px;background:color-mix(in srgb,var(--fg) 24%,transparent);position:relative;transition:background .15s}
-#lxType .lt-sw input::before{display:none}
-#lxType .lt-sw input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
-#lxType .lt-sw input:checked{background:var(--ac)}#lxType .lt-sw input:checked::after{transform:translateX(22px)}
+:is(#lxType,#lxReadPrefs) .lt-sw{justify-content:space-between;flex-direction:row-reverse}
+:is(#lxType,#lxReadPrefs) .lt-sw input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:30px;min-height:30px!important;max-height:30px;padding:0;margin:0;border:0;border-radius:15px;background:color-mix(in srgb,var(--fg) 24%,transparent);position:relative;transition:background .15s}
+:is(#lxType,#lxReadPrefs) .lt-sw input::before{display:none}
+:is(#lxType,#lxReadPrefs) .lt-sw input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+:is(#lxType,#lxReadPrefs) .lt-sw input:checked{background:var(--ac)}:is(#lxType,#lxReadPrefs) .lt-sw input:checked::after{transform:translateX(22px)}
 html[data-theme=dark] #shad .sh-b button.sh-p{color:#06202a}
 body.shad #vsent{padding-bottom:300px}
+/* v797: ders işlemleri kutucukları (ders içi menü) hep aynı boyda, aralıkları eşit */
+#sh2 .rp-lesson-acts{display:grid!important;grid-template-columns:1fr 1fr!important;grid-auto-rows:1fr;gap:8px!important}
+#sh2 .rp-lesson-acts>button{height:100%!important;min-height:58px!important;margin:0!important;padding:6px 10px!important;line-height:1.25}
+
+/* v797: yazı düzenleyicisi Ders ayarlarında yerinde */
+#lxReadPrefs{padding:12px 14px 14px}#lxReadPrefs .lt-preview{top:calc(64px + env(safe-area-inset-top));margin:10px 0}
+#lxReadPrefs>p{margin:4px 0 8px}
+:is(#lxType,#lxReadPrefs) .lt-link,:is(#lxType,#lxReadPrefs) .lt-example{display:flex;align-items:center;gap:10px}
+:is(#lxType,#lxReadPrefs) .lt-secs{grid-template-rows:repeat(4,auto);grid-auto-flow:column;grid-auto-rows:1fr}
+#lxLessonSettings .lx-ls-def{display:flex;align-items:center;justify-content:center;gap:6px;width:auto;min-height:44px;margin:12px auto;padding:0 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ac);font-size:15px;font-weight:700;box-shadow:none}
+/* v797: sözlükte kartlar arası boşluk (ayar: Sözlük → Kartlar arası boşluk) */
+#v #dlist .drow{padding-block:4px}
+/* v797: Anki ekranı */
+.ad-drawer{width:max-content;max-width:78vw}.ad-dhead{height:96px}.ad-di{gap:16px;padding:0 26px 0 18px}
+.ad-name.top{font-size:calc(var(--ad-name,20px) + 5px)}
+.ad-cnt{display:grid;grid-template-columns:repeat(3,var(--adw,2ch));gap:12px}.ad-cnt b{min-width:0;text-align:center}
+.ad-cnt .ad-pzt{grid-column:1/-1;padding:0;text-align:center;white-space:nowrap;font-size:14px;align-self:center}
+.ad-pzb{width:44px;padding:0;display:grid;place-items:center;text-align:center}
+/* v797: Tekrar girişi */
+#v .rev-choose{padding:4px 0 120px;max-width:620px}
+#v .rev-choose .rev-intro{text-align:center;padding:16px 14px 16px}
+.rc-lang{display:inline-flex;align-items:center;justify-content:center;gap:10px;color:var(--ac)}.rc-lang i{font-style:normal;font-size:30px;line-height:1}.rc-lang b{font-size:18px;font-weight:800}
+#v .rev-choose .rev-intro h2{margin:6px 0 0;font-size:24px}
+.rev-choose .rc-card{padding:16px 12px 12px;border-width:1px;background:linear-gradient(150deg,color-mix(in srgb,#03a9f4 13%,var(--card,#fff)),var(--card,#fff) 62%)}
+.rev-choose .rc-lq{background:linear-gradient(150deg,color-mix(in srgb,var(--ac) 15%,var(--card,#fff)),var(--card,#fff) 62%)}
+.rev-choose .rc-card>small{min-height:0}
+.rc-stats{gap:6px}.rc-stats i{min-height:68px}.rc-stats i b{font-size:23px}.rc-stats i em{font-size:12.5px;color:var(--fg);opacity:.75}
+#lxLessonSettings .lx-ls-body>button.lx-ls-def{margin:12px auto!important}
+/* v797: video köşeleri yuvarlak; alt çubuk ve kulakçıklar daha oval; ayar simgesi büyük */
+#v #vlbox.vlplayer:not(:fullscreen){border-radius:18px!important;overflow:hidden!important}
+#v #vlbox.vlplayer:not(:fullscreen) :is(iframe,video){border-radius:18px}
+body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl{border-radius:30px!important}
+body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl .vlgrab{width:128px!important;margin-left:-64px!important;height:29px!important;top:-28px!important;border-radius:64px 64px 0 0/29px 29px 0 0!important;background-position:center 8px!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>:is(.vlctl-left,.vlctl-right)>button.vlctl-collapse{width:80px!important;height:29px!important;top:-28px!important;right:18px!important;border-radius:40px 40px 0 0/29px 29px 0 0!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vl-settings-btn svg{width:30px!important;height:30px!important}
+@media(max-width:600px) and (orientation:portrait){#v #vlbox.vlplayer:not(:fullscreen){width:calc(100vw - 16px)!important;max-width:none!important;margin-inline:auto!important}}
+/* v797: alt çubuk daha saydam; ilerleme çizgisinin sağındaki simgeler biraz büyük */
+body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl{background:color-mix(in srgb,var(--bg) 52%,transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(1.4)!important;backdrop-filter:blur(16px) saturate(1.4)!important}
+body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl :is(.vlgrab,button.vlctl-collapse){background-color:color-mix(in srgb,var(--card) 74%,transparent)!important}
+#v .lq5 .vtop .vx.vcourse svg,#v .lq5 .vtop .vcourse svg{width:31px!important;height:31px!important}
+#v .lq5 .vcoin.vring{flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+#v .lq5 .vcoin.vring .vr-in,#v .lq5 .vcoin.vring .vr-in i.lx-coin,#v .lq5 .vcoin.vring .vr-in i.lx-coin svg{width:38px!important;height:38px!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>:is(.vlctl-left,.vlctl-right)>button.vlctl-collapse{background:color-mix(in srgb,var(--card) 74%,transparent)!important}
+#v .lq5 .vtop button.vx:first-child svg{width:43px!important;height:43px!important}
+/* v797: cümle modunda tekrar — yalnız simge, çevirinin yanında aynı boyda, oklar kırmızı (temaya göre ton) */
+#v .vl-sentence-head .vsb .vl-repeat .vl-repeat-label{display:none!important}
+#v .vl-sentence-head .vsb .vl-repeat{--rep:#cf2f2f;flex:0 0 44px!important;width:44px!important;min-width:44px!important;max-width:44px!important;padding:0!important;color:var(--rep)!important;border-color:color-mix(in srgb,var(--rep) 38%,var(--line))!important;background:color-mix(in srgb,var(--rep) 9%,var(--card))!important}
+#v .vl-sentence-head .vsb .vl-repeat :is(svg,svg *){stroke:var(--rep)!important}
+:root[data-theme=dark] #v .vl-sentence-head .vsb .vl-repeat{--rep:#ff7b7b}
+
+/* v797: ders işlemleri iki sütun — solda kursla ilgili olanlar, sağda ders */
+#sh2 .reader-prefs .rp-lesson-acts{grid-auto-flow:dense}
+#sh2 .reader-prefs .rp-lesson-acts>button.c1{grid-column:1!important}#sh2 .reader-prefs .rp-lesson-acts>button.c2{grid-column:2!important}
+#sh2 .reader-prefs .rp-lesson-acts>button{display:grid!important;grid-template-columns:24px minmax(0,1fr);justify-content:stretch;text-align:left!important;gap:9px!important}
+#sh2 .reader-prefs .rp-lesson-acts>button svg{width:22px;height:22px;margin:0;color:var(--ac)}
