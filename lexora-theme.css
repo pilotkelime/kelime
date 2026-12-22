@@ -4940,7 +4940,7 @@ body.dsel-mode #dlist .drow::before{width:30px!important;height:30px!important}
 /* v800: ayar satırları önizleme kutusuyla aynı hizada (aynı kenar, aynı iç boşluk) */
 :is(#lxType,#lxReadPrefs) .lt-card{box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 14px 8px}
 /* v800: Anki sol menüsü — AnkiDroid gibi köşesiz ve ekran boyunca; biraz daha geniş, üstte Lexora simgesi */
-.ad-drawer{width:min(68vw,280px);border-radius:0}
+.ad-drawer{width:min(80vw,320px);border-radius:0!important}
 .ad-dhead{height:150px;clip-path:none;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:0 20px 16px;box-sizing:border-box;color:#fff;background:linear-gradient(150deg,#0288d1,#4fc3f7)}
 .ad-dhead img{width:64px;height:64px;border-radius:18px;box-shadow:0 3px 10px rgba(0,0,0,.28)}.ad-dhead b{font-size:20px;font-weight:700}
 .ad-drawer .ad-di{border-radius:0;gap:22px;padding:0 20px;min-height:58px}
