@@ -4924,3 +4924,18 @@ body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#p,#vsent,#
 #sh2 .reader-prefs .rp-preview .rp-pv-lv{background:var(--lv1);color:var(--lvt)}#sh2 .reader-prefs .rp-preview .rp-pv-l2 .rp-pv-lv{background:var(--lv2)}
 /* v798: balondaki anlam numarası seviye yuvarlağına benzemez: renksiz, çerçeveli küçük kare */
 .lxpk.v2 .lxpk-num,.lxpk.v2 .lxpk-num:is(.l1,.l2,.l3,.l4,.l5){background:none!important;color:inherit!important;border:1.5px solid color-mix(in srgb,currentColor 38%,transparent)!important;border-radius:5px!important;box-sizing:border-box;width:20px;height:20px;flex-basis:20px;opacity:.75}
+
+/* v799: "Varsayılan ayar" kutunun içinde kalır (alt boşluk dışarı taşmasın) */
+#lxLessonSettings .lx-ls-body{display:flow-root}
+/* v799: seçim işareti resmin ortasında, biraz büyük */
+body.dsel-mode #dlist .drow::before{width:30px!important;height:30px!important}
+/* v799: Anki eşitleme ve içe aktarma: boşluklar eşit, düğmeler ortalı */
+#v .lx-exp{white-space:normal;display:grid;gap:12px;line-height:1.45}
+#v .lx-exp>*{margin:0!important}#v .lx-exp>b{font-size:17px}#v .lx-exp small{font-size:14px;line-height:1.5}
+#v .lx-exp>label:not(.auto):not(.lx-file-btn){display:grid;gap:6px;font-weight:650}#v .lx-exp select{width:100%;margin:0}
+#v .lx-exp .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}#v .lx-exp .row button{margin:0;width:100%}#v .lx-exp #xmsg:empty{display:none}
+#v .lx-exp .lx-file-btn,#v .lx-apkg .lx-file-btn{justify-content:center;text-align:center;gap:10px;min-height:52px;width:100%;box-sizing:border-box;border:1.5px solid color-mix(in srgb,var(--ac) 48%,var(--line))}
+#v .lx-exp .lx-file-btn .lx-file-copy,#v .lx-apkg .lx-file-btn .lx-file-copy{flex:0 1 auto;width:auto;text-align:center}
+#v .lx-apkg .lx-file-btn+button,#v .lx-apkg button.lx-btn-secondary{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px!important;margin:8px 0 0!important;font-size:15px;font-weight:700}
+#v .lx-apkg .lx-file-btn b{font-size:15px;font-weight:700}#v .lx-apkg :is(.lx-btn-ico,button) svg{width:22px;height:22px;margin:0;flex:none}
+#v .lx-apkg .lx-btn-ico{display:grid;place-items:center;width:22px;height:22px;background:none;padding:0;margin:0}

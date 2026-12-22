@@ -49,15 +49,15 @@ async function buildApkg(deck,withSched,withMedia,prog){const SQL=await initSqlJ
  return{blob,n:list.length,m:mi}}
 function syncAgo(t){if(!t)return'henüz yok';const m=Math.round((Date.now()-t)/6e4);if(m<1)return'az önce';if(m<60)return m+' dk önce';const h=Math.round(m/60);if(h<24)return h+' sa önce';return Math.round(h/24)+' gün önce'}
 function exportPanel(){const decks=deckList(),sy=D.ankiSync||{};$('#v').innerHTML=`<div class="phead"><button type="button" onclick="lxDataBack('rev')" title="Geri" aria-label="Geri">${lxIcon('back')}</button><b>Anki ile dosya üzerinden eşitle</b></div>
- <div class="box lx-sync-top"><b>Son eşitleme</b><div class="lx-sync-st"><span>${lxIcon('download')}Uygulamadan Anki'ye: <i>${syncAgo(sy.outAt)}</i></span><span>${lxIcon('cloud')}Anki'den uygulamaya: <i>${syncAgo(sy.inAt)}</i></span></div>
+ <div class="box lx-exp lx-sync-top"><b>Son eşitleme</b><div class="lx-sync-st"><span>${lxIcon('download')}Uygulamadan Anki'ye: <i>${syncAgo(sy.outAt)}</i></span><span>${lxIcon('cloud')}Anki'den uygulamaya: <i>${syncAgo(sy.inAt)}</i></span></div>
   <small>İki dosya yolu aynı notları kimliklerinden tanır; yinelenmez. Çakışmada daha çok tekrar yapılan taraf (tekrar sayısı fazla olan) kalır, iki tarafın tekrar geçmişi birleşir.</small></div>
- <div class="box"><b>1 · Uygulamadan Anki'ye</b>
+ <div class="box lx-exp"><b>1 · Uygulamadan Anki'ye</b>
  <label>Deste<select id="xd"><option value="">Tüm desteler</option><option value="@noimg:en">Gemini resmi olmayanlar · İngilizce (${noGemN('en')} kart)</option><option value="@noimg:de">Gemini resmi olmayanlar · Almanca (${noGemN('de')} kart)</option>${decks.map(d=>`<option>${esc(d)}</option>`).join('')}</select></label>
  <label class="auto"><input type="checkbox" id="xs" checked> İlerlemeyi ve tekrar geçmişini dahil et</label>
  <label class="auto"><input type="checkbox" id="xm" checked> Resimleri ve sesleri dahil et</label>
  <small>AnkiDroid'de: dosyaya dokun → AnkiDroid ile aç (ya da AnkiDroid → ⋮ → İçe aktar). Aynı notlar güncellenir.</small>
  <div class="row"><button class="known" onclick="doExport(false)">${lxIcon('download')}İndir</button><button class="known" onclick="doExport(true)">${lxIcon('cloud')}Paylaş</button></div><div id="xmsg"></div></div>
- <div class="box"><b>2 · Anki'den uygulamaya</b>
+ <div class="box lx-exp"><b>2 · Anki'den uygulamaya</b>
  <small>AnkiDroid → deste → ⋮ → <b>Dışa aktar</b> → “Zamanlama bilgisini dahil et” açık → .apkg dosyasını buradan seç. Tekrarlarınız, aralıklar ve askıya alma bilgisi alınır.</small>
  <input type="hidden" id="l" value="${lang()}">
  <label class="lx-file-btn"><span class="lx-btn-ico" aria-hidden="true">${lxIcon('cards')}</span><span class="lx-file-copy"><b>Anki dosyasını seç (.apkg)</b></span><input type="file" multiple accept=".apkg,.zip" onchange="apkg(this)"></label></div>`}
