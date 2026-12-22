@@ -183,7 +183,7 @@ window.lxTypeOpen=start=>{
   const fields=k==='ui'?['size','icon','gap']:k==='dict'?['size','tr','en','image','line']:['size','line'];
   const title=lesson?'Ders yazıları':k==='ui'?'Uygulama görünümü':'Sözlük listesi';
   const hint=lesson?'Yalnızca ders ekranındaki seçili bölümü düzenler.':k==='ui'?'Menü satırları ve gezinme simgeleri. Ders ve sözlük yazıları ayrı ayarlanır.':'Kelimeler ekranındaki listeyi düzenler. İngilizce anlam, Türkçesi bulunmayan satırlarda görünür.';
-  d.innerHTML=`<header><button data-act="cancel" aria-label="Vazgeç">←</button><b id="lxTypeTitle">${title}</b><button data-act="save">Kaydet</button></header>
+  d.innerHTML=`<header><button data-act="cancel" class="lx-back" aria-label="Vazgeç" title="Geri">${lxIcon('back')}</button><b id="lxTypeTitle">${title}</b><button data-act="save">Kaydet</button></header>
   <p>${hint}</p>
   ${lesson?'<div class="lt-grid">'+choices('section',names)+'</div>':''}
   <div class="lt-preview"><small>${names[k]||title} · Canlı önizleme</small><div class="lt-example"></div></div>

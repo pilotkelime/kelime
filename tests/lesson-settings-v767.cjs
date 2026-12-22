@@ -1,0 +1,63 @@
+// v767: Ders Ayarları tek yer (ders içi menünün kalıcı ayarları, boş satır yok), ana sayfa dil menüsü (takılmadan), ok/geri düğmesi ortalı, sözlük Çalış düğmesi ve yeşil bayrak. en/de/ru, 384 px.
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await(await b.newContext({viewport:{width:384,height:824},isMobile:true,hasTouch:true,serviceWorkers:'block'})).newPage();const errs=[];p.on('pageerror',e=>{if(!/serviceWorker/.test(String(e)))errs.push(String(e))});
+await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&typeof D!=='undefined');
+const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),out={};
+ for(const l of ['en','de','ru'])for(let i=0;i<30;i++)D.words[l+':w'+l+i]={w:'w'+l+i,l,s:i%4?1:2,lv:1+i%4,tr:'anlam '+i,ex:'Ex '+i+'.'};
+ D.texts.push({id:'t767',l:'en',n:'Plain text',t:'One two three. Four five six. Seven eight nine.'});save();DV++;
+ // 1) ana sayfa: açılır menü, kelime sayıları, dil değişimi önbelleği bozmaz
+ go('home');await W(400);const dd=()=>document.querySelector('.lx-dash .lx-language');
+ out.menu=[...dd().querySelectorAll('.lx-language-menu button')].map(x=>[x.dataset.l,/30 kelime/.test(x.textContent)]);out.cur=dd().querySelector('.lx-lang-count').textContent;
+ out.sw=[];for(const l of ['de','ru','en']){const dv=DV;dd().open=true;dd().querySelector('.lx-language-menu [data-l="'+l+'"]').click();await W(250);out.sw.push([D.lang,DV===dv,dd().querySelector('.lx-lang-current b').textContent,!dd().open])}
+ // 2) Ders Ayarları: her dilde aynı liste, boş satır yok, pencere açık kalır
+ out.langs={};
+ for(const l of ['en','de','ru']){setAppLang(l);go('settings');await W(300);lxOpenLessonSettings();await W(200);const d=document.getElementById('lxLessonSettings');
+  out.langs[l]={open:d.open,blank:d.querySelectorAll('.lx-lesson-blank,[aria-disabled=true]').length,groups:[...d.querySelectorAll('h4.lx-sgroup')].map(x=>x.textContent),
+   ids:['lxReadPrefs','lxls-rdAutoKnown','lxls-glossAi','lxls-pkTr','lxls-pkEn','lxls-pkSyn','lxls-pkAlt','lxls-pkImg','lxls-vCardResume','lxls-follow','lxls-sentHl','lxls-autoFollow','lxls-vtr','lxls-vtrLang','lxls-rspd','lxCourseVoice','lxls-autoSay','lxls-rdAutoNext','lxls-vAutoSent','lxls-vloop','lxls-rtheme','lxls-accent','lxls-goalNote','lxls-coinPopOn','ytCapSettingsKey','sndt'].filter(id=>!d.querySelector('#'+id)),
+   segs:['rdMode0','vlMode','pageFlow','gloss','vcc'].filter(k=>!d.querySelector('.lx-setblock[data-key="'+k+'"] .lx-segrow button[aria-pressed=true]')),
+   plain:[...d.querySelectorAll('input[type=checkbox]')].filter(x=>x.getAttribute('role')!=='switch').length,
+   wide:d.scrollWidth-d.clientWidth};d.close()}
+ setAppLang('en');go('settings');await W(300);lxOpenLessonSettings();await W(200);const d=document.getElementById('lxLessonSettings');
+ const seg=(k,v)=>d.querySelector('.lx-setblock[data-key="'+k+'"] button[data-v="'+v+'"]'),tg=id=>d.querySelector('#lxls-'+id),pick=(id,v)=>{const s=d.querySelector('#lxls-'+id);s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}))};
+ d.scrollTop=300;const y0=d.scrollTop;
+ seg('rdMode0','sent').click();seg('vlMode','page').click();seg('pageFlow','lines').click();seg('gloss','all').click();seg('vcc','both').click();
+ for(const id of ['pkEn','sentHl','vtr','autoSay','vloop','goalNote','coinPopOn','vCardResume','rdAutoKnown','autoFollow','glossAi','rdAutoNext','vAutoSent'])tg(id).click();
+ pick('follow','off');pick('rtheme','night');pick('accent','coral');pick('vtrLang','de');pick('rspd','0.8');await W(100);
+ const rp=readerPrefs();
+ out.set={rdMode0:D.rdMode0,vlMode:D.vlMode,pageFlow:rp.pageFlow,gloss:rp.gloss,vcc:D.vcc,pkEn:rp.pkEn,sentHl:rp.sentHl,vtr:D.vtr,autoSay:D.autoSay,vloop:D.vloop,goalNote:D.goalNote,coinPopOn:D.coinPopOn,vCardResume:D.vCardResume,rdAutoKnown:D.rdAutoKnown,autoFollow:rp.autoFollow,glossAi:rp.glossAi,rdAutoNext:D.rdAutoNext,vAutoSent:D.vAutoSent,wordFollow:rp.wordFollow,sep:rp.sepTheme,theme:rp.theme,accent:rp.accent,vtrLang:D.vtrLang,rspd:D.rspd};
+ out.stay=[d.open,d.scrollTop===y0,seg('gloss','all').getAttribute('aria-pressed'),seg('gloss','off').getAttribute('aria-pressed')];
+ pick('follow','flow');pick('rtheme','app');seg('pageFlow','auto').click();out.back=[readerPrefs().wordFollow,readerPrefs().wordStyle,readerPrefs().sepTheme,readerPrefs().pageFlow==null];
+ // yeniden açınca seçimler işaretli
+ d.close();lxOpenLessonSettings();await W(150);out.reopen=[seg('rdMode0','sent').getAttribute('aria-pressed'),seg('vcc','both').getAttribute('aria-pressed'),tg('vloop').checked,d.querySelector('#lxls-rspd').value];
+ // geri düğmesi ve oklar ortalı
+ const mid=(a,bx)=>{const q=a.getBoundingClientRect(),w=bx.getBoundingClientRect();return [Math.abs(q.left+q.width/2-(w.left+w.width/2)),Math.abs(q.top+q.height/2-(w.top+w.height/2))]};
+ const bk=d.querySelector('header .lx-back');out.bk=[Math.round(bk.getBoundingClientRect().width),Math.round(bk.getBoundingClientRect().height),bk.textContent.trim(),...mid(bk.querySelector('svg'),bk)];
+ d.scrollTop=0;out.chev=[...d.querySelectorAll('.lx-crow-go')].map(c=>mid(c,c.closest('.lx-crow'))[1]);
+ lxTypeOpen('main');await W(200);const tb=document.querySelector('#lxType header .lx-back');out.tbk=[tb.textContent.trim(),...mid(tb.querySelector('svg'),tb)];document.getElementById('lxType').close();await W(100);d.close();
+ out.mainChev=[...document.querySelectorAll('#v .lx-setrow>.lx-crow-go')].filter(c=>c.getBoundingClientRect().width>0).map(c=>{const m=mid(c,c.closest('.lx-crow')),q=c.getBoundingClientRect(),w=c.closest('.lx-crow').getBoundingClientRect();return [m[1],Math.round(w.right-q.right)]});
+ out.studyRow=!!document.querySelector('#v #lxls-dictStudyBtn');
+ // 3) davranış: açılış modu, bildirim anahtarları
+ openL(D.texts.findIndex(t=>t.id==='t767'));await W(300);out.openMode=[tab,mode];D.rdMode0='read';openL(D.texts.findIndex(t=>t.id==='t767'));await W(200);out.openMode2=mode;
+ D.coinPopOn=false;coinPop(3);out.pop0=document.querySelectorAll('.cpop').length;D.coinPopOn=true;coinPop(3);out.pop1=document.querySelectorAll('.cpop').length;
+ // 4) sözlük: Çalış düğmesi oku düğmenin içinde; yeşil bayrak yok
+ go('dict');await W(600);const sb=document.getElementById('dstudy'),sn=document.getElementById('dstudyn'),a=getComputedStyle(sn,'::after'),bq=sb.getBoundingClientRect(),nq=sn.getBoundingClientRect();
+ out.dst=[sb.hidden,a.position,a.width,nq.top>=bq.top&&nq.bottom<=bq.bottom,getComputedStyle(sn,'::before').height];
+ document.querySelector('#dlist .drow').click();await W(500);out.flags=[...document.querySelectorAll('#lxflags button')].map(x=>x.dataset.f);document.getElementById('sh').innerHTML='';
+ dSelStart(document.querySelector('#dlist .drow').dataset.k);out.bar=[...document.querySelectorAll('#dselbar button')].map(x=>x.textContent.trim()).filter(t=>/Kontrol/.test(t)).length;dSelEnd();
+ return out});
+console.log(JSON.stringify(r));
+assert.deepStrictEqual(r.menu,[['en',true],['de',true],['ru',true]],'ana sayfa menüsü: üç dil, kelime sayısıyla');assert.strictEqual(r.cur,'30');
+assert.deepStrictEqual(r.sw,[['de',true,'DE',true],['ru',true,'RU',true],['en',true,'EN',true]],'dil değişir, önbellek (DV) bozulmaz, menü kapanır');
+const g0=JSON.stringify(r.langs.en.groups);
+for(const [l,o] of Object.entries(r.langs)){assert(o.open,l+': pencere açık');assert.strictEqual(o.blank,0,l+': boş satır yok');assert.deepStrictEqual(o.ids,[],l+': eksik ayar '+o.ids);assert.deepStrictEqual(o.segs,[],l+': seçili değeri olmayan sıra '+o.segs);assert.strictEqual(o.plain,0,l+': düz onay kutusu yok');assert(o.wide<=1,l+': yatay taşma yok');assert.strictEqual(JSON.stringify(o.groups),g0,l+': başlıklar aynı')}
+assert.deepStrictEqual(r.langs.en.groups,['Okuma','Kelime altı anlam','Kelime pencereleri','Sesle kelime takibi','Çeviri','Seslendirme','Video','Hedef ve seri bildirimleri','Sorun giderme']);
+assert.deepStrictEqual(r.set,{rdMode0:'sent',vlMode:'page',pageFlow:'lines',gloss:'all',vcc:'both',pkEn:false,sentHl:true,vtr:true,autoSay:true,vloop:true,goalNote:false,coinPopOn:false,vCardResume:true,rdAutoKnown:false,autoFollow:false,glossAi:false,rdAutoNext:false,vAutoSent:false,wordFollow:false,sep:true,theme:'night',accent:'coral',vtrLang:'de',rspd:0.8},'her denetim kendi ayarını yazar');
+assert.deepStrictEqual(r.stay,[true,true,'true','false'],'ayar değişince pencere kapanmaz, yerinden oynamaz');assert.deepStrictEqual(r.back,[true,'flow',false,true]);
+assert.deepStrictEqual(r.reopen,['true','true',true,'0.8'],'yeniden açınca seçimler işaretli');
+assert(r.bk[0]===44&&r.bk[1]===44&&r.bk[2]===''&&r.bk[3]<=0.6&&r.bk[4]<=0.6,'geri düğmesi 44 px, simge tam ortada '+r.bk);assert(r.tbk[0]===''&&r.tbk[1]<=0.6&&r.tbk[2]<=0.6,'yazı penceresi geri düğmesi ortada');
+assert(r.chev.length>=3&&r.chev.every(x=>x<=1),'pencere okları satırın ortasında '+r.chev);assert(r.mainChev.length>=8&&r.mainChev.every(x=>x[0]<=1&&x[1]===r.mainChev[0][1]),'ayar okları ortada ve aynı kenar boşluğunda '+JSON.stringify(r.mainChev));
+assert(r.studyRow,'Çalışma: sözlükte Çalış düğmesi anahtarı');
+assert.deepStrictEqual(r.openMode,['lesson','sent'],'metin dersi seçilen modda açılır');assert.strictEqual(r.openMode2,'read');assert.deepStrictEqual([r.pop0,r.pop1],[0,1],'coin balonu anahtarı');
+assert(r.dst[0]===false&&r.dst[1]==='static'&&r.dst[2]==='0px'&&r.dst[3]&&r.dst[4]==='44px','Çalış düğmesi: ok düğmenin içinde, 44 px dokunma alanı '+r.dst);
+assert.deepStrictEqual(r.flags,['1','2'],'kelime penceresinde yalnız kırmızı ve sarı bayrak');assert.strictEqual(r.bar,0,'seçim çubuğunda Kontrol edildi yok');
+assert(!errs.length,errs.join());console.log('OK lesson-settings-v767');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

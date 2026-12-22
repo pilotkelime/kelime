@@ -39,8 +39,8 @@ let _krC={};function knownRoots(l){const c=_krC[l];if(c&&c.v===DV&&c.n===Object.
  // v639: kök kaydı varsa kök de "biliniyor" olmalı (biçim/anlam kartı biliniyor diye öğrenilen kök sayılmaz)
  const rw=D.words[r];if(rw&&r!==k&&rw.s!=2)continue;set.add(r.toLowerCase())}const r=set.size;_krC[l]={v:DV,n:Object.keys(D.words).length,r};return r}
 function logAct(kind,n,l0){if(n===0)return;n=n||1;D.log=D.log||{};const k=dkey(),l=l0||statsLang(),e=D.log[k]=D.log[k]||{};const c0=coins(k,l),f0=coinsF(k,l),rk0=rankOf(l).r[1];
- e[kind+'_'+l]=(e[kind+'_'+l]||0)+n;const c1=coins(k,l);if(/^(r[1-4]|gr)$/.test(kind)&&c1===c0){const d=coinsF(k,l)-f0;if(d>0)coinPop((Math.round(d*100)/100)+'')}if(rankOf(l).r[1]!==rk0)setTimeout(()=>toast('🏅 Yeni rütbe: '+rankOf(l).r[2]+' '+rankOf(l).r[1]+'!'),700);if(c1>c0){coinPop(c1-c0);if(c0<cgoal()&&c1>=cgoal())setTimeout(()=>toast('🎯 Günlük coin hedefi tamam! 🔥 '+streak(l)+' gün seri'),400)}}
-function coinPop(n){try{if(typeof rdCoinRefresh==='function')rdCoinRefresh()}catch(e){}try{const d=document.createElement('div');d.className='cpop';d.textContent='+'+n+' 🪙';document.body.append(d);setTimeout(()=>d.remove(),1300)}catch(e){}}
+ e[kind+'_'+l]=(e[kind+'_'+l]||0)+n;const c1=coins(k,l);if(/^(r[1-4]|gr)$/.test(kind)&&c1===c0){const d=coinsF(k,l)-f0;if(d>0)coinPop((Math.round(d*100)/100)+'')}if(rankOf(l).r[1]!==rk0&&D.goalNote!==false)setTimeout(()=>toast('🏅 Yeni rütbe: '+rankOf(l).r[2]+' '+rankOf(l).r[1]+'!'),700);if(c1>c0){coinPop(c1-c0);if(c0<cgoal()&&c1>=cgoal()&&D.goalNote!==false)setTimeout(()=>toast('🎯 Günlük coin hedefi tamam! 🔥 '+streak(l)+' gün seri'),400)}}
+function coinPop(n){try{if(typeof rdCoinRefresh==='function')rdCoinRefresh()}catch(e){}if(D.coinPopOn===false)return;try{const d=document.createElement('div');d.className='cpop';d.textContent='+'+n+' 🪙';document.body.append(d);setTimeout(()=>d.remove(),1300)}catch(e){}}
 function streak(l){let n=0;const d=new Date();if(coins(dkey(d),l)<cgoal())d.setDate(d.getDate()-1);
  while(coins(dkey(d),l)>=cgoal()){n++;d.setDate(d.getDate()-1)}return n}
 const fmtMin=s=>{const m=Math.round((s||0)/60);return m>=60?Math.floor(m/60)+' sa '+(m%60)+' dk':m+' dk'};

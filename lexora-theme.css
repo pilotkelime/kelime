@@ -4509,3 +4509,36 @@ body.rdpagemode.vlmode #v>.vlhead{margin-top:4px}
 .lx-gap-info.ok{background:rgba(46,160,67,.14)}
 /* v764: seviye penceresinde "Kelimeyi sil" (ortalı, küçük, kırmızı yazı) */
 .lx-lvdel{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px auto 0;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:transparent;color:#c0392b;font:inherit;font-size:.92rem;font-weight:600}
+
+/* ===== v767: Ders Ayarları tek yer + ok/geri düğmesi standardı + sözlük Çalış düğmesi ===== */
+/* Ders Ayarları penceresi: blok ayarlar (başlık + seçenek sırası / açılır liste) */
+#lxLessonSettings .lx-setblock{box-sizing:border-box;display:grid;gap:8px;min-width:0;padding:14px;border-bottom:1px solid var(--line)}
+#lxLessonSettings .lx-setblock>b,#lxLessonSettings .lx-setblock>label>b{font-size:1rem;font-weight:700;line-height:1.3}
+#lxLessonSettings .lx-setblock>small{color:var(--muted);font-size:.82rem;line-height:1.35;margin-top:-4px}
+#lxLessonSettings .lx-setnote{padding:12px 14px;color:var(--muted);font-size:.86rem;line-height:1.35;border-bottom:1px solid var(--line)}
+#lxLessonSettings .lx-setcard>:last-child{border-bottom:0}
+#lxLessonSettings .lx-segrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+#lxLessonSettings .lx-segrow button{box-sizing:border-box;width:100%;min-width:0;min-height:44px;margin:0;padding:4px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-weight:650;font-size:.9rem;line-height:1.15;display:grid;place-items:center;text-align:center;box-shadow:none}
+#lxLessonSettings .lx-segrow button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on-ac,#fff)}
+#lxLessonSettings .lx-setblock select{box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:44px;margin:0;text-overflow:ellipsis}
+#lxLessonSettings .lx-voice-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+#lxLessonSettings .lx-voice-line button{min-height:44px;margin:0;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto}
+#lxLessonSettings .lx-setting-fold{margin-top:12px}
+#lxLessonSettings h4.lx-sgroup+.lx-setting-fold{margin-top:0}
+#lxLessonSettings .lx-setting-fold .lx-pref-body{padding:4px 14px 14px;display:grid;gap:10px}
+#lxLessonSettings .lx-setting-fold .lx-pref-body label{display:grid;gap:6px;min-width:0}
+#lxLessonSettings header{gap:12px}
+#lxLessonSettings header .lx-back,#lxType header .lx-back{flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;margin:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg);display:grid;place-items:center;font-size:0;line-height:1}
+#lxLessonSettings header .lx-back .lx-i,#lxType header .lx-back .lx-i{width:22px;height:22px;margin:0;display:block}
+/* ok ve geri simgeleri: her kutuda tam ortada (yazı karakteri değil, aynı çizim) */
+.lx-crow>.lx-crow-go,.lx-setrow>.lx-crow-go,summary.lx-crow>.lx-crow-go{display:block;flex:0 0 20px;align-self:center;margin:0 2px 0 0!important}
+#v .lx-conthead .lx-contback{display:grid;place-items:center;font-size:0}
+#v .lx-conthead .lx-contback .lx-i{width:24px;height:24px;margin:0;display:block}
+.lx-dash .lx-lang-caret{display:grid;place-items:center;width:16px;height:16px;font-size:0}
+.lx-dash .lx-lang-caret .lx-i{width:16px;height:16px;margin:0;display:block;transform:rotate(90deg);transition:transform .15s}
+.lx-dash .lx-language[open] .lx-lang-caret .lx-i{transform:rotate(-90deg)}
+/* sözlük Çalış düğmesi: sayının yanındaki küçük ok yeniden ok (v758'deki 44 px dokunma alanı kuralı oku bozup düğmenin üstüne taşırıyordu) */
+.dstudy #dstudyn::after{position:static;left:auto;top:auto;transform:none;width:0;height:0}
+.dstudy #dstudyn::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
+#lxLessonSettings .lx-lesson-inner:focus{outline:0}
+@media(max-width:360px){.lx-dash .lx-language-menu{min-width:0!important;width:196px}.lx-dash .lx-language-menu button{gap:8px;padding:0 8px}}

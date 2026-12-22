@@ -28,3 +28,5 @@ settings-controls
 settings-controls
 mode-head
 lv-picker
+# 22.12.2026 (Claude, v767): değişiklikten ÖNCE de kırık ('more btn' bulunamıyor)
+reader-delete

@@ -150,7 +150,8 @@
   };
 
   window.lxSetLanguage = function (l) {
-    if (!['en', 'de'].includes(l) || typeof D === 'undefined') return;
+    if (typeof D === 'undefined') return;
+    if (typeof setAppLang === 'function') { setAppLang(l); return; }
     D.lang = l;
     if (typeof save === 'function') save();
     if (typeof draw === 'function') draw();
@@ -217,10 +218,12 @@
     const circ = +(2 * Math.PI * r).toFixed(2);
     const offset = +(circ * (1 - pct / 100)).toFixed(2);
 
-    const cnt = memo('homecnt', () => { let en = 0, de = 0, kn = {}; for (const [key, word] of Object.entries(D.words || {})) { const p = key.slice(0, 3); if (p === 'en:') en++; else if (p === 'de:') de++; if (word && word.s == 2) kn[p] = (kn[p] || 0) + 1; } return { en, de, kn }; });
-    const enCount = cnt.en;
-    const deCount = cnt.de;
-    const activeLangCount = l === 'de' ? deCount : enCount;
+    // v767: ana sayfadaki açılır dil menüsü geri geldi (yalnız burada); bütün diller tek listeden (LX_APP_LANGS), kelime sayılarıyla
+    const cnt = memo('homecnt', () => { const o = { kn: {} }; for (const key in D.words || {}) { const p = key.slice(0, 2), word = D.words[key]; o[p] = (o[p] || 0) + 1; if (word && word.s == 2) o.kn[p + ':'] = (o.kn[p + ':'] || 0) + 1; } return o; });
+    const langRows = typeof LX_APP_LANGS !== 'undefined' ? LX_APP_LANGS : [['en', 'EN', 'İngilizce'], ['de', 'DE', 'Almanca'], ['ru', 'RU', 'Rusça']];
+    const langRow = langRows.find(x => x[0] === l) || langRows[0];
+    const LX_FLAGS = { en: '🇬🇧', de: '🇩🇪', ru: '🇷🇺' };
+    const activeLangCount = cnt[l] || 0;
     const knownCount = typeof knownRoots === 'function' ? knownRoots(l) : (cnt.kn[l + ':'] || 0);
     const level = lxVocabularyLevel(knownCount, l);
 
@@ -237,7 +240,14 @@
                 <div class="lx-greet-track"><span>${lxEsc(lxGreeting())}</span></div>
               </div>
               <div class="lx-top-actions">
-                ${typeof lxLangSeg==='function'?lxLangSeg():''}
+                <details class="lx-language">
+                  <summary class="lx-lang-current" aria-label="Dil seçimi: ${lxEsc(langRow[2])}, ${activeLangCount} kelime">
+                    <span aria-hidden="true">${LX_FLAGS[l] || ''}</span><b>${langRow[1]}</b><span class="lx-lang-count">${activeLangCount.toLocaleString('tr')}</span><span class="lx-lang-caret" aria-hidden="true">${lxIcon('chevron','solo')}</span>
+                  </summary>
+                  <div class="lx-language-menu" role="group" aria-label="Dil seç">
+                    ${langRows.map(([k, s, n]) => `<button type="button" data-l="${k}" class="${l === k ? 'selected' : ''}" aria-pressed="${l === k}" onclick="lxSetLanguage('${k}')"><span>${LX_FLAGS[k] || ''} ${n}</span><b>${(cnt[k] || 0).toLocaleString('tr')} kelime</b></button>`).join('')}
+                  </div>
+                </details>
                 <button type="button" class="lx-icon-btn" aria-label="Tema ve renk seç" title="Tema ve renk" onclick="if(typeof openThemeSheet==='function')openThemeSheet();else if(typeof cycleTheme==='function')cycleTheme()">${lxIcon('palette','solo')}</button>
                 
                 <button type="button" class="lx-icon-btn" aria-label="Ayarlar" onclick="go('settings')">${lxIcon('gear','solo')}</button>
