@@ -28,6 +28,7 @@
         row('clipboard', 'Kelime listesi', 'Dosya seç veya metin yapıştır.', "lxCloseCreate();lxDataImport('list')") :
       row('download', 'Ders içe aktar', 'Metin, web bağlantısı, dosya veya YouTube ile ders ekle.', "lxGoAdd(null)") +
       row('sparkles', 'Yapay zekâ ile ders üret', 'Konu ve seviye seç; Türkçe çevirili ders hazırlansın.', "lxGoAdd('ai')") +
+      row('download', 'Ders deposu', 'Drive’daki kurslardan istediğin dersi ya da kursu ekle.', "lxCloseCreate();go('depo')") +
       row('headphones', "LingQ'dan ders getir", 'Kurslar sesleri, cümle zamanları ve seviyeleriyle gelir.', "lxCloseCreate();go('lqimp')") +
       row('cards', 'Kelime ve deste içe aktar', 'Anki, LingQ veya kelime listesi.', ''));
       panel.scrollTop = 0;

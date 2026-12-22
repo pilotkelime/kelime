@@ -39,7 +39,7 @@ async function run(inter){if(busy)return null;if(typeof D==='undefined'||!window
  catch(e){if(/GIRIS/.test(e.message)){if(inter)try{toast('Google izni alınamadı.')}catch(_){}S.log='Google izni yenilenemedi: düğmeye bir kez bas.'}else{S.log='Olmadı: '+e.message;if(inter)try{toast(S.log)}catch(_){}}return null}
  finally{busy=false;paint()}}
 window.lxGemDriveNow=btn=>{if(btn)btn.disabled=true;return run(true).finally(()=>{if(btn)btn.disabled=false})};
-window.lxGemDriveInfo=info;window.lxGemDriveDebug={listPacks,sig,run,st};
+window.lxGemDriveInfo=info;window.lxDriveRoTok=tok;window.lxGemDriveDebug={listPacks,sig,run,st};
 function auto(){try{if(typeof D==='undefined'||!window.booted||document.visibilityState!=='visible'||!navigator.onLine)return;if(!localStorage.getItem(OK)||!localStorage.getItem(CID))return;if(Date.now()-(st().last||0)<EVERY)return;run(false)}catch(e){}}
 document.addEventListener('visibilitychange',()=>setTimeout(auto,4000));setTimeout(auto,15000);setInterval(auto,30*60000);
 })();

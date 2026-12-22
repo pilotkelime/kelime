@@ -1051,3 +1051,13 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Doğrulanmadı: gerçek Google izin ekranı (doğrulanmamış uygulamada drive.readonly uyarı gösterebilir; kapsamın Cloud Console onay ekranına eklenmesi gerekebilir) ve gerçek paketler. Test: `tests/gem-drive-auto.cjs` (sahte Drive).
 - `Anki İNGİLİZCE / Anki ALMANCA` klasörlerine taşıma artık gereksiz (uygulama neyi aldığını biliyor).
 - v786: kelime penceresi ve çalışma kartında cümle çevirisi Cümle alanında yoksa anlam listesinden (aiSenses / extr) tamamlanır (lxSentTrFill, yalnız gösterim; kayıt değişmez). Pilot'un 'son paketlerde çeviri gelmiyor' şikâyeti; gerçek kartında doğrulanmadı. Test: tests/sent-tr-fill-v786.cjs
+
+## 22.12.2026 — v787 (Claude, ana oturum; v786 başka oturumun): Ders Deposu (dersler Drive'da, cihaza yalnız istenen iner)
+- Pilot'un isteği: "LingQ'nun bütün dersleri Drive'da dursun; kütüphaneden beğendiğim dersi/kursu ekle dediğimde cihaza insin; telefon dolmasın; açtığım ders otomatik eklensin, istersem kursun tamamını ekleyeyim."
+- Yeni `depo.js` (gemdrive.js'ten sonra), ekran `tab='depo'` (`depoScreen`). Giriş: Kütüphane sekme satırının sonunda "Depo", + menüsünde "Ders deposu".
+- Drive düzeni: uygulamanın kendi görünür klasörü **"Lexora Depo"** (izin drive.file, anahtar `lexora-depotok`): `depo-index.json` (kurs + ders adları, seviye, kategori, kapak) ve kurs başına `k-<dil>-<lqid>.json` (tek kurslu paket). Dizin cihazda kv `depoIndex`'te önbelleklenir.
+- Cihaza ekleme `depoAdd(k,lqid,open)`: kurs dosyası iner, yalnız istenen ders `importPackData` ile eklenir ve açılır; `depoAdd(k)` kursun tamamını ekler. Ses/zaman/seviye kuralları importPackData'nınki (tek kural). Ses LingQ adresinden çalar (ses dosyaları depoya KOPYALANMIYOR).
+- Depoyu kurma `depoBuild()` (ekranın altındaki "Depoyu kur veya güncelle"): Drive'daki `lexora-lingq-*.json` paketleri okuma izniyle (`lxDriveRoTok`, gemdrive.js) indirilir, kurs kurs yazılır; parçalı büyük dosyanın bütünü atlanır; var olan ve ders sayısı aynı/az kurs atlanır. Toplayıcıdan doğrudan: Lexora `?depo=1` ile açılır, lingq.com'dan `lexora-depo-pack` postMessage'ı kabul eder.
+- Kategori: `lqCatOfTags(C)` (lqcats.js) — Çocuk, Kitaplar, Haber, Podcast, Dil Öğrenme, Bilim ve Teknoloji, Tarih ve Politika, İş ve Kariyer, Müzik, Eğlence, Günlük Konuşma, Kültür ve Yaşam, Video, Diğer. Paketteki "LingQ Guided" → "Temel Kurslar" (marka adı yok).
+- Doğrulanmadı: gerçek Drive/Google izni ve gerçek depo kurulumu (henüz KURULMADI). Test: `tests/depo.cjs` (sahte Drive).
+- Sürmekte: bilgisayardaki Chrome'da lingq.com sekmesinde Almanca kütüphane toplaması (98 kurs, IndexedDB `lexoraCollect`), bitince depoya gönderilecek.

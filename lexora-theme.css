@@ -4639,3 +4639,16 @@ body.vl-controls-collapsed #v .vl-sentence-head .vsb .vl-compact-play,body.vmini
 :root[data-theme=dark] :is(#txt,#vls,#vpage,#vsent) .w.l4.hasgl:not(.ph),
 body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#txt,#vls,#vpage,#vsent) .w.l4.hasgl:not(.ph){--l4c:#f2c14e}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) :is(#txt,#vls,#vpage,#vsent) .w.l4.hasgl:not(.ph){--l4c:#f2c14e}}
+/* v787: Ders Deposu */
+.depo-stat{display:block;margin:0 4px 10px;opacity:.8}.depo-msg{padding:10px 12px;border-radius:12px;background:var(--soft,#e8f1f1);margin:0 0 10px;overflow-wrap:anywhere}
+.depo-q{margin:0 0 10px}.depo-fil{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}.depo-fil select{min-height:44px;width:100%;min-width:0;border-radius:12px}
+.depo-list{display:grid;gap:8px}.depo-row{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;width:100%;min-height:68px;padding:8px 12px;margin:0;text-align:left;border-radius:14px;background:var(--card,#fff);border:1px solid var(--line,#8883);color:inherit}
+.depo-row img,.depo-noimg{width:56px;height:56px;border-radius:10px;object-fit:cover;display:grid;place-items:center;background:var(--soft,#e8f1f1);font-size:24px}
+.depo-tx{display:grid;gap:2px;min-width:0}.depo-tx b{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:15px;line-height:1.25}.depo-tx small{opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.depo-got{color:var(--accent,#0f7f7b);opacity:1!important;font-weight:700}
+.depo-empty{text-align:center;opacity:.7;padding:24px 8px}.depo-more{width:100%;margin-top:4px}.depo-adm{margin:18px 0 8px}.depo-adm summary{min-height:44px;display:flex;align-items:center;font-weight:700}
+#sh2 .depo-sh{max-height:min(88vh,860px);max-height:min(88dvh,860px);display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.depo-shh{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:start}.depo-shh b{font-size:17px;line-height:1.25;overflow-wrap:anywhere}.depo-x{width:44px;height:44px;border-radius:50%;padding:0;margin:0}
+.depo-meta{opacity:.75}.depo-desc{margin:0;font-size:14px;opacity:.85;overflow-wrap:anywhere}.depo-all{width:100%;min-height:48px}
+.depo-les{overflow-y:auto;overscroll-behavior:contain;display:grid;gap:4px;min-height:0;padding-bottom:8px}
+.depo-l{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:48px;width:100%;margin:0;padding:6px 10px;text-align:left;border-radius:10px;background:none;border:0;border-bottom:1px solid var(--line,#8882);color:inherit}
+.depo-ln{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}.depo-l small{opacity:.7;white-space:nowrap}
