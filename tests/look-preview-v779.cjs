@@ -5,10 +5,10 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert
 await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&typeof D!=='undefined');
 const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),out={};window.confirm=()=>true;
  for(const l of ['en','de','ru']){D.lang=l;D.readerPrefs={size:21,listSize:30,weight:'bold',font:'book'};applyReaderPrefs();
-  D.texts.push({id:'pv'+l,l,n:'Ders',t:'Bir cümle burada. '.repeat(60)});openL(D.texts.length-1);await W(400);window.readerPrefTab='theme';readerPrefsMenu();await W(400);
+  D.texts.push({id:'pv'+l,l,n:'Ders',t:'Bir cümle burada. '.repeat(60)});openL(D.texts.length-1);await W(400);window.readerPrefTab='theme';window.rpSizeK='list';readerPrefsMenu();await W(400);
   const c=document.querySelector('#sh2 .reader-content'),pv=c.querySelector('.rp-preview'),s=pv.querySelector('.rp-pv-s'),bw=pv.querySelector('.rp-pv-l b'),last=pv.lastElementChild.getBoundingClientRect(),box=pv.getBoundingClientRect();
   const o={pvLang:pv.dataset.l,sample:s.textContent,word:bw.textContent,sent:parseFloat(getComputedStyle(s).fontSize),list:parseFloat(getComputedStyle(bw).fontSize),bodyVar:document.body.style.getPropertyValue('--list-size'),
-   inside:last.bottom<=box.bottom+1,label:[...c.querySelectorAll('summary,small')].map(e=>e.textContent).find(t=>/KELİME LİSTESİ BOYUTU/.test(t))||'',slider:+document.getElementById('rplr').max};
+   inside:last.bottom<=box.bottom+1,label:c.querySelector('details[data-k="YAZI BOYUTU"] summary').textContent,slider:+document.getElementById('rpsr').max};
   const rb=c.querySelector('.rp-reset-all');o.reset=!!rb&&rb.textContent;c.scrollTop=c.scrollHeight;await W(150);const q=rb.getBoundingClientRect(),cb=c.getBoundingClientRect();o.resetVisible=q.top>=cb.top&&q.bottom<=cb.bottom+1&&q.width>250&&q.height>=44;
   rb.click();await W(400);o.after=[readerPrefs().size,D.readerPrefs.listSize===undefined,document.body.style.getPropertyValue('--list-size')];document.getElementById('sh2')&&document.getElementById('sh2').remove();go('home');await W(100);out[l]=o}
  return out});

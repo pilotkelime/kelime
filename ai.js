@@ -323,6 +323,7 @@ function lxLessonSetBody(){
   ]),
   sec('gloss','tag','Kelime altı anlam','Hangi kelimelerin altında anlam görünsün',[
   seg('Hangi kelimelerin altında','Anlam, kelimenin hemen altında küçük yazıyla görünür.','rp','gloss',p.gloss||'off',[['off','Kapalı'],['learn','Sarı'],['blue','Mavi'],['all','Mavi + sarı']]),
+  rsw('Anlamın zemini de boyansın','glossBg',!!p.glossBg,'Kapalıyken renk yalnız kelimede durur, altındaki anlam boyanmaz.'),
   rsw('Anlamı cümleye göre netleştir','glossAi',p.glossAi!==false,typeof aiReady==='function'&&aiReady()?'Çeviriden bulunamayan anlamlar yapay zekâya toplu sorulur ve cihazda saklanır.':'Yapay zekâ anahtarı yokken anlam yalnız cümle çevirisinden eşleştirilir.')
   ]),
   sec('tr','translate','Çeviri','Cümle çevirileri ve çeviri dili',[

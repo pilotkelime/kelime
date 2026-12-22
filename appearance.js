@@ -91,11 +91,24 @@ function css(p){
   if(!a[k]&&!a.main)continue;
   // Preserve the native full-screen caption size when following the lesson.
   if(k==='caption'&&!a[k]){rule('body #v #vcc div',face(read(p,k)));continue}
-  const o=read(p,k),s=(k==='word'?'body #sh ':'body #v ')+target;
-  // A section that only picked its own font keeps every other inherited measure.
-  const fontOnly=a[k]&&Object.keys(a[k]).every(f=>f==='font');
-  if(fontOnly&&k==='list'){rule('body #v :is(#vsent,#p) .vswr :is(b,small)',face(o));continue}
-  if((!a[k]||fontOnly)&&k!=='sentence'){
+  const o=read(p,k),s=(k==='word'?'body #sh ':k==='translation'?'body #v:not(#_) ':'body #v ')+target;
+  // v793: a section that only picked its own font / size / weight keeps every other inherited measure.
+  const own=a[k]||{},partial=a[k]&&k in window.lxPartFont.parts&&Object.keys(own).every(f=>f==='font'||f==='size'||f==='weight'||f==='line'||f==='dist');
+  if(partial){
+   const fam=own.font||a.main?face(o)+ink(o):'';
+   if(k==='list'){
+    if(fam)rule('body #v :is(#vsent,#p) .vswr :is(b,small)',fam);
+    if(own.weight)rule('body #v :is(#vsent,#p) .vswr b','font-weight:'+PW.list[own.weight]+';');
+   }else{
+    // translation: :not(#_) outranks the reader's own #v #txt .rdtr !important size and italics.
+    if(fam)rule(s,fam);
+    if(own.weight)rule(s,'font-weight:'+PW[k][own.weight]+';');
+    if(k==='translation'&&own.line)rule(s,'line-height:'+o.line+';');
+    if(k==='translation'&&own.size)rule(s,'font-size:var(--tr-size,'+o.size+'px);');
+   }
+   continue;
+  }
+  if(!a[k]&&k!=='sentence'){
    // Inherit the family and tint, leaving existing relative sizes and spacing intact.
    rule(s,face(o)+ink(o));continue;
   }
@@ -105,19 +118,35 @@ function css(p){
   if(k==='list')rule('body #v :is(#vsent,#p) .vswr small',type({...o,size:o.size*.78}));
   if(k==='word')rule('body #sh :is(.ankim .atr,.ankim .aen,.psent)',type({...o,size:o.size*.72}));
  }
- // Quick word balloon (#lxpk): font only, sizes stay its own.
- if(a.peek?.font&&Object.hasOwn(fonts,a.peek.font)){
-  rule('body #lxpk',face({font:a.peek.font}));
+ // Quick word balloon (#lxpk): own font, weight and a scale for its texts (buttons keep their size).
+ const pk=a.peek||{};
+ if(pk.font&&Object.hasOwn(fonts,pk.font)){
+  rule('body #lxpk',face({font:pk.font}));
   out+='body #lxpk *{font-family:inherit!important}\n';
  }
+ if(pk.weight)rule('body #lxpk :is(.lxpk-w,.lxpk-row.main b)','font-weight:'+PW.peek[pk.weight]+';');
+ if(pk.size)for(const [q,px] of [['.lxpk-w',18],['.lxpk-row.main b',18],['.lxpk-row.en small',13.5],['.lxpk-row.alt>span',14],['.lxpk-cands button',15.5]])rule('body #lxpk '+q,`font-size:calc(${px}px*var(--pk-scale,1));`);
  return out;
 }
-// Per-part font choice used by Ayarlar > Görünüm > YAZI TİPİ (main = p.font).
+// Weight pairs per part; def = how the part looks when nothing is chosen.
+const PW={translation:{normal:400,bold:650,def:'normal'},gloss:{normal:400,bold:800,def:'bold'},list:{normal:400,bold:700,def:'bold'},peek:{normal:400,bold:800,def:'bold'}};
+// Per-part font, weight and size used by Ayarlar > Görünüm (main = p.font / p.weight / p.size).
 window.lxPartFont={
- parts:{main:'Ders metni',gloss:'Kelime altı',list:'Kelime listesi',peek:'Hızlı bakış'},
+ parts:{main:'Ders metni',translation:'Çeviri',gloss:'Kelime altı',list:'Kelime listesi',peek:'Hızlı bakış'},
  own(k,p=readerPrefs()){const f=k==='main'?p.font:p.appearance?.[k]?.font;return Object.hasOwn(fonts,f||'')?f:null},
  get(k,p=readerPrefs()){return this.own(k,p)||this.own('main',p)||'system'},
- css(k,p=readerPrefs()){return face({font:this.get(k,p)})},
+ css(k,p=readerPrefs()){
+  const f=this.own(k,p)||k==='main'?face({font:this.get(k,p)}):'font-family:'+fonts[this.get(k,p)][2]+';';
+  return f+(k==='main'?'':'font-weight:'+PW[k][this.weight(k,p)]+';');
+ },
+ weight(k,p=readerPrefs()){return k==='main'?p.weight:p.appearance?.[k]?.weight||PW[k].def},
+ // Any other measure of a part (weight, size); null returns to the default.
+ put(k,field,v){
+  const p=readerPrefs(),ap={...p.appearance},cur={...ap[k]};
+  if(v==null)delete cur[field];else cur[field]=v;
+  if(Object.keys(cur).length)ap[k]=cur;else delete ap[k];
+  p.appearance=ap;D.readerPrefs=p;save();applyReaderPrefs();
+ },
  set(k,f){
   const p=readerPrefs();
   if(f&&!Object.hasOwn(fonts,f))return;

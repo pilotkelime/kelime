@@ -2783,7 +2783,7 @@ body[data-reader-theme="night"] #v .vprog .vprog-count,body[data-reader-theme="o
 .slv button.on{box-shadow:0 1px 4px rgba(0,0,0,.18);opacity:1}
 
 /* v389/v390: kelime altı anlam (::after ile; kelime metnine karışmaz) */
-:is(#txt,#vls,#vpage,#vsent) .w.hasgl{display:inline-block;position:relative;padding-bottom:.66em;line-height:1.12;vertical-align:top}
+:is(#txt,#vls,#vpage,#vsent) .w.hasgl{display:inline-block;position:relative;padding-bottom:calc(.66em + var(--gl-gap,0)*1em);line-height:1.12;vertical-align:top}
 :is(#txt,#vls,#vpage,#vsent) .w.hasgl::after{content:attr(data-gl);position:absolute;left:50%;bottom:-.02em;transform:translateX(-50%);font-size:.4em;font-weight:700;font-style:normal;white-space:nowrap;color:currentColor;opacity:.86;letter-spacing:0;line-height:1;pointer-events:none;max-width:9em;overflow:hidden;text-overflow:ellipsis}
 
 /* v391: öbek altı çizgisi kesintisiz (boşluğun altından da geçer); gloss'lu kelime satır hizasında kalır */
@@ -2793,7 +2793,7 @@ body[data-reader-theme="night"] #v .vprog .vprog-count,body[data-reader-theme="o
 :is(#txt,#vls,#vpage,#vsent) .w.ph.ph-x{padding-right:.28em;margin-right:-.28em}
 :is(#txt,#vls,#vpage,#vsent) .w.hasgl{vertical-align:baseline}
 /* öbek çizgisi, altı anlamlı kelimede de metnin hemen altında (anlam satırının üstünde) kalsın: öbeğin tüm kelimelerinde aynı yükseklik */
-:is(#txt,#vls,#vpage,#vsent) .w.ph.hasgl{background-position:0 calc(100% - .66em)}
+:is(#txt,#vls,#vpage,#vsent) .w.ph.hasgl{background-position:0 calc(100% - .66em - var(--gl-gap,0)*1em)}
 :is(#txt,#vls,#vpage,#vsent) .w.ph.ph-x.hasgl::after{left:calc(50% - .14em)}
 
 /* v393: hızlı kelime altı anlam düğmesi (çeviri düğmesinin yanında) + yazım hatası bandı */
@@ -3652,7 +3652,10 @@ label.lx-rep-chk{display:flex!important;flex-direction:row!important;justify-con
 .lx-rep-more summary{display:block}
 
 /* v629: kelime altı anlam Kindle gibi düz yazı — renk zemini yalnız kelimenin kendisinde, alttaki anlamda zemin yok */
-:is(#txt,#vls,#vpage,#vsent) .w.hasgl:not(.ph){background-clip:content-box!important;-webkit-background-clip:content-box!important}
+:is(#txt,#vls,#vpage,#vsent) .w.hasgl[data-gl=""]:not(.ph):not(.l4),body:not([data-gloss-bg="on"]) :is(#txt,#vls,#vpage,#vsent) .w.hasgl:not(.ph):not(.l4){background-clip:content-box!important;-webkit-background-clip:content-box!important}
+/* v793: öbeklerde de aynı (eskiden öbekte anlamın altı da boyanıyordu). Alt boşluk saydam kenarlıkla verilir ki öbeğin kelimeleri yatayda bitişik kalsın. */
+body:not([data-gloss-bg="on"]) :is(#txt,#vls,#vpage,#vsent) .w.ph.hasgl{padding-bottom:0!important;border-bottom:calc(.66em + var(--gl-gap,0)*1em) solid transparent!important;background-clip:padding-box!important;-webkit-background-clip:padding-box!important;background-position:0 100%}
+body:not([data-gloss-bg="on"]) :is(#txt,#vls,#vpage,#vsent) .w.ph.hasgl::after{bottom:calc(-1em*(.66 + var(--gl-gap,0))/var(--gl-scale,.4) - .02em)}
 /* v632: ders ayarları > Çalış: 3×3 küçük kutucuk */
 #sh2 .rp-study-modes{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex-wrap:nowrap}
 #sh2 .rp-study-modes button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;height:auto;width:auto;min-width:0;padding:8px 4px;writing-mode:horizontal-tb;white-space:nowrap;font-size:13px;font-weight:700;border-radius:14px;line-height:1.1}
@@ -3696,7 +3699,7 @@ body.lx-senthl .rd2 .ss.on{background:color-mix(in srgb,var(--ac,#0d7e80) 8%,tra
 .lesson-study-actions.rp-study-modes{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .lesson-study-actions.rp-study-modes button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;padding:8px 4px;font-size:13px;font-weight:700;border-radius:14px;line-height:1.1;white-space:nowrap}
 .lesson-study-actions.rp-study-modes button i{font-style:normal;font-size:22px;line-height:1}
-.lesson-study-actions.rp-study-modes button[disabled]{opacity:.45}
+.rp-study-modes.rp-study-modes button[disabled]{opacity:.45}
 /* v651: kelime penceresinde hata bayrakları; sözlükte çoklu seçim */
 .lx-flagrow{display:flex;gap:8px;margin:8px 0}
 .lx-flagrow button{flex:1;min-height:44px;border-radius:12px;border:1.5px solid var(--bd,#d8dee6);background:var(--card,#fff);font-weight:700;font-size:14px;color:inherit}
@@ -4108,14 +4111,16 @@ body.vlpagemode:not(.vl-controls-collapsed) #v .vpgnav button{height:30px!import
 #sh2 .reader-prefs details.rp-sec>.rp-sec-b>.rp-reset{align-self:flex-start;min-height:40px}
 #sh2 .reader-prefs details.rp-sec>.rp-sec-b>.reader-audio-sec{padding:0!important;border:0!important;background:none!important}
 #sh2 .reader-prefs .rp-lesson-acts{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important}
+#sh2 .reader-prefs .rp-lesson-acts>button:last-child:nth-child(odd){grid-column:1/-1}
 #sh2 .reader-prefs .rp-lesson-acts>button{width:100%!important;min-height:48px!important;margin:0!important;padding:6px 10px!important;border-radius:12px!important;font-size:15px!important;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center}
 #sh2 .reader-prefs .rp-preview{position:sticky;top:0;z-index:6;margin:0 0 10px;padding:10px 14px 12px;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--ac,#0d7e80) 35%,var(--line,#8883));background:var(--card,#fff);box-shadow:0 8px 16px -8px rgba(0,0,0,.3);max-height:36vh;overflow:hidden}
 #sh2 .reader-prefs .rp-preview .rp-pv-cap{display:block;margin:0 0 4px!important;font-size:11px!important;font-weight:800;letter-spacing:.08em;opacity:.55;text-align:left!important}
 #sh2 .reader-prefs .rp-preview .rp-pv-s{font-size:var(--reader-size,19px);line-height:var(--reader-line,1.65);color:var(--fg,#10243d)}
 body[data-reader-weight="bold"] #sh2 .rp-preview .rp-pv-s{font-weight:700}
-#sh2 .reader-prefs .rp-preview .rp-pv-w{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;background:#ffd84d66;border-radius:5px;padding:0 3px;line-height:1.25}
-#sh2 .reader-prefs .rp-preview .rp-pv-w i{font-style:normal;font-weight:500;font-size:calc(var(--reader-size,19px)*var(--gl-scale,.4)*1.6);opacity:.8;line-height:1.2}
-#sh2 .reader-prefs .rp-preview .rp-pv-t{font-size:calc(var(--reader-size,19px)*.82);line-height:1.45;font-style:italic;color:var(--muted,#5a6f87);border-left:3px solid var(--ac,#0d7e80);border-radius:6px;padding:4px 7px;margin:4px 0 8px;background:color-mix(in srgb,var(--ac,#0d7e80) 7%,var(--card,#fff));font-weight:400}
+#sh2 .reader-prefs .rp-preview .rp-pv-w{display:inline-flex;flex-direction:column;align-items:center;vertical-align:baseline;background:linear-gradient(#ffd84d66,#ffd84d66) no-repeat 0 0/100% 1.25em;border-radius:5px;padding:0 3px;line-height:1.25}
+body[data-gloss-bg="on"] #sh2 .reader-prefs .rp-preview .rp-pv-w{background-size:100% 100%}
+#sh2 .reader-prefs .rp-preview .rp-pv-w i{font-style:normal;font-weight:500;font-size:calc(var(--reader-size,19px)*var(--gl-scale,.4));opacity:.8;line-height:1.2;margin-top:calc(var(--reader-size,19px)*var(--gl-gap,0))}
+#sh2 .reader-prefs .rp-preview .rp-pv-t{font-size:var(--tr-size,calc(var(--reader-size,19px)*.82));line-height:1.45;font-style:italic;color:var(--muted,#5a6f87);border-left:3px solid var(--ac,#0d7e80);border-radius:6px;padding:4px 7px;margin:4px 0 8px;background:color-mix(in srgb,var(--ac,#0d7e80) 7%,var(--card,#fff));font-weight:400}
 #sh2 .reader-prefs .rp-preview .rp-pv-l{display:flex;align-items:center;gap:10px;font-weight:400}
 #sh2 .reader-prefs .rp-preview .rp-pv-l b{display:block;font-size:var(--list-size,calc(var(--reader-size,19px)*.8));line-height:1.25;font-weight:700}
 #sh2 .reader-prefs .rp-preview .rp-pv-l small{display:block;font-size:calc(var(--list-size,calc(var(--reader-size,19px)*.8))*.8);opacity:.75;margin:0!important;text-align:left!important}
@@ -4437,6 +4442,14 @@ body.dsel-mode #dlist .drow.dsel-on :is(img.th,.dimg){opacity:.85}
 #sh2 .reader-prefs .rp-font-q{margin:2px 2px 8px;text-align:left}
 #sh2 .reader-prefs .rp-font-part{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--lx-control-gap,8px);margin:0 0 12px}
 #sh2 .reader-prefs .rp-font-part button{margin:0;min-height:44px;padding:6px 8px;border-radius:var(--lx-control-radius,12px);border:1px solid var(--line,#8883);background:var(--bg);color:var(--fg);font-weight:700;font-size:14px;line-height:1.2;text-align:center}
+/* v793: 5 parça (Çeviri eklendi): ders metni üstte tam genişlik, altında simetrik 2x2 */
+#sh2 .reader-prefs .rp-font-part button:first-child{grid-column:1/-1}
+#sh2 .reader-prefs .rp-ln-q{text-align:center;margin:0 0 2px}
+#sh2 .reader-prefs .rp-szv{display:block;text-align:center;font-size:17px;font-weight:800;color:var(--ac);margin:0 0 2px}
+#sh2 .reader-prefs .rp-preview .rp-pv-k{width:max-content;max-width:100%;box-sizing:border-box;margin:2px auto 0;padding:7px 14px 8px;border-radius:14px;border:1px solid var(--line,#8884);box-shadow:0 4px 14px rgba(8,21,38,.18);text-align:center}
+#sh2 .reader-prefs .rp-preview .rp-pv-k b{display:block;font-size:calc(18px*var(--pk-scale,1));line-height:1.25}
+#sh2 .reader-prefs .rp-preview .rp-pv-k small{display:block;font-size:calc(18px*var(--pk-scale,1));line-height:1.3;opacity:.85;margin:0!important;text-align:center!important}
+#sh2 .reader-prefs .rp-preview :is(.rp-pv-k,.rp-pv-l)[hidden]{display:none}
 #sh2 .reader-prefs .rp-font-part button.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,var(--bg));box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 25%,transparent)}
 #sh2 .reader-prefs .rp-font-same{display:block;margin:0 auto 6px;text-align:center}
 #sh2 .reader-prefs .rp-font-same[hidden]{display:none}
@@ -4563,7 +4576,7 @@ body.rdpagemode.vlmode #v>.vlhead{margin-top:4px}
 #lxLessonSettings .lx-ls-pv>small{font-size:11px;font-weight:800;letter-spacing:.08em;opacity:.55}
 #lxLessonSettings .lx-ls-pv>p{margin:0;font-size:19px;line-height:2.1;color:var(--fg)}
 #lxLessonSettings .lx-ls-pv u{text-decoration:none;color:var(--pa);font-weight:700;border-bottom:3px solid var(--pa);padding-bottom:1px}
-#lxLessonSettings .lx-ls-pv mark{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;background:#ffd84d66;color:inherit;border-radius:5px;padding:0 3px;line-height:1.25}
+#lxLessonSettings .lx-ls-pv mark{display:inline-flex;flex-direction:column;align-items:center;vertical-align:baseline;background:#ffd84d66;color:inherit;border-radius:5px;padding:0 3px;line-height:1.25}
 #lxLessonSettings .lx-ls-pv mark i{font-style:normal;font-size:11px;font-weight:500;opacity:.8;line-height:1.2}
 #lxLessonSettings .lx-ls-pv>em{font-size:15px;line-height:1.45;color:var(--muted);border-left:3px solid var(--pa);border-radius:6px;padding:3px 8px}
 #lxLessonSettings .reader-swatches{margin:4px 0 0;gap:8px}
@@ -4638,7 +4651,7 @@ body.vl-controls-collapsed #v .vl-sentence-head .vsb .vl-compact-play,body.vmini
    (Eskiden çizgi kutunun alt kenarındaydı: anlam açıkken noktalar anlamın altına iniyordu.) Bütün okuma modlarında ve dillerde aynı. */
 :is(#txt,#vls,#vpage,#vsent) .w.l4.hasgl:not(.ph){--l4c:#c99a0a;border-bottom:0!important;
  background-image:repeating-linear-gradient(to right,var(--l4c) 0 2px,transparent 2px 5px)!important;background-size:100% 2px!important;background-repeat:no-repeat!important;
- background-position:0 calc(100% - .66em + 2px)!important;background-clip:border-box!important;-webkit-background-clip:border-box!important}
+ background-position:0 calc(100% - .66em - var(--gl-gap,0)*1em + 2px)!important;background-clip:border-box!important;-webkit-background-clip:border-box!important}
 :root[data-theme=dark] :is(#txt,#vls,#vpage,#vsent) .w.l4.hasgl:not(.ph),
 body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#txt,#vls,#vpage,#vsent) .w.l4.hasgl:not(.ph){--l4c:#f2c14e}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) :is(#txt,#vls,#vpage,#vsent) .w.l4.hasgl:not(.ph){--l4c:#f2c14e}}
