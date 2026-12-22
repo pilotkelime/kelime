@@ -1050,3 +1050,4 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Resimler telefona yerleşince olağan otomatik yedekle Drive'daki tek yedeğe gider.
 - Doğrulanmadı: gerçek Google izin ekranı (doğrulanmamış uygulamada drive.readonly uyarı gösterebilir; kapsamın Cloud Console onay ekranına eklenmesi gerekebilir) ve gerçek paketler. Test: `tests/gem-drive-auto.cjs` (sahte Drive).
 - `Anki İNGİLİZCE / Anki ALMANCA` klasörlerine taşıma artık gereksiz (uygulama neyi aldığını biliyor).
+- v786: kelime penceresi ve çalışma kartında cümle çevirisi Cümle alanında yoksa anlam listesinden (aiSenses / extr) tamamlanır (lxSentTrFill, yalnız gösterim; kayıt değişmez). Pilot'un 'son paketlerde çeviri gelmiyor' şikâyeti; gerçek kartında doğrulanmadı. Test: tests/sent-tr-fill-v786.cjs
