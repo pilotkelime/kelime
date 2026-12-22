@@ -4612,3 +4612,7 @@ body.reviewing #syncbar,body.adfull #syncbar,body.study-focus #syncbar,body.edit
 .rv-menu .fgrow.on span:nth-child(2){font-weight:700}
 .rv-menu .fgrow i{grid-column:3;justify-self:center;font-style:normal;opacity:.75}
 .rv-menu .fgh{padding:14px 16px 6px}
+/* v779: Görünüm sekmesi örneği — kaydırınca alttaki satırlar örnek kutusunun kenarından görünmez (kutunun arkasında sayfa renginde bant),
+   kutu sıkı (en çok ekranın %30'u) ve altındaki ilk satırla arasında net boşluk kalır. */
+#sh2 .reader-prefs .rp-preview{max-height:none;margin:0 0 14px;box-shadow:0 12px 0 0 var(--card,#fff),0 -10px 0 0 var(--card,#fff),0 14px 16px -6px rgba(0,0,0,.22)}
+#sh2 .reader-prefs .rp-reset-all{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:16px 0 4px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);font-size:16px;font-weight:700}

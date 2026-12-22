@@ -37,7 +37,7 @@ for(const k of ['main','sentence','translation','list','gloss','caption','word']
  assert.equal(pref(p,k).font,'serif');
 }
 assert.equal(p.theme,'cream');assert.equal(p.listSize,20);assert.equal(p.glSize,55);
-p.listSize=28;assert.equal(pref(p,'list').size,28);
+p.listSize=28;assert.equal(pref(p,'list').size,22);/* v779: liste yazısı metin boyutunu (22) geçemez */p.listSize=18;assert.equal(pref(p,'list').size,18);p.listSize=28;
 for(const k of ['list','gloss','translation']){
  write(p,k,null);assert(linked(p,k));
 }
