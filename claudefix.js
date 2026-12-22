@@ -46,17 +46,19 @@ function lxTodoUI(n){return `<button class="lx-btn lx-btn-primary lx-rep-up" onc
 // v761: Kart onarımı açılınca metin eksiği olan kart sayısı kendiliğinden yazılır (dışa aktarımla aynı kural: lxFixRows, ana kart sayılır; bütün diller).
 // Sözlük değişmediyse (DV) yeniden taranmaz.
 let lxGapMemo={dv:-1,n:0,by:{}},lxGapRun=0;
-function lxGapShow(){const el=document.getElementById('lxGapInfo');if(!el)return;const m=lxGapMemo,f=n=>Number(n).toLocaleString('tr'),FL={en:'🇬🇧',de:'🇩🇪',ru:'🇷🇺'};
+function lxGapShow(){const el=document.getElementById('lxGapInfo');if(!el)return;const m=lxGapMemo,g=document.getElementById('lxGapGet');if(g){g.disabled=!m.n;g.textContent=m.n?'⬇️ İndir ('+Number(m.n).toLocaleString('tr')+')':'⬇️ İndir'}const f=n=>Number(n).toLocaleString('tr'),FL={en:'🇬🇧',de:'🇩🇪',ru:'🇷🇺'};
  el.className='lx-gap-info '+(m.n?'warn':'ok');
  el.innerHTML=m.n?`<b>⚠️ ${f(m.n)} kartta metin eksiği var</b><small>${Object.entries(m.by).filter(([,n])=>n).map(([l,n])=>(FL[l]||l.toUpperCase())+' '+f(n)).join(' · ')}</small>`:'<b>✅ Metin eksiği olan kart yok</b><small>Yeni eklediğin kelimeler hazırlanınca burada sayılır.</small>'}
-async function lxGapRefresh(){const el=document.getElementById('lxGapInfo');if(!el)return;
- if(lxGapMemo.dv===DV)return lxGapShow();
+async function lxGapRefresh(force){const el=document.getElementById('lxGapInfo');if(!el)return;
+ if(lxGapMemo.dv===DV&&!force)return lxGapShow();
+ const fb=document.getElementById('lxGapFind'),gb=document.getElementById('lxGapGet');if(fb)fb.disabled=true;if(gb)gb.disabled=true;try{await lxGapScan(el)}finally{const f2=document.getElementById('lxGapFind');if(f2)f2.disabled=false}}
+async function lxGapScan(el){
  const run=++lxGapRun,dv=DV,by={},all=new Set(),LG=typeof LX_APP_LANGS!=='undefined'?LX_APP_LANGS.map(x=>x[0]):['en','de','ru'];
  el.className='lx-gap-info';el.textContent='Kartlar denetleniyor…';
  for(const lg of LG){await new Promise(r=>setTimeout(r,30));if(run!==lxGapRun)return;let rows=[];try{rows=lxFixRows(lg)}catch(e){}
   const s=new Set();for(const r of rows){const w=D.words[r.key];s.add(r.key.includes('#')?r.key.split('#')[0]:((w&&w.of)||r.key))}
   by[lg]=s.size;s.forEach(k=>all.add(k))}
- if(dv!==DV)return lxGapRefresh();
+ if(dv!==DV)return lxGapScan(el);
  lxGapMemo={dv,n:all.size,by};lxGapShow()}
 let lxExportBusy=false;
 async function lxClaudeExport(only,cnt,btn){

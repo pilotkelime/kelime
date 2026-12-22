@@ -10,16 +10,16 @@ const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));
  for(const l of ['en','de','ru']){const [w,ex]=S[l],k=l+':'+w.toLowerCase();D.words[k]={w,l,s:1,lv:1};
   aiApply(k,{pos:'Noun',cefr:'A1',freq:3,category:'Günlük',hint:'<b>'+w+'</b> için ipucu',forms:l==='de'?'das Haus, Häuser':undefined,senses:[{tr:'ev',en:'home',sentence:ex,sentence_tr:'Bu benim eski nehrin yanındaki <b>evim</b>.'}]});D.words[k].cefr='A1';D.words[k].category='Günlük'}
  DV++;go('repair');await W(600);
- await W(600);out.info0=document.getElementById('lxGapInfo').textContent; out.btn=[...document.querySelectorAll('#v button')].map(e=>e.textContent.trim());
+ await W(600);out.info0=document.getElementById('lxGapInfo').textContent;out.get0=document.getElementById('lxGapGet').disabled; out.btn=[...document.querySelectorAll('#v button')].map(e=>e.textContent.trim());
  const before=lxFixRows('en').length+lxFixRows('de').length+lxFixRows('ru').length;
  await lxClaudeExport('gaps');await W(100);out.clean={before,files:files.length,msg:document.getElementById('lxClaudeStatus').textContent};
  // eksik kartlar: her dilde biri (cümlesi ve ipucu yok)
  for(const l of ['en','de','ru'])D.words[l+':eksik']={w:'eksik',l,s:1,lv:1,tr:'bir anlam',en:'x'};
- DV++;go('repair');await W(1200);out.info1=document.getElementById('lxGapInfo').textContent;const gi=document.getElementById('lxGapInfo').getBoundingClientRect();out.fit=gi.left>=0&&gi.right<=innerWidth&&document.documentElement.scrollWidth<=innerWidth;await lxClaudeExport('gaps');await W(300);out.msg=document.getElementById('lxClaudeStatus').textContent;out.name=files[0]&&files[0][0];
+ DV++;go('repair');await W(1200);out.info1=document.getElementById('lxGapInfo').textContent;{const g=document.getElementById('lxGapGet');out.get1=g.textContent+'|'+g.disabled}document.getElementById('lxGapFind').click();await W(900);out.info2=document.getElementById('lxGapInfo').textContent;const gi=document.getElementById('lxGapInfo').getBoundingClientRect();out.fit=gi.left>=0&&gi.right<=innerWidth&&document.documentElement.scrollWidth<=innerWidth;await lxClaudeExport('gaps');await W(300);out.msg=document.getElementById('lxClaudeStatus').textContent;out.name=files[0]&&files[0][0];
  const buf=new Uint8Array(await (await fetch(files[0][1])).arrayBuffer());out.b64=btoa(String.fromCharCode(...buf));return out});
 const j=JSON.parse(zlib.gunzipSync(Buffer.from(r.b64,'base64')).toString());const keys=Object.keys(j.words).sort();
 console.log(JSON.stringify({btn:r.btn.slice(0,12),clean:r.clean,msg:r.msg,name:r.name,keys,issues:(j.words['en:eksik']||{}).issues}));
-assert(r.btn.includes('Eksiği olan kartları bul ve indir'),'tek düğme var');assert(!r.btn.some(t=>/sıradaki 1000|indirme geçmişini/.test(t)),'"sıradaki 1000 kart" akışı ekranda yok');
+assert(r.btn.includes('🔍 Eksikleri bul')&&r.btn.includes('⬇️ İndir'),'bul ve indir ayrı düğme: '+r.btn.join('|'));assert(r.get0===true&&r.get1==='⬇️ İndir (3)|false','indir: eksik yokken kapalı, varken sayılı: '+r.get0+' '+r.get1);assert(/3 kartta/.test(r.info2),'Bul düğmesi yeniden tarar: '+r.info2);assert(!r.btn.some(t=>/sıradaki 1000|indirme geçmişini/.test(t)),'"sıradaki 1000 kart" akışı ekranda yok');
 assert.strictEqual(r.clean.before,0,'şablonla yazılan kart üç dilde de eksiksiz');assert.strictEqual(r.clean.files,0,'eksik yokken dosya inmez');assert(/eksiği olan kart yok/.test(r.clean.msg),r.clean.msg);
 assert.deepStrictEqual(keys,['de:eksik','en:eksik','ru:eksik'],'yalnız eksiği olan kartlar, üç dilden');assert(/3 kartta metin eksiği/.test(r.msg),r.msg);assert(/eksik-kartlar/.test(r.name));
 assert(Array.isArray(j.words['en:eksik'].issues)&&j.words['en:eksik'].issues.length>0,'eksik listesi dosyada');

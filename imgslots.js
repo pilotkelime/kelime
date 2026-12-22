@@ -419,8 +419,8 @@ function lxRepairScreen(v){const l=['en','de','ru'].includes(lang())?lang():'en'
  const langs=[['en','🇬🇧 İngilizce'],['de','🇩🇪 Almanca'],['ru','🇷🇺 Rusça']].map(([k,t])=>`<button type="button" class="${k===l?'on':''}" onclick="lxRepairLang('${k}')">${t}</button>`).join('');
  const claude=`<section class="box lx-rep-card"><div class="lx-rep-h"><b>✍️ Metin · Tüm diller</b><small>Eksikleri bul → dosyayı yapay zekâya ver → gelen düzeltme dosyasını yükle. Onaylamadan kart değişmez.</small></div>
   <div id="lxGapInfo" class="lx-gap-info" role="status" aria-live="polite">Kartlar denetleniyor…</div>
-  <button class="lx-btn lx-btn-primary lx-rep-up" onclick="lxClaudeExport('gaps',0,this)">Eksiği olan kartları bul ve indir</button>
-  <small class="sub">Bütün sözlük tek kurala göre denetlenir. Eksik yoksa dosya inmez; varsa yalnız eksiği olan kartlar, eksik listesiyle birlikte iner.</small>
+  <div class="lx-rep-row lx-gap-row"><button type="button" class="lx-btn lx-btn-secondary" id="lxGapFind" onclick="lxGapRefresh(true)">🔍 Eksikleri bul</button><button type="button" class="lx-btn lx-btn-primary" id="lxGapGet" onclick="lxClaudeExport('gaps',0,this)" disabled>⬇️ İndir</button></div>
+  <small class="sub">“Bul” bütün sözlüğü tek kurala göre denetler ve kaç kartta eksik olduğunu yazar. “İndir” yalnız eksiği olan kartları, eksik listesiyle birlikte indirir.</small>
   ${yel?`<button class="lx-btn lx-btn-secondary lx-rep-flag y" onclick="lxClaudeExport('flag')">🟨 Sarı bayraklı · tüm diller (${yel})</button>`:''}
   <button class="lx-btn lx-btn-primary lx-rep-up" onclick="lxClaudePick()">⬆️ Düzeltme dosyasını yükle</button>
   <div id="lxClaudeStatus" role="status"></div></section>`;

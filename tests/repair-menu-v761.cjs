@@ -12,7 +12,7 @@ const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),
  D.lang='en';go('rev');await W(400);out.rev=document.querySelector('#v').textContent;return out});
 console.log(JSON.stringify(r.en));
 for(const l of ['en','de','ru']){const x=r[l];assert(x.legacy&&x.kept,l+': eski araçlar gizli ama silinmedi');
- for(const t of ['Eksiği olan kartları bul ve indir','⬆️ Düzeltme dosyasını yükle','Son düzeltmeyi geri al','Anki planını sıfırla','Sıfırlamayı geri al'])assert(x.btn.includes(t),l+': '+t);
+ for(const t of ['🔍 Eksikleri bul','⬇️ İndir','⬆️ Düzeltme dosyasını yükle','Son düzeltmeyi geri al','Anki planını sıfırla','Sıfırlamayı geri al'])assert(x.btn.includes(t),l+': '+t);
  assert(!x.btn.some(t=>/partiyi kopyala|Yanıtı uygula|Kart onarım dosyasını seç|Bağlı kartları|Kart inceleme|Görselleri Gemini|Otomatik hazırla|Tür uyumsuzluğunu/.test(t)),l+': eski akışlar görünmüyor '+x.btn.join(' | '));
  assert.deepStrictEqual(x.dup,[],l+': tekrar eden düğme yok');assert(x.ov<=1,l+': taşma yok')}
 assert.deepStrictEqual(r.en.btn.filter(t=>!/İngilizce|Almanca|Rusça|🇬🇧|🇩🇪/.test(t)),r.ru.btn.filter(t=>!/İngilizce|Almanca|Rusça|🇬🇧|🇩🇪/.test(t)),'en ve ru aynı düğmeler');
