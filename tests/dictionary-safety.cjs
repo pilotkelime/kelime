@@ -12,7 +12,7 @@ for(const f of ['lemma','ai','claudefix'])run(read(f));
 run(read('lingq').match(/^const senseList=.*$/m)[0]);
 for(const name of ['lxPhotoNorm','lxPhotoOld'])run(read('anki').match(new RegExp('^const '+name+'=.*$','m'))[0]);
 run(read('imgslots').slice(read('imgslots').indexOf('function lxRepairScreen')));
-const v={};c.lxRepairScreen(v);assert.match(v.innerHTML,/lxClaudeExport\('todo',1000/);
+const v={};c.lxRepairScreen(v);assert.match(v.innerHTML,/lxClaudeExport\('gaps'/);assert.doesNotMatch(v.innerHTML,/lxClaudeExport\('todo',1000/);// v759: ekranda tek düğme (eksiği olan kartlar); 'todo' akışı kodda duruyor
 const a={tr:'ev / yapı',alt:{0:'hane'}},b={tr:'yapı / ev',alt:{1:'yuva'},note:{mid:1}};
 c.mergeW(a,b);assert.equal(a.alt[0],'hane, yuva');assert.equal(a.mergedNotes[0].note.mid,1);
 const orig={w:'table',l:'en',tr:'masa',en:'desk',s:2,sc:{due:555},cfx:7,imgs:['a.jpg']};

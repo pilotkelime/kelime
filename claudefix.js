@@ -56,10 +56,14 @@ async function lxClaudeExport(only,cnt,btn){
   if(sent){const version=typeof DV==='undefined'?null:DV;const pool=await lxClaudeTodo(sent,say),N=Math.min(1000,cnt||1000);for(const [k] of pool.slice(0,N))TD.add(k);
    if(version!==null&&version!==DV){say('Sözlük değişti. İndirmeyi tekrar başlat.');return}
    left=pool.length-TD.size;if(!TD.size){say('İndirilmemiş kart kalmadı. Gerekirse metin indirme geçmişini sıfırla.');return}}
+  // v759: 'gaps' = metin eksiği olan kartlar (denetçinin tek kuralı lxFixRows; bütün diller). Dosyada her kartın eksik listesi (issues) da gider.
+  const GI=new Map();if(only==='gaps'){for(const lg of ['en','de','ru']){say('Kartlar denetleniyor… '+lg.toUpperCase());await new Promise(r=>setTimeout(r,30));let rows=[];try{rows=lxFixRows(lg)}catch(e){}
+    for(const r of rows){const w=D.words[r.key],pk=r.key.includes('#')?r.key.split('#')[0]:((w&&w.of)||r.key);TD.add(pk);const L=GI.get(pk)||[];r.issues.forEach(([g,t])=>L.push((r.sense?r.sense+'. anlam · ':'')+g+': '+t));GI.set(pk,L)}}
+   if(!TD.size){say('✅ Metin eksiği olan kart yok. Yeni eklediğin kelimeler hazırlanınca burada görünür.');return}}
   const YF=new Set();if(only==='flag')for(const [k,w] of Object.entries(D.words))if(w&&w.flag===2){const p=k.includes('#')?k.split('#')[0]:(w.of||k);YF.add(p)}
-  for(const [k,w] of Object.entries(D.words)){if(only==='todo'){if(!TD.has(k.split('#')[0]))continue}else if(only==='flag'){if(!YF.has(k.split('#')[0])&&!(w&&YF.has(w.of)))continue}else if(only&&!(w&&w.sc&&(w.sc.reps>0||w.sc.t>0)))continue;words[k]=lxClaudeRow(k,w);if(++n%2000===0){say(n+' kart…');await new Promise(r=>setTimeout(r,0))}}
+  for(const [k,w] of Object.entries(D.words)){if(only==='todo'||only==='gaps'){if(!TD.has(k.split('#')[0]))continue}else if(only==='flag'){if(!YF.has(k.split('#')[0])&&!(w&&YF.has(w.of)))continue}else if(only&&!(w&&w.sc&&(w.sc.reps>0||w.sc.t>0)))continue;words[k]=lxClaudeRow(k,w);if(GI.has(k))words[k].issues=GI.get(k).slice(0,12);if(++n%2000===0){say(n+' kart…');await new Promise(r=>setTimeout(r,0))}}
   const json=JSON.stringify({format:'lexora-claude-v1',appv:typeof APPV!=='undefined'?APPV:0,at:Date.now(),models,words});
-  let blob=new Blob([json],{type:'application/json'}),name='lexora-claude-'+(only==='todo'?'duzeltilecek-ilk'+(cnt||1000)+'-'+Date.now()+'-':only==='flag'?'sari-bayrak-':only?'calistigim-':'sozluk-')+ymd()+'.json';
+  let blob=new Blob([json],{type:'application/json'}),name='lexora-claude-'+(only==='gaps'?'eksik-kartlar-':only==='todo'?'duzeltilecek-ilk'+(cnt||1000)+'-'+Date.now()+'-':only==='flag'?'sari-bayrak-':only?'calistigim-':'sozluk-')+ymd()+'.json';
   if(typeof CompressionStream==='function'){blob=await new Response(blob.stream().pipeThrough(new CompressionStream('gzip'))).blob();name+='.gz'}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   if(sent){
@@ -68,6 +72,7 @@ async function lxClaudeExport(only,cnt,btn){
    let warn='';try{localStorage.setItem(LX_SENT_KEYS,JSON.stringify([...sent]))}catch(_){warn=' İndirme geçmişi kaydedilemedi, kartlar tekrarlanabilir.'}
    say('İndirme başlatıldı · '+TD.size+' ana kart · '+n+' kayıt · sırada '+left+' · '+name+warn);return
   }
+  if(only==='gaps'){say('⚠️ '+TD.size.toLocaleString('tr')+' kartta metin eksiği var · '+name+' indirildi. Bu dosyayı yapay zekâ sohbetine ver, gelen düzeltme dosyasını aşağıdan yükle.');return}
   say('✅ '+n+' kart · '+(blob.size/1048576).toFixed(1)+' MB · '+name+'. Bu dosyayı yapay zekâ sohbetine yükle.')
  }catch(e){say('Hazırlanamadı: '+e.message)}finally{lxExportBusy=false;if(btn)btn.disabled=false}
 }

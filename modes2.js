@@ -57,6 +57,35 @@ function dictPlay(p,all){if(!smSession(all,1)){p.innerHTML=`<div class="box">Dik
 function dictSay(){const w=q.cur;if(w)speak(w.w,smLang(w))}
 function dictAns(skip){if(q.done)return;const w=q.cur,typed=($('#sa')||{}).value||'';if(!skip&&!nrm(typed))return;const ok=!skip&&nrm(typed)===nrm(w.w);q.done=true;smResult(w,ok);const f=$('#sf'),keep=q,near=!ok&&!skip&&nrm(w.w).length>=5&&lev(nrm(typed),nrm(w.w))<=1;
  f.innerHTML=ok?`<div class="fb ok">✅ Doğru</div>`:`<div class="fb bad">${near?'Çok yaklaştın! ':''}❌ Doğrusu: <b>${esc(w.w)}</b> = ${esc(defOf(w))}</div><button class="known" onclick="smNext()">Devam</button>`;if(ok)setTimeout(()=>{if(q===keep)smNext()},900)}
+// ---------- Cümle kur (v759) ----------
+// Kartın kendi örnek cümlesi parçalara ayrılır ve karışık verilir; kullanıcı kutulara dokunarak cümleyi sırayla kurar.
+// Soru: cümlenin Türkçe çevirisi (+ varsa resim). Hatasız ve ipuçsuz kurulursa doğru sayılır (lxStudyRes → Anki planı ve seviye). Bütün dillerde aynı.
+const SB_MIN=3,SB_MAX=14;
+function sbTokens(w){const s=smPlain(w&&w.ex).replace(/\p{Extended_Pictographic}\uFE0F?/gu,' ').replace(/\s+/g,' ').trim();if(!s||/\s\/\s/.test(s))return null;const t=s.split(' ').filter(Boolean);return t.length>=SB_MIN&&t.length<=SB_MAX?t:null}
+const sbNorm=t=>String(t||'').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
+function sbPrompt(w){const tr=smPlain(String(w.extr||'').split(/\s+\/\s+/)[0]);return tr||defOf(w)}
+function buildPlay(p,all){const usable=all.filter(w=>sbTokens(w));if(!smSession(usable,1)){p.innerHTML=`<div class="box">Bu mod için ${SB_MIN}–${SB_MAX} kelimelik örnek cümlesi olan kart gerekli. Derste/destede uygun kart bulunamadı.</div>`;return}
+ if(q.i>=q.list.length)return smEnd(p,'Cümle kur');
+ const w=q.list[q.i];if(q.cur!==w||!q.sb){const tk=sbTokens(w);let order=mix(tk.map((_,i)=>i));if(tk.length>1&&order.every((v,i)=>v===i))order=order.slice(1).concat(order[0]);q.cur=w;q.done=false;q.sb={tk,order,ans:[],miss:0,hint:0}}
+ sbDraw(p)}
+function sbDraw(p){p=p||$('#p');const w=q.cur,b=q.sb;if(!w||!b)return;const used=new Set(b.ans),full=b.ans.length===b.tk.length;
+ const slot=b.ans.map((i,n)=>`<button type="button" class="sb-t in${q.done?(sbNorm(b.tk[i])===sbNorm(b.tk[n])?' ok':' bad'):''}" ${q.done?'disabled':''} onclick="sbBack(${n})">${esc(b.tk[i])}</button>`).join('');
+ const bank=b.order.map(i=>`<button type="button" class="sb-t${used.has(i)?' used':''}" ${used.has(i)||q.done?'disabled':''} onclick="sbPick(${i})">${esc(b.tk[i])}</button>`).join('');
+ const body=`${picsOf(w)}<div class="sm-hint sb-q">${esc(sbPrompt(w))}</div><div class="sb-line${b.ans.length?'':' empty'}" id="sbLine" aria-label="Kurduğun cümle">${slot||'<span class="sb-ph">Kelimelere sırayla dokun</span>'}</div><div class="sb-bank" id="sbBank" aria-label="Kelimeler">${bank}</div>`;
+ const foot=q.done?`<div id="sf">${q.sbOk?'<div class="fb ok">✅ Doğru</div>':`<div class="fb bad">❌ Doğrusu: <b>${esc(b.tk.join(' '))}</b></div>`}</div><div class="row"><button type="button" onclick="speak(q.sb.tk.join(' '),smLang(q.cur))">🔊 Dinle</button><button type="button" class="known" onclick="smNext()">Devam</button></div>`
+  :`<button type="button" class="known" id="sc" ${full?'':'disabled'} onclick="sbCheck()">Kontrol et</button><div class="row"><button type="button" onclick="sbHint()">İpucu</button><button type="button" onclick="sbCheck(true)">Bilmiyorum</button></div><div id="sf"></div>`;
+ p.innerHTML=smShell(`<small>${q.i+1} / ${q.list.length}</small>`,body,foot)}
+function sbPick(i){const b=q.sb;if(!b||q.done||b.ans.includes(i))return;b.ans.push(i);sbDraw()}
+function sbBack(n){const b=q.sb;if(!b||q.done)return;b.ans.splice(n,1);sbDraw()}
+function sbHint(){const b=q.sb;if(!b||q.done)return;let n=0;while(n<b.ans.length&&sbNorm(b.tk[b.ans[n]])===sbNorm(b.tk[n]))n++;b.ans.length=n;if(n>=b.tk.length){sbDraw();return}
+ const want=sbNorm(b.tk[n]),i=!b.ans.includes(n)?n:b.order.find(x=>!b.ans.includes(x)&&sbNorm(b.tk[x])===want);if(i!==undefined){b.ans.push(i);b.hint++}sbDraw()}
+function sbCheck(skip){const b=q.sb,w=q.cur;if(!b||q.done)return;if(!skip&&b.ans.length!==b.tk.length)return;
+ const right=!skip&&b.ans.every((i,n)=>sbNorm(b.tk[i])===sbNorm(b.tk[n]));
+ if(!right&&!skip&&b.miss<1){b.miss++;const f=$('#sf');// bir kez düzeltme hakkı: yanlış yerdekiler geri iner
+  let n=0;while(n<b.ans.length&&sbNorm(b.tk[b.ans[n]])===sbNorm(b.tk[n]))n++;b.ans.length=n;sbDraw();const g=$('#sf');if(g)g.innerHTML='<div class="fb bad">Sıra tutmadı. Doğru başlayan kısım kaldı, devam et.</div>';return}
+ q.done=true;q.sbOk=right&&b.miss===0&&b.hint===0;if(skip)b.ans=b.tk.map((_,i)=>i);smResult(w,q.sbOk);
+ if(right&&!q.sbOk){sbDraw();const g=$('#sf');if(g)g.innerHTML='<div class="fb ok">✅ Tamamlandı (yardımla; tekrar gelecek)</div>'}else sbDraw();
+ try{if(conf().autoSound!==false)speak(b.tk.join(' '),smLang(w))}catch(e){}}
 // ---------- Hızlı tur (60 sn) ----------
 function fastPlay(p,all){if(all.length<4){p.innerHTML=`<div class="box">Hızlı tur için en az 4 kelime gerekli.</div>`;return}
  if(!q||q.sm!=='fast'||!q.t0){q={sm:'fast',t0:0,ok:0,bad:0,wrong:[],pool:all,order:mix(all),i:0,left:60};p.innerHTML=smShell('<small>Hızlı tur</small>',`<div class="sm-big">60 sn</div><div>Süre bitene kadar çoktan seçmeli sorular. Çeldiriciler benzer kelimelerdir.</div>`,`<button class="known" onclick="fastGo()">▶ Başla</button>`);q.t0=0;q.ready=true;return}

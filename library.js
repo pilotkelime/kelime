@@ -454,7 +454,7 @@ function lessonStudyMode(m){const x=D.texts[cur];if(!x)return;const keys=lessonA
 // One source for the word sheet and its five study modes.
 let lessonWordStudy=null;
 // Çalışma ekranındaki modlarla aynı sıra ve simgeler (tek liste: her yerde aynı)
-const LX_STUDY_TILES=[['learn','🎓'],['fc','🃏'],['cloze','✏️'],['match','🧩'],['test','✅'],['write','✍️'],['dict','🎧'],['fast','⚡'],['weak','💪']];
+const LX_STUDY_TILES=[['learn','🎓'],['fc','🃏'],['cloze','✏️'],['build','🧱'],['match','🧩'],['test','✅'],['write','✍️'],['dict','🎧'],['fast','⚡'],['weak','💪']];
 function lessonAllKeys(x){const s=new Set(words(x).map(w=>x.l+':'+w.toLowerCase()));const nt=' '+norm(x.t).replace(/[^\p{L}\p{M}'-]+/gu,' ')+' ';Object.keys(D.words).forEach(k=>{if(k.startsWith(x.l+':')&&k.includes(' ')&&nt.includes(' '+norm(k.slice(x.l.length+1))+' '))s.add(k)});(x.keys||[]).forEach(k=>s.add(k));return[...s].filter(k=>{const w=D.words[k];return w&&(w.s==1||w.s==2)&&mean(w)})}
 function lessonWordRows(x){const seen=new Set(),rows=[],refs=new Map(Object.entries(D.words).map(([k,w])=>[w,k]));if(!x)return rows;const parts=(x.cues&&x.cues.length)?x.cues.map(c=>c.t):[x.t||''];for(const st of parts)for(const t of(st.match(/[\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*/gu)||[])){const raw=x.l+':'+t.toLowerCase(),source=D.words[raw];if(!source||source.s===3)continue;const w=lvW(source),key=refs.get(w)||raw;if(w.s!==1||seen.has(key))continue;seen.add(key);rows.push({t,w,key,st})}return rows}
 function lessonWordPool(x){return lessonWordStudy&&lessonWordStudy.lesson===x?lessonWordStudy.keys.map(k=>D.words[k]).filter(w=>w&&w.s!==3&&mean(w)):null}
