@@ -69,12 +69,12 @@ function packPick(js){const base=n=>n.replace(/\.json$/i,'').toLowerCase(),parts
 async function importMany(fs,el){const pp=packPick(fs.filter(f=>/\.json$/i.test(f.name))),js=pp.use,skipped=fs.length-js.length-pp.skip.length,m=$('#im');
  if(!js.length){if(m)m.textContent='Birden fazla dosya için .json ders paketlerini seç. PDF, EPUB, DOCX ve TXT dosyalarını tek tek ekle.';el.value='';return}
  const rk=n=>/ba[sş]lang[ıi]c|beginner/i.test(n)?0:/orta|inter/i.test(n)?1:/ileri|adv/i.test(n)?2:3;js.sort((a,b)=>rk(a.name)-rk(b.name)||a.name.localeCompare(b.name,'tr',{numeric:true}));
- const T={ok:0,nL:0,nU:0,nA:0,bad:[]};busyBox('📚 '+js.length+' ders paketi','Başlıyor…');
+ const T={ok:0,nL:0,nU:0,nA:0,nT:0,bad:[]};busyBox('📚 '+js.length+' ders paketi','Başlıyor…');
  for(let i=0;i<js.length;i++){const f=js[i],t=document.getElementById('busyt');if(t)t.textContent=`${i+1}/${js.length} · ${f.name}`;busyPct(i/js.length);await new Promise(r=>setTimeout(r,60));
   try{const P=JSON.parse(await f.text());if(P&&P.kind==='kelime-durum'){importStatus(P);T.ok++;continue}if(!P||P.kind!=='kelime-dersleri'||!Array.isArray(P.courses))throw new Error('ders paketi değil');
-   const r=importPackData(P);T.ok++;T.nL+=r.nL;T.nU+=r.nU;T.nA+=r.nA}catch(e){T.bad.push(f.name+' ('+(e.message||e)+')')}}
+   const r=importPackData(P);T.ok++;T.nL+=r.nL;T.nU+=r.nU;T.nA+=r.nA;T.nT+=r.nT||0}catch(e){T.bad.push(f.name+' ('+(e.message||e)+')')}}
  el.value='';try{libView='levels'}catch(e){}draw();
- busyDone(T.bad.length===js.length?'❌ Yüklenemedi':'✅ '+T.ok+' paket yüklendi',`${T.nL} yeni ders eklendi${T.nU?`, ${T.nU} ders güncellendi`:''}${T.nA?` (${T.nA} sesli)`:''}. Aynı dersler tek ders olarak birleşti.${pp.skip.length?`<br><small>${pp.skip.map(f=>esc(f.name)).join(', ')} parçaları seçildiği için atlandı (aynı içerik).</small>`:''}${T.bad.length?`<br>⚠️ Yüklenemeyen: ${T.bad.map(esc).join(', ')}`:''}${skipped?`<br><small>${skipped} dosya .json olmadığı için atlandı; onları tek tek ekle.</small>`:''}`,T.bad.length===js.length)}
+ busyDone(T.bad.length===js.length?'❌ Yüklenemedi':'✅ '+T.ok+' paket yüklendi',`${T.nL} yeni ders eklendi${T.nU?`, ${T.nU} ders güncellendi`:''}${T.nA?` (${T.nA} sesli)`:''}. Aynı dersler tek ders olarak birleşti.${T.nT?`<br>🎯 ${T.nT} dersin cümle zamanı LingQ'nun kendi zamanlarıyla yenilendi.`:''}${pp.skip.length?`<br><small>${pp.skip.map(f=>esc(f.name)).join(', ')} parçaları seçildiği için atlandı (aynı içerik).</small>`:''}${T.bad.length?`<br>⚠️ Yüklenemeyen: ${T.bad.map(esc).join(', ')}`:''}${skipped?`<br><small>${skipped} dosya .json olmadığı için atlandı; onları tek tek ekle.</small>`:''}`,T.bad.length===js.length)}
 async function importFile(el){if(el.files&&el.files.length>1)return importMany([...el.files],el);const f=el.files[0],m=$('#im');if(!f)return;const prog=s=>m.textContent=s;prog('Okunuyor…');
  try{const ext=(f.name.match(/\.(\w+)$/)||[])[1]||'';if(ext.toLowerCase()==='json'){await importPack(f,prog);el.value='';return}const r=ext.toLowerCase()==='pdf'?await readPdf(f,prog):ext.toLowerCase()==='epub'?await readEpub(f,prog):ext.toLowerCase()==='docx'?await readDocx(f):await readTxt(f);
   pendingImport=r;const words=r.lessons.reduce((a,x)=>a+wc(x.t),0);
@@ -94,7 +94,7 @@ function sharedIn(){const p=new URLSearchParams(location.search);if(!p.has('text
 
 // Ders paketi (.json): LingQ'dan aktarılan kurslar; YouTube bağlantısı, zaman damgalı cümleler ve Türkçe çevirilerle
 async function importPack(f,prog){busyBox('📄 '+f.name,'Okunuyor…');let P;try{P=JSON.parse(await f.text())}catch(e){busyDone('❌ Yüklenemedi','Dosya okunamadı (JSON değil).',true);return}if(P&&P.kind==='kelime-durum'){const r=importStatus(P);prog(r);draw();busyDone('✅ Yükleme başarılı',r);return}if(!P||P.kind!=='kelime-dersleri'){busyDone('❌ Yüklenemedi','Bu dosya bir ders paketi ya da kelime listesi değil.',true);return}if(!P||P.kind!=='kelime-dersleri'||!Array.isArray(P.courses))throw new Error('Bu dosya bir ders paketi değil');
- const r=importPackData(P);prog(r.nL+' ders eklendi');if(r.first)openC(r.first);busyDone('✅ Yükleme başarılı',`${r.nL} ders eklendi${r.nU?`, ${r.nU} ders güncellendi`:''}${r.nA?` (${r.nA} sesli)`:''}. Kütüphane'de kursun açıldı.`)}
+ const r=importPackData(P);prog(r.nL+' ders eklendi');if(r.first)openC(r.first);busyDone('✅ Yükleme başarılı',`${r.nL} ders eklendi${r.nU?`, ${r.nU} ders güncellendi`:''}${r.nA?` (${r.nA} sesli)`:''}. Kütüphane'de kursun açıldı.${r.nT?`<br>🎯 ${r.nT} dersin cümle zamanı LingQ'nun kendi zamanlarıyla yenilendi.`:''}`)}
 // Cümle listesi ([metin, çeviri]) -> dersin cümle indeksine göre çeviri haritası
 function packTrs(o,sents){const ss=sentsOf(o),trs={};let pos=0;for(const[t,tr]of sents){const p=pos+Math.max(0,t.search(/\p{L}/u));pos+=t.length+1;if(!tr)continue;const k=ss.findIndex(([a,b])=>p>=a&&p<b);if(k<0)continue;trs[k]=trs[k]?trs[k]+' '+tr:tr}return trs}
 // Dersin videosunu altyazılarıyla aç (YouTube + cümle zamanları)

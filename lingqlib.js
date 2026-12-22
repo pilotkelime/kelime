@@ -46,12 +46,20 @@ function lqApply(o,L){let ch=false;
  if(L.lqid&&!o.lqid){o.lqid=L.lqid;ch=true}const lv=lqLevel(L.lvl);if(lv&&!o.lvl){o.lvl=lv;ch=true}
  const cv=httpsOnly(L.cover);if(cv&&!o.cover){o.cover=cv;ch=true}
  const hs=Array.isArray(L.sents)&&L.sents.length,hasTs=Array.isArray(L.ts)&&L.ts.some(z=>lqTsOf(z));
- const upg=hs&&hasTs&&o.cueEst&&!o.cueAl&&(o.cues||[]).length;if(hs&&(upg||!(o.cues||[]).length)&&(o.au||hasTs)){const pc=upg?o.cues:null;const r=lqCues(L.sents,L.ts,o.dur||0);if(r&&upg&&r.est)return ch;if(r){if(pc)r.cues.forEach((q,i)=>{if(!q.tr&&pc[i]&&pc[i].t===q.t&&pc[i].tr)q.tr=pc[i].tr});o.cues=r.cues;if(r.est){o.cueEst=o.cueEst||1;if(o.dur)lqEstimate(o,o.dur)}else delete o.cueEst;ch=true}}
+ const upg=hs&&hasTs&&o.cueEst&&!o.cueAl&&(o.cues||[]).length;if(hs&&(upg||!(o.cues||[]).length)&&(o.au||hasTs)){const pc=upg?o.cues:null;const r=lqCues(L.sents,L.ts,o.dur||0);if(r&&upg&&r.est)return ch;if(r){if(pc)r.cues.forEach((q,i)=>{if(!q.tr&&pc[i]&&pc[i].t===q.t&&pc[i].tr)q.tr=pc[i].tr});o.cues=r.cues;if(r.est){o.cueEst=o.cueEst||1;if(o.dur)lqEstimate(o,o.dur)}else delete o.cueEst;if(upg&&!r.est)lqApply.nT=(lqApply.nT||0)+1;ch=true}}
+ // LingQ'nun kendi cümle zamanları her durumda esas: paket gerçek zaman taşıyorsa ve dersin cümleleri paketle aynıysa zamanlar aynen yazılır,
+ // tahmin/hizalama izleri silinir. Sesi kullanıcı dosyasıyla değiştirilmiş derse (auLocal) dokunulmaz: o ses LingQ'nun sesi değildir.
+ else if(hs&&hasTs&&(o.cues||[]).length&&!o.auLocal){const r=lqCues(L.sents,L.ts,o.dur||0),c=o.cues,nt=v=>String(v||'').replace(/\s+/g,' ').trim();
+  if(r&&!r.est&&r.cues.length===c.length){const same=r.cues.every((q,i)=>nt(q.t)===nt(c[i].t));let ok=same;
+   if(!same){const m=new Map();c.forEach(q=>{const k=nt(q.t);m.set(k,(m.get(k)||0)+1)});ok=r.cues.every(q=>{const k=nt(q.t),n=m.get(k)||0;if(!n)return false;m.set(k,n-1);return true})}
+   if(ok){let df=!!(o.cueEst||o.cueAl)||!same;if(!df)df=r.cues.some((q,i)=>c[i].a!==q.a||c[i].b!==q.b);
+    if(df){if(same)r.cues.forEach((q,i)=>{c[i].a=q.a;c[i].b=q.b});else{const tr=new Map();c.forEach(q=>{if(q.tr)tr.set(nt(q.t),q.tr)});r.cues.forEach(q=>{if(!q.tr&&tr.has(nt(q.t)))q.tr=tr.get(nt(q.t))});o.cues=r.cues}
+     delete o.cueEst;delete o.cueAl;delete o.alStat;delete o.alW;lqApply.nT=(lqApply.nT||0)+1;ch=true}}}}
  return ch}
 window.lqApply=lqApply;
 
 // ---- paket içe aktarma (dosya veya LingQ'dan gelen mesaj): yeni dersleri ekler, aynı derste eksik ses/cue/seviye bilgisini tamamlar
-window.importPackData=function(P){let nL=0,nU=0,nA=0,first=null;const added=[],now=Date.now();
+window.importPackData=function(P){let nL=0,nU=0,nA=0,first=null;lqApply.nT=0;const added=[],now=Date.now();
  for(const C of P.courses||[]){if(!C||!C.n)continue;const l=C.l||'en';let c=(C.lqid&&D.courses.find(x=>x.l===l&&x.lqid==C.lqid))||D.courses.find(x=>x.l===l&&x.n===C.n);
   if(!c){c={id:uid('c'),l,n:String(C.n).slice(0,140),at:now};D.courses.push(c)}
   const cv=httpsOnly(C.cover);if(cv&&!c.cover)c.cover=cv;const lv=lqLevel(C.lvl);if(lv&&!c.lvl)c.lvl=lv;if(C.lqid&&!c.lqid)c.lqid=C.lqid;if(C.src&&!c.src)c.src=C.src;if(C.desc&&!c.desc)c.desc=String(C.desc).slice(0,500);if(C.cat&&(!c.cat||c.catAuto)){c.cat=String(C.cat).slice(0,40);delete c.catAuto}c.mt=now;first=first||c.id;
@@ -63,7 +71,7 @@ window.importPackData=function(P){let nL=0,nU=0,nA=0,first=null;const added=[],n
    if(L.done)o.done=true;if(L.pos!=null&&isFinite(+L.pos))o.so=+L.pos;
    {const tg=[...(Array.isArray(L.tags)?L.tags:[]),...(L.lvl&&!lqLevel(L.lvl)?[L.lvl]:[]),...(L.by&&!/^Pilot_Ankara$/i.test(L.by)?['👤 '+L.by]:[])].map(String).filter(Boolean);if(tg.length)o.tg=[...new Set(tg)].slice(0,8)}
    if(hs)o.trs=packTrs(o,L.sents);lqApply(o,L);if(!o.cues)o.cues=null;if(o.au)nA++;D.texts.push(o);added.push(o);nL++}}
- try{ensureCourses()}catch(e){}save();try{queueLessonCovers(added)}catch(e){}return{nL,nU,nA,first}};
+ try{ensureCourses()}catch(e){}save();try{queueLessonCovers(added)}catch(e){}return{nL,nU,nA,first,nT:lqApply.nT||0}};
 
 // ---- aynı dersin kopyalarını birleştir (aynı dil + aynı başlık + aynı metin). İlerlemesi/sesi en çok olan kalır, eksik alanlar kopyalardan tamamlanır,
 //      ders LingQ numaralı (lqid'li) kopyanın kursuna taşınır; boşalan kurs ensureCourses ile silinir. Silinen id'ler D.gone'a (eşitleme) yazılır.
