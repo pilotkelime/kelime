@@ -1041,3 +1041,12 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - İstisna: geri yükleme sonrası ilk birleştirme (`recovering`) eski kuralda: sorar, kopya saklar.
 - Mevcut 6151 çakışma kopyası SİLİNMEDİ (cihazda duruyor); bekleyen çakışma yokken "Çakışma kopyalarını indir" düğmesi gizlendi. Silmek/indirmek Pilot'la sonra konuşulacak.
 - Testler: yeni `tests/sync-device-wins.cjs`; `sync-nobase` ve `sync-word-merge` eski yolu `KEEP_LOST=true` ile sınar. Yalnız sahte Drive ile denendi.
+
+## 22.12.2026 — v785 (Claude, ana oturum): Gemini paketleri Drive'dan kendiliğinden alınır
+- Pilot'un isteği: "Drive asıl taraf; Gemini Yüklenecek klasörüne atıyor, Lexora oradan alsın, telefona indirip yükleme adımı kalksın; en emniyetlisi neyse."
+- Yeni `gemdrive.js` (imgslots.js'ten sonra): ayrı Google izni **drive.readonly** (anahtar `lexora-gemtok`, aynı Client ID). Uygulama Drive'da hiçbir şeyi değiştiremez; dosya TAŞIMAZ. Adı "Yüklenecek" ile BAŞLAYAN klasörlerdeki `.apkg` dosyalarını listeler, işlenenleri `D.gemDrive.seen[fileId]={g:md5,…}` ile hatırlar (md5 değişirse yeniden işler).
+- Yerleştirme: `lxSlotAuto(file,hint,say)` (imgslots.js) — `lxSlotImport` ile aynı kural, ekransız ve sorusuz: yalnız kendi cümlesiyle eşleşen resim yerleşir; yerleşmeyenlerin nedeni `D.gemDrive.log`'a yazılır.
+- Zaman: uygulama görünür olunca, son bakıştan 6 saat geçtiyse ve izin sessizce yenilenebiliyorsa. Elle: Kart Onarımı → Gemini kartı → "☁️ Drive'daki yeni Gemini paketlerini al" (ilk basışta Google izin ekranı). Eşitleme çalışıyorsa paket atlanır, 30 dk sonra yeniden denenir.
+- Resimler telefona yerleşince olağan otomatik yedekle Drive'daki tek yedeğe gider.
+- Doğrulanmadı: gerçek Google izin ekranı (doğrulanmamış uygulamada drive.readonly uyarı gösterebilir; kapsamın Cloud Console onay ekranına eklenmesi gerekebilir) ve gerçek paketler. Test: `tests/gem-drive-auto.cjs` (sahte Drive).
+- `Anki İNGİLİZCE / Anki ALMANCA` klasörlerine taşıma artık gereksiz (uygulama neyi aldığını biliyor).

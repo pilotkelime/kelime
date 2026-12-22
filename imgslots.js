@@ -327,6 +327,16 @@ async function lxSlotImport(file,l){
   render()
  }catch(e){out.textContent='Dosya okunamadı. '+e.message}
 }
+// v785: ekransız içe aktarma (Drive'dan otomatik alma bunu kullanır). lxSlotImport ile AYNI kural: yalnız kendi cümlesiyle birebir eşleşen resim yerleşir,
+// gerisi yerleşmez ve nedeni döner. Soru sormaz, cümle/kelime/ilerleme değiştirmez.
+async function lxSlotAuto(f,hint,say){const out={set textContent(v){try{say&&say(String(v))}catch(e){}},get textContent(){return ''}};
+ const scan=await lxSlotRead(f,hint||lang(),out),read=scan.read,l=scan.l;scan.notes.forEach(r=>{r.read=read});
+ const plan=lxSlotPlan(scan.notes,l);let same=0;
+ try{const S=D.gslSent||{};scan.notes.forEach(r=>{const m=/lxslot_(\d+)_/.exec(r.tags||'');if(r.key&&m)delete S[r.key+'@'+(+m[1]-1)]})}catch(_){}
+ for(const it of plan.rv.filter(it=>it.replace&&it.j>=0)){try{const w=D.words[it.k],s=w&&lxSlotInfo(w)[it.j];if(!s||!s.img)continue;const [a,b]=await Promise.all([read(it.img),getImg(s.img)]);if(a&&b&&await lxPhotoHash(a)===await lxPhotoHash(b)){plan.rv.splice(plan.rv.indexOf(it),1);same++}}catch(_){}}
+ let r={imgs:0,cards:0,same:0,fail:[]};if(plan.ok.length)r=await window.lxRepairGuard(()=>lxSlotCommit(plan.ok,read,out));else save();
+ return{l,notes:scan.notes.length,imgs:r.imgs||0,cards:r.cards||0,same:same+(r.same||0),fail:r.fail||[],rv:plan.rv.length,why:plan.rv.length?lxRvWhy(plan.rv):'',outside:plan.outside||0}}
+window.lxSlotAuto=lxSlotAuto;
 // Eski "Yalnızca resimleri güncelle" girişleri yeni kutu eşleştirmesini kullanır
 window.lxPhotoImportOld=window.lxPhotoImport;
 window.lxPhotoImport=lxSlotImport;
@@ -395,6 +405,7 @@ function lxImgCard(l){l=l||lang();lxGslMigrate();try{lxSlotSentClean(l)}catch(e)
   ${l==='en'||l==='de'?`<button class="lx-btn lx-btn-secondary" onclick="lxSlotExportBoth()">🇬🇧 + 🇩🇪 ikisini birlikte indir (her dilden ${f(N)})</button>`:''}
   ${red?`<button class="lx-btn lx-btn-secondary lx-rep-flag r" onclick="lxSlotExport('${l}',0,'red')">🟥 Kırmızı bayraklı kartlar (${red})</button>`:''}
   <div class="lx-rep-row"><button class="lx-btn lx-btn-primary lx-rep-up" onclick="lxSlotPick('${l}')">⬆️ Paketi yükle</button><button class="lx-btn lx-btn-secondary" onclick="pickApkgFromDrive('${l}')">Drive'dan</button></div>
+  <div class="lx-rep-row" style="display:block"><button class="lx-btn lx-btn-secondary" style="width:100%" onclick="lxGemDriveNow(this)">☁️ Drive'daki yeni Gemini paketlerini al</button><small id="lxGemDriveInfo" style="display:block;margin-top:6px;opacity:.8;overflow-wrap:anywhere">${typeof lxGemDriveInfo==='function'?esc(lxGemDriveInfo()):''}</small></div>
   ${wait?`<button type="button" class="lx-gem-reset" onclick="lxSlotForget('${l}')">↺ Baştan başla <small>(bekleyen ${f(wait)} yeniden sıraya girer)</small></button>`:''}
   ${txt.length?`<details class="dnl lx-gem-txt"><summary>✍️ Metni eksik ${f(txt.length)} kart pakete girmez <small>(Türkçe anlamı ya da cümlesi yok; önce Metin bölümünden tamamla)</small></summary><div>${txt.slice(0,80).map(esc).join(' · ')}${txt.length>80?' …':''}</div></details>`:''}
   <div id="lxPhotoStatus" role="status"></div></section>`}
