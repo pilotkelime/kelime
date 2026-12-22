@@ -14,13 +14,14 @@ const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),
  // 2) Ders Ayarları: her dilde aynı liste, boş satır yok, pencere açık kalır
  out.langs={};
  for(const l of ['en','de','ru']){setAppLang(l);go('settings');await W(300);lxOpenLessonSettings();await W(200);const d=document.getElementById('lxLessonSettings');
-  out.langs[l]={open:d.open,blank:d.querySelectorAll('.lx-lesson-blank,[aria-disabled=true]').length,groups:[...d.querySelectorAll('h4.lx-sgroup')].map(x=>x.textContent),
+  out.langs[l]={open:d.open,blank:d.querySelectorAll('.lx-lesson-blank,[aria-disabled=true]').length,groups:[...d.querySelectorAll('h4.lx-sgroup')].map(x=>x.textContent),secs:[...d.querySelectorAll('details.lx-ls-sec')].map(x=>x.dataset.k+(x.open?'+':'')),tall:d.scrollHeight,
    ids:['lxReadPrefs','lxls-rdAutoKnown','lxls-glossAi','lxls-pkTr','lxls-pkEn','lxls-pkSyn','lxls-pkAlt','lxls-pkImg','lxls-vCardResume','lxls-follow','lxls-sentHl','lxls-autoFollow','lxls-vtr','lxls-vtrLang','lxls-rspd','lxCourseVoice','lxls-autoSay','lxls-rdAutoNext','lxls-vAutoSent','lxls-vloop','lxls-rtheme','lxls-accent','lxls-goalNote','lxls-coinPopOn','ytCapSettingsKey','sndt'].filter(id=>!d.querySelector('#'+id)),
    segs:['rdMode0','vlMode','pageFlow','gloss','vcc'].filter(k=>!d.querySelector('.lx-setblock[data-key="'+k+'"] .lx-segrow button[aria-pressed=true]')),
    plain:[...d.querySelectorAll('input[type=checkbox]')].filter(x=>x.getAttribute('role')!=='switch').length,
    wide:d.scrollWidth-d.clientWidth};d.close()}
  setAppLang('en');go('settings');await W(300);lxOpenLessonSettings();await W(200);const d=document.getElementById('lxLessonSettings');
  const seg=(k,v)=>d.querySelector('.lx-setblock[data-key="'+k+'"] button[data-v="'+v+'"]'),tg=id=>d.querySelector('#lxls-'+id),pick=(id,v)=>{const s=d.querySelector('#lxls-'+id);s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}))};
+ {const op=()=>[...d.querySelectorAll('details.lx-ls-sec[open]')].map(x=>x.dataset.k);d.querySelector('.lx-ls-sec[data-k=look]>summary').click();await W(120);const a=op();d.querySelector('.lx-ls-sec[data-k=tts]>summary').click();await W(120);const b2=op();const bl=tg('rdAutoKnown').getBoundingClientRect();d.scrollTop=0;await W(50);const bl2=tg('rdAutoKnown').getBoundingClientRect();out.acc=[a,b2,bl2.width>0&&bl2.top<300,!tg('rdAutoKnown').closest('details')];d.querySelectorAll('details.lx-ls-sec').forEach(x=>x.open=true);await W(150)}
  d.scrollTop=300;const y0=d.scrollTop;
  seg('rdMode0','sent').click();seg('vlMode','page').click();seg('pageFlow','lines').click();seg('gloss','all').click();seg('vcc','both').click();
  for(const id of ['pkEn','sentHl','vtr','autoSay','vloop','goalNote','coinPopOn','vCardResume','rdAutoKnown','autoFollow','glossAi','rdAutoNext','vAutoSent'])tg(id).click();
@@ -53,7 +54,9 @@ assert.deepStrictEqual(r.sw,[['de',true,'DE',true],['ru',true,'RU',true],['en',t
 assert.deepStrictEqual(r.lock,['pan-x pan-y','pan-y','none',true],'ana sayfa: yakınlaşma ve yana kayma kapalı '+r.lock);
 const g0=JSON.stringify(r.langs.en.groups);
 for(const [l,o] of Object.entries(r.langs)){assert(o.open,l+': pencere açık');assert.strictEqual(o.blank,0,l+': boş satır yok');assert.deepStrictEqual(o.ids,[],l+': eksik ayar '+o.ids);assert.deepStrictEqual(o.segs,[],l+': seçili değeri olmayan sıra '+o.segs);assert.strictEqual(o.plain,0,l+': düz onay kutusu yok');assert(o.wide<=1,l+': yatay taşma yok');assert.strictEqual(JSON.stringify(o.groups),g0,l+': başlıklar aynı')}
-assert.deepStrictEqual(r.langs.en.groups,['Okuma','Kelime altı anlam','Kelime pencereleri','Sesle kelime takibi','Çeviri','Seslendirme','Video','Hedef ve seri bildirimleri','Sorun giderme']);
+assert.deepStrictEqual(r.langs.en.groups,['Yeni (mavi) kelimeler','Okuma','Ses ve video','Diğer']);
+for(const [l,o] of Object.entries(r.langs)){assert.deepStrictEqual(o.secs,['mode','look','gloss','popup','follow','tr','tts','video','goal','snd'],l+': v770 bölümler kapalı gelir '+o.secs);assert(o.tall<1500,l+': kapalı menü kısa ('+o.tall+')')}
+assert.deepStrictEqual(r.acc,[['look'],['tts'],true,true],'v770: başlığa dokununca açılır, aynı anda tek bölüm açık, mavi kelime anahtarı en üstte görünür '+JSON.stringify(r.acc));
 assert.deepStrictEqual(r.set,{rdMode0:'sent',vlMode:'page',pageFlow:'lines',gloss:'all',vcc:'both',pkEn:false,sentHl:true,vtr:true,autoSay:true,vloop:true,goalNote:false,coinPopOn:false,vCardResume:true,rdAutoKnown:false,autoFollow:false,glossAi:false,rdAutoNext:false,vAutoSent:false,wordFollow:false,sep:true,theme:'night',accent:'coral',vtrLang:'de',rspd:0.8},'her denetim kendi ayarını yazar');
 assert.deepStrictEqual(r.stay,[true,true,'true','false'],'ayar değişince pencere kapanmaz, yerinden oynamaz');assert.deepStrictEqual(r.back,[true,'flow',false,true]);
 assert.deepStrictEqual(r.pv,['night','coral','rgb(18, 26, 38)','rgb(255, 147, 134)',true,false,6,6,0],'tema ve vurgu: renk kutuları + canlı örnek (açılır liste yok) '+JSON.stringify(r.pv));

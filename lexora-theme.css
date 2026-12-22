@@ -4581,3 +4581,16 @@ html,body{overscroll-behavior-x:none}
 /* Tekrar (Anki), deste, çalışma ve düzenleme ekranlarında ders ekranlarındaki gibi gizli; diğer ekranlarda görünür ama dokunuşu alttaki düğmelere bırakır. Durdurmak için: Veri Merkezi. */
 body.reviewing #syncbar,body.adfull #syncbar,body.study-focus #syncbar,body.editing #syncbar{display:none!important}
 #syncbar,#syncbar #syncbar-t{pointer-events:none!important}
+/* ===== v770: Ders Ayarları kapalı menü — başlığa dokununca altı açılır ===== */
+#lxLessonSettings .lx-ls-menu>*{border-bottom:1px solid var(--line)}#lxLessonSettings .lx-ls-menu>:last-child{border-bottom:0}
+#lxLessonSettings .lx-ls-sec>summary.lx-setrow{display:flex;align-items:center;list-style:none;cursor:pointer;border-bottom:0}
+#lxLessonSettings .lx-ls-sec>summary::-webkit-details-marker{display:none}
+#lxLessonSettings .lx-ls-sec>summary .lx-crow-go{transition:transform .15s}
+#lxLessonSettings .lx-ls-sec[open]>summary .lx-crow-go{transform:rotate(90deg)}
+#lxLessonSettings .lx-ls-sec[open]>summary{background:color-mix(in srgb,var(--ac) 7%,var(--card))}
+#lxLessonSettings .lx-ls-body{border-top:1px solid var(--line);background:color-mix(in srgb,var(--bg) 45%,var(--card))}
+#lxLessonSettings .lx-ls-body>:last-child{border-bottom:0}
+#lxLessonSettings .lx-ls-body .lx-pref-body{padding:0;display:grid;gap:10px}
+#lxLessonSettings .lx-ls-body .lx-pref-body label{display:grid;gap:6px;min-width:0}
+#lxLessonSettings .lx-ls-menu .lx-setting-fold{margin-top:0}
+#lxLessonSettings .lx-ls-menu .lx-setrow,#lxLessonSettings .lx-ls-body .lx-setrow{border-radius:0}

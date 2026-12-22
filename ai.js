@@ -295,42 +295,61 @@ function lxLessonSetBody(){
  const follow=p.wordFollow===false||p.wordStyle==='off'?'off':(p.wordStyle||'underline'),rtheme=p.sepTheme?p.theme:'app',acc=p.accent||'teal';
  const pv=({de:['Die <u>beruhigende</u> Kraft der <mark>Bücher<i>kitaplar</i></mark>','Kitapların yatıştırıcı gücü'],ru:['<u>Успокаивающая</u> сила <mark>книг<i>kitaplar</i></mark>','Kitapların yatıştırıcı gücü']})[l]||['The <u>soothing</u> power of <mark>books<i>kitaplar</i></mark>','Kitapların yatıştırıcı gücü'];
  const voices=typeof rdVoiceOptions==='function'?rdVoiceOptions(l):'',vtl=D.vtrLang||'tr',capKey=typeof youtubeCaptionKey==='function'&&youtubeCaptionKey();
- return card('Okuma',[
-  `<button type="button" class="lx-crow lx-setrow" id="lxReadPrefs" onclick="lxTypeOpen('main')"><span class="lx-crow-ico">${lxIcon('text')}</span><span class="lx-crow-tx"><b>Yazı ve metin görünümü</b><small>Yazı tipi, boyut, satır aralığı, kalınlık ve renk; ders metni, çeviri, kelime altı anlam, liste ve altyazı ayrı ayrı</small></span>${lxIcon('chevron','lx-crow-go')}</button>`,
+ // v770: menü kapalı gelir — her başlık bir satır, dokununca altı açılır (aynı anda tek bölüm açık). Mavi kelime ayarı kendi başlığında, en üstte.
+ const sec=(k,icon,title,desc,rows)=>`<details class="lx-setting-fold lx-ls-sec" data-k="${k}" ontoggle="lxLSecToggle(this)"><summary class="lx-crow lx-setrow"><span class="lx-crow-ico">${lxIcon(icon)}</span><span class="lx-crow-tx"><b>${title}</b><small>${desc}</small></span>${lxIcon('chevron','lx-crow-go')}</summary><div class="lx-ls-body">${rows.join('')}</div></details>`;
+ return `<h4 class="lx-sgroup">Yeni (mavi) kelimeler</h4><div class="lx-setcard">`+[
+  dsw('Sayfa geçişinde mavi kelimeleri bilinen yap','rdAutoKnown',D.rdAutoKnown!==false,'Kapalıyken yeni kelimeler mavi kalır.')
+ ].join('')+`</div><h4 class="lx-sgroup">Okuma</h4><div class="lx-setcard lx-ls-menu">`+[
+  `<button type="button" class="lx-crow lx-setrow" id="lxReadPrefs" onclick="lxTypeOpen('main')"><span class="lx-crow-ico">${lxIcon('text')}</span><span class="lx-crow-tx"><b>Yazı ve metin görünümü</b><small>Yazı tipi, boyut, satır aralığı, kalınlık ve renk</small></span>${lxIcon('chevron','lx-crow-go')}</button>`,
+  sec('mode','bookopen','Okuma modu ve sayfa düzeni','Derslerin açılış modu, sayfa modunda satır düzeni',[
   seg('Metin dersi açılış modu','Sesi olmayan dersler bu modda açılır; ders içinden yine değiştirebilirsin.','d','rdMode0',D.rdMode0||'read',[['read','Sayfa'],['scroll','Kaydır'],['sent','Cümle']]),
   seg('Sesli ve videolu ders modu','','d','vlMode',D.vlMode||'scroll',[['scroll','Kaydır'],['page','Sayfa'],['sent','Cümle']]),
-  seg('Sayfa modu düzeni','Otomatik: karşılıklı konuşmada her cümle yeni satırdan başlar, düz yazıda paragraf akar.','rp','pageFlow',p.pageFlow||'auto',[['auto','Otomatik'],['flow','Düz yazı'],['lines','Satır satır']]),
-  // v768: tema ve vurgu rengi açılır liste değil; renkleri gösteren kutular + canlı örnek yazı (ders içi Görünüm sekmesindeki gibi)
-  `<div class="lx-setblock" id="lxls-look"><b>Okuyucu teması ve vurgu rengi</b><small>Ders ekranının rengi. Seçtiğin an aşağıdaki örnekte görürsün.</small><div class="lx-ls-pv" id="lxls-pv" data-t="${rtheme}" data-a="${acc}" aria-label="Örnek görünüm"><small>ÖRNEK</small><p>${pv[0]}</p><em>${pv[1]}</em></div><div class="reader-swatches" id="lxls-rtheme" role="group" aria-label="Okuyucu teması">${[['app','Uygulama'],['paper','Beyaz'],['cream','Krem'],['mint','Nane'],['night','Gece'],['ocean','Okyanus']].map(([k,n])=>`<button type="button" data-v="${k}" aria-label="${n} teması" aria-pressed="${rtheme===k}" class="rt-${k}${rtheme===k?' on':''}" onclick="lxLSwatch(this,'rtheme')"><i></i><span>${n}</span></button>`).join('')}</div><div class="reader-accents" id="lxls-accent" role="group" aria-label="Vurgu rengi">${[['teal','Turkuaz'],['gold','Kehribar'],['blue','Mavi'],['violet','Eflatun'],['coral','Mercan'],['green','Yeşil']].map(([k,n])=>`<button type="button" data-v="${k}" aria-label="${n} vurgu rengi" aria-pressed="${acc===k}" class="ra-${k}${acc===k?' on':''}" onclick="lxLSwatch(this,'accent')"><i></i><span>${n}</span></button>`).join('')}</div></div>`,
-  dsw('Sayfa geçişinde mavi kelimeleri bilinen yap','rdAutoKnown',D.rdAutoKnown!==false,'Kapalıyken yeni kelimeler mavi kalır.')
- ])+card('Kelime altı anlam',[
+  seg('Sayfa modu düzeni','Otomatik: karşılıklı konuşmada her cümle yeni satırdan başlar, düz yazıda paragraf akar.','rp','pageFlow',p.pageFlow||'auto',[['auto','Otomatik'],['flow','Düz yazı'],['lines','Satır satır']])
+  ]),
+  sec('look','palette','Okuyucu teması ve vurgu rengi','Ders ekranının renkleri, canlı örnekle',[
+  `<div class="lx-setblock" id="lxls-look"><b>Okuyucu teması ve vurgu rengi</b><small>Ders ekranının rengi. Seçtiğin an aşağıdaki örnekte görürsün.</small><div class="lx-ls-pv" id="lxls-pv" data-t="${rtheme}" data-a="${acc}" aria-label="Örnek görünüm"><small>ÖRNEK</small><p>${pv[0]}</p><em>${pv[1]}</em></div><div class="reader-swatches" id="lxls-rtheme" role="group" aria-label="Okuyucu teması">${[['app','Uygulama'],['paper','Beyaz'],['cream','Krem'],['mint','Nane'],['night','Gece'],['ocean','Okyanus']].map(([k,n])=>`<button type="button" data-v="${k}" aria-label="${n} teması" aria-pressed="${rtheme===k}" class="rt-${k}${rtheme===k?' on':''}" onclick="lxLSwatch(this,'rtheme')"><i></i><span>${n}</span></button>`).join('')}</div><div class="reader-accents" id="lxls-accent" role="group" aria-label="Vurgu rengi">${[['teal','Turkuaz'],['gold','Kehribar'],['blue','Mavi'],['violet','Eflatun'],['coral','Mercan'],['green','Yeşil']].map(([k,n])=>`<button type="button" data-v="${k}" aria-label="${n} vurgu rengi" aria-pressed="${acc===k}" class="ra-${k}${acc===k?' on':''}" onclick="lxLSwatch(this,'accent')"><i></i><span>${n}</span></button>`).join('')}</div></div>`
+  ]),
+  sec('gloss','tag','Kelime altı anlam','Hangi kelimelerin altında anlam görünsün',[
   seg('Hangi kelimelerin altında','Anlam, kelimenin hemen altında küçük yazıyla görünür.','rp','gloss',p.gloss||'off',[['off','Kapalı'],['learn','Sarı'],['blue','Mavi'],['all','Mavi + sarı']]),
   rsw('Anlamı cümleye göre netleştir','glossAi',p.glossAi!==false,typeof aiReady==='function'&&aiReady()?'Çeviriden bulunamayan anlamlar yapay zekâya toplu sorulur ve cihazda saklanır.':'Yapay zekâ anahtarı yokken anlam yalnız cümle çevirisinden eşleştirilir.')
- ])+card('Kelime pencereleri',[
+  ]),
+  sec('popup','dictionary','Kelime pencereleri','Kelimeye dokununca açılan pencerede neler görünsün',[
   `<div class="lx-setnote">Kelimeye dokununca açılan hızlı anlam penceresinde neler görünsün?</div>`,
   rsw('Türkçe anlam','pkTr',p.pkTr!==false),rsw('İngilizce açıklama','pkEn',p.pkEn!==false),rsw((l==='en'?'Dersin dilinde':ln)+' eş anlamlılar','pkSyn',p.pkSyn!==false),rsw('Diğer anlamlar','pkAlt',p.pkAlt!==false),rsw('Kart resmi','pkImg',p.pkImg!==false),
   dsw('Kartı kapatınca oynatmaya devam et','vCardResume',!!D.vCardResume,'Kapalıyken kelimeye bakınca ses ya da video durur.')
- ])+card('Sesle kelime takibi',[
+  ]),
+  sec('follow','headphones','Sesle kelime takibi','Okunan kelime ve cümlenin işaretlenmesi',[
   sel('Okunan kelimeyi işaretle','',"lxLSet('follow','',this.value)",follow,[['flow','Akan çizgi'],['sentence','Cümle çizgisi'],['underline','Kelime atlama'],['marker','Kelime zemini'],['off','Kapalı']],'lxls-follow'),
   rsw('Okunan cümlenin hepsini renkli göster','sentHl',!!p.sentHl),
   rsw('Sayfa sesle birlikte kendiliğinden kaysın','autoFollow',p.autoFollow!==false,'Sesli ve videolu dersler')
- ])+card('Çeviri',[
+  ]),
+  sec('tr','translate','Çeviri','Cümle çevirileri ve çeviri dili',[
   dsw('Cümle çevirilerini göster','vtr',!!D.vtr,'Kayıtlı çeviriler cümlenin altında görünür.'),
   sel('Çeviri dili','Dersin diliyle aynıysa başka bir dile çevrilir.',"lxLSet('d','vtrLang',this.value)",vtl,Object.entries(typeof LESSON_LANGS!=='undefined'?LESSON_LANGS:{tr:'Türkçe'}),'lxls-vtrLang')
- ])+card('Seslendirme',[
+  ])
+ ].join('')+`</div><h4 class="lx-sgroup">Ses ve video</h4><div class="lx-setcard lx-ls-menu">`+[
+  sec('tts','speaker','Seslendirme','Okuma hızı, ses ve otomatik geçişler',[
   sel('Metin okuma hızı','',"lxLSet('d','rspd',+this.value)",D.rspd||1,[0.5,0.6,0.7,0.75,0.8,0.9,1,1.1,1.25,1.5].map(n=>[n,n+'×']),'lxls-rspd'),
   `<div class="lx-setblock"><label for="lxCourseVoice"><b>Ses · ${ln}</b></label><div class="lx-voice-line"><select id="lxCourseVoice" onchange="rdVoiceSet(window.lang(),this.value,false)">${voices}</select><button type="button" onclick="rdVoicePreview(window.lang())" aria-label="Seçili sesi dinle">${lxIcon('speaker','solo')}<span>Dinle</span></button></div></div>`,
   dsw('Cümleyi açınca otomatik oku','autoSay',!!D.autoSay,'Metin dersleri, cümle modu'),
   dsw('Sayfa ya da cümle bitince otomatik devam et','rdAutoNext',D.rdAutoNext!==false,'Metin dersleri'),
   dsw('Sıradaki cümleye otomatik geç','vAutoSent',D.vAutoSent!==false,'Sesli ve videolu dersler, cümle modu'),
   dsw('Cümleyi tekrarla','vloop',!!D.vloop,'Sesli ve videolu dersler, cümle modu')
- ])+card('Video',[
-  seg('Video altyazısı','Videonun üstünde görünen altyazı.','d','vcc',D.vcc||'en',[['off','Kapalı'],['en','EN'],['tr','TR'],['both','EN+TR']])
- ])+fold('lxCapFold','video','YouTube’un kendi altyazısı',capKey?'Altyazı servisi anahtarı kayıtlı':'Altyazı servisi anahtarı gerekir',`<small class="sub">YouTube dersi eklerken videonun gerçek altyazısını almak için altyazı servisi (Supadata) anahtarını bir kez kaydet. Anahtar yalnız bu cihazda saklanır; servisin ücretsiz kotası olabilir. Alınamazsa ve Gemini ayarlıysa döküm denenir.</small><label>Altyazı servisi API anahtarı<input id="ytCapSettingsKey" type="text" class="secretin" name="x-ytCapSettingsKey" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="Supadata API anahtarı"></label><button type="button" onclick="saveYoutubeCaptionKey('ytCapSettingsKey')">Kaydet · boşsa sil</button><div id="ytCapSettingsStatus"></div><small class="sub">Anahtar: dash.supadata.ai → API key. ${capKey?'✅ Bu cihazda kayıtlı.':'Henüz kayıtlı değil.'}</small>`)
- +card('Hedef ve seri bildirimleri',[
+  ]),
+  sec('video','video','Video ve altyazı','Video altyazısı, YouTube’un kendi altyazısı',[
+  seg('Video altyazısı','Videonun üstünde görünen altyazı.','d','vcc',D.vcc||'en',[['off','Kapalı'],['en','EN'],['tr','TR'],['both','EN+TR']]),
+   `<div class="lx-setblock" id="lxCapFold"><b>YouTube’un kendi altyazısı</b><div class="lx-pref-body">`+`<small class="sub">YouTube dersi eklerken videonun gerçek altyazısını almak için altyazı servisi (Supadata) anahtarını bir kez kaydet. Anahtar yalnız bu cihazda saklanır; servisin ücretsiz kotası olabilir. Alınamazsa ve Gemini ayarlıysa döküm denenir.</small><label>Altyazı servisi API anahtarı<input id="ytCapSettingsKey" type="text" class="secretin" name="x-ytCapSettingsKey" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="Supadata API anahtarı"></label><button type="button" onclick="saveYoutubeCaptionKey('ytCapSettingsKey')">Kaydet · boşsa sil</button><div id="ytCapSettingsStatus"></div><small class="sub">Anahtar: dash.supadata.ai → API key. ${capKey?'✅ Bu cihazda kayıtlı.':'Henüz kayıtlı değil.'}</small>`+`</div></div>`
+  ])
+ ].join('')+`</div><h4 class="lx-sgroup">Diğer</h4><div class="lx-setcard lx-ls-menu">`+[
+  sec('goal','target','Hedef ve seri bildirimleri','Hedef, seri, rütbe bildirimi ve coin balonu',[
   dsw('Hedef, seri ve rütbe bildirimi','goalNote',D.goalNote!==false,'Günlük coin hedefi dolunca seri gününü, rütbe atlayınca yeni rütbeni kısa bir bildirimle gösterir.'),
   dsw('Coin kazanınca “+coin” balonu','coinPopOn',D.coinPopOn!==false,'Kelime öğrendikçe ve tekrar yaptıkça ekranda beliren küçük balon.')
- ])+`<h4 class="lx-sgroup">Sorun giderme</h4>`+fold('lxSndFold','speaker','Ses testi','Otomatik okuma ses vermiyorsa nedenini bulmaya yarar',`<small class="sub">Telefonun kelimeyi ve cümleyi kendiliğinden seslendirip seslendiremediğini beş ayrı yöntemle dener. Her düğmeye bas; hangisinde ses duyduğun, sorunun telefonda mı uygulamada mı olduğunu gösterir. Ayar değiştirmez.</small><div id="sndt"></div>`)}
+  ]),
+  sec('snd','tools','Ses testi','Otomatik okuma ses vermiyorsa nedenini bulmaya yarar',[
+   `<div class="lx-setblock"><div class="lx-pref-body">`+`<small class="sub">Telefonun kelimeyi ve cümleyi kendiliğinden seslendirip seslendiremediğini beş ayrı yöntemle dener. Her düğmeye bas; hangisinde ses duyduğun, sorunun telefonda mı uygulamada mı olduğunu gösterir. Ayar değiştirmez.</small><div id="sndt"></div>`+`</div></div>`
+  ])
+ ].join('')+`</div>`}
+function lxLSecToggle(d){if(!d.open)return;const dlg=d.closest('dialog');dlg.querySelectorAll('details.lx-ls-sec[open]').forEach(o=>{if(o!==d)o.open=false});setTimeout(()=>{try{const r=d.getBoundingClientRect(),h=dlg.querySelector('header').getBoundingClientRect().bottom;if(r.top<h||r.top>innerHeight*.6)dlg.scrollTo({top:dlg.scrollTop+r.top-h-8,behavior:'smooth'})}catch(_){}},40)}
 function lxOpenLessonSettings(){const dlg=document.getElementById('lxLessonSettings');if(!dlg||dlg.open)return;const body=dlg.querySelector('#lxLessonBody');if(body)body.innerHTML=lxLessonSetBody();dlg.showModal();dlg.scrollTop=0;sndDiag()}
 // tek ayar yazıcısı: 'rp' = okuma tercihi (D.readerPrefs), 'd' = D alanı; pencere kapanmaz, konum değişmez
 function lxLSet(kind,key,v){try{
