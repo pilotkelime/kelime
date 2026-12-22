@@ -333,9 +333,19 @@ function lxRowLvSet(k,n){const w=D.words[k];if(!w)return;if(n===0){w.s=3;return}
  if(w.sn&&w.of&&D.words[w.of]&&typeof lxSenseLevelSet==='function'&&lxSenseLevelSet(w.of,w.sn-1,n)!==false)return;
  const t=lvW(w);if(t&&t.sl){Object.keys(t.sl).forEach(j=>{t.sl[j]=n;const c=D.words[(t.l+':'+String(t.w).toLowerCase())+'#'+(+j+1)];if(c&&c.of){const of=c.of;delete c.of;try{setLevel(c,n)}finally{c.of=of}c.susp=n>=5}})}
  setLevel(w,n);if(w.of&&D.words[w.of])setLevel(D.words[w.of],n);if(t&&t!==w)setLevel(t,n)}
+// v764: Sözlükte kelimeyi tamamen sil (seviye penceresindeki "Kelimeyi sil"). Ana kayıt + anlam kartları (kelime#n) birlikte gider; resim dosyaları ve D.revlog'a dokunulmaz.
+// Onay sorar; 'Geri al' çubuğu aynı kayıtları geri koyar. Metinde geçiyorsa kelime yeniden mavi (yeni) görünür.
+function lxWordDelete(k){const w0=D.words[k];if(!w0)return;const base=(w0.of&&w0.sn&&D.words[w0.of])?w0.of:k.split('#')[0],w=D.words[base]||w0,keys=[base];
+ for(let i=1;i<=8;i++)if(D.words[base+'#'+i])keys.push(base+'#'+i);if(!keys.includes(k))keys.push(k);
+ const has=[w.note?'Anki kartı':'',(w.img||(w.imgs&&w.imgs.length))?'resmi':'',(w.sc&&(w.sc.reps>0))?'tekrar ilerlemesi':''].filter(Boolean);
+ if(!confirm('“'+(w.w||base)+'” sözlükten silinsin mi?'+(has.length?'\n\nBu kelimenin '+has.join(', ')+' var; onlar da gider.':'')+'\n\nMetinde geçiyorsa yeniden mavi (yeni kelime) görünür.'))return;
+ const snap={};for(const x of keys){if(D.words[x])snap[x]=JSON.parse(JSON.stringify(D.words[x]));delete D.words[x]}
+ try{DV++}catch(_){}save();const re=()=>{try{if(typeof dictList==='function'&&document.getElementById('dlist'))dictList(true);if(typeof dictNet==='function')dictNet()}catch(_){}};re();
+ try{undoBar('🗑 '+(w.w||base)+' silindi',snap);const b=document.getElementById('undob');if(b)b.querySelector('button').addEventListener('click',()=>setTimeout(()=>{try{DV++}catch(_){}re()},60))}catch(_){toast('Silindi')}}
 function lxLevelPick(k,row){const w=D.words[k];if(!w)return;const old=document.getElementById('lxLvPick');if(old)old.remove();const d=document.createElement('div');d.id='lxLvPick';d.className='lx-lvpick';
- d.innerHTML=`<div class="lx-cbg"></div><div class="lx-lvbox" role="dialog" aria-label="Bilme düzeyi"><b>${esc(w.w)}</b><small>Bilme düzeyi</small><div class="lx-lvbtns">${lxLevelHtml(Object.assign({},w,lxRowLv(w)))}</div><div class="lx-lvlab"><span>Yeni</span><span>Biliniyor</span><span>Yok say</span></div></div>`;
+ d.innerHTML=`<div class="lx-cbg"></div><div class="lx-lvbox" role="dialog" aria-label="Bilme düzeyi"><b>${esc(w.w)}</b><small>Bilme düzeyi</small><div class="lx-lvbtns">${lxLevelHtml(Object.assign({},w,lxRowLv(w)))}</div><div class="lx-lvlab"><span>Yeni</span><span>Biliniyor</span><span>Yok say</span></div><button type="button" class="lx-lvdel" id="lxLvDel">${lxIcon('trash','')||'🗑'} Kelimeyi sil</button></div>`;
  document.body.appendChild(d);const close=()=>d.remove();d.querySelector('.lx-cbg').onclick=close;
+ d.querySelector('#lxLvDel').onclick=()=>{close();lxWordDelete(k)};
  d.querySelectorAll('.lxl').forEach(b=>b.onclick=()=>{const n=+b.dataset.l;lxRowLvSet(k,n);try{DV++}catch(_){}save();/* aynı kelimenin bütün satırları (ana + anlamlar) birlikte güncellenir */const base=(w.of||k).split('#')[0];document.querySelectorAll('#dlist .drow').forEach(rw=>{const rk=rw.dataset.k;if(rk!==k&&rk!==base&&!rk.startsWith(base+'#')&&(D.words[rk]||{}).of!==base)return;const v=lxRowLv(D.words[rk]),c=rw.querySelector('.lvc');if(c){c.className='lvc '+(v.s==2||v.s==3?'':'l'+(v.lv||1));c.innerHTML=v.s==2?lxIcon('check','solo'):v.s==3?lxIcon('ban','solo'):(v.lv||1)}});toast(n===0?'Yok sayıldı':n===5?'Bilinen olarak işaretlendi':'Seviye '+n);close()})}
 
 // v378: Sözlük ekranında çevrimiçi arama paneli — Google Çeviri (türe göre alternatifler), ters arama (TR→EN/DE), Wiktionary, kendi kartın; sonuçlar önbelleklenir

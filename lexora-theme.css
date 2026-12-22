@@ -4507,3 +4507,5 @@ body.rdpagemode.vlmode #v>.vlhead{margin-top:4px}
 .lx-gap-info small{color:var(--muted);font-size:13px}
 .lx-gap-info.warn{background:rgba(242,194,0,.16)}
 .lx-gap-info.ok{background:rgba(46,160,67,.14)}
+/* v764: seviye penceresinde "Kelimeyi sil" (ortalı, küçük, kırmızı yazı) */
+.lx-lvdel{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px auto 0;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:transparent;color:#c0392b;font:inherit;font-size:.92rem;font-weight:600}
