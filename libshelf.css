@@ -26,7 +26,7 @@
 #v .lib-bar2 .lib-sortbtn i{font-style:normal;font-size:.7rem;opacity:.8}
 
 .lib-crow .li>b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#v .lib-crow .lib-meta{display:flex!important;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden}
+#v .lib-crow:not(.lx-lc) .lib-meta{display:flex!important;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden}
 .lib-meta>span{flex:0 0 auto}
 .lib-meta .lq-lvb{min-width:0;padding:1px 6px;font-size:11px}
 .lib-meta .lib-cat{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;opacity:.8}
@@ -59,3 +59,14 @@
 #sh2 .msh.lfs .lfs-go{width:100%;min-height:50px;margin:0;border-radius:25px;border:0;background:var(--ac);color:var(--bg);font:inherit;font-size:1rem;font-weight:800;box-shadow:none}
 #sh2 .msh.lsort>small.lsort-info{display:flex;align-items:center;min-height:32px}
 #sh2 .msh.lsort .lsort-info .lx-info{flex:0 0 24px;width:24px;height:24px;min-width:24px;min-height:24px;margin:0 0 0 8px;padding:0;border-radius:50%}
+/* v801: kurs bilgisi (kurs ekranı ve kurs menüsü) — renkler ders sayaçlarıyla aynı */
+.lx-ci{padding:14px 16px;margin:0 0 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);text-align:left}
+.lx-ci-b{display:grid;grid-template-columns:1fr auto 44px;align-items:baseline;column-gap:10px;row-gap:6px;margin:0 0 12px}
+.lx-ci-b>span{font-size:15px;opacity:.8}.lx-ci-b>b{font-size:16px}.lx-ci-b>small{font-size:14px;text-align:right;opacity:.72}
+.lx-ci-b>i{grid-column:1/-1;display:block;height:10px;border-radius:999px;background:color-mix(in srgb,currentColor 12%,transparent);overflow:hidden}
+.lx-ci-b u{display:block;height:100%;border-radius:999px;text-decoration:none}
+.lx-ci-b.ci-n u{background:#2f6fe0}.lx-ci-b.ci-l u{background:#f2b705}.lx-ci-b.ci-k u{background:#fff;box-shadow:inset 0 0 0 1.5px #9aa7b5}
+.lx-ci-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+.lx-ci-g>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}.lx-ci-g b{font-size:18px}.lx-ci-g small{font-size:13.5px;opacity:.72}
+.lgrid .lrow2.lx-lc .lx-lc-h{min-height:28px}
+.lgrid .lrow2.lx-lc .lx-lc-h .lbt{margin-bottom:-14px!important}
