@@ -44,9 +44,9 @@ const lxZip=(()=>{
    if(label)b.querySelector('span').textContent=label;
   };
   const active=job?.state==='active';
-  btn('drive',active?'Yükleniyor…':job?'Drive’a devam et':'Drive’a yedekle',finished,busy||active);
+  btn('drive',active?'Yükleniyor…':job?'Drive’a devam et':'ZIP arşivi',finished,busy||active);
   const hint=el('drive')?.querySelector('small');
-  if(hint)hint.textContent=job&&!finished?(job.total?job.next+'/'+job.total+' ZIP doğrulandı':active?'Hazırlanıyor…':'Hazırlık durdu'):'Resimli ZIP oluştur';
+  if(hint)hint.textContent=job&&!finished?(job.total?job.next+'/'+job.total+' ZIP doğrulandı':active?'Hazırlanıyor…':'Hazırlık durdu'):'Ayrı klasöre tam kopya';
   btn('pause',stop?'Durduruluyor…':'Duraklat',!active,stop);
   btn('share',ready?'Şimdi paylaş':'Paylaş',finished);
   btn('download',ready?'Parçayı indir':'İndir',finished);
@@ -107,7 +107,7 @@ const lxZip=(()=>{
     await navigator.share(payload);
     say('Parça '+(index+1)+'/'+plan.total+' paylaşım uygulamasına iletildi. Kaydı hedefte kontrol et.'+
      (plan.total>1?' Diğer parçaları da tek tek seçip paylaş.':''));
-   }catch(e){say(e.name==='AbortError'?'Paylaşım iptal edildi. Dosya hazır.':'Bu ZIP paylaşılamadı. Parçayı indir veya Drive’a yedekle.')}
+   }catch(e){say(e.name==='AbortError'?'Paylaşım iptal edildi. Dosya hazır.':'Bu ZIP paylaşılamadı. Parçayı indir veya ZIP arşivini kullan.')}
   });
  }
  function download(file){

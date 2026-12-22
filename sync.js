@@ -194,6 +194,8 @@ async function runUnlocked(say,interactive,policy){
  if(busy)return;if(!window.booted)throw new Error('Uygulama henüz yüklenmedi.');busy=true;stopReq=false;inter=!!interactive;const t0=Date.now();let base=null;const say0=say;say=t=>{try{say0(t)}catch(e){}if(inter||Date.now()-t0>2500)setMsg(t)};
  const pass=activePass={device:interactive&&policy===DEVICE_BATCH,open:true,count:0};
  const ckpt=async()=>{await dataPut(D);await kvPut('sync',base)};
+ // v755: a resumed or automatic run keeps the screen on too, so a long first upload is not cut by the phone sleeping.
+ let awake=null;try{if(document.visibilityState==='visible')awake=await navigator.wakeLock?.request('screen')}catch(e){}
  try{
   await refreshConflictPanel();say('Drive\'a bağlanılıyor…');markPending();const files=await list(),F={};markPending();files.forEach(f=>F[f.name]=f);
   base=(await kvGet('sync'))||{};base.wh=base.wh||{};base.wf=base.wf||{};base.wconf=base.wconf||{};base.sh=base.sh||{};base.rh=base.rh||{};base.im=base.im||{};
@@ -359,7 +361,7 @@ async function runUnlocked(say,interactive,policy){
   if(e.name==='TimeoutError')e=new Error('Ağ hatası. Drive yanıt vermedi.');
   if(transient(e.message)&&!stopReq)retryLater();else clearPending();
   throw e
- }finally{activePass=null;busy=false;inter=false;if(!resumeWanted||stopReq)setMsg('');await refreshConflictPanel()}}
+ }finally{try{awake&&awake.release()}catch(e){}activePass=null;busy=false;inter=false;if(!resumeWanted||stopReq)setMsg('');await refreshConflictPanel()}}
 
 // ---------- arayüz ----------
 const fmt=t=>new Date(+t).toLocaleString('tr',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -418,7 +420,7 @@ window.syncConflictDownload=async function(){
 };
 window.syncPending=pending;
 window.syncStatusLine=function(){
- if(restorePaused())return'<span class="bad">Geri yükleme sonrası Drive eşitlemesi duraklatıldı. Devam etmek için Şimdi eşitle’ye dokun.</span>';
+ if(restorePaused())return'<span class="bad">Geri yükleme sonrası Drive eşitlemesi duraklatıldı. Devam etmek için Yedekle’ye dokun.</span>';
  if(!busy&&autoEnabled()&&window.syncPending?.())return '<span>Yarım kalan eşitleme var. '+(navigator.onLine===false?'Bağlantı bekleniyor.':'Drive kayıtları kontrol edilerek devam edilecek.')+'</span>';
  const last=localStorage.getItem(LAST),raw=localStorage.getItem(ERR);
  const err=busy&&raw?.startsWith('Kelime çakışması:')?'':/Ağ hatası|Failed to fetch/i.test(raw||'')?'Eşitleme sırasında bağlantı kesildi.':raw;
@@ -426,7 +428,7 @@ window.syncStatusLine=function(){
  return '<span id="sst2">'+(last?'Son eşitleme: '+fmt(last):'Henüz eşitlenmedi')+'</span>'+(err?'<span class="bad">Son hata: '+esc(err)+'</span>':'')
 };
 function syncAction(){
- return lxIcon(busy?'pause':'repeat')+'<span>'+(busy?'Durdur':'Şimdi eşitle')+'</span><small>'+(busy?'Eşitleniyor…':'Cihazları güncelle')+'</small>'
+ return lxIcon(busy?'pause':'repeat')+'<span>'+(busy?'Durdur':'Yedekle')+'</span><small>'+(busy?'Yedekleniyor…':'Drive’daki yedeği güncelle')+'</small>'
 }
 window.syncBox=function(zipTools=''){
  setTimeout(refreshConflictPanel,0);
@@ -451,11 +453,11 @@ window.syncBox=function(zipTools=''){
     ${setup}
     ${cid?`<div class="lx-drive-actions">
       <button type="button" id="syncgo" data-running="${busy}" onclick="syncGo()">${syncAction()}</button>
-      <button type="button" id="lz-drive" onclick="lxZip.drive()">${lxIcon('folder')}<span>Drive’a yedekle</span><small>Resimli ZIP oluştur</small></button>
+      <button type="button" id="lz-drive" onclick="lxZip.drive()">${lxIcon('folder')}<span>ZIP arşivi</span><small>Ayrı klasöre tam kopya</small></button>
     </div>`:''}
     <div id="sm" role="status">${busy?'Sürüyor: '+esc(curMsg):''}</div>
     <div id="sync-conflicts"></div>
-    ${cid?`<label class="lx-data-auto"><span class="lx-crow-tx"><b>Otomatik eşitleme</b><small>Kesilirse uygulamaya döndüğünde geçerli Google oturumuyla devam eder.</small></span>
+    ${cid?`<label class="lx-data-auto"><span class="lx-crow-tx"><b>Otomatik yedekleme</b><small>Her değişiklik Drive’daki tek yedeğe işlenir. Kesilirse uygulamaya döndüğünde geçerli Google oturumuyla devam eder.</small></span>
       <input id="lx-sync-auto" type="checkbox" role="switch" ${autoEnabled()?'checked':''} onchange="syncSetAuto(this.checked)"></label>`:''}
     ${zipTools}
   </section>`
@@ -486,7 +488,7 @@ window.syncNow=async function(policy){if(busy){setMsg('Eşitleme arkada sürüyo
  resumeWanted=true;
  let wl=null;try{wl=await navigator.wakeLock.request('screen')}catch(e){}const m=$('#sm');const say=t=>{setMsg(t);const e=$('#sm');if(e)e.textContent=t};say('Başlıyor…');if(m)m.scrollIntoView({block:'center'});
  try{const r=await run(say,true,policy);if(!r){say('Eşitleme zaten sürüyordu.');return}resumeWanted=false;const fin='✅ Eşitlendi: '+r.words+' kelime'+(r.batch?' · '+r.batch+' çakışma çözüldü':'')+' · ↑'+r.up+' ↓'+r.down+' resim · '+r.sec+' sn'+(r.applied?' · '+r.applied+' değişiklik alındı':'');say(fin);{const q=document.querySelector('.lx-sync');if(q)q.innerHTML=syncStatusLine()}setMsg(fin,6000);const s=$('#sst');if(s)s.textContent='Son eşitleme: '+fmt(Date.now())}
- catch(e){if(e.message==='DURDURULDU'){resumeWanted=false;say('⏸ Durduruldu. Otomatik eşitleme kapalı. Şimdi eşitle ile doğrulanmış kayıtları atlayıp devam edebilirsin.');setMsg('⏸ Eşitleme durduruldu',6000)}else{resumeWanted=transient(e.message);localStorage.setItem(ERR,e.message);say('Eşitleme kesildi: '+e.message+(e.message.startsWith('Kelime çakışması:')?'':' — yeniden eşitlemeyi deneyebilirsin.'));setMsg('Eşitleme kesildi: '+e.message,8000)}}finally{try{wl&&wl.release()}catch(e){}}};
+ catch(e){if(e.message==='DURDURULDU'){resumeWanted=false;say('⏸ Durduruldu. Otomatik yedekleme kapalı. Yedekle ile doğrulanmış kayıtları atlayıp devam edebilirsin.');setMsg('⏸ Eşitleme durduruldu',6000)}else{resumeWanted=transient(e.message);localStorage.setItem(ERR,e.message);say('Eşitleme kesildi: '+e.message+(e.message.startsWith('Kelime çakışması:')?'':' — yeniden eşitlemeyi deneyebilirsin.'));setMsg('Eşitleme kesildi: '+e.message,8000)}}finally{try{wl&&wl.release()}catch(e){}}};
 window.syncNag=function(){if((localStorage.getItem(ERR)||'').startsWith('Kelime çakışması:'))return'<div class="box nag" onclick="go(\'bak\')">⚠️ Kelime çakışması var. Çözmek için Veri Merkezi’ne dokun.</div>';if(restorePaused()&&localStorage.getItem(CID))return'<div class="box nag" onclick="go(\'bak\')">☁️ Geri yükleme sonrası Drive eşitlemesi duraklatıldı. Veri Merkezi’ne dokun.</div>';if(!autoEnabled()||!localStorage.getItem(CID)||localStorage.getItem(ON)!=='1')return'';const last=+localStorage.getItem(LAST)||0,age=last?Math.floor((Date.now()-last)/864e5):null;if(last&&Date.now()-last<36*3600*1000)return'';if(cached()&&last&&Date.now()-last<3*864e5)return'';return`<div class="box nag" onclick="syncNow2()">☁️ ${age===null?'Henüz eşitlenmedi.':age<1?'Son eşitlemenin üzerinden bir gün geçti.':age+' gündür eşitlenmedi.'} Şimdi eşitlemek için dokun.</div>`};
 window.syncNow2=async function(){try{toast('☁️ Eşitleniyor…');const r=await run(()=>{},true);toast(r?'☁️ Eşitlendi'+(r.applied||r.down?' (yeni veri alındı)':''):'☁️ Eşitleme zaten sürüyor')}catch(e){localStorage.setItem(ERR,e.message);toast('Eşitleme başarısız: '+e.message)}};
 // otomatik: açılışta ve ara sıra (jeton geçerliyse sessizce)
