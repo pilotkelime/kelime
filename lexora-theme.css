@@ -4577,3 +4577,7 @@ html,body{overscroll-behavior-x:none}
 #v:has(>.lx-dash),#v:has(.lx-dash){touch-action:pan-y}
 #v:has(.lx-dash) .shelf{touch-action:pan-x pan-y;overscroll-behavior-x:contain}
 #v:has(.lx-dash) .shelf.lx-controw.one{overflow-x:hidden;touch-action:pan-y}
+/* ===== v769: eşitleme bildirimi üst çubuğu kapatmaz ===== */
+/* Tekrar (Anki), deste, çalışma ve düzenleme ekranlarında ders ekranlarındaki gibi gizli; diğer ekranlarda görünür ama dokunuşu alttaki düğmelere bırakır. Durdurmak için: Veri Merkezi. */
+body.reviewing #syncbar,body.adfull #syncbar,body.study-focus #syncbar,body.editing #syncbar{display:none!important}
+#syncbar,#syncbar #syncbar-t{pointer-events:none!important}
