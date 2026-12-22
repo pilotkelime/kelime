@@ -14,7 +14,7 @@ const fonts={
  ital:['Eğik','İtalik','Georgia,"Times New Roman",serif'],
  wide:['Geniş','Aralıklı harfler','Verdana,"Noto Sans",sans-serif']
 };
-const names={main:'Ana ders metni',sentence:'Cümle modu',translation:'Cümle çevirileri',gloss:'Kelime altı anlamları',list:'Ders içi kelime listesi',caption:'Ses ve video altyazıları',word:'Kelime penceresi'};
+const names={main:'Ana ders metni',sentence:'Cümle modu',translation:'Cümle çevirileri',gloss:'Kelime altı anlamları',list:'Ders içi kelime listesi',caption:'Ses ve video altyazıları',word:'Sözlük penceresi'};
 const colors={auto:'Otomatik',accent:'Vurgu',blue:'Mavi',green:'Yeşil'};
 const ranges={size:['Yazı boyutu',10,36],line:['Satır aralığı',1,2.5,.05],icon:['Simge boyutu',20,29],gap:['Satır içi boşluk',7,20],tr:['Türkçe anlam',11,24],en:['İngilizce anlam',11,24],image:['Görsel boyutu',36,88]};
 const base={ui:{font:'system',size:16,icon:24,gap:12},dict:{font:'system',size:17,tr:14,en:14,image:52,line:1.35}};
@@ -132,7 +132,7 @@ function css(p){
 const PW={translation:{normal:400,bold:650,def:'normal'},gloss:{normal:400,bold:800,def:'bold'},list:{normal:400,bold:700,def:'bold'},peek:{normal:400,bold:800,def:'bold'}};
 // Per-part font, weight and size used by Ayarlar > Görünüm (main = p.font / p.weight / p.size).
 window.lxPartFont={
- parts:{main:'Ders metni',translation:'Çeviri',gloss:'Kelime altı',list:'Kelime listesi',peek:'Hızlı bakış'},
+ parts:{main:'Ders metni',translation:'Çeviri',gloss:'Kelime altı',list:'Kelime listesi',peek:'Kelime penceresi'},
  own(k,p=readerPrefs()){const f=k==='main'?p.font:p.appearance?.[k]?.font;return Object.hasOwn(fonts,f||'')?f:null},
  get(k,p=readerPrefs()){return this.own(k,p)||this.own('main',p)||'system'},
  css(k,p=readerPrefs()){

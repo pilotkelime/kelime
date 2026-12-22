@@ -7,7 +7,7 @@ const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),
  for(const l of ['en','de','ru']){D.words={};D.lang=l;const [ex,tr,w]=S[l];
   D.words[l+':'+w.toLowerCase()]={w,l,s:1,lv:1,tr:'bekçi',en:'guard',ex:ex.replace(w,'<b>'+w+'</b>')+' 🏠',extr:'Bekçi her akşam dar merdivenden çıkardı.',imgs:['']};
   D.words[l+':kisa']={w:'kisa',l,s:1,lv:1,tr:'kısa',ex:'Zu kurz.'};// 2 kelime: bu moda girmez
-  DV++;q=null;studyDeck='@L:'+l;tab='study';mode='build';draw();await W(500);
+  DV++;q=null;studyDeck='@L:'+l;lessonWordStudy={lesson:{dict:1,n:'Sözlük'},keys:Object.keys(D.words),dict:true};tab='study';mode='build';draw();await W(500);
   const o={tab:!!document.querySelector('#studyModes button.on')&&document.querySelector('#studyModes button.on').textContent,prompt:document.querySelector('.sb-q').textContent,
    bank:[...document.querySelectorAll('#sbBank .sb-t')].map(e=>e.textContent),n:q.list.length};
   const want=ex.split(' ');o.shuffled=o.bank.join(' ')!==want.join(' ');o.noEmoji=!o.bank.some(t=>/\p{Extended_Pictographic}/u.test(t));

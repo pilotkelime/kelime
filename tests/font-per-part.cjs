@@ -9,12 +9,12 @@ for(const l of ['en','de','ru']){
  await p.waitForTimeout(300);
  // menü: 5 parça (ilki tam genişlik), ızgara simetrik, pencere açık kalır
  const m=await p.evaluate(()=>{const bs=[...document.querySelectorAll('#sh2 details.rp-sec[data-k="YAZI TİPİ"] .rp-font-part button')];document.querySelector('#sh2 details.rp-sec[data-k="YAZI TİPİ"]').open=true;const r=bs.map(x=>x.getBoundingClientRect());return{n:bs.map(x=>x.textContent),w:r.map(x=>Math.round(x.width)),on:bs.filter(x=>x.classList.contains('on')).length}});
- assert.deepEqual(m.n,['Ders metni','Çeviri','Kelime altı','Kelime listesi','Hızlı bakış']);assert(new Set(m.w.slice(1)).size===1&&m.w[0]>m.w[1]*2&&m.on===1,JSON.stringify(m));
+ assert.deepEqual(m.n,['Ders metni','Çeviri','Kelime altı','Kelime listesi','Kelime penceresi']);assert(new Set(m.w.slice(1)).size===1&&m.w[0]>m.w[1]*2&&m.on===1,JSON.stringify(m));
  const pick=async(part,font)=>{await p.evaluate(k=>rpFontPart(k),part);await p.evaluate(f=>document.querySelector('#sh2 .reader-fonts [data-font="'+f+'"]').click(),font);await p.waitForTimeout(120);assert(await p.$('#sh2 .reader-fonts'),'menü kapandı')};
  await pick('main','book');await pick('translation','cond');await pick('gloss','mono');await pick('list','serif');await pick('peek','fun');
  const s=await p.evaluate(()=>{const rp=readerPrefs(),sum=document.querySelector('#sh2 details.rp-sec[data-k="YAZI TİPİ"] .rp-sec-v').textContent,pv=document.querySelector('#sh2 .rp-preview'),ff=q=>getComputedStyle(pv.querySelector(q)).fontFamily;return{font:rp.font,ap:rp.appearance,sum,pvS:ff('.rp-pv-s'),pvT:ff('.rp-pv-t'),pvG:ff('.rp-pv-w i'),pvL:ff('.rp-pv-l b'),size:rp.size,ls:rp.listSize,gs:rp.glSize}});
  assert.equal(s.font,'book');assert.deepEqual(s.ap,{translation:{font:'cond'},gloss:{font:'mono'},list:{font:'serif'},peek:{font:'fun'}});
- assert(/Hızlı bakış · Komik/.test(s.sum),s.sum);assert(/Palatino/.test(s.pvS)&&/condensed/.test(s.pvT)&&/monospace/.test(s.pvG)&&/Georgia/.test(s.pvL),JSON.stringify(s));
+ assert(/Kelime penceresi · Komik/.test(s.sum),s.sum);assert(/Palatino/.test(s.pvS)&&/condensed/.test(s.pvT)&&/monospace/.test(s.pvG)&&/Georgia/.test(s.pvL),JSON.stringify(s));
  assert(s.ls===undefined&&s.gs===undefined&&s.size===17,'boyutlar değişmemeli');
  // gerçek ders metni
  await p.evaluate(()=>{document.querySelector('#sh2').remove();lxRerender()});await p.waitForTimeout(500);

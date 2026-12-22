@@ -301,6 +301,7 @@ function lxLessonSetBody(){
  const voices=typeof rdVoiceOptions==='function'?rdVoiceOptions(l):'',vtl=D.vtrLang||'tr',capKey=typeof youtubeCaptionKey==='function'&&youtubeCaptionKey();
  // v771: kapalı menü, mantık sırası: Görünüm → Kelimeler ve çeviri → Ses ve video. Mavi kelime ayarı 'Kelimeler' başlığının altında. Hedef/seri bildirimleri ve Ses testi Ayarlar ana sayfasında (Çalışma ve hedef / Veri ve bakım).
  const sec=(k,icon,title,desc,rows)=>`<details class="lx-setting-fold lx-ls-sec" data-k="${k}" ontoggle="lxLSecToggle(this)"><summary class="lx-crow lx-setrow"><span class="lx-crow-ico">${lxIcon(icon)}</span><span class="lx-crow-tx"><b>${title}</b><small>${desc}</small></span>${lxIcon('chevron','lx-crow-go')}</summary><div class="lx-ls-body">${rows.join('')}</div></details>`;
+ const sub=(k,title,desc,rows)=>`<details class="lx-setting-fold lx-ls-sub" data-k="${k}" ontoggle="lxLSubToggle(this)"><summary class="lx-crow lx-setrow"><span class="lx-crow-tx"><b>${title}</b><small>${desc}</small></span>${lxIcon('chevron','lx-crow-go')}</summary><div class="lx-ls-body">${rows.join('')}</div></details>`;
  const grp=(title,rows)=>`<h4 class="lx-sgroup">${title}</h4><div class="lx-setcard lx-ls-menu">${rows.join('')}</div>`;
  return grp('Görünüm',[
   `<button type="button" class="lx-crow lx-setrow" id="lxReadPrefs" onclick="lxTypeOpen('main')"><span class="lx-crow-ico">${lxIcon('text')}</span><span class="lx-crow-tx"><b>Yazı ve metin görünümü</b><small>Yazı tipi, boyut, satır aralığı, kalınlık ve renk</small></span>${lxIcon('chevron','lx-crow-go')}</button>`,
@@ -315,16 +316,22 @@ function lxLessonSetBody(){
   `<button type="button" class="lx-crow lx-setrow" id="lxls-reset" onclick="lxLookReset()"><span class="lx-crow-ico">${lxIcon('undo')}</span><span class="lx-crow-tx"><b>Görünümü sıfırla</b><small>Yazı tipi, yazı boyutları, satır aralığı ve renkler standart ayara döner</small></span></button>`
  ])+grp('Kelimeler ve çeviri',[
   sec('words','dictionary','Kelimeler','Yeni (mavi) kelimeler ve kelime penceresi',[
-   `<div class="lx-setnote"><b>Yeni (mavi) kelimeler</b></div>`,
-   dsw('Sayfa geçişinde mavi kelimeleri bilinen yap','rdAutoKnown',D.rdAutoKnown!==false,'Kapalıyken yeni kelimeler mavi kalır.'),
-   `<div class="lx-setnote"><b>Kelime penceresi</b> · kelimeye dokununca açılan pencerede neler görünsün?</div>`,
-  rsw('Türkçe anlam','pkTr',p.pkTr!==false),rsw('İngilizce açıklama','pkEn',p.pkEn!==false),rsw((l==='en'?'Dersin dilinde':ln)+' eş anlamlılar','pkSyn',p.pkSyn!==false),rsw('Diğer anlamlar','pkAlt',p.pkAlt!==false),rsw('Kart resmi','pkImg',p.pkImg!==false),
-  dsw('Kartı kapatınca oynatmaya devam et','vCardResume',!!D.vCardResume,'Kapalıyken kelimeye bakınca ses ya da video durur.')
+   sub('blue','🔵 Yeni (mavi) kelimeler','Mavi ne demek, sayfa çevirince ne olur',[
+    `<div class="lx-setnote lx-bluenote"><b aria-hidden="true">i</b><span>İlk kez karşılaştığın kelimeler <mark>mavi</mark> görünür. Dokunup anlamını seçince sarıya döner ve öğrenme listene girer. “Biliyorum” dersen rengi kalkar.</span></div>`,
+    dsw('Sayfa geçişinde mavi kelimeleri bilinen yap','rdAutoKnown',D.rdAutoKnown!==false,'Açıkken sayfayı çevirince o sayfada dokunmadığın mavi kelimeler bilinen sayılır. Kapalıyken mavi kalır.')]),
+   sub('pk','Kelime penceresi','Kelimeye ilk dokunuşta açılan küçük pencere',[lxMeanBlock('pk',l),
+    rsw('Diğer anlamlar','pkAlt',p.pkAlt!==false),rsw('Kart resmi','pkImg',p.pkImg!==false),
+    dsw('Kartı kapatınca oynatmaya devam et','vCardResume',!!D.vCardResume,'Kapalıyken kelimeye bakınca ses ya da video durur.')]),
+   sub('dc','Sözlük penceresi','İkinci dokunuşta açılan sözlük kartı ve sözlük listesi',[lxMeanBlock('dc',l),
+    `<div class="lx-setnote">Sözlük listesinde ilk sıradaki anlam görünür.</div>`])
   ]),
   sec('gloss','tag','Kelime altı anlam','Hangi kelimelerin altında anlam görünsün',[
   seg('Hangi kelimelerin altında','Anlam, kelimenin hemen altında küçük yazıyla görünür.','rp','gloss',p.gloss||'off',[['off','Kapalı'],['learn','Sarı'],['blue','Mavi'],['all','Mavi + sarı']]),
   rsw('Anlamın zemini de boyansın','glossBg',!!p.glossBg,'Kapalıyken renk yalnız kelimede durur, altındaki anlam boyanmaz.'),
   rsw('Anlamı cümleye göre netleştir','glossAi',p.glossAi!==false,typeof aiReady==='function'&&aiReady()?'Çeviriden bulunamayan anlamlar yapay zekâya toplu sorulur ve cihazda saklanır.':'Yapay zekâ anahtarı yokken anlam yalnız cümle çevirisinden eşleştirilir.')
+  ]),
+  sec('list','text','Kelime listesi','Cümle modunda cümlenin altındaki kelimeler',[
+   rsw('Öğrendiğin (sarı) kelimeler','lsY',p.lsY!==false),rsw('Yeni (mavi) kelimeler','lsB',p.lsB!==false),rsw('Özel adlar','lsP',p.lsP!==false),rsw('Kelimenin altında anlamı','lsM',p.lsM!==false,'Kapalıyken yalnız kelime görünür; anlamı hatırlamaya çalışırsın.')
   ]),
   sec('tr','translate','Çeviri','Cümle çevirileri ve çeviri dili',[
   dsw('Cümle çevirilerini göster','vtr',!!D.vtr,'Kayıtlı çeviriler cümlenin altında görünür.'),
@@ -349,6 +356,7 @@ function lxLessonSetBody(){
    `<div class="lx-setblock" id="lxCapFold"><b>YouTube’un kendi altyazısı</b><div class="lx-pref-body">`+`<small class="sub">YouTube dersi eklerken videonun gerçek altyazısını almak için altyazı servisi (Supadata) anahtarını bir kez kaydet. Anahtar yalnız bu cihazda saklanır; servisin ücretsiz kotası olabilir. Alınamazsa ve Gemini ayarlıysa döküm denenir.</small><label>Altyazı servisi API anahtarı<input id="ytCapSettingsKey" type="text" class="secretin" name="x-ytCapSettingsKey" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="Supadata API anahtarı"></label><button type="button" onclick="saveYoutubeCaptionKey('ytCapSettingsKey')">Kaydet · boşsa sil</button><div id="ytCapSettingsStatus"></div><small class="sub">Anahtar: dash.supadata.ai → API key. ${capKey?'✅ Bu cihazda kayıtlı.':'Henüz kayıtlı değil.'}</small>`+`</div></div>`
   ])
  ])}
+function lxLSubToggle(d){if(d.open)d.parentNode.querySelectorAll(':scope>details.lx-ls-sub[open]').forEach(o=>{if(o!==d)o.open=false})}
 function lxLSecToggle(d){if(!d.open)return;const dlg=d.closest('dialog');dlg.querySelectorAll('details.lx-ls-sec[open]').forEach(o=>{if(o!==d)o.open=false});setTimeout(()=>{try{const r=d.getBoundingClientRect(),h=dlg.querySelector('header').getBoundingClientRect().bottom;if(r.top<h||r.top>innerHeight*.6)dlg.scrollTo({top:dlg.scrollTop+r.top-h-8,behavior:'smooth'})}catch(_){}},40)}
 function lxOpenLessonSettings(){const dlg=document.getElementById('lxLessonSettings');if(!dlg||dlg.open)return;const body=dlg.querySelector('#lxLessonBody');if(body)body.innerHTML=lxLessonSetBody();dlg.showModal();dlg.scrollTop=0;sndDiag()}
 // tek ayar yazıcısı: 'rp' = okuma tercihi (D.readerPrefs), 'd' = D alanı; pencere kapanmaz, konum değişmez
