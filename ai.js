@@ -236,7 +236,7 @@ async function lxLessonCheck(btn){
 }
 function settingsScreen(v){const c=aiCfg(),pv=aiProv();const keepAI=v.querySelector?.('#lxAISettings[open]');
  v.innerHTML=`<div class="phead"><button type="button" onclick="go('lib')" title="Geri" aria-label="Geri">${lxIcon('back')}</button><b>Ayarlar</b></div>
-${''/* v771: Ayarlar mantık sırası — Görünüm → Dersler → Çalışma ve hedef → Kartlar ve istatistik → Yapay zekâ → Veri ve bakım → Hakkında. Her ayar tek yerde. */}
+${''/* v771: Ayarlar mantık sırası — Görünüm → Dersler → Hedef ve bildirimler → Çalışma modları → Kartlar ve istatistik → Yapay zekâ → Veri ve bakım → Hakkında. Her ayar tek yerde. */}
 <h4 class="lx-sgroup">Görünüm</h4><div class="lx-setcard">
  <button type="button" class="lx-crow lx-setrow" onclick="openThemeSheet()"><span class="lx-crow-ico">${lxIcon('palette')}</span><span class="lx-crow-tx"><b>Tema ve renk</b><small>Açık, koyu, Gece, Kâğıt, Orman ve vurgu rengi</small></span>${lxIcon('chevron','lx-crow-go')}</button>
  <button type="button" class="lx-crow lx-setrow" onclick="lxTypeOpen('ui')"><span class="lx-crow-ico">${lxIcon('appearance')}</span><span class="lx-crow-tx"><b>Uygulama görünümü</b><small>Menü yazıları, simgeler ve satır boşlukları</small></span>${lxIcon('chevron','lx-crow-go')}</button>
@@ -247,12 +247,14 @@ ${''/* v771: Ayarlar mantık sırası — Görünüm → Dersler → Çalışma 
 <dialog id="lxLessonSettings" aria-labelledby="lxLessonTitle">
 <div class="lx-lesson-inner" tabindex="-1" autofocus><header><button type="button" class="lx-back" aria-label="Ayarlara dön" title="Geri" onclick="this.closest('dialog').close()">${lxIcon('back')}</button><b id="lxLessonTitle">Ders Ayarları</b></header>
 <div id="lxLessonBody">${lxLessonSetBody()}</div></div></dialog>
-<h4 class="lx-sgroup">Çalışma ve hedef</h4><div class="lx-setcard">
+<h4 class="lx-sgroup">Hedef ve bildirimler</h4><div class="lx-setcard">
  <div class="lx-crow lx-setrow"><span class="lx-crow-ico">${lxIcon('target')}</span><span class="lx-crow-tx"><b>Günlük hedef</b><small>Her gün kazanmak istediğin coin</small></span><input class="lx-num" type="number" inputmode="numeric" min="10" step="10" value="${cgoal()}" aria-label="Günlük coin hedefi" onchange="D.cgoal=Math.max(10,Math.round(+this.value)||50);save();toast('Günlük hedef: '+D.cgoal)"></div>
  <label class="lx-crow lx-setrow lx-setswitch"><span class="lx-crow-ico">${lxIcon('flame')}</span><span class="lx-crow-tx"><b>Hedef, seri ve rütbe bildirimi</b><small>Hedef dolunca seri gününü, rütbe atlayınca yeni rütbeni gösterir</small></span><input type="checkbox" role="switch" id="lxls-goalNote" aria-label="Hedef, seri ve rütbe bildirimi" ${D.goalNote!==false?'checked':''} onchange="D.goalNote=this.checked;save()"></label>
  <label class="lx-crow lx-setrow lx-setswitch"><span class="lx-crow-ico">${lxIcon('star')}</span><span class="lx-crow-tx"><b>Coin kazanınca “+coin” balonu</b><small>Kelime öğrendikçe ve tekrar yaptıkça beliren küçük balon</small></span><input type="checkbox" role="switch" id="lxls-coinPopOn" aria-label="Coin kazanınca “+coin” balonu" ${D.coinPopOn!==false?'checked':''} onchange="D.coinPopOn=this.checked;save()"></label>
+</div>
+<h4 class="lx-sgroup">Çalışma modları</h4><div class="lx-setcard">
  <button type="button" class="lx-crow lx-setrow" onclick="go('rev');revSettings()"><span class="lx-crow-ico">${lxIcon('review')}</span><span class="lx-crow-tx"><b>Tekrar ve deste ayarları</b><small>Yeni kart sayısı, aralıklar, FSRS</small></span>${lxIcon('chevron','lx-crow-go')}</button>
- <label class="lx-crow lx-setrow lx-setswitch"><span class="lx-crow-ico">${lxIcon('edit')}</span><span class="lx-crow-tx"><b>Öğren'de yazma soruları</b><small>Kapalıyken yalnız seçmeli sorular gelir (Quizlet gibi)</small></span><input type="checkbox" role="switch" aria-label="Öğren'de yazma soruları" ${learnType()!=='mc'?'checked':''} onchange="so().learnType=this.checked?'both':'mc';save()"></label>
+ <label class="lx-crow lx-setrow lx-setswitch"><span class="lx-crow-ico">${lxIcon('edit')}</span><span class="lx-crow-tx"><b>Öğren modunda yazma soruları</b><small>Açıkken şıkların yanında, kelimeyi kendin yazdığın sorular da gelir</small></span><input type="checkbox" role="switch" aria-label="Öğren modunda yazma soruları" ${learnType()!=='mc'?'checked':''} onchange="so().learnType=this.checked?'both':'mc';save()"></label>
  <label class="lx-crow lx-setrow lx-setswitch"><span class="lx-crow-ico">${lxIcon('cards')}</span><span class="lx-crow-tx"><b>Sözlükte “Çalış” düğmesi</b><small>Süzdüğün ya da aradığın kelimelerle çalışma başlatır</small></span><input type="checkbox" role="switch" id="lxls-dictStudyBtn" aria-label="Sözlükte Çalış düğmesi" ${D.dictStudyBtn!==false?'checked':''} onchange="D.dictStudyBtn=this.checked;save()"></label>
 </div>
 <h4 class="lx-sgroup">Kartlar ve istatistik</h4><div class="lx-setcard">
@@ -318,11 +320,12 @@ function lxLessonSetBody(){
   sec('words','dictionary','Kelimeler','Yeni (mavi) kelimeler ve kelime penceresi',[
    sub('blue','🔵 Yeni (mavi) kelimeler','Mavi ne demek, sayfa çevirince ne olur',[
     `<div class="lx-setnote lx-bluenote"><b aria-hidden="true">i</b><span>İlk kez karşılaştığın kelimeler <mark>mavi</mark> görünür. Dokunup anlamını seçince sarıya döner ve öğrenme listene girer. “Biliyorum” dersen rengi kalkar.</span></div>`,
+    `<div class="lx-ms"><small>ÖRNEK</small><p class="lx-msw">${({de:['Ich','lese','ein','Buch'],ru:['Я','читаю','эту','книгу']}[l]||['I','read','this','book']).map((t,i)=>`<span class="${['k','y','k','b'][i]}">${t}</span>`).join(' ')}</p><p class="lx-msk"><span class="b">yeni</span><span class="y">öğreniyorum</span><span class="k">biliyorum</span></p></div>`,
     dsw('Sayfa geçişinde mavi kelimeleri bilinen yap','rdAutoKnown',D.rdAutoKnown!==false,'Açıkken sayfayı çevirince o sayfada dokunmadığın mavi kelimeler bilinen sayılır. Kapalıyken mavi kalır.')]),
-   sub('pk','Kelime penceresi','Kelimeye ilk dokunuşta açılan küçük pencere',[lxMeanBlock('pk',l),
+   sub('pk','Kelime penceresi','Kelimeye ilk dokunuşta açılan küçük pencere',[lxMeanSample('pk',l),lxMeanBlock('pk',l),
     rsw('Diğer anlamlar','pkAlt',p.pkAlt!==false),rsw('Kart resmi','pkImg',p.pkImg!==false),
     dsw('Kartı kapatınca oynatmaya devam et','vCardResume',!!D.vCardResume,'Kapalıyken kelimeye bakınca ses ya da video durur.')]),
-   sub('dc','Sözlük penceresi','İkinci dokunuşta açılan sözlük kartı ve sözlük listesi',[lxMeanBlock('dc',l),
+   sub('dc','Sözlük penceresi','İkinci dokunuşta açılan sözlük kartı ve sözlük listesi',[lxMeanSample('dc',l),lxMeanBlock('dc',l),
     `<div class="lx-setnote">Sözlük listesinde ilk sıradaki anlam görünür.</div>`])
   ]),
   sec('gloss','tag','Kelime altı anlam','Hangi kelimelerin altında anlam görünsün',[
@@ -339,7 +342,7 @@ function lxLessonSetBody(){
   ])
  ])+grp('Ses ve video',[
   sec('tts','speaker','Seslendirme','Okuma hızı, ses ve otomatik geçişler',[
-  sel('Metin okuma hızı','',"lxLSet('d','rspd',+this.value)",D.rspd||1,[0.5,0.6,0.7,0.75,0.8,0.9,1,1.1,1.25,1.5].map(n=>[n,n+'×']),'lxls-rspd'),
+  `<div class="lx-setblock lx-setline"><b>Metin okuma hızı</b><button type="button" id="lxls-rspd" class="lx-rate" aria-haspopup="menu" aria-label="Metin okuma hızı" onclick="lxRateMenu(this,D.rspd||1,[0.5,0.6,0.7,0.75,0.8,0.9,1,1.1,1.25,1.5],n=>{lxLSet('d','rspd',n);this.firstElementChild.textContent=n+'×'})"><span>${D.rspd||1}×</span>${lxIcon('down','solo')}</button></div>`,
   `<div class="lx-setblock"><label for="lxCourseVoice"><b>Ses · ${ln}</b></label><div class="lx-voice-line"><select id="lxCourseVoice" onchange="rdVoiceSet(window.lang(),this.value,false)">${voices}</select><button type="button" onclick="rdVoicePreview(window.lang())" aria-label="Seçili sesi dinle">${lxIcon('speaker','solo')}<span>Dinle</span></button></div></div>`,
   dsw('Cümleyi açınca otomatik oku','autoSay',!!D.autoSay,'Metin dersleri, cümle modu'),
   dsw('Sayfa ya da cümle bitince otomatik devam et','rdAutoNext',D.rdAutoNext!==false,'Metin dersleri'),
@@ -361,7 +364,7 @@ function lxLSecToggle(d){if(!d.open)return;const dlg=d.closest('dialog');dlg.que
 function lxOpenLessonSettings(){const dlg=document.getElementById('lxLessonSettings');if(!dlg||dlg.open)return;const body=dlg.querySelector('#lxLessonBody');if(body)body.innerHTML=lxLessonSetBody();dlg.showModal();dlg.scrollTop=0;sndDiag()}
 // tek ayar yazıcısı: 'rp' = okuma tercihi (D.readerPrefs), 'd' = D alanı; pencere kapanmaz, konum değişmez
 function lxLSet(kind,key,v){try{
- if(kind==='rp'){if(key==='pageFlow'&&v==='auto')v=null;rpQuick(key,v);if(key==='gloss'||key==='glossAi')try{lxGlossRefresh()}catch(_){}}
+ if(kind==='rp'){if(key==='pageFlow'&&v==='auto')v=null;rpQuick(key,v);if(/^pk/.test(key))lxMeanSampleSync();if(key==='gloss'||key==='glossAi')try{lxGlossRefresh()}catch(_){}}
  else if(kind==='follow'){D.readerPrefs=v==='off'?{...readerPrefs(),wordFollow:false}:{...readerPrefs(),wordFollow:true,wordStyle:v};save();applyReaderPrefs()}
  else if(kind==='rtheme'){const p=readerPrefs();D.readerPrefs=v==='app'?{...p,sepTheme:false}:{...p,sepTheme:true,theme:v};save();applyReaderPrefs()}
  else{D[key]=v;save()}

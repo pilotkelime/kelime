@@ -4709,3 +4709,71 @@ body.no-lsM #v .vsw .vswr small{display:none!important}
 .sbg-grid button{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:8px;min-height:60px;margin:0;padding:8px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);text-align:left}
 .sbg-grid button b{font-size:22px;color:var(--ac)}.sbg-grid button span{font-weight:700;font-size:15px}.sbg-grid button small{font-size:13px;color:var(--muted)}
 .sbg-grid button.on{border:2px solid var(--ac);background:color-mix(in srgb,var(--ac) 9%,var(--card))}.sbg-grid button.done small{color:var(--ac);font-weight:700}
+
+/* ===== v795 ===== */
+/* Üst çubuk: geri biraz büyük; ilerleme çizgisi geri / kurs / coin simgelerinin tam orta hizasında, sayı altında */
+#v .lq5 .vtop button.vx:first-child{width:50px!important;min-width:50px!important;height:48px!important;min-height:48px!important;flex:0 0 50px!important}
+#v .lq5 .vtop button.vx:first-child svg{width:39px!important;height:39px!important}
+#v .lq5 .vprog::before,#v .lq5 .vprog i,#v .lq5 #vprog,#v .lq5 .vprog::after{transform:none!important}
+#v .lq5 .vprog.drag::after{transform:scale(1.2)!important}
+#v .lq5 .vprog .vprog-count,#v .lq5 .vprog #vprog-count{top:calc(50% + 9px)!important}
+/* Üstteki oynat: çeviri düğmesinin hemen yanında; dururken yeşil, çalarken kırmızı. Sıradaki bütün düğmeler 44 px */
+#v :is(.vl-compact-play,.rd-compact-play){color:#fff!important;border-color:transparent!important;background:#1c7c4c!important}
+#v :is(.vl-compact-play,.rd-compact-play)[data-playing="1"]{background:#c93434!important}
+#v :is(.vl-compact-play,.rd-compact-play) svg path{fill:#fff;stroke:#fff}
+body.vl-controls-collapsed #v .vl-sentence-head .vsb .vl-compact-play,body.vmini #v .vl-sentence-head .vsb .vl-compact-play{margin-left:auto!important;margin-right:0!important}
+#v .vl-sentence-head .vsb>button,#v .rd-pills>button{height:44px!important;min-height:44px!important;box-sizing:border-box}
+#v .vl-sentence-head .vsb,#v .rd-pills{align-items:center}
+body.rdpagemode .rd-title-line{align-items:center!important}body.rdpagemode .rd-title-line .rdt{padding-top:0!important}
+#v .vl-vid-show{display:none!important}body.vmini:not(.vl-novideo) #v .vl-vid-show{display:inline-flex!important}
+body.vmini #v .vl-sentence-head .vsb .vl-repeat{flex:0 0 44px!important;width:44px!important;min-width:44px!important;padding:0!important}body.vmini #v .vl-sentence-head .vsb .vl-repeat-label{display:none!important}
+/* Videonun sağ üst köşesi: yalnız videoyu gizle */
+#v .vlplayer .vl-vid-hide{position:absolute;right:8px;top:8px;z-index:8;width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center;transition:opacity .2s}
+#v .vlplayer .vl-vid-hide svg{width:24px;height:24px}
+#v .vlplayer.vl-overlay-idle .vl-vid-hide{opacity:0;pointer-events:none}
+body.vmini #v .vl-vid-hide,body.vl-novideo #v .vl-vid-hide,#vlbox:fullscreen .vl-vid-hide{display:none!important}
+/* Alt çubuk biraz yüksek; 1x büyük ve ortalı; cepler yay biçimli */
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl{padding-top:15px!important;padding-bottom:calc(14px + env(safe-area-inset-bottom))!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl :is(#vspd2,#rdspd){width:48px!important;height:48px!important;min-height:48px!important;font-size:18px!important;line-height:1!important;letter-spacing:-.02em;padding:0!important;display:grid!important;place-items:center!important;text-align:center;border-radius:14px!important}
+body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl .vlgrab{width:104px!important;margin-left:-52px!important;height:26px!important;top:-25px!important;border-radius:52px 52px 0 0/26px 26px 0 0!important;background-position:center 7px!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>:is(.vlctl-left,.vlctl-right)>button.vlctl-collapse{width:72px!important;height:26px!important;top:-25px!important;right:14px!important;border-radius:36px 36px 0 0/26px 26px 0 0!important;padding-top:4px!important}
+.vctl .vl-skip{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#vlHold{position:fixed;transform:translateX(-50%);z-index:95;padding:7px 13px;border-radius:14px;background:#0b1f3af2;color:#fff;font-size:15px;font-weight:700;white-space:nowrap;pointer-events:none}
+/* Ders metni iki yandan eşit ve biraz içeride */
+#v #vls .vs{padding:0 9px!important}
+body.vlpagemode #v #vlpagescroll{margin-left:9px!important;margin-right:9px!important}
+body.rdpagemode #v #txt,body.vlmode #v #txt{padding-left:11px!important;padding-right:11px!important}
+/* Ayarlar: tek satırda hız, canlı örnek */
+#lxLessonSettings .lx-setline{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lx-rate{display:inline-flex!important;align-items:center;justify-content:center;gap:4px;flex:none;width:auto!important;min-width:76px;min-height:44px;margin:0!important;padding:0 10px 0 14px!important;border-radius:22px!important;border:1px solid var(--line)!important;background:var(--soft,var(--bg))!important;color:var(--ac)!important;font-size:16px;font-weight:800}
+.lx-rate svg{width:18px;height:18px}
+.lx-ms{margin:12px 14px 4px;padding:10px 14px 12px;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--ac) 35%,var(--line));background:var(--bg);color:var(--fg)}
+.lx-ms>small{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;opacity:.6;margin:0 0 6px}
+.lx-ms p{margin:0}.lx-msc>b{display:block;font-size:18px;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.lx-msr{display:flex;justify-content:space-between;gap:12px}.lx-msr p{display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.6;color:var(--muted)}.lx-msr p.first{font-size:18px;font-weight:800;color:var(--fg)}.lx-msr i{font-style:normal;width:22px;text-align:center;flex:none}.lx-msr i.n{width:18px;height:18px;margin:0 2px;border-radius:50%;background:color-mix(in srgb,var(--fg) 12%,transparent);font-size:11px;font-weight:800;display:grid;place-items:center}
+.lx-msi{flex:none;width:58px;height:58px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 12%,transparent);color:var(--ac)}.lx-msi svg{width:26px;height:26px}
+.lx-msw{font-size:20px;line-height:1.6}.lx-msk{display:flex;gap:8px;margin-top:8px!important;font-size:13px;font-weight:700}
+.lx-ms :is(.b,.y,.k){padding:1px 5px;border-radius:6px}.lx-ms .b{background:rgba(47,124,246,.3)}.lx-ms .y{background:#ffd45a;color:#241b00}.lx-msk .k{border:1px solid var(--line)}
+/* Kart tarayıcısı: kenardan kenara, dil seçici, her zaman görünen durum süzgeci, dokununca sıralayan başlıklar */
+.brd{margin-left:calc(50% - 50vw)!important;margin-right:calc(50% - 50vw)!important;width:100vw;max-width:none}
+.brd-bar{height:60px;padding:0 6px}.brd-bar .ad-ib svg{width:24px;height:24px}
+.brd-bar button.brd-t{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:48px;margin:0;padding:0 4px 0 8px;border:0;background:none;box-shadow:none;color:#fff;text-align:left}
+.brd-dn{flex:none;display:grid;place-items:center;pointer-events:none}.brd-dn svg{width:20px;height:20px}
+.brd-f{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;scrollbar-width:none;background:#fff;border-bottom:1px solid #e3e3e3}.brd-f::-webkit-scrollbar{display:none}
+.brd-f button{flex:none;min-height:40px;margin:0;padding:0 15px;border-radius:20px;border:1px solid #cfd8dc;background:#fff;color:#37474f;font-size:14px;font-weight:650;box-shadow:none}
+.brd-f button.on{background:#0277bd;border-color:#0277bd;color:#fff}
+.brd-s{padding:12px 14px 0}.brd-s input{min-height:48px;margin:0;border-radius:14px;border:1px solid #cfd8dc;background:#f5f7f8;color:#212121}
+.brd-h,.brd-r{padding:0 16px;gap:8px;grid-template-columns:minmax(0,1.5fr) minmax(0,1.15fr) minmax(0,1fr) 44px}
+.brd-h{padding-top:0;padding-bottom:0;height:46px}.brd-h button{min-width:0;min-height:44px;margin:0;padding:0;border:0;background:none;box-shadow:none;color:#555;font-size:14px;font-weight:700;text-align:left;white-space:nowrap}.brd-h button.on{color:#0277bd;text-decoration:underline;text-underline-offset:5px}
+.brd-h button:last-child,.brd-r span:last-child{text-align:right}
+.brd-r{min-height:54px}
+.brd-menu{left:10px!important;right:auto!important;min-width:250px}.brd-menu .brd-pk{display:flex;align-items:center;justify-content:space-between;gap:16px}.brd-menu .brd-pk.on{font-weight:800}.brd-menu .brd-pk small{opacity:.7}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl.rdctl #rdspd{width:46px!important;font-size:17px!important}
+body.rdpagemode .rd-title-line,body.vlmode .rd-title-line{padding-left:23px!important;padding-right:14px!important}
+/* çubuk ve cepler büyüdüğü için altta ayrılan yer de büyür (sayfa düğmeleri ve son satırlar altında kalmaz) */
+body.vlmode{--lx-bar:95px}
+#v .lq5 .vtop button.vx:first-child{height:46px!important;min-height:46px!important}
+body.vlpagemode:not(.vl-controls-collapsed) #v .vpgnav{margin-bottom:calc(var(--lx-bar) + 28px + env(safe-area-inset-bottom))!important}
+body.rdpagemode:not(.vl-controls-collapsed) #v{padding-bottom:calc(var(--lx-bar) + 24px + env(safe-area-inset-bottom))!important}
+.lx-ms .lx-msw .k{padding:1px 0}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl :is(#vspd2,#rdspd),body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl.rdctl #rdspd{width:auto!important;min-width:46px!important;max-width:58px!important;padding:0 5px!important}

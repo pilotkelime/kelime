@@ -20,7 +20,7 @@ const ranges={size:['Yazı boyutu',10,36],line:['Satır aralığı',1,2.5,.05],i
 const base={ui:{font:'system',size:16,icon:24,gap:12},dict:{font:'system',size:17,tr:14,en:14,image:52,line:1.35}};
 function range(k,f){
  if(f!=='size')return ranges[f];
- return ({ui:['Menü yazısı',14,20],dict:['Başlık kelimesi',13,26],gloss:['Kelimeye göre boyut (%)',28,70],list:['Kelime boyutu',12,34]})[k]||['Yazı boyutu',k==='main'?14:11,36];
+ return ({ui:['Menü yazısı',12,24],dict:['Başlık kelimesi',13,26],gloss:['Kelimeye göre boyut (%)',28,70],list:['Kelime boyutu',12,34]})[k]||['Yazı boyutu',k==='main'?14:11,36];
 }
 function read(p,k){
  const a=p.appearance||{};
@@ -65,7 +65,8 @@ function css(p){
  const a=p.appearance||{};
  if(a.ui){
   const o=read(p,'ui');
-  rule('body :is(.lx-crow-tx,.lx-src-tx) b,body .lx-sgroup,body #nav button small',face(o)+'font-size:'+o.size+'px;');
+  rule('body :is(.lx-crow-tx,.lx-src-tx) b,body .lx-sgroup',face(o)+'font-size:'+o.size+'px;');
+  rule('body #nav button small',face(o)+'font-size:'+Math.min(o.size,15)+'px;');// alt menü beş düğme: taşmasın
   rule('body :is(.lx-crow-tx,.lx-src-tx) small',face(o)+'font-size:'+(o.size-3)+'px;');
   rule('body #nav button .nav-icon,body :is(.lx-crow-ico,.lx-src-ico) .lx-i',`width:${o.icon}px;height:${o.icon}px;`);
   rule('body .lx-crow,body .lx-src',`padding-block:${o.gap}px;min-height:${44+2*o.gap}px;`);
@@ -181,7 +182,7 @@ window.lxTypeOpen=start=>{
   box.style.cssText='';box.className='lt-example';
   if(k==='ui'){
    box.style.cssText=face(o)+`font-size:${o.size}px;padding-block:${o.gap}px`;
-   box.innerHTML=`<span style="display:inline-flex;width:${o.icon}px;height:${o.icon}px">${lxIcon('bookopen','solo')}</span><b>Ders ayarları</b>`;
+   box.innerHTML=`<span style="display:inline-flex;width:${o.icon}px;height:${o.icon}px">${lxIcon('bookopen','solo')}</span><b>Örnek menü satırı</b>`;
   }else if(k==='dict'){
    box.style.cssText=face(o)+'line-height:'+o.line;
    box.innerHTML=`<span style="width:${o.image}px;height:${o.image}px">${lxIcon('dictionary','solo')}</span><div><b style="font-size:${o.size}px">book</b><div style="font-size:${o.tr}px">kitap</div><div style="font-size:${o.en}px">a written work</div></div>`;
@@ -215,7 +216,7 @@ window.lxTypeOpen=start=>{
   d.innerHTML=`<header><button data-act="cancel" class="lx-back" aria-label="Vazgeç" title="Geri">${lxIcon('back')}</button><b id="lxTypeTitle">${title}</b><button data-act="save">Kaydet</button></header>
   <p>${hint}</p>
   ${lesson?'<div class="lt-grid">'+choices('section',names)+'</div>':''}
-  <div class="lt-preview"><small>${names[k]||title} · Canlı önizleme</small><div class="lt-example"></div></div>
+  <div class="lt-preview"><small>ÖNİZLEME · ${lesson?names[k]:k==='ui'?'menüler böyle görünür':'sözlük böyle görünür'}</small><div class="lt-example"></div></div>
   ${child?'<label class="lt-link"><input type="checkbox" '+(follow?'checked':'')+'>Ana ders metninin ayarlarını kullan</label>':''}
   ${follow?'<p>Bu bölüm dersin varsayılan oranlarını kullanır. Ayrı düzenlemek için bağlantıyı kaldır.</p>':
    fields.map(slider).join('')+

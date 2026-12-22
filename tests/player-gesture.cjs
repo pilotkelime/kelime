@@ -10,7 +10,7 @@ const out={};out.s0=await st();
 const t0=Date.now();await drag(-40);out.up=await st();out.ms=Date.now()-t0;
 await p.screenshot({path:'/tmp/t/exp2.png'});
 await drag(40);out.down=await st();
-/* v702: orta cebe dokunmak = çekmece (aç / kapat); gizleme sağ cepte (video → çubuk) */await pos();await p.mouse.click(cx,cy);out.tap=await st();await pos();await p.mouse.click(cx,cy);await p.waitForTimeout(200);await p.locator('.vlctl-collapse').click();await p.locator('.vlctl-collapse').click();out.hidden=await st();await p.locator('.vlctl-collapse').click();out.tap2=await st();
+/* v702: orta cebe dokunmak = çekmece (aç / kapat); gizleme sağ cepte (video → çubuk) */await pos();await p.mouse.click(cx,cy);out.tap=await st();await pos();await p.mouse.click(cx,cy);await p.waitForTimeout(200);await p.locator('.vlctl-collapse').click();out.hidden=await st();await p.locator('.vlctl-collapse').click();out.tap2=await st();
 const order=await p.evaluate(()=>[...document.querySelectorAll('.vside button')].map(b=>b.id||b.title));out.order=order;
 out.gear=await p.evaluate(()=>!!document.querySelector('.vl-settings-btn svg circle')&&!document.querySelector('.vside button[title*="ayarlar"] ')?.textContent.includes('⚙'));
 console.log(JSON.stringify(out),er);
