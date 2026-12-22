@@ -68,7 +68,8 @@ const root=path.resolve(__dirname,'..'),zip=process.env.JSZIP_BROWSER||path.join
   const screen=async state=>{if(process.env.ZIP_SHOTS)await p.screenshot({path:path.join(process.env.ZIP_SHOTS,colorScheme+'-'+state+'.png')})};
   const hub=p.locator('.lx-data-drive');
   const setup=hub.locator('[aria-controls="lx-drive-config"]');
-  for(const sel of ['#syncgo','#lz-drive','.lx-data-auto','#lz-options','.lx-drive-settings']){
+  assert.equal(await hub.locator('.lx-drive-actions button').count(),1); // v756: one main button; the ZIP archive is inside the tools section
+  for(const sel of ['#syncgo','.lx-data-auto','#lz-options','.lx-drive-settings']){
    const control=hub.locator(sel);
    assert(await control.isVisible(),sel);
    assert((await control.boundingBox()).height>=44,sel);
@@ -79,6 +80,7 @@ const root=path.resolve(__dirname,'..'),zip=process.env.JSZIP_BROWSER||path.join
   await hub.locator('.lx-data-auto').tap();assert(!await p.isChecked('#lx-sync-auto'));
   assert.equal(await p.evaluate(()=>calls.length),0);
   await hit('options');await screen('start');
+  assert(await hub.locator('#lz-drive').isVisible());assert((await hub.locator('#lz-drive').boundingBox()).height>=44);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390);
   await hit('share');await wait('hazır');await screen('ready');
   assert.equal(await p.evaluate(()=>shares.length),0);
@@ -96,12 +98,12 @@ const root=path.resolve(__dirname,'..'),zip=process.env.JSZIP_BROWSER||path.join
   assert.match(await hub.locator('#bs').textContent(),/Son yedek/);
   await hit('reset');assert(await hub.locator('#lx-data-zip').isHidden());
   await p.evaluate(()=>{delete D.lastBackup;window.pauseTest=true});
-  await hit('drive');await wait('Duraklatıldı');
+  await hit('options');await hit('drive');await wait('Duraklatıldı');
   const n=await p.evaluate(()=>calls.length);
   assert.deepEqual(await p.evaluate(()=>calls.at(-1).slice(2)),['','sample@example.invalid']);assert.equal(await p.evaluate(()=>D.lastBackup),undefined);
   await hit('drive');await wait('Drive’da doğrulandı');
   assert.equal(await p.evaluate(()=>calls.length),n,'reusing login on resume');
-  await hit('reset');await p.evaluate(()=>{window.bad=true;delete D.lastBackup});await hit('drive');await wait('dosyası doğrulanamadı');
+  await hit('reset');await p.evaluate(()=>{window.bad=true;delete D.lastBackup});await hit('options');await hit('drive');await wait('dosyası doğrulanamadı');
   assert.equal(await p.evaluate(()=>D.lastBackup),undefined);
   await p.evaluate(()=>{localStorage.removeItem('lexora-gclient');go('bak')});
   assert.equal(await hub.locator('#lz-drive').count(),0);

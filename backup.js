@@ -44,7 +44,8 @@ const lxZip=(()=>{
    if(label)b.querySelector('span').textContent=label;
   };
   const active=job?.state==='active';
-  btn('drive',active?'Yükleniyor…':job?'Drive’a devam et':'ZIP arşivi',finished,busy||active);
+  // v756: the ZIP archive is secondary. Its button shows with the tools open or while a ZIP job exists.
+  btn('drive',active?'Yükleniyor…':job?'Drive’a devam et':'ZIP arşivi',finished||(!job&&document.getElementById('lx-data-zip').hidden),busy||active);
   const hint=el('drive')?.querySelector('small');
   if(hint)hint.textContent=job&&!finished?(job.total?job.next+'/'+job.total+' ZIP doğrulandı':active?'Hazırlanıyor…':'Hazırlık durdu'):'Ayrı klasöre tam kopya';
   btn('pause',stop?'Durduruluyor…':'Duraklat',!active,stop);
@@ -356,7 +357,7 @@ function lxAddTidy(root){root=root||document.querySelector('.lx-add');if(!root)r
 function lxDataTile(id,icon,title){return `<button type="button" class="lx-data-tile" aria-expanded="false" aria-controls="${id}" onclick="lxDataOpen('${id}',this)"><span class="lx-crow-ico">${lxIcon(icon)}</span><b>${title}</b></button>`}
 function lxDataRow(icon,title,desc,action){return `<button type="button" class="lx-crow lx-data-row" onclick="${action}"><span class="lx-crow-ico">${lxIcon(icon)}</span><span class="lx-crow-tx"><b>${title}</b></span>${lxIcon('chevron','lx-crow-go')}</button>`}
 function lxDataHd(title,info){return `<div class="lx-data-hd"><b>${title}</b>${info?lxI(info):''}</div>`}
-function lxDataOpen(id,button){const panel=document.getElementById(id);if(!panel)return;const open=panel.hidden;panel.hidden=!open;button.setAttribute('aria-expanded',String(open));if(open){if(id==='lx-data-zip'){lxZip.paint();lxZip.preload();lxZip.refresh()}panel.scrollIntoView({block:'center'})}}
+function lxDataOpen(id,button){const panel=document.getElementById(id);if(!panel)return;const open=panel.hidden;panel.hidden=!open;button.setAttribute('aria-expanded',String(open));if(open){if(id==='lx-data-zip'){lxZip.paint();lxZip.preload();lxZip.refresh()}panel.scrollIntoView({block:'center'})}else if(id==='lx-data-zip')lxZip.paint()}
 function lxDataImport(src){go('add');if(typeof lxOpenAddSrc==='function')lxOpenAddSrc(src)}
 function lxDataBack(fallback='settings'){if(typeof lxRouteDepth==='number'&&lxRouteDepth>0&&history.state&&history.state.lexoraRoute)history.back();else go(fallback)}
 // Share the same ZIP job, progress and resume controls with both delivery methods.
@@ -369,8 +370,9 @@ function lxZipTools(){
     <a id="lz-link" style="box-sizing:border-box" class="lx-btn lx-btn-secondary" target="_blank" rel="noopener noreferrer" hidden>${lxIcon('folder')}Drive klasörünü aç</a>
     <button type="button" id="lz-reset" class="lx-btn lx-btn-secondary" onclick="lxZip.reset()" hidden><span>Yeni yedek</span></button>
     <button type="button" id="lz-options" aria-expanded="false" aria-controls="lx-data-zip" onclick="lxDataOpen('lx-data-zip',this)">
-      ${lxIcon('download')}<span>ZIP indir veya paylaş</span>${lxIcon('down')}
+      ${lxIcon('download')}<span>ZIP arşivi, indir veya paylaş</span>${lxIcon('down')}
     </button>
+    ${localStorage.getItem('lexora-gclient')?`<button type="button" id="lz-drive" class="lx-btn lx-btn-secondary" onclick="lxZip.drive()" hidden>${lxIcon('folder')}<span>ZIP arşivi</span><small>Ayrı klasöre tam kopya</small></button>`:''}
     <section id="lx-data-zip" hidden aria-label="Tam yedek al">
       <small>Kelimeler, dersler, ilerleme ve resimler bir veya daha fazla ZIP dosyasına kaydedilir.</small>
       <select id="lz-part" aria-label="ZIP parçası" onchange="lxZip.choose(Number(this.value))" hidden></select>

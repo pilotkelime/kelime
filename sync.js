@@ -346,6 +346,35 @@ async function runUnlocked(say,interactive,policy){
   let nu=0,nd=0;const matched=Object.keys(LI).filter(k=>RI[k]&&+RI[k].size===LI[k]).length,total=matched+up.length+down.length;
   const imgProgress=()=>say('Resimler: '+(matched+nu+nd)+'/'+total+' · '+(total-matched-nu-nd)+' kaldı');
   imgProgress();
+  // v756: many missing pictures go up through the service worker (drive-up.js),
+  // so the upload continues with the screen off. This page only watches,
+  // renews the Google session and restarts the worker when it stops.
+  const worker=typeof lxUp!=='undefined'&&navigator.locks&&navigator.serviceWorker&&navigator.serviceWorker.controller;
+  if(worker&&up.length>=12){
+   const grantNow=()=>{const t=JSON.parse(localStorage.getItem(TOK)||'null');if(!t||!t.tok)throw new Error('GIRIS');return t};
+   const renew=async()=>{if(!cached()){try{await silentToken()}catch(e){await token()}}return grantNow()};
+   let t=await renew();
+   const job=await lxUp.start(up.map(k=>[k,RI[k]?RI[k].id:'']),t.tok,t.exp);
+   const kick=()=>{const w=navigator.serviceWorker.controller;if(w)w.postMessage({type:lxUp.name})};
+   kick();let seen=-1,moved=Date.now();
+   for(;;){
+    if(stopReq){await lxUp.stop();throw new Error('DURDURULDU')}
+    await sleep(1500);
+    const m=await lxUp.read();
+    if(!m||m.id!==job.id)throw new Error('Ağ hatası. Yükleme sırası değişti.');
+    if(m.done!==nu){nu=m.done;say('Resimler: '+(matched+nu+nd)+'/'+total+' · '+(total-matched-nu-nd)+' kaldı · ekran kapalıyken de sürer')}
+    if(m.state==='done')break;
+    if(m.state==='error')throw new Error('Drive yüklemesi durdu: '+m.msg);
+    if(m.state==='stopped')throw new Error('DURDURULDU');
+    if(m.state==='auth'||!cached()){t=await renew();await lxUp.grant(t.tok,t.exp);kick();moved=Date.now();continue}
+    if(m.state==='waiting'){if(navigator.onLine!==false){await lxUp.grant(t.tok,t.exp);kick()}moved=Date.now();continue}
+    // Active but silent: the browser stopped the worker. Start the next run.
+    if(m.done!==seen){seen=m.done;moved=Date.now()}
+    else if(Date.now()-moved>8000){moved=Date.now();if(!(await navigator.locks.query()).held.some(l=>l.name===lxUp.name))kick()}
+   }
+   for(const k of up)base.im[k]=LI[k];
+   await kvPut('sync',base)
+  }else
   await pool(up,4,async k=>{const b=await getImg(k);if(!b)return;const r=RI[k];await put('i-'+encodeURIComponent(k),b,b.type||'application/octet-stream',r&&r.id,{});base.im[k]=b.size;nu++;if((nu+nd)%10===0||matched+nu+nd===total)imgProgress();if(nu%150===0)await kvPut('sync',base)});
   let batch=[];
   const flushImages=async()=>{if(!batch.length)return;const x=batch;batch=[];await putImgs(x);for(const [kk,b] of x){base.im[kk]=b.size;nd++;try{delete urls[kk];delete dataUrls[kk]}catch(e){}}imgProgress()};
@@ -453,7 +482,6 @@ window.syncBox=function(zipTools=''){
     ${setup}
     ${cid?`<div class="lx-drive-actions">
       <button type="button" id="syncgo" data-running="${busy}" onclick="syncGo()">${syncAction()}</button>
-      <button type="button" id="lz-drive" onclick="lxZip.drive()">${lxIcon('folder')}<span>ZIP arşivi</span><small>Ayrı klasöre tam kopya</small></button>
     </div>`:''}
     <div id="sm" role="status">${busy?'Sürüyor: '+esc(curMsg):''}</div>
     <div id="sync-conflicts"></div>

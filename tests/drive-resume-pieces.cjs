@@ -93,7 +93,7 @@ async function until(f,n=300){for(let i=0;i<n;i++){if(await f())return;await sle
   await putImgs([['A.jpg',big(1)],['B.jpg',big(2)],['C.jpg',big(3)]]);
   go('bak')
  });
- await p.tap('#lz-drive');
+ if(await p.locator('#lz-drive').isHidden())await p.tap('#lz-options');await p.tap('#lz-drive');
  // 1) Several short runs chain while the page is open.
  await until(()=>sessions[0]?.got.length>=64*12);
  assert(asks>=1,'a later run asked Drive for the confirmed offset');
@@ -127,7 +127,7 @@ async function until(f,n=300){for(let i=0;i<n;i++){if(await f())return;await sle
  // 4) A browser that hides Drive's progress header falls back to one request.
  hide=true;slow=0;
  await p.evaluate(()=>{window.google={accounts:{oauth2:{initTokenClient:c=>({requestAccessToken(){c.callback({access_token:'test-only',expires_in:3600})}})}}};return putImgs([['D.jpg',new Blob([new Uint8Array(900).fill(4)])]])});
- await p.tap('#lz-reset');await p.tap('#lz-drive');
+ await p.tap('#lz-reset');if(await p.locator('#lz-drive').isHidden())await p.tap('#lz-options');await p.tap('#lz-drive');
  await until(()=>files.length===2);
  assert(files[1].buf.length>900);assert.deepEqual(made[1].parents,[homeDir.id],'second backup reuses the same home folder');assert.equal(whole,1,'one whole-file request');
  assert.deepEqual(errors,[]);

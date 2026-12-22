@@ -77,7 +77,7 @@ async function until(f){for(let n=0;n<150;n++){if(await f())return;await sleep(1
   });
   assert.match(await p.locator('#lz-status').textContent(),/Yedek yarım kaldı/);
  }
- await p.tap('#lz-drive');
+ if(await p.locator('#lz-drive').isHidden())await p.tap('#lz-options');await p.tap('#lz-drive');
  try{await until(()=>second)}catch(e){console.log(await p.evaluate(()=>lxTransfer.read()),errors);throw e}
  assert(await p.evaluate(async()=>{
   const j=await lxTransfer.read();
