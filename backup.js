@@ -297,7 +297,7 @@ function backupShare(){return lxZip.share()}
 // Independent of rolling daily snapshots; keep the state immediately before a restore.
 const RESTORE_RECOVERY='restoreRecovery',RESTORE_RECOVERY_META='restoreRecoveryMeta';
 async function restoreRecoveryGet(key=RESTORE_RECOVERY){const db=await dataDb();return new Promise((ok,no)=>{const r=db.transaction('kv').objectStore('kv').get(key);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
-async function restoreKv(write){const db=await dataDb();return new Promise((ok,no)=>{const t=db.transaction('kv','readwrite');t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error);try{write(t.objectStore('kv'))}catch(e){try{t.abort()}catch(_){}no(e)}})}
+async function restoreKv(write){const db=await dataDb();if(typeof lxGenTx==='function')return lxGenTx(db,write);return new Promise((ok,no)=>{const t=db.transaction('kv','readwrite');t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error);try{write(t.objectStore('kv'))}catch(e){try{t.abort()}catch(_){}no(e)}})}
 async function restoreImageGet(k){const db=await idb();return new Promise((ok,no)=>{const r=db.transaction('i').objectStore('i').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 async function safeRestore(next,images=[],prepare){
  if(!next||!next.words||!Array.isArray(next.texts)||!window.booted||noSave)throw new Error('Veri deposu geri yüklemeye hazır değil.');

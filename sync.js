@@ -158,6 +158,9 @@ function idleSide(k,l,r){
 // yeni olan taraftan alınır (mergeWord ile aynı bölünmezlik kuralı).
 // Damgalar eşitse ya da yoksa: kullanıcı Yedekle'ye bastıysa (preferLocal) bu cihaz geçerli; otomatik çalışmada karar verilmez (null).
 // "Anki planını sıfırla" ile sıfırlanan kart Drive'daki daha eski bir tekrarla ezilmez. Ortak geçmişi OLAN gerçek çakışmalara dokunmaz.
+// v790: Drive'dan gelen kayıt, bu cihazdakinden ESKİ bir düzenlemeye aitse (içerik farklı ve amod'u daha küçük) geriye gidiş sayılır:
+// başka bir cihaz eski veriyi Drive'a yazmıştır. Böyle kayıt bu cihazdaki yeni içeriğin üzerine yazılmaz.
+function staleRemote(l,r){const n=w=>Number.isFinite(w&&w.amod)&&w.amod>0?w.amod:0;return n(l)>n(r)&&wordHashes(l)[0]!==wordHashes(r)[0]}
 function noBaseMerge(k,l,r,preferLocal){
  const num=v=>Number.isFinite(v)&&v>0?v:0,cAt=w=>Math.max(num(w.amod),num(w.imgAt)),sAt=w=>num(w.sc&&w.sc.lr);
  if(l.amod!==undefined&&typeof l.amod!=='number'||r.amod!==undefined&&typeof r.amod!=='number')return null;
@@ -272,7 +275,7 @@ async function runUnlocked(say,interactive,policy,recovering){
   for(const k in L){lh[k]=hj(L[k]);byShard[shard(k)].push(k);if(lh[k]===base.wh[k]&&(!Array.isArray(base.wf[k])||base.wf[k][4]!==lh[k]))base.wf[k]=[...wordHashes(L[k]),lh[k]]}
   const baseByShard=Array.from({length:NSH},()=>[]);for(const k in base.wh)baseByShard[shard(k)].push(k);
   const changed=new Set();for(const k in L)if(lh[k]!==base.wh[k])changed.add(shard(k));for(const k in base.wh)if(!(k in L))changed.add(shard(k));
-  let delPlan=0;const newBase={},baseN0=Object.keys(base.wh).length;let noBaseN=0,lastCk=Date.now();
+  let delPlan=0,staleN=0;const newBase={},baseN0=Object.keys(base.wh).length;let noBaseN=0,lastCk=Date.now();
   const todoN=[];for(let s=0;s<NSH;s++){const rem=F['w-'+s],rH=rem&&rem.appProperties&&rem.appProperties.h;if((!!rH&&rH!==base.sh['w-'+s])||changed.has(s)||(!rem&&base.sh['w-'+s]!==undefined))todoN.push(s)}
   // Inspect every affected shard before asking for decisions. Never commit
   // a partial shard. A batch selected mid-run also covers earlier deferrals.
@@ -313,6 +316,7 @@ async function runUnlocked(say,interactive,policy,recovering){
      }
      fin[k]=m;if(hj(m)!==lh[k])sops.push([k,m,lh[k]]);if(hj(m)!==rhh)differsFromRemote=true;continue}
     if(d==='L'){fin[k]=l;if(remoteChanged&&lh[k]!==rhh)differsFromRemote=true}
+    else if(d==='R'&&!recovering&&l!==undefined&&r!==undefined&&staleRemote(l,r)){const m=noBaseMerge(k,l,r,true)||l;fin[k]=m;if(hj(m)!==lh[k])sops.push([k,m,lh[k]]);differsFromRemote=true;staleN++}
     else if(d==='R'){fin[k]=r;sops.push([k,r,lh[k]])}
     else{if(l!==undefined){sops.push([k,undefined,lh[k]]);partDeletes++}else if(remoteChanged&&r!==undefined)differsFromRemote=true}}
    if(unresolved){
@@ -418,7 +422,7 @@ async function runUnlocked(say,interactive,policy,recovering){
   await kvPut('sync',base);
   if(applied||nd){save();try{await flush()}catch(e){}if(!document.body.classList.contains('reviewing')){try{draw()}catch(e){}}}
   clearPending();seenDV=dvAtStart;lastRun=Date.now();localStorage.setItem(LAST,String(lastRun));localStorage.removeItem(ERR);localStorage.removeItem('lexora-gneed');localStorage.setItem(ON,'1');
-  return{words:Object.keys(D.words).length,batch:pass.count,noBase:noBaseN,applied,up:nu,down:nd,sec:Math.round((Date.now()-t0)/1000)};
+  return{words:Object.keys(D.words).length,batch:pass.count,noBase:noBaseN,stale:staleN,applied,up:nu,down:nd,sec:Math.round((Date.now()-t0)/1000)};
  }catch(e){
   try{if(base)await ckpt()}catch(x){clearPending();throw x}
   if(e.name==='TimeoutError')e=new Error('Ağ hatası. Drive yanıt vermedi.');
@@ -583,5 +587,5 @@ document.addEventListener('visibilitychange',()=>{
  if(autoEnabled()&&!busy&&!stopReq&&(pending()||resumeWanted||localStorage.getItem(ERR)))setTimeout(reconnect,600);
  if(Date.now()-lastRun>(localStorage.getItem(ERR)?20*1000:5*60*1000))setTimeout(auto,800)
 });
-window.syncDebug={h53,decide,shard,auto,silentToken,wordHashes,mergeWord,chooseConflict,conflictPanelHtml,idleSide,noBaseMerge};
+window.syncDebug={staleRemote,h53,decide,shard,auto,silentToken,wordHashes,mergeWord,chooseConflict,conflictPanelHtml,idleSide,noBaseMerge};
 })();
