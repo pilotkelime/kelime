@@ -242,8 +242,8 @@ window.lxTypeOpen=(start,host)=>{
   <div class="lt-preview"><small>ÖNİZLEME · ${lesson?names[k]:k==='ui'?'menüler böyle görünür':'sözlük böyle görünür'}</small><div class="lt-example"></div></div>
   ${child?'<label class="lt-link lt-sw"><input type="checkbox" role="switch" '+(follow?'checked':'')+'>Ana ders metninin ayarlarını kullan</label>':''}
   ${follow?'<p>Bu bölüm dersin varsayılan oranlarını kullanır. Ayrı düzenlemek için bağlantıyı kaldır.</p>':
-   fields.map(f=>slider(f)+(k==='dict'&&f==='tr'?`<label class="lt-link lt-sw"><input type="checkbox" role="switch" data-sync ${sync?'checked':''}> Kelime kartı ve anlam birlikte büyüsün</label>`:'')).join('')+
-   (k==='dict'?['Tr','En'].map(f=>`<label class="lt-link lt-sw"><input type="checkbox" role="switch" data-dl="${f}" ${DL[f]?'checked':''}> ${f==='Tr'?'🇹🇷 Türkçe anlam':'🇬🇧 İngilizce anlam'} görünsün</label>`).join(''):'')+
+   '<div class="lt-card">'+fields.map(f=>slider(f)+(k==='dict'&&f==='tr'?`<label class="lt-link lt-sw"><input type="checkbox" role="switch" data-sync ${sync?'checked':''}> Kelime kartı ve anlam birlikte büyüsün</label>`:'')).join('')+
+   (k==='dict'?['Tr','En'].map(f=>`<label class="lt-link lt-sw"><input type="checkbox" role="switch" data-dl="${f}" ${DL[f]?'checked':''}> ${f==='Tr'?'🇹🇷 Türkçe anlam':'🇬🇧 İngilizce anlam'} görünsün</label>`).join(''):'')+'</div>'+
    (lesson?'<h4>Kalınlık</h4><div class="lt-grid">'+choices('weight',{normal:'Normal',bold:'Kalın'})+'</div><h4>Yazı rengi</h4><div class="lt-grid">'+choices('color',colors)+'</div>':'')+
    '<h4>Yazı tipi</h4><p>Örnekler cihazındaki yazı tipleriyle gösterilir. Bazıları aynı görünebilir.</p><div class="lt-grid">'+
    choices('font',Object.fromEntries(Object.entries(fonts).map(([id,[label,note]])=>[id,`<b>${label} · Aa</b><small>${note}</small>`])))+

@@ -146,8 +146,8 @@ function dSelBar(){if(!window.dSel)return;document.body.classList.add('dsel-mode
 // v672: seçili kelimeleri sözlükten sil (onaylı). Anlam kartları (#n) birlikte gider; bu köke bağlı çekimli biçimlerin bağı çözülür.
 function dSelDel(){if(!dSel||!dSel.size)return;const ks=[...dSel].filter(k=>D.words[k]);if(!ks.length)return;
  const names=ks.slice(0,5).map(k=>D.words[k].w||k.slice(3)).join(', ')+(ks.length>5?'…':'');
- if(!confirm(ks.length+' kelime sözlükten kalıcı olarak silinsin mi?\n'+names+'\nKartı, resmi ve tekrar geçmişi de silinir. Geri alınamaz.'))return;
- const S=new Set(ks);for(const k of ks){delete D.words[k];for(let i=1;i<=8;i++)delete D.words[k+'#'+i]}
+ if(!confirm(ks.length+' kelime sözlükten silinsin mi?\n'+names+'\nKartıyla birlikte 7 gün çöp kutusunda durur.'))return;
+ lxTrash.words(ks);const S=new Set(ks);for(const k of ks){delete D.words[k];for(let i=1;i<=8;i++)delete D.words[k+'#'+i]}
  for(const w of Object.values(D.words))if(w&&w.of&&S.has(w.of))delete w.of;
  try{DV++}catch(_){}save();dSelEnd();toast('🗑 '+ks.length+' kelime silindi');draw()}
 // v673: içi tamamen boş kayıtlar (anlam, cümle, kart, resim, tekrar geçmişi yok; yok sayılan/bağlı biçim değil) listede görünmez → tek düğmeyle silinir
@@ -338,8 +338,8 @@ function lxRowLvSet(k,n){const w=D.words[k];if(!w)return;if(n===0){w.s=3;return}
 function lxWordDelete(k){const w0=D.words[k];if(!w0)return;const base=(w0.of&&w0.sn&&D.words[w0.of])?w0.of:k.split('#')[0],w=D.words[base]||w0,keys=[base];
  for(let i=1;i<=8;i++)if(D.words[base+'#'+i])keys.push(base+'#'+i);if(!keys.includes(k))keys.push(k);
  const has=[w.note?'Anki kartı':'',(w.img||(w.imgs&&w.imgs.length))?'resmi':'',(w.sc&&(w.sc.reps>0))?'tekrar ilerlemesi':''].filter(Boolean);
- if(!confirm('“'+(w.w||base)+'” sözlükten silinsin mi?'+(has.length?'\n\nBu kelimenin '+has.join(', ')+' var; onlar da gider.':'')+'\n\nMetinde geçiyorsa yeniden mavi (yeni kelime) görünür.'))return;
- const snap={};for(const x of keys){if(D.words[x])snap[x]=JSON.parse(JSON.stringify(D.words[x]));delete D.words[x]}
+ if(!confirm('“'+(w.w||base)+'” sözlükten silinsin mi?'+(has.length?'\n\nBu kelimenin '+has.join(', ')+' da birlikte gider; 7 gün çöp kutusunda durur.':'')+'\n\nMetinde geçiyorsa yeniden mavi (yeni kelime) görünür.'))return;
+ lxTrash.words(keys);const snap={};for(const x of keys){if(D.words[x])snap[x]=JSON.parse(JSON.stringify(D.words[x]));delete D.words[x]}
  try{DV++}catch(_){}save();const re=()=>{try{if(typeof dictList==='function'&&document.getElementById('dlist'))dictList(true);if(typeof dictNet==='function')dictNet()}catch(_){}};re();
  try{undoBar('🗑 '+(w.w||base)+' silindi',snap);const b=document.getElementById('undob');if(b)b.querySelector('button').addEventListener('click',()=>setTimeout(()=>{try{DV++}catch(_){}re()},60))}catch(_){toast('Silindi')}}
 // v798: kelime kartından (ders, Kart onarımı, sözlük) silme: onaylanınca kart kapanır, açık ekran yenilenir

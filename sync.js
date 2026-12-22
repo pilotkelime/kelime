@@ -3,7 +3,7 @@
 (function(){
 const CID='lexora-gclient',TOK='lexora-gtok',ON='lexora-gsync',LAST='lexora-gsynclast',ERR='lexora-gsyncerr',SCOPE='https://www.googleapis.com/auth/drive.appdata',NSH=64;
 const UNION=new Set(['texts','courses']);
-const SKIP_REST=new Set(['day','texts','words','revlog','lastBackup','lang','curCourse','rspd','vspd','vcc','vmini','vlMode','vloop','fs','soOpen','so','showAI','aiChat','autoSay','igSz','igPart','df','bsz','testOpt','vtr']);
+const SKIP_REST=new Set(['trash','uiAt','day','texts','words','revlog','lastBackup','lang','curCourse','rspd','vspd','vcc','vmini','vlMode','vloop','fs','soOpen','so','showAI','aiChat','autoSay','igSz','igPart','df','bsz','testOpt','vtr']);
 let busy=false,inter=false,seenDV=-1,lastRun=0,stopReq=false,resumeWanted=false;
 // Device-local consent: opt in again after updating; manual sync never enables it.
 const AUTO_PREF='lexora-gauto';

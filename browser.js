@@ -55,7 +55,7 @@ function bulk(a){const ks=[...br.sel].filter(k=>D.words[k]),m=$('#bm2'),done=msg
   $('#btr').onclick=()=>{ks.forEach(k=>{const w=D.words[k],r=new Set(tg());w.tags=(w.tags||'').split(/\s+/).filter(t=>t&&!r.has(t)).join(' ')});done('Etiket kaldırıldı')};return}
  const conf2=(txt,fn)=>{m.innerHTML=`<div class="box">${txt}<div class="row"><button id="bok">Evet</button><button onclick="$('#bm2').textContent=''">Vazgeç</button></div></div>`;$('#bok').onclick=fn};
  if(a==='reset')conf2(`<b>${ks.length} kartın</b> tekrar geçmişi silinip yeni kart yapılsın mı?`,()=>{ks.forEach(k=>D.words[k].sc={t:0,due:0,ivl:0,fac:0,reps:0,lapses:0,step:0,pos:Date.now()});done(ks.length+' kart sıfırlandı')});
- if(a==='del')conf2(`<b>${ks.length} kart silinsin mi?</b> Kelimeler havuzdan çıkar.`,()=>{ks.forEach(k=>delete D.words[k]);br.sel.clear();done(ks.length+' kart silindi')})}
+ if(a==='del')conf2(`<b>${ks.length} kart silinsin mi?</b> Kelimeler havuzdan çıkar.`,()=>{lxTrash.words(ks);ks.forEach(k=>delete D.words[k]);br.sel.clear();done(ks.length+' kart silindi')})}
 
 function bulkFlag(i){const ks=[...br.sel].filter(k=>D.words[k]);ks.forEach(k=>{D.words[k].flag=i;D.words[k].amod=Date.now()});try{DV++}catch(_){}save();toast(i?ks.length+' karta bayrak':'Bayraklar kaldırıldı');draw()}
 

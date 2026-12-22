@@ -21,8 +21,8 @@ window.revDueDo=function(){const k=cur();if(!k)return;const n=Math.max(0,parseIn
 // ── Unut (yeni karta çevir) / Sil ──
 window.revForget=function(){if(!cur())return;sheet(`<b>Kart unutulsun mu?</b><small>Tekrar geçmişi silinir, kart yeni kart olur.</small><button onclick="revForgetDo()">Evet, unut</button><button onclick="closeSheet()">Vazgeç</button>`)};
 window.revForgetDo=function(){const k=cur();if(!k)return;const w=D.words[k];snap();w.sc={t:0,due:0,ivl:0,fac:0,reps:0,lapses:0,step:0,pos:Date.now()};w.due=0;w.lv=1;closeSheet();toast('♻️ Kart yeni kart yapıldı');rv.ans=false;save();revShow()};
-window.revDelete=function(){if(!cur())return;sheet(`<b>Kart silinsin mi?</b><small>Kelime havuzdan çıkar. Geri alınamaz.</small><button class="pxd" onclick="revDeleteDo()">Sil</button><button onclick="closeSheet()">Vazgeç</button>`)};
-window.revDeleteDo=function(){const k=cur();if(!k)return;delete D.words[k];rv.undo=null;closeSheet();toast('🗑 Kart silindi');rv.ans=false;save();revShow()};
+window.revDelete=function(){if(!cur())return;sheet(`<b>Kart silinsin mi?</b><small>Kelime 7 gün çöp kutusunda durur.</small><button class="pxd" onclick="revDeleteDo()">Sil</button><button onclick="closeSheet()">Vazgeç</button>`)};
+window.revDeleteDo=function(){const k=cur();if(!k)return;lxTrash.words([k]);delete D.words[k];rv.undo=null;closeSheet();toast('🗑 Kart silindi');rv.ans=false;save();revShow()};
 
 // ── Beyaz tahta ──
 window.revBoard=function(){closeSheet();const f=document.querySelector('#cf');if(!f)return;let b=document.getElementById('wb');if(b){b.remove();return}

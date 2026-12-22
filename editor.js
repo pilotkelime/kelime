@@ -45,7 +45,7 @@ async function previewCard(){const{w,m,f}=collectEditor(),tmp={...w,note:{mid:ed
  const p=document.createElement('div');p.className='pv';p.innerHTML=`<div class="rtop"><button onclick="this.closest('.pv').remove()">←</button><span class="rdn">Önizleme</span><button id="pvf">Ön</button><button id="pvb">Arka</button></div><iframe id="pvi" sandbox="allow-scripts" title="Önizleme"></iframe>`;document.body.append(p);
  const show=async a=>{$('#pvi').srcdoc=await cardHtml(tmp,a,false,true)};$('#pvf').onclick=()=>show(false);$('#pvb').onclick=()=>show(true);show(true)}
 function resetCard(){$('#edm').innerHTML=`<div class="box">Kartın tekrar geçmişi silinip yeni kart yapılsın mı?<div class="row"><button onclick="const w=D.words[ed.k];w.sc={t:0,due:0,ivl:0,fac:0,reps:0,lapses:0,step:0,pos:Date.now()};save();$('#edm').textContent='Kart yeni karta çevrildi.'">Evet</button><button onclick="$('#edm').textContent=''">Vazgeç</button></div></div>`}
-function delCard(){$('#edm').innerHTML=`<div class="box"><b>Kart silinsin mi?</b> Kelime de havuzdan çıkar (metinde yeniden mavi görünür).<div class="row"><button onclick="delete D.words[ed.k];save();closeEditor(true)">Sil</button><button onclick="$('#edm').textContent=''">Vazgeç</button></div></div>`}
+function delCard(){$('#edm').innerHTML=`<div class="box"><b>Kart silinsin mi?</b> Kelime de havuzdan çıkar (metinde yeniden mavi görünür).<div class="row"><button onclick="lxTrash.words([ed.k]);delete D.words[ed.k];save();closeEditor(true)">Sil</button><button onclick="$('#edm').textContent=''">Vazgeç</button></div></div>`}
 
 const keyOf=w=>Object.keys(D.words).find(k=>D.words[k]===w);
 
