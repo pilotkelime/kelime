@@ -210,8 +210,8 @@ async function lxSlotApply(words,k,items,read,staged){
  const last=A.reduce((m,x,i)=>x?i:m,-1),names=A.slice(0,last+1).map((x,i)=>x||(info[i]?.blank?'lxslot_bos.png':''));
  if(names.some(x=>!x))throw Error('Anlam sırasında boşluk kalıyor');
  const idx=(D.models?.[w.note?.mid]?.flds||[]).indexOf('Resim');
- if(w.note&&idx<0)throw Error('Kartta Resim alanı yok');
- const next=lxPhotoPatch(w,names,idx);
+ // v747: kartın not türünde Resim alanı yoksa (ör. öbek kartları ya da silinmiş tür) resim yine de kelimeye yerleşir; Anki notuna dokunulmaz
+ const noFld=!!w.note&&idx<0,next=noFld?{...lxPhotoPatch({...w,note:null},names,-1),note:w.note}:lxPhotoPatch(w,names,idx);
  const gs=new Set(w.gs||[]);items.forEach(it=>gs.add(it.j));
  const gsh={...(w.gsh||{})};items.forEach(it=>{if(info[it.j]?.ex)gsh[it.j]=lxSlotHash(k,info[it.j].ex)});
  const rd=(w.rd||[]).filter(j=>!items.some(it=>it.j===j));
