@@ -40,6 +40,8 @@ const root=path.resolve(__dirname,'..'),zip=process.env.JSZIP_BROWSER||path.join
     const u=new URL(url);if(init.headers.Authorization!=='Bearer demo-only')throw Error('Auth');
     if(u.pathname.endsWith('/about'))return Response.json({user:{emailAddress:'sample@example.invalid'}});
     if(u.pathname.endsWith('/generateIds'))return Response.json({ids:['test'+ ++i]});
+    if(u.pathname.endsWith('/files')&&(!init.method||init.method==='GET'))return Response.json({files:[]}); // v751 home lookup, v750 tidy list
+    if(u.pathname.endsWith('/files')&&init.method==='POST'&&!u.pathname.includes('/upload/')&&JSON.parse(init.body).appProperties?.lexoraHome)return Response.json({...JSON.parse(init.body),shared:false});
     if(u.pathname.endsWith('/files')&&init.method==='POST'){
      const obj=JSON.parse(init.body);
      if(u.pathname.includes('/upload/')){

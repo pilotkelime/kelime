@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,'..');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(f){for(let n=0;n<150;n++){if(await f())return;await sleep(100)}throw Error('Timeout: '+f)}
 (async()=>{
- let folder,meta,serial=0,folders=0,origin,release,second=false;
+ let folder,meta,serial=0,folders=0,homes=0,origin,release,second=false;
  const gate=new Promise(ok=>release=ok),files=[];
  const server=http.createServer(async(req,res)=>{
   const u=new URL(req.url,origin);
@@ -14,6 +14,7 @@ async function until(f){for(let n=0;n<150;n++){if(await f())return;await sleep(1
    assert.equal(req.headers.authorization,'Bearer test-only');
    const pieces=[];for await(const piece of req)pieces.push(piece);const buf=Buffer.concat(pieces);
    if(u.pathname.endsWith('/generateIds'))return send({ids:['test'+ ++serial]});
+   if(u.pathname==='/drive/v3/files'&&req.method==='GET')return send({files:[]}); // v751 home lookup, v750 tidy list
    if(u.searchParams.get('uploadType')==='multipart'){
     const boundary=req.headers['content-type'].split('boundary=')[1];
     const data=buf.subarray(buf.indexOf('Content-Type: application/zip\r\n\r\n')+Buffer.byteLength('Content-Type: application/zip\r\n\r\n'),buf.lastIndexOf('\r\n--'+boundary));
@@ -26,7 +27,8 @@ async function until(f){for(let n=0;n<150;n++){if(await f())return;await sleep(1
     if(u.pathname.startsWith('/upload/')){
      meta=info;if(files.length===2)return send({});res.setHeader('location',origin+'/upload/run');return send({})
     }
-    folders++;folder={...info,shared:false};return send(folder)
+    if(info.appProperties?.lexoraHome){homes++;return send({...info,shared:false})}
+    assert.equal(info.parents?.length,1);folders++;folder={...info,shared:false};return send(folder)
    }
    if(u.pathname==='/upload/run'){
     const record={...meta,size:buf.length,shared:false};
@@ -108,7 +110,7 @@ async function until(f){for(let n=0;n<150;n++){if(await f())return;await sleep(1
  },files[0].buf.toString('base64'));
  if(process.env.OLD_QUEUE)assert.equal(archive.data.words.old.w,'old');
  assert.equal(archive.parts,3);assert(archive.data.words);assert.equal(archive.v,2);
- assert.equal(files.length,3);assert.equal(folders,1);assert.equal(new Set(files.map(x=>x.record.id)).size,3);
+ assert.equal(files.length,3);assert.equal(folders,1);assert.equal(homes,1);assert.equal(new Set(files.map(x=>x.record.id)).size,3);
  assert.equal(new Set(files.map(x=>x.record.appProperties.lexoraSet)).size,1);
  assert(files[2].buf.includes(Buffer.from('third'))&&!files[2].buf.includes(Buffer.from('CHANGED')));
  assert.deepEqual(errors,[]);console.log('OK: SW, reload, '+(process.env.KILL_WORKER?'worker restart':'closed tab')+', immutable images, one private folder, 3/3 verified.');

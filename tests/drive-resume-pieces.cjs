@@ -113,6 +113,7 @@ async function until(f,n=300){for(let i=0;i<n;i++){if(await f())return;await sle
  await p.evaluate(()=>go('bak'));
  await p.waitForFunction(()=>D.lastBackup&&document.querySelector('#lz-status')?.textContent.includes('1/1'),null,{timeout:8000});
  // 3b) Drive is tidied: newest other complete backup stays, older and half ones go to trash.
+ await until(()=>trashed.length>=2&&moved.length>=1,100);
  assert.deepEqual(trashed.slice().sort(),['halfC','okB'],'only old own folders are trashed: '+trashed);
  assert.equal(homeDir.name,'Lexora Yedekleri');assert.deepEqual(made[0].parents,[homeDir.id],'the backup folder is created inside the one home folder');
  assert.deepEqual(moved,[['okA',homeDir.id,'root0']],'the kept older backup moves into the home folder');
