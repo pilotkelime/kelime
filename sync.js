@@ -153,6 +153,28 @@ function idleSide(k,l,r){
  return test(l,r)?'R':test(r,l)?'L':null;
 }
 
+// v781: ORTAK GEÇMİŞ YOKKEN (bu cihazda bu kelime için eşitleme kaydı yok: ilk yedek, silinmiş ya da yarım kalmış kayıt) çakışma sorulmaz.
+// İki sürüm zaman damgasına göre birleşir: içerik, son düzenlemesi (amod/imgAt) yeni olan taraftan; çalışma durumu, son çalışması (sc.lr)
+// yeni olan taraftan alınır (mergeWord ile aynı bölünmezlik kuralı).
+// Damgalar eşitse ya da yoksa: kullanıcı Yedekle'ye bastıysa (preferLocal) bu cihaz geçerli; otomatik çalışmada karar verilmez (null).
+// "Anki planını sıfırla" ile sıfırlanan kart Drive'daki daha eski bir tekrarla ezilmez. Ortak geçmişi OLAN gerçek çakışmalara dokunmaz.
+function noBaseMerge(k,l,r,preferLocal){
+ const num=v=>Number.isFinite(v)&&v>0?v:0,cAt=w=>Math.max(num(w.amod),num(w.imgAt)),sAt=w=>num(w.sc&&w.sc.lr);
+ if(l.amod!==undefined&&typeof l.amod!=='number'||r.amod!==undefined&&typeof r.amod!=='number')return null;
+ const lh=wordHashes(l),rh=wordHashes(r);
+ const side=(same,a,b)=>same?'L':a>b?'L':b>a?'R':preferLocal?'L':null;
+ const c=side(lh[0]===rh[0],cAt(l),cAt(r));let p=side(lh[1]===rh[1],sAt(l),sAt(r));
+ const u=typeof D==='object'&&D&&D.scUndo;if(p==='R'&&u&&u.map&&u.map[k]&&!(sAt(r)>u.at))p=preferLocal?'L':null;
+ if(!c||!p)return null;
+ if(c===p)return c==='L'?l:r;
+ // İçerik bir taraftan, çalışma öbür taraftan gelecekse: kart kimliği farklıysa ya da anlam sırasına bağlı ilerleme varsa kayıt bölünmez.
+ // Elle Yedekle'de içeriği yeni olan tarafın tamamı geçerli olur (düzeltme, bir tekrardan değerlidir); otomatik çalışmada sorulur.
+ if(lh[2]!==rh[2]||(lh[3]!==rh[3]&&(l.sl||r.sl||l.sn||r.sn||l.spl||r.spl||/[\/]|(?:^|\s)\d+[.)]/.test(String(l.tr||'')+' '+String(r.tr||'')))))return preferLocal?(c==='L'?l:r):null;
+ const a=wordGroups(l),z=wordGroups(r),m=Object.assign({},c==='L'?a.content:z.content,p==='L'?a.study:z.study);
+ if(l.amod!==undefined||r.amod!==undefined)m.amod=Math.max(num(l.amod),num(r.amod));
+ return m;
+}
+
 // Persist the exact versions shown to the user; choices never apply to a
 // later edit or a different Drive file. Copies are stored before replacement.
 const CONFLICT_COPIES='syncConflictCopies';
@@ -188,9 +210,9 @@ async function chooseConflict(id,choice){
 async function run(say,interactive,policy){
  if(gateBusy||busy)return;if(!interactive&&(!autoEnabled()||restorePaused()))return;
  return syncGate(async()=>{if(!interactive&&!autoEnabled())return;const recovering=restorePaused();if(recovering){if(!interactive)return;if(!confirm('Geri yükleme nedeniyle otomatik Drive eşitlemesi duraklatıldı. Şimdi yeniden birleştirmek istiyor musun? Drive verileri de geri gelebilir; farklı kelime alanları normal eşitleme kurallarına tabidir.'))return;}
- const r=await runUnlocked(say,interactive,policy);if(r&&recovering)localStorage.removeItem(RESTORE_PAUSE);return r;});
+ const r=await runUnlocked(say,interactive,policy,recovering);if(r&&recovering)localStorage.removeItem(RESTORE_PAUSE);return r;});
 }
-async function runUnlocked(say,interactive,policy){
+async function runUnlocked(say,interactive,policy,recovering){
  if(busy)return;if(!window.booted)throw new Error('Uygulama henüz yüklenmedi.');busy=true;stopReq=false;inter=!!interactive;const t0=Date.now();let base=null;const say0=say;say=t=>{try{say0(t)}catch(e){}if(inter||Date.now()-t0>2500)setMsg(t)};
  const pass=activePass={device:interactive&&policy===DEVICE_BATCH,open:true,count:0};
  const ckpt=async()=>{await dataPut(D);await kvPut('sync',base)};
@@ -247,7 +269,7 @@ async function runUnlocked(say,interactive,policy){
   for(const k in L){lh[k]=hj(L[k]);byShard[shard(k)].push(k);if(lh[k]===base.wh[k]&&(!Array.isArray(base.wf[k])||base.wf[k][4]!==lh[k]))base.wf[k]=[...wordHashes(L[k]),lh[k]]}
   const baseByShard=Array.from({length:NSH},()=>[]);for(const k in base.wh)baseByShard[shard(k)].push(k);
   const changed=new Set();for(const k in L)if(lh[k]!==base.wh[k])changed.add(shard(k));for(const k in base.wh)if(!(k in L))changed.add(shard(k));
-  let delPlan=0;const newBase={},baseN0=Object.keys(base.wh).length;
+  let delPlan=0;const newBase={},baseN0=Object.keys(base.wh).length;let noBaseN=0,lastCk=Date.now();
   const todoN=[];for(let s=0;s<NSH;s++){const rem=F['w-'+s],rH=rem&&rem.appProperties&&rem.appProperties.h;if((!!rH&&rH!==base.sh['w-'+s])||changed.has(s)||(!rem&&base.sh['w-'+s]!==undefined))todoN.push(s)}
   // Inspect every affected shard before asking for decisions. Never commit
   // a partial shard. A batch selected mid-run also covers earlier deferrals.
@@ -262,7 +284,7 @@ async function runUnlocked(say,interactive,policy){
    if(!remoteChanged&&!localChanged)continue;
    say('Kelime parçaları eşitleniyor… '+(NSH-todoN.length+doneN)+'/'+NSH+' · '+(todoN.length-doneN)+' kaldı');
    let R={};if(remoteChanged)R=JSON.parse(await getText(rem.id));
-   const keys=new Set([...byShard[s],...baseByShard[s],...Object.keys(R)]),fin={},sops=[],chosen=[];let differsFromRemote=false;
+   const keys=new Set([...byShard[s],...baseByShard[s],...Object.keys(R)]),fin={},sops=[],chosen=[],nbLost=[];let differsFromRemote=false;
    const assertUnchanged=()=>{for(const k of keys)if(hj(D.words[k])!==lh[k])throw new Error('Eşitleme sırasında kelime değişti. Bu parça yeniden denenecek.');};assertUnchanged();
    let unresolved=false,partDeletes=0;
    for(const k of keys){const l=L[k],r=R[k],rhh=hj(r);
@@ -273,9 +295,14 @@ async function runUnlocked(say,interactive,policy){
       const record=conflictRecord(k,l,r,base.wh[k],rem.id),prior=base.wconf[k];
       if(sameConflict(prior,record)&&(prior.choice==='L'||prior.choice==='R')){m=prior.choice==='L'?l:r;chosen.push(prior)}
       else{const auto=idleSide(k,l,r);if(auto){m=auto==='L'?l:r;chosen.push({...record,choice:auto,auto:true})}}
+      // v781: ortak geçmiş yoksa soru yok (noBaseMerge). Geri yükleme sonrası ilk birleştirmede uygulanmaz: orada eski davranış (sor) kalır.
+      // Yerini kaybeden sürümler parça başına tek kayıtta saklanır (kv 'syncReplaced-<parça>'); saklanamazsa parça değiştirilmez.
+      if(!m&&base.wh[k]===undefined&&!recovering){const nb=noBaseMerge(k,l,r,inter);if(nb){m=nb;noBaseN++;const mh=hj(m);if(mh!==rhh)nbLost.push([k,'drive',r]);if(mh!==lh[k])nbLost.push([k,'cihaz',l])}}
       // Explicit, still valid single-card choices and safe merges take priority.
       // Reconfirm any previously displayed version that changed in the meantime.
-      if(!m&&pass.device&&(!prior||sameConflict(prior,record))){
+      // v781: gösterilen çakışmadan sonra yalnız BU CİHAZDAKİ kayıt değiştiyse (Drive sürümü aynı) toplu seçim yine geçerlidir;
+      // yoksa her çalışılan/düzenlenen kelime için "Tümünde bu cihazı koru" yeniden soruluyordu. Drive sürümü değiştiyse yeniden sorulur.
+      if(!m&&pass.device&&(!prior||sameConflict(prior,record)||(prior.rh===record.rh&&prior.remoteId===record.remoteId))){
        m=l;chosen.push({...record,choice:'L',batch:true})
       }
       if(!m){base.wconf[k]=record;blocked.add(k);unresolved=true;continue}
@@ -294,6 +321,7 @@ async function runUnlocked(say,interactive,policy){
    const needUp=remoteChanged?(differsFromRemote||forceUp):localChanged;
    if(delPlan>500&&delPlan>baseN0*0.2)throw new Error('Çok sayıda kelime ('+delPlan+') silinecek görünüyor. Güvenlik için eşitleme durduruldu. Gerekirse bana yaz.');
    assertUnchanged();
+   if(nbLost.length)await kvPut('syncReplaced-'+s,{at:Date.now(),items:nbLost});
    if(chosen.length){
     await archiveChoices(chosen);
     // Re-read before applying an explicit choice. Drive has no atomic
@@ -307,7 +335,7 @@ async function runUnlocked(say,interactive,policy){
    if(nh!==undefined)base.sh[name]=nh;
    pass.count+=chosen.filter(x=>x.batch).length;
    for(const k of keys){blocked.delete(k);delete base.wconf[k];if(k in fin){base.wh[k]=hj(fin[k]);base.wf[k]=[...wordHashes(fin[k]),base.wh[k]]}else{delete base.wh[k];delete base.wf[k]}}
-   doneN++;if(doneN%10===0||doneN===todoN.length)say('Kelime parçaları eşitleniyor… '+(NSH-todoN.length+doneN)+'/'+NSH+' · '+(todoN.length-doneN)+' kaldı');if(doneN%10===0)await ckpt()}
+   doneN++;if(doneN%10===0||doneN===todoN.length)say('Kelime parçaları eşitleniyor… '+(NSH-todoN.length+doneN)+'/'+NSH+' · '+(todoN.length-doneN)+' kaldı');if(doneN%10===0||Date.now()-lastCk>15000){await ckpt();lastCk=Date.now()}}
   pass.open=false;
   if(blocked.size){
    resumeWanted=false;
@@ -386,7 +414,7 @@ async function runUnlocked(say,interactive,policy){
   await kvPut('sync',base);
   if(applied||nd){save();try{await flush()}catch(e){}if(!document.body.classList.contains('reviewing')){try{draw()}catch(e){}}}
   clearPending();seenDV=dvAtStart;lastRun=Date.now();localStorage.setItem(LAST,String(lastRun));localStorage.removeItem(ERR);localStorage.removeItem('lexora-gneed');localStorage.setItem(ON,'1');
-  return{words:Object.keys(D.words).length,batch:pass.count,applied,up:nu,down:nd,sec:Math.round((Date.now()-t0)/1000)};
+  return{words:Object.keys(D.words).length,batch:pass.count,noBase:noBaseN,applied,up:nu,down:nd,sec:Math.round((Date.now()-t0)/1000)};
  }catch(e){
   try{if(base)await ckpt()}catch(x){clearPending();throw x}
   if(e.name==='TimeoutError')e=new Error('Ağ hatası. Drive yanıt vermedi.');
@@ -406,7 +434,8 @@ function conflictVersion(w,title){
 function conflictPanelHtml(base,copies){
  const entries=Object.values(base&&base.wconf||{}),x=entries.find(c=>!c.choice)||entries[0];
  const archive=copies&&copies.length?'<button type="button" class="lx-btn lx-btn-secondary" style="min-height:44px;width:100%;margin-top:8px" onclick="syncConflictDownload()">Çakışma kopyalarını indir ('+copies.length+')</button>':'';
- if(!x)return archive;
+ // v781: bekleyen çakışma yokken bu düğme bir iş istemez; öyle olduğunu söyle.
+ if(!x)return archive&&archive+'<small style="display:block;margin-top:4px;opacity:.75">Yapman gereken bir şey yok: bunlar, daha önce çözülen çakışmalarda yerini kaybeden sürümlerin bu cihazdaki kopyası.</small>';
  if(!/^[a-z0-9]+$/.test(x.id))return archive;
  if(activePass?.device)return '<div role="status" style="padding:12px;background:var(--soft);border-radius:14px">Bu eşitlemede çakışan kelimeler için bu cihaz seçildi. Diğer sürümler saklanacak.</div>'+archive;
  if(activePass&&!activePass.open)return archive;
@@ -550,5 +579,5 @@ document.addEventListener('visibilitychange',()=>{
  if(autoEnabled()&&!busy&&!stopReq&&(pending()||resumeWanted||localStorage.getItem(ERR)))setTimeout(reconnect,600);
  if(Date.now()-lastRun>(localStorage.getItem(ERR)?20*1000:5*60*1000))setTimeout(auto,800)
 });
-window.syncDebug={h53,decide,shard,auto,silentToken,wordHashes,mergeWord,chooseConflict,conflictPanelHtml,idleSide};
+window.syncDebug={h53,decide,shard,auto,silentToken,wordHashes,mergeWord,chooseConflict,conflictPanelHtml,idleSide,noBaseMerge};
 })();
