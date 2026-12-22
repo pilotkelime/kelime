@@ -93,7 +93,7 @@ function statsScreen(v){const l=statsLang(),all=Object.entries(D.words).filter((
  const mx=Math.max(cgoal(),...rows.map(r=>r.c),1),mt=Math.max(...rows.map(r=>Math.max(r.rt,r.lt)),600),
   allK=Object.keys(D.log||{}),tot=f=>allK.reduce((a,k)=>a+dayVal(k,f,l),0),totC=allK.reduce((a,k)=>a+coins(k,l),0),act=allK.filter(k=>coins(k,l)>0).length;
  const tile=(v,lab)=>`<div><b>${v}</b><small>${lab}</small></div>`;
- v.innerHTML=`<div class="phead"><button onclick="go('lib')" title="Kütüphane">←</button><b>📊 ${FLAG[l]} İstatistikler</b></div><div class="hero">${heroStats()}</div>
+ v.innerHTML=`<div class="phead"><button type="button" onclick="go('lib')" title="Kütüphane" aria-label="Geri">${lxIcon('back')}</button><b>📊 ${FLAG[l]} İstatistikler</b></div><div class="hero">${heroStats()}</div>
  <div class="box"><b>Bugün</b><div class="stats dk sgrid">${tile('🪙 '+td.c,'coin')}${tile(fmtMin(td.rt),'okuma')}${tile(fmtMin(td.lt),'dinleme'+(td.lx?'<br>('+fmtMin(td.lx)+' ekran kapalı/YouTube)':''))}${tile(fmtMin(td.at),'Anki süresi')}${tile(td.rev,'kart tekrarı')}${tile(td.lq,'yeni kelime')}${tile(td.up,'seviye atladı')}${tile(td.kn,'biliniyor oldu')}${tile(td.rd.toLocaleString('tr'),'okunan kelime')}</div></div>
  ${coinSrcBox(l,rows.map(r=>r.k),allK)}${allLangBox()}
  <div class="box"><b>Coin · son ${N} gün</b> <span class="row" style="display:inline-flex;margin-left:6px">${[7,14,30].map(n=>`<button class="${N==n?'on':''}" style="padding:2px 8px" onclick="D.sdays=${n};save();draw()">${n}</button>`).join('')}</span><small class="lg"><i class="c1"></i>coin <i class="c3"></i>hedef</small>

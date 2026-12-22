@@ -237,15 +237,7 @@
                 <div class="lx-greet-track"><span>${lxEsc(lxGreeting())}</span></div>
               </div>
               <div class="lx-top-actions">
-                <details class="lx-language">
-                  <summary class="lx-lang-current" aria-label="Dil seçimi: ${l === 'de' ? 'Almanca' : 'İngilizce'}, ${activeLangCount} kelime">
-                    <span aria-hidden="true">${l === 'de' ? '🇩🇪' : '🇬🇧'}</span><b>${l === 'de' ? 'DE' : 'EN'}</b><span class="lx-lang-count">${activeLangCount.toLocaleString('tr')}</span><span class="lx-lang-caret" aria-hidden="true">⌄</span>
-                  </summary>
-                  <div class="lx-language-menu" role="group" aria-label="Dil seç">
-                    <button type="button" class="${l === 'en' ? 'selected' : ''}" aria-pressed="${l === 'en'}" onclick="lxSetLanguage('en')"><span>🇬🇧 İngilizce</span><b>${enCount.toLocaleString('tr')} kelime</b></button>
-                    <button type="button" class="${l === 'de' ? 'selected' : ''}" aria-pressed="${l === 'de'}" onclick="lxSetLanguage('de')"><span>🇩🇪 Almanca</span><b>${deCount.toLocaleString('tr')} kelime</b></button>
-                  </div>
-                </details>
+                ${typeof lxLangSeg==='function'?lxLangSeg():''}
                 <button type="button" class="lx-icon-btn" aria-label="Tema ve renk seç" title="Tema ve renk" onclick="if(typeof openThemeSheet==='function')openThemeSheet();else if(typeof cycleTheme==='function')cycleTheme()">${lxIcon('palette','solo')}</button>
                 
                 <button type="button" class="lx-icon-btn" aria-label="Ayarlar" onclick="go('settings')">${lxIcon('gear','solo')}</button>

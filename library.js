@@ -496,7 +496,7 @@ function lessonDone(n){const x=D.texts[cur],ls=lessonsOf(x.c),i=ls.findIndex(([t
 function rdFinish(){const x=D.texts[cur];if(!x)return;if(D.rdAutoKnown!==false){if(mode==='sent')sKnown();else blueKnown(true)}else{x.done=true;save();lessonDone(0)}}
 function lessonReplay(){const x=D.texts[cur];if(!x)return;x.pg=0;x.si=0;save();openL(cur)}
 function toast(m,ms){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),ms||2200)}
-function lessonHead(x){const c=courseOf(x.c);return`<div class="phead"><button onclick="openC('${x.c}')" title="Kurs">←</button><div class="pt"><small>${c?esc(c.n):''}</small><b>${esc(x.n||'Ders')}</b></div>${x.yt?`<button class="aa" title="Videoyla izle" onclick="openL(${D.texts.indexOf(x)})">🎬</button>`:''}${mode==='read'||mode==='sent'?`<button class="aa" title="Yazı boyutu" onclick="D.fs=((D.fs||1)%4)+1;save();draw()">Aa<sup>${D.fs||1}</sup></button>`:''}</div>`}
+function lessonHead(x){const c=courseOf(x.c);return`<div class="phead"><button type="button" onclick="openC('${x.c}')" title="Kurs" aria-label="Geri">${lxIcon('back')}</button><div class="pt"><small>${c?esc(c.n):''}</small><b>${esc(x.n||'Ders')}</b></div>${x.yt?`<button class="aa" title="Videoyla izle" onclick="openL(${D.texts.indexOf(x)})">🎬</button>`:''}${mode==='read'||mode==='sent'?`<button class="aa" title="Yazı boyutu" onclick="D.fs=((D.fs||1)%4)+1;save();draw()">Aa<sup>${D.fs||1}</sup></button>`:''}</div>`}
 
 // Cümle modu (LingQ): cümle cümle okuma, çeviri, sesli okuma
 const snCache={};

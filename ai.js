@@ -236,7 +236,7 @@ async function lxLessonCheck(btn){
 }
 function settingsScreen(v){const c=aiCfg(),pv=aiProv();const keepAI=v.querySelector?.('#lxAISettings[open]'),langs={en:'İngilizce',de:'Almanca',ru:'Rusça'};const empty=(...titles)=>titles.map(t=>`<div class="lx-lesson-blank" aria-disabled="true">${t}</div>`).join('');
  const toggle=(title,key,on,desc='')=>`<label class="lx-crow lx-setrow lx-setswitch"><span class="lx-crow-tx"><b>${title}</b>${desc?'<small>'+desc+'</small>':''}</span><input type="checkbox" ${on?'checked':''} onchange="D.${key}=this.checked;save()"></label>`;
- v.innerHTML=`<div class="phead"><button onclick="go('lib')" title="Geri" aria-label="Geri">←</button><b>Ayarlar</b></div>
+ v.innerHTML=`<div class="phead"><button type="button" onclick="go('lib')" title="Geri" aria-label="Geri">${lxIcon('back')}</button><b>Ayarlar</b></div>
 <div class="lx-setcard"><button type="button" class="lx-crow lx-setrow" onclick="lxOpenLessonSettings()" aria-haspopup="dialog"><span class="lx-crow-ico">${lxIcon('bookopen')}</span><span class="lx-crow-tx"><b>Ders Ayarları</b><small>Okuma, seslendirme ve sözlük</small></span>${lxIcon('chevron','lx-crow-go')}</button></div>
 <dialog id="lxLessonSettings" aria-labelledby="lxLessonTitle">
 <div class="lx-lesson-inner"><header><button type="button" autofocus aria-label="Ayarlara dön" onclick="this.closest('dialog').close()">←</button><b id="lxLessonTitle">Ders Ayarları</b></header>
@@ -270,8 +270,7 @@ ${toggle('Sıradaki cümleye otomatik geç','vAutoSent',D.vAutoSent!==false,'Ses
 <details class="box lx-settings-panel"><summary>${lxIcon('speaker','solo')} Gelişmiş · Ses sorunlarını incele</summary><small class="sub">Otomatik okuma sorununu bulmak için. Her düğmeye bas, duyup duymadığını not et.</small><div id="sndt"></div></details>
 </div></dialog>
 <h4 class="lx-sgroup">Genel</h4><div class="lx-setcard">
- <details class="lx-setting-fold" id="lxLangSettings"><summary class="lx-crow lx-setrow lx-language-row"><span class="lx-crow-ico">${lxIcon('globe')}</span><span class="lx-crow-tx"><b>Öğrenilen dil</b><small>${langs[lang()]||'Dil seç'}</small></span>${lxIcon('chevron','lx-crow-go')}</summary>
- <div class="lx-lang-options">${Object.entries(langs).map(([x,label])=>`<button type="button" aria-pressed="${lang()===x}" onclick="setAppLang('${x}')">${label}</button>`).join('')}</div></details>
+ ${''/* v760: dil yalnız üst çubuktaki ortak seçiciden değişir; Ayarlar'daki ikinci liste kaldırıldı */}
  <button type="button" class="lx-crow lx-setrow" onclick="lxTypeOpen('ui')"><span class="lx-crow-ico">${lxIcon('appearance')}</span><span class="lx-crow-tx"><b>Uygulama görünümü</b><small>Menü yazıları, simgeler ve satır boşlukları</small></span>${lxIcon('chevron','lx-crow-go')}</button>
  <button type="button" class="lx-crow lx-setrow" onclick="lxTypeOpen('dict')"><span class="lx-crow-ico">${lxIcon('dictionary')}</span><span class="lx-crow-tx"><b>Sözlük listesi</b><small>Kelime, anlam ve görsel boyutları</small></span>${lxIcon('chevron','lx-crow-go')}</button>
  <button type="button" class="lx-crow lx-setrow" onclick="openThemeSheet()"><span class="lx-crow-ico">${lxIcon('palette')}</span><span class="lx-crow-tx"><b>Tema ve renk</b><small>Açık, koyu, Gece, Kâğıt, Orman ve vurgu rengi</small></span>${lxIcon('chevron','lx-crow-go')}</button>

@@ -24,3 +24,7 @@ v397-fixes
 new-queue-importance
 prefs-lesson-tab
 settings-controls
+# 22.12.2026 (Claude): v756'da da kırık (LX_STUDY_TILES, M tanımsız: test bağlamı eksik); v760 dil satırı iddiası güncellendi
+settings-controls
+mode-head
+lv-picker

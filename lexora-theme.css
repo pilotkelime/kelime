@@ -4494,3 +4494,11 @@ body.rdpagemode.vlmode #v>.vlhead{margin-top:4px}
 .sb-t.used{opacity:.25}
 .sb-t.ok{background:#1f9d55!important;color:#fff!important;border-color:#1f9d55!important;opacity:1}
 .sb-t.bad{background:#d33!important;color:#fff!important;border-color:#d33!important;opacity:1}
+/* ===== v760 bakım 2 (Claude): tek dil seçici + tek geri düğmesi ===== */
+.lx-langseg{flex:0 0 auto}
+.lx-langseg button{min-height:40px}
+
+
+/* Geri düğmesi her ekranda aynı: 44 px yuvarlak, çerçeveli, aynı ok simgesi (sayfa başlıkları ve Ekle ekranları). */
+.phead>button:first-child,.lx-back{flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;margin:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg);display:flex;align-items:center;justify-content:center;font-size:0;line-height:1}
+.phead>button:first-child .lx-i,.lx-back .lx-i{width:22px;height:22px;margin:0}

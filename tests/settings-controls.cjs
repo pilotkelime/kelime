@@ -4,6 +4,9 @@ const part=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
 const sheets=[],D={showAI:true,showGemImg:false,autoLessonCover:true,texts:[{n:'Sample lesson',l:'en',yt:'test'}],readerPrefs:{font:'serif',size:21,sepTheme:true,theme:'cream',wordStyle:'underline',line:1.65,weight:'bold',wordFollow:true},vlMode:'sent'};
 const c=vm.createContext({D,window:{},cur:0,mode:'sent',APPV:Number(html.match(/APPV=(\d+)/)[1]),aiCfg:()=>({}),aiProv:()=> 'claude',lxIcon:()=>'<span aria-hidden="true">◆</span>',lang:()=> 'en',cgoal:()=>50,learnType:()=> 'both',esc:s=>String(s??''),youtubeCaptionKey:()=>'',sndDiag(){},localStorage:{getItem(){return null}},THEME_KEY:'lexora-theme',ACCENT_KEY:'lexora-accent',TRANSLATE_ICON:'↔',LESSON_LANGS:{en:'İngilizce',de:'Almanca',tr:'Türkçe',ru:'Rusça'},lessonTargetLang:()=> 'tr',rdVoiceOptions:()=>'<option>Sample voice</option>',rdVoiceInfo:()=>'',ttsEnabled:()=>false,lxAuPane:()=>'',VCC:{en:'EN',tr:'TR'},vlModeIcon:()=> '◆',vlBookIcon:()=> '◆',document:{createElement(){return {}},body:{append(m){sheets.push(m.innerHTML)} }},$:()=>null});
 vm.runInContext(part(ai,'function settingsScreen','function aiKeySave')+part(lib,'function readerPrefs()','function rpListSize')+part(lib,'function readerPrefsMenu','window.rpSeg')+part(lib,'function vlMenuGroups','function vlMenu()')+part(themes,'const THEMES=','function openThemeSheet'),c);
+vm.runInContext(part(lib,'const LX_STUDY_TILES=','function lessonAllKeys'),c);// çalışma kutucukları listesi (önceden eksikti, test v756'da da bu yüzden kırıktı)
+// v760: ortak dil seçici index.html'de; burada aynı işaretlemeyi üreten kopyası
+vm.runInContext(part(html,'const LX_APP_LANGS=','function setAppLang'),c);
 const v={};c.settingsScreen(v);
 assert(v.innerHTML.includes('lx-language-row'));assert(v.innerHTML.includes('lx-settings-panel'));assert(v.innerHTML.includes('lx-settings-choices'));assert(v.innerHTML.includes('setAppLang(\'en\')'));assert(v.innerHTML.includes('openThemeSheet()'));assert(v.innerHTML.includes('aiSetProv(\'claude\')'));assert(v.innerHTML.includes('D.showAI=this.checked;save()'));assert(v.innerHTML.includes('go(\'bak\')'));
 assert(v.innerHTML.includes('id="cak"'));assert(v.innerHTML.includes('id="aik"'));assert(v.innerHTML.includes('id="ytCapSettingsKey"'));
@@ -12,8 +15,8 @@ console.log('PASS actual general settings markup retains all representative navi
 assert(v.innerHTML.indexOf('>Genel</h4>')<v.innerHTML.indexOf('>Veri Merkezi</b>'));
 for(const [code,name] of Object.entries({en:'İngilizce',de:'Almanca',ru:'Rusça'})){
  c.lang=()=>code;c.settingsScreen(v);
- const summary=part(v.innerHTML,'<details class="lx-setting-fold" id="lxLangSettings">','</summary>');
- assert(summary.includes('<small>'+name+'</small>'));assert(!summary.includes('setAppLang'));
+ const summary=part(v.innerHTML,'<div class="lx-crow lx-setrow lx-language-row" id="lxLangSettings">','</div></div>');// v760: açılır liste yerine ortak dil seçici
+ assert(summary.includes('<small>'+name+'</small>'));assert(summary.includes('app-lang-wrap'));
  assert.equal((v.innerHTML.match(/aria-pressed="true"/g)||[]).length,1);
  assert(v.innerHTML.includes('id="lxAISettings" class="lx-setcard lx-setting-fold">'));
  assert(v.innerHTML.indexOf('id="lxAISettings"')<v.innerHTML.indexOf('id="cak"'));

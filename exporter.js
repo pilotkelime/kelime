@@ -48,7 +48,7 @@ async function buildApkg(deck,withSched,withMedia,prog){const SQL=await initSqlJ
  z.file('media',JSON.stringify(map));const blob=await z.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:1}});
  return{blob,n:list.length,m:mi}}
 function syncAgo(t){if(!t)return'henüz yok';const m=Math.round((Date.now()-t)/6e4);if(m<1)return'az önce';if(m<60)return m+' dk önce';const h=Math.round(m/60);if(h<24)return h+' sa önce';return Math.round(h/24)+' gün önce'}
-function exportPanel(){const decks=deckList(),sy=D.ankiSync||{};$('#v').innerHTML=`<div class="phead"><button onclick="lxDataBack('rev')" title="Geri" aria-label="Geri">←</button><b>Anki ile dosya üzerinden eşitle</b></div>
+function exportPanel(){const decks=deckList(),sy=D.ankiSync||{};$('#v').innerHTML=`<div class="phead"><button type="button" onclick="lxDataBack('rev')" title="Geri" aria-label="Geri">${lxIcon('back')}</button><b>Anki ile dosya üzerinden eşitle</b></div>
  <div class="box lx-sync-top"><b>Son eşitleme</b><div class="lx-sync-st"><span>${lxIcon('download')}Uygulamadan Anki'ye: <i>${syncAgo(sy.outAt)}</i></span><span>${lxIcon('cloud')}Anki'den uygulamaya: <i>${syncAgo(sy.inAt)}</i></span></div>
   <small>İki dosya yolu aynı notları kimliklerinden tanır; yinelenmez. Çakışmada daha çok tekrar yapılan taraf (tekrar sayısı fazla olan) kalır, iki tarafın tekrar geçmişi birleşir.</small></div>
  <div class="box"><b>1 · Uygulamadan Anki'ye</b>
