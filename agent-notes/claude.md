@@ -1066,3 +1066,8 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Pilot'un telefonunda gerçek Drive ile ÇALIŞTI (22.12 19:29: 9 paket, 287 resim zaten yerinde). Görülen iki kusur düzeltildi:
   1. Eşitleme sürerken paketler "Başka bir yedekleme… sürüyor" diye okunamıyordu → `lxSlotAuto` yerleştirmeyi eşitleme bitene kadar bekler (8 sn arayla, en çok ~15 dk).
   2. Durum yazısı ekranı dolduruyordu → tek satır özet (`D.gemDrive.log`) + açılır "Ayrıntı" (`D.gemDrive.detail`).
+
+## 22.12.2026 — v789 (Claude, ana oturum): Depo ekranı → "Keşfet"
+- Pilot: "Adını bilmediğimiz şeyi nereden aratacağız; Keşfet olsun, ana sayfadaki gibi kategoriler ve kapaklar." `depoScreen` artık Keşfet: seviye çipleri, kategori başına yatay kapak rafı (`.kf-rail`, ilk 12 kurs, beğeniye göre), "Tümünü gör ›" → o kategorinin ızgarası (`.kf-grid`), arama kurs/ders/kategori adında. Kapak yoksa renkli baş harf karosu. Kartta "3/27" ya da "✓" = cihazındaki ders.
+- Adlar: Kütüphane sekmesi "Keşfet", + menüsü "Keşfet", başlık "Keşfet". `tab` hâlâ 'depo', işlev adları (depoAdd…) aynı. Dizin girdisine `lk` (beğeni) eklendi.
+- Yalnız telefon ikizinde ve sahte Drive ile denendi; depo Pilot'un Drive'ında henüz kurulmadı.

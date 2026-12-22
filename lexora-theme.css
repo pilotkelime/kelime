@@ -4652,3 +4652,16 @@ body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#txt,#vls,#
 .depo-les{overflow-y:auto;overscroll-behavior:contain;display:grid;gap:4px;min-height:0;padding-bottom:8px}
 .depo-l{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:48px;width:100%;margin:0;padding:6px 10px;text-align:left;border-radius:10px;background:none;border:0;border-bottom:1px solid var(--line,#8882);color:inherit}
 .depo-ln{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}.depo-l small{opacity:.7;white-space:nowrap}
+/* v789: Keşfet — kategori rafları ve kapak kartları */
+.depo .depo-fil{display:block;margin:0 0 6px}.kf-lv{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 8px;margin:0 -2px;-webkit-overflow-scrolling:touch}.kf-lv::-webkit-scrollbar{display:none}
+.kf-lv button{flex:0 0 auto;min-height:40px;padding:0 14px;margin:0;border-radius:20px;border:1px solid var(--line,#8884);background:var(--card,#fff);color:inherit;font-weight:600;white-space:nowrap}.kf-lv button.on{background:var(--accent,#0f7f7b);border-color:transparent;color:#fff}
+.depo .depo-list{display:block}.kf-sec{display:flex;align-items:center;gap:8px;margin:16px 2px 8px;min-height:44px}.kf-sec h3{margin:0;font-size:18px;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kf-sec h3 small{opacity:.6;font-weight:600;font-size:13px}
+.kf-sec>button{flex:0 0 auto;min-height:44px;padding:0 6px;margin:0;background:none;border:0;color:var(--accent,#0f7f7b);font-weight:700;white-space:nowrap}.kf-sec>.kf-back{width:44px;height:44px;border-radius:50%;border:1px solid var(--line,#8884);font-size:24px;line-height:1;padding:0;color:inherit}
+.kf-rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:2px 2px 6px;margin:0 -2px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}.kf-rail::-webkit-scrollbar{display:none}
+.kf-rail .kf-card{flex:0 0 132px;scroll-snap-align:start}.kf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px 12px}
+.kf-card{display:grid;gap:4px;align-content:start;min-width:0;padding:0;margin:0;background:none;border:0;text-align:left;color:inherit}
+.kf-cv{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,hsl(var(--kh,190) 45% 42%),hsl(calc(var(--kh,190) + 40) 50% 30%))}
+.kf-cv i{font-style:normal;font-weight:800;font-size:34px;color:#fff;opacity:.9;letter-spacing:1px}.kf-cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.kf-cv em{position:absolute;right:6px;bottom:6px;font-style:normal;font-size:12px;font-weight:800;padding:3px 7px;border-radius:10px;background:#0b1f3acc;color:#fff}
+.kf-card b{font-size:14px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}.kf-card small{opacity:.7;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.depo .depo-stat{margin:18px 4px 0;text-align:center}
