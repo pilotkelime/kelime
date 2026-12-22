@@ -311,7 +311,8 @@ function lxLessonSetBody(){
   seg('Metin dersi açılış modu','Sesi olmayan dersler bu modda açılır; ders içinden yine değiştirebilirsin.','d','rdMode0',D.rdMode0||'read',[['read','Sayfa'],['scroll','Kaydır'],['sent','Cümle']]),
   seg('Sesli ve videolu ders modu','','d','vlMode',D.vlMode||'scroll',[['scroll','Kaydır'],['page','Sayfa'],['sent','Cümle']]),
   seg('Sayfa modu düzeni','Otomatik: karşılıklı konuşmada her cümle yeni satırdan başlar, düz yazıda paragraf akar.','rp','pageFlow',p.pageFlow||'auto',[['auto','Otomatik'],['flow','Düz yazı'],['lines','Satır satır']])
-  ])
+  ]),
+  `<button type="button" class="lx-crow lx-setrow" id="lxls-reset" onclick="lxLookReset()"><span class="lx-crow-ico">${lxIcon('undo')}</span><span class="lx-crow-tx"><b>Görünümü sıfırla</b><small>Yazı tipi, yazı boyutları, satır aralığı ve renkler standart ayara döner</small></span></button>`
  ])+grp('Kelimeler ve çeviri',[
   sec('words','dictionary','Kelimeler','Yeni (mavi) kelimeler ve kelime penceresi',[
    `<div class="lx-setnote"><b>Yeni (mavi) kelimeler</b></div>`,

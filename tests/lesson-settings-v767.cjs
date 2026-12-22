@@ -39,8 +39,13 @@ const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),
  lxTypeOpen('main');await W(200);const tb=document.querySelector('#lxType header .lx-back');out.tbk=[tb.textContent.trim(),...mid(tb.querySelector('svg'),tb)];document.getElementById('lxType').close();await W(100);d.close();
  out.mainChev=[...document.querySelectorAll('#v .lx-setrow>.lx-crow-go')].filter(c=>c.getBoundingClientRect().width>0).map(c=>{const m=mid(c,c.closest('.lx-crow')),q=c.getBoundingClientRect(),w=c.closest('.lx-crow').getBoundingClientRect();return [m[1],Math.round(w.right-q.right)]});
  out.studyRow=!!document.querySelector('#v #lxls-dictStudyBtn');
+ // v774: yazı boyutu 36'ya kadar; 'Görünümü sıfırla' yalnız görünüm ayarlarını standart ölçüye döndürür
+ {lxOpenLessonSettings();await W(150);rpQuick('size',33);rpQuick('line',2.2);rpQuick('listSize',30);rpQuick('glSize',60);rpQuick('weight','bold');rpQuick('font','serif');rpQuick('accent','coral');rpQuick('gloss','blue');D.readerPrefs={...readerPrefs(),appearance:{caption:{size:30,line:1.4,weight:'bold',font:'serif',color:'auto'}}};save();
+  const realC=window.confirm;window.confirm=()=>false;const no=lxLookReset();window.confirm=()=>true;const d3=document.getElementById('lxLessonSettings');const rowIn=!!d3.querySelector('#lxls-reset');d3.querySelector('#lxls-reset').click();window.confirm=realC;await W(150);const q=readerPrefs();
+  out.reset=[no,rowIn,q.size,q.line,q.weight,q.font,q.listSize===undefined,q.glSize===undefined,q.appearance===undefined,q.accent===undefined,q.gloss,d3.open,getComputedStyle(document.body).getPropertyValue('--reader-size').trim()];d3.close()}
  // 3) davranış: açılış modu, bildirim anahtarları
  openL(D.texts.findIndex(t=>t.id==='t767'));await W(300);out.openMode=[tab,mode];D.rdMode0='read';openL(D.texts.findIndex(t=>t.id==='t767'));await W(200);out.openMode2=mode;
+ {rdMenu();await W(250);window.readerPrefTab='theme';readerPrefsMenu();await W(250);const sl=document.getElementById('rpsr');for(let i=0;i<30;i++)rpSize(1);out.big=[sl&&sl.max,readerPrefs().size,!!document.querySelector('#sh2 .rp-reset-all')];rpQuick('size',17);const x2=document.getElementById('sh2');if(x2)x2.remove()}
  D.coinPopOn=false;coinPop(3);out.pop0=document.querySelectorAll('.cpop').length;D.coinPopOn=true;coinPop(3);out.pop1=document.querySelectorAll('.cpop').length;
  // 4) sözlük: Çalış düğmesi oku düğmenin içinde; yeşil bayrak yok
  go('dict');await W(600);const sb=document.getElementById('dstudy'),sn=document.getElementById('dstudyn'),a=getComputedStyle(sn,'::after'),bq=sb.getBoundingClientRect(),nq=sn.getBoundingClientRect();
@@ -63,6 +68,7 @@ assert.deepStrictEqual(r.pv,['night','coral','rgb(18, 26, 38)','rgb(255, 147, 13
 assert.deepStrictEqual(r.reopen,['true','true',true,'0.8'],'yeniden açınca seçimler işaretli');
 assert(r.bk[0]===44&&r.bk[1]===44&&r.bk[2]===''&&r.bk[3]<=0.6&&r.bk[4]<=0.6,'geri düğmesi 44 px, simge tam ortada '+r.bk);assert(r.tbk[0]===''&&r.tbk[1]<=0.6&&r.tbk[2]<=0.6,'yazı penceresi geri düğmesi ortada');
 assert(r.chev.length>=1&&r.chev.every(x=>x<=1),'pencere okları satırın ortasında '+r.chev);assert(r.mainChev.length>=8&&r.mainChev.every(x=>x[0]<=1&&x[1]===r.mainChev[0][1]),'ayar okları ortada ve aynı kenar boşluğunda '+JSON.stringify(r.mainChev));
+assert.deepStrictEqual(r.reset,[false,true,17,1.6,'normal','system',true,true,true,true,'blue',true,'17px'],'v774 görünümü sıfırla: vazgeçince değişmez; onaylayınca yalnız görünüm standart ölçüye döner, pencere açık kalır '+JSON.stringify(r.reset));assert.deepStrictEqual(r.big,['36',36,true],'v774 yazı boyutu 36 px e kadar; ders içinde sıfırlama düğmesi '+JSON.stringify(r.big));
 assert(r.studyRow,'Çalışma: sözlükte Çalış düğmesi anahtarı');
 assert.deepStrictEqual(r.openMode,['lesson','sent'],'metin dersi seçilen modda açılır');assert.strictEqual(r.openMode2,'read');assert.deepStrictEqual([r.pop0,r.pop1],[0,1],'coin balonu anahtarı');
 assert(r.dst[0]===false&&r.dst[1]==='static'&&r.dst[2]==='0px'&&r.dst[3]&&r.dst[4]==='44px','Çalış düğmesi: ok düğmenin içinde, 44 px dokunma alanı '+r.dst);

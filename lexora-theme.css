@@ -4594,3 +4594,6 @@ body.reviewing #syncbar,body.adfull #syncbar,body.study-focus #syncbar,body.edit
 #lxLessonSettings .lx-ls-body .lx-pref-body label{display:grid;gap:6px;min-width:0}
 #lxLessonSettings .lx-ls-menu .lx-setting-fold{margin-top:0}
 #lxLessonSettings .lx-ls-menu .lx-setrow,#lxLessonSettings .lx-ls-body .lx-setrow{border-radius:0}
+
+/* ===== v774: görünümü sıfırla ===== */
+#sh2 .reader-prefs .rp-reset-all{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:14px 0 4px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-weight:700}
