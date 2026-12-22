@@ -230,16 +230,36 @@ const lxTransfer=(()=>{
    if(!ids?.[0])throw Error('Drive dosya kimliği alınamadı.');
    return ids[0];
   }
+  // v751: every backup lives inside one private 'Lexora Yedekleri' folder
+  // that this app created and tagged. Found by its tag, never by name. If it
+  // cannot be found or made, the backup goes to My Drive as before.
+  async function home(token){
+   const q=encodeURIComponent("mimeType='application/vnd.google-apps.folder' and trashed=false and appProperties has { key='lexoraHome' and value='1' }");
+   const found=(await (await request(token,api+'?q='+q+'&pageSize=10&fields=files(id,shared,ownedByMe)')).json()).files||[];
+   const ok=found.find(f=>f.shared===false&&f.ownedByMe!==false);
+   if(ok)return ok.id;
+   const id=await newId(token);
+   const d=await (await request(token,api+'?fields=id,shared',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({id,name:'Lexora Yedekleri',mimeType:'application/vnd.google-apps.folder',appProperties:{lexoraHome:'1'}})
+   })).json();
+   if(d.id!==id||d.shared!==false)throw Error('home');
+   return id
+  }
   async function destination(token){
-   // Only create a private folder in My Drive. Never search by name or inherit family-folder sharing.
+   // Only create a private folder. Never search by name or inherit family-folder sharing.
    const fresh=!folder;
-   if(fresh){folder=await newId(token);await checkpoint()}
+   if(fresh){
+    if(!plan.home){try{plan.home=await home(token)}catch(e){if(e.retry||plan.authError)throw e;plan.home='-'}}
+    folder=await newId(token);await checkpoint()
+   }
+   const inside=plan.home&&plan.home!=='-'?{parents:[plan.home]}:{};
    const fields='id,trashed,shared,webViewLink,appProperties,mimeType';
    const meta=fresh?null:await request(token,api+'/'+folder+'?fields='+fields,{},true);
    if(!meta&&verifiedFolder){plan.authError=plan.accountMismatch=true;throw Error('Klasör bulunamadı. İlk seçtiğin Google hesabıyla devam et.')}
    const response=meta||await request(token,api+'?fields='+fields,{
     method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({id:folder,name:'Lexora Yedek - '+plan.stamp,mimeType:'application/vnd.google-apps.folder',appProperties:{lexoraSet:plan.id}})
+    body:JSON.stringify({id:folder,name:'Lexora Yedek - '+plan.stamp,mimeType:'application/vnd.google-apps.folder',...inside,appProperties:{lexoraSet:plan.id}})
    });
    const d=await response.json();
    if(d.id!==folder||d.trashed||d.shared!==false||d.appProperties?.lexoraSet!==plan.id||d.mimeType!=='application/vnd.google-apps.folder')
@@ -338,7 +358,7 @@ const lxTransfer=(()=>{
   // belong to another device and is left alone.
   async function tidy(token){
    const q=encodeURIComponent("mimeType='application/vnd.google-apps.folder' and trashed=false and name contains 'Lexora Yedek - '");
-   const list=await (await request(token,api+'?q='+q+'&pageSize=200&fields=files(id,name,createdTime,appProperties)')).json();
+   const list=await (await request(token,api+'?q='+q+'&pageSize=200&fields=files(id,name,createdTime,appProperties,parents)')).json();
    const mine=(list.files||[]).filter(f=>f.id!==folder&&f.appProperties?.lexoraSet&&/^Lexora Yedek - /.test(f.name||''))
     .sort((a,b)=>String(b.createdTime).localeCompare(String(a.createdTime)));
    let kept=0,moved=0;
@@ -348,7 +368,15 @@ const lxTransfer=(()=>{
     const zips=kids.filter(k=>/^kelime-yedek-.*\.zip$/.test(k.name||''));
     const of=+(/-parca\d+of(\d+)\.zip$/.exec(zips[0]?.name||'')?.[1]||1);
     const complete=zips.length>0&&new Set(zips.map(k=>k.name)).size===of;
-    if(complete&&!kept){kept=1;continue}
+    if(complete&&!kept){
+     kept=1;
+     // The one older backup that stays joins the others in the home folder.
+     const at=plan.home&&plan.home!=='-'?plan.home:'';
+     if(at&&f.parents?.length&&!f.parents.includes(at))try{
+      await request(token,api+'/'+f.id+'?addParents='+at+'&removeParents='+f.parents.join(','),{method:'PATCH',headers:{'Content-Type':'application/json'},body:'{}'})
+     }catch(_){}
+     continue
+    }
     if(!complete&&Date.now()-Date.parse(f.createdTime)<12*3600000)continue;
     await request(token,api+'/'+f.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})});
     moved++

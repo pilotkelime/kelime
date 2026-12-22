@@ -10,13 +10,13 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(f,n=300){for(let i=0;i<n;i++){if(await f())return;await sleep(100)}throw Error('Timeout: '+f)}
 (async()=>{
  let folder,serial=0,origin,slow=60;
- const sessions=[],files=[],trashed=[];
+ const sessions=[],files=[],trashed=[],moved=[],made=[];let homeDir=null,homeAsks=0;
  const ago=h=>new Date(Date.now()-h*3600000).toISOString(),tag={lexoraSet:'x'};
  const old=[
-  {id:'okA',name:'Lexora Yedek - A',createdTime:ago(48),appProperties:tag,kids:['kelime-yedek-A-parca1of2.zip','kelime-yedek-A-parca2of2.zip']},
-  {id:'okB',name:'Lexora Yedek - B',createdTime:ago(120),appProperties:tag,kids:['kelime-yedek-B.zip']},
-  {id:'halfC',name:'Lexora Yedek - C',createdTime:ago(72),appProperties:tag,kids:['kelime-yedek-C-parca1of9.zip']},
-  {id:'freshD',name:'Lexora Yedek - D',createdTime:ago(1),appProperties:tag,kids:['kelime-yedek-D-parca1of9.zip']},
+  {id:'okA',name:'Lexora Yedek - A',createdTime:ago(48),appProperties:tag,parents:['root0'],kids:['kelime-yedek-A-parca1of2.zip','kelime-yedek-A-parca2of2.zip']},
+  {id:'okB',name:'Lexora Yedek - B',createdTime:ago(120),appProperties:tag,parents:['root0'],kids:['kelime-yedek-B.zip']},
+  {id:'halfC',name:'Lexora Yedek - C',createdTime:ago(72),appProperties:tag,parents:['root0'],kids:['kelime-yedek-C-parca1of9.zip']},
+  {id:'freshD',name:'Lexora Yedek - D',createdTime:ago(1),appProperties:tag,parents:['root0'],kids:['kelime-yedek-D-parca1of9.zip']},
   {id:'foreignE',name:'Lexora Yedek - E',createdTime:ago(200),kids:['holiday.zip']}];let asks=0,bodyBytes=0,hide=false,whole=0;
  const server=http.createServer(async(req,res)=>{
   const u=new URL(req.url,origin);
@@ -31,16 +31,21 @@ async function until(f,n=300){for(let i=0;i<n;i++){if(await f())return;await sle
      sessions.push({meta:info,got:Buffer.alloc(0),total:+req.headers['x-upload-content-length']});
      return send({},200,{location:origin+'/upload/s/'+(sessions.length-1)})
     }
-    folder={...info,shared:false};return send(folder)
+    if(info.appProperties?.lexoraHome){homeDir={...info,shared:false};return send(homeDir)}
+    folder={...info,shared:false};made.push(info);return send(folder)
    }
    // v750 tidy: folder listing, children listing, move to trash.
    if(u.pathname==='/drive/v3/files'&&req.method==='GET'){
     const q=u.searchParams.get('q')||'';
+    if(q.includes('lexoraHome')){homeAsks++;return send({files:homeDir?[{id:homeDir.id,shared:false,ownedByMe:true}]:[]})}
     if(q.includes('mimeType'))return send({files:[{id:folder.id,name:folder.name,createdTime:new Date().toISOString(),appProperties:folder.appProperties},...old.filter(o=>!trashed.includes(o.id)).map(({kids,...o})=>o)]});
     const o=old.find(o=>q.includes("'"+o.id+"'"));
     return send({files:o?o.kids.map(name=>({name})):[]})
    }
-   if(req.method==='PATCH'){assert.deepEqual(JSON.parse(buf),{trashed:true});trashed.push(u.pathname.split('/').pop());return send({})}
+   if(req.method==='PATCH'){
+    if(u.searchParams.get('addParents')){moved.push([u.pathname.split('/').pop(),u.searchParams.get('addParents'),u.searchParams.get('removeParents')]);return send({})}
+    assert.deepEqual(JSON.parse(buf),{trashed:true});trashed.push(u.pathname.split('/').pop());return send({})
+   }
    const m=/^\/upload\/s\/(\d+)$/.exec(u.pathname);
    if(m&&req.method==='PUT'){
     const s=sessions[+m[1]],cr=req.headers['content-range'];
@@ -109,6 +114,8 @@ async function until(f,n=300){for(let i=0;i<n;i++){if(await f())return;await sle
  await p.waitForFunction(()=>D.lastBackup&&document.querySelector('#lz-status')?.textContent.includes('1/1'),null,{timeout:8000});
  // 3b) Drive is tidied: newest other complete backup stays, older and half ones go to trash.
  assert.deepEqual(trashed.slice().sort(),['halfC','okB'],'only old own folders are trashed: '+trashed);
+ assert.equal(homeDir.name,'Lexora Yedekleri');assert.deepEqual(made[0].parents,[homeDir.id],'the backup folder is created inside the one home folder');
+ assert.deepEqual(moved,[['okA',homeDir.id,'root0']],'the kept older backup moves into the home folder');
  assert.match(await p.locator('#lz-status').textContent(),/Eski 2 yedek klasörü Drive çöp kutusuna taşındı/);
  const ok=await p.evaluate(async b64=>{
   const zip=await JSZip.loadAsync(b64,{base64:true,checkCRC32:true});
@@ -121,7 +128,7 @@ async function until(f,n=300){for(let i=0;i<n;i++){if(await f())return;await sle
  await p.evaluate(()=>{window.google={accounts:{oauth2:{initTokenClient:c=>({requestAccessToken(){c.callback({access_token:'test-only',expires_in:3600})}})}}};return putImgs([['D.jpg',new Blob([new Uint8Array(900).fill(4)])]])});
  await p.tap('#lz-reset');await p.tap('#lz-drive');
  await until(()=>files.length===2);
- assert(files[1].buf.length>900);assert.equal(whole,1,'one whole-file request');
+ assert(files[1].buf.length>900);assert.deepEqual(made[1].parents,[homeDir.id],'second backup reuses the same home folder');assert.equal(whole,1,'one whole-file request');
  assert.deepEqual(errors,[]);
  console.log('OK: pieces '+Math.ceil(sessions[0].total/64)+', resumed at byte '+atKill+'/'+sessions[0].total+' after worker kill + closed page, one session, hidden-header fallback, Drive tidied.');
  }finally{await b.close();server.closeAllConnections();server.close()}
