@@ -5,7 +5,7 @@ const p=await(await b.newContext({viewport:{width:390,height:844},serviceWorkers
 // cdnjs kapalı ortamlarda yerel kopya (LEXORA_LIBS=/yol/node_modules)
 if(process.env.LEXORA_LIBS){const L=process.env.LEXORA_LIBS;await p.route('**/cdnjs.cloudflare.com/**',r=>{const u=r.request().url();const f=/sql-asm/.test(u)?L+'/sql.js/dist/sql-asm.js':/jszip/.test(u)?L+'/jszip/dist/jszip.min.js':null;return f?r.fulfill({path:f,contentType:'application/javascript'}):r.abort()})}
 p.on('pageerror',e=>console.log('PAGEERR',e.message));
-await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(1200);
+const fs0=require('fs'),SQL0='/tmp/sqljs/node_modules/sql.js/dist/sql-asm.js';if(fs0.existsSync(SQL0))await p.route('**/sql.js/**/sql-asm.js',r=>r.fulfill({body:fs0.readFileSync(SQL0),contentType:'application/javascript'}));await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(1200);
 const r=await p.evaluate(async()=>{
  const png=async c=>{const cv=new OffscreenCanvas(8,8),x=cv.getContext('2d');x.fillStyle=c;x.fillRect(0,0,8,8);return await cv.convertToBlob({type:'image/png'})};
  await putImgs([['a.png',await png('#f00')],['b.png',await png('#0f0')],['old1.png',await png('#888')],['g1.png',await png('#00f')],['g2.png',await png('#ff0')],['g3.png',await png('#0ff')],['g4.png',await png('#f0f')]]);
