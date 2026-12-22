@@ -200,15 +200,12 @@ function lxSlotPlan(notes,l){
   }
   r.imgs.forEach((img,i)=>push(c,r.key,-1,img,{ex:r.ex[i]||'',tr:r.means[i]||''},'Resim ve cümle sayısı farklı'))
  }
- // Kutu sırası boşluk bırakamaz (kart, resimleri cümlelerle sırayla eşler)
- for(const c of cache.values()){
-  const fill=new Set([...c.taken.keys()]);let last=-1;
-  c.info.forEach((s,j)=>{if(s.img||fill.has(j))last=j});
-  let gapAt=c.info.findIndex((s,j)=>j<last&&!s.img&&!s.blank&&!fill.has(j));
-  if(gapAt>=0)for(const [j,it] of c.taken)if(j>gapAt){it.why=(gapAt+1)+'. anlamın resmi eksik; önce o gelmeli';ok.splice(ok.indexOf(it),1);rv.push(it);c.taken.delete(j)}
- }
+ // v765: önceki anlamın resmi henüz gelmemiş olsa da resim yerleşir; aradaki boş kutuya yer tutucu (lxslot_bos.png) konur ve o kutu yeniden çizim sırasında (w.rd) kalır.
+ // Eskiden '2. anlamın resmi eksik; önce o gelmeli' diye incelemeye düşüyordu (Gemini paketleri anlamları ayrı paketlerde getirebiliyor).
  return {ok,rv,outside,noImg}
 }
+// v765: yerleşmeyen resimlerin nedeni sonuç satırında yazılır (kelime adlarıyla), pencereyi açıp tek tek bakmak gerekmez
+function lxRvWhy(rv){const g=new Map();for(const it of rv){const k=it.why||'neden belirsiz';if(!g.has(k))g.set(k,[]);g.get(k).push(it.w+(it.j>=0?' ('+(it.j+1)+'. anlam)':''))}return [...g].map(([why,ws])=>ws.slice(0,6).join(', ')+(ws.length>6?' +'+(ws.length-6):'')+' → '+why).join(' · ')+'. Bu kutular bir sonraki Gemini paketine kendi cümlesiyle yeniden girer.'}
 async function lxSlotHash256(b){return lxPhotoHash(b)}
 // Bir kelimeye kutu yerleşimlerini uygula (D.words kopyasına yazar)
 async function lxSlotApply(words,k,items,read,staged){
@@ -225,14 +222,16 @@ async function lxSlotApply(words,k,items,read,staged){
   A[it.j]=name;changed++
  }
  if(!changed)return {changed,same};
- const last=A.reduce((m,x,i)=>x?i:m,-1),names=A.slice(0,last+1).map((x,i)=>x||(info[i]?.blank?'lxslot_bos.png':''));
- if(names.some(x=>!x))throw Error('Anlam sırasında boşluk kalıyor');
+ const last=A.reduce((m,x,i)=>x?i:m,-1),names=A.slice(0,last+1).map(x=>x||'lxslot_bos.png'),blanks=names.map((x,i)=>x==='lxslot_bos.png'?i:-1).filter(i=>i>=0);
  const idx=(D.models?.[w.note?.mid]?.flds||[]).indexOf('Resim');
  // v747: kartın not türünde Resim alanı yoksa (ör. öbek kartları ya da silinmiş tür) resim yine de kelimeye yerleşir; Anki notuna dokunulmaz
  const noFld=!!w.note&&idx<0,next=noFld?{...lxPhotoPatch({...w,note:null},names,-1),note:w.note}:lxPhotoPatch(w,names,idx);
  const gs=new Set(w.gs||[]);items.forEach(it=>gs.add(it.j));
- const gsh={...(w.gsh||{})};items.forEach(it=>{if(info[it.j]?.ex)gsh[it.j]=lxSlotHash(k,info[it.j].ex)});
- const rd=(w.rd||[]).filter(j=>!items.some(it=>it.j===j));
+ const gsh={...(w.gsh||{})};
+ // v765: kaydı hiç olmayan kartta eski (iyi) Gemini resimlerinin cümle kaydı da burada başlatılır; yoksa yeni resim yerleşince lxSlotWatch onları bir daha başlatmaz
+ if(!w.gsh&&typeof picGood==='function'&&picGood(w))info.forEach((x,j)=>{if(x.img&&x.ex&&!items.some(it=>it.j===j))gsh[j]=lxSlotHash(k,x.ex)});
+ items.forEach(it=>{if(info[it.j]?.ex)gsh[it.j]=lxSlotHash(k,info[it.j].ex)});
+ const rd=[...new Set([...(w.rd||[]).filter(j=>!items.some(it=>it.j===j)),...blanks])].sort((x,y)=>x-y);
  const upd={...w,img:next.img,imgs:next.imgs,imgAt:Date.now(),amod:Date.now(),gs:[...gs].sort((a,b)=>a-b),gsh,...(w.note?{note:next.note}:{})};
  if(rd.length)upd.rd=rd;else delete upd.rd;
  if(info.every((_,j)=>gs.has(j))&&!/(^|\s)kaynak::gemini(\s|$)/i.test(w.tags||''))upd.tags=((w.tags||'')+' kaynak::gemini').trim();
@@ -246,6 +245,7 @@ async function lxSlotApply(words,k,items,read,staged){
 async function lxSlotCommit(items,read,progress){
  if(noSave||saving||window.lexoraRestoreStale?.())throw Error('Kayıt meşgul. Tekrar dene.');
  const by=new Map();items.forEach(it=>{if(!by.has(it.k))by.set(it.k,[]);by.get(it.k).push(it)});
+ try{if(typeof lxBlankEnsure==='function')await lxBlankEnsure()}catch(e){}
  const words={...D.words},staged=new Map(),revs=new Map();let cards=0,imgs=0,same=0,fail=[];
  let i=0;
  for(const [k,list] of by){
@@ -312,7 +312,7 @@ async function lxSlotImport(file,l){
    try{
     const r=await window.lxRepairGuard(()=>lxSlotCommit(plan.ok,read,out));
     plan.ok=[];e.target.remove();
-    const msg='✅ '+r.imgs+' resim '+r.cards+' kelimeye yerleşti. '+(r.same?r.same+' resim zaten aynıydı. ':'')+(r.fail.length?r.fail.length+' kelime atlandı ('+r.fail.slice(0,3).join('; ')+'). ':'')+(plan.same?plan.same+' resim zaten yerindeydi. ':'')+plan.rv.length+' resim incelemede.';
+    const msg='✅ '+r.imgs+' resim '+r.cards+' kelimeye yerleşti. '+(r.same?r.same+' resim zaten aynıydı. ':'')+(r.fail.length?r.fail.length+' kelime atlandı ('+r.fail.slice(0,3).join('; ')+'). ':'')+(plan.same?plan.same+' resim zaten yerindeydi. ':'')+(plan.rv.length?plan.rv.length+' resim yerleşmedi: '+lxRvWhy(plan.rv):'Yerleşmeyen resim yok.');
     const st=document.getElementById('lxPhotoStatus');if(st)st.textContent=msg;
     toast(msg);render();out.textContent=msg
    }catch(err){out.textContent='Durdu: '+err.message}

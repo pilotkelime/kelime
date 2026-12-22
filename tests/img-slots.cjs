@@ -91,7 +91,8 @@ assert.ok(/"2":/.test(r.gshBank),'yerleşen resmin cümle kaydı');assert.ok(/"0
 assert.ok(r.lightOk,'light: ters sıralı resimler cümleye göre doğru anlama girmeli');
 assert.ok(/kaynak::gemini/.test(r.lightTag),'light: tüm kutular Gemini ile dolunca etiket');
 assert.deepStrictEqual(r.lightGaps,[]);assert.deepStrictEqual(r.bankGaps,[]);
-assert.ok(r.rv.some(x=>x.startsWith('en:run#2')&&/2\. anlamın resmi eksik/.test(x)),'run: boşluk bırakan resim incelemeye');
-assert.deepStrictEqual(r.run,['a.png'],'run değişmemeli');
+// v765: 2. anlamın resmi gelmeden 3. anlam yerleşir; aradaki kutu yer tutucu olur (eskiden incelemeye düşerdi)
+assert.ok(!r.rv.some(x=>/anlamın resmi eksik/.test(x)),'run: önceki anlam eksik diye incelemeye düşmez');
+assert.ok(r.run.length===3&&r.run[0]==='a.png'&&r.run[1]==='lxslot_bos.png'&&/^lxpic_/.test(r.run[2]),'run: 1. resim durur, 2. yer tutucu, 3. yerleşir '+r.run);
 assert.ok(r.changed.length===1&&/Cümle/.test(r.changed[0])&&r.changedOk===0,'değişen cümle incelemeye');
 assert.ok(/1 inceleme/.test(r.dlg)&&!/Bu anlama koy/.test(r.dlg)&&/yerleştirilmeyecek/.test(r.dlg),'içe aktarma penceresi');console.log('OK img-slots');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
