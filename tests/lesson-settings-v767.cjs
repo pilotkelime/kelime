@@ -9,6 +9,8 @@ const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),
  go('home');await W(400);const dd=()=>document.querySelector('.lx-dash .lx-language');
  out.menu=[...dd().querySelectorAll('.lx-language-menu button')].map(x=>[x.dataset.l,/30 kelime/.test(x.textContent)]);out.cur=dd().querySelector('.lx-lang-count').textContent;
  out.sw=[];for(const l of ['de','ru','en']){const dv=DV;dd().open=true;dd().querySelector('.lx-language-menu [data-l="'+l+'"]').click();await W(250);out.sw.push([D.lang,DV===dv,dd().querySelector('.lx-lang-current b').textContent,!dd().open])}
+ // v768: ana sayfa yana kaymaz / yakınlaşmaz; raflar kendi içinde kayar
+ out.lock=[getComputedStyle(document.documentElement).touchAction,getComputedStyle(document.getElementById('v')).touchAction,getComputedStyle(document.documentElement).overscrollBehaviorX,document.documentElement.scrollWidth<=innerWidth];
  // 2) Ders Ayarları: her dilde aynı liste, boş satır yok, pencere açık kalır
  out.langs={};
  for(const l of ['en','de','ru']){setAppLang(l);go('settings');await W(300);lxOpenLessonSettings();await W(200);const d=document.getElementById('lxLessonSettings');
@@ -22,11 +24,11 @@ const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),
  d.scrollTop=300;const y0=d.scrollTop;
  seg('rdMode0','sent').click();seg('vlMode','page').click();seg('pageFlow','lines').click();seg('gloss','all').click();seg('vcc','both').click();
  for(const id of ['pkEn','sentHl','vtr','autoSay','vloop','goalNote','coinPopOn','vCardResume','rdAutoKnown','autoFollow','glossAi','rdAutoNext','vAutoSent'])tg(id).click();
- pick('follow','off');pick('rtheme','night');pick('accent','coral');pick('vtrLang','de');pick('rspd','0.8');await W(100);
+ pick('follow','off');const swt=(g,v)=>d.querySelector('#lxls-'+g+' button[data-v="'+v+'"]');swt('rtheme','night').click();swt('accent','coral').click();{const pv=d.querySelector('#lxls-pv'),cs=getComputedStyle(pv);out.pv=[pv.dataset.t,pv.dataset.a,cs.backgroundColor,getComputedStyle(pv.querySelector('u')).color,swt('rtheme','night').classList.contains('on'),swt('rtheme','app').classList.contains('on'),d.querySelectorAll('#lxls-rtheme button').length,d.querySelectorAll('#lxls-accent button').length,d.querySelectorAll('#lxls-look select').length]}pick('vtrLang','de');pick('rspd','0.8');await W(100);
  const rp=readerPrefs();
  out.set={rdMode0:D.rdMode0,vlMode:D.vlMode,pageFlow:rp.pageFlow,gloss:rp.gloss,vcc:D.vcc,pkEn:rp.pkEn,sentHl:rp.sentHl,vtr:D.vtr,autoSay:D.autoSay,vloop:D.vloop,goalNote:D.goalNote,coinPopOn:D.coinPopOn,vCardResume:D.vCardResume,rdAutoKnown:D.rdAutoKnown,autoFollow:rp.autoFollow,glossAi:rp.glossAi,rdAutoNext:D.rdAutoNext,vAutoSent:D.vAutoSent,wordFollow:rp.wordFollow,sep:rp.sepTheme,theme:rp.theme,accent:rp.accent,vtrLang:D.vtrLang,rspd:D.rspd};
  out.stay=[d.open,d.scrollTop===y0,seg('gloss','all').getAttribute('aria-pressed'),seg('gloss','off').getAttribute('aria-pressed')];
- pick('follow','flow');pick('rtheme','app');seg('pageFlow','auto').click();out.back=[readerPrefs().wordFollow,readerPrefs().wordStyle,readerPrefs().sepTheme,readerPrefs().pageFlow==null];
+ pick('follow','flow');swt('rtheme','app').click();seg('pageFlow','auto').click();out.back=[readerPrefs().wordFollow,readerPrefs().wordStyle,readerPrefs().sepTheme,readerPrefs().pageFlow==null];
  // yeniden açınca seçimler işaretli
  d.close();lxOpenLessonSettings();await W(150);out.reopen=[seg('rdMode0','sent').getAttribute('aria-pressed'),seg('vcc','both').getAttribute('aria-pressed'),tg('vloop').checked,d.querySelector('#lxls-rspd').value];
  // geri düğmesi ve oklar ortalı
@@ -48,11 +50,13 @@ const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),
 console.log(JSON.stringify(r));
 assert.deepStrictEqual(r.menu,[['en',true],['de',true],['ru',true]],'ana sayfa menüsü: üç dil, kelime sayısıyla');assert.strictEqual(r.cur,'30');
 assert.deepStrictEqual(r.sw,[['de',true,'DE',true],['ru',true,'RU',true],['en',true,'EN',true]],'dil değişir, önbellek (DV) bozulmaz, menü kapanır');
+assert.deepStrictEqual(r.lock,['pan-x pan-y','pan-y','none',true],'ana sayfa: yakınlaşma ve yana kayma kapalı '+r.lock);
 const g0=JSON.stringify(r.langs.en.groups);
 for(const [l,o] of Object.entries(r.langs)){assert(o.open,l+': pencere açık');assert.strictEqual(o.blank,0,l+': boş satır yok');assert.deepStrictEqual(o.ids,[],l+': eksik ayar '+o.ids);assert.deepStrictEqual(o.segs,[],l+': seçili değeri olmayan sıra '+o.segs);assert.strictEqual(o.plain,0,l+': düz onay kutusu yok');assert(o.wide<=1,l+': yatay taşma yok');assert.strictEqual(JSON.stringify(o.groups),g0,l+': başlıklar aynı')}
 assert.deepStrictEqual(r.langs.en.groups,['Okuma','Kelime altı anlam','Kelime pencereleri','Sesle kelime takibi','Çeviri','Seslendirme','Video','Hedef ve seri bildirimleri','Sorun giderme']);
 assert.deepStrictEqual(r.set,{rdMode0:'sent',vlMode:'page',pageFlow:'lines',gloss:'all',vcc:'both',pkEn:false,sentHl:true,vtr:true,autoSay:true,vloop:true,goalNote:false,coinPopOn:false,vCardResume:true,rdAutoKnown:false,autoFollow:false,glossAi:false,rdAutoNext:false,vAutoSent:false,wordFollow:false,sep:true,theme:'night',accent:'coral',vtrLang:'de',rspd:0.8},'her denetim kendi ayarını yazar');
 assert.deepStrictEqual(r.stay,[true,true,'true','false'],'ayar değişince pencere kapanmaz, yerinden oynamaz');assert.deepStrictEqual(r.back,[true,'flow',false,true]);
+assert.deepStrictEqual(r.pv,['night','coral','rgb(18, 26, 38)','rgb(255, 147, 134)',true,false,6,6,0],'tema ve vurgu: renk kutuları + canlı örnek (açılır liste yok) '+JSON.stringify(r.pv));
 assert.deepStrictEqual(r.reopen,['true','true',true,'0.8'],'yeniden açınca seçimler işaretli');
 assert(r.bk[0]===44&&r.bk[1]===44&&r.bk[2]===''&&r.bk[3]<=0.6&&r.bk[4]<=0.6,'geri düğmesi 44 px, simge tam ortada '+r.bk);assert(r.tbk[0]===''&&r.tbk[1]<=0.6&&r.tbk[2]<=0.6,'yazı penceresi geri düğmesi ortada');
 assert(r.chev.length>=3&&r.chev.every(x=>x<=1),'pencere okları satırın ortasında '+r.chev);assert(r.mainChev.length>=8&&r.mainChev.every(x=>x[0]<=1&&x[1]===r.mainChev[0][1]),'ayar okları ortada ve aynı kenar boşluğunda '+JSON.stringify(r.mainChev));

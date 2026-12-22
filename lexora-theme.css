@@ -4542,3 +4542,38 @@ body.rdpagemode.vlmode #v>.vlhead{margin-top:4px}
 .dstudy #dstudyn::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
 #lxLessonSettings .lx-lesson-inner:focus{outline:0}
 @media(max-width:360px){.lx-dash .lx-language-menu{min-width:0!important;width:196px}.lx-dash .lx-language-menu button{gap:8px;padding:0 8px}}
+
+/* ===== v768: Ders Ayarları tema/vurgu kutuları + canlı örnek; ana sayfa yana kaymaz ===== */
+#lxLessonSettings .lx-ls-pv{--pa:#087f82;display:grid;gap:6px;padding:12px 14px 13px;border-radius:14px;background:var(--bg);color:var(--fg);border:1.5px solid color-mix(in srgb,var(--pa) 45%,var(--line));transition:background-color .2s,color .2s}
+#lxLessonSettings .lx-ls-pv[data-t="paper"]{--bg:#f3f6f8;--fg:#172331;--line:#dfe4e9;--muted:#596875}
+#lxLessonSettings .lx-ls-pv[data-t="cream"]{--bg:#f5f0e5;--fg:#322b1e;--line:#e8dcc0;--muted:#71634c}
+#lxLessonSettings .lx-ls-pv[data-t="mint"]{--bg:#e5efe8;--fg:#18372e;--line:#c7dfd0;--muted:#4e7060}
+#lxLessonSettings .lx-ls-pv[data-t="night"]{--bg:#121a26;--fg:#eef1f6;--line:#32445a;--muted:#a3adba}
+#lxLessonSettings .lx-ls-pv[data-t="ocean"]{--bg:#0b2035;--fg:#edf6ff;--line:#294763;--muted:#b0c6dd}
+#lxLessonSettings .lx-ls-pv[data-a="gold"]{--pa:#a7750a}#lxLessonSettings .lx-ls-pv[data-a="blue"]{--pa:#2869b2}#lxLessonSettings .lx-ls-pv[data-a="violet"]{--pa:#744eb0}#lxLessonSettings .lx-ls-pv[data-a="coral"]{--pa:#b64d45}#lxLessonSettings .lx-ls-pv[data-a="green"]{--pa:#247451}
+#lxLessonSettings .lx-ls-pv:is([data-t="night"],[data-t="ocean"]),html[data-theme="dark"] #lxLessonSettings .lx-ls-pv[data-t="app"]{--pa:#58d2ce}
+#lxLessonSettings .lx-ls-pv:is([data-t="night"],[data-t="ocean"])[data-a="gold"],html[data-theme="dark"] #lxLessonSettings .lx-ls-pv[data-t="app"][data-a="gold"]{--pa:#f0c75e}
+#lxLessonSettings .lx-ls-pv:is([data-t="night"],[data-t="ocean"])[data-a="blue"],html[data-theme="dark"] #lxLessonSettings .lx-ls-pv[data-t="app"][data-a="blue"]{--pa:#78aaff}
+#lxLessonSettings .lx-ls-pv:is([data-t="night"],[data-t="ocean"])[data-a="violet"],html[data-theme="dark"] #lxLessonSettings .lx-ls-pv[data-t="app"][data-a="violet"]{--pa:#b89aff}
+#lxLessonSettings .lx-ls-pv:is([data-t="night"],[data-t="ocean"])[data-a="coral"],html[data-theme="dark"] #lxLessonSettings .lx-ls-pv[data-t="app"][data-a="coral"]{--pa:#ff9386}
+#lxLessonSettings .lx-ls-pv:is([data-t="night"],[data-t="ocean"])[data-a="green"],html[data-theme="dark"] #lxLessonSettings .lx-ls-pv[data-t="app"][data-a="green"]{--pa:#66d3a1}
+#lxLessonSettings .lx-ls-pv>small{font-size:11px;font-weight:800;letter-spacing:.08em;opacity:.55}
+#lxLessonSettings .lx-ls-pv>p{margin:0;font-size:19px;line-height:2.1;color:var(--fg)}
+#lxLessonSettings .lx-ls-pv u{text-decoration:none;color:var(--pa);font-weight:700;border-bottom:3px solid var(--pa);padding-bottom:1px}
+#lxLessonSettings .lx-ls-pv mark{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;background:#ffd84d66;color:inherit;border-radius:5px;padding:0 3px;line-height:1.25}
+#lxLessonSettings .lx-ls-pv mark i{font-style:normal;font-size:11px;font-weight:500;opacity:.8;line-height:1.2}
+#lxLessonSettings .lx-ls-pv>em{font-size:15px;line-height:1.45;color:var(--muted);border-left:3px solid var(--pa);border-radius:6px;padding:3px 8px}
+#lxLessonSettings .reader-swatches{margin:4px 0 0;gap:8px}
+#lxLessonSettings .reader-swatches button{min-height:78px;padding:9px 4px 8px;color:var(--fg);box-shadow:none;width:100%}
+#lxLessonSettings .reader-accents{margin:2px 0 0;gap:4px}
+#lxLessonSettings .reader-accents button{min-height:60px;margin:0;padding:6px 1px;font-size:11px;box-shadow:none;width:100%}
+#lxLessonSettings .reader-accents button.on{border-color:var(--ac);background:var(--soft)}
+#lxLessonSettings .reader-accents button i{width:26px;height:26px}
+@media(max-width:350px){#lxLessonSettings .reader-accents{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* ana sayfa: ekran yana kaymaz, yakınlaşmaz; yalnız ders rafları kendi içinde yana kayar ve kaydırma sayfaya taşmaz. Tek kartlı raf hiç kaymaz. */
+/* iki parmakla / çift dokunuşla yakınlaşma kapalı: yanlışlıkla yakınlaşınca bütün ekran sağa sola kayıyordu (yazı boyutu ayarlardan büyütülür) */
+html{touch-action:pan-x pan-y}
+html,body{overscroll-behavior-x:none}
+#v:has(>.lx-dash),#v:has(.lx-dash){touch-action:pan-y}
+#v:has(.lx-dash) .shelf{touch-action:pan-x pan-y;overscroll-behavior-x:contain}
+#v:has(.lx-dash) .shelf.lx-controw.one{overflow-x:hidden;touch-action:pan-y}

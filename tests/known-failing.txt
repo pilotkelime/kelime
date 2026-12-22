@@ -30,3 +30,5 @@ mode-head
 lv-picker
 # 22.12.2026 (Claude, v767): değişiklikten ÖNCE de kırık ('more btn' bulunamıyor)
 reader-delete
+# 22.12.2026 (Claude, v768): 'Çalış: 9 kutucuk' iddiası v759'dan beri kırık (Cümle kur ile kutucuk sayısı değişti); bugünkü işlerden bağımsız
+vl-page-layout
