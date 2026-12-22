@@ -1061,3 +1061,8 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Kategori: `lqCatOfTags(C)` (lqcats.js) — Çocuk, Kitaplar, Haber, Podcast, Dil Öğrenme, Bilim ve Teknoloji, Tarih ve Politika, İş ve Kariyer, Müzik, Eğlence, Günlük Konuşma, Kültür ve Yaşam, Video, Diğer. Paketteki "LingQ Guided" → "Temel Kurslar" (marka adı yok).
 - Doğrulanmadı: gerçek Drive/Google izni ve gerçek depo kurulumu (henüz KURULMADI). Test: `tests/depo.cjs` (sahte Drive).
 - Sürmekte: bilgisayardaki Chrome'da lingq.com sekmesinde Almanca kütüphane toplaması (98 kurs, IndexedDB `lexoraCollect`), bitince depoya gönderilecek.
+
+## 22.12.2026 — v788 (Claude, ana oturum): Drive'dan Gemini alma — eşitlemeyi bekler, özet kısa
+- Pilot'un telefonunda gerçek Drive ile ÇALIŞTI (22.12 19:29: 9 paket, 287 resim zaten yerinde). Görülen iki kusur düzeltildi:
+  1. Eşitleme sürerken paketler "Başka bir yedekleme… sürüyor" diye okunamıyordu → `lxSlotAuto` yerleştirmeyi eşitleme bitene kadar bekler (8 sn arayla, en çok ~15 dk).
+  2. Durum yazısı ekranı dolduruyordu → tek satır özet (`D.gemDrive.log`) + açılır "Ayrıntı" (`D.gemDrive.detail`).

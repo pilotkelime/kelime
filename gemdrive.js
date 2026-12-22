@@ -21,7 +21,8 @@ async function listPacks(t){const fo=(await api('files?q='+q("mimeType='applicat
  return{folders:fo.filter(f=>/^yüklenecek/i.test(String(f.name).trim())).length,packs:out}}
 const sig=x=>x.md5Checksum||(x.modifiedTime+':'+x.size);
 function info(){const s=(typeof D!=='undefined'&&D.gemDrive)||{};if(!localStorage.getItem(OK))return 'Henüz bağlanmadı: düğmeye bir kez basıp Google ekranında izin ver; sonra kendiliğinden bakar.';return (s.last?'Son bakış: '+new Date(s.last).toLocaleString('tr',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'. ':'')+(s.log||'')}
-function paint(t){const e=document.getElementById('lxGemDriveInfo');if(e)e.textContent=t||info()}
+function detail(){return (typeof D!=='undefined'&&D.gemDrive&&D.gemDrive.detail)||''}
+function paint(t){const e=document.getElementById('lxGemDriveInfo');if(e)e.textContent=t||info();const m=document.getElementById('lxGemDriveMore'),b=document.getElementById('lxGemDriveMoreBox');if(m&&b){const d=t?'':detail();m.textContent=d;b.hidden=!d}}
 async function run(inter){if(busy)return null;if(typeof D==='undefined'||!window.booted||!window.lxSlotAuto)return null;busy=true;const S=st();let T={packs:0,imgs:0,cards:0,same:0,rv:0,outside:0,bad:[],why:[]};
  try{const t=await tok(inter);paint('Drive klasörlerine bakılıyor…');const L=await listPacks(t),todo=L.packs.filter(x=>!S.seen[x.id]||S.seen[x.id].g!==sig(x));
   if(!L.folders)throw new Error('Drive’da adı “Yüklenecek” ile başlayan klasör bulunamadı.');
@@ -29,17 +30,20 @@ async function run(inter){if(busy)return null;if(typeof D==='undefined'||!window
    if(+x.size>MAXMB*1048576){T.bad.push(x.name+' ('+Math.round(x.size/1048576)+' MB, çok büyük)');continue}
    try{const b=await api('files/'+x.id+'?alt=media',t,true),f=new File([b],x.name,{type:'application/octet-stream'});
     const r=await lxSlotAuto(f,x.hint,m=>paint('Paket '+i+' / '+todo.length+': '+m));
-    T.packs++;T.imgs+=r.imgs;T.cards+=r.cards;T.same+=r.same;T.rv+=r.rv;T.outside+=r.outside;if(r.why)T.why.push(r.why);if(r.fail&&r.fail.length)T.bad.push(x.name+': '+r.fail.slice(0,2).join('; '));
+    T.packs++;T.imgs+=r.imgs;T.cards+=r.cards;T.same+=r.same;T.rv+=r.rv;T.outside+=r.outside;if(r.why)T.why.push(r.why.replace(/\.?\s*Bu kutular bir sonraki Gemini paketine kendi cümlesiyle yeniden girer\.?/g,'').trim());if(r.fail&&r.fail.length)T.bad.push(x.name+': '+r.fail.slice(0,2).join('; '));
     S.seen[x.id]={g:sig(x),n:x.name,at:Date.now(),imgs:r.imgs,rv:r.rv}}
    catch(e){if(/GIRIS/.test(e.message))throw e;T.bad.push(x.name+': '+e.message)}}
-  S.last=T.bad.length&&!inter?Date.now()-EVERY+30*60000:Date.now();S.log=todo.length?(T.packs+' yeni paket: '+T.imgs+' resim '+T.cards+' kelimeye yerleşti'+(T.same?', '+T.same+' zaten yerindeydi':'')+(T.rv?', '+T.rv+' resim yerleşmedi ('+T.why.join(' · ').slice(0,400)+')':'')+(T.outside?', sözlükte olmayan '+T.outside:'')+(T.bad.length?'. Okunamayan: '+T.bad.join(' · ').slice(0,300):'')+'.'):'Yeni paket yok ('+L.packs.length+' paket daha önce alınmış).';
+  S.last=T.bad.length&&!inter?Date.now()-EVERY+30*60000:Date.now();
+  // kısa özet (tek satır) + ayrıntı (açılır). "Yerleşmedi" = gelen resim o anlamın cümlesiyle eşleşmedi ya da kutu zaten başka resimle dolu; hata değil.
+  S.log=todo.length?(T.packs+' paket alındı: '+T.imgs+' yeni resim yerleşti'+(T.same?', '+T.same+' zaten yerindeydi':'')+(T.rv?', '+T.rv+' yerleşmedi':'')+(T.bad.length?', '+T.bad.length+' paket okunamadı':'')+'.'):'Yeni paket yok ('+L.packs.length+' paket daha önce alınmış).';
+  S.detail=[T.rv?'Yerleşmeyen resimler:\n'+T.why.join('\n').slice(0,1500):'',T.outside?'Sözlükte olmayan: '+T.outside:'',T.bad.length?'Okunamayan paketler (sonraki bakışta yeniden denenir):\n'+T.bad.join('\n').slice(0,800):''].filter(Boolean).join('\n\n');
   try{save()}catch(e){}if(T.imgs){try{DV++;draw()}catch(e){}}
   if(inter||T.imgs||T.rv||T.bad.length)try{toast('☁️ '+S.log,7000)}catch(e){}
   return T}
  catch(e){if(/GIRIS/.test(e.message)){if(inter)try{toast('Google izni alınamadı.')}catch(_){}S.log='Google izni yenilenemedi: düğmeye bir kez bas.'}else{S.log='Olmadı: '+e.message;if(inter)try{toast(S.log)}catch(_){}}return null}
  finally{busy=false;paint()}}
 window.lxGemDriveNow=btn=>{if(btn)btn.disabled=true;return run(true).finally(()=>{if(btn)btn.disabled=false})};
-window.lxGemDriveInfo=info;window.lxDriveRoTok=tok;window.lxGemDriveDebug={listPacks,sig,run,st};
+window.lxGemDriveInfo=info;window.lxGemDriveDetail=detail;window.lxDriveRoTok=tok;window.lxGemDriveDebug={listPacks,sig,run,st};
 function auto(){try{if(typeof D==='undefined'||!window.booted||document.visibilityState!=='visible'||!navigator.onLine)return;if(!localStorage.getItem(OK)||!localStorage.getItem(CID))return;if(Date.now()-(st().last||0)<EVERY)return;run(false)}catch(e){}}
 document.addEventListener('visibilitychange',()=>setTimeout(auto,4000));setTimeout(auto,15000);setInterval(auto,30*60000);
 })();

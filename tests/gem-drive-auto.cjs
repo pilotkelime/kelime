@@ -33,4 +33,4 @@ assert.strictEqual(r.t1.packs,1);assert.strictEqual(r.t1.imgs,1);assert(r.seen1.
 assert.strictEqual(r.t2.packs,0,'aynı paket ikinci kez işlenmez');assert.strictEqual(r.media2,0,'ikinci bakışta dosya indirilmez');
 assert.strictEqual(r.t3.packs,1,'Drive’da değişen paket yeniden işlenir');assert.strictEqual(r.t3.imgs,0);
 assert.deepStrictEqual(r.methods,['GET'],'Drive’a yalnız okuma isteği gider');assert(!r.wrong,'adı Yüklenecek ile başlamayan klasöre bakılmaz');
-assert(!errs.length,errs.join());console.log('OK gem-drive-auto',r.log);await b.close()})().catch(e=>{console.error(e);process.exit(1)});
+assert(!errs.length,errs.join());assert(r.log.length<140,'özet kısa: '+r.log);console.log('OK gem-drive-auto',r.log);await b.close()})().catch(e=>{console.error(e);process.exit(1)});
