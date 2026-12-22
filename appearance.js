@@ -16,11 +16,11 @@ const fonts={
 };
 const names={main:'Ana ders metni',sentence:'Cümle modu',translation:'Cümle çevirileri',gloss:'Kelime altı anlamları',list:'Ders içi kelime listesi',caption:'Ses ve video altyazıları',word:'Sözlük penceresi'};
 const colors={auto:'Otomatik',accent:'Vurgu',blue:'Mavi',green:'Yeşil'};
-const ranges={size:['Yazı boyutu',10,36],line:['Satır aralığı',1,2.5,.05],icon:['Simge boyutu',20,29],gap:['Satır içi boşluk',7,20],tr:['Türkçe anlam',11,24],en:['İngilizce anlam',11,24],image:['Görsel boyutu',36,88]};
+const ranges={size:['Yazı boyutu',10,36],line:['Satır aralığı',1,2.5,.05],icon:['Simge boyutu',20,29],gap:['Satır içi boşluk',7,20],tr:['Anlam',11,24],en:['İngilizce anlam',11,24],image:['Görsel boyutu',36,88]};
 const base={ui:{font:'system',size:16,icon:24,gap:12},dict:{font:'system',size:17,tr:14,en:14,image:52,line:1.35}};
 function range(k,f){
  if(f!=='size')return ranges[f];
- return ({ui:['Menü yazısı',12,24],dict:['Başlık kelimesi',13,26],gloss:['Kelimeye göre boyut (%)',28,70],list:['Kelime boyutu',12,34]})[k]||['Yazı boyutu',k==='main'?14:11,36];
+ return ({ui:['Menü yazısı',12,24],dict:['Kelime kartı',13,26],gloss:['Kelimeye göre boyut (%)',28,70],list:['Kelime boyutu',12,34]})[k]||['Yazı boyutu',k==='main'?14:11,36];
 }
 function read(p,k){
  const a=p.appearance||{};
@@ -76,7 +76,7 @@ function css(p){
   rule(s+'.di',face(o)+'line-height:'+o.line+';');
   rule(s+'.di>b','font-size:'+o.size+'px;');
   rule(s+'.di>span','font-size:'+o.tr+'px;');
-  rule(s+'.di>span.lx-en','font-size:'+o.en+'px;');
+  rule(s+'.di>span.lx-en','font-size:'+o.tr+'px;');
   rule(s+':is(img.th,.dimg)',`width:${o.image}px;height:${o.image}px;flex-basis:${o.image}px;`);
  }
  const targets={
@@ -94,7 +94,7 @@ function css(p){
   if(k==='caption'&&!a[k]){rule('body #v #vcc div',face(read(p,k)));continue}
   const o=read(p,k),s=(k==='word'?'body #sh ':k==='translation'?'body #v:not(#_) ':'body #v ')+target;
   // v793: a section that only picked its own font / size / weight keeps every other inherited measure.
-  const own=a[k]||{},partial=a[k]&&k in window.lxPartFont.parts&&Object.keys(own).every(f=>f==='font'||f==='size'||f==='weight'||f==='line'||f==='dist');
+  const own=a[k]||{},partial=a[k]&&k in window.lxPartFont.parts&&Object.keys(own).every(f=>f==='font'||f==='size'||f==='weight'||f==='line'||f==='dist'||f==='bg'||f==='bar');
   if(partial){
    const fam=own.font||a.main?face(o)+ink(o):'';
    if(k==='list'){
@@ -121,6 +121,16 @@ function css(p){
  }
  // Quick word balloon (#lxpk): own font, weight and a scale for its texts (buttons keep their size).
  const pk=a.peek||{};
+ // v796: alt zemin boyası — her yazı türü için ayrı renk (gloss 'word' = kelimenin kendi rengi, p.glossBg)
+ const B=(k,m)=>{const c=lxPartBg.hex[a[k]?.bg];return c&&`color-mix(in srgb,${c} ${m}%,${k==='peek'?'var(--card,#fff)':'transparent'})`};
+ let b;
+ if(b=B('main',24))rule('body #v :is(#txt .ss,#txt.sent2,#vls .vt,#vpage .vt,#vsent .vt)',`background-color:${b};border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone;`);
+ if((b=B('gloss',38))&&!p.glossBg)rule('body #v :is(#txt,#vls,#vpage,#vsent) .w.hasgl:not([data-gl=""])::after',`background-color:${b};border-radius:4px;box-shadow:0 0 0 2px ${b};`);
+ const TR='body #v:not(#_) '+targets.translation;
+ if(a.translation?.bg==='none')rule(TR,'background:transparent;');else if(b=B('translation',24))rule(TR,`background:${b};border-radius:6px;`);
+ if(a.translation?.bar===false)rule(TR,'border-left-color:transparent;');
+ if(b=B('list',22))rule('body #v :is(#vsent,#p) .vswr',`background:${b};border-radius:10px;`);
+ if(b=B('peek',20)){rule('body #lxpk',`background:${b};`);rule('body #lxpk::before',`background:${b};`)}
  if(pk.font&&Object.hasOwn(fonts,pk.font)){
   rule('body #lxpk',face({font:pk.font}));
   out+='body #lxpk *{font-family:inherit!important}\n';
@@ -129,11 +139,16 @@ function css(p){
  if(pk.size)for(const [q,px] of [['.lxpk-w',18],['.lxpk-row.main b',18],['.lxpk-row.en small',13.5],['.lxpk-row.alt>span',14],['.lxpk-cands button',15.5]])rule('body #lxpk '+q,`font-size:calc(${px}px*var(--pk-scale,1));`);
  return out;
 }
+// Zemin renkleri (tek liste: ayar satırı, örnek ve ders aynı yerden okur)
+window.lxPartBg={hex:{accent:'var(--ac)',yellow:'#f2c037',green:'#2fa866',blue:'#3b82f6',violet:'#8b5cf6',pink:'#ec4899',orange:'#f97316',gray:'#7c8794'},
+ names:{none:'Boyasız',word:'Kelimenin rengi',accent:'Vurgu rengi',yellow:'Sarı',green:'Yeşil',blue:'Mavi',violet:'Mor',pink:'Pembe',orange:'Turuncu',gray:'Gri'},
+ get(k,p=readerPrefs()){if(k==='gloss'&&p.glossBg)return'word';return p.appearance?.[k]?.bg||(k==='translation'?'accent':'none')},
+ set(k,v){if(k==='gloss')D.readerPrefs={...readerPrefs(),glossBg:v==='word'};window.lxPartFont.put(k,'bg',v===(k==='translation'?'accent':'none')||v==='word'?null:v)}};
 // Weight pairs per part; def = how the part looks when nothing is chosen.
 const PW={translation:{normal:400,bold:650,def:'normal'},gloss:{normal:400,bold:800,def:'bold'},list:{normal:400,bold:700,def:'bold'},peek:{normal:400,bold:800,def:'bold'}};
 // Per-part font, weight and size used by Ayarlar > Görünüm (main = p.font / p.weight / p.size).
 window.lxPartFont={
- parts:{main:'Ders metni',translation:'Çeviri',gloss:'Kelime altı',list:'Kelime listesi',peek:'Kelime penceresi'},
+ parts:{main:'Ders metni',gloss:'Kelime altı',translation:'Çeviri',list:'Kelime listesi',peek:'Kelime penceresi'},
  own(k,p=readerPrefs()){const f=k==='main'?p.font:p.appearance?.[k]?.font;return Object.hasOwn(fonts,f||'')?f:null},
  get(k,p=readerPrefs()){return this.own(k,p)||this.own('main',p)||'system'},
  css(k,p=readerPrefs()){
@@ -146,7 +161,7 @@ window.lxPartFont={
   const p=readerPrefs(),ap={...p.appearance},cur={...ap[k]};
   if(v==null)delete cur[field];else cur[field]=v;
   if(Object.keys(cur).length)ap[k]=cur;else delete ap[k];
-  p.appearance=ap;D.readerPrefs=p;save();applyReaderPrefs();
+  p.appearance=ap;D.readerPrefs=p;saveUi();applyReaderPrefs();
  },
  set(k,f){
   const p=readerPrefs();
@@ -158,9 +173,11 @@ window.lxPartFont={
    if(Object.keys(cur).length)ap[k]=cur;else delete ap[k];
    p.appearance=ap;
   }
-  D.readerPrefs=p;save();applyReaderPrefs();
+   D.readerPrefs=p;saveUi();applyReaderPrefs();
  }
 };
+// Sözlük listesinde hangi anlamlar yazsın (varsayılan: Sözlük penceresinde ilk sıradaki anlam; o yoksa diğeri)
+window.lxDictShow=f=>{const p=readerPrefs(),v=p['dl'+f];if(v!==undefined)return!!v;if(p.dlTr!==undefined||p.dlEn!==undefined)return f==='Tr';const en=lxMeanOrder('dc').find(k=>k!=='syn')==='en';return f==='En'?en:!en};
 let last='',style;
 window.lxTypeApply=p=>{
  if(!p.appearance&&!style)return;
@@ -172,7 +189,7 @@ window.lxTypeApply=p=>{
 window.lxTypeOpen=start=>{
  if(document.getElementById('lxType'))return;
  const d=document.createElement('dialog'),p=readerPrefs(),lesson=!!names[start];
- let k=start,o;
+ let k=start,o;const DL={Tr:lxDictShow('Tr'),En:lxDictShow('En')};
  d.id='lxType';d.setAttribute('aria-labelledby','lxTypeTitle');
  document.body.append(d);
  const get=q=>d.querySelector(q);
@@ -185,7 +202,7 @@ window.lxTypeOpen=start=>{
    box.innerHTML=`<span style="display:inline-flex;width:${o.icon}px;height:${o.icon}px">${lxIcon('bookopen','solo')}</span><b>Örnek menü satırı</b>`;
   }else if(k==='dict'){
    box.style.cssText=face(o)+'line-height:'+o.line;
-   box.innerHTML=`<span style="width:${o.image}px;height:${o.image}px">${lxIcon('dictionary','solo')}</span><div><b style="font-size:${o.size}px">book</b><div style="font-size:${o.tr}px">kitap</div><div style="font-size:${o.en}px">a written work</div></div>`;
+   box.innerHTML=`<span style="width:${o.image}px;height:${o.image}px">${lxIcon('dictionary','solo')}</span><div><b style="font-size:${o.size}px">book</b>${DL.Tr?`<div style="font-size:${o.tr}px">kitap</div>`:''}${DL.En?`<div style="font-size:${o.tr}px">a written work</div>`:''}</div>`;
   }else{
    const m=read(p,'main');
    box.style.cssText=type(k==='gloss'?m:o);
@@ -210,9 +227,9 @@ window.lxTypeOpen=start=>{
  function render(){
   const child=lesson&&k!=='main',follow=child&&linked(p,k);
   o=read(p,k);
-  const fields=k==='ui'?['size','icon','gap']:k==='dict'?['size','tr','en','image','line']:['size','line'];
+  const fields=k==='ui'?['size','icon','gap']:k==='dict'?['image','size','tr']:['size','line'];
   const title=lesson?'Ders yazıları':k==='ui'?'Uygulama görünümü':'Sözlük listesi';
-  const hint=lesson?'Yalnızca ders ekranındaki seçili bölümü düzenler.':k==='ui'?'Menü satırları ve gezinme simgeleri. Ders ve sözlük yazıları ayrı ayarlanır.':'Kelimeler ekranındaki listeyi düzenler. İngilizce anlam, Türkçesi bulunmayan satırlarda görünür.';
+  const hint=lesson?'Yalnızca ders ekranındaki seçili bölümü düzenler.':k==='ui'?'Menü satırları ve gezinme simgeleri. Ders ve sözlük yazıları ayrı ayarlanır.':'Kelimeler ekranındaki listeyi düzenler. İki anlam da açıksa Sözlük penceresindeki sırayla alt alta yazılır.';
   d.innerHTML=`<header><button data-act="cancel" class="lx-back" aria-label="Vazgeç" title="Geri">${lxIcon('back')}</button><b id="lxTypeTitle">${title}</b><button data-act="save">Kaydet</button></header>
   <p>${hint}</p>
   ${lesson?'<div class="lt-grid">'+choices('section',names)+'</div>':''}
@@ -220,10 +237,11 @@ window.lxTypeOpen=start=>{
   ${child?'<label class="lt-link"><input type="checkbox" '+(follow?'checked':'')+'>Ana ders metninin ayarlarını kullan</label>':''}
   ${follow?'<p>Bu bölüm dersin varsayılan oranlarını kullanır. Ayrı düzenlemek için bağlantıyı kaldır.</p>':
    fields.map(slider).join('')+
+   (k==='dict'?['Tr','En'].map(f=>`<label class="lt-link lt-sw"><input type="checkbox" role="switch" data-dl="${f}" ${DL[f]?'checked':''}> ${f==='Tr'?'🇹🇷 Türkçe anlam':'🇬🇧 İngilizce anlam'} görünsün</label>`).join(''):'')+
    (lesson?'<h4>Kalınlık</h4><div class="lt-grid">'+choices('weight',{normal:'Normal',bold:'Kalın'})+'</div><h4>Yazı rengi</h4><div class="lt-grid">'+choices('color',colors)+'</div>':'')+
    '<h4>Yazı tipi</h4><p>Örnekler cihazındaki yazı tipleriyle gösterilir. Bazıları aynı görünebilir.</p><div class="lt-grid">'+
    choices('font',Object.fromEntries(Object.entries(fonts).map(([id,[label,note]])=>[id,`<b>${label} · Aa</b><small>${note}</small>`])))+
-   '</div><button class="lt-reset" data-act="reset">Bu bölümü sıfırla</button>'}`;
+   '</div><button class="lt-reset" data-act="reset">↺ Varsayılan ayar</button>'}`;
   d.querySelectorAll('[data-choice="section"]').forEach(b=>b.setAttribute('aria-pressed',b.value===k));
   d.querySelectorAll('[data-choice="font"] b').forEach(b=>b.style.cssText=face({font:b.parentNode.value}));
   preview();
@@ -233,7 +251,7 @@ window.lxTypeOpen=start=>{
   write(p,k,o);preview();
  }
  d.oninput=e=>{if(e.target.dataset.field)change(e.target)};
- d.onchange=e=>{if(e.target.type==='checkbox'){write(p,k,e.target.checked?null:o);render()}};
+ d.onchange=e=>{const dl=e.target.dataset.dl;if(dl){DL[dl]=e.target.checked;if(!DL.Tr&&!DL.En){DL[dl]=true;e.target.checked=true;toast('En az bir anlam açık kalmalı')}preview();return}if(e.target.type==='checkbox'){write(p,k,e.target.checked?null:o);render()}};
  d.onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   const {act,choice,step}=b.dataset;
@@ -249,13 +267,14 @@ window.lxTypeOpen=start=>{
    for(const key of lesson?Object.keys(names):[k]){
     if(p.appearance?.[key])current.appearance[key]=p.appearance[key];else delete current.appearance[key];
    }
+   if(k==='dict'){current.dlTr=DL.Tr;current.dlEn=DL.En}
    D.readerPrefs=current;save();applyReaderPrefs();d.close();
    if(lesson&&document.querySelector('#sh2 .reader-prefs, #sh2.reader-prefs')){lxRerender();readerPrefsMenu()}
    return;
   }
   if(step){const el=b.parentNode.querySelector('input');if(+step>0)el.stepUp();else el.stepDown();change(el);return}
   if(choice==='section'){k=b.value;render();d.scrollTop=0;return}
-  if(act==='reset'){write(p,k,null);render();d.scrollTop=0;return}
+  if(act==='reset'){if(k==='dict'){DL.Tr=true;DL.En=false}write(p,k,null);render();d.scrollTop=0;return}
   if(choice){
    o[choice]=b.value;write(p,k,o);preview();
    d.querySelectorAll('[data-choice="'+choice+'"]').forEach(btn=>btn.setAttribute('aria-pressed',btn===b));

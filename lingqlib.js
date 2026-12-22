@@ -77,14 +77,14 @@ window.importPackData=function(P){let nL=0,nU=0,nA=0,first=null;lqApply.nT=0;con
 //      ders LingQ numaralı (lqid'li) kopyanın kursuna taşınır; boşalan kurs ensureCourses ile silinir. Silinen id'ler D.gone'a (eşitleme) yazılır.
 window.lqDedupeLessons=function(){const T=D.texts||[];if(T.length<2)return 0;const sig=(typeof DV!=='undefined'?DV:0)+'|'+T.length;if(window.__lqdd===sig)return 0;
  const nz=s=>String(s||'').replace(/\s+/g,' ').trim().toLowerCase(),G={};
- for(const t of T){if(!t||!t.id||!t.n)continue;const x=nz(t.t);(G[t.l+'|'+nz(t.n)+'|'+(x.length>=20?x:'#'+(t.yt||t.au||t.id))]=G[t.l+'|'+nz(t.n)+'|'+(x.length>=20?x:'#'+(t.yt||t.au||t.id))]||[]).push(t)}
+ for(const t of T){if(!t||!t.id||!t.n||t.cp)continue;/* özel kursa eklenen kopya bilerek aynıdır */const x=nz(t.t);(G[t.l+'|'+nz(t.n)+'|'+(x.length>=20?x:'#'+(t.yt||t.au||t.id))]=G[t.l+'|'+nz(t.n)+'|'+(x.length>=20?x:'#'+(t.yt||t.au||t.id))]||[]).push(t)}
  const sc=t=>(t.done?1e6:0)+(t.pg||0)*10+(t.si||0)+(t.showTr?1:0)+(t.au?5:0)+(t.cues&&t.cues.length?3:0)+(t.trs?2:0)+(t.lqid?1:0),rm=new Set(),map={},now=Date.now();
  for(const a of Object.values(G)){if(a.length<2)continue;a.sort((x,y)=>sc(y)-sc(x)||(x.id<y.id?-1:1));const keep=a[0],home=a.find(t=>t.lqid);
   for(const o of a.slice(1)){for(const k of Object.keys(o)){if(k==='id'||k==='c'||k==='so'||k==='mt')continue;const v=keep[k];if(v==null||v===''||v===false||(Array.isArray(v)&&!v.length))keep[k]=o[k]}map[o.id]=keep.id;rm.add(o)}
   if(home&&home!==keep){keep.c=home.c;if(home.so!=null)keep.so=home.so}keep.mt=now}
  if(rm.size){D.texts=D.texts.filter(t=>!rm.has(t));D.gone=Array.isArray(D.gone)?D.gone:[];rm.forEach(t=>D.gone.push(t.id));
   const re=id=>map[id]||id;if(D.last)D.last=re(D.last);if(Array.isArray(D.recent))D.recent=[...new Set(D.recent.map(re))];
-  for(const pl of Object.values(D.playlists||{}))if(pl&&Array.isArray(pl.ids))pl.ids=[...new Set(pl.ids.map(re))]}
+  for(const pl of Object.values(D.playlists||{}))if(pl&&Array.isArray(pl.ids)){pl.ids=[...new Set(pl.ids.map(re))];(pl.lists||[]).forEach(z=>z.ids=[...new Set((z.ids||[]).map(re))])}}
  window.__lqdd=(typeof DV!=='undefined'?DV:0)+'|'+D.texts.length;return rm.size};
 
 

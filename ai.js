@@ -326,7 +326,7 @@ function lxLessonSetBody(){
     rsw('Diğer anlamlar','pkAlt',p.pkAlt!==false),rsw('Kart resmi','pkImg',p.pkImg!==false),
     dsw('Kartı kapatınca oynatmaya devam et','vCardResume',!!D.vCardResume,'Kapalıyken kelimeye bakınca ses ya da video durur.')]),
    sub('dc','Sözlük penceresi','İkinci dokunuşta açılan sözlük kartı ve sözlük listesi',[lxMeanSample('dc',l),lxMeanBlock('dc',l),
-    `<div class="lx-setnote">Sözlük listesinde ilk sıradaki anlam görünür.</div>`])
+    `<div class="lx-setnote">Sözlük listesinde hangi anlamların yazacağı: Ayarlar → Sözlük listesi.</div>`])
   ]),
   sec('gloss','tag','Kelime altı anlam','Hangi kelimelerin altında anlam görünsün',[
   seg('Hangi kelimelerin altında','Anlam, kelimenin hemen altında küçük yazıyla görünür.','rp','gloss',p.gloss||'off',[['off','Kapalı'],['learn','Sarı'],['blue','Mavi'],['all','Mavi + sarı']]),
@@ -364,7 +364,7 @@ function lxLSecToggle(d){if(!d.open)return;const dlg=d.closest('dialog');dlg.que
 function lxOpenLessonSettings(){const dlg=document.getElementById('lxLessonSettings');if(!dlg||dlg.open)return;const body=dlg.querySelector('#lxLessonBody');if(body)body.innerHTML=lxLessonSetBody();dlg.showModal();dlg.scrollTop=0;sndDiag()}
 // tek ayar yazıcısı: 'rp' = okuma tercihi (D.readerPrefs), 'd' = D alanı; pencere kapanmaz, konum değişmez
 function lxLSet(kind,key,v){try{
- if(kind==='rp'){if(key==='pageFlow'&&v==='auto')v=null;rpQuick(key,v);if(/^pk/.test(key))lxMeanSampleSync();if(key==='gloss'||key==='glossAi')try{lxGlossRefresh()}catch(_){}}
+ if(kind==='rp'){if(key==='glossBg'&&v){const a=readerPrefs().appearance;if(a&&a.gloss&&a.gloss.bg)window.lxPartFont.put('gloss','bg',null)}if(key==='pageFlow'&&v==='auto')v=null;rpQuick(key,v);if(/^pk/.test(key))lxMeanSampleSync();if(key==='gloss'||key==='glossAi')try{lxGlossRefresh()}catch(_){}}
  else if(kind==='follow'){D.readerPrefs=v==='off'?{...readerPrefs(),wordFollow:false}:{...readerPrefs(),wordFollow:true,wordStyle:v};save();applyReaderPrefs()}
  else if(kind==='rtheme'){const p=readerPrefs();D.readerPrefs=v==='app'?{...p,sepTheme:false}:{...p,sepTheme:true,theme:v};save();applyReaderPrefs()}
  else{D[key]=v;save()}
