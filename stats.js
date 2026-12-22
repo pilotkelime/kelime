@@ -59,22 +59,8 @@ setInterval(()=>{if(!window.booted||!D||!D.words)return;const vis=document.visib
  if(hit&&++tickN%12===0){clearTimeout(saveT);saveT=setTimeout(flush,400)}},5000);
 // Ekran kapalıyken / YouTube uygulamasında dinleme: gidişte konum ve saat not edilir, dönüşte geçen süre (video uzunluğuyla sınırlı) dinlemeye eklenir
 let hidP=null,lastPlayAt=0;
-// YouTube'dan dönüşte "nerede kaldın?": tahmin hazır gelir; kaydırarak, ±düğmeleriyle ya da son duyduğun cümleye dokunarak düzeltilir.
-// Dinleme süresi onaylanan konuma göre eklenir (ileri sardıysan fazla, beklediysen eksik sayılmaz).
-function posAsk(x,e,sec){const old=document.getElementById('posq');if(old)old.remove();const t0=e.t0||0,dur=Math.max(t0+(e.left||0),60),est=Math.min(dur,t0+sec);const m=document.createElement('div');m.id='posq';
- const fm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'),cs=x.cues||[],ci=s=>{let k=0;for(let j=0;j<cs.length;j++){if(cs[j].a<=s+.05)k=j;else break}return k};
- m.innerHTML=`<div class="mbg"></div><div class="msh"><b>▶ YouTube'da nerede kaldın?</b><small>${fm(t0)}'de çıktın, ${fmtMin(sec)} geçti. Son duyduğun cümleye dokun ya da kaydır.</small><div class="pq"><b id="pqt"></b><input id="pqr" type="range" min="0" max="${Math.round(dur)}" step="1" value="${Math.round(est)}"></div><div class="row"><button data-d="-60">−1 dk</button><button data-d="-10">−10 sn</button><button data-d="10">+10 sn</button><button data-d="60">+1 dk</button></div><div class="pql" id="pql"></div><button class="brb" id="pqok">✓ Buradan devam et</button><div class="row"><button id="pqs">${fm(t0)}'den devam (YouTube'da dinlemedim)</button></div></div>`;
- document.body.append(m);const r=m.querySelector('#pqr'),up=()=>{const v=+r.value,k=ci(v);m.querySelector('#pqt').textContent=fm(v)+' / '+fm(dur);
-  m.querySelector('#pql').innerHTML=cs.slice(Math.max(0,k-2),k+3).map((q,j)=>{const n=Math.max(0,k-2)+j;return`<button class="pqi${n===k?' on':''}" data-a="${q.a}"><small>${fm(q.a)}</small> ${esc(q.t)}</button>`}).join('')};
- r.oninput=up;up();m.querySelector('#pql').onclick=ev=>{const b=ev.target.closest('.pqi');if(b){r.value=Math.round(+b.dataset.a);up()}};
- m.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{r.value=Math.max(0,Math.min(dur,+r.value+ +b.dataset.d));up()});
- const done=v=>{x.vt=v;const lis=Math.round(Math.min(sec,Math.max(0,v-t0)));if(lis>=20){logAct('lt',lis,e.l||x.l);logAct('lx',lis,e.l||x.l);toast(`🎧 ${fmtMin(lis)} YouTube dinlemesi eklendi`)}save();m.remove();
-  try{if(tab==='vlesson'&&D.texts[cur]===x&&yp&&yp.seekTo){yp.seekTo(v,true);yp.pauseVideo()}else{const i=D.texts.indexOf(x);if(i>=0)openL(i)}}catch(_){}};
- m.querySelector('#pqok').onclick=()=>done(+r.value);m.querySelector('#pqs').onclick=()=>done(t0)}
 function extListenStart(l,left,id,t0,auto){try{localStorage.setItem('kelime-ext',JSON.stringify({at:Date.now(),l,left:Math.min(left||3600,4*3600),id,t0:t0||0,auto:auto?1:0}))}catch(e){}}
-function extListenEnd(){if(!window.booted)return;let e=null;try{e=JSON.parse(localStorage.getItem('kelime-ext')||'null');localStorage.removeItem('kelime-ext')}catch(_){}if(!e)return;
- const sec=Math.round(Math.min((Date.now()-e.at)/1000,e.left||0)),x=e.id&&D.texts.find(t=>t.id===e.id);if(!x||window._sharedPos===x.id)return;if(e.auto&&(!x.yt||x.au))return;
- if(sec>=(e.auto?40:10))setTimeout(()=>posAsk(x,e,sec),600)}
+function extListenEnd(){if(!window.booted)return;/* v798: YouTube'dan dönüşte soru sorulmaz; ders çıktığın yerden sürer */try{localStorage.removeItem('kelime-ext')}catch(_){}}
 addEventListener('visibilitychange',()=>{const now=Date.now();
  if(document.visibilityState==='hidden'){hidP=null;let st=-1,ct=0;try{if(typeof yp!=='undefined'&&yp&&yp.getPlayerState){st=yp.getPlayerState();ct=yp.getCurrentTime()||0}}catch(e){}
   if(st===1)hidP={at:now,ct,l:tickLang()};

@@ -64,6 +64,13 @@ async function lxGapScan(el){
  if(dv!==DV)return lxGapScan(el);
  lxGapMemo={dv,n:all.size,by,list:[...names.values()].slice(0,30)};lxGapShow()}
 let lxExportBusy=false;
+// v798: indirilen dosyanın içinde yapay zekâya yazılmış tam talimat da gider; ayrıca bir şey yazmak gerekmez
+function lxFixGuide(gaps){return ['GÖREV: Bu dosya Lexora kelime uygulamasının kart dosyasıdır. '+(gaps?'"words" içindeki her ana kartın "issues" listesinde yazan eksikleri tamamla.':'Kartların metnini aşağıdaki şablona göre denetle ve düzelt.')+' Kullanıcıya soru sorma; doğrudan düzeltme dosyasını hazırla.',
+'ÇIKTI: Yalnız bir JSON dosyası ver (adı lexora-duzeltme.json). Biçim: {"format":"lexora-claude-fix-v1","cards":[{"key":"de:arbeiten","rev":"<dosyadaki rev aynen>","trev":"<dosyadaki trev aynen>","card":{"lemma":"arbeiten","forms":"arbeiten – arbeitet – arbeitete – hat gearbeitet","pos":"Verb","cefr":"A1","yds":false,"freq":3,"category":"Günlük","hint":"…<b>…</b>…","senses":[{"tr":"çalışmak","en":"to work","sentence":"… <b>arbeitet</b> 💼.","sentence_tr":"… <b>çalışır</b>.","image_prompt":"…","from":1}]}}]}',
+'KARTLAR: Yalnız ana kayıtlar (key içinde # olmayan, "of" ve "sn" alanı olmayan). key, rev ve trev değerlerini aynen kopyala. lemma = dosyadaki kelime (w) aynen.',
+'ANLAMLAR: En fazla 4 anlam, en sık kullanılan 1. sırada; nadir, argo, arkaik yok. "from" eski anlamın numarasıdır (1\'den başlar); yeni anlam için 0. Her eski anlam ya bir "from" ile eşlenir ya da numarası card.drop listesine yazılır (ör. "drop":[3]); hiçbiri atlanmaz, hiçbiri iki kez yazılmaz.',
+'ALANLAR: tr = Türkçe karşılık (eş anlamlılar virgülle). en = İngilizce karşılık. sentence_tr = doğal Türkçe çeviri, karşılık <b></b> içinde. Hedef kelime cümlede aynen <b></b> içinde, hemen ardından tek emoji, noktalamadan önce. freq 1–3, cefr A1–C2. hint = Türkçe ses benzerliği ya da ek/kök ipucu, anahtar kısım <b></b>. forms: fiilde çekimler, Almanca isimde "der Tag, -e". Boş bırakma, "X" yazma. image_prompt = o cümlenin tek, çizilebilir sahnesi (İngilizce).',
+typeof LX_SENT_RULE!=='undefined'?LX_SENT_RULE:'','Eksiği olmayan alanları ve doğru cümleleri değiştirme. Bütün kartları tek dosyada ver; kullanıcı dosyayı Lexora → Kart onarımı ekranından yükleyecek.'].filter(Boolean)}
 async function lxClaudeExport(only,cnt,btn){
  if(lxExportBusy)return;lxExportBusy=true;if(btn)btn.disabled=true;
  const st=document.getElementById('lxClaudeStatus');const say=t=>{if(st)st.textContent=t};
@@ -82,9 +89,9 @@ async function lxClaudeExport(only,cnt,btn){
    if(!TD.size){say('✅ Metin eksiği olan kart yok. Yeni eklediğin kelimeler hazırlanınca burada görünür.');return}}
   const YF=new Set();if(only==='flag')for(const [k,w] of Object.entries(D.words))if(w&&w.flag===2){const p=k.includes('#')?k.split('#')[0]:(w.of||k);YF.add(p)}
   for(const [k,w] of Object.entries(D.words)){if(only==='todo'||only==='gaps'){if(!TD.has(k.split('#')[0]))continue}else if(only==='flag'){if(!YF.has(k.split('#')[0])&&!(w&&YF.has(w.of)))continue}else if(only&&!(w&&w.sc&&(w.sc.reps>0||w.sc.t>0)))continue;words[k]=lxClaudeRow(k,w);if(GI.has(k))words[k].issues=GI.get(k).slice(0,12);if(++n%2000===0){say(n+' kart…');await new Promise(r=>setTimeout(r,0))}}
-  const json=JSON.stringify({format:'lexora-claude-v1',appv:typeof APPV!=='undefined'?APPV:0,at:Date.now(),models,words});
+  const json=JSON.stringify({talimat:lxFixGuide(only==='gaps'),format:'lexora-claude-v1',appv:typeof APPV!=='undefined'?APPV:0,at:Date.now(),models,words});
   let blob=new Blob([json],{type:'application/json'}),name='lexora-claude-'+(only==='gaps'?'eksik-kartlar-':only==='todo'?'duzeltilecek-ilk'+(cnt||1000)+'-'+Date.now()+'-':only==='flag'?'sari-bayrak-':only?'calistigim-':'sozluk-')+ymd()+'.json';
-  if(typeof CompressionStream==='function'){blob=await new Response(blob.stream().pipeThrough(new CompressionStream('gzip'))).blob();name+='.gz'}
+  if(typeof CompressionStream==='function'&&blob.size>6e6){/* v798: küçük dosya düz .json: her yapay zekâ sohbeti açabilir */blob=await new Response(blob.stream().pipeThrough(new CompressionStream('gzip'))).blob();name+='.gz'}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   if(sent){
    for(const k of TD)sent.set(k,words[k].rev);
@@ -92,7 +99,7 @@ async function lxClaudeExport(only,cnt,btn){
    let warn='';try{localStorage.setItem(LX_SENT_KEYS,JSON.stringify([...sent]))}catch(_){warn=' İndirme geçmişi kaydedilemedi, kartlar tekrarlanabilir.'}
    say('İndirme başlatıldı · '+TD.size+' ana kart · '+n+' kayıt · sırada '+left+' · '+name+warn);return
   }
-  if(only==='gaps'){say('⚠️ '+TD.size.toLocaleString('tr')+' kartta metin eksiği var · '+name+' indirildi. Bu dosyayı yapay zekâ sohbetine ver, gelen düzeltme dosyasını aşağıdan yükle.');return}
+  if(only==='gaps'){say('⚠️ '+TD.size.toLocaleString('tr')+' kartta metin eksiği var · '+name+' indirildi. Talimat dosyanın içinde: dosyayı yapay zekâ sohbetine ver, gelen düzeltme dosyasını aşağıdan yükle.');return}
   say('✅ '+n+' kart · '+(blob.size/1048576).toFixed(1)+' MB · '+name+'. Bu dosyayı yapay zekâ sohbetine yükle.')
  }catch(e){say('Hazırlanamadı: '+e.message)}finally{lxExportBusy=false;if(btn)btn.disabled=false}
 }

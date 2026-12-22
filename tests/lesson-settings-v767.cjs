@@ -7,7 +7,7 @@ const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),
  D.texts.push({id:'t767',l:'en',n:'Plain text',t:'One two three. Four five six. Seven eight nine.'});save();DV++;
  // 1) ana sayfa: açılır menü, kelime sayıları, dil değişimi önbelleği bozmaz
  go('home');await W(400);const dd=()=>document.querySelector('.lx-dash .lx-language');
- out.menu=[...dd().querySelectorAll('.lx-language-menu button')].map(x=>[x.dataset.l,/30 kelime/.test(x.textContent)]);out.cur=dd().querySelector('.lx-lang-count').textContent;
+ out.menu=[...dd().querySelectorAll('.lx-language-menu button')].map(x=>[x.dataset.l,/8 bilinen/.test(x.textContent)]);out.cur=dd().querySelector('.lx-lang-count').textContent;
  out.sw=[];for(const l of ['de','ru','en']){const dv=DV;dd().open=true;dd().querySelector('.lx-language-menu [data-l="'+l+'"]').click();await W(250);out.sw.push([D.lang,DV===dv,dd().querySelector('.lx-lang-current b').textContent,!dd().open])}
  // v768: ana sayfa yana kaymaz / yakınlaşmaz; raflar kendi içinde kayar
  out.lock=[getComputedStyle(document.documentElement).touchAction,getComputedStyle(document.getElementById('v')).touchAction,getComputedStyle(document.documentElement).overscrollBehaviorX,document.documentElement.scrollWidth<=innerWidth];
@@ -54,7 +54,7 @@ const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),
  dSelStart(document.querySelector('#dlist .drow').dataset.k);out.bar=[...document.querySelectorAll('#dselbar button')].map(x=>x.textContent.trim()).filter(t=>/Kontrol/.test(t)).length;dSelEnd();
  return out});
 console.log(JSON.stringify(r));
-assert.deepStrictEqual(r.menu,[['en',true],['de',true],['ru',true]],'ana sayfa menüsü: üç dil, kelime sayısıyla');assert.strictEqual(r.cur,'30');
+assert.deepStrictEqual(r.menu,[['en',true],['de',true],['ru',true]],'ana sayfa menüsü: üç dil, bilinen kelime sayısıyla (v798)');assert.strictEqual(r.cur,'8');
 assert.deepStrictEqual(r.sw,[['de',true,'DE',true],['ru',true,'RU',true],['en',true,'EN',true]],'dil değişir, önbellek (DV) bozulmaz, menü kapanır');
 assert.deepStrictEqual(r.lock,['pan-x pan-y','pan-y','none',true],'ana sayfa: yakınlaşma ve yana kayma kapalı '+r.lock);
 const g0=JSON.stringify(r.langs.en.groups);

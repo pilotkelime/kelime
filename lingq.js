@@ -178,7 +178,7 @@ function card(word,src,lang,ext){lxCopy(word,1);const x=src?{l:lang,t:src}:D.tex
 
  ${vb.hint?`<div class="hintb">💡 ${hintFmt(vb.hint)}</div>`:''}<div class="ankim" id="ankim">${senseHtml(w.tr,w.en,{sl:(D.words[ok]||{}).sl,ci:ctxI,rd:(D.words[ok]||{}).rd,cp:!!ctxS})}</div>${seenPendingHtml(w,base)}
  <div class="lvl">${[1,2,3,4].map(n=>`<button data-l="${n}" class="${lv==n?'on':''}">${n}</button>`).join('')}<button data-l="5" class="${lv==5?'on':''}">✓</button><button data-l="0" class="ign ${w.s==3?'on':''}">Yok say</button></div>
- <div class="lqtools"><div class="lqgrid">${D.showAI?`<button type="button" class="tool ai" id="aib">✨ ${aiName()} ile hazırla</button>`:''}<button type="button" class="tool" id="dlu">🔎 Sözlüklerde ara</button>${D.showAI&&D.showGemImg&&aiCfg().key&&aiCfg().img?'<button type="button" class="tool" id="gib">🖼 Gemini resim</button>':''}${D.words[k]&&D.words[k].s==1?'<button type="button" class="tool" id="xed">✏️ Kartı düzenle</button>':''}${D.words[ok]?'<button type="button" class="tool" id="addm" onclick="addMeanOpen()">➕ Anlam ekle</button>':''}</div>${D.showAI&&!aiReady()?'<small class="lqnote">⚙️ Ayarlar\'dan anahtar ekleyince yapay zekâ çalışır</small>':''}
+ <div class="lqtools"><div class="lqgrid">${D.showAI?`<button type="button" class="tool ai" id="aib">✨ ${aiName()} ile hazırla</button>`:''}<button type="button" class="tool" id="dlu">🔎 Sözlüklerde ara</button>${D.showAI&&D.showGemImg&&aiCfg().key&&aiCfg().img?'<button type="button" class="tool" id="gib">🖼 Gemini resim</button>':''}${D.words[k]&&D.words[k].s==1?'<button type="button" class="tool" id="xed">✏️ Kartı düzenle</button>':''}${D.words[ok]?'<button type="button" class="tool" id="addm" onclick="addMeanOpen()">➕ Anlam ekle</button>':''}${D.words[k]?`<button type="button" class="tool" id="delw" data-k="${esc(k)}" onclick="lxCardDelete(this.dataset.k)">🗑 Kelimeyi sil</button>`:''}</div>${D.showAI&&!aiReady()?'<small class="lqnote">⚙️ Ayarlar\'dan anahtar ekleyince yapay zekâ çalışır</small>':''}
  <div class="sug" id="sug">${w.tr?'':'Anlam aranıyor…'}</div>
  <div class="dictl"><small>Dış sözlükler</small><div class="dict">${dictLinks(word,w.ex,l)}</div></div>
  <details class="medit"><summary>✏️ Düzenle</summary>${base?'':`<label>Kök biçim<input id="w" value="${esc(w.w||word)}"></label>`}${l=='de'&&!base?`<label>Artikel ve çoğul<input id="ar" value="${esc(w.ar)}" placeholder="der Flug, die Flüge"></label>`:''}<label>🇹🇷 Türkçe anlam<textarea id="tr" class="mean mtr" rows="1">${esc(w.tr)}</textarea></label>
@@ -242,7 +242,7 @@ function gapText(a,b){try{const r=document.createRange();r.setStartAfter(a);r.se
 function gapOk(a,b){const t=gapText(a,b);return t!==null&&t.length<4&&!/[.!?;:\n]/.test(t)}
 function markPhrases(box,l){if(!box)return;const sp=wordSpans(box),idx={};
  // v394: önce eski işaretleri temizle (yeniden çağrılabilir olsun)
- sp.forEach(t=>{if(t.dataset.ph==null)return;if(t.classList.contains('ph-w')&&t.dataset.ow!==undefined){t.classList.remove('s0','s1','s2','l1','l2','l3','l4','l5');t.dataset.ow.split(' ').filter(Boolean).forEach(c=>t.classList.add(c))}t.classList.remove('ph','ph-k','ph-l','ph-b','ph-x','ph-y','ph-w');delete t.dataset.ph;delete t.dataset.pi;delete t.dataset.pln});
+ sp.forEach(t=>{if(t.dataset.ph==null)return;if(t.classList.contains('ph-w')&&t.dataset.ow!==undefined){t.classList.remove('s0','s1','s2','l1','l2','l3','l4','l5');t.dataset.ow.split(' ').filter(Boolean).forEach(c=>t.classList.add(c))}t.classList.remove('ph','ph-k','ph-l','ph-b','ph-x','ph-y','ph-w');t.classList.remove('gl-ph');t.style.removeProperty('--gl-dx');t._phG=null;delete t.dataset.ph;delete t.dataset.pi;delete t.dataset.pln});
  for(const k in D.words){if(!k.startsWith(l+':'))continue;const ph=k.slice(l.length+1),e=D.words[k];if(!/\s/.test(ph)||!e.s||e.s==2||e.s==3)continue;const parts=norm(ph).split(/\s+/);(idx[parts[0]]=idx[parts[0]]||[]).push([parts,k])}
  if(!Object.keys(idx).length)return;
  // v394: eşleşmeleri topla; uzun öbek önce, aynı uzunlukta metinde önce gelen; çakışan öbek ASLA kısmen çizilmez
@@ -456,3 +456,5 @@ setTimeout(()=>{if(typeof D!=='undefined')lxFixLongEx()},2500);
  document.addEventListener('click',e=>{if(window._lxNoClick&&Date.now()-window._lxNoClick<600){e.stopPropagation();e.preventDefault();window._lxNoClick=0}},true);
  document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest(SEL))e.preventDefault()},true);
 })();
+// v798: 3:4'e yakın (±%15) kart resmi standart çerçeveyi doldurur
+document.addEventListener('load',e=>{const t=e.target;if(t&&t.matches&&t.matches('.pgrid .pimg img.pic')&&t.naturalWidth){const r=t.naturalWidth/t.naturalHeight/.75;t.classList.toggle('fit34',r>.85&&r<1.18)}},true);

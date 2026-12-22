@@ -9,7 +9,7 @@ const r=await p.evaluate(async()=>{D.lang='en';D.courses=[{id:'c1',l:'en',n:'Ani
 console.log(JSON.stringify(r));
 chk('başlık sekmeye göre',r.read==='OKUMA'&&r.lesson==='DERS'&&r.study==='ÇALIŞ'&&r.theme==='GÖRÜNÜM');
 chk('Çalış: tüm modlar aynı sırayla',r.modes==='Öğren,Kart,Boşluk,Cümle kur,Eşleştir,Test,Yaz,Dikte,Hızlı,Zayıf');
-chk('Ders: kursa git + biten dersler',/Kursa git/.test(r.course[0])&&/biten/.test(r.course[2]));
+chk('Ders: kursa git + biten dersler',/Kurstaki derslere git/.test(r.course[0])&&/biten/.test(r.course[1]));
 chk('biten derslere gidildi',r.tab==='lesson'&&r.done);
 chk('her mod bu derste açılır: '+r.err.join('|'),!r.err.length);
 chk('hata yok',!errs.filter(e=>!/serviceWorker/.test(e)).length);console.log(ok?'OK reader-menu-tabs':'FAIL');await b.close();process.exit(ok?0:1)})();

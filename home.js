@@ -223,7 +223,9 @@
     const langRows = typeof LX_APP_LANGS !== 'undefined' ? LX_APP_LANGS : [['en', 'EN', 'İngilizce'], ['de', 'DE', 'Almanca'], ['ru', 'RU', 'Rusça']];
     const langRow = langRows.find(x => x[0] === l) || langRows[0];
     const LX_FLAGS = { en: '🇬🇧', de: '🇩🇪', ru: '🇷🇺' };
-    const activeLangCount = cnt[l] || 0;
+    // v798: sayı, sözlükteki toplam değil BİLİNEN kelime (seviye kartıyla aynı sayım)
+    const knownOf = k => typeof knownRoots === 'function' ? knownRoots(k) : (cnt.kn[k + ':'] || 0);
+    const activeLangCount = knownOf(l);
     const knownCount = typeof knownRoots === 'function' ? knownRoots(l) : (cnt.kn[l + ':'] || 0);
     const level = lxVocabularyLevel(knownCount, l);
 
@@ -241,11 +243,11 @@
               </div>
               <div class="lx-top-actions">
                 <details class="lx-language">
-                  <summary class="lx-lang-current" aria-label="Dil seçimi: ${lxEsc(langRow[2])}, ${activeLangCount} kelime">
+                  <summary class="lx-lang-current" aria-label="Dil seçimi: ${lxEsc(langRow[2])}, ${activeLangCount} bilinen kelime">
                     <span aria-hidden="true">${LX_FLAGS[l] || ''}</span><b>${langRow[1]}</b><span class="lx-lang-count">${activeLangCount.toLocaleString('tr')}</span><span class="lx-lang-caret" aria-hidden="true">${lxIcon('chevron','solo')}</span>
                   </summary>
                   <div class="lx-language-menu" role="group" aria-label="Dil seç">
-                    ${langRows.map(([k, s, n]) => `<button type="button" data-l="${k}" class="${l === k ? 'selected' : ''}" aria-pressed="${l === k}" onclick="lxSetLanguage('${k}')"><span>${LX_FLAGS[k] || ''} ${n}</span><b>${(cnt[k] || 0).toLocaleString('tr')} kelime</b></button>`).join('')}
+                    ${langRows.map(([k, s, n]) => `<button type="button" data-l="${k}" class="${l === k ? 'selected' : ''}" aria-pressed="${l === k}" onclick="lxSetLanguage('${k}')"><span>${LX_FLAGS[k] || ''} ${n}</span><b>${knownOf(k).toLocaleString('tr')} bilinen</b></button>`).join('')}
                   </div>
                 </details>
                 <button type="button" class="lx-icon-btn" aria-label="Tema ve renk seç" title="Tema ve renk" onclick="if(typeof openThemeSheet==='function')openThemeSheet();else if(typeof cycleTheme==='function')cycleTheme()">${lxIcon('palette','solo')}</button>

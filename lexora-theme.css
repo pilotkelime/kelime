@@ -4903,3 +4903,24 @@ body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>:is(.vlctl-
 #sh2 .reader-prefs .rp-lesson-acts>button.c1{grid-column:1!important}#sh2 .reader-prefs .rp-lesson-acts>button.c2{grid-column:2!important}
 #sh2 .reader-prefs .rp-lesson-acts>button{display:grid!important;grid-template-columns:24px minmax(0,1fr);justify-content:stretch;text-align:left!important;gap:9px!important}
 #sh2 .reader-prefs .rp-lesson-acts>button svg{width:22px;height:22px;margin:0;color:var(--ac)}
+
+/* v798: öbeğin tek anlamı ortada */
+:is(#txt,#vls,#vpage,#vsent) .w.hasgl.gl-ph:is(.ph,.w)::after{left:calc(50% + var(--gl-dx,0px))!important;max-width:none}
+/* v798: yan yana kart resimleri tek standart boyda (3:4); oran 3:4'e yakınsa çerçeveyi doldurur, değilse kırpılmadan ortalanır */
+#sh .lq .pairs.pgrid .pimg img.pic{width:100%!important;height:auto;aspect-ratio:3/4;max-height:none!important;object-fit:contain!important;background:color-mix(in srgb,var(--fg) 5%,transparent)}
+#sh .lq .pairs.pgrid .pimg img.pic.fit34{object-fit:cover!important}
+
+/* v798: örnekteki iki liste satırı */
+#sh2 .reader-prefs .rp-preview .rp-pv-l2{border-top:1px solid var(--line)}
+
+/* v798: SEVİYE RENGİ TEK — metindeki kelime zemini, listedeki yuvarlak ve ayar örneği aynı tonu kullanır */
+:root{--lv1:#ffd24a;--lv2:#ffe18a;--lv3:#fff0c2;--lvt:#3a2a00}
+:root[data-theme=dark]{--lv1:rgba(255,196,60,.40);--lv2:rgba(255,196,60,.25);--lv3:rgba(255,196,60,.13);--lvt:#fff6dc}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--lv1:rgba(255,196,60,.40);--lv2:rgba(255,196,60,.25);--lv3:rgba(255,196,60,.13);--lvt:#fff6dc}}
+body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#p,#vsent,#vls,#vpage,#txt,#sh2){--lv1:rgba(255,196,60,.42);--lv2:rgba(255,196,60,.25);--lv3:rgba(255,196,60,.13);--lvt:#fff6dc}
+:root:root .lvc.l1{background:var(--lv1);color:var(--lvt)}:root:root .lvc.l2{background:var(--lv2);color:var(--lvt)}:root:root .lvc.l3{background:var(--lv3);color:var(--lvt)}
+:root:root .w.s1.l1:not(.l4){background-color:var(--lv1)}:root:root .w.s1.l2{background-color:var(--lv2)}:root:root .w.s1.l3{background-color:var(--lv3)}
+#sh2 .reader-prefs .rp-preview .rp-pv-w{background-image:linear-gradient(var(--lv1),var(--lv1))}#sh2 .reader-prefs .rp-preview .rp-pv-w.l2w{background-image:linear-gradient(var(--lv2),var(--lv2))}
+#sh2 .reader-prefs .rp-preview .rp-pv-lv{background:var(--lv1);color:var(--lvt)}#sh2 .reader-prefs .rp-preview .rp-pv-l2 .rp-pv-lv{background:var(--lv2)}
+/* v798: balondaki anlam numarası seviye yuvarlağına benzemez: renksiz, çerçeveli küçük kare */
+.lxpk.v2 .lxpk-num,.lxpk.v2 .lxpk-num:is(.l1,.l2,.l3,.l4,.l5){background:none!important;color:inherit!important;border:1.5px solid color-mix(in srgb,currentColor 38%,transparent)!important;border-radius:5px!important;box-sizing:border-box;width:20px;height:20px;flex-basis:20px;opacity:.75}
