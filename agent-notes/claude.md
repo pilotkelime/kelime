@@ -1091,3 +1091,4 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Yeni Almanca: `lexora-lingq-almanca-ek-01…10.json` (92 kurs, 3.469 ders; metni LingQ'da 404 olan 155 ders atıldı). Ayrıca `lexora-lingq-ingilizce-video.json` yüklendi.
 - Sürmekte: İngilizce kütüphane toplaması (150 kurs, 50+ beğeni) Chrome lingq sekmesinde `window.__lxE`, IndexedDB `lexoraCollect` (C.l==='en').
 - Eski "Lexora Depo/k-*.json" ve depo-index.json artık kullanılmıyor (Pilot silebilir). Test: `tests/depo.cjs` (sahte Drive); telefonda denenmedi.
+- 22.12 21:55 (Drive düzeni, kod değişmedi): `lexora-depo-katalog.json` → `Lexora/02 • LingQ Ders Paketleri/` (klasör 1C1o7PeVuqCdFYH7opK41ZIFY0M4C_v3X). Eski "Lexora Depo" klasörü ve `lexora-lingq-ingilizce-kitaplar2.json` (8 parçayla birebir aynı, 42 kurs doğrulandı) Drive'da **Silinecekler** klasöründe; Pilot kendisi silecek.
