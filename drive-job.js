@@ -15,8 +15,12 @@ async function zipFile(plan,i,progress){
 
 
 // Same transfer engine in the service worker and the foreground fallback.
-// Credentials never enter the queue. Index existing images by key and
-// release them in the same transaction that advances the confirmed part.
+// Index existing images by key and release them in the same transaction
+// that advances the confirmed part.
+// v749: the worker is stopped by the browser after a few minutes, so every
+// run is short (lxTransfer.SLICE), each ZIP goes up in small resumable
+// pieces whose offset is saved, and the short-lived Drive grant is kept
+// beside the job so a restarted worker continues without the page.
 const lxTransfer=(()=>{
  const name='lexora-drive-job-v1',api='https://www.googleapis.com/drive/v3/files';
  let opened;
@@ -161,6 +165,14 @@ const lxTransfer=(()=>{
    })
   })
  }
+ const STEP=4*1048576,SLICE=150000;
+ // Access token of this backup only (drive.file, about one hour). Removed with the job.
+ async function keep(id,token,until){await tx(q=>q.put({id,token,until},'grant'))}
+ async function grantFor(id){
+  const g=await get('grant').catch(()=>null);
+  return g&&g.id===id&&g.until>Date.now()+30000?g:null
+ }
+ const forget=()=>tx(q=>q.delete('grant')).catch(()=>{});
  const clear=id=>exclusive(async()=>{
   const j=await read();if(j?.id!==id)return false;
   await tx(q=>q.clear());notify();return true
@@ -175,12 +187,13 @@ const lxTransfer=(()=>{
   })
  }
  const transient=msg=>Object.assign(Error(msg),{retry:true});
- async function process(id,token,report){
+ async function process(id,token,report,until){
   const plan=await read();
   if(!token||!plan||plan.id!==id||plan.state!=='active')return;
-  let {folder,verifiedFolder,link,pending,next}=plan;
+  let {folder,verifiedFolder,link,pending,next}=plan,session=plan.session||'',sent=plan.sent||0,errors=0;
+  const pauseNow=()=>Object.assign(Error('Süre doldu.'),{more:true});
   async function checkpoint(msg,remove){
-   Object.assign(plan,{folder,verifiedFolder,link,pending,next});
+   Object.assign(plan,{folder,verifiedFolder,link,pending,next,session,sent});
    if(msg)plan.msg=msg;
    await tx(q=>{
     if(plan.state==='done')q.clear();
@@ -205,7 +218,7 @@ const lxTransfer=(()=>{
    if(r.status===404&&allow404)return null;
    if(!r.ok){
     if(r.status===429||r.status>=500)throw transient('Drive geçici olarak kullanılamıyor.')
-    if(r.status===401){plan.authError=true;throw Error('Google oturumu sona erdi. Drive’a devam et düğmesine dokun.')}
+    if(r.status===401){plan.authError=true;await forget();throw Error('Google oturumu sona erdi. Drive’a devam et düğmesine dokun.')}
     if(r.status===404)throw Error('Yedek klasörü bulunamadı. Aynı Google hesabını seç.');
     if(r.status===403)throw Error('Drive iznini ve boş alanı kontrol et.');
     throw Error('Drive işlemi tamamlanamadı ('+r.status+'). Aynı hesapla tekrar dene.');
@@ -239,35 +252,83 @@ const lxTransfer=(()=>{
       !f.parents?.includes(folder)||f.appProperties?.lexoraSet!==plan.id)
     throw Error('Drive dosyası doğrulanamadı. Yükleme durdu.');
   }
+  // One piece of a resumable session. body=null asks Drive how much it has.
+  async function piece(token,url,file,from,to){
+   const ask=from===undefined;
+   const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),ask?60000:120000);
+   let r;
+   try{
+    // 308 is Drive's "send more" answer. redirect:'error' would hide it.
+    r=await fetch(url,{method:'PUT',body:ask?'':file.slice(from,to),signal:ac.signal,cache:'no-store',
+     headers:{'Content-Range':ask?'bytes */'+file.size:'bytes '+from+'-'+(to-1)+'/'+file.size,Authorization:'Bearer '+token}});
+   }catch(_){throw transient('Bağlantı kesildi.')}
+   finally{clearTimeout(timer)}
+   if(r.redirected||(r.url&&new URL(r.url).origin!==new URL(url).origin))throw Error('Drive yükleme adresi doğrulanamadı.');
+   if(r.status===308){
+    const m=/bytes=0-(\d+)/.exec(r.headers.get('range')||'');
+    return {next:m?+m[1]+1:ask?0:null}
+   }
+   if(r.ok)return {done:await r.json()};
+   if(r.status===404||r.status===410)return {gone:true};
+   if(r.status===429||r.status>=500)throw transient('Drive geçici olarak kullanılamıyor.');
+   if(r.status===401){plan.authError=true;await forget();throw Error('Google oturumu sona erdi. Drive’a devam et düğmesine dokun.')}
+   if(r.status===403)throw Error('Drive iznini ve boş alanı kontrol et.');
+   throw Error('Drive işlemi tamamlanamadı ('+r.status+'). Aynı hesapla tekrar dene.');
+  }
   async function send(token,file){
    const fields='id,name,size,parents,trashed,shared,appProperties';
+   const finish=f=>{session='';sent=0;return verify(f,file)};
    if(pending){
     // A lost final response is not permission to create a second copy.
     const existing=await request(token,api+'/'+pending+'?fields='+fields,{},true);
-    if(existing)return verify(await existing.json(),file);
-   }else{pending=await newId(token);await checkpoint()}
-   const start=await request(token,'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields='+fields,{
-    method:'POST',headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':'application/zip','X-Upload-Content-Length':String(file.size)},
-    body:JSON.stringify({id:pending,name:file.name,parents:[folder],mimeType:'application/zip',appProperties:{lexoraSet:plan.id}})
-   });
-   const url=start.headers.get('location');
-   if(!url){
-    // Some browsers do not expose Location on cross-origin responses.
-    // The first POST contained only metadata. Reuse the reserved file ID.
-    await check();
-    const boundary='lx'+crypto.randomUUID();
-    const metadata=JSON.stringify({id:pending,name:file.name,parents:[folder],mimeType:'application/zip',appProperties:{lexoraSet:plan.id}});
-    const body=new Blob(['--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n',metadata,
-     '\r\n--'+boundary+'\r\nContent-Type: application/zip\r\n\r\n',file,'\r\n--'+boundary+'--']);
-    const result=await request(token,'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields='+fields,{
-     method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body
-    });
-    return verify(await result.json(),file)
+    if(existing)return finish(await existing.json());
+   }else{pending=await newId(token);session='';sent=0;await checkpoint()}
+   if(plan.whole)session='';
+   if(session){
+    // Continue the same upload from the byte Drive confirms.
+    const r=await piece(token,session,file);
+    if(r.done)return finish(r.done);
+    if(r.gone){session='';sent=0}else sent=r.next;
    }
-   if(new URL(url).origin!=='https://www.googleapis.com')throw Error('Drive yükleme adresi doğrulanamadı.');
-   await check();
-   const end=await request(token,url,{method:'PUT',headers:{'Content-Type':'application/zip'},body:file});
-   verify(await end.json(),file);
+   if(!session){
+    const start=await request(token,'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields='+fields,{
+     method:'POST',headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':'application/zip','X-Upload-Content-Length':String(file.size)},
+     body:JSON.stringify({id:pending,name:file.name,parents:[folder],mimeType:'application/zip',appProperties:{lexoraSet:plan.id}})
+    });
+    const url=start.headers.get('location');
+    if(!url){
+     // Some browsers do not expose Location on cross-origin responses.
+     // The first POST contained only metadata. Reuse the reserved file ID.
+     await check();
+     const boundary='lx'+crypto.randomUUID();
+     const metadata=JSON.stringify({id:pending,name:file.name,parents:[folder],mimeType:'application/zip',appProperties:{lexoraSet:plan.id}});
+     const body=new Blob(['--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n',metadata,
+      '\r\n--'+boundary+'\r\nContent-Type: application/zip\r\n\r\n',file,'\r\n--'+boundary+'--']);
+     const result=await request(token,'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields='+fields,{
+      method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body
+     });
+     return finish(await result.json())
+    }
+    if(new URL(url).origin!=='https://www.googleapis.com')throw Error('Drive yükleme adresi doğrulanamadı.');
+    await check();
+    if(plan.whole){
+     // This browser hides Drive's progress header: send the ZIP in one request as before.
+     const end=await request(token,url,{method:'PUT',headers:{'Content-Type':'application/zip'},body:file});
+     return finish(await end.json())
+    }
+    session=url;sent=0;await checkpoint()
+   }
+   for(;;){
+    await check();
+    if(until&&Date.now()>until)throw pauseNow();
+    const r=await piece(token,session,file,sent,Math.min(sent+STEP,file.size));
+    if(r.done)return finish(r.done);
+    if(r.gone){session='';sent=0;await checkpoint();throw transient('Yükleme oturumu yenileniyor.')}
+    if(r.next===null){plan.whole=true;session='';sent=0;await checkpoint();throw transient('Yükleme yöntemi değiştiriliyor.')}
+    if(r.next<=sent)throw transient('Drive ilerlemeyi onaylamadı.');
+    sent=r.next;errors=0;
+    await checkpoint('Arka planda yükleniyor · '+(next+1)+'/'+plan.total+' · %'+Math.floor(100*sent/file.size))
+   }
   }
 
   if(!plan.total){
@@ -278,9 +339,9 @@ const lxTransfer=(()=>{
     return 'error'
    }
   }
-  let errors=0;
   while(next<plan.total){
    try{
+    if(until&&Date.now()>until)throw pauseNow();
     await check();
     await destination(token);
     await checkpoint();
@@ -292,10 +353,12 @@ const lxTransfer=(()=>{
     await checkpoint('Arka planda yükleniyor · '+(next+1)+'/'+plan.total);
     await send(token,file);
     const previous=pending,confirmed=next++;
-    pending='';errors=0;
+    pending='';session='';sent=0;errors=0;
     if(next===plan.total)plan.state='done';
     try{await checkpoint(plan.state==='done'?'Drive’da doğrulandı · '+next+'/'+plan.total+' ZIP · '+plan.images+' resim.':next+'/'+plan.total+' parça doğrulandı.',confirmed)}catch(e){next=confirmed;pending=previous;throw e}
    }catch(e){
+    // Out of time for this run: progress is saved, the next run continues here.
+    if(e.more){await checkpoint();return 'more'}
     if(e.retry&&++errors<=3){
      await checkpoint(e.message+' Otomatik deneme '+errors+'/3…');
      await new Promise(ok=>setTimeout(ok,2000*2**(errors-1)));continue
@@ -307,31 +370,40 @@ const lxTransfer=(()=>{
   }
   return 'done'
  }
- const run=(id,token,report)=>exclusive(()=>process(id,token,report));
- return {read,seed,protect,run,pause,resume,clear,channel,name}
+ const run=(id,token,report,until)=>exclusive(()=>process(id,token,report,until));
+ return {read,seed,protect,run,pause,resume,clear,channel,name,keep,grantFor,drop:forget,SLICE}
 })();
 
 if(typeof ServiceWorkerGlobalScope!=='undefined'&&self instanceof ServiceWorkerGlobalScope){
  let grant;
  const tag=lxTransfer.name;
+ const again=async()=>{try{await self.registration.sync?.register(tag)}catch(_){}};
  async function pump(){
+  const job=await lxTransfer.read();
+  if(!job||job.state==='done'){grant=null;return}
+  // A restarted worker has lost its memory: take the grant saved with the job.
+  if(!grant||grant.id!==job.id){const g=await lxTransfer.grantFor(job.id);grant=g?{id:g.id,token:g.token}:null}
   if(!grant)return;
   const key=grant;
-  const state=await lxTransfer.run(key.id,key.token);
+  if(job.state==='waiting')await lxTransfer.resume(job.id);
+  // The browser stops a worker event after about five minutes. Work in
+  // short runs and ask for the next one. Progress is saved after each piece.
+  const state=await lxTransfer.run(key.id,key.token,null,Date.now()+lxTransfer.SLICE);
+  if(state==='more'){
+   await again();
+   for(const c of await self.clients.matchAll({type:'window'}))c.postMessage({type:tag,more:true});
+   return
+  }
   if(grant===key&&state&&state!=='waiting')grant=null;
   if(state==='waiting')throw Error('Drive offline')
  }
  self.addEventListener('message',e=>{
   if(e.data?.type!==tag||!e.source?.url||!e.source.url.startsWith(self.registration.scope))return;
   if(e.data.token&&(!grant||grant.id!==e.data.id||grant.token!==e.data.token))grant={token:e.data.token,id:e.data.id};
-  e.waitUntil(pump().catch(async()=>{try{await self.registration.sync?.register(tag)}catch(_){}}))
+  e.waitUntil(pump().catch(again))
  });
  self.addEventListener('sync',e=>{
   if(e.tag!==tag)return;
-  e.waitUntil((async()=>{
-   const job=await lxTransfer.read();
-   if(job?.state==='waiting'&&grant?.id===job.id)await lxTransfer.resume(job.id);
-   await pump()
-  })())
+  e.waitUntil(pump())
  })
 }

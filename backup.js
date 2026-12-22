@@ -139,7 +139,7 @@ const lxZip=(()=>{
   try{const v=JSON.parse(localStorage.getItem(hintKey));return v?.cid===localStorage.getItem('lexora-gclient')?v.email||'':''}catch(_){return ''}
  }
  function forget(){
-  remember(null);localStorage.removeItem(hintKey)
+  remember(null);localStorage.removeItem(hintKey);lxTransfer.drop()
  }
  function changeAccount(){
   if(busy||job?.state==='active'){say('Hesabı değiştirmeden önce yedeği duraklat.');return}
@@ -183,10 +183,23 @@ const lxZip=(()=>{
    D.lastBackup=j.at;save();draw2()
   }
   if(!j||finished||j.authError)remember(null);
+  awake(j?.state==='active');
   say(/Failed to write blobs|IOError/i.test(j?.msg||'')?'Yedek yarım kaldı. “Drive’a devam et”e dokun.':j?.msg||'');paint()
+ }
+ // Keep the screen on while a backup is running in front of the user.
+ let screen=null,wanted=false;
+ async function awake(on){
+  wanted=on;
+  if(on&&!screen&&!document.hidden){
+   try{const l=await navigator.wakeLock?.request('screen');if(!l)return;
+    if(!wanted){l.release();return}
+    screen=l;l.addEventListener('release',()=>{if(screen===l)screen=null})}catch(_){}
+  }else if(!on&&screen){const l=screen;screen=null;try{await l.release()}catch(_){}}
  }
  async function dispatch(j,token){
   lastWake=Date.now();
+  // The worker may be restarted at any time. It finds the grant beside the job.
+  try{await lxTransfer.keep(j.id,token,grant?.until||Date.now()+3000000)}catch(_){}
   const sw=navigator.serviceWorker?.controller;
   if(sw&&navigator.locks){
    sw.postMessage({type:lxTransfer.name,id:j.id,token});
@@ -195,14 +208,22 @@ const lxZip=(()=>{
   await lxTransfer.run(j.id,token,present);
   present(await lxTransfer.read())
  }
+ let wakeAgain=false;
  async function refresh(wake=false){
-  if(dispatching||busy||!window.booted)return;
+  // A status refresh in flight must not swallow a request to continue.
+  if(dispatching){if(wake)wakeAgain=true;return}
+  if(busy||!window.booted)return;
   dispatching=true;
   try{
    let j=await lxTransfer.read();
    present(j);
    if(!j||!['active','waiting'].includes(j.state))return;
-   const token=access(j.id);
+   let token=access(j.id);
+   if(!token&&localStorage.getItem('lexora-gclient')){
+    // Reopened app: this tab forgot the grant, the job still has it.
+    const g=await lxTransfer.grantFor(j.id).catch(()=>null);
+    if(g){remember({token:g.token,until:g.until,cid:localStorage.getItem('lexora-gclient'),id:j.id});token=g.token}
+   }
    if(!token||j.epoch!==epoch()||!localStorage.getItem('lexora-gclient')){
     const lock=await navigator.locks?.query();
     if(lock?.held.some(l=>l.name===lxTransfer.name))return;
@@ -216,14 +237,16 @@ const lxZip=(()=>{
    }
    await dispatch(j,token)
   }catch(e){say('Yedek durumu okunamadı. '+e.message)}
-  finally{dispatching=false}
+  finally{dispatching=false;if(wakeAgain){wakeAgain=false;setTimeout(()=>refresh(true),60)}}
  }
  if(typeof lxTransfer!=='undefined'){
   const wake=()=>refresh(true);
   if(lxTransfer.channel)lxTransfer.channel.onmessage=()=>refresh();
   window.addEventListener('online',()=>{lastWake=0;wake()});
   window.addEventListener('pageshow',wake);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();awake(wanted)}});
+  // The worker finished a short run and wants the next one.
+  navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type===lxTransfer.name&&e.data.more){lastWake=0;wake()}});
   navigator.serviceWorker?.addEventListener('controllerchange',wake);
   const boot=()=>{if(!window.booted)return setTimeout(boot,400);wake()};
   setTimeout(boot,200);
