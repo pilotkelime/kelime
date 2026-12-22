@@ -2,7 +2,7 @@
 // Reuses the Drive + IndexedDB mock of sync-word-merge.cjs; no user data.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const path=require('node:path'),root=path.join(__dirname,'..');
-const sync=fs.readFileSync(path.join(root,'sync.js'),'utf8');
+const sync=fs.readFileSync(path.join(root,'sync.js'),'utf8').replace('const KEEP_LOST=false;','const KEEP_LOST=true;'); // v784: eski kural (sor + kopya sakla) artık yalnız geri yükleme sonrası geçerli; burada o yol sınanır. Yeni varsayılan: sync-device-wins.cjs
 const src=fs.readFileSync(path.join(__dirname,'sync-word-merge.cjs'),'utf8');
 const copy=v=>structuredClone(v);
 const a=src.indexOf('function fixture(){'),b=src.indexOf('function changeRemote');assert(a>0&&b>a,'fixture not found');

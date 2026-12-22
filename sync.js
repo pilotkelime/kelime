@@ -178,6 +178,9 @@ function noBaseMerge(k,l,r,preferLocal){
 // Persist the exact versions shown to the user; choices never apply to a
 // later edit or a different Drive file. Copies are stored before replacement.
 const CONFLICT_COPIES='syncConflictCopies';
+// v784 (Pilot'un kararı): çakışmada soru yok, bu cihazdaki kayıt Drive'ın üzerine yazılır ve yerini kaybeden sürüm SAKLANMAZ.
+// Tek istisna geri yükleme sonrası ilk birleştirme (recovering): orada eski davranış (sor + kopya sakla) kalır.
+const KEEP_LOST=false;
 // Per-run consent only. No saved device preference can override a future edit.
 let activePass=null;
 const DEVICE_BATCH=Symbol('device batch');
@@ -297,6 +300,7 @@ async function runUnlocked(say,interactive,policy,recovering){
       else{const auto=idleSide(k,l,r);if(auto){m=auto==='L'?l:r;chosen.push({...record,choice:auto,auto:true})}}
       // v781: ortak geçmiş yoksa soru yok (noBaseMerge). Geri yükleme sonrası ilk birleştirmede uygulanmaz: orada eski davranış (sor) kalır.
       // Yerini kaybeden sürümler parça başına tek kayıtta saklanır (kv 'syncReplaced-<parça>'); saklanamazsa parça değiştirilmez.
+      if(!m&&!recovering&&!KEEP_LOST){m=l;chosen.push({...record,choice:'L',batch:true,auto:true})}
       if(!m&&base.wh[k]===undefined&&!recovering){const nb=noBaseMerge(k,l,r,inter);if(nb){m=nb;noBaseN++;const mh=hj(m);if(mh!==rhh)nbLost.push([k,'drive',r]);if(mh!==lh[k])nbLost.push([k,'cihaz',l])}}
       // Explicit, still valid single-card choices and safe merges take priority.
       // Reconfirm any previously displayed version that changed in the meantime.
@@ -321,9 +325,9 @@ async function runUnlocked(say,interactive,policy,recovering){
    const needUp=remoteChanged?(differsFromRemote||forceUp):localChanged;
    if(delPlan>500&&delPlan>baseN0*0.2)throw new Error('Çok sayıda kelime ('+delPlan+') silinecek görünüyor. Güvenlik için eşitleme durduruldu. Gerekirse bana yaz.');
    assertUnchanged();
-   if(nbLost.length)await kvPut('syncReplaced-'+s,{at:Date.now(),items:nbLost});
+   if(nbLost.length&&(KEEP_LOST||recovering))await kvPut('syncReplaced-'+s,{at:Date.now(),items:nbLost});
    if(chosen.length){
-    await archiveChoices(chosen);
+    if(KEEP_LOST||recovering)await archiveChoices(chosen);
     // Re-read before applying an explicit choice. Drive has no atomic
     // cross-device transaction here, so this only narrows the upload race.
     if(hj(JSON.parse(await getText(rem.id)))!==hj(R))throw new Error('Drive kaydı değişti. Seçim uygulanmadı; yeniden eşitle.');
@@ -433,11 +437,11 @@ function conflictVersion(w,title){
 }
 function conflictPanelHtml(base,copies){
  const entries=Object.values(base&&base.wconf||{}),x=entries.find(c=>!c.choice)||entries[0];
- const archive=copies&&copies.length?'<button type="button" class="lx-btn lx-btn-secondary" style="min-height:44px;width:100%;margin-top:8px" onclick="syncConflictDownload()">Çakışma kopyalarını indir ('+copies.length+')</button>':'';
+ const archive=(KEEP_LOST||x)&&copies&&copies.length?'<button type="button" class="lx-btn lx-btn-secondary" style="min-height:44px;width:100%;margin-top:8px" onclick="syncConflictDownload()">Çakışma kopyalarını indir ('+copies.length+')</button>':'';
  // v781: bekleyen çakışma yokken bu düğme bir iş istemez; öyle olduğunu söyle.
  if(!x)return archive&&archive+'<small style="display:block;margin-top:4px;opacity:.75">Yapman gereken bir şey yok: bunlar, daha önce çözülen çakışmalarda yerini kaybeden sürümlerin bu cihazdaki kopyası.</small>';
  if(!/^[a-z0-9]+$/.test(x.id))return archive;
- if(activePass?.device)return '<div role="status" style="padding:12px;background:var(--soft);border-radius:14px">Bu eşitlemede çakışan kelimeler için bu cihaz seçildi. Diğer sürümler saklanacak.</div>'+archive;
+ if(activePass?.device)return '<div role="status" style="padding:12px;background:var(--soft);border-radius:14px">Bu eşitlemede çakışan kelimeler için bu cihaz seçildi.</div>'+archive;
  if(activePass&&!activePass.open)return archive;
  const n=entries.filter(c=>!c.choice).length;
  const stamp=w=>Math.max(Number.isFinite(w&&w.amod)?w.amod:0,Number.isFinite(w&&w.sc&&w.sc.lr)?w.sc.lr:0),sl=stamp(x.local),sr=stamp(x.remote),newer=sl>sr?'L':sr>sl?'R':'';

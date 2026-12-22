@@ -1035,3 +1035,9 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - İngilizce ve Rusça için dosya henüz yok (paketler Drive'dan indirilip `/home/claude/lq/build.cjs` ile üretilecek).
 - Bilgi: 2.455/2.782 Almanca derste başlık LingQ'da ilk cümle ve kendi zamanı var ("Wie heißt du…?" başlık 0–0,81 sn; ses 132 sn, zamanlar 55,42'de biter — LingQ verisi).
 - Test: `tests/lingq-ts-autofix.cjs`. Yalnız test verisiyle denendi.
+
+## 22.12.2026 — v784 (Claude, ana oturum): Drive çakışmasında bu cihaz üzerine yazar, kopya saklanmaz
+- **Pilot'un açık kararı** ("diğer cihaz sürümleri saklanmasın, üzerine yazsın; o işe sonra gireriz"): `sync.js` `KEEP_LOST=false`. Kelime çakışmasında (ortak geçmiş olsun olmasın, elle ya da otomatik) soru yok; bu cihazdaki kayıt Drive'a yazılır; `syncConflictCopies` ve `syncReplaced-*` YAZILMAZ. v781'in "yenisi kazanır" (noBaseMerge) kuralı artık yalnız `KEEP_LOST=true` iken devrede.
+- İstisna: geri yükleme sonrası ilk birleştirme (`recovering`) eski kuralda: sorar, kopya saklar.
+- Mevcut 6151 çakışma kopyası SİLİNMEDİ (cihazda duruyor); bekleyen çakışma yokken "Çakışma kopyalarını indir" düğmesi gizlendi. Silmek/indirmek Pilot'la sonra konuşulacak.
+- Testler: yeni `tests/sync-device-wins.cjs`; `sync-nobase` ve `sync-word-merge` eski yolu `KEEP_LOST=true` ile sınar. Yalnız sahte Drive ile denendi.
