@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v804: üst çubuktaki yer adı (lxBrandLabel/lxTabTitle) sığmayınca akar; kütüphane alt sekmesi ve kurs adı da yazılır.
 - v803: lxTypeOpen penceresinde (Sözlük, Uygulama görünümü) Kaydet kalktı; her değişiklik live() ile anında saveUi.
 - v802: GERİ: CloseWatcher (index.html lxBackTarget/lxArmBack) açık katman varken telefonun geri hareketini doğrudan alır, geçmişe uğramaz; dokunuştan sonra lxArmSoon ile kurulur; native dialog kendi kapanır; popstate kuralı yedek. Yeni açılır pencere → lxTopLayer listesi S. Anki çekmecesi 320px. Test: back-closewatcher-v802 (Escape = geri).
 - v801: TEK KART DÜZENİ: ders ve kurs listeleri lxCard (library.js) ile çizilir (kütüphane Kurslar/Dersler, arama, Çalışmaya devam et, kurs ekranı); yalnız elle kurs sıralamasında kısa satır. courseStats(c)=tekil kelimelerden nwC/lq/knC (DV'ye göre önbellek); kütüphanede lxCsWatch ekrana gelen kurslar için parça parça hesaplar (data-cw). Kurs bilgisi lxCourseInfo (kurs ekranı + ⋯ menüsü cMenuAt). Test: course-cards-v801.

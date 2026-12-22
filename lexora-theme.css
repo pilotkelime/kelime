@@ -4470,7 +4470,10 @@ body.vlmode #sh .lq .pimg img.pic{object-fit:contain!important;max-height:none!i
 #brandbar .brand{flex:0 1 auto}
 #brandbar .brandmark{flex:0 0 auto}
 #brandbar .brandcopy b{white-space:nowrap}
-#brandbar .brandcopy small{display:block;width:0;min-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#brandbar .brandcopy small{display:block;width:0;min-width:100%;white-space:nowrap;overflow:hidden;text-overflow:clip}
+#brandbar .brandcopy small i{display:inline-block;font-style:normal;white-space:nowrap}
+#brandbar .brandcopy small.run i{animation:ljrun var(--s,8s) linear infinite}
+@media(prefers-reduced-motion:reduce){#brandbar .brandcopy small.run i{animation:none}}
 #brandbar .brandactions{flex:0 0 auto}
 @media(max-width:400px){#brandbar .brandactions{gap:5px}#brandbar .brand{gap:8px}#brandbar .lx-ver{padding:4px 5px}}
 @media(max-width:360px){#brandbar{padding:0 10px}#brandbar .brandactions{gap:5px}#brandbar .brandcopy{display:none}}
