@@ -160,7 +160,7 @@ async function lxSlotRead(f,l,progress){
 }
 // Gelen notları kutulara dağıt: ok = otomatik yerleşecek, rv = incelenecek
 function lxSlotPlan(notes,l){
- const ok=[],rv=[],cache=new Map();let outside=0,noImg=0;
+ const ok=[],rv=[],cache=new Map(),outNames=[];let outside=0,noImg=0;
  // v650: kırmızı bayraklı (resim hatası) anlamlar boş sayılır → yeni gelen resim eskisinin yerine doğrudan geçer (inceleme yok), bayrak yerleşince kalkar
  const redOf=(k,w,info)=>{const r=new Set();const all=()=>info.forEach((_,j)=>r.add(j));if(w&&w.flag===1)all();for(let j=0;j<info.length;j++){const c=D.words[k+'#'+(j+1)];if(c&&c.of===k&&c.flag===1)r.add(j)}for(const [k2,x] of Object.entries(D.words)){if(x&&x.flag===1&&x.of===k&&!k2.includes('#'))all()}return r};
  const ctx=k=>{if(!cache.has(k)){const w=D.words[k],info=lxSlotInfo(w),g=new Set(lxSlotGaps(w)),red=redOf(k,w,info);red.forEach(j=>g.add(j));cache.set(k,{w,info,sents:lxSlotSents(w,info),gaps:g,red,taken:new Map()})}return cache.get(k)};
@@ -179,7 +179,7 @@ function lxSlotPlan(notes,l){
  let cur=null;
  for(const r of notes){
   cur=r;const w=D.words[r.key];
-  if(!r.w||!w||w.of||nk(w.w)!==nk(r.w)){outside++;continue}
+  if(!r.w||!w||w.of||nk(w.w)!==nk(r.w)){outside++;outNames.push((r.w||'?')+(w&&w.of?' (bağlı biçim)':''));continue}
   if(!r.imgs.length){noImg++;continue}
   const c=ctx(r.key),tag=r.tags.match(/(?:^|\s)lxslot_(\d+)_([0-9a-z]{6})(?=\s|$)/);
   if(tag){
@@ -202,7 +202,7 @@ function lxSlotPlan(notes,l){
  }
  // v765: önceki anlamın resmi henüz gelmemiş olsa da resim yerleşir; aradaki boş kutuya yer tutucu (lxslot_bos.png) konur ve o kutu yeniden çizim sırasında (w.rd) kalır.
  // Eskiden '2. anlamın resmi eksik; önce o gelmeli' diye incelemeye düşüyordu (Gemini paketleri anlamları ayrı paketlerde getirebiliyor).
- return {ok,rv,outside,noImg}
+ return {ok,rv,outside,noImg,outNames}
 }
 // v765: yerleşmeyen resimlerin nedeni sonuç satırında yazılır (kelime adlarıyla), pencereyi açıp tek tek bakmak gerekmez
 function lxRvWhy(rv){const g=new Map();for(const it of rv){const k=it.why||'neden belirsiz';if(!g.has(k))g.set(k,[]);g.get(k).push(it.w+(it.j>=0?' ('+(it.j+1)+'. anlam)':''))}return [...g].map(([why,ws])=>ws.slice(0,6).join(', ')+(ws.length>6?' +'+(ws.length-6):'')+' → '+why).join(' · ')+'. Bu kutular bir sonraki Gemini paketine kendi cümlesiyle yeniden girer.'}
@@ -284,7 +284,7 @@ async function lxSlotImport(file,l){
   try{const S=D.gslSent||{};notes.forEach(r=>{const m=/lxslot_(\d+)_/.exec(r.tags||'');if(r.key&&m)delete S[r.key+'@'+(+m[1]-1)]});save()}catch(_){}
   // v648: aynı paket yeniden yüklenince zaten yerleşmiş resimler "incelemede" sayılmaz: resim birebir aynıysa "zaten yerinde" sayılır
   {const reps=plan.rv.filter(it=>it.replace&&it.j>=0);let n=0;for(const it of reps){if(!d.open)return;if(++n%10===0)out.textContent='Yerleşmiş resimler karşılaştırılıyor… '+n+' / '+reps.length;try{const w=D.words[it.k],s=w&&lxSlotInfo(w)[it.j];if(!s||!s.img)continue;const [a,b]=await Promise.all([(it.read||read)(it.img),getImg(s.img)]);if(a&&b&&await lxPhotoHash(a)===await lxPhotoHash(b)){plan.rv.splice(plan.rv.indexOf(it),1);plan.same++}}catch(_){}}}
-  const summary=()=>plan.ok.length+' resim kendi anlamına yerleşecek · '+(plan.same?plan.same+' resim zaten yerinde · ':'')+plan.rv.length+' inceleme'+(plan.outside?' · sözlükte olmayan '+plan.outside:'')+(plan.noImg?' · resimsiz not '+plan.noImg:'');
+  const summary=()=>plan.ok.length+' resim kendi anlamına yerleşecek · '+(plan.same?plan.same+' resim zaten yerinde · ':'')+plan.rv.length+' inceleme'+(plan.outside?' · sözlükte olmayan '+plan.outside+(plan.outNames&&plan.outNames.length?' ('+[...new Set(plan.outNames)].slice(0,8).join(', ')+(new Set(plan.outNames).size>8?'…':'')+')':''):'')+(plan.noImg?' · resimsiz not '+plan.noImg:'');
   const slotView=it=>{const w=D.words[it.k],s=w&&it.j>=0?lxSlotInfo(w)[it.j]:null;return s?{text:(it.j+1)+'. anlam · '+s.tr+'\n'+(s.ex||'Cümle yok'),img:s.img?[getImg(s.img)]:[]}:{text:'Anlam belirlenemedi',img:[]}};
   const render=()=>{
    clear();out.textContent=summary();
