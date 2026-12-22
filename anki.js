@@ -2,7 +2,7 @@ function hintFmt(h){return esc(String(h||'')).replace(/&lt;(\/?)b&gt;/g,'<$1b>')
 // Anki uyumlu tekrar motoru (SM-2, Anki v3 kuralları) ve Anki şablon çizici.
 const DEF_CONF={new:{delays:[1,10],ints:[1,4],initialFactor:2500,perDay:20},rev:{perDay:200,ease4:1.3,hardFactor:1.2,ivlFct:1,maxIvl:36500},lapse:{delays:[10],mult:0,minInt:1},learnAhead:20,rollover:4};
 const MIN=6e4,DAY=864e5;
-function conf(){if(!D.conf)D.conf=JSON.parse(JSON.stringify(DEF_CONF));const c=D.conf;if(!c.rst471){c.rst471=1;if(c.new)c.new.perDay=20;D.day=null}if(!c.rv200){c.rv200=1;if(c.rev)c.rev.perDay=200}if(!c.nd1){c.nd1=1;if(c.new)c.new.perDay=1;_nq=null;window.NPV=(window.NPV||0)+1}return c}
+function conf(){if(!D.conf)D.conf=JSON.parse(JSON.stringify(DEF_CONF));const c=D.conf;if(!c.rst471){c.rst471=1;if(c.new)c.new.perDay=20;D.day=null}if(!c.rv200){c.rv200=1;if(c.rev)c.rev.perDay=200}if(!c.nd1){c.nd1=1;if(c.new)c.new.perDay=1;_nq=null;window.NPV=(window.NPV||0)+1}if(!c.np20){c.np20=1;if(c.new)c.new.perDay=20;_nq=null;window.NPV=(window.NPV||0)+1}return c}// v753 np20: günlük yeni kart bir kerelik 20 (her dil); sonra elle değiştirilen korunur
 function dayStart(t){t=t||Date.now();const d=new Date(t);d.setHours(conf().rollover,0,0,0);if(d.getTime()>t)d.setDate(d.getDate()-1);return d.getTime()}
 function today(){const k=new Date(dayStart()).toDateString();if(!D.day||D.day.k!==k)D.day={k,n:0,r:0,nl:{},rl:{}};if(!D.day.nl)D.day.nl={};if(!D.day.rl)D.day.rl={};return D.day}
 /* v466 günlük yeni kart sınırı her dil için ayrı (Almanca 20, İngilizce 20) */
@@ -99,12 +99,17 @@ function newScore(k,w){const seen=Array.isArray(w.seen)?w.seen.length:0;return w
 /* v466 kelime tam hazırlanmadan (anlam + örnek + ipucu notu) desteye girmez; Anki'den gelen kartlar zaten hazır */
 function cardReady(w){if(isAnkiNew(w))return true;if(!(w.tr||w.en)||w.misq)return false;return typeof prepared==='function'?!!(prepared(w)&&(w.ex||w.note)):true}
 let _npC=null;function newPool(cs){const mn=newMinLv(),key=cs.length+'|'+mn+'|'+dayStart()+'|'+(window.NPV||0)+'|'+(cs.length?cs[0][0]+cs[cs.length-1][0]:'');if(_npC&&_npC.key===key&&_npC.ref===(cs[0]&&cs[0][1]))return _npC.out.slice();const out=cs.filter(x=>x[2].t===0&&(isAnkiNew(x[1])||((x[1].lv||1)>=mn&&cardReady(x[1]))));_npC={key,ref:cs[0]&&cs[0][1],out};return out.slice()}
-// v570: Yeni kart sırası = ÖNEM DERECESİ. Önce kullanım sıklığı listesindeki sıra (fqRank), listede olmayanlar ⭐ önem yıldızına (Siklik::1-3 etiketi) göre; eşitlikte Anki sırası. 15 tek kelime + 5 öbek dizilimi korunur.
+// v570: Yeni kart sırası = ÖNEM DERECESİ. Önce kullanım sıklığı listesindeki sıra (fqRank), listede olmayanlar ⭐ önem yıldızına (Siklik::1-3 etiketi) göre; eşitlikte Anki sırası. v753: her 20 kartta en çok 3 öbek.
 function lxStars(w){const m=String((w&&w.tags)||'').match(/Siklik::([123])/i);if(m)return+m[1];const s=String((w&&w.pos)||'').match(/⭐/g);return s?Math.min(3,s.length):0}
 function lxImp(x){const l=x[0].split(':')[0],r=typeof fqRank==='function'?fqRank(l,x[1]):0;if(r>0)return r;const st=lxStars(x[1]);return 1e6+(3-st)*1e5}
+const LX_NEW_BLOCK=20,LX_NEW_PHR=3,LX_NEW_SLOTS=[6,12,18];
 function newOrdered(cs){const pool=newPool(cs),sc=new Map(pool.map(x=>[x[0],lxImp(x)+(x[1]&&x[1].cfx?0:5e7)]));// v585: Claude ile düzeltilmiş (hazır) kartlar önce, kendi içinde önem sırasıyla
  const all=pool.slice().sort((a,b)=>sc.get(a[0])-sc.get(b[0])||(isAnkiNew(b[1])-isAnkiNew(a[1]))||((a[2].pos||0)-(b[2].pos||0))||a[0].localeCompare(b[0]));
- const mix=list=>{const S=list.filter(x=>!wPhrase(x[0],x[1])),P=list.filter(x=>wPhrase(x[0],x[1])),out=[];let i=0,j=0;while(i<S.length||j<P.length){for(let n=0;n<15&&i<S.length;n++)out.push(S[i++]);for(let n=0;n<5&&j<P.length;n++)out.push(P[j++]);if(i>=S.length&&j<P.length){while(j<P.length)out.push(P[j++])}if(j>=P.length&&i<S.length){while(i<S.length)out.push(S[i++])}}return out};
+ // v753: her 20 yeni kartta EN ÇOK 3 öbek (LX_NEW_BLOCK/LX_NEW_PHR), araya dağıtılır (7., 13., 19. sıra); kalan 17 tek kelime önem sırasıyla (isim/fiil/sıfat karışık).
+ // Tek kelime biterse boş yerler öbekle dolar; öbek biterse tek kelimeyle. Bütün diller aynı kural.
+ const mix=list=>{const S=list.filter(x=>!wPhrase(x[0],x[1])),P=list.filter(x=>wPhrase(x[0],x[1])),out=[];let i=0,j=0;
+  while(i<S.length||j<P.length){for(let n=0;n<LX_NEW_BLOCK&&(i<S.length||j<P.length);n++){const slot=LX_NEW_SLOTS.includes(n);if(slot&&j<P.length)out.push(P[j++]);else if(i<S.length)out.push(S[i++]);else out.push(P[j++])}}
+  return out};
  const R=all.filter(x=>x[1]&&x[1].cfx),U=all.filter(x=>!(x[1]&&x[1].cfx));return mix(R).concat(mix(U))}// v588: hazır kartlar kendi içinde karışır, hazır olmayanlar sona
 let _nq=null,_wn=null;function lxWordN(){const v=window.NPV||0;if(!_wn||_wn.v!==v||_wn.d!==D)_wn={v,d:D,n:Object.keys(D.words).length};return _wn.n}
 function newQueue(deck,cs){const key=deck+'|'+dayStart()+'|'+lxWordN()+'|'+newMinLv()+'|'+(typeof fqReady==='function'?['en','de','ru'].map(l=>fqReady(l)?1:0).join(''):'');if(!_nq||_nq.key!==key)_nq={key,keys:newOrdered(cs).map(x=>x[0])};const pool=new Map(newPool(cs).map(x=>[x[0],x]));const out=[];for(const k of _nq.keys){const x=pool.get(k);if(x)out.push(x)}if(out.length<pool.size){_nq=null;return newOrdered(cs)}return out}
