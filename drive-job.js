@@ -331,6 +331,30 @@ const lxTransfer=(()=>{
    }
   }
 
+  // v750: keep Drive tidy. After a verified backup, older Lexora backup
+  // folders go to Drive's trash (recoverable for 30 days): this backup and
+  // the newest other complete one stay. Only folders this app created and
+  // tagged are touched; a half-finished folder younger than 12 hours may
+  // belong to another device and is left alone.
+  async function tidy(token){
+   const q=encodeURIComponent("mimeType='application/vnd.google-apps.folder' and trashed=false and name contains 'Lexora Yedek - '");
+   const list=await (await request(token,api+'?q='+q+'&pageSize=200&fields=files(id,name,createdTime,appProperties)')).json();
+   const mine=(list.files||[]).filter(f=>f.id!==folder&&f.appProperties?.lexoraSet&&/^Lexora Yedek - /.test(f.name||''))
+    .sort((a,b)=>String(b.createdTime).localeCompare(String(a.createdTime)));
+   let kept=0,moved=0;
+   for(const f of mine){
+    const cq=encodeURIComponent("'"+f.id+"' in parents and trashed=false");
+    const kids=(await (await request(token,api+'?q='+cq+'&pageSize=1000&fields=files(name)')).json()).files||[];
+    const zips=kids.filter(k=>/^kelime-yedek-.*\.zip$/.test(k.name||''));
+    const of=+(/-parca\d+of(\d+)\.zip$/.exec(zips[0]?.name||'')?.[1]||1);
+    const complete=zips.length>0&&new Set(zips.map(k=>k.name)).size===of;
+    if(complete&&!kept){kept=1;continue}
+    if(!complete&&Date.now()-Date.parse(f.createdTime)<12*3600000)continue;
+    await request(token,api+'/'+f.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})});
+    moved++
+   }
+   return moved
+  }
   if(!plan.total){
    try{await imagesLock(()=>prepare(plan))}
    catch(e){
@@ -356,6 +380,11 @@ const lxTransfer=(()=>{
     pending='';session='';sent=0;errors=0;
     if(next===plan.total)plan.state='done';
     try{await checkpoint(plan.state==='done'?'Drive’da doğrulandı · '+next+'/'+plan.total+' ZIP · '+plan.images+' resim.':next+'/'+plan.total+' parça doğrulandı.',confirmed)}catch(e){next=confirmed;pending=previous;throw e}
+    if(plan.state==='done'){
+     // The backup is already safe. Tidying is best effort.
+     try{const n=await tidy(token);if(n)await checkpoint(plan.msg+' Eski '+n+' yedek klasörü Drive çöp kutusuna taşındı.')}catch(_){}
+     return 'done'
+    }
    }catch(e){
     // Out of time for this run: progress is saved, the next run continues here.
     if(e.more){await checkpoint();return 'more'}

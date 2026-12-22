@@ -10,7 +10,14 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(f,n=300){for(let i=0;i<n;i++){if(await f())return;await sleep(100)}throw Error('Timeout: '+f)}
 (async()=>{
  let folder,serial=0,origin,slow=60;
- const sessions=[],files=[];let asks=0,bodyBytes=0,hide=false,whole=0;
+ const sessions=[],files=[],trashed=[];
+ const ago=h=>new Date(Date.now()-h*3600000).toISOString(),tag={lexoraSet:'x'};
+ const old=[
+  {id:'okA',name:'Lexora Yedek - A',createdTime:ago(48),appProperties:tag,kids:['kelime-yedek-A-parca1of2.zip','kelime-yedek-A-parca2of2.zip']},
+  {id:'okB',name:'Lexora Yedek - B',createdTime:ago(120),appProperties:tag,kids:['kelime-yedek-B.zip']},
+  {id:'halfC',name:'Lexora Yedek - C',createdTime:ago(72),appProperties:tag,kids:['kelime-yedek-C-parca1of9.zip']},
+  {id:'freshD',name:'Lexora Yedek - D',createdTime:ago(1),appProperties:tag,kids:['kelime-yedek-D-parca1of9.zip']},
+  {id:'foreignE',name:'Lexora Yedek - E',createdTime:ago(200),kids:['holiday.zip']}];let asks=0,bodyBytes=0,hide=false,whole=0;
  const server=http.createServer(async(req,res)=>{
   const u=new URL(req.url,origin);
   const send=(d,status=200,h={})=>{res.writeHead(status,{'Content-Type':'application/json',...h});res.end(JSON.stringify(d))};
@@ -26,6 +33,14 @@ async function until(f,n=300){for(let i=0;i<n;i++){if(await f())return;await sle
     }
     folder={...info,shared:false};return send(folder)
    }
+   // v750 tidy: folder listing, children listing, move to trash.
+   if(u.pathname==='/drive/v3/files'&&req.method==='GET'){
+    const q=u.searchParams.get('q')||'';
+    if(q.includes('mimeType'))return send({files:[{id:folder.id,name:folder.name,createdTime:new Date().toISOString(),appProperties:folder.appProperties},...old.filter(o=>!trashed.includes(o.id)).map(({kids,...o})=>o)]});
+    const o=old.find(o=>q.includes("'"+o.id+"'"));
+    return send({files:o?o.kids.map(name=>({name})):[]})
+   }
+   if(req.method==='PATCH'){assert.deepEqual(JSON.parse(buf),{trashed:true});trashed.push(u.pathname.split('/').pop());return send({})}
    const m=/^\/upload\/s\/(\d+)$/.exec(u.pathname);
    if(m&&req.method==='PUT'){
     const s=sessions[+m[1]],cr=req.headers['content-range'];
@@ -92,6 +107,9 @@ async function until(f,n=300){for(let i=0;i<n;i++){if(await f())return;await sle
  assert(bodyBytes<=sessions[0].total+64*2,'no byte range was sent again from zero: '+bodyBytes+'/'+sessions[0].total);
  await p.evaluate(()=>go('bak'));
  await p.waitForFunction(()=>D.lastBackup&&document.querySelector('#lz-status')?.textContent.includes('1/1'),null,{timeout:8000});
+ // 3b) Drive is tidied: newest other complete backup stays, older and half ones go to trash.
+ assert.deepEqual(trashed.slice().sort(),['halfC','okB'],'only old own folders are trashed: '+trashed);
+ assert.match(await p.locator('#lz-status').textContent(),/Eski 2 yedek klasörü Drive çöp kutusuna taşındı/);
  const ok=await p.evaluate(async b64=>{
   const zip=await JSZip.loadAsync(b64,{base64:true,checkCRC32:true});
   return Object.keys(zip.files).filter(n=>n.startsWith('resimler/')).length===3&&!!zip.file('veri.json')
@@ -105,6 +123,6 @@ async function until(f,n=300){for(let i=0;i<n;i++){if(await f())return;await sle
  await until(()=>files.length===2);
  assert(files[1].buf.length>900);assert.equal(whole,1,'one whole-file request');
  assert.deepEqual(errors,[]);
- console.log('OK: pieces '+Math.ceil(sessions[0].total/64)+', resumed at byte '+atKill+'/'+sessions[0].total+' after worker kill + closed page, one session, hidden-header fallback.');
+ console.log('OK: pieces '+Math.ceil(sessions[0].total/64)+', resumed at byte '+atKill+'/'+sessions[0].total+' after worker kill + closed page, one session, hidden-header fallback, Drive tidied.');
  }finally{await b.close();server.closeAllConnections();server.close()}
 })().catch(e=>{console.error(e);process.exit(1)})
