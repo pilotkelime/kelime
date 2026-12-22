@@ -1083,3 +1083,11 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Ekran: Veri Merkezi → Google Drive kartında "Kalıcı oturumu aç" düğmesi (sunucu hazır + oturum yok) / "Kalıcı oturum açık · e-posta" satırı.
 - Sunucu: worker.js'e `/g/*` eklendi — Cloudflare'e ELLE dağıtılmalı + `GOOGLE_CLIENT_SECRET` gizli değişkeni. Google Cloud'da uygulama "Yayında" olmalı (Test'te yenileme anahtarı 7 günde düşer).
 - Test: `tests/perm-session-v791.cjs` (sahte sunucu/Google/Drive, 384×824). DOĞRULANMADI: gerçek Google + gerçek Cloudflare + Pilot'un telefonu (sunucu adımları henüz yapılmadı).
+
+## 22.12.2026 — v792 (Claude, ana oturum): Keşfet artık hazır katalogdan okur; telefonda depo kurma YOK
+- Pilot: "Bak yedek yaparken çakışmasın!!!" Telefonda kurulan depo (190 MB indir + yükle) kaldırıldı; `depo.js` Drive'a hiç yazmaz (yalnız GET, drive.readonly = gemdrive izni).
+- Drive: `Lexora Depo/lexora-depo-katalog.json` (v2, ~1 MB, Claude hazırladı): kurs → paket dosya kimliği `p`, bayt `o`, uzunluk `z`. Ders açılınca `Range: bytes=o-(o+z-1)` ile yalnız o kurs okunur (Range yoksa tam dosyadan kesilir). Katalog cihazda ayrı IndexedDB `lexora-depo`'da; Drive'daki daha yeniyse arka planda yenilenir (en yeni modifiedTime).
+- Katalog: en 191 kurs/6.609 ders, de 212/6.259, ru 62/1.745. 465 kursun bayt aralığı yerel kopyalarla doğrulandı. Paketler DEĞİŞTİRİLİRSE/SİLİNİRSE katalog bozulur → `tools/depo-katalog.cjs` ile yeniden üret. Yeni paketler: `tools/depo-split.cjs` (≤5 MB dosyalar), Drive bağlayıcısıyla yüklenir. (İki betiğin yolları Claude'un /home/claude/packs klasörüne göre.)
+- Yeni Almanca: `lexora-lingq-almanca-ek-01…10.json` (92 kurs, 3.469 ders; metni LingQ'da 404 olan 155 ders atıldı). Ayrıca `lexora-lingq-ingilizce-video.json` yüklendi.
+- Sürmekte: İngilizce kütüphane toplaması (150 kurs, 50+ beğeni) Chrome lingq sekmesinde `window.__lxE`, IndexedDB `lexoraCollect` (C.l==='en').
+- Eski "Lexora Depo/k-*.json" ve depo-index.json artık kullanılmıyor (Pilot silebilir). Test: `tests/depo.cjs` (sahte Drive); telefonda denenmedi.
