@@ -4597,3 +4597,8 @@ body.reviewing #syncbar,body.adfull #syncbar,body.study-focus #syncbar,body.edit
 
 /* ===== v774: görünümü sıfırla ===== */
 #sh2 .reader-prefs .rp-reset-all{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:14px 0 4px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-weight:700}
+
+/* ===== v776: Kart onarımı — az sayıda eksikte kelimeler listelenir ===== */
+.lx-gap-list{display:grid;gap:6px;margin-top:8px}
+.lx-gap-list button{display:grid;gap:2px;width:100%;min-height:48px;margin:0;padding:8px 12px;text-align:left;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);box-shadow:none}
+.lx-gap-list button b{font-size:16px}.lx-gap-list button small{font-size:13px;color:var(--muted);white-space:normal;overflow-wrap:anywhere}
