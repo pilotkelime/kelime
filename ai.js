@@ -260,7 +260,7 @@ ${''/* v771: Ayarlar mantık sırası — Görünüm → Dersler → Çalışma 
  <button type="button" class="lx-crow lx-setrow" onclick="tab='astats';draw()"><span class="lx-crow-ico">${lxIcon('chart')}</span><span class="lx-crow-tx"><b>Anki istatistikleri</b><small>Tekrar geçmişi, doğruluk, yoğunluk</small></span>${lxIcon('chevron','lx-crow-go')}</button>
 </div>
 <h4 class="lx-sgroup">Yapay zekâ</h4><div class="lx-settings-stack"><details id="lxAISettings" class="lx-setcard lx-setting-fold"${keepAI?' open':''}><summary class="lx-crow lx-setrow"><span class="lx-crow-ico">${lxIcon('sparkles')}</span><span class="lx-crow-tx"><b>Yapay zekâ</b><small>Claude, Gemini ve görsel ayarları</small></span>${lxIcon('chevron','lx-crow-go')}</summary>
-<div class="box lx-settings-panel"><label class="auto"><input type="checkbox" ${D.showAI?'checked':''} onchange="D.showAI=this.checked;save()"> Kelime penceresinde Claude/Gemini ile hazırla düğmesini göster</label><label class="auto"><input type="checkbox" ${D.showGemImg?'checked':''} onchange="D.showGemImg=this.checked;save()"> Kelime penceresinde "Gemini resim" düğmesini de göster (yavaş ve API kotası harcar)</label></div>
+<div class="box lx-settings-panel"><label class="auto"><input type="checkbox" id="lxls-autoPrep" ${D.autoPrep!==false?'checked':''} onchange="D.autoPrep=this.checked;save();if(this.checked)lxAutoPrep()"> Yeni kelimelerin kartını arka planda otomatik hazırla</label><small class="sub" id="lxAutoInfo">${aiReady()?'Mavi kelimeye dokununca kartın tamamı (anlamlar, cümle, çeviri, ipucu, etiketler) yapay zekâyla hazırlanır; pencereyi kapatsan da sürer. API kredisi kullanır.':'⚠️ Yapay zekâ ayarlı değil (aşağıdan sunucu şifresini ya da anahtarı gir); o zamana kadar otomatik hazırlama çalışmaz.'}${(()=>{try{const q=lxAutoQueue().length,a=window.lxAutoLast||{};return ' Bekleyen: '+q+'.'+(a.ok?' Bu oturumda hazırlanan: '+a.ok+'.':'')+(a.err?' Son hata: '+esc(a.err):'')}catch(_){return ''}})()}</small><label class="auto"><input type="checkbox" ${D.showAI?'checked':''} onchange="D.showAI=this.checked;save()"> Kelime penceresinde Claude/Gemini ile hazırla düğmesini göster</label><label class="auto"><input type="checkbox" ${D.showGemImg?'checked':''} onchange="D.showGemImg=this.checked;save()"> Kelime penceresinde "Gemini resim" düğmesini de göster (yavaş ve API kotası harcar)</label></div>
  <div class="box lx-settings-panel"><small class="sub">Anlam bulma ve kart doldurma hangisiyle yapılsın? Resim üretme her zaman Gemini ile.</small>
  <div class="sorow lx-settings-choices"><button class="${pv==='claude'?'on':''}" onclick="aiSetProv('claude')">🤖 Claude</button><button class="${pv==='gemini'?'on':''}" onclick="aiSetProv('gemini')">✨ Gemini</button></div></div>
  <details class="box lx-settings-panel"><summary>🤖 Claude · API ve model ayarları</summary><small class="sub">API anahtarı Lexora sunucusunda (Cloudflare) gizli; telefona gelmez. Buraya yalnız sunucu şifresini gir (bir kez). Kullanım Max planının aylık API kredisinden düşer.</small>
@@ -866,3 +866,21 @@ function lxBatchMessage(r){
  if(r.examples.length)parts.push(r.examples.join(' · '));
  return parts.join(' · ')+'.'
 }
+// v777: YENİ KELİMELER ARKA PLANDA HAZIRLANIR. Mavi kelimeye dokununca kelime 'hazırlanacak' (w.prep) işaretiyle sözlüğe girer;
+// kelime penceresi açıkken aiForSheet hazırlar, pencere kapandıysa / hata olduysa kart yarım kalıyordu (anlam + cümle, gerisi yok).
+// Artık yapay zekâ ayarlıysa (Ayarlar → Yapay zekâ) bekleyen yeni kelimeler tek tek, pencereye bağlı olmadan hazırlanır:
+// aynı şablon (cardPrompt → aiApply), kelime başına en çok 2 deneme, kota/anahtar hatasında 10 dk durur (aiDownMark). Yalnız w.prep'li kelimeler; eski birikime dokunmaz.
+let lxAutoBusy=false;window.lxAutoLast=window.lxAutoLast||{ok:0,err:'',at:0};
+const lxAutoOn=()=>D.autoPrep!==false;
+function lxAutoQueue(){const out=[],now=Date.now();for(const k in D.words){const w=D.words[k];if(!w||!w.prep||w.s!=1||w.of||k.includes('#')||w.noprep||(w.aptry||0)>=2)continue;if(prepared(w)&&w.tr&&w.extr)continue;if(w.addAt&&now-w.addAt<20000)continue;out.push(k)}return out.sort((a,b)=>(D.words[a].addAt||0)-(D.words[b].addAt||0))}
+async function lxAutoPrep(max){if(lxAutoBusy||typeof D==='undefined'||!D||!D.words||!lxAutoOn()||!aiReady()||window._aiDown>Date.now()||document.visibilityState==='hidden')return 0;lxAutoBusy=true;let n=0;
+ try{for(const k of lxAutoQueue().slice(0,max||5)){const w=D.words[k];if(!w)continue;const l=k.slice(0,2);
+   if(window._sheet&&document.querySelector('#sh .lvl')&&wkey(l,window._sheet.word)===k)continue;// açık pencere kendi hazırlıyor
+   w.aptry=(w.aptry||0)+1;let sent=w.ex||'';try{const c=(w.seen||[])[0];if(!sent&&c)sent=typeof c==='string'?c:(c.s||c.t||'')}catch(_){}
+   try{const r=await aiJson(cardPrompt(w.w,sent,l));if(D.words[k]!==w)continue;if(!validCardTr(r))throw Error('Türkçe anlam boş geldi.');
+    const linked=lxPrepareForm(k,w.w,l,r);if(!linked){if(w.of||w.lem)throw Error('Kök bağlantısı elle kontrol edilmeli');if(sent&&!w.ex)w.ex=sent;aiApply(k,r);syncLv(D.words[k])}
+    n++;window.lxAutoLast={ok:(window.lxAutoLast.ok||0)+1,err:'',at:Date.now()}}
+   catch(e){window.lxAutoLast={ok:window.lxAutoLast.ok||0,err:String(e&&e.message||e).slice(0,160),at:Date.now()};try{aiDownMark(e)}catch(_){}if(window._aiDown>Date.now())break}}
+  if(n){save();try{toast('✨ '+n+' yeni kelimenin kartı hazırlandı')}catch(_){}}else save()}
+ finally{lxAutoBusy=false}return n}
+try{setTimeout(()=>{try{if(window.booted)lxAutoPrep()}catch(_){}},15000);setInterval(()=>{try{if(window.booted)lxAutoPrep()}catch(_){}},60000)}catch(_){}
