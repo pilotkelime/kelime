@@ -72,8 +72,26 @@ function lxSlotLite(l){const fq=typeof fqReady==='function'&&fqReady(l);return m
  }
  // önem sırası — Claude ile düzeltilmiş (hazır) kartlar önce, sonra sözlüğün önem sırası (bir kez hesaplanır, önbellekte)
  // v742: yalnız önem derecesi (sözlükteki 📊 Önem derecesi sıralamasıyla aynı); eşitlikte A–Z
- if(typeof lxImp==='function'){const sc=new Map(out.map(([k,w])=>[k,lxImp([k.split('@')[0],w])]));out.sort((a,b)=>(sc.get(a[0])-sc.get(b[0]))||a[1].w.localeCompare(b[1].w,l))}
+ // v757: ÖNCE ÇALIŞMA SIRASI. Paket, Anki modunda kartların karşına çıkacağı sırayla dizilir (lxStudyOrder): bugün/yakında tekrarı gelenler ve
+ // yeni kart kuyruğu (her 20'de en çok 3 öbek kuralı dahil) gün gün. Çalışma kuyruğunda olmayan kutular sonra, eskisi gibi önem sırasıyla.
+ if(typeof lxImp==='function'){const sc=new Map(out.map(([k,w])=>[k,lxImp([k.split('@')[0],w])]));let st=new Map();try{st=lxStudyOrder(l)}catch(e){}
+  const pos=id=>{const v=st.get(id);return v===undefined?Infinity:v};
+  out.sort((a,b)=>{const x=pos(a[0]),y=pos(b[0]);if(x!==y)return x<y?-1:1;return (sc.get(a[0])-sc.get(b[0]))||a[1].w.localeCompare(b[1].w,l)})}
  return {list:out,noSent,noTr}})}
+// v757: kutu → çalışma sırası. Anahtar 'dil:kelime@anlamNo'. Sıra = kartın görüleceği gün (tekrar: vade günü; yeni: kuyruktaki yeri / günlük yeni kart),
+// gün içinde önce tekrarlar (vadeye göre) sonra yeni kartlar (kuyruk sırasıyla). Anlam kartı (kelime#n) kendi kutusuna, bölünmemiş kart bütün kutularına yazılır.
+function lxStudyOrder(l){
+ const m=new Map();if(typeof cards!=='function'||typeof newOrdered!=='function')return m;
+ const cs=cards('@L:'+l),d0=dayStart(),per=Math.max(1,+(conf().new&&conf().new.perDay)||20),rows=[];
+ for(const x of cs){if(x[2].t===0)continue;const day=x[2].t===2?Math.max(0,Math.floor((x[2].due-d0)/DAY)):0;rows.push([day,0,x[2].due||0,x])}
+ newOrdered(cs).forEach((x,i)=>rows.push([Math.floor(i/per),1,i,x]));
+ rows.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]);
+ let n=0;const put=id=>{if(!m.has(id))m.set(id,n++)};
+ for(const [,,,x] of rows){const k=x[0],w=x[1];
+  if(w.sn&&w.of)put(w.of+'@'+(w.sn-1));
+  else if(!w.of){const c=Math.max(1,String(w.tr||w.en||'').split(/\s+\/\s+|\n/).filter(t=>t.trim()).length);for(let j=0;j<c;j++)put(k+'@'+j)}}
+ return m
+}
 // kapsam: act=çalıştıklarım, known=bilinen/askıdaki, boş=hepsi
 function lxRedSet(l){const r=new Set();for(const [k,w] of Object.entries(D.words))if(w&&w.flag===1&&k.startsWith(l+':'))r.add(k.includes('#')?k.split('#')[0]:(w.of||k));return r}
 function lxSlotList(l,scope){const b=lxSlotLite(l);if(!scope)return b;if(scope==='red'){const R=lxRedSet(l);return{list:b.list.filter(x=>R.has(x[0].split('@')[0])),noSent:[],noTr:[]}}return{list:b.list.filter(x=>{const kn=x[1].s!==1||x[1].susp;return scope==='known'?kn:!kn}),noSent:b.noSent,noTr:b.noTr}}
@@ -363,7 +381,7 @@ function lxImgCard(l){l=l||lang();lxGslMigrate();try{lxSlotSentClean(l)}catch(e)
   miss=lxSlotCount(l),txt=(all.noSent||[]).concat(all.noTr||[]),red=lxRedSet(l).size,LN={en:'🇬🇧 İngilizce',de:'🇩🇪 Almanca'}[l]||l.toUpperCase(),f=n=>Number(n).toLocaleString('tr');
  const seg=(id,cur,opts,fn)=>`<div class="lx-gem-seg" role="group">${opts.map(([v,t])=>`<button type="button" class="${String(cur)===String(v)?'on':''}" onclick="${fn}('${l}','${v}')">${t}</button>`).join('')}</div>`;
  const firsts=all.list.filter(x=>!sent[x[0]]).slice(0,4).map(x=>esc(x[1].w)).join(', ');
- return `<section class="box lx-rep-card lx-gem" id="lxSlots"><div class="lx-rep-h"><b>🖼 Resim · Gemini · ${LN}</b><small>Resmi eksik kartlar önem sırasıyla indirilir. Paketi yükleyince resmi gelenler düşer, gelmeyenler yeniden sıraya girer.</small></div>
+ return `<section class="box lx-rep-card lx-gem" id="lxSlots"><div class="lx-rep-h"><b>🖼 Resim · Gemini · ${LN}</b><small>Resmi eksik kartlar çalışırken karşına çıkacağı sırayla indirilir (bugünün ve yakın günlerin kartları önce), kalanlar önem sırasıyla. Paketi yükleyince resmi gelenler düşer, gelmeyenler yeniden sıraya girer.</small></div>
   <div class="lx-gem-stats"><div><b>${f(miss)}</b><small>resmi eksik</small></div><div><b>${f(wait)}</b><small>indirildi, yüklenmedi</small></div><div><b>${f(fresh)}</b><small>sırada</small></div></div>
   <div class="lx-gem-f"><span>Kartlar</span>${seg('gslS',SC,[['all','Hepsi'],['act','Çalıştıklarım'],['known','Bilinen']],'lxGemScope')}<input type="hidden" id="gslS" value="${SC}"></div>
   <div class="lx-gem-f"><span>Paket</span>${seg('gslN',N,[[500,'500'],[1000,'1.000'],[2000,'2.000'],[3000,'3.000']],'lxGemN')}<input type="hidden" id="gslN" value="${N}"></div>
