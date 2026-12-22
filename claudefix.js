@@ -17,7 +17,7 @@ async function lxBlankEnsure(){
 }
 const LX_KEEP=['flag','cfx','lem','nolink','cfxH','w','l','s','lv','tr','en','ex','extr','ar','pos','hint','cefr','category','tags','aiSenses','imgs','img','gs','gsh','rd','sl','alt','of','sn','susp','sck','sgk'];
 function lxClaudeRow(k,w){
- const r={rev:lxRevision(w)};
+ const r={rev:lxRevision(w),trev:lxTextRev(w)};
  for(const n of LX_KEEP)if(w[n]!==undefined&&w[n]!==''&&w[n]!==null)r[n]=w[n];
  if(w.note)r.note={mid:w.note.mid,f:w.note.f};
  if(Array.isArray(w.seen)&&w.seen.length)r.seen=w.seen.slice(0,2).map(x=>String(x&&x.s||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,240));
@@ -87,7 +87,7 @@ function lxClaudeCheck(x){
  if(!w)return 'Kelime yok';
  if(w.of||w.sn)return 'Bağlı kayıt';
  if(![1,2].includes(+w.s))return 'Öğrenilen ya da bilinen kelime değil';
- if(lxRevision(w)!==x.rev)return 'Dosyadan sonra kart değişmiş';
+ if(lxRevision(w)!==x.rev&&!(x.trev!=null&&lxTextRev(w)===x.trev))return 'Dosyadan sonra kart değişmiş';// v751: yalnız resim/seviye değiştiyse (trev aynı) düzeltme yine uygulanır
  const c=x.card||{},S=Array.isArray(c.senses)?c.senses:[];
  if(!S.length||S.length>4)return 'Anlam sayısı 1–4 olmalı';
  const empty=v=>typeof v!=='string'||!hasMeaningText(v)||/^(?:x|anlam yok)$/i.test(lxCPlain(v).replace(/&nbsp;|&#160;|[\u200b-\u200d\ufeff]/gi,' ').trim());

@@ -546,6 +546,14 @@ function lxRevision(w){
  let h=2166136261;for(let i=0;i<raw.length;i++)h=Math.imul(h^raw.charCodeAt(i),16777619);
  return h>>>0
 }
+// v751: yalnız METİN parmak izi. Resim yerleştirme (img/imgs, nottaki <img>, 'kaynak::gemini' etiketi) ve seviye/durum (s) değişimi bunu değiştirmez;
+// Claude düzeltme dosyası bu iz tutuyorsa kart atlanmaz (lxClaudeCheck). Metin (anlam, cümle, çeviri, ipucu, tür, seviye, konu) değiştiyse iz değişir.
+function lxTextRev(w){
+ const nf=w.note&&Array.isArray(w.note.f)?w.note.f.map(x=>String(x??'').replace(/<img\b[^>]*>/gi,'')):null;
+ const raw=JSON.stringify([w.w,w.tr,w.en,w.ex,w.extr,w.aiSenses,w.pos,w.hint,w.ar,w.alt,w.of,w.sn,w.cefr,w.category,w.note&&w.note.mid,nf]);
+ let h=2166136261;for(let i=0;i<raw.length;i++)h=Math.imul(h^raw.charCodeAt(i),16777619);
+ return h>>>0
+}
 const lxText=v=>String(v??'').replace(/<[^>]*>/g,'').replace(/&nbsp;/gi,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
 const lxEmpty=v=>!hasMeaningText(v)||/^(x|anlam yok)$/i.test(lxText(v));
 function lxRepairNeeds(issues,filter=''){

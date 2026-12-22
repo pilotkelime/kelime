@@ -23,7 +23,7 @@
              {"tr":"işe yaramak","en":"to function","sentence":"…","sentence_tr":"…","image_prompt":"…","from":1}]}}]}
 ```
 - `from`: eski anlam numarası (1'den), yeni anlam için 0. **Her eski anlam bir kez eşlenmeli** (silme yok), en fazla 4 anlam.
-- Yalnız ana kayıtlar (of olmayan). rev tutmazsa kart atlanır (dosyadan sonra değişmiş).
+- Yalnız ana kayıtlar (of olmayan). rev tutmazsa kart atlanır (dosyadan sonra değişmiş); v752: karta dışa aktarımdaki `trev` (yalnız metin izi) de yazılırsa, yalnız resmi/seviyesi değişen kart atlanmaz.
 - Uygulama: aiApply şablonu; resim/sl/alt/gs/gsh/anlam kartları (key#n, sc ile) anlamıyla taşınır; yeni anlamın boş kutusu
   ara yerdeyse `lxslot_bos.png` yer tutucu; cümlesi değişen/boş kutular w.rd → Gemini resim paketi. D.revlog'a dokunulmaz.
 - Geri alma: kv `claudeFixUndo` (son düzeltmenin önceki hâli).
