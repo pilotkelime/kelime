@@ -28,6 +28,9 @@ function lxSlotSents(w,info){
 }
 // Resmi gereken kutular (lemma.js imgGaps ile aynı kural + w.gs)
 function lxSlotGaps(w){try{return imgGaps(w)}catch(e){return[]}}
+// parmak izi → kelime anahtarı (dil başına, sözlük değişmedikçe bir kez kurulur; iz çakışırsa o iz kullanılmaz)
+let _lxHashIdx={};
+function lxSlotByHash(h,l){try{let x=_lxHashIdx[l];if(!x||x.dv!==DV){const m=new Map(),p=l+':';for(const k in D.words){if(!k.startsWith(p)||k.includes('#'))continue;const w=D.words[k];if(!w||w.of||![1,2].includes(+w.s))continue;let info;try{info=lxSlotInfo(w)}catch(e){continue}for(const s of info){if(!s||!s.ex)continue;const hh=lxSlotHash(k,s.ex);m.set(hh,m.has(hh)&&m.get(hh)!==k?null:k)}}x=_lxHashIdx[l]={dv:DV,m}}return x.m.get(h)||null}catch(e){return null}}
 function lxSlotTag(k,j,ex){return 'lxslot_'+(j+1)+'_'+lxSlotHash(k,ex)}
 
 // ---------- Doğum belgesi (w.gsh): resim hangi cümleye göre çizildi ----------
@@ -178,7 +181,10 @@ function lxSlotPlan(notes,l){
  };
  let cur=null;
  for(const r of notes){
-  cur=r;const w=D.words[r.key];
+  cur=r;let w=D.words[r.key];
+  // v775: kelime adıyla bulunamayan not, kutu etiketindeki parmak iziyle (lxslot_<anlam>_<iz> = kelime anahtarı + cümle) bulunur.
+  // Kart başlığı kök biçimi gösteren çekimli kelimelerde (ör. 'angriffen' kartının başlığı 'der Angriff, -e') ad 'Angriff' çıkıyor ve paket 'sözlükte yok' diyordu.
+  if(!r.w||!w||w.of||nk(w.w)!==nk(r.w)){const t=String(r.tags||'').match(/(?:^|\s)lxslot_(\d+)_([0-9a-z]{6})(?=\s|$)/),k2=t&&lxSlotByHash(t[2],l);if(k2&&D.words[k2]){r.key=k2;w=D.words[k2];r.w=w.w}}
   if(!r.w||!w||w.of||nk(w.w)!==nk(r.w)){outside++;outNames.push((r.w||'?')+(w&&w.of?' (bağlı biçim)':''));continue}
   if(!r.imgs.length){noImg++;continue}
   const c=ctx(r.key),tag=r.tags.match(/(?:^|\s)lxslot_(\d+)_([0-9a-z]{6})(?=\s|$)/);
