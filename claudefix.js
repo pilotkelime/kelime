@@ -109,6 +109,17 @@ function lxClaudeCheck(x){
  if(!oldN&&imgs.length&&+S[0].from!==0)return 'Anlam eşleşmesi hatalı';
  return ''
 }
+// v754: kendi Anki notu olan anlam kartının notu da düzeltilen anlamla aynı şablonda yeniden yazılır (Resim alanına dokunulmaz).
+// Eskiden yalnız alanlar (tr/en/ex) güncellenir, not eski hâliyle kalır ve kart eski metni gösterirdi.
+function lxKidNote(kk,card,s,parent){
+ const c=D.words[kk];if(!c||!c.note||!Array.isArray(c.note.f))return;const m=D.models?.[c.note.mid];if(!m||!Array.isArray(m.flds))return;
+ const f=c.note.f.slice(),set=(name,v)=>{const i=m.flds.indexOf(name);if(i>=0)f[i]=v},pl=x=>lxCPlain(x);
+ set('Cümle',`<div>${safeB(s.sentence)} <span ${TOG}>🇹🇷</span><span style="display:none;font-size:16px;font-style:italic;opacity:.85;margin:2px 0 4px">${safeB(s.sentence_tr)}</span></div>`);
+ set('Türkçe',esc(pl(s.tr)));set('İngilizce',esc(pl(s.en)));
+ const fq=Math.max(1,Math.min(3,+card.freq||+(String(parent?.tags||'').match(/Siklik::([123])/i)?.[1])||1));
+ set('Etiketler',`${'⭐'.repeat(fq)} ${esc(card.pos||parent?.pos||'')}${card.cefr?' · '+esc(card.cefr):''}${card.yds?' · YDS':''}${card.category?' · '+esc(pl(card.category)):''}${card.hint?hintHtml(safeB(card.hint)):''}`);
+ c.note={...c.note,f}
+}
 // Tek kelimeyi uygula (D.words üzerinde; çağıran yedekler)
 function lxClaudeApply(k,card){
  const w0=D.words[k],oldInfo=lxSlotInfo(w0),oldTr=lxCPlain(w0.tr);
@@ -160,7 +171,7 @@ delete w.posq;delete w.sckCtx;delete w.misq;delete w.prep;
  if(had){
   for(const i of Object.keys(kids))delete D.words[k+'#'+(+i+1)];// kaldırılan anlamın kartı geri gelmez
   S.forEach((s,i)=>{const c=s.from>=0?kids[s.from]:null;if(!c)return;const im=out[i]&&out[i]!==LX_BLANK?out[i]:'';
-   D.words[k+'#'+(i+1)]={...c,hint:w.hint,pos:w.pos,cefr:w.cefr,category:w.category,cfxH:w.cfx,sn:i+1,tr:lxCPlain(s.tr),en:lxCPlain(s.en),ex:lxCPlain(s.sentence),extr:lxCPlain(s.sentence_tr),img:im,imgs:im?[im]:[]}})
+   D.words[k+'#'+(i+1)]={...c,hint:w.hint,pos:w.pos,cefr:w.cefr,category:w.category,cfxH:w.cfx,sn:i+1,tr:lxCPlain(s.tr),en:lxCPlain(s.en),ex:lxCPlain(s.sentence),extr:lxCPlain(s.sentence_tr),img:im,imgs:im?[im]:[]};lxKidNote(k+'#'+(i+1),card,s,w)})
  }
  // sarı bayrak (metin hatası) düzeltme gelince kalkar
  if(w.flag===2)w.flag=0;for(let i=1;i<=8;i++){const x=D.words[k+'#'+i];if(x&&x.flag===2)x.flag=0}

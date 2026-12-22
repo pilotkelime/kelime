@@ -369,6 +369,9 @@ async function dictNet(){const host=document.getElementById('dnet');if(!host)ret
  host.querySelectorAll('.dnpos .chip').forEach(c=>c.onclick=()=>{if(dir==='rev'){const w=c.dataset.w;dq=w;window._dnDir='fwd';const i=$('#dq');if(i)i.value=w;dictList();dictNet()}else{try{navigator.clipboard.writeText(c.firstChild.textContent)}catch(_){}toast('Kopyalandı: '+c.firstChild.textContent)}})}
 
 // Read-only checks against Lexora's card template. Do not use preparation flags.
+// v754: tek tür listesi (bütün diller); türün yanında parantezli not olabilir: Verb (+Akk), Noun (pl.)
+const LX_POS_T='(?:noun|verb|adjective|adverb|phrase|phrasal verb|idiom|pronoun|preposition|conjunction|interjection|determiner|article|numeral|auxiliary|modal verb|abbreviation|proper noun|participle|particle|prefix|suffix|contraction|combining form)(?:\\s*\\([^)]*\\))?';
+const LX_POS_RX=new RegExp('^'+LX_POS_T+'(?:\\s*\\/\\s*'+LX_POS_T+')*$','i');
 function lxCardIssues(key,w,files){
  const out=[],add=(group,label,i)=>out.push([group,label,i==null?0:i+1]);
  const plain=x=>String(x??'').replace(/<[^>]*>/g,'').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
@@ -378,7 +381,7 @@ function lxCardIssues(key,w,files){
  const langCode=key.split(':')[0],parent=D.words[w.of];
  if(!plain(w.w))add('Kelime','Kelime boş');
  if(w.of&&!parent)add('Bağlantı','Ana kelime bulunamadı');
- if(w.of&&!w.sn&&!n&&!w.ex&&!w.img&&!w.imgs?.length&&!w.aiSenses?.length)return out;
+ if(w.of&&!w.sn)return out;// v754: bağlı biçim kök kelimeden beslenir, kart olarak denetlenmez
  if(n){
   if(!Array.isArray(fields)||!Array.isArray(n.f))add('Şablon','Kart modeli veya alanları okunamadı');
   else{
@@ -424,7 +427,6 @@ function lxCardIssues(key,w,files){
   if(!String(img||'').trim())add('Görsel','Görsel yok',i);
   else if(files&&!/^(?:https?:|data:|blob:)/i.test(img)&&!files.has(img))add('Görsel','Görsel dosyası cihazda yok',i);
   if(w.rd?.includes(i))add('Görsel','Yenilenmesi işaretlenmiş',i);
-  if(!img&&!usable(ai[i]?.img||(!i&&w.aiPrompt)||''))add('Görsel komutu','Görsel komutu yok',i);
   if(count>1&&!w.sn&&!plain(w.alt?.[i]))add('Gizli karşılık','Gizli karşılık yok',i);
   if(n&&raw){
    const [front,back]=(blocks[i]||'').split(/<(?:span|div)\b[^>]*(?:display\s*:\s*none|class=["'](?:strz|xtr)["'])[^>]*>/i);
@@ -433,7 +435,7 @@ function lxCardIssues(key,w,files){
    else if(!/<(?:b|strong)\b[^>]*>[^<]+<\//i.test(back))add('Biçim','Çeviride vurgu yok',i);
    if(usable(front)){
     const bolds=Array.from(front.matchAll(/<(?:b|strong)\b[^>]*>(.*?)<\/(?:b|strong)>/gi),m=>normText(m[1]));
-    if(!bolds.includes(normText(w.w)))add('Biçim','Hedef sözcüğün vurgusunu kontrol et',i);
+    if(!bolds.some(Boolean))add('Biçim','Hedef sözcüğün vurgusunu kontrol et',i);// v754: çekimli biçim de kabul (sprang, dries, arbeitet)
     if(!/<\/(?:b|strong)>\s*\p{Extended_Pictographic}/iu.test(front))add('Biçim','Hedef sözcükten sonra emoji yok',i);
    }
   }
@@ -449,10 +451,10 @@ function lxCardIssues(key,w,files){
  if(stars&&freq&&stars!==Number(freq))add('Tutarsızlık','Yıldız ve sıklık etiketi farklı');
  const segments=meta.replace(/⭐/g,'').split('·').map(s=>s.trim()),pos=n?segments[0]:w.pos;
  if(!usable(pos)||/^[ABC][12]$/i.test(pos))add('Tür','Kelime türü eksik');
- else if(!/^(noun|verb|adjective|adverb|phrase|phrasal verb|idiom|pronoun|preposition|conjunction|interjection|determiner|article|numeral|auxiliary|modal verb|abbreviation|proper noun)(\s*\/\s*[a-z ]+)*$/i.test(pos))add('Tür','Kelime türü farklı biçimde');
+ else if(!LX_POS_RX.test(pos))add('Tür','Kelime türü farklı biçimde');
  if(!/\b[ABC][12]\b/i.test(meta+' '+(w.cefr||'')))add('Seviye','CEFR düzeyi eksik');
  if(!usable(w.category)&&!segments.slice(1).some(t=>usable(t)&&!/^([ABC][12]|YDS)$/i.test(t)))add('Kategori','Kategori eksik');
- if(langCode==='de'&&/\b(noun|isim|substantiv)\b/i.test(pos)&&!/^\s*(der|die|das)\s/i.test(plain(field('Kelime')||w.ar||w.w)))add('Biçim','Almanca isim artikeli');
+ if(langCode==='de'&&/^\s*(noun|isim|substantiv)\b/i.test(pos)&&!/^\s*(der|die|das)(\/(der|die|das))?\s/i.test(plain(field('Kelime')||w.ar||w.w)))add('Biçim','Almanca isim artikeli');// v754: yalnız asıl türü isim olan (özel ad değil); der/das Joghurt da geçerli
  if(!n)add('Şablon','Kayıtlı Anki kartı yok');
  // A missing value and the corresponding empty note field represent one gap.
  const empty={'Cümle alanı boş':'Cümle','İngilizce alanı boş':'İngilizce','Türkçe alanı boş':'Türkçe','Etiketler alanı boş':'İpucu','Resim alanı boş':'Görsel','Kartta örnek cümle yok':'Cümle','Kartta çeviri yok':'Çeviri'};

@@ -63,8 +63,8 @@ function aiApply(k,r){const w=D.words[k];if(!w)return;if(!validCardTr(r))throw E
  if(S[0].sentence)w.ex=plainS(S[0].sentence);if(S[0].sentence_tr)w.extr=plainS(S[0].sentence_tr);w.aiSenses=S.map(x=>({ex:plainS(x.sentence),tr:plainS(x.sentence_tr),img:x.image_prompt||''}));
  const sent=x=>`${safeB(x.sentence)} <span ${TOG}>🇹🇷</span><span style="display:none;font-size:16px;font-style:italic;opacity:.85;margin:2px 0 4px">${safeB(x.sentence_tr)}</span>`;
  const n=noteOf(w),m=D.models[n.mid],f=[...n.f],set=(name,v)=>{const i=m.flds.indexOf(name);if(i>=0&&v!=null)f[i]=v};
- const head=de&&r.forms&&/^(der|die|das)\s/i.test(r.forms)?esc(plainS(r.forms)):esc(w.w);
- set('Kelime',head+(r.forms&&!(de&&/^(der|die|das)\s/i.test(r.forms))?`<div style="font-size:15px;font-weight:normal;opacity:.7">${esc(plainS(r.forms))}</div>`:''));
+ const head=de&&r.forms&&/^(der|die|das)(\/(der|die|das))?\s/i.test(r.forms)?esc(plainS(r.forms)):esc(w.w);
+ set('Kelime',head+(r.forms&&!(de&&/^(der|die|das)(\/(der|die|das))?\s/i.test(r.forms))?`<div style="font-size:15px;font-weight:normal;opacity:.7">${esc(plainS(r.forms))}</div>`:''));
  set('Cümle',multi?S.map((x,i)=>NUM(i,sent(x))).join(''):`<div>${sent(S[0])}</div>`);
  set('Türkçe',multi?S.map((x,i)=>NUM(i,esc(plainS(x.tr)))).join(''):esc(plainS(S[0].tr)));
  set('İngilizce',multi?S.map((x,i)=>NUM(i,esc(plainS(x.en)))).join(''):esc(plainS(S[0].en)));
