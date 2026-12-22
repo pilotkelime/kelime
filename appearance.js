@@ -236,7 +236,7 @@ window.lxTypeOpen=(start,host)=>{
   const title=lesson?'Ders yazıları':k==='ui'?'Uygulama görünümü':'Sözlük';
   const hint=lesson?'Yalnızca ders ekranındaki seçili bölümü düzenler.':k==='ui'?'Menü satırları ve gezinme simgeleri. Ders ve sözlük yazıları ayrı ayarlanır.':'Kelimeler ekranındaki listeyi düzenler. İki anlam da açıksa Sözlük penceresindeki sırayla alt alta yazılır.';
   if(k==='dict')ratio=o.tr/o.size;
-  d.innerHTML=(host?'':`<header><button data-act="cancel" class="lx-back" aria-label="Vazgeç" title="Geri">${lxIcon('back')}</button><b id="lxTypeTitle">${title}</b><button data-act="save">Kaydet</button></header>
+  d.innerHTML=(host?'':`<header><button data-act="cancel" class="lx-back" aria-label="Geri" title="Geri">${lxIcon('back')}</button><b id="lxTypeTitle">${title}</b><span class="lt-hsp" aria-hidden="true"></span></header>
   <p>${hint}</p>`)+`
   ${lesson?'<div class="lt-grid lt-secs">'+choices('section',names)+'</div>':''}
   <div class="lt-preview"><small>ÖNİZLEME · ${lesson?names[k]:k==='ui'?'menüler böyle görünür':'sözlük böyle görünür'}</small><div class="lt-example"></div></div>
@@ -266,7 +266,7 @@ window.lxTypeOpen=(start,host)=>{
    if(k==='dict'){current.dlTr=DL.Tr;current.dlEn=DL.En;if(sync)delete current.dlSync;else current.dlSync=false}
    D.readerPrefs=current;applyReaderPrefs();
  }
- function live(){if(host){commit();saveUi()}}
+ let dirty=false;function live(){dirty=true;commit();saveUi()}// v803: Kaydet düğmesi yok; her değişiklik anında kalıcı
  function change(el){
   const f=el.dataset.field;
   o[f]=+el.value;el.parentNode.querySelector('output').textContent=el.value;
@@ -280,16 +280,11 @@ window.lxTypeOpen=(start,host)=>{
   write(p,k,o);preview();live();
  }
  d.oninput=e=>{if(e.target.dataset.field)change(e.target)};
- d.onchange=e=>{if('sync'in e.target.dataset){sync=e.target.checked;ratio=o.tr/o.size;return}const dl=e.target.dataset.dl;if(dl){DL[dl]=e.target.checked;if(!DL.Tr&&!DL.En){DL[dl]=true;e.target.checked=true;toast('En az bir anlam açık kalmalı')}preview();return}if(e.target.type==='checkbox'){write(p,k,e.target.checked?null:o);render();live()}};
+ d.onchange=e=>{if('sync'in e.target.dataset){sync=e.target.checked;ratio=o.tr/o.size;live();return}const dl=e.target.dataset.dl;if(dl){DL[dl]=e.target.checked;if(!DL.Tr&&!DL.En){DL[dl]=true;e.target.checked=true;toast('En az bir anlam açık kalmalı')}preview();live();return}if(e.target.type==='checkbox'){write(p,k,e.target.checked?null:o);render();live()}};
  d.onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   const {act,choice,step}=b.dataset;
   if(act==='cancel')return d.close();
-  if(act==='save'){
-   commit();save();d.close();
-   if(lesson&&document.querySelector('#sh2 .reader-prefs, #sh2.reader-prefs')){lxRerender();readerPrefsMenu()}
-   return;
-  }
   if(step){const el=b.parentNode.querySelector('input');if(+step>0)el.stepUp();else el.stepDown();change(el);return}
   if(choice==='section'){k=b.value;render();if(!host)d.scrollTop=0;return}
   if(act==='reset'){if(k==='dict'){DL.Tr=true;DL.En=false;sync=true}write(p,k,null);render();live();if(!host)d.scrollTop=0;return}
@@ -298,6 +293,6 @@ window.lxTypeOpen=(start,host)=>{
    d.querySelectorAll('[data-choice="'+choice+'"]').forEach(btn=>btn.setAttribute('aria-pressed',btn===b));
   }
  };
- render();if(host)return;d.onclose=()=>d.remove();d.showModal();
+ render();if(host)return;d.onclose=()=>{d.remove();if(!dirty)return;if(lesson&&document.querySelector('#sh2 .reader-prefs, #sh2.reader-prefs')){lxRerender();readerPrefsMenu()}else if(tab==='dict'||tab==='settings')draw()};d.showModal();
 };
 })();

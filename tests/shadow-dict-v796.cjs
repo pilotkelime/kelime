@@ -28,7 +28,7 @@ for(const l of ['en','de','ru']){
  assert.deepEqual(await row(),['lx-tr=kitap']);await p.evaluate(()=>lxTypeOpen('dict'));await W(150);if(l==='de')await shot('s-dict');
  assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#lxType input[type=range]')].map(e=>+e.max)).then(a=>a[0]),88,'resim ilk');assert(/Kartlar arası boşluk/.test(await p.locator('#lxType').innerText()));
  await p.locator('#lxType [data-dl=En]').click();if(l==='de')await shot('s-dict2');
- assert(/Varsayılan ayar/.test(await p.locator('#lxType').innerText()));await p.locator('#lxType button',{hasText:/Kaydet|Uygula/}).click();assert.deepEqual((await row()).sort(),['lx-en=a written work','lx-tr=kitap']);
+ assert(/Varsayılan ayar/.test(await p.locator('#lxType').innerText()));await p.locator('#lxType [data-act=cancel]').click();assert.deepEqual((await row()).sort(),['lx-en=a written work','lx-tr=kitap']);
  await p.evaluate(()=>{D.readerPrefs.dlTr=false});assert.deepEqual(await row(),['lx-en=a written work']);
  // bölüm varsayılanı yalnız kendi bölümünü sıfırlar
  assert.equal(await p.evaluate(()=>{D.readerPrefs={size:24,glSize:15,appearance:{gloss:{size:15,weight:700},peek:{size:20}}};rpDef('sz');return JSON.stringify([D.readerPrefs.size??0,D.readerPrefs.glSize??0,D.readerPrefs.appearance])}),'[0,0,{"gloss":{"weight":700}}]');
