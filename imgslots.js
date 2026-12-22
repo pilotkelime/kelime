@@ -120,7 +120,7 @@ async function lxSlotExport(l,limit,scope){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   list.forEach(x=>{sent[x[0]]=Date.now()});save();
   D.gslNoSent=D.gslNoSent||{};D.gslNoSent[l]=noSent.slice(0,200);save();
-  toast('✅ '+(LNAME[l]||l)+': önem sırasında '+from.toLocaleString('tr')+'–'+to.toLocaleString('tr')+'. eksik resim indirildi ('+list.length.toLocaleString('tr')+')');try{lxImgRefresh(l)}catch(e){}
+  toast('✅ '+(LNAME[l]||l)+': çalışma sırasında '+from.toLocaleString('tr')+'–'+to.toLocaleString('tr')+'. eksik resim indirildi ('+list.length.toLocaleString('tr')+')');try{lxImgRefresh(l)}catch(e){}
  }catch(e){toast('Dışa aktarılamadı: '+e.message)}finally{window._lxSlotList=null}
 }
 
@@ -378,14 +378,14 @@ function lxHubOpen(l){try{const n=lxSlotWatch(l);if(n)toast('🖼 Cümlesi deği
 function lxImgSection(l){return lxImgCard(l)}
 function lxImgCard(l){l=l||lang();lxGslMigrate();try{lxSlotSentClean(l)}catch(e){}
  const SC=D.gslS||'act',sc=SC==='all'?undefined:SC,N=D.gslN||2000,all=lxSlotList(l,sc),sent=D.gslSent||{},wait=all.list.filter(x=>sent[x[0]]).length,fresh=all.list.length-wait,nx=Math.min(N,fresh),
-  miss=lxSlotCount(l),txt=(all.noSent||[]).concat(all.noTr||[]),red=lxRedSet(l).size,LN={en:'🇬🇧 İngilizce',de:'🇩🇪 Almanca'}[l]||l.toUpperCase(),f=n=>Number(n).toLocaleString('tr');
+  miss=lxSlotCount(l),txt=(all.noSent||[]).concat(all.noTr||[]),red=lxRedSet(l).size,LN={en:'🇬🇧 İngilizce',de:'🇩🇪 Almanca',ru:'🇷🇺 Rusça'}[l]||l.toUpperCase(),f=n=>Number(n).toLocaleString('tr');
  const seg=(id,cur,opts,fn)=>`<div class="lx-gem-seg" role="group">${opts.map(([v,t])=>`<button type="button" class="${String(cur)===String(v)?'on':''}" onclick="${fn}('${l}','${v}')">${t}</button>`).join('')}</div>`;
  const firsts=all.list.filter(x=>!sent[x[0]]).slice(0,4).map(x=>esc(x[1].w)).join(', ');
  return `<section class="box lx-rep-card lx-gem" id="lxSlots"><div class="lx-rep-h"><b>🖼 Resim · Gemini · ${LN}</b><small>Resmi eksik kartlar çalışırken karşına çıkacağı sırayla indirilir (bugünün ve yakın günlerin kartları önce), kalanlar önem sırasıyla. Paketi yükleyince resmi gelenler düşer, gelmeyenler yeniden sıraya girer.</small></div>
   <div class="lx-gem-stats"><div><b>${f(miss)}</b><small>resmi eksik</small></div><div><b>${f(wait)}</b><small>indirildi, yüklenmedi</small></div><div><b>${f(fresh)}</b><small>sırada</small></div></div>
   <div class="lx-gem-f"><span>Kartlar</span>${seg('gslS',SC,[['all','Hepsi'],['act','Çalıştıklarım'],['known','Bilinen']],'lxGemScope')}<input type="hidden" id="gslS" value="${SC}"></div>
   <div class="lx-gem-f"><span>Paket</span>${seg('gslN',N,[[500,'500'],[1000,'1.000'],[2000,'2.000'],[3000,'3.000']],'lxGemN')}<input type="hidden" id="gslN" value="${N}"></div>
-  <button class="lx-btn lx-btn-primary lx-gem-go" onclick="lxSlotExportN('${l}')" ${nx?'':'disabled'}><span>⬇️ Gemini paketi indir</span><small>${nx?`sıradaki ${f(nx)} · önem sırasında ${f(wait+1)}–${f(wait+nx)}.${firsts?' · '+firsts+'…':''}`:fresh===0&&wait?'hepsi gönderildi, resimler bekleniyor':'indirilecek eksik yok'}</small></button>
+  <button class="lx-btn lx-btn-primary lx-gem-go" onclick="lxSlotExportN('${l}')" ${nx?'':'disabled'}><span>⬇️ Gemini paketi indir</span><small>${nx?`sıradaki ${f(nx)} · çalışma sırasında ${f(wait+1)}–${f(wait+nx)}.${firsts?' · '+firsts+'…':''}`:fresh===0&&wait?'hepsi gönderildi, resimler bekleniyor':'indirilecek eksik yok'}</small></button>
   ${l==='en'||l==='de'?`<button class="lx-btn lx-btn-secondary" onclick="lxSlotExportBoth()">🇬🇧 + 🇩🇪 ikisini birlikte indir (her dilden ${f(N)})</button>`:''}
   ${red?`<button class="lx-btn lx-btn-secondary lx-rep-flag r" onclick="lxSlotExport('${l}',0,'red')">🟥 Kırmızı bayraklı kartlar (${red})</button>`:''}
   <div class="lx-rep-row"><button class="lx-btn lx-btn-primary lx-rep-up" onclick="lxSlotPick('${l}')">⬆️ Paketi yükle</button><button class="lx-btn lx-btn-secondary" onclick="pickApkgFromDrive('${l}')">Drive'dan</button></div>
@@ -424,9 +424,9 @@ function lxRepairScreen(v){const l=['en','de','ru'].includes(lang())?lang():'en'
   <button class="lx-btn lx-btn-primary lx-rep-up" onclick="lxClaudePick()">⬆️ Düzeltme dosyasını yükle</button>
   <div id="lxClaudeStatus" role="status"></div></section>`;
  const N=D.gslN||1000,SC=D.gslS||'act',sentN=(()=>{try{return lxSlotSentClean(l)}catch(e){return 0}})();
- let img='';try{img=l==='ru'?'':lxImgCard(l)}catch(e){}
+ let img='';try{img=lxImgCard(l)}catch(e){}/* v758: bütün dillerde aynı (Rusça dahil) */
  let other='';try{const Q=lxTextQueues(l),C=lxQueueCounts(l),rows=Q.map((x,i)=>`<li><span>${esc(x.name)}</span><b>${C[i]<0?'…':C[i]}</b></li>`).join('');
-  let audit='',bridge='';try{audit=lxAuditPanel()}catch(e){}try{bridge=l==='ru'?'':bridgePanel()}catch(e){}
+  let audit='',bridge='';try{audit=lxAuditPanel()}catch(e){}try{bridge=bridgePanel()}catch(e){}
   other=`<details class="box lx-rep-more"><summary><b>Diğer araçlar</b> <small class="sub">geri alma, kopyala-yapıştır, raporlar</small></summary><div class="lx-rep-more-b">
    <div class="lx-rep-row"><button class="lx-btn lx-btn-secondary" onclick="lxClaudeUndo()">Son düzeltmeyi geri al</button></div>
    <div class="lx-rep-row"><button class="lx-btn lx-btn-secondary" onclick="lxAnkiReset()">Anki planını sıfırla</button><button class="lx-btn lx-btn-secondary" onclick="lxAnkiResetUndo()">Sıfırlamayı geri al</button></div>
