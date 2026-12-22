@@ -421,7 +421,6 @@ function lxRepairScreen(v){const l=['en','de','ru'].includes(lang())?lang():'en'
   <div id="lxGapInfo" class="lx-gap-info" role="status" aria-live="polite">Kartlar denetleniyor…</div>
   <button class="lx-btn lx-btn-primary lx-rep-up" onclick="lxClaudeExport('gaps',0,this)">Eksiği olan kartları bul ve indir</button>
   <small class="sub">Bütün sözlük tek kurala göre denetlenir. Eksik yoksa dosya inmez; varsa yalnız eksiği olan kartlar, eksik listesiyle birlikte iner.</small>
-  <div class="lx-rep-row"><button class="lx-btn lx-btn-secondary" onclick="lxClaudeExport(true)">Çalıştıklarım</button><button class="lx-btn lx-btn-secondary" onclick="lxClaudeExport()">Tüm sözlük</button></div>
   ${yel?`<button class="lx-btn lx-btn-secondary lx-rep-flag y" onclick="lxClaudeExport('flag')">🟨 Sarı bayraklı · tüm diller (${yel})</button>`:''}
   <button class="lx-btn lx-btn-primary lx-rep-up" onclick="lxClaudePick()">⬆️ Düzeltme dosyasını yükle</button>
   <div id="lxClaudeStatus" role="status"></div></section>`;
@@ -430,12 +429,17 @@ function lxRepairScreen(v){const l=['en','de','ru'].includes(lang())?lang():'en'
  let img='';try{img=lxImgCard(l)}catch(e){}/* v758: bütün dillerde aynı (Rusça dahil) */
  let other='';try{const Q=lxTextQueues(l),C=lxQueueCounts(l),rows=Q.map((x,i)=>`<li><span>${esc(x.name)}</span><b>${C[i]<0?'…':C[i]}</b></li>`).join('');
   let audit='',bridge='';try{audit=lxAuditPanel()}catch(e){}try{bridge=bridgePanel()}catch(e){}
-  other=`<details class="box lx-rep-more"><summary><b>Diğer araçlar</b> <small class="sub">geri alma, kopyala-yapıştır, raporlar</small></summary><div class="lx-rep-more-b">
+  other=`<details class="box lx-rep-more"><summary><b>Diğer araçlar</b> <small class="sub">geri alma, Anki planı</small></summary><div class="lx-rep-more-b">
+   <small class="sub">Kart dosyası indir (inceleme için)</small>
+   <div class="lx-rep-row"><button class="lx-btn lx-btn-secondary" onclick="lxClaudeExport(true)">Çalıştığım kartlar</button><button class="lx-btn lx-btn-secondary" onclick="lxClaudeExport()">Tüm sözlük</button></div>
    <div class="lx-rep-row"><button class="lx-btn lx-btn-secondary" onclick="lxClaudeUndo()">Son düzeltmeyi geri al</button></div>
    <div class="lx-rep-row"><button class="lx-btn lx-btn-secondary" onclick="lxAnkiReset()">Anki planını sıfırla</button><button class="lx-btn lx-btn-secondary" onclick="lxAnkiResetUndo()">Sıfırlamayı geri al</button></div>
+   ${''/* v761: eski araçlar (kopyala-yapıştır partileri, JSON onarım dosyası, kart formatı kontrolü, diğer kart işlemleri) ekranda görünmez.
+        Metnin tek yolu üstteki 'Eksiği olan kartları bul ve indir' → 'Düzeltme dosyasını yükle', resmin tek yolu Gemini kartı. Kod ve öğeler silinmedi (gizli kap): gerekirse hidden kaldırılır. */}
+   <div id="lxRepLegacy" hidden>
    <details class="dnl"><summary>Kopyala-yapıştır ile metin eksikleri</summary><ul class="lx-rep-q">${rows}</ul><button class="lx-btn lx-btn-secondary" onclick="lxNextBatch('${l}')">Sıradaki partiyi kopyala</button>${lxReplyPanel().replace('class="box"','class=""')}</details>
    <details class="dnl"><summary>Onarım dosyası (JSON) ve kart inceleme dosyası</summary><div style="display:grid;gap:8px;padding:6px 0"><button type="button" class="lx-btn lx-btn-secondary" onclick="this.nextElementSibling.click()">Kart onarım dosyasını seç</button><input hidden type="file" multiple accept=".json,.txt,application/json,text/plain" onchange="if(this.files.length)lxImportRepair([...this.files]);this.value=''"><div id="lxRepairStatus" role="status" style="white-space:pre-line"></div><button type="button" class="lx-btn lx-btn-secondary" onclick="lxImportRepair(lxLinkedRepair)">Bağlı kartları düzelt</button><button type="button" class="lx-btn lx-btn-secondary" onclick="lxImportRepair(null)">Son kart onarımını geri al</button><button type="button" class="lx-btn lx-btn-secondary" onclick="lxReviewDownload(this)">Kart inceleme dosyası hazırla</button><div id="lxReviewStatus" role="status"></div></div></details>
-   ${audit}${bridge}</div></details>`}catch(e){}
+   ${audit}${bridge}</div></div></details>`}catch(e){}
  v.innerHTML=`<div class="lx-rep"><div class="phead"><button type="button" onclick="lxDataBack('dict')" aria-label="Geri">${lxIcon('back')}</button><b>Kart onarımı</b></div>
   <div class="lx-rep-stats">${tile(cfx,'düzeltildi')}${tile(slots,'resmi eksik')}${tile(red,'🟥 resim hatası','r')}${tile(yel,'🟨 tüm diller','y')}</div>
   ${claude}${img}${other}</div>`;try{fill()}catch(e){}}
