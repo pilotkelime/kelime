@@ -211,3 +211,22 @@ const css=`body.vl-audio .lq5 .vlplayer{aspect-ratio:auto;height:132px}body.vl-a
 .lcard .abadge,.lrow2 .abadge{position:absolute;left:6px;top:6px;font-style:normal;font-size:12px;background:#000a;color:#fff;border-radius:8px;padding:1px 5px}`;
 const s=document.createElement('style');s.id='lqlib-css';s.textContent=css;document.head.appendChild(s);
 })();
+
+// v783: LingQ zaman onarımı (kendiliğinden, bir kez). Uygulamayla gelen lqts-<dil>.json yalnız LingQ'nun cümle zamanlarını taşır (ders metni yok).
+// Cihazdaki LingQ dersinin cümleleri aynıysa (sayı + ilk/son cümle imzası) zamanlar LingQ'nunkiyle AYNEN değiştirilir; hizalama/tahmin yapılmaz.
+// Sesi kullanıcı dosyasıyla değiştirilmiş derse (auLocal) ve cümleleri farklı derse dokunulmaz. Dosya sürümü değişince yeniden çalışır.
+const LQTS_VER={de:1};
+function lqTsSig(cs){const n=t=>String(t||'').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');return cs.length+':'+n(cs[0].t).slice(0,14)+':'+n(cs[cs.length-1].t).slice(-14)}
+window.lqTsRepair=async function(force){let tot=0,seen=0;const done=D.lqtsFix||(D.lqtsFix={});
+ for(const l of Object.keys(LQTS_VER)){if(!force&&done[l]===LQTS_VER[l])continue;
+  const xs=(D.texts||[]).filter(x=>x&&x.l===l&&x.lqid&&!x.auLocal&&(x.cues||[]).length);if(!xs.length)continue;
+  let J;try{const r=await fetch('lqts-'+l+'.json?v='+LQTS_VER[l]);if(!r.ok)continue;J=await r.json()}catch(e){continue}
+  let n=0;for(const x of xs){const e=J.L&&J.L[x.lqid];if(!e)continue;const c=x.cues,A=e[1];if(!A||A.length!==c.length||lqTsSig(c)!==e[0])continue;seen++;
+   const X=e[3]||{};let df=!!(x.cueEst||x.cueAl);
+   for(let i=0;i<c.length;i++){const a=A[i],b=X[i]!=null?X[i]:(i<A.length-1?A[i+1]:e[2]);if(c[i].a!==a||c[i].b!==b){c[i].a=a;c[i].b=b;df=true}}
+   if(df){delete x.cueEst;delete x.cueAl;delete x.alStat;delete x.alW;x.mt=Date.now();n++}}
+  done[l]=LQTS_VER[l];tot+=n}
+ if(tot){try{DV++}catch(e){}}try{save()}catch(e){}
+ if(tot)try{toast('🎯 '+tot+' dersin ses–yazı zamanı LingQ\'nun kendi zamanlarıyla düzeltildi',6000)}catch(e){}
+ return{fixed:tot,matched:seen}};
+(function lqTsBoot(k){if(window.booted&&typeof D!=='undefined'&&D.texts){setTimeout(()=>{try{lqTsRepair()}catch(e){}},2500)}else if(k<60)setTimeout(()=>lqTsBoot(k+1),1000)})(0);

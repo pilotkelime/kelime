@@ -1028,3 +1028,10 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - `vlUiSet` içindeki gecikmeli `readPaged` artık ders hâlâ açıksa çalışır.
 - `reader-menu-tabs` beklentisine "Cümle kur" eklendi (v759'dan beri eksikti). `compact-reader-play`, `reader-menu-v223` v779'da da kırıktı → known-failing.
 - Yalnız telefon ikizinde (384×824, 340×730) denendi; gerçek telefonda değil.
+
+## 22.12.2026 — v783 (Claude, ana oturum): LingQ ses–yazı zamanı kendiliğinden onarılır
+- Pilot yeniden aktarma yolunu izleyemedi ("şu işleri sen yap"). Artık uygulama açılınca `lqTsRepair()` bir kez çalışır: `lqts-de.json` (yalnız LingQ cümle zamanları, 2.764 Almanca ders, metin yok) indirilir; cihazdaki LingQ dersinin cümle sayısı + ilk/son cümle imzası tutuyorsa zamanlar AYNEN LingQ'nunkiyle değiştirilir, `cueEst/cueAl` silinir, `mt` güncellenir. Hizalama/tahmin YOK (Pilot'un kuralı).
+- Dokunulmaz: `auLocal` dersler, cümlesi farklı dersler. `D.lqtsFix={de:1}` ile bir kez; dosya yenilenince `LQTS_VER` artır.
+- İngilizce ve Rusça için dosya henüz yok (paketler Drive'dan indirilip `/home/claude/lq/build.cjs` ile üretilecek).
+- Bilgi: 2.455/2.782 Almanca derste başlık LingQ'da ilk cümle ve kendi zamanı var ("Wie heißt du…?" başlık 0–0,81 sn; ses 132 sn, zamanlar 55,42'de biter — LingQ verisi).
+- Test: `tests/lingq-ts-autofix.cjs`. Yalnız test verisiyle denendi.
