@@ -92,7 +92,7 @@ let _rvk=null;function lxRevKeys(){const L=D.revlog||[];if(!_rvk||_rvk.L!==L||_r
 function lxNeverAsked(w,s){if(s.mn)return true;if(s.lapses>0||(s.reps||0)>1||isAnkiNew(w))return false;const k=w.of&&w.sn?w.of+'#'+w.sn:(w.l?w.l+':'+String(w.w||'').toLowerCase():''),o=k&&D.words[k];return!!o&&(o===w||o.sc===s)&&!lxRevKeys().has(k)}
 function lxScNew(s){const pos=s.pos||Date.now();for(const f of Object.keys(s))delete s[f];Object.assign(s,{t:0,due:0,ivl:0,fac:0,reps:0,lapses:0,step:0,pos});_nq=null;window.NPV=(window.NPV||0)+1;return s}
 function lxLrnRepair(){let n=0;const R=lxRevKeys();for(const[k,w]of Object.entries(D.words)){const s=w&&w.s==1&&w.sc;if(s&&s.t===3&&!(s.lapses>0)&&(s.reps||0)<=1&&!isAnkiNew(w)&&!R.has(k)){lxScNew(s);syncLv(w);n++}}return n}
-function setLevel(w,lvl){w.stAt=Date.now();/* v821: son çalışma/seviye anı (iki cihaz çakışırsa en yenisi geçerli) */if(lvl>=5){w.s=2;return}if(w.s!==1&&!w.of)w.addAt=Date.now();w.s=1;const s=sc(w),now=Date.now();
+function setLevel(w,lvl){w.stAt=Date.now();/* v821: son çalışma/seviye anı (iki cihaz çakışırsa en yenisi geçerli) */if(lvl>=5){w.s=2;return}if(w.s===2&&w.susp)w.susp=false;/* v858: 'bildim' kartı askıya alır; seviyesi yeniden düşürülen kelime Anki moduna geri döner */if(w.s!==1&&!w.of)w.addAt=Date.now();w.s=1;const s=sc(w),now=Date.now();
  if(!w.of){if(lvl===1){if(s.t===2){if(lxNeverAsked(w,s))lxScNew(s);else{s.t=3;s.step=0;s.due=now;s.lr=now}}}
   else if(lvFromSc(s)!==lvl){const iv={2:3,3:10,4:30}[lvl];if(s.t===0||s.mn)s.mn=1;s.t=2;s.ivl=iv;s.fac=s.fac||2500;s.due=dayStart(now)+iv*DAY;s.lr=now;s.reps=Math.max(1,s.reps||0);if(s.stab!=null||conf().fsrs){s.stab=iv;s.diff=s.diff||5}}}
  w.lv=w.of?lvl:lvFromSc(s)}
@@ -713,3 +713,7 @@ function lxReviewCaptions(l){
 }
 
 function lxCoinChip(){try{const l=statsLang(),k=dkey(),f=coinsF(k,l),g=cgoal(),p=Math.min(100,Math.round(100*f/g));return`<span class="rcoin${f>=g?' done':''}" style="--p:${p}" title="Bugünkü coin hedefi">🪙 ${Math.floor(f)}</span>`}catch(e){return''}}
+
+// v858: önceden 'bildim' denip sonra seviyesi düşürülen ama askıda kalan kelimeler bir kez geri alınır. Yalnız son tekrar kaydı 'bildim' olanlar; elle ya da Anki'den askıya alınanlara dokunulmaz
+window.lxKnBackFix=function(){if(D.knb857)return 0;const L=new Map();for(const r of D.revlog||[])L.set(r.k,r);let n=0;for(const[k,r]of L){const w=D.words[k];if(r.kn&&w&&w.s===1&&w.susp){w.susp=false;n++}}D.knb857=1;if(n){DV++}save();return n};
+setTimeout(function f(){if(!window.booted){setTimeout(f,3000);return}try{lxKnBackFix()}catch(e){}},9000);
