@@ -5076,3 +5076,6 @@ body:not(.vlmode) #sh .lq .pairs:not(.pgrid) .pimg img.pic:not([src]){height:46v
 /* v833: kelime kartında cümle ve çeviri sonunda okuma bayrağı */
 #sh .pfl{display:inline-flex;align-items:center;justify-content:center;min-width:34px;min-height:34px;margin:-6px 0;padding:0 4px;border:0;border-radius:10px;background:none;font:inherit;font-size:.95em;line-height:1;vertical-align:middle;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #sh .pfl.on{background:color-mix(in srgb,var(--ac,#0d7e80) 18%,transparent)}
+
+/* v837: köke bağlı biçimin kendi anlamı (kart) */
+.lq .kokb.ownm{text-align:center;margin:8px 0 2px}
