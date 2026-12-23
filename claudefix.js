@@ -247,6 +247,10 @@ async function lxTextGaps(){const GI=new Map();for(const lg of ['en','de','ru'])
  for(const k in D.words){if(!k.startsWith('en:'))continue;const w=D.words[k];if(!w||w.of||w.sn||![1,2].includes(+w.s)||!w.en||!lxEnIsDef(w.en))continue;const L=GI.get(k)||[];L.push('İngilizce: en alanında açıklama var, 1–4 eş anlamlıyla değiştir');GI.set(k,L)}
  // v829: sarı bayrak (metin hatası) da bu otomasyona girer; bayraklı kart eksiği olmasa bile gönderilir
  for(const [k,no] of lxYellow()){const L=GI.get(k)||[];L.push('SARI BAYRAK: kullanıcı bu kartın metninde hata gördü'+(no.length?' ('+no.join(', ')+'. anlam)':'')+'. Hatayı bul ve düzelt');GI.set(k,L)}
+ // v842: kök denetimiyle kökten AYRILAN kartta (nolink 2) ipucu başka bir kelimenin ipucuyla birebir aynıysa (rubbly: "RUB → ovmak") ipucu/tür eski kökten kalmıştır: kart denetime girer
+ {const C=[];for(const k in D.words){const w=D.words[k];if(w&&w.nolink===2&&!w.of&&!w.lem&&!w.sn&&!k.includes('#')&&[1,2].includes(+w.s)&&w.hint)C.push([k,lxCPlain(w.hint)])}
+  if(C.length){const need=new Set(C.map(x=>x[1])),H=new Map();for(const k in D.words){const w=D.words[k];if(!w||!w.hint||w.nolink===2||w.sn||k.includes('#'))continue;const h=lxCPlain(w.hint);if(need.has(h)&&!H.has(k.slice(0,3)+h))H.set(k.slice(0,3)+h,w.w||k.slice(3))}
+   for(const [k,h] of C){const r=H.get(k.slice(0,3)+h),w=D.words[k];if(!r||nk(r)===nk(w.w||k.slice(3)))continue;const L=GI.get(k)||[];L.push('Kök: bu kart "'+r+'" kökünden ayrıldı ama ipucu ve tür ondan kalmış. hint, pos, forms ve cefr alanlarını "'+(w.w||k.slice(3))+'" kelimesine göre yeniden yaz; anlam ve cümleleri de bu kelimeye göre denetle');GI.set(k,L)}}}
  // v840: bir biçiminde geçen anlam kökte yoksa kök, anlam denetimine girer (kök metni değişene kadar)
  for(const k in D.words){const w=D.words[k],m=w&&w.fmiss;if(!m||!m.t||!m.t.length||w.of||w.sn||![1,2].includes(+w.s)||m.rev!==lxTextRev(w))continue;const L=GI.get(k)||[];L.push('Anlam: biçimlerinde geçen şu anlam bu kartta yok, gerçek ve yaygınsa ekle: '+m.t.join('; '));GI.set(k,L)}
  return new Map([...GI].map(([k,v])=>[k,v,lxImp([k,D.words[k]])]).sort((a,b)=>a[2]-b[2]).map(([k,v])=>[k,v]))}
