@@ -1231,3 +1231,7 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 ## 23.12.2026 — v876: Anki modu sayaçları koyu temada okunur
 - Pilot (ekran görüntüleri + gerçek AnkiDroid örneği): deste listesinde yeni kart sayısı koyu lacivert (#303f9f), koyu zeminde seçilmiyordu. lexora-theme.css sonu: koyu temada (data-theme=dark, koyu görünümler ve sistem koyu) .ad-cnt, .rtop-anki .rcounts, .rc-n, .rc-stats sayaçları gerçek AnkiDroid koyu tema renkleri: yeni #42a5f5, öğrenilen #ef5350, tekrar #66bb6a, sıfır soluk gri. Açık temada değişmedi.
 - Ölçüm (412 px ikiz; dark/ocean/oled/light): zemine karşıtlık en az 4,7 (eskiden yeni kart ~1,6). Pilot'un telefonunda denenmedi.
+
+## 23.12.2026 — v877: Anki modunda arka yüz sayfa başından açılır
+- Pilot: "arka yüzü açınca sayfa ortalardan başlıyor; resmi tam görecek şekilde sayfa başından açılsın, hiçbir şey küçülmesin". anki.js kart içi betik (NOFIT, go2): cevap çizgisine (#answer) kaydırma kaldırıldı → scrollTo(0,0). Küçültme yok; devamı kaydırılarak görülür. ESKİ KURALIN TERSİ: tests/rev-scroll-answer.cjs önceden 'cevap açılınca kart yukarı kaymalı' diyordu, yeni isteğe göre güncellendi (sy=0, resim üstte).
+- Geçti: rev-scroll-answer, rev-freq-nofit, keep-place-v852, sense-check-preview, card-top-v824, card-pic-no-crop. course-cards-v801 değişiklikten önce de kırık (scrollIntoView zaman aşımı), known-failing'de yok. Yalnız telefon ikizinde denendi.

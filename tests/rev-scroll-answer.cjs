@@ -8,7 +8,8 @@ await p.waitForTimeout(1200);
 const bar=await p.evaluate(()=>Math.round(document.querySelector('.rtop').getBoundingClientRect().height));
 await p.evaluate(()=>{rv.ans=true;revShow()});await p.waitForTimeout(2200);
 const fr=p.frames().find(f=>f!==p.mainFrame());
-const y=await fr.evaluate(()=>({sy:Math.round(scrollY),a:Math.round(document.getElementById('answer').getBoundingClientRect().top)}));
+const y=await fr.evaluate(()=>{const i=document.querySelector('img');return{sy:Math.round(scrollY),a:Math.round(document.getElementById('answer').getBoundingClientRect().top),it:Math.round(i.getBoundingClientRect().top),iw:Math.round(i.getBoundingClientRect().width),vis:getComputedStyle(document.body).visibility,more:document.documentElement.scrollHeight>innerHeight}});
 console.log(JSON.stringify({bar,y}));
-assert.ok(bar<=56,'üst çubuk ince olmalı '+bar);assert.ok(y.sy>100&&y.a<40,'cevap açılınca kart yukarı kaymalı '+JSON.stringify(y));
+assert.ok(bar<=56,'üst çubuk ince olmalı '+bar);// v877 (Pilot): arka yüz sayfa BAŞINDAN açılır, resim tam görünür; küçültme yok, devamı kaydırılır
+assert.ok(y.sy===0&&y.it>=0&&y.it<40&&y.vis==='visible'&&y.more,'cevap açılınca kart sayfa başında olmalı '+JSON.stringify(y));
 console.log('OK rev-scroll-answer');await b.close()})().catch(e=>{console.error(e.message);process.exit(1)})
