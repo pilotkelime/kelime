@@ -74,8 +74,8 @@ def regular_en(r0,f):
     return f in out
 def valid_root(W,k,rk):
     r=W.get(rk);return bool(r) and rk!=k and not r['link'] and r['s']!=3
-def main(inp,out):
-    W=load(inp);ops=[];rev=[];st=collections.Counter()
+def main(inp,out,skip=()):
+    W=load(inp);ops=[];rev=[];late=[];st=collections.Counter()
     kids=collections.Counter(w['link'] for w in W.values() if w['link'])
     for k,w in W.items():
         l,f=k.split(':',1)
@@ -98,13 +98,20 @@ def main(inp,out):
                 if lexical and r0 in astrong: rev.append(dict(k=k,link=link,why='ayrı sözcük olabilir',pos=lexical));st['doğru ama ayrı sözcük olabilir (inceleme)']+=1
                 else: st['doğru']+=1
                 continue
-            if (a|aweak)&(b|bweak): rev.append(dict(k=k,link=link,why='zayıf destek'));st['zayıf (inceleme)']+=1;continue
+            selfn=len([x for x in selfs if not x.startswith('lemminflect:')])+(1 if any(x.startswith('lemminflect:') for x in selfs) else 0)
+            weak=bool((a|aweak)&(b|bweak))
+            # Ters/türeme bağ (kaufen→kauf, start→star, wiener→wien): biçim en az iki kaynakta kendi başına kök ve hiçbir kaynak onu bu köke bağlamıyor
+            if weak and selfn>=2 and r0 not in sup and not dist1(f,r0):
+                ops.append(dict(k=k,**{'from':link},to='',why='türeme (çekim değil)'));st['türeme bağı → ayrı kelime']+=1;continue
             u=unanimous(l,f)
+            # Zayıf örtüşme (park "parken"in emir kipi sayılıyor) ama üç kaynak da tek başka kökte birleşiyor: ikinci turda, ayırmalardan sonra bağlanır
+            if weak and u and r0 not in sup and not kids[k] and not (l=='en' and regular_en(r0,f)):
+                late.append(dict(k=k,**{'from':link},to=l+':'+u,why='yanlış kök'));continue
+            if weak: rev.append(dict(k=k,link=link,why='zayıf destek'));st['zayıf (inceleme)']+=1;continue
             if u and l=='en' and regular_en(r0,f) and any(x in ('lemminflect:VERB',) for x in info(l,r0)[1]):
                 rev.append(dict(k=k,link=link,why='iki kök de olabilir',oneri=u));st['iki kök de olabilir (inceleme)']+=1;continue
             if u and valid_root(W,k,l+':'+u) and not kids[k]:
                 ops.append(dict(k=k,**{'from':link},to=l+':'+u,why='yanlış kök'));st['yanlış kök → doğru köke']+=1;continue
-            selfn=len([x for x in selfs if not x.startswith('lemminflect:')])+(1 if any(x.startswith('lemminflect:') for x in selfs) else 0)
             if not sup and known and selfn>=2 and info(l,r0)[2] and dist1(f,r0): rev.append(dict(k=k,link=link,why='yazım varyantı olabilir'));st['yazım varyantı (inceleme)']+=1;continue
             if not sup and known and selfn>=2 and info(l,r0)[2]:
                 ops.append(dict(k=k,**{'from':link},to='',why='türeme (çekim değil)'));st['türeme bağı → ayrı kelime']+=1;continue
@@ -113,9 +120,21 @@ def main(inp,out):
             u=unanimous(l,f)
             if u and valid_root(W,k,l+':'+u):
                 ops.append(dict(k=k,**{'from':''},to=l+':'+u,why='eksik bağ'));st['eksik bağ kuruldu']+=1
+    # İkinci tur: önce ayırmalar uygulanmış sayılır (telefon da sırayla uygular), sonra kökü artık serbest olanlar bağlanır
+    for o in ops:
+        if not o['to']: W[o['k']]['link']=''
+    for o in late:
+        if valid_root(W,o['k'],o['to']): ops.append(o);st['yanlış kök → doğru köke']+=1
+        else: rev.append(dict(k=o['k'],link=o['from'],why='doğru kök kart değil ya da bağlı',oneri=o['to']));st['inceleme']+=1
+    ops.sort(key=lambda o:1 if o['to'] else 0)
+    if skip:
+        done=set()
+        for fn in skip:
+            done|={x['k'] for x in json.load(open(fn,encoding='utf-8'))['ops']}
+        ops=[o for o in ops if o['k'] not in done]
     os.makedirs(out,exist_ok=True);d=datetime.datetime.now().strftime('%Y%m%d-%H%M')
     json.dump({'format':'lexora-root-fix-v1','at':d,'ops':[{'k':o['k'],'from':o['from'],'to':o['to'],**({'gone':1} if o.get('gone') else {})} for o in ops]},open(os.path.join(out,'kok-%s.json'%d),'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
     json.dump({'ops':ops,'inceleme':rev,'ozet':st},open(os.path.join(out,'kok-inceleme.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0)
     for a,b in st.most_common(): print('%6d  %s'%(b,a))
     print('işlem',len(ops),'inceleme',len(rev));return ops
-if __name__=='__main__': main(sys.argv[1],sys.argv[2])
+if __name__=='__main__': main(sys.argv[1],sys.argv[2],sys.argv[3:])
