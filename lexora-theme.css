@@ -4979,3 +4979,5 @@ body.dsel-mode #dlist .drow::before{width:30px!important;height:30px!important}
 #v .lx-data2 .lx-data-gem{padding-bottom:15px}
 #v .lx-data2 .lx-data-gem .lx-bak-sub{display:block;font-size:.81rem;line-height:1.35;color:var(--muted);margin:1px 0 0;overflow-wrap:anywhere}
 #v .lx-data2 .lx-data-gem .lx-btn{width:100%;min-height:46px;margin:0}
+#v .lx-data2 .lx-data-gem .lx-gem-out{border-top:1px solid var(--line);padding-top:10px}
+#v .lx-data2 .lx-data-gem .lx-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}
