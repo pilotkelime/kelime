@@ -1223,3 +1223,7 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 ## 23.12.2026 — v874: sözlük seviye süzgeci anlam kartını kendi seviyesiyle süzer
 - Pilot (ekran görüntüsü, Almanca, süzgeç 1–4): "der · 1. anlam" ✓ (bilinen, askıda) olduğu hâlde listede. Sebep: dLvOf ve dictList içindeki lvOf, lvW ile ANA kelimenin seviyesine bakıyordu; satır ise lxRowLv ile anlamın kendi seviyesini gösteriyor. Şimdi ikisi de lxRowLv (lemma.js dLvOf; dictList lvOf=dLvOf, seviye sıralaması da aynı). Kayıt değişmez. Bütün diller.
 - Test: tests/dict-lv-sense-v874.cjs (en/de/ru); dict-lv-multi, dict-kind, dict-flags, sense-dup-notr, sent-gap, missing-tr geçti. Yalnız test kartlarında denendi.
+
+## 23.12.2026 — v875: kart resimleri her şablonda hafif yuvarlak köşeli
+- Pilot (ekran görüntüsü, Çalış → Kart, Almanca 'es'): resim sert köşeli. Sebep: (1) Pilot'un kendi Anki şablonlarının CSS'inde köşe yok/0 (yerleşik şablonda 18px vardı, test kartları hep onu kullanıyordu); (2) büyük çalışma düzeninde resim width:100% + max-height + contain → kutu resimden geniş, köşe resmin dışında kalıyordu. Şimdi anki.js cardHtml ortak stilinde img{border-radius:16px!important}; studyStyle'da width:auto (kutu = resim, ortalı).
+- Denendi: 412×915 ikiz, köşeyi sıfırlayan özel şablon, en/de/ru, büyük ve normal düzen; sol/sağ boşluk eşit, taşma yok. card-pic-no-crop, card-pairs, card-back, img-pos, card-top-v824, card-symmetry geçti. Pilot'un gerçek şablonuyla denenmedi.
