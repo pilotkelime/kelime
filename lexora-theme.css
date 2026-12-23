@@ -5062,3 +5062,14 @@ body:not(.vlmode) #sh .lq .pairs:not(.pgrid) .pimg img.pic{display:block;margin:
 body:not(.vlmode) #sh .lq .pairs:not(.pgrid) .pimg img.pic:not([src]){height:46vh;aspect-ratio:3/4;background:color-mix(in srgb,var(--fg) 5%,transparent);border-radius:14px}
 #sh .lqdel{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 #sh .lqdel .tool.del{float:none;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin:0;border-radius:16px;font-weight:700;background:#c62828!important;border-color:#c62828!important;color:#fff!important}#sh .lqdel .tool.del :is(svg,.lx-i){color:#fff!important;stroke:currentColor}
+/* v826: gerçek bayrak ikonları; "Düzenle ve sil" kendi zemini ve "Cümlelerim"le aynı oku */
+.lx-i.lx-fl{width:1.35em;height:1.35em;margin-right:.35em}.lx-i.lx-fl.solo{margin:0}
+.drow .dflag{width:auto!important;height:auto!important;background:none!important;border-radius:0}.drow .dflag .lx-i{width:17px;height:17px;vertical-align:-3px}
+#sh #lxflags button{display:flex;align-items:center;justify-content:center;gap:6px}#sh #lxflags .lx-i{margin:0;width:20px;height:20px}
+#sh .lqtools .medit{background:color-mix(in srgb,#c62828 9%,var(--card));border-color:color-mix(in srgb,#c62828 30%,var(--line))}
+#sh .lqtools .medit>summary{min-height:54px}
+#sh .lqtools .medit>summary::after{content:none}
+#sh .lqtools .medit>summary .lx-i{margin:0}
+#sh .lqtools .medit>summary .medchev{margin-left:auto;width:24px;height:24px;transition:transform .2s;opacity:.65}
+#sh .lqtools .medit[open]>summary .medchev{transform:rotate(180deg)}
+#dselbar .dselacts button{gap:6px;padding-inline:8px}#dselbar .dselacts button .lx-i.lx-fl{margin:0;width:20px;height:20px}#dselbar .dselacts button:is(.r,.y) span{white-space:nowrap}

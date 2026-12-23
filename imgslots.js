@@ -405,7 +405,7 @@ function lxImgCard(l){l=l||lang();lxGslMigrate();try{lxSlotSentClean(l)}catch(e)
   <div class="lx-gem-f"><span>Paket</span>${seg('gslN',N,[[500,'500'],[1000,'1.000'],[2000,'2.000'],[3000,'3.000']],'lxGemN')}<input type="hidden" id="gslN" value="${N}"></div>
   <button class="lx-btn lx-btn-primary lx-gem-go" onclick="lxSlotExportN('${l}')" ${nx?'':'disabled'}><span>⬇️ Gemini paketi indir</span><small>${nx?`sıradaki ${f(nx)} · çalışma sırasında ${f(wait+1)}–${f(wait+nx)}.${firsts?' · '+firsts+'…':''}`:fresh===0&&wait?'hepsi gönderildi, resimler bekleniyor':'indirilecek eksik yok'}</small></button>
   ${l==='en'||l==='de'?`<button class="lx-btn lx-btn-secondary" onclick="lxSlotExportBoth()">🇬🇧 + 🇩🇪 ikisini birlikte indir (her dilden ${f(N)})</button>`:''}
-  ${red?`<button class="lx-btn lx-btn-secondary lx-rep-flag r" onclick="lxSlotExport('${l}',0,'red')">🟥 Kırmızı bayraklı kartlar (${red})</button>`:''}
+  ${red?`<button class="lx-btn lx-btn-secondary lx-rep-flag r" onclick="lxSlotExport('${l}',0,'red')">${lxIcon('flagRed','lx-fl')}Kırmızı bayraklı kartlar (${red})</button>`:''}
   <div class="lx-rep-row"><button class="lx-btn lx-btn-primary lx-rep-up" onclick="lxSlotPick('${l}')">⬆️ Paketi yükle</button><button class="lx-btn lx-btn-secondary" onclick="pickApkgFromDrive('${l}')">Drive'dan</button></div>
   <div class="lx-rep-row" style="display:block"><button class="lx-btn lx-btn-secondary" style="width:100%" onclick="lxGemDriveNow(this)">☁️ Drive'daki yeni Gemini paketlerini al</button><small id="lxGemDriveInfo" style="display:block;margin-top:6px;opacity:.8;overflow-wrap:anywhere">${typeof lxGemDriveInfo==='function'?esc(lxGemDriveInfo()):''}</small><details id="lxGemDriveMoreBox" class="dnl"${typeof lxGemDriveDetail==='function'&&lxGemDriveDetail()?'':' hidden'}><summary>Ayrıntı</summary><small id="lxGemDriveMore" style="display:block;opacity:.8;overflow-wrap:anywhere;white-space:pre-line">${typeof lxGemDriveDetail==='function'?esc(lxGemDriveDetail()):''}</small></details></div>
   ${wait?`<button type="button" class="lx-gem-reset" onclick="lxSlotForget('${l}')">↺ Baştan başla <small>(bekleyen ${f(wait)} yeniden sıraya girer)</small></button>`:''}
@@ -422,7 +422,7 @@ function lxGeminiSheet(l){l=l||lang();if(l!=='en'&&l!=='de')l='en';const old=$('
 // v622: Kart Onarımı tek ekranda — durum özeti, Claude ile metin düzeltme, Gemini resimleri; seyrek araçlar "Diğer araçlar"da.
 function lxRepairHub(l){
  // Sözlükte yalnız kısa bir giriş satırı (ekranın kendisi go('repair'))
- let sub='';try{const slots=memo('slots'+l,()=>lxSlotCount(l)),y=lxFlagCount(2,l),r=lxRedSet(l).size;sub=[slots?slots+' resim eksik':'',r?'🟥 '+r:'',y?'🟨 '+y:''].filter(Boolean).join(' · ')}catch(e){}
+ let sub='';try{const slots=memo('slots'+l,()=>lxSlotCount(l)),y=lxFlagCount(2,l),r=lxRedSet(l).size;sub=[slots?slots+' resim eksik':'',r?lxIcon('flagRed','lx-fl')+r:'',y?lxIcon('flagYellow','lx-fl')+y:''].filter(Boolean).join(' · ')}catch(e){}
  return `<button type="button" class="box lx-rep-entry" onclick="go('repair')"><span class="lx-crow-ico">🛠</span><span class="lx-crow-tx"><b>Kart onarımı</b><small>${sub||'Claude ile metin, Gemini ile resim'}</small></span><span aria-hidden="true">›</span></button>`
 }
 function lxFlagCount(f,l){let n=0;for(const k in D.words){const w=D.words[k];if(w&&w.flag===f&&(!l||k.startsWith(l+':')))n++}return n}
@@ -440,7 +440,7 @@ function lxRepairScreen(v){const l=['en','de','ru'].includes(lang())?lang():'en'
   <div id="lxGapInfo" class="lx-gap-info" role="status" aria-live="polite">Kartlar denetleniyor…</div>
   <div class="lx-rep-row lx-gap-row"><button type="button" class="lx-btn lx-btn-secondary" id="lxGapFind" onclick="lxGapRefresh(true)">🔍 Eksikleri bul</button><button type="button" class="lx-btn lx-btn-primary" id="lxGapGet" onclick="lxClaudeExport('gaps',0,this)" disabled>⬇️ İndir</button></div>
   <small class="sub">“Bul” bütün sözlüğü tek kurala göre denetler ve kaç kartta eksik olduğunu yazar. “İndir” yalnız eksiği olan kartları, eksik listesiyle birlikte indirir.</small>
-  ${yel?`<button class="lx-btn lx-btn-secondary lx-rep-flag y" onclick="lxClaudeExport('flag')">🟨 Sarı bayraklı · tüm diller (${yel})</button>`:''}
+  ${yel?`<button class="lx-btn lx-btn-secondary lx-rep-flag y" onclick="lxClaudeExport('flag')">${lxIcon('flagYellow','lx-fl')}Sarı bayraklı · tüm diller (${yel})</button>`:''}
   <button class="lx-btn lx-btn-primary lx-rep-up" onclick="lxClaudePick()">⬆️ Düzeltme dosyasını yükle</button>
   <div id="lxClaudeStatus" role="status"></div></section>`;
  setTimeout(()=>{try{lxGapRefresh()}catch(e){}},80);
@@ -460,5 +460,5 @@ function lxRepairScreen(v){const l=['en','de','ru'].includes(lang())?lang():'en'
    <details class="dnl"><summary>Onarım dosyası (JSON) ve kart inceleme dosyası</summary><div style="display:grid;gap:8px;padding:6px 0"><button type="button" class="lx-btn lx-btn-secondary" onclick="this.nextElementSibling.click()">Kart onarım dosyasını seç</button><input hidden type="file" multiple accept=".json,.txt,application/json,text/plain" onchange="if(this.files.length)lxImportRepair([...this.files]);this.value=''"><div id="lxRepairStatus" role="status" style="white-space:pre-line"></div><button type="button" class="lx-btn lx-btn-secondary" onclick="lxImportRepair(lxLinkedRepair)">Bağlı kartları düzelt</button><button type="button" class="lx-btn lx-btn-secondary" onclick="lxImportRepair(null)">Son kart onarımını geri al</button><button type="button" class="lx-btn lx-btn-secondary" onclick="lxReviewDownload(this)">Kart inceleme dosyası hazırla</button><div id="lxReviewStatus" role="status"></div></div></details>
    ${audit}${bridge}</div></div></details>`}catch(e){}
  v.innerHTML=`<div class="lx-rep"><div class="phead"><button type="button" onclick="lxDataBack('dict')" aria-label="Geri">${lxIcon('back')}</button><b>Kart onarımı</b></div>
-  <div class="lx-rep-stats">${tile(cfx,'düzeltildi')}${tile(slots,'resmi eksik')}${tile(red,'🟥 resim hatası','r')}${tile(yel,'🟨 tüm diller','y')}</div>
+  <div class="lx-rep-stats">${tile(cfx,'düzeltildi')}${tile(slots,'resmi eksik')}${tile(red,lxIcon('flagRed','lx-fl')+'resim hatası','r')}${tile(yel,lxIcon('flagYellow','lx-fl')+'tüm diller','y')}</div>
   ${claude}${img}${other}</div>`;try{fill()}catch(e){}}

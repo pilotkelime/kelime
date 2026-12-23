@@ -325,7 +325,7 @@ function lxClaudeSection(){
  <button class="bpgo" style="min-height:48px" onclick="lxClaudeExport()">Sözlük dosyasını indir</button>
  <button class="bpgo" style="min-height:48px" onclick="lxClaudeExport('todo',1000)">Düzeltilmemiş sıradaki 1000 kartı indir (önem sırasıyla · kalan ${Object.values(D.words).filter(lxTodoEligible).length})</button>
  <button class="dch" style="min-height:46px" onclick="lxClaudeExport(true)">Yalnız çalıştığım kartları indir (küçük dosya)</button>
- <button class="dch" style="min-height:46px" onclick="lxClaudeExport('flag')">🟨 Sarı bayraklı (metin hatası) kartları indir (${Object.values(D.words).filter(w=>w&&w.flag===2).length})</button>
+ <button class="dch" style="min-height:46px" onclick="lxClaudeExport('flag')">${lxIcon('flagYellow','lx-fl')}Sarı bayraklı (metin hatası) kartları indir (${Object.values(D.words).filter(w=>w&&w.flag===2).length})</button>
  <button class="dch" style="min-height:46px" onclick="lxClaudePick()">Düzeltme dosyasını yükle</button>
  <button class="dch" style="min-height:44px" onclick="lxClaudeUndo()">Son düzeltmeyi geri al</button>
  <button class="dch" style="min-height:46px" onclick="lxAnkiReset()">Anki planını sıfırla (30 yeni/gün)</button>

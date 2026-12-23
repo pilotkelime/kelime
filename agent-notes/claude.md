@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v826: Bayraklar gerçek bayrak ikonu (icons.js flagRed/flagYellow/flagOff; kart, satır, seçim çubuğu, filtre, Kart onarımı). 'Düzenle ve sil' kendi zemini + 'Cümlelerim' oku (.medchev). Test: flags-v826.
 - v825: 'Kelimeyi sil' kapalı 'Düzenle ve sil' bölümünün içinde (v824'te kart altına yapışıyor, kısa kartta ilk ekranda duruyordu); #sh altında 18px+güvenli alan boşluğu.
 - v824: Kart (#sh) hep en üstten açılır (eski kaydırma yeri taşınıyordu); tek resmin yeri önceden ayrılır, en çok 46vh; 'Kelimeyi sil' kartın en altında (.lqdel). Aynı kart yeniden çizilirse yer korunur. Test: card-top-v824.
 - v823: Metin paketi talimatı (lxFixGuide, TNOTE, TGUIDE): her kartta anlam denetimi (eksik yaygın anlam from:0 ile eklenir, sıra sıklığa göre, ders anlamı başa alınmaz, anlam silinmez). Claude zamanlı görevinin metni de aynı kuralda. Test: sense-check-v823.

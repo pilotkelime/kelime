@@ -60,12 +60,18 @@
     newspaper: '<rect x="3.5" y="5" width="17" height="14" rx="2.2"/><path d="M7 9h4v4H7zM14 9h3.5M14 12h3.5M7 16h10.5"/>',
     target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>'
   };
+  // v826: resim hatası kırmızı, metin hatası sarı bayrak (kare emoji yerine gerçek bayrak)
+  Object.assign(P, {
+    flagRed: '<path d="M5.5 21V3.6" style="stroke:var(--fl-pole,#5b6472);stroke-width:2.2"/><path d="M5.5 4.2c3-1.7 5.4-1 7.6 0s4 1.3 6.4.2v9.4c-2.4 1.1-4.2.8-6.4-.2s-4.6-1.7-7.6 0Z" style="fill:#e5383b;stroke:#a81e22;stroke-width:1.3"/>',
+    flagYellow: '<path d="M5.5 21V3.6" style="stroke:var(--fl-pole,#5b6472);stroke-width:2.2"/><path d="M5.5 4.2c3-1.7 5.4-1 7.6 0s4 1.3 6.4.2v9.4c-2.4 1.1-4.2.8-6.4-.2s-4.6-1.7-7.6 0Z" style="fill:#f7c600;stroke:#a87f00;stroke-width:1.3"/>',
+    flagOff: '<path d="M5.5 21V3.6" style="stroke:var(--fl-pole,#5b6472);stroke-width:2.2"/><path d="M5.5 4.2c3-1.7 5.4-1 7.6 0s4 1.3 6.4.2v9.4c-2.4 1.1-4.2.8-6.4-.2s-4.6-1.7-7.6 0Z" style="fill:none;stroke:currentColor;stroke-width:1.3"/>'
+  });
   // Keep all entry points for an action on the same drawing.
   Object.assign(P,{navHome:P.home,navBooks:P.books,navAdd:P.plus,navDict:P.dictionary,navReview:P.review});
   const MAP = {
     '🔊': 'speaker', '🔈': 'speaker', '🔉': 'speaker', '🃏': 'cards', '🎬': 'video', '▶': 'play', '⏮': 'previous', '⏭': 'next', '◀': 'back', '📄': 'file', '📝': 'text',
     '📚': 'books', '🟡': 'table', '🌐': 'globe', '📥': 'download', '📋': 'clipboard', '✨': 'sparkles', '💬': 'chat',
-    '🗨': 'chat', '🗣': 'mic', '🎙': 'mic', '📜': 'scroll', '📖': 'bookopen', '🗂': 'folder', '📁': 'folder', '⏱': 'clock', '🎨': 'palette', '⚙': 'gear', '💾': 'cloud', '🔁': 'repeat', '↶': 'undo', '↺': 'repeat', '🤖': 'sparkles', '🚫': 'ban', '🖼': 'image', '✏': 'edit', '🕒': 'clock', '⏸': 'pause', '🔥': 'flame', '⭐': 'star', '📰': 'newspaper', '✕': 'close', '×': 'close', '⋯': 'more', '▲': 'up', '▼': 'down', '⌃': 'up', '⌄': 'down', '⛶': 'fullscreen', '↗': 'external', '🏷': 'tag', '🗑': 'trash'
+    '🗨': 'chat', '🗣': 'mic', '🎙': 'mic', '📜': 'scroll', '📖': 'bookopen', '🗂': 'folder', '📁': 'folder', '⏱': 'clock', '🎨': 'palette', '⚙': 'gear', '💾': 'cloud', '🔁': 'repeat', '↶': 'undo', '↺': 'repeat', '🤖': 'sparkles', '🚫': 'ban', '🖼': 'image', '✏': 'edit', '🕒': 'clock', '⏸': 'pause', '🔥': 'flame', '⭐': 'star', '📰': 'newspaper', '✕': 'close', '×': 'close', '⋯': 'more', '▲': 'up', '▼': 'down', '⌃': 'up', '⌄': 'down', '⛶': 'fullscreen', '↗': 'external', '🏷': 'tag', '🗑': 'trash', '🟥': 'flagRed', '🟨': 'flagYellow', '⬜': 'flagOff'
   };
   window.lxIcon = function (n, cls) {
     return '<svg class="lx-i' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (P[n] || '') + '</svg>';
@@ -79,7 +85,7 @@
       '<symbol id="lxi-' + k + '" viewBox="0 0 24 24">' + P[k] + '</symbol>').join('') + '</svg>';
     document.body.prepend(s);
   }
-  const RE = /^(\s*)(🔊|🔈|🔉|🃏|🎬|▶|⏮|⏭|◀|📄|📝|📚|🟡|🌐|📥|📋|✨|💬|🗨|🗣|🎙|📜|📖|🗂|📁|⏱|🎨|⚙|💾|🔁|↶|↺|🤖|🚫|🖼|✏|🕒|⏸|🔥|⭐|📰|✕|×|⋯|▲|▼|⌃|⌄|⛶|↗|🏷|🗑)️?\s?/u;
+  const RE = /^(\s*)(🔊|🔈|🔉|🃏|🎬|▶|⏮|⏭|◀|📄|📝|📚|🟡|🌐|📥|📋|✨|💬|🗨|🗣|🎙|📜|📖|🗂|📁|⏱|🎨|⚙|💾|🔁|↶|↺|🤖|🚫|🖼|✏|🕒|⏸|🔥|⭐|📰|✕|×|⋯|▲|▼|⌃|⌄|⛶|↗|🏷|🗑|🟥|🟨|⬜)️?\s?/u;
   const SKIP = '.lcard,.lrow2,.lrow,.di>b,.di>span:not(.dwhen),.atr,.aen,.pair,.mean,textarea,input,script,style,svg,[data-no-icons]';
   const OK = 'button,summary,b,h2,h3,label,.lx-ai-badge,.lx-btn-ico,.lx-drop-ico,.lx-add-tab span,.lx-text-stats span,.lx-src-ico';
   function walk(root) {
@@ -100,8 +106,9 @@
       if (!m) return;
       const name = MAP[m[2]];
       if (!name || !P[name]) return;
+      if (/^flag/.test(name) && (t.previousSibling || !p.closest('.dch,.dfx-sheet,.lx-btn'))) return; // cümle içindeki kare emojiye dokunma
       const sp = document.createElement('span');
-      sp.innerHTML = lxIcon(name);
+      sp.innerHTML = lxIcon(name, /^flag/.test(name) ? 'lx-fl' : '');
       const ic = sp.firstChild;
       t.nodeValue = t.nodeValue.slice(m[0].length);
       t.parentNode.insertBefore(ic, t);
