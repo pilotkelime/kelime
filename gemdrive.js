@@ -136,11 +136,11 @@ async function outPut(t,dir,tag,name,blob,type){const f=await mine(t,tag),meta=f
  return fapi(t,UP3+(f?'/'+f.id:'')+'?uploadType=multipart&fields=id',{method:f?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:new Blob(['--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+bd+'\r\nContent-Type: '+type+'\r\n\r\n',blob,'\r\n--'+bd+'--'])})}
 let outBusy=false;const calm=()=>['lib','dict','bak','repair','settings','stats','course'].includes(tab)&&!document.body.classList.contains('reviewing')&&!window._lxSlotList;
 // Hangi diller: "Yüklenecek" klasörü olan diller (yoksa İngilizce + Almanca)
-const outLangs=()=>{const a=(st().langs||[]).filter(x=>LN[x]);return a.length?a:['en','de']};
+const outLangs=()=>{const a=(st().langs||[]).filter(x=>LN[x]);const L=a.length?a:['en','de'],c=typeof lang==='function'?lang():'';/* seçili dil önce, ötekiler sırayla */return L.includes(c)?[c,...L.filter(x=>x!==c)]:L};
 async function sendOut(inter,force){if(outBusy||typeof D==='undefined'||!window.booted||typeof lxSlotList!=='function')return null;if(!inter&&!calm())return null;outBusy=true;const O=outSt();let sent=0;
  const say=m=>{const e=document.getElementById('lxGemOutInfo');if(e)e.textContent=m||outInfo()};
  try{let t=null,dir=null;
-  for(const l of outLangs()){const o=O[l]||{},R=typeof lxRedSlots==='function'?lxRedSlots(l):new Map(),rs=[...R].map(x=>x[0]+x[1]).sort().join('|');
+  const all0=outLangs();for(const l of all0){const o=O[l]||{},R=typeof lxRedSlots==='function'?lxRedSlots(l):new Map(),rs=[...R].map(x=>x[0]+x[1]).sort().join('|');
    // v830: kırmızı bayrak konunca 6 saat beklenmez (en çok 10 dk)
    // talimat metni değiştiyse (yeni sürüm) Drive'daki kopya beklemeden yenilenir
    const gOk=(O.gl||{})[l]===GUIDE(l).length;
@@ -149,7 +149,7 @@ async function sendOut(inter,force){if(outBusy||typeof D==='undefined'||!window.
    const all=lxSlotList(l).list,list=all.slice(0,OUTN),h=String(list.length)+':'+(await lxPhotoHash(new Blob([list.map(x=>x[0]+'|'+lxSlotTag(x[0].split('@')[0],+x[0].split('@')[1],(lxSlotInfo(x[1])[+x[0].split('@')[1]]||{}).ex)+(R.get(x[0])||'')).join('\n')]))).slice(0,24);
    if(gOk&&!inter&&o.h===h){O[l]={...o,at:Date.now(),rs};continue}
    if(!list.length&&!o.h)continue;
-   say(LN[l]+' hazırlanıyor… ('+list.length+' kart)');t=t||await ftok(inter);
+   say('Bütün diller sırayla gönderilir · '+(all0.indexOf(l)+1)+'/'+all0.length+' '+LN[l]+' hazırlanıyor… ('+list.length+' kart)');t=t||await ftok(inter);
    dir=dir||await mkdir(t,'dir','Resim Bekleyenler',await home(t));
    let blob;if(window._lxSlotList)throw new Error('Başka bir dışa aktarım sürüyor.');
    try{window._lxSlotList=list.map(x=>lxSlotBuild(l,x));blob=(await buildApkg('@slots:'+l,false,false,()=>{})).blob}finally{window._lxSlotList=null}
@@ -257,7 +257,7 @@ async function run(inter){if(busy)return null;if(typeof D==='undefined'||!window
     const n=tryN[x.id]=(tryN[x.id]||0)+1;if(n<3){later++;setTimeout(()=>{if(!busy&&document.visibilityState==='visible')run(false)},window.__lxPackMs||120000)}else T.bad.push(x.name+': '+e.message)}}
   S.last=T.bad.length&&!inter?Date.now()-EVERY+30*60000:Date.now();
   // kısa özet (tek satır) + ayrıntı (açılır). "Yerleşmedi" = gelen resim o anlamın cümlesiyle eşleşmedi ya da kutu zaten başka resimle dolu; hata değil.
-  S.log=todo.length?(T.packs+' paket alındı: '+T.imgs+' yeni resim yerleşti'+(T.same?', '+T.same+' zaten yerindeydi':'')+(T.rv?', '+T.rv+' yerleşmedi':'')+(T.bad.length?', '+T.bad.length+' paket okunamadı':'')+(later?', '+later+' paket az sonra alınacak':'')+'.'):'Yeni paket yok ('+L.packs.length+' paket daha önce alınmış).';
+  S.log=todo.length?(T.packs+' paket alındı: '+T.imgs+' yeni resim yerleşti'+(T.same?', '+T.same+' zaten yerindeydi':'')+(T.bad.length?', '+T.bad.length+' paket okunamadı':'')+(later?', '+later+' paket az sonra alınacak':'')+'.'):'Yeni paket yok ('+L.packs.length+' paket daha önce alınmış).';
   S.detail=[T.rv?'Yerleşmeyen resimler:\n'+T.why.join('\n').slice(0,1500):'',T.outside?'Sözlükte olmayan: '+T.outside:'',T.bad.length?'Okunamayan paketler (sonraki bakışta yeniden denenir):\n'+T.bad.join('\n').slice(0,800):''].filter(Boolean).join('\n\n');
   try{save()}catch(e){}if(T.imgs){try{DV++;if(inter||['lib','dict','bak','repair','settings','stats'].includes(tab)&&!document.querySelector('dialog[open],#sh2,#sh:not(:empty)')&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement&&document.activeElement.tagName||''))draw()}catch(e){}}
   if(inter||T.imgs||T.bad.length)try{toast('☁️ '+S.log,7000)}catch(e){}

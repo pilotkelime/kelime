@@ -12,7 +12,7 @@ await p.evaluate(()=>{localStorage.setItem('lexora-gclient','x');D.words={};cons
 // izin yokken kendiliğinden pencere açmaz, durum yazılır
 assert.equal(await p.evaluate(()=>lxGemOut.send(false)),null);assert.match(await p.innerText('#lxGemOutInfo'),/Google izni gerekli/);assert.deepEqual(log,[]);
 await p.evaluate(()=>localStorage.setItem('lexora-gemouttok',JSON.stringify({tok:'FILE',exp:Date.now()+36e5})));
-assert.equal(await p.evaluate(()=>lxGemOut.send(false,true)),2);assert.deepEqual(log,['KLASÖR Lexora Otomasyon','KLASÖR Resim Bekleyenler','POST Resim bekleyenler - Almanca.apkg','POST Gemini talimatı - Almanca.txt','POST Resim bekleyenler - İngilizce.apkg','POST Gemini talimatı - İngilizce.txt']);
+assert.equal(await p.evaluate(()=>lxGemOut.send(false,true)),2);assert.deepEqual(log,['KLASÖR Lexora Otomasyon','KLASÖR Resim Bekleyenler','POST Resim bekleyenler - İngilizce.apkg','POST Gemini talimatı - İngilizce.txt','POST Resim bekleyenler - Almanca.apkg','POST Gemini talimatı - Almanca.txt']);
 const dir=[...F.values()].find(f=>f.name==='Resim Bekleyenler').id;assert([...F.values()].filter(f=>f.body).every(f=>f.parents[0]===dir));assert.match(await p.innerText('#lxGemOutInfo'),/İngilizce 5 · Almanca 3/);
 // dosyanın içi: 5 not, hepsinde kutu etiketi ve boş Resim alanı
 const inside=()=>p.evaluate(async b64=>{const u=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)),r=await lxSlotRead(new File([u],'x.apkg'),'en',{});return r.notes.map(n=>[n.w,/lxslot_1_[0-9a-z]{6}/.test(n.tags),n.imgs.length])},[...F.values()].find(f=>/İngilizce/.test(f.name)).body.toString('base64'));
@@ -22,7 +22,7 @@ log=[];assert.equal(await p.evaluate(()=>lxGemOut.send(false,true)),0);assert.de
 await p.evaluate(async()=>{const cv=new OffscreenCanvas(8,8);cv.getContext('2d').fillRect(0,0,8,8);await putImgs([['r.png',await cv.convertToBlob()]]);const w=D.words['en:worda'];w.img='r.png';w.imgs=['r.png'];w.tags='kaynak::gemini';w.note.f[1]='<img src="r.png">';DV++});
 assert.equal(await p.evaluate(()=>lxGemOut.send(false)),0,'6 saat dolmadan kendiliğinden bakmaz');assert.equal(await p.evaluate(()=>lxGemOut.send(false,true)),1);assert.deepEqual(log,['PATCH Resim bekleyenler - İngilizce.apkg']);n=await inside();assert.deepEqual(n.map(x=>x[0]).sort(),['wordb','wordc','wordd','worde']);
 // talimat metni yeni sürümde değiştiyse 6 saat ve liste değişikliği beklenmeden Drive'daki dosya yenilenir; her dilde aynı kurallar
-await p.evaluate(()=>{const O=JSON.parse(localStorage.getItem('lexora-gemout'));O.gl={en:1,de:1};localStorage.setItem('lexora-gemout',JSON.stringify(O))});log=[];assert.equal(await p.evaluate(()=>lxGemOut.send(false)),2);assert.deepEqual(log.filter(x=>/talimat/.test(x)),['PATCH Gemini talimatı - Almanca.txt','PATCH Gemini talimatı - İngilizce.txt']);
+await p.evaluate(()=>{const O=JSON.parse(localStorage.getItem('lexora-gemout'));O.gl={en:1,de:1};localStorage.setItem('lexora-gemout',JSON.stringify(O))});log=[];assert.equal(await p.evaluate(()=>lxGemOut.send(false)),2);assert.deepEqual(log.filter(x=>/talimat/.test(x)),['PATCH Gemini talimatı - İngilizce.txt','PATCH Gemini talimatı - Almanca.txt']);
 for(const N of['Almanca','İngilizce']){const g=[...F.values()].find(f=>f.name==='Gemini talimatı - '+N+'.txt').body.toString('utf8');assert(g.includes('BEĞENMEDİ')&&g.includes('MANTIK VE DOĞRULUK')&&g.includes('"Yüklenecek '+N+' Anki"')&&!/undefined|\$\{/.test(g),N)}
 log=[];assert.equal(await p.evaluate(()=>lxGemOut.send(false)),0);assert.deepEqual(log,[]);
 // ders açıkken çalışmaz

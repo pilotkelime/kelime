@@ -654,7 +654,7 @@ function setMsg(t,hideMs){curMsg=t;let b=document.getElementById('syncbar');if(!
   g.dataset.running=String(busy);g.innerHTML=syncAction();
   const status=document.querySelector('.lx-data-drive .lx-sync');
   if(status)status.innerHTML=syncStatusLine()
- }}document.getElementById('syncstop').style.display=busy?'':'none';b.style.display=t?'flex':'none';if(!t)document.getElementById('syncpanel').style.display='none';if(hideMs)setTimeout(()=>{if(curMsg===t)setMsg('')},hideMs)}
+ }}document.getElementById('syncstop').style.display=busy?'':'none';{const n=document.getElementById('nav'),q=n&&n.getBoundingClientRect();b.style.setProperty('--lx-syncbar-b',q&&q.height?Math.max(0,Math.round(innerHeight-q.top))+'px':'env(safe-area-inset-bottom)')}b.style.display=t?'flex':'none';if(!t)document.getElementById('syncpanel').style.display='none';if(hideMs)setTimeout(()=>{if(curMsg===t)setMsg('')},hideMs)}
 window.syncStop=function(){localStorage.setItem(STOPPED,String(Date.now()+30*60*1000));stopActiveSync()};
 window.lxDriveAudio=async function(key){const was=inter;inter=true;try{const q=encodeURIComponent("name='a-"+String(key).replace(/'/g,"\\'")+"'"),j=await (await api('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q='+q+'&fields=files(id,size)')).json(),f=(j.files||[])[0];if(!f)throw new Error('Ses Drive\'da yok (ses eklenen cihaz henüz eşitlemedi)');return await getBlob(f.id)}finally{inter=was}};
 async function fileByName(name){const safe=String(name).replace(/'/g,"\\'"),q=encodeURIComponent("name='"+safe+"'");const j=await(await api('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q='+q+'&fields=files(id,name,size,appProperties)')).json();return(j.files||[])[0]||null}
