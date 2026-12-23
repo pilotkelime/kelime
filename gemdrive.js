@@ -72,7 +72,7 @@ Bu sohbet YALNIZ ${N} kartları içindir. Başka dilin dosyasına ve klasörüne
 2. KİMLİK: Her kartın "lxslot_" ile başlayan etiketi onun kimliğidir. Kartta "lxredo_" ile başlayan etiket de varsa kimlik, iki etiketin birlikte yazılmış hâlidir (ör. "lxslot_1_abc123 lxredo_k3f9").
 
 3. ÜRETİLENLER LİSTESİ VE TEKRAR KURALI
-"Yüklenecek ${N} Anki" klasöründe "Üretilenler - ${N}.txt" listesini tut, yoksa oluştur. Çalışmaya başlarken oku; her paketi klasöre koyduktan hemen sonra o paketteki kartların kimliklerini satır satır ekle.
+"Yüklenecek ${N} Anki" klasöründe "Üretilenler - ${N}.txt" listesini tut, yoksa oluştur. Düz .txt dosyası olsun, Google Dokümanı yapma, ikinci kopya oluşturma. Çalışmaya başlarken oku; her paketi klasöre koyduktan hemen sonra o paketteki kartların kimliklerini satır satır ekle.
 - Kartta "lxredo_" etiketi YOKSA: "lxslot_" etiketi listedeyse kartı atla, değilse üret.
 - Kartta "lxredo_" etiketi VARSA: "lxslot_" etiketi listede olsa bile YENİDEN ÜRET. Yalnızca aynı satırda bu "lxredo_" etiketi de yazıyorsa atla; o düzeltmeyi zaten yapmışsındır.
 - Aynı kart yeniden hatalı bulunursa yeni bir "lxredo_" etiketiyle gelir; onu da yeniden üret.
@@ -96,6 +96,7 @@ Resmin amacı, hedef kelimenin anlamını bakar bakmaz öğretmektir.
 - Hedef kelime resmin odağı olsun: en belirgin yerde, net ve büyük. Eylemse tam yapıldığı anı, sıfatsa o özelliği açıkça, soyutsa onu en iyi anlatan somut durumu göster.
 - Cümleyi birebir yansıt: kim, ne yapıyor, nerede, ne zaman, kaç kişi veya nesne. Önemli hiçbir öğeyi atlama.
 - Cümlede olmayan, dikkat dağıtan veya anlamı değiştiren öğe ekleme. Arka plan sade olsun.
+- Soyut kelimeyi simge yığınıyla (zincir, kilit, roket, kutu gibi) anlatma. Cümledeki olayı yaşayan gerçek insanlarla, günlük hayattan bir sahne kur. Örnek: "küçük bütçe yapabileceklerimizi kısıtlar" cümlesinde, masada az parayla plan yapan ve planlarının çoğundan vazgeçmek zorunda kalan bir ekip.
 - Deyimleri ve öbek fiilleri kelime kelime çizme; cümledeki gerçek anlamlarını göster.
 
 7. MANTIK VE DOĞRULUK
