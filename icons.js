@@ -1,7 +1,7 @@
 /* Lexora ortak ikon seti: bütün eylemler için tek tip çizgi ikonlar (v307) */
 (function () {
   const P = {
-    dictionary: '<path d="M6 20.8a2.5 2.5 0 0 1 0-5h14V3.3H6A2.5 2.5 0 0 0 3.5 5.8v12.5M6 20.8h14m-1.5-5v5"/><path d="m9 12.5 2.7-6 2.8 6M10 10.6h3.5"/>',
+    dictionary: '<path d="M12 6.4C10 4.8 7 4.2 2.9 4.4v13.8c4.1-.2 7.1.4 9.1 2 2-1.6 5-2.2 9.1-2V4.4C17 4.2 14 4.8 12 6.4Zm0 0v13.8"/><path d="m5.3 14 2.2-5.6L9.7 14M6.1 12.2h2.8M14.7 9.3h3.8M14.7 12.2h3.8M14.7 15.1h2.4"/>',
     review: '<path d="M3 10a9 9 0 1 1 2 8M3 4.8V10h5.2"/><path d="m8.8 12.8 2.2 2.1 4.7-5"/>',
     appearance: '<rect x="3" y="3.5" width="18" height="17" rx="3"/><path d="M3 9h18M9 9v11.5M13 13h4m-4 3.5h2"/>',
     tools: '<path d="M14.2 4.1a5.5 5.5 0 0 0-2.1 6L3.7 18.5a2 2 0 0 0 2.8 2.8l8.4-8.4a5.5 5.5 0 0 0 6.8-6.7l-3.8 3.3-3.3-3.3L18 2.9a5.5 5.5 0 0 0-3.8 1.2Z"/>',
@@ -24,7 +24,7 @@
     eyeoff: '<path d="M3 3l18 18M10.5 5.2A10.7 10.7 0 0 1 21 12a12 12 0 0 1-2.1 3.1M6.2 6.2A12.5 12.5 0 0 0 3 12a10.8 10.8 0 0 0 9 6 9.7 9.7 0 0 0 3.2-.5M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
     file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
     text: '<path d="M5 6h14M5 11h14M5 16h9"/>',
-    books: '<path d="M3 4h4v16H3zM3 8h4m3-4v16m3-15 4-1 4 15-4 1zM16 16l4-1"/>',
+    /* v848: kütüphane = raftaki kitaplar, sözlük = açık sözlük (A harfi + satırlar); ikisi de ortalı */books: '<rect x="3.2" y="4" width="4.8" height="13.8" rx="1.3"/><rect x="8" y="6.4" width="4.8" height="11.4" rx="1.3"/><path d="m14.3 6.9 2.5-.7a1.3 1.3 0 0 1 1.6.9l2.5 9.2a1.3 1.3 0 0 1-.9 1.6l-1.6.4a1.3 1.3 0 0 1-1.6-.9l-2.7-9a1.3 1.3 0 0 1 .2-1.5Z"/><path d="M3.2 7.4H8M8 9.8h4.8M2.8 20.8h18.4"/>',
     table: '<rect x="3.5" y="5" width="17" height="14" rx="2.2"/><path d="M3.5 10h17M9.5 5v14"/>',
     globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.5 3.6 5.4 3.6 8.5s-1 6-3.6 8.5c-2.6-2.5-3.6-5.4-3.6-8.5s1-6 3.6-8.5Z"/>',
     link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',

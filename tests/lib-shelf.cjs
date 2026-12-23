@@ -49,7 +49,7 @@ await p.click('.lib-kinds>button:has-text("Sesli")');await p.waitForTimeout(150)
 for(const v of['levels','categories','tags']){await p.evaluate(v=>{libShow('c');libSet(v)},v);assert.equal(await p.evaluate(()=>libView),'courses',v)}
 await p.evaluate(()=>{libShow('c');libCategory='Bilim-Teknik';libView='categories';draw()});await p.waitForTimeout(150);assert.equal(await p.evaluate(()=>libF.cat),'Bilim ve Teknoloji');assert.equal(await p.locator('.lgrid .lrow2').count(),2);
 await p.evaluate(()=>{libFClear();libSet('playlist')});await p.waitForTimeout(200);assert.equal(await p.locator('.lib-kinds>button.on').textContent(),'Playlist');assert.equal(await p.locator('.lib-fbtn').count(),0);
-await p.evaluate(()=>libSet('feed'));await p.waitForTimeout(300);assert.equal(await p.locator('.lib-kinds>button.on').textContent(),'Keşfet','Güncel artık Keşfet altında');
+await p.evaluate(()=>libSet('feed'));await p.waitForTimeout(300);assert.match(await p.locator('.kf-two>.on').textContent(),/Güncel keşfet/);await p.evaluate(()=>libSet('read'));await p.waitForTimeout(300);
 const vis=await p.evaluate(()=>{const k=document.querySelector('.lib-kinds .on').getBoundingClientRect();return k.left>=0&&k.right<=innerWidth});assert.ok(vis,'seçili sekme görünür');
 assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'yatay taşma yok');
 assert.deepEqual(errs.filter(e=>!/serviceWorker/.test(e)),[]);await p.close()}

@@ -15,19 +15,26 @@ for(const l of['en','de','ru']){assert.equal(r.o['q1'+l],'Podcast kursu|Podcast|
 assert.equal(await p.evaluate(()=>{D.texts.push({id:'z',l:'en',n:'z',t:'z',cover:'z.jpg'});ensureCourses();return courseOf(D.texts.find(t=>t.id==='z').c).n}),'Derslerim');
 for(const l of['en','de','ru']){
  await p.evaluate(l=>{localStorage.removeItem('lexora-libf');const C=[['Alfa','Haber',1],['Beta','Haber',2],['Gama','Podcast',2],['Delta','',0]];D.courses=C.map((x,i)=>({id:'c'+i,n:x[0],l,cat:x[1]||undefined,lvl:x[2]||undefined}));D.texts=[];D.courses.forEach((c,i)=>{for(let k=1;k<=2;k++)D.texts.push({id:'t'+i+k,l,c:c.id,n:c.n+' '+k,t:'Hello.'})});D.texts[0].done=D.texts[1].done=true;D.texts[2].tg=['uçak'];D.libEdit=false;libF={show:'k',grp:'cat',lv:[],cat:'',st:'',tag:''};D.lang=l;setAppLang(l);tab='lib';libView='courses';DV++;draw()},l);await p.waitForTimeout(250);
- const G=()=>p.$$eval('.lib-cats .lx-cat',e=>e.map(x=>x.innerText.replace(/\s+/g,' ').trim())),seg=()=>p.$eval('.lib-seg>button',e=>e.textContent),rows=()=>p.$$eval('.lgrid .lrow2 .li b',e=>e.map(x=>x.textContent));
+ const G=()=>p.$$eval('.lib-cats .lx-cat',e=>e.map(x=>x.querySelector('.lx-cat-t').innerText.replace(/\s+/g,' ').trim())),seg=()=>p.$eval('.lib-seg>button',e=>e.textContent.trim()),rows=()=>p.$$eval('.lgrid .lrow2 .li b',e=>e.map(x=>x.textContent));
  let g=await G();assert.equal(g.length,3+(g.some(x=>/Kategorisiz/.test(x))?0:0),g.join('/'));assert(g[0].startsWith('Haber'),g.join('/'));assert.match(g[0],/2 kurs · 4 ders/);assert.equal(await seg(),'Kategoriler');
  // başlığa dokun: seviyeye göre; pencere açık kalır
  await p.click('.lib-fbtn');await p.waitForTimeout(400);await p.click('.lfs-h:has-text("Seviye")');await p.waitForTimeout(150);assert.equal(await p.locator('#sh2 .lfs').count(),1,'pencere açık kalır');assert(await p.$eval('.lfs-h.on',e=>/Seviye/.test(e.textContent)));
- g=await G();assert.deepEqual(g.map(x=>x.split(' ')[0]),['A1','A2','Seviyesi']);assert.equal(await seg(),'Seviyeler');
+ g=await G();assert.deepEqual(g.map(x=>x.split(' ')[0]),['Başlangıç','Temel','Seviyesi']);assert.equal(await seg(),'Seviyeler');
  await p.click('.lfs-h:has-text("Durum")');await p.waitForTimeout(150);g=await G();assert.deepEqual(g.map(x=>x.split(' ')[0]),['Başlanmamış','Biten']);
  await p.click('.lfs-h:has-text("Etiket")');await p.waitForTimeout(150);g=await G();assert(/^uçak 1 kurs/.test(g[0])&&/^Etiketsiz 3 kurs/.test(g[1]),g.join('/'));
  await p.click('.lfs-h:has-text("Seviye")');await p.waitForTimeout(150);if(l==='en')await p.screenshot({path:'/tmp/claude-0/s/235339113294/scratchpad/shot/v847a.png'});await p.click('.lfs-go');
  if(l==='en')await p.screenshot({path:'/tmp/claude-0/s/235339113294/scratchpad/shot/v847b.png'});
  assert.equal(await p.$$eval('.lib-kinds>button',e=>e.every(x=>x.querySelector('svg')&&x.querySelector('svg').innerHTML.length>20)),true,'her sekmede sembol');
  // kutu → o seviyenin kursları; ✕ → gruplara dönüş
- await p.click('.lib-cats .lx-cat:has-text("A2")');await p.waitForTimeout(150);assert.deepEqual((await rows()).sort(),['Beta','Gama']);await p.click('.lib-act>button:has-text("A2")');await p.waitForTimeout(150);assert.equal((await G()).length,3);
+ await p.click('.lib-cats .lx-cat:has-text("Temel")');await p.waitForTimeout(150);assert.deepEqual((await rows()).sort(),['Beta','Gama']);await p.click('.lib-act>button:has-text("A2")');await p.waitForTimeout(150);assert.equal((await G()).length,3);
  assert.deepEqual(await p.evaluate(()=>[JSON.parse(localStorage.getItem('lexora-libf')).grp,document.documentElement.scrollWidth<=innerWidth]),['lv',true]);
  const w=await p.$$eval('.lib-seg>button',e=>e.map(x=>{const r=x.getBoundingClientRect();return r.height>=38&&r.right<=innerWidth&&x.scrollWidth<=x.clientWidth+1}));assert(w.every(Boolean),'düğmeler sığıyor')}
-await p.evaluate(()=>go('depo'));await p.waitForTimeout(300);assert.equal(await p.locator('.kf-feed').count(),1);await p.click('.kf-feed');await p.waitForTimeout(300);assert.equal(await p.evaluate(()=>libView),'feed');
+await p.evaluate(()=>go('depo'));await p.waitForTimeout(300);
+const two=()=>p.evaluate(()=>{const q=document.querySelector('.kf-q').getBoundingClientRect(),b=[...document.querySelectorAll('.kf-two>button')].map(e=>e.getBoundingClientRect()),on=document.querySelector('.kf-two>.on').innerText;return{q:Math.round(q.top),y:Math.round(b[0].top),eq:Math.abs(b[0].width-b[1].width)<1&&b[0].height===b[1].height,under:q.bottom<=b[0].top,fit:document.documentElement.scrollWidth<=innerWidth,on}});
+let d=await two();assert(d.eq&&d.under&&d.fit&&/Dersleri keşfet/.test(d.on),JSON.stringify(d));await p.screenshot({path:'/tmp/claude-0/s/235339113294/scratchpad/shot/v848d.png'});
+await p.click('.kf-two>button:has-text("Güncel")');await p.waitForTimeout(300);const g2=await two();assert.equal(await p.evaluate(()=>libView),'feed');assert(/Güncel keşfet/.test(g2.on)&&g2.eq&&g2.fit);assert(Math.abs(g2.y-d.y)<=1&&Math.abs(g2.q-d.q)<=1,'arama ve bölüm düğmeleri yerinden oynamaz '+JSON.stringify([d,g2]));
+await p.click('.kf-q input');await p.waitForTimeout(300);assert.equal(await p.evaluate(()=>tab),'depo');assert.equal(await p.evaluate(()=>document.activeElement.type),'search');
+// ana sayfa kategorileri = kütüphane kategorileri
+await p.evaluate(()=>{D.courses=[];D.texts=[];for(let i=0;i<14;i++){D.courses.push({id:'h'+i,l:'ru',n:'K'+i,cat:i<13?'Konu '+i:undefined});D.texts.push({id:'x'+i,l:'ru',c:'h'+i,n:'d',t:'a'})}DV++;tab='lib';libGrpOpen('cat')});await p.waitForTimeout(200);const kc=await p.$$eval('.lib-cats .lx-cat-t b',e=>e.map(x=>x.textContent));
+await p.evaluate(()=>{libSet('home')});await p.waitForTimeout(200);const hc=await p.$$eval('.lx-cats .lx-cat-t b',e=>e.map(x=>x.textContent));assert.equal(hc.length,14);assert.deepEqual(hc,kc,'ana sayfa ve kütüphane aynı kategoriler');await p.click('.lx-cats .lx-cat:has-text("Kategorisiz")');await p.waitForTimeout(200);assert.equal(await p.locator('.lgrid .lrow2').count(),1);
 assert.deepEqual(er,[]);console.log('PASS deck-course-v846');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

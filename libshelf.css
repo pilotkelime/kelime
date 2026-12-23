@@ -77,11 +77,39 @@
 .lib-bar2{flex-wrap:wrap}
 .lib-seg{flex:1 1 auto;min-width:0}
 #v .lib-seg>button{flex:1 1 auto;padding:0 10px}
-#v .lib-sortbtn[hidden]{display:none}
+#v .lib-bar2 .lib-sortbtn[hidden]{display:none}
 #sh2 .lfs-h{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;margin:12px 0 6px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--fg);font:inherit;text-align:left;box-shadow:none;cursor:pointer}
 #sh2 .lfs-h small{font-size:.8rem;color:var(--ac);font-weight:600}
 #sh2 .lfs-h.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent)}
-.kf-feed{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;width:100%;min-height:48px;margin:12px 0 0;padding:8px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);font:inherit;font-weight:700;cursor:pointer}.kf-feed small{font-weight:500;color:var(--muted)}
 #v .lib-kinds>button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
 #v .lib-kinds>button svg{width:19px;height:19px;flex:0 0 auto}
-.kf-feed svg{width:20px;height:20px;color:var(--ac)}
+
+/* v848: Seviyeler | Kurslar | Dersler düğmeleri sembollü; grup kutularında rozet */
+.lib-seg{display:flex;gap:4px;padding:4px;border-radius:18px}
+#v .lib-seg>button{display:flex;flex:1 1 0;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:6px 4px;border-radius:14px;transition:background .18s,color .18s}
+#v .lib-seg>button svg{width:22px;height:22px}
+#v .lib-seg>button span{display:block;max-width:100%;line-height:1.15;white-space:nowrap}
+#v .lib-seg>button.on{background:var(--ac);color:var(--bg);box-shadow:0 3px 10px color-mix(in srgb,var(--ac) 35%,transparent)}
+.lib-cats .lx-cat{height:116px;min-height:116px}
+.lib-gbadge{position:absolute;left:10px;top:10px;z-index:1;display:grid;place-items:center;min-width:38px;height:38px;padding:0 8px;box-sizing:border-box;border-radius:12px;background:rgba(255,255,255,.92);color:#0b6e4f;font-weight:800;font-size:1rem;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.lib-gbadge svg{width:21px;height:21px}
+#sh2 .lfs-h b{display:inline-flex;align-items:center;gap:9px}
+#sh2 .lfs-h b svg{width:20px;height:20px;color:var(--ac)}
+#v .lib-bar2 .lib-seg{flex:1 1 100%}
+#v .lib-bar2 .lib-sortbtn{margin-left:auto}
+/* v848: Seviyeler | Kurslar | Dersler, 'Çalışmaya devam et' başlığının yazısıyla ve daha belirgin */
+#v .lib-seg>button span{font-family:Georgia,serif;font-size:1.12rem;font-weight:700}
+#v .lib-seg>button{min-height:66px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+#v .lib-seg>button.on{border-color:var(--ac);background:var(--ac);color:var(--bg)}
+#v .lib-seg>button small{font-family:inherit;font-size:.78rem}
+.lib-seg{gap:8px;padding:0;border:0;background:transparent}
+@media(max-width:380px){#v .lib-seg>button span{font-size:1rem}}
+.depo .kf-q{border:1px solid var(--line);box-shadow:none;margin:0 0 12px}
+.kf-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.kf-two>button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;margin:0;padding:8px 10px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.kf-two>button svg{width:26px;height:26px;flex:0 0 26px;color:var(--ac)}
+.kf-two>button b{display:block;font-family:Georgia,serif;font-size:1.02rem;line-height:1.15}
+.kf-two>button small{display:block;margin-top:2px;font-size:.76rem;opacity:.7}
+.kf-two>button.on{border-color:var(--ac);background:var(--ac);color:var(--bg)}
+.kf-two>button.on svg{color:var(--bg)}
+@media(max-width:380px){.kf-two>button{gap:7px;padding:8px 6px}.kf-two>button b{font-size:.92rem}.kf-two>button small{font-size:.7rem}}
