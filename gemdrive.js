@@ -123,7 +123,9 @@ Resmin amacı, hedef kelimenin anlamını bakar bakmaz öğretmektir.
 
 9. GÖRSEL REDDEDİLİRSE DURMA
 "Üçüncü taraf içerik sağlayıcıların hakları" gibi bir uyarı ya da başka bir ret gelirse işi durdurma, bana sorma, sıradaki adımla devam et.
-- Baştan önle: marka, logo, film, dizi, oyun, çizgi film karakteri, ünlü kişi, şarkı, kitap kapağı veya belli bir sanatçının tarzını isteme. Cümlede böyle bir ad geçse bile yerine tamamen özgün, sıradan insanlar ve markasız nesneler çiz.
+- Baştan önle: marka, logo, film, dizi, oyun, çizgi film karakteri, albüm veya kitap kapağı ya da belli bir sanatçının tarzını isteme. Cümlede böyle bir ad geçerse yerine özgün karakterler ve markasız nesneler çiz.
+- Halka mal olmuş gerçek kişiler (devlet başkanı, politikacı, oyuncu, sanatçı, bilim insanı, sporcu): cümle O KİŞİYİ ADIYLA anlatıyorsa kişiyi çizebilirsin. Kendi çizim tarzımızda özgün bir illüstrasyon olsun; fotoğraf gerçekliğinde yapma, var olan bir fotoğrafı, film karesini, afişi veya tabloyu kopyalama. Kişiyi saygılı ve tarafsız, yalnız cümlede anlatılan işi yaparken göster; küçük düşürme, cümlede olmayan bir olay, söz veya simge ekleme. Kişi 18 yaşından küçükse çizme. Cümlede ad geçmiyorsa ("the president", "ein Schauspieler" gibi) gerçek birini değil, sıradan bir kişi çiz.
+- Ünlü kişi reddedilirse aynı cümleyi, o görevi veya mesleği yapan sıradan bir kişiyle çiz.
 - Ret gelirse o kart için sahneyi baştan, daha sade ve tamamen özgün kur; aynı isteği tekrar gönderme. En çok 2 kez yeniden dene.
 - Yine olmazsa kartı ATLA ve sıradaki karta geç. Tek kart yüzünden paketi bekletme; hazır olan kartlarla paketi tamamla.
 - Atladıkların varsa "Yüklenecek ${N} Anki" klasörüne "Atlananlar - ${N} - YYYY-AA-GG SS.DD.txt" dosyası koy: her satıra kartın kimliğini, kelimesini ve kısa sebebini yaz. Bu kartları "Üretilenler" listesine yazma.

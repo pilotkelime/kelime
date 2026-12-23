@@ -25,6 +25,7 @@ SIRA (Pilot 23.12 12:11): kök → LingQ dersleri → eşitlemede sorun var mı 
 9. Bilinen bozuk test: sense-sent-tr (known-failing'de).
 
 ## Last releases
+- v866: GUIDE 9: cümlede adıyla geçen halka mal olmuş kişi çizilebilir (özgün illüstrasyon, saygılı, fotoğraf/afiş kopyası yok, 18 yaş altı yok); reddedilirse o mesleği yapan sıradan kişi (Pilot kararı 23.12).
 - v865: GUIDE 9. madde: görsel reddedilirse (telif vb.) durma → özgün sahneyle 2 deneme, sonra atla + 'Atlananlar - <Dil> - tarih.txt'. Almanca 10 kart denemesi BAŞARILI (zittert zayıf). Pilot eski elle verilen işi DURDURUYOR; sırada: Yenileri al → Bekleyenleri gönder → listeyi Drive'dan denetle → EN tek/DE çift saat programı.
 - v864: GUIDE: Gemini Drive'da dosyanın üstüne yazamıyor → 'Üretilenler - <Dil> - tarih saat.txt' her pakete ayrı liste, başta hepsi okunur; kota/tek paket kuralı. Kırmızı bayrak yeniden çizim denemesi (4 kart, EN) 23.12 21:05 BAŞARILI. PLAN: Gemini'de EN tek saat, DE çift saat programı (skill lexora-resim-ingilizce / -almanca); Pilot'un elle verdiği eski dosya bitip eski program kapanınca başlar. Almanca 10 kart denemesi bekleniyor.
 - v863: GUIDE'a iki kural: soyut kelimede simge yığını yok, Üretilenler listesi düz .txt. İngilizce 10 kart denemesi 23.12 20:45 geldi: paket yapısı/etiketler doğru, 9 resim iyi, 'constrain' zayıf (simgesel). Sırada: Almanca deneme, kırmızı bayrak yeniden çizim denemesi.
