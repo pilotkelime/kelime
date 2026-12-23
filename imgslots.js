@@ -342,7 +342,7 @@ async function lxSlotAuto(f,hint,say){const out={set textContent(v){try{say&&say
  for(const it of plan.rv.filter(it=>it.replace&&it.j>=0)){try{const w=D.words[it.k],s=w&&lxSlotInfo(w)[it.j];if(!s||!s.img)continue;const [a,b]=await Promise.all([read(it.img),getImg(s.img)]);if(a&&b&&await lxPhotoHash(a)===await lxPhotoHash(b)){plan.rv.splice(plan.rv.indexOf(it),1);same++}}catch(_){}}
  let r={imgs:0,cards:0,same:0,fail:[]};
  // eşitleme/yedekleme sürüyorsa paket atlanmaz: bitmesi beklenir (en çok ~15 dk), sonra yerleştirilir
- if(plan.ok.length){for(let k=0;;k++){try{r=await window.lxRepairGuard(()=>lxSlotCommit(plan.ok,read,out));break}catch(e){if(k>=110||!/eşitleme|yedekleme|geri yükleme/i.test(e.message))throw e;out.textContent='eşitleme bitince yerleştirilecek…';await new Promise(ok=>setTimeout(ok,8000))}}}else save();
+ if(plan.ok.length){for(let k=0;;k++){try{r=await window.lxRepairGuard(()=>lxSlotCommit(plan.ok,read,out));break}catch(e){if(k>=110||!/eşitleme|yedekleme|geri yükleme|meşgul|Bu sırada kart değişti/i.test(e.message))throw e;out.textContent='eşitleme bitince yerleştirilecek…';await new Promise(ok=>setTimeout(ok,8000))}}}else save();
  return{l,notes:scan.notes.length,imgs:r.imgs||0,cards:r.cards||0,same:same+(r.same||0),fail:r.fail||[],names:[...new Set(plan.ok.map(it=>it.nm).filter(Boolean))],rv:plan.rv.length,why:plan.rv.length?lxRvWhy(plan.rv):'',outside:plan.outside||0}}
 window.lxSlotAuto=lxSlotAuto;
 // Eski "Yalnızca resimleri güncelle" girişleri yeni kutu eşleştirmesini kullanır

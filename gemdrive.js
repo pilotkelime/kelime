@@ -155,18 +155,19 @@ async function sendText(inter,quiet){if(txBusy||typeof D==='undefined'||!window.
  catch(e){T.err=/GIRIS/.test(e.message)?'Google izni gerekli: “Şimdi bak”a bir kez bas.':netErr(e)?'İnternet kesildi, paket az sonra kendiliğinden gönderilecek.':'Gönderilemedi: '+e.message;if(inter)try{toast(T.err)}catch(_){}return null}
  finally{txBusy=false;txSay()}}
 async function txFile(f,t){const doc=f.mimeType==='application/vnd.google-apps.document';return new File([await api('files/'+f.id+(doc?'/export?mimeType=text%2Fplain':'?alt=media'),t,true)],f.name)}
-async function takeText(t,inter){const T=D.txtOut;if(!T||!T.inn||txBusy||!inter&&!calm())return 0;txBusy=true;let cards=0,held=0,wait='',roots=0;const bad=[];
+async function takeText(t,inter){const T=D.txtOut;if(!T||!T.inn||txBusy||!inter&&!calm())return 0;txBusy=true;let cards=0,held=0,wait='',roots=0,rdone=0;const bad=[];
  try{const L=(await api('files?q='+q("'"+T.inn+"' in parents and trashed=false")+'&fields=files(id,name,size,modifiedTime,md5Checksum,mimeType)&pageSize=200&orderBy='+q('modifiedTime desc'),t)).files||[];
-  for(const f of L.reverse()){const sid=/^duzeltme-/.test(f.name)?'m'+f.id:f.id;/* v817: base'li düzeltme dosyasını eski sürüm işaretlemişse yeniden okunur */if(T.seen[sid]===sig(f)||f.mimeType==='application/vnd.google-apps.folder')continue;txSay(f.name+' alınıyor…');
+  for(const f of L.reverse()){const sid=/^duzeltme-/.test(f.name)?'m'+f.id:/^kok-/i.test(f.name)?'r'+f.id:f.id;/* v836: eski sürümün eksik uyguladığı kök dosyaları bir kez daha okunur *//* v817: base'li düzeltme dosyasını eski sürüm işaretlemişse yeniden okunur */if(T.seen[sid]===sig(f)||f.mimeType==='application/vnd.google-apps.folder')continue;txSay(f.name+' alınıyor…');
    try{const base=f.name.replace(/\.json.*$/i,''),nm=Object.keys(T.pk||{}).find(n=>n.replace(/\.json$/,'')===base),pid=nm&&T.pk[nm],skip=new Set();const file=await txFile(f,t);
     // v834: kök bağı düzeltme dosyası (kok-*.json) aynı klasörden alınır
     if(/^kok-/i.test(f.name)){const j=JSON.parse((await file.text()).replace(/^\uFEFF/,''));if(j.format!=='lexora-root-fix-v1')throw Error('Kök dosyası değil');
-     const r=j.undo?{done:await window.lxRepairGuard(()=>lxRootUndo()),skip:{},undo:1}:await window.lxRepairGuard(()=>lxRootApply(j.ops));T.seen[sid]=sig(f);const sk=Object.entries(r.skip).map(([a,b])=>b+' '+a.toLocaleLowerCase('tr')).join(', ');
-     T.rootLog=(r.undo?r.done+' kök bağı geri alındı.':r.done+' kök bağı düzeltildi'+(sk?' ('+sk+' atlandı)':'')+'.');T.rootAt=0;roots++;continue}
+     const r=j.undo?{done:await window.lxRepairGuard(()=>lxRootUndo()),skip:{},undo:1}:await window.lxRepairGuard(()=>lxRootApply([...(T.rootWait||[]).filter(o=>!j.ops.some(p=>p.k===o.k)),...j.ops]));T.seen[sid]=sig(f);
+     // v836: şimdilik uygulanamayan bağ kaybolmaz, sonraki dosyayla yeniden denenir (kök kartı sonradan gelebilir); zaten doğru / senin değiştirdiğin bağ hata değildir
+     T.rootWait=j.undo?[]:(r.wait||[]).slice(-500);rdone+=r.done;if(r.done)T.rootLog=r.undo?r.done+' kök bağı geri alındı.':rdone+' kök bağı düzeltildi.';T.rootAt=0;if(r.done)roots++;continue}
     let list=await lxClaudeReadFile(file);
     // v829: bayrak, bu paket gittikten SONRA konduysa eski cevap uygulanmaz (bayrağı yanlışlıkla kaldırırdı); kart bayraklı hâliyle ayrıca gider
     if(pid){const Y=lxYellow();for(const x of list){const s=x&&T.sent[x.key];if(x&&Y.has(x.key)&&!(s&&s[2]===pid&&/s$/.test(String(s[1]))))skip.add(x.key)}list=list.filter(x=>!(x&&skip.has(x.key)))}
-    const r=await lxClaudeAuto(list,txSay);cards+=r.cards;held+=r.held;bad.push(...r.bad);if(r.held&&!T.hold.includes(f.id))T.hold.push(f.id);T.seen[sid]=sig(f);
+    const r=await lxClaudeAuto(list,txSay);cards+=r.cards;held+=r.held;/* v836: cevap gelene kadar değişen kart hata değildir: yeni hâliyle kendiliğinden yeniden gider */bad.push(...r.bad.filter(x=>!/Dosyadan sonra kart değişmiş|Kelime yok|Bağlı kayıt|Öğrenilen ya da bilinen/.test(x)));if(r.held&&!T.hold.includes(f.id))T.hold.push(f.id);T.seen[sid]=sig(f);
     // paketin cevabı geldi: cevapta olmayan ya da reddedilen kart yeniden sıraya girer (en çok 3 kez); incelemeye ayrılan girmez
     T.tries=T.tries||{};if(pid){const Y=lxYellow();for(const k of Object.keys(T.sent))if(T.sent[k][2]===pid){const w=D.words[k];if(w&&!skip.has(k)){const v=lxTextRev(w)+(Y.has(k)?'s':''),o=T.tries[k];T.tries[k]=[r.heldKeys.includes(k)?3:(o&&o[1]===v?o[0]:0)+1,v]}delete T.sent[k]}(T.done=T.done||[]).push('tx'+pid.replace('-','_'));delete T.pk[nm]}}
    catch(e){if(/GIRIS/.test(e.message))throw e;if(/eşitleme|yedekleme|geri yükleme|meşgul/i.test(e.message)){wait='Eşitleme sürüyor; hazır kartlar bitince kendiliğinden alınacak.';break}if(netErr(e)){wait='İnternet kesildi; hazır kartlar az sonra yeniden alınacak.';break}/* v819: geçici engelde dosya "bakıldı" sayılmaz, 20 sn arayla yeniden denenir */bad.push(f.name+': '+e.message);T.seen[sid]=sig(f)}}
@@ -183,26 +184,28 @@ function txInfo(){const T=(typeof D!=='undefined'&&D.txtOut)||{},f=n=>Number(n||
  return (T.gaps?'Metni eksik ya da hatalı: '+f(T.gaps)+' kart'+(T.yel?' ('+f(T.yel)+' sarı bayraklı)':'')+'. ':'Metni eksik kart yok. ')+(n?'Yapay zekâyı bekleyen: '+f(n)+' kart, '+f(p)+' paket. ':'')+(T.day&&T.day[0]===ymd()&&T.day[1]?'Bugün '+f(T.day[1])+' kart tamamlandı. ':'')+(T.log||'')+(T.rootLog?' '+T.rootLog:'')+(T.wait?' '+T.wait:'')+(T.err?' '+T.err:'')}
 window.lxTxt={send:sendText,take:async()=>takeText(await tok(false)),info:txInfo,guide:TGUIDE,hold:txHold,now:async b=>{if(b)b.disabled=true;try{let n=null;try{n=await takeText(await tok(true),true)}catch(e){toast('Alınamadı: '+(e.message==='GIRIS'?'Google izni gerekli.':e.message),5000)}const s=await sendText(true,true);const T=D.txtOut||{};if(n===0&&!T.wait&&!s&&!T.err)toast(T.gaps?'Yeni düzeltme yok. Eksik kartlar gönderilmiş, Claude bekleniyor.':'Yeni düzeltme yok, metni eksik kart da yok.')}finally{if(b)b.disabled=false}},copy:()=>navigator.clipboard.writeText(TGUIDE).then(()=>toast('Metin talimatı kopyalandı'),()=>toast('Kopyalanamadı. Talimat Drive’daki “Metni Düzeltilecek” klasöründe de var.')),
  box:()=>!localStorage.getItem(CID)?'':`<section class="box lx-bak-card lx-drive lx-data-drive lx-data-gem lx-data-txt" aria-label="Kelime metinleri"><div class="lx-data-drive-title"><span class="lx-crow-ico">${lxIcon('dictionary')}</span><div><b>Kelime metinleri</b><span class="lx-bak-sub" id="lxTxtInfo" role="status">${esc(txInfo())}</span><span class="lx-bak-sub">Metni eksik ve sarı bayraklı kartlar Drive’a konur, yapay zekâdan gelenler kendiliğinden alınır.</span></div></div><div class="lx-pair"><button type="button" class="lx-btn lx-btn-secondary" onclick="lxTxt.now(this)"><span>Şimdi bak</span></button><button type="button" class="lx-btn lx-btn-secondary" onclick="lxTxt.copy()"><span>Metin talimatı</span></button></div><button type="button" class="lx-btn lx-btn-secondary" id="lxTxtHold" onclick="lxTxt.hold()"${(D.txtOut&&D.txtOut.hold||[]).length?'':' hidden'}><span>İncele (${(D.txtOut&&D.txtOut.hold||[]).length})</span></button></section>`};
+const tryN={};
 async function run(inter){if(busy)return null;if(typeof D==='undefined'||!window.booted||!window.lxSlotAuto)return null;busy=true;const S=st();let T={packs:0,imgs:0,cards:0,same:0,rv:0,outside:0,bad:[],why:[]};
  try{const t=await tok(inter);paint('Drive klasörlerine bakılıyor…');const L=await listPacks(t),todo=L.packs.filter(x=>!S.seen[x.id]||S.seen[x.id].g!==sig(x));
   try{await refCheck(t,L.packs)}catch(e){}
   if(L.langs.length)S.langs=L.langs;
   try{await takeText(t,false)}catch(e){if(/GIRIS/.test(e.message))throw e}
   if(!L.folders)throw new Error('Drive’da adı “Yüklenecek” ile başlayan klasör bulunamadı.');
-  let i=0;for(const x of todo){i++;paint('Paket '+i+' / '+todo.length+': '+x.name+' indiriliyor…');
+  let i=0,later=0;for(const x of todo){i++;paint('Paket '+i+' / '+todo.length+': '+x.name+' indiriliyor…');
    if(+x.size>MAXMB*1048576){T.bad.push(x.name+' ('+Math.round(x.size/1048576)+' MB, çok büyük)');continue}
    try{const b=await api('files/'+x.id+'?alt=media',t,true),f=new File([b],x.name,{type:'application/octet-stream'});
     const r=await lxSlotAuto(f,x.hint,m=>paint('Paket '+i+' / '+todo.length+': '+m));
     await lxGemRef.add(x.id,sig(x),r.names);
     T.packs++;T.imgs+=r.imgs;T.cards+=r.cards;T.same+=r.same;T.rv+=r.rv;T.outside+=r.outside;if(r.why)T.why.push(r.why.replace(/\.?\s*Bu kutular bir sonraki Gemini paketine kendi cümlesiyle yeniden girer\.?/g,'').trim());if(r.fail&&r.fail.length)T.bad.push(x.name+': '+r.fail.slice(0,2).join('; '));
     S.seen[x.id]={g:sig(x),n:x.name,at:Date.now(),imgs:r.imgs,rv:r.rv};/* her paketten sonra kaydet: yarıda kapanırsa aynı paket baştan işlenmesin */try{save()}catch(e){}}
-   catch(e){if(/GIRIS/.test(e.message))throw e;T.bad.push(x.name+': '+e.message)}}
+   catch(e){if(/GIRIS/.test(e.message))throw e;// v836: internet/kayıt çakışması gibi geçici engelde hata yazılmaz, 2 dk sonra yeniden alınır; ancak üst üste 3 kez olmazsa bildirilir
+    const n=tryN[x.id]=(tryN[x.id]||0)+1;if(n<3){later++;setTimeout(()=>{if(!busy&&document.visibilityState==='visible')run(false)},window.__lxPackMs||120000)}else T.bad.push(x.name+': '+e.message)}}
   S.last=T.bad.length&&!inter?Date.now()-EVERY+30*60000:Date.now();
   // kısa özet (tek satır) + ayrıntı (açılır). "Yerleşmedi" = gelen resim o anlamın cümlesiyle eşleşmedi ya da kutu zaten başka resimle dolu; hata değil.
-  S.log=todo.length?(T.packs+' paket alındı: '+T.imgs+' yeni resim yerleşti'+(T.same?', '+T.same+' zaten yerindeydi':'')+(T.rv?', '+T.rv+' yerleşmedi':'')+(T.bad.length?', '+T.bad.length+' paket okunamadı':'')+'.'):'Yeni paket yok ('+L.packs.length+' paket daha önce alınmış).';
+  S.log=todo.length?(T.packs+' paket alındı: '+T.imgs+' yeni resim yerleşti'+(T.same?', '+T.same+' zaten yerindeydi':'')+(T.rv?', '+T.rv+' yerleşmedi':'')+(T.bad.length?', '+T.bad.length+' paket okunamadı':'')+(later?', '+later+' paket az sonra alınacak':'')+'.'):'Yeni paket yok ('+L.packs.length+' paket daha önce alınmış).';
   S.detail=[T.rv?'Yerleşmeyen resimler:\n'+T.why.join('\n').slice(0,1500):'',T.outside?'Sözlükte olmayan: '+T.outside:'',T.bad.length?'Okunamayan paketler (sonraki bakışta yeniden denenir):\n'+T.bad.join('\n').slice(0,800):''].filter(Boolean).join('\n\n');
   try{save()}catch(e){}if(T.imgs){try{DV++;if(inter||['lib','dict','bak','repair','settings','stats'].includes(tab)&&!document.querySelector('dialog[open],#sh2,#sh:not(:empty)')&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement&&document.activeElement.tagName||''))draw()}catch(e){}}
-  if(inter||T.imgs||T.rv||T.bad.length)try{toast('☁️ '+S.log,7000)}catch(e){}
+  if(inter||T.imgs||T.bad.length)try{toast('☁️ '+S.log,7000)}catch(e){}
   if(T.imgs)setTimeout(()=>sendOut(false,true),3000);
   return T}
  catch(e){if(/GIRIS/.test(e.message)){if(inter)try{toast('Google izni alınamadı.')}catch(_){}S.log='Google izni yenilenemedi: düğmeye bir kez bas.'}else{S.log='Olmadı: '+e.message;if(inter)try{toast(S.log)}catch(_){}}return null}
@@ -214,5 +217,8 @@ window.lxGemDriveBox=()=>!localStorage.getItem(CID)?'':`<section class="box lx-b
 // v835: "Eşitle" tek düğme: eşitleme bitince otomasyon kutuları da işlenir (telefondaki yeni kelime/bayraklar Drive'a, hazır metin/resim/kök düzeltmeleri telefona)
 window.lxAutoCycle=async()=>{if(!localStorage.getItem(CID)||!allowed())return;for(const f of[()=>sendOut(false,true),()=>sendText(false),()=>run(false),()=>sendText(false)]){try{await f()}catch(e){}}};
 function auto(){try{if(typeof D==='undefined'||!window.booted||document.visibilityState!=='visible'||!navigator.onLine)return;if(!allowed()||!localStorage.getItem(CID))return;if(!busy)setTimeout(()=>{if(!busy)sendOut(false).then(()=>sendText(false)).then(async()=>{/* v835: bekleyen paket olmasa da bakılır (kök düzeltmesi, elle konan düzeltme dosyası) */if((D.txtOut||{}).inn)await takeText(await tok(false),false)}).then(()=>sendText(false)).catch(()=>{})},20000);if(Date.now()-(st().last||0)<EVERY)return;run(false)}catch(e){}}
-document.addEventListener('visibilitychange',()=>setTimeout(auto,4000));setTimeout(auto,15000);setInterval(auto,30*60000);
+// v836: düğmeye basmak gerekmez: hazır metin ve kök düzeltmelerine uygulama açıkken 5 dakikada bir bakılır
+async function quick(){try{if(typeof D==='undefined'||!window.booted||document.visibilityState!=='visible'||!navigator.onLine||!allowed()||!localStorage.getItem(CID)||busy||txBusy||!(D.txtOut||{}).inn||!calm())return;await takeText(await tok(false),false)}catch(e){}}
+window.lxQuickTake=quick;setInterval(quick,5*60000);
+document.addEventListener('visibilitychange',()=>{setTimeout(auto,4000);setTimeout(quick,6000)});setTimeout(auto,15000);setInterval(auto,30*60000);
 })();

@@ -286,10 +286,14 @@ async function lxRootUndoGet(){const db=await dataDb();return new Promise((ok,no
 // Çağıran lxRepairGuard içinde olmalı. Döner: {done, skip:{neden:sayı}}
 async function lxRootApply(ops){const sum={done:0,skip:{}},list=Array.isArray(ops)?ops:[];if(!list.length)return sum;
  if(noSave||saving||window.lexoraRestoreStale?.())throw Error('Kayıt meşgul. Tekrar dene.');
- const kids=new Set();for(const k in D.words){const x=lxLinkOf(D.words[k]);if(x)kids.add(x)}
- const before={},seen=new Set();
- for(const op of list){const k=op&&op.k;if(seen.has(k)){sum.skip['Yinelenen']=(sum.skip['Yinelenen']||0)+1;continue}seen.add(k);const why=lxRootCheck(op,kids);if(why){sum.skip[why]=(sum.skip[why]||0)+1;continue}
-  before[k]=lxRootApplyOne(op);if(op.to)kids.add(op.to);sum.done++}
+ // v836: kelimenin kendi anlam kartları (geht#1, geht#2) onu "başka kelimelerin kökü" yapmaz; bağı değişince eski kök serbest kalır (sayım canlı)
+ const cnt=new Map(),kids={has:k=>(cnt.get(k)||0)>0},put=(x,n)=>{if(x)cnt.set(x,(cnt.get(x)||0)+n)};for(const k in D.words){const w=D.words[k];if(k.includes('#')||w&&w.sn)continue;put(lxLinkOf(w),1)}
+ const before={},seen=new Set();let wait=[];sum.wait=[];
+ for(const op of list){const k=op&&op.k;if(seen.has(k)){sum.skip['Yinelenen']=(sum.skip['Yinelenen']||0)+1;continue}seen.add(k);wait.push(op)}
+ // sıra önemsiz: önce ayrılması gereken kök ayrılınca bekleyenler yeniden denenir
+ for(let go=true;go&&wait.length;){go=false;const rest=[];for(const op of wait){const w=D.words[op.k];if(w&&lxLinkOf(w)===(op.to||'')&&op.from!==(op.to||'')){sum.skip['Zaten doğru']=(sum.skip['Zaten doğru']||0)+1;continue}
+   if(lxRootCheck(op,kids)){rest.push(op);continue}put(op.from,-1);before[op.k]=lxRootApplyOne(op);put(op.to,1);sum.done++;go=true}wait=rest}
+ for(const op of wait){const why=lxRootCheck(op,kids);sum.skip[why]=(sum.skip[why]||0)+1;if(/^(Başka kelimelerin kökü|Kök uygun değil|Kök yok)$/.test(why))sum.wait.push(op)}
  if(!sum.done)return sum;
  const u=await lxRootUndoGet().catch(()=>null),all={...((u&&u.map)||{})};for(const k in before)if(!all[k])all[k]=before[k];else all[k].to=before[k].to;// ilk hâl korunur
  lemmaIdx=null;clearTimeout(saveT);saving=true;try{await restoreKv(s=>{s.put({...D},'D');s.put({at:Date.now(),map:all},LX_ROOT_UNDO)})}finally{saving=false}

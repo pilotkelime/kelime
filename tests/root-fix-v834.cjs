@@ -32,11 +32,19 @@ put('k1','kok-20261223-1.json',{format:'lexora-root-fix-v1',ops});await p.evalua
 const A=await links();for(const l of L){assert.equal(A[l+':noted'],'of>'+l+':note',l);assert.equal(A[l+':mister'],' n2');assert.equal(A[l+':ofsev'],' n2');assert.equal(A[l+':eksik'],'lem>'+l+':kok');assert.equal(A[l+':degisen'],'of>'+l+':kok');assert.equal(A[l+':elle'],' n1');assert.equal(A[l+':kopuk'],' n2');assert.equal(A[l+':bagli'],'of>'+l+':kok');assert.equal(A[l+':zincir2'],'of>'+l+':kok')}
 assert.equal(await snap(),before,'bağ dışında hiçbir alan değişmedi (resim, cümle, not, anlam)');
 const st=await p.evaluate(()=>['en','de','ru'].map(l=>{const m=D.words[l+':mister'],e=D.words[l+':eksik'],o=D.words[l+':ofsev'];return[m.sc.ivl,m.sc.reps,isCard(m),e.sc.ivl,e.lv,isCard(e),o.lv,o.sc&&o.sc.t,isCard(o),isCard(D.words[l+':noted'])]}));for(const x of st)assert.deepEqual(x,[9,4,true,12,3,true,3,2,true,false]);
-assert.match(await p.innerText('#lxTxtInfo'),/15 kök bağı düzeltildi \(.*atlandı\)/);assert.equal(await p.evaluate(()=>findLemma('en','mister')),null,'ayrılan kelime yeniden tahminle bağlanmaz');
+assert.match(await p.innerText('#lxTxtInfo'),/15 kök bağı düzeltildi\.(?!.*atlandı)/);assert.equal(await p.evaluate(()=>findLemma('en','mister')),null,'ayrılan kelime yeniden tahminle bağlanmaz');
 // aynı dosya iki kez uygulanmaz; geri alma dosyası
 assert.equal(await p.evaluate(()=>lxTxt.take()),0);await p.evaluate(()=>{D.words['en:kopuk'].lem='en:kok';delete D.words['en:kopuk'].nolink;DV++});
 put('k2','kok-geri-al.json',{format:'lexora-root-fix-v1',undo:true});await p.evaluate(()=>lxTxt.take());const U=await links();
 for(const l of L){assert.equal(U[l+':noted'],'of>'+l+':not');assert.equal(U[l+':mister'],'lem>'+l+':mist');assert.equal(U[l+':ofsev'],'of>'+l+':kok');assert.equal(U[l+':eksik'],'')}assert.equal(U['en:kopuk'],'lem>en:kok','sonradan elle değişen bağa dokunulmaz');assert.equal(U['de:kopuk'],'of>de:yokboyle');
 assert.equal(await snap().then(x=>JSON.parse(x)['en:mister'].img),'a.jpg');
 // v835: eşitleme sonrası döngü kutudaki dosyayı kendisi alır
-put('k3','kok-3.json',{format:'lexora-root-fix-v1',ops:[{k:'ru:eksik',from:'',to:'ru:kok'}]});await p.evaluate(()=>lxAutoCycle());assert.equal((await links())['ru:eksik'],'lem>ru:kok');assert.deepEqual(er,[]);console.log('PASS root-fix-v834');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
+put('k3','kok-3.json',{format:'lexora-root-fix-v1',ops:[{k:'ru:eksik',from:'',to:'ru:kok'}]});await p.evaluate(()=>lxAutoCycle());assert.equal((await links())['ru:eksik'],'lem>ru:kok');
+// v836: kendi anlam kartları olan kelime atlanmaz; sıra önemsiz (kök henüz bağlıyken bekler, ayrılınca bağlanır); kökü sonradan gelen bağ kaybolmaz; "atlandı" yazmaz; düğmesiz alınır
+await p.evaluate(()=>{for(const l of['en','de','ru']){const W=(w,x)=>D.words[l+':'+w]={w,l,s:1,lv:1,tr:'anlam '+w,...x};W('gehen',{of:l+':gang'});W('gang',{});W('geh',{});W('geht',{of:l+':geh'});W('ging',{of:l+':geht'});W('sonra',{});
+ for(const i of[1,2])D.words[l+':geht#'+i]={w:'geht',l,s:1,lv:1,of:l+':geht',sn:i,tr:'a'+i}}DV++});
+const o4=[];for(const l of L)o4.push({k:l+':geht',from:l+':geh',to:l+':gehen'},{k:l+':ging',from:l+':geht',to:l+':gehen'},{k:l+':gehen',from:l+':gang',to:''},{k:l+':sonra',from:'',to:l+':yenikok'});
+put('k4','kok-4.json',{format:'lexora-root-fix-v1',ops:o4});await p.evaluate(()=>lxQuickTake());let Q=await links();for(const l of L){assert.equal(Q[l+':geht'],'of>'+l+':gehen');assert.equal(Q[l+':ging'],'of>'+l+':gehen');assert.equal(Q[l+':sonra'],'')}
+assert.equal(await p.evaluate(()=>['en','de','ru'].every(l=>D.words[l+':geht#1'].of===l+':geht'&&D.words[l+':geht#2'].sn===2)),true);assert.match(await p.evaluate(()=>lxTxt.info()),/9 kök bağı düzeltildi\.(?!.*atlandı)/);
+await p.evaluate(()=>{for(const l of['en','de','ru'])D.words[l+':yenikok']={w:'yenikok',l,s:1,lv:1,tr:'x'};DV++});put('k5','kok-5.json',{format:'lexora-root-fix-v1',ops:[]});await p.evaluate(()=>lxQuickTake());Q=await links();for(const l of L)assert.equal(Q[l+':sonra'],'lem>'+l+':yenikok');
+assert.deepEqual(er,[]);console.log('PASS root-fix-v834');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

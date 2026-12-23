@@ -1,7 +1,7 @@
 // v785: Gemini paketleri Drive'daki "Yüklenecek…" klasörlerinden kendiliğinden alınır (sahte Drive). Yalnız okuma; işlenen paket bir daha işlenmez;
 // yerleştirme kuralı elle yüklemeyle aynı (kendi cümlesiyle eşleşen resim kendi anlamına).
 const {chromium}=require(process.env.PLAYWRIGHT_PATH);const assert=require('assert');
-(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+(async()=>{const b=await chromium.launch(require('fs').existsSync('/usr/bin/google-chrome')?{executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']}:{});
 const p=await(await b.newContext({viewport:{width:384,height:824},serviceWorkers:'block'})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const fs0=require('fs'),SQL0='/tmp/sqljs/node_modules/sql.js/dist/sql-asm.js';if(fs0.existsSync(SQL0))await p.route('**/sql.js/**/sql-asm.js',r=>r.fulfill({body:fs0.readFileSync(SQL0),contentType:'application/javascript'}));
 await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&window.lxGemDriveNow&&window.lxSlotAuto);
