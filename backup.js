@@ -44,10 +44,10 @@ const lxZip=(()=>{
    if(label)b.querySelector('span').textContent=label;
   };
   const active=job?.state==='active';
-  // v756: the ZIP archive is secondary. Its button shows with the tools open or while a ZIP job exists.
-  btn('drive',active?'Yükleniyor…':job?'Drive’a devam et':'ZIP arşivi',finished||(!job&&document.getElementById('lx-data-zip').hidden),busy||active);
+  // v809: Yedek kendi kartında; düğmesi her zaman görünür (biten yedekten sonra yerini "Yeni yedek" alır).
+  btn('drive',active?'Yükleniyor…':job?'Yedeğe devam et':'Yedek al',finished,busy||active);
   const hint=el('drive')?.querySelector('small');
-  if(hint)hint.textContent=job&&!finished?(job.total?job.next+'/'+job.total+' ZIP doğrulandı':active?'Hazırlanıyor…':'Hazırlık durdu'):'Ayrı klasöre tam kopya';
+  if(hint)hint.textContent=job&&!finished?(job.total?job.next+'/'+job.total+' ZIP doğrulandı':active?'Hazırlanıyor…':'Hazırlık durdu'):'Kelimeler, dersler, ilerleme ve resimler';
   btn('pause',stop?'Durduruluyor…':'Duraklat',!active,stop);
   btn('share',ready?'Şimdi paylaş':'Paylaş',finished);
   btn('download',ready?'Parçayı indir':'İndir',finished);
@@ -64,7 +64,7 @@ const lxZip=(()=>{
    }
    pick.value=String(index);
   }
-  const a=el('link');a.hidden=!link;if(link)a.href=link;else a.removeAttribute('href');
+  const a=el('link');const has=link||(D.lastBackup&&localStorage.getItem('lexora-gclient'));a.hidden=!has;if(has)a.href=link||lxBackupHref();else a.removeAttribute('href');
   el('info').textContent=plan?plan.words+' kelime · '+plan.images+' resim · '+plan.total+' ZIP':'';
  }
  async function reset(){
@@ -108,7 +108,7 @@ const lxZip=(()=>{
     await navigator.share(payload);
     say('Parça '+(index+1)+'/'+plan.total+' paylaşım uygulamasına iletildi. Kaydı hedefte kontrol et.'+
      (plan.total>1?' Diğer parçaları da tek tek seçip paylaş.':''));
-   }catch(e){say(e.name==='AbortError'?'Paylaşım iptal edildi. Dosya hazır.':'Bu ZIP paylaşılamadı. Parçayı indir veya ZIP arşivini kullan.')}
+   }catch(e){say(e.name==='AbortError'?'Paylaşım iptal edildi. Dosya hazır.':'Bu ZIP paylaşılamadı. Parçayı indir veya Yedek al’ı kullan.')}
   });
  }
  function download(file){
@@ -181,11 +181,11 @@ const lxZip=(()=>{
   job=j||null;finished=j?.state==='done';link=j?.link||'';
   if(j?.state!=='active')stop=false;
   if(finished&&window.booted&&j.epoch===epoch()&&!window.lexoraRestoreStale?.()&&(!D.lastBackup||D.lastBackup<j.at)){
-   D.lastBackup=j.at;save();draw2()
+   D.lastBackup=j.at;if(j.link)try{localStorage.setItem(LZ_LINK,j.link)}catch(_){}save();draw2()
   }
   if(!j||finished||j.authError)remember(null);
   awake(j?.state==='active');
-  say(/Failed to write blobs|IOError/i.test(j?.msg||'')?'Yedek yarım kaldı. “Drive’a devam et”e dokun.':j?.msg||'');paint()
+  say(/Failed to write blobs|IOError/i.test(j?.msg||'')?'Yedek yarım kaldı. “Yedeğe devam et”e dokun.':j?.msg||'');paint()
  }
  // Keep the screen on while a backup is running in front of the user.
  let screen=null,wanted=false;
@@ -360,19 +360,26 @@ function lxDataHd(title,info){return `<div class="lx-data-hd"><b>${title}</b>${i
 function lxDataOpen(id,button){const panel=document.getElementById(id);if(!panel)return;const open=panel.hidden;panel.hidden=!open;button.setAttribute('aria-expanded',String(open));if(open){if(id==='lx-data-zip'){lxZip.paint();lxZip.preload();lxZip.refresh()}panel.scrollIntoView({block:'center'})}else if(id==='lx-data-zip')lxZip.paint()}
 function lxDataImport(src){go('add');if(typeof lxOpenAddSrc==='function')lxOpenAddSrc(src)}
 function lxDataBack(fallback='settings'){if(typeof lxRouteDepth==='number'&&lxRouteDepth>0&&history.state&&history.state.lexoraRoute)history.back();else go(fallback)}
+// v809: YEDEK ayrı kart. Eşitleme değişiklikleri sürekli işler; yedek, alındığı andaki tam kopyadır (Drive'da "Lexora Yedekleri" klasörü).
+const LZ_LINK='lexora-zip-link';
+function lxBackupHref(){return localStorage.getItem(LZ_LINK)||'https://drive.google.com/drive/search?q='+encodeURIComponent('Lexora Yedekleri type:folder')}
+function lxBackupBox(){return `<section class="box lx-bak-card lx-drive lx-data-drive lx-data-zipcard" aria-label="Yedek">
+    <div class="lx-data-drive-title"><span class="lx-crow-ico">${lxIcon('folder')}</span><div><b>Yedek</b><span id="bs" class="lx-bak-sub">${backupStatus()}</span><span class="lx-bak-sub">Alındığı andaki tam kopya. Drive’da “Lexora Yedekleri” klasöründe durur.</span></div></div>
+    ${lxZipTools()}
+  </section>`}
 // Share the same ZIP job, progress and resume controls with both delivery methods.
 function lxZipTools(){
  setTimeout(()=>{if(document.getElementById('lz-box')){lxZip.paint();lxZip.preload();lxZip.refresh()}},0);
  return `<div id="lz-box">
     <div id="lz-info"></div>
     <div id="lz-status" role="status" aria-live="polite"></div>
+    ${localStorage.getItem('lexora-gclient')?`<button type="button" id="lz-drive" class="lx-btn lx-btn-secondary" onclick="lxZip.drive()">${lxIcon('cloud')}<span>Yedek al</span><small>Kelimeler, dersler, ilerleme ve resimler</small></button>`:''}
     <button type="button" class="lx-btn lx-btn-secondary" id="lz-pause" onclick="lxZip.pause()" hidden><span>Duraklat</span></button>
-    <a id="lz-link" style="box-sizing:border-box" class="lx-btn lx-btn-secondary" target="_blank" rel="noopener noreferrer" hidden>${lxIcon('folder')}Drive klasörünü aç</a>
+    <a id="lz-link" style="box-sizing:border-box" class="lx-btn lx-btn-secondary" target="_blank" rel="noopener noreferrer" hidden>${lxIcon('folder')}Yedeği Drive’da aç</a>
     <button type="button" id="lz-reset" class="lx-btn lx-btn-secondary" onclick="lxZip.reset()" hidden><span>Yeni yedek</span></button>
     <button type="button" id="lz-options" aria-expanded="false" aria-controls="lx-data-zip" onclick="lxDataOpen('lx-data-zip',this)">
-      ${lxIcon('download')}<span>ZIP arşivi, indir veya paylaş</span>${lxIcon('down')}
+      ${lxIcon('download')}<span>Telefona indir veya paylaş</span>${lxIcon('down')}
     </button>
-    ${localStorage.getItem('lexora-gclient')?`<button type="button" id="lz-drive" class="lx-btn lx-btn-secondary" onclick="lxZip.drive()" hidden>${lxIcon('folder')}<span>ZIP arşivi</span><small>Ayrı klasöre tam kopya</small></button>`:''}
     <section id="lx-data-zip" hidden aria-label="Tam yedek al">
       <small>Kelimeler, dersler, ilerleme ve resimler bir veya daha fazla ZIP dosyasına kaydedilir.</small>
       <select id="lz-part" aria-label="ZIP parçası" onchange="lxZip.choose(Number(this.value))" hidden></select>
@@ -385,7 +392,8 @@ function lxZipTools(){
 }
 function backupScreen(){return`<div class="lx-bak lx-data lx-data2">
   <div class="phead"><button type="button" onclick="lxDataBack()" aria-label="Geri">${lxIcon('back')}</button><b>Veri Merkezi</b></div>
-  ${typeof syncBox==='function'?syncBox(lxZipTools()):lxZipTools()}
+  ${typeof syncBox==='function'?syncBox():''}
+  ${lxBackupBox()}
   <div class="lx-data-grid">
     ${lxDataTile('lx-data-in','download','İçe aktar')}
     ${lxDataTile('lx-data-out','external','Dışa aktar')}

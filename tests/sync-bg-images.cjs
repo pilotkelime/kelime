@@ -62,10 +62,10 @@ async function until(f,n=300){for(let i=0;i<n;i++){if(await f())return;await sle
   await putImgs(Array.from({length:N},(_,i)=>['img '+i+'.jpg',new Blob([new Uint8Array(300+i).fill(i)],{type:'image/jpeg'})]));
   go('bak')
  },N);
- // One button on the screen: Yedekle. The ZIP archive sits inside the tools section.
+ // v809: sync card has one button; backup has its own card.
  assert.equal(await p.locator('.lx-drive-actions button').count(),1);
- assert.match(await p.locator('#syncgo').textContent(),/Yedekle/);
- assert(await p.locator('#lz-drive').isHidden());
+ assert.match(await p.locator('#syncgo').textContent(),/Şimdi eşitle/);
+ assert(await p.locator('#lz-drive').isVisible());
  await p.tap('#syncgo');
  const pics=()=>[...store.values()].filter(f=>f.name.startsWith('i-'));
  await until(()=>pics().length>=14);

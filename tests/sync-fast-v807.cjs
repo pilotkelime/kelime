@@ -34,8 +34,13 @@ if(!process.env.PERF){
  F.set('x1',{id:'x1',name:'i-yeni.jpg',body:Buffer.alloc(33)});chg('x1');
  m=await sync('uzak');assert.equal(await p.evaluate(()=>D.words['en:w9'].tr),'öbür cihazdan');assert.equal(await p.evaluate(async()=>(await getImg('yeni.jpg')).size),33);
  // değiştirilen ve yeni resim bulunur
- await p.evaluate(()=>putImgs([['r3.jpg',new Blob([new Uint8Array(999)])],['r_yeni.jpg',new Blob([new Uint8Array(88)])]]));await sync('resim');assert.deepEqual(puts().filter(x=>/ i-/.test(x)),['PUT i-r3.jpg','PUT i-r_yeni.jpg']);
+ await p.evaluate(()=>putImgs([['r3.jpg',new Blob([new Uint8Array(999)])],['r_yeni.jpg',new Blob([new Uint8Array(88)])]]));await p.evaluate(()=>{window._ms=[];new MutationObserver(()=>_ms.push(document.getElementById('syncbar-t').textContent)).observe(document.getElementById('syncbar-t'),{childList:true,characterData:true,subtree:true})});await sync('resim');assert((await p.evaluate(()=>_ms)).some(x=>/Yeni resimler: \d\/2/.test(x)),'yalnız yeni resimler sayılır');assert.deepEqual(puts().filter(x=>/ i-/.test(x)),['PUT i-r3.jpg','PUT i-r_yeni.jpg']);
  await sync('boş');assert.deepEqual(puts(),[]);
+ // v809: Drive'da aynı resmin ve aynı kelime parçasının eski ikinci kopyası, boş resim: hiçbiri tekrar tekrar inip çıkmaz
+ for(let j=0;j<20;j++)F.set('0eski'+j,{id:'0eski'+j,name:'i-r'+(100+j)+'.jpg',body:Buffer.alloc(777+j)}),chg('0eski'+j);{const w=[...F.values()].find(f=>/^w-/.test(f.name));F.set('zeski',{...w,id:'zeski',appProperties:{h:'eski'},body:Buffer.from('{}')});chg('zeski')}
+ F.set('bos',{id:'bos',name:'i-bos.jpg',body:Buffer.alloc(0)});chg('bos');await sync('kopyalar');assert.deepEqual(puts(),[]);
+ for(let t=0;t<2;t++){m=await sync('kopyalar yine');assert.deepEqual(puts(),[]);assert(!log.some(x=>/dosya/.test(x)),'boşuna indirme '+log.join());assert.match(m[0],/↑0 ↓0/)}assert.equal(await p.evaluate(async()=>(await getImg('r105.jpg')).size),20+105%50);
+ F.delete('zeski');chg('zeski');
  // eşitleme sırasında sürekli çalışılıyor: iş kesilmez, geç değişiklik sonraki seferde gider
  await p.evaluate(()=>{for(let i=0;i<400;i++)D.words['en:w'+i].lv=2;DV++});let k=0;onPut=async n=>{if(/^w-/.test(n))await p.evaluate(k=>{for(let i=0;i<30;i++)D.words['en:w'+(k*30+i)].tr='çalışırken '+k;DV++},k++)};
  m=await sync('çalışırken');onPut=null;assert.match(m[0],/Eşitlendi/,m.join());assert.equal(m[1],null);await sync('ardından');
@@ -43,7 +48,7 @@ if(!process.env.PERF){
  // akış yeni kaydı göstermiyor: tam listeye dönülür, ders iki kez yüklenmez
  feedOn=false;await p.evaluate(()=>{D.texts.push({id:'t2',l:'en',n:'İki',t:'Second lesson.'});DV++});await sync('akış bozuk');assert(puts().includes('PUT L-t2'));await sync('akış bozuk 2');assert.deepEqual(puts(),[]);feedOn=true;
  noApi=true;await one();await sync('api yok');assert.equal(puts().length,1);await sync('api yok 2');assert.deepEqual(puts(),[]);noApi=false;
- assert.deepEqual(names(),[],'aynı addan iki kayıt yok');
+ assert.deepEqual(names().filter(x=>!/^i-r1[01]\d\.jpg/.test(x[0])),[],'aynı addan iki kayıt yok');
  // Durdur: ayar açık kalır, kendiliğinden çalışma bekler, Yedekle devam eder
  await p.evaluate(()=>{syncSetAuto(true);D.words['en:w1'].tr='dur';DV++;syncNow();setTimeout(syncStop,30)});await p.waitForTimeout(900);const st=await p.evaluate(async()=>{const r=[localStorage.getItem('lexora-gauto'),+localStorage.getItem('lexora-gstop')>Date.now()];return r});assert.deepEqual(st,['1',true]);
  log=[];await p.evaluate(()=>syncDebug.auto());assert.deepEqual(log,[]);m=await sync('devam');assert.match(m[0],/Eşitlendi/);assert.equal(await p.evaluate(()=>localStorage.getItem('lexora-gstop')),null);

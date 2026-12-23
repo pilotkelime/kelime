@@ -218,7 +218,7 @@ const lxTransfer=(()=>{
    if(r.status===404&&allow404)return null;
    if(!r.ok){
     if(r.status===429||r.status>=500)throw transient('Drive geçici olarak kullanılamıyor.')
-    if(r.status===401){plan.authError=true;await forget();throw Error('Google oturumu sona erdi. Drive’a devam et düğmesine dokun.')}
+    if(r.status===401){plan.authError=true;await forget();throw Error('Google oturumu sona erdi. Yedeğe devam et düğmesine dokun.')}
     if(r.status===404)throw Error('Yedek klasörü bulunamadı. Aynı Google hesabını seç.');
     if(r.status===403)throw Error('Drive iznini ve boş alanı kontrol et.');
     throw Error('Drive işlemi tamamlanamadı ('+r.status+'). Aynı hesapla tekrar dene.');
@@ -291,7 +291,7 @@ const lxTransfer=(()=>{
    if(r.ok)return {done:await r.json()};
    if(r.status===404||r.status===410)return {gone:true};
    if(r.status===429||r.status>=500)throw transient('Drive geçici olarak kullanılamıyor.');
-   if(r.status===401){plan.authError=true;await forget();throw Error('Google oturumu sona erdi. Drive’a devam et düğmesine dokun.')}
+   if(r.status===401){plan.authError=true;await forget();throw Error('Google oturumu sona erdi. Yedeğe devam et düğmesine dokun.')}
    if(r.status===403)throw Error('Drive iznini ve boş alanı kontrol et.');
    throw Error('Drive işlemi tamamlanamadı ('+r.status+'). Aynı hesapla tekrar dene.');
   }

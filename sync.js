@@ -86,7 +86,7 @@ async function permConnect(){
 window.syncPerm=async function(){
  const say=t=>{const e=$('#sm');if(e)e.textContent=t};
  try{say('Google izin penceresi açılıyor…');const r=await permConnect();await lxG.token(SCOPE,TOK);localStorage.removeItem(NEED);
-  go('bak');setTimeout(()=>say('Kalıcı oturum açıldı'+(r.email?' · '+r.email:'')+'. Yedekleme artık ekran kapalıyken de kesilmez.'),50)
+  go('bak');setTimeout(()=>say('Kalıcı oturum açıldı'+(r.email?' · '+r.email:'')+'. Eşitleme artık ekran kapalıyken de kesilmez.'),50)
  }catch(e){say(e.message==='GIRIS'?'Kalıcı oturum kurulamadı. Yeniden dene.':e.message)}
 };
 async function interactiveGrant(){const cid=localStorage.getItem(CID);if(!cid)throw new Error('Önce Client ID gir.');
@@ -291,8 +291,11 @@ async function runUnlocked(say,interactive,policy,recovering){
  // v755: a resumed or automatic run keeps the screen on too, so a long first upload is not cut by the phone sleeping.
  let awake=null;try{if(document.visibilityState==='visible')awake=await navigator.wakeLock?.request('screen')}catch(e){}
  try{
-  await refreshConflictPanel();say('Drive\'a bağlanılıyor…');markPending();const files=await list(recovering),F={};markPending();files.forEach(f=>F[f.name]=f);
+  await refreshConflictPanel();say('Drive\'a bağlanılıyor…');markPending();const files=await list(recovering),F={};markPending();
   base=(await kvGet('sync'))||{};base.wh=base.wh||{};base.wf=base.wf||{};base.wconf=base.wconf||{};base.sh=base.sh||{};base.rh=base.rh||{};base.im=base.im||{};
+  // v809: Drive'da aynı adla iki kayıt kalmışsa (yarım kalmış eski yükleme) hep son eşitlenen kopya kullanılır; bir onu bir öbürünü görüp boşuna indirip yüklemez.
+  const known=n=>n==='rest'?base.rv:n==='revlog'?base.rl:n.startsWith('L-')?(base.th||{})[n.slice(2)]:base.sh[n];
+  for(const f of files){const o=F[f.name];if(!o||(o.appProperties||{}).h!==known(f.name))F[f.name]=f}
   const dvAtStart=DV;
   // 1b) dersler: her ders ayrı küçük dosya (L-<id>); büyük tek dosya telefonda indirilemiyordu
   {say('Dersler karşılaştırılıyor…');await sleep(20);base.th=base.th||{};
@@ -449,14 +452,18 @@ async function runUnlocked(say,interactive,policy,recovering){
    }}
   // 4) resimler
   say('Resimler karşılaştırılıyor…');const imChk0=base.imChk;
-  const RI={};for(const f of files)if(f.name.startsWith('i-')){try{RI[decodeURIComponent(f.name.slice(2))]=f}catch(e){}}
+  const RI={},dup={};for(const f of files)if(f.name.startsWith('i-')){try{const k=decodeURIComponent(f.name.slice(2));f.size=+(f.size||0);if(RI[k])(dup[k]=dup[k]||[RI[k]]).push(f);RI[k]=f}catch(e){}}
   // v807: her resmi tek tek açmak yerine yalnız yeni eklenen ya da değiştirilen resimlere bakılır (putImgs işaretler). Haftada bir ve geri yükleme sonrası tam tarama.
   const mark=typeof lxImgMarks==='function'?lxImgMarks():null,LI=await localSizes(base,RI,mark,recovering);
+  // v809: aynı resmin Drive'da iki kopyası varsa telefondakiyle aynı olanı geçerlidir (her seferinde yeniden inip çıkmasın)
+  for(const k in dup){const a=dup[k];RI[k]=a.find(f=>f.size===LI[k])||a.find(f=>f.size===base.im[k])||a.reduce((x,y)=>y.id<x.id?y:x)}
   const up=[],down=[];
   for(const k in LI){const r=RI[k];if(!r)up.push(k);else{const rs=+r.size,b=base.im[k];if(rs!==LI[k]){if(b!==undefined&&LI[k]!==b&&rs===b)up.push(k);else if(b!==undefined&&rs!==b&&LI[k]===b)down.push(k);else if(b===undefined)down.push(k);else up.push(k)/* v805: iki tarafta da değişmiş: bu cihazdaki resim geçerli, sessizce atlanmaz */}else if(b!==rs){base.im[k]=rs;dirty=true}}}
   for(const k in RI)if(!(k in LI))down.push(k);
   let nu=0,nd=0;const matched=Object.keys(LI).filter(k=>RI[k]&&+RI[k].size===LI[k]).length,total=matched+up.length+down.length;
-  const imgProgress=()=>say('Resimler: '+(matched+nu+nd)+'/'+total+' · '+(total-matched-nu-nd)+' kaldı');
+  // v809: az resim varsa yalnız onlar sayılır ("36.010/36.020" yerine "0/10"); ilk büyük yüklemede toplam ilerleme kalır
+  const job=up.length+down.length,few=job*5<total,seenN=n=>few?n+'/'+job:(matched+n)+'/'+total,imgText=n=>(few?'Yeni resimler: ':'Resimler: ')+seenN(n)+' · '+(job-n)+' kaldı';
+  const imgProgress=()=>{if(job)say(imgText(nu+nd))};
   imgProgress();
   // v756: many missing pictures go up through the service worker (drive-up.js),
   // so the upload continues with the screen off. This page only watches,
@@ -466,15 +473,15 @@ async function runUnlocked(say,interactive,policy,recovering){
    const grantNow=()=>{const t=JSON.parse(localStorage.getItem(TOK)||'null');if(!t||!t.tok)throw new Error('GIRIS');return t};
    const renew=async()=>{if(!cached()){if(perm())await token();else try{await silentToken()}catch(e){await token()}}return grantNow()};
    let t=await renew();
-   const job=await lxUp.start(up.map(k=>[k,RI[k]?RI[k].id:'']),t.tok,t.exp,permJob());
+   const wjob=await lxUp.start(up.map(k=>[k,RI[k]?RI[k].id:'']),t.tok,t.exp,permJob());
    const kick=()=>{const w=navigator.serviceWorker.controller;if(w)w.postMessage({type:lxUp.name})};
    kick();let seen=-1,moved=Date.now();
    for(;;){
     if(stopReq){await lxUp.stop();throw new Error('DURDURULDU')}
     await sleep(1500);
     const m=await lxUp.read();
-    if(!m||m.id!==job.id)throw new Error('Ağ hatası. Yükleme sırası değişti.');
-    if(m.done!==nu){nu=m.done;say('Resimler: '+(matched+nu+nd)+'/'+total+' · '+(total-matched-nu-nd)+' kaldı · ekran kapalıyken de sürer')}
+    if(!m||m.id!==wjob.id)throw new Error('Ağ hatası. Yükleme sırası değişti.');
+    if(m.done!==nu){nu=m.done;say(imgText(nu+nd)+' · ekran kapalıyken de sürer')}
     if(m.state==='done')break;
     if(m.state==='error')throw new Error('Drive yüklemesi durdu: '+m.msg);
     if(m.state==='stopped')throw new Error('DURDURULDU');
@@ -565,7 +572,7 @@ window.syncConflictDownload=async function(){
 };
 window.syncPending=pending;
 window.syncStatusLine=function(){
- if(restorePaused())return'<span class="bad">Geri yükleme sonrası Drive eşitlemesi duraklatıldı. Devam etmek için Yedekle’ye dokun.</span>';
+ if(restorePaused())return'<span class="bad">Geri yükleme sonrası Drive eşitlemesi duraklatıldı. Devam etmek için Şimdi eşitle’ye dokun.</span>';
  if(!busy&&autoEnabled()&&window.syncPending?.())return '<span>Yarım kalan eşitleme var. '+(navigator.onLine===false?'Bağlantı bekleniyor.':'Drive kayıtları kontrol edilerek devam edilecek.')+'</span>';
  const last=localStorage.getItem(LAST),raw=localStorage.getItem(ERR);
  const err=busy?'':/Ağ hatası|Failed to fetch/i.test(raw||'')?'Eşitleme sırasında bağlantı kesildi.':raw;
@@ -573,17 +580,17 @@ window.syncStatusLine=function(){
  return '<span id="sst2">'+(last?'Son eşitleme: '+fmt(last):'Henüz eşitlenmedi')+'</span>'+(err?'<span class="bad">Son hata: '+esc(err)+'</span>':'')
 };
 function syncAction(){
- return lxIcon(busy?'pause':'repeat')+'<span>'+(busy?'Durdur':'Yedekle')+'</span><small>'+(busy?'Yedekleniyor…':'Drive’daki yedeği güncelle')+'</small>'
+ return lxIcon(busy?'pause':'repeat')+'<span>'+(busy?'Durdur':'Şimdi eşitle')+'</span><small>'+(busy?'Eşitleniyor…':'Yeni değişiklikleri Drive’a işle')+'</small>'
 }
 // v791: kalıcı oturum satırı. Sunucu hazırsa ve oturum yoksa tek düğme; varsa kısa durum.
 function permRow(){
  if(typeof lxG==='undefined')return '';
  setTimeout(()=>{const was=lxG.ready();lxG.probe().then(now=>{if(now!==was&&typeof tab!=='undefined'&&tab==='bak'&&!busy)go('bak')})},0);
  if(perm()){const i=lxG.info();return '<small class="lx-perm-on" id="lx-perm">Kalıcı oturum açık'+(i&&i.email?' · '+esc(i.email):'')+' · ekran kapalıyken de yenilenir</small>'}
- if(permOffer())return '<button type="button" class="lx-btn lx-btn-secondary" id="lx-perm" onclick="syncPerm()">Kalıcı oturumu aç</button><small class="lx-perm-on">Bir kez Google izni ver; yedekleme 1 saat sonra kesilmez, ekran kapalıyken de sürer.</small>';
+ if(permOffer())return '<button type="button" class="lx-btn lx-btn-secondary" id="lx-perm" onclick="syncPerm()">Kalıcı oturumu aç</button><small class="lx-perm-on">Bir kez Google izni ver; eşitleme 1 saat sonra kesilmez, ekran kapalıyken de sürer.</small>';
  return ''
 }
-window.syncBox=function(zipTools=''){
+window.syncBox=function(){
  setTimeout(refreshConflictPanel,0);
  const cid=localStorage.getItem(CID);
  const guide=`<details><summary>Kurulum adımları</summary><ol style="padding-left:18px;font-size:14px;line-height:1.5"><li><b>console.cloud.google.com</b> → yeni proje oluştur.</li><li><b>API'ler ve hizmetler → Kitaplık</b> → "Google Drive API" → Etkinleştir.</li><li><b>OAuth onay ekranı</b> (Google Auth Platform) → Harici → uygulama adı: Lexora, e-posta: kendi adresin. Sonunda <b>"Yayınla / In production"</b> yap (yoksa 7 günde bağlantı düşer).</li><li><b>Veri erişimi (Scopes)</b> → <code>.../auth/drive.appdata</code> (eşitleme) ve <code>.../auth/drive.file</code> (ZIP yedeği) ekle.</li><li><b>İstemciler → İstemci oluştur</b> → Tür: <b>Web uygulaması</b> → "Yetkili JavaScript kaynakları"na <code>https://pilotkelime.github.io</code> ekle → Oluştur.</li><li>Çıkan <b>İstemci kimliğini</b> (…apps.googleusercontent.com) aşağıya yapıştır ve ayrıca bir yere not et (yeni telefonda gerekecek).</li></ol><div class="lx-pair"><button type="button" class="lx-btn lx-btn-secondary" onclick="syncCopy('https://pilotkelime.github.io')">Adresi kopyala</button><button type="button" class="lx-btn lx-btn-secondary" onclick="syncCopy('https://www.googleapis.com/auth/drive.appdata')">Eşitleme iznini kopyala</button><button type="button" class="lx-btn lx-btn-secondary" onclick="syncCopy('https://www.googleapis.com/auth/drive.file')">Yedek iznini kopyala</button></div></details>`;
@@ -596,10 +603,10 @@ window.syncBox=function(zipTools=''){
     :`<input id="gcid" placeholder="…apps.googleusercontent.com" aria-label="İstemci kimliği">
       <button type="button" class="lx-btn lx-btn-primary" onclick="syncSetId()">Bağlan</button>${guide}`}
   </div>`;
- return `<section class="box lx-bak-card lx-drive lx-data-drive" aria-label="Google Drive">
+ return `<section class="box lx-bak-card lx-drive lx-data-drive" aria-label="Eşitleme">
     <div class="lx-data-drive-title">
       <span class="lx-crow-ico">${lxIcon('cloud')}</span>
-      <div><b>Google Drive</b><div class="lx-sync">${syncStatusLine()}</div><span id="bs" class="lx-bak-sub">${backupStatus()}</span></div>
+      <div><b>Eşitleme</b><div class="lx-sync">${syncStatusLine()}</div></div>
       ${cid?`<button type="button" class="lx-drive-settings" aria-label="Bağlantı ayarları" aria-expanded="false" aria-controls="lx-drive-config" onclick="lxDataOpen('lx-drive-config',this)">${lxIcon('gear')}</button>`:''}
     </div>
     ${!cid?`<button type="button" class="lx-btn lx-btn-primary" aria-expanded="false" aria-controls="lx-drive-config" onclick="lxDataOpen('lx-drive-config',this)">Drive bağlantısını kur</button>`:''}
@@ -610,9 +617,8 @@ window.syncBox=function(zipTools=''){
     ${cid?permRow():''}
     <div id="sm" role="status">${busy?'Sürüyor: '+esc(curMsg):''}</div>
     <div id="sync-conflicts"></div>
-    ${cid?`<label class="lx-data-auto"><span class="lx-crow-tx"><b>Otomatik yedekleme</b><small>Her değişiklik Drive’daki tek yedeğe işlenir. Kesilirse uygulamaya döndüğünde geçerli Google oturumuyla devam eder.</small></span>
+    ${cid?`<label class="lx-data-auto"><span class="lx-crow-tx"><b>Otomatik eşitleme</b><small>Her değişiklik kendiliğinden Drive’a işlenir. Kesilirse uygulamaya döndüğünde devam eder.</small></span>
       <input id="lx-sync-auto" type="checkbox" role="switch" ${autoEnabled()?'checked':''} onchange="syncSetAuto(this.checked)"></label>`:''}
-    ${zipTools}
   </section>`
 };
 window.syncGo=function(){if(busy)window.syncStop();else window.syncNow()};
@@ -641,7 +647,7 @@ window.syncNow=async function(policy){if(busy){setMsg('Eşitleme arkada sürüyo
  resumeWanted=true;localStorage.removeItem(STOPPED);
  let wl=null;try{wl=await navigator.wakeLock.request('screen')}catch(e){}const m=$('#sm');const say=t=>{setMsg(t);const e=$('#sm');if(e)e.textContent=t};say('Başlıyor…');if(m)m.scrollIntoView({block:'center'});
  try{const r=await run(say,true,policy);if(!r){say('Eşitleme zaten sürüyordu.');return}resumeWanted=false;const fin='✅ Eşitlendi: '+r.words+' kelime'+(r.batch?' · '+r.batch+' çakışma çözüldü':'')+' · ↑'+r.up+' ↓'+r.down+' resim · '+r.sec+' sn'+(r.applied?' · '+r.applied+' değişiklik alındı':'');say(fin);{const q=document.querySelector('.lx-sync');if(q)q.innerHTML=syncStatusLine()}setMsg(fin,6000);const s=$('#sst');if(s)s.textContent='Son eşitleme: '+fmt(Date.now())}
- catch(e){if(e.message==='DURDURULDU'){resumeWanted=false;say('⏸ Durduruldu. Yedekle’ye basınca kaldığı yerden devam eder.');setMsg('⏸ Eşitleme durduruldu',6000)}else{resumeWanted=transient(e.message);localStorage.setItem(ERR,e.message);say('Eşitleme kesildi: '+e.message+(e.message.startsWith('Kelime çakışması:')?'':' — yeniden eşitlemeyi deneyebilirsin.'));setMsg('Eşitleme kesildi: '+e.message,8000)}}finally{try{wl&&wl.release()}catch(e){}}};
+ catch(e){if(e.message==='DURDURULDU'){resumeWanted=false;say('⏸ Durduruldu. Şimdi eşitle’ye basınca kaldığı yerden devam eder.');setMsg('⏸ Eşitleme durduruldu',6000)}else{resumeWanted=transient(e.message);localStorage.setItem(ERR,e.message);say('Eşitleme kesildi: '+e.message+(e.message.startsWith('Kelime çakışması:')?'':' — yeniden eşitlemeyi deneyebilirsin.'));setMsg('Eşitleme kesildi: '+e.message,8000)}}finally{try{wl&&wl.release()}catch(e){}}};
 window.syncNag=function(){if((localStorage.getItem(ERR)||'').startsWith('Kelime çakışması:'))return'<div class="box nag" onclick="go(\'bak\')">⚠️ Kelime çakışması var. Çözmek için Veri Merkezi’ne dokun.</div>';if(restorePaused()&&localStorage.getItem(CID))return'<div class="box nag" onclick="go(\'bak\')">☁️ Geri yükleme sonrası Drive eşitlemesi duraklatıldı. Veri Merkezi’ne dokun.</div>';if(!autoEnabled()||!localStorage.getItem(CID)||localStorage.getItem(ON)!=='1')return'';const last=+localStorage.getItem(LAST)||0,age=last?Math.floor((Date.now()-last)/864e5):null;if(last&&Date.now()-last<36*3600*1000)return'';if(cached()&&last&&Date.now()-last<3*864e5)return'';return`<div class="box nag" onclick="syncNow2()">☁️ ${age===null?'Henüz eşitlenmedi.':age<1?'Son eşitlemenin üzerinden bir gün geçti.':age+' gündür eşitlenmedi.'} Şimdi eşitlemek için dokun.</div>`};
 window.syncNow2=async function(){try{toast('☁️ Eşitleniyor…');const r=await run(()=>{},true);toast(r?'☁️ Eşitlendi'+(r.applied||r.down?' (yeni veri alındı)':''):'☁️ Eşitleme zaten sürüyor')}catch(e){localStorage.setItem(ERR,e.message);toast('Eşitleme başarısız: '+e.message)}};
 // otomatik: açılışta ve ara sıra (jeton geçerliyse sessizce)

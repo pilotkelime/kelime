@@ -4965,3 +4965,13 @@ body.dsel-mode #dlist .drow::before{width:30px!important;height:30px!important}
 #sh2 .lx-trash .tr-all{width:100%;min-height:48px;margin:6px 0 0;border:1px solid var(--line);border-radius:14px;background:none;color:#d13c3c;font-weight:700}.tr-e{text-align:center;color:var(--muted);padding:26px 0}
 @media(max-width:385px){.tr-row button:not(.d) span{display:none}}
 #sh2 .lx-trash .rp-close{width:44px!important;min-width:44px;height:44px;min-height:44px;padding:0!important;margin:0;display:grid;place-items:center;line-height:0;flex:none}#sh2 .lx-trash .rp-close svg{margin:0;width:22px;height:22px}
+/* v809: Yedek kartı eşitleme kartıyla aynı düzende */
+#v .lx-data2 .lx-data-zipcard{padding-bottom:12px}
+#v .lx-data2 .lx-data-zipcard #lz-box{border-top:0;padding-top:0}
+#v .lx-data2 .lx-data-zipcard .lx-bak-sub{display:block;font-size:.81rem;line-height:1.35;color:var(--muted);margin:1px 0 0}
+#v .lx-data2 .lx-data-zipcard #lz-drive{color:var(--ac);background:color-mix(in srgb,var(--ac) 9%,var(--card));border-color:color-mix(in srgb,var(--ac) 25%,var(--line))}
+#v .lx-data2 .lx-data-zipcard #lz-drive small{color:var(--muted);font-weight:500}
+#v .lx-data2 .lx-data-zipcard #lz-drive{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:92px}
+#v .lx-data2 .lx-data-zipcard #lz-drive svg{width:24px;height:24px;margin:0 0 3px}
+#v .lx-data2 .lx-data-zipcard #lz-drive[hidden]{display:none}
+#v .lx-data2 .lx-data-zipcard #lz-link{text-decoration:none;color:var(--fg)}
