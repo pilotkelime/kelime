@@ -1,0 +1,735 @@
+# Lexora öbek önerileri (İngilizce). Satır: öbek (kök biçim). * = çekimlenen fiil. a|b = seçenek. "kök<TAB>kalıp" da olur.
+*worry about
+*care about
+*think about
+*talk about
+*complain about
+*dream about
+*bring about
+*come about
+*set about
+*go about
+*look after
+*take after
+*go after
+*name after
+*look for
+*ask for
+*wait for
+*pay for
+*apply for
+*search for
+*care for
+*call for
+*stand for
+*account for
+*make up for
+*go for
+*fall for
+*long for
+*opt for
+*apologize for
+*blame for
+*look forward to
+*belong to
+*refer to
+*listen to
+*lead to
+*object to
+*respond to
+*contribute to
+*adapt to
+*stick to
+*amount to
+*resort to
+*tend to
+used to
+*get used to
+*look up to
+*turn to
+*attend to
+*commit to
+*relate to
+*depend on
+*rely on
+*count on
+*focus on
+*concentrate on
+*insist on
+*carry on
+*go on
+*hold on
+*keep on
+*move on
+*put on
+*try on
+*turn on
+*switch on
+*get on
+*get on with
+*take on
+*catch on
+*come on
+*work on
+*agree on
+*comment on
+*decide on
+*look down on
+*pick on
+*live on
+*look at
+*laugh at
+*aim at
+*arrive at
+*stare at
+*glance at
+*point at
+*agree with
+*deal with
+*cope with
+*come up with
+*put up with
+*keep up with
+*catch up with
+*get along with
+*get away with
+*do away with
+*break up with
+*go along with
+*come down with
+*run out of
+*get rid of
+*take care of
+*take advantage of
+*make use of
+*make fun of
+*make sense of
+*get out of
+*consist of
+*approve of
+*dispose of
+*think of
+*dream of
+*hear of
+*remind of
+*accuse of
+*take part in
+*believe in
+*succeed in
+*result in
+*participate in
+*give in
+*fill in
+*hand in
+*check in
+*break in
+*join in
+*set in
+*take in
+*turn in
+*engage in
+*invest in
+*specialize in
+*suffer from
+*recover from
+*benefit from
+*differ from
+*refrain from
+*prevent from
+*result from
+*stem from
+*derive from
+*graduate from
+*hear from
+*escape from
+*find out
+*figure out
+*work out
+*carry out
+*turn out
+*point out
+*run out
+*sort out
+*set out
+*stand out
+*break out
+*come out
+*give out
+*go out
+*hang out
+*look out
+*make out
+*pass out
+*pick out
+*put out
+*rule out
+*take out
+*try out
+*wear out
+*check out
+*drop out
+*fill out
+*leave out
+*sell out
+*watch out
+*wipe out
+*give up
+*pick up
+*set up
+*make up
+*take up
+*bring up
+*come up
+*end up
+*grow up
+*look up
+*show up
+*turn up
+*wake up
+*break up
+*catch up
+*cheer up
+*clean up
+*come up against
+*dress up
+*hang up
+*hold up
+*keep up
+*mess up
+*mix up
+*put up
+*sign up
+*speak up
+*stand up
+*stand up for
+*sum up
+*back up
+*blow up
+*build up
+*call up
+*line up
+*live up to
+*open up
+*use up
+*warm up
+*break down
+*calm down
+*cut down
+*cut down on
+*let down
+*put down
+*settle down
+*shut down
+*slow down
+*turn down
+*write down
+*come down
+*go down
+*sit down
+*lie down
+*narrow down
+*pass down
+*take down
+*get over
+*take over
+*hand over
+*go over
+*think over
+*look over
+*pull over
+*turn over
+*come over
+*run over
+*put off
+*take off
+*call off
+*pay off
+*show off
+*set off
+*cut off
+*drop off
+*get off
+*go off
+*kick off
+*lay off
+*turn off
+*switch off
+*wear off
+*see off
+*give off
+*come across
+*get across
+*run across
+*run into
+*look into
+*turn into
+*break into
+*bump into
+*go into
+*get into
+*talk into
+*come back
+*give back
+*go back
+*pay back
+*hold back
+*look back
+*get back
+*call back
+*take back
+*cut back
+*go through
+*get through
+*look through
+*come through
+*fall through
+*see through
+*go ahead
+*get ahead
+*get along
+*come along
+*go along
+*get away
+*give away
+*go away
+*put away
+*run away
+*take away
+*throw away
+*pass away
+*stay away
+*keep away
+*get by
+*stand by
+*drop by
+*go by
+*come by
+*look around
+*turn around
+*come around
+*show around
+*get around
+*hang around
+*fall apart
+*take apart
+*tell apart
+*fall behind
+*leave behind
+*bring together
+*get together
+*put together
+*come together
+*go without
+*do without
+*look like
+*feel like
+*sound like
+*seem like
+*make sure
+*make sense
+*make a decision
+*make a difference
+*make an effort
+*make a mistake
+*make progress
+*make up one's mind	*make up my|your|his|her|our|their mind
+*change one's mind	*change my|your|his|her|our|their mind
+*take place
+*take a break
+*take a look
+*take turns
+*take into account
+*take for granted
+*take action
+*take time
+*take notice
+*pay attention
+*pay attention to
+*keep in mind
+*bear in mind
+*keep in touch
+*get in touch
+*lose touch
+*keep an eye on
+*keep track of
+*lose track of
+*catch sight of
+*lose sight of
+*come to terms with
+*come into effect
+*give rise to
+*give way to
+*have to do with
+*have in common
+*have a look
+*have a go
+*play a role
+*play a part
+*come true
+*go wrong
+*fall asleep
+*fall in love
+*get married
+*get lost
+*get ready
+*get in the way
+*do one's best	*do my|your|his|her|our|their best
+*let go
+*let go of
+*let alone
+*get to know
+*come to mind
+*run the risk
+*meet the needs
+*raise awareness
+*set an example
+*draw attention to
+*draw a conclusion
+*reach a conclusion
+*jump to conclusions
+*break the law
+*tell the truth
+*cross one's mind	*cross my|your|his|her|our|their mind
+would rather
+had better
+ought to
+be supposed to	am|is|are|was|were|been|being supposed to
+be about to	am|is|are|was|were about to
+be able to	am|is|are|was|were|been|being able to
+be likely to	am|is|are|was|were likely to
+be willing to	am|is|are|was|were|being willing to
+be bound to	am|is|are|was|were bound to
+be due to	am|is|are|was|were due to
+be used to	am|is|are|was|were|been|being used to
+be up to	am|is|are|was|were up to
+afraid of
+aware of
+capable of
+fond of
+proud of
+tired of
+sick of
+full of
+short of
+ashamed of
+guilty of
+typical of
+jealous of
+scared of
+terrified of
+suspicious of
+conscious of
+independent of
+regardless of
+interested in
+involved in
+engaged in
+rich in
+lacking in
+good at
+bad at
+surprised at
+amazed at
+keen on
+dependent on
+based on
+intent on
+similar to
+related to
+due to
+according to
+owing to
+thanks to
+prior to
+subject to
+opposed to
+committed to
+accustomed to
+addicted to
+entitled to
+exposed to
+married to
+close to
+next to
+responsible for
+famous for
+known for
+suitable for
+eligible for
+grateful for
+ready for
+sorry for
+familiar with
+satisfied with
+pleased with
+fed up with
+bored with
+angry with
+compatible with
+consistent with
+associated with
+concerned about
+excited about
+anxious about
+curious about
+serious about
+upset about
+different from
+absent from
+free from
+far from
+apart from
+aside from
+as well as
+as well
+as long as
+as soon as
+as far as
+as if
+as though
+as a result
+as a result of
+as a matter of fact
+as a whole
+as usual
+as for
+as to
+as such
+such as
+so far
+so that
+so as to
+so called
+even though
+even if
+even so
+in order to
+in order that
+in spite of
+in case
+in case of
+in fact
+in addition
+in addition to
+in advance
+in charge of
+in common
+in contrast
+in detail
+in favour of
+in favor of
+in front of
+in general
+in other words
+in particular
+in terms of
+in turn
+in vain
+in the end
+in the long run
+in the meantime
+in the first place
+in the middle of
+in the wake of
+in the face of
+in the event of
+in the course of
+in response to
+in relation to
+in accordance with
+in line with
+in touch with
+in need of
+in search of
+in view of
+in light of
+in a hurry
+in a way
+in a row
+in no time
+in time
+in public
+in private
+in practice
+in theory
+in person
+in short
+in brief
+in return
+in danger
+in doubt
+in progress
+in store
+on behalf of
+on account of
+on top of
+on the other hand
+on the one hand
+on the contrary
+on the whole
+on the verge of
+on the basis of
+on the spot
+on the way
+on time
+on purpose
+on average
+on board
+on duty
+on foot
+on hold
+on sale
+on fire
+on one's own	on my|your|his|her|our|their|its own
+at least
+at most
+at first
+at last
+at once
+at all
+at all costs
+at any rate
+at ease
+at hand
+at random
+at risk
+at stake
+at the expense of
+at the moment
+at the same time
+at the latest
+at times
+at present
+at length
+at a loss
+by the way
+by all means
+by no means
+by means of
+by accident
+by chance
+by far
+by heart
+by mistake
+by now
+by and large
+by virtue of
+for instance
+for good
+for sure
+for the sake of
+for the time being
+for the most part
+for a while
+for free
+for real
+out of date
+out of order
+out of control
+out of reach
+out of sight
+out of stock
+out of work
+out of the question
+out of the blue
+up to date
+up to
+up to now
+under control
+under pressure
+under way
+under no circumstances
+with regard to
+with respect to
+with reference to
+with the exception of
+without doubt
+from now on
+from time to time
+from scratch
+to some extent
+to a certain extent
+to date
+to the point
+no longer
+no matter
+no matter what
+no matter how
+no wonder
+no doubt
+not only
+not at all
+not to mention
+not yet
+no sooner
+rather than
+other than
+more or less
+sooner or later
+once in a while
+every now and then
+now and then
+now that
+all of a sudden
+all at once
+all the same
+all along
+all over
+after all
+above all
+first of all
+most of all
+at the end of the day
+a great deal of
+a number of
+a couple of
+a variety of
+a range of
+plenty of
+a bit of
+kind of
+sort of
+instead of
+because of
+ahead of
+in place of
+on the part of
+along with
+together with
+let alone
+due to the fact that
+despite the fact that
+given that
+provided that
+in that case
+that is to say
+what is more
+needless to say
+to make matters worse
+to be honest
+to begin with
+to tell the truth
+generally speaking
+strictly speaking
+sooner rather than later
+little by little
+step by step
+side by side
+one by one
+day by day
+back and forth
+up and down
+here and there
+over and over
+again and again
+pros and cons
+ups and downs
+trial and error
+give and take
+by and by
+word of mouth
+rule of thumb
+point of view
+state of the art
+matter of fact
+piece of cake

@@ -34,3 +34,7 @@ Ek yüzeyler: kelime kartı (`card()` lingq.js), sözlük (lemma.js).
 - Seviye değişince yeniden boyama: `lxSurfRefresh()` (sesli: vlRefresh, metin: lxRecolor('#txt') / sentMode).
 - Sesli dersin sayfa modu CSS sütunlarıyla sayfalanır; sayfa hesabı `vlPgOf(el)` ile yapılır, sabit cümle sayısı varsayılmaz.
 
+
+## v860 eklemeleri
+- Öbek önerisi (soluk mavi) `lxPhSug(box,l)` ile çizilir; yalnız `markPhrases` çağırır. Sınıf `phs`/`phs-x`, veri `data-phs`; kayıtlı öbek (`ph`, `data-ph`) ile karıştırma. Liste: `phr-<dil>.txt`.
+- `.w.hasgl` üstünde çerçeve çizen her yeni durum `::before` ile kelime satırını sarmalı (outline anlamı da içine alır).

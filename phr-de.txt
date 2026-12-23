@@ -1,0 +1,305 @@
+# Lexora öbek önerileri (Almanca). Satır: öbek. * = düzenli (zayıf) fiil, çekimlenir. a|b = seçenek. "kök<TAB>kalıp" da olur.
+zum Beispiel
+vor allem
+auf jeden Fall
+auf keinen Fall
+in der Regel
+zum Glück
+nach wie vor
+immer noch
+immer wieder
+immer mehr
+noch nicht
+noch einmal
+noch immer
+nicht mehr
+nicht nur
+sondern auch
+gar nicht
+gar kein|keine|keinen|keinem|keiner
+überhaupt nicht
+auf einmal
+auf Wiedersehen
+bis jetzt
+bis dahin
+bis bald
+von Anfang an
+von nun an
+von Zeit zu Zeit
+ab und zu
+hin und wieder
+hin und her
+nach und nach
+mehr oder weniger
+früher oder später
+so genannt|genannte|genannten|genannter|genanntes
+so dass
+so wie
+so viel wie
+sowohl als auch
+je nachdem
+je desto
+als ob
+als wäre
+auch wenn
+selbst wenn
+es sei denn
+ohne dass
+ohne zu
+um zu
+anstatt zu
+statt zu
+das heißt
+unter anderem
+unter Umständen
+unter der Woche
+meiner Meinung nach
+aus diesem Grund
+aus Versehen
+mit Absicht
+in Bezug auf
+im Bezug auf
+im Vergleich zu|zum|zur
+im Gegensatz zu|zum|zur
+im Gegenteil
+im Allgemeinen
+im Grunde
+im Grunde genommen
+im Laufe
+im Rahmen
+im Fall
+im Falle
+im Moment
+im Augenblick
+im Voraus
+im Wesentlichen
+im Großen und Ganzen
+im Durchschnitt
+im Einzelnen
+im Zusammenhang mit
+im Hinblick auf
+im Anschluss an
+in Zukunft
+in letzter Zeit
+in Ordnung
+in Ruhe
+in der Lage
+in der Tat
+in der Nähe
+in der Nähe von
+in erster Linie
+in diesem Fall
+in Frage kommen
+in Anspruch nehmen
+in Kauf nehmen
+in Betracht ziehen
+in Kraft treten
+auf Grund
+aufgrund von
+auf der anderen Seite
+auf der einen Seite
+auf diese Weise
+auf die Dauer
+auf Dauer
+auf dem Weg
+auf dem Laufenden
+auf den ersten Blick
+zur Zeit
+zur Verfügung
+zur Verfügung stehen
+zur Verfügung stellen
+zur Folge haben
+zu Hause
+nach Hause
+zu Fuß
+zu Ende
+zu zweit
+zu Recht
+zu tun haben mit
+zum Teil
+zum ersten Mal
+zum Schluss
+zum Thema
+von Bedeutung
+vor kurzem
+vor Kurzem
+seit kurzem
+seit langem
+vor Ort
+ohne Zweifel
+ohne Weiteres
+mit Hilfe von
+mithilfe von
+mit anderen Worten
+ganz und gar
+kurz und gut
+nichts als
+alles in allem
+alles Gute
+es gibt
+es gab
+es geht um
+es ging um
+es handelt sich um
+es kommt darauf an
+es kommt auf
+es tut mir leid
+es lohnt sich
+es heißt
+was für ein|eine|einen|einem|einer
+irgend etwas
+ein bisschen
+ein wenig
+ein paar
+eine Menge
+eine Reihe von
+eine Art
+eine Rolle spielen
+Angst haben vor	Angst vor
+Lust haben auf	Lust auf
+Recht haben	recht haben
+Bescheid wissen
+Bescheid sagen
+Bescheid geben
+Platz nehmen
+Abschied nehmen
+Rücksicht nehmen auf	Rücksicht auf
+Einfluss haben auf	Einfluss auf
+Anspruch auf
+Interesse an
+Freude an
+Mangel an
+Bedarf an
+Antwort auf
+Hoffnung auf
+Grund für
+Voraussetzung für
+Verständnis für
+Beitrag zu|zum|zur
+Zugang zu|zum|zur
+Verhältnis zu|zum|zur
+Beziehung zu|zum|zur
+Unterschied zwischen
+abhängig von
+überzeugt von
+begeistert von
+enttäuscht von
+die Rede von
+stolz auf
+neugierig auf
+gespannt auf
+angewiesen auf
+böse auf
+zufrieden mit
+einverstanden mit
+beschäftigt mit
+fertig mit
+verheiratet mit
+interessiert an
+schuld an
+beteiligt an
+reich an
+arm an
+bekannt für
+verantwortlich für
+dankbar für
+zuständig für
+geeignet für
+typisch für
+froh über
+traurig über
+erstaunt über
+überrascht über
+verärgert über
+besorgt um
+bereit zu|zum|zur
+fähig zu|zum|zur
+freundlich zu|zum|zur
+warten auf	*warten auf
+achten auf	*achten auf
+antworten auf	*antworten auf
+hoffen auf	*hoffen auf
+reagieren auf	*reagieren auf
+verzichten auf	*verzichten auf
+sich freuen auf	*freuen mich|dich|sich|uns|euch auf
+sich freuen über	*freuen mich|dich|sich|uns|euch über
+sich konzentrieren auf	*konzentrieren mich|dich|sich|uns|euch auf
+sich verlassen auf	verlasse|verlässt|verlassen|verlasst|verließ|verließen mich|dich|sich|uns|euch auf
+sich interessieren für	*interessieren mich|dich|sich|uns|euch für
+sich entscheiden für	entscheide|entscheidest|entscheidet|entscheiden|entschied|entschieden mich|dich|sich|uns|euch für
+sich bedanken für	*bedanken mich|dich|sich|uns|euch für
+sich kümmern um	*kümmern mich|dich|sich|uns|euch um
+sich bemühen um	*bemühen mich|dich|sich|uns|euch um
+sich bewerben um	bewerbe|bewirbst|bewirbt|bewerben|bewerbt|bewarb|bewarben mich|dich|sich|uns|euch um
+sich handeln um	handelt|handelte sich um
+sich erinnern an	*erinnern mich|dich|sich|uns|euch an
+sich gewöhnen an	*gewöhnen mich|dich|sich|uns|euch an
+sich wenden an	wende|wendest|wendet|wenden|wandte|wandten mich|dich|sich|uns|euch an
+sich beschäftigen mit	*beschäftigen mich|dich|sich|uns|euch mit
+sich treffen mit	treffe|triffst|trifft|treffen|trefft|traf|trafen mich|dich|sich|uns|euch mit
+sich unterhalten über	unterhalte|unterhältst|unterhält|unterhalten|unterhaltet|unterhielt|unterhielten mich|dich|sich|uns|euch über
+sich ärgern über	*ärgern mich|dich|sich|uns|euch über
+sich beschweren über	*beschweren mich|dich|sich|uns|euch über
+sich wundern über	*wundern mich|dich|sich|uns|euch über
+sich fürchten vor	*fürchten mich|dich|sich|uns|euch vor
+sich verlieben in	*verlieben mich|dich|sich|uns|euch in
+sich Sorgen machen	*machen mir|dir|sich|uns|euch Sorgen
+sich Mühe geben	gebe|gibst|gibt|geben|gebt|gab|gaben mir|dir|sich|uns|euch Mühe
+denken an	denke|denkst|denkt|denken|dachte|dachten|gedacht an
+glauben an	*glauben an
+teilnehmen an	teilnehmen|teilgenommen|teilzunehmen an
+leiden an	leide|leidest|leidet|leiden|litt|litten|gelitten an
+leiden unter	leide|leidest|leidet|leiden|litt|litten|gelitten unter
+arbeiten an	*arbeiten an
+zweifeln an	*zweifeln an
+sterben an	sterbe|stirbst|stirbt|sterben|starb|starben|gestorben an
+bitten um	bitte|bittest|bittet|bitten|bat|baten|gebeten um
+gehen um	geht|ging um
+kämpfen um	*kämpfen um
+kämpfen für	*kämpfen für
+kämpfen gegen	*kämpfen gegen
+sorgen für	*sorgen für
+danken für	*danken für
+gelten für	gilt|gelten|galt|galten|gegolten für
+gelten als	gilt|gelten|galt|galten|gegolten als
+halten für	halte|hältst|hält|halten|haltet|hielt|hielten|gehalten für
+halten von	halte|hältst|hält|halten|haltet|hielt|hielten|gehalten von
+sprechen über	spreche|sprichst|spricht|sprechen|sprecht|sprach|sprachen|gesprochen über
+sprechen von	spreche|sprichst|spricht|sprechen|sprecht|sprach|sprachen|gesprochen von
+reden über	*reden über
+nachdenken über	nachdenken|nachgedacht|nachzudenken über
+lachen über	*lachen über
+diskutieren über	*diskutieren über
+berichten über	*berichten über
+informieren über	*informieren über
+verfügen über	*verfügen über
+abhängen von	hänge|hängst|hängt|hängen|hing|hingen|abhängen|abgehangen von
+träumen von	*träumen von
+erzählen von	*erzählen von
+handeln von	*handeln von
+ausgehen von	gehe|gehst|geht|gehen|ging|gingen|ausgehen|ausgegangen|auszugehen von
+bestehen aus	bestehe|bestehst|besteht|bestehen|bestand|bestanden aus
+bestehen auf	bestehe|bestehst|besteht|bestehen|bestand|bestanden auf
+bestehen in	bestehe|bestehst|besteht|bestehen|bestand|bestanden in
+gehören zu	*gehören zu|zum|zur
+führen zu	*führen zu|zum|zur
+passen zu	*passen zu|zum|zur
+beitragen zu	beitragen|beigetragen|beizutragen zu|zum|zur
+zählen zu	*zählen zu|zum|zur
+dienen zu	*dienen zu|zum|zur
+neigen zu	*neigen zu|zum|zur
+aufhören mit	*aufhören mit
+anfangen mit	anfangen|angefangen|anzufangen mit
+beginnen mit	beginne|beginnst|beginnt|beginnen|begann|begannen|begonnen mit
+rechnen mit	*rechnen mit
+vergleichen mit	vergleiche|vergleichst|vergleicht|vergleichen|verglich|verglichen mit
+umgehen mit	umgehen|umgegangen|umzugehen mit
+zusammenhängen mit	zusammenhängen|zusammenhängt|zusammenhing mit
+warnen vor	*warnen vor
+schützen vor	*schützen vor
+fragen nach	*fragen nach
+suchen nach	*suchen nach
+riechen nach	rieche|riechst|riecht|riechen|roch|rochen|gerochen nach
+schmecken nach	*schmecken nach
+streben nach	*streben nach
+stammen aus	*stammen aus

@@ -1186,3 +1186,11 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - İngilizce toplama bitti: `lexora-lingq-ingilizce-ek-01…21.json` (139 kurs, 5.338 ders) Drive'da `Lexora/01 • Ders Paketleri (silme)/İngilizce`. 11 kurs (English with Lucy, Spotlight English, Luke's English Podcast…) LingQ'da içerik vermedi, alınmadı.
 - Yeni `lexora-depo-katalog.json` (kimlik 1XbimUGMAjc3GINSoBQKHA3VDHcjnkuvz): en 312 kurs/11.247 ders, de 212/6.259, ru 62/1.745. 586 kursun bayt aralığı doğrulandı. Eski katalog `eski-katalog-20261222.json` adıyla Silinecekler'de.
 - `tools/depo-katalog.cjs`: yinelenen kursta beğeni sayısı büyük olandan alınır. LingQ sekmesi kapatıldı; süren toplama yok.
+
+## 23.12.2026 — v860: öbek önerileri (soluk mavi) + sürükle-seç düzeltmeleri
+- Yeni `phrsug.js` + `phr-en.txt` / `phr-de.txt` / `phr-ru.txt` (sw.js'te isteğe bağlı kaynak). Sık öbekler (worry about, in spite of, zum Beispiel, потому что…) metinde soluk mavi ÖNERİ olarak görünür; sözlüğe eklenmez. Yalnız `markPhrases` sonundan çağrılır (`lxPhSug`) → bütün yüzeyler/diller. Sınıflar `phs`, `phs-x`; veri `data-phs` (kök öbek), `data-psi`. `data-ph` KULLANILMAZ (o kayıtlı öbek demek).
+- Liste biçimi: satır = öbek; `*fiil` çekimlenir (en: düzenli + düzensiz tablo, de: zayıf fiil); `a|b` seçenek; `kök<TAB>kalıp`. Yeni dil = yeni `phr-<dil>.txt` (+ sw.js FREQ), kod değişmez.
+- Kelime penceresinde (lxWordTap) "Öbek önerisi" satırı → `lxPhSugOpen` öbek kartını KÖK biçimle açar. Kayıtlı öbek listede varsa çekimli biçimleri de çizilir (`lxPhVar`, markPhrases dizini; parça artık string ya da Set olabilir).
+- Ayar: Ders Ayarları → Kelimeler → Yeni (mavi) kelimeler → "Öbek önerileri (soluk mavi)" (`readerPrefs.phSug`, varsayılan açık).
+- Uzun bas + sürükle: seçim sürerken `_lxSwAt` tazelenir (sayfalı modda sayfa çevirip dersi bitiriyordu); ikinci parmak/yarım dokunuş çerçeveyi takılı bırakmaz; `touchcancel` 2+ kelimelik seçimi yine açar. Altı anlamlı kelimede seçim/pencere çerçevesi `::before` ile yalnız kelime satırını sarar.
+- Test: `tests/phrase-suggest-v860.cjs` (6 yüzey × en/de/ru + sürükle). Telefonda denenmedi (412×915 dokunmatik benzetim).
