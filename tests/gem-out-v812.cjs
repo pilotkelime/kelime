@@ -23,7 +23,7 @@ await p.evaluate(async()=>{const cv=new OffscreenCanvas(8,8);cv.getContext('2d')
 assert.equal(await p.evaluate(()=>lxGemOut.send(false)),0,'6 saat dolmadan kendiliğinden bakmaz');assert.equal(await p.evaluate(()=>lxGemOut.send(false,true)),1);assert.deepEqual(log,['PATCH Resim bekleyenler - İngilizce.apkg']);n=await inside();assert.deepEqual(n.map(x=>x[0]).sort(),['wordb','wordc','wordd','worde']);
 // talimat metni yeni sürümde değiştiyse 6 saat ve liste değişikliği beklenmeden Drive'daki dosya yenilenir; her dilde aynı kurallar
 await p.evaluate(()=>{const O=JSON.parse(localStorage.getItem('lexora-gemout'));O.gl={en:1,de:1};localStorage.setItem('lexora-gemout',JSON.stringify(O))});log=[];assert.equal(await p.evaluate(()=>lxGemOut.send(false)),2);assert.deepEqual(log.filter(x=>/talimat/.test(x)),['PATCH Gemini talimatı - İngilizce.txt','PATCH Gemini talimatı - Almanca.txt']);
-for(const N of['Almanca','İngilizce']){const g=[...F.values()].find(f=>f.name==='Gemini talimatı - '+N+'.txt').body.toString('utf8');assert(g.includes('BEĞENMEDİ')&&g.includes('MANTIK VE DOĞRULUK')&&g.includes('"Yüklenecek '+N+' Anki"')&&!/undefined|\$\{/.test(g),N)}
+for(const N of['Almanca','İngilizce']){const g=[...F.values()].find(f=>f.name==='Gemini talimatı - '+N+'.txt').body.toString('utf8');assert(g.includes('BEĞENMEDİ')&&g.includes('"Atlananlar - '+N+' - ')&&g.includes('MANTIK VE DOĞRULUK')&&g.includes('"Yüklenecek '+N+' Anki"')&&!/undefined|\$\{/.test(g),N)}
 log=[];assert.equal(await p.evaluate(()=>lxGemOut.send(false)),0);assert.deepEqual(log,[]);
 // ders açıkken çalışmaz
 await p.evaluate(()=>{D.words['en:wordb'].ex='x';DV++;tab='lesson'});log=[];assert.equal(await p.evaluate(()=>lxGemOut.send(false,true)),null);assert.deepEqual(log,[]);

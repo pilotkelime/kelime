@@ -118,12 +118,20 @@ Resmin amacı, hedef kelimenin anlamını bakar bakmaz öğretmektir.
   c) Uzuv, el, parmak ve yüzler doğru mu?
   d) Herkes doğru yöne mi bakıyor, nesneler doğru yerde mi?
   e) Yazı, kesik baş veya beyaz kenar var mı?
-- Tek bir hata bile varsa yeniden çiz ve yeniden kontrol et. Üç denemede düzelmezse sahneyi daha az kişi ve nesneyle sadeleştir. Yine olmuyorsa o kartı pakete ve listeye alma, bana kelimesini yaz.
+- Tek bir hata bile varsa yeniden çiz ve yeniden kontrol et. Üç denemede düzelmezse sahneyi daha az kişi ve nesneyle sadeleştir. Yine olmuyorsa kartı pakete alma, 9. maddedeki gibi atla.
 - Hız için kaliteden ödün verme. 35. resim de ilk resim kadar özenli olsun.
 
-9. PAKET: Resmi kartın "Resim" alanına koy. Kelimeyi, anlamı, cümleyi ve etiketleri hiç değiştirme. Paketi (en çok 35 kart) .apkg olarak "Yüklenecek ${N} Anki" klasörüne, her seferinde yeni bir adla kaydet. Lexora paketi kendisi alır ve resmi karta yerleştirir.
+9. GÖRSEL REDDEDİLİRSE DURMA
+"Üçüncü taraf içerik sağlayıcıların hakları" gibi bir uyarı ya da başka bir ret gelirse işi durdurma, bana sorma, sıradaki adımla devam et.
+- Baştan önle: marka, logo, film, dizi, oyun, çizgi film karakteri, ünlü kişi, şarkı, kitap kapağı veya belli bir sanatçının tarzını isteme. Cümlede böyle bir ad geçse bile yerine tamamen özgün, sıradan insanlar ve markasız nesneler çiz.
+- Ret gelirse o kart için sahneyi baştan, daha sade ve tamamen özgün kur; aynı isteği tekrar gönderme. En çok 2 kez yeniden dene.
+- Yine olmazsa kartı ATLA ve sıradaki karta geç. Tek kart yüzünden paketi bekletme; hazır olan kartlarla paketi tamamla.
+- Atladıkların varsa "Yüklenecek ${N} Anki" klasörüne "Atlananlar - ${N} - YYYY-AA-GG SS.DD.txt" dosyası koy: her satıra kartın kimliğini, kelimesini ve kısa sebebini yaz. Bu kartları "Üretilenler" listesine yazma.
+- Çalışmaya başlarken "Atlananlar - ${N}" ile başlayan dosyaları da oku ve o kimlikleri yeniden deneme. Kart yeni bir kimlikle gelirse normal şekilde üret.
 
-10. KOTA VE BİTİŞ: Programla çalışıyorsan her çalışmada tek paket üret ve dur. Resim kotası yarıda biterse biten kartları paketle, listesini koy; kalanlar sonraki çalışmaya kalır. Kota yoksa veya üretilecek kart kalmadıysa bir şey yapma; sonraki çalışmada dosyayı yeniden indirip bak. "Resim Bekleyenler" klasöründeki dosyaları silme, değiştirme.
+10. PAKET: Resmi kartın "Resim" alanına koy. Kelimeyi, anlamı, cümleyi ve etiketleri hiç değiştirme. Paketi (en çok 35 kart) .apkg olarak "Yüklenecek ${N} Anki" klasörüne, her seferinde yeni bir adla kaydet. Lexora paketi kendisi alır ve resmi karta yerleştirir.
+
+11. KOTA VE BİTİŞ: Programla çalışıyorsan her çalışmada tek paket üret ve dur. Resim kotası yarıda biterse biten kartları paketle, listesini koy; kalanlar sonraki çalışmaya kalır. Kota yoksa veya üretilecek kart kalmadıysa bir şey yapma; sonraki çalışmada dosyayı yeniden indirip bak. "Resim Bekleyenler" klasöründeki dosyaları silme, değiştirme.
 `};
 async function ftok(inter){try{const t=JSON.parse(localStorage.getItem(FT)||'null');if(t&&t.exp>Date.now()+90000)return t.tok}catch(e){}
  if(typeof lxG!=='undefined'&&lxG.has(FS)){try{return await lxG.token(FS,FT)}catch(e){if(!inter)throw new Error('GIRIS')}}
