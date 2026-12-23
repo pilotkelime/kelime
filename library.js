@@ -627,9 +627,9 @@ function lessonWordRows(x){const out=[],by=new Map();if(!x)return out;const refs
  S.forEach((st,si)=>{let tr=null;const T=()=>tr==null?(tr=lessonTranslation(x,si,kind,'tr')||''):tr;for(const t of(st.match(/[\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*/gu)||[])){const raw=x.l+':'+t.toLowerCase(),source=D.words[raw];{const ph=lxPhOf(x.l,t,st);if(ph){if(!by.has(ph.k)){const pw=lvW(ph.w),pc={l:x.l,word:ph.k.slice(x.l.length+1),s:st};if(ctxKnown(ph.w,T(),pc))continue;by.set(ph.k,[]);out.push({t:ph.w.w||ph.P.join(' '),w:pw,key:ph.k,st,lv:ctxLv(ph.w,T(),pc),m:lxPhMean(x.l,ph,st,T())})}continue}}if(!source||source.s===3||!source.s)continue;const w=lvW(source),b=lxMeanRec(source);if(w.s!==1&&!(w.s==2&&b&&b.sl))continue;
   
   const key=refs.get(w)||raw;let c=null;try{c=lxCtx(x.l,t.toLowerCase(),b,st,T())}catch(_){}const sure=!!(c&&c.sure&&c.i!=null&&c.SL.length>1);
-  if(w.s!==1&&!(sure&&lxSenseLv(b,c.i)<5))continue;if(w.s===1&&ctxKnown(source,T(),{l:x.l,word:t,s:st}))continue;
+  if(c&&c.i!=null&&c.SL.length>1&&lxSenseLv(b,c.i)>=5)continue;if(w.s!==1&&!(sure&&lxSenseLv(b,c.i)<5))continue;if(w.s===1&&ctxKnown(source,T(),{l:x.l,word:t,s:st}))continue;
   const rs=by.get(key)||[],si2=sure?c.i:-1;if(rs.some(r=>r.si===si2)||(!sure&&rs.length))continue;
-  const row={t,w,key,st,si:si2,lv:sure?lxSenseLv(b,c.i):ctxLv(w,T(),{l:x.l,word:t.toLowerCase(),s:st}),m:c&&c.i!=null&&c.SL.length?cleanM(lxCleanSense(c.SL[c.i])):cleanM(b&&(b.tr||b.en))};
+  const row={t,w,key,st,si:si2,lv:sure?lxSenseLv(b,c.i):ctxLv(w,T(),{l:x.l,word:t.toLowerCase(),s:st}),m:c&&c.i!=null&&c.SL.length?cleanM(lxCleanSense(c.SL[c.i])):cleanM(c&&c.sure&&c.part||b&&(b.tr||b.en))};
   const u=rs.findIndex(r=>r.si===-1);if(sure&&u>=0){out[out.indexOf(rs[u])]=row;rs[u]=row}else{rs.push(row);out.push(row)}by.set(key,rs)}});return out}
 function lessonWordPool(x){return lessonWordStudy&&lessonWordStudy.lesson===x?lessonWordStudy.keys.map(k=>D.words[k]).filter(w=>w&&w.s!==3&&mean(w)):null}
 const LW_FILL={en:'uh um uhm umm er erm eh hmm hm hmmm mm mmm mhm ah aha aah oh ooh oooh wow whoa woah hey hiya yeah yep yup nope nah ok okay huh hah ha haha hehe ugh oops yay hooray ahem psst shh sh phew yikes ouch eww yuck gosh jeez geez duh blah tada',de:'äh ähm öh ehm hm hmm mhm ach aha oh ooh hey ja nee jo naja ups igitt pfui puh uff hui tja',ru:'ну эм э ээ мм хм ах ох ого эй ага угу ой ай ух'};
@@ -1298,6 +1298,8 @@ window.lxCtx=function(l,word,w,sent,tt){const SL=senseList((w&&w.tr)||''),P=j=>l
   if(i>=0){const ps=P(i),own=r.tr&&ps.find(p=>low(p)===low(r.tr));return{SL,i,part:own||pickPart(SL[i],tt,word),src:r.u?'user':'ai',sure:true}}
   if(r.tr&&!r.u)return{SL,i:null,part:r.tr,src:'ai',sure:true}}
  if(!SL.length)return{SL,i:null,part:'',src:'none',sure:false};
+ // v854: SÖZ BAŞI kullanımı ("Well, I live…", "Oh...well...", "Tja, …", "Ну, …"): cümle/konuşmacı/üç nokta başında ve hemen ardından virgül ya da üç nokta varsa, kartın söz başı/ünlem anlamı geçerlidir
+ if(sent&&SL.length>1){const di=SL.findIndex(s=>/söz başı|ünlem/i.test(s)||/^(\d+[.)]\s*)?(şey|peki|eh|yani|hadi|evet|tamam)\b(?=\s*(,|$|\())/i.test(s));if(di>=0){const e=String(word).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),all=[...String(sent).matchAll(new RegExp('(?<![\\p{L}\\p{M}])'+e+'(?![\\p{L}\\p{M}])','giu'))];if(all.length&&all.every(m=>/(^|[.!?…:;–—-]|\.\.\.)\s*["“„'’]?$/.test(sent.slice(0,m.index))&&/^\s*(,|\.\.\.|…|–|—)/.test(sent.slice(m.index+m[0].length))))return{SL,i:di,part:pickPart(SL[di],tt,word),src:'marker',sure:true}}}
  let hit=null,c=null;try{if(SL.length>1&&tt)c=senseOfCtx(SL,tt,'',w.alt)}catch(_){}try{hit=lxGlCtx(SL,w.alt,c!=null?c:0,tt,word)}catch(_){}
  if(hit)return{SL,i:hit[0],part:hit[1],src:'tr',sure:true};
  if(c!=null)return{SL,i:c,part:pickPart(SL[c],tt,word),src:'tr',sure:true};
