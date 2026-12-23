@@ -5056,3 +5056,9 @@ body.dsel-mode #dlist .drow::before{width:30px!important;height:30px!important}
 /* v822 */
 .dfx-g-img [data-v="new"]{grid-column:1/-1!important;order:9}
 .lx-data-gem .lx-pair .lx-btn{gap:8px;padding-inline:8px}.lx-data-gem .lx-pair .lx-btn span{white-space:nowrap}
+/* v824: kart hep üstten açılır; tek resmin yeri resim gelmeden ayrılır, resim + anlam ilk ekrana sığar; "Kelimeyi sil" kartın en altında */
+#sh{overflow-anchor:none}
+body:not(.vlmode) #sh .lq .pairs:not(.pgrid) .pimg img.pic{display:block;margin:0 auto;width:auto;max-width:100%;height:auto;max-height:46vh;object-fit:contain}
+body:not(.vlmode) #sh .lq .pairs:not(.pgrid) .pimg img.pic:not([src]){height:46vh;aspect-ratio:3/4;background:color-mix(in srgb,var(--fg) 5%,transparent);border-radius:14px}
+#sh .lqdel{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+#sh .lqdel .tool.del{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin:0;border-radius:16px;font-weight:700;background:#c62828!important;border-color:#c62828!important;color:#fff!important}#sh .lqdel .tool.del :is(svg,.lx-i){color:#fff!important;stroke:currentColor}
