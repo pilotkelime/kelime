@@ -5,6 +5,17 @@ Only Claude edits this file. Read the other files in this folder before you star
 ## Currently working on
 - (nothing claimed)
 
+## AÇIK İŞLER (Pilot: "hiçbir işi atlama, sorduğumda hızlı cevap ver" — 23.12 12:06; her oturumda ÖNCE burayı oku, biten işi buradan sil)
+1. "Dil ekle" seçeneği (Yunanca dahil; her dil aynı kart/puan/takip). YAPILMADI.
+2. LingQ toplama (el 80, ru 80, de 60, en 60 kurs) Chrome sekmesinde sürüyor → hasat, Drive'a yükleme, katalog birleştirme. Ayrıntı aşağıda "SÜRMEKTE".
+3. Gemini resim denemesi: Drive 'Resim Bekleyenler/DENEME 10 kart - İngilizce|Almanca.apkg'; Pilot iki ayrı Gemini sohbetine deneme talimatını verecek; sonuç bekleniyor. Tutarsa kalıcı talimat (uygulamadaki 'Gemini talimatı'), deneme dosyaları kaldırılır.
+4. Kök düzeltmesi 1. dosya (kok-20261223-1204.json, 1.309 işlem) Drive'da; telefonda uygulandığı ve Pilot'un kontrolü bekleniyor.
+5. Kök 2. aşama: emin olunamayan ~1.306 kelime Claude otomasyonuna cümlesiyle (metin paketine 'kök' alanı).
+6. Kök 3. aşama: tahminle bağlamayı (lemmaCands/linkForms/findLemma) tabloyla değiştir; kök denetimini zamanlı göreve bağla; aile bağı gösterimi.
+7. Kart onarımı bölümü zamanla kaldırılacak (şimdilik duruyor).
+8. BEKLEMEDE (Pilot'un kararı): yedek işi; Gemini kalıcı resim otomasyonunu başlatma zamanı.
+9. Bilinen bozuk test: sense-sent-tr (known-failing'de).
+
 ## Last releases
 - v835: 'Eşitle' (syncGo/syncNow2) bitince window.lxAutoCycle (gemdrive.js): resim/metin paketlerini gönderir, hazır metin/resim/kök dosyalarını alır. auto() artık bekleyen paket olmasa da takeText çağırır. MİMARİ KARARI: ana veriye yalnız uygulama yazar; otomasyonlar Drive'daki kutulara bırakır, telefon güncel kartla doğrulayıp uygular (tek yazan).
 - v834: KÖK BAĞI otomasyonu, 1. adım. lemma.js: lxRootApply/lxRootCheck/lxRootUndo (yalnız of/lem/nolink değişir; nolink=2 = denetimle ayrıldı), lxRootList. gemdrive.js: 'Metni Düzeltilecek/kokler.json.gz' günde bir yüklenir (etiket 'roots'); 'Metni Tamamlananlar/kok-*.json' (lexora-root-fix-v1, ops ya da undo:true) alınır. Denetim betikleri tools/kok/. Test: root-fix-v834.
