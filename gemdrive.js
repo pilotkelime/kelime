@@ -62,18 +62,21 @@ function paint(t){const e=document.getElementById('lxGemDriveInfo');if(e)e.textC
 // Dil başına TEK dosya, hep güncel: ilk 1.000 eksik kart, çalışma sırasında. Resmi gelen kart düşer. Yalnız Lexora'nın kendi açtığı klasör ve dosyalara yazılır (drive.file izni).
 const FS='https://www.googleapis.com/auth/drive.file',FT='lexora-gemouttok',OUTK='lexora-gemout',OUTN=1000,OUTEVERY=6*3600e3,LN={en:'İngilizce',de:'Almanca',ru:'Rusça'};
 const outSt=()=>{try{return JSON.parse(localStorage.getItem(OUTK)||'{}')}catch(e){return{}}};
-const GUIDE=`LEXORA RESİM ÜRETİM TALİMATI
+// v831: talimat dil başına ayrı (Pilot her dil için ayrı Gemini sohbeti kullanıyor) + "Üretilenler" listesi: aynı kart iki kez üretilmez
+const GUIDE=l=>{const N=LN[l]||l;return `LEXORA RESİM ÜRETİM TALİMATI · ${N.toLocaleUpperCase('tr')}
 
-1. Drive'da "Lexora Otomasyon" klasörünün içindeki "Resim Bekleyenler" klasörünü aç. Her dil için tek dosya var: "Resim bekleyenler - İngilizce.apkg" ve "Resim bekleyenler - Almanca.apkg". Benden dosya bekleme, hep buradaki son hâli kullan. Lexora bu dosyaları kendisi günceller.
-2. Dosyadaki kartlar önem sırasındadır. Her çalışmada en baştan başla ve henüz üretilmemiş ilk 35 kartı al.
-3. Aynı kartı iki kez üretme. Her kartın "lxslot_" ile başlayan bir etiketi var, bu kartın kimliğidir. Başlamadan önce "Yüklenecek" klasörlerindeki paketlerde bulunan ve daha önce ürettiğin etiketleri atla.
-4. YENİDEN ÇİZİLECEK KARTLAR: Etiketlerinde "lxredo_" ile başlayan etiket de olan kartın eski resmini kullanıcı hatalı buldu (kırmızı bayrak). Bu kartlar dosyanın en başındadır, önce onları yap. Bu kartın kimliği "lxslot_" ve "lxredo_" etiketlerinin ikisidir: aynı lxslot_ etiketini daha önce çizmiş olsan bile, bu lxredo_ etiketiyle çizmediysen YENİDEN çiz. Eski resmi kullanma; cümleyi baştan oku, sahneyi farklı ve cümleye tam uyacak şekilde kur. El, yüz, parmak, nesne sayısı gibi çizim hatalarına ve kesilmiş kafalara dikkat et.
-5. Resmi kartın kendi Cümle alanına göre üret. Resim o cümleyi anlatmalı. Resmin içine yazı koyma.
-6. Resmi kartın "Resim" alanına koy. Kelimeyi, anlamı, cümleyi ve etiketleri (lxslot_ ve lxredo_ dahil) hiç değiştirme.
-7. 35 kartlık .apkg paketini hazırla. İngilizceyi "Yüklenecek İngilizce Anki", Almancayı "Yüklenecek Almanca Anki" klasörüne kaydet. Her pakete yeni bir ad ver.
-8. İngilizce ve Almancayı sırayla yap. Üretilecek kart kalmadıysa bekle, sonraki çalışmada klasöre yeniden bak.
-9. Lexora paketi kendisi alır, resmi karta yerleştirir ve kartı bekleyenlerden çıkarır. "Resim Bekleyenler" klasöründeki dosyaları silme, değiştirme.
-`;
+Bu sohbet YALNIZ ${N} kartları içindir. Başka dilin dosyasına ve klasörüne dokunma.
+
+1. KAYNAK: Drive > "Lexora Otomasyon" > "Resim Bekleyenler" > "Resim bekleyenler - ${N}.apkg". Benden dosya bekleme. Her çalışmanın başında bu dosyanın Drive'daki SON hâlini yeniden indir; eski kopyayı kullanma. Dosyayı Lexora kendisi günceller: resmi gelen kart dosyadan düşer, yeni eklenen kelimeler ve resmi hatalı bulunan kartlar eklenir. Dosyada en çok 1000 kart olur; sen bitirdikçe sıradakiler gelir.
+2. KİMLİK: Her kartın "lxslot_" ile başlayan bir etiketi var; bu kartın kimliğidir. Kartta ayrıca "lxredo_" ile başlayan etiket varsa kimlik bu iki etiketin birlikte yazılmış hâlidir (ör. "lxslot_1_abc123 lxredo_k3f9").
+3. AYNI KARTI İKİ KEZ ÜRETME: "Yüklenecek ${N} Anki" klasöründe "Üretilenler - ${N}.txt" adlı bir liste tut; her satır ürettiğin bir kartın kimliği. Çalışmaya başlarken listeyi Drive'dan oku ve listede olan kimlikleri ATLA (kart dosyada hâlâ dursa bile: Lexora resmi henüz almamış olabilir). Her paketi klasöre koyduktan hemen sonra o paketteki kimlikleri listeye ekle. Liste yoksa oluştur.
+4. SIRA: Dosyadaki kartlar önem sırasındadır. En baştan başla, listede olmayan ilk 35 kartı al.
+5. YENİDEN ÇİZİLECEK KARTLAR: "lxredo_" etiketi olan kartın eski resmini kullanıcı hatalı buldu (kırmızı bayrak). Bunlar dosyanın en başındadır, önce onları yap. Aynı lxslot_ etiketini daha önce çizmiş olsan bile bu lxredo_ etiketiyle çizmediysen YENİDEN çiz: cümleyi baştan oku, sahneyi farklı ve cümleye tam uyacak şekilde kur. El, parmak, yüz, nesne sayısı hatalarına ve kesilmiş kafalara dikkat et.
+6. RESİM: Kartın kendi Cümle alanına göre üret; resim o cümleyi anlatmalı. Resmin içine yazı koyma. Resmi kartın "Resim" alanına koy. Kelimeyi, anlamı, cümleyi ve etiketleri hiç değiştirme.
+7. PAKET: 35 kartlık .apkg paketini "Yüklenecek ${N} Anki" klasörüne kaydet. Her pakete yeni bir ad ver.
+8. Listede olmayan kart kalmadıysa bekle; sonraki çalışmada dosyayı yeniden indirip bak.
+9. Lexora paketi kendisi alır ve resmi karta yerleştirir. "Resim Bekleyenler" klasöründeki dosyaları silme, değiştirme.
+`};
 async function ftok(inter){try{const t=JSON.parse(localStorage.getItem(FT)||'null');if(t&&t.exp>Date.now()+90000)return t.tok}catch(e){}
  if(typeof lxG!=='undefined'&&lxG.has(FS)){try{return await lxG.token(FS,FT)}catch(e){if(!inter)throw new Error('GIRIS')}}
  if(!inter)throw new Error('GIRIS');const cid=localStorage.getItem(CID);if(!cid)throw new Error('Önce Veri Merkezi’nde Google Drive bağlantısını kur.');await gsi();
@@ -105,13 +108,15 @@ async function sendOut(inter,force){if(outBusy||typeof D==='undefined'||!window.
    let blob;if(window._lxSlotList)throw new Error('Başka bir dışa aktarım sürüyor.');
    try{window._lxSlotList=list.map(x=>lxSlotBuild(l,x));blob=(await buildApkg('@slots:'+l,false,false,()=>{})).blob}finally{window._lxSlotList=null}
    await outPut(t,dir,l,'Resim bekleyenler - '+LN[l]+'.apkg',blob,'application/octet-stream');
-   if(O.guide!==GUIDE.length){await outPut(t,dir,'guide','Gemini talimatı.txt',new Blob([GUIDE]),'text/plain');O.guide=GUIDE.length}
+   {const g=GUIDE(l);if((O.gl||{})[l]!==g.length){await outPut(t,dir,'guide_'+l,'Gemini talimatı - '+LN[l]+'.txt',new Blob([g]),'text/plain');O.gl={...(O.gl||{}),[l]:g.length}}
+    // eski ortak talimat dosyası (Lexora'nın kendi dosyası) Drive çöpüne: iki ayrı talimat kalmasın
+    if(O.guide){try{const f=await mine(t,'guide');if(f)await fapi(t,DV3+'/'+f.id+'?fields=id',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})})}catch(e){if(/GIRIS/.test(e.message))throw e}delete O.guide}}
    O[l]={h,n:list.length,all:all.length,at:Date.now(),sent:Date.now(),rs,red:list.filter(x=>R.has(x[0])).length};sent++;O.err='';localStorage.setItem(OUTK,JSON.stringify(O))}
   O.err='';if(inter)toast(sent?'☁️ Bekleyen kartlar Drive’a kondu.':'Resim bekleyen kart yok.');return sent}
  catch(e){O.err=/GIRIS/.test(e.message)?'Google izni gerekli: “Bekleyenleri gönder”e bir kez bas.':'Gönderilemedi: '+e.message;if(inter)try{toast(O.err)}catch(_){}return null}
  finally{localStorage.setItem(OUTK,JSON.stringify(O));outBusy=false;say()}}
 function outInfo(){const O=outSt(),f=n=>Number(n||0).toLocaleString('tr'),a=Object.keys(LN).filter(l=>O[l]&&O[l].sent);return (a.length?'Gemini’yi bekleyen: '+a.map(l=>LN[l]+' '+f(O[l].n)+(O[l].all>O[l].n?' (toplam '+f(O[l].all)+')':'')+(O[l].red?' · '+f(O[l].red)+' kırmızı bayraklı':'')).join(' · ')+'. Drive’a konan: '+new Date(Math.max(...a.map(l=>O[l].sent))).toLocaleString('tr',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'.':'Resim bekleyen kartlar henüz Drive’a konmadı.')+(O.err?' '+O.err:'')}
-window.lxGemOut={send:sendOut,info:outInfo,guide:GUIDE,now:b=>{if(b)b.disabled=true;return sendOut(true).finally(()=>{if(b)b.disabled=false})},copy:()=>navigator.clipboard.writeText(GUIDE).then(()=>toast('Gemini talimatı kopyalandı'),()=>toast('Kopyalanamadı. Talimat Drive’daki “Resim Bekleyenler” klasöründe de var.'))};
+window.lxGemOut={send:sendOut,info:outInfo,guide:GUIDE,now:b=>{if(b)b.disabled=true;return sendOut(true).finally(()=>{if(b)b.disabled=false})},copy:()=>navigator.clipboard.writeText(GUIDE(LN[lang()]?lang():'en')).then(()=>toast((LN[lang()]||'İngilizce')+' sohbeti için Gemini talimatı kopyalandı'),()=>toast('Kopyalanamadı. Talimat Drive’daki “Resim Bekleyenler” klasöründe de var.'))};
 // v813: METİN BEKLEYENLER. Metni eksik kartlar 10'arlı paketlerle Drive'daki "Metni Düzeltilecek" klasörüne konur; yapay zekâ doldurup "Metni Tamamlananlar" klasörüne koyar, Lexora oradan alıp kartı tamamlar.
 // 10 kart birikince paket olur; 10'dan az kalanlar 2 saat bekledikten sonra gider. Aynı kart, metni değişmedikçe 7 gün boyunca yeniden gönderilmez. En çok 20 paket (200 kart) bekler.
 const TN=10,TMAX=20,TOLD=3,TNEW=14*864e5,TWAIT=2*3600e3,TAGAIN=7*864e5,TNOTE='Her kartta anlam denetimini yap (eksik yaygın anlamı ekle, sıklığa göre sırala). Sarı bayraklı kartta bütün alanları denetle ve hatayı düzelt. Bunun dışında eksiği olmayan alanları ve doğru cümleleri değiştirme, anlam silme. Bu paketteki bütün kartları tek dosyada ver. Sonucu düz .json dosyası olarak Drive’daki "Metni Tamamlananlar" klasörüne, bu paketin adıyla kaydet. Lexora oradan kendisi alır.';
