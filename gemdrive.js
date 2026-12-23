@@ -113,7 +113,7 @@ const TGUIDE=`LEXORA METİN TAMAMLAMA TALİMATI
 
 1. Drive'da "Metni Düzeltilecek" klasörünü aç. Her .json dosyası en çok 10 kartlık bir pakettir.
 2. "Metni Tamamlananlar" klasöründe aynı adla dosyası olan paketi atla, onu daha önce yaptın.
-3. Her paketin içinde "talimat" bölümü var. Kartları tam ona göre tamamla. Yalnız "issues" listesinde yazan eksikleri doldur.
+3. Her paketin içinde "talimat" bölümü var. Kartları tam ona göre tamamla. Yalnız "issues" listesinde yazan eksikleri doldur. İngilizce alanına açıklama değil eş anlamlı yaz.
 4. Sonucu düz .json dosyası olarak "Metni Tamamlananlar" klasörüne, paketle aynı adla kaydet. Google Dokümanı yapma, açıklama ekleme.
 5. Dosyaları silme, taşıma. Yeni paket yoksa bir şey yapma, sonraki çalışmada yeniden bak.
 `;
@@ -141,11 +141,11 @@ async function sendText(inter){if(txBusy||typeof D==='undefined'||!window.booted
 async function txFile(f,t){const doc=f.mimeType==='application/vnd.google-apps.document';return new File([await api('files/'+f.id+(doc?'/export?mimeType=text%2Fplain':'?alt=media'),t,true)],f.name)}
 async function takeText(t,inter){const T=D.txtOut;if(!T||!T.inn||txBusy||!inter&&!calm())return 0;txBusy=true;let cards=0,held=0;const bad=[];
  try{const L=(await api('files?q='+q("'"+T.inn+"' in parents and trashed=false")+'&fields=files(id,name,size,modifiedTime,md5Checksum,mimeType)&pageSize=200&orderBy='+q('modifiedTime desc'),t)).files||[];
-  for(const f of L.reverse()){if(T.seen[f.id]===sig(f)||f.mimeType==='application/vnd.google-apps.folder')continue;txSay(f.name+' alınıyor…');
-   try{const list=await lxClaudeReadFile(await txFile(f,t)),r=await lxClaudeAuto(list,txSay);cards+=r.cards;held+=r.held;bad.push(...r.bad);if(r.held&&!T.hold.includes(f.id))T.hold.push(f.id);T.seen[f.id]=sig(f);
+  for(const f of L.reverse()){const sid=/^duzeltme-/.test(f.name)?'n'+f.id:f.id;/* v817: base'li düzeltme dosyasını eski sürüm işaretlemişse yeniden okunur */if(T.seen[sid]===sig(f)||f.mimeType==='application/vnd.google-apps.folder')continue;txSay(f.name+' alınıyor…');
+   try{const list=await lxClaudeReadFile(await txFile(f,t)),r=await lxClaudeAuto(list,txSay);cards+=r.cards;held+=r.held;bad.push(...r.bad);if(r.held&&!T.hold.includes(f.id))T.hold.push(f.id);T.seen[sid]=sig(f);
     // paketin cevabı geldi: cevapta olmayan ya da reddedilen kart yeniden sıraya girer (en çok 3 kez); incelemeye ayrılan girmez
     T.tries=T.tries||{};const base=f.name.replace(/\.json.*$/i,''),nm=Object.keys(T.pk||{}).find(n=>n.replace(/\.json$/,'')===base),pid=nm&&T.pk[nm];if(pid){for(const k of Object.keys(T.sent))if(T.sent[k][2]===pid){const w=D.words[k];if(w){const v=lxTextRev(w),o=T.tries[k];T.tries[k]=[r.heldKeys.includes(k)?3:(o&&o[1]===v?o[0]:0)+1,v]}delete T.sent[k]}(T.done=T.done||[]).push('tx'+pid.replace('-','_'));delete T.pk[nm]}}
-   catch(e){if(/GIRIS/.test(e.message))throw e;if(/eşitleme|yedekleme|geri yükleme|meşgul/i.test(e.message))break;/* eşitleme sürüyor: sonraki bakışta */bad.push(f.name+': '+e.message);T.seen[f.id]=sig(f)}}
+   catch(e){if(/GIRIS/.test(e.message))throw e;if(/eşitleme|yedekleme|geri yükleme|meşgul/i.test(e.message))break;/* eşitleme sürüyor: sonraki bakışta */bad.push(f.name+': '+e.message);T.seen[sid]=sig(f)}}
   if(cards||held||bad.length){const d=ymd();T.day=T.day&&T.day[0]===d?[d,T.day[1]+cards]:[d,cards];T.log=(cards?cards+' kart tamamlandı. ':'')+(held?held+' kart onayını bekliyor. ':'')+(bad.length?bad.length+' kart alınamadı ('+bad.slice(0,3).join('; ')+').':'');txDV=-1;save();if(cards&&!document.querySelector('dialog[open],#sh2,#sh:not(:empty)')&&calm())try{draw()}catch(e){}if(cards||held)toast('✍️ '+T.log,7000)}
   return cards}
  finally{txBusy=false;txSay()}}

@@ -188,7 +188,7 @@ function card(word,src,lang,ext){lxCopy(word,1);const x=src?{l:lang,t:src}:D.tex
  ${base?`<button class="lemb" id="lemb">📖 Depoda: <b>${esc(base.w)}</b>${base.ar?' · '+esc(base.ar):''} <span>kartı aç ›</span></button>`:''}
  ${pairsHtml(w,sk?dictSenseMedia(w):vb,base,word)}
 
- ${vb.hint?`<div class="hintb">💡 ${hintFmt(vb.hint)}</div>`:''}<div class="ankim" id="ankim">${senseHtml(w.tr,w.en,{sl:(D.words[ok]||{}).sl,ci:ctxI,rd:(D.words[ok]||{}).rd,cp:!!ctxS})}</div>${seenPendingHtml(w,base)}
+ ${vb.hint?`<div class="hintb">💡 ${hintFmt(vb.hint)}</div>`:''}<div class="ankim" id="ankim">${senseHtml(w.tr,w.en,{sl:(D.words[ok]||{}).sl,ci:ctxI,rd:(D.words[ok]||{}).rd,cp:!!ctxS,def:w.def||(D.words[ok]||{}).def})}</div>${seenPendingHtml(w,base)}
  <div class="lvl">${[1,2,3,4].map(n=>`<button data-l="${n}" class="${lv==n?'on':''}">${n}</button>`).join('')}<button data-l="5" class="${lv==5?'on':''}">✓</button><button data-l="0" class="ign ${w.s==3?'on':''}">Yok say</button></div>
  <div class="lqtools"><div class="lqgrid">${D.showAI?`<button type="button" class="tool ai" id="aib">✨ ${aiName()} ile hazırla</button>`:''}<button type="button" class="tool" id="dlu">🔎 Sözlüklerde ara</button>${D.showAI&&D.showGemImg&&aiCfg().key&&aiCfg().img?'<button type="button" class="tool" id="gib">🖼 Gemini resim</button>':''}${D.words[k]&&D.words[k].s==1?'<button type="button" class="tool" id="xed">✏️ Kartı düzenle</button>':''}${D.words[ok]?'<button type="button" class="tool" id="addm" onclick="addMeanOpen()">➕ Anlam ekle</button>':''}${D.words[k]?`<button type="button" class="tool" id="delw" data-k="${esc(k)}" onclick="lxCardDelete(this.dataset.k)">🗑 Kelimeyi sil</button>`:''}</div>${D.showAI&&!aiReady()?'<small class="lqnote">⚙️ Ayarlar\'dan anahtar ekleyince yapay zekâ çalışır</small>':''}
  <div class="sug" id="sug">${w.tr?'':'Anlam aranıyor…'}</div>
@@ -337,7 +337,7 @@ function addMeanDo(mode){const n=window._sn,inp=document.getElementById('addmi')
  let idx;if(mode==='merge'&&T.length){const s=document.getElementById('addms');idx=s?+s.value:0;T[idx]=T[idx]+', '+val;const ch=D.words[n.ok+'#'+(idx+1)];if(ch&&ch.sn===idx+1)ch.tr=T[idx]}
  else{idx=T.length;T.push(val);if(T.length>1){if(!own.sl){own.sl={};for(let j=0;j<T.length-1;j++)own.sl[j]=own.s==2?5:(own.lv||1)}own.sl[idx]=1;try{setLevel(own,Math.min(...Object.values(own.sl)))}catch(e){}}}
  own.tr=T.join(' / ');own.amod=Date.now();try{setNoteField(own,'Türkçe',own.tr)}catch(e){}
- const te=document.getElementById('tr');if(te)te.value=own.tr;const am=document.getElementById('ankim');if(am){am.innerHTML=senseHtml(own.tr,own.en,{sl:own.sl,ci:idx,rd:own.rd,cp:!!(n&&n.ctxS)});try{bindSl()}catch(e){}}
+ const te=document.getElementById('tr');if(te)te.value=own.tr;const am=document.getElementById('ankim');if(am){am.innerHTML=senseHtml(own.tr,own.en,{sl:own.sl,ci:idx,rd:own.rd,cp:!!(n&&n.ctxS),def:own.def});try{bindSl()}catch(e){}}
  if(own.alt){const lv=val.toLocaleLowerCase('tr');for(const k of Object.keys(own.alt)){own.alt[k]=String(own.alt[k]).split(/\s*,\s*/).filter(x=>x&&x.toLocaleLowerCase('tr')!==lv).join(', ');if(!own.alt[k])delete own.alt[k]}}
  if(mode==='new'){delete own.sgk;delete own.altk}
  n.ctxI=idx;save();try{DV++;senseSync()}catch(e){}bgRefresh();const b=document.getElementById('addmb');if(b)b.remove();toast(mode==='merge'?'✓ Karşılık eklendi':'✓ Yeni anlam eklendi'+(own.note?' · cümlesi Eksik cümle kontrolünde görünür':''))}
@@ -352,7 +352,7 @@ function slPills(i,sl,ci,rd,cp){const v=sl&&sl[i];return`<div class="slv">${ci==
 function bgRefresh(){try{DV++;if(typeof tab!=='undefined'&&tab=='vlesson'){vlRefresh()}else{const x=D.texts&&D.texts[cur];if(x&&document.querySelector('#p .vswr'))sentMode(x)}}catch(_){}}
 function bindSl(){document.querySelectorAll('#sh .slv .ctxp').forEach(b=>b.onclick=e=>{e.stopPropagation();const n=window._sn;if(!n||!n.ctxS)return;const i=+b.dataset.ci,te=document.getElementById('tr'),ee=document.getElementById('en'),own=D.words[n.ok]||{},tr=te?te.value:(own.tr||''),en=ee?ee.value:(own.en||''),T=senseList(tr);if(!T[i])return;
   D.ctxSense=D.ctxSense||{};D.ctxSense[ctxSenseKey(n.l,n.word,n.ctxS)]={m:i+1,tr:'',st:String(T[i]).replace(/^\s*\d+[.)]\s*/,'').trim(),u:1,at:Date.now()};n.ctxI=i;const sv=D.words[n.k];if(sv&&sv.seen&&sv.seen[0])sv.seen[0].si=i;save();
-  const am=document.getElementById('ankim');if(am){am.innerHTML=senseHtml(tr,en,{sl:own.sl,ci:i,rd:own.rd,cp:true});bindSl()}try{lxDecorRefresh(n.word)}catch(_){}toast(`📍 Bu cümlede ${i+1}. anlam olarak işaretlendi`)});
+  const am=document.getElementById('ankim');if(am){am.innerHTML=senseHtml(tr,en,{sl:own.sl,ci:i,rd:own.rd,cp:true,def:own.def});bindSl()}try{lxDecorRefresh(n.word)}catch(_){}toast(`📍 Bu cümlede ${i+1}. anlam olarak işaretlendi`)});
  document.querySelectorAll('#sh .slv .rdb').forEach(b=>b.onclick=e=>{e.stopPropagation();const n=window._sn,own=n&&D.words[n.ok];if(!own)return;const i=+b.dataset.i,r=new Set(own.rd||[]);r.has(i)?r.delete(i):r.add(i);own.rd=[...r];if(!own.rd.length)delete own.rd;save();b.classList.toggle('on',r.has(i));toast(r.has(i)?`${i+1}. anlamın resmi yeniden çizim listesine eklendi`:'Yeniden çizim işareti kaldırıldı')});
  document.querySelectorAll('#sh .slv button[data-l]').forEach(b=>b.onclick=e=>{e.stopPropagation();const n=window._sn;if(!n)return;const i=+b.dataset.i,lv=+b.dataset.l,own=D.words[n.ok];
  if(!own||!(own.s==1||own.s==2)){window._slPend={i,l:lv};window._snPut&&window._snPut(lv);return}
@@ -360,10 +360,12 @@ function bindSl(){document.querySelectorAll('#sh .slv .ctxp').forEach(b=>b.oncli
  document.querySelectorAll(`#sh .slv button[data-i="${i}"]`).forEach(x=>x.className=+x.dataset.l===lv?'on l'+lv:'');document.querySelectorAll('#sh .lvl button').forEach(x=>x.classList.toggle('on',+x.dataset.l===m));
  toast(`${i+1}. anlam → ${lv==5?'biliniyor':'seviye '+lv} · kelime: ${m==5?'biliniyor':'seviye '+m}`);bgRefresh();try{lxDecorRefresh(own.w||String(n.ok||'').slice(3));if(n.k&&n.k!==n.ok)lxDecorRefresh(String(n.k).slice(3))}catch(_){}})}
 function senseHtml(tr,en,o){o=o||{};const T=senseList(tr),E=senseList(en);if(!T.length&&!E.length)return'';const L=o.l||(window._sn&&window._sn.l)||(typeof lang==='function'?lang():'en'),ord=typeof lxMeanOrder==='function'?lxMeanOrder('dc'):['tr','en','syn'],multi=T.length>1,pl=i=>multi?slPills(i,o.sl,o.ci,o.rd,o.cp):'',cc=i=>multi&&o.ci===i?' ctxs':'';
+ // v817: İngilizce açıklama (Görünüm → Sözlük → "İngilizce açıklama"), yalnız anlam sayısı tutuyorsa
+ const F=o.def&&typeof lxDictShow==='function'&&lxDictShow('Def')?lxDefList(o.def):[],df=i=>F.length===Math.max(1,T.length)&&F[i]?`<div class="aen adef">${esc(F[i])}</div>`:'';
  // v794: anlam satırları Sözlük penceresi ayarındaki sırayla (Türkçe / İngilizce / dersin dilinde eş anlamlı); ilk satır numarayı taşır
  const rows=(t,e,n)=>{const[a,b]=ord.includes('syn')&&ord.indexOf('syn')===ord.indexOf('en')+1?[e,'']:lxEnSplit(e||'',L),x={tr:t,en:a,syn:b};let ks=ord.filter(k=>x[k]);if(!ks.length)ks=[t?'tr':'en'];return ks.map((k,j)=>`<div class="${k==='tr'?'atr':'aen'}${k==='syn'?' asy':''}${(j===0)!==(k==='tr')?(j?' mn2':' mn1'):''}">${n&&!j?`<b class="snum">${n}.</b> `:''}${esc(x[k]||'')}</div>`).join('')};
- if(T.length<=1&&E.length<=1)return rows(T[0],E[0]);
- if(T.length===E.length||(E.length&&E.length===T.length-1))return T.map((t,i)=>`<div class="sense mt${i%5}${cc(i)}">${rows(t,E[i],i+1)}${pl(i)}</div>`).join('');
+ if(T.length<=1&&E.length<=1)return rows(T[0],E[0])+df(0);
+ if(T.length===E.length||(E.length&&E.length===T.length-1))return T.map((t,i)=>`<div class="sense mt${i%5}${cc(i)}">${rows(t,E[i],i+1)}${df(i)}${pl(i)}</div>`).join('');
  const tb=T.map((t,i)=>`<div class="sense${cc(i)}"><div class="atr mt${i%5}"><b class="snum">${i+1}.</b> ${esc(t)}</div>${pl(i)}</div>`).join(''),eb=E.length&&ord.includes('en')?`<div class="aen">${E.map((e,i)=>`<span class="mt${i%5}">${esc(e)}</span>`).join(' / ')}</div>`:'';return ord.indexOf('en')===0?eb+tb:tb+eb}
 
 // Metni dokunulabilir kelimelere böler. Harf içermeyen parçalar kelime sayılmaz (tire, sayı).
@@ -434,7 +436,7 @@ async function lxCtxSense(o){
    o.w.tr=tr;o.w.en=en;o.w.amod=Date.now();if(own){own.tr=tr;own.en=en;if(own.note){setNoteField(own,'Türkçe',tr);setNoteField(own,'İngilizce',en)}}}}
  if(idx<0)return;
  n.ctxI=idx;o.ctx.si=idx;const sv=D.words[o.k];if(sv&&sv.seen)sv.seen.forEach(e=>{if(e.id===o.ctx.id&&e.s===o.ctx.s)e.si=idx});
- am.innerHTML=senseHtml(tr,en,{sl:(own||{}).sl,ci:idx,rd:(own||{}).rd,cp:!!(n&&n.ctxS)});bindSl();save();
+ am.innerHTML=senseHtml(tr,en,{sl:(own||{}).sl,ci:idx,rd:(own||{}).rd,cp:!!(n&&n.ctxS),def:(own||{}).def});bindSl();save();
  if(added)toast('📍 Bu cümledeki anlam eklendi: '+r.tr)}
 
 // v343: eski kayıtlarda örnek cümle yerine dersin tüm metni saklanmıştı (ders kelimeleri panelindeki hızlı seviye butonu). Bir kez onarılır.

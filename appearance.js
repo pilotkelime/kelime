@@ -79,7 +79,7 @@ function css(p){
   rule(s+'.di',face(o)+'line-height:'+o.line+';');
   rule(s+'.di>b','font-size:'+o.size+'px;');
   rule(s+'.di>span','font-size:'+o.tr+'px;');
-  rule(s+'.di>span.lx-en','font-size:'+o.tr+'px;');
+  rule(s+'.di>span.lx-en','font-size:'+o.tr+'px;');rule(s+'.di>span.lx-def','font-size:'+o.tr+'px;');
   rule(s+':is(img.th,.dimg)',`width:${o.image}px;height:${o.image}px;flex-basis:${o.image}px;`);
  }
  const targets={
@@ -181,7 +181,7 @@ window.lxPartFont={
  }
 };
 // Sözlük listesinde hangi anlamlar yazsın (varsayılan: Sözlük penceresinde ilk sıradaki anlam; o yoksa diğeri)
-window.lxDictShow=f=>{const p=readerPrefs(),v=p['dl'+f];if(v!==undefined)return!!v;if(p.dlTr!==undefined||p.dlEn!==undefined)return f==='Tr';const en=lxMeanOrder('dc').find(k=>k!=='syn')==='en';return f==='En'?en:!en};
+window.lxDictShow=f=>{const p=readerPrefs(),v=p['dl'+f];if(f==='Def')return!!v;/* v817: İngilizce açıklama, varsayılan kapalı */if(v!==undefined)return!!v;if(p.dlTr!==undefined||p.dlEn!==undefined)return f==='Tr';const en=lxMeanOrder('dc').find(k=>k!=='syn')==='en';return f==='En'?en:!en};
 let last='',style;
 window.lxTypeApply=p=>{
  if(!p.appearance&&!style)return;
@@ -194,7 +194,7 @@ window.lxTypeApply=p=>{
 window.lxTypeOpen=(start,host)=>{
  if(!host&&document.getElementById('lxType'))return;
  const d=host||document.createElement('dialog'),p=readerPrefs(),lesson=!!names[start];
- let k=start,o;const DL={Tr:lxDictShow('Tr'),En:lxDictShow('En')};
+ let k=start,o;const DL={Tr:lxDictShow('Tr'),En:lxDictShow('En'),Def:lxDictShow('Def')};
  let sync=p.dlSync!==false,ratio=0;
  if(!host){d.id='lxType';d.setAttribute('aria-labelledby','lxTypeTitle');document.body.append(d)}
  const get=q=>d.querySelector(q);
@@ -207,7 +207,7 @@ window.lxTypeOpen=(start,host)=>{
    box.innerHTML=`<span style="display:inline-flex;width:${o.icon}px;height:${o.icon}px">${lxIcon('bookopen','solo')}</span><b>Örnek menü satırı</b>`;
   }else if(k==='dict'){
    box.style.cssText=face(o)+'line-height:'+o.line;
-   box.innerHTML=`<span style="width:${o.image}px;height:${o.image}px">${lxIcon('dictionary','solo')}</span><div><b style="font-size:${o.size}px">book</b>${DL.Tr?`<div style="font-size:${o.tr}px">kitap</div>`:''}${DL.En?`<div style="font-size:${o.tr}px">a written work</div>`:''}</div>`;
+   box.innerHTML=`<span style="width:${o.image}px;height:${o.image}px">${lxIcon('dictionary','solo')}</span><div><b style="font-size:${o.size}px">book</b>${DL.Tr?`<div style="font-size:${o.tr}px">kitap</div>`:''}${DL.En?`<div style="font-size:${o.tr}px">volume, title</div>`:''}${DL.Def?`<div style="font-size:${o.tr}px;opacity:.75;font-style:italic">a set of printed pages you read</div>`:''}</div>`;
   }else{
    const m=read(p,'main');
    box.style.cssText=type(k==='gloss'?m:o);
@@ -243,7 +243,7 @@ window.lxTypeOpen=(start,host)=>{
   ${child?'<label class="lt-link lt-sw"><input type="checkbox" role="switch" '+(follow?'checked':'')+'>Ana ders metninin ayarlarını kullan</label>':''}
   ${follow?'<p>Bu bölüm dersin varsayılan oranlarını kullanır. Ayrı düzenlemek için bağlantıyı kaldır.</p>':
    '<div class="lt-card">'+fields.map(f=>slider(f)+(k==='dict'&&f==='tr'?`<label class="lt-link lt-sw"><input type="checkbox" role="switch" data-sync ${sync?'checked':''}> Kelime kartı ve anlam birlikte büyüsün</label>`:'')).join('')+
-   (k==='dict'?['Tr','En'].map(f=>`<label class="lt-link lt-sw"><input type="checkbox" role="switch" data-dl="${f}" ${DL[f]?'checked':''}> ${f==='Tr'?'🇹🇷 Türkçe anlam':'🇬🇧 İngilizce anlam'} görünsün</label>`).join(''):'')+'</div>'+
+   (k==='dict'?['Tr','En','Def'].map(f=>`<label class="lt-link lt-sw"><input type="checkbox" role="switch" data-dl="${f}" ${DL[f]?'checked':''}> ${f==='Tr'?'🇹🇷 Türkçe anlam':f==='En'?'🇬🇧 İngilizce eş anlam':'📘 İngilizce açıklama'} görünsün</label>`).join(''):'')+'</div>'+
    (lesson?'<h4>Kalınlık</h4><div class="lt-grid">'+choices('weight',{normal:'Normal',bold:'Kalın'})+'</div><h4>Yazı rengi</h4><div class="lt-grid">'+choices('color',colors)+'</div>':'')+
    '<h4>Yazı tipi</h4><p>Örnekler cihazındaki yazı tipleriyle gösterilir. Bazıları aynı görünebilir.</p><div class="lt-grid">'+
    choices('font',Object.fromEntries(Object.entries(fonts).map(([id,[label,note]])=>[id,`<b>${label} · Aa</b><small>${note}</small>`])))+
@@ -263,7 +263,7 @@ window.lxTypeOpen=(start,host)=>{
    for(const key of lesson?Object.keys(names):[k]){
     if(p.appearance?.[key])current.appearance[key]=p.appearance[key];else delete current.appearance[key];
    }
-   if(k==='dict'){current.dlTr=DL.Tr;current.dlEn=DL.En;if(sync)delete current.dlSync;else current.dlSync=false}
+   if(k==='dict'){current.dlTr=DL.Tr;current.dlEn=DL.En;if(DL.Def)current.dlDef=true;else delete current.dlDef;if(sync)delete current.dlSync;else current.dlSync=false}
    D.readerPrefs=current;applyReaderPrefs();
  }
  let dirty=false;function live(){dirty=true;commit();saveUi()}// v803: Kaydet düğmesi yok; her değişiklik anında kalıcı
@@ -287,7 +287,7 @@ window.lxTypeOpen=(start,host)=>{
   if(act==='cancel')return d.close();
   if(step){const el=b.parentNode.querySelector('input');if(+step>0)el.stepUp();else el.stepDown();change(el);return}
   if(choice==='section'){k=b.value;render();if(!host)d.scrollTop=0;return}
-  if(act==='reset'){if(k==='dict'){DL.Tr=true;DL.En=false;sync=true}write(p,k,null);render();live();if(!host)d.scrollTop=0;return}
+  if(act==='reset'){if(k==='dict'){DL.Tr=true;DL.En=false;DL.Def=false;sync=true}write(p,k,null);render();live();if(!host)d.scrollTop=0;return}
   if(choice){
    o[choice]=b.value;write(p,k,o);preview();live();
    d.querySelectorAll('[data-choice="'+choice+'"]').forEach(btn=>btn.setAttribute('aria-pressed',btn===b));

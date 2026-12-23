@@ -15,7 +15,7 @@ async function lxBlankEnsure(){
  x.fillText('Resim bekleniyor',160,128);
  await putImgs([[LX_BLANK,await c.convertToBlob({type:'image/png'})]])
 }
-const LX_KEEP=['flag','cfx','lem','nolink','cfxH','w','l','s','lv','tr','en','ex','extr','ar','pos','hint','cefr','category','tags','aiSenses','imgs','img','gs','gsh','rd','sl','alt','of','sn','susp','sck','sgk'];
+const LX_KEEP=['flag','cfx','lem','nolink','cfxH','w','l','s','lv','tr','en','ex','extr','ar','pos','hint','cefr','category','tags','aiSenses','def','imgs','img','gs','gsh','rd','sl','alt','of','sn','susp','sck','sgk'];
 function lxClaudeRow(k,w){
  const r={rev:lxRevision(w),trev:lxTextRev(w)};
  for(const n of LX_KEEP)if(w[n]!==undefined&&w[n]!==''&&w[n]!==null)r[n]=w[n];
@@ -66,10 +66,10 @@ async function lxGapScan(el){
 let lxExportBusy=false;
 // v798: indirilen dosyanın içinde yapay zekâya yazılmış tam talimat da gider; ayrıca bir şey yazmak gerekmez
 function lxFixGuide(gaps){return ['GÖREV: Bu dosya Lexora kelime uygulamasının kart dosyasıdır. '+(gaps?'"words" içindeki her ana kartın "issues" listesinde yazan eksikleri tamamla.':'Kartların metnini aşağıdaki şablona göre denetle ve düzelt.')+' Kullanıcıya soru sorma; doğrudan düzeltme dosyasını hazırla.',
-'ÇIKTI: Yalnız bir JSON dosyası ver (adı lexora-duzeltme.json). Biçim: {"format":"lexora-claude-fix-v1","cards":[{"key":"de:arbeiten","rev":"<dosyadaki rev aynen>","trev":"<dosyadaki trev aynen>","card":{"lemma":"arbeiten","forms":"arbeiten – arbeitet – arbeitete – hat gearbeitet","pos":"Verb","cefr":"A1","yds":false,"freq":3,"category":"Günlük","hint":"…<b>…</b>…","senses":[{"tr":"çalışmak","en":"to work","sentence":"… <b>arbeitet</b> 💼.","sentence_tr":"… <b>çalışır</b>.","image_prompt":"…","from":1}]}}]}',
+'ÇIKTI: Yalnız bir JSON dosyası ver (adı lexora-duzeltme.json). Biçim: {"format":"lexora-claude-fix-v1","cards":[{"key":"de:arbeiten","rev":"<dosyadaki rev aynen>","trev":"<dosyadaki trev aynen>","card":{"lemma":"arbeiten","forms":"arbeiten – arbeitet – arbeitete – hat gearbeitet","pos":"Verb","cefr":"A1","yds":false,"freq":3,"category":"Günlük","hint":"…<b>…</b>…","senses":[{"tr":"çalışmak","en":"to work · tätig sein","def":"to do a job to earn money","sentence":"… <b>arbeitet</b> 💼.","sentence_tr":"… <b>çalışır</b>.","image_prompt":"…","from":1}]}}]}',
 'KARTLAR: Yalnız ana kayıtlar (key içinde # olmayan, "of" ve "sn" alanı olmayan). key, rev ve trev değerlerini aynen kopyala. lemma = dosyadaki kelime (w) aynen.',
 'ANLAMLAR: En fazla 4 anlam, en sık kullanılan 1. sırada; nadir, argo, arkaik yok. "from" eski anlamın numarasıdır (1\'den başlar); yeni anlam için 0. Her eski anlam ya bir "from" ile eşlenir ya da numarası card.drop listesine yazılır (ör. "drop":[3]); hiçbiri atlanmaz, hiçbiri iki kez yazılmaz. Kelimenin dosyada hiç anlamı (tr) yoksa bütün anlamlarda "from":0 yaz. "ex" kelimenin derste geçtiği cümledir: o cümledeki anlam mutlaka kartta olsun.',
-'ALANLAR: tr = Türkçe karşılık (eş anlamlılar virgülle). en = İngilizce karşılık. sentence_tr = doğal Türkçe çeviri, karşılık <b></b> içinde. Hedef kelime cümlede aynen <b></b> içinde, hemen ardından tek emoji, noktalamadan önce. freq 1–3, cefr A1–C2. hint = Türkçe ses benzerliği ya da ek/kök ipucu, anahtar kısım <b></b>. forms: fiilde çekimler, Almanca isimde "der Tag, -e". pos yalnız şu değerlerden biri: Noun, Verb, Adjective, Adverb, Phrase, Phrasal verb, Idiom, Preposition, Pronoun, Conjunction, Interjection (Almancada da böyle; Substantiv yazma). Boş bırakma, "X" yazma. image_prompt = o cümlenin tek, çizilebilir sahnesi (İngilizce).',
+'ALANLAR: tr = Türkçe karşılık (eş anlamlılar virgülle). en = kısa İngilizce karşılık: İngilizce kelimede 1–4 EŞ ANLAMLI (virgülle, sözlük açıklaması YAZMA; ör. homemaker → housewife, stay-at-home parent); Almanca ve Rusça kelimede İngilizce karşılık, ardından " · " ve o dilde 1–2 eş anlamlı (ör. example · der Fall, das Muster). en alanında eş anlamlı yerine açıklama cümlesi varsa eş anlamlılarla değiştir. def = kısa, basit İngilizce sözlük açıklaması (en çok 12 kelime; açıklama yalnız buraya yazılır). sentence_tr = doğal Türkçe çeviri, karşılık <b></b> içinde. Hedef kelime cümlede aynen <b></b> içinde, hemen ardından tek emoji, noktalamadan önce. freq 1–3, cefr A1–C2. hint = Türkçe ses benzerliği ya da ek/kök ipucu, anahtar kısım <b></b>. forms: fiilde çekimler, Almanca isimde "der Tag, -e". pos yalnız şu değerlerden biri: Noun, Verb, Adjective, Adverb, Phrase, Phrasal verb, Idiom, Preposition, Pronoun, Conjunction, Interjection (Almancada da böyle; Substantiv yazma). Boş bırakma, "X" yazma. image_prompt = o cümlenin tek, çizilebilir sahnesi (İngilizce).',
 typeof LX_SENT_RULE!=='undefined'?LX_SENT_RULE:'','Eksiği olmayan alanları ve doğru cümleleri değiştirme. Bütün kartları tek dosyada ver; kullanıcı dosyayı Lexora → Kart onarımı ekranından yükleyecek.'].filter(Boolean)}
 async function lxClaudeExport(only,cnt,btn){
  if(lxExportBusy)return;lxExportBusy=true;if(btn)btn.disabled=true;
@@ -114,13 +114,17 @@ async function lxClaudeReadFile(f){
  return j.cards
 }
 const lxCPlain=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
+// v817: sürüm numarası yerine kartın o anki metni (base:{tr,en,ex}) verilmişse ve birebir aynıysa düzeltme güvenle uygulanır
+function lxBaseSame(w,b){return!!b&&['tr','en','ex'].every(f=>typeof b[f]==='string'&&lxCPlain(b[f])===lxCPlain(w[f]))}
+// İngilizce alanında eş anlamlı yerine sözlük açıklaması mı var ("a person who manages the home…")
+function lxEnIsDef(en){return String(en||'').split(/\s+\/\s+|[,;·]/).some(x=>x.trim().split(/\s+/).length>=6||/^\s*(a|an|the|to)\s.+\s(who|that|which|when|where)\s/i.test(x))}
 // Bir düzeltmenin uygulanabilir olup olmadığı (veriyi değiştirmez)
 function lxClaudeCheck(x){
  const w=D.words[x&&x.key];
  if(!w)return 'Kelime yok';
  if(w.of||w.sn)return 'Bağlı kayıt';
  if(![1,2].includes(+w.s))return 'Öğrenilen ya da bilinen kelime değil';
- if(lxRevision(w)!==x.rev&&!(x.trev!=null&&lxTextRev(w)===x.trev))return 'Dosyadan sonra kart değişmiş';// v751: yalnız resim/seviye değiştiyse (trev aynı) düzeltme yine uygulanır
+ if(lxRevision(w)!==x.rev&&!(x.trev!=null&&lxTextRev(w)===x.trev)&&!lxBaseSame(w,x.base))return 'Dosyadan sonra kart değişmiş';// v751: yalnız resim/seviye değiştiyse (trev aynı) düzeltme yine uygulanır
  const c=x.card||{},S=Array.isArray(c.senses)?c.senses:[];
  if(!S.length||S.length>4)return 'Anlam sayısı 1–4 olmalı';
  const empty=v=>typeof v!=='string'||!hasMeaningText(v)||/^(?:x|anlam yok)$/i.test(lxCPlain(v).replace(/&nbsp;|&#160;|[\u200b-\u200d\ufeff]/gi,' ').trim());
@@ -168,6 +172,7 @@ function lxClaudeApply(k,card){
  aiApply(k,{...cardText,senses:S.map(({from,...s})=>s)});
  const w=D.words[k];
  if(card.forms==='')delete w.ar;
+ {const d=S.map(s=>typeof s.def==='string'?lxCPlain(s.def).replace(/\s+\/\s+/g,', '):'');if(d.some(Boolean))w.def=d.map(x=>x||'—').join(' / ');else if(w.def&&senseList(w.def).length!==S.length)delete w.def}
  if(card.cefr)w.cefr=String(card.cefr);if(card.category)w.category=lxCPlain(card.category);
  w.sck=1;w.sgk=1;w.cfx=Date.now();// Claude ile düzeltildi: tam deste aktarımı bu kartın metnini/resmini değiştiremez
 delete w.posq;delete w.sckCtx;delete w.misq;delete w.prep;
@@ -204,7 +209,7 @@ delete w.posq;delete w.sckCtx;delete w.misq;delete w.prep;
  if(had){
   for(const i of Object.keys(kids))delete D.words[k+'#'+(+i+1)];// kaldırılan anlamın kartı geri gelmez
   S.forEach((s,i)=>{const c=s.from>=0?kids[s.from]:null;if(!c)return;const im=out[i]&&out[i]!==LX_BLANK?out[i]:'';
-   D.words[k+'#'+(i+1)]={...c,hint:w.hint,pos:w.pos,cefr:w.cefr,category:w.category,cfxH:w.cfx,sn:i+1,tr:lxCPlain(s.tr),en:lxCPlain(s.en),ex:lxCPlain(s.sentence),extr:lxCPlain(s.sentence_tr),img:im,imgs:im?[im]:[]};lxKidNote(k+'#'+(i+1),card,s,w)})
+   D.words[k+'#'+(i+1)]={...c,hint:w.hint,pos:w.pos,cefr:w.cefr,category:w.category,cfxH:w.cfx,sn:i+1,tr:lxCPlain(s.tr),en:lxCPlain(s.en),def:s.def?lxCPlain(s.def):undefined,ex:lxCPlain(s.sentence),extr:lxCPlain(s.sentence_tr),img:im,imgs:im?[im]:[]};lxKidNote(k+'#'+(i+1),card,s,w)})
  }
  // sarı bayrak (metin hatası) düzeltme gelince kalkar
  if(w.flag===2)w.flag=0;for(let i=1;i<=8;i++){const x=D.words[k+'#'+i];if(x&&x.flag===2)x.flag=0}
@@ -237,7 +242,7 @@ async function lxClaudeCommit(ok,say=()=>{},join=false){
 async function lxTextGaps(){const GI=new Map();for(const lg of ['en','de','ru']){await new Promise(r=>setTimeout(r,20));let rows=[];try{rows=lxFixRows(lg)}catch(e){}
   for(const r of rows){const w=D.words[r.key],pk=r.key.includes('#')?r.key.split('#')[0]:((w&&w.of)||r.key),p=D.words[pk];if(!p||p.of||p.sn||![1,2].includes(+p.s))continue;const L=GI.get(pk)||[];r.issues.forEach(([g,t])=>L.push((r.sense?r.sense+'. anlam · ':'')+g+': '+t));GI.set(pk,L)}}
  return new Map([...GI].map(([k,v])=>[k,v,lxImp([k,D.words[k]])]).sort((a,b)=>a[2]-b[2]).map(([k,v])=>[k,v]))}
-function lxTextPack(keys,GI,note){const models={},words={};for(const pk of keys){for(const k of [pk,...[1,2,3,4,5,6,7,8].map(i=>pk+'#'+i)]){const w=D.words[k];if(!w)continue;words[k]=lxClaudeRow(k,w);const m=w.note&&D.models&&D.models[w.note.mid];if(m)models[w.note.mid]={name:m.name,flds:m.flds}}words[pk].issues=(GI.get(pk)||[]).slice(0,12)}
+function lxTextPack(keys,GI,note){const models={},words={};for(const pk of keys){for(const k of [pk,...[1,2,3,4,5,6,7,8].map(i=>pk+'#'+i)]){const w=D.words[k];if(!w)continue;words[k]=lxClaudeRow(k,w);const m=w.note&&D.models&&D.models[w.note.mid];if(m)models[w.note.mid]={name:m.name,flds:m.flds}}words[pk].issues=(GI.get(pk)||[]).slice(0,12).concat(pk.startsWith('en:')&&lxEnIsDef(D.words[pk]?.en)?['İngilizce: en alanında açıklama var, 1–4 eş anlamlıyla değiştir']:[])}
  const g=lxFixGuide(true);g[g.length-1]=note;return JSON.stringify({talimat:g,format:'lexora-claude-v1',appv:typeof APPV!=='undefined'?APPV:0,at:Date.now(),models,words})}
 // Drive'dan gelen düzeltmeyi sorusuz uygular. Güvenli sınır: anlam silen ya da resimli bir cümleyi değiştiren kart UYGULANMAZ, incelemeye ayrılır (held).
 const LX_POS_MAP={substantiv:'Noun',nomen:'Noun',isim:'Noun',fiil:'Verb',adjektiv:'Adjective','sıfat':'Adjective',adverbium:'Adverb',zarf:'Adverb',öbek:'Phrase','präposition':'Preposition',konjunktion:'Conjunction',interjektion:'Interjection'};

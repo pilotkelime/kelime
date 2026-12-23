@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v817: en alanı = EŞ ANLAMLI (kullanıcı kararı), sözlük açıklaması ayrı alanda w.def (anlamlar ' / ', boş '—'); Görünüm → Sözlük 'İngilizce açıklama' anahtarı (readerPrefs.dlDef, varsayılan kapalı) liste + kartta gösterir. lxFixGuide'a kural eklendi; pakette açıklamalı en 'issues'a yazılır (lxEnIsDef). Düzeltme dosyasında rev yerine base:{tr,en,ex} olabilir (lxBaseSame); 'duzeltme-*' adlı dosyalar. Sözlük satırında ses ve seviye altlı üstlü (.dact). Test: en-syn-v817.
 - v816: ÖZEL AD: çeviri servisi büyük harfli kelimeyi aynen geri verir ve sözlük karşılığı yoksa (lxEcho, localStorage 'lexora-echo', yalnız cihazda) lxPn ad sayar → pembe / 'Özel ad' listesi. Almancada artikel sonrası, sözlükteki kelime ve küçük harfli geçen kelime hariç. 'Mavi yap' (unign) geçerli kalır. Test: name-echo-v816.
 - v815: setLevel ilk öğrenmeye alışta addAt yazar (balon, +, liste, kart: hepsi) → 'Son eklenen / güncellenen' filtresi (eski adı Son güncellenen) ve 'En yeni' sırası yeni kelimeyi de gösterir; addT eski kayıtlar için due≈sc.pos'tan çıkarır. Test: dict-added-v815.
 - v814: metin cümle modunda mavi kelimeler de altta listelenir; satırlar tek yerden (lxSentNew/lxSentPur, metin+video), sınır yok. ◀ ▶ satırı (.sentnav) fixed, lxSentLift yerleştirir. Dersin Mavi listesine yok say düğmesi (.lw-ign). lxGloss1: 'a|b|c' sözlük karşılığının ilki. Test: sent-list-v814.
