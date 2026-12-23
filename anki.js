@@ -83,7 +83,8 @@ function syncLv(w){if(w&&w.s==1&&(!w.of||w.sn)){w.lv=lvFromSc(sc(w));if(w.sl&&!w
 function slSync(w){const T=senseList(w.tr).length;if(T<2)return;const pk=(w.l||'')+':'+String(w.w||'').toLowerCase(),kids=[];if(conf().senseCards)for(let i=0;i<T;i++){const c=D.words[pk+'#'+(i+1)];if(c&&c.of===pk&&c.sn)kids.push([i,c.s==2?5:(+c.lv||1)])}
  if(kids.length){kids.forEach(([i,v])=>w.sl[i]=v);const m=Math.min(...Object.values(w.sl).map(Number));if(m<5)w.lv=m;return}
  const ks=Object.keys(w.sl).filter(i=>+i<T),mn=Math.min(...ks.map(i=>+w.sl[i])),lv=w.lv;if(!ks.length||mn===lv||mn>=5)return;ks.forEach(i=>{if(lv>mn?w.sl[i]<lv:+w.sl[i]===mn)w.sl[i]=lv})}
-function setLevel(w,lvl){if(lvl>=5){w.s=2;return}w.s=1;const s=sc(w),now=Date.now();
+// v815: kelime öğrenmeye ilk alındığı an (hangi yoldan olursa olsun) addAt'e yazılır → "En yeni" ve "Son güncellenen"
+function setLevel(w,lvl){if(lvl>=5){w.s=2;return}if(w.s!==1&&!w.of)w.addAt=Date.now();w.s=1;const s=sc(w),now=Date.now();
  if(!w.of){if(lvl===1){if(s.t===2){s.t=3;s.step=0;s.due=now;s.lr=now}}
   else if(lvFromSc(s)!==lvl){const iv={2:3,3:10,4:30}[lvl];s.t=2;s.ivl=iv;s.fac=s.fac||2500;s.due=dayStart(now)+iv*DAY;s.lr=now;s.reps=Math.max(1,s.reps||0);if(s.stab!=null||conf().fsrs){s.stab=iv;s.diff=s.diff||5}}}
  w.lv=w.of?lvl:lvFromSc(s)}

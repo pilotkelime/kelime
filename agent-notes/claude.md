@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v815: setLevel ilk öğrenmeye alışta addAt yazar (balon, +, liste, kart: hepsi) → 'Son eklenen / güncellenen' filtresi (eski adı Son güncellenen) ve 'En yeni' sırası yeni kelimeyi de gösterir; addT eski kayıtlar için due≈sc.pos'tan çıkarır. Test: dict-added-v815.
 - v814: metin cümle modunda mavi kelimeler de altta listelenir; satırlar tek yerden (lxSentNew/lxSentPur, metin+video), sınır yok. ◀ ▶ satırı (.sentnav) fixed, lxSentLift yerleştirir. Dersin Mavi listesine yok say düğmesi (.lw-ign). lxGloss1: 'a|b|c' sözlük karşılığının ilki. Test: sent-list-v814.
 - v813: METİN OTOMASYONU: gemdrive.js lxTxt. Metni eksik ana kartlar (lxTextGaps, claudefix.js) 10'arlı paketle Drive 'Lexora Otomasyon/Metni Düzeltilecek' klasörüne; Claude zamanlanmış görevi doldurup 'Metni Tamamlananlar'a koyar; takeText saatte bir alır, lxClaudeAuto sorusuz uygular (anlam silen / resimli cümleyi değiştiren kart 'İncele'ye ayrılır). 10 dolmazsa 2 saat bekler. Durum D.txtOut. lxClaudeCommit tek uygulama yolu. Test: text-loop-v813.
 - v812: RESİM BEKLEYENLER: gemdrive.js lxGemOut resmi eksik ilk 1.000 kartı (dil başına, çalışma sırası) Drive'da Lexora'nın açtığı 'Resim Bekleyenler' klasörüne tek dosya olarak koyar ve günceller (drive.file izni, appProperties lexoraGemOut); yeni resim yerleşince hemen, yoksa 6 saatte bir ve yalnız liste değiştiyse. Gemini talimatı aynı klasörde txt. gslSent (elle indirme) kaydına dokunmaz. Test: gem-out-v812.
