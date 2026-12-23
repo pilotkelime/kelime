@@ -9,9 +9,10 @@ Only Claude edits this file. Read the other files in this folder before you star
 1. "Dil ekle" seçeneği (Yunanca dahil; her dil aynı kart/puan/takip). YAPILMADI.
 2. LingQ toplama (el 80, ru 80, de 60, en 60 kurs) Chrome sekmesinde sürüyor → hasat, Drive'a yükleme, katalog birleştirme. Ayrıntı aşağıda "SÜRMEKTE".
 3. Gemini resim denemesi: Drive 'Resim Bekleyenler/DENEME 10 kart - İngilizce|Almanca.apkg'; Pilot iki ayrı Gemini sohbetine deneme talimatını verecek; sonuç bekleniyor. Tutarsa kalıcı talimat (uygulamadaki 'Gemini talimatı'), deneme dosyaları kaldırılır.
-4. Kök düzeltmesi 1. dosya (kok-20261223-1204.json, 1.309 işlem) Drive'da; telefonda uygulandığı ve Pilot'un kontrolü bekleniyor.
-5. Kök 2. aşama: emin olunamayan ~1.306 kelime Claude otomasyonuna cümlesiyle (metin paketine 'kök' alanı).
-6. Kök 3. aşama: tahminle bağlamayı (lemmaCands/linkForms/findLemma) tabloyla değiştir; kök denetimini zamanlı göreve bağla; aile bağı gösterimi.
+4. Kök düzeltmeleri Drive'da ('Metni Tamamlananlar'): kok-20261223-1204.json (1.309 işlem) + kok-20261223-1230.json (60 işlem: Almanca ters bağlar kaufen↛kauf vb. ayrılıp çekimler fiile bağlandı; elle seçilmiş İngilizce 17). Telefonda uygulandığı ve Pilot'un kontrolü bekleniyor (geri alma: {"format":"lexora-root-fix-v1","undo":true}).
+5. Kök günlük otomasyonu: 'Lexora kök denetimi' zamanlı görevi (her gün 22:41; kokler.json.gz → tools/kok/denetim.py <liste> <çıktı> <önceki kok dosyaları> → 300'den az işlemse yükle). OLUŞTURMA İZNİ BEKLİYOR (otomatik mod engelledi, Pilot'a soruldu 23.12 12:25). Talimat metni bu sohbetin kaydında.
+6. Kök kalanlar: incelemede ~1.260 kelime. Çoğu doğru bağ (meeting→meet 'ayrı sözcük olabilir' 724; billionaires→billionaire tek kaynak 198) → dokunma. Asıl kalan hata: Almanca çekim, doğru kök (fiil) isim köke bağlı ve araç emin değil (antwortet→antwort; antworten→antwort bağlı) ~40; kökü kart olmayanlar (blickte→blick, blicken yok) ~30. Sonra: yeni kelimede tahminle bağlamayı (lemmaCands/linkForms/findLemma) tabloyla değiştir; metin paketine 'kök' alanı; aile bağı gösterimi.
+SIRA (Pilot 23.12 12:11): kök → LingQ dersleri → eşitlemede sorun var mı kontrol → "Dil ekle" (ana sayfada, menü olarak; LingQ'dan çeviri çekmeden).
 7. Kart onarımı bölümü zamanla kaldırılacak (şimdilik duruyor).
 8. BEKLEMEDE (Pilot'un kararı): yedek işi; Gemini kalıcı resim otomasyonunu başlatma zamanı.
 9. Bilinen bozuk test: sense-sent-tr (known-failing'de).
