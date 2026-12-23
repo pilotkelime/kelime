@@ -17,14 +17,16 @@ const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));
  const secs=[...document.querySelectorAll('.kf-sec h3')].map(e=>e.textContent.replace(/\s+/g,' ').trim()),cards=document.querySelectorAll('.kf-card').length,stat=document.getElementById('depoStat').textContent,over=document.documentElement.scrollWidth>innerWidth;
  depoSet('q','nachrichten');await W(150);const found=[...document.querySelectorAll('.kf-grid .kf-card b')].map(e=>e.textContent);depoSet('q','');
  depoCourse('de:1001');await W(200);const les=document.querySelectorAll('.depo-l').length,allBtn=document.querySelector('.depo-all').textContent;
+ const nP=D.texts.length;await depoLesson('de:1001',2);await W(300);const prev={n:D.texts.length-nP,tx:document.querySelector('.dp-tx').textContent,st:document.querySelectorAll('.dp-st span').length,au:!!document.querySelector('.dp-au'),btn:[...document.querySelectorAll('.dp-act button')].map(b=>b.textContent)};
  await depoAdd('de:1001',2,1);await W(900);const n1=D.texts.length,x=D.texts.find(t=>t.lqid===2),cur1=D.texts[cur]&&D.texts[cur].lqid;
  go('depo');await W(300);const got=(document.querySelector('.kf-cv em')||{}).textContent;await depoAdd('de:1001');await W(500);const n2=D.texts.length;
  const packReads=calls.filter(c=>/PACK/.test(c));
  // önbellekten açılış: katalog yeniden inmez
  depoDebug.reset();const c0=calls.length;go('depo');await W(700);const again=calls.slice(c0),cards2=document.querySelectorAll('.kf-card').length;
  range=false;depoDebug.reset();await depoDebug.loadIndex(false);await depoAdd('de:1002');await W(400);const n3=D.texts.length;
- return{n:[n1-n0,n2-n1,n3-n2],secs,cards,stat,over,found,les,allBtn,cues:x.cues.map(q=>q.a),t1:x.cues[1].t,est:x.cueEst,cur1,got,packReads,z:kat[0].z,o:kat[0].o,again,cards2,methods:[...new Set(calls.map(c=>c.split(' ')[0]))],cat:D.courses.find(c=>c.lqid===1001).cat}});
+ return{prev,n:[n1-n0,n2-n1,n3-n2],secs,cards,stat,over,found,les,allBtn,cues:x.cues.map(q=>q.a),t1:x.cues[1].t,est:x.cueEst,cur1,got,packReads,z:kat[0].z,o:kat[0].o,again,cards2,methods:[...new Set(calls.map(c=>c.split(' ')[0]))],cat:D.courses.find(c=>c.lqid===1001).cat}});
 assert.deepStrictEqual(r.secs,['Temel Kurslar 1','Haber 1']);assert.strictEqual(r.cards,2);assert(/2 kurs · 5 ders/.test(r.stat),r.stat);assert(!r.over);assert.deepStrictEqual(r.found,['Tagesschau Nachrichten']);assert.strictEqual(r.les,3);assert(/\(3 ders\)/.test(r.allBtn));
+assert.strictEqual(r.prev.n,0,'önizleme hiçbir şey eklemez');assert(/schöne Grüße/.test(r.prev.tx)&&/Merhaba/.test(r.prev.tx));assert.strictEqual(r.prev.st,4);assert(r.prev.au);assert.deepStrictEqual(r.prev.btn,['Dersi ekle ve aç','Kursu ekle (3 ders)']);
 assert.deepStrictEqual(r.n,[1,2,2],'tek ders, kalan kurs, Range desteklenmeyen yanıt');assert.deepStrictEqual(r.cues,[0,0.81,4.86]);assert.strictEqual(r.t1,'Ute: Hallo, schöne Grüße 👋');assert.strictEqual(r.est,undefined);assert.strictEqual(r.cur1,2);assert.strictEqual(r.got,'1/3');
 assert.deepStrictEqual(r.packReads,['GET files/PACK?alt bytes='+r.o+'-'+(r.o+r.z-1)],'yalnız o kursun baytları, bir kez');assert(!r.again.some(c=>/KAT/.test(c)),'katalog önbellekten');assert.strictEqual(r.cards2,2);
 assert.deepStrictEqual(r.methods,['GET'],'Drive’a yazma isteği yok');assert.strictEqual(r.cat,'Temel Kurslar');assert(!errs.length,errs.join());console.log('OK depo');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

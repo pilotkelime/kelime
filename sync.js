@@ -313,11 +313,17 @@ async function runUnlocked(say,interactive,policy,recovering){
    const lessonProgress=label=>say(label+' '+done+'/'+lessonTotal+' · '+(lessonTotal-done)+' kaldı');
    lessonProgress('Dersler eşitleniyor…');
    const lessonDone=label=>{done++;if(done%10===0||done===lessonTotal)lessonProgress(label)};
-   await pool(down,5,async([id,rem,both])=>{const o=JSON.parse(await getText(rem.id));const cur=(D.texts||[]).findIndex(x=>x&&x.id===id);
+   // v820: dersin kursu bu cihazda yoksa önce Drive'daki kurs bilgisi alınır. Öteki cihaz kursu henüz yüklemediyse ders bekletilir;
+   // yoksa ders "Derslerim"e düşüyor ve yanlış yeriyle geri yükleniyordu.
+   let remRest=null,waitL=0;const restOf=async()=>remRest||(remRest=(async()=>{const o={c:new Map(),g:new Set()};if(F.rest){const j=JSON.parse(await getText(F.rest.id));(Array.isArray(j.courses)?j.courses:[]).forEach(c=>c&&c.id&&o.c.set(c.id,c));(Array.isArray(j.gone)?j.gone:[]).forEach(x=>o.g.add(x))}return o})());
+   const courseReady=async o=>{if(!o||!o.c||(D.courses||[]).some(c=>c&&c.id===o.c))return true;const r=await restOf();if(r.g.has(o.id))return false;const q=r.c.get(o.c);if(q&&!r.g.has(q.id)&&!G.has(q.id)){if(!(D.courses||[]).some(c=>c&&c.id===q.id)){D.courses=D.courses||[];D.courses.push(q)}return true}
+    /* kurs iki cihazda ayrı eklenip birleştirilmişse ders kalan kursa bağlanır */if(q){const tw=(D.courses||[]).find(c=>c&&c.l===q.l&&c.n===q.n);if(tw){o.c=tw.id;return 'moved'}}return Date.now()-(o.mt||0)>864e5};
+   await pool(down,5,async([id,rem,both])=>{const o=JSON.parse(await getText(rem.id));const rdy=await courseReady(o);if(!rdy){waitL++;return}const cur=(D.texts||[]).findIndex(x=>x&&x.id===id);
      if(both&&cur>=0&&((D.texts[cur].mt||0)>(o.mt||0))){up.push([id,D.texts[cur],rem]);return}
      if(cur>=0)D.texts[cur]=o;else{if(!D.texts)D.texts=[];D.texts.push(o)}
-     base.th[id]=hj(o);applied++;lessonDone('Dersler alınıyor…')});
+     base.th[id]=rdy==='moved'?rem.appProperties.h:hj(o);applied++;lessonDone('Dersler alınıyor…')});
    await pool(up,4,async([id,t,rem])=>{const h=hj(t);await put('L-'+id,JSON.stringify(t),'application/json',rem&&rem.id,{h});base.th[id]=h;lessonDone('Dersler gönderiliyor…')});
+   if(waitL)say(waitL+' dersin kurs bilgisi bekleniyor…');
    if(tot){dirty=true;await ckpt()}}
   // 2) ayarlar/dersler (anahtar bazlı)
   say('Ayarlar eşitleniyor…');

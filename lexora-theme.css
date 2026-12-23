@@ -5001,3 +5001,17 @@ body.dsel-mode #dlist .drow::before{width:30px!important;height:30px!important}
 #v #dlist .drow .dact .lvc:not(.l1):not(.l2):not(.l3):not(.l4){background:var(--soft,var(--card));border:1px solid var(--line)}
 #v #dlist .drow .dact .lvc svg{width:20px;height:20px}
 #v #dlist .drow{align-items:center;overflow:hidden}
+/* v820: Keşfet — kurs ve ders önizleme */
+#sh2 .dp-top{display:flex;align-items:center;gap:12px;flex:0 0 auto}#sh2 .dp-top .depo-x{flex:0 0 44px;display:grid;place-items:center;font-size:20px;line-height:1}
+.dp-cv{flex:0 0 72px;width:72px!important}.dp-cv i{font-size:28px}
+.dp-tt{flex:1 1 auto;min-width:0;display:grid;gap:3px}.dp-tt b{font-size:17px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere}.dp-tt small{opacity:.75;line-height:1.35;overflow-wrap:anywhere}.dp-tt .dp-got{opacity:1;font-weight:700;color:var(--ac)}
+#sh2 .depo-desc{flex:0 0 auto;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}#sh2 .depo-desc.on{display:block;max-height:30vh;overflow:auto}
+#sh2 .depo-all{flex:0 0 auto}
+.dp-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px}
+.dp-st{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.dp-st span{display:grid;justify-items:center;gap:2px;padding:8px 2px;border-radius:12px;background:var(--soft,#8881);font-size:11.5px;text-align:center;line-height:1.2}.dp-st b{font-size:18px}
+.dp-au{width:100%;height:44px;flex:0 0 auto}.dp-yt{position:relative;border-radius:14px;overflow:hidden;flex:0 0 auto}.dp-yt img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}.dp-yt span{position:absolute;left:10px;bottom:10px;padding:5px 10px;border-radius:10px;background:#000b;color:#fff;font-weight:700;font-size:13px}
+.dp-tx p{margin:0 0 12px;display:grid;gap:3px}.dp-tx span{font-size:17px;line-height:1.45;overflow-wrap:anywhere}.dp-tx small{font-size:14px;line-height:1.4;opacity:.7;font-style:italic}.dp-tx .dp-more{opacity:.65;text-align:center;font-size:14px}
+.dp-act{flex:0 0 auto;display:grid;gap:8px;padding-top:4px}.dp-act .lx-btn{width:100%;min-height:48px;margin:0}
+#sh2 .dp-tt small,#sh2 .dp-tx small,#sh2 .dp-tx span{text-align:left!important;justify-self:start}#sh2 .dp-tt{text-align:left}
+#sh2 .depo-sh .lx-btn-primary.depo-all{background:var(--ac)!important;color:#fff!important;border-color:var(--ac)!important}
+#sh2 .depo-sh .dp-top .depo-x:first-child{font-size:26px;padding-bottom:3px}

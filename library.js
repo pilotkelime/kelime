@@ -11,7 +11,7 @@ function dedupeLib(){let ch=false;D.gone=Array.isArray(D.gone)?D.gone:[];const G
  D.texts.forEach(t=>{if(!t.n||!t.id)return;const L=seen[t.l+'|'+t.c+'|'+t.n]||(seen[t.l+'|'+t.c+'|'+t.n]=[]),z=L.findIndex(o=>lxSameLesson(o,t)),p=L[z];/* v805: yalnız İÇERİĞİ de aynı olan ders birleşir; aynı adlı farklı ders silinmez */if(!p)L.push(t);else{const a=sc(t)>sc(p)||(sc(t)===sc(p)&&t.id<p.id)?t:p;L[z]=a;rm.add(a===t?p:t)}});
  if(rm.size){D.texts=D.texts.filter(t=>!rm.has(t));rm.forEach(t=>D.gone.push(t.id));ch=true;if(D.last&&!D.texts.some(t=>t.id===D.last))D.last=null}
  try{if(window.lqDedupeLessons&&lqDedupeLessons())ch=true}catch(e){}
- if(D.gone.length>5000)D.gone=D.gone.slice(-5000);return ch}
+ if(D.gone.length>20000)D.gone=D.gone.slice(-20000);return ch}
 const tomb=ids=>{D.gone=Array.isArray(D.gone)?D.gone:[];ids.filter(Boolean).forEach(i=>D.gone.push(i))};
 function delCDo(){const id=D.curCourse;lxTrash.lessons(D.texts.filter(t=>t.c===id).map(t=>t.id),[id]);tomb([...D.texts.filter(t=>t.c===id).map(t=>t.id),id]);D.texts=D.texts.filter(t=>t.c!==id);D.courses=D.courses.filter(c=>c.id!==id);save();go('lib')}
 function ensureCourses(){let ch=false;if(!D.courses){D.courses=[];ch=true}
