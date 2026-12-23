@@ -23,6 +23,7 @@ SIRA (Pilot 23.12 12:11): kök → LingQ dersleri → eşitlemede sorun var mı 
 7. Kart onarımı bölümü zamanla kaldırılacak (şimdilik duruyor).
 8. BEKLEMEDE (Pilot'un kararı): yedek işi; Gemini kalıcı resim otomasyonunu başlatma zamanı.
 9. Bilinen bozuk test: sense-sent-tr (known-failing'de).
+16. PİLOT'LA KONUŞULACAK (23.12 16:24, 'not al, bana hatırlat'): Lexora'da 'biliyorum' (✓) denen kelimenin AnkiDroid'deki kartı doğrudan askıya alınsın mı? Bugünkü durum: isCard yalnız s==1 → bilinenler Anki dosyasına hiç konmaz, bu yüzden AnkiDroid'de önceden var olan kart açık kalır. Fikir: bilinen + note'u olan kartlar dosyaya queue=-1 (askıda) ile konsun; önce içe aktarmanın var olan kartın askı durumunu değiştirip değiştirmediği denenmeli. Konuşmadan yapılmayacak.
 
 ## Last releases
 - v855 (Pilot: 'yuvarlak sayıların üzerine binmiş'): ders ilerleme sayısı (12/56) yuvarlağın altında boşluklu ve her konumda tam ortasında (lexora-theme.css sonu; eskiden baş/sonda 36 px'e sabitlenip yana kayıyordu). Test: prog-count-v855.
