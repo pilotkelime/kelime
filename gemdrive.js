@@ -67,15 +67,59 @@ const GUIDE=l=>{const N=LN[l]||l;return `LEXORA RESİM ÜRETİM TALİMATI · ${N
 
 Bu sohbet YALNIZ ${N} kartları içindir. Başka dilin dosyasına ve klasörüne dokunma.
 
-1. KAYNAK: Drive > "Lexora Otomasyon" > "Resim Bekleyenler" > "Resim bekleyenler - ${N}.apkg". Benden dosya bekleme. Her çalışmanın başında bu dosyanın Drive'daki SON hâlini yeniden indir; eski kopyayı kullanma. Dosyayı Lexora kendisi günceller: resmi gelen kart dosyadan düşer, yeni eklenen kelimeler ve resmi hatalı bulunan kartlar eklenir. Dosyada en çok 1000 kart olur; sen bitirdikçe sıradakiler gelir.
-2. KİMLİK: Her kartın "lxslot_" ile başlayan bir etiketi var; bu kartın kimliğidir. Kartta ayrıca "lxredo_" ile başlayan etiket varsa kimlik bu iki etiketin birlikte yazılmış hâlidir (ör. "lxslot_1_abc123 lxredo_k3f9").
-3. AYNI KARTI İKİ KEZ ÜRETME: "Yüklenecek ${N} Anki" klasöründe "Üretilenler - ${N}.txt" adlı bir liste tut; her satır ürettiğin bir kartın kimliği. Çalışmaya başlarken listeyi Drive'dan oku ve listede olan kimlikleri ATLA (kart dosyada hâlâ dursa bile: Lexora resmi henüz almamış olabilir). Her paketi klasöre koyduktan hemen sonra o paketteki kimlikleri listeye ekle. Liste yoksa oluştur.
-4. SIRA: Dosyadaki kartlar önem sırasındadır. En baştan başla, listede olmayan ilk 35 kartı al.
-5. YENİDEN ÇİZİLECEK KARTLAR: "lxredo_" etiketi olan kartın eski resmini kullanıcı hatalı buldu (kırmızı bayrak). Bunlar dosyanın en başındadır, önce onları yap. Aynı lxslot_ etiketini daha önce çizmiş olsan bile bu lxredo_ etiketiyle çizmediysen YENİDEN çiz: cümleyi baştan oku, sahneyi farklı ve cümleye tam uyacak şekilde kur. El, parmak, yüz, nesne sayısı hatalarına ve kesilmiş kafalara dikkat et.
-6. RESİM: Kartın kendi Cümle alanına göre üret; resim o cümleyi anlatmalı. Resmin içine yazı koyma. Resmi kartın "Resim" alanına koy. Kelimeyi, anlamı, cümleyi ve etiketleri hiç değiştirme.
-7. PAKET: 35 kartlık .apkg paketini "Yüklenecek ${N} Anki" klasörüne kaydet. Her pakete yeni bir ad ver.
-8. Listede olmayan kart kalmadıysa bekle; sonraki çalışmada dosyayı yeniden indirip bak.
-9. Lexora paketi kendisi alır ve resmi karta yerleştirir. "Resim Bekleyenler" klasöründeki dosyaları silme, değiştirme.
+1. KAYNAK: Drive > "Lexora Otomasyon" > "Resim Bekleyenler" > "Resim bekleyenler - ${N}.apkg". Benden dosya bekleme. Her çalışmanın başında bu dosyanın Drive'daki SON hâlini yeniden indir; eski kopyayı kullanma. Dosyayı Lexora günceller: resmi gelen kart düşer, yeni kelimeler ve resmi hatalı bulunan kartlar eklenir.
+
+2. KİMLİK: Her kartın "lxslot_" ile başlayan etiketi onun kimliğidir. Kartta "lxredo_" ile başlayan etiket de varsa kimlik, iki etiketin birlikte yazılmış hâlidir (ör. "lxslot_1_abc123 lxredo_k3f9").
+
+3. ÜRETİLENLER LİSTESİ VE TEKRAR KURALI
+"Yüklenecek ${N} Anki" klasöründe "Üretilenler - ${N}.txt" listesini tut, yoksa oluştur. Çalışmaya başlarken oku; her paketi klasöre koyduktan hemen sonra o paketteki kartların kimliklerini satır satır ekle.
+- Kartta "lxredo_" etiketi YOKSA: "lxslot_" etiketi listedeyse kartı atla, değilse üret.
+- Kartta "lxredo_" etiketi VARSA: "lxslot_" etiketi listede olsa bile YENİDEN ÜRET. Yalnızca aynı satırda bu "lxredo_" etiketi de yazıyorsa atla; o düzeltmeyi zaten yapmışsındır.
+- Aynı kart yeniden hatalı bulunursa yeni bir "lxredo_" etiketiyle gelir; onu da yeniden üret.
+- Karar verirken kelimeye değil etiketlere bak. Aynı kelimenin farklı anlamları ayrı kartlardır.
+- Düzelttiğin kartı yeni satır olarak "lxslot_... lxredo_..." biçiminde ekle, eski satırı silme.
+
+4. SIRA: Kartlar önem sırasındadır, "lxredo_" etiketliler en baştadır. En baştan başla, 3. maddeye göre üretilecek ilk 35 kartı al.
+
+5. BEĞENİLMEYEN, YENİDEN ÇİZİLECEK KARTLAR ("lxredo_" etiketli)
+Bu etiket şu demektir: kullanıcı bu kartın önceki resmini gördü, BEĞENMEDİ ve kırmızı bayrakla geri gönderdi. Resimde bir mantık hatası, çizim hatası ya da kelimeyi veya cümleyi yanlış anlatma vardır. Kart yanlışlıkla gelmedi; "bunu zaten çizmiştim" diyerek atlama ve eski resmi aynen geri koyma.
+- Önceki resmi bul: aynı "lxslot_" etiketini "Yüklenecek ${N} Anki" ve "Anki ${N}" klasörlerindeki eski paketlerinde ara. Eski resim bu dosyada yer almaz.
+- Bulduysan resmi kelime, anlam ve cümleyle yan yana koyup 6, 7 ve 8. maddelere göre denetle. Neyin yanlış olduğunu belirle: kelime anlaşılmıyor mu, cümle yanlış mı gösterilmiş, uzuv, yön, yerleşim veya mantık hatası mı var?
+- Yeni resimde bulduğun hataların hepsini düzelt. Eski resmi rötuşlama; sahneyi farklı bir kurguyla baştan çiz.
+- Açık bir hata göremezsen sorun büyük ihtimalle kelimenin yeterince anlaşılmamasıdır: hedef kelimeyi daha açık anlatan bambaşka bir sahne seç.
+- Önceki resmi bulamazsan yine de çiz; cümleyi baştan oku ve yeni bir sahne kur.
+- Bitince yeni resmi eskisiyle karşılaştır. Aynı hata sürüyorsa veya sahne eskisine çok benziyorsa yeniden çiz.
+
+6. HEDEF KELİME VE CÜMLE
+Resmin amacı, hedef kelimenin anlamını bakar bakmaz öğretmektir.
+- Çizmeden önce Kelime, anlam ve Cümle alanlarını birlikte oku. Kelimenin birden çok anlamı varsa yalnız bu cümledeki anlamını çiz.
+- Hedef kelime resmin odağı olsun: en belirgin yerde, net ve büyük. Eylemse tam yapıldığı anı, sıfatsa o özelliği açıkça, soyutsa onu en iyi anlatan somut durumu göster.
+- Cümleyi birebir yansıt: kim, ne yapıyor, nerede, ne zaman, kaç kişi veya nesne. Önemli hiçbir öğeyi atlama.
+- Cümlede olmayan, dikkat dağıtan veya anlamı değiştiren öğe ekleme. Arka plan sade olsun.
+- Deyimleri ve öbek fiilleri kelime kelime çizme; cümledeki gerçek anlamlarını göster.
+
+7. MANTIK VE DOĞRULUK
+- İnsan vücudu: herkesin iki kolu, iki bacağı ve her elinde beş parmağı olsun. Fazla, eksik, birleşik veya kime ait olduğu belirsiz uzuv olmasın. Yüzler düzgün, duruşlar doğal olsun.
+- Yön ve bakış: insanlar yaptıkları işe ve ilgilendikleri kişiye dönük olsun. Örnek: öğretmen ders anlatıyorsa öğrenciler düzenli sıralarda, yüzleri öğretmene ve tahtaya dönük oturur; kimse sağa sola veya duvara dönük oturmaz. Konuşanlar birbirine bakar, sürücü direksiyonda ve yola dönüktür.
+- Yerleşim: masa, sandalye, kapı, araç gibi nesneler gerçek hayattaki yerinde, yönünde ve boyutunda olsun. Havada duran veya iç içe geçen nesne olmasın.
+- Kullanım: aletler gerçekte nasıl tutulup kullanılıyorsa öyle gösterilsin.
+- Tutarlılık: mevsim, hava, saat, kıyafet, meslek ve mekân birbiriyle ve cümleyle uyumlu olsun.
+
+8. KALİTE VE KONTROL
+- Bütün resimler aynı çizim tarzında, net, canlı ve temiz olsun. Sahne kareyi doldursun; beyaz kenar kalmasın, baş ve önemli nesneler kesilmesin.
+- Resmin içinde yazı, harf, rakam veya logo olmasın.
+- Her resmi pakete koymadan önce aç ve sor:
+  a) Cümleyi bilmeyen biri bu resimden hedef kelimeyi anlar mı?
+  b) Resim cümledeki her şeyi doğru gösteriyor mu?
+  c) Uzuv, el, parmak ve yüzler doğru mu?
+  d) Herkes doğru yöne mi bakıyor, nesneler doğru yerde mi?
+  e) Yazı, kesik baş veya beyaz kenar var mı?
+- Tek bir hata bile varsa yeniden çiz ve yeniden kontrol et. Üç denemede düzelmezse sahneyi daha az kişi ve nesneyle sadeleştir. Yine olmuyorsa o kartı pakete ve listeye alma, bana kelimesini yaz.
+- Hız için kaliteden ödün verme. 35. resim de ilk resim kadar özenli olsun.
+
+9. PAKET: Resmi kartın "Resim" alanına koy. Kelimeyi, anlamı, cümleyi ve etiketleri hiç değiştirme. Paketi (en çok 35 kart) .apkg olarak "Yüklenecek ${N} Anki" klasörüne, her seferinde yeni bir adla kaydet. Lexora paketi kendisi alır ve resmi karta yerleştirir.
+
+10. BİTİNCE: Üretilecek kart kalmadıysa bekle; sonraki çalışmada dosyayı yeniden indirip bak. "Resim Bekleyenler" klasöründeki dosyaları silme, değiştirme.
 `};
 async function ftok(inter){try{const t=JSON.parse(localStorage.getItem(FT)||'null');if(t&&t.exp>Date.now()+90000)return t.tok}catch(e){}
  if(typeof lxG!=='undefined'&&lxG.has(FS)){try{return await lxG.token(FS,FT)}catch(e){if(!inter)throw new Error('GIRIS')}}
@@ -98,10 +142,12 @@ async function sendOut(inter,force){if(outBusy||typeof D==='undefined'||!window.
  try{let t=null,dir=null;
   for(const l of outLangs()){const o=O[l]||{},R=typeof lxRedSlots==='function'?lxRedSlots(l):new Map(),rs=[...R].map(x=>x[0]+x[1]).sort().join('|');
    // v830: kırmızı bayrak konunca 6 saat beklenmez (en çok 10 dk)
-   if(!inter&&!force&&Date.now()-(o.at||0)<(rs!==(o.rs||'')&&R.size?10*60000:OUTEVERY))continue;
+   // talimat metni değiştiyse (yeni sürüm) Drive'daki kopya beklemeden yenilenir
+   const gOk=(O.gl||{})[l]===GUIDE(l).length;
+   if(gOk&&!inter&&!force&&Date.now()-(o.at||0)<(rs!==(o.rs||'')&&R.size?10*60000:OUTEVERY))continue;
    try{if(typeof fqLoad==='function')await fqLoad(l)}catch(e){}try{lxSlotWatch(l)}catch(e){}
    const all=lxSlotList(l).list,list=all.slice(0,OUTN),h=String(list.length)+':'+(await lxPhotoHash(new Blob([list.map(x=>x[0]+'|'+lxSlotTag(x[0].split('@')[0],+x[0].split('@')[1],(lxSlotInfo(x[1])[+x[0].split('@')[1]]||{}).ex)+(R.get(x[0])||'')).join('\n')]))).slice(0,24);
-   if(!inter&&o.h===h){O[l]={...o,at:Date.now(),rs};continue}
+   if(gOk&&!inter&&o.h===h){O[l]={...o,at:Date.now(),rs};continue}
    if(!list.length&&!o.h)continue;
    say(LN[l]+' hazırlanıyor… ('+list.length+' kart)');t=t||await ftok(inter);
    dir=dir||await mkdir(t,'dir','Resim Bekleyenler',await home(t));
