@@ -115,9 +115,9 @@ async function lxClaudeReadFile(f){
 }
 const lxCPlain=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
 // v817: sürüm numarası yerine kartın o anki metni (base:{tr,en,ex}) verilmişse ve birebir aynıysa düzeltme güvenle uygulanır
-function lxBaseSame(w,b){return!!b&&['tr','en','ex'].every(f=>typeof b[f]==='string'&&lxCPlain(b[f])===lxCPlain(w[f]))}
+function lxBaseSame(w,b){const n=s=>lxCPlain(s).toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');return!!b&&['tr','en','ex'].every(f=>typeof b[f]==='string'&&n(b[f])===n(w[f]))}
 // İngilizce alanında eş anlamlı yerine sözlük açıklaması mı var ("a person who manages the home…")
-function lxEnIsDef(en){return String(en||'').split(/\s+\/\s+|[,;·]/).some(x=>x.trim().split(/\s+/).length>=6||/^\s*(a|an|the|to)\s.+\s(who|that|which|when|where)\s/i.test(x))}
+function lxEnIsDef(en){return String(en||'').split(/\s+\/\s+|[,;·]/).some(x=>x.trim().split(/\s+/).length>=6||x.trim().split(/\s+/).length>=4&&/\b(and|very|who|that|which)\b/i.test(x)||/^\s*(a|an|the|to)\s.+\s(who|that|which|when|where)\s/i.test(x))}
 // Bir düzeltmenin uygulanabilir olup olmadığı (veriyi değiştirmez)
 function lxClaudeCheck(x){
  const w=D.words[x&&x.key];
