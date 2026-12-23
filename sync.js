@@ -113,7 +113,7 @@ async function list(full){
  const cid=localStorage.getItem(CID),me=await soft(async()=>(await get('about?fields=user(permissionId)')).user.permissionId);
  let c=null;try{c=full||!me?null:await kvGet(LISTKV)}catch(e){}
  if(c&&c.v===1&&c.tok&&c.cid===cid&&c.me===me&&Date.now()-c.at<7*864e5){
-  const got=await soft(async()=>{let pt=c.tok,n=0;const exp=(await kvGet(EXPKV))||[],seen=new Set();const coreP=get('files?spaces=appDataFolder&pageSize=1000&q='+encodeURIComponent("name contains 'w-' or name = 'rest' or name = 'revlog'")+'&fields=nextPageToken,files(id,name,size,appProperties)');coreP.catch(()=>{});
+  const got=await soft(async()=>{let pt=c.tok,n=0;const exp=(await kvGet(EXPKV))||[],seen=new Set();const coreP=get('files?spaces=appDataFolder&pageSize=1000&q='+encodeURIComponent("name contains 'w-' or name = 'rest' or name = 'revlog' or name = 'gemref'")+'&fields=nextPageToken,files(id,name,size,appProperties)');coreP.catch(()=>{});
    for(;;){const j=await get('changes?spaces=appDataFolder&includeRemoved=true&pageSize=1000&pageToken='+encodeURIComponent(pt)+'&fields=nextPageToken,newStartPageToken,changes(fileId,removed,file(id,name,size,appProperties,trashed))');
     for(const x of j.changes||[]){n++;seen.add(x.fileId);if(x.removed||!x.file||x.file.trashed)delete c.m[x.fileId];else{const{trashed,...f}=x.file;c.m[x.fileId]=f}}
     if(j.nextPageToken){pt=j.nextPageToken;continue}if(!j.newStartPageToken)throw new Error('liste');c.tok=j.newStartPageToken;break}
@@ -458,7 +458,11 @@ async function runUnlocked(say,interactive,policy,recovering){
   // v809: aynı resmin Drive'da iki kopyası varsa telefondakiyle aynı olanı geçerlidir (her seferinde yeniden inip çıkmasın)
   for(const k in dup){const a=dup[k];RI[k]=a.find(f=>f.size===LI[k])||a.find(f=>f.size===base.im[k])||a.reduce((x,y)=>y.id<x.id?y:x)}
   const up=[],down=[];
-  for(const k in LI){const r=RI[k];if(!r)up.push(k);else{const rs=+r.size,b=base.im[k];if(rs!==LI[k]){if(b!==undefined&&LI[k]!==b&&rs===b)up.push(k);else if(b!==undefined&&rs!==b&&LI[k]===b)down.push(k);else if(b===undefined)down.push(k);else up.push(k)/* v805: iki tarafta da değişmiş: bu cihazdaki resim geçerli, sessizce atlanmaz */}else if(b!==rs){base.im[k]=rs;dirty=true}}}
+  // v811: Gemini paketinden gelen resim Drive'da zaten var (paketin içinde): yeniden yüklenmez, yalnız kaydı eşitlenir (gemdrive.js lxGemRef)
+  let ref=new Map();if(typeof lxGemRef!=='undefined'){const rf=F.gemref,rh=rf&&rf.appProperties&&rf.appProperties.h,o=await lxGemRef.merge(rf&&rh!==base.gr?JSON.parse(await getText(rf.id)):null),str=JSON.stringify(o),h=h53(str);
+   if(rh!==h&&(Object.keys(o.p).length||Object.keys(o.x).length))await put('gemref',str,'application/json',rf&&rf.id,{h});if(base.gr!==h){base.gr=h;dirty=true}ref=lxGemRef.names(o)}
+  const miss=[...ref.keys()].filter(k=>!(k in LI)&&!RI[k]);
+  for(const k in LI){const r=RI[k];if(!r){if(ref.has(k)){if(base.im[k]!==LI[k]){base.im[k]=LI[k];dirty=true}}else up.push(k)}else{const rs=+r.size,b=base.im[k];if(rs!==LI[k]){if(b!==undefined&&LI[k]!==b&&rs===b)up.push(k);else if(b!==undefined&&rs!==b&&LI[k]===b)down.push(k);else if(b===undefined)down.push(k);else up.push(k)/* v805: iki tarafta da değişmiş: bu cihazdaki resim geçerli, sessizce atlanmaz */}else if(b!==rs){base.im[k]=rs;dirty=true}}}
   for(const k in RI)if(!(k in LI))down.push(k);
   let nu=0,nd=0;const matched=Object.keys(LI).filter(k=>RI[k]&&+RI[k].size===LI[k]).length,total=matched+up.length+down.length;
   // v809: az resim varsa yalnız onlar sayılır ("36.010/36.020" yerine "0/10"); ilk büyük yüklemede toplam ilerleme kalır
@@ -502,6 +506,7 @@ async function runUnlocked(say,interactive,policy,recovering){
   // Commit downloaded images even when stopped; only acknowledge successful writes.
   try{await pool(down,4,async k=>{const r=RI[k],b=await getBlob(r.id);batch.push([k,b]);if(batch.length>=20)await flushImages()})}
   finally{await flushImages()}
+  if(miss.length)try{nd+=await lxGemRef.pull(miss,ref,say)}catch(e){if(stopReq)throw new Error('DURDURULDU')}
   if(mark)lxImgMarks(true);
   if(dirty||up.length||down.length||base.imChk!==imChk0)await kvPut('sync',base);
   if(applied||nd){save();try{await flush()}catch(e){}if(!document.body.classList.contains('reviewing')){try{draw()}catch(e){}}}

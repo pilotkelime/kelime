@@ -220,12 +220,12 @@ async function lxSlotApply(words,k,items,read,staged){
  for(const it of items){
   const b=await (it.read||read)(it.img),h=await lxPhotoHash(b);
   const old=A[it.j]&&await getImg(A[it.j]).catch(()=>null);
-  if(old&&await lxPhotoHash(old)===h){same++;continue}
+  if(old&&await lxPhotoHash(old)===h){same++;if(A[it.j].startsWith('lxpic_'+h))it.nm=A[it.j];continue}
   const name='lxpic_'+h+'.'+(it.img.split('.').pop().toLowerCase()||'jpg');
   const ex=await getImg(name).catch(()=>null);
   if(ex&&await lxPhotoHash(ex)!==h)throw Error('Resim adı çakıştı');
   if(!ex)staged.set(name,b);
-  A[it.j]=name;changed++
+  A[it.j]=name;it.nm=name;changed++
  }
  if(!changed)return {changed,same};
  const last=A.reduce((m,x,i)=>x?i:m,-1),names=A.slice(0,last+1).map(x=>x||'lxslot_bos.png'),blanks=names.map((x,i)=>x==='lxslot_bos.png'?i:-1).filter(i=>i>=0);
@@ -337,7 +337,7 @@ async function lxSlotAuto(f,hint,say){const out={set textContent(v){try{say&&say
  let r={imgs:0,cards:0,same:0,fail:[]};
  // eşitleme/yedekleme sürüyorsa paket atlanmaz: bitmesi beklenir (en çok ~15 dk), sonra yerleştirilir
  if(plan.ok.length){for(let k=0;;k++){try{r=await window.lxRepairGuard(()=>lxSlotCommit(plan.ok,read,out));break}catch(e){if(k>=110||!/eşitleme|yedekleme|geri yükleme/i.test(e.message))throw e;out.textContent='eşitleme bitince yerleştirilecek…';await new Promise(ok=>setTimeout(ok,8000))}}}else save();
- return{l,notes:scan.notes.length,imgs:r.imgs||0,cards:r.cards||0,same:same+(r.same||0),fail:r.fail||[],rv:plan.rv.length,why:plan.rv.length?lxRvWhy(plan.rv):'',outside:plan.outside||0}}
+ return{l,notes:scan.notes.length,imgs:r.imgs||0,cards:r.cards||0,same:same+(r.same||0),fail:r.fail||[],names:[...new Set(plan.ok.map(it=>it.nm).filter(Boolean))],rv:plan.rv.length,why:plan.rv.length?lxRvWhy(plan.rv):'',outside:plan.outside||0}}
 window.lxSlotAuto=lxSlotAuto;
 // Eski "Yalnızca resimleri güncelle" girişleri yeni kutu eşleştirmesini kullanır
 window.lxPhotoImportOld=window.lxPhotoImport;

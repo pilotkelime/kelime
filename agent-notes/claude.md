@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v811: Gemini paketinden gelen resim Drive'a ikinci kez YÜKLENMEZ: gemdrive.js lxGemRef (kv 'gemRef', Drive appData 'gemref') hangi lxpic_<sha256> resminin hangi pakette olduğunu tutar; sync.js adım 4 onları atlar, yeni cihaz paketten çıkarır (pull). Paket silinir/değişirse kayıt düşer (x), resim telefondan yüklenir (refCheck, her Gemini bakışında). Test: gem-ref-v811 (/tmp/sqljs içinde sql.js 1.10.3 ister).
 - v810: gemdrive.js saatte bir bakar (eskiden 6 saat) ve kalıcı oturumda (lxG drive.readonly) düğmeye hiç basılmamış olsa da çalışır; her paketten sonra kaydeder; ders/açık pencere varken ekranı yeniden çizmez. Veri Merkezi'nde 'Gemini resimleri' kartı (lxGemDriveBox) son bakışı ve bugünkü paketi yazar.
 - v809: Veri Merkezi iki kart: Eşitleme (syncBox, 'Şimdi eşitle', 'Otomatik eşitleme') ve Yedek (lxBackupBox, 'Yedek al', 'Yedeği Drive’da aç'). Drive'da aynı adlı ikinci kopya: resimde telefondakiyle aynı boydaki, metin kaydında base ile aynı özetli olan seçilir (eskiden her eşitlemede inip çıkıyordu). Az resimde sayaç yalnız yeni resimleri sayar. drive-resume-pieces zamanlamaya duyarlı: 808'de de bazen takılıyor (yüzde yazısı henüz gelmeden okuyor), hata değil.
 - v808: görünüm tercihleri (sync.js LOOK) eşitlemeyle bu cihazda değişmez, yalnız yeni cihaz Drive'dakini alır; html text-size-adjust:100% (Android yazı büyütmesi kapalı).
