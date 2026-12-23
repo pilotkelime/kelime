@@ -31,7 +31,7 @@ const shortS=(S,g)=>{let inc=Math.exp(W[17]*(g-3+W[18]))*Math.pow(S,-W[19]);if(g
 function fsrsIvl(S){const c=conf(),r=c.dr||0.9;return Math.min(c.rev.maxIvl,Math.max(1,Math.round(S/FFAC()*(Math.pow(r,1/FDEC())-1))))}
 function fsrsMigrate(s){if(s.t!==0&&s.stab==null){s.stab=Math.max(0.5,s.ivl||1);s.diff=clampD(1+(3000-(s.fac||2500))/200);if(!s.lr)s.lr=s.t===2?s.due-(s.ivl||1)*DAY:Date.now()}}
 function fsrsInfo(s){if(s.stab==null||s.t===0)return'';const t=Math.max(0,(dayStart()-dayStart(s.lr||Date.now()))/DAY);return`Kararlılık ${s.stab.toFixed(1)}g · Zorluk ${s.diff.toFixed(1)}/10 · Hatırlama %${Math.round(100*retr(t,s.stab))}`}
-function nextScF(s0,ease,now,fz){const c=conf(),s={...s0},G=ease;W=fwFor(typeof rv!=='undefined'&&rv&&rv.k?D.words[rv.k]:null);s.reps=(s.reps||0)+1;fsrsMigrate(s);const fzI=x=>fz?Math.min(c.rev.maxIvl,fuzz(x)):x;
+function nextScF(s0,ease,now,fz){const c=conf(),s={...s0},G=ease;delete s.mn;W=fwFor(typeof rv!=='undefined'&&rv&&rv.k?D.words[rv.k]:null);s.reps=(s.reps||0)+1;fsrsMigrate(s);const fzI=x=>fz?Math.min(c.rev.maxIvl,fuzz(x)):x;
  const learn=(dl,grad)=>{if(!dl.length)return grad();
   if(G===1){s.step=0;s.due=now+dl[0]*MIN}else if(G===2){s.step=Math.min(s.step||0,dl.length-1);s.due=now+hardDelay(dl,s.step)*MIN}
   else if(G===3&&(s.step||0)+1<dl.length){s.step=(s.step||0)+1;s.due=now+dl[s.step]*MIN}else grad()};
@@ -50,7 +50,7 @@ const ANKI_PRESET={fsrs:true,dr:0.9,newPerDay:20,revPerDay:200,learn:[1,10],rele
 function applyAnkiPreset(){const c=conf(),p=ANKI_PRESET;c.fsrs=p.fsrs;c.dr=p.dr;c.new.perDay=p.newPerDay;c.rev.perDay=p.revPerDay;c.new.delays=p.learn.slice();c.lapse.delays=p.relearn.slice();c.lapse.leechFails=p.leech;c.lapse.leechAction=p.leechAction;c.rev.maxIvl=p.maxIvl;c.revRandom=p.revRandom;c.fw=FW_EN.slice();c.fwDe=null;c.preset='Anki: İngilizce Tümü 25'}
 
 // ease: 1 Tekrar, 2 Zor, 3 İyi, 4 Kolay
-function nextSc(s0,ease,now,fz){if(conf().fsrs)return nextScF(s0,ease,now,fz);const c=conf(),s={...s0};s.reps=(s.reps||0)+1;
+function nextSc(s0,ease,now,fz){if(conf().fsrs)return nextScF(s0,ease,now,fz);const c=conf(),s={...s0};delete s.mn;s.reps=(s.reps||0)+1;
  const learn=(dl,grad)=>{if(!dl.length)return grad();
   if(ease===1){s.step=0;s.due=now+dl[0]*MIN}
   else if(ease===2){s.step=Math.min(s.step||0,dl.length-1);s.due=now+hardDelay(dl,s.step)*MIN}
@@ -84,9 +84,14 @@ function slSync(w){const T=senseList(w.tr).length;if(T<2)return;const pk=(w.l||'
  if(kids.length){kids.forEach(([i,v])=>w.sl[i]=v);const m=Math.min(...Object.values(w.sl).map(Number));if(m<5)w.lv=m;return}
  const ks=Object.keys(w.sl).filter(i=>+i<T),mn=Math.min(...ks.map(i=>+w.sl[i])),lv=w.lv;if(!ks.length||mn===lv||mn>=5)return;ks.forEach(i=>{if(lv>mn?w.sl[i]<lv:+w.sl[i]===mn)w.sl[i]=lv})}
 // v815: kelime öğrenmeye ilk alındığı an (hangi yoldan olursa olsun) addAt'e yazılır → "En yeni" ve "Son güncellenen"
+// v827: Hiç sorulmamış kart (seviyesi yalnız elle değişmiş) 1'e indirilince "yeniden öğrenme" olup sıranın başına geçmez; YENİ karta döner ve önem sırasındaki yerinde bekler.
+let _rvk=null;function lxRevKeys(){const L=D.revlog||[];if(!_rvk||_rvk.L!==L||_rvk.n!==L.length){const S=new Set();for(const e of L)if(e&&e.k)S.add(e.k);_rvk={L,n:L.length,S}}return _rvk.S}
+function lxNeverAsked(w,s){if(s.mn)return true;if(s.lapses>0||(s.reps||0)>1||isAnkiNew(w))return false;const k=w.of&&w.sn?w.of+'#'+w.sn:(w.l?w.l+':'+String(w.w||'').toLowerCase():''),o=k&&D.words[k];return!!o&&(o===w||o.sc===s)&&!lxRevKeys().has(k)}
+function lxScNew(s){const pos=s.pos||Date.now();for(const f of Object.keys(s))delete s[f];Object.assign(s,{t:0,due:0,ivl:0,fac:0,reps:0,lapses:0,step:0,pos});_nq=null;window.NPV=(window.NPV||0)+1;return s}
+function lxLrnRepair(){let n=0;const R=lxRevKeys();for(const[k,w]of Object.entries(D.words)){const s=w&&w.s==1&&w.sc;if(s&&s.t===3&&!(s.lapses>0)&&(s.reps||0)<=1&&!isAnkiNew(w)&&!R.has(k)){lxScNew(s);syncLv(w);n++}}return n}
 function setLevel(w,lvl){w.stAt=Date.now();/* v821: son çalışma/seviye anı (iki cihaz çakışırsa en yenisi geçerli) */if(lvl>=5){w.s=2;return}if(w.s!==1&&!w.of)w.addAt=Date.now();w.s=1;const s=sc(w),now=Date.now();
- if(!w.of){if(lvl===1){if(s.t===2){s.t=3;s.step=0;s.due=now;s.lr=now}}
-  else if(lvFromSc(s)!==lvl){const iv={2:3,3:10,4:30}[lvl];s.t=2;s.ivl=iv;s.fac=s.fac||2500;s.due=dayStart(now)+iv*DAY;s.lr=now;s.reps=Math.max(1,s.reps||0);if(s.stab!=null||conf().fsrs){s.stab=iv;s.diff=s.diff||5}}}
+ if(!w.of){if(lvl===1){if(s.t===2){if(lxNeverAsked(w,s))lxScNew(s);else{s.t=3;s.step=0;s.due=now;s.lr=now}}}
+  else if(lvFromSc(s)!==lvl){const iv={2:3,3:10,4:30}[lvl];if(s.t===0||s.mn)s.mn=1;s.t=2;s.ivl=iv;s.fac=s.fac||2500;s.due=dayStart(now)+iv*DAY;s.lr=now;s.reps=Math.max(1,s.reps||0);if(s.stab!=null||conf().fsrs){s.stab=iv;s.diff=s.diff||5}}}
  w.lv=w.of?lvl:lvFromSc(s)}
 // kartlar ve desteler
 function dkParse(deck){if(deck&&deck.startsWith('@L:')){const [lg,dn]=deck.slice(3).split('|');return{lg,dn:dn||''}}return{lg:'',dn:deck||''}}
