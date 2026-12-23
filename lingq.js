@@ -32,10 +32,22 @@ window.lxContr=lxContr;
 // Veride önceden yanlış çevrilmiş kısaltmalar (ör. I'll = "hasta, kötü"): eski değer trOld'a taşınır, silinmez
 window.lxFixContractions=function(){let n=0;for(const k of Object.keys(D.words||{})){if(k.slice(0,3)!=='en:')continue;const w=D.words[k],c=w&&lxContr(k.slice(3));if(!c||!w||!w.tr||w.of)continue;const nt=c.tr.join(', ');if(w.tr===nt)continue;if(w.trOld==null)w.trOld=w.tr;w.tr=nt;if(!w.en)w.en=c.en;n++}return n};
 // v334: ücretsiz çeviri: önce Google (sözlük anlamlarıyla birlikte), olmazsa MyMemory
+// v816: çeviri servisi kelimeyi aynen geri veriyorsa ve sözlük karşılığı da yoksa (Rinaldi → Rinaldi) bu özel ad işaretidir. "film, hotel" gibi ortak kelimelerin sözlük karşılığı vardır, işaretlenmez.
+let LX_ECHO=null;function lxEchoAll(){if(!LX_ECHO){try{LX_ECHO=JSON.parse(localStorage.getItem('lexora-echo')||'{}')||{}}catch(e){LX_ECHO={}}}return LX_ECHO}
+const lxEchoKey=(l,t)=>l+':'+String(t).replace(/['’]s$/i,'').toLowerCase();
+function lxEcho(l,t){return!!lxEchoAll()[lxEchoKey(l,t)]}
+function lxEchoSet(l,t){const E=lxEchoAll(),k=lxEchoKey(l,t);if(E[k])return;E[k]=1;const ks=Object.keys(E);if(ks.length>4000)for(const x of ks.slice(0,1000))delete E[x];clearTimeout(window.__lxEt);window.__lxEt=setTimeout(()=>{try{localStorage.setItem('lexora-echo',JSON.stringify(E))}catch(e){}},600)}
+const LX_TRL={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'yo',ж:'j',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ç',ш:'ş',щ:'ş',ъ:'',ы:'ı',ь:'',э:'e',ю:'yu',я:'ya'};
+function lxEchoIs(text,main,l){const a=String(text).trim(),b=String(main||'').trim();if(!a||!b||/\s/.test(a)||a.replace(/[^\p{L}]/gu,'').length<2)return false;if(a.toLowerCase()===b.toLowerCase())return true;
+ if(l!=='ru'||!/^\p{Lu}/u.test(a)||!/^\p{Lu}/u.test(b)||/\s/.test(b))return false;const sk=s=>s.toLowerCase().replace(/[aeıioöuüyhw]/g,'').replace(/[cq]/g,'k').replace(/(.)\1+/g,'$1'),x=sk([...a.toLowerCase()].map(c=>LX_TRL[c]??c).join(''));return x.length>1&&x===sk(b)}
+// Artikel ya da belirteçten sonra gelen Almanca kelime isimdir, ad değildir (der Podcast)
+const LX_DEDET=new Set('der die das den dem des ein eine einen einem einer eines kein keine keinen keinem keiner mein meine meinen meinem meiner dein deine sein seine seinen seinem seiner ihr ihre ihren ihrem ihrer unser unsere unseren dieser diese dieses diesen diesem jeder jede jedes jeden jedem viele viel mehr zum zur im am beim vom ins ans welche welcher welches'.split(' '));
+function lxEchoName(p,parts,i,l){if(!lxEcho(l,p)||lxCommonWord(p.toLowerCase(),l))return false;if(!parts._low){const lo=new Set();for(let j=1;j<parts.length;j+=2){const q=parts[j];if(/^\p{Ll}/u.test(q))lo.add(q.toLowerCase())}parts._low=lo}if(parts._low.has(p.toLowerCase()))return false;
+ return!(l==='de'&&LX_DEDET.has(String(parts[i-2]||'').toLowerCase()))}
 async function gtxTr(text,l){if(l==='en'){const c=lxContr(text);if(c)return c.tr}const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);try{const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&dt=bd&sl='+l+'&tl=tr&q='+encodeURIComponent(text),{signal:ac.signal});if(!r.ok)return[];const j=await r.json(),main=clean(((j[0]||[]).map(x=>x&&x[0]).filter(Boolean).join('')));
-  const alt=((Array.isArray(j[1])?j[1]:[]).flatMap(p=>Array.isArray(p&&p[1])?p[1]:[])).map(clean);return[...new Set([main,...alt].filter(s=>s&&s.toLowerCase()!==String(text).toLowerCase()).map(s=>s.replace(/[.!?]$/,'')))].slice(0,6)}catch(e){return[]}finally{clearTimeout(t)}}
+  const alt=((Array.isArray(j[1])?j[1]:[]).flatMap(p=>Array.isArray(p&&p[1])?p[1]:[])).map(clean);if(!alt.length&&lxEchoIs(text,main,l))lxEchoSet(l,text);return[...new Set([main,...alt].filter(s=>s&&s.toLowerCase()!==String(text).toLowerCase()).map(s=>s.replace(/[.!?]$/,'')))].slice(0,6)}catch(e){return[]}finally{clearTimeout(t)}}
 function aiDownMark(e){if(/credit|quota|billing|prepay|429|exhaust|key|anahtar|permission/i.test((e&&e.message)||''))window._aiDown=Date.now()+600000}
-async function toTr(text,l){const g=await gtxTr(text,l);if(g.length)return g;return toTrMM(text,l)}
+async function toTr(text,l){const g=await gtxTr(text,l);if(g.length)return g;if(/^\p{Lu}/u.test(text)&&lxEcho(l,text))return[];return toTrMM(text,l)}
 async function toTrMM(text,l){const j=await getJ('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+l+'|tr');
  const out=[j.responseData&&j.responseData.translatedText,...(j.matches||[]).filter(m=>+m.match>=0.7).map(m=>m.translation)].map(clean).filter(s=>s&&s.toLowerCase()!==text.toLowerCase()&&!/MYMEMORY|QUERY LENGTH/i.test(s));
  return[...new Set(out.map(s=>s.replace(/[.!?]$/,'')))].slice(0,4)}
@@ -376,6 +388,7 @@ function lxPn(p,parts,i,l){if(!p||!/^\p{Lu}/u.test(p)||p==='I'||/^I['’]/.test(
  if(p===p.toUpperCase()&&p.length>1)return null;
  const X=window.__pnX||(typeof cur!=='undefined'&&D.texts[cur]);if(X&&X.l===l&&lxSpeakers(X).has(p.toLowerCase()))return true;
  const cue=PN_CUE[l];if(cue){const prev=parts.slice(Math.max(0,i-8),i).join('');if(cue.test(prev)){if(!parts._low){const lo=new Set();for(let j=1;j<parts.length;j+=2){const q=parts[j];if(/^\p{Ll}/u.test(q))lo.add(q.toLowerCase())}parts._low=lo}if(!parts._low.has(p.toLowerCase()))return true}}
+ if(lxEchoName(p,parts,i,l))return true;
  return null}
 // v651: kelime penceresinde (okurken ve sözlükte) hata bayrakları: 🟥 resim hatası, 🟨 metin hatası (dokununca açılır/kapanır)
 window.lxFlagSet=function(k,f){const w=D.words[k];if(!w)return;w.flag=w.flag===f?0:f;w.amod=Date.now();save();try{DV++}catch(_){}try{lxDictRowRefresh&&lxDictRowRefresh([k])}catch(_){}toast(w.flag===1?'🟥 Resim hatası olarak işaretlendi':w.flag===2?'🟨 Metin hatası olarak işaretlendi':w.flag===3?'🟩 Kontrol edildi':'Bayrak kaldırıldı')};
