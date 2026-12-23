@@ -111,12 +111,12 @@ function outInfo(){const O=outSt(),f=n=>Number(n||0).toLocaleString('tr'),a=Obje
 window.lxGemOut={send:sendOut,info:outInfo,guide:GUIDE,now:b=>{if(b)b.disabled=true;return sendOut(true).finally(()=>{if(b)b.disabled=false})},copy:()=>navigator.clipboard.writeText(GUIDE).then(()=>toast('Gemini talimatı kopyalandı'),()=>toast('Kopyalanamadı. Talimat Drive’daki “Resim Bekleyenler” klasöründe de var.'))};
 // v813: METİN BEKLEYENLER. Metni eksik kartlar 10'arlı paketlerle Drive'daki "Metni Düzeltilecek" klasörüne konur; yapay zekâ doldurup "Metni Tamamlananlar" klasörüne koyar, Lexora oradan alıp kartı tamamlar.
 // 10 kart birikince paket olur; 10'dan az kalanlar 2 saat bekledikten sonra gider. Aynı kart, metni değişmedikçe 7 gün boyunca yeniden gönderilmez. En çok 20 paket (200 kart) bekler.
-const TN=10,TMAX=20,TOLD=3,TNEW=14*864e5,TWAIT=2*3600e3,TAGAIN=7*864e5,TNOTE='Eksiği olmayan alanları ve doğru cümleleri değiştirme, anlam silme. Bu paketteki bütün kartları tek dosyada ver. Sonucu düz .json dosyası olarak Drive’daki "Metni Tamamlananlar" klasörüne, bu paketin adıyla kaydet. Lexora oradan kendisi alır.';
+const TN=10,TMAX=20,TOLD=3,TNEW=14*864e5,TWAIT=2*3600e3,TAGAIN=7*864e5,TNOTE='Her kartta anlam denetimini yap (eksik yaygın anlamı ekle, sıklığa göre sırala). Bunun dışında eksiği olmayan alanları ve doğru cümleleri değiştirme, anlam silme. Bu paketteki bütün kartları tek dosyada ver. Sonucu düz .json dosyası olarak Drive’daki "Metni Tamamlananlar" klasörüne, bu paketin adıyla kaydet. Lexora oradan kendisi alır.';
 const TGUIDE=`LEXORA METİN TAMAMLAMA TALİMATI
 
 1. Drive'da "Metni Düzeltilecek" klasörünü aç. Her .json dosyası en çok 10 kartlık bir pakettir.
 2. "Metni Tamamlananlar" klasöründe aynı adla dosyası olan paketi atla, onu daha önce yaptın.
-3. Her paketin içinde "talimat" bölümü var. Kartları tam ona göre tamamla. Yalnız "issues" listesinde yazan eksikleri doldur. İngilizce alanına açıklama değil eş anlamlı yaz.
+3. Her paketin içinde "talimat" bölümü var. Kartları tam ona göre tamamla. "issues" listesinde yazan eksikleri doldur ve HER kartta anlam denetimi yap: eksik yaygın anlamı ekle, anlamları kullanım sıklığına göre sırala, nadir anlam ekleme. İngilizce alanına açıklama değil eş anlamlı yaz.
 4. Sonucu düz .json dosyası olarak "Metni Tamamlananlar" klasörüne, paketle aynı adla kaydet. Google Dokümanı yapma, açıklama ekleme.
 5. Dosyaları silme, taşıma. Yeni paket yoksa bir şey yapma, sonraki çalışmada yeniden bak.
 `;
