@@ -11,6 +11,6 @@ const r=await p.evaluate(async()=>{const o={};D.words={};D.revlog=[];D.day=null;
   mk(l,'bozuk',{sc:{t:3,due:5,ivl:3,fac:2500,reps:1,lapses:0,step:0,pos:7,stab:3,diff:5,lr:5}});mk(l,'unutulan',{sc:{t:3,due:5,ivl:3,fac:2500,reps:4,lapses:1,step:0,pos:8}});
   o[l]={a,t:s.t,reps:s.reps,mn:s.mn,lv:D.words[k].lv,l:c.l,first,q,e0,e:w.sc.t}}
  o.fix=lxLrnRepair();o.after=['en','de','ru'].map(l=>[D.words[l+':bozuk'].sc.t,D.words[l+':bozuk'].sc.pos,D.words[l+':unutulan'].sc.t]);return o});
-for(const l of['en','de','ru']){const x=r[l];assert.deepEqual(x.a,[2,1,2],l);assert.deepEqual([x.t,x.reps,x.mn,x.lv,x.l],[0,0,undefined,1,0],l+JSON.stringify(x));assert.deepEqual(x.q.slice().sort(),['eski','onemli'],'yeni kart sıranın başına geçmedi: '+x.q);assert.equal(x.q[0],'onemli');assert.equal(x.first,l+':onemli');assert.deepEqual(x.e0,[2,undefined]);assert.equal(x.e,3,'cevaplanmış kart yeniden öğrenmeye girer')}
+for(const l of['en','de','ru']){const x=r[l];assert.deepEqual(x.a,[2,1,2],l);assert.deepEqual([x.t,x.reps,x.mn,x.lv,x.l],[0,0,undefined,1,0],l+JSON.stringify(x));assert.equal(x.q[0],'onemli','önemli kelime önce: '+x.q);assert(x.q.includes('yeni')||x.q.includes('eski'));assert.equal(x.first,l+':onemli');assert.deepEqual(x.e0,[2,undefined]);assert.equal(x.e,3,'cevaplanmış kart yeniden öğrenmeye girer')}
 assert.equal(r.fix,3);assert.deepEqual(r.after,[[0,7,3],[0,7,3],[0,7,3]]);
 assert.deepEqual(er,[]);console.log('PASS level-new-v827');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

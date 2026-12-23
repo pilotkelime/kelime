@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v828: fwFor: bütün diller aynı FSRS parametresi (c.fw); 'Almanca' destesi artık FW6'ya düşmez (yalnız c.fwDe elle verilmişse). Mevcut kartların vadesi değişmez. Test: fsrs-same-v828.
 - v827: Hiç sorulmamış kart seviye 2+→1 yapılınca yeniden öğrenme (t=3, hemen sorulur) oluyordu; artık yeni karta döner (lxNeverAsked/lxScNew, sc.mn işareti), açılışta bir kez onarım (lxLrnRepair, D.lrn827). Test: level-new-v827. Not: FSRS parametreleri dile göre farklı (fwFor: 'Almanca' destesi FW6, diğerleri c.fw) — Pilot'a soruldu, değiştirilmedi.
 - v826: Bayraklar gerçek bayrak ikonu (icons.js flagRed/flagYellow/flagOff; kart, satır, seçim çubuğu, filtre, Kart onarımı). 'Düzenle ve sil' kendi zemini + 'Cümlelerim' oku (.medchev). Test: flags-v826.
 - v825: 'Kelimeyi sil' kapalı 'Düzenle ve sil' bölümünün içinde (v824'te kart altına yapışıyor, kısa kartta ilk ekranda duruyordu); #sh altında 18px+güvenli alan boşluğu.

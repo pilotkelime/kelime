@@ -20,7 +20,8 @@ function hardDelay(dl,step){if(step>0)return dl[step];return dl.length>1?(dl[0]+
 const FW6=[0.212,1.2931,2.3065,8.2956,6.4133,0.8334,3.0194,0.001,1.8722,0.1666,0.796,1.4835,0.0614,0.2629,1.6483,0.6014,1.8729,0.5425,0.0912,0.0658,0.1542];
 const FW_EN=[1.0335,6.3036,11.2437,40.4392,6.4133,0.8334,3.0194,0.0010,1.8722,0.1666,0.7960,1.4835,0.0614,0.2629,1.6483,0.6014,1.8729,0.5425,0.0912,0.0658,0.1542];
 let W=FW6;
-function fwFor(w){const c=conf();if(w&&/^Almanca/.test(w.deck||''))return c.fwDe&&c.fwDe.length===21?c.fwDe:FW6;if(w&&!/^Almanca/.test(w.deck||'')&&c.fw&&c.fw.length===21)return c.fw;return(c.fw&&c.fw.length===21)?c.fw:FW6}
+// v828: bütün diller aynı FSRS parametreleriyle hesaplanır (eskiden yalnız "Almanca" destesinden gelen kartlar standart parametreyle, ilk aralığı 11 yerine 2 günle hesaplanıyordu)
+function fwFor(w){const c=conf();if(w&&/^Almanca/.test(w.deck||'')&&c.fwDe&&c.fwDe.length===21)return c.fwDe;return(c.fw&&c.fw.length===21)?c.fw:FW6}
 const FDEC=()=>-W[20],FFAC=()=>Math.pow(0.9,1/FDEC())-1;
 const clampD=d=>Math.min(10,Math.max(1,d)),D0=g=>clampD(W[4]-Math.exp(W[5]*(g-1))+1);
 const retr=(t,S)=>Math.pow(1+FFAC()*t/S,FDEC());
