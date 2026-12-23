@@ -1227,3 +1227,7 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 ## 23.12.2026 — v875: kart resimleri her şablonda hafif yuvarlak köşeli
 - Pilot (ekran görüntüsü, Çalış → Kart, Almanca 'es'): resim sert köşeli. Sebep: (1) Pilot'un kendi Anki şablonlarının CSS'inde köşe yok/0 (yerleşik şablonda 18px vardı, test kartları hep onu kullanıyordu); (2) büyük çalışma düzeninde resim width:100% + max-height + contain → kutu resimden geniş, köşe resmin dışında kalıyordu. Şimdi anki.js cardHtml ortak stilinde img{border-radius:16px!important}; studyStyle'da width:auto (kutu = resim, ortalı).
 - Denendi: 412×915 ikiz, köşeyi sıfırlayan özel şablon, en/de/ru, büyük ve normal düzen; sol/sağ boşluk eşit, taşma yok. card-pic-no-crop, card-pairs, card-back, img-pos, card-top-v824, card-symmetry geçti. Pilot'un gerçek şablonuyla denenmedi.
+
+## 23.12.2026 — v876: Anki modu sayaçları koyu temada okunur
+- Pilot (ekran görüntüleri + gerçek AnkiDroid örneği): deste listesinde yeni kart sayısı koyu lacivert (#303f9f), koyu zeminde seçilmiyordu. lexora-theme.css sonu: koyu temada (data-theme=dark, koyu görünümler ve sistem koyu) .ad-cnt, .rtop-anki .rcounts, .rc-n, .rc-stats sayaçları gerçek AnkiDroid koyu tema renkleri: yeni #42a5f5, öğrenilen #ef5350, tekrar #66bb6a, sıfır soluk gri. Açık temada değişmedi.
+- Ölçüm (412 px ikiz; dark/ocean/oled/light): zemine karşıtlık en az 4,7 (eskiden yeni kart ~1,6). Pilot'un telefonunda denenmedi.
