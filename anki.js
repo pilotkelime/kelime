@@ -20,19 +20,21 @@ function hardDelay(dl,step){if(step>0)return dl[step];return dl.length>1?(dl[0]+
 const FW6=[0.212,1.2931,2.3065,8.2956,6.4133,0.8334,3.0194,0.001,1.8722,0.1666,0.796,1.4835,0.0614,0.2629,1.6483,0.6014,1.8729,0.5425,0.0912,0.0658,0.1542];
 const FW_EN=[1.0335,6.3036,11.2437,40.4392,6.4133,0.8334,3.0194,0.0010,1.8722,0.1666,0.7960,1.4835,0.0614,0.2629,1.6483,0.6014,1.8729,0.5425,0.0912,0.0658,0.1542];
 let W=FW6;
-// v828: bütün diller aynı FSRS parametreleriyle hesaplanır (eskiden yalnız "Almanca" destesinden gelen kartlar standart parametreyle, ilk aralığı 11 yerine 2 günle hesaplanıyordu)
-function fwFor(w){const c=conf();if(w&&/^Almanca/.test(w.deck||'')&&c.fwDe&&c.fwDe.length===21)return c.fwDe;return(c.fw&&c.fw.length===21)?c.fw:FW6}
+// v829: Pilot'un Anki'sindeki gibi (4b0ab8e, 5.12.2026): İngilizce kişisel ayar (İngilizce Tümü 25), Almanca Anki'nin standart parametreleri; ayrı ayarı olmayan dil de Anki gibi standart.
+// Dil kelimenin kendisinden okunur: Lexora'da eklenen Almanca kelime de Almanca destesinin ayarıyla hesaplanır. FARK BİLEREK: diller eşitlenmez.
+let _scKey='';// çalışma modlarından (Öğren, Test…) cevaplanan kartın dili
+function fwFor(w){const c=conf(),ok=a=>a&&a.length===21,l=w&&(w.l||(/^Almanca/.test(w.deck||'')?'de':/^Rusça/.test(w.deck||'')?'ru':'en'));if(l==='de')return ok(c.fwDe)?c.fwDe:FW6;if(l==='ru')return FW6;return ok(c.fw)?c.fw:FW6}
 const FDEC=()=>-W[20],FFAC=()=>Math.pow(0.9,1/FDEC())-1;
 const clampD=d=>Math.min(10,Math.max(1,d)),D0=g=>clampD(W[4]-Math.exp(W[5]*(g-1))+1);
 const retr=(t,S)=>Math.pow(1+FFAC()*t/S,FDEC());
-const nextD=(d,g)=>{const dp=d+(-W[6]*(g-3))*(10-d)/9;return clampD(W[7]*D0(4)+(1-W[7])*dp)};
+const nextD=(d,g)=>{const dp=d+(-W[6]*(g-3))*(10-d)/9;return clampD(W[7]*(W[4]-Math.exp(W[5]*3)+1)+(1-W[7])*dp)};/* v829: Anki/FSRS-6'da ortalamaya dönüş hedefi D0(4) sınırlanmadan kullanılır */
 const recallS=(d,S,R,g)=>S*(1+Math.exp(W[8])*(11-d)*Math.pow(S,-W[9])*(Math.exp(W[10]*(1-R))-1)*(g===2?W[15]:1)*(g===4?W[16]:1));
 const forgetS=(d,S,R)=>Math.min(W[11]*Math.pow(d,-W[12])*(Math.pow(S+1,W[13])-1)*Math.exp(W[14]*(1-R)),S/Math.exp(W[17]*W[18]));
 const shortS=(S,g)=>{let inc=Math.exp(W[17]*(g-3+W[18]))*Math.pow(S,-W[19]);if(g>=3)inc=Math.max(inc,1);return S*inc};
 function fsrsIvl(S){const c=conf(),r=c.dr||0.9;return Math.min(c.rev.maxIvl,Math.max(1,Math.round(S/FFAC()*(Math.pow(r,1/FDEC())-1))))}
 function fsrsMigrate(s){if(s.t!==0&&s.stab==null){s.stab=Math.max(0.5,s.ivl||1);s.diff=clampD(1+(3000-(s.fac||2500))/200);if(!s.lr)s.lr=s.t===2?s.due-(s.ivl||1)*DAY:Date.now()}}
 function fsrsInfo(s){if(s.stab==null||s.t===0)return'';const t=Math.max(0,(dayStart()-dayStart(s.lr||Date.now()))/DAY);return`Kararlılık ${s.stab.toFixed(1)}g · Zorluk ${s.diff.toFixed(1)}/10 · Hatırlama %${Math.round(100*retr(t,s.stab))}`}
-function nextScF(s0,ease,now,fz){const c=conf(),s={...s0},G=ease;delete s.mn;W=fwFor(typeof rv!=='undefined'&&rv&&rv.k?D.words[rv.k]:null);s.reps=(s.reps||0)+1;fsrsMigrate(s);const fzI=x=>fz?Math.min(c.rev.maxIvl,fuzz(x)):x;
+function nextScF(s0,ease,now,fz){const c=conf(),s={...s0},G=ease;delete s.mn;{const k=_scKey||(typeof rv!=='undefined'&&rv&&rv.k)||'',w=D.words[k];W=fwFor(w?{l:k.split(':')[0],deck:w.deck}:null)}s.reps=(s.reps||0)+1;fsrsMigrate(s);const fzI=x=>fz?Math.min(c.rev.maxIvl,fuzz(x)):x;
  const learn=(dl,grad)=>{if(!dl.length)return grad();
   if(G===1){s.step=0;s.due=now+dl[0]*MIN}else if(G===2){s.step=Math.min(s.step||0,dl.length-1);s.due=now+hardDelay(dl,s.step)*MIN}
   else if(G===3&&(s.step||0)+1<dl.length){s.step=(s.step||0)+1;s.due=now+dl[s.step]*MIN}else grad()};
@@ -387,7 +389,7 @@ function lxStudyRes(k,r){try{const w=D.words[k];if(!w||w.s!==1||(w.of&&!w.sn))re
   else{if(s.t===0)return 0;if(now-(s.lr||0)<2*6e4)return 0}}
  const t=today(),lg=k.split(':')[0],l0=w.lv||lvFromSc(s);
  logAct('rev',1,lg);logAct('r'+e,1,lg);if(s.t===0){t.n++;t.nl[lg]=(t.nl[lg]||0)+1}else if(s.t===2){t.r++;t.rl[lg]=(t.rl[lg]||0)+1}
- w.sc=nextSc(s,e,now,true);w.sc.lr=now;w.due=w.sc.due;if(s.t!==2&&w.sc.t===2)logAct('gr',1,lg);syncLv(w);senseRoll(w);
+ _scKey=k;try{w.sc=nextSc(s,e,now,true)}finally{_scKey=''}w.sc.lr=now;w.due=w.sc.due;if(s.t!==2&&w.sc.t===2)logAct('gr',1,lg);syncLv(w);senseRoll(w);
  if(kn){w.s=2;w.susp=true;senseRoll(w);logAct('kn',1,lg)}else if(w.lv&&w.lv!==l0)toast('📶 '+(w.w||'')+' · seviye '+l0+' → '+w.lv);
  D.revlog=D.revlog||[];D.revlog.push({t:now,k,e,kn:kn?1:undefined,ty:s.t,iv:s.t===2?s.ivl:0,ni:w.sc.t===2?w.sc.ivl:0,ms:0,src:'st'});if(D.revlog.length>100000)D.revlog.splice(0,D.revlog.length-100000);
  if(typeof _nq!=='undefined')_nq=null;DV++;save();return 1}catch(x){return 0}}

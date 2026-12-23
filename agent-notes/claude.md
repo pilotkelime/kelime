@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v829: (1) fwFor yine Anki'deki gibi: İngilizce c.fw, Almanca/Rusça standart FW6, dile göre (v828 eşitlemesi geri alındı; FARK BİLEREK). (2) Sarı bayrak metin otomasyonuna girer: lxYellow, lxTextGaps 'SARI BAYRAK', bekletmeden ve önce gider, resimli cümle değişebilir (rd), metin değişmediyse bayrak durur, bayraktan önce giden paketin cevabı atlanır. Testler: anki-exact-v829, yellow-auto-v829.
 - v828: fwFor: bütün diller aynı FSRS parametresi (c.fw); 'Almanca' destesi artık FW6'ya düşmez (yalnız c.fwDe elle verilmişse). Mevcut kartların vadesi değişmez. Test: fsrs-same-v828.
 - v827: Hiç sorulmamış kart seviye 2+→1 yapılınca yeniden öğrenme (t=3, hemen sorulur) oluyordu; artık yeni karta döner (lxNeverAsked/lxScNew, sc.mn işareti), açılışta bir kez onarım (lxLrnRepair, D.lrn827). Test: level-new-v827. Not: FSRS parametreleri dile göre farklı (fwFor: 'Almanca' destesi FW6, diğerleri c.fw) — Pilot'a soruldu, değiştirilmedi.
 - v826: Bayraklar gerçek bayrak ikonu (icons.js flagRed/flagYellow/flagOff; kart, satır, seçim çubuğu, filtre, Kart onarımı). 'Düzenle ve sil' kendi zemini + 'Cümlelerim' oku (.medchev). Test: flags-v826.

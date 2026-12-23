@@ -16,7 +16,7 @@ const send=(i=false)=>p.evaluate(i=>lxTxt.send(i),i);
 assert.equal(await send(),0,'9 kart: beklenir');assert.deepEqual(log,[]);
 await p.evaluate(()=>add('ru','слово'));assert.equal(await send(),1);assert.deepEqual(log.slice(0,4),['KLASÖR Lexora Otomasyon','KLASÖR Metni Düzeltilecek','KLASÖR Metni Tamamlananlar','Metin talimatı.txt']);assert.match(log[4],/^metin-\d{8}-\d{4}-1-10kart\.json$/);
 const packs=()=>[...F.values()].filter(f=>/^metin-/.test(f.name)),P=JSON.parse(packs()[0].body);assert.equal(Object.keys(P.words).length,10);assert(Object.values(P.words).every(w=>w.issues.length));assert.match(P.talimat.join(' '),/Metni Tamamlananlar/);assert(!/Kart onarımı ekranından/.test(P.talimat.join(' ')));
-assert.match(await p.innerText('#lxTxtInfo'),/Metni eksik: 10 kart\. Yapay zekâyı bekleyen: 10 kart, 1 paket/);
+assert.match(await p.innerText('#lxTxtInfo'),/Metni eksik ya da hatalı: 10 kart\. Yapay zekâyı bekleyen: 10 kart, 1 paket/);
 log=[];await p.evaluate(()=>{DV++});assert.equal(await send(),0);assert.equal(await send(true),0);assert.deepEqual(log,[],'aynı kart yeniden gönderilmez');
 // 2 saat bekleyen eksik paket
 await p.evaluate(()=>{add('en','geç')});assert.equal(await send(),0);await p.evaluate(()=>{D.txtOut.first['en:geç']-=2.1*36e5;DV++});assert.equal(await send(),1);assert.match(log[0],/-1kart\.json$/);
