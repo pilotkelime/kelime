@@ -1,0 +1,25 @@
+// v818: eski kartlar kendiliğinden standarda gelir; yeni kelime öne geçer; API çağrılmaz; sözlük tanımı en alanına yazılmaz
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
+(async()=>{const b=await chromium.launch();const p=await(await b.newContext({viewport:{width:412,height:838},serviceWorkers:'block'})).newPage(),er=[];p.on('pageerror',e=>er.push(e.message));let n=0;const F=new Map();
+await p.route(/^https?:\/\/(?!localhost)/,r=>{const q=r.request(),u=new URL(q.url());if(/wiktionary/.test(u.host))return r.fulfill({json:{en:[{partOfSpeech:'Noun',definitions:[{definition:'A person who manages a home and family.'}]}],de:[{partOfSpeech:'Noun',definitions:[{definition:'garden'}]}]}});
+ if(!/googleapis\.com$/.test(u.host)||!/drive/.test(u.pathname))return r.abort();const js=o=>r.fulfill({json:o});
+ if(q.method()==='POST'){const raw=q.postData()||'';let m;try{m=JSON.parse(raw)}catch(e){m=JSON.parse(raw.match(/\{.*?\}\s*(?=\r?\n--)/s)[0])}const id='f'+(++n);F.set(id,{...m,id,raw});return js({id})}
+ if(q.method()==='PATCH')return js({id:'x'});const Q=u.searchParams.get('q')||'';const m=/value='([^']+)'/.exec(Q);return js({files:m?[...F.values()].filter(f=>f.appProperties&&f.appProperties.lexoraGemOut===m[1]).map(f=>({id:f.id,name:f.name})):[]})});
+await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);
+const g=await p.evaluate(async()=>{for(const[k,t]of[['lexora-gemouttok','FILE'],['lexora-gemtok','RO']])localStorage.setItem(k,JSON.stringify({tok:t,exp:Date.now()+36e5}));localStorage.setItem('lexora-gclient','x');localStorage.setItem('lexora-gemdrive-on','1');D.words={};D.txtOut=undefined;const old=Date.now()-60*864e5;
+ // tam ama en alanı açıklama olan eski kart + düzgün eski kart
+ const C=[['homemaker','a person who manages the home and family'],['adored','loved, worshipped']].map(([w,en])=>{D.words['en:'+w]={w,l:'en',s:1,lv:1,addAt:old};return{key:'en:'+w,rev:lxRevision(D.words['en:'+w]),trev:lxTextRev(D.words['en:'+w]),card:{lemma:w,forms:w,pos:'Noun',cefr:'B1',yds:false,freq:2,category:'Günlük',hint:'<b>x</b> ipucu',senses:[{tr:'anlam',en,sentence:'My aunt is <b>'+w+'</b> 🏠 by everyone in our town.',sentence_tr:'Teyzem <b>anlam</b> cümlesi.',image_prompt:'a scene at home',from:0}]}}});
+ await lxClaudeAuto(C);DV++;return[...await lxTextGaps()]});
+assert.deepEqual(g.map(x=>x[0]),['en:homemaker']);assert.equal(g[0][1].length,1);assert.match(g[0][1][0],/eş anlamlı/);
+// 60 eski + 1 yeni: ilk pakette yeni kelime başta; eskiden en çok 3 paket açık
+const s=await p.evaluate(async()=>{const old=Date.now()-60*864e5;for(let i=0;i<60;i++)D.words['en:eski'+i]={w:'eski'+i,l:'en',s:1,lv:1,tr:'x',addAt:old};D.words['en:yepyeni']={w:'yepyeni',l:'en',s:1,lv:1,tr:'x',addAt:Date.now()};DV++;const a=await lxTxt.send(true);D.words['en:sonra']={w:'sonra',l:'en',s:1,lv:1,tr:'x',addAt:Date.now()};DV++;const b=await lxTxt.send(true);DV++;const c=await lxTxt.send(true);return[a,b,c,Object.keys(D.txtOut.sent).slice(0,1),D.txtOut.err]});
+assert.deepEqual(s.slice(0,4),[3,1,0,['en:yepyeni']],JSON.stringify(s));
+// API yolu çalışmaz
+assert.equal(await p.evaluate(async()=>{let c=0;const r=aiReady,j=aiJson;window.aiReady=()=>true;window.aiJson=async()=>{c++;throw Error('x')};D.words['en:yepyeni'].prep=1;D.words['en:yepyeni'].addAt=1;await lxAutoPrep();window.aiReady=r;window.aiJson=j;return c}),0);
+// mavi kelime kartı açılınca: tanım def'e, eş anlamlı alanı boş kalır (otomasyon dolduracak); Almancada karşılık en'e
+for(const[l,w]of[['en','homebody'],['de','Garten']]){await p.evaluate(([l,w])=>{D.lang=l;D.courses=[{id:'c'+l,l,n:'K'}];D.texts=[{id:'t'+l,l,c:'c'+l,n:'S',t:'x '+w+'.',si:0}];cur=0;card(w,'x '+w+'.',l)},[l,w]);await p.waitForTimeout(1200);
+ const r=await p.evaluate(([l,w])=>{const x=D.words[l+':'+w.toLowerCase()]||{};return[x.en||'',x.def||'',($('#en')||{}).value||'']},[l,w]);
+ if(l==='en')assert.deepEqual(r,['','A person who manages a home and family.',''],JSON.stringify(r));else assert.equal(r[2],'garden',JSON.stringify(r));await p.evaluate(()=>{const x=document.getElementById('sh');if(x){x.innerHTML='';x.className=''}})}
+// sözlük satırı: seviye üstte, ses altta, aynı boy, satırın içinde
+for(const w of [412,360]){await p.setViewportSize({width:w,height:838});const r=await p.evaluate(async()=>{D.lang='en';D.words={};[1,2,3,4,5].forEach(i=>D.words['en:w'+i]={w:'w'+i,l:'en',s:i>4?2:1,lv:Math.min(4,i),tr:'x',addAt:i});D.df={lv:'all',img:'all',src:'all',sort:'new'};go('dict');await new Promise(r=>setTimeout(r,300));return[...document.querySelectorAll('.drow')].map(d=>{const R=e=>{const r=e.getBoundingClientRect();return{x:r.left+r.width/2,t:r.top,b:r.bottom,w:r.width,h:r.height}},l=R(d.querySelector('.lvc')),s=R(d.querySelector('.dsay')),o=R(d);return Math.abs(l.x-s.x)<1&&l.b<=s.t&&l.w===s.w&&l.h===s.h&&l.w===l.h&&l.t>=o.t&&s.b<=o.b})});assert.deepEqual(r,[true,true,true,true,true],w+'')}
+assert.deepEqual(er,[]);console.log('PASS self-tidy-v818');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

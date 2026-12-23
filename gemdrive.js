@@ -108,7 +108,7 @@ function outInfo(){const O=outSt(),f=n=>Number(n||0).toLocaleString('tr'),a=Obje
 window.lxGemOut={send:sendOut,info:outInfo,guide:GUIDE,now:b=>{if(b)b.disabled=true;return sendOut(true).finally(()=>{if(b)b.disabled=false})},copy:()=>navigator.clipboard.writeText(GUIDE).then(()=>toast('Gemini talimatı kopyalandı'),()=>toast('Kopyalanamadı. Talimat Drive’daki “Resim Bekleyenler” klasöründe de var.'))};
 // v813: METİN BEKLEYENLER. Metni eksik kartlar 10'arlı paketlerle Drive'daki "Metni Düzeltilecek" klasörüne konur; yapay zekâ doldurup "Metni Tamamlananlar" klasörüne koyar, Lexora oradan alıp kartı tamamlar.
 // 10 kart birikince paket olur; 10'dan az kalanlar 2 saat bekledikten sonra gider. Aynı kart, metni değişmedikçe 7 gün boyunca yeniden gönderilmez. En çok 20 paket (200 kart) bekler.
-const TN=10,TMAX=20,TWAIT=2*3600e3,TAGAIN=7*864e5,TNOTE='Eksiği olmayan alanları ve doğru cümleleri değiştirme, anlam silme. Bu paketteki bütün kartları tek dosyada ver. Sonucu düz .json dosyası olarak Drive’daki "Metni Tamamlananlar" klasörüne, bu paketin adıyla kaydet. Lexora oradan kendisi alır.';
+const TN=10,TMAX=20,TOLD=3,TNEW=14*864e5,TWAIT=2*3600e3,TAGAIN=7*864e5,TNOTE='Eksiği olmayan alanları ve doğru cümleleri değiştirme, anlam silme. Bu paketteki bütün kartları tek dosyada ver. Sonucu düz .json dosyası olarak Drive’daki "Metni Tamamlananlar" klasörüne, bu paketin adıyla kaydet. Lexora oradan kendisi alır.';
 const TGUIDE=`LEXORA METİN TAMAMLAMA TALİMATI
 
 1. Drive'da "Metni Düzeltilecek" klasörünü aç. Her .json dosyası en çok 10 kartlık bir pakettir.
@@ -128,10 +128,12 @@ async function sendText(inter){if(txBusy||typeof D==='undefined'||!window.booted
   const trev=k=>lxTextRev(D.words[k]),wait=[];T.first=T.first||{};for(const k of Object.keys(T.first))if(!GI.has(k))delete T.first[k];
   T.tries=T.tries||{};for(const k of Object.keys(T.tries))if(!GI.has(k))delete T.tries[k];
   for(const k of GI.keys()){const s=T.sent[k],tr=T.tries[k];if(tr&&tr[1]===trev(k)&&tr[0]>=3)continue;/* üç kez cevaplandı ama kart hâlâ eksik ya da incelemede: metni değişmedikçe yeniden gönderilmez */if(s&&s[1]===trev(k)&&now-s[0]<TAGAIN)continue;T.first[k]=T.first[k]||now;wait.push(k)}
-  T.gaps=GI.size;const open=new Set(Object.values(T.sent).map(s=>s[2])).size;let room=Math.max(0,TMAX-open),t=null,dir=null;
+  // v818: yeni eklenen kelimeler önce gider; eski kartların toparlanması aynı anda en çok TOLD paketle, sırayı tıkamadan sürer
+  const isN=k=>now-(D.words[k].addAt||0)<TNEW;wait.sort((a,b)=>isN(b)-isN(a));
+  T.gaps=GI.size;const open=new Set(Object.values(T.sent).map(s=>s[2])).size,room0=Math.max(0,TMAX-open);let room=room0,t=null,dir=null;
   // cevabı alınmış paketlerin dosyası (Lexora'nın kendi dosyası) Drive çöpüne gider; klasör şişmez
   if((T.done||[]).length){t=await ftok(inter);for(const tag of T.done.splice(0)){try{const f=await mine(t,tag);if(f)await fapi(t,DV3+'/'+f.id+'?fields=id',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})})}catch(e){if(/GIRIS/.test(e.message)){T.done.push(tag);throw e}}}saveUi()}
-  while(wait.length&&room>0){if(wait.length<TN&&!inter&&!wait.some(k=>now-T.first[k]>=TWAIT))break;const ks=wait.splice(0,TN);txSay('Metin paketi hazırlanıyor… ('+ks.length+' kart)');
+  while(wait.length&&room>0){if(!isN(wait[0])&&open+(room0-room)>=TOLD)break;if(wait.length<TN&&!inter&&!wait.some(k=>now-T.first[k]>=TWAIT))break;const ks=wait.splice(0,TN);txSay('Metin paketi hazırlanıyor… ('+ks.length+' kart)');
    t=t||await ftok(inter);dir=dir||await dirs(t);if(T.guide!==TGUIDE.length){await outPut(t,dir.out,'txguide','Metin talimatı.txt',new Blob([TGUIDE]),'text/plain');T.guide=TGUIDE.length}T.inn=dir.inn;
    const d=new Date(),z=n=>String(n).padStart(2,'0'),id=String(now)+'-'+packs,name='metin-'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())+'-'+(++packs)+'-'+ks.length+'kart.json';
    await outPut(t,dir.out,'tx'+id.replace('-','_'),name,new Blob([lxTextPack(ks,GI,TNOTE)]),'application/json');(T.pk=T.pk||{})[name]=id;for(const k of ks){T.sent[k]=[now,trev(k),id];delete T.first[k]}T.at=now;room--;saveUi()}
