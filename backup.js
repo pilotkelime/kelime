@@ -45,7 +45,9 @@ const lxZip=(()=>{
   };
   const active=job?.state==='active';
   // v809: Yedek kendi kartında; düğmesi her zaman görünür (biten yedekten sonra yerini "Yeni yedek" alır).
-  btn('drive',active?'Yükleniyor…':job?'Yedeğe devam et':'Yedek al',finished,busy||active);
+  // v868: ana yedek hızlı olandır (lxQuick). Resimli tam ZIP yalnız seçenekler açılınca ya da yarım kalmış bir iş varken görünür.
+  const zp=document.getElementById('lx-data-zip');
+  btn('drive',active?'Yükleniyor…':job?'Yedeğe devam et':'Resimlerle tam ZIP’i Drive’a yükle',finished||(!job&&!!document.getElementById('lxQbGo')&&(!zp||zp.hidden)),busy||active);
   const hint=el('drive')?.querySelector('small');
   if(hint)hint.textContent=job&&!finished?(job.total?job.next+'/'+job.total+' ZIP doğrulandı':active?'Hazırlanıyor…':'Hazırlık durdu'):'Kelimeler, dersler, ilerleme ve resimler';
   btn('pause',stop?'Durduruluyor…':'Duraklat',!active,stop);
@@ -368,21 +370,24 @@ function lxDataBack(fallback='settings'){if(typeof lxRouteDepth==='number'&&lxRo
 const LZ_LINK='lexora-zip-link';
 function lxBackupHref(){return localStorage.getItem(LZ_LINK)||'https://drive.google.com/drive/search?q='+encodeURIComponent('Lexora Yedekleri type:folder')}
 function lxBackupBox(){return `<section class="box lx-bak-card lx-drive lx-data-drive lx-data-zipcard" aria-label="Yedek">
-    <div class="lx-data-drive-title"><span class="lx-crow-ico">${lxIcon('folder')}</span><div><b>Yedek</b><span id="bs" class="lx-bak-sub">${backupStatus()}</span><span class="lx-bak-sub">Alındığı andaki tam kopya. Drive’da “Lexora Yedekleri” klasöründe durur.</span></div></div>
+    <div class="lx-data-drive-title"><span class="lx-crow-ico">${lxIcon('folder')}</span><div><b>Yedek</b><span id="bs" class="lx-bak-sub">${backupStatus()}</span><span class="lx-bak-sub">Günde bir kez kendiliğinden yenilenir. Resimler eşitlemeyle zaten Drive’da olduğundan yeniden yüklenmez.</span></div></div>
     ${lxZipTools()}
   </section>`}
 // Share the same ZIP job, progress and resume controls with both delivery methods.
 function lxZipTools(){
  setTimeout(()=>{if(document.getElementById('lz-box')){lxZip.paint();lxZip.preload();lxZip.refresh()}},0);
+ const quick=localStorage.getItem('lexora-gclient')&&typeof lxQuick!=='undefined';
  return `<div id="lz-box">
+    ${quick?`<div id="lxQbMsg" role="status" aria-live="polite"${lxQuick.err()?'':' hidden'}>${esc(lxQuick.err())}</div>
+    <button type="button" id="lxQbGo" class="lx-btn lx-btn-secondary" onclick="lxQuick.now()">${lxIcon('cloud')}<span>Yedek al</span><small>Kelimeler, dersler ve ilerleme</small></button>`:''}
     <div id="lz-info"></div>
     <div id="lz-status" role="status" aria-live="polite"></div>
-    ${localStorage.getItem('lexora-gclient')?`<button type="button" id="lz-drive" class="lx-btn lx-btn-secondary" onclick="lxZip.drive()">${lxIcon('cloud')}<span>Yedek al</span><small>Kelimeler, dersler, ilerleme ve resimler</small></button>`:''}
+    ${localStorage.getItem('lexora-gclient')?`<button type="button" id="lz-drive" class="lx-btn lx-btn-secondary" onclick="lxZip.drive()">${lxIcon('cloud')}<span>Resimlerle tam ZIP’i Drive’a yükle</span><small>Kelimeler, dersler, ilerleme ve resimler</small></button>`:''}
     <button type="button" class="lx-btn lx-btn-secondary" id="lz-pause" onclick="lxZip.pause()" hidden><span>Duraklat</span></button>
     <a id="lz-link" style="box-sizing:border-box" class="lx-btn lx-btn-secondary" target="_blank" rel="noopener noreferrer" hidden>${lxIcon('folder')}Yedeği Drive’da aç</a>
     <button type="button" id="lz-reset" class="lx-btn lx-btn-secondary" onclick="lxZip.reset()" hidden><span>Yeni yedek</span></button>
     <button type="button" id="lz-options" aria-expanded="false" aria-controls="lx-data-zip" onclick="lxDataOpen('lx-data-zip',this)">
-      ${lxIcon('download')}<span>Telefona indir veya paylaş</span>${lxIcon('down')}
+      ${lxIcon('download')}<span>Resimlerle tam kopya (ZIP)</span>${lxIcon('down')}
     </button>
     <section id="lx-data-zip" hidden aria-label="Tam yedek al">
       <small>Kelimeler, dersler, ilerleme ve resimler bir veya daha fazla ZIP dosyasına kaydedilir.</small>
@@ -424,6 +429,7 @@ function backupScreen(){return`<div class="lx-bak lx-data lx-data2">
   <section id="lx-data-restore" class="box lx-bak-card lx-data-panel" hidden aria-label="Geri yükle">
     ${lxDataHd('Geri yükle','Tek veya çok parçalı .zip yedeği seç. Tüm parçalar doğrulanmadan mevcut veriler değiştirilmez; parçaları tek tek veya gruplar hâlinde seçebilirsin.')}
     <label class="lx-file-btn"><span class="lx-btn-ico" aria-hidden="true">${lxIcon('download')}</span><span class="lx-file-copy"><b>Yedek dosyası seç</b></span><input type="file" multiple accept=".zip,application/zip" onchange="backupPick(this)"></label>
+    ${localStorage.getItem('lexora-gclient')&&typeof lxQuick!=='undefined'?`<button type="button" class="lx-btn lx-btn-secondary" onclick="lxQuick.list(this)">${lxIcon('cloud')}<span>Drive yedeklerini göster</span></button><div id="lxQbList" class="lx-bak-msg" aria-live="polite"></div>`:''}
     <div id="restoreStage" class="lx-bak-msg" aria-live="polite"></div>${(setTimeout(()=>window.restoreParts&&window.restoreParts.status(),80),'')}
   </section>
   <div id="bm" class="lx-bak-msg" aria-live="polite"></div>

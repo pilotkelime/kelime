@@ -21,10 +21,11 @@ Only Claude edits this file. Read the other files in this folder before you star
 15. GÜNCEL (Pilot 23.12 14:50: "Keşfet'in içinde olsun; daha sonra geliştireceğiz, not al"): şimdilik mevcut kaynaklar (VOA, BBC, Wikipedia, YouTube arama) aynen Keşfet altında; içeriği ileride geliştirilecek.
 SIRA (Pilot 23.12 12:11): kök → LingQ dersleri → eşitlemede sorun var mı kontrol → "Dil ekle" (ana sayfada, menü olarak; LingQ'dan çeviri çekmeden).
 7. Kart onarımı bölümü zamanla kaldırılacak (şimdilik duruyor).
-8. BEKLEMEDE (Pilot'un kararı): yedek işi.
+8. Yedek işi YAPILDI (v868). Telefonda doğrulanması bekleniyor.
 9. Bilinen bozuk test: sense-sent-tr (known-failing'de).
 
 ## Last releases
+- v868: HIZLI YEDEK (Pilot: 'Drive'daki eşitlenen veriyi yedeklese ya'). gemdrive.js lxQuick: resim dışında her şey tek gzip dosya ('Lexora Yedekleri/Lexora Yedeği.json.gz', appProperties lexoraQuick), yerinde güncellenir; eski günler Drive sürüm geçmişinden (Geri yükle → Drive yedeklerini göster → safeRestore). Otomatik: günde bir, 'Otomatik eşitleme' açıksa; kelime sayısı son yedeğin %70'inin altındaysa durur. 49 bin kelime: 1,8 sn, 7,5 MB. Resimli tam ZIP duruyor ama 'Resimlerle tam kopya (ZIP)' altında. Resimler appDataFolder'da + Gemini paketlerinde; eşitleme Drive'dan resim silmez. Test: quick-backup-v868.
 - v867: 'Bekleyenleri gönder' yavaştı (telefonda dakikalar): lxSlotBuild her kartta lxRedSlots ile bütün sözlüğü tarıyordu; R bir kez hesaplanıp veriliyor (49 bin kelimede 15,1 sn → 0,02 sn).
 - v866: GUIDE 9: cümlede adıyla geçen halka mal olmuş kişi çizilebilir (özgün illüstrasyon, saygılı, fotoğraf/afiş kopyası yok, 18 yaş altı yok); reddedilirse o mesleği yapan sıradan kişi (Pilot kararı 23.12).
 - v865: GUIDE 9. madde: görsel reddedilirse (telif vb.) durma → özgün sahneyle 2 deneme, sonra atla + 'Atlananlar - <Dil> - tarih.txt'. Almanca 10 kart denemesi BAŞARILI (zittert zayıf). Pilot eski elle verilen işi DURDURUYOR; sırada: Yenileri al → Bekleyenleri gönder → listeyi Drive'dan denetle → EN tek/DE çift saat programı.
