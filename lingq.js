@@ -216,6 +216,7 @@ function card(word,src,lang,ext){/* v838: kelime yalnız ders içinde dokununca 
  ${pairsHtml(w,sk?dictSenseMedia(w):vb,base,word)}
 
  ${vb.hint?`<div class="hintb">💡 ${hintFmt(vb.hint)}</div>`:''}${mv!==w&&D.words[k]&&D.words[k].tr&&lxOwnDiff(D.words[k].tr,base.tr)?`<div class="ownm"><b>${esc(senseList(D.words[k].tr).map(x=>cleanM(x)).join(' / '))}</b><small>${esc(word)} · bu biçimin çevirisi</small></div><div class="rootl">Kök kelime <b>${esc(base.w)}</b> · anlamları ve seviyesi</div>`:''}<div class="ankim" id="ankim">${senseHtml(mv.tr,mv.en,{sl:(D.words[ok]||{}).sl,ci:ctxI,rd:(D.words[ok]||{}).rd,cp:!!ctxS,def:mv.def||(D.words[ok]||{}).def})}</div>${seenPendingHtml(w,base)}
+ ${lv==0&&w.s!=3?'<button type="button" class="lqadd" id="lqadd"><span aria-hidden="true">＋</span>Ekle<small>1. seviyeyle öğrenme listene</small></button>':''}
  <div class="lvl">${[1,2,3,4].map(n=>`<button data-l="${n}" class="${lv==n?'on':''}">${n}</button>`).join('')}<button data-l="5" class="${lv==5?'on':''}">✓</button><button data-l="0" class="ign ${w.s==3?'on':''}">Yok say</button></div>
  <div class="lqtools"><div class="lqgrid">${D.showAI&&!lxAutoLoop()?`<button type="button" class="tool ai" id="aib">✨ ${aiName()} ile hazırla</button>`:''}<button type="button" class="tool" id="dlu">🔎 Sözlüklerde ara</button>${D.showAI&&!lxAutoLoop()&&D.showGemImg&&aiCfg().key&&aiCfg().img?'<button type="button" class="tool" id="gib">🖼 Gemini resim</button>':''}${D.words[k]&&D.words[k].s==1?'<button type="button" class="tool" id="xed">✏️ Kartı düzenle</button>':''}${D.words[ok]?'<button type="button" class="tool" id="addm" onclick="addMeanOpen()">➕ Anlam ekle</button>':''}</div>${D.showAI&&!lxAutoLoop()&&!aiReady()?'<small class="lqnote">⚙️ Ayarlar\'dan anahtar ekleyince yapay zekâ çalışır</small>':''}
  <div class="sug" id="sug">${w.tr?'':'Anlam aranıyor…'}</div>
@@ -231,7 +232,7 @@ function card(word,src,lang,ext){/* v838: kelime yalnız ders içinde dokununca 
    // v633: anlam alt kartları (#n) aynı seviyeye çekilir; böylece Anki tarafı eski seviyeyi geri yazamaz
    try{Object.entries(own.sl).forEach(([i,v])=>{if(chI!=null&&+i!==+chI)return;const c=D.words[ok+'#'+(+i+1)];if(c&&c.of===ok){const cv=c.s==2?5:(+c.lv||1);if(cv!==+v){const of=c.of;delete c.of;try{setLevel(c,+v)}finally{c.of=of}c.susp=+v>=5}}})}catch(_){}}
   save();close();try{lxDecorRefresh(word);if(w.w&&w.w!==word)lxDecorRefresh(w.w)}catch(_){}undoBar(lvl==0?`🚫 ${word} yok sayıldı`:lvl==5?`✓ ${word} biliniyor`:`${word} → seviye ${lvl}`,snap)};
- $('#sh').querySelectorAll('.lvl button').forEach(b=>b.onclick=()=>put(+b.dataset.l));
+ $('#sh').querySelectorAll('.lvl button').forEach(b=>b.onclick=()=>put(+b.dataset.l));{const ab=$('#sh #lqadd');if(ab)ab.onclick=()=>{try{ab.remove()}catch(_){}put(1)}}
  window._snPut=put;bindSl();
  typoBind(word,l);
  $('#z').onclick=()=>{if(D.words[k]){['tr','en','w','ar'].forEach(i=>{if($('#'+i))D.words[k][i]=$('#'+i).value.trim()});save()}close()};
@@ -298,7 +299,7 @@ function markPhrases(box,l){if(!box)return;const sp=wordSpans(box),idx={};
    if(pv&&!t.classList.contains('sa')&&!t.classList.contains('s3')){const ow=t.dataset.ow,own=/\bs1\b/.test(ow)?(+((ow.match(/\bl(\d)\b/)||[])[1])||1):99;
     if(own>=pv){t.classList.remove('s0','s1','s2','l1','l2','l3','l4','l5');t.classList.add('s1','l'+pv,'ph-w')}}}}
  try{lxPhSug(box,l)}catch(_){}lxPhUnify(box)}
-function lxPhUnify(box){if(!box)return; const grp={};box.querySelectorAll('.w.ph').forEach(x=>{if(x.dataset.ph==null)return;const g=x.dataset.ph+'@'+x.dataset.pi;(grp[g]=grp[g]||[]).push(x)});
+function lxPhUnify(box){if(!box)return;try{lxPhSugUnify(box)}catch(_){} const grp={};box.querySelectorAll('.w.ph').forEach(x=>{if(x.dataset.ph==null)return;const g=x.dataset.ph+'@'+x.dataset.pi;(grp[g]=grp[g]||[]).push(x)});
  Object.values(grp).forEach(a=>{if(a.some(x=>x.classList.contains('hasgl')))a.forEach(x=>{if(!x.classList.contains('hasgl')){x.dataset.gl='';x.classList.add('hasgl')}})})}
 function selText(sp,a,b){a=Math.max(0,Math.min(a,sp.length-1));b=Math.max(a,Math.min(b,sp.length-1));let t=sp[a].textContent;for(let i=a+1;i<=b;i++){const g=gapText(sp[i-1],sp[i])||' ';t+=(g.trim()?g:' ')+sp[i].textContent}return t}
 function cardAt(span,box,src,lang){window._tapAuto=!!(span&&span.classList&&(span.classList.contains('sa')||span.classList.contains('s3')));window._tapPn=!!(span&&span.classList&&span.classList.contains('pn'));const sp=wordSpans(box),t=sp.indexOf(span);let a=t,b=t;

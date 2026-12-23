@@ -22,6 +22,7 @@
  function load(l){const e=L[l]=L[l]||{};if(e.p)return e.p;
   return e.p=fetch('phr-'+l+'.txt').then(r=>{if(!r.ok||/\b(?:text\/html|application\/xhtml\+xml)\b/i.test((r.headers&&r.headers.get('content-type'))||''))throw 0;return r.text()}).then(t=>{e.d=parse(l,t)}).catch(()=>{e.d=null;e.miss=1})}
  const on=()=>{try{return readerPrefs().phSug!==false}catch(_){return true}};
+ let TXM=null,TXN=-1;const txById=id=>{try{if(!TXM||TXN!==D.texts.length||TXM.src!==D.texts){TXM=new Map();TXM.src=D.texts;TXN=D.texts.length;for(const x of D.texts)if(x&&x.id!=null)TXM.set(String(x.id),x)}return TXM.get(String(id))||null}catch(_){return null}};
  const eq=(p,x)=>typeof p==='string'?p===x:p.has(x);
  function clean(box){box.querySelectorAll('.w.phs').forEach(t=>{t.classList.remove('phs','phs-x');delete t.dataset.phs;delete t.dataset.psi})}
  // markPhrases'in sonunda çağrılır: kayıtlı öbeklerin (data-ph) üstüne ASLA yazmaz
@@ -32,9 +33,17 @@
    for(const m of c){let ok=i+m.n<=sp.length;for(let j=0;j<m.n&&ok;j++){const t=sp[i+j];ok=t.dataset.ph==null&&!t.classList.contains('pn')&&eq(m.toks[j],tx[i+j])&&(j===0||gapOk(sp[i+j-1],t))}
     if(!ok)continue;const a=D.words[l+':'+nrm(m.c)],b=D.words[l+':'+tx.slice(i,i+m.n).join(' ')];if((a&&a.s)||(b&&b.s))continue;M.push({i,n:m.n,c:m.c})}}
   M.sort((a,b)=>b.n-a.n||a.i-b.i);const used=new Set();
+  // v869 (Pilot: "gördüğüm öneriyi eklemediysem tekrar sormasın"): öbek, ilk görüldüğü derste önerilir; o ders BİTİNCE bir daha hiçbir derste önerilmez.
+  // Ders bitmeden öneri durur (yarıda bırakılan derste kaybolmaz). D.phSeen[dil:öbek]=ilk görüldüğü dersin kimliği; ders silinmişse öbek yeniden önerilebilir.
+  let lid=null,nw=0;try{const x=(tab==='lesson'||tab==='vlesson')&&D.texts[cur];if(x&&x.id!=null&&x.l===l&&!x.done)lid=String(x.id)}catch(_){}const seen=D.phSeen=D.phSeen||{};
   for(const m of M){let free=true;for(let j=0;j<m.n;j++)if(used.has(m.i+j)){free=false;break}if(!free)continue;
-   for(let j=0;j<m.n;j++){used.add(m.i+j);const t=sp[m.i+j];t.classList.add('phs');if(j<m.n-1)t.classList.add('phs-x');t.dataset.phs=m.c;t.dataset.psi=m.i}}};
+   {const sk=l+':'+nrm(m.c),sv=seen[sk];if(sv!=null){const tx0=txById(sv);if(tx0&&tx0.done){for(let j=0;j<m.n;j++)used.add(m.i+j);continue}if(!tx0&&lid){seen[sk]=lid;nw++}}else if(lid){seen[sk]=lid;nw++}}
+   for(let j=0;j<m.n;j++){used.add(m.i+j);const t=sp[m.i+j];t.classList.add('phs');if(j<m.n-1)t.classList.add('phs-x');t.dataset.phs=m.c;t.dataset.psi=m.i}}
+  if(nw)try{save()}catch(_){}};
  // Kayıtlı bir öbeğin çekimli biçimleri ("worry about" kayıtlıysa metindeki "worried about" da çizilsin): markPhrases dizini bunu kullanır
+ // Öneri çizgisi tek hizada kalsın: öbeğin bir kelimesinin altında anlam varsa ötekiler de aynı yüksekliği alır (kayıtlı öbekteki lxPhUnify ile aynı kural)
+ window.lxPhSugUnify=function(box){if(!box||!box.querySelectorAll)return;const grp={};box.querySelectorAll('.w.phs').forEach(x=>{const g=x.dataset.phs+'@'+x.dataset.psi;(grp[g]=grp[g]||[]).push(x)});
+  Object.values(grp).forEach(a=>{if(a.some(x=>x.classList.contains('hasgl')))a.forEach(x=>{if(!x.classList.contains('hasgl')){x.dataset.gl='';x.classList.add('hasgl')}})})};
  window.lxPhVar=function(l,ph){const e=L[l];if(!e||!e.d)return[];return(e.d.canon.get(nrm(ph))||[]).map(x=>x.toks)};
  window.lxPhSugRange=function(span,box){const sp=wordSpans(box),i=sp.indexOf(span),g=x=>x&&x.dataset&&x.dataset.phs===span.dataset.phs&&x.dataset.psi===span.dataset.psi;let a=i,b=i;while(a>0&&g(sp[a-1]))a--;while(b<sp.length-1&&g(sp[b+1]))b++;return{sp,a,b,i}};
  // Öneriye dokununca: öbek kartı KÖK biçimiyle açılır (worried about → worry about); karttaki oklarla daraltıp genişletmek eskisi gibi

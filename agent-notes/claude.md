@@ -1209,3 +1209,9 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Kullanıldığı yerler: pairsHtml (kelime penceresi + sözlük, bütün diller), lxSentTr anlık çeviri (data-trm/data-i/data-n), pairField, lxStdSent(h,l,extr,w) (4. parametre yeni; çeviri öğesinde alt öğe yoksa uygulanır).
 - Bulunamayan durum: çeviri, kartın anlam listesinde olmayan bambaşka bir sözcük kullanıyorsa ve hiçbir bağlı kartta kalınlı hâli yoksa kalın çıkmaz; bu kartları denetçi zaten 'Çeviride vurgu yok' diye metin otomasyonuna yollar.
 - Test: tests/tr-bold-v869.cjs (en/de/ru × pencere/çalışma kartı/yan yana düzen/anlık çeviri + 14 ek kuralı). flag-translation seçicisi güncellendi (çeviri artık <b> içeriyor). ai-auto-tr bu ortamda değişiklikten önce de kırık (ağ). Yalnız telefon ikizinde (384 px) ve test kartlarında denendi; Pilot'un gerçek kartlarında denenmedi.
+
+## 23.12.2026 — v870: öbek önerisi tek çizgi, tek dokunuşla Ekle, bir kez önerme
+- Öneri artık zemin boyamaz: öbeğin bütün kelimelerinin altından TEK kesintisiz soluk mavi çizgi (`.w.phs`, 3px). Altı anlamlı kelimeyle hiza için `lxPhSugUnify` (lxPhUnify ve tembel satır `run` içinden).
+- Kelime penceresindeki "Öbek önerisi" satırı öbeği doğrudan 1. seviyeyle ekler (`lxQuickLevel`, geri al çubuğu). Yeni kelime/öbek kartında (sözlükte yok) seviye düğmelerinin üstünde `#lqadd` "＋ Ekle" = `put(1)`.
+- `D.phSeen[dil:öbek]` = önerinin ilk görüldüğü dersin kimliği (yeni alan, göç gerekmez). O ders `done` olunca öbek hiçbir derste önerilmez; ders bitmeden önerilmeye devam eder; ders silinmişse yeniden önerilebilir. Bitmiş derste kayıt yapılmaz.
+- Test: `tests/phrase-suggest.cjs` (eski adı phrase-suggest-v860). copy-word ve ctx-sense bu işten önce de kırıktı.

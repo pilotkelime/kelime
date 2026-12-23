@@ -22,15 +22,24 @@ for(const L of Object.keys(FX))for(const S of SURF){const F=FX[L],ctx=await b.ne
  // pencere: ilk dokunuş kelimenin kendi penceresi + "Öbek önerisi" satırı; satır öbek kartını kök biçimle açar
  const w0=F.sug[0][0];await p.evaluate(([Q,w0])=>[...document.querySelectorAll(Q)].find(e=>e.textContent===w0&&e.getClientRects().length).click(),[Q,w0]);await p.waitForTimeout(350);
  const pk=await p.evaluate(()=>{const k=document.querySelector('#lxpk'),bt=k&&k.querySelector('[data-a=phs]');return{w:k?k.querySelector('.lxpk-w').firstChild.textContent:'',b:bt?bt.querySelector('b').textContent:'',fit:k?k.getBoundingClientRect().right<=innerWidth&&k.getBoundingClientRect().left>=0:false}});
- await p.evaluate(()=>document.querySelector('#lxpk [data-a=phs]')&&document.querySelector('#lxpk [data-a=phs]').click());await p.waitForTimeout(500);
- const card=await p.evaluate(()=>(document.querySelector('#sh .lqw')||{}).textContent||'');
- ok=ok&&pk.w===w0&&pk.b===F.add&&pk.fit&&card.trim()===F.add;
- // öbeği 1. seviyeyle ekle: çekimli biçim artık GERÇEK öbek (ph), öneri değil; öteki öneri duruyor
- await p.evaluate(([L,k])=>{try{window._cardClose&&window._cardClose()}catch(_){}const s=document.querySelector('#sh');if(s)s.remove();D.words[L+':'+k]={w:k,l:L,s:1,lv:1,tr:'deneme'};try{DV++}catch(_){}lxRerender()},[L,F.add]);await p.waitForTimeout(1200);
+ // v869: satıra dokununca öbek tek dokunuşla 1. seviyeyle eklenir (kök biçim); çekimli biçim artık GERÇEK öbek (ph), öteki öneri duruyor
+ await p.evaluate(()=>document.querySelector('#lxpk [data-a=phs]')&&document.querySelector('#lxpk [data-a=phs]').click());await p.waitForTimeout(1300);
+ const card=await p.evaluate(([L,k])=>{const w=D.words[L+':'+k];return w&&w.s===1&&(w.lv||1)===1?k:''},[L,F.add]);
+ ok=ok&&pk.w===w0&&pk.b===F.add&&pk.fit&&card===F.add;
  const r2=await st();ok=ok&&r2.sug[0].every(x=>x&&!x[0]&&x[2])&&r2.sug[1].every(x=>x&&x[0]);
  // ayar kapalı: öneri yok
  await p.evaluate(()=>lxLSet('rp','phSug',false));await p.waitForTimeout(1200);const r3=await st();ok=ok&&r3.all===0&&r3.sug[0].every(x=>x&&x[2]);
  ok=ok&&!p._err.length;console.log((ok?'ok   ':'FAIL ')+L+' '+S+(ok?'':' '+JSON.stringify({r,pk,card,r2,r3})+p._err.join('|')));if(!ok)bad.push(L+':'+S);await ctx.close()}
+// v869: öbek ilk görüldüğü ders bitince başka derste önerilmez; ders bitmeden önerilmeye devam eder. Yeni öbek kartında "Ekle" düğmesi 1. seviyeyle ekler.
+for(const L of Object.keys(FX)){const F=FX[L],ctx=await b.newContext({serviceWorkers:'block',viewport:{width:412,height:915}}),p=await open(ctx,L,'scroll',F.t);
+ const n=()=>p.evaluate(Q=>[...document.querySelectorAll(Q)].filter(e=>e.classList.contains('phs')).length,Q);
+ const two=async done=>{await p.evaluate(([t,L,done])=>{D.texts[0].done=done;D.texts.push({id:'x2',l:L,n:'T2',t,trs:null});cur=D.texts.length-1;tab='lesson';mode='scroll';draw()},[F.t,L,done]);await p.waitForTimeout(900);const v=await n();await p.evaluate(()=>{D.texts.pop();cur=0;draw()});await p.waitForTimeout(600);return v};
+ const n0=await n(),open2=await two(false),done2=await two(true);
+ // kart: sürükleyerek seçilen yeni öbekte "Ekle"
+ await p.evaluate(Q=>{const W=[...document.querySelectorAll(Q)];card(W[0].textContent+' '+W[1].textContent,D.texts[0].t,D.texts[0].l,{one:()=>{}})},Q);await p.waitForTimeout(500);
+ const ad=await p.evaluate(()=>{const a=document.querySelector('#sh #lqadd');if(!a)return null;const r=a.getBoundingClientRect(),s=document.querySelector('#sh .lq').getBoundingClientRect(),w=document.querySelector('#sh .lqw').textContent;a.click();return{sym:Math.abs((r.left-s.left)-(s.right-r.right))<2,h:r.height,w}});await p.waitForTimeout(500);
+ const sv=ad?await p.evaluate(([L,w])=>{const e=D.words[L+':'+w.toLowerCase()];return!!e&&e.s===1&&(e.lv||1)===1&&!document.querySelector('#sh #lqadd')},[L,ad.w]):false;
+ const ok=n0>0&&open2===n0&&done2===0&&!!ad&&ad.sym&&ad.h>=44&&sv&&!p._err.length;console.log((ok?'ok   ':'FAIL ')+'seen/ekle '+L+(ok?'':' '+JSON.stringify({n0,open2,done2,ad,sv})+p._err.join('|')));if(!ok)bad.push('seen:'+L);await ctx.close()}
 // uzun bas + sürükle: altı anlamlı kelimede çerçeve anlamı içine almaz; sayfa çevrilmez; kesilen dokunuş takılı çerçeve bırakmaz
 for(const S of['paged','scroll','vscroll','vpage']){const ctx=await b.newContext({serviceWorkers:'block',viewport:{width:412,height:915},hasTouch:true,isMobile:true});
  const t='Venture capital – it\'s so exciting right now.',p=await open(ctx,'en',S,t,"D.words['en:venture']={w:'venture',l:'en',s:1,lv:4,tr:'girişim'}");
