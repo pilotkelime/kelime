@@ -247,6 +247,8 @@ async function lxTextGaps(){const GI=new Map();for(const lg of ['en','de','ru'])
  for(const k in D.words){if(!k.startsWith('en:'))continue;const w=D.words[k];if(!w||w.of||w.sn||![1,2].includes(+w.s)||!w.en||!lxEnIsDef(w.en))continue;const L=GI.get(k)||[];L.push('İngilizce: en alanında açıklama var, 1–4 eş anlamlıyla değiştir');GI.set(k,L)}
  // v829: sarı bayrak (metin hatası) da bu otomasyona girer; bayraklı kart eksiği olmasa bile gönderilir
  for(const [k,no] of lxYellow()){const L=GI.get(k)||[];L.push('SARI BAYRAK: kullanıcı bu kartın metninde hata gördü'+(no.length?' ('+no.join(', ')+'. anlam)':'')+'. Hatayı bul ve düzelt');GI.set(k,L)}
+ // v840: bir biçiminde geçen anlam kökte yoksa kök, anlam denetimine girer (kök metni değişene kadar)
+ for(const k in D.words){const w=D.words[k],m=w&&w.fmiss;if(!m||!m.t||!m.t.length||w.of||w.sn||![1,2].includes(+w.s)||m.rev!==lxTextRev(w))continue;const L=GI.get(k)||[];L.push('Anlam: biçimlerinde geçen şu anlam bu kartta yok, gerçek ve yaygınsa ekle: '+m.t.join('; '));GI.set(k,L)}
  return new Map([...GI].map(([k,v])=>[k,v,lxImp([k,D.words[k]])]).sort((a,b)=>a[2]-b[2]).map(([k,v])=>[k,v]))}
 function lxTextPack(keys,GI,note){const models={},words={};for(const pk of keys){for(const k of [pk,...[1,2,3,4,5,6,7,8].map(i=>pk+'#'+i)]){const w=D.words[k];if(!w)continue;words[k]=lxClaudeRow(k,w);const m=w.note&&D.models&&D.models[w.note.mid];if(m)models[w.note.mid]={name:m.name,flds:m.flds}}words[pk].issues=(GI.get(pk)||[]).slice(-12)}
  const g=lxFixGuide(true);g[g.length-1]=note;return JSON.stringify({talimat:g,format:'lexora-claude-v1',appv:typeof APPV!=='undefined'?APPV:0,at:Date.now(),models,words})}
@@ -367,3 +369,27 @@ function lxGuardApkg(){if(typeof window.apkg1!=='function'||window.apkg1._lx)ret
 }
 // apkg1 index.html'de bu dosyadan SONRA tanımlanır: sayfa yüklenince ve her ihtimale karşı ilk kullanımdan önce kurulur
 lxGuardApkg();document.addEventListener('DOMContentLoaded',lxGuardApkg);window.addEventListener('load',lxGuardApkg);
+
+// v840: BİÇİM ÇEVİRİLERİ. Köke bağlı, kendi kartı olmayan biçimin (scraping → scrape) kendi çevirisi o biçime uygun olmalı ("kazımak" değil "kazıma, kazıyan").
+// Otomasyon yalnız tr/en alanını düzeltir; bağ, seviye, kök kartı, resim, cümle değişmez. Kart o arada değiştiyse düzeltme uygulanmaz ve yeni hâliyle yeniden gider.
+const lxFormSig=w=>{const s=lxCPlain(w.tr)+'|'+lxCPlain(w.en);let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)};
+const lxFormPure=(k,w)=>!!(w&&w.of&&!w.sn&&!k.includes('#')&&!w.lem&&!w.note&&!w.img&&!(w.imgs&&w.imgs.length)&&!(w.aiSenses&&w.aiSenses.length)&&!w.cfx&&w.tr);
+function lxFormList(){const out=[];for(const [k,w] of Object.entries(D.words)){if(!lxFormPure(k,w))continue;const r=D.words[w.of];if(!r||r.of||r.sn||!r.tr||![1,2].includes(+r.s)||/\s/.test(k.slice(3)))continue;const sg=lxFormSig(w);if(w.ftx===sg)continue;
+  let imp=9e9;try{imp=lxImp([w.of,r])}catch(e){}out.push([k,sg,(r.s==1&&(r.lv||1)>1?0:1),imp])}
+ return out.sort((a,b)=>a[2]-b[2]||a[3]-b[3]).map(x=>[x[0],x[1]])}
+const LX_FORM_GUIDE=['Bu dosyada bir dil öğrenme sözlüğündeki ÇEKİMLİ BİÇİMLER var. Her biçim bir kök kelimeye bağlı. Görev: biçimin Türkçe çevirisini (tr) ve İngilizce eş anlamlısını (en) O BİÇİME uygun yaz.',
+ 'tr: kökün mastar çevirisini kopyalama. Biçim neyse çeviri o olsun. İngilizce -ing → isim-fiil ve sıfat-fiil ("scraping" → "kazıma, kazıyan"); geçmiş zaman / ortaç → "kazıdı, kazınmış"; 3. tekil → "kazır"; çoğul → "duvarlar"; karşılaştırma → "daha büyük", "en büyük". Almanca / Rusça çekim → kişi ve zamana göre ("geht" → "gidiyor", "ging" → "gitti", "Häuser" → "evler", "besser" → "daha iyi"). "-mek / -mak" ile biten mastar YALNIZ biçimin kendisi mastarsa yazılır.',
+ 'Anlamlar " / " ile ayrılır, en çok 3 anlam, kökün anlam sırasıyla. O biçimde kullanılmayan kök anlamını yazma (isim anlamı fiil çekiminde, fiil anlamı çoğul isimde olmaz). Yakın anlamlılar aynı anlamın içinde virgülle. Mevcut tr zaten doğruysa aynen bırak. Uydurma, nadir, argo anlam ekleme.',
+ 'en: biçimle aynı çekimde 1–3 kısa İngilizce eş anlamlı ya da karşılık ("scraping" → "scratching, rubbing"; Almanca "geht" → "goes, is going"); anlamlar " / " ile, tr ile aynı sayıda. Açıklama cümlesi yazma. Kelimenin kendisini yazma.',
+ 'root_miss: biçimin MEVCUT çevirisinde bulunan ama root_tr içinde hiç karşılığı olmayan GERÇEK ve yaygın bir anlam varsa Türkçesini mastar hâlinde yaz (ör. "zar zor geçinmek"); yoksa boş liste [].',
+ 'key ve sig değerlerini dosyadan aynen kopyala. Sonuç: {"format":"lexora-form-fix-v1","forms":[{"key":"…","sig":"…","tr":"…","en":"…","root_miss":[]}]} biçiminde düz .json; paketteki her biçim tam bir kez. Dosyayı Drive\'daki "Metni Tamamlananlar" klasörüne bu paketin adıyla kaydet.'];
+function lxFormPack(keys){return JSON.stringify({talimat:LX_FORM_GUIDE,format:'lexora-form-v1',appv:typeof APPV!=='undefined'?APPV:0,at:Date.now(),forms:keys.map(([k,sg])=>{const w=D.words[k],r=D.words[w.of];return{key:k,sig:sg,lang:k.slice(0,2),form:w.w||k.slice(3),tr:lxCPlain(w.tr),en:lxCPlain(w.en),root:r.w||w.of.slice(3),root_pos:String(r.pos||''),root_tr:lxCPlain(r.tr),root_en:lxCPlain(r.en)}})})}
+// Çağıran lxRepairGuard içinde olmalı. Döner: {done, same, skip}
+async function lxFormApply(items){const sum={done:0,same:0,skip:0},list=Array.isArray(items)?items:[];if(!list.length)return sum;if(noSave||saving||window.lexoraRestoreStale?.())throw Error('Kayıt meşgul. Tekrar dene.');
+ const okS=(v,max)=>typeof v==='string'&&v.trim()&&v.length<=max&&!/[\n\r<>]/.test(v)&&!/^(x|anlam yok)$/i.test(v.trim());let ch=0;
+ for(const x of list){const k=x&&x.key,w=typeof k==='string'&&Object.hasOwn(D.words,k)?D.words[k]:null;if(!w||!lxFormPure(k,w)||lxFormSig(w)!==x.sig||!okS(x.tr,160)||x.tr.split(' / ').length>4||x.en!=null&&x.en!==''&&!okS(x.en,160)){sum.skip++;continue}
+  const tr=x.tr.trim().replace(/\s+/g,' '),en=okS(x.en,160)?x.en.trim().replace(/\s+/g,' '):w.en;if(tr===lxCPlain(w.tr)&&(en||'')===(lxCPlain(w.en)||''))sum.same++;else{w.tr=tr;if(en)w.en=en;w.amod=Date.now();sum.done++}
+  w.ftx=lxFormSig(w);ch++;
+  const r=D.words[w.of],M=Array.isArray(x.root_miss)?x.root_miss.filter(s=>okS(s,60)).map(s=>s.trim()).slice(0,2):[];
+  if(M.length&&r&&!r.of&&!r.sn){const has=lxCPlain(r.tr).toLocaleLowerCase('tr'),add=M.filter(s=>!has.includes(s.toLocaleLowerCase('tr')));if(add.length){const old=r.fmiss&&r.fmiss.rev===lxTextRev(r)?r.fmiss.t:[];r.fmiss={t:[...new Set([...old,...add])].slice(0,3),rev:lxTextRev(r)}}}}
+ if(!ch)return sum;clearTimeout(saveT);saving=true;try{await restoreKv(s=>s.put({...D},'D'))}finally{saving=false}DV++;save();return sum}
