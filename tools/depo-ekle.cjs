@@ -13,4 +13,4 @@ const cs=[...by.values()],out=JSON.stringify({v:2,at:Date.now(),courses:cs});fs.
 for(const l of ['en','de','ru','el']){const x=cs.filter(c=>c.l===l),m={};x.forEach(c=>m[c.cat]=(m[c.cat]||0)+1);console.log(l,x.length,'kurs',x.reduce((s,c)=>s+c.nl,0),'ders','sesli',x.reduce((s,c)=>s+c.na,0),'seviyesiz',x.filter(c=>!c.lvl).length,JSON.stringify(m))}
 console.log('eklenen',add,'yinelenen',dup,'boyut',Buffer.byteLength(out));
 // doğrulama: her yeni kursun bayt aralığı dosyadan okununca aynı kurs
-for(const c of cs.filter(c=>c.l==='el')){const nm=Object.keys(ids).find(n=>ids[n]===c.p),b=fs.readFileSync(dir+'/'+nm),C=JSON.parse(b.subarray(c.o,c.o+c.z).toString('utf8'));if(C.lqid!==c.lqid||C.lessons.filter(x=>x.lqid).length!==c.nl)throw Error('aralık '+c.k)}console.log('aralıklar doğru')
+for(const c of cs.filter(c=>Object.values(ids).includes(c.p))){const nm=Object.keys(ids).find(n=>ids[n]===c.p),b=fs.readFileSync(dir+'/'+nm),C=JSON.parse(b.subarray(c.o,c.o+c.z).toString('utf8'));if(C.lqid!==c.lqid||C.lessons.filter(x=>x.lqid).length!==c.nl)throw Error('aralık '+c.k)}console.log('aralıklar doğru')
