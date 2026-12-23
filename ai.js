@@ -351,7 +351,7 @@ function lxLessonSetBody(){
   dsw('Cümleyi tekrarla','vloop',!!D.vloop,'Sesli ve videolu dersler, cümle modu')
   ]),
   sec('follow','headphones','Sesle kelime takibi','Okunan kelime ve cümlenin işaretlenmesi',[
-  sel('Okunan kelimeyi işaretle','',"lxLSet('follow','',this.value)",follow,[['flow','Akan çizgi'],['sentence','Cümle çizgisi'],['underline','Kelime atlama'],['marker','Kelime zemini'],['off','Kapalı']],'lxls-follow'),
+  sel('Kelime takibi','',"lxLSet('follow','',this.value)",follow,LX_TRACK.map(([k,L,n])=>[k,L+' · '+n+(k==='off'?' (ses alttan çalar)':'')]),'lxls-follow'),
   rsw('Okunan cümlenin hepsini renkli göster','sentHl',!!p.sentHl),
   rsw('Sayfa sesle birlikte kendiliğinden kaysın','autoFollow',p.autoFollow!==false,'Sesli ve videolu dersler')
   ]),
