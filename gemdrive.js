@@ -305,7 +305,7 @@ window.lxDepoPush=async function(inter){if(ekBusy||typeof D==='undefined'||!wind
  catch(e){try{localStorage.setItem(EKT,JSON.stringify({at:0,err:String(e&&e.message||e).slice(0,120)}))}catch(z){}return null}finally{ekBusy=false}};
 const ekDue=()=>{try{const s=JSON.parse(localStorage.getItem(EKT)||'{}');return Date.now()-(s.at||0)>6*3600e3}catch(e){return true}};
 // v835: "Eşitle" tek düğme: eşitleme bitince otomasyon kutuları da işlenir (telefondaki yeni kelime/bayraklar Drive'a, hazır metin/resim/kök düzeltmeleri telefona)
-window.lxAutoCycle=async()=>{if(!localStorage.getItem(CID)||!allowed())return;for(const f of[()=>sendOut(false,true),()=>sendText(false),()=>run(false),()=>sendText(false),()=>lxDepoPush(false),()=>qAuto()]){try{await f()}catch(e){}}};
+window.lxAutoCycle=async()=>{if(!localStorage.getItem(CID)||!allowed())return;for(const f of[()=>sendOut(false,true),()=>sendText(false),()=>run(false),()=>sendText(false),()=>lxDepoPush(false),()=>qAuto(),()=>window.lxYedek&&lxYedek.auto()]){try{await f()}catch(e){}}};
 function auto(){try{if(typeof D==='undefined'||!window.booted||document.visibilityState!=='visible'||!navigator.onLine)return;if(!allowed()||!localStorage.getItem(CID))return;if(!busy)setTimeout(()=>{if(!busy)sendOut(false).then(()=>sendText(false)).then(async()=>{/* v835: bekleyen paket olmasa da bakılır (kök düzeltmesi, elle konan düzeltme dosyası) */if((D.txtOut||{}).inn)await takeText(await tok(false),false)}).then(()=>sendText(false)).then(()=>ekDue()?lxDepoPush(false):0).catch(()=>{})},20000);if(Date.now()-(st().last||0)<EVERY)return;run(false)}catch(e){}}
 // v836: düğmeye basmak gerekmez: hazır metin ve kök düzeltmelerine uygulama açıkken 5 dakikada bir bakılır
 async function quick(){try{if(typeof D==='undefined'||!window.booted||document.visibilityState!=='visible'||!navigator.onLine||!allowed()||!localStorage.getItem(CID)||busy||txBusy||!(D.txtOut||{}).inn||!calm())return;await takeText(await tok(false),false)}catch(e){}}
@@ -319,7 +319,7 @@ const qSt=()=>{try{return JSON.parse(localStorage.getItem(QS)||'{}')}catch(e){re
 const qSay=t=>{const e=document.getElementById('lxQbMsg');if(e){e.textContent=t||'';e.hidden=!t}const b=document.getElementById('lxQbGo');if(b)b.disabled=qbBusy};
 const qWait=()=>new Promise(r=>setTimeout(r,0));
 // Parça parça yazılır: büyük sözlükte ekran donmaz
-async function qPack(){const P=[],ks=Object.keys(D.words||{});{const c={...D};delete c.words;delete c.texts;c.lastBackup=Date.now();P.push('{"app":"kelime-atolyesi","v":3,"at":'+Date.now()+',"words":'+ks.length+',"data":'+JSON.stringify(c).slice(0,-1)+',"words":{')}
+async function qPack(){const P=[],ks=Object.keys(D.words||{});{const c={...D};delete c.words;delete c.texts;c.lastBackup=Date.now();P.push('{"app":"kelime-atolyesi","v":3,"at":'+Date.now()+',"words":'+ks.length+',"gemref":'+JSON.stringify(await edit(()=>{}))+',"data":'+JSON.stringify(c).slice(0,-1)+',"words":{')}
  for(let i=0,f=1;i<ks.length;i+=700){const o={};for(const k of ks.slice(i,i+700))if(D.words[k]!==undefined)o[k]=D.words[k];const s=JSON.stringify(o).slice(1,-1);if(s){P.push((f?'':',')+s);f=0}await qWait()}
  P.push('},"texts":[');const ts=(D.texts||[]).slice();for(let i=0,f=1;i<ts.length;i+=40){const s=JSON.stringify(ts.slice(i,i+40)).slice(1,-1);if(s){P.push((f?'':',')+s);f=0}await qWait()}
  P.push(']}}');return{n:ks.length,blob:await new Response(new Blob(P).stream().pipeThrough(new CompressionStream('gzip'))).blob()}}
@@ -339,24 +339,31 @@ async function qBackup(inter){if(qbBusy)return null;if(typeof D==='undefined'||!
   if(r.status===401){localStorage.removeItem(FT);throw new Error('GIRIS')}if(!r.ok)throw new Error('Drive yanıtı '+r.status);const j=await r.json();
   if(+j.size!==p.blob.size)throw new Error('Drive’daki dosya eksik kaldı. Yeniden dene.');
   D.lastBackup=Date.now();save();localStorage.setItem(QS,JSON.stringify({at:Date.now(),n:p.n,z:p.blob.size,id:j.id}));if(typeof draw2==='function')draw2();qbBusy=false;
-  const m='✅ Yedeklendi: '+p.n.toLocaleString('tr')+' kelime, '+(D.texts||[]).length.toLocaleString('tr')+' ders · '+(p.blob.size/1048576).toFixed(1)+' MB';qSay(inter?m:'');return p.n}
+  const m='✅ Yedeklendi: '+p.n.toLocaleString('tr')+' kelime, '+(D.texts||[]).length.toLocaleString('tr')+' ders · '+(p.blob.size/1048576).toFixed(1)+' MB';qSay(inter?m:'');/* elle basınca yeni resimler ve uygulama kopyası da alınır */if(inter&&window.lxYedek)lxYedek.weekly(true);return p.n}
  catch(e){S.err=/GIRIS/.test(e.message)?'Google izni gerekli: “Yedek al”a bir kez bas.':'Yedek alınamadı: '+(e instanceof TypeError?'bağlantı kesildi.':e.message);if(inter){qbBusy=false;qSay(S.err)}return null}
  finally{qbBusy=false;if(S.err)localStorage.setItem(QS,JSON.stringify({...qSt(),err:S.err}));const b=document.getElementById('lxQbGo');if(b)b.disabled=false;if(!inter)qSay(qSt().err||'')}}
+// Otomatik işler geç saati (22:00–06:00) bekler; o saatte uygulama açılmadıysa en çok 10 saat sonra ilk açılışta yapılır (hours: en az ara)
+window.lxLate=(at,hours)=>{const h=(Date.now()-(at||0))/3600e3,s=new Date().getHours();return h>=hours&&(s>=22||s<6||h>=hours+10)};
 // Günde bir kez, otomatik eşitleme açıksa ve uygulama boştayken
 async function qAuto(){try{if(qbBusy||typeof D==='undefined'||!window.booted||document.visibilityState!=='visible'||!navigator.onLine||!localStorage.getItem(CID)||localStorage.getItem('lexora-gauto')!=='1'||!calm())return;
- if(!+localStorage.getItem('lexora-gsynclast')||Date.now()-(qSt().at||0)<20*3600e3)return;if(!(typeof lxG!=='undefined'&&lxG.has(FS)))return;await qBackup(false)}catch(e){}}
+ if(!+localStorage.getItem('lexora-gsynclast')||!lxLate(qSt().at,20))return;if(!(typeof lxG!=='undefined'&&lxG.has(FS)))return;await qBackup(false)}catch(e){}}
 async function qList(b){const e=document.getElementById('lxQbList');if(!e)return;if(b)b.disabled=true;e.textContent='Drive yedekleri okunuyor…';
  try{const t=await ftok(true),f=await qFile(t);if(!f){e.textContent='Drive’da hızlı yedek yok.';return}const out=[];let pt='';do{const j=await fapi(t,DV3+'/'+f.id+'/revisions?pageSize=200&fields=nextPageToken,revisions(id,modifiedTime,size)'+(pt?'&pageToken='+encodeURIComponent(pt):''));out.push(...(j.revisions||[]));pt=j.nextPageToken||''}while(pt);
   e.innerHTML=out.sort((a,b)=>a.modifiedTime<b.modifiedTime?1:-1).map(r=>`<div class="row lx-bak-actions"><span style="flex:1">${esc(new Date(r.modifiedTime).toLocaleString('tr',{day:'2-digit',month:'long',hour:'2-digit',minute:'2-digit'}))} · ${(+r.size/1048576).toFixed(1)} MB</span><button type="button" class="lx-btn lx-btn-secondary" data-f="${esc(f.id)}" data-r="${esc(r.id)}" data-w="${esc(r.modifiedTime)}" onclick="lxQuick.restore(this)">Geri yükle</button></div>`).join('')||'Drive’da hızlı yedek yok.'}
  catch(x){e.textContent=/GIRIS/.test(x.message)?'Google izni gerekli. Yeniden dene.':'Yedekler okunamadı: '+x.message}finally{if(b)b.disabled=false}}
+async function qApply(o){await safeRestore(o.data);if(o.gemref)try{await lxGemRef.merge(o.gemref)}catch(e){}}
+async function qRead(id,rev){const t=await ftok(true),r=await getAgain(DV3+'/'+id+(rev?'/revisions/'+rev:'')+'?alt=media',{headers:{Authorization:'Bearer '+t}});if(!r.ok)throw new Error('Drive yanıtı '+r.status);
+ const u=new Uint8Array(await r.arrayBuffer()),gz=u[0]===0x1f&&u[1]===0x8b,o=JSON.parse(await new Response(gz?new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip')):u).text());
+ if(o.app!=='kelime-atolyesi'||!o.data||!o.data.words||!Array.isArray(o.data.texts)||Object.keys(o.data.words).length!==o.words)throw new Error('Yedek dosyası eksik ya da bozuk. Telefondaki veri değiştirilmedi.');return o}
+// Eşitleme kaydı Drive'da yoksa: en son günlük yedek
+async function qLatest(){const f=await qFile(await ftok(true));if(!f)return null;const o=await qRead(f.id);await qApply(o);return o}
 async function qRestore(b){const e=document.getElementById('lxQbList'),when=new Date(b.dataset.w).toLocaleString('tr',{day:'2-digit',month:'long',hour:'2-digit',minute:'2-digit'});
  if(!confirm('Telefondaki kelime, ders ve ilerleme '+when+' tarihli yedekle değişecek. Resimlere dokunulmaz. Bugünkü hâlin geri dönüş için saklanır. Devam edilsin mi?'))return;
  document.querySelectorAll('#lxQbList button').forEach(x=>x.disabled=true);const m=document.createElement('p');m.className='lx-bak-desc';m.setAttribute('role','status');m.textContent='Yedek indiriliyor…';e.prepend(m);
- try{const t=await ftok(true),r=await getAgain(DV3+'/'+b.dataset.f+'/revisions/'+b.dataset.r+'?alt=media',{headers:{Authorization:'Bearer '+t}});if(!r.ok)throw new Error('Drive yanıtı '+r.status);
-  const u=new Uint8Array(await r.arrayBuffer()),gz=u[0]===0x1f&&u[1]===0x8b,o=JSON.parse(await new Response(gz?new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip')):u).text());
-  if(o.app!=='kelime-atolyesi'||!o.data||!o.data.words||!Array.isArray(o.data.texts)||Object.keys(o.data.words).length!==o.words)throw new Error('Yedek dosyası eksik ya da bozuk. Telefondaki veri değiştirilmedi.');
-  m.textContent='Geri yükleniyor…';await safeRestore(o.data);go('lib');toast('✅ '+when+' yedeği geri yüklendi: '+o.words.toLocaleString('tr')+' kelime. Drive eşitlemesi duraklatıldı.',6000)}
+ try{const o=await qRead(b.dataset.f,b.dataset.r);
+  m.textContent='Geri yükleniyor…';await qApply(o);go('lib');toast('✅ '+when+' yedeği geri yüklendi: '+o.words.toLocaleString('tr')+' kelime. Drive eşitlemesi duraklatıldı.',6000)}
  catch(x){m.textContent='Geri yüklenemedi: '+x.message;document.querySelectorAll('#lxQbList button').forEach(x=>x.disabled=false)}}
-window.lxQuick={now:()=>qBackup(true),auto:qAuto,list:qList,restore:qRestore,err:()=>qSt().err||''};
+window.lxDrv={ftok,fapi,getAgain,q,calm,qDir,DV3,UP3,FS,FT};
+window.lxQuick={latest:qLatest,now:()=>qBackup(true),auto:qAuto,list:qList,restore:qRestore,err:()=>qSt().err||''};
 setTimeout(qAuto,90000);setInterval(qAuto,30*60000);
 })();

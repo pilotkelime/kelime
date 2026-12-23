@@ -370,7 +370,7 @@ function lxDataBack(fallback='settings'){if(typeof lxRouteDepth==='number'&&lxRo
 const LZ_LINK='lexora-zip-link';
 function lxBackupHref(){return localStorage.getItem(LZ_LINK)||'https://drive.google.com/drive/search?q='+encodeURIComponent('Lexora Yedekleri type:folder')}
 function lxBackupBox(){return `<section class="box lx-bak-card lx-drive lx-data-drive lx-data-zipcard" aria-label="Yedek">
-    <div class="lx-data-drive-title"><span class="lx-crow-ico">${lxIcon('folder')}</span><div><b>Yedek</b><span id="bs" class="lx-bak-sub">${backupStatus()}</span><span class="lx-bak-sub">Günde bir kez kendiliğinden yenilenir. Resimler eşitlemeyle zaten Drive’da olduğundan yeniden yüklenmez.</span></div></div>
+    <div class="lx-data-drive-title"><span class="lx-crow-ico">${lxIcon('folder')}</span><div><b>Yedek</b><span id="bs" class="lx-bak-sub">${backupStatus()}</span><span class="lx-bak-sub">Kelimeler ve ilerleme her gün, yeni resimler ve uygulama haftada bir, geç saatte kendiliğinden yedeklenir.</span>${localStorage.getItem('lexora-gclient')&&typeof lxYedek!=='undefined'?`<span class="lx-bak-sub" id="lxYdMsg" role="status">${esc(lxYedek.info())}</span>`:''}</div></div>
     ${lxZipTools()}
   </section>`}
 // Share the same ZIP job, progress and resume controls with both delivery methods.
@@ -379,7 +379,7 @@ function lxZipTools(){
  const quick=localStorage.getItem('lexora-gclient')&&typeof lxQuick!=='undefined';
  return `<div id="lz-box">
     ${quick?`<div id="lxQbMsg" role="status" aria-live="polite"${lxQuick.err()?'':' hidden'}>${esc(lxQuick.err())}</div>
-    <button type="button" id="lxQbGo" class="lx-btn lx-btn-secondary" onclick="lxQuick.now()">${lxIcon('cloud')}<span>Yedek al</span><small>Kelimeler, dersler ve ilerleme</small></button>`:''}
+    <button type="button" id="lxQbGo" class="lx-btn lx-btn-secondary" onclick="lxQuick.now()">${lxIcon('cloud')}<span>Yedek al</span><small>Beklemeden şimdi al</small></button>`:''}
     <div id="lz-info"></div>
     <div id="lz-status" role="status" aria-live="polite"></div>
     ${localStorage.getItem('lexora-gclient')?`<button type="button" id="lz-drive" class="lx-btn lx-btn-secondary" onclick="lxZip.drive()">${lxIcon('cloud')}<span>Resimlerle tam ZIP’i Drive’a yükle</span><small>Kelimeler, dersler, ilerleme ve resimler</small></button>`:''}
@@ -427,9 +427,10 @@ function backupScreen(){return`<div class="lx-bak lx-data lx-data2">
     </div></details>
   </section>
   <section id="lx-data-restore" class="box lx-bak-card lx-data-panel" hidden aria-label="Geri yükle">
-    ${lxDataHd('Geri yükle','Tek veya çok parçalı .zip yedeği seç. Tüm parçalar doğrulanmadan mevcut veriler değiştirilmez; parçaları tek tek veya gruplar hâlinde seçebilirsin.')}
+    ${lxDataHd('Geri yükle','Drive’dan güncel hâli getir: yeni telefonda ya da veri bozulunca bunu kullan; son eşitlemedeki her şey ve resimler gelir. Eski bir güne dön: yaklaşık son 30 günün yedekleri. Yedek dosyası: tek veya çok parçalı .zip yedeği seç. Tüm parçalar doğrulanmadan mevcut veriler değiştirilmez; parçaları tek tek veya gruplar hâlinde seçebilirsin.')}
+    ${localStorage.getItem('lexora-gclient')&&typeof lxYedek!=='undefined'?`<button type="button" class="lx-btn lx-btn-primary" id="lxYdGo" onclick="lxYedek.restoreAll(this)">${lxIcon('cloud')}<span>Drive’dan güncel hâli getir</span></button><div id="lxYdRs" class="lx-bak-msg" role="status" aria-live="polite" hidden></div>`:''}
+    ${localStorage.getItem('lexora-gclient')&&typeof lxQuick!=='undefined'?`<button type="button" class="lx-btn lx-btn-secondary" onclick="lxQuick.list(this)">${lxIcon('cloud')}<span>Eski bir güne dön</span></button><div id="lxQbList" class="lx-bak-msg" aria-live="polite"></div>`:''}
     <label class="lx-file-btn"><span class="lx-btn-ico" aria-hidden="true">${lxIcon('download')}</span><span class="lx-file-copy"><b>Yedek dosyası seç</b></span><input type="file" multiple accept=".zip,application/zip" onchange="backupPick(this)"></label>
-    ${localStorage.getItem('lexora-gclient')&&typeof lxQuick!=='undefined'?`<button type="button" class="lx-btn lx-btn-secondary" onclick="lxQuick.list(this)">${lxIcon('cloud')}<span>Drive yedeklerini göster</span></button><div id="lxQbList" class="lx-bak-msg" aria-live="polite"></div>`:''}
     <div id="restoreStage" class="lx-bak-msg" aria-live="polite"></div>${(setTimeout(()=>window.restoreParts&&window.restoreParts.status(),80),'')}
   </section>
   <div id="bm" class="lx-bak-msg" aria-live="polite"></div>

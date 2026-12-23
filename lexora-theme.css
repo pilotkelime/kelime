@@ -5141,7 +5141,20 @@ body :is(#txt,#vls,#vpage,#vsent) .w.phs.hasgl:not(.ph):not(.phz):not(.phy){back
 :is(#txt,#vls,#vpage,#vsent) .w.hasgl.lx-drag{background-color:transparent!important}
 :is(#txt,#vls,#vpage,#vsent) .w.hasgl:is(.lx-drag,.lxpk-on)::before{content:'';position:absolute;left:-3px;right:-3px;top:-3px;height:calc(1.12em + 6px);border:2px solid var(--ac,#0d7e80);border-radius:5px;pointer-events:none;box-sizing:border-box}
 :is(#txt,#vls,#vpage,#vsent) .w.hasgl.lx-drag::before{background:rgba(15,139,141,.22)}
+<<<<<<< HEAD
 /* v869: yeni kelime/öbek kartında tek dokunuşla "Ekle" (ortalı, tam genişlik) */
 #sh .lqadd{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:10px 0 0;border-radius:14px;border:1.5px solid var(--ac,#0d7e80);background:color-mix(in srgb,var(--ac,#0d7e80) 14%,transparent);color:inherit;font-weight:800;font-size:16px}
 #sh .lqadd small{font-weight:600;opacity:.75;font-size:12.5px}
 .lxpk.v2 .lxpk-phr.lxpk-phs>i{font-size:14px;font-weight:800;white-space:nowrap}
+=======
+
+/* ===== v870: geri yükleme ve "hangi hâl kalsın" ===== */
+dialog.lx-ask{box-sizing:border-box;width:min(420px,92vw);max-height:85dvh;overflow:auto;padding:20px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--fg);line-height:1.45}
+dialog.lx-ask[open]{display:grid;gap:10px}
+dialog.lx-ask>b{font-size:19px}dialog.lx-ask p{margin:0 0 4px;color:var(--muted)}
+dialog.lx-ask button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:52px;margin:0;text-align:center;white-space:normal}
+dialog.lx-ask button small{font-weight:500;font-size:.8rem;opacity:.85;color:inherit}
+#v .lx-data2 #lx-data-restore{display:grid;gap:10px}#v .lx-data2 #lx-data-restore[hidden]{display:none}
+#v .lx-data2 #lx-data-restore>*{margin:0;width:100%;box-sizing:border-box}
+#v .lx-data2 #lxYdRs{background:var(--soft);padding:10px 12px;border-radius:12px;font-size:.9rem;line-height:1.45}#v .lx-data2 #lxYdRs[hidden],#v .lx-data2 #lxQbList:empty{display:none}
+>>>>>>> 5335ad2 (wip)

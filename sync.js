@@ -251,7 +251,8 @@ const CONFLICT_COPIES='syncConflictCopies';
 const KEEP_LOST=false;
 // Per-run consent only. No saved device preference can override a future edit.
 let activePass=null;
-const DEVICE_BATCH=Symbol('device batch');
+const DEVICE_BATCH=Symbol('device batch'),FROM_DRIVE=Symbol('from drive');
+window.syncFromDrive=say=>run(t=>{setMsg(t);const e=$('#sm');if(e)e.textContent=t;if(say)say(t)},true,FROM_DRIVE);
 function conflictRecord(k,l,r,bh,remoteId){
  const lh=hj(l),rh=hj(r);
  return {id:hj([k,lh,rh,bh,remoteId]),k,lh,rh,bh,remoteId,local:JSON.parse(JSON.stringify(l)),remote:JSON.parse(JSON.stringify(r))};
@@ -289,19 +290,38 @@ async function localSizes(base,RI,mark,full){const LI={},db=await idb();
 // ---------- ana eşitleme ----------
 async function run(say,interactive,policy){
  if(gateBusy||busy)return;if(!interactive&&(!autoEnabled()||restorePaused()))return;
- return syncGate(async()=>{if(!interactive&&!autoEnabled())return;const recovering=restorePaused();if(recovering){if(!interactive)return;if(!confirm('Geri yükleme nedeniyle otomatik Drive eşitlemesi duraklatıldı. Şimdi yeniden birleştirmek istiyor musun? Drive verileri de geri gelebilir; farklı kelime alanları normal eşitleme kurallarına tabidir.'))return;}
- const r=await runUnlocked(say,interactive,policy,recovering);if(r&&recovering)localStorage.removeItem(RESTORE_PAUSE);return r;});
+ return syncGate(async()=>{if(!interactive&&!autoEnabled())return;let recovering=restorePaused(),mode=policy===FROM_DRIVE?'drive':'';
+ // v870: eski bir yedekten sonra "hangi sürüm kalsın" diye kelime kelime sorulmaz (yanlış seçim, yeni kelimelerin üstüne eskisini yazıyordu). Tek soru: Drive'daki güncel hâl mi, yedekteki hâl mi.
+ if(recovering&&!mode){if(!interactive)return;
+  if(typeof lxRestoreAsk==='function'){mode=await lxRestoreAsk();if(!mode)return;}
+  else if(!confirm('Geri yükleme nedeniyle otomatik Drive eşitlemesi duraklatıldı. Şimdi yeniden birleştirmek istiyor musun? Drive verileri de geri gelebilir; farklı kelime alanları normal eşitleme kurallarına tabidir.'))return;}
+ // Yeni telefon: kelime yok, hiç eşitlenmemiş, yalnız örnek dersler var. Örnek dersler ve varsayılan ayarlar Drive'dakine karışmasın diye önce Drive'daki hâl alınır (Drive boşsa olağan eşitleme).
+ if(!recovering&&!mode&&interactive&&!policy&&!+localStorage.getItem(LAST)&&!localStorage.getItem(ON)&&!Object.keys(D.words||{}).length&&(D.texts||[]).length<=2&&!(D.courses||[]).some(c=>c&&c.src)){try{await takeDrive(say);mode='drive2'}catch(e){if(e.message!=='YOK')throw e}}
+ const was=recovering;if(mode==='drive'){await takeDrive(say);localStorage.removeItem(RESTORE_PAUSE)}if(mode)recovering=false;
+ const r=await runUnlocked(say,interactive,mode?undefined:policy,recovering,mode);if(r&&was)localStorage.removeItem(RESTORE_PAUSE);return r;});
 }
-async function runUnlocked(say,interactive,policy,recovering){
+// Telefondaki kelime, ders ve ilerlemenin yerine Drive'daki güncel hâli getir. Önce Drive'da veri olduğu denetlenir; telefondaki hâl "Geri yükleme öncesi güvenli kopya" olarak saklanır; resimlere dokunulmaz.
+// Yarıda kesilirse: ortak geçmiş boş ve eksik kelime telefonda yok sayılmadığı için sonraki eşitleme kaldığı yerden indirir, Drive'dan hiçbir şey silmez.
+async function takeDrive(say){
+ if(busy)throw new Error('Önce eşitlemenin bitmesini bekle.');busy=true;stopReq=false;inter=true;
+ try{say('Drive’daki veriler denetleniyor…');const files=await listAll(),rest=files.find(f=>f.name==='rest'),ws=files.filter(f=>/^w-\d+$/.test(f.name));
+  if(!rest||!ws.length)throw new Error('YOK');
+  const R=JSON.parse(await getText(rest.id));for(const k of ['texts','words','revlog','day'])delete R[k];
+  const next={...R};for(const k in D)if((SKIP_REST.has(k)||LOOK.has(k))&&!['texts','words','revlog'].includes(k))next[k]=D[k];next.words={};next.texts=[];next.revlog=[];if(!Array.isArray(next.courses))next.courses=[];
+  while(saving)await sleep(50);await kvPut('restoreRecovery',{at:Date.now(),data:D,images:[]});await kvPut('restoreRecoveryMeta',{at:Date.now()});
+  await kvPut('sync',{});await dataPut(next);D=next;DV++;try{if(typeof lxModelsHeal==='function')lxModelsHeal()}catch(e){}
+ }finally{busy=false;inter=false}
+}
+async function runUnlocked(say,interactive,policy,recovering,mode){
  if(busy)return;if(!window.booted)throw new Error('Uygulama henüz yüklenmedi.');busy=true;stopReq=false;inter=!!interactive;const t0=Date.now();let base=null;const say0=say;say=t=>{try{say0(t)}catch(e){}if(inter||Date.now()-t0>2500)setMsg(t)};
- const pass=activePass={device:interactive&&policy===DEVICE_BATCH,open:true,count:0};
+ const pass=activePass={device:interactive&&policy===DEVICE_BATCH,open:true,count:0,local:mode==='local',fresh:!!mode};
  let ckDV=null,ckAp=0,ckWait=null;
  // Telefondaki veri yalnız gerçekten değiştiyse yeniden yazılır (on binlerce kelimede bu yazma saniyeler sürüyor).
  const ckpt=async()=>{while(ckWait)await ckWait;ckWait=(async()=>{const v=DV,a=applied;if(v!==ckDV||a!==ckAp){await dataPut(D);ckDV=v;ckAp=a}await kvPut('sync',base)})();try{await ckWait}finally{ckWait=null}};let applied=0,dirty=false;
  // v755: a resumed or automatic run keeps the screen on too, so a long first upload is not cut by the phone sleeping.
  let awake=null;try{if(document.visibilityState==='visible')awake=await navigator.wakeLock?.request('screen')}catch(e){}
  try{
-  await refreshConflictPanel();say('Drive\'a bağlanılıyor…');markPending();const files=await list(recovering),F={};markPending();
+  await refreshConflictPanel();say('Drive\'a bağlanılıyor…');markPending();const files=await list(recovering||pass.fresh),F={};markPending();
   base=(await kvGet('sync'))||{};base.wh=base.wh||{};base.wf=base.wf||{};base.wconf=base.wconf||{};base.sh=base.sh||{};base.rh=base.rh||{};base.im=base.im||{};
   // v809: Drive'da aynı adla iki kayıt kalmışsa (yarım kalmış eski yükleme) hep son eşitlenen kopya kullanılır; bir onu bir öbürünü görüp boşuna indirip yüklemez.
   const known=n=>n==='rest'?base.rv:n==='revlog'?base.rl:n.startsWith('L-')?(base.th||{})[n.slice(2)]:base.sh[n];
@@ -388,7 +408,7 @@ async function runUnlocked(say,interactive,policy,recovering){
      if(!m){
       const record=conflictRecord(k,l,r,base.wh[k],rem.id),prior=base.wconf[k];
       if(sameConflict(prior,record)&&(prior.choice==='L'||prior.choice==='R')){m=prior.choice==='L'?l:r;chosen.push(prior)}
-      else{const auto=idleSide(k,l,r);if(auto){m=auto==='L'?l:r;chosen.push({...record,choice:auto,auto:true})}}
+      else{const auto=pass.local?null:idleSide(k,l,r);if(auto){m=auto==='L'?l:r;chosen.push({...record,choice:auto,auto:true})}}
       // v781: ortak geçmiş yoksa soru yok (noBaseMerge). Geri yükleme sonrası ilk birleştirmede uygulanmaz: orada eski davranış (sor) kalır.
       // Yerini kaybeden sürümler parça başına tek kayıtta saklanır (kv 'syncReplaced-<parça>'); saklanamazsa parça değiştirilmez.
       if(!m&&!recovering&&!KEEP_LOST){m=lastStudied(k,l,r,base.wf[k],base.wh[k]);chosen.push({...record,choice:'L',batch:true,auto:true})}
@@ -470,7 +490,7 @@ async function runUnlocked(say,interactive,policy,recovering){
   say('Resimler karşılaştırılıyor…');const imChk0=base.imChk;
   const RI={},dup={};for(const f of files)if(f.name.startsWith('i-')){try{const k=decodeURIComponent(f.name.slice(2));f.size=+(f.size||0);if(RI[k])(dup[k]=dup[k]||[RI[k]]).push(f);RI[k]=f}catch(e){}}
   // v807: her resmi tek tek açmak yerine yalnız yeni eklenen ya da değiştirilen resimlere bakılır (putImgs işaretler). Haftada bir ve geri yükleme sonrası tam tarama.
-  const mark=typeof lxImgMarks==='function'?lxImgMarks():null,LI=await localSizes(base,RI,mark,recovering);
+  const mark=typeof lxImgMarks==='function'?lxImgMarks():null,LI=await localSizes(base,RI,mark,recovering||pass.fresh);
   // v809: aynı resmin Drive'da iki kopyası varsa telefondakiyle aynı olanı geçerlidir (her seferinde yeniden inip çıkmasın)
   for(const k in dup){const a=dup[k];RI[k]=a.find(f=>f.size===LI[k])||a.find(f=>f.size===base.im[k])||a.reduce((x,y)=>y.id<x.id?y:x)}
   const up=[],down=[];
