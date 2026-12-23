@@ -166,7 +166,7 @@ async function sendOut(inter,force){if(outBusy||typeof D==='undefined'||!window.
    say('Bütün diller sırayla gönderilir · '+(all0.indexOf(l)+1)+'/'+all0.length+' '+LN[l]+' hazırlanıyor… ('+list.length+' kart)');t=t||await ftok(inter);
    dir=dir||await mkdir(t,'dir','Resim Bekleyenler',await home(t));
    let blob;if(window._lxSlotList)throw new Error('Başka bir dışa aktarım sürüyor.');
-   try{window._lxSlotList=list.map(x=>lxSlotBuild(l,x));blob=(await buildApkg('@slots:'+l,false,false,()=>{})).blob}finally{window._lxSlotList=null}
+   try{window._lxSlotList=list.map(x=>lxSlotBuild(l,x,R));blob=(await buildApkg('@slots:'+l,false,false,()=>{})).blob}finally{window._lxSlotList=null}
    await outPut(t,dir,l,'Resim bekleyenler - '+LN[l]+'.apkg',blob,'application/octet-stream');
    {const g=GUIDE(l);if((O.gl||{})[l]!==g.length){await outPut(t,dir,'guide_'+l,'Gemini talimatı - '+LN[l]+'.txt',new Blob([g]),'text/plain');O.gl={...(O.gl||{}),[l]:g.length}}
     // eski ortak talimat dosyası (Lexora'nın kendi dosyası) Drive çöpüne: iki ayrı talimat kalmasın

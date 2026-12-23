@@ -105,10 +105,11 @@ function lxStudyOrder(l){
 function lxRedSet(l){const r=new Set();for(const [k,w] of Object.entries(D.words))if(w&&w.flag===1&&k.startsWith(l+':'))r.add(k.includes('#')?k.split('#')[0]:(w.of||k));return r}
 function lxSlotList(l,scope){const b=lxSlotLite(l);if(!scope)return b;if(scope==='red'){const R=lxRedSet(l);return{list:b.list.filter(x=>R.has(x[0].split('@')[0])),noSent:[],noTr:[]}}return{list:b.list.filter(x=>{const kn=x[1].s!==1||x[1].susp;return scope==='known'?kn:!kn}),noSent:b.noSent,noTr:b.noTr}}
 // Ağır not/cümle kartı yalnız dışa aktarılacak kutular için kurulur
-function lxSlotBuild(l,x){const [id,w]=x,k=id.split('@')[0],j=+id.split('@')[1],s=lxSlotInfo(w)[j],n=noteOf(w),F=n.m.flds,f=n.f.slice(),set=(name,v)=>{const i=F.indexOf(name);if(i>=0)f[i]=v},tr=esc(s.extr);
+// R: lxRedSlots(l) sonucu. Toplu işte bir kez hesaplanıp verilir; verilmezse her kartta bütün sözlük taranırdı (1.000 kart = 1.000 tarama)
+function lxSlotBuild(l,x,R){R=R||lxRedSlots(l);const [id,w]=x,k=id.split('@')[0],j=+id.split('@')[1],s=lxSlotInfo(w)[j],n=noteOf(w),F=n.m.flds,f=n.f.slice(),set=(name,v)=>{const i=F.indexOf(name);if(i>=0)f[i]=v},tr=esc(s.extr);
  set('Türkçe',esc(s.tr));set('İngilizce',esc(s.en));set('Resim','');
  set('Cümle',lxRepairBold(s.ex,[w.w])+(!tr?'':' <span '+TOG+'>🇹🇷</span><span style="display:none">'+tr+'</span>'));
- return [id,{...w,note:{mid:n.mid,f},tags:((w.tags||'')+' '+lxSlotTag(k,j,s.ex)+(lxRedSlots(l).has(id)?' '+lxRedoTag(lxRedSlots(l).get(id)):'')).trim(),susp:false,bury:0}]}
+ return [id,{...w,note:{mid:n.mid,f},tags:((w.tags||'')+' '+lxSlotTag(k,j,s.ex)+(R.has(id)?' '+lxRedoTag(R.get(id)):'')).trim(),susp:false,bury:0}]}
 function lxSlotCount(l){try{return lxSlotList(l).list.length}catch(e){return 0}}
 function lxSlotForget(l){if(l){for(const k of Object.keys(D.gslSent||{}))if(k.startsWith(l+':'))delete D.gslSent[k]}else D.gslSent={};save();toast('Baştan başlandı: sıradaki paket yine en önemli eksik resimlerden başlar');try{lxImgRefresh(l)}catch(e){}}
 function lxSlotSentClean(l){const S=D.gslSent;if(!S)return 0;let n=0;try{const open=new Set(lxSlotList(l).list.map(x=>x[0]));for(const k of Object.keys(S)){if(!k.startsWith(l+':'))continue;if(!open.has(k))delete S[k];else n++}}catch(e){}return n}
@@ -123,7 +124,7 @@ async function lxSlotExport(l,limit,scope){
  const from=skipped+1,to=skipped+list.length;
  toast(list.length+' resim kutusu hazırlanıyor…');
  try{
-  window._lxSlotList=list.map(x=>lxSlotBuild(l,x));
+  {const R=lxRedSlots(l);window._lxSlotList=list.map(x=>lxSlotBuild(l,x,R))}
   const {blob}=await buildApkg('@slots:'+l,false,false,t=>{});
   const name='Gemini resim kutulari '+(LNAME[l]||l)+' '+(scope==='known'?'bilinen ':scope==='act'?'calistigim ':scope==='red'?'kirmizi bayrak ':'')+(scope==='red'?'':from+'-'+to+' ')+ymd()+'.apkg';
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
