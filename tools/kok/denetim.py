@@ -72,6 +72,8 @@ def regular_en(r0,f):
         if cvc: out|={r0+r0[-1]+'ed',r0+r0[-1]+'ing',r0+r0[-1]+'er',r0+r0[-1]+'est'}
         if not (cvc and mono): out|={r0+'ed',r0+'ing',r0+'er',r0+'est'}
     return f in out
+# 23.12.2026'da gözle bakıldı: eş sesli ya da kök kartı başka anlamda (armer 'yoksul' ↛ Arm 'kol'); araç bunlara dokunmaz
+ELLE={'de:'+x for x in 'planet weiteres weitere weiterer weiteste meinte gemeint blättert linker linke cooles coole dritte freundet frischt schmerzt spritzte denen nähere armer armes klappe strecke verstand vertraut vertraute wacht wache das'.split()}|{'en:programmed'}
 def valid_root(W,k,rk):
     r=W.get(rk);return bool(r) and rk!=k and not r['link'] and r['s']!=3
 def main(inp,out,skip=()):
@@ -79,6 +81,7 @@ def main(inp,out,skip=()):
     kids=collections.Counter(w['link'] for w in W.values() if w['link'])
     for k,w in W.items():
         l,f=k.split(':',1)
+        if k in ELLE: continue
         if l not in SRC or ' ' in f or not re.fullmatch(r"[^\W\d_]+(?:[-’'][^\W\d_]+)*",f): continue
         if w['nolink']==1: st['elle ayrılmış (dokunulmadı)']+=1;continue
         link=w['link']
@@ -93,6 +96,11 @@ def main(inp,out,skip=()):
             a,astrong,aweak=lexeme(l,f);b,bstrong,bweak=lexeme(l,r0)
             sup,selfs,known=info(l,f);rk_=info(l,r0)[2]
             if not known and not rk_: st['bilinmeyen kelime (dokunulmadı)']+=1;continue
+            # Aynı sözcüğün başka ÇEKİMİNE bağlı (geht→geh, sagt→sag): üç kaynak da tek başka kökte birleşiyor, o kök kart ve serbest → köke bağla
+            full=[t for t,x in sup.items() if len(x)==3]
+            if a&b and r0 not in sup and len(full)==1 and full[0]!=f and l+':'+full[0] in W and k not in ELLE:
+                if not kids[k]: late.append(dict(k=k,**{'from':link},to=l+':'+full[0],why='yanlış kök'));continue
+                rev.append(dict(k=k,link=link,why='çekime bağlı ama başkalarının kökü',oneri=full[0]));st['inceleme']+=1;continue
             if a&b:
                 lexical=[x for x in selfs if x.startswith('lemminflect:')] if l=='en' else []
                 if lexical and r0 in astrong: rev.append(dict(k=k,link=link,why='ayrı sözcük olabilir',pos=lexical));st['doğru ama ayrı sözcük olabilir (inceleme)']+=1
