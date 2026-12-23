@@ -81,7 +81,7 @@ function dictScreen(v){const l=lang(),all=memo('dall'+l,()=>dictAll(l)),withImg=
  <div id="dnet"></div><div id="dxtra"></div>
  <div id="dtop"></div><div class="dlist" id="dlist"></div><div id="dmore"></div><button type="button" id="dstudy" class="dstudy" hidden onclick="dictStudyGo()"><span class="dstudy-ic" aria-hidden="true">${lxIcon('cards','solo')}</span><b>Çalış</b><small id="dstudyn" role="button" tabindex="0" aria-label="Kaç kelimeyle çalışılacağını seç" onclick="event.stopPropagation();dictStudyCount(this)"></small></button><div class="azbar" id="azbar">${(l==='ru'?'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЫЭЮЯ':'ABCDEFGHIJKLMNOPQRSTUVWXYZ').split('').map(c=>`<span data-c="${c}">${c}</span>`).join('')}</div><div class="azbub" id="azbub" hidden></div>`;azBind();
  v._all=all;v._withImg=withImg;dictList();if((dq||'').trim().length>=2)setTimeout(dictNet,50);
- setTimeout(()=>{const h=document.getElementById('dxtra');if(!h||tab!=='dict')return;const nd=memo('dup',()=>dupGroups()).filter(([g])=>g.startsWith(l+':')).length;const ne=lxEmptyWords(l).length;h.innerHTML=(nd?`<div class="row"><button onclick="dedupUI()">🧹 ${nd} yinelenen kelimeyi birleştir</button></div>`:'')+(ne?`<div class="row"><button onclick="lxEmptyClean()">🗑 ${ne} boş kaydı sil (anlamı ve kartı olmayan)</button></div>`:'')+(typeof lxRepairHub==='function'?lxRepairHub(l):lxReplyPanel()+lxAuditPanel()+(bridgePanel()))},40);
+ setTimeout(()=>{const h=document.getElementById('dxtra');if(!h||tab!=='dict')return;const nd=lxDups().filter(([g])=>g.startsWith(l+':')).length;const ne=lxEmptyWords(l).length;h.innerHTML=(nd?`<div class="row"><button onclick="dedupUI()">🧹 ${nd} yinelenen kelimeyi birleştir</button></div>`:'')+(ne?`<div class="row"><button onclick="lxEmptyClean()">🗑 ${ne} boş kaydı sil (anlamı ve kartı olmayan)</button></div>`:'')+(typeof lxRepairHub==='function'?lxRepairHub(l):lxReplyPanel()+lxAuditPanel()+(bridgePanel()))},40);
  const inp=$('#dq');let t;inp.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{dq=inp.value;window._dnDir=null;dictList();clearTimeout(window._dnT);window._dnT=setTimeout(dictNet,500)},200)}}
 function dfSet(k,val){const f=dfo();f[k]=f[k]===val&&k!=='lv'?'all':val;save();draw()}
 function dfSort(){const f=dfo(),ks=Object.keys(DSORT);f.sort=ks[(ks.indexOf(f.sort)+1)%ks.length];save();draw()}
@@ -219,6 +219,8 @@ function mergeW(a,b){lxMergeHidden(a,b);const ai=a.imgs||(a.img?[a.img]:[]),bi=b
  a.lv=Math.max(a.lv||1,b.lv||1);if(b.s==1||a.s==1)a.s=1;else if(!a.s)a.s=b.s;
  if(b.flag&&!a.flag)a.flag=b.flag;return a}
 // Aynı kelimenin farklı anahtarlarla tutulan kayıtlarını bul (anahtar ya da görünen yazım aynı)
+// v821: yinelenen taraması ağır; kelime sayısı değişmedikçe sonuç 10 dakika geçerli
+let _dupC=null;function lxDups(){const n=Object.keys(D.words).length;if(!_dupC||_dupC.d!==D.words||_dupC.n!==n||Date.now()-_dupC.at>6e5)_dupC={d:D.words,n,at:Date.now(),r:dupGroups()};return _dupC.r}
 function dupGroups(){const g={};for(const k in D.words){const w=D.words[k],l=k.slice(0,2),gk=w.of?nkey(k):wkey(l,w.w||k.slice(3));(g[gk]=g[gk]||[]).push(k)}
  return Object.entries(g).filter(([gk,ks])=>ks.length>1||ks[0]!==gk)}
 function dedupWords(){let merged=0,rekeyed=0,skipped=0;const remap={};

@@ -24,7 +24,7 @@ const run=(f,inter=true)=>f.c.testRun(()=>{},inter);
 const noCopies=f=>{assert.equal(f.kv.has('syncConflictCopies'),false);assert.equal([...f.kv.keys()].filter(k=>String(k).startsWith('syncReplaced-')).length,0)};
 (async()=>{
  let f=setup(),r=await run(f),io=f.io();
- for(let i=0;i<N;i++){const k='en:w'+i,w=f.c.D.words[k];assert.equal(w.tr,'telefon '+i);assert.equal(w.sc.reps,3);assert.deepEqual(copy(w),f.remote[f.sh(k)].data[k],k)}
+ for(let i=0;i<N;i++){const k='en:w'+i,w=f.c.D.words[k];assert.equal(w.tr,'telefon '+i);assert.equal(w.sc.reps,i%2?3:7,'v821: ilerleme en son çalışılan cihazdan');assert.deepEqual(copy(w),f.remote[f.sh(k)].data[k],k)}
  assert.equal(f.c.D.words[f.only].tr,'yalnız drive');assert.equal(Object.keys(f.kv.get('sync').wconf||{}).length,0);noCopies(f);
  console.log('PASS: Drive\'da eski VE yeni tarihli farklı kopyalar — soru yok, telefon Drive\'ın üzerine yazıldı, kopya saklanmadı.');
  r=await run(f);io=f.io();assert.deepEqual(io.puts.filter(n=>n.startsWith('w-')),[]);assert.deepEqual(io.gets,[]);

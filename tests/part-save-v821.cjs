@@ -1,0 +1,29 @@
+// v821: parçalı kayıt veri kaybettirmez. Eski tek parça kayıttan geçiş, yarıda kesilen yazma, eksik parça, bütün yazan eski yollar, eski sürüm, günlük kopya.
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright'),assert=require('assert');
+(async()=>{const b=await chromium.launch(),ctx=await b.newContext({viewport:{width:412,height:838},serviceWorkers:'block'}),er=[];await ctx.route(/^https?:\/\/(?!localhost)/,r=>r.abort());
+const open=async()=>{const p=await ctx.newPage();p.on('pageerror',e=>er.push(e.message));await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted||typeof noSave!=='undefined'&&noSave===true);return p};
+let p=await open();const K=q=>q.evaluate(async()=>{const db=await dataDb();return new Promise(ok=>{const s=db.transaction('kv').objectStore('kv'),r=s.getAllKeys(),d=s.get('D');d.onsuccess=()=>ok([r.result.filter(k=>/^D/.test(k)),typeof (d.result||{}).words])})});
+// 1) v820'nin tek parça kaydı → açılır, ilk kayıtta parçalanır, hiçbir şey eksilmez
+const mk=()=>{const W={};for(let i=0;i<5000;i++)W['en:k'+i]={w:'k'+i,l:'en',s:1+i%3,lv:1+i%4,tr:'anlam '+i,sc:{t:0,due:0,ivl:0,fac:0,reps:0,lapses:0,step:0,pos:i}};return W};
+await p.evaluate(async m=>{noSave=true;clearTimeout(saveT);while(saving)await new Promise(r=>setTimeout(r,20));const W=(0,eval)('('+m+')')(),v={...D,words:W,texts:Array.from({length:130},(_,i)=>({id:'t'+i,l:'en',c:'c1',n:'Ders '+i,t:'Hello world '+i})),courses:[{id:'c1',l:'en',n:'K'}],ozel:{a:[1,2]}};await lxGenTx(await dataDb(),s=>s.put(v,'D'));noSave=true},mk.toString());await p.close();
+p=await open();const sum=q=>q.evaluate(()=>{let h=0;const t=JSON.stringify([Object.keys(D.words).sort().map(k=>[k,D.words[k].tr,D.words[k].s]),D.texts.map(t=>[t.id,t.n,t.t]),D.ozel]);for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);return[Object.keys(D.words).length,D.texts.length,h]});
+const s0=await sum(p);assert.deepEqual(s0.slice(0,2),[5000,130]);await p.evaluate(()=>flush());let k=await K(p);assert.equal(k[1],'string');assert.equal(k[0].filter(x=>/^Dw/.test(x)).length,8);assert.equal(k[0].filter(x=>/^Dt/.test(x)).length,4);await p.close();
+p=await open();assert.deepEqual(await sum(p),s0,'geçişten sonra birebir aynı');
+// 2) kelime azalınca eski fazla parça kalmaz; değişiklik ve silme yazılır
+await p.evaluate(async()=>{for(let i=1000;i<5000;i++)delete D.words['en:k'+i];D.words['en:yeni']={w:'yeni',l:'en',s:1,tr:'x'};D.texts=D.texts.slice(0,10);await flush()});k=await K(p);assert.equal(k[0].filter(x=>/^D[wt]\d/.test(x)).length,3,k[0].join());await p.close();p=await open();assert.deepEqual((await sum(p)).slice(0,2),[1001,10]);const s1=await sum(p);
+// 3) yazma yarıda kesilirse (uygulama kapandı / hata) eski kayıt bütün olarak durur
+await p.evaluate(async()=>{noSave=true;clearTimeout(saveT);while(saving)await new Promise(r=>setTimeout(r,20));D.words['en:yarim']={w:'yarim',l:'en',s:1};for(let i=0;i<3000;i++)D.words['en:z'+i]={w:'z'+i,l:'en',s:1};const db=await dataDb(),o=IDBObjectStore.prototype.put;let n=0;IDBObjectStore.prototype.put=function(v,key){if(/^Dw/.test(key)&&++n===3)throw new Error('kesildi');return o.call(this,v,key)};await dataPut(D).then(()=>{throw 'yazıldı'},()=>{});IDBObjectStore.prototype.put=o;noSave=true});await p.close();
+p=await open();assert.deepEqual(await sum(p),s1,'yarım kayıt eskisini bozmaz');
+// 4) kayıt sürerken kapanma: eski ya da yeni hâl, ama hep bütün
+await p.evaluate(()=>{for(let i=0;i<3000;i++)D.words['en:y'+i]={w:'y'+i,l:'en',s:1};dataPut(D)});await p.close();p=await open();assert([1001,4001].includes((await sum(p))[0]),'bütün');
+// 5) kayıt sırasında yapılan değişiklik sonraki kayıtta yazılır
+await p.evaluate(async()=>{const q=flush();await new Promise(r=>setTimeout(r,1));D.words['en:arada']={w:'arada',l:'en',s:1,tr:'a'};delete D.words['en:k1'];await q;await flush();while(saving)await new Promise(r=>setTimeout(r,20))});await p.close();p=await open();assert.deepEqual(await p.evaluate(()=>[!!D.words['en:arada'],!!D.words['en:k1']]),[true,false]);
+// 6) bütün yazan eski yol (toplu düzeltme, geri yükleme): 'D' gerçek nesneyse o geçerlidir, sonraki kayıt yine parçalı
+await p.evaluate(async()=>{noSave=true;clearTimeout(saveT);while(saving)await new Promise(r=>setTimeout(r,20));D.words={'en:tek':{w:'tek',l:'en',s:1,tr:'t'}};await restoreKv(s=>s.put({...D},'D'));noSave=true});await p.close();p=await open();assert.equal((await sum(p))[0],1);await p.evaluate(()=>flush());await p.close();p=await open();assert.equal((await sum(p))[0],1);
+// 7) günlük kopya geri okunabilir ve eksiksiz
+const sn=await p.evaluate(async()=>{for(let i=0;i<1500;i++)D.words['en:s'+i]={w:'s'+i,l:'en',s:1,tr:'"tırnak" \\ '+i};DV++;const ok=await autoSnap(true),l=await snapGet(),o=JSON.parse(await l[0].data.text());return[ok,JSON.stringify(o)===JSON.stringify({...(c=>{delete c.words;delete c.texts;return c})({...D}),words:D.words,texts:D.texts})]});assert.deepEqual(sn,[true,true]);
+// 8) eski sürüm (v820) bu kaydı görürse yalnız işareti bozabilir; asıl veri durur
+await p.evaluate(()=>flush());const s2=await sum(p);await p.evaluate(async()=>{noSave=true;clearTimeout(saveT);while(saving)await new Promise(r=>setTimeout(r,20));await lxGenTx(await dataDb(),s=>s.put({words:'lexora-parcali-kayit',texts:[],lang:'en'},'D'));noSave=true});await p.close();p=await open();assert.deepEqual(await sum(p),s2);
+// 9) bir parça kaybolursa açılış durur, boş sözlük üstüne yazılmaz
+await p.evaluate(async()=>{noSave=true;clearTimeout(saveT);while(saving)await new Promise(r=>setTimeout(r,20));await lxGenTx(await dataDb(),s=>s.delete('Dw0001'));noSave=true});await p.close();p=await open();assert(await p.evaluate(()=>noSave===true&&/okunamadı/.test(document.body.innerText)));k=await K(p);assert(k[0].includes('Dw0000')&&k[0].includes('Dc'));
+assert.deepEqual(er,[]);console.log('PASS part-save-v821');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

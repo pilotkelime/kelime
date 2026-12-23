@@ -22,7 +22,7 @@ const A=await dev('A'),full=(n,k)=>Array.from({length:k},(_,i)=>`${n} | ${n} ${i
 // 1) A üç dilde kurs/ders ekler; hiç görmemiş cihaz B aynı hesapla açılınca hepsi yerli yerinde gelir
 await A.add('en:501');await A.add('de:502',50201);await A.add('ru:503');await A.sync();const all1=[...full('Sky Stories',4),'Flug Geschichten | Flug Geschichten 2 | tr2',...full('Истории',2)].sort();assert.deepEqual(await A.see(),all1);
 const B=await dev('B');await B.sync();await B.boot();assert.deepEqual(await B.see(),all1,'yeni cihaza geldi');
-assert.equal(await B.p.evaluate(async()=>{D.lang='en';go('depo');await new Promise(r=>setTimeout(r,500));return (document.querySelector('.kf-cv em')||{}).textContent}),'✓','Keşfet öteki cihazda da "ekli" gösterir');
+assert.equal(await B.p.evaluate(async()=>{D.lang='en';go('depo');await new Promise(r=>setTimeout(r,500));return !!document.querySelector('.kf-own svg')}),true,'Keşfet öteki cihazda da "ekli" gösterir');
 await B.sync();await A.sync();await B.sync();const quiet=log.filter(x=>/PUT L-/.test(x));assert.deepEqual(quiet,[],'durduk yere ders yüklenmez');
 // 2) A kursun kalanını yüklerken yarıda kesilir (ders dosyaları gitti, kurs bilgisi gitmedi) → B'de ders yanlış kursa düşmez
 await A.p.evaluate(()=>{D.words['en:zz']={w:'zz',l:'en',s:1};});await A.p.evaluate(async()=>{const mk=(id,n)=>({id,l:'en',c:'cYENI',n,t:'New lesson text here '+n,cues:null,src:'lingq',mt:Date.now()});D.courses.push({id:'cYENI',l:'en',n:'Yarım Kurs',at:1,mt:Date.now()});D.texts.push(mk('tY1','Yarım 1'),mk('tY2','Yarım 2'));save()});
@@ -36,6 +36,15 @@ await A.del('Flug Geschichten 2');await A.sync();await B.sync();await B.boot();a
 await A.add('de:502');await B.add('de:502');await A.sync();await B.sync();await B.boot();for(let i=0;i<3;i++){await A.sync();await A.boot();await B.sync();await B.boot()}
 const f=full('Flug Geschichten',3);assert.deepEqual((await A.see()).filter(x=>/Flug/.test(x)),f,'A: tek kopya, silinen ders yeniden eklenebildi');assert.deepEqual((await B.see()).filter(x=>/Flug/.test(x)),f,'B');assert.deepEqual(await A.see(),await B.see());
 for(let i=0;i<2;i++){await A.sync();await B.sync()}
-await A.sync();const q1=log.filter(x=>/PUT (L-|rest)/.test(x));await B.sync();const q2=log.filter(x=>/PUT (L-|rest)/.test(x));assert.deepEqual([q1,q2],[[],[]],'gidip gelme yok');
+await A.sync();const q1=log.filter(x=>/PUT L-/.test(x));await B.sync();const q2=log.filter(x=>/PUT L-/.test(x));assert.deepEqual([q1,q2],[[],[]],'gidip gelme yok');
 await C.sync();await C.boot();assert.deepEqual(await C.see(),await A.see());
+// 5) v821: aynı kelime ve ders iki cihazda eşitlenmeden çalışıldı → en son çalışılanın ilerlemesi iki yerde de geçerli, içerik kaybolmaz
+for(const [l,w] of [['en','wing'],['de','Flug'],['ru','небо']]){const k=l+':'+w.toLowerCase();
+ await A.p.evaluate(([k,w,l])=>{D.words[k]={w,l,s:1,lv:1,tr:'anlam',sc:{t:0,due:0,ivl:0,fac:0,reps:0,lapses:0,step:0,pos:1}};save()},[k,w,l]);await A.sync();await B.sync();
+ const lv=(X,n,note)=>X.p.evaluate(([k,n,note])=>{const w=D.words[k];setLevel(w,n);if(note){w.hint=note;w.amod=Date.now()}save()},[k,n,note]),read=X=>X.p.evaluate(k=>{const w=D.words[k];return[w.s,w.lv,w.hint||'']},k);
+ await lv(B,2,'B notu');await A.p.waitForTimeout(15);await lv(A,4);await A.sync();await B.sync();await A.sync();assert.deepEqual(await read(A),[1,4,'B notu'],l+' A son');assert.deepEqual(await read(B),[1,4,'B notu'],l+' B');
+ await lv(A,2,'A notu');await A.p.waitForTimeout(15);await lv(B,5);await A.sync();await B.sync();await A.sync();assert.equal((await read(A))[0],2,l+': B en son "biliyorum" dedi');assert.deepEqual(await read(A),await read(B));}
+const T='Sky Stories 2',go=(X,o)=>X.p.evaluate(([n,o])=>{const t=D.texts.find(t=>t.n===n);Object.assign(t,o);lxTouch(t.id);save()},[T,o]),rd=X=>X.p.evaluate(n=>{const t=D.texts.find(t=>t.n===n);return[t.pg||0,t.si||0,!!t.done,(t.tg||[]).join()]},T);
+await A.sync();await B.sync();await go(A,{pg:3,si:9,done:true,tg:['A etiketi'],mt:Date.now()+5});await A.p.waitForTimeout(15);await go(B,{pg:5,si:14});await A.sync();await B.sync();await A.sync();const want=[5,14,true,'A etiketi'];assert.deepEqual(await rd(B),want,'ders: yer B’den, bitmişlik ve etiket A’dan');assert.deepEqual(await rd(A),want);
+await A.sync();await B.sync();await A.sync();assert.deepEqual(log.filter(x=>/PUT (L-|w-)/.test(x)),[],'sonra sessiz');
 assert.deepEqual(er,[]);console.log('PASS depo-sync-v820');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

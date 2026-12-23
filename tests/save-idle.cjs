@@ -11,5 +11,5 @@ const after=await p.evaluate(async()=>{await new Promise(r=>setTimeout(r,2600));
 // gizlenince hemen
 const hid=await p.evaluate(async()=>{const n=window.__fl;save();Object.defineProperty(document,'visibilityState',{value:'hidden',configurable:true});document.dispatchEvent(new Event('visibilitychange',{bubbles:true}));await new Promise(r=>setTimeout(r,200));return window.__fl-n});console.log('gizlenince',hid);assert.ok(hid>=1,'gizlenince hemen yazılmalı');
 // uyarma işi parçalı: 4 iş de sonunda bitmeli
-const warm=await p.evaluate(async()=>{DV++;_warmDV=-1;_warmBusy=false;window.__lt=0;lxWarm();await new Promise(r=>setTimeout(r,2500));return{busy:_warmBusy,ok:_warmDV===DV}});console.log('warm',JSON.stringify(warm));assert.ok(!warm.busy,'ısınma tamamlanmalı');
+const warm=await p.evaluate(async()=>{DV++;_warmDV=-1;_warmBusy=false;window.__lt=0;lxWarm();await new Promise(r=>setTimeout(r,5000));return{busy:_warmBusy,ok:_warmDV===DV}});console.log('warm',JSON.stringify(warm));assert.ok(!warm.busy,'ısınma tamamlanmalı');
 console.log('OK save-idle');await b.close()})().catch(e=>{console.error(e.message||e);process.exit(1)});

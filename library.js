@@ -163,7 +163,7 @@ function libSortMenu(){if(D.libEdit){D.libEdit=false;save();draw();return}const 
 function libSortSet(k){if(k==='manual'){const cs=sortedCourses(D.courses.filter(c=>c.l===lang()));cs.forEach((c,i)=>{c.ord=i*10});D.libEdit=true}else{D.libEdit=false;if(k==='smart')D.courses.filter(c=>c.l===lang()).forEach(c=>delete c.ord)}D.libSort=k;save();const m=$('#sh2');if(m)m.remove();draw()}
 function libCategorySet(x){libCategory=x;draw()}
 function libTagSet(x){libTag=x===libTag?'':x;draw()}
-function lxTouch(id){if(!id)return;D.last=id;const r=(D.recent||[]).filter(x=>x!==id);r.unshift(id);D.recent=r.slice(0,120)}
+function lxTouch(id){if(!id)return;D.last=id;/* v821: ders en son hangi cihazda çalışıldıysa ilerlemesi oradan alınır */{const t=D.texts.find(t=>t.id===id);if(t)t.ua=Date.now()}const r=(D.recent||[]).filter(x=>x!==id);r.unshift(id);D.recent=r.slice(0,120)}
 function lxRecentLessons(l,skip,n){const out=[],seen=new Set();for(const id of D.recent||[]){if(seen.has(id))continue;seen.add(id);const t=D.texts.find(x=>x.id===id&&x.l===l);if(t&&t!==skip)out.push(t);if(out.length>=(n||8))break}return out}
 function lxWorkedShelf(l,skip){if(skip)return'';/* v688: ana sayfada 'Çalışmaya devam et' sırası bunun yerini aldı */const w=lxRecentLessons(l,skip||null,10);return w.length?`<div class="sec"><h3>Son çalıştıkların</h3></div><div class="shelf">${w.map(t=>lcard(t,D.texts.indexOf(t))).join('')}</div>`:''}
 // v805: ana sayfadaki "Öğrenmeye devam et": son ders, kaldığı yerden; hiç ders yoksa tekrar ya da kütüphane
@@ -977,9 +977,9 @@ window.toggleLessonTr=toggleLessonTr;
 // Gezinme hızı: dersin kelime istatistiklerini ve sözlük/hazırlama hesaplarını boş zamanda önceden ısıt
 let _warmDV=-1,_warmBusy=false;
 function lxWarm(){if(_warmBusy||typeof D==='undefined'||!D||!D.texts)return;_warmBusy=true;const dv=DV,ts=D.texts.slice();let i=0;const ric=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>8}),30));
- const done=()=>{const l=lang(),jobs=[()=>memo('dall'+l,()=>dictAll(l)),()=>memo('dup',()=>dupGroups()),()=>memo('pend'+l+(prepAllOn()?1:0),()=>pendingWords(l)),()=>memo('sck'+l,()=>senseCheckList(l))];const run=()=>{if(Date.now()-(window.__lt||0)<1500){setTimeout(run,1500);return}const j=jobs.shift();if(!j){_warmDV=dv;_warmBusy=false;return}try{j()}catch(e){}ric(run)};run()};
+ const done=()=>{const l=lang(),jobs=[()=>memo('dall'+l,()=>dictAll(l)),()=>lxDups(),()=>memo('pend'+l+(prepAllOn()?1:0),()=>pendingWords(l)),()=>memo('sck'+l,()=>senseCheckList(l))];const run=()=>{if(Date.now()-(window.__lt||0)<4000){setTimeout(run,2000);return}const j=jobs.shift();if(!j){_warmDV=dv;_warmBusy=false;return}try{j()}catch(e){}ric(run)};run()};
  const step=dl=>{try{while(i<ts.length&&dl.timeRemaining()>3){lessonStats(ts[i]);i++}}catch(e){i++}if(i<ts.length)ric(step);else ric(done)};ric(step)}
-setInterval(()=>{if(typeof DV!=='undefined'&&DV!==_warmDV&&!document.hidden&&Date.now()-(window.__lt||0)>1500)lxWarm()},3000);setTimeout(lxWarm,2500);
+setInterval(()=>{if(typeof DV!=='undefined'&&DV!==_warmDV&&!document.hidden&&Date.now()-(window.__lt||0)>4000)lxWarm()},3000);setTimeout(lxWarm,2500);
 
 function vlScrubInit(){const el=document.querySelector('.vprog');if(!el||el._sc)return;el._sc=1;el.setAttribute('role','slider');el.setAttribute('aria-label','Ders ilerlemesi');
  const N=()=>{const x=D.texts[cur];return(x&&x.cues||[]).length};let last=-1,ax=0,af=0,asp=1,y0=0;
@@ -1401,3 +1401,13 @@ function lxFinishHtml(x,n,video){const l=x.l,k=dkey(),c=courseOf(x.c),ls=lessons
 // v733: kod harfleri (A1-058, B2…) kelime değildir: sarı/mavi boyanmaz, seviye sınıfı almaz (liste, balon ve kelime altı anlamla aynı kural: lxCodeTok)
 function lxCodeNeutral(box){if(!box||typeof lxCodeTok!=='function')return;box.querySelectorAll('.w').forEach(sp=>{const t=sp.textContent.trim();if(t.length>3||!lxCodeTok(sp))return;sp.className='w s3 lxcode'})}
 (function(){['lxSenseColor','lxWordGloss'].forEach(n=>{const f=window[n];if(typeof f!=='function'||f._lxCode)return;const g=function(box){try{lxCodeNeutral(box)}catch(_){}return f.apply(this,arguments)};g._lxCode=1;window[n]=g})})();
+
+// ===== v821: ÇİFT DOKUNMA KORUMASI =====
+// Ekran meşgulken yapılan ikinci dokunuş, az önce açılan pencerenin düğmesine (seviye, sil…) düşmesin: pencere göründükten sonraki ilk
+// 250 ms'de ve pencere görünmeden ÖNCE yapılmış dokunuşlarda pencere içindeki tıklama sayılmaz. Klavye ve kod ile tıklama etkilenmez.
+(function(){const SEL='#sh,#sh2,.lxpk,.lx-lvbox,.rmenu2';const at=new WeakMap();
+ const seen=n=>{if(n.nodeType!==1)return;const t=n.matches(SEL)?n:n.closest('#sh')||n.querySelector(SEL);if(!t)return;if(t.id==='sh'&&!n.matches('.mbg,.msh,.lqm,.lq')&&n!==t&&n.parentNode!==t)return;at.set(t,Infinity);requestAnimationFrame(()=>requestAnimationFrame(()=>at.set(t,performance.now())))};
+ // içeriği yenilenen (kapanıp aynı anda yeniden çizilen) pencere korunmaz: art arda hızlı dokunuş yutulmasın
+ try{new MutationObserver(L=>{if(L.some(m=>[...m.removedNodes].some(n=>n.nodeType===1&&(n.matches(SEL)||m.target.id==='sh'&&m.target.childNodes.length))))return;for(const m of L)if(m.target===document.body||m.target.id==='sh')m.addedNodes.forEach(seen)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+ addEventListener('click',e=>{if(!e.isTrusted||!e.detail||!e.target.closest)return;const t=e.target.closest(SEL),a=t&&at.get(t);if(a===undefined||a===null)return;if(a===Infinity||e.timeStamp<a+250&&performance.now()<a+1500&&(window.__pd||0)<a+250){e.preventDefault();e.stopImmediatePropagation()}},true);
+ addEventListener('pointerdown',e=>{window.__pd=e.timeStamp},{capture:true,passive:true})})();

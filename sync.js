@@ -148,7 +148,7 @@ function decide(l,r,lh,rh,bh,prefRemote){
  if(r!==undefined){if(bh===undefined)return'R';return rh===bh?'X':'R'}
  return'X'}
 // A scheduling record and its level/suspension fields must move together.
-const STUDY=new Set(['sc','s','lv','sl','due','int','susp','susp0','bury','flag']);
+const STUDY=new Set(['stAt','sc','s','lv','sl','due','int','susp','susp0','bury','flag']);
 const IDENTITY=['of','lem','sn','spl','deck','w','l'];
 function wordGroups(w){
  const content={},study={};
@@ -216,8 +216,18 @@ function idleSide(k,l,r){
 // v790: Drive'dan gelen kayıt, bu cihazdakinden ESKİ bir düzenlemeye aitse (içerik farklı ve amod'u daha küçük) geriye gidiş sayılır:
 // başka bir cihaz eski veriyi Drive'a yazmıştır. Böyle kayıt bu cihazdaki yeni içeriğin üzerine yazılmaz.
 function staleRemote(l,r){const n=w=>Number.isFinite(w&&w.amod)&&w.amod>0?w.amod:0;return n(l)>n(r)&&wordHashes(l)[0]!==wordHashes(r)[0]}
+// v821 (Pilot'un kararı): iki cihazda da çalışılmış kelimede EN SON ÇALIŞILAN cihazın ilerlemesi (seviye, tekrar, askı) geçerli olur; içerik bu cihazdan kalır.
+const studyAt=w=>{const n=v=>Number.isFinite(v)&&v>0?v:0;return Math.max(n(w&&w.stAt),n(w&&w.sc&&w.sc.lr))};
+function lastStudied(k,l,r,b,bh){const lh=wordHashes(l),rh=wordHashes(r),ok=Array.isArray(b)&&b.length===5&&b[4]===bh;
+ // içerik: yalnız bir tarafta değiştiyse o taraf; ikisinde de değiştiyse bu cihaz (v784 kararı)
+ const c=lh[0]===rh[0]?'L':ok&&lh[0]===b[0]?'R':'L',u=typeof D==='object'&&D&&D.scUndo;let p=lh[1]!==rh[1]&&studyAt(r)>studyAt(l)?'R':'L';if(p==='R'&&u&&u.map&&u.map[k]&&!(studyAt(r)>u.at))p='L';
+ if(c===p)return c==='L'?l:r;if(lh[2]!==rh[2]||(lh[3]!==rh[3]&&(l.sl||r.sl||l.sn||r.sn||l.spl||r.spl)))return l;
+ const m=Object.assign({},wordGroups(c==='L'?l:r).content,wordGroups(p==='L'?l:r).study);if(l.amod!==undefined||r.amod!==undefined)m.amod=Math.max(+l.amod||0,+r.amod||0);return m}
+// Dersler: metin/ses/çeviri en son düzenlenen kopyadan, okuma yeri en son açılan cihazdan; bitmiş ders bitmiş kalır
+const PROG=['pg','si','po','vt','ua','showTr'];
+function mergeLesson(l,r){const c=(l.mt||0)>=(r.mt||0)?l:r,p=(l.ua||0)>=(r.ua||0)?l:r,m={...c};for(const k of PROG){if(p[k]===undefined)delete m[k];else m[k]=p[k]}if(l.done||r.done)m.done=true;return m}
 function noBaseMerge(k,l,r,preferLocal){
- const num=v=>Number.isFinite(v)&&v>0?v:0,cAt=w=>Math.max(num(w.amod),num(w.imgAt)),sAt=w=>num(w.sc&&w.sc.lr);
+ const num=v=>Number.isFinite(v)&&v>0?v:0,cAt=w=>Math.max(num(w.amod),num(w.imgAt)),sAt=w=>Math.max(num(w.stAt),num(w.sc&&w.sc.lr));
  if(l.amod!==undefined&&typeof l.amod!=='number'||r.amod!==undefined&&typeof r.amod!=='number')return null;
  const lh=wordHashes(l),rh=wordHashes(r);
  const side=(same,a,b)=>same?'L':a>b?'L':b>a?'R':preferLocal?'L':null;
@@ -319,7 +329,7 @@ async function runUnlocked(say,interactive,policy,recovering){
    const courseReady=async o=>{if(!o||!o.c||(D.courses||[]).some(c=>c&&c.id===o.c))return true;const r=await restOf();if(r.g.has(o.id))return false;const q=r.c.get(o.c);if(q&&!r.g.has(q.id)&&!G.has(q.id)){if(!(D.courses||[]).some(c=>c&&c.id===q.id)){D.courses=D.courses||[];D.courses.push(q)}return true}
     /* kurs iki cihazda ayrı eklenip birleştirilmişse ders kalan kursa bağlanır */if(q){const tw=(D.courses||[]).find(c=>c&&c.l===q.l&&c.n===q.n);if(tw){o.c=tw.id;return 'moved'}}return Date.now()-(o.mt||0)>864e5};
    await pool(down,5,async([id,rem,both])=>{const o=JSON.parse(await getText(rem.id));const rdy=await courseReady(o);if(!rdy){waitL++;return}const cur=(D.texts||[]).findIndex(x=>x&&x.id===id);
-     if(both&&cur>=0&&((D.texts[cur].mt||0)>(o.mt||0))){up.push([id,D.texts[cur],rem]);return}
+     if(both&&cur>=0){const m=mergeLesson(D.texts[cur],o);if(o.c&&m.c!==D.texts[cur].c&&!(D.courses||[]).some(c=>c&&c.id===m.c))m.c=D.texts[cur].c;Object.keys(D.texts[cur]).forEach(k=>{if(!(k in m))delete D.texts[cur][k]});Object.assign(D.texts[cur],m);applied++;if(hj(D.texts[cur])===rem.appProperties.h){base.th[id]=rem.appProperties.h;lessonDone('Dersler alınıyor…')}else up.push([id,D.texts[cur],rem]);return}
      if(cur>=0)D.texts[cur]=o;else{if(!D.texts)D.texts=[];D.texts.push(o)}
      base.th[id]=rdy==='moved'?rem.appProperties.h:hj(o);applied++;lessonDone('Dersler alınıyor…')});
    await pool(up,4,async([id,t,rem])=>{const h=hj(t);await put('L-'+id,JSON.stringify(t),'application/json',rem&&rem.id,{h});base.th[id]=h;lessonDone('Dersler gönderiliyor…')});
@@ -381,7 +391,7 @@ async function runUnlocked(say,interactive,policy,recovering){
       else{const auto=idleSide(k,l,r);if(auto){m=auto==='L'?l:r;chosen.push({...record,choice:auto,auto:true})}}
       // v781: ortak geçmiş yoksa soru yok (noBaseMerge). Geri yükleme sonrası ilk birleştirmede uygulanmaz: orada eski davranış (sor) kalır.
       // Yerini kaybeden sürümler parça başına tek kayıtta saklanır (kv 'syncReplaced-<parça>'); saklanamazsa parça değiştirilmez.
-      if(!m&&!recovering&&!KEEP_LOST){m=l;chosen.push({...record,choice:'L',batch:true,auto:true})}
+      if(!m&&!recovering&&!KEEP_LOST){m=lastStudied(k,l,r,base.wf[k],base.wh[k]);chosen.push({...record,choice:'L',batch:true,auto:true})}
       if(!m&&base.wh[k]===undefined&&!recovering){const nb=noBaseMerge(k,l,r,inter);if(nb){m=nb;noBaseN++;const mh=hj(m);if(mh!==rhh)nbLost.push([k,'drive',r]);if(mh!==lh[k])nbLost.push([k,'cihaz',l])}}
       // Explicit, still valid single-card choices and safe merges take priority.
       // Reconfirm any previously displayed version that changed in the meantime.
