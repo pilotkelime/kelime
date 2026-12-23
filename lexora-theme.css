@@ -5077,9 +5077,6 @@ body:not(.vlmode) #sh .lq .pairs:not(.pgrid) .pimg img.pic:not([src]){height:46v
 #sh .pfl{display:inline-flex;align-items:center;justify-content:center;min-width:34px;min-height:34px;margin:-6px 0;padding:0 4px;border:0;border-radius:10px;background:none;font:inherit;font-size:.95em;line-height:1;vertical-align:middle;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #sh .pfl.on{background:color-mix(in srgb,var(--ac,#0d7e80) 18%,transparent)}
 
-/* v837: köke bağlı biçimin kendi anlamı (kart) */
-.lq .kokb.ownm{text-align:center;margin:8px 0 2px}
-
 /* v838: sözlükte sesli arama */
 #v .dsearch .dmic{background:var(--card,#fff);color:var(--ac);border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);display:grid;place-items:center;padding:0}
 #v .dsearch .dmic.on{background:var(--ac);color:#fff;animation:lxmic 1.1s ease-in-out infinite}
@@ -5088,3 +5085,16 @@ body:not(.vlmode) #sh .lq .pairs:not(.pgrid) .pimg img.pic:not([src]){height:46v
 #v .dvoice[hidden]{display:none}
 #v .dvoice .dvt{flex:1 1 100%;font-weight:700}
 @media (prefers-reduced-motion:reduce){#v .dsearch .dmic.on{animation:none}}
+
+/* v839: biçim kartında biçimin kendi çevirisi başta; cümlede kelime balonu; çeviri bayrağı */
+.lq .ownm{text-align:center;margin:10px 0 4px}
+.lq .ownm b{display:block;font-size:1.35rem;line-height:1.25;color:var(--ink,#1c2b33)}
+.lq .ownm small{display:block;opacity:.65;margin-top:2px}
+.lq .rootl{text-align:center;font-size:.86rem;opacity:.7;margin:10px 0 2px;padding-top:8px;border-top:1px dashed var(--line,#d9e2de)}
+#sh .pfl.psp{color:var(--ac,#0d7e80)}
+#sh .pfl.psp svg{width:18px;height:18px}
+.lxwb{position:fixed;left:50%;transform:translateX(-50%);z-index:1200;width:min(330px,calc(100vw - 32px));background:var(--card,#fff);color:var(--ink,#1c2b33);border:1px solid var(--line,#d9e2de);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:12px 14px;text-align:center}
+.lxwb-w b{font-size:1.1rem}.lxwb-w span{opacity:.65}
+.lxwb-m{margin:6px 0 10px;font-size:1.05rem;font-weight:600;color:#0b6e4f;overflow-wrap:anywhere}
+.lxwb-b{display:flex;justify-content:center;gap:8px}
+.lxwb-b .chip{min-height:40px;padding:0 14px}
