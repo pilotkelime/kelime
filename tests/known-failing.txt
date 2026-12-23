@@ -37,3 +37,4 @@ compact-reader-play
 reader-menu-v223
 claude-todo # 23.12.2026 (Claude, v813): değişiklikten ÖNCE de kırık
 proper-names # 23.12.2026 (Claude, v816): değişiklikten ÖNCE de kırık (#unign)
+copy-word # 23.12.2026 (Claude, v838): ikinci adım (dış sözlük bağlantısına dokununca kopyalama) değişiklikten ÖNCE de bu kapta kırık; ilk adım ders sekmesine göre güncellendi

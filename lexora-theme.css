@@ -5079,3 +5079,12 @@ body:not(.vlmode) #sh .lq .pairs:not(.pgrid) .pimg img.pic:not([src]){height:46v
 
 /* v837: köke bağlı biçimin kendi anlamı (kart) */
 .lq .kokb.ownm{text-align:center;margin:8px 0 2px}
+
+/* v838: sözlükte sesli arama */
+#v .dsearch .dmic{background:var(--card,#fff);color:var(--ac);border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);display:grid;place-items:center;padding:0}
+#v .dsearch .dmic.on{background:var(--ac);color:#fff;animation:lxmic 1.1s ease-in-out infinite}
+@keyframes lxmic{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--ac) 22%,transparent)}}
+#v .dvoice{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:0 0 8px;text-align:center}
+#v .dvoice[hidden]{display:none}
+#v .dvoice .dvt{flex:1 1 100%;font-weight:700}
+@media (prefers-reduced-motion:reduce){#v .dsearch .dmic.on{animation:none}}

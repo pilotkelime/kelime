@@ -78,7 +78,7 @@ function showNewPics(){const f=dfo();DFK.forEach(k=>{if(k!=='sv')f[k]='all'});Ob
 function showUpd(){const f=dfo();Object.assign(f,{lv:'all',img:'all',src:'all',chk:'upd'});dq='';save();const b=document.getElementById('busy');if(b)b.remove();tab='dict';draw();setTimeout(()=>{const c=[...document.querySelectorAll('.dchips .dch.on')].pop();if(c)c.scrollIntoView({inline:'center',block:'nearest'})},50)}
 function whenTxt(t){if(!t)return'';const d=new Date(t),n=new Date(),hm=d.toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===n.toDateString()?'bugün '+hm:d.toLocaleDateString('tr',d.getFullYear()===n.getFullYear()?{day:'2-digit',month:'2-digit'}:{day:'2-digit',month:'2-digit',year:'2-digit'})+' '+hm}
 function dictScreen(v){const l=lang(),all=memo('dall'+l,()=>dictAll(l)),withImg=memo('dimg'+l,()=>all.filter(([k,w])=>picGood(w)).length),f=dfo(),ch=(key,val,lab)=>`<button class="dch ${f[key]==val?'on':''}" onclick="dfSet('${key}','${val}')">${lab}</button>`;
- v.innerHTML=`<div class="phead dhead"><div class="dsearch"><input id="dq" type="search" placeholder="${l==='ru'?'Rusça':l==='de'?'Almanca':'İngilizce'} kelime veya Türkçe anlam ara…" value="${esc(dq)}" autocapitalize="off" autocomplete="off" spellcheck="false">${dq?'<button onclick="dq=\'\';draw()" title="Temizle">✕</button>':''}</div>
+ v.innerHTML=`<div class="phead dhead"><div class="dsearch"><input id="dq" type="search" placeholder="${l==='ru'?'Rusça':l==='de'?'Almanca':'İngilizce'} kelime veya Türkçe anlam ara…" value="${esc(dq)}" autocapitalize="off" autocomplete="off" spellcheck="false">${lxVoiceOk()?`<button type="button" id="dmic" class="dmic" onclick="lxVoice()" title="Sesli ara" aria-label="Sesli ara">${lxIcon('mic','solo')}</button>`:''}${dq?'<button onclick="dq=\'\';draw()" title="Temizle">✕</button>':''}</div><div class="dvoice" id="dvoice" hidden></div>
  ${dfBar(f,l)}
  <small class="sub dcount" id="dcount"></small></div>
  <div id="dnet"></div><div id="dxtra"></div>
@@ -265,6 +265,16 @@ function goodLink(form,base){return !!(form&&base)&&(!(form.tr||form.en)||mOverl
 // Bir kerelik: LingQ'dan gelip yanlış köke bağlanmış türevleri çöz
 function fixLinks(){let n=0;for(const[k,w]of Object.entries(D.words)){if(!w.of||w.src!=='lingq')continue;const b=D.words[w.of],l=k.slice(0,2),t=k.slice(3);
  const ok=b&&!/\s/.test(t)&&lemmaCands(t,l).map(x=>l+':'+x).includes(w.of)&&goodLink(w,b);if(!ok){delete w.of;n++}}lemmaIdx=null;return n}
+// v838: SESLİ ARAMA (sözlük). Mikrofona dokun, kelimeyi söyle: ders dilinde dinler; "Türkçe söyle" ile Türkçe anlamdan arar. Her dil aynı.
+const LX_VLANG={en:'en-GB',de:'de-DE',ru:'ru-RU',el:'el-GR',tr:'tr-TR'},LX_VNAME={en:'İngilizce',de:'Almanca',ru:'Rusça',el:'Yunanca',tr:'Türkçe'};
+const lxVoiceOk=()=>!!(window.SpeechRecognition||window.webkitSpeechRecognition);let lxVR=null;
+function lxVoiceStop(){try{lxVR&&lxVR.abort()}catch(e){}lxVR=null;const b=$('#dvoice'),m=$('#dmic');if(b){b.hidden=true;b.innerHTML=''}if(m)m.classList.remove('on')}
+function lxVoice(vl){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast('Bu tarayıcı sesli aramayı desteklemiyor.');if(lxVR&&!vl)return lxVoiceStop();try{lxVR&&lxVR.abort()}catch(e){}
+ const l=vl||lang(),r=lxVR=new SR(),box=$('#dvoice'),mic=$('#dmic');r.lang=LX_VLANG[l]||l;r.interimResults=true;r.maxAlternatives=1;
+ if(mic)mic.classList.add('on');if(box){box.hidden=false;box.innerHTML=`<span class="dvt" id="dvt">Dinliyorum… (${LX_VNAME[l]||l})</span><button type="button" class="chip" onclick="lxVoice('${l==='tr'?lang():'tr'}')">${l==='tr'?(LX_VNAME[lang()]||'Ders dili'):'Türkçe'} söyle</button><button type="button" class="chip" onclick="lxVoiceStop()">Vazgeç</button>`}
+ r.onresult=e=>{const x=e.results[e.results.length-1],t=String(x[0].transcript||'').trim().replace(/[.?!…]+$/,'');if($('#dvt'))$('#dvt').textContent=t||'…';if(x.isFinal&&t){const q=l==='de'?t:t.toLocaleLowerCase(l==='tr'?'tr':undefined);lxVR=null;lxVoiceStop();dq=q;window._dnDir=null;const i=$('#dq');if(i){i.value=q;dictList();clearTimeout(window._dnT);window._dnT=setTimeout(dictNet,300)}else draw()}};
+ r.onerror=e=>{if(lxVR!==r)return;const c=e&&e.error;lxVoiceStop();if(c!=='aborted')toast(c==='not-allowed'||c==='service-not-allowed'?'Mikrofon izni gerekli: tarayıcı sorduğunda izin ver.':c==='no-speech'?'Ses duyulmadı. Yeniden dene.':c==='network'?'Sesli arama için internet gerekli.':'Sesli arama olmadı. Yeniden dene.')};
+ r.onend=()=>{if(lxVR===r)lxVoiceStop()};try{r.start()}catch(e){lxVoiceStop();toast('Sesli arama başlatılamadı.')}}
 function unlinkForm(k){const w=D.words[k];if(!w)return;delete w.of;delete w.lem;w.nolink=1;lemmaIdx=null;save();toast('Bağlantı kaldırıldı, ayrı kelime oldu');$('#sh').innerHTML='';draw()}
 
 // ===== v834: KÖK BAĞI DÜZELTME (otomasyon) =====
