@@ -5098,3 +5098,6 @@ body:not(.vlmode) #sh .lq .pairs:not(.pgrid) .pimg img.pic:not([src]){height:46v
 .lxwb-m{margin:6px 0 10px;font-size:1.05rem;font-weight:600;color:#0b6e4f;overflow-wrap:anywhere}
 .lxwb-b{display:flex;justify-content:center;gap:8px}
 .lxwb-b .chip{min-height:40px;padding:0 14px}
+
+/* v841: kayıtlı çevirisi olmayan cümlede anlık çeviri etiketi */
+#sh .str .strq{display:block;font-size:.72rem;opacity:.55;font-style:normal;margin-top:2px}
