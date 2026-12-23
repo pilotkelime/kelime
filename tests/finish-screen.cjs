@@ -16,7 +16,7 @@ const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));
  openL(1,true);await W(700);lessonDone(0);await W(300);out.t=grab('#p');return out});
 console.log(JSON.stringify(r,null,1),errs);
 assert(/Ders tamamlandı/.test(r.v.title));assert.strictEqual(r.v.name,'Folge 5');assert.strictEqual(r.v.study,4,'study tiles kept');assert(/tekrar dinle/.test(r.v.row)&&/Kursu gözden geçir/.test(r.v.row));
-assert.strictEqual(r.v.tiles.length,6);assert(r.v.tiles[0].endsWith('=2'),'LingQs counted since the lesson was opened: '+r.v.tiles[0]);assert(/2dk 35sn/.test(r.v.tiles[2]),'study time of this lesson '+r.v.tiles[2]);assert(/57/.test(r.v.tiles[5]));
+assert.strictEqual(r.v.tiles.length,6);assert(r.v.tiles[0].endsWith('=2'),'LingQs counted since the lesson was opened: '+r.v.tiles[0]);assert(/2dk 35sn/.test(r.v.tiles[2]),'study time of this lesson '+r.v.tiles[2]);assert(/5[789]/.test(r.v.tiles[5]),'57 + ekranda gerçekten okunan cümle (v859)');
 assert.strictEqual(r.v.days,7);assert(r.v.chart);assert.strictEqual(r.v.acts,3);assert(/1 \/ 3 ders/.test(r.v.course));assert(/Sıradaki: /.test(r.v.next)&&/Derse başla/.test(r.v.next));
 assert(!r.v.overflowX,'no sideways overflow');assert(r.vSheet.t===0&&r.vSheet.b===r.vh,'full screen');assert(r.vNext.b<=r.vh&&r.vScroll.b<=r.vNext.t+1,'next button fixed below the scrolling part');assert(Math.abs((r.vNext.l)-(412-r.vNext.r))<=1,'next button centred');
 assert(Math.abs(r.titleOff)<=2,'title centred on the screen '+r.titleOff);assert(r.closed,'✕ closes');assert(/tekrar oku/.test(r.t.row)&&r.t.tiles.length===6&&r.t.study===4&&/Sıradaki: /.test(r.t.next),'text lesson uses the same screen');assert(!errs.length,errs.join());console.log('OK');
