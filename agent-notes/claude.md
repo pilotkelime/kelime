@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v807: HIZLI EŞİTLEME (sync.js). list(): Drive değişiklik akışı (changes) + önbellek kv 'syncFiles' (7 günde bir / hesap değişince / hata olunca tam liste); syncExp akışın bizim yüklemelerimizi gösterdiğini doğrular. JSON kayıtlar gzip (unpack düz kaydı da okur). Kelime parçaları 4'er paralel (shardRun); çalışırken değişen kelime işi kesmez, parça yeniden denenir ya da mergeWord ile birleşir. ckpt telefon verisini yalnız DV/applied değiştiyse yazar. Resimlerde yalnız lxImgTouch ile işaretlenenler ölçülür (putImgs dışında 'i' deposuna yazan kod lxImgTouch() çağırmalı). Durdur, AUTO_PREF'e dokunmaz; lexora-gstop ile 30 dk bekler. Test: sync-fast-v807 (PERF=1 NW NI LAT ile süre ölçer).
 - v806: sözlük üst alanı: Seç düğmesi .dtool satırında (Aa'nın solunda), sayılar .dcount ince satır.
 - v805: ChatGPT raporu (v792 testi) düzeltmeleri. H1 dedupeLib yalnız AYNI METİNLİ aynı adlı dersi birleştirir (lxSameLesson). H3 iki tarafta değişen resimde cihaz kazanır. H4 eşleştirme grupları m.g, cevap anahtarı mt<g>_<i>. H5 rdAutoKnown kapalıysa vlFinish hiçbir modda bilinen yapmaz. H6 lxResume. H8 metin taslağı localStorage lexora-draft-text. H10 tek sayım lxLessonWords/lxCountable. H11 arama CSS. H2 (çakışmada ilerleme) Pilot'un kararını bekliyor: sorulmadan değiştirme. Testler: report-fixes-v805, sync-image-conflict-v805.
 - v804: üst çubuktaki yer adı (lxBrandLabel/lxTabTitle) sığmayınca akar; kütüphane alt sekmesi ve kurs adı da yazılır.
