@@ -1,4 +1,4 @@
-// v855: sql.js is served by the app itself. A stalled CDN must not block the start; .apkg export and import must work without any outside host; the installed app must update and work offline.
+// v856: sql.js is served by the app itself. A stalled CDN must not block the start; .apkg export and import must work without any outside host; the installed app must update and work offline.
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'..'),types={'.html':'text/html;charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/json','.txt':'text/plain'};
 const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';const f=path.join(root,p);if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'});r.end(fs.readFileSync(f))});
