@@ -404,7 +404,7 @@ async function runUnlocked(say,interactive,policy,recovering){
   const LI={};{const db=await idb();await new Promise((ok,no)=>{const r=db.transaction('i').objectStore('i').openCursor();r.onsuccess=()=>{const c=r.result;if(c){if(!String(c.key).startsWith('t:')&&c.value&&c.value.size!==undefined)LI[c.key]=c.value.size;c.continue()}else ok()};r.onerror=()=>no(r.error)})}
   const RI={};for(const f of files)if(f.name.startsWith('i-')){try{RI[decodeURIComponent(f.name.slice(2))]=f}catch(e){}}
   const up=[],down=[];
-  for(const k in LI){const r=RI[k];if(!r)up.push(k);else{const rs=+r.size,b=base.im[k];if(rs!==LI[k]){if(b!==undefined&&LI[k]!==b&&rs===b)up.push(k);else if(b!==undefined&&rs!==b&&LI[k]===b)down.push(k);else if(b===undefined)down.push(k)}else base.im[k]=rs}}
+  for(const k in LI){const r=RI[k];if(!r)up.push(k);else{const rs=+r.size,b=base.im[k];if(rs!==LI[k]){if(b!==undefined&&LI[k]!==b&&rs===b)up.push(k);else if(b!==undefined&&rs!==b&&LI[k]===b)down.push(k);else if(b===undefined)down.push(k);else up.push(k)/* v805: iki tarafta da değişmiş: bu cihazdaki resim geçerli, sessizce atlanmaz */}else base.im[k]=rs}}
   for(const k in RI)if(!(k in LI))down.push(k);
   let nu=0,nd=0;const matched=Object.keys(LI).filter(k=>RI[k]&&+RI[k].size===LI[k]).length,total=matched+up.length+down.length;
   const imgProgress=()=>say('Resimler: '+(matched+nu+nd)+'/'+total+' · '+(total-matched-nu-nd)+' kaldı');

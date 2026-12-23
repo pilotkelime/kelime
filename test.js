@@ -8,8 +8,8 @@ function testPlay(p,all){all=all.filter(w=>firstMean(w));if(all.length<4){p.inne
   $('#tgo').onclick=()=>{const types=Object.keys(TT).filter(k=>p.querySelector(`[data-t=${k}]`).checked);if(!types.length){$('#tm').textContent='En az bir soru türü seç.';return}
    o.n=Math.max(1,Math.min(all.length,+$('#tn').value||10));o.types=Object.fromEntries(Object.keys(TT).map(k=>[k,types.includes(k)]));save();q.qs=makeTest(all,o.n,types);q.ans={};q.phase='run';draw();scrollTo(0,0)};return}
  if(q.phase==='run'){let html='',no=0;const grp=t=>q.qs.filter(x=>x.t===t);
-  for(const t of Object.keys(TT)){const qs=grp(t);if(!qs.length)continue;html+=`<h3 class="tsec">${TT[t]} <small>${qs.length} soru</small></h3>`;
-   if(t==='mt'){const m=qs[0];html+=`<div class="box tq"><div class="mtl">${m.opts.map((o,i)=>`<div><b>${'ABCDE'[i]}</b> ${esc(defOf(o))}</div>`).join('')}</div>${m.items.map((w,i)=>`<div class="mtr"><span>${++no}. <b>${(typeof lxHW==='function'?lxHW:w=>esc(w&&w.w||''))(w)}</b></span><select data-q="mt" data-i="${i}"><option value="">–</option>${m.opts.map((o,j)=>`<option value="${j}" ${q.ans['mt'+i]==j?'selected':''}>${'ABCDE'[j]}</option>`).join('')}</select></div>`).join('')}</div>`;continue}
+  for(const t of Object.keys(TT)){const qs=grp(t);if(!qs.length)continue;html+=`<h3 class="tsec">${TT[t]} <small>${t==='mt'?qs.reduce((a,x)=>a+x.items.length,0):qs.length} soru</small></h3>`;
+   if(t==='mt'){for(const m of qs)html+=`<div class="box tq"><div class="mtl">${m.opts.map((o,i)=>`<div><b>${'ABCDE'[i]}</b> ${esc(defOf(o))}</div>`).join('')}</div>${m.items.map((w,i)=>`<div class="mtr"><span>${++no}. <b>${(typeof lxHW==='function'?lxHW:w=>esc(w&&w.w||''))(w)}</b></span><select data-q="mt" data-i="${m.g}_${i}"><option value="">–</option>${m.opts.map((o,j)=>`<option value="${j}" ${q.ans['mt'+m.g+'_'+i]==j?'selected':''}>${'ABCDE'[j]}</option>`).join('')}</select></div>`).join('')}</div>`;continue}
    for(const x of qs){const id=x.id;no++;
     if(t==='tf')html+=`<div class="box tq"><small>${no}.</small><h3>${(typeof lxHW==='function'?lxHW:w=>esc(w&&w.w||''))(x.w)}</h3><div class="tfm">${esc(defOf(x.shown))}</div><div class="row">${['Doğru','Yanlış'].map((n,i)=>`<button class="tb ${q.ans[id]===i?'on':''}" data-q="${id}" data-v="${i}">${n}</button>`).join('')}</div></div>`;
     if(t==='mc'){const sd=sideFor('mc');html+=`<div class="box tq qbox"><small>${no}.</small>${promptHtml(x.w,sd,'')}<div class="opts">${x.opts.map((o,i)=>`<button class="opt tb ${q.ans[id]===i?'on':''}" data-q="${id}" data-v="${i}">${esc(answerText(o,sd))}</button>`).join('')}</div></div>`}
@@ -28,14 +28,14 @@ function testPlay(p,all){all=all.filter(w=>firstMean(w));if(all.length<4){p.inne
  <h3>Cevaplar</h3>${r.rows.map(x=>`<div class="box trow ${x.ok?'ok':'bad'}"><span>${x.ok?'✅':'❌'}</span><div><small>${TT[x.t]}</small><br>${starBtn(resultKeys.get(x.w))}<b>${(typeof lxHW==='function'?lxHW:w=>esc(w&&w.w||''))(x.w)}</b> — ${esc(defOf(x.w))}${x.ok?'':`<br><small>Senin cevabın: ${esc(x.given||'boş')}</small>`}</div></div>`).join('')}`}
 function makeTest(all,n,types){const pick=studySample(all,n),qs=[];let id=0,i=0,byMeaning=null;const other=(w,count)=>{if(!byMeaning)byMeaning=studyMeaningSampler(all,firstMean);return byMeaning(w,count)};
  const mtN=types.includes('mt')?Math.min(5,Math.max(types.length===1?n:Math.round(n/types.length),pick.length>=3?3:0)):0,mtItems=mtN?pick.splice(0,Math.min(mtN,pick.length)):[],rest=types.filter(t=>t!=='mt');
- if(mtItems.length){const opts=mix([...mtItems]);qs.push({t:'mt',items:mtItems,opts})}
- if(!rest.length&&pick.length){const opts=mix(pick.splice(0,5));qs.push({t:'mt',items:opts,opts:mix([...opts])})}
+ // v805: yalnız eşleştirme seçiliyse bütün sorular 5'e kadar eşit gruplara bölünür; her grubun cevabı ayrı tutulur (g)
+ if(!rest.length)mtItems.push(...pick.splice(0));for(let g=0,left=Math.ceil(mtItems.length/5);left;g++,left--){const items=mtItems.splice(0,Math.ceil(mtItems.length/left));qs.push({t:'mt',g,items,opts:mix([...items])})}
  for(const w of pick){const t=rest[i++%rest.length];if(!t)break;const x={t,w,id:'q'+(id++)};
   if(t==='tf'){x.truth=Math.random()<.5;x.shown=x.truth?w:other(w,1)[0]||w;if(x.shown===w)x.truth=true}
   if(t==='mc')x.opts=mix([w,...(sideFor('mc')==='term'?studySample(all,3,o=>o!==w):other(w,3))]);qs.push(x)}
  return qs.sort((a,b)=>Object.keys(TT).indexOf(a.t)-Object.keys(TT).indexOf(b.t))}
 function grade2(){const rows=[];for(const x of q.qs){
-  if(x.t==='mt'){x.items.forEach((w,i)=>{const a=q.ans['mt'+i],ok=a!=null&&x.opts[a]===w;rows.push({t:'mt',w,ok,given:a!=null?'ABCDE'[a]+': '+defOf(x.opts[a]):''})});continue}
+  if(x.t==='mt'){x.items.forEach((w,i)=>{const a=q.ans['mt'+x.g+'_'+i],ok=a!=null&&x.opts[a]===w;rows.push({t:'mt',w,ok,given:a!=null?'ABCDE'[a]+': '+defOf(x.opts[a]):''})});continue}
   const a=q.ans[x.id];let ok=false,given='';
   if(x.t==='tf'){ok=a!=null&&(a===0)===x.truth;given=a==null?'':a===0?'Doğru':'Yanlış'}
   if(x.t==='mc'){ok=a!=null&&x.opts[a]===x.w;given=a!=null?answerText(x.opts[a],sideFor('mc')):''}

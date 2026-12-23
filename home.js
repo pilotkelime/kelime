@@ -275,7 +275,7 @@
             <div class="lx-hero-info">
               <div class="lx-hero-count">${cn} / ${g} coin</div>
               <div class="lx-hero-meta">${pct >= 100 ? 'Günlük hedef tamamlandı!' : `${Math.max(0, g - cn)} coin kaldı`}</div>
-              <button type="button" class="lx-cta" onclick="${due > 0 ? "go('rev')" : "go('dict')"}">${lxIcon('play','solo')}<span>Öğrenmeye devam et</span></button>
+              <button type="button" class="lx-cta" onclick="lxResume()">${lxIcon('play','solo')}<span>Öğrenmeye devam et</span></button>
             </div>
           </div>
         <div class="lx-hero-stats" role="group" aria-label="Günlük öğrenme özeti">

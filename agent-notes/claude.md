@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## Last releases
+- v805: ChatGPT raporu (v792 testi) düzeltmeleri. H1 dedupeLib yalnız AYNI METİNLİ aynı adlı dersi birleştirir (lxSameLesson). H3 iki tarafta değişen resimde cihaz kazanır. H4 eşleştirme grupları m.g, cevap anahtarı mt<g>_<i>. H5 rdAutoKnown kapalıysa vlFinish hiçbir modda bilinen yapmaz. H6 lxResume. H8 metin taslağı localStorage lexora-draft-text. H10 tek sayım lxLessonWords/lxCountable. H11 arama CSS. H2 (çakışmada ilerleme) Pilot'un kararını bekliyor: sorulmadan değiştirme. Testler: report-fixes-v805, sync-image-conflict-v805.
 - v804: üst çubuktaki yer adı (lxBrandLabel/lxTabTitle) sığmayınca akar; kütüphane alt sekmesi ve kurs adı da yazılır.
 - v803: lxTypeOpen penceresinde (Sözlük, Uygulama görünümü) Kaydet kalktı; her değişiklik live() ile anında saveUi.
 - v802: GERİ: CloseWatcher (index.html lxBackTarget/lxArmBack) açık katman varken telefonun geri hareketini doğrudan alır, geçmişe uğramaz; dokunuştan sonra lxArmSoon ile kurulur; native dialog kendi kapanır; popstate kuralı yedek. Yeni açılır pencere → lxTopLayer listesi S. Anki çekmecesi 320px. Test: back-closewatcher-v802 (Escape = geri).

@@ -1,0 +1,26 @@
+// v805: ChatGPT raporundaki hatalar: H1 aynı adlı ders, H4 yalnız eşleştirme testi, H5 mavi kelime ayarı, H6 devam düğmesi, H8 taslak, H10 tek sayım, H11 arama
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox']});
+const p=await(await b.newContext({viewport:{width:412,height:838},isMobile:true,hasTouch:true,serviceWorkers:'block'})).newPage(),er=[];p.on('pageerror',e=>{if(!/serviceWorker/.test(e.message))er.push(e.message)});await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);const W=ms=>p.waitForTimeout(ms);
+const TX={en:'A cat saw a dog. I like the big tree near my house today.',de:'Der Hund sieht die Katze. Ich mag den Baum am Haus sehr gern.',ru:'Я вижу собаку в парке. Кошка и дерево стоят рядом с домом.'},N={en:13,de:12,ru:11};
+for(const l of ['en','de','ru']){
+ const seed=()=>p.evaluate(([l,T])=>{D.lang=l;setAppLang(l);D.words={};D.gone=[];D.recent=[];D.last=null;D.courses=[{id:'c',l,n:'K'}];const c=T.split(/(?<=\.) /).map((t,i)=>({a:i*3,b:i*3+3,t}));D.texts=[{id:'a',l,c:'c',n:'Aynı',t:T},{id:'b',l,c:'c',n:'Aynı',t:'Tamamen farklı bir içerik burada duruyor.'},{id:'a2',l,c:'c',n:'Aynı',t:T+' '},{id:'v',l,c:'c',n:'Vid',yt:'https://youtu.be/dQw4w9WgXcQ',t:T,cues:c}];DV++},[l,TX[l]]);
+ await seed();assert.deepEqual(await p.evaluate(()=>{ensureCourses();ensureCourses();return D.texts.map(t=>t.id)}),['a','b','v'],'H1: yalnız aynı içerik birleşir');
+ for(const [m,on] of [['scroll',0],['sent',0],['scroll',1],['sent',1],['page',0]]){await seed();await p.evaluate(([m,on])=>{D.rdAutoKnown=!!on;D.vlMode=m;openL(D.texts.findIndex(t=>t.id==='v'))},[m,on]);await W(500);const n=await p.evaluate(()=>{vlFinish();const n=Object.values(D.words).filter(w=>w.s==2).length;document.querySelectorAll('#sh2').forEach(e=>e.remove());return n+'|'+tab+'|'+D.vlMode+'|'+document.querySelectorAll('#vls .w').length});assert(on?parseInt(n)>3:parseInt(n)===0,'H5 '+m+on+' '+n);assert(await p.evaluate(()=>D.texts.find(t=>t.id==='v').done))}
+ await seed();const c=await p.evaluate(()=>['a','v'].map(i=>{const t=D.texts.find(t=>t.id===i);return[lessonStats(t).nwC,lessonBlueRows(t).length]}));assert.equal(c[0][0],c[0][1],'H10 '+l+JSON.stringify(c));assert.equal(c[1][0],c[1][1]);assert.equal(c[0][0],c[1][0]);if(l==='en')assert.equal(c[0][0],N.en);
+ // H6
+ await p.evaluate(()=>{ensureCourses();lxTouch('b');D.texts.find(t=>t.id==='b').pg=0;tab='lib';libSet('home')});await W(200);await p.click('.lx-cta');await W(300);assert.deepEqual(await p.evaluate(()=>[tab,D.texts[cur].id]),['lesson','b']);
+ await p.evaluate(()=>{D.texts=[];D.recent=[];D.last=null;DV++;tab='lib';libSet('home')});await W(200);await p.click('.lx-cta');await W(200);assert.equal(await p.evaluate(()=>tab),'lib');
+ // H11
+ await seed();await p.evaluate(()=>{tab='lib';libSet('courses')});await W(200);await p.fill('#libq','zzzz');await W(150);const vis=()=>p.evaluate(()=>[...document.querySelectorAll('.lrow2')].filter(e=>e.offsetParent&&!e.closest('#libres')).length);assert.equal(await vis(),0);assert.match(await p.innerText('#libres'),/Eşleşen ders yok/);await p.click('.lib-clr');await W(100);assert.equal(await vis(),1);
+ // H8
+ await p.evaluate(()=>go('add'));await W(200);await p.evaluate(()=>{for(const[i,v]of[['n','Başlık "x"'],['t','<b>Uzun</b> metin\nikinci satır burada duruyor']]){const e=document.getElementById(i);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}go('dict')});await W(200);await p.evaluate(()=>go('add'));await W(200);
+ const v=()=>p.evaluate(()=>[document.getElementById('n').value,document.getElementById('t').value]);assert.deepEqual(await v(),['Başlık "x"','<b>Uzun</b> metin\nikinci satır burada duruyor']);
+ if(l==='de'){await p.reload();await p.waitForFunction(()=>window.booted);await p.evaluate(()=>go('add'));await W(300);assert.equal((await v())[0],'Başlık "x"','yenileme')}
+ await p.evaluate(()=>addText());await W(200);await p.evaluate(()=>go('add'));await W(200);assert.deepEqual(await v(),['',''],'kaydedince temiz');
+ // H4
+ for(const n of [4,5,6,10,11,14]){await p.evaluate(([l,n])=>{D.lang=l;D.words={};for(let i=0;i<14;i++)D.words[l+':w'+i]={w:'w'+i,l,tr:'anlam'+i,s:1,lv:1};DV++;tab='study';mode='test';q=null;D.testOpt={n,types:{tf:false,mc:false,wr:false,mt:true}};draw()},[l,n]);await W(60);await p.evaluate(()=>document.getElementById('tgo').click());await W(60);
+  assert.equal(await p.locator('select[data-q=mt]').count(),n,'H4 '+n);assert.match(await p.innerText('.tsec'),new RegExp(n+' soru'));
+  const r=await p.evaluate(()=>{for(const m of q.qs)m.items.forEach((w,i)=>{const s=document.querySelector(`select[data-i="${m.g}_${i}"]`);s.value=m.opts.indexOf(w);s.onchange()});const min=Math.min(...q.qs.map(m=>m.items.length));document.getElementById('tsend').click();return[q.res.ok,q.res.total,min]});assert.deepEqual(r.slice(0,2),[n,n]);assert(r[2]>1,'tek kelimelik grup yok')}
+}
+assert.deepEqual(er,[]);console.log('PASS report-fixes-v805');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

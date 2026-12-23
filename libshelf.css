@@ -70,3 +70,5 @@
 .lx-ci-g>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}.lx-ci-g b{font-size:18px}.lx-ci-g small{font-size:13.5px;opacity:.72}
 .lgrid .lrow2.lx-lc .lx-lc-h{min-height:28px}
 .lgrid .lrow2.lx-lc .lx-lc-h .lbt{margin-bottom:-14px!important}
+/* v805: arama sırasında yalnız sonuçlar görünür */
+#libres:not(:empty)~*{display:none!important}

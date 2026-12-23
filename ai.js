@@ -322,7 +322,7 @@ function lxLessonSetBody(){
    sub('blue','🔵 Yeni (mavi) kelimeler','Mavi ne demek, sayfa çevirince ne olur',[
     `<div class="lx-setnote lx-bluenote"><b aria-hidden="true">i</b><span>İlk kez karşılaştığın kelimeler <mark>mavi</mark> görünür. Dokunup anlamını seçince sarıya döner ve öğrenme listene girer. “Biliyorum” dersen rengi kalkar.</span></div>`,
     `<div class="lx-ms"><small>ÖRNEK</small><p class="lx-msw">${({de:['Ich','lese','ein','Buch'],ru:['Я','читаю','эту','книгу']}[l]||['I','read','this','book']).map((t,i)=>`<span class="${['k','y','k','b'][i]}">${t}</span>`).join(' ')}</p><p class="lx-msk"><span class="b">yeni</span><span class="y">öğreniyorum</span><span class="k">biliyorum</span></p></div>`,
-    dsw('Sayfa geçişinde mavi kelimeleri bilinen yap','rdAutoKnown',D.rdAutoKnown!==false,'Açıkken sayfayı çevirince o sayfada dokunmadığın mavi kelimeler bilinen sayılır. Kapalıyken mavi kalır.')]),
+    dsw('Sayfa geçişinde ve ders bitince mavi kelimeleri bilinen yap','rdAutoKnown',D.rdAutoKnown!==false,'Açıkken sayfayı çevirince ya da dersi bitirince dokunmadığın mavi kelimeler bilinen sayılır. Kapalıyken hiçbir okuma biçiminde değişmez, mavi kalır.')]),
    sub('pk','Kelime penceresi','Kelimeye ilk dokunuşta açılan küçük pencere',[lxMeanSample('pk',l),lxMeanBlock('pk',l),
     rsw('Diğer anlamlar','pkAlt',p.pkAlt!==false),rsw('Kart resmi','pkImg',p.pkImg!==false),
     dsw('Kartı kapatınca oynatmaya devam et','vCardResume',!!D.vCardResume,'Kapalıyken kelimeye bakınca ses ya da video durur.')]),
