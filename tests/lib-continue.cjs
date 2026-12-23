@@ -1,5 +1,5 @@
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
-(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+(async()=>{const b=await chromium.launch(require('fs').existsSync('/usr/bin/google-chrome')?{executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']}:{});
 const mk=async ua=>{const p=await(await b.newContext({serviceWorkers:'block',viewport:{width:400,height:850},userAgent:ua})).newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);return p};
 const p=await mk('Mozilla/5.0 (Linux; Android 14; Pixel) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36');
 await p.evaluate(()=>{D.lang='en';D.courses=[{id:'c1',n:'Kurs',l:'en'}];D.texts=[{id:'r1',l:'en',c:'c1',n:'Ders bir',t:'Hello world. Foo bar.'}];D.last='r1';tab='lib';libView='courses';draw()});await p.waitForTimeout(600);

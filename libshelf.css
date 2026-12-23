@@ -72,3 +72,16 @@
 .lgrid .lrow2.lx-lc .lx-lc-h .lbt{margin-bottom:-14px!important}
 /* v805: arama sırasında yalnız sonuçlar görünür */
 #libres:not(:empty)~*{display:none!important}
+
+/* v847: Kategoriler | Kurslar | Dersler */
+.lib-bar2{flex-wrap:wrap}
+.lib-seg{flex:1 1 auto;min-width:0}
+#v .lib-seg>button{flex:1 1 auto;padding:0 10px}
+#v .lib-sortbtn[hidden]{display:none}
+#sh2 .lfs-h{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;margin:12px 0 6px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--fg);font:inherit;text-align:left;box-shadow:none;cursor:pointer}
+#sh2 .lfs-h small{font-size:.8rem;color:var(--ac);font-weight:600}
+#sh2 .lfs-h.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent)}
+.kf-feed{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;width:100%;min-height:48px;margin:12px 0 0;padding:8px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);font:inherit;font-weight:700;cursor:pointer}.kf-feed small{font-weight:500;color:var(--muted)}
+#v .lib-kinds>button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+#v .lib-kinds>button svg{width:19px;height:19px;flex:0 0 auto}
+.kf-feed svg{width:20px;height:20px;color:var(--ac)}
