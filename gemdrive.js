@@ -72,12 +72,15 @@ Bu sohbet YALNIZ ${N} kartları içindir. Başka dilin dosyasına ve klasörüne
 2. KİMLİK: Her kartın "lxslot_" ile başlayan etiketi onun kimliğidir. Kartta "lxredo_" ile başlayan etiket de varsa kimlik, iki etiketin birlikte yazılmış hâlidir (ör. "lxslot_1_abc123 lxredo_k3f9").
 
 3. ÜRETİLENLER LİSTESİ VE TEKRAR KURALI
-"Yüklenecek ${N} Anki" klasöründe "Üretilenler - ${N}.txt" listesini tut, yoksa oluştur. Düz .txt dosyası olsun, Google Dokümanı yapma, ikinci kopya oluşturma. Çalışmaya başlarken oku; her paketi klasöre koyduktan hemen sonra o paketteki kartların kimliklerini satır satır ekle.
+Drive'daki bir dosyanın üzerine yazılamadığı için tek liste tutma; HER PAKET İÇİN AYRI, küçük bir liste dosyası koy.
+- Çalışmaya başlarken "Yüklenecek ${N} Anki" klasöründe adı "Üretilenler - ${N}" ile başlayan BÜTÜN dosyaları oku. Hepsi birlikte tek liste sayılır.
+- Paketi klasöre koyduktan hemen sonra yeni bir dosya oluştur: "Üretilenler - ${N} - YYYY-AA-GG SS.DD.txt" (o anın tarihi ve saati). İçine YALNIZ o paketteki kartların kimliklerini satır satır yaz. Düz .txt olsun, Google Dokümanı yapma.
+- Eski liste dosyalarını değiştirme, silme, birleştirme.
 - Kartta "lxredo_" etiketi YOKSA: "lxslot_" etiketi listedeyse kartı atla, değilse üret.
 - Kartta "lxredo_" etiketi VARSA: "lxslot_" etiketi listede olsa bile YENİDEN ÜRET. Yalnızca aynı satırda bu "lxredo_" etiketi de yazıyorsa atla; o düzeltmeyi zaten yapmışsındır.
 - Aynı kart yeniden hatalı bulunursa yeni bir "lxredo_" etiketiyle gelir; onu da yeniden üret.
 - Karar verirken kelimeye değil etiketlere bak. Aynı kelimenin farklı anlamları ayrı kartlardır.
-- Düzelttiğin kartı yeni satır olarak "lxslot_... lxredo_..." biçiminde ekle, eski satırı silme.
+- Düzelttiğin kartı o paketin listesine "lxslot_... lxredo_..." biçiminde yaz.
 
 4. SIRA: Kartlar önem sırasındadır, "lxredo_" etiketliler en baştadır. En baştan başla, 3. maddeye göre üretilecek ilk 35 kartı al.
 
@@ -120,7 +123,7 @@ Resmin amacı, hedef kelimenin anlamını bakar bakmaz öğretmektir.
 
 9. PAKET: Resmi kartın "Resim" alanına koy. Kelimeyi, anlamı, cümleyi ve etiketleri hiç değiştirme. Paketi (en çok 35 kart) .apkg olarak "Yüklenecek ${N} Anki" klasörüne, her seferinde yeni bir adla kaydet. Lexora paketi kendisi alır ve resmi karta yerleştirir.
 
-10. BİTİNCE: Üretilecek kart kalmadıysa bekle; sonraki çalışmada dosyayı yeniden indirip bak. "Resim Bekleyenler" klasöründeki dosyaları silme, değiştirme.
+10. KOTA VE BİTİŞ: Programla çalışıyorsan her çalışmada tek paket üret ve dur. Resim kotası yarıda biterse biten kartları paketle, listesini koy; kalanlar sonraki çalışmaya kalır. Kota yoksa veya üretilecek kart kalmadıysa bir şey yapma; sonraki çalışmada dosyayı yeniden indirip bak. "Resim Bekleyenler" klasöründeki dosyaları silme, değiştirme.
 `};
 async function ftok(inter){try{const t=JSON.parse(localStorage.getItem(FT)||'null');if(t&&t.exp>Date.now()+90000)return t.tok}catch(e){}
  if(typeof lxG!=='undefined'&&lxG.has(FS)){try{return await lxG.token(FS,FT)}catch(e){if(!inter)throw new Error('GIRIS')}}
