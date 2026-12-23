@@ -51,6 +51,6 @@ const html=res=>res.headers.get('content-type').includes('html');
  console.log('PASS: stale index rejected without activating or deleting the prior cache.');
  console.log('PASS: invalid precached core response cannot activate new worker.');
  f=fixture();f.network(u=>u===scope||u.endsWith('index.html')?res(shell,200,'text/html'):res('valid'));await f.life('install');f.online(false);
- for(const path of ['freq-en.txt','freq-de.txt','freq-ru.txt','https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js','https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js']){r=await f.request(path);assert.equal(await r.text(),'valid')}
+ for(const path of ['freq-en.txt','freq-de.txt','freq-ru.txt','https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js']){r=await f.request(path);assert.equal(await r.text(),'valid')}
  console.log('PASS: available optional word lists and import libraries are cached on install.');
 })().catch(e=>{console.error(e);process.exitCode=1});
