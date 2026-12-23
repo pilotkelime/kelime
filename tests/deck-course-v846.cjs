@@ -1,0 +1,7 @@
+// v846: kapak resmi olan sıradan ders "Anki desteleri" kursuna düşmez; eski deste kaydı düşer; var olan kurslar ve dersler yerinde kalır. Üç dil.
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright'),assert=require('assert');
+(async()=>{const b=await chromium.launch(),p=await(await b.newContext({serviceWorkers:'block'})).newPage(),er=[];p.on('pageerror',e=>er.push(e.message));await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);
+const r=await p.evaluate(()=>{const o={};D.courses=[];D.texts=[];for(const l of['en','de','ru']){D.courses.push({id:'k'+l,l,n:'Kursum',at:1});const T=(id,x)=>D.texts.push({id:id+l,l,n:id+' '+l,t:id+' metin '+l,...x});T('a',{cover:'x.jpg',coverSrc:'gemini'});T('b',{cover:'y.jpg',src:'file'});T('d',{cover:'d.jpg'});T('e',{keys:['x']});T('f',{c:'k'+l,cover:'z.jpg',coverSrc:'web',au:'u'})}
+ ensureCourses();for(const t of D.texts)o[t.id]=courseOf(t.c).n;o.kind=courseKind(courseOf('ken'));return o});
+for(const l of['en','de','ru']){assert.equal(r['a'+l],'Derslerim');assert.equal(r['b'+l],'Derslerim');assert.equal(r['d'+l],'Anki desteleri');assert.equal(r['e'+l],'Kelime listeleri');assert.equal(r['f'+l],'Kursum')}assert.equal(r.kind,'audio');
+assert.deepEqual(er,[]);console.log('PASS deck-course-v846');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

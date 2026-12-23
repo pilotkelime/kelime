@@ -14,9 +14,11 @@ function dedupeLib(){let ch=false;D.gone=Array.isArray(D.gone)?D.gone:[];const G
  if(D.gone.length>20000)D.gone=D.gone.slice(-20000);return ch}
 const tomb=ids=>{D.gone=Array.isArray(D.gone)?D.gone:[];ids.filter(Boolean).forEach(i=>D.gone.push(i))};
 function delCDo(){const id=D.curCourse;lxTrash.lessons(D.texts.filter(t=>t.c===id).map(t=>t.id),[id]);tomb([...D.texts.filter(t=>t.c===id).map(t=>t.id),id]);D.texts=D.texts.filter(t=>t.c!==id);D.courses=D.courses.filter(c=>c.id!==id);save();go('lib')}
+// v846: 'Anki destesi' dersi yalnız eski deste içe aktarımından kalan kayıttır. Kapak resmi olan sıradan ders (LingQ, web, dosya, ses, video) deste sayılmaz; kursu bulunamazsa 'Derslerim'e gider
+const lxDeckLesson=t=>!!(t&&t.cover&&!t.coverSrc&&!t.coverUrl&&!t.src&&!t.lqid&&!t.au&&!t.yt&&!t.wu);
 function ensureCourses(){let ch=false;if(!D.courses){D.courses=[];ch=true}
  if(dedupeLib())ch=true;
- D.texts.forEach(t=>{if(!t.id){t.id=uid('t');ch=true}if(!t.c||!D.courses.find(c=>c.id===t.c)){const n=t.cover?'Anki desteleri':t.keys?'Kelime listeleri':'Derslerim';let c=D.courses.find(c=>c.l==t.l&&c.n==n);if(!c){c={id:uid('c'),l:t.l,n,at:Date.now()};D.courses.push(c)}t.c=c.id;ch=true}});
+ D.texts.forEach(t=>{if(!t.id){t.id=uid('t');ch=true}if(!t.c||!D.courses.find(c=>c.id===t.c)){const n=lxDeckLesson(t)?'Anki desteleri':t.keys?'Kelime listeleri':'Derslerim';let c=D.courses.find(c=>c.l==t.l&&c.n==n);if(!c){c={id:uid('c'),l:t.l,n,at:Date.now()};D.courses.push(c)}t.c=c.id;ch=true}});
  const nc=D.courses.filter(c=>D.texts.some(t=>t.c===c.id));if(nc.length!==D.courses.length){D.courses=nc;ch=true}
  if(ch)save()}
 const courseOf=id=>D.courses.find(c=>c.id===id);
@@ -88,7 +90,7 @@ function libViewMenu(){const nm=k=>(LIBTABS.find(x=>x[0]===k)||[0,k])[1],grp=[['
  const m=document.createElement('div');m.id='sh2';m.innerHTML=`<div class="mbg" onclick="this.parentNode.remove()"></div><div class="msh lvm"><b>Görünüm</b>${grp.map(([t,ks])=>`<small class="lvg">${t}</small>${ks.map(k=>`<button class="${libView===k?'on':''}" onclick="libViewPick('${k}')">${nm(k)}</button>`).join('')}`).join('')}<button type="button" class="sort-close" onclick="this.closest('#sh2').remove()">Kapat</button></div>`;document.body.append(m)}
 function libViewPick(k){const m=document.getElementById('sh2');if(m)m.remove();libSet(k)}
 const KIND={video:['🎬','Video kursları'],audio:['🎧','Sesli kurslar'],read:['📖','Okuma kursları'],list:['🗂','Kart ve kelime listeleri']};
-function courseKind(c){const ls=lessonsOf(c.id);if(!ls.length)return'read';if(/anki|kelime listeleri/i.test(c.n)||ls.every(([t])=>t.cover||t.keys))return'list';return ls.filter(([t])=>t.yt).length>=ls.length/2?'video':ls.filter(([t])=>t.au).length>=ls.length/2?'audio':'read'}
+function courseKind(c){const ls=lessonsOf(c.id);if(!ls.length)return'read';if(/anki|kelime listeleri/i.test(c.n)||ls.every(([t])=>lxDeckLesson(t)||t.keys))return'list';return ls.filter(([t])=>t.yt).length>=ls.length/2?'video':ls.filter(([t])=>t.au).length>=ls.length/2?'audio':'read'}
 const natKey=n=>String(n||'').replace(/\d+/g,m=>m.padStart(5,'0')).toLowerCase();
 function sortedCourses(cs){const mode=D.libSort||'smart',lk=c=>typeof courseLevel==='function'?(courseLevel(c)||7):7,lvc=(a,b)=>lk(a)-lk(b),anyLv=cs.some(c=>lk(c)<7),name=(a,b)=>natKey(a.n).localeCompare(natKey(b.n)),rank=c=>/^derslerim$/i.test(c.n)?2:courseKind(c)==='list'?3:/^\d/.test(c.n)?0:1,ord=(a,b)=>(a.ord??1e6)-(b.ord??1e6);const out=[...cs];if(mode==='name')return out.sort(name);if(mode==='recent')return out.sort((a,b)=>(b.mt||b.at||0)-(a.mt||a.at||0)||name(a,b));if(mode==='progress')return out.sort((a,b)=>{const p=c=>{const ls=lessonsOf(c.id);return ls.length?ls.filter(([t])=>t.done).length/ls.length:0};return p(b)-p(a)||name(a,b)});if(mode==='category')return out.sort((a,b)=>(a.cat||'').localeCompare(b.cat||'')||name(a,b));if(mode==='level')return out.sort((a,b)=>lvc(a,b)||rank(a)-rank(b)||name(a,b));if(mode==='manual')return out.sort((a,b)=>ord(a,b)||lvc(a,b)||name(a,b));return out.sort((a,b)=>ord(a,b)||(anyLv?lvc(a,b):0)||rank(a)-rank(b)||name(a,b))}
 function ccardHtml(c,l){const ls=lessonsOf(c.id),cv=coverOf(c),kn=ls.length?Math.round(ls.reduce((a,[t])=>a+lessonStats(t).known,0)/ls.length):0,dn=ls.filter(([t])=>t.done).length,i=D.courses.indexOf(c);
