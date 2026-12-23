@@ -16,15 +16,22 @@ const cg=async()=>{try{const d=await idb();return await new Promise(ok=>{const q
 const cp=async v=>{try{const d=await idb();await new Promise(ok=>{const t=d.transaction('k','readwrite');t.objectStore('k').put(v,'kat');t.oncomplete=t.onerror=t.onabort=()=>{ok();d.close()}})}catch(e){}};
 const roTok=inter=>{if(typeof lxDriveRoTok!=='function')throw new Error('Okuma izni modülü yok.');return lxDriveRoTok(inter)};
 async function roCall(url,t,o){let r;for(let i=0;;i++){try{r=await fetch(url,{...(o||{}),headers:{Authorization:'Bearer '+t,...((o&&o.headers)||{})}});break}catch(e){if(i>=2)throw new Error('İnternet bağlantısı kurulamadı.');await new Promise(z=>setTimeout(z,700*2**i))}}if(r.status===401){localStorage.removeItem('lexora-gemtok');throw new Error('GIRIS')}if(r.status===404)throw new Error('ders dosyası Drive’da bulunamadı');if(!r.ok)throw new Error('Drive yanıtı '+r.status);return r}
-async function loadIndex(inter,force){if(IDX&&!force)return IDX;const loc=await cg();if(loc&&loc.data&&!force){IDX=loc.data;MT=loc.mt;fresh();return IDX}
+// v849: kullanıcının kütüphanesinde olup depo kataloğunda olmayan kurslar ayrı 'lexora-depo-ek.json' listesinde durur (gemdrive.js lxDepoPush yazar); burada asıl katalogla birleşir
+const EKN='lexora-depo-ek.json';let LOC=null;
+const joinEk=(d,ek)=>{const L=ek&&Array.isArray(ek.courses)?ek.courses:[];if(!L.length)return d;const K=new Set(d.courses.map(c=>c.k)),N=new Set(d.courses.map(c=>c.l+':'+c.n));return{...d,courses:[...d.courses,...L.filter(c=>c&&!K.has(c.k)&&!N.has(c.l+':'+c.n))]}};
+// LingQ kimliği olmayan kendi dersine/kursuna kalıcı sayısal kimlik
+window.lxDepoId=x=>{if(x.lqid)return x.lqid;let a=5381,b=52711;for(const ch of String(x.id)){const c=ch.charCodeAt(0);a=(a*33^c)>>>0;b=(b*31+c)>>>0}return 7e12+(a%1e6)*1e6+b%1e6};
+async function loadIndex(inter,force){if(IDX&&!force)return IDX;const loc=await cg();if(loc&&loc.data&&!force){LOC=loc;IDX=joinEk(loc.data,loc.ek);MT=loc.mt;fresh();return IDX}
  const t=await roTok(inter);return pull(t,loc)}
 async function pull(t,loc){const f=((await(await roCall(API+'files?q='+q("name='"+KAT+"' and trashed=false")+'&fields=files(id,modifiedTime,size)&orderBy=modifiedTime%20desc&pageSize=1',t)).json()).files||[])[0];
- if(!f){IDX=(loc&&loc.data)||{v:2,courses:[]};return IDX}
- if(loc&&loc.data&&loc.mt===f.modifiedTime){IDX=loc.data;MT=loc.mt;return IDX}
- const data=await(await roCall(API+'files/'+f.id+'?alt=media',t)).json();if(!data||!Array.isArray(data.courses))throw new Error('Ders kataloğu okunamadı.');await cp({mt:f.modifiedTime,data});IDX=data;MT=f.modifiedTime;return IDX}
+ let ek=(loc&&loc.ek)||null,ekmt=(loc&&loc.ekmt)||'';try{const g=((await(await roCall(API+'files?q='+q("name='"+EKN+"' and trashed=false")+'&fields=files(id,modifiedTime,size)&orderBy=modifiedTime%20desc&pageSize=1',t)).json()).files||[])[0];if(g&&g.modifiedTime!==ekmt){const e=await(await roCall(API+'files/'+g.id+'?alt=media',t)).json();if(e&&Array.isArray(e.courses)){ek=e;ekmt=g.modifiedTime}}}catch(e){if(/GIRIS/.test(e.message))throw e}
+ const keep=async(mt,data)=>{const same=loc&&loc.data===data&&loc.ek===ek;LOC={mt,data,ek,ekmt};if(!same){await cp(LOC);IDX=joinEk(data,ek)}else if(!IDX)IDX=joinEk(data,ek);MT=mt;return IDX};
+ if(!f)return keep(MT||'',(loc&&loc.data)||{v:2,courses:[]});
+ if(loc&&loc.data&&loc.mt===f.modifiedTime)return keep(loc.mt,loc.data);
+ const data=await(await roCall(API+'files/'+f.id+'?alt=media',t)).json();if(!data||!Array.isArray(data.courses))throw new Error('Ders kataloğu okunamadı.');return keep(f.modifiedTime,data)}
 // arka planda, soru sormadan: Drive'da daha yeni katalog varsa raflar yenilenir
-let freshAt=0;async function fresh(){if(Date.now()-freshAt<10*60000)return;freshAt=Date.now();try{const t=await roTok(false),o=IDX;await pull(t,{mt:MT,data:o});if(IDX!==o)paint()}catch(e){}}
-const haveSet=()=>{const s=new Set();for(const x of D.texts||[])if(x&&x.lqid)s.add(x.l+':'+x.lqid);return s};
+let freshAt=0;async function fresh(){if(Date.now()-freshAt<10*60000)return;freshAt=Date.now();try{const t=await roTok(false),o=IDX;await pull(t,LOC||{mt:MT,data:o});if(IDX!==o)paint()}catch(e){}}
+const haveSet=()=>{const s=new Set();for(const x of D.texts||[])if(x)s.add(x.l+':'+lxDepoId(x));return s};
 async function courseFile(c,inter){if(cache.has(c.k))return cache.get(c.k);const t=await roTok(inter);let C;
  const r=await roCall(API+'files/'+c.p+'?alt=media',t,{headers:{Range:'bytes='+c.o+'-'+(c.o+c.z-1)}});let b=new Uint8Array(await r.arrayBuffer());if(b.length!==c.z)b=b.subarray(c.o,c.o+c.z);
  try{C=JSON.parse(new TextDecoder().decode(b))}catch(e){}if(!C||C.lqid!=c.lqid)throw new Error('Ders dosyası değişmiş; katalog yenilenmeli.');
@@ -70,7 +77,7 @@ function paint(){const box=document.getElementById('depoList');if(!box)return;if
  if(CAT||Q.trim()){const list=CAT?(by.get(CAT)||[]):cs;box.innerHTML=(CAT?sec(H(CAT),list.length,`<button type="button" class="kf-back" onclick="depoSet('cat','')" aria-label="Kategorilere dön">${ico('back')}</button>`):sec('Sonuçlar',list.length,''))+`</div><div class="kf-grid">${list.slice(0,LIM).map(c=>cardHtml(c,hv)).join('')}</div>`+(list.length>LIM?`<button type="button" class="lx-btn lx-btn-secondary depo-more" onclick="depoSet('more')">Daha fazla göster (${list.length-LIM})</button>`:'');return}
  const ft=HV===2?[]:featured(cats,by,hv);
  box.innerHTML=(ft.length>2?sec('Öne çıkanlar','',`<span class="kf-ci" aria-hidden="true">${ico('flame')}</span>`)+`</div><div class="kf-rail kf-frail">${ft.map(featHtml).join('')}</div>`:'')+cats.map(k=>{const list=by.get(k);return sec(H(k),list.length,`<span class="kf-ci" aria-hidden="true">${ico(CICO[k]||'folder')}</span>`)+`${list.length>2?`<button type="button" class="kf-see" onclick="depoSet('cat','${H(k)}')">Tümü ${ico('chevron')}</button>`:''}</div><div class="kf-rail">${list.slice(0,24).map(c=>cardHtml(c,hv)).join('')}</div>`}).join('')}
-const local=(c,id)=>(D.texts||[]).findIndex(x=>x&&x.l===c.l&&x.lqid==id),mm=s=>s?Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0'):'';
+const local=(c,id)=>(D.texts||[]).findIndex(x=>x&&x.l===c.l&&lxDepoId(x)==id),mm=s=>s?Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0'):'';
 function sheet(html,les){const old=document.getElementById('sh2');if(old)old.remove();const m=document.createElement('div');m.id='sh2';if(les)m.dataset.les=les;m.innerHTML=`<div class="mbg" onclick="this.parentNode.remove()"></div><div class="msh depo-sh" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(m);return m}
 const X=()=>`<button type="button" class="depo-x" aria-label="Kapat" onclick="document.getElementById('sh2').remove()">${ico('close')}</button>`;
 // Kursu ekle / Kursu aç: kurs ve ders penceresinde aynı düğme
@@ -110,5 +117,5 @@ window.depoScreen=function(v){v.innerHTML=`<div class="depo">${depoTop('d')}<hea
 window.depoSet=(k,v)=>{if(k==='q'){Q=v;LIM=40}else if(k==='lv'){LV=v;LIM=40}else if(k==='hv'){HV=v;LIM=40}else if(k==='cat'){CAT=v;LIM=40;try{scrollTo(0,0)}catch(e){}}else if(k==='more')LIM+=60;paint()};
 window.depoCourse=courseSheet;window.depoLesson=lessonSheet;window.depoOpenL=openLes;window.depoOpenC=openCrs;window.depoAdd=add;
 window.depoRefresh=()=>{say('Liste yenileniyor…');return loadIndex(true,true).then(()=>{say('');paint()}).catch(e=>say('Olmadı: '+(/GIRIS/.test(e.message)?'Google izni alınamadı.':e.message)))};
-window.depoDebug={loadIndex,get idx(){return IDX},set idx(v){IDX=v},reset(){IDX=null;MT='';freshAt=0;cache.clear()},wipe:()=>cp(null)};
+window.depoDebug={loadIndex,main:async()=>{await loadIndex(false);return(LOC&&LOC.data)||null},get idx(){return IDX},set idx(v){IDX=v},reset(){IDX=null;LOC=null;MT='';freshAt=0;cache.clear()},wipe:()=>cp(null)};
 })();

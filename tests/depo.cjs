@@ -1,7 +1,7 @@
 // v792: Keşfet / Ders Deposu (sahte Drive). Katalog okunur, raflar çıkar; ders açılınca yalnız o kursun BAYT ARALIĞI okunur ve yalnız o ders eklenir;
 // "Kursun tamamını ekle" kalanı ekler; Drive'a HİÇ yazma isteği gitmez; ikinci açılış önbellekten; Range desteklenmezse de doğru kurs çıkar.
 const {chromium}=require(process.env.PLAYWRIGHT_PATH);const assert=require('assert');
-(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+(async()=>{const b=await chromium.launch(require('fs').existsSync('/usr/bin/google-chrome')?{executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']}:{});
 const p=await(await b.newContext({viewport:{width:384,height:824},isMobile:true,hasTouch:true,serviceWorkers:'block'})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&window.depoScreen&&window.depoDebug);
 const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));await depoDebug.wipe();

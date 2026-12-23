@@ -70,7 +70,7 @@ window.importPackData=function(P){let nL=0,nU=0,nA=0,first=null;lqApply.nT=0;con
    const o={id:uid('t'),l,c:c.id,n:String(L.n).slice(0,200),t:text,yt:L.yt||'',cues:Array.isArray(L.cues)&&L.cues.length?L.cues:null,cover:'',src:'lingq',mt:now};
    if(L.done)o.done=true;if(L.pos!=null&&isFinite(+L.pos))o.so=+L.pos;
    {const tg=[...(Array.isArray(L.tags)?L.tags:[]),...(L.lvl&&!lqLevel(L.lvl)?[L.lvl]:[]),...(L.by&&!/^Pilot_Ankara$/i.test(L.by)?['👤 '+L.by]:[])].map(String).filter(Boolean);if(tg.length)o.tg=[...new Set(tg)].slice(0,8)}
-   if(hs)o.trs=packTrs(o,L.sents);lqApply(o,L);if(!o.cues)o.cues=null;if(o.au)nA++;D.texts.push(o);added.push(o);nL++}}
+   if(hs)o.trs=packTrs(o,L.sents);else if(L.trs&&typeof L.trs==='object')o.trs={...L.trs};lqApply(o,L);if(!o.cues)o.cues=null;if(o.au)nA++;D.texts.push(o);added.push(o);nL++}}
  try{ensureCourses()}catch(e){}save();try{queueLessonCovers(added)}catch(e){}return{nL,nU,nA,first,nT:lqApply.nT||0}};
 
 // ---- aynı dersin kopyalarını birleştir (aynı dil + aynı başlık + aynı metin). İlerlemesi/sesi en çok olan kalır, eksik alanlar kopyalardan tamamlanır,
