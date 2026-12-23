@@ -116,7 +116,7 @@ function dfdApply(){const f=dfo();DFK.forEach(k=>f[k]=dfDr[k]);f.cat=dfDr.cat||'
 function dfClearLv(v){const f=dfo(),S=dfLvSet(f)||new Set();S.delete(v);f.lv=S.size?[...S].join(','):'all';save();draw()}
 function dfClear(k){const f=dfo();f[k]='all';save();draw()}
 function dictList(keep){try{senseSyncLazy();lxPicShare()}catch(e){}const l=lang(),f=dfo(),q=norm(dq.trim());const LS=dfLvSet(f),wi=!!(LS&&LS.has('ign')),oi=wi&&LS.size===1,igAll=()=>memo('dign'+l,()=>Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s==3&&!w.of));let all=f.chk==='notr'&&!oi?memo('trg'+l,()=>trGaps(l)):oi?igAll():((document.querySelector('#dlist').parentNode._all)||dictAll(l));if(wi&&!oi)all=all.concat(igAll());
- const host=document.querySelector('#dlist').parentNode,lvOf=w0=>{const w=lvW(w0);return w.s==2?'k':String(Math.min(4,w.lv||1))};
+ const host=document.querySelector('#dlist').parentNode,lvOf=dLvOf;
  let res=all.filter(([k,w])=>dictMatch(w,f));
  if(!oi&&f.chk!=='notr'){const one=f.sv==='one',par=one?null:new Set(res.filter(([,w])=>w&&w.sn&&w.of).map(([,w])=>w.of));/* v746: "Her anlam ayrı satır": anlam satırları olan kelimenin ana satırı gösterilmez (aynı anlam iki kez çıkmasın) */res=res.filter(([k,w])=>one?!w.sn:!(!w.sn&&!w.of&&(par.has(k)||(w.spl>1&&conf().senseCards))))}
  if(q){const pre=[],inW=[],inM=[];for(const e of res){const ww=norm(e[1].w);if(ww===q||ww.startsWith(q))pre.push(e);else if(ww.includes(q))inW.push(e);else if(norm((e[1].tr||'')+' '+(e[1].en||'')).includes(q))inM.push(e)}res=[...pre.sort((a,b)=>a[1].w.length-b[1].w.length||a[1].w.localeCompare(b[1].w)),...inW,...inM]}
@@ -343,7 +343,7 @@ function dictRefreshRows(){const host=dhost();let gone=0;document.querySelectorA
  const p=rowHtmlParts(w),lc=r.querySelector('.lvc'),sp=r.querySelector('.di span');if(lc)lc.outerHTML=p.lv;if(sp&&sp.innerHTML!==p.m)sp.innerHTML=p.m});
  if(gone&&host){const c=$('#dcount');if(c)c.textContent=c.textContent.replace(/^[\d.]+ sonuç/,host._res.length.toLocaleString('tr')+' sonuç');dictFoot()}}
 
-function dLvOf(w0){const w=lvW(w0);return w.s==2?'k':String(Math.min(4,w.lv||1))}
+/* v874 (Pilot): süzgeç, satırda görünen seviyeyle aynı kaynağı kullanır (lxRowLv). Eskiden anlam kartı (kelime#n) ANA kelimenin seviyesiyle süzülüyordu → bilinen bir anlam 1–4 süzgecinde çıkıyordu */function dLvOf(w0){const w=typeof lxRowLv==='function'?lxRowLv(w0):lvW(w0);return w.s==2?'k':String(Math.min(4,w.lv||1))}
 const altMiss=w=>!!w&&w.s==1&&!w.of&&!w.sn&&!w.altk&&senseList(w.tr).length>=2;
 function dictMatch(w,f){f=f||dfo();if(f.kind==='word'||f.kind==='phrase'){if((f.kind==='phrase')!==/\s/.test(String(w.w||'').trim()))return false}const LS=dfLvSet(f),wi=!!(LS&&LS.has('ign'));if(w.s==3)return wi&&(!f.ig||f.ig==='all'||igKind(w)===f.ig)&&(f.src==='all'||(f.src==='anki'?!!w.note:/lingq/.test(w.src||'')||w.deck==='LingQ'));if(wi&&LS.size===1)return false;return (!LS||LS.has(dLvOf(w)))&&(f.img==='all'||(f.img==='img'?picGood(w)&&!needsPic(w):f.img==='new'?picNew(w):needsPic(w)))&&(f.src==='all'||(f.src==='anki'?!!w.note:(w.src==='lingq'||w.deck==='LingQ')))&&(f.chk!=='mis'||sentMiss(w))&&(f.chk!=='upd'||updAt(w)>0)&&(f.chk!=='weak'||weakSense(w))&&(f.chk!=='sus'||!!w.susp)&&(f.chk!=='notr'||missingTr(w))&&(f.chk!=='noalt'||altMiss(w))&&lxFlagMatch(w,f.flag)&&(!f.cat||f.cat==='all'||(CS=>lxCatOf(w).some(k=>CS.has(k)))(dfCatSet(f)))}
 // v652: bayrak süzgeci (🟩 kontrol edildi / ⬜ edilmedi / 🟥 / 🟨); kelimenin kendisinde ya da anlam kartında

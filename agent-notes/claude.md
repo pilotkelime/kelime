@@ -1217,3 +1217,7 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Kelime penceresindeki "Öbek önerisi" satırı öbeği doğrudan 1. seviyeyle ekler (`lxQuickLevel`, geri al çubuğu). Yeni kelime/öbek kartında (sözlükte yok) seviye düğmelerinin üstünde `#lqadd` "＋ Ekle" = `put(1)`.
 - `D.phSeen[dil:öbek]` = önerinin ilk görüldüğü dersin kimliği (yeni alan, göç gerekmez). O ders `done` olunca öbek hiçbir derste önerilmez; ders bitmeden önerilmeye devam eder; ders silinmişse yeniden önerilebilir. Bitmiş derste kayıt yapılmaz.
 - Test: `tests/phrase-suggest.cjs` (eski adı phrase-suggest-v860). copy-word ve ctx-sense bu işten önce de kırıktı.
+
+## 23.12.2026 — v874: sözlük seviye süzgeci anlam kartını kendi seviyesiyle süzer
+- Pilot (ekran görüntüsü, Almanca, süzgeç 1–4): "der · 1. anlam" ✓ (bilinen, askıda) olduğu hâlde listede. Sebep: dLvOf ve dictList içindeki lvOf, lvW ile ANA kelimenin seviyesine bakıyordu; satır ise lxRowLv ile anlamın kendi seviyesini gösteriyor. Şimdi ikisi de lxRowLv (lemma.js dLvOf; dictList lvOf=dLvOf, seviye sıralaması da aynı). Kayıt değişmez. Bütün diller.
+- Test: tests/dict-lv-sense-v874.cjs (en/de/ru); dict-lv-multi, dict-kind, dict-flags, sense-dup-notr, sent-gap, missing-tr geçti. Yalnız test kartlarında denendi.
