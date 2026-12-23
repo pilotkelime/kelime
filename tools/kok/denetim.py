@@ -62,6 +62,16 @@ def dist1(a,b):
     """yazım varyantı mı (vapour/vapor, organise/organize, sceptical/skeptical, centre/center): yalnız bilinen İngiliz/Amerikan kalıpları"""
     v=lambda x:x.replace('ou','o').replace('ise','ize').replace('isa','iza').replace('yse','yze').replace('ll','l').replace('re','er').replace('ae','e').replace('sk','sc').replace('ß','ss')
     return a!=b and v(a)==v(b)
+def regular_en(r0,f):
+    """f, r0'ın KURALLI çekimi mi (ünsüz ikizleme kuralı dahil)? cod→coded kurallı değildir (codded olurdu); program→programmed kurallıdır."""
+    V='aeiou';out={r0+'s',r0+'es'};cvc=len(r0)>=3 and r0[-1] not in V+'wxy' and r0[-2] in V and r0[-3] not in V
+    mono=sum(1 for i,c in enumerate(r0) if c in V and (i==0 or r0[i-1] not in V))<=1
+    if r0.endswith('e'): out|={r0+'d',r0[:-1]+'ing',r0+'r',r0+'st'}
+    elif r0.endswith('y') and len(r0)>1 and r0[-2] not in V: out|={r0[:-1]+'ies',r0[:-1]+'ied',r0+'ing',r0[:-1]+'ier',r0[:-1]+'iest'}
+    else:
+        if cvc: out|={r0+r0[-1]+'ed',r0+r0[-1]+'ing',r0+r0[-1]+'er',r0+r0[-1]+'est'}
+        if not (cvc and mono): out|={r0+'ed',r0+'ing',r0+'er',r0+'est'}
+    return f in out
 def valid_root(W,k,rk):
     r=W.get(rk);return bool(r) and rk!=k and not r['link'] and r['s']!=3
 def main(inp,out):
@@ -90,6 +100,8 @@ def main(inp,out):
                 continue
             if (a|aweak)&(b|bweak): rev.append(dict(k=k,link=link,why='zayıf destek'));st['zayıf (inceleme)']+=1;continue
             u=unanimous(l,f)
+            if u and l=='en' and regular_en(r0,f) and any(x in ('lemminflect:VERB',) for x in info(l,r0)[1]):
+                rev.append(dict(k=k,link=link,why='iki kök de olabilir',oneri=u));st['iki kök de olabilir (inceleme)']+=1;continue
             if u and valid_root(W,k,l+':'+u) and not kids[k]:
                 ops.append(dict(k=k,**{'from':link},to=l+':'+u,why='yanlış kök'));st['yanlış kök → doğru köke']+=1;continue
             selfn=len([x for x in selfs if not x.startswith('lemminflect:')])+(1 if any(x.startswith('lemminflect:') for x in selfs) else 0)
