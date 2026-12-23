@@ -37,4 +37,6 @@ assert.match(await p.innerText('#lxTxtInfo'),/15 kök bağı düzeltildi \(.*atl
 assert.equal(await p.evaluate(()=>lxTxt.take()),0);await p.evaluate(()=>{D.words['en:kopuk'].lem='en:kok';delete D.words['en:kopuk'].nolink;DV++});
 put('k2','kok-geri-al.json',{format:'lexora-root-fix-v1',undo:true});await p.evaluate(()=>lxTxt.take());const U=await links();
 for(const l of L){assert.equal(U[l+':noted'],'of>'+l+':not');assert.equal(U[l+':mister'],'lem>'+l+':mist');assert.equal(U[l+':ofsev'],'of>'+l+':kok');assert.equal(U[l+':eksik'],'')}assert.equal(U['en:kopuk'],'lem>en:kok','sonradan elle değişen bağa dokunulmaz');assert.equal(U['de:kopuk'],'of>de:yokboyle');
-assert.equal(await snap().then(x=>JSON.parse(x)['en:mister'].img),'a.jpg');assert.deepEqual(er,[]);console.log('PASS root-fix-v834');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
+assert.equal(await snap().then(x=>JSON.parse(x)['en:mister'].img),'a.jpg');
+// v835: eşitleme sonrası döngü kutudaki dosyayı kendisi alır
+put('k3','kok-3.json',{format:'lexora-root-fix-v1',ops:[{k:'ru:eksik',from:'',to:'ru:kok'}]});await p.evaluate(()=>lxAutoCycle());assert.equal((await links())['ru:eksik'],'lem>ru:kok');assert.deepEqual(er,[]);console.log('PASS root-fix-v834');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
