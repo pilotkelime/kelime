@@ -35,7 +35,7 @@ await p.click('.dtf');await p.click('[data-k="kind"][data-v="word"]');await p.cl
 assert.equal(await p.evaluate(()=>dfDr.kind),'all');await p.click('[data-k="kind"][data-v="word"]');await p.click('.dfx-b.pri');await p.waitForTimeout(300);
 assert.deepEqual(await names(),['beta','omega']);assert.equal(await p.textContent('.dtn'),'2');
 // aktif filtre çipi: dokununca kalkar
-await p.click('.dact .dch:has-text("Tek kelime")');await p.waitForTimeout(300);
+await p.click('.dact .dch:has-text("Kelime")');await p.waitForTimeout(300);
 assert.deepEqual(await names(),['beta','omega']);
 // Resimli + askıdaki + tümünü temizle
 await p.click('.dtf');await p.click('[data-k="lv"][data-v="all"]');await p.click('[data-k="img"][data-v="img"]');await p.click('.dfx-b.pri');await p.waitForTimeout(300);

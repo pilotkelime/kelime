@@ -5053,3 +5053,6 @@ body.dsel-mode #dlist .drow::before{width:30px!important;height:30px!important}
 .dp-chips{gap:6px}.dp-chips span{padding:0 9px;font-size:13px;gap:5px}
 .depo.cmp .kf-hero{padding:14px}.depo.cmp :is(.kf-hero h2,.kf-hero p,.kf-stat,.kf-orb){display:none}
 .depo.cmp .kf-sec:first-child{margin-top:12px}
+/* v822 */
+.dfx-g-img [data-v="new"]{grid-column:1/-1!important;order:9}
+.lx-data-gem .lx-pair .lx-btn{gap:8px;padding-inline:8px}.lx-data-gem .lx-pair .lx-btn span{white-space:nowrap}
