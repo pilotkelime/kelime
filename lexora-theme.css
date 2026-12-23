@@ -4975,3 +4975,7 @@ body.dsel-mode #dlist .drow::before{width:30px!important;height:30px!important}
 #v .lx-data2 .lx-data-zipcard #lz-drive svg{width:24px;height:24px;margin:0 0 3px}
 #v .lx-data2 .lx-data-zipcard #lz-drive[hidden]{display:none}
 #v .lx-data2 .lx-data-zipcard #lz-link{text-decoration:none;color:var(--fg)}
+/* v810: Gemini resimleri kartı */
+#v .lx-data2 .lx-data-gem{padding-bottom:15px}
+#v .lx-data2 .lx-data-gem .lx-bak-sub{display:block;font-size:.81rem;line-height:1.35;color:var(--muted);margin:1px 0 0;overflow-wrap:anywhere}
+#v .lx-data2 .lx-data-gem .lx-btn{width:100%;min-height:46px;margin:0}

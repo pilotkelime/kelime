@@ -394,6 +394,7 @@ function backupScreen(){return`<div class="lx-bak lx-data lx-data2">
   <div class="phead"><button type="button" onclick="lxDataBack()" aria-label="Geri">${lxIcon('back')}</button><b>Veri Merkezi</b></div>
   ${typeof syncBox==='function'?syncBox():''}
   ${lxBackupBox()}
+  ${typeof lxGemDriveBox==='function'?lxGemDriveBox():''}
   <div class="lx-data-grid">
     ${lxDataTile('lx-data-in','download','İçe aktar')}
     ${lxDataTile('lx-data-out','external','Dışa aktar')}
