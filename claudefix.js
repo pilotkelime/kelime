@@ -68,8 +68,8 @@ let lxExportBusy=false;
 function lxFixGuide(gaps){return ['GÖREV: Bu dosya Lexora kelime uygulamasının kart dosyasıdır. '+(gaps?'"words" içindeki her ana kartın "issues" listesinde yazan eksikleri tamamla.':'Kartların metnini aşağıdaki şablona göre denetle ve düzelt.')+' Kullanıcıya soru sorma; doğrudan düzeltme dosyasını hazırla.',
 'ÇIKTI: Yalnız bir JSON dosyası ver (adı lexora-duzeltme.json). Biçim: {"format":"lexora-claude-fix-v1","cards":[{"key":"de:arbeiten","rev":"<dosyadaki rev aynen>","trev":"<dosyadaki trev aynen>","card":{"lemma":"arbeiten","forms":"arbeiten – arbeitet – arbeitete – hat gearbeitet","pos":"Verb","cefr":"A1","yds":false,"freq":3,"category":"Günlük","hint":"…<b>…</b>…","senses":[{"tr":"çalışmak","en":"to work","sentence":"… <b>arbeitet</b> 💼.","sentence_tr":"… <b>çalışır</b>.","image_prompt":"…","from":1}]}}]}',
 'KARTLAR: Yalnız ana kayıtlar (key içinde # olmayan, "of" ve "sn" alanı olmayan). key, rev ve trev değerlerini aynen kopyala. lemma = dosyadaki kelime (w) aynen.',
-'ANLAMLAR: En fazla 4 anlam, en sık kullanılan 1. sırada; nadir, argo, arkaik yok. "from" eski anlamın numarasıdır (1\'den başlar); yeni anlam için 0. Her eski anlam ya bir "from" ile eşlenir ya da numarası card.drop listesine yazılır (ör. "drop":[3]); hiçbiri atlanmaz, hiçbiri iki kez yazılmaz.',
-'ALANLAR: tr = Türkçe karşılık (eş anlamlılar virgülle). en = İngilizce karşılık. sentence_tr = doğal Türkçe çeviri, karşılık <b></b> içinde. Hedef kelime cümlede aynen <b></b> içinde, hemen ardından tek emoji, noktalamadan önce. freq 1–3, cefr A1–C2. hint = Türkçe ses benzerliği ya da ek/kök ipucu, anahtar kısım <b></b>. forms: fiilde çekimler, Almanca isimde "der Tag, -e". Boş bırakma, "X" yazma. image_prompt = o cümlenin tek, çizilebilir sahnesi (İngilizce).',
+'ANLAMLAR: En fazla 4 anlam, en sık kullanılan 1. sırada; nadir, argo, arkaik yok. "from" eski anlamın numarasıdır (1\'den başlar); yeni anlam için 0. Her eski anlam ya bir "from" ile eşlenir ya da numarası card.drop listesine yazılır (ör. "drop":[3]); hiçbiri atlanmaz, hiçbiri iki kez yazılmaz. Kelimenin dosyada hiç anlamı (tr) yoksa bütün anlamlarda "from":0 yaz. "ex" kelimenin derste geçtiği cümledir: o cümledeki anlam mutlaka kartta olsun.',
+'ALANLAR: tr = Türkçe karşılık (eş anlamlılar virgülle). en = İngilizce karşılık. sentence_tr = doğal Türkçe çeviri, karşılık <b></b> içinde. Hedef kelime cümlede aynen <b></b> içinde, hemen ardından tek emoji, noktalamadan önce. freq 1–3, cefr A1–C2. hint = Türkçe ses benzerliği ya da ek/kök ipucu, anahtar kısım <b></b>. forms: fiilde çekimler, Almanca isimde "der Tag, -e". pos yalnız şu değerlerden biri: Noun, Verb, Adjective, Adverb, Phrase, Phrasal verb, Idiom, Preposition, Pronoun, Conjunction, Interjection (Almancada da böyle; Substantiv yazma). Boş bırakma, "X" yazma. image_prompt = o cümlenin tek, çizilebilir sahnesi (İngilizce).',
 typeof LX_SENT_RULE!=='undefined'?LX_SENT_RULE:'','Eksiği olmayan alanları ve doğru cümleleri değiştirme. Bütün kartları tek dosyada ver; kullanıcı dosyayı Lexora → Kart onarımı ekranından yükleyecek.'].filter(Boolean)}
 async function lxClaudeExport(only,cnt,btn){
  if(lxExportBusy)return;lxExportBusy=true;if(btn)btn.disabled=true;
@@ -108,6 +108,7 @@ async function lxClaudeReadFile(f){
  let text;
  if(buf[0]===0x1f&&buf[1]===0x8b)text=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
  else text=new TextDecoder().decode(buf);
+ text=text.replace(/^\uFEFF/,'');if(!/^\s*\{/.test(text)||!/\}\s*$/.test(text)){const i=text.indexOf('{'),e=text.lastIndexOf('}');if(i>=0&&e>i)text=text.slice(i,e+1)}/* v813: yapay zekâ ``` ya da açıklama eklediyse yalnız JSON kısmı okunur */
  const j=JSON.parse(text);
  if(j.format!=='lexora-claude-fix-v1'||!Array.isArray(j.cards))throw Error('Bu bir Claude düzeltme dosyası değil.');
  return j.cards
@@ -212,6 +213,40 @@ delete w.posq;delete w.sckCtx;delete w.misq;delete w.prep;
 }
 const LX_UNDO='claudeFixUndo';
 async function lxClaudeUndoGet(){const db=await dataDb();return new Promise((ok,no)=>{const t=db.transaction('kv','readonly'),r=t.objectStore('kv').get(LX_UNDO);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>no(r.error)})}
+// v813: düzeltmeleri uygulayan tek yer (elle yükleme ve Drive'dan otomatik alma). Çağıran lxRepairGuard içinde olmalı.
+async function lxClaudeCommit(ok,say=()=>{},join=false){
+     if(noSave||saving||window.lexoraRestoreStale?.())throw Error('Kayıt meşgul. Tekrar dene.');
+     await lxBlankEnsure();
+     clearTimeout(saveT);saving=true;// döngü boyunca otomatik kayıt kapalı: ya hepsi geri alma kaydıyla birlikte yazılır ya hiçbiri
+     const before={},sum={cards:0,added:0,moved:0,redraw:0,fail:[]};
+     const keep=k=>{if(!(k in before))before[k]=D.words[k]?JSON.parse(JSON.stringify(D.words[k])):null};
+     let n=0;
+     for(const x of ok){
+      const k=x.key;keep(k);for(let i=1;i<=6;i++)keep(k+'#'+i);
+      try{if(lxClaudeCheck(x))throw Error(lxClaudeCheck(x));const r=lxClaudeApply(k,x.card);sum.cards++;sum.added+=r.added;sum.moved+=r.moved?1:0;sum.redraw+=r.redraw}
+      catch(err){for(const kk of [k,...[1,2,3,4,5,6].map(i=>k+'#'+i)]){if(before[kk])D.words[kk]=before[kk];else delete D.words[kk]}sum.fail.push(x.key.split(':')[1]+': '+err.message)}
+      if(++n%200===0){say('Uygulanıyor '+n+' / '+ok.length);await new Promise(r=>setTimeout(r,0))}
+     }
+     // Otomatik almada (join) son 7 günün geri alma kayıtları birleşir: ilk hâl korunur
+     if(join){const u=await lxClaudeUndoGet().catch(()=>null);if(u&&u.auto&&Date.now()-u.at<7*864e5)for(const [k,w] of Object.entries(u.words||{}))before[k]=w}
+     try{await restoreKv(s=>{s.put({...D},'D');s.put({at:Date.now(),words:before,...(join?{auto:1}:{})},LX_UNDO)})}catch(err){saving=false;throw err}
+     saving=false;DV++;save();
+     return sum
+}
+// v813: metni eksik ana kartlar → eksik listesi (dışa aktarımla aynı kural), önem sırasıyla
+async function lxTextGaps(){const GI=new Map();for(const lg of ['en','de','ru']){await new Promise(r=>setTimeout(r,20));let rows=[];try{rows=lxFixRows(lg)}catch(e){}
+  for(const r of rows){const w=D.words[r.key],pk=r.key.includes('#')?r.key.split('#')[0]:((w&&w.of)||r.key),p=D.words[pk];if(!p||p.of||p.sn||![1,2].includes(+p.s))continue;const L=GI.get(pk)||[];r.issues.forEach(([g,t])=>L.push((r.sense?r.sense+'. anlam · ':'')+g+': '+t));GI.set(pk,L)}}
+ return new Map([...GI].map(([k,v])=>[k,v,lxImp([k,D.words[k]])]).sort((a,b)=>a[2]-b[2]).map(([k,v])=>[k,v]))}
+function lxTextPack(keys,GI,note){const models={},words={};for(const pk of keys){for(const k of [pk,...[1,2,3,4,5,6,7,8].map(i=>pk+'#'+i)]){const w=D.words[k];if(!w)continue;words[k]=lxClaudeRow(k,w);const m=w.note&&D.models&&D.models[w.note.mid];if(m)models[w.note.mid]={name:m.name,flds:m.flds}}words[pk].issues=(GI.get(pk)||[]).slice(0,12)}
+ const g=lxFixGuide(true);g[g.length-1]=note;return JSON.stringify({talimat:g,format:'lexora-claude-v1',appv:typeof APPV!=='undefined'?APPV:0,at:Date.now(),models,words})}
+// Drive'dan gelen düzeltmeyi sorusuz uygular. Güvenli sınır: anlam silen ya da resimli bir cümleyi değiştiren kart UYGULANMAZ, incelemeye ayrılır (held).
+const LX_POS_MAP={substantiv:'Noun',nomen:'Noun',isim:'Noun',fiil:'Verb',adjektiv:'Adjective','sıfat':'Adjective',adverbium:'Adverb',zarf:'Adverb',öbek:'Phrase','präposition':'Preposition',konjunktion:'Conjunction',interjektion:'Interjection'};
+async function lxClaudeAuto(cards,say){const ok=[],held=[],bad=[],seen=new Set();
+ for(const x of cards){if(x&&x.card&&typeof x.card.pos==='string'){const q=LX_POS_MAP[x.card.pos.trim().toLowerCase()];if(q)x.card.pos=q}
+  if(!x||typeof x.key!=='string'||!Object.hasOwn(D.words,x.key)){bad.push((x&&x.key||'—')+': Kelime yok');continue}if(seen.has(x.key))continue;seen.add(x.key);
+  const w=D.words[x.key],why=lxClaudeCheck(x);if(why){bad.push(w.w+': '+why);continue}
+  const imgs=lxPhotoOld(w),old=lxSlotInfo(w),touch=(x.card.drop||[]).length||x.card.senses.some(s=>{const i=s.from-1;return imgs[i]&&imgs[i]!==LX_BLANK&&old[i]?.ex&&lxPhotoNorm(s.sentence)!==lxPhotoNorm(old[i].ex)});(touch?held:ok).push(x)}
+ let sum={cards:0,fail:[]};if(ok.length)sum=await window.lxRepairGuard(()=>lxClaudeCommit(ok,say,true));return{cards:sum.cards,held:held.length,heldKeys:held.map(x=>x.key),bad:bad.concat(sum.fail)}}
 async function lxClaudeImport(files){
  const ui=lxPhotoDialog('Claude düzeltmesi'),{d,button,show,out,clear,lock}=ui;
  const close=button('Kapat',()=>d.close());
@@ -237,20 +272,7 @@ async function lxClaudeImport(files){
    lock(true);clear();out.textContent='Uygulanıyor…';
    try{
     await window.lxRepairGuard(async()=>{
-     if(noSave||saving||window.lexoraRestoreStale?.())throw Error('Kayıt meşgul. Tekrar dene.');
-     await lxBlankEnsure();
-     clearTimeout(saveT);saving=true;// döngü boyunca otomatik kayıt kapalı: ya hepsi geri alma kaydıyla birlikte yazılır ya hiçbiri
-     const before={},sum={cards:0,added:0,moved:0,redraw:0,fail:[]};
-     const keep=k=>{if(!(k in before))before[k]=D.words[k]?JSON.parse(JSON.stringify(D.words[k])):null};
-     let n=0;
-     for(const x of ok){
-      const k=x.key;keep(k);for(let i=1;i<=6;i++)keep(k+'#'+i);
-      try{if(lxClaudeCheck(x))throw Error(lxClaudeCheck(x));const r=lxClaudeApply(k,x.card);sum.cards++;sum.added+=r.added;sum.moved+=r.moved?1:0;sum.redraw+=r.redraw}
-      catch(err){for(const kk of [k,...[1,2,3,4,5,6].map(i=>k+'#'+i)]){if(before[kk])D.words[kk]=before[kk];else delete D.words[kk]}sum.fail.push(x.key.split(':')[1]+': '+err.message)}
-      if(++n%200===0){out.textContent='Uygulanıyor '+n+' / '+ok.length;await new Promise(r=>setTimeout(r,0))}
-     }
-     try{await restoreKv(s=>{s.put({...D},'D');s.put({at:Date.now(),words:before},LX_UNDO)})}catch(err){saving=false;throw err}
-     saving=false;DV++;save();
+     const sum=await lxClaudeCommit(ok,t=>{out.textContent=t});
      out.textContent='✅ '+sum.cards+' kart düzeltildi · '+sum.added+' yeni anlam · '+sum.moved+' kartta anlam sırası düzeldi · '+sum.redraw+' resim yeniden çizime alındı'+(sum.fail.length?' · '+sum.fail.length+' atlandı ('+sum.fail.slice(0,3).join('; ')+')':'')+'. Resimler için: Kart Onarımı → Gemini için .apkg indir.';
      const st=document.getElementById('lxClaudeStatus');if(st)st.textContent=out.textContent;try{lxGapRefresh()}catch(e){}
     });

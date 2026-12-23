@@ -77,6 +77,10 @@ async function ftok(inter){try{const t=JSON.parse(localStorage.getItem(FT)||'nul
 async function fapi(t,url,opt={}){const r=await fetch(url,{...opt,headers:{Authorization:'Bearer '+t,...(opt.headers||{})}});if(r.status===401){localStorage.removeItem(FT);throw new Error('GIRIS')}if(!r.ok)throw new Error('Drive yanıtı '+r.status);return r.json()}
 const DV3='https://www.googleapis.com/drive/v3/files',UP3='https://www.googleapis.com/upload/drive/v3/files';
 const mine=async(t,tag)=>((await fapi(t,DV3+'?q='+q("trashed=false and appProperties has { key='lexoraGemOut' and value='"+tag+"' }")+'&fields=files(id,name)&pageSize=10')).files||[])[0];
+// v813: bütün otomasyon klasörleri tek üst klasörde: "Lexora Otomasyon"
+const MF='application/vnd.google-apps.folder';let rootP=null;
+const mkdir=async(t,tag,name,up)=>{const f=await mine(t,tag);if(f)return f.id;return(await fapi(t,DV3+'?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,mimeType:MF,...(up?{parents:[up]}:{}),appProperties:{lexoraGemOut:tag}})})).id};
+const home=t=>rootP=rootP||mkdir(t,'home','Lexora Otomasyon').catch(e=>{rootP=null;throw e});
 async function outPut(t,dir,tag,name,blob,type){const f=await mine(t,tag),meta=f?{}:{name,parents:[dir],appProperties:{lexoraGemOut:tag}},bd='lx'+Math.random().toString(36).slice(2);
  return fapi(t,UP3+(f?'/'+f.id:'')+'?uploadType=multipart&fields=id',{method:f?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:new Blob(['--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+bd+'\r\nContent-Type: '+type+'\r\n\r\n',blob,'\r\n--'+bd+'--'])})}
 let outBusy=false;const calm=()=>['lib','dict','bak','repair','settings','stats','course'].includes(tab)&&!document.body.classList.contains('reviewing')&&!window._lxSlotList;
@@ -91,7 +95,7 @@ async function sendOut(inter,force){if(outBusy||typeof D==='undefined'||!window.
    if(!inter&&o.h===h){O[l]={...o,at:Date.now()};continue}
    if(!list.length&&!o.h)continue;
    say(LN[l]+' hazırlanıyor… ('+list.length+' kart)');t=t||await ftok(inter);
-   if(!dir){const f=await mine(t,'dir');dir=f?f.id:(await fapi(t,DV3+'?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Resim Bekleyenler',mimeType:'application/vnd.google-apps.folder',appProperties:{lexoraGemOut:'dir'}})})).id}
+   dir=dir||await mkdir(t,'dir','Resim Bekleyenler',await home(t));
    let blob;if(window._lxSlotList)throw new Error('Başka bir dışa aktarım sürüyor.');
    try{window._lxSlotList=list.map(x=>lxSlotBuild(l,x));blob=(await buildApkg('@slots:'+l,false,false,()=>{})).blob}finally{window._lxSlotList=null}
    await outPut(t,dir,l,'Resim bekleyenler - '+LN[l]+'.apkg',blob,'application/octet-stream');
@@ -102,10 +106,59 @@ async function sendOut(inter,force){if(outBusy||typeof D==='undefined'||!window.
  finally{localStorage.setItem(OUTK,JSON.stringify(O));outBusy=false;say()}}
 function outInfo(){const O=outSt(),f=n=>Number(n||0).toLocaleString('tr'),a=Object.keys(LN).filter(l=>O[l]&&O[l].sent);return (a.length?'Gemini’yi bekleyen: '+a.map(l=>LN[l]+' '+f(O[l].n)+(O[l].all>O[l].n?' (toplam '+f(O[l].all)+')':'')).join(' · ')+'. Drive’a konan: '+new Date(Math.max(...a.map(l=>O[l].sent))).toLocaleString('tr',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'.':'Resim bekleyen kartlar henüz Drive’a konmadı.')+(O.err?' '+O.err:'')}
 window.lxGemOut={send:sendOut,info:outInfo,guide:GUIDE,now:b=>{if(b)b.disabled=true;return sendOut(true).finally(()=>{if(b)b.disabled=false})},copy:()=>navigator.clipboard.writeText(GUIDE).then(()=>toast('Gemini talimatı kopyalandı'),()=>toast('Kopyalanamadı. Talimat Drive’daki “Resim Bekleyenler” klasöründe de var.'))};
+// v813: METİN BEKLEYENLER. Metni eksik kartlar 10'arlı paketlerle Drive'daki "Metni Düzeltilecek" klasörüne konur; yapay zekâ doldurup "Metni Tamamlananlar" klasörüne koyar, Lexora oradan alıp kartı tamamlar.
+// 10 kart birikince paket olur; 10'dan az kalanlar 2 saat bekledikten sonra gider. Aynı kart, metni değişmedikçe 7 gün boyunca yeniden gönderilmez. En çok 20 paket (200 kart) bekler.
+const TN=10,TMAX=20,TWAIT=2*3600e3,TAGAIN=7*864e5,TNOTE='Eksiği olmayan alanları ve doğru cümleleri değiştirme, anlam silme. Bu paketteki bütün kartları tek dosyada ver. Sonucu düz .json dosyası olarak Drive’daki "Metni Tamamlananlar" klasörüne, bu paketin adıyla kaydet. Lexora oradan kendisi alır.';
+const TGUIDE=`LEXORA METİN TAMAMLAMA TALİMATI
+
+1. Drive'da "Metni Düzeltilecek" klasörünü aç. Her .json dosyası en çok 10 kartlık bir pakettir.
+2. "Metni Tamamlananlar" klasöründe aynı adla dosyası olan paketi atla, onu daha önce yaptın.
+3. Her paketin içinde "talimat" bölümü var. Kartları tam ona göre tamamla. Yalnız "issues" listesinde yazan eksikleri doldur.
+4. Sonucu düz .json dosyası olarak "Metni Tamamlananlar" klasörüne, paketle aynı adla kaydet. Google Dokümanı yapma, açıklama ekleme.
+5. Dosyaları silme, taşıma. Yeni paket yoksa bir şey yapma, sonraki çalışmada yeniden bak.
+`;
+const tx=()=>D.txtOut||(D.txtOut={sent:{},seen:{},hold:[],log:''});
+let txBusy=false;
+const txSay=m=>{const e=document.getElementById('lxTxtInfo');if(e)e.textContent=m||txInfo();const h=document.getElementById('lxTxtHold');if(h){const n=(D.txtOut&&D.txtOut.hold||[]).length;h.hidden=!n;h.querySelector('span').textContent='İncele ('+n+')'}};
+async function dirs(t){const up=await home(t);return{out:await mkdir(t,'txdir','Metni Düzeltilecek',up),inn:await mkdir(t,'txin','Metni Tamamlananlar',up)}}
+let txDV=-1;
+async function sendText(inter){if(txBusy||typeof D==='undefined'||!window.booted||typeof lxTextGaps!=='function')return null;if(!inter&&(!calm()||txDV===DV))return null;txBusy=true;const T=tx();let packs=0;
+ try{const dv=DV,GI=await lxTextGaps(),now=Date.now();
+  for(const k of Object.keys(T.sent))if(!GI.has(k))delete T.sent[k];
+  const trev=k=>lxTextRev(D.words[k]),wait=[];T.first=T.first||{};for(const k of Object.keys(T.first))if(!GI.has(k))delete T.first[k];
+  T.tries=T.tries||{};for(const k of Object.keys(T.tries))if(!GI.has(k))delete T.tries[k];
+  for(const k of GI.keys()){const s=T.sent[k],tr=T.tries[k];if(tr&&tr[1]===trev(k)&&tr[0]>=3)continue;/* üç kez cevaplandı ama kart hâlâ eksik ya da incelemede: metni değişmedikçe yeniden gönderilmez */if(s&&s[1]===trev(k)&&now-s[0]<TAGAIN)continue;T.first[k]=T.first[k]||now;wait.push(k)}
+  T.gaps=GI.size;const open=new Set(Object.values(T.sent).map(s=>s[2])).size;let room=Math.max(0,TMAX-open),t=null,dir=null;
+  // cevabı alınmış paketlerin dosyası (Lexora'nın kendi dosyası) Drive çöpüne gider; klasör şişmez
+  if((T.done||[]).length){t=await ftok(inter);for(const tag of T.done.splice(0)){try{const f=await mine(t,tag);if(f)await fapi(t,DV3+'/'+f.id+'?fields=id',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})})}catch(e){if(/GIRIS/.test(e.message)){T.done.push(tag);throw e}}}saveUi()}
+  while(wait.length&&room>0){if(wait.length<TN&&!inter&&!wait.some(k=>now-T.first[k]>=TWAIT))break;const ks=wait.splice(0,TN);txSay('Metin paketi hazırlanıyor… ('+ks.length+' kart)');
+   t=t||await ftok(inter);dir=dir||await dirs(t);if(T.guide!==TGUIDE.length){await outPut(t,dir.out,'txguide','Metin talimatı.txt',new Blob([TGUIDE]),'text/plain');T.guide=TGUIDE.length}T.inn=dir.inn;
+   const d=new Date(),z=n=>String(n).padStart(2,'0'),id=String(now)+'-'+packs,name='metin-'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())+'-'+(++packs)+'-'+ks.length+'kart.json';
+   await outPut(t,dir.out,'tx'+id.replace('-','_'),name,new Blob([lxTextPack(ks,GI,TNOTE)]),'application/json');(T.pk=T.pk||{})[name]=id;for(const k of ks){T.sent[k]=[now,trev(k),id];delete T.first[k]}T.at=now;room--;saveUi()}
+  T.err='';if(DV===dv)txDV=DV;saveUi();if(inter)toast(packs?'☁️ '+packs+' metin paketi Drive’a kondu.':GI.size?'Eksik kartlar zaten gönderilmiş, yapay zekâ bekleniyor.':'Metni eksik kart yok.');return packs}
+ catch(e){T.err=/GIRIS/.test(e.message)?'Google izni gerekli: “Şimdi bak”a bir kez bas.':'Gönderilemedi: '+e.message;if(inter)try{toast(T.err)}catch(_){}return null}
+ finally{txBusy=false;txSay()}}
+async function txFile(f,t){const doc=f.mimeType==='application/vnd.google-apps.document';return new File([await api('files/'+f.id+(doc?'/export?mimeType=text%2Fplain':'?alt=media'),t,true)],f.name)}
+async function takeText(t,inter){const T=D.txtOut;if(!T||!T.inn||txBusy||!inter&&!calm())return 0;txBusy=true;let cards=0,held=0;const bad=[];
+ try{const L=(await api('files?q='+q("'"+T.inn+"' in parents and trashed=false")+'&fields=files(id,name,size,modifiedTime,md5Checksum,mimeType)&pageSize=200&orderBy='+q('modifiedTime desc'),t)).files||[];
+  for(const f of L.reverse()){if(T.seen[f.id]===sig(f)||f.mimeType==='application/vnd.google-apps.folder')continue;txSay(f.name+' alınıyor…');
+   try{const list=await lxClaudeReadFile(await txFile(f,t)),r=await lxClaudeAuto(list,txSay);cards+=r.cards;held+=r.held;bad.push(...r.bad);if(r.held&&!T.hold.includes(f.id))T.hold.push(f.id);T.seen[f.id]=sig(f);
+    // paketin cevabı geldi: cevapta olmayan ya da reddedilen kart yeniden sıraya girer (en çok 3 kez); incelemeye ayrılan girmez
+    T.tries=T.tries||{};const base=f.name.replace(/\.json.*$/i,''),nm=Object.keys(T.pk||{}).find(n=>n.replace(/\.json$/,'')===base),pid=nm&&T.pk[nm];if(pid){for(const k of Object.keys(T.sent))if(T.sent[k][2]===pid){const w=D.words[k];if(w){const v=lxTextRev(w),o=T.tries[k];T.tries[k]=[r.heldKeys.includes(k)?3:(o&&o[1]===v?o[0]:0)+1,v]}delete T.sent[k]}(T.done=T.done||[]).push('tx'+pid.replace('-','_'));delete T.pk[nm]}}
+   catch(e){if(/GIRIS/.test(e.message))throw e;if(/eşitleme|yedekleme|geri yükleme|meşgul/i.test(e.message))break;/* eşitleme sürüyor: sonraki bakışta */bad.push(f.name+': '+e.message);T.seen[f.id]=sig(f)}}
+  if(cards||held||bad.length){const d=ymd();T.day=T.day&&T.day[0]===d?[d,T.day[1]+cards]:[d,cards];T.log=(cards?cards+' kart tamamlandı. ':'')+(held?held+' kart onayını bekliyor. ':'')+(bad.length?bad.length+' kart alınamadı ('+bad.slice(0,3).join('; ')+').':'');txDV=-1;save();if(cards&&!document.querySelector('dialog[open],#sh2,#sh:not(:empty)')&&calm())try{draw()}catch(e){}if(cards||held)toast('✍️ '+T.log,7000)}
+  return cards}
+ finally{txBusy=false;txSay()}}
+async function txHold(){const T=tx(),id=T.hold[0];if(!id)return;try{const t=await tok(true),f=await api('files/'+id+'?fields=id,name,mimeType',t),file=await txFile(f,t);T.hold.shift();saveUi();txSay();lxClaudeImport([file])}catch(e){if(/404/.test(e.message)){T.hold.shift();saveUi();txSay()}toast('Açılamadı: '+(e.message==='GIRIS'?'Google izni gerekli.':e.message))}}
+function txInfo(){const T=(typeof D!=='undefined'&&D.txtOut)||{},f=n=>Number(n||0).toLocaleString('tr'),n=Object.keys(T.sent||{}).length,p=new Set(Object.values(T.sent||{}).map(s=>s[2])).size;if(T.gaps===undefined&&!n)return (T.err||'Henüz bakılmadı.');
+ return (T.gaps?'Metni eksik: '+f(T.gaps)+' kart. ':'Metni eksik kart yok. ')+(n?'Yapay zekâyı bekleyen: '+f(n)+' kart, '+f(p)+' paket. ':'')+(T.day&&T.day[0]===ymd()&&T.day[1]?'Bugün '+f(T.day[1])+' kart tamamlandı. ':'')+(T.log||'')+(T.err?' '+T.err:'')}
+window.lxTxt={send:sendText,take:async()=>takeText(await tok(false)),info:txInfo,guide:TGUIDE,hold:txHold,now:async b=>{if(b)b.disabled=true;try{await sendText(true);try{await takeText(await tok(true),true)}catch(e){}}finally{if(b)b.disabled=false}},copy:()=>navigator.clipboard.writeText(TGUIDE).then(()=>toast('Metin talimatı kopyalandı'),()=>toast('Kopyalanamadı. Talimat Drive’daki “Metni Düzeltilecek” klasöründe de var.')),
+ box:()=>!localStorage.getItem(CID)?'':`<section class="box lx-bak-card lx-drive lx-data-drive lx-data-gem lx-data-txt" aria-label="Kelime metinleri"><div class="lx-data-drive-title"><span class="lx-crow-ico">${lxIcon('dictionary')}</span><div><b>Kelime metinleri</b><span class="lx-bak-sub" id="lxTxtInfo" role="status">${esc(txInfo())}</span><span class="lx-bak-sub">Metni eksik kartlar 10’arlı paketlerle Drive’a konur, yapay zekâdan gelenler kendiliğinden alınır.</span></div></div><div class="lx-pair"><button type="button" class="lx-btn lx-btn-secondary" onclick="lxTxt.now(this)"><span>Şimdi bak</span></button><button type="button" class="lx-btn lx-btn-secondary" onclick="lxTxt.copy()"><span>Metin talimatı</span></button></div><button type="button" class="lx-btn lx-btn-secondary" id="lxTxtHold" onclick="lxTxt.hold()"${(D.txtOut&&D.txtOut.hold||[]).length?'':' hidden'}><span>İncele (${(D.txtOut&&D.txtOut.hold||[]).length})</span></button></section>`};
 async function run(inter){if(busy)return null;if(typeof D==='undefined'||!window.booted||!window.lxSlotAuto)return null;busy=true;const S=st();let T={packs:0,imgs:0,cards:0,same:0,rv:0,outside:0,bad:[],why:[]};
  try{const t=await tok(inter);paint('Drive klasörlerine bakılıyor…');const L=await listPacks(t),todo=L.packs.filter(x=>!S.seen[x.id]||S.seen[x.id].g!==sig(x));
   try{await refCheck(t,L.packs)}catch(e){}
   if(L.langs.length)S.langs=L.langs;
+  try{await takeText(t,false)}catch(e){if(/GIRIS/.test(e.message))throw e}
   if(!L.folders)throw new Error('Drive’da adı “Yüklenecek” ile başlayan klasör bulunamadı.');
   let i=0;for(const x of todo){i++;paint('Paket '+i+' / '+todo.length+': '+x.name+' indiriliyor…');
    if(+x.size>MAXMB*1048576){T.bad.push(x.name+' ('+Math.round(x.size/1048576)+' MB, çok büyük)');continue}
@@ -129,6 +182,6 @@ window.lxGemDriveNow=btn=>{if(btn)btn.disabled=true;return run(true).finally(()=
 window.lxGemDriveInfo=info;window.lxGemDriveAuto=()=>auto();
 // v810: Veri Merkezi'nde durum: en son ne zaman bakıldı, bugün kaç paket ve resim alındı
 window.lxGemDriveBox=()=>!localStorage.getItem(CID)?'':`<section class="box lx-bak-card lx-drive lx-data-drive lx-data-gem" aria-label="Gemini resimleri"><div class="lx-data-drive-title"><span class="lx-crow-ico">${lxIcon('image')}</span><div><b>Gemini resimleri</b><span class="lx-bak-sub" id="lxGemDriveInfo" role="status">${esc(info())}</span><span class="lx-bak-sub">Drive’daki “Yüklenecek” klasörlerine saatte bir kendiliğinden bakılır.</span></div></div><button type="button" class="lx-btn lx-btn-secondary" onclick="lxGemDriveNow(this)">${lxIcon('download')}<span>Yeni resimleri al</span></button><span class="lx-bak-sub lx-gem-out" id="lxGemOutInfo" role="status">${esc(outInfo())}</span><div class="lx-pair"><button type="button" class="lx-btn lx-btn-secondary" onclick="lxGemOut.now(this)"><span>Bekleyenleri gönder</span></button><button type="button" class="lx-btn lx-btn-secondary" onclick="lxGemOut.copy()"><span>Gemini talimatı</span></button></div></section>`;window.lxGemDriveDetail=detail;window.lxDriveRoTok=tok;window.lxGemDriveDebug={listPacks,sig,run,st};
-function auto(){try{if(typeof D==='undefined'||!window.booted||document.visibilityState!=='visible'||!navigator.onLine)return;if(!allowed()||!localStorage.getItem(CID))return;if(!busy)setTimeout(()=>{if(!busy)sendOut(false)},20000);if(Date.now()-(st().last||0)<EVERY)return;run(false)}catch(e){}}
+function auto(){try{if(typeof D==='undefined'||!window.booted||document.visibilityState!=='visible'||!navigator.onLine)return;if(!allowed()||!localStorage.getItem(CID))return;if(!busy)setTimeout(()=>{if(!busy)sendOut(false).then(()=>sendText(false)).then(async()=>{if(Object.keys((D.txtOut||{}).sent||{}).length)await takeText(await tok(false),false)}).then(()=>sendText(false)).catch(()=>{})},20000);if(Date.now()-(st().last||0)<EVERY)return;run(false)}catch(e){}}
 document.addEventListener('visibilitychange',()=>setTimeout(auto,4000));setTimeout(auto,15000);setInterval(auto,30*60000);
 })();

@@ -395,6 +395,7 @@ function backupScreen(){return`<div class="lx-bak lx-data lx-data2">
   ${typeof syncBox==='function'?syncBox():''}
   ${lxBackupBox()}
   ${typeof lxGemDriveBox==='function'?lxGemDriveBox():''}
+  ${typeof lxTxt!=='undefined'?lxTxt.box():''}
   <div class="lx-data-grid">
     ${lxDataTile('lx-data-in','download','İçe aktar')}
     ${lxDataTile('lx-data-out','external','Dışa aktar')}

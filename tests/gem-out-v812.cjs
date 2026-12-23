@@ -12,7 +12,7 @@ await p.evaluate(()=>{localStorage.setItem('lexora-gclient','x');D.words={};cons
 // izin yokken kendiliğinden pencere açmaz, durum yazılır
 assert.equal(await p.evaluate(()=>lxGemOut.send(false)),null);assert.match(await p.innerText('#lxGemOutInfo'),/Google izni gerekli/);assert.deepEqual(log,[]);
 await p.evaluate(()=>localStorage.setItem('lexora-gemouttok',JSON.stringify({tok:'FILE',exp:Date.now()+36e5})));
-assert.equal(await p.evaluate(()=>lxGemOut.send(false,true)),2);assert.deepEqual(log,['KLASÖR Resim Bekleyenler','POST Resim bekleyenler - Almanca.apkg','POST Gemini talimatı.txt','POST Resim bekleyenler - İngilizce.apkg']);
+assert.equal(await p.evaluate(()=>lxGemOut.send(false,true)),2);assert.deepEqual(log,['KLASÖR Lexora Otomasyon','KLASÖR Resim Bekleyenler','POST Resim bekleyenler - Almanca.apkg','POST Gemini talimatı.txt','POST Resim bekleyenler - İngilizce.apkg']);
 const dir=[...F.values()].find(f=>f.name==='Resim Bekleyenler').id;assert([...F.values()].filter(f=>f.body).every(f=>f.parents[0]===dir));assert.match(await p.innerText('#lxGemOutInfo'),/İngilizce 5 · Almanca 3/);
 // dosyanın içi: 5 not, hepsinde kutu etiketi ve boş Resim alanı
 const inside=()=>p.evaluate(async b64=>{const u=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)),r=await lxSlotRead(new File([u],'x.apkg'),'en',{});return r.notes.map(n=>[n.w,/lxslot_1_[0-9a-z]{6}/.test(n.tags),n.imgs.length])},[...F.values()].find(f=>/İngilizce/.test(f.name)).body.toString('base64'));
