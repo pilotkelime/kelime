@@ -59,6 +59,12 @@ function lxSlotWatch(l){
  return n
 }
 // ---------- Dışa aktarım ----------
+// v830: kırmızı bayraklı (resim hatası) kutular: 'dil:kelime@anlamNo' → bayrağın konduğu an. Pakette en başta gider ve lxredo_ etiketi taşır (Gemini aynı kutuyu yeniden çizsin).
+function lxRedSlots(l){const m=new Map(),add=(k,j,at)=>{const id=k+'@'+j;m.set(id,Math.max(m.get(id)||0,+at||1))};
+ for(const [k,w] of Object.entries(D.words)){if(!w||w.flag!==1||!k.startsWith(l+':'))continue;const p=k.includes('#')?k.split('#')[0]:(w.of||k),P=D.words[p];if(!P||P.of)continue;
+  const n=Math.max(1,String(P.tr||P.en||'').split(/\s+\/\s+|\n/).filter(x=>x.trim()).length);if(w.sn&&w.of&&k.includes('#'))add(p,w.sn-1,w.amod);else for(let j=0;j<n;j++)add(p,j,w.amod)}
+ return m}
+const lxRedoTag=at=>'lxredo_'+Math.floor((+at||1)/1000).toString(36);
 function lxSlotLite(l){const fq=typeof fqReady==='function'&&fqReady(l);return memo('slotlite'+l+(fq?'f':''),()=>{
  const out=[],noSent=[],noTr=[],RF=new Map();
  // kırmızı bayrak (resim hatası) anlam kartında ya da çekimli biçimde: kökün o kutusu yeniden çizilir
@@ -78,8 +84,8 @@ function lxSlotLite(l){const fq=typeof fqReady==='function'&&fqReady(l);return m
  // v757: ÖNCE ÇALIŞMA SIRASI. Paket, Anki modunda kartların karşına çıkacağı sırayla dizilir (lxStudyOrder): bugün/yakında tekrarı gelenler ve
  // yeni kart kuyruğu (her 20'de en çok 3 öbek kuralı dahil) gün gün. Çalışma kuyruğunda olmayan kutular sonra, eskisi gibi önem sırasıyla.
  if(typeof lxImp==='function'){const sc=new Map(out.map(([k,w])=>[k,lxImp([k.split('@')[0],w])]));let st=new Map();try{st=lxStudyOrder(l)}catch(e){}
-  const pos=id=>{const v=st.get(id);return v===undefined?Infinity:v};
-  out.sort((a,b)=>{const x=pos(a[0]),y=pos(b[0]);if(x!==y)return x<y?-1:1;return (sc.get(a[0])-sc.get(b[0]))||a[1].w.localeCompare(b[1].w,l)})}
+  const pos=id=>{const v=st.get(id);return v===undefined?Infinity:v},R=lxRedSlots(l);
+  out.sort((a,b)=>{const r=R.has(b[0])-R.has(a[0]);if(r)return r;const x=pos(a[0]),y=pos(b[0]);if(x!==y)return x<y?-1:1;return (sc.get(a[0])-sc.get(b[0]))||a[1].w.localeCompare(b[1].w,l)})}
  return {list:out,noSent,noTr}})}
 // v757: kutu → çalışma sırası. Anahtar 'dil:kelime@anlamNo'. Sıra = kartın görüleceği gün (tekrar: vade günü; yeni: kuyruktaki yeri / günlük yeni kart),
 // gün içinde önce tekrarlar (vadeye göre) sonra yeni kartlar (kuyruk sırasıyla). Anlam kartı (kelime#n) kendi kutusuna, bölünmemiş kart bütün kutularına yazılır.
@@ -102,7 +108,7 @@ function lxSlotList(l,scope){const b=lxSlotLite(l);if(!scope)return b;if(scope==
 function lxSlotBuild(l,x){const [id,w]=x,k=id.split('@')[0],j=+id.split('@')[1],s=lxSlotInfo(w)[j],n=noteOf(w),F=n.m.flds,f=n.f.slice(),set=(name,v)=>{const i=F.indexOf(name);if(i>=0)f[i]=v},tr=esc(s.extr);
  set('Türkçe',esc(s.tr));set('İngilizce',esc(s.en));set('Resim','');
  set('Cümle',lxRepairBold(s.ex,[w.w])+(!tr?'':' <span '+TOG+'>🇹🇷</span><span style="display:none">'+tr+'</span>'));
- return [id,{...w,note:{mid:n.mid,f},tags:((w.tags||'')+' '+lxSlotTag(k,j,s.ex)).trim(),susp:false,bury:0}]}
+ return [id,{...w,note:{mid:n.mid,f},tags:((w.tags||'')+' '+lxSlotTag(k,j,s.ex)+(lxRedSlots(l).has(id)?' '+lxRedoTag(lxRedSlots(l).get(id)):'')).trim(),susp:false,bury:0}]}
 function lxSlotCount(l){try{return lxSlotList(l).list.length}catch(e){return 0}}
 function lxSlotForget(l){if(l){for(const k of Object.keys(D.gslSent||{}))if(k.startsWith(l+':'))delete D.gslSent[k]}else D.gslSent={};save();toast('Baştan başlandı: sıradaki paket yine en önemli eksik resimlerden başlar');try{lxImgRefresh(l)}catch(e){}}
 function lxSlotSentClean(l){const S=D.gslSent;if(!S)return 0;let n=0;try{const open=new Set(lxSlotList(l).list.map(x=>x[0]));for(const k of Object.keys(S)){if(!k.startsWith(l+':'))continue;if(!open.has(k))delete S[k];else n++}}catch(e){}return n}

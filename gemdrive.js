@@ -64,14 +64,15 @@ const FS='https://www.googleapis.com/auth/drive.file',FT='lexora-gemouttok',OUTK
 const outSt=()=>{try{return JSON.parse(localStorage.getItem(OUTK)||'{}')}catch(e){return{}}};
 const GUIDE=`LEXORA RESİM ÜRETİM TALİMATI
 
-1. Drive'da "Resim Bekleyenler" klasörünü aç. Her dil için tek dosya var: "Resim bekleyenler - İngilizce.apkg" ve "Resim bekleyenler - Almanca.apkg". Benden dosya bekleme, hep buradaki son hâli kullan. Lexora bu dosyaları kendisi günceller.
+1. Drive'da "Lexora Otomasyon" klasörünün içindeki "Resim Bekleyenler" klasörünü aç. Her dil için tek dosya var: "Resim bekleyenler - İngilizce.apkg" ve "Resim bekleyenler - Almanca.apkg". Benden dosya bekleme, hep buradaki son hâli kullan. Lexora bu dosyaları kendisi günceller.
 2. Dosyadaki kartlar önem sırasındadır. Her çalışmada en baştan başla ve henüz üretilmemiş ilk 35 kartı al.
 3. Aynı kartı iki kez üretme. Her kartın "lxslot_" ile başlayan bir etiketi var, bu kartın kimliğidir. Başlamadan önce "Yüklenecek" klasörlerindeki paketlerde bulunan ve daha önce ürettiğin etiketleri atla.
-4. Resmi kartın kendi Cümle alanına göre üret. Resim o cümleyi anlatmalı. Resmin içine yazı koyma.
-5. Resmi kartın "Resim" alanına koy. Kelimeyi, anlamı, cümleyi ve etiketleri hiç değiştirme.
-6. 35 kartlık .apkg paketini hazırla. İngilizceyi "Yüklenecek İngilizce Anki", Almancayı "Yüklenecek Almanca Anki" klasörüne kaydet. Her pakete yeni bir ad ver.
-7. İngilizce ve Almancayı sırayla yap. Üretilecek kart kalmadıysa bekle, sonraki çalışmada klasöre yeniden bak.
-8. Lexora paketi kendisi alır ve kartı bekleyenlerden çıkarır. "Resim Bekleyenler" klasöründeki dosyaları silme, değiştirme.
+4. YENİDEN ÇİZİLECEK KARTLAR: Etiketlerinde "lxredo_" ile başlayan etiket de olan kartın eski resmini kullanıcı hatalı buldu (kırmızı bayrak). Bu kartlar dosyanın en başındadır, önce onları yap. Bu kartın kimliği "lxslot_" ve "lxredo_" etiketlerinin ikisidir: aynı lxslot_ etiketini daha önce çizmiş olsan bile, bu lxredo_ etiketiyle çizmediysen YENİDEN çiz. Eski resmi kullanma; cümleyi baştan oku, sahneyi farklı ve cümleye tam uyacak şekilde kur. El, yüz, parmak, nesne sayısı gibi çizim hatalarına ve kesilmiş kafalara dikkat et.
+5. Resmi kartın kendi Cümle alanına göre üret. Resim o cümleyi anlatmalı. Resmin içine yazı koyma.
+6. Resmi kartın "Resim" alanına koy. Kelimeyi, anlamı, cümleyi ve etiketleri (lxslot_ ve lxredo_ dahil) hiç değiştirme.
+7. 35 kartlık .apkg paketini hazırla. İngilizceyi "Yüklenecek İngilizce Anki", Almancayı "Yüklenecek Almanca Anki" klasörüne kaydet. Her pakete yeni bir ad ver.
+8. İngilizce ve Almancayı sırayla yap. Üretilecek kart kalmadıysa bekle, sonraki çalışmada klasöre yeniden bak.
+9. Lexora paketi kendisi alır, resmi karta yerleştirir ve kartı bekleyenlerden çıkarır. "Resim Bekleyenler" klasöründeki dosyaları silme, değiştirme.
 `;
 async function ftok(inter){try{const t=JSON.parse(localStorage.getItem(FT)||'null');if(t&&t.exp>Date.now()+90000)return t.tok}catch(e){}
  if(typeof lxG!=='undefined'&&lxG.has(FS)){try{return await lxG.token(FS,FT)}catch(e){if(!inter)throw new Error('GIRIS')}}
@@ -92,10 +93,12 @@ const outLangs=()=>{const a=(st().langs||[]).filter(x=>LN[x]);return a.length?a:
 async function sendOut(inter,force){if(outBusy||typeof D==='undefined'||!window.booted||typeof lxSlotList!=='function')return null;if(!inter&&!calm())return null;outBusy=true;const O=outSt();let sent=0;
  const say=m=>{const e=document.getElementById('lxGemOutInfo');if(e)e.textContent=m||outInfo()};
  try{let t=null,dir=null;
-  for(const l of outLangs()){const o=O[l]||{};if(!inter&&!force&&Date.now()-(o.at||0)<OUTEVERY)continue;
+  for(const l of outLangs()){const o=O[l]||{},R=typeof lxRedSlots==='function'?lxRedSlots(l):new Map(),rs=[...R].map(x=>x[0]+x[1]).sort().join('|');
+   // v830: kırmızı bayrak konunca 6 saat beklenmez (en çok 10 dk)
+   if(!inter&&!force&&Date.now()-(o.at||0)<(rs!==(o.rs||'')&&R.size?10*60000:OUTEVERY))continue;
    try{if(typeof fqLoad==='function')await fqLoad(l)}catch(e){}try{lxSlotWatch(l)}catch(e){}
-   const all=lxSlotList(l).list,list=all.slice(0,OUTN),h=String(list.length)+':'+(await lxPhotoHash(new Blob([list.map(x=>x[0]+'|'+lxSlotTag(x[0].split('@')[0],+x[0].split('@')[1],(lxSlotInfo(x[1])[+x[0].split('@')[1]]||{}).ex)).join('\n')]))).slice(0,24);
-   if(!inter&&o.h===h){O[l]={...o,at:Date.now()};continue}
+   const all=lxSlotList(l).list,list=all.slice(0,OUTN),h=String(list.length)+':'+(await lxPhotoHash(new Blob([list.map(x=>x[0]+'|'+lxSlotTag(x[0].split('@')[0],+x[0].split('@')[1],(lxSlotInfo(x[1])[+x[0].split('@')[1]]||{}).ex)+(R.get(x[0])||'')).join('\n')]))).slice(0,24);
+   if(!inter&&o.h===h){O[l]={...o,at:Date.now(),rs};continue}
    if(!list.length&&!o.h)continue;
    say(LN[l]+' hazırlanıyor… ('+list.length+' kart)');t=t||await ftok(inter);
    dir=dir||await mkdir(t,'dir','Resim Bekleyenler',await home(t));
@@ -103,11 +106,11 @@ async function sendOut(inter,force){if(outBusy||typeof D==='undefined'||!window.
    try{window._lxSlotList=list.map(x=>lxSlotBuild(l,x));blob=(await buildApkg('@slots:'+l,false,false,()=>{})).blob}finally{window._lxSlotList=null}
    await outPut(t,dir,l,'Resim bekleyenler - '+LN[l]+'.apkg',blob,'application/octet-stream');
    if(O.guide!==GUIDE.length){await outPut(t,dir,'guide','Gemini talimatı.txt',new Blob([GUIDE]),'text/plain');O.guide=GUIDE.length}
-   O[l]={h,n:list.length,all:all.length,at:Date.now(),sent:Date.now()};sent++;O.err='';localStorage.setItem(OUTK,JSON.stringify(O))}
+   O[l]={h,n:list.length,all:all.length,at:Date.now(),sent:Date.now(),rs,red:list.filter(x=>R.has(x[0])).length};sent++;O.err='';localStorage.setItem(OUTK,JSON.stringify(O))}
   O.err='';if(inter)toast(sent?'☁️ Bekleyen kartlar Drive’a kondu.':'Resim bekleyen kart yok.');return sent}
  catch(e){O.err=/GIRIS/.test(e.message)?'Google izni gerekli: “Bekleyenleri gönder”e bir kez bas.':'Gönderilemedi: '+e.message;if(inter)try{toast(O.err)}catch(_){}return null}
  finally{localStorage.setItem(OUTK,JSON.stringify(O));outBusy=false;say()}}
-function outInfo(){const O=outSt(),f=n=>Number(n||0).toLocaleString('tr'),a=Object.keys(LN).filter(l=>O[l]&&O[l].sent);return (a.length?'Gemini’yi bekleyen: '+a.map(l=>LN[l]+' '+f(O[l].n)+(O[l].all>O[l].n?' (toplam '+f(O[l].all)+')':'')).join(' · ')+'. Drive’a konan: '+new Date(Math.max(...a.map(l=>O[l].sent))).toLocaleString('tr',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'.':'Resim bekleyen kartlar henüz Drive’a konmadı.')+(O.err?' '+O.err:'')}
+function outInfo(){const O=outSt(),f=n=>Number(n||0).toLocaleString('tr'),a=Object.keys(LN).filter(l=>O[l]&&O[l].sent);return (a.length?'Gemini’yi bekleyen: '+a.map(l=>LN[l]+' '+f(O[l].n)+(O[l].all>O[l].n?' (toplam '+f(O[l].all)+')':'')+(O[l].red?' · '+f(O[l].red)+' kırmızı bayraklı':'')).join(' · ')+'. Drive’a konan: '+new Date(Math.max(...a.map(l=>O[l].sent))).toLocaleString('tr',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'.':'Resim bekleyen kartlar henüz Drive’a konmadı.')+(O.err?' '+O.err:'')}
 window.lxGemOut={send:sendOut,info:outInfo,guide:GUIDE,now:b=>{if(b)b.disabled=true;return sendOut(true).finally(()=>{if(b)b.disabled=false})},copy:()=>navigator.clipboard.writeText(GUIDE).then(()=>toast('Gemini talimatı kopyalandı'),()=>toast('Kopyalanamadı. Talimat Drive’daki “Resim Bekleyenler” klasöründe de var.'))};
 // v813: METİN BEKLEYENLER. Metni eksik kartlar 10'arlı paketlerle Drive'daki "Metni Düzeltilecek" klasörüne konur; yapay zekâ doldurup "Metni Tamamlananlar" klasörüne koyar, Lexora oradan alıp kartı tamamlar.
 // 10 kart birikince paket olur; 10'dan az kalanlar 2 saat bekledikten sonra gider. Aynı kart, metni değişmedikçe 7 gün boyunca yeniden gönderilmez. En çok 20 paket (200 kart) bekler.
