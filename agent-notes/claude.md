@@ -24,6 +24,8 @@ SIRA (Pilot 23.12 12:11): kök → LingQ dersleri → eşitlemede sorun var mı 
 8. Yedek işi YAPILDI (v868+v871/872; 871 birkaç dakika çakışma işaretiyle yayında kaldı). Telefonda doğrulanması bekleniyor.
 9. Bilinen bozuk test: sense-sent-tr (known-failing'de).
 
+MODEL KARARI (Pilot 23.12 22:17): Lexora'nın bütün zamanlı görevleri (metin tamamlama, biçim çevirileri, kök denetimi) claude-opus-5-6 ile çalışır; ucuz model denemesi istemedi. Hız önerisi (saatte bir + 25 paket) onay bekliyor.
+
 ## Last releases
 - v873: Metin akışı darboğazı: eski eksiklerden aynı anda 3 yerine 8 paket (TOLD); 768 eksik bitmeden genel anlam denetimi (30.617 kart) başlamıyor. 24.12'de 'Metni eksik' sayısının düştüğünü denetle.
 - v871: YEDEK DÜZENİ (Pilot onayı 23.12): yedek.js (yeni). (1) Haftada bir yalnız 'kelime-yedek-*' ZIP'lerinde ve Gemini paketlerinde OLMAYAN resimler 'kelime-resim-ek-*.zip' (≤18 MB, çalışma başına ≤120 MB, hücresel ağda yok); ZIP içindekiler dosya sonundan aralıklı okunur (kv yedekIx). (2) 'Lexora Uygulama.zip' sürüm değişince yerinde yenilenir. (3) Geri yükle → 'Drive'dan güncel hâli getir' (lxYedek.restoreAll): syncFromDrive → Drive'daki hâl telefona; gizli alan yoksa günlük yedek; eksik resimler paketlerden/ZIP'lerden; ZIP'teki KELİMELER kullanılmaz. (4) TUZAK KAPANDI: eski yedekten sonraki ilk eşitlemede tek soru (lxRestoreAsk): 'Drive'daki güncel hâle dön' (önerilen) / 'Yedekteki hâl kalsın' / Vazgeç; kelime kelime çakışma sorulmaz. (5) Boş telefonda ilk 'Şimdi eşitle' da Drive'daki hâli alır (örnek dersler/varsayılan ayarlar karışmaz). Otomatik işler lxLate: 22–06 arası, kaçarsa 10 saat sonra ilk açılış. DOKUNMA: 21.12 tarihli 110 parça ZIP (4,48 GB, tam) temel resim yedeği. Test: yedek-v870, quick-backup-v868.
