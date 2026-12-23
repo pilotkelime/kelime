@@ -11,7 +11,7 @@ await p.route(/^https?:\/\/(?!localhost)/,async r=>{const q=r.request(),u=new UR
  const pr=/'(\w+)' in parents/.exec(Q);if(pr)return js({files:[...F.values()].filter(f=>(f.parents||[])[0]===pr[1]).map(f=>({id:f.id,name:f.name,size:String((f.body||'').length),md5Checksum:f.id,mimeType:f.mimeType}))});
  const v=(/value='(\w+)'/.exec(Q)||[])[1];return js({files:v?[...F.values()].filter(f=>f.appProperties&&f.appProperties.lexoraGemOut===v).map(f=>({id:f.id,name:f.name})):[]})});
 await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&window.lxTxt);
-await p.evaluate(()=>{for(const[k,t]of[['lexora-gemouttok','FILE'],['lexora-gemtok','RO']])localStorage.setItem(k,JSON.stringify({tok:t,exp:Date.now()+36e5}));localStorage.setItem('lexora-gclient','x');localStorage.setItem('lexora-gemdrive-on','1');D.words={};window.__lxNoAud=1});
+await p.evaluate(()=>{for(const[k,t]of[['lexora-gemouttok','FILE'],['lexora-gemtok','RO']])localStorage.setItem(k,JSON.stringify({tok:t,exp:Date.now()+36e5}));localStorage.setItem('lexora-gclient','x');localStorage.setItem('lexora-gemdrive-on','1');D.words={};window.__lxNoAud=1;window.__lxAudP=1});
 // eksiği olmayan tam kartlar: boş kart otomasyon cevabıyla doldurulur
 const mk=w=>({lemma:w,forms:w,pos:'Adverb',cefr:'B1',yds:false,freq:2,category:'Günlük',hint:'<b>'+w+'</b> ipucu',senses:[{tr:'anlam '+w,en:'one, two',def:'d',sentence:'The <b>'+w+'</b> 🏠 is here today again for us.',sentence_tr:'<b>Bir</b> burada.',image_prompt:'a house',from:0}]});
 const WS=['alfa','beta','gama','delta','eps','zeta','eta','teta','yota','kapa','lamda','mu'];
@@ -33,4 +33,6 @@ const ans={format:'lexora-claude-fix-v1',cards:keys.map(k=>{const w=P.words[k].w
 console.log('ÖNCE',JSON.stringify(await p.evaluate(()=>[D.txtOut.pk,Object.keys(D.txtOut.sent).length])));F.set('a1',{id:'a1',name:packs[0].name,parents:[inn],mimeType:'application/json',body:Buffer.from(JSON.stringify(ans))});await p.evaluate(()=>lxQuickTake());
 const R=await p.evaluate(ks=>ks.map(k=>[D.words[k].mau,D.words[k].tr]),keys);assert(R.every(x=>x[0]===1),'denetlendi işareti: '+JSON.stringify(R.slice(0,2))+' '+await p.evaluate(()=>lxTxt.info()));assert.match(R[0][1],/ikinci anlam/,'eksik anlam eklendi');
 G=await gaps();assert.equal(G.filter(x=>/^Anlam denetimi/.test(x[1])).length,25);assert(!G.some(x=>keys.includes(x[0])&&/^Anlam denetimi/.test(x[1])));
+// v845: varsayılan sınır 6 paket
+await p.evaluate(()=>{delete window.__lxAudP;for(let i=0;i<100;i++)D.words['en:alfa'+i]={...D.words['en:beta'],w:'alfa'+i,mau:undefined,ex:String(D.words['en:beta'].ex).replace('beta','alfa'+i)};DV++;return lxTxt.send(true)});const open6=await p.evaluate(()=>new Set(Object.values(D.txtOut.sent).filter(s=>s[3]).map(s=>s[2])).size);assert(open6>1&&open6<=6,'açık denetim paketi: '+open6);
 assert.deepEqual(er,[]);console.log('PASS meaning-audit-v844');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
