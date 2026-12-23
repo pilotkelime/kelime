@@ -288,7 +288,9 @@ function markPhrases(box,l){if(!box)return;const sp=wordSpans(box),idx={};
  const M=[];sp.forEach((s,i)=>{for(const[parts,k]of idx[norm(s.textContent)]||[]){let ok=true;for(let j=1;j<parts.length&&ok;j++){const t=sp[i+j];ok=!!t&&norm(t.textContent)===parts[j]&&gapOk(sp[i+j-1],t)}if(ok)M.push({i,n:parts.length,k})}});
  M.sort((a,b)=>b.n-a.n||a.i-b.i);const used=new Set();
  for(const m of M){let free=true;for(let j=0;j<m.n;j++)if(used.has(m.i+j)){free=false;break}if(!free)continue;for(let j=0;j<m.n;j++)used.add(m.i+j);
-  const w=D.words[m.k],cl=w.s==2?'ph-k':'ph-l',pv=w.s==1?((typeof lvW==='function'?lvW(w).lv:w.lv)||1):0;
+  const w=D.words[m.k];let cl=w.s==2?'ph-k':'ph-l',pv=w.s==1?((typeof lvW==='function'?lvW(w).lv:w.lv)||1):0;
+  // v853 (Pilot: "up to" bu cümledeki anlamı biliniyor ama sarı boyalı): öbeğin rengi de CÜMLEDEKİ anlamının seviyesidir; o anlam biliniyorsa öbek boyanmaz, altına anlam yazılmaz
+  if(pv){try{const cx=typeof lxSpanCtx==='function'?lxSpanCtx(sp[m.i]):null;if(cx&&cx.s){const c={l,word:m.k.slice(l.length+1),s:cx.s};if(ctxKnown(w,cx.tr,c))continue;/* bilinen öbek gibi: hiç işaretlenmez */else pv=Math.max(1,Math.min(4,ctxLv(w,cx.tr,c)))}}catch(_){}}
   for(let j=0;j<m.n;j++){const t=sp[m.i+j];
    t.dataset.ow=[...t.classList].filter(c=>/^(s[0-3]|l[1-5])$/.test(c)).join(' ');
    t.classList.add('ph',cl);if(j<m.n-1)t.classList.add('ph-x');if(j>0)t.classList.add('ph-y');t.dataset.ph=m.k;t.dataset.pi=m.i;t.dataset.pln=m.n;
