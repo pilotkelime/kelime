@@ -1373,3 +1373,8 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Aynı sürüm, Pilot'un 4 ekran görüntüsü: (1) "Cümle çizgisi" altında anlam olan kelimede kesilmez (.w.hasgl kendi çizgisini alır); (2) öbek çerçevesi (lxPhBox) YALNIZ kelimeyi sarar, anlam dışarıda (karar); (3) "All/Alle/Все" gibi topluluk ve rol etiketleri konuşmacı adı sayılmaz (PN_LABEL); (4) ders kelimelerinden açılan kart kapanınca aynı listeye dönülür (lwBackMark/lwBackOpen: süzgeç, arama, kaydırma). Listede "front" satırı "in front of · önünde" gösterir (lxPhInSent).
 - Test: reader-fixes-v906. Önceden de kırık: proper-names, lesson-words-layout, gloss-known-clean. Bilinen: anlam kelimeden genişse kelimenin iki yanındaki boşlukta cümle çizgisi küçük aralık bırakır.
 
+## 24.12.2026 — v908 (koddaki yorumlarda ve test adlarında v907): arama tek satır, dersin kaldığı yer, mavi tonları
+- Ders kelimeleri: arama boşken tek satır; "Bu derste / Tüm kursta" yazınca çıkar (.lw-box.open).
+- Kaldığın yer: (1) ses Drive'dan inmeden çıkınca x.vt=0 yazılıyordu → vlPosNow; (2) ikinci girişte vlIdx eski kaldığı için metin kaymıyordu → openL vlIdx=-1, ilk konum zorla gösterilir; (3) elle kaydırılıp okunan yer x.vi=[cümle, ses yeri] olarak saklanır (vlReadMark/vlReadRestore, sync PROG'a eklendi); ses 6 sn'den çok ilerlediyse geçersiz.
+- Öbek önerisi zemini daha soluk, yeni (mavi) kelime bir ton koyu (.w.s0, bütün temalar).
+- Test: lesson-resume-v907, lw-search-compact-v907 (en/de/ru). Pilot'un telefonunda denenmedi.

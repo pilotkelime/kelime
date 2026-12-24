@@ -101,7 +101,7 @@ window.lqAudioPlayer=function(elId,x,o){o=o||{};if(LQA)try{LQA.destroy()}catch(e
  const box=document.getElementById(elId),cv=typeof thumbOf==='function'?thumbOf(x):'',c=typeof courseOf==='function'?courseOf(x.c):null;
  if(box)box.innerHTML=`<div class="lq-aud">${/^https?:/.test(cv)?`<img src="${H(cv)}" alt="">`:''}<div class="lq-aud-tx"><span class="lq-aud-ic" aria-hidden="true">🎧</span><b>${H(x.n||'Ders')}</b><small>${H(c?c.n:'')}${x.cueAl?(x.cueAl===3?' · Whisper ile hizalandı':x.cueAl===2?' · Gemini ile hizalandı':' · ses analiziyle hizalandı'):x.cueEst?' · cümle zamanları tahmini':''}</small></div></div>`;
  document.body.classList.add('vl-audio');
- const a=new Audio();a.preload='auto';const ev=o.events||{};let st=-1,ready=false,dead=false,needLoad=false,pend=null;
+ const a=new Audio();a.preload='auto';const ev=o.events||{};let st=-1,ready=false,dead=false,needLoad=false,pend=o.start>0?+o.start:null;/* v907: ses inmeden de konum = kalınan yer (0 değil) */
  const P={audio:a,getCurrentTime:()=>pend!=null?pend:(a.currentTime||0),getDuration:()=>a.duration||x.dur||0,seekTo:t=>{t=Math.max(0,+t||0);if(a.readyState<1){pend=t}else{pend=null;try{a.currentTime=t}catch(e){}}},
   playVideo:()=>{const go=()=>a.play().catch(()=>{try{toast('Ses başlamadı, ▶ düğmesine dokun')}catch(e){}});if(needLoad){needLoad=false;try{toast('Ses Drive\'dan alınıyor…')}catch(e){}lxAuEnsure(x).then(()=>{if(dead)return;if(pend==null&&o.start>0)pend=o.start;a.src=x.au;go()}).catch(e=>{needLoad=true;try{toast('Ses alınamadı: '+(e.message||e))}catch(_){}})}else go()},pauseVideo:()=>{try{a.pause()}catch(e){}},
   getPlayerState:()=>a.ended?0:a.paused?(st===-1?-1:2):(a.readyState<3?3:1),setPlaybackRate:r=>{a.playbackRate=+r||1},getPlaybackRate:()=>a.playbackRate,
