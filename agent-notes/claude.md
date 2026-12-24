@@ -1260,3 +1260,7 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 ## 24.12.2026 — v883: büyüyen küçük resim parmak kalkınca açık kalır, yeniden dokununca kapanır
 - Pilot: v880'de resim el çekilince kayboluyordu; basılı tut → büyür, bırak → kalır, yeniden dokun → küçülür. lingq.js #lxPicZoom artık dokunuşu kendisi alır (alttaki karta geçmez), lxTopLayer listesinde olduğu için geri hareketi de önce resmi kapatır. en/de/ru, sözlük ve dersler ortak; Anki modu kapsam dışı.
 - Test: tests/pic-hold-search-v880.cjs güncellendi (gerçek dokunma olayları, 412×915). Pilot'un telefonunda denenmedi.
+
+## 24.12.2026 — v884: sözlük satırında hoparlör düğmesi ayırıcı çizgiye binmez
+- Pilot (ekran görüntüsü): "kartlar arası boşluk" 0 iken 42+6+42 px düğmeler satırı dolduruyordu, 2 px kayık duruyor ve hoparlör alt çizgiye değiyordu. .dact artık üstte/altta eşit 5 px boşluk taşır (ayardan bağımsız), düğmeler 40 px, resimle aynı eksende.
+- Test: tests/dict-row-buttons-v884.cjs (en/de/ru, açık/koyu, 4 boşluk/resim ayarı, 412×915); dict-lv-multi, dict-lv-sense, dict-tidy geçti. Pilot'un telefonunda denenmedi.

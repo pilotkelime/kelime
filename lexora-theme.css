@@ -5004,8 +5004,10 @@ body.dsel-mode #dlist .drow::before{width:30px!important;height:30px!important}
 .adef{font-size:.92em;font-style:italic;font-weight:400;opacity:.75;margin-top:2px}
 .drow .di>span.lx-def{display:block;font-style:italic;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* v818: sözlük satırında seviye üstte, ses altta; ikisi aynı boyda yuvarlak ve satır kutusunun içinde */
-.drow .dact{flex:0 0 42px;width:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
-#v #dlist .drow .dact :is(.lvc,.dsay){flex:0 0 42px;width:42px;height:42px;min-width:0;min-height:0;margin:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.drow .dact{flex:0 0 42px;width:42px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+/* v884: kartlar arası boşluk 0 olsa da düğmeler ayırıcı çizgiye değmez; üstte ve altta eşit 5 px */
+#v #dlist .drow .dact{margin-block:0!important;padding-block:5px!important}
+#v #dlist .drow .dact :is(.lvc,.dsay){flex:0 0 40px;width:40px;height:40px;min-width:0;min-height:0;margin:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
 #v #dlist .drow .dact .lvc{font-size:18px;font-weight:800;line-height:1}
 #v #dlist .drow .dact .lvc:not(.l1):not(.l2):not(.l3):not(.l4){background:var(--soft,var(--card));border:1px solid var(--line)}
 #v #dlist .drow .dact .lvc svg{width:20px;height:20px}
