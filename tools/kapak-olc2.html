@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf-8><title>bekle</title><style>body{margin:0;background:#fff}#a{position:relative;width:1200px;height:990px;overflow:hidden}#a img{position:absolute}</style><div id=a></div>
+<script>
+// Kapak ölçüm aracı (Claude): kapakların en büyük hâlini bulur, sonucu piksel olarak çizer (?m=d) ya da resimleri dizer (?m=r&p=0). Uygulama bu sayfayı kullanmaz.
+const B='https://static.lingq.com/media/resources/',P=new URLSearchParams(location.search),A=document.getElementById('a');
+const m=u=>new Promise(ok=>{const i=new Image();i.onload=()=>ok([i.naturalWidth,i.naturalHeight]);i.onerror=()=>ok([0,0]);i.src=B+u;setTimeout(()=>ok([0,0]),40000)});
+(async()=>{const G=await(await fetch('kapak-girdi.json')).json();
+if(P.get('m')==='d'){const R=new Array(G.length);let n=0;const w=async()=>{while(n<G.length){const i=n++;const o=await m(G[i][1]),s=await m(G[i][0]);R[i]=[...o,...s]}};await Promise.all(Array.from({length:10},w));
+ const c=document.createElement('canvas');c.width=1600;c.height=900;const x=c.getContext('2d');R.flat().forEach((v,i)=>{x.fillStyle=`rgb(${v>>8},${v&255},85)`;x.fillRect((i%200)*8,Math.floor(i/200)*8,8,8)});A.append(c);document.title='hazir '+R.length}
+else{const L=(await(await fetch('kapak-dizi2.json')).json())[+P.get('p')||0];await Promise.all(L.map(([u,x,y,w,h])=>new Promise(ok=>{const i=new Image();i.onload=i.onerror=ok;i.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;i.src=B+u;A.append(i)})));document.title='hazir '+L.length}})()
+</script>
