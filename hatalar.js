@@ -1,0 +1,156 @@
+// v889: HATALARIM (Pilot 24.12: "sürekli yaptığım hataları düzeltecek bir şey olsa fena olmaz"; "İngilizce ise İngilizce, Almanca ise Almanca belirtmekte fayda var").
+// Konuşma pratiğindeki düzeltmeler her gece 00:00'da Claude'un zamanlı görevi tarafından Drive'a yazılır:
+//   Drive > "Lexora Otomasyon" > "Hatalarım" > lexora-hatalar-<dil>-<YYYYAAGG>[-NN].json   (yalnız EKLENİR; dosya değiştirilmez, her gece yeni dosya)
+//   {format:'lexora-hatalar-v1', l:'en', at:'ISO', items:[{id, wrong, right, tr, note?, times?, dict?:['cut off', …]}]}
+// Telefon dosyaları yalnız OKUR (drive.readonly), D.hatalar'a yazar (yedeğe ve eşitlemeye girer; iki cihaz kimliğe göre birleşir).
+// Uygulamada iki yerde görünür: (1) Anki modunda dile göre ayrı "Hatalarım – <Dil>" destesi, kelime destelerinin üstünde
+// (ön yüz Türkçe anlam, arka yüz doğru cümle + ses; tekrar eden hata öne geçer), (2) her gecenin dosyası "Hatalarım – <Dil>" kursunda bir ders olur ve
+// Playlist'teki "Hatalarım – <Dil>" listesine girer (ses: Türkçesi → boşluk → doğru cümle iki kez; ekran kapalıyken de çalar).
+// dict: hatadaki yaygın ve önemli kelime/öbek. Sözlükte yoksa normal kart olarak eklenir; metni olağan metin otomasyonundan,
+// resmi Gemini akışından gelir (örnek cümle en yaygın kullanımı göstersin notu pakete eklenir).
+(function(){
+const API='https://www.googleapis.com/drive/v3/',RX=/^lexora-hatalar-([a-z]{2})-(\d{8})(?:-\d+)?\.json$/,FMT='lexora-hatalar-v1',q=encodeURIComponent,EVERY=2*3600e3,NEWDAY=20,EL=['en','de','ru'];
+const esc2=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LN=l=>(typeof LNAME!=='undefined'&&LNAME[l])||({en:'İngilizce',de:'Almanca',ru:'Rusça',fr:'Fransızca',es:'İspanyolca',it:'İtalyanca',ar:'Arapça',ja:'Japonca'}[l])||String(l).toUpperCase();
+const NAME=l=>'Hatalarım – '+LN(l);
+const H=()=>{if(typeof D==='undefined')return{items:{},seen:{}};let h=D.hatalar;if(!h||typeof h!=='object'||Array.isArray(h))h=D.hatalar={v:1,items:{},seen:{}};if(!h.items||typeof h.items!=='object')h.items={};if(!h.seen||typeof h.seen!=='object')h.seen={};return h};
+const norm=s=>String(s||'').normalize('NFC').toLowerCase().replace(/[’`´]/g,"'").replace(/[^\p{L}\p{N}' ]+/gu,' ').replace(/\s+/g,' ').trim();
+const T=v=>typeof v==='string'&&v.trim()?v.replace(/\s+/g,' ').trim().slice(0,600):'';
+const ds0=()=>typeof dayStart==='function'?dayStart():new Date().setHours(4,0,0,0);
+const DAYMS=864e5;
+const langs=()=>{const s=new Set();for(const it of Object.values(H().items))if(it&&it.l&&!it.del)s.add(it.l);return[...s].sort((a,b)=>(EL.indexOf(a)<0?9:EL.indexOf(a))-(EL.indexOf(b)<0?9:EL.indexOf(b))||(a<b?-1:1))};
+
+// ---------- içe alma (aynı dosya/öğe iki kez sayılmaz; yeni gecede yine gelen hata "n. kez" olur ve öne geçer)
+function addDict(l,d){const word=T(typeof d==='string'?d:d&&d.w);if(!word||word.length>60||word.split(' ').length>5||/[#:|]/.test(word))return 0;
+ const k=typeof wkey==='function'?wkey(l,word):l+':'+word.toLowerCase();if(!k.slice(3))return 0;const o=D.words[k];
+ if(o&&(o.s==1||o.s==2||o.s==3||o.of))return 0;/* sözlükte zaten var: dokunulmaz */
+ const now=Date.now();D.words[k]={...(o||{}),w:(o&&o.w)||word,l,s:1,lv:1,int:0,prep:1,due:now,addAt:now,src:'hatalar',tags:'Hatalarım'};return 1}
+function ingest(j,src,lf){const out={n:0,again:0,dict:0,ids:[]};if(!j||j.format!==FMT||!Array.isArray(j.items))return out;const l=String(lf||j.l||'').toLowerCase();if(!/^[a-z]{2}$/.test(l))return out;
+ const h=H(),now=Date.now();
+ j.items.forEach((x,i)=>{if(!x||typeof x!=='object')return;const r=T(x.right),tr=T(x.tr);if(!r||!tr)return;const id=l+'|'+norm(r);if(id.length<5)return;
+  const sid=src+'#'+(T(String(x.id==null?'':x.id))||i),t=Math.max(1,Math.min(20,Math.round(+x.times)||1));let it=h.items[id];
+  if(it&&it.src&&it.src[sid])return;
+  if(!it){it=h.items[id]={l,r,tr,src:{},n:0,at:now};out.n++}else{out.again++;if(it.del)delete it.del;/* tekrar eden hata: yeniden öğrenilir, desteye en önden girer */delete it.done;delete it.sc;it.rep=1}
+  out.ids.push(id);it.src[sid]=t;const ks=Object.keys(it.src);if(ks.length>40)for(const k of ks.slice(0,ks.length-40))delete it.src[k];
+  it.n=(it.n||0)+t;it.lt=now;it.mt=now;it.tr=tr;it.r=r;if(T(x.wrong))it.w=T(x.wrong);if(T(x.note))it.note=T(x.note);
+  for(const d of Array.isArray(x.dict)?x.dict.slice(0,6):[])out.dict+=addDict(l,d)});
+ return out}
+async function call(url,t){let r;for(let i=0;;i++){try{r=await fetch(url,{headers:{Authorization:'Bearer '+t}});break}catch(e){if(i>=2)throw new Error('NET');await new Promise(z=>setTimeout(z,700*2**i))}}if(r.status===401)throw new Error('GIRIS');if(!r.ok)throw new Error('Drive yanıtı '+r.status);return r}
+let busy=null,lastTry=0;
+async function sync(inter){if(busy)return busy;if(typeof D==='undefined'||!navigator.onLine||typeof lxDriveRoTok!=='function')return 0;lastTry=Date.now();
+ return busy=(async()=>{const tot={n:0,again:0,dict:0,files:0};let err='';try{const h=H(),t=await lxDriveRoTok(!!inter);let L=[],pt='';
+   do{const j=await(await call(API+'files?q='+q("name contains 'lexora-hatalar-' and trashed=false")+'&fields=nextPageToken,files(id,name,modifiedTime)&pageSize=1000'+(pt?'&pageToken='+q(pt):''),t)).json();L=L.concat(j.files||[]);pt=j.nextPageToken||''}while(pt);
+   L=L.filter(f=>RX.test(f.name)).sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0);
+   for(const f of L){if(h.seen[f.id]===f.modifiedTime)continue;let j=null;try{j=await(await call(API+'files/'+f.id+'?alt=media',t)).json()}catch(e){if(/GIRIS|NET/.test(e.message))throw e}
+    const fb=f.name.replace(/\.json$/,''),r=ingest(j,fb,RX.exec(f.name)[1]);if(mkLesson(RX.exec(f.name)[1],fb,r.ids))tot.les=(tot.les||0)+1;tot.n+=r.n;tot.again+=r.again;tot.dict+=r.dict;tot.files++;h.seen[f.id]=f.modifiedTime}
+   h.at=Date.now()}catch(e){err=e.message==='GIRIS'?'Google izni gerekli.':e.message==='NET'?'İnternet yok.':e.message}finally{busy=null}
+  const h=H();h.err=err;if(tot.files||tot.n||tot.again||tot.dict){try{if(tot.dict)DV++}catch(e){}try{save()}catch(e){}}
+  if(tot.n||tot.again||tot.dict){const m=[tot.n?tot.n+' yeni hata':'',tot.again?tot.again+' tekrar eden hata':'',tot.dict?tot.dict+' kelime sözlüğe eklendi':'',tot.les?'ders Playlist\'e eklendi':''].filter(Boolean).join(', ');try{toast('📝 Hatalarım: '+m,6000)}catch(e){}
+   try{if(tot.dict&&window.lxSozluk)lxSozluk.pending().catch(()=>{})}catch(e){}if(tot.les)setTimeout(auQueue,1500);refresh()}
+  else if(inter)try{toast(err?'Hatalarım alınamadı: '+err:'Yeni hata yok.',4000)}catch(e){}
+  return tot.n+tot.again})()}
+function refresh(){try{if(document.body.classList.contains('reviewing'))return;if(document.getElementById('adlist')&&typeof adRender==='function')adRender();else if(document.getElementById('pllist')&&typeof draw==='function'&&!document.querySelector('dialog[open],#sh2,#sh:not(:empty)'))draw()}catch(e){}}
+function auto(){try{if(typeof D==='undefined'||!window.booted||document.visibilityState!=='visible')return;const h=H();if(Date.now()-(h.at||0)>EVERY&&Date.now()-lastTry>15*60000)sync(false)}catch(e){}}
+setTimeout(auto,25000);setInterval(auto,10*60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(auto,6000)});
+
+// ---------- sıra ve sayımlar (Anki ile aynı zamanlama: nextSc)
+const SC=it=>it.sc&&typeof it.sc==='object'?it.sc:{t:0};
+function dayN(l){const h=H(),d=ds0();if(!h.day||h.day.d!==d)h.day={d,n:{}};return h.day.n[l]||0}
+function pools(l){const h=H(),now=Date.now(),eod=ds0()+DAYMS,L=[],R=[],N=[];
+ for(const[id,it]of Object.entries(h.items)){if(!it||it.l!==l||it.done||it.del)continue;const s=SC(it);if(!s.t)N.push(id);else if(s.t===2){if((s.due||0)<eod)R.push(id)}else L.push(id)}
+ const by=k=>(a,b)=>k(b)-k(a),it=id=>h.items[id];
+ L.sort((a,b)=>(SC(it(a)).due||0)-(SC(it(b)).due||0));R.sort(by(id=>(it(id).n||1)*1e13-(SC(it(id)).due||0)));N.sort(by(id=>(it(id).rep?1e16:0)+(it(id).n||1)*1e13+(it(id).lt||0)));
+ const nl=Math.max(0,NEWDAY-dayN(l)),Nq=N.filter((id,i)=>i<nl||it(id).rep);
+ return{L,R,N:Nq,now}}
+function counts(l){const p=pools(l),lim=Date.now()+20*60000;return{n:p.N.length,l:p.L.filter(id=>(SC(H().items[id]).due||0)<=lim).length,r:p.R.length}}
+function pick(l){const p=pools(l),h=H(),due=id=>SC(h.items[id]).due||0;const L0=p.L.find(id=>due(id)<=p.now);if(L0)return L0;if(p.R.length)return p.R[0];if(p.N.length)return p.N[0];const LA=p.L.find(id=>due(id)<=p.now+20*60000);return LA||null}
+
+// ---------- Anki modu: deste satırları (kelime destelerinin üstünde)
+function rows(qy,showCounts){const qq=String(qy||'').trim().toLowerCase();let due=0;const html=langs().map(l=>{const nm=NAME(l);if(qq&&!nm.toLowerCase().includes(qq))return'';const c=counts(l),z=v=>v?'':' z';due+=c.n+c.l+c.r;
+  return`<div class="ad-row hx-row" data-d="!h:${l}" style="padding-left:16px"><button class="ad-chev none" tabindex="-1" aria-hidden="true">${typeof adI==='function'?adI('chev'):''}</button><span class="ad-name top">${esc2(nm)}</span>${showCounts!==false?`<span class="ad-cnt"><b class="cn${z(c.n)}">${c.n}</b><b class="cl${z(c.l)}">${c.l}</b><b class="cr${z(c.r)}">${c.r}</b></span>`:''}</div>`}).join('');return{html,due}}
+function menu(l){if(typeof adMenuSheet!=='function'){start(l);return}const h=H(),n=Object.values(h.items).filter(it=>it&&it.l===l&&!it.del).length,d=Object.values(h.items).filter(it=>it&&it.l===l&&it.done&&!it.del).length;
+ adMenuSheet([`<b class="ad-mh">${esc2(NAME(l))} · ${n} cümle${d?', '+d+' bitti':''}</b>`,`<button onclick="closeSheet();lxHata.start('${l}')">Çalış</button>`,`<button onclick="closeSheet();lxHata.play('${l}')">▶ Dinle (Playlist)</button>`,`<button onclick="closeSheet();lxHata.sync(true)">☁️ Drive'dan şimdi al</button>`])}
+
+// ---------- çalışma ekranı (Anki modunun görünümüyle aynı: üst sayaç, alt beş düğme)
+let S=null,cardA=null;
+function start(l){try{if(typeof rv!=='undefined')rv=null}catch(e){}S={l,k:null,ans:false};document.body.classList.add('reviewing');show()}
+function back(){stopSay();S=null;if(typeof revScreen==='function')revScreen();else{document.body.classList.remove('reviewing');try{draw()}catch(e){}}}
+function show(){const v=document.getElementById('v');if(!v||!S)return;const l=S.l,h=H();if(!S.ans||!S.k||!h.items[S.k])S.k=pick(l);const c=counts(l),it=S.k&&h.items[S.k],s=it?SC(it):null,ct=s?s.t:-1,u=x=>it&&((x==='cn'&&ct===0)||(x==='cl'&&(ct===1||ct===3))||(x==='cr'&&ct===2))?' cur':'';
+ const top=`<div class="rtop rtop-anki"><button class="rback" title="Geri" aria-label="Geri" onclick="lxHata.back()">${lxIcon('back','solo')}</button><span class="rcounts"><b class="cn${u('cn')}">${c.n}</b><b class="cl${u('cl')}">${c.l}</b><b class="cr${u('cr')}">${c.r}</b></span><span class="rsp"></span></div>`;
+ if(!it){v.innerHTML=`<div class="rev hx-rev">${top}<div class="rdone"><h2>🎉 Tebrikler!</h2><p>${esc2(NAME(l))} için şimdilik bitti.</p><button onclick="lxHata.back()">Destelere dön</button></div></div>`;return}
+ const now=Date.now(),lab=e=>typeof btnLabel==='function'?btnLabel(s,e,now):'';
+ v.innerHTML=`<div class="rev hx-rev">${top}<div class="hx-card" id="hxcard"><div class="hx-tag">${esc2(NAME(l))}${it.n>1?` · <b>${it.n}. kez</b>`:''}</div><div class="hx-q">${esc2(it.tr)}</div>${S.ans?`<div class="hx-sep"></div><div class="hx-a" lang="${l}">${esc2(it.r)}</div><button class="hx-say" onclick="lxHata.say()" aria-label="Dinle">${lxIcon('speaker','solo')}</button>${it.w?`<div class="hx-w"><s lang="${l}">${esc2(it.w)}</s><small>senin cümlen</small></div>`:''}${it.note?`<div class="hx-note">${esc2(it.note)}</div>`:''}`:''}</div>
+ <div class="rbot">${S.ans?[['Tekrar','a1','↑'],['Zor','a2','←'],['İyi','a3','→'],['Kolay','a4','↓'],['Biliyorum','a5','✓']].map(([n,c2,ar],i)=>`<button class="${c2}" onclick="lxHata.answer(${i+1})"><small>${i===4?'bitir':lab(i+1)}</small>${n}<em class="ar">${ar}</em></button>`).join(''):'<button class="show" onclick="lxHata.reveal()">Cevabı göster</button>'}</div></div>`;
+ if(S.ans)say()}
+function reveal(){if(!S)return;S.ans=true;show()}
+function answer(e){if(!S||!S.ans||!S.k)return;const h=H(),it=h.items[S.k];if(!it){S.ans=false;show();return}const now=Date.now(),s0=SC(it);
+ if(!s0.t){const d=ds0();dayN(S.l);h.day.n[S.l]=(h.day.n[S.l]||0)+1;if(h.day.d!==d)h.day={d,n:{[S.l]:1}}}
+ if(e===5){it.done=1;delete it.sc}else{let s;try{s=nextSc(s0,e,now,true)}catch(x){s={t:2,ivl:1,due:ds0()+DAYMS}}it.sc=s}
+ delete it.rep;it.mt=now;(it.hist=it.hist||[]).push([now,e]);if(it.hist.length>30)it.hist.splice(0,it.hist.length-30);
+ try{save()}catch(x){}stopSay();S.ans=false;S.k=null;show()}
+// ---------- ses: ElevenLabs (Lexora'nın ders okuma sesi, Cloudflare üzerinden; anahtar telefonda değil), yoksa telefonun sesi
+const canEL=l=>EL.includes(l)&&typeof ttsFetchBlob==='function'&&typeof ttsConfigured==='function'&&ttsConfigured();
+function stopSay(){try{if(cardA){cardA.pause();cardA=null}}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+async function say(){if(!S||!S.k)return;const it=H().items[S.k];if(!it)return;stopSay();const k=S.k;
+ try{if(canEL(it.l)&&(typeof ttsEnabled!=='function'||ttsEnabled(it.l))){const b=await ttsFetchBlob(it.r,it.l);if(!S||S.k!==k||!S.ans)return;const a=cardA=new Audio(URL.createObjectURL(b));await a.play();return}}catch(e){}
+ try{if(typeof speak==='function')speak(it.r,it.l)}catch(e){}}
+addEventListener('keydown',e=>{if(!S||!document.querySelector('.hx-rev'))return;if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||''))return;e.stopImmediatePropagation();
+ const m={ArrowUp:1,ArrowLeft:2,ArrowRight:3,ArrowDown:4,'1':1,'2':2,'3':3,'4':4,'5':5};if(!S.ans&&(e.key===' '||e.key==='Enter')){e.preventDefault();reveal()}else if(S.ans&&m[e.key]){e.preventDefault();answer(m[e.key])}else if(S.ans&&(e.key===' '||e.key==='Enter')){e.preventDefault();answer(3)}else if(e.key==='Escape')back()},true);
+
+// ---------- Playlist: her gece dosyası bir DERS olur, "Hatalarım – <Dil>" kursunda (Pilot 24.12: "playlist bir doküman üzerinden, bir ses dosyası üzerinden ekleniyor").
+// Ders metni yalnız doğru cümlelerdir. Türkçe metne GİRMEZ (Pilot: "İngilizce dersinin içine Türkçe bir şey koyarsan onu yok sayacak"): mavi kelime olmaz,
+// sözlüğe önerilmez; her cümlenin altyazı çevirisi olarak görünür ve seste okunur. Ses telefonda üretilir (Lexora'nın ElevenLabs sesi):
+// Türkçesi → senin söylemen için boşluk → doğru cümle → kısa ara → doğru cümle yeniden. Tek WAV, ders sesi olarak saklanır; ders "Hatalarım – <Dil>" playlist'ine girer.
+const HXL='hx',fmtD=d=>d.toLocaleDateString('tr-TR',{day:'numeric',month:'long'});
+function course(l){D.courses=D.courses||[];let c=D.courses.find(c=>c&&c.l===l&&c.hx);if(!c){c={id:uid('c'),l,n:NAME(l),at:Date.now(),hx:1};D.courses.push(c)}return c.id}
+function dlab(f){const m=/-(\d{4})(\d{2})(\d{2})(?:-(\d+))?$/.exec(f);return m?fmtD(new Date(+m[1],+m[2]-1,+m[3]))+(m[4]?' ('+(+m[4])+')':''):fmtD(new Date())}
+function plAdd(t){try{try{if(typeof window.plHas==='function')window.plHas({id:'-'})}catch(e){}const S=D.playlists=D.playlists||{},p=S[t.l]=S[t.l]||{ids:[],i:0,rep:'all',rate:1,eng:'yt'};if(!Array.isArray(p.ids))p.ids=[];
+ if(!Array.isArray(p.lists)||!p.lists.length){p.lists=[{id:'a',n:'Playlistim',ids:p.ids,i:p.i||0}];p.on='a'}let z=p.lists.find(x=>x.id===HXL);if(!z){z={id:HXL,n:NAME(t.l),ids:[],i:0};p.lists.push(z)}
+ if(!z.ids.includes(t.id))z.ids.unshift(t.id);if(p.on===HXL&&p.ids!==z.ids&&!p.ids.includes(t.id))p.ids.unshift(t.id)}catch(e){}}
+function mkLesson(l,f,ids){if(!ids||!ids.length||!Array.isArray(D.texts))return null;const old=D.texts.find(x=>x&&x.hxf===f);if(old)return null;const h=H(),its=ids.map(id=>h.items[id]).filter(Boolean);if(!its.length)return null;
+ const t={id:uid('t'),l,c:course(l),n:NAME(l)+' · '+dlab(f),t:its.map(it=>it.r).join('\n'),src:'hatalar',hxf:f,hxIds:ids.slice(0,60),at:Date.now(),cues:its.map(it=>({a:0,b:0,t:it.r,tr:it.tr})),cueEst:1};
+ D.texts.push(t);plAdd(t);return t}
+async function pcm(blob,rate){const buf=await blob.arrayBuffer(),C=window.OfflineAudioContext||window.webkitOfflineAudioContext,ctx=new C(1,1,rate),ab=await new Promise((ok,no)=>{const p=ctx.decodeAudioData(buf,ok,no);if(p&&p.then)p.then(ok,no)});
+ const ch=ab.numberOfChannels,n=ab.length,out=new Float32Array(n);for(let c=0;c<ch;c++){const d=ab.getChannelData(c);for(let i=0;i<n;i++)out[i]+=d[i]/ch}return out}
+function wavOf(parts,rate){let n=0;for(const p of parts)n+=p.length;const pcm16=new Int16Array(n);let o=0;for(const p of parts){for(let i=0;i<p.length;i++){const v=Math.max(-1,Math.min(1,p[i]));pcm16[o++]=v<0?v*32768:v*32767}}
+ const h=new DataView(new ArrayBuffer(44)),w=(x,s)=>{for(let i=0;i<s.length;i++)h.setUint8(x+i,s.charCodeAt(i))};w(0,'RIFF');h.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,rate,true);h.setUint32(28,rate*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);w(36,'data');h.setUint32(40,n*2,true);return new Blob([h,pcm16.buffer],{type:'audio/wav'})}
+const gapFor=r=>Math.max(2.5,Math.min(8,1.2+0.5*String(r).split(/\s+/).length));
+// tek ses dosyası: [Türkçe][boşluk][doğru][ara][doğru][ara]...; altyazı zamanları parçaların gerçek sürelerinden
+async function lessonAudio(t){const h=H(),its=(t.hxIds||[]).map(id=>h.items[id]).filter(Boolean),RATE=24000,parts=[],cues=[];let pos=0;const add=d=>{parts.push(d);pos+=d.length},sil=s=>new Float32Array(Math.round(s*RATE));
+ add(sil(.5));for(const it of its){/* Türkçe: ElevenLabs çok dilli model metnin dilini kendisi tanır */const[a,b]=await Promise.all([ttsFetchBlob(it.tr,'en'),ttsFetchBlob(it.r,t.l)]);const A=await pcm(a,RATE),B=await pcm(b,RATE);
+  const s0=pos;add(A);add(sil(gapFor(it.r)));add(B);add(sil(1));add(B);cues.push({a:+(s0/RATE).toFixed(2),b:+(pos/RATE).toFixed(2),t:it.r,tr:it.tr});add(sil(1.8))}
+ return{blob:wavOf(parts,RATE),cues,dur:pos/RATE}}
+let auBusy=false;
+async function auQueue(){if(auBusy||typeof D==='undefined'||!Array.isArray(D.texts)||!navigator.onLine)return;const t=D.texts.find(x=>x&&x.src==='hatalar'&&x.hxf&&!x.au&&!x.hxNoAu&&(x.hxTry||0)<5&&Date.now()-(x.hxLast||0)>90000);if(!t)return;
+ if(!canEL(t.l)||typeof window.lxAuStore!=='function'){/* ElevenLabs olmayan dil: ders yine çalar (Playlist'in kendi okuma motoru), Türkçe ara olmadan */t.hxNoAu=1;try{save()}catch(e){}return}
+ auBusy=true;t.hxTry=(t.hxTry||0)+1;t.hxLast=Date.now();try{const r=await lessonAudio(t);const url=new URL('__audio/'+t.id+'-'+Date.now()+'.wav',location.href).href;await lxAuStore(url,r.blob);
+  t.au=url;t.auLocal=1;t.cues=r.cues;delete t.cueEst;delete t.hxErr;t.dur=Math.round(r.dur);t.mt=Date.now();try{save()}catch(e){}try{toast('🎧 '+t.n+' dinlemeye hazır · Playlist > '+NAME(t.l),6000)}catch(e){}refresh()}
+ catch(e){t.hxErr=String(e&&e.message||e).slice(0,140);try{save()}catch(_){}}finally{auBusy=false;setTimeout(auQueue,4000)}}
+setTimeout(auQueue,30000);setInterval(auQueue,5*60000);
+function play(l){l=l||(typeof D!=='undefined'&&D.lang)||'en';const t=(D.texts||[]).filter(x=>x&&x.src==='hatalar'&&x.l===l).pop();if(!t){try{toast(NAME(l)+' dersi henüz yok. Hatalar her gece konuşma pratiğinden gelir.',5000)}catch(e){}return}
+ if(!t.au&&!t.hxNoAu){try{toast('Dersin sesi hazırlanıyor, birazdan çalar.',4000)}catch(e){}auQueue();return}
+ try{if(D.lang!==l){D.lang=l;save()}}catch(e){}try{tab='lib';if(typeof libSet==='function')libSet('playlist');else{libView='playlist';draw()}}catch(e){}try{if(typeof window.plUse==='function')window.plUse(HXL)}catch(e){}
+ try{const p=typeof window.plCfg==='function'?window.plCfg():null,i=p?p.ids.indexOf(t.id):-1;if(i>=0&&typeof window.plPlay==='function')window.plPlay(i)}catch(e){}}
+function plList(l){return(D.texts||[]).filter(x=>x&&x.src==='hatalar'&&x.l===l).map(x=>x.id)}
+// iki cihaz: öğeler kimliğe göre birleşir, daha yeni değişen kazanır; bakılan dosyalar birleşir
+function merge(l,r){const L=l&&typeof l==='object'?l:{},R=r&&typeof r==='object'?r:{},it={...(R.items||{})};for(const[k,v]of Object.entries(L.items||{})){const o=it[k];it[k]=!o||(v&&(v.mt||0)>=(o.mt||0))?v:o}
+ const day=L.day&&R.day&&L.day.d===R.day.d?{d:L.day.d,n:Object.fromEntries([...new Set([...Object.keys(L.day.n||{}),...Object.keys(R.day.n||{})])].map(k=>[k,Math.max((L.day.n||{})[k]||0,(R.day.n||{})[k]||0)]))}:(L.day&&R.day?((L.day.d>R.day.d)?L.day:R.day):(L.day||R.day));
+ const out={...R,...L,v:1,items:it,seen:{...(R.seen||{}),...(L.seen||{})},at:Math.max(L.at||0,R.at||0)};if(day)out.day=day;else delete out.day;return out}
+window.lxHataMerge=merge;
+// stil: tema değişkenleriyle (açık/koyu bütün temalarda)
+(function css(){if(document.getElementById('hxcss'))return;const st=document.createElement('style');st.id='hxcss';st.textContent=`
+.hx-rev .hx-card{flex:1;min-height:0;overflow:auto;margin:6px 12px 0;padding:22px 18px;border-radius:16px;background:var(--card,#fff);color:var(--fg,#1f2a44);border:1px solid var(--line,#e3e6ee);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;box-sizing:border-box}
+.hx-rev .hx-tag{font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--ac,#0f8a6b);text-transform:none}
+.hx-rev .hx-tag b{color:#e65100}
+.hx-rev .hx-q{font-size:clamp(20px,5.6vw,28px);line-height:1.35;font-weight:600;overflow-wrap:anywhere;max-width:100%}
+.hx-rev .hx-sep{width:60%;height:1px;background:var(--line,#e3e6ee)}
+.hx-rev .hx-a{font-size:clamp(21px,6vw,30px);line-height:1.35;font-weight:700;overflow-wrap:anywhere;max-width:100%}
+.hx-rev .hx-say{width:52px;height:52px;border-radius:50%;border:0;background:color-mix(in srgb,var(--ac,#0f8a6b) 14%,transparent);color:var(--ac,#0f8a6b);display:inline-flex;align-items:center;justify-content:center;padding:0}
+.hx-rev .hx-w{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:16px;color:var(--muted,#667);overflow-wrap:anywhere;max-width:100%}
+.hx-rev .hx-w s{text-decoration-color:#e53935}
+.hx-rev .hx-w small{font-size:12px}
+.hx-rev .hx-note{font-size:14.5px;line-height:1.45;color:var(--muted,#667);max-width:100%;overflow-wrap:anywhere}
+.hx-row .ad-name{color:var(--ad-name-c,inherit)}
+`;document.head.appendChild(st)})();
+window.lxHata={sync,ingest,rows,menu,start,back,reveal,answer,say,play,counts,list:plList,langs,name:NAME,merge,mkLesson,auQueue,lessonAudio,_S:()=>S};
+})();
