@@ -30,11 +30,11 @@ const noCopies=f=>{assert.equal(f.kv.has('syncConflictCopies'),false);assert.equ
  r=await run(f);io=f.io();assert.deepEqual(io.puts.filter(n=>n.startsWith('w-')),[]);assert.deepEqual(io.gets,[]);
  console.log('PASS: ikinci çalıştırmada hiç kelime parçası gidip gelmedi.');
  const ed=['en:w3','en:w77','en:w201'];for(const k of ed){f.c.D.words[k].tr+=' (düzeltildi)';f.c.D.words[k].amod=3000}
- r=await run(f);io=f.io();const want=[...new Set(ed.map(f.sh))].sort();assert.deepEqual(io.puts.filter(n=>n.startsWith('w-')).sort(),want);noCopies(f);
- console.log('PASS: 3 kelime değişti -> 64 parçadan yalnız '+want.length+' parça yüklendi.');
+ r=await run(f);io=f.io();assert.deepEqual(io.puts.filter(n=>/^wx?-/.test(n)).map(n=>n.slice(0,3)),['wx-'],'v902: değişen kelimeler tek küçük dosyada gider');noCopies(f);
+ console.log('PASS: 3 kelime değişti -> yalnız değişiklik dosyası yüklendi.');
  // Ortak geçmiş varken iki taraf da değişti: yine telefon kazanır, soru yok, kopya yok.
  const k='en:w10',n=f.sh(k);f.c.D.words[k].tr='telefonda yeni';const R=copy(f.remote[n].data);R[k].tr='drive tarafında yeni';f.remote[n]={...f.remote[n],data:R,h:f.c.syncDebug.h53(JSON.stringify(R))};
- await run(f);assert.equal(f.c.D.words[k].tr,'telefonda yeni');assert.equal(f.remote[n].data[k].tr,'telefonda yeni');noCopies(f);
+ await run(f);assert.equal(f.c.D.words[k].tr,'telefonda yeni');{const DW=require('./drive-words.js'),eff=DW(Object.entries(f.remote).filter(([n])=>/^wx?-/.test(n)).map(([name,x])=>({...x,name,appProperties:x.props||x.appProperties||{}})))(DW.shardOf);assert.equal(eff[k].tr,'telefonda yeni')}noCopies(f);
  console.log('PASS: ortak geçmişli gerçek çakışma — telefon kazandı, soru ve kopya yok.');
  f=setup();f.local.set('lexora-restore-paused','1');f.allow(true);await assert.rejects(run(f),/Kelime çakışması/);assert.equal(f.remote[f.sh('en:w0')].data['en:w0'].tr,'drive 0');
  console.log('PASS: geri yükleme sonrası ilk birleştirme hâlâ soruyor.');

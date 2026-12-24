@@ -13,7 +13,7 @@ await p.route(/^https?:\/\/(?!localhost)/,async r=>{const q=r.request(),u=new UR
  if(path==='changes/startPageToken')return js({startPageToken:String(feed.length)});
  if(path==='changes'){const from=+u.searchParams.get('pageToken'),ids=[...new Set(feed.slice(from))];return js({newStartPageToken:String(feed.length),changes:feedOn?ids.map(i=>F.has(i)?{fileId:i,removed:false,file:{...meta(F.get(i)),trashed:false}}:{fileId:i,removed:true}):[]})}
  if(fid)return r.fulfill({status:200,headers:H,body:F.get(fid).body});
- let all=[...F.values()];if(u.searchParams.get('q'))all=all.filter(f=>/^w-|^rest$|^revlog$/.test(f.name));const s=+(u.searchParams.get('pageToken')||0);return js({files:all.slice(s,s+1000).map(meta),nextPageToken:s+1000<all.length?String(s+1000):undefined})});
+ let all=[...F.values()];if(u.searchParams.get('q'))all=all.filter(f=>/^wx?-|^rest$|^revlog$/.test(f.name));const s=+(u.searchParams.get('pageToken')||0);return js({files:all.slice(s,s+1000).map(meta),nextPageToken:s+1000<all.length?String(s+1000):undefined})});
 await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);
 await p.evaluate(async([NW,NI])=>{localStorage.setItem('lexora-gclient','x');localStorage.setItem('lexora-gtok',JSON.stringify({tok:'t',exp:Date.now()+36e5}));D.words={};for(let i=0;i<NW;i++)D.words['en:w'+i]={w:'w'+i,l:'en',tr:'anlam '+i,en:'meaning number '+i,ex:'This is a sample sentence with w'+i+'. '.repeat(20),s:1};D.texts=[{id:'t1',l:'en',n:'Ders',t:'Hello world. '.repeat(200)}];DV++;
  for(let i=0;i<NI;i+=500){const a=[];for(let j=i;j<Math.min(NI,i+500);j++)a.push(['r'+j+'.jpg',new Blob([new Uint8Array(20+j%50)])]);await putImgs(a)}},[NW,NI]);
@@ -44,7 +44,7 @@ if(!process.env.PERF){
  // eşitleme sırasında sürekli çalışılıyor: iş kesilmez, geç değişiklik sonraki seferde gider
  await p.evaluate(()=>{for(let i=0;i<400;i++)D.words['en:w'+i].lv=2;DV++});let k=0;onPut=async n=>{if(/^w-/.test(n))await p.evaluate(k=>{for(let i=0;i<30;i++)D.words['en:w'+(k*30+i)].tr='çalışırken '+k;DV++},k++)};
  m=await sync('çalışırken');onPut=null;assert.match(m[0],/Eşitlendi/,m.join());assert.equal(m[1],null);await sync('ardından');
- const all={};for(const f of F.values())if(/^w-/.test(f.name))Object.assign(all,JSON.parse(f.body[0]===0x1f?zlib.gunzipSync(f.body):f.body));assert.deepEqual(all,await p.evaluate(()=>JSON.parse(JSON.stringify(D.words))),'Drive = telefon');
+ const DW=require('./drive-words.js'),all=DW([...F.values()].filter(f=>/^wx?-/.test(f.name)).map(f=>({...f,data:JSON.parse(f.body[0]===0x1f?zlib.gunzipSync(f.body):f.body)})))(DW.shardOf);assert.deepEqual(all,await p.evaluate(()=>JSON.parse(JSON.stringify(D.words))),'Drive = telefon');
  // akış yeni kaydı göstermiyor: tam listeye dönülür, ders iki kez yüklenmez
  feedOn=false;await p.evaluate(()=>{D.texts.push({id:'t2',l:'en',n:'İki',t:'Second lesson.'});DV++});await sync('akış bozuk');assert(puts().includes('PUT L-t2'));await sync('akış bozuk 2');assert.deepEqual(puts(),[]);feedOn=true;
  noApi=true;await one();await sync('api yok');assert.equal(puts().length,1);await sync('api yok 2');assert.deepEqual(puts(),[]);noApi=false;

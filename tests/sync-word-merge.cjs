@@ -131,7 +131,7 @@ const run=f=>f.c.testRun(()=>{},true);
  {
   const {x,keys}=await batchFixture();x.allow(true);
   let calls=0,consent;
-  const result=await x.c.testRun(t=>{if(t.startsWith('Kelime parçaları')&&++calls===4)consent=x.c.syncUseDevice()},true);
+  const result=await x.c.testRun(t=>{if(t.startsWith('Değişen kelimeler eşit')&&++calls===4)consent=x.c.syncUseDevice()},true);
   await consent;assert.equal(result.batch,keys.length);assert.equal(x.kv.get('syncConflictCopies').length,keys.length);
   assert.equal(Object.keys(x.kv.get('sync').wconf).length,0);
  }

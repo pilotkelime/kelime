@@ -1,0 +1,6 @@
+// v902 sınama yardımcısı: Drive'daki kelimelerin geçerli hâli = parçalar (w-<n>) + işlenmemiş değişiklik kayıtları (wx-<cihaz>). files: {name,appProperties,data}
+module.exports=files=>{const o={},seen={},src=[];for(const f of files)if(/^w-\d+$/.test(f.name))for(const k in f.data){o[k]=f.data[k];}
+ const sh=f=>f.shard;const S={},H={};for(const f of files)if(/^w-\d+$/.test(f.name))H[f.name.slice(2)]=(f.appProperties||{}).h;for(const f of files)if(/^w-\d+$/.test(f.name)){const p=f.appProperties||{};S[f.name.slice(2)]=p.x===p.h?p:{}}
+ for(const f of files)if(/^wx-/.test(f.name)){const d=f.name.slice(3);for(const k in f.data.e)src.push({k,d,...f.data.e[k]})}
+ return shard=>{const live=src.filter(x=>!(x.w&&x.w===(H[shard(x.k)]||''))&&x.n>+((S[shard(x.k)]||{})['o_'+x.d]||0)).sort((a,b)=>a.t-b.t);for(const x of live){if(x.v===null)delete o[x.k];else o[x.k]=x.v}return o}};
+module.exports.shardOf=(()=>{const shardOf=k=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<k.length;i++){const c=k.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return parseInt((4294967296*(2097151&h2)+(h1>>>0)).toString(36).slice(-6),36)%64};return shardOf})();

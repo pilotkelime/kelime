@@ -12,7 +12,7 @@ async function phone(){const ctx=await b.newContext({viewport:{width:412,height:
   if(pa==='changes'){const ids=[...new Set(feed.slice(+u.searchParams.get('pageToken')))];return js({newStartPageToken:String(feed.length),changes:ids.map(i=>F.has(i)?{fileId:i,removed:false,file:{...meta(F.get(i)),trashed:false}}:{fileId:i,removed:true})})}
   if(fid&&/revisions/.test(fid)){const[a,,c]=fid.split('/');return c?r.fulfill({status:200,headers:H,body:F.get(a).revs.find(x=>x.id===c).body}):js({revisions:F.get(a).revs.map(x=>({id:x.id,modifiedTime:'2026-12-23T00:00:00Z',size:'1'}))})}
   if(fid){const f=F.get(fid);if(failGet&&failGet(f))return r.fulfill({status:500,headers:H,body:'x'});const m=/bytes=(\d+)-(\d+)/.exec(q.headers().range||'');if(m){ranged++;return r.fulfill({status:206,headers:H,body:f.body.subarray(+m[1],+m[2]+1)})}if(/zip$/.test(f.name))wholeN++;return r.fulfill({status:200,headers:H,body:f.body})}
-  let all=[...F.values()];if(u.searchParams.get('spaces')==='appDataFolder'){all=all.filter(f=>!vis(f));if(/w-/.test(Q))all=all.filter(f=>/^w-|^rest$|^revlog$|^gemref$/.test(f.name))}
+  let all=[...F.values()];if(u.searchParams.get('spaces')==='appDataFolder'){all=all.filter(f=>!vis(f));if(/w-/.test(Q))all=all.filter(f=>/^wx?-|^rest$|^revlog$|^gemref$/.test(f.name))}
   else{all=all.filter(vis);const k=/key='(\w+)' and value='(\w+)'/.exec(Q);if(k)all=all.filter(f=>(f.appProperties||{})[k[1]]===k[2]);if(/kelime-yedek/.test(Q))all=all.filter(f=>/^kelime-(yedek|resim-ek)-/.test(f.name))}
   return js({files:all.map(meta)})});
  await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&window.lxYedek);
@@ -34,7 +34,7 @@ await A.evaluate(()=>putImgs([['en1 ğ.jpg',new Blob([new Uint8Array(4444).fill(
 // bugünkü düzeltmeler, yeni ve silinen kelime, çalışma
 await A.evaluate(()=>{for(const l of['en','de','ru']){for(let i=0;i<150;i++){const w=D.words[l+':w'+i];w.tr='YENİ '+i;w.amod=9000;w.lv=4;w.sc={...w.sc,lr:9000,reps:9}}D.words[l+':yeni']={l,w:'yeni',tr:'taze',s:1,lv:1,amod:9000,sc:{t:0,due:0,ivl:0,fac:0,reps:0,lapses:0,step:0,pos:5}};delete D.words[l+':w299']}D.texts[0].t='Yeni metin';D.texts[0].mt=9000;D.revlog.push({t:9000,k:'de:w1',e:4});DV++;save()});await sync(A);await A.evaluate(()=>lxQuick.now());
 const now=await snap(A),img=await pics(A);assert(Object.values(img).every(x=>x!==null));
-const drive=()=>{const o={};for(const f of F.values())if(/^w-/.test(f.name))Object.assign(o,JSON.parse(un(f.body)));return o};assert.deepEqual(drive(),now.w);
+const DW=require('./drive-words.js'),drive=()=>DW([...F.values()].filter(f=>/^wx?-/.test(f.name)).map(f=>({...f,data:JSON.parse(un(f.body))})))(DW.shardOf);assert.deepEqual(drive(),now.w);
 // 1) yeni telefon, tek düğme
 {const B=await phone();await B.evaluate(()=>go('bak'));await B.click('text=Geri yükle');if(process.env.SHOT)await B.locator('#lx-data-restore').screenshot({path:process.env.SHOT+'1.png'});log=[];await B.click('#lxYdGo');await B.waitForFunction(()=>/✅|yüklenemedi/.test(document.getElementById('lxYdRs')?.textContent||''),null,{timeout:60000});assert.deepEqual(await snap(B),now);assert.deepEqual(await pics(B),img);assert.deepEqual(drive(),now.w,'Drive değişmedi');assert(!log.some(x=>/ w-/.test(x)),log.join());await B.context().close()}
 // 2) yarıda kesilen geri yükleme: Drive'dan bir şey silinmez, eşitleme tamamlar

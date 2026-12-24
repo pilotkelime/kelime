@@ -113,7 +113,7 @@ async function list(full){
  const cid=localStorage.getItem(CID),me=await soft(async()=>(await get('about?fields=user(permissionId)')).user.permissionId);
  let c=null;try{c=full||!me?null:await kvGet(LISTKV)}catch(e){}
  if(c&&c.v===1&&c.tok&&c.cid===cid&&c.me===me&&Date.now()-c.at<7*864e5){
-  const got=await soft(async()=>{let pt=c.tok,n=0;const exp=(await kvGet(EXPKV))||[],seen=new Set();const coreP=get('files?spaces=appDataFolder&pageSize=1000&q='+encodeURIComponent("name contains 'w-' or name = 'rest' or name = 'revlog' or name = 'gemref'")+'&fields=nextPageToken,files(id,name,size,appProperties)');coreP.catch(()=>{});
+  const got=await soft(async()=>{let pt=c.tok,n=0;const exp=(await kvGet(EXPKV))||[],seen=new Set();const coreP=get('files?spaces=appDataFolder&pageSize=1000&q='+encodeURIComponent("name contains 'w-' or name contains 'wx-' or name = 'rest' or name = 'revlog' or name = 'gemref'")+'&fields=nextPageToken,files(id,name,size,appProperties)');coreP.catch(()=>{});
    for(;;){const j=await get('changes?spaces=appDataFolder&includeRemoved=true&pageSize=1000&pageToken='+encodeURIComponent(pt)+'&fields=nextPageToken,newStartPageToken,changes(fileId,removed,file(id,name,size,appProperties,trashed))');
     for(const x of j.changes||[]){n++;seen.add(x.fileId);if(x.removed||!x.file||x.file.trashed)delete c.m[x.fileId];else{const{trashed,...f}=x.file;c.m[x.fileId]=f}}
     if(j.nextPageToken){pt=j.nextPageToken;continue}if(!j.newStartPageToken)throw new Error('liste');c.tok=j.newStartPageToken;break}
@@ -287,6 +287,28 @@ async function localSizes(base,RI,mark,full){const LI={},db=await idb();
  await new Promise((ok,no)=>{const r=db.transaction('i').objectStore('i').openCursor();r.onsuccess=()=>{const c=r.result;if(c){if(!String(c.key).startsWith('t:')&&c.value&&c.value.size!==undefined)LI[c.key]=c.value.size;c.continue()}else ok()};r.onerror=()=>no(r.error)});
  base.imChk=Date.now();return LI}
 
+// ---------- v902: DEĞİŞİKLİK DOSYASI ----------
+// 64 kelime parçasının tamamı yerine yalnız DEĞİŞEN kelimeler gider. Her cihaz yalnız kendi dosyasına ('wx-<cihaz>') yazar: iki cihaz birbirinin kaydını ezemez.
+// Dosya: {n,e:{k:{v:kayıt|null(silindi),b:[üstüne yazılan sürümlerin özetleri],a:{cihaz:n} (görülüp aşılan kayıtlar),n,t}}}
+// Parça (w-<s>) tamamen yazılınca içine alınan değişiklikler appProperties 'o_<cihaz>'=n ile işaretlenir; n'den büyük kayıt parçada yoktur, hâlâ geçerlidir.
+// Geçerli sürüm = parça + geçerli kayıtlar (ovEff). Birbirini görmeden yazılmış iki kayıt birleştirilir, hiçbiri sessizce düşmez.
+const OV_SOFT=window.__lxOvSoft||1200/* sınama küçültür */,OV_HARD=OV_SOFT*2.5,OV_FOLD=6,OV_DEAD=7*864e5;
+const hv=v=>v===undefined||v===null?'-':hj(v);
+const ovSeen=f=>{const o={},p=f&&f.appProperties||{};if(p.x!==p.h)return o;/* parçayı son yazan eski sürüm: değişiklik dosyalarını görmemiştir, işaretlere güvenilmez */for(const k in p)if(k.startsWith('o_'))o[k.slice(2)]=+p[k]||0;return o};
+// Bir kelimenin hâlâ geçerli, başka bir kayıtla aşılmamış değişiklikleri
+function ovTop(list,seen){const v=list.filter(x=>x.n>(seen[x.d]||0));return v.filter(x=>!v.some(y=>y!==x&&y.a&&(y.a[x.d]||0)>=x.n)).sort((x,y)=>y.t-x.t||(x.d<y.d?-1:1))}
+// sv: parçadaki kayıt; dönüş {v,split}: split = birbirini görmemiş sürümler birleştirildi, sonuç kalıcı yazılmalı
+function ovEff(k,sv,top){
+ if(!top.length)return{v:sv,split:false};
+ const sh=hv(sv),own=top.every(x=>(x.b||[]).includes(sh)||hv(x.v)===sh),c=[];
+ for(const x of top)if(!c.some(y=>hv(y)===hv(x.v)))c.push(x.v);
+ if(!own&&!c.some(y=>hv(y)===sh))c.push(sv===undefined?null:sv);
+ let m=c[0];const bh=own&&sv?hj(sv):undefined,b=bh?[...wordHashes(sv),bh]:null;
+ for(const y of c.slice(1)){if(m===null||y===null){m=m===null?y:m;continue}
+  m=(b&&mergeWord(m,y,b,bh))||(b?null:noBaseMerge(k,m,y,true))||lastStudied(k,m,y,b,bh)}
+ return{v:m===null?undefined:m,split:c.length>1}}
+const ovDev=()=>Math.random().toString(36).slice(2,7);
+
 // ---------- ana eşitleme ----------
 async function run(say,interactive,policy){
  if(gateBusy||busy)return;if(!interactive&&(!autoEnabled()||restorePaused()))return;
@@ -324,7 +346,7 @@ async function runUnlocked(say,interactive,policy,recovering,mode){
   await refreshConflictPanel();say('Drive\'a bağlanılıyor…');markPending();const files=await list(recovering||pass.fresh),F={};markPending();
   base=(await kvGet('sync'))||{};base.wh=base.wh||{};base.wf=base.wf||{};base.wconf=base.wconf||{};base.sh=base.sh||{};base.rh=base.rh||{};base.im=base.im||{};
   // v809: Drive'da aynı adla iki kayıt kalmışsa (yarım kalmış eski yükleme) hep son eşitlenen kopya kullanılır; bir onu bir öbürünü görüp boşuna indirip yüklemez.
-  const known=n=>n==='rest'?base.rv:n==='revlog'?base.rl:n.startsWith('L-')?(base.th||{})[n.slice(2)]:base.sh[n];
+  const known=n=>n==='rest'?base.rv:n==='revlog'?base.rl:n.startsWith('L-')?(base.th||{})[n.slice(2)]:n.startsWith('wx-')?((base.x||{}).f||{})[n.slice(3)]?.h:String(base.sh[n]||'').split('~')[0];
   for(const f of files){const o=F[f.name];if(!o||(o.appProperties||{}).h!==known(f.name))F[f.name]=f}
   const dvAtStart=DV;
   // 1b) dersler: her ders ayrı küçük dosya (L-<id>); büyük tek dosya telefonda indirilemiyordu
@@ -382,8 +404,30 @@ async function runUnlocked(say,interactive,policy,recovering,mode){
   for(const k in L){lh[k]=hj(L[k]);byShard[shard(k)].push(k);if(lh[k]===base.wh[k]&&(!Array.isArray(base.wf[k])||base.wf[k][4]!==lh[k]))base.wf[k]=[...wordHashes(L[k]),lh[k]]}
   const baseByShard=Array.from({length:NSH},()=>[]);for(const k in base.wh)baseByShard[shard(k)].push(k);
   const changed=new Set();for(const k in L)if(lh[k]!==base.wh[k])changed.add(shard(k));for(const k in base.wh)if(!(k in L))changed.add(shard(k));
+  // v902: değişiklik dosyaları. Kendi dosyamız Drive'da son bıraktığımız gibi değilse (yarım kalmış yazma, geri yükleme) üstüne yazılmaz:
+  // o dosya başka bir cihazınki gibi okunur, bu cihaz yeni bir adla devam eder.
+  const X=base.x=base.x&&base.x.f?base.x:{dev:'',f:{}},xf={};
+  for(const n in F)if(n.startsWith('wx-'))xf[n.slice(3)]=F[n];
+  for(const d in X.f)if(!xf[d])delete X.f[d];
+  {const mine=xf[X.dev],c=X.f[X.dev];if(!X.dev||(X.put&&!mine)||(mine&&(!c||c.h!==mine.appProperties?.h))){X.dev=ovDev();X.put=false}}
+  await pool(Object.keys(xf).filter(d=>!X.f[d]||X.f[d].h!==xf[d].appProperties?.h),4,async d=>{const j=JSON.parse(await getText(xf[d].id));X.f[d]={h:xf[d].appProperties?.h,n:+j.n||0,e:j.e||{}}});
+  const ovBy=Array.from({length:NSH},()=>new Map());
+  // w: kayıt şu özetteki parçaya da yazıldı. Drive'daki parça hâlâ o ise kayıt yerleşmiştir; başka biri üstüne yazdıysa yeniden geçerli olur.
+  const curH=Array.from({length:NSH},(_,s)=>F['w-'+s]?.appProperties?.h);
+  for(const d in X.f)for(const k in X.f[d].e){const m=ovBy[shard(k)];if(X.f[d].e[k].w&&X.f[d].e[k].w===curH[shard(k)])continue;if(!m.has(k))m.set(k,[]);m.get(k).push({...X.f[d].e[k],d})}
+  const seenOf=Array.from({length:NSH},(_,s)=>ovSeen(F['w-'+s]));
+  const seen0=seenOf.map(o=>({...o})),ovTopOf=(s,k)=>ovTop(ovBy[s].get(k)||[],seenOf[s]);
+  const ovSig=s=>{const a=[];for(const k of ovBy[s].keys())for(const x of ovTopOf(s,k))a.push(x.d+':'+x.n+':'+k);return a.length?'~'+h53(a.sort().join('|')):''};
+  const remH=Array.from({length:NSH},(_,s)=>{const h=F['w-'+s]?.appProperties?.h;return h?h+ovSig(s):undefined});
+  const later=[],news=new Map(),fulls=new Set(),X0=X.f[X.dev]?.n||0,NX=X0+1;
   let delPlan=0,staleN=0;const newBase={},baseN0=Object.keys(base.wh).length;let noBaseN=0,lastCk=Date.now();
-  const todoN=[];for(let s=0;s<NSH;s++){const rem=F['w-'+s],rH=rem&&rem.appProperties&&rem.appProperties.h;if((!!rH&&rH!==base.sh['w-'+s])||changed.has(s)||(!rem&&base.sh['w-'+s]!==undefined))todoN.push(s)}
+  const todoN=[];for(let s=0;s<NSH;s++){const rem=F['w-'+s],rH=remH[s];if((!!rH&&rH!==base.sh['w-'+s])||changed.has(s)||(!rem&&base.sh['w-'+s]!==undefined))todoN.push(s)}
+  // Değişiklik dosyaları büyüdükçe en çok kayıt taşıyan birkaç parça tamamen yazılır ve kayıtları dosyadan düşer.
+  const allFull=recovering||KEEP_LOST;
+  if(!allFull&&changed.size){let nCh=0;for(const k in L)if(lh[k]!==base.wh[k])nCh++;for(const k in base.wh)if(!(k in L))nCh++;
+   // Toplu değişiklik (yüzlerce kelime) eskisi gibi bir kerede parçalara yazılır; küçük eşitlemede toplama da küçük kalır.
+   const bulk=nCh>OV_SOFT/2,most=Math.min(OV_FOLD,1+Math.ceil(nCh/(OV_SOFT/64)));const cnt=Array.from({length:NSH},(_,s)=>{const q=new Set(ovBy[s].keys());for(const k of q)if(!ovTopOf(s,k).length)q.delete(k);for(const k of byShard[s])if(lh[k]!==base.wh[k])q.add(k);return[s,q.size]});
+   let tot=cnt.reduce((a,x)=>a+x[1],0);cnt.sort((a,b)=>b[1]-a[1]);for(const[s,c]of cnt){if(!c||!(bulk?tot>OV_SOFT/2:tot>OV_HARD||tot>OV_SOFT&&fulls.size<most))break;if(!F['w-'+s])continue;fulls.add(s);tot-=c;if(!todoN.includes(s))todoN.push(s)}}
   // Inspect every affected shard before asking for decisions. Never commit
   // a partial shard. A batch selected mid-run also covers earlier deferrals.
   const queue=todoN.slice(),deferred=[],blocked=new Set();if(todoN.length||Object.keys(base.wconf).length)dirty=true;
@@ -392,13 +436,14 @@ async function runUnlocked(say,interactive,policy,recovering,mode){
   // v807: parçalar aynı anda 4'er gider. Kullanıcı o sırada çalışıyorsa eşitleme kesilmez: yalnız o parça taze hâliyle yeniden denenir.
   const oneShard=async s=>{for(let a=0;;a++){try{return await shardRun(s,a)}catch(e){if(e.message!==CHANGED||a>=5)throw e;await sleep(20)}}};
   const shardRun=async(s,again)=>{
-   const name='w-'+s,rem=F[name],rHash=rem&&rem.appProperties&&rem.appProperties.h;
+   const name='w-'+s,rem=F[name],rHash=remH[s],fold=fulls.has(s);
    const remoteChanged=!!rHash&&rHash!==base.sh[name],forceUp=!rem&&base.sh[name]!==undefined;
-   const localChanged=changed.has(s)||forceUp;
+   const localChanged=changed.has(s)||forceUp||fold;
    if(!remoteChanged&&!localChanged)return;
-   say('Kelime parçaları eşitleniyor… '+(NSH-todoN.length+doneN)+'/'+NSH+' · '+(todoN.length-doneN)+' kaldı');
-   let R={};if(remoteChanged)R=JSON.parse(await getText(rem.id));
-   const keys=new Set([...byShard[s],...baseByShard[s],...Object.keys(R)]),fin={},sops=[],chosen=[],nbLost=[];let differsFromRemote=false;
+   say('Değişen kelimeler eşitleniyor… '+doneN+'/'+todoN.length);
+   let R={},R0h='';const split=new Set(),raw={};if(remoteChanged){R=JSON.parse(await getText(rem.id));R0h=hj(R);
+    for(const k of ovBy[s].keys()){const top=ovTopOf(s,k);if(!top.length)continue;raw[k]=hv(R[k]);const o=ovEff(k,R[k],top);if(o.split)split.add(k);if(o.v===undefined)delete R[k];else R[k]=o.v}}
+   const keys=new Set([...byShard[s],...baseByShard[s],...Object.keys(R)]),fin={},sops=[],chosen=[],nbLost=[];let differsFromRemote=split.size>0;
    if(again||DV!==hashDV)for(const k of keys)lh[k]=hj(D.words[k]);
    const assertUnchanged=()=>{for(const k of keys)if(hj(D.words[k])!==lh[k])throw new Error(CHANGED)};
    let unresolved=false,partDeletes=0;
@@ -434,7 +479,7 @@ async function runUnlocked(say,interactive,policy,recovering,mode){
     if(!pass.device)deferred.push(s);
     return
    }
-   const needUp=remoteChanged?(differsFromRemote||forceUp):localChanged;
+   const needUp=fold||(remoteChanged?(differsFromRemote||forceUp):localChanged);
    if(delPlan+partDeletes>500&&delPlan+partDeletes>baseN0*0.2)throw new Error('Çok sayıda kelime ('+(delPlan+partDeletes)+') silinecek görünüyor. Güvenlik için eşitleme durduruldu. Gerekirse bana yaz.');
    assertUnchanged();
    if(nbLost.length&&(KEEP_LOST||recovering))await kvPut('syncReplaced-'+s,{at:Date.now(),items:nbLost});
@@ -442,21 +487,41 @@ async function runUnlocked(say,interactive,policy,recovering,mode){
     if(KEEP_LOST||recovering)await archiveChoices(chosen);
     // Re-read before applying an explicit choice. Drive has no atomic
     // cross-device transaction here, so this only narrows the upload race.
-    if(hj(JSON.parse(await getText(rem.id)))!==hj(R))throw new Error('Drive kaydı değişti. Seçim uygulanmadı; yeniden eşitle.');
+    if(hj(JSON.parse(await getText(rem.id)))!==R0h)throw new Error('Drive kaydı değişti. Seçim uygulanmadı; yeniden eşitle.');
    }
    assertUnchanged();delPlan+=partDeletes;let nh=rHash;
    // Gönderilen sürümün özetleri: gönderim sırasında telefonda değişen kelime, sonraki eşitlemede olağan bir yerel değişiklik sayılır.
    const fh={},fw={},was={};for(const k in fin){fh[k]=fin[k]===L[k]?lh[k]:hj(fin[k]);fw[k]=[...wordHashes(fin[k]),fh[k]]}for(const[k,,h]of sops)if(L[k]!==undefined)was[k]=[...wordHashes(L[k]),h];
-   if(needUp){const str=JSON.stringify(fin);nh=h53(str);await put(name,str,'application/json',rem&&rem.id,{h:nh})}
+   const diff=[];if(needUp)for(const k of keys){const a=k in fin?fh[k]:'-',b=remoteChanged?hv(R[k]):(base.wh[k]||'-');if(a!==b||split.has(k))diff.push([k,b])}
+   // Az değişiklik: yalnız o kelimeler değişiklik dosyasına girer. Parça yoksa, çoğu değiştiyse ya da toplama sırası geldiyse parça tamamen yazılır.
+   // Tamamen yazılan parçayı aynı anda başka bir cihaz da yazabilir (son yazan kalır): bu cihazın değişiklikleri yine de kendi dosyasında durur, parçaya yerleştiği Drive listesinde görülünce düşer.
+   const whole=needUp&&(allFull||fold||!rem||diff.length*3>keys.size),note=needUp&&(!whole||!allFull&&rem&&diff.length&&diff.length<=OV_SOFT/20);
+   if(whole){const str=JSON.stringify(fin),props={h:h53(str)};props.x=props.h;for(const d in X.f)props['o_'+d]=String(X.f[d].n);for(const d in seenOf[s])if(!X.f[d])props['o_'+d]=null;await put(name,str,'application/json',rem&&rem.id,props);nh=curH[s]=props.h;for(const d in X.f)seenOf[s][d]=X.f[d].n}
+   if(note)for(const[k,b]of diff){const top=ovBy[s].get(k)||[],live=top.filter(x=>x.n>(seen0[s][x.d]||0)),a={},bs=[];
+    for(const x of live){for(const d in x.a||{})a[d]=Math.max(a[d]||0,x.a[d]);a[x.d]=Math.max(a[x.d]||0,x.n);bs.push(...(x.b||[]),hv(x.v))}
+    const u=[...new Set([...(raw[k]?[raw[k]]:[]),...bs,b])];news.set(k,{v:k in fin?fin[k]:null,b:u.length>14?[u[0],...u.slice(-13)]:u,a,n:NX,t:Date.now(),...(whole?{w:nh}:{})})}
+   const commit=()=>{
    for(const[k,v0,h]of sops){let v=v0;const now=D.words[k];
     if(hj(now)!==h){if(now===undefined)continue;/* gönderim sürerken bu kelime telefonda da değişti: iki değişiklik birleşir, birleşemezse telefondaki kalır */v=v0&&was[k]?mergeWord(now,JSON.parse(JSON.stringify(v0)),was[k],h):null;if(!v)continue}
     if(v===undefined)delete D.words[k];else D.words[k]=v;applied++}
-   if(nh!==undefined)base.sh[name]=nh;
+   if(note)nh=(whole?nh:rem.appProperties.h)+ovSig(s);if(nh!==undefined)base.sh[name]=nh;
    pass.count+=chosen.filter(x=>x.batch).length;
-   for(const k of keys){blocked.delete(k);delete base.wconf[k];if(k in fin){base.wh[k]=fh[k];base.wf[k]=fw[k]}else{delete base.wh[k];delete base.wf[k]}}
-   doneN++;if(doneN%10===0||doneN===todoN.length)say('Kelime parçaları eşitleniyor… '+(NSH-todoN.length+doneN)+'/'+NSH+' · '+(todoN.length-doneN)+' kaldı');if(Date.now()-lastCk>15000){lastCk=Date.now();await ckpt()}};
+   for(const k of keys){blocked.delete(k);delete base.wconf[k];if(k in fin){base.wh[k]=fh[k];base.wf[k]=fw[k]}else{delete base.wh[k];delete base.wf[k]}}};
+   if(note)later.push(commit);else commit();
+   doneN++;if(doneN%10===0||doneN===todoN.length)say('Değişen kelimeler eşitleniyor… '+doneN+'/'+todoN.length);if(Date.now()-lastCk>15000){lastCk=Date.now();await ckpt()}};
   const par=recovering||KEEP_LOST?1:4;await pool(queue,par,oneShard);
   while(pass.device&&deferred.length)await pool(deferred.splice(0),par,oneShard);
+  // Değişiklik dosyası tek istekte gider; ortak geçmiş ancak yazma başarılı olunca ilerler. Yarıda kesilirse hiçbir şey eşitlenmiş sayılmaz, sonraki sefer aynı kelimeler yeniden gider.
+  if(news.size){say('Değişen kelimeler gönderiliyor… '+news.size+' kelime');const me=X.f[X.dev],e={};
+   if(me)for(const k in me.e){const s=shard(k);if(!news.has(k)&&ovTop(ovBy[s].get(k)||[],seen0[s]).some(x=>x.d===X.dev))e[k]=me.e[k]}
+   for(const[k,x]of news)e[k]=x;
+   const str=JSON.stringify({n:NX,e}),h=h53(str),snap=JSON.parse(str);await put('wx-'+X.dev,str,'application/json',xf[X.dev]&&xf[X.dev].id,{h,t:String(Date.now())});
+   X.f[X.dev]={h,...snap};X.put=true;
+   for(const k in e){const m=ovBy[shard(k)],a=(m.get(k)||[]).filter(x=>x.d!==X.dev);if(!snap.e[k].w||snap.e[k].w!==curH[shard(k)])a.push({...snap.e[k],d:X.dev});m.set(k,a)}
+   }
+  if(later.length){for(const f of later)f();dirty=true;await ckpt()}
+  // Bir haftadır değişmeyen ve bütün kayıtları parçalara işlenmiş eski cihaz dosyası silinir.
+  for(const d in xf)if(d!==X.dev&&news.size&&Date.now()-(+xf[d].appProperties?.t||Date.now())>OV_DEAD&&X.f[d]&&!Object.keys(X.f[d].e).some(k=>ovTopOf(shard(k),k).some(x=>x.d===d)))try{await api('https://www.googleapis.com/drive/v3/files/'+xf[d].id,{method:'DELETE'});delete X.f[d]}catch(e){if(hardStop(e))throw e}
   pass.open=false;
   if(blocked.size){
    resumeWanted=false;
@@ -721,5 +786,5 @@ document.addEventListener('visibilitychange',()=>{
  if(autoEnabled()&&!busy&&!stopReq&&(pending()||resumeWanted||localStorage.getItem(ERR)))setTimeout(reconnect,600);
  if(Date.now()-lastRun>(localStorage.getItem(ERR)?20*1000:5*60*1000))setTimeout(auto,800)
 });
-window.syncDebug={token,permConnect,perm,permOffer,pending,setInter:v=>{inter=!!v},staleRemote,h53,decide,shard,auto,silentToken,wordHashes,mergeWord,chooseConflict,conflictPanelHtml,idleSide,noBaseMerge};
+window.syncDebug={token,permConnect,perm,permOffer,pending,setInter:v=>{inter=!!v},staleRemote,h53,decide,shard,auto,silentToken,wordHashes,mergeWord,chooseConflict,conflictPanelHtml,idleSide,noBaseMerge,ovTop,ovEff};
 })();
