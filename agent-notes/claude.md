@@ -1252,3 +1252,7 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Pilot (ekran görüntüsü): Kirche 2. anlamda "Kilise <b>teşkilatı</b>" yarım kalındı. lingq.js lxTrGrow: kayıtlı kalın, anlamdaki çok kelimeli karşılığın ("kilise teşkilatı") bir parçasıysa ve karşılık çeviride bitişik geçiyorsa kalın bütününe genişler. Yalnız gösterim, kayıt değişmez; lxTrHl içinden (kelime penceresi, sözlük, dersler) ve anki.js lxStdSent'ten (Anki modu) çalışır.
 - Düğmeler: hoparlör + bayrak artık `.pfg` sarmalında, satır sonunda ayrılmaz; .pfl negatif kenar boşluğu kalktı, vurgu 26 px (content-box), dokunma alanı 38×34. Seçici değişti: `.psent>.pfg>.psp` / `.ptr`.
 - Test: tests/sent-buttons-v881.cjs (en/de/ru, açık/koyu, 1 ve 2 resim, 412×915). Değişiklikten önce de kırık: sent-tr-fill-v786, icon-system, sense-sent-tr, pic-share. Pilot'un telefonunda denenmedi.
+
+## 24.12.2026 — v882: sözlük arama kutusunda büyüteç ve akan ipucu
+- Pilot: kutunun içinde solda büyüteç; "Aradığınız İngilizce kelimeyi … yazın" ipucu, sığmıyorsa sola aksın; bütün dillerde. lemma.js dqHintText (dil adı LNAME'den, yeni dil kendiliğinden) + dqHintFit (sığarsa durur, sığmazsa .go ile kesintisiz akar). Gerçek placeholder saydam ama duruyor (mikrofon/✕ geçişi :placeholder-shown'a bağlı). Hareketi azalt ayarında akmaz.
+- Test: tests/dict-search-hint-v882.cjs (en/de/ru, açık/koyu, 412×915). voice-search-v838, pic-hold-search-v880, dict-net geçti. Pilot'un telefonunda denenmedi.
