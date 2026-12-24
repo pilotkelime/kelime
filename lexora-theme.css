@@ -5158,3 +5158,20 @@ dialog.lx-ask button small{font-weight:500;font-size:.8rem;opacity:.85;color:inh
 /* v876 (Pilot): Anki modu sayaçları koyu temada gerçek AnkiDroid'in koyu tema renkleri (açık mavi / kırmızı / yeşil, sıfır soluk gri). Eski koyu lacivert (#303f9f) koyu zeminde okunmuyordu. Açık temada değişmez. */
 :root[data-theme=dark] .ad-cnt .cn,:root[data-theme=dark] .rtop-anki .rcounts .cn,:root[data-theme=dark] .rc-n .cn,:root[data-theme=dark] .rc-stats .s-n b{color:#42a5f5!important}:root[data-theme=dark] .ad-cnt .cl,:root[data-theme=dark] .rtop-anki .rcounts .cl,:root[data-theme=dark] .rc-n .cl,:root[data-theme=dark] .rc-stats .s-l b{color:#ef5350!important}:root[data-theme=dark] .ad-cnt .cr,:root[data-theme=dark] .rtop-anki .rcounts .cr,:root[data-theme=dark] .rc-n .cr,:root[data-theme=dark] .rc-stats .s-r b{color:#66bb6a!important}:root[data-theme=dark] .ad-cnt .z{color:rgba(255,255,255,.3)!important}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ad-cnt .cn,:root:not([data-theme=light]) .rtop-anki .rcounts .cn,:root:not([data-theme=light]) .rc-n .cn,:root:not([data-theme=light]) .rc-stats .s-n b{color:#42a5f5!important}:root:not([data-theme=light]) .ad-cnt .cl,:root:not([data-theme=light]) .rtop-anki .rcounts .cl,:root:not([data-theme=light]) .rc-n .cl,:root:not([data-theme=light]) .rc-stats .s-l b{color:#ef5350!important}:root:not([data-theme=light]) .ad-cnt .cr,:root:not([data-theme=light]) .rtop-anki .rcounts .cr,:root:not([data-theme=light]) .rc-n .cr,:root:not([data-theme=light]) .rc-stats .s-r b{color:#66bb6a!important}:root:not([data-theme=light]) .ad-cnt .z{color:rgba(255,255,255,.3)!important}}
+
+/* v880: sözlük araması: mikrofon kutunun içinde; yazı varken yerinde ✕ */
+#v .dsearch{position:relative}
+#v .dsearch input#dq{width:100%;min-width:0;padding-right:52px}
+#v .dsearch input#dq::-webkit-search-cancel-button,#v .dsearch input#dq::-webkit-search-decoration{-webkit-appearance:none;display:none}
+#v .dsearch :is(.dmic,.dclr){position:absolute;right:3px;top:0;bottom:0;margin:auto 0;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--ac)}
+#v .dsearch .dclr{color:inherit;opacity:.65;font-size:18px;line-height:1}
+#v .dsearch .dmic .lx-i{margin:0}
+#v .dsearch .dmic.on{background:var(--ac);color:#fff}
+#v .dsearch input#dq:placeholder-shown~.dclr,#v .dsearch input#dq:not(:placeholder-shown)~.dmic{display:none}
+
+/* v880: çok anlamlı kartta küçük resme basılı tutunca geçici büyütme */
+#sh .pgrid .pimg img.pic{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+#lxPicZoom{position:fixed;inset:0;z-index:100001;display:grid;place-items:center;background:rgba(0,0,0,.72);pointer-events:none;animation:lxpz .14s ease-out}
+#lxPicZoom img{display:block;object-fit:contain;border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+@keyframes lxpz{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){#lxPicZoom{animation:none}}

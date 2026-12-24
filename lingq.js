@@ -531,3 +531,14 @@ setTimeout(()=>{if(typeof D!=='undefined')lxFixLongEx()},2500);
 })();
 // v798: 3:4'e yakın (±%15) kart resmi standart çerçeveyi doldurur
 document.addEventListener('load',e=>{const t=e.target;if(t&&t.matches&&t.matches('.pgrid .pimg img.pic')&&t.naturalWidth){const r=t.naturalWidth/t.naturalHeight/.75;t.classList.toggle('fit34',r>.85&&r<1.18)}},true);
+// v880 (Pilot): çok anlamlı kartta küçük resme kısa süre BASILI TUTUNCA resim ekranda büyür, parmak kalkınca kapanır. Tek dokunuş ve kaydırma büyütmez. Bütün diller aynı.
+(function(){const SEL='#sh .pgrid .pimg img.pic',HOLD=350;let st=null;
+ const off=()=>{if(!st)return;clearTimeout(st.tm);if(st.el){st.el.remove();window._lxNoClick=Date.now()}st=null};
+ const open=()=>{const im=st&&st.im;if(!im||!im.isConnected||!im.naturalWidth){st=null;return}const r=im.naturalWidth/im.naturalHeight,w=Math.min(innerWidth*.94,innerHeight*.86*r),d=document.createElement('div');d.id='lxPicZoom';d.innerHTML='<img alt="">';const g=d.firstChild;g.src=im.currentSrc||im.src;g.style.width=Math.round(w)+'px';g.style.height=Math.round(w/r)+'px';document.body.appendChild(d);st.el=d;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}};
+ document.addEventListener('pointerdown',e=>{off();const im=e.isPrimary&&!e.button&&e.target.closest&&e.target.closest(SEL);if(!im)return;st={im,id:e.pointerId,x:e.clientX,y:e.clientY,el:null,tm:setTimeout(open,HOLD)}},true);
+ document.addEventListener('pointermove',e=>{if(st&&!st.el&&e.pointerId===st.id&&Math.hypot(e.clientX-st.x,e.clientY-st.y)>12)off()},true);
+ for(const ev of['pointerup','pointercancel'])document.addEventListener(ev,e=>{if(st&&e.pointerId===st.id)off()},true);
+ addEventListener('blur',off);document.addEventListener('visibilitychange',off);
+ document.addEventListener('touchmove',e=>{if(st&&st.el&&e.cancelable){e.preventDefault();e.stopPropagation()}},{passive:false,capture:true});
+ for(const ev of['contextmenu','dragstart'])document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest(SEL))e.preventDefault()},true);
+})();

@@ -1241,3 +1241,9 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 ## 23.12.2026 — v877: Anki modunda arka yüz sayfa başından açılır
 - Pilot: "arka yüzü açınca sayfa ortalardan başlıyor; resmi tam görecek şekilde sayfa başından açılsın, hiçbir şey küçülmesin". anki.js kart içi betik (NOFIT, go2): cevap çizgisine (#answer) kaydırma kaldırıldı → scrollTo(0,0). Küçültme yok; devamı kaydırılarak görülür. ESKİ KURALIN TERSİ: tests/rev-scroll-answer.cjs önceden 'cevap açılınca kart yukarı kaymalı' diyordu, yeni isteğe göre güncellendi (sy=0, resim üstte).
 - Geçti: rev-scroll-answer, rev-freq-nofit, keep-place-v852, sense-check-preview, card-top-v824, card-pic-no-crop. course-cards-v801 değişiklikten önce de kırık (scrollIntoView zaman aşımı), known-failing'de yok. Yalnız telefon ikizinde denendi.
+
+## 24.12.2026 — v880: çok anlamlı kartta basılı tutunca resim büyür; arama kutusunun içinde mikrofon / ✕
+- Pilot: (1) birden çok küçük resmi olan kartta resme biraz uzun basınca (tek dokunuş değil) resim geçici olarak ekranda büyüsün; (2) sözlük aramasında mikrofon kutunun içinde olsun, yazı yazılınca yerine ✕ gelsin.
+- lingq.js sonu: '#sh .pgrid .pimg img.pic' üstünde 350 ms basılı tutma → #lxPicZoom; parmak kalkınca kapanır; 12 px kayarsa iptal. Tek resimli kartta yok. Kart ortak olduğu için derslerde de aynı. Anki modundaki kart (iframe) kapsam dışı.
+- lemma.js: #dmic ve #dclr kutunun içinde, görünürlük yalnız CSS (:placeholder-shown); dqClear(). voice-search-v838 testi buna göre güncellendi.
+- Test: tests/pic-hold-search-v880.cjs (en/de/ru, açık/koyu, gerçek dokunma olayları, 412×915). voice-search, dict-net, dict-sense-sheet, dict-filter-sheet, drag-select, card-pairs, phrase-level-img, dict-kind, version-sync geçti. Telefon ikizinde ve deneme kartıyla denendi; Pilot'un telefonunda denenmedi.

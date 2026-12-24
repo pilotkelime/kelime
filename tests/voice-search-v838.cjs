@@ -13,10 +13,12 @@ for(const [l,code,word,trw] of [['en','en-GB','Garden.','bahçe'],['de','de-DE',
  await p.evaluate(w=>__sr.at(-1).say(w,true),word);await p.waitForTimeout(350);
  s=await p.evaluate(()=>({q:document.querySelector('#dq').value,dq,hid:document.querySelector('#dvoice').hidden,rows:[...document.querySelectorAll('#dlist .drow,#dlist [data-k]')].map(r=>r.innerText.split('\n')[0]).join('|')}));
  assert.equal(s.q,l==='de'?'Garten':word.replace('.','').toLowerCase(),l+' kutuya yazıldı');assert(s.hid);assert(!/house|haus/i.test(s.rows),'liste süzüldü: '+s.rows);
+ // v880: yazı varken mikrofonun yerinde ✕ var; önce temizlenir
+ const clr=async()=>{await p.click('#dclr');await p.waitForTimeout(260)};await clr();
  // Türkçe söyle
  await p.click('#dmic');await p.click('#dvoice .chip');assert.equal(await p.evaluate(()=>__sr.at(-1).lang),'tr-TR');await p.evaluate(()=>__sr.at(-1).say('Ev',true));await p.waitForTimeout(350);assert.equal(await p.$eval('#dq',e=>e.value),'ev');
  // vazgeç
- await p.click('#dmic');await p.click('#dvoice .chip:last-child');assert(await p.$eval('#dvoice',e=>e.hidden));assert(!(await p.$eval('#dmic',e=>e.classList.contains('on'))));
+ await clr();await p.click('#dmic');await p.click('#dvoice .chip:last-child');assert(await p.$eval('#dvoice',e=>e.hidden));assert(!(await p.$eval('#dmic',e=>e.classList.contains('on'))));
  // kopyalama: sözlükte yok, derste var
  const c=await p.evaluate(l=>{__cp.length=0;const w=Object.values(D.words)[0].w;card(w,w,l);const a=__cp.length;document.querySelector('#sh').innerHTML='';const t=tab;tab='lesson';try{card(w,'x '+w+' y',l)}catch(e){}const b2=__cp.slice();tab=t;document.querySelector('#sh').innerHTML='';return{a,b2,w}},l);
  assert.equal(c.a,0,'sözlükte kopyalanmaz');assert.deepEqual(c.b2,[c.w],'derste kopyalanır')}
