@@ -421,24 +421,35 @@ function lxHubOpen(l){try{const n=lxSlotWatch(l);if(n)toast('🖼 Cümlesi deği
 // v742: TEK resim kartı (Kart onarımı ekranı ve "Resimsiz kartlar" penceresi aynı kartı kullanır). Eski seçenek yığını yok:
 // her "indir" önem sırasındaki SIRADAKİ paketi verir (gönderilenler atlanır), resimleri yüklenince listeden düşer.
 function lxImgSection(l){return lxImgCard(l)}
+const lxDriveFlow=()=>{try{return !!localStorage.getItem('lexora-gclient')&&!!window.lxTxt}catch(e){return false}};
 function lxImgCard(l){l=l||lang();lxGslMigrate();try{lxSlotSentClean(l)}catch(e){}
  const SC=D.gslS||'act',sc=SC==='all'?undefined:SC,N=D.gslN||2000,all=lxSlotList(l,sc),sent=D.gslSent||{},wait=all.list.filter(x=>sent[x[0]]).length,fresh=all.list.length-wait,nx=Math.min(N,fresh),
   miss=lxSlotCount(l),txt=(all.noSent||[]).concat(all.noTr||[]),red=lxRedSet(l).size,LN={en:'🇬🇧 İngilizce',de:'🇩🇪 Almanca',ru:'🇷🇺 Rusça'}[l]||l.toUpperCase(),f=n=>Number(n).toLocaleString('tr');
  const seg=(id,cur,opts,fn)=>`<div class="lx-gem-seg" role="group">${opts.map(([v,t])=>`<button type="button" class="${String(cur)===String(v)?'on':''}" onclick="${fn}('${l}','${v}')">${t}</button>`).join('')}</div>`;
  const firsts=all.list.filter(x=>!sent[x[0]]).slice(0,4).map(x=>esc(x[1].w)).join(', ');
- return `<section class="box lx-rep-card lx-gem" id="lxSlots"><div class="lx-rep-h"><b>🖼 Resim · Gemini · ${LN}</b><small>Resmi eksik kartlar çalışırken karşına çıkacağı sırayla indirilir (bugünün ve yakın günlerin kartları önce), kalanlar önem sırasıyla. Paketi yükleyince resmi gelenler düşer, gelmeyenler yeniden sıraya girer.</small></div>
-  <div class="lx-gem-stats"><div><b>${f(miss)}</b><small>resmi eksik</small></div><div><b>${f(wait)}</b><small>indirildi, yüklenmedi</small></div><div><b>${f(fresh)}</b><small>sırada</small></div></div>
-  <div class="lx-gem-f"><span>Kartlar</span>${seg('gslS',SC,[['all','Hepsi'],['act','Çalıştıklarım'],['known','Bilinen']],'lxGemScope')}<input type="hidden" id="gslS" value="${SC}"></div>
+ // v904 (Pilot: "yeni otomasyona göre düzenlesek mi, dosya falan yükleme ihtiyacı yok"): Drive bağlıysa kart durumu ve iki düğmeyi gösterir; dosya indirme/yükleme kapalı bölümde durur.
+ const manual=`  <div class="lx-gem-f"><span>Kartlar</span>${seg('gslS',SC,[['all','Hepsi'],['act','Çalıştıklarım'],['known','Bilinen']],'lxGemScope')}<input type="hidden" id="gslS" value="${SC}"></div>
   <div class="lx-gem-f"><span>Paket</span>${seg('gslN',N,[[500,'500'],[1000,'1.000'],[2000,'2.000'],[3000,'3.000']],'lxGemN')}<input type="hidden" id="gslN" value="${N}"></div>
   <button class="lx-btn lx-btn-primary lx-gem-go" onclick="lxSlotExportN('${l}')" ${nx?'':'disabled'}><span>⬇️ Gemini paketi indir</span><small>${nx?`sıradaki ${f(nx)} · çalışma sırasında ${f(wait+1)}–${f(wait+nx)}.${firsts?' · '+firsts+'…':''}`:fresh===0&&wait?'hepsi gönderildi, resimler bekleniyor':'indirilecek eksik yok'}</small></button>
   ${l==='en'||l==='de'?`<button class="lx-btn lx-btn-secondary" onclick="lxSlotExportBoth()">🇬🇧 + 🇩🇪 ikisini birlikte indir (her dilden ${f(N)})</button>`:''}
   ${red?`<button class="lx-btn lx-btn-secondary lx-rep-flag r" onclick="lxSlotExport('${l}',0,'red')">${lxIcon('flagRed','lx-fl')}Kırmızı bayraklı kartlar (${red})</button>`:''}
   <div class="lx-rep-row"><button class="lx-btn lx-btn-primary lx-rep-up" onclick="lxSlotPick('${l}')">⬆️ Paketi yükle</button><button class="lx-btn lx-btn-secondary" onclick="pickApkgFromDrive('${l}')">Drive'dan</button></div>
+  ${wait?`<button type="button" class="lx-gem-reset" onclick="lxSlotForget('${l}')">↺ Baştan başla <small>(bekleyen ${f(wait)} yeniden sıraya girer)</small></button>`:''}`,au=lxDriveFlow()&&!!window.lxGemOut&&lxGemOut.langs().includes(l),q=au?lxGemOut.count(l):0;
+ const late=`${txt.length?`<details class="dnl lx-gem-txt"><summary>✍️ Metni eksik ${f(txt.length)} kartın resmi bekler <small>(önce metni tamamlanır, sonra kendiliğinden sıraya girer)</small></summary><div>${txt.slice(0,80).map(esc).join(' · ')}${txt.length>80?' …':''}</div></details>`:''}`;
+ if(au)return `<section class="box lx-rep-card lx-gem" id="lxSlots"><div class="lx-rep-h"><b>🖼 Resim · Gemini · ${LN}</b><small>Resmi eksik ve kırmızı bayraklı kartlar Drive’a kendiliğinden konur, Gemini’nin çizdikleri saatte bir kendiliğinden alınır.</small></div>
+  <div class="lx-gem-stats"><div><b>${f(miss)}</b><small>resmi eksik</small></div><div><b>${f(q)}</b><small>Gemini’de sırada</small></div><div><b>${f(red)}</b><small>kırmızı bayraklı</small></div></div>
+  <div class="lx-rep-row"><button type="button" class="lx-btn lx-btn-primary" onclick="lxGemDriveNow(this)">Şimdi bak</button><button type="button" class="lx-btn lx-btn-secondary" onclick="showNewPics()">Son gelenler</button></div>
+  <small id="lxGemDriveInfo" style="display:block;margin-top:6px;opacity:.8;overflow-wrap:anywhere">${typeof lxGemDriveInfo==='function'?esc(lxGemDriveInfo()):''}</small><details id="lxGemDriveMoreBox" class="dnl"${typeof lxGemDriveDetail==='function'&&lxGemDriveDetail()?'':' hidden'}><summary>Ayrıntı</summary><small id="lxGemDriveMore" style="display:block;opacity:.8;overflow-wrap:anywhere;white-space:pre-line">${typeof lxGemDriveDetail==='function'?esc(lxGemDriveDetail()):''}</small></details>
+  ${late}
+  <details class="dnl lx-rep-file" id="lxImgFile"><summary>Dosyayla elle yap <small>(gerekmez, yedek yol)</small></summary><div class="lx-rep-more-b">${manual}</div></details>
+  <div id="lxPhotoStatus" role="status"></div></section>`;
+ return `<section class="box lx-rep-card lx-gem" id="lxSlots"><div class="lx-rep-h"><b>🖼 Resim · Gemini · ${LN}</b><small>Resmi eksik kartlar çalışırken karşına çıkacağı sırayla indirilir (bugünün ve yakın günlerin kartları önce), kalanlar önem sırasıyla. Paketi yükleyince resmi gelenler düşer, gelmeyenler yeniden sıraya girer.</small></div>
+  <div class="lx-gem-stats"><div><b>${f(miss)}</b><small>resmi eksik</small></div><div><b>${f(wait)}</b><small>indirildi, yüklenmedi</small></div><div><b>${f(fresh)}</b><small>sırada</small></div></div>
+  ${manual}
   <div class="lx-rep-row" style="display:block"><button class="lx-btn lx-btn-secondary" style="width:100%" onclick="lxGemDriveNow(this)">☁️ Drive'daki yeni Gemini paketlerini al</button><small id="lxGemDriveInfo" style="display:block;margin-top:6px;opacity:.8;overflow-wrap:anywhere">${typeof lxGemDriveInfo==='function'?esc(lxGemDriveInfo()):''}</small><details id="lxGemDriveMoreBox" class="dnl"${typeof lxGemDriveDetail==='function'&&lxGemDriveDetail()?'':' hidden'}><summary>Ayrıntı</summary><small id="lxGemDriveMore" style="display:block;opacity:.8;overflow-wrap:anywhere;white-space:pre-line">${typeof lxGemDriveDetail==='function'?esc(lxGemDriveDetail()):''}</small></details></div>
-  ${wait?`<button type="button" class="lx-gem-reset" onclick="lxSlotForget('${l}')">↺ Baştan başla <small>(bekleyen ${f(wait)} yeniden sıraya girer)</small></button>`:''}
   ${txt.length?`<details class="dnl lx-gem-txt"><summary>✍️ Metni eksik ${f(txt.length)} kart pakete girmez <small>(Türkçe anlamı ya da cümlesi yok; önce Metin bölümünden tamamla)</small></summary><div>${txt.slice(0,80).map(esc).join(' · ')}${txt.length>80?' …':''}</div></details>`:''}
   <div id="lxPhotoStatus" role="status"></div></section>`}
-function lxImgRefresh(l){const o=document.getElementById('lxSlots');if(!o)return;const st=document.getElementById('lxPhotoStatus'),keep=st?st.innerHTML:'';const t=document.createElement('div');t.innerHTML=lxImgCard(l);o.replaceWith(t.firstElementChild);const s2=document.getElementById('lxPhotoStatus');if(s2&&keep)s2.innerHTML=keep}
+function lxImgRefresh(l){const o=document.getElementById('lxSlots');if(!o)return;const st=document.getElementById('lxPhotoStatus'),keep=st?st.innerHTML:'',op=!!(document.getElementById('lxImgFile')||{}).open;const t=document.createElement('div');t.innerHTML=lxImgCard(l);o.replaceWith(t.firstElementChild);const s2=document.getElementById('lxPhotoStatus');if(s2&&keep)s2.innerHTML=keep;const d2=document.getElementById('lxImgFile');if(d2&&op)d2.open=true}
 function lxGemScope(l,v){D.gslS=v;save();lxImgRefresh(l)}
 function lxGemN(l,v){D.gslN=+v;save();lxImgRefresh(l)}
 // v742: bir kez — "gönderilenleri atla" artık her zaman açık (2.000 + 2.000 akışı için)
@@ -465,19 +476,25 @@ function lxRepairScreen(v){const l=['en','de','ru'].includes(lang())?lang():'en'
  yel=yellow.size;
  const tile=(n,t,c)=>`<div class="lx-rep-stat${c?' '+c:''}"><b>${n.toLocaleString('tr')}</b><small>${t}</small></div>`;
  const langs=[['en','🇬🇧 İngilizce'],['de','🇩🇪 Almanca'],['ru','🇷🇺 Rusça']].map(([k,t])=>`<button type="button" class="${k===l?'on':''}" onclick="lxRepairLang('${k}')">${t}</button>`).join('');
- const claude=`<section class="box lx-rep-card"><div class="lx-rep-h"><b>✍️ Metin · Tüm diller</b><small>Eksikleri bul → dosyayı yapay zekâya ver → gelen düzeltme dosyasını yükle. Onaylamadan kart değişmez.</small></div>
-  <div id="lxGapInfo" class="lx-gap-info" role="status" aria-live="polite">Kartlar denetleniyor…</div>
+ // v904: Drive bağlıysa metin işi kendiliğinden yürür: durum + "Şimdi bak" (ve onay bekleyen varsa "İncele"); dosya yolu "Diğer araçlar"da kapalı durur.
+ const auto=lxDriveFlow(),files=`<div id="lxGapInfo" class="lx-gap-info" role="status" aria-live="polite">Kartlar denetleniyor…</div>
   <div class="lx-rep-row lx-gap-row"><button type="button" class="lx-btn lx-btn-secondary" id="lxGapFind" onclick="lxGapRefresh(true)">🔍 Eksikleri bul</button><button type="button" class="lx-btn lx-btn-primary" id="lxGapGet" onclick="lxClaudeExport('gaps',0,this)" disabled>⬇️ İndir</button></div>
   <small class="sub">“Bul” bütün sözlüğü tek kurala göre denetler ve kaç kartta eksik olduğunu yazar. “İndir” yalnız eksiği olan kartları, eksik listesiyle birlikte indirir.</small>
   ${yel?`<button class="lx-btn lx-btn-secondary lx-rep-flag y" onclick="lxClaudeExport('flag')">${lxIcon('flagYellow','lx-fl')}Sarı bayraklı · tüm diller (${yel})</button>`:''}
   <button class="lx-btn lx-btn-primary lx-rep-up" onclick="lxClaudePick()">⬆️ Düzeltme dosyasını yükle</button>
-  <div id="lxClaudeStatus" role="status"></div></section>`;
- setTimeout(()=>{try{lxGapRefresh()}catch(e){}},80);
+  <div id="lxClaudeStatus" role="status"></div>`;
+ const claude=auto?`<section class="box lx-rep-card" id="lxTxtCard"><div class="lx-rep-h"><b>✍️ Metin · Claude · Tüm diller</b><small>Metni eksik ve sarı bayraklı kartlar Drive’a kendiliğinden konur, tamamlananlar kendiliğinden alınır.</small></div>
+  <div id="lxTxtStats">${lxTxt.stats()}</div>
+  <div class="lx-rep-row"><button type="button" class="lx-btn lx-btn-primary" onclick="lxTxt.now(this)">Şimdi bak</button><button type="button" class="lx-btn lx-btn-secondary" id="lxTxtHold" onclick="lxTxt.hold()"${lxTxt.holds()?'':' hidden'}><span>İncele (${lxTxt.holds()})</span></button></div>
+  <small id="lxTxtNote" class="sub" role="status">${esc(lxTxt.note())}</small></section>`:`<section class="box lx-rep-card"><div class="lx-rep-h"><b>✍️ Metin · Tüm diller</b><small>Eksikleri bul → dosyayı yapay zekâya ver → gelen düzeltme dosyasını yükle. Onaylamadan kart değişmez.</small></div>
+  ${files}</section>`;
+ if(!auto)setTimeout(()=>{try{lxGapRefresh()}catch(e){}},80);
  const N=D.gslN||1000,SC=D.gslS||'act',sentN=(()=>{try{return lxSlotSentClean(l)}catch(e){return 0}})();
  let img='';try{img=lxImgCard(l)}catch(e){}/* v758: bütün dillerde aynı (Rusça dahil) */
  let other='';try{const Q=lxTextQueues(l),C=lxQueueCounts(l),rows=Q.map((x,i)=>`<li><span>${esc(x.name)}</span><b>${C[i]<0?'…':C[i]}</b></li>`).join('');
   let audit='',bridge='';try{audit=lxAuditPanel()}catch(e){}try{bridge=bridgePanel()}catch(e){}
   other=`<details class="box lx-rep-more"><summary><b>Diğer araçlar</b> <small class="sub">geri alma, Anki planı</small></summary><div class="lx-rep-more-b">
+   ${auto?`<details class="dnl lx-rep-file" id="lxTxtFile" ontoggle="if(this.open)lxGapRefresh()"><summary>Metni dosyayla elle yap <small>(gerekmez, yedek yol)</small></summary><div class="lx-rep-more-b">${files}</div></details>`:''}
    <small class="sub">Kart dosyası indir (inceleme için)</small>
    <div class="lx-rep-row"><button class="lx-btn lx-btn-secondary" onclick="lxClaudeExport(true)">Çalıştığım kartlar</button><button class="lx-btn lx-btn-secondary" onclick="lxClaudeExport()">Tüm sözlük</button></div>
    <div class="lx-rep-row"><button class="lx-btn lx-btn-secondary" onclick="lxClaudeUndo()">Son düzeltmeyi geri al</button></div>

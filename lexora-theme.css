@@ -5311,3 +5311,7 @@ body.lx-swiping #dlist{overflow-x:clip}
 @keyframes lxpp{from{transform:scale(.8)}}
 #dlist .drow img.th{cursor:zoom-in}
 @media (prefers-reduced-motion:reduce){#lxPicZoom.pop img{animation:none}}
+/* v904: Kart onarımı otomasyon düzeni */
+.lx-rep-file{margin:0}.lx-rep-file>summary{min-height:44px;color:var(--muted)}.lx-rep-file .lx-rep-more-b{padding:4px 0}
+#v .lx-gem .lx-gem-seg button{min-height:44px!important}
+.lx-rep-row>[hidden]{display:none!important}
