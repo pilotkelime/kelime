@@ -1287,3 +1287,8 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Pilot'un Chrome'unda 200 rastgele asıl: 0 hata, 183'ü küçük kopyadan geniş (ortanca 640, %90 1440 px). 5.544 küçük resmin LingQ'da aslı yok (eski), oldukları gibi kalır; netleştirilmedi.
 - kapak resimleri artık loading=lazy. Toplayıcı (LQ_COLLECT) önce originalImageUrl alır → yeni kurs/dersin kapağı baştan büyük gelir.
 - Pilot'un Chrome'undaki IndexedDB 'lexoraKapakDers' artık gereksiz. Test: tests/kapak-ders-v888.cjs (en/de/ru/el, sahte resim). Telefonda denenmedi.
+
+## 24.12.2026 — v891: sözlük seviye kutusu yenilendi, silme kaldırıldı
+- Pilot (ekran görüntüsü): "Kelimeyi sil burada gerekli mi; daha şirin kutu, sağ üstte kelimeyi aç". lxLevelPick: küçük resim + kelime + Türkçe anlam, sağ üstte #lxLvOpen; satırla aynı kartı açan ortak lxRowOpen(k). Silme yalnız kelime kartının altında (#delw) ve toplu seçimde.
+- Seviye düğmeleri yuvarlak, renkler listedeki .lvc rozetleriyle aynı (--lv1..3, 4 noktalı); yazılar kendi düğmesinin altında.
+- Test: tests/level-box-v891.cjs (en/de/ru/el, açık/koyu, 412×915). Pilot'un telefonunda denenmedi.

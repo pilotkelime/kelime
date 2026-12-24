@@ -4528,7 +4528,6 @@ body.rdpagemode.vlmode #v>.vlhead{margin-top:4px}
 .lx-gap-info.warn{background:rgba(242,194,0,.16)}
 .lx-gap-info.ok{background:rgba(46,160,67,.14)}
 /* v764: seviye penceresinde "Kelimeyi sil" (ortalı, küçük, kırmızı yazı) */
-.lx-lvdel{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px auto 0;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:transparent;color:#c0392b;font:inherit;font-size:.92rem;font-weight:600}
 
 /* ===== v767: Ders Ayarları tek yer + ok/geri düğmesi standardı + sözlük Çalış düğmesi ===== */
 /* Ders Ayarları penceresi: blok ayarlar (başlık + seçenek sırası / açılır liste) */
@@ -5055,7 +5054,6 @@ body.dsel-mode #dlist .drow::before{width:30px!important;height:30px!important}
 .dp-tx p{margin:0 0 14px;display:grid;gap:3px}#sh2 .dp-tx span{font-size:17px;line-height:1.45;overflow-wrap:anywhere;text-align:left}#sh2 .dp-tx small{font-size:14.5px;line-height:1.4;opacity:.7;font-style:italic;text-align:left}.dp-tx .dp-more{opacity:.65;text-align:center;font-size:14px}
 /* v821 */
 #v .lqgrid .tool.del,#sh .lqgrid .tool.del,.lqgrid .tool.del{background:#c62828!important;border-color:#c62828!important;color:#fff!important}.lqgrid .tool.del :is(svg,.lx-i){color:#fff!important;stroke:currentColor}
-.lx-lvbox .lx-lvdel{background:#c62828!important;border-color:#c62828!important;color:#fff!important}.lx-lvbox .lx-lvdel svg{color:#fff!important;stroke:currentColor}
 .kf-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin:0 0 10px;border-radius:16px;background:var(--soft,#8882)}.kf-seg button{min-height:42px;margin:0;padding:0 4px;border:0;border-radius:12px;background:transparent;color:inherit;font-weight:700;font-size:14px;white-space:nowrap}.kf-seg button.on{background:var(--ac)!important;color:#fff!important}
 .drow:active{background:color-mix(in srgb,var(--ac) 14%,transparent)}
 .depo .kf-q input[type=search]{padding:0!important;margin:0!important;text-indent:0;font-size:17px;width:100%;border-radius:0!important}
@@ -5200,3 +5198,21 @@ dialog.lx-ask button small{font-weight:500;font-size:.8rem;opacity:.85;color:inh
 .kf-cv img.kf-im,.kf-feat .kf-cv img.kf-im{object-fit:cover}
 .dp-hero .kf-cv.dp-ban{height:auto;aspect-ratio:16/9;max-height:34vh}
 #v .cban{min-height:max(190px,min(56.25vw,360px))}#v .cban .cbo{min-height:max(190px,min(56.25vw,360px))}
+
+/* v891 sözlük seviye kutusu: resim + kelime + sağ üstte 'Kelimeyi aç'; seviye renkleri listedeki rozetlerle aynı */
+.lx-lvbox{box-sizing:border-box;padding:16px 16px 18px;border-radius:28px}
+.lx-lvtop{display:flex;align-items:center;gap:12px;text-align:left}
+.lx-lvtop>img{flex:0 0 56px;width:56px;height:56px;object-fit:cover;border-radius:16px;margin:0}
+.lx-lvw{flex:1;min-width:0}
+.lx-lvw b{font-size:1.2rem;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.lx-lvw small{display:block;margin:2px 0 0;font-size:.86rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lx-lvbox .lx-lvopen{flex:0 0 auto;align-self:flex-start;display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;min-height:44px;margin:0;padding:0 14px;border:0;border-radius:999px;background:color-mix(in srgb,var(--ac,#0d7e80) 13%,transparent);color:var(--ac,#0d7e80);font:inherit;font-size:.86rem;font-weight:700;white-space:nowrap}
+.lx-lvopen svg{width:18px;height:18px;margin:0;flex:0 0 auto}
+.lx-lvbox .lx-lvbtns,.lx-lvbox .lx-lvlab{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:0}
+.lx-lvbox .lx-lvbtns{margin:18px 0 0;justify-items:center}
+.lx-lvbox .lx-lvlab{margin-top:8px;min-height:1.2em}.lx-lvlab span{text-align:center;white-space:nowrap;font-size:.72rem}
+.lx-lvbox .lxl{flex:none;box-sizing:border-box;width:46px;height:46px;min-width:0;min-height:0;margin:0;padding:0;border-radius:50%;border:1px solid var(--line)}
+.lx-lvbox .lxl:is(.l1,.l2,.l3){border-color:transparent;color:var(--lvt)}
+.lx-lvbox .lxl.l1{background:var(--lv1)}.lx-lvbox .lxl.l2{background:var(--lv2)}.lx-lvbox .lxl.l3{background:var(--lv3)}
+.lx-lvbox .lxl.l4{background:transparent;border:2px dotted #c99a0a;color:var(--fg)}
+.lx-lvbox .lxl.on{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--ac)}
