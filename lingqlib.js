@@ -75,7 +75,9 @@ window.importPackData=function(P){let nL=0,nU=0,nA=0,first=null;lqApply.nT=0;con
 
 // ---- aynı dersin kopyalarını birleştir (aynı dil + aynı başlık + aynı metin). İlerlemesi/sesi en çok olan kalır, eksik alanlar kopyalardan tamamlanır,
 //      ders LingQ numaralı (lqid'li) kopyanın kursuna taşınır; boşalan kurs ensureCourses ile silinir. Silinen id'ler D.gone'a (eşitleme) yazılır.
-window.lqDedupeLessons=function(){const T=D.texts||[];if(T.length<2)return 0;const sig=(typeof DV!=='undefined'?DV:0)+'|'+T.length;if(window.__lqdd===sig)return 0;
+// v888: imza artık derslerin kendisinden (kimlik, ad ve metin boyu) çıkar; kelime değişikliği (DV) bütün ders metinlerini yeniden taratmaz.
+const lqDdSig=T=>{let h=T.length|0;for(const t of T){if(!t)continue;const id=String(t.id||'');for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))|0;h=(h*31+(t.t||'').length)|0;h=(h*31+(t.n||'').length*7+(t.cp?1:0)+(t.lqid?2:0)+(t.au?4:0)+(t.yt?8:0))|0}return T.length+'|'+h};
+window.lqDedupeLessons=function(){const T=D.texts||[];if(T.length<2)return 0;const sig=lqDdSig(T);if(window.__lqdd===sig)return 0;
  const nz=s=>String(s||'').replace(/\s+/g,' ').trim().toLowerCase(),G={};
  for(const t of T){if(!t||!t.id||!t.n||t.cp)continue;/* özel kursa eklenen kopya bilerek aynıdır */const x=nz(t.t);(G[t.l+'|'+nz(t.n)+'|'+(x.length>=20?x:'#'+(t.yt||t.au||t.id))]=G[t.l+'|'+nz(t.n)+'|'+(x.length>=20?x:'#'+(t.yt||t.au||t.id))]||[]).push(t)}
  const sc=t=>(t.done?1e6:0)+(t.pg||0)*10+(t.si||0)+(t.showTr?1:0)+(t.au?5:0)+(t.cues&&t.cues.length?3:0)+(t.trs?2:0)+(t.lqid?1:0),rm=new Set(),map={},now=Date.now();
@@ -85,7 +87,7 @@ window.lqDedupeLessons=function(){const T=D.texts||[];if(T.length<2)return 0;con
  if(rm.size){D.texts=D.texts.filter(t=>!rm.has(t));D.gone=Array.isArray(D.gone)?D.gone:[];rm.forEach(t=>D.gone.push(t.id));
   const re=id=>map[id]||id;if(D.last)D.last=re(D.last);if(Array.isArray(D.recent))D.recent=[...new Set(D.recent.map(re))];
   for(const pl of Object.values(D.playlists||{}))if(pl&&Array.isArray(pl.ids)){pl.ids=[...new Set(pl.ids.map(re))];(pl.lists||[]).forEach(z=>z.ids=[...new Set((z.ids||[]).map(re))])}}
- window.__lqdd=(typeof DV!=='undefined'?DV:0)+'|'+D.texts.length;return rm.size};
+ window.__lqdd=lqDdSig(D.texts);return rm.size};
 
 
 // ---- sesli ders oynatıcısı: YT.Player benzeri arayüz

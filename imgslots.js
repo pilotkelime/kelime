@@ -102,7 +102,7 @@ function lxStudyOrder(l){
  return m
 }
 // kapsam: act=çalıştıklarım, known=bilinen/askıdaki, boş=hepsi
-function lxRedSet(l){const r=new Set();for(const [k,w] of Object.entries(D.words))if(w&&w.flag===1&&k.startsWith(l+':'))r.add(k.includes('#')?k.split('#')[0]:(w.of||k));return r}
+function lxRedSet(l){return new Set(memo('redset'+l,()=>{const r=[],W=D.words,p=l+':';for(const k in W){const w=W[k];if(w&&w.flag===1&&k.startsWith(p))r.push(k.includes('#')?k.split('#')[0]:(w.of||k))}return r}))}
 function lxSlotList(l,scope){const b=lxSlotLite(l);if(!scope)return b;if(scope==='red'){const R=lxRedSet(l);return{list:b.list.filter(x=>R.has(x[0].split('@')[0])),noSent:[],noTr:[]}}return{list:b.list.filter(x=>{const kn=x[1].s!==1||x[1].susp;return scope==='known'?kn:!kn}),noSent:b.noSent,noTr:b.noTr}}
 // v879: ÖNCE METİN, SONRA RESİM. Metni bitmemiş kart (cümle çevirisi, ipucu, seviye, yanlış kök ipucu, sarı bayrak…) resim paketine girmez;
 // ölçü, metin otomasyonunun kendi listesidir (lxTextGaps), her dilde aynı. Yalnız genel anlam denetimi bekleyen kart metni tam sayılır.
@@ -119,6 +119,18 @@ function lxSlotBuild(l,x,R){R=R||lxRedSlots(l);const [id,w]=x,k=id.split('@')[0]
  set('Cümle',lxRepairBold(s.ex,[w.w])+(!tr?'':' <span '+TOG+'>🇹🇷</span><span style="display:none">'+tr+'</span>'));
  return [id,{...w,note:{mid:n.mid,f},tags:((w.tags||'')+' '+lxSlotTag(k,j,s.ex)+(R.has(id)?' '+lxRedoTag(R.get(id)):'')).trim(),susp:false,bury:0}]}
 function lxSlotCount(l){try{return lxSlotList(l).list.length}catch(e){return 0}}
+// v888: sözlükteki 'Kart onarımı' satırı için eksik resim SAYISI. lxSlotLite ile aynı sayım (aynı kutular), ama sıralama yok ve boş zamanda
+// küçük parçalarla yapılır; ekranı dondurmaz. Sözlük o sırada değişirse (DV) iş bırakılır. Biten sonuç 'slots'+dil önbelleğine de yazılır.
+let _lxScJob=0;const _lxScLast={};
+function lxSlotCountBg(l,done){const cur=memoC['slots'+l];if(cur&&cur.v===DV){done(cur.r);return}
+ const dv=DV,my=++_lxScJob,W=D.words,p=l+':',RF=new Map(),ric=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>8}),30));
+ for(const k in W){const w=W[k];if(w&&w.flag===1&&w.of&&k.startsWith(p)){const q=k.includes('#')?k.split('#')[0]:w.of,set=RF.get(q)||new Set();if(w.sn)set.add(w.sn-1);else set.add(-1);RF.set(q,set)}}
+ const ks=Object.keys(W);let i=0,n=0;
+ const step=dl=>{if(my!==_lxScJob||dv!==DV)return;const t0=performance.now();
+  try{while(i<ks.length&&performance.now()-t0<Math.min(8,Math.max(2,dl.timeRemaining()))){const k=ks[i++],w=W[k];if(!w||!k.startsWith(p)||w.of)continue;
+   let gaps=lxSlotGaps(w);if(RF.has(k)){const c=Math.max(1,String(w.tr||w.en||'').split(/\s+\/\s+|\n/).filter(x=>x.trim()).length),g=new Set(gaps);RF.get(k).forEach(j=>{if(j<0)for(let z=0;z<c;z++)g.add(z);else if(j<c)g.add(j)});gaps=[...g]}if(!gaps.length)continue;
+   const info=lxSlotInfo(w);for(const j of gaps){const s=info[j];if(s&&s.ex&&s.tr)n++}}}catch(e){return}
+  if(i<ks.length)ric(step);else{_lxScLast[l]=n;if(dv===DV)memoC['slots'+l]={v:DV,r:n};done(n)}};ric(step)}
 function lxSlotForget(l){if(l){for(const k of Object.keys(D.gslSent||{}))if(k.startsWith(l+':'))delete D.gslSent[k]}else D.gslSent={};save();toast('Baştan başlandı: sıradaki paket yine en önemli eksik resimlerden başlar');try{lxImgRefresh(l)}catch(e){}}
 function lxSlotSentClean(l){const S=D.gslSent;if(!S)return 0;let n=0;try{const open=new Set(lxSlotList(l).list.map(x=>x[0]));for(const k of Object.keys(S)){if(!k.startsWith(l+':'))continue;if(!open.has(k))delete S[k];else n++}}catch(e){}return n}
 function lxSlotN(){const e=document.getElementById('gslN'),v=Math.max(1,Math.round(+(e&&e.value)||D.gslN||1000));D.gslN=v;save();return v}
@@ -437,10 +449,12 @@ function lxGeminiSheet(l){l=l||lang();if(l!=='en'&&l!=='de')l='en';const old=$('
 // v622: Kart Onarımı tek ekranda — durum özeti, Claude ile metin düzeltme, Gemini resimleri; seyrek araçlar "Diğer araçlar"da.
 function lxRepairHub(l){
  // Sözlükte yalnız kısa bir giriş satırı (ekranın kendisi go('repair'))
- let sub='';try{const slots=memo('slots'+l,()=>lxSlotCount(l)),y=lxFlagCount(2,l),r=lxRedSet(l).size;sub=[slots?slots+' resim eksik':'',r?lxIcon('flagRed','lx-fl')+r:'',y?lxIcon('flagYellow','lx-fl')+y:''].filter(Boolean).join(' · ')}catch(e){}
+ // v888: eksik resim sayısı ekranı dondurmasın: hazırsa hemen, değilse boş zamanda sayılır ve satır yerinde güncellenir (o ana dek son bilinen sayı)
+ let sub='';const mk=slots=>{const y=lxFlagCount(2,l),r=lxRedSet(l).size;return[slots?slots+' resim eksik':'',r?lxIcon('flagRed','lx-fl')+r:'',y?lxIcon('flagYellow','lx-fl')+y:''].filter(Boolean).join(' · ')};
+ try{const c=memoC['slots'+l];if(c&&c.v===DV)sub=mk(c.r);else{sub=mk(_lxScLast[l]||0);lxSlotCountBg(l,n=>{const e=document.querySelector('.lx-rep-entry .lx-crow-tx small');if(e&&lang()===l){const t=mk(n);e.innerHTML=t||'Claude ile metin, Gemini ile resim'}})}}catch(e){}
  return `<button type="button" class="box lx-rep-entry" onclick="go('repair')"><span class="lx-crow-ico">🛠</span><span class="lx-crow-tx"><b>Kart onarımı</b><small>${sub||'Claude ile metin, Gemini ile resim'}</small></span><span aria-hidden="true">›</span></button>`
 }
-function lxFlagCount(f,l){let n=0;for(const k in D.words){const w=D.words[k];if(w&&w.flag===f&&(!l||k.startsWith(l+':')))n++}return n}
+function lxFlagCount(f,l){return memo('flagn'+f+(l||''),()=>{let n=0;for(const k in D.words){const w=D.words[k];if(w&&w.flag===f&&(!l||k.startsWith(l+':')))n++}return n})}
 function lxRepairLang(l){D.lang=l;save();draw()}
 function lxRepairScreen(v){const l=['en','de','ru'].includes(lang())?lang():'en';try{lxHubOpen(l)}catch(e){}
  const slots=memo('slots'+l,()=>lxSlotCount(l)),red=lxRedSet(l).size;

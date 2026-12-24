@@ -163,7 +163,19 @@
   };
 
   function lxPickDailyWord(l, dk) {
-    return memo('wotd|' + l + '|' + dk, () => lxPickDailyWordRaw(l, dk));
+    // v888: günün kelimesi gün boyu aynı kalır; her kelime değişikliğinde bütün sözlük yeniden taranmaz (kayıt silinir ya da yok sayılırsa yeniden seçilir)
+    const id = l + '|' + dk, keep = _wotdKey.get(id), W = (typeof D !== 'undefined' && D.words) || {};
+    if (keep && Object.hasOwn(W, keep) && W[keep] && W[keep].s !== 3) return memo('wotd|' + id, () => lxDailyOf(keep, W[keep], l + ':'));
+    const r = memo('wotd|' + id, () => lxPickDailyWordRaw(l, dk));
+    if (r && r.key) { _wotdKey.clear(); _wotdKey.set(id, r.key); }
+    return r;
+  }
+  const _wotdKey = new Map();
+  function lxDailyOf(key, w, prefix) {
+    const word = w.w || key.slice(prefix.length);
+    const mean = (typeof wMean === 'function' ? wMean(w) : '') || w.m || w.tr || w.t || (Array.isArray(w.senses) && w.senses[0] && (w.senses[0].tr || w.senses[0].m)) || 'Anlamı görmek için dokun';
+    const img = (typeof wThumb === 'function' ? wThumb(w) : '') || (Array.isArray(w.imgs) && w.imgs[0]) || w.img || '';
+    return { key, word, mean, img };
   }
   function lxPickDailyWordRaw(l, dk) {
     const wordsObj = (typeof D !== 'undefined' && D.words) || {};

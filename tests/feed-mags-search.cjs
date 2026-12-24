@@ -10,7 +10,7 @@ await p.evaluate(async()=>{D.lang='en';D.courses=[];D.texts=[];save();tab='lib';
 await p.waitForTimeout(600);
 const a=await p.evaluate(()=>({chips:[...document.querySelectorAll('.fdchips button')].map(b=>b.textContent.trim()),search:!!document.querySelector('.fdsearch input')}));console.log(JSON.stringify(a));
 assert(a.search&&a.chips.some(c=>/Scientific American/.test(c))&&!a.chips.some(c=>/nope/.test(c)),JSON.stringify(a));
-await p.fill('.fdsearch input','climate');await p.click('.fdsearch button');await p.waitForTimeout(800);
+await p.fill('.fdsearch input','climate');await p.click('.fdsearch button[type=submit]');await p.waitForTimeout(800);
 const r=await p.evaluate(()=>({h:document.querySelector('.fdsrh b')?.textContent,cards:[...document.querySelectorAll('.fdsrh ~ .fdc .fdb')].slice(0,3).map(x=>x.textContent.slice(0,60))}));console.log(JSON.stringify(r));
 assert(/climate/.test(r.h)&&/Climate talk/.test(r.cards[0])&&/Second/.test(r.cards[1])&&!/Second|Climate/.test(r.cards[2]),JSON.stringify(r));
 await p.screenshot({path:'/tmp/t/feed307.png'});
