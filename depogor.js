@@ -1,0 +1,49 @@
+// v920 (Pilot 24.12: "depodaki kelimeleri de görüntüleyebileceğim bir kısa yol geçici olarak yap"): SÖZLÜK DEPOSU GÖRÜNTÜLEYİCİ — GEÇİCİ.
+// Yalnız OKUR (telefondaki 'lexora-sozluk' veritabanı, sozlukdepo.js doldurur); hesaptaki kelimelere, seviyelere, Drive'a dokunmaz.
+// Kaldırmak için: bu dosya + index.html/sw.js satırındaki adı + lemma.js'teki .lxdg-open düğmesi + sozlukdepo.js'teki lxSozluk.all.
+(function(){
+const LN={en:'İngilizce',de:'Almanca',ru:'Rusça'},STEP=60;let L='en',Q='',SORT='az',ROWS=[],HIT=[],shown=0,dl=null,seq=0,t=0;
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const B=s=>E(s).replace(/&lt;b&gt;/g,'<b>').replace(/&lt;\/b&gt;/g,'</b>');/* paketten gelen metinde yalnız kalın yazıya izin var */
+const plain=s=>String(s||'').replace(/<[^>]*>/g,''),low=s=>plain(s).toLocaleLowerCase('tr');
+const NUM=n=>n.toLocaleString('tr');
+const CSS=`dialog.lxdg-v{box-sizing:border-box;width:100vw;max-width:680px;height:100dvh;max-height:none;margin:0 auto;padding:0;border:0;background:var(--bg);color:var(--fg);overflow:hidden}
+dialog.lxdg-v[open]{display:flex;flex-direction:column}.lxdg-v .lxdg-h{flex:none;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:var(--card);border-bottom:1px solid var(--line)}
+.lxdg-v .lxdg-t{display:flex;align-items:center;gap:8px}.lxdg-v .lxdg-t h2{flex:1;margin:0;font-size:20px;line-height:1.2}.lxdg-v .lxdg-t button{flex:none;width:44px;height:44px;margin:0;padding:0;border:0;background:none;font-size:22px}
+.lxdg-v .lxdg-l{display:flex;gap:6px;margin:6px 0}.lxdg-v .lxdg-l button{flex:1;min-width:0;min-height:44px;margin:0;padding:4px;font-size:15px;font-weight:600;line-height:1.2}.lxdg-v .lxdg-l small{display:block;font-weight:400;opacity:.75;font-size:12px}
+.lxdg-v .lxdg-l button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--bg)}
+.lxdg-v .lxdg-q{display:flex;gap:6px}.lxdg-v .lxdg-q input{flex:1;min-width:0;min-height:44px;margin:0;font-size:16px}.lxdg-v .lxdg-q button{flex:none;min-height:44px;margin:0;font-size:14px}
+.lxdg-v .lxdg-c{margin:6px 2px 0;font-size:13px;opacity:.75}.lxdg-v .lxdg-b{flex:1;overflow:auto;overscroll-behavior:contain;padding:4px 12px calc(20px + env(safe-area-inset-bottom))}
+.lxdg-v details{border-bottom:1px solid var(--line)}.lxdg-v summary{display:block;list-style:none;cursor:pointer;padding:10px 2px;min-height:44px;box-sizing:border-box}.lxdg-v summary::-webkit-details-marker{display:none}
+.lxdg-v .lxdg-w{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.lxdg-v .lxdg-w b{font-size:18px;overflow-wrap:anywhere}.lxdg-v .lxdg-w small{opacity:.7;font-size:12px}.lxdg-v .lxdg-m{font-size:15px;opacity:.9;overflow-wrap:anywhere}
+.lxdg-v .lxdg-in{padding:0 2px 12px;overflow-wrap:anywhere}.lxdg-v .lxdg-s{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}.lxdg-v .lxdg-s p{margin:4px 0 0}.lxdg-v .lxdg-s .t{opacity:.8}.lxdg-v .lxdg-s .e{font-size:14px;opacity:.75}
+.lxdg-v .lxdg-k{font-size:14px;margin:0 0 8px}.lxdg-v .lxdg-in button{min-height:44px;margin:0}
+.ddline{display:flex;align-items:center;gap:8px}.ddline .dcount{flex:1;min-width:0}.lxdg-open{position:relative;flex:none;margin:4px 0 0;padding:3px 10px;font-size:13px;line-height:18px;border-radius:99px}.lxdg-open::after{content:'';position:absolute;inset:-9px 0}`;
+function own(w){try{const x=D.words[typeof wkey==='function'?wkey(L,w):L+':'+w.toLowerCase()];return!!(x&&(x.s==1||x.s==2||x.s==3||x.of))}catch(e){return false}}
+const row=(r,i)=>{const c=r.c;return`<details data-i="${i}"><summary><span class="lxdg-w"><b>${E(r.w)}</b><small>${E(c.pos)} · ${E(c.cefr)}${own(r.w)?' · sözlüğünde':''}</small></span><span class="lxdg-m">${E(c.senses.map(s=>s.tr).join(' / '))}</span></summary></details>`};
+const body=r=>{const c=r.c;return`<div class="lxdg-in">${c.forms?`<p class="lxdg-k">${E(c.forms)}</p>`:''}${c.senses.map((s,i)=>`<div class="lxdg-s"><b>${c.senses.length>1?i+1+'. ':''}${E(s.tr)}</b><p class="e">${E(s.en)}</p><p lang="${L}">${B(s.sentence)}</p><p class="t">${B(s.sentence_tr)}</p></div>`).join('')}<p class="lxdg-k">💡 ${B(c.hint)}</p><button type="button" data-say>🔊 Dinle</button></div>`};
+const $q=s=>dl.querySelector(s);
+function more(){if(shown>=HIT.length)return;const n=Math.min(HIT.length,shown+STEP);$q('.lxdg-b').insertAdjacentHTML('beforeend',HIT.slice(shown,n).map((r,i)=>row(r,shown+i)).join(''));shown=n}
+function list(){const q=low(Q).trim(),b=$q('.lxdg-b');let a=ROWS;
+ if(q){const p=x=>x.lw===q?0:x.lw.startsWith(q)?1:x.lw.includes(q)?2:x.lt.split(/[,/] */).includes(q)?3:4;a=ROWS.filter(x=>x.lw.includes(q)||x.lt.includes(q)).map(x=>[p(x),x]).sort((m,n)=>m[0]-n[0]).map(x=>x[1])}
+ HIT=a;shown=0;b.innerHTML='';b.scrollTop=0;$q('.lxdg-c').textContent=q?NUM(a.length)+' sonuç':NUM(a.length)+' hazır kart · satıra dokununca açılır';
+ if(!a.length)b.innerHTML=`<p>${q?'Bu aramaya uyan kart depoda yok.':'Depo bu telefona henüz inmemiş. Yenile düğmesine (⟳) dokun.'}</p>`;more()}
+function sort(){if(SORT==='az'){const c=new Intl.Collator(L,{sensitivity:'base'});ROWS.sort((a,b)=>c.compare(a.w,b.w))}else{const key=r=>{const m=/-(\d{8})-(\d+)/.exec(r.f||'')||[0,'0','0'];return m[1]+'-'+String(+m[2]%1000).padStart(4,'0')};ROWS.sort((a,b)=>key(a)<key(b)?1:key(a)>key(b)?-1:0)}}
+async function load(){clearTimeout(t);/* bekleyen arama yenilemesi açılan satırı kapatmasın */const my=++seq,l=L;$q('.lxdg-c').textContent='Yükleniyor…';dl.querySelectorAll('.lxdg-l button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
+ const a=await lxSozluk.all(l);if(my!==seq||!dl)return;ROWS=a.map(r=>({...r,lw:low(r.w),lt:low(r.c.senses.map(s=>s.tr).join(', '))}));sort();list()}
+async function counts(){for(const l in LN){const n=await lxSozluk.all(l,true),e=dl&&$q('.lxdg-l [data-l='+l+'] small');if(e)e.textContent=NUM(n)}}
+window.lxDepoGor=function(){if(dl)return;if(!window.lxSozluk)return;const now=typeof lang==='function'?lang():'en';L=LN[now]?now:'en';Q='';SORT='az';
+ dl=document.createElement('dialog');dl.className='lxdg-v';dl.setAttribute('aria-label','Sözlük deposu');
+ dl.innerHTML=`<div class="lxdg-h"><div class="lxdg-t"><h2>📚 Sözlük deposu</h2><button type="button" data-r aria-label="Depoyu yenile" title="Yenile">⟳</button><button type="button" data-x aria-label="Kapat">✕</button></div><div class="lxdg-l">${Object.keys(LN).map(l=>`<button type="button" data-l="${l}">${LN[l]}<small>…</small></button>`).join('')}</div><div class="lxdg-q"><input type="search" placeholder="Kelime ya da Türkçesi" aria-label="Depoda ara" autocapitalize="off" autocomplete="off" spellcheck="false"><button type="button" data-s>A–Z</button></div><div class="lxdg-c" aria-live="polite"></div></div><div class="lxdg-b"></div>`;
+ document.body.appendChild(dl);const d=dl;d.addEventListener('close',()=>{seq++;try{speechSynthesis.cancel()}catch(e){}d.remove();dl=null;ROWS=[];HIT=[]});
+ $q('input').oninput=e=>{Q=e.target.value;clearTimeout(t);t=setTimeout(()=>{if(dl===d)list()},120)};
+ $q('.lxdg-b').addEventListener('scroll',e=>{const b=e.target;if(b.scrollTop+b.clientHeight>b.scrollHeight-900)more()},{passive:true});
+ d.addEventListener('toggle',e=>{const x=e.target;if(x.tagName==='DETAILS'&&x.open&&!x.querySelector('.lxdg-in'))x.insertAdjacentHTML('beforeend',body(HIT[+x.dataset.i]))},true);
+ d.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x!=null)return d.close();
+  if(b.dataset.l){L=b.dataset.l;return load()}
+  if(b.dataset.s!=null){SORT=SORT==='az'?'new':'az';b.textContent=SORT==='az'?'A–Z':'En yeni';sort();return list()}
+  if(b.dataset.say!=null){const r=HIT[+b.closest('details').dataset.i];return speak(r.w,L)}
+  if(b.dataset.r!=null){if(b.disabled)return;b.disabled=true;$q('.lxdg-c').textContent='Drive’dan yeni paketler alınıyor…';let n=0;try{n=await lxSozluk.sync(true)}catch(_){}if(dl!==d)return;b.disabled=false;await load();counts();try{toast(n?'📚 Yeni kartlar geldi.':'Yeni paket yok ya da Drive’a ulaşılamadı.',4000)}catch(_){}}});
+ d.showModal();load();counts()};
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:CSS}));
+})();

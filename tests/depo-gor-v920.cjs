@@ -1,0 +1,21 @@
+// v920: geçici depo görüntüleyici: sözlükten açılır, arar, dil değiştirir, kart açılır, HTML sızmaz, hesaba yazmaz.
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert'),fs=require('fs');const DIR=process.env.PACKS,SHOT=process.env.SHOT;
+(async()=>{const b=await chromium.launch();for(const cs of['light','dark']){const p=await(await b.newContext({viewport:{width:390,height:844},colorScheme:cs,hasTouch:true,isMobile:true,serviceWorkers:'block'})).newPage(),er=[];p.on('pageerror',e=>er.push(e.message));
+await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&window.lxDepoGor);
+const packs=DIR?fs.readdirSync(DIR).filter(f=>f.endsWith('.json')).map(f=>({f,...JSON.parse(fs.readFileSync(DIR+'/'+f))})):[];
+packs.push({f:'lexora-sozluk-en-20261224-9999.json',l:'en',cards:[{w:'zzevil',card:{pos:'Noun',cefr:'B1',freq:1,hint:'<b>x</b><img src=x onerror=window.PWN=1>',senses:[{tr:'kötü',en:'bad',sentence:'a <b>zzevil</b><script>window.PWN=1</script>',sentence_tr:'<b>kötü</b>'}]}}]});
+packs.push({f:'lexora-sozluk-de-20261224-9999.json',l:'de',cards:[{w:'Schwanx',card:{pos:'Noun',cefr:'B1',freq:1,hint:'<b>x</b>',senses:[{tr:'kuğu',en:'swan · x',sentence:'Der <b>Schwanx</b> 🦢.',sentence_tr:'<b>Kuğu</b>'}]}}]});
+await p.evaluate(async P=>{await lxSozluk.info();const d=await new Promise(o=>{const r=indexedDB.open('lexora-sozluk');r.onsuccess=()=>o(r.result)});const t=d.transaction('c','readwrite');for(const x of P)for(const c of x.cards)t.objectStore('c').put({w:c.w,c:c.card,f:x.f},x.l+':'+c.w.toLowerCase());t.objectStore('c').put({r:'x'},'f|en:y');await new Promise(o=>t.oncomplete=o);d.close();go('dict')},packs);
+const before=await p.evaluate(()=>JSON.stringify(D.words));
+await p.waitForSelector('.lxdg-open');if(SHOT)await p.screenshot({path:`${SHOT}-a-${cs}.png`});await p.click('.lxdg-open');await p.waitForSelector('.lxdg-v details');
+assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.querySelector('.lxdg-v').scrollWidth<=innerWidth));
+if(SHOT)await p.screenshot({path:`${SHOT}-b-${cs}.png`});
+await p.click('.lxdg-v [data-l=en]');await p.fill('.lxdg-v input','zzevil');await p.waitForFunction(()=>document.querySelectorAll('.lxdg-v details').length===1);await p.click('.lxdg-v summary');await p.waitForSelector('.lxdg-in');await p.waitForTimeout(200);
+assert.equal(await p.evaluate(()=>window.PWN),undefined);assert.equal(await p.locator('.lxdg-in img,.lxdg-in script').count(),0);
+await p.fill('.lxdg-v input','kuğu');await p.click('.lxdg-v [data-l=de]');await p.waitForFunction(()=>[...document.querySelectorAll('.lxdg-v summary b')].some(e=>e.textContent==='Schwanx'));
+await p.click('.lxdg-v summary');await p.waitForSelector('.lxdg-in');if(SHOT)await p.screenshot({path:`${SHOT}-c-${cs}.png`});
+await p.click('.lxdg-v [data-s]');assert.equal(await p.textContent('.lxdg-v [data-s]'),'En yeni');
+for(const s of['.lxdg-t button','.lxdg-l button','.lxdg-q button','.lxdg-v summary'])assert((await p.locator(s).first().boundingBox()).height>=43.9,s);
+await p.click('.lxdg-v [data-x]');await p.waitForFunction(()=>!document.querySelector('.lxdg-v'));assert.equal(await p.evaluate(()=>JSON.stringify(D.words)),before);
+await p.click('.lxdg-open');await p.waitForSelector('.lxdg-v');await p.keyboard.press('Escape');await p.waitForFunction(()=>!document.querySelector('.lxdg-v'));
+assert.deepEqual(er,[]);console.log('OK',cs)}await b.close()})().catch(e=>{console.error(e);process.exit(1)});
