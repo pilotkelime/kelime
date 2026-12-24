@@ -8,7 +8,7 @@ const r=await p.evaluate(async()=>{D.lang='en';D.words={};D.readerPrefs={...(D.r
  for(let i=0;i<30;i++){await new Promise(r=>setTimeout(r,100));const e=document.getElementById('vlpen2');if(e&&e.style.display==='block'){const m=/translate\(([-\d.]+)px,\s*([-\d.]+)px/.exec(e.style.transform);xs.push([+m[1],+m[2]])}}
  const o={xs:xs.map(a=>a.map(Math.round)).join(' '),n:xs.length,mono:xs.every((x,i)=>i===0||Math.abs(x[1]-xs[i-1][1])>3||x[0]>=xs[i-1][0]-2),moved:xs.reduce((a,x,i)=>a+(i&&Math.abs(x[1]-xs[i-1][1])<=3?Math.max(0,x[0]-xs[i-1][0]):0),0),bgOff:getComputedStyle(ss()).backgroundColor};
  // B/C/zemin stilleri
- const st={};for(const k of ['sentence','underline','marker']){readerPrefSet('wordStyle',k);document.getElementById('sh2')?.remove();await new Promise(r=>setTimeout(r,500));const cur=document.querySelector('#txt .vl-word-current'),ssl=getComputedStyle(ss()).textDecorationLine;st[k]={cur:!!cur,ul:ssl}}o.styles=st;readerPrefSet('wordStyle','flow');document.getElementById('sh2')?.remove();
+ const st={};for(const k of ['sentence','underline','marker']){readerPrefSet('wordStyle',k);document.getElementById('sh2')?.remove();await new Promise(r=>setTimeout(r,500));const cur=document.querySelector('#txt .vl-word-current'),ssl=getComputedStyle(ss()).borderBottomStyle;st[k]={cur:!!cur,ul:ssl}}o.styles=st;readerPrefSet('wordStyle','flow');document.getElementById('sh2')?.remove();
  D.readerPrefs.sentHl=true;applyReaderPrefs();o.bgOn=getComputedStyle(ss()).backgroundColor;D.readerPrefs.sentHl=false;applyReaderPrefs();rdStop();o.penAfterStop=(document.getElementById('vlpen2')||{style:{}}).style.display;
  window.readerPrefTab='read';rdMenu();await new Promise(r=>setTimeout(r,300));const t=document.querySelector('#sh2 .reader-tabs').getBoundingClientRect();const its=[...document.querySelectorAll('#sh2 .reader-content button,#sh2 .reader-content label.auto,#sh2 .reader-content select,#sh2 .reader-content small,#sh2 .reader-content input[type=text],#sh2 .reader-content input[type=url]')].filter(e=>e.offsetParent&&e.getBoundingClientRect().width>0);
  o.out=its.filter(e=>{const q=e.getBoundingClientRect();return q.left<t.left-1||q.right>t.right+1}).map(e=>(e.textContent||e.tagName).trim().slice(0,30));
@@ -16,7 +16,7 @@ const r=await p.evaluate(async()=>{D.lang='en';D.words={};D.readerPrefs={...(D.r
  const ttl=document.querySelector('#sh2 .reader-prefs-head b').getBoundingClientRect(),x=document.querySelector('#sh2 .reader-prefs-head button').getBoundingClientRect();o.titleOverlap=ttl.right>x.left+1;return o});
 console.log(JSON.stringify(r));
 chk('akan çizgi görünüyor ve ileri gidiyor',r.n>10&&r.mono&&r.moved>40);
-chk('B cümle çizgisi: okunan cümlenin altı çizili',r.styles.sentence.ul.includes('underline')&&!r.styles.sentence.cur);
+chk('B cümle çizgisi: okunan cümlenin altı çizili',r.styles.sentence.ul==='solid'&&r.styles.marker.ul==='none'&&!r.styles.sentence.cur);
 chk('C kelime atlama ve zemin: okunan kelime işaretli',r.styles.underline.cur&&r.styles.marker.cur);
 chk('cümle rengi kapalıyken renksiz, açıkken renkli',/rgba\(0, 0, 0, 0\)/.test(r.bgOff)&&!/rgba\(0, 0, 0, 0\)/.test(r.bgOn));
 chk('durdurunca çizgi gider',r.penAfterStop==='none');

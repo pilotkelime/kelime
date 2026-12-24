@@ -1399,3 +1399,7 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Uygulama: lxAudApply. fix = anlam/İngilizce satırı YERİNDE değişir (lxMeanPatch; cümle, vurgu, emoji, resim, seviye durur; eskisi w.mprev). add/note = w.anote → tam metin paketine girer. Kart o arada değiştiyse (trev) dokunulmaz.
 - Test: toplu-denetim-v912 (araçlarla uçtan uca).
 
+
+## 24.12.2026 — v913: cümle çizgisi tek parça
+- Pilot: "mor çizgide halen boşluk var, neden bazılarında var?" Sebep: anlam kelimeden genişse lxGlSpace kelimeye kenar boşluğu verir; text-decoration inline-block'un kenar boşluğuna çizilmez (v906'da "bilinen" diye bırakılmıştı). Çizgi artık cümle kutusunun alt kenarlığı: #txt .ss.on, #vls .vs.on .vt, #vpage .vps.on>.vt, #vsent .lxcl (yeni satır içi sarmal). Kelimelere text-decoration VERME. #vcc (video altyazısı) eskisi gibi.
+- Test: sentence-line-v913 (piksel ölçümü: 4 yüzey, en/de/ru, açık/koyu). Önceden de kırık: no-follow-v851, gloss-known-clean. Pilot'un telefonunda görülmedi.

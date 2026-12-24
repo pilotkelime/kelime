@@ -9,7 +9,7 @@ for(const L of Object.keys(FX)){const F=FX[L],p=await(await b.newContext({servic
   for(let i=0;i<30;i++){const w='zza'+String.fromCharCode(97+i%26)+(i>25?'q':'');D.words[L+':'+w]={w,l:L,s:1,lv:1,tr:'t'+i};c.push('Aa '+w+'.')}
   if(L==='en')D.words['en:front']={w:'front',l:L,s:1,lv:4,tr:'liderliğini yapmak'};
   D.readerPrefs={gloss:'all',wordStyle:'sentence',sentHl:true};applyReaderPrefs();D.texts=[{id:'x',l:L,n:'T',t:c.join(' '),au:'x',cues:c.map((s,i)=>({t:s,a:i,e:i+1}))}];cur=0;D.vlMode='scroll';tab='vlesson';draw()},[L,F]);await p.waitForTimeout(1300);
- const line=await p.evaluate(()=>{const r=document.querySelector('#vls .vs.on');if(!r)return null;const g=r.querySelector('.w.hasgl');const a=getComputedStyle(g),z=getComputedStyle(r.querySelector('.vt'));return[g.textContent,a.textDecorationLine,a.textDecorationColor===z.textDecorationColor,a.textUnderlineOffset===z.textUnderlineOffset]});
+ const line=await p.evaluate(()=>{const r=document.querySelector('#vls .vs.on');if(!r)return null;const a=getComputedStyle(r.querySelector('.vt')),g=r.querySelector('.w.hasgl');return[g.textContent,a.borderBottomStyle,parseFloat(a.borderBottomWidth)>=2.5,getComputedStyle(g).textDecorationLine==='none']});
  await p.screenshot({path:`/tmp/fix-${L}.png`,clip:{x:0,y:0,width:412,height:420}});
  const w0=F.ph.split(' ')[0];await p.evaluate(w=>[...document.querySelectorAll('.w.ph')].find(e=>e.textContent===w).click(),w0);await p.waitForTimeout(500);
  await p.evaluate(()=>document.querySelector('#lxpk [data-a=ph]')?.click());await p.waitForTimeout(500);const fr=await p.evaluate(()=>{const f=document.querySelector('.lxph-box');if(!f)return null;const w=document.querySelector('.w.ph'),r=w.getBoundingClientRect(),q=f.getBoundingClientRect(),fs=parseFloat(getComputedStyle(w).fontSize);return{h:q.height,fs,top:q.top<=r.top,out:r.bottom-q.bottom}});
@@ -27,6 +27,6 @@ for(const L of Object.keys(FX)){const F=FX[L],p=await(await b.newContext({servic
  const srch=await p.evaluate(()=>{const s=document.querySelector('.lesson-words-sheet');return s?[s.querySelector('.lw-sr input').value,s.querySelector('.lw-res').hidden]:null});
  // Kapat derse döner; metinden açılan kart listeyi AÇMAZ
  await p.evaluate(()=>document.querySelector('#sh2').remove());await p.evaluate(()=>card(D.texts[0].t.split(' ')[1],D.texts[0].t,D.lang));await p.waitForTimeout(400);await p.evaluate(()=>window._cardClose());await p.waitForTimeout(500);const no=await p.evaluate(()=>!!document.querySelector('.lesson-words-sheet'));
- const ok=line&&line[1]==='underline'&&line[2]&&line[3]&&fr&&fr.top&&fr.h<fr.fs*1.7&&fr.out>4&&!nm[0]&&nm[1]&&(L!=='en'||/^in front of · /.test(front))&&before>0&&card[0]&&!card[1]&&!back[0]&&back[1]&&back[2]==='lq'&&Math.abs(back[3]-before)<3&&srch&&srch[0]==='zzac'&&!srch[1]&&!no&&!err.length;
+ const ok=line&&line[1]==='solid'&&line[2]&&line[3]&&fr&&fr.top&&fr.h<fr.fs*1.7&&fr.out>4&&!nm[0]&&nm[1]&&(L!=='en'||/^in front of · /.test(front))&&before>0&&card[0]&&!card[1]&&!back[0]&&back[1]&&back[2]==='lq'&&Math.abs(back[3]-before)<3&&srch&&srch[0]==='zzac'&&!srch[1]&&!no&&!err.length;
  console.log((ok?'ok   ':'FAIL ')+L+(ok?'':' '+JSON.stringify({line,fr,nm,front,before,card,back,srch,no,err})));if(!ok)bad++}
 console.log(bad?'FAIL':'PASS');await b.close();process.exit(bad?1:0)})();
