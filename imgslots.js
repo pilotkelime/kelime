@@ -84,7 +84,9 @@ function lxSlotLite(l){const fq=typeof fqReady==='function'&&fqReady(l);return m
  // v757: ÖNCE ÇALIŞMA SIRASI. Paket, Anki modunda kartların karşına çıkacağı sırayla dizilir (lxStudyOrder): bugün/yakında tekrarı gelenler ve
  // yeni kart kuyruğu (her 20'de en çok 3 öbek kuralı dahil) gün gün. Çalışma kuyruğunda olmayan kutular sonra, eskisi gibi önem sırasıyla.
  if(typeof lxImp==='function'){const sc=new Map(out.map(([k,w])=>[k,lxImp([k.split('@')[0],w])]));let st=new Map();try{st=lxStudyOrder(l)}catch(e){}
-  const pos=id=>{const v=st.get(id);return v===undefined?Infinity:v},R=lxRedSlots(l);
+  // v925: kartta duran resmi cümlesine uymayan kutu (w.rd + resmi var): önümüzdeki günlerin çalışma kartlarından (ilk 300) sonra, uzak günlerden ve hiç çalışılmayanlardan önce
+  const wrong=new Set(out.filter(([id,w])=>{const j=+id.split('@')[1],x=(w.imgs&&w.imgs.length?w.imgs:[w.img])[j];return x&&x!=='lxslot_bos.png'&&(w.rd||[]).includes(j)}).map(x=>x[0]));
+  const pos=id=>{const v=st.get(id);return v!==undefined&&v<300?v:wrong.has(id)?300:v===undefined?Infinity:v+1},R=lxRedSlots(l);
   out.sort((a,b)=>{const r=R.has(b[0])-R.has(a[0]);if(r)return r;const x=pos(a[0]),y=pos(b[0]);if(x!==y)return x<y?-1:1;return (sc.get(a[0])-sc.get(b[0]))||a[1].w.localeCompare(b[1].w,l)})}
  return {list:out,noSent,noTr}})}
 // v757: kutu → çalışma sırası. Anahtar 'dil:kelime@anlamNo'. Sıra = kartın görüleceği gün (tekrar: vade günü; yeni: kuyruktaki yeri / günlük yeni kart),

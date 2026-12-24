@@ -102,7 +102,12 @@ Bu etiket şu demektir: kullanıcı bu kartın önceki resmini gördü, BEĞENME
 Resmin amacı, hedef kelimenin anlamını bakar bakmaz öğretmektir.
 - Çizmeden önce Kelime, anlam ve Cümle alanlarını birlikte oku. Kelimenin birden çok anlamı varsa yalnız bu cümledeki anlamını çiz.
 - Hedef kelime resmin odağı olsun: en belirgin yerde, net ve büyük. Eylemse tam yapıldığı anı, sıfatsa o özelliği açıkça, soyutsa onu en iyi anlatan somut durumu göster.
-- Cümleyi birebir yansıt: kim, ne yapıyor, nerede, ne zaman, kaç kişi veya nesne. Önemli hiçbir öğeyi atlama.
+- EN ÖNEMLİ KURAL: resim YALNIZ kartın Cümle alanındaki cümlenin sahnesidir. Kelimeye bakıp genel bir resim çizme; aynı kelimenin eski resmine, eski cümlesine veya aklına ilk gelen sahneye göre çizme.
+- Çizmeden önce cümleyi parçalarına ayır: kim, ne yapıyor, hangi nesne, nerede, ne zaman, kaç tane. Resim isteğine bu parçaların HEPSİNİ yaz. Cümledeki her somut ad resimde açıkça görünsün.
+  YANLIŞ: "The construction of the new bridge will take two years" için sahilde yükselen binalar. DOĞRU: yapımı süren, ortası henüz birleşmemiş büyük bir köprü, üzerinde vinç ve işçiler.
+  YANLIŞ: "The new medicine had a calming effect on the anxious patient" için dağınık ve düzenli ofis. DOĞRU: ilacını almış, kaygısı geçip sakinleşen hasta, yanında ilaç ve hemşire.
+- Cümlede olmayan bir olayı, yeri veya konuyu çizme.
+- Hiçbir önemli öğeyi atlama.
 - Cümlede olmayan, dikkat dağıtan veya anlamı değiştiren öğe ekleme. Arka plan sade olsun.
 - Soyut kelimeyi simge yığınıyla (zincir, kilit, roket, kutu gibi) anlatma. Cümledeki olayı yaşayan gerçek insanlarla, günlük hayattan bir sahne kur. Örnek: "küçük bütçe yapabileceklerimizi kısıtlar" cümlesinde, masada az parayla plan yapan ve planlarının çoğundan vazgeçmek zorunda kalan bir ekip.
 - Deyimleri ve öbek fiilleri kelime kelime çizme; cümledeki gerçek anlamlarını göster.
@@ -119,7 +124,7 @@ Resmin amacı, hedef kelimenin anlamını bakar bakmaz öğretmektir.
 - Resmin içinde yazı, harf, rakam veya logo olmasın.
 - Her resmi pakete koymadan önce aç ve sor:
   a) Cümleyi bilmeyen biri bu resimden hedef kelimeyi anlar mı?
-  b) Resim cümledeki her şeyi doğru gösteriyor mu?
+  b) Yalnız resme bakıp ne olduğunu bir cümleyle yaz ve kartın cümlesiyle karşılaştır. Kişi, eylem, nesne ve yer aynı mı? Biri bile farklıysa veya eksikse resim YANLIŞTIR, yeniden çiz.
   c) Uzuv, el, parmak ve yüzler doğru mu?
   d) Herkes doğru yöne mi bakıyor, nesneler doğru yerde mi?
   e) Yazı, kesik baş veya beyaz kenar var mı?
@@ -181,7 +186,7 @@ async function sendOut(inter,force){if(outBusy||typeof D==='undefined'||!window.
   O.err='';if(inter)toast(sent?'☁️ Bekleyen kartlar Drive’a kondu.':'Resim bekleyen kart yok.');return sent}
  catch(e){O.err=/GIRIS/.test(e.message)?'Google izni gerekli: “Bekleyenleri gönder”e bir kez bas.':'Gönderilemedi: '+e.message;if(inter)try{toast(O.err)}catch(_){}return null}
  finally{localStorage.setItem(OUTK,JSON.stringify(O));outBusy=false;say()}}
-function outInfo(){const O=outSt(),f=n=>Number(n||0).toLocaleString('tr'),a=Object.keys(LN).filter(l=>O[l]&&O[l].sent);return (a.length?'Gemini’yi bekleyen: '+a.map(l=>LN[l]+' '+f(O[l].n)+(O[l].all>O[l].n?' (toplam '+f(O[l].all)+')':'')+(O[l].red?' · '+f(O[l].red)+' kırmızı bayraklı':'')).join(' · ')+'. Drive’a konan: '+new Date(Math.max(...a.map(l=>O[l].sent))).toLocaleString('tr',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'.':'Resim bekleyen kartlar henüz Drive’a konmadı.')+(O.err?' '+O.err:'')}
+function outInfo(){const O=outSt(),f=n=>Number(n||0).toLocaleString('tr'),a=Object.keys(LN).filter(l=>O[l]&&O[l].sent);return (a.length?'Gemini’yi bekleyen: '+a.map(l=>LN[l]+' '+f(O[l].n)+(O[l].all>O[l].n?' (toplam '+f(O[l].all)+')':'')+(O[l].red?' · '+f(O[l].red)+' kırmızı bayraklı':'')).join(' · ')+'. Drive’a konan: '+new Date(Math.max(...a.map(l=>O[l].sent))).toLocaleString('tr',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'.':'Resim bekleyen kartlar henüz Drive’a konmadı.')+(window.lxResimDenetim&&lxResimDenetim.info()?' '+lxResimDenetim.info():'')+(O.err?' '+O.err:'')}
 window.lxGemOut={langs:outLangs,count:l=>{const o=outSt()[l];return o&&o.sent&&o.n||0},send:sendOut,info:outInfo,guide:GUIDE,now:b=>{if(b)b.disabled=true;return sendOut(true).finally(()=>{if(b)b.disabled=false})},copy:()=>navigator.clipboard.writeText(GUIDE(LN[lang()]?lang():'en')).then(()=>toast((LN[lang()]||'İngilizce')+' sohbeti için Gemini talimatı kopyalandı'),()=>toast('Kopyalanamadı. Talimat Drive’daki “Resim Bekleyenler” klasöründe de var.'))};
 // v813: METİN BEKLEYENLER. Metni eksik kartlar 10'arlı paketlerle Drive'daki "Metni Düzeltilecek" klasörüne konur; yapay zekâ doldurup "Metni Tamamlananlar" klasörüne koyar, Lexora oradan alıp kartı tamamlar.
 // 10 kart birikince paket olur; 10'dan az kalanlar 2 saat bekledikten sonra gider. Aynı kart, metni değişmedikçe 7 gün boyunca yeniden gönderilmez. En çok 20 paket (200 kart) bekler.
