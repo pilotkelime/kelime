@@ -1364,3 +1364,10 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Yeni (library.js lwFind, lwFindRows, lwByMeaning, lwGo; css .lw-box/.lw-scope): arama süzgece ve seviyeye bakmaz; yazdıkça iki kapsamın sayısı görünür; kelime başından eşleşir (3 harfe kadar önce tam kelime), metinde yoksa Türkçe anlamdan bulur. Arama açıkken süzgeçler gizli, boşalınca geri gelir. Bilinen kelime satırı data-k="kn". Tek dersli/kurssuz derste kapsam düğmesi yok. #lwFind artık "Tüm kursta" düğmesi.
 - lwGo(i,j,kelime): sonuca dokununca o dersin O CÜMLESİNE gider ve kelime parlar (.lw-hit); metin/sesli/video ve üç mod ortak. Oynatıcı yüklenene kadar vlSeeking konumu tutar.
 - Test: lesson-search-v905 (en/de/ru × metin/sesli × 3 mod, 300 ders + 45 bin kelime ~45 ms). Zaten kırık olanlar: lesson-words-layout, lesson-word-study, lesson-study-new, lesson-longpress, lesson-swipe. Pilot'un telefonunda denenmedi.
+
+## 24.12.2026 — v906: öbek kelimeden önce gelir ("in front of" = önünde; front altında "liderliğini…" yazmaz)
+- Pilot'un ekran görüntüsü. Kelime altı anlam öbeğin tek anlamıdır; kelime penceresinde "Öbek önerisi" satırı en üstte ve anlamıyla. Öbek dışındaki "front" kendi anlamını korur. Öbek zemini dikişsiz, 4. seviye kelime zemini bölmez.
+- Anlam kaynağı: lxCtxStore (yapay zekâ) → lxGlossGet/Ask (çeviri, cümle çevirisine uyan aday). Test: phrase-first-v906 (en/de/ru x 6 yüzey). Pilot'un telefonunda denenmedi.
+- Aynı sürüm, Pilot'un 4 ekran görüntüsü: (1) "Cümle çizgisi" altında anlam olan kelimede kesilmez (.w.hasgl kendi çizgisini alır); (2) öbek çerçevesi (lxPhBox) YALNIZ kelimeyi sarar, anlam dışarıda (karar); (3) "All/Alle/Все" gibi topluluk ve rol etiketleri konuşmacı adı sayılmaz (PN_LABEL); (4) ders kelimelerinden açılan kart kapanınca aynı listeye dönülür (lwBackMark/lwBackOpen: süzgeç, arama, kaydırma). Listede "front" satırı "in front of · önünde" gösterir (lxPhInSent).
+- Test: reader-fixes-v906. Önceden de kırık: proper-names, lesson-words-layout, gloss-known-clean. Bilinen: anlam kelimeden genişse kelimenin iki yanındaki boşlukta cümle çizgisi küçük aralık bırakır.
+

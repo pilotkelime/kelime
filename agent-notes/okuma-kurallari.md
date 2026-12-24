@@ -42,3 +42,8 @@ Ek yüzeyler: kelime kartı (`card()` lingq.js), sözlük (lemma.js).
 ## v901 eklemeleri
 - Öbek önerisi ÇİZGİ DEĞİL ZEMİNDİR (`--phsc`, soluk mavi); alt çizgi yalnız kayıtlı öbeğindir (`ph`). Kendi rengi olan kelime (s0, l1–l3) rengini korur, soluk mavi yalnız aradaki boşluğu boyar.
 - Metin ve ders kelimeleri listesi aynı eşleştiriciyi kullanır (phrsug.js `match`); liste: `lxPhSugRows(x)`. Öneriler mavi/hepsi/bilinen sayılarına girmez; ✓ ile eklenirse bilinen olur.
+
+## v906 eklemeleri
+- ÖBEK KELİMEDEN ÖNCE GELİR: kelime sık bir öbeğin (phr-<dil>.txt) içindeyse tek başına anlamı yazılmaz, öbeğin tek anlamı ortaya yazılır (lxWordGloss içinde `phGl`). Boyanmayan öbek (ayar kapalı / önceki derste görüldü / biliniyor) `data-phq` ile, bilinen öbek ayrıca `data-phk` ile işaretlenir.
+- Öbek zemini opaktır (`--phsc`, `--bg` ile karışım). Sarı/noktalı kelime önerinin içinde rengini bırakır, mavi kelime korur (v901 kuralının yerine geçer).
+- PLAYWRIGHT_PATH verilmezse gloss-context, gloss-known-clean, gloss-sense-known, pink-phrase hiç çalışmadan düşer.

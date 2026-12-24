@@ -5133,17 +5133,18 @@ body:not(.vlmode) #sh .lq .pairs:not(.pgrid) .pimg img.pic:not([src]){height:46v
 #v .lq5 .vprog.drag .vprog-count,#v .lq5 .vprog.drag #vprog-count{top:calc(50% + 15px)!important}
 #v .lq5 .vprog{margin-left:12px!important;margin-right:14px!important}
 
-/* v901 (Pilot: "altı çizili değil, soluk boyalı olacak"): öbek önerisinin zemini, kelimeler arasındaki boşluk dahil TEK parça soluk mavi boyanır; çizgi yok (çizgi = kayıtlı öbek).
-   Kendi rengi olan kelime (mavi/sarı) rengini korur; soluk mavi onda yalnız sonraki kelimeye bağlanan boşluğu boyar. Altta anlam varsa zemin yalnız kelime satırını kaplar. Metin kaymaz. */
-:is(#txt,#vls,#vpage,#vsent) .w.phs{--phsc:rgba(74,144,226,.17);--phsh:100%;background-image:linear-gradient(var(--phsc),var(--phsc));background-repeat:no-repeat;background-position:0 0;background-size:100% var(--phsh);background-origin:border-box}
-:is(#txt,#vls,#vpage,#vsent) .w.phs.phs-x{padding-right:.26em;margin-right:-.26em;border-top-right-radius:0;border-bottom-right-radius:0}
-:is(#txt,#vls,#vpage,#vsent) .w.phs.phs-x+.w.phs{border-top-left-radius:0;border-bottom-left-radius:0}
+/* v901 (Pilot: "altı çizili değil, soluk boyalı olacak") + v906 (öbek TEK kelime gibidir): öbek önerisi aralarındaki boşlukla TEK parça soluk mavi zemindir; çizgi yok (çizgi = kayıtlı öbek).
+   Öğrenilen (sarı/noktalı) kelime öbeğin içinde kendi rengini BIRAKIR; yalnız mavi (yeni) kelime mavisini korur. Zemin rengi OPAKTIR (sayfa rengiyle karışım): kelimeler üst üste binince dikiş görünmez. */
+:is(#txt,#vls,#vpage,#vsent) .w.phs{--phsc:color-mix(in srgb,#4a90e2 18%,var(--bg));--phsh:100%}
+body :is(#txt,#vls,#vpage,#vsent) .w.phs:not(.s0):not(.ph){background-color:transparent!important}
+body :is(#txt,#vls,#vpage,#vsent) .w.phs:not(.ph):not(.phz):not(.phy){background-image:linear-gradient(var(--phsc),var(--phsc))!important;background-repeat:no-repeat!important;background-position:0 0!important;background-size:100% var(--phsh)!important;background-origin:border-box!important;background-clip:border-box!important;-webkit-background-clip:border-box!important;color:inherit;border-bottom:0!important}
+:is(#txt,#vls,#vpage,#vsent) .w.phs.phs-x{padding-right:.34em!important;margin-right:-.34em;border-top-right-radius:0!important;border-bottom-right-radius:0!important}
+:is(#txt,#vls,#vpage,#vsent) .w.phs.phs-y{border-top-left-radius:0!important;border-bottom-left-radius:0!important}
 :is(#txt,#vls,#vpage,#vsent) .w.phs.hasgl{--phsh:calc(100% - .6em - var(--gl-gap,0)*1em)}
-body :is(#txt,#vls,#vpage,#vsent) .w.phs.hasgl:not(.ph):not(.phz):not(.phy){background-image:linear-gradient(var(--phsc),var(--phsc)),linear-gradient(transparent,transparent);background-clip:border-box,content-box!important;-webkit-background-clip:border-box,content-box!important;background-position:0 0,0 0;background-size:100% var(--phsh),100% 100%}
-body :is(#txt,#vls,#vpage,#vsent) .w.phs:is(.s0,.l1,.l2,.l3):not(.ph):not(.phz):not(.phy){background-image:linear-gradient(var(--phsc),var(--phsc)),linear-gradient(transparent,transparent);background-clip:border-box,content-box!important;-webkit-background-clip:border-box,content-box!important;background-position:100% 0,0 0;background-size:0 0,100% 100%}
-body :is(#txt,#vls,#vpage,#vsent) .w.phs.phs-x:is(.s0,.l1,.l2,.l3):not(.ph):not(.phz):not(.phy){background-size:.26em var(--phsh),100% 100%}
-:root[data-theme=dark] :is(#txt,#vls,#vpage,#vsent) .w.phs,body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#txt,#vls,#vpage,#vsent) .w.phs{--phsc:rgba(96,160,255,.24)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) :is(#txt,#vls,#vpage,#vsent) .w.phs{--phsc:rgba(96,160,255,.24)}}
+body :is(#txt,#vls,#vpage,#vsent) .w.phs.s0:not(.ph):not(.phz):not(.phy){background-image:linear-gradient(var(--phsc),var(--phsc)),linear-gradient(transparent,transparent)!important;background-clip:border-box,content-box!important;-webkit-background-clip:border-box,content-box!important;background-position:100% 0,0 0!important;background-size:0 0,100% 100%!important}
+body :is(#txt,#vls,#vpage,#vsent) .w.phs.phs-x.s0:not(.ph):not(.phz):not(.phy){background-size:.34em var(--phsh),100% 100%!important}
+:root[data-theme=dark] :is(#txt,#vls,#vpage,#vsent) .w.phs,body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#txt,#vls,#vpage,#vsent) .w.phs{--phsc:color-mix(in srgb,#60a0ff 26%,var(--bg))}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) :is(#txt,#vls,#vpage,#vsent) .w.phs{--phsc:color-mix(in srgb,#60a0ff 26%,var(--bg))}}
 .lw-phd{display:inline-block;width:18px;height:13px;border-radius:4px;background:#bfd9f8;border:1px solid #8db8f2;margin-right:6px;vertical-align:-1px}
 .lesson-words-list .lvc.lphr{min-width:48px;height:30px;display:inline-grid;place-items:center;border-radius:15px;padding:0 8px;background:#d3e5fb;color:#1d4f91;font-size:11px;font-weight:800}
 :root[data-theme=dark] .lesson-words-list .lvc.lphr{background:#24406a;color:#cfe2ff}
@@ -5336,3 +5337,6 @@ body.lx-swiping #dlist{overflow-x:clip}
 .lesson-words-sheet .lw-none .lw-goc{display:block;width:100%;height:auto;min-height:48px;margin:12px 0 0;padding:10px 12px;border-radius:14px;border:1px solid var(--ac);background:color-mix(in srgb,var(--ac) 12%,var(--card));color:var(--ac);font-weight:700;text-align:center;white-space:normal}
 .w.lw-hit{animation:lwhit 2.6s ease-out}
 @keyframes lwhit{0%,65%{box-shadow:0 0 0 3px var(--ac);border-radius:6px}100%{box-shadow:0 0 0 3px transparent;border-radius:6px}}
+/* v906: cümle çizgisi altında anlam olan kelimede de KESİNTİSİZ (inline-block, üst öğenin çizgisini almaz; aynı çizgi kelimeye de verilir) */
+body[data-reader-prefs-word-style="sentence"] :is(#txt .ss.on,#vsent .vt,#vls .vs.on .vt,#vpage .vps.on) .w.hasgl{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px;text-decoration-color:var(--ac,#0d7e80);text-decoration-skip-ink:none}
+body[data-reader-prefs-word-style="sentence"] :is(#txt .ss.on,#vsent .vt,#vls .vs.on .vt,#vpage .vps.on){text-decoration-skip-ink:none}

@@ -24,31 +24,36 @@
  const on=()=>{try{return readerPrefs().phSug!==false}catch(_){return true}};
  let TXM=null,TXN=-1;const txById=id=>{try{if(!TXM||TXN!==D.texts.length||TXM.src!==D.texts){TXM=new Map();TXM.src=D.texts;TXN=D.texts.length;for(const x of D.texts)if(x&&x.id!=null)TXM.set(String(x.id),x)}return TXM.get(String(id))||null}catch(_){return null}};
  const eq=(p,x)=>typeof p==='string'?p===x:p.has(x);
- function clean(box){box.querySelectorAll('.w.phs').forEach(t=>{t.classList.remove('phs','phs-x');delete t.dataset.phs;delete t.dataset.psi})}
+ function clean(box){box.querySelectorAll('.w.phs,.w[data-phq]').forEach(t=>{t.classList.remove('phs','phs-x','phs-y');delete t.dataset.phs;delete t.dataset.phq;delete t.dataset.phk;delete t.dataset.psi})}
  // "rich in three years": buradaki "in" öbeğin değil sürenin parçasıdır → "in/im/in" ile biten öbeğin ardından SAYI + ZAMAN geliyorsa öneri yapılmaz
  const TIMEQ={en:[/^in$/,/^(?:\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten|twelve|twenty|thirty|the|a|few|next|couple|of|several|about)$/,/^(?:second|minute|hour|day|week|month|year|decade|centur(?:y|ie))s?$/],de:[/^in$/,/^(?:\d+|einem|einer|ein|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|zwölf|zwanzig|den|der|nächsten|paar|wenigen|einigen)$/,/^(?:sekunden?|minuten?|stunden?|tag(?:en?)?|wochen?|monat(?:en?)?|jahr(?:en?)?)$/],ru:[/^в$/,/^(?:\d+|один|одну|два|две|три|четыре|пять|шесть|семь|восемь|девять|десять|ближайшие|течение)$/,/^(?:секунд[уы]?|минут[уы]?|час(?:а|ов)?|дн(?:я|ей)|день|недел[юиь]|месяц(?:а|ев)?|год(?:а|у)?|лет)$/]};
  const timeAfter=(l,tx,e)=>{const T=TIMEQ[l];if(!T||!T[0].test(tx[e-1]))return false;let j=e;while(j<tx.length&&j-e<4&&T[1].test(tx[j]))j++;return j>e&&j<tx.length&&T[2].test(tx[j])};
  // Metin boyama ile ders listesi AYNI eşleştiriciyi kullanır. free(i): kelime öneriye açık mı; gap(i): i-1 ile i aynı öbekte olabilir mi
  function match(l,tx,free,gap){const d=L[l].d,M=[];for(let i=0;i<tx.length;i++){const c=d.idx.get(tx[i]);if(!c)continue;
    for(const m of c){let ok=i+m.n<=tx.length;for(let j=0;j<m.n&&ok;j++)ok=eq(m.toks[j],tx[i+j])&&free(i+j)&&(j===0||gap(i+j));
-    if(!ok||timeAfter(l,tx,i+m.n))continue;const a=D.words[l+':'+nrm(m.c)],b=D.words[l+':'+tx.slice(i,i+m.n).join(' ')];if((a&&a.s)||(b&&b.s))continue;M.push({i,n:m.n,c:m.c})}}
+    if(!ok||timeAfter(l,tx,i+m.n))continue;const a=D.words[l+':'+nrm(m.c)],b=D.words[l+':'+tx.slice(i,i+m.n).join(' ')];M.push({i,n:m.n,c:m.c,q:!!((a&&a.s)||(b&&b.s))})}}
   M.sort((a,b)=>b.n-a.n||a.i-b.i);const used=new Set(),out=[];for(const m of M){let ok=true;for(let j=0;j<m.n;j++)if(used.has(m.i+j)){ok=false;break}if(!ok)continue;for(let j=0;j<m.n;j++)used.add(m.i+j);out.push(m)}return out}
  // Ders kelimeleri penceresindeki "Öbek önerisi" listesi: {t:kök öbek, st:cümle, sf:metindeki biçim, key, phr:true}; mavi/bilinen sayılarına girmez
  window.lxPhSugRows=function(x){if(!x||!on())return[];const l=x.l,e=L[l];if(!e||!e.d)return[];const out=[],by=new Set(),seen=D.phSeen||{},S=x.cues&&x.cues.length?x.cues.map(c=>String(c.t||'')):sentsOf(x).map(([a,b])=>x.t.slice(a,b).trim());
   window.__pnX=x;try{for(const st of S){const pp=st.split(/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*|\d+)/u),ws=[];for(let i=1;i<pp.length;i+=2)ws.push(i);const tx=ws.map(i=>nrm(pp[i]));
-   for(const m of match(l,tx,i=>{const t=pp[ws[i]];if(lxPn(t,pp,ws[i],l)===true)return false;try{return!lxPhOf(l,t,st)}catch(_){return true}},i=>{const g=pp[ws[i]-1];return g.length<4&&!/[.!?;:\n]/.test(g)})){
+   for(const m of match(l,tx,i=>{const t=pp[ws[i]];if(lxPn(t,pp,ws[i],l)===true)return false;try{return!lxPhOf(l,t,st)}catch(_){return true}},i=>{const g=pp[ws[i]-1];return g.length<4&&!/[.!?;:\n]/.test(g)})){if(m.q)continue;
     const key=l+':'+nrm(m.c);if(by.has(key))continue;const sv=seen[key],o=sv!=null&&txById(sv);if(o&&o.done)continue;by.add(key);out.push({t:m.c,key,st,sf:st.slice(pp.slice(0,ws[m.i]).join('').length,pp.slice(0,ws[m.i+m.n-1]+1).join('').length),phr:true})}}}finally{window.__pnX=null}return out};
+ // Kelime bu cümlede sık bir öbeğin içindeyse öbeği verir (ders kelimeleri listesi: "front" satırında "in front of · önünde")
+ window.lxPhInSent=function(l,t,st){try{const e=L[l];if(!e||!e.d)return'';const pp=String(st).split(/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*|\d+)/u),ws=[];for(let i=1;i<pp.length;i+=2)ws.push(i);const tx=ws.map(i=>nrm(pp[i])),M=match(l,tx,()=>true,i=>{const g=pp[ws[i]-1];return g.length<4&&!/[.!?;:\n]/.test(g)}),w=nrm(t);
+  let c='';for(let i=0;i<tx.length;i++){if(tx[i]!==w)continue;const m=M.find(m=>i>=m.i&&i<m.i+m.n);if(!m)return'';c=m.c}return c}catch(_){return''}};
  window.lxPhSugOn=on;window.lxPhSugReady=l=>!!(L[l]&&L[l].d!==undefined);
  // markPhrases'in sonunda çağrılır: kayıtlı öbeklerin (data-ph) üstüne ASLA yazmaz
- window.lxPhSug=function(box,l){if(!box||!box.querySelectorAll)return;clean(box);if(!on())return;const e=L[l];
-  if(!e||e.d===undefined){load(l).then(()=>{if(L[l].d&&box.isConnected&&on())try{window.lxPhSug(box,l)}catch(_){}});return}
+ window.lxPhSug=function(box,l){if(!box||!box.querySelectorAll)return;clean(box);const vis=on(),e=L[l];
+  if(!e||e.d===undefined){load(l).then(()=>{if(L[l].d&&box.isConnected)try{window.lxPhSug(box,l);/* kelime altı anlamlar listeden önce çizildiyse öbek kuralıyla yenilensin */if((readerPrefs().gloss||'off')!=='off'){clearTimeout(window.__phRr);window.__phRr=setTimeout(()=>{try{lxGlossRefresh()}catch(_){}},60)}}catch(_){}});return}
   if(!e.d)return;const sp=wordSpans(box),tx=sp.map(s=>nrm(s.textContent)),M=match(l,tx,i=>sp[i].dataset.ph==null&&!sp[i].classList.contains('pn'),i=>gapOk(sp[i-1],sp[i]));
   // v869 (Pilot: "gördüğüm öneriyi eklemediysem tekrar sormasın"): öbek, ilk görüldüğü derste önerilir; o ders BİTİNCE bir daha hiçbir derste önerilmez.
   // Ders bitmeden öneri durur (yarıda bırakılan derste kaybolmaz). D.phSeen[dil:öbek]=ilk görüldüğü dersin kimliği; ders silinmişse öbek yeniden önerilebilir.
   let lid=null,nw=0;try{const x=(tab==='lesson'||tab==='vlesson')&&D.texts[cur];if(x&&x.id!=null&&x.l===l&&!x.done)lid=String(x.id)}catch(_){}const seen=D.phSeen=D.phSeen||{};
-  for(const m of M){
-   {const sk=l+':'+nrm(m.c),sv=seen[sk];if(sv!=null){const tx0=txById(sv);if(tx0&&tx0.done)continue;if(!tx0&&lid){seen[sk]=lid;nw++}}else if(lid){seen[sk]=lid;nw++}}
-   for(let j=0;j<m.n;j++){const t=sp[m.i+j];t.classList.add('phs');if(j<m.n-1)t.classList.add('phs-x');t.dataset.phs=m.c;t.dataset.psi=m.i}}
+  // v906: ÖBEK KELİMEDEN ÖNCE GELİR. Boyanmayan öbek de (ayar kapalı / önceki derste görüldü / biliniyor) işaretlenir (data-phq; bilinen: data-phk): kelimenin tek başına anlamı öbeğin içinde yazılmaz
+  const quiet=(m,k)=>{for(let j=0;j<m.n;j++){const t=sp[m.i+j];t.dataset.phq=m.c;t.dataset.psi=m.i;if(k)t.dataset.phk='1'}};
+  for(const m of M){if(m.q){quiet(m,1);continue}if(!vis){quiet(m);continue}
+   {const sk=l+':'+nrm(m.c),sv=seen[sk];if(sv!=null){const tx0=txById(sv);if(tx0&&tx0.done){quiet(m);continue}if(!tx0&&lid){seen[sk]=lid;nw++}}else if(lid){seen[sk]=lid;nw++}}
+   for(let j=0;j<m.n;j++){const t=sp[m.i+j];t.classList.add('phs');if(j<m.n-1)t.classList.add('phs-x');if(j)t.classList.add('phs-y');t.dataset.phs=m.c;t.dataset.psi=m.i}}
   if(nw)try{save()}catch(_){}};
  // Kayıtlı bir öbeğin çekimli biçimleri ("worry about" kayıtlıysa metindeki "worried about" da çizilsin): markPhrases dizini bunu kullanır
  // Öneri zemini tek hizada kalsın: öbeğin bir kelimesinin altında anlam varsa ötekiler de aynı yüksekliği alır (kayıtlı öbekteki lxPhUnify ile aynı kural)
