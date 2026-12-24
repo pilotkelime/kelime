@@ -1395,7 +1395,7 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 ## 24.12.2026 — v912 (kodda v912): TOPLU ANLAM DENETİMİ (Pilot 14:03: "şu an başla, bitene kadar çalış")
 - Telefon denetlenmemiş bütün kartları (lxAudRows) bir kez "Metni Düzeltilecek" klasörüne 1000'erli `denetim-<parti>-<parça>.json.gz` olarak koyar (T.dn). Genel denetim artık metin-* paketlerine girmez; gerçek eksikler ve sarı bayraklar eskisi gibi.
-- Zamanlı görev "Lexora anlam denetimi" her saat okur; araçlar tools/denetim/goster.py + kur.py; cevap `denetim-<parti>-<parça>-<ilk satır>.json` (lexora-audit-v1: seen, fix, add, note).
+- Zamanlı görev "Lexora anlam denetimi" (saatlik) HENÜZ KURULMADI: Pilot'un onayı bekleniyor. O kurulana kadar listeyi bir sohbet işler; araçlar tools/denetim/goster.py + kur.py; cevap `denetim-<parti>-<parça>-<ilk satır>.json` (lexora-audit-v1: seen, fix, add, note).
 - Uygulama: lxAudApply. fix = anlam/İngilizce satırı YERİNDE değişir (lxMeanPatch; cümle, vurgu, emoji, resim, seviye durur; eskisi w.mprev). add/note = w.anote → tam metin paketine girer. Kart o arada değiştiyse (trev) dokunulmaz.
 - Test: toplu-denetim-v912 (araçlarla uçtan uca).
 
