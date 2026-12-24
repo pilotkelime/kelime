@@ -134,13 +134,13 @@ function LQ_COLLECT(O){(async()=>{
   if(O.lib){for(let lv=O.lvFrom||1;lv<=(l==='ru'?Math.min(O.lvTo||6,3):(O.lvTo||6));lv++){say(l.toUpperCase()+': kütüphane seviye '+lv+' okunuyor…');const a=await all(`/api/v3/${l}/search/?type=collection&level=${lv}&sortBy=${O.sort||'mostLiked'}&page_size=${O.per||6}`,O.per||6);if(!a.length)notes.push(l.toUpperCase()+' seviye '+lv+': kütüphane listesi boş geldi');a.forEach(c=>colls.push({c,src:'lingq-lib',lv}))}}
   const seen=new Set();colls=colls.filter(z=>{const id=z.c&&(z.c.id||z.c.pk);if(!id||seen.has(id))return false;seen.add(id);return true});
   let ci=0;for(const{c,src,lv}of colls){ci++;const cid=c.id||c.pk,cn=pick(c,'title','name')||('LingQ '+cid);
-   const C={l,n:cn,lqid:cid,src,lvl:pick(c,'level','difficulty')||lv||null,cover:pick(c,'imageUrl','image','originalImageUrl')||'',desc:String(pick(c,'description')||'').slice(0,400),cat:src==='lingq-lib'?'LingQ kütüphanesi':'',lessons:[]};
+   const C={l,n:cn,lqid:cid,src,lvl:pick(c,'level','difficulty')||lv||null,cover:pick(c,'originalImageUrl','imageUrl','image')||'',desc:String(pick(c,'description')||'').slice(0,400),cat:src==='lingq-lib'?'LingQ kütüphanesi':'',lessons:[]};
    let ls=await all(`/api/v3/${l}/collections/${cid}/lessons/?page_size=100`,O.maxL||500);ls.sort((a,b)=>(a.pos??a.index??0)-(b.pos??b.index??0)||a.id-b.id);
    let li=0;for(const L of ls){li++;const lid=L.id||L.pk;if(!lid)continue;say(`${l.toUpperCase()} · kurs ${ci}/${colls.length}: ${cn}\nders ${li}/${ls.length} · toplam ${nLes} ders, ${nAu} sesli`);
     const d=(await get(`/api/v3/${l}/lessons/${lid}/`))||{},s=await get(`/api/v3/${l}/lessons/${lid}/sentences/`),arr=(Array.isArray(s)?s:(s&&s.results)||[]).filter(x=>String(x.text||'').trim());
     const sents=arr.map(x=>{const tr=(x.translations||[]).find(y=>y.language==='tr');return[String(x.text).trim(),tr?tr.text:'']}),ts=arr.map(x=>x.timestamp??x.timestamps??null);
     let au=String(pick(d,'audioUrl','audio','audio_url')||pick(L,'audioUrl','audio')||'');if(au.startsWith('//'))au='https:'+au;if(!/^https:\/\//.test(au))au='';
-    const o={n:pick(d,'title')||L.title||('Ders '+li),lqid:lid,pos:L.pos??li,au,yt:ytu(pick(d,'videoUrl','video')||pick(L,'videoUrl')||''),dur:+pick(d,'duration')||+L.duration||0,cover:pick(d,'imageUrl','image','originalImageUrl')||pick(L,'imageUrl','image')||'',lvl:pick(d,'level')||C.lvl,done:(+pick(L,'percentCompleted')||0)>=100,tags:Array.isArray(d.tags)?d.tags.slice(0,6):[],sents,ts};
+    const o={n:pick(d,'title')||L.title||('Ders '+li),lqid:lid,pos:L.pos??li,au,yt:ytu(pick(d,'videoUrl','video')||pick(L,'videoUrl')||''),dur:+pick(d,'duration')||+L.duration||0,cover:pick(d,'originalImageUrl','imageUrl','image')||pick(L,'originalImageUrl','imageUrl','image')||'',lvl:pick(d,'level')||C.lvl,done:(+pick(L,'percentCompleted')||0)>=100,tags:Array.isArray(d.tags)?d.tags.slice(0,6):[],sents,ts};
     if(!sents.length){const t=pick(d,'text','content');if(t)o.t=String(t)}if(!sents.length&&!o.t&&!au)continue;
     C.lessons.push(o);nLes++;if(au)nAu++}
    if(C.lessons.length)pack.courses.push(C)}}

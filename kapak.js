@@ -11,8 +11,15 @@ const F=['16ZtgU2lAE6j1WKrND3nX-omBhkvQ0kkA','10YeH68ayyQuvTEGQ8lQ1-0ZThzpVSYYq'
 const key=u=>{u=String(u||'');if(!u.startsWith(B))return'';u=u.slice(B.length);return u.startsWith(C)?u.slice(C.length):'/'+u};
 const full=k=>B+(k[0]==='/'?k.slice(1):C+k);
 const GUESS=/\/20(21|22)\/\d\d\/\d\d\/\d{10}_[0-9a-f]{6,8}\.(jpe?g|png)$/;
+// v888: DERS kapaklarının büyük asılları (kapak-ders.txt, açılışta ayrıca iner). Satır: klasör:küçük ad[,…]; 'ad' = aslı ad-orig, 'ad>ek' = aslı …_ek-orig, 'ad>>tam' = aslı tam ad. Klasör satırı ilk gerektiğinde çözülür.
+let DM=null;
+function ders(k){if(!DM||!k)return'';const p=k[0]==='/'?k.slice(1):C+k,i=p.lastIndexOf('/'),d=p.slice(0,i),f=p.slice(i+1).split('?')[0];let m=DM.get(d);if(m===undefined)return'';
+ if(typeof m==='string'){const x=new Map();for(const e of m.split(',')){const q=e.indexOf('>');if(q<0)x.set(e,e.replace(/(\.\w+)$/,'-orig$1'));else{const a=e.slice(0,q);x.set(a,e[q+1]==='>'?e.slice(q+2):a.replace(/_[0-9a-f]+(\.\w+)$/,'_'+e.slice(q+1)+'-orig$1'))}}DM.set(d,m=x)}
+ const o=m.get(f);return o?B+d+'/'+o:''}
+fetch('kapak-ders.txt').then(r=>r.ok?r.text():'').then(t=>{if(!t)return;DM=new Map(t.split('\n').map(l=>{const i=l.indexOf(':');return[l.slice(0,i),l.slice(i+1)]}));
+ document.querySelectorAll('img[data-kap]').forEach(el=>{const u=el.dataset.kap;if(M[key(u)])return;const b=ders(key(u));if(b&&el.getAttribute('src')!==b){el.dataset.kapE=0;el.src=b}})}).catch(()=>{});
 const mem=new Map(),wait=new Map(),bad=new Map();
-const best=u=>{const k=key(u),e=k&&M[k];if(!e)return GUESS.test(u)?u.replace(/(\.\w+)$/,'-orig$1'):u;const o=e[2];return!o?u:o[0]==='='?full(k).replace(/[^/]+$/,'')+o.slice(1):B+o};
+const best=u=>{const k=key(u),e=k&&M[k];if(!e)return ders(k)||(GUESS.test(u)?u.replace(/(\.\w+)$/,'-orig$1'):u);const o=e[2];return!o?u:o[0]==='='?full(k).replace(/[^/]+$/,'')+o.slice(1):B+o};
 const css=u=>{const e=M[key(u)];if(!e)return'';return(e[0]?`object-view-box:inset(${String(e[0]).split(' ').map(x=>x+'%').join(' ')});`:'')+(e[1]?`object-fit:contain!important;background:#${e[1]};`:'object-fit:cover!important;')};
 const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('lexora-kapak',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const rd=async k=>{const d=await db();return new Promise(ok=>{const q=d.transaction('k').objectStore('k').get(k);q.onsuccess=()=>{ok(q.result);d.close()};q.onerror=()=>{ok();d.close()}})};
@@ -26,7 +33,7 @@ function get(k,local){const e=M[k];if(!e||!e[3])return Promise.resolve('');if(me
 const keep=(k,b)=>{if(!mem.has(k))mem.set(k,URL.createObjectURL(b));return mem.get(k)};
 const need=u=>{const e=M[key(u)];return!!(e&&e[3])};
 // fill() için: önce cihazdaki net kopya, yoksa LingQ'daki en büyüğü, sonra Drive'daki net kopya
-async function put(el,u){const k=key(u),c=css(u);if(c)el.style.cssText+=';'+c;el.dataset.kap=u;el.onerror=()=>err(el);el.src=need(u)&&(await get(k,1))||best(u)}
+async function put(el,u){const k=key(u),c=css(u);if(c)el.style.cssText+=';'+c;el.dataset.kap=u;el.loading='lazy';el.onerror=()=>err(el);el.src=need(u)&&(await get(k,1))||best(u)}
 function err(el){const u=el.dataset.kap,n=+el.dataset.kapE||0;el.dataset.kapE=n+1;if(n===0&&best(u)!==u)return void(el.src=u);if(n<=1&&need(u)){el.dataset.kapE=2;get(key(u)).then(x=>{x?el.src=x:el.remove()});return}el.remove()}
 const H=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;');
 // doğrudan yazılan <img> için nitelikler

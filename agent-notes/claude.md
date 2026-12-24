@@ -1278,3 +1278,9 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - v885'in AÇIK (a) maddesi için DERS kapakları toplandı: 871 kurs (827 depo + Pilot'un kendi kursları), 0 hata. 10.590 resmin büyük aslı var, 5.544'ünün yok. Yeri: Pilot'un bilgisayarındaki Chrome, www.lingq.com kökeni, IndexedDB `lexoraKapakDers` / 'k' / 'liste' → {m:{küçük yol: asıl yol}, same:{yol:1}, cc:{'dil:kurs': küçük yol}} (yollar https://static.lingq.com/media/resources/ sonrası). Sıradaki: bilgisayar köprüsü olan oturumda dosyaya indir → kapak.js haritasına bağla (kap.best için ayrı, geç yüklenen dosya).
 - `m` içindeki birkaç kayıtta aslı BAŞKA klasörde: farklı resim olabilir, alma.
 - Katalogda kapağı boş 22 Almanca kursun 18'inin LingQ'da kapağı var (`cc` içinde; ör. de:276522, 983677, 29063, 29061, 86099, 29015).
+
+## 24.12.2026 — v888: DERS kapakları da LingQ'daki büyük aslından
+- v885'in AÇIK (a) maddesi kapandı. `kapak-ders.txt` (10.583 resim, 381 KB, gzip 134 KB; açılıştan sonra ayrıca iner, CORE değil): 'klasör:küçük ad' satırları; 'ad' = -orig, 'ad>ek' = _ek-orig, 'ad>>tam' = tam ad. kapak.js ders(): M'de olmayan adres için; liste inince ekrandaki kapaklar yerinde yenilenir; aslı açılmazsa küçük kopya. Kayıt değişmez.
+- Pilot'un Chrome'unda 200 rastgele asıl: 0 hata, 183'ü küçük kopyadan geniş (ortanca 640, %90 1440 px). 5.544 küçük resmin LingQ'da aslı yok (eski), oldukları gibi kalır; netleştirilmedi.
+- kapak resimleri artık loading=lazy. Toplayıcı (LQ_COLLECT) önce originalImageUrl alır → yeni kurs/dersin kapağı baştan büyük gelir.
+- Pilot'un Chrome'undaki IndexedDB 'lexoraKapakDers' artık gereksiz. Test: tests/kapak-ders-v888.cjs (en/de/ru/el, sahte resim). Telefonda denenmedi.
