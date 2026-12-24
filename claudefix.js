@@ -118,13 +118,17 @@ const lxCPlain=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim(
 function lxBaseSame(w,b){const n=s=>lxCPlain(s).toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');return!!b&&['tr','en','ex'].every(f=>typeof b[f]==='string'&&n(b[f])===n(w[f]))}
 // İngilizce alanında eş anlamlı yerine sözlük açıklaması mı var ("a person who manages the home…")
 function lxEnIsDef(en){return String(en||'').split(/\s+\/\s+|[,;·]/).some(x=>x.trim().split(/\s+/).length>=6||x.trim().split(/\s+/).length>=4&&/\b(and|very|who|that|which)\b/i.test(x)||/^\s*(a|an|the|to)\s.+\s(who|that|which|when|where)\s/i.test(x))}
+// v902: kart pakete BOŞ girdi (cevaptaki bütün anlamlar yeni, from 0), cevap gelmeden karta yalnız çıplak bir çeviri yazıldı (nail it → "çivile"):
+// ipucu, örnek, resim ve anlam kartı yoksa bu taslaktır; tam cevap onun yerine geçer (Pilot 24.12: "seninkisi doğruydu, onun üzerine yazmalıydı")
+function lxClaudeStub(w,x){const S=x&&x.card&&x.card.senses,k=x&&x.key;return !!(w&&w.tr&&Array.isArray(S)&&S.length&&S.every(s=>s&&s.from===0)&&!(x.card.drop||[]).length&&!w.hint&&!(w.aiSenses||[]).length&&!lxPhotoOld(w).some(i=>i&&i!==LX_BLANK)&&![1,2,3,4,5,6].some(i=>D.words[k+'#'+i]))}
 // Bir düzeltmenin uygulanabilir olup olmadığı (veriyi değiştirmez)
 function lxClaudeCheck(x){
  const w=D.words[x&&x.key];
  if(!w)return 'Kelime yok';
  if(w.of||w.sn)return 'Bağlı kayıt';
  if(![1,2].includes(+w.s))return 'Öğrenilen ya da bilinen kelime değil';
- if(lxRevision(w)!==x.rev&&!(x.trev!=null&&lxTextRev(w)===x.trev)&&!lxBaseSame(w,x.base))return 'Dosyadan sonra kart değişmiş';// v751: yalnız resim/seviye değiştiyse (trev aynı) düzeltme yine uygulanır
+ const stub=lxClaudeStub(w,x);
+ if(!stub&&lxRevision(w)!==x.rev&&!(x.trev!=null&&lxTextRev(w)===x.trev)&&!lxBaseSame(w,x.base))return 'Dosyadan sonra kart değişmiş';// v751: yalnız resim/seviye değiştiyse (trev aynı) düzeltme yine uygulanır
  const c=x.card||{},S=Array.isArray(c.senses)?c.senses:[];
  if(!S.length||S.length>4)return 'Anlam sayısı 1–4 olmalı';
  const empty=v=>typeof v!=='string'||!hasMeaningText(v)||/^(?:x|anlam yok)$/i.test(lxCPlain(v).replace(/&nbsp;|&#160;|[\u200b-\u200d\ufeff]/gi,' ').trim());
@@ -132,7 +136,7 @@ function lxClaudeCheck(x){
  if(c.freq!=null&&![1,2,3].includes(+c.freq)||c.cefr!=null&&!/^[ABC][12]$/.test(c.cefr)||c.yds!=null&&typeof c.yds!=='boolean'||c.forms&&empty(c.forms))return 'Etiket değeri geçersiz';
  if(['hint','pos','category','cefr'].some(f=>c[f]!=null&&empty(c[f]))||S.some(s=>s.image_prompt!=null&&empty(s.image_prompt)))return 'Etiket veya görsel komutu boş ya da X';
  if(S.some(s=>!Number.isInteger(s.from)||s.from<0)||c.drop!=null&&(!Array.isArray(c.drop)||!c.drop.every(Number.isInteger)))return 'Anlam numarası hatalı';
- const oldN=w.tr?Math.max(1,senseList(w.tr).length):0,from=S.map(s=>+s.from||0);
+ const oldN=w.tr&&!stub?Math.max(1,senseList(w.tr).length):0,from=S.map(s=>+s.from||0);
  const drop=Array.isArray(c.drop)?c.drop.map(Number):[];
  if(drop.some(d=>!(d>=1&&d<=oldN))||drop.some(d=>from.includes(d)))return 'Kaldırılacak anlam hatalı';
  const used=from.filter(f=>f>0).concat(drop);
