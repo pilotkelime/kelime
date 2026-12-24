@@ -411,6 +411,8 @@ function lxWordDelete(k){const w0=D.words[k];if(!w0)return;const base=(w0.of&&w0
  try{undoBar('🗑 '+(w.w||base)+' silindi',snap);const b=document.getElementById('undob');if(b)b.querySelector('button').addEventListener('click',()=>setTimeout(()=>{try{DV++}catch(_){}re()},60))}catch(_){toast('Silindi')}}
 // v798: kelime kartından (ders, Kart onarımı, sözlük) silme: onaylanınca kart kapanır, açık ekran yenilenir
 function lxCardDelete(k){const n=Object.keys(D.words).length;lxWordDelete(k);if(Object.keys(D.words).length===n)return;try{window._cardClose?window._cardClose():($('#sh').innerHTML='')}catch(_){}try{const s=$('#sh');if(s&&s.firstChild)s.innerHTML=''}catch(_){}try{if(document.getElementById('lxGapInfo'))lxGapRefresh(true);else if(/lesson/.test(tab))bgRefresh()}catch(_){}}
+// seviyeyi yazar ve ekrandaki bütün ilgili satırların rozetini yeniler (seviye kutusu + kaydırma)
+function lxRowLvApply(k,n){const w=D.words[k];if(!w)return;lxRowLvSet(k,n);try{DV++}catch(_){}save();/* aynı kelimenin bütün satırları (ana + anlamlar) birlikte güncellenir */const base=(w.of||k).split('#')[0];document.querySelectorAll('#dlist .drow').forEach(rw=>{const rk=rw.dataset.k;if(rk!==k&&rk!==base&&!rk.startsWith(base+'#')&&(D.words[rk]||{}).of!==base)return;const v=lxRowLv(D.words[rk]),c=rw.querySelector('.lvc');if(c){c.className='lvc '+(v.s==2||v.s==3?'':'l'+(v.lv||1));c.innerHTML=v.s==2?lxIcon('check','solo'):v.s==3?lxIcon('ban','solo'):(v.lv||1)}});}
 // sözlük satırını açan tek yer (satıra dokunma + seviye kutusundaki 'Kelimeyi aç')
 function lxRowOpen(k){const w=D.words[k];if(w)card(w.w,w.ex||w.w,k.slice(0,2),w.sn&&w.of&&dfo().sv!=='one'?{dictSenseKey:k}:undefined)}
 // v891 (Pilot): seviye kutusu — küçük resim + kelime + anlam, sağ üstte 'Kelimeyi aç'; silme buradan kalktı (kelime kartının altında duruyor)
@@ -419,7 +421,7 @@ function lxLevelPick(k,row){const w=D.words[k];if(!w)return;const old=document.g
  d.innerHTML=`<div class="lx-cbg"></div><div class="lx-lvbox" role="dialog" aria-label="Bilme düzeyi"><div class="lx-lvtop">${src?`<img src="${esc(src)}" alt="">`:''}<div class="lx-lvw"><b>${esc(w.w)}</b>${mean?`<small>${esc(mean)}</small>`:''}</div><button type="button" class="lx-lvopen" id="lxLvOpen">${lxIcon('bookopen','solo')}<span>Kelimeyi aç</span></button></div><div class="lx-lvbtns">${lxLevelHtml(Object.assign({},w,lxRowLv(w)))}</div><div class="lx-lvlab" aria-hidden="true">${[1,2,3,4,5,0].map(n=>`<span>${LB[n]||''}</span>`).join('')}</div></div>`;
  document.body.appendChild(d);const close=()=>d.remove();d.querySelector('.lx-cbg').onclick=close;
  d.querySelector('#lxLvOpen').onclick=()=>{close();lxRowOpen(k)};
- d.querySelectorAll('.lxl').forEach(b=>b.onclick=()=>{const n=+b.dataset.l;lxRowLvSet(k,n);try{DV++}catch(_){}save();/* aynı kelimenin bütün satırları (ana + anlamlar) birlikte güncellenir */const base=(w.of||k).split('#')[0];document.querySelectorAll('#dlist .drow').forEach(rw=>{const rk=rw.dataset.k;if(rk!==k&&rk!==base&&!rk.startsWith(base+'#')&&(D.words[rk]||{}).of!==base)return;const v=lxRowLv(D.words[rk]),c=rw.querySelector('.lvc');if(c){c.className='lvc '+(v.s==2||v.s==3?'':'l'+(v.lv||1));c.innerHTML=v.s==2?lxIcon('check','solo'):v.s==3?lxIcon('ban','solo'):(v.lv||1)}});toast(n===0?'Yok sayıldı':n===5?'Bilinen olarak işaretlendi':'Seviye '+n);close()})}
+ d.querySelectorAll('.lxl').forEach(b=>b.onclick=()=>{const n=+b.dataset.l;lxRowLvApply(k,n);toast(n===0?'Yok sayıldı':n===5?'Bilinen olarak işaretlendi':'Seviye '+n);close()})}
 
 // v378: Sözlük ekranında çevrimiçi arama paneli — Google Çeviri (türe göre alternatifler), ters arama (TR→EN/DE), Wiktionary, kendi kartın; sonuçlar önbelleklenir
 const DPOS={noun:'İsim',verb:'Fiil',adjective:'Sıfat',adverb:'Zarf',preposition:'Edat',pronoun:'Zamir',conjunction:'Bağlaç',interjection:'Ünlem',abbreviation:'Kısaltma',article:'Tanımlık',particle:'Parçacık',numeral:'Sayı',phrase:'Öbek',determiner:'Belirleyici'};
@@ -708,3 +710,40 @@ function dictStudyCount(btn){document.getElementById('dsN')?.remove();const h=dh
  m.querySelector('.dsn-bg').onclick=()=>m.remove();m.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{D.dictStudyN=+b.dataset.n;save();m.remove();dictStudyBtn();toast(b.dataset.n==='999999'?'Listedeki tüm kelimelerle çalışılacak':`İlk ${(+b.dataset.n).toLocaleString('tr')} kelimeyle çalışılacak`)})}
 // v799: tik her satırda o satırın resminin tam ortasında (satır yükseklikleri farklı)
 function dSelMark(rows){try{rows.forEach(rw=>{const th=rw.querySelector('img.th,.dimg');if(!th)return;const a=rw.getBoundingClientRect(),q=th.getBoundingClientRect();if(!q.width)return;rw.style.setProperty('--dsx',Math.round(q.left-a.left+q.width/2-15)+'px');rw.style.setProperty('--dsy',Math.round(q.top-a.top+q.height/2-15)+'px')})}catch(_){}}
+
+/* v893 (Pilot): SÖZLÜKTE KAYDIRMA. Sağa = Biliyorum, sola = bayrak (varsayılan); her yön Ayarlar → Sözlük → Kaydırma seçenekleri'nden değişir (D.dSwR / D.dSwL). Bütün diller aynı.
+   Satır parmakla kayar, açılan boşlukta eylemin rengi ve simgesi görünür; eşik geçilmeden bırakılırsa hiçbir şey olmaz. Ekran kenarından (28 px) başlamaz: telefonun geri hareketi. */
+const LX_SW={known:['Biliyorum','check','#1f9d63'],flag:['Bayrak','flagRed','#8a5a00'],level:['Seviye kutusu','chart','#0d7e80'],up:['Seviyeyi 1 artır','plus','#c98a00'],open:['Kelimeyi aç','bookopen','#0d7e80'],say:['Seslendir','speaker','#2f6fd6'],ign:['Yok say','ban','#6b7785'],del:['Sil','trash','#c62828'],none:['Kapalı','close','#6b7785']};
+const lxSwAct=d=>{const v=d==='R'?D.dSwR:D.dSwL;return LX_SW[v]?v:d==='R'?'known':'flag'};
+function lxSwSnap(k){const w=D.words[k],base=(w&&w.of&&D.words[w.of]?w.of:k).split('#')[0],o={};[k,base,...Array.from({length:8},(_,i)=>base+'#'+(i+1))].forEach(x=>{if(D.words[x])o[x]=JSON.parse(JSON.stringify(D.words[x]))});return o}
+function lxSwUndo(msg,snap){undoBar(msg,snap);try{clearTimeout(undoT);const b=document.getElementById('undob');undoT=setTimeout(()=>b.remove(),5000);b.querySelector('button').addEventListener('click',()=>setTimeout(()=>{try{DV++}catch(_){}lxDictRowRefresh(Object.keys(snap))},0))}catch(_){}}
+function lxSwFlag(k,f){const w=D.words[k];if(!w)return;const s=lxSwSnap(k),n=w.flag===f?0:f;w.flag=n;w.amod=Date.now();save();try{DV++}catch(_){}lxDictRowRefresh([k]);lxSwUndo(n===1?w.w+': resim hatası':n===2?w.w+': metin hatası':w.w+': bayrak kaldırıldı',s)}
+function lxSwRun(a,k,row){const w=D.words[k];if(!w)return;if(a==='open')return lxRowOpen(k);if(a==='level')return lxLevelPick(k,row);if(a==='say')return speak(w.w,k.slice(0,2));if(a==='del')return lxWordDelete(k);
+ const v=lxRowLv(w),cur=v.s==3?0:v.s==2?5:(v.lv||1),n=a==='known'?5:a==='ign'?0:Math.min(5,cur+1);if(n===cur){toast(n===5?'Zaten bilinen':'Zaten yok sayılıyor');return}
+ const s=lxSwSnap(k);lxRowLvApply(k,n);lxSwUndo(n===5?'✓ '+w.w+' biliniyor':n===0?w.w+' yok sayıldı':w.w+' → seviye '+n,s)}
+(function(){const EDGE=28,ARM=84,OPEN=184;let g=null,op=null,skip=0;
+ const strip=()=>{let e=document.querySelector('#lxSwS:not([data-out])');if(!e){e=document.createElement('div');e.id='lxSwS';document.body.append(e)}return e};
+ const place=(e,row,dx)=>{const r=row.getBoundingClientRect(),L=r.left-dx,w=Math.abs(dx);e.style.cssText=`top:${r.top}px;height:${r.height}px;width:${w}px;left:${dx>0?L:L+r.width-w}px;`+(e.style.getPropertyValue('--c')?`--c:${e.style.getPropertyValue('--c')}`:'')};
+ const back=(row,e)=>{row.style.transition='transform .18s ease-out';row.style.transform='';if(e){e.dataset.out=1;e.style.pointerEvents='none';e.style.transition='opacity .14s';e.style.opacity=0}setTimeout(()=>{row.style.transition='';if(e)e.remove();if(!op&&!g)document.body.classList.remove('lx-swiping')},190)};
+ const close=()=>{if(!op)return;const o=op;op=null;back(o.row,o.e)};window.lxSwClose=close;
+ document.addEventListener('pointerdown',ev=>{if(op){if(ev.target.closest('#lxSwS'))return;close();skip=Date.now()+500;g=null;return}
+  if(!ev.isPrimary||(ev.pointerType==='mouse'&&ev.button))return;const row=ev.target.closest&&ev.target.closest('#dlist .drow');if(!row||window.dSel||ev.clientX<EDGE||ev.clientX>innerWidth-EDGE)return;g={row,x:ev.clientX,y:ev.clientY,id:ev.pointerId,dx:0,on:0}},true);
+ document.addEventListener('pointermove',ev=>{if(!g||ev.pointerId!==g.id)return;const mx=ev.clientX-g.x,my=ev.clientY-g.y;
+  if(!g.on){if(Math.abs(my)>12&&Math.abs(my)>=Math.abs(mx)){g=null;return}if(Math.abs(mx)<12||Math.abs(mx)<Math.abs(my)*1.4)return;if(window.dSel||!g.row.isConnected){g=null;return}
+   g.on=1;g.x0=ev.clientX;g.row.dispatchEvent(new PointerEvent('pointercancel'));document.body.classList.add('lx-swiping');try{g.row.setPointerCapture(g.id)}catch(_){}}
+  let dx=ev.clientX-g.x0;const a=lxSwAct(dx>0?'R':'L');if(a==='none')dx=0;const lim=a==='flag'?OPEN:150;if(Math.abs(dx)>lim)dx=Math.sign(dx)*(lim+(Math.abs(dx)-lim)*.15);g.dx=dx;g.a=a;
+  g.row.style.transform=dx?`translateX(${dx}px)`:'';const e=strip();if(!dx){e.style.width='0';return}
+  const key=a+(dx>0?'R':'L');if(e.dataset.k!==key){e.dataset.k=key;e.className=(dx>0?'r':'l')+(a==='flag'?' fl':'');const w=D.words[g.row.dataset.k]||{},F=(f,ic,t)=>`<button type="button" data-f="${f}" class="f${f}">${lxIcon(ic,'lx-fl solo')}<span>${w.flag===f?'Kaldır':t}</span></button>`;
+   e.innerHTML=a==='flag'?F(1,'flagRed','Resim hatası')+F(2,'flagYellow','Metin hatası'):`<i>${lxIcon(LX_SW[a][1],'solo')}</i><b>${LX_SW[a][0]}</b>`;e.style.setProperty('--c',LX_SW[a][2])}
+  place(e,g.row,dx);const arm=Math.abs(dx)>=ARM;if(arm!==g.arm){g.arm=arm;e.classList.toggle('arm',arm);if(arm)try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}},true);
+ const end=ok=>ev=>{if(!g||ev.pointerId!==g.id)return;const q=g;g=null;if(!q.on)return;skip=Date.now()+400;const e=document.querySelector('#lxSwS:not([data-out])'),k=q.row.dataset.k;
+  if(!ok||!q.arm||!q.dx){back(q.row,e);return}
+  if(q.a==='flag'){const dx=Math.sign(q.dx)*OPEN;q.row.style.transition='transform .14s ease-out';q.row.style.transform=`translateX(${dx}px)`;setTimeout(()=>{q.row.style.transition='';if(op&&op.row===q.row)place(e,q.row,dx)},150);op={row:q.row,e,y:q.row.getBoundingClientRect().top};e.querySelectorAll('button').forEach(b=>b.onclick=()=>{close();lxSwFlag(k,+b.dataset.f)});return}
+  back(q.row,e);setTimeout(()=>lxSwRun(q.a,k,q.row),q.a==='del'?200:60)};
+ document.addEventListener('pointerup',end(true),true);document.addEventListener('pointercancel',ev=>{if(ev.isTrusted)end(false)(ev)},true);
+ document.addEventListener('click',ev=>{if(Date.now()<skip&&ev.target.closest&&ev.target.closest('#dlist .drow')){skip=0;ev.stopPropagation();ev.preventDefault()}},true);
+ addEventListener('scroll',()=>{if(op&&Math.abs(op.row.getBoundingClientRect().top-op.y)>6)close()},{passive:true,capture:true});addEventListener('resize',close)})();
+// Ayarlar → Sözlük → Kaydırma seçenekleri
+function lxSwSetHtml(){const g=(d,t)=>`<div class="lx-swset"><b>${t}</b><div class="lx-swopts" role="radiogroup" aria-label="${t}">${Object.entries(LX_SW).map(([k,x])=>`<button type="button" role="radio" data-d="${d}" data-a="${k}" aria-checked="${lxSwAct(d)===k}" onclick="lxSwSet('${d}','${k}')">${lxIcon(x[1],(k==='flag'?'lx-fl ':'')+'solo')}<span>${x[0]}</span></button>`).join('')}</div></div>`;
+ return g('R','Sağa kaydırınca')+g('L','Sola kaydırınca')+'<button type="button" class="lx-swreset" onclick="lxSwSet()">Varsayılana dön</button>'}
+function lxSwSet(d,a){if(!d){delete D.dSwR;delete D.dSwL}else D[d==='R'?'dSwR':'dSwL']=a;save();document.querySelectorAll('.lx-swopts button').forEach(b=>b.setAttribute('aria-checked',lxSwAct(b.dataset.d)===b.dataset.a))}

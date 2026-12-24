@@ -1299,3 +1299,11 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
   Yapılanlar: lxYoutubeId önbelleği; lqDedupeLessons imzası DV yerine derslerin kendisinden (lqDdSig); knownRoots bütün diller tek taramada + lxWordN; lessonsOf/cardsRaw/adLangs/revChooser/lxRedSet/lxEmptyWords ara dizisiz; lxFlagCount ve boş kayıt sayısı önbellekli; günün kelimesi gün içinde sabit.
   AÇIK (dokunulmadı): her kayıtta bütün kelime parçalarının yeniden yazılması (flush, ~80 put); kelime değişince sözlük ilk çizimi; ders açılışında rdMeasure (cümle başına yerleşim ölçümü).
 - Test: tests/search-boxes-v888.cjs (9 kutu × en/de/ru × açık/koyu, 412×915; ru Güncel ağ kapalıyken atlanır), tests/speed-v888.cjs (eski kodlarla aynı sonuç). feed-mags-search seçicisi güncellendi. Değişiklikten önce de kırık: ankidroid-deck, lesson-actions-v796, lesson-media, lq-dedupe, report-fixes-v805, settings-controls, new-queue-importance. Pilot'un telefonunda denenmedi.
+
+## 24.12.2026 — v893: sözlükte satırı sağa/sola kaydırma + ayarı
+- Pilot: sağa = Biliyorum, sola = bayrak (Resim hatası / Metin hatası düğmeleri) varsayılan; Ayarlar → Sözlük (yeni grup) → "Kaydırma seçenekleri" iki yönü değiştirir. "Sözlükte Çalış düğmesi" ayarı Çalışma modları'ndan bu gruba taşındı.
+- lemma.js sonu: LX_SW (eylemler), lxSwAct, lxSwRun, lxSwFlag, lxSwSetHtml/lxSwSet; kayıt D.dSwR / D.dSwL (yoksa varsayılan). YENİ EYLEM EKLEMEK: LX_SW'ye satır + lxSwRun'a karşılık; ayar kutucuğu kendiliğinden çıkar.
+- lxRowLvApply(k,n) = seviye yaz + satırları yenile (kutu ve kaydırma ortak). Geri al çubuğu kaydırmada 5 sn. Sil onay sorar + çöp kutusu. Ekran kenarından 28 px içeride başlar (Android geri hareketi). Çoklu seçimde kapalı.
+- Şerit (#lxSwS) body'de, #dlist'e çocuk EKLENMEZ (sanal liste sırası bozulur).
+- Test: tests/dict-swipe-v893.cjs (gerçek dokunma olayları, en/de/ru/el, açık/koyu, 412×915). Pilot'un telefonunda denenmedi.
+- settings-anki-v797 testi v892'de de kırık (kaydırmayla ilgisiz: {pz,cols,n,ov,fit} iddiası).

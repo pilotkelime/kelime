@@ -236,7 +236,7 @@ async function lxLessonCheck(btn){
 }
 function settingsScreen(v){const c=aiCfg(),pv=aiProv();const keepAI=v.querySelector?.('#lxAISettings[open]');
  v.innerHTML=`<div class="phead"><button type="button" onclick="go('lib')" title="Geri" aria-label="Geri">${lxIcon('back')}</button><b>Ayarlar</b></div>
-${''/* v771: Ayarlar mantık sırası — Görünüm → Dersler → Hedef ve bildirimler → Çalışma modları → Kartlar ve istatistik → Yapay zekâ → Veri ve bakım → Hakkında. Her ayar tek yerde. */}
+${''/* v771: Ayarlar mantık sırası — Görünüm → Dersler → Sözlük → Hedef ve bildirimler → Çalışma modları → Kartlar ve istatistik → Yapay zekâ → Veri ve bakım → Hakkında. Her ayar tek yerde. */}
 <h4 class="lx-sgroup">Görünüm</h4><div class="lx-setcard">
  <button type="button" class="lx-crow lx-setrow" onclick="openThemeSheet()"><span class="lx-crow-ico">${lxIcon('palette')}</span><span class="lx-crow-tx"><b>Tema ve renk</b><small>Açık, koyu, Gece, Kâğıt, Orman ve vurgu rengi</small></span>${lxIcon('chevron','lx-crow-go')}</button>
  <button type="button" class="lx-crow lx-setrow" onclick="lxTypeOpen('ui')"><span class="lx-crow-ico">${lxIcon('appearance')}</span><span class="lx-crow-tx"><b>Uygulama görünümü</b><small>Menü yazıları, simgeler ve satır boşlukları</small></span>${lxIcon('chevron','lx-crow-go')}</button>
@@ -247,6 +247,10 @@ ${''/* v771: Ayarlar mantık sırası — Görünüm → Dersler → Hedef ve bi
 <dialog id="lxLessonSettings" aria-labelledby="lxLessonTitle">
 <div class="lx-lesson-inner" tabindex="-1" autofocus><header><button type="button" class="lx-back" aria-label="Ayarlara dön" title="Geri" onclick="this.closest('dialog').close()">${lxIcon('back')}</button><b id="lxLessonTitle">Ders Ayarları</b></header>
 <div id="lxLessonBody">${lxLessonSetBody()}</div></div></dialog>
+<h4 class="lx-sgroup">Sözlük</h4><div class="lx-setcard">
+ <details class="lx-setting-fold" id="lxSwFold"><summary class="lx-crow lx-setrow"><span class="lx-crow-ico">${lxIcon('swipe')}</span><span class="lx-crow-tx"><b>Kaydırma seçenekleri</b><small>Kelimeyi sağa ve sola kaydırınca ne olsun</small></span>${lxIcon('chevron','lx-crow-go')}</summary><div class="lx-swbody">${lxSwSetHtml()}</div></details>
+ <label class="lx-crow lx-setrow lx-setswitch"><span class="lx-crow-ico">${lxIcon('cards')}</span><span class="lx-crow-tx"><b>Sözlükte “Çalış” düğmesi</b><small>Süzdüğün ya da aradığın kelimelerle çalışma başlatır</small></span><input type="checkbox" role="switch" id="lxls-dictStudyBtn" aria-label="Sözlükte Çalış düğmesi" ${D.dictStudyBtn!==false?'checked':''} onchange="D.dictStudyBtn=this.checked;save()"></label>
+</div>
 <h4 class="lx-sgroup">Hedef ve bildirimler</h4><div class="lx-setcard">
  <div class="lx-crow lx-setrow"><span class="lx-crow-ico">${lxIcon('target')}</span><span class="lx-crow-tx"><b>Günlük hedef</b><small>Her gün kazanmak istediğin coin</small></span><input class="lx-num" type="number" inputmode="numeric" min="10" step="10" value="${cgoal()}" aria-label="Günlük coin hedefi" onchange="D.cgoal=Math.max(10,Math.round(+this.value)||50);save();toast('Günlük hedef: '+D.cgoal)"></div>
  <label class="lx-crow lx-setrow lx-setswitch"><span class="lx-crow-ico">${lxIcon('flame')}</span><span class="lx-crow-tx"><b>Hedef, seri ve rütbe bildirimi</b><small>Hedef dolunca seri gününü, rütbe atlayınca yeni rütbeni gösterir</small></span><input type="checkbox" role="switch" id="lxls-goalNote" aria-label="Hedef, seri ve rütbe bildirimi" ${D.goalNote!==false?'checked':''} onchange="D.goalNote=this.checked;save()"></label>
@@ -255,7 +259,6 @@ ${''/* v771: Ayarlar mantık sırası — Görünüm → Dersler → Hedef ve bi
 <h4 class="lx-sgroup">Çalışma modları</h4><div class="lx-setcard">
  <button type="button" class="lx-crow lx-setrow" onclick="go('rev');revSettings()"><span class="lx-crow-ico">${lxIcon('review')}</span><span class="lx-crow-tx"><b>Tekrar ve deste ayarları</b><small>Yeni kart sayısı, aralıklar, FSRS</small></span>${lxIcon('chevron','lx-crow-go')}</button>
  <label class="lx-crow lx-setrow lx-setswitch"><span class="lx-crow-ico">${lxIcon('edit')}</span><span class="lx-crow-tx"><b>Öğren modunda yazma soruları</b><small>Açıkken şıkların yanında, kelimeyi kendin yazdığın sorular da gelir</small></span><input type="checkbox" role="switch" aria-label="Öğren modunda yazma soruları" ${learnType()!=='mc'?'checked':''} onchange="so().learnType=this.checked?'both':'mc';save()"></label>
- <label class="lx-crow lx-setrow lx-setswitch"><span class="lx-crow-ico">${lxIcon('cards')}</span><span class="lx-crow-tx"><b>Sözlükte “Çalış” düğmesi</b><small>Süzdüğün ya da aradığın kelimelerle çalışma başlatır</small></span><input type="checkbox" role="switch" id="lxls-dictStudyBtn" aria-label="Sözlükte Çalış düğmesi" ${D.dictStudyBtn!==false?'checked':''} onchange="D.dictStudyBtn=this.checked;save()"></label>
 </div>
 <h4 class="lx-sgroup">Kartlar ve istatistik</h4><div class="lx-setcard">
  <button type="button" class="lx-crow lx-setrow" onclick="tab='browse';draw()"><span class="lx-crow-ico">${lxIcon('cards')}</span><span class="lx-crow-tx"><b>Kart tarayıcısı</b><small>Kartları ara, düzenle, askıya al</small></span>${lxIcon('chevron','lx-crow-go')}</button>
