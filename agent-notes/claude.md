@@ -1324,3 +1324,6 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Ana sayfa kartı: "N açık cümle" + çözülen sayısı; ses hazır değilken "ses hazırlanıyor".
 - GECE GÖREVİ: talimatı bu oturumdan DEĞİŞTİRİLEMEDİ (yalnız kurulduğu ana sohbetten). Yeni talimat docs/my-mistakes-gece-gorevi.md içinde; ana sohbette "My Mistakes gece görevini docs/my-mistakes-gece-gorevi.md'ye göre güncelle" denmesi yeter. O zamana kadar görev eski talimatla çalışır (yalnız yeni hataları yazar, done yazmaz).
 - Test: tests/hatalar-v895.cjs (CHROME=…), tests/home-now-v894.cjs. Pilot'un telefonunda denenmedi.
+## 24.12.2026 — v896: süzgece uymayan satır sözlükte hemen listeden çıkar
+- Pilot: süzgeç "seviye 1" iken kelimeyi 3 / bilinen yapınca satır listede kalıyordu (go, well). lemma.js lxRowLvApply artık ilgili satırlar için dictRefreshRows(only) çağırır: uymayan satır kısa geçişle kalkar, "N sonuç" düşer; çok anlamlıda yalnız uymayan anlam satırı çıkar; kaydırma eylemleri de aynı yoldan. Geri al satırı eski yerine koyar (dGone). Süzgeç yoksa ya da yeni seviye süzgeçteyse satır kalır.
+- Test: tests/dict-filter-leave-v895.cjs (en/de/ru, 412×915); dict-lv-multi, dict-lv-sense-v874, dict-swipe-v893, dict-word-delete, dict-row-buttons-v884 geçti. dict-sense-sheet değişiklikten önce de kırık (lxRowOpen, v891/v893). Pilot'un telefonunda denenmedi.

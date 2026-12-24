@@ -345,7 +345,7 @@ function azBind(){const bar=$('#azbar'),bub=$('#azbub');if(!bar)return;azPos();t
 
 // Pencere kapanınca listeyi baştan kurmadan yalnız görünen satırları güncelle (kaydırma yeri korunur)
 function rowHtmlParts(w){const v=lxRowLv(w);return{lv:`<span class="lvc ${v.s==2||v.s==3?'':'l'+(v.lv||1)}">${v.s==2?lxIcon('check','solo'):v.s==3?lxIcon('ban','solo'):(v.lv||1)}</span>`,m:esc(cleanM(w.tr)||cleanM(w.en))}}
-function dictRefreshRows(){const host=dhost();let gone=0;document.querySelectorAll('#dlist .drow').forEach(r=>{const k=r.dataset.k,w=D.words[k];
+function dictRefreshRows(only){const host=dhost();let gone=0;document.querySelectorAll('#dlist .drow').forEach(r=>{const k=r.dataset.k,w=D.words[k];if(only&&!only(k))return;
  if(!w||!dictMatch(w)){r.style.transition='opacity .25s,max-height .3s';r.style.opacity='0';r.style.maxHeight=r.offsetHeight+'px';requestAnimationFrame(()=>{r.style.maxHeight='0px'});setTimeout(()=>r.remove(),300);
   if(host&&host._res){const i=host._res.findIndex(e=>e[0]===k);if(i>=0){(window.dGone=window.dGone||{})[k]=[i,host._res[i]];host._res.splice(i,1);if(i<host._n)host._n--;if(i<host._a)host._a--}}gone++;return}
  const p=rowHtmlParts(w),lc=r.querySelector('.lvc'),sp=r.querySelector('.di span');if(lc)lc.outerHTML=p.lv;if(sp&&sp.innerHTML!==p.m)sp.innerHTML=p.m});
@@ -412,7 +412,9 @@ function lxWordDelete(k){const w0=D.words[k];if(!w0)return;const base=(w0.of&&w0
 // v798: kelime kartından (ders, Kart onarımı, sözlük) silme: onaylanınca kart kapanır, açık ekran yenilenir
 function lxCardDelete(k){const n=Object.keys(D.words).length;lxWordDelete(k);if(Object.keys(D.words).length===n)return;try{window._cardClose?window._cardClose():($('#sh').innerHTML='')}catch(_){}try{const s=$('#sh');if(s&&s.firstChild)s.innerHTML=''}catch(_){}try{if(document.getElementById('lxGapInfo'))lxGapRefresh(true);else if(/lesson/.test(tab))bgRefresh()}catch(_){}}
 // seviyeyi yazar ve ekrandaki bütün ilgili satırların rozetini yeniler (seviye kutusu + kaydırma)
-function lxRowLvApply(k,n){const w=D.words[k];if(!w)return;lxRowLvSet(k,n);try{DV++}catch(_){}save();/* aynı kelimenin bütün satırları (ana + anlamlar) birlikte güncellenir */const base=(w.of||k).split('#')[0];document.querySelectorAll('#dlist .drow').forEach(rw=>{const rk=rw.dataset.k;if(rk!==k&&rk!==base&&!rk.startsWith(base+'#')&&(D.words[rk]||{}).of!==base)return;const v=lxRowLv(D.words[rk]),c=rw.querySelector('.lvc');if(c){c.className='lvc '+(v.s==2||v.s==3?'':'l'+(v.lv||1));c.innerHTML=v.s==2?lxIcon('check','solo'):v.s==3?lxIcon('ban','solo'):(v.lv||1)}});}
+function lxRowLvApply(k,n){const w=D.words[k];if(!w)return;lxRowLvSet(k,n);try{DV++}catch(_){}save();/* aynı kelimenin bütün satırları (ana + anlamlar) birlikte güncellenir */const base=(w.of||k).split('#')[0];document.querySelectorAll('#dlist .drow').forEach(rw=>{const rk=rw.dataset.k;if(rk!==k&&rk!==base&&!rk.startsWith(base+'#')&&(D.words[rk]||{}).of!==base)return;const v=lxRowLv(D.words[rk]),c=rw.querySelector('.lvc');if(c){c.className='lvc '+(v.s==2||v.s==3?'':'l'+(v.lv||1));c.innerHTML=v.s==2?lxIcon('check','solo'):v.s==3?lxIcon('ban','solo'):(v.lv||1)}});
+ /* v896 (Pilot): seviye değişince satır açık süzgece artık uymuyorsa (ör. süzgeç 1, kelime 3 ya da bilinen oldu) listeden HEMEN çıkar; sayı da güncellenir. Geri al satırı yerine koyar. */
+ try{if(tab==='dict'&&$('#dlist'))dictRefreshRows(rk=>rk===k||rk===base||rk.startsWith(base+'#')||(D.words[rk]||{}).of===base)}catch(_){}}
 // sözlük satırını açan tek yer (satıra dokunma + seviye kutusundaki 'Kelimeyi aç')
 function lxRowOpen(k){const w=D.words[k];if(w)card(w.w,w.ex||w.w,k.slice(0,2),w.sn&&w.of&&dfo().sv!=='one'?{dictSenseKey:k}:undefined)}
 // v891 (Pilot): seviye kutusu — küçük resim + kelime + anlam, sağ üstte 'Kelimeyi aç'; silme buradan kalktı (kelime kartının altında duruyor)
