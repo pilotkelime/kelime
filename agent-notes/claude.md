@@ -1385,3 +1385,5 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Anki modu: bayrak menüsünde kırmızı/sarı seçilince "hangi anlamda?" sorulur (revFlagSense); anlam kartında yalnız o anlam. Pilot'un sorusu: ayrı "anlam hatası" bayrağı YOK, sarı metnin hepsini kapsar.
 - Test: acr-senseflag-v909, anki-senseflag-v909. Pilot'un telefonunda denenmedi.
 
+
+- v910: kart metni kuralına YAKIN KELİME AYRIMI eklendi (lxFixGuide + tools/sozluk-depo/KURALLAR.md): anlam kendi cümlesine ve resmine tam uyar, komşu kelimeyle (Tuch/Schal) karışmaz. Eski denetlenmiş kartlar (w.mau) yeniden sıraya alınmadı.

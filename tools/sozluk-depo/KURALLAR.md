@@ -9,6 +9,7 @@
 ## Kart
 - senses: en çok 4 anlam; iyi bir öğrenci sözlüğünün (Oxford, Longman, Duden) sırasıyla, bütün türleriyle. Yaygın her anlam yazılır, en sık anlam 1. sırada. Uydurma, nadir, arkaik anlam yok. Yakın anlamlılar aynı tr içinde virgülle. Phrasal verb'lerin de bütün yaygın anlamları yazılır.
 - tr: Türkçe karşılık. İki anlamın tr'si aynı olamaz.
+- YAKIN KELİME AYRIMI: Her anlamı kendi örnek cümlesine koyup oku: tr o cümlede birebir yerine oturmalı (ör. „ein warmes Tuch um den Hals“ → şal, boyun atkısı; tek başına eşarp zayıf kalır). Aynı dilde Türkçesi yakın başka bir kelime varsa (Tuch / Schal, borrow / lend, wissen / kennen) farkı gözet: karşılık, cümle ve resim BU kelimeyi göstersin, komşu kelimeyi değil; gerekirse tr içinde kısa parantezle ayır (ör. "şal (kumaş)"). Emin olmadığın karşılığı yazma; iyi bir sözlüğün (Duden, Oxford, Longman, Ожегов) verdiği anlamla doğrula.
 - en: İngilizcede 1–4 kısa EŞ ANLAMLI, virgülle, kelimenin kendisi yok. Almanca/Rusçada İngilizce karşılık + " · " + o dilde 1–2 eş anlamlı ("connection, link · die Verbindung"). Açıklama cümlesi (who/that/which/someone/something) YOK; her parça en çok 4 kelime.
 - def: basit İngilizce açıklama, en çok 12 kelime.
 - sentence: kartın dilinde, 8–14 kelime, doğal; anlamı bağlamdan öğretir, başka anlama uymaz, A2–B1 kelimelerle, tek resimle çizilebilir somut sahne. Hedef kelime "w" ile AYNI yazılışla <b></b> içinde tam bir kez, hemen ardından tek emoji, noktalamadan önce. Birleşik (ZWJ) emoji yok.
