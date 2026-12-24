@@ -9,7 +9,7 @@
 // dict: hatadaki yaygın ve önemli kelime/öbek. Sözlükte yoksa normal kart olarak eklenir; metni olağan metin otomasyonundan,
 // resmi Gemini akışından gelir (örnek cümle en yaygın kullanımı göstersin notu pakete eklenir).
 (function(){
-const API='https://www.googleapis.com/drive/v3/',RX=/^lexora-hatalar-([a-z]{2})-(\d{8})(?:-\d+)?\.json$/,FMT='lexora-hatalar-v1',q=encodeURIComponent,EVERY=2*3600e3,NEWDAY=20,EL=['en','de','ru'];
+const API='https://www.googleapis.com/drive/v3/',RX=/^lexora-hatalar-([a-z]{2})-(\d{8})(?:-\d+)?\.json$/,FMT='lexora-hatalar-v1',q=encodeURIComponent,EVERY=2*3600e3,NEWDAY=20,EL=LX_LANG_ALL;
 const esc2=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LN=l=>(typeof LNAME!=='undefined'&&LNAME[l])||({en:'İngilizce',de:'Almanca',ru:'Rusça',fr:'Fransızca',es:'İspanyolca',it:'İtalyanca',ar:'Arapça',ja:'Japonca'}[l])||String(l).toUpperCase();
 // v895 (Pilot 24.12: "My Mistakes dersini açınca Hatalarım yazıyor, Türkçe ifade olmaması lazım"): deste, kurs, ders ve Playlist listesi dersin kendi dilinde adlanır

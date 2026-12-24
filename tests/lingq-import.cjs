@@ -7,7 +7,7 @@ const ctx={console,URL,URLSearchParams,setTimeout,clearTimeout,Blob:class{},wind
  navigator:{},addEventListener(){},D:{texts:[],courses:[]},DV:1,snCache:{},n:0};
 ctx.uid=p=>p+(++ctx.n);ctx.save=()=>{ctx.DV++};ctx.queueLessonCovers=()=>{};ctx.toast=()=>{};ctx.draw=()=>{};
 vm.createContext(ctx);vm.runInContext(grab(lib,'sentsOf')+'\n'+grab(imp,'packTrs'),ctx);
-vm.runInContext('var window=this;'+fs.readFileSync(R+'lingqlib.js','utf8'),ctx);
+vm.runInContext(fs.readFileSync(R+'langs.js','utf8'),ctx);/* v915: tek dil kaydı */vm.runInContext('var window=this;'+fs.readFileSync(R+'lingqlib.js','utf8'),ctx);
 const W=ctx;const eq=(a,b,m)=>assert.strictEqual(JSON.stringify(a),JSON.stringify(b),m);
 // levels
 eq(['Beginner 1','beginner 2','Intermediate 1','Advanced 2',3,'B2','C1','x',null,7].map(W.lqLevel),[1,2,3,6,3,4,5,0,0,0]);

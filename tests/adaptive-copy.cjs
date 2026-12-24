@@ -3,6 +3,7 @@ const D={words:{},models:{},bsz:1000},elements={'#bjson':{value:''},'#bmsg':{}};
 const ctx=vm.createContext({D,document:{addEventListener(){}},window:{},setTimeout(){},setInterval(){},addEventListener(){},lxIcon:String,esc:String,save(){},lang:()=> 'en',$:s=>elements[s],sentsOfW:w=>w.sent||[],noteOf:w=>({mid:1,f:[w.w,'','','','','']}),console});
 D.models[1]={flds:['Kelime','Resim','Cümle','Türkçe','İngilizce','Etiketler']};
 const sources=['lemma.js','ai.js'].map(f=>fs.readFileSync(__dirname+'/../'+f,'utf8'));
+vm.runInContext(require('fs').readFileSync(__dirname+'/../langs.js','utf8'),ctx);/* v915: tek dil kaydı */
 sources.forEach(s=>vm.runInContext(s,ctx));
 assert.equal((sources.join('').match(/<textarea[^>]*class="bpta"/g)||[]).length,1);
 assert.equal((ctx.lxReplyPanel().match(/id="bjson"/g)||[]).length,1);

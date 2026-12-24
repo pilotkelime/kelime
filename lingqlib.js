@@ -189,7 +189,7 @@ window.lqScreen=function(v){const o=lqOpts(),last=D.lqLast,lb=o.langs,seg=(k,val
  const by={};for(const t of D.texts)if(t.src==='lingq'){const k=t.l;by[k]=by[k]||{n:0,a:0};by[k].n++;if(t.au)by[k].a++}
  v.innerHTML=`<div class="lx-bak lq-imp"><header class="lx-add-head"><h2>LingQ'dan ders getir</h2><p>Kurslar sesleri, cümle zamanları ve Türkçe çevirileriyle, seviye seviye kütüphanene gelir.</p></header>
  <div class="box lq-card"><b>Ne gelsin?</b>
-  <div class="lq-seg"><span>Dil</span>${seg('lang','en','İngilizce',lb.includes('en'))}${seg('lang','de','Almanca',lb.includes('de'))}${seg('lang','ru','Rusça (A1–B1)',lb.includes('ru'))}</div>
+  <div class="lq-seg"><span>Dil</span>${lxLangs().map(k=>seg('lang',k,lxLangTr(k)+(k==='ru'?' (A1–B1)':''),lb.includes(k))).join('')}</div>
   <div class="lq-seg"><span>Kaynak</span>${seg('mine',!o.mine,'Kendi kurslarım',o.mine)}${seg('lib',!o.lib,'LingQ kütüphanesi',o.lib)}</div>
   ${o.lib?`<div class="lq-seg"><span>Her seviyeden</span>${[4,6,10,15].map(n=>seg('per',n,n+' kurs',o.per===n)).join('')}</div>`:''}
   <div class="lq-seg"><span>Kurs başına</span>${[[20,'20 ders'],[50,'50 ders'],[300,'Tümü']].map(([n,t])=>seg('maxL',n,t,o.maxL===n)).join('')}</div>
@@ -198,7 +198,7 @@ window.lqScreen=function(v){const o=lqOpts(),last=D.lqLast,lb=o.langs,seg=(k,val
  <div class="box lq-card"><b>2. lingq.com'da düğmeye bas</b><small class="lx-add-desc">LingQ'ya giriş yapılmış sayfadayken yer imine tıkla. Sağ altta ilerleme görünür; bitince <b>Lexora'ya gönder</b>'e bas. Lexora açılır, dersler eklenir ve Drive eşitlemesiyle telefonuna geçer. Şifre veya anahtar gerekmez.</small>
   <details><summary>Yer imi çalışmazsa</summary><small class="lx-add-desc">Kodu kopyala, lingq.com'da F12 → Console'a yapıştırıp Enter'a bas. Ya da bilgisayarın açıkken Claude'a "LingQ derslerini getir" yaz.</small><button type="button" onclick="lqCopyCode()">Kodu kopyala</button></details></div>
  <div class="box lq-card"><b>Ya da paket dosyası yükle</b><small class="lx-add-desc">Aktarımda "Dosya indir" dediysen o .json dosyasını seç.</small><label class="lx-file-btn"><span class="lx-btn-ico" aria-hidden="true">📦</span><span>Paket seç (.json)</span><input type="file" accept=".json,application/json" hidden onchange="lqPackFile(this)"></label></div>
- <div class="box lq-card"><b>Kütüphanende</b><small class="lx-add-desc">${['en','de','ru'].filter(k=>by[k]).map(k=>`${LNAME[k]||k}: ${by[k].n} LingQ dersi, ${by[k].a} sesli`).join(' · ')||'Henüz LingQ dersi yok.'}${last?` · Son aktarım: ${new Date(last.at).toLocaleDateString('tr-TR')} (${last.n} yeni, ${last.u} güncellenen)`:''}</small><button type="button" onclick="tab='lib';libView='levels';draw()">Seviyelere göre aç</button></div></div>`};
+ <div class="box lq-card"><b>Kütüphanende</b><small class="lx-add-desc">${lxLangs().filter(k=>by[k]).map(k=>`${LNAME[k]||k}: ${by[k].n} LingQ dersi, ${by[k].a} sesli`).join(' · ')||'Henüz LingQ dersi yok.'}${last?` · Son aktarım: ${new Date(last.at).toLocaleDateString('tr-TR')} (${last.n} yeni, ${last.u} güncellenen)`:''}</small><button type="button" onclick="tab='lib';libView='levels';draw()">Seviyelere göre aç</button></div></div>`};
 window.lqPackFile=async el=>{const f=el.files&&el.files[0];if(!f)return;try{await importPack(f,()=>{})}finally{el.value=''}};
 
 // ---- stil

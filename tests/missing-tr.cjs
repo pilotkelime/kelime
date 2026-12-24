@@ -8,6 +8,7 @@ const D={models:{7:{flds:['Türkçe']}},words:{
  'de:haus':{w:'Haus',s:1}
 }};
 const ctx=vm.createContext({D,assert,setInterval(){},setTimeout(){},addEventListener(){},lxIcon:String,ALT_MAX:10,norm:String,nk:String,save(){},lang:()=> 'en',memo:(k,f)=>f(),esc:String,cleanM:x=>x||'',senseList:x=>x?[x]:[],document:{addEventListener(){}},window:{},console});
+vm.runInContext(require('fs').readFileSync(__dirname+'/../langs.js','utf8'),ctx);/* v915: tek dil kaydı */
 for(const f of ['lemma.js','ai.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f,'utf8'),ctx,{filename:f});
 vm.runInContext(`
 FQ.en={m:new Map()};const gaps=trGaps('en'),f={lv:'all',img:'all',src:'all',chk:'notr'};

@@ -182,9 +182,8 @@
     const prefix = l + ':';
     const entries = Object.entries(wordsObj).filter(([k, w]) => k.startsWith(prefix) && w && w.s !== 3);
     if (!entries.length) {
-      return l === 'de'
-        ? { key: null, word: 'Fernweh', mean: 'uzaklara özlem duyma', img: '' }
-        : { key: null, word: 'serendipity', mean: 'beklenmedik güzel keşif', img: '' };
+      const d = lxLangSmp(l, 'day');
+      return { key: null, word: d[0], mean: d[1], img: '' };
     }
     const rich = entries.filter(([, w]) => (typeof picGood === 'function' ? picGood(w) : false) || w.s === 1);
     const pool = rich.length ? rich : entries;
@@ -231,10 +230,11 @@
     const offset = +(circ * (1 - pct / 100)).toFixed(2);
 
     // v767: ana sayfadaki açılır dil menüsü geri geldi (yalnız burada); bütün diller tek listeden (LX_APP_LANGS), kelime sayılarıyla
+    try { memo('lxlangs', () => lxLangsInit()); } catch (e) {}
     const cnt = memo('homecnt', () => { const o = { kn: {} }; for (const key in D.words || {}) { const p = key.slice(0, 2), word = D.words[key]; o[p] = (o[p] || 0) + 1; if (word && word.s == 2) o.kn[p + ':'] = (o.kn[p + ':'] || 0) + 1; } return o; });
-    const langRows = typeof LX_APP_LANGS !== 'undefined' ? LX_APP_LANGS : [['en', 'EN', 'İngilizce'], ['de', 'DE', 'Almanca'], ['ru', 'RU', 'Rusça']];
+    const langRows = LX_APP_LANGS;
     const langRow = langRows.find(x => x[0] === l) || langRows[0];
-    const LX_FLAGS = { en: '🇬🇧', de: '🇩🇪', ru: '🇷🇺' };
+    const LX_FLAGS = lxLangMap('f');
     // v798: sayı, sözlükteki toplam değil BİLİNEN kelime (seviye kartıyla aynı sayım)
     const knownOf = k => typeof knownRoots === 'function' ? knownRoots(k) : (cnt.kn[k + ':'] || 0);
     const activeLangCount = knownOf(l);
@@ -260,6 +260,7 @@
                   </summary>
                   <div class="lx-language-menu" role="group" aria-label="Dil seç">
                     ${langRows.map(([k, s, n]) => `<button type="button" data-l="${k}" class="${l === k ? 'selected' : ''}" aria-pressed="${l === k}" onclick="lxSetLanguage('${k}')"><span>${LX_FLAGS[k] || ''} ${n}</span><b>${knownOf(k).toLocaleString('tr')} bilinen</b></button>`).join('')}
+                    <button type="button" class="lx-lang-add" onclick="lxLangSheet()">${lxIcon('plus')}<span>Dil ekle</span></button>
                   </div>
                 </details>
                 <button type="button" class="lx-icon-btn" aria-label="Tema ve renk seç" title="Tema ve renk" onclick="if(typeof openThemeSheet==='function')openThemeSheet();else if(typeof cycleTheme==='function')cycleTheme()">${lxIcon('palette','solo')}</button>
@@ -521,7 +522,7 @@ ${wotdDone ? '' : `<div class="lx-wotd">
 
   function lxBuildAiLessonPrompt(topic) {
     const l = curLang();
-    const langName = l === 'de' ? 'German' : l === 'ru' ? 'Russian' : 'English';
+    const langName = lxLangEn(l);
     const targetWords = aiLen === 'short' ? '110-140' : aiLen === 'long' ? '300-360' : '190-240';
     return (
       'Write an engaging, natural ' + langName + ' reading lesson at CEFR ' + aiLevel +
@@ -607,7 +608,7 @@ ${wotdDone ? '' : `<div class="lx-wotd">
       return;
     }
     const l = curLang();
-    const langName = l === 'de' ? 'Almanca' : l === 'ru' ? 'Rusça' : 'İngilizce';
+    const langName = lxLangTr(l);
     if (btn) btn.disabled = true;
     if (st) st.textContent = '✨ ' + langName + ' (' + aiLevel + ') dersi ve Türkçe çevirileri hazırlanıyor...';
     try {

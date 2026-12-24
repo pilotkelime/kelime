@@ -198,7 +198,7 @@ window.lxTypeOpen=(start,host)=>{
  let sync=p.dlSync!==false,ratio=0;
  if(!host){d.id='lxType';d.setAttribute('aria-labelledby','lxTypeTitle');document.body.append(d)}
  const get=q=>d.querySelector(q);
- const example=({de:['Ich lese ein Buch.','Buch','kitap'],ru:['Я читаю книгу.','книгу','kitap']})[lang()]||['I read a book.','book','kitap'];
+ const example=lxLangSmp(lang(),'sent');
  function preview(){
   const box=get('.lt-example'),[sentence,word,meaning]=example;
   box.style.cssText='';box.className='lt-example';

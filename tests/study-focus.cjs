@@ -5,7 +5,8 @@ const p={innerHTML:'',querySelectorAll(){return[]}},inp={value:'',focus(){}};
 const ctx={D,p,all:Object.values(words),q:null,tab:'study',mode:'learn',studyDeck:'@L:en',cur:0,
  keyOf:w=>Object.keys(words).find(k=>words[k]===w),so:()=>D.so,mix:a=>a,sideFor:()=> 'term',defOf:w=>w.tr,lxIcon:()=>'<svg></svg>',
  starBtn:()=>'',dictBtn:()=>'',promptHtml:w=>w.w,answerText:w=>w.w,esc:x=>String(x),fill(){},save(){},$:(s)=>s==='#la'?inp:{}};
-vm.createContext(ctx);vm.runInContext(fs.readFileSync('quiz.js','utf8'),ctx);
+vm.createContext(ctx);vm.runInContext(require('fs').readFileSync(__dirname+'/../langs.js','utf8'),ctx);/* v915: tek dil kaydı */
+vm.runInContext(fs.readFileSync('quiz.js','utf8'),ctx);
 vm.runInContext('learnPlay(p,all)',ctx);
 assert.equal(vm.runInContext('q.round.length',ctx),12);assert.match(p.innerHTML,/id="la"/);
 vm.runInContext('q.asked=q.limit;learnPlay(p,all)',ctx);

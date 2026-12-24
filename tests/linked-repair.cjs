@@ -1,5 +1,6 @@
 const vm=require('node:vm'),assert=require('node:assert/strict'),fs=require('node:fs');
 const ctx=vm.createContext({Audio:class{},crypto:require('node:crypto').webcrypto,TextEncoder,document:{addEventListener(){}},window:{},addEventListener(){},setInterval(){},setTimeout(){},esc:s=>String(s).replaceAll('<','&lt;')});
+vm.runInContext(require('fs').readFileSync(__dirname+'/../langs.js','utf8'),ctx);/* v915: tek dil kaydı */
 for(const f of ['ai.js','backup.js','anki.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f,'utf8'),ctx);
 ctx.senseList=s=>String(s||'').split(' / ');
 const p={s:1,w:'test',tr:'sınav / deneme',en:'exam / trial',ex:'First. / Second.',extr:'Bir. / İki.'};

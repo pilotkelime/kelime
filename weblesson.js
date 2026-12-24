@@ -9,7 +9,7 @@ const WEB_FETCHERS=[
  {n:'wayback',u:u=>'https://web.archive.org/web/2id_/'+u,md:false},
  {n:'jina',u:u=>'https://r.jina.ai/'+u,md:true}
 ];
-const WEB_LN={en:'İngilizce',de:'Almanca',ru:'Rusça',tr:'Türkçe'};
+const WEB_LN=lxLangMap('n',{tr:'Türkçe'});
 let webPending=null;
 
 function webCharset(buf,ctype){let m=/charset=["']?([\w-]+)/i.exec(ctype||'');
@@ -26,11 +26,11 @@ const WEB_SW={
  de:'der die das und ist nicht ein eine mit von zu den auch auf für im dem sich es wird sind nach bei'.split(' '),
  tr:'ve bir bu için ile de da çok olarak daha gibi ama kadar sonra olan'.split(' ')};
 function webLang(text,hint){const L=text.match(/\p{L}/gu)||[];if(!L.length)return hint||'';
- const cyr=L.filter(c=>/[Ѐ-ӿ]/.test(c)).length;if(cyr/L.length>0.4)return'ru';
+ {const sl=lxScriptLang(L);if(sl)return sl}
  const ws=text.slice(0,12000).toLowerCase().match(/[\p{L}']+/gu)||[],sc={};
  for(const l in WEB_SW){const set=new Set(WEB_SW[l]);sc[l]=ws.filter(w=>set.has(w)).length/Math.max(1,ws.length)}
  let best='',b=0;for(const l in sc)if(sc[l]>b){b=sc[l];best=l}
- return b>=0.04?best:(['en','de','ru','tr'].includes(hint)?hint:'')}
+ return b>=0.04?best:((hint==='tr'||lxLangIs(hint))?hint:'')}
 
 // ---- Başlık ----
 function webTitle(t,site){t=(t||'').replace(/\s+/g,' ').trim();if(!t)return'';
@@ -143,11 +143,11 @@ async function importWebLesson(){
  btn.disabled=true;out.innerHTML='';webPending=null;
  try{const r=await webFetchArticle(url,s=>st.textContent=s);
   webPending={url,title:r.title,via:r.via,img:r.img||'',au:r.au||''};
-  const app=$('#l')?.value||lang(),det=['en','de','ru'].includes(r.lang)?r.lang:app;
+  const app=$('#l')?.value||lang(),det=lxLangIs(r.lang)?r.lang:app;
   const host=new URL(url).hostname.replace(/^www\./,'');
   const note=r.lang==='tr'?'Sayfa Türkçe görünüyor; dil olarak aşağıdan öğrendiğin dili seç.':(r.lang&&r.lang!==app&&det===r.lang?`Sayfa ${WEB_LN[r.lang]} görünüyor; ders ${WEB_LN[r.lang]} olarak eklenecek (üstteki dil seçimini değiştirmene gerek yok).`:'');
   out.innerHTML=`<div class="box lx-web-prev"><label>Ders adı<input id="lessonWebName" value="${esc(r.title||host)}"></label>
-<label>Dil<select id="lessonWebLang">${['en','de','ru'].map(k=>`<option value="${k}" ${k===det?'selected':''}>${WEB_LN[k]}</option>`).join('')}</select></label>
+<label>Dil<select id="lessonWebLang">${[...new Set([...lxLangs(),det])].map(k=>`<option value="${k}" ${k===det?'selected':''}>${WEB_LN[k]}</option>`).join('')}</select></label>
 <small class="lx-add-desc">${r.words.toLocaleString('tr')} kelime · ${esc(host)} · reklam ve menüler ayıklandı. Artakalan istenmeyen satırları aşağıdan silebilirsin.</small>${note?`<small class="lx-add-desc"><b>${esc(note)}</b></small>`:''}${r.au?'<small class="lx-add-desc"><b>🎧 Sayfada ses dosyası bulundu; derse eklenince indirilip Drive\'da saklanır.</b></small>':''}
 <textarea id="lessonWebText" rows="10" aria-label="Sayfadan alınan metin">${esc(r.text)}</textarea>
 <div class="row"><button type="button" class="lx-btn lx-btn-primary" onclick="webSave()">Ders olarak ekle</button><button type="button" class="lx-btn lx-btn-secondary" onclick="webCancel()">Vazgeç</button></div></div>`;

@@ -8,6 +8,7 @@ const c=vm.createContext({D,window:{addEventListener(){}},document:{addEventList
  localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},
  confirm:()=>true,lxRedSet:()=>new Set(),lxIcon:String,lang:()=>'en',esc:String,save(){},syncLv(){},memo:()=>0,lxImp:()=>1,fill(){},sentsOfW:()=>[]});
 const run=s=>vm.runInContext(s,c);
+vm.runInContext(require('fs').readFileSync(__dirname+'/../langs.js','utf8'),c);/* v915: tek dil kaydı */
 for(const f of ['lemma','ai','claudefix'])run(read(f));
 run(read('lingq').match(/^const senseList=.*$/m)[0]);
 for(const name of ['lxPhotoNorm','lxPhotoOld'])run(read('anki').match(new RegExp('^const '+name+'=.*$','m'))[0]);

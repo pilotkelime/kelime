@@ -7,7 +7,7 @@ const isCard=w=>w&&w.s==1&&!w.of;
 function buildLemmaIdx(){lemmaIdx={};for(const k in D.words){const w=D.words[k];if(w.of||w.s==3)continue;const l=k.slice(0,2),add=f=>{f=f.toLowerCase().replace(/[^\p{L}'’-]/gu,'');if(f.length>1){const kk=l+':'+f;if(!D.words[kk]&&!lemmaIdx[kk])lemmaIdx[kk]=k}};
   const forms=String(w.ar||'');for(const p of forms.split(/[–—,/;()]|\s-\s/))p.trim().split(/\s+/).forEach(t=>{if(!/^(der|die|das|sich)$/i.test(t))add(t)});
   const pl=forms.match(/,\s*-(\p{L}+)/u);if(pl&&l==='de')add(w.w+pl[1])}}
-function lemmaCands(t,l){if(l==='ru')return[];const c=[];if(l==='en'){if(IRR_EN[t])c.push(IRR_EN[t]);const r=[[/ies$/,'y'],[/ied$/,'y'],[/ves$/,'f'],[/(s|x|z|ch|sh)es$/,'$1'],[/'s$/,''],[/’s$/,''],[/s$/,''],[/ed$/,''],[/ed$/,'e'],[/d$/,''],[/ing$/,''],[/ing$/,'e']];
+function lemmaCands(t,l){if(l!=='en'&&l!=='de')return[];/* v915: kök kuralı yalnız İngilizce ve Almancada; öteki dillerde tahmin yok */const c=[];if(l==='en'){if(IRR_EN[t])c.push(IRR_EN[t]);const r=[[/ies$/,'y'],[/ied$/,'y'],[/ves$/,'f'],[/(s|x|z|ch|sh)es$/,'$1'],[/'s$/,''],[/’s$/,''],[/s$/,''],[/ed$/,''],[/ed$/,'e'],[/d$/,''],[/ing$/,''],[/ing$/,'e']];
   for(const[a,b]of r)if(a.test(t)){const x=t.replace(a,b);c.push(x);if(/(ed|ing)$/.test(t)&&/([bdgklmnprtz])\1$/.test(x))c.push(x.slice(0,-1))}} else{for(const s of['ern','en','er','es','em','e','n','s','t','st','et','te','ten','test'])if(t.endsWith(s)&&t.length-s.length>2)c.push(t.slice(0,-s.length));
   const g=t.match(/^ge(\p{L}+?)(t|en)$/u);if(g){c.push(g[1]+'en',g[1]+'n')}c.push(...c.map(x=>x+'en'),...c.map(x=>x+'n'))}
  return[...new Set(c)].filter(x=>x.length>1&&x!==t)}
@@ -82,7 +82,7 @@ function dictScreen(v){const l=lang(),all=memo('dall'+l,()=>dictAll(l)),withImg=
  ${dfBar(f,l)}
  <small class="sub dcount" id="dcount"></small></div>
  <div id="dnet"></div><div id="dxtra"></div>
- <div id="dtop"></div><div class="dlist" id="dlist"></div><div id="dmore"></div><button type="button" id="dstudy" class="dstudy" hidden onclick="dictStudyGo()"><span class="dstudy-ic" aria-hidden="true">${lxIcon('cards','solo')}</span><b>Çalış</b><small id="dstudyn" role="button" tabindex="0" aria-label="Kaç kelimeyle çalışılacağını seç" onclick="event.stopPropagation();dictStudyCount(this)"></small></button><div class="azbar" id="azbar">${(l==='ru'?'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЫЭЮЯ':'ABCDEFGHIJKLMNOPQRSTUVWXYZ').split('').map(c=>`<span data-c="${c}">${c}</span>`).join('')}</div><div class="azbub" id="azbub" hidden></div>`;azBind();dqHintFit();
+ <div id="dtop"></div><div class="dlist" id="dlist"></div><div id="dmore"></div><button type="button" id="dstudy" class="dstudy" hidden onclick="dictStudyGo()"><span class="dstudy-ic" aria-hidden="true">${lxIcon('cards','solo')}</span><b>Çalış</b><small id="dstudyn" role="button" tabindex="0" aria-label="Kaç kelimeyle çalışılacağını seç" onclick="event.stopPropagation();dictStudyCount(this)"></small></button><div class="azbar" id="azbar">${lxLang(l).az.split('').map(c=>`<span data-c="${c}">${c}</span>`).join('')}</div><div class="azbub" id="azbub" hidden></div>`;azBind();dqHintFit();
  v._all=all;v._withImg=withImg;dictList();if((dq||'').trim().length>=2)setTimeout(dictNet,50);
  setTimeout(()=>{const h=document.getElementById('dxtra');if(!h||tab!=='dict')return;const nd=lxDups().filter(([g])=>g.startsWith(l+':')).length;const ne=memo('emptyn'+l,()=>lxEmptyWords(l).length);h.innerHTML=(nd?`<div class="row"><button onclick="dedupUI()">🧹 ${nd} yinelenen kelimeyi birleştir</button></div>`:'')+(ne?`<div class="row"><button onclick="lxEmptyClean()">🗑 ${ne} boş kaydı sil (anlamı ve kartı olmayan)</button></div>`:'')+(typeof lxRepairHub==='function'?lxRepairHub(l):lxReplyPanel()+lxAuditPanel()+(bridgePanel()))},40);
  const inp=$('#dq');let t;inp.oninput=()=>{if(lxVR)lxVoiceStop();clearTimeout(t);t=setTimeout(()=>{dq=inp.value;window._dnDir=null;dictList();clearTimeout(window._dnT);window._dnT=setTimeout(dictNet,500)},200)}}
@@ -277,7 +277,7 @@ function goodLink(form,base){return !!(form&&base)&&(!(form.tr||form.en)||mOverl
 function fixLinks(){let n=0;for(const[k,w]of Object.entries(D.words)){if(!w.of||w.src!=='lingq')continue;const b=D.words[w.of],l=k.slice(0,2),t=k.slice(3);
  const ok=b&&!/\s/.test(t)&&lemmaCands(t,l).map(x=>l+':'+x).includes(w.of)&&goodLink(w,b);if(!ok){delete w.of;n++}}lemmaIdx=null;return n}
 // v838: SESLİ ARAMA (sözlük). Mikrofona dokun, kelimeyi söyle: ders dilinde dinler; "Türkçe söyle" ile Türkçe anlamdan arar. Her dil aynı.
-const LX_VLANG={en:'en-GB',de:'de-DE',ru:'ru-RU',el:'el-GR',tr:'tr-TR'},LX_VNAME={en:'İngilizce',de:'Almanca',ru:'Rusça',el:'Yunanca',tr:'Türkçe'};
+const LX_VLANG=lxLangMap('v',{tr:'tr-TR'}),LX_VNAME=lxLangMap('n',{tr:'Türkçe'});
 const lxVoiceOk=()=>!!(window.SpeechRecognition||window.webkitSpeechRecognition);let lxVR=null;
 function lxVoiceStop(){try{lxVR&&lxVR.abort()}catch(e){}lxVR=null;const b=$('#dvoice'),m=$('#dmic');if(b){b.hidden=true;b.innerHTML=''}if(m)m.classList.remove('on')}
 function lxVoice(vl){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast('Bu tarayıcı sesli aramayı desteklemiyor.');if(lxVR&&!vl)return lxVoiceStop();try{lxVR&&lxVR.abort()}catch(e){}
@@ -430,7 +430,7 @@ function lxLevelPick(k,row){const w=D.words[k];if(!w)return;const old=document.g
 
 // v378: Sözlük ekranında çevrimiçi arama paneli — Google Çeviri (türe göre alternatifler), ters arama (TR→EN/DE), Wiktionary, kendi kartın; sonuçlar önbelleklenir
 const DPOS={noun:'İsim',verb:'Fiil',adjective:'Sıfat',adverb:'Zarf',preposition:'Edat',pronoun:'Zamir',conjunction:'Bağlaç',interjection:'Ünlem',abbreviation:'Kısaltma',article:'Tanımlık',particle:'Parçacık',numeral:'Sayı',phrase:'Öbek',determiner:'Belirleyici'};
-const DLN={en:'🇬🇧 İngilizce',de:'🇩🇪 Almanca',ru:'🇷🇺 Rusça',tr:'🇹🇷 Türkçe'};
+const DLN=(()=>{const o={tr:'🇹🇷 Türkçe'};for(const k of LX_LANG_ALL)o[k]=lxLangFlag(k)+' '+lxLangTr(k);return o})();
 function dnCache(k,v){try{const m=JSON.parse(localStorage.getItem('lx-dnet')||'{}');if(v===undefined){const e=m[k];return e&&e.v}m[k]={t:Date.now(),v};const ks=Object.keys(m);if(ks.length>400){ks.sort((a,b)=>m[a].t-m[b].t).slice(0,100).forEach(x=>delete m[x])}localStorage.setItem('lx-dnet',JSON.stringify(m))}catch(_){}}
 async function gtxFull(q,sl,tl){const key=sl+'|'+tl+'|'+q.toLowerCase(),c=dnCache(key);if(c)return c;
  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);try{const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&dt=bd&sl='+sl+'&tl='+tl+'&q='+encodeURIComponent(q),{signal:ac.signal});if(!r.ok)return null;const j=await r.json(),main=clean((j[0]||[]).map(x=>x&&x[0]).filter(Boolean).join(''));
@@ -450,7 +450,7 @@ async function dictNet(){const host=document.getElementById('dnet');if(!host)ret
   else{if(g&&g.main&&g.main.toLowerCase()!==q.toLowerCase())body+=`<div class="dnmain"><span>${esc(g.main)}</span><button class="dnsay" title="Dinle">🔊</button></div>`;
    if(g)body+=g.pos.map(p=>`<div class="dnpos"><small>${esc(p.p)}</small><div class="chips">${p.t.map(e=>`<button class="chip" data-w="${esc(e.b[0]||'')}" title="${esc(e.b.join(', '))}">${esc(e.t)}${e.b.length?`<i>${esc(e.b.slice(0,2).join(', '))}</i>`:''}</button>`).join('')}</div></div>`).join('');
    if(wk)body+=`<details class="dnwk"><summary>📖 Wiktionary tanımları</summary>${wk.e.map(x=>`<div class="defs"><small>${esc(POS[x.pos]||x.pos)}</small>${x.defs.map(d=>`<div class="dnd1">${esc(d)}</div>`).join('')}</div>`).join('')}</details>`}}
- else{const tg=l=='ru'?['ru','en']:[l,l=='en'?'de':'en'];const rs=await Promise.all(tg.map(t=>gtxFull(q,'tr',t)));if(tok!==_dnTok)return;
+ else{const tg=l=='en'?['en','de']:[l,'en'];const rs=await Promise.all(tg.map(t=>gtxFull(q,'tr',t)));if(tok!==_dnTok)return;
   body=tg.map((t,i)=>{const g=rs[i];if(!g)return'';const w=[g.main,...g.pos.flatMap(p=>p.t.map(e=>e.t))].filter(Boolean),u=[...new Set(w.map(x=>x.trim()))].slice(0,10);return u.length?`<div class="dnpos"><small>${DLN[t]}</small><div class="chips">${u.map(x=>`<button class="chip" data-w="${esc(x)}" data-l="${t}">${esc(x)}</button>`).join('')}</div></div>`:''}).join('')||'<small class="sub">Karşılık bulunamadı.</small>'}
  host.innerHTML=`<div class="dnet"><div class="dnh"><b>🌐 Çevrimiçi sözlük</b><span class="dnd"><button data-d="fwd" class="${dir=='fwd'?'on':''}">${DLN[l].replace(/^\S+\s/,'')} → Türkçe</button><button data-d="rev" class="${dir=='rev'?'on':''}">Türkçe → ${DLN[l].replace(/^\S+\s/,'')}</button></span></div>${h}${body}<div class="dnact">${dir=='fwd'?`<button class="dnadd" id="dnopen">${own?'🃏 Kartı aç':'＋ Kartı aç ve listeye ekle'}</button>`:''}</div><div class="dict dnlinks">${dictLinks(q,q,l)}</div></div>`;bind();
  const rw=host.querySelector('.dnown .drow');if(rw)dictBind([rw]);

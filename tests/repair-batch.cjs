@@ -6,6 +6,7 @@ const ctx=vm.createContext({D,lxIcon:String,document:{addEventListener(){}},wind
  localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},save(){saves++},
  sentsOfW:w=>w.sent||[],noteOf:w=>({mid:1,f:[w.w,w.img?'<img src="'+w.img+'">':'','',w.tr||'',w.en||'','']}),
  esc:s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')});
+vm.runInContext(require('fs').readFileSync(__dirname+'/../langs.js','utf8'),ctx);/* v915: tek dil kaydı */
 for(const f of ['lemma.js','ai.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f,'utf8'),ctx,{filename:f});
 const blank={w:'abode',s:2,lv:4,img:'cottage.jpg',hint:'İpucu',tags:'Siklik::2_Orta',sc:{reps:15},susp:true};
 const other={w:'abolition',s:1,lv:2,tr:'kaldırma',en:'abolishment'};

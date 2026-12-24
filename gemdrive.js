@@ -60,7 +60,7 @@ function detail(){return (typeof D!=='undefined'&&D.gemDrive&&D.gemDrive.detail)
 function paint(t){const e=document.getElementById('lxGemDriveInfo');if(e)e.textContent=t||info();const m=document.getElementById('lxGemDriveMore'),b=document.getElementById('lxGemDriveMoreBox');if(m&&b){const d=t?'':detail();m.textContent=d;b.hidden=!d}}
 // v812: RESİM BEKLEYENLER. Resmi eksik kartlar Drive'da Lexora'nın açtığı "Resim Bekleyenler" klasörüne kendiliğinden konur; Gemini oradan alır, ürettiğini "Yüklenecek…" klasörüne koyar.
 // Dil başına TEK dosya, hep güncel: ilk 1.000 eksik kart, çalışma sırasında. Resmi gelen kart düşer. Yalnız Lexora'nın kendi açtığı klasör ve dosyalara yazılır (drive.file izni).
-const FS='https://www.googleapis.com/auth/drive.file',FT='lexora-gemouttok',OUTK='lexora-gemout',OUTN=1000,OUTEVERY=6*3600e3,LN={en:'İngilizce',de:'Almanca',ru:'Rusça'};
+const FS='https://www.googleapis.com/auth/drive.file',FT='lexora-gemouttok',OUTK='lexora-gemout',OUTN=1000,OUTEVERY=6*3600e3,LN=lxLangMap('n');
 const outSt=()=>{try{return JSON.parse(localStorage.getItem(OUTK)||'{}')}catch(e){return{}}};
 // v831: talimat dil başına ayrı (Pilot her dil için ayrı Gemini sohbeti kullanıyor) + "Üretilenler" listesi: aynı kart iki kez üretilmez
 const GUIDE=l=>{const N=LN[l]||l;return `LEXORA RESİM ÜRETİM TALİMATI · ${N.toLocaleUpperCase('tr')}

@@ -180,7 +180,7 @@ async function lxSlotRead(f,l,progress){
   r.imgs=r.imgs.filter(n=>files.get(n)&&/\.(png|webp|gif|jpe?g)$/i.test(n));r.tags=String(tags||'');return r});
  // v544: Paketin dili, seçili dilden bağımsız olarak sözlükte en çok eşleşen dile göre bulunur
  let best=null;
- for(const lg of [l,...['en','de','ru'].filter(x=>x!==l)]){
+ for(const lg of [l,...lxLangs().filter(x=>x!==l)]){
   if(progress){progress.textContent='Dil kontrol ediliyor ('+lg.toUpperCase()+')…';await new Promise(ok=>setTimeout(ok,0))}
   const notes=build(lg),hits=notes.filter(r=>{const w=D.words[r.key];return r.w&&w&&!w.of&&nk(w.w)===nk(r.w)}).length;
   if(!best||hits>best.hits)best={l:lg,notes,hits};
@@ -424,7 +424,7 @@ function lxImgSection(l){return lxImgCard(l)}
 const lxDriveFlow=()=>{try{return !!localStorage.getItem('lexora-gclient')&&!!window.lxTxt}catch(e){return false}};
 function lxImgCard(l){l=l||lang();lxGslMigrate();try{lxSlotSentClean(l)}catch(e){}
  const SC=D.gslS||'act',sc=SC==='all'?undefined:SC,N=D.gslN||2000,all=lxSlotList(l,sc),sent=D.gslSent||{},wait=all.list.filter(x=>sent[x[0]]).length,fresh=all.list.length-wait,nx=Math.min(N,fresh),
-  miss=lxSlotCount(l),txt=(all.noSent||[]).concat(all.noTr||[]),red=lxRedSet(l).size,LN={en:'🇬🇧 İngilizce',de:'🇩🇪 Almanca',ru:'🇷🇺 Rusça'}[l]||l.toUpperCase(),f=n=>Number(n).toLocaleString('tr');
+  miss=lxSlotCount(l),txt=(all.noSent||[]).concat(all.noTr||[]),red=lxRedSet(l).size,LN=lxLangFlag(l)+' '+lxLangTr(l),f=n=>Number(n).toLocaleString('tr');
  const seg=(id,cur,opts,fn)=>`<div class="lx-gem-seg" role="group">${opts.map(([v,t])=>`<button type="button" class="${String(cur)===String(v)?'on':''}" onclick="${fn}('${l}','${v}')">${t}</button>`).join('')}</div>`;
  const firsts=all.list.filter(x=>!sent[x[0]]).slice(0,4).map(x=>esc(x[1].w)).join(', ');
  // v904 (Pilot: "yeni otomasyona göre düzenlesek mi, dosya falan yükleme ihtiyacı yok"): Drive bağlıysa kart durumu ve iki düğmeyi gösterir; dosya indirme/yükleme kapalı bölümde durur.
@@ -467,7 +467,7 @@ function lxRepairHub(l){
 }
 function lxFlagCount(f,l){return memo('flagn'+f+(l||''),()=>{let n=0;for(const k in D.words){const w=D.words[k];if(w&&(w.flag===f||f<3&&lxSfl(w,f).length)&&(!l||k.startsWith(l+':')))n++}return n})}
 function lxRepairLang(l){D.lang=l;save();draw()}
-function lxRepairScreen(v){const l=['en','de','ru'].includes(lang())?lang():'en';try{lxHubOpen(l)}catch(e){}
+function lxRepairScreen(v){const l=lang();try{lxHubOpen(l)}catch(e){}
  const slots=memo('slots'+l,()=>lxSlotCount(l)),red=lxRedSet(l).size;
  let todo=0,yel=0,cfx=0;const yellow=new Set();
  for(const k in D.words){const w=D.words[k];if(!w)continue;if(lxTodoEligible(w))todo++;
@@ -475,7 +475,7 @@ function lxRepairScreen(v){const l=['en','de','ru'].includes(lang())?lang():'en'
   if(k.startsWith(l+':')&&w.cfx)cfx++}
  yel=yellow.size;
  const tile=(n,t,c)=>`<div class="lx-rep-stat${c?' '+c:''}"><b>${n.toLocaleString('tr')}</b><small>${t}</small></div>`;
- const langs=[['en','🇬🇧 İngilizce'],['de','🇩🇪 Almanca'],['ru','🇷🇺 Rusça']].map(([k,t])=>`<button type="button" class="${k===l?'on':''}" onclick="lxRepairLang('${k}')">${t}</button>`).join('');
+ const langs=LX_APP_LANGS.map(([k])=>[k,lxLangFlag(k)+' '+lxLangTr(k)]).map(([k,t])=>`<button type="button" class="${k===l?'on':''}" onclick="lxRepairLang('${k}')">${t}</button>`).join('');
  // v904: Drive bağlıysa metin işi kendiliğinden yürür: durum + "Şimdi bak" (ve onay bekleyen varsa "İncele"); dosya yolu "Diğer araçlar"da kapalı durur.
  const auto=lxDriveFlow(),files=`<div id="lxGapInfo" class="lx-gap-info" role="status" aria-live="polite">Kartlar denetleniyor…</div>
   <div class="lx-rep-row lx-gap-row"><button type="button" class="lx-btn lx-btn-secondary" id="lxGapFind" onclick="lxGapRefresh(true)">🔍 Eksikleri bul</button><button type="button" class="lx-btn lx-btn-primary" id="lxGapGet" onclick="lxClaudeExport('gaps',0,this)" disabled>⬇️ İndir</button></div>

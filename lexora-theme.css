@@ -5370,3 +5370,26 @@ body[data-reader-prefs-word-style="sentence"] :is(#txt .ss.on,#vsent .lxcl,#vls 
 #v .qbox:has(>.qdict) .pics img.pic{max-height:max(182px,calc(100dvh - 561px))}
 
 .sm .pics:has(+.pdots) img.pic{max-height:max(222px,calc(100dvh - 423px))}
+/* v915: dil penceresi ("Dil ekle") ve ana sayfa menüsündeki düğmesi */
+.lx-language-menu .lx-lang-add{justify-content:center;gap:8px;margin-top:2px;border-top:1px solid var(--line)!important;border-radius:0 0 13px 13px!important;color:var(--ac);font-weight:750}
+.lx-language-menu .lx-lang-add .lx-i{width:18px;height:18px}
+#sh2 .msh.lx-langsh{gap:0}
+.lx-langsh-h{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin-bottom:6px}
+.lx-langsh-h>b{grid-column:2;text-align:center;font-size:1.1rem}
+.lx-langsh-h .lx-langsh-x{grid-column:3;justify-self:end;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--fg)}
+#sh2 .msh.lx-langsh>small{margin:10px 4px 6px;font-weight:700}
+#sh2 .msh.lx-langsh>small.lx-langsh-n{margin-top:12px;font-weight:400;line-height:1.45}
+.lx-langrow{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:stretch;gap:6px;margin:0 0 8px}
+.lx-langrow button{min-height:58px;border:1px solid var(--lx-hairline,var(--line));border-radius:15px;background:var(--lx-surface-2,var(--card));color:var(--fg);font:inherit}
+.lx-langrow-m{display:flex;align-items:center;gap:12px;min-width:0;padding:8px 14px;text-align:left}
+.lx-langrow-f{flex:none;font-size:24px;line-height:1}
+.lx-langrow-t{display:flex;flex-direction:column;min-width:0}
+.lx-langrow-t b{font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lx-langrow-t i{font-style:normal;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lx-langrow-a{display:grid;place-items:center;padding:0}
+.lx-langrow-a.add{border-color:var(--ac)!important;color:var(--ac)!important}
+.lx-langrow.cur .lx-langrow-m{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 15%,var(--card));color:var(--ac)}
+#brandbar .app-lang-wrap .app-lang-one{display:inline-flex;align-items:center;gap:2px;padding:0 6px 0 12px}
+#brandbar .app-lang-wrap .app-lang-one .lx-i{width:16px;height:16px;transform:rotate(90deg)}
+.lx-empty-lang{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.lx-empty-lang p{margin:0}

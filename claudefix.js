@@ -46,7 +46,7 @@ function lxTodoUI(n){return `<button class="lx-btn lx-btn-primary lx-rep-up" onc
 // v761: Kart onarımı açılınca metin eksiği olan kart sayısı kendiliğinden yazılır (dışa aktarımla aynı kural: lxFixRows, ana kart sayılır; bütün diller).
 // Sözlük değişmediyse (DV) yeniden taranmaz.
 let lxGapMemo={dv:-1,n:0,by:{}},lxGapRun=0;
-function lxGapShow(){const el=document.getElementById('lxGapInfo');if(!el)return;const m=lxGapMemo,g=document.getElementById('lxGapGet');if(g){g.disabled=!m.n;g.textContent=m.n?'⬇️ İndir ('+Number(m.n).toLocaleString('tr')+')':'⬇️ İndir'}const f=n=>Number(n).toLocaleString('tr'),FL={en:'🇬🇧',de:'🇩🇪',ru:'🇷🇺'};
+function lxGapShow(){const el=document.getElementById('lxGapInfo');if(!el)return;const m=lxGapMemo,g=document.getElementById('lxGapGet');if(g){g.disabled=!m.n;g.textContent=m.n?'⬇️ İndir ('+Number(m.n).toLocaleString('tr')+')':'⬇️ İndir'}const f=n=>Number(n).toLocaleString('tr'),FL=lxLangMap('f');
  el.className='lx-gap-info '+(m.n?'warn':'ok');
  el.innerHTML=m.n?`<b>⚠️ ${f(m.n)} kartta metin eksiği var</b><small>${Object.entries(m.by).filter(([,n])=>n).map(([l,n])=>(FL[l]||l.toUpperCase())+' '+f(n)).join(' · ')}</small>`:'<b>✅ Metin eksiği olan kart yok</b><small>Yeni eklediğin kelimeler hazırlanınca burada sayılır.</small>';
  // v776: eksik az ise (≤30) hangi kelimeler olduğu ve neyin eksik olduğu da yazılır; dokununca kelime açılır
@@ -56,7 +56,7 @@ async function lxGapRefresh(force){const el=document.getElementById('lxGapInfo')
  if(lxGapMemo.dv===DV&&!force)return lxGapShow();
  const fb=document.getElementById('lxGapFind'),gb=document.getElementById('lxGapGet');if(fb)fb.disabled=true;if(gb)gb.disabled=true;try{await lxGapScan(el)}finally{const f2=document.getElementById('lxGapFind');if(f2)f2.disabled=false}}
 async function lxGapScan(el){
- const run=++lxGapRun,dv=DV,by={},all=new Set(),names=new Map(),LG=typeof LX_APP_LANGS!=='undefined'?LX_APP_LANGS.map(x=>x[0]):['en','de','ru'];
+ const run=++lxGapRun,dv=DV,by={},all=new Set(),names=new Map(),LG=lxLangs();
  el.className='lx-gap-info';el.textContent='Kartlar denetleniyor…';
  for(const lg of LG){await new Promise(r=>setTimeout(r,30));if(run!==lxGapRun)return;let rows=[];try{rows=lxFixRows(lg)}catch(e){}
   const s=new Set();for(const r of rows){const w=D.words[r.key],mk=r.key.includes('#')?r.key.split('#')[0]:((w&&w.of)||r.key);s.add(mk);if(names.size<31||names.has(mk)){const e=names.get(mk)||{k:mk,l:lg,w:(D.words[mk]&&D.words[mk].w)||mk.slice(3),iss:[]};for(const i of r.issues){const t=i[1];if(e.iss.length<4&&!e.iss.includes(t))e.iss.push(t)}names.set(mk,e)}}
@@ -84,7 +84,7 @@ async function lxClaudeExport(only,cnt,btn){
    if(version!==null&&version!==DV){say('Sözlük değişti. İndirmeyi tekrar başlat.');return}
    left=pool.length-TD.size;if(!TD.size){say('İndirilmemiş kart kalmadı. Gerekirse metin indirme geçmişini sıfırla.');return}}
   // v759: 'gaps' = metin eksiği olan kartlar (denetçinin tek kuralı lxFixRows; bütün diller). Dosyada her kartın eksik listesi (issues) da gider.
-  const GI=new Map();if(only==='gaps'){for(const lg of ['en','de','ru']){say('Kartlar denetleniyor… '+lg.toUpperCase());await new Promise(r=>setTimeout(r,30));let rows=[];try{rows=lxFixRows(lg)}catch(e){}
+  const GI=new Map();if(only==='gaps'){for(const lg of lxLangs()){say('Kartlar denetleniyor… '+lg.toUpperCase());await new Promise(r=>setTimeout(r,30));let rows=[];try{rows=lxFixRows(lg)}catch(e){}
     for(const r of rows){const w=D.words[r.key],pk=r.key.includes('#')?r.key.split('#')[0]:((w&&w.of)||r.key);TD.add(pk);const L=GI.get(pk)||[];r.issues.forEach(([g,t])=>L.push((r.sense?r.sense+'. anlam · ':'')+g+': '+t));GI.set(pk,L)}}
    if(!TD.size){say('✅ Metin eksiği olan kart yok. Yeni eklediğin kelimeler hazırlanınca burada görünür.');return}}
   const YF=new Set();if(only==='flag')for(const [k,w] of Object.entries(D.words))if(w&&(w.flag===2||lxSfl(w,2).length)){const p=k.includes('#')?k.split('#')[0]:(w.of||k);YF.add(p)}
@@ -245,7 +245,7 @@ async function lxClaudeCommit(ok,say=()=>{},join=false){
 // v813: metni eksik ana kartlar → eksik listesi (dışa aktarımla aynı kural), önem sırasıyla
 function lxYellow(){const M=new Map();for(const k in D.words){const w=D.words[k],fy=lxSfl(w,2);if(!w||w.flag!==2&&!fy.length)continue;const pk=k.includes('#')?k.split('#')[0]:(w.of||k),p=D.words[pk];if(!p||p.of||p.sn||![1,2].includes(+p.s))continue;const L=M.get(pk)||[];if(k.includes('#')&&w.sn)L.push(w.sn);else fy.forEach(i=>L.includes(i+1)||L.push(i+1));M.set(pk,L)}return M}
 const lxTxtSig=w=>JSON.stringify([w.tr,w.en,w.ex,w.extr,w.hint,w.ar,w.pos,w.aiSenses&&w.aiSenses.map(s=>[s.ex,s.tr])].map(x=>typeof x==='string'?lxCPlain(x):x||''));
-async function lxTextGaps(){const GI=new Map();for(const lg of ['en','de','ru']){await new Promise(r=>setTimeout(r,20));let rows=[];try{rows=lxFixRows(lg)}catch(e){}
+async function lxTextGaps(){const GI=new Map();for(const lg of lxLangs()){await new Promise(r=>setTimeout(r,20));let rows=[];try{rows=lxFixRows(lg)}catch(e){}
   for(const r of rows){const w=D.words[r.key],pk=r.key.includes('#')?r.key.split('#')[0]:((w&&w.of)||r.key),p=D.words[pk];if(!p||p.of||p.sn||![1,2].includes(+p.s))continue;const L=GI.get(pk)||[];r.issues.forEach(([g,t])=>L.push((r.sense?r.sense+'. anlam · ':'')+g+': '+t));GI.set(pk,L)}}
  // v818: standart dışı İngilizce alan (eş anlamlı yerine açıklama) da eksik sayılır: eski kartlar kendiliğinden düzelir
  for(const k in D.words){if(!k.startsWith('en:'))continue;const w=D.words[k];if(!w||w.of||w.sn||![1,2].includes(+w.s)||!w.en||!lxEnIsDef(w.en))continue;const L=GI.get(k)||[];L.push('İngilizce: en alanında açıklama var, 1–4 eş anlamlıyla değiştir');GI.set(k,L)}
@@ -263,7 +263,7 @@ async function lxTextGaps(){const GI=new Map();for(const lg of ['en','de','ru'])
  for(const k in D.words){const w=D.words[k];if(!w||w.src!=='hatalar'||!GI.has(k))continue;const L=GI.get(k);L.push('HATALARIM: bu kelime/öbek kullanıcının konuşma hatasından geldi. Örnek cümle (ex) bu kelimenin EN YAYGIN, en doğal günlük kullanımını göstersin; kısa ve akılda kalıcı olsun, resim bu cümleden çizilecek. Her anlam için tek örnek cümle yeter');GI.set(k,L)}
  // v844: GENEL ANLAM DENETİMİ. Başka eksiği olmayan ama anlamları hiç denetlenmemiş (w.mau yok) kartlar da sıraya girer: eksik yaygın anlam ve eksik İngilizce eş anlamlı tamamlanır.
  // En sonda ve yavaş gider (aynı anda tek paket); önce çalışılan kartlar, sonra önem sırası.
- const AU=new Set();if(!window.__lxNoAud)for(const k in D.words){const w=D.words[k];if(!w||(w.mau||0)>=LX_AUD_V||w.mau&&w.depo||w.of||w.lem||w.sn||k.includes('#')||![1,2].includes(+w.s)||!w.tr||GI.has(k)||!/^(en|de|ru):/.test(k))continue;GI.set(k,[LX_AUD_ISSUE]);AU.add(k)}
+ const AU=new Set();if(!window.__lxNoAud)for(const k in D.words){const w=D.words[k];if(!w||(w.mau||0)>=LX_AUD_V||w.mau&&w.depo||w.of||w.lem||w.sn||k.includes('#')||![1,2].includes(+w.s)||!w.tr||GI.has(k)||!lxLangIs(k.slice(0,k.indexOf(':'))))continue;GI.set(k,[LX_AUD_ISSUE]);AU.add(k)}
  return new Map([...GI].map(([k,v])=>{const w=D.words[k];return[k,v,AU.has(k)?1:0,AU.has(k)&&!(w.s==2||(w.lv||1)>1)?1:0,lxImp([k,w])]}).sort((a,b)=>a[2]-b[2]||a[3]-b[3]||a[4]-b[4]).map(([k,v])=>[k,v]))}
 // v911: denetim sürümü. 2 = YAKIN KELİME AYRIMI kuralı (Tuch / Schal); 1 ile denetlenenler bir kez daha geçer (Pilot 24.12: "kotamız var, denetleyebilirsin")
 const LX_AUD_V=2;

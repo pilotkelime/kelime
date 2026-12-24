@@ -7,8 +7,7 @@ function adUi(){const o=D.adUi||{};if(!o.ns20){if(o.nameSize)o.nameSize=Math.max
 const adLS={get(k,d){try{const v=localStorage.getItem('lexora-ad-'+k);return v==null?d:JSON.parse(v)}catch(_){return d}},set(k,v){try{localStorage.setItem('lexora-ad-'+k,JSON.stringify(v))}catch(_){}}};
 let adDrawerOn=false,adQ=null,adFiltering=false;
 /* v466 Desteler: her dil için tek deste (İngilizce, Almanca…) = o dilin tüm kelimeleri; altında Anki'den gelen alt desteler */
-const AD_LG=['en','de','ru'];
-function adLangs(){const set=new Set(),W=D.words;for(const k in W){const w=W[k];if(w.s==1&&!w.of){const i=k.indexOf(':');set.add(i<0?k:k.slice(0,i))}}return[...AD_LG,...[...set].filter(l=>!AD_LG.includes(l)).sort()]}
+function adLangs(){const AD_LG=lxLangs();const set=new Set(),W=D.words;for(const k in W){const w=W[k];if(w.s==1&&!w.of){const i=k.indexOf(':');set.add(i<0?k:k.slice(0,i))}}return[...AD_LG,...[...set].filter(l=>!AD_LG.includes(l)).sort()]}
 function adTree(){const out=[];const per=new Map();for(const[k,w]of Object.entries(D.words)){if(!(w.s==1&&!w.of))continue;const lg=k.split(':')[0];if(!per.has(lg))per.set(lg,new Set());const parts=(w.deck||'Kendi kelimelerim').split('::');for(let i=1;i<=parts.length;i++)per.get(lg).add(parts.slice(0,i).join('::'))}
  for(const lg of adLangs()){out.push(lg);if(!adUi().subs||!per.get(lg))continue;[...per.get(lg)].sort((a,b)=>a.split('::').join('\u0001').localeCompare(b.split('::').join('\u0001'),'tr')).forEach(n=>out.push(lg+'|'+n))}return out}
 const adPaused=lg=>!!(D.adPaused&&D.adPaused[lg]);

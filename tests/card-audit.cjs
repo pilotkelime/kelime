@@ -2,6 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const D={models:{1:{flds:['Kelime','Resim','Cümle','Türkçe','İngilizce','Etiketler']}},words:{}};
 const ctx=vm.createContext({D,lxIcon:String,document:{addEventListener(){}},window:{},addEventListener(){},setTimeout(){},setInterval(){},
  sentsOfW:w=>w.sent||[],esc:String});
+vm.runInContext(require('fs').readFileSync(__dirname+'/../langs.js','utf8'),ctx);/* v915: tek dil kaydı */
 for(const f of ['lemma.js','ai.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f,'utf8'),ctx,{filename:f});
 const tags='⭐⭐ Noun · B1 · YDS · Günlük<div class="hint"><span>💡 Hafıza ipucu</span><b>Ev</b>im</div>';
 const ex='My <b>home</b> 🏠.<span style="display:none">Benim <b>evim</b>.</span>';

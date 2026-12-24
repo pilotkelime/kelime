@@ -4,14 +4,14 @@ const LESSON_WORDS=1500;
 const wc=s=>(s.match(/[\p{L}]+/gu)||[]).length;
 function tidy(s){return s.replace(/\r/g,'').replace(/[ \t ]+/g,' ').replace(/(\p{L})-\n(\p{Ll})/gu,'$1$2').replace(/^\s*\d{1,4}\s*$/gm,'').replace(/\n{3,}/g,'\n\n').trim()}
 // v683: içerik hangi dildeyse o dilin bölümüne gider; seçili dil yalnızca karar verilemeyince kullanılır.
-const LX_LANGS=['en','de','ru'];
+const LX_LANGS=LX_LANG_ALL;/* v915: içe aktarılan içerik kayıttaki her dile gidebilir; dil listede yoksa kendiliğinden eklenir (lxLandLang) */
 function lxPickedLang(){const e=document.querySelector('#l');return (e&&LX_LANGS.includes(e.value)&&e.value)||lang()}
 // Akan metin (ders, altyazı, örnek cümle): Kiril oranı + sık kelimeler.
 function lxTextLang(text,fallback){const s=String(text||'');if((s.match(/[\p{L}']+/gu)||[]).length<6)return fallback;
  const d=typeof webLang==='function'?webLang(s,''):'';return LX_LANGS.includes(d)?d:fallback}
 // Kelime listesi: sözlükte/sıklık listesinde yalnız bir dilde bulunan kelimeler, Almanca artikel ve harfler.
 function lxWordsLang(words,fallback){const ws=(words||[]).map(w=>String(w||'').replace(/<[^>]*>/g,' ').trim()).filter(Boolean).slice(0,3000);if(!ws.length)return fallback;
- if(ws.filter(w=>/[Ѐ-ӿ]/.test(w)).length>ws.length*0.5)return'ru';
+ {const sl=lxScriptLang(ws.map(w=>(w.match(/\p{L}/u)||[''])[0]).filter(Boolean));if(sl)return sl}
  const has=(l,w)=>!!(D.words&&D.words[wkey(l,w)])||(typeof fqRank==='function'&&fqRank(l,{w})>0),sc={en:0,de:0};
  for(const w0 of ws){const art=/^(der|die|das)\s+\S/i.test(w0),w=w0.replace(/^(der|die|das|to)\s+/i,'');
   if(art||/[äöüß]/i.test(w))sc.de+=2;
@@ -22,7 +22,7 @@ function lxWordsLang(words,fallback){const ws=(words||[]).map(w=>String(w||'').r
 function lxCourseFor(l){if(lxPickedLang()===l)return pickCourse(l);
  let c=D.courses.find(c=>c.l===l&&c.n==='Derslerim');if(!c){c={id:uid('c'),l,n:'Derslerim',at:Date.now()};D.courses.push(c)}return c.id}
 // İçerik başka dile gittiyse uygulama da o dile geçer ki eklenen şey görünsün.
-function lxLandLang(l){if(!LX_LANGS.includes(l)||D.lang===l)return false;D.lang=l;try{if(typeof ast!=='undefined')ast.deck=''}catch(e){}
+function lxLandLang(l){if(!LX_LANGS.includes(l))return false;lxLangAdd(l);if(D.lang===l)return false;D.lang=l;try{if(typeof ast!=='undefined')ast.deck=''}catch(e){}
  try{toast((typeof FLAG!=='undefined'&&FLAG[l]?FLAG[l]+' ':'')+((typeof LNAME!=='undefined'&&LNAME[l])||l.toUpperCase())+' içerik: '+((typeof LNAME!=='undefined'&&LNAME[l])||l.toUpperCase())+' bölümüne eklendi')}catch(e){}return true}
 function splitLong(title,text){const paras=text.split(/\n\s*\n/),out=[];let cur='',n=0;
  for(const p of paras){const k=wc(p);if(n+k>LESSON_WORDS&&n>LESSON_WORDS*0.3){out.push(cur.trim());cur='';n=0}cur+=p+'\n\n';n+=k}
@@ -163,8 +163,8 @@ async function youtubeTranscriptCaptions(id,l,auto=ytAutoTranscript(),progress=(
     if(hit&&!retried){retried=true;url='https://api.supadata.ai/v1/transcript?url='+encodeURIComponent('https://www.youtube.com/watch?v='+id)+'&lang='+encodeURIComponent(hit)+'&mode=native&text=false';continue}
     const got=String(data.lang).toLowerCase().slice(0,2);
     // v683: videoda istenen dil yok ama öğrenilen başka bir dilde altyazı var: o dilin dersi olarak alınır
-    if(!hit&&['en','de','ru'].includes(got))return {title:'',cues:youtubeNativeCues(data),src:'youtube-captions',lang:got};
-    const LN={en:'İngilizce',de:'Almanca',ru:'Rusça'};
+    if(!hit&&lxLangIs(got))return {title:'',cues:youtubeNativeCues(data),src:'youtube-captions',lang:got};
+    const LN=lxLangMap('n');
     throw new Error('Ders dili '+(LN[l]||l)+' seçili ama bu videoda '+(LN[l]||l)+' altyazı '+(hit?'alınamadı':'yok')+'. Videodaki diller: '+(av.length?av:[data.lang]).join(', ')+'. ');
    }
    return {title:'',cues:youtubeNativeCues(data),src:'youtube-captions'};
@@ -175,7 +175,7 @@ async function youtubeTranscriptCaptions(id,l,auto=ytAutoTranscript(),progress=(
   throw e;
  }finally{clearTimeout(timer)}
 }
-async function youtubeTranscriptGemini(id,l){const c=aiCfg();if(!c.key)throw new Error('Otomatik döküm için Ayarlar → Gemini bölümüne API anahtarı ekle.');const model=c.txt||'gemini-flash-latest',url='https://www.youtube.com/watch?v='+id,language=l==='ru'?'Russian':l==='de'?'German':'English';const prompt=`Listen to the public YouTube video and transcribe its speech verbatim in the original spoken language (expected ${language}; if the speech is English, German or Russian instead, transcribe that language). Return EVERY spoken sentence in order with start and end times in seconds. Never invent content or timestamps. Do not translate. Return JSON only: {"title":"short descriptive title","cues":[{"a":0.0,"z":2.5,"t":"spoken words"}]}. If the audio cannot be accessed or there is no English, German or Russian speech, return {"cues":[]}.`;const j=await gemFetch(`models/${model}:generateContent`,{contents:[{role:'user',parts:[{fileData:{fileUri:url}},{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0,maxOutputTokens:16384}});const raw=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');let data;try{data=JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g,''))}catch(_){throw new Error('Otomatik döküm tamamlanamadı veya yanıt eksik geldi. Kısa video ya da SRT/VTT dosyası dene.')}return{title:String(data.title||'').slice(0,120),cues:youtubeTranscriptCues(data.cues)}}
+async function youtubeTranscriptGemini(id,l){const c=aiCfg();if(!c.key)throw new Error('Otomatik döküm için Ayarlar → Gemini bölümüne API anahtarı ekle.');const model=c.txt||'gemini-flash-latest',url='https://www.youtube.com/watch?v='+id,language=lxLangEn(l);const prompt=`Listen to the public YouTube video and transcribe its speech verbatim in the original spoken language (expected ${language}; if the speech is English, German or Russian instead, transcribe that language). Return EVERY spoken sentence in order with start and end times in seconds. Never invent content or timestamps. Do not translate. Return JSON only: {"title":"short descriptive title","cues":[{"a":0.0,"z":2.5,"t":"spoken words"}]}. If the audio cannot be accessed or there is no English, German or Russian speech, return {"cues":[]}.`;const j=await gemFetch(`models/${model}:generateContent`,{contents:[{role:'user',parts:[{fileData:{fileUri:url}},{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0,maxOutputTokens:16384}});const raw=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');let data;try{data=JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g,''))}catch(_){throw new Error('Otomatik döküm tamamlanamadı veya yanıt eksik geldi. Kısa video ya da SRT/VTT dosyası dene.')}return{title:String(data.title||'').slice(0,120),cues:youtubeTranscriptCues(data.cues)}}
 function ytHasCaptions(lesson){
  return Array.isArray(lesson?.cues)&&lesson.cues.some(q=>q&&String(q.t||'').trim()&&Number.isFinite(+q.a)&&+q.a>=0);
 }
@@ -303,7 +303,7 @@ async function translateLesson(x,opts){
   opts=opts||{};
   if(!x)return;
   const target=opts.target||((opts.manual&&D.vtrLang)||'tr');
-  if(!['tr','en','de','ru'].includes(target)||target===x.l)return;
+  if(!(target==='tr'||lxLangIs(target))||target===x.l)return;
   if(opts.manual&&!opts.fromToggle){D.vtr=true;x.showTr=true;save();if(typeof syncLessonTrDom==='function')syncLessonTrDom(x)}
   let active=_trActive.get(x);if(!active){active=new Set();_trActive.set(x,active)}if(active.has(target))return;active.add(target);
   let changed=false;
@@ -382,7 +382,7 @@ setTimeout(function fixBadTr(){if(!window.booted||typeof D==='undefined'||!Array
 // Ses dosyasından Gemini ile zaman damgalı döküm (BBC Global News Podcast gibi metni olmayan sesler için). Satır içi ses ≤ ~14 MB.
 async function audioTranscriptGemini(blob,l){const c=aiCfg();if(!c.key)throw new Error('Döküm için Ayarlar → Gemini bölümüne API anahtarı ekle.');if(blob.size>14e6)throw new Error('Ses dosyası Gemini için çok büyük.');
  const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>no(r.error);r.readAsDataURL(blob)});
- const model=c.txt||'gemini-flash-latest',language=l==='ru'?'Russian':l==='de'?'German':'English';
+ const model=c.txt||'gemini-flash-latest',language=lxLangEn(l);
  const prompt=`Transcribe the spoken ${language} in this audio verbatim, in order, as complete sentences. Skip music and jingles. Give start and end times in seconds for each sentence. Never invent content. Return JSON only: {"cues":[{"a":0.0,"z":2.5,"t":"sentence"}]}. If there is no speech, return {"cues":[]}.`;
  const j=await gemFetch(`models/${model}:generateContent`,{contents:[{role:'user',parts:[{inlineData:{mimeType:blob.type&&/^audio\//.test(blob.type)?blob.type:'audio/mpeg',data:b64}},{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0,maxOutputTokens:32768}});
  const raw=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');let data;try{data=JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g,''))}catch(_){throw new Error('Döküm yanıtı eksik geldi; tekrar dene.')}

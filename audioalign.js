@@ -61,7 +61,7 @@ async function wspRun(x,say){say=say||(()=>{});if(!x||!x.auLocal||!(x.cues||[]).
   try{if(T.env&&T.env.backends&&T.env.backends.onnx&&T.env.backends.onnx.wasm)T.env.backends.onnx.wasm.proxy=true}catch(e){}
   try{const p=await T.pipeline('automatic-speech-recognition','Xenova/whisper-base',{progress_callback:q=>{if(q&&q.status==='progress'&&q.total&&window.lxWspSay)window.lxWspSay('Model iniyor %'+Math.round(q.progress||0))}});try{localStorage.setItem('lexora-wsp-ready','1')}catch(e){}return p}catch(e){throw new Error('Whisper modeli yüklenemedi: '+(e&&e.message||e))}})();
   window.lxWspSay=say;pipe=await window.lxWspPipe}catch(e){window.lxWspPipe=null;throw e}
- say('Dinleniyor, kelimeler zamanlanıyor… (uzun sürebilir)');const lang={en:'english',de:'german',ru:'russian'}[x.l]||'english';
+ say('Dinleniyor, kelimeler zamanlanıyor… (uzun sürebilir)');const lang=lxLangEn(x.l).toLowerCase();
  const out=await pipe(data,{return_timestamps:'word',chunk_length_s:30,stride_length_s:5,language:lang,task:'transcribe'});
  const asr=(out.chunks||[]).map(c=>({t:c.text,s:c.timestamp[0],e:c.timestamp[1]==null?c.timestamp[0]+.3:c.timestamp[1]})).filter(w=>w.s!=null);
  const r=lxAlignWords(x.cues,asr,dur);if(!r)throw new Error('Whisper çıktısı ders metniyle eşleşmedi (ses başka bir metni okuyor olabilir).');
