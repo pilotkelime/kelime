@@ -45,7 +45,7 @@
  // markPhrases'in sonunda çağrılır: kayıtlı öbeklerin (data-ph) üstüne ASLA yazmaz
  window.lxPhSug=function(box,l){if(!box||!box.querySelectorAll)return;clean(box);const vis=on(),e=L[l];
   if(!e||e.d===undefined){load(l).then(()=>{if(L[l].d&&box.isConnected)try{window.lxPhSug(box,l);/* kelime altı anlamlar listeden önce çizildiyse öbek kuralıyla yenilensin */if((readerPrefs().gloss||'off')!=='off'){clearTimeout(window.__phRr);window.__phRr=setTimeout(()=>{try{lxGlossRefresh()}catch(_){}},60)}}catch(_){}});return}
-  if(!e.d)return;const sp=wordSpans(box),tx=sp.map(s=>nrm(s.textContent)),M=match(l,tx,i=>sp[i].dataset.ph==null&&!sp[i].classList.contains('pn'),i=>gapOk(sp[i-1],sp[i]));
+  if(!e.d)return;const sp=wordSpans(box),tx=sp.map(s=>nrm(s.textContent)),M=match(l,tx,i=>!sp[i].dataset.acr&&sp[i].dataset.ph==null&&!sp[i].classList.contains('pn'),i=>gapOk(sp[i-1],sp[i]));
   // v869 (Pilot: "gördüğüm öneriyi eklemediysem tekrar sormasın"): öbek, ilk görüldüğü derste önerilir; o ders BİTİNCE bir daha hiçbir derste önerilmez.
   // Ders bitmeden öneri durur (yarıda bırakılan derste kaybolmaz). D.phSeen[dil:öbek]=ilk görüldüğü dersin kimliği; ders silinmişse öbek yeniden önerilebilir.
   let lid=null,nw=0;try{const x=(tab==='lesson'||tab==='vlesson')&&D.texts[cur];if(x&&x.id!=null&&x.l===l&&!x.done)lid=String(x.id)}catch(_){}const seen=D.phSeen=D.phSeen||{};

@@ -5347,3 +5347,10 @@ body[data-reader-prefs-word-style="sentence"] :is(#txt .ss.on,#vsent .vt,#vls .v
 :is(#txt,#vls,#vpage,#vsent) .w.s0{background-color:#a3c8ff}
 :root[data-theme=dark] :is(#txt,#vls,#vpage,#vsent) .w.s0,body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#txt,#vls,#vpage,#vsent) .w.s0{background-color:rgba(88,153,255,.5)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) body:not([data-reader-theme="paper"]):not([data-reader-theme="cream"]):not([data-reader-theme="mint"]) :is(#txt,#vls,#vpage,#vsent) .w.s0{background-color:rgba(88,153,255,.5)}}
+/* v909: anlam satırında o anlamın kendi bayrakları (kırmızı = resim, sarı = metin) */
+.slv button.sfb{display:inline-grid;place-items:center;opacity:.55}
+.slv button.sfb .lx-fl{width:16px;height:16px;margin:0}
+.slv button.sfb.on{opacity:1;box-shadow:none}
+.slv button.sfb.f1.on{background:#e5484d26!important;border:2px solid #e5484d!important}
+.slv button.sfb.f2.on{background:#f5b80033!important;border:2px solid #d9a200!important}
+.lxpk.v2 .lxpk-w:has(>.acx){white-space:normal;overflow:visible}.lxpk.v2 .lxpk-w>.acx{display:block;margin:1px 0 0;white-space:normal;font-size:12.5px;line-height:1.25}

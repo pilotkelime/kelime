@@ -1378,3 +1378,10 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Kaldığın yer: (1) ses Drive'dan inmeden çıkınca x.vt=0 yazılıyordu → vlPosNow; (2) ikinci girişte vlIdx eski kaldığı için metin kaymıyordu → openL vlIdx=-1, ilk konum zorla gösterilir; (3) elle kaydırılıp okunan yer x.vi=[cümle, ses yeri] olarak saklanır (vlReadMark/vlReadRestore, sync PROG'a eklendi); ses 6 sn'den çok ilerlediyse geçersiz.
 - Öbek önerisi zemini daha soluk, yeni (mavi) kelime bir ton koyu (.w.s0, bütün temalar).
 - Test: lesson-resume-v907, lw-search-compact-v907 (en/de/ru). Pilot'un telefonunda denenmedi.
+
+## 24.12.2026 — v909 (kodda v909): kısaltmalar + anlam bazında bayrak
+- KISALTMA: LX_ACR_SRC (lingq.js; en/de/ru, yeni dil = yeni satır). '!' = küçük harflisi başka kelime (IT/it, US/us): span.dataset.acr, sözlükte ayrı kart "IT (information technology)". Tamamı büyük harfli cümlede uygulanmaz. Yeni kısaltma = listeye satır.
+- ANLAM BAYRAĞI: kök kartta w.fr (resim) / w.fy (metin) = anlam sıraları (0'dan); okuma `lxSfl(w,1|2)`, yazma `lxSenseFlagSet(k,i,f)`. w.flag (kartın tamamı) ayrıdır. Kırmızı → lxRedSlots yalnız o kutu; sarı → lxYellow/lxTextGaps "(n. anlam) … öteki anlamlara dokunma". Resim yerleşince / metin düzelince kalkar. Kelime penceresinde 🎨 düğmesinin yerine geçti.
+- Anki modu: bayrak menüsünde kırmızı/sarı seçilince "hangi anlamda?" sorulur (revFlagSense); anlam kartında yalnız o anlam. Pilot'un sorusu: ayrı "anlam hatası" bayrağı YOK, sarı metnin hepsini kapsar.
+- Test: acr-senseflag-v909, anki-senseflag-v909. Pilot'un telefonunda denenmedi.
+
