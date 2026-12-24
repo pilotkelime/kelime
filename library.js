@@ -1444,7 +1444,7 @@ function lxFinishHtml(x,n,video){lxReadFlush();const l=x.l,k=dkey(),c=courseOf(x
  const hrs=v=>(Math.round(v/360)/10).toString().replace('.',',')+' sa',num=v=>Math.round(v).toLocaleString('tr-TR'),kr=(()=>{try{return knownRoots(l)}catch(_){return 0}})(),rk=rankOf(l),LN={en:'🇬🇧 İngilizce',de:'🇩🇪 Almanca',ru:'🇷🇺 Rusça'}[l]||'';
  const rowBtns=`<div class="vl-finish-row"><button type="button" class="vl-finish-return" onclick="${video?'vlReplay()':'lessonReplay()'}">↻ Dersi tekrar ${video?'dinle':'oku'}</button><button type="button" class="vl-finish-return" onclick="${close}openC('${esc(x.c)}')">📚 Kursu gözden geçir</button></div>`;
  const body=`<div class="lxfin-top"><button type="button" class="lxfin-x" onclick="${video?close:"openC('"+esc(x.c)+"')"}" aria-label="Kapat" title="Kapat">${video?'✕':'←'}</button><h2 id="vlFinishTitle"><span class="vl-finish-mark" aria-hidden="true">✓</span>Ders tamamlandı!</h2><span class="lxfin-x ghost" aria-hidden="true"></span></div>
- ${th?`<div class="lxfin-cover"><img src="${esc(th)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></div>`:''}
+ ${th?`<div class="lxfin-cover"><img src="${esc(window.lxKap?lxKap.url(th):th)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></div>`:''}
  <p class="vl-finish-name">${esc(x.n||'Ders')}</p>${c?`<button type="button" class="vl-finish-course" onclick="${close}openC('${esc(x.c)}')"><span>📚 ${esc(c.n)}</span><small>Kursa bak ›</small></button>`:''}
  <p class="vl-finish-note">${n?`🎉 ${n} kelime bilinen oldu · `:''}İlerlemen kaydedildi.</p>
  ${lxFinishStudyHtml(x)}${rowBtns}

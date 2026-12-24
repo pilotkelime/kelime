@@ -5194,3 +5194,9 @@ dialog.lx-ask button small{font-weight:500;font-size:.8rem;opacity:.85;color:inh
 #v .dsearch input#dq:not(:placeholder-shown)~.dqhint{display:none}
 @keyframes dqrun{0%,15%{transform:translateX(0)}100%{transform:translateX(calc(-1*var(--dqw,300px)))}}
 @media (prefers-reduced-motion:reduce){#v .dsearch .dqhint.go .dqrun{animation:none}}
+
+/* v885: kapaklar her yerde aynı 16:9 çerçeve ve çerçeveyi tamamen doldurur (kadraj kapak.js) */
+.kf-cv,.kf-feat .kf-cv{aspect-ratio:16/9}
+.kf-cv img.kf-im,.kf-feat .kf-cv img.kf-im{object-fit:cover}
+.dp-hero .kf-cv.dp-ban{height:auto;aspect-ratio:16/9;max-height:34vh}
+#v .cban{min-height:max(190px,min(56.25vw,360px))}#v .cban .cbo{min-height:max(190px,min(56.25vw,360px))}
