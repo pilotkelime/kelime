@@ -5484,3 +5484,13 @@ body.study-focus #p:has(>.qbox>.sstrip){padding-bottom:calc(8px + env(safe-area-
 :is(.slv button.sfb.f1.on,#sh #lxflags button.on.r) .lx-fl path:last-child{fill:#fff!important}
 :is(.slv button.sfb.f2.on,#sh #lxflags button.on.y) .lx-fl path{stroke:#2b2100!important}
 :is(.slv button.sfb.f2.on,#sh #lxflags button.on.y) .lx-fl path:last-child{fill:#2b2100!important}
+/* v926: ders bitişinde bütün çalışma modları (5×2) */
+.lx-fin-tiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.lx-fin-tiles button{padding:8px 1px;font-size:11.5px}.lx-fin-tiles button span{white-space:normal;line-height:1.08;text-align:center}.lx-fin-tiles button[disabled]{opacity:.45}.lx-fin-hint{margin:8px 2px 0;font-size:12.5px;opacity:.7}
+.lx-fin-tiles{grid-auto-rows:1fr}.lx-fin-tiles button{font-size:11px;letter-spacing:-.01em}.lx-fin-tiles button span{overflow:visible;text-overflow:clip}
+/* v926: anlam satırında bayraklar bayrak, 'bu cümlede' cümle balonu biçiminde; yuvarlak düğme yalnız seviyelerde (1-4, ✓) */
+.slv.slv button.sfb,.slv.slv button.sfb.on,.slv.slv button.ctxp{display:inline-grid;place-items:center;width:34px;height:42px;min-height:42px;padding:0;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;filter:none;opacity:1}
+.slv button.sfb.on svg{filter:drop-shadow(0 1px 2px #0005)}
+.slv .sfb+button[data-l]{margin-left:4px}
+.slv .ctxl{flex:0 0 100%;display:flex;justify-content:center;margin:2px 0 6px}.ctxb.ctxb{position:relative;display:inline-block;margin:0;padding:6px 12px;border-radius:4px;background:#2563eb;color:#fff;font-size:12.5px;line-height:1.1;font-weight:700}
+.ctxb.ctxb::after{content:'';position:absolute;left:50%;margin-left:-7px;top:calc(100% - 1px);border:solid transparent;border-width:7px 7px 0;border-top-color:#2563eb}
+.lxfin-like{display:flex;align-items:center;gap:8px;margin:10px 0 14px}.lxfin-like span{flex:1;font-size:15px;font-weight:700}.lxfin-like button{display:grid;place-items:center;width:52px;height:46px;min-height:46px;margin:0;padding:0;border-radius:14px;border:1px solid var(--line,#8884);background:transparent;color:inherit;box-shadow:none}.lxfin-like .up.on{background:#2f9e63!important;border-color:#2f9e63;color:#fff!important}.lxfin-like .dn.on{background:#d92d32!important;border-color:#d92d32;color:#fff!important}

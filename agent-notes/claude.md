@@ -1469,3 +1469,13 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - Zorlama: 1.800 rastgele hızlı dokunuş/geri (4 tohum, büyük veri): JS hatası, yatay taşma, kelime/ders kaybı yok.
 - Testler: yeni speed-v923. 18 kırık test güncellenip known-failing'den çıkarıldı (çoğu eski beklenti: v821 çift dokunma koruması 250 ms, v889 Hatalarım destesi ilk satır, 10 çalışma kutucuğu, v833 bayrak, v796 menü). Kalanlar (çoğu ders ayar penceresi/okuyucu eski tasarımı, node iskelet testleri) hâlâ listede; tek tek bakılmadı: roman-numeral (v805), court-scroll-pen (v798), pen-line, new-queue-importance (v570) davranış mı test mi belirsiz.
 - Pilot'un telefonunda ve gerçek verisiyle GÖRÜLMEDİ.
+
+## 25.12.2026 — v926: ders bitişi, geri tuşu, anlam satırı işaretleri (Pilot'un sesli tarifi)
+- DERSTEN ÇALIŞMA KAPSAMI tek kaynak: lessonLearnRows(x) = 'Bu dersteki kelimelerin > Öğreniyorum' listesinin aynısı. Eskiden lessonAllKeys: bilinen kelimeler de soruluyor, çekimli hâl ayrıca sayılıyordu (listede 12, bitişte 18). Bitiş ekranı ve Ayarlar > Çalış bunu kullanır. Genel Çalış ve sözlükten çalışma değişmedi.
+- SIRA: derste 'zayıf önce' (so().ordL, genel so().ord'dan ayrı; ordNow/ordKey). lsnPick / lsnMatch: Eşleştir, Test, Boşluk, Dikte turu en zayıflardan seçer, sonraki tur henüz sorulmayanlardan. Öğren ilerlemesi derste 'L:<ders>' altında (lsId). Az kelimeli derste Öğren'in şıkları smDistract ile sözlükten tamamlanır.
+- Bitiş ekranı 10 mod (LX_STUDY_TILES). Cümle kur bitişte dersin ilk cümlesinden başlar, dersin yerini değiştirmez (s.fin).
+- GERİ: (1) returnFromWordStudy geçmişi history.back ile siler; üstüne ders eklemek çalışma⇄ders döngüsü yapıyordu ve ara ekranda bütün sözlük açılıyordu. (2) Bitişten açılan çalışma ve 'Kursu gözden geçir' sonrası geri = bitiş ekranı (geçmişte lexoraFin). (3) Bitişten geri / ✕ = tek adımda dersin açıldığı yer (lxFinExit). (4) openC dersten kursa geçmişteki kurs kaydına döner (lexoraCrs). (5) Sıradaki ders biten dersin geçmiş kaydının yerine geçer (lxRouteSwap).
+- 'Oluşturulan LingQ' → 'Oluşturulan Lexi' (Pilot seçti). Dersi beğendim/beğenmedim: x.lk = 1 | -1 (sync PROG'da).
+- Anlam satırı: lxFlagShape (anki.js) direkli çatal uçlu bayrak; kırmızıda resim, sarıda yazı satırları. 'bu cümlede' = cümle balonu. Yuvarlak düğme yalnız seviyeler.
+- Okuma hızı hesabı değişmedi: ekranda okunan kelime / o kelimelerin ekranda kaldığı süre (menü ve kart süresi hariç), bu yüzden çalışma süresine bölümden yüksek çıkar.
+- Test: lesson-finish-study-v926 (en/de × sesli/metin × ✕/geri). Pilot'un telefonunda GÖRÜLMEDİ.
