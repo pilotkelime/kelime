@@ -23,15 +23,17 @@ async function sync(inter){if(busy)return busy;if(!navigator.onLine||typeof lxDr
    do{const j=await(await call(API+'files?q='+q("name contains '"+'lexora-sozluk-'+"' and trashed=false")+'&fields=nextPageToken,files(id,name,modifiedTime)&pageSize=1000'+(pt?'&pageToken='+q(pt):''),t)).json();L=L.concat(j.files||[]);pt=j.nextPageToken||''}while(pt);
    L=L.filter(f=>RX.test(f.name)).sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0);
    for(const f of L){if(M.seen[f.id]===f.modifiedTime)continue;let j=null;try{j=await(await call(API+'files/'+f.id+'?alt=media',t)).json()}catch(e){if(/GIRIS|NET/.test(e.message))throw e}
-    const rows=[];if(j&&j.format===FMT&&Array.isArray(j.cards)){const l=RX.exec(f.name)[1];for(const x of j.cards){const w=nk(x&&x.w),c=clean(x&&x.card);if(w&&c&&!/[#:]/.test(w))rows.push([l+':'+w,{w:String(x.w).trim(),c,f:f.name}])}
+    const rows=[];if(j&&j.format===FMT&&Array.isArray(j.cards)){const l=RX.exec(f.name)[1];for(const x of j.cards){const w=nk(x&&x.w),c=clean(x&&x.card);if(w&&c&&!/[#:]/.test(w)){rows.push([l+':'+w,{w:String(x.w).trim(),c,f:f.name}]);if(l==='ru'&&w.includes('ё'))rows.push(['e|'+l+':'+w.replace(/ё/g,'е'),l+':'+w])}}
      for(const x of Array.isArray(j.forms)?j.forms:[])if(Array.isArray(x)&&nk(x[0])&&nk(x[1])&&nk(x[0])!==nk(x[1]))rows.push(['f|'+l+':'+nk(x[0]),{r:nk(x[1]),tr:String(x[2]||'')}]);
      if(rows.length)await putAll('c',rows);M.n[l]=(M.n[l]||0)+rows.filter(r=>r[0][1]!=='|').length;got+=rows.length}
     M.seen[f.id]=f.modifiedTime}
    M.at=Date.now();await putAll('k',[['meta',M]])}catch(e){}finally{busy=null}
   if(got)try{await pending()}catch(e){}return got})()}
-const lookup=async(l,word)=>{const r=await get('c',l+':'+nk(word));return r&&r.c?r:null};
+// Rusça metinde ё çoğu zaman е yazılır: е'li yazılış da ё'li kartı bulur ('e|' kısayolu)
+const lookup=async(l,word)=>{const k=l+':'+nk(word);let r=await get('c',k);if(!r&&l==='ru'){const a=await get('c','e|'+k);if(a)r=await get('c',a)}return r&&r.c?r:null};
+// Öbekler de (worry about, eine Rolle spielen) depodan gelir.
 // Depodaki kart yalnız HENÜZ HAZIRLANMAMIŞ kelimeye uygulanır: yeni dokunulmuş mavi kelime (seviye 1, kök kayıt, notu/resmi/hazır metni yok)
-const ready=(k,w)=>!!w&&w.s==1&&!w.of&&!w.sn&&!k.includes('#')&&!w.note&&!w.hint&&!(w.aiSenses&&w.aiSenses.length)&&!w.img&&!(w.imgs&&w.imgs.some(Boolean))&&w.flag!==2&&!/\s/.test(w.w||k);
+const ready=(k,w)=>!!w&&w.s==1&&!w.of&&!w.sn&&!k.includes('#')&&!w.note&&!w.hint&&!(w.aiSenses&&w.aiSenses.length)&&!w.img&&!(w.imgs&&w.imgs.some(Boolean))&&w.flag!==2;
 async function apply(keys){if(typeof lxClaudeAuto!=='function'||typeof lxRevision!=='function')return[];const list=[],old=new Map();
  for(const k of keys){const w=D.words[k];if(!ready(k,w))continue;const r=await lookup(w.l||k.split(':')[0],w.w||k.slice(k.indexOf(':')+1));if(!r||!ready(k,D.words[k]))continue;
   // dokununca yazılan anlık çeviri geçicidir: hazır kart onun yerini alır (uygulanamazsa aşağıda geri konur)

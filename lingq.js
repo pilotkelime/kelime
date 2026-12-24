@@ -200,7 +200,7 @@ function dictSenseMedia(w){
  return {...w,img:img||'',imgs:img?[img]:[]}
 }
 const lxOwnDiff=(a,b)=>{const n=x=>String(x||'').replace(/<[^>]*>/g,'').toLocaleLowerCase('tr').replace(/[^\p{L}\p{N}]+/gu,' ').trim();return n(a)!==n(b)};
-function card(word,src,lang,ext){/* v838: kelime yalnız ders içinde dokununca kopyalanır (dış sözlüğe yapıştırmak için); sözlükte, tekrarda, kart içinde kopyalanmaz */if(['lesson','vlesson','vid'].includes(tab))lxCopy(word,1);const x=src?{l:lang,t:src}:D.texts[cur],l=x.l;
+function card(word,src,lang,ext){window._lqFill=null;/* v838: kelime yalnız ders içinde dokununca kopyalanır (dış sözlüğe yapıştırmak için); sözlükte, tekrarda, kart içinde kopyalanmaz */if(['lesson','vlesson','vid'].includes(tab))lxCopy(word,1);const x=src?{l:lang,t:src}:D.texts[cur],l=x.l;
  const sk=ext&&ext.dictSenseKey,child=sk&&D.words[sk];
  if(sk&&(!child||!child.sn||!child.of||child.w!==word||!sk.startsWith(l+':')))return;
  const k=sk||wkey(l,word),sent=sk?'':sentenceOf(x.t,word),ctx=sk?null:encCtx(sent||src,src,word);
@@ -232,7 +232,7 @@ function card(word,src,lang,ext){/* v838: kelime yalnız ders içinde dokununca 
    // v633: anlam alt kartları (#n) aynı seviyeye çekilir; böylece Anki tarafı eski seviyeyi geri yazamaz
    try{Object.entries(own.sl).forEach(([i,v])=>{if(chI!=null&&+i!==+chI)return;const c=D.words[ok+'#'+(+i+1)];if(c&&c.of===ok){const cv=c.s==2?5:(+c.lv||1);if(cv!==+v){const of=c.of;delete c.of;try{setLevel(c,+v)}finally{c.of=of}c.susp=+v>=5}}})}catch(_){}}
   save();close();try{lxDecorRefresh(word);if(w.w&&w.w!==word)lxDecorRefresh(w.w)}catch(_){}undoBar(lvl==0?`🚫 ${word} yok sayıldı`:lvl==5?`✓ ${word} biliniyor`:`${word} → seviye ${lvl}`,snap)};
- $('#sh').querySelectorAll('.lvl button').forEach(b=>b.onclick=()=>put(+b.dataset.l));{const ab=$('#sh #lqadd');if(ab)ab.onclick=()=>{try{ab.remove()}catch(_){}put(1)}}
+ $('#sh').querySelectorAll('.lvl button').forEach(b=>b.onclick=()=>put(+b.dataset.l));{const ab=$('#sh #lqadd');if(ab)ab.onclick=()=>{try{ab.remove()}catch(_){}put(1);window._lqFill=k;/* öbek ve Ekle ile alınan kelime: depoda hazır kartı varsa hemen gelir */if(!base&&window.lxSozluk)lxSozluk.fill(k).then(ok=>{if(!ok)return;try{toast('📚 '+word+': hazır kart sözlük deposundan geldi')}catch(_){}try{const h=$('#sh');if(h&&h.innerHTML&&window._lqFill===k)card(word,src,lang,ext)}catch(_){}}).catch(()=>{})}}
  window._snPut=put;bindSl();
  typoBind(word,l);
  $('#z').onclick=()=>{if(D.words[k]){['tr','en','w','ar'].forEach(i=>{if($('#'+i))D.words[k][i]=$('#'+i).value.trim()});save()}close()};
