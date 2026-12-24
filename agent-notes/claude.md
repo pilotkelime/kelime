@@ -1387,3 +1387,9 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 
 
 - v910: kart metni kuralına YAKIN KELİME AYRIMI eklendi (lxFixGuide + tools/sozluk-depo/KURALLAR.md): anlam kendi cümlesine ve resmine tam uyar, komşu kelimeyle (Tuch/Schal) karışmaz. Eski denetlenmiş kartlar (w.mau) yeniden sıraya alınmadı.
+
+## 24.12.2026 — v911 (kodda v911): sesli okuma temizliği + anlam denetimi 2. sürüm
+- lxSpeakClean (anki.js): "(Pl.)", "мн." gibi notlar ve → · ≈ işaretleri okunmaz (ok yerine kısa duraklama). speak(), lxSpeakable ve kart çerçevesindeki play() aynı işlevi kullanır.
+- Anlam denetimi sürümlü: LX_AUD_V=2 (YAKIN KELİME AYRIMI). w.mau=1 kartlar bir kez daha geçer (depo kartları hariç); aynı anda 14 paket (AUDP), TMAX 28; zamanlı görev "Lexora metin tamamlama" çalışma başına 16 paket. Pilot 24.12 13:56: "kotamız var, denetleyebilirsin".
+- Test: speak-clean-v911.
+
