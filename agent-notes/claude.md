@@ -1430,3 +1430,7 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 ## 24.12.2026 — v918: Test'te işaret kalıcı ve mavi, sonuçta önce yanlışlar
 - Pilot 15:19: "ikinciyi işaretleyince birincinin rengi kayboluyor; yeşil olmasın; en son hataları listelesin". Seçim kaydediliyordu; '#v .row button:not(...)' kuralı .tb.on rengini eziyor, dokunma (hover) rengi seçim sanılıyordu. Şimdi #v .tq button.tb.on (--sel mavi, sağda dolu daire). Yeşil/kırmızı yalnız sonuçta.
 - Sonuç: "Yanlışların" üstte, "Doğruların" kapalı bölüm; Doğru/Yanlış sorusunda gösterilen anlam da yazılır. Test: test-mode-select-v918.
+
+## 24.12.2026 15:35 — toplu denetim, ilk kontrol
+- Liste geldi (parti my1hoxhs, 31 parça, ~31 bin kart). İlk çalışma 2000 kartı 3,5 dakikada bitirdi: yazdığı düzeltmeler doğru ama çok şey kaçırmış. Görev talimatı sıkılaştırıldı (50'şer satır, bulgu yoksa bile satır satır bakış); parça 01–02 için İKİNCİ BAKIŞ dosyaları `…-<ilk>-b.json` (kur.py sondaki "b", seen boş: sayaç şişmez).
+- goster.py şüpheli İngilizce alanlarını ⚑ ile gösterir (tanım gibi, kelimenin kendisi, sayı tutmuyor).

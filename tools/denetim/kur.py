@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Toplu anlam denetimi: bulguları cevap dosyasına çevirir ve denetler.
-Kullanım: kur.py <parça.json.gz> <ilk> <son> <bulgular.txt> <çıktı klasörü>
+Kullanım: kur.py <parça.json.gz> <ilk> <son> <bulgular.txt> <çıktı klasörü> [b]
+Sondaki b: İKİNCİ BAKIŞ; yalnız bulgular yazılır (seen boş), dosya adı -b ile biter.
 Bulgular (satır başına bir bulgu; sorunsuz satır YAZILMAZ):
   12 tr: şal, boyun atkısı / bez      → bütün anlamlar, eski sırayla, ' / ' ile (sayı aynı kalmalı)
   12 en: shawl, scarf / cloth         → aynı kural
   15 + çalıştırmak, işletmek          → eksik yaygın anlam (en çok 3 satır)
   20 ? 2. anlam cümlesine uymuyor: …  → tek satırda düzelmeyen sorun, sıra yanlışlığı (en çok 220 harf)"""
 import sys,json,gzip,re,os
-p,a,z,bf,out=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4],sys.argv[5]
+p,a,z,bf,out=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4],sys.argv[5];B=sys.argv[6:7]==['b']
 b=open(p,'rb').read();j=json.loads(gzip.decompress(b) if b[:2]==b'\x1f\x8b' else b);R=j['rows'];z=min(z,len(R));err=[]
 split=lambda s:[x.strip() for x in re.split(r'\s+/\s+|\n',s) if x.strip()]
 fix,add,note={},{},{}
@@ -35,6 +36,6 @@ for i in list(note):
     if i in add:add.pop(i)
     if i in fix:fix.pop(i)
 if err:print('\n'.join(err));print(f'{len(err)} hata');sys.exit(1)
-o={'format':'lexora-audit-v1','batch':j['batch'],'part':j['part'],'from':a,'to':z,'seen':[[r[0],r[1]] for r in R[a-1:z]],'fix':list(fix.values()),'add':list(add.values()),'note':list(note.values())}
-f=os.path.join(out,f"denetim-{j['batch']}-{j['part']}-{a:04d}.json");open(f,'w',encoding='utf8').write(json.dumps(o,ensure_ascii=False,separators=(',',':')))
-print(f"0 hata | {f} | satır {len(o['seen'])} | düzeltme {len(fix)} | eksik anlam {len(add)} | not {len(note)}")
+o={'format':'lexora-audit-v1','batch':j['batch'],'part':j['part'],'from':a,'to':z,'seen':[] if B else [[r[0],r[1]] for r in R[a-1:z]],'fix':list(fix.values()),'add':list(add.values()),'note':list(note.values())}
+f=os.path.join(out,f"denetim-{j['batch']}-{j['part']}-{a:04d}{'-b' if B else ''}.json");open(f,'w',encoding='utf8').write(json.dumps(o,ensure_ascii=False,separators=(',',':')))
+print(f"0 hata | {f} | satır {z-a+1} | düzeltme {len(fix)} | eksik anlam {len(add)} | not {len(note)}")
