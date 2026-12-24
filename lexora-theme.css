@@ -5476,3 +5476,11 @@ body.study-focus #p:has(>.qbox>.sstrip){padding-bottom:calc(8px + env(safe-area-
 /* v921: 10 çalışma modu 3 sütunda tek kutucuk artırıyordu (simetri bozuk); 10 kutucukta 5×2 */
 #sh2 .rp-study-modes:has(>button:nth-child(10)):not(:has(>button:nth-child(11))),.lesson-study-actions.rp-study-modes:has(>button:nth-child(10)):not(:has(>button:nth-child(11))){grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#sh2 .rp-study-modes:has(>button:nth-child(10)):not(:has(>button:nth-child(11))) button,.lesson-study-actions.rp-study-modes:has(>button:nth-child(10)):not(:has(>button:nth-child(11))) button{font-size:11.5px;padding:8px 1px;white-space:normal;min-height:66px}
 #sh2 .rp-study-modes:has(>button:nth-child(10)):not(:has(>button:nth-child(11))) button span,.lesson-study-actions.rp-study-modes:has(>button:nth-child(10)):not(:has(>button:nth-child(11))) button span{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.08;text-align:center}
+/* v924: seçili bayrak dolgun renkli (seviye düğmeleri gibi): kırmızı zemin + beyaz bayrak, sarı zemin + koyu bayrak. Anlam satırı ve kartın altındaki iki düğme aynı */
+.slv button.sfb.f1.on,#sh #lxflags button.on.r{background:#d92d32!important;border:2px solid #a81e22!important;color:#fff!important;opacity:1}
+.slv button.sfb.f2.on,#sh #lxflags button.on.y{background:#ffc400!important;border:2px solid #a87f00!important;color:#2b2100!important;opacity:1}
+.slv button.sfb.on{box-shadow:0 1px 4px rgba(0,0,0,.25)}
+:is(.slv button.sfb.f1.on,#sh #lxflags button.on.r) .lx-fl path{stroke:#fff!important}
+:is(.slv button.sfb.f1.on,#sh #lxflags button.on.r) .lx-fl path:last-child{fill:#fff!important}
+:is(.slv button.sfb.f2.on,#sh #lxflags button.on.y) .lx-fl path{stroke:#2b2100!important}
+:is(.slv button.sfb.f2.on,#sh #lxflags button.on.y) .lx-fl path:last-child{fill:#2b2100!important}
