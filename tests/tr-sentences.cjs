@@ -4,7 +4,7 @@ const ctx=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'bl
 await p.addInitScript(()=>{window.__bad=1});
 await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(800);
 const r=await p.evaluate(async()=>{
- const sent=[];window.fetch=async u=>{u=String(u);const q=decodeURIComponent((u.match(/[?&]q=([^&]*)/)||[])[1]||'');sent.push(q);if(u.includes('mymemory'))return new Response(JSON.stringify({responseData:{translatedText:q.startsWith('Wilbur and')?'.104':'TR:'+q}}),{status:200});return new Response(JSON.stringify([[['TR:'+q,q]]]),{status:200})};window.getJ=async u=>(await fetch(u)).json();
+ const sent=[];window.fetch=async u=>{u=String(u);const q=decodeURIComponent((u.match(/[?&]q=([^&]*)/)||[])[1]||'');sent.push(q);if(u.includes('mymemory'))return new Response(JSON.stringify({responseData:{translatedText:q.startsWith('Wilbur and')?'.104':'TR:'+q}}),{status:200});return new Response(JSON.stringify([q.split('\n').map((s,i,a)=>['TR:'+s+(i<a.length-1?'\n':''),s])]),{status:200})};window.getJ=async u=>(await fetch(u)).json();
  D.lang='en';const x={id:'tt1',l:'en',c:'c1',n:'T',t:'Wilbur and Orville Wright are inventors. They proved flight was possible. Wilbur was born in 1867.',trs:{}};
  const y={id:'tt2',l:'en',c:'c1',n:'Bad',t:'One sentence is right here. Another sentence is right here. A third sentence is right here.',trs:{0:'.104',1:'MYMEMORY WARNING: YOU USED ALL AVAILABLE FREE TRANSLATIONS FOR TODAY',2:'Gerçek çeviri burada.'}};
  D.texts=[x,y];delete D.trFixV;save();

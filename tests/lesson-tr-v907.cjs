@@ -1,0 +1,30 @@
+// v907: (1) My Mistakes cümlelerinin Türkçesi her görünümde gece dosyasındaki çeviridir; liste sırası değişince kaymaz; eski bozuk kayıt açılışta düzelir.
+// (2) çeviri önce Google (tek istekte satır satır), MyMemory yalnız yedek; dersin kendi dili gönderilir (Yunanca = el).
+// (3) ders açılınca başka cümlenin çevirisi olan satır düzelir, LingQ'nun düzgün çevirisi kalır. HATALAR=<dosya> ile gerçek gece dosyası denenir.
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'/opt/npm-tools/node_modules/playwright'),assert=require('assert'),fs=require('fs');
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox']}),ctx=await b.newContext({viewport:{width:412,height:915},isMobile:true,hasTouch:true,serviceWorkers:'block'}),p=await ctx.newPage(),er=[],calls=[];p.on('pageerror',e=>er.push(e.message));let gOff=false;
+const G={'Robert Mayer machte ein Jahr später ein genaues Experiment.':'Robert Mayer bir yıl sonra kesin bir deney yaptı.','Heute gehen wir alle zusammen in die Schule.':'Bugün hepimiz birlikte okula gidiyoruz.'};
+await p.route(/^https?:\/\/(?!localhost)/,r=>{const u=new URL(r.request().url()),H={'access-control-allow-origin':'*'};
+ if(u.host==='translate.googleapis.com'){const q=u.searchParams.get('q');calls.push(['g',u.searchParams.get('sl'),q]);if(gOff)return r.abort();return r.fulfill({status:200,headers:H,contentType:'application/json',body:JSON.stringify([q.split('\n').map((s,i,a)=>[(G[s]||'Çeviri '+s)+(i<a.length-1?'\n':''),s])])})}
+ if(u.host==='api.mymemory.translated.net'){calls.push(['m',u.searchParams.get('langpair'),u.searchParams.get('q')]);return r.fulfill({status:200,headers:H,contentType:'application/json',body:JSON.stringify({responseData:{translatedText:'Bellekten gelen yedek çeviri'}})})}return r.abort()});
+await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&window.lxHata&&window.lxTrCheck);
+const real=process.env.HATALAR?JSON.parse(fs.readFileSync(process.env.HATALAR)):null;
+const mk=(l,a)=>({format:'lexora-hatalar-v1',l,items:a.map(([right,tr],i)=>({id:i+1,wrong:'x',right,tr}))});
+const J=[real||mk('en',[['You got cut off.','Sesin kesildi.'],["Sorry. I didn't catch that.",'Pardon, anlayamadım.'],['You nailed it.','Tam üstüne bastın.']]),mk('de',[['Ich habe es geschafft.','Başardım.'],['Es geht um das Auto.','Konu araba.']]),mk('ru',[['Я дома.','Evdeyim.'],['Всё хорошо.','Her şey yolunda.']]),mk('el',[['Είμαι σπίτι.','Evdeyim.'],['Όλα καλά.','Her şey yolunda.']])];
+const view=()=>p.evaluate(()=>D.texts.filter(t=>t.src==='hatalar').map(t=>{const m=new Map(t.hxIds.map(id=>[D.hatalar.items[id].r,D.hatalar.items[id].tr]));const S=sentsOf(t).map(([a,b],i)=>{const line=t.t.slice(0,a).split('\n').length-1,r=t.t.split('\n')[line];return[t.t.slice(a,b).trim(),lessonTranslation(t,i,'sentences','tr'),m.get(r)]});return{l:t.l,S,C:t.cues.map(q=>[q.t,q.tr,m.get(q.t)]),miss:lessonTranslationMissing(t,'tr')}}));
+const ok=(V,w)=>{for(const v of V){for(const[s,tr,want]of[...v.S,...v.C])assert.equal(tr,want,w+' '+v.l+': '+s);assert(!v.miss,w+' '+v.l+' eksik yok')}};
+await p.evaluate(J=>{J.forEach((j,i)=>{lxHata.ingest(j,'n'+i,j.l);lxHata.rebuild(j.l)})},J);let V=await view();assert.equal(V.length,4);ok(V,'ilk');
+// eski sürümün bozuk kaydı (servisten gelmiş, sırası kaymış) açılışta düzelir
+await p.evaluate(()=>{for(const t of D.texts.filter(t=>t.src==='hatalar'))t.trs={0:'Yanlış çeviri',1:'Bozuk'};lxHata.migrate()});ok(await view(),'onarım');
+// tekrar eden hata öne geçince (uzunluk aynı, sıra farklı) kaymaz
+await p.evaluate(J=>{const j=JSON.parse(JSON.stringify(J));j.forEach((x,i)=>{sentsOf(D.texts.find(t=>t.src==='hatalar'&&t.l===x.l));x.items=x.items.slice(-1);lxHata.ingest(x,'m'+i,x.l);lxHata.rebuild(x.l)})},J);ok(await view(),'sıra değişti');
+// ekranda: cümle modu
+const scr=await p.evaluate(async()=>{D.lang='en';const i=D.texts.findIndex(t=>t.src==='hatalar'&&t.l==='en'),x=D.texts[i],o=[];cur=i;tab='lesson';mode='sent';x.showTr=true;for(let k=0;k<Math.min(3,sentsOf(x).length);k++){x.si=k;draw();await new Promise(r=>setTimeout(r,250));o.push([document.querySelector('#txt')?.innerText.replace(/\s+/g,' ').trim(),document.querySelector('#trb')?.textContent,x.trs[k]])}return o});scr.forEach(a=>{assert(a[1]);assert.equal(a[1],a[2])});if(process.env.SHOT)await p.screenshot({path:process.env.SHOT});
+await p.evaluate(()=>{tab='home';draw()});
+// çeviri sırası ve dil
+for(const l of['en','de','ru','el']){calls.length=0;const r=await p.evaluate(l=>translateBatchToTr(['one two three','','four five six'],l),l);assert.deepEqual(r,['Çeviri one two three','','Çeviri four five six']);assert.deepEqual(calls.map(c=>c.slice(0,2)),[['g',l]],l+' '+JSON.stringify(calls))}
+gOff=true;calls.length=0;const fb=await p.evaluate(()=>translateBatchToTr(['Everything is fine today'],'el'));assert.equal(fb[0],'Bellekten gelen yedek çeviri');assert.equal(calls.at(-1)[1],'el|tr');
+// ağ yokken denetim işaret koymaz; ağ gelince yanlış satır düzelir, doğru satır kalır
+const L=await p.evaluate(async()=>{const S=['Robert Mayer machte ein Jahr später ein genaues Experiment.','Heute gehen wir alle zusammen in die Schule.','Na klar.'],T=['Ağırlıkları vidaya asarak suyu döndürmek için kullanmış.','Bugün hep beraber okula gideriz.','Elbette.'];const x=window.__x={id:'chk',l:'de',n:'d',t:S.join('\n'),cues:S.map((t,i)=>({a:i,b:i+1,t,tr:T[i]})),trs:{...T}};D.texts.push(x);await lxTrCheck(x);return x.trV||0});assert.equal(L,0);gOff=false;
+const R=await p.evaluate(async()=>{const x={...__x,id:'chk2',trs:{...__x.trs},cues:__x.cues.map(q=>({...q}))};D.texts.push(x);const n=await lxTrCheck(x),n2=await lxTrCheck(x);return{n,n2,v:x.trV,c:x.cues.map(q=>q.tr),s:Object.values(x.trs)}});
+const W=['Robert Mayer bir yıl sonra kesin bir deney yaptı.','Bugün hep beraber okula gideriz.','Elbette.'];assert.deepEqual(R,{n:2,n2:0,v:1,c:W,s:W});assert.deepEqual(er,[]);await b.close();console.log('PASS lesson-tr-v907'+(real?' (gerçek dosya, '+real.items.length+' cümle)':''))})().catch(e=>{console.error('FAIL',e);process.exit(1)});

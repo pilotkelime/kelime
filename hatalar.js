@@ -122,13 +122,19 @@ function drop(ts){if(!ts.length)return;let cid=null;try{cid=D.texts[cur]&&D.text
  if(Array.isArray(D.recent))D.recent=D.recent.filter(id=>!ids.has(id));if(ids.has(D.last))delete D.last;
  for(const p of Object.values(D.playlists||{})){if(!p||typeof p!=='object')continue;if(Array.isArray(p.ids)){const k=p.ids.filter(id=>!ids.has(id));p.ids.length=0;p.ids.push(...k)}for(const z of p.lists||[])if(Array.isArray(z.ids)&&z.ids!==p.ids){const k=z.ids.filter(id=>!ids.has(id));z.ids.length=0;z.ids.push(...k)}}}
 let rbLater=0;
+// v907 (Pilot 24.12: "My Mistakes'in çevirileri hatalı"): ders cümlelerinin Türkçesi HER ZAMAN gece dosyasındaki elle yazılmış çeviridir (cues[].tr VE trs).
+// Eskiden metin/cümle modunun trs'i boş kalıp çeviri servisinden doluyordu; liste sırası değişince de trs ve cümle sınırları eski sıraya göre kalıyordu (her cümlede başka cümlenin çevirisi).
+function setTr(t,its){try{if(typeof lxClearTextCaches==='function')lxClearTextCaches(t)}catch(e){}let ch=false;(t.cues||[]).forEach((q,i)=>{if(q&&its[i]&&q.t===its[i].r&&q.tr!==its[i].tr){q.tr=its[i].tr;ch=true}});
+ if(typeof sentsOf!=='function')return ch;const trs={};let e=0,k=0;const ends=its.map(it=>(e+=it.r.length+1));sentsOf(t).forEach(([a],i)=>{while(k<ends.length-1&&a>=ends[k])k++;if(its[k])trs[i]=its[k].tr});
+ if(JSON.stringify(t.trs||null)!==JSON.stringify(trs)){t.trs=trs;ch=true}return ch}
 function rebuild(l){if(typeof D==='undefined'||!Array.isArray(D.texts))return null;const all=D.texts.filter(x=>x&&x.src==='hatalar'&&x.l===l);if(reading()&&all.length){if(!rbLater)rbLater=setTimeout(()=>{rbLater=0;try{migrate()}catch(e){}},60000);return null}
  const h=H(),ids=openIds(l).slice(0,MAXL);let t=all.find(x=>x.hxAll)||all[0]||null;drop(all.filter(x=>x!==t));
  if(!ids.length){if(t)drop([t]);return null}
  let made=false;if(!t){t={id:uid('t'),l,c:course(l),n:NAME(l),t:'',src:'hatalar',hxAll:1,at:Date.now()};D.texts.push(t);made=true}
  const sig=ids.join('\n');let ch=made;if(!t.hxAll){t.hxAll=1;ch=true}if(t.hxf){delete t.hxf;ch=true}if(t.n!==NAME(l)){t.n=NAME(l);ch=true}const cid=course(l);if(t.c!==cid){t.c=cid;ch=true}
  if(t.hxSig!==sig){const its=ids.map(id=>h.items[id]);t.t=its.map(it=>it.r).join('\n');t.hxIds=ids;t.hxSig=sig;t.cues=its.map(it=>({a:0,b:0,t:it.r,tr:it.tr}));t.cueEst=1;
-  delete t.au;delete t.auLocal;delete t.hxNoAu;delete t.hxErr;delete t.dur;delete t.done;delete t.si;delete t.vt;t.pg=0;t.hxTry=0;t.hxLast=0;t.mt=Date.now();ch=true}
+  delete t.au;delete t.auLocal;delete t.hxNoAu;delete t.hxErr;delete t.dur;delete t.done;delete t.si;delete t.vt;delete t.trs;delete t.translations;t.pg=0;t.hxTry=0;t.hxLast=0;t.mt=Date.now();ch=true}
+ if(setTr(t,ids.map(id=>h.items[id]))){t.mt=Date.now();ch=true}
  plAdd(t);return ch?t:null}
 // açılışta: eski adlar (Hatalarım – İngilizce) ve gecelik dersler yeni düzene çevrilir
 function migrate(){try{if(typeof D==='undefined'||!Array.isArray(D.texts)||!window.booted)return;let ch=0;const LL=new Set(langs());for(const t of D.texts)if(t&&t.src==='hatalar'&&t.l)LL.add(t.l);

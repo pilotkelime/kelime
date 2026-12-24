@@ -272,24 +272,29 @@ window.trOk=function(src,tr){src=String(src||'').trim();tr=String(tr||'').trim()
  const sl=(src.match(/\p{L}/gu)||[]).length,tl=(tr.match(/\p{L}/gu)||[]).length;if(sl>=3&&tl<2)return false;if(sl>=12&&(tr.length<src.length*.25||tr.length>src.length*4))return false;if(sl>=25&&tr.toLowerCase()===src.toLowerCase())return false;return true};
 async function sentGtx(line,sl,target){if(sl==='en'&&target==='tr'&&typeof lxContr==='function'){const c=lxContr(line);if(c)return c.gl}const ac=new AbortController(),t=setTimeout(()=>ac.abort(),9000);try{const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl='+sl+'&tl='+target+'&q='+encodeURIComponent(line),{signal:ac.signal});if(!r.ok)return'';const j=await r.json();return((j&&j[0])||[]).map(p=>p&&p[0]||'').join('').trim()}catch(e){return''}finally{clearTimeout(t)}}
 async function sentMyMemory(line,sl,target){try{const r=await getJ('https://api.mymemory.translated.net/get?q='+encodeURIComponent(line)+'&langpair='+sl+'|'+target);return String(r&&r.responseData&&r.responseData.translatedText||'').trim()}catch(e){return''}}
+// v907: Google satırları tek istekte (satır sonuyla ayrılmış, bağlam korunur); satır sayısı tutmazsa tek tek.
+async function gtxLines(lines,sl,target){const out=lines.map(()=>''),run=async ix=>{if(!ix.length)return;if(ix.length>1){const r=(await sentGtx(ix.map(i=>lines[i]).join('\n'),sl,target)).split('\n');if(r.length===ix.length){ix.forEach((i,j)=>{out[i]=r[j].trim()});return}}for(const i of ix)out[i]=await sentGtx(lines[i],sl,target)};
+ let b=[],n=0;for(let i=0;i<lines.length;i++){const s=lines[i];if(!s)continue;if(sl==='en'&&target==='tr'&&typeof lxContr==='function'&&lxContr(s)){out[i]=await sentGtx(s,sl,target);continue}if(b.length&&n+s.length>1400){await run(b);b=[];n=0}b.push(i);n+=s.length+1}await run(b);return out}
+window.gtxLines=gtxLines;
 async function translateBatchToTr(lines,lang,target='tr'){
-  const sl=lang==='ru'?'ru':lang==='de'?'de':'en';
+  const sl=/^[a-z]{2}$/.test(String(lang||''))?lang:'en';/* v907: Yunanca vb. İngilizce sanılıyordu */
   const clean=lines.map(s=>String(s||'').replace(/\s+/g,' ').trim());
   // 1. Try configured AI (Claude/Gemini) if key exists
   if(typeof aiJson==='function'&&typeof aiCfg==='function'&&(aiCfg().key||cOn())){
     try{
-      const languages={tr:'Turkish',en:'English',de:'German',ru:'Russian'};
-      const prompt='Translate each '+(languages[sl]||'English')+' sentence/subtitle into natural '+languages[target]+'. Keep the exact same array length and order. Return JSON array of strings only.\n'+JSON.stringify(clean);
+      const languages={tr:'Turkish',en:'English',de:'German',ru:'Russian',el:'Greek',fr:'French',es:'Spanish',it:'Italian'};
+      const prompt='Translate each '+(languages[sl]||('"'+sl+'"'))+' sentence/subtitle into natural '+languages[target]+'. Keep the exact same array length and order. Return JSON array of strings only.\n'+JSON.stringify(clean);
       const res=await aiJson(prompt);
       const arr=Array.isArray(res)?res:(res&&Array.isArray(res.translations)?res.translations:null);
       if(arr&&arr.length===clean.length)return arr.map((x,i)=>{x=String(x||'').trim();return window.trOk(clean[i],x)?x:''});
     }catch(e){}
   }
   // 2. Fallback to the existing translator or a direct language pair.
-  const out=[];
-  for(const line of clean){
-    let tr='';
-    if(line){tr=await sentMyMemory(line,sl,target);if(!window.trOk(line,tr))tr=await sentGtx(line,sl,target);if(!window.trOk(line,tr))tr=''}
+  // v907: ÖNCE Google. MyMemory (gönüllü çeviri belleği) başka bağlamın cümlesini getirebiliyor; yalnız Google yanıt vermezse yedek.
+  const out=[],G=await gtxLines(clean,sl,target);
+  for(let i=0;i<clean.length;i++){
+    const line=clean[i];let tr=line?G[i]:'';
+    if(line&&!window.trOk(line,tr)){tr=await sentMyMemory(line,sl,target);if(!window.trOk(line,tr))tr=''}
     out.push(String(tr||'').trim());
   }
   return out;
@@ -350,6 +355,19 @@ function queueLessonTranslations(list){
   (async()=>{for(const x of arr)await translateLesson(x)})();
 }
 window.translateLesson=translateLesson;
+// v907 (Pilot: "buna benzer çevirisi hatalı başka ders var mı?"): ders açılınca bir kez, kayıtlı Türkçe Google'ınkiyle karşılaştırılır. Yalnız 6+ kelimelik ve
+// TEK ORTAK KÖK bile taşımayan (başka cümlenin çevirisi olan) satır değişir; LingQ'nun düzgün çevirileri aynen kalır. Ağ yoksa işaretlenmez, sonra yeniden denenir.
+const trStems=s=>new Set((String(s||'').toLocaleLowerCase('tr').match(/\p{L}{4,}|\d+/gu)||[]).map(w=>w.slice(0,4)));
+window.lxTrAlien=function(src,old,g){if((String(src||'').match(/[\p{L}\p{N}'’-]+/gu)||[]).length<6||!window.trOk(src,g))return false;const A=trStems(old),B=trStems(g);if(A.size<2||B.size<2)return false;for(const w of A)if(B.has(w))return false;return true};
+const _trChk=new WeakMap();
+window.lxTrCheck=async function(x){if(!x||x.trV===1||x.src==='hatalar'||x.l==='tr'||(_trChk.get(x)||0)>Date.now()||navigator.onLine===false)return 0;_trChk.set(x,1/0);let n=0;try{
+  const rows=[];(x.cues||[]).forEach(q=>{if(q&&q.t&&q.tr)rows.push([q.t,q.tr,(v,o)=>{if(q.tr===o)q.tr=v}])});
+  const t0=x.t;if(x.t&&x.trs&&typeof x.trs==='object')sentsOf(x).forEach(([a,b],i)=>{if(x.trs[i])rows.push([x.t.slice(a,b).trim(),x.trs[i],(v,o)=>{if(x.t===t0&&x.trs&&x.trs[i]===o)x.trs[i]=v}])});
+  const src=[...new Set(rows.map(r=>r[0].replace(/\s+/g,' ').trim()).filter(s=>s.split(' ').length>=6))].slice(0,600),M=new Map();
+  for(let p=0;p<src.length;p+=20){const c=src.slice(p,p+20),g=await gtxLines(c,x.l,'tr');if(!g.some(Boolean)){_trChk.set(x,Date.now()+3e5);return n}c.forEach((s,i)=>M.set(s,g[i]));await new Promise(r=>setTimeout(r,250))}
+  for(const[s,o,set]of rows){const g=M.get(s.replace(/\s+/g,' ').trim());if(g&&window.lxTrAlien(s,o,g)){set(g,o);n++}}
+  x.trV=1;if(n)x.mt=Date.now();save();if(n&&D.texts[cur]===x&&typeof syncLessonTrDom==='function')syncLessonTrDom(x)}catch(e){_trChk.set(x,Date.now()+3e5)}return n};
+setInterval(()=>{try{if(window.booted&&document.visibilityState==='visible'&&(tab==='lesson'||tab==='vlesson'))window.lxTrCheck(D.texts[cur])}catch(e){}},6000);
 window.queueLessonTranslations=queueLessonTranslations;
 
 // v262: bozuk kayıtlı çevirileri (rakam/hata mesajı) bir kez temizle; temizlik sürümü D.trFixV.
