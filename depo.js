@@ -123,7 +123,7 @@ async function lessonSheet(k,id){const c=(IDX.courses||[]).find(x=>x.k===k),x=c&
  const box=()=>my===seq&&m.isConnected?m.querySelector('#dpBody'):null;
  try{const P=await courseFile(c,true),L=P.courses[0].lessons.find(z=>z.lqid==id),b=box();if(!b)return;if(!L)throw new Error('Ders depoda bulunamadı.');
   const S=(Array.isArray(L.sents)&&L.sents.length?L.sents:String(L.t||'').split(/\n+/).map(t=>[t,''])).filter(z=>String(z[0]||'').trim()),t=S.map(z=>z[0]).join('\n');let st=null;try{st=lessonStats({id:'dp',l:c.l,n:'',t})}catch(e){}
-  const au=/^https:/.test(L.au||'')?L.au:'',yt=[L.yt,L.videoUrl].find(v=>typeof ytId==='function'&&v&&ytId({yt:v})),n=12;
+  const au=/^https:/.test(L.au||'')?L.au:'',yt=[L.yt,L.videoUrl,(v=>v?'https://www.youtube.com/watch?v='+v:'')(lxVidCand({l:c.l,lqid:id}))].find(v=>typeof ytId==='function'&&v&&ytId({yt:v})),n=12;
   b.innerHTML=`${st&&t?`<div class="dp-st"><span><b>${st.u}</b>farklı kelime</span><span><b class="lnb">${st.nwC}</b>yeni · %${st.neu}</span><span><b class="lny">${st.lq}</b>öğreniyorum</span><span><b class="lnw">${st.knC}</b>biliyorum</span></div>`:''}${au?`<audio class="dp-au" controls preload="none" src="${H(au)}"></audio>`:yt?`<div class="dp-yt"><img src="https://i.ytimg.com/vi/${H(ytId({yt}))}/hqdefault.jpg" alt="" onerror="this.parentNode.remove()"><span>▶ Video dersi</span></div>`:''}
   <div class="dp-tx">${S.slice(0,n).map(z=>`<p><span>${H(z[0])}</span>${z[1]?`<small>${H(z[1])}</small>`:''}</p>`).join('')||'<p>Bu dersin metni yok, yalnız ses.</p>'}${S.length>n?`<p class="dp-more">… toplam ${S.length} cümle</p>`:''}</div>`;
   const a=b.querySelector('audio');if(a){a.ontimeupdate=a.onplaying=()=>{if(!a.isConnected)a.pause()};a.onerror=()=>{if(a.networkState===3)a.remove()}}}
