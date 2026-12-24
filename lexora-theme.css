@@ -5192,10 +5192,12 @@ dialog.lx-ask button small{font-weight:500;font-size:.8rem;opacity:.85;color:inh
 
 /* v880: çok anlamlı kartta küçük resme basılı tutunca geçici büyütme */
 #sh .pgrid .pimg img.pic{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
-#lxPicZoom{position:fixed;inset:0;z-index:100001;display:grid;place-items:center;background:rgba(0,0,0,.72);touch-action:none;-webkit-user-select:none;user-select:none;animation:lxpz .14s ease-out}
-#lxPicZoom img{display:block;object-fit:contain;border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
-@keyframes lxpz{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){#lxPicZoom{animation:none}}
+#lxPicZoom{position:fixed;inset:0;z-index:100001;display:grid;place-items:center;touch-action:none;-webkit-user-select:none;user-select:none}
+.pz-bye{position:fixed;inset:0;z-index:100001;display:grid;place-items:center;pointer-events:none}
+.pzb{position:absolute;inset:0;background:rgba(0,0,0,.72);will-change:opacity}.pop>.pzb{background:rgba(0,0,0,.38)}
+.pz{position:relative;overflow:hidden;border-radius:18px;background:var(--card,#fff);will-change:transform;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.pop>.pz{border:4px solid var(--card,#fff);border-radius:20px}
+.pz>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.pz>.pzf{z-index:1;opacity:0}.pz>.pzf.on{opacity:1}
 
 /* v882: sözlük araması: solda büyüteç, sığmayan ipucu sola akar */
 #v .dsearch input#dq{padding-left:44px}
@@ -5307,11 +5309,7 @@ body.lx-swiping #dlist{overflow-x:clip}
 .lx-swreset{display:block;margin:16px auto 0;min-height:44px;padding:0 18px;border:0;background:none;color:var(--ac);font:inherit;font-size:.86rem;font-weight:700}
 
 /* v898: sözlük listesinde resme dokununca orta boy pencere */
-#lxPicZoom.pop{background:rgba(0,0,0,.38)}
-#lxPicZoom.pop img{border:4px solid var(--card,#fff);box-sizing:content-box;border-radius:20px;animation:lxpp .16s ease-out}
-@keyframes lxpp{from{transform:scale(.8)}}
 #dlist .drow img.th{cursor:zoom-in}
-@media (prefers-reduced-motion:reduce){#lxPicZoom.pop img{animation:none}}
 /* v904: Kart onarımı otomasyon düzeni */
 .lx-rep-file{margin:0}.lx-rep-file>summary{min-height:44px;color:var(--muted)}.lx-rep-file .lx-rep-more-b{padding:4px 0}
 #v .lx-gem .lx-gem-seg button{min-height:44px!important}
@@ -5458,3 +5456,13 @@ body.study-focus #p:has(>.qbox>.sstrip){padding-bottom:calc(8px + env(safe-area-
 
 #v .trow .star{display:inline-grid;place-items:center;width:40px;height:40px;min-height:40px;margin:-6px 2px -6px -9px;padding:0;vertical-align:middle}
 #v .trow .star svg{width:22px;height:22px}
+/* v919 (Pilot): sözlük satırı — seviye ve ses birebir aynı boy; ikisi birlikte resmin boyu kadar (üstü resmin üstüyle, altı altıyla hizalı). Harf şeridiyle arası 8 px. */
+#v #dlist{--act:clamp(36px,calc((var(--dim,52px) - 5px)/2),46px);margin-right:10px!important;padding-right:0!important}
+#v #dlist .drow{padding-right:1px!important}
+#v #dlist .drow .dact{flex:0 0 var(--act);width:var(--act);gap:5px;padding-block:5px!important}
+#v #dlist .drow .dact :is(.lvc,.dsay){flex:0 0 var(--act);width:var(--act);height:var(--act)}
+#v #dlist .drow .dact .lvc{font-size:calc(var(--act)*.45)}
+#v #dlist .drow .dact .dsay{position:relative;color:var(--ac)!important}
+#v #dlist .drow .dact .dsay::after{content:"";position:absolute;inset:-3px -6px -8px -10px}
+#v #dlist .drow .dact :is(.lvc,.dsay) svg{width:calc(var(--act)*.52);height:calc(var(--act)*.52)}
+.azbar{width:24px!important}.azbar span{padding:1px 5px}

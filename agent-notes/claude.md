@@ -1434,3 +1434,9 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 ## 24.12.2026 15:35 — toplu denetim, ilk kontrol
 - Liste geldi (parti my1hoxhs, 31 parça, ~31 bin kart). İlk çalışma 2000 kartı 3,5 dakikada bitirdi: yazdığı düzeltmeler doğru ama çok şey kaçırmış. Görev talimatı sıkılaştırıldı (50'şer satır, bulgu yoksa bile satır satır bakış); parça 01–02 için İKİNCİ BAKIŞ dosyaları `…-<ilk>-b.json` (kur.py sondaki "b", seen boş: sayaç şişmez).
 - goster.py şüpheli İngilizce alanlarını ⚑ ile gösterir (tanım gibi, kelimenin kendisi, sayı tutmuyor).
+
+## 24.12.2026 — v919: sözlük satırı oranı, harf şeridi arası, resim penceresi takılmasız
+- Pilot 15:39: "derecelendirme ile ses orantılı değil; harflerle arası fazla; resim açılıp eski haline dönerken takılıyor".
+- Seviye + ses aynı boy (--act), birlikte resmin boyu kadar (--dim = appearance.dict.image), en az 36 px; hoparlörün dokunma alanı ::after ile büyük. Harflerle arası 23 → 9 px.
+- Resim: lxPicFly (lemma.js) sözlükte de karttaki basılı tutmada da ortak. Eskiden asıl resim depodan okunup çözülene kadar hiçbir şey çıkmıyordu, kapanış da birden kayboluyordu. Şimdi küçük resim yerinden hemen büyür, aslı sonra oturur; remove() geri küçültür ve id'yi hemen kaldırır.
+- Test: dict-list-pic-v898, dict-row-buttons-v884 güncellendi. Pilot'un telefonunda görülmedi.

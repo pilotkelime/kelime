@@ -80,6 +80,7 @@ function css(p){
   rule(s+'.di>b','font-size:'+o.size+'px;');
   rule(s+'.di>span','font-size:'+o.tr+'px;');
   rule(s+'.di>span.lx-en','font-size:'+o.tr+'px;');rule(s+'.di>span.lx-def','font-size:'+o.tr+'px;');
+  rule('body #v #dlist',`--dim:${o.image}px;`);
   rule(s+':is(img.th,.dimg)',`width:${o.image}px;height:${o.image}px;flex-basis:${o.image}px;`);
  }
  const targets={
