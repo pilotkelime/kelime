@@ -10,10 +10,10 @@ const r=await p.evaluate(async()=>{D.lang='en';D.words={};D.vlMode='page';D.cour
  o.topMode=!!document.querySelector('.vsb .vl-mode-pill');o.left=[...document.querySelectorAll('.vctl.vlctl .vlctl-left > button')].length;o.right=[...document.querySelectorAll('.vctl.vlctl .vlctl-right > button')].length;o.rows=new Set([...document.querySelectorAll('.vctl.vlctl :is(.vlctl-left,.vlctl-right) > button')].filter(b=>b.offsetParent&&!b.classList.contains('vl-mini-btn')&&!b.classList.contains('vlctl-collapse')/* v696: küçült oku çubuğun üstünde ayrı cep */).map(b=>Math.round(b.getBoundingClientRect().top+b.getBoundingClientRect().height/2))).size;o.more=!!document.querySelector('.vctl .vl-more-btn');o.modeBottom=!!document.querySelector('.vctl .vl-mode-btn');
  vlSetMode('sent');await new Promise(r=>setTimeout(r,400));o.sentTop=!!document.querySelector('#vsent .vsb .vl-mode-pill');o.sentMode=(document.querySelector('.vl-mode-pill')||{}).dataset?.mode;
  vlSetMode('scroll');await new Promise(r=>setTimeout(r,400));o.scrollTop=!!document.querySelector('.vsb .vl-mode-pill');
- window.readerPrefTab='study';readerPrefsMenu();await new Promise(r=>setTimeout(r,200));const bs=[...document.querySelectorAll('#sh2 .rp-study-modes button')];const rs=bs.map(b=>b.getBoundingClientRect());o.tiles=bs.length;o.cols=new Set(rs.map(x=>Math.round(x.left))).size;o.tileH=Math.max(...rs.map(x=>x.height));o.tileW=Math.min(...rs.map(x=>x.width));o.label=bs[3].textContent;return o});
+ window.readerPrefTab='study';readerPrefsMenu();await new Promise(r=>setTimeout(r,200));const bs=[...document.querySelectorAll('#sh2 .rp-study-modes button')];const rs=bs.map(b=>b.getBoundingClientRect());o.tiles=bs.length;o.cols=new Set(rs.map(x=>Math.round(x.left))).size;o.tileH=Math.max(...rs.map(x=>x.height));o.tileW=Math.min(...rs.map(x=>x.width));o.label=bs[4].textContent;return o});
 console.log(JSON.stringify(r));
 chk('kaydırınca sonraki sayfa (dikey kayma yok, ses yerinde)',/Sayfa 1 /.test(r.pg0)&&/Sayfa 2 /.test(r.pg1)&&r.noV&&r.sl&&r.T===0);
 chk('mod düğmesi üstte (sayfa/cümle/kaydırma)',r.topMode&&r.sentTop&&r.scrollTop&&r.sentMode==='sent');
 chk('alt bar tek sıra, ⋯ ve mod düğmesi yok',r.rows===1&&!r.more&&!r.modeBottom);
-chk('Çalış: 9 kutucuk, 3 sütun, kısa',r.tiles===9&&r.cols===3&&r.tileH<=80&&r.tileW>=90&&/Eşleştir/.test(r.label));
+chk('Çalış: 10 kutucuk, 5 sütun (v921: simetrik 5×2), kısa',r.tiles===10&&r.cols===5&&r.tileH<=80&&r.tileW>=56&&/Eşleştir/.test(r.label));
 console.log(ok?'OK vl-page-layout':'FAIL');await b.close();process.exit(ok?0:1)})();

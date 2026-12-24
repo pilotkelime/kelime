@@ -8,6 +8,6 @@ await swipe(330,60,400,410);chk('sola kaydır → sayfa 2: '+await pg(),/^Sayfa 
 await swipe(60,330,400,405);chk('sağa kaydır → sayfa 1: '+await pg(),/^Sayfa 1 /.test(await pg()));
 await swipe(200,210,600,250);chk('dikey kaydırma sayfa çevirmez',/^Sayfa 1 /.test(await pg()));
 const card=await p.evaluate(()=>!!document.getElementById('sh')&&document.getElementById('sh').innerHTML.length>0);
-await p.evaluate(()=>rdMenu());await p.waitForTimeout(300);const tabOn=await p.evaluate(()=>document.querySelector('.reader-tabs button.on')?.textContent);chk('ayarlar Okuma sekmesiyle açılır: '+tabOn,tabOn==='Okuma');
+await p.evaluate(()=>rdMenu());await p.waitForTimeout(300);const tabOn=await p.evaluate(()=>document.querySelector('.reader-tabs button.on')?.textContent);chk('ayarlar Ders sekmesiyle açılır (v798): '+tabOn,tabOn==='Ders');
 const order=await p.evaluate(()=>[...document.querySelectorAll('.rdctl .vlctl-right > *')].map(b=>b.className.split(' ').find(c=>/vl-(words|more|ai|settings)|ai|collapse/.test(c))||b.className).join(','));console.log(order);
 chk('hata yok',!errs.filter(e=>!/serviceWorker/.test(e)).length);console.log(ok?'OK lesson-swipe':'FAIL');await b.close();process.exit(ok?0:1)})();

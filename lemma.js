@@ -82,10 +82,10 @@ function whenTxt(t){if(!t)return'';const d=new Date(t),n=new Date(),hm=d.toLocal
 // taramalar kullanıcı ekrana dokunmuyorken, birer birer yapılır ve satır yerinde yenilenir. İlk açılışta (gösterecek eski hâl yokken) eskisi gibi hemen hesaplanır.
 const _dxH={};function dxtraHtml(l){const nd=lxDups().filter(([g])=>g.startsWith(l+':')).length;const ne=memo('emptyn'+l,()=>lxEmptyWords(l).length);return(nd?`<div class="row"><button onclick="dedupUI()">🧹 ${nd} yinelenen kelimeyi birleştir</button></div>`:'')+(ne?`<div class="row"><button onclick="lxEmptyClean()">🗑 ${ne} boş kaydı sil (anlamı ve kartı olmayan)</button></div>`:'')+(typeof lxRepairHub==='function'?lxRepairHub(l):lxReplyPanel()+lxAuditPanel()+(bridgePanel()))}
 let _dxJob=0;function dxtraSoon(l){const my=++_dxJob,c=_dxH[l],put=()=>{const h=document.getElementById('dxtra');if(!h||tab!=='dict'||lang()!==l)return;const html=dxtraHtml(l);_dxH[l]={v:DV,h:html};if(h.innerHTML!==html)h.innerHTML=html};
- if(!c){setTimeout(()=>{if(my===_dxJob)put()},40);return}
- const h=document.getElementById('dxtra');if(h)h.innerHTML=c.h;if(c.v===DV)return;
+ if(c){const h=document.getElementById('dxtra');if(h)h.innerHTML=c.h;if(c.v===DV)return}
+ /* v923: ilk açılışta da (gösterecek eski hâl yokken) dört tarama tek blok değil, aralıklı; yalnız dokunuş beklemesi yok */
  const steps=[()=>lxDups(),()=>memo('emptyn'+l,()=>lxEmptyWords(l).length),()=>typeof lxFlagCount==='function'&&lxFlagCount(2,l),()=>typeof lxRedSet==='function'&&lxRedSet(l)];
- const run=()=>{if(my!==_dxJob||tab!=='dict'||lang()!==l)return;if(Date.now()-(window.__lt||0)<1200){setTimeout(run,400);return}const s=steps.shift();if(s){try{s()}catch(e){}setTimeout(run,60);return}put()};setTimeout(run,300)}
+ const run=()=>{if(my!==_dxJob||tab!=='dict'||lang()!==l)return;if(c&&Date.now()-(window.__lt||0)<1200){setTimeout(run,400);return}const s=steps.shift();if(s){try{s()}catch(e){}setTimeout(run,c?60:25);return}put()};setTimeout(run,c?300:40)}
 function dictScreen(v){const l=lang(),all=memo('dall'+l,()=>dictAll(l)),withImg=memo('dimg'+l,()=>all.filter(([k,w])=>picGood(w)).length),f=dfo(),ch=(key,val,lab)=>`<button class="dch ${f[key]==val?'on':''}" onclick="dfSet('${key}','${val}')">${lab}</button>`;
  v.innerHTML=`<div class="phead dhead"><div class="dsearch"><input id="dq" type="search" placeholder="${dqHintText(l)}" value="${esc(dq)}" autocapitalize="off" autocomplete="off" spellcheck="false"><span class="dqlens" aria-hidden="true">${lxIcon('search','solo')}</span><span class="dqhint" aria-hidden="true"><span class="dqrun"><i>${dqHintText(l)}</i></span></span>${lxVoiceOk()?`<button type="button" id="dmic" class="dmic" onclick="lxVoice()" title="Sesli ara" aria-label="Sesli ara">${lxIcon('mic','solo')}</button>`:''}<button type="button" id="dclr" class="dclr" onmousedown="event.preventDefault()" onclick="dqClear()" title="Temizle" aria-label="Aramayı temizle">✕</button></div><div class="dvoice" id="dvoice" hidden></div>
  ${dfBar(f,l)}
@@ -186,8 +186,10 @@ window.lxDictRowRefresh=function(keys){try{(keys||[]).forEach(k=>{const r=docume
 function dSelFlag(f){if(!dSel||!dSel.size)return;let n=0;const ks=[...dSel];dSel.forEach(k=>{const w=D.words[k];if(w){w.flag=f;w.amod=Date.now();n++}});save();setTimeout(()=>lxDictRowRefresh(ks),0);try{DV++}catch(_){}toast(f===1?n+' kelime resim hatası olarak işaretlendi':f===2?n+' kelime metin hatası olarak işaretlendi':f===3?n+' kelime kontrol edildi':n+' kelimenin bayrağı kaldırıldı');dSelEnd()}
 function dictBind(rows){if(window.dSel)requestAnimationFrame(()=>dSelMark(rows));rows.forEach(r=>{if(r.dataset.b)return;r.dataset.b=1;let lp=0,lpDone=false;r.addEventListener('pointerdown',()=>{lpDone=false;clearTimeout(lp);lp=setTimeout(()=>{lpDone=true;try{navigator.vibrate&&navigator.vibrate(20)}catch(_){}dSelStart(r.dataset.k)},550)});['pointerup','pointercancel','pointerleave'].forEach(ev=>r.addEventListener(ev,()=>clearTimeout(lp)));r.onclick=e=>{if(lpDone){lpDone=false;return}if(window.dSel){e.stopPropagation();const k=r.dataset.k;dSel.has(k)?dSel.delete(k):dSel.add(k);r.classList.toggle('dsel-on',dSel.has(k));dSelBar();return}const w=D.words[r.dataset.k];if(!w)return;if(e.target.closest('.dsay')){e.stopPropagation();speak(w.w,r.dataset.k.slice(0,2));const b=e.target.closest('.dsay');b.classList.add('on');setTimeout(()=>b.classList.remove('on'),600);return}if(e.target.closest('.lvc')){e.stopPropagation();lxLevelPick(r.dataset.k,r);return}const pic=e.target.closest('img.th');if(pic&&pic.naturalWidth){e.stopPropagation();lxListPic(pic);return}lxRowOpen(r.dataset.k)};thumbObs(r.querySelector('img.th'))})}
 function dictMore(first){const host=dhost();if(!host||!host._res)return;const res=host._res,a=host._n,b=Math.min(res.length,a+(first?60:DSTEP));if(b<=a){dictFoot();return}
- const list=$('#dlist');list.insertAdjacentHTML('beforeend',res.slice(a,b).map(([k,w])=>rowHtml(k,w)).join(''));host._n=b;dictBind([...list.children].slice(-(b-a)));
- if(host._n-host._a>DWIN){const cut=host._n-host._a-DWIN,kids=[...list.children].slice(0,cut);const h=kids.reduce((s,e)=>s+e.offsetHeight,0);kids.forEach(e=>e.remove());host._a+=cut;window.scrollBy(0,-h)}dictFoot()}
+ /* v923: ÖNCE ÖLÇ, SONRA YAZ. Eskiden yeni satırlar eklendikten SONRA üstten atılacak satırların yüksekliği ölçülüyordu; her ölçüm bütün listeyi yeniden yerleştiriyor, bir parti üç kez yerleşim yaptırıyordu (kaydırırken 100–300 ms'lik takılmalar). Üstteki satırların yüksekliği ekleme öncesinde de aynıdır. */
+ const list=$('#dlist'),cut=Math.max(0,(b-host._a)-DWIN),kids=cut?[...list.children].slice(0,cut):[],h=kids.reduce((s,e)=>s+e.offsetHeight,0);
+ list.insertAdjacentHTML('beforeend',res.slice(a,b).map(([k,w])=>rowHtml(k,w)).join(''));host._n=b;dictBind([...list.children].slice(-(b-a)));
+ if(kids.length){kids.forEach(e=>e.remove());host._a+=kids.length;window.scrollBy(0,-h)}dictFoot()}
 function dictLess(){const host=dhost();if(!host||!host._res||host._a<=0)return;const res=host._res,b=host._a,a=Math.max(0,b-DSTEP),list=$('#dlist');
  const y0=list.getBoundingClientRect().top;list.insertAdjacentHTML('afterbegin',res.slice(a,b).map(([k,w])=>rowHtml(k,w)).join(''));const added=[...list.children].slice(0,b-a);dictBind(added);host._a=a;
  const h=added.reduce((s,e)=>s+e.offsetHeight,0);window.scrollBy(0,h);
@@ -195,9 +197,11 @@ function dictLess(){const host=dhost();if(!host||!host._res||host._a<=0)return;c
 function dictFoot(){const host=dhost();if(!host)return;const res=host._res||[],m=$('#dmore'),t=$('#dtop');if(m)m.innerHTML=host._n<res.length?`<div class="sub" style="text-align:center;padding:14px">… ${(res.length-host._n).toLocaleString('tr')} kelime daha</div>`:'';if(t)t.innerHTML=host._a>0?`<div class="sub" style="text-align:center;padding:10px">▲ ${host._a.toLocaleString('tr')} kelime yukarıda</div>`:''}
 let dio=null;
 function dictWatch(){if(!('IntersectionObserver'in window))return;if(dio)dio.disconnect();dio=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)(e.target.id==='dmore'?dictMore:dictLess)();requestAnimationFrame(dictCheck)},{rootMargin:'700px 0px'});['dmore','dtop'].forEach(id=>{const e=$('#'+id);if(e)dio.observe(e)})}
-function dictCheck(){const host=dhost();if(!host)return;const m=$('#dmore'),t=$('#dtop'),H=innerHeight;let n=0;
- while(m&&host._n<host._res.length&&m.getBoundingClientRect().top<H+700&&n++<5)dictMore();
- n=0;while(t&&host._a>0&&t.getBoundingClientRect().bottom>-700&&n++<3)dictLess()}
+/* v923: kare başına EN ÇOK BİR parti; gerekirse sonraki karede sürer (eskiden tek karede 5 parti = çeyrek saniyelik donma) */
+let _dcRaf=0;function dictCheck(){const host=dhost();if(!host)return;const m=$('#dmore'),t=$('#dtop'),H=innerHeight;let again=false;
+ if(m&&host._n<host._res.length&&m.getBoundingClientRect().top<H+700){dictMore();again=true}
+ else if(t&&host._a>0&&t.getBoundingClientRect().bottom>-700){dictLess();again=true}
+ if(again){cancelAnimationFrame(_dcRaf);_dcRaf=requestAnimationFrame(dictCheck)}}
 // Küçük resimler: görününce yüklenir, 120 px önizleme bir kez üretilip saklanır (tam boy resim belleği şişirmez)
 const tURL={};let tq=[],tBusy=0,tio=null;
 function thumbObs(img){if(!img)return;if(tURL[img.dataset.th]){img.src=tURL[img.dataset.th];return}if(!('IntersectionObserver'in window)){thumbLoad(img);return}

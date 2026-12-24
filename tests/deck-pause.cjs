@@ -4,7 +4,7 @@ const errs=[];p.on('pageerror',e=>{if(!/serviceWorker|sandbox/i.test(e.message))
 await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(1000);
 const r=await p.evaluate(()=>{const now=Date.now();const mk=(l,w,dk)=>({w,l,s:1,lv:1,tr:'x',en:'x',hint:'h',ex:'E',deck:dk,addAt:now,sc:{t:0}});
  D.words={'en:a':mk('en','a','İngilizce::Alt'),'en:b':mk('en','b','İngilizce'),'de:c':mk('de','c','Deutsch'),'ru:d':mk('ru','d','Русский'),'ru:e':mk('ru','e','Русский')};D.adPaused={};DV++;window._adIn=true;
- const o={};o.tree=adTree();const rows=()=>[...document.querySelectorAll('#v .ad-row')].map(x=>x.dataset.d+(x.classList.contains('pz')?':pz':''));
+ const o={};o.tree=adTree();const rows=()=>[...document.querySelectorAll('#v .ad-row')].filter(x=>!x.dataset.d.startsWith('!h:')/* v889: Hatalarım destesi ayrı */).map(x=>x.dataset.d+(x.classList.contains('pz')?':pz':''));
  tab='rev';adRender();o.rows=rows();
  const all0=cards('@L:all').length;adPauseSet('ru',true);o.rowsPz=rows();o.all1=cards('@L:all').length;o.ruDirect=cards('@L:ru').length;o.all0=all0;
  document.querySelector('.ad-row[data-d=ru] .ad-pzb').click();o.after=rows();o.all2=cards('@L:all').length;

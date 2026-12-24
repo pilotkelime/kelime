@@ -13,7 +13,7 @@ const r=await p.evaluate(async()=>{D.lang='en';const W={};['court','statute','li
  studyDeckOpen('');await new Promise(r=>setTimeout(r,300));o.deckPool=pool0().length;return o});
 console.log(JSON.stringify(r),errs.slice(0,2));
 const L='court,disclosure,expose,liability,provision,statute';
-chk('kelimeler penceresinde 9 kutucuk aynı sırada',r.tiles==='Öğren,Kart,Boşluk,Eşleştir,Test,Yaz,Dikte,Hızlı,Zayıf');
+chk('kelimeler penceresinde 10 kutucuk aynı sırada (v793: Cümle kur eklendi)',r.tiles==='Öğren,Kart,Boşluk,Cümle kur,Eşleştir,Test,Yaz,Dikte,Hızlı,Zayıf');
 chk('yeni Çalışma ekranı açıldı (9 mod)',r.tab==='study'&&r.mode==='test'&&r.modes===9);
 chk('yalnız bu dersin kelimeleri, mod değişince de',r.pool===L&&r.pool2===L&&r.cloze);
 chk('✕ derse döndürür',r.back==='lesson'&&r.lws===null);

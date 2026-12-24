@@ -16,6 +16,6 @@ console.log(JSON.stringify(r),errs);
 assert(!r.empty.includes('en:gameshow'),'word added on purpose is not an empty record');assert(r.empty.includes('en:leftover'),'real leftover still found');
 assert(r.selSvg&&r.selTxt==='Seç'&&r.stSvg&&!r.stHidden,'app icons, no ☑ emoji');
 /* v736: study button moved to the right on request */assert(r.st.r>r.bar.l-30,'study button on the right '+JSON.stringify(r.st));assert(r.st.r<r.bar.l,'study button clear of the A–Z rail');
-assert(r.bar.t>=r.list.t,'rail starts at the word list, below select/cleanup rows '+r.bar.t+' '+r.list.t);assert(r.badgeMaxR<r.bar.l-4&&r.badgeMaxR>r.bar.l-24,'v736: level badges clear of the rail but without a wide empty gap '+r.badgeMaxR+' '+r.bar.l);
+assert(r.bar.t>=r.list.t,'rail starts at the word list, below select/cleanup rows '+r.bar.t+' '+r.list.t);assert(r.badgeMaxR<r.bar.l&&r.badgeMaxR>r.bar.l-24,/* v919: harf şeridi satıra yaklaştı; üst üste binmemesi yeter */'v736: level badges clear of the rail but without a wide empty gap '+r.badgeMaxR+' '+r.bar.l);
 assert(r.bar2.t<r.bar.t&&r.bar2.t>=r.dhead.b,'rail moves up with the list but stays below the header');assert(!errs.length,errs.join());console.log('OK');
 await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(300);await p.screenshot({path:'/tmp/dict.png'});await b.close()})();

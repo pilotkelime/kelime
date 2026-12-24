@@ -16,5 +16,5 @@ const r=await p.evaluate(async()=>{D.lang='en';D.words={};D.courses=[{id:'c1',l:
 console.log(JSON.stringify(r));
 assert.ok(r.ex&&r.ex.length<130&&/injures/.test(r.ex)&&!/Belgrade/.test(r.ex),'tek cümle olmalı: '+r.ex);
 assert.ok(r.fixed>=1&&r.plantEx.length<=260,'eski kayıt onarılmalı: '+r.plantEx);
-const i=n=>r.kids.findIndex(x=>x.includes(n));assert.ok(i('lesson-study-box')===1&&i('lesson-words-tools')===2&&i('vlq')>2,'sıra: '+r.kids);
+const i=n=>r.kids.findIndex(x=>x.includes(n));assert.ok(i('lesson-study-box')===1&&i('lw-box')===2&&i('lesson-words-tools')===3&&i('vlq')>3,'sıra: '+r.kids);/* v901: süzgeç kutuları (lw-box) aramanın üstünde */
 assert.deepEqual(errs,[]);console.log('OK');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

@@ -8,6 +8,6 @@ const pos=await p.evaluate(()=>{const d=document.querySelector('.vprog'),t=docum
 await p.click('.vx');await p.waitForTimeout(700);
 const after=await p.evaluate(()=>({tab,libView}));
 await p.evaluate(()=>openL(0));await p.waitForTimeout(700);
-await p.evaluate(()=>lessonMenu(0));const home=await p.evaluate(()=>[...document.querySelectorAll('#sh2 .msh button')].some(b=>b.textContent.includes('Ana sayfa')));
+await p.evaluate(()=>lessonMenu(0));const home=await p.evaluate(()=>[...document.querySelectorAll('#sh2 .msh button')].some(b=>b.textContent.includes('Kursa git'))/* v796: ders menüsünde Ana sayfa yerine Kursa git */);
 console.log(JSON.stringify({pos,after,home}),err.join('|'));
 const ok=pos.dot==='block'&&after.tab==='lib'&&home&&!err.length;console.log(ok?'PASS':'FAIL');await b.close();process.exit(ok?0:1)})();

@@ -9,7 +9,7 @@ const r=await p.evaluate(()=>{D.lang='en';D.courses=[{id:'c1',l:'en',n:'K'}];D.w
  o.visAll=[...sh.querySelectorAll('[data-j]:not([hidden])')].map(b=>b.dataset.k);
  sh.querySelector('[data-f="ign"]').click();const sh2=document.querySelector('#sh2 .lesson-words-sheet');o.visIgn=[...sh2.querySelectorAll('[data-j]:not([hidden])')].map(b=>b.textContent.replace(/\s+/g,' ').trim());
  o.studyDisabled=[...sh2.querySelectorAll('[data-study]')].map(b=>b.disabled);
- sh2.querySelector('[data-f="lq"]').click();o.studyEnabled=[...document.querySelectorAll('#sh2 [data-study]')].map(b=>b.disabled);
+ sh2.querySelector('[data-f="lq"]').click();o.studyEnabled=[...document.querySelectorAll('#sh2 [data-study]')].filter(b=>b.dataset.study!=='build'/* v793: Cümle kur yalnız Cümle modunda etkin */).map(b=>b.disabled);
  document.querySelector('#sh2 [data-f="ign"]').click();document.querySelector('#sh2 .lw-rs').click();o.afterRestore=D.words['en:poo'].s;return o});
 console.log(JSON.stringify(r));
 const k=r.kids;assert(k.indexOf('lesson-study-box')<k.indexOf('lesson-words-tools')&&k.indexOf('lesson-words-tools')<k.indexOf('vlq lesson-words-list')&&k.indexOf('vlq lesson-words-list')<k.indexOf('lesson-words-close'),JSON.stringify(k));// v343: Çalış kutusu başlığın hemen altında

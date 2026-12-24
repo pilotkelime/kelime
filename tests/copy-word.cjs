@@ -6,6 +6,6 @@ await p.evaluate(()=>{D.lang='en';tab='lesson';/* v838: kelime yalnız ders içi
 const c1=await p.evaluate(()=>navigator.clipboard.readText());
 await p.evaluate(()=>navigator.clipboard.writeText('x'));
 await p.evaluate(()=>{document.querySelector('#sh .dict a').addEventListener('click',e=>e.preventDefault())});
-await p.click('#sh .dict a.first');await p.waitForTimeout(300);
+await p.waitForTimeout(400);/* v821: pencere açıldıktan sonraki ilk 250 ms'de dokunuş sayılmaz */await p.click('#sh .dict a.first');await p.waitForTimeout(300);
 const c2=await p.evaluate(()=>navigator.clipboard.readText());
 console.log(c1,c2,err.join('|'));const ok=c1==='plethora'&&c2==='plethora'&&!err.length;console.log(ok?'PASS':'FAIL');await b.close();process.exit(ok?0:1)})();

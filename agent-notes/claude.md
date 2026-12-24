@@ -1460,3 +1460,10 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - Testler: nav-fixes-v921, save-roundtrip-v921 (yeni; rastgele değişiklik → kayıt → yeniden aç → disk = bellek); menu-near-button, sentence-controls, restore-safety, sync-resume-progress, sync-word-merge, take-retry-v819 bu değişikliklere göre güncellendi.
 - TEST TAKIMI: v918'de 439 testin 79'u kırık (known-failing'de 27 yazılıydı). dict-tidy v919'da kırıldı (harf şeridi 1 px; bu işten değil). sync-fast-v807 v918'de de 4 denemenin 3'ünde kırık ('PUT rest': değişiklik yokken rest yeniden yükleniyor; ayrıca bakılacak).
 - Pilot'un telefonunda ve gerçek verisiyle GÖRÜLMEDİ.
+
+## 24.12.2026 — v923: hız, sesli derste yer kayması, kırık testler
+- HATA (v908'den): sesli derste elle ileri kaydırıp kelime kartı/menü açıp kapatınca metin ~60px (iki satır) kayıyor, kayan yer x.vi'ye yazılıyordu. vlReadRestore: kayıtlı cümle zaten en üstteyse dokunmaz; dönüş sürerken (1,25 sn, window._vlRst) vlReadMark yazmaz. Oynatıcı gerçekten çalıyorsa (state 1, t>1) kayıtlı yere sabitleme kalkar.
+- HIZ (78 bin kayıtla, v921→v923): ana sayfa ilk/değişiklik sonrası çizim 210–460 → 100–165 ms (lxWarm'a counts/knownRoots/lxLangsInit eklendi); alt menü Kurslar 385 → 108 ms (goCourses ana sayfayı çizmez; lxLeaveToLib ortak); deste listesi ~320 → ~200 ms (adLangs/adTree memo, cardsRaw dil destesinde tek geçiş 'cardsB|' — okurken süzgeç yeniden sorulur); sözlük kaydırma en uzun kare 100–133 → 50–67 ms (dictMore önce ölçer sonra yazar, dictCheck kare başına tek parti).
+- Zorlama: 1.800 rastgele hızlı dokunuş/geri (4 tohum, büyük veri): JS hatası, yatay taşma, kelime/ders kaybı yok.
+- Testler: yeni speed-v923. 18 kırık test güncellenip known-failing'den çıkarıldı (çoğu eski beklenti: v821 çift dokunma koruması 250 ms, v889 Hatalarım destesi ilk satır, 10 çalışma kutucuğu, v833 bayrak, v796 menü). Kalanlar (çoğu ders ayar penceresi/okuyucu eski tasarımı, node iskelet testleri) hâlâ listede; tek tek bakılmadı: roman-numeral (v805), court-scroll-pen (v798), pen-line, new-queue-importance (v570) davranış mı test mi belirsiz.
+- Pilot'un telefonunda ve gerçek verisiyle GÖRÜLMEDİ.

@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const src=fs.readFileSync('importer.js','utf8'),code=src.slice(src.indexOf('function youtubeVideoId('));
 const settings=new Map([['lexora-youtube-caption-key','supadata_test']]);
-const c={URL,Number,String,Error,Array,AbortController,setTimeout,clearTimeout,encodeURIComponent,localStorage:{getItem:k=>settings.get(k)||'',setItem:(k,v)=>settings.set(k,v),removeItem:k=>settings.delete(k)},document:{querySelector:()=>null}};c.window=c;
+const c={setInterval:()=>0,URL,Number,String,Error,Array,AbortController,setTimeout,clearTimeout,encodeURIComponent,localStorage:{getItem:k=>settings.get(k)||'',setItem:(k,v)=>settings.set(k,v),removeItem:k=>settings.delete(k)},document:{querySelector:()=>null}};c.window=c;
 vm.createContext(c);vm.runInContext(code,c);
 assert.equal(c.youtubeVideoId('https://youtu.be/abcdefghijk?t=5'),'abcdefghijk');
 assert.equal(c.youtubeVideoId('https://youtube.com/shorts/abcdefghijk'),'abcdefghijk');

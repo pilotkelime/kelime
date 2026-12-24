@@ -3,7 +3,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const read=f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8');
 const D={words:{},models:{}},storage=new Map(),status={};
 let blob;
-const c=vm.createContext({D,window:{addEventListener(){}},document:{addEventListener(){},getElementById:()=>status,
+const c=vm.createContext({lxDriveFlow:()=>false,D,window:{addEventListener(){}},document:{addEventListener(){},getElementById:()=>status,
  createElement:()=>({click(){},remove(){}}),body:{append(){}}},URL:{createObjectURL:b=>{blob=b;return 'test'}},Blob,ymd:()=>'',setTimeout(fn,ms){if(!ms)fn()},setInterval(){},addEventListener(){},
  localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},
  confirm:()=>true,lxRedSet:()=>new Set(),lxIcon:String,lang:()=>'en',esc:String,save(){},syncLv(){},memo:()=>0,lxImp:()=>1,fill(){},sentsOfW:()=>[]});

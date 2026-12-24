@@ -3,7 +3,7 @@ const source=fs.readFileSync('library.js','utf8');
 for(const f of fs.readdirSync('.').filter(f=>f.endsWith('.js')))new Function(fs.readFileSync(f,'utf8'));
 const cs=[{a:0,b:4,t:'first'},{a:4,b:8,t:'second'},{a:8,z:12,t:'third'}];
 let time=0,state=1,now=1000,seek=[];
-const c={D:{texts:[{cues:cs}],vlMode:'sent',vloop:true},cur:0,vlIdx:0,window:{},Date:{now:()=>now},yp:{seekTo:t=>seek.push(t),playVideo:()=>state=1,pauseVideo:()=>state=2,getCurrentTime:()=>time,getPlayerState:()=>state,getDuration:()=>12},vlProgress(){},vlResyncChip(){},vlShowAny(){},vlCap(){},vlSyncWord(){},vlPlayIcon(){},$:()=>null,tab:'vlesson',saveT:null,setTimeout(){},clearTimeout(){},flush(){}};
+const c={lxNoFollow:()=>false,D:{texts:[{cues:cs}],vlMode:'sent',vloop:true},cur:0,vlIdx:0,window:{},Date:{now:()=>now},yp:{seekTo:t=>seek.push(t),playVideo:()=>state=1,pauseVideo:()=>state=2,getCurrentTime:()=>time,getPlayerState:()=>state,getDuration:()=>12},vlProgress(){},vlResyncChip(){},vlShowAny(){},vlCap(){},vlSyncWord(){},vlPlayIcon(){},$:()=>null,tab:'vlesson',saveT:null,setTimeout(){},clearTimeout(){},flush(){}};
 vm.createContext(c);
 vm.runInContext(source.slice(source.indexOf('// Ignore stale YouTube'),source.indexOf('function vlSentShow')),c);
 vm.runInContext(source.slice(source.indexOf('function vlPause('),source.indexOf('// Ignore stale YouTube')),c);

@@ -102,14 +102,17 @@ function setLevel(w,lvl){w.stAt=Date.now();/* v821: son çalışma/seviye anı (
 function dkParse(deck){if(deck&&deck.startsWith('@L:')){const [lg,dn]=deck.slice(3).split('|');return{lg,dn:dn||''}}return{lg:'',dn:deck||''}}
 function dkLabel(d){const x=dkParse(d);if(x.lg&&!x.dn)return x.lg==='all'?'📚 Tüm kelimeler':(FLAG[x.lg]||'')+' '+(LNAME[x.lg]||x.lg);return(x.dn||d).split('::').pop()}
 function cards(deck,incl){return memo('cards|'+deck+'|'+(incl?1:0)+'|'+dayStart(),()=>cardsRaw(deck,incl)).slice()}
-function cardsRaw(deck,incl){const bd=dayStart(),x=dkParse(deck),dn=x.dn,lg=x.lg&&x.lg!=='all'?x.lg+':':'';const sn=conf().senseCards;if(sn&&!conf().imgfix509){try{senseImgFix()}catch(e){}}/* v888: aynı süzgeç, ara diziler olmadan */const out=[],W=D.words,ps=D.adPaused,nolg=!(x.lg&&x.lg!=='all');for(const k in W){const w=W[k];if(w.s==1&&(sn?(!w.of||w.sn)&&!w.spl:!w.of)&&(incl||(!w.susp&&w.bury!==bd))&&(!lg||k.startsWith(lg))&&(!(ps&&nolg&&ps[k.split(':')[0]]))&&(!dn||(w.deck||'Kendi kelimelerim')===dn||(w.deck||'').startsWith(dn+'::')))out.push([k,w,sc(w)])}return out}
+function cardsRaw(deck,incl){const bd=dayStart(),x=dkParse(deck),dn=x.dn,lg=x.lg&&x.lg!=='all'?x.lg+':':'';const sn=conf().senseCards;if(sn&&!conf().imgfix509){try{senseImgFix()}catch(e){}}/* v888: aynı süzgeç, ara diziler olmadan */const out=[],W=D.words,ps=D.adPaused,nolg=!(x.lg&&x.lg!=='all');
+ /* v923: dil destesi (alt deste adı yok) istenince sözlük dil başına bir kez değil, TEK geçişte dillere ayrılır; deste listesi üç dil için üç tam tarama yapıyordu. Süzgeç ve sıra aynı. */
+ if(!nolg&&!dn){const B=memo('cardsB|'+(incl?1:0)+'|'+bd+'|'+(sn?1:0),()=>{const m=new Map();for(const k in W){const w=W[k];if(w&&w.s==1&&(sn?(!w.of||w.sn)&&!w.spl:!w.of)&&(incl||(!w.susp&&w.bury!==bd))){const i=k.indexOf(':'),g=i<0?'':k.slice(0,i);let a=m.get(g);if(!a){a=[];m.set(g,a)}a.push(k)}}return m}),a=B.get(x.lg)||[];for(const k of a){const w=W[k];if(w&&w.s==1&&(sn?(!w.of||w.sn)&&!w.spl:!w.of)&&(incl||(!w.susp&&w.bury!==bd)))out.push([k,w,sc(w)])}/* saklanan listeden okurken süzgeç yeniden sorulur: arada gömülen/askıya alınan kart sızmaz */return out}
+ for(const k in W){const w=W[k];if(w.s==1&&(sn?(!w.of||w.sn)&&!w.spl:!w.of)&&(incl||(!w.susp&&w.bury!==bd))&&(!lg||k.startsWith(lg))&&(!(ps&&nolg&&ps[k.split(':')[0]]))&&(!dn||(w.deck||'Kendi kelimelerim')===dn||(w.deck||'').startsWith(dn+'::')))out.push([k,w,sc(w)])}return out}
 // v374: yeni kart kuyruğu — Anki'den gelenler kendi sırasıyla, Lexora'da eklenenler önem sırasıyla sona eklenir
 const CEFRI={A1:0,A2:1,B1:2,B2:3,C1:4,C2:5};
 function isAnkiNew(w){return!!(w.note&&w.note.cid)}
 function newMinLv(){const c=conf();if(!c.nm1){c.nm1=1;c.newMinLv=1}return c.newMinLv==null?1:c.newMinLv}
 function wCefr(w){const m=String(w.cefr||'')+' '+String(w.tags||'');let x=m.match(/\b([ABC][12])\b/);if(!x&&w.note&&w.note.f){const t=w.note.f.join(' ');x=t.match(/\b([ABC][12])\b/)}return x?CEFRI[x[1]]:3}
 function wFreq(w){const t=String(w.tags||'');return/Siklik::3/.test(t)?3:/Siklik::2/.test(t)?2:/Siklik::1/.test(t)?1:2}
-function wPhrase(k,w){return/\s/.test(k.split(':').slice(1).join(':'))||/phrase|idiom|öbek|deyim/i.test(String(w.pos||''))}
+function wPhrase(k,w){const i=k.indexOf(':');return/\s/.test(i<0?'':k.slice(i+1))||/phrase|idiom|öbek|deyim/i.test(String(w.pos||''))}
 function newScore(k,w){const seen=Array.isArray(w.seen)?w.seen.length:0;return wFreq(w)*100-wCefr(w)*10+(/YDS/.test(String(w.tags||''))?15:0)+(w.lv||1)*3+Math.min(seen,5)}
 /* v466 kelime tam hazırlanmadan (anlam + örnek + ipucu notu) desteye girmez; Anki'den gelen kartlar zaten hazır */
 function cardReady(w){if(isAnkiNew(w))return true;if(!(w.tr||w.en)||w.misq)return false;return typeof prepared==='function'?!!(prepared(w)&&(w.ex||w.note)):true}
@@ -122,7 +125,8 @@ function newOrdered(cs){const pool=newPool(cs),sc=new Map(pool.map(x=>[x[0],lxIm
  const all=pool.slice().sort((a,b)=>sc.get(a[0])-sc.get(b[0])||(isAnkiNew(b[1])-isAnkiNew(a[1]))||((a[2].pos||0)-(b[2].pos||0))||a[0].localeCompare(b[0]));
  // v753: her 20 yeni kartta EN ÇOK 3 öbek (LX_NEW_BLOCK/LX_NEW_PHR), araya dağıtılır (7., 13., 19. sıra); kalan 17 tek kelime önem sırasıyla (isim/fiil/sıfat karışık).
  // Tek kelime biterse boş yerler öbekle dolar; öbek biterse tek kelimeyle. Bütün diller aynı kural.
- const mix=list=>{const S=list.filter(x=>!wPhrase(x[0],x[1])),P=list.filter(x=>wPhrase(x[0],x[1])),out=[];let i=0,j=0;
+ const phC=new Map(),isPh=x=>{let v=phC.get(x[0]);if(v===undefined){v=wPhrase(x[0],x[1]);phC.set(x[0],v)}return v};/* v923: öbek sorusu kart başına bir kez (eskiden dört kez) */
+ const mix=list=>{const S=list.filter(x=>!isPh(x)),P=list.filter(x=>isPh(x)),out=[];let i=0,j=0;
   while(i<S.length||j<P.length){for(let n=0;n<LX_NEW_BLOCK&&(i<S.length||j<P.length);n++){const slot=LX_NEW_SLOTS.includes(n);if(slot&&j<P.length)out.push(P[j++]);else if(i<S.length)out.push(S[i++]);else out.push(P[j++])}}
   return out};
  const R=all.filter(x=>x[1]&&x[1].cfx),U=all.filter(x=>!(x[1]&&x[1].cfx));return mix(R).concat(mix(U))}// v588: hazır kartlar kendi içinde karışır, hazır olmayanlar sona

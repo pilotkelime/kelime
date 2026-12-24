@@ -10,8 +10,8 @@ await p.evaluate(async()=>{D.lang='de';D.words={};D.conf=undefined;
  mk('en','hazirdegil',{hint:undefined,ex:''}); // hazırlanmamış: kuyruğa girmemeli
  D.words['en:hazirdegil2']={w:'hazirdegil2',l:'en',s:1,lv:1,due:Date.now()}; // anlamı yok
  save();setAppLang('de');window._adIn=true;go('rev');await Promise.all([fqLoad('en'),fqLoad('de')]);DV++;adRender()});await p.waitForTimeout(500);
-const top=()=>p.evaluate(()=>[...document.querySelectorAll('.ad-row')].filter(r=>r.dataset.d.indexOf('|')<0).map(r=>r.dataset.d+':'+[...r.querySelectorAll('.ad-cnt b')].map(x=>x.textContent).join('/')));
-let t=await top();console.log(JSON.stringify(t));assert.deepEqual(t,['en:20/0/0','de:20/0/0'],'her dilde 20 yeni');
+const top=()=>p.evaluate(()=>[...document.querySelectorAll('.ad-row')].filter(r=>r.dataset.d.indexOf('|')<0&&!r.dataset.d.startsWith('!h:')/* v889: Hatalarım destesi ayrı */).map(r=>r.dataset.d+':'+[...r.querySelectorAll('.ad-cnt b')].map(x=>x.textContent).join('/')));
+let t=await top();console.log(JSON.stringify(t));/* v915: Rusça da listede */assert.deepEqual(t,['en:20/0/0','de:20/0/0','ru:0/0/0'],'her dilde 20 yeni');
 // sıklık: kuyruğun başı en sık kelimeler
 const q=await p.evaluate(()=>{const f=(l)=>newQueue('@L:'+l,cards('@L:'+l)).slice(0,3).map(x=>x[1].w);return{en:f('en'),de:f('de'),readyEn:newQueue('@L:en',cards('@L:en')).some(x=>/hazirdegil/.test(x[0]))}});console.log(JSON.stringify(q));
 assert.deepEqual(q.en,['said','wrong','recommended'],'İngilizce sıklık sırası');assert.deepEqual(q.de,['ganz','hinter','zuständig'],'Almanca sıklık sırası');assert.ok(!q.readyEn,'hazırlanmamış kelime kuyrukta');

@@ -5,7 +5,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
  await ctx.route(/^https?:\/\/(?!localhost)/,r=>r.abort());const p=await ctx.newPage();
  await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted,null,{timeout:60000});
  const r=await p.evaluate(()=>{
-  const view=w=>{const e=document.createElement('div');e.innerHTML=pairsHtml(w,w,null,w.w);return [...e.querySelectorAll('.psent')].map(x=>(x.querySelector('.str')||{}).textContent||'')};
+  const view=w=>{const e=document.createElement('div');e.innerHTML=pairsHtml(w,w,null,w.w);return [...e.querySelectorAll('.psent')].map(x=>((x.querySelector('.str')||{}).textContent||'').replace(/\s*🇹🇷\s*$/u,'')/* v833: çevirinin sonunda sesli okuma bayrağı var */)};
   // 1) çeviri yalnız anlam listesinde
   const a={w:'übe',l:'de',s:1,lv:1,tr:'çalışırım',en:'practise',ex:'Ich übe 📄 mit englischen Texten.',aiSenses:[{ex:'Ich übe mit englischen Texten.',tr:'İngilizce metinlerle pratik yapıyorum.'}],img:'x.png',imgs:['x.png']};
   // 2) iki anlam, çeviriler anlam listesinde, sözlükte yalnız ilk cümle
