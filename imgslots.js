@@ -104,6 +104,14 @@ function lxStudyOrder(l){
 // kapsam: act=çalıştıklarım, known=bilinen/askıdaki, boş=hepsi
 function lxRedSet(l){const r=new Set();for(const [k,w] of Object.entries(D.words))if(w&&w.flag===1&&k.startsWith(l+':'))r.add(k.includes('#')?k.split('#')[0]:(w.of||k));return r}
 function lxSlotList(l,scope){const b=lxSlotLite(l);if(!scope)return b;if(scope==='red'){const R=lxRedSet(l);return{list:b.list.filter(x=>R.has(x[0].split('@')[0])),noSent:[],noTr:[]}}return{list:b.list.filter(x=>{const kn=x[1].s!==1||x[1].susp;return scope==='known'?kn:!kn}),noSent:b.noSent,noTr:b.noTr}}
+// v879: ÖNCE METİN, SONRA RESİM. Metni bitmemiş kart (cümle çevirisi, ipucu, seviye, yanlış kök ipucu, sarı bayrak…) resim paketine girmez;
+// ölçü, metin otomasyonunun kendi listesidir (lxTextGaps), her dilde aynı. Yalnız genel anlam denetimi bekleyen kart metni tam sayılır.
+// Üç kez denendiği hâlde tamamlanamayan kart sonsuza dek beklemesin diye geçer (sarı bayraklı kart her zaman bekler).
+let _lxGI=null;
+async function lxSlotReady(list){if(!list.length||typeof lxTextGaps!=='function')return{list,held:[]};
+ let GI;try{if(_lxGI&&_lxGI.dv===DV)GI=_lxGI.g;else{const dv=DV;GI=await lxTextGaps();_lxGI={dv,g:GI}}}catch(e){return{list,held:[]}}
+ const Y=lxYellow(),T=(D.txtOut&&D.txtOut.tries)||{},H=new Map(),hold=k=>{if(H.has(k))return H.get(k);const v=GI.get(k),t=T[k],r=!!v&&!(v.length===1&&v[0]===LX_AUD_ISSUE)&&(Y.has(k)||!(t&&t[0]>=3&&t[1]===lxTextRev(D.words[k])));H.set(k,r);return r};
+ const held=list.filter(x=>hold(x[0].split('@')[0]));return{list:held.length?list.filter(x=>!H.get(x[0].split('@')[0])):list,held}}
 // Ağır not/cümle kartı yalnız dışa aktarılacak kutular için kurulur
 // R: lxRedSlots(l) sonucu. Toplu işte bir kez hesaplanıp verilir; verilmezse her kartta bütün sözlük taranırdı (1.000 kart = 1.000 tarama)
 function lxSlotBuild(l,x,R){R=R||lxRedSlots(l);const [id,w]=x,k=id.split('@')[0],j=+id.split('@')[1],s=lxSlotInfo(w)[j],n=noteOf(w),F=n.m.flds,f=n.f.slice(),set=(name,v)=>{const i=F.indexOf(name);if(i>=0)f[i]=v},tr=esc(s.extr);
@@ -118,7 +126,7 @@ function lxSlotScope(){const e=document.getElementById('gslS'),v=e?e.value:(D.gs
 function lxSlotExportN(l){return lxSlotExport(l,lxSlotN(),lxSlotScope())}
 async function lxSlotExportBoth(){const n=lxSlotN();const sc=lxSlotScope();await lxSlotExport('en',n,sc);await new Promise(r=>setTimeout(r,1500));await lxSlotExport('de',n,sc)}
 async function lxSlotExport(l,limit,scope){
- l=l||lang();lxGslMigrate();try{if(typeof fqLoad==='function')await fqLoad(l)}catch(e){}try{lxSlotWatch(l)}catch(e){}const all=lxSlotList(l,scope),noSent=all.noSent,noTr=all.noTr||[],sent=(D.gslSent=D.gslSent||{}),skip=scope!=='red'&&D.gslSkip!==false,fresh=skip?all.list.filter(x=>!sent[x[0]]):all.list,skipped=all.list.length-fresh.length,list=limit?fresh.slice(0,limit):fresh;
+ l=l||lang();lxGslMigrate();try{if(typeof fqLoad==='function')await fqLoad(l)}catch(e){}try{lxSlotWatch(l)}catch(e){}const all={...lxSlotList(l,scope)};{const q=await lxSlotReady(all.list);all.list=q.list;all.noTr=(all.noTr||[]).concat(q.held.map(x=>x[1].w))}const noSent=all.noSent,noTr=all.noTr||[],sent=(D.gslSent=D.gslSent||{}),skip=scope!=='red'&&D.gslSkip!==false,fresh=skip?all.list.filter(x=>!sent[x[0]]):all.list,skipped=all.list.length-fresh.length,list=limit?fresh.slice(0,limit):fresh;
  if(!list.length&&skipped){toast('Bu gruptaki '+skipped.toLocaleString('tr')+' eksik resmin hepsi Gemini\'ye gönderildi, resimleri bekleniyor.\nYeniden göndermek için "Baştan başla".');return}
  if(!list.length){toast(noSent.length+noTr.length?'Resmi eksik kartların metni tamamlanmamış ('+(noSent.length+noTr.length)+'). Önce ✍️ Metin bölümünden tamamla.':'Resmi eksik anlam yok.');return}
  const from=skipped+1,to=skipped+list.length;

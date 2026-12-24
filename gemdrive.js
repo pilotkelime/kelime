@@ -157,10 +157,10 @@ async function sendOut(inter,force){if(outBusy||typeof D==='undefined'||!window.
   const all0=outLangs();for(const l of all0){const o=O[l]||{},R=typeof lxRedSlots==='function'?lxRedSlots(l):new Map(),rs=[...R].map(x=>x[0]+x[1]).sort().join('|');
    // v830: kırmızı bayrak konunca 6 saat beklenmez (en çok 10 dk)
    // talimat metni değiştiyse (yeni sürüm) Drive'daki kopya beklemeden yenilenir
-   const gOk=(O.gl||{})[l]===GUIDE(l).length;
+   const gOk=(O.gl||{})[l]===GUIDE(l).length&&o.q===1/* v879: kural değişince liste beklemeden bir kez yenilenir */;
    if(gOk&&!inter&&!force&&Date.now()-(o.at||0)<(rs!==(o.rs||'')&&R.size?10*60000:OUTEVERY))continue;
    try{if(typeof fqLoad==='function')await fqLoad(l)}catch(e){}try{lxSlotWatch(l)}catch(e){}
-   const all=lxSlotList(l).list,list=all.slice(0,OUTN),h=String(list.length)+':'+(await lxPhotoHash(new Blob([list.map(x=>x[0]+'|'+lxSlotTag(x[0].split('@')[0],+x[0].split('@')[1],(lxSlotInfo(x[1])[+x[0].split('@')[1]]||{}).ex)+(R.get(x[0])||'')).join('\n')]))).slice(0,24);
+   const all=(await lxSlotReady(lxSlotList(l).list)).list/* v879: metni bitmemiş kart girmez */,list=all.slice(0,OUTN),h=String(list.length)+':'+(await lxPhotoHash(new Blob([list.map(x=>x[0]+'|'+lxSlotTag(x[0].split('@')[0],+x[0].split('@')[1],(lxSlotInfo(x[1])[+x[0].split('@')[1]]||{}).ex)+(R.get(x[0])||'')).join('\n')]))).slice(0,24);
    if(gOk&&!inter&&o.h===h){O[l]={...o,at:Date.now(),rs};continue}
    if(!list.length&&!o.h)continue;
    say('Bütün diller sırayla gönderilir · '+(all0.indexOf(l)+1)+'/'+all0.length+' '+LN[l]+' hazırlanıyor… ('+list.length+' kart)');t=t||await ftok(inter);
@@ -171,7 +171,7 @@ async function sendOut(inter,force){if(outBusy||typeof D==='undefined'||!window.
    {const g=GUIDE(l);if((O.gl||{})[l]!==g.length){await outPut(t,dir,'guide_'+l,'Gemini talimatı - '+LN[l]+'.txt',new Blob([g]),'text/plain');O.gl={...(O.gl||{}),[l]:g.length}}
     // eski ortak talimat dosyası (Lexora'nın kendi dosyası) Drive çöpüne: iki ayrı talimat kalmasın
     if(O.guide){try{const f=await mine(t,'guide');if(f)await fapi(t,DV3+'/'+f.id+'?fields=id',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})})}catch(e){if(/GIRIS/.test(e.message))throw e}delete O.guide}}
-   O[l]={h,n:list.length,all:all.length,at:Date.now(),sent:Date.now(),rs,red:list.filter(x=>R.has(x[0])).length};sent++;O.err='';localStorage.setItem(OUTK,JSON.stringify(O))}
+   O[l]={q:1,h,n:list.length,all:all.length,at:Date.now(),sent:Date.now(),rs,red:list.filter(x=>R.has(x[0])).length};sent++;O.err='';localStorage.setItem(OUTK,JSON.stringify(O))}
   O.err='';if(inter)toast(sent?'☁️ Bekleyen kartlar Drive’a kondu.':'Resim bekleyen kart yok.');return sent}
  catch(e){O.err=/GIRIS/.test(e.message)?'Google izni gerekli: “Bekleyenleri gönder”e bir kez bas.':'Gönderilemedi: '+e.message;if(inter)try{toast(O.err)}catch(_){}return null}
  finally{localStorage.setItem(OUTK,JSON.stringify(O));outBusy=false;say()}}
@@ -200,7 +200,7 @@ async function sendText(inter,quiet){if(txBusy||typeof D==='undefined'||!window.
   T.tries=T.tries||{};for(const k of Object.keys(T.tries))if(!GI.has(k))delete T.tries[k];
   for(const k of GI.keys()){const s=T.sent[k],tr=T.tries[k];if(tr&&tr[1]===trev(k)&&tr[0]>=3)continue;/* üç kez cevaplandı ama kart hâlâ eksik ya da incelemede: metni değişmedikçe yeniden gönderilmez */if(s&&s[1]===trev(k)&&now-s[0]<TAGAIN)continue;T.first[k]=T.first[k]||now;wait.push(k)}
   // v818: yeni eklenen kelimeler önce gider; eski kartların toparlanması aynı anda en çok TOLD (8) paketle, sırayı tıkamadan sürer
-  const isN=k=>now-(D.words[k].addAt||0)<TNEW,isA=k=>{const v=GI.get(k);return!!v&&v.length===1&&v[0]===LX_AUD_ISSUE};wait.sort((a,b)=>isY(b)-isY(a)||isA(a)-isA(b)||isN(b)-isN(a));
+  const isN=k=>now-(D.words[k].addAt||0)<TNEW,isA=k=>{const v=GI.get(k);return!!v&&v.length===1&&v[0]===LX_AUD_ISSUE};const RD=new Set(typeof lxRedSet==='function'?[...new Set(wait.map(k=>k.split(':')[0]))].flatMap(l=>[...lxRedSet(l)]):[]),isR=k=>RD.has(k)&&!isA(k);/* v879: kırmızı bayraklı kartın metni eksikse önce o tamamlanır, resmi beklemesin */wait.sort((a,b)=>isY(b)-isY(a)||isR(b)-isR(a)||isA(a)-isA(b)||isN(b)-isN(a));
   {let a=0;for(const k of GI.keys())if(isA(k))a++;T.gaps=GI.size-a;T.aud=a}const open=new Set(Object.values(T.sent).map(s=>s[2])).size,room0=Math.max(0,TMAX-open);let room=room0,t=null,dir=null;
   // cevabı alınmış paketlerin dosyası (Lexora'nın kendi dosyası) Drive çöpüne gider; klasör şişmez
   if((T.done||[]).length){t=await ftok(inter);for(const tag of T.done.splice(0)){try{const f=await mine(t,tag);if(f)await fapi(t,DV3+'/'+f.id+'?fields=id',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})})}catch(e){if(/GIRIS/.test(e.message)){T.done.push(tag);throw e}}}saveUi()}
