@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## AÇIK İŞLER (Pilot: "hiçbir işi atlama, sorduğumda hızlı cevap ver" — 23.12 12:06; her oturumda ÖNCE burayı oku, biten işi buradan sil)
+0b. AÇIK: EŞİTLEME 64 PARÇA (Pilot 24.12: 'her seferinde sıfırdan 64 şeyi eşitliyor, yalnız değişiklikler gidecekti'). ÖLÇÜLDÜ (sahte Drive, 8.000 kelime): açılış kelime değiştirmiyor (0 parça); sorun birim: değişen 1 kelime=1, 20=18, 60=37, 150=55, 300=63 parça; parça bütün gider. Biçim çevirisi (300 biçim/çalışma) + günlük tekrar hepsini doldurur. ÇÖZÜM ÖNERİSİ: yalnız değişen kelimeleri taşıyan küçük ek dosya (cihaz başına ayrı), ara sıra parçalara işlenir. İki cihaz yarışı, yarım kalma ve eski sürüm testleri ŞART; Pilot'un onayı bekleniyor.
 0a. v900: #syncbar hiçbir ekranda görünmez (Pilot: 'hiç görünmesin, ancak verilerin içine girersem'); durum ve Durdur yalnız Veri Merkezi kartında (#sm, #syncgo). Kendiliğinden gelen Drive toast'ları (resim/metin/kök) da yalnız orada.
 0. DRIVE DÜZENİ (24.12, v900): kökteki Lexora Otomasyon, Lexora Yedekleri, Yüklenecek İngilizce/Almanca Anki, Anki İNGİLİZCE/ALMANCA ve iki Kırmızı Bayraklı klasörü "Lexora" (1sdPBwEudVxHawu6jf2frfCw3bbDP6gv5) içine taşındı; kimlik ve adlar AYNI. Adları değiştirme ("Yüklenecek…" adla bulunur). "Lexora" klasörü kimseyle PAYLAŞILMASIN: drive-job.js home() shared===false ister, paylaşılırsa yeni yedek klasörü açar. Kökte Gemini Skills, Ana Dosyalar, data.crypt kaldı.
 1. "Dil ekle" seçeneği (Yunanca dahil; her dil aynı kart/puan/takip). YAPILMADI.
