@@ -1403,3 +1403,8 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 ## 24.12.2026 — v913: cümle çizgisi tek parça
 - Pilot: "mor çizgide halen boşluk var, neden bazılarında var?" Sebep: anlam kelimeden genişse lxGlSpace kelimeye kenar boşluğu verir; text-decoration inline-block'un kenar boşluğuna çizilmez (v906'da "bilinen" diye bırakılmıştı). Çizgi artık cümle kutusunun alt kenarlığı: #txt .ss.on, #vls .vs.on .vt, #vpage .vps.on>.vt, #vsent .lxcl (yeni satır içi sarmal). Kelimelere text-decoration VERME. #vcc (video altyazısı) eskisi gibi.
 - Test: sentence-line-v913 (piksel ölçümü: 4 yüzey, en/de/ru, açık/koyu). Önceden de kırık: no-follow-v851, gloss-known-clean. Pilot'un telefonunda görülmedi.
+
+## 24.12.2026 — v914: çalışma resimleri tek tek kaydırılır
+- Pilot (ekran görüntüsü, ders > kelimeler > Çalış > Öğren): iki resim yan yana kesik, sözlük ve yıldız resmin üstünde. Sebep: v725'te köşe yuvarlaması için resim kutusu daraltılmıştı. Şimdi study.js studySlides(): her resim .pslide (tam genişlik, snap), .pdots gösterge; picsFor kullanan her yer (Öğren, Test, Boşluk, Cümle kur). Genel pics() (sözlük vb.) değişmedi.
+- Soru kartında üst şerit: sözlük sol, noktalar orta, yıldız sağ (karar: resme binmez).
+- Test: study-pic-swipe-v914 (gerçek dokunma, en/de/ru, açık/koyu, 835/700 px). Önceden de kırık: study-audio-redesign, lesson-study-new, lesson-word-study. Pilot'un telefonunda görülmedi.

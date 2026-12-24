@@ -5354,3 +5354,19 @@ body[data-reader-prefs-word-style="sentence"] :is(#txt .ss.on,#vsent .lxcl,#vls 
 .slv button.sfb.f1.on{background:#e5484d26!important;border:2px solid #e5484d!important}
 .slv button.sfb.f2.on{background:#f5b80033!important;border:2px solid #d9a200!important}
 .lxpk.v2 .lxpk-w:has(>.acx){white-space:normal;overflow:visible}.lxpk.v2 .lxpk-w>.acx{display:block;margin:1px 0 0;white-space:normal;font-size:12.5px;line-height:1.25}
+/* v914 (Pilot): çalışma resimleri tek tek; kaydırınca biri değişir. v725'te köşe yuvarlaması için kutu resme daraltılınca iki resim yan yana kesik kalmıştı → genişliği artık .pslide tutar, resim kendi boyunda kalır (köşeler yuvarlak) */
+.pics.pslides{gap:10px!important;justify-content:flex-start!important;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;width:100%}
+.pics.pslides::-webkit-scrollbar{display:none}
+.pslide{flex:0 0 100%;min-width:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;scroll-snap-stop:always}
+.pslide:not(:has(img)){display:none}
+.pslide img.pic{margin:0!important}
+.pdots{display:flex;justify-content:center;align-items:center;gap:7px;height:16px;margin:2px 0 0}
+.pdots i{width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--fg,#223) 24%,transparent);transition:background .15s,transform .15s}
+.pdots i.on{background:var(--ac,#0d7e80);transform:scale(1.25)}
+/* sözlük (sol) · noktalar (orta) · yıldız (sağ) resmin üstündeki şeritte; resme binmez */
+#v .qbox:has(>.qdict){position:relative;padding-top:50px!important;padding-bottom:14px!important}
+#v .qbox:has(>.qdict)>.qdict,#v .qbox:has(>.qdict)>.star{top:3px!important}
+#v .qbox:has(>.qdict)>.pdots{position:absolute;top:3px;left:60px;right:60px;height:44px;margin:0}
+#v .qbox:has(>.qdict) .pics img.pic{max-height:max(182px,calc(100dvh - 561px))}
+
+.sm .pics:has(+.pdots) img.pic{max-height:max(222px,calc(100dvh - 423px))}
