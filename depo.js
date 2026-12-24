@@ -57,13 +57,8 @@ function rows(){const l=lang(),hv=haveSet(),qq=Q.trim().toLocaleLowerCase('tr');
  const cats=[...by.keys()].sort((a,b)=>{const x=ORDER.indexOf(a),y=ORDER.indexOf(b);return(x<0?99:x)-(y<0?99:y)||a.localeCompare(b,'tr')});return{cs,cats,by,hv}}
 const ico=n=>typeof lxIcon==='function'?lxIcon(n,'solo'):'',lvn=n=>(typeof LQLV!=='undefined'&&LQLV[n])||'',NF=n=>Number(n||0).toLocaleString('tr');
 const CICO={'Temel Kurslar':'star','Dil Öğrenme':'globe','Günlük Konuşma':'chat','Podcast':'headphones','Haber':'newspaper','Kitaplar':'books','Çocuk':'sparkles','Bilim ve Teknoloji':'tools','Tarih ve Politika':'clock','İş ve Kariyer':'chart','Kültür ve Yaşam':'home','Eğlence':'flame','Müzik':'speaker','Video':'video','Diğer':'folder'};
-<<<<<<< Updated upstream
 // kapak: çerçeveyi tamamen doldurur (v885; net görsel ve kadraj kapak.js'te); görsel yoksa renkli baş harf
 const cover=(c,cls,inner)=>{const u=c.cover?H(c.cover):'',ini=H(String(c.n).replace(/[^\p{L}\p{N} ]/gu,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toLocaleUpperCase('tr'));return`<span class="kf-cv ${cls||''}" style="--kh:${HUE(c.n)}"><i aria-hidden="true">${ini}</i>${u?`<img class="kf-im" ${window.lxKap&&lxKap.is(c.cover)?lxKap.attr(c.cover):`src="${u}" onerror="this.remove()"`} alt="" loading="lazy">`:''}${inner||''}</span>`};
-=======
-// kapak: görselin tamamı görünür (kırpılmaz), boşlukları aynı görselin bulanık hâli doldurur; görsel yoksa renkli baş harf
-const cover=(c,cls,inner)=>{const u=H(lxHi(c.cover||lxHiCourse(c))),ini=H(String(c.n).replace(/[^\p{L}\p{N} ]/gu,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toLocaleUpperCase('tr'));return`<span class="kf-cv ${cls||''}" style="--kh:${HUE(c.n)}"><i aria-hidden="true">${ini}</i>${u?`<img class="kf-bl" src="${u}" alt="" aria-hidden="true" loading="lazy" onerror="this.remove()"><img class="kf-im" src="${u}" alt="" loading="lazy" onerror="this.remove()">`:''}${inner||''}</span>`};
->>>>>>> Stashed changes
 const own=(c,hv)=>c.les.reduce((n,x)=>n+(hv.has(c.l+':'+x[0])?1:0),0);
 function cardHtml(c,hv){const got=own(c,hv);
  return`<button type="button" class="kf-card" onclick="depoCourse('${H(c.k)}')">${cover(c,'',(c.lvl?`<em class="kf-lvl">${H(lvn(c.lvl))}</em>`:'')+(got?`<em class="kf-own" title="Kütüphanende">${got>=c.nl?ico('check'):got+'/'+c.nl}</em>`:''))}<b>${H(c.n)}</b><small>${c.nl} ders</small></button>`}
