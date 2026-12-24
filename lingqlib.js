@@ -134,13 +134,13 @@ function LQ_COLLECT(O){(async()=>{
   if(O.lib){for(let lv=O.lvFrom||1;lv<=(l==='ru'?Math.min(O.lvTo||6,3):(O.lvTo||6));lv++){say(l.toUpperCase()+': kütüphane seviye '+lv+' okunuyor…');const a=await all(`/api/v3/${l}/search/?type=collection&level=${lv}&sortBy=${O.sort||'mostLiked'}&page_size=${O.per||6}`,O.per||6);if(!a.length)notes.push(l.toUpperCase()+' seviye '+lv+': kütüphane listesi boş geldi');a.forEach(c=>colls.push({c,src:'lingq-lib',lv}))}}
   const seen=new Set();colls=colls.filter(z=>{const id=z.c&&(z.c.id||z.c.pk);if(!id||seen.has(id))return false;seen.add(id);return true});
   let ci=0;for(const{c,src,lv}of colls){ci++;const cid=c.id||c.pk,cn=pick(c,'title','name')||('LingQ '+cid);
-   const C={l,n:cn,lqid:cid,src,lvl:pick(c,'level','difficulty')||lv||null,cover:pick(c,'imageUrl','image','originalImageUrl')||'',desc:String(pick(c,'description')||'').slice(0,400),cat:src==='lingq-lib'?'LingQ kütüphanesi':'',lessons:[]};
+   const C={l,n:cn,lqid:cid,src,lvl:pick(c,'level','difficulty')||lv||null,cover:pick(c,'originalImageUrl','imageUrl','image')||'',desc:String(pick(c,'description')||'').slice(0,400),cat:src==='lingq-lib'?'LingQ kütüphanesi':'',lessons:[]};
    let ls=await all(`/api/v3/${l}/collections/${cid}/lessons/?page_size=100`,O.maxL||500);ls.sort((a,b)=>(a.pos??a.index??0)-(b.pos??b.index??0)||a.id-b.id);
    let li=0;for(const L of ls){li++;const lid=L.id||L.pk;if(!lid)continue;say(`${l.toUpperCase()} · kurs ${ci}/${colls.length}: ${cn}\nders ${li}/${ls.length} · toplam ${nLes} ders, ${nAu} sesli`);
     const d=(await get(`/api/v3/${l}/lessons/${lid}/`))||{},s=await get(`/api/v3/${l}/lessons/${lid}/sentences/`),arr=(Array.isArray(s)?s:(s&&s.results)||[]).filter(x=>String(x.text||'').trim());
     const sents=arr.map(x=>{const tr=(x.translations||[]).find(y=>y.language==='tr');return[String(x.text).trim(),tr?tr.text:'']}),ts=arr.map(x=>x.timestamp??x.timestamps??null);
     let au=String(pick(d,'audioUrl','audio','audio_url')||pick(L,'audioUrl','audio')||'');if(au.startsWith('//'))au='https:'+au;if(!/^https:\/\//.test(au))au='';
-    const o={n:pick(d,'title')||L.title||('Ders '+li),lqid:lid,pos:L.pos??li,au,yt:ytu(pick(d,'videoUrl','video')||pick(L,'videoUrl')||''),dur:+pick(d,'duration')||+L.duration||0,cover:pick(d,'imageUrl','image','originalImageUrl')||pick(L,'imageUrl','image')||'',lvl:pick(d,'level')||C.lvl,done:(+pick(L,'percentCompleted')||0)>=100,tags:Array.isArray(d.tags)?d.tags.slice(0,6):[],sents,ts};
+    const o={n:pick(d,'title')||L.title||('Ders '+li),lqid:lid,pos:L.pos??li,au,yt:ytu(pick(d,'videoUrl','video')||pick(L,'videoUrl')||''),dur:+pick(d,'duration')||+L.duration||0,cover:pick(d,'originalImageUrl','imageUrl','image')||pick(L,'originalImageUrl','imageUrl','image')||'',lvl:pick(d,'level')||C.lvl,done:(+pick(L,'percentCompleted')||0)>=100,tags:Array.isArray(d.tags)?d.tags.slice(0,6):[],sents,ts};
     if(!sents.length){const t=pick(d,'text','content');if(t)o.t=String(t)}if(!sents.length&&!o.t&&!au)continue;
     C.lessons.push(o);nLes++;if(au)nAu++}
    if(C.lessons.length)pack.courses.push(C)}}
@@ -230,3 +230,13 @@ window.lqTsRepair=async function(force){let tot=0,seen=0;const done=D.lqtsFix||(
  if(tot)try{toast('🎯 '+tot+' dersin ses–yazı zamanı LingQ\'nun kendi zamanlarıyla düzeltildi',6000)}catch(e){}
  return{fixed:tot,matched:seen}};
 (function lqTsBoot(k){if(window.booted&&typeof D!=='undefined'&&D.texts){setTimeout(()=>{try{lqTsRepair()}catch(e){}},2500)}else if(k<60)setTimeout(()=>lqTsBoot(k+1),1000)})(0);
+// Kapakların büyük aslı (Pilot 24.12): kayıtlı adres 200×200 küçük kopya; kapak.json küçük kopya → aynı resmin aslı. Yalnız gösterim, kayıt değişmez.
+// kapak.json: {klasör:{küçük ad:asıl ad}}; asıl ad '' = küçük ad + '-orig'. Aslı açılmazsa küçük kopyaya dönülür.
+var lxHiMap=null;const lxHiBad=new Set(),lxHiBack=new Map(),LX_HI='https://static.lingq.com/media/resources/';
+function lxHi(u){if(!lxHiMap||typeof u!=='string'||!u.startsWith(LX_HI))return u;const p=u.slice(LX_HI.length).split('?')[0],i=p.lastIndexOf('/'),d=p.slice(0,i),f=p.slice(i+1),m=lxHiMap[d];
+ if(!m||!Object.prototype.hasOwnProperty.call(m,f))return u;const v=m[f],h=LX_HI+d+'/'+(v||f.replace(/(\.\w+)$/,'-orig$1'));if(lxHiBad.has(h))return u;lxHiBack.set(h,u);return h}
+document.addEventListener('error',e=>{const x=e.target;if(!x||x.tagName!=='IMG')return;const h=x.getAttribute('src'),lo=lxHiBack.get(h);if(!lo)return;e.stopImmediatePropagation();lxHiBad.add(h);x.src=lo},true);
+// depo kataloğunda kapağı boş kalan kurslar (kapak.json 'kurs': 'dil:LingQ no' → küçük kopya)
+function lxHiCourse(c){const v=lxHiMap&&lxHiMap.kurs&&c.lqid?lxHiMap.kurs[c.l+':'+c.lqid]:'';return v?LX_HI+v:''}
+function lxHiSwap(){document.querySelectorAll('img[src^="'+LX_HI+'"]').forEach(x=>{const h=lxHi(x.getAttribute('src'));if(h!==x.getAttribute('src'))x.src=h})}
+fetch('kapak.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j==='object'){lxHiMap=j;lxHiSwap()}}).catch(()=>{});
