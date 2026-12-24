@@ -1,0 +1,21 @@
+// v898: sözlük listesinde resme dokununca orta boy pencere açılır (kart açılmaz), dokununca/geri ile kapanır; kelimeye dokununca kart açılır; resimsiz satırda kart; kaydırma ve uzun basma (seçim) eskisi gibi. en/de/ru, açık/koyu
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');const SHOT=process.env.SHOT;
+(async()=>{const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});const cx=await b.newContext({viewport:{width:412,height:915},deviceScaleFactor:2,hasTouch:true,isMobile:true,serviceWorkers:'block'});const p=await cx.newPage(),er=[];p.on('pageerror',e=>er.push(e.message));
+await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);
+const cdp=await cx.newCDPSession(p),T=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]}),tap=async q=>{await T('touchStart',q.x,q.y);await p.waitForTimeout(60);await T('touchEnd');await p.waitForTimeout(350)};
+const zoom=()=>p.evaluate(()=>{const i=document.querySelector('#lxPicZoom img');if(!i)return null;const r=i.getBoundingClientRect();return{w:r.width,h:r.height,cx:r.left+r.width/2,cy:r.top+r.height/2,nw:i.naturalWidth}}),sheet=()=>p.evaluate(()=>!!document.querySelector('#sh').innerHTML);
+await p.evaluate(async()=>{const v=document.createElement('canvas');v.width=900;v.height=1200;const g=v.getContext('2d');g.fillStyle='#2471a3';g.fillRect(0,0,900,1200);g.fillStyle='#fff';g.fillRect(200,300,500,600);await putImgs([['zz0',await new Promise(r=>v.toBlob(r,'image/png'))]])});
+for(const l of['en','de','ru'])for(const th of['light','dark']){
+ await p.evaluate(([l,th])=>{document.querySelector('#sh').innerHTML='';D.lang=l;document.documentElement.dataset.theme=th;D.words={};D.words[l+':resimli']={w:'resimli',l,s:1,lv:1,tr:'a',en:'x',ex:'A resimli.',img:'zz0',imgs:['zz0']};D.words[l+':bos']={w:'bos',l,s:1,lv:1,tr:'b',en:'y',ex:'A bos.'};dq='';DV++;go('dict')},[l,th]);
+ await p.waitForFunction(()=>{const i=document.querySelector('#dlist img.th');return i&&i.naturalWidth});await p.waitForTimeout(300);
+ const at=(s,t)=>p.evaluate(([s,t])=>{const row=[...document.querySelectorAll('#dlist .drow')].find(r=>r.dataset.k.endsWith(t)),r=row.querySelector(s).getBoundingClientRect();return{x:r.left+Math.min(r.width/2,60),y:r.top+r.height/2}},[s,t]);
+ const im=await at('img.th','resimli');await tap(im);const z=await zoom();assert(z,l+' resme dokununca büyür');assert(!await sheet(),'kart açılmaz');assert.equal(z.nw,900,'küçük resim değil aslı');assert(z.w>220&&z.w<412*.8&&z.h<915*.55,'orta boy '+JSON.stringify(z));assert(Math.abs(z.cx-206)<1&&Math.abs(z.cy-457.5)<1,'ortalı');
+ if(SHOT)await p.screenshot({path:`${SHOT}/pop-${l}-${th}.png`});
+ await tap(im);assert.equal(await zoom(),null,'dokununca kapanır');assert(!await sheet(),'alttaki satır açılmaz');await p.waitForTimeout(400);
+ await tap(im);assert(await zoom());await tap({x:200,y:880});assert.equal(await zoom(),null,'dışına dokununca kapanır');await p.waitForTimeout(400);
+ await tap(im);assert.equal(await p.evaluate(()=>{const t=lxBackTarget(),i=t.el.id;t.close();return i}),'lxPicZoom');assert.equal(await zoom(),null);
+ await tap(await at('.di b','resimli'));assert(await sheet(),'kelimeye dokununca kart');assert.equal(await zoom(),null);await p.evaluate(()=>{document.querySelector('#sh').innerHTML=''});
+ await tap(await at('.dimg','bos'));assert(await sheet(),'resimsiz satırda kart');await p.evaluate(()=>{document.querySelector('#sh').innerHTML=''});
+ await T('touchStart',im.x,im.y);await p.waitForTimeout(750);await T('touchEnd');await p.waitForTimeout(250);assert(await p.evaluate(()=>!!window.dSel&&dSel.size===1),'uzun basınca seçim');assert.equal(await zoom(),null);
+ await tap(im);assert.equal(await zoom(),null,'seçim modunda büyümez');await p.evaluate(()=>{if(window.dSel)(window.dSelEnd||window.dSelStop||(()=>{dSel=null;document.body.classList.remove('dsel-mode');document.querySelectorAll('#dSelBar,.dselbar').forEach(x=>x.remove())}))()})}
+assert.deepEqual(er,[]);console.log('PASS dict-list-pic-v898');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

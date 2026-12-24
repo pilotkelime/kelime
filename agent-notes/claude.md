@@ -1339,3 +1339,8 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - My Mistakes gece görevinin talimatı ana sohbette güncellenecek (docs/my-mistakes-gece-gorevi.md). Sabah shadowing oturumunda çözülen cümleye asistan açıkça "Solved" demeli (shadowing-coach becerisine öneri verildi; kaydı Pilot'ta).
 - Kütüphanenin kendi (eklenmiş dersler) Filtrele penceresine Tür/Süre/Dersler eklenmedi: orada tür zaten sekmelerde (Video/Sesli/Okuma). İstenirse aynı kalıp oraya da konur.
 - SÜRÜM NOTU: 896 numarasını aynı anda çalışan başka bir Claude oturumu aldı (commit adı 'v895: dictionary row leaves the list…', APPV=896); Keşfet süzgeçleri bu yüzden v897.
+
+## 24.12.2026 — v898: sözlük listesinde resme dokununca büyür
+- Pilot (sesli): sözlükte gezerken resme hafif dokununca resim pencere gibi büyüsün (tam ekran değil, şimdikinden büyük); karta girmek için kelimeye dokunur.
+- lemma.js dictBind: img.th dokunuşu → lxListPic (aslı getImg ile; en çok 340 px / ekranın %74'ü) → #lxPicZoom.pop; kapatma ve geri hareketi v883'teki ortak yol. Resimsiz satır, kaydırma, uzun basış (seçim), seçim modu değişmedi.
+- Test: tests/dict-list-pic-v898.cjs (en/de/ru, açık/koyu). Pilot'un telefonunda denenmedi.
