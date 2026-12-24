@@ -20,7 +20,7 @@ out.wr2=await p.evaluate(()=>document.querySelector('.sm-gap.ok')!=null);assert.
 // Dikte
 await p.evaluate(()=>{window.speak=()=>{};setMode('dict')});await p.waitForTimeout(400);
 out.dict=await p.evaluate(()=>({play:!!document.querySelector('.sm-play'),inp:!!document.getElementById('sa')}));assert.ok(out.dict.play&&out.dict.inp);
-await p.evaluate(()=>{document.getElementById('sa').value=q.cur.w;dictAns()});assert.ok(await p.evaluate(()=>document.querySelector('.fb.ok')!=null));
+await p.evaluate(()=>{document.getElementById('sa').value=q.cur.w;dictAns()});assert.ok(await p.evaluate(()=>document.querySelector('.lx-pop')!=null));
 // Hızlı
 await p.evaluate(()=>setMode('fast'));await p.waitForTimeout(300);
 await p.evaluate(()=>fastGo());await p.waitForTimeout(300);

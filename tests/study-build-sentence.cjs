@@ -22,7 +22,7 @@ const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),
   o.fits=[...document.querySelectorAll('.sb-t,.sm-foot button')].every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.height>=44});o.ov=document.scrollingElement.scrollWidth-innerWidth;
   // yeni tur: hatasız kur → doğru sayılır
   q=null;draw();await W(300);for(const t of want){[...document.querySelectorAll('#sbBank .sb-t')].find(e=>!e.disabled&&e.textContent===t).click()}document.getElementById('sc').click();await W(80);
-  o.clean=[q.sbOk,q.ok,/Doğru/.test(document.getElementById('sf').textContent)];
+  o.clean=[q.sbOk,q.ok,/Doğru/.test(document.querySelector('.lx-pop')?.textContent||'')];
   // ipucu sıradaki doğru kelimeyi koyar
   q=null;draw();await W(300);document.querySelector('[onclick="sbHint()"]').click();await W(50);o.hint=document.querySelector('#sbLine .sb-t').textContent===want[0];
   out[l]=o}

@@ -1411,3 +1411,12 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Pilot (ekran görüntüsü, ders > kelimeler > Çalış > Öğren): iki resim yan yana kesik, sözlük ve yıldız resmin üstünde. Sebep: v725'te köşe yuvarlaması için resim kutusu daraltılmıştı. Şimdi study.js studySlides(): her resim .pslide (tam genişlik, snap), .pdots gösterge; picsFor kullanan her yer (Öğren, Test, Boşluk, Cümle kur). Genel pics() (sözlük vb.) değişmedi.
 - Soru kartında üst şerit: sözlük sol, noktalar orta, yıldız sağ (karar: resme binmez).
 - Test: study-pic-swipe-v914 (gerçek dokunma, en/de/ru, açık/koyu, 835/700 px). Önceden de kırık: study-audio-redesign, lesson-study-new, lesson-word-study. Pilot'un telefonunda görülmedi.
+
+## 24.12.2026 — v916: Öğren ve Boşluk tek ekrana sığar, soru şeridi, ortada tik
+- Pilot (ekran görüntüleri 14:43–14:52): "aşağı yukarı olmasın", "Bilmiyorum'u sözlük ve yıldızın yanına", "resim küçülmesin", "Harika uyarısı ortada görsel çıksın", "ses Öğren'de gelmedi", "resim/soru alakasız, hatalıya bayrak nasıl koyacağız".
+- Şerit (study.js studyStrip): sözlük · bayrak · Bilmiyorum · hoparlör · yıldız (Öğren, Zayıf, Boşluk). Bu modlarda üst çubukta hoparlör yok. İlerleme Ayarlar satırında (lProg). studyFit(): taşarsa önce şıklar sıkışır, sonra resim taşan kadar küçülür (--pich).
+- studyPop(): doğruda ortada tik; .fb.ok kalktı. Yanlışta ilgisiz şıklar kapanır, yerlerine Devam gelir.
+- SES: üstteki hoparlör yalnız conf().autoSound anahtarıydı. Artık studySay() okur; studyAuto() Öğren'de yeni kelimeyi autoSound açıksa okur (anahtar: Çalışma ayarları > Kelimeyi otomatik oku). Cevap kelimenin kendisiyse önce cevap istenir.
+- CÜMLE HATASI: dersten çalışırken anlam ve resim studySenseIx anlamından, cümle hep w.ex'ten (1. anlam) geliyordu. studyEx(w) sorulan anlamın cümlesini verir (Boşluk, Cümle kur); cümlesi yoksa o kelime Boşluk'ta sorulmaz.
+- Bayrak SORULAN anlama konur (lxSenseFlagSet), tek anlamlıda karta (lxFlagSet).
+- Test: study-one-screen-v916. Önceden de kırık: lesson-word-study, lesson-study-new, study-audio-redesign, lesson-settings-v767. Pilot'un telefonunda görülmedi.
