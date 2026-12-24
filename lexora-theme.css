@@ -5315,3 +5315,24 @@ body.lx-swiping #dlist{overflow-x:clip}
 .lx-rep-file{margin:0}.lx-rep-file>summary{min-height:44px;color:var(--muted)}.lx-rep-file .lx-rep-more-b{padding:4px 0}
 #v .lx-gem .lx-gem-seg button{min-height:44px!important}
 .lx-rep-row>[hidden]{display:none!important}
+/* v905: ders kelimeleri araması: tek kutu + kapsam seçici (Bu derste / Tüm kursta) */
+.lw-box{flex-shrink:0;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:20px;border:1px solid var(--line);background:color-mix(in srgb,var(--ac) 7%,var(--card))}
+.lw-scope{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:color-mix(in srgb,var(--fg) 8%,transparent)}
+.lesson-words-sheet .lw-scope button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;width:100%;min-height:44px;margin:0;padding:0 8px;border:0;border-radius:12px;background:none;box-shadow:none;color:var(--fg);font-size:15px;font-weight:700;white-space:nowrap}
+.lesson-words-sheet .lw-scope button.on{background:var(--card);color:var(--ac);box-shadow:0 1px 4px rgb(0 0 0/.18)}
+.lw-scope em{font-style:normal;min-width:24px;padding:2px 7px;border-radius:12px;box-sizing:border-box;text-align:center;font-size:13px;line-height:1.4;background:color-mix(in srgb,var(--fg) 10%,transparent);color:inherit}
+.lw-scope .on em{background:var(--ac);color:var(--card)}
+.lw-scope em[hidden],.lesson-words-tools[hidden],.lesson-words-sheet>.lesson-words-list[hidden]{display:none!important}
+.lesson-words-sheet .lw-where{margin:0;padding:0 4px;text-align:center;font-size:13px;line-height:1.35;color:var(--muted);overflow-wrap:anywhere}
+.lw-res .lw-fnote{margin:0 2px 8px;text-align:left}
+.lw-res .lw-gh{display:flex;align-items:center;gap:8px;margin:14px 2px 8px;font-size:14px;font-weight:800;text-align:left}
+.lw-res .lw-gh span{min-width:0;overflow-wrap:anywhere}
+.lw-res .lw-gh i{flex:none;font-style:normal;font-size:12px;padding:2px 8px;border-radius:10px;background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac)}
+.lesson-words-list .lvc.lkn{background:#2fa36b;color:#fff}
+/* arama açıkken pencere boyu sabit: yazdıkça kutu yerinden oynamaz */
+.msh.lesson-words-sheet:has(>.lw-res:not([hidden])){height:85dvh}
+.lesson-words-sheet .lw-res .lw-fres small{margin:0;color:var(--fg);font-size:15px;line-height:1.45;font-weight:500;opacity:1}
+.lw-none{padding:18px 8px;text-align:center}.lw-none>b{display:block;overflow-wrap:anywhere}
+.lesson-words-sheet .lw-none .lw-goc{display:block;width:100%;height:auto;min-height:48px;margin:12px 0 0;padding:10px 12px;border-radius:14px;border:1px solid var(--ac);background:color-mix(in srgb,var(--ac) 12%,var(--card));color:var(--ac);font-weight:700;text-align:center;white-space:normal}
+.w.lw-hit{animation:lwhit 2.6s ease-out}
+@keyframes lwhit{0%,65%{box-shadow:0 0 0 3px var(--ac);border-radius:6px}100%{box-shadow:0 0 0 3px transparent;border-radius:6px}}

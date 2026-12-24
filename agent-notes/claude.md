@@ -1358,3 +1358,9 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Ders kelimeleri: yeni süzgeç 'phr' (1–4, ✓, yok say); eklemek isteğe bağlı, sayılara girmez, ✓ ile bilinen sayısı artar. "Yok sayılan" kutusu yarım genişlik.
 - "rich in three years" gibi in + sayı + zaman önerilmez (TIMEQ, en/de/ru).
 - Test: phrase-fill-v901 (en/de/ru, metin/sesli). Bilinen: iki kelimesi de sarı/mavi olan öbekte yalnız aradaki boşluk soluk mavi. Pilot'un telefonunda denenmedi.
+
+## 24.12.2026 — v905: ders kelimelerinde arama tek kutu + "Bu derste / Tüm kursta"
+- İstek (Pilot): bilinen kelime de olsa ders içinde bulunsun; "Kursta ara"nın mantığı anlaşılmıyor, kutu daha şekilli olsun. NEDEN: arama yalnız seçili süzgecin satırlarını süzüyordu; bilinen kelimenin listede satırı hiç yoktu.
+- Yeni (library.js lwFind, lwFindRows, lwByMeaning, lwGo; css .lw-box/.lw-scope): arama süzgece ve seviyeye bakmaz; yazdıkça iki kapsamın sayısı görünür; kelime başından eşleşir (3 harfe kadar önce tam kelime), metinde yoksa Türkçe anlamdan bulur. Arama açıkken süzgeçler gizli, boşalınca geri gelir. Bilinen kelime satırı data-k="kn". Tek dersli/kurssuz derste kapsam düğmesi yok. #lwFind artık "Tüm kursta" düğmesi.
+- lwGo(i,j,kelime): sonuca dokununca o dersin O CÜMLESİNE gider ve kelime parlar (.lw-hit); metin/sesli/video ve üç mod ortak. Oynatıcı yüklenene kadar vlSeeking konumu tutar.
+- Test: lesson-search-v905 (en/de/ru × metin/sesli × 3 mod, 300 ders + 45 bin kelime ~45 ms). Zaten kırık olanlar: lesson-words-layout, lesson-word-study, lesson-study-new, lesson-longpress, lesson-swipe. Pilot'un telefonunda denenmedi.
