@@ -1,4 +1,4 @@
-// v880: (1) çok anlamlı kartta küçük resme basılı tutunca büyür, bırakınca kapanır; tek dokunuş, kısa basış ve kaydırma büyütmez; tek resimli kartta yok.
+// v880: (1) çok anlamlı kartta küçük resme basılı tutunca büyür, bırakınca AÇIK KALIR (v883), yeniden dokununca ya da geri hareketiyle kapanır; tek dokunuş, kısa basış ve kaydırma büyütmez; tek resimli kartta yok.
 // (2) sözlük aramasında mikrofon kutunun içinde; yazı varken yerinde ✕, silince mikrofon geri gelir. en/de/ru, açık/koyu.
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');const SHOT=process.env.SHOT;
 (async()=>{const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});const cx=await b.newContext({viewport:{width:412,height:915},deviceScaleFactor:2,hasTouch:true,isMobile:true,serviceWorkers:'block'});const p=await cx.newPage(),er=[];p.on('pageerror',e=>er.push(e.message));
@@ -27,7 +27,16 @@ for(const l of['en','de','ru'])for(const th of['light','dark']){
  await T('touchStart',q.x,q.y);await p.waitForTimeout(700);const z=await zoom();assert(z,'basılı tutunca büyür');assert.equal(z.src,q.src,'2. anlamın resmi');assert(z.w>q.w*1.7&&z.l>=0&&z.r<=412&&z.t>=0&&z.b<=915,JSON.stringify(z));
  await T('touchMove',q.x,q.y-40);await p.waitForTimeout(100);assert(await zoom(),'büyükken parmak oynasa da açık');
  if(SHOT)await p.screenshot({path:`${SHOT}/c-${l}-${th}.png`});
- await T('touchEnd');await p.waitForTimeout(150);assert.equal(await zoom(),null,'bırakınca kapanır');assert.equal(await p.evaluate(()=>document.querySelectorAll('#sh .pgrid img.pic').length),4,'kart açık kalır');assert.equal(await p.evaluate(()=>document.querySelector('#sh').scrollTop),sy,'kart yerinde');
+ await T('touchEnd');await p.waitForTimeout(1200);assert(await zoom(),'bırakınca açık kalır');
+ const tap=async(x,y)=>{await T('touchStart',x,y);await p.waitForTimeout(60);await T('touchEnd');await p.waitForTimeout(250)};
+ // kapatma dokunuşu: resmin üstünde, karartıda; hemen ardından ve uzun basarak. Alttaki kart hiçbirinde etkilenmez.
+ const snap=()=>p.evaluate(()=>document.querySelector('#sh').innerHTML.length+'|'+document.querySelectorAll('#sh2').length),s0=await snap();
+ await tap(q.x,q.y);assert.equal(await zoom(),null,'dokununca kapanır');assert.equal(await snap(),s0,'kart değişmez');
+ const hold=async()=>{await p.waitForTimeout(650);await T('touchStart',q.x,q.y);await p.waitForTimeout(600);await T('touchEnd');assert(await zoom(),'yeniden büyür')};
+ await hold();await tap(206,8);assert.equal(await zoom(),null,'karartıya dokununca kapanır');assert.equal(await snap(),s0);
+ await hold();await T('touchStart',q.x,q.y);await p.waitForTimeout(700);assert(await zoom());await T('touchEnd');await p.waitForTimeout(250);assert.equal(await zoom(),null,'uzun dokunuşla da kapanır, yeniden açılmaz');assert.equal(await snap(),s0);
+ await hold();assert.equal(await p.evaluate(()=>{const t=lxBackTarget();const i=t.el.id;t.close();return i}),'lxPicZoom','geri önce resmi kapatır');assert.equal(await zoom(),null);
+assert.equal(await p.evaluate(()=>document.querySelectorAll('#sh .pgrid img.pic').length),4,'kart açık kalır');assert.equal(await p.evaluate(()=>document.querySelector('#sh').scrollTop),sy,'kart yerinde');
  // tek resimli kart
  await p.evaluate(l=>{document.querySelector('#sh').innerHTML='';card('solo','A solo.',l)},l);await p.waitForFunction(()=>{const i=document.querySelector('#sh .pimg img.pic');return i&&i.naturalWidth});const s=await p.evaluate(()=>{const r=document.querySelector('#sh .pimg img.pic').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+40}});await T('touchStart',s.x,s.y);await p.waitForTimeout(600);assert.equal(await zoom(),null);await T('touchEnd')}
 assert.deepEqual(er,[]);console.log('PASS pic-hold-search-v880');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

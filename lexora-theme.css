@@ -5174,7 +5174,7 @@ dialog.lx-ask button small{font-weight:500;font-size:.8rem;opacity:.85;color:inh
 
 /* v880: çok anlamlı kartta küçük resme basılı tutunca geçici büyütme */
 #sh .pgrid .pimg img.pic{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
-#lxPicZoom{position:fixed;inset:0;z-index:100001;display:grid;place-items:center;background:rgba(0,0,0,.72);pointer-events:none;animation:lxpz .14s ease-out}
+#lxPicZoom{position:fixed;inset:0;z-index:100001;display:grid;place-items:center;background:rgba(0,0,0,.72);touch-action:none;-webkit-user-select:none;user-select:none;animation:lxpz .14s ease-out}
 #lxPicZoom img{display:block;object-fit:contain;border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
 @keyframes lxpz{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){#lxPicZoom{animation:none}}
