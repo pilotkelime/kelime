@@ -38,17 +38,20 @@ function clozePlay(p,all){const need=1,usable=all.filter(w=>smBlank(w));if(!smSe
  if(q.i>=q.list.length)return smEnd(p,'Boşluk doldur');
  const w=q.list[q.i],b=smBlank(w),ty=so().clType||'mix',type=ty==='mix'?(q.i%2?'wr':'mc'):ty,cur=`<small>${q.i+1} / ${q.list.length}</small>`,
   seg=smSeg('clType',[['mix','Karışık'],['mc','Seçenekli'],['wr','Yazarak']]),
-  body=`${typeof studyStrip==='function'?studyStrip(smK(w),'clozeAns(-1)'):''}${picsOf(w)}<div class="sm-sent">${esc(b.pre)}<span class="sm-gap" id="gap">${'_'.repeat(Math.max(4,Math.min(10,b.form.length)))}</span>${esc(b.post)}</div><div class="sm-hint">${esc(defOf(w))}</div>`;
+  body=`${typeof studyStrip==='function'?studyStrip(smK(w),'clozeAns(-1)',1):''}${picsOf(w)}<div class="sm-sent">${esc(b.pre)}<span class="sm-gap" id="gap">${'_'.repeat(Math.max(4,Math.min(10,b.form.length)))}</span>${esc(b.post)}<span class="cl-tr${so().img&&hasPic(w)?'':' nopic'}" id="clTr" hidden>${esc(defOf(w))}</span></div>`;
  q.cur=w;q.done=false;
  if(type==='mc'){q.opt=mix([w,...smDistract(w,usable,3)]);p.innerHTML=smShell(cur+seg,body,q.opt.map((o,j)=>`<button class="sm-opt" onclick="clozeAns(${j})">${esc(o.w)}</button>`).join('')+'<div id="sf"></div>')}
  else{p.innerHTML=smShell(cur+seg,body,`<input id="sa" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Boşluğa gelen kelime"><button class="known" id="sc">Kontrol et</button><div id="sf"></div>`);const inp=$('#sa');inp.focus();$('#sc').onclick=()=>clozeAns(-2);inp.onkeydown=e=>{if(e.key==='Enter')clozeAns(-2)}}lFit()}
+// v917 (Pilot: "anlam kopya veriyor", "yer daraltmasın, beklemeyelim"): Boşluk'ta anlam gizli gelir. Şeritteki 🇹🇷 açar/kapatır; resmin alt kenarına bant olarak biner, yer kaplamaz.
+// Cevap verince kendiliğinden açılır (geçiş süresi değişmez) ve 🇹🇷 yerine hoparlör gelir.
+function clozeTr(on){const e=document.getElementById('clTr');if(!e)return;e.hidden=on===undefined?!e.hidden:!on;const b=document.querySelector('#p .sstrip .qtr');if(b)b.setAttribute('aria-pressed',String(!e.hidden))}
 function clozeAns(j){if(q.done)return;const w=q.cur,b=smBlank(w);let ok,typed='';
  if(j>=0)ok=q.opt[j]===w;else if(j===-1)ok=false;else{typed=($('#sa')||{}).value||'';if(!nrm(typed))return;ok=nrm(typed)===nrm(b.form)||nrm(typed)===nrm(w.w)}
- q.done=true;const near=!ok&&typed&&nrm(b.form).length>=5&&lev(nrm(typed),nrm(b.form))<=1;
+ q.done=true;clozeTr(true);{const t=document.querySelector('#p .sstrip .qtr');if(t){t.className='qsay';t.innerHTML=STUDY_SOUND_ICON;t.setAttribute('aria-label','Kelimeyi dinle');t.title='Dinle';t.onclick=studySay}}const near=!ok&&typed&&nrm(b.form).length>=5&&lev(nrm(typed),nrm(b.form))<=1;
  const gap=$('#gap');if(gap){gap.textContent=b.form;gap.className='sm-gap '+(ok?'ok':'bad')}
  document.querySelectorAll('.sm-opt').forEach((x,i)=>{if(q.opt&&q.opt[i]===w)x.classList.add('ok');else if(i===j)x.classList.add('bad');x.disabled=true});
  smResult(w,ok);const f=$('#sf'),keep=q;
- if(ok)lPop('Doğru!');else document.querySelectorAll('.sm-opt').forEach(x=>{if(!x.classList.contains('ok')&&!x.classList.contains('bad'))x.hidden=true});f.innerHTML=ok?'':`<div class="fb bad">${near?'Çok yaklaştın! ':''}❌ Doğrusu: <b>${esc(b.form)}</b> = ${esc(defOf(w))}</div><button class="known" onclick="smNext()">Devam</button>`;
+ if(ok)lPop('Doğru!');else document.querySelectorAll('.sm-opt').forEach(x=>{if(!x.classList.contains('ok')&&!x.classList.contains('bad'))x.hidden=true});f.innerHTML=ok?'':`<div class="fb bad">${near?'Çok yaklaştın! ':''}❌ Doğrusu: <b>${esc(b.form)}</b></div><button class="known" onclick="smNext()">Devam</button>`;
  lFit();if(ok)setTimeout(()=>{if(q===keep)smNext()},900)}
 function smNext(){q.i++;draw()}
 // ---------- Dikte ----------

@@ -1420,3 +1420,9 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - CÜMLE HATASI: dersten çalışırken anlam ve resim studySenseIx anlamından, cümle hep w.ex'ten (1. anlam) geliyordu. studyEx(w) sorulan anlamın cümlesini verir (Boşluk, Cümle kur); cümlesi yoksa o kelime Boşluk'ta sorulmaz.
 - Bayrak SORULAN anlama konur (lxSenseFlagSet), tek anlamlıda karta (lxFlagSet).
 - Test: study-one-screen-v916. Önceden de kırık: lesson-word-study, lesson-study-new, study-audio-redesign, lesson-settings-v767. Pilot'un telefonunda görülmedi.
+
+## 24.12.2026 — v917: Boşluk'ta anlam gizli, bayrak görünen resme, dolu yıldız
+- Pilot 15:10–15:14: "anlam kopya veriyor; istediğimde bakayım; yer daraltmasın, bekletmesin". Boşluk şeridinde hoparlör yerine 🇹🇷 (.qtr, clozeTr); anlam resmin alt kenarına bant (#clTr, absolute), yer kaplamaz. Cevapta kendiliğinden açılır, düğme hoparlöre döner; geçiş süresi aynı (900 ms).
+- Bayrak (kırmızı ve sarı) EKRANDAKİ resmin anlamına; kaydırınca simge yenilenir (studyFlagSync). Kartın tamamı bayraklıysa dokunmak yalnız görünen anlamınkini kaldırır.
+- Yıldız: starSvg(on), seçili = dolu altın sarısı (icons.js ⭐ ile ☆ için aynı boş yıldızı çiziyordu).
+- Test: study-one-screen-v916 genişletildi. Pilot'un telefonunda görülmedi.
