@@ -224,7 +224,7 @@ const LX_UNDO='claudeFixUndo';
 async function lxClaudeUndoGet(){const db=await dataDb();return new Promise((ok,no)=>{const t=db.transaction('kv','readonly'),r=t.objectStore('kv').get(LX_UNDO);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>no(r.error)})}
 // v813: düzeltmeleri uygulayan tek yer (elle yükleme ve Drive'dan otomatik alma). Çağıran lxRepairGuard içinde olmalı.
 async function lxClaudeCommit(ok,say=()=>{},join=false){
-     if(noSave||saving||window.lexoraRestoreStale?.())throw Error('Kayıt meşgul. Tekrar dene.');
+     if(saving&&typeof lxSaveWait==='function')await lxSaveWait();if(noSave||saving||window.lexoraRestoreStale?.())throw Error('Kayıt meşgul. Tekrar dene.');
      await lxBlankEnsure();
      clearTimeout(saveT);saving=true;// döngü boyunca otomatik kayıt kapalı: ya hepsi geri alma kaydıyla birlikte yazılır ya hiçbiri
      const before={},sum={cards:0,added:0,moved:0,redraw:0,fail:[]};
@@ -420,7 +420,7 @@ const LX_FORM_GUIDE=['Bu dosyada bir dil öğrenme sözlüğündeki ÇEKİMLİ B
  'key ve sig değerlerini dosyadan aynen kopyala. Sonuç: {"format":"lexora-form-fix-v1","forms":[{"key":"…","sig":"…","tr":"…","en":"…","root_miss":[]}]} biçiminde düz .json; paketteki her biçim tam bir kez. Dosyayı Drive\'daki "Metni Tamamlananlar" klasörüne bu paketin adıyla kaydet.'];
 function lxFormPack(keys){return JSON.stringify({talimat:LX_FORM_GUIDE,format:'lexora-form-v1',appv:typeof APPV!=='undefined'?APPV:0,at:Date.now(),forms:keys.map(([k,sg])=>{const w=D.words[k],r=D.words[w.of];return{key:k,sig:sg,lang:k.slice(0,2),form:w.w||k.slice(3),tr:lxCPlain(w.tr),en:lxCPlain(w.en),root:r.w||w.of.slice(3),root_pos:String(r.pos||''),root_tr:lxCPlain(r.tr),root_en:lxCPlain(r.en)}})})}
 // Çağıran lxRepairGuard içinde olmalı. Döner: {done, same, skip}
-async function lxFormApply(items){const sum={done:0,same:0,skip:0},list=Array.isArray(items)?items:[];if(!list.length)return sum;if(noSave||saving||window.lexoraRestoreStale?.())throw Error('Kayıt meşgul. Tekrar dene.');
+async function lxFormApply(items){const sum={done:0,same:0,skip:0},list=Array.isArray(items)?items:[];if(!list.length)return sum;if(saving&&typeof lxSaveWait==='function')await lxSaveWait();if(noSave||saving||window.lexoraRestoreStale?.())throw Error('Kayıt meşgul. Tekrar dene.');
  const okS=(v,max)=>typeof v==='string'&&v.trim()&&v.length<=max&&!/[\n\r<>]/.test(v)&&!/^(x|anlam yok)$/i.test(v.trim());let ch=0;
  for(const x of list){const k=x&&x.key,w=typeof k==='string'&&Object.hasOwn(D.words,k)?D.words[k]:null;if(!w||!lxFormPure(k,w)||lxFormSig(w)!==x.sig||!okS(x.tr,160)||x.tr.split(' / ').length>4||x.en!=null&&x.en!==''&&!okS(x.en,160)){sum.skip++;continue}
   const tr=x.tr.trim().replace(/\s+/g,' '),en=okS(x.en,160)?x.en.trim().replace(/\s+/g,' '):w.en;if(tr===lxCPlain(w.tr)&&(en||'')===(lxCPlain(w.en)||''))sum.same++;else{w.tr=tr;if(en)w.en=en;w.amod=Date.now();sum.done++}

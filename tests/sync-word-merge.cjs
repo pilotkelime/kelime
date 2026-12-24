@@ -2,7 +2,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const path=require('node:path'),root=path.join(__dirname,'..');
 const sync=fs.readFileSync(path.join(root,'sync.js'),'utf8').replace('const KEEP_LOST=false;','const KEEP_LOST=true;'); // v784: eski kural burada sınanır; yeni varsayılan: sync-device-wins.cjs
-const html=fs.readFileSync(path.join(root,'index.html'),'utf8');assert.match(html,/async function flush\(\)\{[^\n]*lexoraRestoreStale/);
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');assert.match(html,/function flush\(\)\{[^\n]*lexoraRestoreStale/);
 const copy=v=>structuredClone(v);
 function fixture(){
  const key='en:newcard',word={w:'newcard',tr:'yeni kart',sc:{reps:4}},D={words:{[key]:word},texts:[],courses:[],revlog:[]};

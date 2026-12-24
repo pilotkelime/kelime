@@ -21,13 +21,13 @@ function wordVal(l,w){try{const r=typeof fqRank==='function'?fqRank(l,w):0;if(!r
 // Kelime durumu: 0 mavi/yok sayılan, 1–4 LingQ seviyesi, 5 bilinen
 function wordSt(w){if(!w)return 0;if(w.s==2)return 5;if(w.s==1)return Math.max(1,Math.min(4,+w.lv||1));return 0}
 // Her kelimenin ulaştığı en yüksek durum D.wcst'de tutulur: aynı adım iki kez coin vermez (seviye düşüp çıkınca tekrar kazanılmaz)
-let wcDV=-1;function wcScan(){try{if(!window.booted||!D||!D.words||typeof DV==='undefined'||DV===wcDV)return;wcDV=DV;const M=D.wcst=D.wcst||{},init=!D.wcInit,day=dkey(),live=day>=COIN_CUT2&&!init;let ch=false;const gain={};
+let wcDV=-1;function wcScan(){try{if(!window.booted||!D||!D.words||typeof DV==='undefined'||DV===wcDV)return;/* v921: kullanıcı ekrana dokunurken tarama yapma (bütün sözlüğü gezer); bir sonraki turda yapılır */if(Date.now()-(window.__lt||0)<1500)return;wcDV=DV;const M=D.wcst=D.wcst||{},init=!D.wcInit,day=dkey(),live=day>=COIN_CUT2&&!init;let ch=false;const gain={};
  const WS=D.words;for(const k in WS){const w=WS[k];if(!w||(!w.s&&!M[k]))continue;const st=wordSt(w),old=M[k]||0;if(st<=old||k.indexOf('#')>=0)continue;const l=k.slice(0,k.indexOf(':'));
   if(live){if(typeof fqReady==='function'&&!fqReady(l)){if(typeof fqLoad==='function')fqLoad(l).then(()=>{wcDV=-1});wcDV=-1;continue}gain[l]=(gain[l]||0)+(st-old)*wordVal(l,w)}
   M[k]=st;ch=true}
  if(init||day<COIN_CUT2){D.wcInit=1}
  for(const[l,n]of Object.entries(gain))logAct('wv',n,l);
- if(ch){clearTimeout(saveT);saveT=setTimeout(flush,800)}}catch(e){}}
+ if(ch){clearTimeout(saveT);saveT=setTimeout(flushSoon,800)}}catch(e){}}
 setInterval(wcScan,2500);
 function coins(k,l){return Math.floor(coinsF(k,l)+1e-9)}
 // Rütbe: toplam coin'e göre

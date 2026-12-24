@@ -3,8 +3,10 @@ function hintFmt(h){return esc(String(h||'')).replace(/&lt;(\/?)b&gt;/g,'<$1b>')
 const DEF_CONF={new:{delays:[1,10],ints:[1,4],initialFactor:2500,perDay:20},rev:{perDay:200,ease4:1.3,hardFactor:1.2,ivlFct:1,maxIvl:36500},lapse:{delays:[10],mult:0,minInt:1},learnAhead:20,rollover:4};
 const MIN=6e4,DAY=864e5;
 function conf(){if(!D.conf)D.conf=JSON.parse(JSON.stringify(DEF_CONF));const c=D.conf;if(!c.rst471){c.rst471=1;if(c.new)c.new.perDay=20;D.day=null}if(!c.rv200){c.rv200=1;if(c.rev)c.rev.perDay=200}if(!c.nd1){c.nd1=1;if(c.new)c.new.perDay=1;_nq=null;window.NPV=(window.NPV||0)+1}if(!c.np20){c.np20=1;if(c.new)c.new.perDay=20;_nq=null;window.NPV=(window.NPV||0)+1}return c}// v753 np20: günlük yeni kart bir kerelik 20 (her dil); sonra elle değiştirilen korunur
-function dayStart(t){t=t||Date.now();const d=new Date(t);d.setHours(conf().rollover,0,0,0);if(d.getTime()>t)d.setDate(d.getDate()-1);return d.getTime()}
-function today(){const k=new Date(dayStart()).toDateString();if(!D.day||D.day.k!==k)D.day={k,n:0,r:0,nl:{},rl:{}};if(!D.day.nl)D.day.nl={};if(!D.day.rl)D.day.rl={};return D.day}
+/* v921: 'bugünün başlangıcı' kart başına birkaç kez soruluyordu (her seferinde yeni tarih hesabı). Sonuç, gün gerçekten dönene kadar saklanır; verilen bir an için hesap eskisi gibi. */
+function dayStartAt(t){const d=new Date(t);d.setHours(conf().rollover,0,0,0);if(d.getTime()>t)d.setDate(d.getDate()-1);return d.getTime()}
+let _dsC=null;function dayStart(t){if(t)return dayStartAt(t);const now=Date.now(),ro=conf().rollover,c=_dsC;if(c&&c.ro===ro&&now>=c.s&&now<c.e)return c.s;const s=dayStartAt(now),e=dayStartAt(s+26*36e5);_dsC={ro,s,e:e>s?e:s+864e5};return s}
+let _tdS=-1,_tdK='';function today(){const s=dayStart();if(s!==_tdS){_tdS=s;_tdK=new Date(s).toDateString()}const k=_tdK;if(!D.day||D.day.k!==k)D.day={k,n:0,r:0,nl:{},rl:{}};if(!D.day.nl)D.day.nl={};if(!D.day.rl)D.day.rl={};return D.day}
 /* v466 günlük yeni kart sınırı her dil için ayrı (Almanca 20, İngilizce 20) */
 function revDone(deck){const t=today(),lg=dkParse(deck).lg;return lg&&lg!=='all'?(t.rl[lg]||0)-((t.xr||{})[lg]||0):t.r}
 function newQuota(deck){const c=conf(),t=today(),lg=dkParse(deck).lg,ok=lg&&lg!=='all';return Math.max(0,c.new.perDay+(ok?((t.xn||{})[lg]||0):0)-(ok?(t.nl[lg]||0):t.n))}
@@ -124,7 +126,7 @@ function newOrdered(cs){const pool=newPool(cs),sc=new Map(pool.map(x=>[x[0],lxIm
   while(i<S.length||j<P.length){for(let n=0;n<LX_NEW_BLOCK&&(i<S.length||j<P.length);n++){const slot=LX_NEW_SLOTS.includes(n);if(slot&&j<P.length)out.push(P[j++]);else if(i<S.length)out.push(S[i++]);else out.push(P[j++])}}
   return out};
  const R=all.filter(x=>x[1]&&x[1].cfx),U=all.filter(x=>!(x[1]&&x[1].cfx));return mix(R).concat(mix(U))}// v588: hazır kartlar kendi içinde karışır, hazır olmayanlar sona
-let _nq=null,_wn=null;function lxWordN(){const v=window.NPV||0;if(!_wn||_wn.v!==v||_wn.d!==D)_wn={v,d:D,n:Object.keys(D.words).length};return _wn.n}
+let _nq=null;/* lxWordN index.html'de (tek tanım; buradaki ikinci kopya v921'da kaldırıldı, ötekini eziyordu) */
 function newQueue(deck,cs){const key=deck+'|'+dayStart()+'|'+lxWordN()+'|'+newMinLv()+'|'+(typeof fqReady==='function'?lxLangs().map(l=>fqReady(l)?1:0).join(''):'');if(!_nq||_nq.key!==key)_nq={key,keys:newOrdered(cs).map(x=>x[0])};const pool=new Map(newPool(cs).map(x=>[x[0],x]));const out=[];for(const k of _nq.keys){const x=pool.get(k);if(x)out.push(x)}if(out.length<pool.size){_nq=null;return newOrdered(cs)}return out}
 function counts(deck){const now=Date.now(),c=conf(),t=today(),eod=dayStart(now)+DAY,cs=cards(deck);
  return{n:Math.min(newPool(cs).length,newQuota(deck)),l:cs.filter(x=>(x[2].t===1||x[2].t===3)&&x[2].due<eod).length,r:Math.max(0,Math.min(cs.filter(x=>x[2].t===2&&revDue(x,deck,eod)).length,c.rev.perDay-revDone(deck)))}}
@@ -148,9 +150,9 @@ function senseParts(w){const sp=s=>senseList(s).map(x=>x.replace(/^\s*\d+[.)]\s*
 function senseBackfill(){if(conf().xtr489)return 0;conf().xtr489=1;let n=0;const done={};for(const[k,w]of Object.entries(D.words)){if(!w.sn||!w.of||w.extr)continue;const p=D.words[w.of];if(!p)continue;const P=done[w.of]||(done[w.of]=senseParts(p)||[]),x=P[w.sn-1];if(x&&x.extr&&(!w.ex||w.ex===x.ex)){w.extr=x.extr;n++}if(x&&x.ex&&!w.ex){w.ex=x.ex;n++}}if(n){DV++;save()}return n}
 // v509: eski sürümlerde anlam kartlarına ana kelimenin TÜM resimleri kopyalanmıştı (resim sayısı anlam sayısına eşit değilse). Tek seferlik onarım: çocuk kartın resimleri ana kelimeyle aynıysa yalnız kendi anlamının resmi kalır. Ana kelime ve özel (elle değiştirilmiş) resimler değişmez.
 function senseImgFix(){if(conf().imgfix509)return 0;conf().imgfix509=1;let n=0;const J=a=>JSON.stringify(a||[]);const done={};for(const[k,w]of Object.entries(D.words)){if(!w.sn||!w.of)continue;const p=D.words[w.of];if(!p)continue;const pi=p.imgs||(p.img?[p.img]:[]),ci=w.imgs||(w.img?[w.img]:[]);if(ci.length<2||J(ci)!==J(pi))continue;const P=done[w.of]||(done[w.of]=senseParts(p)||[]),x=P[w.sn-1];if(!x)continue;w.imgs=x.imgs.slice();w.img=x.imgs[0]||'';n++}if(n){DV++}save();return n}
-function kidFix(){let n=0;for(const[k,w]of Object.entries(D.words)){if(!w||!w.of)continue;const p=D.words[w.of];if(!p||!p.cfx||w.cfxH===p.cfx)continue;w.hint=p.hint;w.pos=p.pos;w.cefr=p.cefr;w.category=p.category;w.cfxH=p.cfx;n++}if(n){DV++;save()}return n}
+function kidFix(){let n=0;const W=D.words;for(const k in W){const w=W[k];if(!w||!w.of)continue;const p=D.words[w.of];if(!p||!p.cfx||w.cfxH===p.cfx)continue;w.hint=p.hint;w.pos=p.pos;w.cefr=p.cefr;w.category=p.category;w.cfxH=p.cfx;n++}if(n){DV++;save()}return n}
 let _ssDV=-1;function senseSyncLazy(){if(_ssDV===DV)return 0;const n=senseSync()+kidFix();_ssDV=DV;return n}
-function senseSync(){if(!conf().senseCards)return 0;senseBackfill();let n=0;for(const[k,w]of Object.entries(D.words)){if(w.s!=1||w.of||w.sn)continue;const nn=senseNum(w);if(nn<2||w.spl===nn)continue;const P=senseParts(w);if(!P||w.spl===P.length)continue;const cp=o=>JSON.parse(JSON.stringify(o));P.forEach((p,i)=>{const ck=k+'#'+(i+1);if(D.words[ck])return;D.words[ck]={w:w.w,l:w.l,s:1,lv:w.lv||1,tr:p.tr,en:p.en,ex:p.ex,extr:p.extr||undefined,img:p.imgs[0]||'',imgs:p.imgs,deck:w.deck,pos:w.pos,ar:w.ar,hint:w.hint,tags:w.tags,addAt:w.addAt,of:k,sn:i+1,sc:cp(sc(w)),due:w.due,susp:w.susp||undefined};n++});w.spl=P.length}if(n){DV++;save()}return n}
+function senseSync(){if(!conf().senseCards)return 0;senseBackfill();let n=0;const W=D.words;for(const k in W){const w=W[k];if(!w||w.s!=1||w.of||w.sn)continue;const nn=senseNum(w);if(nn<2||w.spl===nn)continue;const P=senseParts(w);if(!P||w.spl===P.length)continue;const cp=o=>JSON.parse(JSON.stringify(o));P.forEach((p,i)=>{const ck=k+'#'+(i+1);if(D.words[ck])return;D.words[ck]={w:w.w,l:w.l,s:1,lv:w.lv||1,tr:p.tr,en:p.en,ex:p.ex,extr:p.extr||undefined,img:p.imgs[0]||'',imgs:p.imgs,deck:w.deck,pos:w.pos,ar:w.ar,hint:w.hint,tags:w.tags,addAt:w.addAt,of:k,sn:i+1,sc:cp(sc(w)),due:w.due,susp:w.susp||undefined};n++});w.spl=P.length}if(n){DV++;save()}return n}
 function senseRoll(w){if(!w||!w.sn||!w.of)return;const p=D.words[w.of];if(!p)return;const ks=[];for(let n=1;n<=12;n++){const x=D.words[w.of+'#'+n];if(x&&x.of===w.of&&x.sn)ks.push([w.of+'#'+n,x])}if(!ks.length)return;if(ks.every(([k,x])=>x.s==2)){p.s=2;p.susp=true}else{const lv=Math.min(...ks.filter(([k,x])=>x.s==1).map(([k,x])=>x.lv||1));if(isFinite(lv))p.lv=lv}}
 const _rk=new Map();function rkOf(k,w){const lg=k.split(':')[0];if(!fqReady(lg))return 1e9;let v=_rk.get(k+'|'+w.w);if(v===undefined){v=fqRank(lg,w)||1e9;_rk.set(k+'|'+w.w,v)}return v}
 function minBy(a,f){let m=a[0];for(let i=1;i<a.length;i++)if(f(a[i],m)<0)m=a[i];return m}
@@ -345,7 +347,9 @@ function revShow(){const v=$('#v'),k=counts(rv.deck),cur=rv.only?[rv.only,D.word
  v.innerHTML=`<div class="rev">${top}${fl}${mk}${sn}<iframe id="cf" sandbox="allow-scripts" allow="autoplay" title="Kart"></iframe>${rv.only&&rv.ans?lxSensePanel(rv.k):''}<div class="rbot">${rv.ans?[['Tekrar','a1','↑'],['Zor','a2','←'],['İyi','a3','→'],['Kolay','a4','↓'],['Biliyorum','a5','✓']].map(([n,c,ar],i)=>`<button class="${c}" onclick="answer(${i+1})"><small>${i===4?'bitir':btnLabel(s,i+1,now)}</small>${n}<em class="ar">${ar}</em></button>`).join(''):'<button class="show" onclick="rv.ans=true;revShow()">Cevabı göster</button>'}</div></div>`;
  if(!rv.ans||!rv.shown||rv.sk!==rv.k){rv.shown=Date.now();rv.sk=rv.k}rv.snd=false;const sa=rv.ans,sk=rv.k;showCard($('#cf'),w,sa).then(()=>setTimeout(()=>{if(rv&&rv.k===sk&&rv.ans===sa)autoTts(w,sa)},700))}
 function revSenseOpen(){const w=D.words[rv.k],p=w&&D.words[w.of];if(!p)return;card(p.w,p.ex||p.w,w.of.slice(0,2))}
-function cardLang(w){const k=Object.keys(D.words).find(k=>D.words[k]===w)||'';const p=k.slice(0,k.indexOf(':'));return lxLangIs(p)?p:'en'}
+/* v921: kartın dili. Eskiden her çağrıda bütün sözlük baştan sona aranıyordu (kart başına birkaç kez; büyük sözlükte çeyrek saniye). Şimdi kayıt→anahtar tablosu bir kez kurulur; tabloda olmayan (yeni) kayıt gelince yenilenir. */
+let _clM=null,_clD=null,_clV=-1;function lxWordKeyOf(w){if(!w||typeof w!=='object')return'';const v=window.NPV||0;let k=_clD===D&&_clM?_clM.get(w):undefined;if(k===undefined||(k?D.words[k]!==w:_clV!==v)){_clM=new WeakMap();_clD=D;_clV=v;const W=D.words;for(const q in W){const o=W[q];if(o&&typeof o==='object')_clM.set(o,q)}k=_clM.get(w);if(k===undefined)_clM.set(w,k='')}return k||''}
+function cardLang(w){const k=lxWordKeyOf(w);const p=k.slice(0,k.indexOf(':'));return lxLangIs(p)?p:'en'}
 let lxQTok=0;
 // v620: otomatik okuma sırası. Emoji/bayrak okunmaz; telefonda o dilin sesi yoksa atlanır; hata olursa bir kez yeniden denenir, olmazsa uyarı vermeden geçilir.
 // eski, telefonda çalışan temizleme kuralı (replay ile aynı): yalnız harf, rakam ve noktalama okunur
@@ -596,7 +600,7 @@ async function lxPhotoCommit(scan,items,progress){
  }
  if(pending.size)await putImgs([...pending]);
  if(count){
-  if(noSave||saving||window.lexoraRestoreStale?.())throw Error('Kayıt meşgul. Tekrar dene.');
+  if(saving&&typeof lxSaveWait==='function')await lxSaveWait();if(noSave||saving||window.lexoraRestoreStale?.())throw Error('Kayıt meşgul. Tekrar dene.');
   const words={...D.words};
   for(const [k,[old,next,rev]] of changes){
    if(words[k]!==old||lxRevision(old)!==rev)throw Error('Kart değişti. Dosyayı tekrar seç.');

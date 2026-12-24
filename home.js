@@ -276,7 +276,7 @@
             <path d="M165 150 L232 68 L285 118 L322 80 L360 124 L360 150 Z" fill="#0f8b8d" opacity="0.16"/>
             <path d="M210 150 L278 88 L335 135 L360 112 L360 150 Z" fill="#0b1f3a" opacity="0.18"/>
           </svg>
-          <div class="lx-hero-head"><span>Bugünkü öğrenmen</span><button type="button" class="lx-level-chip" onclick="lxOpenKnown()" aria-label="Word level ${level.en} (${level.tr}), ${knownCount.toLocaleString('tr')} known words"><span class="lx-level-medal" aria-hidden="true"><svg viewBox="0 0 44 48"><path d="M9 2h10l5 17-8 4L7 9z" fill="#35a6a0"/><path d="M25 2h10l-1 7-9 14-8-4z" fill="#e26a58"/><path d="M12 2h6l4 13-5 3z" fill="#67d1c7"/><path d="M27 2h6l-8 16-5-3z" fill="#f29a7f"/><circle cx="22" cy="28" r="15" fill="#d9a633" stroke="#f5d985" stroke-width="2"/><circle cx="22" cy="28" r="11" fill="#f0bf4f"/><path d="m22 19 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="#fff4c2"/></svg></span><span class="lx-level-copy"><small>Kelime seviyesi</small><b>${level.en}</b><em>${level.tr} · ${knownCount.toLocaleString('tr')}${level.next ? ' / ' + level.next.toLocaleString('tr') : ''}</em><i><span style="width:${level.progress}%"></span></i></span></button></div>
+          <div class="lx-hero-head"><span>Bugünkü öğrenmen</span><button type="button" class="lx-level-chip" onclick="lxOpenKnown()" aria-label="Word level ${level.en} (${level.tr}), ${knownCount.toLocaleString('tr')} known words"><span class="lx-level-medal" aria-hidden="true"><svg viewBox="0 0 44 48"><path d="M9 2h10l5 17-8 4L7 9z" fill="#35a6a0"/><path d="M25 2h10l-1 7-9 14-8-4z" fill="#e26a58"/><path d="M12 2h6l4 13-5 3z" fill="#67d1c7"/><path d="M27 2h6l-8 16-5-3z" fill="#f29a7f"/><circle cx="22" cy="28" r="15" fill="#d9a633" stroke="#f5d985" stroke-width="2"/><circle cx="22" cy="28" r="11" fill="#f0bf4f"/><path d="m22 19 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="#fff4c2"/></svg></span><span class="lx-level-copy"><small>${lxEsc(level.tr)}</small><b>${level.en}</b><em>${knownCount.toLocaleString('tr')}${level.next ? ' / ' + level.next.toLocaleString('tr') : ''} kelime</em><i><span style="width:${level.progress}%"></span></i></span></button></div>
           <div class="lx-hero-body">
             <div class="lx-ring-wrap">
               <svg viewBox="0 0 84 84" aria-hidden="true">
@@ -288,7 +288,7 @@
             <div class="lx-hero-info">
               <div class="lx-hero-count">${cn} / ${g} coin</div>
               <div class="lx-hero-meta">${pct >= 100 ? 'Günlük hedef tamamlandı!' : `${Math.max(0, g - cn)} coin kaldı`}</div>
-              <button type="button" class="lx-cta lx-cta-rev" onclick="go('rev')" aria-label="${due ? 'Tekrara başla: ' + due + ' kart bekliyor' : 'Bugünün tekrarı bitti'}">${lxIcon('review','solo')}<span>${due ? 'Tekrara başla · ' + due.toLocaleString('tr') + ' kart' : 'Bugünün tekrarı bitti'}</span></button>
+              <button type="button" class="lx-cta lx-cta-rev" onclick="go('rev')" aria-label="${due ? 'Tekrara başla: ' + due + ' kart bekliyor' : 'Bugünün tekrarı bitti'}">${lxIcon('review','solo')}<span>${due ? '<b>Tekrara başla</b><i> · </i><em>' + due.toLocaleString('tr') + ' kart</em>' : 'Bugünün tekrarı bitti'}</span></button>
             </div>
           </div>
         <div class="lx-hero-stats lx-hs3" role="group" aria-label="Günlük öğrenme özeti">

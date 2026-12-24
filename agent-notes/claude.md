@@ -1441,3 +1441,18 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Seviye + ses aynı boy (--act), birlikte resmin boyu kadar (--dim = appearance.dict.image), en az 36 px; hoparlörün dokunma alanı ::after ile büyük. Harflerle arası 23 → 9 px.
 - Resim: lxPicFly (lemma.js) sözlükte de karttaki basılı tutmada da ortak. Eskiden asıl resim depodan okunup çözülene kadar hiçbir şey çıkmıyordu, kapanış da birden kayboluyordu. Şimdi küçük resim yerinden hemen büyür, aslı sonra oturur; remove() geri küçültür ve id'yi hemen kaldırır.
 - Test: dict-list-pic-v898, dict-row-buttons-v884 güncellendi. Pilot'un telefonunda görülmedi.
+
+
+## 24.12.2026 — v921: BAŞTAN SONA KULLANICI TESTİ (Pilot: "tüm butonları deneyerek test et, ezilen değişiklikleri bul, hızlandır")
+Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yöntem: S26 Ultra ikizinde gerçek dokunuş + geri tuşu; 78 bin kayıtlı / 3.071 dersli deneme verisiyle süre ve CPU profili; tam test takımı (v918 tabanı ve son hâl).
+- DENENDİ, GERİ ALINDI: 'kayıt yalnız değişen parçayı yazsın' (parça özeti çıkarıp aynı olanı yazmamak). Ölçüm: tek kelimelik kayıt 1,04 sn → 1,21 sn; özet çıkarmak (JSON + karma, bütün sözlük) yazmanın kendisi kadar sürüyor, kazanç yalnız disk yazımı. Gerçek kazanç için değişen kelimeyi İŞARETLEYEN sistem gerekir (save(anahtarlar) ya da kelime değiştiren yardımcılar; işaretsiz save() = tam kayıt). Yazma yolu (dataPut/lxPutParts) v919 ile AYNI.
+- flush() artık süren kaydı da bekleyen düz işlev (söz döndürür); lxSaveWait(): 'Kayıt meşgul' diyen beş toplu iş (lxClaudeCommit, lxFormApply, lxRootApply, lxSlotCommit, apkg içe aktarma) önce süren kaydı bekler.
+- cardLang her çağrıda bütün sözlüğü arıyordu (kart başına birkaç kez) → lxWordKeyOf (WeakMap). dayStart/today önbelleği (gün dönene dek). lxWordN tek tanım (anki.js'deki ölü kopya kalktı), NPV'ye göre saklanır. wcScan dokunuş sırasında çalışmaz, flushSoon kullanır. kidFix/senseSync for…in.
+- Sözlük: üstteki özet satırları (lxDups, lxEmptyWords, lxRepairHub sayımları) dxtraSoon ile: son bilinen hâl hemen, yenisi kullanıcı 1,2 sn dokunmuyorken adım adım. lxWarm Tekrar/Çalış ekranlarında 20 sn boşta kalmadan başlamaz; sırası değişti: önce senseSyncLazy + sözlük hesapları, sonra derslerin kelime sayımları.
+- Geri tuşu: tek kart tekrarı (revOne, ana sayfa günün kelimesi) lxBackTarget'a girer (lxRevOneClose); popstate rota dönüşü 'reviewing'i temizler; dersten açılan çalışmadan geri = returnFromWordStudy.
+- Düzen: okuma modu düğmesi metin dersinde de üstte (rdModePill, .rd-pills), alt çubuktaki kalktı; menü adı 'Kaydırma Modu'. #plToggle [hidden] artık gizler (.theme-toggle[hidden]). Ana sayfa CTA iki satır (yazı aynı: 'Tekrara başla · N kart'), seviye kutusu: Türkçe ad üstte, 'N / M kelime' altta. 10 çalışma kutucuğu 5×2.
+- library.js'deki libBody/libCatOpen/libSet/libSortMenu/libSortSet KULLANILMIYOR (libshelf.js eziyor); başlarına uyarı yorumu kondu, silinmedi.
+- tools/phone-scan.cjs sesli ders örneği cue alanları a/b (s/e yanlıştı: ders hep sonda açılıyor görünüyordu).
+- Testler: nav-fixes-v921, save-roundtrip-v921 (yeni; rastgele değişiklik → kayıt → yeniden aç → disk = bellek); menu-near-button, sentence-controls, restore-safety, sync-resume-progress, sync-word-merge, take-retry-v819 bu değişikliklere göre güncellendi.
+- TEST TAKIMI: v918'de 439 testin 79'u kırık (known-failing'de 27 yazılıydı). dict-tidy v919'da kırıldı (harf şeridi 1 px; bu işten değil). sync-fast-v807 v918'de de 4 denemenin 3'ünde kırık ('PUT rest': değişiklik yokken rest yeniden yükleniyor; ayrıca bakılacak).
+- Pilot'un telefonunda ve gerçek verisiyle GÖRÜLMEDİ.

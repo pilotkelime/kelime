@@ -276,7 +276,7 @@ async function lxSlotApply(words,k,items,read,staged){
  return {changed,same}
 }
 async function lxSlotCommit(items,read,progress){
- if(noSave||saving||window.lexoraRestoreStale?.())throw Error('Kayıt meşgul. Tekrar dene.');
+ if(saving&&typeof lxSaveWait==='function')await lxSaveWait();if(noSave||saving||window.lexoraRestoreStale?.())throw Error('Kayıt meşgul. Tekrar dene.');
  const by=new Map();items.forEach(it=>{if(!by.has(it.k))by.set(it.k,[]);by.get(it.k).push(it)});
  try{if(typeof lxBlankEnsure==='function')await lxBlankEnsure()}catch(e){}
  const words={...D.words},staged=new Map(),revs=new Map();let cards=0,imgs=0,same=0,fail=[];

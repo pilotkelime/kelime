@@ -77,6 +77,15 @@ const picNew=w=>(w.imgAt||0)>Date.now()-7*864e5&&(w.imgs&&w.imgs.length?w.imgs:[
 function showNewPics(){const f=dfo();DFK.forEach(k=>{if(k!=='sv')f[k]='all'});Object.assign(f,{src:'all',cat:'all',img:'new'});dq='';save();go('dict')}
 function showUpd(){const f=dfo();Object.assign(f,{lv:'all',img:'all',src:'all',chk:'upd'});dq='';save();const b=document.getElementById('busy');if(b)b.remove();tab='dict';draw();setTimeout(()=>{const c=[...document.querySelectorAll('.dchips .dch.on')].pop();if(c)c.scrollIntoView({inline:'center',block:'nearest'})},50)}
 function whenTxt(t){if(!t)return'';const d=new Date(t),n=new Date(),hm=d.toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===n.toDateString()?'bugün '+hm:d.toLocaleDateString('tr',d.getFullYear()===n.getFullYear()?{day:'2-digit',month:'2-digit'}:{day:'2-digit',month:'2-digit',year:'2-digit'})+' '+hm}
+// v921: sözlüğün üstündeki özet satırları (yinelenen, boş kayıt, Kart onarımı) dört ayrı tam sözlük taraması ister. Eskiden sözlük her açılışta, liste çizildikten
+// 40 ms sonra hepsi birden yapılıyor, tam kaydırmaya başlarken ekran yarım saniyeye yakın donuyordu. Şimdi son bilinen hâl hemen gösterilir; kelimeler değiştiyse
+// taramalar kullanıcı ekrana dokunmuyorken, birer birer yapılır ve satır yerinde yenilenir. İlk açılışta (gösterecek eski hâl yokken) eskisi gibi hemen hesaplanır.
+const _dxH={};function dxtraHtml(l){const nd=lxDups().filter(([g])=>g.startsWith(l+':')).length;const ne=memo('emptyn'+l,()=>lxEmptyWords(l).length);return(nd?`<div class="row"><button onclick="dedupUI()">🧹 ${nd} yinelenen kelimeyi birleştir</button></div>`:'')+(ne?`<div class="row"><button onclick="lxEmptyClean()">🗑 ${ne} boş kaydı sil (anlamı ve kartı olmayan)</button></div>`:'')+(typeof lxRepairHub==='function'?lxRepairHub(l):lxReplyPanel()+lxAuditPanel()+(bridgePanel()))}
+let _dxJob=0;function dxtraSoon(l){const my=++_dxJob,c=_dxH[l],put=()=>{const h=document.getElementById('dxtra');if(!h||tab!=='dict'||lang()!==l)return;const html=dxtraHtml(l);_dxH[l]={v:DV,h:html};if(h.innerHTML!==html)h.innerHTML=html};
+ if(!c){setTimeout(()=>{if(my===_dxJob)put()},40);return}
+ const h=document.getElementById('dxtra');if(h)h.innerHTML=c.h;if(c.v===DV)return;
+ const steps=[()=>lxDups(),()=>memo('emptyn'+l,()=>lxEmptyWords(l).length),()=>typeof lxFlagCount==='function'&&lxFlagCount(2,l),()=>typeof lxRedSet==='function'&&lxRedSet(l)];
+ const run=()=>{if(my!==_dxJob||tab!=='dict'||lang()!==l)return;if(Date.now()-(window.__lt||0)<1200){setTimeout(run,400);return}const s=steps.shift();if(s){try{s()}catch(e){}setTimeout(run,60);return}put()};setTimeout(run,300)}
 function dictScreen(v){const l=lang(),all=memo('dall'+l,()=>dictAll(l)),withImg=memo('dimg'+l,()=>all.filter(([k,w])=>picGood(w)).length),f=dfo(),ch=(key,val,lab)=>`<button class="dch ${f[key]==val?'on':''}" onclick="dfSet('${key}','${val}')">${lab}</button>`;
  v.innerHTML=`<div class="phead dhead"><div class="dsearch"><input id="dq" type="search" placeholder="${dqHintText(l)}" value="${esc(dq)}" autocapitalize="off" autocomplete="off" spellcheck="false"><span class="dqlens" aria-hidden="true">${lxIcon('search','solo')}</span><span class="dqhint" aria-hidden="true"><span class="dqrun"><i>${dqHintText(l)}</i></span></span>${lxVoiceOk()?`<button type="button" id="dmic" class="dmic" onclick="lxVoice()" title="Sesli ara" aria-label="Sesli ara">${lxIcon('mic','solo')}</button>`:''}<button type="button" id="dclr" class="dclr" onmousedown="event.preventDefault()" onclick="dqClear()" title="Temizle" aria-label="Aramayı temizle">✕</button></div><div class="dvoice" id="dvoice" hidden></div>
  ${dfBar(f,l)}
@@ -84,7 +93,7 @@ function dictScreen(v){const l=lang(),all=memo('dall'+l,()=>dictAll(l)),withImg=
  <div id="dnet"></div><div id="dxtra"></div>
  <div id="dtop"></div><div class="dlist" id="dlist"></div><div id="dmore"></div><button type="button" id="dstudy" class="dstudy" hidden onclick="dictStudyGo()"><span class="dstudy-ic" aria-hidden="true">${lxIcon('cards','solo')}</span><b>Çalış</b><small id="dstudyn" role="button" tabindex="0" aria-label="Kaç kelimeyle çalışılacağını seç" onclick="event.stopPropagation();dictStudyCount(this)"></small></button><div class="azbar" id="azbar">${lxLang(l).az.split('').map(c=>`<span data-c="${c}">${c}</span>`).join('')}</div><div class="azbub" id="azbub" hidden></div>`;azBind();dqHintFit();
  v._all=all;v._withImg=withImg;dictList();if((dq||'').trim().length>=2)setTimeout(dictNet,50);
- setTimeout(()=>{const h=document.getElementById('dxtra');if(!h||tab!=='dict')return;const nd=lxDups().filter(([g])=>g.startsWith(l+':')).length;const ne=memo('emptyn'+l,()=>lxEmptyWords(l).length);h.innerHTML=(nd?`<div class="row"><button onclick="dedupUI()">🧹 ${nd} yinelenen kelimeyi birleştir</button></div>`:'')+(ne?`<div class="row"><button onclick="lxEmptyClean()">🗑 ${ne} boş kaydı sil (anlamı ve kartı olmayan)</button></div>`:'')+(typeof lxRepairHub==='function'?lxRepairHub(l):lxReplyPanel()+lxAuditPanel()+(bridgePanel()))},40);
+ dxtraSoon(l);
  const inp=$('#dq');let t;inp.oninput=()=>{if(lxVR)lxVoiceStop();clearTimeout(t);t=setTimeout(()=>{dq=inp.value;window._dnDir=null;dictList();clearTimeout(window._dnT);window._dnT=setTimeout(dictNet,500)},200)}}
 // v880: mikrofon arama kutusunun içinde; kutuda yazı varken yerini ✕ alır (görünürlük CSS'te :placeholder-shown ile)
 // v882 (Pilot): solda büyüteç; ipucu yazısı kutuya sığmıyorsa sola doğru kesintisiz akar, sığıyorsa durur. Yeni dil: LNAME'e eklenen ad yeter.
@@ -315,7 +324,7 @@ function lxRootApplyOne(op){const w=D.words[op.k],to=op.to||'',was=w.of?'of':w.l
 async function lxRootUndoGet(){const db=await dataDb();return new Promise((ok,no)=>{const t=db.transaction('kv','readonly'),r=t.objectStore('kv').get(LX_ROOT_UNDO);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>no(r.error)})}
 // Çağıran lxRepairGuard içinde olmalı. Döner: {done, skip:{neden:sayı}}
 async function lxRootApply(ops){const sum={done:0,skip:{}},list=Array.isArray(ops)?ops:[];if(!list.length)return sum;
- if(noSave||saving||window.lexoraRestoreStale?.())throw Error('Kayıt meşgul. Tekrar dene.');
+ if(saving&&typeof lxSaveWait==='function')await lxSaveWait();if(noSave||saving||window.lexoraRestoreStale?.())throw Error('Kayıt meşgul. Tekrar dene.');
  // v836: kelimenin kendi anlam kartları (geht#1, geht#2) onu "başka kelimelerin kökü" yapmaz; bağı değişince eski kök serbest kalır (sayım canlı)
  const cnt=new Map(),kids={has:k=>(cnt.get(k)||0)>0},put=(x,n)=>{if(x)cnt.set(x,(cnt.get(x)||0)+n)};for(const k in D.words){const w=D.words[k];if(k.includes('#')||w&&w.sn)continue;put(lxLinkOf(w),1)}
  const before={},seen=new Set();let wait=[];sum.wait=[];

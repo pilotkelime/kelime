@@ -48,7 +48,7 @@ const WORDS={en:['lighthouse','keeper','rarely','stairs','flame','relied on','sh
    for(const l of ['en','de','ru']){
     const body=Array.from({length:8},()=>TEXT[l].join(' ')).join('\n\n'),c=typeof lxCourseFor==='function'?lxCourseFor(l):undefined;
     D.texts.push({id:'scan-'+l,l,c,n:TEXT[l][0].slice(0,60),t:body});
-    let t=0;const cues=[];for(let i=0;i<24;i++){const s=TEXT[l][i%TEXT[l].length];cues.push({s:t,e:t+4,t:s});t+=4}
+    let t=0;const cues=[];for(let i=0;i<24;i++){const s=TEXT[l][i%TEXT[l].length];cues.push({a:t,b:t+4,t:s});t+=4}
     D.texts.push({id:'scanv-'+l,l,c,n:'Audio '+TEXT[l][1].slice(0,40),t:cues.map(q=>q.t).join(' '),cues,au:'https://localhost.invalid/a.mp3',dur:96});
     WORDS[l].forEach((w,i)=>{const two=i%3===0;D.words[l+':'+w.toLowerCase()]={w,l,s:i===7?2:1,lv:1+i%4,tr:two?'birinci anlam '+i+' / ikinci uzun bir anlam '+i:'anlam '+i,en:two?'first meaning / second meaning':'meaning '+i,ex:TEXT[l][i%6],extr:'Örnek cümlenin Türkçe çevirisi burada durur.',hint:'İpucu: '+w+' kelimesini hatırlatan kısa bir not.',pos:/\s/.test(w)?'Phrase':'Noun',cefr:'B1',category:'Günlük',tags:'Siklik::'+(1+i%3)+'_x',cfx:1,
       aiSenses:two?[{ex:TEXT[l][i%6],tr:'Çeviri bir.'},{ex:TEXT[l][(i+1)%6],tr:'Çeviri iki.'}]:undefined,imgs:two?['scan-a.png','scan-b.png']:['scan-a.png'],img:'scan-a.png',

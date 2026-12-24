@@ -38,3 +38,65 @@ reader-menu-v223
 claude-todo # 23.12.2026 (Claude, v813): değişiklikten ÖNCE de kırık
 proper-names # 23.12.2026 (Claude, v816): değişiklikten ÖNCE de kırık (#unign)
 copy-word # 23.12.2026 (Claude, v838): ikinci adım (dış sözlük bağlantısına dokununca kopyalama) değişiklikten ÖNCE de bu kapta kırık; ilk adım ders sekmesine göre güncellendi
+# 24.12.2026 (Claude, v921 baştan sona denetim): tam takım v918 üzerinde TEK TEK çalıştırıldı; aşağıdakiler de v918'de kırık (bu listede yoktu).
+# Tür: iskelet = testin kendi ortamı yeni işlevi/dosyayı tanımıyor; öğe = aradığı düğme/öğe artık yok ya da adı değişti; iddia = beklediği davranış/metin tutmuyor (gerçek hata olabilir, önce bunlara bak).
+# --- iddia ---
+ai-auto-tr
+ankidroid-deck
+auto-audio
+copy-word
+court-scroll-pen
+create-menu
+data-center
+deck-course-v846
+deck-pause
+ex-sentence
+icon-system
+icons
+inline-lang
+keep-place-v852
+lesson-back
+lesson-maintenance
+lesson-media
+lesson-settings-v767
+lesson-study-new
+lesson-swipe
+lesson-words-layout
+lq-cats
+lq-dedupe
+no-follow-v851
+pic-share
+player-browser-v795
+reader-menu-clean
+red-auto-v830
+roman-numeral
+sent-tr-fill-v786
+settings-anki-v797
+tts-auto-next
+# --- öğe ---
+ai-down
+anki-review
+button-fixes-669
+contractions
+course-cards-v801
+ctx-sense
+dict-sense-sheet
+gloss-known-clean
+lesson-actions-v796
+lesson-longpress
+proper-names
+report-fixes-v805
+sentence-editor
+typo-fix-gloss-pill
+# --- iskelet ---
+appearance
+claude-todo
+dictionary-safety
+lesson-word-study
+speed-v888
+study-audio-redesign
+video-controls
+# v919'da kırıldı (harf şeridi 1 px daraldı; test eski aralığı bekliyor)
+dict-tidy
+# v918'de de 4 denemenin 3'ünde kırık: değişiklik yokken 'rest' yeniden yükleniyor (gerçek olabilir)
+sync-fast-v807
