@@ -66,14 +66,15 @@ function counts(l){const p=pools(l),lim=Date.now()+20*60000;return{n:p.N.length,
 function pick(l){const p=pools(l),h=H(),due=id=>SC(h.items[id]).due||0;const L0=p.L.find(id=>due(id)<=p.now);if(L0)return L0;if(p.R.length)return p.R[0];if(p.N.length)return p.N[0];const LA=p.L.find(id=>due(id)<=p.now+20*60000);return LA||null}
 
 // ---------- Anki modu: deste satırları (kelime destelerinin üstünde)
-function rows(qy,showCounts){const qq=String(qy||'').trim().toLowerCase();let due=0;const html=langs().map(l=>{const nm=NAME(l);if(qq&&!nm.toLowerCase().includes(qq))return'';const c=counts(l),z=v=>v?'':' z';due+=c.n+c.l+c.r;
+function rows(qy,showCounts){const qq=String(qy||'').trim().toLowerCase();let due=0;const LL=langs();if(!LL.length){const dl=typeof D!=='undefined'&&D.lang;LL.push(EL.includes(dl)?dl:'en')}const html=LL.map(l=>{const nm=NAME(l);if(qq&&!nm.toLowerCase().includes(qq))return'';const c=counts(l),z=v=>v?'':' z';due+=c.n+c.l+c.r;
   return`<div class="ad-row hx-row" data-d="!h:${l}" style="padding-left:16px"><button class="ad-chev none" tabindex="-1" aria-hidden="true">${typeof adI==='function'?adI('chev'):''}</button><span class="ad-name top">${esc2(nm)}</span>${showCounts!==false?`<span class="ad-cnt"><b class="cn${z(c.n)}">${c.n}</b><b class="cl${z(c.l)}">${c.l}</b><b class="cr${z(c.r)}">${c.r}</b></span>`:''}</div>`}).join('');return{html,due}}
 function menu(l){if(typeof adMenuSheet!=='function'){start(l);return}const h=H(),n=Object.values(h.items).filter(it=>it&&it.l===l&&!it.del).length,d=Object.values(h.items).filter(it=>it&&it.l===l&&it.done&&!it.del).length;
  adMenuSheet([`<b class="ad-mh">${esc2(NAME(l))} · ${n} cümle${d?', '+d+' bitti':''}</b>`,`<button onclick="closeSheet();lxHata.start('${l}')">Çalış</button>`,`<button onclick="closeSheet();lxHata.play('${l}')">▶ Dinle (Playlist)</button>`,`<button onclick="closeSheet();lxHata.sync(true)">☁️ Drive'dan şimdi al</button>`])}
 
 // ---------- çalışma ekranı (Anki modunun görünümüyle aynı: üst sayaç, alt beş düğme)
 let S=null,cardA=null;
-function start(l){try{if(typeof rv!=='undefined')rv=null}catch(e){}S={l,k:null,ans:false};document.body.classList.add('reviewing');show()}
+// v890: henüz hiç hata yoksa desteye dokununca Drive'dan alır (gerekirse Google izni sorar)
+function start(l){if(!Object.values(H().items).some(it=>it&&it.l===l&&!it.del)){try{toast('☁️ Hatalarım Drive\'dan alınıyor…',3000)}catch(e){}sync(true).then(()=>{if(Object.values(H().items).some(it=>it&&it.l===l&&!it.del))start(l)});return}try{if(typeof rv!=='undefined')rv=null}catch(e){}S={l,k:null,ans:false};document.body.classList.add('reviewing');show()}
 function back(){stopSay();S=null;if(typeof revScreen==='function')revScreen();else{document.body.classList.remove('reviewing');try{draw()}catch(e){}}}
 function show(){const v=document.getElementById('v');if(!v||!S)return;const l=S.l,h=H();if(!S.ans||!S.k||!h.items[S.k])S.k=pick(l);const c=counts(l),it=S.k&&h.items[S.k],s=it?SC(it):null,ct=s?s.t:-1,u=x=>it&&((x==='cn'&&ct===0)||(x==='cl'&&(ct===1||ct===3))||(x==='cr'&&ct===2))?' cur':'';
  const top=`<div class="rtop rtop-anki"><button class="rback" title="Geri" aria-label="Geri" onclick="lxHata.back()">${lxIcon('back','solo')}</button><span class="rcounts"><b class="cn${u('cn')}">${c.n}</b><b class="cl${u('cl')}">${c.l}</b><b class="cr${u('cr')}">${c.r}</b></span><span class="rsp"></span></div>`;
@@ -104,11 +105,16 @@ addEventListener('keydown',e=>{if(!S||!document.querySelector('.hx-rev'))return;
 const HXL='hx',fmtD=d=>d.toLocaleDateString('tr-TR',{day:'numeric',month:'long'});
 function course(l){D.courses=D.courses||[];let c=D.courses.find(c=>c&&c.l===l&&c.hx);if(!c){c={id:uid('c'),l,n:NAME(l),at:Date.now(),hx:1};D.courses.push(c)}return c.id}
 function dlab(f){const m=/-(\d{4})(\d{2})(\d{2})(?:-(\d+))?$/.exec(f);return m?fmtD(new Date(+m[1],+m[2]-1,+m[3]))+(m[4]?' ('+(+m[4])+')':''):fmtD(new Date())}
+// v890: ders adı dersin kendi dilinde (Pilot: "ders adı da İngilizce olmalı"); bilinmeyen dilde İngilizce
+const TTL={en:'My Mistakes',de:'Meine Fehler',ru:'Мои ошибки',fr:'Mes erreurs',es:'Mis errores',it:'I miei errori',el:'Τα λάθη μου',pt:'Meus erros',nl:'Mijn fouten'};
+function lname(l,f){const m=/-(\d{4})(\d{2})(\d{2})(?:-(\d+))?$/.exec(f),d=m?new Date(+m[1],+m[2]-1,+m[3]):new Date();let ds;try{ds=d.toLocaleDateString(TTL[l]?l:'en',{day:'numeric',month:'long'})}catch(e){ds=d.toLocaleDateString('en',{day:'numeric',month:'long'})}return(TTL[l]||TTL.en)+' · '+ds+(m&&m[4]?' ('+(+m[4])+')':'')}
+function renameOld(){try{if(typeof D==='undefined'||!D.texts)return;let ch=0;for(const t of D.texts)if(t&&t.src==='hatalar'&&t.hxf){const n=lname(t.l,t.hxf);if(t.n!==n){t.n=n;ch++}}if(ch){try{save()}catch(e){}}}catch(e){}}
+setTimeout(renameOld,4000);
 function plAdd(t){try{try{if(typeof window.plHas==='function')window.plHas({id:'-'})}catch(e){}const S=D.playlists=D.playlists||{},p=S[t.l]=S[t.l]||{ids:[],i:0,rep:'all',rate:1,eng:'yt'};if(!Array.isArray(p.ids))p.ids=[];
  if(!Array.isArray(p.lists)||!p.lists.length){p.lists=[{id:'a',n:'Playlistim',ids:p.ids,i:p.i||0}];p.on='a'}let z=p.lists.find(x=>x.id===HXL);if(!z){z={id:HXL,n:NAME(t.l),ids:[],i:0};p.lists.push(z)}
  if(!z.ids.includes(t.id))z.ids.unshift(t.id);if(p.on===HXL&&p.ids!==z.ids&&!p.ids.includes(t.id))p.ids.unshift(t.id)}catch(e){}}
 function mkLesson(l,f,ids){if(!ids||!ids.length||!Array.isArray(D.texts))return null;const old=D.texts.find(x=>x&&x.hxf===f);if(old)return null;const h=H(),its=ids.map(id=>h.items[id]).filter(Boolean);if(!its.length)return null;
- const t={id:uid('t'),l,c:course(l),n:NAME(l)+' · '+dlab(f),t:its.map(it=>it.r).join('\n'),src:'hatalar',hxf:f,hxIds:ids.slice(0,60),at:Date.now(),cues:its.map(it=>({a:0,b:0,t:it.r,tr:it.tr})),cueEst:1};
+ const t={id:uid('t'),l,c:course(l),n:lname(l,f),t:its.map(it=>it.r).join('\n'),src:'hatalar',hxf:f,hxIds:ids.slice(0,60),at:Date.now(),cues:its.map(it=>({a:0,b:0,t:it.r,tr:it.tr})),cueEst:1};
  D.texts.push(t);plAdd(t);return t}
 async function pcm(blob,rate){const buf=await blob.arrayBuffer(),C=window.OfflineAudioContext||window.webkitOfflineAudioContext,ctx=new C(1,1,rate),ab=await new Promise((ok,no)=>{const p=ctx.decodeAudioData(buf,ok,no);if(p&&p.then)p.then(ok,no)});
  const ch=ab.numberOfChannels,n=ab.length,out=new Float32Array(n);for(let c=0;c<ch;c++){const d=ab.getChannelData(c);for(let i=0;i<n;i++)out[i]+=d[i]/ch}return out}

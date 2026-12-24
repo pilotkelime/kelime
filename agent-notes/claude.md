@@ -33,6 +33,7 @@ SIRA (Pilot 23.12 12:11): kök → LingQ dersleri → eşitlemede sorun var mı 
 MODEL KARARI (Pilot 23.12 22:17): Lexora'nın bütün zamanlı görevleri (metin tamamlama, biçim çevirileri, kök denetimi) claude-opus-5-6 ile çalışır; ucuz model denemesi istemedi. Hız önerisi (saatte bir + 25 paket) onay bekliyor. İlk otomatik resim paketleri 23.12 denetlendi: EN 35 + DE 35 sağlam.
 
 ## Last releases
+- v890 (24.12): Hatalarım: hiç hata yokken de deste görünür, dokununca Drive'dan alır (Google izni sorar); ders adı dersin dilinde ('My Mistakes · December 24', 'Meine Fehler · 24. Dezember'), eski dersler açılışta yeniden adlandırılır.
 - v889 (24.12): HATALARIM desteleri + günlük ders + Playlist listesi + sözlüğe öbek ekleme (hatalar.js; ankidroid/sync/claudefix küçük kancalar). Ayrıntı AÇIK İŞLER 17. Test: hatalar-v889 (Chrome yolu CHROME ortam değişkeni).
 - v879 (24.12): ÖNCE METİN, SONRA RESİM. lxSlotReady (imgslots.js): lxTextGaps'te gerçek eksiği olan kart (yalnız genel anlam denetimi bekleyen hariç) Gemini resim paketine girmez; 3 kez denenip tamamlanamayan geçer, sarı bayraklı hep bekler. Metin sırasında kırmızı bayraklılar sarılardan sonra öne alınır. Test: picture-text-first-v879.
 - v878: SÖZLÜK DEPOSU ilk sürüm (sozlukdepo.js + lingq.js card içinde tek kanca). Ayrıntı AÇIK İŞLER 10. Test: sozluk-depo-v878.
