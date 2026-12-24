@@ -1,0 +1,21 @@
+// v881: çok kelimeli karşılık bütün kalın; hoparlör+bayrak yan yana ve satırlar arasında üst üste binmez. en/de/ru, dar iki sütun ve tek resim.
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright'),assert=require('assert');
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--no-sandbox']}),er=[];
+for(const dark of[true,false]){const p=await(await b.newContext({viewport:{width:412,height:915},hasTouch:true,isMobile:true,serviceWorkers:'block',deviceScaleFactor:2,colorScheme:dark?'dark':'light'})).newPage();p.on('pageerror',e=>er.push(e.message));await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);
+ await p.evaluate(d=>{document.documentElement.dataset.theme=d?'dark':'light'},dark);
+ const u=await p.evaluate(()=>{const T=['kilise teşkilatı, dinî kurum'];return[
+  lxTrGrow('Kilise <b>teşkilatı</b> birçok projeyi destekliyor.',T),lxTrGrow('Kilise yandı, <b>teşkilat</b> kaldı.',T),lxTrGrow('Kilise teşkilatı bir <b>kurum</b>.',T),lxTrGrow('<b>Dinî</b> kurumlar &amp; okullar.',T),lxTrGrow('Onu terk <b>etti</b>.',['terk etmek']),lxTrGrow('<b>Kitabı</b> okudu.',['kitap'])]});
+ assert.deepEqual(u,['<b>Kilise teşkilatı</b> birçok projeyi destekliyor.','Kilise yandı, <b>teşkilat</b> kaldı.','Kilise teşkilatı bir <b>kurum</b>.','<b>Dinî kurumlar</b> &amp; okullar.','Onu <b>terk etti</b>.','<b>Kitabı</b> okudu.']);
+ for(const l of['en','de','ru'])for(const n of[1,2]){const r=await p.evaluate(async([l,n])=>{const px=document.createElement('canvas');px.width=300;px.height=400;px.getContext('2d').fillRect(0,0,300,400);const im=px.toDataURL();
+   const m=BUILTIN;D.models={1:{...m,id:1,flds:['Kelime','Resim','Cümle','Türkçe','İngilizce','Etiketler'],tmpls:[{name:'k',qfmt:m.qfmt,afmt:m.afmt}],css:m.css}};D.lang=l;
+   const tr1='Pazar günü <b>kiliseye</b> giderler.',tr2='Kilise <b>teşkilatı</b> birçok sosyal projeyi destekliyor.',row=(e,t)=>e+' <span>🇹🇷</span><span style="display:none">'+t+'</span>',S=n===2?[['Am Sonntag gehen sie in die Kirche ⛪.',tr1],['Die Kirche 🤝 unterstützt viele soziale Projekte.',tr2]]:[['Die Kirche 🤝 unterstützt viele soziale Projekte.',tr2]];
+   const w={w:'Kirche',l,s:1,lv:1,tr:n===2?'kilise / kilise teşkilatı, dinî kurum':'kilise teşkilatı, dinî kurum',en:'church',imgs:Array(n).fill(im),img:im,deck:'D',note:{mid:1,ord:0,f:['Kirche','','<div>'+S.map(x=>row(...x)).join('<br>')+'</div>','x','church','']}};D.words={[wkey(l,'Kirche')]:w};DV++;go('dict');await new Promise(r=>setTimeout(r,250));
+   const ck=String(await cardHtml(w,true,true)),an=/Kilise(?: |<\/?b>)*teşkilatı<\/b>/.exec(ck);
+   document.querySelector('.drow .di').click();await new Promise(r=>setTimeout(r,500));document.querySelectorAll('#sh .psent>.pfg>.ptr').forEach(x=>x.click());document.querySelectorAll('#sh .pfl').forEach(x=>x.classList.add('on'));await new Promise(r=>setTimeout(r,150));
+   const R=[...document.querySelectorAll('#sh .pfl')].map(e=>e.getBoundingClientRect()),hit=[];R.forEach((a,i)=>R.slice(i+1).forEach((c,j)=>{if(a.left<c.right-.5&&c.left<a.right-.5&&a.top<c.bottom-.5&&c.top<a.bottom-.5)hit.push([i,i+1+j])}));
+   const pair=[...document.querySelectorAll('#sh .pfg')].every(g=>{const[a,c]=[...g.children].map(x=>x.getBoundingClientRect());return Math.abs(a.top-c.top)<1&&a.right<=c.left+.5});
+   return{an:an&&an[0],ck:an?'':ck.slice(-900),b:[...document.querySelectorAll('#sh .str b')].map(x=>x.textContent),n:R.length,hit,pair,fit:document.documentElement.scrollWidth<=innerWidth&&R.every(r=>r.left>=0&&r.right<=innerWidth)}},[l,n]);
+  const t=l+n+(dark?' koyu':' açık');assert.equal(r.n,n*4,t);assert.deepEqual(r.hit,[],t+' üst üste');assert.ok(r.pair,t+' yan yana');assert.ok(r.fit,t+' taşma');assert.equal(r.b.at(-1),'Kilise teşkilatı',t);assert.equal(r.an,'Kilise teşkilatı</b>',t+' Anki '+r.ck);
+  if(process.env.PIC&&l==='de')await p.screenshot({path:process.env.PIC+n+(dark?'d':'l')+'.png'});await p.evaluate(()=>window._cardClose&&window._cardClose());await p.waitForTimeout(400)}
+ await p.close()}
+assert.deepEqual(er,[]);console.log('PASS sent-buttons-v881');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

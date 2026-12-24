@@ -5083,8 +5083,11 @@ body:not(.vlmode) #sh .lq .pairs:not(.pgrid) .pimg img.pic:not([src]){height:46v
 #sh .lqtools .medit[open]>summary .medchev{transform:rotate(180deg)}
 #dselbar .dselacts button{gap:6px;padding-inline:8px}#dselbar .dselacts button .lx-i.lx-fl{margin:0;width:20px;height:20px}#dselbar .dselacts button:is(.r,.y) span{white-space:nowrap}
 /* v833: kelime kartında cümle ve çeviri sonunda okuma bayrağı */
-#sh .pfl{display:inline-flex;align-items:center;justify-content:center;min-width:34px;min-height:34px;margin:-6px 0;padding:0 4px;border:0;border-radius:10px;background:none;font:inherit;font-size:.95em;line-height:1;vertical-align:middle;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#sh .pfl.on{background:color-mix(in srgb,var(--ac,#0d7e80) 18%,transparent)}
+#sh .pfl{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:38px;height:34px;min-height:34px;margin:0;padding:4px;border:0;border-radius:12px;background:none;font:inherit;font-size:.95em;line-height:1;vertical-align:middle;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#sh .pfl.on{background:color-mix(in srgb,var(--ac,#0d7e80) 18%,transparent) content-box}
+/* v881 (Pilot): hoparlör ile bayrak hep yan yana kalır (satır sonunda ayrılmaz); alt satırdaki düğme üsttekinin üstüne binmez */
+#sh .pfg{display:inline-flex;align-items:center;gap:2px;white-space:nowrap;vertical-align:middle;margin:-2px 0}
+#sh .psent .str{margin-top:6px}
 
 /* v838: sözlükte sesli arama */
 #v .dsearch .dmic{background:var(--card,#fff);color:var(--ac);border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);display:grid;place-items:center;padding:0}

@@ -1247,3 +1247,8 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - lingq.js sonu: '#sh .pgrid .pimg img.pic' üstünde 350 ms basılı tutma → #lxPicZoom; parmak kalkınca kapanır; 12 px kayarsa iptal. Tek resimli kartta yok. Kart ortak olduğu için derslerde de aynı. Anki modundaki kart (iframe) kapsam dışı.
 - lemma.js: #dmic ve #dclr kutunun içinde, görünürlük yalnız CSS (:placeholder-shown); dqClear(). voice-search-v838 testi buna göre güncellendi.
 - Test: tests/pic-hold-search-v880.cjs (en/de/ru, açık/koyu, gerçek dokunma olayları, 412×915). voice-search, dict-net, dict-sense-sheet, dict-filter-sheet, drag-select, card-pairs, phrase-level-img, dict-kind, version-sync geçti. Telefon ikizinde ve deneme kartıyla denendi; Pilot'un telefonunda denenmedi.
+
+## 24.12.2026 — v881: çok kelimeli karşılık bütün kalın; hoparlör/bayrak düğmeleri üst üste binmez
+- Pilot (ekran görüntüsü): Kirche 2. anlamda "Kilise <b>teşkilatı</b>" yarım kalındı. lingq.js lxTrGrow: kayıtlı kalın, anlamdaki çok kelimeli karşılığın ("kilise teşkilatı") bir parçasıysa ve karşılık çeviride bitişik geçiyorsa kalın bütününe genişler. Yalnız gösterim, kayıt değişmez; lxTrHl içinden (kelime penceresi, sözlük, dersler) ve anki.js lxStdSent'ten (Anki modu) çalışır.
+- Düğmeler: hoparlör + bayrak artık `.pfg` sarmalında, satır sonunda ayrılmaz; .pfl negatif kenar boşluğu kalktı, vurgu 26 px (content-box), dokunma alanı 38×34. Seçici değişti: `.psent>.pfg>.psp` / `.ptr`.
+- Test: tests/sent-buttons-v881.cjs (en/de/ru, açık/koyu, 1 ve 2 resim, 412×915). Değişiklikten önce de kırık: sent-tr-fill-v786, icon-system, sense-sent-tr, pic-share. Pilot'un telefonunda denenmedi.

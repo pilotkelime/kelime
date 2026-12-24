@@ -20,12 +20,12 @@ for(const l of['en','de','ru']){
  if(l==='en')await p.screenshot({path:'/tmp/claude-0/s/235339113294/scratchpad/shot/v839.png'});
  // dışarı dokununca kapanır; 🇹🇷 çeviriyi açar/kapatır
  await p.touchscreen.tap(206,30);await p.waitForTimeout(150);assert.equal(await p.$('#lxwb'),null);
- await p.locator('#sh .psent>.ptr').first().tap();assert.equal(await p.$eval('#sh .str',e=>e.hidden),false);assert.equal(await p.$('#lxwb'),null);await p.locator('#sh .psent>.ptr').first().tap();assert.equal(await p.$eval('#sh .str',e=>e.hidden),true);
+ await p.locator('#sh .psent>.pfg>.ptr').first().tap();assert.equal(await p.$eval('#sh .str',e=>e.hidden),false);assert.equal(await p.$('#lxwb'),null);await p.locator('#sh .psent>.pfg>.ptr').first().tap();assert.equal(await p.$eval('#sh .str',e=>e.hidden),true);
  // "Sözlüğe ekle" normal kartı açar: derste mavi kelimeye dokunmakla aynı işlem
  await tapWord('quickly');await p.click('#lxwbo');await p.waitForTimeout(300);assert.match(await p.$eval('#sh .lqw',e=>e.innerText),/quickly/i);await p.waitForTimeout(400);assert.equal(await p.evaluate(l=>(D.words[l+':quickly']||{}).s,l),1,'derste mavi kelimeye dokunmakla aynı: 1. seviyede eklenir');await p.evaluate(()=>window._cardClose());await p.waitForTimeout(500)}
 // v841: kayıtlı çevirisi olmayan cümlede de 🇹🇷 var; dokununca o anda çevrilir, karta kaydedilmez
-await p.evaluate(()=>{const l='en';D.lang=l;D.words={'en:rubbly':{w:'rubbly',l,s:1,lv:1,tr:'molozlu',en:'stony',ex:'The path was rubbly and hard to walk on.'}};DV++;go('dict');card('rubbly','The path was rubbly and hard to walk on.',l)});await p.waitForSelector('#sh .psent>.ptr');await p.waitForTimeout(500);
-const b4=await p.evaluate(()=>JSON.stringify([D.words['en:rubbly'].extr,D.words['en:rubbly'].ex]));await p.locator('#sh .psent>.ptr').first().tap();await p.waitForTimeout(500);
+await p.evaluate(()=>{const l='en';D.lang=l;D.words={'en:rubbly':{w:'rubbly',l,s:1,lv:1,tr:'molozlu',en:'stony',ex:'The path was rubbly and hard to walk on.'}};DV++;go('dict');card('rubbly','The path was rubbly and hard to walk on.',l)});await p.waitForSelector('#sh .psent>.pfg>.ptr');await p.waitForTimeout(500);
+const b4=await p.evaluate(()=>JSON.stringify([D.words['en:rubbly'].extr,D.words['en:rubbly'].ex]));await p.locator('#sh .psent>.pfg>.ptr').first().tap();await p.waitForTimeout(500);
 const q=await p.$eval('#sh .str',e=>({h:e.hidden,t:e.innerText,sp:!!e.querySelector('.psp')}));assert.equal(q.h,false);assert.match(q.t,/hızlıca[\s\S]*anlık çeviri/);assert(q.sp);assert.equal(await p.evaluate(()=>JSON.stringify([D.words['en:rubbly'].extr,D.words['en:rubbly'].ex])),b4,'kaydedilmedi');
-await p.locator('#sh .psent>.ptr').first().tap();assert.equal(await p.$eval('#sh .str',e=>e.hidden),true);
+await p.locator('#sh .psent>.pfg>.ptr').first().tap();assert.equal(await p.$eval('#sh .str',e=>e.hidden),true);
 assert.deepEqual(er,[]);console.log('PASS sent-word-tip-v839');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
