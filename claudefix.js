@@ -257,6 +257,8 @@ async function lxTextGaps(){const GI=new Map();for(const lg of ['en','de','ru'])
    for(const [k,h] of C){const r=H.get(k.slice(0,3)+h),w=D.words[k];if(!r||nk(r)===nk(w.w||k.slice(3)))continue;const L=GI.get(k)||[];L.push('Kök: bu kart "'+r+'" kökünden ayrıldı ama ipucu ve tür ondan kalmış. hint, pos, forms ve cefr alanlarını "'+(w.w||k.slice(3))+'" kelimesine göre yeniden yaz; anlam ve cümleleri de bu kelimeye göre denetle');GI.set(k,L)}}}
  // v840: bir biçiminde geçen anlam kökte yoksa kök, anlam denetimine girer (kök metni değişene kadar)
  for(const k in D.words){const w=D.words[k],m=w&&w.fmiss;if(!m||!m.t||!m.t.length||w.of||w.sn||![1,2].includes(+w.s)||m.rev!==lxTextRev(w))continue;const L=GI.get(k)||[];L.push('Anlam: biçimlerinde geçen şu anlam bu kartta yok, gerçek ve yaygınsa ekle: '+m.t.join('; '));GI.set(k,L)}
+ // v912: toplu denetimin (denetim-*.json) tek satırda düzeltemediği kart: not, tam metin paketiyle gider
+ for(const k in D.words){const w=D.words[k],m=w&&w.anote;if(!m||!m.t||w.of||w.sn||![1,2].includes(+w.s)||m.rev!==lxTextRev(w))continue;const L=GI.get(k)||[];L.push('Anlam denetimi sonucu: '+m.t);GI.set(k,L)}
  // v889: Hatalarım'dan sözlüğe giren kelime/öbek (Pilot 24.12: "örnek cümleyi gördüğümde en yaygın kullanım olan cümle olduğu için daha kalıcı olsun. Resmi de ona göre çizdiririz")
  for(const k in D.words){const w=D.words[k];if(!w||w.src!=='hatalar'||!GI.has(k))continue;const L=GI.get(k);L.push('HATALARIM: bu kelime/öbek kullanıcının konuşma hatasından geldi. Örnek cümle (ex) bu kelimenin EN YAYGIN, en doğal günlük kullanımını göstersin; kısa ve akılda kalıcı olsun, resim bu cümleden çizilecek. Her anlam için tek örnek cümle yeter');GI.set(k,L)}
  // v844: GENEL ANLAM DENETİMİ. Başka eksiği olmayan ama anlamları hiç denetlenmemiş (w.mau yok) kartlar da sıraya girer: eksik yaygın anlam ve eksik İngilizce eş anlamlı tamamlanır.
@@ -265,6 +267,23 @@ async function lxTextGaps(){const GI=new Map();for(const lg of ['en','de','ru'])
  return new Map([...GI].map(([k,v])=>{const w=D.words[k];return[k,v,AU.has(k)?1:0,AU.has(k)&&!(w.s==2||(w.lv||1)>1)?1:0,lxImp([k,w])]}).sort((a,b)=>a[2]-b[2]||a[3]-b[3]||a[4]-b[4]).map(([k,v])=>[k,v]))}
 // v911: denetim sürümü. 2 = YAKIN KELİME AYRIMI kuralı (Tuch / Schal); 1 ile denetlenenler bir kez daha geçer (Pilot 24.12: "kotamız var, denetleyebilirsin")
 const LX_AUD_V=2;
+// v912: TOPLU DENETİM. Denetlenmemiş bütün ana kartlar tek satırlık özetle: [anahtar, trev, kelime, tür, tr, en, cümle, çeviri]
+async function lxAudRows(){const GI=await lxTextGaps(),out=[];let n=0;for(const [k,v] of GI){if(v.length!==1||v[0]!==LX_AUD_ISSUE)continue;const w=D.words[k],I=lxSlotInfo(w),p=f=>I.map(x=>lxCPlain(x[f]||'')).join(' / ');out.push([k,lxTextRev(w),w.w||k.slice(3),String(w.pos||'').slice(0,20),lxCPlain(w.tr),lxCPlain(w.en||''),p('ex'),p('extr')]);if(++n%800===0)await new Promise(r=>setTimeout(r,0))}return out}
+// Yalnız anlam / İngilizce satırını YERİNDE değiştirir (anlam sayısı ve sırası aynı). Cümle, vurgu, emoji, resim, ipucu, seviye ve zamanlamaya dokunmaz. Olmazsa neden metni döner.
+function lxMeanPatch(k,o){const w=D.words[k],n=senseList(w.tr).length,cl=a=>a.map(x=>lxCPlain(x).replace(/\s+\/\s+/g,', ').trim());let tr=null,en=null;
+ if(Array.isArray(o.tr)){tr=cl(o.tr);if(tr.length!==n||tr.some(x=>!hasMeaningText(x)))return'anlam sayısı'}if(Array.isArray(o.en)){en=cl(o.en);if(en.length!==n||en.some(x=>!hasMeaningText(x)))return'İngilizce sayısı'}if(!tr&&!en)return'boş';
+ const put=(c,t,e,multi)=>{if(t)c.tr=t.join(' / ');if(e)c.en=e.join(' / ');const m=c.note&&Array.isArray(c.note.f)&&D.models&&D.models[c.note.mid];if(m&&Array.isArray(m.flds)){const f=c.note.f.slice(),set=(nm,v)=>{const i=m.flds.indexOf(nm);if(i>=0&&v)f[i]=multi?v.map((x,j)=>NUM(j,esc(x))).join(''):esc(v[0])};set('Türkçe',t);set('İngilizce',e);c.note={...c.note,f}}c.amod=Date.now()};
+ w.mprev=[w.tr||'',w.en||''];put(w,tr,en,n>1);
+ for(let i=0;i<n;i++){const c=D.words[k+'#'+(i+1)];if(c&&c.of===k)put(c,tr&&[tr[i]],en&&[en[i]],false)}
+ return''}
+async function lxAudApply(j,say){const sum={seen:0,fixed:0,noted:0,bad:[]},ok=(k,t)=>{const w=D.words[k];return w&&!w.of&&!w.sn&&[1,2].includes(+w.s)&&lxTextRev(w)===t?w:null},done=w=>{w.mau=LX_AUD_V};
+ const note=(w,t)=>{w.anote={t:String(t).slice(0,240),rev:lxTextRev(w)};done(w);sum.noted++};
+ for(const o of j.add||[]){const w=ok(o.key,o.trev);if(!w||!Array.isArray(o.t)||!o.t.length)continue;note(w,'yaygın anlam eksik, kendi cümlesiyle ekle: '+o.t.slice(0,3).join('; '))}
+ for(const o of j.note||[]){const w=ok(o.key,o.trev);if(w&&o.t)note(w,o.t)}
+ for(const o of j.fix||[]){const w=ok(o.key,o.trev);if(!w||w.anote&&w.anote.rev===o.trev)continue;const why=lxMeanPatch(o.key,o);if(why){note(w,'karşılık düzeltilecek: '+[o.tr&&'tr → '+o.tr.join(' / '),o.en&&'en → '+o.en.join(' / ')].filter(Boolean).join('; '));continue}done(w);sum.fixed++}
+ const special=new Set([...(j.add||[]),...(j.note||[]),...(j.fix||[])].map(o=>o.key));
+ for(const [k,t] of j.seen||[]){if(special.has(k))continue;const w=ok(k,t);if(w){done(w);sum.seen++}}
+ DV++;save();return sum}
 const LX_AUD_ISSUE='Anlam denetimi: bu kart son kurallarla denetlenmedi. Her anlam kendi örnek cümlesine ve resmine tam uyuyor mu, aynı dildeki yakın bir kelimeyle karışmış mı; yaygın anlamların tamamı var mı, sıra kullanım sıklığına göre mi, her anlamın İngilizce eş anlamlısı (1–4 adet) tam mı diye bak; eksikse ekle, doğruysa aynen bırak';
 function lxTextPack(keys,GI,note){const models={},words={};for(const pk of keys){for(const k of [pk,...[1,2,3,4,5,6,7,8].map(i=>pk+'#'+i)]){const w=D.words[k];if(!w)continue;words[k]=lxClaudeRow(k,w);const m=w.note&&D.models&&D.models[w.note.mid];if(m)models[w.note.mid]={name:m.name,flds:m.flds}}words[pk].issues=(GI.get(pk)||[]).slice(-12)}
  const g=lxFixGuide(true);g[g.length-1]=note;return JSON.stringify({talimat:g,format:'lexora-claude-v1',appv:typeof APPV!=='undefined'?APPV:0,at:Date.now(),models,words})}

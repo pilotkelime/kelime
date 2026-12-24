@@ -10,7 +10,7 @@ await p.route(/^https?:\/\/(?!localhost)/,async r=>{const q=r.request(),u=new UR
  if(fid){const f=F.get(fid);if(!f)return r.fulfill({status:404,headers:H,body:'x'});return u.searchParams.get('alt')?r.fulfill({status:200,headers:H,body:f.body}):js({id:f.id,name:f.name,mimeType:f.mimeType})}
  const pr=/'(\w+)' in parents/.exec(Q);if(pr)return js({files:[...F.values()].filter(f=>(f.parents||[])[0]===pr[1]).map(f=>({id:f.id,name:f.name,size:String((f.body||'').length),md5Checksum:f.id,mimeType:f.mimeType}))});
  const v=(/value='(\w+)'/.exec(Q)||[])[1];return js({files:v?[...F.values()].filter(f=>f.appProperties&&f.appProperties.lexoraGemOut===v).map(f=>({id:f.id,name:f.name})):[]})});
-await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&window.lxTxt);
+await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&window.lxTxt);await p.evaluate(()=>{window.__lxNoDn=1;window.__lxDnMin=1e9});
 await p.evaluate(()=>{for(const[k,t]of[['lexora-gemouttok','FILE'],['lexora-gemtok','RO']])localStorage.setItem(k,JSON.stringify({tok:t,exp:Date.now()+36e5}));localStorage.setItem('lexora-gclient','x');localStorage.setItem('lexora-gemdrive-on','1');D.words={};window.__lxNoAud=1;window.__lxAudP=1});
 // eksiği olmayan tam kartlar: boş kart otomasyon cevabıyla doldurulur
 const mk=w=>({lemma:w,forms:w,pos:'Adverb',cefr:'B1',yds:false,freq:2,category:'Günlük',hint:'<b>'+w+'</b> ipucu',senses:[{tr:'anlam '+w,en:'one, two',def:'d',sentence:'The <b>'+w+'</b> 🏠 is here today again for us.',sentence_tr:'<b>Bir</b> burada.',image_prompt:'a house',from:0}]});
@@ -19,7 +19,7 @@ await p.evaluate(async([WS,tpl])=>{const now=Date.now()-40*864e5;for(const l of[
  for(const k of Object.keys(D.words)){const w=D.words[k];await lxClaudeAuto([{key:k,rev:lxRevision(w),card:JSON.parse(tpl.replace(/WORD/g,w.w))}])}for(const k in D.words){D.words[k].addAt=now;delete D.words[k].mau}DV++},[WS,JSON.stringify(mk('WORD'))]);
 const gaps=()=>p.evaluate(async()=>{const G=await lxTextGaps();return[...G].map(([k,v])=>[k,v.join('|')])});
 assert.equal((await gaps()).length,0,'denetim kapalıyken tam kart sıraya girmez: '+JSON.stringify((await gaps()).slice(0,2)));
-await p.evaluate(()=>{delete window.__lxNoAud;D.words['en:alfa'].mau=1;DV++});
+await p.evaluate(()=>{delete window.__lxNoAud;D.words['en:alfa'].mau=2;DV++});
 let G=await gaps();assert.equal(G.length,35,'denetlenmemiş 35 kart');assert(G.every(x=>/^Anlam denetimi:/.test(x[1])));assert.deepEqual(G.slice(0,3).map(x=>x[0].slice(3)),['mu','mu','mu'],'çalışılan kartlar önce');
 // aynı anda TEK denetim paketi gider; bilgi satırında eksik sayısına karışmaz
 await p.evaluate(()=>{go('bak');return lxTxt.send(true)});let packs=[...F.values()].filter(f=>/^metin-/.test(f.name));assert.equal(packs.length,1,'tek paket');const P=JSON.parse(packs[0].body.toString()),keys=Object.keys(P.words);assert.equal(keys.length,10);assert(keys.every(k=>/Anlam denetimi/.test(P.words[k].issues.join())));
