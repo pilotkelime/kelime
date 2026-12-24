@@ -1327,3 +1327,15 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 ## 24.12.2026 — v896: süzgece uymayan satır sözlükte hemen listeden çıkar
 - Pilot: süzgeç "seviye 1" iken kelimeyi 3 / bilinen yapınca satır listede kalıyordu (go, well). lemma.js lxRowLvApply artık ilgili satırlar için dictRefreshRows(only) çağırır: uymayan satır kısa geçişle kalkar, "N sonuç" düşer; çok anlamlıda yalnız uymayan anlam satırı çıkar; kaydırma eylemleri de aynı yoldan. Geri al satırı eski yerine koyar (dGone). Süzgeç yoksa ya da yeni seviye süzgeçteyse satır kalır.
 - Test: tests/dict-filter-leave-v895.cjs (en/de/ru, 412×915); dict-lv-multi, dict-lv-sense-v874, dict-swipe-v893, dict-word-delete, dict-row-buttons-v884 geçti. dict-sense-sheet değişiklikten önce de kırık (lxRowOpen, v891/v893). Pilot'un telefonunda denenmedi.
+
+## 24.12.2026 — v897: Keşfet aramasında LingQ tarzı süzgeçler
+- Pilot (sesli 24.12): "LingQ'nun kütüphanedeki arama sayfasına bak (seviyeler, türler); o daha kullanışlıysa onu, daha iyi fikrin varsa onu." LingQ arama sayfası Pilot'un Chrome'unda incelendi: Sort by (Relevance, Likes, Oldest, Newest, New Words %, A–Z), Lessons/Courses, Shared By, Learning Level (aralık), Source, Lesson Length (Short–Long), Tags, Accent, Archived.
+- Lexora'ya alınanlar (depo.js; katalogdaki veriyle yapılabilenler): arama kutusunun yanında süzgeç düğmesi (#depoFbtn, kütüphanedeki .lib-fbtn kalıbı) → pencere (filterSheet, .lfs sınıfları; seçimde AÇIK kalır): Göster Kurslar / Dersler (SHOW), Tür Video / Sesli / Okuma (KIND; LingQ'da yok), Süre Kısa <5 dk / Orta 5–15 / Uzun >15 (LEN), Sırala En beğenilen / A–Z / Kısadan uzuna (SORT). Dersler seçilince sonuçlar ders satırı (.lib-dhits .kf-lrows), dokununca önizleme. Seviye satırı sayfada aynen duruyor.
+- ALINMAYANLAR (katalogda veri yok): yeni kelime %, eklenme tarihi (Newest/Oldest), paylaşan, aksan, etiket. Toplayıcı ders başına kelime sayımı / tarih eklerse sonradan konur.
+- Süzgeç ya da arama varken boş kalan üst bant (.depo.cmp .kf-hero) gizlendi.
+- Test: tests/kesfet-filter-v897.cjs (en/de/ru/el, açık/koyu, 412 ve 384). Pilot'un telefonunda denenmedi.
+
+## AÇIK (24.12 sesli görüşmeden, Pilot'a söylendi)
+- My Mistakes gece görevinin talimatı ana sohbette güncellenecek (docs/my-mistakes-gece-gorevi.md). Sabah shadowing oturumunda çözülen cümleye asistan açıkça "Solved" demeli (shadowing-coach becerisine öneri verildi; kaydı Pilot'ta).
+- Kütüphanenin kendi (eklenmiş dersler) Filtrele penceresine Tür/Süre/Dersler eklenmedi: orada tür zaten sekmelerde (Video/Sesli/Okuma). İstenirse aynı kalıp oraya da konur.
+- SÜRÜM NOTU: 896 numarasını aynı anda çalışan başka bir Claude oturumu aldı (commit adı 'v895: dictionary row leaves the list…', APPV=896); Keşfet süzgeçleri bu yüzden v897.

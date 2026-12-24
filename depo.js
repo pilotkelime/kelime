@@ -6,7 +6,15 @@
 // Eski düzen (v787–v791: telefonda kurulan "Lexora Depo" klasörü) kaldırıldı.
 (function(){
 const API='https://www.googleapis.com/drive/v3/';
-let IDX=null,MT='',busy=false,msg='',Q='',LV=0,CAT='',HV=0,LIM=40;const cache=new Map();
+let IDX=null,MT='',busy=false,msg='',Q='',LV=0,CAT='',HV=0,LIM=40;
+// v897 (Pilot 24.12: "LingQ'nun arama sayfasına bak; seviyeler, türler… daha kullanışlıysa onu, daha iyi fikrin varsa onu"): Keşfet aramasında LingQ'daki gibi
+// Ders / Kurs seçimi, tür (Video / Sesli / Okuma: LingQ'da yok), süre (kısa / orta / uzun) ve sıralama (beğeni, A–Z, süre). Seviye satırı sayfada durur.
+// Katalogda olmayan veriler (yeni kelime %, eklenme tarihi, paylaşan, aksan) süzgeç olarak YOK; yeni kelime sayısı ders önizlemesinde görünür.
+let SHOW='k',KIND='',LEN=0,SORT='lk';
+const KINDS=[['v','Video','video'],['a','Sesli','headphones'],['t','Okuma','text']],LENS=[[1,'Kısa','5 dk altı'],[2,'Orta','5–15 dk'],[3,'Uzun','15 dk üstü']],SORTS=[['lk','En beğenilen'],['az','A–Z'],['dur','Kısadan uzuna']];
+const FN=()=>(SHOW==='d'?1:0)+(KIND?1:0)+(LEN?1:0)+(SORT!=='lk'?1:0);
+const lesOk=x=>(!KIND||(KIND==='v'?x[3]===2:KIND==='a'?x[3]===1:!x[3]))&&(!LEN||((+x[2]||0)>0&&(LEN===1?x[2]<300:LEN===2?x[2]>=300&&x[2]<=900:x[2]>900)));
+const durOf=c=>c.les.reduce((a,x)=>a+(+x[2]||0),0);const cache=new Map();
 const H=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const q=s=>encodeURIComponent(s);
 // ---- katalog (cihazda ayrı küçük veritabanında önbellek; yedeğe girmez)
@@ -52,6 +60,8 @@ const ORDER=['Temel Kurslar','Dil Öğrenme','Günlük Konuşma','Podcast','Habe
 const HUE=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))%360;return h};
 function rows(){const l=lang(),hv=haveSet(),qq=Q.trim().toLocaleLowerCase('tr');let cs=(IDX&&IDX.courses||[]).filter(c=>c.l===l);
  if(LV)cs=cs.filter(c=>c.lvl===LV);if(HV===1)cs=cs.filter(c=>own(c,hv)<c.nl);if(HV===2)cs=cs.filter(c=>own(c,hv)>0);if(qq)cs=cs.filter(c=>c.n.toLocaleLowerCase('tr').includes(qq)||(c.cat||'').toLocaleLowerCase('tr').includes(qq)||c.les.some(x=>String(x[1]).toLocaleLowerCase('tr').includes(qq)));
+ if(KIND||LEN)cs=cs.filter(c=>c.les.some(lesOk));
+ if(SORT==='az')cs.sort((a,b)=>a.n.localeCompare(b.n,'tr'));else if(SORT==='dur')cs.sort((a,b)=>(durOf(a)||1e9)-(durOf(b)||1e9)||a.n.localeCompare(b.n,'tr'));else
  cs.sort((a,b)=>(b.lk||0)-(a.lk||0)||(a.lvl||9)-(b.lvl||9)||a.n.localeCompare(b.n,'tr'));
  const by=new Map();for(const c of cs){const k=c.cat||'Diğer';if(!by.has(k))by.set(k,[]);by.get(k).push(c)}
  const cats=[...by.keys()].sort((a,b)=>{const x=ORDER.indexOf(a),y=ORDER.indexOf(b);return(x<0?99:x)-(y<0?99:y)||a.localeCompare(b,'tr')});return{cs,cats,by,hv}}
@@ -66,7 +76,7 @@ function cardHtml(c,hv){const got=own(c,hv);
 function featured(cats,by,hv){const out=[];for(const k of cats){const c=by.get(k).find(c=>c.cover&&own(c,hv)<c.nl);if(c)out.push(c)}return out.sort((a,b)=>(b.lk||0)-(a.lk||0)).slice(0,8)}
 const featHtml=c=>`<button type="button" class="kf-feat" onclick="depoCourse('${H(c.k)}')">${cover(c)}<span class="kf-ft"><small>${H([c.cat,lvn(c.lvl)].filter(Boolean).join(' · '))}</small><b>${H(c.n)}</b><small>${c.nl} ders</small></span></button>`;
 function paint(){const box=document.getElementById('depoList');if(!box)return;if(!IDX){box.innerHTML='<p class="depo-empty">Dersler okunuyor…</p>';return}
- document.querySelector('.depo')?.classList.toggle('cmp',!!(CAT||Q.trim()));const{cs,cats,by,hv}=rows(),l=lang(),all=(IDX.courses||[]).filter(c=>c.l===l),mine=all.reduce((s,c)=>s+own(c,hv),0);
+ document.querySelector('.depo')?.classList.toggle('cmp',!!(CAT||Q.trim()||FN()));{const fb=document.getElementById('depoFbtn');if(fb){const n=FN();fb.classList.toggle('on',!!n);fb.setAttribute('aria-label','Filtrele'+(n?': '+n+' seçili':''));fb.innerHTML=ico('filter')+(n?`<i class="lib-fn">${n}</i>`:'')}}const{cs,cats,by,hv}=rows(),l=lang(),all=(IDX.courses||[]).filter(c=>c.l===l),mine=all.reduce((s,c)=>s+own(c,hv),0);
  const st=document.getElementById('depoStat');if(st)st.innerHTML=all.length?`<span><b>${NF(all.length)}</b> kurs</span><span><b>${NF(all.reduce((s,c)=>s+c.nl,0))}</b> ders</span><span><b>${NF(mine)}</b> kütüphanende</span>`:'';
  const f=document.getElementById('depoFil');if(f)f.innerHTML=`<div class="kf-seg" role="tablist" aria-label="Gösterilecek kurslar">${['Hepsi','Ekli olmayan','Kütüphanemde'].map((t,n)=>`<button type="button" role="tab" aria-selected="${HV===n}" class="${HV===n?'on':''}" onclick="depoSet('hv',${n})">${t}</button>`).join('')}</div><div class="kf-lv" role="tablist" aria-label="Seviye">${[0,1,2,3,4,5,6].map(n=>`<button type="button" role="tab" aria-selected="${LV===n}" class="${LV===n?'on':''}" onclick="depoSet('lv',${n})">${n?H(lvn(n)||n):'Tüm seviyeler'}</button>`).join('')}</div>`;
  const no=(t,x)=>`<div class="kf-no">${ico(x)}<p>${t}</p></div>`;
@@ -74,11 +84,25 @@ function paint(){const box=document.getElementById('depoList');if(!box)return;if
  if(!cs.length){box.innerHTML=no(HV===2&&!Q.trim()?'Keşfet’ten eklediğin kurslar burada görünecek.':HV===1&&!Q.trim()?'Buradaki bütün kurslar zaten kütüphanende.':'Bu seçimle kurs bulunamadı.',HV===2?'books':'search');return}
  const sec=(k,n,btn)=>`<div class="kf-sec">${btn}<h3>${k} <small>${n}</small></h3>`;
  // tek kategori açık (Tümünü gör) ya da arama: ızgara; yoksa kategori rafları
- if(CAT||Q.trim()){const list=CAT?(by.get(CAT)||[]):cs;box.innerHTML=(CAT?sec(H(CAT),list.length,`<button type="button" class="kf-back" onclick="depoSet('cat','')" aria-label="Kategorilere dön">${ico('back')}</button>`):sec('Sonuçlar',list.length,''))+`</div><div class="kf-grid">${list.slice(0,LIM).map(c=>cardHtml(c,hv)).join('')}</div>`+(list.length>LIM?`<button type="button" class="lx-btn lx-btn-secondary depo-more" onclick="depoSet('more')">Daha fazla göster (${list.length-LIM})</button>`:'');return}
+ if(SHOW==='d'){const qq=Q.trim().toLocaleLowerCase('tr'),src=CAT?(by.get(CAT)||[]):cs,L=[];for(const c of src){const cm=!qq||c.n.toLocaleLowerCase('tr').includes(qq)||(c.cat||'').toLocaleLowerCase('tr').includes(qq);for(const x of c.les)if(lesOk(x)&&(cm||String(x[1]).toLocaleLowerCase('tr').includes(qq)))L.push([c,x])}
+  if(SORT==='az')L.sort((a,b)=>String(a[1][1]).localeCompare(String(b[1][1]),'tr'));else if(SORT==='dur')L.sort((a,b)=>((+a[1][2]||1e9)-(+b[1][2]||1e9)));
+  if(!L.length){box.innerHTML=no('Bu seçimle ders bulunamadı.','search');return}
+  box.innerHTML=(CAT?sec(H(CAT),L.length,`<button type="button" class="kf-back" onclick="depoSet('cat','')" aria-label="Kategorilere dön">${ico('back')}</button>`):sec('Dersler',L.length,''))+`</div><div class="lib-dhits kf-lrows">${L.slice(0,LIM).map(([c,x])=>{const h=hv.has(c.l+':'+x[0]);return`<button type="button" class="depo-l${h?' has':''}" onclick="depoLesson('${H(c.k)}',${+x[0]})"><span class="depo-li" aria-hidden="true">${ico(x[3]===1?'headphones':x[3]===2?'video':'text')}</span><span class="depo-ln"><b>${H(x[1])}</b><small>${H([c.n,lvn(c.lvl),mm(x[2])].filter(Boolean).join(' · '))}</small></span><span class="depo-ls" aria-label="${h?'Kütüphanende':'Önizle'}">${ico(h?'check':'chevron')}</span></button>`}).join('')}</div>`+(L.length>LIM?`<button type="button" class="lx-btn lx-btn-secondary depo-more" onclick="depoSet('more')">Daha fazla göster (${L.length-LIM})</button>`:'');return}
+ if(CAT||Q.trim()||FN()){const list=CAT?(by.get(CAT)||[]):cs;box.innerHTML=(CAT?sec(H(CAT),list.length,`<button type="button" class="kf-back" onclick="depoSet('cat','')" aria-label="Kategorilere dön">${ico('back')}</button>`):sec('Sonuçlar',list.length,''))+`</div><div class="kf-grid">${list.slice(0,LIM).map(c=>cardHtml(c,hv)).join('')}</div>`+(list.length>LIM?`<button type="button" class="lx-btn lx-btn-secondary depo-more" onclick="depoSet('more')">Daha fazla göster (${list.length-LIM})</button>`:'');return}
  const ft=HV===2?[]:featured(cats,by,hv);
  box.innerHTML=(ft.length>2?sec('Öne çıkanlar','',`<span class="kf-ci" aria-hidden="true">${ico('flame')}</span>`)+`</div><div class="kf-rail kf-frail">${ft.map(featHtml).join('')}</div>`:'')+cats.map(k=>{const list=by.get(k);return sec(H(k),list.length,`<span class="kf-ci" aria-hidden="true">${ico(CICO[k]||'folder')}</span>`)+`${list.length>2?`<button type="button" class="kf-see" onclick="depoSet('cat','${H(k)}')">Tümü ${ico('chevron')}</button>`:''}</div><div class="kf-rail">${list.slice(0,24).map(c=>cardHtml(c,hv)).join('')}</div>`}).join('')}
 const local=(c,id)=>(D.texts||[]).findIndex(x=>x&&x.l===c.l&&lxDepoId(x)==id),mm=s=>s?Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0'):'';
 function sheet(html,les){const old=document.getElementById('sh2');if(old)old.remove();const m=document.createElement('div');m.id='sh2';if(les)m.dataset.les=les;m.innerHTML=`<div class="mbg" onclick="this.parentNode.remove()"></div><div class="msh depo-sh" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(m);return m}
+function filterSheet(){const old=document.getElementById('sh2'),top=old&&old.querySelector('.lfs')?old.querySelector('.lfs').scrollTop:0,{cs}=rows(),n=FN(),nL=cs.reduce((a,c)=>a+c.les.filter(lesOk).length,0);
+ const g=(cls,arr,cur,key)=>`<div class="lfs-grid ${cls}">${arr.map(([v,t,sub])=>`<button type="button" class="${cur===v?'on':''}" aria-pressed="${cur===v}" onclick="depoSet('${key}',${typeof v==='number'?v:"'"+v+"'"})"><b>${t}</b>${sub&&!/^[a-z]+$/.test(sub)?`<small>${sub}</small>`:''}</button>`).join('')}</div>`;
+ const m=sheet(`<div class="lfs-head"><b>Filtrele</b><span class="kf-fx">${n?'<button type="button" class="lfs-clear" onclick="depoSet(\'clear\')">Temizle</button>':''}${X()}</span></div>
+ <span class="lfs-t">Göster</span>${g('kf-f2',[['k','Kurslar'],['d','Dersler']],SHOW,'show')}
+ <span class="lfs-t">Tür</span>${g('lfs-st',KINDS,KIND,'kind')}
+ <span class="lfs-t">Süre</span>${g('lfs-st',LENS,LEN,'len')}
+ <span class="lfs-t">Sırala</span>${g('lfs-st',SORTS,SORT,'sort')}
+ <div class="lfs-foot"><button type="button" class="lfs-go" onclick="this.closest('#sh2').remove()">${SHOW==='d'?NF(nL)+' dersi göster':NF(cs.length)+' kursu göster'}</button></div>`);
+ const b=m.querySelector('.msh');b.classList.remove('depo-sh');b.classList.add('lfs','kf-fs');if(top)b.scrollTop=top}
+window.depoFilter=filterSheet;
 const X=()=>`<button type="button" class="depo-x" aria-label="Kapat" onclick="document.getElementById('sh2').remove()">${ico('close')}</button>`;
 // Kursu ekle / Kursu aç: kurs ve ders penceresinde aynı düğme
 function courseBtn(c,cls){const got=own(c,haveSet());return got>=c.nl?`<button type="button" class="lx-btn ${cls} depo-all" onclick="depoOpenC('${H(c.k)}')">${ico('bookopen')}<span>Kursu aç</span></button>`:`<button type="button" class="lx-btn ${cls} depo-all" onclick="depoAdd('${H(c.k)}')">${ico('plus')}<span>${got?'Kalan '+(c.nl-got)+' dersi ekle':'Kursu ekle · '+c.nl+' ders'}</span></button>`}
@@ -108,13 +132,14 @@ function openLes(k,id){const c=(IDX.courses||[]).find(x=>x.k===k),i=c?local(c,id
 function openCrs(k){const c=(IDX.courses||[]).find(x=>x.k===k);if(!c)return;const t=D.texts[c.les.map(x=>local(c,x[0])).find(i=>i>=0)],o=t&&courseOf(t.c);if(!o)return;document.getElementById('sh2')?.remove();openC(o.id)}
 // v848: Keşfet'in üstü: en üstte arama, altında iki eşit bölüm: 'Dersleri keşfet' | 'Güncel keşfet'. Güncel açıkken aramaya dokununca ders aramasına geçilir
 window.depoTop=on=>{const b=(k,i,t,s,go)=>`<button type="button" role="tab" aria-selected="${on===k}" class="${on===k?'on':''}" onclick="${go}">${ico(i)}<span><b>${t}</b><small>${s}</small></span></button>`;
- return`${lxSq({cls:'kf-q',lens:ico('search'),hint:'Aradığınız kursun, dersin veya konunun adını yazın',attrs:`aria-label="Keşfette ara" value="${on==='d'?H(Q):''}" ${on==='d'?`oninput="depoSet('q',this.value)"`:`onfocus="tab='depo';draw();document.querySelector('.depo .kf-q input')?.focus()"`}`})}
+ return`<div class="kf-top">${lxSq({cls:'kf-q',lens:ico('search'),hint:'Aradığınız kursun, dersin veya konunun adını yazın',attrs:`aria-label="Keşfette ara" value="${on==='d'?H(Q):''}" ${on==='d'?`oninput="depoSet('q',this.value)"`:`onfocus="tab='depo';draw();document.querySelector('.depo .kf-q input')?.focus()"`}`})}${on==='d'?`<button type="button" id="depoFbtn" class="lib-fbtn" onclick="depoFilter()" aria-label="Filtrele">${ico('filter')}</button>`:''}</div>
  <div class="kf-two" role="tablist" aria-label="Keşfet bölümü">${b('d','books','Dersleri keşfet','Kurs ve kitaplar',on==='d'?'':"tab='depo';draw();scrollTo(0,0)")}${b('g','newspaper','Güncel keşfet','Haber ve makaleler',on==='g'?'':"tab='lib';libSet('feed')")}</div>`};
 window.depoScreen=function(v){v.innerHTML=`<div class="depo">${depoTop('d')}<header class="kf-hero"><span class="kf-orb" aria-hidden="true">${ico('globe')}</span><h2>Keşfet</h2><p>Kapağa dokun, dersi dinle ve oku; beğenirsen kütüphanene ekle.</p><div id="depoStat" class="kf-stat"></div></header>
  <div id="depoFil" class="depo-fil"></div><div id="depoMsg" class="depo-msg" role="status"${msg?'':' hidden'}>${H(msg)}</div><div id="depoList" class="depo-list"></div>
  <button type="button" class="lx-btn lx-btn-secondary depo-ref" onclick="depoRefresh()">${ico('repeat')}<span>Listeyi yenile</span></button></div>`;
  paint();if(CAT||Q.trim())document.querySelector('.depo').classList.add('cmp');if(!IDX)loadIndex(false).then(paint).catch(e=>{const b=document.getElementById('depoList');if(/GIRIS/.test(e.message)){if(b)b.innerHTML='<p class="depo-empty">Dersleri görmek için Google Drive’a bir kez bağlan.</p><button type="button" class="lx-btn lx-btn-primary depo-more" onclick="depoRefresh()">Drive’a bağlan</button>'}else{if(b)b.innerHTML='';say('Dersler okunamadı: '+e.message)}});else fresh()};
-window.depoSet=(k,v)=>{if(k==='q'){Q=v;LIM=40}else if(k==='lv'){LV=v;LIM=40}else if(k==='hv'){HV=v;LIM=40}else if(k==='cat'){CAT=v;LIM=40;try{scrollTo(0,0)}catch(e){}}else if(k==='more')LIM+=60;paint()};
+window.depoSet=(k,v)=>{if(k==='q'){Q=v;LIM=40}else if(k==='lv'){LV=v;LIM=40}else if(k==='hv'){HV=v;LIM=40}else if(k==='cat'){CAT=v;LIM=40;try{scrollTo(0,0)}catch(e){}}else if(k==='more')LIM+=60;else if(k==='show'){SHOW=v;LIM=40}else if(k==='kind'){KIND=KIND===v?'':v;LIM=40}else if(k==='len'){LEN=LEN===v?0:v;LIM=40}else if(k==='sort'){SORT=v;LIM=40}else if(k==='clear'){SHOW='k';KIND='';LEN=0;SORT='lk';LIM=40}
+ paint();if(/^(show|kind|len|sort|clear)$/.test(k)&&document.querySelector('#sh2 .kf-fs'))filterSheet()};
 // v888 (Pilot): kütüphanedeki arama Keşfet'teki dersleri de bulur ("LingQ'dan eklenmiş olması lazım ama bulamıyorum"). Henüz kütüphanede olmayan
 // ders ve kurslar ayrı bölümde çıkar; dokununca Keşfet'teki önizleme / kurs penceresi açılır. Katalog cihazdaki kopyadan okunur, soru sormaz.
 const lowC=new WeakMap(),low=c=>{let a=lowC.get(c);if(!a){a={n:String(c.n).toLocaleLowerCase('tr'),cat:String(c.cat||'').toLocaleLowerCase('tr'),les:c.les.map(x=>String(x[1]).toLocaleLowerCase('tr'))};lowC.set(c,a)}return a};
