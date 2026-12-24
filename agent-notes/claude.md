@@ -1307,3 +1307,9 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Şerit (#lxSwS) body'de, #dlist'e çocuk EKLENMEZ (sanal liste sırası bozulur).
 - Test: tests/dict-swipe-v893.cjs (gerçek dokunma olayları, en/de/ru/el, açık/koyu, 412×915). Pilot'un telefonunda denenmedi.
 - settings-anki-v797 testi v892'de de kırık (kaydırmayla ilgisiz: {pz,cols,n,ov,fit} iddiası).
+
+## 24.12.2026 — v894: ana sayfa "şimdi ne yapacağım?" düzeni + My Mistakes kartı
+- Pilot (sesli, 24.12 10:04): ana sayfa tek soruya cevap versin; gezinme kütüphanede kalsın. Sıra: başlık → Çalışmaya devam et (home.js sarmalayıcısı .lx-cont-sec + .lx-controw'u .lx-topbar'ın altına taşır) → Bugünkü öğrenmen (düğme artık "Tekrara başla · N kart" → go('rev'); alttaki özet 3'lü: Seri / Yeni / Bilinen) → günün kelimesi → My Mistakes kartı → "Sıradaki dersler" (kaldığın kursun sıradaki bitmemiş dersleri, lxHomeNext) → Son eklenen dersler.
+- Ana sayfadan KALDIRILDI: Playlist / Güncel kartları ve Kategoriler (kütüphane sekmelerinde ve Keşfet'te duruyor). lxHomeCats işlevi duruyor ama çağrılmıyor; tests/home-categories.cjs silindi.
+- My Mistakes kartı (libshelf.js lxHomeMistakes): son Hatalarım dersini DOKÜMAN olarak açar (openL), sağdaki düğme dinletir (lxHata.play). Ders yokken de kart durur, dokununca Drive'dan alır (lxHomeHxGet). Başlık dersin dilinde (LX_HM_T).
+- Test: tests/home-now-v894.cjs (en/de/ru/el, açık/koyu, 412 ve 384). Pilot'un telefonunda denenmedi.
