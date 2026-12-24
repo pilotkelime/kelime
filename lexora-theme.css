@@ -5133,12 +5133,27 @@ body:not(.vlmode) #sh .lq .pairs:not(.pgrid) .pimg img.pic:not([src]){height:46v
 #v .lq5 .vprog.drag .vprog-count,#v .lq5 .vprog.drag #vprog-count{top:calc(50% + 15px)!important}
 #v .lq5 .vprog{margin-left:12px!important;margin-right:14px!important}
 
-/* v869: öbek önerisi — öbeğin BÜTÜN kelimelerinin altından tek, kesintisiz soluk mavi çizgi geçer (2, 3, 5 kelime fark etmez). Zemin boyanmaz: mavi kelime değildir, yalnız öneridir. Metin kaymaz. */
-:is(#txt,#vls,#vpage,#vsent) .w.phs{--phsc:#8db8f2;background-image:linear-gradient(var(--phsc),var(--phsc));background-repeat:no-repeat;background-position:0 100%;background-size:100% 3px;background-origin:border-box;border-bottom-left-radius:0;border-bottom-right-radius:0}
-:is(#txt,#vls,#vpage,#vsent) .w.phs.phs-x{padding-right:.3em;margin-right:-.3em}
-body :is(#txt,#vls,#vpage,#vsent) .w.phs.hasgl:not(.ph):not(.phz):not(.phy){background-image:linear-gradient(var(--phsc),var(--phsc)),linear-gradient(transparent,transparent);background-clip:border-box,content-box!important;-webkit-background-clip:border-box,content-box!important;background-position:0 calc(100% - .66em - var(--gl-gap,0)*1em),0 0;background-size:100% 3px,100% 100%}
-:root[data-theme=dark] :is(#txt,#vls,#vpage,#vsent) .w.phs,body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#txt,#vls,#vpage,#vsent) .w.phs{--phsc:#5b8bd4}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) :is(#txt,#vls,#vpage,#vsent) .w.phs{--phsc:#5b8bd4}}
+/* v901 (Pilot: "altı çizili değil, soluk boyalı olacak"): öbek önerisinin zemini, kelimeler arasındaki boşluk dahil TEK parça soluk mavi boyanır; çizgi yok (çizgi = kayıtlı öbek).
+   Kendi rengi olan kelime (mavi/sarı) rengini korur; soluk mavi onda yalnız sonraki kelimeye bağlanan boşluğu boyar. Altta anlam varsa zemin yalnız kelime satırını kaplar. Metin kaymaz. */
+:is(#txt,#vls,#vpage,#vsent) .w.phs{--phsc:rgba(74,144,226,.17);--phsh:100%;background-image:linear-gradient(var(--phsc),var(--phsc));background-repeat:no-repeat;background-position:0 0;background-size:100% var(--phsh);background-origin:border-box}
+:is(#txt,#vls,#vpage,#vsent) .w.phs.phs-x{padding-right:.26em;margin-right:-.26em;border-top-right-radius:0;border-bottom-right-radius:0}
+:is(#txt,#vls,#vpage,#vsent) .w.phs.phs-x+.w.phs{border-top-left-radius:0;border-bottom-left-radius:0}
+:is(#txt,#vls,#vpage,#vsent) .w.phs.hasgl{--phsh:calc(100% - .6em - var(--gl-gap,0)*1em)}
+body :is(#txt,#vls,#vpage,#vsent) .w.phs.hasgl:not(.ph):not(.phz):not(.phy){background-image:linear-gradient(var(--phsc),var(--phsc)),linear-gradient(transparent,transparent);background-clip:border-box,content-box!important;-webkit-background-clip:border-box,content-box!important;background-position:0 0,0 0;background-size:100% var(--phsh),100% 100%}
+body :is(#txt,#vls,#vpage,#vsent) .w.phs:is(.s0,.l1,.l2,.l3):not(.ph):not(.phz):not(.phy){background-image:linear-gradient(var(--phsc),var(--phsc)),linear-gradient(transparent,transparent);background-clip:border-box,content-box!important;-webkit-background-clip:border-box,content-box!important;background-position:100% 0,0 0;background-size:0 0,100% 100%}
+body :is(#txt,#vls,#vpage,#vsent) .w.phs.phs-x:is(.s0,.l1,.l2,.l3):not(.ph):not(.phz):not(.phy){background-size:.26em var(--phsh),100% 100%}
+:root[data-theme=dark] :is(#txt,#vls,#vpage,#vsent) .w.phs,body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#txt,#vls,#vpage,#vsent) .w.phs{--phsc:rgba(96,160,255,.24)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) :is(#txt,#vls,#vpage,#vsent) .w.phs{--phsc:rgba(96,160,255,.24)}}
+.lw-phd{display:inline-block;width:18px;height:13px;border-radius:4px;background:#bfd9f8;border:1px solid #8db8f2;margin-right:6px;vertical-align:-1px}
+.lesson-words-list .lvc.lphr{min-width:48px;height:30px;display:inline-grid;place-items:center;border-radius:15px;padding:0 8px;background:#d3e5fb;color:#1d4f91;font-size:11px;font-weight:800}
+:root[data-theme=dark] .lesson-words-list .lvc.lphr{background:#24406a;color:#cfe2ff}
+.lesson-words-sheet .lesson-words-list .lw-phr .lw-ctx{flex:1 0 100%;order:4;white-space:normal;margin:0;text-align:left}
+.lw-phsw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin:2px 0 8px}
+.lesson-words-sheet .lw-phsw>span{flex:1 1 auto;min-width:0;text-align:left}.lesson-words-sheet .lw-phsw :is(b,small){display:block;text-align:left;margin-left:0}.lesson-words-sheet .lw-phsw small{opacity:.8;font-size:12.5px;line-height:1.35;margin-top:2px}
+.lesson-words-sheet .lw-phsw .lw-tg{flex:0 0 52px;position:relative;width:52px;min-width:0;height:44px;min-height:44px;border:0!important;background:none!important;box-shadow:none!important;padding:0}
+.lw-tg::before{content:'';position:absolute;left:0;right:0;top:7px;height:30px;border-radius:15px;background:#9aa3ad}
+.lw-tg i{position:absolute;left:3px;top:10px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.lw-tg.on::before{background:var(--ac,#0d7e80)}.lw-tg.on i{left:25px}
 .lxpk.v2 .lxpk-phr.lxpk-phs{border-color:rgba(74,144,226,.6);background:rgba(74,144,226,.10)}
 .lxpk.v2 .lxpk-phr.lxpk-phs>span,.lxpk.v2 .lxpk-phr.lxpk-phs>i{color:#3b82f6}
 /* v860: seçim çerçevesi (uzun bas + sürükle, kelime penceresi) kelime altı anlamı İÇİNE ALMAZ: çerçeve yalnız kelimenin kendi satırını sarar */

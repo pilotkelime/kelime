@@ -38,3 +38,7 @@ Ek yüzeyler: kelime kartı (`card()` lingq.js), sözlük (lemma.js).
 ## v860 eklemeleri
 - Öbek önerisi (soluk mavi) `lxPhSug(box,l)` ile çizilir; yalnız `markPhrases` çağırır. Sınıf `phs`/`phs-x`, veri `data-phs`; kayıtlı öbek (`ph`, `data-ph`) ile karıştırma. Liste: `phr-<dil>.txt`.
 - `.w.hasgl` üstünde çerçeve çizen her yeni durum `::before` ile kelime satırını sarmalı (outline anlamı da içine alır).
+
+## v901 eklemeleri
+- Öbek önerisi ÇİZGİ DEĞİL ZEMİNDİR (`--phsc`, soluk mavi); alt çizgi yalnız kayıtlı öbeğindir (`ph`). Kendi rengi olan kelime (s0, l1–l3) rengini korur, soluk mavi yalnız aradaki boşluğu boyar.
+- Metin ve ders kelimeleri listesi aynı eşleştiriciyi kullanır (phrsug.js `match`); liste: `lxPhSugRows(x)`. Öneriler mavi/hepsi/bilinen sayılarına girmez; ✓ ile eklenirse bilinen olur.

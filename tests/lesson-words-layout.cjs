@@ -13,5 +13,5 @@ const r=await p.evaluate(()=>{D.lang='en';D.courses=[{id:'c1',l:'en',n:'K'}];D.w
  document.querySelector('#sh2 [data-f="ign"]').click();document.querySelector('#sh2 .lw-rs').click();o.afterRestore=D.words['en:poo'].s;return o});
 console.log(JSON.stringify(r));
 const k=r.kids;assert(k.indexOf('lesson-study-box')<k.indexOf('lesson-words-tools')&&k.indexOf('lesson-words-tools')<k.indexOf('vlq lesson-words-list')&&k.indexOf('vlq lesson-words-list')<k.indexOf('lesson-words-close'),JSON.stringify(k));// v343: Çalış kutusu başlığın hemen altında
-assert(r.chips.length===5&&/Yok sayılan 1/.test(r.chips[4])&&!r.visAll.includes('ign')&&r.visIgn.length===1&&/poo/.test(r.visIgn[0])&&r.studyDisabled.every(x=>x)&&r.studyEnabled.every(x=>!x)&&r.afterRestore===0,JSON.stringify(r));
+assert(r.chips.length===6&&/Öbek önerisi/.test(r.chips[4])&&/Yok sayılan 1/.test(r.chips[5])&&!r.visAll.includes('ign')&&r.visIgn.length===1&&/poo/.test(r.visIgn[0])&&r.studyDisabled.every(x=>x)&&r.studyEnabled.every(x=>!x)&&r.afterRestore===0,JSON.stringify(r));
 await p.evaluate(()=>{window.lwFilter='lq';lessonWordsPanel()});await p.screenshot({path:'/tmp/t/words317.png'});console.log('OK');await b.close()})();

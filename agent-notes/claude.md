@@ -1349,3 +1349,9 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Pilot (sesli): sözlükte gezerken resme hafif dokununca resim pencere gibi büyüsün (tam ekran değil, şimdikinden büyük); karta girmek için kelimeye dokunur.
 - lemma.js dictBind: img.th dokunuşu → lxListPic (aslı getImg ile; en çok 340 px / ekranın %74'ü) → #lxPicZoom.pop; kapatma ve geri hareketi v883'teki ortak yol. Resimsiz satır, kaydırma, uzun basış (seçim), seçim modu değişmedi.
 - Test: tests/dict-list-pic-v898.cjs (en/de/ru, açık/koyu). Pilot'un telefonunda denenmedi.
+
+## 24.12.2026 — v901: öbek önerisi soluk BOYALI + ders kelimelerinde "Öbek önerisi" bölümü
+- Pilot (sesli): alt çizgi kalktı, öbek tek parça soluk mavi zemin. Ayar adı "Öbek önerisi (soluk boyalı)"; aynı anahtar (rp.phSug) ders kelimeleri penceresinde de var.
+- Ders kelimeleri: yeni süzgeç 'phr' (1–4, ✓, yok say); eklemek isteğe bağlı, sayılara girmez, ✓ ile bilinen sayısı artar. "Yok sayılan" kutusu yarım genişlik.
+- "rich in three years" gibi in + sayı + zaman önerilmez (TIMEQ, en/de/ru).
+- Test: phrase-fill-v901 (en/de/ru, metin/sesli). Bilinen: iki kelimesi de sarı/mavi olan öbekte yalnız aradaki boşluk soluk mavi. Pilot'un telefonunda denenmedi.

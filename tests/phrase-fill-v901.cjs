@@ -1,0 +1,20 @@
+// v901 (Pilot): öbek önerisi ALTI ÇİZİLİ DEĞİL, soluk boyalı; ders kelimelerinde "Öbek önerisi" bölümü (mavi/hepsi sayısına girmez, eklemek isteğe bağlı, ✓ bilinen sayısını artırır);
+// "Yok sayılan" kutusu yarım genişlik; "rich in three years" önerilmez, "rich in vitamins" önerilir. Üç dil.
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
+const FX={en:{t:"I will be rich in three years. Oranges are rich in vitamins. They worried about him.",n:2,first:'rich in'},de:{t:'Ich warte auf dich, zum Beispiel heute.',n:2,first:'warten auf'},ru:{t:'Он имел в виду это, потому что знал.',n:2,first:'иметь в виду'}};
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});let bad=0;
+for(const L of Object.keys(FX))for(const cue of[false,true]){const F=FX[L],p=await(await b.newContext({serviceWorkers:'block',viewport:{width:412,height:915}})).newPage(),err=[];p.on('pageerror',e=>err.push(e.message));
+ await p.route(/translate|wiktionary|youtube|googleapis|accounts\.google/,r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);
+ await p.evaluate(([L,t,cue])=>{D.lang=L;D.words={};for(const w of t.toLowerCase().match(/[\p{L}']+/gu))D.words[L+':'+w]={w,l:L,s:2};D.readerPrefs={gloss:'off'};D.texts=[cue?{id:'x',l:L,n:'T',t,au:'x',cues:t.split(/(?<=\.) /).map((s,i)=>({t:s,a:i,e:i+1}))}:{id:'x',l:L,n:'T',t}];cur=0;if(cue){D.vlMode='scroll';tab='vlesson'}else{tab='lesson';mode='scroll'}draw()},[L,F.t,cue]);await p.waitForTimeout(1100);
+ const fill=await p.evaluate(()=>{const W=[...document.querySelectorAll('#txt .w.phs,#vls .w.phs')].filter(e=>e.getClientRects().length);return{n:new Set(W.map(e=>e.dataset.phs)).size,full:W.length>0&&W.every(e=>{const c=getComputedStyle(e);return/gradient/.test(c.backgroundImage)&&c.backgroundSize.split(',')[0].trim()==='100%'||/^100% 100%/.test(c.backgroundSize)}),line:W.some(e=>/3px/.test(getComputedStyle(e).backgroundSize)||getComputedStyle(e).textDecorationLine!=='none')}});
+ const vis=()=>p.evaluate(()=>[...document.querySelectorAll('#sh2 [data-j]:not([hidden])')].map(e=>e.querySelector('b').textContent)),chip=f=>p.evaluate(f=>document.querySelector(`#sh2 [data-f="${f}"] small`).textContent,f);
+ await p.evaluate(()=>{window.lwFilter='all';lessonWordsPanel()});const all=await vis(),cAll=await chip('all'),cBlue=await chip('blue'),cPh=await chip('phr');
+ const geo=await p.evaluate(()=>{const q=f=>document.querySelector(`#sh2 [data-f="${f}"]`).getBoundingClientRect(),a=q('phr'),i=q('ign');return Math.abs(a.width-i.width)<1&&Math.abs(a.top-i.top)<1&&document.documentElement.scrollWidth<=innerWidth});
+ await p.waitForTimeout(700); await p.click('#sh2 [data-f="phr"]');await p.waitForTimeout(100);const l1=await vis(),before=await p.evaluate(L=>[knownRoots(L),Object.keys(D.words).length],L);
+ await p.waitForTimeout(700); await p.click('#sh2 [data-k="phr"]:not([hidden]) [data-q="5"]');await p.waitForTimeout(200);const l2=await vis(),after=await p.evaluate(([L,f])=>[knownRoots(L),(D.words[L+':'+f]||{}).s],[L,F.first]);
+ await p.waitForTimeout(700);await p.click('#undob button');await p.waitForTimeout(300);const l3=await vis();
+ await p.waitForTimeout(700);await p.click('#lwPhT');await p.waitForTimeout(200);const off=await p.evaluate(()=>[readerPrefs().phSug,document.querySelectorAll('#sh2 [data-k="phr"]').length,document.querySelectorAll('.w.phs').length]);
+ await p.waitForTimeout(700);await p.click('#lwPhT');await p.waitForTimeout(300);const l4=await vis();
+ const ok=fill.n===F.n&&fill.full&&!fill.line&&!all.length&&cAll==='0'&&cBlue==='0'&&cPh===String(F.n)&&geo&&l1.length===F.n&&l1[0]===F.first&&l2.length===F.n-1&&after[1]===2&&after[0]===before[0]+1&&l3.length===F.n&&off[0]===false&&off[1]===0&&off[2]===0&&l4.length===F.n&&!err.length;
+ console.log((ok?'ok   ':'FAIL ')+L+(cue?' sesli':' metin')+(ok?'':' '+JSON.stringify({fill,all,cAll,cBlue,cPh,geo,l1,before,l2,after,l3,off,l4,err})));if(!ok)bad++}
+console.log(bad?'FAIL':'PASS');await b.close();process.exit(bad?1:0)})();
