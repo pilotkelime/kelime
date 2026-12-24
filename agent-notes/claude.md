@@ -1313,3 +1313,14 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Ana sayfadan KALDIRILDI: Playlist / Güncel kartları ve Kategoriler (kütüphane sekmelerinde ve Keşfet'te duruyor). lxHomeCats işlevi duruyor ama çağrılmıyor; tests/home-categories.cjs silindi.
 - My Mistakes kartı (libshelf.js lxHomeMistakes): son Hatalarım dersini DOKÜMAN olarak açar (openL), sağdaki düğme dinletir (lxHata.play). Ders yokken de kart durur, dokununca Drive'dan alır (lxHomeHxGet). Başlık dersin dilinde (LX_HM_T).
 - Test: tests/home-now-v894.cjs (en/de/ru/el, açık/koyu, 412 ve 384). Pilot'un telefonunda denenmedi.
+
+## 24.12.2026 — v895: MY MISTAKES tek birikimli ders, shadowing sesi, çözülenler, Türkçe ad yok
+- Pilot (sesli, 24.12 10:06–10:08): "doküman kısmı da olsun, ana sayfada"; "My Mistakes dersini açınca Hatalarım yazıyor, Türkçe ifade olmamalı"; "sesi sen üret, shadowing tarzında"; "hataları kümülatif toplayacağız, çözdüklerimizi tekrar sormayacaksın; bana özel çalışma sayfası".
+- hatalar.js: NAME(l) artık dersin dilinde (My Mistakes / Meine Fehler…): deste, kurs (c.hx), Playlist listesi (hx), ders. Açılışta migrate() eski 'Hatalarım – <Dil>' adlarını ve gecelik dersleri (hxf) çevirir.
+- TEK DERS: rebuild(l) dil başına tek dersi (t.hxAll=1, t.hxSig = açık kimlikler) AÇIK hatalardan kurar (çok tekrar eden üstte, sonra en yeni; en çok 60 cümle). Liste değişince metin + ses yeniden. Açık hata kalmazsa ders kaldırılır (yeniden hata gelince yine kurulur). Fazla gecelik dersler kaldırılır (drop: D.texts, D.recent, playlist kimlikleri; `cur` dizini korunur). Hatalarım dersi okunurken dokunulmaz (60 sn sonra yeniden dener).
+- ÇÖZÜLENLER: gece dosyasında üst düzey `done:["doğru cümle", …]` → it.done + it.ok=1; Anki modunda "Biliyorum" da aynı. Aynı cümle sonraki dosyada yine items'ta gelirse açılır (n. kez).
+- SES: shadowing = [cümle][tekrar boşluğu][cümle][boşluk], yalnız dersin dilinde; Türkçe yalnız altyazı çevirisi. ElevenLabs çağrısı 429/hata olursa bekleyip yeniden dener (ttsTry), deneme sayısı sınırsız (artan bekleme, en çok 30 dk). Ses TELEFONDA üretilir: bulut oturumundan lexora-tts.askarhanifi.workers.dev'e erişim yok (ağ izin listesi), bu yüzden gece görevi sesi üretemiyor.
+- Kişisel: gemdrive.js lxDepoPush c.hx kursunu depoya göndermez.
+- Ana sayfa kartı: "N açık cümle" + çözülen sayısı; ses hazır değilken "ses hazırlanıyor".
+- GECE GÖREVİ: talimatı bu oturumdan DEĞİŞTİRİLEMEDİ (yalnız kurulduğu ana sohbetten). Yeni talimat docs/my-mistakes-gece-gorevi.md içinde; ana sohbette "My Mistakes gece görevini docs/my-mistakes-gece-gorevi.md'ye göre güncelle" denmesi yeter. O zamana kadar görev eski talimatla çalışır (yalnız yeni hataları yazar, done yazmaz).
+- Test: tests/hatalar-v895.cjs (CHROME=…), tests/home-now-v894.cjs. Pilot'un telefonunda denenmedi.

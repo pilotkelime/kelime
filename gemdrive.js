@@ -290,7 +290,7 @@ const ekLesson=(t,i)=>{const o={n:String(t.n||'').slice(0,200),lqid:lxDepoId(t),
  const tr=t.trs&&typeof t.trs==='object'?t.trs:null;if(tr&&Object.keys(tr).length)o.trs=tr;o.t=String(t.t||'');return o};
 window.lxDepoPush=async function(inter){if(ekBusy||typeof D==='undefined'||!window.booted||!window.depoDebug||!inter&&!calm())return null;ekBusy=true;let sent=0;
  try{const main=await depoDebug.main();if(!main||!main.courses.length)return null;const K=new Set(main.courses.map(c=>c.k)),N=new Set(main.courses.map(c=>c.l+':'+c.n)),by=new Map();for(const t of D.texts){if(!t||t.keys||!String(t.t||'').trim()&&!t.au&&!t.yt)continue;let a=by.get(t.c);if(!a)by.set(t.c,a=[]);a.push(t)}
-  const L=D.courses.filter(c=>by.has(c.id)&&!K.has(c.l+':'+lxDepoId(c))&&!N.has(c.l+':'+c.n));if(!L.length){localStorage.setItem(EKT,JSON.stringify({at:Date.now(),n:0,left:0}));return 0}
+  const L=D.courses.filter(c=>!c.hx/* v895: My Mistakes kişisel, depoya gitmez */&&by.has(c.id)&&!K.has(c.l+':'+lxDepoId(c))&&!N.has(c.l+':'+c.n));if(!L.length){localStorage.setItem(EKT,JSON.stringify({at:Date.now(),n:0,left:0}));return 0}
   const t=await ftok(inter),dir=await mkdir(t,'ekdir','Depo Ekleri',await home(t)),ix=await mine(t,'ekix');let ek={v:2,courses:[]};if(ix){const r=await getAgain(DV3+'/'+ix.id+'?alt=media',{headers:{Authorization:'Bearer '+t}});if(!r.ok)throw new Error('Drive yanıtı '+r.status);const j=await r.json();if(j&&Array.isArray(j.courses))ek=j}
   const E=new Map(ek.courses.map(c=>[c.k,c]));let left=0,ch=false;
   for(const c of L){const id=lxDepoId(c),k=c.l+':'+id,ls=by.get(c.id),was=E.get(k),h=[ls.length,ls.filter(x=>x.au||x.yt).length,ls.reduce((a,x)=>a+Object.keys(x.trs||{}).length,0),ls.reduce((a,x)=>a+String(x.t||'').length,0)];

@@ -12,7 +12,9 @@
 const API='https://www.googleapis.com/drive/v3/',RX=/^lexora-hatalar-([a-z]{2})-(\d{8})(?:-\d+)?\.json$/,FMT='lexora-hatalar-v1',q=encodeURIComponent,EVERY=2*3600e3,NEWDAY=20,EL=['en','de','ru'];
 const esc2=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LN=l=>(typeof LNAME!=='undefined'&&LNAME[l])||({en:'İngilizce',de:'Almanca',ru:'Rusça',fr:'Fransızca',es:'İspanyolca',it:'İtalyanca',ar:'Arapça',ja:'Japonca'}[l])||String(l).toUpperCase();
-const NAME=l=>'Hatalarım – '+LN(l);
+// v895 (Pilot 24.12: "My Mistakes dersini açınca Hatalarım yazıyor, Türkçe ifade olmaması lazım"): deste, kurs, ders ve Playlist listesi dersin kendi dilinde adlanır
+const TTL={en:'My Mistakes',de:'Meine Fehler',ru:'Мои ошибки',fr:'Mes erreurs',es:'Mis errores',it:'I miei errori',el:'Τα λάθη μου',pt:'Meus erros',nl:'Mijn fouten'};
+const NAME=l=>TTL[l]||TTL.en,MAXL=60;
 const H=()=>{if(typeof D==='undefined')return{items:{},seen:{}};let h=D.hatalar;if(!h||typeof h!=='object'||Array.isArray(h))h=D.hatalar={v:1,items:{},seen:{}};if(!h.items||typeof h.items!=='object')h.items={};if(!h.seen||typeof h.seen!=='object')h.seen={};return h};
 const norm=s=>String(s||'').normalize('NFC').toLowerCase().replace(/[’`´]/g,"'").replace(/[^\p{L}\p{N}' ]+/gu,' ').replace(/\s+/g,' ').trim();
 const T=v=>typeof v==='string'&&v.trim()?v.replace(/\s+/g,' ').trim().slice(0,600):'';
@@ -25,8 +27,10 @@ function addDict(l,d){const word=T(typeof d==='string'?d:d&&d.w);if(!word||word.
  const k=typeof wkey==='function'?wkey(l,word):l+':'+word.toLowerCase();if(!k.slice(3))return 0;const o=D.words[k];
  if(o&&(o.s==1||o.s==2||o.s==3||o.of))return 0;/* sözlükte zaten var: dokunulmaz */
  const now=Date.now();D.words[k]={...(o||{}),w:(o&&o.w)||word,l,s:1,lv:1,int:0,prep:1,due:now,addAt:now,src:'hatalar',tags:'Hatalarım'};return 1}
-function ingest(j,src,lf){const out={n:0,again:0,dict:0,ids:[]};if(!j||j.format!==FMT||!Array.isArray(j.items))return out;const l=String(lf||j.l||'').toLowerCase();if(!/^[a-z]{2}$/.test(l))return out;
+function ingest(j,src,lf){const out={n:0,again:0,dict:0,ok:0,ids:[]};if(!j||j.format!==FMT||!Array.isArray(j.items))return out;const l=String(lf||j.l||'').toLowerCase();if(!/^[a-z]{2}$/.test(l))return out;
  const h=H(),now=Date.now();
+ /* v895: done = çözülen cümleler (doğru cümlenin kendisi). Önce bunlar işlenir; aynı dosyada yine hata olarak geçen cümle açık kalır. */
+ for(const d of Array.isArray(j.done)?j.done.slice(0,400):[]){const r=T(typeof d==='string'?d:d&&(d.right||d.r));if(!r)continue;const it=h.items[l+'|'+norm(r)];if(it&&!it.done&&!it.del){it.done=now;it.ok=1;delete it.sc;delete it.rep;it.mt=now;out.ok=(out.ok||0)+1}}
  j.items.forEach((x,i)=>{if(!x||typeof x!=='object')return;const r=T(x.right),tr=T(x.tr);if(!r||!tr)return;const id=l+'|'+norm(r);if(id.length<5)return;
   const sid=src+'#'+(T(String(x.id==null?'':x.id))||i),t=Math.max(1,Math.min(20,Math.round(+x.times)||1));let it=h.items[id];
   if(it&&it.src&&it.src[sid])return;
@@ -38,16 +42,17 @@ function ingest(j,src,lf){const out={n:0,again:0,dict:0,ids:[]};if(!j||j.format!
 async function call(url,t){let r;for(let i=0;;i++){try{r=await fetch(url,{headers:{Authorization:'Bearer '+t}});break}catch(e){if(i>=2)throw new Error('NET');await new Promise(z=>setTimeout(z,700*2**i))}}if(r.status===401)throw new Error('GIRIS');if(!r.ok)throw new Error('Drive yanıtı '+r.status);return r}
 let busy=null,lastTry=0;
 async function sync(inter){if(busy)return busy;if(typeof D==='undefined'||!navigator.onLine||typeof lxDriveRoTok!=='function')return 0;lastTry=Date.now();
- return busy=(async()=>{const tot={n:0,again:0,dict:0,files:0};let err='';try{const h=H(),t=await lxDriveRoTok(!!inter);let L=[],pt='';
+ return busy=(async()=>{const tot={n:0,again:0,dict:0,ok:0,files:0},LS=new Set();let err='';try{const h=H(),t=await lxDriveRoTok(!!inter);let L=[],pt='';
    do{const j=await(await call(API+'files?q='+q("name contains 'lexora-hatalar-' and trashed=false")+'&fields=nextPageToken,files(id,name,modifiedTime)&pageSize=1000'+(pt?'&pageToken='+q(pt):''),t)).json();L=L.concat(j.files||[]);pt=j.nextPageToken||''}while(pt);
    L=L.filter(f=>RX.test(f.name)).sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0);
    for(const f of L){if(h.seen[f.id]===f.modifiedTime)continue;let j=null;try{j=await(await call(API+'files/'+f.id+'?alt=media',t)).json()}catch(e){if(/GIRIS|NET/.test(e.message))throw e}
-    const fb=f.name.replace(/\.json$/,''),r=ingest(j,fb,RX.exec(f.name)[1]);if(mkLesson(RX.exec(f.name)[1],fb,r.ids))tot.les=(tot.les||0)+1;tot.n+=r.n;tot.again+=r.again;tot.dict+=r.dict;tot.files++;h.seen[f.id]=f.modifiedTime}
+    const fb=f.name.replace(/\.json$/,''),r=ingest(j,fb,RX.exec(f.name)[1]);LS.add(RX.exec(f.name)[1]);tot.ok+=r.ok||0;tot.n+=r.n;tot.again+=r.again;tot.dict+=r.dict;tot.files++;h.seen[f.id]=f.modifiedTime}
+   for(const l of LS)if(rebuild(l))tot.les=(tot.les||0)+1;
    h.at=Date.now()}catch(e){err=e.message==='GIRIS'?'Google izni gerekli.':e.message==='NET'?'İnternet yok.':e.message}finally{busy=null}
-  const h=H();h.err=err;if(tot.files||tot.n||tot.again||tot.dict){try{if(tot.dict)DV++}catch(e){}try{save()}catch(e){}}
-  if(tot.n||tot.again||tot.dict){const m=[tot.n?tot.n+' yeni hata':'',tot.again?tot.again+' tekrar eden hata':'',tot.dict?tot.dict+' kelime sözlüğe eklendi':'',tot.les?'ders Playlist\'e eklendi':''].filter(Boolean).join(', ');try{toast('📝 Hatalarım: '+m,6000)}catch(e){}
+  const h=H();h.err=err;if(tot.files||tot.n||tot.again||tot.dict||tot.ok){try{if(tot.dict||tot.les)DV++}catch(e){}try{save()}catch(e){}}
+  if(tot.n||tot.again||tot.dict||tot.ok){const m=[tot.n?tot.n+' yeni hata':'',tot.ok?tot.ok+' hata çözüldü':'',tot.again?tot.again+' tekrar eden hata':'',tot.dict?tot.dict+' kelime sözlüğe eklendi':'',tot.les?'ders güncellendi':''].filter(Boolean).join(', ');try{toast('📝 My Mistakes: '+m,6000)}catch(e){}
    try{if(tot.dict&&window.lxSozluk)lxSozluk.pending().catch(()=>{})}catch(e){}if(tot.les)setTimeout(auQueue,1500);refresh()}
-  else if(inter)try{toast(err?'Hatalarım alınamadı: '+err:'Yeni hata yok.',4000)}catch(e){}
+  else if(inter)try{toast(err?'My Mistakes alınamadı: '+err:'Yeni hata yok.',4000)}catch(e){}
   return tot.n+tot.again})()}
 function refresh(){try{if(document.body.classList.contains('reviewing'))return;if(document.getElementById('adlist')&&typeof adRender==='function')adRender();else if(document.getElementById('pllist')&&typeof draw==='function'&&!document.querySelector('dialog[open],#sh2,#sh:not(:empty)'))draw()}catch(e){}}
 function auto(){try{if(typeof D==='undefined'||!window.booted||document.visibilityState!=='visible')return;const h=H();if(Date.now()-(h.at||0)>EVERY&&Date.now()-lastTry>15*60000)sync(false)}catch(e){}}
@@ -74,7 +79,7 @@ function menu(l){if(typeof adMenuSheet!=='function'){start(l);return}const h=H()
 // ---------- çalışma ekranı (Anki modunun görünümüyle aynı: üst sayaç, alt beş düğme)
 let S=null,cardA=null;
 // v890: henüz hiç hata yoksa desteye dokununca Drive'dan alır (gerekirse Google izni sorar)
-function start(l){if(!Object.values(H().items).some(it=>it&&it.l===l&&!it.del)){try{toast('☁️ Hatalarım Drive\'dan alınıyor…',3000)}catch(e){}sync(true).then(()=>{if(Object.values(H().items).some(it=>it&&it.l===l&&!it.del))start(l)});return}try{if(typeof rv!=='undefined')rv=null}catch(e){}S={l,k:null,ans:false};document.body.classList.add('reviewing');show()}
+function start(l){if(!Object.values(H().items).some(it=>it&&it.l===l&&!it.del)){try{toast('☁️ '+NAME(l)+' Drive\'dan alınıyor…',3000)}catch(e){}sync(true).then(()=>{if(Object.values(H().items).some(it=>it&&it.l===l&&!it.del))start(l)});return}try{if(typeof rv!=='undefined')rv=null}catch(e){}S={l,k:null,ans:false};document.body.classList.add('reviewing');show()}
 function back(){stopSay();S=null;if(typeof revScreen==='function')revScreen();else{document.body.classList.remove('reviewing');try{draw()}catch(e){}}}
 function show(){const v=document.getElementById('v');if(!v||!S)return;const l=S.l,h=H();if(!S.ans||!S.k||!h.items[S.k])S.k=pick(l);const c=counts(l),it=S.k&&h.items[S.k],s=it?SC(it):null,ct=s?s.t:-1,u=x=>it&&((x==='cn'&&ct===0)||(x==='cl'&&(ct===1||ct===3))||(x==='cr'&&ct===2))?' cur':'';
  const top=`<div class="rtop rtop-anki"><button class="rback" title="Geri" aria-label="Geri" onclick="lxHata.back()">${lxIcon('back','solo')}</button><span class="rcounts"><b class="cn${u('cn')}">${c.n}</b><b class="cl${u('cl')}">${c.l}</b><b class="cr${u('cr')}">${c.r}</b></span><span class="rsp"></span></div>`;
@@ -86,7 +91,7 @@ function show(){const v=document.getElementById('v');if(!v||!S)return;const l=S.
 function reveal(){if(!S)return;S.ans=true;show()}
 function answer(e){if(!S||!S.ans||!S.k)return;const h=H(),it=h.items[S.k];if(!it){S.ans=false;show();return}const now=Date.now(),s0=SC(it);
  if(!s0.t){const d=ds0();dayN(S.l);h.day.n[S.l]=(h.day.n[S.l]||0)+1;if(h.day.d!==d)h.day={d,n:{[S.l]:1}}}
- if(e===5){it.done=1;delete it.sc}else{let s;try{s=nextSc(s0,e,now,true)}catch(x){s={t:2,ivl:1,due:ds0()+DAYMS}}it.sc=s}
+ if(e===5){it.done=1;delete it.sc;const l5=S.l;setTimeout(()=>{try{if(rebuild(l5)){save();auQueue()}}catch(x){}},400)}else{let s;try{s=nextSc(s0,e,now,true)}catch(x){s={t:2,ivl:1,due:ds0()+DAYMS}}it.sc=s}
  delete it.rep;it.mt=now;(it.hist=it.hist||[]).push([now,e]);if(it.hist.length>30)it.hist.splice(0,it.hist.length-30);
  try{save()}catch(x){}stopSay();S.ans=false;S.k=null;show()}
 // ---------- ses: ElevenLabs (Lexora'nın ders okuma sesi, Cloudflare üzerinden; anahtar telefonda değil), yoksa telefonun sesi
@@ -103,37 +108,57 @@ addEventListener('keydown',e=>{if(!S||!document.querySelector('.hx-rev'))return;
 // sözlüğe önerilmez; her cümlenin altyazı çevirisi olarak görünür ve seste okunur. Ses telefonda üretilir (Lexora'nın ElevenLabs sesi):
 // Türkçesi → senin söylemen için boşluk → doğru cümle → kısa ara → doğru cümle yeniden. Tek WAV, ders sesi olarak saklanır; ders "Hatalarım – <Dil>" playlist'ine girer.
 const HXL='hx',fmtD=d=>d.toLocaleDateString('tr-TR',{day:'numeric',month:'long'});
-function course(l){D.courses=D.courses||[];let c=D.courses.find(c=>c&&c.l===l&&c.hx);if(!c){c={id:uid('c'),l,n:NAME(l),at:Date.now(),hx:1};D.courses.push(c)}return c.id}
+function course(l){D.courses=D.courses||[];let c=D.courses.find(c=>c&&c.l===l&&c.hx);if(!c){c={id:uid('c'),l,n:NAME(l),at:Date.now(),hx:1};D.courses.push(c)}else if(c.n!==NAME(l))c.n=NAME(l);return c.id}
 function dlab(f){const m=/-(\d{4})(\d{2})(\d{2})(?:-(\d+))?$/.exec(f);return m?fmtD(new Date(+m[1],+m[2]-1,+m[3]))+(m[4]?' ('+(+m[4])+')':''):fmtD(new Date())}
 // v890: ders adı dersin kendi dilinde (Pilot: "ders adı da İngilizce olmalı"); bilinmeyen dilde İngilizce
-const TTL={en:'My Mistakes',de:'Meine Fehler',ru:'Мои ошибки',fr:'Mes erreurs',es:'Mis errores',it:'I miei errori',el:'Τα λάθη μου',pt:'Meus erros',nl:'Mijn fouten'};
-function lname(l,f){const m=/-(\d{4})(\d{2})(\d{2})(?:-(\d+))?$/.exec(f),d=m?new Date(+m[1],+m[2]-1,+m[3]):new Date();let ds;try{ds=d.toLocaleDateString(TTL[l]?l:'en',{day:'numeric',month:'long'})}catch(e){ds=d.toLocaleDateString('en',{day:'numeric',month:'long'})}return(TTL[l]||TTL.en)+' · '+ds+(m&&m[4]?' ('+(+m[4])+')':'')}
-function renameOld(){try{if(typeof D==='undefined'||!D.texts)return;let ch=0;for(const t of D.texts)if(t&&t.src==='hatalar'&&t.hxf){const n=lname(t.l,t.hxf);if(t.n!==n){t.n=n;ch++}}if(ch){try{save()}catch(e){}}}catch(e){}}
-setTimeout(renameOld,4000);
+// v895 (Pilot 24.12: "hataları kümülatif toplayacağız; çözdüklerimizi tekrar sormayacaksın; bu bana özel çalışma sayfası"):
+// dil başına TEK ders ("My Mistakes"). İçinde yalnız AÇIK hatalar durur (çok tekrar eden üstte, sonra en yeni); çözülen (gece dosyasındaki done ya da Anki modunda "Biliyorum") dersten çıkar,
+// yeniden yapılan hata geri gelir. Cümle listesi değişince metin ve ses yeniden kurulur. Eski gecelik dersler (hxf) bu derse çevrilir, fazlası kaldırılır.
+// Ders kişiseldir: ortak depoya gönderilmez (gemdrive.js lxDepoPush c.hx kursunu atlar).
+function openIds(l){return Object.entries(H().items).filter(([id,it])=>it&&it.l===l&&!it.done&&!it.del).sort((x,y)=>((y[1].n||1)-(x[1].n||1))||((y[1].lt||0)-(x[1].lt||0))||(x[0]<y[0]?-1:1)).map(x=>x[0])}
+function reading(){try{return(tab==='read'||tab==='vid')&&!!D.texts[cur]&&D.texts[cur].src==='hatalar'}catch(e){return false}}
+function drop(ts){if(!ts.length)return;let cid=null;try{cid=D.texts[cur]&&D.texts[cur].id}catch(e){}const ids=new Set(ts.map(t=>t.id));D.texts=D.texts.filter(t=>!t||!ids.has(t.id));
+ try{if(cid!=null){const i=D.texts.findIndex(t=>t&&t.id===cid);if(i>=0)cur=i}}catch(e){}
+ if(Array.isArray(D.recent))D.recent=D.recent.filter(id=>!ids.has(id));if(ids.has(D.last))delete D.last;
+ for(const p of Object.values(D.playlists||{})){if(!p||typeof p!=='object')continue;if(Array.isArray(p.ids)){const k=p.ids.filter(id=>!ids.has(id));p.ids.length=0;p.ids.push(...k)}for(const z of p.lists||[])if(Array.isArray(z.ids)&&z.ids!==p.ids){const k=z.ids.filter(id=>!ids.has(id));z.ids.length=0;z.ids.push(...k)}}}
+let rbLater=0;
+function rebuild(l){if(typeof D==='undefined'||!Array.isArray(D.texts))return null;const all=D.texts.filter(x=>x&&x.src==='hatalar'&&x.l===l);if(reading()&&all.length){if(!rbLater)rbLater=setTimeout(()=>{rbLater=0;try{migrate()}catch(e){}},60000);return null}
+ const h=H(),ids=openIds(l).slice(0,MAXL);let t=all.find(x=>x.hxAll)||all[0]||null;drop(all.filter(x=>x!==t));
+ if(!ids.length){if(t)drop([t]);return null}
+ let made=false;if(!t){t={id:uid('t'),l,c:course(l),n:NAME(l),t:'',src:'hatalar',hxAll:1,at:Date.now()};D.texts.push(t);made=true}
+ const sig=ids.join('\n');let ch=made;if(!t.hxAll){t.hxAll=1;ch=true}if(t.hxf){delete t.hxf;ch=true}if(t.n!==NAME(l)){t.n=NAME(l);ch=true}const cid=course(l);if(t.c!==cid){t.c=cid;ch=true}
+ if(t.hxSig!==sig){const its=ids.map(id=>h.items[id]);t.t=its.map(it=>it.r).join('\n');t.hxIds=ids;t.hxSig=sig;t.cues=its.map(it=>({a:0,b:0,t:it.r,tr:it.tr}));t.cueEst=1;
+  delete t.au;delete t.auLocal;delete t.hxNoAu;delete t.hxErr;delete t.dur;delete t.done;delete t.si;delete t.vt;t.pg=0;t.hxTry=0;t.hxLast=0;t.mt=Date.now();ch=true}
+ plAdd(t);return ch?t:null}
+// açılışta: eski adlar (Hatalarım – İngilizce) ve gecelik dersler yeni düzene çevrilir
+function migrate(){try{if(typeof D==='undefined'||!Array.isArray(D.texts)||!window.booted)return;let ch=0;const LL=new Set(langs());for(const t of D.texts)if(t&&t.src==='hatalar'&&t.l)LL.add(t.l);
+  for(const l of LL)if(rebuild(l))ch++;
+  for(const c of D.courses||[])if(c&&c.hx&&c.n!==NAME(c.l)){c.n=NAME(c.l);ch++}
+  for(const[l,p]of Object.entries(D.playlists||{}))for(const z of(p&&p.lists)||[])if(z&&z.id===HXL&&z.n!==NAME(l)){z.n=NAME(l);ch++}
+  if(ch){try{DV++}catch(e){}try{save()}catch(e){}setTimeout(auQueue,1500);refresh()}}catch(e){}}
+(function wait(n){if(window.booted)setTimeout(migrate,2500);else if(n<120)setTimeout(()=>wait(n+1),500)})(0);
 function plAdd(t){try{try{if(typeof window.plHas==='function')window.plHas({id:'-'})}catch(e){}const S=D.playlists=D.playlists||{},p=S[t.l]=S[t.l]||{ids:[],i:0,rep:'all',rate:1,eng:'yt'};if(!Array.isArray(p.ids))p.ids=[];
  if(!Array.isArray(p.lists)||!p.lists.length){p.lists=[{id:'a',n:'Playlistim',ids:p.ids,i:p.i||0}];p.on='a'}let z=p.lists.find(x=>x.id===HXL);if(!z){z={id:HXL,n:NAME(t.l),ids:[],i:0};p.lists.push(z)}
  if(!z.ids.includes(t.id))z.ids.unshift(t.id);if(p.on===HXL&&p.ids!==z.ids&&!p.ids.includes(t.id))p.ids.unshift(t.id)}catch(e){}}
-function mkLesson(l,f,ids){if(!ids||!ids.length||!Array.isArray(D.texts))return null;const old=D.texts.find(x=>x&&x.hxf===f);if(old)return null;const h=H(),its=ids.map(id=>h.items[id]).filter(Boolean);if(!its.length)return null;
- const t={id:uid('t'),l,c:course(l),n:lname(l,f),t:its.map(it=>it.r).join('\n'),src:'hatalar',hxf:f,hxIds:ids.slice(0,60),at:Date.now(),cues:its.map(it=>({a:0,b:0,t:it.r,tr:it.tr})),cueEst:1};
- D.texts.push(t);plAdd(t);return t}
 async function pcm(blob,rate){const buf=await blob.arrayBuffer(),C=window.OfflineAudioContext||window.webkitOfflineAudioContext,ctx=new C(1,1,rate),ab=await new Promise((ok,no)=>{const p=ctx.decodeAudioData(buf,ok,no);if(p&&p.then)p.then(ok,no)});
  const ch=ab.numberOfChannels,n=ab.length,out=new Float32Array(n);for(let c=0;c<ch;c++){const d=ab.getChannelData(c);for(let i=0;i<n;i++)out[i]+=d[i]/ch}return out}
 function wavOf(parts,rate){let n=0;for(const p of parts)n+=p.length;const pcm16=new Int16Array(n);let o=0;for(const p of parts){for(let i=0;i<p.length;i++){const v=Math.max(-1,Math.min(1,p[i]));pcm16[o++]=v<0?v*32768:v*32767}}
  const h=new DataView(new ArrayBuffer(44)),w=(x,s)=>{for(let i=0;i<s.length;i++)h.setUint8(x+i,s.charCodeAt(i))};w(0,'RIFF');h.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,rate,true);h.setUint32(28,rate*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);w(36,'data');h.setUint32(40,n*2,true);return new Blob([h,pcm16.buffer],{type:'audio/wav'})}
 const gapFor=r=>Math.max(2.5,Math.min(8,1.2+0.5*String(r).split(/\s+/).length));
-// tek ses dosyası: [Türkçe][boşluk][doğru][ara][doğru][ara]...; altyazı zamanları parçaların gerçek sürelerinden
+// v895 (Pilot: "shadowing tarzında hazırla"): tek ses dosyası, yalnız dersin dilinde: [cümle][senin tekrarın için boşluk][cümle yeniden][boşluk]…
+// Türkçe seste YOK (altyazı çevirisi olarak durur). Altyazı zamanları parçaların gerçek sürelerinden. Ses Lexora'nın doğal (ElevenLabs) sesiyle üretilir; telefonun kendi sesi KULLANILMAZ.
+async function ttsTry(text,l){let er;for(let i=0;i<4;i++){try{return await ttsFetchBlob(text,l)}catch(e){er=e;await new Promise(r=>setTimeout(r,i<1?3000:21000))}}throw er}
 async function lessonAudio(t){const h=H(),its=(t.hxIds||[]).map(id=>h.items[id]).filter(Boolean),RATE=24000,parts=[],cues=[];let pos=0;const add=d=>{parts.push(d);pos+=d.length},sil=s=>new Float32Array(Math.round(s*RATE));
- add(sil(.5));for(const it of its){/* Türkçe: ElevenLabs çok dilli model metnin dilini kendisi tanır */const[a,b]=await Promise.all([ttsFetchBlob(it.tr,'en'),ttsFetchBlob(it.r,t.l)]);const A=await pcm(a,RATE),B=await pcm(b,RATE);
-  const s0=pos;add(A);add(sil(gapFor(it.r)));add(B);add(sil(1));add(B);cues.push({a:+(s0/RATE).toFixed(2),b:+(pos/RATE).toFixed(2),t:it.r,tr:it.tr});add(sil(1.8))}
+ add(sil(.6));for(const it of its){const B=await pcm(await ttsTry(it.r,t.l),RATE),s0=pos,g=gapFor(it.r);add(B);add(sil(g));add(B);cues.push({a:+(s0/RATE).toFixed(2),b:+(pos/RATE).toFixed(2),t:it.r,tr:it.tr});add(sil(g))}
  return{blob:wavOf(parts,RATE),cues,dur:pos/RATE}}
 let auBusy=false;
-async function auQueue(){if(auBusy||typeof D==='undefined'||!Array.isArray(D.texts)||!navigator.onLine)return;const t=D.texts.find(x=>x&&x.src==='hatalar'&&x.hxf&&!x.au&&!x.hxNoAu&&(x.hxTry||0)<5&&Date.now()-(x.hxLast||0)>90000);if(!t)return;
- if(!canEL(t.l)||typeof window.lxAuStore!=='function'){/* ElevenLabs olmayan dil: ders yine çalar (Playlist'in kendi okuma motoru), Türkçe ara olmadan */t.hxNoAu=1;try{save()}catch(e){}return}
- auBusy=true;t.hxTry=(t.hxTry||0)+1;t.hxLast=Date.now();try{const r=await lessonAudio(t);const url=new URL('__audio/'+t.id+'-'+Date.now()+'.wav',location.href).href;await lxAuStore(url,r.blob);
-  t.au=url;t.auLocal=1;t.cues=r.cues;delete t.cueEst;delete t.hxErr;t.dur=Math.round(r.dur);t.mt=Date.now();try{save()}catch(e){}try{toast('🎧 '+t.n+' dinlemeye hazır · Playlist > '+NAME(t.l),6000)}catch(e){}refresh()}
+async function auQueue(){if(auBusy||typeof D==='undefined'||!Array.isArray(D.texts)||!navigator.onLine)return;const wait=x=>Math.min(30*60000,90000*2**Math.min(5,x.hxTry||0)),t=D.texts.find(x=>x&&x.src==='hatalar'&&x.hxAll&&x.hxIds&&x.hxIds.length&&!x.au&&!x.hxNoAu&&(!x.hxTry||Date.now()-(x.hxLast||0)>wait(x)));if(!t)return;
+ if(!canEL(t.l)||typeof window.lxAuStore!=='function'){/* ElevenLabs olmayan dil: ders yine çalar (Playlist'in kendi okuma motoru) */t.hxNoAu=1;try{save()}catch(e){}return}
+ auBusy=true;t.hxTry=(t.hxTry||0)+1;t.hxLast=Date.now();const sig=t.hxSig;try{const r=await lessonAudio(t);if(t.hxSig!==sig||!D.texts.includes(t))return;/* üretilirken liste değişti: yenisi sıraya girer */const url=new URL('__audio/'+t.id+'-'+Date.now()+'.wav',location.href).href;await lxAuStore(url,r.blob);
+  t.au=url;t.auLocal=1;t.cues=r.cues;delete t.cueEst;delete t.hxErr;t.hxTry=0;t.dur=Math.round(r.dur);t.mt=Date.now();try{save()}catch(e){}try{toast('🎧 '+t.n+' dinlemeye hazır',5000)}catch(e){}refresh();try{if(typeof tab!=='undefined'&&tab==='lib'&&typeof libView!=='undefined'&&libView==='home'&&!document.querySelector('dialog[open],#sh2'))draw()}catch(e){}}
  catch(e){t.hxErr=String(e&&e.message||e).slice(0,140);try{save()}catch(_){}}finally{auBusy=false;setTimeout(auQueue,4000)}}
 setTimeout(auQueue,30000);setInterval(auQueue,5*60000);
-function play(l){l=l||(typeof D!=='undefined'&&D.lang)||'en';const t=(D.texts||[]).filter(x=>x&&x.src==='hatalar'&&x.l===l).pop();if(!t){try{toast(NAME(l)+' dersi henüz yok. Hatalar her gece konuşma pratiğinden gelir.',5000)}catch(e){}return}
+function play(l){l=l||(typeof D!=='undefined'&&D.lang)||'en';const t=(D.texts||[]).filter(x=>x&&x.src==='hatalar'&&x.l===l).pop();if(!t){try{toast(NAME(l)+' dersi henüz yok. Düzeltmeler her gece konuşma pratiğinden gelir.',5000)}catch(e){}return}
  if(!t.au&&!t.hxNoAu){try{toast('Dersin sesi hazırlanıyor, birazdan çalar.',4000)}catch(e){}auQueue();return}
  try{if(D.lang!==l){D.lang=l;save()}}catch(e){}try{tab='lib';if(typeof libSet==='function')libSet('playlist');else{libView='playlist';draw()}}catch(e){}try{if(typeof window.plUse==='function')window.plUse(HXL)}catch(e){}
  try{const p=typeof window.plCfg==='function'?window.plCfg():null,i=p?p.ids.indexOf(t.id):-1;if(i>=0&&typeof window.plPlay==='function')window.plPlay(i)}catch(e){}}
@@ -158,5 +183,5 @@ window.lxHataMerge=merge;
 .hx-rev .hx-note{font-size:14.5px;line-height:1.45;color:var(--muted,#667);max-width:100%;overflow-wrap:anywhere}
 .hx-row .ad-name{color:var(--ad-name-c,inherit)}
 `;document.head.appendChild(st)})();
-window.lxHata={sync,ingest,rows,menu,start,back,reveal,answer,say,play,counts,list:plList,langs,name:NAME,merge,mkLesson,auQueue,lessonAudio,_S:()=>S};
+window.lxHata={sync,ingest,rows,menu,start,back,reveal,answer,say,play,counts,list:plList,langs,name:NAME,merge,rebuild,migrate,openIds,auQueue,lessonAudio,_S:()=>S};
 })();
