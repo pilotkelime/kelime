@@ -287,12 +287,11 @@
             <div class="lx-hero-info">
               <div class="lx-hero-count">${cn} / ${g} coin</div>
               <div class="lx-hero-meta">${pct >= 100 ? 'Günlük hedef tamamlandı!' : `${Math.max(0, g - cn)} coin kaldı`}</div>
-              <button type="button" class="lx-cta" onclick="lxResume()">${lxIcon('play','solo')}<span>Öğrenmeye devam et</span></button>
+              <button type="button" class="lx-cta lx-cta-rev" onclick="go('rev')" aria-label="${due ? 'Tekrara başla: ' + due + ' kart bekliyor' : 'Bugünün tekrarı bitti'}">${lxIcon('review','solo')}<span>${due ? 'Tekrara başla · ' + due.toLocaleString('tr') + ' kart' : 'Bugünün tekrarı bitti'}</span></button>
             </div>
           </div>
-        <div class="lx-hero-stats" role="group" aria-label="Günlük öğrenme özeti">
+        <div class="lx-hero-stats lx-hs3" role="group" aria-label="Günlük öğrenme özeti">
           <button type="button" class="lx-hero-stat" onclick="go('stats')" aria-label="${st} günlük seri"><span class="lx-stat-icon">${lxIcon('flame','solo')}</span><small>Seri</small><b>${st}</b></button>
-          <button type="button" class="lx-hero-stat" onclick="go('rev')" aria-label="Tekrar edilecek ${due} kelime"><span class="lx-stat-icon">${lxIcon('review','solo')}</span><small>Tekrar</small><b>${due}</b></button>
           <button type="button" class="lx-hero-stat" onclick="lxOpenKnown()" aria-label="${newToday} yeni kelime"><span class="lx-stat-icon">${lxIcon('star','solo')}</span><small>Yeni</small><b>${newToday}</b></button>
           <button type="button" class="lx-hero-stat" onclick="lxOpenKnown()" aria-label="${knownCount} bilinen kelime"><span class="lx-stat-icon">${lxIcon('check','solo')}</span><small>Bilinen</small><b>${knownCount.toLocaleString('tr')}</b></button>
         </div>
@@ -323,6 +322,9 @@ ${wotdDone ? '' : `<div class="lx-wotd">
       orig(v);
       if (v && !v.querySelector('.lx-dash') && (typeof libView === 'undefined' || libView === 'home')) {
         v.insertAdjacentHTML('afterbegin', window.lxRenderHome());
+        // v894: "şimdi ne yapacağım?" → kaldığın ders başlık çubuğunun hemen altında, bugünün özeti ondan sonra
+        const dash = v.querySelector('.lx-dash'), topb = dash && dash.querySelector('.lx-topbar'), cs = v.querySelector(':scope > .lx-cont-sec'), cr = v.querySelector(':scope > .lx-controw');
+        if (topb && cs && cr) { topb.after(cs, cr); dash.classList.add('lx-has-cont'); }
         const shortcuts = Array.from(v.children).filter((el) => el.classList && el.classList.contains('lx-plcard')).slice(0, 2);
         if (shortcuts.length === 2) {
           const group = document.createElement('div');

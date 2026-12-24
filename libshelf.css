@@ -113,3 +113,19 @@
 .kf-two>button.on{border-color:var(--ac);background:var(--ac);color:var(--bg)}
 .kf-two>button.on svg{color:var(--bg)}
 @media(max-width:380px){.kf-two>button{gap:7px;padding:8px 6px}.kf-two>button b{font-size:.92rem}.kf-two>button small{font-size:.7rem}}
+
+/* v894: ana sayfa "şimdi ne yapacağım?" düzeni: kaldığın ders en üstte, Hatalarım dersi kartı, üçlü özet */
+.lx-dash.lx-has-cont>.lx-cont-sec{margin:0}
+.lx-dash.lx-has-cont>.lx-controw{margin:-4px 0 0}
+.lx-hero .lx-hero-stats.lx-hs3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lx-hm{display:flex;align-items:stretch;gap:10px;margin:2px 0 6px}
+.lx-hm-main{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:13px;min-height:72px;padding:12px 14px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);text-align:left}
+.lx-hm-ico,.lx-hm-play{flex:0 0 46px;width:46px;height:46px;display:grid;place-items:center;border-radius:15px;background:color-mix(in srgb,var(--ac) 14%,var(--card));color:var(--ac);border:1px solid color-mix(in srgb,var(--ac) 22%,var(--line))}
+.lx-hm-ico .lx-i,.lx-hm-play .lx-i{width:22px;height:22px;margin:0}
+.lx-hm-tx{min-width:0;display:flex;flex-direction:column;gap:3px}
+.lx-hm-tx b{font-size:1.02rem;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lx-hm-tx small{font-size:.8rem;line-height:1.3;opacity:.72}
+.lx-hm-play{flex:0 0 72px;width:72px;height:auto;min-height:72px;border-radius:20px;padding:0}
+.lx-hm-main:active,.lx-hm-play:active{transform:scale(.98)}
+.lx-hm-tx b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.lx-cta.lx-cta-rev .lx-i{fill:none;stroke-width:2}
