@@ -1,6 +1,6 @@
 # "Lexora My Mistakes gece dosyası" zamanlanmış görevinin talimatı (v895, v907'te sabah oturumu dosyaları eklendi)
 
-Görev kimliği: `trig_01TLNkGwRScQ4FAvzVVjuAzc` (her gece 00:00, Europe/Istanbul). 24.12'de (v907) bu metin göreve yazıldı.
+Görev kimliği: `trig_01TLNkGwRScQ4FAvzVVjuAzc` (her gece 00:00, Europe/Istanbul). 24.12'de iki kez başka sohbetten denendi, talimat değişmedi (yalnız ad ve saat değişebiliyor); görev hâlâ ESKİ talimatla çalışıyor. Çözülenleri sabah shadowing oturumu kendisi yazar, bu yüzden takip buna bağlı değil.
 Aşağıdaki metin görevin YENİ talimatıdır: eskisine göre farkı "done" (çözülen cümleler) listesi ve birikimli açık liste. Uygulama (hatalar.js, v895) "done" alanını zaten okur.
 
 ---
