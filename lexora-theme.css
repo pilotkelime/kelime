@@ -4603,6 +4603,8 @@ body.reviewing #syncbar,body.adfull #syncbar,body.study-focus #syncbar,body.edit
 /* v862: bildirim logoyu, dil seçicisini ve sayfa başlığını örtmesin: alt menünün hemen üstünde durur. Veri Merkezi'nde aynı yazı kartın içinde olduğundan ayrıca gösterilmez. */
 #syncbar{top:auto!important;bottom:calc(var(--lx-syncbar-b,100px) + 6px)!important}
 body:has(#sm) #syncbar{display:none!important}
+/* v900 (Pilot: "hiç görünmesin, ancak verilerin içine girersem gözüksün"): eşitleme yazısı hiçbir ekranda üste binmez; yalnız Veri Merkezi'ndeki kartta (#sm) okunur. */
+#syncbar{display:none!important}
 /* ===== v770: Ders Ayarları kapalı menü — başlığa dokununca altı açılır ===== */
 #lxLessonSettings .lx-ls-menu>*{border-bottom:1px solid var(--line)}#lxLessonSettings .lx-ls-menu>:last-child{border-bottom:0}
 #lxLessonSettings :is(.lx-ls-sec,.lx-ls-sub)>summary.lx-setrow{display:flex;align-items:center;list-style:none;cursor:pointer;border-bottom:0}

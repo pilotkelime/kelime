@@ -67,7 +67,12 @@ const GUIDE=l=>{const N=LN[l]||l;return `LEXORA RESİM ÜRETİM TALİMATI · ${N
 
 Bu sohbet YALNIZ ${N} kartları içindir. Başka dilin dosyasına ve klasörüne dokunma.
 
-1. KAYNAK: Drive > "Lexora Otomasyon" > "Resim Bekleyenler" > "Resim bekleyenler - ${N}.apkg". Benden dosya bekleme. Her çalışmanın başında bu dosyanın Drive'daki SON hâlini yeniden indir; eski kopyayı kullanma. Dosyayı Lexora günceller: resmi gelen kart düşer, yeni kelimeler ve resmi hatalı bulunan kartlar eklenir.
+1. KLASÖRLER VE KAYNAK: Bütün Lexora klasörleri artık Drive'ın ana sayfasında değil, "Lexora" klasörünün içindedir:
+- Kart dosyası ve bu talimat: Drive > "Lexora" > "Lexora Otomasyon" > "Resim Bekleyenler"
+- Ürettiğin paketler ve listeler: Drive > "Lexora" > "Yüklenecek ${N} Anki"
+- Eski paketler: Drive > "Lexora" > "Anki ${N}"
+Bu klasörleri ana sayfada bulamazsan yenisini OLUŞTURMA; "Lexora" klasörünün içindekini kullan.
+Kart dosyası: "Lexora Otomasyon" > "Resim Bekleyenler" > "Resim bekleyenler - ${N}.apkg". Benden dosya bekleme. Her çalışmanın başında bu dosyanın Drive'daki SON hâlini yeniden indir; eski kopyayı kullanma. Dosyayı Lexora günceller: resmi gelen kart düşer, yeni kelimeler ve resmi hatalı bulunan kartlar eklenir.
 
 2. KİMLİK: Her kartın "lxslot_" ile başlayan etiketi onun kimliğidir. Kartta "lxredo_" ile başlayan etiket de varsa kimlik, iki etiketin birlikte yazılmış hâlidir (ör. "lxslot_1_abc123 lxredo_k3f9").
 
@@ -149,6 +154,7 @@ const home=t=>rootP=rootP||mkdir(t,'home','Lexora Otomasyon').catch(e=>{rootP=nu
 async function outPut(t,dir,tag,name,blob,type){const f=await mine(t,tag),meta=f?{}:{name,parents:[dir],appProperties:{lexoraGemOut:tag}},bd='lx'+Math.random().toString(36).slice(2);
  return fapi(t,UP3+(f?'/'+f.id:'')+'?uploadType=multipart&fields=id',{method:f?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:new Blob(['--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+bd+'\r\nContent-Type: '+type+'\r\n\r\n',blob,'\r\n--'+bd+'--'])})}
 let outBusy=false;const calm=()=>['lib','dict','bak','repair','settings','stats','course'].includes(tab)&&!document.body.classList.contains('reviewing')&&!window._lxSlotList;
+// v900: Pilot'un Drive'ında bu klasör, yedekler ve Yüklenecek/Anki klasörleri "Lexora" klasörünün içine taşındı; uygulama hepsini etiket ya da adla bulur, yeri fark etmez.
 // Hangi diller: "Yüklenecek" klasörü olan diller (yoksa İngilizce + Almanca)
 const outLangs=()=>{const a=(st().langs||[]).filter(x=>LN[x]);const L=a.length?a:['en','de'],c=typeof lang==='function'?lang():'';/* seçili dil önce, ötekiler sırayla */return L.includes(c)?[c,...L.filter(x=>x!==c)]:L};
 async function sendOut(inter,force){if(outBusy||typeof D==='undefined'||!window.booted||typeof lxSlotList!=='function')return null;if(!inter&&!calm())return null;outBusy=true;const O=outSt();let sent=0;
@@ -240,8 +246,8 @@ async function takeText(t,inter){const T=D.txtOut;if(!T||!T.inn||txBusy||!inter&
     // paketin cevabı geldi: cevapta olmayan ya da reddedilen kart yeniden sıraya girer (en çok 3 kez); incelemeye ayrılan girmez
     T.tries=T.tries||{};if(pid){const Y=lxYellow();for(const k of Object.keys(T.sent))if(T.sent[k][2]===pid){const w=D.words[k];if(w&&!skip.has(k)){/* v844: cevabı gelen kartın anlamları denetlenmiş sayılır */w.mau=1;const v=lxTextRev(w)+(Y.has(k)?'s':''),o=T.tries[k];T.tries[k]=[r.heldKeys.includes(k)?3:(o&&o[1]===v?o[0]:0)+1,v]}delete T.sent[k]}(T.done=T.done||[]).push('tx'+pid.replace('-','_'));delete T.pk[nm]}}
    catch(e){if(/GIRIS/.test(e.message))throw e;if(/eşitleme|yedekleme|geri yükleme|meşgul/i.test(e.message)){wait='Eşitleme sürüyor; hazır kartlar bitince kendiliğinden alınacak.';break}if(netErr(e)){wait='İnternet kesildi; hazır kartlar az sonra yeniden alınacak.';break}/* v819: geçici engelde dosya "bakıldı" sayılmaz, 20 sn arayla yeniden denenir */bad.push(f.name+': '+e.message);T.seen[sid]=sig(f)}}
-  if(roots){txDV=-1;save();try{if(calm()&&!document.querySelector('dialog[open],#sh2,#sh:not(:empty)'))draw()}catch(e){}if(rdone)toast('🔗 '+T.rootLog,7000)}
-  if(cards||held||bad.length){const d=ymd();T.day=T.day&&T.day[0]===d?[d,T.day[1]+cards]:[d,cards];T.log=(cards?cards+' kart tamamlandı. ':'')+(held?held+' kart onayını bekliyor. ':'')+(bad.length?bad.length+' kart alınamadı ('+bad.slice(0,3).join('; ')+').':'');txDV=-1;save();if(cards&&!document.querySelector('dialog[open],#sh2,#sh:not(:empty)')&&calm())try{draw()}catch(e){}if(cards||held)toast('✍️ '+T.log,7000)}
+  if(roots){txDV=-1;save();try{if(calm()&&!document.querySelector('dialog[open],#sh2,#sh:not(:empty)'))draw()}catch(e){}if(rdone&&(inter||document.getElementById('sm')))toast('🔗 '+T.rootLog,7000)}
+  if(cards||held||bad.length){const d=ymd();T.day=T.day&&T.day[0]===d?[d,T.day[1]+cards]:[d,cards];T.log=(cards?cards+' kart tamamlandı. ':'')+(held?held+' kart onayını bekliyor. ':'')+(bad.length?bad.length+' kart alınamadı ('+bad.slice(0,3).join('; ')+').':'');txDV=-1;save();if(cards&&!document.querySelector('dialog[open],#sh2,#sh:not(:empty)')&&calm())try{draw()}catch(e){}if((cards||held)&&(inter||document.getElementById('sm')))toast('✍️ '+T.log,7000)}
   if(wait||T.wait){T.wait=wait;if(!wait)delete T.wait}if(wait){takeSoon();if(inter)toast('⏳ '+wait,5000)}else takeN=0;
   return cards}
  catch(e){if(netErr(e)){T.wait='İnternet yok; az sonra yeniden bakılacak.';takeSoon();if(inter)toast('⏳ '+T.wait,5000);return cards}throw e}
@@ -274,7 +280,7 @@ async function run(inter){if(busy)return null;if(typeof D==='undefined'||!window
   S.log=todo.length?(T.packs+' paket alındı: '+T.imgs+' yeni resim yerleşti'+(T.same?', '+T.same+' zaten yerindeydi':'')+(T.bad.length?', '+T.bad.length+' paket okunamadı':'')+(later?', '+later+' paket az sonra alınacak':'')+'.'):'Yeni paket yok ('+L.packs.length+' paket daha önce alınmış).';
   S.detail=[T.rv?'Yerleşmeyen resimler:\n'+T.why.join('\n').slice(0,1500):'',T.outside?'Sözlükte olmayan: '+T.outside:'',T.bad.length?'Okunamayan paketler (sonraki bakışta yeniden denenir):\n'+T.bad.join('\n').slice(0,800):''].filter(Boolean).join('\n\n');
   try{save()}catch(e){}if(T.imgs){try{DV++;if(inter||['lib','dict','bak','repair','settings','stats'].includes(tab)&&!document.querySelector('dialog[open],#sh2,#sh:not(:empty)')&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement&&document.activeElement.tagName||''))draw()}catch(e){}}
-  if(inter||T.imgs||T.bad.length)try{toast('☁️ '+S.log,7000)}catch(e){}
+  if(inter||(T.imgs||T.bad.length)&&document.getElementById('sm')/* v900: kendiliğinden gelen Drive bildirimi yalnız Veri Merkezi'nde */)try{toast('☁️ '+S.log,7000)}catch(e){}
   if(T.imgs)setTimeout(()=>sendOut(false,true),3000);
   return T}
  catch(e){if(/GIRIS/.test(e.message)){if(inter)try{toast('Google izni alınamadı.')}catch(_){}S.log='Google izni yenilenemedi: düğmeye bir kez bas.'}else{S.log='Olmadı: '+e.message;if(inter)try{toast(S.log)}catch(_){}}return null}
