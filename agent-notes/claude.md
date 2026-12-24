@@ -1426,3 +1426,7 @@ Hata: kelime altı anlam .w içine <i> olarak eklendiği için karta 'tollgeçi�
 - Bayrak (kırmızı ve sarı) EKRANDAKİ resmin anlamına; kaydırınca simge yenilenir (studyFlagSync). Kartın tamamı bayraklıysa dokunmak yalnız görünen anlamınkini kaldırır.
 - Yıldız: starSvg(on), seçili = dolu altın sarısı (icons.js ⭐ ile ☆ için aynı boş yıldızı çiziyordu).
 - Test: study-one-screen-v916 genişletildi. Pilot'un telefonunda görülmedi.
+
+## 24.12.2026 — v918: Test'te işaret kalıcı ve mavi, sonuçta önce yanlışlar
+- Pilot 15:19: "ikinciyi işaretleyince birincinin rengi kayboluyor; yeşil olmasın; en son hataları listelesin". Seçim kaydediliyordu; '#v .row button:not(...)' kuralı .tb.on rengini eziyor, dokunma (hover) rengi seçim sanılıyordu. Şimdi #v .tq button.tb.on (--sel mavi, sağda dolu daire). Yeşil/kırmızı yalnız sonuçta.
+- Sonuç: "Yanlışların" üstte, "Doğruların" kapalı bölüm; Doğru/Yanlış sorusunda gösterilen anlam da yazılır. Test: test-mode-select-v918.

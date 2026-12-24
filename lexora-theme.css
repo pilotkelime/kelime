@@ -5445,3 +5445,16 @@ body.study-focus #p:has(>.qbox>.sstrip){padding-bottom:calc(8px + env(safe-area-
 .star .lx-star{display:block}
 #v .sstrip>.star.on{opacity:1;animation:lxstar .32s}
 @keyframes lxstar{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+/* v918 (Pilot): Test'te işaretlenen cevap KALICI ve nötr mavi (yeşil/kırmızı = doğru/yanlış anlamına gelir, sonuç ekranına kadar kullanılmaz). '#v .row button' kuralı seçimi eziyordu, geçici dokunma (hover) rengi seçim sanılıyordu. */
+#v .tq{--sel:#2f6fed}
+:root[data-theme=dark] #v .tq{--sel:#7aa7ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #v .tq{--sel:#7aa7ff}}
+#v .tq button.tb{position:relative;top:auto;z-index:auto;display:block;text-align:left;padding:12px 44px 12px 14px!important;border:1.5px solid var(--line)!important;background:var(--card)!important;color:var(--ink)!important;font-weight:600!important;box-shadow:none!important}
+#v .tq button.tb::after{content:"";position:absolute;right:13px;top:50%;width:20px;height:20px;box-sizing:border-box;transform:translateY(-50%);border:2px solid color-mix(in srgb,var(--ink) 32%,transparent);border-radius:50%}
+#v .tq button.tb.on{border-color:var(--sel)!important;background:color-mix(in srgb,var(--sel) 17%,var(--card))!important;box-shadow:inset 0 0 0 1px var(--sel)!important}
+#v .tq button.tb.on::after{border:6px solid var(--sel);background:#fff}
+#v .tq select.on,#v .tq input.ti:not(:placeholder-shown){border-color:var(--sel)!important;background:color-mix(in srgb,var(--sel) 13%,var(--card))!important}
+.tgood{margin-top:14px}.tgood>summary{display:flex;align-items:center;gap:8px;min-height:48px;font-size:18px;font-weight:700;cursor:pointer}.tgood>summary small{opacity:.6;font-weight:400}
+
+#v .trow .star{display:inline-grid;place-items:center;width:40px;height:40px;min-height:40px;margin:-6px 2px -6px -9px;padding:0;vertical-align:middle}
+#v .trow .star svg{width:22px;height:22px}

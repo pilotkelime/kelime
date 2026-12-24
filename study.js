@@ -1,7 +1,7 @@
 // Quizlet çalışma ayarları: cevap yönü, anlam dili, resimler, resimden sorma, yalnızca yıldızlılar.
 function so(){return D.so=D.so||{ans:'mix',lang:'tr',img:true,pic:false,star:false}}
 const isStar=w=>/(^|\s)marked(\s|$)/.test(w&&w.tags||'');
-function starTog(k){const w=D.words[k];if(!w)return;togTag(w,'marked');save();const b=document.querySelector('#p .sstrip .star');if(b){b.outerHTML=starBtn(k);return}draw()}
+function starTog(k){const w=D.words[k];if(!w)return;togTag(w,'marked');save();const t=typeof event!=='undefined'&&event&&event.target,b=t&&t.closest&&t.closest('.trow .star')||document.querySelector('#p .sstrip .star');if(b){b.outerHTML=starBtn(k);return}draw()}
 // v917: seçili yıldız içi dolu ve altın sarısı (simge seti ⭐ ile ☆ için aynı boş yıldızı çiziyordu)
 const starSvg=on=>`<svg class="lx-star" viewBox="0 0 24 24" width="26" height="26" fill="${on?'#ffc21a':'none'}" stroke="${on?'#d99400':'currentColor'}" stroke-width="${on?1.5:1.8}" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9L7.5 14 3 9.6l6.2-.9L12 3Z"/></svg>`;
 const starBtn=k=>k?(on=>`<button type="button" class="star${on?' on':''}" title="${on?'Yıldızı kaldır':'Yıldızla'}" aria-pressed="${on}" onclick="starTog('${esc(k)}')">${starSvg(on)}</button>`)(isStar(D.words[k])):'';
