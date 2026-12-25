@@ -5492,3 +5492,20 @@ body.study-focus #p:has(>.qbox>.sstrip){padding-bottom:calc(8px + env(safe-area-
 .slv.slv .ctxp{box-sizing:border-box;margin:0;border-color:#9aa4b2!important;background:#8a94a314!important}.slv.slv .ctxp.on{border-color:#1d4ed8!important;background:#93c5fd!important}.slv .ctxpin{font:normal 20px/1 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;display:block;text-align:center}
 .slv .sfb+button[data-l]{margin-left:4px}
 .lxfin-like{display:flex;align-items:center;gap:8px;margin:10px 0 14px}.lxfin-like span{flex:1;font-size:15px;font-weight:700}.lxfin-like button{display:grid;place-items:center;width:52px;height:46px;min-height:46px;margin:0;padding:0;border-radius:14px;border:1px solid var(--line,#8884);background:transparent;color:inherit;box-shadow:none}.lxfin-like .up.on{background:#2f9e63!important;border-color:#2f9e63;color:#fff!important}.lxfin-like .dn.on{background:#d92d32!important;border-color:#d92d32;color:#fff!important}
+
+/* v933: Cümlelerim: her cümle ayrı kutu, ders adı ve düğmeler tek satır; bitirilen ders ✓; dörtten fazlası düğmeyle açılır */
+.seen .seenbody .seenr{margin:10px 0 0!important;padding:12px 12px 6px!important;border:1px solid var(--lx-hairline,#8883)!important;border-radius:14px;background:var(--lx-surface,var(--bg,transparent))}
+.seen .seenr.more{display:none}.seen.all .seenr.more{display:block}
+.seen .seens{cursor:default}.seen .seentr{margin-top:4px}
+.seen .seenm{margin-top:4px;gap:6px}.seen .seenm .seensrc{flex:1;min-width:0;margin:0;display:flex;align-items:center;gap:6px;opacity:1}
+.seen .seensrc>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.65}
+.seen .seendn{flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#2f9e63;color:#fff;font:700 11px/1 system-ui,sans-serif}
+.seen .seenic{flex:none;gap:0}.seen .seenm .seenic button{width:42px;height:44px;min-height:44px;padding:0;margin:0;border:0;border-radius:12px;background:transparent;box-shadow:none;color:inherit;display:grid;place-items:center}
+.seen .seenmore{width:100%;min-height:44px;margin:10px 0 0;border:0;border-radius:14px;background:rgba(127,127,127,.14);color:inherit;font-weight:700;font-size:14.5px}
+.seen .seencnt:empty{display:none}.seen .seennone{margin:10px 2px 4px;font-size:14px;opacity:.65}
+.seen .seenw{margin-top:12px;border-top:1px solid var(--lx-hairline,#8883)}.seen .seenwhd{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;margin:0;padding:0 2px;border:0;background:transparent;box-shadow:none;color:inherit;font-size:14px;font-weight:600;text-align:left}.seen .seenwhd>span:first-child{flex:1;min-width:0;opacity:.75}
+.seen .seenwb,.seen.open .seenw .seenchev{transform:none}.seen .seenwb{display:none}.seen .seenw.open .seenwb{display:block}.seen.open .seenw.open .seenchev{transform:rotate(180deg)}
+/* v933: başka dildeki cümlenin kelimeleri soluk */
+html .w.fr{background:none!important;box-shadow:none!important;border-color:transparent!important;color:inherit!important;opacity:.55}
+/* v933: ders üst çubuğunda Lexora simgesi (ana sayfa) */
+.vtop .vlogo{display:grid;place-items:center;padding:0}.vtop .vlogo img{display:block;width:30px;height:30px;border-radius:9px;object-fit:contain}

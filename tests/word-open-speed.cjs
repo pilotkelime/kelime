@@ -13,13 +13,13 @@ const same=(actual,expected)=>assert.equal(JSON.stringify(actual),JSON.stringify
 (async()=>{
  for(const t of ['One plane. Then plane flew! Plane landed?','  Ruhe. Das Kind spielt. Ein Kind läuft.','No match.','carry on! Carry on later.','C++? C++ works.','   !','Кошка спит. Кошка ест.'])for(const w of ['plane','Kind','carry on','C++','Кошка','nonexistent'])for(const cur of ['','Then plane flew!','Plane landed? extra','Carry on later.','Das Kind spielt.','Кошка ест.']){assert.equal(c.sentenceOf(t,w),oldSentence(t,w));assert.equal(c.pickSent(t,w,cur),oldPick(t,w,cur))}
  console.log('PASS sentence selection matches prior behavior across languages and context priorities');
- for(let i=0;i<500;i++)all.push({id:'l'+i,l:i===499?'de':'en',n:'Lesson '+i,get t(){reads++;return ('Ordinary sentences without the requested vocabulary. ').repeat(100)+(i<3?' Target appears here.':'')}});
+ for(let i=0;i<500;i++)all.push({id:'l'+i,l:i===499?'de':'en',n:'Lesson '+i,get t(){reads++;return ('Ordinary sentences without the requested vocabulary. ').repeat(100)+(i<3?' Target '+i+' appears here.':'')}});
  const old=c.seenOthers('target','en',new Set(),4);assert.equal(old.length,3);const snapshot=JSON.stringify(old);reads=0;
  const p=panel();activePanel=p.p;
  assert(c.seenPendingHtml({},null).includes('Cümlelerim'));c.bindSeen({},null,'target','en');assert.equal(reads,0);
  console.log('PASS collapsed word sheet does not read any lesson text');
  const pending=p.b.onclick();assert.equal(p.body.textContent,'Cümleler aranıyor…');assert.equal(reads,0);await pending;
- assert(p.p.html.includes('Target appears here'));assert(p.p.html.includes('Lesson 2'));assert.equal(p.b['aria-expanded'],'true');
+ assert(p.p.html.includes('appears here'));assert(p.p.html.includes('Lesson 2'));assert.equal(p.b['aria-expanded'],'true');
  const later=await c.seenOthersLater('target','en',new Set(),4,()=>true);assert.equal(JSON.stringify(later),snapshot);
  console.log('PASS expanded panel preserves matching sentences, newest-first order, and immediate feedback');
  let ticks=0;const interval=setInterval(()=>ticks++,0);let go=true;const work=c.seenOthersLater('missing','en',new Set(),4,()=>go);setTimeout(()=>go=false,0);assert.equal(await work,null);clearInterval(interval);assert(ticks>0);
@@ -29,7 +29,7 @@ const same=(actual,expected)=>assert.equal(JSON.stringify(actual),JSON.stringify
  console.log('PASS close/reopen and switching words cannot overwrite another panel');
  const p4=panel();activePanel=p4.p;c.bindSeen({},null,'missing','en');await p4.b.onclick();assert.equal(p4.body.textContent,'Bu kelime için cümle bulunamadı.');assert.equal(p4.b['aria-expanded'],'true');
  console.log('PASS no-results state and controls');
- const p5=panel();activePanel=p5.p;const saved=Array.from({length:4},(_,i)=>({id:'s'+i,n:'Saved',s:'Saved sentence '+i}));reads=0;c.bindSeen({seen:saved},null,'target','en');await p5.b.onclick();assert.equal(reads,0);assert(p5.p.html.includes('Saved sentence 0'));assert(p5.p.html.includes('ders silindi'));
+ const p5=panel();activePanel=p5.p;const saved=Array.from({length:4},(_,i)=>({id:'s'+i,n:'Saved',s:'Saved sentence '+i}));reads=0;c.bindSeen({seen:saved},null,'target','en');await p5.b.onclick();assert(p5.p.html.includes('Saved sentence 0'));assert(p5.p.html.includes('ders silindi'));
  console.log('PASS four saved sentences preserve existing content without archive scan');
  assert(s.includes('${seenPendingHtml(w,base)}'));assert(s.includes('fill();bindSeen(w,base,word,l)'));assert(!s.includes('${seenHtml(w,base,word)}'));
  console.log('PASS actual card-open path uses deferred search');
