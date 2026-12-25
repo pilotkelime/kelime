@@ -1687,3 +1687,7 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - flush() artık true/false döner (yazıldı mı). lxSaved(ms): son değişiklik gerçekten yazılana kadar bekler. Sayfayı yenileyen her yeni kod önce bunu çağırmalı.
 - updGo: kendiliğinden yenileme ve bildirime dokunma tek yol; kayıttan sonra pencere/odak/ses yeniden bakılır; kayıt olmazsa yenilenmez, bildirim nedenini yazar, 60 sn sonra yeniden dener.
 - azPos $ kullanmaz (açılışta tanımsızdı). auto-update-v953 testindeki "||true" kaldırıldı. Test: update-saves-v969.
+
+## 25.12.2026 — v970: SÖZLÜKTE BAYRAK HER DOKUNUŞTA KONUR (ChatGPT raporu G-03; Pilot "bayrak sorununu da düzelt")
+- NEDEN: kaydırmadan hemen sonraki dokunuşta Chrome pointerdown/up gönderip click göndermiyor (eskide 60 ms sonra 38/38 başarısız, 350 ms sonra 0). lxTapNow(kutu): düğmeyi touchend ile çalıştırır, ardından click gelmez.
+- Kaydırmadan hemen sonra dokunulan her yeni düğmede lxTapNow kullan (şimdi: bayrak şeridi, lxSwUndo çubuğu). Test: swipe-fast-tap-v970.

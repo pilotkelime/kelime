@@ -754,11 +754,16 @@ function dSelMark(rows){try{rows.forEach(rw=>{const th=rw.querySelector('img.th,
 const LX_SW={known:['Biliyorum','check','#1f9d63'],flag:['Bayrak','flagRed','#8a5a00'],level:['Seviye kutusu','chart','#0d7e80'],up:['Seviyeyi 1 artır','plus','#c98a00'],open:['Kelimeyi aç','bookopen','#0d7e80'],say:['Seslendir','speaker','#2f6fd6'],ign:['Yok say','ban','#6b7785'],del:['Sil','trash','#c62828'],none:['Kapalı','close','#6b7785']};
 const lxSwAct=d=>{const v=d==='R'?D.dSwR:D.dSwL;return LX_SW[v]?v:d==='R'?'known':'flag'};
 function lxSwSnap(k){const w=D.words[k],base=(w&&w.of&&D.words[w.of]?w.of:k).split('#')[0],o={};[k,base,...Array.from({length:8},(_,i)=>base+'#'+(i+1))].forEach(x=>{if(D.words[x])o[x]=JSON.parse(JSON.stringify(D.words[x]))});return o}
-function lxSwUndo(msg,snap){undoBar(msg,snap);try{clearTimeout(undoT);const b=document.getElementById('undob');undoT=setTimeout(()=>b.remove(),5000);b.querySelector('button').addEventListener('click',()=>setTimeout(()=>{try{DV++}catch(_){}lxDictRowRefresh(Object.keys(snap))},0))}catch(_){}}
+function lxSwUndo(msg,snap){undoBar(msg,snap);try{clearTimeout(undoT);const b=document.getElementById('undob');lxTapNow(b);undoT=setTimeout(()=>b.remove(),5000);b.querySelector('button').addEventListener('click',()=>setTimeout(()=>{try{DV++}catch(_){}lxDictRowRefresh(Object.keys(snap))},0))}catch(_){}}
 function lxSwFlag(k,f){const w=D.words[k];if(!w)return;const s=lxSwSnap(k),n=w.flag===f?0:f;w.flag=n;w.amod=Date.now();save();try{DV++}catch(_){}lxDictRowRefresh([k]);lxSwUndo(n===1?w.w+': resim hatası':n===2?w.w+': metin hatası':w.w+': bayrak kaldırıldı',s)}
 function lxSwRun(a,k,row){const w=D.words[k];if(!w)return;if(a==='open')return lxRowOpen(k);if(a==='level')return lxLevelPick(k,row);if(a==='say')return speak(w.w,k.slice(0,2));if(a==='del')return lxWordDelete(k);
  const v=lxRowLv(w),cur=v.s==3?0:v.s==2?5:(v.lv||1),n=a==='known'?5:a==='ign'?0:Math.min(5,cur+1);if(n===cur){toast(n===5?'Zaten bilinen':'Zaten yok sayılıyor');return}
  const s=lxSwSnap(k);lxRowLvApply(k,n);lxSwUndo(n===5?'✓ '+w.w+' biliniyor':n===0?w.w+' yok sayıldı':w.w+' → seviye '+n,s)}
+/* v970: kaydırmanın hemen ardından gelen dokunuşta tarayıcı 'click' göndermiyor (dokunuşu, süren kaydırma hareketini durdurma sayıyor); düğme basılı görünüp iş yapmıyordu.
+   Dokunma touchend'de işlenir; preventDefault ardından gelecek click'i keser (iki kez çalışmaz, altındaki satır açılmaz). Fare ve klavye click ile sürer. */
+function lxTapNow(box){let t0=null;
+ box.addEventListener('touchstart',e=>{const t=e.changedTouches[0],b=e.target.closest('button');t0=b&&e.touches.length===1?{b,id:t.identifier,x:t.clientX,y:t.clientY}:null},{passive:true});box.addEventListener('touchcancel',()=>{t0=null});
+ box.addEventListener('touchend',e=>{const q=t0,t=q&&[...e.changedTouches].find(t=>t.identifier===q.id);if(!t)return;t0=null;if(!e.cancelable)return;e.preventDefault();if(q.b.isConnected&&Math.hypot(t.clientX-q.x,t.clientY-q.y)<=24)q.b.click()},{passive:false})}
 (function(){const EDGE=28,ARM=84,OPEN=184;let g=null,op=null,skip=0;
  const strip=()=>{let e=document.querySelector('#lxSwS:not([data-out])');if(!e){e=document.createElement('div');e.id='lxSwS';document.body.append(e)}return e};
  const place=(e,row,dx)=>{const r=row.getBoundingClientRect(),L=r.left-dx,w=Math.abs(dx);e.style.cssText=`top:${r.top}px;height:${r.height}px;width:${w}px;left:${dx>0?L:L+r.width-w}px;`+(e.style.getPropertyValue('--c')?`--c:${e.style.getPropertyValue('--c')}`:'')};
@@ -776,7 +781,7 @@ function lxSwRun(a,k,row){const w=D.words[k];if(!w)return;if(a==='open')return l
   place(e,g.row,dx);const arm=Math.abs(dx)>=ARM;if(arm!==g.arm){g.arm=arm;e.classList.toggle('arm',arm);if(arm)try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}},true);
  const end=ok=>ev=>{if(!g||ev.pointerId!==g.id)return;const q=g;g=null;if(!q.on)return;skip=Date.now()+400;const e=document.querySelector('#lxSwS:not([data-out])'),k=q.row.dataset.k;
   if(!ok||!q.arm||!q.dx){back(q.row,e);return}
-  if(q.a==='flag'){const dx=Math.sign(q.dx)*OPEN;q.row.style.transition='transform .14s ease-out';q.row.style.transform=`translateX(${dx}px)`;setTimeout(()=>{q.row.style.transition='';if(op&&op.row===q.row)place(e,q.row,dx)},150);op={row:q.row,e,y:q.row.getBoundingClientRect().top};e.querySelectorAll('button').forEach(b=>b.onclick=()=>{close();lxSwFlag(k,+b.dataset.f)});return}
+  if(q.a==='flag'){const dx=Math.sign(q.dx)*OPEN;q.row.style.transition='transform .14s ease-out';q.row.style.transform=`translateX(${dx}px)`;setTimeout(()=>{q.row.style.transition='';if(op&&op.row===q.row)place(e,q.row,dx)},150);op={row:q.row,e,y:q.row.getBoundingClientRect().top};e.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!op||op.e!==e)return;close();lxSwFlag(k,+b.dataset.f)});lxTapNow(e);return}
   back(q.row,e);setTimeout(()=>lxSwRun(q.a,k,q.row),q.a==='del'?200:60)};
  document.addEventListener('pointerup',end(true),true);document.addEventListener('pointercancel',ev=>{if(ev.isTrusted)end(false)(ev)},true);
  document.addEventListener('click',ev=>{if(Date.now()<skip&&ev.target.closest&&ev.target.closest('#dlist .drow')){skip=0;ev.stopPropagation();ev.preventDefault()}},true);
