@@ -1663,3 +1663,10 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - Sayaç: x.ln (kaç kez), x.hs (bu turda çalan sn). lxHearTick her tikte duvar saatiyle doğrular (atlama sayılmaz), lxHearEnd sonda ≥%50 ise +1. Playlist de çağırır. Sync: hs PROG'da, ln = büyük olan. Depoya gitmez (ekLesson beyaz liste).
 - lxSentLift (O16): yalnız cümle+çeviri boyu; kelime listesi hesaba girmez. LIFT_MIN=14. v732 'boş alanın %22'si' kuralı kalktı.
 - Önceden kırık testler: compact-reader-play, mode-head, player-browser-v795, vl-mode-switch. Telefonda GÖRÜLMEDİ.
+
+## 25.12.2026 — v964: ÇALIŞMA EKRANI (Pilot 18:05)
+- #sob artık .study-head içinde (span); soBar çark düğmesi döndürür (.study-gear). Öğren ilerlemesi #p>.lprog. Zayıf modunda ayrı uyarı kutuları kalktı.
+- smShell 4. parametre = şerit (üstte sabit). studyPop ekran ortasında pencere açmaz: .qskip yerine .qok, yoksa #sf içine. smAuto: 2,4 sn + 45 ms/karakter (en çok 6,5); sayfa/kart açıkken bekler.
+- .mfs düğmeleri grid; ORTALAMA TESTİ PİKSELDEN (study-layout-v964 ink()). Yeni simgeli düğmeye bu ölçüm eklenmeli: kutuyu ölçmek yetmiyor.
+- ctxKnown: kökü (lvW: of/lem) bilinen ya da gösterilen seviyesi 5 olan kelime bilinir. Eskiden liste 5, metin 4 gösteriyordu (paint 4'e kırpıyordu).
+- Önceden kırık: font-scale, settings-anki-v797, lv-picker, lesson-word-study, proper-names, study-audio-redesign, study-one-screen (iki resimli bayrak).

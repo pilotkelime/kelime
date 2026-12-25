@@ -12,7 +12,7 @@ assert.ok(out.cloze.gap&&out.cloze.opts===4,JSON.stringify(out.cloze));assert.ok
 await p.evaluate(()=>{const j=q.opt.indexOf(q.cur);document.querySelectorAll('.sm-opt')[j].click()});
 out.after=await p.evaluate(()=>({ok:document.querySelector('.sm-gap.ok')!=null,rev:D.revlog.filter(x=>x.src==='st').length}));
 assert.ok(out.after.ok&&out.after.rev===1,JSON.stringify(out.after));
-await p.waitForTimeout(1200);
+await p.click('#sf .known');await p.waitForTimeout(300);
 // 2. soru yazarak
 out.wr=await p.evaluate(()=>({inp:!!document.getElementById('sa')}));assert.ok(out.wr.inp,'ikinci soru yazarak');
 await p.evaluate(()=>{const b=smBlank(q.cur);document.getElementById('sa').value=b.form;clozeAns(-2)});
@@ -20,7 +20,7 @@ out.wr2=await p.evaluate(()=>document.querySelector('.sm-gap.ok')!=null);assert.
 // Dikte
 await p.evaluate(()=>{window.speak=()=>{};setMode('dict')});await p.waitForTimeout(400);
 out.dict=await p.evaluate(()=>({play:!!document.querySelector('.sm-play'),inp:!!document.getElementById('sa')}));assert.ok(out.dict.play&&out.dict.inp);
-await p.evaluate(()=>{document.getElementById('sa').value=q.cur.w;dictAns()});assert.ok(await p.evaluate(()=>document.querySelector('.lx-pop')!=null));
+await p.evaluate(()=>{document.getElementById('sa').value=q.cur.w;dictAns()});assert.ok(await p.evaluate(()=>document.querySelector('.qok')!=null));
 // Hızlı
 await p.evaluate(()=>setMode('fast'));await p.waitForTimeout(300);
 await p.evaluate(()=>fastGo());await p.waitForTimeout(300);
@@ -29,7 +29,7 @@ await p.evaluate(()=>{const j=q.opt.indexOf(q.cur);fastAns(j)});await p.waitForT
 assert.ok(await p.evaluate(()=>q.ok===1&&document.querySelectorAll('.sm-opt').length===4));
 // Zayıf (yanlış yap → zayıf listesinde)
 await p.evaluate(()=>{const w=D.words['en:bridge'];w.sc={t:2,ivl:5,fac:2500,due:0,reps:3,lapses:2,lr:Date.now()-9e8};setMode('weak')});await p.waitForTimeout(400);
-out.weak=await p.evaluate(()=>({chip:!!document.querySelector('.due-chip'),learn:!!document.querySelector('#p .box,#p .opts,#p input')}));assert.ok(out.weak.chip&&out.weak.learn,JSON.stringify(out.weak));
+out.weak=await p.evaluate(()=>({chip:/Zayıf/.test(document.querySelector('#p .lprog').textContent),learn:!!document.querySelector('#p .box,#p .opts,#p input')}));assert.ok(out.weak.chip&&out.weak.learn,JSON.stringify(out.weak));
 // kompakt başlık yüksekliği
 const hh=await p.evaluate(()=>{const h=document.querySelector('.study-head').getBoundingClientRect(),m=document.querySelector('.study-modes').getBoundingClientRect();return Math.round(h.height+m.height)});out.head=hh;assert.ok(hh<=100,'üst alan '+hh);
 console.log(JSON.stringify(out));

@@ -5348,7 +5348,7 @@ body[data-reader-prefs-word-style="sentence"] :is(#txt .ss.on,#vsent .lxcl,#vls 
 #v .qbox:has(>.sstrip)~.opts .opt{position:relative;padding-right:30px!important}
 #v .qbox:has(>.sstrip)~.opts .opt:is(.ok,.bad){font-weight:600;border-width:1.5px}
 #v .qbox:has(>.sstrip)~.opts .opt:is(.ok,.bad)::after{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-weight:900}
-#v .qbox:has(>.sstrip) .pics img.pic{max-height:var(--pich,max(200px,calc(100dvh - 508px)))}
+#v .qbox:has(>.sstrip) .pics img.pic{max-height:var(--pich,max(200px,calc(100dvh - 484px)))}
 #v .qbox:has(>.sstrip) .pdots{height:12px;margin:3px 0 -3px}
 #v .qbox:has(>.sstrip) h2{margin:5px 0 0;line-height:1.2}
 #v .qbox:has(>.sstrip)~.opts{gap:7px;margin:0}
@@ -5365,8 +5365,8 @@ body.study-focus #p:has(>.qbox>.sstrip){padding-bottom:calc(8px + env(safe-area-
 #v .study-settings-trigger.has-prog .lprog{flex:1;min-width:0;display:grid;gap:5px}
 #v .study-settings-trigger.has-prog .lprog .lbar{margin:0}
 #v .study-settings-trigger.has-prog .lprog small{display:block;color:var(--ink);font-size:12.5px;line-height:1.2}
-.sm .pics img.pic{max-height:var(--pich,max(240px,calc(100dvh - 405px)))}
-.sm .pics:has(+.pdots) img.pic{max-height:var(--pich,max(222px,calc(100dvh - 423px)))}
+.sm .pics img.pic{max-height:var(--pich,max(240px,calc(100dvh - 354px)))}
+.sm .pics:has(+.pdots) img.pic{max-height:var(--pich,max(222px,calc(100dvh - 372px)))}
 #p.fit1 .sm-foot{gap:5px}#p.fit1 .sm-foot .sm-opt{min-height:46px;padding:5px 12px}#p.fit1 .sm-body{gap:5px}
 /* doğru cevap: ortada tik */
 .lx-pop{position:fixed;left:50%;top:44%;z-index:90;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:10px;min-width:168px;padding:22px 26px 18px;border-radius:28px;background:color-mix(in srgb,var(--card,#fff) 94%,transparent);box-shadow:0 14px 44px #0005;pointer-events:none;animation:lxpop 1.05s both}
@@ -5406,7 +5406,7 @@ body.study-focus #p:has(>.qbox>.sstrip){padding-bottom:calc(8px + env(safe-area-
 .cl-tr{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);width:max-content;max-width:min(100%,360px);box-sizing:border-box;padding:7px 14px;border-radius:14px;background:color-mix(in srgb,var(--card,#fff) 95%,transparent);color:var(--ink);box-shadow:0 4px 18px #0004;font-size:16px;font-weight:600;line-height:1.3;text-align:center;z-index:2}
 .cl-tr[hidden]{display:none}
 .pdots~.sm-sent .cl-tr:not(.nopic){bottom:calc(100% + 30px)}
-.cl-tr.nopic{position:static;transform:none;display:block;width:auto;margin:8px auto 0;box-shadow:none;border:1px solid var(--line)}
+.cl-tr.nopic{bottom:auto;top:calc(100% + 14px);box-shadow:none;border:1px solid var(--line)}
 .cl-tr.nopic[hidden]{display:none}
 #v .sstrip>.qtr{font-size:25px!important;opacity:1}
 #v .sstrip>.qtr[aria-pressed=true]{background:color-mix(in srgb,var(--ac,#0d7e80) 16%,transparent)!important}
@@ -5618,3 +5618,13 @@ body.vlscrollmode:has(#vlFinishCta:not([hidden])) #v .vlscroll-content{padding-b
 .msh.lvpick .lvp-row .lvp-ok.cur{border:2px solid var(--fg,#10243d)!important}
 .rtop-anki .rlvl{position:relative;cursor:pointer}
 .rtop-anki .rlvl::after{content:'';position:absolute;inset:-10px -2px}
+/* v964 (kılavuz A10, A12): Ayarlar mod çubuğunun sağında çark; soru alanından yer çalmaz */
+body.study-focus #v .study-head #sob{flex:0 0 auto;padding:0;max-height:none;display:block;line-height:0}#v .study-head #sob:empty,#v .study-head .so-summary{display:none!important}#v .sm-foot{align-content:end}
+#v .study-head .study-gear{display:grid;place-items:center;width:44px;min-width:44px;height:44px;min-height:44px;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}#v .study-gear svg{display:block;width:24px;height:24px;margin:0}
+#p>.lprog{display:grid;gap:3px;margin:0 2px 2px}#p>.lprog .lbar{margin:0}#p>.lprog small{display:block;font-size:12px;line-height:1.2;color:var(--muted)}
+#v .sm .sstrip{flex:0 0 auto}
+.sm-gap{letter-spacing:0;min-width:calc(var(--n,6)*.62em)}
+#v .qok{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 16px 0 12px;border-radius:18px;background:#1f9d55;color:#fff;font-size:15px;line-height:1;white-space:nowrap;animation:lxstar .32s}#v .qok svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}#v .qok b{font-weight:800;color:#fff;font-size:15px}
+#sf>.qok{margin:0 auto 6px!important;width:max-content}#v #sf{display:grid;gap:6px}#v #sf:empty{display:none}#v .sm-foot [hidden]{display:none!important}
+/* v964: Eşleştir'in üst düğmeleri (bayrak, tam ekran, çarpı) tam ortada */
+body.study-match-mode #p .mhead .mfs{display:grid;place-items:center;width:44px;padding:0;line-height:1;text-align:center}body.study-match-mode #p .mhead .mfs svg{display:block;width:22px;height:22px;margin:0}

@@ -27,7 +27,7 @@ function smDistract(w,all,n,by){const c=smCands(all,smLang(w)),t=String(w.w||'')
   else{const xm=cleanM(x.tr).toLowerCase();s+=Math.max(0,2-Math.abs(xm.length-mean.length)/6)}
   sc.push([s,x])}
  sc.sort((a,b)=>b[0]-a[0]);return mix(sc.slice(0,Math.max(n*3,9)).map(x=>x[1])).slice(0,n)}
-const smShell=(top,body,foot)=>`<div class="sm"><div class="sm-top">${top}</div><div class="sm-body">${body}</div><div class="sm-foot">${foot}</div></div>`;
+const smShell=(top,body,foot,strip='')=>`<div class="sm"><div class="sm-top">${top}</div>${strip}<div class="sm-body">${body}</div><div class="sm-foot">${foot}</div></div>`;
 function smEnd(p,title){const n=q.ok+q.bad,pc=n?Math.round(100*q.ok/n):0,wr=q.wrong||[];
  p.innerHTML=smShell(`<small>${title}</small>`,`<div class="sm-big">${pc}%</div><div>${q.ok} doğru · ${q.bad} yanlış</div>${wr.length?`<div class="sm-wr">${wr.slice(0,8).map(w=>`<span>${esc(w.w)}</span>`).join('')}</div>`:'<div>🎉 Hepsi doğru</div>'}`,`<button class="known" onclick="q=null;draw()">↺ Yeni tur</button>${wr.length?`<button onclick="smRetry()">Yanlışları tekrar çalış</button>`:''}`)}
 function smRetry(){const w=q.wrong||[],m=q.sm;q={sm:m,list:mix(w),i:0,ok:0,bad:0,wrong:[],km:q.km};draw()}
@@ -42,10 +42,11 @@ function clozePlay(p,all){const need=1,usable=all.filter(w=>smBlank(w));if(!smSe
  if(q.i>=q.list.length)return smEnd(p,'Boşluk doldur');
  const w=q.list[q.i],b=smBlank(w),ty=so().clType||'mix',type=ty==='mix'?(q.i%2?'wr':'mc'):ty,cur=`<small>${q.i+1} / ${q.list.length}</small>`,
   seg=smSeg('clType',[['mix','Karışık'],['mc','Seçenekli'],['wr','Yazarak']]),
-  body=`${typeof studyStrip==='function'?studyStrip(smK(w),'clozeAns(-1)',1):''}${picsOf(w)}<div class="sm-sent">${esc(b.pre)}<span class="sm-gap" id="gap">${'_'.repeat(Math.max(4,Math.min(10,b.form.length)))}</span>${esc(b.post)}<span class="cl-tr${so().img&&hasPic(w)?'':' nopic'}" id="clTr" hidden>${esc(defOf(w))}</span></div>`;
+  /* v964: düğme şeridi hep üstte durur, cümleyle aşağı inmez; boşluk tek düz çizgidir (eskiden hem kesik hem düz) */strip=typeof studyStrip==='function'?studyStrip(smK(w),'clozeAns(-1)',1):'',
+  body=`${picsOf(w)}<div class="sm-sent">${esc(b.pre)}<span class="sm-gap" id="gap" style="--n:${Math.max(4,Math.min(12,b.form.length))}" aria-label="boşluk">&nbsp;</span>${esc(b.post)}<span class="cl-tr${so().img&&hasPic(w)?'':' nopic'}" id="clTr" hidden>${esc(defOf(w))}</span></div>`;
  q.cur=w;q.done=false;
- if(type==='mc'){q.opt=mix([w,...smDistract(w,usable,3)]);p.innerHTML=smShell(cur+seg,body,q.opt.map((o,j)=>`<button class="sm-opt" onclick="clozeAns(${j})">${esc(o.w)}</button>`).join('')+'<div id="sf"></div>')}
- else{p.innerHTML=smShell(cur+seg,body,`<input id="sa" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Boşluğa gelen kelime"><button class="known" id="sc">Kontrol et</button><div id="sf"></div>`);const inp=$('#sa');inp.focus();$('#sc').onclick=()=>clozeAns(-2);inp.onkeydown=e=>{if(e.key==='Enter')clozeAns(-2)}}lFit()}
+ if(type==='mc'){q.opt=mix([w,...smDistract(w,usable,3)]);p.innerHTML=smShell(cur+seg,body,q.opt.map((o,j)=>`<button class="sm-opt" onclick="clozeAns(${j})">${esc(o.w)}</button>`).join('')+'<div id="sf"></div>',strip)}
+ else{p.innerHTML=smShell(cur+seg,body,`<input id="sa" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Boşluğa gelen kelime"><button class="known" id="sc">Kontrol et</button><div id="sf"></div>`,strip);const inp=$('#sa');inp.focus();$('#sc').onclick=()=>clozeAns(-2);inp.onkeydown=e=>{if(e.key==='Enter')clozeAns(-2)}}lFit()}
 // v917 (Pilot: "anlam kopya veriyor", "yer daraltmasın, beklemeyelim"): Boşluk'ta anlam gizli gelir. Şeritteki 🇹🇷 açar/kapatır; resmin alt kenarına bant olarak biner, yer kaplamaz.
 // Cevap verince kendiliğinden açılır (geçiş süresi değişmez) ve 🇹🇷 yerine hoparlör gelir.
 function clozeTr(on){const e=document.getElementById('clTr');if(!e)return;e.hidden=on===undefined?!e.hidden:!on;const b=document.querySelector('#p .sstrip .qtr');if(b)b.setAttribute('aria-pressed',String(!e.hidden))}
@@ -55,8 +56,11 @@ function clozeAns(j){if(q.done)return;const w=q.cur,b=smBlank(w);let ok,typed=''
  const gap=$('#gap');if(gap){gap.textContent=b.form;gap.className='sm-gap '+(ok?'ok':'bad')}
  document.querySelectorAll('.sm-opt').forEach((x,i)=>{if(q.opt&&q.opt[i]===w)x.classList.add('ok');else if(i===j)x.classList.add('bad');x.disabled=true});
  smResult(w,ok);const f=$('#sf'),keep=q;
- if(ok)lPop('Doğru!');else document.querySelectorAll('.sm-opt').forEach(x=>{if(!x.classList.contains('ok')&&!x.classList.contains('bad'))x.hidden=true});f.innerHTML=ok?'':`<div class="fb bad">${near?'Çok yaklaştın! ':''}❌ Doğrusu: <b>${esc(b.form)}</b></div><button class="known" onclick="smNext()">Devam</button>`;
- lFit();if(ok)setTimeout(()=>{if(q===keep)smNext()},900)}
+ /* cümle yerinden oynamasın: alt alan ilk yüksekliğini korur */const ft=document.querySelector('#p .sm-foot');if(ft)ft.style.minHeight=ft.offsetHeight+'px';
+ document.querySelectorAll('.sm-opt').forEach(x=>{if(!x.classList.contains('ok')&&!x.classList.contains('bad'))x.hidden=true});for(const id of['#sc','#sa']){const e=$(id);if(e){e.hidden=true;e.blur&&e.blur()}}f.innerHTML=`${ok||j>=0/* seçeneklide doğrusu zaten yeşil ve cümlede yazılı */?'':`<div class="fb bad">${near?'Çok yaklaştın! ':''}❌ Doğrusu: <b>${esc(b.form)}</b></div>`}<button class="known" onclick="smNext()">Devam</button>`;if(ok)lPop('Doğru!');
+ lFit();if(ok)smAuto(keep,smPlain(smEx(w).ex)+defOf(w))}
+// v964 (Pilot: "çok hızlı geçiyor, anlamı da göreyim"): doğru cevaptan sonra cümle ve anlamı okuyacak kadar beklenir (uzunluğa göre 2,8–6,5 sn); 'Devam' hemen geçer. Kart, ayar ya da büyük resim açıkken geçmez.
+function smAuto(keep,txt){const i=keep.i,go=()=>{if(q!==keep||q.i!==i)return;const sh=document.getElementById('sh');if(sh&&sh.children.length||document.getElementById('lxPicZoom')||document.querySelector('.lx-fpop')){setTimeout(go,900);return}smNext()};setTimeout(go,Math.min(6500,2400+45*String(txt||'').length))}
 function smNext(){q.i++;draw()}
 // ---------- Dikte ----------
 function dictPlay(p,all){if(!smSession(all,1)){p.innerHTML=`<div class="box">Dikte için kelime yok.</div>`;return}
@@ -65,7 +69,7 @@ function dictPlay(p,all){if(!smSession(all,1)){p.innerHTML=`<div class="box">Dik
  const inp=$('#sa');$('#sc').onclick=()=>dictAns();inp.onkeydown=e=>{if(e.key==='Enter')dictAns()};setTimeout(()=>{dictSay();inp.focus()},120)}
 function dictSay(){const w=q.cur;if(w)speak(w.w,smLang(w))}
 function dictAns(skip){if(q.done)return;const w=q.cur,typed=($('#sa')||{}).value||'';if(!skip&&!nrm(typed))return;const ok=!skip&&nrm(typed)===nrm(w.w);q.done=true;smResult(w,ok);const f=$('#sf'),keep=q,near=!ok&&!skip&&nrm(w.w).length>=5&&lev(nrm(typed),nrm(w.w))<=1;
- if(ok)lPop('Doğru!');else document.querySelectorAll('.sm-opt').forEach(x=>{if(!x.classList.contains('ok')&&!x.classList.contains('bad'))x.hidden=true});f.innerHTML=ok?'':`<div class="fb bad">${near?'Çok yaklaştın! ':''}❌ Doğrusu: <b>${esc(w.w)}</b> = ${esc(defOf(w))}</div><button class="known" onclick="smNext()">Devam</button>`;if(ok)setTimeout(()=>{if(q===keep)smNext()},900)}
+ f.innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?'':(near?'Çok yaklaştın! ':'')+'❌ Doğrusu: '}<b>${esc(w.w)}</b> = ${esc(defOf(w))}</div><button class="known" onclick="smNext()">Devam</button>`;if(ok){lPop('Doğru!');smAuto(keep,w.w+defOf(w))}}
 // ---------- Cümle kur (v759) ----------
 // Kartın kendi örnek cümlesi parçalara ayrılır ve karışık verilir; kullanıcı kutulara dokunarak cümleyi sırayla kurar.
 // Soru: cümlenin Türkçe çevirisi (+ varsa resim). Hatasız ve ipuçsuz kurulursa doğru sayılır (lxStudyRes → Anki planı ve seviye). Bütün dillerde aynı.
@@ -135,4 +139,4 @@ function fastAns(j){if(q.done||q.t0<=0)return;q.done=true;const w=q.cur,ok=q.opt
 // ---------- Zayıf kelimeler ----------
 function weakPlay(p,all){const ks=studyResultKeys(D.words),rows=[];for(const w of all){if(w.s!==1)continue;const s=w.sc||{},sc=(s.lapses||0)*2+(s.t===3?3:0)+((D.ls&&Object.values(D.ls).some(o=>o&&o.lv&&o.lv[ks.get(w)]===0&&ks.get(w)))?1:0);if(sc>0)rows.push([sc,ks.get(w)])}
  rows.sort((a,b)=>b[0]-a[0]);if(!rows.length){p.innerHTML=`<div class="box">🎉 Zayıf kelime yok. Unuttuğun ya da yanlış yaptığın kelimeler burada toplanır.</div>`;return}
- onlyKeys=new Set(rows.slice(0,20).map(r=>r[1]));document.querySelector('.weak-chip')?.remove();p.insertAdjacentHTML('beforebegin',`<div class="due-chip weak-chip"><span>⚠️ Zayıf kelimeler: <b>${Math.min(20,rows.length)}</b></span><small>Çok unuttuğun / yanlış yaptığın kelimeler Öğren turunda</small></div>`);learnPlay(p,all)}
+ onlyKeys=new Set(rows.slice(0,20).map(r=>r[1]));/* v964: sayı ilerleme satırında (lProg) */learnPlay(p,all)}

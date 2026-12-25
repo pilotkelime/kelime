@@ -113,15 +113,17 @@ Lexi modu, eski adıyla Anki modudur. Pilot “Anki modu” veya “AnkiDroid”
 | A6 | Zamanlama kullanıcının Anki’siyle aynıdır. | Geçti |
 | A7 | Çok anlamlı kelime, bütün anlamları “Biliyorum” olunca bilinen sayılır. | Geçti |
 | A8 | Kart resmi tam boydur, köşeleri hafif yuvarlaktır; cevap sayfanın üstünden açılır. | Test yok |
-| A9 | **Ekranda hangi seviye yazıyorsa düğme onu değiştirir.** Çok anlamlı kelimede cümledeki anlamın seviyesi değişir, öbür anlamlar aynı kalır; kelimenin seviyesi en zayıf anlamınkidir. Liste, metin rengi, balon, ders kelimeleri, kart ve Lexi modu aynı anda aynı sayıyı gösterir. Bütün düğmeler tek yoldan geçer; “Geri al” hepsini eski hâline getirir. | Geçti (v959); telefonda görülmedi |
-| A10 | “Ayarlar” satırı bütün çalışma modlarında vardır: Öğren, Kart, Boşluk, Cümle kur, Eşleştir, Test, Yaz, Dikte, Hızlı, Zayıf. Her modda yalnız o modda işe yarayan seçenekler görünür. Resimler kapatılınca o modda resim çıkmaz. | Geçti (v960); telefonda görülmedi |
+| A9 | **Ekranda hangi seviye yazıyorsa düğme onu değiştirir.** Çok anlamlı kelimede cümledeki anlamın seviyesi değişir, öbür anlamlar aynı kalır; kelimenin seviyesi en zayıf anlamınkidir. Liste, metin rengi, balon, ders kelimeleri, kart ve Lexi modu aynı anda aynı sayıyı gösterir. 5 diye bir seviye yazmaz: bilinen kelime (kökü bilinen çekim de) listelenmez ve boyanmaz. Bütün düğmeler tek yoldan geçer; “Geri al” hepsini eski hâline getirir. | Geçti (v959); telefonda görülmedi |
+| A10 | Bütün çalışma modlarında Ayarlar, mod çubuğunun sağındaki çark düğmesidir; soru alanından yer kaplamaz. Her modda yalnız o modda işe yarayan seçenekler görünür. Resimler kapatılınca o modda resim çıkmaz. | Geçti (v964); telefonda görülmedi |
 | A11 | Seviye kutucuğuna dokununca seviye oradan değişir: cümle altındaki liste, ders kelimeleri ve arama sonuçları, sözlük satırı, Lexi modunun üst satırı. Açık liste kapanmaz, yerini korur. Hızlı bakış balonunda seviye düğmeleri zaten altta olduğundan kutucuk ayrıca açılmaz. | Geçti (v963); telefonda görülmedi |
+| A12 | Çalışma modlarında sözlük, bayrak, Bilmiyorum, ses ve yıldız düğmeleri hep üsttedir, cümleyle aşağı inmez. Boşluk’ta doğru cevap verilince kelime cümleye yerleşir, anlam görünür ve okuyacak kadar beklenir (yaklaşık 3–6 saniye); “Devam” hemen geçer. “Doğru!” yazısı cümleyi, anlamı ve resmi örtmez. Boşluk tek düz çizgidir. | Geçti (v964); telefonda görülmedi |
 
 ### Yapılan işler: kart ve Lexi modu
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
 | 25.12 | v963 | Ders kelimelerinde ve Lexi modunda seviye kutucuğuna dokununca seviye balonu açılıyor | library.js `lxLvPop`, `lwLvPick`; anki.js `revLvPick` | A11, A9 |
+| 25.12 | v964 | Ayarlar çark düğmesi oldu; düğme şeridi üstte sabitlendi; Boşluk’ta doğru cevaptan sonra cümle ve anlam okunacak kadar kalıyor; listede “5” yazan kelime (war) düzeldi | study.js, modes2.js, quiz.js; lingq.js `ctxKnown` | A9, A10, A12, M7 |
 | 25.12 | v960 | Ayarlar satırı bütün çalışma modlarına geldi; Boşluk ve Cümle kur resimsiz çalışılabiliyor | study.js `soFor`, modes2.js | A10 |
 | 25.12 | v959 | Cümle altındaki listeden, balondan ve ders kelimelerinden verilen seviye artık ekranda yazan anlama işleniyor (über hatası) | library.js `lxQuickLevel`, `lxSenseApply`; lingq.js `ctxSi` | A9, Y4 |
 | 25.12 | v947 | Emoji kuralı kondu, 2–3 emojili cümle bütün modlarda temizleniyor, depo denetçisi emojiyi de listeliyor | modes2.js, ai.js, claudefix.js, tools/sozluk-depo | K10 |
@@ -196,7 +198,7 @@ Her şey sade, ortalı ve tek yerdedir; aynı işi yapan iki düğme olmaz.
 | M4 | Ayar penceresi kullanıcı ✕ düğmesine basmadan kapanmaz. Ayar düğmeleri aç-kapa biçimindedir. | Test yok |
 | M5 | Ders ayarları tek yerdedir: Ayarlar, Ders Ayarları. Bölümler başlığa dokununca açılır. | Test kırık |
 | M6 | Her arama kutusunda solda büyüteç, yanında sesli arama ve ne yazılacağını söyleyen ipucu vardır. | Geçti |
-| M7 | Eklenen her düğme ve ok ortalı ve simetriktir. | İlerleme sayısı geçti; geneli elle |
+| M7 | Eklenen her düğme ve ok ortalı ve simetriktir. Simgenin ortada olduğu ekran görüntüsünden, noktası noktasına ölçülür. | İlerleme sayısı ve çalışma ekranı düğmeleri geçti (v964); geneli elle |
 | M8 | Özelliklerde başka markanın adı kullanılmaz. Gerçek Anki dosyalarının (.apkg) ve LingQ aktarımının adı kalır, çünkü o uygulamaları anlatır. | Geçti (Lexi modu, v946) |
 | M9 | Koyu temada lacivert ton kullanılmaz. | Test yok |
 | M10 | Dersteki yapay zekâ menüsünde her satır kendi talimatıyla ve yalnız açık olan dersin metniyle açılır. | Test geçti (v942); telefonda görülmedi |
@@ -373,7 +375,7 @@ Bir yere dokunmadan önce buraya bakılır: orası başka neyi etkiler, hangi te
 | Kök bağlantısı | Kartın anlamı, resim ödünç alma, bilinen sayısı, Lexi modu kart sayısı | K8, A7 | root-fix-v834, form-tr-auto-v840, pic-borrow-v928 |
 | Sözlük deposu | Mavi kelime kartı, metin otomasyonu, My Mistakes öbekleri | S1–S5 | kilavuz-v946, sozluk-depo-v878, depo-gor-v920 |
 | Bayraklar | Metin sırası, resim sırası, Lexi modu ekranı, sözlük süzgeci | R5, R6 | yellow-auto-v829, red-auto-v830, flag-visible-v924, anki-senseflag-v909 |
-| Çalışma modu ekranı | Ayarlar satırı, resimler, tek sayfaya sığma, soru sırası | A8, A10, R8 | study-settings-all-v960, study-one-screen-v916, study-settings, study-langs-pic |
+| Çalışma modu ekranı | Ayarlar satırı, resimler, tek sayfaya sığma, soru sırası | A8, A10, A12, M7, R8 | study-layout-v964, study-settings-all-v960, study-one-screen-v916, study-settings, study-langs-pic |
 | Resim büyütme | Kart, çalışma modları, Lexi modu çerçevesi, küçük pencere, sözlük listesinde seçme | R8 | study-settings-all-v960, pic-hold-search-v880 |
 | Ders üst satırı | Bütün modlar, küçük ekran, alt çubuk gizliyken oynatma | O8, O17, M7 | lesson-row-v935, top-play-collapsed, hear-count-lift-v962, prog-count-v855 |
 | Cümle modunda cümlenin yeri | Videolu ve metin dersi, çeviri, kelime listesi, alt çubuk | O16 | hear-count-lift-v962, sent-lift |
