@@ -282,7 +282,7 @@ function pagesOf(t){const key=t.id+':'+t.t.length;if(pgCache[key])return pgCache
  if(st<t.t.length&&t.t.slice(st).trim())out.push([st,t.t.length]);if(!out.length)out.push([0,t.t.length]);return pgCache[key]=out}
 // LingQ okuyucu: üstte ilerleme + coin, metin kutusuz; altta sesli okuma çubuğu; sayfayı kaydırarak çevir
 // v933 (Pilot): derste de Lexora simgesi = doğrudan ana sayfa (iki üç kademe geri basmadan); ← bir önceki yere döner
-function lessonLogoBtn(){return'<button type="button" class="vx vlogo" onclick="goHome()" title="Ana sayfa" aria-label="Lexora ana sayfa"><img src="lexora-192-v2.png" width="30" height="30" alt=""></button>'}
+function lessonLogoBtn(){return'<button type="button" class="vx vlogo" onclick="goHome()" title="Ana sayfa" aria-label="Ana sayfa">'+lxIcon('home','solo')+'</button>'}
 function lessonHomeIcon(){return lxIcon('home','solo')}
 function lessonBackIcon(){return'<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M4 12h11M8.5 7.5L4 12l4.5 4.5"/></svg>'}
 function lessonBack(){goHome('back')}

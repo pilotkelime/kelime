@@ -1676,3 +1676,5 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - Tekrar sayfasında üçüncü kutu (gramOpen), yalnız bankası olan dilde. Çark: grSoHtml (konu aç/kapa). Ders 'Çalış' kutucuklarına (LX_STUDY_TILES) EKLENMEDİ: 10'lu ızgara bozulur.
 - Sıradaki adımlar: gece görevi (derslerden + My Mistakes'ten soru), Rusça, yeni konular, okurken "neden böyle?".
 - Dersteki ana sayfa düğmesi ZATEN VAR: sol üstteki Lexora simgesi (lessonLogoBtn → goHome), v933.
+
+## 25.12.2026 — v966: dersteki ana sayfa düğmesi ev simgesi (Pilot 18:55), 36px, lessonLogoBtn (sınıf adı vlogo kaldı).
