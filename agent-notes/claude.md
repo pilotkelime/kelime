@@ -1741,3 +1741,8 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - Test: button-standard-study-v977 (2 tema × 3 dil). SIRADA: ana sayfa, kütüphane, sözlük araç satırı, ayarlar, Veri Merkezi.
 
 ## 25.12.2026 — YOL HARİTASI kılavuz 8. bölüme fikir listesi olarak yazıldı (Pilot 23:10); karar değil, kod yok.
+## 25.12.2026 — v978: TUŞ STANDARDI, 3. adım (ana sayfa, kütüphane, sözlük araç satırı, ayarlar, Veri Merkezi, ekleme)
+- lexora-buttons.css bölüm 10–12: .lx-btn, .lx-icon-btn, .dtb, .lx-lang-current, .sec>button, .dtadd, .lx-cta, .lx-pl-addall, .hcmore, .cbk köşe 12; .phead geri ve .lx-back 44×44 kare; .lx-cta-rev en az 44 px.
+- Dışarıda bırakılanlar (bilerek): seçim çipleri, kartlar/kutucuklar, alt gezinme, sözlük listesi (onaylı), yüzen “Çalış”, Lexi modu, pencere (#sh2) içi tuşlar.
+- Test: button-standard-screens-v978 (2 tema × 2 genişlik × 6 ekran). Üç adım bitti; telefonda Pilot bakacak.
+- GÖZLEM (dokunulmadı): koyu temada kurs başlığı ve kategori kapaklarında lacivert geçişler var (M9); kapak mı tema mı Pilot'a sorulacak.

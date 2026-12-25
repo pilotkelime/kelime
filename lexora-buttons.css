@@ -54,3 +54,11 @@ body.study-card-mode #p .study-card-actions>button:not(#_){height:var(--lxb-h)!i
 body.study-card-mode #p .study-card-actions>button[onclick^="q.flip"]:not(#_){background:var(--ac)!important;color:var(--on-ac,#fff)!important;border-color:transparent!important}
 /* 9) Playlist: yazılı tuşlar aynı yükseklik ve köşe */
 #v :is(.pl-acts,.plpickrow)>button:not(#_){min-height:44px!important;border-radius:var(--lxb-r)!important;font-weight:700!important}
+
+/* ===== 3. adım (v978): ana sayfa, kütüphane, sözlük araç satırı, ayarlar, Veri Merkezi, ekleme ===== */
+/* 10) Yazılı tuşlar ve simge kutuları her ekranda aynı köşe. Kartlar, çipler, alt gezinme, sözlük listesi ve yüzen "Çalış" tuşu bu kuralın dışındadır. */
+.lx-btn:not(#_),#v .lx-icon-btn:not(#_),#v .dtool .dtb:not(#_),.lx-lang-current:not(#_),#v .sec>button:not(#_),#v .dtadd:not(#_),#v .lx-cta:not(#_),#v .lx-pl-addall:not(#_),#v .hcmore:not(#_),#v .cbo>.cbk:not(#_){border-radius:var(--lxb-r)!important}
+/* 11) Geri tuşu (ayarlar, ekleme, Veri Merkezi): yuvarlak yerine aynı kare kutu */
+#v .phead>button:first-child:not(#_),#v .lx-back:not(#_){width:44px!important;height:44px!important;border-radius:var(--lxb-r)!important}
+/* 12) Ana sayfadaki "Tekrara başla" en az 44 px */
+#v .lx-cta.lx-cta-rev:not(#_){min-height:44px!important}
