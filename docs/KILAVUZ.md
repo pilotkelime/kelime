@@ -147,6 +147,7 @@ Metni Claude, resmi Gemini hazırlar; ikisi birbirinin işine dokunmaz.
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 25.12 | – | “Emoji düzeltme Lexora” görevi yenilendi: kararı Gemini veriyor, Claude her satırı okuyup denetledikten sonra yüklüyor (her gün 09.17, 12.17, 15.17, 18.17, 21.17; bilgisayar açık olmalı). Eski görev kapatıldı; depoda 21 paket bitti | tools/sozluk-depo/emoji.py, EMOJI-GEMINI.md | K10 |
 | 25.12 | – | Emoji kararını Gemini’nin (Antigravity) vermesi denendi: 3 paket, 369 anlam, 282 değişiklik; sonuç gözle okundu ve yüklendi. Toplam 11 depo paketi düzeltildi | tools/sozluk-depo/emoji.py, EMOJI-GEMINI.md | K10 |
 | 25.12 | v956 | Emoji denetimi kullanıcının kendi sözlüğünü de kapsıyor; depodan daha önce alınmış karta düzeltilmiş emoji geliyor; metin tamamlama her kartta emojiye de bakıyor | emojidenetim.js, gemdrive.js, claudefix.js, “Emoji düzeltme Lexora” ve “Metin tamamlama Lexora” görevleri | K10 |
 | 25.12 | – | Eski depo kartlarının emojisi düzeltilmeye başlandı: 412 paketin 8’i yüklendi (1.014 anlamın 812’si değişti); kalan 404 paket bekliyor | tools/sozluk-depo/emoji.py, 3 ile başlayan depo paketleri | K10 |
