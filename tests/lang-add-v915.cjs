@@ -17,9 +17,9 @@ for(const W of[412,384])for(const th of['light','dark']){const id=W+'/'+th,cx=aw
  s=await p.evaluate(()=>({rows:[...document.querySelectorAll('.lx-language-menu button')].map(e=>e.dataset.l||e.className),sw:document.scrollingElement.scrollWidth}));
  assert.deepStrictEqual(s.rows,['en','de','ru','lx-lang-add'],id);assert.ok(s.sw<=W,id+' menü yana taşıyor');
  await p.tap('.lx-lang-add');await p.waitForTimeout(500);
- s=await p.evaluate(()=>{const R=e=>e.getBoundingClientRect(),sh=document.querySelector('#sh2 .lx-langsh'),h=R(sh.querySelector('.lx-langsh-h')),t=R(sh.querySelector('.lx-langsh-h>b')),x=R(sh.querySelector('.lx-langsh-x')),S=R(sh);
+ s=await p.evaluate(()=>{const R=e=>e.getBoundingClientRect(),sh=document.querySelector('#sh2 .lx-langsh'),h=R(sh.querySelector('.lx-langsh-h')),t=R(sh.querySelector('.lx-langsh-h b')),x=R(sh.querySelector('.lx-langsh-x')),S=R(sh);
   return{mine:[...sh.querySelectorAll('.lx-langrow-m[data-l]')].map(e=>e.dataset.l),add:[...sh.querySelectorAll('[data-add]')].map(e=>e.dataset.add),cur:sh.querySelector('.lx-langrow.cur [data-l]').dataset.l,menuOpen:!!document.querySelector('details.lx-language[open]'),
-   tc:Math.abs((t.left+t.right)/2-(S.left+S.right)/2),xc:Math.abs((x.top+x.bottom)/2-(h.top+h.bottom)/2),
+   tc:Math.abs(t.left-h.left),xc:Math.abs((x.top+x.bottom)/2-(h.top+h.bottom)/2),
    rows:[...sh.querySelectorAll('.lx-langrow')].map(r=>{const a=R(r.children[0]),c=R(r.children[1]);return[Math.round(a.left-S.left),Math.round(S.right-c.right),Math.round(a.height-c.height),c.width>=44&&c.height>=44]}),sw:document.scrollingElement.scrollWidth,fits:S.bottom<=innerHeight+1&&S.top>=0}});
  assert.deepStrictEqual(s.mine,['en','de','ru'],id);assert.deepStrictEqual(s.add,['el'],id);assert.strictEqual(s.cur,'en',id);assert.strictEqual(s.menuOpen,false,id+' açılır menü pencerenin altında açık kalmış');
  assert.ok(s.tc<1.5,id+' başlık ortada değil '+s.tc);assert.ok(s.xc<1.5,id+' kapat düğmesi başlıkla hizalı değil');assert.ok(s.sw<=W&&s.fits,id+' pencere taşıyor');

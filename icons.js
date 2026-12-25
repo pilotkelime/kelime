@@ -8,6 +8,16 @@
     sort: '<path d="M8 4v16M4 16l4 4 4-4M16 20V4M12 8l4-4 4 4"/>',
     speaker: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
     cards: '<rect x="3.5" y="6" width="12" height="14" rx="2.2"/><path d="M8 6V4.8A1.8 1.8 0 0 1 9.8 3h8.4A2.3 2.3 0 0 1 20.5 5.3v10A1.8 1.8 0 0 1 18.7 17H15.5"/>',
+    music: '<path d="M9 18V5.5l11-2V16"/><circle cx="6.2" cy="18" r="2.8"/><circle cx="17.2" cy="16" r="2.8"/>',
+    move: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M8.5 13.2h6.5"/><path d="m12.5 10.5 2.7 2.7-2.7 2.7"/>',
+    checkc: '<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.8L16 9.5"/>',
+    broom: '<path d="M19.5 4.5 13 11"/><path d="M9.5 9.5 14.5 14.5c-1 3-3.5 5-7 5.5L4 16.5c.5-3.5 2.5-6 5.5-7Z"/><path d="m7 20 1.5-3"/>',
+    select: '<path d="M4 6.5 5.5 8 8.5 5"/><path d="M4 16.5 5.5 18l3-3"/><path d="M12 6.5h8"/><path d="M12 16.5h8"/>',
+    hand: '<path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11V4.5a1.5 1.5 0 0 1 3 0V11V6a1.5 1.5 0 0 1 3 0v8.5a6 6 0 0 1-6 6c-2.5 0-4-1-5.2-3L4 14a1.6 1.6 0 0 1 2.6-1.8L8 14"/>',
+    level: '<path d="M5 19v-4"/><path d="M12 19v-9"/><path d="M19 19V5"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/>',
+    upload: '<path d="M12 16V4.5"/><path d="m7.5 9 4.5-4.5L16.5 9"/><path d="M4.5 16v2.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V16"/>',
+    eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>',
     videooff: '<path d="M10.5 5.5H13.500a2.500 2.500 0 0 1 2.500 2.500v3.200l5-3.700v9"/><path d="M16 16a2.500 2.500 0 0 1-2.500 2.500h-8A2.500 2.500 0 0 1 3 16V8a2.500 2.500 0 0 1 2.200-2.480"/><path d="M3 3l18 18"/>',
     video: '<rect x="3" y="5.5" width="13" height="13" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3"/>',
     play: '<path d="M8 5.5v13l11-6.5-11-6.5Z"/>',
@@ -73,11 +83,13 @@
   const MAP = {
     '🔊': 'speaker', '🔈': 'speaker', '🔉': 'speaker', '🃏': 'cards', '🎬': 'video', '▶': 'play', '⏮': 'previous', '⏭': 'next', '◀': 'back', '📄': 'file', '📝': 'text',
     '📚': 'books', '🟡': 'table', '🌐': 'globe', '📥': 'download', '📋': 'clipboard', '✨': 'sparkles', '💬': 'chat',
-    '🗨': 'chat', '🗣': 'mic', '🎙': 'mic', '📜': 'scroll', '📖': 'bookopen', '🗂': 'folder', '📁': 'folder', '⏱': 'clock', '🎨': 'palette', '⚙': 'gear', '💾': 'cloud', '🔁': 'repeat', '↶': 'undo', '↺': 'repeat', '🤖': 'sparkles', '🚫': 'ban', '🖼': 'image', '✏': 'edit', '🕒': 'clock', '⏸': 'pause', '🔥': 'flame', '⭐': 'star', '📰': 'newspaper', '✕': 'close', '×': 'close', '⋯': 'more', '▲': 'up', '▼': 'down', '⌃': 'up', '⌄': 'down', '⛶': 'fullscreen', '↗': 'external', '🏷': 'tag', '🗑': 'trash', '🟥': 'flagRed', '🟨': 'flagYellow', '⬜': 'flagOff'
+    '🗨': 'chat', '🗣': 'mic', '🎙': 'mic', '📜': 'scroll', '📖': 'bookopen', '🗂': 'folder', '📁': 'folder', '⏱': 'clock', '🎨': 'palette', '⚙': 'gear', '💾': 'cloud', '🔁': 'repeat', '↶': 'undo', '↺': 'repeat', '🤖': 'sparkles', '🚫': 'ban', '🖼': 'image', '✏': 'edit', '🕒': 'clock', '⏸': 'pause', '🔥': 'flame', '⭐': 'star', '📰': 'newspaper', '✕': 'close', '×': 'close', '⋯': 'more', '▲': 'up', '▼': 'down', '⌃': 'up', '⌄': 'down', '⛶': 'fullscreen', '↗': 'external', '🏷': 'tag', '🗑': 'trash', '🟥': 'flagRed', '🟨': 'flagYellow', '⬜': 'flagOff', '♪': 'music', '🎵': 'music', '➕': 'plus', '＋': 'plus', '↩': 'undo', '↻': 'repeat', '⟳': 'repeat', '🔄': 'repeat', '♻': 'repeat', '✍': 'edit', '✎': 'edit', '⬆': 'upload', '⬇': 'download', '☁': 'cloud', '🔍': 'search', '🔎': 'search', '🧹': 'broom', '☑': 'select', '✋': 'hand', '📶': 'level', '📊': 'chart', '📈': 'chart', '↕': 'sort', '🔗': 'link', '👤': 'user', '🎧': 'headphones', '🎯': 'target', '👁': 'eye', '⏳': 'clock', '🗓': 'clock'
   };
   window.lxIcon = function (n, cls) {
     return '<svg class="lx-i' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (P[n] || '') + '</svg>';
   };
+  // kapaktaki ortam rozeti (video / ses) her yerde aynı
+  window.lxVb = (n) => '<i class="vbadge">' + lxIcon(n, 'solo') + '</i>';
   function mount() {
     if (document.getElementById('lxi-sprite')) return;
     const s = document.createElement('div');
@@ -87,7 +99,7 @@
       '<symbol id="lxi-' + k + '" viewBox="0 0 24 24">' + P[k] + '</symbol>').join('') + '</svg>';
     document.body.prepend(s);
   }
-  const RE = /^(\s*)(🔊|🔈|🔉|🃏|🎬|▶|⏮|⏭|◀|📄|📝|📚|🟡|🌐|📥|📋|✨|💬|🗨|🗣|🎙|📜|📖|🗂|📁|⏱|🎨|⚙|💾|🔁|↶|↺|🤖|🚫|🖼|✏|🕒|⏸|🔥|⭐|📰|✕|×|⋯|▲|▼|⌃|⌄|⛶|↗|🏷|🗑|🟥|🟨|⬜)️?\s?/u;
+  const RE = /^(\s*)(🔊|🔈|🔉|🃏|🎬|▶|⏮|⏭|◀|📄|📝|📚|🟡|🌐|📥|📋|✨|💬|🗨|🗣|🎙|📜|📖|🗂|📁|⏱|🎨|⚙|💾|🔁|↶|↺|🤖|🚫|🖼|✏|🕒|⏸|🔥|⭐|📰|✕|×|⋯|▲|▼|⌃|⌄|⛶|↗|🏷|🗑|🟥|🟨|⬜|♪|🎵|➕|＋|↩|↻|⟳|🔄|♻|✍|✎|⬆|⬇|☁|🔍|🔎|🧹|☑|✋|📶|📊|📈|↕|🔗|👤|🎧|🎯|👁|⏳|🗓)️?\s?/u;
   const SKIP = '.lcard,.lrow2,.lrow,.di>b,.di>span:not(.dwhen),.atr,.aen,.pair,.mean,textarea,input,script,style,svg,[data-no-icons]';
   const OK = 'button,summary,b,h2,h3,label,.lx-ai-badge,.lx-btn-ico,.lx-drop-ico,.lx-add-tab span,.lx-text-stats span,.lx-src-ico';
   function walk(root) {

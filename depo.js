@@ -108,8 +108,8 @@ function filterSheet(){const old=document.getElementById('sh2'),top=old&&old.que
  const b=m.querySelector('.msh');b.classList.remove('depo-sh');b.classList.add('lfs','kf-fs');if(top)b.scrollTop=top}
 window.depoFilter=filterSheet;
 const X=()=>`<button type="button" class="depo-x" aria-label="Kapat" onclick="document.getElementById('sh2').remove()">${ico('close')}</button>`;
-// Kursu ekle / Kursu aç: kurs ve ders penceresinde aynı düğme
-function courseBtn(c,cls){const got=own(c,haveSet());return got>=c.nl?`<button type="button" class="lx-btn ${cls} depo-all" onclick="depoOpenC('${H(c.k)}')">${ico('bookopen')}<span>Kursu aç</span></button>`:`<button type="button" class="lx-btn ${cls} depo-all" onclick="depoAdd('${H(c.k)}')">${ico('plus')}<span>${got?'Kalan '+(c.nl-got)+' dersi ekle':'Kursu ekle · '+c.nl+' ders'}</span></button>`}
+// Kursu ekle / Kursa git: kurs ve ders penceresinde aynı düğme
+function courseBtn(c,cls){const got=own(c,haveSet());return got>=c.nl?`<button type="button" class="lx-btn ${cls} depo-all" onclick="depoOpenC('${H(c.k)}')">${ico('bookopen')}<span>Kursa git</span></button>`:`<button type="button" class="lx-btn ${cls} depo-all" onclick="depoAdd('${H(c.k)}')">${ico('plus')}<span>${got?'Kalan '+(c.nl-got)+' dersi ekle':'Kursu ekle · '+c.nl+' ders'}</span></button>`}
 const dsc=t=>{t=String(t||'').trim();return t.length>=158&&!/[.!?…]$/.test(t)?t.replace(/\s+\S*$/,'')+'…':t};
 function courseSheet(k){const c=(IDX.courses||[]).find(x=>x.k===k);if(!c)return;const hv=haveSet(),got=own(c,hv),sec=c.les.reduce((a,x)=>a+(+x[2]||0),0),chip=(i,t)=>t?`<span>${i?ico(i):''}${H(t)}</span>`:'';
  sheet(`<div class="dp-hero">${cover(c,'dp-ban')}${X()}<div class="dp-ht"><b>${H(c.n)}</b></div></div>
