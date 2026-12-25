@@ -3,11 +3,12 @@
 const SM_N=10;
 const smK=w=>{if(!q.km)q.km=studyResultKeys(D.words);return q.km.get(w)};
 const smLang=w=>(smK(w)||'en:').split(':')[0];
+const SM_EMO=/^(?:\s*(?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}])[\uFE0F\u200D]*)+/u; // v947 (K10): kelimeden sonra 1–3 emoji olabilir, hepsi temizlenir
 const smPlain=s=>String(s||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
 const smRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 // v618: sonuç kart başına önbellekte (cümle/kelime değişince yenilenir); önce ucuz içerme kontrolü — büyük destede donmayı önler
 const SM_BC=new WeakMap(),SM_LET=/[\p{L}\p{M}]/u;
-function smBlankRe(s,t){const m=new RegExp('(?<![\\p{L}\\p{M}])'+smRe(t)+'(?![\\p{L}\\p{M}])','iu').exec(s);if(!m)return null;const post=s.slice(m.index+m[0].length).replace(/^\s*\p{Extended_Pictographic}\uFE0F?/u,'');return{pre:s.slice(0,m.index),form:m[0],post}}
+function smBlankRe(s,t){const m=new RegExp('(?<![\\p{L}\\p{M}])'+smRe(t)+'(?![\\p{L}\\p{M}])','iu').exec(s);if(!m)return null;const post=s.slice(m.index+m[0].length).replace(SM_EMO,'');return{pre:s.slice(0,m.index),form:m[0],post}}
 // v916: cümle, SORULAN anlamın cümlesidir (studyEx): resim ve anlam 2. anlamdan, cümle 1. anlamdan geliyordu (gefallen: 'iyilik' + 'hoşuna gitti')
 const smEx=w=>typeof studyEx==='function'?studyEx(w):w;
 function smBlank(w){if(!w)return null;const e=smEx(w).ex,c=SM_BC.get(w);if(c&&c.ex===e&&c.w===w.w)return c.r;const r=smBlank0({ex:e,w:w.w});SM_BC.set(w,{ex:e,w:w.w,r});return r}
@@ -16,7 +17,7 @@ function smBlank0(w){if(!w.ex||!w.w)return null;const t=String(w.w||'').trim();i
  const ls=s.toLowerCase(),lt=t.toLowerCase();let at=-1,from=0;if(ls.length!==s.length)return smBlankRe(s,t);
  while((from=ls.indexOf(lt,from))>=0){if(!SM_LET.test(s[from-1]||' ')&&!SM_LET.test(s[from+lt.length]||' ')){at=from;break}from++}
  if(at<0)return null;const m={index:at,0:s.slice(at,at+lt.length)};
- const post=s.slice(m.index+m[0].length).replace(/^\s*\p{Extended_Pictographic}\uFE0F?/u,'');return{pre:s.slice(0,m.index),form:m[0],post}}
+ const post=s.slice(m.index+m[0].length).replace(SM_EMO,'');return{pre:s.slice(0,m.index),form:m[0],post}}
 // Çeldirici: aynı dil, aynı tür, benzer uzunluk/yazım. Havuz + (varsa) sözlükten rastgele örnek.
 function smCands(all,l){if(q.cd&&q.cdL===l)return q.cd;const seen=new Set(all),out=[...all];const ks=Object.keys(D.words),n=ks.length;let g=0;for(let t=0;t<3000&&g<500;t++){const k=ks[Math.random()*n|0];if(!k.startsWith(l+':'))continue;const x=D.words[k];if(!x||x.of||x.s===3||seen.has(x)||/\s/.test(x.w||'')||!(x.tr||x.en))continue;seen.add(x);out.push(x);g++}q.cd=out;q.cdL=l;return out}
 function smDistract(w,all,n,by){const c=smCands(all,smLang(w)),t=String(w.w||'').toLowerCase(),L=t.length,pos=String(w.pos||'').split(' / ')[0].toLowerCase(),mean=cleanM(w.tr).toLowerCase();const sc=[];

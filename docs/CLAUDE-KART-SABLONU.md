@@ -6,7 +6,7 @@
 - Anlamlar (en fazla 4): **en sık kullanılan anlam 1. sırada**, sonra yaygın diğerleri. Nadir/argo/arkaik yok.
 - Her anlam: tr (Türkçe, eş anlamlılar virgülle), en (İngilizce eş anlamlılar; Almanca kartta İngilizce karşılık),
   sentence (LX_SENT_RULE: 8–14 kelime, anlamı bağlamdan öğretir, diğer anlamlara uymaz, A2–B1 çevre kelime,
-  tek çizilebilir sahne; hedef kelime aynen <b></b> içinde + hemen ardından tek emoji, noktalama öncesi),
+  tek çizilebilir sahne; hedef kelime aynen <b></b> içinde + hemen ardından kelimenin o anlamını gösteren 1 emoji (gerekirse 2, en çok 3), noktalama öncesi; KILAVUZ K10),
   sentence_tr (doğal Türkçe, karşılık <b></b>; dokununca açılır), resim (Gemini, o cümleye göre).
 - hint: Türkçe ses benzerliği ya da ek/kök ayrımı, anahtar kısım <b></b>.
 

@@ -86,6 +86,7 @@ Bütün dillerde tek kart biçimi vardır ve seviyeler her anlam için ayrı tut
 | K7 | Karttaki cümlede kelimeye dokununca anlamı görünür, kelime sözlüğe eklenmez. | Geçti |
 | K8 | Çekimli biçim kendi çevirisini gösterir (scraping: kazıyan), “kartı aç” kökü açar. Emin olunmayan kök bağlanmaz. | Test yok |
 | K9 | Hazırlanmış kartın metni kendiliğinden değişmez. Yalnız sarı bayrak ve Pilot’un onayladığı anlam denetimi değiştirir. | Geçti (depodan gelen kartlar için) |
+| K10 | Cümledeki emoji kelimenin o anlamını gösterir, cümledeki başka nesneyi ya da espriyi değil (armada 🚢, 🦆 değil). Hedef 1 emojidir; tek emoji yetmezse 2, en çok 3 olur. | Uygulama ve yönergeler geçti; anlam uyumu elle bakılır. Eski depo kartları düzeltilmedi |
 
 ### Seviyeler ve Lexi modu
 
@@ -106,6 +107,7 @@ Lexi modu, eski adıyla Anki modudur. Pilot “Anki modu” veya “AnkiDroid”
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 25.12 | v947 | Emoji kuralı kondu, 2–3 emojili cümle bütün modlarda temizleniyor, depo denetçisi emojiyi de listeliyor | modes2.js, ai.js, claudefix.js, tools/sozluk-depo | K10 |
 | 25.12 | v946 | Anki modunun adı uygulamanın her yerinde Lexi modu oldu | ankidroid.js, anki.js, stats.js | M8 |
 | 25.12 | v946 | Yeni kart bilgisi düzeltildi: her 20 kartta 17 kelime, en çok 3 öbek | anki.js | A2 |
 | 25.12 | v943 | Karta elle anlam ekleme geldi | sozlukekle.js | S7 |
@@ -335,7 +337,7 @@ Bir yere dokunmadan önce buraya bakılır: orası başka neyi etkiler, hangi te
 | Kelimeye dokunma | Küçük pencere, kart, video duraklatma, geri tuşu, okuma konumu | O10, K7, S3 | keep-place-v852, peek-phrase-steps, foreign-back-v933 |
 | Seviye değiştirme | Ders rengi, Lexi modu sırası, bilinen sayısı, anlam kartları, eşitleme | A4–A7 | known-leaves-returns-v858, sense-cards-anki, known-count, level-new-v827 |
 | Yeni kart sırası | Günlük sınır, öbek payı, Gemini resim sırası | A1–A3, R3 | ad-quota-freq, new-phrase-cap, gemini-export-study-order |
-| Kart metni | Resim eşleşmesi, öteki anlam kartları, biçim çevirileri, eşitleme | K1–K4, K9, R1, R2 | picture-text-first-v879, claude-fix-trev, en-syn-v817 |
+| Kart metni | Resim eşleşmesi, öteki anlam kartları, biçim çevirileri, eşitleme | K1–K4, K9, K10, R1, R2 | kart-emoji-v947, picture-text-first-v879, claude-fix-trev, en-syn-v817 |
 | Kök bağlantısı | Kartın anlamı, resim ödünç alma, bilinen sayısı, Lexi modu kart sayısı | K8, A7 | root-fix-v834, form-tr-auto-v840, pic-borrow-v928 |
 | Sözlük deposu | Mavi kelime kartı, metin otomasyonu, My Mistakes öbekleri | S1–S5 | kilavuz-v946, sozluk-depo-v878, depo-gor-v920 |
 | Bayraklar | Metin sırası, resim sırası, Lexi modu ekranı, sözlük süzgeci | R5, R6 | yellow-auto-v829, red-auto-v830, flag-visible-v924, anki-senseflag-v909 |

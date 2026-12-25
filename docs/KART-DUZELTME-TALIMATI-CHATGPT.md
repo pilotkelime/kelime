@@ -45,8 +45,8 @@ Sonunda bana kısa bir RAPOR ver: hangi maddeden kaç kart hatalı, her madde i�
    AYNI kelimenin başka bir anlamına da uymamalı; çevresindeki kelimeler basit (A2–B1); çizilebilir TEK somut sahne
    (kim + ne yapıyor + nerede/ne ile). "This is very important." gibi soyut, genel, liste gibi cümleler YASAK.
    Kullanıcının eski cümlesini kopyalama. Hedef kelime cümlede AYNEN aynı biçimde geçer ve <b></b> içindedir;
-   hemen arkasından, noktalamadan ÖNCE tek bir emoji gelir: "He walked <b>home</b> 🏠."
-   Emoji kuralı: tek kod noktası; ZWJ dizisi, FE0F, bayrak, tuş takımı, ten rengi yok; uygunsuz emoji yok;
+   hemen arkasından, noktalamadan ÖNCE kelimenin o anlamını gösteren 1 emoji (gerekirse 2, en çok 3) gelir: "He walked <b>home</b> 🏠."
+   Emoji kuralı: cümledeki başka nesneyi değil kelimenin anlamını gösterir (KILAVUZ K10); her biri tek kod noktası; ZWJ dizisi, FE0F, bayrak, tuş takımı, ten rengi yok; uygunsuz emoji yok;
    farklı anlamlar farklı emoji kullanır. Hedef kelime çekimliyse cümlede çekimli biçimi geçer ama kart köktür.
 9. HAFIZA İPUCU (hint): kısa Türkçe ipucu, anahtar kısım <b></b> içinde. Tek kelimede Türkçe ses benzerliği
    ("SHED = <b>ŞE</b>yleri <b>D</b>ök"); türemiş/birleşik kelimede parçalara ayırma ("<b>UN + STOP + ABLE</b> → durdurulamaz");

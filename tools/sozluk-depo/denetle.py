@@ -1,8 +1,9 @@
 # Sözlük deposu paket denetçisi: python3 denetle.py <paket.json> [dil]. Hata varsa listeler ve 1 ile çıkar.
 import json,re,sys
-P=json.load(open(sys.argv[1],encoding='utf8')); l=P.get('l'); bad=[]
+P=json.load(open(sys.argv[1],encoding='utf8')); l=P.get('l'); bad=[]; liste=[]
 POS={'Noun','Verb','Adjective','Adverb','Phrase','Phrasal verb','Idiom','Preposition','Pronoun','Conjunction','Interjection'}
-EMO=re.compile(r'^\s?[\u2600-\u27bf\U0001F000-\U0001FAFF\u2300-\u23ff\u2b00-\u2bff]')
+E1=r'[\u2600-\u27bf\U0001F000-\U0001FAFF\u2300-\u23ff\u2b00-\u2bff]\ufe0f?'
+EMO=re.compile(r'\s?((?:'+E1+r'\s?)+)') # KILAVUZ K10: 1–3 emoji
 if P.get('format')!='lexora-sozluk-depo-v1' or l not in('en','de','ru','el') or not isinstance(P.get('cards'),list): bad.append(('-','biçim/dil/cards'))
 ws=[]
 for x in P.get('cards',[]):
@@ -16,14 +17,17 @@ for x in P.get('cards',[]):
     if not isinstance(c.get('yds'),bool): bad.append((w,'yds'))
     if '<b>' not in str(c.get('hint','')) or len(c.get('hint',''))>160: bad.append((w,'ipucu'))
     if not str(c.get('category','')).strip(): bad.append((w,'konu'))
-    trs=set()
+    trs=set(); ems=set()
     for s in S:
         for f in('tr','en','sentence','sentence_tr'):
             if not str(s.get(f,'')).strip() or '\n' in str(s.get(f,'')): bad.append((w,f+' boş'))
         sen=str(s.get('sentence','')); plain=re.sub(r'[^\w\s\'-]','',re.sub(r'<[^>]+>','',sen)); n=len(plain.split())
-        m=re.search(r'<b>([^<]+)</b>(.{0,3})',sen)
+        m=re.search(r'<b>([^<]+)</b>(.{0,20})',sen); em=EMO.match(m.group(2)) if m else None; es=re.findall(E1,em.group(1)) if em else []
         if not m or m.group(1).lower()!=w.lower(): bad.append((w,'hedef kelime cümlede aynen kalın değil: '+sen))
-        elif not EMO.match(m.group(2)): bad.append((w,'kalın kelimeden sonra emoji yok: '+sen))
+        elif not em: bad.append((w,'kalın kelimeden sonra emoji yok: '+sen))
+        if len(es)>3: bad.append((w,'3\'ten çok emoji: '+sen))
+        if es and tuple(es) in ems: bad.append((w,'iki anlamda aynı emoji: '+sen))
+        ems.add(tuple(es)); liste.append(f"{w} | {s.get('tr')} | {''.join(es)}")
         if sen.count('<b>')!=1: bad.append((w,'cümlede birden çok kalın'))
         if not 8<=n<=14: bad.append((w,'cümle %d kelime'%n))
         if not re.search(r'<b>[^<]+</b>',str(s.get('sentence_tr',''))): bad.append((w,'çeviride kalın yok'))
@@ -36,5 +40,6 @@ for x in P.get('cards',[]):
 if len(ws)!=len(set(x.lower() for x in ws if x)): bad.append(('-','aynı kelime iki kez'))
 for x in P.get('forms',[]):
     if not(isinstance(x,list) and len(x)==3 and all(isinstance(y,str) and y.strip() for y in x)): bad.append((str(x),'forms satırı'))
+if '--emoji' in sys.argv: print('\n'.join(liste)) # cümlesiz bakış: emoji tek başına bu anlamı düşündürüyor mu?
 for b in bad: print('HATA',*b)
 print(len(P.get('cards',[])),'kart',sum(len((x.get('card') or {}).get('senses',[])) for x in P.get('cards',[])),'anlam',len(bad),'hata'); sys.exit(1 if bad else 0)
