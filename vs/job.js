@@ -1,9 +1,10 @@
 (()=>{
-const J=window.__J={R:{},log:[],i:0,n:0,run:false,stop:false,err:0,t0:0};
+const OLD=window.__J||{};const J=window.__J={R:OLD.R||{},log:[],i:0,n:0,run:false,stop:false,err:0,t0:0};
 const AB='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const code=w=>{let h=0x811c9dc5;for(let i=0;i<w.length;i++){h^=w.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}h=(h^(h>>>24))&0xffffff;return AB[h>>18]+AB[(h>>12)&63]+AB[(h>>6)&63]+AB[h&63]};
 const norm=s=>String(s||'').toLowerCase().normalize('NFKC').replace(/[’`]/g,"'").replace(/\([^)]*\)|\[[^\]]*\]/g,' ').match(/[\p{L}\p{N}']+/gu)||[];
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// arka plandaki sekmede zamanlayıcılar saniyede bire iner; ileti kanalı kısılmaz
+const sleep=ms=>new Promise(r=>{const t=performance.now()+ms,c=new MessageChannel();c.port1.onmessage=()=>{performance.now()>=t?r():c.port2.postMessage(0)};c.port2.postMessage(0)});
 // videomap.js lxVidMatch ile aynı; kelimeler önceden kodlanmış
 function match(rows,caps){const A=[],B=[];rows.forEach((s,i)=>{for(let k=0;k*4<s.length;k++)A.push({t:s.substr(k*4,4),i,k})});
  caps.forEach((c,i)=>{const T=norm(c.t).map(code),a=+c.a||0,b=Math.max(a,+c.z||a),d=T.length?(b-a)/T.length:0;T.forEach((t,k)=>B.push({t,i,k,s:a+d*k,d}))});
@@ -39,7 +40,7 @@ async function one(L){let c=await cap1(L.v,L.l);if(c.err&&/nourl|noresp|empty|ht
  if(m.need<3||m.ratio<.6){o.err='low';return o}
  const S=L.real?fit(L.a,m.at,m.ex):null;if(S){if(S.length===1)o.d=S[0][1];else o.o=S}else{let last=-1;o.c=m.at.map(v=>{if(v==null)return null;v=+v.toFixed(2);if(v<last)return null;last=v;return v})}return o}
 J.go=async function(chunks){if(J.run)return;J.run=true;J.stop=false;J.t0=Date.now();try{for(const ch of chunks){if(J.stop)break;if(J.done&&J.done[ch])continue;const r=await fetch('https://raw.githubusercontent.com/pilotkelime/kelime/gecici-video/vs/l'+ch+'.json');const LS=await r.json();J.n+=LS.length;
-   for(const L of LS){if(J.stop)break;J.i++;if(J.R[L.k]&&!J.R[L.k].err)continue;let o;try{o=await one(L)}catch(e){o={err:'x:'+String(e&&e.message||e).slice(0,40)}}J.R[L.k]=o;if(o.err){J.err++;if(/http4|empty/.test(o.err)){J.bad=(J.bad||0)+1;if(J.bad>=6){J.log.push('durdu: art arda '+o.err);J.stop=true}}}else J.bad=0;J.last=L.k;await sleep(250)}
+   for(const L of LS){if(J.stop)break;J.i++;if(J.R[L.k]&&!/nourl|noresp|empty|http|^x:/.test(J.R[L.k].err||''))continue;let o;try{o=await one(L)}catch(e){o={err:'x:'+String(e&&e.message||e).slice(0,40)}}J.R[L.k]=o;if(o.err){J.err++;if(/http4|empty/.test(o.err)){J.bad=(J.bad||0)+1;if(J.bad>=6){J.log.push('durdu: art arda '+o.err);J.stop=true}}}else J.bad=0;J.last=L.k;await sleep(250)}
    (J.done=J.done||{})[ch]=1}}catch(e){J.log.push('hata '+String(e&&e.message||e).slice(0,80))}J.run=false;J.end=Date.now()};
 J.match=match;J.fit=fit;J.code=code;J.norm=norm;J.one=one;J.cap1=cap1;
 J.sum=()=>{const V=Object.values(J.R),c={tot:V.length,d:0,d0:0,o:0,c:0,err:0,cues:0,asr:0},E={};V.forEach(o=>{if(o.err){c.err++;const k=o.err.replace(/:.*/,'');E[k]=(E[k]||0)+1;return}if(o.k)c.asr++;if('d'in o){c.d++;if(Math.abs(o.d)<.25)c.d0++}else if(o.o)c.o++;else{c.c++;c.cues+=o.c.length}});return JSON.stringify({i:J.i,n:J.n,run:J.run,stop:J.stop,last:J.last,sec:Math.round(((J.end||Date.now())-J.t0)/1000),...c,E,log:J.log.slice(-3)})};
