@@ -313,9 +313,9 @@ Aşağıdakiler henüz kural değildir.
 | Dersin eksik kartları | Ders açılınca kartı olmayan en sık 30 kelime hazırlama sırasına girer |
 | Sözlükteki geçici “Depo” düğmesi | Pilot’un kararıyla şimdilik kalıyor, yeri sonra düzeltilecek |
 | Kullanıcı tanıtımı | Yeni kullanıcıya uygulamayı anlatan başlangıç ekranları, uzun vadede bu kılavuzdan hazırlanır |
-| Yeni kullanıcı hazırlığı | Pilot 25.12: sonra yapılacak, önce düşünülecek. Plan aşağıda, henüz onaylanmadı |
+| Yeni kullanıcı hazırlığı | Yapılacak işler listesinde (Pilot 25.12). Sırası gelince Pilot söyler; plan aşağıda |
 
-### Yeni kullanıcı hazırlığı (plan, onaylanmadı)
+### Yeni kullanıcı hazırlığı (yapılacak iş, sırası bekleniyor)
 
 Bugün Lexora tek kişiye göre kurulu. Başka biri kullanmadan önce çözülmesi gerekenler, önem sırasıyla:
 
