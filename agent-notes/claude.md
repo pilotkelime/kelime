@@ -1739,3 +1739,5 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - lexora-buttons.css bölüm 6–9: .study-head çık/ses/ayar 44×44 köşe 12; ana tuşlar (#tgo, #lc, #sc, mStart, fastGo, check, q.flip) var(--ac), 48 px, köşe 12; .study-card-actions tek yükseklik (48), tek satır; .pl-acts/.plpickrow köşe 12.
 - Seçim çipleri (mod şeridi, Karışık/Seçenekli/Yazarak, kütüphane sekmeleri, “Bilmiyorum”) yuvarlak kalır: çip ayrı bileşen, tuş değil.
 - Test: button-standard-study-v977 (2 tema × 3 dil). SIRADA: ana sayfa, kütüphane, sözlük araç satırı, ayarlar, Veri Merkezi.
+
+## 25.12.2026 — YOL HARİTASI kılavuz 8. bölüme fikir listesi olarak yazıldı (Pilot 23:10); karar değil, kod yok.

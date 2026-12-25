@@ -333,6 +333,20 @@ Bugün Lexora tek kişiye göre kurulu. Başka biri kullanmadan önce çözülme
 
 Önerilen sıra: önce 1, 3 ve 5 ile iki üç tanıdıkta deneme; depo (2, 4) ondan sonra; 7, 8 ve 9 herkese açmadan önce.
 
+### Yol haritası (fikir listesi, karar değil)
+
+Pilot 25.12: “Zamanı gelince ne yapalım dediğimizde bu fikirler ilham versin.” Hiçbiri onaylanmış iş değildir; her aşama ayrı denenir, onaylanmadan sonrakine geçilmez. İlk öneri ChatGPT’den, sıra ve kapsam Claude’un görüşüyle düzeltildi.
+
+| Sıra | Fikir | Ne olur | Dikkat |
+| --- | --- | --- | --- |
+| 1 | Hız ve takılma | Yeni özellikten önce uygulamanın akıcılığı | Pilot birkaç kez şikâyet etti |
+| 2 | Günlük plan ve hatalardan tekrar | Ana sayfada o günün listesi: zamanı gelen kartlar, zayıf konudan gramer, kaldığın ders, dünkü hatalar | Yeni ekran değil, ana sayfanın kendisi (M1). Yeni paket üretmez; “Günün Kelime Paketi” 15.12’de kaldırılmıştı. Yapay zekâ ücreti gerekmez |
+| 3 | Kişisel dinleme dersleri | Doğal sesle, ilgi alanına ve seviyeye göre dinleme dersleri; Playlist’te dinlenir | Sesi kimin, neyle üreteceği kararlaştırılacak |
+| 4 | Kaydet ve karşılaştır | Cümleyi dinle, kendini kaydet, ikisini arka arkaya dinle | Otomatik telaffuz puanı yok: telefonda güvenilir değil |
+| 5 | Haftalık gelişim özeti | Okuma, kelime, dinleme süresi ve gramerde haftalık durum | Yalnız ölçülebilen gösterilir; konuşma ve yazma uygulamanın dışında |
+
+Ayrıca bekleyenler: dersin mavi kelimelerinin kartının hazır gelmesi (yukarıdaki tabloda), gramerde soruların derslerden ve hatalardan gelmesi, Rusça gramer, yeni kullanıcı hazırlığı.
+
 # Uygulama haritası
 
 Lexora’nın v946’te ne yaptığı, hangi kurala bağlı olduğu ve kodun nerede durduğu burada yazar. Kural numaraları Kurallar sekmesindedir.
