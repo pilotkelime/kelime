@@ -367,6 +367,27 @@ function lxAnkiResetUndo(){
  let n=0;for(const[k,o] of Object.entries(u.map)){const w=D.words[k];if(!w)continue;w.sc=o.sc;w.lv=o.lv;w.due=o.due;if(o.int!==undefined)w.int=o.int;if(o.bury!==undefined)w.bury=o.bury;n++}
  conf().new.perDay=u.perDay||20;delete D.scUndo;D.day=null;_nq=null;window.NPV=(window.NPV||0)+1;DV++;save();toast('↩️ '+n+' kart geri yüklendi');draw()
 }
+// v972 (Pilot 25.12 20:05: "Almanca'da yeşil şişmiş, eritemiyorum; o kartları sıfırlayalım, günde 20 yeni, sıklık sırasıyla; tekrar algoritması kalsın"):
+// BİRİKEN TEKRARLARI ERİT. Yalnız SEÇİLEN dil. 'due' = bugün sırası gelmiş tekrar (yeşil) ve yeniden öğrenme kartları; 'all' = o dilde çalışılmış bütün kartlar.
+// Kart yeni kart + seviye 1 olur; "Biliyorum"/askıdaki kartlara, kart metnine, resme, nota ve D.revlog'a dokunulmaz. Günlük yeni 20 (A2). Öteki dillerin bugünkü sayaçları değişmez (D.day silinmez).
+// Geri alma lxAnkiResetUndo ile aynı kayıt (D.scUndo). Kılavuz A13.
+function lxMeltSets(lg){const eod=dayStart(Date.now())+DAY,due=[],all=[];
+ for(const x of cards('@L:'+lg,true)){const w=x[1],o=x[2];if(!w||w.susp||!(o.t>0||o.reps>0||w.int>0))continue;
+  all.push(x[0]);if((o.t===2||o.t===3)&&o.due<eod)due.push(x[0])}
+ return{due,all}}
+function lxMeltRun(lg,mode){const S=lxMeltSets(lg),keys=mode==='all'?S.all:S.due;if(!keys.length){toast('Sıfırlanacak kart yok');return 0}
+ const map=(D.scUndo&&D.scUndo.map)||{};
+ for(const k of keys){const w=D.words[k],o=sc(w);if(!map[k])map[k]={sc:o,lv:w.lv,due:w.due,int:w.int,bury:w.bury};
+  w.sc={t:0,due:0,ivl:0,fac:0,reps:0,lapses:0,step:0,pos:o.pos||Date.now()};w.due=0;w.int=0;delete w.bury;w.lv=1}
+ D.scUndo={at:Date.now(),map,perDay:(D.scUndo&&D.scUndo.perDay)||conf().new.perDay};conf().new.perDay=20;_nq=null;window.NPV=(window.NPV||0)+1;DV++;save();
+ try{closeSheet()}catch(e){}toast('♻️ '+((typeof LNAME==='object'&&LNAME[lg])||lg)+': '+keys.length+' kart yeni kart oldu · günde 20');draw();return keys.length}
+function lxMeltOpen(lg){try{closeSheet()}catch(e){}const nm=l=>(typeof LNAME==='object'&&LNAME[l])||l,m=document.createElement('div');m.className='rmenu2';
+ if(!lg){const L=(typeof lxLangs==='function'?lxLangs():['en','de','ru']).map(l=>[l,lxMeltSets(l)]).filter(x=>x[1].all.length);
+  if(!L.length){toast('Çalışılmış kart yok');return}
+  if(L.length===1)return lxMeltOpen(L[0][0]);
+  m.innerHTML=`<div class="mbg" onclick="closeSheet()"></div><div class="msh lx-melt"><b>Biriken tekrarları erit</b><small>Hangi dilin kartları yeniden yeni kart olsun?</small>${L.map(([l,S])=>`<button onclick="lxMeltOpen('${l}')">${esc(nm(l))} · sırası gelen ${S.due.length}</button>`).join('')}<button onclick="closeSheet()">Kapat</button></div>`;document.body.append(m);return}
+ const S=lxMeltSets(lg);
+ m.innerHTML=`<div class="mbg" onclick="closeSheet()"></div><div class="msh lx-melt"><b>Biriken tekrarları erit · ${esc(nm(lg))}</b><small>Seçilen kartlar yeni kart ve seviye 1 olur, sıklık sırasıyla günde 20 kart olarak yeniden gelir. “Biliyorum” dediklerin, kart metni, resim ve geçmiş kaydı aynen kalır. ⋮ menüsündeki “Sıfırlamayı geri al” ile dönebilirsin.</small><button onclick="lxMeltRun('${lg}','due')">Sırası gelen ${S.due.length} kartı yeni yap</button><button onclick="lxMeltRun('${lg}','all')">Çalışılmış ${S.all.length} kartın hepsini yeni yap</button><button onclick="closeSheet()">Kapat</button></div>`;document.body.append(m)}
 function lxClaudeSection(){
  return `<section class="box" style="display:grid;gap:8px;padding:12px;overflow-wrap:anywhere"><b>Yapay zekâ ile tüm sözlük</b>
  <small class="sub">Sözlük dosyasını indir ve yapay zekâ sohbetine (Claude, ChatGPT…) yükle. Bütün kartları tek şablona göre düzeltip sana bir düzeltme dosyası verir; onu buradan yükle.</small>

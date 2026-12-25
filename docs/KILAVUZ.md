@@ -119,11 +119,13 @@ Lexi modu, eski adıyla Anki modudur. Pilot “Anki modu” veya “AnkiDroid”
 | A10 | Bütün çalışma modlarında Ayarlar, mod çubuğunun sağındaki çark düğmesidir; soru alanından yer kaplamaz. Her modda yalnız o modda işe yarayan seçenekler görünür. Resimler kapatılınca o modda resim çıkmaz. | Geçti (v964); telefonda görülmedi |
 | A11 | Seviye kutucuğuna dokununca seviye oradan değişir: cümle altındaki liste, ders kelimeleri ve arama sonuçları, sözlük satırı, Lexi modunun üst satırı. Açık liste kapanmaz, yerini korur. Hızlı bakış balonunda seviye düğmeleri zaten altta olduğundan kutucuk ayrıca açılmaz. | Geçti (v963); telefonda görülmedi |
 | A12 | Çalışma modlarında sözlük, bayrak, Bilmiyorum, ses ve yıldız düğmeleri hep üsttedir, cümleyle aşağı inmez. Boşluk’ta doğru cevap verilince kelime cümleye yerleşir, anlam görünür ve okuyacak kadar beklenir (yaklaşık 3–6 saniye); “Devam” hemen geçer. “Doğru!” yazısı cümleyi, anlamı ve resmi örtmez. Boşluk tek düz çizgidir. | Geçti (v964); telefonda görülmedi |
+| A13 | Biriken tekrarlar dil dil eritilir. Lexi modunun ⋮ menüsündeki “Biriken tekrarları erit”, seçilen dilde sırası gelmiş kartları (ya da o dilde çalışılmış bütün kartları) yeni kart ve seviye 1 yapar; kartlar sıklık sırasıyla günde 20’şer yeniden gelir (A1, A2). Öteki dillere, “Biliyorum” kartlarına, kart metnine, resme ve geçmiş kaydına dokunmaz; “Sıfırlamayı geri al” ile döner (Y1). | Geçti (v972); telefonda görülmedi |
 
 ### Yapılan işler: kart ve Lexi modu
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 25.12 | v972 | Lexi modunda “Biriken tekrarları erit”: seçilen dilin sırası gelen ya da çalışılmış kartları yeni kart oluyor, geri alınabiliyor | claudefix.js `lxMeltOpen`, `lxMeltRun`; ankidroid.js | A13 |
 | 25.12 | v963 | Ders kelimelerinde ve Lexi modunda seviye kutucuğuna dokununca seviye balonu açılıyor | library.js `lxLvPop`, `lwLvPick`; anki.js `revLvPick` | A11, A9 |
 | 25.12 | v964 | Ayarlar çark düğmesi oldu; düğme şeridi üstte sabitlendi; Boşluk’ta doğru cevaptan sonra cümle ve anlam okunacak kadar kalıyor; listede “5” yazan kelime (war) düzeldi | study.js, modes2.js, quiz.js; lingq.js `ctxKnown` | A9, A10, A12, M7 |
 | 25.12 | v960 | Ayarlar satırı bütün çalışma modlarına geldi; Boşluk ve Cümle kur resimsiz çalışılabiliyor | study.js `soFor`, modes2.js | A10 |
@@ -179,6 +181,8 @@ Metni Claude, resmi Gemini hazırlar; ikisi birbirinin işine dokunmaz.
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 25.12 | v973 | Bayrak menüsünde kırmızı ve sarı bayrak diğerleriyle aynı boy ve aynı sütunda | lexora-theme.css | R5 |
+| 25.12 | v970 | Sözlükte sola kaydırıp hemen bayrağa ya da “Geri al”a dokununca işlem artık hep yapılıyor | lemma.js `lxTapNow` | R5 |
 | 25.12 | v960 | Küçük resimler bütün çalışma modlarında, Lexi modunda ve küçük pencerede basılı tutunca büyüyor | lingq.js `lxPicZoom`, anki.js `kzoom` | R8 |
 | 25.12 | – | “Emoji düzeltme Lexora” görevi yenilendi: kararı Gemini veriyor, Claude her satırı okuyup denetledikten sonra yüklüyor (her gün 09.17, 12.17, 15.17, 18.17, 21.17; bilgisayar açık olmalı). Eski görev kapatıldı; depoda 33 paket bitti (son 12’si Gemini ile: 1.294 anlam, 7 satır düzeltildi) | tools/sozluk-depo/emoji.py, EMOJI-GEMINI.md | K10 |
 | 25.12 | – | Emoji kararını Gemini’nin (Antigravity) vermesi denendi: 3 paket, 369 anlam, 282 değişiklik; sonuç gözle okundu ve yüklendi. Toplam 11 depo paketi düzeltildi | tools/sozluk-depo/emoji.py, EMOJI-GEMINI.md | K10 |
@@ -397,7 +401,7 @@ Bir yere dokunmadan önce buraya bakılır: orası başka neyi etkiler, hangi te
 | Kart metni | Resim eşleşmesi, öteki anlam kartları, biçim çevirileri, eşitleme | K1–K4, K9, K10, R1, R2 | kart-emoji-v947, picture-text-first-v879, claude-fix-trev, en-syn-v817 |
 | Kök bağlantısı | Kartın anlamı, resim ödünç alma, bilinen sayısı, Lexi modu kart sayısı | K8, A7 | root-fix-v834, form-tr-auto-v840, pic-borrow-v928 |
 | Sözlük deposu | Mavi kelime kartı, metin otomasyonu, My Mistakes öbekleri | S1–S5 | kilavuz-v946, sozluk-depo-v878, depo-gor-v920 |
-| Bayraklar | Metin sırası, resim sırası, Lexi modu ekranı, sözlük süzgeci | R5, R6 | yellow-auto-v829, red-auto-v830, flag-visible-v924, anki-senseflag-v909 |
+| Bayraklar | Metin sırası, resim sırası, Lexi modu ekranı, sözlük süzgeci | R5, R6 | yellow-auto-v829, red-auto-v830, flag-visible-v924, anki-senseflag-v909, flag-menu-align, swipe-fast-tap-v970 |
 | Çalışma modu ekranı | Ayarlar satırı, resimler, tek sayfaya sığma, soru sırası | A8, A10, A12, M7, R8 | study-layout-v964, study-settings-all-v960, study-one-screen-v916, study-settings, study-langs-pic |
 | Gramer modu | Çalışma ekranı, çark menüsü, Tekrar sayfası, eşitleme | G1–G4, A10, A12 | gramer-v965, study-layout-v964 |
 | Resim büyütme | Kart, çalışma modları, Lexi modu çerçevesi, küçük pencere, sözlük listesinde seçme | R8 | study-settings-all-v960, pic-hold-search-v880 |

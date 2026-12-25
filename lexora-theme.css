@@ -4616,7 +4616,7 @@ body:has(#sm) #syncbar{display:none!important}
 .rv-menu .fgrow{display:grid;grid-template-columns:28px minmax(0,1fr) 20px;align-items:center;column-gap:12px;min-height:48px;padding:0 16px;font-size:16px;text-align:left}
 .rv-menu .fgrow .rvi{flex:none;width:28px;justify-content:center}
 .rv-menu .fgrow .rvi svg{width:24px;height:24px}
-/* v972: kırmızı/sarı bayrak satır içi 26px ile geliyordu (diğerleri 24) ve direği yarım birim soldaydı: kutu ve direk hepsinde aynı sütunda */
+/* v973: kırmızı/sarı bayrak satır içi 26px ile geliyordu (diğerleri 24) ve direği yarım birim soldaydı: kutu ve direk hepsinde aynı sütunda */
 .rv-menu .fgrow .rvi svg.lx-fl{width:24px!important;height:24px!important}.rv-menu .fgrow .rvi svg.lx-fl path{transform:translateX(.5px)}
 .rv-menu .fgrow span:nth-child(2){flex:none;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
 .rv-menu .fgrow.on span:nth-child(2){font-weight:700}
