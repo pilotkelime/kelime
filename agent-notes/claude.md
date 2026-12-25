@@ -1670,3 +1670,9 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - .mfs düğmeleri grid; ORTALAMA TESTİ PİKSELDEN (study-layout-v964 ink()). Yeni simgeli düğmeye bu ölçüm eklenmeli: kutuyu ölçmek yetmiyor.
 - ctxKnown: kökü (lvW: of/lem) bilinen ya da gösterilen seviyesi 5 olan kelime bilinir. Eskiden liste 5, metin 4 gösteriyordu (paint 4'e kırpıyordu).
 - Önceden kırık: font-scale, settings-anki-v797, lv-picker, lesson-word-study, proper-names, study-audio-redesign, study-one-screen (iki resimli bayrak).
+
+## 25.12.2026 — v965: GRAMER MODU (Pilot 18:44: "İngilizce ve Almanca için ufaktan başla")
+- gramer.js: GR[dil]=[[konu,ad,satırlar]]; satır "cümle [cevap]|yanlışlar|kural|çeviri". mode 'gram' (M, mod çubuğu, play() en başta: kelime havuzu kurulmaz). D.gram[dil] ilerleme (rest ile eşitlenir).
+- Tekrar sayfasında üçüncü kutu (gramOpen), yalnız bankası olan dilde. Çark: grSoHtml (konu aç/kapa). Ders 'Çalış' kutucuklarına (LX_STUDY_TILES) EKLENMEDİ: 10'lu ızgara bozulur.
+- Sıradaki adımlar: gece görevi (derslerden + My Mistakes'ten soru), Rusça, yeni konular, okurken "neden böyle?".
+- Dersteki ana sayfa düğmesi ZATEN VAR: sol üstteki Lexora simgesi (lessonLogoBtn → goHome), v933.

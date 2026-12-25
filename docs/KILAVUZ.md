@@ -133,6 +133,22 @@ Lexi modu, eski adıyla Anki modudur. Pilot “Anki modu” veya “AnkiDroid”
 | 25.12 | v932 | Cümledeki anlam iğneyle, bayraklar aynı kutuyla gösteriliyor | lingq.js | R6 |
 | 24.12 | v916 | Çalışma soruları tek ekrana sığıyor | study.js | A8 |
 
+
+### Gramer
+
+| No | Kural | Durum |
+| --- | --- | --- |
+| G1 | Gramer modu kelimeyi değil yapıyı sorar. Çalışma ekranında bir moddur, Tekrar sayfasında kendi kutusu vardır. Lexi modunun günlük kartlarına karışmaz. | Geçti (v965); telefonda görülmedi |
+| G2 | Sorular önceden yazılır ve denetlenir, telefonda o an üretilmez. Her sorunun tek doğru cevabı, tek cümlelik Türkçe kuralı ve çevirisi vardır. | Geçti (v965) |
+| G3 | Her konunun 1–4 seviyesi vardır: dört doğru üst üste yükseltir, iki yanlış üst üste düşürür. Zayıf konudan daha çok soru gelir; yanlış yapılan kural başka bir cümleyle yeniden sorulur. | Geçti (v965) |
+| G4 | Şimdilik İngilizce (a/an/the, will/would) ve Almanca (der/die/das, Dativ/Akkusativ) vardır; Pilot’un kararıyla küçük başladı. Diğer diller ve konular sonra eklenir. | 120 soru hazır |
+
+### Yapılan işler: gramer
+
+| Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
+| --- | --- | --- | --- | --- |
+| 25.12 | v965 | Gramer modu geldi: İngilizce ve Almancada dört konu, 120 soru | gramer.js, study.js, ankidroid.js | G1–G4 |
+
 ## 4. Resimler, bayraklar ve sözlük deposu
 
 Metni Claude, resmi Gemini hazırlar; ikisi birbirinin işine dokunmaz.
@@ -376,6 +392,7 @@ Bir yere dokunmadan önce buraya bakılır: orası başka neyi etkiler, hangi te
 | Sözlük deposu | Mavi kelime kartı, metin otomasyonu, My Mistakes öbekleri | S1–S5 | kilavuz-v946, sozluk-depo-v878, depo-gor-v920 |
 | Bayraklar | Metin sırası, resim sırası, Lexi modu ekranı, sözlük süzgeci | R5, R6 | yellow-auto-v829, red-auto-v830, flag-visible-v924, anki-senseflag-v909 |
 | Çalışma modu ekranı | Ayarlar satırı, resimler, tek sayfaya sığma, soru sırası | A8, A10, A12, M7, R8 | study-layout-v964, study-settings-all-v960, study-one-screen-v916, study-settings, study-langs-pic |
+| Gramer modu | Çalışma ekranı, çark menüsü, Tekrar sayfası, eşitleme | G1–G4, A10, A12 | gramer-v965, study-layout-v964 |
 | Resim büyütme | Kart, çalışma modları, Lexi modu çerçevesi, küçük pencere, sözlük listesinde seçme | R8 | study-settings-all-v960, pic-hold-search-v880 |
 | Ders üst satırı | Bütün modlar, küçük ekran, alt çubuk gizliyken oynatma | O8, O17, M7 | lesson-row-v935, top-play-collapsed, hear-count-lift-v962, prog-count-v855 |
 | Cümle modunda cümlenin yeri | Videolu ve metin dersi, çeviri, kelime listesi, alt çubuk | O16 | hear-count-lift-v962, sent-lift |

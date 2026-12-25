@@ -5628,3 +5628,10 @@ body.study-focus #v .study-head #sob{flex:0 0 auto;padding:0;max-height:none;dis
 #sf>.qok{margin:0 auto 6px!important;width:max-content}#v #sf{display:grid;gap:6px}#v #sf:empty{display:none}#v .sm-foot [hidden]{display:none!important}
 /* v964: Eşleştir'in üst düğmeleri (bayrak, tam ekran, çarpı) tam ortada */
 body.study-match-mode #p .mhead .mfs{display:grid;place-items:center;width:44px;padding:0;line-height:1;text-align:center}body.study-match-mode #p .mhead .mfs svg{display:block;width:22px;height:22px;margin:0}
+/* v965: Gramer modu (kılavuz G1–G4). Açıklamanın yeri baştan ayrılıdır: cevap gelince cümle oynamaz */
+.gr-exp{display:grid;gap:4px;align-content:start;width:100%;min-height:4.6em;padding:0 6px;box-sizing:border-box;text-align:center}.gr-exp b{font-size:16px;line-height:1.35;font-weight:650;color:var(--ink)}.gr-exp small{font-size:14.5px;line-height:1.3;color:var(--muted);font-style:italic}
+.sm-top .gr-tp{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;color:var(--ink)}.gr-tp .lvc,.gr-res .lvc,.gr-so .lvc{display:inline-grid;place-items:center;width:24px;height:24px;min-width:24px;border-radius:50%;font-size:12.5px;font-weight:800;line-height:1}
+#v .sm-foot .gr-skip{min-height:44px;margin:0;border:0;background:none;box-shadow:none;color:var(--muted);font-size:15px;font-weight:650}
+.gr-res{display:grid;gap:8px;width:100%;max-width:340px;margin-top:6px}.gr-res>div{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left}.gr-res small{color:var(--muted);font-size:13px}
+:is(#sh .study-settings-sheet,#v .sob) .sorow.gr-so label{justify-content:space-between;padding:6px 12px}.gr-note{margin:10px 2px 0;font-size:13.5px;line-height:1.4;color:var(--muted)}
+.rev-choose .rc-gr{background:linear-gradient(150deg,color-mix(in srgb,#8e6bd8 14%,var(--card,#fff)),var(--card,#fff) 62%)}
