@@ -20,7 +20,7 @@ const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));
  // balloon + card agree with the gloss
  const sp3=[...document.querySelectorAll('#vls .vs')][2].querySelector('.w');lxWordTap(sp3,document.getElementById('vls'),D.texts[0].cues[2].t,'en');await W(250);out.balloon=document.querySelector('#lxpk .lxpk-mean b')?.textContent||'';document.getElementById('lxpk')?.remove();
  // manual pick in the card: sentence 1 ("fell into the old well") → user says sense 2
- card('well',D.texts[0].cues[0].t,'en');await W(500);out.cardCi=window._sn.ctxI;out.pins=document.querySelectorAll('#sh .slv .ctxp').length;document.querySelector('#sh .slv .ctxp[data-ci="1"]').click();await W(300);out.cardCi2=window._sn.ctxI;out.badge=document.querySelectorAll('#sh .slv .ctxb').length;
+ card('well',D.texts[0].cues[0].t,'en');await W(500);out.cardCi=window._sn.ctxI;out.pins=document.querySelectorAll('#sh .slv .ctxp').length;document.querySelector('#sh .slv .ctxp[data-ci="1"]').click();await W(300);out.cardCi2=window._sn.ctxI;out.badge=document.querySelectorAll('#sh .slv .ctxp.on').length;
  try{closeSheet()}catch(_){document.getElementById('sh')?.remove()}await W(300);out.afterPick=gl()[0];
  // Russian prompt names Russian
  out.ru=/Russian-Turkish/.test(ctxSensePrompt('слово','Это слово.',['kelime'],'ru'))&&/Russian-Turkish/.test(lxCtxBatchPrompt([{s:'a',word:'b',T:[]}],'ru'));
