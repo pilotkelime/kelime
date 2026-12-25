@@ -1,0 +1,39 @@
+// v936 (Pilot 25.12: "konuşmacının sesiyle alttaki yazı cümle modunda bile örtüşmüyor" — Derek Sivers dersi):
+// ses kaydı ile YouTube videosu ayrı kurgu (videoda duraklar kesik). Her cümlenin videodaki anı hazır dosyadan (vidsync/en/127610.json) gelir; altyazı anahtarı YOK.
+// Zamanlar gerçek: LingQ'nun cümle zamanları (ts) ve videonun kendi altyazısından çıkan cümle anları.
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert'),fs=require('fs'),path=require('path');
+const TS=[0,8.23,14.67,15.39,21.83,25.35,31.59,34.03,36.91,41.07,43.75,48.67,56.43,62.63,68.63,72.07,77.99,80.55,86.71,92.31,95.07,96.87,101.11,106.75,113.11,121.03,126.83,132.83,142.91,152.67,154.99,160.91,164.27,167.95,194.39,202.03,202.71,205.27];
+const BK=JSON.parse(fs.readFileSync(path.join(__dirname,'..','vidsync','en','127610.json'),'utf8'));
+(async()=>{assert.equal(BK.n,38);assert.equal(BK.c.length,TS.length);
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const open=async o=>{const p=await(await b.newContext({viewport:{width:412,height:891},serviceWorkers:'block'})).newPage();p.errs=[];p.on('pageerror',e=>{if(!/serviceWorker/.test(e.message))p.errs.push(e.message)});
+ await p.route(/translate|wiktionary|googleapis|ytimg|wikipedia|mymemory|x\.test|accounts\.google/,r=>r.abort());await p.route(/youtube\.com/,r=>r.abort());
+ await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);
+ await p.evaluate(o=>{window.__pl=null;window.__made=0;window.YT={PlayerState:{PLAYING:1},Player:function(id,opt){const t=this;window.__made++;t.t=opt.playerVars.start||0;t.st=2;t.opt=opt;t.getCurrentTime=()=>t.t;t.seekTo=v=>{t.t=v};t.getPlayerState=()=>t.st;t.playVideo=()=>{t.st=1};t.pauseVideo=()=>{t.st=2};t.destroy=()=>{};t.setPlaybackRate=()=>{};t.getDuration=()=>226;window.__pl=t;setTimeout(()=>opt.events.onReady&&opt.events.onReady({target:t}),50)}};window.ytApi=()=>Promise.resolve();try{ytApi=window.ytApi}catch(_){}
+  localStorage.removeItem('lexora-youtube-caption-key');window.__calls=0;youtubeTranscriptCaptions=async()=>{window.__calls++;throw new Error('anahtar yok')};
+  const S=o.TS.map((_,i)=>i===37?'(Applause)':'Sentence number '+i+' of the talk is spoken here.');
+  const x={id:'t',lqid:127610,c:'c',l:'en',n:'Derek Sivers: Keep your goals to yourself',t:S.join(' '),au:'https://x.test/a.mp3',dur:207,cues:S.map((t,i)=>({a:o.est?i*5:o.TS[i],b:o.est?i*5+5:(o.TS[i+1]||207.84),t,tr:'ç'+i}))};
+  if(o.est)x.cueEst=207;if(o.old){x.yt='https://www.youtube.com/watch?v=NHopJHSlVo4';x.yv={id:'NHopJHSlVo4',o:[[0,-3.9]],r:.9}}
+  if(o.mode)D.vlMode=o.mode;D.trFixV=2;D.lang='en';D.words={};D.courses=[{id:'c',l:'en',n:'TED'}];D.texts=[x];save();openL(0)},{...o,TS});
+ await p.waitForFunction(()=>D.texts[0].yv&&D.texts[0].yv.k===1,null,{timeout:8000});await p.waitForTimeout(700);return p};
+ // 1) gerçek zamanlı ders: çapalar, video kimliği, anahtar istenmez, ses kaydının zamanı değişmez
+ let p=await open({}),r=await p.evaluate(()=>{const x=D.texts[0];return{yt:x.yt,w:x.yv.w,k:x.yv.k,a:x.cues.map(c=>c.a),id:window.__pl&&window.__pl.opt.videoId,tab,calls:window.__calls,made:window.__made}});
+ assert.equal(r.yt,'https://www.youtube.com/watch?v=NHopJHSlVo4');assert.equal(r.id,'NHopJHSlVo4');assert.equal(r.tab,'vlesson');assert.equal(r.calls,0,'altyazı servisi çağrılmaz');assert.deepEqual(r.a,TS,'ses kaydının (LingQ) zamanları yerinde');
+ assert.equal(r.w.length,BK.c.filter(v=>v!=null).length);
+ // her cümleye gidince video TAM o cümlenin söylendiği ana gider; video o andayken yazı o cümlededir
+ for(let i=0;i<TS.length;i++){if(BK.c[i]==null)continue;const q=await p.evaluate(i=>{const x=D.texts[0];yp.seekTo(x.cues[i].a,true);const v=window.__pl.t;window.__pl.t=v+.25;const t=yp.getCurrentTime();let k=-1;x.cues.forEach((c,j)=>{if(c.a<=t+.05)k=j});return[v,k]},i);
+  assert(Math.abs(q[0]-BK.c[i])<.02,'cümle '+i+' videoda '+BK.c[i]+' olmalı, '+q[0]);assert.equal(q[1],i,'video '+(BK.c[i]+.25)+' sn iken yazı cümle '+i+' olmalı')}
+ // eski hata: tek fark (-3,9 sn) ile ilk cümle 12 sn, son cümleler 12–15 sn kayıyordu
+ assert(Math.abs(BK.c[1]-(TS[1]-3.9))>10&&Math.abs(BK.c[34]-(TS[34]-3.9))>10);
+ r=await p.evaluate(()=>[yp.getDuration(),D.texts[0].cues[36].a]);assert(r[0]>r[1],'süre ders zamanına çevrilir '+r);
+ assert(!p.errs.length,p.errs.join());await p.close();
+ // 2) üç okuma modunda da video ilerledikçe doğru cümle işaretlenir (takip tek yerden: ders zamanı)
+ for(const mode of['sent','page','list']){p=await open({mode});for(const i of[1,3,12,33,34,36]){await p.evaluate(v=>{window.__pl.st=1;window.__pl.t=v+.3},BK.c[i]);await p.waitForTimeout(650);
+   r=await p.evaluate(()=>({k:vlIdx,m:D.vlMode,shown:typeof vlShownIdx==='function'?vlShownIdx():null}));assert.equal(r.k,i,mode+': video '+BK.c[i]+' sn → cümle '+i+', bulunan '+r.k)}
+  assert(!p.errs.length,mode+': '+p.errs.join());await p.close()}
+ // 3) cümle zamanı tahmini olan ders: zamanların kendisi videodan kurulur (boşlar komşularından)
+ p=await open({est:1});r=await p.evaluate(()=>({est:D.texts[0].cueEst,a:D.texts[0].cues.map(c=>c.a),b:D.texts[0].cues.map(c=>c.b),tr:D.texts[0].cues[5].tr,w:D.texts[0].yv.w}));assert(!r.est&&!r.w&&r.tr==='ç5',JSON.stringify(r).slice(0,200));
+ r.a.forEach((a,i)=>{if(BK.c[i]!=null)assert(Math.abs(a-BK.c[i])<.011,i+': '+a);if(i)assert(a>=r.a[i-1]);if(i<37)assert.equal(r.b[i],r.a[i+1])});assert(r.a[0]<r.a[1]&&r.a[37]>=r.a[36]);await p.close();
+ // 4) eski sürümde tek farkla kaydedilmiş ders açılınca kendiliğinden düzelir
+ p=await open({old:1});r=await p.evaluate(()=>({o:D.texts[0].yv.o,n:D.texts[0].yv.w.length,t:(yp.seekTo(D.texts[0].cues[34].a,true),window.__pl.t)}));assert(!r.o&&r.n===36&&Math.abs(r.t-BK.c[34])<.02,JSON.stringify(r));assert(!p.errs.length,p.errs.join());await p.close();
+ await b.close();console.log('OK video-sync-v936')})().catch(e=>{console.error(e.message);process.exit(1)});
