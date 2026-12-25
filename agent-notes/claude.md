@@ -1593,3 +1593,5 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - Zamanlı görev "Video ve altyazı senkronu Lexora" her gece bununla çalışır; iş listesi 'gece-video' dalında durur (her gece üstüne yazılır). Başka sohbet aynı ölçümü yapacaksa önce kayit.json'a bakıp sonucunu oraya yazsın.
 - Sesli derslerde yalnız cümle zamanlarının tutarlılığı denetlenir (yok / geri gidiyor / dersten uzun → kayit.json sesBulgu); ses dinlenmez.
 - Uygulama değişmedi, sürüm artmadı.
+## 25.12.2026 — v951: videosu açılmayan ya da denetlenemeyen 244 ders ses kaydıyla açılır
+- vidsync/unsure.json (tools/vidsync.cjs --index bunu 0 yapar): 119 video YouTube'da açılmıyor (silinmiş/kısıtlı), 125'inin denetlenebilir altyazısı yok ve süresi ses kaydını tutmuyor. Ders sesle açılır, düğme videoya geçirir. Bu işte bekleyen ölçüm YOK. 'gecici-video' dalı artık gereksiz.
