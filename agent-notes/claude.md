@@ -1682,3 +1682,8 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 ## 25.12.2026 — v967: "Seviye modu" → "ATÖLYE"; Tekrar sayfasındaki ayrı Gramer kutusu kalktı (Pilot 18:59). Gramer yalnız mod çubuğunda.
 
 ## 25.12.2026 — v968: dersteki ev simgesi Lexora sembollü (LX_HOME, Pilot 19:14).
+
+## 25.12.2026 — v969: GÜNCELLEMEDE KAYIT GÜVENCESİ (ChatGPT v953 raporu LEX-01…04; Pilot "düzelt, test et, yayınla")
+- flush() artık true/false döner (yazıldı mı). lxSaved(ms): son değişiklik gerçekten yazılana kadar bekler. Sayfayı yenileyen her yeni kod önce bunu çağırmalı.
+- updGo: kendiliğinden yenileme ve bildirime dokunma tek yol; kayıttan sonra pencere/odak/ses yeniden bakılır; kayıt olmazsa yenilenmez, bildirim nedenini yazar, 60 sn sonra yeniden dener.
+- azPos $ kullanmaz (açılışta tanımsızdı). auto-update-v953 testindeki "||true" kaldırıldı. Test: update-saves-v969.

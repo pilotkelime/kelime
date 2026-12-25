@@ -366,7 +366,7 @@ let azPend=null;
 function azJump(c){azPend=c;requestAnimationFrame(()=>{if(!azPend)return;const c2=azPend;azPend=null;azDo(c2)})}
 function azDo(c){const f=dfo();if(f.sort!=='az'&&!dq.trim()){f.sort='az';save();draw()}const host=dhost();if(!host||!host._res||!host._res.length)return;const res=host._res,lc=c.toLowerCase();
  let i=res.findIndex(([k,w])=>fold(w.w)[0]>=lc);if(i<0)i=res.length-1;dictRender(i);const list=$('#dlist'),hh=(document.querySelector('.dhead')||{}).offsetHeight||0;window.scrollTo(0,list.getBoundingClientRect().top+window.scrollY-hh-4);requestAnimationFrame(dictCheck)}
-function azPos(){const bar=$('#azbar'),h=document.querySelector('.dhead');if(!bar||!h)return;const hb=h.getBoundingClientRect().bottom,lt=(($('#dlist')||{}).getBoundingClientRect?$('#dlist').getBoundingClientRect().top:0);bar.style.top=Math.max(120,Math.round(Math.max(hb,lt))+6)+'px'}
+/* v969: açılışta $ henüz tanımlı olmadan çağrılabilir (ekran döndürme) */function azPos(){const q=s=>document.querySelector(s),bar=q('#azbar'),h=q('.dhead');if(!bar||!h)return;const hb=h.getBoundingClientRect().bottom,dl=q('#dlist'),lt=dl?dl.getBoundingClientRect().top:0;bar.style.top=Math.max(120,Math.round(Math.max(hb,lt))+6)+'px'}
 // v735: liste yukarı kayınca harf şeridi de onunla yukarı çıkar (üstteki düğmelerin üstüne binmez)
 addEventListener('scroll',()=>{if(typeof tab!=='undefined'&&tab==='dict'){cancelAnimationFrame(azPos._f);azPos._f=requestAnimationFrame(azPos)}},{passive:true});
 addEventListener('resize',azPos);
