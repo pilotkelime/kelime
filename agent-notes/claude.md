@@ -1611,8 +1611,8 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - Test: video-pen-v954 (gerçek zamanlı, 250 ms adımlı sahte oynatıcı). pen-line, court-scroll-pen, vl-mode-switch main'de de kırık (ilgisiz).
 ## 25.12.2026 — depo emojileri düzeltiliyor (Pilot 14:23: "yapılan bir iş yoksa başla"), uygulama değişmedi
 - tools/sozluk-depo/emoji.py: sira / goster / yaz. Kaynak 1NNN → 3NNN, 2NNN → 35NN, 23.12'nin 01'i → 3500. Düzeltme paketi yalnız değişen kartları taşır, yalnız emoji farklıdır. K10 sonrası yazılan dilimler (SON tablosu) sıraya girmez.
-- Yüklendi: en 3500, 3001, 3501, 3002, 3502; de 3001, 3501; ru 3001 (8/412). Kalan 404 paket için zamanlanmış görev KURULMADI (Pilot'un onayı bekleniyor); sıra: emoji.py sira.
-- SINIR: telefonda daha önce depodan KOPYALANMIŞ kart (w.depo=1) eski emojiyi taşır; depo paketi onu değiştirmez. Uygulama desteği yazılmadı.
+- Yüklendi: en 3500, 3001, 3501, 3002, 3502; de 3001, 3501; ru 3001 (8/412). Kalanı "Emoji düzeltme Lexora" görevinde (trig_01HfBdMTfyhqcpNyBBfqoQC3; 03.17, 09.17, 15.17, 21.17). İKİNCİ BİR GÖREV AÇMA.
+- Depodan daha önce kopyalanmış kart: v956 ile çözüldü (aşağıda).
 ## 25.12.2026 — v955: akan çizgi geliştirmeleri (Pilot 14:28: "sen yap, zekanı kullan")
 - Çizgi sesin bir adım önünde: readerPrefs.penLead '0' | '1' (varsayılan, 0,15 sn) | '2' (0,3 sn). Yalnız çizgi öne alınır; cümle geçişi, cümle modunda durma ve vlClock gerçek saatle kalır.
 - Okunan kelimeler hafif solar (.vl-read, opacity .62; readerPrefs.penTrail, varsayılan açık); yalnız okunan cümlede, mod değişince yeniden uygulanır.
