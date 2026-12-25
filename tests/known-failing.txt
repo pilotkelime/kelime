@@ -53,7 +53,6 @@ lq-cats
 lq-dedupe
 player-browser-v795
 reader-menu-clean
-red-auto-v830
 roman-numeral
 settings-anki-v797
 tts-auto-next

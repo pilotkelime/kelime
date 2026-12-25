@@ -163,7 +163,7 @@ Metni Claude, resmi Gemini hazırlar; ikisi birbirinin işine dokunmaz.
 | R2 | Yalnız birebir eşleşen resim yerleşir. Cümlesi değişen resim yeniden çizilir. | Test yok |
 | R3 | Resimler Lexi modunda kartların çıkacağı sırayla üretilir. | Test yok |
 | R4 | Resim hedef kelimeyi öne çıkarır ve cümleyi birebir yansıtır. | Elle bakılır |
-| R5 | Sarı bayrak metin hatasıdır, Claude’a gider. Kırmızı bayrak resim hatasıdır, Gemini’ye gider. | Sarı geçti; kırmızının testi kırık |
+| R5 | Sarı bayrak metin hatasıdır, Claude’a gider. Kırmızı bayrak resim hatasıdır, Gemini’ye gider. | Geçti |
 | R6 | Tek bir anlam da bayraklanabilir, Lexi modunda da. | Geçti |
 | R7 | Kullanıcının kelimeleri bitince resim üretimi depo kelimeleriyle sürer. | Yapılmadı |
 | R8 | Küçük resme basılı tutunca resim büyür, dokununca kapanır; altındaki kart dönmez, seçim yapılmaz. Çalışma modlarında, Lexi modunda, sözlük kartında, küçük pencerede ve sözlük listesinde aynıdır. Zaten tam boy olan tek resim büyümez. | Geçti (v960); telefonda görülmedi |
@@ -291,6 +291,7 @@ Dört kural her sürümde geçerlidir:
 
 | Tarih | Sürüm | Ne yapıldı | Nerede |
 | --- | --- | --- | --- |
+| 25.12 | – | Kırmızı bayrak testi yeniden çalışıyor (test kartları eski biçimdeydi, uygulama doğruydu) | tests/red-auto-v830.cjs |
 | 25.12 | v946 | Kılavuz GitHub’a kondu ve bütün yapay zekâlar için zorunlu oldu | docs/KILAVUZ.md, AGENTS.md |
 | 25.12 | v946 | Kılavuz kuralları için yeni test yazıldı | tests/kilavuz-v946.cjs |
 | 25.12 | v946 | Kılavuzla çelişen iki eski not düzeltildi | agent-notes/okuma-kurallari.md |

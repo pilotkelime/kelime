@@ -1704,3 +1704,5 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 
 ## 25.12.2026 — v973: Bayrak menüsünde kırmızı/sarı simge diğerleriyle aynı boy ve sütunda (ChatGPT raporu G-02). Test flag-menu-align artık boyu ve direk çizgisini de ölçer.
 - Kılavuza v970 satırı da eklendi (o sürümde atlanmıştı).
+
+## 25.12.2026 — red-auto-v830 DÜZELDİ (yalnız test, sürüm artmadı): v879 kuralı (metni eksik kart resme gitmez, lxSlotReady) testin eksik metinli kartlarını tutuyordu. Resim kuyruğu testlerinde kartın çeviri/ipucu/tür/seviyesi tam olmalı. known-failing listesinden çıktı.
