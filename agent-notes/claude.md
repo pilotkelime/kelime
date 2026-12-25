@@ -1733,7 +1733,7 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - Tasarım kaynağı: aynı talimatla ChatGPT ve Gemini'ye birer ekran çizdirildi (Pilot'un Chrome'u); düzen Gemini'den, okunur boy ve koyu tema çerçevesi ChatGPT'den, yuvarlak oynat ikisinden.
 - SIRADA (her biri ayrı sürüm): Playlist + çalışma modları (Atölye) → ana sayfa, kütüphane, sözlük araç satırı, ayarlar, Veri Merkezi. Lexi modu renkleri ve sözlük listesi onaylı, değişmez.
 
-<<<<<<< HEAD
+
 ## 25.12.2026 — YENİ KULLANICI HAZIRLIĞI (Pilot 22:48: "kafa yor, bilahare"): kod yok. Plan kılavuz 8. bölümde (9 madde). Onay bekliyor.
 ## 25.12.2026 — v977: TUŞ STANDARDI, 2. adım (çalışma modları + Playlist)
 - lexora-buttons.css bölüm 6–9: .study-head çık/ses/ayar 44×44 köşe 12; ana tuşlar (#tgo, #lc, #sc, mStart, fastGo, check, q.flip) var(--ac), 48 px, köşe 12; .study-card-actions tek yükseklik (48), tek satır; .pl-acts/.plpickrow köşe 12.
