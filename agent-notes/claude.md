@@ -1555,3 +1555,6 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - Eklenen kelime listede hemen görünür. Test: word-add-v943.
 ## 25.12.2026 — v945: açılışta 'dkey is not defined'
 - Neden: ilk açılışta bir .js dosyası inemiyor (zayıf internet), kalanlar çalışıyordu; ekran çizilemiyordu. v942 ve öncesinde de vardı. index.html window.__miss inemeyen dosyaları tutar, boot sayfayı en çok 2 kez yeniden yükler (sessionStorage lx-miss). v944'teki DOMContentLoaded bekleme kaldırıldı (işe yaramıyordu). Test: boot-miss-v945.
+## 25.12.2026 — depo emojileri (Pilot: "emojiler başarısız")
+- Neden: KURALLAR.md yalnız "tek emoji" diyordu, denetle.py de yalnız varlığına bakıyor; emoji çoğu kartta kelimeyi değil cümledeki espriyi gösteriyor. 7 paketten rastgele 161 anlama gözle bakıldı: yaklaşık %40'ı kelimeyi gösteriyor.
+- KURALLAR.md'ye "EMOJİ KELİMEYİ GÖSTERSİN" maddesi eklendi. Uygulama değişmedi, sürüm artmadı. Mevcut kartlar DÜZELTİLMEDİ (Pilot'un kararı bekleniyor).
