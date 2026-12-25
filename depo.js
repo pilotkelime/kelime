@@ -26,7 +26,10 @@ const roTok=inter=>{if(typeof lxDriveRoTok!=='function')throw new Error('Okuma i
 async function roCall(url,t,o){let r;for(let i=0;;i++){try{r=await fetch(url,{...(o||{}),headers:{Authorization:'Bearer '+t,...((o&&o.headers)||{})}});break}catch(e){if(i>=2)throw new Error('İnternet bağlantısı kurulamadı.');await new Promise(z=>setTimeout(z,700*2**i))}}if(r.status===401){localStorage.removeItem('lexora-gemtok');throw new Error('GIRIS')}if(r.status===404)throw new Error('ders dosyası Drive’da bulunamadı');if(!r.ok)throw new Error('Drive yanıtı '+r.status);return r}
 // v849: kullanıcının kütüphanesinde olup depo kataloğunda olmayan kurslar ayrı 'lexora-depo-ek.json' listesinde durur (gemdrive.js lxDepoPush yazar); burada asıl katalogla birleşir
 const EKN='lexora-depo-ek.json';let LOC=null;
-const joinEk=(d,ek)=>{const L=ek&&Array.isArray(ek.courses)?ek.courses:[];if(!L.length)return d;const K=new Set(d.courses.map(c=>c.k)),N=new Set(d.courses.map(c=>c.l+':'+c.n));return{...d,courses:[...d.courses,...L.filter(c=>c&&!K.has(c.k)&&!N.has(c.l+':'+c.n))]}};
+// v929: katalogda 'Sesli/Okuma' görünen ama videomap.js'de videosu bulunan ders Keşfet'te de Video sayılır (katalog dosyası değişmez).
+const vidMark=d=>{try{if(typeof LX_VIDMAP==='object')for(const c of d&&d.courses||[]){const m=LX_VIDMAP[c.l];if(m)for(const x of c.les||[])if(x[3]!==2&&m[x[0]])x[3]=2}}catch(e){}return d};
+const joinEk=(d,ek)=>vidMark(joinEk0(d,ek));
+const joinEk0=(d,ek)=>{const L=ek&&Array.isArray(ek.courses)?ek.courses:[];if(!L.length)return d;const K=new Set(d.courses.map(c=>c.k)),N=new Set(d.courses.map(c=>c.l+':'+c.n));return{...d,courses:[...d.courses,...L.filter(c=>c&&!K.has(c.k)&&!N.has(c.l+':'+c.n))]}};
 // LingQ kimliği olmayan kendi dersine/kursuna kalıcı sayısal kimlik
 window.lxDepoId=x=>{if(x.lqid)return x.lqid;let a=5381,b=52711;for(const ch of String(x.id)){const c=ch.charCodeAt(0);a=(a*33^c)>>>0;b=(b*31+c)>>>0}return 7e12+(a%1e6)*1e6+b%1e6};
 async function loadIndex(inter,force){if(IDX&&!force)return IDX;const loc=await cg();if(loc&&loc.data&&!force){LOC=loc;IDX=joinEk(loc.data,loc.ek);MT=loc.mt;fresh();return IDX}
