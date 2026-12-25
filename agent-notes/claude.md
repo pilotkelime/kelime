@@ -1620,3 +1620,7 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - Cümle modunda ilk satırda çizgi hiç çıkmayabiliyordu (üst sınır payı 2 → 6 px).
 - Ayarlar yalnız Ayarlar → Ders Ayarları → Sesle kelime takibi'nde (ders içi menüye EKLENMEDİ: orada yalnız acil ayarlar). LX_LS_DEF.follow'a eklendi (varsayılana dön çalışır).
 - Test: video-pen-v954 (üç mod + ayar). Telefonda GÖRÜLMEDİ.
+## 25.12.2026 — v956: emoji denetimi kendi sözlüğünde de (Pilot 14:32: "bitmişi ve düzeltilmişi tekrar düzeltmesin; metin eksik/hatalıda emojiye de baksın")
+- w.emv=1 = emojisi bakılmış / kuralla yazılmış. aiApply yazar; emoji-* cevabı yazar. emv'li kart hiçbir listeye girmez. Depodan gelen kart (w.depo) listede YOK: lxEmo.depot() düzeltilmiş paketten yalnız emojiyi alır (fresh(): 3 ile başlayan paket ya da kural sonrası dilim; SON tablosu emoji.py ile AYNI kalmalı).
+- Akış: T.em, emoji-<parti>-<parça>-<satır>.json.gz (Metni Düzeltilecek) → emoji.py ksira/kgoster/kyaz → emoji-<parti>-<parça>-<ilk satır>.json (Metni Tamamlananlar). Kart sonradan değiştiyse (eski emoji tutmuyorsa) dokunulmaz.
+- Test: emoji-denetim (4 dil, uçtan uca). Telefonda GÖRÜLMEDİ.

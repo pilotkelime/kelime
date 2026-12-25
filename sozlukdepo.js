@@ -28,7 +28,7 @@ async function sync(inter){if(busy)return busy;if(!navigator.onLine||typeof lxDr
      if(rows.length)await putAll('c',rows);M.n[l]=(M.n[l]||0)+rows.filter(r=>r[0][1]!=='|').length;got+=rows.length}
     M.seen[f.id]=f.modifiedTime}
    M.at=Date.now();await putAll('k',[['meta',M]])}catch(e){}finally{busy=null}
-  if(got)try{await pending()}catch(e){}return got})()}
+  if(got){try{await pending()}catch(e){}if(window.lxEmo)lxEmo.depot()}return got})()}
 // Rusça metinde ё çoğu zaman е yazılır: е'li yazılış da ё'li kartı bulur ('e|' kısayolu)
 const lookup=async(l,word)=>{const k=l+':'+nk(word);let r=await get('c',k);if(!r&&l==='ru'){const a=await get('c','e|'+k);if(a)r=await get('c',a)}return r&&r.c?r:null};
 // Öbekler de (worry about, eine Rolle spielen) depodan gelir.
@@ -37,9 +37,9 @@ const ready=(k,w)=>!!w&&(w.s==1||w.s==2&&!(typeof lxAutoKnown==='function'&&lxAu
 async function apply(keys){if(typeof lxClaudeAuto!=='function'||typeof lxRevision!=='function')return[];const list=[],old=new Map();
  for(const k of keys){const w=D.words[k];if(!ready(k,w))continue;const r=await lookup(w.l||k.split(':')[0],w.w||k.slice(k.indexOf(':')+1));if(!r||!ready(k,D.words[k]))continue;
   // dokununca yazılan anlık çeviri geçicidir: hazır kart onun yerini alır (uygulanamazsa aşağıda geri konur)
-  old.set(k,{tr:w.tr,en:w.en,ex:w.ex,extr:w.extr});delete w.tr;delete w.en;delete w.ex;delete w.extr;list.push({key:k,rev:lxRevision(w),card:JSON.parse(JSON.stringify(r.c))})}
+  old.set(k,{tr:w.tr,en:w.en,ex:w.ex,extr:w.extr});delete w.tr;delete w.en;delete w.ex;delete w.extr;list.push({key:k,f:r.f,rev:lxRevision(w),card:JSON.parse(JSON.stringify(r.c))})}
  if(!list.length)return[];const back=k=>{const w=D.words[k],o=old.get(k);if(w&&o)for(const f of['tr','en','ex','extr'])if(o[f]!=null&&w[f]==null)w[f]=o[f]};let done=[];
- try{await lxClaudeAuto(list,()=>{});for(const x of list){const w=D.words[x.key];if(w&&w.hint&&w.tr){w.mau=1;w.depo=1;done.push(x.key)}else back(x.key)}}catch(e){for(const x of list)back(x.key)}
+ try{await lxClaudeAuto(list,()=>{});for(const x of list){const w=D.words[x.key];if(w&&w.hint&&w.tr){w.mau=1;w.depo=1;if(window.lxEmo&&!lxEmo.fresh(x.f))delete w.emv;/* emojisi henüz düzeltilmemiş paket */done.push(x.key)}else back(x.key)}}catch(e){for(const x of list)back(x.key)}
  if(done.length){try{DV++}catch(e){}try{save()}catch(e){}}return done}
 // Bekleyen (dokunulmuş ama metni hazırlanmamış) kelimeler: depoya yeni paket gelince ve açılışta bir kez topluca tamamlanır
 async function pending(){if(typeof D==='undefined'||!D.words)return 0;const M=await meta();if(!Object.values(M.n||{}).some(Boolean))return 0;const ks=[];for(const k in D.words)if(D.words[k]&&(D.words[k].prep||D.words[k].s==2)&&ready(k,D.words[k]))ks.push(k);if(!ks.length)return 0;

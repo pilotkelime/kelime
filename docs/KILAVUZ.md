@@ -88,7 +88,7 @@ Bütün dillerde tek kart biçimi vardır ve seviyeler her anlam için ayrı tut
 | K7 | Karttaki cümlede kelimeye dokununca anlamı görünür, kelime sözlüğe eklenmez. | Geçti |
 | K8 | Çekimli biçim kendi çevirisini gösterir (scraping: kazıyan), “kartı aç” kökü açar. Emin olunmayan kök bağlanmaz. | Test yok |
 | K9 | Hazırlanmış kartın metni kendiliğinden değişmez. Yalnız sarı bayrak ve Pilot’un onayladığı anlam denetimi değiştirir. | Geçti (depodan gelen kartlar için) |
-| K10 | Cümledeki emoji kelimenin o anlamını gösterir, cümledeki başka nesneyi ya da espriyi değil (armada 🚢, 🦆 değil). Hedef 1 emojidir; tek emoji yetmezse 2, en çok 3 olur. | Uygulama ve yönergeler geçti; anlam uyumu elle bakılır. Eski depo kartları düzeltiliyor: 412 paketin 8’i bitti (25.12) |
+| K10 | Cümledeki emoji kelimenin o anlamını gösterir, cümledeki başka nesneyi ya da espriyi değil (armada 🚢, 🦆 değil). Hedef 1 emojidir; tek emoji yetmezse 2, en çok 3 olur. | Uygulama ve yönergeler geçti; anlam uyumu elle bakılır. Depo ve kullanıcının kendi sözlüğü sırayla denetleniyor; bakılan ya da düzeltilen kart yeniden sıraya girmez. Metin eksik ve metin hatalı (sarı bayrak) kartlarda emoji de denetlenir (v956) |
 
 ### Seviyeler ve Lexi modu
 
@@ -143,6 +143,7 @@ Metni Claude, resmi Gemini hazırlar; ikisi birbirinin işine dokunmaz.
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 25.12 | v956 | Emoji denetimi kullanıcının kendi sözlüğünü de kapsıyor; depodan daha önce alınmış karta düzeltilmiş emoji geliyor; metin tamamlama her kartta emojiye de bakıyor | emojidenetim.js, gemdrive.js, claudefix.js, “Emoji düzeltme Lexora” ve “Metin tamamlama Lexora” görevleri | K10 |
 | 25.12 | – | Eski depo kartlarının emojisi düzeltilmeye başlandı: 412 paketin 8’i yüklendi (1.014 anlamın 812’si değişti); kalan 404 paket bekliyor | tools/sozluk-depo/emoji.py, 3 ile başlayan depo paketleri | K10 |
 | 25.12 | – | Gece görevi “Depo büyütme Lexora” (01:10) yeni kelime listesi aldı: yaklaşık 15.900 aday, gecede 100; Rusça öbekler de eklendi | tools/sozluk-depo/kuyruk-*.tsv, sira.py | S1 |
 | 25.12 | v949 | İngilizce, Almanca ve Rusça depo kuyrukları tamamlandı (412 paket); hazır kartı olan yaygın öbekler okuma önerilerine eklendi | phr-en.txt, phr-de.txt, tools/sozluk-depo/oneriye.py | S1, O13 |

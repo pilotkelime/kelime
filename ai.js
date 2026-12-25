@@ -71,7 +71,7 @@ function aiApply(k,r){const w=D.words[k];if(!w)return;if(!validCardTr(r))throw E
  const fq=Math.max(1,Math.min(3,+r.freq||1));
  set('Etiketler',`${'⭐'.repeat(fq)} ${esc(r.pos||'')}${r.cefr?' · '+esc(r.cefr):''}${r.yds?' · YDS':''}${r.category?' · '+esc(r.category):''}${r.hint?hintHtml(safeB(r.hint)):''}`);
  const tg=new Set((w.tags||'').split(/\s+/).filter(t=>t&&!/^Siklik::/.test(t)));tg.add(['','Siklik::1_Nadir','Siklik::2_Orta','Siklik::3_Cok_sik'][fq]);w.tags=[...tg].join(' ');
- w.note={...(w.note||{}),mid:n.mid,f,ord:w.note&&w.note.ord||0};w.aiPrompt=S[0].image_prompt||w.aiPrompt;save()}
+ w.note={...(w.note||{}),mid:n.mid,f,ord:w.note&&w.note.ord||0};w.aiPrompt=S[0].image_prompt||w.aiPrompt;w.emv=1;/* yeni metin emoji kuralıyla (K10) yazılır, denetim sırasına girmez */save()}
 // Anlamı olan kelimeye yalnızca ⭐ sıklık, tür, 💡 ipucu ekler (anlam/cümleye dokunmaz)
 function aiTagsOnly(k,r){const w=D.words[k];if(!w)return false;w.amod=Date.now();const plainS=x=>String(x||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();delete w.prep;delete w.misq;
  const fq=Math.max(1,Math.min(3,+r.freq||1));if(r.hint)w.hint=plainS(r.hint);if(r.pos)w.pos=r.pos;
