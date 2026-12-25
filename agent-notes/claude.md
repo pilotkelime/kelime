@@ -1695,3 +1695,9 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - Neden: #vpage .vps çevirisi görünmüyorsa satır içi (inline) kutudur; içine konan mutlak konumlu #vlpen2'nin sıfır noktası cümlenin İLK satır parçasıdır. Kod getBoundingClientRect() (dış kutu) kullanıyordu → satır ortasında başlayan cümlede çizgi o kadar sağdan gidiyordu. Çözüm: getClientRects()[0]. v733'ten beri vardı; bugünkü mod/renk değişikliklerinden değil.
 - Ölçüm tuzağı: aynı çeviri metni bütün cümlelerde olursa fixBadTr dersi yeniden çizer (testte D.trFixV=2). Satır değişimi sırasında çizgi 170 ms süzülür, o anda alınan görüntü çizgiyi iki satırın arasında gösterir (hata değil).
 - Test: pen-page-inline-v969 (3 dil x 3 mod x çeviri açık/kapalı, 180 ölçüm; düzeltmesiz kırmızı).
+
+## 25.12.2026 — v972: BİRİKEN TEKRARLARI ERİT (Pilot 20:05: "Almanca'da yeşil 110–120, eritemiyorum; o kartlar yeni kart olsun, günde 20, sıklık sırasıyla; Anki algoritması kalsın")
+- claudefix.js: lxMeltSets(lg) → {due, all}; lxMeltRun(lg,'due'|'all'); lxMeltOpen(lg?) alttan sayfa (dil seçimi → iki seçenek). Lexi ⋮ menüsünde "Biriken tekrarları erit" (ankidroid.js adMore).
+- 'due' = t 2/3 ve due < gün sonu (günlük tekrar sınırına bakmaz); 'all' = o dilde çalışılmış bütün kartlar. t=0, seviye 1, günlük yeni 20. D.day SİLİNMEZ (öteki dillerin bugünkü sayaçları kalır). Geri alma lxAnkiResetUndo ile aynı kayıt (D.scUndo).
+- Eski "Planı sıfırla (30 yeni/gün)" duruyor: bütün dilleri sıfırlar ve günlük yeniyi 30 yapar, A2 (20) ile çelişir; Pilot'a soruldu, karar bekliyor.
+- Pilot'un verisine buradan ulaşılamadı (yedek 52 MB, eşitleme appDataFolder'da): işlemi telefonda Pilot yapacak. Test: lexi-melt-v972. Kılavuz A13.

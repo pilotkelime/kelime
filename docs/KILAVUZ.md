@@ -119,11 +119,13 @@ Lexi modu, eski adıyla Anki modudur. Pilot “Anki modu” veya “AnkiDroid”
 | A10 | Bütün çalışma modlarında Ayarlar, mod çubuğunun sağındaki çark düğmesidir; soru alanından yer kaplamaz. Her modda yalnız o modda işe yarayan seçenekler görünür. Resimler kapatılınca o modda resim çıkmaz. | Geçti (v964); telefonda görülmedi |
 | A11 | Seviye kutucuğuna dokununca seviye oradan değişir: cümle altındaki liste, ders kelimeleri ve arama sonuçları, sözlük satırı, Lexi modunun üst satırı. Açık liste kapanmaz, yerini korur. Hızlı bakış balonunda seviye düğmeleri zaten altta olduğundan kutucuk ayrıca açılmaz. | Geçti (v963); telefonda görülmedi |
 | A12 | Çalışma modlarında sözlük, bayrak, Bilmiyorum, ses ve yıldız düğmeleri hep üsttedir, cümleyle aşağı inmez. Boşluk’ta doğru cevap verilince kelime cümleye yerleşir, anlam görünür ve okuyacak kadar beklenir (yaklaşık 3–6 saniye); “Devam” hemen geçer. “Doğru!” yazısı cümleyi, anlamı ve resmi örtmez. Boşluk tek düz çizgidir. | Geçti (v964); telefonda görülmedi |
+| A13 | Biriken tekrarlar dil dil eritilir. Lexi modunun ⋮ menüsündeki “Biriken tekrarları erit”, seçilen dilde sırası gelmiş kartları (ya da o dilde çalışılmış bütün kartları) yeni kart ve seviye 1 yapar; kartlar sıklık sırasıyla günde 20’şer yeniden gelir (A1, A2). Öteki dillere, “Biliyorum” kartlarına, kart metnine, resme ve geçmiş kaydına dokunmaz; “Sıfırlamayı geri al” ile döner (Y1). | Geçti (v972); telefonda görülmedi |
 
 ### Yapılan işler: kart ve Lexi modu
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 25.12 | v972 | Lexi modunda “Biriken tekrarları erit”: seçilen dilin sırası gelen ya da çalışılmış kartları yeni kart oluyor, geri alınabiliyor | claudefix.js `lxMeltOpen`, `lxMeltRun`; ankidroid.js | A13 |
 | 25.12 | v963 | Ders kelimelerinde ve Lexi modunda seviye kutucuğuna dokununca seviye balonu açılıyor | library.js `lxLvPop`, `lwLvPick`; anki.js `revLvPick` | A11, A9 |
 | 25.12 | v964 | Ayarlar çark düğmesi oldu; düğme şeridi üstte sabitlendi; Boşluk’ta doğru cevaptan sonra cümle ve anlam okunacak kadar kalıyor; listede “5” yazan kelime (war) düzeldi | study.js, modes2.js, quiz.js; lingq.js `ctxKnown` | A9, A10, A12, M7 |
 | 25.12 | v960 | Ayarlar satırı bütün çalışma modlarına geldi; Boşluk ve Cümle kur resimsiz çalışılabiliyor | study.js `soFor`, modes2.js | A10 |
