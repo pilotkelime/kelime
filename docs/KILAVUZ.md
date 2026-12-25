@@ -143,6 +143,7 @@ Metni Claude, resmi Gemini hazırlar; ikisi birbirinin işine dokunmaz.
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 25.12 | v949 | İngilizce, Almanca ve Rusça depo kuyrukları tamamlandı (412 paket); hazır kartı olan yaygın öbekler okuma önerilerine eklendi | phr-en.txt, phr-de.txt, tools/sozluk-depo/oneriye.py | S1, O13 |
 | 25.12 | v946 | Küçük pencereye “Ekle” ve “Yok say” düğmeleri geldi | library.js `lxWordTap` | S3 |
 | 25.12 | v946 | Topluca bilinen kelimeler sıradan çıktı | claudefix.js `lxAutoKnown`, imgslots.js | S8 |
 | 25.12 | v946 | Göndermeden önce depoya bakılıyor | sozlukdepo.js, gemdrive.js | S9 |
@@ -150,7 +151,6 @@ Metni Claude, resmi Gemini hazırlar; ikisi birbirinin işine dokunmaz.
 | 25.12 | v928 | Çekimli kelimenin resmi köke yalnız anlam uyuyorsa geçiyor | lemma.js | R2 |
 | 24.12 | v925 | Eski cümleden kalan resimler bulunup yeniden çizime giriyor | resimdenetim.js | R2 |
 | 24.12 | v924 | Seçili bayrak dolgun renkli oldu | lingq.js | R5 |
-| 25.12 | v949 | İngilizce, Almanca ve Rusça depo kuyrukları tamamlandı (412 paket); hazır kartı olan yaygın öbekler okuma önerilerine eklendi | phr-en.txt, phr-de.txt, tools/sozluk-depo/oneriye.py | S1, O13 |
 
 ## 5. Kütüphane, video, ana sayfa ve menüler
 
