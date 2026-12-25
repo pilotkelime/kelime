@@ -1550,3 +1550,6 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - Anlam doğrulama verify(): iki yönlü gtxFull. 'ok' → w.umean=[{t,ok:1,at}]; hazır metin (tr) DEĞİŞMEZ, metin otomasyonuna 'KULLANICI ANLAMI' işi gider (lxUmIssue), cümlesiyle girer. 'no' → eklenmez; 'Ayrıntılı denetlet' ok:0 ile gönderir. lxUmDone (lxClaudeApply sonunda) biteni siler, reddedileni no:1 yapar, bir daha gönderilmez.
 - gemdrive sendText: elle eklenenler (src 'elle') ve umean paket dolmasını beklemez (isP); trev'e lxUmSig eklenir, böylece daha önce gönderilmiş kart da yeniden gider.
 - Dış sözlük bağlantıları aramada kapalı başlık altında. Test: word-add-v943. Telefonda GÖRÜLMEDİ, gerçek Google Çeviri yanıtıyla denenmedi (bulut ağı kapalı).
+## 25.12.2026 — v944: canlı denemede bulunan iki pürüz
+- v943 canlı sitede (boş bulut tarayıcısı) gerçek Google Çeviri ile denendi: blow up → geçici anlamlar; 'muz' reddedildi; 'patlamak, infilak etmek' doğrulandı. Drive otomasyonundan gerçek dönüş henüz GÖRÜLMEDİ.
+- Eklenen kelime listede hemen görünür. Boot: DOMContentLoaded beklenir (yavaş ilk açılışta 'dkey is not defined'). Test: boot-slow-v944, word-add-v943.

@@ -43,9 +43,10 @@ const parts=t=>String(t||'').split(/\s*[,;/\n]\s*/).map(x=>x.trim()).filter(Bool
 function has(w,mean){const m=tl(mean),L=senseList(w.tr);for(let i=0;i<L.length;i++)if(parts(cleanM(L[i])).some(x=>tl(x)===m))return i;return-1}
 /* ---- kayıt */
 function addWord(l,word,tr){const w0=tidy(word),k=wkey(l,w0),o=D.words[k];if(o&&live(o))return k;const now=Date.now(),snap={[k]:o?JSON.parse(JSON.stringify(o)):null};
- const w={...(o||{}),w:o&&o.w||w0,l,s:1,lv:1,int:0,prep:1,due:now,addAt:now,amod:now,src:'elle'};delete w.unign;if(tr&&!w.tr&&!w.note)w.tr=tr;D.words[k]=w;try{logAct('lq',1,l)}catch(e){}commit();return{k,snap}}
+ const w={...(o||{}),w:o&&o.w||w0,l,s:1,lv:1,int:0,prep:1,due:now,addAt:now,amod:now,src:'elle'};delete w.unign;if(tr&&!w.tr&&!w.note)w.tr=tr;D.words[k]=w;try{logAct('lq',1,l)}catch(e){}commit(1);return{k,snap}}
 function addMean(k,t,ok){const w=D.words[k];if(!w)return;const L=(w.umean||[]).filter(x=>tl(x.t)!==tl(t));L.push({t:t.trim(),ok:ok?1:0,at:Date.now()});w.umean=L.slice(-3);w.amod=Date.now();commit()}
-function commit(){try{DV++}catch(e){}save();try{if(tab==='dict'&&document.getElementById('dlist')){const v=document.getElementById('v');if(v)v._all=memo('dall'+lang(),()=>dictAll(lang()));dictList(true)}}catch(e){}}
+/* yeni kelime arkadaki sözlük listesinde hemen görünür; yalnız anlam eklenince liste yerinden oynamaz */
+function commit(list){try{DV++}catch(e){}save();try{const d=list&&tab==='dict'&&document.getElementById('dlist');if(d){d.parentNode._all=memo('dall'+lang(),()=>dictAll(lang()));dictList()}}catch(e){}}
 /* ---- metin otomasyonu bağlantısı (claudefix.js ve gemdrive.js çağırır) */
 window.lxUmOpen=w=>!!w&&Array.isArray(w.umean)&&!w.of&&!w.sn&&[1,2].includes(+w.s)&&w.umean.some(x=>!x.no);
 window.lxUmSig=w=>lxUmOpen(w)?'u'+Math.max(...w.umean.filter(x=>!x.no).map(x=>x.at)).toString(36):'';
