@@ -268,8 +268,9 @@ function card(word,src,lang,ext){window._lqFill=null;/* v838: kelime yalnız der
  // LingQ gibi: mavi kelimeye dokununca otomatik sarı (seviye 1) olur ve "Claude ile hazırla" listesine girer
  const blue=!ign&&(!D.words[k]||!D.words[k].s)&&!/\s/.test(word)&&!(ext&&ext.one===false);
  if(blue){w.s=1;w.lv=1;w.w=w.w||word;w.l=l;w.prep=1;w.due=w.due||Date.now();w.addAt=Date.now();if(base&&!w.note)w.of=lk;if(ctx)w.seen=[ctx];if(base&&!w.tr){delete w.tr;delete w.en}D.words[k]=w;logAct('lq',1,k.split(':')[0]);save();window._autoLq=k;const am0=$('#ankim');if(am0&&!$('#sh .seen')){am0.insertAdjacentHTML('afterend',seenPendingHtml(w,base));bindSeen(w,base,word,l)}
-  document.querySelectorAll('#sh .lvl button').forEach(b=>b.classList.toggle('on',b.dataset.l==='1'));toast(`🟡 ${word} → seviye 1 · Claude ile hazırla listesine eklendi`);try{setTimeout(()=>{try{lxAutoPrep()}catch(_){}},25000)}catch(_){}
+  document.querySelectorAll('#sh .lvl button').forEach(b=>b.classList.toggle('on',b.dataset.l==='1'));toast(`🟡 ${word} → 1. seviyeye eklendi`);try{setTimeout(()=>{try{lxAutoPrep()}catch(_){}},25000)}catch(_){}
   /* v878: sözlük deposunda hazır kartı varsa hemen gelir; pencere hâlâ bu kelimedeyse yenilenir */if(!base&&window.lxSozluk)lxSozluk.fill(k).then(ok=>{if(!ok)return;try{toast('📚 '+word+': hazır kart sözlük deposundan geldi')}catch(_){}if(window._autoLq===k&&$('#sh')&&$('#sh').innerHTML)try{card(word,src,lang,ext)}catch(_){}}).catch(()=>{})}
+ /* v946 (kılavuz Ç1): sayfa çevirince topluca 'bilinen' olan kelime, kartı açılınca hazırlanır; seviyesi değişmez */if(!blue&&!base&&typeof lxAutoKnown==='function'&&lxAutoKnown(D.words[k])){D.words[k].prep=1;try{DV++}catch(_){}save();window._autoLq=k;if(window.lxSozluk)lxSozluk.fill(k).then(ok=>{if(ok&&window._autoLq===k&&$('#sh')&&$('#sh').innerHTML)try{card(word,src,lang,ext)}catch(_){}}).catch(()=>{})}
  const sg0=$('#dlu');if(sg0)sg0.onclick=()=>{$('#sug').textContent='Anlam aranıyor…';lookup(word,l,w)};if(vb.tr||vb.en||vb.note||base||ign){const sg=$('#sug');sg.innerHTML=(ign?(pnTap?'<small class="sub">👤 Özel isim: anlam gösterilmez, yeni kelime sayılmaz, Tekrar\'a girmez. </small>':'<small class="sub">🚫 Özel ad / yok sayılan kelime: otomatik anlam aranmadı. </small>')+(autoN?'<button class="link" id="unign" style="width:auto;display:block;margin:4px 0">'+(pnTap?'🔤 Özel isim değil · normal kelime yap':'🔵 Özel ad değil · normal (mavi) kelime yap')+'</button>':''):'');const ub=$('#unign');if(ub)ub.onclick=()=>{if(pnTap){lxPnSet(l,word,0);toast(`🔤 ${word} artık normal kelime`);close();return}D.words[k]={...(D.words[k]||{}),w:D.words[k]&&D.words[k].w||word,s:0,unign:1};save();toast(`🔵 ${word} artık normal kelime`);close()}}else lookup(word,l,w);lxPnBtn(word,l,pnTap,close);try{lxFlagRow(sk||k)}catch(_){}}
 
 async function lookup(word,l,w){const sug=$('#sug'),str=$('#str');
@@ -303,6 +304,8 @@ const wordSpans=box=>[...box.querySelectorAll('.w')];
 // v393: iki kelime arasındaki metin (kelimeler ayrı kaplayıcı içinde olsa da çalışır: sesli ders görünümü)
 function gapText(a,b){try{const r=document.createRange();r.setStartAfter(a);r.setEndBefore(b);return r.toString()}catch(e){return null}}
 function gapOk(a,b){const t=gapText(a,b);return t!==null&&t.length<4&&!/[.!?;:\n]/.test(t)}
+// v946: öbek adayı + aynı cümledeki sonraki 5 kelime (lxPhNot için; cümle/noktalama sınırında durur)
+function lxPhTail(sp,i,n){const o=[];for(let j=i;j<sp.length&&j<i+n+5;j++){if(j>=i+n&&!gapOk(sp[j-1],sp[j]))break;o.push(norm(sp[j].textContent))}return o}
 function markPhrases(box,l){if(!box)return;const sp=wordSpans(box),idx={};
  // v394: önce eski işaretleri temizle (yeniden çağrılabilir olsun)
  sp.forEach(t=>{if(t.dataset.ph==null)return;if(t.classList.contains('ph-w')&&t.dataset.ow!==undefined){t.classList.remove('s0','s1','s2','l1','l2','l3','l4','l5');t.dataset.ow.split(' ').filter(Boolean).forEach(c=>t.classList.add(c))}t.classList.remove('ph','ph-k','ph-l','ph-b','ph-x','ph-y','ph-w');t.classList.remove('gl-ph');t.style.removeProperty('--gl-dx');t._phG=null;delete t.dataset.ph;delete t.dataset.pi;delete t.dataset.pln});
@@ -310,7 +313,7 @@ function markPhrases(box,l){if(!box)return;const sp=wordSpans(box),idx={};
   /* v860: kayıtlı öbeğin çekimli biçimleri de eşleşir (worry about → worried about) */try{if(typeof lxPhVar==='function')for(const tk of lxPhVar(l,ph))for(const f of(typeof tk[0]==='string'?[tk[0]]:tk[0]))if(f!==parts[0]||tk.length!==parts.length||tk.some((x,j)=>x!==parts[j]))(idx[f]=idx[f]||[]).push([[f,...tk.slice(1)],k])}catch(_){}}
  if(!Object.keys(idx).length){try{lxPhSug(box,l)}catch(_){}return}
  // v394: eşleşmeleri topla; uzun öbek önce, aynı uzunlukta metinde önce gelen; çakışan öbek ASLA kısmen çizilmez
- const M=[];sp.forEach((s,i)=>{for(const[parts,k]of idx[norm(s.textContent)]||[]){let ok=true;for(let j=1;j<parts.length&&ok;j++){const t=sp[i+j];ok=!!t&&(typeof parts[j]==='string'?norm(t.textContent)===parts[j]:parts[j].has(norm(t.textContent)))&&gapOk(sp[i+j-1],t)}if(ok)M.push({i,n:parts.length,k})}});
+ const M=[];sp.forEach((s,i)=>{for(const[parts,k]of idx[norm(s.textContent)]||[]){let ok=true;for(let j=1;j<parts.length&&ok;j++){const t=sp[i+j];ok=!!t&&(typeof parts[j]==='string'?norm(t.textContent)===parts[j]:parts[j].has(norm(t.textContent)))&&gapOk(sp[i+j-1],t)}if(ok&&!(typeof lxPhNot==='function'&&lxPhNot(l,lxPhTail(sp,i,parts.length),0,parts.length)))M.push({i,n:parts.length,k})}});
  M.sort((a,b)=>b.n-a.n||a.i-b.i);const used=new Set();
  for(const m of M){let free=true;for(let j=0;j<m.n;j++)if(used.has(m.i+j)){free=false;break}if(!free)continue;for(let j=0;j<m.n;j++)used.add(m.i+j);
   const w=D.words[m.k];let cl=w.s==2?'ph-k':'ph-l',pv=w.s==1?((typeof lvW==='function'?lvW(w).lv:w.lv)||1):0;
@@ -319,8 +322,7 @@ function markPhrases(box,l){if(!box)return;const sp=wordSpans(box),idx={};
   for(let j=0;j<m.n;j++){const t=sp[m.i+j];
    t.dataset.ow=[...t.classList].filter(c=>/^(s[0-3]|l[1-5])$/.test(c)).join(' ');
    t.classList.add('ph',cl);if(j<m.n-1)t.classList.add('ph-x');if(j>0)t.classList.add('ph-y');t.dataset.ph=m.k;t.dataset.pi=m.i;t.dataset.pln=m.n;
-   if(pv&&!t.classList.contains('sa')&&!t.classList.contains('s3')){const ow=t.dataset.ow,own=/\bs1\b/.test(ow)?(+((ow.match(/\bl(\d)\b/)||[])[1])||1):99;
-    if(own>=pv){t.classList.remove('s0','s1','s2','l1','l2','l3','l4','l5');t.classList.add('s1','l'+pv,'ph-w')}}}}
+   if(pv&&!t.classList.contains('sa')&&!t.classList.contains('s3')){/* v946 (kılavuz O4): öbek tek parça, tek renktir; kelimenin kendi seviyesi öbeğin içinde görünmez */{t.classList.remove('s0','s1','s2','l1','l2','l3','l4','l5');t.classList.add('s1','l'+pv,'ph-w')}}}}
  try{lxPhSug(box,l)}catch(_){}lxPhUnify(box)}
 function lxPhUnify(box){if(!box)return;try{lxPhSugUnify(box)}catch(_){} const grp={};box.querySelectorAll('.w.ph').forEach(x=>{if(x.dataset.ph==null)return;const g=x.dataset.ph+'@'+x.dataset.pi;(grp[g]=grp[g]||[]).push(x)});
  Object.values(grp).forEach(a=>{if(a.some(x=>x.classList.contains('hasgl')))a.forEach(x=>{if(!x.classList.contains('hasgl')){x.dataset.gl='';x.classList.add('hasgl')}})})}

@@ -1,0 +1,401 @@
+<!-- Lexora Kılavuzu: Pilot'un belgesinin kopyası (https://claude.ai/artifact/UbrJHAp2YojoDqtW1jdZRL). Pilot belgeyi okur ve düzeltir; ikisi farklıysa BELGE geçerlidir. Kuralı değiştiren sürüm ikisini de günceller. -->
+# Lexora Kılavuzu
+
+25 Ara 2026 · @Pilot
+
+## 1. Kılavuz nasıl işler
+
+Lexora’da neyin nasıl görüneceğini ve çalışacağını bu kılavuz belirler. Kod, not veya eski bir konuşma kılavuzla çelişirse kılavuz geçerlidir.
+
+1. **Yeni iş gelince önce çakışma aranır.** İstek bir kuralla çelişiyorsa Claude kural numarasını söyler: “Bu, O4 ile çakışıyor; hangisi kalsın?”
+2. **Son sözü Pilot söyler.** Kural yalnız onun kararıyla değişir. Yeni karar eskisinin yerine yazılır ve tarihi güncellenir.
+3. **Kural bütünüyle uygulanır.** Bir değişiklik bütün okuma modlarında, bütün dillerde ve o öğenin her türünde yapılır. Kısmen yapıldıysa açıkça söylenir.
+4. **Test kurala bağlanır.** Dokunulan her kuralın testi yayından önce geçer. Testi olmayan kurala önce test yazılır.
+5. **Kılavuz aynı sürümde güncellenir.** Yeni davranış yayınlanıp kuralı sonraya bırakılmaz. Yapılan iş, ilgili bölümün “Yapılan işler” tablosuna en üste yazılır: tarih, sürüm, ne değişti, nerede.
+
+### Çakışma çıkınca
+
+Kılavuz engel değildir. Hiçbir istek “kılavuzda var, yapamam” diye geri çevrilmez; Pilot’un yeni talimatı eski kuraldan önce gelir. Claude şunları söyler:
+
+1. **Neyle çakışıyor:** “Daha önce şöyle karar vermiştik (O4, 24 Aralık).”
+2. **Ne etkilenir:** Etki tablosundan, değişecek öteki yerler.
+3. **Çözüm önerisi:** “Şöyle çözelim” ya da “Eski kuralı da buna göre güncelleyelim mi?”
+
+Çakışma küçükse Claude en uygun yolu seçer, işi bitirir ve ne seçtiğini söyler. Veri kaybı veya görünür bir davranış değişikliği varsa önce sorar.
+
+### Sekmeler
+
+- **Kurallar:** Pilot’un kararları ve testlerin durumu.
+- **Uygulama haritası:** Her parçanın bugün ne yaptığı.
+- **Etki tablosu:** Bir yere dokununca denetlenecek yerler ve testler.
+- **Çakışmalar:** Bulunan çelişkiler ve öneriler.
+
+Pilot bu belgeyi okur ve düzeltir. Yapay zekâlar aynı metnin GitHub’daki kopyasını okur: `docs/KILAVUZ.md`. Kuralı değiştiren her sürüm ikisini birlikte günceller.
+
+Tablolardaki **Durum**, 25 Aralık 2026’da v940–v946 üzerinde bakılan sonuçtur:
+
+- **Geçti:** Kuralla ilgili otomatik test geçti. Testler bilgisayarda çalışır, telefonda görülmüş sayılmaz.
+- **Kırık:** Test geçmiyor. Hata uygulamada da olabilir, eskimiş testte de.
+- **Aykırı:** Uygulama kurala uymuyor.
+- **Test yok:** Bu kural için çalıştırılmış bir test yok.
+
+## 2. Okuma ekranı ve öbekler
+
+Cümle, sayfa ve kaydırma modları bütün dillerde aynı görünür ve aynı davranır.
+
+| No | Kural | Durum |
+| --- | --- | --- |
+| O1 | Mavi yeni kelimedir. 1–4. seviye sarıdır, seviye arttıkça açılır; 4. seviye noktalı çizgidir. Bilinen kelime işaretsiz, özel ad pembedir. | Geçti (4. seviye çizgisi); özel ad testi kırık |
+| O2 | Kelime altı anlam, kelimenin o cümledeki anlamıdır. Kelimenin rengi de o anlamın seviyesini gösterir. | Geçti |
+| O3 | Eklenmemiş öbek önerisi tek parça soluk mavi zeminle görünür, alt çizgi olmaz. Mavi kelime sayısına girmez, ayardan kapatılır. | Geçti |
+| O4 | Sözlüğe eklenmiş öbek de çizgisizdir. 1–3. seviyede tek parça sarı zemin, 4. seviyede kesintisiz ince noktalı çizgi olur. Bilinen öbek işaretsizdir. | Geçti (v946) |
+| O5 | Öbek kelimeden önce gelir: öbeğin altında tek anlam yazar, kelimelerin ayrı anlamı yazmaz. | Geçti |
+| O6 | Yan yana duran iki kelime cümlede öbek değilse öbek sayılmaz (“a plane you would take / on vacation”). | Geçti (v946); tanımlı kalıplar için |
+| O7 | Öbek eklemek kullanıcının seçimidir. Bilinen sayısına ancak eklenip “bildim” denince girer. | Test yok |
+| O8 | Ders üst satırındaki düğmelerin sırası ve yeri her modda aynıdır; mod değişince hiçbir şey kaymaz. | Geçti |
+| O9 | Yazı ekran dışına taşmaz. Sayfa modunda cümle ile çevirisi ayrılmaz. | Geçti |
+| O10 | Kart kapanınca okuduğun yer değişmez. | Geçti |
+| O11 | Tamamı başka dilde olan cümlenin kelimeleri mavi olmaz. | Geçti |
+| O12 | Kelime yalnız ders içinde dokununca kopyalanır. | Test yok |
+
+### Yapılan işler: okuma
+
+| Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
+| --- | --- | --- | --- | --- |
+| 25.12 | v946 | Eklenmiş öbeğin kalın çizgisi kalktı, zemini tek parça oldu | lingq.js, lexora-theme.css | O4 |
+| 25.12 | v946 | “take … on vacation”, “come on Monday” gibi kalıplar öbek sayılmıyor | phrsug.js `lxPhNot` | O6 |
+| 25.12 | v935 | Ders üst satırı bütün modlarda tek düzen oldu | library.js | O8 |
+| 25.12 | v933 | Başka dildeki cümle mavi olmuyor, geri tuşu karta dönüyor | lingq.js, library.js | O10, O11 |
+| 24.12 | v906 | Öbek kelimeden önce geliyor | library.js, phrsug.js | O5 |
+| 24.12 | v901 | Öbek önerisi soluk mavi zemin oldu | lexora-theme.css | O3 |
+
+## 3. Kelime kartı, seviyeler ve Lexi modu
+
+Bütün dillerde tek kart biçimi vardır ve seviyeler her anlam için ayrı tutulur.
+
+### Kart
+
+| No | Kural | Durum |
+| --- | --- | --- |
+| K1 | Bir kartta en çok 4 anlam olur, en sık kullanılan anlam 1. sıradadır. | Test yok |
+| K2 | Sıra her yerde aynıdır: Türkçe, İngilizce, sonra ders dilindeki eş anlamlılar. | Test yok |
+| K3 | İngilizce satırında eş anlamlı yazar, tanım yazmaz. Tanım yalnız isteğe bağlı bir ayardır. | Geçti |
+| K4 | Her kartta sıklık, seviye, konu, ipucu ve resim; her anlam için de ayrı örnek cümle ve çeviri bulunur. | Test yok |
+| K5 | Örnek cümle canlı ve akılda kalıcıdır, anlamı öğretir ve tek resimle çizilebilir. | Elle bakılır |
+| K6 | Cümlenin yanındaki hoparlör cümleyi okur, Türk bayrağı çeviriyi açar. | Geçti |
+| K7 | Karttaki cümlede kelimeye dokununca anlamı görünür, kelime sözlüğe eklenmez. | Geçti |
+| K8 | Çekimli biçim kendi çevirisini gösterir (scraping: kazıyan), “kartı aç” kökü açar. Emin olunmayan kök bağlanmaz. | Test yok |
+| K9 | Hazırlanmış kartın metni kendiliğinden değişmez. Yalnız sarı bayrak ve Pilot’un onayladığı anlam denetimi değiştirir. | Geçti (depodan gelen kartlar için) |
+
+### Seviyeler ve Lexi modu
+
+Lexi modu, eski adıyla Anki modudur. Pilot “Anki modu” veya “AnkiDroid” derse bu ekran anlaşılır. “Lexi” ayrıca derste eklenen kelimelerin adıdır; Lexi modu bu kelimeleri çalıştırır.
+
+| No | Kural | Durum |
+| --- | --- | --- |
+| A1 | Her dil için tek deste vardır, sıra kullanım sıklığına göredir. | Geçti |
+| A2 | Dil başına günde 20 yeni kart gelir, en çok 3’ü öbektir. | Geçti |
+| A3 | Hazır olmayan kelime desteye girmez. | Test yok |
+| A4 | Her anlam ayrı karttır; seviyesi ve “Biliyorum” düğmesi kendisine aittir. | Geçti |
+| A5 | Kart kendiliğinden bitmez. Yalnız “Biliyorum” askıya alır; seviye düşürülürse kart geri gelir. | Geçti |
+| A6 | Zamanlama kullanıcının Anki’siyle aynıdır. | Geçti |
+| A7 | Çok anlamlı kelime, bütün anlamları “Biliyorum” olunca bilinen sayılır. | Geçti |
+| A8 | Kart resmi tam boydur, köşeleri hafif yuvarlaktır; cevap sayfanın üstünden açılır. | Test yok |
+
+### Yapılan işler: kart ve Lexi modu
+
+| Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
+| --- | --- | --- | --- | --- |
+| 25.12 | v946 | Anki modunun adı uygulamanın her yerinde Lexi modu oldu | ankidroid.js, anki.js, stats.js | M8 |
+| 25.12 | v946 | Yeni kart bilgisi düzeltildi: her 20 kartta 17 kelime, en çok 3 öbek | anki.js | A2 |
+| 25.12 | v943 | Karta elle anlam ekleme geldi | sozlukekle.js | S7 |
+| 25.12 | v932 | Cümledeki anlam iğneyle, bayraklar aynı kutuyla gösteriliyor | lingq.js | R6 |
+| 24.12 | v916 | Çalışma soruları tek ekrana sığıyor | study.js | A8 |
+
+## 4. Resimler, bayraklar ve sözlük deposu
+
+Metni Claude, resmi Gemini hazırlar; ikisi birbirinin işine dokunmaz.
+
+| No | Kural | Durum |
+| --- | --- | --- |
+| R1 | Önce kartın metni biter, sonra resmi çizilir. Gemini cümleyi değiştirmez. | Test yok |
+| R2 | Yalnız birebir eşleşen resim yerleşir. Cümlesi değişen resim yeniden çizilir. | Test yok |
+| R3 | Resimler Lexi modunda kartların çıkacağı sırayla üretilir. | Test yok |
+| R4 | Resim hedef kelimeyi öne çıkarır ve cümleyi birebir yansıtır. | Elle bakılır |
+| R5 | Sarı bayrak metin hatasıdır, Claude’a gider. Kırmızı bayrak resim hatasıdır, Gemini’ye gider. | Sarı geçti; kırmızının testi kırık |
+| R6 | Tek bir anlam da bayraklanabilir, Lexi modunda da. | Geçti |
+| R7 | Kullanıcının kelimeleri bitince resim üretimi depo kelimeleriyle sürer. | Yapılmadı |
+| S1 | Depoda her zaman kullanıcının sözlüğünden fazla kelime bulunur. Önemli kelimeler önce eklenir. | Elle bakılır |
+| S2 | Mavi kelimenin kartı açılınca depodaki hazır kart hemen gelir. | Kök hâlinde geçti; çekimli kelimede eksik |
+| S3 | Mavi kelime iki yolla eklenir: küçük pencerede “Ekle” demek ya da kartını açmak. Yanlış işaretlenen kelime “Yok say” ile çıkarılır. | Geçti |
+| S4 | Depo ortaktır. Seviye, ilerleme ve bayrak kişiseldir, depoya yazılmaz. | Geçti |
+| S5 | Özel ad, kısaltma ve bozuk yazım depoya girmez. | Elle bakılır |
+| S6 | Elle eklenen kelime önce kullanıcının sözlüğünde, sonra depoda aranır. İkisinde de yoksa çevrim içi sözlükten geçici anlamla eklenir; metni ve resmi otomasyon tamamlar. | Test geçti; telefonda görülmedi |
+| S7 | Kullanıcının yazdığı anlam doğrulanmadan karta girmez; kelimeyle uyumsuzsa eklenmez. Kartta 4 anlam varsa yakın anlamın yanına yazılır (K1). | Test geçti; telefonda görülmedi |
+| S8 | Sayfa çevrilince veya ders bitince topluca bilinen olan kelime hazırlama sırasına girmez. Kartı açılınca ya da ✓ denince girer. | Geçti (v946) |
+| S9 | Claude’a gönderilmeden önce depoya bakılır. Hazır kart varsa o kullanılır. | Geçti (v946) |
+
+### Yapılan işler: resim, bayrak ve depo
+
+| Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
+| --- | --- | --- | --- | --- |
+| 25.12 | v946 | Küçük pencereye “Ekle” ve “Yok say” düğmeleri geldi | library.js `lxWordTap` | S3 |
+| 25.12 | v946 | Topluca bilinen kelimeler sıradan çıktı | claudefix.js `lxAutoKnown`, imgslots.js | S8 |
+| 25.12 | v946 | Göndermeden önce depoya bakılıyor | sozlukdepo.js, gemdrive.js | S9 |
+| 25.12 | v943 | Sözlüğe elle kelime ekleme geldi | sozlukekle.js | S6 |
+| 25.12 | v928 | Çekimli kelimenin resmi köke yalnız anlam uyuyorsa geçiyor | lemma.js | R2 |
+| 24.12 | v925 | Eski cümleden kalan resimler bulunup yeniden çizime giriyor | resimdenetim.js | R2 |
+| 24.12 | v924 | Seçili bayrak dolgun renkli oldu | lingq.js | R5 |
+
+## 5. Kütüphane, video, ana sayfa ve menüler
+
+Her şey sade, ortalı ve tek yerdedir; aynı işi yapan iki düğme olmaz.
+
+| No | Kural | Durum |
+| --- | --- | --- |
+| L1 | Depo dersleri yalnız Keşfet’te görünür. Kullanıcı ekleyince kütüphaneye ve telefona iner. | Test yok |
+| L2 | Kütüphanedeki her kurs depoda da bulunur, kişisel veri gitmez. | Geçti |
+| L3 | Videosu olan ders Video, yalnız sesi olan Sesli, yalnız metni olan Okuma bölümündedir. | Test yok |
+| L4 | Dersin videosu varsa bulunup derse bağlanır. Yazı, videodaki konuşmayla birlikte ilerler. | Eşleme testi geçti; 322 dersin videosu metni tutmadı |
+| L5 | LingQ derslerinde LingQ’nun kendi cümle zamanları aynen kullanılır. | Geçti |
+| L6 | Ders sonu çalışması yalnız o dersin kelimeleriyledir, zayıf olanlar önce gelir. | Geçti |
+| L7 | Yüklenen her dosya, seçili dil ne olursa olsun kendi dilinin bölümüne gider. | Test yok |
+| L8 | My Mistakes dersinde Türkçe ders metnine karışmaz. Çözülen hata yeniden sorulmaz. | Test geçti; çözülen hata kısmına ayrıca bakılmadı |
+| M1 | Ana sayfa “şimdi ne yapayım” düzenindedir: kaldığın ders, bugünkü tekrar, bir iki öneri. | Geçti |
+| M2 | Ana sayfa sağa sola kaymaz. | Test yok |
+| M3 | Bütün menüler aynı kalıptadır: başlık, kapatma düğmesi, simgeli satırlar, silme en altta. | Geçti |
+| M4 | Ayar penceresi kullanıcı ✕ düğmesine basmadan kapanmaz. Ayar düğmeleri aç-kapa biçimindedir. | Test yok |
+| M5 | Ders ayarları tek yerdedir: Ayarlar, Ders Ayarları. Bölümler başlığa dokununca açılır. | Test kırık |
+| M6 | Her arama kutusunda solda büyüteç, yanında sesli arama ve ne yazılacağını söyleyen ipucu vardır. | Geçti |
+| M7 | Eklenen her düğme ve ok ortalı ve simetriktir. | İlerleme sayısı geçti; geneli elle |
+| M8 | Özelliklerde başka markanın adı kullanılmaz. Gerçek Anki dosyalarının (.apkg) ve LingQ aktarımının adı kalır, çünkü o uygulamaları anlatır. | Geçti (Lexi modu, v946) |
+| M9 | Koyu temada lacivert ton kullanılmaz. | Test yok |
+| M10 | Dersteki yapay zekâ menüsünde her satır kendi talimatıyla ve yalnız açık olan dersin metniyle açılır. | Test geçti (v942); telefonda görülmedi |
+
+### Yapılan işler: kütüphane, video ve menüler
+
+| Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
+| --- | --- | --- | --- | --- |
+| 25.12 | v942 | Yapay zekâ menüsü yalnız açık olan dersi gönderiyor | library.js | M10 |
+| 25.12 | v940 | 816 derste video ile yazı cümle cümle eşlendi | vidsync, library.js | L4 |
+| 25.12 | v939 | Bütün menüler tek kalıba geçti | menu.js | M3 |
+| 25.12 | v937 | Kurs ekranı depodaki kalan dersleri gösteriyor | depo.js | L1 |
+| 25.12 | v934 | Koyu temadan lacivert kalktı | themes.js, lexora-theme.css | M9 |
+| 25.12 | v926 | Ders sonu çalışması yalnız o dersin kelimeleriyle | library.js | L6 |
+
+## 6. Eşitleme, yedek ve diller
+
+Eşitleme arka planda, sessizce ve soru sormadan çalışır.
+
+| No | Kural | Durum |
+| --- | --- | --- |
+| E1 | Kelime çakışmasında bu cihaz geçerlidir. Çalışma ilerlemesinde en son kullanılan cihaz geçerlidir. | İlk kısım geçti; ikincisine ayrıca bakılmadı |
+| E2 | Yalnız değişen kısım gönderilir. | Geçti |
+| E3 | Eşitleme ve yedek yazıları yalnız Veri Merkezi’nde görünür, üst çubuğu örtmez. | Geçti |
+| E4 | Otomasyon “yapılamadı” veya “atlandı” diye rapor vermez, sorunu kendisi çözer. | Test yok |
+| E5 | Drive’da tek güncel veri yedeği vardır ve yerinde güncellenir. Yeni resimler haftalık ek dosyayla, uygulama da ayrı bir dosyayla yedeklenir. | Geçti |
+| E6 | Lexora’nın bütün dosyaları Drive’da tek “Lexora” klasöründedir. | Test yok |
+| D1 | Kart, puan, takip ve okuma sistemi bütün dillerde aynıdır; sonradan eklenen dil de buna uyar. | Geçti (okuma yüzeyleri) |
+| D2 | Diller İngilizce, Almanca, Rusça ve Yunancadır. Yeni dil ana sayfadaki dil menüsünden eklenir. | Geçti |
+| D3 | Her kullanıcının verisi kişiseldir, başkasınınkiyle karışmaz. | Çok kullanıcılı düzen henüz yok |
+
+### Yapılan işler: eşitleme ve diller
+
+| Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
+| --- | --- | --- | --- | --- |
+| 25.12 | v944 | Yavaş ilk açılışta uygulama bütün dosyaları bekliyor | index.html | Y1 |
+| 24.12 | v915 | Ana sayfadan dil ekleme geldi | langs.js, home.js | D2 |
+| 24.12 | v903 | Eşitleme yalnız değişen kelimeleri gönderiyor | sync.js | E2 |
+| 24.12 | v900 | Eşitleme yazısı yalnız Veri Merkezi’nde | sync.js | E3 |
+| 23.12 | v871 | Yedek düzeni kuruldu | yedek.js | E5 |
+
+## 7. Yayınlama ve test
+
+Bir iş, dokunduğu her kural denetlenmeden yayınlanmaz.
+
+1. Son sürüme ve öteki oturumların yaptıklarına bak.
+2. İşin dokunduğu kural numaralarını yaz, çakışma varsa Pilot’a söyle.
+3. Değişikliği bütün modlarda, dillerde ve öğe türlerinde yap.
+4. Yalnız o kuralların testlerini çalıştır. Bütün testler yaklaşık 50 sürümde bir çalışır.
+5. Galaxy S26 Ultra ölçüsünde, açık ve koyu temada ekrana bak.
+6. Sürümü bir artır, yayınla ve bu kılavuzu güncelle.
+7. Raporda kural numaralarını ver. Telefonda görülmeyen iş için “telefonda görülmedi” de.
+
+Üç kural her sürümde geçerlidir:
+
+- **Y1:** Kelime, seviye, resim ve tekrar geçmişi hiçbir değişiklikte kaybolmaz.
+- **Y2:** Yalnız deneme kartlarında denenmiş iş, “düzeldi” diye bildirilmez.
+- **Y3:** Verilen hiçbir iş atlanmaz. Biten ve açık işler sorulduğunda hemen söylenir.
+
+### Yapılan işler: kılavuz ve test
+
+| Tarih | Sürüm | Ne yapıldı | Nerede |
+| --- | --- | --- | --- |
+| 25.12 | v946 | Kılavuz GitHub’a kondu ve bütün yapay zekâlar için zorunlu oldu | docs/KILAVUZ.md, AGENTS.md |
+| 25.12 | v946 | Kılavuz kuralları için yeni test yazıldı | tests/kilavuz-v946.cjs |
+| 25.12 | v946 | Kılavuzla çelişen iki eski not düzeltildi | agent-notes/okuma-kurallari.md |
+
+## 8. Pilot’un kararını bekleyenler
+
+Aşağıdakiler henüz kural değildir.
+
+| Konu | Öneri |
+| --- | --- |
+| Çekimli mavi kelime (S2) | Depodaki kök karta bağlanır; üstte biçimin çevirisi, altta kök kart durur |
+| Dersin eksik kartları | Ders açılınca kartı olmayan en sık 30 kelime hazırlama sırasına girer |
+| Sözlükteki geçici “Depo” düğmesi | Pilot’un kararıyla şimdilik kalıyor, yeri sonra düzeltilecek |
+| Kullanıcı tanıtımı | Yeni kullanıcıya uygulamayı anlatan başlangıç ekranları, uzun vadede bu kılavuzdan hazırlanır |
+
+# Uygulama haritası
+
+Lexora’nın v946’te ne yaptığı, hangi kurala bağlı olduğu ve kodun nerede durduğu burada yazar. Kural numaraları Kurallar sekmesindedir.
+
+## Ders okuma
+
+| Parça | Bugün ne yapıyor | Kural | Kod |
+| --- | --- | --- | --- |
+| Okuma modları | Metin ve sesli/videolu derslerde cümle, sayfa ve kaydırma: toplam 6 yüzey. | O8, O9, D1 | library.js |
+| Kelime rengi | Yeni mavi, 1–4 sarı, bilinen işaretsiz, özel ad pembe. | O1 | lingq.js `tokHtml`, `wcls` |
+| Kelime altı anlam | Dört durum: kapalı, sarılar, maviler, hepsi. Cümledeki anlamı seçer. | O2 | library.js `lxWordGloss`, `lxCtx` |
+| Kelimeye ilk dokunuş | Küçük pencere açılır. Yeni kelimede seviye, “Ekle” ve “Yok say” düğmeleri vardır; seçim yapılmazsa kelime eklenmez. | O10 | library.js `lxWordTap` |
+| İkinci dokunuş | Kelime kartı açılır. Mavi kelime 1. seviyeye geçer. | S2, S3 | lingq.js `card` |
+| Öbeğe dokunuş | Sıra: kelime penceresi, öbek penceresi, öbek kartı. | O5 | library.js `lxWordTap` |
+| Kayıtlı öbek | Sözlükteki öbeği çekimleriyle bulup boyar. | O4, O6 | lingq.js `markPhrases` |
+| Öbek önerisi | Hazır listedeki öbekleri soluk mavi gösterir. | O3, O7 | phrsug.js, phr-\*.txt |
+| Kelime takibi | Akan çizgi, cümle çizgisi, kelime atlama, kelime zemini, takip yok. | O8 | library.js `LX_TRACK` |
+| Sayfa çevirme | Sayfada kalan mavileri bilinen yapar, kart hazırlama sırasına koymaz. Ayardan kapanır, geri alınabilir. | A7 | library.js `rdMarkPage` |
+| Ders sonu | Dersin kelimeleriyle 10 çalışma modu sunar. | L6 | library.js `vlFinish` |
+| Yapay zekâ menüsü | Konuşma, shadowing, özet, gramer, açıklama, alıştırma. | M3 | library.js |
+
+## Kelime kartı ve sözlük
+
+| Parça | Bugün ne yapıyor | Kural | Kod |
+| --- | --- | --- | --- |
+| Kart | Anlamlar, ipucu, resim, cümleler, seviye düğmeleri, dış sözlükler. | K1–K7 | lingq.js `card` |
+| Kök bağlantısı | Çekimli biçimi köke bağlar; anlam ve seviye kökten gelir. | K8 | lemma.js `findLemma` |
+| Seviye | Ders, sözlük ve Lexi modu aynı seviyeyi kullanır. | A4, A5 | anki.js `setLevel`, `syncLv` |
+| Sözlük ekranı | Arama, süzgeç, sıralama, toplu seçim, silme. | M6 | lemma.js |
+| Çöp kutusu | Silinen kelime, ders ve kurs 7 gün saklanır. | Y1 | trash.js |
+| Sözlük deposu | Hazır kartları Drive’dan 6 saatte bir okur, telefonda ayrı tutar. | S1–S5 | sozlukdepo.js |
+
+## Tekrar ve çalışma
+
+| Parça | Bugün ne yapıyor | Kural | Kod |
+| --- | --- | --- | --- |
+| Lexi modu | Dil başına bir deste, 5 cevap düğmesi. | A1–A8 | ankidroid.js, anki.js |
+| Yeni kart sırası | Hazır kartlar önce; her 20 kartta 17 kelime, 3 öbek. | A2, A3 | anki.js `newOrdered` |
+| Çok unutulan kart | 8 unutmadan sonra etiketlenir ve uyarı çıkar, askıya alınmaz. | A5 | anki.js |
+| Çalışma modları | Öğren, kart, boşluk, cümle kur, eşleştir, test, yaz, dikte, hızlı tur, zayıflar. | L6 | study.js, modes2.js, quiz.js, test.js |
+| My Mistakes | Gece dosyasından deste, ders ve dinleme listesi yapar. | L8 | hatalar.js |
+| Dinle ve tekrar et | Cümle okunur, tekrar için beklenir. | D1 | shadow.js |
+
+## Kütüphane, ses ve video
+
+| Parça | Bugün ne yapıyor | Kural | Kod |
+| --- | --- | --- | --- |
+| Kütüphane | Tümü, Keşfet, Video, Sesli, Okuma, Playlist; seviye ve kategori. | L1, L3 | libshelf.js, library.js |
+| Keşfet | Drive’daki ders kataloğunu okur, seçilen dersi indirir. | L1, L2 | depo.js |
+| Güncel | VOA, BBC, Wikipedia ve YouTube içeriği. | L1 | feed.js |
+| Ders ekleme | Metin, PDF, EPUB, Word, altyazı, web sayfası, YouTube. | L7 | importer.js, weblesson.js |
+| Video eşleme | 816 derste hazır zaman eşlemesi kullanır. Emin olunmayan ders sesle açılır. | L4, L5 | videomap.js, vidsync |
+| Playlist | Dersleri sırayla çalar, ekran kapalıyken de. | L8 | playlist.js |
+
+## Ana sayfa, görünüm ve ayarlar
+
+| Parça | Bugün ne yapıyor | Kural | Kod |
+| --- | --- | --- | --- |
+| Ana sayfa | Kaldığın ders, bugünkü tekrar, öneriler, dil seçimi. | M1, M2, D2 | home.js |
+| Menüler | Alttan açılan 64 menüyü aynı biçime sokar. | M3 | menu.js |
+| Arama kutuları | Büyüteç, ipucu, mikrofon. | M6 | lxsearch.js |
+| Temalar | Otomatik, açık, koyu, gece, kâğıt, orman, krem, nane, okyanus. | M9 | themes.js |
+| Ders ayarları | Yazı tipi, boyut, takip, kelime altı, çeviri. | M4, M5 | library.js, ai.js, appearance.js |
+| Diller | İngilizce, Almanca, Rusça, Yunanca tek kayıttan gelir. | D1, D2 | langs.js |
+
+## Eşitleme ve otomasyon
+
+| Parça | Bugün ne yapıyor | Kural | Kod |
+| --- | --- | --- | --- |
+| Eşitleme | Yalnız değişenleri gönderir. Görünüm ayarları cihaza özeldir. | E1–E3 | sync.js |
+| Yedek | Günde bir veri yedeği, haftada bir yeni resimler. | E5 | gemdrive.js, yedek.js |
+| Metin otomasyonu | Eksik veya sarı bayraklı kartları Drive’a bırakır, cevabı alır. | R5, E4 | claudefix.js, gemdrive.js |
+| Resim otomasyonu | Metni hazır kartları çalışma sırasıyla Gemini’ye verir, gelen resmi yerleştirir. | R1–R5 | imgslots.js, gemdrive.js |
+| Çevrimdışı çalışma | Uygulama dosyaları telefonda sürüm sürüm saklanır. | Y1 | sw.js |
+
+# Etki tablosu
+
+Bir yere dokunmadan önce buraya bakılır: orası başka neyi etkiler, hangi testler çalıştırılır.
+
+## Şuna dokunursan bunları da denetle
+
+| Dokunulan yer | Etkilenen yerler | Kurallar | Çalıştırılacak testler |
+| --- | --- | --- | --- |
+| Kelime rengi | 6 okuma yüzeyi, öbekler, kelime altı anlam, yeni kelime sayısı, bütün temalar | O1–O5, D1 | surface-parity, l4-dots-under-word, phrase-ctx-v853 |
+| Öbek gösterimi | Kelime rengi, tek kelimenin anlamı, öbek penceresi, ders kelime listesi | O3–O7 | kilavuz-v946, phrase-fill-v901, phrase-underline, phrase-first-v906, phrase-overlap, phrase-frame-undo |
+| Kelime altı anlam | Satır aralığı, öbek ortalama, ders listesindeki anlam, cümledeki seviye | O2, O5, O9 | surface-parity, phrase-ctx-v853, lesson-list-sense-v851 |
+| Kelimeye dokunma | Küçük pencere, kart, video duraklatma, geri tuşu, okuma konumu | O10, K7, S3 | keep-place-v852, peek-phrase-steps, foreign-back-v933 |
+| Seviye değiştirme | Ders rengi, Lexi modu sırası, bilinen sayısı, anlam kartları, eşitleme | A4–A7 | known-leaves-returns-v858, sense-cards-anki, known-count, level-new-v827 |
+| Yeni kart sırası | Günlük sınır, öbek payı, Gemini resim sırası | A1–A3, R3 | ad-quota-freq, new-phrase-cap, gemini-export-study-order |
+| Kart metni | Resim eşleşmesi, öteki anlam kartları, biçim çevirileri, eşitleme | K1–K4, K9, R1, R2 | picture-text-first-v879, claude-fix-trev, en-syn-v817 |
+| Kök bağlantısı | Kartın anlamı, resim ödünç alma, bilinen sayısı, Lexi modu kart sayısı | K8, A7 | root-fix-v834, form-tr-auto-v840, pic-borrow-v928 |
+| Sözlük deposu | Mavi kelime kartı, metin otomasyonu, My Mistakes öbekleri | S1–S5 | kilavuz-v946, sozluk-depo-v878, depo-gor-v920 |
+| Bayraklar | Metin sırası, resim sırası, Lexi modu ekranı, sözlük süzgeci | R5, R6 | yellow-auto-v829, red-auto-v830, flag-visible-v924, anki-senseflag-v909 |
+| Ders üst satırı | Bütün modlar, küçük ekran, alt çubuk gizliyken oynatma | O8, M7 | lesson-row-v935, prog-count-v855 |
+| Sayfa modu | Kesirli ekran genişliği, çeviri blokları, otomatik bilinen yapma | O9 | vl-page-align, vl-page-tr-together |
+| Ses ve video zamanı | Üç modda metin takibi, ses-video geçişi, YouTube’da devam | L4, L5 | video-sync-v936, video-map-v927, lingq-ts-autofix |
+| Menü ve ayar penceresi | 64 menü, seçim işareti, kaydırma, kapanma | M3–M5 | menu-standard-v939 |
+| Arama kutusu | Sözlük, kütüphane, Keşfet, kart tarayıcısı | M6 | search-boxes-v888 |
+| Kayıt ve eşitleme | Bütün veriler, iki cihaz, geri yükleme | E1–E5, Y1 | sync-device-wins, sync-changes-v902, yedek-v870 |
+| Dil kaydı | Bütün ekranlar, sesler, otomasyonlar | D1, D2 | lang-add-v915, surface-parity |
+| Kütüphane ve Keşfet | Kurs eşleme, kişisel veri, video işaretleri | L1–L4 | depo-own-v849, course-rest-v937, deck-course-v846 |
+
+## En yaygın kullanılan parçalar
+
+Bunlarda küçük bir değişiklik bile bütün uygulamaya yayılır.
+
+| Parça | Kullanıldığı dosya sayısı |
+| --- | --- |
+| `save` (kayıt) | 42 |
+| `toast` (kısa bildirim) | 42 |
+| `draw` (ekran çizimi) | 35 |
+| `lxIcon` (simgeler) | 29 |
+| `card` (kelime kartı) | 10 |
+| `senseList` (anlamları ayırma) | 8 |
+| `setLevel` (seviye) | 7 |
+
+## Daha önce yaşanmış hatalar
+
+- **Aynı sınıf adı:** Yeni görünüm sınıfı eskisiyle aynı adı alınca başka ekran bozuldu. Yeni adlar `lx-` ile başlar.
+- **Yarım uygulama:** Özellik tek okuma modunda yapılıp ötekilerde unutuldu. Süs ve işaretler yalnız `lxDecorate` içine yazılır.
+- **Sayfa kayması:** Sayfa genişliği tam sayıya yuvarlanınca 50. sayfada metin yana kaydı.
+- **Yanlış sıra:** Resim sırası ile çalışma sırası ayrı kurallarla kuruldu, çalışılan kart resimsiz kaldı.
+- **Fazla sıkı denetçi:** Denetçi, düzeltmenin hiç yazmadığı şeyleri eksik saydı; eksik sayısı hiç bitmedi.
+- **Eski resim:** Cümle değişti, resim eski cümleden kaldı.
+- **Ortak işaret:** Aynı veri alanı iki ayrı iş için kullanıldı, öbekler özel ad gibi pembe oldu.
+- **Sürüm çakışması:** İki oturum aynı sürüm numarasını kullandı. Yayından hemen önce son numaraya yeniden bakılır.
+
+# Bulunan çakışmalar
+
+25 Aralık 2026’da 13 çakışma yazıldı. 9’u v946 ile çözüldü, 1’i yanlış çıktı, 3’ü açık. Yeni bir çakışma bulununca buraya eklenir.
+
+## Açık olanlar
+
+| No | Ne çakışıyor | Ne yapılacak |
+| --- | --- | --- |
+| Ç3 | Emin olunmayan kök bağlanmaz (K8), ama uygulama yeni kelimeyi ek atarak tahminle bağlıyor. Gece görevi sonradan düzeltiyor. | Hazır kök tablosu kullanılacak. Çekimli kelimeleri depoya bağlama işiyle birlikte yapılır. |
+| Ç12 | Kendi kelimelerin resmi bitince üretim depo kelimeleriyle sürmeli (R7), bu henüz yok. | 28 Aralık’tan önce yapılmalı; Almanca resimlerin o günlerde bitmesi bekleniyor. |
+| Ç13 | Sözlük ekranındaki “Depo” düğmesi geçici olarak eklenmişti. | Pilot’un kararı: şimdilik kalıyor, yeri sonra düzeltilecek. |
+
+## Çözülenler
+
+| No | Çakışma | Nasıl çözüldü | Sürüm |
+| --- | --- | --- | --- |
+| Ç1 | Sayfa çevrilince bilinen olan kelimeler hazırlama sırasına giriyordu | Kartı açılmadan veya ✓ denmeden sıraya girmiyor (S8) | v946 |
+| Ç2 | Depoda hazır kartı olan bilinen kelime de Claude’a gidiyordu | Önce depoya bakılıyor (S9) | v946 |
+| Ç4 | Okuma notu kayıtlı öbeğe çizgi istiyordu | Çizgi kalktı, not düzeltildi (O4) | v946 |
+| Ç5 | “take … on vacation” öbek sanılıyordu | Edat sonraki kelimeye aitse öbek sayılmıyor (O6) | v946 |
+| Ç6 | Karta bakmak kelimeyi ekliyordu, yanlış işaretlenen kelimeyi çıkarmak zordu | Pilot’un kararı: kart açınca da “Ekle” deyince de eklenir, “Yok say” çıkarır (S3) | v946 |
+| Ç7 | Okuma notu her yayında bütün testleri istiyordu | Not bölüm 7’ye göre düzeltildi | v946 |
+| Ç8 | Ekranda 15 kelime + 5 öbek yazıyordu | 17 kelime + en çok 3 öbek yazıyor (A2) | v946 |
+| Ç9 | Anki modunun başlığı AnkiDroid’di | Adı Lexi modu oldu (M8) | v946 |
+| Ç11 | Kullanılmayan bir listeye eklendi yazıyordu | “1. seviyeye eklendi” yazıyor | v946 |
+| Ç10 | Yazı tipi pencerelerinde düz kutucuk kaldığı yazılmıştı | Yanlış bulguydu: o pencereler zaten aç-kapa düğmesi kullanıyor | – |

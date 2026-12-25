@@ -19,7 +19,7 @@ Ek yüzeyler: kelime kartı (`card()` lingq.js), sözlük (lemma.js).
 - `bash tests/run-all.sh` : hepsi; YENİ kırık varsa hata verir. `bash tests/run-all.sh gloss` : desenle.
 - `tests/surface-parity.cjs` : yüzey x dil eşlik testi. Yeni süs eklenince önce buraya denetimini ekle.
 - Bilinen eski kırıklar `tests/known-failing.txt` içinde; düzelince sil.
-- Her push öncesi: `bash tools/bump-version.sh`, `node tests/version-sync.cjs`, `bash tests/run-all.sh`.
+- Her push öncesi: `bash tools/bump-version.sh`, `node tests/version-sync.cjs` ve dokunulan kuralların testleri (docs/KILAVUZ.md → Etki tablosu). Bütün testler yalnız ~50 sürümde bir.
 
 ## v394 eklemeleri
 - Öbek kuralı: s0/s3 öbek çizilmez; çakışmada uzun öbek kazanır, kısmen çizim yok (markPhrases).
@@ -40,7 +40,7 @@ Ek yüzeyler: kelime kartı (`card()` lingq.js), sözlük (lemma.js).
 - `.w.hasgl` üstünde çerçeve çizen her yeni durum `::before` ile kelime satırını sarmalı (outline anlamı da içine alır).
 
 ## v901 eklemeleri
-- Öbek önerisi ÇİZGİ DEĞİL ZEMİNDİR (`--phsc`, soluk mavi); alt çizgi yalnız kayıtlı öbeğindir (`ph`). Kendi rengi olan kelime (s0, l1–l3) rengini korur, soluk mavi yalnız aradaki boşluğu boyar.
+- Öbek önerisi ÇİZGİ DEĞİL ZEMİNDİR (`--phsc`, soluk mavi); v946: KAYITLI ÖBEK DE ÇİZGİSİZDİR (`ph`; kılavuz O4: 1–3. seviye tek parça zemin, 4. seviye noktalı). Kendi rengi olan kelime (s0, l1–l3) rengini korur, soluk mavi yalnız aradaki boşluğu boyar.
 - Metin ve ders kelimeleri listesi aynı eşleştiriciyi kullanır (phrsug.js `match`); liste: `lxPhSugRows(x)`. Öneriler mavi/hepsi/bilinen sayılarına girmez; ✓ ile eklenirse bilinen olur.
 
 ## v906 eklemeleri

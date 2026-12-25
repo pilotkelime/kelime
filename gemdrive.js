@@ -208,7 +208,7 @@ function txNote(){const T=(typeof D!=='undefined'&&D.txtOut)||{},h=(T.hold||[]).
 async function dirs(t){const up=await home(t);return{out:await mkdir(t,'txdir','Metni Düzeltilecek',up),inn:await mkdir(t,'txin','Metni Tamamlananlar',up)}}
 let txDV=-1;
 async function sendText(inter,quiet){if(txBusy||typeof D==='undefined'||!window.booted||typeof lxTextGaps!=='function')return null;if(!inter&&(!calm()||txDV===DV))return null;txBusy=true;const T=tx();let packs=0;
- try{const dv=DV,GI=await lxTextGaps(),now=Date.now();
+ try{/* v946 (kılavuz Ç2): önce sözlük deposu; hazır kartı olan kelime Claude'a gönderilmez */try{if(window.lxSozluk)await lxSozluk.pending()}catch(e){}const dv=DV,GI=await lxTextGaps(),now=Date.now();
   for(const k of Object.keys(T.sent))if(!GI.has(k))delete T.sent[k];
   const Y=lxYellow(),isY=k=>Y.has(k),um=k=>window.lxUmSig?lxUmSig(D.words[k]):'',isP=k=>isY(k)||!!um(k)||D.words[k].src==='elle'&&now-(D.words[k].addAt||0)<TNEW/* v943: elle eklenen kelime/anlam da beklemez */,trev=k=>lxTextRev(D.words[k])+um(k)+(isY(k)?'s':''),wait=[];/* v829: bayrak konunca kart daha önce gönderilmiş olsa da yeniden gider */T.first=T.first||{};for(const k of Object.keys(T.first))if(!GI.has(k))delete T.first[k];
   T.tries=T.tries||{};for(const k of Object.keys(T.tries))if(!GI.has(k))delete T.tries[k];

@@ -32,8 +32,8 @@ async function sync(inter){if(busy)return busy;if(!navigator.onLine||typeof lxDr
 // Rusça metinde ё çoğu zaman е yazılır: е'li yazılış da ё'li kartı bulur ('e|' kısayolu)
 const lookup=async(l,word)=>{const k=l+':'+nk(word);let r=await get('c',k);if(!r&&l==='ru'){const a=await get('c','e|'+k);if(a)r=await get('c',a)}return r&&r.c?r:null};
 // Öbekler de (worry about, eine Rolle spielen) depodan gelir.
-// Depodaki kart yalnız HENÜZ HAZIRLANMAMIŞ kelimeye uygulanır: yeni dokunulmuş mavi kelime (seviye 1, kök kayıt, notu/resmi/hazır metni yok)
-const ready=(k,w)=>!!w&&w.s==1&&!w.of&&!w.sn&&!k.includes('#')&&!w.note&&!w.hint&&!(w.aiSenses&&w.aiSenses.length)&&!w.img&&!(w.imgs&&w.imgs.some(Boolean))&&w.flag!==2;
+// Depodaki kart yalnız HENÜZ HAZIRLANMAMIŞ kelimeye uygulanır: dokunulmuş (seviye 1) ya da kullanıcının ✓ dediği (v946, kılavuz Ç2) kök kayıt; notu/resmi/hazır metni yok
+const ready=(k,w)=>!!w&&(w.s==1||w.s==2&&!(typeof lxAutoKnown==='function'&&lxAutoKnown(w)))&&!w.of&&!w.sn&&!k.includes('#')&&!w.note&&!w.hint&&!(w.aiSenses&&w.aiSenses.length)&&!w.img&&!(w.imgs&&w.imgs.some(Boolean))&&w.flag!==2;
 async function apply(keys){if(typeof lxClaudeAuto!=='function'||typeof lxRevision!=='function')return[];const list=[],old=new Map();
  for(const k of keys){const w=D.words[k];if(!ready(k,w))continue;const r=await lookup(w.l||k.split(':')[0],w.w||k.slice(k.indexOf(':')+1));if(!r||!ready(k,D.words[k]))continue;
   // dokununca yazılan anlık çeviri geçicidir: hazır kart onun yerini alır (uygulanamazsa aşağıda geri konur)
@@ -42,7 +42,7 @@ async function apply(keys){if(typeof lxClaudeAuto!=='function'||typeof lxRevisio
  try{await lxClaudeAuto(list,()=>{});for(const x of list){const w=D.words[x.key];if(w&&w.hint&&w.tr){w.mau=1;w.depo=1;done.push(x.key)}else back(x.key)}}catch(e){for(const x of list)back(x.key)}
  if(done.length){try{DV++}catch(e){}try{save()}catch(e){}}return done}
 // Bekleyen (dokunulmuş ama metni hazırlanmamış) kelimeler: depoya yeni paket gelince ve açılışta bir kez topluca tamamlanır
-async function pending(){if(typeof D==='undefined'||!D.words)return 0;const M=await meta();if(!Object.values(M.n||{}).some(Boolean))return 0;const ks=[];for(const k in D.words)if(D.words[k]&&D.words[k].prep&&ready(k,D.words[k]))ks.push(k);if(!ks.length)return 0;
+async function pending(){if(typeof D==='undefined'||!D.words)return 0;const M=await meta();if(!Object.values(M.n||{}).some(Boolean))return 0;const ks=[];for(const k in D.words)if(D.words[k]&&(D.words[k].prep||D.words[k].s==2)&&ready(k,D.words[k]))ks.push(k);if(!ks.length)return 0;
  let n=0;for(let i=0;i<ks.length;i+=40)n+=(await apply(ks.slice(i,i+40))).length;if(n)try{toast('📚 '+n+' kelimenin hazır kartı sözlük deposundan geldi.',6000)}catch(e){}return n}
 // Mavi kelimeye dokunulduğu an: depoda varsa kart hemen gelir; yoksa ve depo listesi eskiyse arka planda bir kez yenilenip yeniden bakılır
 async function fill(k){try{let d=await apply([k]);if(!d.length&&Date.now()-lastTry>10*60000&&ready(k,D.words[k])){await sync(false);d=D.words[k]&&D.words[k].depo?[k]:await apply([k])}return d.length>0}catch(e){return false}}

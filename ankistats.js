@@ -1,4 +1,4 @@
-// Anki istatistikleri: bugün, gelecek tahmini, kart sayıları, tekrarlar, aralıklar, kolaylık, cevap düğmeleri.
+// Lexi istatistikleri: bugün, gelecek tahmini, kart sayıları, tekrarlar, aralıklar, kolaylık, cevap düğmeleri.
 let ast={deck:'',days:30};
 function aCards(){const lg0=lang()+':';return Object.entries(D.words).filter(([k,w])=>k.startsWith(lg0)&&w.s==1&&(!ast.deck||(w.deck||'Kendi kelimelerim')===ast.deck||(w.deck||'').startsWith(ast.deck+'::'))).map(([k,w])=>({k,w,s:sc(w)}))}
 function bars(vals,labels,colors,h){const mx=Math.max(1,...vals.map(v=>Array.isArray(v)?v.reduce((a,b)=>a+b,0):v));
@@ -23,7 +23,7 @@ function ankiStats(v){const cs=aCards(),ks=new Set(cs.map(c=>c.k)),now=Date.now(
  const lp=log.filter(r=>r.t>=ds-(N-1)*DAY),grp=[['Öğrenme',r=>r.ty!==2],['Genç',r=>r.ty===2&&r.iv<21],['Olgun',r=>r.ty===2&&r.iv>=21]];
  const btn=grp.map(([n,f])=>{const r=lp.filter(f);return{n,c:[1,2,3,4].map(e=>r.filter(x=>x.e===e).length),ok:pct(r.filter(x=>x.e>1).length,r.length)}});
  const young=lp.filter(r=>r.ty===2&&r.iv<21),mature=lp.filter(r=>r.ty===2&&r.iv>=21);
- v.innerHTML=`<div class="phead"><button type="button" onclick="go('rev')" title="Desteler" aria-label="Geri">${lxIcon('back')}</button><b>📈 Anki istatistikleri</b></div>
+ v.innerHTML=`<div class="phead"><button type="button" onclick="go('rev')" title="Desteler" aria-label="Geri">${lxIcon('back')}</button><b>📈 Lexi istatistikleri</b></div>
  <div class="row"><select onchange="ast.deck=this.value;draw()"><option value="">Tüm desteler (${LNAME[lang()]||lang()})</option>${deckList(lang()).map(d=>`<option ${d===ast.deck?'selected':''}>${esc(d)}</option>`).join('')}</select><select onchange="ast.days=+this.value;draw()">${[[30,'1 ay'],[90,'3 ay'],[365,'1 yıl']].map(([n,t])=>`<option value="${n}" ${ast.days==n?'selected':''}>${t}</option>`).join('')}</select></div>
  <div class="box"><b>Bugün</b><div class="stats dk"><div><b>${tl.length}</b><small>kart çalışıldı</small></div><div><b>${mins}</b><small>dakika</small></div><div><b>${again}</b><small>Tekrar'a basıldı</small></div><div><b>${pct(trc,trev.length)}</b><small>tekrarda doğru</small></div></div></div>
  <div class="box"><b>Gelecek tahmini</b><small class="sub">Önümüzdeki günlerde gelecek tekrar sayısı (bugün: gecikenler dahil ${over})</small>${bars(fut,futL,['#30a46c'])}<small>Toplam ${fut.reduce((a,b)=>a+b,0)} tekrar · günlük ortalama ${(fut.reduce((a,b)=>a+b,0)/N).toFixed(1)}</small></div>

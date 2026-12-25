@@ -4,6 +4,13 @@ This repo is Pilot's personal language-learning PWA (LingQ reading + Anki SRS + 
 It is deployed by GitHub Pages straight from `main` to https://pilotkelime.github.io/kelime/. **Every push to `main` goes live on his phone.**
 More than one AI works on it (Claude, ChatGPT/Codex and Gemini). Follow these rules so nobody overwrites anybody.
 
+## The guide comes first (docs/KILAVUZ.md)
+`docs/KILAVUZ.md` (Turkish) is Pilot's rulebook: rules with numbers, a map of what every part does today, an impact table (touch X → also check Y → run tests Z) and known conflicts. **All agents and scheduled tasks that change the app must follow it.**
+1. **Before a task:** read the rules and the impact row of the area you touch. It wins over older notes, code comments and past chats.
+2. **It is never a reason to refuse Pilot.** His newest instruction wins. If it conflicts with a rule, name the rule and its date, say what else is affected, and propose a solution or ask whether to update the rule too.
+3. **Before release:** run the tests listed for the rules you touched. No test for a rule → write one.
+4. **In the same release:** update the rule and its status, add a row on top of that section's "Yapılan işler" table (date, version, what, where, rule), and make the same edit in Pilot's doc (link on the first line of the file). If you cannot edit the doc, say so in your notes file.
+
 ## Working together without conflicts
 1. **Always start from the latest `main`** (`git pull --rebase origin main`) and keep each change small.
 2. **ChatGPT/Codex and Gemini: work on a branch and open a Pull Request.** Do not push directly to `main`. For Lexora updates Pilot asks you to make, test the change, merge its PR, and verify the live GitHub Pages release without asking again. If Pilot asks to defer publication or review a change first, follow that instruction.

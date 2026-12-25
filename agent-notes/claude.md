@@ -1558,3 +1558,9 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 ## 25.12.2026 — depo emojileri (Pilot: "emojiler başarısız")
 - Neden: KURALLAR.md yalnız "tek emoji" diyordu, denetle.py de yalnız varlığına bakıyor; emoji çoğu kartta kelimeyi değil cümledeki espriyi gösteriyor. 7 paketten rastgele 161 anlama gözle bakıldı: yaklaşık %40'ı kelimeyi gösteriyor.
 - KURALLAR.md'ye "EMOJİ KELİMEYİ GÖSTERSİN" maddesi eklendi. Uygulama değişmedi, sürüm artmadı. Mevcut kartlar DÜZELTİLMEDİ (Pilot'un kararı bekleniyor).
+## 25.12.2026 — v946: KILAVUZ (docs/KILAVUZ.md) + bulunan çakışmaların çözümü (Pilot onayı 11:10)
+- KILAVUZ zorunlu: AGENTS.md başı. Asıl belge Pilot'un Claude belgesi, kopyası docs/KILAVUZ.md. Yeni bellek özeti yerine kural + 'Yapılan işler' satırı yaz.
+- O4: kayıtlı öbek çizgisiz (markPhrases her kelimeye öbeğin seviyesini verir; CSS sonda). O6: phrsug.js lxPhNot (NEXTQ dil tablosu) öneri, kayıtlı öbek (markPhrases) ve lxPhrasesIn'de ortak. lxWordGloss sonunda .gl-ph ikinci kez ortalanır (satır kayınca öbek bölünüyordu).
+- S8: lxAutoKnown (claudefix.js) = s2 + stAt/addAt/prep yok + içerik yok → lxFixRows ve lxSlotLite atlar. DİKKAT: v821 öncesi elle ✓ denmiş boş kelimede stAt yoktur, o da topluca bilinen sayılır; kartı açılınca hazırlanır. S9: sendText önce lxSozluk.pending(); depo s==2'ye de uygulanır.
+- S3: yeni kelimenin balonunda 'Ekle' / 'Yok say'; kart açmak da ekler. M8: Anki modu → LEXI MODU (D.adUi.title 'AnkiDroid' ise 'Lexi' olur). .apkg / gerçek Anki ve LingQ aktarımı metinleri kaldı. İç adlar (revPickAnki, rc-anki, kv adları) DEĞİŞMEDİ.
+- Test: kilavuz-v946 (3 dil × 5 yüzey × 2 tema). surface-parity ve rev-chooser yeni kurala göre güncellendi. Önceden kırık: repair-gaps-export, repair-auto-v904, repair-menu-v761 (emoji adları v939'da kalktı), ankidroid-deck. Telefonda GÖRÜLMEDİ.

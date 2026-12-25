@@ -70,7 +70,7 @@ function lxSlotLite(l){const fq=typeof fqReady==='function'&&fqReady(l);return m
  // kırmızı bayrak (resim hatası) anlam kartında ya da çekimli biçimde: kökün o kutusu yeniden çizilir
  for(const [k,w] of Object.entries(D.words)){if(w&&w.fr&&k.startsWith(l+':')&&lxSfl(w,1).length)RF.set(k,new Set([...(RF.get(k)||[]),...w.fr]));if(w&&w.flag===1&&w.of&&k.startsWith(l+':')){const p=k.includes('#')?k.split('#')[0]:w.of,set=RF.get(p)||new Set();if(w.sn)set.add(w.sn-1);else set.add(-1);RF.set(p,set)}}
  for(const [k,w] of Object.entries(D.words)){
-  if(!k.startsWith(l+':')||w.of)continue;
+  if(!k.startsWith(l+':')||w.of||lxAutoKnown(w))continue;
   let gaps=lxSlotGaps(w);if(RF.has(k)){const n=Math.max(1,String(w.tr||w.en||'').split(/\s+\/\s+|\n/).filter(x=>x.trim()).length),g=new Set(gaps);RF.get(k).forEach(i=>{if(i<0)for(let j=0;j<n;j++)g.add(j);else if(i<n)g.add(i)});gaps=[...g].sort((a,b)=>a-b)}if(!gaps.length)continue;
   const info=lxSlotInfo(w);
   for(const j of gaps){const s=info[j];if(!s)continue;
@@ -390,7 +390,7 @@ const lxTextIssue=([g,t])=>g!=='Görsel'&&g!=='Görsel komutu'&&g!=='Gizli karş
 function lxFixRows(l){
  const rows=[];try{lxModelsHeal()}catch(e){}
  for(const k of Object.keys(D.words)){
-  if(!k.startsWith(l+':'))continue;const w=D.words[k];if(!w||![1,2].includes(+w.s))continue;
+  if(!k.startsWith(l+':'))continue;const w=D.words[k];if(!w||![1,2].includes(+w.s)||lxAutoKnown(w))continue;
   let issues;try{issues=lxCardIssues(k,w,null).filter(lxTextIssue)}catch(e){continue}
   if(issues.length&&lxRepairNeeds(issues,'').length)rows.push({key:k,word:w.w||k,sense:w.sn||0,issues})
  }
@@ -495,12 +495,12 @@ function lxRepairScreen(v){const l=lang();try{lxHubOpen(l)}catch(e){}
  let img='';try{img=lxImgCard(l)}catch(e){}/* v758: bütün dillerde aynı (Rusça dahil) */
  let other='';try{const Q=lxTextQueues(l),C=lxQueueCounts(l),rows=Q.map((x,i)=>`<li><span>${esc(x.name)}</span><b>${C[i]<0?'…':C[i]}</b></li>`).join('');
   let audit='',bridge='';try{audit=lxAuditPanel()}catch(e){}try{bridge=bridgePanel()}catch(e){}
-  other=`<details class="box lx-rep-more"><summary><b>Diğer araçlar</b> <small class="sub">geri alma, Anki planı</small></summary><div class="lx-rep-more-b">
+  other=`<details class="box lx-rep-more"><summary><b>Diğer araçlar</b> <small class="sub">geri alma, Lexi planı</small></summary><div class="lx-rep-more-b">
    ${auto?`<details class="dnl lx-rep-file" id="lxTxtFile" ontoggle="if(this.open)lxGapRefresh()"><summary>Metni dosyayla elle yap <small>(gerekmez, yedek yol)</small></summary><div class="lx-rep-more-b">${files}</div></details>`:''}
    <small class="sub">Kart dosyası indir (inceleme için)</small>
    <div class="lx-rep-row"><button class="lx-btn lx-btn-secondary" onclick="lxClaudeExport(true)">Çalıştığım kartlar</button><button class="lx-btn lx-btn-secondary" onclick="lxClaudeExport()">Tüm sözlük</button></div>
    <div class="lx-rep-row"><button class="lx-btn lx-btn-secondary" onclick="lxClaudeUndo()">Son düzeltmeyi geri al</button></div>
-   <div class="lx-rep-row"><button class="lx-btn lx-btn-secondary" onclick="lxAnkiReset()">Anki planını sıfırla</button><button class="lx-btn lx-btn-secondary" onclick="lxAnkiResetUndo()">Sıfırlamayı geri al</button></div>
+   <div class="lx-rep-row"><button class="lx-btn lx-btn-secondary" onclick="lxAnkiReset()">Lexi planını sıfırla</button><button class="lx-btn lx-btn-secondary" onclick="lxAnkiResetUndo()">Sıfırlamayı geri al</button></div>
    ${''/* v761: eski araçlar (kopyala-yapıştır partileri, JSON onarım dosyası, kart formatı kontrolü, diğer kart işlemleri) ekranda görünmez.
         Metnin tek yolu üstteki 'Eksiği olan kartları bul ve indir' → 'Düzeltme dosyasını yükle', resmin tek yolu Gemini kartı. Kod ve öğeler silinmedi (gizli kap): gerekirse hidden kaldırılır. */}
    <div id="lxRepLegacy" hidden>

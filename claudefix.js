@@ -245,6 +245,8 @@ async function lxClaudeCommit(ok,say=()=>{},join=false){
 // v813: metni eksik ana kartlar → eksik listesi (dışa aktarımla aynı kural), önem sırasıyla
 function lxYellow(){const M=new Map();for(const k in D.words){const w=D.words[k],fy=lxSfl(w,2);if(!w||w.flag!==2&&!fy.length)continue;const pk=k.includes('#')?k.split('#')[0]:(w.of||k),p=D.words[pk];if(!p||p.of||p.sn||![1,2].includes(+p.s))continue;const L=M.get(pk)||[];if(k.includes('#')&&w.sn)L.push(w.sn);else fy.forEach(i=>L.includes(i+1)||L.push(i+1));M.set(pk,L)}return M}
 const lxTxtSig=w=>JSON.stringify([w.tr,w.en,w.ex,w.extr,w.hint,w.ar,w.pos,w.aiSenses&&w.aiSenses.map(s=>[s.ex,s.tr])].map(x=>typeof x==='string'?lxCPlain(x):x||''));
+// v946 (kılavuz Ç1): sayfa çevrilince / ders bitince topluca 'bilinen' olan kelime. Kullanıcı ne kartını açtı ne ✓ dedi (setLevel stAt yazar): kart, resim ve denetim sırasına GİRMEZ. Kartı açılınca (w.prep) ya da ✓ denince girer.
+window.lxAutoKnown=w=>!!w&&w.s==2&&!w.stAt&&!w.addAt&&!w.prep&&!w.of&&!w.sn&&!w.tr&&!w.en&&!w.hint&&!w.note&&!w.ex&&!(w.aiSenses&&w.aiSenses.length)&&!w.img&&!(w.imgs&&w.imgs.some(Boolean))&&!w.fy&&w.flag!==2&&!w.src;
 async function lxTextGaps(){const GI=new Map();for(const lg of lxLangs()){await new Promise(r=>setTimeout(r,20));let rows=[];try{rows=lxFixRows(lg)}catch(e){}
   for(const r of rows){const w=D.words[r.key],pk=r.key.includes('#')?r.key.split('#')[0]:((w&&w.of)||r.key),p=D.words[pk];if(!p||p.of||p.sn||![1,2].includes(+p.s))continue;const L=GI.get(pk)||[];r.issues.forEach(([g,t])=>L.push((r.sense?r.sense+'. anlam · ':'')+g+': '+t));GI.set(pk,L)}}
  // v818: standart dışı İngilizce alan (eş anlamlı yerine açıklama) da eksik sayılır: eski kartlar kendiliğinden düzelir
@@ -348,9 +350,9 @@ async function lxClaudeUndo(){
  toast('↩️ Düzeltme geri alındı');draw()
 }
 function lxClaudePick(){const i=document.createElement('input');i.type='file';i.multiple=true;i.onchange=()=>{if(i.files.length)lxClaudeImport([...i.files])};i.click()}
-// v586: Anki planını sıfırla — çalışılmış aktif kartlar yeni kart + seviye 1; Biliyorum/askıya alınan/gömülü kartlara dokunmaz. Kart içeriği, not, resim, D.revlog korunur. Geri alınabilir (D.scUndo).
+// v586: Lexi planını sıfırla — çalışılmış aktif kartlar yeni kart + seviye 1; Biliyorum/askıya alınan/gömülü kartlara dokunmaz. Kart içeriği, not, resim, D.revlog korunur. Geri alınabilir (D.scUndo).
 function lxAnkiReset(){
- if(!confirm('Anki planı sıfırlansın mı?\n\n• Çalıştığın kartlar yeni kart olur, seviye 1\n• "Biliyorum" ve askıdaki kartlar aynen kalır\n• Kart metni, resim, not ve geçmiş kaydı silinmez\n• Günlük yeni kart 30 olur\n\nGeri Al ile dönebilirsin.'))return;
+ if(!confirm('Lexi planı sıfırlansın mı?\n\n• Çalıştığın kartlar yeni kart olur, seviye 1\n• "Biliyorum" ve askıdaki kartlar aynen kalır\n• Kart metni, resim, not ve geçmiş kaydı silinmez\n• Günlük yeni kart 30 olur\n\nGeri Al ile dönebilirsin.'))return;
  const map=(D.scUndo&&D.scUndo.map)||{};let n=0;
  for(const[k,w] of Object.entries(D.words)){if(!w||w.s!=1||w.susp)continue;
   const o=w.sc||(w.int>0?sc(w):null);if(!o||!(o.t>0||o.reps>0||w.int>0))continue;
@@ -374,8 +376,8 @@ function lxClaudeSection(){
  <button class="dch" style="min-height:46px" onclick="lxClaudeExport('flag')">${lxIcon('flagYellow','lx-fl')}Sarı bayraklı (metin hatası) kartları indir (${Object.values(D.words).filter(w=>w&&(w.flag===2||lxSfl(w,2).length)).length})</button>
  <button class="dch" style="min-height:46px" onclick="lxClaudePick()">Düzeltme dosyasını yükle</button>
  <button class="dch" style="min-height:44px" onclick="lxClaudeUndo()">Son düzeltmeyi geri al</button>
- <button class="dch" style="min-height:46px" onclick="lxAnkiReset()">Anki planını sıfırla (30 yeni/gün)</button>
- <button class="dch" style="min-height:44px" onclick="lxAnkiResetUndo()">Anki sıfırlamasını geri al</button>
+ <button class="dch" style="min-height:46px" onclick="lxAnkiReset()">Lexi planını sıfırla (30 yeni/gün)</button>
+ <button class="dch" style="min-height:44px" onclick="lxAnkiResetUndo()">Lexi sıfırlamasını geri al</button>
  <div id="lxClaudeStatus" role="status"></div></section>`
 }
 
