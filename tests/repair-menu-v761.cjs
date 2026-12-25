@@ -1,5 +1,5 @@
 // v761: Kart onarımı sade — ekranda yalnız Metin (eksikleri bul/indir, yükle), Resim · Gemini ve kısa "Diğer araçlar" (geri al, Anki planı).
-// Eski araçlar gizli kapta durur (silinmedi). Tekrar ekranındaki mod adı "Seviye modu". en/de/ru aynı.
+// Eski araçlar gizli kapta durur (silinmedi). Tekrar ekranındaki mod adı "Atölye". en/de/ru aynı.
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await(await b.newContext({viewport:{width:384,height:824},isMobile:true,hasTouch:true,serviceWorkers:'block'})).newPage();const errs=[];p.on('pageerror',e=>{if(!/serviceWorker/.test(String(e)))errs.push(String(e))});
 await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&typeof D!=='undefined');
@@ -16,4 +16,4 @@ for(const l of ['en','de','ru']){const x=r[l];assert(x.legacy&&x.kept,l+': eski 
  assert(!x.btn.some(t=>/partiyi kopyala|Yanıtı uygula|Kart onarım dosyasını seç|Bağlı kartları|Kart inceleme|Görselleri Gemini|Otomatik hazırla|Tür uyumsuzluğunu/.test(t)),l+': eski akışlar görünmüyor '+x.btn.join(' | '));
  assert.deepStrictEqual(x.dup,[],l+': tekrar eden düğme yok');assert(x.ov<=1,l+': taşma yok')}
 assert.deepStrictEqual(r.en.btn.filter(t=>!/İngilizce|Almanca|Rusça|🇬🇧|🇩🇪/.test(t)),r.ru.btn.filter(t=>!/İngilizce|Almanca|Rusça|🇬🇧|🇩🇪/.test(t)),'en ve ru aynı düğmeler');
-assert(/Seviye modu/.test(r.rev)&&!/LingQ modu/.test(r.rev),'mod adı');assert(!errs.length,errs.join());console.log('OK repair-menu-v761');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
+assert(/Atölye/.test(r.rev)&&!/LingQ modu/.test(r.rev),'mod adı');assert(!errs.length,errs.join());console.log('OK repair-menu-v761');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

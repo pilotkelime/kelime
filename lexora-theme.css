@@ -5634,4 +5634,3 @@ body.study-match-mode #p .mhead .mfs{display:grid;place-items:center;width:44px;
 #v .sm-foot .gr-skip{min-height:44px;margin:0;border:0;background:none;box-shadow:none;color:var(--muted);font-size:15px;font-weight:650}
 .gr-res{display:grid;gap:8px;width:100%;max-width:340px;margin-top:6px}.gr-res>div{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left}.gr-res small{color:var(--muted);font-size:13px}
 :is(#sh .study-settings-sheet,#v .sob) .sorow.gr-so label{justify-content:space-between;padding:6px 12px}.gr-note{margin:10px 2px 0;font-size:13.5px;line-height:1.4;color:var(--muted)}
-.rev-choose .rc-gr{background:linear-gradient(150deg,color-mix(in srgb,#8e6bd8 14%,var(--card,#fff)),var(--card,#fff) 62%)}

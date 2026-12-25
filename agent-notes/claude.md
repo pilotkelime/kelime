@@ -1678,3 +1678,5 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - Dersteki ana sayfa düğmesi ZATEN VAR: sol üstteki Lexora simgesi (lessonLogoBtn → goHome), v933.
 
 ## 25.12.2026 — v966: dersteki ana sayfa düğmesi ev simgesi (Pilot 18:55), 36px, lessonLogoBtn (sınıf adı vlogo kaldı).
+
+## 25.12.2026 — v967: "Seviye modu" → "ATÖLYE"; Tekrar sayfasındaki ayrı Gramer kutusu kalktı (Pilot 18:59). Gramer yalnız mod çubuğunda.

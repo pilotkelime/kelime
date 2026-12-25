@@ -138,7 +138,7 @@ Lexi modu, eski adıyla Anki modudur. Pilot “Anki modu” veya “AnkiDroid”
 
 | No | Kural | Durum |
 | --- | --- | --- |
-| G1 | Gramer modu kelimeyi değil yapıyı sorar. Çalışma ekranında bir moddur, Tekrar sayfasında kendi kutusu vardır. Lexi modunun günlük kartlarına karışmaz. | Geçti (v965); telefonda görülmedi |
+| G1 | Gramer modu kelimeyi değil yapıyı sorar. Atölye’nin içinde bir moddur, Tekrar sayfasında ayrı kutusu yoktur (Pilot 25.12). Lexi modunun günlük kartlarına karışmaz. | Geçti (v965); telefonda görülmedi |
 | G2 | Sorular önceden yazılır ve denetlenir, telefonda o an üretilmez. Her sorunun tek doğru cevabı, tek cümlelik Türkçe kuralı ve çevirisi vardır. | Geçti (v965) |
 | G3 | Her konunun 1–4 seviyesi vardır: dört doğru üst üste yükseltir, iki yanlış üst üste düşürür. Zayıf konudan daha çok soru gelir; yanlış yapılan kural başka bir cümleyle yeniden sorulur. | Geçti (v965) |
 | G4 | Şimdilik İngilizce (a/an/the, will/would) ve Almanca (der/die/das, Dativ/Akkusativ) vardır; Pilot’un kararıyla küçük başladı. Diğer diller ve konular sonra eklenir. | 120 soru hazır |
@@ -219,11 +219,13 @@ Her şey sade, ortalı ve tek yerdedir; aynı işi yapan iki düğme olmaz.
 | M9 | Koyu temada lacivert ton kullanılmaz. | Test yok |
 | M10 | Dersteki yapay zekâ menüsünde her satır kendi talimatıyla ve yalnız açık olan dersin metniyle açılır. | Test geçti (v942); telefonda görülmedi |
 | M11 | Dersin üst çubuğunda, geri okunun yanında ev simgesi vardır; ana sayfaya götürür. | Geçti (v966); telefonda görülmedi |
+| M12 | Tekrar sayfasında iki yol vardır: Atölye (eski adı Seviye modu; bütün çalışma modları) ve Lexi modu (aralıklı tekrar). | Geçti (v967); telefonda görülmedi |
 
 ### Yapılan işler: kütüphane, video ve menüler
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 25.12 | v967 | Tekrar sayfasındaki “Seviye modu”nun adı “Atölye” oldu; ayrı Gramer kutusu kalktı | ankidroid.js `revChooser` | M12, G1 |
 | 25.12 | v966 | Dersteki ana sayfa düğmesi Lexora simgesi yerine ev oldu ve büyüdü | library.js `lessonLogoBtn` | M11 |
 | 25.12 | v959 | Ders sonuna ve bitiş sayfasına “Sonraki ders” geldi; sıradaki ders depodaysa kendisi iniyor | library.js `lxNextLes`, `lxFinSkip` | L17 |
 | 25.12 | v942 | Yapay zekâ menüsü yalnız açık olan dersi gönderiyor | library.js | M10 |
