@@ -5,7 +5,7 @@ await p.evaluate(async()=>{D.courses=[{id:'c',n:'K',l:'en'}];D.texts=[{id:'t',l:
 D.vlMode='sent';save();openL(0);await new Promise(r=>setTimeout(r,800));try{vlSentShow(0)}catch(e){console.log('ERR',e.message)}await new Promise(r=>setTimeout(r,500))});
 const has=await p.evaluate(()=>({n:document.querySelectorAll('.vsnew .vswr').length,tab:tab}));
 console.log(JSON.stringify(has));
-if(!has.n){console.log('SKIP: vlesson cümle kutusu bu ortamda açılmadı');await b.close();return}
+assert(has.n,'cümle kutusu açıldı');
 await p.click(".vsnew .vswr[data-t=\"minute's\"] .lnew");await p.waitForTimeout(400);
 const r=await p.evaluate(()=>{const w=Object.entries(D.words).find(([k])=>k.startsWith('en:minute'));return{w:w&&w[1],undo:!!document.getElementById('undob'),cardOpen:!!document.querySelector('#sh .lq')}});
 assert.ok(r.w&&r.w.s===1&&r.w.prep===1&&r.w.tr==='dakika','eklendi+hazırlanacak '+JSON.stringify(r));assert.ok(!r.cardOpen,'sözlük açılmadı');assert.ok(r.undo,'geri al çubuğu');
