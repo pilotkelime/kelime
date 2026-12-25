@@ -62,11 +62,13 @@ Cümle, sayfa ve kaydırma modları bütün dillerde aynı görünür ve aynı d
 | O15 | Ders kaldığı yerde açılır. Biten ders sonda açılır ve sonda kalır; ancak kullanıcı oynatırsa baştan başlar. Bir cümleye dokunursa oradan sürer. | Geçti (v958); telefonda görülmedi |
 | O16 | Cümle modunda cümlenin yeri uzunluğuna bağlıdır. Kısa ve orta cümle hep aynı yerden, üst kenarla ortanın arasından başlar. Cümle uzadıkça yukarı çıkar; çok uzunsa düğmelerin altındaki ilk boşluktan başlar, düğmelere yapışmaz. Alttaki kelime listesi cümlenin yerini değiştirmez. | Geçti (v962); telefonda görülmedi |
 | O17 | Üst satırda sürenin üstünde dersin kaç kez dinlendiği yazar. Ders sonuna gelince, en az yarısı gerçekten çalmışsa 1 artar; ileri atlama sayılmaz. Playlist’te dinlenen de sayılır, YouTube uygulamasında dinlenen sayılmaz. Oynat tuşu tekrar tuşunun hemen solundadır; video gizliyken ya da alt çubuk kapalıyken görünür. | Geçti (v962); telefonda görülmedi |
+| O18 | Akan çizgi her okuma modunda okunan kelimenin hemen altındadır; çeviri açık da olsa kapalı da olsa, cümle satır ortasında da başlasa. | Geçti (v969); telefonda görülmedi |
 
 ### Yapılan işler: okuma
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 25.12 | v969 | Sayfa modunda çeviri kapalıyken akan çizgi kelimenin ilerisinden gidiyordu, düzeldi | library.js `pen2Show` | O18 |
 | 25.12 | v962 | Cümle modunda cümle daha yukarıdan başlıyor, uzunluğuna göre yer değiştiriyor; oynat tuşu tekrarın yanına geçti; dinleme sayacı geldi | library.js `lxSentLift`, `lxHearEnd`, `vlRowHtml`; playlist.js | O8, O16, O17 |
 | 25.12 | v961 | Ders kelimelerinde kutunun sağ ucu ok oldu; her basış kelimenin sıradaki cümlesine gidiyor | library.js `lwLine`, `lwOcc`, `lwGoRow` | O14 |
 | 25.12 | v960 | Öbeğin içindeki kelime kendi seviyesinin renginde görünüyor, öbeğin seviyesi ayrı gösteriliyor | lingq.js `markPhrases`, `ctxSi`; library.js `lxSenseColor` | O4, A9 |
@@ -402,6 +404,7 @@ Bir yere dokunmadan önce buraya bakılır: orası başka neyi etkiler, hangi te
 | Ders üst satırı | Bütün modlar, küçük ekran, alt çubuk gizliyken oynatma | O8, O17, M7 | lesson-row-v935, top-play-collapsed, hear-count-lift-v962, prog-count-v855 |
 | Cümle modunda cümlenin yeri | Videolu ve metin dersi, çeviri, kelime listesi, alt çubuk | O16 | hear-count-lift-v962, sent-lift |
 | Sayfa modu | Kesirli ekran genişliği, çeviri blokları, otomatik bilinen yapma | O9 | vl-page-align, vl-page-tr-together |
+| Akan çizgi | Sayfa, kaydırma ve cümle modu; çeviri açık/kapalı; kelime altı anlam; sayfa çevirme | O18 | pen-page-inline-v969, video-pen-v954, page-flow-lines, pen-follow |
 | Ses ve video zamanı | Üç modda metin takibi, ses-video geçişi, YouTube’da devam | L4, L5 | video-sync-v936, video-map-v927, lingq-ts-autofix |
 | Menü ve ayar penceresi | 64 menü, seçim işareti, kaydırma, kapanma | M3–M5 | menu-standard-v939 |
 | Arama kutusu | Sözlük, kütüphane, Keşfet, kart tarayıcısı | M6 | search-boxes-v888 |
