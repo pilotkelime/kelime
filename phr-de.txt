@@ -448,3 +448,220 @@ durchsetzen	setze|setzt|setzen|setzte|setztest|setzten|setz ~~ durch
 durchlesen	lese|liest|lesen|lest|las|lasen|lies ~~ durch
 darstellen	stelle|stellst|stellt|stellen|stellte|stelltest|stellten|stell ~~ dar
 wahrnehmen	nehme|nimmst|nimmt|nehmen|nehmt|nahm|nahmst|nahmen|nimm ~~ wahr
+# Depodan (tools/sozluk-depo/oneriye.py): hazır kartı olan yaygın öbekler
+an die Hand nehmen	an die Hand nehmen|genommen
+in die Arme nehmen	in die Arme nehmen|genommen
+auf die Seite legen	auf die Seite legen|gelegt
+eine Leistung erbringen	eine Leistung erbringen|erbracht
+alles in Ordnung
+einen Rekord brechen	einen Rekord brechen|gebrochen
+einen Test machen	einen Test machen|gemacht
+außer Kraft setzen	außer Kraft setzen|gesetzt
+ans Licht kommen	ans Licht kommen|gekommen
+in den Griff bekommen	in den Griff bekommen
+unter einen Hut bringen	unter einen Hut bringen|gebracht
+sich ein Bild machen	sich ein Bild machen|gemacht
+das reicht
+zum Stehen kommen	zum Stehen kommen|gekommen
+im Krankenhaus
+einen Termin vereinbaren	einen Termin vereinbaren|vereinbart
+in Aussicht stellen	in Aussicht stellen|gestellt
+oh Gott
+um Entschuldigung bitten	um Entschuldigung bitten|gebeten
+in diesem Augenblick
+in die Praxis umsetzen	in die Praxis umsetzen|umgesetzt
+ein Ziel verfolgen	ein Ziel verfolgen|verfolgt
+die Hoffnung aufgeben	die Hoffnung aufgeben|aufgegeben
+in der Praxis
+einen Unfall haben	einen Unfall haben|gehabt
+keine Chance haben	keine Chance haben|gehabt
+keine Zeit verlieren	keine Zeit verlieren|verloren
+einen Spaziergang machen	einen Spaziergang machen|gemacht
+auf der Bühne stehen	auf der Bühne stehen|gestanden
+den Anschein erwecken	den Anschein erwecken|erweckt
+die Hand heben	die Hand heben|gehoben
+nichts zu danken
+auf Hochtouren laufen	auf Hochtouren laufen|gelaufen
+eine Familie gründen	eine Familie gründen|gegründet
+in den Schatten stellen	in den Schatten stellen|gestellt
+nächstes Mal
+Tag und Nacht
+in die Lage versetzen	in die Lage versetzen|versetzt
+einen Abschluss machen	einen Abschluss machen|gemacht
+ein Versprechen halten	ein Versprechen halten|gehalten
+als Nächstes
+den Mund aufmachen	den Mund aufmachen|aufgemacht
+Essen machen	Essen machen|gemacht
+im Ausland
+ein Zeichen setzen	ein Zeichen setzen|gesetzt
+ein Kind bekommen	ein Kind bekommen
+den Mund halten	den Mund halten|gehalten
+komm schon
+das Leben genießen	das Leben genießen|genossen
+Angst bekommen	Angst bekommen
+auf die Welt kommen	auf die Welt kommen|gekommen
+den Eindruck haben	den Eindruck haben|gehabt
+ein Ergebnis erzielen	ein Ergebnis erzielen|erzielt
+in dem Fall
+zum Ende kommen	zum Ende kommen|gekommen
+in Rente gehen	in Rente gehen|gegangen
+die Kontrolle haben	die Kontrolle haben|gehabt
+aus dem Weg räumen	aus dem Weg räumen|geräumt
+mit eigenen Augen sehen	mit eigenen Augen sehen|gesehen
+zur Verantwortung ziehen	zur Verantwortung ziehen|gezogen
+ein Kompliment machen	ein Kompliment machen|gemacht
+Gott sei Dank
+ein Praktikum machen	ein Praktikum machen|gemacht
+ein Geräusch machen	ein Geräusch machen|gemacht
+Kann ich Ihnen helfen
+auf der ganzen Welt
+in der Vergangenheit
+außer Kontrolle geraten	außer Kontrolle geraten
+außer Acht lassen	außer Acht lassen|gelassen
+die Oberhand gewinnen	die Oberhand gewinnen|gewonnen
+zum Schweigen bringen	zum Schweigen bringen|gebracht
+tief in die Tasche greifen	tief in die Tasche greifen|gegriffen
+in Atem halten	in Atem halten|gehalten
+auf Nummer sicher gehen	auf Nummer sicher gehen|gegangen
+sich in den Kopf setzen	sich in den Kopf setzen|gesetzt
+große Augen machen	große Augen machen|gemacht
+eine Ausbildung anfangen	eine Ausbildung anfangen|angefangen
+um Himmels willen
+eine Straftat begehen	eine Straftat begehen|begangen
+am Anfang stehen	am Anfang stehen|gestanden
+gestern Abend
+einen guten Job machen	einen guten Job machen|gemacht
+unter die Lupe nehmen	unter die Lupe nehmen|genommen
+in Gang setzen	in Gang setzen|gesetzt
+über Bord werfen	über Bord werfen|geworfen
+in Form von
+die Schuld geben	die Schuld geben|gegeben
+Angst haben	Angst haben|gehabt
+im Jahr
+eine Entscheidung treffen	eine Entscheidung treffen|getroffen
+sich Gedanken machen	sich Gedanken machen|gemacht
+ein Foto machen	ein Foto machen|gemacht
+auf die Straße gehen	auf die Straße gehen|gegangen
+ein Problem lösen	ein Problem lösen|gelöst
+in der Nacht
+im Kopf haben	im Kopf haben|gehabt
+eine Lösung finden	eine Lösung finden|gefunden
+zu tun haben	zu tun haben|gehabt
+Lust haben	Lust haben|gehabt
+die Daumen drücken	die Daumen drücken|gedrückt
+ins Fettnäpfchen treten	ins Fettnäpfchen treten|getreten
+den Kopf verlieren	den Kopf verlieren|verloren
+in aller Ruhe
+in der Zwischenzeit
+auf eigene Faust
+auf lange Sicht
+unter vier Augen
+unter der Bedingung
+von vornherein
+mit der Zeit
+mit Hilfe
+zum letzten Mal
+zu Besuch
+so bald wie möglich
+so weit
+hin und zurück
+Tag für Tag
+Schritt für Schritt
+kreuz und quer
+kein Wunder
+guten Appetit
+gute Besserung
+wie wäre es mit
+Glück haben	Glück haben|gehabt
+Pech haben	Pech haben|gehabt
+Hunger haben	Hunger haben|gehabt
+Durst haben	Durst haben|gehabt
+es eilig haben	es eilig haben|gehabt
+die Nase voll haben	die Nase voll haben|gehabt
+Spaß machen	Spaß machen|gemacht
+Sorgen machen	Sorgen machen|gemacht
+Schluss machen	Schluss machen|gemacht
+eine Pause machen	eine Pause machen|gemacht
+einen Fehler machen	einen Fehler machen|gemacht
+ernst nehmen	ernst nehmen|genommen
+Rücksicht nehmen	Rücksicht nehmen|genommen
+zur Kenntnis nehmen	zur Kenntnis nehmen|genommen
+Stellung nehmen	Stellung nehmen|genommen
+eine Frage stellen	eine Frage stellen|gestellt
+in Frage stellen	in Frage stellen|gestellt
+einen Antrag stellen	einen Antrag stellen|gestellt
+auf die Probe stellen	auf die Probe stellen|gestellt
+im Mittelpunkt stehen	im Mittelpunkt stehen|gestanden
+unter Druck stehen	unter Druck stehen|gestanden
+in Verbindung stehen	in Verbindung stehen|gestanden
+Schlange stehen	Schlange stehen|gestanden
+in Ordnung bringen	in Ordnung bringen|gebracht
+zum Ausdruck bringen	zum Ausdruck bringen|gebracht
+zur Sprache bringen	zur Sprache bringen|gebracht
+in Gefahr bringen	in Gefahr bringen|gebracht
+auf den Punkt bringen	auf den Punkt bringen|gebracht
+in Betracht kommen	in Betracht kommen|gekommen
+zur Ruhe kommen	zur Ruhe kommen|gekommen
+ums Leben kommen	ums Leben kommen|gekommen
+zu spät kommen	zu spät kommen|gekommen
+zu kurz kommen	zu kurz kommen|gekommen
+auf die Idee kommen	auf die Idee kommen|gekommen
+zustande kommen	zustande kommen|gekommen
+in Erfüllung gehen	in Erfüllung gehen|gegangen
+zu Ende gehen	zu Ende gehen|gegangen
+verloren gehen	verloren gehen|gegangen
+auf die Nerven gehen	auf die Nerven gehen|gegangen
+Kontakt aufnehmen	Kontakt aufnehmen|aufgenommen
+in Kontakt bleiben	in Kontakt bleiben|geblieben
+am Leben bleiben	am Leben bleiben|geblieben
+einen Beitrag leisten	einen Beitrag leisten|geleistet
+Geld ausgeben	Geld ausgeben|ausgegeben
+Geld verdienen	Geld verdienen|verdient
+einen Tipp geben	einen Tipp geben|gegeben
+Wert legen	Wert legen|gelegt
+Verantwortung tragen	Verantwortung tragen|getragen
+eine Rede halten	eine Rede halten|gehalten
+im Auge behalten	im Auge behalten
+sich Zeit nehmen	sich Zeit nehmen|genommen
+sich freuen	sich freuen|gefreut
+sich erinnern	sich erinnern|erinnert
+sich gewöhnen	sich gewöhnen|gewöhnt
+sich kümmern	sich kümmern|gekümmert
+sich verlassen	sich verlassen
+sich konzentrieren	sich konzentrieren|konzentriert
+sich beschweren	sich beschweren|beschwert
+sich bewerben	sich bewerben|beworben
+sich entscheiden	sich entscheiden|entschieden
+sich ärgern	sich ärgern|geärgert
+sich verlieben	sich verlieben|verliebt
+Ahnung haben	Ahnung haben|gehabt
+Wahrheit sagen	Wahrheit sagen|gesagt
+eines Tages
+in Verbindung bringen	in Verbindung bringen|gebracht
+Fußball spielen	Fußball spielen|gespielt
+in die Hand nehmen	in die Hand nehmen|genommen
+auf den Kopf stellen	auf den Kopf stellen|gestellt
+Zeit verbringen	Zeit verbringen|verbracht
+viel Geld verdienen	viel Geld verdienen|verdient
+ins Leben rufen	ins Leben rufen|gerufen
+keine Ahnung haben	keine Ahnung haben|gehabt
+eine Weile
+zur Welt bringen	zur Welt bringen|gebracht
+in Bewegung setzen	in Bewegung setzen|gesetzt
+vor allen Dingen
+keine Lust haben	keine Lust haben|gehabt
+auf den Grund gehen	auf den Grund gehen|gegangen
+zur Welt kommen	zur Welt kommen|gekommen
+auf den Weg bringen	auf den Weg bringen|gebracht
+in Richtung
+an dieser Stelle
+Art und Weise
+im Weg stehen	im Weg stehen|gestanden
+keine Angst
+in die Höhe
+im Stich lassen	im Stich lassen|gelassen
+ins Ausland gehen	ins Ausland gehen|gegangen
+das letzte Wort haben	das letzte Wort haben|gehabt
+in Auftrag geben	in Auftrag geben|gegeben
+aus dem Weg gehen	aus dem Weg gehen|gegangen
+zum Vorschein kommen	zum Vorschein kommen|gekommen
