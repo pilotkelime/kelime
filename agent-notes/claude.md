@@ -1706,3 +1706,8 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - Kılavuza v970 satırı da eklendi (o sürümde atlanmıştı).
 
 ## 25.12.2026 — red-auto-v830 DÜZELDİ (yalnız test, sürüm artmadı): v879 kuralı (metni eksik kart resme gitmez, lxSlotReady) testin eksik metinli kartlarını tutuyordu. Resim kuyruğu testlerinde kartın çeviri/ipucu/tür/seviyesi tam olmalı. known-failing listesinden çıktı.
+## 25.12.2026 — depo kartını Gemini'ye yazdırma DENEMESİ (Pilot 20:18: "hatasız sağlam metodu seçelim"). Karar bekliyor, görev KURULMADI, kart yüklenmedi
+- 100 aday (50 en, 25 de, 25 ru) → 92 kart, 8 doğru atlama. gemini-4-neon-high, yönerge KART-GEMINI-YAZIM.md + KURALLAR.md. İçerik iyi; bütün kartlar okundu, yanlış anlam görülmedi.
+- TUZAK: agy cevabı uzunsa (~8.000 bayttan sonra) aktarımda harf çoğalıyor ("locaal", "sentencee_tr"), JSON bozuluyor. ÇARE: iş başına en 7, de 6, ru 5 kelime (≤8 KB). Çift boşluk koddan düzeltilir. Emoji cevapları ~1,5 KB, etkilenmez.
+- İkinci göz (ayrı Gemini işi, KART-GEMINI-KONTROL.md, kart yazarını görmez): 92 kartta 34 küçük kusur buldu (gevşek eş anlamlı, yanlış köken ipucu, 1-2 çeviri); çoğu haklı. Kaçırdıkları: nosedive 🛬, объехать ↪️. Yani Claude'un son okuması gerekli.
+- Önerilen sıra: yaz → denetle.py → ikinci göz → Claude hepsini okur, düzeltir → prova.cjs → yükle.
