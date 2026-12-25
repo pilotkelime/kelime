@@ -304,24 +304,19 @@ const wordSpans=box=>[...box.querySelectorAll('.w')];
 // v393: iki kelime arasındaki metin (kelimeler ayrı kaplayıcı içinde olsa da çalışır: sesli ders görünümü)
 function gapText(a,b){try{const r=document.createRange();r.setStartAfter(a);r.setEndBefore(b);return r.toString()}catch(e){return null}}
 function gapOk(a,b){const t=gapText(a,b);return t!==null&&t.length<4&&!/[.!?;:\n]/.test(t)}
-// v946: öbek adayı + aynı cümledeki sonraki 5 kelime (lxPhNot için; cümle/noktalama sınırında durur)
-function lxPhTail(sp,i,n){const o=[];for(let j=i;j<sp.length&&j<i+n+5;j++){if(j>=i+n&&!gapOk(sp[j-1],sp[j]))break;o.push(norm(sp[j].textContent))}return o}
-function markPhrases(box,l){if(!box)return;const sp=wordSpans(box),idx={};
+function markPhrases(box,l){if(!box)return;const sp=wordSpans(box);
  // v394: önce eski işaretleri temizle (yeniden çağrılabilir olsun)
- sp.forEach(t=>{if(t.dataset.ph==null)return;if(t.classList.contains('ph-w')&&t.dataset.ow!==undefined){t.classList.remove('s0','s1','s2','l1','l2','l3','l4','l5');t.dataset.ow.split(' ').filter(Boolean).forEach(c=>t.classList.add(c))}t.classList.remove('ph','ph-k','ph-l','ph-b','ph-x','ph-y','ph-w');t.classList.remove('gl-ph');t.style.removeProperty('--gl-dx');t._phG=null;delete t.dataset.ph;delete t.dataset.pi;delete t.dataset.pln});
- for(const k in D.words){if(!k.startsWith(l+':'))continue;const ph=k.slice(l.length+1),e=D.words[k];if(!/\s/.test(ph)||!e.s||e.s==2||e.s==3)continue;const parts=norm(ph).split(/\s+/);(idx[parts[0]]=idx[parts[0]]||[]).push([parts,k]);
-  /* v860: kayıtlı öbeğin çekimli biçimleri de eşleşir (worry about → worried about) */try{if(typeof lxPhVar==='function')for(const tk of lxPhVar(l,ph))for(const f of(typeof tk[0]==='string'?[tk[0]]:tk[0]))if(f!==parts[0]||tk.length!==parts.length||tk.some((x,j)=>x!==parts[j]))(idx[f]=idx[f]||[]).push([[f,...tk.slice(1)],k])}catch(_){}}
- if(!Object.keys(idx).length){try{lxPhSug(box,l)}catch(_){}return}
- // v394: eşleşmeleri topla; uzun öbek önce, aynı uzunlukta metinde önce gelen; çakışan öbek ASLA kısmen çizilmez
- const M=[];sp.forEach((s,i)=>{for(const[parts,k]of idx[norm(s.textContent)]||[]){let ok=true;for(let j=1;j<parts.length&&ok;j++){const t=sp[i+j];ok=!!t&&(typeof parts[j]==='string'?norm(t.textContent)===parts[j]:parts[j].has(norm(t.textContent)))&&gapOk(sp[i+j-1],t)}if(ok&&!(typeof lxPhNot==='function'&&lxPhNot(l,lxPhTail(sp,i,parts.length),0,parts.length)))M.push({i,n:parts.length,k})}});
- M.sort((a,b)=>b.n-a.n||a.i-b.i);const used=new Set();
- for(const m of M){let free=true;for(let j=0;j<m.n;j++)if(used.has(m.i+j)){free=false;break}if(!free)continue;for(let j=0;j<m.n;j++)used.add(m.i+j);
+ sp.forEach(t=>{if(t.dataset.ph==null)return;if(t.classList.contains('ph-w')&&t.dataset.ow!==undefined){t.classList.remove('s0','s1','s2','l1','l2','l3','l4','l5');t.dataset.ow.split(' ').filter(Boolean).forEach(c=>t.classList.add(c))}t.classList.remove('ph','ph-k','ph-l','ph-b','ph-x','ph-y','ph-w');t.classList.remove('gl-ph');t.style.removeProperty('--gl-dx');t._phG=null;delete t.dataset.ph;delete t.dataset.pi;delete t.dataset.pln;delete t.dataset.pgx});
+ // v948: kayıtlı öbek de öneriyle AYNI eşleştiriciyi kullanır (phrsug.js fit): çekim (worried about), araya giren zamir/nesne (blow it up), ayrılan fiil (rufe … an)
+ const idx=lxPhIndex(l,e=>e.s&&e.s!=2&&e.s!=3);
+ if(!idx.size){try{lxPhSug(box,l)}catch(_){}return}
+ for(const m of lxPhFind(l,idx,sp.map(s=>norm(s.textContent)),i=>gapText(sp[i-1],sp[i]))){
   const w=D.words[m.k];let cl=w.s==2?'ph-k':'ph-l',pv=w.s==1?((typeof lvW==='function'?lvW(w).lv:w.lv)||1):0;
   // v853 (Pilot: "up to" bu cümledeki anlamı biliniyor ama sarı boyalı): öbeğin rengi de CÜMLEDEKİ anlamının seviyesidir; o anlam biliniyorsa öbek boyanmaz, altına anlam yazılmaz
   if(pv){try{const cx=typeof lxSpanCtx==='function'?lxSpanCtx(sp[m.i]):null;if(cx&&cx.s){const c={l,word:m.k.slice(l.length+1),s:cx.s};if(ctxKnown(w,cx.tr,c))continue;/* bilinen öbek gibi: hiç işaretlenmez */else pv=Math.max(1,Math.min(4,ctxLv(w,cx.tr,c)))}}catch(_){}}
-  for(let j=0;j<m.n;j++){const t=sp[m.i+j];
+  for(let j=0;j<m.n;j++){const t=sp[m.ix[j]],jn=j<m.n-1&&m.ix[j+1]===m.ix[j]+1,jp=j>0&&m.ix[j]===m.ix[j-1]+1;if(j&&!jp)t.dataset.pgx='1';
    t.dataset.ow=[...t.classList].filter(c=>/^(s[0-3]|l[1-5])$/.test(c)).join(' ');
-   t.classList.add('ph',cl);if(j<m.n-1)t.classList.add('ph-x');if(j>0)t.classList.add('ph-y');t.dataset.ph=m.k;t.dataset.pi=m.i;t.dataset.pln=m.n;
+   t.classList.add('ph',cl);if(jn)t.classList.add('ph-x');if(jp)t.classList.add('ph-y');t.dataset.ph=m.k;t.dataset.pi=m.i;t.dataset.pln=m.n;
    if(pv&&!t.classList.contains('sa')&&!t.classList.contains('s3')){/* v946 (kılavuz O4): öbek tek parça, tek renktir; kelimenin kendi seviyesi öbeğin içinde görünmez */{t.classList.remove('s0','s1','s2','l1','l2','l3','l4','l5');t.classList.add('s1','l'+pv,'ph-w')}}}}
  try{lxPhSug(box,l)}catch(_){}lxPhUnify(box)}
 function lxPhUnify(box){if(!box)return;try{lxPhSugUnify(box)}catch(_){} const grp={};box.querySelectorAll('.w.ph').forEach(x=>{if(x.dataset.ph==null)return;const g=x.dataset.ph+'@'+x.dataset.pi;(grp[g]=grp[g]||[]).push(x)});
@@ -331,7 +326,9 @@ function cardAt(span,box,src,lang){if(span&&span.dataset&&span.dataset.acr&&span
  // v355 (LingQ gibi): öbeğin içindeki kelimeye ilk dokunuş o kelimenin kendi anlamını açar; aynı kelimeye ikinci dokunuş öbeği açar
  if(span.dataset.ph){const same=window._phTap&&window._phTap.span===span&&Date.now()-window._phTap.t<45000;if(same){window._phTap=null;
   // v641: öbeğin sınırları komşu kelimelerden bulunur (pi başka bir kutuya göre sayılmış olabilir → eskiden hata veriyordu)
-  const g=x=>x&&x.dataset&&x.dataset.ph===span.dataset.ph&&x.dataset.pi===span.dataset.pi;while(a>0&&g(sp[a-1]))a--;while(b<sp.length-1&&g(sp[b+1]))b++}else window._phTap={span,t:Date.now()}}openSel(sp,a,b,t,src,lang)}
+  const g=x=>x&&x.dataset&&x.dataset.ph===span.dataset.ph&&x.dataset.pi===span.dataset.pi;while(a>0&&g(sp[a-1]))a--;while(b<sp.length-1&&g(sp[b+1]))b++;
+  // v948: metindeki biçim kayıttan farklıysa (blow it up, worried about, rufe … an) kayıtlı öbeğin kartı açılır, boş bir "blow it up" kartı değil
+  const pt=span.dataset.ph.slice(lang.length+1);if(norm(selText(sp,a,b))!==norm(pt)){card(pt,src,lang,{canL:a>0&&gapOk(sp[a-1],sp[a]),canR:b<sp.length-1&&gapOk(sp[b],sp[b+1]),L:()=>openSel(sp,a-1,b,t,src,lang),R:()=>openSel(sp,a,b+1,t,src,lang),one:()=>openSel(sp,t,t,t,src,lang)});return}}else window._phTap={span,t:Date.now()}}openSel(sp,a,b,t,src,lang)}
 function openSel(sp,a,b,t,src,lang){const ext={canL:a>0&&gapOk(sp[a-1],sp[a]),canR:b<sp.length-1&&gapOk(sp[b],sp[b+1]),
   L:()=>openSel(sp,a-1,b,t,src,lang),R:()=>openSel(sp,a,b+1,t,src,lang),one:a!==b?()=>openSel(sp,t,t,t,src,lang):null,
   dl:a<t?()=>openSel(sp,a+1,b,t,src,lang):null,dr:b>t?()=>openSel(sp,a,b-1,t,src,lang):null};

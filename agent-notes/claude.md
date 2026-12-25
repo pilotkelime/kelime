@@ -1568,3 +1568,10 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - modes2.js SM_EMO: kelimeden sonraki 1–3 emoji birlikte temizlenir (eskiden yalnız ilki; boşluk doldurda ikincisi soruda kalırdı). ai.js (4 yönerge), claudefix.js, KURALLAR.md, kart şablonları aynı kuralı söyler. denetle.py: >3 emoji ve iki anlamda aynı emoji hata; --emoji cümlesiz liste basar (ikinci bakışta okunur).
 - Test: kart-emoji-v947 (4 dil × 2 tema; eski kodda düşer). Önceden kırık: depo-gor-v920 (.lxdg-in açılmıyor, v946'da da aynı). Telefonda GÖRÜLMEDİ.
 - Depodaki ~32.500 kartın emojisi HENÜZ düzeltilmedi. Deneme: en-1005, 100 anlamın 77'si değişti, Pilot'a gösterildi, yüklenmedi. Düzeltme paketi adı önek 3 olmalı (…-3NNN.json): sira.py sırayı bozmaz, sozlukdepo.js sonraki tarih/adı geçerli sayar.
+## 25.12.2026 — v948: araya kelime giren öbekler (Pilot, TED dersi: "We blow it up" altında 'esmek' yazıyordu)
+- phrsug.js `fit()`: blow it up · blow the building up · rufe dich morgen an (→ anrufen) · благодарю вас за. Metin, kayıtlı öbek, listeler aynı işlev. Kurallar: okuma-kurallari.md v948.
+- phr-en: ~120 fiil `~`; phr-de: 143 ayrılan fiil `~~`; phr-ru: 3. Listede olmayan ama sözlüğe eklenen İngilizce "fiil + up/down/out…" aynı kuralı kendiliğinden alır (`ents`, NOSEP hariç).
+- "put it on the table", "take it off the shelf", "take a day off" öbek SAYILMAZ (PREP/AFT/NOUNX). Kılavuz: O13.
+- "＋ Ekle" artık bu cümledeki anlamı ve bu cümleyi örnek olarak yazar (eskiden ilk aday + metnin başı).
+- Denetim: Brown + europarl metinlerinde elle bakıldı. Test: phrase-split-fit (tarayıcısız), phrase-split (4 örnek x 6 yüzey). Telefonda GÖRÜLMEDİ.
+- v946'nın lxPhNot'u (O6) ile birleştirildi: phrsug.js notPh() → match() ve lxPhFind(). lxPhTail ve lxPhVar kalktı; metindeki eşleştirmeyi yalnız lxPhFind yapar.

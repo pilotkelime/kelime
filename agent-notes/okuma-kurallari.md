@@ -47,3 +47,8 @@ Ek yüzeyler: kelime kartı (`card()` lingq.js), sözlük (lemma.js).
 - ÖBEK KELİMEDEN ÖNCE GELİR: kelime sık bir öbeğin (phr-<dil>.txt) içindeyse tek başına anlamı yazılmaz, öbeğin tek anlamı ortaya yazılır (lxWordGloss içinde `phGl`). Boyanmayan öbek (ayar kapalı / önceki derste görüldü / biliniyor) `data-phq` ile, bilinen öbek ayrıca `data-phk` ile işaretlenir.
 - Öbek zemini opaktır (`--phsc`, `--bg` ile karışım). Sarı/noktalı kelime önerinin içinde rengini bırakır, mavi kelime korur (v901 kuralının yerine geçer).
 - PLAYWRIGHT_PATH verilmezse gloss-context, gloss-known-clean, gloss-sense-known, pink-phrase hiç çalışmadan düşer.
+
+## v948 eklemeleri
+- ARAYA KELİME GİREN ÖBEK: tek eşleştirici phrsug.js `fit()`. Öneri (`lxPhSug`), kayıtlı öbek (`markPhrases`), cümle/ders listeleri (`lxPhrasesIn`) hepsi onu kullanır; ayrı eşleştirici yazma. Dönen `ix` bitişik olmayabilir: öbeğin kelimelerini "komşu mu" diye değil `data-ph/pi` (`data-phs/psi`) ile topla. Boşluktan sonraki parça `data-pgx`.
+- Liste işaretleri: `~` araya zamir (en: kısa nesne de) girebilir; `~~` ayrılan fiil (de), ön ek cümlecik sonunda. Tek kelimelik anahtar (`anrufen`) `lxPhSolo` ile öbek sayılır.
+- Zamir öbeğin parçası gibi boyanır; araya giren nesne kendi rengini ve anlamını korur.

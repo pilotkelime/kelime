@@ -1,11 +1,11 @@
-# Lexora öbek önerileri (İngilizce). Satır: öbek (kök biçim). * = çekimlenen fiil. a|b = seçenek. "kök<TAB>kalıp" da olur.
+# Lexora öbek önerileri (İngilizce). Satır: öbek (kök biçim). * = çekimlenen fiil. a|b = seçenek. ~ = araya zamir ya da kısa nesne girebilir (blow it up). "kök<TAB>kalıp" da olur.
 *worry about
 *care about
 *think about
 *talk about
 *complain about
 *dream about
-*bring about
+*bring ~ about
 *come about
 *set about
 *go about
@@ -61,13 +61,13 @@ used to
 *hold on
 *keep on
 *move on
-*put on
-*try on
-*turn on
-*switch on
+*put ~ on
+*try ~ on
+*turn ~ on
+*switch ~ on
 *get on
 *get on with
-*take on
+*take ~ on
 *catch on
 *come on
 *work on
@@ -119,14 +119,14 @@ used to
 *result in
 *participate in
 *give in
-*fill in
-*hand in
+*fill ~ in
+*hand ~ in
 *check in
 *break in
 *join in
 *set in
-*take in
-*turn in
+*take ~ in
+*turn ~ in
 *engage in
 *invest in
 *specialize in
@@ -142,121 +142,121 @@ used to
 *graduate from
 *hear from
 *escape from
-*find out
-*figure out
-*work out
-*carry out
+*find ~ out
+*figure ~ out
+*work ~ out
+*carry ~ out
 *turn out
-*point out
+*point ~ out
 *run out
-*sort out
+*sort ~ out
 *set out
 *stand out
 *break out
 *come out
-*give out
+*give ~ out
 *go out
 *hang out
 *look out
 *make out
 *pass out
-*pick out
-*put out
-*rule out
-*take out
-*try out
-*wear out
-*check out
+*pick ~ out
+*put ~ out
+*rule ~ out
+*take ~ out
+*try ~ out
+*wear ~ out
+*check ~ out
 *drop out
-*fill out
-*leave out
+*fill ~ out
+*leave ~ out
 *sell out
 *watch out
-*wipe out
-*give up
-*pick up
-*set up
-*make up
-*take up
-*bring up
+*wipe ~ out
+*give ~ up
+*pick ~ up
+*set ~ up
+*make ~ up
+*take ~ up
+*bring ~ up
 *come up
 *end up
 *grow up
-*look up
+*look ~ up
 *show up
 *turn up
-*wake up
-*break up
+*wake ~ up
+*break ~ up
 *catch up
-*cheer up
-*clean up
+*cheer ~ up
+*clean ~ up
 *come up against
-*dress up
-*hang up
-*hold up
-*keep up
-*mess up
-*mix up
-*put up
+*dress ~ up
+*hang ~ up
+*hold ~ up
+*keep ~ up
+*mess ~ up
+*mix ~ up
+*put ~ up
 *sign up
 *speak up
 *stand up
 *stand up for
-*sum up
-*back up
-*blow up
-*build up
-*call up
-*line up
+*sum ~ up
+*back ~ up
+*blow ~ up
+*build ~ up
+*call ~ up
+*line ~ up
 *live up to
-*open up
-*use up
-*warm up
-*break down
-*calm down
-*cut down
+*open ~ up
+*use ~ up
+*warm ~ up
+*break ~ down
+*calm ~ down
+*cut ~ down
 *cut down on
-*let down
-*put down
+*let ~ down
+*put ~ down
 *settle down
-*shut down
-*slow down
-*turn down
-*write down
+*shut ~ down
+*slow ~ down
+*turn ~ down
+*write ~ down
 *come down
 *go down
 *sit down
 *lie down
-*narrow down
-*pass down
-*take down
+*narrow ~ down
+*pass ~ down
+*take ~ down
 *get over
-*take over
-*hand over
+*take ~ over
+*hand ~ over
 *go over
-*think over
-*look over
-*pull over
-*turn over
+*think ~ over
+*look ~ over
+*pull ~ over
+*turn ~ over
 *come over
-*run over
-*put off
-*take off
-*call off
-*pay off
-*show off
-*set off
-*cut off
-*drop off
+*run ~ over
+*put ~ off
+*take ~ off
+*call ~ off
+*pay ~ off
+*show ~ off
+*set ~ off
+*cut ~ off
+*drop ~ off
 *get off
 *go off
-*kick off
-*lay off
-*turn off
-*switch off
+*kick ~ off
+*lay ~ off
+*turn ~ off
+*switch ~ off
 *wear off
-*see off
-*give off
+*see ~ off
+*give ~ off
 *come across
 *get across
 *run across
@@ -269,33 +269,33 @@ used to
 *get into
 *talk into
 *come back
-*give back
+*give ~ back
 *go back
-*pay back
-*hold back
+*pay ~ back
+*hold ~ back
 *look back
-*get back
-*call back
-*take back
+*get ~ back
+*call ~ back
+*take ~ back
 *cut back
 *go through
 *get through
 *look through
 *come through
 *fall through
-*see through
+*see ~ through
 *go ahead
 *get ahead
 *get along
 *come along
 *go along
 *get away
-*give away
+*give ~ away
 *go away
-*put away
+*put ~ away
 *run away
-*take away
-*throw away
+*take ~ away
+*throw ~ away
 *pass away
 *stay away
 *keep away
@@ -305,19 +305,19 @@ used to
 *go by
 *come by
 *look around
-*turn around
+*turn ~ around
 *come around
-*show around
+*show ~ around
 *get around
 *hang around
 *fall apart
-*take apart
-*tell apart
+*take ~ apart
+*tell ~ apart
 *fall behind
 *leave behind
-*bring together
+*bring ~ together
 *get together
-*put together
+*put ~ together
 *come together
 *go without
 *do without
@@ -733,3 +733,37 @@ point of view
 state of the art
 matter of fact
 piece of cake
+# v948: ayrılabilen fiiller
+*lock ~ up
+*eat ~ up
+*tie ~ up
+*wrap ~ up
+*fill ~ up
+*beat ~ up
+*tear ~ up
+*fold ~ up
+*cover ~ up
+*heat ~ up
+*speed ~ up
+*tidy ~ up
+*lift ~ up
+*tear ~ down
+*knock ~ down
+*burn ~ down
+*bring ~ down
+*track ~ down
+*throw ~ out
+*hand ~ out
+*blow ~ out
+*cross ~ out
+*kick ~ out
+*help ~ out
+*let ~ out
+*print ~ out
+*bring ~ back
+*send ~ back
+*put ~ back
+*blow ~ away
+*clear ~ away
+*let ~ in
+*plug ~ in
