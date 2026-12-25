@@ -5580,3 +5580,11 @@ body[data-gloss-bg="on"] :is(#txt,#vls,#vpage,#vsent) .w.ph.l4.hasgl{border-bott
 .lesson-words-list .lw-line>:is([data-k=lq],[data-k=kn])>small{flex:1 1 0;min-width:0;margin:0;white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;text-align:left}
 /* v958: "Ders bitti / Dersi Bitir" düğmesi açıkken son cümle onun üstünde kalır */
 body.vlscrollmode:has(#vlFinishCta:not([hidden])) #v .vlscroll-content{padding-bottom:calc(164px + env(safe-area-inset-bottom))!important}
+/* v959: dersin sonunda iki eşit düğme: Dersi Bitir | Sonraki ders (sıradaki yoksa tek düğme tam genişlik) */
+.vl-finish-cta{flex-direction:row;align-items:stretch;gap:8px;padding:0;min-height:0;border:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;cursor:default}
+.vl-finish-cta>button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;margin:0;padding:7px 10px;border:1px solid color-mix(in srgb,var(--ac) 70%,var(--line));border-radius:16px;background:var(--card);color:var(--fg);box-shadow:0 8px 26px #0005;font-weight:800;text-align:center}
+.vl-finish-cta>button[hidden]{display:none!important}
+.vl-finish-cta>.nx{background:#2f8f57;border-color:#2f8f57;color:#fff}
+.vl-finish-cta>.nx :is(span,small){color:#fff}
+.vl-finish-cta>button>small{display:block;width:100%}
+.vfin.vfin-nx{margin-top:0;background:#2f8f57;color:#fff}

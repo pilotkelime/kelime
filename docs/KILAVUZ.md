@@ -108,11 +108,13 @@ Lexi modu, eski adıyla Anki modudur. Pilot “Anki modu” veya “AnkiDroid”
 | A6 | Zamanlama kullanıcının Anki’siyle aynıdır. | Geçti |
 | A7 | Çok anlamlı kelime, bütün anlamları “Biliyorum” olunca bilinen sayılır. | Geçti |
 | A8 | Kart resmi tam boydur, köşeleri hafif yuvarlaktır; cevap sayfanın üstünden açılır. | Test yok |
+| A9 | **Ekranda hangi seviye yazıyorsa düğme onu değiştirir.** Çok anlamlı kelimede cümledeki anlamın seviyesi değişir, öbür anlamlar aynı kalır; kelimenin seviyesi en zayıf anlamınkidir. Liste, metin rengi, balon, ders kelimeleri, kart ve Lexi modu aynı anda aynı sayıyı gösterir. Bütün düğmeler tek yoldan geçer; “Geri al” hepsini eski hâline getirir. | Geçti (v959); telefonda görülmedi |
 
 ### Yapılan işler: kart ve Lexi modu
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 25.12 | v959 | Cümle altındaki listeden, balondan ve ders kelimelerinden verilen seviye artık ekranda yazan anlama işleniyor (über hatası) | library.js `lxQuickLevel`, `lxSenseApply`; lingq.js `ctxSi` | A9, Y4 |
 | 25.12 | v947 | Emoji kuralı kondu, 2–3 emojili cümle bütün modlarda temizleniyor, depo denetçisi emojiyi de listeliyor | modes2.js, ai.js, claudefix.js, tools/sozluk-depo | K10 |
 | 25.12 | v946 | Anki modunun adı uygulamanın her yerinde Lexi modu oldu | ankidroid.js, anki.js, stats.js | M8 |
 | 25.12 | v946 | Yeni kart bilgisi düzeltildi: her 20 kartta 17 kelime, en çok 3 öbek | anki.js | A2 |
@@ -173,6 +175,7 @@ Her şey sade, ortalı ve tek yerdedir; aynı işi yapan iki düğme olmaz.
 | L4 | Dersin videosu varsa bulunup derse bağlanır. Yazı, videodaki konuşmayla birlikte ilerler. | Eşleme testi geçti; 322 dersin videosu metni tutmadı |
 | L5 | LingQ derslerinde LingQ’nun kendi cümle zamanları aynen kullanılır. | Geçti |
 | L16 | Video–yazı senkronu her gece ölçülür. Doğru çıkan ders kaydedilir ve bir daha ölçülmez; yalnız yeni ya da ölçülmemiş dersler sıraya girer. | Araç 10 gerçek dersle denendi |
+| L17 | Ders sonunda “Dersi Bitir”in yanında ve bitiş sayfasında “Sonraki ders” vardır. Ders bitmiş sayılır, bu dersten sonraki bitmemiş ders açılır; o ders depodaysa inip açılır. | Geçti (v959); telefonda görülmedi |
 | L6 | Ders sonu çalışması yalnız o dersin kelimeleriyledir, zayıf olanlar önce gelir. | Geçti |
 | L7 | Yüklenen her dosya, seçili dil ne olursa olsun kendi dilinin bölümüne gider. | Test yok |
 | L8 | My Mistakes dersinde Türkçe ders metnine karışmaz. Çözülen hata yeniden sorulmaz. | Test geçti; çözülen hata kısmına ayrıca bakılmadı |
@@ -191,6 +194,7 @@ Her şey sade, ortalı ve tek yerdedir; aynı işi yapan iki düğme olmaz.
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 25.12 | v959 | Ders sonuna ve bitiş sayfasına “Sonraki ders” geldi; sıradaki ders depodaysa kendisi iniyor | library.js `lxNextLes`, `lxFinSkip` | L17 |
 | 25.12 | v942 | Yapay zekâ menüsü yalnız açık olan dersi gönderiyor | library.js | M10 |
 | 25.12 | v940 | 816 derste video ile yazı cümle cümle eşlendi | vidsync, library.js | L4 |
 | 25.12 | v939 | Bütün menüler tek kalıba geçti | menu.js | M3 |
@@ -236,11 +240,12 @@ Bir iş, dokunduğu her kural denetlenmeden yayınlanmaz.
 6. Sürümü bir artır, yayınla ve bu kılavuzu güncelle.
 7. Raporda kural numaralarını ver. Telefonda görülmeyen iş için “telefonda görülmedi” de.
 
-Üç kural her sürümde geçerlidir:
+Dört kural her sürümde geçerlidir:
 
 - **Y1:** Kelime, seviye, resim ve tekrar geçmişi hiçbir değişiklikte kaybolmaz.
 - **Y2:** Yalnız deneme kartlarında denenmiş iş, “düzeldi” diye bildirilmez.
 - **Y3:** Verilen hiçbir iş atlanmaz. Biten ve açık işler sorulduğunda hemen söylenir.
+- **Y4:** Bir bilgi birden çok yerde görünüyor ya da birden çok düğmeyle değişiyorsa tek kaynaktan okunur ve tek yoldan yazılır. Yeni düğme kendi kaydını yazamaz. Yayından önce her düğme basılır ve bütün ekranların aynı sonucu gösterdiği denetlenir. “Değişti” uyarısı, ekran gerçekten değişmediyse hatadır.
 
 ### Yapılan işler: kılavuz ve test
 
@@ -348,9 +353,10 @@ Bir yere dokunmadan önce buraya bakılır: orası başka neyi etkiler, hangi te
 | Öbek gösterimi | Kelime rengi, tek kelimenin anlamı, öbek penceresi, ders kelime listesi | O3–O7, O13 | kilavuz-v946, phrase-fill-v901, phrase-underline, phrase-first-v906, phrase-overlap, phrase-frame-undo, phrase-split, phrase-split-fit |
 | Ders kelime listesi | Süzgeçler, arama sonuçları, kart, cümleye gitme (6 yüzey) | O10, O14, M7 | lw-goto-v957, lw-context, lw-search-compact-v907, lesson-list-sense-v851 |
 | Dersin kaldığı yer | Bitiş ekranı, oynat düğmesi, YouTube ve ses oynatıcısı, cümleye gitme, mod değişimi | O10, O14, O15 | finished-stays-end-v958, lesson-resume-v907, finish-actions, no-auto-finish, keep-place-v852 |
+| Ders sonu | Bitiş düğmesi, bitiş sayfası, geri tuşu, depodan ders indirme | L6, L17, O15 | next-lesson-v959, finish-screen, finish-actions, course-rest-v937 |
 | Kelime altı anlam | Satır aralığı, öbek ortalama, ders listesindeki anlam, cümledeki seviye | O2, O5, O9 | surface-parity, phrase-ctx-v853, lesson-list-sense-v851 |
 | Kelimeye dokunma | Küçük pencere, kart, video duraklatma, geri tuşu, okuma konumu | O10, K7, S3 | keep-place-v852, peek-phrase-steps, foreign-back-v933 |
-| Seviye değiştirme | Ders rengi, Lexi modu sırası, bilinen sayısı, anlam kartları, eşitleme | A4–A7 | known-leaves-returns-v858, sense-cards-anki, known-count, level-new-v827 |
+| Seviye değiştirme | Cümle altındaki liste, balon, ders kelimeleri, kart, ders rengi, Lexi modu sırası, bilinen sayısı, anlam kartları, eşitleme | A4–A7, A9, Y4 | level-one-rule-v959, level-link-sync, sense-level, dict-lv-multi, known-leaves-returns-v858, sense-cards-anki, known-count, level-new-v827 |
 | Yeni kart sırası | Günlük sınır, öbek payı, Gemini resim sırası | A1–A3, R3 | ad-quota-freq, new-phrase-cap, gemini-export-study-order |
 | Kart metni | Resim eşleşmesi, öteki anlam kartları, biçim çevirileri, eşitleme | K1–K4, K9, K10, R1, R2 | kart-emoji-v947, picture-text-first-v879, claude-fix-trev, en-syn-v817 |
 | Kök bağlantısı | Kartın anlamı, resim ödünç alma, bilinen sayısı, Lexi modu kart sayısı | K8, A7 | root-fix-v834, form-tr-auto-v840, pic-borrow-v928 |

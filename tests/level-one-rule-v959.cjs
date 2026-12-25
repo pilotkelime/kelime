@@ -1,0 +1,34 @@
+// v959 (kılavuz A9): GÖSTERİLEN NEYSE O DEĞİŞİR. Seviye nereden değiştirilirse değiştirilsin (cümle altındaki liste, kelime balonu, ders kelimeleri, kart) ekrandaki sayı aynı anda o seviyeye geçer;
+// öbür anlamların seviyesi değişmez, kelimenin seviyesi en zayıf anlamdır, "Geri al" her kaydı eski hâline getirir.
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
+const FX={de:{w:'über',s:'Dann reden wir über deine Tante.',tr:'O zaman senin teyzen hakkında konuşalım.',m:['üzerinde, üstünde','hakkında','-den fazla'],f:'reden',base:'redend'},en:{w:'over',s:'We are talking over the plan now.',tr:'Şimdi plan hakkında konuşuyoruz.',m:['üzerinde, üstünde','hakkında','bitmiş'],f:'talking',base:'talk'},ru:{w:'над',s:'Мы работаем над новым планом.',tr:'Yeni plan hakkında çalışıyoruz.',m:['üzerinde, üstünde','hakkında','yukarısında'],f:'работаем',base:'работать'}};
+// kayıt türleri: hangi kayıtla kurulursa kurulsun kural aynı
+const KIND={'sl yok':()=>({}),'sl var':()=>({sl:{0:3,1:1,2:2}}),'anlam kartlı':()=>({sl:{0:3,1:1,2:2},kids:1}),'tek anlam':()=>({one:1}),'biçim (of)':()=>({form:'of'}),'biçim (lem)':()=>({form:'lem'}),'anlam belirsiz':()=>({sl:{0:2,1:3,2:4},notr:1})};
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});let bad=0,n=0;
+for(const L of Object.keys(FX))for(const V of['video','metin']){const p=await(await b.newContext({serviceWorkers:'block',viewport:{width:412,height:883}})).newPage(),err=[];p.on('pageerror',e=>err.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load|net::|CORS/.test(m.text()))err.push(m.text())});
+ await p.route(/translate|wiktionary|youtube|ytimg|googleapis|accounts\.google|wikipedia/,r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);
+ const R=await p.evaluate(async([L,V,F,KN])=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),out=[];const T=t=>t.toLowerCase(),root=V==='video'?'#vsent':'#p',txt=V==='video'?'#vsent .vt':'#txt';D.lang=L;D.readerPrefs={gloss:'learn'};D.vmini=true;
+  const set=o=>{for(const k of Object.keys(D.words))delete D.words[k];const kk=L+':'+F.w,tr=F.m.map((m,i)=>(i+1)+'. '+m).join('\n');
+   if(o.form){const bk=L+':'+F.base;D.words[bk]={w:F.base,l:L,s:1,lv:1,tr:'1. çalışmak\n2. konuşmak',sl:{0:3,1:1}};D.words[L+':'+T(F.f)]=o.form==='of'?{w:T(F.f),l:L,s:1,lv:1,of:bk}:{w:T(F.f),l:L,s:1,lv:1,lem:bk,tr:'konuşan'};return T(F.f)}
+   D.words[kk]={w:F.w,l:L,s:1,lv:1,tr:o.one?'hakkında':tr,...(o.sl?{sl:{...o.sl}}:{})};if(o.sl)D.words[kk].lv=Math.min(...Object.values(o.sl));
+   if(o.kids)[0,1,2].forEach(i=>D.words[kk+'#'+(i+1)]={w:F.w,l:L,s:1,lv:o.sl[i],of:kk,sn:i+1,tr:F.m[i]});return F.w};
+  const snap=()=>JSON.stringify(Object.fromEntries(Object.keys(D.words).sort().map(k=>{const w=D.words[k];return[k,[w.s,w.lv,w.sl||null,w.susp||false]]})));
+  const show=async(o)=>{D.texts=[V==='video'?{id:'v',l:L,n:'V',t:F.s,cues:[{a:0,b:4,t:F.s,tr:o.notr?'':F.tr}],yt:'https://www.youtube.com/watch?v=aaaaaaaaaaa'}:{id:'t',l:L,n:'T',t:F.s,trs:{0:o.notr?'':F.tr}}];D.vlMode='sent';D.rdMode0='sent';DV++;openL(0);await W(250)};
+  const row=w=>[...document.querySelectorAll(root+' .vswr')].find(r=>T(r.dataset.t)===T(w)),circ=w=>{const r=row(w);return r?r.querySelector('.lvc').textContent:'yok'},span=w=>[...document.querySelectorAll(txt+' .w')].find(e=>T(e.textContent)===T(w)),col=w=>{const e=span(w);return e?([...e.classList].find(c=>/^l\d$/.test(c))||([...e.classList].find(c=>/^s\d$/.test(c)))):'yok'};
+  const OPT={'sl yok':{},'sl var':{sl:{0:3,1:1,2:2}},'anlam kartlı':{sl:{0:3,1:1,2:2},kids:1},'tek anlam':{one:1},'biçim (of)':{form:'of'},'biçim (lem)':{form:'lem'},'anlam belirsiz':{sl:{0:2,1:3,2:4},notr:1}};
+  for(const K of KN)for(const lv of[4,1,2])for(const how of['liste','balon','ders kelimeleri']){const o=OPT[K],w=set(o);await show(o);const before=snap(),c0=circ(w),keys=Object.keys(D.words),mk=o.form?L+':'+F.base:L+':'+F.w,sl0=D.words[mk].sl?{...D.words[mk].sl}:null;let done=true;
+   if(how==='liste'){row(w).querySelector('.lvc').click();await W(30);const cur=(document.querySelector('#sh2 .lvp-row .cur')||{}).textContent;if(cur!==c0)out.push([K,lv,how,'seçicide seçili '+cur+' listede '+c0]);document.querySelector('#sh2 .lvp-row [data-q="'+lv+'"]').click()}
+   else if(how==='balon'){span(w).click();await W(60);const bt=document.querySelector(`.lxpk [data-sq="${lv}"],.lxpk [data-bq="${lv}"],.lxpk [data-q="${lv}"]`);if(!bt)done=false;else bt.click()}
+   else{const x=D.texts[0],r=lessonWordRows(x).find(r=>T(r.t)===T(w));if(!r)done=false;else lxQuickLevel(r.t,r.st,L,lv,undefined,r.key);}
+   if(!done){out.push([K,lv,how,'düğme yok']);continue}await W(120);const c1=circ(w),k1=col(w),r1=lessonWordRows(D.texts[0]).find(r=>T(r.t)===T(w));
+   if(c1!==String(lv))out.push([K,lv,how,'liste '+c1]);if(k1!=='l'+lv)out.push([K,lv,how,'renk '+k1]);if(!r1||r1.lv!==lv)out.push([K,lv,how,'ders kelimeleri '+(r1&&r1.lv)]);
+   const m=D.words[mk];if(m.sl){const vals=Object.values(m.sl).map(Number);if((m.lv||1)!==Math.min(...vals))out.push([K,lv,how,'genel seviye '+m.lv+' en zayıf değil '+JSON.stringify(m.sl)]);if(sl0){const ch=Object.keys(m.sl).filter(i=>m.sl[i]!==sl0[i]);if(ch.length>1)out.push([K,lv,how,'öbür anlam da değişti '+JSON.stringify([sl0,m.sl])])}
+    if(o.kids)[0,1,2].forEach(i=>{const c=D.words[mk+'#'+(i+1)];if(c.lv!==m.sl[i])out.push([K,lv,how,'anlam kartı '+(i+1)+' '+c.lv+'≠'+m.sl[i]])})}
+   const msg=document.querySelector('#undob span')?.textContent||'';if(how!=='balon'&&!new RegExp('seviye '+lv).test(msg))out.push([K,lv,how,'uyarı '+msg]);
+   if(document.querySelector('#undob button')){document.querySelector('#undob button').click();await W(90);if(snap()!==before)out.push([K,lv,how,'geri al tam değil',before,snap()]);if(circ(w)!==c0)out.push([K,lv,how,'geri alınca liste '+circ(w)+' (önce '+c0+')'])}else if(how!=='balon')out.push([K,lv,how,'geri al yok']);
+   document.querySelectorAll('.lxpk,#sh2,#undob').forEach(e=>e.remove());out.n=(out.n||0)+1}
+  // "Biliyorum": yalnız cümledeki anlam biter, öbür anlamlar öğrenilmeye devam eder
+  {const w=set(OPT['sl var']);await show({});row(w).querySelector('.lvc').click();await W(30);document.querySelector('#sh2 .lvp-ok').click();await W(120);const m=D.words[L+':'+F.w];if(m.s!==1||m.sl[1]!==5||m.sl[0]!==3||m.sl[2]!==2||row(w))out.push(['biliyorum',JSON.stringify([m.s,m.sl]),!!row(w)])}
+  return{out:out.slice(0,14),tot:out.length,n:out.n}},[L,V,FX[L],Object.keys(KIND)]);
+ n+=R.n;const ok=!R.tot&&!err.length;if(!ok)bad++;console.log((ok?'ok   ':'FAIL ')+L+' '+V+' '+R.n+' durum'+(ok?'':' '+R.tot+' '+JSON.stringify(R.out)+' '+err.slice(0,3).join('|')));await p.context().close()}
+console.log(bad?'FAIL':'PASS '+n);await b.close();process.exit(bad?1:0)})();

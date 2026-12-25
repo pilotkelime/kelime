@@ -1640,3 +1640,10 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - "Kaldığın yer"e çekme, kullanıcı o an bir yere atladıysa (vlSeeking) artık yapılmaz.
 - Metin dersi Kaydırma modu: x.rs=[cümle, ekrandaki y, en altta mı].
 - Biten derste düğme "✓ Ders bitti"; son cümleyi örtmez. Test: finished-stays-end-v958. Telefonda GÖRÜLMEDİ.
+
+## 25.12.2026 — v959: SEVİYE TEK KAPI (Pilot 16:30: "listeden über'i 4 yaptım, uyarı geldi, liste değişmedi... artık olmasın") + Sonraki ders (16:32)
+- Neden: gösteren yer ctxLv → sl[cümledeki anlam]; yazan yer (lvPicker, lxQuickLevel, lwQuickLevel) yalnız w.lv. Ayrıca balonda lem'li biçim (denke → denk) kökün seviyesini güncellemiyordu.
+- KURAL A9/Y4: gösterilen anlamın sırası ctxSi() ile bulunur; seviyeyi değiştiren her şey lxQuickLevel → lxLinkLevel → lxSenseApply'dan geçer. Yeni düğmede setLevel'ı DOĞRUDAN çağırma. (Karttaki .slv düğmeleri ve Lexi modu kendi anlamını zaten bilir: lxSenseLevelSet / slSync.)
+- Test level-one-rule-v959: 3 dil x video/metin x 7 kayıt türü x 3 seviye x 3 düğme (378 durum) + geri al. Yeni düğme gelirse teste 'how' olarak ekle.
+- Sonraki ders: lxNextLes (kütüphane + depo sırası), lxNextGo, lxFinSkip (bitiş sayfasını atlar). depoAdd(k,id,2) = indir ve biten dersin yerine aç.
+- lv-picker ve ctx-sense testleri önceden kırıktı. Telefonda GÖRÜLMEDİ.
