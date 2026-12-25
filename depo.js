@@ -54,6 +54,7 @@ async function add(k,lqid,open){if(busy){try{toast('Önceki ders iniyor, birazda
   const r=importPackData({kind:'kelime-dersleri',v:2,from:'depo',at:Date.now(),courses:[{...C,cat:c.cat||C.cat||'',lvl:C.lvl||c.lvl||null,lessons:ls}]});
   say('');try{toast(lqid?'Ders eklendi':'✅ '+r.nL+' ders eklendi'+(r.nU?', '+r.nU+' ders güncellendi':''))}catch(e){}
   if(open&&lqid){const i=D.texts.findIndex(x=>x&&x.l===c.l&&x.lqid==lqid);const sh=document.getElementById('sh2');if(sh)sh.remove();if(i>=0){openL(i);return}}
+  if(tab==='course'){document.getElementById('sh2')?.remove();const y=scrollY;draw();scrollTo(0,y);return}
   paint();const sh=document.getElementById('sh2');if(sh){if(sh.dataset.les)lessonSheet(k,sh.dataset.les);else courseSheet(k)}}
  catch(e){say('');try{toast(/GIRIS/.test(e.message)?'Google izni gerekli: tekrar dene.':'Olmadı: '+e.message)}catch(_){}}
  finally{busy=false}}
@@ -152,6 +153,19 @@ window.lxDepoHits=function(q,l){const qq=String(q||'').trim().toLocaleLowerCase(
  if(!L.length&&!C.length)return'';const by=(a,b)=>(b.lk||0)-(a.lk||0)||a.n.localeCompare(b.n,'tr');C.sort(by);L.sort((a,b)=>(a[1][1].length-b[1][1].length)||by(a[0],b[0]));
  const row=(k,id,i,t,s)=>`<button type="button" class="depo-l" onclick="${id==null?`depoCourse('${H(k)}')`:`depoLesson('${H(k)}',${+id})`}"><span class="depo-li" aria-hidden="true">${ico(i)}</span><span class="depo-ln"><b>${H(t)}</b><small>${H(s)}</small></span><span class="depo-ls" aria-hidden="true">${ico('chevron')}</span></button>`;
  return`<div class="sec"><h3>Keşfet’te bulunanlar <small>${L.length+C.length}</small></h3></div><div class="lib-dhits">${L.slice(0,30).map(([c,x])=>row(c.k,x[0],x[3]===1?'headphones':x[3]===2?'video':'text',x[1],[c.n,lvn(c.lvl),mm(x[2])].filter(Boolean).join(' · '))).join('')}${C.slice(0,12).map(c=>row(c.k,null,'books',c.n,['Kurs',lvn(c.lvl),c.nl+' ders'].filter(Boolean).join(' · '))).join('')}</div>`+(L.length>30||C.length>12?`<button type="button" class="lx-btn lx-btn-secondary depo-more" onclick="depoSet('q',libQ);go('depo')">Hepsini Keşfet’te gör</button>`:'')};
+// v937 (Pilot 25.12: "kursuna git diyorum, başka ders yok gibi; TED Talks toplu bir kurs değil mi?"): Keşfet'ten TEK ders eklenen kursun ekranında ve ders içindeki
+// 'Kurstaki dersler' listesinde kursun depodaki kalan dersleri de görünür. Katalog cihazdaki kopyadan okunur, soru sormaz. Özel kurs (priv) ve toplama kurslar ('Derslerim') eşlenmez.
+function depoOf(c){if(!c||c.priv||c.hx||!IDX)return null;const ids=new Set(lessonsOf(c.id).map(([t])=>String(lxDepoId(t)))),nm=s=>String(s||'').trim().toLocaleLowerCase('tr'),K=(IDX.courses||[]).filter(k=>k.l===c.l),n=k=>k.les.reduce((a,x)=>a+(ids.has(String(x[0]))?1:0),0);
+ return(c.lqid&&K.find(k=>k.lqid==c.lqid))||K.filter(k=>nm(k.n)===nm(c.n)).map(k=>[n(k),k]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).map(x=>x[1])[0]||null}
+const LIM0=8;let openAll='';
+window.lxDepoRest=c=>{const k=depoOf(c);if(!k)return null;const hv=haveSet(),L=k.les.map((x,i)=>[x,i]).filter(([x])=>!hv.has(k.l+':'+x[0]));return{k,L,have:k.nl-L.length}};
+window.lxDepoRestHtml=c=>{const r=lxDepoRest(c);if(!r||!r.L.length)return'';const{k,L}=r,all=openAll===k.k,S=all?L:L.slice(0,LIM0);
+ return`<div class="sec"><h3>Kursun kalan dersleri <small>${L.length}</small></h3></div><p class="crs-rest-n">Kütüphanende ${r.have} / ${k.nl} ders var. Bir derse dokun: önizle, beğenirsen ekle.</p><button type="button" class="lx-btn lx-btn-primary crs-rest-all" onclick="depoAdd('${H(k.k)}')">${ico('plus')}<span>Kalan ${L.length} dersin hepsini ekle</span></button>
+ <div class="lib-dhits">${S.map(([x,i])=>`<button type="button" class="depo-l" onclick="depoLesson('${H(k.k)}',${+x[0]})"><span class="depo-li" aria-hidden="true">${ico(x[3]===1?'headphones':x[3]===2?'video':'text')}</span><span class="depo-ln"><b>${H(x[1])}</b><small>${H([(i+1)+'. ders',mm(x[2])].filter(Boolean).join(' · '))}</small></span><span class="depo-ls" aria-hidden="true">${ico('chevron')}</span></button>`).join('')}</div>${S.length<L.length?`<button type="button" class="lx-btn lx-btn-secondary depo-more" onclick="lxDepoRestAll('${H(k.k)}')">Hepsini göster (${L.length})</button>`:''}`};
+function restPaint(){if(tab!=='course')return;const e=document.getElementById('crsRest'),c=courseOf(D.curCourse);if(!e||!c)return;e.innerHTML=lxDepoRestHtml(c);
+ const r=lxDepoRest(c),n=document.getElementById('crsN'),t=document.getElementById('crsTop');if(!r||!r.L.length){if(t)t.innerHTML='';return}const dn=lessonsOf(c.id).filter(([x])=>x.done).length;
+ if(n)n.textContent=`${r.k.nl} dersin ${r.have} tanesi kütüphanende · ${dn} bitti`;if(t)t.innerHTML=`<button type="button" class="crs-more" onclick="document.getElementById('crsRest').scrollIntoView({behavior:'smooth',block:'start'})">${ico('books')}<span>Bu kursta ${r.L.length} ders daha var</span>${ico('down')}</button>`}
+window.lxDepoRestAll=k=>{openAll=k;restPaint()};window.lxDepoRestFill=()=>lxDepoReady().then(ok=>{if(ok)restPaint()});
 window.depoCourse=courseSheet;window.depoLesson=lessonSheet;window.depoOpenL=openLes;window.depoOpenC=openCrs;window.depoAdd=add;
 window.depoRefresh=()=>{say('Liste yenileniyor…');return loadIndex(true,true).then(()=>{say('');paint()}).catch(e=>say('Olmadı: '+(/GIRIS/.test(e.message)?'Google izni alınamadı.':e.message)))};
 window.depoDebug={loadIndex,main:async()=>{await loadIndex(false);return(LOC&&LOC.data)||null},get idx(){return IDX},set idx(v){IDX=v},reset(){IDX=null;LOC=null;MT='';freshAt=0;cache.clear()},wipe:()=>cp(null)};
