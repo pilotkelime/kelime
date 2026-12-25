@@ -16,11 +16,21 @@ function findLemma(l,word){const t=word.toLowerCase(),k=l+':'+t,w=D.words[k];if(
  if(!lemmaIdx)buildLemmaIdx();if(lemmaIdx[k]&&D.words[lemmaIdx[k]])return lemmaIdx[k];
  for(const x of lemmaCands(t,l)){const kk=l+':'+x;if(D.words[kk]&&!D.words[kk].of&&(D.words[kk].tr||D.words[kk].note))return kk}return null}
 // Resmi olmayan kök kelime, resmi olan çekimli biçiminin resmini ödünç alır (teddys→teddy). Eklemeli: var olan resme dokunmaz.
-function lxPicShare(force){try{if(!force&&D.picSh&&Date.now()-D.picSh<6*36e5)return 0;D.picSh=Date.now();if(!lemmaIdx)buildLemmaIdx();let n=0;
+// v928: ödünç resim yalnız ilk (resmin duracağı) anlamlar örtüşüyorsa verilir. Eskiden kökün herhangi bir anlamı yetiyordu: coating (türbin kaplaması) → coat, 1. anlam 'palto'.
+const lxPicFit=(w,r)=>{const f=x=>senseList(x)[0]||'';return !w.tr||!r.tr||mOverlap(f(w.tr),f(r.tr))};
+// Daha önce yanlış anlama ödünç verilmiş resmi kaldırır (biçimin kendi resmi durur) ve kökü yeniden çizim sırasına alır. Anlamı tutan ama cümlesi başka olan ödünç resim, yenisi gelene kadar kalır.
+function lxPicUnshare(){let n=0;const W=D.words,A=w=>w.imgs&&w.imgs.length?w.imgs:w.img?[w.img]:[],one=(w,x)=>{const a=A(w);if(a.length>1){w.imgs=a.map(y=>y===x?'lxslot_bos.png':y);w.img=w.imgs[0]}else{delete w.img;delete w.imgs}};
+ const sn={};for(const k in W){const w=W[k];if(w&&w.sn&&w.of)(sn[w.of]=sn[w.of]||[]).push(w)}
+ const see=(f,rk)=>{const w=W[f],r=W[rk];if(!w||!r||w===r||w.sn||r.of||r.s==3||picGood(r)||(r.gs||[]).includes(0))return;const x=A(r)[0];if(!x||x==='lxslot_bos.png'||A(w)[0]!==x)return;const fit=lxPicFit(w,r);if(fit&&(r.rd||[]).includes(0))return;
+  if(!fit){one(r,x);(sn[rk]||[]).forEach(c=>{if(A(c).includes(x))one(c,x)});if(r.gsh)delete r.gsh[0];delete r.picSh;r.amod=Date.now()}r.rd=[...new Set([0,...(r.rd||[])])].sort((a,b)=>a-b);n++};
+ for(const k in W){const w=W[k];if(!w||w.sn)continue;if(w.picSh)see(w.picSh,k);const rk=w.of||w.lem;if(rk)see(k,rk)}
+ return n}
+function lxPicShare(force){try{if(!force&&D.picFx===928&&D.picSh&&Date.now()-D.picSh<6*36e5)return 0;D.picSh=Date.now();D.picFx=928;if(!lemmaIdx)buildLemmaIdx();let n=lxPicUnshare();
  for(const[k,w]of Object.entries(D.words)){if(!w||w.of||w.s===3||!(w.img||(w.imgs&&w.imgs.length)))continue;const l=k.slice(0,k.indexOf(':')),t=k.slice(k.indexOf(':')+1);let rk=lemmaIdx[k];
   if(!rk||rk===k||!D.words[rk]){rk=null;for(const x of lemmaCands(t,l)){const kk=l+':'+x;if(kk!==k&&D.words[kk]&&!D.words[kk].of&&(D.words[kk].tr||D.words[kk].note)){rk=kk;break}}}
-  const r=rk&&D.words[rk];if(!r||w.nolink||l==='en'&&lxIndependentForms.has(t)||!(w.lem===rk||w.tr&&r.tr&&mOverlap(w.tr,r.tr))||r.of||r.s===3||r.img||(r.imgs&&r.imgs.length))continue;r.img=w.img||w.imgs[0];r.imgAt=r.imgAt||Date.now();r.picSh=k;n++}
+  const r=rk&&D.words[rk];if(!r||w.nolink||l==='en'&&lxIndependentForms.has(t)||!(w.lem===rk||w.tr&&r.tr)||!lxPicFit(w,r)||r.of||r.s===3||r.img||(r.imgs&&r.imgs.length))continue;r.img=w.img||w.imgs[0];r.imgAt=r.imgAt||Date.now();r.picSh=k;n++}
  if(n){DV++;save()}return n}catch(e){return 0}}
+setInterval(()=>{try{if(window.booted&&typeof D!=='undefined'&&D.picFx!==928&&!saving&&!noSave&&document.visibilityState==='visible')lxPicShare()}catch(e){}},15000);// v928: sözlük açılmadan da bir kez çalışır
 // Sözlük ekranı
 let dq='';
 const dfLvSet=f=>f.lv&&f.lv!=='all'?new Set(String(f.lv).split(',').filter(Boolean)):null;// v600: seviye çoklu seçim ('1,2,k')
