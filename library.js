@@ -1219,12 +1219,12 @@ function vlScrubInit(){const el=document.querySelector('.vprog');if(!el||el._sc)
   // v627: kelime altı anlam açıksa çizgi her zaman anlamların altından geçer (anlamı olmayan kelimede de aynı hizada)
   // v631: çizgi kelimenin hemen altından geçer (kelime ile altındaki anlamın arasından); satır içinde yükseklik sabit
   let gp=0;if(wel&&wel.classList.contains('hasgl')){if(!wel._fs)wel._fs=parseFloat(getComputedStyle(wel).fontSize)||18;gp=lxGlPad()*wel._fs}
-  const y0=r.bottom-gp+1,w=Math.max(110,Math.min(200,h*5.5)),rowEl=wel.closest('.vs,.vps,.vt,#vsent')||wel.parentElement,ref=rowEl.getBoundingClientRect().top,lk=vlIdx+':'+Math.round((wel.offsetTop||0)/Math.max(8,h*.6)),same=p2x!==null&&p2lk===lk;
+  const y0=r.bottom-gp+1,w=Math.max(110,Math.min(200,h*5.5)),rowEl=wel.closest('.vs,.vps,.vt,#vsent')||wel.parentElement,/* v969: satır içi kutuda (sayfa modunun cümlesi .vps) çizginin sıfır noktası cümlenin İLK satır parçasıdır, bütün cümlenin dış kutusu değil. Eskiden satır ortasında başlayan cümlede çizgi o kadar ileriden gidiyor, sayfa/sütun atlayan cümlede dikeyde kayıyordu */rr=rowEl.getClientRects()[0]||rowEl.getBoundingClientRect(),ref=rr.top,lk=vlIdx+':'+Math.round((wel.offsetTop||0)/Math.max(8,h*.6)),same=p2x!==null&&p2lk===lk;
   if(!same&&p2x!==null&&p2lk!=null&&p2lk.split(':')[0]===String(vlIdx)&&pen2.style.display==='block'){pen2.classList.remove('fadein');pen2.classList.add('glide');clearTimeout(pen2Show.gt);pen2Show.gt=setTimeout(()=>pen2&&pen2.classList.remove('glide'),200)}
   if(!same||Math.abs(hx-p2x)>w*1.6)p2x=hx;else p2x+=(hx-p2x)*.55;
   // v641: satır içinde yükseklik sabit ama sayfaya bağlı (satırın kendi konumuna göre) → sayfa kayınca çizgi metinle birlikte kayar
   const off0=y0-ref;p2off=same&&p2off!=null?Math.min(p2off,off0):off0;const y=ref+p2off;p2y=y;p2k=vlIdx;p2lk=lk;const par=wel.parentElement.getBoundingClientRect(),lf=p2x-w*.82,cl=Math.max(0,par.left-lf),cr=Math.max(0,lf+w-par.right-8);
-  const rr=rowEl.getBoundingClientRect();pen2.style.display='block';pen2.style.width=w+'px';pen2.style.clipPath='inset(0 '+cr.toFixed(1)+'px 0 '+cl.toFixed(1)+'px)';pen2.style.transform='translate('+(lf-rr.left-(rowEl.clientLeft||0)).toFixed(1)+'px,'+(p2off-(rowEl.clientTop||0)).toFixed(1)+'px)'}
+  pen2.style.display='block';pen2.style.width=w+'px';pen2.style.clipPath='inset(0 '+cr.toFixed(1)+'px 0 '+cl.toFixed(1)+'px)';pen2.style.transform='translate('+(lf-rr.left-(rowEl.clientLeft||0)).toFixed(1)+'px,'+(p2off-(rowEl.clientTop||0)).toFixed(1)+'px)'}
  window.vlPenStart=function(){if(run)return;run=true;lastK=-2;requestAnimationFrame(tick)};
 let sx=0,sy=0,dx=0,on=false,lock=0,el=null;
  function box(){return document.getElementById('vsent')}
