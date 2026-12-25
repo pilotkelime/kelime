@@ -11,11 +11,13 @@ const r=await p.evaluate(async()=>{const now=Date.now(),o={};D.lang='en';D.words
  delete conf().xtr489;D.words['en:old#1']={w:'old',l:'en',s:1,lv:1,tr:'x',en:'a',ex:'An old man.',deck:'D',of:'en:old',sn:1,sc:{t:0},imgs:['1.jpg']};D.words['en:old#2']={w:'old',l:'en',s:1,lv:1,tr:'y',en:'b',ex:'Old times.',deck:'D',of:'en:old',sn:2,sc:{t:0},imgs:['2.jpg']};D.words['en:old'].spl=2;
  senseSync();DV++;
  o.n1=D.words['en:new#1']&&D.words['en:new#1'].extr;o.n2=D.words['en:new#2']&&D.words['en:new#2'].extr;o.o1=D.words['en:old#1'].extr;o.o2=D.words['en:old#2'].extr||'';
- o.htmlHas=/🇹🇷/.test(await cardHtml(D.words['en:new#2'],false,false,true));o.htmlNone=!/🇹🇷/.test(await cardHtml(D.words['en:old#2'],false,false,true));return o});
+ /* v613: çeviri kart HTML'inde .lxtr içinde kurulur (sonunda 🇹🇷); kartın betiğindeki sabit 🇹🇷 sayılmasın diye yalnız görünen içerik okunur */
+ const body=async k=>{const d=new DOMParser().parseFromString(await cardHtml(D.words[k],false,false,true),'text/html');d.querySelectorAll('script,style').forEach(e=>e.remove());return{tr:[...d.querySelectorAll('.lxtr')].map(e=>e.textContent.trim()),text:d.body.textContent}};
+ o.has=await body('en:new#2');o.none=await body('en:old#2');return o});
 console.log(JSON.stringify(r));
-assert.equal(r.n1,'Bir yeni.');assert.equal(r.n2,'Yeni şey.');assert.equal(r.o1,'Yaşlı adam.','eski çocuk: ilk anlam extr dolmalı');assert.equal(r.o2,'');assert.ok(r.htmlHas&&r.htmlNone);
+assert.equal(r.n1,'Bir yeni.');assert.equal(r.n2,'Yeni şey.');assert.equal(r.o1,'Yaşlı adam.','eski çocuk: ilk anlam extr dolmalı');assert.equal(r.o2,'');assert.deepEqual(r.has.tr,['Yeni şey. 🇹🇷']);assert.deepEqual(r.none.tr,[]);assert.ok(/Old times/.test(r.none.text)&&!/🇹🇷/.test(r.none.text),'çevirisi olmayan cümlede bayrak yok '+r.none.text);
 // dokununca çeviri açılıyor mu
 await p.evaluate(async()=>{const h=await cardHtml(D.words['en:new#2'],false,false,true);document.body.insertAdjacentHTML('beforeend','<iframe id="tf" style="width:380px;height:500px"></iframe>');document.getElementById('tf').srcdoc=h});await p.waitForTimeout(800);
 const fr=p.frames().find(f=>f!==p.mainFrame()&&f.parentFrame());const fs=p.frames().filter(f=>f!==p.mainFrame());
-let ok=false;for(const f of fs){try{const r2=await f.evaluate(()=>{const d=document.querySelector('#qa div[onclick]');if(!d)return null;const t=d.querySelector('.xtr');const a=getComputedStyle(t).display;d.click();return[a,getComputedStyle(t).display]});if(r2){assert.deepEqual(r2,['none','block'],'dokununca çeviri açılmalı');ok=true}}catch(e){}}
+let ok=false;for(const f of fs){try{const r2=await f.evaluate(()=>{const d=document.querySelector('#qa .lxs[onclick]');if(!d)return null;const t=d.querySelector('.lxtr'),s=()=>getComputedStyle(t).display;const a=s();d.click();const b=s();d.click();return[a,b,s()]});if(r2){assert.deepEqual(r2,['none','block','none'],'dokununca çeviri açılmalı, yine dokununca kapanmalı');ok=true}}catch(e){}}
 assert.ok(ok,'iframe bulunamadı');assert.deepEqual(errs,[]);console.log('OK sense-sent-tr');await b.close()})().catch(e=>{console.error(e.message);process.exit(1)})

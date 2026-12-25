@@ -54,15 +54,15 @@ for(const L of Object.keys(FX))for(const S of SURF){const p=await mk();const F=F
  const ok=r.nm>0&&r.pn&&(!r.okN||r.okGl===F.okGl)&&!r.okPn&&!r.inList&&!p.__err.length;
  console.log((ok?'ok   ':'FAIL ')+L+' '+S+(ok?'':' '+JSON.stringify(r)+p.__err.join('|')));if(!ok)bad.push(L+':'+S);await p.close()}
 // ---- C) kart: özel isim değil / özel isim yap ----
-{const p=await mk();
+{const p=await mk(),full=async()=>{/* kelimeye dokununca önce balon açılır; tam kart 'Sözlük ›' ile */await p.waitForSelector('.lxpk [data-a="full"]',{timeout:4000});await p.evaluate(()=>document.querySelector('.lxpk [data-a="full"]').click())};
  await p.evaluate(()=>{D.words={'en:rob':{w:'rob',l:'en',s:1,lv:1,tr:'soymak'}};D.readerPrefs={gloss:'off'};const t='Rob: Hello I’m Rob.\nNeil: Hi Rob.\nRob: Hello Neil, I met Paris.';D.texts=[{id:'c1',l:'en',n:'T',t,trs:null}];cur=0;tab='lesson';mode='scroll';draw()});
  await p.waitForTimeout(500);
- await p.evaluate(()=>{[...document.querySelectorAll('#txt .w')].find(e=>e.textContent==='Rob').click()});await p.waitForSelector('#unign',{timeout:4000});
+ await p.evaluate(()=>{[...document.querySelectorAll('#txt .w')].find(e=>e.textContent==='Rob').click()});await full();await p.waitForSelector('#unign',{timeout:4000});
  const t1=await p.evaluate(()=>document.querySelector('#unign').textContent);assert(/Özel isim değil/.test(t1),t1);
  await p.evaluate(()=>document.querySelector('#unign').click());await p.waitForTimeout(300);
  const r=await p.evaluate(()=>({pn:D.pn&&D.pn['en:Rob'],ws:D.words['en:rob'].s,cls:[...document.querySelectorAll('#txt .w')].filter(e=>e.textContent==='Rob').map(e=>e.className)}));
  assert(r.pn===0&&r.ws===1,JSON.stringify(r));assert(r.cls.every(c=>!/\bpn\b/.test(c)),JSON.stringify(r));
- await p.evaluate(()=>{[...document.querySelectorAll('#txt .w')].find(e=>e.textContent==='Paris').click()});await p.waitForSelector('#pnb',{timeout:4000});
+ await p.evaluate(()=>{[...document.querySelectorAll('#txt .w')].find(e=>e.textContent==='Paris').click()});await full();await p.waitForSelector('#pnb',{timeout:4000});
  await p.evaluate(()=>document.querySelector('#pnb').click());await p.waitForTimeout(300);
  const r2=await p.evaluate(()=>({pn:D.pn['en:Paris'],cls:[...document.querySelectorAll('#txt .w')].filter(e=>e.textContent==='Paris').map(e=>e.className)}));
  assert(r2.pn===1&&r2.cls.every(c=>/\bpn\b/.test(c)),JSON.stringify(r2));

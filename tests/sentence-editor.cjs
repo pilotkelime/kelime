@@ -6,7 +6,7 @@ for(const S of['paged','vsent']){const ctx=await b.newContext({serviceWorkers:'b
  await p.evaluate(S=>{D.lang='en';D.readerPrefs={gloss:'off'};const t='There wasthe high-profile case in France. It was big. Wasthe end near? Yes.';
   if(S==='paged'){D.texts=[{id:'r1',l:'en',n:'BBC',t,trs:null}];tab='lesson';mode='read'}else{const cues=[{t:'There wasthe high-profile case in France.',a:0,e:3},{t:'It was big.',a:3,e:6},{t:'Wasthe end near?',a:6,e:9}];D.texts=[{id:'r1',l:'en',n:'BBC',t:cues.map(c=>c.t).join(' '),au:'x',cues}];D.vlMode='sent';tab='vlesson';mode='read'}cur=0;draw()},S);
  await p.waitForTimeout(800);
- await p.evaluate(()=>{[...document.querySelectorAll('#txt .w,#vsent .w')].find(e=>e.textContent==='wasthe').click()});await p.waitForSelector('#sh .lqw');
+ await p.evaluate(()=>{[...document.querySelectorAll('#txt .w,#vsent .w')].find(e=>e.textContent==='wasthe').click()});await p.waitForSelector('#lxpk .lxpk-dict');await p.waitForTimeout(400);/* v821: pencere açıldıktan sonraki ilk 250 ms'de dokunuş sayılmaz */await p.tap('#lxpk .lxpk-dict');/* v682: ilk dokunuş küçük pencere, kart 'Sözlük ›' ile */await p.waitForSelector('#sh .lqw');await p.waitForTimeout(400);
  await p.tap('#typol');await p.waitForSelector('#lxedt',{timeout:3000});
  const init=await p.evaluate(()=>({v:document.querySelector('#lxedt').value,shClosed:!document.querySelector('#sh .lqw')}));
  await p.fill('#lxedt','There was the high-profile case in France.');await p.waitForTimeout(150);

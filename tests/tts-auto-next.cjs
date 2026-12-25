@@ -6,7 +6,7 @@ const r=await p.evaluate(async()=>{D.lang='en';D.words={};D.ttsProv='device';win
  const o={};mode='read';openL(0,true);await new Promise(r=>setTimeout(r,600));o.pg0=LAY.lp;rdToggle();await new Promise(r=>setTimeout(r,4000));o.pg1=LAY.lp;o.last=LAY.pages.length-1;o.on1=rdOn||LAY.lp===LAY.pages.length-1;rdStop();
  D.rdAutoNext=false;openL(0,true);await new Promise(r=>setTimeout(r,500));const p0=LAY.lp;rdToggle();await new Promise(r=>setTimeout(r,3000));o.offStay=LAY.lp===p0&&!rdOn;rdStop();D.rdAutoNext=true;
  setMode('sent');await new Promise(r=>setTimeout(r,400));const x=D.texts[0];const s0=x.si;rdToggle();await new Promise(r=>setTimeout(r,1500));o.si=[s0,x.si];rdStop();
- window.readerPrefTab='read';rdMenu();await new Promise(r=>setTimeout(r,200));o.cb=[...document.querySelectorAll('#sh2 label.auto')].filter(l=>/otomatik devam/.test(l.textContent)).length;return o});
+ rdMenu();/* v798: ayar düğmesi hep Ders sekmesini açar; ayar Okuma sekmesinde */await new Promise(r=>setTimeout(r,200));[...document.querySelectorAll('#sh2 .reader-tabs button')].find(b=>b.textContent==='Okuma').click();await new Promise(r=>setTimeout(r,200));o.cb=[...document.querySelectorAll('#sh2 label.auto')].filter(l=>/otomatik devam/.test(l.textContent)).length;return o});
 console.log(JSON.stringify(r));
 chk('sayfa modu: sayfalar kendiliğinden ilerliyor, okuma sürüyor',r.pg1>r.pg0+1&&r.on1);
 chk('ayar kapalı: sayfa sonunda durur',r.offStay);

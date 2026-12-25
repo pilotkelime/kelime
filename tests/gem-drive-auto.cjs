@@ -3,8 +3,8 @@
 const {chromium}=require(process.env.PLAYWRIGHT_PATH);const assert=require('assert');
 (async()=>{const b=await chromium.launch(require('fs').existsSync('/usr/bin/google-chrome')?{executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']}:{});
 const p=await(await b.newContext({viewport:{width:384,height:824},serviceWorkers:'block'})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-const fs0=require('fs'),SQL0='/tmp/sqljs/node_modules/sql.js/dist/sql-asm.js';if(fs0.existsSync(SQL0))await p.route('**/sql.js/**/sql-asm.js',r=>r.fulfill({body:fs0.readFileSync(SQL0),contentType:'application/javascript'}));
-await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&window.lxGemDriveNow&&window.lxSlotAuto);
+const fs0=require('fs'),SQL0=require('path').join(__dirname,'../vendor/sql-asm.js');if(fs0.existsSync(SQL0))await p.route('**/sql.js/**/sql-asm.js',r=>r.fulfill({body:fs0.readFileSync(SQL0),contentType:'application/javascript'}));
+await p.addInitScript(()=>Object.defineProperty(navigator,'onLine',{get:()=>true}));/* bilgisayarın gerçek ağ durumu sonucu etkilemesin: Drive bu testte sahte */await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&window.lxGemDriveNow&&window.lxSlotAuto);
 const r=await p.evaluate(async()=>{
  const png=async c=>{const cv=new OffscreenCanvas(8,8),x=cv.getContext('2d');x.fillStyle=c;x.fillRect(0,0,8,8);return await cv.convertToBlob({type:'image/png'})};
  await putImgs([['a.png',await png('#f00')],['b.png',await png('#0f0')],['g1.png',await png('#00f')]]);

@@ -20,6 +20,7 @@ const r=await p.evaluate(async()=>{
   'de:arbeiten':{w:'arbeiten',l:'de',s:1,lv:1,tr:'işe yaramak',en:'to function',ex:'Wir müssen heute lange arbeiten.',tags:'Resim::Guncel',imgs:['a.png'],img:'a.png',aiSenses:[{ex:'Wir müssen heute lange arbeiten.'}],
    note:{mid:'builtin',f:['arbeiten','<img src="a.png">','<div>Wir müssen heute lange <b>arbeiten</b>.</div>','işe yaramak','to function','']}},
   'en:old':{w:'old',l:'en',s:1,lv:1,tr:'eski / yaşlı',ex:'x'},
+  'en:old2':{w:'old2',l:'en',s:1,lv:1,tr:'eski / yaşlı',ex:'x'},
   'en:pic':{w:'pic',l:'en',s:1,lv:1,tr:'',imgs:['a.png'],img:'a.png'},
   'en:two':{w:'two',l:'en',s:1,lv:1,tr:'iki',ex:'two',imgs:['a.png','b.png'],img:'a.png'},
   'en:two2':{w:'two2',l:'en',s:1,lv:1,tr:'iki',ex:'I have two2 cats.',imgs:['a.png','b.png'],img:'a.png',note:{mid:'builtin',f:['two2','<img src="a.png"><img src="b.png">','<div>I have <b>two2</b> cats.</div>','iki','two','']}},
@@ -29,7 +30,7 @@ const r=await p.evaluate(async()=>{
  };
  lxSlotWatch('en');lxSlotWatch('de');
  const rev=k=>lxRevision(D.words[k]);
- const S=(tr,en,s,st,from)=>({tr,en,sentence:s,sentence_tr:st,image_prompt:'',from});
+ const S=(tr,en,s,st,from)=>({tr,en,sentence:s,sentence_tr:st,image_prompt:'A clear scene of the sentence.'/* boş görsel komutu artık reddedilir (lxClaudeCheck) */,from});
  const fix={format:'lexora-claude-fix-v1',cards:[
   {key:'en:bank',rev:rev('en:bank'),card:{lemma:'bank',pos:'Noun / Verb',cefr:'A2',freq:3,category:'Günlük',hint:'BANK = <b>BANK</b>a',senses:[
    S('banka','bank','She opened a savings account at the <b>bank</b> 🏦.','Bankada bir tasarruf hesabı açtı.',2),
@@ -38,13 +39,13 @@ const r=await p.evaluate(async()=>{
   {key:'de:arbeiten',rev:rev('de:arbeiten'),card:{lemma:'arbeiten',forms:'arbeiten – arbeitet – arbeitete – hat gearbeitet',pos:'Verb',cefr:'A1',freq:3,category:'Günlük',hint:'ARBEIT → <b>ARBA</b>da çalışan işçi',senses:[
    S('çalışmak','to work','Mein Vater <b>arbeitet</b> jeden Tag im Büro am Computer 💼.','Babam her gün ofiste bilgisayarda çalışır.',0),
    S('işe yaramak, çalışır durumda olmak','to function','Die alte Kaffeemaschine <b>arbeitet</b> wieder ohne Probleme ☕.','Eski kahve makinesi yine sorunsuz çalışıyor.',1)]}},
-  {key:'en:old',rev:'eski',card:{senses:[S('eski','old','a','b',1),S('yaşlı','old','c','d',2)]}},
+  {key:'en:old2',rev:'eski'/* aynı anahtar iki kez gelirse ikisi de 'Tekrarlı anahtar' sayılır, bu yüzden ayrı kelime */,card:{senses:[S('eski','old','a','b',1),S('yaşlı','old','c','d',2)]}},
   {key:'en:old',rev:rev('en:old'),card:{senses:[S('eski','old','a b c','d e f',1)]}},
   {key:'en:pic',rev:rev('en:pic'),card:{senses:[S('resim','picture','He took a nice <b>pic</b> 📷.','Güzel bir resim çekti.',0)]}},
   {key:'en:two',rev:rev('en:two'),card:{senses:[S('iki','two','I have <b>two</b> cats 🐈.','İki kedim var.',1)]}},
   {key:'en:two2',rev:rev('en:two2'),card:{extraImgs:true,senses:[S('ikiz','twin','Two <b>two2</b> cats 🐈.','İki.',0),S('iki','two','I have <b>two2</b> cats 🐈.','İki kedim var.',1)]}},
   {key:'en:gone',rev:rev('en:gone'),card:{senses:[S('gitmiş','gone','He is <b>gone</b> 🚶.','Gitti.',1)]}},
-  {key:'de:war',rev:rev('de:war'),card:{cefr:'A1',hint:'x',senses:[S('idi, -dı','was','Das Essen gestern Abend <b>war</b> 🍝 wirklich sehr lecker.','Dün akşamki yemek gerçekten çok lezzetliydi.',1)],drop:[2]}}
+  {key:'de:war',rev:rev('de:war'),card:{cefr:'A1',hint:'WAR → VARdı',senses:[S('idi, -dı','was','Das Essen gestern Abend <b>war</b> 🍝 wirklich sehr lecker.','Dün akşamki yemek gerçekten çok lezzetliydi.',1)],drop:[2]}}
  ]};
  const file=new File([JSON.stringify(fix)],'fix.json');
  lxClaudeImport([file]);await new Promise(r=>setTimeout(r,800));
@@ -55,11 +56,11 @@ const r=await p.evaluate(async()=>{
  const bk=D.words['en:bank'],ar=D.words['de:arbeiten'];
  out.bank={tr:bk.tr,imgs:bk.imgs,rd:bk.rd,sl:bk.sl,gs:bk.gs,gsh:bk.gsh,resim:lxPhotoParts(bk.note.f[1]).imgs,turkce:bk.note.f[3].replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim(),kid1:[bk&&D.words['en:bank#1'].tr,D.words['en:bank#1'].sc.due,D.words['en:bank#1'].img],kid2:[D.words['en:bank#2'].tr,D.words['en:bank#2'].sc.due,D.words['en:bank#2'].img],kid3:!!D.words['en:bank#3']};
  out.ar={tr:ar.tr,imgs:ar.imgs,rd:ar.rd,lv:ar.lv,sl:ar.sl,head:ar.note.f[0].replace(/<[^>]*>/g,' ').trim(),cefr:ar.cefr,etiket:ar.note.f[5].replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').slice(0,80)};
- out.old=D.words['en:old'].tr;out.two2=[D.words['en:two2'].imgs,D.words['en:two2'].rd,lxPhotoParts(D.words['en:two2'].note.f[1]).imgs];out.pic=[D.words['en:pic'].tr,D.words['en:pic'].imgs,D.words['en:pic'].rd];out.two=[D.words['en:two'].imgs];out.gone=D.words['en:gone'].ex;
+ out.old=[D.words['en:old'].tr,D.words['en:old2'].tr];out.two2=[D.words['en:two2'].imgs,D.words['en:two2'].rd,lxPhotoParts(D.words['en:two2'].note.f[1]).imgs];out.pic=[D.words['en:pic'].tr,D.words['en:pic'].imgs,D.words['en:pic'].rd];out.two=[D.words['en:two'].imgs];out.gone=D.words['en:gone'].ex;
  out.slotsDe=lxSlotList('de').list.map(([k])=>k);out.slotsEn=lxSlotList('en').list.map(([k])=>k);
  out.blank=!!(await getImg('lxslot_bos.png'));
  // Gemini, arbeiten 1. anlamının resmini getirsin
- const L=lxSlotList('de').list,ent=L.find(([k])=>k==='de:arbeiten@0')[1];
+ const L=lxSlotList('de').list,ent=lxSlotBuild('de',L.find(([k])=>k==='de:arbeiten@0'))[1];/* liste artık hafif; kutunun tek cümleli notu dışa aktarırken kurulur */
  const n=noteOf(ent),f=n.f.slice();f[n.m.flds.indexOf('Resim')]='<img src="g.png">';
  const keep=D.words;D.words={x:{...ent,deck:'G',note:{mid:n.mid,f}}};const blob=(await buildApkg('G',false,true,()=>{})).blob;D.words=keep;
  const sc=await lxSlotRead(blob,'de'),plan=lxSlotPlan(sc.notes,'de');out.plan=[plan.ok.length,plan.rv.map(x=>x.why)];out.dbg={l:sc.l,notes:sc.notes.map(n=>({key:n.key,w:n.w,imgs:n.imgs,tags:n.tags,ex:n.ex})),outside:plan.outside,noImg:plan.noImg};
@@ -108,7 +109,7 @@ assert.ok(/^1\. banka 2\. kıyı/.test(r.bank.turkce),'kart alanı yeni sırada'
 assert.strictEqual(r.ar.tr,'çalışmak / işe yaramak, çalışır durumda olmak');
 assert.deepStrictEqual(r.ar.imgs,['lxslot_bos.png','a.png'],'yer tutucu + eski resim 2. anlamda');
 assert.deepStrictEqual(r.ar.rd,[0,1]);assert.strictEqual(r.ar.cefr,'A1');
-assert.strictEqual(r.old,'eski / yaşlı','atlanan kart değişmedi');
+assert.deepStrictEqual(r.old,['eski / yaşlı','eski / yaşlı'],'atlanan kartlar değişmedi');
 assert.ok(r.slotsDe.includes('de:arbeiten@0')&&r.slotsDe.includes('de:arbeiten@1'),'boş kutu + cümlesi değişen');
 assert.ok(r.slotsEn.includes('en:bank@1')&&r.slotsEn.includes('en:bank@2'),'bank: değişen + yeni anlam');
 assert.ok(r.blank);assert.deepStrictEqual(r.plan,[1,[]]);

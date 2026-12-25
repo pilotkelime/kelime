@@ -5,6 +5,7 @@ await p.route('**/feeds/mags.json**',r=>r.fulfill({json:{items:[{title:'Geminid 
 await p.route(/livescience|allorigins|corsproxy|codetabs|jina|archive\.org/,r=>r.abort());
 await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&typeof D!=='undefined');
 await p.evaluate(async()=>{D.lang='en';D.courses=[];D.texts=[];save();tab='lib';libView='feed';draw();await new Promise(r=>setTimeout(r,1200));draw()});
+/* sahte makalenin tarihi sabit, akış yeniden eskiye 10'ar gösterir: kaynak düğmesiyle süz, gün geçtikçe listeden düşmesin */await p.locator('.fdchips button',{hasText:'Live Science'}).click();
 await p.evaluate(()=>{const c=[...document.querySelectorAll('.fdc')].find(x=>/Geminid/.test(x.textContent));c.querySelector('.fdb,.fdt,h3,b')?.click()});
 await p.waitForSelector('#fdpv-b a.fdpv-add',{timeout:40000});
 const ui=await p.evaluate(()=>({open:!!document.querySelector('#fdpv-b a[href*="livescience"]'),paste:/Panodan ekle/.test(document.getElementById('fdpv-b').textContent)}));console.log(JSON.stringify(ui));assert(ui.open&&ui.paste);

@@ -7,10 +7,11 @@ assert.match(html,/onclick="goHome\(\);return false" aria-label="Lexora ana sayf
 assert.match(library,/onclick="goHome\(\)" title="Ana sayfa" aria-label="Ana sayfa"/);
 const stack=[],events={};let index=-1,stopped=0,saved=0;
 const c={D:{curCourse:'course1',texts:[{id:'lesson1',vt:0}]},tab:'lib',cur:0,libView:'home',studyDeck:null,rv:null,q:null,flip:false,
- window:{addEventListener:(name,fn)=>events[name]=fn},document:{getElementById:()=>null,querySelector:()=>null,body:{classList:{remove(){}}}},location:{pathname:'/',search:'',hash:'',href:'/'},
- yp:{getCurrentTime:()=>42},vlCarry:null,vlStop:keep=>{assert.equal(keep,true);stopped++},save:()=>saved++,scrollTo(){},draw(){c.lxTrackRoute()},
+ window:{addEventListener:(name,fn)=>events[name]=fn},document:{getElementById:()=>null,querySelector:()=>null,querySelectorAll:()=>[],addEventListener(){},body:{classList:{remove(){}}}},location:{pathname:'/',search:'',hash:'',href:'/'},
+ addEventListener(){},setTimeout,clearTimeout,localStorage:{getItem:()=>null,setItem(){}},toast(){},yp:{getCurrentTime:()=>42},vlCarry:null,vlStop:keep=>{assert.equal(keep,true);stopped++},save:()=>saved++,scrollTo(){},draw(){c.lxTrackRoute()},
  history:{state:null,replaceState(s){if(index<0){stack.push(s);index=0}else stack[index]=s;this.state=s},pushState(s){stack.splice(++index);stack.push(s);this.state=s},back(){assert.ok(index>0);this.state=stack[--index];events.popstate({state:this.state})}}};
-vm.createContext(c);
+c.window._vlPlayed=null;vm.createContext(c);
+vm.runInContext('let vlSeeking=0;'+library.match(/^function vlPosNow\(.*$/m)[0],c);// v868+: konum oynatıcıdan ya da dersin kaydından okunur (gerçek yardımcı)
 vm.runInContext(html.slice(html.indexOf('let lxRouteKey='),html.indexOf('function openChatGPT()')),c);
 c.draw();c.tab='course';c.draw();c.tab='vlesson';c.draw();
 const lessonDepth=index;

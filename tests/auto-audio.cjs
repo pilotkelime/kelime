@@ -10,7 +10,7 @@ await p.evaluate(()=>{window.__m=[];addEventListener('message',e=>window.__m.pus
 await p.evaluate(h=>{document.getElementById('f').srcdoc=h},html);await p.waitForTimeout(1500);
 const msg=await p.evaluate(()=>window.__m.find(m=>m&&m.kplay&&m.kplay.q));const q=(msg&&msg.kplay.q)||[];console.log(JSON.stringify(q.map(x=>x.t+'/'+x.lang)));
 chk('kuyruk: kelime, cümle, Türkçe, İngilizce',q.length===4&&q[0].t==='sucks'&&/^It sucks.*nose\.$/.test(q[1].t)&&!/🇹🇷/.test(q[1].t)&&/berbat/.test(q[2].t)&&/awful/.test(q[3].t)&&q[2].lang==='tr-TR');
-const fr=p.frames().find(f=>f!==p.mainFrame());const vis=()=>fr.evaluate(()=>[...document.querySelectorAll('span')].filter(s=>/Burnuna/.test(s.textContent)&&!s.children.length).map(s=>getComputedStyle(s).display).join());
+const fr=p.frames().find(f=>f!==p.mainFrame());const vis=()=>fr.evaluate(()=>[...document.querySelectorAll('span')].filter(s=>/Burnuna/.test(s.textContent)&&!s.querySelector('span')/* çeviride hedef kelimenin karşılığı artık <b> ile kalın */).map(s=>getComputedStyle(s).display).join());
 const sent=await fr.$('.sent b');const bb=await sent.boundingBox();await p.touchscreen.tap(bb.x+bb.width/2,bb.y+bb.height/2);await p.waitForTimeout(300);chk('cümleye dokununca çeviri açılır',await vis()==='block');
 await p.touchscreen.tap(bb.x+bb.width/2,bb.y+bb.height/2);await p.waitForTimeout(300);chk('tekrar dokununca kapanır',await vis()==='none');
 const fl=await fr.$('.lxflag');const fb=await fl.boundingBox();await p.touchscreen.tap(fb.x+fb.width/2,fb.y+fb.height/2);await p.waitForTimeout(300);chk('bayrak yine çalışır',await vis()==='block');

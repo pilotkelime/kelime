@@ -20,7 +20,7 @@ assert(r.n1===2&&/-eceğim/.test(r.tr)&&r.old==='Hasta, kötü, hasta'&&r.rob===
 assert(r.wc==='s1 l1','ill ile karışmaz: '+r.wc);
 // Kart: I'll kartında "hasta/kötü" önerisi yok
 await p.evaluate(()=>{D.words={};D.texts=[{id:'c',l:'en',n:'T',t:"And I'll start by stimulating your imagination.",trs:null}];cur=0;tab='lesson';mode='scroll';draw()});await p.waitForTimeout(500);
-await p.evaluate(()=>{[...document.querySelectorAll('#txt .w')].find(e=>e.textContent.replace('’',"'")==="I'll").click()});await p.waitForSelector('#sh .chip',{timeout:5000});await p.waitForTimeout(600);
+await p.evaluate(()=>{[...document.querySelectorAll('#txt .w')].find(e=>e.textContent.replace('’',"'")==="I'll").click()});await p.waitForSelector('#lxpk .lxpk-dict');await p.waitForTimeout(400);/* v821: pencere açıldıktan sonraki ilk 250 ms'de dokunuş sayılmaz */await p.click('#lxpk .lxpk-dict');/* v682: ilk dokunuş küçük pencere, kart 'Sözlük ›' ile */await p.waitForSelector('#sh .chip',{timeout:5000});await p.waitForTimeout(600);
 const chips=await p.evaluate(()=>[...document.querySelectorAll('#sh .chips .chip')].map(e=>e.textContent));console.log('chips',JSON.stringify(chips));
 assert(chips.length&&chips.some(c=>/-eceğim/.test(c))&&!chips.some(c=>/hasta|kötü|rahatsız|fena|zararlı/i.test(c)),JSON.stringify(chips));
 assert(!err.length,err.join('|'));console.log('PASS');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

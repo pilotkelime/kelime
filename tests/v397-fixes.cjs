@@ -18,7 +18,8 @@ const res=await p.evaluate(async([L,txt,w])=>{const out={};
    const g=[...box.querySelectorAll('.w')].filter(e=>e.dataset.gl);out.gl1=g.some(e=>e.textContent.trim().toLowerCase()===w[2]);out.noGl4=!g.some(e=>e.textContent.trim().toLowerCase()===w[1])}}
  D.vlMode='sent';draw();await new Promise(r=>setTimeout(r,400));
  window.yp={getCurrentTime:()=>2,getPlayerState:()=>2};vlIdx=0;vlPenStart();await new Promise(r=>setTimeout(r,700));
- out.oneFlow=document.querySelectorAll('#vsent .vl-flow').length===1;
+ /* v446: kelime başına .vl-flow yerine satır boyunca kayan tek kalem (#vlpen2) */const pens=[...document.querySelectorAll('#vlpen2')],pn=pens[0],vt=document.querySelector('#vsent .vt').getBoundingClientRect(),pb=pn&&pn.getBoundingClientRect();
+ out.oneFlow=pens.length===1&&!!pn.closest('#vsent')&&pn.style.display==='block'&&pb.height>0&&pb.top>=vt.top&&pb.top<=vt.bottom&&!document.querySelector('.vl-flow');
  const pr=document.querySelector('.vprog').getBoundingClientRect(),coin=document.querySelector('.rd-coin,.coinring,[class*=coin]');
  out.prog=!coin||pr.right+10<=coin.getBoundingClientRect().left+1;
  return out},[L,T[L],W[L]]);

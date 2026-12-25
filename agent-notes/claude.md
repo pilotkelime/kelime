@@ -1711,3 +1711,9 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - TUZAK: agy cevabı uzunsa (~8.000 bayttan sonra) aktarımda harf çoğalıyor ("locaal", "sentencee_tr"), JSON bozuluyor. ÇARE: iş başına en 7, de 6, ru 5 kelime (≤8 KB). Çift boşluk koddan düzeltilir. Emoji cevapları ~1,5 KB, etkilenmez.
 - İkinci göz (ayrı Gemini işi, KART-GEMINI-KONTROL.md, kart yazarını görmez): 92 kartta 34 küçük kusur buldu (gevşek eş anlamlı, yanlış köken ipucu, 1-2 çeviri); çoğu haklı. Kaçırdıkları: nosedive 🛬, объехать ↪️. Yani Claude'un son okuması gerekli.
 - Önerilen sıra: yaz → denetle.py → ikinci göz → Claude hepsini okur, düzeltir → prova.cjs → yükle.
+
+## 25.12.2026 — v974: KIRIK TESTLERİN HEPSİ ONARILDI (Pilot: "diğer kırık testleri de düzelt")
+- Uygulama davranışı değişmedi; yalnız lingq.js'te kullanılmayan FL yardımcısı silindi (icon-system). known-failing.txt boş: bundan sonra kırık test = yeni bozulma ya da güncellenmemiş test.
+- Testlerin sık eskime nedenleri: ilk dokunuş küçük pencere (#lxpk), kart "Sözlük ›" ile; v821 pencere açılınca ilk 250 ms dokunuş sayılmaz (320+ ms bekle); yt:'abc' geçerli video kimliği değil (11 karakter); vm testlerinde yardımcıyı kaynaktan yükle (langs.js dahil); emoji → simge (icons.js); kitaplık kategorilerle açılır (libShow('c')).
+- Ağsız makinede navigator.onLine=false: Drive/yapay zekâyı taklit eden test addInitScript ile onLine=true yapmalı.
+- AÇIK, Pilot'a soruldu: (1) video açılamayıp sese geçince ders 0:00'dan başlıyor (library.js vlMediaToggle, yp.getCurrentTime()||0 yerine vlPosNow(x)); (2) queueInfo metni eski sırayı anlatıyor (anki.js); (3) fixBadTr açılıştan 3 sn sonra draw() ile oynayan dersi durdurabiliyor (importer.js).

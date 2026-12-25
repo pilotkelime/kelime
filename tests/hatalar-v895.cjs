@@ -16,7 +16,7 @@ await p.route(/^https?:\/\/(?!localhost)/,async r=>{const q=r.request(),u=new UR
  const js=o=>r.fulfill({status:200,headers:H,contentType:'application/json',body:JSON.stringify(o)}),fid=(u.pathname.split('/files/')[1]||'').split('/')[0],Q=u.searchParams.get('q')||'';
  if(fid){const f=F.get(fid);return f?js(f.body):r.fulfill({status:404,headers:H,body:'x'})}
  if(/name contains 'lexora-hatalar-'/.test(Q))return js({files:[...F].map(([id,f])=>({id,name:f.name,modifiedTime:f.mt}))});return js({files:[]})});
-await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&window.lxHata);
+await p.addInitScript(()=>Object.defineProperty(navigator,'onLine',{get:()=>true}));/* ağ sahte (route); ağsız test makinesinde de uygulama çevrim içi sayılır */await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&window.lxHata);
 const r0=await p.evaluate(async()=>{localStorage.setItem('lexora-gclient','t');const T=JSON.stringify({tok:'T',exp:Date.now()+3600e3,at:Date.now()});localStorage.setItem('lexora-gemtok',T);localStorage.setItem('lexora-gemouttok',T);
  // ElevenLabs yerine kısa sinüs WAV (ses üretimi telefonda)
  const tone=sec=>{const R=24000,n=Math.round(R*sec),dv=new DataView(new ArrayBuffer(44+n*2)),w=(x,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(x+i,s.charCodeAt(i))};w(0,'RIFF');dv.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,R,true);dv.setUint32(28,R*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,n*2,true);for(let i=0;i<n;i++)dv.setInt16(44+i*2,Math.sin(i/9)*8000,true);return new Blob([dv],{type:'audio/wav'})};

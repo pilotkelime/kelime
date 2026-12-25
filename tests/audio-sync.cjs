@@ -3,7 +3,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert
 const p=await (await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'})).newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
 await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(1500);
 const r=await p.evaluate(async()=>{
- const TOK=Object.keys(localStorage).find(k=>/gtok/.test(k))||'lexora-gtok';localStorage.setItem(TOK,JSON.stringify({tok:'t',exp:Date.now()+36e5}));
+ localStorage.setItem('lexora-gclient','x.apps.googleusercontent.com');const TOK=Object.keys(localStorage).find(k=>/gtok/.test(k))||'lexora-gtok';localStorage.setItem(TOK,JSON.stringify({tok:'t',exp:Date.now()+36e5}));
  const store={};let up=[];const real=window.fetch;
  window.fetch=async(u,o)=>{u=String(u);if(!u.includes('googleapis.com'))return real(u,o);
   if(u.includes('/upload/drive')){const t=await o.body.text();const m=t.match(/"name":"([^"]+)"/);const name=m[1];const body=t.split('\r\n\r\n').slice(2).join('\r\n\r\n').replace(/\r\n--lx[^]*$/,'');store[name]={id:'id'+name,name,size:String(body.length),body};up.push(name);return new Response(JSON.stringify({id:'id'+name}),{status:200})}

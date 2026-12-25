@@ -7,7 +7,7 @@ await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(1200);
 const r=await p.evaluate(async()=>{
  D.lang='en';
  D.words={'en:a':{w:'a',l:'en',s:1,tr:'bir',cfx:1},'en:b':{w:'b',l:'en',s:1,tr:'be'},'en:c':{w:'c',l:'en',s:1,tr:'se'},'en:c#1':{w:'c',l:'en',of:'en:c',sn:1,tr:'se'},'en:d':{w:'d',l:'en',s:1,tr:'de'},'en:e':{w:'e',l:'en',s:1,of:'en:b',tr:'form'}};
- const todo=lxClaudeTodo().map(([k])=>k);
+ const todo=(await lxClaudeTodo()).map(([k])=>k);
  let blob=null;const old=URL.createObjectURL;URL.createObjectURL=x=>{blob=x;return 'blob:x'};
  await lxClaudeExport('todo',2);URL.createObjectURL=old;
  let txt='';try{const ds=new DecompressionStream('gzip');txt=await new Response(blob.stream().pipeThrough(ds)).text()}catch(e){txt=await blob.text()}

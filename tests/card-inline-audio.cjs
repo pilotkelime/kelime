@@ -5,6 +5,7 @@ const model={css:'html,body{margin:0}.card{text-align:center;font:20px Arial;bac
 const fields={Kelime:'interplay'};
 const ctx={pairField:()=>null,normFront:(q,a)=>[q,a],fieldsOf:()=>[model,fields],tmpl:(s,f,front)=>s.replace('{{FrontSide}}',front||'').replace('{{tts en_US:Kelime}}','<button class="ttsb">🔊</button>'),conf:()=>({autoSound:false}),getComputedStyle:()=>({getPropertyValue:x=>({'--bg':'#fff','--fg':'#123','--ac':'#168080'}[x]),colorScheme:'light'}),document:{documentElement:{},body:{}},cardLang:()=> 'en',imgData:async()=>'',JSON};
 vm.createContext(ctx);vm.runInContext(require('fs').readFileSync(__dirname+'/../langs.js','utf8'),ctx);/* v915: tek dil kaydı */
+vm.runInContext(src.match(/^function lxSpeakClean\(.*$/m)[0],ctx);/* kart betiğine gömülen gerçek metin temizleyici */
 vm.runInContext(code,ctx);
 (async()=>{const html=await vm.runInContext('cardHtml({},true,true)',ctx);
  const inner=html.match(/<script>\(function\(\)\{([\s\S]*?)<\/script>/)[1];new vm.Script('(function(){'+inner);
@@ -12,7 +13,7 @@ vm.runInContext(code,ctx);
  assert.match(html,/class="tr"/);assert.match(html,/class="en"/);
  assert.doesNotMatch(html,/class="kbar"/);assert.match(html,/className='ttsb inline-audio'/);
  assert.match(html,/querySelectorAll\('#qa \.vs-cap'\)/);
- assert.match(html,/blocks\.forEach\(function\(e\)\{audioButton\(e,lang,label,false\)/);
+ assert.match(html,/blocks\.forEach\(function\(e\)\{var en=e\.classList\.contains\('en1'\)[^;]*;audioButton\(e,en\?'en-US':lang,en\?'İngilizce anlam':label,false\)/);
  assert.match(html,/parts\.forEach\(function\(ns\)/);
  assert.match(html,/width:44px!important/);assert.match(html,/replace\(\/\\s\+\/g/);
  console.log('PASS: card HTML has inline sentence/word/per-meaning audio and embedded script parses')

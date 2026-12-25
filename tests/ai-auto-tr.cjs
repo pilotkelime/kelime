@@ -9,6 +9,9 @@ const r=await p.evaluate(async()=>{D.lang='en';D.vlMode='sent';D.words={};D.cour
  D.texts=[{id:'t1',l:'en',c:'c1',n:'L',t:text,cues:[{a:0,b:5,t:text}]}];aiSave({key:'g',ckey:'c',prov:'gemini'});
  let seq=[];aiJsonOne=async(pr,prov)=>{seq.push(prov);if(prov==='gemini')throw new Error('quota');return{lemma:'repairability',pos:'Noun',cefr:'C1',yds:false,freq:1,category:'Teknoloji',senses:[{tr:'onarılabilirlik',en:'fixability',sentence:'The phone has high <b>repairability</b> 🔧.',sentence_tr:'Telefonun <b>onarılabilirliği</b> yüksek.',image_prompt:'a phone'}]}};
  save();cur=0;tab='vlesson';vlIdx=0;draw();yp={getCurrentTime:()=>1,getPlayerState:()=>2,getDuration:()=>12,seekTo(){},playVideo(){},pauseVideo(){},setPlaybackRate(){},getPlaybackRate:()=>1,destroy(){}};await new Promise(r=>setTimeout(r,300));
- const w=[...document.querySelectorAll('#vsent .vt .w')].find(e=>/repairability/i.test(e.textContent));w.click();await new Promise(r=>setTimeout(r,1500));
- const e=D.words['en:repairability']||{};return{seq,tr:e.tr,en:e.en,shown:(document.getElementById('ankim')||{}).textContent}});
-console.log(JSON.stringify(r));assert.deepStrictEqual(r.seq,['gemini','claude'],'fallback, single AI round');assert(/onarılabilirlik/.test(r.tr),'tr stored');assert(/onarılabilirlik/.test(r.shown),'tr shown');console.log('OK');await b.close()})();
+ const w=[...document.querySelectorAll('#vsent .vt .w')].find(e=>/repairability/i.test(e.textContent));w.click();/* kılavuz O10: ilk dokunuş küçük pencere, kelime eklenmez; ikinci dokunuş kartı açar ve kelimeyi 1. seviyeye alır */
+ const until=async f=>{for(let i=0;i<100;i++){if(f())return true;await new Promise(r=>setTimeout(r,100))}return false};
+ const peek=!!document.getElementById('lxpk'),early=!!D.words['en:repairability'];w.click();
+ const done=await until(()=>/onarılabilirlik/.test((D.words['en:repairability']||{}).tr||'')&&/onarılabilirlik/.test((document.getElementById('ankim')||{}).textContent||''));await new Promise(r=>setTimeout(r,500));
+ const e=D.words['en:repairability']||{};return{peek,early,done,s:e.s,lv:e.lv,seq,tr:e.tr,en:e.en,shown:(document.getElementById('ankim')||{}).textContent}});
+console.log(JSON.stringify(r));assert(r.peek&&!r.early,'first tap: small window, word not added');assert(r.s===1&&r.lv===1,'second tap adds at level 1');assert.deepStrictEqual(r.seq,['gemini','claude'],'fallback, single AI round');assert(/onarılabilirlik/.test(r.tr),'tr stored');assert(/onarılabilirlik/.test(r.shown),'tr shown');console.log('OK');await b.close()})();

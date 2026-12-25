@@ -29,7 +29,10 @@ assert.match(html,/syncCopy\(localStorage/);
 ctx.busy=true;ctx.curMsg='Dersler gönderiliyor... 50/3360';
 html=out();assert.match(html,/Durdur/);assert.match(html,/50\/3360/);
 ctx.restorePaused=()=>true;assert.match(out(),/eşitlemesi duraklatıldı/);
-ctx.restorePaused=()=>false;data.set('err','example');assert.match(out(),/Son hata: example/);
+// eşitleme sürerken eski hata gösterilmez; durunca görünür. Bağlantı hatası sade Türkçe yazılır (ham 'Failed to fetch' değil)
+ctx.restorePaused=()=>false;data.set('err','example');assert.doesNotMatch(out(),/Son hata/);
+ctx.busy=false;assert.match(out(),/Son hata: example/);
+data.set('err','TypeError: Failed to fetch');assert.match(out(),/Son hata: Eşitleme sırasında bağlantı kesildi\./);assert.doesNotMatch(out(),/Failed to fetch/);data.set('err','example');
 for(const h of ['backupDownload()','backupShare()','backupPick(this)','exp()','go(\'export\')',"lxDataImport('anki')","lxDataImport('lingq')","lxDataImport('list')","lxDataImport('file')"])assert.ok(html.includes(h),h);
 for(const id of ['lx-data-in','lx-data-out','lx-data-zip','lx-data-restore','restoreStage','bm','asn','b','syncgo','sm','sync-conflicts'])assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);
 assert.match(html,/type="file" multiple accept="\.zip,application\/zip" onchange="backupPick\(this\)"/);

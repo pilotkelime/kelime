@@ -7,8 +7,10 @@ const c={lxNoFollow:()=>false,D:{texts:[{cues:cs}],vlMode:'sent',vloop:true},cur
 vm.createContext(c);
 vm.runInContext(source.slice(source.indexOf('// Ignore stale YouTube'),source.indexOf('function vlSentShow')),c);
 vm.runInContext(source.slice(source.indexOf('function vlPause('),source.indexOf('// Ignore stale YouTube')),c);
-const tick=source.slice(source.indexOf('vlTimer=setInterval(()=>{')+'vlTimer=setInterval(()=>{'.length,source.indexOf('},200)}).catch('));
-vm.runInContext('function tick(){const x=D.texts[cur];'+tick+'}',c);
+// tik gövdesi openVideo içindeki adlı vlTick (vlTickNow); dış değişkenleri (renderId, start, resumed) burada kurulur
+const a=source.indexOf('const vlTick=()=>{'),z=source.indexOf('window.vlTickNow=vlTick;',a);assert(a>0&&z>a,'vlTick bulunamadı');
+vm.runInContext(source.slice(source.indexOf('let _hr=null'),source.indexOf('function lxHearHtml(')),c);
+vm.runInContext('var vlRenderId=1;function tick(){const x=D.texts[cur],renderId=vlRenderId,start=0;let resumed=1;'+source.slice(a,z)+'vlTick()}',c);
 c.vlGo(1);assert.equal(c.vlIdx,1);assert.equal(c.window.vlStopAt,null,'sentence mode now auto-advances');
 c.tick();assert.equal(c.vlIdx,1,'stale playback time cannot reset selection');assert.equal(state,1);
 c.D.vAutoSent=false;c.vlGo(1);c.vlGo(-1);assert.equal(c.vlIdx,1);assert.deepEqual(seek,[4,8,4]);

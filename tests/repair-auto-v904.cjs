@@ -2,18 +2,18 @@
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
 (async()=>{const b=await chromium.launch();const p=await(await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'})).newPage(),er=[];p.on('pageerror',e=>er.push(e.message));
 await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&window.lxTxt);
-const vis=()=>p.evaluate(()=>[...document.querySelectorAll('#v .lx-rep button')].filter(e=>e.checkVisibility()).map(e=>e.textContent.replace(/\s+/g,' ').trim()));
+const vis=()=>p.evaluate(()=>[...document.querySelectorAll('#v .lx-rep button')].filter(e=>e.checkVisibility()).map(e=>/* baştaki emoji (⬆️ ⬇️ 🔍) icons.js ile çizili simgeye döner; ad onsuz karşılaştırılır */e.textContent.replace(/\s+/g,' ').trim().replace(/^[^\p{L}\p{N}]+/u,'')));
 await p.evaluate(()=>{D.words={'en:house':{w:'house',l:'en',s:1,lv:1,tr:'ev',ex:'The house.',flag:2},'en:car':{w:'car',l:'en',s:1,lv:1,tr:'araba',ex:'The car.',flag:1}};DV++;D.lang='en';go('repair')});
-let B=await vis();assert(B.includes('⬆️ Düzeltme dosyasını yükle')&&B.includes('⬆️ Paketi yükle')&&!B.includes('Şimdi bak'),'Drive yokken eski düzen');
+let B=await vis();assert(B.includes('Düzeltme dosyasını yükle')&&B.includes('Paketi yükle')&&!B.includes('Şimdi bak'),'Drive yokken eski düzen');
 await p.evaluate(()=>{const d=ymd();localStorage.setItem('lexora-gclient','x');localStorage.setItem('lexora-gemout',localStorage.getItem('lexora-gemout')||'{}');D.txtOut={sent:{'en:a':[1,1,'p1'],'en:b':[1,1,'p1']},seen:{},hold:['h1'],gaps:166,aud:1200,day:[d,80],log:'80 kart tamamlandı.'};D.gemDrive={seen:{},last:Date.now(),log:'Yeni paket yok.'};window.__c=[];lxTxt.now=()=>__c.push('txt');window.lxGemDriveNow=()=>__c.push('img');go('dict');go('repair')});
-B=await vis();assert.equal(B.filter(x=>x==='Şimdi bak').length,2,B.join('|'));assert(B.includes('İncele (1)'));assert(!B.some(x=>/⬇️|⬆️|yükle|indir|Eksikleri bul/i.test(x)),'dosya düğmesi görünmez: '+B.join('|'));
+B=await vis();assert.equal(B.filter(x=>x==='Şimdi bak').length,2,B.join('|'));assert(B.includes('İncele (1)'));assert(!B.some(x=>/yükle|indir|eksikleri bul/.test(x.toLocaleLowerCase('tr'))),'dosya düğmesi görünmez: '+B.join('|'));
 const T=await p.innerText('#lxTxtStats');assert.match(T,/166/);assert.match(T,/80/);assert.match(await p.innerText('#lxTxtNote'),/onayını bekliyor/);
 await p.evaluate(()=>[...document.querySelectorAll('#v .lx-rep button')].filter(e=>e.textContent==='Şimdi bak').forEach(e=>e.click()));assert.deepEqual(await p.evaluate(()=>__c),['txt','img']);
 for(const i of['lxGapInfo','lxGapFind','lxGapGet','lxClaudeStatus','lxPhotoStatus','gslN','gslS','lxGemDriveInfo','lxTxtHold'])assert.equal(await p.evaluate(i=>document.querySelectorAll('#'+i).length,i),1,i+' tek');
 if(process.env.SHOT){await p.screenshot({path:process.env.SHOT+'-acik.png'});await p.evaluate(()=>{const c=document.documentElement;c.dataset.theme='dark';document.body.classList.add('dark')});await p.emulateMedia({colorScheme:'dark'});await p.waitForTimeout(400);await p.screenshot({path:process.env.SHOT+'-koyu.png'})}
 // yedek yol açılınca çalışır, taşma yok
 await p.evaluate(()=>{document.querySelector('.lx-rep-more').open=true;document.getElementById('lxTxtFile').open=true;document.getElementById('lxImgFile').open=true});await p.waitForFunction(()=>/kartta metin eksiği/.test(document.getElementById('lxGapInfo').textContent));
-B=await vis();assert(B.includes('⬆️ Düzeltme dosyasını yükle')&&B.includes('⬆️ Paketi yükle'));await p.evaluate(()=>lxGemN('en','500'));assert(await p.evaluate(()=>document.getElementById('lxImgFile').open),'seçimden sonra açık kalır');
+B=await vis();assert(B.includes('Düzeltme dosyasını yükle')&&B.includes('Paketi yükle'));await p.evaluate(()=>lxGemN('en','500'));assert(await p.evaluate(()=>document.getElementById('lxImgFile').open),'seçimden sonra açık kalır');
 const o=await p.evaluate(()=>({ov:document.documentElement.scrollWidth-innerWidth,small:[...document.querySelectorAll('#v .lx-rep button')].filter(e=>e.checkVisibility()&&e.getBoundingClientRect().height<43.5).map(e=>e.textContent)}));assert(o.ov<=0,'taşma '+o.ov);assert.deepEqual(o.small,[]);
-await p.evaluate(()=>{D.lang='ru';go('dict');go('repair')});B=await vis();assert(B.includes('⬆️ Paketi yükle'),'Gemini görevi olmayan dilde elle yol durur');
+await p.evaluate(()=>{D.lang='ru';go('dict');go('repair')});B=await vis();assert(B.includes('Paketi yükle'),'Gemini görevi olmayan dilde elle yol durur');
 assert.deepEqual(er,[]);console.log('PASS repair-auto-v904');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

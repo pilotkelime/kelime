@@ -14,6 +14,7 @@ await p.route(/^https?:\/\/(?!localhost)/,async r=>{const q=r.request(),u=new UR
  const js=o=>r.fulfill({status:200,headers:H,contentType:'application/json',body:JSON.stringify(o)}),fid=(u.pathname.split('/files/')[1]||'').split('/')[0],Q=u.searchParams.get('q')||'';
  if(fid){const f=F.get(fid);return f?js(f.body):r.fulfill({status:404,headers:H,body:'x'})}
  if(/name contains 'lexora-sozluk-'/.test(Q))return js({files:[...F].map(([id,f])=>({id,name:f.name,modifiedTime:f.mt}))});return js({files:[]})});
+/* sahte Drive yeter; ağsız ortamda (navigator.onLine=false) uygulama denemeden vazgeçmesin */await p.addInitScript(()=>Object.defineProperty(Navigator.prototype,'onLine',{configurable:true,get:()=>true}));
 await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&window.lxSozluk&&window.lxTxt);
 const tap=async(l,word)=>p.evaluate(async([l,word])=>{D.lang=l;try{setLang&&setLang(l)}catch(e){}const k=l+':'+word.toLowerCase();card(word,'Some sentence with '+word+' inside.',l);await new Promise(r=>setTimeout(r,1500));const w=D.words[k]||{};return{s:w.s,tr:w.tr,en:w.en,hint:w.hint,ex:w.ex,extr:w.extr,cefr:w.cefr,depo:w.depo,mau:w.mau,prep:w.prep,sheet:document.getElementById('sh').textContent.slice(0,400)}},[l,word]);
 const r0=await p.evaluate(async()=>{localStorage.setItem('lexora-gclient','t');const T=JSON.stringify({tok:'T',exp:Date.now()+3600e3,at:Date.now()});localStorage.setItem('lexora-gemtok',T);localStorage.setItem('lexora-gemouttok',T);await lxSozluk.wipe();

@@ -82,6 +82,7 @@ async function until(f,n=300){for(let i=0;i<n;i++){if(await f())return;await sle
  const b=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
  try{
  const ctx=await b.newContext({viewport:{width:390,height:844},hasTouch:true});
+ await ctx.addInitScript(()=>Object.defineProperty(Navigator.prototype,'onLine',{configurable:true,get:()=>true}));// Drive is a local fake; the app only chains uploads while it believes it is online, so do not depend on the test machine's network
  await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
  const open=async()=>{const p=await ctx.newPage();await p.goto(origin);await p.waitForFunction(()=>window.booted&&navigator.serviceWorker.controller,null,{timeout:18000});return p};
  let p=await open();
@@ -97,7 +98,8 @@ async function until(f,n=300){for(let i=0;i<n;i++){if(await f())return;await sle
  // 1) Several short runs chain while the page is open.
  await until(()=>sessions[0]?.got.length>=64*12);
  assert(asks>=1,'a later run asked Drive for the confirmed offset');
- assert.match(await p.locator('#lz-status').textContent(),/yükleniyor · 1\/1 · %\d+/);
+ // The percent text arrives with the worker's next progress message, not with the server's byte count.
+ await p.waitForFunction(()=>/yükleniyor · 1\/1 · %\d+/.test(document.querySelector('#lz-status')?.textContent||''),null,{timeout:4000});
  // 2) Kill the worker and close the page in the middle of the ZIP.
  const cdp=await ctx.newCDPSession(p);
  await cdp.send('ServiceWorker.enable');await cdp.send('ServiceWorker.stopAllWorkers');

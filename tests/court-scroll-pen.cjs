@@ -7,10 +7,10 @@ const r=await p.evaluate(async()=>{D.lang='en';D.readerPrefs={...(D.readerPrefs|
  D.courses=[{id:'c1',l:'en',n:'K'}];D.texts=[{id:'t1',l:'en',c:'c1',n:'L',t:cues.map(c=>c.t).join(' '),cues,yt:'https://www.youtube.com/watch?v=aaaaaaaaaaa'}];save();cur=0;tab='vlesson';vlIdx=0;draw();
  let T=5*6+5.5;const YP={getCurrentTime:()=>T,getPlayerState:()=>2,getDuration:()=>80,seekTo(t){T=t},playVideo(){},pauseVideo(){},setPlaybackRate(){},getPlaybackRate:()=>1,destroy(){}};yp=YP;await new Promise(r=>setTimeout(r,700));yp=YP;vlIdx=5;vlShowAny(5,true);vlPenStart();await new Promise(r=>setTimeout(r,1500));
  const row=document.querySelector('#vls .vs[data-i="5"]');row.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,800));
- const court=()=>[...document.querySelectorAll('#vls .vs[data-i="5"] .w')].find(s=>s.textContent==='Court');const o={gl0:court().dataset.gl||'',cls0:court().className};
+ const court=()=>[...document.querySelectorAll('#vls .vs[data-i="5"] .w')].find(s=>s.textContent==='Court');const phG=()=>[...document.querySelectorAll('#vls .vs[data-i="5"] .w[data-ph]')].map(s=>[s.textContent,s.dataset.gl||'']);const o={gl0:court().dataset.gl||'',cls0:court().className,ph0:phG()};
  // kelime penceresinde 1. anlamı ✓ yap (anında güncellenmeli)
  cardAt(court(),document.getElementById('vls'),D.texts[0].t,'en');await new Promise(r=>setTimeout(r,700));const bt=[...document.querySelectorAll('#sh .slv button[data-l]')].find(b=>b.dataset.i==='0'&&b.dataset.l==='5');o.btn=!!bt;bt&&bt.click();await new Promise(r=>setTimeout(r,500));document.getElementById('sh').innerHTML='';await new Promise(r=>setTimeout(r,300));
- o.cls=court().className;o.gl=court().dataset.gl||'';
+ o.cls=court().className;o.gl=court().dataset.gl||'';o.ph1=phG();
  // öbeğe iki kez dokun
  try{court().click();await new Promise(r=>setTimeout(r,400));document.getElementById('sh').innerHTML='';court().click();await new Promise(r=>setTimeout(r,400));document.getElementById('sh').innerHTML='';}catch(e){o.tapErr=e.message}
  await new Promise(r=>setTimeout(r,600));
@@ -22,8 +22,11 @@ const r=await p.evaluate(async()=>{D.lang='en';D.readerPrefs={...(D.readerPrefs|
   const near=ww.map(e=>{const rr=e.getBoundingClientRect(),g=e.classList.contains('hasgl')?.66*parseFloat(getComputedStyle(e).fontSize):0;return Math.abs(rr.bottom-g-(m.py||-999))}).sort((a,b)=>a-b)[0];D2.push(m.py==null?'gizli':Math.round(near))}
  o.d=D2;o.sh=(document.getElementById('sh')||{}).innerHTML?.length;o.mo=[...document.querySelectorAll('#vmm,#sh2,#vlSpeedMenu,.lesson-words-sheet')].map(e=>e.id||e.className);o.ws=readerPrefs().wordStyle;return o});
 console.log(JSON.stringify(r),JSON.stringify(errs));
-chk('başta: Court sarı, altında mahkeme',r.gl0==='mahkeme'&&/\bs1\b/.test(r.cls0));
-chk('1. anlam ✓ yapılınca hemen: Court renksiz ve anlamsız',r.btn&&/\bs2\b/.test(r.cls)&&!r.gl);
+// v798 / kılavuz O5: öbeğin altında TEK anlam yazar, kelimelerin ayrı anlamı yazmaz; O4 (v960): kelime öbeğin içinde kendi seviyesinin renginde
+const one=G=>JSON.stringify(G)==='[["Supreme","Yüksek Mahkeme"],["Court",""]]';
+chk('başta: Court kendi seviyesinde sarı (4), öbeğin altında tek anlam: Yüksek Mahkeme '+JSON.stringify(r.ph0),r.gl0===''&&one(r.ph0)&&/\bs1\b/.test(r.cls0)&&/\bl4\b/.test(r.cls0));
+chk('1. anlam ✓ yapılınca hemen: Court renksiz ve anlamsız',r.btn&&/\bs2\b/.test(r.cls)&&!/\bs1\b|\bl[1-5]\b/.test(r.cls)&&!r.gl);
+chk('Court bilinince öbeğin anlamı yerinde '+JSON.stringify(r.ph1),one(r.ph1));
 chk('öbeğe iki dokunuşta hata yok',!r.tapErr&&!errs.some(e=>/lingq/.test(e)));
 chk('kaydırırken çizgi kelimenin altında (fark ≤6px ya da gizli) '+r.d,r.d.every(v=>v==='gizli'||v<=6)&&r.d.some(v=>v!=='gizli'),console.log('en büyük fark',Math.max(...r.d.filter(v=>v!=='gizli'))));
 console.log(ok?'OK court-scroll-pen':'FAIL');await b.close();process.exit(ok?0:1)})();

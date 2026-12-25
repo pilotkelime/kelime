@@ -1,7 +1,9 @@
 // v689/v690: video lesson screen — side buttons over the video in one row at the left middle, video/audio switch where the YouTube button was (no media row), text closer to the edge.
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await(await b.newContext({serviceWorkers:'block',viewport:{width:390,height:844}})).newPage();const errs=[];p.on('pageerror',e=>{if(!/serviceWorker/.test(String(e)))errs.push(String(e))});
-await p.route('**/www.youtube.com/**',r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&typeof D!=='undefined');
+await p.route('**/www.youtube.com/**',r=>r.abort());
+// YouTube engelliyken uygulama bilerek ders sesine geçer (vlMediaError) ve düğme v935'ten beri o anki hâli yazar; burada video açılabilsin diye oynatıcı taklidi
+await p.addInitScript(()=>{window.YT={PlayerState:{PLAYING:1},Player:function(id,o){const t=this;let at=1;Object.assign(t,{getCurrentTime:()=>at,seekTo:v=>{at=v},getPlayerState:()=>2,playVideo(){},pauseVideo(){},destroy(){},setPlaybackRate(){},getPlaybackRate:()=>1,getDuration:()=>60,getVideoData:()=>({})});setTimeout(()=>o.events.onReady&&o.events.onReady({target:t}),5)}}});await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&typeof D!=='undefined');
 const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));D.lang='en';D.words={};D.vtr=true;D.courses=[{id:'c1',l:'en',n:'K'}];const S=['Fruit is an uncountable noun.','How then is this correct?','There were twelve fruits.'];
  D.texts=[{id:'v1',l:'en',c:'c1',n:'L',t:S.join(' '),cues:S.map((t,i)=>({a:i*4,b:i*4+4,t,tr:'Çeviri '+i})),yt:'https://www.youtube.com/watch?v=aaaaaaaaaaa',au:'x.mp3'}];save();
  yp={getCurrentTime:()=>1,getPlayerState:()=>2,getDuration:()=>60,seekTo(){},playVideo(){},pauseVideo(){},setPlaybackRate(){},getPlaybackRate:()=>1,destroy(){},getVideoData:()=>({})};

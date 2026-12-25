@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const anki=fs.readFileSync('anki.js','utf8'),study=fs.readFileSync('study.js','utf8'),html=fs.readFileSync('index.html','utf8'),css=fs.readFileSync('lexora-theme.css','utf8');
-const c={lxSpeakClean:s=>s,autoSound:false,ttsFront:true,ttsBack:true};let draws=0,saves=0;
+const c={autoSound:false,ttsFront:true,ttsBack:true};let draws=0,saves=0;
 const D={so:{ans:'mix',lang:'tr',img:true,pic:false,star:false},words:{},soOpen:true};
 const ctx={D,tab:'study',mode:'fc',q:{list:[1],i:0},conf:()=>c,save:()=>saves++,draw:()=>draws++,lxIcon:()=>'<svg></svg>',learnType:()=> 'both',learnCount:()=>7};
 vm.createContext(ctx);vm.runInContext(require('fs').readFileSync(__dirname+'/../langs.js','utf8'),ctx);/* v915: tek dil kaydı */
@@ -13,6 +13,7 @@ assert.equal(draws,2);assert.equal(saves,2);assert.deepEqual(ctx.q,{list:[1],i:0
 const model={css:'',tmpls:[{qfmt:'<div class="sent">Example</div><div class="word">word</div>',afmt:'{{FrontSide}}<hr id="answer"><div class="tr">anlam</div>'}]};
 Object.assign(ctx,{pairField:()=>null,normFront:(q,a)=>[q,a],fieldsOf:()=>[model,{}],tmpl:(s,f,front)=>s.replace('{{FrontSide}}',front||''),getComputedStyle:()=>({getPropertyValue:()=>'',colorScheme:'light'}),document:{documentElement:{},body:{}},cardLang:()=> 'en',imgData:async()=>''});
 vm.runInContext(anki.slice(anki.indexOf('function lxAutoSeq('),anki.indexOf('\n',anki.indexOf('function lxAutoSeq('))),ctx);
+vm.runInContext(anki.slice(anki.indexOf('function lxSpeakClean('),anki.indexOf('\n',anki.indexOf('function lxSpeakClean('))),ctx);/* v911 */
 vm.runInContext(anki.slice(anki.indexOf('async function cardHtml('),anki.indexOf('addEventListener("message",e=>')),ctx);
 (async()=>{
  c.autoSound=false;let back=await vm.runInContext('cardHtml({},true,true)',ctx),front=await vm.runInContext('cardHtml({},false,true)',ctx);

@@ -17,6 +17,7 @@ const root=path.resolve(__dirname,process.env.ROOT||'..'),zip=path.join(root,'ve
    if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return r.abort();
    return r.fulfill({path:f});
   });
+  await p.addInitScript(()=>Object.defineProperty(navigator,'onLine',{get:()=>true}));/* ağ sahte (route); ağsız test makinesinde de uygulama çevrim içi sayılır */
   // Suspend the first list request forever, then discard the entire JS context.
   await p.addInitScript(()=>{
    const real=window.fetch;

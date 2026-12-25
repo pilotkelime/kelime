@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const src=fs.readFileSync('ai.js','utf8'),settings=src.slice(src.indexOf('function settingsScreen'),src.indexOf('function aiKeySave'));
 let last=-1;
-for(const name of ['>Genel<','>Çalışma<','>Yapay zekâ<','>Ders bakımı<','>Veri Merkezi<','>İstatistikler ve kart yönetimi<','>Hakkında<']){
+for(const name of [/* v771: Ayarlar mantık sırası */'>Görünüm<','>Dersler<','>Sözlük</h4>','>Hedef ve bildirimler<','>Çalışma modları<','>Kartlar ve istatistik<','>Yapay zekâ</h4>','>Veri ve bakım<','>Veri Merkezi<','>Ders bakımı<','>Hakkında<']){
  const i=settings.indexOf(name);assert(i>last,name);last=i;
 }
 assert(!settings.includes('lxLessonCheck('+'btn)'));assert(settings.includes('onclick="lxLessonCheck(this)"'));

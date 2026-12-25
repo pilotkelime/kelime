@@ -8,7 +8,7 @@ const root=path.resolve(__dirname,'..');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(f,n=300){for(let i=0;i<n;i++){if(await f())return;await sleep(100)}throw Error('Timeout: '+f)}
 (async()=>{
- let origin,serial=0,slow=120,dropOnce=true,creates=0,conflicts=0;
+ let origin,serial=0,slow=120,dropOnce=true,creates=0,conflicts=0,picSent=0;
  const store=new Map(); // id -> {id,name,size,appProperties,body}
  const server=http.createServer(async(req,res)=>{
   const u=new URL(req.url,origin);
@@ -23,6 +23,7 @@ async function until(f,n=300){for(let i=0;i<n;i++){if(await f())return;await sle
     const a=text.indexOf('\r\n\r\n')+4,b=text.indexOf('\r\n--'+bd,a),info=JSON.parse(Buffer.from(text.slice(a,b),'latin1').toString('utf8'));
     const c=text.indexOf('\r\n\r\n',b)+4,d=text.lastIndexOf('\r\n--'+bd+'--'),body=buf.subarray(c,d);
     const patch=u.pathname.split('/')[5];
+    if((info.name||store.get(patch)?.name||'').startsWith('i-'))picSent++;
     if(info.name?.startsWith('i-'))await sleep(slow);
     if(patch){const f=store.get(patch);if(!f)return send({},404);Object.assign(f,{body,size:body.length},info.appProperties?{appProperties:info.appProperties}:{});return send({id:patch})}
     const id=info.id||'srv'+ ++serial;
@@ -49,6 +50,8 @@ async function until(f,n=300){for(let i=0;i<n;i++){if(await f())return;await sle
  const b=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
  try{
  const ctx=await b.newContext({viewport:{width:390,height:844},hasTouch:true});
+ // The Drive double is on loopback: without another network interface navigator.onLine is false and the app would wait for 'online'.
+ await ctx.addInitScript(()=>Object.defineProperty(Navigator.prototype,'onLine',{configurable:true,get:()=>true}));
  await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
  const errors=[];
  const open=async()=>{const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(origin);await p.waitForFunction(()=>window.booted&&navigator.serviceWorker.controller,null,{timeout:18000});return p};
@@ -83,9 +86,13 @@ async function until(f,n=300){for(let i=0;i<n;i++){if(await f())return;await sle
  const st=await p.evaluate(async()=>{const m=await lxUp.read();const db=await new Promise(ok=>{const r=indexedDB.open(lxUp.name);r.onsuccess=()=>ok(r.result)});const left=await new Promise(ok=>{const g=db.transaction('k').objectStore('k').count();g.onsuccess=()=>ok(g.result)});const raw=await new Promise(ok=>{const g=db.transaction('q').objectStore('q').get('meta');g.onsuccess=()=>ok(g.result)});return{state:m.state,left,token:!!raw.token,err:localStorage.getItem('lexora-gsyncerr')}});
  assert.deepEqual(st,{state:'done',left:0,token:false,err:null});
  // A later change is small: one new picture goes up directly, nothing is sent again.
- const before=creates;slow=0;
+ const before=new Set(store.keys()),sent=picSent;slow=0;
  await p.evaluate(async()=>{await putImgs([['new one.jpg',new Blob([new Uint8Array(77)])]]);await syncNow()});
- assert.equal(creates-before,1,'only the new picture was uploaded');
+ const fresh=[...store.values()].filter(f=>!before.has(f.id)),wx=fresh.filter(f=>f.name.startsWith('wx-'));
+ assert.equal(picSent-sent,1,'exactly one picture upload, none is sent again');
+ assert.deepEqual(fresh.filter(f=>!wx.includes(f)).map(f=>f.name),['i-new%20one.jpg'],'only the new picture was added');
+ // v903 (kılavuz E2): a changed word (the card queue gave en:apple its schedule after the first sync) goes in this device's own change file, nothing else does.
+ assert(wx.length<=1);for(const f of wx){const e=JSON.parse(f.body.toString()).e;assert.deepEqual(Object.keys(e),['en:apple']);assert.deepEqual(e['en:apple'].v,await p.evaluate(()=>JSON.parse(JSON.stringify(D.words['en:apple']))))}
  assert.deepEqual(errors,[]);
  console.log('OK: '+N+' pictures via worker, killed at '+atKill+', resumed after reopen, lost reply → no duplicate, later change uploads 1 file.');
  }finally{await b.close();server.closeAllConnections();server.close()}

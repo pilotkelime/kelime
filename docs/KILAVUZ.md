@@ -45,7 +45,7 @@ Cümle, sayfa ve kaydırma modları bütün dillerde aynı görünür ve aynı d
 
 | No | Kural | Durum |
 | --- | --- | --- |
-| O1 | Mavi yeni kelimedir. 1–4. seviye sarıdır, seviye arttıkça açılır; 4. seviye noktalı çizgidir. Bilinen kelime işaretsiz, özel ad pembedir. | Geçti (4. seviye çizgisi); özel ad testi kırık |
+| O1 | Mavi yeni kelimedir. 1–4. seviye sarıdır, seviye arttıkça açılır; 4. seviye noktalı çizgidir. Bilinen kelime işaretsiz, özel ad pembedir. | Geçti |
 | O2 | Kelime altı anlam, kelimenin o cümledeki anlamıdır. Kelimenin rengi de o anlamın seviyesini gösterir. | Geçti |
 | O3 | Eklenmemiş öbek önerisi tek parça soluk mavi zeminle görünür, alt çizgi olmaz. Mavi kelime sayısına girmez, ayardan kapatılır. | Geçti |
 | O4 | Öbek ve içindeki kelimeler ayrı derecelenir, ayrı boyanır. Öbek 1–3. seviyede kelimelerin arasından da geçen tek parça sarı zemindir, 4. seviyede kesintisiz ince noktalı çizgidir. İçindeki her kelime kendi seviyesinin renginde küçük bir kutudur: yeni ise mavi, biliniyorsa kutusuz. Kalın alt çizgi yoktur, bilinen öbek işaretsizdir. (Eski hâli: kelimenin seviyesi öbeğin içinde görünmezdi; Pilot 25.12’de değiştirdi.) | Geçti (v960); telefonda görülmedi |
@@ -219,7 +219,7 @@ Her şey sade, ortalı ve tek yerdedir; aynı işi yapan iki düğme olmaz.
 | M2 | Ana sayfa sağa sola kaymaz. | Test yok |
 | M3 | Bütün menüler aynı kalıptadır: başlık, kapatma düğmesi, simgeli satırlar, silme en altta. | Geçti |
 | M4 | Ayar penceresi kullanıcı ✕ düğmesine basmadan kapanmaz. Ayar düğmeleri aç-kapa biçimindedir. | Test yok |
-| M5 | Ders ayarları tek yerdedir: Ayarlar, Ders Ayarları. Bölümler başlığa dokununca açılır. | Test kırık |
+| M5 | Ders ayarları tek yerdedir: Ayarlar, Ders Ayarları. Bölümler başlığa dokununca açılır. | Geçti |
 | M6 | Her arama kutusunda solda büyüteç, yanında sesli arama ve ne yazılacağını söyleyen ipucu vardır. | Geçti |
 | M7 | Eklenen her düğme ve ok ortalı ve simetriktir. Simgenin ortada olduğu ekran görüntüsünden, noktası noktasına ölçülür. | İlerleme sayısı ve çalışma ekranı düğmeleri geçti (v964); geneli elle |
 | M8 | Özelliklerde başka markanın adı kullanılmaz. Gerçek Anki dosyalarının (.apkg) ve LingQ aktarımının adı kalır, çünkü o uygulamaları anlatır. | Geçti (Lexi modu, v946) |
@@ -292,6 +292,7 @@ Dört kural her sürümde geçerlidir:
 
 | Tarih | Sürüm | Ne yapıldı | Nerede |
 | --- | --- | --- | --- |
+| 25.12 | v974 | Kırık testlerin hepsi elden geçti; çoğu eski ekran düzenine göre yazılmıştı. Kırık testler listesi boşaldı | tests/, lingq.js (kullanılmayan kod) |
 | 25.12 | – | Kırmızı bayrak testi yeniden çalışıyor (test kartları eski biçimdeydi, uygulama doğruydu) | tests/red-auto-v830.cjs |
 | 25.12 | v946 | Kılavuz GitHub’a kondu ve bütün yapay zekâlar için zorunlu oldu | docs/KILAVUZ.md, AGENTS.md |
 | 25.12 | v946 | Kılavuz kuralları için yeni test yazıldı | tests/kilavuz-v946.cjs |

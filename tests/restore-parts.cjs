@@ -1,5 +1,5 @@
 // Real ZIP archives with a transaction-aware mock of IndexedDB; no personal data.
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),JSZip=require('jszip'),path=require('node:path');
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path'),JSZip=require(path.join(__dirname,'../vendor/jszip.min.js'));
 const src=fs.readFileSync(path.join(__dirname,'../restore-parts.js'),'utf8');
 const cp=v=>structuredClone(v);
 function makeDB(names){const stores=new Map(names.map(n=>[n,new Map()]));return {stores,transaction(ns){

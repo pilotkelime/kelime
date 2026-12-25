@@ -7,7 +7,7 @@ const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),
  D.texts.push({id:'t767',l:'en',n:'Plain text',t:'One two three. Four five six. Seven eight nine.'});save();DV++;
  // 1) ana sayfa: açılır menü, kelime sayıları, dil değişimi önbelleği bozmaz
  go('home');await W(400);const dd=()=>document.querySelector('.lx-dash .lx-language');
- out.menu=[...dd().querySelectorAll('.lx-language-menu button')].map(x=>[x.dataset.l,/8 bilinen/.test(x.textContent)]);out.cur=dd().querySelector('.lx-lang-count').textContent;
+ out.add=[...dd().querySelectorAll('.lx-language-menu button:not([data-l])')].map(x=>[x.textContent.trim(),x===x.parentNode.lastElementChild]);out.menu=[...dd().querySelectorAll('.lx-language-menu button[data-l]')].map(x=>[x.dataset.l,/8 bilinen/.test(x.textContent)]);out.cur=dd().querySelector('.lx-lang-count').textContent;
  out.sw=[];for(const l of ['de','ru','en']){const dv=DV;dd().open=true;dd().querySelector('.lx-language-menu [data-l="'+l+'"]').click();await W(250);out.sw.push([D.lang,DV===dv,dd().querySelector('.lx-lang-current b').textContent,!dd().open])}
  // v768: ana sayfa yana kaymaz / yakınlaşmaz; raflar kendi içinde kayar
  out.lock=[getComputedStyle(document.documentElement).touchAction,getComputedStyle(document.getElementById('v')).touchAction,getComputedStyle(document.documentElement).overscrollBehaviorX,document.documentElement.scrollWidth<=innerWidth];
@@ -54,7 +54,7 @@ const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),
  dSelStart(document.querySelector('#dlist .drow').dataset.k);out.bar=[...document.querySelectorAll('#dselbar button')].map(x=>x.textContent.trim()).filter(t=>/Kontrol/.test(t)).length;dSelEnd();
  return out});
 console.log(JSON.stringify(r));
-assert.deepStrictEqual(r.menu,[['en',true],['de',true],['ru',true]],'ana sayfa menüsü: üç dil, bilinen kelime sayısıyla (v798)');assert.strictEqual(r.cur,'8');
+assert.deepStrictEqual(r.menu,[['en',true],['de',true],['ru',true]],'ana sayfa menüsü: üç dil, bilinen kelime sayısıyla (v798)');assert.deepStrictEqual(r.add,[['Dil ekle',true]],'v915 (kılavuz D2): menünün sonunda tek "Dil ekle" satırı');assert.strictEqual(r.cur,'8');
 assert.deepStrictEqual(r.sw,[['de',true,'DE',true],['ru',true,'RU',true],['en',true,'EN',true]],'dil değişir, önbellek (DV) bozulmaz, menü kapanır');
 assert.deepStrictEqual(r.lock,['pan-x pan-y','pan-y','none',true],'ana sayfa: yakınlaşma ve yana kayma kapalı '+r.lock);
 const g0=JSON.stringify(r.langs.en.groups);
@@ -64,7 +64,7 @@ for(const [l,o] of Object.entries(r.langs)){assert.deepStrictEqual(o.main,r.lang
 assert.deepStrictEqual(r.acc,[['look'],['tts'],'blue'],'başlığa dokununca açılır, aynı anda tek bölüm açık; mavi kelime ayarı Kelimeler başlığının altında '+JSON.stringify(r.acc));
 assert.deepStrictEqual(r.set,{rdMode0:'sent',vlMode:'page',pageFlow:'lines',gloss:'all',vcc:'both',pkEn:false,sentHl:true,vtr:true,autoSay:true,vloop:true,goalNote:false,coinPopOn:false,vCardResume:true,rdAutoKnown:false,autoFollow:false,glossAi:false,rdAutoNext:false,vAutoSent:false,wordFollow:false,sep:true,theme:'night',accent:'coral',vtrLang:'de',rspd:0.8},'her denetim kendi ayarını yazar');
 assert.deepStrictEqual(r.stay,[true,true,'true','false'],'ayar değişince pencere kapanmaz, yerinden oynamaz');assert.deepStrictEqual(r.back,[true,'flow',false,true]);
-assert.deepStrictEqual(r.pv,['night','coral','rgb(18, 26, 38)','rgb(255, 147, 134)',true,false,6,6,0],'tema ve vurgu: renk kutuları + canlı örnek (açılır liste yok) '+JSON.stringify(r.pv));
+assert.deepStrictEqual(r.pv,['night','coral','rgb(21, 24, 29)'/* v934 (kılavuz M9): koyu tonda lacivert yok, #15181d */,'rgb(255, 147, 134)',true,false,6,6,0],'tema ve vurgu: renk kutuları + canlı örnek (açılır liste yok) '+JSON.stringify(r.pv));
 assert.deepStrictEqual(r.reopen,['true','true',true,'0.8'],'yeniden açınca seçimler işaretli');
 assert(r.bk[0]===44&&r.bk[1]===44&&r.bk[2]===''&&r.bk[3]<=0.6&&r.bk[4]<=0.6,'geri düğmesi 44 px, simge tam ortada '+r.bk);assert(r.tbk[0]===''&&r.tbk[1]<=0.6&&r.tbk[2]<=0.6,'yazı penceresi geri düğmesi ortada');
 assert(r.chev.length>=1&&r.chev.every(x=>x<=1),'pencere okları satırın ortasında '+r.chev);assert(r.mainChev.length>=8&&r.mainChev.every(x=>x[0]<=1&&x[1]===r.mainChev[0][1]),'ayar okları ortada ve aynı kenar boşluğunda '+JSON.stringify(r.mainChev));

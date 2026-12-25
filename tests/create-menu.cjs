@@ -13,8 +13,8 @@ c.window=c;vm.createContext(c);
 vm.runInContext(part(home,'const SEGS =','window.lxUpdateTextStats'),c);
 vm.runInContext(part(shell,'/* v231:', '/* v235:'),c);
 c.lxOpenCreate();assert(modal);const html=panel.innerHTML;
-assert.equal((html.match(/class="lx-crow"/g)||[]).length,4);
-for(const x of ['Ders içe aktar','Yapay zekâ ile ders üret',"LingQ'dan ders getir","lxGoAdd(null)","lxGoAdd('ai')","go('lqimp')"])assert.ok(html.includes(x),x);
+assert.equal((html.match(/class="lx-crow"/g)||[]).length,5);// v789: 'Keşfet' (depo) satırı eklendi; içe aktarma satırı yine en altta
+for(const x of ['Ders içe aktar','Yapay zekâ ile ders üret',"LingQ'dan ders getir","lxGoAdd(null)","lxGoAdd('ai')",'Keşfet',"lxCloseCreate();go('depo')","go('lqimp')"])assert.ok(html.includes(x),x);
 assert.match(html,/Kelime ve deste içe aktar/);
 assert.doesNotMatch(html,/Yedek|eşitleme|Dışa aktar|go\('bak'\)/);
 toggle.onclick();assert.match(panel.innerHTML,/lxImportBack/);
@@ -41,4 +41,4 @@ for(const key of ['anki','lingq','list','file']){
 }
 c.lxAddBack();assert.equal(list.hidden,false);assert.doesNotMatch(box.innerHTML,/data-src="(?:anki|lingq|list)"/);
 assert.match(index,/pickApkgFromDrive\(\)/);assert.match(index,/lingqCsv\(this\)/);assert.match(index,/importFile\(this\)/);
-console.log('PASS: four + menu entries, shared vocabulary routes, lesson-only submenus, preserved direct vocabulary import and file routes.');
+console.log('PASS: five + menu entries, shared vocabulary routes, lesson-only submenus, preserved direct vocabulary import and file routes.');
