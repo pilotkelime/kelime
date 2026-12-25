@@ -70,3 +70,12 @@ body.study-card-mode #p .study-card-actions>button[onclick^="q.flip"]:not(#_){ba
 #sh2 :is(.reader-prefs-foot>button,.lesson-words-close,.lfs-go):not(#_),#dfLayer .dfx-b:not(#_){min-height:var(--lxb-h)!important;height:var(--lxb-h)!important;border-radius:var(--lxb-r)!important;font-weight:700!important}
 /* 15) Pencere içindeki seçenek ve araç tuşları aynı köşe */
 #sh2 :is(.aisw>button,.lw-studybtn,.lw-filters>button,.rp-op,.rp-st,.rp-rs,.lx-langrow-m,.lx-langrow-a,.lfs-grid>button,.lfs-list>button):not(#_),#sh .lqgrid>.tool:not(#_){border-radius:var(--lxb-r)!important}
+
+/* ===== v980 ===== */
+/* 16) Çalışma ayarlarındaki "Kart sesini otomatik oynat" düz kutucuk yerine öbürleriyle aynı aç-kapa düğmesi (M4) */
+#sh .study-settings-sheet label.so-audio>input[type="checkbox"]:not(#_){appearance:none!important;-webkit-appearance:none!important;box-sizing:border-box;flex:0 0 44px;width:44px!important;height:26px!important;min-width:44px;min-height:26px;margin:0!important;padding:0;border-radius:999px!important;border:1px solid var(--line)!important;background-color:var(--muted,#87929d)!important;background-image:radial-gradient(circle,#fff 0 9px,transparent 9.5px)!important;background-repeat:no-repeat!important;background-size:22px 22px!important;background-position:2px center!important;cursor:pointer;box-shadow:none!important;transition:none}
+#sh .study-settings-sheet label.so-audio>input[type="checkbox"]:checked:not(#_){border-color:var(--ac)!important;background-color:var(--ac)!important;background-position:18px center!important}
+/* 17) Koyu temada resimsiz kapak rengi lacivertten kaçar (M9; library.js grad) */
+:root{--cov-d:0}
+:root[data-theme="dark"]{--cov-d:1}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--cov-d:1}}

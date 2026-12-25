@@ -62,7 +62,8 @@ function lessonStats(t){const c=_lsC.get(t);if(c&&c.v===DV&&c.n===t.t.length)ret
 const lxNum=n=>typeof n==='number'?n.toLocaleString('tr'):n;
 function lnum(s){return`<span class="lnum" aria-label="${s.nwC} yeni, ${s.lq} öğreniliyor, ${s.knC} biliniyor"><i class="lnb">${lxNum(s.nwC)}</i><i class="lny">${lxNum(s.lq)}</i><i class="lnw">${lxNum(s.knC)}</i></span>`}
 function lmeta(t,s){const lv=typeof lqLevelName==='function'&&t.lvl?lqLevelName(lqLevel(t.lvl)):'',d=+t.dur||0,dt=d?(d>=3600?Math.floor(d/3600)+':':'')+String(Math.floor(d%3600/60)).padStart(d>=3600?2:1,'0')+':'+String(Math.round(d%60)).padStart(2,'0'):'';return`%${s.neu} yeni kelime${lv?' · '+esc(lv):''}${dt?' · 🎧 '+dt:''}`}
-function grad(i){return`linear-gradient(135deg,hsl(${i*67+200} 55% 30%),hsl(${i*67+240} 55% 42%))`}
+// v980 (M9): koyu temada lacivert yok. Resimsiz kapağın rengi sıraya göre seçilir; mavi-lacivert-çivit aralığına düşen renk koyu temada yeşil-petrole kayar (--cov-d: açıkta 0, koyuda 1; lexora-buttons.css). Açık temada renkler aynıdır.
+function grad(i){const a=i*67+200,h=((a%360)+360)%360;if(h<160||h>275)return`linear-gradient(135deg,hsl(${a} 55% 30%),hsl(${a+40} 55% 42%))`;const d=Math.round(150+(h-160)/115*35-h);return`linear-gradient(135deg,hsl(calc(${a} + ${d}*var(--cov-d,0)) 55% 30%),hsl(calc(${a+40} + ${d-28}*var(--cov-d,0)) 55% 42%))`}
 
 function lxYoutubeId(value){
  const raw=String(value||'').trim();if(/^[\w-]{11}$/.test(raw))return raw;

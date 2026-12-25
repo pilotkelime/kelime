@@ -220,12 +220,12 @@ Her şey sade, ortalı ve tek yerdedir; aynı işi yapan iki düğme olmaz.
 | M1 | Ana sayfa “şimdi ne yapayım” düzenindedir: kaldığın ders, bugünkü tekrar, bir iki öneri. | Geçti |
 | M2 | Ana sayfa sağa sola kaymaz. | Test yok |
 | M3 | Bütün menüler aynı kalıptadır: başlık, kapatma düğmesi, simgeli satırlar, silme en altta. | Geçti |
-| M4 | Ayar penceresi kullanıcı ✕ düğmesine basmadan kapanmaz. Ayar düğmeleri aç-kapa biçimindedir. | Test yok |
+| M4 | Ayar penceresi kullanıcı ✕ düğmesine basmadan kapanmaz. Ayar düğmeleri aç-kapa biçimindedir. | Çalışma ayarlarındaki son düz kutucuk aç-kapa oldu (v980); kapanmama için test yok |
 | M5 | Ders ayarları tek yerdedir: Ayarlar, Ders Ayarları. Bölümler başlığa dokununca açılır. | Geçti |
 | M6 | Her arama kutusunda solda büyüteç, yanında sesli arama ve ne yazılacağını söyleyen ipucu vardır. | Geçti |
 | M7 | Eklenen her düğme ve ok ortalı ve simetriktir. Simgenin ortada olduğu ekran görüntüsünden, noktası noktasına ölçülür. | İlerleme sayısı ve çalışma ekranı düğmeleri geçti (v964); geneli elle |
 | M8 | Özelliklerde başka markanın adı kullanılmaz. Gerçek Anki dosyalarının (.apkg) ve LingQ aktarımının adı kalır, çünkü o uygulamaları anlatır. | Geçti (Lexi modu, v946) |
-| M9 | Koyu temada lacivert ton kullanılmaz. | Test yok |
+| M9 | Koyu temada lacivert ton kullanılmaz. Resimsiz kurs ve kategori kapakları da koyu temada lacivert, mavi ya da çivit olmaz; yeşil ve petrole kayar. Açık temada kapak renkleri aynıdır. Uygulama simgesi ve yapay zekâ topu kendi rengindedir. | Geçti (v980); telefonda görülmedi |
 | M10 | Dersteki yapay zekâ menüsünde her satır kendi talimatıyla ve yalnız açık olan dersin metniyle açılır. | Test geçti (v942); telefonda görülmedi |
 | M11 | Dersin üst çubuğunda, geri okunun yanında içinde Lexora sembolü olan ev vardır; ana sayfaya götürür. | Geçti (v968); telefonda görülmedi |
 | M12 | Tekrar sayfasında iki yol vardır: Atölye (eski adı Seviye modu; bütün çalışma modları) ve Lexi modu (aralıklı tekrar). | Geçti (v967); telefonda görülmedi |
@@ -235,6 +235,7 @@ Her şey sade, ortalı ve tek yerdedir; aynı işi yapan iki düğme olmaz.
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 25.12 | v980 | Koyu temada resimsiz kurs ve kategori kapaklarından lacivert kalktı (yeşil ve petrol); açık tema aynı. Çalışma ayarlarında “Kart sesini otomatik oynat” aç-kapa düğmesi oldu | library.js `grad`, lexora-buttons.css; test dark-no-navy-v980 | M9, M4 |
 | 25.12 | v979 | Tuş standardı, 4. adım: açılan pencerelerde Kapat (✕) her yerde aynı kare kutu; alttaki “Tamam”, “Kapat”, “Uygula”, “İptal” ve “… göster” aynı yükseklik ve köşe; seçenek ve araç tuşları aynı köşe | lexora-buttons.css; test button-standard-sheets-v979 | M13, M3 |
 | 25.12 | v978 | Tuş standardı, 3. adım: ana sayfa, kütüphane, sözlük araç satırı, ayarlar, Veri Merkezi ve ekleme ekranında yazılı tuşlar ve simge kutuları aynı köşe; geri tuşu yuvarlak yerine aynı kare kutu; “Tekrara başla” 44 px | lexora-buttons.css; test button-standard-screens-v978 | M13 |
 | 25.12 | v977 | Tuş standardı, 2. adım: çalışma modlarında çık, ses ve ayar aynı kutu; “Başla”, “Testi başlat”, “Kontrol et” ve “Cevabı göster” aynı ana tuş; kart altı satırı tek yükseklik, yazı tek satır; Playlist’te yazılı tuşlar aynı köşe | lexora-buttons.css; test button-standard-study-v977 | M13 |

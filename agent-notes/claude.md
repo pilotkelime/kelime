@@ -1751,3 +1751,8 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - lexora-buttons.css bölüm 13–15: .rp-close/.lx-mx/.sort-close/.lx-langsh-x/.lx-tclose 44×44 köşe 12; .reader-prefs-foot>button, .lesson-words-close, .lfs-go, .dfx-b 48 px köşe 12; pencere içi seçenek/araç tuşları köşe 12.
 - Dokunulmadı: kelime kartı başlığındaki ses/kapat (34×42), seviye tuşları, menü satırları (.lx-mr), bayrak tuşları.
 - Test: button-standard-sheets-v979 (2 tema × 9 pencere). GÖZLEM: Çalışma ayarlarında “Kart sesini otomatik oynat” düz kutucuk görünüyor (M4 aç-kapa ister); Pilot'a söylendi.
+
+## 25.12.2026 — v980: koyu temada lacivert kapak yok (M9) + son düz kutucuk aç-kapa (M4)
+- library.js grad(i): ton 160–275 aralığına düşerse hsl(calc(a + d*var(--cov-d,0))) ile koyu temada 150–185'e (yeşil-petrol) kayar; --cov-d lexora-buttons.css sonunda (açık 0; data-theme=dark ve sistem koyu 1). Açık temada renk aynı. Yeniden çizim gerekmez, tema değişince CSS kendisi kayar.
+- Lacivert KALANLAR (bilerek): uygulama simgesi zemini (.brandmark), yapay zekâ topu (.ai-orb), Gece temasının mavi vurgusu. Resimli kapaklar zaten resmin rengi.
+- #sh .so-audio kutucuğu label.auto ile aynı aç-kapa. Test: dark-no-navy-v980 (5 tema).
