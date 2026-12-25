@@ -62,3 +62,11 @@ body.study-card-mode #p .study-card-actions>button[onclick^="q.flip"]:not(#_){ba
 #v .phead>button:first-child:not(#_),#v .lx-back:not(#_){width:44px!important;height:44px!important;border-radius:var(--lxb-r)!important}
 /* 12) Ana sayfadaki "Tekrara başla" en az 44 px */
 #v .lx-cta.lx-cta-rev:not(#_){min-height:44px!important}
+
+/* ===== 4. adım (v979): açılan pencerelerin içindeki tuşlar ===== */
+/* 13) Kapat (✕) her pencerede aynı kare kutu */
+:is(#sh2,#sh,#dfLayer,#lxThemeSheet) :is(.rp-close,.lx-mx,.sort-close,.lx-langsh-x,.lx-tclose):not(#_){width:44px!important;min-width:44px!important;height:44px!important;padding:0!important;display:grid!important;place-items:center!important;border-radius:var(--lxb-r)!important;border:1px solid var(--lxb-line)!important;background:var(--lxb-soft)!important}
+/* 14) Pencere altındaki ana tuşlar: Tamam, Kapat, Uygula, İptal, "… göster" */
+#sh2 :is(.reader-prefs-foot>button,.lesson-words-close,.lfs-go):not(#_),#dfLayer .dfx-b:not(#_){min-height:var(--lxb-h)!important;height:var(--lxb-h)!important;border-radius:var(--lxb-r)!important;font-weight:700!important}
+/* 15) Pencere içindeki seçenek ve araç tuşları aynı köşe */
+#sh2 :is(.aisw>button,.lw-studybtn,.lw-filters>button,.rp-op,.rp-st,.rp-rs,.lx-langrow-m,.lx-langrow-a,.lfs-grid>button,.lfs-list>button):not(#_),#sh .lqgrid>.tool:not(#_){border-radius:var(--lxb-r)!important}

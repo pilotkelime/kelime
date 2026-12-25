@@ -1746,3 +1746,8 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - Dışarıda bırakılanlar (bilerek): seçim çipleri, kartlar/kutucuklar, alt gezinme, sözlük listesi (onaylı), yüzen “Çalış”, Lexi modu, pencere (#sh2) içi tuşlar.
 - Test: button-standard-screens-v978 (2 tema × 2 genişlik × 6 ekran). Üç adım bitti; telefonda Pilot bakacak.
 - GÖZLEM (dokunulmadı): koyu temada kurs başlığı ve kategori kapaklarında lacivert geçişler var (M9); kapak mı tema mı Pilot'a sorulacak.
+
+## 25.12.2026 — v979: TUŞ STANDARDI, 4. adım (açılan pencereler) — Pilot 23:22 "aynen yap"
+- lexora-buttons.css bölüm 13–15: .rp-close/.lx-mx/.sort-close/.lx-langsh-x/.lx-tclose 44×44 köşe 12; .reader-prefs-foot>button, .lesson-words-close, .lfs-go, .dfx-b 48 px köşe 12; pencere içi seçenek/araç tuşları köşe 12.
+- Dokunulmadı: kelime kartı başlığındaki ses/kapat (34×42), seviye tuşları, menü satırları (.lx-mr), bayrak tuşları.
+- Test: button-standard-sheets-v979 (2 tema × 9 pencere). GÖZLEM: Çalışma ayarlarında “Kart sesini otomatik oynat” düz kutucuk görünüyor (M4 aç-kapa ister); Pilot'a söylendi.
