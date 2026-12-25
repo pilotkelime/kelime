@@ -40,3 +40,17 @@ body.vlmode .pgnav>.pgdone{height:44px!important;border-radius:var(--lxb-r)!impo
 body.vlmode .vswr>.vsay{border-radius:var(--lxb-r)!important;background:var(--lxb-soft)!important;border:1px solid var(--lxb-line)!important}
 body.vlmode .vsact>button svg{stroke-width:2px!important}
 body.vlmode .vswr .vsact{border-radius:var(--lxb-r)!important;border:1px solid var(--lxb-line)!important;background:var(--lxb-soft)!important}
+
+/* ===== 2. adım (v977): çalışma modları (Atölye) ve Playlist ===== */
+/* 6) Çalışma üst satırı: çık, ses, ayar aynı kutu */
+#v .study-head :is(.study-back,.study-gear,.study-sound):not(#_){width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;border-radius:var(--lxb-r)!important}
+/* 7) Ana tuşlar: Başla, Testi başlat, Kontrol et */
+#p button.known:is(#tgo,#lc,#sc,[onclick="mStart()"],[onclick="fastGo()"]):not(#_),#p>button[onclick="check()"]:not(#_){min-height:var(--lxb-h)!important;border-radius:var(--lxb-r)!important;background:var(--ac)!important;color:var(--on-ac,#fff)!important;border:0!important;font-size:16px!important;font-weight:700!important;box-shadow:none!important}
+#p>button[onclick="check()"]:not(#_){display:block!important;width:100%!important;margin-top:10px!important}
+#p button.known:is(#tgo,#lc,#sc,[onclick="mStart()"],[onclick="fastGo()"]) svg{color:inherit!important;stroke:currentColor!important}
+/* 8) Kart altı satır: tek yükseklik, tek köşe; "Cevabı göster" ana tuş */
+body.study-card-mode #p .study-card-actions:not(#_){grid-template-columns:58px minmax(0,1.5fr) 44px 44px minmax(0,1fr)!important;gap:6px!important;align-items:center!important}
+body.study-card-mode #p .study-card-actions>button:not(#_){height:var(--lxb-h)!important;min-height:var(--lxb-h)!important;margin:0!important;padding:0 4px!important;border-radius:var(--lxb-r)!important;white-space:nowrap!important;font-size:15px!important;font-weight:700!important}
+body.study-card-mode #p .study-card-actions>button[onclick^="q.flip"]:not(#_){background:var(--ac)!important;color:var(--on-ac,#fff)!important;border-color:transparent!important}
+/* 9) Playlist: yazılı tuşlar aynı yükseklik ve köşe */
+#v :is(.pl-acts,.plpickrow)>button:not(#_){min-height:44px!important;border-radius:var(--lxb-r)!important;font-weight:700!important}
