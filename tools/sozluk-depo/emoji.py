@@ -107,17 +107,17 @@ def main(a):
         for n,i,k,w,t,e in ksatir(liste(a[1]),int(a[2])): print(f"{n}|{k[:2]}|{w}|{t}|{e}")
         return
     if a[0]=='kyaz':
-        j=liste(a[1]); ilk=int(a[2]); bad=[]; Y=degisen(a[3],bad); R=j['rows'][ilk-1:ilk-1+DIL]; Z=[list(r[3]) for r in R]; N=0
+        j=liste(a[1]); ilk=int(a[2]); bad=[]; Y=degisen(a[3],bad); Q=j['rows'][ilk-1:ilk-1+DIL]; Z=[list(r[3]) for r in Q]; N=0
         for n,i,k,w,t,e in ksatir(j,ilk):
             N=n
             if n in Y: Z[i][[m for m,(x,q) in enumerate([(q[0],q) for q in ksatir(j,ilk) if q[1]==i]) if x==n][0]]=Y[n]
         bad+=[f'{n}: böyle bir satır yok' for n in Y if n>N]
-        bad+=[r[1]+': iki anlamda aynı emoji' for r,z in zip(R,Z) if z!=r[3] and len(set(z))<len(z)]
+        bad+=[r[1]+': iki anlamda aynı emoji' for r,z in zip(Q,Z) if z!=r[3] and len(set(z))<len(z)]
         for b in bad: print('HATA',b)
         if bad: sys.exit(1)
         o=os.path.join(a[4],f"emoji-{j['batch']}-{j['part']}-{ilk:04d}.json")
-        json.dump({'format':'lexora-emoji-v1','batch':j['batch'],'part':j['part'],'from':ilk,'rows':[[r[0],r[3]]+([z] if z!=r[3] else []) for r,z in zip(R,Z)]},open(o,'w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))
-        print(o,len(R),'kart',N,'anlam',sum(z!=r[3] for r,z in zip(R,Z)),'kart değişti · 0 hata'); return
+        json.dump({'format':'lexora-emoji-v1','batch':j['batch'],'part':j['part'],'from':ilk,'rows':[[r[0],r[3]]+([z] if z!=r[3] else []) for r,z in zip(Q,Z)]},open(o,'w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))
+        print(o,len(Q),'kart',N,'anlam',sum(z!=r[3] for r,z in zip(Q,Z)),'kart değişti · 0 hata'); return
     if a[0]=='sira':
         ad=re.findall(r'lexora-sozluk-(\w\w)-(\d{8})-(\d+)\.json',open(a[1],encoding='utf8').read()); var={(l,int(no)) for l,_,no in ad if no[0]=='3' and len(no)==4}; I=[]
         for l,d,no in ad:
