@@ -1552,4 +1552,6 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - Dış sözlük bağlantıları aramada kapalı başlık altında. Test: word-add-v943. Telefonda GÖRÜLMEDİ, gerçek Google Çeviri yanıtıyla denenmedi (bulut ağı kapalı).
 ## 25.12.2026 — v944: canlı denemede bulunan iki pürüz
 - v943 canlı sitede (boş bulut tarayıcısı) gerçek Google Çeviri ile denendi: blow up → geçici anlamlar; 'muz' reddedildi; 'patlamak, infilak etmek' doğrulandı. Drive otomasyonundan gerçek dönüş henüz GÖRÜLMEDİ.
-- Eklenen kelime listede hemen görünür. Boot: DOMContentLoaded beklenir (yavaş ilk açılışta 'dkey is not defined'). Test: boot-slow-v944, word-add-v943.
+- Eklenen kelime listede hemen görünür. Test: word-add-v943.
+## 25.12.2026 — v945: açılışta 'dkey is not defined'
+- Neden: ilk açılışta bir .js dosyası inemiyor (zayıf internet), kalanlar çalışıyordu; ekran çizilemiyordu. v942 ve öncesinde de vardı. index.html window.__miss inemeyen dosyaları tutar, boot sayfayı en çok 2 kez yeniden yükler (sessionStorage lx-miss). v944'teki DOMContentLoaded bekleme kaldırıldı (işe yaramıyordu). Test: boot-miss-v945.
