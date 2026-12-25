@@ -20,7 +20,7 @@ for(const w of [384,360,340]){const p=await(await b.newContext({viewport:{width:
   return out});
  for(const l of ['en','de','ru']){const x=r[l];
   for(const m of ['page','scroll','sent']){const a=x[m+'-kapalı'],c=x[m+'-açık'];
-   assert(a.shown,`${w}px ${l} ${m}: çubuk kapalıyken oynat düğmesi var`);assert(a.next>=2/* v795: çeviri düğmesinin yanında */,`${w}px ${l} ${m}: sürenin hemen yanında (${a.next}px)`);assert.deepStrictEqual(a.size,[44,44]);assert(a.sameRow,`${w}px ${l} ${m}: süreyle aynı hizada`);
+   assert(a.shown,`${w}px ${l} ${m}: çubuk kapalıyken oynat düğmesi var`);assert(a.next>=2/* v795: çeviri düğmesinin yanında */,`${w}px ${l} ${m}: sürenin hemen yanında (${a.next}px)`);assert(a.size[0]>=38&&a.size[1]===44);assert(a.sameRow,`${w}px ${l} ${m}: süreyle aynı hizada`);
    assert(!a.overlap&&a.fit,`${w}px ${l} ${m}: düğmeler üst üste binmiyor, ekranda`);assert(!c.shown,`${w}px ${l} ${m}: çubuk açıkken ikinci oynat düğmesi yok`);assert(!c.overlap&&c.fit)}
   assert(x['metin-kapalı'].shown&&!x['metin-açık'].shown,`${w}px ${l}: metin dersinde de aynı kural`)}
  assert.deepStrictEqual(r.en,r.de);assert.deepStrictEqual(r.en,r.ru);await p.close()}

@@ -9,4 +9,4 @@ const head=c.rdHead(x),bar=c.rdBar(x);
 assert(head.includes('onclick="toggleLessonTr()"'));for(const k of ['rdSpeed()','rdToggle()','rdSkip(-1)','rdSkip(1)','rdMenu()','vlSeqStep()'])assert(bar.includes(k),k);assert(head.includes('rdModeMenu(this)')&&!bar.includes('rdModeMenu'),'v921: okuma modu düğmesi üstte (başlıkta), alt çubukta değil');
 c.rdSpeed();assert(speedMenu.includes('rdSetSpeed(0.7)'));c.rdSetSpeed(.7);c.sayS(D.rspd);assert.deepEqual(spoken.at(-1),['First sentence.','en',.7]);
 console.log('PASS top translation and bottom controls remain, including 0.7x audio speed');
-assert(s.includes('function vlSentShow(k)'));assert(part('function vlSentShow','function vl').includes('class="vsb"'));assert(part('function vlTopBar','function vl').includes('class="vsb"'));console.log('PASS video reader controls remain');
+assert(s.includes('function vlSentShow(k)'));assert(part('function vlSentShow','function vl').includes('vlRowHtml(x,'));assert(part('function vlTopBar','function vl').includes('class="vsb"'));console.log('PASS video reader controls remain');

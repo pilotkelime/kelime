@@ -3397,7 +3397,6 @@ body.reviewing .rev #cf{margin-top:0}
 
 /* v523: a single compact playback shortcut, only while its player is hidden. */
 #v .vsb .vl-compact-play,#v .rd-pills .rd-compact-play{display:none!important}
-body.vmini #v .vl-sentence-head .vsb .vl-compact-play,
 body.vl-controls-collapsed #v .rd-pills .rd-compact-play{
  display:inline-flex!important;align-items:center;justify-content:center;
  box-sizing:border-box;flex:0 0 44px;width:44px;min-width:44px;height:44px;min-height:44px;
@@ -3406,10 +3405,6 @@ body.vl-controls-collapsed #v .rd-pills .rd-compact-play{
 }
 #v .vl-compact-play svg,#v .rd-compact-play svg{width:22px;height:22px}
 #v .vl-compact-play:focus-visible,#v .rd-compact-play:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-body.vmini #v .vl-sentence-head{flex-wrap:wrap}
-body.vmini #v .vl-sentence-head .vsb{min-width:0;max-width:100%;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end}
-body.vl-controls-collapsed #v .rd-title-line{flex-wrap:wrap}
-body.vl-controls-collapsed #v .rd-pills{max-width:100%;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
 
 /* v526: equal tap areas, retaining the existing navigation visibility rules. */
 @media(max-width:859px){
@@ -3968,10 +3963,6 @@ body.dsel-mode .dstudy{display:none!important}
 #v .vlhead .vlplayer .vside .vpl svg.lx-i{width:30px!important;height:30px!important}
 #v .vlhead .vlplayer.vl-overlay-idle .vside{opacity:0!important;pointer-events:none!important}
 /* (2) video ⇄ ses kaydı düğmesi (eski YouTube düğmesinin yerinde) */
-.vsb .vl-media-pill{flex:none;width:auto!important;min-width:76px!important;height:48px;margin:0 0 0 6px;padding:0 12px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;gap:5px;box-shadow:none;font-size:13px;color:#c0392b!important;background:color-mix(in srgb,#e5484d 10%,transparent)!important;border:2px solid color-mix(in srgb,#e5484d 40%,transparent)!important}
-.vsb .vl-media-pill.on{color:#9a6700!important;background:color-mix(in srgb,#f2b705 14%,transparent)!important;border-color:color-mix(in srgb,#f2b705 50%,transparent)!important}
-.vsb .vl-media-pill span{font-size:17px;line-height:1}.vsb .vl-media-pill b{font-weight:800}
-:root[data-theme=dark] .vsb .vl-media-pill{color:#ff9a9a!important}:root[data-theme=dark] .vsb .vl-media-pill.on{color:#ffd66b!important}
 /* (4) metin biraz daha sola: metin alanı kenara 4px daha yakın, çeviri kutusunun iç boşluğu azaldı */
 body.vlmode main,body.vlpagemode main{padding-inline:6px!important}
 body.vlpagemode #v #vlpagescroll{margin-left:2px!important;margin-right:2px!important}/* #vpage'e iç boşluk VERME: sayfa adımı (sütun genişliği + boşluk) kayar */
@@ -4035,11 +4026,6 @@ body.vlmode.vl-ctl-exp .vctl.vlctl .vlx-r1>.vpl svg{width:34px!important;height:
 body.vlmode.vl-ctl-exp .vctl.vlctl .vlx-r1>.vpl svg path{fill:currentColor;stroke:currentColor}
 body.vlmode.vl-ctl-exp .vctl.vlctl .vlx-r1>.vl-skip{width:56px!important;height:56px!important}
 /* cümle modu üst satırı: Video/Ses düğmesi varken taşmasın → Tekrar yalnız simge, düğmeler arası boşluk dar */
-#v .vl-sentence-head .vsb:has(.vl-media-pill) .vl-repeat-label{display:none!important}
-#v .vl-sentence-head .vsb:has(.vl-media-pill) .vl-repeat{width:46px!important;min-width:46px!important;padding:0!important}
-#v .vl-sentence-head .vsb:has(.vl-media-pill){gap:5px!important;flex-wrap:nowrap!important;min-width:0}
-#v .vl-sentence-head .vsb:has(.vl-media-pill)>*{margin-left:0!important;margin-right:0!important}
-#v .vl-sentence-head .vsb:has(.vl-media-pill) .vl-media-pill{min-width:0!important;padding:0 9px!important}
 body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>.vlctl-right>.vl-action-btn,body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>.vlctl-right>.vcl{height:50px!important;min-height:50px!important}
 body.vlmode.vl-ctl-exp .vctl.vlctl .vlx-r1{position:relative;left:-4px}
 
@@ -4640,17 +4626,6 @@ body:has(#sm) #syncbar{display:none!important}
 #sh2 .reader-prefs .rp-reset-all{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:16px 0 4px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);font-size:16px;font-weight:700}
 /* v780: alt çubuk kapalıyken (vl-controls-collapsed) sesli/videolu derste de üstte, sürenin hemen yanında oynat düğmesi görünür.
    Eskiden yalnız video gizliyken (vmini) çıkıyordu; sesli derste çubuk kapanınca oynatacak düğme kalmıyordu. Üç okuma modunda aynı. */
-body.vl-controls-collapsed #v .vl-sentence-head .vsb .vl-compact-play{
- display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;flex:0 0 44px;width:44px;min-width:44px;height:44px;min-height:44px;
- padding:0;border:1.5px solid var(--line,#8885);border-radius:13px;background:var(--card,var(--bg));color:var(--fg);cursor:pointer}
-body.vl-controls-collapsed #v .vl-sentence-head .vsb,body.vmini #v .vl-sentence-head .vsb{flex:1 1 auto;min-width:0;justify-content:flex-end}
-body.vl-controls-collapsed #v .vl-sentence-head .vsb .vl-compact-play,body.vmini #v .vl-sentence-head .vsb .vl-compact-play{margin-right:auto;margin-left:8px}
-@media(max-width:372px){body.vl-controls-collapsed #v .vl-sentence-head .vsb .vl-repeat-label,body.vmini #v .vl-sentence-head .vsb .vl-repeat-label{display:none}
- body.vl-controls-collapsed #v .vl-sentence-head .vsb,body.vmini #v .vl-sentence-head .vsb{gap:5px}
- body.vl-controls-collapsed #v .vl-sentence-head .vsb .vl-repeat,body.vmini #v .vl-sentence-head .vsb .vl-repeat{flex:0 0 44px!important;width:44px!important;min-width:44px!important;max-width:44px!important;padding:0!important}
- body.vl-controls-collapsed #v .vl-sentence-head .vsb .vl-compact-play,body.vmini #v .vl-sentence-head .vsb .vl-compact-play{margin-left:4px}
- body.vl-controls-collapsed #v .vl-sentence-head .vsb .lx-gl-pill,body.vmini #v .vl-sentence-head .vsb .lx-gl-pill{padding-left:6px!important;padding-right:6px!important;gap:3px!important;font-size:13px!important;min-width:0}
- body.vl-controls-collapsed #v .vl-sentence-head .vsb,body.vmini #v .vl-sentence-head .vsb{gap:4px!important}}
 /* v780: ders ayarları sayfası daha yüksek açılır (ekranın %92'si; eskiden %82) — Görünüm'de örnek üstte dururken altında daha çok ayar görünür. Bütün sekmelerde aynı. */
 #sh2 .reader-prefs{max-height:min(92vh,900px);max-height:min(92dvh,900px)}
 /* v782: 4. seviye kelimenin noktalı çizgisi kelimenin HEMEN altında durur; kelime altı anlam çizginin altında kalır.
@@ -4727,12 +4702,9 @@ body.no-lsM #v .vsw .vswr small{display:none!important}
 #v :is(.vl-compact-play,.rd-compact-play){color:#fff!important;border-color:transparent!important;background:#1c7c4c!important}
 #v :is(.vl-compact-play,.rd-compact-play)[data-playing="1"]{background:#c93434!important}
 #v :is(.vl-compact-play,.rd-compact-play) svg path{fill:#fff;stroke:#fff}
-body.vl-controls-collapsed #v .vl-sentence-head .vsb .vl-compact-play,body.vmini #v .vl-sentence-head .vsb .vl-compact-play{margin-left:auto!important;margin-right:0!important}
 #v .vl-sentence-head .vsb>button,#v .rd-pills>button{height:44px!important;min-height:44px!important;box-sizing:border-box}
 #v .vl-sentence-head .vsb,#v .rd-pills{align-items:center}
 body.rdpagemode .rd-title-line{align-items:center!important}body.rdpagemode .rd-title-line .rdt{padding-top:0!important}
-#v .vl-vid-show{display:none!important}body.vmini:not(.vl-novideo) #v .vl-vid-show{display:inline-flex!important}
-body.vmini #v .vl-sentence-head .vsb .vl-repeat{flex:0 0 44px!important;width:44px!important;min-width:44px!important;padding:0!important}body.vmini #v .vl-sentence-head .vsb .vl-repeat-label{display:none!important}
 /* Videonun sağ üst köşesi: yalnız videoyu gizle */
 #v .vlplayer .vl-vid-hide{position:absolute;right:8px;top:8px;z-index:8;width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center;transition:opacity .2s}
 #v .vlplayer .vl-vid-hide svg{width:24px;height:24px}
@@ -5509,3 +5481,26 @@ body.study-focus #p:has(>.qbox>.sstrip){padding-bottom:calc(8px + env(safe-area-
 html .w.fr{background:none!important;box-shadow:none!important;border-color:transparent!important;color:inherit!important;opacity:.55}
 /* v933: ders üst çubuğunda Lexora simgesi (ana sayfa) */
 .vtop .vlogo{display:grid;place-items:center;padding:0}.vtop .vlogo img{display:block;width:30px;height:30px;border-radius:9px;object-fit:contain}
+
+/* v935: DERS ÜST SATIRI TEK DÜZEN (cümle · sayfa · kaydırma · metin dersi). Her düğmenin yeri sabit; alt çubuk gizlenince oynat, süreyle düğmeler arasındaki AYRILMIŞ yerde çıkar, hiçbir şey kaymaz.
+   Bu satır için başka yere kural YAZMA; ölçü değişecekse yalnız --k (düğme eni) ve --g (anlam düğmesi eni). */
+#v .lxrow.lxrow.lxrow{--k:44px;--g:72px;display:grid!important;grid-template-columns:44px 44px minmax(0,1fr);align-items:center;gap:0 4px!important;box-sizing:border-box;width:auto;height:48px;margin:6px 8px!important;padding:0!important}
+body.vmini #v .vlhead,body.vl-novideo #v .vlhead{margin-bottom:0!important}#v #vsent .lxrow.lxrow.lxrow{margin:-6px 0 6px!important}
+#v .lxrow.lxrow .vl-time{grid-column:1;width:100%!important;min-width:0!important;height:44px;padding:0!important;margin:0!important;text-align:left;font-size:13.5px!important;letter-spacing:-.03em;white-space:nowrap;overflow:visible}
+#v .lxrow.lxrow .vl-compact-play{grid-column:2;display:grid!important;visibility:hidden;place-items:center;box-sizing:border-box;width:44px;height:44px;min-height:44px;margin:0!important;padding:0;border:0;border-radius:13px;cursor:pointer}
+body.vl-controls-collapsed #v .lxrow.lxrow .vl-compact-play{visibility:visible}
+#v .lxrow.lxrow.lxrow .vsb{grid-column:3;display:flex!important;flex-wrap:nowrap!important;align-items:center;justify-content:flex-end;gap:5px!important;margin:0!important;min-width:0}
+#v .lxrow.lxrow.lxrow .vsb>button{flex:0 0 var(--k)!important;width:var(--k)!important;min-width:0!important;max-width:none!important;height:44px!important;min-height:44px!important;margin:0!important;padding:0!important;border-width:1.5px!important;border-radius:13px!important;display:flex!important;align-items:center;justify-content:center;box-shadow:none!important;overflow:hidden}
+#v .lxrow.lxrow.lxrow .vsb>.lx-gl-pill{flex-basis:var(--g)!important;width:var(--g)!important;gap:4px!important;font-size:11.5px!important;letter-spacing:-.02em}
+#v .lxrow.lxrow .lx-gl-pill span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+#v .lxrow.lxrow.lxrow .vsb>.vl-media-pill{--m:#d9413a;flex-direction:column;gap:1px!important;color:var(--m)!important;background:color-mix(in srgb,var(--m) 12%,transparent)!important;border:1.5px solid color-mix(in srgb,var(--m) 50%,transparent)!important}
+#v .lxrow.lxrow .vl-media-pill svg{width:21px;height:21px;margin:0}#v .lxrow.lxrow .vl-media-pill b{font:800 10px/1 system-ui,sans-serif;letter-spacing:0}
+#v .lxrow.lxrow.lxrow .vsb>.vl-media-pill[data-st=audio]{--m:#a87200}#v .lxrow.lxrow.lxrow .vsb>.vl-media-pill[data-st=hidden]{--m:var(--muted,#7d8794);border-style:dashed!important}
+:root[data-theme=dark] #v .lxrow.lxrow.lxrow .vsb>.vl-media-pill{--m:#ff8d86}:root[data-theme=dark] #v .lxrow.lxrow.lxrow .vsb>.vl-media-pill[data-st=audio]{--m:#ffd066}:root[data-theme=dark] #v .lxrow.lxrow.lxrow .vsb>.vl-media-pill[data-st=hidden]{--m:#a9b2be}
+@media(max-width:404px){#v .lxrow.lxrow.lxrow{--k:40px;--g:66px;grid-template-columns:40px 40px minmax(0,1fr);gap:0 3px!important}#v .lxrow.lxrow .vl-compact-play{width:40px}#v .lxrow.lxrow.lxrow .vsb{gap:4px!important}#v .lxrow.lxrow .vl-time{font-size:12.5px!important}}
+@media(max-width:372px){#v .lxrow.lxrow.lxrow{--k:38px;--g:62px;grid-template-columns:38px 38px minmax(0,1fr);gap:0 2px!important;}#v .lxrow.lxrow .vl-compact-play{width:38px}#v .lxrow.lxrow.lxrow .vsb{gap:3px!important}#v .lxrow.lxrow .vl-time{font-size:12px!important}#v .lxrow.lxrow.lxrow .vsb>.lx-gl-pill{font-size:10.5px!important;gap:2px!important}}
+#v .rd-title-line{flex-wrap:nowrap!important}#v .rd-title-line .rdt{flex:1 1 0;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden!important}
+#v .rd-pills{flex:0 0 auto;flex-wrap:nowrap;gap:5px}#v .rd-pills>button{flex:0 0 44px!important;width:44px!important;min-width:0!important;padding:0!important;margin:0!important;border-radius:13px!important;justify-content:center}#v .rd-pills>.lx-gl-pill{flex-basis:72px!important;width:72px!important;font-size:11.5px!important;gap:4px!important}#v .rd-pills .lx-tr-pill>:not(svg){display:none}
+@media(max-width:372px){#v .rd-pills{gap:3px}#v .rd-pills>button{flex-basis:40px!important;width:40px!important}#v .rd-pills>.lx-gl-pill{flex-basis:64px!important;width:64px!important;font-size:10.5px!important}}
+#v .lxrow.lxrow.lxrow .vl-time.long{font-size:11.5px!important}@media(max-width:404px){#v .lxrow.lxrow.lxrow .vl-time.long{font-size:10.5px!important;letter-spacing:-.05em}}
+body:is(.vmini,.vl-novideo) #v #vsent .lxrow.lxrow.lxrow{margin-top:-10px!important}
