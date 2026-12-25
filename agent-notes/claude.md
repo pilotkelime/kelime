@@ -1545,3 +1545,8 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - Android'de ChatGPT artık navigator.share ile açılır (lxAiShares): tam metin, yeni sohbet; bir dokunuş fazla (listeden ChatGPT). Paylaşım hata verirse bağlantı, vazgeçilirse hiçbir şey. Claude ve bilgisayar: bağlantı.
 - Menü açıldığı dersin id'sine bağlı (#sh2 data-lid): eşitleme listeyi kaydırırsa ders karışmaz.
 - Test: ai-share (4 dil, 4 görünüm), ai-menu-v941. Gerçek ChatGPT uygulamasında GÖRÜLMEDİ.
+## 25.12.2026 — v943: SÖZLÜĞE ELLE KELİME VE ANLAM EKLEME (Pilot 11:07)
+- sozlukekle.js (window.lxWA). Sözlük'te sonuç satırında 'Kelime ekle'; aramada bulunmayınca 'sözlüğünde yok, ekleyeyim mi?'; kelime kartında 'Eksik anlam ekle' (eski addMeanOpen düğmesi yerine). Sıra: kullanıcının sözlüğü → depo (lxSozluk.lookup) → gtxFull geçici anlam. find(): blow it up / blew up → blow up; etwas aufgeben → aufgeben; make it olduğu gibi.
+- Anlam doğrulama verify(): iki yönlü gtxFull. 'ok' → w.umean=[{t,ok:1,at}]; hazır metin (tr) DEĞİŞMEZ, metin otomasyonuna 'KULLANICI ANLAMI' işi gider (lxUmIssue), cümlesiyle girer. 'no' → eklenmez; 'Ayrıntılı denetlet' ok:0 ile gönderir. lxUmDone (lxClaudeApply sonunda) biteni siler, reddedileni no:1 yapar, bir daha gönderilmez.
+- gemdrive sendText: elle eklenenler (src 'elle') ve umean paket dolmasını beklemez (isP); trev'e lxUmSig eklenir, böylece daha önce gönderilmiş kart da yeniden gider.
+- Dış sözlük bağlantıları aramada kapalı başlık altında. Test: word-add-v943. Telefonda GÖRÜLMEDİ, gerçek Google Çeviri yanıtıyla denenmedi (bulut ağı kapalı).

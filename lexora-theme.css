@@ -5529,3 +5529,21 @@ body:is(.vmini,.vl-novideo) #v #vsent .lxrow.lxrow.lxrow{margin-top:-10px!import
 :is(#sh2,.rmenu2) .msh.lx-menu>button.lx-mb.danger{background:#d2352c!important;border-color:#d2352c!important;color:#fff!important}:is(#sh2,.rmenu2) .msh.lx-menu>button.lx-mb.main{background:var(--ac)!important;border-color:var(--ac)!important;color:var(--on-ac,#fff)!important}:is(#sh2,.rmenu2) .msh.lx-menu>button.lx-mb.ghost{background:transparent!important}
 .vbadge{color:#fff!important}.vbadge svg.lx-i{display:block;width:18px;height:18px;margin:0;color:#fff;stroke:#fff}
 .lx-cc-m svg.lx-i,.lx-lc-m svg.lx-i,.lj-b svg.lx-i{width:17px;height:17px;vertical-align:-3px}
+
+/* v943: sözlüğe elle kelime / anlam ekleme (sozlukekle.js) */
+.ddline .dtadd{flex:none;display:inline-flex;align-items:center;gap:6px;width:auto;min-height:44px;margin:0;padding:0 4px 0 10px;border:0;background:none;color:var(--ac);font-size:14.5px;font-weight:700;white-space:nowrap}.ddline .dtadd svg.lx-i{width:18px;height:18px}
+.dnact{display:flex;flex-wrap:wrap;gap:8px}.dnact p{flex:1 0 100%;margin:0;font-size:14.5px;line-height:1.4}.dnact .dnadd{flex:1 1 0;width:auto;margin:0;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:15px}.dnact .dnadd svg.lx-i{width:18px;height:18px;flex:none}
+.dnact .dnadd+.dnadd{background:transparent;color:var(--fg);border:1.5px solid var(--line)}
+.wa{display:flex;flex-direction:column;gap:10px;text-align:left}.wa #waR{display:flex;flex-direction:column;gap:10px}.wa #waR:empty{display:none}
+.wa-f{display:flex;gap:8px;margin:0}.wa-f input{flex:1;min-width:0;height:48px;margin:0;padding:0 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);font-size:16px}.wa-f .wa-b{flex:none;width:auto;min-width:76px;padding:0 16px}
+.wa .wa-b{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:0;padding:0 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);font-size:15.5px;font-weight:700}.wa .wa-f .wa-b{width:auto}.wa .wa-b.main{background:var(--ac);border-color:var(--ac);color:var(--on-ac,#fff)}
+.wa .wa-l{align-self:center;width:auto;min-height:44px;margin:0;padding:4px 10px;border:0;background:none;color:var(--ac);font-size:14.5px;font-weight:600}
+.wa-c{padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.wa-w{margin:4px 0;font-size:20px;font-weight:800;overflow-wrap:anywhere}
+.wa-ms{margin:0;padding:0 0 0 22px;font-size:15.5px;line-height:1.5}.wa-ms li{overflow-wrap:anywhere}.wa-ms li:only-child{list-style:none;margin-left:-22px}
+.wa-note{margin:0;font-size:14.5px;line-height:1.45;overflow-wrap:anywhere}.wa-note.warn{color:color-mix(in srgb,#d2352c 78%,var(--fg))}.wa-note.good{color:color-mix(in srgb,#138a4b 78%,var(--fg))}.wa-s{display:block;font-size:13px;opacity:.7}
+.wa-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.wa-chips button{width:auto;min-height:44px;margin:0;padding:6px 14px;border:1.5px solid var(--line);border-radius:22px;background:var(--bg);color:var(--fg);font-size:15px;font-weight:600}.wa-chips button.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,var(--bg))}
+.wa-um{display:flex;flex-direction:column;gap:6px;margin:6px 0}.wa-um>div{display:flex;align-items:center;gap:8px;padding:6px 4px 6px 12px;border-radius:12px;background:color-mix(in srgb,var(--ac) 10%,transparent);text-align:left}.wa-um span{flex:1;min-width:0}.wa-um b{display:block;font-size:15.5px;overflow-wrap:anywhere}.wa-um small{display:block;font-size:12.5px;opacity:.7}.wa-um .no{background:color-mix(in srgb,var(--fg) 7%,transparent)}.wa-um .no b{text-decoration:line-through;opacity:.7}
+.wa-um button{flex:none;display:grid;place-items:center;width:44px;min-width:44px;height:44px;margin:0;padding:0;border:0;background:none;color:var(--fg)}.wa-um button svg.lx-i{width:18px;height:18px}
+.ddline{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}.ddline .dcount{min-width:0;margin:0}
+.wa small.wa-s,.wa-um small{margin:0!important;padding:0!important;text-align:left!important}.wa-um button{border:0!important;background:none!important;box-shadow:none!important}
+.dnact .dnadd{white-space:nowrap}.dnact #dnmean{flex:1.7 1 0;padding:0 8px}

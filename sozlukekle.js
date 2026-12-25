@@ -1,0 +1,99 @@
+// SÖZLÜĞE ELLE KELİME VE ANLAM EKLEME (Pilot 25.12: "kullanıcı dışarıdaki sözlüğe değil kendi sözlüğüne bakacak… depodaysa bulacak, değilse ekleyeyim mi diye soracak…
+// sözlükte varsa 'buradan mı devam edelim'… eksik anlamı teyit edip eklesin, kelimeyle uyumsuzsa eklemesin").
+// Sıra her dilde aynı: 1) kullanıcının sözlüğü (blow it up → blow up, blew up → blow up) 2) sözlük deposu 3) çevrim içi sözlükten GEÇİCİ anlam.
+// Örnek cümle, İngilizce, ipucu metin otomasyonundan; resim resim otomasyonundan gelir. Burada kart metni UYDURULMAZ.
+// Kullanıcının yazdığı anlam çevrim içi sözlükte iki yönlü doğrulanır (kelime→Türkçe karşılıkları, Türkçe→kelime karşılıkları). Hazır kartın metnine hemen yazılmaz:
+// w.umean=[{t,ok:1 doğrulandı|0 ayrıntılı denetim istendi,at,no?}] olarak bekler, metin otomasyonuna "KULLANICI ANLAMI" işi gider, cümlesiyle birlikte karta girer.
+(function(){
+const E=s=>esc(String(s==null?'':s)),ic=n=>typeof lxIcon==='function'?lxIcon(n,'solo'):'',LN=l=>typeof lxLangTr==='function'?lxLangTr(l):l;
+const tl=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/\([^)]*\)/g,' ').replace(/[^\p{L}\p{N}\s'’-]/gu,' ').replace(/\s+/g,' ').trim().toLocaleLowerCase('tr');
+const stem=s=>s.replace(/(?<=\p{L}{2})m[ae]k?$/u,'');
+const MAX=4;
+/* ---- sözlük biçimi: baştaki to/artikel/sich ve öbeğin içindeki zamir (it, sb, etw…) */
+const HEAD={en:/^(?:to|the|an?)\s+/i,de:/^(?:der|die|das|ein|eine|sich|zu)\s+/i,el:/^(?:ο|η|το|οι|τα|να)\s+/i};
+const PRON={en:'it them him her me us you sth sb something somebody someone oneself',de:'es sie ihn ihm mich dich sich mir dir uns euch etwas etw jemanden jemandem jdn jdm',ru:'что-то кого-то кому-то себя его её их',el:'το τον την τους τις τα κάτι κάποιον κάποια'};
+const PLACE=new Set('sth sb etw jdn jdm etwas jemanden jemandem что-то кого-то кому-то κάτι κάποιον'.split(' '));
+const pset={};for(const l in PRON)pset[l]=new Set(PRON[l].split(' '));
+const tidy=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/’/g,"'").replace(/\s+/g,' ').trim().replace(/^[.,;:!?"“”„«»()\s]+|[.,;:!?"“”„«»()\s]+$/g,'');
+function bare(l,q){let t=tidy(q);const h=HEAD[l]?t.replace(HEAD[l],''):t;if(h)t=h;const a=t.split(' ');if(a.length>2&&pset[l]){const b=a.filter(x=>!pset[l].has(x.toLowerCase()));if(b.length>=2)t=b.join(' ')}else if(a.length===2){/* iki kelimede yalnız yer tutucu düşer: etwas aufgeben → aufgeben; make it kalır */const b=a.filter(x=>!PLACE.has(x.toLowerCase()));if(b.length===1)t=b[0]}return t}
+const live=w=>w&&!w.sn&&(w.s==1||w.s==2);
+const root=k=>{const w=D.words[k];return w&&w.of&&D.words[w.of]?w.of:w&&w.lem&&D.words[w.lem]&&!w.note?w.lem:k};
+function find(l,q){const t=tidy(q);if(!t)return null;const b=bare(l,t),hit=k=>{if(!live(D.words[k]))return null;const r=root(k);return live(D.words[r])?r:k};
+ let k=hit(wkey(l,t));if(k)return{k,how:k===wkey(l,t)?'same':'form'};
+ if(b!==t&&(k=hit(wkey(l,b))))return{k,how:'bare'};
+ if(!/\s/.test(b)){try{const r=findLemma(l,b);if(r&&live(D.words[r]))return{k:r,how:'form'}}catch(e){}return null}
+ const p=b.split(' ');for(let i=0;i<p.length;i++){let r=null;try{r=findLemma(l,p[i])}catch(e){}if(!r)continue;const x=p.slice();x[i]=D.words[r].w||r.slice(l.length+1);if((k=hit(wkey(l,x.join(' ')))))return{k,how:'form'}}
+ const nb=nk(b);for(const kk in D.words){if(!kk.startsWith(l+':')||!kk.includes(' ')||kk.includes('#'))continue;if(live(D.words[kk])&&nk(bare(l,kk.slice(l.length+1)))===nb)return{k:hit(kk)||kk,how:'bare'}}
+ return null}
+async function depot(l,q){if(!window.lxSozluk)return null;const t=tidy(q),b=bare(l,t);for(const x of b!==t?[t,b]:[t]){try{const r=await lxSozluk.lookup(l,x);if(r)return r}catch(e){}}return null}
+/* ---- çevrim içi geçici anlam ve yazım önerisi */
+async function online(l,q){const g=await gtxFull(q,l,'tr');if(!g)return null;const echo=nk(g.main)===nk(q),S=[],seen=new Set(),put=x=>{const n=tl(x);if(n&&!seen.has(n)&&n!==tl(q)||n&&!seen.has(n)&&g.pos.length){seen.add(n);S.push(String(x).trim().replace(/[.!?]$/,''))}};
+ if(!echo||g.pos.length)put(g.main);const P=g.pos.map(p=>p.t.map(e=>e.t));for(let i=0;i<4;i++)for(const a of P)if(a[i])put(a[i]);
+ let known=!echo&&!!S.length||g.pos.length>0,fix='';
+ if(!g.pos.length){let wk=null;try{wk=await wikt(q,l)}catch(e){}if(wk)known=true;else if(!/\s/.test(q)||echo){fix=await spell(l,q);if(fix||echo)known=false}}
+ return{T:S.slice(0,8),known,fix}}
+async function spell(l,q){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);try{const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&dt=qca&sl='+l+'&tl=tr&q='+encodeURIComponent(q),{signal:ac.signal});if(!r.ok)return'';const j=await r.json(),s=tidy(j[7]&&j[7][1]||'');return s&&nk(s)!==nk(q)?s:''}catch(e){return''}finally{clearTimeout(t)}}
+/* ---- anlamın doğrulanması: 'ok' | 'no' | 'net' */
+async function verify(l,word,mean){const m=tl(mean);if(!m)return'no';const[f,r]=await Promise.all([gtxFull(word,l,'tr'),gtxFull(String(mean).trim(),'tr',l)]);
+ const F=f?[...f.main.split(/[,;/]/),...f.pos.flatMap(p=>p.t.map(e=>e.t))].map(tl):[],same=a=>a&&(a===m||stem(a)===stem(m)&&stem(m).length>1);
+ if(F.some(same)&&!(m===tl(word)&&!(f&&f.pos.length)))return'ok';
+ const w=nk(bare(l,word)),R=r?[r.main,...r.pos.flatMap(p=>p.t.map(e=>e.t))]:[];if(m!==tl(word)&&R.some(x=>nk(bare(l,x))===w))return'ok';
+ return f&&r?'no':'net'}
+const parts=t=>String(t||'').split(/\s*[,;/\n]\s*/).map(x=>x.trim()).filter(Boolean);
+function has(w,mean){const m=tl(mean),L=senseList(w.tr);for(let i=0;i<L.length;i++)if(parts(cleanM(L[i])).some(x=>tl(x)===m))return i;return-1}
+/* ---- kayıt */
+function addWord(l,word,tr){const w0=tidy(word),k=wkey(l,w0),o=D.words[k];if(o&&live(o))return k;const now=Date.now(),snap={[k]:o?JSON.parse(JSON.stringify(o)):null};
+ const w={...(o||{}),w:o&&o.w||w0,l,s:1,lv:1,int:0,prep:1,due:now,addAt:now,amod:now,src:'elle'};delete w.unign;if(tr&&!w.tr&&!w.note)w.tr=tr;D.words[k]=w;try{logAct('lq',1,l)}catch(e){}commit();return{k,snap}}
+function addMean(k,t,ok){const w=D.words[k];if(!w)return;const L=(w.umean||[]).filter(x=>tl(x.t)!==tl(t));L.push({t:t.trim(),ok:ok?1:0,at:Date.now()});w.umean=L.slice(-3);w.amod=Date.now();commit()}
+function commit(){try{DV++}catch(e){}save();try{if(tab==='dict'&&document.getElementById('dlist')){const v=document.getElementById('v');if(v)v._all=memo('dall'+lang(),()=>dictAll(lang()));dictList(true)}}catch(e){}}
+/* ---- metin otomasyonu bağlantısı (claudefix.js ve gemdrive.js çağırır) */
+window.lxUmOpen=w=>!!w&&Array.isArray(w.umean)&&!w.of&&!w.sn&&[1,2].includes(+w.s)&&w.umean.some(x=>!x.no);
+window.lxUmSig=w=>lxUmOpen(w)?'u'+Math.max(...w.umean.filter(x=>!x.no).map(x=>x.at)).toString(36):'';
+window.lxUmIssue=w=>w.umean.filter(x=>!x.no).map(x=>'KULLANICI ANLAMI: kullanıcı bu karta şu anlamı ekletmek istiyor: "'+x.t+'". '+(x.ok?'Çevrim içi sözlük bu karşılığı doğruladı, yine de kendin denetle.':'Çevrim içi sözlük bu karşılığı DOĞRULAMADI; iyi bir sözlükle ayrıntılı denetle.')+' Bu, kullanıcının kendi isteğidir: "nadir anlam ekleme" kuralı bu anlam için geçerli değildir. Kelimenin gerçek bir anlamıysa, en yaygın anlamlardan olmasa bile, "from":0 ile kendi cümlesiyle ekle ve tr içinde kullanıcının yazdığı karşılık aynen geçsin. Var olan bir anlamla aynı ya da çok yakınsa yeni anlam açma, o anlamın tr alanına virgülle ekle. Kartta zaten 4 anlam varsa en yakın anlamın yanına ekle; hiçbirine yakın değilse ekleme. Eski anlamların hiçbirini silme. Kelimeyle uyumsuzsa EKLEME, kartı olduğu gibi bırak');
+/* düzeltme karta uygulandıktan sonra: karta giren anlam bekleme listesinden düşer; iş gönderilmiş ve anlam girmemişse uygun bulunmamıştır, bir daha gönderilmez */
+window.lxUmDone=function(k){const w=D.words[k];if(!w||!Array.isArray(w.umean))return;const s=D.txtOut&&D.txtOut.sent&&D.txtOut.sent[k],at=s?+s[0]:0;w.umean=w.umean.filter(x=>has(w,x.t)<0).map(x=>!x.no&&at>=x.at?{...x,no:1}:x);if(!w.umean.length)delete w.umean};
+window.lxUmHtml=function(k){const w=D.words[k];if(!w||!Array.isArray(w.umean)||!w.umean.length)return'';return`<div class="wa-um">${w.umean.map((x,i)=>`<div class="${x.no?'no':''}"><span><b>${E(x.t)}</b><small>${x.no?'Bu kelimenin anlamı olarak doğrulanamadı, eklenmedi':x.ok?'Eklediğin anlam · örnek cümlesi hazırlanıyor':'Ayrıntılı denetleniyor, uygunsa eklenecek'}</small></span><button type="button" aria-label="Kaldır" data-k="${E(k)}" onclick="lxWA.drop(this.dataset.k,${i},this)">${ic('close')}</button></div>`).join('')}</div>`};
+/* ---- pencere */
+let S=null;
+const box=()=>document.querySelector('#sh2 .wa'),err=t=>`<p class="wa-note warn">${t}</p>`;
+function shell(title,sub){document.getElementById('sh2')?.remove();const m=document.createElement('div');m.id='sh2';m.innerHTML=`<div class="mbg" onclick="this.parentNode.remove()"></div><div class="msh wa-sh"><b>${E(title)}</b><small>${E(sub)}</small><div class="wa"></div><button type="button" onclick="this.closest('#sh2').remove()">Kapat</button></div>`;document.body.append(m);try{lxMenuDress(m.querySelector('.msh'))}catch(e){}}
+const btn=(id,t,main)=>`<button type="button" class="wa-b${main?' main':''}" data-a="${id}">${t}</button>`;
+const list=(tr)=>`<ol class="wa-ms">${senseList(tr).map(x=>`<li>${E(cleanM(x))}</li>`).join('')}</ol>`;
+function on(fn){const b=box();if(!b)return;b.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>fn(x.dataset.a,x))}
+// 1. adım: kelime
+function open(q){const l=lang();S={l,q:tidy(q||'')};shell('Kelime ekle',LN(l)+' sözlüğüne');const b=box();
+ b.innerHTML=`<form class="wa-f"><input id="waQ" lang="${l}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="60" placeholder="${E(LN(l))} kelime ya da öbek" aria-label="Eklenecek kelime" value="${E(S.q)}"><button class="wa-b main" type="submit">Bak</button></form><div id="waR" aria-live="polite"></div>`;
+ const i=b.querySelector('#waQ');b.querySelector('form').onsubmit=e=>{e.preventDefault();i.blur();look(i.value)};if(S.q)look(S.q);else setTimeout(()=>i.focus(),80)}
+const out=h=>{const r=document.getElementById('waR');if(r)r.innerHTML=h;return!!r};
+let tok=0;
+async function look(q,sep){const l=S.l,my=++tok;q=tidy(q);if(q.length<1){out('');return}S.q=q;const i=document.getElementById('waQ');if(i&&i.value!==q)i.value=q;const alive=()=>my===tok&&document.getElementById('waR');
+ const o=sep?null:find(l,q);
+ if(o){const w=D.words[o.k],d=nk(w.w)!==nk(q);out(`<div class="wa-c"><p class="wa-note">${d?`“${E(q)}”, sözlüğünde <b>${E(w.w)}</b> olarak kayıtlı.`:'Bu kelime sözlüğünde var.'} Buradan mı devam edelim?</p><div class="wa-w">${E(w.w)}</div>${list(w.tr)}${lxUmHtml(o.k)}</div>${btn('mean','Eksik anlam ekle',1)}${btn('card','Kartı aç')}${d?`<button type="button" class="wa-l" data-a="sep">“${E(q)}” ayrı kart olsun</button>`:''}`);
+  on(a=>a==='mean'?sense(o.k):a==='card'?card0(o.k):look(q,1));return}
+ out('<p class="wa-note">Bakılıyor…</p>');const dp=await depot(l,q);if(!alive())return;
+ if(dp){const w=dp.w||q,k0=wkey(l,w);if(live(D.words[k0])&&!sep)return look(w);out(`<div class="wa-c"><p class="wa-note">Sözlük deposunda hazır kartı var.</p><div class="wa-w">${E(w)}</div>${list(dp.c.senses.map(s=>s.tr).join(' / '))}</div>${btn('add','Sözlüğüme ekle',1)}`);
+  on(async()=>{const r=addWord(l,w,'');out('<p class="wa-note">Ekleniyor…</p>');const k=r.k||r;try{await lxSozluk.fill(k)}catch(e){}done(k)});return}
+ if(/[çğıöşİÇĞŞ]/.test(q)&&l!=='de'){const g=await gtxFull(q,'tr',l);if(!alive())return;const U=g?[...new Set([g.main,...g.pos.flatMap(p=>p.t.map(e=>e.t))].map(tidy).filter(Boolean))].slice(0,8):[];if(U.length){out(`<p class="wa-note">Bu Türkçe görünüyor. ${E(LN(l))} karşılığını seç:</p><div class="wa-chips">${U.map(x=>`<button type="button" data-a="w">${E(x)}</button>`).join('')}</div>`);on((a,x)=>look(x.textContent));return}}
+ const g=await online(l,q);if(!alive())return;const b=bare(l,q),sug=[g&&g.fix,b!==q&&nk(b)!==nk(q)?b:''].filter(Boolean);
+ const alt=sug.length?`<p class="wa-note">Bunu mu demek istedin?</p><div class="wa-chips">${sug.map(x=>`<button type="button" data-a="w">${E(x)}</button>`).join('')}</div>`:'';
+ const T=g?g.T:[],pick=new Set(T.slice(0,Math.min(3,T.length)));
+ const top=!g?err('İnternete ulaşılamadı. Kelimeyi şimdi ekleyebilirsin; anlamı sonra tamamlanır.'):!g.known?err(`“${E(q)}” çevrim içi sözlükte bulunamadı. Yazımını kontrol et.`):`<p class="wa-note">“${E(q)}” sözlüğünde ve depoda yok. Ekleyeyim mi?</p>`;
+ out(`${top}${alt}${g&&g.known&&T.length?`<div class="wa-c"><div class="wa-w">${E(q)}</div><small class="wa-s">Çevrim içi sözlükten geçici anlam; istemediğine dokun</small><div class="wa-chips">${T.map(t=>`<button type="button" data-a="t" aria-pressed="${pick.has(t)}" class="${pick.has(t)?'on':''}">${E(t)}</button>`).join('')}</div></div>`:''}${btn('add',g&&!g.known?'Yazımı doğru, yine de ekle':'Sözlüğüme ekle',!g||g.known)}`);
+ on((a,x)=>{if(a==='w')return look(x.textContent);if(a==='t'){const t=x.textContent;pick.has(t)?pick.delete(t):pick.add(t);x.classList.toggle('on',pick.has(t));x.setAttribute('aria-pressed',pick.has(t));return}const r=addWord(l,q,g&&g.known?T.filter(t=>pick.has(t)).join(', '):'');done(r.k||r)})}
+function done(k){const w=D.words[k],rdy=!!(w.hint&&w.tr);if(!out(`<div class="wa-c ok"><p class="wa-note"><b>${E(w.w)}</b> sözlüğüne eklendi.</p>${w.tr?list(w.tr):''}<p class="wa-note">${rdy?'Hazır kartı depodan geldi.':'Örnek cümlesi, ipucu ve resmi kendiliğinden tamamlanacak.'}</p></div>${btn('mean','Eksik anlam ekle')}${btn('card','Kartı aç')}${btn('new','Başka kelime ekle')}`))return;on(a=>a==='mean'?sense(k):a==='card'?card0(k):open(''));try{setTimeout(()=>{try{lxAutoPrep()}catch(e){}},25000)}catch(e){}}
+function card0(k){document.getElementById('sh2')?.remove();lxRowOpen(k)}
+// 2. adım: eksik anlam
+function sense(k,ctx){const w=D.words[k];if(!w)return;const l=k.slice(0,k.indexOf(':')),full=senseList(w.tr).length>=MAX,toks=ctx&&ctx.tr?[...new Set((ctx.tr.match(/\p{L}+/gu)||[]).filter(x=>x.length>=4))].slice(0,12):[];S={l,k,ctx};shell('Eksik anlam ekle',w.w);const b=box();
+ b.innerHTML=`${w.tr?list(w.tr):''}${lxUmHtml(k)}${full?'<p class="wa-note">Kartta 4 anlam dolu. Yazdığın anlam, yakın olduğu anlamın yanına eklenir.</p>':''}${toks.length?`<small class="wa-s">Cümlenin çevirisinden seçebilirsin</small><div class="wa-chips">${toks.map(t=>`<button type="button" data-a="k">${E(t)}</button>`).join('')}</div>`:''}<form class="wa-f"><input id="waM" lang="tr" autocomplete="off" enterkeyhint="done" maxlength="60" placeholder="Türkçe anlam (ör. patlamak)" aria-label="Eklenecek Türkçe anlam"><button class="wa-b main" type="submit">Ekle</button></form><div id="waR" aria-live="polite"></div>`;
+ const i=b.querySelector('#waM');b.querySelectorAll('[data-a=k]').forEach(x=>x.onclick=()=>{i.value=(i.value.trim()+' '+x.textContent.toLocaleLowerCase('tr')).trim();i.focus()});b.querySelector('form').onsubmit=e=>{e.preventDefault();i.blur();check(k,i.value)};if(!toks.length)setTimeout(()=>i.focus(),80)}
+async function check(k,v){const w=D.words[k],my=++tok,P=[...new Set(parts(v))].slice(0,3);if(!w||!P.length){out(err('Önce bir anlam yaz.'));return}const l=k.slice(0,k.indexOf(':'));out('<p class="wa-note">Doğrulanıyor…</p>');
+ const R=[];for(const p of P){const i=has(w,p);R.push(i>=0?{p,s:'dup',i}:(w.umean||[]).some(x=>!x.no&&tl(x.t)===tl(p))?{p,s:'wait'}:{p,s:await verify(l,w.w||k.slice(3),p)})}
+ if(my!==tok||D.words[k]!==w)return;const good=R.filter(x=>x.s==='ok'),bad=R.filter(x=>x.s==='no'||x.s==='net');for(const x of good)addMean(k,x.p,1);
+ const h=R.map(x=>x.s==='ok'?`<p class="wa-note good"><b>${E(x.p)}</b> doğrulandı ve eklendi. Örnek cümlesi ve resmi kendiliğinden hazırlanacak.</p>`:x.s==='dup'?`<p class="wa-note"><b>${E(x.p)}</b> zaten var: ${x.i+1}. anlam.</p>`:x.s==='wait'?`<p class="wa-note"><b>${E(x.p)}</b> zaten ekleniyor.</p>`:err(x.s==='net'?`İnternete ulaşılamadı, <b>${E(x.p)}</b> doğrulanamadı ve eklenmedi.`:`<b>${E(x.p)}</b>, “${E(w.w)}” için doğrulanamadı ve eklenmedi.`)).join('');
+ const c=S.ctx;if(!out(h+(bad.length?btn('deep','Ayrıntılı denetlet, uygunsa eklensin')+(c&&c.s?`<button type="button" class="wa-l" data-a="alt">Yalnız cümlede anlam seçmek için kullan (kartta görünmez)</button>`:''):'')))return;
+ const u=document.querySelector('#sh2 .wa-um');if(good.length){const n=lxUmHtml(k);if(u)u.outerHTML=n;else document.querySelector('#sh2 .wa form').insertAdjacentHTML('beforebegin',n);const i=document.getElementById('waM');if(i)i.value='';refreshCard(k)}
+ on((a)=>{if(a==='deep'){for(const x of bad)addMean(k,x.p,0);out('<p class="wa-note">Denetime gönderildi. Uygunsa karta kendiliğinden eklenecek, değilse eklenmeyecek.</p>');refreshCard(k)}else if(a==='alt'){const n=altAdd(D.words[k],c.i!=null?c.i:0,bad.map(x=>x.p));if(n)save();out(`<p class="wa-note">${n?'Kaydedildi: kartta görünmez, cümlede anlam seçerken kullanılır.':'Bu karşılık zaten var.'}</p>`)}})}
+function refreshCard(k){const n=window._sn,a=document.getElementById('ankim');if(!n||n.ok!==k||!a)return;document.querySelector('#sh .wa-um')?.remove();a.insertAdjacentHTML('afterend',lxUmHtml(k))}
+function drop(k,i,b){const w=D.words[k];if(!w||!w.umean)return;w.umean.splice(i,1);if(!w.umean.length)delete w.umean;w.amod=Date.now();commit();const u=b&&b.closest('.wa-um');if(u)u.outerHTML=lxUmHtml(k);refreshCard(k)}
+window.lxWA={open,find,depot,sense,drop,verify,fromCard:()=>{const n=window._sn;if(n&&D.words[n.ok])sense(n.ok,{tr:n.ctxTr,s:n.ctxS,i:n.ctxI})}};
+})();

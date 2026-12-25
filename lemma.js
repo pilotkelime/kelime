@@ -99,7 +99,7 @@ let _dxJob=0;function dxtraSoon(l){const my=++_dxJob,c=_dxH[l],put=()=>{const h=
 function dictScreen(v){const l=lang(),all=memo('dall'+l,()=>dictAll(l)),withImg=memo('dimg'+l,()=>all.filter(([k,w])=>picGood(w)).length),f=dfo(),ch=(key,val,lab)=>`<button class="dch ${f[key]==val?'on':''}" onclick="dfSet('${key}','${val}')">${lab}</button>`;
  v.innerHTML=`<div class="phead dhead"><div class="dsearch"><input id="dq" type="search" placeholder="${dqHintText(l)}" value="${esc(dq)}" autocapitalize="off" autocomplete="off" spellcheck="false"><span class="dqlens" aria-hidden="true">${lxIcon('search','solo')}</span><span class="dqhint" aria-hidden="true"><span class="dqrun"><i>${dqHintText(l)}</i></span></span>${lxVoiceOk()?`<button type="button" id="dmic" class="dmic" onclick="lxVoice()" title="Sesli ara" aria-label="Sesli ara">${lxIcon('mic','solo')}</button>`:''}<button type="button" id="dclr" class="dclr" onmousedown="event.preventDefault()" onclick="dqClear()" title="Temizle" aria-label="Aramayı temizle">✕</button></div><div class="dvoice" id="dvoice" hidden></div>
  ${dfBar(f,l)}
- <div class="ddline"><small class="sub dcount" id="dcount"></small></div></div>
+ <div class="ddline"><small class="sub dcount" id="dcount"></small><button type="button" class="dtadd" onclick="lxWA.open(dq)">${lxIcon('plus','solo')}<span>Kelime ekle</span></button></div></div>
  <div id="dnet"></div><div id="dxtra"></div>
  <div id="dtop"></div><div class="dlist" id="dlist"></div><div id="dmore"></div><button type="button" id="dstudy" class="dstudy" hidden onclick="dictStudyGo()"><span class="dstudy-ic" aria-hidden="true">${lxIcon('cards','solo')}</span><b>Çalış</b><small id="dstudyn" role="button" tabindex="0" aria-label="Kaç kelimeyle çalışılacağını seç" onclick="event.stopPropagation();dictStudyCount(this)"></small></button><div class="azbar" id="azbar">${lxLang(l).az.split('').map(c=>`<span data-c="${c}">${c}</span>`).join('')}</div><div class="azbub" id="azbub" hidden></div>`;azBind();dqHintFit();
  v._all=all;v._withImg=withImg;dictList();if((dq||'').trim().length>=2)setTimeout(dictNet,50);
@@ -146,7 +146,7 @@ function dictList(keep){try{senseSyncLazy();lxPicShare()}catch(e){}const l=lang(
  const host=document.querySelector('#dlist').parentNode,lvOf=dLvOf;
  let res=all.filter(([k,w])=>dictMatch(w,f));
  if(!oi&&f.chk!=='notr'){const one=f.sv==='one',par=one?null:new Set(res.filter(([,w])=>w&&w.sn&&w.of).map(([,w])=>w.of));/* v746: "Her anlam ayrı satır": anlam satırları olan kelimenin ana satırı gösterilmez (aynı anlam iki kez çıkmasın) */res=res.filter(([k,w])=>one?!w.sn:!(!w.sn&&!w.of&&(par.has(k)||(w.spl>1&&conf().senseCards))))}
- if(q){const pre=[],inW=[],inM=[];for(const e of res){const ww=norm(e[1].w);if(ww===q||ww.startsWith(q))pre.push(e);else if(ww.includes(q))inW.push(e);else if(norm((e[1].tr||'')+' '+(e[1].en||'')).includes(q))inM.push(e)}res=[...pre.sort((a,b)=>a[1].w.length-b[1].w.length||a[1].w.localeCompare(b[1].w)),...inW,...inM]}
+ if(q){const pre=[],inW=[],inM=[];for(const e of res){const ww=norm(e[1].w);if(ww===q||ww.startsWith(q))pre.push(e);else if(ww.includes(q))inW.push(e);else if(norm((e[1].tr||'')+' '+(e[1].en||'')+(e[1].umean?' '+e[1].umean.filter(x=>!x.no).map(x=>x.t).join(' '):'')).includes(q))inM.push(e)}res=[...pre.sort((a,b)=>a[1].w.length-b[1].w.length||a[1].w.localeCompare(b[1].w)),...inW,...inM]}
  else if(f.img==='new')res.sort((a,b)=>(b[1].imgAt||0)-(a[1].imgAt||0));
  else if(f.chk==='upd')res.sort((a,b)=>updAt(b[1])-updAt(a[1]));
  else if(f.sort==='new')res.sort((a,b)=>wAt(b[1])-wAt(a[1]));
@@ -473,10 +473,10 @@ function dnetDir(q,l){return window._dnDir||(/[çğıöşİÇĞÖŞÜ]/.test(q)?
 async function dictNet(){const host=document.getElementById('dnet');if(!host)return;const q=(dq||'').trim(),l=lang();if(q.length<2||q.length>60){host.innerHTML='';return}
  const tok=++_dnTok;let dir=dnetDir(q,l);host.innerHTML=`<div class="dnet"><div class="dnh"><b>🌐 Çevrimiçi sözlük</b><span class="dnd"><button data-d="fwd" class="${dir=='fwd'?'on':''}">${DLN[l].replace(/^\S+\s/,'')} → Türkçe</button><button data-d="rev" class="${dir=='rev'?'on':''}">Türkçe → ${DLN[l].replace(/^\S+\s/,'')}</button></span></div><small class="sub">Aranıyor…</small></div>`;
  const bind=()=>host.querySelectorAll('.dnd button').forEach(b=>b.onclick=()=>{window._dnDir=b.dataset.d;dictNet()});bind();
- const key=wkey(l,q),own=D.words[key];let h='';
- if(own&&own.w){h+=`<div class="dnown"><small class="sub">Kartın</small>${rowHtml(key,own)}</div>`}
- let body='';
- if(dir==='fwd'){const[g,wk]=await Promise.all([gtxFull(q,l,'tr'),wikt(q,l).catch(()=>null)]);if(tok!==_dnTok)return;
+ const fo=dir==='fwd'&&window.lxWA?lxWA.find(l,q):null,key=fo?fo.k:wkey(l,q),own=D.words[key];let h='';/* v943: blow it up → blow up kartı da bulunur */
+ if(own&&own.w){h+=`<div class="dnown"><small class="sub">${nk(own.w)===nk(q)?'Kartın':'Sözlüğünde “'+esc(own.w)+'” olarak kayıtlı'}</small>${rowHtml(key,own)}</div>`}
+ let body='',dp=null;
+ if(dir==='fwd'){const[g,wk,d0]=await Promise.all([gtxFull(q,l,'tr'),wikt(q,l).catch(()=>null),fo?null:lxWA.depot(l,q)]);if(tok!==_dnTok)return;dp=d0;
   if(!window._dnDir&&g&&!g.pos.length&&g.main.toLowerCase()===q.toLowerCase()&&!wk&&!own){window._dnDir='rev';window._dnAuto=1;return dictNet()}
   if(!g&&!wk)body='<small class="sub">Sonuç alınamadı (internet yok olabilir). Aşağıdaki sözlüklere bakabilirsin.</small>';
   else{if(g&&g.main&&g.main.toLowerCase()!==q.toLowerCase())body+=`<div class="dnmain"><span>${esc(g.main)}</span><button class="dnsay" title="Dinle">🔊</button></div>`;
@@ -484,10 +484,11 @@ async function dictNet(){const host=document.getElementById('dnet');if(!host)ret
    if(wk)body+=`<details class="dnwk"><summary>📖 Wiktionary tanımları</summary>${wk.e.map(x=>`<div class="defs"><small>${esc(POS[x.pos]||x.pos)}</small>${x.defs.map(d=>`<div class="dnd1">${esc(d)}</div>`).join('')}</div>`).join('')}</details>`}}
  else{const tg=l=='en'?['en','de']:[l,'en'];const rs=await Promise.all(tg.map(t=>gtxFull(q,'tr',t)));if(tok!==_dnTok)return;
   body=tg.map((t,i)=>{const g=rs[i];if(!g)return'';const w=[g.main,...g.pos.flatMap(p=>p.t.map(e=>e.t))].filter(Boolean),u=[...new Set(w.map(x=>x.trim()))].slice(0,10);return u.length?`<div class="dnpos"><small>${DLN[t]}</small><div class="chips">${u.map(x=>`<button class="chip" data-w="${esc(x)}" data-l="${t}">${esc(x)}</button>`).join('')}</div></div>`:''}).join('')||'<small class="sub">Karşılık bulunamadı.</small>'}
- host.innerHTML=`<div class="dnet"><div class="dnh"><b>🌐 Çevrimiçi sözlük</b><span class="dnd"><button data-d="fwd" class="${dir=='fwd'?'on':''}">${DLN[l].replace(/^\S+\s/,'')} → Türkçe</button><button data-d="rev" class="${dir=='rev'?'on':''}">Türkçe → ${DLN[l].replace(/^\S+\s/,'')}</button></span></div>${h}${body}<div class="dnact">${dir=='fwd'?`<button class="dnadd" id="dnopen">${own?'🃏 Kartı aç':'＋ Kartı aç ve listeye ekle'}</button>`:''}</div><div class="dict dnlinks">${dictLinks(q,q,l)}</div></div>`;bind();
+ const ask=dir==='fwd'||!fo&&!/data-w=/.test(body.replace(new RegExp('data-w="'+esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'"','gi'),''));/* karşılığı hiç bulunmayan yazı da eklenebilir */
+ host.innerHTML=`<div class="dnet"><div class="dnh"><b>🌐 Çevrimiçi sözlük</b><span class="dnd"><button data-d="fwd" class="${dir=='fwd'?'on':''}">${DLN[l].replace(/^\S+\s/,'')} → Türkçe</button><button data-d="rev" class="${dir=='rev'?'on':''}">Türkçe → ${DLN[l].replace(/^\S+\s/,'')}</button></span></div>${h}${ask?`<div class="dnact">${fo?`<button type="button" class="dnadd" id="dnmean">${lxIcon('plus','solo')}Eksik anlam ekle</button><button type="button" class="dnadd" id="dnopen">Kartı aç</button>`:`<p>“${esc(q)}” sözlüğünde yok${dp?', depoda hazır kartı var':''}. Ekleyeyim mi?</p><button type="button" class="dnadd main" id="dnopen">${lxIcon('plus','solo')}Sözlüğüme ekle</button>`}</div>`:''}${body}<details class="dnwk dnext"><summary>Dış sözlükler</summary><div class="dict dnlinks">${dictLinks(q,q,l)}</div></details></div>`;bind();
  const rw=host.querySelector('.dnown .drow');if(rw)dictBind([rw]);
  const sy=host.querySelector('.dnsay');if(sy)sy.onclick=()=>speak(q,l);
- const op=host.querySelector('#dnopen');if(op)op.onclick=()=>card(q,q,l);
+ const op=host.querySelector('#dnopen');if(op)op.onclick=()=>fo?lxRowOpen(key):lxWA.open(q);const om=host.querySelector('#dnmean');if(om)om.onclick=()=>lxWA.sense(key);
  host.querySelectorAll('.dnpos .chip').forEach(c=>c.onclick=()=>{if(dir==='rev'){const w=c.dataset.w;dq=w;window._dnDir='fwd';const i=$('#dq');if(i)i.value=w;dictList();dictNet()}else{try{navigator.clipboard.writeText(c.firstChild.textContent)}catch(_){}toast('Kopyalandı: '+c.firstChild.textContent)}})}
 
 // Read-only checks against Lexora's card template. Do not use preparation flags.

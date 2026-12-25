@@ -217,7 +217,7 @@ delete w.posq;delete w.sckCtx;delete w.misq;delete w.prep;
  }
  // sarı bayrak (metin hatası) düzeltme gelince kalkar
  if(w.flag===2)w.flag=0;delete w.fy;if(w.fr){const m=[];S.forEach((s,i)=>{if(w.fr.includes(s.from))m.push(i)});if(m.length)w.fr=m;else delete w.fr}for(let i=1;i<=8;i++){const x=D.words[k+'#'+i];if(x&&x.flag===2)x.flag=0}
- delete w.spl;w.amod=Date.now();
+ delete w.spl;w.amod=Date.now();if(window.lxUmDone)lxUmDone(k);
  return {added:S.filter(s=>s.from<0).length,moved:S.some((s,i)=>s.from>=0&&s.from!==i),redraw:rd.size}
 }
 const LX_UNDO='claudeFixUndo';
@@ -259,6 +259,8 @@ async function lxTextGaps(){const GI=new Map();for(const lg of lxLangs()){await 
  for(const k in D.words){const w=D.words[k],m=w&&w.fmiss;if(!m||!m.t||!m.t.length||w.of||w.sn||![1,2].includes(+w.s)||m.rev!==lxTextRev(w))continue;const L=GI.get(k)||[];L.push('Anlam: biçimlerinde geçen şu anlam bu kartta yok, gerçek ve yaygınsa ekle: '+m.t.join('; '));GI.set(k,L)}
  // v912: toplu denetimin (denetim-*.json) tek satırda düzeltemediği kart: not, tam metin paketiyle gider
  for(const k in D.words){const w=D.words[k],m=w&&w.anote;if(!m||!m.t||w.of||w.sn||![1,2].includes(+w.s)||m.rev!==lxTextRev(w))continue;const L=GI.get(k)||[];L.push('Anlam denetimi sonucu: '+m.t);GI.set(k,L)}
+ // v943: kullanıcının eklettiği anlam (sozlukekle.js)
+ if(window.lxUmOpen)for(const k in D.words){const w=D.words[k];if(!w||!w.umean||!lxUmOpen(w))continue;const L=GI.get(k)||[];L.push(...lxUmIssue(w));GI.set(k,L)}
  // v889: Hatalarım'dan sözlüğe giren kelime/öbek (Pilot 24.12: "örnek cümleyi gördüğümde en yaygın kullanım olan cümle olduğu için daha kalıcı olsun. Resmi de ona göre çizdiririz")
  for(const k in D.words){const w=D.words[k];if(!w||w.src!=='hatalar'||!GI.has(k))continue;const L=GI.get(k);L.push('HATALARIM: bu kelime/öbek kullanıcının konuşma hatasından geldi. Örnek cümle (ex) bu kelimenin EN YAYGIN, en doğal günlük kullanımını göstersin; kısa ve akılda kalıcı olsun, resim bu cümleden çizilecek. Her anlam için tek örnek cümle yeter');GI.set(k,L)}
  // v844: GENEL ANLAM DENETİMİ. Başka eksiği olmayan ama anlamları hiç denetlenmemiş (w.mau yok) kartlar da sıraya girer: eksik yaygın anlam ve eksik İngilizce eş anlamlı tamamlanır.
