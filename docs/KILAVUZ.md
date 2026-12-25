@@ -164,6 +164,7 @@ Her şey sade, ortalı ve tek yerdedir; aynı işi yapan iki düğme olmaz.
 | L3 | Videosu olan ders Video, yalnız sesi olan Sesli, yalnız metni olan Okuma bölümündedir. | Test yok |
 | L4 | Dersin videosu varsa bulunup derse bağlanır. Yazı, videodaki konuşmayla birlikte ilerler. | Eşleme testi geçti; 322 dersin videosu metni tutmadı |
 | L5 | LingQ derslerinde LingQ’nun kendi cümle zamanları aynen kullanılır. | Geçti |
+| L16 | Video–yazı senkronu her gece ölçülür. Doğru çıkan ders kaydedilir ve bir daha ölçülmez; yalnız yeni ya da ölçülmemiş dersler sıraya girer. | Araç 10 gerçek dersle denendi |
 | L6 | Ders sonu çalışması yalnız o dersin kelimeleriyledir, zayıf olanlar önce gelir. | Geçti |
 | L7 | Yüklenen her dosya, seçili dil ne olursa olsun kendi dilinin bölümüne gider. | Test yok |
 | L8 | My Mistakes dersinde Türkçe ders metnine karışmaz. Çözülen hata yeniden sorulmaz. | Test geçti; çözülen hata kısmına ayrıca bakılmadı |

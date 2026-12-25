@@ -1588,3 +1588,8 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - Paketinde YouTube bağlantısı olan 4.828 ders videonun altyazısıyla ölçüldü. 3.959'u zaten uyumlu (cümlelerin %90'ında fark <1,5 sn), 610 dersin eşlemesi vidsync/'e eklendi (418'inde fark 3 sn'den fazlaydı). Yeni toplam 1.426 dosya. Yeniden ölçme GEREKMEZ.
 - lqHour/lqHourFix (lingqlib.js): LingQ bazı derslerde zamanlara tam 3600 sn eklemiş (11 ders); ders açılınca ve paket alınırken çıkarılır, ses kaydı takibi de düzelir.
 - Test: video-sync-v936 (9 bölüm), lingq-*.
+## 25.12.2026 — gece video–yazı ölçümü (Pilot 12:47: "akşam gece için senkronizasyon zamanlayıcısı; doğru olduğunu test ettiğini bir daha test etme")
+- tools/video-gece/: gece.cjs (sira, atla, hazirla, isle, durum), olcum.js (Chrome'da YouTube sayfasında çalışır), kayit.json (6.019 ders ölçülmüş: 5.385 tamam; kaynak = Pilot'un Chrome'undaki lxVidsyncR + lxVidsyncR2). 'tamam' ders yeniden ölçülmez. Katalogda ölçülmemiş ~2.350 videolu ders + 92 yanıtsız kaldı.
+- Zamanlı görev "Video ve altyazı senkronu Lexora" her gece bununla çalışır; iş listesi 'gece-video' dalında durur (her gece üstüne yazılır). Başka sohbet aynı ölçümü yapacaksa önce kayit.json'a bakıp sonucunu oraya yazsın.
+- Sesli derslerde yalnız cümle zamanlarının tutarlılığı denetlenir (yok / geri gidiyor / dersten uzun → kayit.json sesBulgu); ses dinlenmez.
+- Uygulama değişmedi, sürüm artmadı.
