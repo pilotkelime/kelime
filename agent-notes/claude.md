@@ -1599,3 +1599,7 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - O dersin eşlemesi v950'den beri vardı (en:128633; ses ↔ video farkı +9 … −8 sn). Kapatılan zayıflıklar: (1) eşleme gelince pencere açıksa ekrandaki videoya uygulanmıyordu; (2) ses hizalaması (audioalign) cues'u sonradan değiştirince eşleme eskiyordu; (3) tahmini zamanlı SESLİ derste cues video zamanıyla değişiyor, ses takibi bozuluyor, hizalama da videoyu bozuyordu.
 - Artık: x.yv.c = cümle sırasına göre video sn; çapa dersin o anki cues'undan her okumada kurulur (lxVidW0). lxVidWrap hep sarar, eşlemeyi canlı okur; video yeniden kurulmaz. Sesli derste cues DAİMA ses zamanıdır (vidsync t ile geri yazılır; auLocal hariç). Damga STAMP=2: bütün dersler ilk açılışta yenilenir.
 - Test: tests/video-sync.cjs (eski adı video-sync-v936). Telefonda GÖRÜLMEDİ.
+## 25.12.2026 — v953: yeni sürüm kendiliğinden açılır
+- Bulgu: sayfa, 'Yeni sürüm hazır' bildirimine dokunulana kadar ESKİ sürümle çalışıyordu (Pilot'un Chrome'unda v936 açıldı, yayında v952 vardı); telefonda düzeltmeler gelmemiş görünüyordu.
+- Artık yalnız tab==='lib' iken, 3 sn dokunulmamış, pencere/yazı kutusu/ses yokken önce kayıt (flush) biter, sonra yenilenir; en çok dakikada bir. Derste, çalışmada, sözlükte yenilenmez. Uygulamaya dönünce (5 dk'da bir) yeni sürüm aranır. Test: auto-update-v953.
+- v952 eşlemesi Pilot'un Chrome'unda GERÇEK YouTube oynatıcısıyla denendi: en:128633, cümle modu, 7 noktada konuşulan cümle = ekrandaki cümle.
