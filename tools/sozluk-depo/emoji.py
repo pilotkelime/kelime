@@ -87,13 +87,13 @@ def gdagit(kl,out):
         e=[tuple(ADET.findall(Y.get(n,S[n][4]))) for n in L]
         if len(set(e))<len(e) and any(n in Y for n in L): bad+=[f"{n}|{S[n][2]}|{S[n][3]}|{S[n][4]} → {Y.get(n,S[n][4])}: iki anlamda aynı emoji" for n in L]
     if bad: print('\n'.join(bad)); print(len(bad),'sorun'); sys.exit(1)
-    import random
     D=[n for n in Y if n in S and Y[n]!=S[n][4]]
+    # Claude'un satır satır okuyacağı liste: her satır, değişen de korunan da
+    open(f'{kl}/kontrol.txt','w',encoding='utf8').write(''.join(f"{n}|{x[1]}|{x[2]}|{x[3]}|{x[4]}"+(f" → {Y[n]}" if n in Y and Y[n]!=x[4] else ' =')+'\n' for n,x in S.items()))
     for i,h in enumerate(J['isler']):
         t=f'{kl}/_d{i}.txt'; open(t,'w',encoding='utf8').write(''.join(f"{n-h['ilk']+1} {Y[n]}\n" for n in range(h['ilk'],h['ilk']+h['n']) if n in Y))
         p=h['is']; main(['yaz',p[1],t,os.path.join(out,os.path.basename(p[2]))] if p[0]=='depo' else ['kyaz',p[1],p[2],t,out])
-    print('0 sorun',len(S),'satır',len(D),'değişti. ÖRNEK (gözle bak):')
-    for n in sorted(random.sample(D,min(40,len(D)))): print(f'{n}|{S[n][2]}|{S[n][3]}|{S[n][4]} → {Y[n]}')
+    print('0 sorun',len(S),'satır',len(D),f'değişti. Yüklemeden önce {kl}/kontrol.txt baştan sona okunur; yanlış görülen satır duzelt.txt\'ye yazılıp gdagit yeniden çalıştırılır.')
 def main(a):
     if a[0]=='gtopla': return gtopla(a[1],a[2])
     if a[0]=='gdagit': return gdagit(a[1],a[2])
