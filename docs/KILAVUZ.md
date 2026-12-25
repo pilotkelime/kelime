@@ -235,6 +235,7 @@ Her şey sade, ortalı ve tek yerdedir; aynı işi yapan iki düğme olmaz.
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 25.12 | v981 | Gece ölçümü: 400 videolu ders ölçüldü, 398’inde yazı videoyla eşlendi, bunların 15’ine düzeltme dosyası eklendi | vidsync | L4 L16 |
 | 25.12 | v980 | Koyu temada resimsiz kurs ve kategori kapaklarından lacivert kalktı (yeşil ve petrol); açık tema aynı. Çalışma ayarlarında “Kart sesini otomatik oynat” aç-kapa düğmesi oldu | library.js `grad`, lexora-buttons.css; test dark-no-navy-v980 | M9, M4 |
 | 25.12 | v979 | Tuş standardı, 4. adım: açılan pencerelerde Kapat (✕) her yerde aynı kare kutu; alttaki “Tamam”, “Kapat”, “Uygula”, “İptal” ve “… göster” aynı yükseklik ve köşe; seçenek ve araç tuşları aynı köşe | lexora-buttons.css; test button-standard-sheets-v979 | M13, M3 |
 | 25.12 | v978 | Tuş standardı, 3. adım: ana sayfa, kütüphane, sözlük araç satırı, ayarlar, Veri Merkezi ve ekleme ekranında yazılı tuşlar ve simge kutuları aynı köşe; geri tuşu yuvarlak yerine aynı kare kutu; “Tekrara başla” 44 px | lexora-buttons.css; test button-standard-screens-v978 | M13 |
