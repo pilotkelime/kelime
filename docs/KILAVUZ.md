@@ -143,6 +143,7 @@ Metni Claude, resmi Gemini hazırlar; ikisi birbirinin işine dokunmaz.
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 25.12 | – | Gece görevi “Depo büyütme Lexora” (01:10) yeni kelime listesi aldı: yaklaşık 15.900 aday, gecede 100; Rusça öbekler de eklendi | tools/sozluk-depo/kuyruk-*.tsv, sira.py | S1 |
 | 25.12 | v949 | İngilizce, Almanca ve Rusça depo kuyrukları tamamlandı (412 paket); hazır kartı olan yaygın öbekler okuma önerilerine eklendi | phr-en.txt, phr-de.txt, tools/sozluk-depo/oneriye.py | S1, O13 |
 | 25.12 | v946 | Küçük pencereye “Ekle” ve “Yok say” düğmeleri geldi | library.js `lxWordTap` | S3 |
 | 25.12 | v946 | Topluca bilinen kelimeler sıradan çıktı | claudefix.js `lxAutoKnown`, imgslots.js | S8 |
