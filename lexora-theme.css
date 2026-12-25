@@ -5547,7 +5547,7 @@ body:is(.vmini,.vl-novideo) #v #vsent .lxrow.lxrow.lxrow{margin-top:-10px!import
 .ddline{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}.ddline .dcount{min-width:0;margin:0}
 .wa small.wa-s,.wa-um small{margin:0!important;padding:0!important;text-align:left!important}.wa-um button{border:0!important;background:none!important;box-shadow:none!important}
 .dnact .dnadd{white-space:nowrap}.dnact #dnmean{flex:1.7 1 0;padding:0 8px}
-/* v960 (kılavuz O4, Pilot 25.12: "öbek ayrı, kelime ayrı derecelendirilir"): ÖBEĞİN SEVİYESİ (pl1–pl4) aradaki boşlukla tek parça banttır; 4. seviyede bant yerine kesintisiz ince noktalı çizgi.
+/* v961 (kılavuz O4, Pilot 25.12: "öbek ayrı, kelime ayrı derecelendirilir"): ÖBEĞİN SEVİYESİ (pl1–pl4) aradaki boşlukla tek parça banttır; 4. seviyede bant yerine kesintisiz ince noktalı çizgi.
    KELİMENİN SEVİYESİ (s0, l1–l4) bandın içinde kendi renginde ayrı bir kutudur, çevresinde ince açık pay vardır (aynı seviyede de ayrılır). Bilinen kelimenin kutusu yoktur.
    Kalın alt çizgiyi geri KOYMA. Bütün okuma modları, diller ve temalar. Kelime kutusunun rengi, kelimenin öbek dışındaki rengiyle aynı değişkenden gelir. */
 :is(#txt,#vls,#vpage,#vsent) .w.ph{--pb:transparent;--pc:transparent;--pdot:none;--wdot:none;--pgap:0px;--phb:0px;--ph:100%;position:relative;z-index:0;--l4c:#c99a0a;--sac:#ffc2da;--s0c:#a3c8ff}
@@ -5582,13 +5582,16 @@ body :is(#txt,#vls,#vpage,#vsent) .w.ph.ph:not(.hasgl){border-bottom:0!important
 @keyframes vlpenIn{from{opacity:0}to{opacity:1}}
 [data-vw].vl-read{opacity:.62;transition:opacity .3s}
 @media (prefers-reduced-motion:reduce){#vlpen2.glide{transition:none}#vlpen2.fadein{animation:none}[data-vw].vl-read{transition:none}}
-/* v957 (Pilot): ders kelimeleri: kutunun SAĞINDA, dışında "cümleye git" oku. Uzun anlam 2 satıra iner; seviye rakamını ve kelimeyi itmez/küçültmez */
-.lw-line{display:flex;align-items:stretch;gap:2px;flex:0 0 auto;min-width:0;margin:0 0 2px}
+/* v957 (Pilot): ders kelimeleri: (v961) kutunun sağ ucu OK biçimindedir = "cümleye git" oku. Uzun anlam 2 satıra iner; seviye rakamını ve kelimeyi itmez/küçültmez */
+.lw-line{display:flex;align-items:stretch;gap:0;flex:0 0 auto;min-width:0;margin:0 0 2px}
 .lw-line:has(>[data-j][hidden]){display:none}
 .lesson-words-sheet .lesson-words-list .lw-line>button:not(.lw-go){flex:1 1 0!important;width:auto;min-width:0;max-width:none;margin:0!important}
-.lesson-words-sheet .lesson-words-list .lw-line>.lw-go{flex:0 0 44px!important;width:44px;min-width:44px;height:auto;min-height:48px;margin:0;padding:0;border:0;border-radius:14px;background:none;box-shadow:none;color:var(--ac);display:grid;place-items:center}
-.lesson-words-sheet .lesson-words-list .lw-line>.lw-go:active{background:color-mix(in srgb,var(--ac) 16%,transparent)}
-.lw-go .lx-i{width:24px;height:24px;margin:0;display:block}
+.lesson-words-sheet .lesson-words-list .lw-line>button:not(.lw-go){border-right:0!important;border-top-right-radius:0!important;border-bottom-right-radius:0!important;padding-right:4px!important}
+.lesson-words-sheet .lesson-words-list .lw-line>.lw-go{position:relative;flex:0 0 46px!important;width:46px;min-width:46px;height:auto;min-height:48px;margin:0;padding:0 12px 0 0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ac);display:grid;place-items:center;overflow:visible}
+.lw-go>svg{position:absolute;left:0;top:.5px;width:calc(100% - 1px);height:calc(100% - 1px);overflow:visible;pointer-events:none}
+.lw-go>svg path{fill:color-mix(in srgb,var(--ac) 12%,var(--card));stroke:var(--line);stroke-width:1px;stroke-linejoin:round}
+.lw-go:active>svg path{fill:color-mix(in srgb,var(--ac) 30%,var(--card))}
+.lw-go>.lw-n{position:relative;font-size:12px;line-height:1;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
 .lesson-words-list .lw-line>button>.lvc{flex:0 0 auto}
 .lesson-words-sheet .lesson-words-list .lw-line>button:is([data-k=lq],[data-k=kn]){height:auto;padding-top:6px;padding-bottom:6px}
 .lesson-words-list .lw-line>:is([data-k=lq],[data-k=kn])>b{flex:0 1 auto;max-width:46%;overflow-wrap:anywhere}
@@ -5603,8 +5606,8 @@ body.vlscrollmode:has(#vlFinishCta:not([hidden])) #v .vlscroll-content{padding-b
 .vl-finish-cta>.nx :is(span,small){color:#fff}
 .vl-finish-cta>button>small{display:block;width:100%}
 .vfin.vfin-nx{margin-top:0;background:#2f8f57;color:#fff}
-/* v960: Ayarlar > Resimler kapalıyken ekrandaki sorunun resmi de hemen gizlenir */
+/* v961: Ayarlar > Resimler kapalıyken ekrandaki sorunun resmi de hemen gizlenir */
 #p.noimg .sm :is(.pics,.pdots){display:none}
-/* v960: modda tek açılır kutu ya da iki düğme kalınca satırı doldurur */
+/* v961: modda tek açılır kutu ya da iki düğme kalınca satırı doldurur */
 :is(#sh .study-settings-sheet,#v .sob) .sorow>label:only-child{grid-column:1/-1}
 :is(#sh .study-settings-sheet,#v .sob) .so-toggles label:last-child:nth-child(2){grid-column:auto}

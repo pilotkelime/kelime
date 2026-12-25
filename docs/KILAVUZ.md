@@ -58,13 +58,14 @@ Cümle, sayfa ve kaydırma modları bütün dillerde aynı görünür ve aynı d
 | O11 | Tamamı başka dilde olan cümlenin kelimeleri mavi olmaz. | Geçti |
 | O12 | Kelime yalnız ders içinde dokununca kopyalanır. | Test yok |
 | O13 | Araya kelime giren öbek tek öbektir (“blow it up”, “rufe dich morgen an”): altında öbeğin anlamı yazar, sözlüğe kök biçimiyle (blow up, anrufen) eklenir. Zamir öbekle birlikte boyanır; araya giren isim kendi rengini ve anlamını korur. | Geçti (v948); telefonda görülmedi |
-| O14 | “Bu dersteki kelimelerin” listesinde kutuya dokununca kart açılır, kutunun sağındaki ok kelimenin geçtiği cümleye götürür. Liste yeniden açılınca kaldığı yerdedir. Uzun anlam satırı kaydırmaz. | Geçti (v957); telefonda görülmedi |
+| O14 | “Bu dersteki kelimelerin” listesinde kutuya dokununca kart açılır, kutunun ok biçimli sağ ucu kelimenin geçtiği cümleye götürür. Kelime birden fazla cümlede geçiyorsa her basış sıradaki cümleye gider, sondan sonra başa döner; ucun içindeki “1/3” sıradaki cümleyi gösterir. Liste yeniden açılınca kaldığı yerdedir. Uzun anlam satırı kaydırmaz. | Geçti (v961); telefonda görülmedi |
 | O15 | Ders kaldığı yerde açılır. Biten ders sonda açılır ve sonda kalır; ancak kullanıcı oynatırsa baştan başlar. Bir cümleye dokunursa oradan sürer. | Geçti (v958); telefonda görülmedi |
 
 ### Yapılan işler: okuma
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 25.12 | v961 | Ders kelimelerinde kutunun sağ ucu ok oldu; her basış kelimenin sıradaki cümlesine gidiyor | library.js `lwLine`, `lwOcc`, `lwGoRow` | O14 |
 | 25.12 | v960 | Öbeğin içindeki kelime kendi seviyesinin renginde görünüyor, öbeğin seviyesi ayrı gösteriliyor | lingq.js `markPhrases`, `ctxSi`; library.js `lxSenseColor` | O4, A9 |
 | 25.12 | v958 | Biten ders yeniden açılınca sonda kalıyor; metin dersinin kaydırma modu da yerini saklıyor | library.js `lxFinAt`, `rdPosBack` | O15 |
 | 25.12 | v957 | Ders kelimelerinin sağına “cümleye git” oku geldi; uzun anlam iki satıra iniyor, seviye rakamı kaymıyor | library.js `lwLine`, `lwGoRow` | O14 |
@@ -356,7 +357,7 @@ Bir yere dokunmadan önce buraya bakılır: orası başka neyi etkiler, hangi te
 | --- | --- | --- | --- |
 | Kelime rengi | 6 okuma yüzeyi, öbekler, kelime altı anlam, yeni kelime sayısı, bütün temalar | O1–O5, D1 | phrase-own-level-v960, surface-parity, l4-dots-under-word, phrase-ctx-v853 |
 | Öbek gösterimi | Kelime rengi, tek kelimenin anlamı ve seviyesi, öbek penceresi, ders kelime listesi | O3–O7, O13, A9 | phrase-own-level-v960, kilavuz-v946, phrase-fill-v901, phrase-underline, phrase-first-v906, phrase-overlap, phrase-frame-undo, phrase-split, phrase-split-fit |
-| Ders kelime listesi | Süzgeçler, arama sonuçları, kart, cümleye gitme (6 yüzey) | O10, O14, M7 | lw-goto-v957, lw-context, lw-search-compact-v907, lesson-list-sense-v851 |
+| Ders kelime listesi | Süzgeçler, arama sonuçları, kart, cümleye gitme (6 yüzey) | O10, O14, M7 | lw-next-v960, lw-goto-v957, lw-context, lw-search-compact-v907, lesson-list-sense-v851 |
 | Dersin kaldığı yer | Bitiş ekranı, oynat düğmesi, YouTube ve ses oynatıcısı, cümleye gitme, mod değişimi | O10, O14, O15 | finished-stays-end-v958, lesson-resume-v907, finish-actions, no-auto-finish, keep-place-v852 |
 | Ders sonu | Bitiş düğmesi, bitiş sayfası, geri tuşu, depodan ders indirme | L6, L17, O15 | next-lesson-v959, finish-screen, finish-actions, course-rest-v937 |
 | Kelime altı anlam | Satır aralığı, öbek ortalama, ders listesindeki anlam, cümledeki seviye | O2, O5, O9 | surface-parity, phrase-ctx-v853, lesson-list-sense-v851 |

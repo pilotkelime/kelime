@@ -89,10 +89,10 @@
     const a=D.words[l+':'+nrm(e.c)],b=D.words[l+':'+tx.slice(i,z).join(' ')];M.push({i,n:ix.length,ix,z,sp:z-1-i,c:e.c,q:!!((a&&a.s)||(b&&b.s))})}}
   return pick(M)}
  // Ders kelimeleri penceresindeki "Öbek önerisi" listesi: {t:kök öbek, st:cümle, sf:metindeki biçim, key, phr:true}; mavi/bilinen sayılarına girmez
- window.lxPhSugRows=function(x){if(!x||!on())return[];const l=x.l,e=L[l];if(!e||!e.d)return[];const out=[],by=new Set(),seen=D.phSeen||{},S=x.cues&&x.cues.length?x.cues.map(c=>String(c.t||'')):sentsOf(x).map(([a,b])=>x.t.slice(a,b).trim());
-  window.__pnX=x;try{for(const st of S){const pp=st.split(/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*|\d+)/u),ws=[];for(let i=1;i<pp.length;i+=2)ws.push(i);const tx=ws.map(i=>nrm(pp[i]));
+ window.lxPhSugRows=function(x){if(!x||!on())return[];const l=x.l,e=L[l];if(!e||!e.d)return[];const out=[],by=new Map(),seen=D.phSeen||{},S=x.cues&&x.cues.length?x.cues.map(c=>String(c.t||'')):sentsOf(x).map(([a,b])=>x.t.slice(a,b).trim());
+  window.__pnX=x;try{for(const[j,st]of S.entries()){const pp=st.split(/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*|\d+)/u),ws=[];for(let i=1;i<pp.length;i+=2)ws.push(i);const tx=ws.map(i=>nrm(pp[i]));
    for(const m of match(l,tx,i=>{const t=pp[ws[i]];if(lxPn(t,pp,ws[i],l)===true)return false;try{return!lxPhOf(l,t,st)}catch(_){return true}},i=>pp[ws[i]-1])){if(m.q)continue;
-    const key=l+':'+nrm(m.c);if(by.has(key))continue;const sv=seen[key],o=sv!=null&&txById(sv);if(o&&o.done)continue;by.add(key);out.push({t:m.c,key,st,sf:st.slice(pp.slice(0,ws[m.i]).join('').length,pp.slice(0,ws[m.z-1]+1).join('').length),phr:true})}}}finally{window.__pnX=null}return out};
+    const key=l+':'+nrm(m.c);const sf=st.slice(pp.slice(0,ws[m.i]).join('').length,pp.slice(0,ws[m.z-1]+1).join('').length),had=by.get(key);if(had){had.occ.push({j,w:sf});continue}const sv=seen[key],o=sv!=null&&txById(sv);if(o&&o.done)continue;const row={t:m.c,key,st,sf,phr:true,occ:[{j,w:sf}]};by.set(key,row);out.push(row)}}}finally{window.__pnX=null}return out};
  // Kelime bu cümlede sık bir öbeğin içindeyse öbeği verir (ders kelimeleri listesi: "front" satırında "in front of · önünde")
  window.lxPhInSent=function(l,t,st){try{const e=L[l];if(!e||!e.d)return'';const pp=String(st).split(/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*|\d+)/u),ws=[];for(let i=1;i<pp.length;i+=2)ws.push(i);const tx=ws.map(i=>nrm(pp[i])),M=match(l,tx,()=>true,i=>pp[ws[i]-1]),w=nrm(t);
   let c='';for(let i=0;i<tx.length;i++){if(tx[i]!==w)continue;const m=M.find(m=>m.ix.includes(i));if(!m)return'';c=m.c}return c}catch(_){return''}};
