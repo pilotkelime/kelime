@@ -262,7 +262,7 @@ async function cardHtml(w,ans,large=false,nofit=false){const[m,f]=fieldsOf(w);tr
  const c=conf(),soundOn=c.autoSound!==false,seq=soundOn?lxAutoSeq(c,ans):[],auto=seq.length?` data-seq="${seq.join(',')}"`:'';
  const rootStyle=getComputedStyle(document.documentElement),bodyStyle=getComputedStyle(document.body);
  const themeVar=n=>rootStyle.getPropertyValue(n).trim()||bodyStyle.getPropertyValue(n).trim();
- const bg=themeVar('--bg')||'#081526',fg=themeVar('--fg')||'#eaf1f8',ac=themeVar('--ac')||'#26c2c5';
+ const bg=themeVar('--bg')||'#15181d',fg=themeVar('--fg')||'#e9ecf0',ac=themeVar('--ac')||'#26c2c5';
  const scheme=rootStyle.colorScheme||'dark';
  const snC=w.sn?themeVar('--m'+((w.sn-1)%5)):'',senseCss=snC?`.word,.word *,.sent b,.tr,.tr *,.en,.en *{color:${snC}!important}.en{opacity:.9}`:'';
  const spokenLang=lxLangTts(cardLang(w));

@@ -3,13 +3,13 @@
 const THEMES=[
  ['system','Otomatik','Telefonun ayarına uyar',['#f4f7fa','#10243d','#0f8b8d']],
  ['light','Lexora Açık','Lacivert · turkuaz',['#f4f7fa','#10243d','#0f8b8d']],
- ['dark','Lexora Koyu','Gece mavisi · turkuaz',['#081526','#eaf1f8','#26c2c5']],
+ ['dark','Lexora Koyu','Arduvaz gri · turkuaz',['#15181d','#e9ecf0','#45c4bf']],
  ['oled','Gece','Siyaha yakın · mavi',['#0b0d12','#e8eaf0','#5b9dff']],
  ['paper','Kâğıt','Sıcak krem, göz yormaz',['#f6f1e7','#2d2a24','#1f7a6d']],
  ['forest','Orman','Koyu yeşil',['#0e1a14','#e8eee9','#69c49c']],
  ['cream','Krem','Sıcak, okumaya uygun',['#f5f0e5','#322b1e','#a87916']],
  ['mint','Nane','Yumuşak yeşil',['#e5efe8','#18372e','#1f7a6d']],
- ['ocean','Okyanus','Koyu mavi',['#0b2035','#edf6ff','#58d2ce']]];
+ ['ocean','Okyanus','Koyu petrol yeşili',['#0e2124','#eaf5f4','#58d2ce']]];
 const ACCENTS=[['','Tema rengi','linear-gradient(135deg,#0f8b8d 50%,#5b9dff 50%)'],['blue','Mavi','#2d6fcf'],['gold','Altın','#c28a14'],['violet','Mor','#7050d0'],['rose','Gül','#c93b64']];
 function themeSheetHtml(){const cur=localStorage.getItem(THEME_KEY)||'system',acc=localStorage.getItem(ACCENT_KEY)||'';
  return`<div class="lx-tback" onclick="closeThemeSheet()"></div><div class="lx-tpanel"><div class="lx-thead"><b>Tema ve renk</b><button type="button" class="lx-tclose" aria-label="Kapat" onclick="closeThemeSheet()">✕</button></div>
