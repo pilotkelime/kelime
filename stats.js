@@ -49,7 +49,7 @@ const fmtMin=s=>{const m=Math.round((s||0)/60);return m>=60?Math.floor(m/60)+' s
 let lastAct=Date.now(),tickN=0;['pointerdown','touchstart','scroll','keydown','wheel'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true}));
 // Reklam sırasında videonun kendi zamanı ilerlemez: yalnız video gerçekten ilerliyorsa dinleme sayılır
 let ypLast=-1;
-function playing(){try{if(typeof yp!=='undefined'&&yp&&yp.getPlayerState&&yp.getPlayerState()===1){const ct=yp.getCurrentTime()||0,adv=ypLast>=0&&ct-ypLast>1&&ct-ypLast<30;ypLast=ct;if(adv)return true;return false}else ypLast=-1}catch(e){}
+function playing(){try{if(typeof yp!=='undefined'&&yp&&yp.getPlayerState&&yp.getPlayerState()===1){const ct=typeof lxVidRawT==='function'?lxVidRawT(yp):yp.getCurrentTime()||0,adv=ypLast>=0&&ct-ypLast>1&&ct-ypLast<30;ypLast=ct;if(adv)return true;return false}else ypLast=-1}catch(e){}
  try{if([...document.querySelectorAll('video,audio')].some(m=>!m.paused&&!m.ended))return true}catch(e){}try{if(speechSynthesis.speaking&&['lesson','vlesson'].includes(tab))return true}catch(e){}return false}
 function tickLang(){try{if(['lesson','vlesson'].includes(tab)&&typeof cur!=='undefined'&&D.texts[cur])return D.texts[cur].l;if(tab==='rev'&&rv&&rv.k&&D.words[rv.k])return rv.k.slice(0,2)}catch(e){}return statsLang()}
 setInterval(()=>{if(!window.booted||!D||!D.words)return;const vis=document.visibilityState==='visible',act=vis&&Date.now()-lastAct<60000,l=tickLang();let hit=false;
@@ -63,11 +63,11 @@ function extListenStart(l,left,id,t0,auto){try{localStorage.setItem('kelime-ext'
 function extListenEnd(){if(!window.booted)return;/* v798: YouTube'dan dönüşte soru sorulmaz; ders çıktığın yerden sürer */try{localStorage.removeItem('kelime-ext')}catch(_){}}
 addEventListener('visibilitychange',()=>{const now=Date.now();
  if(document.visibilityState==='hidden'){hidP=null;let st=-1,ct=0;try{if(typeof yp!=='undefined'&&yp&&yp.getPlayerState){st=yp.getPlayerState();ct=yp.getCurrentTime()||0}}catch(e){}
-  if(st===1)hidP={at:now,ct,l:tickLang()};
+  if(st===1)hidP={at:now,ct:typeof lxVidRawT==='function'?lxVidRawT(yp):ct,l:tickLang()};
   // YouTube logosuna / uygulamaya geçiş: video oynuyorsa ya da az önce oynuyorduysa kaldığı yer not edilir
   if(tab==='vlesson'&&D.texts[cur]&&D.texts[cur].yt&&!D.texts[cur].au&&(st===1||now-lastPlayAt<20000)&&!localStorage.getItem('kelime-ext')){const x=D.texts[cur],cz=x.cues||[];let dur=0;try{dur=yp.getDuration()||0}catch(_){}if(!dur&&cz.length)dur=cz[cz.length-1].b||cz[cz.length-1].a||0;x.id=x.id||uid('t');x.vt=ct;extListenStart(x.l,Math.max(60,dur-ct),x.id,ct,1)}
   if(tickN||hidP){try{flush()}catch(e){}}}
- else{if(hidP){try{const ct=yp.getCurrentTime()||0,sec=Math.round(Math.min((now-hidP.at)/1000,ct-hidP.ct));if(sec>=5){localStorage.removeItem('kelime-ext');logAct('lt',sec,hidP.l);logAct('lx',sec,hidP.l);clearTimeout(saveT);saveT=setTimeout(flush,400);if(sec>=60)toast(`🎧 Ekran kapalıyken ${fmtMin(sec)} dinleme eklendi`)}}catch(e){}hidP=null}
+ else{if(hidP){try{const ct=typeof lxVidRawT==='function'?lxVidRawT(yp):yp.getCurrentTime()||0,sec=Math.round(Math.min((now-hidP.at)/1000,ct-hidP.ct));if(sec>=5){localStorage.removeItem('kelime-ext');logAct('lt',sec,hidP.l);logAct('lx',sec,hidP.l);clearTimeout(saveT);saveT=setTimeout(flush,400);if(sec>=60)toast(`🎧 Ekran kapalıyken ${fmtMin(sec)} dinleme eklendi`)}}catch(e){}hidP=null}
   extListenEnd()}});
 setTimeout(()=>{if(document.visibilityState==='visible')extListenEnd()},4000);
 
