@@ -1119,9 +1119,9 @@ function vlScrubInit(){const el=document.querySelector('.vprog');if(!el||el._sc)
  const end=ev=>{if(!window.vlScrub)return;const o=frac(ev),j=idx(o.f);window.vlScrub=false;el.classList.remove('drag');tip.classList.remove('on');last=-1;const x=D.texts[cur];vlSeek(j,D.vlMode==='sent'?vlCueEnd(x.cues,j):null)};
  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',()=>{window.vlScrub=false;el.classList.remove('drag');tip.classList.remove('on');last=-1})}
 // A) akan çizgi: sesle birlikte kelime kelime dolan, renk değiştiren alt çizgi (rAF)
-(function(){let lastT=0,lastS=0,run=false,lastK=-2,clk=null,clkAt=0,elsK=-1,elsAt=0,elsC=[],kick=-9;
+(function(){let lastT=0,lastS=0,run=false,lastK=-2,clk=null,clkAt=0,elsK=-1,elsAt=0,elsC=[],kick=-9,rdK=-1,rdC=-1;
  const SEL=k=>`#vcc [data-vw],#vsent .vt [data-vw],#vls .vs[data-i="${k}"] .vt [data-vw],#vpage .vps[data-i="${k}"] [data-vw]`;
- function clear(){document.querySelectorAll('.vl-flow,.vl-trail,.vl-ahead').forEach(e=>{e.classList.remove('vl-flow','vl-trail','vl-ahead');e.style.removeProperty('--wp')});penHide();pen2Hide()}
+ function clear(){rdK=-1;rdC=-1;document.querySelectorAll('.vl-flow,.vl-trail,.vl-ahead,.vl-read').forEach(e=>{e.classList.remove('vl-flow','vl-trail','vl-ahead','vl-read');e.style.removeProperty('--wp')});penHide();pen2Hide()}
  let pen=null,penTop=null;
  function penEl(){if(pen&&pen.isConnected)return pen;pen=document.createElement('i');pen.id='vlpen';pen.setAttribute('aria-hidden','true');document.body.append(pen);return pen}
  function penHide(){if(pen&&pen.isConnected)pen.style.display='none'}
@@ -1144,7 +1144,7 @@ function vlScrubInit(){const el=document.querySelector('.vprog');if(!el||el._sc)
   if(!cs||vlIdx<0||!cs[vlIdx]){pen2Hide();return}
   const q=cs[vlIdx],end=Number(q.z??q.b??cs[vlIdx+1]?.a),e=Number.isFinite(end)&&end>q.a?end:q.a+Math.max(1,(q.t.match(/\S+/g)||[]).length*.38);
   if(vlIdx!==lastK){clear();lastK=vlIdx}
-  const words=q.t.match(/[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*/gu)||[];if(!words.length){pen2Hide();return}const parts=q.t.split(/\s+/);const wt=words.map((w,i)=>w.length+(/[,.!?;:]$/.test(parts[i]||'')?.55:0)),tot=wt.reduce((a,b)=>a+b,0),p=Math.max(0,Math.min(1,(tt-q.a)/Math.max(.3,e-q.a)));
+  const words=q.t.match(/[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*/gu)||[];if(!words.length){pen2Hide();return}const parts=q.t.split(/\s+/);const wt=words.map((w,i)=>w.length+(/[,.!?;:]$/.test(parts[i]||'')?.55:0)),tot=wt.reduce((a,b)=>a+b,0),/* v955: çizgi sesin bir adım önünde gider (göz kelimeye sesten önce varır); cümle geçişi ve durma anları gerçek saatle kalır */P5=readerPrefs(),ld=[0,.15,.3][+(P5.penLead??1)]||0,tp=ld?(rw?yp.lxLesson(clk+ld*(D.vspd||1)):clk+ld*(D.vspd||1)):tt,p=Math.max(0,Math.min(1,(tp-q.a)/Math.max(.3,e-q.a)));
   let acc=0;const st=[],en=[];wt.forEach(w=>{st.push(acc/tot);acc+=w;en.push(acc/tot)});
   let ci=0;for(let i=0;i<st.length;i++){if(p>=st[i])ci=i}
   window.vlPenAt=[vlIdx,ci];
@@ -1154,6 +1154,8 @@ function vlScrubInit(){const el=document.querySelector('.vprog');if(!el||el._sc)
   document.querySelectorAll('.vl-flow').forEach(el=>{el.classList.remove('vl-flow');el.style.removeProperty('--wp')});
   let els=elsC;if(elsK!==vlIdx||now-elsAt>400||!els.length||!els[0].isConnected){els=[...document.querySelectorAll(SEL(vlIdx))].filter(el=>el.getClientRects().length);if(els.some(el=>!el.closest('#vcc')))els=els.filter(el=>!el.closest('#vcc'));elsC=els;elsK=vlIdx;elsAt=now}const A=els.find(el=>+el.dataset.vw===ci);
   if(!A){pen2Hide();return}
+  // v955: çizginin geçtiği kelimeler hafif solar (yalnız okunan cümlede; ayardan kapatılır)
+  {const tr=P5.penTrail!==false;if(rdK!==vlIdx||rdC!==(tr?ci:-1)||clear.e0!==els[0]){rdK=vlIdx;rdC=tr?ci:-1;clear.e0=els[0];document.querySelectorAll('.vl-read').forEach(el=>{if(!tr||!els.includes(el)||+el.dataset.vw>=ci)el.classList.remove('vl-read')});if(tr)els.forEach(el=>{if(+el.dataset.vw<ci)el.classList.add('vl-read')})}}
   const B=els.find(el=>+el.dataset.vw===ci+1&&el.parentElement===A.parentElement),ra=A.getClientRects()[0],h=ra.height||20;let hx;
   if(B){const rb=B.getClientRects()[0];hx=Math.abs(rb.top-ra.top)<h*.6?ra.left+(rb.left-ra.left)*u:ra.left+ra.width*u}else hx=ra.left+ra.width*u;
   pen2Show(hx,ra,h,A,q)}
@@ -1162,18 +1164,19 @@ function vlScrubInit(){const el=document.querySelector('.vprog');if(!el||el._sc)
  function pen2Hide(){if(pen2&&pen2.isConnected)pen2.style.display='none';p2x=null}
  function pen2Show(hx,r,h,wel,q){if(!pen2){pen2=document.createElement('i');pen2.id='vlpen2';pen2.setAttribute('aria-hidden','true')}
   // v733: çizgi metin satırının İÇİNDE durur (sabit ekran katmanı değil) → sayfa elle kaydırılınca metinle birlikte, takılmadan kayar
-  {const host=wel.closest('.vs,.vps,.vt,#vsent')||wel.parentElement;if(pen2.parentElement!==host){try{if(getComputedStyle(host).position==='static')host.style.position='relative'}catch(_){}host.append(pen2)}}
+  {const host=wel.closest('.vs,.vps,.vt,#vsent')||wel.parentElement;if(pen2.parentElement!==host){try{if(getComputedStyle(host).position==='static')host.style.position='relative'}catch(_){}host.append(pen2);pen2.classList.remove('glide','fadein');void pen2.offsetWidth;pen2.classList.add('fadein')}}
   const lim=vlBarTop();
   const tTop=vlTextTop();
   // v633: okunan satır aşağıda kaldıysa ya da üstteki oynatıcının/düğmelerin altına girdiyse sayfa kendiliğinden kayar (elle kaydırmadan 3,5 sn sonra)
   if((r.bottom>lim-6||r.top<tTop-2)&&readerPrefs().autoFollow!==false&&!vlFree&&Date.now()-vlUser>3500&&performance.now()-(pen2Show.at||0)>700&&(D.vlMode||'scroll')==='scroll'){pen2Show.at=performance.now();vlScrollBy(r.top-(tTop+Math.min(140,(lim-tTop)*.3)))}
-  if(r.bottom>lim-2||r.top<tTop-2||r.top<0||document.querySelector('#vmm,#sh .lq,#sh .msh,#sh2,.lesson-words-sheet')){pen2.style.display='none';return}
+  if(r.bottom>lim-2||r.top<tTop-6||r.top<0||document.querySelector('#vmm,#sh .lq,#sh .msh,#sh2,.lesson-words-sheet')){pen2.style.display='none';return}/* v955: -2 → -6: cümle modunda ilk satır üst düğmelerin tam dibinde durur (çeyrek piksel içeride kalınca çizgi hiç çıkmıyordu); gerçekten örtülen kelimeyi alttaki elementFromPoint denetimi yakalar */
   // kelimenin üstünde başka bir şey (oynatıcı, düğme, menü) varsa çizgi çizilmez
   try{const hit=document.elementFromPoint(Math.min(r.right-1,Math.max(r.left+1,r.left+r.width/2)),r.top+Math.min(r.height/2,10));if(hit&&hit!==wel&&!wel.contains(hit)&&!hit.contains(wel)){pen2.style.display='none';return}}catch(_){}
   // v627: kelime altı anlam açıksa çizgi her zaman anlamların altından geçer (anlamı olmayan kelimede de aynı hizada)
   // v631: çizgi kelimenin hemen altından geçer (kelime ile altındaki anlamın arasından); satır içinde yükseklik sabit
   let gp=0;if(wel&&wel.classList.contains('hasgl')){if(!wel._fs)wel._fs=parseFloat(getComputedStyle(wel).fontSize)||18;gp=lxGlPad()*wel._fs}
   const y0=r.bottom-gp+1,w=Math.max(110,Math.min(200,h*5.5)),rowEl=wel.closest('.vs,.vps,.vt,#vsent')||wel.parentElement,ref=rowEl.getBoundingClientRect().top,lk=vlIdx+':'+Math.round((wel.offsetTop||0)/Math.max(8,h*.6)),same=p2x!==null&&p2lk===lk;
+  if(!same&&p2x!==null&&p2lk!=null&&p2lk.split(':')[0]===String(vlIdx)&&pen2.style.display==='block'){pen2.classList.remove('fadein');pen2.classList.add('glide');clearTimeout(pen2Show.gt);pen2Show.gt=setTimeout(()=>pen2&&pen2.classList.remove('glide'),200)}
   if(!same||Math.abs(hx-p2x)>w*1.6)p2x=hx;else p2x+=(hx-p2x)*.55;
   // v641: satır içinde yükseklik sabit ama sayfaya bağlı (satırın kendi konumuna göre) → sayfa kayınca çizgi metinle birlikte kayar
   const off0=y0-ref;p2off=same&&p2off!=null?Math.min(p2off,off0):off0;const y=ref+p2off;p2y=y;p2k=vlIdx;p2lk=lk;const par=wel.parentElement.getBoundingClientRect(),lf=p2x-w*.82,cl=Math.max(0,par.left-lf),cr=Math.max(0,lf+w-par.right-8);

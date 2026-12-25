@@ -1613,3 +1613,10 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - tools/sozluk-depo/emoji.py: sira / goster / yaz. Kaynak 1NNN → 3NNN, 2NNN → 35NN, 23.12'nin 01'i → 3500. Düzeltme paketi yalnız değişen kartları taşır, yalnız emoji farklıdır. K10 sonrası yazılan dilimler (SON tablosu) sıraya girmez.
 - Yüklendi: en 3500, 3001, 3501, 3002, 3502; de 3001, 3501; ru 3001 (8/412). Kalan 404 paket için zamanlanmış görev KURULMADI (Pilot'un onayı bekleniyor); sıra: emoji.py sira.
 - SINIR: telefonda daha önce depodan KOPYALANMIŞ kart (w.depo=1) eski emojiyi taşır; depo paketi onu değiştirmez. Uygulama desteği yazılmadı.
+## 25.12.2026 — v955: akan çizgi geliştirmeleri (Pilot 14:28: "sen yap, zekanı kullan")
+- Çizgi sesin bir adım önünde: readerPrefs.penLead '0' | '1' (varsayılan, 0,15 sn) | '2' (0,3 sn). Yalnız çizgi öne alınır; cümle geçişi, cümle modunda durma ve vlClock gerçek saatle kalır.
+- Okunan kelimeler hafif solar (.vl-read, opacity .62; readerPrefs.penTrail, varsayılan açık); yalnız okunan cümlede, mod değişince yeniden uygulanır.
+- Satır değişince çizgi süzülür (#vlpen2.glide), başka cümle kutusuna geçince yumuşak belirir (.fadein). prefers-reduced-motion'da kapalı.
+- Cümle modunda ilk satırda çizgi hiç çıkmayabiliyordu (üst sınır payı 2 → 6 px).
+- Ayarlar yalnız Ayarlar → Ders Ayarları → Sesle kelime takibi'nde (ders içi menüye EKLENMEDİ: orada yalnız acil ayarlar). LX_LS_DEF.follow'a eklendi (varsayılana dön çalışır).
+- Test: video-pen-v954 (üç mod + ayar). Telefonda GÖRÜLMEDİ.

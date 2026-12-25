@@ -13,7 +13,7 @@ await p.waitForTimeout(900);assert.equal(await p.evaluate(()=>tab+':'+!!window._
 // 2. cümlenin biraz öncesinden çal; 40 ms'de bir örnek al
 const R=await p.evaluate(async({A,C})=>{yp.seekTo(3.2,true);yp.playVideo();const W=lxVidW(D.texts[0]),out=[];const t0=performance.now();while(performance.now()-t0<11300){await new Promise(r=>setTimeout(r,40));const v=window.__pl.tru(),ls=lxVidFrom(W,v);out.push([+v.toFixed(3),+ls.toFixed(3),vlIdx,(window.vlPenAt||[])[0],(window.vlPenAt||[])[1]])}yp.pauseVideo();return out},{A,C});
 // gerçek: ders saatine göre cümle ve kelime (12 eşit kelime; son kelime 5 harf + nokta ≈ aynı ağırlık)
-const idxOf=ls=>{let k=-1;A.forEach((a,i)=>{if(a<=ls)k=i});return k};const wordOf=(ls,k)=>{const a=A[k],e=A[k+1]||36;const w=[5,5,7,5,4,7,4,5,5,6,4,5.55],tot=w.reduce((x,y)=>x+y,0),pr=Math.max(0,Math.min(.9999,(ls-a)/(e-a)));let acc=0;for(let i=0;i<w.length;i++){acc+=w[i];if(pr<acc/tot)return i}return 11};
+const idxOf=ls=>{let k=-1;A.forEach((a,i)=>{if(a<=ls)k=i});return k};const wordOf=(ls,k)=>{const a=A[k],e=A[k+1]||36;const w=[5,5,7,5,4,7,4,5,5,6,4,4.55],tot=w.reduce((x,y)=>x+y,0),pr=Math.max(0,Math.min(.9999,(ls-a)/(e-a)));let acc=0;for(let i=0;i<w.length;i++){acc+=w[i];if(pr<acc/tot)return i}return 11};
 let late=0,maxErr=0,n=0,maxStep=0,prev=null,sw=null,sw3=null;
 for(const[v,ls,ki,pk,pw]of R){const k=idxOf(ls);if(sw==null&&ki===2)sw=v;if(sw3==null&&ki===3)sw3=v;if(v<4.5||pk==null)continue;// ilk yarım saniye: çizgi yerine oturur
  if(pk===k&&ki===k){const e=Math.abs(pw-wordOf(ls,k));n++;maxErr=Math.max(maxErr,e);if(e>1)late++}
@@ -24,4 +24,13 @@ assert(sw!=null&&o.sw>=-.06&&o.sw<=.12,'cümle geçişi gecikiyor: '+o.sw+' sn')
 // 5 sn düğmeleri videonun gerçek saniyesiyle; süre yazısı videonun saati
 const r=await p.evaluate(async()=>{yp.seekTo(19,true);const v0=window.__pl.tru();vlBack(5);const v1=window.__pl.tru();vlForward(5);const v2=window.__pl.tru();vlIdx=2;vlTimeRefresh();return{v0,v1,v2,lab:document.querySelector('.vl-time')?.textContent}});
 assert(Math.abs(r.v0-9.77)<.05&&Math.abs(r.v1-4.77)<.1&&Math.abs(r.v2-9.77)<.15,JSON.stringify(r));assert.equal(r.lab,'0:09',JSON.stringify(r));
+// v955: çizgi bir adım önde (ayar), okunan kelimeler solar (ayar), üç modda da; ayarlar Ders Ayarları'nda
+// video 7,00 sn = 2. cümlede 6. kelimenin (foxtrot) bitmesine 0,09 sn var: 'Sesle aynı' 5'te, 'Daha önde' 6'da olmalı
+const at=async(lead,trail,mode)=>p.evaluate(async({lead,trail,mode})=>{D.readerPrefs={...D.readerPrefs,penLead:lead,penTrail:trail};if(mode&&D.vlMode!==mode){vlSetMode(mode);await new Promise(r=>setTimeout(r,500))}yp.pauseVideo();yp.seekTo(lxVidFrom(lxVidW(D.texts[0]),7),true);await new Promise(r=>setTimeout(r,700));const pen=document.getElementById('vlpen2');return{pa:window.vlPenAt,idx:vlIdx,read:[...document.querySelectorAll('.vl-read')].filter(e=>e.getClientRects().length&&!e.closest('#vcc')).length,pen:!!pen&&pen.style.display==='block',mode:D.vlMode}},{lead,trail,mode});
+let q=await at('0',true,'scroll');assert(q.idx===1&&q.pa[1]===5&&q.read===5&&q.pen,JSON.stringify(q));
+q=await at('2',true);assert(q.pa[1]===6&&q.read===6,JSON.stringify(q));q=await at('2',false);assert(q.read===0&&q.pen,JSON.stringify(q));
+for(const m of['sent','page','scroll']){q=await at(undefined,undefined,m);assert(q.mode===m&&q.idx===1&&q.pa[1]>=5&&q.read===q.pa[1]&&q.pen,m+' '+JSON.stringify(q))}
+if(process.env.SHOT)await p.screenshot({path:process.env.SHOT});
+const ui=await p.evaluate(async()=>{vlStop(true);go('settings');await new Promise(r=>setTimeout(r,400));lxOpenLessonSettings();await new Promise(r=>setTimeout(r,300));const d=document.getElementById('lxLessonSettings'),sec=d.querySelector('.lx-ls-sec[data-k="follow"]');sec.open=true;const b=sec.querySelector('.lx-setblock[data-key="penLead"] button[data-v="2"]');b.click();const sw=document.getElementById('lxls-penTrail');sw.click();await new Promise(r=>setTimeout(r,200));const r={lead:readerPrefs().penLead,trail:readerPrefs().penTrail,open:d.open,pressed:b.getAttribute('aria-pressed'),over:d.scrollWidth>d.clientWidth+1};lxLDef('follow');r.def=[readerPrefs().penLead,readerPrefs().penTrail];return r});
+assert(ui.lead==='2'&&ui.trail===false&&ui.open&&ui.pressed==='true'&&!ui.over&&ui.def[0]===undefined&&ui.def[1]===undefined,JSON.stringify(ui));
 assert(!errs.length,errs.join());await b.close();console.log('OK video-pen-v954')})().catch(e=>{console.error(e.message);process.exit(1)});

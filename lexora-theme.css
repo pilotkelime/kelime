@@ -5560,3 +5560,10 @@ body[data-gloss-bg="on"] :is(#txt,#vls,#vpage,#vsent) .w.ph.l4.hasgl{border-bott
 .lxpk.v2 .lxpk-new2 button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 8px;border:0;border-radius:12px;font-size:14.5px;font-weight:700;background:color-mix(in srgb,var(--fg,#10243d) 8%,transparent);color:inherit;box-shadow:none}
 .lxpk.v2 .lxpk-new2 button:first-child{background:var(--ac,#0d7e80);color:var(--on-ac,#fff)}
 .lxpk.v2 .lxpk-new2 svg{width:18px;height:18px}
+
+/* v955: akan çizgi — satır değişince süzülür, yeni cümlede yumuşak belirir; okunan kelimeler hafif solar */
+#vlpen2.glide{transition:transform .17s ease-out}
+#vlpen2.fadein{animation:vlpenIn .18s ease-out}
+@keyframes vlpenIn{from{opacity:0}to{opacity:1}}
+[data-vw].vl-read{opacity:.62;transition:opacity .3s}
+@media (prefers-reduced-motion:reduce){#vlpen2.glide{transition:none}#vlpen2.fadein{animation:none}[data-vw].vl-read{transition:none}}
