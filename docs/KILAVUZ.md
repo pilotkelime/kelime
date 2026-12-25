@@ -312,6 +312,25 @@ Aşağıdakiler henüz kural değildir.
 | Dersin eksik kartları | Ders açılınca kartı olmayan en sık 30 kelime hazırlama sırasına girer |
 | Sözlükteki geçici “Depo” düğmesi | Pilot’un kararıyla şimdilik kalıyor, yeri sonra düzeltilecek |
 | Kullanıcı tanıtımı | Yeni kullanıcıya uygulamayı anlatan başlangıç ekranları, uzun vadede bu kılavuzdan hazırlanır |
+| Yeni kullanıcı hazırlığı | Pilot 25.12: sonra yapılacak, önce düşünülecek. Plan aşağıda, henüz onaylanmadı |
+
+### Yeni kullanıcı hazırlığı (plan, onaylanmadı)
+
+Bugün Lexora tek kişiye göre kurulu. Başka biri kullanmadan önce çözülmesi gerekenler, önem sırasıyla:
+
+| No | Konu | Bugünkü durum | Yapılacak |
+| --- | --- | --- | --- |
+| 1 | Giriş | Drive bağlantısı için istemci kimliği elle yapıştırılıyor | Tek düğme: “Google ile devam et”. Hesap seçilir, veri iner, otomatik eşitleme açılır |
+| 2 | Ortak depo | Dersler, sözlük ve resimler Pilot’un Drive’ında; başka hesap okuyamaz | Depo herkesin okuyabildiği bir yere taşınır; kişisel veri depoya hiç girmez (D3, L2) |
+| 3 | Kişisel veri | Her hesabın verisi zaten kendi Drive’ında, ayrı | Aynen kalır; iki hesabın karışmadığı testle gösterilir |
+| 4 | Yeni kelimeler | Kart metni ve resim, Pilot’un hesaplarındaki otomasyonla hazırlanıyor | Yeni kullanıcının mavi kelimeleri kimliksiz bir ortak sıraya girer, hazırlanınca depodan herkese gelir |
+| 5 | İlk açılış | Boş ekran, örnek dersler | Dil ve seviye seçimi, üç dört ekranlık tanıtım, seviyeye göre başlangıç dersleri |
+| 6 | Pilot’a özel kısımlar | My Mistakes, bayrak klasörleri, kişisel otomasyon ayarları herkese görünür | Yalnız sahibine açılır, yeni kullanıcıda gizlenir |
+| 7 | Google izni | Uygulama Pilot’un kendi Google projesinde | Başkalarının girişi için Google’ın istediği onay ve izin ekranı denetlenir |
+| 8 | İçerik hakları | Depoda LingQ kütüphanesinden ve YouTube’dan alınmış dersler var | Başkalarına açmadan önce hangi derslerin paylaşılabileceği ayrılır; gerekirse hukukî görüş alınır |
+| 9 | Gizlilik ve hesap | Yazılı metin yok | Kısa gizlilik metni, “verimi sil” ve “hesabı kapat” seçenekleri |
+
+Önerilen sıra: önce 1, 3 ve 5 ile iki üç tanıdıkta deneme; depo (2, 4) ondan sonra; 7, 8 ve 9 herkese açmadan önce.
 
 # Uygulama haritası
 
