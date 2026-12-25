@@ -1575,3 +1575,9 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - "＋ Ekle" artık bu cümledeki anlamı ve bu cümleyi örnek olarak yazar (eskiden ilk aday + metnin başı).
 - Denetim: Brown + europarl metinlerinde elle bakıldı. Test: phrase-split-fit (tarayıcısız), phrase-split (4 örnek x 6 yüzey). Telefonda GÖRÜLMEDİ.
 - v946'nın lxPhNot'u (O6) ile birleştirildi: phrsug.js notPh() → match() ve lxPhFind(). lxPhTail ve lxPhVar kalktı; metindeki eşleştirmeyi yalnız lxPhFind yapar.
+
+## 25.12.2026 11:55 — TOPLU ANLAM DENETİMİ BİTTİ
+- Zamanlı görev trig_013WTQGRW7evFa6XMi4dfi1m kapatıldı. Son parti my1v03ex: 30 parçanın 30'u (29.011 satır, 117 dilim) 24.12 21:12 – 25.12 11:14 arasında denetlendi; önceki partilerden (my1hoxhs, my1kab89, my1k1f8i) ~5 bin satır daha. Kalan yok.
+- Telefon bitmiş 28 parçayı kendi çöpe atmış → cevapları okumuş. 21 ve 22 henüz klasörde (cevapları tam).
+- Liste yükleme yarıda kesilince yeni parti baştan başlıyor (24.12'de 5 parti oluştu); yarım partilerin 10 dosyası "Metni Düzeltilecek"te kaldı, zararsız. İleride: kaldığı parçadan sürdürme.
+- "Eksik anlam" ve "not" bulguları w.anote ile metin-* paketlerine girer; onları "Lexora metin tamamlama" görevi işler.
