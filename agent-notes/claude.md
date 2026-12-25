@@ -1540,3 +1540,8 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - Açma tek <a target=_blank>, dokunuşla aynı anda. ESKİ HATA: await + setTimeout + window.open null → location.href ikinci sayfa açıyordu. Geri koyma.
 - 'ChatGPT ile sesli sohbet' satırı kaldırıldı ('Dersi konuşalım' ile aynıydı). ChatGPT kutusunda gönderilmemiş eski yazı varsa bağlantıdaki metni yok sayar (onların davranışı; menü altında yazıyor).
 - Test: ai-menu-v941 (4 dil, 4 görünüm, 2 asistan, 96 açılış). Gerçek ChatGPT/Claude uygulamasında GÖRÜLMEDİ.
+## 25.12.2026 — v942: ChatGPT'de önceki dersin açılması (Pilot: "dersi konuşalım dedim, farklı bir ders açıldı")
+- Neden: ChatGPT ?q= ile gelen isteği gönderildikten sonra da taslak tutuyor, kutu doluyken yeni bağlantıyı yok sayıyor. Bağlantı parametresiyle aşılamaz.
+- Android'de ChatGPT artık navigator.share ile açılır (lxAiShares): tam metin, yeni sohbet; bir dokunuş fazla (listeden ChatGPT). Paylaşım hata verirse bağlantı, vazgeçilirse hiçbir şey. Claude ve bilgisayar: bağlantı.
+- Menü açıldığı dersin id'sine bağlı (#sh2 data-lid): eşitleme listeyi kaydırırsa ders karışmaz.
+- Test: ai-share (4 dil, 4 görünüm), ai-menu-v941. Gerçek ChatGPT uygulamasında GÖRÜLMEDİ.

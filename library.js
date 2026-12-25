@@ -1034,7 +1034,7 @@ function vlOpenYT(){const x=D.texts[cur];if(!x)return;const id=vlVideoId(x);if(!
 const AIC={claude:{n:'Claude',u:'https://claude.ai/new?q=',c:'#d97757'},chatgpt:{n:'ChatGPT',u:'https://chatgpt.com/?q=',c:'#10a37f'}};
 const aiSel=()=>AIC[D.aiChat]?D.aiChat:'claude';
 function aiBtn(extra=''){return`<button class="vcl ${extra}" onclick="claudeMenu()" title="Yapay zekâ ile çalış (Claude / ChatGPT)" aria-label="Yapay zekâ ile çalış"><span class="ai-orb" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="2.4"/><circle cx="8" cy="10" r="1.5"/><circle cx="24" cy="9" r="1.5"/><circle cx="9" cy="23" r="1.5"/><circle cx="24" cy="23" r="1.5"/><path d="m10 11 4 4m7-5-4 5m-7 7 5-5m6 4-4-4"/></svg></span></button>`}
-function claudeCtx(){const x=D.texts[cur];if(!x)return null;let part='',where='';
+function claudeCtx(id){const x=id?D.texts.find(t=>t&&t.id===id):D.texts[cur];if(!x)return null;let part='',where='';
  if(tab==='vlesson'&&(x.cues||[]).length){const cs=x.cues,i=Math.max(0,vlIdx),a=Math.max(0,i-6),b=Math.min(cs.length,a+22);part=cs.slice(a,b).map(q=>q.t).join(' ');where=`around ${mmss(cs[a].a)}–${mmss((cs[b-1]||cs[a]).a)} of the video`}
  else if(mode==='sent'){const ss=sentsOf(x),i=x.si||0,a=Math.max(0,i-3),b=Math.min(ss.length,i+6);part=ss.slice(a,b).map(([p,q])=>x.t.slice(p,q).trim()).join(' ');where=`sentence ${i+1} of ${ss.length}`}
  else{const ps=pagesOf(x),[a,b]=ps[x.pg||0];part=x.t.slice(a,b).trim();where=`page ${(x.pg||0)+1} of ${ps.length}`}
@@ -1052,22 +1052,25 @@ const CLP={
 const LX_AI_ROWS=[['talk','chat','Dersi konuşalım','Soru sorar, hatalarını düzeltir; yazarak ya da sesli'],['shadow','mic','Shadowing','Cümleleri tek tek söyler, sana tekrar ettirir'],['sum','file','Özetle','Bu bölümün Türkçe özeti ve ana fikri'],['gram','text','Gramer','Bu bölümdeki yapılar, kural ve örnekle'],['explain','bookopen','Açıkla','Cümle cümle anlam, kalıp ve deyimler'],['quiz','target','Kelimelerimle alıştırma','Sarı kelimelerle boşluk doldurma, çeviri']];
 /* Bağlantı sınırı: ChatGPT uzun adreste HTTP 431 verir, telefon uygulaması da uzun metni düşürür. Kodlanmış adres LX_AI_MAX'ı geçmez (Kiril/Yunan harfi 6, boşluk 3 karakter sayılır). Tam metin her zaman panoda. */
 const LX_AI_MAX=3500;
-function lxAiText(k,max){const c=claudeCtx();if(!c)return null;c.n=String(c.x.n||'Lesson').replace(/\s+/g,' ').trim().slice(0,90);const head=CLP[k](c).t,E=s=>encodeURIComponent(s).length;let out=head;
+function lxAiText(k,max,id){const c=claudeCtx(id);if(!c)return null;c.n=String(c.x.n||'Lesson').replace(/\s+/g,' ').trim().slice(0,90);const head=CLP[k](c).t,E=s=>encodeURIComponent(s).length;let out=head;
  const fits=s=>!max||E(s)<=max;
  if(k!=='sum'&&k!=='gram'&&c.ws.length){let w=[];for(const x of c.ws){if(max&&E(w.concat(x).join('; '))>900)break;w.push(x)}if(w.length)out+=`\n\nMy new words: ${w.join('; ')}.`}
  const lead='\n\nLESSON TEXT:\n';let body=c.part.replace(/[ \t]+/g,' ');
  if(!fits(out+lead+body)){const ch=[...body];let lo=0,hi=ch.length;while(lo<hi){const m=(lo+hi+1)>>1;fits(out+lead+ch.slice(0,m).join(''))?lo=m:hi=m-1}body=ch.slice(0,lo).join('');const e=Math.max(...['. ','! ','? ','.\n','!\n','?\n','; '].map(z=>body.lastIndexOf(z)));body=e>body.length*.4?body.slice(0,e+1):body.replace(/\s+\S*$/,'')}
  return out+(body.trim()?lead+body.trim():'')}
-const lxAiUrl=(k,p)=>AIC[p].u+encodeURIComponent(lxAiText(k,LX_AI_MAX));
-function claudeMenu(){const c=claudeCtx();if(!c)return;const m=document.createElement('div');m.id='sh2';const old=document.getElementById('sh2');if(old)old.remove();
+const lxAiUrl=(k,p,id)=>AIC[p].u+encodeURIComponent(lxAiText(k,LX_AI_MAX,id));
+/* v942 (Pilot 25.12: "farklı bir ders açıldı"): ChatGPT bağlantıyla gelen isteği GÖNDERİLDİKTEN SONRA da taslak olarak saklıyor ve kutu doluyken yeni bağlantının metnini yok sayıyor → ikinci derste ilk ders çıkıyordu. Android'de istek bağlantıyla değil PAYLAŞ ile verilir: yeni sohbet, tam metin, uzunluk sınırı yok. Paylaşım yoksa (bilgisayar) bağlantı kalır. */
+const lxAiShares=p=>p==='chatgpt'&&/Android/i.test(navigator.userAgent)&&typeof navigator.share==='function';
+function claudeMenu(){const c=claudeCtx();if(!c)return;const m=document.createElement('div');m.id='sh2';m.dataset.lid=c.x.id||'';const old=document.getElementById('sh2');if(old)old.remove();
  const A=AIC[aiSel()],I=n=>typeof lxIcon==='function'?lxIcon(n,'solo'):'';m.innerHTML=`<div class="mbg" onclick="this.parentNode.remove()"></div><div class="msh clm" style="--ac2:${A.c}"><b>Yapay zekâ ile çalış</b><small>${esc(c.x.n||'Ders')} · ${c.where.replace(/page (\d+) of (\d+)/,'sayfa $1/$2').replace(/sentence (\d+) of (\d+)/,'cümle $1/$2').replace(/around (.*) of the video/,'videoda $1')}${c.ws.length?` · ${c.ws.length} sarı kelime`:''}</small><div class="aisw">${Object.entries(AIC).map(([k,a])=>`<button class="${aiSel()===k?'on':''}" style="--ac2:${a.c}" onclick="D.aiChat='${k}';save();claudeMenu()"><i class="aidot"></i>${a.n}</button>`).join('')}</div>
  ${LX_AI_ROWS.map(([k,i,n,d])=>`<button class="clo" data-ai="${k}" onclick="claudeGo('${k}')"><span>${I(i)}</span><div><b>${n}</b><small>${d}</small></div></button>`).join('')}
- <small class="bph">${A.n} yeni sohbette, talimat yazılı açılır; gönder'e dokunman yeter. Kutu boşsa ya da eski yazın duruyorsa: temizle, uzun bas, yapıştır (metin panoda).</small><button onclick="this.closest('#sh2').remove()">Kapat</button></div>`;document.body.append(m)}
+ <small class="bph">${lxAiShares(aiSel())?'Açılan listeden ChatGPT’ye dokun. Seçtiğin çalışma, bu dersin metniyle yeni sohbette yazılı gelir.':`${A.n} yeni sohbette, talimat yazılı açılır; gönder'e dokunman yeter. Kutu boşsa ya da eski yazın duruyorsa: temizle, uzun bas, yapıştır (metin panoda).`}</small><button onclick="this.closest('#sh2').remove()">Kapat</button></div>`;document.body.append(m)}
 /* Pano ve bağlantı AYNI dokunuşta, beklemeden: araya await/setTimeout girince Android bağlantıyı uygulamaya vermiyor. window.open uygulamaya geçince null döndüğü için ikinci bir sayfa daha açılıyordu; artık tek <a>. */
 function lxCopyNow(t){let ok=false;try{const e=document.createElement('textarea');e.value=t;e.setAttribute('readonly','');e.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.append(e);e.select();e.setSelectionRange(0,t.length);ok=document.execCommand('copy');e.remove()}catch(_){}if(!ok)try{navigator.clipboard.writeText(t).catch(()=>{})}catch(_){}return ok}
-function claudeGo(k){const full=lxAiText(k);if(!full)return;const p=aiSel(),A=AIC[p],u=lxAiUrl(k,p);lxCopyNow(full);
- const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener noreferrer';document.body.append(a);a.click();a.remove();
- try{if(typeof vlPause==='function')vlPause();rdStop()}catch(e){}try{lastPlayAt=0}catch(e){}const s=document.getElementById('sh2');if(s)s.remove();toast(`${A.n} açılıyor · ${LX_AI_ROWS.find(r=>r[0]===k)[2]}`)}
+function claudeGo(k){const s=document.getElementById('sh2'),id=s&&s.dataset.lid||'',full=lxAiText(k,0,id);if(!full)return;const p=aiSel(),A=AIC[p],nm=LX_AI_ROWS.find(r=>r[0]===k)[2];lxCopyNow(full);
+ const link=()=>{const a=document.createElement('a');a.href=lxAiUrl(k,p,id);a.target='_blank';a.rel='noopener noreferrer';document.body.append(a);a.click();a.remove();toast(`${A.n} açılıyor · ${nm}`)};
+ if(lxAiShares(p))try{navigator.share({text:full}).catch(e=>{if(!e||e.name!=='AbortError')link()})}catch(e){link()}else link();
+ try{if(typeof vlPause==='function')vlPause();rdStop()}catch(e){}try{lastPlayAt=0}catch(e){}if(s)s.remove()}
 
 function syncLessonTrDom(x){
   if(!x||tab!=='vlesson'||D.texts[cur]!==x)return;
