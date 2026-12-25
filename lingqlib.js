@@ -54,7 +54,7 @@ function lqApply(o,L){let ch=false;
    if(!same){const m=new Map();c.forEach(q=>{const k=nt(q.t);m.set(k,(m.get(k)||0)+1)});ok=r.cues.every(q=>{const k=nt(q.t),n=m.get(k)||0;if(!n)return false;m.set(k,n-1);return true})}
    if(ok){let df=!!(o.cueEst||o.cueAl)||!same;if(!df)df=r.cues.some((q,i)=>c[i].a!==q.a||c[i].b!==q.b);
     if(df){if(same)r.cues.forEach((q,i)=>{c[i].a=q.a;c[i].b=q.b});else{const tr=new Map();c.forEach(q=>{if(q.tr)tr.set(nt(q.t),q.tr)});r.cues.forEach(q=>{if(!q.tr&&tr.has(nt(q.t)))q.tr=tr.get(nt(q.t))});o.cues=r.cues}
-     delete o.cueEst;delete o.cueAl;delete o.alStat;delete o.alW;lqApply.nT=(lqApply.nT||0)+1;ch=true}}}}
+     delete o.cueEst;delete o.cueAl;delete o.alStat;delete o.alW;if(o.yv&&!o.yv.bad)delete o.yv;/* v940: video eşlemesi yeni zamanlarla yeniden kurulur */lqApply.nT=(lqApply.nT||0)+1;ch=true}}}}
  return ch}
 window.lqApply=lqApply;
 

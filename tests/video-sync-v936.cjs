@@ -13,9 +13,9 @@ const open=async o=>{const p=await(await b.newContext({viewport:{width:412,heigh
   localStorage.removeItem('lexora-youtube-caption-key');window.__calls=0;youtubeTranscriptCaptions=async()=>{window.__calls++;throw new Error('anahtar yok')};
   const S=o.TS.map((_,i)=>i===37?'(Applause)':'Sentence number '+i+' of the talk is spoken here.');
   const x={id:'t',lqid:127610,c:'c',l:'en',n:'Derek Sivers: Keep your goals to yourself',t:S.join(' '),au:'https://x.test/a.mp3',dur:207,cues:S.map((t,i)=>({a:o.est?i*5:o.TS[i],b:o.est?i*5+5:(o.TS[i+1]||207.84),t,tr:'ç'+i}))};
-  if(o.est)x.cueEst=207;if(o.old){x.yt='https://www.youtube.com/watch?v=NHopJHSlVo4';x.yv={id:'NHopJHSlVo4',o:[[0,-3.9]],r:.9}}
+  if(o.est)x.cueEst=207;if(o.noau)delete x.au;if(o.noau)x.yt='https://www.youtube.com/watch?v=NHopJHSlVo4';if(o.split){const q=x.cues[5];x.cues.splice(5,1,{...q,b:28},{...q,a:28})}if(o.unsure)LX_VIDSYNC.en[127610]=0;if(o.old){x.yt='https://www.youtube.com/watch?v=NHopJHSlVo4';x.yv={id:'NHopJHSlVo4',o:[[0,-3.9]],r:.9}}
   if(o.mode)D.vlMode=o.mode;D.trFixV=2;D.lang='en';D.words={};D.courses=[{id:'c',l:'en',n:'TED'}];D.texts=[x];save();openL(0)},{...o,TS});
- await p.waitForFunction(()=>D.texts[0].yv&&D.texts[0].yv.k===1,null,{timeout:8000});await p.waitForTimeout(700);return p};
+ if(!o.unsure)await p.waitForFunction(()=>D.texts[0].yv&&D.texts[0].yv.k===1,null,{timeout:8000});await p.waitForTimeout(700);return p};
  // 1) gerçek zamanlı ders: çapalar, video kimliği, anahtar istenmez, ses kaydının zamanı değişmez
  let p=await open({}),r=await p.evaluate(()=>{const x=D.texts[0];return{yt:x.yt,w:x.yv.w,k:x.yv.k,a:x.cues.map(c=>c.a),id:window.__pl&&window.__pl.opt.videoId,tab,calls:window.__calls,made:window.__made}});
  assert.equal(r.yt,'https://www.youtube.com/watch?v=NHopJHSlVo4');assert.equal(r.id,'NHopJHSlVo4');assert.equal(r.tab,'vlesson');assert.equal(r.calls,0,'altyazı servisi çağrılmaz');assert.deepEqual(r.a,TS,'ses kaydının (LingQ) zamanları yerinde');
@@ -36,4 +36,13 @@ const open=async o=>{const p=await(await b.newContext({viewport:{width:412,heigh
  r.a.forEach((a,i)=>{if(BK.c[i]!=null)assert(Math.abs(a-BK.c[i])<.011,i+': '+a);if(i)assert(a>=r.a[i-1]);if(i<37)assert.equal(r.b[i],r.a[i+1])});assert(r.a[0]<r.a[1]&&r.a[37]>=r.a[36]);await p.close();
  // 4) eski sürümde tek farkla kaydedilmiş ders açılınca kendiliğinden düzelir
  p=await open({old:1});r=await p.evaluate(()=>({o:D.texts[0].yv.o,n:D.texts[0].yv.w.length,t:(yp.seekTo(D.texts[0].cues[34].a,true),window.__pl.t)}));assert(!r.o&&r.n===36&&Math.abs(r.t-BK.c[34])<.02,JSON.stringify(r));assert(!p.errs.length,p.errs.join());await p.close();
+ // 5) v940: ses kaydı olmayan videolu ders de düzelir, cümle zamanları (LingQ) değişmez
+ p=await open({noau:1});r=await p.evaluate(()=>({a:D.texts[0].cues.map(c=>c.a),t:(yp.seekTo(D.texts[0].cues[34].a,true),window.__pl.t)}));assert.deepEqual(r.a,TS);assert(Math.abs(r.t-BK.c[34])<.02,r.t);await p.close();
+ // 6) telefonda cümle sayısı farklı (bölünmüş): ders zamanlarıyla çapalanır
+ p=await open({split:1});r=await p.evaluate(()=>({n:D.texts[0].cues.length,t:(yp.seekTo(D.texts[0].cues[35].a,true),window.__pl.t)}));assert(r.n===39&&Math.abs(r.t-BK.c[34])<.02,JSON.stringify(r));await p.close();
+ // 7) elle ince ayar: yalnız videoyu kaydırır, video yerinde kalır, sıfırlanır; menüde görünür
+ p=await open({});r=await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),x=D.texts[0];yp.seekTo(x.cues[12].a,true);const v0=window.__pl.t;lxVidNudge(.5);await w(400);const v1=window.__pl.t;yp.seekTo(x.cues[12].a,true);const v2=window.__pl.t;window.rpVl=1;window.readerPrefTab='read';readerPrefsMenu();await w(400);const m=[...document.querySelectorAll('#sh2 button')].filter(b=>/^Yazı (erken|geç)$/.test(b.textContent)).length;document.getElementById('sh2')?.remove();lxVidNudge(0);await w(400);yp.seekTo(x.cues[12].a,true);return{v0,v1,v2,v3:window.__pl.t,m,s:x.vsh}});assert(Math.abs(r.v2-r.v0-.5)<.02&&Math.abs(r.v1-r.v0)<1.1&&Math.abs(r.v3-r.v0)<.02&&r.m===2&&r.s===undefined,JSON.stringify(r));assert(!p.errs.length,p.errs.join());await p.close();
+ if(process.env.SHOT){p=await open({});await p.evaluate(()=>{lxVidNudge(.5);window.rpVl=1;window.readerPrefTab='read';readerPrefsMenu();[...document.querySelectorAll('#sh2 small')].find(e=>/KAYIYORSA/.test(e.textContent)).scrollIntoView({block:'center'})});await p.waitForTimeout(500);await p.screenshot({path:process.env.SHOT});await p.close()}
+ // 8) denetlenemeyen video: ders ses kaydıyla açılır, düğme videoya geçirir
+ p=await open({unsure:1});r=await p.evaluate(async()=>{const x=D.texts[0],s0=vlMediaState(x),pl0=!!window.__pl;vlMediaTap();await new Promise(r=>setTimeout(r,500));return{s0,pl0,s1:vlMediaState(x),pl1:!!window.__pl}});assert(r.s0==='audio'&&!r.pl0&&r.s1==='video'&&r.pl1,JSON.stringify(r));await p.close();
  await b.close();console.log('OK video-sync-v936')})().catch(e=>{console.error(e.message);process.exit(1)});

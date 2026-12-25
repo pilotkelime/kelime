@@ -13,7 +13,7 @@ function bake(l,L,caps,vid){vid=vid||T.lxVidMapId(l,L.lqid);if(!vid)throw new Er
  const m=T.lxVidMatch(rows,C);const c=m.at.map(v=>v==null?null:+v.toFixed(2));
  // sıra bozan tek tük değerler boş bırakılır (telefon komşularından doldurur)
  let last=-1;for(let i=0;i<c.length;i++){if(c[i]==null)continue;if(c[i]<last)c[i]=null;else last=c[i]}
- return{ratio:+m.ratio.toFixed(3),need:m.need,real:!r.est&&!!L.au,out:{v:vid,n:rows.length,c,e:+C[C.length-1].z.toFixed(2)},rows}}
+ return{ratio:+m.ratio.toFixed(3),need:m.need,real:!r.est&&!!L.au,out:{v:vid,n:rows.length,c,e:+C[C.length-1].z.toFixed(2),...(r.est?{}:{t:rows.map(q=>q.a)})},rows}}
 function index(){const dir=path.join(root,'vidsync'),o={};for(const l of fs.readdirSync(dir)){const d=path.join(dir,l);if(!fs.statSync(d).isDirectory())continue;for(const f of fs.readdirSync(d)){if(!/\.json$/.test(f))continue;(o[l]=o[l]||{})[f.replace(/\.json$/,'')]=STAMP}}
  fs.writeFileSync(path.join(dir,'index.js'),'// tools/vidsync.cjs üretir; elle değiştirme. dil → LingQ ders kimliği → sürüm damgası (dosya: vidsync/<dil>/<kimlik>.json)\nconst LX_VIDSYNC='+JSON.stringify(o)+';\n');return o}
 module.exports={bake,index};

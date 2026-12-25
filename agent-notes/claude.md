@@ -1528,3 +1528,9 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - menu.js: #sh2/.rmenu2 içindeki doğrudan düğmeli bütün .msh menüleri açılırken aynı biçime girer (başlık + ✕, simge kutulu satır, seçimde sağda ✓, silme en altta kırmızı). Komutun simgesi TEK yerde: LX_ACT. Yeni menüde düz `<button>Ad</button>` yaz; emoji, 'Kapat' biçimi, özel CSS EKLEME. Kendi düzeni olanlar SKIP'te (okuma ayarları, playlist, ders listesi, filtre…).
 - Adlar birleşti: 'Kursa bak/Kursu aç' → 'Kursa git'; 'Kursun biten dersleri' → 'Biten dersler'; 'Seç…' → 'Birden çok seç'. Kapak rozetleri lxVb (🎬/🎧 yerine çizim). icons.js'e music, move, checkc, broom, select, hand, level, user, upload, eye eklendi.
 - Sınıf adı tuzağı: genel `.gl`/`.gf` başka yerde kullanılıyor → lx- önekli yaz. Test: menu-standard-v939 (64 menü). Telefonda GÖRÜLMEDİ.
+## 25.12.2026 — v940: video–yazı senkronu 816 derste hazır + önlemler (Pilot 10:21: "hata yapmadan olabildiğince tuttur, tedbir al")
+- vidsync/ 816 ders. Dosyaya t (dersin kendi cümle zamanları) eklendi: telefondaki cümle sayısı farklıysa (bölünmüş/birleşmiş) çapalar t'den kurulur.
+- Ses kaydı olmayan videolu derste de cues DEĞİŞMEZ, x.yv.w ile çevrilir. lqApply LingQ zamanlarını yeniden yazarsa x.yv silinir, eşleme yeniden kurulur.
+- LX_VIDSYNC değeri 0 = denetlenemeyen video: ders ses kaydıyla açılır (lxVidUnsure), düğme videoya geçirir. Videosu açılmayan ders sesi varsa kendiliğinden sese döner (vlMediaError).
+- x.vsh = elle ince ayar (sn), Okuma menüsü 'YAZI VİDEOYLA KAYIYORSA' (lxVidNudge ±0,5). 'YouTube'da devam et' artık videonun kendi saniyesiyle açar.
+- Test: video-sync-v936 (8 bölüm).
