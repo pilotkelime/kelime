@@ -1647,3 +1647,11 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - Test level-one-rule-v959: 3 dil x video/metin x 7 kayıt türü x 3 seviye x 3 düğme (378 durum) + geri al. Yeni düğme gelirse teste 'how' olarak ekle.
 - Sonraki ders: lxNextLes (kütüphane + depo sırası), lxNextGo, lxFinSkip (bitiş sayfasını atlar). depoAdd(k,id,2) = indir ve biten dersin yerine aç.
 - lv-picker ve ctx-sense testleri önceden kırıktı. Telefonda GÖRÜLMEDİ.
+
+## 25.12.2026 — v960: ÖBEK/KELİME AYRI RENK + AYARLAR HER MODDA + RESMİ BASILI TUT (Pilot 17:04)
+- O4 DEĞİŞTİ: markPhrases artık kelimenin s/l sınıfını EZMEZ (ph-w, data-ow kalktı). Öbeğin seviyesi pl1–pl4 sınıfı (CSS: bant --pb / noktalı --pdot), kelimenin seviyesi kendi sınıfı (::before kutusu --pc). lxSenseColor öbek üyelerini de boyar.
+- ctxSi: öbeğin içindeki çok anlamlı kelimede balonun gösterdiği anlam (işaretlenmemişse 1.) → renk, balon, düğme aynı.
+- lxWordGloss: öbeğin tek anlamı, ilk kelimesi bilinse/yok sayılsa da yazılır.
+- Ayarlar: study.js soFor() hangi modda hangi seçenek; yeni mod = tek satır. Cevaplanmış soru ve dikte ayar değişince yeniden çizilmez. smOrd: Boşluk/Cümle kur/Dikte'de Sıra ayarı geçerli, tur bitmeden aynı kelime gelmez.
+- Resim: lingq.js SEL listesi; Lexi/Kart çerçevesi parent'a {kzoom} yollar (yalnız ekranın %80'inden dar resim).
+- Testler: phrase-own-level-v960, study-settings-all-v960. study-one-screen-v916 (bayrak iki resim) ve court-scroll-pen önceden kırıktı. Telefonda GÖRÜLMEDİ.

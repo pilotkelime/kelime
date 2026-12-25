@@ -17,7 +17,7 @@ for(const L of Object.keys(FX))for(const S of SURF){const p=await(await b.newCon
  await p.waitForTimeout(1100);
  const r=await p.evaluate(F=>{const W=[...document.querySelectorAll('#txt .w,#vls .w,#vpage .w,#vsent .w')];const by=t=>W.filter(e=>e.textContent===t);
   const g=by(F.gl)[0],ph=F.ph.map(t=>by(t)[0]);const cs=e=>e&&getComputedStyle(e);
-  return{n:W.length,gl:g&&g.dataset.gl,glTxt:g&&g.textContent,ph:ph.map(e=>!!e&&e.classList.contains('ph')),phGl:ph.map(e=>!!e&&e.classList.contains('hasgl')),ov:ph.map(e=>e&&cs(e).overflow),bw:ph.map(e=>e&&cs(e).borderTopWidth),bg:ph.map(e=>e&&cs(e).backgroundImage==='none'&&cs(e).backgroundColor===cs(ph[0]).backgroundColor&&cs(e).backgroundColor!=='rgba(0, 0, 0, 0)')}},FX[L]);
+  return{n:W.length,gl:g&&g.dataset.gl,glTxt:g&&g.textContent,ph:ph.map(e=>!!e&&e.classList.contains('ph')),phGl:ph.map(e=>!!e&&e.classList.contains('hasgl')),ov:ph.map(e=>e&&cs(e).overflow),bw:ph.map(e=>e&&cs(e).borderTopWidth),bg:ph.map(e=>e&&/^none(, none)*$/.test(cs(e).backgroundImage)&&cs(e).backgroundColor===cs(ph[0]).backgroundColor&&cs(e).backgroundColor!=='rgba(0, 0, 0, 0)')}},FX[L]);
  const ok=r.gl===FX[L].glv&&r.glTxt===FX[L].gl&&r.ph.every(Boolean)&&r.phGl.every(Boolean)&&r.ov.every(o=>o==='visible')&&r.bw.every(w=>w==='0px')&&r.bg.every(Boolean)&&!err.length;
  console.log((ok?'ok   ':'FAIL ')+L+' '+S+(ok?'':' '+JSON.stringify(r)+err.join('|')));if(!ok)bad.push(L+':'+S);await p.close()}
 console.log(bad.length?'FAIL '+bad.join(','):'PASS');await b.close();process.exit(bad.length?1:0)})();

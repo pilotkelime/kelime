@@ -5161,7 +5161,7 @@ dialog.lx-ask button small{font-weight:500;font-size:.8rem;opacity:.85;color:inh
 #v .dsearch input#dq:placeholder-shown~.dclr,#v .dsearch input#dq:not(:placeholder-shown)~.dmic{display:none}
 
 /* v880: çok anlamlı kartta küçük resme basılı tutunca geçici büyütme */
-#sh .pgrid .pimg img.pic{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+:is(#sh .pgrid .pimg img.pic,#p img[data-img],.lxpk-img,.lrow2 img.th){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 #lxPicZoom{position:fixed;inset:0;z-index:100001;display:grid;place-items:center;touch-action:none;-webkit-user-select:none;user-select:none}
 .pz-bye{position:fixed;inset:0;z-index:100001;display:grid;place-items:center;pointer-events:none}
 .pzb{position:absolute;inset:0;background:rgba(0,0,0,.72);will-change:opacity}.pop>.pzb{background:rgba(0,0,0,.38)}
@@ -5547,14 +5547,29 @@ body:is(.vmini,.vl-novideo) #v #vsent .lxrow.lxrow.lxrow{margin-top:-10px!import
 .ddline{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}.ddline .dcount{min-width:0;margin:0}
 .wa small.wa-s,.wa-um small{margin:0!important;padding:0!important;text-align:left!important}.wa-um button{border:0!important;background:none!important;box-shadow:none!important}
 .dnact .dnadd{white-space:nowrap}.dnact #dnmean{flex:1.7 1 0;padding:0 8px}
-/* v946 (kılavuz O4, Pilot 25.12: "öbeklerin altı neden çizili"): KAYITLI ÖBEK de çizgisizdir. 1–3. seviyede aradaki boşlukla tek parça seviye zemini;
-   4. seviyede tek kelimedeki gibi kesintisiz noktalı çizgi; bilinen öbek işaretsiz. Bütün okuma modları, diller ve temalar. Çizgiyi geri KOYMA. */
-:is(#txt,#vls,#vpage,#vsent) .w.ph:not(.l4){background-image:none}
-body :is(#txt,#vls,#vpage,#vsent) .w.ph.l4{--l4c:#c99a0a;background-color:transparent!important;background-image:repeating-linear-gradient(to right,var(--l4c) 0 2px,transparent 2px 5px)!important;background-size:100% 2px!important;background-repeat:no-repeat!important;background-position:0 100%!important}
-body :is(#txt,#vls,#vpage,#vsent) .w.ph.l4:not(.hasgl){border-bottom:0!important}
-body[data-gloss-bg="on"] :is(#txt,#vls,#vpage,#vsent) .w.ph.l4.hasgl{border-bottom:0!important;background-position:0 calc(100% - .66em - var(--gl-gap,0)*1em + 2px)!important}
-:root[data-theme=dark] :is(#txt,#vls,#vpage,#vsent) .w.ph.l4,body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#txt,#vls,#vpage,#vsent) .w.ph.l4{--l4c:#f2c14e}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) :is(#txt,#vls,#vpage,#vsent) .w.ph.l4{--l4c:#f2c14e}}
+/* v960 (kılavuz O4, Pilot 25.12: "öbek ayrı, kelime ayrı derecelendirilir"): ÖBEĞİN SEVİYESİ (pl1–pl4) aradaki boşlukla tek parça banttır; 4. seviyede bant yerine kesintisiz ince noktalı çizgi.
+   KELİMENİN SEVİYESİ (s0, l1–l4) bandın içinde kendi renginde ayrı bir kutudur, çevresinde ince açık pay vardır (aynı seviyede de ayrılır). Bilinen kelimenin kutusu yoktur.
+   Kalın alt çizgiyi geri KOYMA. Bütün okuma modları, diller ve temalar. Kelime kutusunun rengi, kelimenin öbek dışındaki rengiyle aynı değişkenden gelir. */
+:is(#txt,#vls,#vpage,#vsent) .w.ph{--pb:transparent;--pc:transparent;--pdot:none;--wdot:none;--pgap:0px;--phb:0px;--ph:100%;position:relative;z-index:0;--l4c:#c99a0a;--sac:#ffc2da;--s0c:#a3c8ff}
+:is(#txt,#vls,#vpage,#vsent) .w.ph.pl1{--pb:var(--lv1)}:is(#txt,#vls,#vpage,#vsent) .w.ph.pl2{--pb:var(--lv2)}:is(#txt,#vls,#vpage,#vsent) .w.ph.pl3{--pb:var(--lv3)}
+:is(#txt,#vls,#vpage,#vsent) .w.ph.pl4{--pdot:repeating-linear-gradient(to right,var(--l4c) 0 2px,transparent 2px 5px)}
+:is(#txt,#vls,#vpage,#vsent) .w.ph.l4{--wdot:repeating-linear-gradient(to right,var(--l4c) 0 2px,transparent 2px 5px)}
+:is(#txt,#vls,#vpage,#vsent) .w.ph.s0{--pc:var(--s0c)}:is(#txt,#vls,#vpage,#vsent) .w.ph.s1.l1{--pc:var(--lv1)}:is(#txt,#vls,#vpage,#vsent) .w.ph.s1.l2{--pc:var(--lv2)}:is(#txt,#vls,#vpage,#vsent) .w.ph.s1.l3{--pc:var(--lv3)}:is(#txt,#vls,#vpage,#vsent) .w.ph.sa{--pc:var(--sac)}
+:is(#txt,#vls,#vpage,#vsent) .w.ph:is(.s0,.s1.l1,.s1.l2,.s1.l3,.sa)::before{content:'';position:absolute;z-index:-1;left:.5px;right:calc(var(--pgap) + .5px);top:2.5px;bottom:calc(var(--phb) + 2.5px);border-radius:4px;background:linear-gradient(var(--pc),var(--pc)),var(--bg);box-shadow:0 0 0 1.2px var(--bg);pointer-events:none}
+:is(#txt,#vls,#vpage,#vsent) .w.ph.pl4:is(.s0,.s1.l1,.s1.l2,.s1.l3,.sa)::before{top:0;bottom:calc(var(--phb) + 4px)}
+/* satır içi (anlamsız) öbek de kutu olur: yoksa tarayıcı bandı kelime kutusunun üstüne boyar */:is(#txt,#vls,#vpage,#vsent) .w.ph:not(.hasgl){display:inline-block;line-height:1.2;vertical-align:baseline}
+:is(#txt,#vls,#vpage,#vsent) .w.ph.ph:is(.s0,.s1.l1,.s1.l2,.s1.l3,.sa).hasgl.lxpk-on::before{top:-3px;bottom:auto;box-shadow:none}
+:is(#txt,#vls,#vpage,#vsent) .w.ph.ph.ph.hasgl.lxpk-on::before{left:-2px;right:calc(var(--pgap) - 2px)}
+/* dokunulan kelimenin çerçevesi kutunun kendisidir */:is(#txt,#vls,#vpage,#vsent) .w.ph:is(.s0,.s1.l1,.s1.l2,.s1.l3,.sa).lxpk-on{z-index:1;outline:0}
+:is(#txt,#vls,#vpage,#vsent) .w.ph.ph:is(.s0,.s1.l1,.s1.l2,.s1.l3,.sa).lxpk-on:not(.hasgl)::before{box-shadow:0 0 0 2px var(--ac,#0d7e80)}
+:is(#txt,#vls,#vpage,#vsent) .w.ph.ph-x{--pgap:.28em}
+body[data-gloss-bg="on"] :is(#txt,#vls,#vpage,#vsent) .w.ph.hasgl{--ph:calc(100% - .66em - var(--gl-gap,0)*1em);--phb:calc(.66em + var(--gl-gap,0)*1em)}
+body :is(#txt,#vls,#vpage,#vsent) .w.ph.ph:not(.lx-drag){background-color:var(--pb)!important;background-image:var(--pdot),var(--wdot)!important;background-repeat:no-repeat!important;
+ background-size:100% 2px,calc(100% - var(--pgap)) 2px!important;background-position:0 var(--ph),0 var(--ph)!important;box-shadow:none}
+body :is(#txt,#vls,#vpage,#vsent) .w.ph.ph:not(.hasgl){border-bottom:0!important}body[data-gloss-bg="on"] :is(#txt,#vls,#vpage,#vsent) .w.ph.ph.hasgl{border-bottom:0!important}
+:is(#txt,#vls,#vpage,#vsent) .w.ph.ph.lx-drag{background-image:none!important}
+:root[data-theme=dark] :is(#txt,#vls,#vpage,#vsent) .w.ph,body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#txt,#vls,#vpage,#vsent) .w.ph{--l4c:#f2c14e;--sac:#f472b66b;--s0c:rgba(88,153,255,.5)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) body:not([data-reader-theme="paper"]):not([data-reader-theme="cream"]):not([data-reader-theme="mint"]) :is(#txt,#vls,#vpage,#vsent) .w.ph{--l4c:#f2c14e;--sac:#f472b66b;--s0c:rgba(88,153,255,.5)}}
 /* v946 (kılavuz S3): yeni kelimenin küçük penceresinde iki eşit düğme */
 .lxpk.v2 .lxpk-new2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .lxpk.v2 .lxpk-new2 button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 8px;border:0;border-radius:12px;font-size:14.5px;font-weight:700;background:color-mix(in srgb,var(--fg,#10243d) 8%,transparent);color:inherit;box-shadow:none}
@@ -5588,3 +5603,8 @@ body.vlscrollmode:has(#vlFinishCta:not([hidden])) #v .vlscroll-content{padding-b
 .vl-finish-cta>.nx :is(span,small){color:#fff}
 .vl-finish-cta>button>small{display:block;width:100%}
 .vfin.vfin-nx{margin-top:0;background:#2f8f57;color:#fff}
+/* v960: Ayarlar > Resimler kapalıyken ekrandaki sorunun resmi de hemen gizlenir */
+#p.noimg .sm :is(.pics,.pdots){display:none}
+/* v960: modda tek açılır kutu ya da iki düğme kalınca satırı doldurur */
+:is(#sh .study-settings-sheet,#v .sob) .sorow>label:only-child{grid-column:1/-1}
+:is(#sh .study-settings-sheet,#v .sob) .so-toggles label:last-child:nth-child(2){grid-column:auto}

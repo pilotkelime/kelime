@@ -306,7 +306,7 @@ function gapText(a,b){try{const r=document.createRange();r.setStartAfter(a);r.se
 function gapOk(a,b){const t=gapText(a,b);return t!==null&&t.length<4&&!/[.!?;:\n]/.test(t)}
 function markPhrases(box,l){if(!box)return;const sp=wordSpans(box);
  // v394: önce eski işaretleri temizle (yeniden çağrılabilir olsun)
- sp.forEach(t=>{if(t.dataset.ph==null)return;if(t.classList.contains('ph-w')&&t.dataset.ow!==undefined){t.classList.remove('s0','s1','s2','l1','l2','l3','l4','l5');t.dataset.ow.split(' ').filter(Boolean).forEach(c=>t.classList.add(c))}t.classList.remove('ph','ph-k','ph-l','ph-b','ph-x','ph-y','ph-w');t.classList.remove('gl-ph');t.style.removeProperty('--gl-dx');t._phG=null;delete t.dataset.ph;delete t.dataset.pi;delete t.dataset.pln;delete t.dataset.pgx});
+ sp.forEach(t=>{if(t.dataset.ph==null)return;t.classList.remove('ph','ph-k','ph-l','ph-b','ph-x','ph-y','pl1','pl2','pl3','pl4');t.classList.remove('gl-ph');t.style.removeProperty('--gl-dx');t._phG=null;delete t.dataset.ph;delete t.dataset.pi;delete t.dataset.pln;delete t.dataset.pgx});
  // v948: kayıtlı öbek de öneriyle AYNI eşleştiriciyi kullanır (phrsug.js fit): çekim (worried about), araya giren zamir/nesne (blow it up), ayrılan fiil (rufe … an)
  const idx=lxPhIndex(l,e=>e.s&&e.s!=2&&e.s!=3);
  if(!idx.size){try{lxPhSug(box,l)}catch(_){}return}
@@ -315,9 +315,8 @@ function markPhrases(box,l){if(!box)return;const sp=wordSpans(box);
   // v853 (Pilot: "up to" bu cümledeki anlamı biliniyor ama sarı boyalı): öbeğin rengi de CÜMLEDEKİ anlamının seviyesidir; o anlam biliniyorsa öbek boyanmaz, altına anlam yazılmaz
   if(pv){try{const cx=typeof lxSpanCtx==='function'?lxSpanCtx(sp[m.i]):null;if(cx&&cx.s){const c={l,word:m.k.slice(l.length+1),s:cx.s};if(ctxKnown(w,cx.tr,c))continue;/* bilinen öbek gibi: hiç işaretlenmez */else pv=Math.max(1,Math.min(4,ctxLv(w,cx.tr,c)))}}catch(_){}}
   for(let j=0;j<m.n;j++){const t=sp[m.ix[j]],jn=j<m.n-1&&m.ix[j+1]===m.ix[j]+1,jp=j>0&&m.ix[j]===m.ix[j-1]+1;if(j&&!jp)t.dataset.pgx='1';
-   t.dataset.ow=[...t.classList].filter(c=>/^(s[0-3]|l[1-5])$/.test(c)).join(' ');
    t.classList.add('ph',cl);if(jn)t.classList.add('ph-x');if(jp)t.classList.add('ph-y');t.dataset.ph=m.k;t.dataset.pi=m.i;t.dataset.pln=m.n;
-   if(pv&&!t.classList.contains('sa')&&!t.classList.contains('s3')){/* v946 (kılavuz O4): öbek tek parça, tek renktir; kelimenin kendi seviyesi öbeğin içinde görünmez */{t.classList.remove('s0','s1','s2','l1','l2','l3','l4','l5');t.classList.add('s1','l'+pv,'ph-w')}}}}
+   /* v960 (kılavuz O4): öbeğin seviyesi ayrı (pl1–pl4), kelimenin seviyesi ayrı (kendi s/l sınıfları; lxSenseColor boyar) */if(pv)t.classList.add('pl'+Math.min(4,pv))}}
  try{lxPhSug(box,l)}catch(_){}lxPhUnify(box)}
 function lxPhUnify(box){if(!box)return;try{lxPhSugUnify(box)}catch(_){} const grp={};box.querySelectorAll('.w.ph').forEach(x=>{if(x.dataset.ph==null)return;const g=x.dataset.ph+'@'+x.dataset.pi;(grp[g]=grp[g]||[]).push(x)});
  Object.values(grp).forEach(a=>{if(a.some(x=>x.classList.contains('hasgl')))a.forEach(x=>{if(!x.classList.contains('hasgl')){x.dataset.gl='';x.classList.add('hasgl')}})})}
@@ -431,7 +430,7 @@ function ctxMean(w,tr,cx){if(cx&&cx.s&&typeof lxCtx==='function'){try{const r=lx
 // Bu cümledeki anlam zaten bilinen (✓) bir anlamsa kelime cümle altındaki öğrenme listesinde gösterilmez
 // Cümle satırındaki seviye dairesi: kelimenin bu cümledeki anlamının seviyesi (anlam bulunamazsa kelime seviyesi).
 // v959: ekranda yazan anlamın sırası TEK yerden (null = kelimenin genel seviyesi). Seviyeyi GÖSTEREN (ctxLv) ve DEĞİŞTİREN (lxSenseApply) aynı sırayı kullanır (kılavuz A9)
-function ctxSi(b,tr,cx){if(!b)return null;if(cx&&cx.s&&typeof lxCtx==='function'){try{const r=lxCtx(cx.l,cx.word,b,cx.s,tr);/* v854: yazılan anlam ile seviye hep AYNI anlamın (eskiden kesin olmayan anlamın yanına kartın genel seviyesi yazılıyordu) */if(r.i!=null&&r.SL.length>1){const v=lxSenseLv(b,r.i);if(v>=1&&v<=5)return r.i}if(r.sure)return null}catch(_){}}try{const SL=senseList(b.tr);if(tr&&SL.length>1){const c=senseOfCtx(SL,tr,'',b.alt);if(c!=null){const v=lxSenseLv(b,c);if(v>=1&&v<=5)return c}}}catch(e){}return null}
+function ctxSi(b,tr,cx){if(!b)return null;if(cx&&cx.s&&typeof lxCtx==='function'){try{const r=lxCtx(cx.l,cx.word,b,cx.s,tr);/* v960 (kılavuz A9): öbeğin içindeki kelimenin seviyesi, balonun gösterdiği KENDİ anlamınındır (işaretlenmemişse 1.) */if(r.src==='phrase')return r.SL.length>1?0:null;/* v854: yazılan anlam ile seviye hep AYNI anlamın (eskiden kesin olmayan anlamın yanına kartın genel seviyesi yazılıyordu) */if(r.i!=null&&r.SL.length>1){const v=lxSenseLv(b,r.i);if(v>=1&&v<=5)return r.i}if(r.sure)return null}catch(_){}}try{const SL=senseList(b.tr);if(tr&&SL.length>1){const c=senseOfCtx(SL,tr,'',b.alt);if(c!=null){const v=lxSenseLv(b,c);if(v>=1&&v<=5)return c}}}catch(e){}return null}
 function ctxLv(w,tr,cx){const b=w&&w.of&&D.words[w.of]?D.words[w.of]:w;if(!b)return 1;const i=ctxSi(b,tr,cx);return i==null?b.lv||1:lxSenseLv(b,i)}
 function ctxKnown(w,tr,cx){const b=w&&w.of&&D.words[w.of]?D.words[w.of]:w;if(b&&cx&&cx.s&&typeof lxCtx==='function'){try{const r=lxCtx(cx.l,cx.word,b,cx.s,tr);/* v854: anlam çeviriden kesinleşmese de gösterilecek anlam biliniyorsa kelime öğreniliyor sayılmaz (metin rengiyle aynı) */if(r.i!=null&&r.SL.length>1&&lxSenseLv(b,r.i)>=5)return true;if(r.sure)return false}catch(_){}}if(!b||!tr)return false;const SL=senseList(b.tr);if(SL.length<2)return false;let c=null;try{c=senseOfCtx(SL,tr,'',b.alt)}catch(e){}return c!=null&&lxSenseLv(b,c)>=5}
 // v909 (Pilot: "sadece ikinci anlama bayrak eklemek istiyorum"): bayrak ANLAM bazında da konur. Kök kartta w.fr (resim hatası) / w.fy (metin hatası) = anlam sıraları (0'dan).
@@ -584,14 +583,17 @@ setTimeout(()=>{if(typeof D!=='undefined')lxFixLongEx()},2500);
 // v798: 3:4'e yakın (±%15) kart resmi standart çerçeveyi doldurur
 document.addEventListener('load',e=>{const t=e.target;if(t&&t.matches&&t.matches('.pgrid .pimg img.pic')&&t.naturalWidth){const r=t.naturalWidth/t.naturalHeight/.75;t.classList.toggle('fit34',r>.85&&r<1.18)}},true);
 // v880 (Pilot): çok anlamlı kartta küçük resme kısa süre BASILI TUTUNCA resim ekranda büyür; v883: parmak kalkınca AÇIK KALIR, yeniden dokununca (ya da geri hareketiyle) kapanır. Tek dokunuş ve kaydırma büyütmez. Bütün diller aynı.
-(function(){const SEL='#sh .pgrid .pimg img.pic',HOLD=350;let st=null;
+// v960 (Pilot, kılavuz R): aynı hareket BÜTÜN küçük resimlerde: kelime kartı, çalışma modları (#p), küçük pencere, sözlük listesi. Lexi/Kart modunun kartı çerçeve (iframe) içindedir: oradaki basılı tutma kzoom iletisiyle gelir (anki.js).
+(function(){const SEL='#sh .pgrid .pimg img.pic,#p img[data-img],.lxpk-img,.lrow2 img.th',HOLD=350;let st=null;
  const zoomed=()=>document.getElementById('lxPicZoom'),off=()=>{if(!st)return;clearTimeout(st.tm);if(st.el)window._lxNoClick=Date.now();st=null};let shut=null;
- const open=()=>{const im=st&&st.im;if(!im||!im.isConnected||!im.naturalWidth){st=null;return}const r=im.naturalWidth/im.naturalHeight,w=Math.min(innerWidth*.94,innerHeight*.86*r),d=lxPicFly(im,null,w,w/r);if(!d){st=null;return}st.el=d;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}};
+ const open=()=>{const im=st&&st.im;if(!im||!im.isConnected||!im.naturalWidth){st=null;return}const r=im.naturalWidth/im.naturalHeight,w=Math.min(innerWidth*.94,innerHeight*.86*r),k=im.dataset.th,d=lxPicFly(im,k?()=>getImg(k):null,w,w/r);if(!d){st=null;return}st.el=d;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}};
  // büyük resim açıkken dokunuş yalnız onu kapatır; alttaki karta geçmez (tıklama olayına kadar örtü durur)
  document.addEventListener('pointerdown',e=>{const z=zoomed();if(z){if(!st&&e.isPrimary)shut=z;e.stopPropagation();return}shut=null;off();const im=e.isPrimary&&!e.button&&e.target.closest&&e.target.closest(SEL);if(!im)return;st={im,id:e.pointerId,x:e.clientX,y:e.clientY,el:null,tm:setTimeout(open,HOLD)}},true);
  document.addEventListener('pointermove',e=>{if(st&&!st.el&&e.pointerId===st.id&&Math.hypot(e.clientX-st.x,e.clientY-st.y)>12)off()},true);
  for(const ev of['pointerup','pointercancel'])document.addEventListener(ev,e=>{if(st&&e.pointerId===st.id){off();return}if(shut&&e.isPrimary){const z=shut;shut=null;window._lxNoClick=Date.now();z.remove()}},true);
  addEventListener('blur',off);document.addEventListener('visibilitychange',off);
+ addEventListener('message',e=>{const z=e.data&&e.data.kzoom,f=z&&document.querySelector('#cf');if(!f||e.source!==f.contentWindow||zoomed()||!/^(data:image\/|blob:)/.test(String(z.src)))return;const r=z.nw/z.nh;if(!(r>0))return;const w=Math.min(innerWidth*.94,innerHeight*.86*r);
+  if(lxPicFly({get isConnected(){return f.isConnected},currentSrc:z.src,src:z.src,getBoundingClientRect(){const b=f.getBoundingClientRect();return{left:b.left+z.l,top:b.top+z.t,width:z.w,height:z.h,bottom:b.top+z.t+z.h}}},null,w,w/r))try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}});
  document.addEventListener('touchmove',e=>{if(zoomed()&&e.cancelable){e.preventDefault();e.stopPropagation()}},{passive:false,capture:true});
  for(const ev of['contextmenu','dragstart'])document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest(SEL))e.preventDefault()},true);
 })();

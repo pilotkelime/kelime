@@ -48,7 +48,7 @@ Cümle, sayfa ve kaydırma modları bütün dillerde aynı görünür ve aynı d
 | O1 | Mavi yeni kelimedir. 1–4. seviye sarıdır, seviye arttıkça açılır; 4. seviye noktalı çizgidir. Bilinen kelime işaretsiz, özel ad pembedir. | Geçti (4. seviye çizgisi); özel ad testi kırık |
 | O2 | Kelime altı anlam, kelimenin o cümledeki anlamıdır. Kelimenin rengi de o anlamın seviyesini gösterir. | Geçti |
 | O3 | Eklenmemiş öbek önerisi tek parça soluk mavi zeminle görünür, alt çizgi olmaz. Mavi kelime sayısına girmez, ayardan kapatılır. | Geçti |
-| O4 | Sözlüğe eklenmiş öbek de çizgisizdir. 1–3. seviyede tek parça sarı zemin, 4. seviyede kesintisiz ince noktalı çizgi olur. Bilinen öbek işaretsizdir. | Geçti (v946) |
+| O4 | Öbek ve içindeki kelimeler ayrı derecelenir, ayrı boyanır. Öbek 1–3. seviyede kelimelerin arasından da geçen tek parça sarı zemindir, 4. seviyede kesintisiz ince noktalı çizgidir. İçindeki her kelime kendi seviyesinin renginde küçük bir kutudur: yeni ise mavi, biliniyorsa kutusuz. Kalın alt çizgi yoktur, bilinen öbek işaretsizdir. (Eski hâli: kelimenin seviyesi öbeğin içinde görünmezdi; Pilot 25.12’de değiştirdi.) | Geçti (v960); telefonda görülmedi |
 | O5 | Öbek kelimeden önce gelir: öbeğin altında tek anlam yazar, kelimelerin ayrı anlamı yazmaz. | Geçti |
 | O6 | Yan yana duran iki kelime cümlede öbek değilse öbek sayılmaz (“a plane you would take / on vacation”). | Geçti (v946); tanımlı kalıplar için |
 | O7 | Öbek eklemek kullanıcının seçimidir. Bilinen sayısına ancak eklenip “bildim” denince girer. | Test yok |
@@ -65,6 +65,7 @@ Cümle, sayfa ve kaydırma modları bütün dillerde aynı görünür ve aynı d
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 25.12 | v960 | Öbeğin içindeki kelime kendi seviyesinin renginde görünüyor, öbeğin seviyesi ayrı gösteriliyor | lingq.js `markPhrases`, `ctxSi`; library.js `lxSenseColor` | O4, A9 |
 | 25.12 | v958 | Biten ders yeniden açılınca sonda kalıyor; metin dersinin kaydırma modu da yerini saklıyor | library.js `lxFinAt`, `rdPosBack` | O15 |
 | 25.12 | v957 | Ders kelimelerinin sağına “cümleye git” oku geldi; uzun anlam iki satıra iniyor, seviye rakamı kaymıyor | library.js `lwLine`, `lwGoRow` | O14 |
 | 25.12 | v948 | Araya kelime giren öbekler tanınıyor: blow it up, turn the radio off, rufe … an | phrsug.js `fit`, phr-en/de/ru.txt | O13 |
@@ -109,11 +110,13 @@ Lexi modu, eski adıyla Anki modudur. Pilot “Anki modu” veya “AnkiDroid”
 | A7 | Çok anlamlı kelime, bütün anlamları “Biliyorum” olunca bilinen sayılır. | Geçti |
 | A8 | Kart resmi tam boydur, köşeleri hafif yuvarlaktır; cevap sayfanın üstünden açılır. | Test yok |
 | A9 | **Ekranda hangi seviye yazıyorsa düğme onu değiştirir.** Çok anlamlı kelimede cümledeki anlamın seviyesi değişir, öbür anlamlar aynı kalır; kelimenin seviyesi en zayıf anlamınkidir. Liste, metin rengi, balon, ders kelimeleri, kart ve Lexi modu aynı anda aynı sayıyı gösterir. Bütün düğmeler tek yoldan geçer; “Geri al” hepsini eski hâline getirir. | Geçti (v959); telefonda görülmedi |
+| A10 | “Ayarlar” satırı bütün çalışma modlarında vardır: Öğren, Kart, Boşluk, Cümle kur, Eşleştir, Test, Yaz, Dikte, Hızlı, Zayıf. Her modda yalnız o modda işe yarayan seçenekler görünür. Resimler kapatılınca o modda resim çıkmaz. | Geçti (v960); telefonda görülmedi |
 
 ### Yapılan işler: kart ve Lexi modu
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 25.12 | v960 | Ayarlar satırı bütün çalışma modlarına geldi; Boşluk ve Cümle kur resimsiz çalışılabiliyor | study.js `soFor`, modes2.js | A10 |
 | 25.12 | v959 | Cümle altındaki listeden, balondan ve ders kelimelerinden verilen seviye artık ekranda yazan anlama işleniyor (über hatası) | library.js `lxQuickLevel`, `lxSenseApply`; lingq.js `ctxSi` | A9, Y4 |
 | 25.12 | v947 | Emoji kuralı kondu, 2–3 emojili cümle bütün modlarda temizleniyor, depo denetçisi emojiyi de listeliyor | modes2.js, ai.js, claudefix.js, tools/sozluk-depo | K10 |
 | 25.12 | v946 | Anki modunun adı uygulamanın her yerinde Lexi modu oldu | ankidroid.js, anki.js, stats.js | M8 |
@@ -135,6 +138,7 @@ Metni Claude, resmi Gemini hazırlar; ikisi birbirinin işine dokunmaz.
 | R5 | Sarı bayrak metin hatasıdır, Claude’a gider. Kırmızı bayrak resim hatasıdır, Gemini’ye gider. | Sarı geçti; kırmızının testi kırık |
 | R6 | Tek bir anlam da bayraklanabilir, Lexi modunda da. | Geçti |
 | R7 | Kullanıcının kelimeleri bitince resim üretimi depo kelimeleriyle sürer. | Yapılmadı |
+| R8 | Küçük resme basılı tutunca resim büyür, dokununca kapanır; altındaki kart dönmez, seçim yapılmaz. Çalışma modlarında, Lexi modunda, sözlük kartında, küçük pencerede ve sözlük listesinde aynıdır. Zaten tam boy olan tek resim büyümez. | Geçti (v960); telefonda görülmedi |
 | S1 | Depoda her zaman kullanıcının sözlüğünden fazla kelime bulunur. Önemli kelimeler önce eklenir. | Elle bakılır |
 | S2 | Mavi kelimenin kartı açılınca depodaki hazır kart hemen gelir. | Kök hâlinde geçti; çekimli kelimede eksik |
 | S3 | Mavi kelime iki yolla eklenir: küçük pencerede “Ekle” demek ya da kartını açmak. Yanlış işaretlenen kelime “Yok say” ile çıkarılır. | Geçti |
@@ -149,6 +153,7 @@ Metni Claude, resmi Gemini hazırlar; ikisi birbirinin işine dokunmaz.
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 25.12 | v960 | Küçük resimler bütün çalışma modlarında, Lexi modunda ve küçük pencerede basılı tutunca büyüyor | lingq.js `lxPicZoom`, anki.js `kzoom` | R8 |
 | 25.12 | – | “Emoji düzeltme Lexora” görevi yenilendi: kararı Gemini veriyor, Claude her satırı okuyup denetledikten sonra yüklüyor (her gün 09.17, 12.17, 15.17, 18.17, 21.17; bilgisayar açık olmalı). Eski görev kapatıldı; depoda 33 paket bitti (son 12’si Gemini ile: 1.294 anlam, 7 satır düzeltildi) | tools/sozluk-depo/emoji.py, EMOJI-GEMINI.md | K10 |
 | 25.12 | – | Emoji kararını Gemini’nin (Antigravity) vermesi denendi: 3 paket, 369 anlam, 282 değişiklik; sonuç gözle okundu ve yüklendi. Toplam 11 depo paketi düzeltildi | tools/sozluk-depo/emoji.py, EMOJI-GEMINI.md | K10 |
 | 25.12 | v956 | Emoji denetimi kullanıcının kendi sözlüğünü de kapsıyor; depodan daha önce alınmış karta düzeltilmiş emoji geliyor; metin tamamlama her kartta emojiye de bakıyor | emojidenetim.js, gemdrive.js, claudefix.js, “Emoji düzeltme Lexora” ve “Metin tamamlama Lexora” görevleri | K10 |
@@ -349,8 +354,8 @@ Bir yere dokunmadan önce buraya bakılır: orası başka neyi etkiler, hangi te
 
 | Dokunulan yer | Etkilenen yerler | Kurallar | Çalıştırılacak testler |
 | --- | --- | --- | --- |
-| Kelime rengi | 6 okuma yüzeyi, öbekler, kelime altı anlam, yeni kelime sayısı, bütün temalar | O1–O5, D1 | surface-parity, l4-dots-under-word, phrase-ctx-v853 |
-| Öbek gösterimi | Kelime rengi, tek kelimenin anlamı, öbek penceresi, ders kelime listesi | O3–O7, O13 | kilavuz-v946, phrase-fill-v901, phrase-underline, phrase-first-v906, phrase-overlap, phrase-frame-undo, phrase-split, phrase-split-fit |
+| Kelime rengi | 6 okuma yüzeyi, öbekler, kelime altı anlam, yeni kelime sayısı, bütün temalar | O1–O5, D1 | phrase-own-level-v960, surface-parity, l4-dots-under-word, phrase-ctx-v853 |
+| Öbek gösterimi | Kelime rengi, tek kelimenin anlamı ve seviyesi, öbek penceresi, ders kelime listesi | O3–O7, O13, A9 | phrase-own-level-v960, kilavuz-v946, phrase-fill-v901, phrase-underline, phrase-first-v906, phrase-overlap, phrase-frame-undo, phrase-split, phrase-split-fit |
 | Ders kelime listesi | Süzgeçler, arama sonuçları, kart, cümleye gitme (6 yüzey) | O10, O14, M7 | lw-goto-v957, lw-context, lw-search-compact-v907, lesson-list-sense-v851 |
 | Dersin kaldığı yer | Bitiş ekranı, oynat düğmesi, YouTube ve ses oynatıcısı, cümleye gitme, mod değişimi | O10, O14, O15 | finished-stays-end-v958, lesson-resume-v907, finish-actions, no-auto-finish, keep-place-v852 |
 | Ders sonu | Bitiş düğmesi, bitiş sayfası, geri tuşu, depodan ders indirme | L6, L17, O15 | next-lesson-v959, finish-screen, finish-actions, course-rest-v937 |
@@ -362,6 +367,8 @@ Bir yere dokunmadan önce buraya bakılır: orası başka neyi etkiler, hangi te
 | Kök bağlantısı | Kartın anlamı, resim ödünç alma, bilinen sayısı, Lexi modu kart sayısı | K8, A7 | root-fix-v834, form-tr-auto-v840, pic-borrow-v928 |
 | Sözlük deposu | Mavi kelime kartı, metin otomasyonu, My Mistakes öbekleri | S1–S5 | kilavuz-v946, sozluk-depo-v878, depo-gor-v920 |
 | Bayraklar | Metin sırası, resim sırası, Lexi modu ekranı, sözlük süzgeci | R5, R6 | yellow-auto-v829, red-auto-v830, flag-visible-v924, anki-senseflag-v909 |
+| Çalışma modu ekranı | Ayarlar satırı, resimler, tek sayfaya sığma, soru sırası | A8, A10, R8 | study-settings-all-v960, study-one-screen-v916, study-settings, study-langs-pic |
+| Resim büyütme | Kart, çalışma modları, Lexi modu çerçevesi, küçük pencere, sözlük listesinde seçme | R8 | study-settings-all-v960, pic-hold-search-v880 |
 | Ders üst satırı | Bütün modlar, küçük ekran, alt çubuk gizliyken oynatma | O8, M7 | lesson-row-v935, prog-count-v855 |
 | Sayfa modu | Kesirli ekran genişliği, çeviri blokları, otomatik bilinen yapma | O9 | vl-page-align, vl-page-tr-together |
 | Ses ve video zamanı | Üç modda metin takibi, ses-video geçişi, YouTube’da devam | L4, L5 | video-sync-v936, video-map-v927, lingq-ts-autofix |
