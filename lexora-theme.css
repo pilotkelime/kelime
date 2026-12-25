@@ -5578,3 +5578,5 @@ body[data-gloss-bg="on"] :is(#txt,#vls,#vpage,#vsent) .w.ph.l4.hasgl{border-bott
 .lesson-words-sheet .lesson-words-list .lw-line>button:is([data-k=lq],[data-k=kn]){height:auto;padding-top:6px;padding-bottom:6px}
 .lesson-words-list .lw-line>:is([data-k=lq],[data-k=kn])>b{flex:0 1 auto;max-width:46%;overflow-wrap:anywhere}
 .lesson-words-list .lw-line>:is([data-k=lq],[data-k=kn])>small{flex:1 1 0;min-width:0;margin:0;white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;text-align:left}
+/* v958: "Ders bitti / Dersi Bitir" düğmesi açıkken son cümle onun üstünde kalır */
+body.vlscrollmode:has(#vlFinishCta:not([hidden])) #v .vlscroll-content{padding-bottom:calc(164px + env(safe-area-inset-bottom))!important}

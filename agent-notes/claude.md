@@ -1633,3 +1633,10 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - Deneme: 3 paket, 369 satır (en/de/ru), hepsi gözle okundu: karar kalitesi Claude'unkine denk; yalnız 3 geçersiz karakter çıktı, denetim yakaladı.
 - Çalışan yol: use_antigravity, model gemini-4-neon-medium, dosyayı görüntüleme aracıyla okur, cevap `write_to_file` ile yazılır (~1,5 dk / 130 satır). ÇALIŞMAYAN: agy'ye dosya yazdırmak ve tek işte 3 dosya (10 dk'da bitmedi), carbon-high (çok yavaş).
 - emoji.py gtopla / gdagit, yönerge EMOJI-GEMINI.md, bilgisayarda C:\Users\ipeka\agy-calisma\emoji. Kendi sözlüğü dilimi 100 → 1000 kart.
+
+## 25.12.2026 — v958: biten ders sonda açılır (Pilot 15:12: "ben kendim başlatmadığım sürece sonda kalmalı")
+- Eski neden: açılışta x.vt son 3 saniyedeyse başlangıç 0 yapılıyordu. Şimdi x.fin: 1 = sonda, 0 = kullanıcı yeniden başlattı/geri okudu, yok = eski biten ders (vt başa sarılmışsa sonda sayılır). lxFinAt / lxFinSet / lxFinGo; window._vlEnd = sonda bekleyen ders.
+- Sondayken oynat (bizim düğme ya da YouTube'un kendi düğmesi) → 0'dan; satıra dokunma / geri sarma → oradan. x.vt yazan her yeni atlama x.fin=0 da yazmalı.
+- "Kaldığın yer"e çekme, kullanıcı o an bir yere atladıysa (vlSeeking) artık yapılmaz.
+- Metin dersi Kaydırma modu: x.rs=[cümle, ekrandaki y, en altta mı].
+- Biten derste düğme "✓ Ders bitti"; son cümleyi örtmez. Test: finished-stays-end-v958. Telefonda GÖRÜLMEDİ.
