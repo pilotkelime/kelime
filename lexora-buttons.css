@@ -1,0 +1,42 @@
+/* Lexora tuş standardı (v976) — EN SON yüklenir. Kılavuz M13.
+   Beş tür: ana (dolgu), normal (çerçeveli), açık (soluk vurgu), sil (kırmızı), yalnız simge (kare kutu).
+   Ölçü: yazılı tuş 48 px, yalnız simge 44 px, köşe 12 px, simge 24 px, çizgi 1,85. Oynat tuşu yuvarlak ve büyüktür.
+   Bu dosya yalnız görünümü değiştirir; kimlik, sınıf ve davranış aynıdır. */
+:root{--lxb-h:48px;--lxb-box:44px;--lxb-r:12px;--lxb-ic:24px;--lxb-sw:1.85px;--lxb-soft:color-mix(in srgb,var(--fg) 6%,var(--card));--lxb-line:color-mix(in srgb,var(--fg) 13%,transparent)}
+
+/* 1) Ders üst satırı (geri, ev, kurs): boyları Pilot'un v966 kararıdır, dokunulmaz. */
+
+/* 2) Ders seçenek satırı (çeviri, kelime altı anlam, mod, tekrar, video): tek kutu */
+body.vlmode :is(.rd-pills,.vsb)>button:not(#_):not(#_){height:44px!important;min-height:44px!important;border-radius:var(--lxb-r)!important;border-width:1px!important}
+body.vlmode :is(.rd-pills,.vsb)>button svg{width:22px!important;height:22px!important;stroke-width:var(--lxb-sw)!important}
+
+/* 3) Alt çubuk: 3 tuş · oynat · 3 tuş, oynat tam ortada */
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl,
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl.rdctl,
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl:has(.vl-mini-btn){display:grid!important;grid-template-columns:repeat(3,minmax(36px,44px)) 58px repeat(3,minmax(36px,44px))!important;justify-content:space-between!important;align-items:center!important;column-gap:3px!important;padding-left:10px!important;padding-right:10px!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>:is(.vlctl-left,.vlctl-right){display:contents!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vl-words-btn{order:1!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vl-speed{order:2!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vl-back{order:3!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vpl{order:4!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vl-forward{order:5!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vcl{order:6!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vl-settings-btn{order:7!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>:is(.vlctl-left,.vlctl-right)>:is(.vl-words-btn,.vl-speed,.vl-skip,.vcl,.vl-settings-btn),
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl.rdctl>:is(.vlctl-left,.vlctl-right)>:is(.vl-words-btn,.vl-speed,.vl-skip,.vcl,.vl-settings-btn),
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl :is(#vspd2,#rdspd):not(#_){width:100%!important;min-width:0!important;max-width:44px!important;height:44px!important;min-height:44px!important;margin:0!important;padding:0!important;display:grid!important;place-items:center!important;justify-self:center!important;border-radius:var(--lxb-r)!important;background:var(--lxb-soft)!important;border:1px solid var(--lxb-line)!important;box-shadow:none!important;color:var(--fg)!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl :is(#vspd2,#rdspd){font-size:18px!important;font-weight:800!important;letter-spacing:-.03em!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl :is(.vl-words-btn,.vl-settings-btn)>svg{width:24px!important;height:24px!important;stroke-width:var(--lxb-sw)!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vl-skip>svg{width:32px!important;height:32px!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vl-skip>svg.rd{width:33px!important;height:40px!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vpl{justify-self:center!important}
+
+/* 4) Sayfa geçişi ve "Dersi bitir" */
+body.vlmode .pgnav>button:not(.pgdone){width:44px!important;height:44px!important;border-radius:var(--lxb-r)!important;background:var(--lxb-soft)!important;border:1px solid var(--lxb-line)!important}
+body.vlmode .pgnav>button svg{stroke-width:2px!important}
+body.vlmode .pgnav>.pgdone{height:44px!important;border-radius:var(--lxb-r)!important;background:var(--ac)!important;color:var(--on-ac,#fff)!important;font-weight:700!important}
+
+/* 5) Cümle altındaki kelime satırı: seslendir tuşu ve işlem simgeleri */
+body.vlmode .vswr>.vsay{border-radius:var(--lxb-r)!important;background:var(--lxb-soft)!important;border:1px solid var(--lxb-line)!important}
+body.vlmode .vsact>button svg{stroke-width:2px!important}
+body.vlmode .vswr .vsact{border-radius:var(--lxb-r)!important;border:1px solid var(--lxb-line)!important;background:var(--lxb-soft)!important}

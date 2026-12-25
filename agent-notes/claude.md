@@ -1724,3 +1724,12 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - fixBadTr draw() çağırmaz; yalnız açık dersin çevirileri yenilenir (oynatıcı durmaz).
 - queueInfo yazısı gerçek yeni kart sırasını anlatır (sıklık; hazır kartlar önce), ilk 8 kelime baştan.
 - Test: video-fail-resume-v975 (3 dil, 3 mod); lesson-media ve new-queue-importance genişledi.
+- AÇIK, Pilot'a soruldu: (1) video açılamayıp sese geçince ders 0:00'dan başlıyor (library.js vlMediaToggle, yp.getCurrentTime()||0 yerine vlPosNow(x)); (2) queueInfo metni eski sırayı anlatıyor (anki.js); (3) fixBadTr açılıştan 3 sn sonra draw() ile oynayan dersi durdurabiliyor (importer.js).
+
+## 25.12.2026 — v976: TUŞ STANDARDI, 1. adım (Pilot 22:15: "her yerde tuşları değiştir, güzelleştir, standartlaştır; ChatGPT ve Gemini'yi de kullan")
+- Yeni dosya lexora-buttons.css, EN SON yüklenir (index.html, sw.js CORE). Yalnız görünüm; kimlik/sınıf/davranış aynı. Kılavuz M13. Test: button-standard-v976 (v975 numarası aynı dakikada başka oturuma gitti) (2 genişlik × 2 tema × 3 dil × okuma/sesli).
+- Ders ekranı bitti: alt çubuk grid 3·oynat·3 (.vlctl-left/right display:contents, order ile sıra), yan tuşlar 44×44 köşe 12 aynı zemin; .rd-pills/.vsb köşe 12; .pgnav kare; .pgdone var(--ac); .vsay/.vsact köşe 12.
+- DOKUNMA: üst satır geri/ev simge boyu (v966 Pilot), hız yazısı ≥18 px (player-browser-v795), rd atlama simgesi yüksekliği >38 (text-progress-scrub), büyük oynatıcı (.vl-ctl-exp) ve gizli çubuk.
+- Eski katmanlarda !important çok; yeni kural gerekirse :not(#_) ile öne geçer. Tuşla ilgili yeni stil bu dosyaya yazılır, lexora-theme.css'e değil.
+- Tasarım kaynağı: aynı talimatla ChatGPT ve Gemini'ye birer ekran çizdirildi (Pilot'un Chrome'u); düzen Gemini'den, okunur boy ve koyu tema çerçevesi ChatGPT'den, yuvarlak oynat ikisinden.
+- SIRADA (her biri ayrı sürüm): Playlist + çalışma modları (Atölye) → ana sayfa, kütüphane, sözlük araç satırı, ayarlar, Veri Merkezi. Lexi modu renkleri ve sözlük listesi onaylı, değişmez.
