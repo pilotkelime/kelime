@@ -4321,8 +4321,8 @@ body.rdpagemode.vl-controls-collapsed .pgnav{margin:8px 0 calc(34px + env(safe-a
 .lxph-box{position:fixed;z-index:65;pointer-events:none;border:2.5px solid #f59f00;border-radius:9px;box-shadow:0 0 0 2px color-mix(in srgb,#f59f00 22%,transparent)}
 
 /* v728: seviye seçici küçük balon (dokunulan dairenin yanında); çapa bulunamazsa eski alt pencere ama aynı küçük düğmelerle */
-#sh2.lvpop>.mbg{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-#sh2.lvpop>.msh.lvpick{position:fixed!important;width:min(268px,calc(100vw - 16px))!important;max-width:none!important;margin:0!important;padding:10px 12px 10px!important;border-radius:18px!important;border:1px solid var(--line,#8884)!important;box-shadow:0 10px 34px rgba(8,21,38,.32)!important;transform:none!important;animation:lxpkin .12s ease-out}
+:is(#sh2,#lvp3).lvpop>.mbg{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:is(#sh2,#lvp3).lvpop>.msh.lvpick{position:fixed!important;width:min(268px,calc(100vw - 16px))!important;max-width:none!important;margin:0!important;padding:10px 12px 10px!important;border-radius:18px!important;border:1px solid var(--line,#8884)!important;box-shadow:0 10px 34px rgba(8,21,38,.32)!important;transform:none!important;animation:lxpkin .12s ease-out}
 .msh.lvpick{display:flex;flex-direction:column;gap:8px}
 .msh.lvpick header{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:0;padding:0 0 6px;border-bottom:1px solid var(--line,#8883)}
 .msh.lvpick header b{font-size:16px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -4334,7 +4334,7 @@ body.rdpagemode.vl-controls-collapsed .pgnav{margin:8px 0 calc(34px + env(safe-a
 .msh.lvpick .lvp-act button{display:flex;align-items:center;justify-content:center;gap:6px;height:38px!important;min-height:0!important;margin:0!important;padding:0 6px!important;border-radius:11px!important;border:0!important;background:color-mix(in srgb,var(--fg,#10243d) 6%,transparent)!important;color:inherit;font-size:13.5px!important;font-weight:700}
 .msh.lvpick .lvp-act button svg{width:17px;height:17px;flex:0 0 auto}
 .msh.lvpick .lvp-act button[data-a=dict]{color:var(--ac,#0d7e80);background:color-mix(in srgb,var(--ac,#0d7e80) 10%,transparent)!important}
-#sh2.lvpop>.msh.lvpick{box-sizing:border-box!important}
+:is(#sh2,#lvp3).lvpop>.msh.lvpick{box-sizing:border-box!important}
 .msh.lvpick>header{display:flex!important;flex-direction:row!important;align-items:baseline!important;justify-content:center!important;gap:8px!important;text-align:center}
 .msh.lvpick>header b,.msh.lvpick>header small{display:inline!important;width:auto!important;margin:0!important}
 .msh.lvpick .lvp-row .lvc.l4{border:2px dotted #c79a00!important;background:transparent!important;color:var(--fg,inherit)!important}
@@ -5613,3 +5613,8 @@ body.vlscrollmode:has(#vlFinishCta:not([hidden])) #v .vlscroll-content{padding-b
 /* v961: modda tek açılır kutu ya da iki düğme kalınca satırı doldurur */
 :is(#sh .study-settings-sheet,#v .sob) .sorow>label:only-child{grid-column:1/-1}
 :is(#sh .study-settings-sheet,#v .sob) .so-toggles label:last-child:nth-child(2){grid-column:auto}
+/* v962: seviye balonu açık pencerenin üstünde (ders kelimeleri, Lexi modu) */
+#lvp3{position:fixed;inset:0;z-index:69}
+.msh.lvpick .lvp-row .lvp-ok.cur{border:2px solid var(--fg,#10243d)!important}
+.rtop-anki .rlvl{position:relative;cursor:pointer}
+.rtop-anki .rlvl::after{content:'';position:absolute;inset:-10px -2px}

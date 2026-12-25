@@ -513,7 +513,6 @@ const lxForeignTxt=(s,l)=>lxForeign(String(s||'').split(TOKRX),l);
 function tokHtml(t,l,ctx){const parts=fixHy(t,l).split(TOKRX),cx=ctx&&ctx.parts&&ctx.parts[ctx.pi]===String(t)&&parts.length===3?ctx:null;return parts.map((p,i)=>{if(i%2===0||!/\p{L}/u.test(p))return esc(p);const ap=cx?cx.parts:parts,ai=cx?cx.pi:i;if(lxRoman(p,ap,ai))return`<span class="rn">${esc(p)}</span>`;if(lxForeign(ap,l))return`<span class="w s3 fr" data-a="1">${esc(p)}</span>`;let c=wcls(l+':'+p.toLowerCase()),a='';const dw=D.words[l+':'+p.toLowerCase()],pn=lxPn(p,ap,ai,l);if(pn===true){c=dw&&dw.s===3?'s3':'s3 sa pn';a=' data-a="1" data-pn="1"'}else if(pn!==false&&c==='s0'&&!(dw&&dw.unign)&&autoIgn(p,ap,ai,l)){c='s3 sa';a=' data-a="1"'}return`<span class="w ${c}"${a}>${esc(p)}</span>`}).join('')}
 
 // Open the existing editor at its level controls; retain per-sense grading handlers.
-function wordLevelCard(word,src,l){card(word,src||word,l);const sheet=document.querySelector('#sh .lq'),head=sheet&&sheet.querySelector('.lqh'),levels=sheet&&sheet.querySelector('.lvl'),senses=sheet&&sheet.querySelector('#ankim');if(!head||!levels)return;sheet.scrollTop=0;const host=document.querySelector('#sh');if(host)host.scrollTop=0;levels.querySelector('button.on,button')?.focus({preventScroll:true})}
 
 
 // v332: Cümleye göre anlam. Kelimenin bu cümledeki anlamını yapay zekâya seçtirir; listede yoksa anlam listesine ekler.

@@ -115,11 +115,13 @@ Lexi modu, eski adıyla Anki modudur. Pilot “Anki modu” veya “AnkiDroid”
 | A8 | Kart resmi tam boydur, köşeleri hafif yuvarlaktır; cevap sayfanın üstünden açılır. | Test yok |
 | A9 | **Ekranda hangi seviye yazıyorsa düğme onu değiştirir.** Çok anlamlı kelimede cümledeki anlamın seviyesi değişir, öbür anlamlar aynı kalır; kelimenin seviyesi en zayıf anlamınkidir. Liste, metin rengi, balon, ders kelimeleri, kart ve Lexi modu aynı anda aynı sayıyı gösterir. Bütün düğmeler tek yoldan geçer; “Geri al” hepsini eski hâline getirir. | Geçti (v959); telefonda görülmedi |
 | A10 | “Ayarlar” satırı bütün çalışma modlarında vardır: Öğren, Kart, Boşluk, Cümle kur, Eşleştir, Test, Yaz, Dikte, Hızlı, Zayıf. Her modda yalnız o modda işe yarayan seçenekler görünür. Resimler kapatılınca o modda resim çıkmaz. | Geçti (v960); telefonda görülmedi |
+| A11 | Seviye kutucuğuna dokununca seviye oradan değişir: cümle altındaki liste, ders kelimeleri ve arama sonuçları, sözlük satırı, Lexi modunun üst satırı. Açık liste kapanmaz, yerini korur. Hızlı bakış balonunda seviye düğmeleri zaten altta olduğundan kutucuk ayrıca açılmaz. | Geçti (v963); telefonda görülmedi |
 
 ### Yapılan işler: kart ve Lexi modu
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 25.12 | v963 | Ders kelimelerinde ve Lexi modunda seviye kutucuğuna dokununca seviye balonu açılıyor | library.js `lxLvPop`, `lwLvPick`; anki.js `revLvPick` | A11, A9 |
 | 25.12 | v960 | Ayarlar satırı bütün çalışma modlarına geldi; Boşluk ve Cümle kur resimsiz çalışılabiliyor | study.js `soFor`, modes2.js | A10 |
 | 25.12 | v959 | Cümle altındaki listeden, balondan ve ders kelimelerinden verilen seviye artık ekranda yazan anlama işleniyor (über hatası) | library.js `lxQuickLevel`, `lxSenseApply`; lingq.js `ctxSi` | A9, Y4 |
 | 25.12 | v947 | Emoji kuralı kondu, 2–3 emojili cümle bütün modlarda temizleniyor, depo denetçisi emojiyi de listeliyor | modes2.js, ai.js, claudefix.js, tools/sozluk-depo | K10 |
@@ -365,7 +367,7 @@ Bir yere dokunmadan önce buraya bakılır: orası başka neyi etkiler, hangi te
 | Ders sonu | Bitiş düğmesi, bitiş sayfası, geri tuşu, depodan ders indirme | L6, L17, O15 | next-lesson-v959, finish-screen, finish-actions, course-rest-v937 |
 | Kelime altı anlam | Satır aralığı, öbek ortalama, ders listesindeki anlam, cümledeki seviye | O2, O5, O9 | surface-parity, phrase-ctx-v853, lesson-list-sense-v851 |
 | Kelimeye dokunma | Küçük pencere, kart, video duraklatma, geri tuşu, okuma konumu | O10, K7, S3 | keep-place-v852, peek-phrase-steps, foreign-back-v933 |
-| Seviye değiştirme | Cümle altındaki liste, balon, ders kelimeleri, kart, ders rengi, Lexi modu sırası, bilinen sayısı, anlam kartları, eşitleme | A4–A7, A9, Y4 | level-one-rule-v959, level-link-sync, sense-level, dict-lv-multi, known-leaves-returns-v858, sense-cards-anki, known-count, level-new-v827 |
+| Seviye değiştirme | Cümle altındaki liste, balon, ders kelimeleri, kart, ders rengi, Lexi modu sırası, bilinen sayısı, anlam kartları, eşitleme | A4–A7, A9, A11, Y4 | lv-tap-v962, level-one-rule-v959, level-link-sync, sense-level, dict-lv-multi, known-leaves-returns-v858, sense-cards-anki, known-count, level-new-v827 |
 | Yeni kart sırası | Günlük sınır, öbek payı, Gemini resim sırası | A1–A3, R3 | ad-quota-freq, new-phrase-cap, gemini-export-study-order |
 | Kart metni | Resim eşleşmesi, öteki anlam kartları, biçim çevirileri, eşitleme | K1–K4, K9, K10, R1, R2 | kart-emoji-v947, picture-text-first-v879, claude-fix-trev, en-syn-v817 |
 | Kök bağlantısı | Kartın anlamı, resim ödünç alma, bilinen sayısı, Lexi modu kart sayısı | K8, A7 | root-fix-v834, form-tr-auto-v840, pic-borrow-v928 |
