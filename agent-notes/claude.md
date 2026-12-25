@@ -1629,3 +1629,7 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - Her satır .lw-line içinde: [kutu][.lw-go oku]. Kutu = kart (eskisi gibi), ok = lwGoRow → lwIdx (satırın st'si) → lwGo. Öbekte metindeki biçim parlar (lwHitWords). Arama sonucundaki satırlarda da var.
 - Oktan sonra liste açılınca window._lwAt ile kaydırma yeri döner. Uzun anlam: .lvc küçülmez, small 2 satır.
 - Test: lw-goto-v957 (6 yüzey x 3 dil + bütün süzgeçler). lesson-word-study önceden kırık (lxMeanRec). Telefonda GÖRÜLMEDİ.
+## 25.12.2026 — emoji kararını Gemini veriyor (Pilot 14:52: "Antigravity'yi kullan, Gemini'ye yaptır, hızlansın")
+- Deneme: 3 paket, 369 satır (en/de/ru), hepsi gözle okundu: karar kalitesi Claude'unkine denk; yalnız 3 geçersiz karakter çıktı, denetim yakaladı.
+- Çalışan yol: use_antigravity, model gemini-4-neon-medium, dosyayı görüntüleme aracıyla okur, cevap `write_to_file` ile yazılır (~1,5 dk / 130 satır). ÇALIŞMAYAN: agy'ye dosya yazdırmak ve tek işte 3 dosya (10 dk'da bitmedi), carbon-high (çok yavaş).
+- emoji.py gtopla / gdagit, yönerge EMOJI-GEMINI.md, bilgisayarda C:\Users\ipeka\agy-calisma\emoji. Kendi sözlüğü dilimi 100 → 1000 kart.

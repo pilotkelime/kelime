@@ -3,9 +3,14 @@
 #   python3 emoji.py goster <paket.json>…             → cümlesiz liste: no|kelime|anlam|şimdiki emoji
 #   python3 emoji.py yaz <paket.json> <degisen.txt> <çıktı.json>   → degisen.txt satırı: "no emoji" (yalnız değişenler). Çıktı yalnız değişen kartları taşır.
 # Pilot'un KENDİ sözlüğü (telefon "Metni Düzeltilecek" klasörüne emoji-<parti>-<parça>-<satır>.json.gz koyar; cevap "Metni Tamamlananlar" klasörüne):
-#   python3 emoji.py ksira <liste adları.txt> <cevap adları.txt> [n]    → bakılmamış sıradaki n dilim (100 kart): liste adı, ilk satır, cevap adı
+#   python3 emoji.py ksira <liste adları.txt> <cevap adları.txt> [n]    → bakılmamış sıradaki n dilim (1000 kart): liste adı, ilk satır, cevap adı
 #   python3 emoji.py kgoster <liste.json.gz> <ilk satır>                → no|dil|kelime|anlam|şimdiki emoji
 #   python3 emoji.py kyaz <liste.json.gz> <ilk satır> <degisen.txt> <çıktı klasörü>
+# GEMINI İLE TOPLU (Pilot 25.12: "Antigravity ile Gemini'ye yaptır, hızlansın"). Yönerge: EMOJI-GEMINI.md. Karar Gemini'nin, denetim Claude'un.
+#   isler.txt satırları:  depo <paket.json> <düzeltme adı>   ya da   kendi <liste.json.gz> <ilk satır>
+#   python3 emoji.py gtopla <isler.txt> <iş klasörü>     → is-001.txt… (150 satırlık dosyalar, tek sıra numarası) + harita.json
+#   python3 emoji.py gdagit <iş klasörü> <çıktı klasörü> → is-001.out.txt… cevaplarını denetler, sorun yoksa bütün çıktı dosyalarını yazar.
+#       Sorunlu satır için <iş klasörü>/duzelt.txt'ye "no emoji" yaz (Gemini'nin cevabını geçersiz kılar; "no =" eskisini korur) ve yeniden çalıştır.
 # Ad: kaynak 1NNN (kelime) → 3NNN, kaynak 2NNN (öbek) → 35NN, 23.12 deneme paketi (01) → 3500. Uygulama sonraki paketi geçerli sayar; sira.py bu adları saymaz.
 import sys,re,json,os,datetime,gzip
 E1='(?:[\u2600-\u27bf\u2300-\u23ff\u2b00-\u2bff\U0001F000-\U0001FAFF]\ufe0f?)'
@@ -19,7 +24,7 @@ def satirlar(P):
     for x in P['cards']:
         for s in x['card']['senses']:
             n+=1; m=R.search(s['sentence']); yield n,x,s,m
-DIL=100
+DIL=1000
 def liste(f): b=open(f,'rb').read(); return json.loads(gzip.decompress(b) if b[:2]==b'\x1f\x8b' else b)
 def ksatir(j,ilk):
     n=0
@@ -35,7 +40,63 @@ def degisen(f,bad):
         if int(m.group(1)) in Y: bad.append('iki kez: '+r)
         Y[int(m.group(1))]=m.group(2)
     return Y
+def oku(isler):
+    for r in open(isler,encoding='utf8'):
+        p=r.split()
+        if not p: continue
+        if p[0]=='depo':
+            P=json.load(open(p[1],encoding='utf8')); yield p,[(P['l'],x['w'],s['tr'],m.group(3) if m else '—') for _,x,s,m in satirlar(P)]
+        else: yield p,[(k[:2],w+'#'+str(i),t,e) for _,i,k,w,t,e in ksatir(liste(p[1]),int(p[2]))]
+def gtopla(isler,kl):
+    os.makedirs(kl,exist_ok=True); no=0; S=[]; H=[]
+    for p,L in oku(isler):
+        H.append({'is':p,'ilk':no+1,'n':len(L)})
+        for l,w,t,e in L: no+=1; S.append((no,l,re.sub(r'#\d+$','',w),t.replace('|','/').replace('\n',' '),e,w))
+    B=[];i=0
+    while i<len(S):
+        j=min(i+150,len(S))
+        while j<len(S) and S[j][5]==S[j-1][5]: j+=1 # kelime iki dosyaya bölünmez
+        ad=f'is-{len(B)+1:03d}'; open(f'{kl}/{ad}.txt','w',encoding='utf8').write('\n'.join('|'.join(map(str,x[:5])) for x in S[i:j])+'\n'); B.append([ad,S[i][0],S[j-1][0]]); i=j
+    json.dump({'isler':H,'dosyalar':B,'satir':S},open(f'{kl}/harita.json','w',encoding='utf8'),ensure_ascii=False); print(len(H),'iş',no,'satır',len(B),'dosya')
+def gdagit(kl,out):
+    J=json.load(open(f'{kl}/harita.json',encoding='utf8')); S={x[0]:x for x in J['satir']}; Y={}; bad=[]; os.makedirs(out,exist_ok=True)
+    el={int(p[0]):p[1] for p in (r.split() for r in open(f'{kl}/duzelt.txt',encoding='utf8')) if len(p)==2} if os.path.exists(f'{kl}/duzelt.txt') else {}
+    for ad,a,z in J['dosyalar']:
+        f=f'{kl}/{ad}.out.txt'
+        if not os.path.exists(f): bad.append(f'{ad}: cevap yok'); continue
+        c=0
+        for r in open(f,encoding='utf-8-sig'):
+            m=re.match(r'\s*(\d+)[\s|]+(\S+)\s*$',r)
+            if not m:
+                if r.strip() and not r.startswith('```'): bad.append(f'{ad}: okunamadı: {r.strip()[:60]}')
+                continue
+            n=int(m[1])
+            if not a<=n<=z: bad.append(f'{ad}: {n} bu dosyanın satırı değil'); continue
+            c+=1; Y[n]=m[2]
+        if c<(z-a+1)*.15: bad.append(f'{ad}: yalnız {c}/{z-a+1} satır değişmiş, cevap yarım olabilir; o dosyayı yeniden yaptır ya da gözle bak, doğruysa duzelt.txt\'ye "{a} =" yaz') if a not in el else None
+    for n,e in el.items():
+        if e=='=': Y.pop(n,None)
+        else: Y[n]=e
+    G={}
+    for n,x in S.items():
+        if n in Y and Y[n]!=x[4]:
+            if x[4]=='—': Y.pop(n); continue
+            if not re.fullmatch(E1+'{1,3}',Y[n]): bad.append(f'{n}|{x[2]}|{x[3]}|{x[4]} → {Y[n]}: geçersiz emoji')
+        G.setdefault((x[1],x[5]) if '#' in x[5] else (x[1],x[2],next(i for i,h in enumerate(J['isler']) if h['ilk']<=n<h['ilk']+h['n'])),[]).append(n)
+    for k,L in G.items():
+        e=[tuple(ADET.findall(Y.get(n,S[n][4]))) for n in L]
+        if len(set(e))<len(e) and any(n in Y for n in L): bad+=[f"{n}|{S[n][2]}|{S[n][3]}|{S[n][4]} → {Y.get(n,S[n][4])}: iki anlamda aynı emoji" for n in L]
+    if bad: print('\n'.join(bad)); print(len(bad),'sorun'); sys.exit(1)
+    import random
+    D=[n for n in Y if n in S and Y[n]!=S[n][4]]
+    for i,h in enumerate(J['isler']):
+        t=f'{kl}/_d{i}.txt'; open(t,'w',encoding='utf8').write(''.join(f"{n-h['ilk']+1} {Y[n]}\n" for n in range(h['ilk'],h['ilk']+h['n']) if n in Y))
+        p=h['is']; main(['yaz',p[1],t,os.path.join(out,os.path.basename(p[2]))] if p[0]=='depo' else ['kyaz',p[1],p[2],t,out])
+    print('0 sorun',len(S),'satır',len(D),'değişti. ÖRNEK (gözle bak):')
+    for n in sorted(random.sample(D,min(40,len(D)))): print(f'{n}|{S[n][2]}|{S[n][3]}|{S[n][4]} → {Y[n]}')
 def main(a):
+    if a[0]=='gtopla': return gtopla(a[1],a[2])
+    if a[0]=='gdagit': return gdagit(a[1],a[2])
     if a[0]=='ksira':
         L=re.findall(r'(emoji-([a-z0-9]+)-(\d+)-(\d+)\.json\.gz)',open(a[1],encoding='utf8').read()); V=set(re.findall(r'(emoji-[a-z0-9]+-\d+-\d{4}\.json)(?!\.gz)',open(a[2],encoding='utf8').read()))
         yeni=max((x[1] for x in L),key=lambda b:int(b,36),default=None) # yalnız en yeni parti: eskisi yarım kalmış yüklemedir
