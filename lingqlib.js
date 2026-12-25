@@ -30,12 +30,16 @@ function lqTsOf(v){if(v==null)return null;if(Array.isArray(v)){const a=+v[0],b=+
 function lqEstimate(x,dur){const cs=x.cues||[];if(!cs.length||!(dur>0))return false;const w=cs.map(q=>Math.max(4,(q.t||'').length)),tot=w.reduce((a,b)=>a+b,0);let acc=0;
  cs.forEach((q,i)=>{q.a=+(dur*acc/tot).toFixed(2);acc+=w[i];q.b=+(dur*acc/tot).toFixed(2)});x.cueEst=Math.round(dur);return true}
 window.lqEstimate=lqEstimate;
+// v941: LingQ bazı derslerde ilk satırdan sonraki bütün zamanlara tam 1 saat ekliyor (0, 3600.9, 3603.1 …). Ders 1 saatten kısaysa o saat çıkarılır. Döner: değişti mi
+function lqHour(cues,dur){const mx=Math.max(0,...cues.map(q=>+q.a||0));if(mx<3600||!(dur>0)||dur>=3590||mx-3600>dur+30)return false;const H=cues.filter(q=>q.a>=3600);if(H.length<cues.length*.5||cues.some(q=>q.a<3600&&q.a>dur+30))return false;
+ cues.forEach(q=>{if(q.a>=3600)q.a=+(q.a-3600).toFixed(2);if(q.b>=3600)q.b=+(q.b-3600).toFixed(2)});for(let i=1;i<cues.length;i++)if(cues[i].a<cues[i-1].a)cues[i].a=cues[i-1].a;return true}
+window.lqHourFix=function(x){if(!x||!x.lqid||!(x.cues||[]).length||!lqHour(x.cues,+x.dur||0))return false;x.cues.forEach(q=>{delete q._vlA;delete q._vlB});if(x.yv&&!x.yv.bad)delete x.yv;if(+x.vt>=3600)x.vt-=3600;x.mt=Date.now();return true};
 function lqCues(sents,ts,dur){const rows=[];sents.forEach((s,i)=>{const t=String(s[0]||'').trim();if(/\p{L}/u.test(t))rows.push({t,tr:s[1]||'',z:lqTsOf((ts||[])[i])})});if(!rows.length)return null;
  const have=rows.filter(r=>r.z).length;if(have>=Math.max(1,rows.length*.6)){let sc=1;const mx=Math.max(...rows.filter(r=>r.z).map(r=>r.z[0]));if(dur>0&&mx>dur*5)sc=1/1000;
   const cues=rows.map(r=>({a:r.z?+(r.z[0]*sc).toFixed(2):null,b:r.z&&r.z[1]!=null?+(r.z[1]*sc).toFixed(2):null,t:r.t,tr:r.tr}));
   for(let i=0;i<cues.length;i++){if(cues[i].a==null)cues[i].a=i?cues[i-1].a:0}
   for(let i=0;i<cues.length;i++){if(cues[i].b==null)cues[i].b=cues[i+1]?cues[i+1].a:(dur||cues[i].a+5)}
-  cues.sort((p,q)=>p.a-q.a);return{cues,est:false}}
+  cues.sort((p,q)=>p.a-q.a);lqHour(cues,+dur||0);return{cues,est:false}}
  const cues=rows.map(r=>({a:0,b:0,t:r.t,tr:r.tr})),o={cues};if(dur>0)lqEstimate(o,dur);return{cues,est:true}}
 // Paketteki ders bilgisinden ses/cue alanlarını kur (yeni derste ve eksik alanları tamamlarken)
 function lqApply(o,L){let ch=false;

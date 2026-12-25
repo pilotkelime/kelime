@@ -1584,3 +1584,7 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - Telefon bitmiş 28 parçayı kendi çöpe atmış → cevapları okumuş. 21 ve 22 henüz klasörde (cevapları tam).
 - Liste yükleme yarıda kesilince yeni parti baştan başlıyor (24.12'de 5 parti oluştu); yarım partilerin 10 dosyası "Metni Düzeltilecek"te kaldı, zararsız. İleride: kaldığı parçadan sürdürme.
 - "Eksik anlam" ve "not" bulguları w.anote ile metin-* paketlerine girer; onları "Lexora metin tamamlama" görevi işler.
+## 25.12.2026 — v950: videosu baştan olan dersler de ölçüldü; LingQ'nun 1 saat hatası
+- Paketinde YouTube bağlantısı olan 4.828 ders videonun altyazısıyla ölçüldü. 3.959'u zaten uyumlu (cümlelerin %90'ında fark <1,5 sn), 610 dersin eşlemesi vidsync/'e eklendi (418'inde fark 3 sn'den fazlaydı). Yeni toplam 1.426 dosya. Yeniden ölçme GEREKMEZ.
+- lqHour/lqHourFix (lingqlib.js): LingQ bazı derslerde zamanlara tam 3600 sn eklemiş (11 ders); ders açılınca ve paket alınırken çıkarılır, ses kaydı takibi de düzelir.
+- Test: video-sync-v936 (9 bölüm), lingq-*.
