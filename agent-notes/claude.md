@@ -1624,3 +1624,8 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - w.emv=1 = emojisi bakılmış / kuralla yazılmış. aiApply yazar; emoji-* cevabı yazar. emv'li kart hiçbir listeye girmez. Depodan gelen kart (w.depo) listede YOK: lxEmo.depot() düzeltilmiş paketten yalnız emojiyi alır (fresh(): 3 ile başlayan paket ya da kural sonrası dilim; SON tablosu emoji.py ile AYNI kalmalı).
 - Akış: T.em, emoji-<parti>-<parça>-<satır>.json.gz (Metni Düzeltilecek) → emoji.py ksira/kgoster/kyaz → emoji-<parti>-<parça>-<ilk satır>.json (Metni Tamamlananlar). Kart sonradan değiştiyse (eski emoji tutmuyorsa) dokunulmaz.
 - Test: emoji-denetim (4 dil, uçtan uca). Telefonda GÖRÜLMEDİ.
+
+## 25.12.2026 — v957: ders kelimeleri listesinden cümleye git (Pilot 14:45–14:46: "kutunun sağına ok, kutunun içine dokunmadan")
+- Her satır .lw-line içinde: [kutu][.lw-go oku]. Kutu = kart (eskisi gibi), ok = lwGoRow → lwIdx (satırın st'si) → lwGo. Öbekte metindeki biçim parlar (lwHitWords). Arama sonucundaki satırlarda da var.
+- Oktan sonra liste açılınca window._lwAt ile kaydırma yeri döner. Uzun anlam: .lvc küçülmez, small 2 satır.
+- Test: lw-goto-v957 (6 yüzey x 3 dil + bütün süzgeçler). lesson-word-study önceden kırık (lxMeanRec). Telefonda GÖRÜLMEDİ.

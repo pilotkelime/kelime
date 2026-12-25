@@ -5567,3 +5567,14 @@ body[data-gloss-bg="on"] :is(#txt,#vls,#vpage,#vsent) .w.ph.l4.hasgl{border-bott
 @keyframes vlpenIn{from{opacity:0}to{opacity:1}}
 [data-vw].vl-read{opacity:.62;transition:opacity .3s}
 @media (prefers-reduced-motion:reduce){#vlpen2.glide{transition:none}#vlpen2.fadein{animation:none}[data-vw].vl-read{transition:none}}
+/* v957 (Pilot): ders kelimeleri: kutunun SAĞINDA, dışında "cümleye git" oku. Uzun anlam 2 satıra iner; seviye rakamını ve kelimeyi itmez/küçültmez */
+.lw-line{display:flex;align-items:stretch;gap:2px;flex:0 0 auto;min-width:0;margin:0 0 2px}
+.lw-line:has(>[data-j][hidden]){display:none}
+.lesson-words-sheet .lesson-words-list .lw-line>button:not(.lw-go){flex:1 1 0!important;width:auto;min-width:0;max-width:none;margin:0!important}
+.lesson-words-sheet .lesson-words-list .lw-line>.lw-go{flex:0 0 44px!important;width:44px;min-width:44px;height:auto;min-height:48px;margin:0;padding:0;border:0;border-radius:14px;background:none;box-shadow:none;color:var(--ac);display:grid;place-items:center}
+.lesson-words-sheet .lesson-words-list .lw-line>.lw-go:active{background:color-mix(in srgb,var(--ac) 16%,transparent)}
+.lw-go .lx-i{width:24px;height:24px;margin:0;display:block}
+.lesson-words-list .lw-line>button>.lvc{flex:0 0 auto}
+.lesson-words-sheet .lesson-words-list .lw-line>button:is([data-k=lq],[data-k=kn]){height:auto;padding-top:6px;padding-bottom:6px}
+.lesson-words-list .lw-line>:is([data-k=lq],[data-k=kn])>b{flex:0 1 auto;max-width:46%;overflow-wrap:anywhere}
+.lesson-words-list .lw-line>:is([data-k=lq],[data-k=kn])>small{flex:1 1 0;min-width:0;margin:0;white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;text-align:left}

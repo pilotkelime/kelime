@@ -58,11 +58,13 @@ Cümle, sayfa ve kaydırma modları bütün dillerde aynı görünür ve aynı d
 | O11 | Tamamı başka dilde olan cümlenin kelimeleri mavi olmaz. | Geçti |
 | O12 | Kelime yalnız ders içinde dokununca kopyalanır. | Test yok |
 | O13 | Araya kelime giren öbek tek öbektir (“blow it up”, “rufe dich morgen an”): altında öbeğin anlamı yazar, sözlüğe kök biçimiyle (blow up, anrufen) eklenir. Zamir öbekle birlikte boyanır; araya giren isim kendi rengini ve anlamını korur. | Geçti (v948); telefonda görülmedi |
+| O14 | “Bu dersteki kelimelerin” listesinde kutuya dokununca kart açılır, kutunun sağındaki ok kelimenin geçtiği cümleye götürür. Liste yeniden açılınca kaldığı yerdedir. Uzun anlam satırı kaydırmaz. | Geçti (v957); telefonda görülmedi |
 
 ### Yapılan işler: okuma
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 25.12 | v957 | Ders kelimelerinin sağına “cümleye git” oku geldi; uzun anlam iki satıra iniyor, seviye rakamı kaymıyor | library.js `lwLine`, `lwGoRow` | O14 |
 | 25.12 | v948 | Araya kelime giren öbekler tanınıyor: blow it up, turn the radio off, rufe … an | phrsug.js `fit`, phr-en/de/ru.txt | O13 |
 | 25.12 | v946 | Eklenmiş öbeğin kalın çizgisi kalktı, zemini tek parça oldu | lingq.js, lexora-theme.css | O4 |
 | 25.12 | v946 | “take … on vacation”, “come on Monday” gibi kalıplar öbek sayılmıyor | phrsug.js `lxPhNot` | O6 |
@@ -340,6 +342,7 @@ Bir yere dokunmadan önce buraya bakılır: orası başka neyi etkiler, hangi te
 | --- | --- | --- | --- |
 | Kelime rengi | 6 okuma yüzeyi, öbekler, kelime altı anlam, yeni kelime sayısı, bütün temalar | O1–O5, D1 | surface-parity, l4-dots-under-word, phrase-ctx-v853 |
 | Öbek gösterimi | Kelime rengi, tek kelimenin anlamı, öbek penceresi, ders kelime listesi | O3–O7, O13 | kilavuz-v946, phrase-fill-v901, phrase-underline, phrase-first-v906, phrase-overlap, phrase-frame-undo, phrase-split, phrase-split-fit |
+| Ders kelime listesi | Süzgeçler, arama sonuçları, kart, cümleye gitme (6 yüzey) | O10, O14, M7 | lw-goto-v957, lw-context, lw-search-compact-v907, lesson-list-sense-v851 |
 | Kelime altı anlam | Satır aralığı, öbek ortalama, ders listesindeki anlam, cümledeki seviye | O2, O5, O9 | surface-parity, phrase-ctx-v853, lesson-list-sense-v851 |
 | Kelimeye dokunma | Küçük pencere, kart, video duraklatma, geri tuşu, okuma konumu | O10, K7, S3 | keep-place-v852, peek-phrase-steps, foreign-back-v933 |
 | Seviye değiştirme | Ders rengi, Lexi modu sırası, bilinen sayısı, anlam kartları, eşitleme | A4–A7 | known-leaves-returns-v858, sense-cards-anki, known-count, level-new-v827 |
