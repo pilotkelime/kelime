@@ -1683,7 +1683,6 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 
 ## 25.12.2026 — v968: dersteki ev simgesi Lexora sembollü (LX_HOME, Pilot 19:14).
 
-<<<<<<< Updated upstream
 ## 25.12.2026 — v969: GÜNCELLEMEDE KAYIT GÜVENCESİ (ChatGPT v953 raporu LEX-01…04; Pilot "düzelt, test et, yayınla")
 - flush() artık true/false döner (yazıldı mı). lxSaved(ms): son değişiklik gerçekten yazılana kadar bekler. Sayfayı yenileyen her yeni kod önce bunu çağırmalı.
 - updGo: kendiliğinden yenileme ve bildirime dokunma tek yol; kayıttan sonra pencere/odak/ses yeniden bakılır; kayıt olmazsa yenilenmez, bildirim nedenini yazar, 60 sn sonra yeniden dener.
@@ -1692,9 +1691,9 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 ## 25.12.2026 — v970: SÖZLÜKTE BAYRAK HER DOKUNUŞTA KONUR (ChatGPT raporu G-03; Pilot "bayrak sorununu da düzelt")
 - NEDEN: kaydırmadan hemen sonraki dokunuşta Chrome pointerdown/up gönderip click göndermiyor (eskide 60 ms sonra 38/38 başarısız, 350 ms sonra 0). lxTapNow(kutu): düğmeyi touchend ile çalıştırır, ardından click gelmez.
 - Kaydırmadan hemen sonra dokunulan her yeni düğmede lxTapNow kullan (şimdi: bayrak şeridi, lxSwUndo çubuğu). Test: swipe-fast-tap-v970.
-
-## 25.12.2026 — v972: Bayrak menüsünde kırmızı/sarı simge diğerleriyle aynı boy ve sütunda (ChatGPT raporu G-02). Test flag-menu-align artık boyu ve direk çizgisini de ölçer.
-## 25.12.2026 — v969: SAYFA MODUNDA AKAN ÇİZGİ (Pilot 19:45)
+## 25.12.2026 — v971: SAYFA MODUNDA AKAN ÇİZGİ (Pilot 19:45)
 - Neden: #vpage .vps çevirisi görünmüyorsa satır içi (inline) kutudur; içine konan mutlak konumlu #vlpen2'nin sıfır noktası cümlenin İLK satır parçasıdır. Kod getBoundingClientRect() (dış kutu) kullanıyordu → satır ortasında başlayan cümlede çizgi o kadar sağdan gidiyordu. Çözüm: getClientRects()[0]. v733'ten beri vardı; bugünkü mod/renk değişikliklerinden değil.
 - Ölçüm tuzağı: aynı çeviri metni bütün cümlelerde olursa fixBadTr dersi yeniden çizer (testte D.trFixV=2). Satır değişimi sırasında çizgi 170 ms süzülür, o anda alınan görüntü çizgiyi iki satırın arasında gösterir (hata değil).
 - Test: pen-page-inline-v969 (3 dil x 3 mod x çeviri açık/kapalı, 180 ölçüm; düzeltmesiz kırmızı).
+
+## 25.12.2026 — v972: Bayrak menüsünde kırmızı/sarı simge diğerleriyle aynı boy ve sütunda (ChatGPT raporu G-02). Test flag-menu-align artık boyu ve direk çizgisini de ölçer.

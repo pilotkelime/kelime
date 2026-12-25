@@ -62,13 +62,13 @@ Cümle, sayfa ve kaydırma modları bütün dillerde aynı görünür ve aynı d
 | O15 | Ders kaldığı yerde açılır. Biten ders sonda açılır ve sonda kalır; ancak kullanıcı oynatırsa baştan başlar. Bir cümleye dokunursa oradan sürer. | Geçti (v958); telefonda görülmedi |
 | O16 | Cümle modunda cümlenin yeri uzunluğuna bağlıdır. Kısa ve orta cümle hep aynı yerden, üst kenarla ortanın arasından başlar. Cümle uzadıkça yukarı çıkar; çok uzunsa düğmelerin altındaki ilk boşluktan başlar, düğmelere yapışmaz. Alttaki kelime listesi cümlenin yerini değiştirmez. | Geçti (v962); telefonda görülmedi |
 | O17 | Üst satırda sürenin üstünde dersin kaç kez dinlendiği yazar. Ders sonuna gelince, en az yarısı gerçekten çalmışsa 1 artar; ileri atlama sayılmaz. Playlist’te dinlenen de sayılır, YouTube uygulamasında dinlenen sayılmaz. Oynat tuşu tekrar tuşunun hemen solundadır; video gizliyken ya da alt çubuk kapalıyken görünür. | Geçti (v962); telefonda görülmedi |
-| O18 | Akan çizgi her okuma modunda okunan kelimenin hemen altındadır; çeviri açık da olsa kapalı da olsa, cümle satır ortasında da başlasa. | Geçti (v969); telefonda görülmedi |
+| O18 | Akan çizgi her okuma modunda okunan kelimenin hemen altındadır; çeviri açık da olsa kapalı da olsa, cümle satır ortasında da başlasa. | Geçti (v971); telefonda görülmedi |
 
 ### Yapılan işler: okuma
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
-| 25.12 | v969 | Sayfa modunda çeviri kapalıyken akan çizgi kelimenin ilerisinden gidiyordu, düzeldi | library.js `pen2Show` | O18 |
+| 25.12 | v971 | Sayfa modunda çeviri kapalıyken akan çizgi kelimenin ilerisinden gidiyordu, düzeldi | library.js `pen2Show` | O18 |
 | 25.12 | v962 | Cümle modunda cümle daha yukarıdan başlıyor, uzunluğuna göre yer değiştiriyor; oynat tuşu tekrarın yanına geçti; dinleme sayacı geldi | library.js `lxSentLift`, `lxHearEnd`, `vlRowHtml`; playlist.js | O8, O16, O17 |
 | 25.12 | v961 | Ders kelimelerinde kutunun sağ ucu ok oldu; her basış kelimenin sıradaki cümlesine gidiyor | library.js `lwLine`, `lwOcc`, `lwGoRow` | O14 |
 | 25.12 | v960 | Öbeğin içindeki kelime kendi seviyesinin renginde görünüyor, öbeğin seviyesi ayrı gösteriliyor | lingq.js `markPhrases`, `ctxSi`; library.js `lxSenseColor` | O4, A9 |
