@@ -1656,3 +1656,9 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - Ayarlar: study.js soFor() hangi modda hangi seçenek; yeni mod = tek satır. Cevaplanmış soru ve dikte ayar değişince yeniden çizilmez. smOrd: Boşluk/Cümle kur/Dikte'de Sıra ayarı geçerli, tur bitmeden aynı kelime gelmez.
 - Resim: lingq.js SEL listesi; Lexi/Kart çerçevesi parent'a {kzoom} yollar (yalnız ekranın %80'inden dar resim).
 - Testler: phrase-own-level-v960, study-settings-all-v960. study-one-screen-v916 (bayrak iki resim) ve court-scroll-pen önceden kırıktı. Telefonda GÖRÜLMEDİ.
+
+## 25.12.2026 — v962: OYNAT TEKRARIN YANINDA + DİNLEME SAYACI + CÜMLENİN YERİ (Pilot 17:43)
+- vlRowHtml: oynat artık .vsb içinde ilk düğme (yeri hep ayrılı, O8). Görünürlük: çubuk kapalı ya da .vmini (video gizli). Sayfa/Kaydırma'da tekrar yok, oynat çevirinin solunda.
+- Sayaç: x.ln (kaç kez), x.hs (bu turda çalan sn). lxHearTick her tikte duvar saatiyle doğrular (atlama sayılmaz), lxHearEnd sonda ≥%50 ise +1. Playlist de çağırır. Sync: hs PROG'da, ln = büyük olan. Depoya gitmez (ekLesson beyaz liste).
+- lxSentLift (O16): yalnız cümle+çeviri boyu; kelime listesi hesaba girmez. LIFT_MIN=14. v732 'boş alanın %22'si' kuralı kalktı.
+- Önceden kırık testler: compact-reader-play, mode-head, player-browser-v795, vl-mode-switch. Telefonda GÖRÜLMEDİ.

@@ -44,7 +44,7 @@ async function ttsPlayChunk(n,at){const S=T;if(!S)return;S.n=n;S.sw=true;state=3
  try{blob=await ttsGet(S,n)}catch(e){if(T!==S)return;S.sw=false;state=2;setBtns();toast('Ses üretilemedi: '+(e.message||e));return}
  if(T!==S||S.n!==n)return;const a=audio(),u=URL.createObjectURL(blob),old=S.url;S.url=u;a.src=u;a.playbackRate=pl().rate;a.onloadedmetadata=()=>{if(at>0)try{a.currentTime=Math.min(at,Math.max(0,a.duration-.3))}catch(e){}};
  try{await a.play()}catch(e){toast('Oynatma başlamadı, ▶ düğmesine dokun')}S.sw=false;if(old)URL.revokeObjectURL(old);ttsGet(S,n+1).catch(()=>{});ttsGet(S,n+2).catch(()=>{})}
-function ttsEnded(){const S=T;if(!S)return;if(S.n+1<S.chunks.length){ttsPlayChunk(S.n+1,0);return}setTtsPos(S.id,0,0);if(pl().rep==='one'){ttsPlayChunk(0,0);return}window.plStep(1,true)}
+function ttsEnded(){const S=T;if(!S)return;if(S.n+1<S.chunks.length){ttsPlayChunk(S.n+1,0);return}hearEnd(byId(S.id),(A.duration||0)*S.chunks.length);setTtsPos(S.id,0,0);if(pl().rep==='one'){ttsPlayChunk(0,0);return}window.plStep(1,true)}
 function ttsStart(t){if(hasAu(t)){const[,s]=ttsPos(t.id);T={id:t.id,chunks:[0],len:0,n:0,url:null,sw:false,au:t.au,loc:!!t.auLocal};ttsPlayChunk(0,s);return true}const chunks=ttsChunks(t);if(!chunks.length){toast('Bu dersin okunacak metni yok');return false}const[n,s]=ttsPos(t.id);T={id:t.id,chunks,len:t.t.length,n:0,url:null,sw:false};ttsPlayChunk(Math.min(n,chunks.length-1),s);return true}
 function ttsStop(){try{A&&A.pause()}catch(e){}if(T&&T.url)URL.revokeObjectURL(T.url);T=null}
 // ---- arayüz
@@ -67,7 +67,8 @@ async function load(i,auto){const p=pl();if(!p.ids.length)return;p.i=Math.max(0,
 window.plPlay=i=>load(i);
 window.plToggle=async()=>{if(T){const a=audio();if(a.paused)a.play().catch(()=>{});else a.pause();return}if(!P||!ready||!loadedId){return load(pl().i)}if(state===1)P.pauseVideo();else P.playVideo()};
 window.plStep=(d,auto)=>{const p=pl();if(!p.ids.length)return;let n=p.i+d;if(n>=p.ids.length){if(p.rep==='off'&&auto){state=2;setBtns();return}n=0}if(n<0)n=p.ids.length-1;setPos(p.ids[p.i],0);setTtsPos(p.ids[p.i],0,0);load(n,auto)};
-function plEnded(){const p=pl();setPos(p.ids[p.i],0);if(p.rep==='one'){P.seekTo(0);P.playVideo();return}plStep(1,true)}
+/* v962: dinleme sayacı (library.js lxHearTick) */const hearEnd=(x,du)=>{try{window.lxHearEnd&&lxHearEnd(x,du)}catch(e){}},hearTick=(x,t)=>{try{window.lxHearTick&&lxHearTick(x,t,pl().rate)}catch(e){}};
+function plEnded(){const p=pl();try{hearEnd(byId(p.ids[p.i]),P.getDuration()||0)}catch(e){}setPos(p.ids[p.i],0);if(p.rep==='one'){P.seekTo(0);P.playVideo();return}plStep(1,true)}
 window.plRep=()=>{const p=pl();p.rep={all:'one',one:'off',off:'all'}[p.rep]||'all';save();setBtns()};
 window.plRate=()=>{const p=pl(),r=[1,1.25,1.5,0.75],i=r.indexOf(p.rate);p.rate=r[(i+1)%r.length];save();setBtns();try{P&&P.setPlaybackRate(p.rate)}catch(e){}if(A)A.playbackRate=p.rate};
 window.plSeek=v=>{try{if(T){const a=audio(),f=T.chunks.length*v/1000,n=Math.min(T.chunks.length-1,Math.floor(f));if(n===T.n&&a.duration)a.currentTime=(f-n)*a.duration;else ttsPlayChunk(n,0);return}if(P&&ready){const d=P.getDuration()||0;P.seekTo(d*v/1000,true)}}catch(e){}};
@@ -123,10 +124,10 @@ window.plLayout=function(){if(started&&playLang&&playLang!==D.lang){window.plSto
  plPlace(full);
  const slot=document.getElementById('plslot');if(slot){const vis=has&&!away&&!stash,hh=()=>{slot.style.height=(full&&vis?Math.min(host.offsetHeight,Math.round(innerHeight*.7))+10:0)+'px';plPlace(full)};hh();requestAnimationFrame(hh);if(window.ResizeObserver){if(!host.__ro){host.__ro=new ResizeObserver(()=>{const sl=document.getElementById('plslot');if(sl&&host.classList.contains('full')&&!host.classList.contains('off')&&!host.classList.contains('stash')){sl.style.height=Math.min(host.offsetHeight,Math.round(innerHeight*.7))+10+'px';plPlace(true)}});host.__ro.observe(host)}}}
  if(typeof fill==='function'&&full)try{fill()}catch(e){}}
-setInterval(()=>{try{if(T&&A){if(state===1&&!T.sw){setTtsPos(T.id,T.n,A.currentTime)}
+setInterval(()=>{try{if(T&&A){if(state===1&&!T.sw){setTtsPos(T.id,T.n,A.currentTime);hearTick(byId(T.id),T.n*1e4+A.currentTime)}
  if(T.au&&A.duration&&isFinite(A.duration)&&'mediaSession' in navigator&&navigator.mediaSession.setPositionState){try{navigator.mediaSession.setPositionState({duration:A.duration,playbackRate:A.playbackRate||1,position:Math.min(A.currentTime,A.duration)})}catch(e){}}
  if(!T.pre&&T.n===T.chunks.length-1&&A.duration&&A.duration-A.currentTime<45){T.pre=1;const p=pl(),nx=byId(p.ids[(p.i+1)%p.ids.length]);if(nx&&nx.id!==T.id&&!hasAu(nx)&&ttsFor(nx)&&hasKey()){const c=ttsChunks(nx);if(c.length)ttsGet({id:nx.id,chunks:c,len:nx.t.length},Math.min(ttsPos(nx.id)[0],c.length-1)).catch(()=>{})}}const s=$h('#plseek'),d=A.duration;if(s&&d&&document.activeElement!==s)s.value=Math.round(1000*(T.n+A.currentTime/d)/T.chunks.length);return}
- if(!P||!ready||!loadedId)return;const c=P.getCurrentTime(),d=P.getDuration();if(state===1)setPos(loadedId,c);const s=$h('#plseek');if(s&&d&&document.activeElement!==s)s.value=Math.round(1000*c/d)}catch(e){}},1000);
+ if(!P||!ready||!loadedId)return;const c=P.getCurrentTime(),d=P.getDuration();if(state===1){setPos(loadedId,c);hearTick(byId(loadedId),c)}const s=$h('#plseek');if(s&&d&&document.activeElement!==s)s.value=Math.round(1000*c/d)}catch(e){}},1000);
 if('mediaSession' in navigator){const h=(n,f)=>{try{navigator.mediaSession.setActionHandler(n,f)}catch(e){}};h('play',()=>window.plToggle());h('pause',()=>window.plToggle());h('nexttrack',()=>window.plStep(1));h('previoustrack',()=>window.plStep(-1));h('seekbackward',()=>window.plBack5());h('seekto',d=>{try{if(T&&A&&d&&d.seekTime!=null)A.currentTime=d.seekTime;else if(P&&d)P.seekTo(d.seekTime,true)}catch(e){}});h('seekforward',()=>{try{if(T){const a=audio();a.currentTime=Math.min(a.duration||1e9,a.currentTime+10)}else if(P)P.seekTo(P.getCurrentTime()+10,true)}catch(e){}})}
 function wrapDraw(){if(typeof draw!=='function'||draw.__pl)return;const _d=draw;const w=function(){const r=_d.apply(this,arguments);try{plLayout()}catch(e){}return r};w.__pl=1;window.draw=draw=w}
 wrapDraw();window.addEventListener('load',()=>{wrapDraw();setTimeout(wrapDraw,300);setTimeout(wrapDraw,1500)});

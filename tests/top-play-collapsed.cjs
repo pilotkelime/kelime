@@ -11,7 +11,7 @@ for(const w of [384,360,340]){const p=await(await b.newContext({viewport:{width:
    D.texts.push({id:'tt'+l,l,n:'Metin',t:(S[l].join(' ')+' ').repeat(40)});const ti=D.texts.length-1;const o={};
    for(const m of ['page','scroll','sent'])for(const col of [true,false]){D.vlMode=m;openL(ai);await W(450);vlUiSet(col,false);await W(250);
     const h=document.querySelector('.vl-sentence-head'),tm=h.querySelector('.vl-time').getBoundingClientRect(),cp=h.querySelector('.vl-compact-play'),shown=getComputedStyle(cp).display!=='none'&&getComputedStyle(cp).visibility!=='hidden'/* v935: yeri ayrılı, yalnız görünmez */,q=cp.getBoundingClientRect();
-    const items=[h.querySelector('.vl-time'),cp,...h.querySelectorAll('.vsb>*')].filter(e=>e.offsetParent&&getComputedStyle(e).display!=='none').map(e=>e.getBoundingClientRect()).sort((a,c)=>a.left-c.left);
+    const items=[h.querySelector('.vl-time'),...h.querySelectorAll('.vsb>*')].filter(e=>e.offsetParent&&getComputedStyle(e).display!=='none').map(e=>e.getBoundingClientRect()).sort((a,c)=>a.left-c.left);
     let overlap=false;for(let i=1;i<items.length;i++)if(items[i].left<items[i-1].right-0.5)overlap=true;
     o[m+(col?'-kapalı':'-açık')]={shown,next:shown?Math.round(q.left-tm.right):null,size:shown?[Math.round(q.width),Math.round(q.height)]:null,overlap,fit:items.every(x=>x.left>=0&&x.right<=innerWidth+0.5),sameRow:shown?Math.abs((q.top+q.height/2)-(tm.top+tm.height/2))<=3:null}}
    // metin dersi
