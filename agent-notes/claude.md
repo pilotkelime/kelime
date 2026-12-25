@@ -1534,3 +1534,9 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - LX_VIDSYNC değeri 0 = denetlenemeyen video: ders ses kaydıyla açılır (lxVidUnsure), düğme videoya geçirir. Videosu açılmayan ders sesi varsa kendiliğinden sese döner (vlMediaError).
 - x.vsh = elle ince ayar (sn), Okuma menüsü 'YAZI VİDEOYLA KAYIYORSA' (lxVidNudge ±0,5). 'YouTube'da devam et' artık videonun kendi saniyesiyle açar.
 - Test: video-sync-v936 (8 bölüm).
+## 25.12.2026 — v941: yapay zekâ menüsü (Pilot: "ChatGPT'ye bastım, ulaşım doğru değil; menüde ne yazıyorsa o konuda talimatıyla direkt açılsın")
+- library.js CLP / LX_AI_ROWS / lxAiText / claudeGo: 6 satır (konuş, shadowing, özetle, gramer, açıkla, alıştırma), her biri kendi talimatıyla. Talimat başta, ders metni sonda; talimata asistan adı yazma.
+- Bağlantı LX_AI_MAX=3500 kodlanmış karakteri aşmaz (ChatGPT uzun adreste HTTP 431); sığmayan metin cümle sonunda kesilir, tam metin panoda.
+- Açma tek <a target=_blank>, dokunuşla aynı anda. ESKİ HATA: await + setTimeout + window.open null → location.href ikinci sayfa açıyordu. Geri koyma.
+- 'ChatGPT ile sesli sohbet' satırı kaldırıldı ('Dersi konuşalım' ile aynıydı). ChatGPT kutusunda gönderilmemiş eski yazı varsa bağlantıdaki metni yok sayar (onların davranışı; menü altında yazıyor).
+- Test: ai-menu-v941 (4 dil, 4 görünüm, 2 asistan, 96 açılış). Gerçek ChatGPT/Claude uygulamasında GÖRÜLMEDİ.
