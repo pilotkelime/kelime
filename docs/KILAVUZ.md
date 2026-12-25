@@ -218,13 +218,14 @@ Her şey sade, ortalı ve tek yerdedir; aynı işi yapan iki düğme olmaz.
 | M8 | Özelliklerde başka markanın adı kullanılmaz. Gerçek Anki dosyalarının (.apkg) ve LingQ aktarımının adı kalır, çünkü o uygulamaları anlatır. | Geçti (Lexi modu, v946) |
 | M9 | Koyu temada lacivert ton kullanılmaz. | Test yok |
 | M10 | Dersteki yapay zekâ menüsünde her satır kendi talimatıyla ve yalnız açık olan dersin metniyle açılır. | Test geçti (v942); telefonda görülmedi |
-| M11 | Dersin üst çubuğunda, geri okunun yanında ev simgesi vardır; ana sayfaya götürür. | Geçti (v966); telefonda görülmedi |
+| M11 | Dersin üst çubuğunda, geri okunun yanında içinde Lexora sembolü olan ev vardır; ana sayfaya götürür. | Geçti (v968); telefonda görülmedi |
 | M12 | Tekrar sayfasında iki yol vardır: Atölye (eski adı Seviye modu; bütün çalışma modları) ve Lexi modu (aralıklı tekrar). | Geçti (v967); telefonda görülmedi |
 
 ### Yapılan işler: kütüphane, video ve menüler
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 25.12 | v968 | Dersteki ev simgesinin içine Lexora sembolü geldi | library.js `LX_HOME` | M11 |
 | 25.12 | v967 | Tekrar sayfasındaki “Seviye modu”nun adı “Atölye” oldu; ayrı Gramer kutusu kalktı | ankidroid.js `revChooser` | M12, G1 |
 | 25.12 | v966 | Dersteki ana sayfa düğmesi Lexora simgesi yerine ev oldu ve büyüdü | library.js `lessonLogoBtn` | M11 |
 | 25.12 | v959 | Ders sonuna ve bitiş sayfasına “Sonraki ders” geldi; sıradaki ders depodaysa kendisi iniyor | library.js `lxNextLes`, `lxFinSkip` | L17 |

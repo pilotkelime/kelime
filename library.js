@@ -282,7 +282,9 @@ function pagesOf(t){const key=t.id+':'+t.t.length;if(pgCache[key])return pgCache
  if(st<t.t.length&&t.t.slice(st).trim())out.push([st,t.t.length]);if(!out.length)out.push([0,t.t.length]);return pgCache[key]=out}
 // LingQ okuyucu: üstte ilerleme + coin, metin kutusuz; altta sesli okuma çubuğu; sayfayı kaydırarak çevir
 // v933 (Pilot): derste de Lexora simgesi = doğrudan ana sayfa (iki üç kademe geri basmadan); ← bir önceki yere döner
-function lessonLogoBtn(){return'<button type="button" class="vx vlogo" onclick="goHome()" title="Ana sayfa" aria-label="Ana sayfa">'+lxIcon('home','solo')+'</button>'}
+// v968 (Pilot): Lexora sembollü ev. Çizgiler yazı renginde (her temada okunur), arka sayfa turkuaz, ayraç altın
+const LX_HOME='<svg class="lx-home" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.3 10.3 10.6 3.3a2.2 2.2 0 0 1 2.8 0l8.300 7v8.700a2.300 2.300 0 0 1-2.300 2.300H4.600a2.300 2.300 0 0 1-2.300-2.300Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><g transform="translate(-.7 -.2)"><path d="M7.600 9.300h1.200v6.200c0 .7.300 1 .9 1.200 1 .3 1.900.9 2.300 1.900-1.300-.9-2.500-1.100-3.700-1.100-.5 0-.7-.3-.7-.7Z" fill="#17a79d"/><path d="M10.200 7.600c1 0 1.900.4 1.900 1.300v4.700c2.500-.4 4.600.3 5.800 1.600-2.200-.2-4.100.2-5.800 1.500-.7-.6-1.300-.8-1.900-1Z" fill="currentColor"/><path d="M14.500 16.300l1.900-.2v3l-.95-.7-.95.7Z" fill="#e8a530"/></g></svg>';
+function lessonLogoBtn(){return'<button type="button" class="vx vlogo" onclick="goHome()" title="Ana sayfa" aria-label="Ana sayfa">'+LX_HOME+'</button>'}
 function lessonHomeIcon(){return lxIcon('home','solo')}
 function lessonBackIcon(){return'<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M4 12h11M8.5 7.5L4 12l4.5 4.5"/></svg>'}
 function lessonBack(){goHome('back')}

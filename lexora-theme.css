@@ -5480,7 +5480,7 @@ body.study-focus #p:has(>.qbox>.sstrip){padding-bottom:calc(8px + env(safe-area-
 /* v933: başka dildeki cümlenin kelimeleri soluk */
 html .w.fr{background:none!important;box-shadow:none!important;border-color:transparent!important;color:inherit!important;opacity:.55}
 /* v933: ders üst çubuğunda Lexora simgesi (ana sayfa) */
-.vtop .vlogo{display:grid;place-items:center;padding:0}/* v966 (Pilot): Lexora simgesi yerine ev, geri okuyla aynı boyda */#v .lq5 .vtop .vx.vlogo svg.lx-i{display:block;width:36px!important;height:36px!important;margin:0}
+.vtop .vlogo{display:grid;place-items:center;padding:0}/* v966 (Pilot): Lexora simgesi yerine ev, geri okuyla aynı boyda */#v .lq5 .vtop .vx.vlogo svg.lx-home{display:block;width:40px!important;height:40px!important;margin:0}
 
 /* v935: DERS ÜST SATIRI TEK DÜZEN (cümle · sayfa · kaydırma · metin dersi). Her düğmenin yeri sabit; alt çubuk gizlenince oynat, süreyle düğmeler arasındaki AYRILMIŞ yerde çıkar, hiçbir şey kaymaz.
    Bu satır için başka yere kural YAZMA; ölçü değişecekse yalnız --k (düğme eni) ve --g (anlam düğmesi eni). */
