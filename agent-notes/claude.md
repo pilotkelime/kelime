@@ -1691,3 +1691,5 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 ## 25.12.2026 — v970: SÖZLÜKTE BAYRAK HER DOKUNUŞTA KONUR (ChatGPT raporu G-03; Pilot "bayrak sorununu da düzelt")
 - NEDEN: kaydırmadan hemen sonraki dokunuşta Chrome pointerdown/up gönderip click göndermiyor (eskide 60 ms sonra 38/38 başarısız, 350 ms sonra 0). lxTapNow(kutu): düğmeyi touchend ile çalıştırır, ardından click gelmez.
 - Kaydırmadan hemen sonra dokunulan her yeni düğmede lxTapNow kullan (şimdi: bayrak şeridi, lxSwUndo çubuğu). Test: swipe-fast-tap-v970.
+
+## 25.12.2026 — v971: Bayrak menüsünde kırmızı/sarı simge diğerleriyle aynı boy ve sütunda (ChatGPT raporu G-02). Test flag-menu-align artık boyu ve direk çizgisini de ölçer.
