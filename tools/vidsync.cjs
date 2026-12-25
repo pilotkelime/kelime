@@ -7,7 +7,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm'),root=path.join(__di
 const ctx={};ctx.window=ctx;vm.createContext(ctx);
 const lq=fs.readFileSync(path.join(root,'lingqlib.js'),'utf8'),cut=(a,b)=>lq.slice(lq.indexOf(a),lq.indexOf(b));
 vm.runInContext(fs.readFileSync(path.join(root,'videomap.js'),'utf8')+'\n'+cut('function lqTsOf','// Paketteki ders bilgisinden')+';globalThis.T={lxVidMatch,lxVidAnch,lxVidMapId:(l,id)=>String((LX_VIDMAP[l]||{})[id]||"").replace("~",""),lqCues}',ctx);
-const T=ctx.T,STAMP=1;
+const T=ctx.T,STAMP=2;
 function bake(l,L,caps,vid){vid=vid||T.lxVidMapId(l,L.lqid);if(!vid)throw new Error('videomap.js içinde bu dersin videosu yok: '+l+':'+L.lqid);
  const r=T.lqCues(L.sents||[],L.ts||[],+L.dur||0);if(!r)throw new Error('dersin cümlesi yok');const rows=r.cues,C=caps.map(c=>Array.isArray(c)?{a:+c[0],z:+c[1],t:c[2]}:c).filter(c=>c.t);
  const m=T.lxVidMatch(rows,C);const c=m.at.map(v=>v==null?null:+v.toFixed(2));

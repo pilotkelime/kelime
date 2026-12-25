@@ -31,18 +31,21 @@ function lxVidAnch(rows,at){const P=[];rows.forEach((r,i)=>{const a=+r.a,v=at[i]
  const W=[];for(const[a,v]of K){const l=W[W.length-1];if(l&&a-l[0]<.05)continue;W.push([+a.toFixed(2),+Math.max(v,l?l[1]+.01:0).toFixed(2)])}return W}
 const lxVidMap=(W,t,f,g)=>{const n=W.length;if(!n)return t;if(t<=W[0][f])return Math.max(0,W[0][g]+(t-W[0][f]));if(t>=W[n-1][f])return W[n-1][g]+(t-W[n-1][f]);let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(W[m][f]<=t)lo=m;else hi=m}const d=W[hi][f]-W[lo][f];return d>0?W[lo][g]+(t-W[lo][f])*(W[hi][g]-W[lo][g])/d:W[hi][g]};
 // eski kayıt (x.yv.o = [[dersteki sn, fark], …] basamakları) çapaya çevrilir
-const lxVidW0=x=>{const y=x&&x.yv;if(!y||y.bad)return null;if(Array.isArray(y.w)&&y.w.length)return y.w;if(Array.isArray(y.o)&&y.o.length&&y.o.some(s=>Math.abs(s[1])>.05)){const W=[];y.o.forEach((s,i)=>{if(i)W.push([+(s[0]-.01).toFixed(2),+(s[0]-.01+y.o[i-1][1]).toFixed(2)]);W.push([s[0],+(s[0]+s[1]).toFixed(2)])});for(let i=1;i<W.length;i++)if(W[i][1]<=W[i-1][1])W[i][1]=+(W[i-1][1]+.01).toFixed(2);return W}return null};
+// y.c = cümle sırasına göre videodaki sn (cümle sayısı aynı kaldıkça geçerli): çapalar dersin O ANKİ cümle zamanlarından kurulur
+const lxVidWc=new WeakMap();
+const lxVidW0=x=>{const y=x&&x.yv;if(!y||y.bad)return null;if(Array.isArray(y.c)&&(x.cues||[]).length===y.c.length){let g=y.c.length;for(const q of x.cues)g=(g*31+Math.round((+q.a||0)*100))%2147483647;const m=lxVidWc.get(x);if(m&&m.c===y.c&&m.g===g)return m.W;let W=lxVidAnch(x.cues,y.c);if(W.length<2)W=null;lxVidWc.set(x,{c:y.c,g,W});return W}if(Array.isArray(y.w)&&y.w.length)return y.w;if(Array.isArray(y.o)&&y.o.length&&y.o.some(s=>Math.abs(s[1])>.05)){const W=[];y.o.forEach((s,i)=>{if(i)W.push([+(s[0]-.01).toFixed(2),+(s[0]-.01+y.o[i-1][1]).toFixed(2)]);W.push([s[0],+(s[0]+s[1]).toFixed(2)])});for(let i=1;i<W.length;i++)if(W[i][1]<=W[i-1][1])W[i][1]=+(W[i-1][1]+.01).toFixed(2);return W}return null};
 // x.vsh: elle ince ayar (sn). + = yazı erken geliyordu, geciktir. Hazır eşlemenin üstüne eklenir; ses kaydını etkilemez.
 const lxVidW=x=>{const W=lxVidW0(x),s=+(x&&x.vsh)||0;return s?(W||[[0,0]]).map(([a,v])=>[a,v+s]):W};
 function lxVidNudge(d){const x=D.texts[cur];if(!x||tab!=='vlesson')return;let t=vlPosNow(x),play=false;try{play=vlPlayingNow()}catch(_){}const W0=lxVidW(x),v=W0?lxVidTo(W0,t):t;x.vsh=d?Math.round(((+x.vsh||0)+d)*10)/10:0;if(!x.vsh)delete x.vsh;x.mt=Date.now();save();const W=lxVidW(x);vlCarry={lessonId:x.id||String(cur),time:W?lxVidFrom(W,v):v,playing:play};vlStop(true);draw();toast(x.vsh?'Yazı '+Math.abs(x.vsh).toLocaleString('tr')+' sn '+(x.vsh>0?'geciktirildi':'öne alındı'):'İnce ayar sıfırlandı')}
 const lxVidTo=(W,t)=>lxVidMap(W,t,0,1),lxVidFrom=(W,v)=>lxVidMap(W,v,1,0);
-let lxVidWrapOn=false;
-function lxVidWrap(x,mk,opt){const W=lxVidW(x);lxVidWrapOn=!!W;if(!W)return mk(opt);let P=null;const wrap=p=>new Proxy(p,{get(t,k){if(k==='getCurrentTime')return()=>lxVidFrom(W,+t.getCurrentTime()||0);if(k==='getDuration')return()=>{const d=+t.getDuration()||0;return d?lxVidFrom(W,d):0};if(k==='seekTo')return(s,...z)=>t.seekTo(lxVidTo(W,+s||0),...z);const v=t[k];return typeof v==='function'?v.bind(t):v},set(t,k,v){t[k]=v;return true}});
- const ev={};for(const[k,f]of Object.entries(opt.events||{}))ev[k]=e=>f({data:e&&e.data,target:P||(P=wrap(e.target))});const pv={...(opt.playerVars||{})};pv.start=Math.floor(lxVidTo(W,+pv.start||0));const p=mk({...opt,playerVars:pv,events:ev});return P||(P=wrap(p))}
+// v952: oynatıcı HER ZAMAN sarılır ve eşleme her okumada dersten taze alınır: eşleme sonradan gelse, ses hizalaması cümle zamanlarını değiştirse, pencere açık olsa bile
+// ekrandaki video yeniden kurulmadan o anda düzelir.
+function lxVidWrap(x,mk,opt){let P=null;const wrap=p=>new Proxy(p,{get(t,k){if(k==='getCurrentTime')return()=>{const v=+t.getCurrentTime()||0,W=lxVidW(x);return W?lxVidFrom(W,v):v};if(k==='getDuration')return()=>{const d=+t.getDuration()||0,W=lxVidW(x);return d&&W?lxVidFrom(W,d):d};if(k==='seekTo')return(s,...z)=>{const W=lxVidW(x);return t.seekTo(W?lxVidTo(W,+s||0):s,...z)};const v=t[k];return typeof v==='function'?v.bind(t):v},set(t,k,v){t[k]=v;return true}});
+ const ev={};for(const[k,f]of Object.entries(opt.events||{}))ev[k]=e=>f({data:e&&e.data,target:P||(P=wrap(e.target))});const pv={...(opt.playerVars||{})},W=lxVidW(x);if(W)pv.start=Math.floor(lxVidTo(W,+pv.start||0));const p=mk({...opt,playerVars:pv,events:ev});return P||(P=wrap(p))}
 // Cümle başına video anları (c: [sn | null]) derse yazılır. Dersin kendi (LingQ) zamanı gerçekse çapa olur, ses kaydına dokunulmaz;
 // zamanı tahminiyse ya da hiç yoksa cümle zamanlarının kendisi videodan kurulur. end: videodaki son konuşmanın bittiği sn.
-function lxVidPut(x,id,rows,c,end,extra){const real=!!(x.cues||[]).length&&!x.cueEst&&x.cues.some(q=>q.a>0);
- if(real){const W=lxVidAnch(rows,c);if(W.length<2)return false;x.yv={id,w:W,...extra}}
+function lxVidPut(x,id,rows,c,end,extra){const real=!!(x.cues||[]).length&&(!x.cueEst||!!x.au)&&x.cues.some(q=>q.a>0);
+ if(real){if(lxVidAnch(rows,c).length<2)return false;x.yv={id,c:c.map(v=>v==null?null:+(+v).toFixed(2)),...extra}}
  else{const n=rows.length,q=rows.map((r,i)=>({a:c[i]==null?null:+c[i],b:null,t:r.t,...(r.tr?{tr:r.tr}:{})}));if(!q.some(z=>z.a!=null))return false;end=Math.max(+end||0,...q.map(z=>z.a||0));
   // eşleşmeyen cümleler iki komşusunun arasına, uzunluklarıyla orantılı yerleşir
   const len=q.map(z=>Math.max(4,z.t.length));let i=0;while(i<n){if(q[i].a!=null){i++;continue}let j=i;while(j<n&&q[j].a==null)j++;const st=i?i-1:i,s=i?q[i-1].a:Math.max(0,(j<n?q[j].a:end)-.4*len.slice(i,j).reduce((u,v)=>u+v,0)/5),e=j<n?q[j].a:end;let tot=0;for(let k=st;k<j;k++)tot+=len[k];let acc=i?len[i-1]:0;for(let k=i;k<j;k++){q[k].a=s+(e-s)*acc/Math.max(1,tot);acc+=len[k]}i=j}
@@ -61,6 +64,8 @@ const lxVidStamp=x=>lxVidHas(x)?LX_VIDSYNC[x.l][x.lqid]:0;
 async function lxVidBaked(x){if(!lxVidHas(x)||x.yv&&x.yv.k===lxVidStamp(x))return false;let e=null;
  try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000),r=await fetch('vidsync/'+x.l+'/'+x.lqid+'.json',{signal:ac.signal});clearTimeout(tm);if(r.ok)e=await r.json()}catch(_){}
  if(!e||!e.v||!Array.isArray(e.c))return false;const rows=lxVidRows(x),cur=typeof ytId==='function'?ytId(x):'';if(cur&&cur!==e.v&&!(x.yv&&x.yv.id===cur))return false;
+ // sesli derste cümle zamanları LingQ'nun kendi zamanıdır (e.t); önceki sürümde video zamanıyla değişmiş ya da tahmini kalmış olan geri yazılır. Kullanıcının kendi sesi (auLocal) hariç
+ if(x.au&&!x.auLocal&&rows===x.cues&&Array.isArray(e.t)&&e.t.length===rows.length&&(x.cueEst||rows.some((q,i)=>Math.abs((+q.a||0)-e.t[i])>.3))){rows.forEach((q,i)=>{q.a=e.t[i];q.b=e.t[i+1]??Math.max(+x.dur||0,e.t[i]+2);delete q._vlA;delete q._vlB});delete x.cueEst;delete x.cueAl;delete x.alStat}
  if(rows.length===e.c.length)return lxVidPut(x,e.v,rows,e.c,e.e,{k:lxVidStamp(x)});
  // telefondaki cümle sayısı paketten farklı (cümle bölünmüş/birleşmiş): dosyadaki ders zamanlarıyla (t) çapalanır
  if(!Array.isArray(e.t)||e.t.length!==e.c.length||x.cueEst||!(x.cues||[]).some(q=>q.a>0))return false;const la=e.t[e.t.length-1],lb=+x.cues[x.cues.length-1].a||0;if(Math.abs(la-lb)>20)return false;
@@ -69,14 +74,16 @@ async function lxVidBaked(x){if(!lxVidHas(x)||x.yv&&x.yv.k===lxVidStamp(x))retur
 const lxVidUnsure=x=>!!(x&&x.au&&x.lqid&&!x.yv&&!x.vsh&&typeof LX_VIDSYNC==='object'&&LX_VIDSYNC[x.l]&&LX_VIDSYNC[x.l][x.lqid]===0);
 const lxVidSeen=new Set();
 async function lxVidTry(x){if(!x||!x.lqid||lxVidSeen.has(x.lqid))return;const mid=lxVidMapId(x),old=!!(x.yv&&!x.yv.bad&&x.yv.o&&!x.yv.w&&!x.yv.g&&x.yv.id),has=lxVidHas(x)&&!(x.yv&&x.yv.k===lxVidStamp(x));
- const cand=lxVidCand(x),id=cand||(old?x.yv.id:'');if(!has&&!id)return;lxVidSeen.add(x.lqid);const t0=Date.now(),loose=!!(cand?lxVidLoose(x):x.yt)&&vlMediaChoices.get(x)!=='audio',had=!!x.yt,wrapped=lxVidWrapOn;let ok=false,did=false;
+ const cand=lxVidCand(x),id=cand||(old?x.yv.id:'');if(!has&&!id)return;lxVidSeen.add(x.lqid);const t0=Date.now(),loose=!!(cand?lxVidLoose(x):x.yt)&&vlMediaChoices.get(x)!=='audio',had=!!x.yt,vid0=vlVideoId(x);let ok=false,did=false;
  if(has){try{ok=await lxVidBaked(x)}catch(_){ok=false}did=ok}
  if(!ok){if(!id||typeof youtubeCaptionKey!=='function'||!youtubeCaptionKey()){if(has)lxVidSeen.delete(x.lqid);return}let caps;
   try{const r=await youtubeTranscriptCaptions(id,x.l,false);caps=Array.isArray(r)?r:r&&r.cues}catch(_){return}if(!Array.isArray(caps)||!caps.length||(cand?lxVidCand(x)!==id:!(x.yv&&x.yv.id===id)))return;
   ok=lxVidDecide(x,id,caps);did=true}
  x.mt=Date.now();save();if(!ok&&(!loose||had))return;const here=(tab==='lesson'||tab==='vlesson')&&D.texts[cur]===x;if(!here)return;
+ // aynı video zaten ekranda: oynatıcı eşlemeyi kendisi taze okur, yeniden kurmaya gerek yok
+ if(ok&&tab==='vlesson'&&loose&&vid0===vlVideoId(x)){vlIdx=-1;try{vlMediaSync()}catch(_){}return}
  let play=false;try{play=vlPlayingNow()||!!rdOn}catch(_){}const busy=!!document.getElementById('sh2')||!!document.querySelector('#sh:not(:empty),#lxpk');
  // Video zaten ekrandaysa yalnız oynatıcı doğru zamanla yeniden kurulur; çalıyorsa kaldığı yerden çalar.
- if(tab==='vlesson'&&loose&&!busy){let t=vlPosNow(x);const W=ok&&lxVidW(x);if(W&&!wrapped)t=lxVidFrom(W,t);vlCarry={lessonId:x.id||String(cur),time:t,playing:play};vlStop(true);draw();if(!ok)toast('Bulunan video bu dersin metnine uymadı; ders kendi sesiyle açıldı',4500);return}
+ if(tab==='vlesson'&&loose&&!busy){let t=vlPosNow(x);vlCarry={lessonId:x.id||String(cur),time:t,playing:play};vlStop(true);draw();if(!ok)toast('Bulunan video bu dersin metnine uymadı; ders kendi sesiyle açıldı',4500);return}
  if(!ok||had)return;
  if(!play&&Date.now()-t0<9000&&!busy){if(tab==='vlesson'){vlCarry={lessonId:x.id||String(cur),time:vlPosNow(x),playing:false};vlStop(true);draw()}else openL(cur);toast('🎬 Bu dersin videosu bulundu')}else toast('🎬 Bu dersin videosu bulundu; dersi yeniden açınca videolu gelir',4500)}

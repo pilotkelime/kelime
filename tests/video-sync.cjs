@@ -13,11 +13,11 @@ const open=async o=>{const p=await(await b.newContext({viewport:{width:412,heigh
   localStorage.removeItem('lexora-youtube-caption-key');window.__calls=0;youtubeTranscriptCaptions=async()=>{window.__calls++;throw new Error('anahtar yok')};
   const S=o.TS.map((_,i)=>i===37?'(Applause)':'Sentence number '+i+' of the talk is spoken here.');
   const x={id:'t',lqid:127610,c:'c',l:'en',n:'Derek Sivers: Keep your goals to yourself',t:S.join(' '),au:'https://x.test/a.mp3',dur:207,cues:S.map((t,i)=>({a:o.est?i*5:o.TS[i],b:o.est?i*5+5:(o.TS[i+1]||207.84),t,tr:'ç'+i}))};
-  if(o.est)x.cueEst=207;if(o.noau)delete x.au;if(o.noau)x.yt='https://www.youtube.com/watch?v=NHopJHSlVo4';if(o.split){const q=x.cues[5];x.cues.splice(5,1,{...q,b:28},{...q,a:28})}if(o.unsure)LX_VIDSYNC.en[127610]=0;if(o.old){x.yt='https://www.youtube.com/watch?v=NHopJHSlVo4';x.yv={id:'NHopJHSlVo4',o:[[0,-3.9]],r:.9}}
+  if(o.est)x.cueEst=207;if(o.noau)delete x.au;if(o.noau)x.yt='https://www.youtube.com/watch?v=NHopJHSlVo4';if(o.split){const q=x.cues[5];x.cues.splice(5,1,{...q,b:28},{...q,a:28})}if(o.unsure)LX_VIDSYNC.en[127610]=0;if(o.broken){o.broken.forEach((v,i)=>{if(v!=null)x.cues[i].a=v});x.yt='https://www.youtube.com/watch?v=NHopJHSlVo4';x.yv={id:'NHopJHSlVo4',k:1}}if(o.sheet){const m=document.createElement('div');m.id='sh2';document.body.append(m)}if(o.old){x.yt='https://www.youtube.com/watch?v=NHopJHSlVo4';x.yv={id:'NHopJHSlVo4',o:[[0,-3.9]],r:.9}}
   if(o.mode)D.vlMode=o.mode;D.trFixV=2;D.lang='en';D.words={};D.courses=[{id:'c',l:'en',n:'TED'}];D.texts=[x];save();openL(0)},{...o,TS});
- if(!o.unsure)await p.waitForFunction(()=>D.texts[0].yv&&D.texts[0].yv.k===1,null,{timeout:8000});await p.waitForTimeout(700);return p};
+ if(!o.unsure)await p.waitForFunction(()=>D.texts[0].yv&&D.texts[0].yv.k===2,null,{timeout:8000});await p.waitForTimeout(700);return p};
  // 1) gerçek zamanlı ders: çapalar, video kimliği, anahtar istenmez, ses kaydının zamanı değişmez
- let p=await open({}),r=await p.evaluate(()=>{const x=D.texts[0];return{yt:x.yt,w:x.yv.w,k:x.yv.k,a:x.cues.map(c=>c.a),id:window.__pl&&window.__pl.opt.videoId,tab,calls:window.__calls,made:window.__made}});
+ let p=await open({}),r=await p.evaluate(()=>{const x=D.texts[0];return{yt:x.yt,w:lxVidW(x),k:x.yv.k,a:x.cues.map(c=>c.a),id:window.__pl&&window.__pl.opt.videoId,tab,calls:window.__calls,made:window.__made}});
  assert.equal(r.yt,'https://www.youtube.com/watch?v=NHopJHSlVo4');assert.equal(r.id,'NHopJHSlVo4');assert.equal(r.tab,'vlesson');assert.equal(r.calls,0,'altyazı servisi çağrılmaz');assert.deepEqual(r.a,TS,'ses kaydının (LingQ) zamanları yerinde');
  assert.equal(r.w.length,BK.c.filter(v=>v!=null).length);
  // her cümleye gidince video TAM o cümlenin söylendiği ana gider; video o andayken yazı o cümlededir
@@ -31,11 +31,15 @@ const open=async o=>{const p=await(await b.newContext({viewport:{width:412,heigh
  for(const mode of['sent','page','list']){p=await open({mode});for(const i of[1,3,12,33,34,36]){await p.evaluate(v=>{window.__pl.st=1;window.__pl.t=v+.3},BK.c[i]);await p.waitForTimeout(650);
    r=await p.evaluate(()=>({k:vlIdx,m:D.vlMode,shown:typeof vlShownIdx==='function'?vlShownIdx():null}));assert.equal(r.k,i,mode+': video '+BK.c[i]+' sn → cümle '+i+', bulunan '+r.k)}
   assert(!p.errs.length,mode+': '+p.errs.join());await p.close()}
- // 3) cümle zamanı tahmini olan ders: zamanların kendisi videodan kurulur (boşlar komşularından)
- p=await open({est:1});r=await p.evaluate(()=>({est:D.texts[0].cueEst,a:D.texts[0].cues.map(c=>c.a),b:D.texts[0].cues.map(c=>c.b),tr:D.texts[0].cues[5].tr,w:D.texts[0].yv.w}));assert(!r.est&&!r.w&&r.tr==='ç5',JSON.stringify(r).slice(0,200));
- r.a.forEach((a,i)=>{if(BK.c[i]!=null)assert(Math.abs(a-BK.c[i])<.011,i+': '+a);if(i)assert(a>=r.a[i-1]);if(i<37)assert.equal(r.b[i],r.a[i+1])});assert(r.a[0]<r.a[1]&&r.a[37]>=r.a[36]);await p.close();
+ // 3) zamanı tahmini olan ders. Ses kaydı varsa LingQ'nun kendi zamanı yazılır ve video çapayla çevrilir (ses takibi de doğru kalır); ses yoksa zamanlar videodan kurulur
+ p=await open({est:1});r=await p.evaluate(()=>({est:D.texts[0].cueEst,a:D.texts[0].cues.map(c=>c.a),tr:D.texts[0].cues[5].tr,t:(yp.seekTo(D.texts[0].cues[34].a,true),window.__pl.t)}));assert(!r.est&&r.tr==='ç5');assert.deepEqual(r.a,TS);assert(Math.abs(r.t-BK.c[34])<.02,r.t);await p.close();
+ p=await open({est:1,noau:1});r=await p.evaluate(()=>({est:D.texts[0].cueEst,a:D.texts[0].cues.map(c=>c.a),w:lxVidW(D.texts[0])}));assert(!r.est&&!r.w);r.a.forEach((a,i)=>{if(BK.c[i]!=null)assert(Math.abs(a-BK.c[i])<.011,i+': '+a);if(i)assert(a>=r.a[i-1])});await p.close();
+ // 3b) v936–951'de ses dersinin zamanları video zamanıyla değişmişti: geri düzelir
+ p=await open({broken:BK.c});r=await p.evaluate(()=>({a:D.texts[0].cues.map(c=>c.a),t:(yp.seekTo(D.texts[0].cues[34].a,true),window.__pl.t)}));assert.deepEqual(r.a,TS);assert(Math.abs(r.t-BK.c[34])<.02,r.t);await p.close();
+ // 3c) ses hizalaması cümle zamanlarını sonradan değiştirse de video–yazı bozulmaz; eşleme pencere açıkken gelse de ekrandaki video yeniden kurulmadan düzelir
+ p=await open({sheet:1});r=await p.evaluate(()=>{const x=D.texts[0],m=window.__made;x.cues.forEach((q,i)=>q.a=+(q.a*.97+1).toFixed(2));yp.seekTo(x.cues[33].a,true);const t=window.__pl.t;return{m,t,sheet:!!document.getElementById('sh2')}});assert(r.m===1&&r.sheet&&Math.abs(r.t-BK.c[33])<.03,JSON.stringify(r));await p.close();
  // 4) eski sürümde tek farkla kaydedilmiş ders açılınca kendiliğinden düzelir
- p=await open({old:1});r=await p.evaluate(()=>({o:D.texts[0].yv.o,n:D.texts[0].yv.w.length,t:(yp.seekTo(D.texts[0].cues[34].a,true),window.__pl.t)}));assert(!r.o&&r.n===36&&Math.abs(r.t-BK.c[34])<.02,JSON.stringify(r));assert(!p.errs.length,p.errs.join());await p.close();
+ p=await open({old:1});r=await p.evaluate(()=>({o:D.texts[0].yv.o,n:lxVidW(D.texts[0]).length,t:(yp.seekTo(D.texts[0].cues[34].a,true),window.__pl.t)}));assert(!r.o&&r.n===36&&Math.abs(r.t-BK.c[34])<.02,JSON.stringify(r));assert(!p.errs.length,p.errs.join());await p.close();
  // 5) v940: ses kaydı olmayan videolu ders de düzelir, cümle zamanları (LingQ) değişmez
  p=await open({noau:1});r=await p.evaluate(()=>({a:D.texts[0].cues.map(c=>c.a),t:(yp.seekTo(D.texts[0].cues[34].a,true),window.__pl.t)}));assert.deepEqual(r.a,TS);assert(Math.abs(r.t-BK.c[34])<.02,r.t);await p.close();
  // 6) telefonda cümle sayısı farklı (bölünmüş): ders zamanlarıyla çapalanır
@@ -47,4 +51,4 @@ const open=async o=>{const p=await(await b.newContext({viewport:{width:412,heigh
  p=await open({unsure:1});r=await p.evaluate(async()=>{const x=D.texts[0],s0=vlMediaState(x),pl0=!!window.__pl;vlMediaTap();await new Promise(r=>setTimeout(r,500));return{s0,pl0,s1:vlMediaState(x),pl1:!!window.__pl}});assert(r.s0==='audio'&&!r.pl0&&r.s1==='video'&&r.pl1,JSON.stringify(r));await p.close();
  // 9) LingQ'nun 1 saat hatası: zamanlar düzelir, eski eşleme silinip yeniden kurulur; gerçekten uzun derse dokunulmaz
  p=await open({});r=await p.evaluate(()=>{const mk=(add,dur)=>({lqid:1,dur,yv:{w:[[0,0]]},cues:[0,3,8,12].map((a,i)=>({a:i?a+add:0,b:a+add+2,t:'s'}))});const a=mk(3600,20),b=mk(3600,4000),c=mk(0,20);return{a:lqHourFix(a),at:a.cues.map(q=>q.a),av:a.yv,b:lqHourFix(b),bt:b.cues[1].a,c:lqHourFix(c)}});assert(r.a&&r.at.join()==='0,3,8,12'&&!r.av&&!r.b&&r.bt===3603&&!r.c,JSON.stringify(r));await p.close();
- await b.close();console.log('OK video-sync-v936')})().catch(e=>{console.error(e.message);process.exit(1)});
+ await b.close();console.log('OK video-sync')})().catch(e=>{console.error(e.message);process.exit(1)});
