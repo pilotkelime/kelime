@@ -27,7 +27,7 @@ async function roCall(url,t,o){let r;for(let i=0;;i++){try{r=await fetch(url,{..
 // v849: kullanıcının kütüphanesinde olup depo kataloğunda olmayan kurslar ayrı 'lexora-depo-ek.json' listesinde durur (gemdrive.js lxDepoPush yazar); burada asıl katalogla birleşir
 const EKN='lexora-depo-ek.json';let LOC=null;
 // v929: katalogda 'Sesli/Okuma' görünen ama videomap.js'de videosu bulunan ders Keşfet'te de Video sayılır (katalog dosyası değişmez).
-const vidMark=d=>{try{if(typeof LX_VIDMAP==='object')for(const c of d&&d.courses||[]){const m=LX_VIDMAP[c.l];if(m)for(const x of c.les||[])if(x[3]!==2&&m[x[0]])x[3]=2}}catch(e){}return d};
+const vidMark=d=>{try{if(typeof LX_VIDMAP==='object')for(const c of d&&d.courses||[]){const m=LX_VIDMAP[c.l];if(m)for(const x of c.les||[])if(x[3]!==2&&m[x[0]]&&m[x[0]][0]!=='~')x[3]=2}}catch(e){}return d};
 const joinEk=(d,ek)=>vidMark(joinEk0(d,ek));
 const joinEk0=(d,ek)=>{const L=ek&&Array.isArray(ek.courses)?ek.courses:[];if(!L.length)return d;const K=new Set(d.courses.map(c=>c.k)),N=new Set(d.courses.map(c=>c.l+':'+c.n));return{...d,courses:[...d.courses,...L.filter(c=>c&&!K.has(c.k)&&!N.has(c.l+':'+c.n))]}};
 // LingQ kimliği olmayan kendi dersine/kursuna kalıcı sayısal kimlik
@@ -126,7 +126,7 @@ async function lessonSheet(k,id){const c=(IDX.courses||[]).find(x=>x.k===k),x=c&
  const box=()=>my===seq&&m.isConnected?m.querySelector('#dpBody'):null;
  try{const P=await courseFile(c,true),L=P.courses[0].lessons.find(z=>z.lqid==id),b=box();if(!b)return;if(!L)throw new Error('Ders depoda bulunamadı.');
   const S=(Array.isArray(L.sents)&&L.sents.length?L.sents:String(L.t||'').split(/\n+/).map(t=>[t,''])).filter(z=>String(z[0]||'').trim()),t=S.map(z=>z[0]).join('\n');let st=null;try{st=lessonStats({id:'dp',l:c.l,n:'',t})}catch(e){}
-  const au=/^https:/.test(L.au||'')?L.au:'',yt=[L.yt,L.videoUrl,(v=>v?'https://www.youtube.com/watch?v='+v:'')(lxVidCand({l:c.l,lqid:id}))].find(v=>typeof ytId==='function'&&v&&ytId({yt:v})),n=12;
+  const au=/^https:/.test(L.au||'')?L.au:'',yt=[L.yt,L.videoUrl,(v=>v?'https://www.youtube.com/watch?v='+v:'')(lxVidStrong({l:c.l,lqid:id}))].find(v=>typeof ytId==='function'&&v&&ytId({yt:v})),n=12;
   b.innerHTML=`${st&&t?`<div class="dp-st"><span><b>${st.u}</b>farklı kelime</span><span><b class="lnb">${st.nwC}</b>yeni · %${st.neu}</span><span><b class="lny">${st.lq}</b>öğreniyorum</span><span><b class="lnw">${st.knC}</b>biliyorum</span></div>`:''}${au?`<audio class="dp-au" controls preload="none" src="${H(au)}"></audio>`:yt?`<div class="dp-yt"><img src="https://i.ytimg.com/vi/${H(ytId({yt}))}/hqdefault.jpg" alt="" onerror="this.parentNode.remove()"><span>▶ Video dersi</span></div>`:''}
   <div class="dp-tx">${S.slice(0,n).map(z=>`<p><span>${H(z[0])}</span>${z[1]?`<small>${H(z[1])}</small>`:''}</p>`).join('')||'<p>Bu dersin metni yok, yalnız ses.</p>'}${S.length>n?`<p class="dp-more">… toplam ${S.length} cümle</p>`:''}</div>`;
   const a=b.querySelector('audio');if(a){a.ontimeupdate=a.onplaying=()=>{if(!a.isConnected)a.pause()};a.onerror=()=>{if(a.networkState===3)a.remove()}}}
