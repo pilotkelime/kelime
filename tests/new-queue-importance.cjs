@@ -23,5 +23,7 @@ console.log(JSON.stringify(r));
 const ranked=['common','mid','rare','alpha','zeta'].sort((a,b)=>r.rank[a]-r.rank[b]);
 const ok=Object.values(r.rank).every(x=>x>0)&&r.un.every(x=>!x)&&r.q.join()===[...ranked,'qxstar','qxalpha','qxzeta','qxown'].flatMap((x,i)=>i===6?['give up',x]:[x]).join()&&!r.q.includes('lvl1')&&r.c.r===1;
 await p.evaluate(()=>{tab='rev';revLegacy()});await p.waitForTimeout(300);
-const ui=await p.evaluate(()=>!!document.querySelector('.rev-queue')&&/Anki'den ilerlemeyi al/.test(document.querySelector('.rev-queue').textContent));
+const txt=await p.evaluate(()=>(document.querySelector('.rev-queue')||{}).textContent||'');
+// v975: yazı gerçek sırayı anlatır ve kuyruğun gerçekten ilk 8 kelimesini gösterir
+const ui=/Anki'den ilerlemeyi al/.test(txt)&&/kullanım sıklığına göre/.test(txt)&&!/önce Anki/.test(txt)&&txt.includes('Sıradaki yeni kelimeler: '+r.q.slice(0,8).join(' · '));if(!ui)console.log(txt);
 console.log(ok&&ui?'PASS':'FAIL',ok,ui);await b.close();process.exit(ok&&ui?0:1)})();

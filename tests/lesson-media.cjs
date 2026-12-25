@@ -2,6 +2,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
 const s=fs.readFileSync('library.js','utf8');const c={URL,WeakMap};vm.createContext(c);
 const vmap=fs.readFileSync('videomap.js','utf8');vm.runInContext(vmap.slice(vmap.indexOf('const LX_VIDMAP='),vmap.indexOf('const lxVidNorm=')),c);// v927: LingQ ses derslerinin video adayları (gerçek tablo)
 vm.runInContext(s.slice(s.indexOf('function lxYoutubeId'),s.indexOf('function thumbOf')),c);
+vm.runInContext('var vlSeeking=null,vlRenderId=1,_vlYpR=1,window=this;'+s.slice(s.indexOf('function vlPosNow('),s.indexOf('let _vlRmT=')),c);
 for(const u of ['rRepnhXq33s','https://youtu.be/rRepnhXq33s?t=22','https://www.youtube.com/watch?v=rRepnhXq33s','https://m.youtube.com/live/rRepnhXq33s','https://www.youtube-nocookie.com/embed/rRepnhXq33s'])assert.equal(c.lxYoutubeId(u),'rRepnhXq33s');
 for(const u of ['https://evil.test/?v=rRepnhXq33s','javascript:alert(1)','https://youtube.com.evil.test/watch?v=rRepnhXq33s','https://youtu.be/abc','https://youtube.com/watch?v=rRepnhXq33sx'])assert.equal(c.lxYoutubeId(u),'');
 assert.equal(c.vlVideoId({n:'Julian Treasure: The 4 ways sound affects us',au:'a.mp3'}),'rRepnhXq33s');

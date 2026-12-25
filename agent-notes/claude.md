@@ -1717,4 +1717,10 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - Testlerin sık eskime nedenleri: ilk dokunuş küçük pencere (#lxpk), kart "Sözlük ›" ile; v821 pencere açılınca ilk 250 ms dokunuş sayılmaz (320+ ms bekle); yt:'abc' geçerli video kimliği değil (11 karakter); vm testlerinde yardımcıyı kaynaktan yükle (langs.js dahil); emoji → simge (icons.js); kitaplık kategorilerle açılır (libShow('c')).
 - sent-head-row "SKIP" yazıp hiçbir şey denetlemeden geçiyordu; onarıldı. sent-pink ve vl-add-word'deki aynı kaçış da kaldırıldı: ekran açılmazsa test KIRILIR.
 - Ağsız makinede navigator.onLine=false: Drive/yapay zekâyı taklit eden test addInitScript ile onLine=true yapmalı.
-- AÇIK, Pilot'a soruldu: (1) video açılamayıp sese geçince ders 0:00'dan başlıyor (library.js vlMediaToggle, yp.getCurrentTime()||0 yerine vlPosNow(x)); (2) queueInfo metni eski sırayı anlatıyor (anki.js); (3) fixBadTr açılıştan 3 sn sonra draw() ile oynayan dersi durdurabiliyor (importer.js).
+- O sırada bulunan üç uygulama sorunu v975'te düzeltildi (aşağıda).
+
+## 25.12.2026 — v975: ÜÇ KÜÇÜK HATA (Pilot: "üç sorunu da düzelt, test et ve yayınla")
+- vlMediaToggle: video açılamayınca ses kaldığı yerden sürer. Yer sırası: dokunulan cümle (vlSeeking.at) → bu ekranın oynatıcısı (vlPosNow) → x.vt. window._vlYpR = yp'yi kuran çizim; YouTube hiç yüklenmezse yp ÖNCEKİ dersin oynatıcısıdır, saatine bakma.
+- fixBadTr draw() çağırmaz; yalnız açık dersin çevirileri yenilenir (oynatıcı durmaz).
+- queueInfo yazısı gerçek yeni kart sırasını anlatır (sıklık; hazır kartlar önce), ilk 8 kelime baştan.
+- Test: video-fail-resume-v975 (3 dil, 3 mod); lesson-media ve new-queue-importance genişledi.

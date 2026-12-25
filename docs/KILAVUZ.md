@@ -68,6 +68,7 @@ Cümle, sayfa ve kaydırma modları bütün dillerde aynı görünür ve aynı d
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 25.12 | v975 | Videosu ve sesi olan derste video açılamazsa ses kaldığı yerden sürüyor (0:00’dan başlıyordu). Açılıştan sonraki çeviri temizliği oynayan dersi artık durdurmuyor | library.js `vlMediaToggle`; importer.js `fixBadTr` | O15 |
 | 25.12 | v971 | Sayfa modunda çeviri kapalıyken akan çizgi kelimenin ilerisinden gidiyordu, düzeldi | library.js `pen2Show` | O18 |
 | 25.12 | v962 | Cümle modunda cümle daha yukarıdan başlıyor, uzunluğuna göre yer değiştiriyor; oynat tuşu tekrarın yanına geçti; dinleme sayacı geldi | library.js `lxSentLift`, `lxHearEnd`, `vlRowHtml`; playlist.js | O8, O16, O17 |
 | 25.12 | v961 | Ders kelimelerinde kutunun sağ ucu ok oldu; her basış kelimenin sıradaki cümlesine gidiyor | library.js `lwLine`, `lwOcc`, `lwGoRow` | O14 |
@@ -125,6 +126,7 @@ Lexi modu, eski adıyla Anki modudur. Pilot “Anki modu” veya “AnkiDroid”
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 25.12 | v975 | “Sıra ve ilerleme” yazısı yeni kartların gerçek sırasını anlatıyor; sıradaki ilk 8 kelime doğru | anki.js `queueInfo` | A1 |
 | 25.12 | v972 | Lexi modunda “Biriken tekrarları erit”: seçilen dilin sırası gelen ya da çalışılmış kartları yeni kart oluyor, geri alınabiliyor | claudefix.js `lxMeltOpen`, `lxMeltRun`; ankidroid.js | A13 |
 | 25.12 | v963 | Ders kelimelerinde ve Lexi modunda seviye kutucuğuna dokununca seviye balonu açılıyor | library.js `lxLvPop`, `lwLvPick`; anki.js `revLvPick` | A11, A9 |
 | 25.12 | v964 | Ayarlar çark düğmesi oldu; düğme şeridi üstte sabitlendi; Boşluk’ta doğru cevaptan sonra cümle ve anlam okunacak kadar kalıyor; listede “5” yazan kelime (war) düzeldi | study.js, modes2.js, quiz.js; lingq.js `ctxKnown` | A9, A10, A12, M7 |
@@ -395,7 +397,7 @@ Bir yere dokunmadan önce buraya bakılır: orası başka neyi etkiler, hangi te
 | Kelime rengi | 6 okuma yüzeyi, öbekler, kelime altı anlam, yeni kelime sayısı, bütün temalar | O1–O5, D1 | phrase-own-level-v960, surface-parity, l4-dots-under-word, phrase-ctx-v853 |
 | Öbek gösterimi | Kelime rengi, tek kelimenin anlamı ve seviyesi, öbek penceresi, ders kelime listesi | O3–O7, O13, A9 | phrase-own-level-v960, kilavuz-v946, phrase-fill-v901, phrase-underline, phrase-first-v906, phrase-overlap, phrase-frame-undo, phrase-split, phrase-split-fit |
 | Ders kelime listesi | Süzgeçler, arama sonuçları, kart, cümleye gitme (6 yüzey) | O10, O14, M7 | lw-next-v960, lw-goto-v957, lw-context, lw-search-compact-v907, lesson-list-sense-v851 |
-| Dersin kaldığı yer | Bitiş ekranı, oynat düğmesi, YouTube ve ses oynatıcısı, cümleye gitme, mod değişimi | O10, O14, O15 | finished-stays-end-v958, lesson-resume-v907, finish-actions, no-auto-finish, keep-place-v852 |
+| Dersin kaldığı yer | Bitiş ekranı, oynat düğmesi, YouTube ve ses oynatıcısı, cümleye gitme, mod değişimi | O10, O14, O15 | finished-stays-end-v958, video-fail-resume-v975, lesson-resume-v907, finish-actions, no-auto-finish, keep-place-v852 |
 | Ders sonu | Bitiş düğmesi, bitiş sayfası, geri tuşu, depodan ders indirme | L6, L17, O15 | next-lesson-v959, finish-screen, finish-actions, course-rest-v937 |
 | Kelime altı anlam | Satır aralığı, öbek ortalama, ders listesindeki anlam, cümledeki seviye | O2, O5, O9 | surface-parity, phrase-ctx-v853, lesson-list-sense-v851 |
 | Kelimeye dokunma | Küçük pencere, kart, video duraklatma, geri tuşu, okuma konumu | O10, K7, S3 | keep-place-v852, peek-phrase-steps, foreign-back-v933 |

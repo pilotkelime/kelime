@@ -377,7 +377,7 @@ setTimeout(function fixBadTr(){if(!window.booted||typeof D==='undefined'||!Array
  const fixed=new Set();for(const t of D.texts){if(!t)continue;const n0=n;if(t.trs&&typeof t.trs==='object')for(const k of Object.keys(t.trs))if(bad(srcOf(t,+k),t.trs[k])){delete t.trs[k];n++}
   if(Array.isArray(t.cues))t.cues.forEach(c=>{if(c&&c.tr&&bad(c.t,c.tr)){delete c.tr;n++}});
   const tt=t.translations;if(tt&&typeof tt==='object')for(const lg of Object.keys(tt)){const ss=tt[lg]&&tt[lg].sentences;if(ss)for(const k of Object.keys(ss))if(bad(srcOf(t,+k),ss[k])){delete ss[k];n++}}if(n>n0)fixed.add(t)}
- D.trFixV=2;if(n){save();try{if(typeof draw==='function')draw()}catch(e){}try{if(fixed.size&&typeof queueLessonTranslations==='function')queueLessonTranslations([...fixed].slice(0,12))}catch(e){}}},3000);
+ D.trFixV=2;if(n){save();/* v975: ekran baştan kurulmaz (oynayan video/ses duruyordu); yalnız açık dersin çevirileri yenilenir */try{const x=D.texts[cur];if(x&&fixed.has(x)){if(tab==='vlesson')syncLessonTrDom(x);else if(tab==='lesson')lxRerender()}}catch(e){}try{if(fixed.size&&typeof queueLessonTranslations==='function')queueLessonTranslations([...fixed].slice(0,12))}catch(e){}}},3000);
 
 // Ses dosyasından Gemini ile zaman damgalı döküm (BBC Global News Podcast gibi metni olmayan sesler için). Satır içi ses ≤ ~14 MB.
 async function audioTranscriptGemini(blob,l){const c=aiCfg();if(!c.key)throw new Error('Döküm için Ayarlar → Gemini bölümüne API anahtarı ekle.');if(blob.size>14e6)throw new Error('Ses dosyası Gemini için çok büyük.');
