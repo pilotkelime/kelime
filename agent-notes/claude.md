@@ -1609,3 +1609,7 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - 5 sn ileri/geri ve basılı tutma artık videonun gerçek 5 saniyesi (vlJumpTo); süre yazısı ve kaydırma ipucu videonun saatini gösterir (vlShownT); dinleme süresi sayımı (stats.js) videonun saatinden.
 - Kalan küçük gecikme: cümle İÇİNDE kelimeler süreye harf sayısıyla dağıtılıyor (Derek'te altyazı satırlarına göre ortanca 0,2 sn, %90'ı 0,7 sn altında). Tam çözüm altyazı SATIRI düzeyinde çapa; bunun için videoların altyazısı yeniden alınmalı (L16 ile çelişir: 'doğru çıkan yeniden ölçülmez') → Pilot'a soruldu, yapılmadı.
 - Test: video-pen-v954 (gerçek zamanlı, 250 ms adımlı sahte oynatıcı). pen-line, court-scroll-pen, vl-mode-switch main'de de kırık (ilgisiz).
+## 25.12.2026 — depo emojileri düzeltiliyor (Pilot 14:23: "yapılan bir iş yoksa başla"), uygulama değişmedi
+- tools/sozluk-depo/emoji.py: sira / goster / yaz. Kaynak 1NNN → 3NNN, 2NNN → 35NN, 23.12'nin 01'i → 3500. Düzeltme paketi yalnız değişen kartları taşır, yalnız emoji farklıdır. K10 sonrası yazılan dilimler (SON tablosu) sıraya girmez.
+- Yüklendi: en 3500, 3001, 3501; de 3001, 3501. Kalanı "Emoji düzeltme Lexora" görevinde (03.17, 09.17, 15.17, 21.17; 10'ar paket). ELLE İKİNCİ BİR GÖREV AÇMA.
+- SINIR: telefonda daha önce depodan KOPYALANMIŞ kart (w.depo=1) eski emojiyi taşır; depo paketi onu değiştirmez. Uygulama desteği yazılmadı.
