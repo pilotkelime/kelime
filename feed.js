@@ -19,9 +19,11 @@ function norm(j){const out={news:[],read:[],tfa:null,otd:[]};
 async function jf(n){const r=await fetch('feeds/'+n+'?d='+ymd(new Date()),{cache:'no-store'});if(!r.ok)return[];const j=await r.json();return j.items||[]}
 async function aLoad(l){if(A[l]!==undefined||l!=='en')return;A[l]=null;try{A[l]=(await jf('bbcaudio.json')).filter(x=>x&&x.au&&x.title).slice(0,120)}catch(x){}if(tab==='lib'&&libView==='feed')draw()}
 async function ytLoad(l){if(Y[l]!==undefined)return;Y[l]=null;try{Y[l]=(await jf('youtube.json')).filter(x=>x&&x.id&&x.lang===l).slice(0,300)}catch(x){}if(tab==='lib'&&libView==='feed')draw()}
+/* v1030 (L29): kapağı olmadan eklenmiş Güncel dersi, kaynağın resmi sonradan bulununca kapağını alır */
+function covFill(l){let n=0;const m=new Map();for(const a of[V[l],B[l],M[l]])for(const x of a||[])if(x.img&&x.link)m.set(x.link,x.img);if(m.size)for(const t of D.texts)if(t.l===l&&t.wu&&!t.cover&&!t.coverUrl&&m.has(t.wu)){t.coverUrl=m.get(t.wu);n++}if(n)save();return n}
 async function voaLoad(l){ytLoad(l);aLoad(l);if(V[l]!==undefined||!FILES[l])return;V[l]=null;try{V[l]=(await jf(FILES[l])).filter(x=>x&&x.text&&x.text.length>=120).slice(0,60)}catch(x){}
  /* v1029: açık lisanslı, tam metinli kaynaklar (feeds/acik.json; metin sunucuda alınır) */try{const O=(await jf('acik.json')).filter(x=>x&&x.lang===l&&x.text&&x.text.length>=1200&&SRC[x.src]).slice(0,160);if(O.length)V[l]=(V[l]||[]).concat(O)}catch(x){}
- if(l==='en'){try{B[l]=(await jf('bbc.json')).filter(x=>x&&x.title&&x.link).slice(0,100)}catch(x){}try{M[l]=(await jf('mags.json')).filter(x=>x&&x.title&&x.link&&SRC[x.src]).slice(0,300)}catch(x){}}if(tab==='lib'&&libView==='feed')draw()}
+ if(l==='en'){try{B[l]=(await jf('bbc.json')).filter(x=>x&&x.title&&x.link).slice(0,100)}catch(x){}try{M[l]=(await jf('mags.json')).filter(x=>x&&x.title&&x.link&&SRC[x.src]).slice(0,300)}catch(x){}}try{covFill(l)}catch(x){}if(tab==='lib'&&libView==='feed')draw()}
 const tmo=(p,ms,msg)=>Promise.race([p,new Promise((_,rj)=>setTimeout(()=>rj(new Error(msg||'Zaman aşımı')),ms))]);
 const ADD={};let feedLim={};
 const redraw=()=>{try{if(tab==='lib'&&libView==='feed')draw()}catch(x){}};

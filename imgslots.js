@@ -478,7 +478,7 @@ function lxRepairScreen(v){const l=lang();try{lxHubOpen(l)}catch(e){}
  yel=yellow.size;
  const tile=(n,t,c)=>`<div class="lx-rep-stat${c?' '+c:''}"><b>${n.toLocaleString('tr')}</b><small>${t}</small></div>`;
  const langs=LX_APP_LANGS.map(([k])=>[k,lxLangFlag(k)+' '+lxLangTr(k)]).map(([k,t])=>`<button type="button" class="${k===l?'on':''}" onclick="lxRepairLang('${k}')">${t}</button>`).join('');
- // v904: Drive bağlıysa metin işi kendiliğinden yürür: durum + "Şimdi bak" (ve onay bekleyen varsa "İncele"); dosya yolu "Diğer araçlar"da kapalı durur.
+ // v904: Drive bağlıysa metin işi kendiliğinden yürür: durum + "Şimdi bak"; dosya yolu "Diğer araçlar"da kapalı durur.
  const auto=lxDriveFlow(),files=`<div id="lxGapInfo" class="lx-gap-info" role="status" aria-live="polite">Kartlar denetleniyor…</div>
   <div class="lx-rep-row lx-gap-row"><button type="button" class="lx-btn lx-btn-secondary" id="lxGapFind" onclick="lxGapRefresh(true)">🔍 Eksikleri bul</button><button type="button" class="lx-btn lx-btn-primary" id="lxGapGet" onclick="lxClaudeExport('gaps',0,this)" disabled>⬇️ İndir</button></div>
   <small class="sub">“Bul” bütün sözlüğü tek kurala göre denetler ve kaç kartta eksik olduğunu yazar. “İndir” yalnız eksiği olan kartları, eksik listesiyle birlikte indirir.</small>
@@ -487,7 +487,7 @@ function lxRepairScreen(v){const l=lang();try{lxHubOpen(l)}catch(e){}
   <div id="lxClaudeStatus" role="status"></div>`;
  const claude=auto?`<section class="box lx-rep-card" id="lxTxtCard"><div class="lx-rep-h"><b>✍️ Metin · Claude · Tüm diller</b><small>Metni eksik ve sarı bayraklı kartlar Drive’a kendiliğinden konur, tamamlananlar kendiliğinden alınır.</small></div>
   <div id="lxTxtStats">${lxTxt.stats()}</div>
-  <div class="lx-rep-row"><button type="button" class="lx-btn lx-btn-primary" onclick="lxTxt.now(this)">Şimdi bak</button><button type="button" class="lx-btn lx-btn-secondary" id="lxTxtHold" onclick="lxTxt.hold()"${lxTxt.holds()?'':' hidden'}><span>Onayla (${lxTxt.holds()})</span></button></div>
+  <div class="lx-rep-row"><button type="button" class="lx-btn lx-btn-primary" onclick="lxTxt.now(this)">Şimdi bak</button></div>
   <small id="lxTxtNote" class="sub" role="status">${esc(lxTxt.note())}</small></section>`:`<section class="box lx-rep-card"><div class="lx-rep-h"><b>✍️ Metin · Tüm diller</b><small>Eksikleri bul → dosyayı yapay zekâya ver → gelen düzeltme dosyasını yükle. Onaylamadan kart değişmez.</small></div>
   ${files}</section>`;
  if(!auto)setTimeout(()=>{try{lxGapRefresh()}catch(e){}},80);
