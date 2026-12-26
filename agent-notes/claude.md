@@ -1999,3 +1999,8 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - 26.12 19:40 v1028: koyu temalarda seviye sarıları belirginleşti (M14). Yalnız lexora-theme.css'teki rgba(255,196,60,…) değerleri değişti → rgba(255,190,44,.58/.40/.25). Açık temalar aynı. Telefonda denenmedi.
 - 26.12 20:50 v1029: feeds/acik.json (açık lisanslı tam metin; tools/fetch-feeds.mjs OPEN listesi; günlük Action yazar; `node tools/fetch-feeds.mjs acik` yalnız onu çalıştırır). feed.js: acik V listesine eklenir, FD_LINK (b,m) sonda. Ekle menüsünde LingQ yok (lqimp ekranı kodda duruyor ama girişi yok). 'İncele (n)' → 'Onayla (n)'. gramer: İngilizce art konusunda 'artikel' sözü yok. .sm-foot margin-bottom (padding DEĞİL: gramAns minHeight'i offsetHeight'tan alıyor, padding cümleyi kaydırır).
 - 26.12 21:15 v1030: K24 metin cevabı onaysız (lxClaudeAuto 3. parametre all; sozlukdepo.js all VERMEZ, K9). T.hold yalnız eski kalan paketleri bir kez işlemek için okunur. L29 kapaklar: fetch-feeds.mjs fillImg (og:image).
+
+## 26.12.2026 — v1031: Sayfa modu sayfayı doldurur, önizleme (#nxts) kalktı — Pilot 20:50
+- v377 önizlemesi (rdNextFit, #nxts, .nxts CSS) silindi. Bozuk olan: taşma `LAY.pad` ile BÜTÜN sayfaları kalıcı kısaltıyordu, yeni düzene de taşınıyordu; sığan cümle bu yüzden sayfaya girmiyordu. pad yok artık.
+- Sayfanın yalnız SONU oynar: `rdPull` sonraki cümleyi alır, `rdPush` son cümleyi verir (komşu sayfanın başı da değişir, gerisi yeniden ölçülmez). `LAY.no[cümle başı]` = sığmadı, bu düzende bir daha çekme (döngü koruması). Geç gelen anlam / çeviride aynı iş gözlemciden (_rdOvObs).
+- Önceden de takılan: symbol-standard-v985, lw-next-v960 (makine yüküne bağlı hız / sayaç), name-echo-v816, player-browser-v795.

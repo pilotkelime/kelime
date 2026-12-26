@@ -140,7 +140,7 @@ function lxSentPos(L,s,word){const t=(L&&L.t)||'';s=String(s||'').replace(/…/g
  if(s){let i=find(s);if(i<0&&s.length>40)i=find(s.slice(0,40).replace(/\S*$/,''));if(i>=0)return i}
  if(word){try{const m=new RegExp('(^|[^\\p{L}])'+q(String(word))+'(?![\\p{L}])','iu').exec(t);if(m)return m.index+m[1].length}catch(_){}}
  return -1}
-function lxSentFlash(s,word){const nz=x=>String(x||'').replace(/\s+/g,' ').trim(),key=nz(s).slice(0,30);let n=0;const go=()=>{const ss=[...document.querySelectorAll('#txt .ss:not(.nxts .ss)')];let el=ss.find(e=>key&&nz(e.textContent).includes(key));if(!el&&key)el=ss.find(e=>nz(e.textContent)&&nz(s).includes(nz(e.textContent).slice(0,30)));if(!el){if(++n<12)setTimeout(go,150);return}
+function lxSentFlash(s,word){const nz=x=>String(x||'').replace(/\s+/g,' ').trim(),key=nz(s).slice(0,30);let n=0;const go=()=>{const ss=[...document.querySelectorAll('#txt .ss')];let el=ss.find(e=>key&&nz(e.textContent).includes(key));if(!el&&key)el=ss.find(e=>nz(e.textContent)&&nz(s).includes(nz(e.textContent).slice(0,30)));if(!el){if(++n<12)setTimeout(go,150);return}
   el.classList.add('lx-seenhit');try{const r=el.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)el.scrollIntoView({block:'center'})}catch(_){}setTimeout(()=>el.classList.remove('lx-seenhit'),3500)};setTimeout(go,80)}
 function lxCopy(t,quiet){t=String(t||'').trim();if(!t)return;try{navigator.clipboard.writeText(t).then(()=>{if(!quiet)toast('📋 Kopyalandı: '+(t.length>30?t.slice(0,28)+'…':t))}).catch(()=>{})}catch(_){}}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-c]');if(a)lxCopy(a.dataset.c)},true);

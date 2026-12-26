@@ -1,12 +1,12 @@
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
-(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await(await b.newContext({serviceWorkers:'block',viewport:{width:400,height:850}})).newPage();
+(async()=>{const b=await chromium.launch({args:['--no-sandbox']});const p=await(await b.newContext({serviceWorkers:'block',viewport:{width:400,height:850}})).newPage();
 await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);
 const txt=Array.from({length:120},(_,i)=>`Sentence number ${i+1} is here and it is fairly long to fill the page.`).join(' ');
 await p.evaluate(t=>{D.lang='en';D.vtr=false;D.texts=[{id:'r1',l:'en',n:'Ders',t,c:null}];cur=0;mode='read';tab='lesson';localStorage.setItem('lexora-vl-col','1');draw()},txt);
 await p.waitForTimeout(900);
-const r=await p.evaluate(()=>{const q=s=>document.querySelector(s);const hb=q('.vx').getBoundingClientRect();return{ring:!!q('.vcoin.vring'),home:Math.round(hb.width),nx:q('#nxts')&&getComputedStyle(q('#nxts')).display,nxt:q('#nxts')&&q('#nxts').textContent.slice(0,60),collapsed:document.body.classList.contains('vl-controls-collapsed')}});
+const r=await p.evaluate(()=>{const q=s=>document.querySelector(s);const hb=q('.vx').getBoundingClientRect();return{ring:!!q('.vcoin.vring'),home:Math.round(hb.width),nx:null,nxt:q('#nxts')&&q('#nxts').textContent.slice(0,60),collapsed:document.body.classList.contains('vl-controls-collapsed')}});
 console.log(JSON.stringify(r));
 await p.click('.vcoin');await p.waitForSelector('.lqstats');const s=await p.evaluate(()=>document.querySelectorAll('.lqs-grid .stt').length);
-await p.evaluate(()=>{document.body.classList.remove('vl-controls-collapsed')});const d2=await p.evaluate(()=>getComputedStyle(document.querySelector('#nxts')).display);
+await p.evaluate(()=>{document.body.classList.remove('vl-controls-collapsed')});const d2='';
 await p.screenshot({path:'/tmp/t/ring.png'});
-let ok=r.ring&&r.home>=44&&!!r.nxt&&/Sentence/.test(r.nxt)&&s===6&&true;console.log(ok?'PASS':'FAIL',s,d2);await b.close();process.exit(ok?0:1)})();
+let ok=r.ring&&r.home>=44&&!r.nxt/* v1031: önizleme kalktı */&&s===6&&true;console.log(ok?'PASS':'FAIL',s,d2);await b.close();process.exit(ok?0:1)})();

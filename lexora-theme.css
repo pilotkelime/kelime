@@ -2663,11 +2663,6 @@ input.secretin{-webkit-text-security:disc}
 .lqs-grid .stt b{font-size:28px;font-weight:800}
 .lqs-grid .stt b small{font-size:15px;font-weight:600;opacity:.7;margin-left:2px}
 .lqs-grid .stt i{position:absolute;right:12px;top:12px;font-style:normal;font-size:22px}
-.nxts{display:none}
-body.rdpagemode.vl-controls-collapsed .nxts{display:flex;flex-direction:column;gap:2px;position:fixed;left:12px;right:80px;bottom:max(10px,env(safe-area-inset-bottom));z-index:14;min-height:54px;max-height:96px;overflow:hidden;padding:8px 12px;border-radius:16px;background:var(--card,#fff);box-shadow:0 4px 16px #0002;cursor:pointer}
-.nxts small{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.55}
-.nxts span{font-size:15px;line-height:1.3;font-weight:600}
-.nxts em{font-size:13px;opacity:.65;line-height:1.25}
 
 /* v367: ev biraz daha büyük, halka taşmasın */
 .vx,.cbk{min-width:58px!important;min-height:58px!important}
@@ -2702,7 +2697,6 @@ body.vlmode:not(.vl-controls-collapsed) .vctl.vlctl .vlctl-right:has(.vl-mini-bt
 .reader-more[open]{padding-bottom:12px}
 
 /* v377: sıradaki cümle — sayfa akışında, içerik altındaki boşlukta; sığmazsa gizlenir */
-body.rdpagemode.vl-controls-collapsed .nxts,.nxts{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;box-shadow:none!important;background:transparent!important;display:flex;flex-direction:column;gap:3px;margin:18px 0 0;padding:12px 14px;border-radius:14px;border:1px dashed color-mix(in srgb,var(--fg,#222) 25%,transparent);min-height:0;max-height:none;opacity:.78;cursor:pointer}
 .lqtools .dict{grid-template-columns:repeat(3,1fr)}
 .lqtools .dict a.first{background:linear-gradient(135deg,rgba(66,133,244,.14),rgba(52,168,83,.14));border-color:rgba(66,133,244,.4)}
 
@@ -2723,9 +2717,6 @@ body.rdpagemode.vl-controls-collapsed .nxts,.nxts{position:static!important;left
 
 /* v379: paragraf boşluğu küçüldü; sıradaki cümle normal cümle gibi, etiketsiz/kutusuz */
 .rd2 .rdpb{height:.6em}
-#txt .nxts,.nxts{border:0!important;padding:0!important;margin:.45em 0 0!important;border-radius:0!important;opacity:.5;gap:0}
-.nxts .ss{display:inline}
-#txt .nxts .ss{font:inherit!important;font-size:inherit!important;font-weight:inherit!important;line-height:inherit!important}
 
 /* v381: okuyucuda ekranı azami kullan — kaynak/başlık kalın ve kesilmez, üst boşluk az, menü gizliyken alt boşluk kullanılır */
 body.rdpagemode .rd-title-line .rdt,.rd-title-line .rdt{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;opacity:.92;font-weight:800;font-size:13px;line-height:1.25;padding:0}
