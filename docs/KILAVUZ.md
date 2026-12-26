@@ -70,11 +70,13 @@ Cümle, sayfa ve kaydırma modları bütün dillerde aynı görünür ve aynı d
 | O25 | Sayfa modunda “1 cümle ileri / geri” sayfanın son (ilk) cümlesinde sonraki (önceki) sayfaya geçer ve o sayfanın ilk (son) cümlesinden sürer; okuma açıksa okumaya devam eder. Sayfanın altındaki soluk “sonraki cümle” önizlemesi o sayfanın cümlesi sayılmaz (tek basış yeter). Kart düzenleyici açıkken dersin alt çubuğu gizlenir (Kaydet örtülmez). Uygulamadaki resimlerde tarayıcının “Resmi kopyala / indir / paylaş” menüsü çıkmaz; uzun basınca yalnız büyütme açılır (R8). | Geçti (v1002, v1005); telefonda görülmedi |
 | O26 | Ders ayarları (alt çubuktaki çark) her açılışta en baştan açılır: bölümler kapalı, liste en üstte. Açıkken bir seçenek değişince yerinde kalır. | Geçti (v1008); telefonda görülmedi |
 | O27 | “Cümle” takip çizgisi ile kelime altı anlam birbirine değmez: çizgili cümlede anlam çok az aşağıda durur. Öteki takip biçimleri ve çizgisiz cümleler değişmez. | Geçti (v1009); telefonda görülmedi |
+| O28 | Cümle modunda cümlenin altındaki liste metinle aynı şeyi gösterir: metinde sarı olan her kelime listededir, bilinen ya da özel ad görünen listede kelime satırı olmaz; kelimenin kaydı çekimli biçim olsa da (ways → way). Metinde önerilen öbek (soluk mavi) listede soluk satırdır, + ile eklenir. Metin dersinde ve sesli / videolu derste liste tek işlevden kurulur (`lxSentWords`). Üstteki ilerleme çubuğu ekran yeniden çizilince baştan kayarak gelmez. | Test geçti (v1024); telefonda görülmedi |
 
 ### Yapılan işler: okuma
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 26.12 | v1024 | Cümle modu listesi metinle tek kaynaktan (ways metinde sarıydı, listede yoktu); önerilen öbek listede soluk satır; üst ilerleme çubuğu sayfa geçişinde baştan gelmiyor | library.js `lxSentWords`, `lxSentSug`, `sentMode`, `vlSentShow` | O28, Y4 |
 | 26.12 | v1000 | Cümle başındaki özel adlar tanınıyor; ders kelimeleri penceresinde süzgeç kutuları tek ölçü (“Özel ad / gereksiz?” adı “Ad / gereksiz?” oldu) | lingq.js, library.js, lexora-theme.css | O24 O14 |
 | 26.12 | v996 | Ders kelimeleri penceresi: − + yalnız listeyi ölçekliyor, “Varsayılan” düğmesi geldi, pencere açıkken “çalan cümleye dön” düğmesi gizli | library.js, lexora-theme.css | O14 |
 | 26.12 | v995 | Kaydırma modunda başlık ve çalan cümle düğmelerin altına yapışmıyor; ders kelimeleri penceresinde − + ile liste boyu | library.js, icons.js, lexora-theme.css | O23 O14 |

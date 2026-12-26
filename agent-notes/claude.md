@@ -1967,3 +1967,9 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - LX_STUDY_TILES üç yerde çiziliyor: readerPrefsMenu studyHtml, lessonWordsPanel, lxFinishStudyHtml. Gramer 11. kutu yapılmadı (5×2 simetrisi ve :has(nth-child(10)):not(nth-child(11)) kuralı bozulurdu); lxGramTile(x,onclick) ızgaranın altında ayrı düğme.
 - lessonStudyMode / startLessonWordStudy: gram kelime istemez.
 - Test: tests/ders-gramer-dugmesi-v1023.cjs.
+
+## 26.12.2026 — v1024: cümle modu listesi tek kaynak, öbek önerisi satırı, ilerleme çubuğu — Pilot 18:19
+- Liste iki kopyaydı (sentMode ve vlSentShow) ve ikisi de `D.words[kk].s==1` diye kelimenin KENDİ kaydına bakıyordu; metin rengi kökten (lvW) gelir. Biçimin s'i boşsa (ways{of:way}) metinde sarı, listede yok (hatta 'yeni'). Artık `lxSentWords(l,st,trT)` tek işlev; özel ad kararı tokHtml ile aynı (pn===true → kelime satırı yok).
+- `lxSentSug`: metindeki .w.phs önerileri listede soluk satır (lxSentNew kalıbı, .sug); + → lxQuickLevel(öbek,cümle,l,1).
+- .vprog yeni çizilince --p boştu, CSS geçişi 0'dan hedefe kaydırıyordu (metin dersinde her sayfa/cümle geçişi draw() ile başlığı yeniden çizer). Başlık artık style="--p:…" ile doğar.
+- Bu sürümden önce de kırık olan, dokunmadığım testler: compact-reader-play, name-echo-v816, player-browser-v795, settings-anki-v797 (known-failing listesinde yoklar).
