@@ -75,7 +75,8 @@
     newspaper: '<rect x="3.5" y="5" width="17" height="14" rx="2.2"/><path d="M7 9h4v4H7zM14 9h3.5M14 12h3.5M7 16h10.5"/>',
     target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
     // v985: emoji yerine aynı çizgi ailesinden iğne ve ampul
-    pin: '<path d="M12 21s6.5-5.7 6.5-10.7a6.5 6.5 0 1 0-13 0C5.5 15.3 12 21 12 21Z"/><circle cx="12" cy="10.2" r="2.4"/>',
+    /* v1001 (Pilot 26.12: "sembolleri sabitleyeceğiz, bu pin işareti gayet güzel"): 'bu cümlede' işareti HER YERDE aynı kırmızı toplu iğne (hızlı bakıştaki 📍 görünümü); renkleri sabittir, temaya göre değişmez. */
+    pin: '<path d="M12 13V21" fill="none" stroke="#7b8794" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="8" r="5.7" fill="#e53935" stroke="#b3261e" stroke-width="1"/><circle cx="10" cy="6" r="1.6" fill="#fff" fill-opacity=".6" stroke="none"/>',
     // v990 (Pilot 26.12): 'bu cümlede' ve Cümlelerim simgesi iğne değil, içinde iki satır yazı olan konuşma balonu (iğne harita/konum düşündürüyordu)
     sentence: '<path d="M6 4.5h12a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-6.5L7 20v-3.5H6a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3Z"/><path d="M7.5 9h9M7.5 12.5h5.5"/>',
     bulb: '<path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.7 10.7c.8.6 1.2 1.4 1.2 2.3h5c0-.9.4-1.7 1.2-2.3A6 6 0 0 0 12 3Z"/>'

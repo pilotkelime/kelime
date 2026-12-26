@@ -1834,3 +1834,9 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - BİLİNEN: başlık biçimli satırda sözlükte olmayan kelime ("Hearing Loss And …" → Loss) eskiden beri ad sayılıyor; dokunulmadı.
 - library.js süzgeç düğmesi: <span class=lw-fn>ad</span> <small>sayı</small>; CSS 46 px tek ölçü. Etiket 'Ad / gereksiz?'.
 - Test: names-at-start-v1000, scroll-top-lwzoom-v995'e süzgeç ölçüsü eklendi. Telefonda görülmedi.
+
+## 26.12.2026 — v1001: 'BU CÜMLEDE' SİMGESİ = KIRMIZI TOPLU İĞNE, HER YERDE (R6) — Pilot 13:58 "bu pin işareti gayet güzel, sembolleri sabitleyeceğiz"
+- v990'daki mavi konuşma balonu kararı DEĞİŞTİ (aynı gün). icons.js 'pin' artık sabit renkli (kırmızı top + gri iğne) çizim; 'sentence' simgesi bu iş için kullanılmıyor (icons.js'te duruyor).
+- lxPinBox, Cümlelerim başlığı (2 yer), hızlı bakışta 'bu cümlede' etiketi (eskiden emoji 📍), 'Bu cümledeki anlama dokun' ve seviye başlığı → lxIcon('pin','lx-pin').
+- (i): v990'dan beri kart başlığında, ✕'in solunda; Pilot sordu, yeri söylendi.
+- Test: ctx-pin-v932, symbol-standard-v985. Telefonda görülmedi.

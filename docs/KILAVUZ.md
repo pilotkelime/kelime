@@ -181,7 +181,7 @@ Metni Claude, resmi Gemini hazırlar; ikisi birbirinin işine dokunmaz.
 | R3 | Resimler Lexi modunda kartların çıkacağı sırayla üretilir. | Test yok |
 | R4 | Resim hedef kelimeyi öne çıkarır ve cümleyi birebir yansıtır. | Elle bakılır |
 | R5 | Sarı bayrak metin hatasıdır, Claude’a gider. Kırmızı bayrak resim hatasıdır, Gemini’ye gider. | Geçti |
-| R6 | Tek bir anlam da bayraklanabilir, Lexi modunda da. Çok anlamlı kartta anlam bayrakları anlamın yanındadır; kart baştan sona hatalıysa alttaki genel seviye sırasının başındaki iki bayrak kutusu kartın tamamını işaretler. Tek anlamlı kartta altta “Resim hatası / Metin hatası” satırı vardır. “Bu cümlede” ve Cümlelerim simgesi mavi konuşma balonudur (iğne değil), her yerde aynıdır. (i) kartta tek yerdedir: başlıkta, türün yanında. | Geçti (v990); telefonda görülmedi |
+| R6 | Tek bir anlam da bayraklanabilir, Lexi modunda da. Çok anlamlı kartta anlam bayrakları anlamın yanındadır; kart baştan sona hatalıysa alttaki genel seviye sırasının başındaki iki bayrak kutusu kartın tamamını işaretler. Tek anlamlı kartta altta “Resim hatası / Metin hatası” satırı vardır. “Bu cümlede” ve Cümlelerim simgesi kırmızı toplu iğnedir, her yerde aynıdır: kart, Cümlelerim, hızlı bakıştaki “bu cümlede” etiketi ve seviye başlığı (Pilot 26.12 13:58: “bu pin işareti gayet güzel, sembolleri sabitleyeceğiz”; v990’da mavi konuşma balonuydu). (i) kartta tek yerdedir: başlıkta, türün yanında. | Geçti (v1001); telefonda görülmedi |
 | R7 | Kullanıcının kelimeleri bitince resim üretimi depo kelimeleriyle sürer. | Yapılmadı |
 | R8 | Küçük resme basılı tutunca resim büyür, dokununca kapanır; altındaki kart dönmez, seçim yapılmaz. Çalışma modlarında, Lexi modunda, sözlük kartında, küçük pencerede ve sözlük listesinde aynıdır. Zaten tam boy olan tek resim büyümez. | Geçti (v960); telefonda görülmedi |
 | S1 | Depoda her zaman kullanıcının sözlüğünden fazla kelime bulunur. Önemli kelimeler önce eklenir. | Elle bakılır |
@@ -198,6 +198,7 @@ Metni Claude, resmi Gemini hazırlar; ikisi birbirinin işine dokunmaz.
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 26.12 | v1001 | “Bu cümlede” simgesi her yerde aynı kırmızı toplu iğne (balon kalktı) | icons.js `pin`; lingq.js `lxPinBox`; library.js hızlı bakış | R6 |
 | 26.12 | v990 | “Bu cümlede” simgesi mavi konuşma balonu oldu (kart, Cümlelerim, hızlı bakış); (i) başlıkta tek yerde; alttaki genel sıraya kartın tamamı için iki bayrak geldi | lingq.js `lxFlagRow`, `slPills`, `lxPinBox`; icons.js `sentence`; lexora-buttons.css | R6, M13 |
 | 26.12 | v982 | Çok anlamlı kartta alttaki bayrak satırı kalktı; iğne ve bayrak dokununca adını gösteriyor, (i) açıklıyor | lingq.js `lxFlagRow`, `slPills`; backup.js `lxTip` | R6 |
 | 25.12 | v973 | Bayrak menüsünde kırmızı ve sarı bayrak diğerleriyle aynı boy ve aynı sütunda | lexora-theme.css | R5 |

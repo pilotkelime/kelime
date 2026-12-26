@@ -150,3 +150,6 @@ body.study-card-mode #p .study-card-actions>button[onclick^="q.flip"]:not(#_){ba
 .lx-added button.la-x:not(#_){flex:0 0 var(--lxb-box);width:var(--lxb-box);height:var(--lxb-box);min-height:var(--lxb-box);margin:0;padding:0;display:grid;place-items:center;border:1px solid var(--lxb-line);border-radius:var(--lxb-r);background:var(--lxb-soft);color:var(--fg);box-shadow:none}
 .lx-added button.la-x svg{width:22px;height:22px;stroke-width:var(--lxb-sw)}
 @media(max-width:360px){.lx-added{gap:8px;left:10px;right:10px}.lx-added button.la-go:not(#_){padding:0 12px}.lx-added .la-cv{flex-basis:44px;width:44px;height:44px}}
+
+/* v1001: 'bu cümlede' iğnesi her yerde aynı boy oranında; seçili kutuda da kendi kırmızısını korur */
+.lx-pin.lx-pin{margin-right:.25em;stroke-width:0}.ctxpin>.lx-pin.lx-pin{margin:0;width:22px;height:22px}.lxpk-pin .lx-pin{width:1.05em;height:1.05em;vertical-align:-.16em}
