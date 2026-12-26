@@ -183,11 +183,13 @@ Lexi modu, eski adıyla Anki modudur. Pilot “Anki modu” veya “AnkiDroid”
 | G3 | Her konunun 1–4 seviyesi vardır: dört doğru üst üste yükseltir, iki yanlış üst üste düşürür. Zayıf konudan daha çok soru gelir; yanlış yapılan kural başka bir cümleyle yeniden sorulur. | Geçti (v965) |
 | G4 | Şimdilik İngilizce (a/an/the, will/would) ve Almanca (der/die/das, Dativ/Akkusativ) vardır; Pilot’un kararıyla küçük başladı. Diğer diller ve konular sonra eklenir. | 120 soru hazır |
 | G5 | Dersten çalışırken Gramer soruları dersin kendi cümlelerinden kurulur (Pilot 26.12; G2’nin “önceden yazılır” kısmını yalnız dersten çalışma için değiştirir). Yapay zekâ yoktur: cevap metinde yazandır, yanlış seçenekler her bağlamda yanlıştır. İngilizce: edilgen / 3. hâl, özne–yardımcı fiil uyumu, edattan sonra -ing, who / which, a / an (turda en çok 1). Almanca: cümledeki artikel, fiil uyumu. Soru yalnız en az 4 kelimelik cümleden kurulur (v1013; önce 6). Derste az soru çıkarsa tur çıktığı kadardır, hazır soruyla doldurulmaz; hiç çıkmazsa hazır tur gelir. Bu sorular elle denetlenmedi; yanlış görülen kalıp çıkarılır. | Geçti (v1008); telefonda görülmedi |
+| G6 | Hazır gramer konuları (her biri 30 denetlenmiş soru). Almanca: der · die · das, Dativ / Akkusativ, fiil çekimi, Perfekt, bağlaçlar, sıfat ekleri. İngilizce: a · an · the, will · would, perfect · past, passive, -ing · to, modals, bağlaçlar. Konular çalışma ayarlarından açılıp kapatılır; tur açık konulardan 10 soruya tamamlanır. Uzun cevapta boşluk baştan geniştir, cevap yazılınca cümle kaymaz. Sıradaki konular: ilgi cümleleri, aktarılan söz, koşul cümleleri (İngilizce); Konjunktiv II, edilgen, Genitiv, kelime sırası (Almanca). | Geçti (v1014); telefonda görülmedi |
 
 ### Yapılan işler: gramer
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 26.12 | v1014 | Gramer konuları 4’ten 13’e çıktı (Almanca +4, İngilizce +5; 270 yeni soru) | gramer.js `GR`, `grPick` | G6 |
 | 26.12 | v1008 | Dersten çalışırken sorular dersin cümlelerinden | gramer.js `grLessonBank`, `grLessonPick` | G5 |
 | 25.12 | v965 | Gramer modu geldi: İngilizce ve Almancada dört konu, 120 soru | gramer.js, study.js, ankidroid.js | G1–G4 |
 

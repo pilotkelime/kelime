@@ -1916,3 +1916,9 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - Gramer: cümle alt sınırı 4 kelime; grLessonPick hazır soruyla doldurmaz (B boşsa null → hazır tur).
 - Pilot'un sorusu (iş değil): videonun altındaki mavi çizgi .vtl = videonun zaman çizgisi.
 - Güncellenen testler: study-sync (vadesi gelmemiş doğru), study-focus, button-standard-study-v977, ders-sonu-calisma-v1008 (çubuk yüksekliği).
+
+## 26.12.2026 — v1014: gramer konuları genişledi (G6) — Pilot 17:12
+- GR.de: +konj, perf, konn, adj. GR.en: +tense, pass, ger, modal, link. Her biri 30 satır; satırlar elle yazıldı, tek doğru cevap olacak biçimde çeldiriciler seçildi (anlamca mümkün çeldirici bırakılmadı: ör. obwohl/weil).
+- grPick: konu çok olunca tur 10'dan kısa kalabiliyordu → açık konulardan tamamlanır. Boşluk genişliği üst sınırı 10 → 22 harf (uzun cevapta satır kayması).
+- 360 px'te 6 soruda açıklama + çeviri uzun olduğu için cümle 6 px kayıyordu → o satırların açıklama/çevirisi kısaltıldı (/home/claude/p17.cjs ile bütün banka tarandı).
+- Sıradaki konular (Pilot isterse): EN ilgi cümleleri, reported speech, conditionals ayrıntı; DE Konjunktiv II, Passiv, Genitiv, kelime sırası. Dersten soru üreten kalıplar (GRL) henüz bu yeni konulara genişletilmedi.
