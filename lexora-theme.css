@@ -1229,16 +1229,16 @@ body {
 .s0{background:#bcd7ff}.l1{background:#ffd24a}.l2{background:#ffe18a}.l3{background:#fff0c2}.l4{background:none;border-bottom:2px dotted #c99a0a}
 .lvc.l1{background:#f5c542;color:#3a2a00}.lvc.l2{background:#f7d777;color:#3a2a00}.lvc.l3{background:#fae9b0;color:#3a2a00}.lvc.l4{background:none;color:inherit;border:2px dotted #c99a0a}
 :root[data-theme=dark] .s0{background:rgba(88,153,255,.40);color:#eef4ff}
-:root[data-theme=dark] .l1{background:rgba(255,196,60,.40);color:#fff6dc}
-:root[data-theme=dark] .l2{background:rgba(255,196,60,.25);color:inherit}
-:root[data-theme=dark] .l3{background:rgba(255,196,60,.13);color:inherit}
+:root[data-theme=dark] .l1{background:rgba(255,190,44,.58);color:#fff6dc}
+:root[data-theme=dark] .l2{background:rgba(255,190,44,.40);color:inherit}
+:root[data-theme=dark] .l3{background:rgba(255,190,44,.25);color:inherit}
 :root[data-theme=dark] .l4{background:none;border-bottom:2px dotted #f2c14e}
 :root[data-theme=dark] .lvc.l1{background:#f5c542;color:#2d2100}:root[data-theme=dark] .lvc.l2{background:#d9b44a;color:#2d2100}:root[data-theme=dark] .lvc.l3{background:#7a6428;color:#fff3cf}:root[data-theme=dark] .lvc.l4{background:none;color:#f2c14e;border-color:#f2c14e}
 @media (prefers-color-scheme:dark){
 :root:not([data-theme=light]) .s0{background:rgba(88,153,255,.40);color:#eef4ff}
-:root:not([data-theme=light]) .l1{background:rgba(255,196,60,.40);color:#fff6dc}
-:root:not([data-theme=light]) .l2{background:rgba(255,196,60,.25);color:inherit}
-:root:not([data-theme=light]) .l3{background:rgba(255,196,60,.13);color:inherit}
+:root:not([data-theme=light]) .l1{background:rgba(255,190,44,.58);color:#fff6dc}
+:root:not([data-theme=light]) .l2{background:rgba(255,190,44,.40);color:inherit}
+:root:not([data-theme=light]) .l3{background:rgba(255,190,44,.25);color:inherit}
 :root:not([data-theme=light]) .l4{background:none;border-bottom:2px dotted #f2c14e}
 :root:not([data-theme=light]) .lvc.l1{background:#f5c542;color:#2d2100}:root:not([data-theme=light]) .lvc.l2{background:#d9b44a;color:#2d2100}:root:not([data-theme=light]) .lvc.l3{background:#7a6428;color:#fff3cf}:root:not([data-theme=light]) .lvc.l4{background:none;color:#f2c14e;border-color:#f2c14e}}
 #v .chips2{padding:2px 2px 12px;margin:6px 0 10px;scrollbar-width:none}#v .chips2::-webkit-scrollbar{display:none}
@@ -2834,9 +2834,9 @@ body[data-reader-theme="night"] #v .vprog .vprog-count,body[data-reader-theme="o
 
 /* v395: koyu okuma temalarında (gece/okyanus/koyu) vurgu renkleri koyu uyumlu: açık zemin + açık yazı sorunu biter; anlam rengi (currentColor) de buna uyar */
 body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#txt,#vls,#vpage,#vsent) .w.s0{background:rgba(88,153,255,.40);color:#eef4ff}
-body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#txt,#vls,#vpage,#vsent) .w.l1{background:rgba(255,196,60,.42);color:#fff6dc}
-body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#txt,#vls,#vpage,#vsent) .w.l2{background:rgba(255,196,60,.27);color:inherit}
-body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#txt,#vls,#vpage,#vsent) .w.l3{background:rgba(255,196,60,.14);color:inherit}
+body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#txt,#vls,#vpage,#vsent) .w.l1{background:rgba(255,190,44,.58);color:#fff6dc}
+body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#txt,#vls,#vpage,#vsent) .w.l2{background:rgba(255,190,44,.40);color:inherit}
+body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#txt,#vls,#vpage,#vsent) .w.l3{background:rgba(255,190,44,.25);color:inherit}
 body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#txt,#vls,#vpage,#vsent) .w.l4{background:none;border-bottom:2px dotted #f2c14e;color:inherit}
 
 /* v396: video lessons — our buttons on the LEFT edge, clear of YouTube's gear (top-right) and seek bar (bottom) */
@@ -4896,9 +4896,9 @@ body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl>:is(.vlctl-
 
 /* v798: SEVİYE RENGİ TEK — metindeki kelime zemini, listedeki yuvarlak ve ayar örneği aynı tonu kullanır */
 :root{--lv1:#ffd24a;--lv2:#ffe18a;--lv3:#fff0c2;--lvt:#3a2a00}
-:root[data-theme=dark]{--lv1:rgba(255,196,60,.40);--lv2:rgba(255,196,60,.25);--lv3:rgba(255,196,60,.13);--lvt:#fff6dc}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--lv1:rgba(255,196,60,.40);--lv2:rgba(255,196,60,.25);--lv3:rgba(255,196,60,.13);--lvt:#fff6dc}}
-body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#p,#vsent,#vls,#vpage,#txt,#sh2){--lv1:rgba(255,196,60,.42);--lv2:rgba(255,196,60,.25);--lv3:rgba(255,196,60,.13);--lvt:#fff6dc}
+:root[data-theme=dark]{--lv1:rgba(255,190,44,.58);--lv2:rgba(255,190,44,.40);--lv3:rgba(255,190,44,.25);--lvt:#fff6dc}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--lv1:rgba(255,190,44,.58);--lv2:rgba(255,190,44,.40);--lv3:rgba(255,190,44,.25);--lvt:#fff6dc}}
+body:is([data-reader-theme="night"],[data-reader-theme="ocean"]) :is(#p,#vsent,#vls,#vpage,#txt,#sh2){--lv1:rgba(255,190,44,.58);--lv2:rgba(255,190,44,.40);--lv3:rgba(255,190,44,.25);--lvt:#fff6dc}
 :root:root .lvc.l1{background:var(--lv1);color:var(--lvt)}:root:root .lvc.l2{background:var(--lv2);color:var(--lvt)}:root:root .lvc.l3{background:var(--lv3);color:var(--lvt)}
 :root:root .w.s1.l1:not(.l4){background-color:var(--lv1)}:root:root .w.s1.l2{background-color:var(--lv2)}:root:root .w.s1.l3{background-color:var(--lv3)}
 #sh2 .reader-prefs .rp-preview .rp-pv-w{background-image:linear-gradient(var(--lv1),var(--lv1))}#sh2 .reader-prefs .rp-preview .rp-pv-w.l2w{background-image:linear-gradient(var(--lv2),var(--lv2))}
