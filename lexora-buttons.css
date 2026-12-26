@@ -211,3 +211,9 @@ body[data-reader-prefs-word-style="sentence"] :is(#txt .ss.on,#vsent .lxcl,#vls 
 .lxfin.inpage>.lxfin-nextw:not(.docked):not(#_){position:sticky;left:0;right:0}
 .lxfin-nextw:not(.docked)>.lxfin-nx:not(#_){position:absolute;top:-20px;right:-20px;width:44px;height:44px;min-height:44px;flex:none;border:0;background:none;box-shadow:none;padding:0;display:grid;place-items:center;z-index:2}
 .lxfin-nx>i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--card,#fff);color:var(--fg,#222);border:1px solid var(--lxb-line,#d9d2c3);box-shadow:0 2px 8px rgba(0,0,0,.22)}.lxfin-nx>i svg{width:14px;height:14px;stroke-width:2.6}
+
+/* v1011: Kart modu. Üst şerit (sözlük, bayrak, düzenle, ses, yıldız); altta yalnız Geri / Cevabı göster / Sonraki */
+body.study-card-mode #p .qbox.fcbar:not(#_){flex:0 0 auto;margin:2px 0 4px!important;padding:2px 10px!important}
+#v .sstrip>.qskip.qedit:not(#_){display:inline-flex!important;flex-direction:row;align-items:center;justify-content:center;gap:6px;white-space:nowrap}#v .sstrip>.qskip.qedit>*{flex:none}#v .sstrip>.qskip.qedit svg{width:17px!important;height:17px!important}
+body.study-card-mode #p .study-card-actions.fc3:not(#_){grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr)!important}
+body.study-card-mode #p .study-card-actions.fc3>.fc-flip:not(#_){background:var(--ac)!important;color:var(--on-ac,#fff)!important;border-color:transparent!important;font-weight:800}

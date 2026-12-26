@@ -18,6 +18,6 @@ for(const theme of ['light','dark'])for(const l of ['en','de','ru']){
  const tag=theme+' '+l+' '+JSON.stringify(r);
  assert(r.head.length>=10&&r.head.every(x=>/:44x44\/12px$/.test(x)),'üst satır '+tag);
  assert(r.prim.length===5&&r.prim.every(x=>/:12px\/true\/true$/.test(x)),'ana tuş '+tag);
- assert(r.row&&r.row.n===5&&r.row.h.length===1&&r.row.h[0]===48&&r.row.rad.join()==='12px'&&!r.row.wrap&&r.row.ow<=0,'kart satırı '+tag);
+ assert(r.row&&r.row.n===3&&r.row.h.length===1&&r.row.h[0]===48&&r.row.rad.join()==='12px'&&!r.row.wrap&&r.row.ow<=0,'kart satırı '+tag);
  assert(r.pl.length>=1&&r.pl.every(x=>x==='12px/true'),'playlist '+tag);assert(!errs.length,errs.join());await ctx.close()}
 console.log('OK');await b.close()})();

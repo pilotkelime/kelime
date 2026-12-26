@@ -21,6 +21,6 @@ vm.runInContext(fs.readFileSync('study.js','utf8'),ctx);
 const bar=vm.runInContext('soBar(all,true)',ctx);
 assert.match(bar,/Öğren soru türleri/);assert.match(bar,/Turda soru sayısı/);
 const html=fs.readFileSync('index.html','utf8'),css=fs.readFileSync('lexora-theme.css','utf8');
-assert.match(html,/class="study-head"/);assert.match(html,/class="study-card-actions"/);
+assert.match(html,/class="study-head"/);assert.match(html,/class="study-card-actions fc3"/);
 assert.match(css,/body\.study-card-mode #p \.study-card-actions/);assert.match(css,/body\.study-focus #brandbar\{display:none\}/);
 console.log('PASS: selected Learn modes and question counts; focused card controls are pinned inside study view');

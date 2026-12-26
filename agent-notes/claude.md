@@ -1897,3 +1897,9 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 
 ## 26.12.2026 — v1010: ders sonu görünümü (L22) — Pilot 16:04
 - .lxfin-like ince satır; .lx-fin-words / .fin-re / .fin-co renkli (--c); .lxfin-nextw en çok 330 px, ortada; .lxfin-nx 44 px dokunma alanı, içinde 26 px yuvarlak, kutunun sağ üst köşesinde. Yalnız CSS + iki simge (lxIcon repeat, books).
+
+## 26.12.2026 — v1011: Kart modu (A16) — Pilot 16:11
+- index.html fc: `.qbox.fcbar` içinde studyStrip(k, openEditor, false, 'Düzenle'); alt satır `.study-card-actions.fc3` (3 düğme). Konum: D.fcPos[dersKimliği]=kelime anahtarı; q YENİ kurulurken (_nq) oradan başlar; bitince silinir.
+- İlk denemede konum kodu her çizimde çalışıp kartı geri alıyordu (test yakaladı) → yalnız q yeni kurulunca.
+- Gramer (Pilot'un sorusu, İŞ İSTEMEDİ): Nicos Weg gibi kısa cümleli derste grLessonBank 6 kelimeden kısa cümleleri atladığı için 4'ten az soru çıkıyor, tur hazır sorulara düşüyor. Alt sınırı 3'e indirmek küçük iş; Pilot'un sözü bekleniyor.
+- Güncellenen testler: button-standard-study-v977 (kart satırı 3 düğme), study-focus.
