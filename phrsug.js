@@ -37,12 +37,15 @@
   PREP=S('on in over off through around about by'),AFT=S('and or but when while before after if to for with again now then so because at as right immediately quickly until till from yourself myself himself herself themselves yet already please tomorrow today tonight'),
   WAY=/^(?:stairs?|staircase|steps?|hills?|mountains?|streets?|roads?|ladder|path|river|escalator|elevator)$/,NOUNX=/^(?:time|day|days|week|weeks|month|months|year|years|step|steps|way|look|seat|walk|stairs|road|route|train|bus|flight|trip)$/,
   VING=/^(?!(?:.*(?:thing|building|morning|evening|meeting|painting|clothing|ceiling|wedding|feeling|drawing|string|spring|wing|ring|king)s?)$).+ing$/,DEND=S('und oder aber als wie sondern denn zu um mit wenn weil dass ob bis');
- const okG=g=>g!=null&&g.length<4&&!/[.!?;:\n]/.test(g),okS=g=>g!=null&&g.length<9&&!/[.,!?;:\n…()«»„“”"–—]/.test(g);
+ // v1032 (kılavuz O30, Pilot: "Several months later, on November 30" → "later on" değildir): öbeğin yan yana iki parçası arasında virgül, tire (–), parantez, üç nokta varsa öbek DEĞİLDİR.
+ // Tek istisna: yazım kuralı gereği öbeğin İÇİNE virgül giren bağlaçlar (потому, что / для того, чтобы / перед тем, как; ohne, dass). "так, как / так, что" başka anlamdadır, istisna değildir. Yeni dil = bir satır.
+ const COMQ={de:/^dass$/,ru:/^(?:что|чтобы|как|если)$/};
+ const okG=g=>g!=null&&g.length<4&&!/[.!?;:\n,…()«»–—]/.test(g),okS=g=>g!=null&&g.length<9&&!/[.,!?;:\n…()«»„“”"–—]/.test(g);
  // tx: küçük harfli kelimeler; gt(i): i-1 ile i arasındaki metin. Dönen: öbeğin parçalarının sıra numaraları (araya giren zamir dahil, nesne hariç) ya da null
- function fit(l,e,tx,i,gt){const n=e.toks.length,ix=[i];if(!eq(e.toks[0],tx[i]))return null;
+ function fit(l,e,tx,i,gt){const n=e.toks.length,ix=[i],okB=q=>{const g=gt(q);return okG(g)||!!(COMQ[l]&&g!=null&&/^\s*,\s*$/.test(g)&&COMQ[l].test(tx[q])&&tx[q-1]!=='так')};if(!eq(e.toks[0],tx[i]))return null;
   /* "blew the old building up": buradaki building isimdir, "build up" değil */if(l==='en'&&typeof e.toks[0]!=='string'&&/ing$/.test(tx[i])&&i&&(DET.has(tx[i-1])||(i>1&&DET.has(tx[i-2])&&!STOP.has(tx[i-1]))))return null;
-  const run=(a,j0)=>{for(let j=j0;j<n;j++){const q=a+j-j0;if(q>=tx.length||!eq(e.toks[j],tx[q])||(j>j0&&!okG(gt(q))))return false}return true};
-  const gp=e.gk?e.gp:n;for(let j=1;j<gp;j++){if(i+j>=tx.length||!eq(e.toks[j],tx[i+j])||!okG(gt(i+j)))return null;ix.push(i+j)}if(gp>=n)return ix;
+  const run=(a,j0)=>{for(let j=j0;j<n;j++){const q=a+j-j0;if(q>=tx.length||!eq(e.toks[j],tx[q])||(j>j0&&!okB(q)))return false}return true};
+  const gp=e.gk?e.gp:n;for(let j=1;j<gp;j++){if(i+j>=tx.length||!eq(e.toks[j],tx[i+j])||!okB(i+j))return null;ix.push(i+j)}if(gp>=n)return ix;
   const at=i+gp,tail=a=>{for(let j=gp;j<n;j++)ix.push(a+j-gp);return ix};if(at>=tx.length)return null;
   const closed=e2=>{const g=e2<tx.length?gt(e2):null;return g==null||!okS(g)};
   if(e.gk===2){for(let a=at;a<tx.length&&a-at<=8;a++){if(!okS(gt(a)))return null;if(run(a,gp)){const z=a+n-gp;if(closed(z)||DEND.has(tx[z]))return tail(a)}}return null}

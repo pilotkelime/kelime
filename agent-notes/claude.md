@@ -2004,3 +2004,4 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - v377 önizlemesi (rdNextFit, #nxts, .nxts CSS) silindi. Bozuk olan: taşma `LAY.pad` ile BÜTÜN sayfaları kalıcı kısaltıyordu, yeni düzene de taşınıyordu; sığan cümle bu yüzden sayfaya girmiyordu. pad yok artık.
 - Sayfanın yalnız SONU oynar: `rdPull` sonraki cümleyi alır, `rdPush` son cümleyi verir (komşu sayfanın başı da değişir, gerisi yeniden ölçülmez). `LAY.no[cümle başı]` = sığmadı, bu düzende bir daha çekme (döngü koruması). Geç gelen anlam / çeviride aynı iş gözlemciden (_rdOvObs).
 - Önceden de takılan: symbol-standard-v985, lw-next-v960 (makine yüküne bağlı hız / sayaç), name-echo-v816, player-browser-v795.
+- 26.12 22:50 v1032: O30, phrsug.js okG artık virgül/tire/parantez/… kabul etmez; ru/de bağlaç istisnası COMQ. Elle öbek seçimi (lingq.js gapOk) değişmedi: kullanıcı isterse virgüllü seçebilir.

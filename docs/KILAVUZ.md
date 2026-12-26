@@ -72,11 +72,13 @@ Cümle, sayfa ve kaydırma modları bütün dillerde aynı görünür ve aynı d
 | O27 | “Cümle” takip çizgisi ile kelime altı anlam birbirine değmez: çizgili cümlede anlam çok az aşağıda durur. Öteki takip biçimleri ve çizgisiz cümleler değişmez. | Geçti (v1009); telefonda görülmedi |
 | O28 | Cümle modunda cümlenin altındaki liste metinle aynı şeyi gösterir: metinde sarı olan her kelime listededir, bilinen ya da özel ad görünen listede kelime satırı olmaz; kelimenin kaydı çekimli biçim olsa da (ways → way). Metinde önerilen öbek (soluk mavi) listede soluk satırdır, + ile eklenir. Metin dersinde ve sesli / videolu derste liste tek işlevden kurulur (`lxSentWords`). Üstteki ilerleme çubuğu ekran yeniden çizilince baştan kayarak gelmez. | Test geçti (v1024); telefonda görülmedi |
 | O29 | Sayfa modunda sayfa, sığdığı kadar cümleyle dolar. Sığan cümle normal hâliyle (renkli, dokunulur) o sayfadadır, sığmayan sonraki sayfaya geçer; soluk “sonraki cümle” önizlemesi yoktur (Pilot 26.12). Alt çubuk küçülünce sayfa dolar, çeviri ya da kelime altı anlam yer kaplayınca son cümle sonraki sayfaya geçer; hiçbir cümle atlanmaz ya da iki sayfada görünmez. | Test geçti (v1031); telefonda görülmedi |
+| O30 | İki kelimenin arasında virgül, tire (–), parantez ya da üç nokta varsa öbek sayılmaz: “Several months later, on November 30” cümlesinde “later on” yoktur. Kayıtlı öbek, soluk mavi öneri, ders ve cümle listesi aynı kuralı kullanır; bütün diller. İstisna: virgülü yazım kuralı gereği içinde olan bağlaçlar (потому, что; для того, чтобы; ohne, dass). “так, как / так, что” başka anlamda olduğu için istisna değildir (Pilot 26.12). | Geçti (v1032); telefonda görülmedi |
 
 ### Yapılan işler: okuma
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 26.12 | v1032 | Virgülle ayrılan iki kelime artık öbek sayılmıyor (later, on) | phrsug.js `fit`, `COMQ`; test obek-virgul-v1032 | O30 O6 |
 | 26.12 | v1031 | Sayfa modunda soluk sonraki cümle önizlemesi kalktı; sayfa sığdığı kadar cümleyle doluyor, sığmayan sonraki sayfaya geçiyor | library.js `rdPull`, `rdPush`, `rdRoom`, `readPaged` | O29, O25 |
 | 26.12 | v1024 | Cümle modu listesi metinle tek kaynaktan (ways metinde sarıydı, listede yoktu); önerilen öbek listede soluk satır; üst ilerleme çubuğu sayfa geçişinde baştan gelmiyor | library.js `lxSentWords`, `lxSentSug`, `sentMode`, `vlSentShow` | O28, Y4 |
 | 26.12 | v1000 | Cümle başındaki özel adlar tanınıyor; ders kelimeleri penceresinde süzgeç kutuları tek ölçü (“Özel ad / gereksiz?” adı “Ad / gereksiz?” oldu) | lingq.js, library.js, lexora-theme.css | O24 O14 |

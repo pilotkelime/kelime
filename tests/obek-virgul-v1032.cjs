@@ -1,0 +1,11 @@
+// O30: virgülle (tire, parantez, üç nokta) ayrılan iki kelime öbek değildir; bağlaçlı Rusça / Almanca kalıplarda virgül öbeğin içindedir. Kayıtlı öbek + öneri + ders listesi aynı eşleştirici.
+const fs=require('fs'),vm=require('vm'),path=require('path'),R=path.join(__dirname,'..');
+const c={window:{},D:{words:{},texts:[],phSeen:{}},console,setTimeout,addEventListener(){},readerPrefs:()=>({}),lxPn:()=>false,lxPhOf:()=>null,sentsOf:x=>[[0,x.t.length]],fetch:async f=>({ok:true,headers:{get:()=>'text/plain'},text:async()=>fs.readFileSync(path.join(R,f),'utf8')})};
+c.window.addEventListener=()=>{};vm.createContext(c);vm.runInContext(fs.readFileSync(path.join(R,'phrsug.js'),'utf8'),c);
+(async()=>{let bad=0;const W=c.window,A=(x,y,n)=>{if(x!==y){bad++;console.log('YANLIŞ',n,JSON.stringify(x),'beklenen',JSON.stringify(y))}};for(const l of['en','de','ru'])await W.lxPhSugLoad(l);
+ const F=(l,ph,t)=>{c.D.words={[l+':'+ph]:{s:1}};const re=/[\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*/gu,tx=t.toLowerCase().match(re),g=t.split(re);return W.lxPhFind(l,W.lxPhIndex(l,w=>w.s===1),tx,i=>g[i]).length};
+ for(const[l,ph,t,n]of[['en','later on','Several months later, on November 30, Nice and Cannes conducted an exercise.',0],['en','later on','We will talk about it later on.',1],['en','later on','He left later – on Monday.',0],['en','later on','It came later (on Monday).',0],['en','in fact','In fact, it works.',1],['en','as well','She sings as well, and dances.',1],
+  ['en','worry about','Do not worry, about ten people came.',0],['de','noch einmal','Er wartet noch, einmal kam sie.',0],['de','noch einmal','Sag es noch einmal.',1],['de','ohne dass','Er ging, ohne, dass sie es merkte.',1],['ru','потому что','Он ушёл потому, что устал.',1],['ru','потому что','Он ушёл, потому что устал.',1],['ru','для того чтобы','Для того, чтобы жить.',1],['ru','так как','Делай так, как я сказал.',0],['ru','так как','Он ушёл, так как устал.',1],['ru','ещё раз','Он ждал ещё, раз обещал.',0]])A(F(l,ph,t),n,ph+' | '+t);
+ // öneri de aynı
+ const S=(l,t)=>{c.D.words={};return W.lxPhSugRows({l,t}).map(x=>x.t)};A(S('en','Do not worry, about ten people came.').includes('worry about'),false,'öneri virgüllü');A(S('en','They worry about it.').includes('worry about'),true,'öneri');
+ console.log(bad?'FAIL '+bad:'PASS obek-virgul-v1032');process.exitCode=bad?1:0})();
