@@ -1962,3 +1962,8 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - Test: tests/gramer-hazirlik-v1022.cjs Drive'ı taklit eder, aracı gerçekten çalıştırır.
 - 26.12 akşam: 'Gramer hazırlama Lexora' görevini kuramadım (otomatik mod zamanlanmış görev oluşturmayı engelledi). Metin tools/gramer-depo/GOREV.md'de hazır; Pilot onaylayınca create_trigger ile kurulacak (cron 'CRON_TZ=Europe/Istanbul 47 8-23/5 * * *', bildirim kapalı).
 - 26.12 18:28: Pilot onayladı, 'Gramer hazırlama Lexora' kuruldu (trig_01T9Drm8sBP3k9Z2SADWL1sq). İlk çalışmanın raporuna bakılmadı.
+
+## 26.12.2026 — v1023: dersten çalışmada Gramer düğmesi (G9) — Pilot 18:35
+- LX_STUDY_TILES üç yerde çiziliyor: readerPrefsMenu studyHtml, lessonWordsPanel, lxFinishStudyHtml. Gramer 11. kutu yapılmadı (5×2 simetrisi ve :has(nth-child(10)):not(nth-child(11)) kuralı bozulurdu); lxGramTile(x,onclick) ızgaranın altında ayrı düğme.
+- lessonStudyMode / startLessonWordStudy: gram kelime istemez.
+- Test: tests/ders-gramer-dugmesi-v1023.cjs.

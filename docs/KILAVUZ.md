@@ -188,11 +188,13 @@ Lexi modu, eski adıyla Anki modudur. Pilot “Anki modu” veya “AnkiDroid”
 | G6 | Hazır gramer konuları (her biri 30 denetlenmiş soru). Almanca (10): der · die · das, Dativ / Akkusativ, fiil çekimi, Perfekt, bağlaçlar, sıfat ekleri, Konjunktiv II, Passiv, Genitiv, kelime sırası. İngilizce (10): a · an · the, will · would, perfect · past, passive, -ing · to, modals, bağlaçlar, who · which · whose, reported speech, if cümleleri · wish. Toplam 600 soru (v1016). Konular çalışma ayarlarından açılıp kapatılır; tur açık konulardan 10 soruya tamamlanır. Uzun cevapta boşluk baştan geniştir, cevap yazılınca cümle kaymaz. | Geçti (v1014, v1016); telefonda görülmedi |
 | G7 | Depo sorusu yazma kuralı: her soruda tek doğru cevap; çeldirici başka bir bağlamda ya da günlük kullanımda doğru sayılabiliyorsa verilmez (ör. aktarılan sözde “is”, AmE “didn’t finish yet”, “nicht heute, aber morgen”, “Sie haben”). Gerekirse cümleye bağlam eklenir. Cevap “I” ile başlamaz. 26.12’de sonradan yazılan 480 soru bu gözle baştan okundu, 31’i düzeltildi; ikinci bir kişi okumadı. | Geçti (v1019); telefonda görülmedi |
 | G8 | Dersin gramer hazırlığı (mavi kelimelerin kart hazırlığı gibi). Telefon, hazırlığı olmayan dersin cümlelerini Drive’daki “Metni Düzeltilecek” klasörüne koyar (gramer-is-…json; önce son açılan ve yeni eklenen dersler, bir seferde en çok 4 ders). “Gramer hazırlama Lexora” görevi her ders için en çok 14 soru yazar (tools/gramer-depo/KURALLAR.md), araçla denetler, son kez okur ve “Metni Tamamlananlar”a koyar (gramer-…json). Telefon cevabı alır, her soruyu yeniden denetler ve ayrı küçük depoda saklar. Soru cümlesi dersin cümlesiyle harfi harfine aynı olmak zorundadır; denetimi geçmeyen soru saklanmaz. Gramer turunda sıra: 1) bu ders için hazırlanmış sorular, 2) telefonun kalıpla kurduğu sorular (G5), 3) depodaki ilgili konular, 4) öteki açık konular. Metni değişen dersin eski soruları kullanılmaz; ders yeniden hazırlanır. Kapalı konunun hazırlanmış sorusu gelmez. Sorular kullanıcının kendi Drive’ında durur; şimdilik başka kullanıcıyla paylaşılmaz. | Test geçti (v1022); görev 26.12’de kuruldu (her gün 08:47, 13:47, 18:47, 23:47; metni tools/gramer-depo/GOREV.md); gerçek Drive ile henüz çalışmadı |
+| G9 | Dersten çalışmanın üç menüsünde de (ders sonu ekranı, ders kelimeleri › Çalış, okuma ayarları › Çalış) Gramer düğmesi vardır; 5×2 kutuların altında tam genişlikte, ortalıdır (Pilot 26.12). Kelime istemez: öğrenilen kelimesi olmayan derste de açılır. Gramer sorusu olmayan dilde (Rusça, Yunanca) çıkmaz. | Test geçti (v1023); telefonda görülmedi |
 
 ### Yapılan işler: gramer
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 26.12 | v1023 | Dersten çalışmanın üç menüsüne Gramer düğmesi | library.js `lxGramTile`, lexora-buttons.css | G9 L6 |
 | 26.12 | v1022 | Dersin gramer hazırlığı: telefon dersin cümlelerini gönderir, görev soruları yazar, telefon denetleyip saklar; turda önce hazırlanmış sorular | gramerdepo.js (yeni), gramer.js `grLessonPrep`, gemdrive.js, tools/gramer-depo/ (KURALLAR.md, gramer.py); “Gramer hazırlama Lexora” görevi | G8 |
 | 26.12 | v1019 | Gramer: depo soruları baştan okundu (31 düzeltme); önce dersten, yetmezse ilgili depo konusundan; artikel sorusunda güvenli çeldirici | gramer.js `GR`, `grLessonPick`, `GRL_TOPIC`, `GRL_DX`, `GRL_P2` | G5, G7 |
 | 26.12 | v1016 | Gramer deposu 20 konu / 600 soru (Almanca +4, İngilizce +3); dersten soru kuran kalıplar yeni konulara genişledi | gramer.js `GR`, `GRL`, `grLessonBank` | G5, G6 |
@@ -444,7 +446,7 @@ Lexora’nın v946’te ne yaptığı, hangi kurala bağlı olduğu ve kodun ner
 | Öbek önerisi | Hazır listedeki öbekleri soluk mavi gösterir. | O3, O7 | phrsug.js, phr-\*.txt |
 | Kelime takibi | Akan çizgi, cümle çizgisi, kelime atlama, kelime zemini, takip yok. | O8 | library.js `LX_TRACK` |
 | Sayfa çevirme | Sayfada kalan mavileri bilinen yapar, kart hazırlama sırasına koymaz. Ayardan kapanır, geri alınabilir. | A7 | library.js `rdMarkPage` |
-| Ders sonu | Dersin kelimeleriyle 10 çalışma modu sunar. | L6 | library.js `vlFinish` |
+| Ders sonu | Dersin kelimeleriyle 10 çalışma modu ve Gramer düğmesi sunar. | L6, G9 | library.js `vlFinish` |
 | Yapay zekâ menüsü | Konuşma, shadowing, özet, gramer, açıklama, alıştırma. | M3 | library.js |
 
 ## Kelime kartı ve sözlük

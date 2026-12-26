@@ -8,7 +8,7 @@ const r=await p.evaluate(()=>{D.lang='en';D.courses=[{id:'c1',l:'en',n:'K'}];D.w
  o.chips=[...sh.querySelectorAll('.lw-filters button')].map(b=>b.textContent.replace(/\s+/g,' ').trim());
  o.visAll=[...sh.querySelectorAll('[data-j]:not([hidden])')].map(b=>b.dataset.k);
  sh.querySelector('[data-f="ign"]').click();const sh2=document.querySelector('#sh2 .lesson-words-sheet');o.visIgn=[...sh2.querySelectorAll('[data-j]:not([hidden])')].map(b=>b.textContent.replace(/\s+/g,' ').trim());
- o.studyDisabled=[...sh2.querySelectorAll('[data-study]')].map(b=>b.disabled);
+ o.studyDisabled=[...sh2.querySelectorAll('[data-study]:not([data-study="gram"])')].map(b=>b.disabled);/* v1023: Gramer kelime listesine bağlı değil, hep açık */if(sh2.querySelector('[data-study="gram"]')?.disabled)throw new Error('Gramer kapalı');
  sh2.querySelector('[data-f="lq"]').click();o.studyEnabled=[...document.querySelectorAll('#sh2 [data-study]')].filter(b=>b.dataset.study!=='build'/* v793: Cümle kur yalnız Cümle modunda etkin */).map(b=>b.disabled);
  document.querySelector('#sh2 [data-f="ign"]').click();document.querySelector('#sh2 .lw-rs').click();o.afterRestore=D.words['en:poo'].s;return o});
 console.log(JSON.stringify(r));
