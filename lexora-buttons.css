@@ -250,3 +250,6 @@ button.lx-gramtile:not(#_) svg{width:20px;height:20px;flex:none;stroke:currentCo
 #v .vsnew .vswr.sug>.lvc.lnew{opacity:.5}
 #v .vsnew .vswr.sug b{opacity:.62}
 #v .vsnew .vswr.sug small{opacity:.8}
+
+/* v1026: ders kelime listesinde seviye verilen satır hemen soluklaşır (iş sürerken dokunuşun alındığı görülsün) */
+.lesson-words-list button.lw-doing{opacity:.4;transition:opacity .06s}

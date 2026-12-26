@@ -1982,3 +1982,10 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - Açıklama #sf içinde: gizlenen seçeneklerin yerini kullanır, cümle kaymaz (test bütün bankada ölçer).
 - so().gsnd: yalnız Gramer. conf().autoSound'a (Kart / Öğren / Cümle kur) dokunulmadı.
 - KURALLAR.md ve gramer.py yeni biçim: 5. alan 'seçenek = neden ; …'. Görev metni değişmedi (biçimi KURALLAR.md'den okur). w alanı isteğe bağlı: eski paketler geçerli.
+
+## 26.12.2026 — v1026: biçim anlamı ↔ kök anlamı bağı; kelime listesinde hızlı tepki (K22, L27) — Pilot 18:56 (makes, called)
+- KÖK NEDEN (iki şikâyet aynı hata): hızlı seviye köke CÜMLEDEKİ anlamı yazıyordu, ama kendi kartı olan biçimin seviyesi kökün GENEL seviyesinden okunuyordu → "✓ dedim, satır yerinde duruyor". v1012'deki "anlam sayısı farklıysa hepsi ortak" kuralı da "birini değiştirince ikisi değişiyor"u doğurdu.
+- Yeni model: lxRichLink(f,b,fi) → kök anlam sırası ya da null. lxRichCtx(b,tr,cx) = {f,fi,j}. ctxSi kökte j döner; j yoksa ctxLv biçimin kendi sl[fi]'sini okur (lxRichOwn). lxLinkLevel bağımsız anlamda köke DOKUNMAZ. Kart düğmesi lxRichSet. lxRichAll artık çağrılmıyor (duruyor, zararsız).
+- Bağ sezgiseldir (senseOfCtx + İngilizce ortak kelime + eşit sayıda sıra): yanlış bağ görülürse kelimeyle birlikte bildirilsin; gerekirse karta elle bağ alanı eklenir.
+- Hız: lwLvPick artık rAF + setTimeout ile çalışır (satır .lw-doing), lxQuickLevel _lxDeferSurf ile arkadaki metni 80 ms sonra boyar. 9000 kelime / 4× yavaşlatılmış işlemcide dokunuş 300–750 ms kilitliyordu; şimdi dokunuş 1–3 ms, liste ~150 ms sonra yenileniyor. lessonWordsPanel yeniden kurulumu (≈120 ms) hâlâ en ağır parça.
+- "4'ten fazla anlam" (make, do gibi fiiller): YAPILMADI, Pilot'a soruldu; K1 ve görev istemleri (Metin tamamlama, Depo büyütme), denetle.py / kart.py sınırlarını etkiler.

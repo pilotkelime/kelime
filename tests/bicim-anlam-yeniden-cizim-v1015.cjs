@@ -25,5 +25,5 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert
   o.asked=asked;return o});
  console.log(JSON.stringify(r));
  for(const k of ['siehst','klingt']){const q=r[k];assert(q.rich,k+' kendi kartı olan biçim');assert.deepStrictEqual([q.open,q.afterCtx,q.afterPin,q.afterEdit,q.afterLv],[10,10,10,10,10],k+' seviye düğmeleri her çizimde: '+JSON.stringify(q));assert.strictEqual(q.pin,1,k+' cümledeki anlam iğnelendi');assert.strictEqual(q.pin2,0);assert(q.ownSl,k+' biçimin kendi sl\'i yazılmaz')}
- assert.strictEqual(r.siehst.root[0],3,'anlam sayısı farklı: ortak seviye köke yazılır');assert.strictEqual(JSON.parse(r.klingt.root[1])[1],3,'anlam sayısı aynı: kökün 2. anlamı');
+ /* v1026: anlam sayısı farklı olsa da anlamdan bağ kurulur: görünüyorsun → görünmek (kökün 3. anlamı); kökün öteki anlamları değişmez */assert.strictEqual(JSON.parse(r.siehst.root[1])[2],3,'bağlı kök anlamı değişir');assert.strictEqual(r.siehst.root[0],2,'kökün genel seviyesi en zayıf anlamdır');assert.strictEqual(JSON.parse(r.klingt.root[1])[1],3,'anlam sayısı aynı: kökün 2. anlamı');
  assert(r.asked>=1);assert.deepStrictEqual(er,[]);await b.close();console.log('bicim-anlam-yeniden-cizim OK')})().catch(e=>{console.error(e);process.exit(1)});
