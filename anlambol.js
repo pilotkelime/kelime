@@ -3,7 +3,7 @@
 // kullanıcı eğik çizgi kuralını bilmeden düzeltebilsin: kartta "Anlamı böl / birleştir" → parçaları seç → "Ayrı anlam yap"; tersine "Üstteki anlamla birleştir".
 // TEK YAZMA YOLU (Y4): değişiklik claudefix.js lxClaudeApply ile uygulanır (metin düzeltmeleriyle aynı yol): her anlamın resmi, seviyesi, bayrağı ve kendi kartı anlamıyla birlikte taşınır.
 // TEDBİR (Y1): işlemden önceki hâl saklanır, 8 sn "Geri al" çıkar. Birleştirmede alttaki anlamın cümlesi ve resmi karttan çıkar → önce sorulur.
-// Bölününce yeni anlamın cümlesi ve resmi yoktur: "Eksik anlam ekle" ile AYNI sıraya (w.umean → metin otomasyonu) istek düşer, otomasyon cümlesini ve İngilizcesini yazar, resmi çizilir.
+// Bölününce yeni anlamın cümlesi ve resmi yoktur: kart düzeltme kuyruğuna (duzeltme.js, w.ued) girer; otomasyon değişikliği denetler, cümleyi ve İngilizceyi yazar, resmi çizilir.
 (function(){
 const MAX=4,H=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic=n=>typeof lxIcon==='function'?lxIcon(n,'solo'):'';
@@ -20,6 +20,8 @@ function apply(k,senses,msg){const before=snap(k);try{lxClaudeApply(k,{senses})}
  try{DV++}catch(_){}try{save()}catch(_){}
  try{undoBar(msg,before);clearTimeout(undoT);const b=document.getElementById('undob');undoT=setTimeout(()=>b&&b.remove(),8000);if(b)b.querySelector('button').addEventListener('click',()=>{try{DV++}catch(_){}setTimeout(()=>reopen(k),50)})}catch(_){}
  return true}
+/* v1004: elle yapılan düzeltme denetim kuyruğuna girer (duzeltme.js) */
+function mk(k,b,how){try{if(b&&window.lxUed&&lxUed.mark(k,b,how))save()}catch(e){}}
 function reopen(k){document.getElementById('sh2')?.remove();try{const n=window._sn;if(n&&n.ok===k&&typeof lxRowOpen==='function')lxRowOpen(k)}catch(_){}try{if(typeof lxDictRowRefresh==='function')lxDictRowRefresh([k])}catch(_){}}
 // i. anlamdan pick'teki parçalar (parça sırası) ayrı anlam olur; hemen altına girer
 function split(k,i,pick){k=rootKey(k);const S=info(k),s=S[i];if(!s)return false;const P=parts(s.tr),mv=P.filter((_,j)=>pick.includes(j)),st=P.filter((_,j)=>!pick.includes(j));
@@ -27,12 +29,12 @@ function split(k,i,pick){k=rootKey(k);const S=info(k),s=S[i];if(!s)return false;
  // İngilizce: parça sayısı Türkçeyle aynıysa aynı yerden bölünür; değilse yerinde kalır, yenisini otomasyon yazar
  const EP=parts(s.en),par=EP.length===P.length,enS=par?EP.filter((_,j)=>!pick.includes(j)).join(', '):s.en,enM=par?EP.filter((_,j)=>pick.includes(j)).join(', '):'—';
  const N=[...S.slice(0,i),{...s,tr:st.join(', '),en:enS},{tr:mv.join(', '),en:enM,sentence:'',sentence_tr:'',from:0},...S.slice(i+1)];
- if(!apply(k,N,'Anlam ikiye bölündü'))return false;
- const w=D.words[k],t=mv.join(', ');w.umean=[...(w.umean||[]).filter(x=>x.t!==t),{t,ok:1,at:Date.now(),req:'Kullanıcı kartta "'+plain(s.tr)+'" anlamını ikiye böldü: "'+st.join(', ')+'" ve "'+t+'" artık AYRI anlamlardır, yeniden birleştirme. "'+t+'" anlamının örnek cümlesi, cümle çevirisi ve İngilizce karşılığı eksik: bu anlam için kendi cümlesini yaz ("from" o anlamın şimdiki sırası olsun), öbür anlamların cümlesine dokunma.'}].slice(-6);w.amod=Date.now();try{save()}catch(_){}
+ const b=window.lxUed?lxUed.senses(k):null;if(!apply(k,N,'Anlam ikiye bölündü'))return false;
+ mk(k,b,'bir anlamı ikiye böldü: "'+st.join(', ')+'" ve "'+mv.join(', ')+'"');
  reopen(k);return true}
 // i. anlam (i≥1) üstündekiyle birleşir: karşılıklar virgülle eklenir; üstteki anlamın cümlesi, resmi, seviyesi kalır
 function merge(k,i){k=rootKey(k);const S=info(k);if(i<1||!S[i])return false;const a=S[i-1],b=S[i],uniq=x=>[...new Set(x)],tr=uniq([...parts(a.tr),...parts(b.tr)]).join(', '),en=uniq([...parts(a.en),...parts(b.en)].filter(x=>x!=='—')).join(', ');
- const N=[...S.slice(0,i-1),{...a,tr,en},...S.slice(i+1)];if(!apply(k,N,'Anlamlar birleştirildi'))return false;reopen(k);return true}
+ const N=[...S.slice(0,i-1),{...a,tr,en},...S.slice(i+1)];const ub=window.lxUed?lxUed.senses(k):null;if(!apply(k,N,'Anlamlar birleştirildi'))return false;mk(k,ub,'iki anlamı birleştirdi: "'+tr+'"');reopen(k);return true}
 
 // ---------- pencere
 function open(k0){const k=rootKey(k0||(window._sn&&window._sn.ok));const w=D.words[k];if(!w||!can(k)){try{toast('Bu kartta bölünecek ya da birleştirilecek anlam yok.')}catch(_){}return}

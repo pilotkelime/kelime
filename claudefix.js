@@ -264,6 +264,8 @@ async function lxTextGaps(){const GI=new Map();for(const lg of lxLangs()){await 
  for(const k in D.words){const w=D.words[k],m=w&&w.anote;if(!m||!m.t||w.of||w.sn||![1,2].includes(+w.s)||m.rev!==lxTextRev(w))continue;const L=GI.get(k)||[];L.push('Anlam denetimi sonucu: '+m.t);GI.set(k,L)}
  // v943: kullanıcının eklettiği anlam (sozlukekle.js)
  if(window.lxUmOpen)for(const k in D.words){const w=D.words[k];if(!w||!w.umean||!lxUmOpen(w))continue;const L=GI.get(k)||[];L.push(...lxUmIssue(w));GI.set(k,L)}
+ // v1004: kullanıcının elle düzelttiği kart (duzeltme.js)
+ if(window.lxUed)for(const k in D.words){if(!lxUed.open(D.words[k]))continue;const L=GI.get(k)||[],t=await lxUed.issue(k);if(t)L.push(t);GI.set(k,L)}
  // v889: Hatalarım'dan sözlüğe giren kelime/öbek (Pilot 24.12: "örnek cümleyi gördüğümde en yaygın kullanım olan cümle olduğu için daha kalıcı olsun. Resmi de ona göre çizdiririz")
  for(const k in D.words){const w=D.words[k];if(!w||w.src!=='hatalar'||!GI.has(k))continue;const L=GI.get(k);L.push('HATALARIM: bu kelime/öbek kullanıcının konuşma hatasından geldi. Örnek cümle (ex) bu kelimenin EN YAYGIN, en doğal günlük kullanımını göstersin; kısa ve akılda kalıcı olsun, resim bu cümleden çizilecek. Her anlam için tek örnek cümle yeter');GI.set(k,L)}
  // v844: GENEL ANLAM DENETİMİ. Başka eksiği olmayan ama anlamları hiç denetlenmemiş (w.mau yok) kartlar da sıraya girer: eksik yaygın anlam ve eksik İngilizce eş anlamlı tamamlanır.
@@ -294,12 +296,13 @@ function lxTextPack(keys,GI,note){const models={},words={};for(const pk of keys)
  const g=lxFixGuide(true);g[g.length-1]=note;return JSON.stringify({talimat:g,format:'lexora-claude-v1',appv:typeof APPV!=='undefined'?APPV:0,at:Date.now(),models,words})}
 // Drive'dan gelen düzeltmeyi sorusuz uygular. Güvenli sınır: anlam silen ya da resimli bir cümleyi değiştiren kart UYGULANMAZ, incelemeye ayrılır (held).
 const LX_POS_MAP={substantiv:'Noun',nomen:'Noun',isim:'Noun',fiil:'Verb',adjektiv:'Adjective','sıfat':'Adjective',adverbium:'Adverb',zarf:'Adverb',öbek:'Phrase','präposition':'Preposition',konjunktion:'Conjunction',interjektion:'Interjection'};
-async function lxClaudeAuto(cards,say){const ok=[],held=[],bad=[],seen=new Set(),yel=lxYellow(),was=new Map();
+async function lxClaudeAuto(cards,say){const ok=[],held=[],bad=[],seen=new Set(),yel=lxYellow(),was=new Map(),ued=new Map();
  for(const x of cards){if(x&&x.card&&typeof x.card.pos==='string'){const q=LX_POS_MAP[x.card.pos.trim().toLowerCase()];if(q)x.card.pos=q}
   if(!x||typeof x.key!=='string'||!Object.hasOwn(D.words,x.key)){bad.push((x&&x.key||'—')+': Kelime yok');continue}if(seen.has(x.key))continue;seen.add(x.key);
   const w=D.words[x.key],why=lxClaudeCheck(x);if(why){bad.push(w.w+': '+why);continue}
-  const imgs=lxPhotoOld(w),old=lxSlotInfo(w),touch=(x.card.drop||[]).length||!yel.has(x.key)&&x.card.senses.some(s=>{const i=s.from-1;return imgs[i]&&imgs[i]!==LX_BLANK&&old[i]?.ex&&lxPhotoNorm(s.sentence)!==lxPhotoNorm(old[i].ex)});if(!touch&&yel.has(x.key))was.set(x.key,[lxTxtSig(w),w.flag===2,w.fy&&w.fy.slice()]);/* v829: sarı bayraklı kartın cümlesi resimli de olsa düzelir, resmi yeniden çizime girer */(touch?held:ok).push(x)}
+  const imgs=lxPhotoOld(w),old=lxSlotInfo(w),ud=!!(window.lxUed&&lxUed.open(w)),/* v1004: elle düzeltilen kart onay beklemez; yalnız RESİMLİ bir anlam kaldırılacaksa sorulur */touch=(x.card.drop||[]).some(n=>!ud||imgs[n-1]&&imgs[n-1]!==LX_BLANK)||!ud&&!yel.has(x.key)&&x.card.senses.some(s=>{const i=s.from-1;return imgs[i]&&imgs[i]!==LX_BLANK&&old[i]?.ex&&lxPhotoNorm(s.sentence)!==lxPhotoNorm(old[i].ex)});if(!touch&&yel.has(x.key))was.set(x.key,[lxTxtSig(w),w.flag===2,w.fy&&w.fy.slice()]);/* v829: sarı bayraklı kartın cümlesi resimli de olsa düzelir, resmi yeniden çizime girer */if(ud&&!touch)ued.set(x.key,lxUed.senses(x.key));(touch?held:ok).push(x)}
  let sum={cards:0,fail:[]};if(ok.length)sum=await window.lxRepairGuard(()=>lxClaudeCommit(ok,say,true));
+ {const no=new Set(sum.fail.map(t=>String(t).split(':')[0]));for(const x of ok)if(ued.has(x.key)&&!no.has(x.key.split(':')[1]))lxUed.done(x.key,x,ued.get(x.key));if(ued.size){DV++;save()}}
  // cevap metinde hiçbir şey değiştirmediyse bayrak durur: hata düzelmiş sayılmaz
  let back=0;for(const [k,s] of was){const w=D.words[k];if(w&&w.flag!==2&&!w.fy&&lxTxtSig(w)===s[0]){if(s[2])w.fy=s[2];if(s[1]||!s[2])w.flag=2;back++}}if(back){DV++;save()}
  return{cards:sum.cards,held:held.length,heldKeys:held.map(x=>x.key),bad:bad.concat(sum.fail)}}

@@ -33,13 +33,13 @@ const strip=h=>{const d=document.createElement('div');d.innerHTML=safeIn(h);d.qu
 function collectEditor(){const w=D.words[ed.k],m=D.models[ed.mid],f=m.flds.map((_,i)=>fieldVal(i));return{w,m,f}}
 // v636: Almanca artikel (cinsiyet) düzeltme: der/die/das/yok; Kelime alanında yanlış artikel varsa o da düzeltilir
 function edArt(k){const r=$('#edart');if(!r)return;r.dataset.v=k;r.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.a===k))}
-async function saveEditor(){const{w,m,f}=collectEditor(),get=n=>{const i=m.flds.indexOf(n);return i<0?null:f[i]};
+async function saveEditor(){const uk=ed.k,ub=window.lxUed?lxUed.senses(uk):null;const{w,m,f}=collectEditor(),get=n=>{const i=m.flds.indexOf(n);return i<0?null:f[i]};
  try{const r=$('#edart');if(r&&r.dataset.v){const k=r.dataset.v,ki=m.flds.indexOf('Kelime'),re=LX_ART_RE[w.l];if(k==='-'){w.ar='-';if(ki>=0&&re)f[ki]=String(f[ki]).replace(/^(\s*(?:<[^>]*>)*\s*)(der|die|das)\s+/i,'$1')}else{const bare=String(w.w||'').replace(re,'').trim(),old=String(w.ar||'').trim();w.ar=re.test(old)?old.replace(/^(der|die|das)(\s)/i,k+'$2'):(k+' '+bare+(old&&old!=='-'?' · '+old:''));if(ki>=0&&re&&/^(\s*(?:<[^>]*>)*\s*)(der|die|das)\s+/i.test(f[ki]))f[ki]=String(f[ki]).replace(/^(\s*(?:<[^>]*>)*\s*)(der|die|das)(\s+)/i,'$1'+k+'$3')}}}catch(_){}
  w.amod=Date.now();w.note={mid:ed.mid,f,ord:w.note&&w.note.ord||0};w.tags=$('#etag').value.trim();let d=$('#edeck').value;if(d==='+')d=$('#edeckn').value.trim()||'Kendi kelimelerim';w.deck=d==='Kendi kelimelerim'&&!w.deck?undefined:d;
  if(get('Türkçe')!=null)w.tr=strip(get('Türkçe'));if(get('İngilizce')!=null)w.en=strip(get('İngilizce'));
  if(get('Cümle')!=null){const c=document.createElement('div');c.innerHTML=safeIn(get('Cümle'));const hid=[...c.querySelectorAll('span[style*="display:none"],span[style*="display: none"]')].map(s=>s.textContent.trim()).join(' ');w.ex=strip(get('Cümle'));if(hid)w.extr=hid}
  if(get('Resim')!=null){const ims=[...get('Resim').matchAll(/<img[^>]+src=["']([^"']+)["']/g)].map(x=>x[1]);w.imgs=ims;w.img=ims[0]||''}
- save();toast('Kart kaydedildi');closeEditor(true)}
+ try{if(ub&&typeof lxTextRev==='function')lxUed.mark(uk,ub,'kartı düzenledi')}catch(_){}save();toast('Kart kaydedildi');closeEditor(true)}
 function closeEditor(saved){const b=$('#ed');if(b)b.remove();document.body.classList.remove('editing');const a=ed&&ed.after;ed=null;if(a)a(saved);else draw()}
 async function previewCard(){const{w,m,f}=collectEditor(),tmp={...w,note:{mid:ed.mid,f,ord:w.note&&w.note.ord||0}};
  const p=document.createElement('div');p.className='pv';p.innerHTML=`<div class="rtop"><button onclick="this.closest('.pv').remove()">←</button><span class="rdn">Önizleme</span><button id="pvf">Ön</button><button id="pvb">Arka</button></div><iframe id="pvi" sandbox="allow-scripts" title="Önizleme"></iframe>`;document.body.append(p);

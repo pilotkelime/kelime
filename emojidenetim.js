@@ -37,7 +37,7 @@ function apply(j){const r={seen:0,fixed:0};const okL=L=>Array.isArray(L)&&L.ever
  if(r.seen){DV++;save()}return r}
 // Depo dosyasının emojisi kurala uygun mu: düzeltme paketi (3 ile başlayan) ya da kuraldan sonra yazılmış dilim
 const SON={en:[66,30],de:[200,15],ru:[100,0]};
-function fresh(f){const m=/^lexora-sozluk-([a-z]{2})-\d{8}-(\d)(\d{3})\.json$/.exec(f||'');if(!m)return false;if(m[2]==='3')return true;const s=SON[m[1]];return!s||+m[3]>(m[2]==='1'?s[0]:s[1])}
+function fresh(f){const m=/^lexora-sozluk-([a-z]{2})-\d{8}-(\d)(\d{3})\.json$/.exec(f||'');if(!m)return false;if(m[2]==='3'||m[2]==='4'/* v1004: doğrulanmış düzeltme */)return true;const s=SON[m[1]];return!s||+m[3]>(m[2]==='1'?s[0]:s[1])}
 // Depodan daha önce kopyalanmış kart: depoda emojisi düzeltilmişse kendi kartında da yalnız emoji değişir
 let dBusy=false;
 async function depot(){if(dBusy||!window.lxSozluk||typeof D==='undefined'||!D.words)return 0;dBusy=true;let n=0,seen=0;try{const nm=s=>lxPhotoNorm(String(s||'').replace(RUN,' '));

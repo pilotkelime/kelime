@@ -1852,3 +1852,10 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 
 ## 26.12.2026 — v1003: (i) açıklamasındaki işaretler (R6) — Pilot 14:13
 - LX_SENSE_INFO ve lxTip metinlerinde [[simgeAdı]] → lxInfo lxIcon çizer (metin önce kaçırılır). Yeni açıklama yazarken emoji değil [[ad]] kullan. Test: info-symbols-v1003. Telefonda görülmedi.
+
+## 26.12.2026 — v1004: KULLANICI DÜZELTMESİ KUYRUĞU (S10) — Pilot 14:15 "kur; kullanıcının düzeltmesi yanlışsa onunki de düzelsin"
+- duzeltme.js: w.ued={at,h[],b:önceki anlamlar}; lxUed.mark(k,önce,ne) kancaları: anlambol split/merge, editor saveEditor. YENİ bir elle düzenleme yolu eklersen mark çağır. Paket nedeni lxTextGaps'te 'KULLANICI DÜZELTMESİ: …' (depodaki hâl telefondaki kopyadan eklenir); lxUmSig 'd…' imzasıyla öncelikli ve bekletmeden gider.
+- Cevap: cards[] öğesinde card yanında karar/not/depo. lxClaudeAuto → lxUed.done → w.uedr (kartta 14 gün satır). ued'li kartta cümle değişimi ve RESİMSİZ anlam kaldırma onay istemez.
+- Depo: görev tools/sozluk-depo/kullanici.py ile lexora-sozluk-<dil>-<tarih>-4NNN.json üretir. sozlukdepo.js M.fix: 4'lü kart yalnız yeni 4'lüyle değişir. emojidenetim fresh '4' kabul.
+- Görev talimatı güncellendi: trig_01S1rGLj5cRmBM5cJcdFzvAM (yeni görev açılmadı).
+- Test: duzeltme-kuyrugu-v1004. GERÇEK GÖREVLE HENÜZ ÇALIŞMADI, telefonda denenmedi.

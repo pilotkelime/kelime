@@ -9,9 +9,9 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert
   // pencere
   lxAnlam.open(K);await w(150);const sh=$('.lx-ab');o.ui=[!!sh,sh.querySelectorAll('.lx-ab-s').length,sh.querySelectorAll('.lx-ab-s')[0].querySelectorAll('.lx-ab-c[data-j]').length,sh.querySelectorAll('[data-a=merge]').length,sh.querySelector('[data-a=split]').disabled,document.documentElement.scrollWidth<=innerWidth,[...sh.querySelectorAll('.lx-btn,.lx-ab-c[data-j],.lx-ab-x')].every(e=>e.getBoundingClientRect().height>=44)];
   sh.querySelectorAll('.lx-ab-s')[0].querySelectorAll('.lx-ab-c[data-j]')[1].click();await w(50);o.en=!sh.querySelector('[data-a=split]').disabled;sh.querySelector('[data-a=split]').click();await w(300);
-  const A=D.words[K];o.split=[A.tr,A.en,JSON.stringify(A.sl),A.imgs.length,A.imgs[0],A.imgs[2],JSON.stringify(A.fr),!$('.lx-ab'),!!$('#undob'),(A.umean||[]).length,lxUmOpen(A),/KULLANICI İSTEĞİ/.test(lxUmIssue(A)[0]||'')];
+  const A=D.words[K];o.split=[A.tr,A.en,JSON.stringify(A.sl),A.imgs.length,A.imgs[0],A.imgs[2],JSON.stringify(A.fr),!$('.lx-ab'),!!$('#undob'),lxUed.open(A),/ikiye böldü/.test(A.ued.h[0]),/^KULLANICI DÜZELTMESİ/.test(await lxUed.issue(K))];
   // geri al
-  $('#undob button').click();await w(200);const B=D.words[K];o.undo=[B.tr,B.imgs.join(','),JSON.stringify(B.sl),!B.umean];
+  $('#undob button').click();await w(200);const B=D.words[K];o.undo=[B.tr,B.imgs.join(','),JSON.stringify(B.sl),!B.ued];
   // yeniden böl, sonra birleştir
   lxAnlam.split(K,0,[1]);await w(100);o.again=D.words[K].tr;lxAnlam.merge(K,1);await w(100);const C=D.words[K];o.merge=[C.tr,C.en,C.imgs.filter(x=>x&&!/bos/.test(x)).join(','),JSON.stringify(C.sl)];
   // bayat "cümledeki anlam" kararı: yeni anlam açmaz, var olan anlamı seçer

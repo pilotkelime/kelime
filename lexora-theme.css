@@ -5732,3 +5732,6 @@ body.editing :is(.vctl,.rdctl,.vlctl,#vlresync,.vl-pocket,.lx-pocket,.rdpocket,#
 .lx-ab-a{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.lx-ab-a:empty{display:none}.lx-ab-a .lx-btn{flex:1 1 150px;min-height:48px;margin:0;border-radius:12px}.lx-ab-a .lx-btn:disabled{opacity:.4}
 .lx-ab .lx-btn svg{width:20px;height:20px;flex:none;margin:0}.lx-ab .lx-ab-close{width:100%;min-height:48px;margin:0;border-radius:12px}
 #sh .tool#splm svg{margin-right:.4em}
+
+/* v1004 (S10): kartta "Düzeltmen denetlenecek / doğru bulundu / düzeltildi" satırı; .wa-um kutusunun içinde aynı kalıpta */
+.wa-um>.ued{min-height:44px}.wa-um>.ued.dogru{background:color-mix(in srgb,#1f9d55 13%,transparent)}.wa-um>.ued.yanlis{background:color-mix(in srgb,#d98a00 16%,transparent)}
