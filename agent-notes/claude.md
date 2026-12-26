@@ -1805,3 +1805,9 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - .vl-hear 11.5 px, .vl-time padding-top 18.
 - Boşluk modunda resimsiz cümlenin yeri: Pilot 'kalabilir' dedi, DOKUNULMADI.
 - Test: trbar-lesson-sense-v994; ders-duzen-v989 güncellendi. Telefonda görülmedi.
+
+## 26.12.2026 — v995: kaydırma modunda üst pay (O23) + ders kelimeleri penceresinde liste boyu (O14) — Pilot 11:44
+- vlTextTop()+24 (eskiden +12) ve #vlscroll>#vls padding-top 22: v993 üst solma maskesi ilk satırı (başlığı) solduruyordu.
+- lwZoom(d)/lwZ(): readerPrefs.lwZ ∈ [.7,.8,.9,1,1.15]; .lw-filters, .lesson-words-list, .lw-res üzerinde CSS zoom. icons.js: minus.
+- lw-next-v960 'uzun derste donmaz' bu makinede değişiklikten önce de kalıyor (süre ölçümü).
+- Test: scroll-top-lwzoom-v995. Telefonda görülmedi.

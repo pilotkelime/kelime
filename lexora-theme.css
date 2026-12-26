@@ -5689,3 +5689,11 @@ body.vlscrollmode #v #vlscroll{-webkit-mask-image:linear-gradient(180deg,transpa
 
 /* v994 (Pilot 26.12, kılavuz O19): çevirinin başındaki renkli çizgi isteğe bağlı (Ayarlar > Çeviri; ders içi Ayarlar > Okuma > Çeviri). Kapalıyken çizgi yok, yazı ve soluk zemin aynı. Bütün okuma modlarında. */
 body.no-trbar #v #p #trb,body.no-trbar #v #vsent .str:not([hidden]),body.no-trbar #v #vls .vs .str:not([hidden]),body.no-trbar #v #txt .rdtr:not([hidden]),body.no-trbar #vpage .vps-tr:not([hidden]),body.no-trbar #lxLessonSettings .lx-ls-pv>em{border-left:0!important}
+
+/* v995 (Pilot 26.12): kaydırma modunda ilk ve çalan cümle düğme satırına yapışmaz, solma bölgesine girmez (üstte hep 22 px pay). */
+body.vlscrollmode #v #vlscroll>#vls{padding-top:22px!important}
+/* v995: "Bu dersteki kelimelerin" penceresinde liste boyu (− +). Yalnız süzgeçler ve liste ölçeklenir; başlık, arama ve Kapat aynı kalır. */
+.lesson-words-sheet .lw-hrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}.lesson-words-sheet .lw-hrow .lw-h{margin:0}
+.lesson-words-sheet .lw-zoom{display:flex;gap:6px}.lesson-words-sheet .lw-zoom button{width:44px;height:36px;min-height:36px;padding:0;margin:0;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.lesson-words-sheet .lw-zoom button svg{width:18px;height:18px;display:block}.lesson-words-sheet .lw-zoom button:disabled{opacity:.35}
+.lesson-words-sheet :is(.lw-filters,.lesson-words-list,.lw-res){zoom:var(--lwz,1)}
