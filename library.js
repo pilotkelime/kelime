@@ -662,7 +662,7 @@ function lessonWordRows(x){const out=[],by=new Map();if(!x)return out;const refs
   const key=refs.get(w)||raw;let c=null;try{c=lxCtx(x.l,t.toLowerCase(),b,st,T())}catch(_){}const sure=!!(c&&c.sure&&c.i!=null&&c.SL.length>1);
   if(c&&c.i!=null&&c.SL.length>1&&lxSenseLv(b,c.i)>=5)continue;if(w.s!==1&&!(sure&&lxSenseLv(b,c.i)<5))continue;if(w.s===1&&ctxKnown(source,T(),{l:x.l,word:t,s:st}))continue;
   const rs=by.get(key)||[],si2=sure?c.i:-1;if(rs.some(r=>r.si===si2)||(!sure&&rs.length))continue;
-  const row={t,w,key,st,si:si2,lv:sure?lxSenseLv(b,c.i):ctxLv(w,T(),{l:x.l,word:t.toLowerCase(),s:st}),m:c&&c.i!=null&&c.SL.length?cleanM(lxCleanSense(c.SL[c.i])):cleanM(c&&c.sure&&c.part||b&&(b.tr||b.en))};
+  const row={t,w,key,st,si:si2,lv:sure&&lvW(b)===b?lxSenseLv(b,c.i):ctxLv(w,T(),{l:x.l,word:t.toLowerCase(),s:st}),m:c&&c.i!=null&&c.SL.length?cleanM(lxCleanSense(c.SL[c.i])):cleanM(c&&c.sure&&c.part||b&&(b.tr||b.en))};
   const u=rs.findIndex(r=>r.si===-1);if(sure&&u>=0){out[out.indexOf(rs[u])]=row;rs[u]=row}else{rs.push(row);out.push(row)}by.set(key,rs)}});return out}
 function lessonWordPool(x){return lessonWordStudy&&lessonWordStudy.lesson===x?lessonWordStudy.keys.map(k=>D.words[k]).filter(w=>w&&w.s!==3&&mean(w)):null}
 const LW_FILL={en:'uh um uhm umm er erm eh hmm hm hmmm mm mmm mhm ah aha aah oh ooh oooh wow whoa woah hey hiya yeah yep yup nope nah ok okay huh hah ha haha hehe ugh oops yay hooray ahem psst shh sh phew yikes ouch eww yuck gosh jeez geez duh blah tada',de:'äh ähm öh ehm hm hmm mhm ach aha oh ooh hey ja nee jo naja ups igitt pfui puh uff hui tja',ru:'ну эм э ээ мм хм ах ох ого эй ага угу ой ай ух'};
@@ -1319,7 +1319,7 @@ window.lxWordGloss=function(box,l,trOf){const m=(readerPrefs().gloss)||'off';if(
 // Yeni bir metin süsü (öbek, kelime altı anlam, ...) eklenecekse yalnız burada eklenir; böylece yüzeyler birbirinden ayrışmaz.
 // Sıra: öbekleri işaretle -> kelime altı anlam -> öbek üyelerinin kutu yüksekliğini eşitle.
 // v399: anlam başına seviye (w.sl[i]); yoksa kelimenin seviyesi (bilinen=5)
-window.lxSenseLv=function(w,i){if(!w)return 1;if(w.s==2)return 5;try{const k=w.l&&w.w?w.l+':'+String(w.w).toLowerCase():null,c=k&&D.words[k+'#'+(i+1)];if(c&&c.of===k&&c.s==2)return 5}catch(_){}if(w.sl&&w.sl[i]!=null)return +w.sl[i];return w.lv||1};
+window.lxSenseLv=function(w,i){if(!w)return 1;/* v1006: köke bağlı biçimin kendi anlam seviyesi yoktur, kökünkü geçerlidir; tek anlamlı kartta kalmış eski anlam seviyesi okunmaz */{const r=lvW(w);if(r&&r!==w)return r.s==2?5:(r.lv||1)}if(w.s==2)return 5;if(w.sl&&senseList(w.tr).length<2)return w.lv||1;try{const k=w.l&&w.w?w.l+':'+String(w.w).toLowerCase():null,c=k&&D.words[k+'#'+(i+1)];if(c&&c.of===k&&c.s==2)return 5}catch(_){}if(w.sl&&w.sl[i]!=null)return +w.sl[i];return w.lv||1};
 // v631: bağlamdaki anlamın sırası TEK yerden (renk ve kelime altı aynı anlamı kullanır)
 window.lxGlSense=function(w,tt,word){const SL=senseList(w.tr||'');let i=0;if(SL.length>1&&tt){try{const c=senseOfCtx(SL,tt,'',w.alt);if(c!=null)i=c}catch(_){}}let hit=null;try{hit=lxGlCtx(SL,w.alt,i,tt,word)}catch(_){}if(hit)i=hit[0];return{SL,i,hit}};
 // bağlamdaki anlamın seviyesine göre kelime rengi (yalnız anlam başına seviyesi olan kelimeler)
@@ -1378,7 +1378,7 @@ window.lxQuickLevel=function(t,st,l,lv,tr,key){const k=key||l+':'+t.toLowerCase(
   let ci=senses.length>1?(cxr&&cxr.sure&&cxr.i!=null?cxr.i:-1):0;const plain=!!(vb&&!vb.of&&!vb.sn&&D.words[vk]===vb),multi=senses.length>1,canPin=multi&&!!(cxA&&cxA.s);const LI=()=>ci>=0?ci:(cxr&&cxr.i!=null&&cxr.i<senses.length?cxr.i:0);
   // v712: pencerede hangi dillerin görüneceği ayarlanır (Ayarlar > Okuma > Hızlı anlam penceresi); İngilizce açıklama her zaman 🇬🇧 ile (alan İngilizce tutulur, dersin dili ne olursa olsun);
   // çok anlamlı kelimede anlam satırına dokunmak o anlamı BU CÜMLE için işaretler (📍) ve seviye düğmeleri o anlama bağlanır
-  const body=()=>{let m='';const P=readerPrefs(),ORD=lxMeanOrder('pk',P),enFirst=ORD.find(k=>k!=='syn')==='en',senseLv=multi&&plain&&(vb.s==1||vb.s==2),li=LI();
+  const body=()=>{let m='';const P=readerPrefs(),ORD=lxMeanOrder('pk',P),enFirst=ORD.find(k=>k!=='syn')==='en',senseLv=multi&&plain&&lvW(vb)===vb&&(vb.s==1||vb.s==2),li=LI();
    if(has){const E=senseList(vb.en||''),enRaw=i=>String(multi?(E.length===senses.length&&i>=0?E[i]:''):(vb.en||'')),enSp=i=>lxEnSplit(enRaw(i),l),enOf=i=>cleanM(enSp(i)[0]),synOf=i=>cleanM(enSp(i)[1]);let main='';
     if(multi&&ci>=0){const mm=cleanM(senses[ci]||''),ps=mm.split(/\s*,\s*/).filter(Boolean),pt=cxr&&cxr.i===ci&&cxr.part?ps.findIndex(x=>x.toLocaleLowerCase('tr')===String(cxr.part).toLocaleLowerCase('tr')):-1;main=pt>0?[ps[pt],...ps.filter((_,j)=>j!==pt)].join(', '):mm}
     else{try{main=ctxMean(vb,trS,cxA)}catch(_){}main=main||cleanM((senses[0]||vb.tr||''))}
@@ -1394,7 +1394,7 @@ window.lxQuickLevel=function(t,st,l,lv,tr,key){const k=key||l+':'+t.toLowerCase(
    let slv=0;try{if(senseLv)slv=lxSenseLv(vb,li)}catch(_){}
    // v717: tek anlamlı ama kök kelimeye bağlı (Darf → dürfen) ya da anlam seviyesi tutulan kelimede de seviye düğmeleri çıkar; seviye kök kelimeye yazılır
    // v734: SEVİYE DÜĞMELERİ HER ZAMAN — anlam kesin değilse kelimenin altında görünen anlamın, anlam bazlı seviye tutulamayan (köke/karta bağlı) kelimede kelimenin seviyesi
-   const lemLv=!senseLv&&complex&&!!vb&&(vb.s==1||vb.s==2),lemCur=lemLv?(vb.s==2?5:(+vb.lv||1)):0;
+   const lemLv=!senseLv&&complex&&!!vb&&(vb.s==1||vb.s==2),lemCur=lemLv?(lvW(vb).s==2?5:(lv||+lvW(vb).lv||1)):0;
    const lvRow=senseLv?`<div class="lxpk-lvcap">${ci>=0?lxIcon('pin','lx-pin')+' bu cümledeki anlamın seviyesi':`${li+1}. anlamın seviyesi · kelimenin altında görünen`}</div><div class="lxpk-lv sl" role="group" aria-label="Bu cümledeki anlamın seviyesi">${[1,2,3,4].map(n=>`<button type="button" data-sq="${n}" class="lvc l${n}${slv===n?' cur':''}" aria-label="Seviye ${n}">${n}</button>`).join('')}<button type="button" data-sq="5" class="lxpk-ok${slv>=5?' cur':''}" aria-label="Bu anlamı biliyorum" title="Biliyorum">✓</button></div>`
     :lemLv?`<div class="lxpk-lv" role="group" aria-label="Seviye">${[1,2,3,4].map(n=>`<button type="button" data-bq="${n}" class="lvc l${n}${lemCur===n?' cur':''}" aria-label="Seviye ${n}">${n}</button>`).join('')}<button type="button" data-bq="5" class="lxpk-ok${lemCur>=5?' cur':''}" aria-label="Biliyorum" title="Biliyorum">✓</button></div>`
     :complex?(multi&&ci<0&&canPin?'':`<button type="button" class="lxpk-more" data-a="full">Anlamlar ve seviye için Sözlük ›</button>`)
@@ -1511,7 +1511,7 @@ Return ONLY JSON: {"items":[{"n":1,"match":0,"tr":"..."}]} with one object per i
  window.lxCtxNeedTr=function(){try{const x=D.texts[cur];if(!x||asked.has(x)||typeof translateLesson!=='function'||navigator.onLine===false)return;asked.add(x);if(!lessonTranslationMissing(x,'tr'))return;
   Promise.resolve(translateLesson(x,{target:'tr',quiet:true})).then(()=>{if(D.texts[cur]!==x||!['lesson','vlesson'].includes(tab))return;for(const box of [...(window._lxDecB||[])]){if(box.isConnected)try{lxDecorRefreshAll(box)}catch(_){}}}).catch(()=>{})}catch(_){}}})();
 window.lxSenseColor=function(box,l,trOf){if(!box||!trOf)return;box.querySelectorAll('.w').forEach(sp=>{if((typeof lxCodeTok==='function'&&lxCodeTok(sp))||sp.classList.contains('s3')||sp.classList.contains('s0'))return;
- const word=(sp.dataset.acr||sp.textContent.trim()).toLowerCase();let w=D.words[l+':'+word];if(w&&w.of&&D.words[w.of])w=D.words[w.of];if(!w)return;
+ const word=(sp.dataset.acr||sp.textContent.trim()).toLowerCase();let w=lvW(D.words[l+':'+word]);if(!w)return;
  // v799: metindeki renk = cümle altındaki listenin yuvarlağı (ctxLv; aynı kök/anlam kuralı). Anlamı bilinen kelime renksiz kalır
  const paint=n=>{sp.classList.remove('l1','l2','l3','l4','l5');sp.classList.add('l'+Math.max(1,Math.min(4,n)))},cx=lxSpanCtx(sp);let tr='';try{tr=cx?cx.tr:trOf(sp)}catch(_){}const list=()=>{if(sp.classList.contains('s1'))try{const b=lvW(D.words[l+':'+word]||w);if(b&&b.s==1){const n=ctxLv(b,tr,{l,word,s:cx?cx.s:''});if(n>=5){sp.classList.remove('s1','l1','l2','l3','l4','l5');sp.classList.add('s2')}else paint(n)}}catch(_){}};
  if(!w.sl||!w.tr)return list();

@@ -9,7 +9,7 @@ function brCards0(){const now=Date.now(),eod=dayStart(now)+DAY,toks=br.q.trim().
  if(br.f!=='all')cond.push(['is',br.f]);
  const lg0=lang()+':';let list=Object.entries(D.words).filter(([k,w])=>k.startsWith(lg0)&&isCard(w)).map(([k,w])=>({k,w,s:sc(w)}));
  list=list.filter(({k,w,s})=>{for(const[c,v]of cond){
-   if(c==='is'){if(v==='suspended'?!w.susp:w.susp)return false;if(v==='new'&&s.t!==0)return false;if(v==='learn'&&!(s.t===1||s.t===3))return false;if(v==='review'&&s.t!==2)return false;if(v==='due'&&!(s.t!==0&&s.due<eod))return false;if(v==='leech'&&!(/(^|\s)leech(\s|$)/.test(w.tags||'')||(s.lapses||0)>=8))return false;if(v==='marked'&&!/(^|\s)marked(\s|$)/.test(w.tags||''))return false;if(v==='flagged'&&!w.flag)return false;if(v==='buried'&&w.bury!==dayStart())return false}
+   if(c==='is'){if(v==='suspended'?!w.susp:w.susp)return false;if(v==='new'&&s.t!==0)return false;if(v==='learn'&&!(s.t===1||s.t===3))return false;if(v==='review'&&s.t!==2)return false;if(v==='due'&&!(s.t!==0&&s.due<eod))return false;if(v==='leech'&&!(/(^|\s)leech(\s|$)/.test(w.tags||'')||(s.lapses||0)>=8))return false;if(v==='marked'&&!isStar(w))return false;if(v==='flagged'&&!w.flag)return false;if(v==='buried'&&w.bury!==dayStart())return false}
    if(c==='flag'&&(w.flag||0)!==+v)return false;
    if(c==='deck'&&!(w.deck||'Kendi kelimelerim').toLowerCase().replace(/_/g,' ').includes(v.replace(/_/g,' ')))return false;
    if(c==='tag'&&!(w.tags||'').toLowerCase().split(/\s+/).some(t=>t.startsWith(v)))return false}

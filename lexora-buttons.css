@@ -156,3 +156,10 @@ body.study-card-mode #p .study-card-actions>button[onclick^="q.flip"]:not(#_){ba
 
 /* v1003 (R6): (i) açıklamasındaki işaretler karttakilerin aynısı; bayrak direği kutunun yazı renginde ki koyu zeminde görünsün */
 .lx-ipop{--fl-pole:currentColor}.lx-ipop .lx-ipi{width:20px;height:20px;margin:0 5px 0 0;vertical-align:-4px}
+
+/* v1006: kart başlığındaki yıldız (ses ve kapat düğmesiyle aynı kutu) ve sözlük satırındaki küçük yıldız */
+#sh .lqh>.lx-cstar.on:not(#_){background:#fff6d6!important;border-color:#e8b93a!important}
+:root[data-theme="dark"] #sh .lqh>.lx-cstar.on:not(#_){background:#3b3115!important;border-color:#8a6d1d!important}
+#sh .lqh{gap:6px}#sh .lqh>.lx-cstar,#sh .lqh>#z{margin-left:0!important;margin-right:0!important;flex:none}
+#sh .lqh>.lqw:not(#_){flex:0 1 auto;min-width:0;overflow-wrap:anywhere}#sh .lqh>.lqp:not(#_){flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drow .di>.dstar{display:inline-block!important;width:auto;margin:0 0 0 6px;line-height:1}.drow .dstar .lx-star{width:16px;height:16px;vertical-align:-2px}

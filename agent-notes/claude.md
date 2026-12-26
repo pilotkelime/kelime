@@ -1865,3 +1865,12 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - Cümlelerim: `seenNear` (lingq.js) aynı ders + aynı anlam + kelimelerin >=%70'i ortak olan iki cümleden uzununu bırakır. Yalnız gösterimde; saklı w.seen değişmez.
 - Test: sayfa-sonu-cumle-v1005 (yeni), anlam-bol-v1002 (sayımı güncellendi). Telefonda denenmedi.
 - Pilot'un sorusu: karttaki örnek cümle hazırlanınca değişir mi → metin görevi her anlama 8–14 kelimelik kendi cümlesini yazar; ders cümlesi Cümlelerim'de kalır.
+
+## 26.12.2026 — v1006: YILDIZ (K21) + SEVİYE TEK KAYNAK (A9) — Pilot 14:39
+- Finland's: kökü (finland) seviye 4 olan, kendisi kayıtlı olmayan biçime dokununca card() onu "mavi" sayıp lv=1 yazıyor, alttaki sırayı zorla 1 yapıyordu. Artık kökün seviyesi (rl) yazılır ve gösterilir.
+- alleged (lem → allege): üç ayrı sapma. (1) ctxLv yalnız `.of` bağını izliyordu, `.lem` bağlı biçimde biçimin kendi lv'sini veriyordu → artık lvW. (2) lxSenseLv biçimin kendi `sl`'sini okuyordu → köke bağlıysa kökün seviyesi; tek anlamlı kartta kalmış eski sl okunmaz. (3) lxCtxSense ve iğne (bindSl .ctxp) kart satırlarını düzenleme kutusundaki BİÇİM metninden yeniden çiziyor, yanına KÖKÜN sl'sini koyuyordu (ekrandaki "kök allege: iddia edilen 3 / iddia etti 1" buydu) → lxSnText: satırlar hep n.ok kaydından. Biçimin cümledeki karşılığı köke yeni anlam diye eklenmez.
+- bgRefresh sayfa/kaydırma modunda da metni yeniler (eskiden yalnız cümle modu ve video).
+- Yıldız: etiket 'marked' (Lexi/Anki ile ortak). starSet(w): anlam kartında basılınca köke yazar. Sözlük: DFL.flag.star, lxFlagMatch, satırda .dstar.
+- Kart başlığı (.lqh): kelime sarar, tür kısalır; uzun kelimede kapat düğmesi taşıyordu (yıldızdan önce de).
+- Pilot'un GERÇEK kartına ulaşılamadı (eşitleme appDataFolder'da); neden, ekran görüntüsündeki belirtilerle birebir üretildi ama telefonda denenmedi.
+- Test: seviye-tek-kaynak-v1006 (en/de × of/lem × sayfa/kaydırma). level-one-rule-v959 geçti (3,5 dk).
