@@ -201,11 +201,13 @@ Metni Claude, resmi Gemini hazırlar; ikisi birbirinin işine dokunmaz.
 | S8 | Sayfa çevrilince veya ders bitince topluca bilinen olan kelime hazırlama sırasına girmez. Kartı açılınca, ✓ denince ya da Sözlükte “Anlamı eksik” süzgecindeki “kelimeyi tamamla” düğmesine basınca girer; seviyesi değişmez. | Geçti (v946, v997); telefonda görülmedi |
 | S9 | Claude’a gönderilmeden önce depoya bakılır. Hazır kart varsa o kullanılır. | Geçti (v946) |
 | S10 | Kullanıcının elle düzelttiği kart (Kartı düzenle, Anlamı böl / birleştir) denetim kuyruğuna girer; “Metin tamamlama Lexora” görevi önceki hâli, şimdiki hâli ve depodaki hâli karşılaştırır. Doğruysa kart korunur, eksik cümle tamamlanır ve gerekiyorsa depo da düzelir. Yanlışsa depo değişmez, kullanıcının kartı doğrusuyla düzelir; kartta neden ve kullanıcının yazdığı görünür. Onay sorulmaz; yalnız resimli bir anlam kaldırılacaksa “İncele”de sorulur. Telefon depoya hiç yazmaz (S4). Doğrulanmış düzeltme paketi (4 ile başlar) sonraki emoji ya da üretim paketiyle ezilmez. | Test geçti (v1004); gerçek görevle henüz çalışmadı; telefonda denenmedi |
+| S11 | Metin tamamlama ve denetimde dil payı: İngilizce %45, Almanca %45, Rusça %10 (Pilot 26.12). Önce bayraklı, elle düzeltilen ve yeni kartlar gider; pay aynı öncelikteki kartlar arasında dengelenir. Bir dilde iş kalmazsa payı ötekilere geçer. | Geçti (v1007); gerçek görevle henüz çalışmadı |
 
 ### Yapılan işler: resim, bayrak ve depo
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 26.12 | v1007 | Metin paketleri ve denetim listesi dil payıyla karışır: 10 kartlık pakette 4–5 İngilizce, 4–5 Almanca, 1 Rusça | claudefix.js `lxLangMix`; gemdrive.js `sendText`; “Metin tamamlama Lexora” görevi | S11 |
 | 26.12 | v1004 | Kullanıcı düzeltmesi kuyruğu: elle düzeltilen kart denetlenir; doğruysa depo, yanlışsa kullanıcının kartı düzelir | duzeltme.js (yeni), claudefix.js, sozlukdepo.js, anlambol.js, editor.js, tools/sozluk-depo/kullanici.py; “Metin tamamlama Lexora” görevi | S10 |
 | 26.12 | v1003 | (i) açıklamasında ve dokununca çıkan yazıda eski balon ve bayrak emojileri yerine karttaki çizimler | lingq.js, backup.js `lxInfo` | R6 |
 | 26.12 | v1001 | “Bu cümlede” simgesi her yerde aynı kırmızı toplu iğne (balon kalktı) | icons.js `pin`; lingq.js `lxPinBox`; library.js hızlı bakış | R6 |
@@ -478,6 +480,7 @@ Bir yere dokunmadan önce buraya bakılır: orası başka neyi etkiler, hangi te
 | Anlam sayısı ve sırası (böl, birleştir, ekle) | Resim kutuları (w.imgs), anlam seviyeleri (w.sl), bayraklar (fr/fy), anlam kartları (k#n), Anki notu alanları, “bu cümlede” kararları (D.ctxSense), ders sonu çalışması (L6), metin otomasyonu | K1, K19, R6, S7, Y1, Y4 | anlam-bol-v1002, claude-fix, ctx-sense, ctx-pin-v932 |
 | Seviyenin okunduğu yer (ctxLv, lxSenseLv, lvW) | Metin rengi, kelime altı anlam, hızlı bakış balonu, kart, cümle altı liste, ders kelimeleri, sözlük satırı, Lexi modu; köke bağlı biçimler (of / lem) | A9, O2, A11 | seviye-tek-kaynak-v1006, level-one-rule-v959 (3,5 dk sürer), level-link-sync, sense-level, sense-color, peek-level-always |
 | Kullanıcı düzeltmesi kuyruğu | Metin paketi nedenleri (lxTextGaps), paket imzası (lxUmSig), otomatik uygulama (lxClaudeAuto), depo eşitlemesi, “Metin tamamlama Lexora” görevi, depo paket numaraları (1, 2 üretim, 3 emoji, 4 düzeltme) | S10, S4, S7, K19 | duzeltme-kuyrugu-v1004, anlam-bol-v1002, sozluk-depo-v878, claude-fix, word-add-v943 |
+| Metin paketi sırası ve dil payı | Bayrak ve elle ekleme önceliği, denetim listesi, “Metin tamamlama Lexora” görevi | S11, R5, S6 | dil-payi-v1007, text-loop-v813, meaning-audit-v844, yellow-auto-v829, red-auto-v830, duzeltme-kuyrugu-v1004 |
 | Özel ad tanıma | Kelime rengi (6 yüzey), yeni kelime sayısı, ders kelimeleri listesi (“Ad / gereksiz?”, toplu yok say), depo (S5) | O1, O24, S5 | names-at-start-v1000, proper-names |
 | Öbek gösterimi | Kelime rengi, tek kelimenin anlamı ve seviyesi, öbek penceresi, ders kelime listesi | O3–O7, O13, A9 | phrase-own-level-v960, kilavuz-v946, phrase-fill-v901, phrase-underline, phrase-first-v906, phrase-overlap, phrase-frame-undo, phrase-split, phrase-split-fit |
 | Kütüphane sekmeleri | Sekme sırası, kurs satırındaki sayılar, Dersler/Kurslar gösterimi, “Dersi düzenle” ölçütü (lxLesKind) | L20, L18, M3 | lib-mine-v998, lib-shelf, lib-view-menu, lib-steady-v848 |

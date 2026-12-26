@@ -275,7 +275,15 @@ async function lxTextGaps(){const GI=new Map();for(const lg of lxLangs()){await 
 // v911: denetim sürümü. 2 = YAKIN KELİME AYRIMI kuralı (Tuch / Schal); 1 ile denetlenenler bir kez daha geçer (Pilot 24.12: "kotamız var, denetleyebilirsin")
 const LX_AUD_V=2;
 // v912: TOPLU DENETİM. Denetlenmemiş bütün ana kartlar tek satırlık özetle: [anahtar, trev, kelime, tür, tr, en, cümle, çeviri]
-async function lxAudRows(){const GI=await lxTextGaps(),out=[];let n=0;for(const [k,v] of GI){if(v.length!==1||v[0]!==LX_AUD_ISSUE)continue;const w=D.words[k],I=lxSlotInfo(w),p=f=>I.map(x=>lxCPlain(x[f]||'')).join(' / ');out.push([k,lxTextRev(w),w.w||k.slice(3),String(w.pos||'').slice(0,20),lxCPlain(w.tr),lxCPlain(w.en||''),p('ex'),p('extr')]);if(++n%800===0)await new Promise(r=>setTimeout(r,0))}return out}
+// S11 (Pilot 26.12.2026): metin tamamlama ve denetimde dil payı: İngilizce %45, Almanca %45, Rusça %10. Bir dilde iş kalmazsa payı ötekilere geçer.
+// key(x) = 'en:kelime'; cls(x) = öncelik kümesi (sıralı gelir, kümelerin sırası korunur; sayım kümeler arasında sürer).
+const LX_LANG_SHARE={en:45,de:45,ru:10};
+function lxLangMix(list,key,cls){const out=[],cnt={},W=l=>LX_LANG_SHARE[l]||5;let i=0,n=0;
+ while(i<list.length){const c=cls?cls(list[i]):'',Q={};for(;i<list.length&&(cls?cls(list[i]):'')===c;i++){const l=String(key(list[i])).split(':')[0];(Q[l]=Q[l]||[]).push(list[i])}
+  const P=Object.fromEntries(Object.keys(Q).map(l=>[l,0])),L=Object.keys(Q).sort((a,b)=>W(b)-W(a));
+  for(;;){let best=null,bv=Infinity;for(const l of L){if(P[l]>=Q[l].length)continue;const v=((cnt[l]||0)+.5)/W(l);if(v<bv-1e-9){bv=v;best=l}}if(!best)break;out.push(Q[best][P[best]++]);cnt[best]=(cnt[best]||0)+1;n++}}
+ return out}
+async function lxAudRows(){const GI=await lxTextGaps(),out=[];let n=0;for(const [k,v] of GI){if(v.length!==1||v[0]!==LX_AUD_ISSUE)continue;const w=D.words[k],I=lxSlotInfo(w),p=f=>I.map(x=>lxCPlain(x[f]||'')).join(' / ');out.push([k,lxTextRev(w),w.w||k.slice(3),String(w.pos||'').slice(0,20),lxCPlain(w.tr),lxCPlain(w.en||''),p('ex'),p('extr')]);if(++n%800===0)await new Promise(r=>setTimeout(r,0))}return lxLangMix(out,x=>x[0])}
 // Yalnız anlam / İngilizce satırını YERİNDE değiştirir (anlam sayısı ve sırası aynı). Cümle, vurgu, emoji, resim, ipucu, seviye ve zamanlamaya dokunmaz. Olmazsa neden metni döner.
 function lxMeanPatch(k,o){const w=D.words[k],n=senseList(w.tr).length,cl=a=>a.map(x=>lxCPlain(x).replace(/\s+\/\s+/g,', ').trim());let tr=null,en=null;
  if(Array.isArray(o.tr)){tr=cl(o.tr);if(tr.length!==n||tr.some(x=>!hasMeaningText(x)))return'anlam sayısı'}if(Array.isArray(o.en)){en=cl(o.en);if(en.length!==n||en.some(x=>!hasMeaningText(x)))return'İngilizce sayısı'}if(!tr&&!en)return'boş';

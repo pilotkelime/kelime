@@ -1874,3 +1874,7 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - Kart başlığı (.lqh): kelime sarar, tür kısalır; uzun kelimede kapat düğmesi taşıyordu (yıldızdan önce de).
 - Pilot'un GERÇEK kartına ulaşılamadı (eşitleme appDataFolder'da); neden, ekran görüntüsündeki belirtilerle birebir üretildi ama telefonda denenmedi.
 - Test: seviye-tek-kaynak-v1006 (en/de × of/lem × sayfa/kaydırma). level-one-rule-v959 geçti (3,5 dk).
+
+## v1007 (26.12): metin otomasyonunda dil payı (S11)
+- claudefix.js LX_LANG_SHARE {en:45,de:45,ru:10} + lxLangMix(list,key,cls): öncelik kümeleri sırasını korur, sayım kümeler arasında sürer; kayıtsız dilin ağırlığı 5. Kullanan: gemdrive.js sendText (wait), lxAudRows.
+- “Metin tamamlama Lexora” görevi (trig_01S1rGLj5cRmBM5cJcdFzvAM) 16'dan çok paket beklerse aynı payla seçer. Test: dil-payi-v1007.
