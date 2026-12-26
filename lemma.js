@@ -90,7 +90,7 @@ function whenTxt(t){if(!t)return'';const d=new Date(t),n=new Date(),hm=d.toLocal
 // v921: sözlüğün üstündeki özet satırları (yinelenen, boş kayıt, Kart onarımı) dört ayrı tam sözlük taraması ister. Eskiden sözlük her açılışta, liste çizildikten
 // 40 ms sonra hepsi birden yapılıyor, tam kaydırmaya başlarken ekran yarım saniyeye yakın donuyordu. Şimdi son bilinen hâl hemen gösterilir; kelimeler değiştiyse
 // taramalar kullanıcı ekrana dokunmuyorken, birer birer yapılır ve satır yerinde yenilenir. İlk açılışta (gösterecek eski hâl yokken) eskisi gibi hemen hesaplanır.
-const _dxH={};function dxtraHtml(l){const nd=lxDups().filter(([g])=>g.startsWith(l+':')).length;const ne=memo('emptyn'+l,()=>lxEmptyWords(l).length);return(nd?`<div class="row"><button onclick="dedupUI()">🧹 ${nd} yinelenen kelimeyi birleştir</button></div>`:'')+(ne?`<div class="row"><button onclick="lxEmptyClean()">🗑 ${ne} boş kaydı sil (anlamı ve kartı olmayan)</button></div>`:'')+(typeof lxRepairHub==='function'?lxRepairHub(l):lxReplyPanel()+lxAuditPanel()+(bridgePanel()))}
+const _dxH={};function dxtraHtml(l){const nd=dupPlan(l).length;const ne=memo('emptyn'+l,()=>lxEmptyWords(l).length);return(nd?`<div class="row"><button onclick="dedupUI()">🧹 ${nd} yinelenen kelimeyi birleştir</button></div>`:'')+(ne?`<div class="row"><button onclick="lxEmptyClean()">🗑 ${ne} boş kaydı sil (anlamı ve kartı olmayan)</button></div>`:'')+(typeof lxRepairHub==='function'?lxRepairHub(l):lxReplyPanel()+lxAuditPanel()+(bridgePanel()))}
 let _dxJob=0;function dxtraSoon(l){const my=++_dxJob,c=_dxH[l],put=()=>{const h=document.getElementById('dxtra');if(!h||tab!=='dict'||lang()!==l)return;const html=dxtraHtml(l);_dxH[l]={v:DV,h:html};if(h.innerHTML!==html)h.innerHTML=html};
  if(c){const h=document.getElementById('dxtra');if(h)h.innerHTML=c.h;if(c.v===DV)return}
  /* v923: ilk açılışta da (gösterecek eski hâl yokken) dört tarama tek blok değil, aralıklı; yalnız dokunuş beklemesi yok */
@@ -155,7 +155,7 @@ function dictList(keep){try{senseSyncLazy();lxPicShare()}catch(e){}const l=lang(
  else if(f.sort==='lv'){const o={1:0,2:1,3:2,4:3,k:4};res.sort((a,b)=>o[lvOf(a[1])]-o[lvOf(b[1])]||a[1].w.localeCompare(b[1].w,l))}
  else res.sort((a,b)=>((a[1].note?0:1)-(b[1].note?0:1))||((sc(a[1]).pos||0)-(sc(b[1]).pos||0)));
  host._res=res;host._n=0;host._a=0;if(keep)return;$('#dlist').innerHTML='';window.scrollTo(0,0);
- {let b=$('#dmisq');if(b)b.remove();const f0=dfo();if((f0.chk==='mis'||f0.chk==='notr')&&res.length||f0.img==='no'&&f0.lv!=='ign'&&res.length){b=document.createElement('div');b.id='dmisq';b.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin:6px 0';b.innerHTML=(f0.chk==='notr'&&f0.lv!=='ign'?'<button class="dch on" onclick="copyTrGaps(true)">📋 Uygun partiyi kopyala</button>':f0.chk==='mis'?'<button class="dch on" onclick="misQueue()">✨ '+res.length+' kelimeyi Claude hazırlığına ekle</button>':'')+(f0.img==='no'?'<button class="dch on" onclick="typeof lxSlotExport===\'function\'?lxSlotExport():imgExport()">🖼 Boş resim kutularını Gemini için indir</button>':'');$('#dcount').after(b)}azPos()}
+ {let b=$('#dmisq');if(b)b.remove();const f0=dfo();if((f0.chk==='mis'||f0.chk==='notr')&&res.length||f0.img==='no'&&f0.lv!=='ign'&&res.length){b=document.createElement('div');b.id='dmisq';b.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin:6px 0';b.innerHTML=(f0.chk==='notr'&&f0.lv!=='ign'?'<button class="dch on" onclick="lxTrGapsQueue(this)">✨ '+res.length+' kelimeyi tamamla</button>':f0.chk==='mis'?'<button class="dch on" onclick="misQueue()">✨ '+res.length+' kelimeyi Claude hazırlığına ekle</button>':'')+(f0.img==='no'?'<button class="dch on" onclick="typeof lxSlotExport===\'function\'?lxSlotExport():imgExport()">🖼 Boş resim kutularını Gemini için indir</button>':'');$('#dcount').after(b)}azPos()}
  $('#dcount').textContent=`${res.length.toLocaleString('tr')} sonuç · ${all.length.toLocaleString('tr')} kelime · ${(host._withImg||0).toLocaleString('tr')} resimli`;
  dictStudyBtn();dictRender(0);if(!res.length)$('#dlist').innerHTML='<div class="box">Sonuç yok. Filtreleri değiştir ya da aramayı kısalt.</div>'}
 // Sanal liste: DOM'da en fazla ~300 satır tutulur, aşağı/yukarı kaydırdıkça eklenir/çıkarılır (33 bin kelimede akıcı)
@@ -270,16 +270,21 @@ function mergeW(a,b){lxMergeHidden(a,b);const ai=a.imgs||(a.img?[a.img]:[]),bi=b
 let _dupC=null;function lxDups(){const n=Object.keys(D.words).length;if(!_dupC||_dupC.d!==D.words||_dupC.n!==n||Date.now()-_dupC.at>6e5)_dupC={d:D.words,n,at:Date.now(),r:dupGroups()};return _dupC.r}
 function dupGroups(){const g={};for(const k in D.words){const w=D.words[k],l=k.slice(0,2),gk=w.of?nkey(k):wkey(l,w.w||k.slice(3));(g[gk]=g[gk]||[]).push(k)}
  return Object.entries(g).filter(([gk,ks])=>ks.length>1||ks[0]!==gk)}
-function dedupWords(){let merged=0,rekeyed=0,skipped=0;const remap={};
+// v996: grubun türü. light = asıl kartın yanında boş kopya; auto = çakışma yok, kendiliğinden birleşir; pick = kayıtların anlamı/resmi/geçmişi farklı, asıl kartı kullanıcı seçer; keep = anlam kartı ya da kök bağı var, dokunulmaz.
+function dupKind(gk,ks){const main=D.words[gk],light=k=>{const w=D.words[k];return k!==gk&&!w.note&&!w.img&&!(w.imgs&&w.imgs.length)&&!(w.sc&&(w.sc.reps>0||w.sc.t>0))&&!w.of&&!w.sn&&!w.lem&&!w.flag&&!D.words[k+'#1']&&w.s!=3};
+ if(main&&!main.of&&(main.tr||main.note)&&ks.every(k=>k===gk||light(k))&&ks.some(k=>k!==gk))return'light';
+ if((D.words[gk]&&!ks.includes(gk))||ks.some(k=>D.words[k].sn||D.words[k].of||D.words[k].lem||(D.words[k].cfx&&!(ks.length==1&&!D.words[gk]))||D.words[k+'#1']))return'keep';
+ const group=ks.map(k=>D.words[k]);
+ return['tr','en','flag','imgs','img','ex','sc','sl','aiSenses'].some(f=>new Set(group.filter(w=>w[f]).map(w=>JSON.stringify(w[f]))).size>1)?'pick':'auto'}
+// pick: {grup anahtarı: asıl kalacak kaydın anahtarı}; only: yalnız bu gruplar (Set). İkisi de yoksa eski davranış: çakışan gruplar korunur.
+function dedupWords(pick,only){let merged=0,rekeyed=0,skipped=0;const remap={};
  for(const[gk,ks]of dupGroups()){
-  // Avoid flattening different senses, conflicting flags or existing schedules.
-  const group=ks.map(k=>D.words[k]);
+  if(only&&!only.has(gk))continue;const kind=dupKind(gk,ks);
   // v674: asıl kart (gk) duruyorken yanında kalmış hafif kopya (notu, resmi, tekrar geçmişi, anlam kartı yok; ör. satır sonunda bölünmüş "hähn-chen") asıl karta katılır: kopya silinir, asıl karta dokunulmaz.
-  {const main=D.words[gk],light=k=>{const w=D.words[k];return k!==gk&&!w.note&&!w.img&&!(w.imgs&&w.imgs.length)&&!(w.sc&&(w.sc.reps>0||w.sc.t>0))&&!w.of&&!w.sn&&!w.lem&&!w.flag&&!D.words[k+'#1']&&w.s!=3};
-   if(main&&!main.of&&(main.tr||main.note)&&ks.every(k=>k===gk||light(k))&&ks.some(k=>k!==gk)){for(const k of ks)if(k!==gk){delete D.words[k];remap[k]=gk;merged++}continue}}
-  if((D.words[gk]&&!ks.includes(gk))||ks.some(k=>D.words[k].sn||D.words[k].of||D.words[k].lem||(D.words[k].cfx&&!(ks.length==1&&!D.words[gk]))||D.words[k+'#1'])||
-    ['tr','en','flag','imgs','img','ex','sc','sl','aiSenses'].some(f=>new Set(group.filter(w=>w[f]).map(w=>JSON.stringify(w[f]))).size>1)){skipped++;continue}
-  ks.sort((x,y)=>wScore(D.words[y])-wScore(D.words[x]));const win=D.words[ks[0]];if(win.w)win.w=String(win.w).normalize('NFC').replace(/[\u00AD\u200B-\u200F\u2060\uFEFF]/g,'').replace(/\u00A0/g,' ').trim().replace(/[.,;:!?]+$/,'');
+  if(kind==='light'){for(const k of ks)if(k!==gk){delete D.words[k];remap[k]=gk;merged++}continue}
+  const chosen=kind==='pick'&&pick&&ks.includes(pick[gk])?pick[gk]:null;
+  if(kind==='keep'||kind==='pick'&&!chosen){skipped++;continue}
+  ks.sort((x,y)=>wScore(D.words[y])-wScore(D.words[x]));if(chosen){ks.splice(ks.indexOf(chosen),1);ks.unshift(chosen)}const win=D.words[ks[0]];if(win.w)win.w=String(win.w).normalize('NFC').replace(/[\u00AD\u200B-\u200F\u2060\uFEFF]/g,'').replace(/\u00A0/g,' ').trim().replace(/[.,;:!?]+$/,'');
   for(const k of ks.slice(1)){mergeW(win,D.words[k]);merged++}
   for(const k of ks){delete D.words[k];if(k!==gk)remap[k]=gk}
   const ex=D.words[gk];D.words[gk]=ex&&ex!==win?mergeW(win,ex):win;
@@ -288,7 +293,25 @@ function dedupWords(){let merged=0,rekeyed=0,skipped=0;const remap={};
   for(const r of D.revlog||[])if(remap[r.k])r.k=remap[r.k]}
  for(const w of Object.values(D.words))if(w.of&&(!D.words[w.of]||D.words[w.of]===w))delete w.of;
  lemmaIdx=null;return{merged,rekeyed,skipped}}
-function dedupUI(){const r=dedupWords();save();toast(`🧹 ${r.merged} yinelenen birleştirildi${r.skipped?" · "+r.skipped+" grup korundu":""}`);draw()}
+// v996 (Pilot 26.12: "3 yinelenen kelimeyi birleştir demişsin, bunlar ne?"): düğme önce kelimeleri GÖSTERİR. Çakışmayanlar tek tuşla birleşir; kayıtları farklı olan grupta asıl kartı kullanıcı seçer ("Bunu tut"), ötekinin anlamı, resmi ve geçmişi ona eklenir. Dokunulamayan gruplar (anlam kartı, kök bağı) sayılmaz ve listelenmez.
+function dupPlan(l){return lxDups().filter(([g])=>!l||g.startsWith(l+':')).map(([gk,ks])=>({gk,ks,kind:dupKind(gk,ks)})).filter(g=>g.kind!=='keep')}
+function dedupUI(){try{closeSheet()}catch(e){}_dupC=null;const P=dupPlan(lang());if(!P.length){toast('Birleştirilecek yinelenen kelime kalmadı');draw();return}
+ const auto=P.filter(g=>g.kind!=='pick'),m=document.createElement('div');m.className='rmenu2';
+ const line=(g,gi,k,ki)=>{const w=D.words[k],lv=w.s==2?'bilinen':w.s==3?'yok sayılan':'seviye '+(w.lv||1),tr=String(w.tr||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
+  return`<div class="dupr"><span><b>${esc(w.w||k.slice(3))}</b> · ${tr?esc(tr.slice(0,70)):'anlamı yok'} · ${lv}${w.img||(w.imgs&&w.imgs.some(Boolean))?' · resimli':''}</span>${g.kind==='pick'?`<button type="button" data-g="${gi}" data-k="${ki}">Bunu tut</button>`:''}</div>`};
+ m.innerHTML=`<div class="mbg" onclick="closeSheet()"></div><div class="msh lx-dup"><b>Yinelenen kelimeler</b><small>Aynı kelime sözlükte birden çok kayıtla duruyor. Birleşince tek kart kalır; anlamlar, resimler ve tekrar geçmişi korunur.</small><div class="dupl">${P.map((g,gi)=>`<div class="dupg">${g.ks.map((k,ki)=>line(g,gi,k,ki)).join('')}<small>${g.kind==='pick'?'Kayıtlar birbirinden farklı. Asıl kart hangisi olsun? Ötekindekiler ona eklenir.':g.ks.length>1?'Kendiliğinden birleşir.':'Yazımı düzeltilir (görünmez işaret ya da nokta).'}</small></div>`).join('')}</div>${auto.length?`<button type="button" class="dupgo">${auto.length} kelimeyi birleştir</button>`:''}<button type="button" onclick="closeSheet()">Kapat</button></div>`;
+ document.body.append(m);const done=r=>{save();_dupC=null;delete _dxH[lang()];try{DV++}catch(e){}toast(`🧹 ${r.merged||r.rekeyed} kayıt birleştirildi`);draw();dupPlan(lang()).length?dedupUI():closeSheet()};
+ const go=m.querySelector('.dupgo');if(go)go.onclick=()=>done(dedupWords(null,new Set(auto.map(g=>g.gk))));
+ m.querySelectorAll('.dupr button').forEach(b=>b.onclick=()=>{const g=P[+b.dataset.g];done(dedupWords({[g.gk]:g.ks[+b.dataset.k]},new Set([g.gk])))})}
+
+// v996 (Pilot 26.12: "anlamı eksik diye sıraladıklarım tamamlanacaklar arasına girmiyor mu?"): süzgeçteki kelimeler tek tuşla hazırlama sırasına girer.
+// Sayfa çevrilince topluca bilinen olanlar sıraya kendiliğinden girmez (kılavuz S8); bu düğme onlara "hazırla" işareti koyar (kartını açmakla aynı), seviyeleri değişmez. Sonra depoya bakılır, kalanı Drive'a gönderilir.
+async function lxTrGapsQueue(b){const host=$('#dlist').parentNode,list=(host._res||[]).filter(([,w])=>missingTr(w));if(!list.length)return toast('Anlamı eksik kelime yok');if(b)b.disabled=true;
+ try{let add=0;for(const[,w]of list)if(typeof lxAutoKnown==='function'&&lxAutoKnown(w)){w.prep=1;add++}if(add){try{DV++}catch(e){}save()}
+  let depo=0;if(window.lxSozluk)for(const[k]of list){try{if(await lxSozluk.fill(k))depo++}catch(e){}}
+  const left=list.length-depo;let sent=false,err='';if(left&&window.lxTxt&&lxTxt.send){try{await lxTxt.send(true,true);sent=true;err=(D.txtOut&&D.txtOut.err)||''}catch(e){err=e.message==='GIRIS'?'Google izni gerekli':String(e.message||e)}}
+  toast((depo?depo+' kelimenin kartı depodan geldi. ':'')+(left?(err?left+' kelime sıraya alındı ama gönderilemedi: '+err+'.':sent?left+' kelime sıraya alındı; Claude sıradaki çalışmada tamamlayacak.':left+' kelime sıraya alındı. Göndermek için Kart onarımı’nda Drive bağlantısı gerekli.'):''),8000);draw()}
+ finally{if(b)b.disabled=false}}
 
 const lvW=w=>w&&w.of&&D.words[w.of]?D.words[w.of]:w&&w.lem&&D.words[w.lem]&&!D.words[w.lem].of&&D.words[w.lem].s!=3?D.words[w.lem]:w;
 // Türkçe fiil kökü: ödemek/ödüyorum → öd, saymak/sayıyor → say
