@@ -31,7 +31,9 @@ function ingest(j,src,lf){const out={n:0,again:0,dict:0,ok:0,ids:[]};if(!j||j.fo
  const h=H(),now=Date.now();
  /* v895: done = çözülen cümleler (doğru cümlenin kendisi). Önce bunlar işlenir; aynı dosyada yine hata olarak geçen cümle açık kalır. */
  for(const d of Array.isArray(j.done)?j.done.slice(0,400):[]){const r=T(typeof d==='string'?d:d&&(d.right||d.r));if(!r)continue;const it=h.items[l+'|'+norm(r)];if(it&&!it.done&&!it.del){it.done=now;it.ok=1;delete it.sc;delete it.rep;it.mt=now;out.ok=(out.ok||0)+1}}
- j.items.forEach((x,i)=>{if(!x||typeof x!=='object')return;const r=T(x.right),tr=T(x.tr);if(!r||!tr)return;const id=l+'|'+norm(r);if(id.length<5)return;
+ /* v983: "same" = aynı hata başka cümlede yeniden yapıldı; derste olan maddenin doğru cümlesi verilir. Yeni satır açılmaz, o madde ×N olur (cümlesi ve çevirisi değişmez). */
+ j.items.forEach((x,i)=>{if(!x||typeof x!=='object')return;const sm=T(x.same),smId=sm&&l+'|'+norm(sm),smIt=smId&&h.items[smId];if(smIt){const sid=src+'#'+(T(String(x.id==null?'':x.id))||i);if(smIt.src&&smIt.src[sid])return;out.again++;if(smIt.del)delete smIt.del;delete smIt.done;delete smIt.sc;smIt.rep=1;smIt.src=smIt.src||{};smIt.src[sid]=1;smIt.n=(smIt.n||0)+1;smIt.weak=1;smIt.lt=now;smIt.mt=now;out.ids.push(smId);for(const d of Array.isArray(x.dict)?x.dict.slice(0,6):[])out.dict+=addDict(l,d);return}
+  const r=T(x.right),tr=T(x.tr);if(!r||!tr)return;const id=l+'|'+norm(r);if(id.length<5)return;
   const sid=src+'#'+(T(String(x.id==null?'':x.id))||i),t=Math.max(1,Math.min(20,Math.round(+x.times)||1));let it=h.items[id];
   if(it&&it.src&&it.src[sid])return;
   if(!it){it=h.items[id]={l,r,tr,src:{},n:0,at:now};out.n++}else{out.again++;if(it.del)delete it.del;/* tekrar eden hata: yeniden öğrenilir, desteye en önden girer */delete it.done;delete it.sc;it.rep=1}
