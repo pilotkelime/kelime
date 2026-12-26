@@ -456,7 +456,7 @@ function lxPinBox(i,on,tap){const s=`Bu cümlede ${i+1}. anlam${on?'':'da'}`,g='
 /* v1003 (Pilot 26.12: "buradaki işaret niye eski kaldı?"): açıklamadaki işaretler emoji değil, karttaki çizimlerin AYNISI: [[pin]] [[flagRed]] [[flagYellow]] → lxIcon (backup.js lxInfo) */
 const LX_SENSE_INFO='[[pin]] Bu cümlede: kelimenin okuduğun cümledeki anlamı.\n[[flagRed]] Kırmızı bayrak: resim hatası.\n[[flagYellow]] Sarı bayrak: metin hatası (anlam, cümle ya da çeviri).\n1–4 ve ✓: bu anlamı ne kadar bildiğin.\nEn alttaki sıra kartın tamamı içindir: oradaki bayraklar bütün kartı işaretler.';
 function lxFlagTip(f,on){const g=localStorage.getItem('lexora-gclient');return on?(f===1?'Resim hatası işaretlendi'+(g?' · yeniden çizilecek':''):'Metin hatası işaretlendi'+(g?' · otomatik düzeltilecek':'')):(f===1?'Resim':'Metin')+' hatası kaldırıldı'}
-// v1014 (Pilot 26.12 siehst: "bu hata az önce de oluşmuştu, sistematik"): anlam listesi kartta BEŞ yerde yeniden çiziliyordu (ilk açılış, anlam düzenleme, iğne, cümledeki anlam bulununca, anlam eklenince)
+// v1015 (Pilot 26.12 siehst: "bu hata az önce de oluşmuştu, sistematik"): anlam listesi kartta BEŞ yerde yeniden çiziliyordu (ilk açılış, anlam düzenleme, iğne, cümledeki anlam bulununca, anlam eklenince)
 // ve her biri seçenekleri kendi kuruyordu; v1012 seviye düğmelerini birinde geri getirdi, 'cümledeki anlam bulununca' çiziminde noLv kaldı, düğmeler kart açıldıktan az sonra kayboluyordu.
 // Seçenekler artık TEK yerden gelir; anlam listesini çizen her yer lxSnOpts kullanır (kılavuz K22, Y4). noLv seçeneği kaldırıldı.
 function lxSnOpts(n,own,ci,cp,def){own=own||{};return{sl:n&&n.rich?lxRichSl(n):own.sl,ci,rd:own.rd,cp,def:def||own.def}}
