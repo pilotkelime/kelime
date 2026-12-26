@@ -1942,3 +1942,9 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - tests/kilavuz-v946.cjs v1008'den beri kırıktı ('seviye değişmez'); git bisect → 59ea144 (v1008, A7). claudefix uygulamasında yeni anlam (from<0) sl=1 alıyor, sonra lxSlFix kelimeyi en zayıf anlama indiriyordu; kartın HİÇ anlamı yokken (ilk dolum) de. Düzeltme: !oldTr ise ilk anlamlar kelimenin seviyesini alır.
 - 26.12 15:42 – v1018 arası telefonda kartı dolan bilinen kelimeler 1. seviyeye düşmüş olabilir; hangileri olduğu veriden ayırt edilemiyor (önceki durum saklanmıyor), onarım yazılmadı. Pilot'a söylendi.
 - DERS: yayından önce kilavuz-v946'yı çalıştır; tail -1 çıktısı '}' ise test KIRIKTIR (iki sürüm boyunca gözden kaçtı).
+
+## 26.12.2026 — v1019: gramer soruları gözden geçirildi, ders öncelikli + depo tamamlama (G5, G7) — Pilot 17:59
+- 480 soruyu "çeldirici başka okumada doğru olabilir mi" diye baştan okudum; 31 satır değişti (bağlam eklendi ya da çeldirici değişti). Örnekler G7'de.
+- grLessonPick: ders soruları başta; <10 ise GRL_TOPIC ile eşlenen depo konularından, sonra grPick'ten tamamlanır. v1013 "çıktığı kadar" kuralı kalktı (Pilot'un yeni sözü).
+- dart: GRL_P2 (iki yönlü edat) sonrası sorulmaz; GRL_DX tekil–çoğul karışan çeldiricileri çıkarır.
+- gramer testi bir kez rastgeleliğe takıldı (depo tamamlamada konu sayısı): iddia "hepsi ilgili konudan" olarak düzeltildi.

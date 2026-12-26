@@ -7,7 +7,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert
   mk('wetter','hava','Das <b>Wetter</b> ist gut.');mk('regnen','yağmur yağmak','Morgen soll es <b>regnen</b>.');mk('jacke','ceket','Die <b>Jacke</b> ist neu.');mk('sonne','güneş','Die <b>Sonne</b> scheint.');mk('tisch','masa','Der <b>Tisch</b> ist da.');
   // gramer: 4–5 kelimelik cümleler
   const T='Der Mann geht nach Hause. Die Frau ist im Garten. Das Kind spielt mit dem Ball. Für den Frühling! Ja. Der Hund liegt auf dem Tisch.';D.courses=[{id:'c',l:'de',n:'K'}];D.texts=[{id:'t',l:'de',c:'c',n:'Kurz',t:T},{id:'u',l:'de',c:'c',n:'Sonraki',t:T}];DV++;
-  const B=grLessonBank(D.texts[0]);o.bank=B.length;o.short=B.every(x=>(x.pre+x.ans+x.post).split(/\s+/).length>=4);lessonWordStudy={lesson:D.texts[0]};const L=grLessonPick('de');o.pick=L?[L.length,L.every(x=>x.les)]:null;lessonWordStudy=null;
+  const B=grLessonBank(D.texts[0]);o.bank=B.length;o.short=B.every(x=>(x.pre+x.ans+x.post).split(/\s+/).length>=4);lessonWordStudy={lesson:D.texts[0]};const L=grLessonPick('de');/* v1019: önce dersin soruları, 10'a depodan tamamlanır */const nl=L?L.filter(x=>x.les).length:0;o.pick=L?[nl,L.length===10&&L.slice(0,nl).every(x=>x.les)&&L.slice(nl).every(x=>!x.les)]:null;lessonWordStudy=null;
   // seviye: vadesi gelmemiş kelime
   const j=D.words[K+'jacke'];j.sc={...sc(j),t:2,ivl:3,fac:2500,due:dayStart(now)+3*DAYms,lr:now-2*DAYms,reps:2};syncLv(j);o.j0=j.lv;o.r1=lxStudyRes(K+'jacke',true);o.j1=[j.lv,j.s,j.sc.ivl>3];o.r2=lxStudyRes(K+'jacke',true);
   // otomatik sonuç bilinen yapmaz
