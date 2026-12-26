@@ -1772,3 +1772,11 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 
 ## v988: "Şimdi bak" yeni kelimeleri hemen hazırlar (26.12)
 Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tamamlansın; program aynen sürsün. ai.js lxNewNow yalnız düğmeyle çalışır; v818 kuralı (Drive kuruluyken API harcanmaz) arka plan için aynen geçerli. Test: tests/new-words-now-v988.cjs.
+## 26.12.2026 — v989: DERS DÜZENLEME (L18) — Pilot 10:00 "kullanıcının eklediği dersleri düzenleyebilsin, kütüphane dersi kilitli, LingQ gibi, ses ekleme dahil"
+- dersduzen.js (yeni): lxLesKind(t) = lib | text | cues | hx | list | wait; lxLesCan(t) = 'edit' | 'audio' | ''; lxLesEdit(i) tam ekran #lxLes (geri tuşu lxTopLayer listesinde). KİLİT: src 'lingq', gerçek lqid (<7e12) ya da böyle bir dersin kopyası (cp).
+- Kayıt yolları: applyText (çeviri cümle metnine göre yeni sıraya taşınır; cümle sayısı aynıysa ses hizası kalır, değilse lxEstCues + lqEstimate + hizalama sırası), applyCues (zaman aynen; boş cümle çıkar), applyHx (D.hatalar.items[id].r/tr + it.ed; rebuild(l,true); ses yeniden).
+- hatalar.js: ingest it.ed varsa r/tr'yi ezmez; rebuild(l,force). gemdrive.js lxDepoPush h dizisine 5. öğe = en yeni x.ed (kısalan metin de yeniden gider). x.mt her kayıtta yenilenir (eşitleme).
+- Geri alma: IndexedDB kv 'lesEdBak' (son 8 ders, cihazda; eşitlenmez). Yedek yalnız kayıt BAŞARILI olunca yazılır.
+- Ses: audiocache.js lxAuFile/lxAuUrl/lxAuClear (tek yol); önce yazılanlar kaydedilir. lxAuPane hâlâ hiçbir yerden çağrılmıyor (ölü kod, dokunulmadı).
+- AÇIK NOKTA: kütüphane dersine yalnız HİÇ sesi/videosu yoksa ses eklenir (Pilot'un kendi ürettiği sesi okuma metnine eklemesi için). Pilot 'o da kilitli olsun' derse canAudio'dan 'lib' satırı silinir.
+- Test: ders-duzen-v989 (en/de/ru, 2 tema, 2 genişlik). Telefonda denenmedi.

@@ -41,7 +41,7 @@ function ingest(j,src,lf){const out={n:0,again:0,dict:0,ok:0,ids:[]};if(!j||j.fo
   if(it&&it.src&&it.src[sid])return;
   if(!it){it=h.items[id]={l,r,tr,src:{},n:0,at:now};out.n++}else{out.again++;if(it.del)delete it.del;/* tekrar eden hata: yeniden öğrenilir, desteye en önden girer */delete it.done;delete it.sc;it.rep=1}
   out.ids.push(id);it.src[sid]=t;const ks=Object.keys(it.src);if(ks.length>40)for(const k of ks.slice(0,ks.length-40))delete it.src[k];
-  it.n=(it.n||0)+t;if(it.n>1)it.weak=1;it.lt=now;it.mt=now;it.tr=tr;it.r=r;if(T(x.wrong))it.w=T(x.wrong);if(T(x.note))it.note=T(x.note);
+  it.n=(it.n||0)+t;if(it.n>1)it.weak=1;it.lt=now;it.mt=now;/* v989 (L18): elle düzeltilen cümlenin üzerine gece dosyası yazmaz */if(!it.ed){it.tr=tr;it.r=r}if(T(x.wrong))it.w=T(x.wrong);if(T(x.note))it.note=T(x.note);
   for(const d of Array.isArray(x.dict)?x.dict.slice(0,6):[])out.dict+=addDict(l,d)});
  for(const x of j.items)if(x&&typeof x==='object'&&Array.isArray(x.dict))for(const d of x.dict.slice(0,6))out.dict+=addSense(l,d);
  return out}
@@ -139,7 +139,7 @@ let rbLater=0;
 function setTr(t,its){try{if(typeof lxClearTextCaches==='function')lxClearTextCaches(t)}catch(e){}let ch=false;(t.cues||[]).forEach((q,i)=>{if(q&&its[i]&&q.t===its[i].r&&q.tr!==its[i].tr){q.tr=its[i].tr;ch=true}});
  if(typeof sentsOf!=='function')return ch;const trs={};let e=0,k=0;const ends=its.map(it=>(e+=it.r.length+1));sentsOf(t).forEach(([a],i)=>{while(k<ends.length-1&&a>=ends[k])k++;if(its[k])trs[i]=its[k].tr});
  if(JSON.stringify(t.trs||null)!==JSON.stringify(trs)){t.trs=trs;ch=true}return ch}
-function rebuild(l){if(typeof D==='undefined'||!Array.isArray(D.texts))return null;const all=D.texts.filter(x=>x&&x.src==='hatalar'&&x.l===l);if(reading()&&all.length){if(!rbLater)rbLater=setTimeout(()=>{rbLater=0;try{migrate()}catch(e){}},60000);return null}
+function rebuild(l,force){if(typeof D==='undefined'||!Array.isArray(D.texts))return null;const all=D.texts.filter(x=>x&&x.src==='hatalar'&&x.l===l);if(!force&&reading()&&all.length){if(!rbLater)rbLater=setTimeout(()=>{rbLater=0;try{migrate()}catch(e){}},60000);return null}
  const h=H(),ids=openIds(l).slice(0,MAXL);let t=all.find(x=>x.hxAll)||all[0]||null;drop(all.filter(x=>x!==t));
  if(!ids.length){if(t)drop([t]);return null}
  let made=false;if(!t){t={id:uid('t'),l,c:course(l),n:NAME(l),t:'',src:'hatalar',hxAll:1,at:Date.now()};D.texts.push(t);made=true}

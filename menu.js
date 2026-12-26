@@ -6,7 +6,7 @@
 const LX_ACT=[
  [/^(Kursa git|Kursu aç|Kursa bak|Dersi aç)/,'bookopen'],[/playlist/i,'music'],[/biten dersler/i,'checkc'],[/^Başka kursa|^Taşı/,'move'],[/^Etiket/,'tag'],[/^Metni temizle/,'broom'],
  [/^Birden çok seç|^Seç\b/,'select'],[/^Kurs bilgisi|istatisti/i,'chart'],[/ders ekle|^Anlam ekle|^Yeni\b|^＋/i,'plus'],[/^Elle sırala/,'hand'],[/sırala/i,'sort'],[/^Seviye/,'level'],[/^Kategori/,'folder'],
- [/^Adını değiştir|düzenle/i,'edit'],[/^Bu dile geç/,'translate'],[/^Listeden kaldır|gizle/i,'eyeoff'],[/^Geri yükle|^Geri al/,'undo'],[/yenile|yeniden|sıfırla/i,'repeat'],[/indir/i,'download'],[/yükle/i,'upload'],[/sözlük/i,'dictionary'],[/ayar/i,'gear'],
+ [/^Adını değiştir|düzenle/i,'edit'],[/^Bu dile geç/,'translate'],[/^Listeden kaldır|gizle/i,'eyeoff'],[/^Geri yükle|^Geri al/,'undo'],[/yenile|yeniden|sıfırla/i,'repeat'],[/indir/i,'download'],[/^Ses ekle/,'upload'],[/yükle/i,'upload'],[/sözlük/i,'dictionary'],[/ayar/i,'gear'],
  [/\bsil\b|\bSil\b|boşalt/i,'trash']];
 window.LX_ACT=LX_ACT;
 const act=t=>{const r=LX_ACT.find(x=>x[0].test(t));return r?r[1]:''},SKIP='.reader-prefs,.lvpick,.lx-mv,.lesson-words-sheet,.lesson-jump,.lfs,.lxfin,.depo-sh,.lx-trash,.plsheet,.px,.lqstats,.ad-set,.lx-menu';

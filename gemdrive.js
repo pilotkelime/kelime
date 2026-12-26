@@ -329,7 +329,7 @@ window.lxDepoPush=async function(inter){if(ekBusy||typeof D==='undefined'||!wind
   const L=D.courses.filter(c=>!c.hx/* v895: My Mistakes kişisel, depoya gitmez */&&by.has(c.id)&&!K.has(c.l+':'+lxDepoId(c))&&!N.has(c.l+':'+c.n));if(!L.length){localStorage.setItem(EKT,JSON.stringify({at:Date.now(),n:0,left:0}));return 0}
   const t=await ftok(inter),dir=await mkdir(t,'ekdir','Depo Ekleri',await home(t)),ix=await mine(t,'ekix');let ek={v:2,courses:[]};if(ix){const r=await getAgain(DV3+'/'+ix.id+'?alt=media',{headers:{Authorization:'Bearer '+t}});if(!r.ok)throw new Error('Drive yanıtı '+r.status);const j=await r.json();if(j&&Array.isArray(j.courses))ek=j}
   const E=new Map(ek.courses.map(c=>[c.k,c]));let left=0,ch=false;
-  for(const c of L){const id=lxDepoId(c),k=c.l+':'+id,ls=by.get(c.id),was=E.get(k),h=[ls.length,ls.filter(x=>x.au||x.yt).length,ls.reduce((a,x)=>a+Object.keys(x.trs||{}).length,0),ls.reduce((a,x)=>a+String(x.t||'').length,0)];
+  for(const c of L){const id=lxDepoId(c),k=c.l+':'+id,ls=by.get(c.id),was=E.get(k),h=[ls.length,ls.filter(x=>x.au||x.yt).length,ls.reduce((a,x)=>a+Object.keys(x.trs||{}).length,0),ls.reduce((a,x)=>a+String(x.t||'').length,0),/* v989 (L18): düzenlenen ders depoya yeniden gider */ls.reduce((a,x)=>Math.max(a,+x.ed||0),0)];
    // depodaki kurs yalnız TAMAMLANIR: buradaki kopyada depodaki derslerden biri eksikse (ör. yalnız bir dersi eklenmişse) üzerine yazılmaz
    if(was){const S=new Set(ls.map(x=>String(lxDepoId(x))));if(!(was.les||[]).every(x=>S.has(String(x[0])))||!h.some((v,i)=>v>((was.h||[])[i]||0)))continue}
    if(sent>=EKMAX){left++;continue}

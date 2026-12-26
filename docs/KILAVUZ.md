@@ -220,6 +220,7 @@ Her şey sade, ortalı ve tek yerdedir; aynı işi yapan iki düğme olmaz.
 | L5 | LingQ derslerinde LingQ’nun kendi cümle zamanları aynen kullanılır. | Geçti |
 | L16 | Video–yazı senkronu her gece ölçülür. Doğru çıkan ders kaydedilir ve bir daha ölçülmez; yalnız yeni ya da ölçülmemiş dersler sıraya girer. | Araç 10 gerçek dersle denendi |
 | L17 | Ders sonunda “Dersi Bitir”in yanında ve bitiş sayfasında “Sonraki ders” vardır. Ders bitmiş sayılır, bu dersten sonraki bitmemiş ders açılır; o ders depodaysa inip açılır. | Geçti (v959); telefonda görülmedi |
+| L18 | Kullanıcının kendi eklediği ders düzenlenir (“Dersi düzenle”: derse uzun basınca ve ders içinde Ayarlar › Ders). Kütüphaneden çekilen ders kilitlidir: adı ve metni değişmez; yalnız hiç sesi yoksa ses eklenir. Düz metin dersinde ad ve bütün metin, zamanlı cümleli derste cümle cümle (zamanlar aynen kalır), My Mistakes’te cümle ve Türkçesi (hata kaydına yazılır, gece dosyası üzerine yazmaz, Lexi kartı da değişir), kelime listesinde yalnız ad düzenlenir. Tedbirler: önceki hâl cihazda saklanır ve “Son düzenlemeyi geri al” ile döner; değişmeyen cümlenin çevirisi ve ses zamanı korunur, değişenin çevirisi yeniden alınır; okuma yeri aynı cümlede kalır; boş metin kaydedilmez; kelimelere, seviyelere, tekrar geçmişine dokunulmaz. Ses dosyası ve bağlantısı bu pencereden eklenir, değiştirilir, kaldırılır. Bütün dillerde aynıdır. | Test geçti (v989); telefonda denenmedi |
 | L6 | Ders sonu çalışması yalnız o dersin kelimeleriyledir, zayıf olanlar önce gelir. | Geçti |
 | L7 | Yüklenen her dosya, seçili dil ne olursa olsun kendi dilinin bölümüne gider. | Test yok |
 | L8 | My Mistakes dersinde Türkçe ders metnine karışmaz. Çözülen hata yeniden sorulmaz. | Test geçti; çözülen hata kısmına ayrıca bakılmadı |
@@ -241,6 +242,7 @@ Her şey sade, ortalı ve tek yerdedir; aynı işi yapan iki düğme olmaz.
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 26.12 | v989 | Ders düzenleme: kendi dersinde ad, metin, cümle çevirisi ve ses; kütüphane dersi kilitli; geri alma; My Mistakes düzeltmesi hata kaydına yazılır; düzenlenen kurs depoya yeniden gider | dersduzen.js (yeni), library.js, hatalar.js, gemdrive.js, menu.js, icons.js | L18 |
 | 25.12 | v981 | Gece ölçümü: 400 videolu ders ölçüldü, 398’inde yazı videoyla eşlendi, bunların 15’ine düzeltme dosyası eklendi | vidsync | L4 L16 |
 | 26.12 | v985 | Tuş standardı, 5. adım: kelime kartında seviye tuşları hızlı bakışla aynı tip (yuvarlak, seviye renginde, seçili koyu halkalı); “Yok say” göz simgesi oldu; başlıktaki ses ve kapat, hızlı bakıştaki ses aynı kare kutu; anlam satırındaki bayraklar seviye yuvarlağıyla aynı boy; iğne ve ipucu emoji yerine çizgi simge (yeni simgeler: pin, bulb) | lingq.js, library.js, icons.js, lexora-buttons.css; test symbol-standard-v985, ctx-pin-v932 güncellendi | M13, R6 |
 | 25.12 | v980 | Koyu temada resimsiz kurs ve kategori kapaklarından lacivert kalktı (yeşil ve petrol); açık tema aynı. Çalışma ayarlarında “Kart sesini otomatik oynat” aç-kapa düğmesi oldu | library.js `grad`, lexora-buttons.css; test dark-no-navy-v980 | M9, M4 |
@@ -399,6 +401,7 @@ Lexora’nın v946’te ne yaptığı, hangi kurala bağlı olduğu ve kodun ner
 | Çok unutulan kart | 8 unutmadan sonra etiketlenir ve uyarı çıkar, askıya alınmaz. | A5 | anki.js |
 | Çalışma modları | Öğren, kart, boşluk, cümle kur, eşleştir, test, yaz, dikte, hızlı tur, zayıflar. | L6 | study.js, modes2.js, quiz.js, test.js |
 | My Mistakes | Gece dosyasından deste, ders ve dinleme listesi yapar. | L8 | hatalar.js |
+| Ders düzenleme | Kendi dersinin adını, metnini, çevirisini ve sesini değiştirir; kütüphane dersini kilitli tutar; son düzenlemeyi geri alır. | L18 | dersduzen.js |
 | Dinle ve tekrar et | Cümle okunur, tekrar için beklenir. | D1 | shadow.js |
 
 ## Kütüphane, ses ve video
@@ -443,6 +446,7 @@ Bir yere dokunmadan önce buraya bakılır: orası başka neyi etkiler, hangi te
 | --- | --- | --- | --- |
 | Kelime rengi | 6 okuma yüzeyi, öbekler, kelime altı anlam, yeni kelime sayısı, bütün temalar | O1–O5, D1 | phrase-own-level-v960, surface-parity, l4-dots-under-word, phrase-ctx-v853 |
 | Öbek gösterimi | Kelime rengi, tek kelimenin anlamı ve seviyesi, öbek penceresi, ders kelime listesi | O3–O7, O13, A9 | phrase-own-level-v960, kilavuz-v946, phrase-fill-v901, phrase-underline, phrase-first-v906, phrase-overlap, phrase-frame-undo, phrase-split, phrase-split-fit |
+| Ders metni düzenleme | Cümle çevirileri, ses zamanları ve hizalama, okuma yeri, My Mistakes kaydı ve sesi, eşitleme (mt), depo kopyası (ed), uzun basma menüsü, ders içi Ders İşlemleri | L18, L8, L2, Y1, Y4, M3, M13 | ders-duzen-v989, hatalar-v895, hatalar-v986, depo-own-v849, audio-attach, menu-standard-v939 |
 | Ders kelime listesi | Süzgeçler, arama sonuçları, kart, cümleye gitme (6 yüzey) | O10, O14, M7 | lw-ignore-paint-v982, lw-next-v960, lw-goto-v957, lw-context, lw-search-compact-v907, lesson-list-sense-v851 |
 | Dersin kaldığı yer | Bitiş ekranı, oynat düğmesi, YouTube ve ses oynatıcısı, cümleye gitme, mod değişimi | O10, O14, O15 | finished-stays-end-v958, video-fail-resume-v975, lesson-resume-v907, finish-actions, no-auto-finish, keep-place-v852 |
 | Ders sonu | Bitiş düğmesi, bitiş sayfası, geri tuşu, depodan ders indirme | L6, L17, O15 | next-lesson-v959, finish-screen, finish-actions, course-rest-v937 |
