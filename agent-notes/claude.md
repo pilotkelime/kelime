@@ -1819,3 +1819,4 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - lemma.js: `dupKind(gk,ks)` (light/auto/pick/keep) tek sınıflandırma; `dedupWords(pick,only)` parametresiz çağrıda eski davranış. `dedupUI` pencere açar. Düğme sayısı `dupPlan(l)` (keep hariç).
 - `lxTrGapsQueue`: 'Anlamı eksik' süzgecinde eski 'Uygun partiyi kopyala' yerine. lxAutoKnown kelimelere prep=1 koyar (S8), depoya bakar, lxTxt.send(true,true). Kopyalama akışı Kart onarımı'nda duruyor.
 - Pilot'un telefonundaki 11 kelimenin neden beklediği buradan görülemedi (yedek 52 MB, indirilemiyor); ekrandaki dördü ✓ (bilinen) olduğu için S8 varsayıldı.
+- Kılavuz numarası düzeltmesi (26.12): kılavuz belgesinin 11. bölümünde K16 zaten vardı (çeviride kalın karşılık). v988 kuralı K17, yinelenenler kuralı K18 oldu. Yeni kural numarası vermeden önce belgede ara.

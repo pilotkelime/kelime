@@ -1,5 +1,5 @@
 // v997: (1) "yinelenen kelimeyi birleştir" önce kelimeleri gösterir; çakışmayanlar tek tuşla, kayıtları farklı olan "Bunu tut" ile birleşir; dokunulamayan grup sayılmaz.
-// (2) "Anlamı eksik" süzgecindeki düğme kelimeleri hazırlama sırasına alır: topluca bilinen olan kelime de girer, seviyesi değişmez (kılavuz S8, K17).
+// (2) "Anlamı eksik" süzgecindeki düğme kelimeleri hazırlama sırasına alır: topluca bilinen olan kelime de girer, seviyesi değişmez (kılavuz S8, K18).
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
 (async()=>{const b=await chromium.launch();let shot=0;
 for(const [W,th] of [[412,'light'],[360,'dark']]){const p=await(await b.newContext({viewport:{width:W,height:860},serviceWorkers:'block',isMobile:true,hasTouch:true})).newPage(),er=[];p.on('pageerror',e=>er.push(e.message));
