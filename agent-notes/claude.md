@@ -1889,3 +1889,8 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - Gramer G5: grLessonBank kalıpları; fiilin yalın hâli yalnız D.words'te varsa (lemmaCands). ELLE DENETLENMEDİ.
 - Testler: ders-sonu-calisma-v1008 (yeni). Güncellenen beklentiler: trbar-lesson-sense-v994 (s3), lesson-build-sentence-v793 (gizli Türkçe), finish-screen (çubuk sarmalı). dict-sense-sheet bu değişiklikten ÖNCE de kırıktı (lxI tanımsız, vm bağlamı).
 - AÇIK (Pilot 15:28): videolu/sesli derste baştan oynat düğmesi; takip çizgisi ile kelime altı anlam arasında boşluk.
+
+## 26.12.2026 — v1009: baştan oynat (L24) + takip çizgisi boşluğu (O27) — Pilot 15:28
+- vlRowHtml: Kaydır/Sayfa modunda `.vl-repeat.vl-replay` → vlReplayAsk (t>20 sn ise ilk dokunuş toast ile sorar). Cümle modunda eski cümle tekrarı aynen.
+- O27: wordStyle "sentence" çizgisi (border-bottom, lexora-theme 5313) ile .w.hasgl::after arasına margin-bottom:-.2em (yalnız çizgili cümlede).
+- Test: bastan-oynat-v1009.

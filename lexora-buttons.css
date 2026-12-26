@@ -196,3 +196,6 @@ body.rdpagemode :has(>.lxfin.inpage){overflow-y:auto!important;overscroll-behavi
 /* v1008: Cümle kur. Türkçe çeviri düğmeyle açılır */
 .sb-ask{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px}.sb-askt{flex:0 1 auto;min-width:0;text-align:center}.sb-askh{opacity:.55;font-size:14px}
 .sb-askb{flex:0 0 44px;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:12px;border:1px solid var(--lxb-line,#d9d2c3);background:var(--card,#fff);font-size:20px;color:inherit}.sb-askb svg{width:22px;height:22px}.sb-askb.on{border-color:var(--ac,#0d7e80);background:color-mix(in srgb,var(--ac,#0d7e80) 12%,var(--card,#fff))}
+
+/* v1009: "cümle" takip çizgisi ile kelime altı anlam birbirine değmez (anlam çok az aşağı iner; yalnız çizgili cümlede) */
+body[data-reader-prefs-word-style="sentence"] :is(#txt .ss.on,#vsent .lxcl,#vls .vs.on .vt,#vpage .vps.on>.vt) .w.hasgl::after{margin-bottom:-.2em}

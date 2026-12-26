@@ -69,6 +69,7 @@ Cümle, sayfa ve kaydırma modları bütün dillerde aynı görünür ve aynı d
 | O24 | Özel ad cümle başında da tanınır (İngilizce ve Rusça; Almanca’da isimler büyük yazıldığı için bu kural yok). Cümle başındaki büyük harfli kelime şu üç ipucundan biri varsa addır: hemen ardından sözlükte olmayan büyük harfli bir kelime geliyor (Raffi Berg, Jaroslav Lukiv); aynı kelime derste cümle ortasında da büyük harfle geçiyor; dersin Türkçe çevirisinde cümle ortasında aynen duruyor. Sözlüğündeki kelime ve derste küçük harfle de geçen kelime ad sayılmaz. Metindeki renk ile kelime listesindeki “Ad / gereksiz?” aynı sonucu verir. | Geçti (v1000); telefonda görülmedi |
 | O25 | Sayfa modunda “1 cümle ileri / geri” sayfanın son (ilk) cümlesinde sonraki (önceki) sayfaya geçer ve o sayfanın ilk (son) cümlesinden sürer; okuma açıksa okumaya devam eder. Sayfanın altındaki soluk “sonraki cümle” önizlemesi o sayfanın cümlesi sayılmaz (tek basış yeter). Kart düzenleyici açıkken dersin alt çubuğu gizlenir (Kaydet örtülmez). Uygulamadaki resimlerde tarayıcının “Resmi kopyala / indir / paylaş” menüsü çıkmaz; uzun basınca yalnız büyütme açılır (R8). | Geçti (v1002, v1005); telefonda görülmedi |
 | O26 | Ders ayarları (alt çubuktaki çark) her açılışta en baştan açılır: bölümler kapalı, liste en üstte. Açıkken bir seçenek değişince yerinde kalır. | Geçti (v1008); telefonda görülmedi |
+| O27 | “Cümle” takip çizgisi ile kelime altı anlam birbirine değmez: çizgili cümlede anlam çok az aşağıda durur. Öteki takip biçimleri ve çizgisiz cümleler değişmez. | Geçti (v1009); telefonda görülmedi |
 
 ### Yapılan işler: okuma
 
@@ -257,6 +258,7 @@ Her şey sade, ortalı ve tek yerdedir; aynı işi yapan iki düğme olmaz.
 | L21 | Ders eklenince (Güncel, Dersleri keşfet) alt çubuğun üstünde “Ders eklendi” kartı çıkar: kapak, ders adı, “Dersi aç” ve ✕. Kendiliğinden kapanmaz; yeni ders eklenince yenisiyle değişir, bir ders açılınca kalkar. Eklenirken “Ekle” düğmesi kendi boyunda döner; ayrıca bildirim çıkmaz. Dosyadan ve web’den eklenen ders eskisi gibi doğrudan açılır. | Test geçti (v999); telefonda görülmedi |
 | L22 | Ders sonu ekranı her okuma modunda aşağı yukarı kayar. “Sonraki derse geç” küçük bir çubuktur, sağında ✕ vardır; ✕ çubuğu sayfanın en altına indirir ve o derste kalınır (ders yeniden çizilse de). | Geçti (v1008); telefonda görülmedi |
 | L23 | Biten ders her yerde aynı yeşil “✓ Bitti” etiketini taşır: ana sayfadaki “Çalışmaya devam et” kartı (altında “Bitti” yazar), kütüphane ve kurs listeleri. Okuma ekranında başlıkta yeşil ✓ durur, son sayfadaki düğme “Bitti ✓” olur ve ders sonu ekranını açar. | Geçti (v1008); telefonda görülmedi |
+| L24 | Videolu ve sesli derste üstteki düğme sırasında “Dersi baştan oynat” vardır (Kaydır ve Sayfa modu). Dersin ortasındayken ilk dokunuş sorar, 4 saniye içinde ikinci dokunuş başlatır. Cümle modunda aynı yerdeki düğme cümleyi tekrarlar; dersin tekrarı ders sonu ekranındadır. | Geçti (v1009); telefonda görülmedi |
 | L6 | Ders sonu çalışması yalnız o dersin kelimeleriyledir, zayıf olanlar önce gelir. Çok anlamlı kelimede yalnız o derste geçen anlam ve o anlamın resmi çalışılır (1. anlam olsa da); derste hangi anlamın geçtiği kesin çözülemezse bütün anlamlar gelir. Atölye’de (genel çalışma) bütün anlamlar çalışılır. | Geçti (v994); telefonda görülmedi |
 | L7 | Yüklenen her dosya, seçili dil ne olursa olsun kendi dilinin bölümüne gider. | Test yok |
 | L8 | My Mistakes dersinde Türkçe ders metnine karışmaz. Çözülen hata yeniden sorulmaz. | Test geçti; çözülen hata kısmına ayrıca bakılmadı |
@@ -278,6 +280,7 @@ Her şey sade, ortalı ve tek yerdedir; aynı işi yapan iki düğme olmaz.
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 26.12 | v1009 | Videolu/sesli derste “Dersi baştan oynat”; takip çizgisi ile kelime altı anlam arasında boşluk | library.js `vlRowHtml`, `vlReplayAsk`; lexora-buttons.css | L24, O27 |
 | 26.12 | v1008 | Ders sonu kayar, “Sonraki derse geç” küçük + ✕; biten ders etiketi; ders ayarları baştan açılır | library.js `lxFinishHtml`, `lxNextDock`, `lxDoneB`, `readerPrefsMenu` | L22, L23, O26 |
 | 26.12 | v998 | Kütüphanede “Eklediklerim” sekmesi: kendi eklediğin dersler tek yerde | libshelf.js | L20 |
 | 26.12 | v999 | “Ders eklendi” kartı (“Dersi aç”, ✕); Güncel’de “Ekleniyor” düğmesi artık kartın üstünü kaplamıyor | feed.js `lxLessonAdded`, `feedAdd`; depo.js; lexora-buttons.css | L21 |
