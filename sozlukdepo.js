@@ -15,7 +15,7 @@ let META=null,busy=null,lastTry=0;
 const meta=async()=>META||(META=(await get('k','meta'))||{seen:{},at:0,n:{}});
 async function call(url,t){let r;for(let i=0;;i++){try{r=await fetch(url,{headers:{Authorization:'Bearer '+t}});break}catch(e){if(i>=2)throw new Error('NET');await new Promise(z=>setTimeout(z,700*2**i))}}if(r.status===401)throw new Error('GIRIS');if(!r.ok)throw new Error('Drive yanıtı '+r.status);return r}
 // Paketin içinden yalnız şablona uyan kartlar alınır; bozuk kart depoya girmez (eksik raporu çıkmaz, kelime olağan metin akışına düşer)
-function clean(c){if(!c||typeof c!=='object'||!Array.isArray(c.senses)||!c.senses.length||c.senses.length>4)return null;const T=v=>typeof v==='string'&&v.replace(/<[^>]*>/g,'').trim().length>0;
+function clean(c,l,w){if(!c||typeof c!=='object'||!Array.isArray(c.senses)||!c.senses.length||c.senses.length>(typeof lxSenseMax==='function'?lxSenseMax(l,w):4))return null;const T=v=>typeof v==='string'&&v.replace(/<[^>]*>/g,'').trim().length>0;
  const S=[];for(const s of c.senses){if(!s||![s.tr,s.en,s.sentence,s.sentence_tr].every(T)||!/<b>[^<]+<\/b>/.test(s.sentence))return null;const o={tr:s.tr,en:s.en,sentence:s.sentence,sentence_tr:s.sentence_tr,from:0};if(T(s.def))o.def=s.def;if(T(s.image_prompt))o.image_prompt=s.image_prompt;S.push(o)}
  if(!T(c.hint)||!T(c.pos)||!/^[ABC][12]$/.test(c.cefr||'')||![1,2,3].includes(+c.freq))return null;const o={pos:c.pos,cefr:c.cefr,freq:+c.freq,yds:!!c.yds,hint:c.hint,senses:S};if(T(c.category))o.category=c.category;if(T(c.forms))o.forms=c.forms;return o}
 async function sync(inter){if(busy)return busy;if(!navigator.onLine||typeof lxDriveRoTok!=='function')return 0;lastTry=Date.now();
@@ -23,7 +23,7 @@ async function sync(inter){if(busy)return busy;if(!navigator.onLine||typeof lxDr
    do{const j=await(await call(API+'files?q='+q("name contains '"+'lexora-sozluk-'+"' and trashed=false")+'&fields=nextPageToken,files(id,name,modifiedTime)&pageSize=1000'+(pt?'&pageToken='+q(pt):''),t)).json();L=L.concat(j.files||[]);pt=j.nextPageToken||''}while(pt);
    L=L.filter(f=>RX.test(f.name)).sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0);
    for(const f of L){if(M.seen[f.id]===f.modifiedTime)continue;let j=null;try{j=await(await call(API+'files/'+f.id+'?alt=media',t)).json()}catch(e){if(/GIRIS|NET/.test(e.message))throw e}
-    const rows=[];if(j&&j.format===FMT&&Array.isArray(j.cards)){const l=RX.exec(f.name)[1];for(const x of j.cards){const w=nk(x&&x.w),c=clean(x&&x.card);if(w&&c&&!/[#:]/.test(w)){rows.push([l+':'+w,{w:String(x.w).trim(),c,f:f.name}]);if(l==='ru'&&w.includes('ё'))rows.push(['e|'+l+':'+w.replace(/ё/g,'е'),l+':'+w])}}
+    const rows=[];if(j&&j.format===FMT&&Array.isArray(j.cards)){const l=RX.exec(f.name)[1];for(const x of j.cards){const w=nk(x&&x.w),c=clean(x&&x.card,l,w);if(w&&c&&!/[#:]/.test(w)){rows.push([l+':'+w,{w:String(x.w).trim(),c,f:f.name}]);if(l==='ru'&&w.includes('ё'))rows.push(['e|'+l+':'+w.replace(/ё/g,'е'),l+':'+w])}}
      for(const x of Array.isArray(j.forms)?j.forms:[])if(Array.isArray(x)&&nk(x[0])&&nk(x[1])&&nk(x[0])!==nk(x[1]))rows.push(['f|'+l+':'+nk(x[0]),{r:nk(x[1]),tr:String(x[2]||'')}]);
      /* v1004 (S10): adı 4 ile başlayan paket doğrulanmış düzeltmedir; o kelimenin kartını sonraki günlerin üretim (1, 2) ya da emoji (3) paketi eski hâline döndüremez, ancak daha yeni bir 4 paketi değiştirir */
      if(/-4\d{3}\.json$/.test(f.name)){M.fix=M.fix||{};for(const r of rows)if(r[1]&&r[1].c)M.fix[r[0]]=f.name}else if(M.fix)for(let i=rows.length;i--;)if(M.fix[rows[i][0]])rows.splice(i,1);

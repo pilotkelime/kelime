@@ -56,7 +56,7 @@ const NUM=(i,h)=>`<div style="margin:6px 0"><b style="opacity:.75">${i+1}.</b> $
 // Gemini bazen alan adlarını değiştirir veya anlamı boş bırakır: kabul edilen takma adlar + Uygula sonrası neden raporu
 let AP={empty:0,bad:[],noNote:0,noTr:[],dup:[]};
 function senseNorm(x){if(!x||typeof x!=='object')return x;const g=(...ks)=>{for(const k of ks){if(x[k]!=null&&String(x[k]).trim())return x[k]}return''};return{...x,tr:g('tr','turkish','meaning_tr','tr_meaning','anlam','meaning'),en:g('en','english','meaning_en','synonyms'),sentence:g('sentence','example','example_sentence'),sentence_tr:g('sentence_tr','example_tr','sentence_turkish'),image_prompt:g('image_prompt','imagePrompt','image')}}
-function aiSenses(r){if(Array.isArray(r.senses)&&r.senses.length)return r.senses.slice(0,4).map(senseNorm);return[senseNorm({tr:r.tr,en:r.en,sentence:r.sentence,sentence_tr:r.sentence_tr,image_prompt:r.image_prompt})]}
+function aiSenses(r){if(Array.isArray(r.senses)&&r.senses.length)return r.senses.slice(0,6).map(senseNorm);/* v1027: sınır (4 ya da çekirdek fiilde 6) uygulanırken denetlenir */return[senseNorm({tr:r.tr,en:r.en,sentence:r.sentence,sentence_tr:r.sentence_tr,image_prompt:r.image_prompt})]}
 function validCardTr(r){return aiSenses(r).some(x=>hasMeaningText(x?.tr))}
 function aiApply(k,r){const w=D.words[k];if(!w)return;if(!validCardTr(r))throw Error('Türkçe anlam boş geldi.');w.amod=Date.now();delete w.prep;delete w.misq;const plainS=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim(),de=k.startsWith('de:'),S=aiSenses(r),multi=S.length>1;
  w.tr=S.map(x=>plainS(x.tr)).filter(Boolean).join(' / ');w.en=S.map(x=>plainS(x.en)).filter(Boolean).join(' / ');if(r.forms)w.ar=plainS(r.forms);if(r.pos)w.pos=r.pos;if(r.hint)w.hint=plainS(r.hint);

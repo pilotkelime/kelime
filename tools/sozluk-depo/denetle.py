@@ -5,12 +5,19 @@ POS={'Noun','Verb','Adjective','Adverb','Phrase','Phrasal verb','Idiom','Preposi
 E1=r'[\u2600-\u27bf\U0001F000-\U0001FAFF\u2300-\u23ff\u2b00-\u2bff]\ufe0f?'
 EMO=re.compile(r'\s?((?:'+E1+r'\s?)+)') # KILAVUZ K10: 1–3 emoji
 if P.get('format')!='lexora-sozluk-depo-v1' or l not in('en','de','ru','el') or not isinstance(P.get('cards'),list): bad.append(('-','biçim/dil/cards'))
+# Anlam sınırı: 4; yalnız çekirdek fiillerde 6 (kılavuz K23). Liste uygulamadaki tek kaynaktan okunur (lingq.js LX_CORE6).
+try:
+    import os
+    _m=re.search(r"const LX_CORE6=\{en:'([^']*)',de:'([^']*)'\}",open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','lingq.js'),encoding='utf8').read())
+    CORE6={'en':set(_m.group(1).split()),'de':set(_m.group(2).split())}
+except Exception:
+    CORE6={}
 ws=[]
 for x in P.get('cards',[]):
     w=x.get('w'); c=x.get('card') or {}; ws.append(w)
     if not w or w!=w.strip() or re.search(r'[#:<>]',w): bad.append((w,'kelime')); continue
     S=c.get('senses') or []
-    if not 1<=len(S)<=4: bad.append((w,'anlam sayısı'))
+    if not 1<=len(S)<=(6 if str(w).lower() in CORE6.get(l,()) else 4): bad.append((w,'anlam sayısı'))
     if not all(p.strip() in POS for p in str(c.get('pos','')).split('/')): bad.append((w,'pos '+str(c.get('pos'))))
     if not re.fullmatch(r'[ABC][12]',str(c.get('cefr',''))): bad.append((w,'cefr'))
     if c.get('freq') not in(1,2,3): bad.append((w,'freq'))

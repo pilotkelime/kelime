@@ -5,7 +5,7 @@
 // TEDBİR (Y1): işlemden önceki hâl saklanır, 8 sn "Geri al" çıkar. Birleştirmede alttaki anlamın cümlesi ve resmi karttan çıkar → önce sorulur.
 // Bölününce yeni anlamın cümlesi ve resmi yoktur: kart düzeltme kuyruğuna (duzeltme.js, w.ued) girer; otomasyon değişikliği denetler, cümleyi ve İngilizceyi yazar, resmi çizilir.
 (function(){
-const MAX=4,H=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* v1027: sınır kelimeye göre: 4, çekirdek fiillerde 6 (lxSenseMax) */const MAX=4,MAXF=k=>{try{const w=D.words[k];return typeof lxSenseMax==='function'?lxSenseMax(String(k).split(':')[0],w&&w.w):MAX}catch(_){return MAX}},H=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic=n=>typeof lxIcon==='function'?lxIcon(n,'solo'):'';
 const parts=t=>String(t||'').split(/\s*[,;]\s*/).map(x=>x.trim()).filter(Boolean);
 const plain=s=>String(s||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
@@ -25,7 +25,7 @@ function mk(k,b,how){try{if(b&&window.lxUed&&lxUed.mark(k,b,how))save()}catch(e)
 function reopen(k){document.getElementById('sh2')?.remove();try{const n=window._sn;if(n&&n.ok===k&&typeof lxRowOpen==='function')lxRowOpen(k)}catch(_){}try{if(typeof lxDictRowRefresh==='function')lxDictRowRefresh([k])}catch(_){}}
 // i. anlamdan pick'teki parçalar (parça sırası) ayrı anlam olur; hemen altına girer
 function split(k,i,pick){k=rootKey(k);const S=info(k),s=S[i];if(!s)return false;const P=parts(s.tr),mv=P.filter((_,j)=>pick.includes(j)),st=P.filter((_,j)=>!pick.includes(j));
- if(!mv.length||!st.length){try{toast('Ayrılacak parçayı seç; en az biri yerinde kalmalı.')}catch(_){}return false}if(S.length>=MAX){try{toast('Kartta en çok '+MAX+' anlam olur.')}catch(_){}return false}
+ if(!mv.length||!st.length){try{toast('Ayrılacak parçayı seç; en az biri yerinde kalmalı.')}catch(_){}return false}if(S.length>=MAXF(k)){try{toast('Kartta en çok '+MAXF(k)+' anlam olur.')}catch(_){}return false}
  // İngilizce: parça sayısı Türkçeyle aynıysa aynı yerden bölünür; değilse yerinde kalır, yenisini otomasyon yazar
  const EP=parts(s.en),par=EP.length===P.length,enS=par?EP.filter((_,j)=>!pick.includes(j)).join(', '):s.en,enM=par?EP.filter((_,j)=>pick.includes(j)).join(', '):'—';
  const N=[...S.slice(0,i),{...s,tr:st.join(', '),en:enS},{tr:mv.join(', '),en:enM,sentence:'',sentence_tr:'',from:0},...S.slice(i+1)];
@@ -38,12 +38,12 @@ function merge(k,i){k=rootKey(k);const S=info(k);if(i<1||!S[i])return false;cons
 
 // ---------- pencere
 function open(k0){const k=rootKey(k0||(window._sn&&window._sn.ok));const w=D.words[k];if(!w||!can(k)){try{toast('Bu kartta bölünecek ya da birleştirilecek anlam yok.')}catch(_){}return}
- document.getElementById('sh2')?.remove();const S=info(k),m=document.createElement('div');m.id='sh2';m.className='lx-ab-wrap';const full=S.length>=MAX;
+ document.getElementById('sh2')?.remove();const S=info(k),m=document.createElement('div');m.id='sh2';m.className='lx-ab-wrap';const full=S.length>=MAXF(k);
  m.innerHTML=`<div class="mbg" onclick="this.parentNode.remove()"></div><section class="msh lx-ab" role="dialog" aria-modal="true" aria-label="Anlamı böl ya da birleştir" data-k="${H(k)}"><header class="lx-ab-h"><div><b>Anlamı böl / birleştir</b><small>${H(w.w)}</small></div><button type="button" class="lx-ab-x" aria-label="Kapat" onclick="this.closest('#sh2').remove()">${ic('close')}</button></header>
  <p class="lx-ab-note">Virgülle yazılanlar <b>aynı anlamın</b> eş anlamlısıdır. Anlamı farklı olan parçaya dokun, sonra “Ayrı anlam yap” de.</p>
  <div class="lx-ab-list">${S.map((s,i)=>{const P=parts(s.tr);return`<div class="lx-ab-s" data-i="${i}"><div class="lx-ab-t"><i>${i+1}</i><div class="lx-ab-p">${P.map((p,j)=>P.length>1?`<button type="button" class="lx-ab-c" data-j="${j}" aria-pressed="false">${H(p)}</button>`:`<span class="lx-ab-c one">${H(p)}</span>`).join('')}</div></div>${s.en&&s.en!=='—'?`<small class="lx-ab-en">${H(s.en)}</small>`:''}
  <div class="lx-ab-a">${P.length>1?`<button type="button" class="lx-btn lx-btn-secondary" data-a="split" disabled>${ic('split')}<span>Ayrı anlam yap</span></button>`:''}${i>0?`<button type="button" class="lx-btn lx-btn-ghost" data-a="merge">${ic('merge')}<span>Üstteki anlamla birleştir</span></button>`:''}</div></div>`}).join('')}</div>
- ${full?`<p class="lx-ab-note warn">Kartta ${MAX} anlam var; yeni anlam açılamaz, yalnız birleştirilebilir.</p>`:''}<button type="button" class="lx-btn lx-btn-ghost lx-ab-close" onclick="this.closest('#sh2').remove()">Kapat</button></section>`;
+ ${full?`<p class="lx-ab-note warn">Kartta ${MAXF(k)} anlam var; yeni anlam açılamaz, yalnız birleştirilebilir.</p>`:''}<button type="button" class="lx-btn lx-btn-ghost lx-ab-close" onclick="this.closest('#sh2').remove()">Kapat</button></section>`;
  document.body.append(m);
  m.addEventListener('click',e=>{const c=e.target.closest('.lx-ab-c[data-j]');if(c){const on=c.getAttribute('aria-pressed')!=='true',box=c.closest('.lx-ab-s'),all=[...box.querySelectorAll('.lx-ab-c[data-j]')];c.setAttribute('aria-pressed',String(on));c.classList.toggle('on',on);const n=all.filter(x=>x.classList.contains('on')).length,b=box.querySelector('[data-a=split]');if(b)b.disabled=full||!n||n===all.length;return}
   const a=e.target.closest('[data-a]');if(!a)return;const box=a.closest('.lx-ab-s'),i=+box.dataset.i;

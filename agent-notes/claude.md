@@ -1989,3 +1989,9 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - Bağ sezgiseldir (senseOfCtx + İngilizce ortak kelime + eşit sayıda sıra): yanlış bağ görülürse kelimeyle birlikte bildirilsin; gerekirse karta elle bağ alanı eklenir.
 - Hız: lwLvPick artık rAF + setTimeout ile çalışır (satır .lw-doing), lxQuickLevel _lxDeferSurf ile arkadaki metni 80 ms sonra boyar. 9000 kelime / 4× yavaşlatılmış işlemcide dokunuş 300–750 ms kilitliyordu; şimdi dokunuş 1–3 ms, liste ~150 ms sonra yenileniyor. lessonWordsPanel yeniden kurulumu (≈120 ms) hâlâ en ağır parça.
 - "4'ten fazla anlam" (make, do gibi fiiller): YAPILMADI, Pilot'a soruldu; K1 ve görev istemleri (Metin tamamlama, Depo büyütme), denetle.py / kart.py sınırlarını etkiler.
+
+## 26.12.2026 — v1027: çekirdek fiillerde 6 anlam (K23) — Pilot 19:19 onayı
+- Tek kaynak lingq.js LX_CORE6 + lxSenseMax(l,w). denetle.py bu satırı regex ile okur (satırın biçimini bozma: const LX_CORE6={en:'…',de:'…'};).
+- Sınır uygulanan yerler: lxClaudeCheck, sozlukdepo clean(c,l,w), anlambol MAXF(k), sozlukekle full, ai.js aiSenses (6'ya kadar alır, sınırı check uygular).
+- Paket talimatı (claudefix.js TGUIDE) güncellendi. "Metin tamamlama Lexora" görev metninde (e) maddesi ve kod denetimindeki "1–4" de güncellenmeli (update_trigger).
+- Bu sırada bulunan eski test bayatlığı (benim v1008'den): study-settings-all-v960 "Soru türleri" başlığını ve .so-toggles seçicisini arıyordu; başlık "Soru biçimi", seçici .so-sw oldu. Test düzeltildi, davranış aynı.

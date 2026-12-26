@@ -404,6 +404,10 @@ function undoBar(msg,snap){let b=document.getElementById('undob');if(b)b.remove(
 // Anlamlar: her anlam ayrı renkte (gece modunda karanlıkta okunur tonlar). Türkçe ile İngilizce aynı sırada eşleşir.
 // Anlam bazlı seviye: her numaralı anlamın kendi seviyesi (w.sl), kelimenin seviyesi en zayıf anlamdan gelir
 const senseList=tr=>String(tr||'').split(/\s+\/\s+|\n/).map(y=>y.trim()).filter(Boolean);
+// v1027 (Pilot 26.12 makes: "make, do gibi kritik fiillerde anlam sayısını arttırabiliriz"; kılavuz K23): anlam sınırı her kelimede 4'tür; YALNIZ aşağıdaki çekirdek fiillerde 6.
+// Tek kaynak burasıdır: telefon (metin cevabı, sözlük deposu, eksik anlam ekle) ve görev araçları (tools/sozluk-depo/denetle.py bu satırı okur) aynı listeyi kullanır.
+const LX_CORE6={en:'make do get take have go put set run keep',de:'machen tun gehen nehmen kommen lassen stehen halten'};
+function lxSenseMax(l,w){try{return(' '+(LX_CORE6[l]||'')+' ').includes(' '+String(w||'').trim().toLowerCase()+' ')?6:4}catch(_){return 4}}
 function senseOfCtx(T,tr,s,alt){if(!tr||!T||T.length<2)return null;const toks=[...mtoks(tr)];let best=null,bs=0,tie=false;
  T.forEach((t,i)=>{let sc=0;const hid=new Set(mtoks((alt&&alt[i])||''));for(const a of [...mtoks(t.replace(/^\s*\d+[.)]\s*/,'')),...hid])for(const b of toks){const w=hid.has(a)?1:3;if(a.length>=4){if(b.startsWith(a.slice(0,Math.max(4,a.length-3)))){sc+=w;continue}}else if(b===a||(b.startsWith(a)&&b.length<=a.length+3)){sc+=w;continue}const va=trVerb(a);if(va&&va===trVerb(b))sc+=w}
   if(sc>bs){bs=sc;best=i;tie=false}else if(sc&&sc===bs)tie=true});return bs&&!tie?best:null}
