@@ -1759,3 +1759,11 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - library.js grad(i): ton 160–275 aralığına düşerse hsl(calc(a + d*var(--cov-d,0))) ile koyu temada 150–185'e (yeşil-petrol) kayar; --cov-d lexora-buttons.css sonunda (açık 0; data-theme=dark ve sistem koyu 1). Açık temada renk aynı. Yeniden çizim gerekmez, tema değişince CSS kendisi kayar.
 - Lacivert KALANLAR (bilerek): uygulama simgesi zemini (.brandmark), yapay zekâ topu (.ai-orb), Gece temasının mavi vurgusu. Resimli kapaklar zaten resmin rengi.
 - #sh .so-audio kutucuğu label.auto ile aynı aç-kapa. Test: dark-no-navy-v980 (5 tema).
+
+## 26.12.2026 — v985: TUŞ STANDARDI, 5. adım (kelime kartı + hızlı bakış) — Pilot 08:07 "dokunmadıklarında standart sembol olsun, aynı tip"
+- Seviye tuşu TEK TİP: yuvarlak, --lv1/2/3 dolgulu, 4 noktalı çerçeve, ✓ yeşil, yok say gri + göz simgesi; seçili = var(--fg) halka. Kart (#sh .lvl 44 px, .slv 36/32/29 px ekran genişliğine göre) artık .lxpk-lv ve .lvc ile aynı. Sınıf eklenmedi (.lvc tıklaması seviye seçici açar), renk data-l ile verilir.
+- "Yok say" yazısı görünmez (.lx-vh) ama metinde duruyor; aria-label var. #sh .lqh>.ic ve .lxpk-say 12 köşe kare kutu.
+- icons.js: pin, bulb eklendi. 📍/💡 kartta, Cümlelerim'de, ctxpin'de, hızlı bakışta çizgi simge (lxIcon yoksa emoji'ye düşer: vm testleri için). Bildirim (toast) yazılarındaki emoji duruyor.
+- DOKUNMA: .slv .sfb/.ctxp köşesi <10 px (flag-visible-v924, v928 kararı: bayrak köşeli). Menü satırları (.lx-mr) zaten tek tipti, değişmedi.
+- Test: symbol-standard-v985 (2 tema × 2 genişlik); ctx-pin-v932 iğneyi svg.lx-pin ile arıyor.
+- Pilot 26.12 08:53: bayrak öbür tuşlar gibi yuvarlak OLMAZ, fark edilir (kare/anlamlı biçim) kalır. .slv .sfb/.ctxp boy ve köşesine bu dosyadan dokunulmuyor (öbür oturumun v982 ölçüleri geçerli). v983/v984 numaraları aynı saatte başka oturuma gitti, bu iş v985.
