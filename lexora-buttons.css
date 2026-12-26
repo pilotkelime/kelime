@@ -199,3 +199,15 @@ body.rdpagemode :has(>.lxfin.inpage){overflow-y:auto!important;overscroll-behavi
 
 /* v1009: "cümle" takip çizgisi ile kelime altı anlam birbirine değmez (anlam çok az aşağı iner; yalnız çizgili cümlede) */
 body[data-reader-prefs-word-style="sentence"] :is(#txt .ss.on,#vsent .lxcl,#vls .vs.on .vt,#vpage .vps.on>.vt) .w.hasgl::after{margin-bottom:-.2em}
+
+/* v1010 (Pilot 26.12): ders sonu. "Beğendin mi" satırı ince; üç düğme renkli; "Sonraki derse geç" dar ve ortada, ✕ kutunun sağ üst köşesinde */
+.lxfin .lxfin-like:not(#_){margin:-4px 0 -2px;gap:8px;min-height:40px}.lxfin .lxfin-like span{font-size:14px;font-weight:600;opacity:.8}
+.lxfin .lxfin-like button:not(#_){width:46px;height:38px;min-height:38px;border-radius:12px}.lxfin .lxfin-like button svg{width:21px;height:21px}
+.lxfin .lx-fin-words:not(#_),.lxfin .vl-finish-row>.vl-finish-return:not(#_){--c:var(--ac,#0d7e80);display:flex!important;align-items:center;justify-content:center;gap:8px;min-height:48px!important;padding:6px 10px!important;border-radius:14px!important;border:1.5px solid color-mix(in srgb,var(--c) 42%,transparent)!important;background:color-mix(in srgb,var(--c) 13%,var(--card,#fff))!important;color:color-mix(in srgb,var(--c) 78%,#10243d)!important;font-weight:800;font-size:15px;line-height:1.2;box-shadow:none!important}
+.lxfin .vl-finish-row>.fin-re:not(#_){--c:#2563eb}.lxfin .vl-finish-row>.fin-co:not(#_){--c:#b7791f}
+:root[data-theme="dark"] .lxfin :is(.lx-fin-words,.vl-finish-return):not(#_){color:color-mix(in srgb,var(--c) 55%,#fff)!important;background:color-mix(in srgb,var(--c) 22%,transparent)!important}
+.lxfin :is(.lx-fin-words,.vl-finish-return) svg{width:20px;height:20px;flex:none;stroke:currentColor}.lxfin .vl-finish-return span{min-width:0}
+.lxfin-nextw:not(.docked):not(#_){position:relative;width:min(calc(100% - 56px),330px)!important;max-width:330px;gap:0;margin-left:auto;margin-right:auto}
+.lxfin.inpage>.lxfin-nextw:not(.docked):not(#_){position:sticky;left:0;right:0}
+.lxfin-nextw:not(.docked)>.lxfin-nx:not(#_){position:absolute;top:-20px;right:-20px;width:44px;height:44px;min-height:44px;flex:none;border:0;background:none;box-shadow:none;padding:0;display:grid;place-items:center;z-index:2}
+.lxfin-nx>i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--card,#fff);color:var(--fg,#222);border:1px solid var(--lxb-line,#d9d2c3);box-shadow:0 2px 8px rgba(0,0,0,.22)}.lxfin-nx>i svg{width:14px;height:14px;stroke-width:2.6}

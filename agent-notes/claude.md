@@ -1894,3 +1894,6 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - vlRowHtml: Kaydır/Sayfa modunda `.vl-repeat.vl-replay` → vlReplayAsk (t>20 sn ise ilk dokunuş toast ile sorar). Cümle modunda eski cümle tekrarı aynen.
 - O27: wordStyle "sentence" çizgisi (border-bottom, lexora-theme 5313) ile .w.hasgl::after arasına margin-bottom:-.2em (yalnız çizgili cümlede).
 - Test: bastan-oynat-v1009.
+
+## 26.12.2026 — v1010: ders sonu görünümü (L22) — Pilot 16:04
+- .lxfin-like ince satır; .lx-fin-words / .fin-re / .fin-co renkli (--c); .lxfin-nextw en çok 330 px, ortada; .lxfin-nx 44 px dokunma alanı, içinde 26 px yuvarlak, kutunun sağ üst köşesinde. Yalnız CSS + iki simge (lxIcon repeat, books).
