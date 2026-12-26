@@ -177,7 +177,7 @@ window.lqBookmarklet=()=>'javascript:'+encodeURIComponent('('+LQ_COLLECT.toStrin
 // ---- Kütüphane: Seviyeler görünümü
 window.lqLevelsView=function(l,cs){const by=[[],[],[],[],[],[],[]];for(const c of cs)by[courseLevel(c)].push(c);const any=by.slice(1).some(a=>a.length);
  const st=(()=>{let au=0,lq=0;for(const t of D.texts)if(t.l===l){if(t.au)au++;if(t.src==='lingq')lq++}return{au,lq}})();
- let h=`<div class="lq-lvhead"><div><b>Seviyelere göre kurslar</b><small>${st.lq} LingQ dersi · ${st.au} sesli</small></div><button type="button" onclick="go('lqimp')">LingQ'dan getir</button></div>`;
+ let h=`<div class="lq-lvhead"><div><b>Seviyelere göre kurslar</b><small>${st.lq} LingQ dersi · ${st.au} sesli</small></div></div>`;/* v1029 (M15): LingQ'dan getir düğmesi kalktı; dersler kütüphaneden eklenir */
  if(!any)h+=`<div class="box">Henüz seviyesi belli kurs yok. <b>LingQ'dan getir</b> ile kurslar seviyeleriyle gelir; mevcut bir kursa kurs menüsünden (⋯ → Seviye ata) seviye verebilirsin.</div>`;
  for(let v=1;v<=6;v++){const g=typeof sortedCourses==="function"?sortedCourses(by[v]):by[v];if(!g.length)continue;h+=`<div class="sec"><h3><span class="lq-lvb lv${v}">${LQCEFR[v]}</span> ${LQLV[v]} <small>${g.length}</small></h3></div><div class="shelf">${g.map(c=>ccardHtml(c,l)).join('')}</div>`}
  if(by[0].length)h+=`<details class="lq-nolv"><summary>Seviyesi belirsiz kurslar <small>${by[0].length}</small></summary><div class="lgrid">${by[0].map(c=>`<div class="lq-lvrow"><span>${H(c.n)}</span><select aria-label="Seviye" onchange="lqSetLevel('${c.id}',this.value)"><option value="0">Seviye seç</option>${LQLV.slice(1).map((n,i)=>`<option value="${i+1}">${n}</option>`).join('')}</select></div>`).join('')}</div></details>`;

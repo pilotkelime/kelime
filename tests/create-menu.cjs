@@ -13,8 +13,8 @@ c.window=c;vm.createContext(c);
 vm.runInContext(part(home,'const SEGS =','window.lxUpdateTextStats'),c);
 vm.runInContext(part(shell,'/* v231:', '/* v235:'),c);
 c.lxOpenCreate();assert(modal);const html=panel.innerHTML;
-assert.equal((html.match(/class="lx-crow"/g)||[]).length,5);// v789: 'Keşfet' (depo) satırı eklendi; içe aktarma satırı yine en altta
-for(const x of ['Ders içe aktar','Yapay zekâ ile ders üret',"LingQ'dan ders getir","lxGoAdd(null)","lxGoAdd('ai')",'Keşfet',"lxCloseCreate();go('depo')","go('lqimp')"])assert.ok(html.includes(x),x);
+assert.equal((html.match(/class="lx-crow"/g)||[]).length,5);// v1029 (M15): LingQ'dan ders getir kalktı; kütüphane ve güncel satırı var// v789: 'Keşfet' (depo) satırı eklendi; içe aktarma satırı yine en altta
+for(const x of ['Ders içe aktar','Yapay zekâ ile ders üret','Kütüphaneden ders ekle','Güncel yazı ve video ekle',"lxGoAdd(null)","lxGoAdd('ai')","lxCloseCreate();go('depo')","libSet('feed')"])assert.ok(html.includes(x),x);assert.ok(!/LingQ/.test(html),'ana menüde LingQ yok');
 assert.match(html,/Kelime ve deste içe aktar/);
 assert.doesNotMatch(html,/Yedek|eşitleme|Dışa aktar|go\('bak'\)/);
 toggle.onclick();assert.match(panel.innerHTML,/lxImportBack/);

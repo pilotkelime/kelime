@@ -5740,3 +5740,7 @@ body.editing :is(.vctl,.rdctl,.vlctl,#vlresync,.vl-pocket,.lx-pocket,.rdpocket,#
 #v #sf .gr-why{display:grid;gap:2px;padding:7px 12px;border-radius:12px;background:color-mix(in srgb,#d33 9%,var(--card,#fff));color:var(--ink);text-align:center;font-size:14px;line-height:1.3}#v #sf .gr-why b{font-size:13px;font-weight:750;color:color-mix(in srgb,#d33 72%,var(--ink))}
 .sm-top .gr-spk:not(#_){display:grid;place-items:center;width:44px;height:40px;min-height:40px;margin:0;padding:0;border:0;background:none;box-shadow:none;color:var(--ink);visibility:hidden;order:0}.sm.ansd .sm-top .gr-spk:not(#_){visibility:visible}.gr-spk svg{width:22px;height:22px}
 .sm-top:has(.gr-spk){display:grid;grid-template-columns:1fr auto 1fr}.sm-top:has(.gr-spk) .gr-spk{grid-column:2;grid-row:1}.sm-top:has(.gr-spk)>small{grid-column:1;grid-row:1}.sm-top:has(.gr-spk) .gr-tp{grid-column:3;grid-row:1;justify-self:end;text-align:right}
+/* v1029 (A19, Pilot 26.12: "seçenekler biraz yukarı çıkabilir"): çalışma modlarında seçenekler ekranın en dibine yapışmaz; uzun telefonda başparmağın rahat eriştiği yüksekliğe çıkar. Kısa ekranda (760 px altı) yer kalmadığı için eski yerinde. Bütün seçenekli modlar. */
+@media(min-height:760px){body.study-focus #v .sm-foot{margin-bottom:clamp(18px,7vh,64px)}}
+/* v1029 (L28): "Makaleyi aç" bağlantısı da öteki düğmeler gibi ortalanır */
+.fdpv-lnk{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;box-sizing:border-box}

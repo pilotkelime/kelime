@@ -487,7 +487,7 @@ function lxRepairScreen(v){const l=lang();try{lxHubOpen(l)}catch(e){}
   <div id="lxClaudeStatus" role="status"></div>`;
  const claude=auto?`<section class="box lx-rep-card" id="lxTxtCard"><div class="lx-rep-h"><b>✍️ Metin · Claude · Tüm diller</b><small>Metni eksik ve sarı bayraklı kartlar Drive’a kendiliğinden konur, tamamlananlar kendiliğinden alınır.</small></div>
   <div id="lxTxtStats">${lxTxt.stats()}</div>
-  <div class="lx-rep-row"><button type="button" class="lx-btn lx-btn-primary" onclick="lxTxt.now(this)">Şimdi bak</button><button type="button" class="lx-btn lx-btn-secondary" id="lxTxtHold" onclick="lxTxt.hold()"${lxTxt.holds()?'':' hidden'}><span>İncele (${lxTxt.holds()})</span></button></div>
+  <div class="lx-rep-row"><button type="button" class="lx-btn lx-btn-primary" onclick="lxTxt.now(this)">Şimdi bak</button><button type="button" class="lx-btn lx-btn-secondary" id="lxTxtHold" onclick="lxTxt.hold()"${lxTxt.holds()?'':' hidden'}><span>Onayla (${lxTxt.holds()})</span></button></div>
   <small id="lxTxtNote" class="sub" role="status">${esc(lxTxt.note())}</small></section>`:`<section class="box lx-rep-card"><div class="lx-rep-h"><b>✍️ Metin · Tüm diller</b><small>Eksikleri bul → dosyayı yapay zekâya ver → gelen düzeltme dosyasını yükle. Onaylamadan kart değişmez.</small></div>
   ${files}</section>`;
  if(!auto)setTimeout(()=>{try{lxGapRefresh()}catch(e){}},80);

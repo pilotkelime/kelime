@@ -305,32 +305,32 @@ Ich glaube, dass [er es gelesen hat].|er hat es gelesen,hat er es gelesen,er es 
 en:[['art','a · an · the',`She is [a] teacher.|an,the,—|Meslek söylerken a/an kullanılır.|O bir öğretmen.
 He ate [an] apple.|a,—|Sesli harfle başlayan kelimeden önce an gelir.|Bir elma yedi.
 I think [the] sun is very strong today.|a,an,—|Tek olan şeyler the alır: the sun, the moon.|Bence bugün güneş çok kuvvetli.
-I love [—] music.|a,an|Genel anlamda konuşurken artikel kullanılmaz.|Müziği severim.
+I love [—] music.|a,an|Genel anlamda konuşurken a / an / the kullanılmaz.|Müziği severim.
 Can you close [the] door, please?|an,—|İkimizin de bildiği belirli şey the alır.|Kapıyı kapatır mısın lütfen?
-I go to [—] work by car.|the,a,an|go to work kalıbında artikel yoktur.|İşe arabayla giderim.
+I go to [—] work by car.|the,a,an|go to work kalıbında a / an / the yoktur.|İşe arabayla giderim.
 She plays [the] piano.|a,an,—|Çalgı adlarından önce the gelir.|O piyano çalar.
-We had [—] dinner at eight.|the,a,an|Öğün adlarından önce artikel kullanılmaz.|Akşam yemeğini sekizde yedik.
+We had [—] dinner at eight.|the,a,an|Öğün adlarından önce a / an / the kullanılmaz.|Akşam yemeğini sekizde yedik.
 He is [an] honest man.|a,—|honest'ta h okunmaz, kelime sesli sesle başlar: an honest.|O dürüst bir adam.
 I saw a dog. [The] dog was black.|A,An|İkinci kez söz edilen şey the alır.|Bir köpek gördüm. Köpek siyahtı.
-She goes to [—] school every day.|a,an|Öğrenci olarak okula gitmek: go to school, artikelsiz.|Her gün okula gider.
+She goes to [—] school every day.|a,an|Öğrenci olarak okula gitmek: go to school, a / an / the almaz.|Her gün okula gider.
 It takes [an] hour.|a,the,—|hour'da h okunmaz: an hour.|Bir saat sürer.
 It was [a] useful book.|an,—|useful "yu" sesiyle başlar, sessiz sayılır: a useful.|Faydalı bir kitaptı.
-I think [—] dogs are loyal animals.|a,an|Bir türün geneli için çoğulda artikel kullanılmaz.|Bence köpekler sadık hayvanlardır.
+I think [—] dogs are loyal animals.|a,an|Bir türün geneli için çoğulda a / an / the kullanılmaz.|Bence köpekler sadık hayvanlardır.
 What [a] beautiful day!|an,the,—|What + a/an + sıfat + tekil isim.|Ne güzel bir gün!
 He is [the] best pilot in the unit.|a,an,—|En üstünlük derecesinden önce the gelir.|O birlikteki en iyi pilot.
-I have [—] breakfast at seven.|the,a,an|Öğün adlarından önce artikel kullanılmaz.|Kahvaltıyı yedide yaparım.
-She lives in [—] Germany.|the,a,an|Ülke adlarının çoğu artikelsizdir.|O Almanya'da yaşıyor.
+I have [—] breakfast at seven.|the,a,an|Öğün adlarından önce a / an / the kullanılmaz.|Kahvaltıyı yedide yaparım.
+She lives in [—] Germany.|the,a,an|Ülke adlarının çoğu a / an / the almaz.|O Almanya'da yaşıyor.
 He lives in [the] United States.|a,an,—|States, Kingdom, Republic içeren ülke adları the alır.|O Amerika Birleşik Devletleri'nde yaşıyor.
 We go there once [a] week.|the,an,—|Sıklık bildirirken a/an: once a week.|Oraya haftada bir gideriz.
 Can I have [a] glass of water?|an,—|Tekil sayılabilir isim tek başına kalamaz; sessizle başlıyorsa a alır.|Bir bardak su alabilir miyim?
 We swam in [the] Black Sea.|a,an,—|Deniz, okyanus ve nehir adları the alır.|Karadeniz'de yüzdük.
 I need [—] information about the course.|an,a|information sayılamaz; a/an almaz.|Kurs hakkında bilgiye ihtiyacım var.
 He gave me [—] good advice.|a,an|advice sayılamaz; a/an almaz.|Bana iyi bir tavsiye verdi.
-I play [—] football on Sundays.|the,a,an|Spor adlarından önce artikel kullanılmaz.|Pazarları futbol oynarım.
+I play [—] football on Sundays.|the,a,an|Spor adlarından önce a / an / the kullanılmaz.|Pazarları futbol oynarım.
 This is [the] first time I have flown.|a,an,—|Sıra sayılarından önce the gelir.|Bu ilk uçuşum.
-He came by [—] bus.|the,a,an|by + taşıt kalıbında artikel yoktur.|Otobüsle geldi.
+He came by [—] bus.|the,a,an|by + taşıt kalıbında a / an / the yoktur.|Otobüsle geldi.
 I have [an] idea.|a,—|Sesli harfle başlayan kelimeden önce an gelir.|Bir fikrim var.
-You should take [—] advantage of the traffic jam.|the,a,an|take advantage of artikelsiz bir kalıptır.|Trafik sıkışıklığından faydalanmalısın.
+You should take [—] advantage of the traffic jam.|the,a,an|take advantage of a / an / the almayan bir kalıptır.|Trafik sıkışıklığından faydalanmalısın.
 He is [a] European citizen.|an,—|European "yu" sesiyle başlar: a European.|O bir Avrupa vatandaşı.`],
 ['would','will · would',`If it rains tomorrow, we [will] stay home.|would,would have,will have|Gerçek olasılık (if + geniş zaman) → will.|Yarın yağmur yağarsa evde kalırız.
 If I had more time, I [would] learn Russian.|will,would have,will have|Hayalî durum (if + geçmiş zaman) → would.|Daha çok vaktim olsaydı Rusça öğrenirdim.
@@ -616,7 +616,7 @@ function gramPlay(p){const l=gramLang();if(!GR[l]){p.innerHTML=`<div class="box"
  /* v1022: dersin hazırlanmış soruları belleğe alınmamışsa önce alınır (bir kez); gelince tur baştan kurulur */try{const s=lessonWordStudy,x=s&&s.lesson&&!s.dict&&s.lesson.l===l?s.lesson:null;if(x&&window.lxGramDepo&&lxGramDepo.have(x)===null){lxGramDepo.note(x);lxGramDepo.warm(x).then(r=>{if(r&&r.length&&q&&q.sm==='gram'&&q.i===0&&!q.done&&tab==='study'&&mode==='gram'){q=null;draw()}})}}catch(_){}
  if(!q||q.sm!=='gram'||q.gr!==l)q={sm:'gram',gr:l,list:grLessonPick(l)||grPick(l),i:0,ok:0,bad:0,res:{}};
  if(q.i>=q.list.length)return grEnd(p);const x=q.list[q.i];if(q.cur!==x){q.cur=x;q.done=false;q.opt=mix([x.ans,...x.opts])}
- const lab=o=>o===GR_NONE?'— (artikel yok)':esc(o);
+ /* v1029 (G12): İngilizce soruda Almanca terim "artikel" yazmaz */const lab=o=>o===GR_NONE?(l==='de'?'— (Artikel yok)':'— (boş bırakılır)'):esc(o);
  p.innerHTML=smShell(`<small>${q.i+1} / ${q.list.length}</small><b class="gr-tp"><span class="lvc l${grLv(l,x.tp)}">${grLv(l,x.tp)}</span>${esc(x.name)}</b><button type="button" class="gr-spk" id="grSpk" onclick="gramSay()" aria-label="Cümleyi dinle" title="Dinle">${lxIcon('speaker','solo')}</button>`,`<div class="sm-sent">${esc(x.pre)}<span class="sm-gap" id="gap" style="--n:${Math.max(3,Math.min(22,x.ans.length))/* v1014: uzun cevapta (have you been learning) boşluk baştan o kadar geniş; cevap yazılınca satır kaymaz */}" aria-label="boşluk">&nbsp;</span>${esc(x.post)}</div><div class="gr-exp" id="grx" aria-live="polite"></div>`,q.opt.map((o,j)=>`<button type="button" class="sm-opt" onclick="gramAns(${j})">${lab(o)}</button>`).join('')+`<button type="button" class="gr-skip" onclick="gramAns(-1)">Bilmiyorum</button><div id="sf"></div>`);/* v1025: 3 seçenekli soruda da açıklamaya yer kalsın */if(q.opt.length<4){const f=document.querySelector('#p .sm-foot');if(f)f.style.minHeight=f.offsetHeight+34+'px'}lFit()}
 function gramAns(j){if(!q||q.sm!=='gram'||q.done)return;const x=q.cur,l=q.gr,S=grSt(l),ok=j>=0&&q.opt[j]===x.ans,keep=q;q.done=true;
  const ft=document.querySelector('#p .sm-foot');if(ft)ft.style.minHeight=ft.offsetHeight+'px';
@@ -628,7 +628,7 @@ function gramAns(j){if(!q||q.sm!=='gram'||q.done)return;const x=q.cur,l=q.gr,S=g
   // aynı kural başka bir cümleyle iki soru sonra yeniden gelir
   const more=mix(grBank(l).filter(y=>y.tp===x.tp&&!q.list.includes(y)))[0];if(more&&q.list.length<GR_N+4)q.list.splice(Math.min(q.list.length,q.i+3),0,more)}
  const R=q.res[x.tp]=q.res[x.tp]||[0,0];R[ok?0:1]++;save();
- /* açıklama, gizlenen seçeneklerin boşalttığı yere yazılır: cümle kaymaz */$('#sf').innerHTML=(why?`<div class="gr-why" role="status"><b>Neden “${q.opt[j]===GR_NONE?'artikelsiz':esc(q.opt[j])}” değil?</b><span>${esc(why.charAt(0).toLocaleUpperCase('tr')+why.slice(1))}</span></div>`:'')+'<button type="button" class="known" onclick="smNext()">Devam</button>';if(ok)lPop('Doğru!');lFit();
+ /* açıklama, gizlenen seçeneklerin boşalttığı yere yazılır: cümle kaymaz */$('#sf').innerHTML=(why?`<div class="gr-why" role="status"><b>Neden “${q.opt[j]===GR_NONE?(l==='de'?'artikelsiz':'boş'):esc(q.opt[j])}” değil?</b><span>${esc(why.charAt(0).toLocaleUpperCase('tr')+why.slice(1))}</span></div>`:'')+'<button type="button" class="known" onclick="smNext()">Devam</button>';if(ok)lPop('Doğru!');lFit();
  if(so().gsnd!==false)gramSay();
  if(ok)smAuto(keep,x.pre+x.ans+x.post+x.ex+x.tr)}
 // v1025 (Pilot 26.12: "cümle otomatik okunuyor, seçenekli olmalı"): Çalışma ayarları › Cümleyi otomatik oku (so().gsnd). Kapalıyken cevaptan sonra üstteki hoparlörle dinlenir

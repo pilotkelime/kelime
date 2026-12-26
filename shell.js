@@ -24,13 +24,14 @@
         (imports ? '<button type="button" class="ic" id="lxImportBack" aria-label="Ekle menüsüne dön" style="min-width:44px;min-height:44px">←</button> ' : '') +
         title + '</h3>' + (imports ?
         row('cards', 'Anki destesi (.apkg)', 'Cihazdan veya Google Drive’dan seç.', "lxCloseCreate();lxDataImport('anki')") +
-        row('table', 'LingQ kelimeleri', 'CSV, TSV veya TXT dosyası seç.', "lxCloseCreate();lxDataImport('lingq')") +
+        row('table', 'Kelime dosyası (CSV, TSV, TXT)', 'LingQ ya da başka uygulamadan dışa aktarılan dosya.', "lxCloseCreate();lxDataImport('lingq')") +
         row('clipboard', 'Kelime listesi', 'Dosya seç veya metin yapıştır.', "lxCloseCreate();lxDataImport('list')") :
       row('download', 'Ders içe aktar', 'Metin, web bağlantısı, dosya veya YouTube ile ders ekle.', "lxGoAdd(null)") +
       row('sparkles', 'Yapay zekâ ile ders üret', 'Konu ve seviye seç; Türkçe çevirili ders hazırlansın.', "lxGoAdd('ai')") +
-      row('search', 'Keşfet', 'Kategorilere göz at; beğendiğin dersi ya da kursu ekle.', "lxCloseCreate();go('depo')") +
-      row('headphones', "LingQ'dan ders getir", 'Kurslar sesleri, cümle zamanları ve seviyeleriyle gelir.', "lxCloseCreate();go('lqimp')") +
-      row('cards', 'Kelime ve deste içe aktar', 'Anki, LingQ veya kelime listesi.', ''));
+      /* v1029 (M15, Pilot 26.12: "artık LingQ'dan getirme yok, kütüphane var"): LingQ'dan ders getir satırı kalktı; yerine kütüphane ve güncel yazılar */
+      row('books', 'Kütüphaneden ders ekle', 'Hazır kurs ve kitaplar; sesli, seviyelerine göre.', "lxCloseCreate();go('depo')") +
+      row('newspaper', 'Güncel yazı ve video ekle', 'Bilim, teknoloji ve haber yazıları; YouTube videoları.', "lxCloseCreate();tab='lib';libSet('feed')") +
+      row('cards', 'Kelime ve deste içe aktar', 'Anki destesi ya da kelime listesi.', ''));
       panel.scrollTop = 0;
       const toggle = panel.querySelector(imports ? '#lxImportBack' : '.lx-crow:last-child');
       toggle.onclick = () => {
