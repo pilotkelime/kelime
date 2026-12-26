@@ -1849,3 +1849,6 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - CSS: body.editing alt çubuk gizli. lingq.js: img ve #lxPicZoom üzerinde contextmenu engelli.
 - DEPO: kullanıcı düzeltmesinin depoya ulaşması kılavuz 8. bölümde karar bekliyor (öneri: öneri kuyruğu + gece doğrulama).
 - Test: anlam-bol-v1002. Telefonda denenmedi.
+
+## 26.12.2026 — v1003: (i) açıklamasındaki işaretler (R6) — Pilot 14:13
+- LX_SENSE_INFO ve lxTip metinlerinde [[simgeAdı]] → lxInfo lxIcon çizer (metin önce kaçırılır). Yeni açıklama yazarken emoji değil [[ad]] kullan. Test: info-symbols-v1003. Telefonda görülmedi.

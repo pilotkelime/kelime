@@ -153,3 +153,6 @@ body.study-card-mode #p .study-card-actions>button[onclick^="q.flip"]:not(#_){ba
 
 /* v1001: 'bu cümlede' iğnesi her yerde aynı boy oranında; seçili kutuda da kendi kırmızısını korur */
 .lx-pin.lx-pin{margin-right:.25em;stroke-width:0}.ctxpin>.lx-pin.lx-pin{margin:0;width:22px;height:22px}.lxpk-pin .lx-pin{width:1.05em;height:1.05em;vertical-align:-.16em}
+
+/* v1003 (R6): (i) açıklamasındaki işaretler karttakilerin aynısı; bayrak direği kutunun yazı renginde ki koyu zeminde görünsün */
+.lx-ipop{--fl-pole:currentColor}.lx-ipop .lx-ipi{width:20px;height:20px;margin:0 5px 0 0;vertical-align:-4px}
