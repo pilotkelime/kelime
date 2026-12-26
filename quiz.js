@@ -80,6 +80,6 @@ function mFit(){document.querySelectorAll('#p .mt .mtx,#p .mt .mcap').forEach(s=
 function mFitSoon(){if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>requestAnimationFrame(mFit))}
 function mFull(){so().mfull=!so().mfull;save();draw()}
 function mPick(i){const t=q.tiles[i];if(t.done)return;if(q.sel===null||q.sel===i){q.sel=q.sel===i?null:i;draw();return}
- const a=q.tiles[q.sel];if(a.i===t.i){a.done=t.done=true;q.left--;q.sel=null;
+ const a=q.tiles[q.sel];if(a.i===t.i){a.done=t.done=true;q.left--;q.sel=null;/* v1013: Eşleştir de seviyeye işler; yanlış eşleştirilen kelime yanlış sayılır */try{const w=q.pick&&q.pick[t.i],k=w&&keyOf(w);if(k&&typeof lxStudyRes==='function')lxStudyRes(k,!(q.mb&&q.mb[t.i]))}catch(_){}
   if(!q.left){clearInterval(mTimer);q.final=mNow();const id=lsId();q.rec=!D.best[id]||q.final<D.best[id];if(q.rec)D.best[id]=q.final;q.phase='done';save()}draw();return}
- q.pen+=1000;q.miss++;a.bad=t.bad=true;const s=q.sel;q.sel=null;draw();setTimeout(()=>{if(!q||!q.tiles)return;q.tiles[s].bad=false;t.bad=false;draw()},450)}
+ q.pen+=1000;q.miss++;q.mb=q.mb||{};q.mb[a.i]=q.mb[t.i]=1;a.bad=t.bad=true;const s=q.sel;q.sel=null;draw();setTimeout(()=>{if(!q||!q.tiles)return;q.tiles[s].bad=false;t.bad=false;draw()},450)}

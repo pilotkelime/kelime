@@ -230,3 +230,15 @@ body.study-card-mode #p .study-card-actions.fc3>.fc-flip:not(#_){background:var(
 .cl-st{margin:6px auto 0;max-width:34em;text-align:center;font-size:16px;line-height:1.4;font-weight:500;opacity:.82}
 .cl-st[hidden]{display:none}
 .sm-sent:has(.cl-tr.nopic:not([hidden]))+.cl-st{margin-top:58px}
+
+/* v1013 (Pilot 26.12): ders sonu "Sonraki derse geç" çubuğu daha kalın ve dipten yukarıda */
+.lxfin .lxfin-nextw:not(.docked)>.vfin.lxfin-next:not(#_){min-height:68px!important;padding:9px 14px!important;border-radius:18px!important}
+.lxfin .lxfin-nextw:not(.docked) .lxfin-next img{width:56px;height:48px;border-radius:10px}
+.lxfin .lxfin-nextw:not(.docked) .lxfin-next small{font-size:13px!important}.lxfin .lxfin-nextw:not(.docked) .lxfin-next b{font-size:17px!important}
+.lxfin-nextw:not(.docked):not(#_){margin-bottom:calc(44px + env(safe-area-inset-bottom))}
+.lxfin.inpage>.lxfin-nextw:not(.docked):not(#_){bottom:calc(44px + env(safe-area-inset-bottom))}
+/* v1013: Kart modu puan satırı = Lexi modu (aynı boy, üstte sonraki tekrar süresi); cevap gizliyken alt satır Lexi'nin "Cevabı göster"i kadar yüksek */
+body.study-card-mode #p .study-rate.fc-rate:not(#_){display:flex;gap:5px;padding:8px 2px 0;background:none}
+body.study-card-mode #p .study-rate.fc-rate button:not(#_){flex:1 1 0;min-width:0;min-height:66px;padding:9px 2px;border:0;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:700;color:#fff}
+body.study-card-mode #p .study-rate.fc-rate button small{font-size:11px;font-weight:400;opacity:.9;line-height:1}
+body.study-card-mode #p .study-card-actions.fc3:not(.fl)>button:not(#_){height:66px!important;min-height:66px!important;font-size:17px!important}

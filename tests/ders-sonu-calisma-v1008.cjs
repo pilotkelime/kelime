@@ -24,7 +24,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert
   rdMenu();await w(300);const d=$$('#sh2 details.rp-sec');o.m0=d.filter(x=>x.open).length;if(d[2]){d[2].open=true;d[2].dispatchEvent(new Event('toggle'));window.rpSecOpen.lesson=d[2].dataset.k}$('#sh2 .reader-content').scrollTop=300;$('#sh2').remove();rdMenu();await w(300);o.m1=[$$('#sh2 details.rp-sec').filter(x=>x.open).length,$('#sh2 .reader-content').scrollTop];$('#sh2').remove();
   // ders sonu
   while(LAY.lp<LAY.pages.length-1){turn(1);await w(60)}await w(200);const nb=$('.pgnav').children[2];o.b0=nb.textContent.trim();nb.click();await w(900);
-  const box=$('.lxfin').parentElement,nw=$('.lxfin-nextw');o.fin=[box.scrollHeight>box.clientHeight,getComputedStyle(box).overflowY,nw.getBoundingClientRect().height<=52,$('.lxfin-nx').getBoundingClientRect().width>=44,nw.getBoundingClientRect().bottom<=innerHeight];box.scrollTop=400;await w(100);o.fin.push(box.scrollTop>300);
+  const box=$('.lxfin').parentElement,nw=$('.lxfin-nextw');o.fin=[box.scrollHeight>box.clientHeight,getComputedStyle(box).overflowY,nw.getBoundingClientRect().height>=64&&nw.getBoundingClientRect().height<=92/* v1013: daha kalın */,$('.lxfin-nx').getBoundingClientRect().width>=44,nw.getBoundingClientRect().bottom<=innerHeight];box.scrollTop=400;await w(100);o.fin.push(box.scrollTop>300);
   $('.lxfin-nx').click();await w(100);o.dock=[$('.lxfin-nextw').classList.contains('docked'),getComputedStyle($('.lxfin-nextw')).position,$('.lxfin-nextw').parentElement.className,D.texts[0].done,cur];
   turn(-1);await w(300);while(LAY.lp<LAY.pages.length-1){turn(1);await w(150)}o.b1=[$('.pgnav').children[2].textContent.trim(),!!$('.rdt .rdt-done')];
   // dersten çalışma

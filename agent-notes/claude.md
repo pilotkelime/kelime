@@ -1909,3 +1909,10 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - "Yok sayılan" satırı: .lw-ignrow, tek satır; eski uzun kutu kuralları (theme: button[data-k=ign]) artık .lw-tall ister, kullanılmıyor.
 - Boşluk: #clSf bayrağı baştan yer tutar (visibility:hidden) ki cümle oynamasın (study-layout-v964 bunu yakaladı); #clSt cümle çevirisi; açıkken smAuto bekler.
 - Güncellenen test: ders-sonu-calisma-v1008 (biçim kartında 15 seviye düğmesi).
+
+## 26.12.2026 — v1013: Kart puan satırı, çalışmada seviye, gramer sınırı, sonraki çubuk — Pilot 16:53
+- lxStudyRes (otomatik true/false): vadesi gelmemiş doğru artık işler ama s.lr bugünse işlemez (günde bir). 20 dk kuralı duruyor. lvFromSc en çok 4 verdiği için otomatik sonuç 'bilinen' yapmaz. Eşleştir (quiz.js mPick) artık sonuç yazıyor (q.mb = yanlış eşleştirilenler).
+- Kart modu: fcRateRow → .study-rate.rbot.fc-rate (btnLabel ile süre). Cevap gizliyken .fc3 düğmeleri 66 px (M13 istisnası; button-standard-study-v977 güncellendi).
+- Gramer: cümle alt sınırı 4 kelime; grLessonPick hazır soruyla doldurmaz (B boşsa null → hazır tur).
+- Pilot'un sorusu (iş değil): videonun altındaki mavi çizgi .vtl = videonun zaman çizgisi.
+- Güncellenen testler: study-sync (vadesi gelmemiş doğru), study-focus, button-standard-study-v977, ders-sonu-calisma-v1008 (çubuk yüksekliği).

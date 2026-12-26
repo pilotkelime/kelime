@@ -1,0 +1,24 @@
+// v1013 — (1) Gramer: dersten soru için en az 4 kelimelik cümle; az çıkarsa çıktığı kadar (hazır soruyla doldurulmaz). (2) Ders sonu "Sonraki derse geç" çubuğu kalın ve dipten yukarıda.
+// (3) Kart modu puan satırı Lexi modu gibi (süre etiketi, aynı boy) ve puan karta Lexi'deki gibi işler. (4) Her modda doğru cevap seviyeyi yükseltir (vadesi gelmemişse günde bir kez); otomatik sonuç 'bilinen' yapmaz.
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');const SHOT=process.env.SHOT;
+(async()=>{const b=await chromium.launch();for(const[W,H]of[[412,891],[360,700]]){const p=await(await b.newContext({viewport:{width:W,height:H},serviceWorkers:'block'})).newPage(),er=[];p.on('pageerror',e=>{if(!/allow-same-origin/.test(e.message))er.push(e.message)});await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);
+ const r=await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),o={},$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],K='de:',now=Date.now(),DAYms=864e5;setAppLang('de');D.rdAutoKnown=false;D.words={};
+  const mk=(t,tr,ex,extra)=>D.words[K+t]={w:t,l:'de',s:1,lv:1,tr,en:'x',ex,addAt:now,...(extra||{})};
+  mk('wetter','hava','Das <b>Wetter</b> ist gut.');mk('regnen','yağmur yağmak','Morgen soll es <b>regnen</b>.');mk('jacke','ceket','Die <b>Jacke</b> ist neu.');mk('sonne','güneş','Die <b>Sonne</b> scheint.');mk('tisch','masa','Der <b>Tisch</b> ist da.');
+  // gramer: 4–5 kelimelik cümleler
+  const T='Der Mann geht nach Hause. Die Frau ist im Garten. Das Kind spielt mit dem Ball. Für den Frühling! Ja. Der Hund liegt auf dem Tisch.';D.courses=[{id:'c',l:'de',n:'K'}];D.texts=[{id:'t',l:'de',c:'c',n:'Kurz',t:T},{id:'u',l:'de',c:'c',n:'Sonraki',t:T}];DV++;
+  const B=grLessonBank(D.texts[0]);o.bank=B.length;o.short=B.every(x=>(x.pre+x.ans+x.post).split(/\s+/).length>=4);lessonWordStudy={lesson:D.texts[0]};const L=grLessonPick('de');o.pick=L?[L.length,L.every(x=>x.les)]:null;lessonWordStudy=null;
+  // seviye: vadesi gelmemiş kelime
+  const j=D.words[K+'jacke'];j.sc={...sc(j),t:2,ivl:3,fac:2500,due:dayStart(now)+3*DAYms,lr:now-2*DAYms,reps:2};syncLv(j);o.j0=j.lv;o.r1=lxStudyRes(K+'jacke',true);o.j1=[j.lv,j.s,j.sc.ivl>3];o.r2=lxStudyRes(K+'jacke',true);
+  // otomatik sonuç bilinen yapmaz
+  const s=D.words[K+'sonne'];s.sc={...sc(s),t:2,ivl:200,fac:2500,due:dayStart(now)-DAYms,lr:now-200*DAYms,reps:9};syncLv(s);lxStudyRes(K+'sonne',true);o.s=[s.s,s.lv];
+  // Kart modu
+  tab='study';mode='fc';q=null;draw();await w(500);o.pre=[$$('.study-rate button').length,Math.round($('.fc3 .fc-flip').getBoundingClientRect().height)];$('.fc3 .fc-flip').click();await w(400);const rb=$$('.study-rate.fc-rate button');o.rate=[rb.length,rb.every(x=>x.getBoundingClientRect().height>=64),rb.map(x=>x.querySelector('small').textContent.trim()).filter(Boolean).length,rb[4].textContent.includes('Biliyorum'),document.documentElement.scrollWidth<=innerWidth,$('.fc3').getBoundingClientRect().bottom<=innerHeight+1];
+  const k1=keyOf(q.list[q.i]),w1=D.words[k1],exp=nextSc(sc(w1),3,Date.now(),false);rb[2].click();await w(300);o.good=[w1.sc.t===exp.t,w1.s,q.i];$('.fc3 .fc-flip').click();await w(300);const k2=keyOf(q.list[q.i]);$$('.study-rate.fc-rate button')[4].click();await w(300);o.kn=[D.words[k2].s,!!D.words[k2].susp];return o});
+ if(SHOT&&W===412){await p.evaluate(async()=>{document.querySelector('.fc3 .fc-flip').click();await new Promise(r=>setTimeout(r,500))});await p.screenshot({path:SHOT+'/kart-puan.png'})}
+ const f=await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),$=s=>document.querySelector(s);tab='lib';lessonWordStudy=null;D.rdMode0='read';openL(0,true);await w(700);for(let n=0;n<40&&LAY.lp<LAY.pages.length-1;n++){turn(1);await w(60)}await w(200);$('.pgnav').children[2].click();await w(900);const nw=$('.lxfin-nextw'),r=nw.getBoundingClientRect();return[Math.round(r.height),Math.round(innerHeight-r.bottom),r.right<=innerWidth,$('.lxfin-nx').getBoundingClientRect().width>=44]});
+ if(SHOT&&W===412)await p.screenshot({path:SHOT+'/sonraki-cubuk.png'});
+ const J=W+JSON.stringify([r,f]);assert(r.bank>=3,J);assert(r.short,J);assert(r.pick&&r.pick[0]>=1&&r.pick[0]<=r.bank&&r.pick[1],J);
+ assert.equal(r.j0,2,J);assert.equal(r.r1,1,J);assert.deepEqual(r.j1.slice(1),[1,true],J);assert.equal(r.r2,0,J);assert.deepEqual(r.s,[1,4],J);
+ assert.equal(r.pre[0],0,J);assert(r.pre[1]>=64,J);assert.deepEqual(r.rate,[5,true,5,true,true,true],J);assert.deepEqual(r.good.slice(0,2),[true,1],J);assert.deepEqual(r.kn,[2,true],J);
+ assert(f[0]>=64&&f[0]<=92,J);assert(f[1]>=36,J);assert(f[2]&&f[3],J);assert.deepEqual(er,[],J);await p.context().close()}await b.close();console.log('PASS calisma-seviye-v1013')})().catch(e=>{console.error(e);process.exit(1)});

@@ -166,7 +166,7 @@ function grlBase(l,t){try{for(const c of lemmaCands(t,l)){const w=D.words[l+':'+
 const grlS=b=>/(s|x|z|ch|sh|o)$/.test(b)?b+'es':/[^aeiou]y$/.test(b)?b.slice(0,-1)+'ies':b+'s';
 const _grlC=new WeakMap();
 function grLessonBank(x){if(!x||!GR[x.l])return[];const l=x.l,cu=(x.cues||[]).length?x.cues:null,dv=typeof DV==='undefined'?0:DV,c=_grlC.get(x);if(c&&c.dv===dv)return c.out;const out=[],S=cu?cu.map((q,i)=>[String(q&&q.t||''),i,'cues']):sentsOf(x).map(([a,b],i)=>[x.t.slice(a,b),i,'sentences']);
- for(const[raw,si,kind]of S){const s=raw.replace(/\s+/g,' ').trim(),re=/[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*/gu,T=[];let m;while((m=re.exec(s)))T.push([m[0],m.index]);if(T.length<6||T.length>26)continue;
+ for(const[raw,si,kind]of S){const s=raw.replace(/\s+/g,' ').trim(),re=/[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*/gu,T=[];let m;while((m=re.exec(s)))T.push([m[0],m.index]);if(T.length<4/* v1013 (Pilot 26.12): en az 4 kelimelik cümle (eskiden 6; Nicos Weg gibi kısa cümleli derste soru çıkmıyordu) */||T.length>26)continue;
   const add=(tp,j,opts,n)=>{const[tok,at]=T[j],e=at+(n||tok).length,ans=s.slice(at,e),cap=/^\p{Lu}/u.test(ans)&&j===0,O=[...new Set(opts)].filter(o=>o&&o.toLowerCase()!==ans.toLowerCase()).map(o=>cap?o.charAt(0).toUpperCase()+o.slice(1):o).slice(0,3);if(O.length<2)return;let tr='';try{tr=lessonTranslation(x,si,kind,'tr')||''}catch(_){}out.push({id:'L:'+si+':'+at,les:1,si,tp:'L-'+tp,name:GRL[tp][0],pre:s.slice(0,at),ans,post:s.slice(e),opts:O,ex:GRL[tp][1],tr})};
   for(let j=0;j<T.length;j++){const t=T[j][0],lo=t.toLowerCase(),p=j?T[j-1][0].toLowerCase():'',p2=j>1?T[j-2][0].toLowerCase():'',nx=j+1<T.length?T[j+1][0]:'',gap=j?s.slice(T[j-1][1]+T[j-1][0].length,T[j][1]):'';if(/['’]/.test(t))continue;
    if(l==='en'){
@@ -178,7 +178,7 @@ function grLessonBank(x){if(!x||!GR[x.l])return[];const l=x.l,cu=(x.cues||[]).le
    else if(l==='de'){const fam=GRL_DE.def.includes(lo)?GRL_DE.def:GRL_DE.ind.includes(lo)?GRL_DE.ind:null;if(fam&&nx&&(j===0||t===lo))add('dart',j,mix(fam.filter(o=>o!==lo)));else if(j&&GRL_DAGR[lo]&&t===lo&&j<T.length-1)add('dagr',j,GRL_DAGR[lo])}}}
  _grlC.set(x,{dv,out});return out}
 // Tur: her yapıdan en çok 3 soru, aynı cümleden tek soru; "a · an" en çok 1 (kolay). Derste 4'ten az soru çıkarsa hazır sorularla tamamlanır.
-function grLessonPick(l){let x=null;try{const s=lessonWordStudy;if(s&&s.lesson&&!s.dict&&s.lesson.l===l)x=s.lesson}catch(_){}if(!x)return null;const B=mix(grLessonBank(x));if(B.length<4)return null;const out=[],per={},used=new Set(),S=grSt(l);
+function grLessonPick(l){let x=null;try{const s=lessonWordStudy;if(s&&s.lesson&&!s.dict&&s.lesson.l===l)x=s.lesson}catch(_){}if(!x)return null;const B=mix(grLessonBank(x));if(!B.length)return null;/* v1013: az soru çıkıyorsa çıktığı kadar; hazır soruyla doldurulmaz. Hiç çıkmazsa hazır tur */const out=[],per={},used=new Set(),S=grSt(l);
  const ord=[...new Set(B.map(b=>b.tp))].sort((a,b)=>(grLv(l,a)-grLv(l,b))||(a==='L-an')-(b==='L-an'));
  for(let r=0;r<3&&out.length<GR_N;r++)for(const tp of ord){if(out.length>=GR_N)break;if((per[tp]||0)>=(tp==='L-an'?1:3))continue;const it=B.find(b=>b.tp===tp&&!used.has(b.si));if(!it)continue;used.add(it.si);per[tp]=(per[tp]||0)+1;out.push(it)}
- if(out.length<GR_N)out.push(...grPick(l).slice(0,GR_N-out.length));return mix(out)}
+ return mix(out)}
