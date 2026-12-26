@@ -1948,3 +1948,8 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - grLessonPick: ders soruları başta; <10 ise GRL_TOPIC ile eşlenen depo konularından, sonra grPick'ten tamamlanır. v1013 "çıktığı kadar" kuralı kalktı (Pilot'un yeni sözü).
 - dart: GRL_P2 (iki yönlü edat) sonrası sorulmaz; GRL_DX tekil–çoğul karışan çeldiricileri çıkarır.
 - gramer testi bir kez rastgeleliğe takıldı (depo tamamlamada konu sayısı): iddia "hepsi ilgili konudan" olarak düzeltildi.
+
+## 26.12.2026 — v1020: sözlük listesinde anlam satırının bayrağı ve yıldızı — Pilot 18:04 (knock out)
+- Anlam bayrağı üç yerde durabilir: anlam kartında (c.flag), kökün fr/fy listesinde (kelime kartından konan), kökün w.flag'inde (kartın tamamı). rowHtml anlam satırında yalnız c.flag'e bakıyordu. Tek hesap: `lxRowFlag(w)`; lxFlagMatch (bayrak süzgeci) de onu kullanır.
+- `lxDictRowRefresh(keys)` artık kökü ve kök#1…#12 satırlarını da yeniler (yıldız ve anlam bayrağı kökte durur, liste anlam satırlarını gösterir).
+- Test: tests/sozluk-anlam-satiri-bayrak-v1020.cjs.
