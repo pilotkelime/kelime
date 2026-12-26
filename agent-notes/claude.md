@@ -1903,3 +1903,9 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - İlk denemede konum kodu her çizimde çalışıp kartı geri alıyordu (test yakaladı) → yalnız q yeni kurulunca.
 - Gramer (Pilot'un sorusu, İŞ İSTEMEDİ): Nicos Weg gibi kısa cümleli derste grLessonBank 6 kelimeden kısa cümleleri atladığı için 4'ten az soru çıkıyor, tur hazır sorulara düşüyor. Alt sınırı 3'e indirmek küçük iş; Pilot'un sözü bekleniyor.
 - Güncellenen testler: button-standard-study-v977 (kart satırı 3 düğme), study-focus.
+
+## 26.12.2026 — v1012: biçim kartında anlam seviyeleri, Yok sayılan satırı, Boşluk çeviri bayrağı — Pilot 16:26
+- Pilot klingt/glaube kartını "eksik" buldu: v1008'de lxRich biçimde anlam başına seviye düğmelerini kaldırmıştım (noLv). Geri geldi: lxRichSl(n) düğmelerin değerini kökten verir; lxRichMap = anlam sayısı kökle aynı → sırayla kökün anlamı; değilse lxRichAll kökün bütün anlamlarını aynı seviyeye çeker. Biçimin kendi sl'i YAZILMAZ (tek kaynak kök).
+- "Yok sayılan" satırı: .lw-ignrow, tek satır; eski uzun kutu kuralları (theme: button[data-k=ign]) artık .lw-tall ister, kullanılmıyor.
+- Boşluk: #clSf bayrağı baştan yer tutar (visibility:hidden) ki cümle oynamasın (study-layout-v964 bunu yakaladı); #clSt cümle çevirisi; açıkken smAuto bekler.
+- Güncellenen test: ders-sonu-calisma-v1008 (biçim kartında 15 seviye düğmesi).

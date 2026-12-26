@@ -43,7 +43,8 @@ function clozePlay(p,all){const need=1,usable=all.filter(w=>smBlank(w));if(!smSe
  const w=q.list[q.i],b=smBlank(w),ty=so().clType||'mix',type=ty==='mix'?(q.i%2?'wr':'mc'):ty,cur=`<small>${q.i+1} / ${q.list.length}</small>`,
   seg=smSeg('clType',[['mix','Karışık'],['mc','Seçenekli'],['wr','Yazarak']]),
   /* v964: düğme şeridi hep üstte durur, cümleyle aşağı inmez; boşluk tek düz çizgidir (eskiden hem kesik hem düz) */strip=typeof studyStrip==='function'?studyStrip(smK(w),'clozeAns(-1)',1):'',
-  body=`${picsOf(w)}<div class="sm-sent">${esc(b.pre)}<span class="sm-gap" id="gap" style="--n:${Math.max(4,Math.min(12,b.form.length))}" aria-label="boşluk">&nbsp;</span>${esc(b.post)}<span class="cl-tr${so().img&&hasPic(w)?'':' nopic'}" id="clTr" hidden>${clTrHtml(w)}</span></div>`;
+  /* v1012 (Pilot 26.12): cevaptan sonra cümlenin sonuna çeviri bayrağı gelir; basınca cümlenin Türkçesi açılır */stx=(()=>{try{return smPlain(smEx(w).extr||'').split(/\s+\/\s+/)[0].trim()}catch(_){return''}})(),
+  body=`${picsOf(w)}<div class="sm-sent">${esc(b.pre)}<span class="sm-gap" id="gap" style="--n:${Math.max(4,Math.min(12,b.form.length))}" aria-label="boşluk">&nbsp;</span>${esc(b.post)}${stx?`<button type="button" class="cl-sf" id="clSf" hidden aria-pressed="false" aria-label="Cümlenin Türkçesini göster ya da gizle" title="Cümlenin Türkçesi" onclick="clozeSentTr()">🇹🇷</button>`:''}<span class="cl-tr${so().img&&hasPic(w)?'':' nopic'}" id="clTr" hidden>${clTrHtml(w)}</span></div>${stx?`<div class="cl-st" id="clSt" hidden>${esc(stx)}</div>`:''}`;
  q.cur=w;q.done=false;
  if(type==='mc'){q.opt=mix([w,...smDistract(w,usable,3)]);p.innerHTML=smShell(cur+seg,body,q.opt.map((o,j)=>`<button class="sm-opt" onclick="clozeAns(${j})">${esc(o.w)}</button>`).join('')+'<div id="sf"></div>',strip)}
  else{p.innerHTML=smShell(cur+seg,body,`<input id="sa" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Boşluğa gelen kelime"><button class="known" id="sc">Kontrol et</button><div id="sf"></div>`,strip);const inp=$('#sa');inp.focus();$('#sc').onclick=()=>clozeAns(-2);inp.onkeydown=e=>{if(e.key==='Enter')clozeAns(-2)}}lFit()}
@@ -52,17 +53,18 @@ function clozePlay(p,all){const need=1,usable=all.filter(w=>smBlank(w));if(!smSe
 // v991 (Pilot 26.12 "ne hatası var?"): anlam kutusunda ilk dil (Türkçe) koyu, sonrakiler ince yazılır; iki dil birbirine karışmaz.
 function clTrHtml(w){const a=String(defOf(w)||'').split(' · ');return a.map((x,i)=>i?`<span class="cl-o">${esc(x)}</span>`:`<b>${esc(x)}</b>`).join('<i aria-hidden="true"> · </i>')}
 function clozeTr(on){const e=document.getElementById('clTr');if(!e)return;e.hidden=on===undefined?!e.hidden:!on;const b=document.querySelector('#p .sstrip .qtr');if(b)b.setAttribute('aria-pressed',String(!e.hidden))}
+function clozeSentTr(){const e=document.getElementById('clSt'),b=document.getElementById('clSf');if(!e)return;e.hidden=!e.hidden;if(b)b.setAttribute('aria-pressed',String(!e.hidden));try{lFit()}catch(_){}}
 function clozeAns(j){if(q.done)return;const w=q.cur,b=smBlank(w);let ok,typed='';
  if(j>=0)ok=q.opt[j]===w;else if(j===-1)ok=false;else{typed=($('#sa')||{}).value||'';if(!nrm(typed))return;ok=nrm(typed)===nrm(b.form)||nrm(typed)===nrm(w.w)}
  q.done=true;clozeTr(true);{const t=document.querySelector('#p .sstrip .qtr');if(t){t.className='qsay';t.innerHTML=STUDY_SOUND_ICON;t.setAttribute('aria-label','Kelimeyi dinle');t.title='Dinle';t.onclick=studySay}}const near=!ok&&typed&&nrm(b.form).length>=5&&lev(nrm(typed),nrm(b.form))<=1;
- const gap=$('#gap');if(gap){gap.textContent=b.form;gap.className='sm-gap '+(ok?'ok':'bad')}
+ {const sf=$('#clSf');if(sf)sf.hidden=false}const gap=$('#gap');if(gap){gap.textContent=b.form;gap.className='sm-gap '+(ok?'ok':'bad')}
  document.querySelectorAll('.sm-opt').forEach((x,i)=>{if(q.opt&&q.opt[i]===w)x.classList.add('ok');else if(i===j)x.classList.add('bad');x.disabled=true});
  smResult(w,ok);const f=$('#sf'),keep=q;
  /* cümle yerinden oynamasın: alt alan ilk yüksekliğini korur */const ft=document.querySelector('#p .sm-foot');if(ft)ft.style.minHeight=ft.offsetHeight+'px';
  document.querySelectorAll('.sm-opt').forEach(x=>{/* v991: doğru bilince kelime cümlede yeşil yazılı; aynı kelime altta ikinci kez büyük düğme olarak durmaz */if(ok||!x.classList.contains('ok')&&!x.classList.contains('bad'))x.hidden=true});for(const id of['#sc','#sa']){const e=$(id);if(e){e.hidden=true;e.blur&&e.blur()}}f.innerHTML=`${ok||j>=0/* seçeneklide doğrusu zaten yeşil ve cümlede yazılı */?'':`<div class="fb bad">${near?'Çok yaklaştın! ':''}❌ Doğrusu: <b>${esc(b.form)}</b></div>`}<button class="known" onclick="smNext()">Devam</button>`;if(ok)lPop('Doğru!');
  lFit();if(ok)smAuto(keep,smPlain(smEx(w).ex)+defOf(w))}
 // v964 (Pilot: "çok hızlı geçiyor, anlamı da göreyim"): doğru cevaptan sonra cümle ve anlamı okuyacak kadar beklenir (uzunluğa göre 2,8–6,5 sn); 'Devam' hemen geçer. Kart, ayar ya da büyük resim açıkken geçmez.
-function smAuto(keep,txt){const i=keep.i,go=()=>{if(q!==keep||q.i!==i)return;const sh=document.getElementById('sh');if(sh&&sh.children.length||document.getElementById('lxPicZoom')||document.querySelector('.lx-fpop')){setTimeout(go,900);return}smNext()};setTimeout(go,Math.min(6500,2400+45*String(txt||'').length))}
+function smAuto(keep,txt){const i=keep.i,go=()=>{if(q!==keep||q.i!==i)return;const sh=document.getElementById('sh');if(sh&&sh.children.length||document.getElementById('lxPicZoom')||document.querySelector('.lx-fpop')||document.querySelector('#clSt:not([hidden])')/* cümle çevirisi açıkken geçmez; Devam geçirir */){setTimeout(go,900);return}smNext()};setTimeout(go,Math.min(6500,2400+45*String(txt||'').length))}
 function smNext(){q.i++;draw()}
 // ---------- Dikte ----------
 function dictPlay(p,all){if(!smSession(all,1)){p.innerHTML=`<div class="box">Dikte için kelime yok.</div>`;return}

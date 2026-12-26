@@ -217,3 +217,16 @@ body.study-card-mode #p .qbox.fcbar:not(#_){flex:0 0 auto;margin:2px 0 4px!impor
 #v .sstrip>.qskip.qedit:not(#_){display:inline-flex!important;flex-direction:row;align-items:center;justify-content:center;gap:6px;white-space:nowrap}#v .sstrip>.qskip.qedit>*{flex:none}#v .sstrip>.qskip.qedit svg{width:17px!important;height:17px!important}
 body.study-card-mode #p .study-card-actions.fc3:not(#_){grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr)!important}
 body.study-card-mode #p .study-card-actions.fc3>.fc-flip:not(#_){background:var(--ac)!important;color:var(--on-ac,#fff)!important;border-color:transparent!important;font-weight:800}
+
+/* v1012 (Pilot 26.12): "Yok sayılan" listesi öteki listelerle aynı satır biçiminde (tek satır, aynı punto, aynı ok) */
+.lesson-words-list button.lw-ignrow .lw-rs:not(#_){margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:5px;min-height:34px;margin-block:-6px;padding:0 10px;border-radius:17px;font-size:.8em;font-weight:700;background:color-mix(in srgb,currentColor 9%,transparent)}
+.lesson-words-list button.lw-ignrow .lw-rs svg{width:15px;height:15px}
+.lesson-words-list button.lw-ignrow .lvc.lign{min-width:0;padding:0 7px;font-size:.68em}
+
+/* v1012: Boşluk — cevaptan sonra cümle sonunda çeviri bayrağı ve açılan cümle çevirisi */
+.sm-sent .cl-sf{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin:-10px 0 -10px 2px;padding:0;border:0;background:none;font-size:.95em;line-height:1;vertical-align:middle;cursor:pointer;border-radius:12px}
+/* yer baştan ayrılır: cevap verince cümle yerinden oynamaz */.sm-sent .cl-sf[hidden]{display:inline-flex;visibility:hidden}
+.sm-sent .cl-sf[aria-pressed=true]{background:color-mix(in srgb,currentColor 10%,transparent)}
+.cl-st{margin:6px auto 0;max-width:34em;text-align:center;font-size:16px;line-height:1.4;font-weight:500;opacity:.82}
+.cl-st[hidden]{display:none}
+.sm-sent:has(.cl-tr.nopic:not([hidden]))+.cl-st{margin-top:58px}

@@ -36,7 +36,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert
   // işaretler
   returnFromWordStudy();await w(400);rdStop();tab='lib';libView='home';draw();await w(500);o.home=[!!$('.lx-cc .lx-done-b'),!!$('.lx-cc .lx-done-t'),document.documentElement.scrollWidth<=innerWidth];libSet('cont');await w(400);o.lib=$$('.lx-done-b').length>0;return o});
  const J=W+JSON.stringify(r);assert.deepEqual(r.fix,[true,1,1,false,2,true,2,false],J);assert.deepEqual(r.rep,[1,1,2,1,0],J);
- assert.deepEqual(r.pk,[3,'3',false],J);assert.deepEqual(r.card,[3,'010',0,'3',true,true,3],J);assert.deepEqual(r.lv,[2,true,'2'],J);assert.equal(r.m0,0,J);assert.deepEqual(r.m1,[0,0],J);
+ assert.deepEqual(r.pk,[3,'3',false],J);assert.deepEqual(r.card,[3,'010',15,'3',true,true,3],J);assert.deepEqual(r.lv,[2,true,'2'],J);assert.equal(r.m0,0,J);assert.deepEqual(r.m1,[0,0],J);
  assert.equal(r.b0,'Bitir ✓',J);assert.deepEqual(r.fin,[true,'auto',true,true,true,true],J);assert.equal(r.dock[0],true,J);assert.equal(r.dock[1],'static',J);assert(/lxfin-scroll/.test(r.dock[2]),J);assert.equal(r.dock[3],true,J);assert.equal(r.dock[4],0,J);assert.deepEqual(r.b1,['Bitti ✓',true],J);assert.equal(r.dock2,true,J);
  assert(r.learn>=14,J);assert.deepEqual(r.set,[true,3,true,false,true,true],J);assert.deepEqual(r.one,[0,'(parayla) geçinmek',1,-1],J);
  assert.deepEqual(r.b.slice(0,4),[1,'Cümle 1 / '+r.b[1].split('/ ')[1],true,true],J);assert.equal(r.b[4],true,J);assert.equal(r.b[5],'Rus saldırıl',J);assert(r.g.length>=3,J);assert(r.gb.includes('pas:injured')&&r.gb.includes('pas:killed')&&r.gb.includes('agr:were')&&r.gb.includes('agr:have'),J);assert(!r.gb.some(x=>/^an:/.test(x)&&0),J);assert.equal(r.gx,true,J);
