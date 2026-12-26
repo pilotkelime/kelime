@@ -58,16 +58,19 @@ Cümle, sayfa ve kaydırma modları bütün dillerde aynı görünür ve aynı d
 | O11 | Tamamı başka dilde olan cümlenin kelimeleri mavi olmaz. | Geçti |
 | O12 | Kelime yalnız ders içinde dokununca kopyalanır. | Test yok |
 | O13 | Araya kelime giren öbek tek öbektir (“blow it up”, “rufe dich morgen an”): altında öbeğin anlamı yazar, sözlüğe kök biçimiyle (blow up, anrufen) eklenir. Zamir öbekle birlikte boyanır; araya giren isim kendi rengini ve anlamını korur. | Geçti (v948); telefonda görülmedi |
-| O14 | “Bu dersteki kelimelerin” listesinde kutuya dokununca kart açılır, kutunun ok biçimli sağ ucu kelimenin geçtiği cümleye götürür. Kelime birden fazla cümlede geçiyorsa her basış sıradaki cümleye gider, sondan sonra başa döner; ucun içindeki “1/3” sıradaki cümleyi gösterir. Liste yeniden açılınca kaldığı yerdedir. Uzun anlam satırı kaydırmaz. | Geçti (v961); telefonda görülmedi |
+| O14 | “Bu dersteki kelimelerin” listesinde kutuya dokununca kart açılır, kutunun ok biçimli sağ ucu kelimenin geçtiği cümleye götürür. Kelime birden fazla cümlede geçiyorsa her basış sıradaki cümleye gider, sondan sonra başa döner; ucun içindeki “1/3” sıradaki cümleyi gösterir. Liste yeniden açılınca kaldığı yerdedir. Uzun anlam satırı kaydırmaz. Listeden yok sayılan, geri alınan ya da maviye döndürülen kelimenin rengi arkadaki metinde o anda değişir; nereden yok sayıldığı fark etmez. | Geçti (v961); telefonda görülmedi |
 | O15 | Ders kaldığı yerde açılır. Biten ders sonda açılır ve sonda kalır; ancak kullanıcı oynatırsa baştan başlar. Bir cümleye dokunursa oradan sürer. | Geçti (v958); telefonda görülmedi |
 | O16 | Cümle modunda cümlenin yeri uzunluğuna bağlıdır. Kısa ve orta cümle hep aynı yerden, üst kenarla ortanın arasından başlar. Cümle uzadıkça yukarı çıkar; çok uzunsa düğmelerin altındaki ilk boşluktan başlar, düğmelere yapışmaz. Alttaki kelime listesi cümlenin yerini değiştirmez. | Geçti (v962); telefonda görülmedi |
 | O17 | Üst satırda sürenin üstünde dersin kaç kez dinlendiği yazar. Ders sonuna gelince, en az yarısı gerçekten çalmışsa 1 artar; ileri atlama sayılmaz. Playlist’te dinlenen de sayılır, YouTube uygulamasında dinlenen sayılmaz. Oynat tuşu tekrar tuşunun hemen solundadır; video gizliyken ya da alt çubuk kapalıyken görünür. | Geçti (v962); telefonda görülmedi |
 | O18 | Akan çizgi her okuma modunda okunan kelimenin hemen altındadır; çeviri açık da olsa kapalı da olsa, cümle satır ortasında da başlasa. | Geçti (v971); telefonda görülmedi |
+| O19 | Cümle çevirisi bütün okuma modlarında aynı görünür (Ayarlar → Görünüm’deki örnek gibi): solunda renkli çizgi, çizgi cümlenin hizasında, yazı tipi ders metniyle aynı. | Geçti (v982); telefonda görülmedi |
+| O20 | Cümle modunda parmakla kaydırma ekranın her yerinden çalışır: cümle, çeviri, kelime satırı ve alttaki boşluk. Akan çizgi yazının başladığı yerden başlar, soldaki boşluğa taşmaz. | Geçti (v982); çizgi için test yok; telefonda görülmedi |
 
 ### Yapılan işler: okuma
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 26.12 | v982 | Listeden yok sayılan kelime metinde hemen değişiyor; çeviri her modda aynı biçimde; cümle modunda kaydırma her yerden; akan çizgi yazıdan başlıyor; ders kelimelerinde kaydırma çubuğu oka binmiyor | library.js `lwDone`, lexora-theme.css | O14, O19, O20 |
 | 25.12 | v975 | Videosu ve sesi olan derste video açılamazsa ses kaldığı yerden sürüyor (0:00’dan başlıyordu). Açılıştan sonraki çeviri temizliği oynayan dersi artık durdurmuyor | library.js `vlMediaToggle`; importer.js `fixBadTr` | O15 |
 | 25.12 | v971 | Sayfa modunda çeviri kapalıyken akan çizgi kelimenin ilerisinden gidiyordu, düzeldi | library.js `pen2Show` | O18 |
 | 25.12 | v962 | Cümle modunda cümle daha yukarıdan başlıyor, uzunluğuna göre yer değiştiriyor; oynat tuşu tekrarın yanına geçti; dinleme sayacı geldi | library.js `lxSentLift`, `lxHearEnd`, `vlRowHtml`; playlist.js | O8, O16, O17 |
@@ -136,7 +139,7 @@ Lexi modu, eski adıyla Anki modudur. Pilot “Anki modu” veya “AnkiDroid”
 | 25.12 | v946 | Anki modunun adı uygulamanın her yerinde Lexi modu oldu | ankidroid.js, anki.js, stats.js | M8 |
 | 25.12 | v946 | Yeni kart bilgisi düzeltildi: her 20 kartta 17 kelime, en çok 3 öbek | anki.js | A2 |
 | 25.12 | v943 | Karta elle anlam ekleme geldi | sozlukekle.js | S7 |
-| 25.12 | v932 | Cümledeki anlam iğneyle, bayraklar aynı kutuyla gösteriliyor | lingq.js | R6 |
+| 25.12 | v932 | Cümledeki anlam iğneyle, bayraklar aynı kutuyla gösteriliyor | lingq.js | R6 | Tek bir anlam da bayraklanabilir, Lexi modunda da. Çok anlamlı kartta bayraklar anlamın yanındadır; alttaki “Resim hatası / Metin hatası” satırı yalnız tek anlamlı kartta görünür. İğneye ve bayrağa dokununca ne olduğu yanında yazar, (i) noktası hepsini açıklar. | Geçti (v982); telefonda görülmedi |
 | 24.12 | v916 | Çalışma soruları tek ekrana sığıyor | study.js | A8 |
 
 
@@ -183,6 +186,7 @@ Metni Claude, resmi Gemini hazırlar; ikisi birbirinin işine dokunmaz.
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 26.12 | v982 | Çok anlamlı kartta alttaki bayrak satırı kalktı; iğne ve bayrak dokununca adını gösteriyor, (i) açıklıyor | lingq.js `lxFlagRow`, `slPills`; backup.js `lxTip` | R6 |
 | 25.12 | v973 | Bayrak menüsünde kırmızı ve sarı bayrak diğerleriyle aynı boy ve aynı sütunda | lexora-theme.css | R5 |
 | 25.12 | v970 | Sözlükte sola kaydırıp hemen bayrağa ya da “Geri al”a dokununca işlem artık hep yapılıyor | lemma.js `lxTapNow` | R5 |
 | 25.12 | v960 | Küçük resimler bütün çalışma modlarında, Lexi modunda ve küçük pencerede basılı tutunca büyüyor | lingq.js `lxPicZoom`, anki.js `kzoom` | R8 |
@@ -436,7 +440,7 @@ Bir yere dokunmadan önce buraya bakılır: orası başka neyi etkiler, hangi te
 | --- | --- | --- | --- |
 | Kelime rengi | 6 okuma yüzeyi, öbekler, kelime altı anlam, yeni kelime sayısı, bütün temalar | O1–O5, D1 | phrase-own-level-v960, surface-parity, l4-dots-under-word, phrase-ctx-v853 |
 | Öbek gösterimi | Kelime rengi, tek kelimenin anlamı ve seviyesi, öbek penceresi, ders kelime listesi | O3–O7, O13, A9 | phrase-own-level-v960, kilavuz-v946, phrase-fill-v901, phrase-underline, phrase-first-v906, phrase-overlap, phrase-frame-undo, phrase-split, phrase-split-fit |
-| Ders kelime listesi | Süzgeçler, arama sonuçları, kart, cümleye gitme (6 yüzey) | O10, O14, M7 | lw-next-v960, lw-goto-v957, lw-context, lw-search-compact-v907, lesson-list-sense-v851 |
+| Ders kelime listesi | Süzgeçler, arama sonuçları, kart, cümleye gitme (6 yüzey) | O10, O14, M7 | lw-ignore-paint-v982, lw-next-v960, lw-goto-v957, lw-context, lw-search-compact-v907, lesson-list-sense-v851 |
 | Dersin kaldığı yer | Bitiş ekranı, oynat düğmesi, YouTube ve ses oynatıcısı, cümleye gitme, mod değişimi | O10, O14, O15 | finished-stays-end-v958, video-fail-resume-v975, lesson-resume-v907, finish-actions, no-auto-finish, keep-place-v852 |
 | Ders sonu | Bitiş düğmesi, bitiş sayfası, geri tuşu, depodan ders indirme | L6, L17, O15 | next-lesson-v959, finish-screen, finish-actions, course-rest-v937 |
 | Kelime altı anlam | Satır aralığı, öbek ortalama, ders listesindeki anlam, cümledeki seviye | O2, O5, O9 | surface-parity, phrase-ctx-v853, lesson-list-sense-v851 |
