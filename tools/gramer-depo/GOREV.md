@@ -1,8 +1,7 @@
 # "Gramer hazırlama Lexora" zamanlanmış görevi
 
-Durum (26.12.2026): görev HENÜZ KURULMADI. Kurulum Pilot'un onayını bekliyor (otomatik mod, zamanlanmış görev oluşturmayı onaysız yaptırmadı).
-Önerilen saatler: her gün 08:47, 13:47, 18:47, 23:47 (Europe/Istanbul). Bilgisayar gerekmez; Google Drive bağlantısı yeter.
-Kurulana kadar telefon iş dosyalarını Drive'a koymaya devam eder; görev kurulunca birikenleri sırayla yapar.
+Durum: görev 26.12.2026'da Pilot'un onayıyla kuruldu (kimlik trig_01T9Drm8sBP3k9Z2SADWL1sq). Saatler: her gün 08:47, 13:47, 18:47, 23:47 (Europe/Istanbul). Bilgisayar gerekmez; Google Drive bağlantısı yeter. Bildirim kapalı.
+Bu dosya görev metninin kopyasıdır; metin değişirse görev de update_trigger ile güncellenir.
 
 ## Görev metni
 
