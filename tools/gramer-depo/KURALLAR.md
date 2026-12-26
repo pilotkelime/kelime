@@ -1,7 +1,7 @@
 # Dersin gramer hazırlığı: soru kuralları (görev bu dosyayı okur)
 
 Amaç: Pilot dersi bitirince "Gramer" çalışmasında o dersin KENDİ cümlelerinden soru görür. Sorular önceden hazırlanır, depoda hatasız saklanır (kılavuz G5, G7, G8).
-Bir soru = dersteki bir cümle + cümlenin içinden çıkarılan bir parça (cevap) + 2 ya da 3 yanlış seçenek + tek cümlelik Türkçe kural.
+Bir soru = dersteki bir cümle + cümlenin içinden çıkarılan bir parça (cevap) + 3 yanlış seçenek (soru 4 seçenekli olur) + her yanlış seçeneğin nedeni + tek cümlelik Türkçe kural.
 
 ## Hangi cümle, hangi yapı
 - Yalnız iş dosyasındaki cümleler kullanılır; cümle HARFİ HARFİNE aynı kalır (noktalama, büyük/küçük harf, boşluk dahil). Cümle düzeltilmez, kısaltılmaz, birleştirilmez.
@@ -11,6 +11,7 @@ Bir soru = dersteki bir cümle + cümlenin içinden çıkarılan bir parça (cev
 - Konu, `goster` çıktısının başındaki listeden seçilir (kimliğiyle). Listede olmayan konu yazılmaz. Soru o konunun kuralını sınamalıdır.
 
 ## Cevap ve yanlış seçenekler (en önemli kısım)
+- 4 SEÇENEK: 3 yanlış seçenek yaz (Pilot 26.12.2026: "mümkünse 4 seçenekten az olmasın"). Üçüncüsü tek doğru cevap kuralını bozuyorsa 2 ile bırak; dört seçenek uğruna şüpheli seçenek yazılmaz. İyi üçüncüler: özneye uymayan çekim, eksik ya da fazla yardımcı fiil / to / have, yanlış fiil hâli.
 - TEK DOĞRU CEVAP. Her yanlış seçeneği cümleye koyup oku: o hâliyle dil bilgisi yönünden kabul edilebilir bir cümle oluyorsa (anlamı değişse bile), günlük dilde yaygınsa ya da başka bir okumayla doğru sayılabiliyorsa o seçenek KULLANILMAZ. Uygun seçenek bulunamıyorsa soru yazılmaz.
 - Bilinen tuzaklar (bunlar yanlış seçenek olamaz):
   - İngilizce: aktarılan sözde geri kaymamış zaman (said she is); "yet / already / just / ever" ile past simple; "the best … I ever read"; edilgen yerine anlamca mümkün etken (He gave / He was given); "It's difficult understanding"; must / can't ikisinin de mantıklı olduğu bağlam; unless / until / as long as yerine anlamı ters ama kurallı bağlaç.
@@ -23,17 +24,22 @@ Bir soru = dersteki bir cümle + cümlenin içinden çıkarılan bir parça (cev
 - Türkçe, tek cümle, 12–150 karakter, nokta ile biter. Kuralı söyler, cevabı da içerebilir ("weil yan cümlesinde çekimli fiil sona gider.").
 - Emin olmadığın kuralı yazma; emin değilsen soruyu çıkar.
 
+## Neden (her yanlış seçenek için)
+- Pilot yanlış seçince ekranda "Neden … değil?" altında bu cümle görünür. Türkçe, tek kısa cümle, 8–120 karakter, küçük harfle başlar, nokta ile biter.
+- Seçeneğin NE olduğunu ve bu cümlede neden olmadığını söyler: "yalın fiildir; was'tan sonra 3. hâl gelir: given." "Yanlıştır", "uymaz" demek yetmez.
+- Kuralı tekrar etme; yalnız o seçeneğin sorununu yaz. Emin olmadığın nedeni yazma: seçeneği değiştir.
+
 ## Yazım (sorular.txt)
 Her satır bir soru, alanlar ` | ` ile ayrılır:
 
-    ders no | cümle no | konu kimliği | cümle (cevap köşeli parantezde) | yanlış seçenekler (virgülle) | açıklama
+    ders no | cümle no | konu kimliği | cümle (cevap köşeli parantezde) | yanlış = neden ; yanlış = neden ; yanlış = neden | açıklama
 
 Örnek:
 
-    1 | 12 | konn | Ich bleibe zu Hause, [weil] ich krank bin. | denn, deshalb | weil yan cümlesinde çekimli fiil sona gider.
-    2 | 3 | pass | The bridge [was built] in 1973. | built, was building | Edilgen geçmiş: was / were + fiilin 3. hâli.
+    1 | 12 | konn | Ich bleibe zu Hause, [weil] ich krank bin. | denn = sırayı değiştirmez; burada fiil sona gitmiş. ; deshalb = hemen arkasından fiil ister; burada fiil sonda. ; trotzdem = hemen arkasından fiil ister; burada fiil sonda. | weil yan cümlesinde çekimli fiil sona gider.
+    2 | 3 | pass | The bridge [was built] in 1973. | built = etkendir; köprü kendini yapmaz. ; was building = etken sürekli biçimdir; köprü işi yapan değil. ; was build = be'den sonra 3. hâl gelir: built. | Edilgen geçmiş: was / were + fiilin 3. hâli.
 
-Cümlede köşeli parantez dışında hiçbir şey değişmez. `#` ile başlayan satır yorumdur.
+Görev metninde "yanlış seçenekler" denen alan budur: seçenekler ` ; ` ile, seçenek ile nedeni ` = ` ile ayrılır (iki yanında boşluk). Cümlede köşeli parantez dışında hiçbir şey değişmez. `#` ile başlayan satır yorumdur.
 
 ## Son okuma (atlanmaz)
-`paket` komutu "0 hata" dedikten sonra çıkan `kontrol.txt` dosyasını baştan sona oku. Her soruda: (1) cümle tek başına anlaşılır mı; (2) cevap doğru mu; (3) her yanlış seçenek gerçekten yanlış mı, yukarıdaki tuzaklardan biri var mı; (4) açıklama doğru ve o soruyla ilgili mi; (5) konu doğru mu. Şüpheli soruyu sorular.txt'den SİL ve `paket`i yeniden çalıştır. Az ama hatasız soru, çok ama şüpheli sorudan iyidir.
+`paket` komutu "0 hata" dedikten sonra çıkan `kontrol.txt` dosyasını baştan sona oku. Her soruda: (1) cümle tek başına anlaşılır mı; (2) cevap doğru mu; (3) her yanlış seçenek gerçekten yanlış mı, yukarıdaki tuzaklardan biri var mı; (4) açıklama ve her "neden" doğru ve o soruyla ilgili mi; (5) konu doğru mu. Şüpheli soruyu sorular.txt'den SİL ve `paket`i yeniden çalıştır. Az ama hatasız soru, çok ama şüpheli sorudan iyidir.

@@ -24,7 +24,8 @@ function valid(l,S,q,T){try{T=T||topics(l);const si=q.si;if(!Number.isInteger(si
   const lo=x=>x.toLocaleLowerCase(l);if(new Set(O.map(lo)).size!==O.length||O.some(o=>lo(o)===lo(ans)))return null;
   const up=x=>x[0]!==x[0].toLocaleLowerCase(l);if(O.some(o=>up(o)!==up(ans)))return null;/* büyük/küçük harf cevabı ele vermesin */
   const ex=norm(q.ex);if(ex.length<12||ex.length>170||!/[.!?)…]$/.test(ex))return null;
-  return{si,tp:q.tp,pre,ans,post,opts:O,ex}}catch(e){return null}}
+  const W=Array.isArray(q.w)&&q.w.length===O.length?q.w.map(norm):null,w=W&&W.every(z=>z.length>=8&&z.length<=140&&/[.!?)…]$/.test(z))?W:null;/* v1025 (G10): yanlış seçeneğin nedeni; bozuksa yalnız neden atılır, soru kalır */
+  return{si,tp:q.tp,pre,ans,post,opts:O,ex,...(w?{w}:{})}}catch(e){return null}}
 function clean(l,S,Q){const T=topics(l),seen=new Set(),out=[];for(const q of Array.isArray(Q)?Q:[]){const v=valid(l,S,q,T);if(!v||seen.has(v.si))continue;seen.add(v.si);out.push(v);if(out.length>=24)break}return out}
 const st=()=>{const P=D.gramPrep=D.gramPrep||{};P.sent=P.sent||{};P.got=P.got||{};P.open=P.open||{};return P};
 const okLesson=x=>x&&x.l&&typeof GR!=='undefined'&&GR[x.l]&&!x.del;

@@ -6,7 +6,7 @@
   python3 gramer.py paket <gramer-is-X.json> <sorular.txt> <klasör> → klasör/gramer-X.json + klasör/kontrol.txt ; "N hata"
 
 İş dosyası (telefon yazar):  {"format":"lexora-gramer-is-v1","batch":X,"lessons":[{"h","l","n","s":[cümleler]}]}
-Cevap (bu araç yazar):       {"format":"lexora-gramer-depo-v1","batch":X,"at":"YYYY-AA-GG","lessons":[{"h","l","q":[{"si","tp","pre","ans","post","opts","ex"}]}]}
+Cevap (bu araç yazar):       {"format":"lexora-gramer-depo-v1","batch":X,"at":"YYYY-AA-GG","lessons":[{"h","l","q":[{"si","tp","pre","ans","post","opts","w","ex"}]}]}
 İşteki HER ders cevapta yer alır (sorusu olmasa da q:[]): telefon dersi "bakıldı" sayar, yeniden göndermez.
 Denetim telefondaki lxGramDepo.valid ile aynıdır; burada geçmeyen soru telefonda da saklanmaz.
 """
@@ -55,7 +55,7 @@ def goster(isp, klasor):
     p = os.path.join(klasor, 'dersler.txt'); open(p, 'w', encoding='utf-8').write('\n'.join(L) + '\n'); print(p)
 
 def paket(isp, sorup, klasor):
-    j = oku(isp); K = konular(); hata = []; D = j['lessons']; Q = [[] for _ in D]; gorulen = set()
+    j = oku(isp); K = konular(); hata = []; uyari = []; D = j['lessons']; Q = [[] for _ in D]; gorulen = set()
     for n, ln in enumerate(open(sorup, encoding='utf-8'), 1):
         ln = ln.strip()
         if not ln or ln.startswith('#'): continue
@@ -77,7 +77,11 @@ def paket(isp, sorup, klasor):
         if '[' in s or ']' in s or '|' in s: h('cümlede [ ] | var, soru kurulamaz'); continue
         if not ans.strip() or ans != ans.strip() or len(ans) > 40: h('cevap boş, kenarında boşluk var ya da 40 karakterden uzun'); continue
         if len(ans.split()) > 4: h('cevap 4 kelimeden uzun'); continue
-        O = [x.strip() for x in P[4].split(',')]
+        # "seçenek = neden ; seçenek = neden ; seçenek = neden" (v1025, G10/G11)
+        C = [x.strip().split(' = ', 1) for x in P[4].split(' ; ')]
+        if any(len(c) != 2 for c in C): h('her yanlış seçenek "seçenek = neden" biçiminde olmalı, aralarında " ; "'); continue
+        O = [c[0].strip() for c in C]; W = [' '.join(c[1].split()) for c in C]
+        if any(not 8 <= len(w) <= 120 or w[-1] not in '.!?)…' for w in W): h('neden 8–120 karakter olmalı ve nokta ile bitmeli'); continue
         if not 2 <= len(O) <= 3 or any(not o or len(o) > 40 for o in O): h('2 ya da 3 yanlış seçenek olmalı'); continue
         if len({kucuk(o) for o in O}) != len(O) or any(kucuk(o) == kucuk(ans) for o in O): h('seçenekler birbirinden ve cevaptan farklı olmalı'); continue
         if any(buyuk_mu(o) != buyuk_mu(ans) for o in O): h('büyük/küçük harf cevapla aynı olmalı'); continue
@@ -86,8 +90,10 @@ def paket(isp, sorup, klasor):
         if (dn, si) in gorulen: h('bu cümleden zaten soru var'); continue
         if len(Q[dn - 1]) >= 14: h('bir dersten en çok 14 soru'); continue
         if sum(1 for q in Q[dn - 1] if q['tp'] == tp) >= 4: h('aynı konudan en çok 4 soru'); continue
-        gorulen.add((dn, si)); Q[dn - 1].append({'si': si, 'tp': tp, 'pre': pre, 'ans': ans, 'post': post, 'opts': O, 'ex': ex})
+        gorulen.add((dn, si)); Q[dn - 1].append({'si': si, 'tp': tp, 'pre': pre, 'ans': ans, 'post': post, 'opts': O, 'w': W, 'ex': ex})
+        if len(O) < 3: uyari.append('satır %d: 4 seçenek yok (3 yanlış yazılabiliyorsa yaz)' % n)
     for x in hata: print(x)
+    for x in uyari: print('uyarı · ' + x)
     print('%d hata' % len(hata))
     if hata: sys.exit(1)
     os.makedirs(klasor, exist_ok=True); b = j.get('batch') or re.sub(r'^gramer-is-|\.json$', '', os.path.basename(isp))
@@ -99,7 +105,7 @@ def paket(isp, sorup, klasor):
         T.append('=== DERS %d · %s · %d soru' % (i + 1, d.get('n') or '', len(Q[i])))
         for q in Q[i]:
             T.append('[%s] %s' % (K[d['l']][q['tp']], q['pre'] + '【' + q['ans'] + '】' + q['post']))
-            for o in q['opts']: T.append('     ✗ ' + q['pre'] + o + q['post'])
+            for o, w in zip(q['opts'], q['w']): T.append('     ✗ ' + q['pre'] + o + q['post']); T.append('         neden: ' + w)
             T.append('     kural: ' + q['ex'])
         T.append('')
     open(os.path.join(klasor, 'kontrol.txt'), 'w', encoding='utf-8').write('\n'.join(T) + '\n')

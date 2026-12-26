@@ -1973,3 +1973,12 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - `lxSentSug`: metindeki .w.phs önerileri listede soluk satır (lxSentNew kalıbı, .sug); + → lxQuickLevel(öbek,cümle,l,1).
 - .vprog yeni çizilince --p boştu, CSS geçişi 0'dan hedefe kaydırıyordu (metin dersinde her sayfa/cümle geçişi draw() ile başlığı yeniden çizer). Başlık artık style="--p:…" ile doğar.
 - Bu sürümden önce de kırık olan, dokunmadığım testler: compact-reader-play, name-echo-v816, player-browser-v795, settings-anki-v797 (known-failing listesinde yoklar).
+
+## 26.12.2026 — v1025: yanlışın nedeni, 4 seçenek, otomatik okuma ayarı (G10, G11) — Pilot 18:43–18:44
+- gramerneden.js: grWhy(x,seçenek). Sıra x.w (görev yazdı) → Z (soruya özel, 'konu:sıra') → N[konu] (biçime göre kural); GRL için L. SIRA NUMARASINA BAĞLI (PERF, WOK, TNK, CNK, Z): GR'deki satırların sırasını ve çeldirici sırasını DEĞİŞTİRME; satır eklersen sona ekle ve karşılığını yaz. Test her seçenekte açıklama ister.
+- 1786 açıklamanın tamamı üretildi; sekiz konu + kasus/gen/konj2 baştan okundu, 12 kural düzeltildi.
+- Dördüncü seçenek 586/600. Düzeltilen eski çeldiriciler: would:7, would:23 (Do you mind… doğruydu), modal:17 (had rather), rep:10 (to not), cond:13, 20, 21, 22, link:29.
+- G5: haben/sind/hat/ist/wird… 'sie' yanındaysa sorulmaz (Sie hat / Sie haben). pas için 3. çeldirici: 2. hâl (gave) → yoksa been + 3. hâl / have'den sonra -ing.
+- Açıklama #sf içinde: gizlenen seçeneklerin yerini kullanır, cümle kaymaz (test bütün bankada ölçer).
+- so().gsnd: yalnız Gramer. conf().autoSound'a (Kart / Öğren / Cümle kur) dokunulmadı.
+- KURALLAR.md ve gramer.py yeni biçim: 5. alan 'seçenek = neden ; …'. Görev metni değişmedi (biçimi KURALLAR.md'den okur). w alanı isteğe bağlı: eski paketler geçerli.

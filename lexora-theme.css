@@ -5735,3 +5735,8 @@ body.editing :is(.vctl,.rdctl,.vlctl,#vlresync,.vl-pocket,.lx-pocket,.rdpocket,#
 
 /* v1004 (S10): kartta "Düzeltmen denetlenecek / doğru bulundu / düzeltildi" satırı; .wa-um kutusunun içinde aynı kalıpta */
 .wa-um>.ued{min-height:44px}.wa-um>.ued.dogru{background:color-mix(in srgb,#1f9d55 13%,transparent)}.wa-um>.ued.yanlis{background:color-mix(in srgb,#d98a00 16%,transparent)}
+
+/* v1025 (G10): Gramer — yanlış seçeneğin nedeni ve dinle düğmesi */
+#v #sf .gr-why{display:grid;gap:2px;padding:7px 12px;border-radius:12px;background:color-mix(in srgb,#d33 9%,var(--card,#fff));color:var(--ink);text-align:center;font-size:14px;line-height:1.3}#v #sf .gr-why b{font-size:13px;font-weight:750;color:color-mix(in srgb,#d33 72%,var(--ink))}
+.sm-top .gr-spk:not(#_){display:grid;place-items:center;width:44px;height:40px;min-height:40px;margin:0;padding:0;border:0;background:none;box-shadow:none;color:var(--ink);visibility:hidden;order:0}.sm.ansd .sm-top .gr-spk:not(#_){visibility:visible}.gr-spk svg{width:22px;height:22px}
+.sm-top:has(.gr-spk){display:grid;grid-template-columns:1fr auto 1fr}.sm-top:has(.gr-spk) .gr-spk{grid-column:2;grid-row:1}.sm-top:has(.gr-spk)>small{grid-column:1;grid-row:1}.sm-top:has(.gr-spk) .gr-tp{grid-column:3;grid-row:1;justify-self:end;text-align:right}
