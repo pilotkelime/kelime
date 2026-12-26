@@ -1840,3 +1840,12 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - lxPinBox, Cümlelerim başlığı (2 yer), hızlı bakışta 'bu cümlede' etiketi (eskiden emoji 📍), 'Bu cümledeki anlama dokun' ve seviye başlığı → lxIcon('pin','lx-pin').
 - (i): v990'dan beri kart başlığında, ✕'in solunda; Pilot sordu, yeri söylendi.
 - Test: ctx-pin-v932, symbol-standard-v985. Telefonda görülmedi.
+
+## 26.12.2026 — v1002: ANLAMI BÖL / BİRLEŞTİR (K19) + beş küçük düzeltme (O25) — Pilot 14:02–14:08
+- anlambol.js (yeni): lxAnlam.open/can/split/merge/info. Uygulama claudefix.js lxClaudeApply({senses:[…from]}) ile (tek yazma yolu): resim/seviye/bayrak/anlam kartı taşınır. Geri al: undoBar + 8 sn. Bölünen anlam için w.umean'e {t,req} düşer; sozlukekle.js lxUmIssue 'KULLANICI İSTEĞİ:' üretir, lxUmDone req'li isteği gönderilince siler.
+- lingq.js lxCtxSense: saklı karar eski anlam metnine bağlı kalmışsa önerilen karşılığın parçası hangi anlamda geçiyorsa o seçilir; yeni anlam açılmaz (Pilot'un kartında 'devre dışı bırakmak' iki kez oluştu; 3. anlamı 2. ile birleştirerek düzeltebilir). OTOMATİK TESTİ YOK.
+- claudefix.js lxFixGuide + docs/CLAUDE-KART-SABLONU.md: 'VİRGÜL = EŞ ANLAM, AYRI ANLAM = AYRI SATIR'. KART-DUZELTME-TALIMATI-CHATGPT.md'ye eklenmedi (Codex'in dosyası).
+- library.js rdSkip: sayfa modunda sayfa sınırında turn(±1) (turn(1) 'sayfa çevirince bilindi say' ayarını da çalıştırır).
+- CSS: body.editing alt çubuk gizli. lingq.js: img ve #lxPicZoom üzerinde contextmenu engelli.
+- DEPO: kullanıcı düzeltmesinin depoya ulaşması kılavuz 8. bölümde karar bekliyor (öneri: öneri kuyruğu + gece doğrulama).
+- Test: anlam-bol-v1002. Telefonda denenmedi.

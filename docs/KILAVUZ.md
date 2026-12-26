@@ -67,6 +67,7 @@ Cümle, sayfa ve kaydırma modları bütün dillerde aynı görünür ve aynı d
 | O20 | Cümle modunda parmakla kaydırma ekranın her yerinden çalışır: cümle, çeviri, kelime satırı ve alttaki boşluk. Akan çizgi yazının başladığı yerden başlar, soldaki boşluğa taşmaz. | Geçti (v982); çizgi için test yok; telefonda görülmedi |
 | O23 | Okuma modu üçtür: Sayfa, Kaydırma, Cümle. Ders içindeki mod menüsü ile Ayarlar aynı üç modu aynı sırada gösterir. “Dinle ve tekrar et” mod değil alıştırmadır; ders içi menüde çizgiyle ayrılmış “Alıştırma” başlığı altındadır. Kaydırma modunda önceki cümlenin kesik parçası düğmelerin altında görünmez; ilk cümle (başlık) ve çalan cümle düğme satırına yapışmaz, yazı boyu ve satır aralığı ne olursa olsun üstte en az 22 px pay kalır. | Geçti (v995); telefonda görülmedi |
 | O24 | Özel ad cümle başında da tanınır (İngilizce ve Rusça; Almanca’da isimler büyük yazıldığı için bu kural yok). Cümle başındaki büyük harfli kelime şu üç ipucundan biri varsa addır: hemen ardından sözlükte olmayan büyük harfli bir kelime geliyor (Raffi Berg, Jaroslav Lukiv); aynı kelime derste cümle ortasında da büyük harfle geçiyor; dersin Türkçe çevirisinde cümle ortasında aynen duruyor. Sözlüğündeki kelime ve derste küçük harfle de geçen kelime ad sayılmaz. Metindeki renk ile kelime listesindeki “Ad / gereksiz?” aynı sonucu verir. | Geçti (v1000); telefonda görülmedi |
+| O25 | Sayfa modunda “1 cümle ileri / geri” sayfanın son (ilk) cümlesinde sonraki (önceki) sayfaya geçer ve o sayfanın ilk (son) cümlesinden sürer; okuma açıksa okumaya devam eder. Kart düzenleyici açıkken dersin alt çubuğu gizlenir (Kaydet örtülmez). Uygulamadaki resimlerde tarayıcının “Resmi kopyala / indir / paylaş” menüsü çıkmaz; uzun basınca yalnız büyütme açılır (R8). | Geçti (v1002); telefonda görülmedi |
 
 ### Yapılan işler: okuma
 
@@ -113,6 +114,7 @@ Bütün dillerde tek kart biçimi vardır ve seviyeler her anlam için ayrı tut
 | K10 | Cümledeki emoji kelimenin o anlamını gösterir, cümledeki başka nesneyi ya da espriyi değil (armada 🚢, 🦆 değil). Hedef 1 emojidir; tek emoji yetmezse 2, en çok 3 olur. | Uygulama ve yönergeler geçti; anlam uyumu elle bakılır. Depo ve kullanıcının kendi sözlüğü sırayla denetleniyor; bakılan ya da düzeltilen kart yeniden sıraya girmez. Metin eksik ve metin hatalı (sarı bayrak) kartlarda emoji de denetlenir (v956) |
 | K17 | Metin bölümündeki “Şimdi bak”, son 14 günde eklenen ve metni eksik kelimeleri o anda hazırlar (telefondaki yapay zekâ anahtarıyla, sıklık sırasıyla, bir basışta en çok 100). Anahtar yoksa kartlar beklemeden Drive’a konur. Zamanlı “Metin tamamlama Lexora” programı aynen sürer. | Test geçti (v988); telefonda görülmedi |
 | K18 | Sözlükteki “yinelenen kelimeyi birleştir” düğmesi önce kelimeleri gösterir. Çakışmayan kayıtlar tek tuşla birleşir; kayıtları birbirinden farklıysa asıl kartı kullanıcı seçer (“Bunu tut”), ötekinin anlamı, resmi ve geçmişi ona eklenir. Anlam kartı ya da kök bağı olan grup korunur, sayılmaz. | Test geçti (v997); telefonda görülmedi |
+| K19 | Virgülle yazılanlar aynı anlamın eş anlamlısıdır; anlamı farklı karşılıklar ayrı anlamdır, aynı kutuya virgülle girmez (knock out: “bayıltmak” ve “devre dışı bırakmak” iki ayrı anlam). Kartta “Anlamı böl / birleştir” ile düzeltilir: parça seçilip “Ayrı anlam yap” denir ya da “Üstteki anlamla birleştir” denir. Resim, seviye, bayrak ve anlamın kendi kartı anlamıyla birlikte taşınır; 8 saniye “Geri al” çıkar; birleştirmeden önce sorulur. Ayrılan anlamın cümlesi ve resmi “Eksik anlam ekle” ile aynı sıradan hazırlanır. Metin otomasyonu da aynı kuralı denetler. “Cümledeki anlam” eski karara dayanarak var olan bir anlamı ikinci kez yeni anlam olarak açmaz. Değişiklik yalnız kullanıcının kendi kartındadır; depoya yazılmaz (S4). | Test geçti (v1002); cümledeki anlam düzeltmesi için test yok; telefonda denenmedi |
 
 ### Seviyeler ve Lexi modu
 
@@ -138,6 +140,7 @@ Lexi modu, eski adıyla Anki modudur. Pilot “Anki modu” veya “AnkiDroid”
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 26.12 | v1002 | Kartta “Anlamı böl / birleştir”; otomasyona “farklı anlam virgülle birleşmez” kuralı; cümledeki anlam aynı anlamı ikinci kez açmıyor; sayfa modunda cümle atlama sayfayı çeviriyor; kart düzenlerken Kaydet görünür; resimde tarayıcı menüsü kalktı | anlambol.js (yeni), lingq.js, library.js, claudefix.js, sozlukekle.js, icons.js | K19 O25 |
 | 26.12 | v997 | Yinelenen kelimeler penceresi (önce gösterir, “Bunu tut”); “Anlamı eksik” süzgecinde “kelimeyi tamamla” düğmesi | lemma.js `dupKind`, `dedupUI`, `lxTrGapsQueue` | K18, S8 |
 | 26.12 | v991 | Boşluk modu, doğru cevap ekranı: aynı kelime iki kez görünmüyor, anlam kutusunda Türkçe koyu, mod şeridinin kenarı solarak bitiyor | modes2.js, lexora-theme.css | A12 |
 | 26.12 | v988 | “Şimdi bak” yeni eklenen, metni eksik kelimeleri hemen hazırlıyor | ai.js `lxNewNow`; gemdrive.js | K17 |
@@ -345,6 +348,7 @@ Aşağıdakiler henüz kural değildir.
 | Sözlükteki geçici “Depo” düğmesi | Pilot’un kararıyla şimdilik kalıyor, yeri sonra düzeltilecek |
 | Kullanıcı tanıtımı | Yeni kullanıcıya uygulamayı anlatan başlangıç ekranları, uzun vadede bu kılavuzdan hazırlanır |
 | Kütüphane dersine kendi sesini ekleme | Şimdilik kapalı (Pilot 26.12: “kapalı kalsın, not al, sonra düşünelim”). Açılırsa yalnız hiç sesi olmayan kütüphane dersine ses eklenir, metin yine kilitli kalır |
+| Kullanıcı düzeltmesinin depoya ulaşması | Bugün depoyu yalnız “Depo büyütme” görevi yazar; telefon yalnız okur, kullanıcı depoyu bozamaz (S4). Pilot 26.12: kullanıcının düzeltmesi (anlam bölme gibi) doğruysa depoda da düzeltilmeli. Öneri: düzeltmeler “öneri” olarak toplanır, gece görevi doğrulayıp doğru olanı depoya işler; yanlış olan yalnız o kullanıcının kartında kalır. Karar bekliyor |
 | Yeni kullanıcı hazırlığı | Yapılacak işler listesinde (Pilot 25.12). Sırası gelince Pilot söyler; plan aşağıda |
 
 ### Yeni kullanıcı hazırlığı (yapılacak iş, sırası bekleniyor)
@@ -465,6 +469,7 @@ Bir yere dokunmadan önce buraya bakılır: orası başka neyi etkiler, hangi te
 | Dokunulan yer | Etkilenen yerler | Kurallar | Çalıştırılacak testler |
 | --- | --- | --- | --- |
 | Kelime rengi | 6 okuma yüzeyi, öbekler, kelime altı anlam, yeni kelime sayısı, bütün temalar | O1–O5, D1 | phrase-own-level-v960, surface-parity, l4-dots-under-word, phrase-ctx-v853 |
+| Anlam sayısı ve sırası (böl, birleştir, ekle) | Resim kutuları (w.imgs), anlam seviyeleri (w.sl), bayraklar (fr/fy), anlam kartları (k#n), Anki notu alanları, “bu cümlede” kararları (D.ctxSense), ders sonu çalışması (L6), metin otomasyonu | K1, K19, R6, S7, Y1, Y4 | anlam-bol-v1002, claude-fix, ctx-sense, ctx-pin-v932 |
 | Özel ad tanıma | Kelime rengi (6 yüzey), yeni kelime sayısı, ders kelimeleri listesi (“Ad / gereksiz?”, toplu yok say), depo (S5) | O1, O24, S5 | names-at-start-v1000, proper-names |
 | Öbek gösterimi | Kelime rengi, tek kelimenin anlamı ve seviyesi, öbek penceresi, ders kelime listesi | O3–O7, O13, A9 | phrase-own-level-v960, kilavuz-v946, phrase-fill-v901, phrase-underline, phrase-first-v906, phrase-overlap, phrase-frame-undo, phrase-split, phrase-split-fit |
 | Kütüphane sekmeleri | Sekme sırası, kurs satırındaki sayılar, Dersler/Kurslar gösterimi, “Dersi düzenle” ölçütü (lxLesKind) | L20, L18, M3 | lib-mine-v998, lib-shelf, lib-view-menu, lib-steady-v848 |

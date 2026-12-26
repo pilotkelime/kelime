@@ -4,6 +4,7 @@
 - Üst satır (Etiketler alanı, aiApply yazar): ⭐ sıklık (1–3) · tür (pos) · seviye (cefr A1–C2) · YDS · konu (category) + 💡 hafıza ipucu.
 - Kelime alanı: kelime; Almanca isim "der Tag, -e" (artikel + çoğul); fiil/düzensiz fiil çekimleri ikinci satırda (forms).
 - Anlamlar (en fazla 4): **en sık kullanılan anlam 1. sırada**, sonra yaygın diğerleri. Nadir/argo/arkaik yok.
+- **Virgül = eş anlam, ayrı anlam = ayrı satır.** Anlamı farklı karşılıklar aynı anlamın içine virgülle yazılmaz (knock out: “bayıltmak” ve “devre dışı bırakmak” iki ayrı anlamdır). Denetim: virgüllü her karşılık o anlamın cümlesine oturmalı; oturmuyorsa ayrı anlamdır (KILAVUZ K19).
 - Her anlam: tr (Türkçe, eş anlamlılar virgülle), en (İngilizce eş anlamlılar; Almanca kartta İngilizce karşılık),
   sentence (LX_SENT_RULE: 8–14 kelime, anlamı bağlamdan öğretir, diğer anlamlara uymaz, A2–B1 çevre kelime,
   tek çizilebilir sahne; hedef kelime aynen <b></b> içinde + hemen ardından kelimenin o anlamını gösteren 1 emoji (gerekirse 2, en çok 3), noktalama öncesi; KILAVUZ K10),

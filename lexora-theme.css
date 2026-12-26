@@ -5710,3 +5710,25 @@ body:has(#sh2) #vlresync,body:has(#sh:not(:empty)) #vlresync{display:none!import
 .lesson-words-sheet .lw-filters button .lw-fn>:is(svg,i){vertical-align:-3px;margin-right:4px}
 .lesson-words-sheet .lw-filters button small{flex:0 0 auto;margin:0!important;font-size:13px;font-weight:700;opacity:.7}
 @media(max-width:380px){.lesson-words-sheet .lw-filters button{padding:0 8px!important;gap:4px;font-size:13px!important}.lesson-words-sheet .lw-filters button small{font-size:12.5px}}
+
+/* v1002 (Pilot 26.12): kart düzenleyici (#ed) dersin içinden açılınca dersin alt çubuğu ve cepleri "Kaydet"i örtüyordu → düzenleme sırasında gizlenir. */
+body.editing :is(.vctl,.rdctl,.vlctl,#vlresync,.vl-pocket,.lx-pocket,.rdpocket,#vlFinishCta){display:none!important}
+/* v1002: resme uzun basınca yalnız uygulamanın büyütmesi açılır; tarayıcının "Resmi kopyala / indir / paylaş" menüsü çıkmaz */
+#v img,#sh img,#sh2 img,#lxPicZoom img,.pic{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none}
+/* v1002 (K19): Anlamı böl / birleştir penceresi */
+.lx-ab{display:flex;flex-direction:column;gap:10px;max-height:88dvh;overflow-y:auto}
+.lx-ab-h{display:flex;align-items:center;justify-content:space-between;gap:10px}.lx-ab-h b{display:block;font-size:17px}.lx-ab-h small{opacity:.7;font-size:13.5px}
+.lx-ab-x{width:44px;height:44px;min-height:44px;padding:0;margin:0;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);display:grid;place-items:center}
+.lx-ab-x svg{width:20px;height:20px;margin:0}
+.lx-ab-note{margin:0;font-size:13.5px;line-height:1.45;opacity:.85}.lx-ab-note.warn{color:#a15c00;opacity:1}
+.lx-ab-list{display:flex;flex-direction:column;gap:10px}
+.lx-ab-s{border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}
+.lx-ab-t{display:flex;align-items:flex-start;gap:8px}.lx-ab-t>i{flex:none;width:26px;height:26px;border-radius:8px;background:var(--soft);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px;margin-top:9px}
+.lx-ab-p{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
+.lx-ab .lx-ab-c{min-height:44px;padding:0 12px;margin:0;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:700;display:inline-flex;align-items:center;text-align:left}
+.lx-ab .lx-ab-c.one{border-style:dashed;opacity:.9}
+.lx-ab .lx-ab-c.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,var(--card));color:var(--ac)}
+.lx-ab-en{display:block;margin:6px 0 0 34px;font-size:13px;opacity:.7}
+.lx-ab-a{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.lx-ab-a:empty{display:none}.lx-ab-a .lx-btn{flex:1 1 150px;min-height:48px;margin:0;border-radius:12px}.lx-ab-a .lx-btn:disabled{opacity:.4}
+.lx-ab .lx-btn svg{width:20px;height:20px;flex:none;margin:0}.lx-ab .lx-ab-close{width:100%;min-height:48px;margin:0;border-radius:12px}
+#sh .tool#splm svg{margin-right:.4em}
