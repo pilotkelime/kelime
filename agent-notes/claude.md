@@ -1922,3 +1922,7 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - grPick: konu çok olunca tur 10'dan kısa kalabiliyordu → açık konulardan tamamlanır. Boşluk genişliği üst sınırı 10 → 22 harf (uzun cevapta satır kayması).
 - 360 px'te 6 soruda açıklama + çeviri uzun olduğu için cümle 6 px kayıyordu → o satırların açıklama/çevirisi kısaltıldı (/home/claude/p17.cjs ile bütün banka tarandı).
 - Sıradaki konular (Pilot isterse): EN ilgi cümleleri, reported speech, conditionals ayrıntı; DE Konjunktiv II, Passiv, Genitiv, kelime sırası. Dersten soru üreten kalıplar (GRL) henüz bu yeni konulara genişletilmedi.
+## 26.12.2026 — v1014: biçim kartında seviye düğmeleri yeniden çizimde kayboluyordu — Pilot 17:16 (siehst) "sistematik"
+- Kök neden: senseHtml kartta 5 yerde çağrılıyor (ilk açılış, anlam düzenleme, lxSetCtx sonrası, iğne, lxCtxSense sonucu). v1012 dördünü düzeltti; lxCtxSense sonucundaki çizimde `noLv:!!n.rich` kalmıştı. Kart cümleyle açılınca ~1 sn sonra liste düğmesiz yeniden çiziliyordu. v1012 testi kartı cümlesiz açtığı için yakalamadı.
+- Çözüm: `lxSnOpts(n,own,ci,cp,def)` tek seçenek kaynağı; noLv kaldırıldı. Test tests/bicim-anlam-yeniden-cizim-v1014.cjs hem her çizimden sonra düğme sayar hem de kaynakta senseHtml çağrılarının lxSnOpts kullandığını denetler.
+- KURAL: senseHtml'e elle seçenek nesnesi yazma; anlam listesiyle ilgili testte kartı HER ZAMAN cümleyle aç ve cümledeki anlamın gelmesini bekle.
