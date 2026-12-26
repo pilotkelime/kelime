@@ -1828,3 +1828,9 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - feed.js `window.lxLessonAdded(t,n)`: #lxAdded kartı (Dersi aç / ✕), kendiliğinden kapanmaz, ders açılınca kalkar. feedAdd, feedPaste ve depo.js tek ders eklemesi kullanır.
 - Hata kaynağı: `.fdadd.busy` sınıfı index.html'deki genel `.busy{position:fixed;inset:0}` ile çakışıyordu; sınıf `adding` oldu. Yeni sınıf adı verirken `busy` kullanma.
 - Kılavuz: L21 (L20 belgede başka oturumca kullanılmış, depo kopyasında yok).
+
+## 26.12.2026 — v1000: CÜMLE BAŞINDA ÖZEL AD (O24) + süzgeç kutuları tek ölçü (O14) — Pilot 12:46
+- lingq.js autoIgn: cümle başında artık lxNameAtStart(p,parts,i,l): (a) ardından sözlükte olmayan büyük harfli kelime, (b) lxNameCtx(l).mid (derste cümle ortasında büyük harfle), (c) .tr (çeviride cümle ortasında aynen). lxNameCtx dersi bir kez tarar (WeakMap; anahtar metin+çeviri uzunluğu). Almanca autoIgn'de zaten dışarıda.
+- BİLİNEN: başlık biçimli satırda sözlükte olmayan kelime ("Hearing Loss And …" → Loss) eskiden beri ad sayılıyor; dokunulmadı.
+- library.js süzgeç düğmesi: <span class=lw-fn>ad</span> <small>sayı</small>; CSS 46 px tek ölçü. Etiket 'Ad / gereksiz?'.
+- Test: names-at-start-v1000, scroll-top-lwzoom-v995'e süzgeç ölçüsü eklendi. Telefonda görülmedi.

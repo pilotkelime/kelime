@@ -5702,3 +5702,11 @@ body.vlscrollmode #v #vlscroll>#vls{padding-top:22px!important}
 /* v996 (Pilot 26.12): − + yalnız kelime listesini ölçekler (süzgeçler değil); boy değişmişse yanında küçük "Varsayılan" çıkar. Açık pencerenin üstünde "çalan cümleye dön" düğmesi görünmez. */
 .lesson-words-sheet .lw-zoom{align-items:center}.lesson-words-sheet .lw-zoom button.lw-zdef{width:auto;padding:0 10px;font-size:12.5px;font-weight:700;color:var(--ac)}.lesson-words-sheet .lw-zoom button.lw-zdef[hidden]{display:none}
 body:has(#sh2) #vlresync,body:has(#sh:not(:empty)) #vlresync{display:none!important}
+
+/* v1000 (Pilot 26.12: "orası hoş durmuyor, standart olsun, kapladığı yer kabaca sabit olsun"): ders kelimeleri penceresindeki süzgeç kutuları tek ölçü — 2 sütun, hepsi 46 px, ad solda tek satır (sığmazsa … ile kısalır), sayı sağda. Sayı büyüse de kutu büyümez, satır atlamaz. */
+.lesson-words-sheet .lw-filters{grid-auto-rows:46px!important;align-items:stretch}
+.lesson-words-sheet .lw-filters button{display:flex!important;align-items:center;gap:6px;height:46px!important;min-height:46px!important;padding:0 12px!important;margin:0!important;border-radius:12px!important;font-size:13.5px!important;line-height:1.2;white-space:nowrap!important;overflow:hidden;box-sizing:border-box}
+.lesson-words-sheet .lw-filters button .lw-fn{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;display:block}
+.lesson-words-sheet .lw-filters button .lw-fn>:is(svg,i){vertical-align:-3px;margin-right:4px}
+.lesson-words-sheet .lw-filters button small{flex:0 0 auto;margin:0!important;font-size:13px;font-weight:700;opacity:.7}
+@media(max-width:380px){.lesson-words-sheet .lw-filters button{padding:0 8px!important;gap:4px;font-size:13px!important}.lesson-words-sheet .lw-filters button small{font-size:12.5px}}
