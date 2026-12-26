@@ -65,13 +65,13 @@ Cümle, sayfa ve kaydırma modları bütün dillerde aynı görünür ve aynı d
 | O18 | Akan çizgi her okuma modunda okunan kelimenin hemen altındadır; çeviri açık da olsa kapalı da olsa, cümle satır ortasında da başlasa. | Geçti (v971); telefonda görülmedi |
 | O19 | Cümle çevirisi bütün okuma modlarında aynı görünür (Ayarlar → Görünüm’deki örnek gibi): solunda renkli çizgi, çizgi cümlenin hizasında, yazı tipi ders metniyle aynı. | Geçti (v982); telefonda görülmedi |
 | O20 | Cümle modunda parmakla kaydırma ekranın her yerinden çalışır: cümle, çeviri, kelime satırı ve alttaki boşluk. Akan çizgi yazının başladığı yerden başlar, soldaki boşluğa taşmaz. | Geçti (v982); çizgi için test yok; telefonda görülmedi |
-| O21 | Okuma modu üçtür: Sayfa, Kaydırma, Cümle. Ders içindeki mod menüsü ile Ayarlar aynı üç modu aynı sırada gösterir. “Dinle ve tekrar et” mod değil alıştırmadır; ders içi menüde çizgiyle ayrılmış “Alıştırma” başlığı altındadır. Kaydırma modunda önceki cümlenin kesik parçası düğmelerin altında görünmez. | Geçti (v993); telefonda görülmedi |
+| O23 | Okuma modu üçtür: Sayfa, Kaydırma, Cümle. Ders içindeki mod menüsü ile Ayarlar aynı üç modu aynı sırada gösterir. “Dinle ve tekrar et” mod değil alıştırmadır; ders içi menüde çizgiyle ayrılmış “Alıştırma” başlığı altındadır. Kaydırma modunda önceki cümlenin kesik parçası düğmelerin altında görünmez. | Geçti (v993); telefonda görülmedi |
 
 ### Yapılan işler: okuma
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
-| 26.12 | v993 | Süre kutusu düzeldi, 0 sayaç gizlendi, altındaki kesik cümle parçası kalktı; mod menüsü ile Ayarlar aynı üç mod ve aynı sıra | library.js, ai.js, lexora-theme.css | O17 O21 |
+| 26.12 | v993 | Süre kutusu düzeldi, 0 sayaç gizlendi, altındaki kesik cümle parçası kalktı; mod menüsü ile Ayarlar aynı üç mod ve aynı sıra | library.js, ai.js, lexora-theme.css | O17 O23 |
 | 26.12 | v982 | Listeden yok sayılan kelime metinde hemen değişiyor; çeviri her modda aynı biçimde; cümle modunda kaydırma her yerden; akan çizgi yazıdan başlıyor; ders kelimelerinde kaydırma çubuğu oka binmiyor | library.js `lwDone`, lexora-theme.css | O14, O19, O20 |
 | 25.12 | v975 | Videosu ve sesi olan derste video açılamazsa ses kaldığı yerden sürüyor (0:00’dan başlıyordu). Açılıştan sonraki çeviri temizliği oynayan dersi artık durdurmuyor | library.js `vlMediaToggle`; importer.js `fixBadTr` | O15 |
 | 25.12 | v971 | Sayfa modunda çeviri kapalıyken akan çizgi kelimenin ilerisinden gidiyordu, düzeldi | library.js `pen2Show` | O18 |
