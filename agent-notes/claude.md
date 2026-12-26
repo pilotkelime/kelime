@@ -2005,3 +2005,8 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - Sayfanın yalnız SONU oynar: `rdPull` sonraki cümleyi alır, `rdPush` son cümleyi verir (komşu sayfanın başı da değişir, gerisi yeniden ölçülmez). `LAY.no[cümle başı]` = sığmadı, bu düzende bir daha çekme (döngü koruması). Geç gelen anlam / çeviride aynı iş gözlemciden (_rdOvObs).
 - Önceden de takılan: symbol-standard-v985, lw-next-v960 (makine yüküne bağlı hız / sayaç), name-echo-v816, player-browser-v795.
 - 26.12 22:50 v1032: O30, phrsug.js okG artık virgül/tire/parantez/… kabul etmez; ru/de bağlaç istisnası COMQ. Elle öbek seçimi (lingq.js gapOk) değişmedi: kullanıcı isterse virgüllü seçebilir.
+
+## 26.12.2026 — v1033: mod değişince yer kalır — Pilot 23:10
+- Metin dersinde üç ayrı yer vardı: x.si (cümle), x.po/x.pg (sayfa), x.rs (kaydırma); setMode yalnız draw() yapıyordu. Artık hepsini `rdAt(x,gi)` birlikte yazar; yeri tek başına yazma, rdAt kullan. x.rs=[gi,null,0] = 'en üste koy'.
+- `rdSwitch` yeri `rdHere`'den alır (okunan / işaretli / en üstteki cümle), okuma sürüyorsa yeniden başlatır. `rdLocate` x.po sayfa ortasındaysa sayfayı o cümleden böler (alt çubuk değişince de üstteki cümle üstte kalır).
+- Sesli derste `vlHere`/`vlHereShow`; ses yeri yalnız Cümle moduna geçerken (dururken) değişir, Sayfa/Kaydırma'da vlFree=1 ile yalnız ekran gider ('takip et' düğmesi kalır).
