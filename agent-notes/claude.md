@@ -1859,3 +1859,9 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - Depo: görev tools/sozluk-depo/kullanici.py ile lexora-sozluk-<dil>-<tarih>-4NNN.json üretir. sozlukdepo.js M.fix: 4'lü kart yalnız yeni 4'lüyle değişir. emojidenetim fresh '4' kabul.
 - Görev talimatı güncellendi: trig_01S1rGLj5cRmBM5cJcdFzvAM (yeni görev açılmadı).
 - Test: duzeltme-kuyrugu-v1004. GERÇEK GÖREVLE HENÜZ ÇALIŞMADI, telefonda denenmedi.
+
+## 26.12.2026 — v1005: sayfa sonunda cümle ileri tek basış + Cümlelerim yakın tekrar (O25, K20) — Pilot 14:27
+- Neden: sayfa modunda #txt içindeki `.nxts` (sonraki sayfanın ilk cümlesinin soluk/gizli önizlemesi) de `.ss` sayılıyordu; son cümleden ileri basınca önce ona gidiyor, ikinci basışta sayfa dönüyordu. Çözüm: okuma kodunda seçici `#txt .ss:not(.nxts .ss)` (library.js 5 yer, lingq.js 1 yer).
+- Cümlelerim: `seenNear` (lingq.js) aynı ders + aynı anlam + kelimelerin >=%70'i ortak olan iki cümleden uzununu bırakır. Yalnız gösterimde; saklı w.seen değişmez.
+- Test: sayfa-sonu-cumle-v1005 (yeni), anlam-bol-v1002 (sayımı güncellendi). Telefonda denenmedi.
+- Pilot'un sorusu: karttaki örnek cümle hazırlanınca değişir mi → metin görevi her anlama 8–14 kelimelik kendi cümlesini yazar; ders cümlesi Cümlelerim'de kalır.
