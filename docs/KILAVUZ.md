@@ -270,6 +270,7 @@ Her şey sade, ortalı ve tek yerdedir; aynı işi yapan iki düğme olmaz.
 | L23 | Biten ders her yerde aynı yeşil “✓ Bitti” etiketini taşır: ana sayfadaki “Çalışmaya devam et” kartı (altında “Bitti” yazar), kütüphane ve kurs listeleri. Okuma ekranında başlıkta yeşil ✓ durur, son sayfadaki düğme “Bitti ✓” olur ve ders sonu ekranını açar. | Geçti (v1008); telefonda görülmedi |
 | L24 | Videolu ve sesli derste üstteki düğme sırasında “Dersi baştan oynat” vardır (Kaydır ve Sayfa modu). Dersin ortasındayken ilk dokunuş sorar, 4 saniye içinde ikinci dokunuş başlatır. Cümle modunda aynı yerdeki düğme cümleyi tekrarlar; dersin tekrarı ders sonu ekranındadır. | Geçti (v1009); telefonda görülmedi |
 | L25 | Ders kelime listesinde “Yok sayılan” satırları öteki listelerle aynı biçimdedir: tek satır, aynı yazı boyu, aynı yükseklik; sağda “Mavi yap”. Ayrı bir büyük kutu biçimi yoktur. | Geçti (v1012); telefonda görülmedi |
+| L26 | Sesli ve videolu derste “çalan cümleye dön” düğmesi (sağ altta, ses dalgası simgeli) ses dururken de çıkar: elle kaydırınca ya da sayfa çevirince duran cümle ekrandan çıkarsa görünür; basınca o cümleye döner ve kalkar, cümle elle yeniden ekrana gelince de kalkar. Oynat düğmesi eskisi gibi ekrandaki yerden başlatır; kaldığın yerden sürdürmek için önce bu düğmeye basılır. Cümle modunda ve “Takip yok” ayarında çıkmaz. | Test geçti (v1017); telefonda görülmedi |
 | L6 | Ders sonu çalışması yalnız o dersin kelimeleriyledir, zayıf olanlar önce gelir. Çok anlamlı kelimede yalnız o derste geçen anlam ve o anlamın resmi çalışılır (1. anlam olsa da); derste hangi anlamın geçtiği kesin çözülemezse bütün anlamlar gelir. Atölye’de (genel çalışma) bütün anlamlar çalışılır. | Geçti (v994); telefonda görülmedi |
 | L7 | Yüklenen her dosya, seçili dil ne olursa olsun kendi dilinin bölümüne gider. | Test yok |
 | L8 | My Mistakes dersinde Türkçe ders metnine karışmaz. Çözülen hata yeniden sorulmaz. | Test geçti; çözülen hata kısmına ayrıca bakılmadı |
@@ -291,6 +292,7 @@ Her şey sade, ortalı ve tek yerdedir; aynı işi yapan iki düğme olmaz.
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 26.12 | v1017 | “Çalan cümleye dön” düğmesi ses dururken de çıkıyor (kaydırma ve sayfa modu) | library.js `vlChipWatch`, `vlPage` | L26 |
 | 26.12 | v1010 | Ders sonu: beğeni satırı inceldi, üç düğme renklendi, “Sonraki derse geç” daraldı ve ✕ köşeye geçti | library.js `lxFinishHtml`; lexora-buttons.css | L22 |
 | 26.12 | v1013 | Ders sonu “Sonraki derse geç” çubuğu daha kalın ve dipten yukarıda | lexora-buttons.css | L22 |
 | 26.12 | v1012 | “Yok sayılan” listesi öteki listelerle aynı satır biçiminde | library.js (lessonWordsPanel, `.lw-ignrow`); lexora-theme.css, lexora-buttons.css | L25 |

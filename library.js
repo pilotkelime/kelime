@@ -1007,7 +1007,12 @@ function lxFinSet(x){const cs=x&&x.cues||[];x.fin=1;delete x.vi;if(cs.length)x.v
 // Sonda duran derste oynat = kullanıcı yeniden başlatıyor: ders baştan çalar, bitince yine bitiş ekranı gelir
 function lxFinGo(x){window._vlEnd=null;x.fin=0;delete x.vi;window._vlRe=x.id||String(cur);save()}
 function vlReadMark(now){clearTimeout(_vlRmT);const go=()=>{if(tab!=='vlesson')return;const w=(window._vlRst||0)-performance.now();if(w>0&&!now){_vlRmT=setTimeout(go,w+60);return}/* v923: kaldığın yere dönüş sürerken (ilk ~1,2 sn) ara konum 'okunan yer' diye yazılmaz */const x=D.texts[cur];if(!x||!(x.cues||[]).length||!vlFree)return;const j=vlTopRow();if(j<0)return;const t=vlPosNow(x);if(x.vi&&x.vi[0]===j&&Math.abs(x.vi[1]-t)<1)return;x.vi=[j,t];x.fin=0;if(Math.abs(t-(+x.vt||0))>1)x.vt=t;if(!now){clearTimeout(saveT);saveT=setTimeout(flush,400)}};if(now)go();else _vlRmT=setTimeout(go,450)}
-document.addEventListener('scroll',()=>{if(tab==='vlesson'&&vlFree)vlReadMark()},{capture:true,passive:true});
+document.addEventListener('scroll',()=>{if(tab==='vlesson'&&vlFree){vlReadMark();vlChipWatch()}},{capture:true,passive:true});
+// v1017 (Pilot 26.12: "durdurup yukarı gittim, yazıyla videoyu eşleştiren düğme çıkmadı"): "çalan cümleye dön" düğmesi yalnız ses çalarken çıkıyordu.
+// Artık ses dururken de çıkar: elle kaydırılıp (ya da sayfa çevrilip) çalan/duran cümle ekrandan çıkınca görünür, cümle yeniden ekrana gelince kalkar.
+// Oynat düğmesinin davranışı aynıdır (ekrandaki yerden başlatır); kaldığın yerden sürdürmek için önce bu düğmeye basılır.
+let _vlCw=0;function vlChipWatch(){if(_vlCw)return;_vlCw=requestAnimationFrame(()=>{_vlCw=0;try{if(tab!=='vlesson'||!vlFree||vlIdx<0||D.vlMode==='sent'||lxNoFollow()||vlPlayingNow())return;
+ const r=document.querySelector(`#vls .vs[data-i="${vlIdx}"],#vpage .vps[data-i="${vlIdx}"]`);if(!r)return;if(vlRowSeen(r))vlResyncChip(false);else vlResyncChip(true)}catch(_){}})}
 // Okunan yer, ses o andan beri ilerlemediyse geçerlidir (ses dinlenip ilerlendiyse sesin yeri esas)
 function vlReadRestore(x,mode){const r=x.vi;if(!Array.isArray(r)||mode==='sent'||!x.cues||!x.cues[r[0]]||Math.abs((+x.vt||0)-(+r[1]||0))>6)return;const rid=vlRenderId,u0=vlUser;vlFree=1;window._vlRst=performance.now()+1250;
  /* v923: ders içinde kelime kartı / menü kapanınca ekran yeniden çizilir ve yer zaten korunur; o an üst çubuk henüz yerleşmediği için 'geri dönüş' metni iki satır (≈60px) yukarı kaydırıyor, kayan yer de yeni 'okunan yer' diye kaydediliyordu. Kayıtlı cümle zaten en üstteyse dokunulmaz. */
@@ -1075,7 +1080,7 @@ function vlPage(d){const sc=$('#vlpagescroll'),x=D.texts[cur];if(!sc||!x)return;
  if(d>0&&p0>=n-1){vlFinish();return}if(d<0&&p0<=0)return;
  if(d>0&&D.rdAutoKnown!==false)vlPgMarkKnown();
  vlUser=Date.now();vlFree=1;vlTapIdx=-1;vlPgGo(p0+d,true);vlReadMark();
- const r=document.querySelector(`#vpage .vps[data-i="${vlIdx}"]`);if(r&&vlPgOf(r)===vlPg){vlFree=0;vlResyncChip(false)}else if(r&&vlPlayingNow())vlResyncChip(true);else vlResyncChip(false)}
+ const r=document.querySelector(`#vpage .vps[data-i="${vlIdx}"]`);if(r&&vlPgOf(r)===vlPg){vlFree=0;vlResyncChip(false)}else if(r&&!lxNoFollow())vlResyncChip(true);else vlResyncChip(false)}
 // görünen sayfadaki mavi (yeni) kelimeler bilinen olur (Ayarlar > "sayfa çevirince bilinen yap" açıksa); geri alınabilir
 function vlPgMarkKnown(){const x=D.texts[cur],sc=$('#vlpagescroll');if(!x||!sc)return 0;const st=vlPgStep(),x0=vlPg*st-2,x1=vlPg*st+sc.clientWidth-2,rows=[...document.querySelectorAll('#vpage .vps[data-i]')],a=Math.max(0,rows.findIndex(r=>+r.dataset.i===vlPgFirst(vlPg))-1),snap={};let n=0;
  for(let i=a;i<rows.length;i++){if(vlPgOf(rows[i])>vlPg)break;rows[i].querySelectorAll('.w.s0').forEach(sp=>{const r=sp.getClientRects()[0];if(!r)return;const xx=vlPgX(r,sc);if(xx<x0||xx>x1)return;const k=x.l+':'+sp.textContent.toLowerCase(),w=D.words[k];if((!w||w.s==0)&&!(k in snap)){snap[k]=w?JSON.parse(JSON.stringify(w)):null;D.words[k]={...(w||{}),w:(w&&w.w)||sp.textContent,s:2};n++}})}

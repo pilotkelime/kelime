@@ -1932,3 +1932,8 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - grLessonBank yeni türler: en mod (modal + have + V3), inf (GRL_TOV + to + sözlükte Verb olan kelime), link (GRL_LINK + because / because of); de dperf (yardımcı fiil; sein yalnız GRL_SEIN listesindeki Partizip ile → "ist geöffnet" sorulmaz), dkonn (virgülden sonra ya da cümle başında), dkas (GRL_PDAT / GRL_PAKK + artikel + büyük harfli isim).
 - Çeldirici seçimi: her bağlamda yanlış olanlar (ör. weil → denn/deshalb/trotzdem; "für die X" için 'den' verilmez çünkü çoğul/tekil karışabilir).
 - Dersten sorusu OLMAYAN konular: sıfat ekleri, Konjunktiv II, Passiv, Genitiv, kelime sırası (de); will/would, perfect/past, reported, if (en): metinden tek doğru cevaplı soru kurmak güvenli değil; bunlar yalnız hazır depodan sorulur.
+
+## 26.12.2026 — v1017: 'çalan cümleye dön' düğmesi dururken de çıkar — Pilot 17:24
+- #vlresync yalnız vlMark/vlPgShow içinden (yani ses çalarken) gösteriliyordu. `vlChipWatch` scroll olayında (rAF ile) çalışır: tab vlesson, vlFree, vlIdx>=0, sent değil, Takip yok değil, ses DURUYOR → satır görünmüyorsa göster, görünüyorsa kaldır. vlPage'deki vlPlayingNow koşulu kalktı.
+- vlToggle/vlStartIdx değişmedi (uzaktayken oynat = ekrandaki cümleden); Pilot bunu biliyor, düğmeyi bunun için istedi.
+- tests/compact-reader-play.cjs bu değişiklikten önce de kırıktı (known-failing listesinde yok); dokunmadım.
