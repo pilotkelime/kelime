@@ -106,7 +106,7 @@ Bütün dillerde tek kart biçimi vardır ve seviyeler her anlam için ayrı tut
 
 | No | Kural | Durum |
 | --- | --- | --- |
-| K1 | Bir kartta en çok 4 anlam olur, en sık kullanılan anlam 1. sıradadır. | Test yok |
+| K1 | Bir kartta en çok 4 anlam olur (çekirdek fiillerde 6: K23), en sık kullanılan anlam 1. sıradadır. | Test yok |
 | K2 | Sıra her yerde aynıdır: Türkçe, İngilizce, sonra ders dilindeki eş anlamlılar. | Test yok |
 | K3 | İngilizce satırında eş anlamlı yazar, tanım yazmaz. Tanım yalnız isteğe bağlı bir ayardır. | Geçti |
 | K4 | Her kartta sıklık, seviye, konu, ipucu ve resim; her anlam için de ayrı örnek cümle ve çeviri bulunur. | Test yok |

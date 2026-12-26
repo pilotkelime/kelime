@@ -1995,3 +1995,4 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - Sınır uygulanan yerler: lxClaudeCheck, sozlukdepo clean(c,l,w), anlambol MAXF(k), sozlukekle full, ai.js aiSenses (6'ya kadar alır, sınırı check uygular).
 - Paket talimatı (claudefix.js TGUIDE) güncellendi. "Metin tamamlama Lexora" görev metninde (e) maddesi ve kod denetimindeki "1–4" de güncellenmeli (update_trigger).
 - Bu sırada bulunan eski test bayatlığı (benim v1008'den): study-settings-all-v960 "Soru türleri" başlığını ve .so-toggles seçicisini arıyordu; başlık "Soru biçimi", seçici .so-sw oldu. Test düzeltildi, davranış aynı.
+- 26.12 19:26: 'Metin tamamlama Lexora' görev metni güncellendi: 4e maddesine çekirdek fiil istisnası, 6. adımdaki kod denetimine 1–6, 8. maddeye 'gramer-' dosyalarına dokunma. Metnin geri kalanı aynen korundu.
