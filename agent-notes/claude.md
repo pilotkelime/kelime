@@ -1786,3 +1786,8 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - (i) anlam satırlarından kalktı; başlıkta türün yanında tek (yalnız çok anlamlı kartta).
 - Çok anlamlı kartta alttaki genel sıra `.lvlx` = `#lxflagsAll` (kartın tamamı: w.flag 1/2, lxFlagSet) + `.lvl`. Pilot'un v982 kararını (altta bayrak yok) kendisi değiştirdi. 412 px'te seviyeler 44, ≤400 36, ≤340 33.
 - Testler: card-flags-v982, symbol-standard-v985, flag-visible-v924, acr-senseflag-v909 güncellendi.
+
+## 26.12.2026 — v991: Boşluk modu doğru cevap ekranı (A12) — Pilot 10:44 ekran görüntüsü "sence güzel mi, ne hatası var"
+- clozeAns: doğruysa bütün .sm-opt gizlenir (kelime cümlede yeşil); yanlışta doğru + seçilen kalır. clTrHtml(w): defOf parçaları, ilki <b>, sonrakiler .cl-o. .study-head .study-modes kenarları mask ile solar (padding 0 14px).
+- DOKUNULMADI (Pilot'a soruldu): resimsiz kelimede cümle ekranın ortasında, üstü boş kalıyor.
+- Test: study-layout-v964'e eklendi. Telefonda görülmedi.

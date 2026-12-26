@@ -5676,3 +5676,7 @@ body:is(.rdpagemode,.vlmode) #v #p #trb{margin-inline:11px!important}
 .lx-les .lx-les-w{width:100%;margin:8px 0 0}.lx-les .lx-btn svg{width:20px;height:20px;flex:none}
 .lx-les-url{display:grid;grid-template-columns:1fr 88px;gap:8px;margin:8px 0 0}.lx-les-url .lx-btn{min-height:48px;padding:0 8px}
 .lx-les .lx-les-del{background:transparent;color:#c0392b;border-color:color-mix(in srgb,#c0392b 45%,var(--line))}
+
+/* v991 (Pilot 26.12): Boşluk modunda cevap sonrası ekran. Mod şeridinin kenarında yarım kalan ad kesik durmaz, solarak biter; anlam kutusunda ilk dil koyu, öbürleri ince. */
+#v .study-head .study-modes{padding:0 14px!important;scroll-padding-inline:14px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
+.cl-tr>b{font-weight:800}.cl-tr>.cl-o{font-weight:500;opacity:.82}.cl-tr>i{font-style:normal;opacity:.45}
