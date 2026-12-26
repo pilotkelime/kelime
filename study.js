@@ -12,11 +12,14 @@ const cleanM=s=>String(s||'').split('\n')[0].split(' / ')[0].replace(/^\s*\d+[.)
 // v723: DERSTEN çalışırken ("Bu dersteki kelimelerin" > Çalış) çok anlamlı kelimede o DERSTE geçen anlam sorulur (ilk anlam değil).
 // Kelimenin derste geçtiği cümleler sırayla denenir; "cümledeki anlam" çözücüsü (lxCtx) emin olduğu ilk cümlenin anlamını verir. Emin olunamazsa ilk anlam.
 const LXSS=new WeakMap();
-function studySenseIx(w){try{const s=typeof lessonWordStudy!=='undefined'?lessonWordStudy:null;if(!s||s.dict||!s.lesson||tab!=='study'||!w||w.of||w.sn||typeof lxCtx!=='function')return 0;const SL=senseList(w.tr||'');if(SL.length<2)return 0;const x=s.lesson,dv=typeof DV==='undefined'?0:DV;let m=LXSS.get(x);if(!m||m.dv!==dv){m={dv,rows:null,ix:new Map()};LXSS.set(x,m)}if(m.ix.has(w))return m.ix.get(w);
+function studySenseIx(w){try{const s=typeof lessonWordStudy!=='undefined'?lessonWordStudy:null;if(!s||s.dict||!s.lesson||tab!=='study'||!w||w.of||w.sn||typeof lxCtx!=='function')return 0;const SL=senseList(w.tr||'');if(SL.length<2)return 0;const x=s.lesson,dv=typeof DV==='undefined'?0:DV;let m=LXSS.get(x);if(!m||m.dv!==dv){m={dv,rows:null,ix:new Map(),sure:new WeakSet()};LXSS.set(x,m)}if(m.ix.has(w))return m.ix.get(w);
  if(!m.rows){m.rows=new Map();for(const r of lessonWordRows(x))if(r&&r.w&&!m.rows.has(r.w))m.rows.set(r.w,r);m.sents=(x.cues&&x.cues.length)?x.cues.map((q,i)=>[String(q.t||'').trim(),()=>lessonTranslation(x,i,'cues','tr')||'']):sentsOf(x).map(([a,b],i)=>[x.t.slice(a,b).trim(),()=>lessonTranslation(x,i,'sentences','tr')||''])}
- const r=m.rows.get(w);let ix=0;if(r&&r.t){const re=new RegExp('(^|[^\\p{L}])'+String(r.t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}])','iu');for(const [st,trOf] of m.sents){if(!st||!re.test(st))continue;const c=lxCtx(x.l,r.t,w,st,trOf());if(c.sure&&c.i!=null){ix=c.i;break}}}
+ const r=m.rows.get(w);let ix=0;if(r&&r.t){const re=new RegExp('(^|[^\\p{L}])'+String(r.t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}])','iu');for(const [st,trOf] of m.sents){if(!st||!re.test(st))continue;const c=lxCtx(x.l,r.t,w,st,trOf());if(c.sure&&c.i!=null){ix=c.i;m.sure.add(w);break}}}
  m.ix.set(w,ix);return ix}catch(_){return 0}}
-function studyField(w,f){const i=studySenseIx(w);if(!i)return w[f];const L=senseList(w[f]||''),T=senseList(w.tr||'');return f==='tr'?(L[i]||L[0]||''):(L.length===T.length?(L[i]||''):(L[0]||''))}
+// v994 (Pilot 26.12: "ders sonu çalışmasında yalnız o dersteki anlam; 3 anlamın hepsini, bütün resimleri getirmeye gerek yok"): dersteki anlam 1. anlam olduğunda da yalnız o anlam ve onun resmi gelir.
+// -1 = tek anlam göster DEĞİL (ders çalışması değil, tek anlamlı ya da derste hangi anlamın geçtiği kesin çözülemedi → eskisi gibi hepsi).
+function studySenseOne(w){const i=studySenseIx(w);if(i)return i;try{const s=typeof lessonWordStudy!=='undefined'?lessonWordStudy:null,m=s&&s.lesson&&LXSS.get(s.lesson);return m&&m.sure&&m.sure.has(w)?0:-1}catch(_){return-1}}
+function studyField(w,f){const i=studySenseOne(w);if(i<0)return w[f];const L=senseList(w[f]||''),T=senseList(w.tr||'');return f==='tr'?(L[i]||L[0]||''):(L.length===T.length?(L[i]||''):(L[0]||''))}
 // v720: anlamda gösterilecek diller işaret kutularıyla seçilir (so().langs = {tr,en,syn}); sıra HER ZAMAN Türkçe → İngilizce → dersin dilinde eş anlamlı.
 // Eş anlamlı: İngilizce alanında ' · ' (ya da • |) sonrasındaki kısım; yalnız İngilizce OLMAYAN kelimelerde ayrılır. Eski so().lang ('tr'|'en'|'both') bir kez çevrilir.
 function soLangs(){const o=so();if(!o.langs||typeof o.langs!=='object')o.langs={tr:o.lang!=='en',en:o.lang==='en'||o.lang==='both',syn:false};if(!o.langs.tr&&!o.langs.en&&!o.langs.syn)o.langs.tr=true;o.lang=o.langs.tr&&o.langs.en?'both':o.langs.en&&!o.langs.tr?'en':'tr';return o.langs}
@@ -26,7 +29,7 @@ function setSoLang(el){const L=soLangs(),k=el.dataset.l;L[k]=el.checked;if(!L.tr
 // v914: çalışma ekranlarında çok resimli kelime — her resim kendi sayfasında (.pslide, tam genişlik); sola/sağa kaydırınca biri değişir, noktalar hangisinde olduğunu gösterir
 function studySlides(h){const n=(h.match(/<img /g)||[]).length;return h.replace('class="pics"','class="pics pslides"').replace(/<img [^>]*>/g,m=>`<span class="pslide">${m}</span>`)+(n>1?`<div class="pdots" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`:'')}
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('scroll',e=>{const s=e.target;if(!s||!s.classList||!s.classList.contains('pslides'))return;const d=s.nextElementSibling;if(!d||!d.classList.contains('pdots'))return;const c=s.scrollLeft+s.clientWidth/2;let k=0,b=1e9;[...s.children].forEach((x,i)=>{const v=Math.abs(x.offsetLeft-s.children[0].offsetLeft+x.offsetWidth/2-c);if(v<b){b=v;k=i}});[...d.children].forEach((x,i)=>x.classList.toggle('on',i===k));studyFlagSync()},true);
-function picsFor(w){const i=studySenseIx(w);return studySlides(i&&w.imgs&&w.imgs[i]?pics({...w,img:w.imgs[i],imgs:[w.imgs[i]]}):pics(w))}
+function picsFor(w){const i=studySenseOne(w);return studySlides(i>=0&&w.imgs&&w.imgs[i]?pics({...w,img:w.imgs[i],imgs:[w.imgs[i]]}):pics(w))}
 function picsOf(w){return so().img?picsFor(w):''}
 const hasPic=w=>!!(w.img||(w.imgs&&w.imgs.length));
 // Cevabın neye göre verileceği: 'def' = kelimeyi gör, anlamı bul; 'term' = anlamı/resmi gör, kelimeyi bul

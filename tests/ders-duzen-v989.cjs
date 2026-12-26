@@ -18,7 +18,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert
   lessonMenu(1);o.m2=[...document.querySelectorAll('#sh2 .msh button')].map(x=>x.textContent.trim()).filter(t=>/Dersi düzenle|Ses ekle|Metni temizle/.test(t)).join('|');$('#sh2').remove();
   lessonMenu(2);o.m3=[...document.querySelectorAll('#sh2 .msh button')].map(x=>x.textContent.trim()).filter(t=>/Dersi düzenle|Ses ekle|Metni temizle/.test(t)).join('|');$('#sh2').remove();
   // kilitli: ses ekle penceresi, ad kilitli, kaydet yok
-  await lxLesEdit(1);await w(60);o.lock=[!!$('#lxLes .lx-les-lock'),$('#lesN').disabled,!$('#lesT'),!$('#lxLes [data-a=save]'),!!$('#lesAu'),!$('#lxLes [data-a=undo]')];lxLesClose(true);
+  await lxLesEdit(1);await w(60);o.lock=[!document.querySelector('#lxLes')];
   await lxLesEdit(2);await w(60);o.lock2=!$('#lxLes');   // sesi olan kütüphane dersi hiç açılmaz
   // düz metin: 2. cümle değişir, sona yeni cümle; okuma yeri 3. cümlede
   const x=D.texts[0];x.po=sentsOf(x)[2][0];x.si=2;const mt0=x.mt||0;await lxLesEdit(0);await w(60);const top=$('.lx-les-top').getBoundingClientRect(),sv=$('.lx-les-save').getBoundingClientRect(),cx=$('.lx-les-x').getBoundingClientRect(),ti=$('.lx-les-top>b').getBoundingClientRect();
@@ -59,14 +59,14 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert
   o.stamp=typeof D.texts[0].ed==='number'&&D.texts[0].mt>=D.texts[0].ed;
   o.S0=S[0];return o},[l,S,th]);
  const J=l+JSON.stringify(r);
- assert.equal(r.kind,'text,lib,lib,lib,cues,list,text',J);assert.equal(r.can,'edit,audio,,audio,edit,edit,edit',J);
- assert.equal(r.m1,'Dersi düzenle|Metni temizle · menü, reklam',J);assert.equal(r.m2,'Ses ekle',J);assert.equal(r.m3,'',J);
+ assert.equal(r.kind,'text,lib,lib,lib,cues,list,text',J);assert.equal(r.can,'edit,,,,edit,edit,edit',J);
+ assert.equal(r.m1,'Dersi düzenle|Metni temizle · menü, reklam',J);assert.equal(r.m2,'',J);assert.equal(r.m3,'',J);
  assert(r.lock.every(Boolean)&&r.lock2,J);assert(r.lay.every(Boolean),J);
  assert.deepEqual(r.txt,['Yeni ad',5,'{"0":"T0","2":"T2","3":"T3","4":"T0"}',true,true,1,'x',2,true,true],J);
  assert(r.undoBtn&&r.empty.every(Boolean),J);assert.deepEqual(r.undo,['Kendi dersim',true,'{"0":"T0","1":"T1","2":"T2","3":"T3"}',true],J);assert(r.undo2,J);
  assert.equal(r.rows,4,J);assert.deepEqual(r.cue,[3,'Changed two.',2,4,undefined,'Yeni çeviri',4,3,'abc'],J);
  assert(r.auSec,J);assert.deepEqual(r.keep,[1,4,4,'Tiny fix here.',8,'{"0":"T0","1":"T1","3":"T3"}'],J);assert.equal(r.re[0],0,J);assert.equal(r.re[1],2,J);assert(r.re[2]&&r.re[3],J);
- assert.deepEqual(r.wl,[true,true,true,'Liste 2','a b'],J);assert(r.dirty&&r.noSave,J);assert(r.inBtn&&r.inOpen&&r.inDraw[1],J);assert.equal(r.inLib,'Ses ekle',J);
+ assert.deepEqual(r.wl,[true,true,true,'Liste 2','a b'],J);assert(r.dirty&&r.noSave,J);assert(r.inBtn&&r.inOpen&&r.inDraw[1],J);assert.equal(r.inLib,'',J);
  assert.deepEqual(r.hx0,[true,'hx','edit',2],J);assert.deepEqual(r.hxUi.slice(0,3),[2,true,true],J);assert(r.hx1.slice(0,1)[0]&&r.hx1[1]==='Fixed sentence here.'&&r.hx1.slice(2,7).every(Boolean)&&r.hx1[7]===1,J);assert.deepEqual(r.hx2,['Fixed sentence here.','Düzeltilmiş',2,true,2],J);assert(r.hx3&&r.hxUndoBtn,J);assert.deepEqual(r.hx4,[r.S0,'Bir',true],J);assert(r.stamp,J);
  assert.deepEqual(er.filter(e=>!/allow-same-origin/.test(e)),[],J);
  if(SHOT){await p.evaluate(async()=>{await lxLesEdit(0)});await p.waitForTimeout(200);await p.screenshot({path:`${SHOT}/les-${l}-text.png`})}

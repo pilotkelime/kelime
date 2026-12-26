@@ -1797,3 +1797,11 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - .vl-time 44 px kutu, ortalı; .vl-hear data-n=0 iken gizli (:has ile süre ortalanır). body.vlscrollmode #vlscroll üst kenarda mask ile solar.
 - vlModeMenu ve rdModeMenu sırası Sayfa, Kaydırma, Cümle; SHAD_BTN önünde small.vmm-sep 'ALIŞTIRMA'. ai.js vlMode seçenekleri aynı sırada.
 - Test: hear-count-lift-v962'ye eklendi, nav-fixes-v921 yeni sıraya göre. Telefonda görülmedi.
+
+## 26.12.2026 — v994: çeviri çizgisi isteğe bağlı (O19), ders sonu çalışmasında yalnız dersteki anlam (L6), kütüphane sesi kapalı (L18) — Pilot 11:23
+- readerPrefs.trBar (varsayılan açık) → body.no-trbar; 5 çeviri seçicisinde border-left:0. Ayar: ai.js sec 'tr' (rsw) + ders içi ÇEVİRİ altında label.auto. LX_LS_DEF.tr rp anahtarı.
+- study.js studySenseOne(w): -1 = hepsi; 0..n = yalnız o anlam. studyField ve picsFor bunu kullanır (eskiden 1. anlamda hepsi geliyordu). Kesinlik LXSS m.sure.
+- dersduzen.js canAudio: 'lib' satırı çıkarıldı (kılavuz 8. bölümde bekliyor).
+- .vl-hear 11.5 px, .vl-time padding-top 18.
+- Boşluk modunda resimsiz cümlenin yeri: Pilot 'kalabilir' dedi, DOKUNULMADI.
+- Test: trbar-lesson-sense-v994; ders-duzen-v989 güncellendi. Telefonda görülmedi.

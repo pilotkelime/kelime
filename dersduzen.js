@@ -24,7 +24,8 @@ function kind(t,deep){if(!t)return'';if(t.src==='hatalar')return'hx';if(t.ytPend
  if(t.keys)return'list';return(t.cues||[]).length&&!t.cueEst?'cues':'text'}
 window.lxLesKind=t=>kind(t);
 // Sesi olmayan kütüphane dersine ses eklenebilir (Pilot 12.12: sesi olmayan okuma metnine kendi ürettiği sesi ekler); kendi sesi/videosu olan kilitlidir.
-const canAudio=t=>{const k=kind(t);return k==='text'||(k==='cues'&&!t.yt)||(k==='lib'&&!t.au&&!t.yt)};
+// v994 (Pilot 26.12): kütüphane dersine ses ekleme ŞİMDİLİK KAPALI ("kapalı kalsın, not al sonra düşünelim"). Açmak için: ||(k==='lib'&&!t.au&&!t.yt)
+const canAudio=t=>{const k=kind(t);return k==='text'||(k==='cues'&&!t.yt)};
 window.lxLesCan=t=>{const k=kind(t);return k==='text'||k==='cues'||k==='hx'||k==='list'?'edit':canAudio(t)?'audio':''};
 window.lxLesLabel=t=>{const c=lxLesCan(t);return c==='edit'?'Dersi düzenle':c==='audio'?'Ses ekle':''};
 
