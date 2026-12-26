@@ -1,4 +1,4 @@
-// v989 (kılavuz L18): ders düzenleme. Kendi dersi düzenlenir, kütüphane dersi kilitli; çeviri/zaman/okuma yeri korunur; geri alma; My Mistakes düzeltmesi gece dosyasına dayanır; depo damgası.
+// v989 (kılavuz L18; v992 L19: değişen cümlenin eski çevirisi düşer, tekrar eden cümle çeviriyi paylaşır): ders düzenleme. Kendi dersi düzenlenir, kütüphane dersi kilitli; çeviri/zaman/okuma yeri korunur; geri alma; My Mistakes düzeltmesi gece dosyasına dayanır; depo damgası.
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');const SHOT=process.env.SHOT;
 (async()=>{const b=await chromium.launch();for(const[W,H,l,th]of[[412,891,'en','light'],[360,640,'de','dark'],[412,891,'ru','light']]){const p=await(await b.newContext({viewport:{width:W,height:H},serviceWorkers:'block'})).newPage(),er=[];p.on('pageerror',e=>er.push(e.message));p.on('dialog',d=>d.accept());await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);
  const S={en:['The cat sleeps.','A dog runs fast.','We eat bread.','She reads a book.'],de:['Die Katze schläft.','Ein Hund läuft schnell.','Wir essen Brot.','Sie liest ein Buch.'],ru:['Кошка спит.','Собака бежит быстро.','Мы едим хлеб.','Она читает книгу.']}[l];
@@ -31,7 +31,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert
   lxLesClose(true);await lxLesEdit(0);await w(60);$('#lxLes [data-a=undo]').click();await w(300);o.undo=[x.n,x.t===S.join(' '),JSON.stringify(x.trs),!$('#lxLes')];await lxLesEdit(0);await w(60);o.undo2=!$('#lxLes [data-a=undo]');lxLesClose(true);
   // zamanlı cümleler: 2. cümle metni, 3. çevirisi değişir, 4. silinir; zamanlar aynen
   const y=D.texts[4];await lxLesEdit(4);await w(60);const L=[...document.querySelectorAll('.lx-les-rows li')];o.rows=L.length;L[1].querySelector('.les-t').value='Changed two.';L[2].querySelector('.les-tr').value='Yeni çeviri';L[3].querySelector('.les-t').value='';$('#lxLes [data-a=save]').click();await w(250);
-  o.cue=[y.cues.length,y.cues[1].t,y.cues[1].a,y.cues[1].b,y.cues[1].tr,y.cues[2].tr,y.cues[2].a,y.t.split('\n').length,y.yt];
+  o.cue=[y.cues.length,y.cues[1].t,y.cues[1].a,y.cues[1].b,y.cues[1].tr??undefined,y.cues[2].tr,y.cues[2].a,y.t.split('\n').length,y.yt];
   // sesli düz metin: cümle sayısı aynı → hiza korunur; sayı değişince yeniden tahmin
   const z=D.texts[6];await lxLesEdit(6);await w(60);o.auSec=!!$('#lesAu')&&!!$('#lxLes [data-a=audel]');$('#lesT').value=S[0]+' '+S[1]+' Tiny fix here. '+S[3];$('#lxLes [data-a=save]').click();await w(250);o.keep=[z.cueAl,z.cues.length,z.cues[2].a,z.cues[2].t,z.cues[3].b,JSON.stringify(z.trs)];
   await lxLesEdit(6);await w(60);$('#lesT').value=S[0]+' '+S[1];$('#lxLes [data-a=save]').click();await w(250);o.re=[z.cueAl,z.cues.length,z.cues[1].b>z.cues[1].a,z.au];
@@ -62,9 +62,9 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert
  assert.equal(r.kind,'text,lib,lib,lib,cues,list,text',J);assert.equal(r.can,'edit,audio,,audio,edit,edit,edit',J);
  assert.equal(r.m1,'Dersi düzenle|Metni temizle · menü, reklam',J);assert.equal(r.m2,'Ses ekle',J);assert.equal(r.m3,'',J);
  assert(r.lock.every(Boolean)&&r.lock2,J);assert(r.lay.every(Boolean),J);
- assert.deepEqual(r.txt,['Yeni ad',5,'{"0":"T0","2":"T2","3":"T3"}',true,true,1,'x',2,true,true],J);
+ assert.deepEqual(r.txt,['Yeni ad',5,'{"0":"T0","2":"T2","3":"T3","4":"T0"}',true,true,1,'x',2,true,true],J);
  assert(r.undoBtn&&r.empty.every(Boolean),J);assert.deepEqual(r.undo,['Kendi dersim',true,'{"0":"T0","1":"T1","2":"T2","3":"T3"}',true],J);assert(r.undo2,J);
- assert.equal(r.rows,4,J);assert.deepEqual(r.cue,[3,'Changed two.',2,4,'C1','Yeni çeviri',4,3,'abc'],J);
+ assert.equal(r.rows,4,J);assert.deepEqual(r.cue,[3,'Changed two.',2,4,undefined,'Yeni çeviri',4,3,'abc'],J);
  assert(r.auSec,J);assert.deepEqual(r.keep,[1,4,4,'Tiny fix here.',8,'{"0":"T0","1":"T1","3":"T3"}'],J);assert.equal(r.re[0],0,J);assert.equal(r.re[1],2,J);assert(r.re[2]&&r.re[3],J);
  assert.deepEqual(r.wl,[true,true,true,'Liste 2','a b'],J);assert(r.dirty&&r.noSave,J);assert(r.inBtn&&r.inOpen&&r.inDraw[1],J);assert.equal(r.inLib,'Ses ekle',J);
  assert.deepEqual(r.hx0,[true,'hx','edit',2],J);assert.deepEqual(r.hxUi.slice(0,3),[2,true,true],J);assert(r.hx1.slice(0,1)[0]&&r.hx1[1]==='Fixed sentence here.'&&r.hx1.slice(2,7).every(Boolean)&&r.hx1[7]===1,J);assert.deepEqual(r.hx2,['Fixed sentence here.','Düzeltilmiş',2,true,2],J);assert(r.hx3&&r.hxUndoBtn,J);assert.deepEqual(r.hx4,[r.S0,'Bir',true],J);assert(r.stamp,J);

@@ -8,7 +8,7 @@
 //   (6) Kelimelere, seviyelere, tekrar geçmişine dokunulmaz (Y1). (7) x.mt ve x.ed yenilenir: eşitleme ve depo (gemdrive.js lxDepoPush) değişikliği görür.
 // Ses: audiocache.js'teki lxAuFile / lxAuUrl / lxAuClear kullanılır (tek yol). Kütüphane dersine yalnız HİÇ sesi/videosu yoksa ses eklenebilir; kendi sesi olan ders kilitlidir.
 (function(){
-const LIBMAX=7e12,BAK='lesEdBak',BAKN=8,KEYS=['n','t','cues','trs','translations','cueEst','cueAl','alW','alStat','si','pg','po','vt','trV'];
+const LIBMAX=7e12,BAK='lesEdBak',BAKN=8,KEYS=['n','t','cues','trs','trh','translations','cueEst','cueAl','alW','alStat','si','pg','po','vt','trV'];
 const H=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const one=s=>String(s||'').replace(/\s+/g,' ').trim();
 const clean=s=>String(s||'').replace(/\r\n?/g,'\n').replace(/[ \t\u00a0]+$/gm,'').replace(/\n{3,}/g,'\n\n').trim();
@@ -37,6 +37,9 @@ async function bakDrop(id){try{const B=(await kget(BAK))||{};delete B[id];await 
 // ---------- uygulama
 // Değişmeyen cümlenin çevirisi yeni sırasına taşınır (aynı cümle iki kez geçiyorsa sırayla).
 function remap(oldS,oldTr,newS){const pool=new Map();oldS.forEach((s,i)=>{const v=oldTr&&oldTr[i];if(!v)return;const k=one(s);if(!pool.has(k))pool.set(k,[]);pool.get(k).push(v)});const out={};newS.forEach((s,i)=>{const a=pool.get(one(s));if(a&&a.length)out[i]=a.shift()});return out}
+// v992 (kılavuz L19): çeviriler cümlenin parmak iziyle eşlenir (importer.js lxTrFresh): değişmeyen cümlenin çevirisi yeni yerine taşınır, bütün hedef dillerde;
+// değişenin çevirisi silinir ve yeniden alınır. Parmak izi yoksa (eski kod) eski yol: yalnız Türkçe metne göre taşınır, öbür diller silinir.
+function fresh(x,oldS,oldTr){if(window.lxTrFresh){lxTrFresh(x,{noSave:1});return}if(!oldS)return;const tr=remap(oldS,oldTr,sTexts(x));if(oldTr||Object.keys(tr).length)x.trs=tr;delete x.translations}
 function posIdx(x){try{if(x.po==null)return-1;return sentsOf(x).findIndex(([a,b])=>x.po>=a&&x.po<b)}catch(e){return-1}}
 function posBack(x,k0){try{const S=sentsOf(x);if(x.si!=null)x.si=Math.max(0,Math.min(+x.si||0,S.length-1));if(x.po!=null){if(k0>=0&&S.length){const k=Math.min(k0,S.length-1);x.po=S[k][0]+(/^\s*/.exec(x.t.slice(S[k][0],S[k][1]))[0].length)}else x.po=null}}catch(e){}}
 function stamp(x){const now=Date.now();x.mt=now;x.ed=now}
@@ -44,7 +47,7 @@ function stamp(x){const now=Date.now();x.mt=now;x.ed=now}
 // Düz metin dersi. Döner: {ch, realign}
 function applyText(x,n,t){let ch=false,realign=false;if(n&&n!==x.n){x.n=n;ch=true}
  if(t!==x.t){const oldS=sTexts(x),oldTr=x.trs&&typeof x.trs==='object'?x.trs:null,k0=posIdx(x),oldC=Array.isArray(x.cues)?x.cues:null,est=!!x.cueEst;
-  x.t=t;clr(x);const S=sTexts(x),tr=remap(oldS,oldTr,S);if(oldTr||Object.keys(tr).length)x.trs=tr;delete x.translations;delete x.trV;
+  x.t=t;clr(x);fresh(x,oldS,oldTr);delete x.trV;
   if(est){delete x.cues;delete x.cueEst;if(typeof lxEstCues==='function')lxEstCues(x);const c=x.cues||[];
    if(oldC&&x.cueAl&&oldC.length===c.length)c.forEach((q,i)=>{q.a=oldC[i].a;q.b=oldC[i].b;if(one(q.t)===one(oldC[i].t))for(const k of['words','tokens'])if(oldC[i][k])q[k]=oldC[i][k]});
    else{const had=!!x.cueAl;x.cueAl=0;x.alW=0;delete x.alStat;if(x.dur&&typeof lqEstimate==='function')lqEstimate(x,x.dur);realign=had||!!x.auLocal}
@@ -55,12 +58,12 @@ function applyText(x,n,t){let ch=false,realign=false;if(n&&n!==x.n){x.n=n;ch=tru
 // Zamanlı cümleli ders: rows=[{t,tr}] sırası cue sırasıdır. Boş bırakılan cümle dersten çıkar (zamanıyla birlikte).
 function applyCues(x,n,rows){let ch=false;if(n&&n!==x.n){x.n=n;ch=true}const C=x.cues||[];if(rows.length!==C.length)throw new Error('Cümle listesi değişmiş. Pencereyi kapatıp yeniden aç.');
  if(!rows.some(r=>one(r.t)))throw new Error('Ders boş kalamaz. En az bir cümle bırak.');
- const keep=[];let tch=false;C.forEach((q,i)=>{const t=one(rows[i].t),tr=one(rows[i].tr);if(!t){tch=true;return}if(t!==one(q.t)){q.t=t;delete q.words;delete q.tokens;tch=true}if(tr!==one(q.tr)){if(tr)q.tr=tr;else delete q.tr;ch=true}keep.push(q)});
+ const keep=[];let tch=false;C.forEach((q,i)=>{const t=one(rows[i].t),tr=one(rows[i].tr);if(!t){tch=true;return}if(t!==one(q.t)){q.t=t;delete q.words;delete q.tokens;tch=true}if(tr!==one(q.tr)){if(tr){q.tr=tr;q.trM=1;if(window.lxTrSig)q.trh=lxTrSig(t)}else{delete q.tr;delete q.trh;delete q.trM}ch=true}keep.push(q)});
  if(!keep.length)throw new Error('Ders boş kalamaz. En az bir cümle bırak.');
  if(tch){const oldS=sTexts(x),oldTr=x.trs&&typeof x.trs==='object'?x.trs:null,k0=posIdx(x),sep=/\n/.test(String(x.t||''))?'\n':' ';
-  x.cues=keep;x.t=keep.map(q=>q.t).join(sep);clr(x);const tr=remap(oldS,oldTr,sTexts(x));if(oldTr||Object.keys(tr).length)x.trs=tr;delete x.translations;delete x.trV;posBack(x,k0);
+  x.cues=keep;x.t=keep.map(q=>q.t).join(sep);clr(x);fresh(x,oldS,oldTr);delete x.trV;posBack(x,k0);
   if(x.vt!=null){const last=keep[keep.length-1];if(+x.vt>(+last.b||+last.a||0))x.vt=0}ch=true}
- if(ch)stamp(x);return{ch,realign:false}}
+ if(ch&&!tch)fresh(x);if(ch)stamp(x);return{ch,realign:false}}
 
 // My Mistakes: değişiklik hata kaydına yazılır; ders ve sesi oradan yeniden kurulur (hatalar.js rebuild).
 function applyHx(x,rows){const h=D.hatalar&&D.hatalar.items||{},ids=x.hxIds||[];if(rows.length!==ids.length)throw new Error('Cümle listesi değişmiş. Pencereyi kapatıp yeniden aç.');let rch=false,ch=false;const now=Date.now();
@@ -118,6 +121,7 @@ function close(force){const b=el();if(!b)return true;if(!force&&dirty()&&!confir
 async function saveNow(quiet){const f=form(),x=E&&E.x;if(!f||!x)return false;if(E.k==='lib')return true;
  if(E.k!=='hx'&&!f.n){toast('Ders adı boş olamaz.');return false}if(E.k==='text'&&!/\p{L}/u.test(f.t)){toast('Ders metni boş olamaz.');return false}
  if(!dirty())return true;let extra=null;if(E.k==='hx'){const h=D.hatalar&&D.hatalar.items||{};extra={items:Object.fromEntries((x.hxIds||[]).filter(id=>h[id]).map(id=>[id,{r:h[id].r,tr:h[id].tr,ed:h[id].ed||0}]))}}
+ try{window.lxTrFresh&&lxTrFresh(x,{noSave:1})}catch(e){}/* v992: eski çeviriler düzenlemeden önce eski metinle damgalanır */
  const s0=snap(x);let r;try{r=E.k==='text'?applyText(x,f.n,f.t):E.k==='cues'?applyCues(x,f.n,f.rows):E.k==='hx'?applyHx(x,f.rows):(()=>{if(f.n!==x.n){x.n=f.n;stamp(x);return{ch:true}}return{ch:false}})()}catch(e){toast(e.message||String(e));return false}
  if(r.ch){await bakPut(x,s0,extra);after(x,r,quiet)}return true}
 async function saveGo(){const x=E&&E.x;if(!x)return;const was=dirty();if(!(await saveNow(false)))return;close(true);if(was)toast('Ders kaydedildi.'+(x.src==='hatalar'?'':' Geri almak için yeniden “Dersi düzenle”yi aç.'),4500)}

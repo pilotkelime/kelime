@@ -299,11 +299,52 @@ async function translateBatchToTr(lines,lang,target='tr'){
   }
   return out;
 }
+// v992 (Pilot 26.12, kılavuz L19): ÇEVİRİ PARMAK İZİ. "Derste kelime ekleyip çıkarınca çeviri düğmesi değişikliği fark etsin, çeviriyi yeni metne göre yapsın."
+// Her çeviri, çevrildiği cümlenin parmak iziyle durur: cue.trh (cues[].tr), x.trh (x.trs), x.translations[dil].ch / .sh (öbür hedef diller).
+// lxTrFresh(x): izi tutmayan (cümlesi değişmiş) çeviri silinir → çeviri düğmesi yalnız o cümleleri yeniden çevirir. Yeri değişen ama metni aynı cümle çevirisini yeni yerinde korur;
+// aynı cümle derste iki kez geçerse çeviri paylaşılır. İzi olmayan eski çeviri o anki metinle damgalanır (kabul edilir). My Mistakes (src hatalar) çevirisi hata kaydından gelir: dokunulmaz.
+// Kullanıcının elle yazdığı çeviri (cue.trM, Dersi düzenle) cümlesi aynı kaldıkça korunur; çeviri denetimi (lxTrCheck) onu değiştirmez.
+const trN=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();
+window.lxTrSig=function(s){s=trN(s);let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+s.length.toString(36)};
+// store {i:çeviri}, hs {i:iz}, src [şimdiki cümleler]. Döner {a: damgalanan, d: silinen, m: taşınan/paylaşılan}
+function trMapFresh(store,hs,src){const r={a:0,d:0,m:0},sig=src.map(s=>trN(s)?lxTrSig(s):''),pool=new Map(),keep=new Map();
+ for(const k of Object.keys(store)){const i=+k,v=store[k],s=hs[k];
+  if(!v||!(i>=0&&i<src.length&&sig[i])){if(v&&s){if(!pool.has(s))pool.set(s,[]);pool.get(s).push(v)}delete store[k];delete hs[k];r.d++;continue}
+  if(s==null){hs[k]=sig[i];r.a++;if(!keep.has(sig[i]))keep.set(sig[i],v);continue}
+  if(s===sig[i]){if(!keep.has(s))keep.set(s,v);continue}
+  if(!pool.has(s))pool.set(s,[]);pool.get(s).push(v);delete store[k];delete hs[k];r.d++}
+ for(const k of Object.keys(hs))if(!(k in store))delete hs[k];
+ sig.forEach((s,i)=>{if(!s||store[i])return;const a=pool.get(s);let v=a&&a.length?a.shift():keep.get(s);if(v){store[i]=v;hs[i]=s;keep.set(s,v);r.m++}});return r}
+window.lxTrFresh=function(x,o){o=o||{};if(!x||x.src==='hatalar'||typeof sentsOf!=='function')return 0;let a=0,d=0,m=0;const add=r=>{a+=r.a;d+=r.d;m+=r.m};
+ try{const C=Array.isArray(x.cues)?x.cues:[],cs=C.map(q=>q&&trN(q.t)?lxTrSig(q.t):''),pool=new Map(),keep=new Map();
+  C.forEach((q,i)=>{if(!q||!q.tr)return;const s=cs[i];if(q.trh==null){if(s){q.trh=s;a++}}else if(q.trh!==s){(pool.get(q.trh)||pool.set(q.trh,[]).get(q.trh)).push(q.tr);delete q.tr;delete q.trh;delete q.trM;d++;return}if(s&&!keep.has(s))keep.set(s,q.tr)});
+  C.forEach((q,i)=>{const s=cs[i];if(!q||q.tr||!s)return;const p=pool.get(s),v=p&&p.length?p.shift():keep.get(s);if(v){q.tr=v;q.trh=s;m++}});
+  const S=x.t?sentsOf(x).map(([b,e])=>String(x.t).slice(b,e).trim()):[];
+  if(x.trs&&typeof x.trs==='object'){x.trh=x.trh&&typeof x.trh==='object'?x.trh:{};add(trMapFresh(x.trs,x.trh,S))}
+  const T=x.translations;if(T&&typeof T==='object')for(const lg of Object.keys(T)){const g=T[lg];if(!g||typeof g!=='object')continue;
+   if(g.cues&&typeof g.cues==='object'){g.ch=g.ch||{};add(trMapFresh(g.cues,g.ch,C.map(q=>q&&q.t||'')))}
+   if(g.sentences&&typeof g.sentences==='object'){g.sh=g.sh||{};add(trMapFresh(g.sentences,g.sh,S))}}
+ }catch(e){return 0}
+ if(d||m){x.mt=Date.now();if(!o.noSave)try{save()}catch(e){}}else if(a&&!o.noSave)try{saveUi()}catch(e){}
+ return d};
+// Yeni çeviri yazılırken izi de yazılır (translateLesson, cümle modundaki tek cümle çevirisi).
+window.lxTrStamp=function(x,kind,i,target){try{const tr=(target||'tr')==='tr';if(kind==='cues'){const q=(x.cues||[])[i];if(!q)return;const s=lxTrSig(q.t);if(tr)q.trh=s;else{const g=x.translations[target];g.ch=g.ch||{};g.ch[i]=s}}
+ else{const z=sentsOf(x)[i];if(!z)return;const s=lxTrSig(String(x.t).slice(z[0],z[1]));if(tr){x.trh=x.trh&&typeof x.trh==='object'?x.trh:{};x.trh[i]=s}else{const g=x.translations[target];g.sh=g.sh||{};g.sh[i]=s}}}catch(e){}};
+// v992 bir kezlik: v989'da "Dersi düzenle" ile zamanlı cümlesi değişen derste eski çeviri cümlede kalıyordu. Düzenleme yedeğindeki (kv lesEdBak) eski hâliyle karşılaştırılır:
+// metni değişmiş ama çevirisi aynı kalmış cümlenin çevirisi silinir (yeniden çevrilir). Elle yazılan (trM) dokunulmaz.
+async function trSigMig(){if(!window.booted||typeof D==='undefined'||!Array.isArray(D.texts)||typeof dataDb!=='function'){setTimeout(trSigMig,2500);return}if(D.trSigMig>=1)return;
+ try{const db=await dataDb(),B=await new Promise((ok,no)=>{const r=db.transaction('kv').objectStore('kv').get('lesEdBak');r.onsuccess=()=>ok(r.result||{});r.onerror=()=>no(r.error)});let n=0;const fx=[];
+  for(const[id,b]of Object.entries(B||{})){const x=D.texts.find(t=>t&&t.id===id),old=b&&b.s&&b.s.cues;if(!x||x.src==='hatalar'||!Array.isArray(x.cues)||!Array.isArray(old))continue;let k=0;
+   for(const q of x.cues){if(!q||!q.tr||q.trM)continue;const o=old.find(c=>c&&c.a===q.a&&c.b===q.b);if(o&&trN(o.t)!==trN(q.t)&&trN(o.tr)===trN(q.tr)){delete q.tr;delete q.trh;k++}}
+   if(k){n+=k;x.mt=Date.now();fx.push(x)}}
+  D.trSigMig=1;save();if(n&&typeof queueLessonTranslations==='function')queueLessonTranslations(fx);return n}catch(e){D.trSigMig=1;try{save()}catch(_){}}}
+window.lxTrSigMig=trSigMig;setTimeout(trSigMig,3500);
 async function translateLesson(x,opts){
   opts=opts||{};
   if(!x)return;
   const target=opts.target||((opts.manual&&D.vtrLang)||'tr');
   if(!(target==='tr'||lxLangIs(target))||target===x.l)return;
+  try{if(typeof lxTrFresh==='function')lxTrFresh(x,{noSave:1})}catch(e){}
   if(opts.manual&&!opts.fromToggle){D.vtr=true;x.showTr=true;save();if(typeof syncLessonTrDom==='function')syncLessonTrDom(x)}
   let active=_trActive.get(x);if(!active){active=new Set();_trActive.set(x,active)}if(active.has(target))return;active.add(target);
   let changed=false;
@@ -320,7 +361,7 @@ async function translateLesson(x,opts){
       for(let p=0;p<todo.length;p+=20){
         const chunk=todo.slice(p,p+20);
         const trs=await translateBatchToTr(chunk.map(i=>x.cues[i].t),x.l,target);
-        chunk.forEach((idx,j)=>{if(trs[j]){if(nonTr)cueStore[idx]=trs[j];else x.cues[idx].tr=trs[j];changed=true}});
+        chunk.forEach((idx,j)=>{if(trs[j]){if(nonTr)cueStore[idx]=trs[j];else x.cues[idx].tr=trs[j];lxTrStamp(x,'cues',idx,target);changed=true}});
         if(changed){x.mt=Date.now();save();if(typeof syncLessonTrDom==='function')syncLessonTrDom(x)}
       }
     }
@@ -333,7 +374,7 @@ async function translateLesson(x,opts){
       for(let p=0;p<todo.length;p+=20){
         const chunk=todo.slice(p,p+20);
         const trs=await translateBatchToTr(chunk.map(i=>sents[i]),x.l,target);
-        chunk.forEach((idx,j)=>{if(trs[j]){if(nonTr)sentStore[idx]=trs[j];else x.trs[idx]=trs[j];changed=true}});
+        chunk.forEach((idx,j)=>{if(trs[j]){if(nonTr)sentStore[idx]=trs[j];else x.trs[idx]=trs[j];lxTrStamp(x,'sentences',idx,target);changed=true}});
         if(changed){x.mt=Date.now();save();if(typeof syncLessonTrDom==='function')syncLessonTrDom(x)}
       }
     }
@@ -361,7 +402,7 @@ const trStems=s=>new Set((String(s||'').toLocaleLowerCase('tr').match(/\p{L}{4,}
 window.lxTrAlien=function(src,old,g){if((String(src||'').match(/[\p{L}\p{N}'’-]+/gu)||[]).length<6||!window.trOk(src,g))return false;const A=trStems(old),B=trStems(g);if(A.size<2||B.size<2)return false;for(const w of A)if(B.has(w))return false;return true};
 const _trChk=new WeakMap();
 window.lxTrCheck=async function(x){if(!x||x.trV===1||x.src==='hatalar'||x.l==='tr'||(_trChk.get(x)||0)>Date.now()||navigator.onLine===false)return 0;_trChk.set(x,1/0);let n=0;try{
-  const rows=[];(x.cues||[]).forEach(q=>{if(q&&q.t&&q.tr)rows.push([q.t,q.tr,(v,o)=>{if(q.tr===o)q.tr=v}])});
+  const rows=[];(x.cues||[]).forEach(q=>{if(q&&q.t&&q.tr&&!q.trM)rows.push([q.t,q.tr,(v,o)=>{if(q.tr===o)q.tr=v}])});
   const t0=x.t;if(x.t&&x.trs&&typeof x.trs==='object')sentsOf(x).forEach(([a,b],i)=>{if(x.trs[i])rows.push([x.t.slice(a,b).trim(),x.trs[i],(v,o)=>{if(x.t===t0&&x.trs&&x.trs[i]===o)x.trs[i]=v}])});
   const src=[...new Set(rows.map(r=>r[0].replace(/\s+/g,' ').trim()).filter(s=>s.split(' ').length>=6))].slice(0,600),M=new Map();
   for(let p=0;p<src.length;p+=20){const c=src.slice(p,p+20),g=await gtxLines(c,x.l,'tr');if(!g.some(Boolean)){_trChk.set(x,Date.now()+3e5);return n}c.forEach((s,i)=>M.set(s,g[i]));await new Promise(r=>setTimeout(r,250))}
