@@ -2545,7 +2545,8 @@ body.vlmode.vl-controls-collapsed:not(.rdpagemode) #v:has(.rdctl){padding-bottom
 #v .vprog-count{color:var(--ink);text-shadow:0 0 3px var(--bg,#fff),0 0 3px var(--bg,#fff)}
 
 /* v339: Güncel: arka planda ekleme, eskileri yükle */
-.fdadd.busy{opacity:.85}
+.fdadd.adding{opacity:1;background:color-mix(in srgb,var(--accent,#0f8b8d) 78%,#fff)}/* v999: eski sınıf adı 'busy' tam ekran bekleme katmanının sınıfıyla çakışıyor, düğme ekranı boydan boya kaplıyordu */
+.fdadd.adding .fdspin{width:20px;height:20px;border-width:2.5px;margin-bottom:3px}
 .fdspin{display:inline-block;width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:fdsp .8s linear infinite}
 @keyframes fdsp{to{transform:rotate(360deg)}}
 .fdmore{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:56px;margin:12px 0;border-radius:16px;border:1px dashed var(--line);background:var(--soft,var(--card));color:var(--ink);font-weight:800;font-size:15px}

@@ -25,7 +25,7 @@ const r=await p.evaluate(async()=>{D.lang='en';D.texts=[];D.courses=[];D.feedSee
  const kinds=[['v',0,'VOA'],['b',0,'BBC'],['a',0,'6min'],['m',0,'mag'],['y',0,'yt'],['n',0,'wp-news'],['t',0,'wp-tfa'],['r',0,'wp-read'],['o',0,'wp-otd']];
  // arka plan davranışı: önizleme hemen kapanmalı, hemen "ekleniyor" durumu görünmeli
  feedSrcSet('all');
- await feedPreview('m',0);await wait(500);out.pvOpen=!!document.getElementById('fdpv');const t0=Date.now();const pr=feedAdd('m',0,1);out.pvClosedAtOnce=!document.getElementById('fdpv');out.syncMs=Date.now()-t0;out.queued=toasts.some(x=>/Ekleniyor/.test(x));await pr;out.done=toasts.some(x=>/✅ Ders eklendi: Sci article 0/.test(x));
+ await feedPreview('m',0);await wait(500);out.pvOpen=!!document.getElementById('fdpv');const t0=Date.now();const pr=feedAdd('m',0,1);out.pvClosedAtOnce=!document.getElementById('fdpv');out.syncMs=Date.now()-t0;/* v999: 'Ekleniyor' bildirimi yok, düğme döner; bitince 'Ders eklendi' kartı çıkar */out.queued=!toasts.some(x=>/Ekleniyor/.test(x));await pr;out.done=/Ders eklendi/.test((document.getElementById('lxAdded')||{}).textContent||'')&&/Sci article 0/.test(document.getElementById('lxAdded').textContent)&&!!document.querySelector('#lxAdded .la-go');document.getElementById('lxAdded')?.remove();
  out.dup=await (async()=>{const a=feedAdd('v',0),b2=feedAdd('v',0);await a;await b2;return D.texts.filter(t=>t.n==='VOA story 0').length})();
  for(const[k,i,nm]of kinds){if(nm==='VOA'||nm==='mag')continue;const n0=D.texts.length;await feedAdd(k,i);out[nm]=D.texts.length>n0}
  // Global News: yazılı metin yok -> Gemini ile döküm (kredi varken)

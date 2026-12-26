@@ -52,7 +52,7 @@ async function add(k,lqid,open){if(busy){try{toast('Önceki ders iniyor, birazda
  try{const P=await courseFile(c,true),C=P.courses&&P.courses[0];if(!C)throw new Error('Depodaki kurs dosyası boş.');
   const ls=lqid?C.lessons.filter(x=>x.lqid==lqid):C.lessons;if(!ls.length)throw new Error('Ders depoda bulunamadı.');
   const r=importPackData({kind:'kelime-dersleri',v:2,from:'depo',at:Date.now(),courses:[{...C,cat:c.cat||C.cat||'',lvl:C.lvl||c.lvl||null,lessons:ls}]});
-  say('');try{toast(lqid?'Ders eklendi':'✅ '+r.nL+' ders eklendi'+(r.nU?', '+r.nU+' ders güncellendi':''))}catch(e){}
+  say('');try{const one=lqid&&!open&&D.texts.find(x=>x&&x.l===c.l&&x.lqid==lqid);if(one&&window.lxLessonAdded)lxLessonAdded(one);else toast(lqid?'Ders eklendi':'✅ '+r.nL+' ders eklendi'+(r.nU?', '+r.nU+' ders güncellendi':''))}catch(e){}
   if(open&&lqid){const i=D.texts.findIndex(x=>x&&x.l===c.l&&x.lqid==lqid);const sh=document.getElementById('sh2');if(sh)sh.remove();if(i>=0){if(open===2)lxFinNext(i);else openL(i);return}}
   if(tab==='course'){document.getElementById('sh2')?.remove();const y=scrollY;draw();scrollTo(0,y);return}
   paint();const sh=document.getElementById('sh2');if(sh){if(sh.dataset.les)lessonSheet(k,sh.dataset.les);else courseSheet(k)}}

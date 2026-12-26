@@ -1824,3 +1824,7 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 ## 26.12.2026 — v998: KÜTÜPHANEDE 'EKLEDİKLERİM' SEKMESİ (L20) — Pilot 12:39 "manuel eklenenler LingQ'daki My Imports gibi bir yerde toplansın; güncelden, YouTube'dan çektiklerim; kütüphanede olmayanlar"
 - libshelf.js: LIB_KINDS'e 'mine' (Tümü ve Keşfet'ten sonra), libMine(t) = lxLesKind text|cues|wait (L18 ile tek ölçüt), libIx k.mine, libKindNow, libLessons; libSet('mine') gösterimi Dersler yapar, çıkınca eski gösterim döner.
 - lib-shelf ve lib-view-menu testleri 7 sekmeye göre güncellendi. Test: lib-mine-v998. Telefonda denenmedi.
+## v999: "Ders eklendi" kartı (26.12)
+- feed.js `window.lxLessonAdded(t,n)`: #lxAdded kartı (Dersi aç / ✕), kendiliğinden kapanmaz, ders açılınca kalkar. feedAdd, feedPaste ve depo.js tek ders eklemesi kullanır.
+- Hata kaynağı: `.fdadd.busy` sınıfı index.html'deki genel `.busy{position:fixed;inset:0}` ile çakışıyordu; sınıf `adding` oldu. Yeni sınıf adı verirken `busy` kullanma.
+- Kılavuz: L21 (L20 belgede başka oturumca kullanılmış, depo kopyasında yok).
