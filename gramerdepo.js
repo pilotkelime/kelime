@@ -1,0 +1,53 @@
+// v1022 (Pilot 26.12: "yeni eklenen ders için, mavi kelimelere yapılan hazırlık gibi gramer yönünden hazırlık yapılıp gelsin; depoda hata olmadan saklansın"; kılavuz G8).
+// DERSİN GRAMER HAZIRLIĞI. Akış kelime metinleriyle aynı yoldan gider:
+//  1) Telefon, hazırlığı olmayan dersin CÜMLELERİNİ Drive'daki "Metni Düzeltilecek" klasörüne koyar: gramer-is-<parti>.json (biçim lexora-gramer-is-v1).
+//  2) "Gramer hazırlama Lexora" görevi her ders için soruları yazar (tools/gramer-depo/KURALLAR.md), denetler ve "Metni Tamamlananlar"a koyar: gramer-<parti>.json (lexora-gramer-depo-v1).
+//  3) Telefon cevabı alır, HER soruyu yeniden denetler (lxGramDepo.valid) ve küçük ayrı veritabanında ('lexora-gramer') saklar. Denetimi geçmeyen soru saklanmaz.
+// Anahtar dersin kimliği değil, dil + cümlelerin özetidir (h): aynı ders başka cihazda ya da yeniden eklenince hazırlığı yine bulur; metni değişen dersin eski soruları kullanılmaz.
+// Soru cümlesi dersin cümlesiyle harfi harfine aynı olmak zorundadır (pre + cevap + post === cümle): depoya uydurma cümle giremez.
+(function(){
+const FIS='lexora-gramer-is-v1',FMT='lexora-gramer-depo-v1',MAXL=4,MAXS=150,AGAIN=3*864e5,MEM=new Map(),HK=new WeakMap();
+const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('lexora-gramer',1);r.onupgradeneeded=()=>{r.result.createObjectStore('q');r.result.createObjectStore('k')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const get=async(st,k)=>{try{const d=await idb();return await new Promise(ok=>{const g=d.transaction(st).objectStore(st).get(k);g.onsuccess=()=>{ok(g.result==null?null:g.result);d.close()};g.onerror=()=>{ok(null);d.close()}})}catch(e){return null}};
+const put=async(st,rows)=>{const d=await idb();await new Promise((ok,no)=>{const t=d.transaction(st,'readwrite'),o=t.objectStore(st);for(const[k,v]of rows)o.put(v,k);t.oncomplete=()=>{d.close();ok()};t.onerror=t.onabort=()=>{d.close();no(t.error||new Error('Gramer deposu yazılamadı'))}})};
+const norm=s=>String(s||'').replace(/\s+/g,' ').trim();
+const hash=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
+// Dersin cümleleri: Gramer modunun dersten soru kurarken kullandığı sırayla aynı (cues varsa onlar, yoksa sentsOf)
+function sents(x){try{const cu=(x.cues||[]).length?x.cues:null;return(cu?cu.map(q=>norm(q&&q.t)):sentsOf(x).map(([a,b])=>norm(x.t.slice(a,b))))}catch(e){return[]}}
+function key(x){if(!x||!x.l)return'';const sg=(x.t||'').length+':'+((x.cues||[]).length);const c=HK.get(x);if(c&&c.sg===sg)return c.h;const h=x.l+'-'+hash(sents(x).join('\n'));HK.set(x,{sg,h});return h}
+const words=s=>(s.match(/[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*/gu)||[]).length;
+const topics=l=>{try{return new Map(grTopics(l).map(t=>[t.id,t.name]))}catch(e){return new Map()}};
+// TEK DENETİM KAPISI. Geçmeyen soru null döner ve hiçbir yere yazılmaz.
+function valid(l,S,q,T){try{T=T||topics(l);const si=q.si;if(!Number.isInteger(si)||si<0||si>=S.length)return null;const s=S[si];if(!s||words(s)<4)return null;
+  const pre=String(q.pre==null?'':q.pre),ans=String(q.ans||''),post=String(q.post==null?'':q.post);if(pre+ans+post!==s)return null;if(!ans.trim()||ans!==ans.trim()||ans.length>40||/[\[\]|]/.test(s))return null;
+  if(!T.has(q.tp))return null;const O=(Array.isArray(q.opts)?q.opts:[]).map(o=>String(o||'').trim());if(O.length<2||O.length>3||O.some(o=>!o||o.length>40||/[\[\]|]/.test(o)))return null;
+  const lo=x=>x.toLocaleLowerCase(l);if(new Set(O.map(lo)).size!==O.length||O.some(o=>lo(o)===lo(ans)))return null;
+  const up=x=>x[0]!==x[0].toLocaleLowerCase(l);if(O.some(o=>up(o)!==up(ans)))return null;/* büyük/küçük harf cevabı ele vermesin */
+  const ex=norm(q.ex);if(ex.length<12||ex.length>170||!/[.!?)…]$/.test(ex))return null;
+  return{si,tp:q.tp,pre,ans,post,opts:O,ex}}catch(e){return null}}
+function clean(l,S,Q){const T=topics(l),seen=new Set(),out=[];for(const q of Array.isArray(Q)?Q:[]){const v=valid(l,S,q,T);if(!v||seen.has(v.si))continue;seen.add(v.si);out.push(v);if(out.length>=24)break}return out}
+const st=()=>{const P=D.gramPrep=D.gramPrep||{};P.sent=P.sent||{};P.got=P.got||{};P.open=P.open||{};return P};
+const okLesson=x=>x&&x.l&&typeof GR!=='undefined'&&GR[x.l]&&!x.del;
+function note(x){if(!okLesson(x))return;const h=key(x);if(h){const P=st();P.open[h]=Date.now();const ks=Object.keys(P.open);if(ks.length>400)for(const k of ks.sort((a,b)=>P.open[a]-P.open[b]).slice(0,100))delete P.open[k]}warm(x)}
+// Hazırlık isteyen dersler: önce son açılan, sonra en yeni eklenen. Soru kurulabilecek kadar cümlesi olmayan ders gönderilmez.
+function want(){const P=st(),now=Date.now(),out=[];for(const x of D.texts||[]){if(!okLesson(x))continue;const h=key(x);if(!h||P.got[h]!=null||(P.sent[h]&&now-P.sent[h]<AGAIN))continue;const S=sents(x);if(S.filter(s=>words(s)>=4&&s.length<=300).length<4)continue;out.push({x,h,S,r:Math.max(P.open[h]||0,x.at||0,x.mt||0)})}return out.sort((a,b)=>b.r-a.r)}
+let busy=false;
+async function send(inter){if(busy||typeof D==='undefined'||!window.booted||!window.lxDrvTx)return 0;const W=want().slice(0,MAXL);if(!W.length)return 0;busy=true;
+ try{const t=await lxDrv.ftok(!!inter),dir=await lxDrvTx.dirs(t),P=st(),b=Date.now().toString(36),body={format:FIS,batch:b,at:new Date().toISOString().slice(0,10),lessons:W.map(w=>({h:w.h,l:w.x.l,n:String(w.x.n||'').slice(0,120),s:w.S.slice(0,MAXS).map(s=>s.length>300?'':s)}))};
+  await lxDrvTx.outPut(t,dir.out,'gr'+b,'gramer-is-'+b+'.json',new Blob([JSON.stringify(body)],{type:'application/json'}),'application/json');const now=Date.now();for(const w of W)P.sent[w.h]=now;(D.txtOut=D.txtOut||{}).inn=D.txtOut.inn||dir.inn;P.inn=dir.inn;try{save()}catch(e){}return W.length}
+ catch(e){return 0}finally{busy=false}}
+// Cevap paketi: yalnız bu cihazdaki derslerin soruları alınır; her soru yeniden denetlenir.
+async function apply(j){if(!j||j.format!==FMT||!Array.isArray(j.lessons))throw new Error('Gramer paketi değil');const by=new Map();for(const x of D.texts||[])if(okLesson(x))by.set(key(x),x);const P=st(),rows=[];let n=0,bad=0;
+ for(const L of j.lessons){const x=by.get(L&&L.h);if(!x)continue;const S=sents(x),Q=clean(x.l,S,L.q);bad+=(Array.isArray(L.q)?L.q.length:0)-Q.length;rows.push([L.h,{l:x.l,q:Q,at:Date.now()}]);P.got[L.h]=Q.length;MEM.set(L.h,Q);n+=Q.length}
+ if(rows.length)await put('q',rows);try{save()}catch(e){}return{lessons:rows.length,n,bad}}
+async function take(inter){if(busy||typeof D==='undefined'||!window.booted||!window.lxDrvTx)return 0;const inn=(D.gramPrep||{}).inn||(D.txtOut||{}).inn;if(!inn)return 0;busy=true;let n=0;
+ try{const t=await lxDriveRoTok(!!inter),seen=(await get('k','seen'))||{},L=(await lxDrvTx.api('files?q='+encodeURIComponent("'"+inn+"' in parents and trashed=false and name contains 'gramer-'")+'&fields=files(id,name,size,modifiedTime,md5Checksum)&pageSize=200&orderBy=modifiedTime',t)).files||[];
+  for(const f of L){if(!/^gramer-[a-z0-9]+(-\d+)?\.json$/i.test(f.name))continue;const sg=f.md5Checksum||(f.modifiedTime+':'+f.size);const was=seen[f.id];if(was===sg||was===sg+'|'+(D.texts||[]).length)continue;/* yarım okunan paket yalnız ders listesi değişince yeniden denenir */
+   try{const j=JSON.parse((await(await lxDrvTx.api('files/'+f.id+'?alt=media',t,true)).text()).replace(/^\uFEFF/,''));const r=await apply(j);n+=r.n;/* bu cihazda dersi olmayan paket 'görüldü' sayılmaz: ders sonra eklenirse okunur */seen[f.id]=r.lessons===j.lessons.length?sg:sg+'|'+(D.texts||[]).length}catch(e){seen[f.id]=sg}}
+  await put('k',[['seen',seen]]);return n}catch(e){return 0}finally{busy=false}}
+async function warm(x){try{const h=key(x);if(!h||MEM.has(h))return MEM.get(h)||null;const r=await get('q',h);MEM.set(h,r&&Array.isArray(r.q)?clean(x.l,sents(x),r.q):null);return MEM.get(h)}catch(e){return null}}
+const have=x=>{const h=key(x);return h&&MEM.has(h)?(MEM.get(h)||[]):null};/* null = henüz belleğe alınmadı */
+window.lxGramDepo={key,sents,valid,clean,want,send,take,apply,warm,have,note,info:()=>{const P=st();return{sent:Object.keys(P.sent).length,got:Object.keys(P.got).length,n:Object.values(P.got).reduce((a,b)=>a+(+b||0),0)}},wipe:async()=>{MEM.clear();const d=await idb();await new Promise(ok=>{const t=d.transaction(['q','k'],'readwrite');t.objectStore('q').clear();t.objectStore('k').clear();t.oncomplete=t.onerror=()=>{d.close();ok()}})}};
+// Açık dersi not et (hazırlık sırası ve belleğe alma); gönderme ve alma, metin otomasyonunun döngüsüne bağlıdır (gemdrive.js lxAutoCycle / quick).
+setInterval(()=>{try{if(typeof D==='undefined'||!window.booted||document.visibilityState!=='visible')return;if((tab==='lesson'||tab==='vlesson')&&D.texts&&D.texts[cur])note(D.texts[cur])}catch(e){}},20000);
+})();

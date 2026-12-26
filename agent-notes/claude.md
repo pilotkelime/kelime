@@ -1953,3 +1953,10 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - Anlam bayrağı üç yerde durabilir: anlam kartında (c.flag), kökün fr/fy listesinde (kelime kartından konan), kökün w.flag'inde (kartın tamamı). rowHtml anlam satırında yalnız c.flag'e bakıyordu. Tek hesap: `lxRowFlag(w)`; lxFlagMatch (bayrak süzgeci) de onu kullanır.
 - `lxDictRowRefresh(keys)` artık kökü ve kök#1…#12 satırlarını da yeniler (yıldız ve anlam bayrağı kökte durur, liste anlam satırlarını gösterir).
 - Test: tests/sozluk-anlam-satiri-bayrak-v1020.cjs.
+## 26.12.2026 — v1022: dersin gramer hazırlığı (G8) — Pilot 18:11
+- Yeni dosya gramerdepo.js: iş dosyası (lexora-gramer-is-v1) → "Metni Düzeltilecek"; cevap (lexora-gramer-depo-v1) ← "Metni Tamamlananlar". IndexedDB 'lexora-gramer' (q: h → sorular, k: görülen dosyalar). Yedeğe / eşitlemeye girmez; D.gramPrep yalnız durum tutar (sent/got/open).
+- Anahtar h = dil + cümlelerin özeti (ders kimliği değil). lxGramDepo.valid TEK denetim kapısı; tools/gramer-depo/gramer.py aynı kuralları Python'da uygular (konu kimliklerini gramer.js'ten okur: GR'ye konu eklenince araç kendiliğinden bilir).
+- gemdrive.js: window.lxDrvTx={dirs,outPut,api,sig}; lxAutoCycle ve quick() içine send/take; takeText 'gramer-' dosyalarını atlar.
+- KONU KİMLİĞİ DEĞİŞTİRME: GR'deki kimlikler (art, kasus, konn, pass…) depodaki sorularda yazılı; değişirse o sorular telefonda reddedilir.
+- Görev: "Gramer hazırlama Lexora" (ayrı görev; "Metin tamamlama" isteminin içine konmadı, iş farklı ve o istem zaten çok uzun). Gerçek Drive ile henüz denenmedi.
+- Test: tests/gramer-hazirlik-v1022.cjs Drive'ı taklit eder, aracı gerçekten çalıştırır.

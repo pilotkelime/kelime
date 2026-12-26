@@ -251,7 +251,7 @@ async function sendText(inter,quiet){if(txBusy||typeof D==='undefined'||!window.
 async function txFile(f,t){const doc=f.mimeType==='application/vnd.google-apps.document';return new File([await api('files/'+f.id+(doc?'/export?mimeType=text%2Fplain':'?alt=media'),t,true)],f.name)}
 async function takeText(t,inter){const T=D.txtOut;if(!T||!T.inn||txBusy||!inter&&!calm())return 0;txBusy=true;let cards=0,held=0,wait='',roots=0,rdone=0;const bad=[];
  try{const L=(await api('files?q='+q("'"+T.inn+"' in parents and trashed=false")+'&fields=files(id,name,size,modifiedTime,md5Checksum,mimeType)&pageSize=200&orderBy='+q('modifiedTime desc'),t)).files||[];
-  for(const f of L.reverse()){const sid=/^duzeltme-/.test(f.name)?'m'+f.id:/^kok-/i.test(f.name)?'r'+f.id:f.id;/* v836: eski sürümün eksik uyguladığı kök dosyaları bir kez daha okunur *//* v817: base'li düzeltme dosyasını eski sürüm işaretlemişse yeniden okunur *//* v902: boş gidip sonradan taslak çeviri yazılan kartın reddedilmiş cevabı bir kez daha okunur; yalnız o kartlar uygulanır */const re=T.seen[sid]===sig(f)&&/^metin-/i.test(f.name)&&T.re902!==2&&Date.now()-Date.parse(f.modifiedTime)<4*864e5;if(T.seen[sid]===sig(f)&&!re||f.mimeType==='application/vnd.google-apps.folder')continue;txSay(f.name+' alınıyor…');
+  for(const f of L.reverse()){if(/^gramer-/i.test(f.name))continue;/* v1020: gramer paketlerini gramerdepo.js okur */const sid=/^duzeltme-/.test(f.name)?'m'+f.id:/^kok-/i.test(f.name)?'r'+f.id:f.id;/* v836: eski sürümün eksik uyguladığı kök dosyaları bir kez daha okunur *//* v817: base'li düzeltme dosyasını eski sürüm işaretlemişse yeniden okunur *//* v902: boş gidip sonradan taslak çeviri yazılan kartın reddedilmiş cevabı bir kez daha okunur; yalnız o kartlar uygulanır */const re=T.seen[sid]===sig(f)&&/^metin-/i.test(f.name)&&T.re902!==2&&Date.now()-Date.parse(f.modifiedTime)<4*864e5;if(T.seen[sid]===sig(f)&&!re||f.mimeType==='application/vnd.google-apps.folder')continue;txSay(f.name+' alınıyor…');
    try{const base=f.name.replace(/\.json.*$/i,''),nm=Object.keys(T.pk||{}).find(n=>n.replace(/\.json$/,'')===base),pid=nm&&T.pk[nm],skip=new Set();const file=await txFile(f,t);
     // v834: kök bağı düzeltme dosyası (kok-*.json) aynı klasörden alınır
     if(/^kok-/i.test(f.name)){const j=JSON.parse((await file.text()).replace(/^\uFEFF/,''));if(j.format!=='lexora-root-fix-v1')throw Error('Kök dosyası değil');
@@ -341,10 +341,10 @@ window.lxDepoPush=async function(inter){if(ekBusy||typeof D==='undefined'||!wind
  catch(e){try{localStorage.setItem(EKT,JSON.stringify({at:0,err:String(e&&e.message||e).slice(0,120)}))}catch(z){}return null}finally{ekBusy=false}};
 const ekDue=()=>{try{const s=JSON.parse(localStorage.getItem(EKT)||'{}');return Date.now()-(s.at||0)>6*3600e3}catch(e){return true}};
 // v835: "Eşitle" tek düğme: eşitleme bitince otomasyon kutuları da işlenir (telefondaki yeni kelime/bayraklar Drive'a, hazır metin/resim/kök düzeltmeleri telefona)
-window.lxAutoCycle=async()=>{if(!localStorage.getItem(CID)||!allowed())return;for(const f of[()=>sendOut(false,true),()=>sendText(false),()=>run(false),()=>sendText(false),()=>lxDepoPush(false),()=>qAuto(),()=>window.lxYedek&&lxYedek.auto()]){try{await f()}catch(e){}}};
+window.lxAutoCycle=async()=>{if(!localStorage.getItem(CID)||!allowed())return;for(const f of[()=>sendOut(false,true),()=>sendText(false),()=>run(false),()=>sendText(false),()=>window.lxGramDepo&&lxGramDepo.send(false),()=>window.lxGramDepo&&lxGramDepo.take(false),()=>lxDepoPush(false),()=>qAuto(),()=>window.lxYedek&&lxYedek.auto()]){try{await f()}catch(e){}}};
 function auto(){try{if(typeof D==='undefined'||!window.booted||document.visibilityState!=='visible'||!navigator.onLine)return;if(!allowed()||!localStorage.getItem(CID))return;if(!busy)setTimeout(()=>{if(!busy)sendOut(false).then(()=>sendText(false)).then(async()=>{/* v835: bekleyen paket olmasa da bakılır (kök düzeltmesi, elle konan düzeltme dosyası) */if((D.txtOut||{}).inn)await takeText(await tok(false),false)}).then(()=>sendText(false)).then(()=>ekDue()?lxDepoPush(false):0).catch(()=>{})},20000);if(Date.now()-(st().last||0)<EVERY)return;run(false)}catch(e){}}
 // v836: düğmeye basmak gerekmez: hazır metin ve kök düzeltmelerine uygulama açıkken 5 dakikada bir bakılır
-async function quick(){try{if(typeof D==='undefined'||!window.booted||document.visibilityState!=='visible'||!navigator.onLine||!allowed()||!localStorage.getItem(CID)||busy||txBusy||!(D.txtOut||{}).inn||!calm())return;await takeText(await tok(false),false)}catch(e){}}
+async function quick(){try{if(typeof D==='undefined'||!window.booted||document.visibilityState!=='visible'||!navigator.onLine||!allowed()||!localStorage.getItem(CID)||busy||txBusy||!(D.txtOut||{}).inn||!calm())return;await takeText(await tok(false),false);try{if(window.lxGramDepo){await lxGramDepo.take(false);await lxGramDepo.send(false)}}catch(e){}}catch(e){}}
 window.lxQuickTake=quick;setInterval(quick,5*60000);
 document.addEventListener('visibilitychange',()=>{setTimeout(auto,4000);setTimeout(quick,6000)});setTimeout(auto,15000);setInterval(auto,30*60000);
 // ---------- v868: HIZLI YEDEK ----------
@@ -399,7 +399,7 @@ async function qRestore(b){const e=document.getElementById('lxQbList'),when=new 
  try{const o=await qRead(b.dataset.f,b.dataset.r);
   m.textContent='Geri yükleniyor…';await qApply(o);go('lib');toast('✅ '+when+' yedeği geri yüklendi: '+o.words.toLocaleString('tr')+' kelime. Drive eşitlemesi duraklatıldı.',6000)}
  catch(x){m.textContent='Geri yüklenemedi: '+x.message;document.querySelectorAll('#lxQbList button').forEach(x=>x.disabled=false)}}
-window.lxDrv={ftok,fapi,getAgain,q,calm,qDir,DV3,UP3,FS,FT};
+window.lxDrv={ftok,fapi,getAgain,q,calm,qDir,DV3,UP3,FS,FT};window.lxDrvTx={dirs,outPut,api,sig};/* v1020: gramer hazırlığı (gramerdepo.js) aynı klasörleri ve aynı yükleme yolunu kullanır */
 window.lxQuick={latest:qLatest,now:()=>qBackup(true),auto:qAuto,list:qList,restore:qRestore,err:()=>qSt().err||''};
 setTimeout(qAuto,90000);setInterval(qAuto,30*60000);
 })();
