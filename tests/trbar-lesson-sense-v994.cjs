@@ -18,10 +18,10 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert
   const W0=D.words[K];tab='study';lessonWordStudy={lesson:D.texts[0]};o.s0=[studySenseOne(W0),studyField(W0,'tr'),(picsFor(W0).match(/<img /g)||[]).length,/p0\.png/.test(picsFor(W0))];
   DV++;lessonWordStudy={lesson:D.texts[1]};o.s1=[studySenseOne(W0),studyField(W0,'tr'),(picsFor(W0).match(/<img /g)||[]).length,/p1\.png/.test(picsFor(W0))];
   lessonWordStudy=null;o.s2=[studySenseOne(W0),studyField(W0,'tr'),(picsFor(W0).match(/<img /g)||[]).length];
-  // derste anlam çözülemezse hepsi
+  // derste anlam çözülemezse 1. anlam (v1008)
   DV++;D.texts.push({id:'u',l,c:'c',n:'U',t:S[0]});lessonWordStudy={lesson:D.texts[3]};o.s3=[studySenseOne(W0),studyField(W0,'tr')];lessonWordStudy=null;
   return o},l);
  const J=l+JSON.stringify(r);
  for(const k in r.on)assert(r.on[k]>=2,k+' çizgi açık '+J);assert(r.inRow&&r.stay&&r.pref===false&&r.cls,J);for(const k in r.off)assert.equal(r.off[k],0,k+' çizgi kapalı '+J);assert(r.def,J);assert.deepEqual(r.back,[true,false],J);
- assert.deepEqual(r.s0,[0,'banka',1,true],J);assert.equal(r.s1[0],1,J);assert.equal(r.s1[2],1,J);assert(r.s1[3]&&!/banka/.test(r.s1[1]),J);assert.deepEqual(r.s2.slice(0,1),[-1],J);assert(/banka/.test(r.s2[1])&&/\//.test(r.s2[1])&&r.s2[2]===2,J);assert.equal(r.s3[0],-1,J);
+ assert.deepEqual(r.s0,[0,'banka',1,true],J);assert.equal(r.s1[0],1,J);assert.equal(r.s1[2],1,J);assert(r.s1[3]&&!/banka/.test(r.s1[1]),J);assert.deepEqual(r.s2.slice(0,1),[-1],J);assert(/banka/.test(r.s2[1])&&/\//.test(r.s2[1])&&r.s2[2]===2,J);assert.equal(r.s3[0],0,J);/* v1008: dersten çalışırken çözülemeyen anlamda da tek anlam (1.) */
  assert.deepEqual(er.filter(e=>!/allow-same-origin/.test(e)),[],J);await p.context().close()}await b.close();console.log('PASS trbar-lesson-sense-v994')})().catch(e=>{console.error(e);process.exit(1)});

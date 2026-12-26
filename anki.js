@@ -338,6 +338,12 @@ function lxSetSenseLv(k,i,lv){const w=D.words[k];if(!w)return;const T=senseList(
  const c=D.words[k+'#'+(i+1)];if(c&&c.of===k){const of=c.of;delete c.of;try{setLevel(c,lv)}finally{c.of=of}if(lv<5){c.susp=false}else c.susp=true}
  const m=Math.min(...T.map((_,j)=>w.sl[j]!=null?+w.sl[j]:lxSenseLvOf(k,j)));setLevel(w,m);if(m>=5)w.susp=true;DV++;save();
  const p=document.getElementById('lxsl');if(p)p.outerHTML=lxSensePanel(k);toast(`${i+1}. anlam → ${lv==5?'biliniyor':'seviye '+lv} · kelime: ${m>=5?'biliniyor':'seviye '+m}`)}
+// v1008 (Pilot 26.12, butt: 3. anlam seviye 1, kelime "biliniyor"; kılavuz A7): kelime ancak BÜTÜN anlamları bilinince bilinir. Bilinen kelimeye yeni anlam eklenince (metin düzeltmesi, anlam ekleme, bölme) kelime en zayıf anlamın seviyesine iner; bütün anlamlar bilinince yeniden bilinen olur.
+// Her yazma yolu bunu çağırır; eski kartlar açılışta bir kez onarılır (D.slFixV).
+function lxSlFix(k){const w=D.words[k];if(!w||w.of||w.sn||!w.sl||!(w.s==1||w.s==2))return false;const T=senseList(w.tr).length;if(T<2)return false;const was=w.s==2;let m=5;for(let j=0;j<T;j++){if(w.sl[j]==null)w.sl[j]=was?5:(+w.lv||1);if(+w.sl[j]<m)m=+w.sl[j]}for(const j of Object.keys(w.sl))if(+j>=T)delete w.sl[j];
+ if(was&&m<5){setLevel(w,m);return true}if(!was&&m>=5){setLevel(w,5);w.susp=true;return true}return false}
+function lxSlRepair(){try{if(typeof D==='undefined'||!D.words||D.slFixV>=1)return 0;let n=0;for(const k in D.words)try{if(lxSlFix(k))n++}catch(_){}D.slFixV=1;if(n){try{DV++}catch(_){}}save();return n}catch(_){return 0}}
+(function w8(){if(typeof window==='undefined')return;if(window.booted&&typeof D!=='undefined'&&D.words)setTimeout(lxSlRepair,4000);else setTimeout(w8,1500)})();
 function lxSensePanel(k){try{const w=D.words[k];if(!w)return'';const T=senseList(w.tr);if(T.length<2)return'';
  return`<div id="lxsl" class="lxsl"><small>Her anlam için hatırlama seviyesi</small>${T.map((t,i)=>{const v=lxSenseLvOf(k,i);return`<div class="lxsl-r"><span class="lxsl-t" style="color:var(--m${i%5})">${i+1}. ${esc(String(t).replace(/<[^>]*>/g,''))}</span><span class="lxsl-b">${[1,2,3,4,5].map(n=>`<button type="button" class="${v==n?'on l'+n:''}" aria-label="${i+1}. anlam ${n==5?'biliniyor':'seviye '+n}" onclick="lxSetSenseLv('${esc(k)}',${i},${n})">${n==5?'✓':n}</button>`).join('')}</span></div>`}).join('')}</div>`}catch(e){return''}}
 function revOne(key){if(!D.words[key])return false;rv={deck:'@L:'+key.split(':')[0],ans:false,undo:null,only:key};document.body.classList.add('reviewing');revShow();return true}

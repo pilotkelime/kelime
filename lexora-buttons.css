@@ -163,3 +163,36 @@ body.study-card-mode #p .study-card-actions>button[onclick^="q.flip"]:not(#_){ba
 #sh .lqh{gap:6px}#sh .lqh>.lx-cstar,#sh .lqh>#z{margin-left:0!important;margin-right:0!important;flex:none}
 #sh .lqh>.lqw:not(#_){flex:0 1 auto;min-width:0;overflow-wrap:anywhere}#sh .lqh>.lqp:not(#_){flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .drow .di>.dstar{display:inline-block!important;width:auto;margin:0 0 0 6px;line-height:1}.drow .dstar .lx-star{width:16px;height:16px;vertical-align:-2px}
+
+/* v1008: ders sonu. Sayfa modunda da ekran kayar; "Sonraki derse geç" küçük çubuk + ✕ */
+body.rdpagemode :has(>.lxfin.inpage){overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.lxfin-nextw{flex:none;display:flex;align-items:center;gap:8px;width:calc(100% - 24px);max-width:616px;margin:6px auto calc(8px + env(safe-area-inset-bottom));box-sizing:border-box}
+.lxfin.inpage>.lxfin-nextw{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));width:100%;z-index:3}
+.lxfin .lxfin-nextw>.vfin.lxfin-next:not(#_){position:static!important;flex:1 1 auto;min-width:0;width:auto!important;margin:0!important;min-height:48px!important;padding:5px 12px!important;border-radius:14px!important;gap:10px}
+.lxfin .lxfin-nextw .lxfin-next img{width:40px;height:36px;border-radius:8px}
+.lxfin .lxfin-nextw .lxfin-next small{font-size:12px!important;line-height:1.2}.lxfin .lxfin-nextw .lxfin-next b{font-size:15px!important;line-height:1.2}
+.lxfin-nx:not(#_){flex:0 0 48px;width:48px;height:48px;min-height:48px;padding:0;display:grid;place-items:center;border-radius:14px;border:1px solid var(--lxb-line,#d9d2c3);background:var(--card,#fff);color:inherit;box-shadow:0 6px 16px rgba(20,60,35,.16)}
+.lxfin-nx svg{width:20px;height:20px}
+.lxfin-nextw.docked{position:static!important;margin:18px auto 8px;width:100%}.lxfin-nextw.docked>.lxfin-nx{display:none}
+
+/* v1008: biten ders etiketi (ana sayfa, kütüphane, kurs listesi) + okuma ekranı */
+.dbadge.lx-done-b:not(#_){left:8px;top:8px;width:auto;height:24px;padding:0 9px 0 6px;border-radius:12px;gap:3px;font-size:12.5px;font-weight:800;line-height:1;background:#1f9d5c;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:2}
+.dbadge.lx-done-b svg{width:14px;height:14px;stroke-width:3}
+.lx-done-t{color:#1f9d5c;font-weight:800}
+.rdt .rdt-done{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#1f9d5c;color:#fff;margin-right:6px;vertical-align:-3px}.rdt .rdt-done svg{width:12px;height:12px;stroke-width:3.2}
+.pgnav>button.pgdone.was:not(#_){background:#1f9d5c!important;color:#fff!important}
+
+/* v1008: hızlı bakışta biçimin kendi çevirisi (liste ve seviyeler köke aittir) */
+.lxpk .lxpk-ownn,.lxpk .lxpk-rootn{display:block;font-size:12px;line-height:1.25;opacity:.62;margin:1px 0 0 30px}.lxpk .lxpk-rootn{margin:8px 0 2px 0;padding-top:7px;border-top:1px dashed color-mix(in srgb,currentColor 22%,transparent);opacity:.7}
+
+#sh .richl{margin:6px 0 2px;text-align:center;font-size:13px;opacity:.7}
+
+/* v1008: Öğren. Resimsiz soruda kelime üst düğmelere yapışmaz, kendi alanında ortada durur */
+#v .qbox:has(>.sstrip):not(:has(img.pic)){padding-bottom:0!important}
+#v .qbox:has(>.sstrip):not(:has(img.pic)) h2{margin:6px -10px 0!important;padding:30px 12px 32px;border-top:1px solid color-mix(in srgb,currentColor 10%,transparent);font-size:clamp(30px,9vw,40px);line-height:1.15}
+#v #p.fit1 .qbox:has(>.sstrip):not(:has(img.pic)) h2{padding:14px 12px 16px}
+/* v1008: çalışma ayarları. Bölüm başlığı + anahtar satırları */
+.so-qlabel.so-sec{display:block;margin:14px 0 6px}.so-sw{display:grid;gap:8px}.so-sw>.so-audio{margin:0}.so-audio.off{opacity:.5}
+/* v1008: Cümle kur. Türkçe çeviri düğmeyle açılır */
+.sb-ask{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px}.sb-askt{flex:0 1 auto;min-width:0;text-align:center}.sb-askh{opacity:.55;font-size:14px}
+.sb-askb{flex:0 0 44px;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:12px;border:1px solid var(--lxb-line,#d9d2c3);background:var(--card,#fff);font-size:20px;color:inherit}.sb-askb svg{width:22px;height:22px}.sb-askb.on{border-color:var(--ac,#0d7e80);background:color-mix(in srgb,var(--ac,#0d7e80) 12%,var(--card,#fff))}

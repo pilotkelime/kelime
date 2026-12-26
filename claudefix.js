@@ -208,6 +208,7 @@ delete w.posq;delete w.sckCtx;delete w.misq;delete w.prep;
  if(gs.size)w.gs=[...gs].sort((a,b)=>a-b);else delete w.gs;
  if(Object.keys(gsh).length)w.gsh=gsh;else delete w.gsh;
  if(N>1||snap.sl)w.sl=sl; // Editing text is not a review. Preserve the parent schedule and learning status.
+ if(N>1||snap.sl)w._slf=1; // v1008: bilinen kelimeye yeni anlam geldiyse kelime en zayıf anlama iner (A7); aşağıda, kayıt bitince
  if(Object.keys(alt).length)w.alt=alt;else delete w.alt;
  // Anlam kartları anlamıyla birlikte taşınır (zamanlama sc nesnenin içinde)
  const had=Object.keys(kids).length;
@@ -218,7 +219,7 @@ delete w.posq;delete w.sckCtx;delete w.misq;delete w.prep;
  }
  // sarı bayrak (metin hatası) düzeltme gelince kalkar
  if(w.flag===2)w.flag=0;delete w.fy;if(w.fr){const m=[];S.forEach((s,i)=>{if(w.fr.includes(s.from))m.push(i)});if(m.length)w.fr=m;else delete w.fr}for(let i=1;i<=8;i++){const x=D.words[k+'#'+i];if(x&&x.flag===2)x.flag=0}
- delete w.spl;w.amod=Date.now();if(window.lxUmDone)lxUmDone(k);
+ delete w.spl;w.amod=Date.now();if(w._slf){delete w._slf;try{lxSlFix(k)}catch(_){}}if(window.lxUmDone)lxUmDone(k);
  return {added:S.filter(s=>s.from<0).length,moved:S.some((s,i)=>s.from>=0&&s.from!==i),redraw:rd.size}
 }
 const LX_UNDO='claudeFixUndo';

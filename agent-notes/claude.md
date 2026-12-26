@@ -1878,3 +1878,14 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 ## v1007 (26.12): metin otomasyonunda dil payı (S11)
 - claudefix.js LX_LANG_SHARE {en:45,de:45,ru:10} + lxLangMix(list,key,cls): öncelik kümeleri sırasını korur, sayım kümeler arasında sürer; kayıtsız dilin ağırlığı 5. Kullanan: gemdrive.js sendText (wait), lxAudRows.
 - “Metin tamamlama Lexora” görevi (trig_01S1rGLj5cRmBM5cJcdFzvAM) 16'dan çok paket beklerse aynı payla seçer. Test: dil-payi-v1007.
+
+## 26.12.2026 — v1008 (v1007 başka oturumun S11 işi): Pilot 14:58–15:13 arası 10 iş
+- streaming → stream: `lxRich(w)` (lemma.js) = lem bağlı + kendi anlamı + kendi resmi/notu/ipucu. Rich biçimde card(): mv=w, ok=k, vb=w, pairsHtml'e base verilmez, anlam satırlarında seviye düğmesi yok (slPills noLv), alttaki seviye lxQuickLevel ile köke yazılır. ctxSi rich biçimde null döner (kökün genel seviyesi). Balon (lxWordTap) aynı kuralla vb seçer; rich değilse ve kökün anlamı varsa liste köktendir, biçim çevirisi `ownLine` satırıdır. Kartın iğnesi = lxCtx(...).sure (balonla aynı).
+- butt: claudefix apply bilinen kelimeye from:0 anlam ekleyince sl[j]=1 yazıyor ama w.s=2 kalıyordu. `lxSlFix(k)` (anki.js): s==2 ve min(sl)<5 → setLevel(min); s==1 ve hepsi 5 → bilinen. claudefix apply sonunda çağrılır; `lxSlRepair` açılışta bir kez (D.slFixV=1) bütün kelimeleri gezer. Bilinen sayısı bu yüzden biraz düşebilir, Lexi'ye yeni anlam kartı gelir.
+- Ders sonu: sayfa modunda body overflow gizli olduğundan ekran kaymıyordu → `:has(>.lxfin.inpage)` kutusu kayar. `.lxfin-nextw` + `lxNextDock` (window._lxNextOff = ders kimliği).
+- Biten ders: `lxDoneB(t)`; ana sayfa kartında eskiden hiç işaret yoktu ("Sayfa 13/13" yazıyordu).
+- readerPrefsMenu: yeni açılışta window.rpSecOpen={} (eskiden son açık bölüm hatırlanıyordu).
+- Çalışma: studySenseOne dersten çalışırken -1 dönmez; Kart modu `studySenseView` ile tek anlam; Cümle kur `sbGood`; Türkçe `q.trOn`; ayarlar so-sw anahtarları.
+- Gramer G5: grLessonBank kalıpları; fiilin yalın hâli yalnız D.words'te varsa (lemmaCands). ELLE DENETLENMEDİ.
+- Testler: ders-sonu-calisma-v1008 (yeni). Güncellenen beklentiler: trbar-lesson-sense-v994 (s3), lesson-build-sentence-v793 (gizli Türkçe), finish-screen (çubuk sarmalı). dict-sense-sheet bu değişiklikten ÖNCE de kırıktı (lxI tanımsız, vm bağlamı).
+- AÇIK (Pilot 15:28): videolu/sesli derste baştan oynat düğmesi; takip çizgisi ile kelime altı anlam arasında boşluk.
