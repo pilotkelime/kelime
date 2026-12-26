@@ -181,7 +181,127 @@ Das Auto meines [älteren] Bruders ist kaputt.|ältere,älterer|Genitiv'de artik
 Guten Morgen, [lieber] Thomas!|liebe,lieben|Artikelsiz eril hitap: sıfat -er alır.|Günaydın sevgili Thomas!
 Ich wünsche dir einen [schönen] Tag.|schöne,schöner|Eril Akkusativ: einen schönen Tag.|Sana güzel bir gün dilerim.
 Mit [freundlichen] Grüßen.|freundliche,freundlicher|Artikelsiz çoğul Dativ: sıfat -en alır.|Saygılarımla.
-Das ist das [beste] Restaurant der Stadt.|bestes,besten|das + nötr yalın hâl: sıfat -e alır.|Bu, şehrin en iyi restoranı.`]],
+Das ist das [beste] Restaurant der Stadt.|bestes,besten|das + nötr yalın hâl: sıfat -e alır.|Bu, şehrin en iyi restoranı.`],
+['konj2','Konjunktiv II',`Wenn ich Zeit [hätte], würde ich dich besuchen.|habe,hatte|Gerçek olmayan koşul: haben → hätte.|Vaktim olsaydı seni ziyaret ederdim.
+Wenn ich reich [wäre], würde ich ein Haus kaufen.|bin,war|Gerçek olmayan koşul: sein → wäre.|Zengin olsaydım bir ev alırdım.
+Wenn ich Geld hätte, [würde] ich nach Japan reisen.|werde,wurde|Gerçek olmayan sonuç: würde + mastar.|Param olsaydı Japonya'ya giderdim.
+An deiner Stelle [würde] ich zum Arzt gehen.|werde,wurde|An deiner Stelle (senin yerinde olsam) → würde + mastar.|Senin yerinde olsam doktora giderdim.
+Wenn ich du [wäre], würde ich das nicht tun.|bin,war|Gerçek olmayan durum: sein → wäre.|Senin yerinde olsam bunu yapmazdım.
+Wenn er mehr Zeit [hätte], käme er öfter.|hat,hatte|Gerçek olmayan koşul: haben → hätte.|Daha çok vakti olsaydı daha sık gelirdi.
+Wenn ich doch nur mehr Geld [hätte]!|habe,hatte|Dilek cümlesi (keşke): Konjunktiv II kullanılır.|Keşke daha çok param olsaydı!
+Wenn sie doch hier [wäre]!|ist,war|Dilek cümlesi (keşke): sein → wäre.|Keşke o burada olsaydı!
+Er tut so, als ob er alles [wüsste].|weiß,wusste|als ob (sanki) → Konjunktiv II: wissen → wüsste.|Sanki her şeyi biliyormuş gibi davranıyor.
+Wenn ich das gewusst [hätte], wäre ich gekommen.|habe,hatte|Geçmişte gerçekleşmemiş koşul: hätte + Partizip.|Bunu bilseydim gelirdim.
+Wenn er früher gekommen [wäre], hätte er sie gesehen.|ist,war|Geçmişte gerçekleşmemiş koşul: sein alan fiilde wäre + Partizip.|Daha erken gelseydi onu görürdü.
+Ich [hätte] dich angerufen, wenn ich deine Nummer gehabt hätte.|habe,hatte|Geçmişte gerçekleşmemiş sonuç: hätte + Partizip.|Numaran bende olsaydı seni arardım.
+Wir [wären] gern länger geblieben, aber wir hatten keine Zeit.|sind,waren|Gerçekleşmemiş istek: wären + Partizip.|Daha uzun kalmak isterdik ama vaktimiz yoktu.
+Wenn ich fliegen [könnte], wäre ich schon bei dir.|kann,konnte|Gerçek olmayan koşul: können → könnte.|Uçabilseydim çoktan yanında olurdum.
+Wenn du früher aufstehen [würdest], hättest du mehr Zeit.|wirst,wurdest|Gerçek olmayan koşul: würdest + mastar.|Daha erken kalksan daha çok vaktin olurdu.
+Wenn wir ein Auto [hätten], müssten wir nicht mit dem Bus fahren.|haben,hatten|Gerçek olmayan koşul: haben → hätten.|Arabamız olsaydı otobüsle gitmek zorunda kalmazdık.
+Wenn ihr hier [wärt], könnten wir zusammen essen.|seid,wart|Gerçek olmayan koşul: ihr seid → ihr wärt.|Burada olsaydınız birlikte yemek yiyebilirdik.
+Wenn es nicht so teuer [wäre], würde ich es kaufen.|ist,war|Gerçek olmayan koşul: sein → wäre.|Bu kadar pahalı olmasaydı alırdım.
+Wenn ich besser Deutsch sprechen [könnte], würde ich in Berlin arbeiten.|kann,konnte|Gerçek olmayan koşul: können → könnte.|Daha iyi Almanca konuşabilseydim Berlin'de çalışırdım.
+Wenn ich nicht arbeiten [müsste], würde ich mehr reisen.|muss,musste|Gerçek olmayan koşul: müssen → müsste.|Çalışmak zorunda olmasaydım daha çok gezerdim.
+Wenn du mich gefragt [hättest], hätte ich dir geholfen.|hast,hattest|Geçmişte gerçekleşmemiş koşul: hättest + Partizip.|Bana sorsaydın sana yardım ederdim.
+Wenn sie den Bus nicht verpasst [hätte], wäre sie pünktlich gewesen.|hat,hatte|Geçmişte gerçekleşmemiş koşul: hätte + Partizip.|Otobüsü kaçırmasaydı vaktinde gelmiş olurdu.
+Wenn ich an deiner Stelle [wäre], würde ich kündigen.|bin,war|Gerçek olmayan durum: sein → wäre.|Senin yerinde olsam istifa ederdim.
+Wenn das Wetter besser [wäre], könnten wir schwimmen gehen.|ist,war|Gerçek olmayan koşul: sein → wäre.|Hava daha iyi olsaydı yüzmeye gidebilirdik.
+Was [würdest] du tun, wenn du im Lotto gewinnen würdest?|wirst,wurdest|Hayalî durum sorulurken würdest + mastar.|Piyangoyu kazansan ne yapardın?
+Wenn ich mehr Geld hätte, [könnte] ich mir ein Auto kaufen.|kann,konnte|Gerçek olmayan sonuç: können → könnte.|Daha çok param olsaydı kendime bir araba alabilirdim.
+Wenn er hier wäre, [wüsste] er, was zu tun ist.|weiß,wusste|Gerçek olmayan sonuç: wissen → wüsste.|Burada olsaydı ne yapılacağını bilirdi.
+Wenn ich Zeit hätte, [käme] ich gern mit.|komme,kam|Gerçek olmayan sonuç: kommen → käme.|Vaktim olsaydı seve seve gelirdim.
+Wenn wir gestern Zeit gehabt hätten, [wären] wir gekommen.|sind,waren|Geçmişte gerçekleşmemiş sonuç: wären + Partizip.|Dün vaktimiz olsaydı gelirdik.
+Wenn du mir geholfen hättest, [hätte] ich es geschafft.|habe,hatte|Geçmişte gerçekleşmemiş sonuç: hätte + Partizip.|Bana yardım etseydin başarırdım.`],
+['dpass','Passiv (edilgen)',`Das Haus [wird] gerade gebaut.|hat,werden|Passiv: werden + Partizip; tekil özne ile wird.|Ev şu anda yapılıyor.
+Die Briefe [werden] jeden Tag gebracht.|wird,haben|Passiv: çoğul özne ile werden.|Mektuplar her gün getirilir.
+Das Auto [wurde] gestern repariert.|wurden,hat|Passiv geçmiş zaman: wurde + Partizip.|Araba dün tamir edildi.
+Die Fenster [wurden] letzte Woche geputzt.|wurde,haben|Passiv geçmiş zaman, çoğul: wurden.|Pencereler geçen hafta silindi.
+Hier [wird] Deutsch gesprochen.|werden,hat|Passiv: wird + Partizip.|Burada Almanca konuşulur.
+Das Buch ist von einem Türken geschrieben [worden].|geworden,werden|Passiv Perfekt: ist + Partizip + worden (geworden değil).|Kitap bir Türk tarafından yazılmış.
+Der Dieb ist gestern verhaftet [worden].|geworden,werden|Passiv Perfekt: ist … worden.|Hırsız dün tutuklandı.
+Die Rechnung muss heute bezahlt [werden].|worden,wird|Modal fiil + Partizip + werden.|Fatura bugün ödenmeli.
+Das Zimmer muss noch aufgeräumt [werden].|worden,geworden|Modal fiil + Partizip + werden.|Odanın daha toplanması gerekiyor.
+Der Brief wurde [von] meiner Mutter geschrieben.|bei,aus|İşi yapan kişi von + Dativ ile verilir.|Mektup annem tarafından yazıldı.
+Das Haus wurde [durch] ein Feuer zerstört.|bei,aus|Sebep ya da araç durch + Akkusativ ile verilir.|Ev bir yangın yüzünden yıkıldı.
+In Deutschland [wird] viel Brot gegessen.|werden,hat|Passiv: wird + Partizip.|Almanya'da çok ekmek yenir.
+Die Tür wird um acht Uhr [geöffnet].|öffnen,öffnet|Passiv'de fiil Partizip II olur: geöffnet.|Kapı saat sekizde açılır.
+Das Essen wird gerade [gekocht].|kochen,kocht|Passiv'de fiil Partizip II olur: gekocht.|Yemek şu anda pişiriliyor.
+Wann wurde das Telefon [erfunden]?|erfinden,erfindet|Passiv'de fiil Partizip II olur: erfunden.|Telefon ne zaman icat edildi?
+Die Kinder werden von der Mutter [abgeholt].|abholen,abgeholen|Passiv'de fiil Partizip II olur: abgeholt.|Çocuklar anneleri tarafından alınıyor.
+Der Patient [wird] morgen operiert.|werden,hat|Passiv: wird + Partizip.|Hasta yarın ameliyat edilecek.
+Die Prüfung ist schon korrigiert [worden].|geworden,werden|Passiv Perfekt: ist … worden.|Sınav çoktan okundu.
+Das kann nicht [gemacht] werden.|machen,macht|Modal fiil + Partizip + werden.|Bu yapılamaz.
+Die Straße [wird] seit Monaten repariert.|werden,hat|Passiv: wird + Partizip.|Yol aylardır onarılıyor.
+Der Film [wurde] in Istanbul gedreht.|wurden,hat|Passiv geçmiş zaman: wurde + Partizip.|Film İstanbul'da çekildi.
+Die Gäste [wurden] herzlich begrüßt.|wurde,haben|Passiv geçmiş zaman, çoğul: wurden.|Konuklar içtenlikle karşılandı.
+Das Paket ist gestern geliefert [worden].|geworden,werden|Passiv Perfekt: ist … worden.|Paket dün teslim edildi.
+Die Hausaufgaben müssen bis morgen gemacht [werden].|worden,wird|Modal fiil + Partizip + werden.|Ödevler yarına kadar yapılmalı.
+Das Museum [wird] um zehn Uhr geöffnet.|werden,hat|Passiv: wird + Partizip.|Müze saat onda açılır.
+Ich [wurde] in Ankara geboren.|wurden,habe|Passiv geçmiş zaman: ich wurde geboren.|Ankara'da doğdum.
+Der Vertrag soll morgen unterschrieben [werden].|worden,geworden|Modal fiil + Partizip + werden.|Sözleşmenin yarın imzalanması gerekiyor.
+Es [wird] hier nicht geraucht.|werden,hat|Öznesiz Passiv: es wird + Partizip.|Burada sigara içilmez.
+Die Stadt [wurde] im Krieg zerstört.|wurden,hat|Passiv geçmiş zaman: wurde + Partizip.|Şehir savaşta yıkıldı.
+Das Problem konnte schnell gelöst [werden].|worden,geworden|Modal fiil + Partizip + werden.|Sorun çabucak çözülebildi.`],
+['gen','Genitiv',`Das ist das Auto [meines] Vaters.|meinem,meinen|Genitiv eril: meines + isim -s.|Bu babamın arabası.
+Das ist die Tasche [meiner] Mutter.|meine,meinen|Genitiv dişil: meiner.|Bu annemin çantası.
+Die Farbe [des] Autos gefällt mir.|dem,den|Genitiv nötr: des + isim -s.|Arabanın rengi hoşuma gidiyor.
+Das Ende [des] Films war traurig.|dem,der|Genitiv eril: des + isim -s.|Filmin sonu hüzünlüydü.
+Die Tür [des] Hauses ist offen.|dem,das|Genitiv nötr: des + isim -es.|Evin kapısı açık.
+Der Name [der] Straße ist lang.|die,des|Genitiv dişil: der.|Sokağın adı uzun.
+Die Kinder [der] Nachbarn sind laut.|den,die|Genitiv çoğul: der.|Komşuların çocukları gürültücü.
+Trotz [des] Regens gehen wir spazieren.|den,das|trotz Genitiv ister: des Regens.|Yağmura rağmen yürüyüşe çıkıyoruz.
+Während [des] Unterrichts darf man nicht telefonieren.|den,das|während Genitiv ister: des Unterrichts.|Ders sırasında telefonla konuşulmaz.
+Wegen [des] schlechten Wetters bleiben wir zu Hause.|den,das|wegen Genitiv ister: des Wetters.|Kötü hava yüzünden evde kalıyoruz.
+Während [der] Ferien fahren wir ans Meer.|die,des|Genitiv çoğul: der Ferien.|Tatil boyunca denize gidiyoruz.
+Wegen [der] Krankheit konnte er nicht kommen.|die,des|Genitiv dişil: der Krankheit.|Hastalık yüzünden gelemedi.
+Statt [eines] Autos kaufte er ein Fahrrad.|einen,ein|statt Genitiv ister: eines Autos.|Araba yerine bisiklet aldı.
+Innerhalb [einer] Woche bekommen Sie eine Antwort.|eine,einen|innerhalb Genitiv ister: einer Woche.|Bir hafta içinde yanıt alırsınız.
+Außerhalb [der] Stadt ist es ruhig.|die,des|außerhalb Genitiv ister: der Stadt.|Şehrin dışı sakindir.
+Das ist das Büro [des] Chefs.|dem,den|Genitiv eril: des Chefs.|Bu patronun ofisi.
+Der Hund [des] Nachbarn bellt oft.|dem,das|Genitiv eril: des Nachbarn (n-çekimi).|Komşunun köpeği sık sık havlar.
+Das Auto meines [Bruders] ist neu.|Bruder,Brüder|Eril ve nötr isimler Genitiv'de -s ya da -es alır.|Erkek kardeşimin arabası yeni.
+Die Meinung des [Arztes] ist wichtig.|Arzt,Arzten|Tek heceli eril isimler Genitiv'de çoğunlukla -es alır.|Doktorun görüşü önemli.
+Am Ende des [Jahres] feiern wir.|Jahr,Jahren|Nötr isimler Genitiv'de -s ya da -es alır.|Yılın sonunda kutlama yaparız.
+Das Dach des [Hauses] ist rot.|Haus,Häuser|-s sesiyle biten isimler Genitiv'de -es alır.|Evin çatısı kırmızı.
+[Wessen] Tasche ist das?|Wem,Wen|Kimin? sorusu Genitiv'dir: wessen.|Bu kimin çantası?
+Das ist [Annas] Buch.|Anna,Annaes|Özel adlarda Genitiv -s ile yapılır, kesme işareti konmaz.|Bu Anna'nın kitabı.
+Die Wohnung [meiner] Eltern ist groß.|meinen,meine|Genitiv çoğul: meiner.|Annemle babamın dairesi büyük.
+Der Titel [dieses] Buches ist interessant.|diesem,diesen|Genitiv nötr: dieses + isim -es.|Bu kitabın adı ilginç.
+Die Qualität [dieser] Schuhe ist sehr gut.|diese,diesen|Genitiv çoğul: dieser.|Bu ayakkabıların kalitesi çok iyi.
+Der Geburtstag [meines] Sohnes ist im Mai.|meinem,meinen|Genitiv eril: meines + isim -es.|Oğlumun doğum günü mayısta.
+Die Hauptstadt [der] Türkei ist Ankara.|die,des|Genitiv dişil: der Türkei.|Türkiye'nin başkenti Ankara'dır.
+Aufgrund [des] Streiks fahren keine Züge.|den,das|aufgrund Genitiv ister: des Streiks.|Grev nedeniyle tren seferi yok.
+Das Leben [eines] Piloten ist spannend.|einen,einem|Genitiv eril: eines Piloten (n-çekimi).|Bir pilotun hayatı heyecan vericidir.`],
+['wo','Kelime sırası',`Heute [gehe ich] ins Kino.|ich gehe,ich gehen|Cümle başka bir öğeyle başlarsa fiil yine ikinci sıradadır; özne arkadan gelir.|Bugün sinemaya gidiyorum.
+Morgen [kommt er] nach Hause.|er kommt,er kommen|Fiil ikinci sırada kalır: Morgen kommt er.|Yarın eve geliyor.
+Am Wochenende [besuchen wir] unsere Eltern.|wir besuchen,wir besucht|Fiil ikinci sırada kalır; özne arkadan gelir.|Hafta sonu annemle babamı ziyaret ediyoruz.
+Ich weiß, dass [er morgen kommt].|er kommt morgen,kommt er morgen|dass yan cümlesinde çekimli fiil sona gider.|Yarın geleceğini biliyorum.
+Ich bleibe zu Hause, weil [ich krank bin].|ich bin krank,bin ich krank|weil yan cümlesinde çekimli fiil sona gider.|Hasta olduğum için evde kalıyorum.
+Wenn ich Zeit habe, [rufe ich] dich an.|ich rufe,rufen ich|Yan cümle başta ise ana cümle fiille başlar.|Vaktim olursa seni ararım.
+Ich [stehe um sechs auf].|aufstehe um sechs,um sechs aufstehe|Ayrılabilen fiilde ön ek cümlenin sonuna gider.|Altıda kalkarım.
+Er [ruft seine Mutter an].|anruft seine Mutter,seine Mutter anruft|Ayrılabilen fiilde ön ek cümlenin sonuna gider.|Annesini arıyor.
+Ich [muss heute arbeiten].|muss arbeiten heute,heute arbeiten muss|Modal fiil ikinci sırada, mastar sonda durur.|Bugün çalışmam gerek.
+Wir [wollen ins Kino gehen].|wollen gehen ins Kino,ins Kino gehen wollen|Modal fiil ikinci sırada, mastar sonda durur.|Sinemaya gitmek istiyoruz.
+Ich [habe ihn gesehen].|habe gesehen ihn,ihn gesehen habe|Perfekt'te yardımcı fiil ikinci sırada, Partizip sonda durur.|Onu gördüm.
+Er sagt, dass [er keine Zeit hat].|er hat keine Zeit,hat er keine Zeit|dass yan cümlesinde çekimli fiil sona gider.|Vakti olmadığını söylüyor.
+Ich weiß nicht, ob [sie heute kommt].|sie kommt heute,kommt sie heute|ob yan cümlesinde çekimli fiil sona gider.|Bugün gelip gelmeyeceğini bilmiyorum.
+Obwohl es regnet, [gehen wir] spazieren.|wir gehen,wir geht|Yan cümle başta ise ana cümle fiille başlar.|Yağmur yağmasına rağmen yürüyüşe çıkıyoruz.
+Ich komme nicht, denn [ich bin krank].|ich krank bin,bin ich krank|denn kelime sırasını değiştirmez: özne + fiil.|Gelmiyorum, çünkü hastayım.
+Er ist müde, aber [er arbeitet] weiter.|arbeitet er,er arbeiten|aber kelime sırasını değiştirmez: özne + fiil.|Yorgun ama çalışmaya devam ediyor.
+Ich bin krank, deshalb [bleibe ich] zu Hause.|ich bleibe,ich bleiben|deshalb birinci sırayı tutar; ardından hemen fiil gelir.|Hastayım, bu yüzden evde kalıyorum.
+Wann [kommst du] nach Hause?|du kommst,du kommen|Soru kelimesinden sonra fiil, sonra özne gelir.|Eve ne zaman geliyorsun?
+Wo [wohnt deine Schwester] jetzt?|deine Schwester wohnt,deine Schwester wohnen|Soru kelimesinden sonra fiil, sonra özne gelir.|Kız kardeşin şimdi nerede oturuyor?
+Ich gebe [es ihm].|ihm es,ihn es|İki zamir varsa önce Akkusativ, sonra Dativ gelir: es ihm.|Onu ona veriyorum.
+Ich fahre [morgen mit dem Bus].|mit dem Bus morgen,dem Bus mit morgen|Sıra: önce zaman, sonra araç ve yer.|Yarın otobüsle gidiyorum.
+Das ist der Mann, den [ich gesehen habe].|ich habe gesehen,habe ich gesehen|İlgi cümlesinde çekimli fiil sona gider.|Bu, gördüğüm adam.
+Nachdem er gegessen hatte, [ging er] spazieren.|er ging,er gehen|Yan cümle başta ise ana cümle fiille başlar.|Yemek yedikten sonra yürüyüşe çıktı.
+Ich lerne Deutsch, um in Deutschland [zu arbeiten].|arbeiten zu,arbeiten|um … zu: zu mastardan hemen önce gelir.|Almanya'da çalışmak için Almanca öğreniyorum.
+Er hat vergessen, die Tür [abzuschließen].|zu abschließen,abschließen zu|Ayrılabilen fiilde zu araya girer: ab-zu-schließen.|Kapıyı kilitlemeyi unuttu.
+Ich habe keine Lust, heute [auszugehen].|zu ausgehen,ausgehen zu|Ayrılabilen fiilde zu araya girer: aus-zu-gehen.|Bugün dışarı çıkmak içimden gelmiyor.
+Ich [kaufe heute nicht ein].|einkaufe heute nicht,nicht einkaufe heute|Ayrılabilen fiilde ön ek cümlenin sonuna gider.|Bugün alışveriş yapmıyorum.
+Gestern [hat es] den ganzen Tag geregnet.|es hat,es haben|Cümle zaman ifadesiyle başlarsa fiil ikinci sırada kalır.|Dün bütün gün yağmur yağdı.
+Sie fragt, wann [der Zug abfährt].|fährt der Zug ab,der Zug fährt ab|Aktarılan soruda fiil sona gider ve ön ek ayrılmaz.|Trenin ne zaman kalktığını soruyor.
+Ich glaube, dass [er es gelesen hat].|er hat es gelesen,hat er es gelesen|dass yan cümlesinde çekimli fiil en sona gider.|Sanırım onu okudu.`]],
 en:[['art','a · an · the',`She is [a] teacher.|an,the,—|Meslek söylerken a/an kullanılır.|O bir öğretmen.
 He ate [an] apple.|a,—|Sesli harfle başlayan kelimeden önce an gelir.|Bir elma yedi.
 I think [the] sun is very strong today.|a,an,—|Tek olan şeyler the alır: the sun, the moon.|Bence bugün güneş çok kuvvetli.
@@ -391,7 +511,97 @@ He didn't study; [therefore], he failed.|however,although|therefore: bu yüzden,
 [Hardly] had I sat down when the phone rang.|No sooner,Although|Hardly … when; No sooner … than. Başta olunca devrik cümle kurulur.|Oturur oturmaz telefon çaldı.
 No sooner had we left [than] it started to rain.|when,that|No sooner … than kalıbı kullanılır.|Biz çıkar çıkmaz yağmur başladı.
 [If only] I had more time!|Unless,Despite|If only + geçmiş zaman: keşke.|Keşke daha çok vaktim olsa!
-It's time we [went] home.|go,will go|It's time + özne + geçmiş zaman.|Artık eve gitme vaktimiz geldi.`]]};
+It's time we [went] home.|go,will go|It's time + özne + geçmiş zaman.|Artık eve gitme vaktimiz geldi.`],
+['rel','who · which · whose',`The man [who] lives next door is a pilot.|which,whose|İnsanı anlatan yan cümle who ile başlar.|Yan dairede oturan adam pilot.
+The book [which] is on the table is mine.|who,whose|Nesneyi anlatan yan cümle which ile başlar.|Masanın üstündeki kitap benim.
+The woman [whose] car was stolen called the police.|who,which|Sahiplik bildirirken whose kullanılır.|Arabası çalınan kadın polisi aradı.
+That's the town [where] I was born.|which,who|Yer için where kullanılır.|Burası doğduğum kasaba.
+I remember the day [when] we first met.|where,which|Zaman için when kullanılır.|İlk tanıştığımız günü hatırlıyorum.
+The girl [whose] father is a doctor sits next to me.|who,whom|Sahiplik bildirirken whose kullanılır.|Babası doktor olan kız yanımda oturuyor.
+The man to [whom] I spoke was very helpful.|who,which|Edattan sonra insan için whom gelir.|Konuştuğum adam çok yardımcı oldu.
+This is the house [that] Jack built.|who,whose|Nesne için that ya da which kullanılır.|Bu, Jack'in yaptığı ev.
+I don't understand [what] he said.|that,which|what = the thing that: -dığı şey.|Ne dediğini anlamıyorum.
+My brother, [who] lives in Izmir, is a teacher.|that,which|Virgüllü (ek bilgi veren) yan cümlede that kullanılmaz; insan için who.|İzmir'de yaşayan erkek kardeşim öğretmendir.
+The film, [which] won three awards, was made in Turkey.|that,who|Virgüllü yan cümlede that kullanılmaz; nesne için which.|Üç ödül kazanan film Türkiye'de çekildi.
+He passed the exam, [which] surprised everyone.|what,that|Bütün cümleyi anlatırken virgül + which kullanılır.|Sınavı geçti; bu herkesi şaşırttı.
+The reason [why] he left is unknown.|which,who|reason'dan sonra why kullanılır.|Ayrılmasının nedeni bilinmiyor.
+Is this the key [which] you were looking for?|who,whose|Nesne için which kullanılır.|Aradığın anahtar bu mu?
+The people [who] work here are friendly.|which,whose|İnsanlar için who kullanılır.|Burada çalışanlar cana yakın.
+She is the doctor [who] saved my life.|which,whose|İnsan için who kullanılır.|Hayatımı kurtaran doktor o.
+The hotel [where] we stayed was near the beach.|which,who|Yer için where kullanılır (= in which).|Kaldığımız otel plaja yakındı.
+The students [whose] names are on the list should wait here.|who,which|Sahiplik bildirirken whose kullanılır.|Adı listede olan öğrenciler burada beklesin.
+Everything [that] he said was true.|what,who|everything, all, something'den sonra that gelir, what değil.|Söylediği her şey doğruydu.
+[What] I need is a long holiday.|That,Which|What = the thing that: ihtiyacım olan şey.|İhtiyacım olan şey uzun bir tatil.
+The car [which] broke down belongs to my uncle.|who,whose|Nesne için which kullanılır.|Bozulan araba amcama ait.
+He is the only person [who] understands me.|which,whose|İnsan için who kullanılır.|Beni anlayan tek kişi o.
+Ankara, [which] is the capital of Turkey, is a big city.|that,where|Virgüllü yan cümlede which kullanılır.|Türkiye'nin başkenti Ankara büyük bir şehirdir.
+The company for [which] he works is very large.|who,that|Edattan sonra nesne için which gelir; that gelmez.|Çalıştığı şirket çok büyük.
+The year [when] I started school was 1990.|where,who|Zaman için when kullanılır.|Okula başladığım yıl 1990'dı.
+That's the boy [whose] bike was stolen.|who,which|Sahiplik bildirirken whose kullanılır.|Bisikleti çalınan çocuk o.
+I met a woman [who] speaks six languages.|which,whose|İnsan için who kullanılır.|Altı dil konuşan bir kadınla tanıştım.
+The shop [where] I bought this bag has closed.|which,who|Yer için where kullanılır.|Bu çantayı aldığım dükkân kapandı.
+All [that] glitters is not gold.|what,who|all'dan sonra that gelir, what değil.|Her parlayan altın değildir.
+Do you know the man [who] is talking to Anna?|which,whose|İnsan için who kullanılır.|Anna ile konuşan adamı tanıyor musun?`],
+['rep','Reported speech (aktarılan söz)',`She said that she [was] tired.|is,will be|Aktarılan sözde zaman bir geri kayar: am / is → was.|Yorgun olduğunu söyledi.
+He told me that he [had seen] the film.|has seen,sees|Aktarılan sözde past / present perfect → past perfect.|Filmi gördüğünü söyledi.
+She said she [would] call me later.|will,shall|Aktarılan sözde will → would.|Beni daha sonra arayacağını söyledi.
+He said he [could] swim.|can,is able|Aktarılan sözde can → could.|Yüzebildiğini söyledi.
+She [told] me that she was busy.|said,spoke|tell + kişi; say kişi almaz.|Bana meşgul olduğunu söyledi.
+He [said] that he was hungry.|told,talked|say + that; tell ise kişi ister.|Aç olduğunu söyledi.
+She asked him where [he lived].|does he live,did he live|Aktarılan soruda düz cümle sırası kullanılır.|Ona nerede oturduğunu sordu.
+He asked me [if] I liked coffee.|that,what|Evet/hayır sorusu if ya da whether ile aktarılır.|Bana kahve sevip sevmediğimi sordu.
+She asked me what time [it was].|was it,is it|Aktarılan soruda düz cümle sırası kullanılır.|Bana saatin kaç olduğunu sordu.
+The teacher told us [to sit] down.|sit,sitting|Aktarılan emir: tell + kişi + to + fiil.|Öğretmen bize oturmamızı söyledi.
+He told me [not to] wait.|to not,don't|Aktarılan olumsuz emir: not to + fiil.|Bana beklemememi söyledi.
+She asked me [to help] her.|help,helping|Aktarılan rica: ask + kişi + to + fiil.|Benden ona yardım etmemi istedi.
+He said he [was going] to London the next day.|is going,goes|Aktarılan sözde am / is going → was going.|Ertesi gün Londra'ya gideceğini söyledi.
+She said she had met him the day [before].|ago,yesterday|Aktarılan sözde yesterday → the day before.|Onunla bir gün önce tanıştığını söyledi.
+He said he would come the [following] day.|tomorrow,last|Aktarılan sözde tomorrow → the following day.|Ertesi gün geleceğini söyledi.
+I asked him [whether] he had finished.|that,what|Evet/hayır sorusu if ya da whether ile aktarılır.|Ona bitirip bitirmediğini sordum.
+They said they [had been waiting] for an hour.|have been waiting,are waiting|Aktarılan sözde have been → had been.|Bir saattir beklediklerini söylediler.
+He wanted to know where [she had gone].|had she gone,did she go|Aktarılan soruda düz cümle sırası kullanılır.|Onun nereye gittiğini öğrenmek istedi.
+She told me she [didn't] like fish.|doesn't,don't|Aktarılan sözde don't / doesn't → didn't.|Bana balık sevmediğini söyledi.
+He said that he [had to] leave early.|must to,has to|Aktarılan sözde must / have to → had to.|Erken ayrılmak zorunda olduğunu söyledi.
+She asked how old [he was].|was he,is he|Aktarılan soruda düz cümle sırası kullanılır.|Onun kaç yaşında olduğunu sordu.
+He asked her what [she was doing].|was she doing,is she doing|Aktarılan soruda düz cümle sırası kullanılır.|Ona ne yaptığını sordu.
+Mum told me [to tidy] my room.|tidy,tidying|Aktarılan emir: tell + kişi + to + fiil.|Annem odamı toplamamı söyledi.
+The doctor advised me [to rest].|rest,resting|advise + kişi + to + fiil.|Doktor dinlenmemi tavsiye etti.
+He denied [taking] the money.|to take,take|deny'dan sonra -ing gelir.|Parayı aldığını inkâr etti.
+She admitted [breaking] the vase.|to break,break|admit'ten sonra -ing gelir.|Vazoyu kırdığını kabul etti.
+She offered [to drive] me home.|driving,drive|offer'dan sonra to + fiil gelir.|Beni eve bırakmayı teklif etti.
+He apologised for [being] late.|to be,be|apologise for + -ing.|Geç kaldığı için özür diledi.
+She reminded me [to buy] bread.|buying,buy|remind + kişi + to + fiil.|Bana ekmek almamı hatırlattı.
+He said he [had never been] to Japan.|has never been,never goes|Aktarılan sözde have been → had been.|Japonya'da hiç bulunmadığını söyledi.`],
+['cond','If cümleleri · wish',`If I [were] you, I would accept the offer.|am,will be|Hayalî durum: if + geçmiş zaman (were).|Yerinde olsam teklifi kabul ederdim.
+If it [rains] tomorrow, we will stay at home.|will rain,rained|Gerçek olasılık: if cümlesinde will kullanılmaz, geniş zaman gelir.|Yarın yağmur yağarsa evde kalırız.
+If I [had] more money, I would travel more.|have,will have|Hayalî durum: if + geçmiş zaman, ana cümlede would.|Daha çok param olsaydı daha çok gezerdim.
+If she [had studied], she would have passed.|studied,has studied|Geçmişte gerçekleşmemiş koşul: if + had + 3. hâl.|Çalışsaydı geçerdi.
+If you heat ice, it [melts].|would melt,melted|Genel gerçek: iki tarafta da geniş zaman.|Buzu ısıtırsan erir.
+I wish I [had] a bigger house.|have,will have|wish + geçmiş zaman: şimdiki durum için keşke.|Keşke daha büyük bir evim olsa.
+I wish I [had studied] harder when I was young.|studied,have studied|wish + had + 3. hâl: geçmiş için pişmanlık.|Keşke gençken daha çok çalışsaydım.
+If only he [were] here now.|is,will be|If only + geçmiş zaman: keşke.|Keşke şimdi burada olsa.
+Unless you [hurry], you will miss the train.|will hurry,hurried|unless cümlesinde will kullanılmaz, geniş zaman gelir.|Acele etmezsen treni kaçırırsın.
+If we [had left] earlier, we wouldn't have missed the flight.|left,have left|Geçmişte gerçekleşmemiş koşul: if + had + 3. hâl.|Daha erken çıksaydık uçağı kaçırmazdık.
+[Had] I known, I would have told you.|If,Have|Devrik koşul: Had I known = If I had known.|Bilseydim sana söylerdim.
+[Should] you need any help, please call me.|Would,Had|Devrik koşul: Should you need = If you need.|Yardıma ihtiyacınız olursa lütfen beni arayın.
+[Were] I rich, I would buy a boat.|Was,Am|Devrik koşul: Were I = If I were.|Zengin olsaydım bir tekne alırdım.
+If he had taken the medicine, he [would be] fine now.|would have been,will be|Karma koşul: geçmişteki neden, şimdiki sonuç → would + fiil.|İlacı alsaydı şimdi iyi olurdu.
+If I [see] him, I'll tell him.|will see,saw|Gerçek olasılık: if + geniş zaman.|Onu görürsem söylerim.
+What would you do if you [won] the lottery?|win,will win|Hayalî durum: if + geçmiş zaman.|Piyangoyu kazansan ne yapardın?
+I'll call you when I [arrive].|will arrive,arrived|when cümlesinde gelecek için geniş zaman kullanılır.|Varınca seni ararım.
+As long as you [drive] carefully, you can borrow my car.|will drive,drove|as long as cümlesinde geniş zaman kullanılır.|Dikkatli sürdüğün sürece arabamı alabilirsin.
+If I [hadn't eaten] so much, I wouldn't feel sick now.|didn't eat,haven't eaten|Karma koşul: if + had + 3. hâl.|O kadar yemeseydim midem bulanmazdı.
+Provided that it [doesn't rain], we'll have a picnic.|won't rain,didn't rain|provided that cümlesinde geniş zaman kullanılır.|Yağmur yağmaması şartıyla piknik yapacağız.
+Suppose you [lost] your job, what would you do?|lose,will lose|Suppose + geçmiş zaman: hayalî durum.|Diyelim ki işini kaybettin, ne yapardın?
+I'd rather you [didn't] smoke here.|don't,won't|would rather + kişi + geçmiş zaman.|Burada sigara içmemeni tercih ederim.
+It's high time you [found] a job.|find,will find|It's high time + geçmiş zaman.|Artık bir iş bulmanın zamanı geldi.
+If you [don't] water plants, they die.|won't,didn't|Genel gerçek: iki tarafta da geniş zaman.|Bitkileri sulamazsan ölürler.
+Even if it [rains], the match will go on.|will rain,rained|even if cümlesinde will kullanılmaz.|Yağmur yağsa bile maç devam edecek.
+If she [calls], tell her I'm out.|will call,called|Gerçek olasılık: if + geniş zaman.|Ararsa dışarıda olduğumu söyle.
+I wish you [would] stop making that noise.|will,can|wish + would: birinin bir şeyi yapmasını istemek.|Keşke o gürültüyü yapmayı kessen.
+If he [were] taller, he could play basketball.|is,will be|Hayalî durum: if + were.|Daha uzun olsaydı basketbol oynayabilirdi.
+We would have come if you [had invited] us.|invited,have invited|Geçmişte gerçekleşmemiş koşul: if + had + 3. hâl.|Bizi davet etseydin gelirdik.
+If I [didn't have] to work tomorrow, I would stay longer.|don't have,won't have|Hayalî durum: if + geçmiş zaman.|Yarın çalışmak zorunda olmasaydım daha uzun kalırdım.`]]};
 const GR_N=10,GR_NONE='—',_grB={};
 function grBank(l){if(_grB[l])return _grB[l];const out=[];for(const[tp,name,raw]of GR[l]||[])raw.split('\n').forEach((ln,i)=>{const[s,d,ex,tr]=ln.split('|'),m=/^(.*)\[([^\]]+)\](.*)$/.exec(s||'');if(!m||!d||!ex)return;out.push({id:tp+':'+i,tp,name,pre:m[1],ans:m[2],post:m[3],opts:d.split(',').map(x=>x.trim()).filter(Boolean),ex,tr:tr||''})});return _grB[l]=out}
 function grTopics(l){return(GR[l]||[]).map(([id,name])=>({id,name}))}
@@ -428,7 +638,17 @@ function grTopicSet(el){const l=gramLang(),S=grSt(l);if(el.checked)delete S.off[
 // v1008 (Pilot 26.12: "dersten gramer çalışırken dersin içinde kullanılan yapılar sorulsun, basit genel sorular değil"; kılavuz G5, G2'yi dersten çalışma için değiştirir).
 // DERSTEN çalışırken sorular dersin KENDİ cümlelerinden kurulur. Yapay zekâ yok: yalnız cevabı metinde yazan ve yanlış seçenekleri HER bağlamda yanlış olan kalıplar (tek doğru cevap, G2'nin özü korunur).
 // İngilizce: edilgen / 3. hâl (was killed), özne–yardımcı fiil uyumu (was/were, has/have), edattan sonra -ing, who/which, a/an. Almanca: cümledeki artikel, fiil uyumu. Fiilin yalın hâli yalnız sözlükte varsa kullanılır (uydurma kelime çıkmaz).
-const GRL={pas:['Edilgen · 3. hâl','be / have + fiilin 3. hâli: edilgen ya da tamamlanmış yapı (was killed, has been used).'],agr:['Özne · yardımcı fiil','Yardımcı fiil özneye uyar: tekilde was / is / has, çoğulda were / are / have.'],ing:['Edattan sonra -ing','Edattan (for, after, by, without…) sonra gelen fiil -ing alır.'],rel:['who · which','İnsanı anlatan yan cümle who ile, nesneyi ya da olayı anlatan which ile başlar.'],an:['a · an','Sesli harf sesiyle başlayan kelimeden önce an, ötekilerden önce a gelir.'],dart:['Artikel (cümlede)','Artikel, ismin cinsine ve cümledeki hâline (Nominativ, Akkusativ, Dativ, Genitiv) göre değişir.'],dagr:['Fiil uyumu','Çekimli fiil özneye uyar: tekilde ist / hat / wird, çoğulda sind / haben / werden.']};
+const GRL={pas:['Edilgen · 3. hâl','be / have + fiilin 3. hâli: edilgen ya da tamamlanmış yapı (was killed, has been used).'],agr:['Özne · yardımcı fiil','Yardımcı fiil özneye uyar: tekilde was / is / has, çoğulda were / are / have.'],ing:['Edattan sonra -ing','Edattan (for, after, by, without…) sonra gelen fiil -ing alır.'],rel:['who · which','İnsanı anlatan yan cümle who ile, nesneyi ya da olayı anlatan which ile başlar.'],an:['a · an','Sesli harf sesiyle başlayan kelimeden önce an, ötekilerden önce a gelir.'],dart:['Artikel (cümlede)','Artikel, ismin cinsine ve cümledeki hâline (Nominativ, Akkusativ, Dativ, Genitiv) göre değişir.'],dagr:['Fiil uyumu','Çekimli fiil özneye uyar: tekilde ist / hat / wird, çoğulda sind / haben / werden.'],
+ /* v1015 (Pilot 26.12: "derste bu grameri ilgilendiren yapılar varsa dersten sorsun"): depodaki yeni konuların dersteki karşılıkları */
+ mod:['Modals · have + 3. hâl','should / must / could / might + have + fiilin 3. hâli: geçmişe dönük tahmin ya da pişmanlık.'],inf:['to + fiil','want, decide, hope, agree, plan, promise, refuse gibi fiillerden sonra to + yalın fiil gelir.'],link:['Bağlaçlar','although / because / while + cümle; despite / because of / during + isim gelir.'],
+ dperf:['Perfekt · haben / sein','Yer değiştirme ve durum değişimi bildiren fiiller sein, ötekiler haben alır.'],dkonn:['Bağlaçlar','weil, dass, ob, obwohl, damit fiili sona atar; denn sırayı değiştirmez; deshalb ve trotzdem’den hemen sonra fiil gelir.'],dkas:['Dativ / Akkusativ','mit, aus, bei, nach, von, zu, seit Dativ ister; für, ohne, durch, gegen, um Akkusativ ister.']};
+const GRL_MOD=new Set("should must could might would may shouldn't couldn't wouldn't mightn't can't cannot needn't".split(' ')),GRL_TOV=new Set('want wants wanted decide decides decided hope hopes hoped agree agrees agreed plan plans planned promise promises promised refuse refuses refused manage manages managed fail fails failed expect expects expected threaten threatens threatened offer offers offered aim aims aimed attempt attempts attempted vow vows vowed'.split(' ')),
+ GRL_LINK={although:['despite','in spite of','because of'],despite:['although','even though','because'],during:['while','although','because'],while:['during','despite','because of'],however:['although','despite','because']},
+ GRL_DPF={hat:['ist','haben'],ist:['hat','sind'],habe:['bin','hat'],bin:['habe','ist'],haben:['sind','hat'],sind:['haben','ist'],hast:['bist','hat'],bist:['hast','ist'],habt:['seid','haben'],seid:['habt','sind']},GRL_SEIN=new Set('gegangen gekommen gefahren geblieben gewesen geworden passiert angekommen aufgestanden geflogen gelaufen eingeschlafen gestorben gereist gewandert zurückgekommen mitgekommen abgefahren eingestiegen ausgestiegen umgezogen aufgewacht geschwommen gesprungen gestiegen gerannt geschehen gelungen losgegangen weggegangen ausgegangen zurückgekehrt vorbeigekommen'.split(' ')),
+ GRL_DKONN={weil:['denn','deshalb','trotzdem'],dass:['denn','deshalb','trotzdem'],ob:['denn','deshalb','trotzdem'],obwohl:['trotzdem','deshalb','denn'],damit:['denn','deshalb','um'],denn:['weil','dass','obwohl'],deshalb:['weil','dass','obwohl'],trotzdem:['obwohl','weil','dass']},
+ GRL_PDAT=new Set('mit aus bei nach von zu seit'.split(' ')),GRL_PAKK=new Set('für ohne durch gegen um'.split(' ')),GRL_KDAT={dem:['den','der','das'],der:['die','den','das'],den:['die','der','das'],einem:['einen','ein','eine'],einer:['eine','einen','ein']},GRL_KAKK={den:['dem','der','das'],die:['der','dem'],das:['dem','den','der'],einen:['einem','ein','einer'],eine:['einer','einem','einen'],ein:['einem','einen','einer']};
+/* son harfin ikilenip ikilenmeyeceği belli olmayan çok heceli fiilde (forget) boş döner: uydurma biçim seçenek olmaz */const grlIng=b=>/ie$/.test(b)?b.slice(0,-2)+'ying':/[^aeiou]e$/.test(b)?b.slice(0,-1)+'ing':/^[^aeiou]*[aeiou][^aeiouwxy]$/.test(b)?b+b.slice(-1)+'ing':/[^aeiou][aeiou][^aeiouwxy]$/.test(b)?'':b+'ing';
+function grlVerb(l,t){try{const w=D.words[l+':'+t];return!!(w&&w.s!=3&&/verb|fiil/i.test(String(w.pos||'')))}catch(_){return false}}
 const GRL_BE=new Set('am is are was were be been being'.split(' ')),GRL_HV=new Set('has have had'.split(' ')),GRL_ADV=new Set('not also already never still just been being now reportedly'.split(' ')),GRL_BASE=new Set("to not n't will would can could may might must should shall did does do".split(' ')),GRL_PREP=new Set('for after before by without of from despite while on in'.split(' ')),GRL_NOING=new Set('morning evening building meeting feeling thing nothing something anything everything during spring string ceiling wedding king ring wing sing bring'.split(' ')),
  GRL_AGR={was:['were','been','be'],were:['was','been','be'],is:['are','been','be'],are:['is','been','be'],has:['have','having','be'],have:['has','having','be']},
  GRL_DE={def:['der','die','das','den','dem','des'],ind:['ein','eine','einen','einem','einer','eines']},GRL_DAGR={ist:['sind','sein','seid'],sind:['ist','bin','bist'],hat:['haben','hast','habt'],wird:['werden','wirst','werdet'],wurde:['wurden','wurdest','wurdet'],wurden:['wurde','wurdest','wurdet']};
@@ -440,12 +660,21 @@ function grLessonBank(x){if(!x||!GR[x.l])return[];const l=x.l,cu=(x.cues||[]).le
   const add=(tp,j,opts,n)=>{const[tok,at]=T[j],e=at+(n||tok).length,ans=s.slice(at,e),cap=/^\p{Lu}/u.test(ans)&&j===0,O=[...new Set(opts)].filter(o=>o&&o.toLowerCase()!==ans.toLowerCase()).map(o=>cap?o.charAt(0).toUpperCase()+o.slice(1):o).slice(0,3);if(O.length<2)return;let tr='';try{tr=lessonTranslation(x,si,kind,'tr')||''}catch(_){}out.push({id:'L:'+si+':'+at,les:1,si,tp:'L-'+tp,name:GRL[tp][0],pre:s.slice(0,at),ans,post:s.slice(e),opts:O,ex:GRL[tp][1],tr})};
   for(let j=0;j<T.length;j++){const t=T[j][0],lo=t.toLowerCase(),p=j?T[j-1][0].toLowerCase():'',p2=j>1?T[j-2][0].toLowerCase():'',nx=j+1<T.length?T[j+1][0]:'',gap=j?s.slice(T[j-1][1]+T[j-1][0].length,T[j][1]):'';if(/['’]/.test(t))continue;
    if(l==='en'){
-    if(j&&/^\s+$/.test(gap)&&(GRL_BE.has(p)||GRL_HV.has(p)||(GRL_ADV.has(p)&&(GRL_BE.has(p2)||GRL_HV.has(p2))))&&lo.length>=4&&(/ed$/.test(lo)||(IRR_EN[lo]&&IRR_EN[lo]!==lo&&!GRL_BE.has(lo)&&!GRL_HV.has(lo)))){const b=IRR_EN[lo]&&D.words['en:'+IRR_EN[lo]]?IRR_EN[lo]:grlBase(l,lo);if(b&&b!==lo&&!GRL_BE.has(b))add('pas',j,[b,grlS(b)])}
+    const part=lo.length>=4&&(/ed$/.test(lo)||(IRR_EN[lo]&&IRR_EN[lo]!==lo&&!GRL_BE.has(lo)&&!GRL_HV.has(lo)));
+    if(j>1&&/^\s+$/.test(gap)&&p==='have'&&GRL_MOD.has(p2)&&part){const b=IRR_EN[lo]&&D.words['en:'+IRR_EN[lo]]?IRR_EN[lo]:grlBase(l,lo);if(b&&b!==lo&&!GRL_BE.has(b))add('mod',j,[b,grlS(b),'to '+b])}
+    else if(j>1&&/^\s+$/.test(gap)&&p==='to'&&GRL_TOV.has(p2)&&t===lo&&lo.length>=3&&grlVerb(l,lo))add('inf',j,[grlIng(lo),grlS(lo)]);
+    else if(GRL_LINK[lo]&&nx&&(j===0||t===lo)&&!(lo==='however'&&!/^\s*,/.test(s.slice(T[j][1]+t.length)))&&!(lo==='while'&&p==='a'))add('link',j,GRL_LINK[lo]);
+    else if(lo==='because'&&nx&&(j===0||t===lo)){if(nx.toLowerCase()==='of'&&/^because of$/i.test(s.slice(T[j][1],T[j+1][1]+2)))add('link',j,['because','although','even though'],s.slice(T[j][1],T[j+1][1]+2));else add('link',j,['because of','despite','due to'])}
+    else if(j&&/^\s+$/.test(gap)&&(GRL_BE.has(p)||GRL_HV.has(p)||(GRL_ADV.has(p)&&(GRL_BE.has(p2)||GRL_HV.has(p2))))&&lo.length>=4&&(/ed$/.test(lo)||(IRR_EN[lo]&&IRR_EN[lo]!==lo&&!GRL_BE.has(lo)&&!GRL_HV.has(lo)))){const b=IRR_EN[lo]&&D.words['en:'+IRR_EN[lo]]?IRR_EN[lo]:grlBase(l,lo);if(b&&b!==lo&&!GRL_BE.has(b))add('pas',j,[b,grlS(b)])}
     else if(j&&GRL_AGR[lo]&&t===lo&&!((lo==='have'||lo==='be')&&GRL_BASE.has(p))&&!/[,;:]\s*$/.test(gap)&&p!=='there'&&!/^(i|you|if|who|which|that)$/.test(p))add('agr',j,GRL_AGR[lo]);
     else if(j&&/^\s+$/.test(gap)&&/ing$/.test(lo)&&lo.length>=6&&!GRL_NOING.has(lo)&&(GRL_PREP.has(p)||(p==='not'&&GRL_PREP.has(p2)))&&p!=='on'&&p!=='in'){const b=grlBase(l,lo);if(b&&b!==lo)add('ing',j,[b,'to '+b,grlS(b)])}
     else if(j>1&&(lo==='who'||lo==='which')&&t===lo&&nx&&!/^(is|are|was|were|do|does|did)$/.test(p)&&/^\p{L}/u.test(p))add('rel',j,lo==='who'?['which','what','where']:['who','what','where']);
     else if((lo==='a'||lo==='an')&&t===lo&&nx&&/^\p{Ll}/u.test(nx)&&!/^(few|little|lot|bit|couple)$/i.test(nx))add('an',j,[lo==='a'?'an':'a',GR_NONE])}
-   else if(l==='de'){const fam=GRL_DE.def.includes(lo)?GRL_DE.def:GRL_DE.ind.includes(lo)?GRL_DE.ind:null;if(fam&&nx&&(j===0||t===lo))add('dart',j,mix(fam.filter(o=>o!==lo)));else if(j&&GRL_DAGR[lo]&&t===lo&&j<T.length-1)add('dagr',j,GRL_DAGR[lo])}}}
+   else if(l==='de'){/* cümlecik sonu: bir sonraki noktalama işaretine kadar */let ke=j;while(ke<T.length-1&&!/[,.;:!?–]/.test(s.slice(T[ke][1]+T[ke][0].length,T[ke+1][1])))ke++;const last=ke>j?T[ke][0]:'',pz=/^(\p{L}{2,6})?ge\p{L}{2,}(t|en)$/u.test(last)||/\p{L}{3,}iert$/u.test(last)||GRL_SEIN.has(last);
+    if(GRL_DPF[lo]&&t===lo&&last&&last===last.toLowerCase()&&pz&&(/^(bin|bist|ist|sind|seid)$/.test(lo)?GRL_SEIN.has(last):!GRL_SEIN.has(last)&&!/^(geworden|gewesen)$/.test(last)))add('dperf',j,GRL_DPF[lo]);
+    else if(GRL_DKONN[lo]&&(j===0?/^(weil|obwohl|deshalb|trotzdem)$/.test(lo)&&T.length>4:t===lo&&/,\s*$/.test(gap))&&nx)add('dkonn',j,GRL_DKONN[lo]);
+    else if(j&&t===lo&&/^\s+$/.test(gap)&&nx&&/^\p{Lu}/u.test(nx)&&((GRL_PDAT.has(p)&&GRL_KDAT[lo])||(GRL_PAKK.has(p)&&GRL_KAKK[lo])))add('dkas',j,GRL_PDAT.has(p)?GRL_KDAT[lo]:GRL_KAKK[lo]);
+    else{const fam=GRL_DE.def.includes(lo)?GRL_DE.def:GRL_DE.ind.includes(lo)?GRL_DE.ind:null;if(fam&&nx&&(j===0||t===lo))add('dart',j,mix(fam.filter(o=>o!==lo)));else if(j&&GRL_DAGR[lo]&&t===lo&&j<T.length-1)add('dagr',j,GRL_DAGR[lo])}}}}
  _grlC.set(x,{dv,out});return out}
 // Tur: her yapıdan en çok 3 soru, aynı cümleden tek soru; "a · an" en çok 1 (kolay). Derste 4'ten az soru çıkarsa hazır sorularla tamamlanır.
 function grLessonPick(l){let x=null;try{const s=lessonWordStudy;if(s&&s.lesson&&!s.dict&&s.lesson.l===l)x=s.lesson}catch(_){}if(!x)return null;const B=mix(grLessonBank(x));if(!B.length)return null;/* v1013: az soru çıkıyorsa çıktığı kadar; hazır soruyla doldurulmaz. Hiç çıkmazsa hazır tur */const out=[],per={},used=new Set(),S=grSt(l);

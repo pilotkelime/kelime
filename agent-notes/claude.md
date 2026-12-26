@@ -1922,7 +1922,16 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - grPick: konu çok olunca tur 10'dan kısa kalabiliyordu → açık konulardan tamamlanır. Boşluk genişliği üst sınırı 10 → 22 harf (uzun cevapta satır kayması).
 - 360 px'te 6 soruda açıklama + çeviri uzun olduğu için cümle 6 px kayıyordu → o satırların açıklama/çevirisi kısaltıldı (/home/claude/p17.cjs ile bütün banka tarandı).
 - Sıradaki konular (Pilot isterse): EN ilgi cümleleri, reported speech, conditionals ayrıntı; DE Konjunktiv II, Passiv, Genitiv, kelime sırası. Dersten soru üreten kalıplar (GRL) henüz bu yeni konulara genişletilmedi.
+<<<<<<< Updated upstream
 ## 26.12.2026 — v1015: biçim kartında seviye düğmeleri yeniden çizimde kayboluyordu — Pilot 17:16 (siehst) "sistematik"
 - Kök neden: senseHtml kartta 5 yerde çağrılıyor (ilk açılış, anlam düzenleme, lxSetCtx sonrası, iğne, lxCtxSense sonucu). v1012 dördünü düzeltti; lxCtxSense sonucundaki çizimde `noLv:!!n.rich` kalmıştı. Kart cümleyle açılınca ~1 sn sonra liste düğmesiz yeniden çiziliyordu. v1012 testi kartı cümlesiz açtığı için yakalamadı.
 - Çözüm: `lxSnOpts(n,own,ci,cp,def)` tek seçenek kaynağı; noLv kaldırıldı. Test tests/bicim-anlam-yeniden-cizim-v1015.cjs hem her çizimden sonra düğme sayar hem de kaynakta senseHtml çağrılarının lxSnOpts kullandığını denetler.
 - KURAL: senseHtml'e elle seçenek nesnesi yazma; anlam listesiyle ilgili testte kartı HER ZAMAN cümleyle aç ve cümledeki anlamın gelmesini bekle.
+=======
+
+## 26.12.2026 — v1015: gramer deposu 20 konu, dersten soru kalıpları genişledi (G5, G6) — Pilot 17:23
+- GR.de +konj2, dpass, gen, wo; GR.en +rel, rep, cond. Banka 600 soru. Cevabı "I" ile başlayan satır yazılmaz (büyük/küçük harf denetimi çeldiricileri ele verir).
+- grLessonBank yeni türler: en mod (modal + have + V3), inf (GRL_TOV + to + sözlükte Verb olan kelime), link (GRL_LINK + because / because of); de dperf (yardımcı fiil; sein yalnız GRL_SEIN listesindeki Partizip ile → "ist geöffnet" sorulmaz), dkonn (virgülden sonra ya da cümle başında), dkas (GRL_PDAT / GRL_PAKK + artikel + büyük harfli isim).
+- Çeldirici seçimi: her bağlamda yanlış olanlar (ör. weil → denn/deshalb/trotzdem; "für die X" için 'den' verilmez çünkü çoğul/tekil karışabilir).
+- Dersten sorusu OLMAYAN konular: sıfat ekleri, Konjunktiv II, Passiv, Genitiv, kelime sırası (de); will/would, perfect/past, reported, if (en): metinden tek doğru cevaplı soru kurmak güvenli değil; bunlar yalnız hazır depodan sorulur.
+>>>>>>> Stashed changes
