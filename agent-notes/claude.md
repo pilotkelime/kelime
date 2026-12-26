@@ -53,6 +53,7 @@ SIRA (Pilot 23.12 12:11): kök → LingQ dersleri → eşitlemede sorun var mı 
 MODEL KARARI (Pilot 23.12 22:17): Lexora'nın bütün zamanlı görevleri (metin tamamlama, biçim çevirileri, kök denetimi) claude-opus-5-6 ile çalışır; ucuz model denemesi istemedi. Hız önerisi (saatte bir + 25 paket) onay bekliyor. İlk otomatik resim paketleri 23.12 denetlendi: EN 35 + DE 35 sağlam.
 
 ## Last releases
+- v983 (26.12): My Mistakes: tekrar eden hata ×2/×3 sayacı (ders çevirisinin başında), zayıf işareti (it.weak), en üstte; tek kez yapılanlar geliş sırasıyla, yeni gün sona. Kılavuz L10 güncellendi. Test: hatalar-v895.
 - v949: depoda kartı olan yaygın öbekler okuma önerilerinde (en 182, de 216). Test: phrase-split-fit, phrase-fill-v901, kilavuz-v946.
 - v922: sözlükteki geçici 'Depo' düğmesi araç satırına, 'Seç'in soluna taşındı (simgesiz, .dtb ölçüsünde). Test: depo-gor-v920.
 - v924 (Pilot 24.12: 'bayrakları işaretledim ama çok belirgin değil'): NEDEN: karttaki seviye düğmesine dokununca `.slv button[data-i]` seçicisi bayrak düğmelerinin (.sfb) sınıfını da siliyordu; sonra işaretlenen bayrak renksiz ve kayık kalıyordu. Seçici artık [data-l] ister. Seçili bayrak dolgun: kırmızı zemin + beyaz bayrak, sarı zemin + koyu bayrak (.slv .sfb.on ve #lxflags .on). Test: flag-visible-v924.

@@ -36,7 +36,7 @@ function ingest(j,src,lf){const out={n:0,again:0,dict:0,ok:0,ids:[]};if(!j||j.fo
   if(it&&it.src&&it.src[sid])return;
   if(!it){it=h.items[id]={l,r,tr,src:{},n:0,at:now};out.n++}else{out.again++;if(it.del)delete it.del;/* tekrar eden hata: yeniden öğrenilir, desteye en önden girer */delete it.done;delete it.sc;it.rep=1}
   out.ids.push(id);it.src[sid]=t;const ks=Object.keys(it.src);if(ks.length>40)for(const k of ks.slice(0,ks.length-40))delete it.src[k];
-  it.n=(it.n||0)+t;it.lt=now;it.mt=now;it.tr=tr;it.r=r;if(T(x.wrong))it.w=T(x.wrong);if(T(x.note))it.note=T(x.note);
+  it.n=(it.n||0)+t;if(it.n>1)it.weak=1;it.lt=now;it.mt=now;it.tr=tr;it.r=r;if(T(x.wrong))it.w=T(x.wrong);if(T(x.note))it.note=T(x.note);
   for(const d of Array.isArray(x.dict)?x.dict.slice(0,6):[])out.dict+=addDict(l,d)});
  return out}
 async function call(url,t){let r;for(let i=0;;i++){try{r=await fetch(url,{headers:{Authorization:'Bearer '+t}});break}catch(e){if(i>=2)throw new Error('NET');await new Promise(z=>setTimeout(z,700*2**i))}}if(r.status===401)throw new Error('GIRIS');if(!r.ok)throw new Error('Drive yanıtı '+r.status);return r}
@@ -115,7 +115,13 @@ function dlab(f){const m=/-(\d{4})(\d{2})(\d{2})(?:-(\d+))?$/.exec(f);return m?f
 // dil başına TEK ders ("My Mistakes"). İçinde yalnız AÇIK hatalar durur (çok tekrar eden üstte, sonra en yeni); çözülen (gece dosyasındaki done ya da Anki modunda "Biliyorum") dersten çıkar,
 // yeniden yapılan hata geri gelir. Cümle listesi değişince metin ve ses yeniden kurulur. Eski gecelik dersler (hxf) bu derse çevrilir, fazlası kaldırılır.
 // Ders kişiseldir: ortak depoya gönderilmez (gemdrive.js lxDepoPush c.hx kursunu atlar).
-function openIds(l){return Object.entries(H().items).filter(([id,it])=>it&&it.l===l&&!it.done&&!it.del).sort((x,y)=>((y[1].n||1)-(x[1].n||1))||((y[1].lt||0)-(x[1].lt||0))||(x[0]<y[0]?-1:1)).map(x=>x[0])}
+// v983 (Pilot 26.12: "aynı hata ikinci defa olursa çarpı iki, halen zayıf; orayı güncel tut"): tekrar eden hata yeni satır açmaz, maddenin sayacı artar (×2, ×3…),
+// madde zayıf sayılır (Anki'de yeniden öğrenmeye girer) ve dersin EN ÜSTÜNE çıkar (en çok tekrar eden, eşitse en son tekrar edilen önce). Tek kez yapılan hatalar
+// geliş sırasıyla altta durur; yeni günün hataları dersin SONUNA eklenir. Sayaç ders çevirisinin başında görünür ("×2 · Sesin kesildi."), seste okunmaz.
+const rep=it=>(it.n||1)>1;
+function openIds(l){return Object.entries(H().items).filter(([id,it])=>it&&it.l===l&&!it.done&&!it.del).sort((x,y)=>{const a=x[1],b=y[1];if(rep(a)!==rep(b))return rep(a)?-1:1;
+ if(rep(a))return((b.n||1)-(a.n||1))||((b.lt||0)-(a.lt||0))||(x[0]<y[0]?-1:1);return((a.at||0)-(b.at||0))||(x[0]<y[0]?-1:1)}).map(x=>x[0])}
+const disp=it=>({...it,tr:(rep(it)?'×'+(it.n|0)+' · ':'')+it.tr});
 function reading(){try{return(tab==='read'||tab==='vid')&&!!D.texts[cur]&&D.texts[cur].src==='hatalar'}catch(e){return false}}
 function drop(ts){if(!ts.length)return;let cid=null;try{cid=D.texts[cur]&&D.texts[cur].id}catch(e){}const ids=new Set(ts.map(t=>t.id));D.texts=D.texts.filter(t=>!t||!ids.has(t.id));
  try{if(cid!=null){const i=D.texts.findIndex(t=>t&&t.id===cid);if(i>=0)cur=i}}catch(e){}
@@ -132,9 +138,9 @@ function rebuild(l){if(typeof D==='undefined'||!Array.isArray(D.texts))return nu
  if(!ids.length){if(t)drop([t]);return null}
  let made=false;if(!t){t={id:uid('t'),l,c:course(l),n:NAME(l),t:'',src:'hatalar',hxAll:1,at:Date.now()};D.texts.push(t);made=true}
  const sig=ids.join('\n');let ch=made;if(!t.hxAll){t.hxAll=1;ch=true}if(t.hxf){delete t.hxf;ch=true}if(t.n!==NAME(l)){t.n=NAME(l);ch=true}const cid=course(l);if(t.c!==cid){t.c=cid;ch=true}
- if(t.hxSig!==sig){const its=ids.map(id=>h.items[id]);t.t=its.map(it=>it.r).join('\n');t.hxIds=ids;t.hxSig=sig;t.cues=its.map(it=>({a:0,b:0,t:it.r,tr:it.tr}));t.cueEst=1;
+ if(t.hxSig!==sig){const its=ids.map(id=>disp(h.items[id]));t.t=its.map(it=>it.r).join('\n');t.hxIds=ids;t.hxSig=sig;t.cues=its.map(it=>({a:0,b:0,t:it.r,tr:it.tr}));t.cueEst=1;
   delete t.au;delete t.auLocal;delete t.hxNoAu;delete t.hxErr;delete t.dur;delete t.done;delete t.si;delete t.vt;delete t.trs;delete t.translations;t.pg=0;t.hxTry=0;t.hxLast=0;t.mt=Date.now();ch=true}
- if(setTr(t,ids.map(id=>h.items[id]))){t.mt=Date.now();ch=true}
+ if(setTr(t,ids.map(id=>disp(h.items[id])))){t.mt=Date.now();ch=true}
  plAdd(t);return ch?t:null}
 // açılışta: eski adlar (Hatalarım – İngilizce) ve gecelik dersler yeni düzene çevrilir
 function migrate(){try{if(typeof D==='undefined'||!Array.isArray(D.texts)||!window.booted)return;let ch=0;const LL=new Set(langs());for(const t of D.texts)if(t&&t.src==='hatalar'&&t.l)LL.add(t.l);
