@@ -30,4 +30,8 @@ assert.equal(w2[0],'sesi kesilmek / kesip çıkarmak','cümledeki anlam öne ekl
 // kendi kelimene (Hatalarım eklemedi) anlam eklenmez
 {const j=JSON.parse(JSON.stringify(F.get('b').body));for(const x of j.items)if(x.dict)x.dict=x.dict.map(d=>d==='help with'?{w:d,tr:'yardım etmek'}:d);F.get('b').body=j;F.get('b').mt='m3'}
 const own=await p.evaluate(async()=>{const w=D.words['en:help with'];w.src='lingq';w.tr='konusunda yardım etmek (deneme)';await lxHata.sync(true);return D.words['en:help with'].tr});assert.equal(own,'konusunda yardım etmek (deneme)','kendi kelimene anlam eklenmez');
+// v987 (Pilot 26.12 telefonu: library.js:354 'reading 0', boş sayfa): ders açıkken eşitleme düzeni sıfırlar, geri çevirince sayfa -1 kaydolur; ders bir daha açılmaz olur
+await check('E0');await p.evaluate(()=>{LAY=null;turn(-1)});await p.waitForTimeout(800);
+const e1=await p.evaluate(()=>{const t=D.texts.find(t=>t.src==='hatalar'&&t.l==='en');return t.pg});assert(!(e1<0),'sayfa eksiye düşmez '+e1);
+await p.evaluate(()=>{const t=D.texts.find(t=>t.src==='hatalar'&&t.l==='en');t.pg=-3;t.po=null});const rE=await check('E');assert.deepEqual(rE.bad,[]);assert(rE.n>0,'eksi sayfayla kaydedilmiş ders yine açılır');
 assert.deepEqual(er,[]);console.log('PASS hatalar-v986');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

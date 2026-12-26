@@ -351,9 +351,9 @@ function rdMeasure(x,txt,pad){const pf=lxPageFlow(x,false);const ss=sentsOf(x),c
  return pages.map(([a,b],k)=>[k?ss[a][0]:0,k<pages.length-1?ss[pages[k+1][0]][0]:x.t.length])}
 function rdLayout(x,txt){const cs=getComputedStyle(txt),sig=[txt.clientWidth,txt.clientHeight,cs.fontSize,cs.fontFamily,cs.lineHeight,D.vtr?1:0,x.t.length,lxPageFlow(x,false)].join('|');
  if(LAY&&LAY.id===x.id&&LAY.sig===sig&&LAY._s===x.t)return LAY;const prev=LAY&&LAY.id===x.id?LAY.pad:0;LAY={id:x.id,sig,pad:prev,pages:rdMeasure(x,txt,prev),lp:0,_s:x.t};return LAY}
-function rdLocate(x){const L=LAY;if(x.po==null||pageOfPos(x,x.po)!==Math.min(x.pg||0,pagesOf(x).length-1)){const lg=pagesOf(x);x.po=lg[Math.min(x.pg||0,lg.length-1)][0]}
- let i=L.pages.findIndex(([a,b])=>x.po>=a&&x.po<b);if(i<0)i=x.po>=x.t.length?L.pages.length-1:0;L.lp=i;x.po=L.pages[i][0];x.pg=pageOfPos(x,x.po)}
-function rdGo(x,d){if(!LAY||LAY.id!==x.id){x.pg=(x.pg||0)+d;return}const n=LAY.pages.length;LAY.lp=Math.max(0,Math.min(n-1,LAY.lp+d));x.po=LAY.pages[LAY.lp][0];x.pg=pageOfPos(x,x.po);LAY.dir=d}
+function rdLocate(x){const L=LAY;/* v987: kaydedilmiş sayfa eksi ya da sayı değilse ders boş açılıp çöküyordu (library.js:354) */const pc=n=>Math.max(0,Math.min(Number.isFinite(+x.pg)?Math.floor(+x.pg):0,n-1));if(x.po==null||!Number.isFinite(+x.po)||pageOfPos(x,x.po)!==pc(pagesOf(x).length)){const lg=pagesOf(x);x.po=lg[pc(lg.length)][0]}
+ if(!L.pages.length){L.lp=0;x.pg=pageOfPos(x,x.po);return}let i=L.pages.findIndex(([a,b])=>x.po>=a&&x.po<b);if(i<0)i=x.po>=x.t.length?L.pages.length-1:0;L.lp=i;x.po=L.pages[i][0];x.pg=pageOfPos(x,x.po)}
+function rdGo(x,d){if(!LAY||LAY.id!==x.id){x.pg=Math.max(0,Math.min((+x.pg||0)+d,pagesOf(x).length-1));x.po=null;return}const n=LAY.pages.length;LAY.lp=Math.max(0,Math.min(n-1,LAY.lp+d));x.po=LAY.pages[LAY.lp][0];x.pg=pageOfPos(x,x.po);LAY.dir=d}
 const PGL='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',PGR='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
 // v626: ders okumada sağa/sola kaydırma. Dokunma (touch) olayları yerine işaretçi (pointer) olayları + touch-action:pan-y:
 // Android Chrome yatay hareketi kendisi sahiplenip touchend'i iptal edebiliyordu (sayfa dönmüyordu). Dikey kaydırma serbest kalır.
@@ -387,7 +387,7 @@ function readPaged(x){lxTouch(x.id);
   window._rdOvObs=new MutationObserver(chk);window._rdOvObs.observe(box,{subtree:true,childList:true,attributes:true,attributeFilter:['class','data-gl','hidden']});chk()}catch(_){}
  try{if(L.dir&&box.animate){box.animate([{opacity:.2,transform:`translateX(${L.dir>0?28:-28}px)`},{opacity:1,transform:'none'}],{duration:170,easing:'ease-out'})}}catch(e){}L.dir=0;save()}
 let _rdRz;addEventListener('resize',()=>{clearTimeout(_rdRz);_rdRz=setTimeout(()=>{if(typeof tab!=='undefined'&&tab==='lesson'&&mode==='read'&&LAY)draw()},250)});
-function readPage(x){if(mode==='read'&&!D.rdLegacyPages)return readPaged(x);const ps=pagesOf(x);x.pg=Math.min(x.pg||0,ps.length-1);const[a,b]=mode==='scroll'?[0,x.t.length]:ps[x.pg],last=mode==='scroll'||x.pg===ps.length-1;D.last=x.id;
+function readPage(x){if(mode==='read'&&!D.rdLegacyPages)return readPaged(x);const ps=pagesOf(x);x.pg=Math.max(0,Math.min(+x.pg||0,ps.length-1));const[a,b]=mode==='scroll'?[0,x.t.length]:ps[x.pg],last=mode==='scroll'||x.pg===ps.length-1;D.last=x.id;
  const allS=sentsOf(x),ss=allS.map((se,gi)=>[se[0],se[1],gi]).filter(([s,e])=>e>a&&s<b);
  $('#p').innerHTML=`<div class="rd2" id="txt">${ss.map(([s0,e0,gi],j)=>{const tr=lessonTranslation(x,gi,'sentences');const br=/\n\s*\n/.test(x.t.slice(e0,(ss[j+1]||[e0])[0]+1));return `<span class="ss" data-j="${j}" data-gi="${gi}">${tokHtml(x.t.slice(Math.max(s0,a),Math.min(e0,b)).trim(),x.l)}</span>${tr?`<div class="str rdtr"${D.vtr?'':' hidden'}>${esc(tr)}</div>`:''}${br?'<div class="rdpb"></div>':' '}`}).join('')}</div>
  ${mode==='scroll'?'':`<div class="pgnav"><button ${x.pg?'':'disabled'} onclick="turn(-1)">◀</button><span>Sayfa ${x.pg+1} / ${ps.length}</span><button ${last?'disabled':''} onclick="turn(1)">▶</button></div>`}
@@ -757,7 +757,7 @@ function lqWords(){window.lwFilter='lq';lessonWordsPanel()}
 function rdMarkPage(x){const ks=[];document.querySelectorAll('#txt .w.s0').forEach(s=>{const k=x.l+':'+s.textContent.toLowerCase(),w=D.words[k];if((!w||w.s==0)&&!ks.some(z=>z[0]===k)){ks.push([k,w?{...w}:null]);D.words[k]={...(w||{}),w:w&&w.w||s.textContent,s:2}}});if(ks.length)logAct('kn',ks.length,x.l);return ks}
 function rdUndoKnown(){const ks=window._rdKn||[];ks.forEach(([k,o])=>{if(o)D.words[k]=o;else delete D.words[k]});window._rdKn=null;document.querySelectorAll('.toast.undo').forEach(t=>t.remove());save();draw()}
 function turn(d){const x=D.texts[cur];if(mode==='read'&&!D.rdLegacyPages&&d>0&&D.rdAutoKnown!==false){const ks=rdMarkPage(x);if(ks.length){window._rdKn=ks;document.querySelectorAll('.toast.undo').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast undo';t.innerHTML=`<span>${ks.length} kelime bilindi</span> <button type="button" onclick="rdUndoKnown()">Geri al</button>`;document.body.append(t);setTimeout(()=>t.remove(),4200)}}
- if(mode==='read'&&!D.rdLegacyPages)rdGo(x,d);else x.pg=(x.pg||0)+d;rdJ=0;save();draw();scrollTo(0,0)}
+ if(mode==='read'&&!D.rdLegacyPages)rdGo(x,d);else x.pg=Math.max(0,(+x.pg||0)+d);rdJ=0;save();draw();scrollTo(0,0)}
 function blueKnown(last){const x=D.texts[cur];let n=0;document.querySelectorAll('#txt .w.s0').forEach(s=>{const k=x.l+':'+s.textContent.toLowerCase();if(!D.words[k]||D.words[k].s==0){D.words[k]={...(D.words[k]||{}),w:D.words[k]&&D.words[k].w||s.textContent,s:2};n++}});
  logAct('kn',n,x.l);lxReadFlush();if(last){x.done=true;save();lessonDone(n)}else{if(mode==='read'&&!D.rdLegacyPages)rdGo(x,1);else x.pg=(x.pg||0)+1;save();draw();scrollTo(0,0);toast(n+' kelime biliniyor oldu')}}
 // v682: ders bitince: bu dersin kelimeleriyle çalışma seçenekleri (sesli ders ve metin dersinde aynı)
