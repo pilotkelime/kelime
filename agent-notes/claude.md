@@ -1811,3 +1811,7 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - lwZoom(d)/lwZ(): readerPrefs.lwZ ∈ [.7,.8,.9,1,1.15]; .lw-filters, .lesson-words-list, .lw-res üzerinde CSS zoom. icons.js: minus.
 - lw-next-v960 'uzun derste donmaz' bu makinede değişiklikten önce de kalıyor (süre ölçümü).
 - Test: scroll-top-lwzoom-v995. Telefonda görülmedi.
+
+## 26.12.2026 — v996: ders kelimeleri penceresi düzeltmeleri (O14) — Pilot 11:56
+- zoom yalnız .lesson-words-list ve .lw-res (süzgeçler değil). .lw-zdef 'Varsayılan' (lwZoom(0)), boy 1 iken gizli. body:has(#sh2) #vlresync gizli (her pencere için).
+- Test: scroll-top-lwzoom-v995 güncellendi. Telefonda görülmedi.

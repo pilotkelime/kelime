@@ -5696,4 +5696,8 @@ body.vlscrollmode #v #vlscroll>#vls{padding-top:22px!important}
 .lesson-words-sheet .lw-hrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}.lesson-words-sheet .lw-hrow .lw-h{margin:0}
 .lesson-words-sheet .lw-zoom{display:flex;gap:6px}.lesson-words-sheet .lw-zoom button{width:44px;height:36px;min-height:36px;padding:0;margin:0;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}
 .lesson-words-sheet .lw-zoom button svg{width:18px;height:18px;display:block}.lesson-words-sheet .lw-zoom button:disabled{opacity:.35}
-.lesson-words-sheet :is(.lw-filters,.lesson-words-list,.lw-res){zoom:var(--lwz,1)}
+.lesson-words-sheet :is(.lesson-words-list,.lw-res){zoom:var(--lwz,1)}
+
+/* v996 (Pilot 26.12): − + yalnız kelime listesini ölçekler (süzgeçler değil); boy değişmişse yanında küçük "Varsayılan" çıkar. Açık pencerenin üstünde "çalan cümleye dön" düğmesi görünmez. */
+.lesson-words-sheet .lw-zoom{align-items:center}.lesson-words-sheet .lw-zoom button.lw-zdef{width:auto;padding:0 10px;font-size:12.5px;font-weight:700;color:var(--ac)}.lesson-words-sheet .lw-zoom button.lw-zdef[hidden]{display:none}
+body:has(#sh2) #vlresync,body:has(#sh:not(:empty)) #vlresync{display:none!important}
