@@ -1769,3 +1769,6 @@ Rapor: https://claude.ai/artifact/SB8h7TBzRkNdM96xZiM29o (Pilot'un belgesi). Yö
 - DOKUNMA: .slv .sfb/.ctxp köşesi <10 px (flag-visible-v924, v928 kararı: bayrak köşeli). Menü satırları (.lx-mr) zaten tek tipti, değişmedi.
 - Test: symbol-standard-v985 (2 tema × 2 genişlik); ctx-pin-v932 iğneyi svg.lx-pin ile arıyor.
 - Pilot 26.12 08:53: bayrak öbür tuşlar gibi yuvarlak OLMAZ, fark edilir (kare/anlamlı biçim) kalır. .slv .sfb/.ctxp boy ve köşesine bu dosyadan dokunulmuyor (öbür oturumun v982 ölçüleri geçerli). v983/v984 numaraları aynı saatte başka oturuma gitti, bu iş v985.
+
+## v988: "Şimdi bak" yeni kelimeleri hemen hazırlar (26.12)
+Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tamamlansın; program aynen sürsün. ai.js lxNewNow yalnız düğmeyle çalışır; v818 kuralı (Drive kuruluyken API harcanmaz) arka plan için aynen geçerli. Test: tests/new-words-now-v988.cjs.

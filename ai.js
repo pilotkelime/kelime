@@ -906,4 +906,20 @@ async function lxAutoPrep(max){if(lxAutoBusy||typeof D==='undefined'||!D||!D.wor
    catch(e){window.lxAutoLast={ok:window.lxAutoLast.ok||0,err:String(e&&e.message||e).slice(0,160),at:Date.now()};try{aiDownMark(e)}catch(_){}if(window._aiDown>Date.now())break}}
   if(n){save();try{toast('✨ '+n+' yeni kelimenin kartı hazırlandı')}catch(_){}}else save()}
  finally{lxAutoBusy=false}return n}
+// v988 (Pilot 26.12: "Şimdi bak'a bastığımda yeni eklenmiş, metni eksik kelimeleri o an işlesin"): yalnız DÜĞMEYLE çalışır.
+// Son 14 günde eklenen, metni eksik ana kartlar telefondaki yapay zekâyla hemen hazırlanır (aynı şablon), önem sırasıyla, bir basışta en çok 100.
+// Sarı bayraklı kart ve kullanıcının eklettiği anlam burada yapılmaz (Claude'a gider). Anahtar yoksa {nokey}: kartlar her zamanki gibi Drive'a gönderilir.
+async function lxNewNow(say){const out={found:0,ok:0,left:0,nokey:false,err:''};if(typeof D==='undefined'||!D.words||lxAutoBusy||typeof lxTextGaps!=='function')return out;lxAutoBusy=true;
+ try{const GI=await lxTextGaps(),Y=lxYellow(),now=Date.now(),L=[];
+  for(const [k,v] of GI){const w=D.words[k];if(!w||w.s!=1||w.of||w.sn||w.noprep||k.includes('#')||Y.has(k)||(window.lxUmOpen&&lxUmOpen(w))||!(now-(w.addAt||0)<14*864e5)||(v.length===1&&v[0]===LX_AUD_ISSUE)||(prepared(w)&&w.tr&&w.extr))continue;L.push(k)}
+  out.found=out.left=L.length;if(!L.length)return out;if(!aiReady()){out.nokey=true;return out}
+  window._aiDown=0;let bad=0;const todo=L.slice(0,100);
+  for(let i=0;i<todo.length;i++){const k=todo[i],w=D.words[k];if(!w)continue;const l=k.slice(0,2);if(say)say('Yeni kelimeler hazırlanıyor… '+(i+1)+'/'+todo.length+' · '+w.w);
+   let sent=w.ex||'';const c=(w.seen||[])[0];if(!sent&&c)sent=typeof c==='string'?c:(c.s||c.t||'');
+   try{const r=await aiJson(cardPrompt(w.w,sent,l));if(D.words[k]!==w)continue;if(!validCardTr(r))throw Error('Türkçe anlam boş geldi.');
+    const linked=lxPrepareForm(k,w.w,l,r);if(!linked){if(w.of||w.lem)throw Error('Kök bağlantısı elle kontrol edilmeli');if(sent&&!w.ex)w.ex=sent;aiApply(k,r);syncLv(D.words[k])}
+    out.ok++;out.left--;bad=0;save()}
+   catch(e){out.err=String(e&&e.message||e).slice(0,160);try{aiDownMark(e)}catch(_){}if(++bad>=3||window._aiDown>Date.now())break}}
+  save();return out}
+ finally{lxAutoBusy=false;if(say)say()}}
 try{setTimeout(()=>{try{if(window.booted)lxAutoPrep()}catch(_){}},15000);setInterval(()=>{try{if(window.booted)lxAutoPrep()}catch(_){}},60000)}catch(_){}
