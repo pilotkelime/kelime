@@ -319,6 +319,7 @@ async function lxTrGapsQueue(b){const host=$('#dlist').parentNode,list=(host._re
 // v1008 (Pilot 26.12, streaming → stream): KENDİ KARTI OLAN BİÇİM = köke 'lem' ile bağlı, kendi anlamı ve kendi resmi / notu / ipucu olan kayıt. Böyle biçimin anlam listesi, resimleri, cümleleri ve 'bu cümlede' iğnesi KENDİSİNİNDİR (kart ve balon aynı listeyi gösterir); seviyesi kökle ortaktır ve tektir (anlam başına seviye yok). Yalnız çevirisi olan biçimde (alleged) liste köktendir.
 const lxRich=w=>!!(w&&!w.of&&!w.sn&&w.lem&&w.tr&&(w.note||w.hint||(w.aiSenses&&w.aiSenses.length)||[w.img,...(w.imgs||[])].some(x=>x&&x!=='lxslot_bos.png')));
 const lvW=w=>w&&w.of&&D.words[w.of]?D.words[w.of]:w&&w.lem&&D.words[w.lem]&&!D.words[w.lem].of&&D.words[w.lem].s!=3?D.words[w.lem]:w;
+/* v1034 (O32): gösterimde geçerli durum; kayıt köke bağlıysa kökten (metin rengi wcls ile aynı kural) */const lxEffS=w=>!w?0:w.s==3?3:((lvW(w)||w).s||0);
 // Türkçe fiil kökü: ödemek/ödüyorum → öd, saymak/sayıyor → say
 function trVerb(t){let s=null;if(/(mek|mak)$/.test(t))s=t.slice(0,-3);else{const m=t.match(/^(\p{L}+?)[ıiuü]?yor(um|sun|uz|sunuz|lar|du|dum|muş)?$/u);if(m)s=m[1]}if(!s)return null;s=s.replace(/[aeıioöuü]$/,'');return s.length>=2?s:null}
 // Bir kerelik: Anki'de ayrı kartı olan çekimli biçimleri (zahle, zahlt → zahlen) köke bağla; kartlar ve tekrarları olduğu gibi kalır, seviye kökten gelir

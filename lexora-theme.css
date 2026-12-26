@@ -5735,3 +5735,9 @@ body.editing :is(.vctl,.rdctl,.vlctl,#vlresync,.vl-pocket,.lx-pocket,.rdpocket,#
 @media(min-height:760px){body.study-focus #v .sm-foot{margin-bottom:clamp(18px,7vh,64px)}}
 /* v1029 (L28): "Makaleyi aç" bağlantısı da öteki düğmeler gibi ortalanır */
 .fdpv-lnk{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;box-sizing:border-box}
+
+/* v1034 (K25): sarı bayrak notu */
+.lxfyn{margin:10px 0 4px;padding:10px 12px;border:1px solid color-mix(in srgb,#e0a800 45%,transparent);border-radius:14px;background:color-mix(in srgb,#e0a800 9%,transparent);display:grid;gap:8px;text-align:left}
+.lxfyn label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}.lxfyn label small{font-weight:500;opacity:.65;margin-left:4px}
+.lxfyn-r{display:flex;gap:8px}.lxfyn-r input{flex:1;min-width:0;min-height:44px;box-sizing:border-box;font:inherit;font-size:16px;padding:0 12px;border-radius:12px;border:1px solid var(--bd,#2a4a5a);background:var(--bg2,transparent);color:inherit}
+.lxfyn-r button{flex:none;min-height:44px;padding:0 16px;border-radius:12px;font-weight:700}.lxfyn>small{opacity:.7;font-size:12.5px}
