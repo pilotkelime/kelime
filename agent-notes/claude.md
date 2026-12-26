@@ -1937,3 +1937,8 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - #vlresync yalnız vlMark/vlPgShow içinden (yani ses çalarken) gösteriliyordu. `vlChipWatch` scroll olayında (rAF ile) çalışır: tab vlesson, vlFree, vlIdx>=0, sent değil, Takip yok değil, ses DURUYOR → satır görünmüyorsa göster, görünüyorsa kaldır. vlPage'deki vlPlayingNow koşulu kalktı.
 - vlToggle/vlStartIdx değişmedi (uzaktayken oynat = ekrandaki cümleden); Pilot bunu biliyor, düğmeyi bunun için istedi.
 - tests/compact-reader-play.cjs bu değişiklikten önce de kırıktı (known-failing listesinde yok); dokunmadım.
+
+## 26.12.2026 — v1018: bilinen kelime kartı dolunca 1. seviyeye düşüyordu (v1008 gerilemesi)
+- tests/kilavuz-v946.cjs v1008'den beri kırıktı ('seviye değişmez'); git bisect → 59ea144 (v1008, A7). claudefix uygulamasında yeni anlam (from<0) sl=1 alıyor, sonra lxSlFix kelimeyi en zayıf anlama indiriyordu; kartın HİÇ anlamı yokken (ilk dolum) de. Düzeltme: !oldTr ise ilk anlamlar kelimenin seviyesini alır.
+- 26.12 15:42 – v1018 arası telefonda kartı dolan bilinen kelimeler 1. seviyeye düşmüş olabilir; hangileri olduğu veriden ayırt edilemiyor (önceki durum saklanmıyor), onarım yazılmadı. Pilot'a söylendi.
+- DERS: yayından önce kilavuz-v946'yı çalıştır; tail -1 çıktısı '}' ise test KIRIKTIR (iki sürüm boyunca gözden kaçtı).

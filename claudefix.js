@@ -194,7 +194,7 @@ delete w.posq;delete w.sckCtx;delete w.misq;delete w.prep;
   if(redrawAll&&img)rd.add(i);
   if(img&&changed&&oldInfo[f]?.ex)rd.add(i);
   if(img&&!changed){if((snap.gs||[]).includes(f))gs.add(i);if(snap.gsh&&snap.gsh[f])gsh[i]=snap.gsh[f]}
-  const lvl=f>=0&&snap.sl&&snap.sl[f]!=null?snap.sl[f]:f>=0?(w.s==2?5:(w.lv||1)):1;sl[i]=lvl;
+  /* v1018: kartın hiç anlamı yokken gelen İLK anlamlar kelimenin kendi seviyesini alır (✓ denmiş kelime depodan ya da Claude'dan dolunca bilinen kalır, kılavuz S8); A7'deki 'yeni anlam 1. seviye' yalnız anlamı olan karta sonradan eklenen anlam içindir. v1008 ikisini ayırmıyordu, bilinen kelime kartı dolunca 1. seviyeye düşüyordu. */const lvl=f>=0&&snap.sl&&snap.sl[f]!=null?snap.sl[f]:(f>=0||!oldTr)?(w.s==2?5:(w.lv||1)):1;sl[i]=lvl;
   if(f>=0&&typeof snap.alt?.[f]==='string')alt[i]=snap.alt[f]
  });
  let last=-1;names.forEach((n,i)=>{if(n)last=i});
