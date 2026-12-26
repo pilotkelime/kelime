@@ -1,4 +1,4 @@
-// v996: (1) "yinelenen kelimeyi birleştir" önce kelimeleri gösterir; çakışmayanlar tek tuşla, kayıtları farklı olan "Bunu tut" ile birleşir; dokunulamayan grup sayılmaz.
+// v997: (1) "yinelenen kelimeyi birleştir" önce kelimeleri gösterir; çakışmayanlar tek tuşla, kayıtları farklı olan "Bunu tut" ile birleşir; dokunulamayan grup sayılmaz.
 // (2) "Anlamı eksik" süzgecindeki düğme kelimeleri hazırlama sırasına alır: topluca bilinen olan kelime de girer, seviyesi değişmez (kılavuz S8, K17).
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
 (async()=>{const b=await chromium.launch();let shot=0;
@@ -28,4 +28,4 @@ for(const [W,th] of [[412,'light'],[360,'dark']]){const p=await(await b.newConte
  s=await p.evaluate(()=>({a:D.words['en:astonishments'],sent:window.__sent,rows:lxFixRows('en').map(r=>r.key).sort(),toast:document.querySelector('.toast,#toast')?.textContent||''}));
  assert(s.a.prep===1&&s.a.s==2&&JSON.stringify(s.sent)==='[[true,true]]'&&s.rows.includes('en:astonishments')&&s.rows.includes('en:help with'),'sıraya alma '+JSON.stringify(s));
  assert.deepStrictEqual(er,[]);console.log('ok',W,th,s.toast.slice(0,90));await p.context().close()}
-await b.close();console.log('dup-sheet-v996 OK')})().catch(e=>{console.error(e);process.exit(1)});
+await b.close();console.log('dup-sheet-v997 OK')})().catch(e=>{console.error(e);process.exit(1)});

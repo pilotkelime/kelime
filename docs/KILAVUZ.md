@@ -110,7 +110,7 @@ Bütün dillerde tek kart biçimi vardır ve seviyeler her anlam için ayrı tut
 | K9 | Hazırlanmış kartın metni kendiliğinden değişmez. Yalnız sarı bayrak ve Pilot’un onayladığı anlam denetimi değiştirir. | Geçti (depodan gelen kartlar için) |
 | K10 | Cümledeki emoji kelimenin o anlamını gösterir, cümledeki başka nesneyi ya da espriyi değil (armada 🚢, 🦆 değil). Hedef 1 emojidir; tek emoji yetmezse 2, en çok 3 olur. | Uygulama ve yönergeler geçti; anlam uyumu elle bakılır. Depo ve kullanıcının kendi sözlüğü sırayla denetleniyor; bakılan ya da düzeltilen kart yeniden sıraya girmez. Metin eksik ve metin hatalı (sarı bayrak) kartlarda emoji de denetlenir (v956) |
 | K16 | Metin bölümündeki “Şimdi bak”, son 14 günde eklenen ve metni eksik kelimeleri o anda hazırlar (telefondaki yapay zekâ anahtarıyla, sıklık sırasıyla, bir basışta en çok 100). Anahtar yoksa kartlar beklemeden Drive’a konur. Zamanlı “Metin tamamlama Lexora” programı aynen sürer. | Test geçti (v988); telefonda görülmedi |
-| K17 | Sözlükteki “yinelenen kelimeyi birleştir” düğmesi önce kelimeleri gösterir. Çakışmayan kayıtlar tek tuşla birleşir; kayıtları birbirinden farklıysa asıl kartı kullanıcı seçer (“Bunu tut”), ötekinin anlamı, resmi ve geçmişi ona eklenir. Anlam kartı ya da kök bağı olan grup korunur, sayılmaz. | Test geçti (v996); telefonda görülmedi |
+| K17 | Sözlükteki “yinelenen kelimeyi birleştir” düğmesi önce kelimeleri gösterir. Çakışmayan kayıtlar tek tuşla birleşir; kayıtları birbirinden farklıysa asıl kartı kullanıcı seçer (“Bunu tut”), ötekinin anlamı, resmi ve geçmişi ona eklenir. Anlam kartı ya da kök bağı olan grup korunur, sayılmaz. | Test geçti (v997); telefonda görülmedi |
 
 ### Seviyeler ve Lexi modu
 
@@ -136,7 +136,7 @@ Lexi modu, eski adıyla Anki modudur. Pilot “Anki modu” veya “AnkiDroid”
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
-| 26.12 | v996 | Yinelenen kelimeler penceresi (önce gösterir, “Bunu tut”); “Anlamı eksik” süzgecinde “kelimeyi tamamla” düğmesi | lemma.js `dupKind`, `dedupUI`, `lxTrGapsQueue` | K17, S8 |
+| 26.12 | v997 | Yinelenen kelimeler penceresi (önce gösterir, “Bunu tut”); “Anlamı eksik” süzgecinde “kelimeyi tamamla” düğmesi | lemma.js `dupKind`, `dedupUI`, `lxTrGapsQueue` | K17, S8 |
 | 26.12 | v991 | Boşluk modu, doğru cevap ekranı: aynı kelime iki kez görünmüyor, anlam kutusunda Türkçe koyu, mod şeridinin kenarı solarak bitiyor | modes2.js, lexora-theme.css | A12 |
 | 26.12 | v988 | “Şimdi bak” yeni eklenen, metni eksik kelimeleri hemen hazırlıyor | ai.js `lxNewNow`; gemdrive.js | K16 |
 | 25.12 | v975 | “Sıra ve ilerleme” yazısı yeni kartların gerçek sırasını anlatıyor; sıradaki ilk 8 kelime doğru | anki.js `queueInfo` | A1 |
@@ -189,7 +189,7 @@ Metni Claude, resmi Gemini hazırlar; ikisi birbirinin işine dokunmaz.
 | S5 | Özel ad, kısaltma ve bozuk yazım depoya girmez. | Elle bakılır |
 | S6 | Elle eklenen kelime önce kullanıcının sözlüğünde, sonra depoda aranır. İkisinde de yoksa çevrim içi sözlükten geçici anlamla eklenir; metni ve resmi otomasyon tamamlar. | Test geçti; telefonda görülmedi |
 | S7 | Kullanıcının yazdığı anlam doğrulanmadan karta girmez; kelimeyle uyumsuzsa eklenmez. Kartta 4 anlam varsa yakın anlamın yanına yazılır (K1). | Test geçti; telefonda görülmedi |
-| S8 | Sayfa çevrilince veya ders bitince topluca bilinen olan kelime hazırlama sırasına girmez. Kartı açılınca, ✓ denince ya da Sözlükte “Anlamı eksik” süzgecindeki “kelimeyi tamamla” düğmesine basınca girer; seviyesi değişmez. | Geçti (v946, v996); telefonda görülmedi |
+| S8 | Sayfa çevrilince veya ders bitince topluca bilinen olan kelime hazırlama sırasına girmez. Kartı açılınca, ✓ denince ya da Sözlükte “Anlamı eksik” süzgecindeki “kelimeyi tamamla” düğmesine basınca girer; seviyesi değişmez. | Geçti (v946, v997); telefonda görülmedi |
 | S9 | Claude’a gönderilmeden önce depoya bakılır. Hazır kart varsa o kullanılır. | Geçti (v946) |
 
 ### Yapılan işler: resim, bayrak ve depo

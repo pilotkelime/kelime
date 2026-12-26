@@ -1815,7 +1815,7 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 ## 26.12.2026 — v996: ders kelimeleri penceresi düzeltmeleri (O14) — Pilot 11:56
 - zoom yalnız .lesson-words-list ve .lw-res (süzgeçler değil). .lw-zdef 'Varsayılan' (lwZoom(0)), boy 1 iken gizli. body:has(#sh2) #vlresync gizli (her pencere için).
 - Test: scroll-top-lwzoom-v995 güncellendi. Telefonda görülmedi.
-## v996: yinelenenler penceresi + anlamı eksikleri sıraya alma (26.12)
+## v997: yinelenenler penceresi + anlamı eksikleri sıraya alma (26.12)
 - lemma.js: `dupKind(gk,ks)` (light/auto/pick/keep) tek sınıflandırma; `dedupWords(pick,only)` parametresiz çağrıda eski davranış. `dedupUI` pencere açar. Düğme sayısı `dupPlan(l)` (keep hariç).
 - `lxTrGapsQueue`: 'Anlamı eksik' süzgecinde eski 'Uygun partiyi kopyala' yerine. lxAutoKnown kelimelere prep=1 koyar (S8), depoya bakar, lxTxt.send(true,true). Kopyalama akışı Kart onarımı'nda duruyor.
 - Pilot'un telefonundaki 11 kelimenin neden beklediği buradan görülemedi (yedek 52 MB, indirilemiyor); ekrandaki dördü ✓ (bilinen) olduğu için S8 varsayıldı.

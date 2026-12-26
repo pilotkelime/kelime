@@ -270,7 +270,7 @@ function mergeW(a,b){lxMergeHidden(a,b);const ai=a.imgs||(a.img?[a.img]:[]),bi=b
 let _dupC=null;function lxDups(){const n=Object.keys(D.words).length;if(!_dupC||_dupC.d!==D.words||_dupC.n!==n||Date.now()-_dupC.at>6e5)_dupC={d:D.words,n,at:Date.now(),r:dupGroups()};return _dupC.r}
 function dupGroups(){const g={};for(const k in D.words){const w=D.words[k],l=k.slice(0,2),gk=w.of?nkey(k):wkey(l,w.w||k.slice(3));(g[gk]=g[gk]||[]).push(k)}
  return Object.entries(g).filter(([gk,ks])=>ks.length>1||ks[0]!==gk)}
-// v996: grubun türü. light = asıl kartın yanında boş kopya; auto = çakışma yok, kendiliğinden birleşir; pick = kayıtların anlamı/resmi/geçmişi farklı, asıl kartı kullanıcı seçer; keep = anlam kartı ya da kök bağı var, dokunulmaz.
+// v997: grubun türü. light = asıl kartın yanında boş kopya; auto = çakışma yok, kendiliğinden birleşir; pick = kayıtların anlamı/resmi/geçmişi farklı, asıl kartı kullanıcı seçer; keep = anlam kartı ya da kök bağı var, dokunulmaz.
 function dupKind(gk,ks){const main=D.words[gk],light=k=>{const w=D.words[k];return k!==gk&&!w.note&&!w.img&&!(w.imgs&&w.imgs.length)&&!(w.sc&&(w.sc.reps>0||w.sc.t>0))&&!w.of&&!w.sn&&!w.lem&&!w.flag&&!D.words[k+'#1']&&w.s!=3};
  if(main&&!main.of&&(main.tr||main.note)&&ks.every(k=>k===gk||light(k))&&ks.some(k=>k!==gk))return'light';
  if((D.words[gk]&&!ks.includes(gk))||ks.some(k=>D.words[k].sn||D.words[k].of||D.words[k].lem||(D.words[k].cfx&&!(ks.length==1&&!D.words[gk]))||D.words[k+'#1']))return'keep';
@@ -293,7 +293,7 @@ function dedupWords(pick,only){let merged=0,rekeyed=0,skipped=0;const remap={};
   for(const r of D.revlog||[])if(remap[r.k])r.k=remap[r.k]}
  for(const w of Object.values(D.words))if(w.of&&(!D.words[w.of]||D.words[w.of]===w))delete w.of;
  lemmaIdx=null;return{merged,rekeyed,skipped}}
-// v996 (Pilot 26.12: "3 yinelenen kelimeyi birleştir demişsin, bunlar ne?"): düğme önce kelimeleri GÖSTERİR. Çakışmayanlar tek tuşla birleşir; kayıtları farklı olan grupta asıl kartı kullanıcı seçer ("Bunu tut"), ötekinin anlamı, resmi ve geçmişi ona eklenir. Dokunulamayan gruplar (anlam kartı, kök bağı) sayılmaz ve listelenmez.
+// v997 (Pilot 26.12: "3 yinelenen kelimeyi birleştir demişsin, bunlar ne?"): düğme önce kelimeleri GÖSTERİR. Çakışmayanlar tek tuşla birleşir; kayıtları farklı olan grupta asıl kartı kullanıcı seçer ("Bunu tut"), ötekinin anlamı, resmi ve geçmişi ona eklenir. Dokunulamayan gruplar (anlam kartı, kök bağı) sayılmaz ve listelenmez.
 function dupPlan(l){return lxDups().filter(([g])=>!l||g.startsWith(l+':')).map(([gk,ks])=>({gk,ks,kind:dupKind(gk,ks)})).filter(g=>g.kind!=='keep')}
 function dedupUI(){try{closeSheet()}catch(e){}_dupC=null;const P=dupPlan(lang());if(!P.length){toast('Birleştirilecek yinelenen kelime kalmadı');draw();return}
  const auto=P.filter(g=>g.kind!=='pick'),m=document.createElement('div');m.className='rmenu2';
@@ -304,7 +304,7 @@ function dedupUI(){try{closeSheet()}catch(e){}_dupC=null;const P=dupPlan(lang())
  const go=m.querySelector('.dupgo');if(go)go.onclick=()=>done(dedupWords(null,new Set(auto.map(g=>g.gk))));
  m.querySelectorAll('.dupr button').forEach(b=>b.onclick=()=>{const g=P[+b.dataset.g];done(dedupWords({[g.gk]:g.ks[+b.dataset.k]},new Set([g.gk])))})}
 
-// v996 (Pilot 26.12: "anlamı eksik diye sıraladıklarım tamamlanacaklar arasına girmiyor mu?"): süzgeçteki kelimeler tek tuşla hazırlama sırasına girer.
+// v997 (Pilot 26.12: "anlamı eksik diye sıraladıklarım tamamlanacaklar arasına girmiyor mu?"): süzgeçteki kelimeler tek tuşla hazırlama sırasına girer.
 // Sayfa çevrilince topluca bilinen olanlar sıraya kendiliğinden girmez (kılavuz S8); bu düğme onlara "hazırla" işareti koyar (kartını açmakla aynı), seviyeleri değişmez. Sonra depoya bakılır, kalanı Drive'a gönderilir.
 async function lxTrGapsQueue(b){const host=$('#dlist').parentNode,list=(host._res||[]).filter(([,w])=>missingTr(w));if(!list.length)return toast('Anlamı eksik kelime yok');if(b)b.disabled=true;
  try{let add=0;for(const[,w]of list)if(typeof lxAutoKnown==='function'&&lxAutoKnown(w)){w.prep=1;add++}if(add){try{DV++}catch(e){}save()}

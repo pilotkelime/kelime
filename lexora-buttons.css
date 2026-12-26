@@ -129,7 +129,7 @@ body.study-card-mode #p .study-card-actions>button[onclick^="q.flip"]:not(#_){ba
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #sh :is(.lvl>button,.slv button)[data-l="4"]:not(#_){color:#f2c037!important}}
 @media(max-width:400px){#sh .slv button[data-l]:not(#_){flex-basis:32px!important;width:32px!important;height:32px!important;min-height:32px!important;font-size:14px!important}}
 @media(max-width:350px){#sh .slv button[data-l]:not(#_){flex-basis:29px!important;width:29px!important;height:29px!important;min-height:29px!important;font-size:13px!important}}
-/* v996: yinelenen kelimeler penceresi */
+/* v997: yinelenen kelimeler penceresi */
 .msh.lx-dup .dupl{display:grid;gap:8px;max-height:46vh;overflow-y:auto;text-align:left;margin:4px 0}
 .msh.lx-dup .dupg{display:grid;gap:6px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--fg) 16%,transparent);border-radius:12px}
 .msh.lx-dup .dupr{display:flex;align-items:center;justify-content:space-between;gap:10px}
