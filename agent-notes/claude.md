@@ -1960,3 +1960,4 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - KONU KİMLİĞİ DEĞİŞTİRME: GR'deki kimlikler (art, kasus, konn, pass…) depodaki sorularda yazılı; değişirse o sorular telefonda reddedilir.
 - Görev: "Gramer hazırlama Lexora" (ayrı görev; "Metin tamamlama" isteminin içine konmadı, iş farklı ve o istem zaten çok uzun). Gerçek Drive ile henüz denenmedi.
 - Test: tests/gramer-hazirlik-v1022.cjs Drive'ı taklit eder, aracı gerçekten çalıştırır.
+- 26.12 akşam: 'Gramer hazırlama Lexora' görevini kuramadım (otomatik mod zamanlanmış görev oluşturmayı engelledi). Metin tools/gramer-depo/GOREV.md'de hazır; Pilot onaylayınca create_trigger ile kurulacak (cron 'CRON_TZ=Europe/Istanbul 47 8-23/5 * * *', bildirim kapalı).
