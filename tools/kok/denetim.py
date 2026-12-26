@@ -134,6 +134,9 @@ def main(inp,out,skip=()):
     for o in late:
         if valid_root(W,o['k'],o['to']): ops.append(o);st['yanlış kök → doğru köke']+=1
         else: rev.append(dict(k=o['k'],link=o['from'],why='doğru kök kart değil ya da bağlı',oneri=o['to']));st['inceleme']+=1
+    # onayli.json: gözle incelenip doğru bulunan bağlar {kelime: kök}; bağ sonradan değişirse kelime yeniden incelemeye düşer
+    onay=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'onayli.json'),encoding='utf-8'))
+    n=len(rev);rev=[x for x in rev if onay.get(x['k'])!=x['link']];st['elle onaylı (incelemeden düştü)']=n-len(rev)
     ops.sort(key=lambda o:1 if o['to'] else 0)
     if skip:
         done=set()
