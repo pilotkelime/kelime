@@ -43,7 +43,7 @@ assert.match(await p.textContent('.lgrid .lrow2 .lib-meta'),/1 video · 3 ders/)
 await p.click('.lib-seg>button:has-text("Dersler")');await p.waitForTimeout(150);assert.deepEqual(await p.$$eval('.lgrid .lrow2 .li b',e=>e.map(x=>x.textContent)),['Alfa 3','Gama 1','Gama 2','Gama 3'],'yalnız videolu dersler');
 await p.click('.lib-kinds>button:has-text("Okuma")');await p.waitForTimeout(150);assert.equal(await p.locator('.lgrid .lrow2').count(),17,'metin dersleri');await p.click('.lib-seg>button:has-text("Kurslar")');
 await p.evaluate(()=>libSet('list'));assert.equal(await p.evaluate(()=>libView),'courses','Listeler sekmesi yok');
-assert.deepEqual(await p.$$eval('.lib-kinds>button',e=>e.map(x=>x.textContent)),['Playlist','Tümü','Keşfet','Video','Sesli','Okuma'],'v847 sırası');
+assert.deepEqual(await p.$$eval('.lib-kinds>button',e=>e.map(x=>x.textContent)),['Playlist','Tümü','Keşfet','Eklediklerim','Video','Sesli','Okuma'],'v847 sırası');
 await p.click('.lib-sortbtn');await p.waitForTimeout(400);await p.click('.lsort-info .lx-info');await p.waitForTimeout(150);assert.match(await p.textContent('#lxInfoPop'),/A1/);await p.mouse.click(5,5);await p.evaluate(()=>{const m=document.getElementById('sh2');if(m)m.remove();const i=document.getElementById('lxInfoPop');if(i)i.remove()});
 await p.click('.lib-kinds>button:has-text("Sesli")');await p.waitForTimeout(150);assert.deepEqual(await p.$$eval('.lgrid .lrow2 .li b',e=>e.map(x=>x.textContent)),['Delta']);
 for(const v of['levels','categories','tags']){await p.evaluate(v=>{libShow('c');libSet(v)},v);assert.equal(await p.evaluate(()=>libView),'courses',v)}

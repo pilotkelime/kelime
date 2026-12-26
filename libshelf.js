@@ -1,8 +1,8 @@
 /* Kütüphane düzeni (v676): tek satır tür sekmesi + tek süzgeç sayfası + kısa sıralama.
    library.js'teki libBody/libViewMenu/libSortMenu/libSortSet/crowHtml/libSet/libCatOpen/lxHomeCats burada yeniden tanımlanır.
    Veri değişmez: kategori birleştirme yalnız gösterimde (c.cat aynen kalır). Süzgeç cihazda: localStorage 'lexora-libf'. */
-const LIB_KINDS=[['courses','Tümü'],['video','Video'],['audio','Sesli'],['read','Okuma']];// v847: 'Listeler' sekmesi kalktı
-const LIB_ICO={playlist:'headphones',courses:'books',video:'video',audio:'speaker',read:'bookopen'};// v847: sekme sembolleri
+const LIB_KINDS=[['courses','Tümü'],['mine','Eklediklerim'],['video','Video'],['audio','Sesli'],['read','Okuma']];// v998: 'Eklediklerim' = LingQ'daki My Imports// v847: 'Listeler' sekmesi kalktı
+const LIB_ICO={playlist:'headphones',courses:'books',video:'video',audio:'speaker',read:'bookopen',mine:'upload'};// v847: sekme sembolleri
 const LIB_GICO={lv:'chart',st:'target',cat:'folder',tag:'tag'},LIB_STICO={new:'star',prog:'play',done:'check'};// v848: gruplama sembolleri
 const LIB_SORTS=[['smart','Akıllı sıra','Seviye ve numara sırası'],['name','Ada göre','A–Z'],['recent','En yeni','Son eklenen ve değişenler üstte'],['progress','İlerleme','En çok ilerlediklerin üstte']];
 const LIB_SORTSHORT={smart:'Akıllı',name:'A–Z',recent:'En yeni',progress:'İlerleme',manual:'Elle',level:'Seviye',category:'Kategori'};
@@ -33,22 +33,26 @@ function libFSave(){try{localStorage.setItem('lexora-libf',JSON.stringify({...li
 function libFCount(){return libF.lv.length+(libF.cat?1:0)+(libF.st?1:0)+(libF.tag?1:0)}
 // Kurs başına özet (tür, seviye, kategori, ders sayıları, etiketler): her çizimde tek geçiş
 const libLKind=t=>t.keys?'list':ytId(t)?'video':(t.au||t.auLocal)?'audio':'read';
-const LIB_KN={video:'video',audio:'sesli',read:'okuma',list:'liste'};
+const LIB_KN={video:'video',audio:'sesli',read:'okuma',list:'liste',mine:'eklediğin'};
+// v998 (Pilot 26.12: "manuel eklenen dersler LingQ'daki My Imports gibi bir yerde toplanmalı"): kullanıcının KENDİ eklediği ders = düzenlenebilen ders (dersduzen.js lxLesKind 'text' ya da 'cues').
+// Kütüphaneden/depodan çekilen, onların kopyası, kelime listesi ve My Mistakes buraya girmez. Tek ölçüt: L18 ile aynı (Y4).
+const libMine=t=>{if(!t||t.keys||t.src==='hatalar'||typeof lxLesKind!=='function')return false;const k=lxLesKind(t);return k==='text'||k==='cues'||k==='wait'/* altyazısı beklenen YouTube dersi */};
 let _libIx=null;
 function libIx(){const key=DV+':'+D.texts.length+':'+D.courses.length;if(_libIx&&_libIx.key===key)return _libIx.m;const m=new Map();
- for(const t of D.texts){let e=m.get(t.c);if(!e)m.set(t.c,e={n:0,dn:0,pg:0,k:{video:0,audio:0,read:0,list:0},tg:new Set()});e.n++;if(t.done)e.dn++;else if(t.pg)e.pg++;e.k[libLKind(t)]++;if(Array.isArray(t.tg))t.tg.forEach(x=>e.tg.add(x))}
- for(const c of D.courses){const e=m.get(c.id)||{n:0,dn:0,pg:0,k:{video:0,audio:0,read:0,list:0},tg:new Set()};m.set(c.id,e);
+ for(const t of D.texts){let e=m.get(t.c);if(!e)m.set(t.c,e={n:0,dn:0,pg:0,k:{video:0,audio:0,read:0,list:0,mine:0},tg:new Set()});e.n++;if(t.done)e.dn++;else if(t.pg)e.pg++;e.k[libLKind(t)]++;if(libMine(t))e.k.mine++;if(Array.isArray(t.tg))t.tg.forEach(x=>e.tg.add(x))}
+ for(const c of D.courses){const e=m.get(c.id)||{n:0,dn:0,pg:0,k:{video:0,audio:0,read:0,list:0,mine:0},tg:new Set()};m.set(c.id,e);
   e.kind=!e.n?'read':(/anki|kelime listeleri/i.test(c.n)||e.k.list===e.n)?'list':e.k.video>=e.n/2?'video':e.k.audio>=e.n/2?'audio':'read';
   e.lv=typeof courseLevel==='function'?(courseLevel(c)||0):0;
   let raw=(c.cat||'').trim();if(!raw&&typeof lqCatOf==='function'){try{raw=lqCatOf(c)||''}catch(x){}}e.cat=lxCatName(raw);
   e.st=!e.n?'new':e.dn===e.n?'done':(e.dn||e.pg)?'prog':'new'}
  _libIx={key,m};return m}
-function libMeta(c){return libIx().get(c.id)||{n:0,dn:0,k:{video:0,audio:0,read:0,list:0},kind:'read',lv:0,cat:'',st:'new',tg:new Set()}}
+function libMeta(c){return libIx().get(c.id)||{n:0,dn:0,k:{video:0,audio:0,read:0,list:0,mine:0},kind:'read',lv:0,cat:'',st:'new',tg:new Set()}}
 function libPass(c,kind,skip){const m=libMeta(c);if(kind&&(kind==='list'?m.kind!=='list':!(m.k[kind]>0&&m.kind!=='list')))return false;if(skip!=='lv'&&libF.lv.length&&!libF.lv.includes(m.lv))return false;if(skip!=='cat'&&libF.cat&&(libF.cat==='-'?m.cat!=='':m.cat!==libF.cat))return false;if(skip!=='st'&&libF.st&&m.st!==libF.st)return false;if(skip!=='tag'&&libF.tag&&(libF.tag==='-'?m.tg.size>0:!m.tg.has(libF.tag)))return false;return true}
-function libKindNow(){return['video','audio','read'].includes(libView)?libView:''}
+function libKindNow(){return['video','audio','read','mine'].includes(libView)?libView:''}
 // Eski görünüm adları (seviyeler, kategoriler, son eklenen, etiketler) yeni düzene çevrilir
 function libNorm(){if(libView==='levels'||libView==='list')libView='courses';else if(libView==='categories'){if(typeof libCategory!=='undefined'&&libCategory!=='*'){libF.cat=libCategory===''?'-':lxCatName(libCategory);libCategory='*'}libView='courses'}else if(libView==='recent'){libF.show='l';D.libSort='recent';libView='courses'}else if(libView==='tags'){libF.show='l';libView='courses'}}
-function libSet(v){libLimit=60;libView=v;libQ='';libNorm();draw();scrollTo(0,0)}
+let _libShow0='';
+function libSet(v){/* v998: Eklediklerim dersleri gösterir (My Imports gibi); başka sekmeye geçince önceki gösterim geri gelir */if(v==='mine'&&libView!=='mine'){_libShow0=libF.show;libF.show='l'}else if(v!=='mine'&&libView==='mine'&&_libShow0){libF.show=_libShow0;_libShow0=''}libLimit=60;libView=v;libQ='';libNorm();draw();scrollTo(0,0)}
 function libCatOpen(k){libF={show:'c',grp:libF.grp,lv:[],cat:k==='-'?'-':lxCatName(k),st:'',tag:''};libFSave();libView='courses';libQ='';libLimit=60;draw();scrollTo(0,0)}
 function libShow(s){libF.show=s==='l'?'l':s==='k'?'k':'c';if(s==='k'){if(libF.grp==='lv')libF.lv=[];else libF[libF.grp]=''}libLimit=60;if(D.libEdit){D.libEdit=false;save()}libFSave();
  // v848: Kategoriler/Kurslar/Dersler arasında geçerken menü ekranda aynı yerde kalır
@@ -97,7 +101,7 @@ function lxHomeHxGet(b){if(b){b.disabled=true;const s=b.querySelector('small');i
 function lxHomeNext(l,last){if(!last||!last.c)return'';const c=courseOf(last.c);if(!c||c.hx)return'';const a=lessonsOf(last.c),k=a.findIndex(([t])=>t===last);if(k<0)return'';const nx=a.slice(k+1).filter(([t])=>!t.done).slice(0,8);if(!nx.length)return'';
  return`<div class="sec lx-next-sec"><h3>Sıradaki dersler</h3><button onclick="openC('${c.id}')">Kursa git ›</button></div><div class="shelf">${nx.map(([t,i])=>lcard(t,i)).join('')}</div>`}
 function libGrpOpen(g){libF={show:'k',grp:g,lv:[],cat:'',st:'',tag:''};libFSave();libSet('courses')}
-function libLessons(l,courses,kind){const mode=D.libSort||'smart',ok=new Set(courses.map(c=>c.id)),tag0=libF.tag,kk=kind&&kind!=='list'?kind:'',tag=tag0||kk,tagsOfK=t=>!((tag0&&!tagsOf(t).includes(tag0))||(kk&&libLKind(t)!==kk));let out;
+function libLessons(l,courses,kind){const mode=D.libSort||'smart',ok=new Set(courses.map(c=>c.id)),tag0=libF.tag,kk=kind&&kind!=='list'?kind:'',tag=tag0||kk,tagsOfK=t=>!((tag0&&!tagsOf(t).includes(tag0))||(kk&&(kk==='mine'?!libMine(t):libLKind(t)!==kk)));let out;
  if(mode==='name'||mode==='recent'){out=D.texts.map((t,i)=>[t,i]).filter(([t])=>t.l===l&&ok.has(t.c)&&tagsOfK(t));if(mode==='name')out.sort((a,b)=>natKey(a[0].n).localeCompare(natKey(b[0].n)));else out.reverse()}
  else{const by=new Map();D.texts.forEach((t,i)=>{if(t.l!==l||!ok.has(t.c)||!tagsOfK(t))return;let a=by.get(t.c);if(!a)by.set(t.c,a=[]);a.push([t,i])});out=[];for(const c of courses){const a=by.get(c.id);if(!a)continue;const man=c.sort==='man'||a.some(([t])=>t.so!=null);a.sort(man?(x,y)=>(x[0].so??1e6)-(y[0].so??1e6)||x[1]-y[1]:(x,y)=>natKey(x[0].n).localeCompare(natKey(y[0].n))||x[1]-y[1]);for(const x of a)out.push(x)}}
  return out}
@@ -117,7 +121,7 @@ function libBody(l,cs){if(libView==='cont'&&typeof lxContView==='function')retur
  const fc=sc.filter(c=>libPass(c,kind)),les=libF.show==='l',grp=libF.grp,kat=libF.show==='k'&&libGrpFree(grp),lessons=les?libLessons(l,fc,kind):null,nL=les?lessons.length:fc.reduce((a,c)=>a+(kind&&kind!=='list'?libMeta(c).k[kind]:libMeta(c).n),0);
  const act=nF?`<div class="lib-act">${libF.lv.map(v=>`<button type="button" onclick="libFDrop('lv',${v})">${libGrpName('lv',v)}<i aria-hidden="true">✕</i></button>`).join('')}${libF.st?`<button type="button" onclick="libFDrop('st')">${(LIB_ST.find(x=>x[0]===libF.st)||[0,''])[1]}<i aria-hidden="true">✕</i></button>`:''}${libF.cat?`<button type="button" onclick="libFDrop('cat')">${libF.cat==='-'?'Kategorisiz':esc(libF.cat)}<i aria-hidden="true">✕</i></button>`:''}${libF.tag?`<button type="button" onclick="libFDrop('tag')">${esc(libGrpName('tag',libF.tag))}<i aria-hidden="true">✕</i></button>`:''}<button type="button" class="lib-actc" onclick="libFClear()">Temizle</button></div>`:'';
  const bar=`<div class="lib-bar2"><div class="lib-seg" role="group" aria-label="Gösterim"><button type="button" class="${kat?'on':''}" aria-pressed="${kat}" onclick="libShow('k')">${lxIcon(LIB_GICO[grp])}<span>${LIB_GRPS[grp]}</span></button><button type="button" class="${les||kat?'':'on'}" aria-pressed="${!les&&!kat}" onclick="libShow('c')">${lxIcon('books')}<span>Kurslar <small>${fc.length}</small></span></button><button type="button" class="${les?'on':''}" aria-pressed="${les}" onclick="libShow('l')">${lxIcon('bookopen')}<span>Dersler <small>${nL}</small></span></button></div><button type="button" class="lib-sortbtn"${kat?' hidden':''} aria-label="Sırala: ${esc(LIB_SORTSHORT[D.libSort||'smart']||'')}" onclick="libSortMenu()"><span>${LIB_SORTSHORT[D.libSort||'smart']||'Sırala'}</span><i aria-hidden="true">▾</i></button></div>`;
- const empty=`<div class="box lib-empty">${cs.length?(nF?'Bu filtrelerle eşleşen '+(les?'ders':'kurs')+' yok.<button type="button" onclick="libFClear()">Filtreleri temizle</button>':'Bu bölümde henüz '+(les?'ders':'kurs')+' yok.'):'Henüz '+LNAME[l]+' kursun yok. Alttaki <b>+</b> ile ders ekle.'}</div>`;
+ const empty=`<div class="box lib-empty">${cs.length?(nF?'Bu filtrelerle eşleşen '+(les?'ders':'kurs')+' yok.<button type="button" onclick="libFClear()">Filtreleri temizle</button>':(kind==='mine'?'Henüz kendi eklediğin ders yok. Alttaki <b>+</b> ile metin, dosya, bağlantı ya da video eklediğinde burada toplanır.':'Bu bölümde henüz '+(les?'ders':'kurs')+' yok.')):'Henüz '+LNAME[l]+' kursun yok. Alttaki <b>+</b> ile ders ekle.'}</div>`;
  const items=les?lessons:fc,shown=items.slice(0,libLimit),list=`<div class="lgrid">${shown.length?(les?shown.map(([t,i])=>lrowHtml(t,i)).join(''):shown.map(c=>crowHtml(c,l)).join('')):empty}</div>${items.length>libLimit?`<button type="button" class="lib-more" onclick="libLimit+=60;draw()">Daha fazla göster · ${items.length-libLimit} ${les?'ders':'kurs'}</button>`:''}`;
  const cont=!nF&&!kind?/* v848: Dersler'de de durur, menü yukarı kaymaz */lxContinueHtml(last,l):'';
  if(kat&&fc.length){const m=new Map();fc.forEach(c=>{const x=libMeta(c),d=kind&&kind!=='list'?x.k[kind]:x.n;for(const k of libGrpKeys(grp,x)){const e=m.get(k)||{n:0,d:0,cv:''};e.n++;e.d+=d;if(!e.cv)e.cv=coverOf(c);m.set(k,e)}});

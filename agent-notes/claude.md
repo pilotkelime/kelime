@@ -1820,3 +1820,7 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - `lxTrGapsQueue`: 'Anlamı eksik' süzgecinde eski 'Uygun partiyi kopyala' yerine. lxAutoKnown kelimelere prep=1 koyar (S8), depoya bakar, lxTxt.send(true,true). Kopyalama akışı Kart onarımı'nda duruyor.
 - Pilot'un telefonundaki 11 kelimenin neden beklediği buradan görülemedi (yedek 52 MB, indirilemiyor); ekrandaki dördü ✓ (bilinen) olduğu için S8 varsayıldı.
 - Kılavuz numarası düzeltmesi (26.12): kılavuz belgesinin 11. bölümünde K16 zaten vardı (çeviride kalın karşılık). v988 kuralı K17, yinelenenler kuralı K18 oldu. Yeni kural numarası vermeden önce belgede ara.
+
+## 26.12.2026 — v998: KÜTÜPHANEDE 'EKLEDİKLERİM' SEKMESİ (L20) — Pilot 12:39 "manuel eklenenler LingQ'daki My Imports gibi bir yerde toplansın; güncelden, YouTube'dan çektiklerim; kütüphanede olmayanlar"
+- libshelf.js: LIB_KINDS'e 'mine' (Tümü ve Keşfet'ten sonra), libMine(t) = lxLesKind text|cues|wait (L18 ile tek ölçüt), libIx k.mine, libKindNow, libLessons; libSet('mine') gösterimi Dersler yapar, çıkınca eski gösterim döner.
+- lib-shelf ve lib-view-menu testleri 7 sekmeye göre güncellendi. Test: lib-mine-v998. Telefonda denenmedi.

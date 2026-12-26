@@ -8,7 +8,7 @@ await p.evaluate(()=>{D.lang='en';D.courses=[{id:'c1',n:'A',l:'en',cat:'Haber'}]
 await p.waitForTimeout(500);
 assert.equal(await p.locator('.lib-view').count(),0,'uzun görünüm menüsü kalktı');
 const r=await p.evaluate(()=>({sx:document.documentElement.scrollWidth,sy:document.querySelector('.lib-search').getBoundingClientRect().top,ky:document.querySelector('.lib-kinds').getBoundingClientRect().top,h:Math.min(...[...document.querySelectorAll('.lib-kinds>button,.lib-fbtn')].map(e=>e.getBoundingClientRect().height)),n:document.querySelectorAll('.lib-kinds>button').length}));
-assert.ok(r.sx<=390&&r.h>=44&&r.sy<r.ky&&r.n===6,'arama üstte, sekmeler altında '+JSON.stringify(r));
+assert.ok(r.sx<=390&&r.h>=44&&r.sy<r.ky&&r.n===7,'arama üstte, sekmeler altında '+JSON.stringify(r));
 await p.click('.lib-fbtn');await p.waitForSelector('.msh.lfs');await p.waitForTimeout(400);await p.screenshot({path:'/tmp/t/libmenu-'+cs+'.png'});
 await p.click('.msh.lfs .lfs-list button:has-text("Haber")');await p.waitForTimeout(300);
 assert.equal(await p.evaluate(()=>libF.cat),'Haber');await p.click('.lfs-go');await p.waitForTimeout(200);
