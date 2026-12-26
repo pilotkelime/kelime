@@ -5488,9 +5488,11 @@ html .w.fr{background:none!important;box-shadow:none!important;border-color:tran
    Bu satır için başka yere kural YAZMA; ölçü değişecekse yalnız --k (düğme eni) ve --g (anlam düğmesi eni). */
 #v .lxrow.lxrow.lxrow{--k:44px;--g:72px;display:grid!important;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:0 4px!important;box-sizing:border-box;width:auto;height:48px;margin:6px 8px!important;padding:0!important}
 body.vmini #v .vlhead,body.vl-novideo #v .vlhead{margin-bottom:0!important}#v #vsent .lxrow.lxrow.lxrow{margin:-6px 0 6px!important}
-#v .lxrow.lxrow .vl-time{grid-column:1;grid-row:1;width:100%!important;min-width:0!important;height:44px;padding:15px 0 0!important;margin:0!important;text-align:left;font-size:13.5px!important;letter-spacing:-.03em;white-space:nowrap;overflow:visible}
+#v .lxrow.lxrow .vl-time{grid-column:1;grid-row:1;width:100%!important;min-width:0!important;height:44px;padding:15px 0 0!important;margin:0!important;text-align:center;font-size:13.5px!important;letter-spacing:-.03em;white-space:nowrap;overflow:visible;box-sizing:border-box;border:1.5px solid var(--line)!important;border-radius:13px!important;background:var(--card)!important}
+/* v993 (Pilot: "soldaki hoş durmuyor"): süre öbür düğmelerle aynı kutuda, ortalı. Hiç dinlenmemiş derste sayaç (0) görünmez, süre kutunun ortasında durur. */
+#v .lxrow.lxrow:has(.vl-hear[data-n="0"]) .vl-time{padding-top:0!important}#v .lxrow.lxrow .vl-hear[data-n="0"]{display:none}
 /* v962: dinleme sayacı sürenin hemen üstünde; yer kaplamaz, satır kaymaz */
-#v .lxrow.lxrow .vl-hear{grid-column:1;grid-row:1;align-self:start;justify-self:start;display:flex;align-items:center;gap:3px;height:16px;margin-top:5px;color:var(--ac);font-size:12.5px;line-height:1;pointer-events:none}#v .lxrow.lxrow .vl-hear svg{width:14px;height:14px;margin:0}
+#v .lxrow.lxrow .vl-hear{grid-column:1;grid-row:1;align-self:start;justify-self:center;display:flex;align-items:center;gap:3px;height:16px;margin-top:5px;color:var(--ac);font-size:12.5px;line-height:1;pointer-events:none}#v .lxrow.lxrow .vl-hear svg{width:14px;height:14px;margin:0}
 #v .lxrow.lxrow .vl-compact-play{display:grid!important;visibility:hidden;place-items:center;box-sizing:border-box;width:44px;height:44px;min-height:44px;margin:0!important;padding:0;border:0;border-radius:13px;cursor:pointer}
 body:is(.vl-controls-collapsed,.vmini:not(.vl-novideo)) #v .lxrow.lxrow .vl-compact-play{visibility:visible}
 #v .lxrow.lxrow.lxrow .vsb{grid-column:2;grid-row:1;display:flex!important;flex-wrap:nowrap!important;align-items:center;justify-content:flex-end;gap:5px!important;margin:0!important;min-width:0}
@@ -5680,3 +5682,7 @@ body:is(.rdpagemode,.vlmode) #v #p #trb{margin-inline:11px!important}
 /* v991 (Pilot 26.12): Boşluk modunda cevap sonrası ekran. Mod şeridinin kenarında yarım kalan ad kesik durmaz, solarak biter; anlam kutusunda ilk dil koyu, öbürleri ince. */
 #v .study-head .study-modes{padding:0 14px!important;scroll-padding-inline:14px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
 .cl-tr>b{font-weight:800}.cl-tr>.cl-o{font-weight:500;opacity:.82}.cl-tr>i{font-style:normal;opacity:.45}
+
+/* v993: kaydırma modunda düğme satırının hemen altında önceki cümlenin kesik parçası (çeviri kutusunun köşesi) görünmez; liste üst kenarda solarak başlar. Mod menüsünde alıştırma ayrı başlıkla. */
+body.vlscrollmode #v #vlscroll{-webkit-mask-image:linear-gradient(180deg,transparent 0,transparent 8px,#000 20px);mask-image:linear-gradient(180deg,transparent 0,transparent 8px,#000 20px)}
+#vmm .vmm-sep{display:block;margin:6px 10px 2px;padding:8px 6px 2px;border-top:1px solid var(--line);font-size:11px;font-weight:800;letter-spacing:.08em;opacity:.6;text-align:left}

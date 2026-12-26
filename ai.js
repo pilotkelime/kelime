@@ -316,7 +316,7 @@ function lxLessonSetBody(){
   ]),
   sec('mode','bookopen','Okuma modu ve sayfa düzeni','Derslerin açılış modu, sayfa modunda satır düzeni',[
   seg('Metin dersi açılış modu','Sesi olmayan dersler bu modda açılır; ders içinden yine değiştirebilirsin.','d','rdMode0',D.rdMode0||'read',[['read','Sayfa'],['scroll','Kaydır'],['sent','Cümle']]),
-  seg('Sesli ve videolu ders modu','','d','vlMode',D.vlMode||'scroll',[['scroll','Kaydır'],['page','Sayfa'],['sent','Cümle']]),
+  seg('Sesli ve videolu ders modu','“Dinle ve tekrar et” mod değil alıştırmadır; ders içindeki mod düğmesinden başlatılır.','d','vlMode',D.vlMode||'scroll',[['page','Sayfa'],['scroll','Kaydır'],['sent','Cümle']]),
   seg('Sayfa modu düzeni','Otomatik: karşılıklı konuşmada her cümle yeni satırdan başlar, düz yazıda paragraf akar.','rp','pageFlow',p.pageFlow||'auto',[['auto','Otomatik'],['flow','Düz yazı'],['lines','Satır satır']])
   ]),
   `<button type="button" class="lx-crow lx-setrow" id="lxls-reset" onclick="lxLookReset()"><span class="lx-crow-ico">${lxIcon('undo')}</span><span class="lx-crow-tx"><b>Varsayılan ayar (bütün görünüm)</b><small>Yazı tipi, yazı boyutları, satır aralığı ve renkler standart ayara döner</small></span></button>`

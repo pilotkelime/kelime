@@ -1792,3 +1792,8 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - clozeAns: doğruysa bütün .sm-opt gizlenir (kelime cümlede yeşil); yanlışta doğru + seçilen kalır. clTrHtml(w): defOf parçaları, ilki <b>, sonrakiler .cl-o. .study-head .study-modes kenarları mask ile solar (padding 0 14px).
 - DOKUNULMADI (Pilot'a soruldu): resimsiz kelimede cümle ekranın ortasında, üstü boş kalıyor.
 - Test: study-layout-v964'e eklendi. Telefonda görülmedi.
+
+## 26.12.2026 — v993: SÜRE KUTUSU + MOD MENÜSÜ (O17, O21) — Pilot 11:08 "soldaki hoş durmuyor; burada 4 mod, ayarlarda 3 mod"
+- .vl-time 44 px kutu, ortalı; .vl-hear data-n=0 iken gizli (:has ile süre ortalanır). body.vlscrollmode #vlscroll üst kenarda mask ile solar.
+- vlModeMenu ve rdModeMenu sırası Sayfa, Kaydırma, Cümle; SHAD_BTN önünde small.vmm-sep 'ALIŞTIRMA'. ai.js vlMode seçenekleri aynı sırada.
+- Test: hear-count-lift-v962'ye eklendi, nav-fixes-v921 yeni sıraya göre. Telefonda görülmedi.

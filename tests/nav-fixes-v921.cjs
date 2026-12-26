@@ -32,8 +32,8 @@ for(const l of ['en','de','ru']){
  // 4
  await p.evaluate(()=>{mode='read';openL(0,true)});await W(500);
  assert.deepEqual(await p.evaluate(()=>[document.querySelectorAll('.rd-pills .vl-mode-btn').length,document.querySelectorAll('.vctl .vl-mode-btn').length,document.querySelector('.rd-pills .vl-mode-btn').getAttribute('aria-label')]),[1,0,'Okuma modu: Sayfa'],l+' mod düğmesi üstte');
- await tapEl('.rd-pills .vl-mode-btn');assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#vmm button')].slice(0,3).map(b=>b.textContent.trim())),['Sayfa Modu','Cümle Modu','Kaydırma Modu'],l+' menü adları');
- await p.evaluate(()=>[...document.querySelectorAll('#vmm button')][1].click());await W(400);assert.deepEqual(await p.evaluate(()=>[mode,document.querySelector('.rd-pills .vl-mode-btn').getAttribute('aria-label'),document.scrollingElement.scrollWidth<=innerWidth+1]),['sent','Okuma modu: Cümle',true],l+' cümle modu');
+ await tapEl('.rd-pills .vl-mode-btn');assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#vmm button')].slice(0,3).map(b=>b.textContent.trim())),['Sayfa Modu','Kaydırma Modu','Cümle Modu'],l+' menü adları');
+ await p.evaluate(()=>[...document.querySelectorAll('#vmm button')][2].click());await W(400);assert.deepEqual(await p.evaluate(()=>[mode,document.querySelector('.rd-pills .vl-mode-btn').getAttribute('aria-label'),document.scrollingElement.scrollWidth<=innerWidth+1]),['sent','Okuma modu: Cümle',true],l+' cümle modu');
  // 7 + 3 (metin)
  await p.evaluate(()=>lqWords());await W(400);await tapEl('.lw-studybtn');
  const cols=await p.evaluate(()=>{const g=document.querySelector('.rp-study-modes');if(!g)return null;const bs=[...g.children],y0=bs[0].getBoundingClientRect().top;return[bs.length,bs.filter(b=>Math.abs(b.getBoundingClientRect().top-y0)<2).length,bs.every(b=>b.scrollWidth<=b.clientWidth+1)]});
