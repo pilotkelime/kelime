@@ -75,6 +75,8 @@
     target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
     // v985: emoji yerine aynı çizgi ailesinden iğne ve ampul
     pin: '<path d="M12 21s6.5-5.7 6.5-10.7a6.5 6.5 0 1 0-13 0C5.5 15.3 12 21 12 21Z"/><circle cx="12" cy="10.2" r="2.4"/>',
+    // v990 (Pilot 26.12): 'bu cümlede' ve Cümlelerim simgesi iğne değil, içinde iki satır yazı olan konuşma balonu (iğne harita/konum düşündürüyordu)
+    sentence: '<path d="M6 4.5h12a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-6.5L7 20v-3.5H6a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3Z"/><path d="M7.5 9h9M7.5 12.5h5.5"/>',
     bulb: '<path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.7 10.7c.8.6 1.2 1.4 1.2 2.3h5c0-.9.4-1.7 1.2-2.3A6 6 0 0 0 12 3Z"/>'
   };
   // v826: resim hatası kırmızı, metin hatası sarı bayrak (kare emoji yerine gerçek bayrak)

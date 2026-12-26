@@ -18,7 +18,7 @@ for(const theme of ['light','dark'])for(const w of [384,340]){const ctx=await b.
   return{pop,sayR,lv:lv.map(m),sl:sl.map(m),fl:fl.map(m),hd:hd.map(m),center:Math.round((R(lv[0]).left-row.left)-(row.right-R(lv[lv.length-1]).right)),ign:{svg:!!ign.querySelector('svg'),name:ign.getAttribute('aria-label'),txt:ign.textContent.trim()},
    pin:!!sh.querySelector('.seenhd svg.lx-pin'),bulb:!!sh.querySelector('.hintb svg.lx-bulb'),emoji:/📍|💡/.test(sh.querySelector('.seenhd').textContent+sh.querySelector('.hintb').textContent),fg:(()=>{const t=document.createElement('i');t.style.color='var(--fg)';sh.append(t);const c=cs(t).color;t.remove();return c})(),ow:document.scrollingElement.scrollWidth-innerWidth,shOw:sh.scrollWidth-sh.clientWidth}},theme);
  const tag=theme+' '+w+' '+JSON.stringify(r);
- assert(r.lv.length===6&&r.lv.every(x=>x.w===44&&x.h===44&&x.rad==='50%'),'kart seviye satırı '+tag);{const S=w<=350?29:w<=400?32:36;assert(r.sl.length===10&&r.sl.every(x=>x.w===S&&x.h===S&&x.rad==='50%'),'anlam seviye satırı '+tag)}
+ {/* v990: çok anlamlı kartta genel sıranın başında iki bayrak var; 400 px altında seviyeler küçülür */const G=w<=340?33:w<=400?36:44;assert(r.lv.length===6&&r.lv.every(x=>x.w===G&&x.h===G&&x.rad==='50%'),'kart seviye satırı '+tag)}{const S=w<=350?29:w<=400?32:36;assert(r.sl.length===10&&r.sl.every(x=>x.w===S&&x.h===S&&x.rad==='50%'),'anlam seviye satırı '+tag)}
  for(const x of r.lv.concat(r.sl))if(r.pop[x.l])assert.strictEqual(x.bg,r.pop[x.l],'renk hızlı bakışla aynı değil '+x.l+' '+tag);
  assert(Object.keys(r.pop).length>=6,'hızlı bakış okunamadı '+tag);
  const on=r.lv.filter(x=>x.on);assert(on.length===1&&on[0].bc===r.fg&&on[0].bs==='solid','seçili halka '+tag);assert(r.lv.find(x=>x.l==='4').bs==='dotted','4 noktalı '+tag);

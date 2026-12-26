@@ -1780,3 +1780,9 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - Ses: audiocache.js lxAuFile/lxAuUrl/lxAuClear (tek yol); önce yazılanlar kaydedilir. lxAuPane hâlâ hiçbir yerden çağrılmıyor (ölü kod, dokunulmadı).
 - AÇIK NOKTA: kütüphane dersine yalnız HİÇ sesi/videosu yoksa ses eklenir (Pilot'un kendi ürettiği sesi okuma metnine eklemesi için). Pilot 'o da kilitli olsun' derse canAudio'dan 'lib' satırı silinir.
 - Test: ders-duzen-v989 (en/de/ru, 2 tema, 2 genişlik). Telefonda denenmedi.
+
+## v990: kart simgeleri (26.12)
+- 'Bu cümlede' / Cümlelerim simgesi: icons.js `sentence` (mavi konuşma balonu), sınıf yine `lx-pin`. Bildirimlerde 💬. İğne (pin) kullanılmıyor.
+- (i) anlam satırlarından kalktı; başlıkta türün yanında tek (yalnız çok anlamlı kartta).
+- Çok anlamlı kartta alttaki genel sıra `.lvlx` = `#lxflagsAll` (kartın tamamı: w.flag 1/2, lxFlagSet) + `.lvl`. Pilot'un v982 kararını (altta bayrak yok) kendisi değiştirdi. 412 px'te seviyeler 44, ≤400 36, ≤340 33.
+- Testler: card-flags-v982, symbol-standard-v985, flag-visible-v924, acr-senseflag-v909 güncellendi.
