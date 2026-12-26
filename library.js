@@ -279,9 +279,10 @@ function setLast(l){const t=D.texts[D.texts.length-1];t.id=t.id||uid('t');t.c=pi
 
 // sayfalar
 const pgCache={},PGW=75;
-function pagesOf(t){const key=t.id+':'+t.t.length;if(pgCache[key])return pgCache[key];const out=[],re=/[^.!?\n]*(?:[.!?]+["'”’)]*|\n+|$)\s*/g;let st=0,cnt=0,m;
+// v986: önbellek metnin kendisiyle doğrulanır — aynı uzunlukta ama cümleleri yer değiştirmiş metin (My Mistakes yeniden sıralandı) eski sınırlarla kesilip kelimeler bölünüyordu
+function pagesOf(t){const key=t.id+':'+t.t.length;if(pgCache[key]&&pgCache[key]._s===t.t)return pgCache[key];const out=[],re=/[^.!?\n]*(?:[.!?]+["'”’)]*|\n+|$)\s*/g;let st=0,cnt=0,m;
  while((m=re.exec(t.t))&&m[0]){cnt+=(m[0].match(/[\p{L}]+/gu)||[]).length;const end=m.index+m[0].length;if(cnt>=PGW||/\n\s*\n/.test(m[0])&&cnt>=PGW/2){out.push([st,end]);st=end;cnt=0}if(re.lastIndex>=t.t.length)break}
- if(st<t.t.length&&t.t.slice(st).trim())out.push([st,t.t.length]);if(!out.length)out.push([0,t.t.length]);return pgCache[key]=out}
+ if(st<t.t.length&&t.t.slice(st).trim())out.push([st,t.t.length]);if(!out.length)out.push([0,t.t.length]);out._s=t.t;return pgCache[key]=out}
 // LingQ okuyucu: üstte ilerleme + coin, metin kutusuz; altta sesli okuma çubuğu; sayfayı kaydırarak çevir
 // v933 (Pilot): derste de Lexora simgesi = doğrudan ana sayfa (iki üç kademe geri basmadan); ← bir önceki yere döner
 // v968 (Pilot): Lexora sembollü ev. Çizgiler yazı renginde (her temada okunur), arka sayfa turkuaz, ayraç altın
@@ -301,7 +302,7 @@ function lessonStatsSheet(l){l=l||statsLang();lxReadFlush();const k=dkey(),cn=co
  document.body.append(m)}
 function rdNextFit(){const e=document.getElementById('nxts');if(!e)return;try{e.style.display='';const box=e.parentNode,r=e.getBoundingClientRect(),bx=box.getBoundingClientRect(),ctl=document.querySelector('.vctl'),collapsed=document.body.classList.contains('vl-controls-collapsed');let lim=bx.top+box.clientHeight;if(ctl&&!collapsed&&getComputedStyle(ctl).display!=='none'){lim=Math.min(lim,ctl.getBoundingClientRect().top-6)}const nav=document.querySelector('.pgnav');if(nav&&collapsed===false&&nav.getBoundingClientRect().bottom>lim+60)lim=Math.min(lim,nav.getBoundingClientRect().top);e.style.display=r.bottom<=lim?'flex':'none'}catch(_){}}
 function rdHead(x){const c=courseOf(x.c);let p=0;try{p=mode==='sent'?((x.si||0)+1)/sentsOf(x).length:((x.pg||0)+1)/pagesOf(x).length}catch(e){}
- return`<div class="vlhead lq5"><div class="vtop"><button class="vx" onclick="lessonBack()" title="Geri" aria-label="Geri">${lessonBackIcon()}</button>${lessonLogoBtn()}<div class="vprog"><i style="width:${Math.round(100*p)}%"></i></div><button type="button" class="vx vcourse" onclick="lessonJump()" title="Kurstaki dersler" aria-label="Kurstaki dersler">${lxIcon('books','solo')}</button>${rdCoinBtn(x.l,'rdStop()')}</div><div class="rd-title-line"><div class="rdt">${c?'<b>'+esc(c.n)+'</b> · ':''}<b>${esc(x.n||'Ders')}</b></div><span class="rd-pills"><button type="button" id="rdcompact" class="rd-compact-play" onclick="rdToggle()" aria-label="Oynat" title="Oynat">${lxIcon('play','solo')}</button><button type="button" class="lx-tr-pill ${D.vtr?'on':''}" onclick="toggleLessonTr()" title="Çeviriyi aç/kapat" aria-label="Çeviri">${lessonTranslateButton()}</button>${lxGlossPill()}${rdModePill()}</span></div></div>`}
+ return`<div class="vlhead lq5"><div class="vtop"><button class="vx" onclick="lessonBack()" title="Geri" aria-label="Geri">${lessonBackIcon()}</button>${lessonLogoBtn()}<div class="vprog"><i style="width:${Math.round(100*p)}%"></i></div><button type="button" class="vx vcourse" onclick="lessonJump()" title="Kurstaki dersler" aria-label="Kurstaki dersler">${lxIcon('books','solo')}</button>${rdCoinBtn(x.l,'rdStop()')}</div><div class="rd-title-line"><div class="rdt">${c&&c.n!==x.n?'<b>'+esc(c.n)+'</b> · ':''}<b>${esc(x.n||'Ders')}</b></div><span class="rd-pills"><button type="button" id="rdcompact" class="rd-compact-play" onclick="rdToggle()" aria-label="Oynat" title="Oynat">${lxIcon('play','solo')}</button><button type="button" class="lx-tr-pill ${D.vtr?'on':''}" onclick="toggleLessonTr()" title="Çeviriyi aç/kapat" aria-label="Çeviri">${lessonTranslateButton()}</button>${lxGlossPill()}${rdModePill()}</span></div></div>`}
 // v921: okuma modu düğmesi metin dersinde de ÜSTTE, sesli dersteki (vlModePill) ile aynı yerde ve aynı görünümde; alt çubuktaki kopyası kalktı (iki ders türünde ayrı yerdeydi).
 function rdModePill(){const nm=mode==='sent'?'Cümle':mode==='scroll'?'Kaydırma':'Sayfa';return`<button type="button" class="vl-mode-pill vl-mode-btn" data-mode="${mode==='read'?'page':mode}" onclick="event.stopPropagation();rdModeMenu(this)" title="${nm} modu · değiştirmek için dokun" aria-label="Okuma modu: ${nm}">${vlModeIcon(mode)}</button>`}
 // v335: metin dersleri video dersiyle AYNI alt oynatıcıyı kullanır (iki satır: hız/geri/oynat/ileri/mod + kelimeler/AI/ayar/gizle)
@@ -330,8 +331,9 @@ let LAY=null;
 const LX_SPK_RX=/^\s*(?:[-–—]\s+\S|\p{Lu}[\p{L}.'’-]{0,18}(?:\s+[\p{Lu}\d][\p{L}\d.'’-]{0,18}){0,2}\s?:\s+\S)/u,LX_END_RX=/[.!?…]["'”’)\]]*\s*$/;
 function lxSpkStart(t){return LX_SPK_RX.test(String(t||''))}
 function lxDialogueLike(list){const a=(list||[]).map(t=>String(t||'').trim()).filter(Boolean);if(a.length<6)return false;let w=0,q=0,sp=0;a.forEach(t=>{w+=t.split(/\s+/).length;if(/[?!]["'”’)]*$/.test(t))q++;if(lxSpkStart(t))sp++});const avg=w/a.length;return sp/a.length>=.12||avg<=6.5||(avg<=9.5&&q/a.length>=.15)}
-function lxPageFlow(x,video){const k=readerPrefs().pageFlow||'auto';if(k==='flow')return'flow';const key=x.id+':'+(video?'v':'t')+':'+(video?(x.cues||[]).length:x.t.length);window._lxPfC=window._lxPfC||{};let c=window._lxPfC[key];
- if(!c){let list;if(video){list=(x.cues||[]).map(q=>q.t);const ends=list.filter(t=>LX_END_RX.test(t)).length;c={ok:list.length>0&&ends/list.length>=.6}}else{list=sentsOf(x).map(([a,b])=>x.t.slice(a,b));c={ok:true}}c.dlg=c.ok&&lxDialogueLike(list);window._lxPfC[key]=c}
+// v986: My Mistakes her ayarda cümle başına bir satır (hata cümleleri birbirine yapışmaz)
+function lxPageFlow(x,video){if(x&&x.src==='hatalar')return'lines';const k=readerPrefs().pageFlow||'auto';if(k==='flow')return'flow';const key=x.id+':'+(video?'v':'t')+':'+(video?(x.cues||[]).length:x.t.length);window._lxPfC=window._lxPfC||{};let c=window._lxPfC[key];if(c&&!video&&c._s!==x.t)c=null;
+ if(!c){let list;if(video){list=(x.cues||[]).map(q=>q.t);const ends=list.filter(t=>LX_END_RX.test(t)).length;c={ok:list.length>0&&ends/list.length>=.6}}else{list=sentsOf(x).map(([a,b])=>x.t.slice(a,b));c={ok:true,_s:x.t}}c.dlg=c.ok&&lxDialogueLike(list);window._lxPfC[key]=c}
  if(k==='lines')return c.ok?'lines':'spk';return c.dlg?'lines':'spk'}
 // konuşmacı adını (ilk ':' işaretine kadar) vurgular; kelimeler dokunulabilir kalır
 function lxSpkMark(el){try{if(!el||el.querySelector('.lx-spk'))return;const t=el.textContent;if(/^\s*[-–—]/.test(t)||!/^\s*[^:\n]{1,60}?:/.test(t))return;const wrap=document.createElement('span');wrap.className='lx-spk';const nodes=[...el.childNodes];for(let i=0;i<nodes.length&&i<12;i++){const n=nodes[i];if(n.nodeType===3&&n.nodeValue.includes(':')){n.splitText(n.nodeValue.indexOf(':')+1);el.insertBefore(wrap,nodes[0]);nodes.slice(0,i+1).forEach(c=>wrap.appendChild(c));return}if(n.nodeType===1&&!n.classList.contains('w')&&!n.classList.contains('rn')&&!n.hasAttribute('data-vw'))return}}catch(_){}}
@@ -348,7 +350,7 @@ function rdMeasure(x,txt,pad){const pf=lxPageFlow(x,false);const ss=sentsOf(x),c
  txt.innerHTML='';
  return pages.map(([a,b],k)=>[k?ss[a][0]:0,k<pages.length-1?ss[pages[k+1][0]][0]:x.t.length])}
 function rdLayout(x,txt){const cs=getComputedStyle(txt),sig=[txt.clientWidth,txt.clientHeight,cs.fontSize,cs.fontFamily,cs.lineHeight,D.vtr?1:0,x.t.length,lxPageFlow(x,false)].join('|');
- if(LAY&&LAY.id===x.id&&LAY.sig===sig)return LAY;const prev=LAY&&LAY.id===x.id?LAY.pad:0;LAY={id:x.id,sig,pad:prev,pages:rdMeasure(x,txt,prev),lp:0};return LAY}
+ if(LAY&&LAY.id===x.id&&LAY.sig===sig&&LAY._s===x.t)return LAY;const prev=LAY&&LAY.id===x.id?LAY.pad:0;LAY={id:x.id,sig,pad:prev,pages:rdMeasure(x,txt,prev),lp:0,_s:x.t};return LAY}
 function rdLocate(x){const L=LAY;if(x.po==null||pageOfPos(x,x.po)!==Math.min(x.pg||0,pagesOf(x).length-1)){const lg=pagesOf(x);x.po=lg[Math.min(x.pg||0,lg.length-1)][0]}
  let i=L.pages.findIndex(([a,b])=>x.po>=a&&x.po<b);if(i<0)i=x.po>=x.t.length?L.pages.length-1:0;L.lp=i;x.po=L.pages[i][0];x.pg=pageOfPos(x,x.po)}
 function rdGo(x,d){if(!LAY||LAY.id!==x.id){x.pg=(x.pg||0)+d;return}const n=LAY.pages.length;LAY.lp=Math.max(0,Math.min(n-1,LAY.lp+d));x.po=LAY.pages[LAY.lp][0];x.pg=pageOfPos(x,x.po);LAY.dir=d}
@@ -772,9 +774,9 @@ function lessonHead(x){const c=courseOf(x.c);return`<div class="phead"><button t
 
 // Cümle modu (LingQ): cümle cümle okuma, çeviri, sesli okuma
 const snCache={};
-function sentsOf(t){const key=t.id+':'+t.t.length;if(snCache[key])return snCache[key];const out=[],re=/[^.!?\n]*(?:[.!?]+["'”’)]*|\n+|$)[ \t]*/g;let m;
+function sentsOf(t){const key=t.id+':'+t.t.length;if(snCache[key]&&snCache[key]._s===t.t)return snCache[key];const out=[],re=/[^.!?\n]*(?:[.!?]+["'”’)]*|\n+|$)[ \t]*/g;let m;
  while((m=re.exec(t.t))&&m[0]){if(/[\p{L}]/u.test(m[0]))out.push([m.index,m.index+m[0].length]);if(re.lastIndex>=t.t.length)break}
- if(!out.length)out.push([0,t.t.length]);return snCache[key]=out}
+ if(!out.length)out.push([0,t.t.length]);out._s=t.t;return snCache[key]=out}
 function pageOfPos(t,pos){const ps=pagesOf(t);const i=ps.findIndex(([a,b])=>pos>=a&&pos<b);return i<0?0:i}
 // öbek listede tek satır: parçaları (yalnız öbekte geçiyorsa) ayrıca yazılmaz
 function lxPhRow(l,t,s,seen,lw,tr){try{const m=lxPhOf(l,t,s);if(!m)return false;if(!seen.has(m.k)){seen.add(m.k);if(ctxKnown(m.w,tr||'',{l,word:m.k.slice(l.length+1),s}))return true;lw.push([m.w.w||m.P.join(' '),lvW(m.w),lxMeanRec(m.w)])}return true}catch(_){return false}}

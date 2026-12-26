@@ -27,6 +27,9 @@ function addDict(l,d){const word=T(typeof d==='string'?d:d&&d.w);if(!word||word.
  const k=typeof wkey==='function'?wkey(l,word):l+':'+word.toLowerCase();if(!k.slice(3))return 0;const o=D.words[k];
  if(o&&(o.s==1||o.s==2||o.s==3||o.of))return 0;/* sözlükte zaten var: dokunulmaz */
  const now=Date.now();D.words[k]={...(o||{}),w:(o&&o.w)||word,l,s:1,lv:1,int:0,prep:1,due:now,addAt:now,src:'hatalar',tags:'Hatalarım'};return 1}
+/* v986: dict öğesi {w,tr} olabilir: tr = kelimenin BU cümledeki Türkçe anlamı (ör. cut out → sesi kesilmek). Yalnız Hatalarım'ın eklediği kelimeye anlam eklenir; senin kelimelerine dokunulmaz, hiçbir anlam silinmez. Anlam öne konur (anlam başına seviye/kart varsa sıra kaymasın diye sona), böylece kelime altı anlam doğru anlamı gösterir. */
+function addSense(l,d){try{const word=T(d&&typeof d==='object'?d.w:''),tr=T(d&&typeof d==='object'?d.tr:'');if(!word||!tr||tr.length>60||/[\/|]/.test(tr))return 0;const k=typeof wkey==='function'?wkey(l,word):l+':'+word.toLowerCase(),w=D.words[k];if(!w||w.src!=='hatalar')return 0;
+ const cur=String(w.tr||'').trim(),low=x=>x.toLocaleLowerCase('tr').replace(/\s+/g,' ').trim();if(cur&&cur.split(/\s+\/\s+|\n/).some(x=>low(x).includes(low(tr))))return 0;/* anlam başına seviye (w.sl) ya da anlam kartı (#n) varsa sıra kaymasın diye sona eklenir */const keep=Array.isArray(w.sl)&&w.sl.length||Object.keys(D.words).some(x=>x.startsWith(k+'#'));w.tr=!cur?tr:keep?cur+' / '+tr:tr+' / '+cur;w.mt=Date.now();return 1}catch(e){return 0}}
 function ingest(j,src,lf){const out={n:0,again:0,dict:0,ok:0,ids:[]};if(!j||j.format!==FMT||!Array.isArray(j.items))return out;const l=String(lf||j.l||'').toLowerCase();if(!/^[a-z]{2}$/.test(l))return out;
  const h=H(),now=Date.now();
  /* v895: done = çözülen cümleler (doğru cümlenin kendisi). Önce bunlar işlenir; aynı dosyada yine hata olarak geçen cümle açık kalır. */
@@ -40,6 +43,7 @@ function ingest(j,src,lf){const out={n:0,again:0,dict:0,ok:0,ids:[]};if(!j||j.fo
   out.ids.push(id);it.src[sid]=t;const ks=Object.keys(it.src);if(ks.length>40)for(const k of ks.slice(0,ks.length-40))delete it.src[k];
   it.n=(it.n||0)+t;if(it.n>1)it.weak=1;it.lt=now;it.mt=now;it.tr=tr;it.r=r;if(T(x.wrong))it.w=T(x.wrong);if(T(x.note))it.note=T(x.note);
   for(const d of Array.isArray(x.dict)?x.dict.slice(0,6):[])out.dict+=addDict(l,d)});
+ for(const x of j.items)if(x&&typeof x==='object'&&Array.isArray(x.dict))for(const d of x.dict.slice(0,6))out.dict+=addSense(l,d);
  return out}
 async function call(url,t){let r;for(let i=0;;i++){try{r=await fetch(url,{headers:{Authorization:'Bearer '+t}});break}catch(e){if(i>=2)throw new Error('NET');await new Promise(z=>setTimeout(z,700*2**i))}}if(r.status===401)throw new Error('GIRIS');if(!r.ok)throw new Error('Drive yanıtı '+r.status);return r}
 let busy=null,lastTry=0;
@@ -140,7 +144,7 @@ function rebuild(l){if(typeof D==='undefined'||!Array.isArray(D.texts))return nu
  if(!ids.length){if(t)drop([t]);return null}
  let made=false;if(!t){t={id:uid('t'),l,c:course(l),n:NAME(l),t:'',src:'hatalar',hxAll:1,at:Date.now()};D.texts.push(t);made=true}
  const sig=ids.join('\n');let ch=made;if(!t.hxAll){t.hxAll=1;ch=true}if(t.hxf){delete t.hxf;ch=true}if(t.n!==NAME(l)){t.n=NAME(l);ch=true}const cid=course(l);if(t.c!==cid){t.c=cid;ch=true}
- if(t.hxSig!==sig){const its=ids.map(id=>disp(h.items[id]));t.t=its.map(it=>it.r).join('\n');t.hxIds=ids;t.hxSig=sig;t.cues=its.map(it=>({a:0,b:0,t:it.r,tr:it.tr}));t.cueEst=1;
+ if(t.hxSig!==sig){const its=ids.map(id=>disp(h.items[id]));t.t=its.map(it=>it.r).join('\n');try{if(typeof lxClearTextCaches==='function')lxClearTextCaches(t)}catch(e){}t.hxIds=ids;t.hxSig=sig;t.cues=its.map(it=>({a:0,b:0,t:it.r,tr:it.tr}));t.cueEst=1;
   delete t.au;delete t.auLocal;delete t.hxNoAu;delete t.hxErr;delete t.dur;delete t.done;delete t.si;delete t.vt;delete t.trs;delete t.translations;t.pg=0;t.hxTry=0;t.hxLast=0;t.mt=Date.now();ch=true}
  if(setTr(t,ids.map(id=>disp(h.items[id])))){t.mt=Date.now();ch=true}
  plAdd(t);return ch?t:null}

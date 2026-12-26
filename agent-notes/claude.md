@@ -53,6 +53,7 @@ SIRA (Pilot 23.12 12:11): kök → LingQ dersleri → eşitlemede sorun var mı 
 MODEL KARARI (Pilot 23.12 22:17): Lexora'nın bütün zamanlı görevleri (metin tamamlama, biçim çevirileri, kök denetimi) claude-opus-5-6 ile çalışır; ucuz model denemesi istemedi. Hız önerisi (saatte bir + 25 paket) onay bekliyor. İlk otomatik resim paketleri 23.12 denetlendi: EN 35 + DE 35 sağlam.
 
 ## Last releases
+- v986 (26.12): My Mistakes telefonda bozuk çıktı (Pilot ekranı: "Chr|stmas", "I don|t", cümleler yapışık, başlık iki kez). Neden: sıra değişince metin aynı uzunlukta kalıyor, sentsOf/pagesOf/LAY/_lxPfC önbellekleri id+uzunlukla eşleşip eski cümle sınırlarını yeni metne uyguluyordu. Önbellekler artık metnin kendisiyle (_s) doğrulanıyor; Hatalarım dersi her ayarda cümle başına bir satır; ders adı kurs adıyla aynıysa başlık bir kez; dict öğesi {w,tr} cümledeki anlamı ekler. Test: hatalar-v986 (gerçek 24/25 Aralık dosyaları tests/fixtures), hatalar-v895.
 - v984 (26.12): My Mistakes gece dosyasında isteğe bağlı "same" alanı: aynı hata başka cümlede yapılınca derste olan madde ×N olur, yeni satır açılmaz (docs/my-mistakes-gece-gorevi.md güncellendi; gece görevi talimatını ana sohbet değiştirir).
 - v983 (26.12): My Mistakes: tekrar eden hata ×2/×3 sayacı (ders çevirisinin başında), zayıf işareti (it.weak), en üstte; tek kez yapılanlar geliş sırasıyla, yeni gün sona. Kılavuz L10 güncellendi. Test: hatalar-v895.
 - v949: depoda kartı olan yaygın öbekler okuma önerilerinde (en 182, de 216). Test: phrase-split-fit, phrase-fill-v901, kilavuz-v946.

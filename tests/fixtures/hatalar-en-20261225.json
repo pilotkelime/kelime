@@ -1,0 +1,126 @@
+{
+ "format": "lexora-hatalar-v1",
+ "l": "en",
+ "at": "2026-12-25T05:16:51Z",
+ "items": [
+  {
+   "id": "20261225-01",
+   "wrong": "Why do you celebrate Christmas today?",
+   "right": "Do you celebrate Christmas?",
+   "tr": "Noel'i kutluyor musun?",
+   "note": "Neden değil, kutlayıp kutlamadığını soruyorsan 'Do you...' ile başla."
+  },
+  {
+   "id": "20261225-02",
+   "wrong": "You should have remembered this.",
+   "right": "You should have remembered that.",
+   "tr": "Bunu hatırlaman gerekirdi.",
+   "note": "Daha önce söylenene 'this' değil 'that' ile dönülür."
+  },
+  {
+   "id": "20261225-03",
+   "wrong": "I am making a babysitter job.",
+   "right": "I'm on babysitting duty.",
+   "tr": "Bugün çocuk bakma nöbetindeyim.",
+   "dict": [
+    "on duty"
+   ]
+  },
+  {
+   "id": "20261225-04",
+   "wrong": "I'm looking after my son during today.",
+   "right": "I'm looking after my son during the day.",
+   "tr": "Gün boyunca oğluma bakıyorum.",
+   "note": "'during today' denmez; 'today' ya da 'during the day'.",
+   "dict": [
+    "look after"
+   ]
+  },
+  {
+   "id": "20261225-05",
+   "wrong": "It sounds me like...",
+   "right": "It sounds to me like...",
+   "tr": "Bana ... gibi geliyor.",
+   "note": "'sound' fiilinden sonra 'to me' gelir."
+  },
+  {
+   "id": "20261225-06",
+   "wrong": "I'm planning to have a breakfast Turkish style.",
+   "right": "I'm planning to have a Turkish breakfast.",
+   "tr": "Türk kahvaltısı yapmayı planlıyorum."
+  },
+  {
+   "id": "20261225-07",
+   "wrong": "I will be a accomplice, I'm in his toy friend.",
+   "right": "I'll be his playmate.",
+   "tr": "Onun oyun arkadaşı olacağım.",
+   "dict": [
+    "playmate"
+   ]
+  },
+  {
+   "id": "20261225-08",
+   "wrong": "Sorry, you were cut out.",
+   "right": "Sorry, you cut out.",
+   "tr": "Pardon, sesin kesildi.",
+   "note": "'were' olmadan: 'you cut out'.",
+   "dict": [
+    "cut out"
+   ]
+  },
+  {
+   "id": "20261225-09",
+   "wrong": "Why you got cut off?",
+   "right": "Why did you get cut off?",
+   "tr": "Sesin neden kesildi?",
+   "note": "Soru cümlesinde 'did' gerekir.",
+   "dict": [
+    "cut off"
+   ]
+  },
+  {
+   "id": "20261225-10",
+   "wrong": "I have listened to a video this morning.",
+   "right": "I listened to a video this morning.",
+   "tr": "Bu sabah bir video dinledim.",
+   "note": "'this morning' gibi biten zamanla geçmiş zaman kullanılır."
+  },
+  {
+   "id": "20261225-11",
+   "wrong": "The lottery will never catch you.",
+   "right": "You'll never win the lottery.",
+   "tr": "Piyangoyu asla kazanamazsın.",
+   "dict": [
+    "win the lottery"
+   ]
+  },
+  {
+   "id": "20261225-12",
+   "wrong": "How can I arttırmak the chance?",
+   "right": "How can I increase my chances?",
+   "tr": "Şansımı nasıl artırabilirim?",
+   "dict": [
+    "increase"
+   ]
+  },
+  {
+   "id": "20261225-13",
+   "wrong": "Could you help me about Süper Loto?",
+   "right": "Could you help me with Süper Loto?",
+   "tr": "Süper Loto konusunda bana yardım eder misin?",
+   "note": "'help me about' değil 'help me with'.",
+   "dict": [
+    "help with"
+   ]
+  },
+  {
+   "id": "20261225-14",
+   "wrong": "Search on the internet and use your mathematic intelligence.",
+   "right": "Search for it on the internet and use your math skills.",
+   "tr": "İnternette araştır ve matematik becerilerini kullan.",
+   "dict": [
+    "search for"
+   ]
+  }
+ ]
+}

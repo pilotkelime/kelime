@@ -1,0 +1,90 @@
+{
+ "format": "lexora-hatalar-v1",
+ "l": "en",
+ "at": "2026-12-24T05:35:00Z",
+ "items": [
+  {
+   "id": "20261224-01",
+   "wrong": "What am I up to do today?",
+   "right": "What am I up to today?",
+   "tr": "Bugün ne yapacağım?",
+   "dict": [
+    "be up to"
+   ]
+  },
+  {
+   "id": "20261224-02",
+   "wrong": "I have not exact plan.",
+   "right": "I don't have an exact plan.",
+   "tr": "Kesin bir planım yok."
+  },
+  {
+   "id": "20261224-03",
+   "wrong": "Probably I will start with breakfast.",
+   "right": "I'll probably start with breakfast.",
+   "tr": "Muhtemelen kahvaltıyla başlayacağım."
+  },
+  {
+   "id": "20261224-04",
+   "wrong": "This season the tomato is not organic.",
+   "right": "This season, tomatoes aren't organic.",
+   "tr": "Bu mevsim domatesler organik değil."
+  },
+  {
+   "id": "20261224-05",
+   "wrong": "I don't prefer to eat menemen.",
+   "right": "I'd rather not eat menemen.",
+   "tr": "Menemen yemesem daha iyi.",
+   "dict": [
+    "would rather"
+   ]
+  },
+  {
+   "id": "20261224-06",
+   "wrong": "You nail it.",
+   "right": "You nailed it.",
+   "tr": "Tam üstüne bastın.",
+   "dict": [
+    "nail it"
+   ]
+  },
+  {
+   "id": "20261224-07",
+   "wrong": "I have done many automation.",
+   "right": "I've done a lot of automation.",
+   "tr": "Çok fazla otomasyon yaptım."
+  },
+  {
+   "id": "20261224-08",
+   "wrong": "Sorry, I couldn't catch you up.",
+   "right": "Sorry, I didn't catch that.",
+   "tr": "Pardon, anlayamadım.",
+   "dict": [
+    "catch"
+   ]
+  },
+  {
+   "id": "20261224-09",
+   "wrong": "I'm thinking about the buttons. Design.",
+   "right": "I'm thinking about the button design.",
+   "tr": "Buton tasarımını düşünüyorum."
+  },
+  {
+   "id": "20261224-10",
+   "wrong": "You were cut out.",
+   "right": "You got cut off.",
+   "tr": "Sesin kesildi.",
+   "note": "'You were cut out' seni dışarıda bıraktılar demek; 'You cut out' da olur.",
+   "dict": [
+    "cut off",
+    "cut out"
+   ]
+  },
+  {
+   "id": "20261224-11",
+   "wrong": "You were cut out.",
+   "right": "You're cutting out.",
+   "tr": "Sesin kesik kesik geliyor."
+  }
+ ]
+}
