@@ -1,4 +1,4 @@
-// v1020 (kılavuz G8) — Dersin gramer hazırlığı uçtan uca: telefon iş dosyasını kurar → araç (tools/gramer-depo/gramer.py) soruları denetleyip paketler → telefon paketi alır, her soruyu yeniden denetler, saklar → Gramer turunda önce hazırlanmış sorular gelir.
+// v1022 (kılavuz G8) — Dersin gramer hazırlığı uçtan uca: telefon iş dosyasını kurar → araç (tools/gramer-depo/gramer.py) soruları denetleyip paketler → telefon paketi alır, her soruyu yeniden denetler, saklar → Gramer turunda önce hazırlanmış sorular gelir.
 // Drive çağrıları sahte (lxDrv / lxDrvTx); gerçek Drive ve gerçek görev bu testte YOK.
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert'),fs=require('fs'),os=require('os'),path=require('path'),{spawnSync}=require('child_process');
 const TOOL=path.join(__dirname,'..','tools','gramer-depo','gramer.py'),W=fs.mkdtempSync(path.join(os.tmpdir(),'grh-'));
@@ -36,4 +36,4 @@ const py=(...a)=>{const r=spawnSync('python3',[TOOL,...a],{encoding:'utf8'});ret
  const R=JSON.stringify(r);assert.equal(r.n,6,R);assert.equal(r.n2,0,'aynı paket iki kez okunmaz '+R);assert.deepEqual(r.have,[3,3],'bozuk iki soru saklanmaz '+R);assert.equal(r.info.got,2,R);assert.equal(r.want,0,'hazırlığı gelen ders yeniden istenmez '+R);
  assert.equal(r.de[0],10,R);assert.equal(r.de[1],'dpass,konn,perf',R);assert(r.de[2]&&r.de[3],'hazırlanmış sorular başta, kalan ilgili konulardan '+R);assert.equal(r.off,'konn,perf','kapalı konunun hazırlanmış sorusu gelmez '+R);
  assert.deepEqual(r.auto,['gram',3,true],R);assert.deepEqual(r.ans,[true,true],R);assert.equal(r.changed,0,R);assert.deepEqual(er,[],er.join());
- await b.close();fs.rmSync(W,{recursive:true,force:true});console.log('PASS gramer-hazirlik-v1020')})().catch(e=>{console.error(e);process.exit(1)});
+ await b.close();fs.rmSync(W,{recursive:true,force:true});console.log('PASS gramer-hazirlik-v1022')})().catch(e=>{console.error(e);process.exit(1)});
