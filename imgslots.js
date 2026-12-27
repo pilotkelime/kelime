@@ -247,7 +247,7 @@ async function lxSlotApply(words,k,items,read,staged){
  const w=words[k];if(!w)throw Error('Kelime bulunamadı');
  const info=lxSlotInfo(w),A=info.map(s=>s.img);let changed=0,same=0;
  for(const it of items){
-  const b=await (it.read||read)(it.img),h=await lxPhotoHash(b);/* R30: çok anlamlı kartta 3:4 olmayan yeni resim */try{it.odd=info.length>1&&!!window.lxResimBoyut&&lxResimBoyut.isOdd(...await lxResimBoyut.dim(b))}catch(_){it.odd=false}
+  const b=await (it.read||read)(it.img),h=await lxPhotoHash(b);/* R30: 3:4 olmayan yeni resim (tek ve çok anlamlı kart) */try{it.odd=!!window.lxResimBoyut&&lxResimBoyut.isOdd(...await lxResimBoyut.dim(b))}catch(_){it.odd=false}
   const old=A[it.j]&&await getImg(A[it.j]).catch(()=>null);
   if(old&&await lxPhotoHash(old)===h){same++;if(A[it.j].startsWith('lxpic_'+h))it.nm=A[it.j];continue}
   const name='lxpic_'+h+'.'+(it.img.split('.').pop().toLowerCase()||'jpg');
@@ -272,7 +272,7 @@ async function lxSlotApply(words,k,items,read,staged){
  if(info.every((_,j)=>gs.has(j))&&!/(^|\s)kaynak::gemini(\s|$)/i.test(w.tags||''))upd.tags=((w.tags||'')+' kaynak::gemini').trim();
  if(upd.flag===1)upd.flag=0;if(upd.fr){upd.fr=upd.fr.filter(j=>!items.some(it=>it.j===j));if(!upd.fr.length)delete upd.fr}
  /* R30: boyutu yanlış gelen resim yerleşir ama BİR kez kırmızı bayrakla geri gider (w.oddR); yine yanlış gelirse döngüye girmez, süzgeçte kalır */
- {const R=new Set(w.oddR||[]),A2=items.filter(it=>it.odd&&!R.has(it.j)).map(it=>it.j);items.forEach(it=>{if(!it.odd)R.delete(it.j)});A2.forEach(j=>R.add(j));if(A2.length)upd.fr=[...new Set([...(upd.fr||[]),...A2])].sort((a,b)=>a-b);if(R.size)upd.oddR=[...R];else delete upd.oddR}
+ {const R=new Set(w.oddR||[]),A2=items.filter(it=>it.odd&&!R.has(it.j)).map(it=>it.j);items.forEach(it=>{if(!it.odd)R.delete(it.j)});A2.forEach(j=>R.add(j));if(A2.length&&info.length<2&&!upd.flag)upd.flag=1;else if(A2.length)upd.fr=[...new Set([...(upd.fr||[]),...A2])].sort((a,b)=>a-b);if(R.size)upd.oddR=[...R];else delete upd.oddR}
  words[k]=upd;
  for(const it of items){const ck=k+'#'+(it.j+1),x=words[ck];if(x&&x.of===k&&!x.note)words[ck]={...x,img:names[it.j],imgs:[names[it.j]]};if(words[ck]&&words[ck].flag===1)words[ck]={...words[ck],flag:0}}
  // kökün biçimlerine konmuş kırmızı bayrak da kalkar
