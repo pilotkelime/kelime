@@ -2149,3 +2149,8 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - Eklenen öbeğin çekimleri: ents() → lxNmEnt. Küçük harfli anahtarın anlamı: lxNmTr küçük harf yedeği (yalnız @ olmayanlar).
 - phr-<dil>.txt olmayan dilde (es, el) LX_NAMES varsa boş liste ile eşleştirici çalışır.
 - Listede olmayan dizi: all = her kelime lxCmn'de + ders çevirisi var + kelime çeviride aynen yok → öneri; değilse ad (eski). Çevirisi yarım derste henüz çevrilmemiş cümlede kişi adı (Bill Gates gibi iki sıradan kelime) öneri görünebilir; çeviri gelince düzelir.
+
+
+## 27.12.2026 — v1081: listedeki bütün adlar öbek önerisi — Pilot 18:24
+- @ yalnız Wall Street'te kaldı (Türkçesi kendisi). Öneri biriminin içindeki kelime için lxPn null döner (lxNmIn): pembe olmaz; autoIgn ile soluk kalabilir ama cümle listesinde ve ders kelimelerinde ayrı 'ad' satırı olmaz.
+- cok-kelimeli-ad-v1076 testi ad düzeneğini örnek satırları testte @ yaparak sınar (lxNmReset).
