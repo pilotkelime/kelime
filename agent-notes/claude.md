@@ -2206,3 +2206,8 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 
 ## 27.12.2026 — v1096: bulanık şerit kaldırıldı — Pilot 22:16
 - lxFrame34 silindi. Resme dolgu / şerit / kırpma EKLEME.
+
+
+## 27.12.2026 — v1097: uzun başlık, öbek kutusu, noktalama, Yok say aralığı
+- lxTitleFit (lingq.js) kart başlığı; lxGlue (library.js) .w.hasgl + noktalama → span.npw (nowrap): metin boyayan kod .w'nin kardeşine değil wordSpans / querySelectorAll sırasına bakmalı.
+- save-idle testi zamanlamaya duyarlı, eski sürümlerde de ara sıra düşer. sentence-controls (lxNm is not defined) v1076'dan beri kırık.

@@ -5547,14 +5547,16 @@ body:is(.vmini,.vl-novideo) #v #vsent .lxrow.lxrow.lxrow{margin-top:-10px!import
 .wa small.wa-s,.wa-um small{margin:0!important;padding:0!important;text-align:left!important}.wa-um button{border:0!important;background:none!important;box-shadow:none!important}
 .dnact .dnadd{white-space:nowrap}.dnact #dnmean{flex:1.7 1 0;padding:0 8px}
 /* v961 (kılavuz O4, Pilot 25.12: "öbek ayrı, kelime ayrı derecelendirilir"): ÖBEĞİN SEVİYESİ (pl1–pl4) aradaki boşlukla tek parça banttır; 4. seviyede bant yerine kesintisiz ince noktalı çizgi.
-   KELİMENİN SEVİYESİ (s0, l1–l4) bandın içinde kendi renginde ayrı bir kutudur, çevresinde ince açık pay vardır (aynı seviyede de ayrılır). Bilinen kelimenin kutusu yoktur.
+   KELİMENİN SEVİYESİ (s0, l1–l4) bandın içinde kendi renginde ayrı bir kutudur; aynı seviyede kutu çizilmez (v1097). Bilinen kelimenin kutusu yoktur.
    Kalın alt çizgiyi geri KOYMA. Bütün okuma modları, diller ve temalar. Kelime kutusunun rengi, kelimenin öbek dışındaki rengiyle aynı değişkenden gelir. */
 :is(#txt,#vls,#vpage,#vsent) .w.ph{--pb:transparent;--pc:transparent;--pdot:none;--wdot:none;--pgap:0px;--phb:0px;--ph:100%;position:relative;z-index:0;--l4c:#c99a0a;--sac:#ffc2da;--s0c:#a3c8ff}
 :is(#txt,#vls,#vpage,#vsent) .w.ph.pl1{--pb:var(--lv1)}:is(#txt,#vls,#vpage,#vsent) .w.ph.pl2{--pb:var(--lv2)}:is(#txt,#vls,#vpage,#vsent) .w.ph.pl3{--pb:var(--lv3)}
 :is(#txt,#vls,#vpage,#vsent) .w.ph.pl4{--pdot:repeating-linear-gradient(to right,var(--l4c) 0 2px,transparent 2px 5px)}
 :is(#txt,#vls,#vpage,#vsent) .w.ph.l4{--wdot:repeating-linear-gradient(to right,var(--l4c) 0 2px,transparent 2px 5px)}
 :is(#txt,#vls,#vpage,#vsent) .w.ph.s0{--pc:var(--s0c)}:is(#txt,#vls,#vpage,#vsent) .w.ph.s1.l1{--pc:var(--lv1)}:is(#txt,#vls,#vpage,#vsent) .w.ph.s1.l2{--pc:var(--lv2)}:is(#txt,#vls,#vpage,#vsent) .w.ph.s1.l3{--pc:var(--lv3)}:is(#txt,#vls,#vpage,#vsent) .w.ph.sa{--pc:var(--sac)}
-:is(#txt,#vls,#vpage,#vsent) .w.ph:is(.s0,.s1.l1,.s1.l2,.s1.l3,.sa)::before{content:'';position:absolute;z-index:-1;left:.5px;right:calc(var(--pgap) + .5px);top:2.5px;bottom:calc(var(--phb) + 2.5px);border-radius:4px;background:linear-gradient(var(--pc),var(--pc)),var(--bg);box-shadow:0 0 0 1.2px var(--bg);pointer-events:none}
+:is(#txt,#vls,#vpage,#vsent) .w.ph:is(.s0,.s1.l1,.s1.l2,.s1.l3,.sa)::before{content:'';position:absolute;z-index:-1;left:.5px;right:calc(var(--pgap) + .5px);top:2.5px;bottom:calc(var(--phb) + 2.5px);border-radius:4px;background:linear-gradient(var(--pc),var(--pc)),var(--bg);pointer-events:none}
+/* v1097 (O4, Pilot 27.12 22:34, "Wie lange"): kutunun çevresinde koyu çizgi YOK. Kelime öbekle aynı seviyedeyse kutu hiç çizilmez, öbek tek parça görünür; seviyesi farklıysa kutu yalnız renk farkıyla ayrılır */
+:is(#txt,#vls,#vpage,#vsent) .w.ph.ph:is(.pl1.s1.l1,.pl2.s1.l2,.pl3.s1.l3):not(.lxpk-on)::before{display:none}
 :is(#txt,#vls,#vpage,#vsent) .w.ph.pl4:is(.s0,.s1.l1,.s1.l2,.s1.l3,.sa)::before{top:0;bottom:calc(var(--phb) + 4px)}
 /* satır içi (anlamsız) öbek de kutu olur: yoksa tarayıcı bandı kelime kutusunun üstüne boyar */:is(#txt,#vls,#vpage,#vsent) .w.ph:not(.hasgl){display:inline-block;line-height:1.2;vertical-align:baseline}
 :is(#txt,#vls,#vpage,#vsent) .w.ph.ph:is(.s0,.s1.l1,.s1.l2,.s1.l3,.sa).hasgl.lxpk-on::before{top:-3px;bottom:auto;box-shadow:none}
@@ -5806,3 +5808,7 @@ html :is(#txt,#vls,#vpage,#vsent) .w.phs.sa:not(.ph){box-shadow:none!important}
 /* v1092: Lexi menülerinde simgeli satırın yazısı sağa kaçıyordu; bütün yazılar soldan başlar. Dar telefonda (≤380 px) üst satır taşmasın diye seviye yalnız çubukla görünür. */
 .ad-menu button{justify-content:flex-start;gap:12px}.ad-menu .ad-tri{margin-left:auto}
 @media(max-width:380px){.rtop-anki .rlvl b{display:none}}
+/* v1097: ipucu yazısı "sistemle aynı" koyu temada da açık renk (önce koyu kahve kalıyor, okunmuyordu) */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hintb{color:#ffe7a3!important;background:color-mix(in srgb,#ffc21a 14%,transparent)!important}}
+/* v1097: altında anlam yazan kelimeden sonraki noktalama satır başına düşmez */
+.npw{white-space:nowrap}
