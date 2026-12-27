@@ -2026,3 +2026,4 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - `rdSync`/x.sa: x.si'yi tek başına değiştiren eski yollar için; x.sa yoksa (eski ders) dokunmaz. Yeri değiştirirken rdAt kullan.
 - rdPosBack: 4 sn ResizeObserver, kullanıcı dokununca bırakır.
 - Benden bağımsız kırık: lesson-actions-v796 (menüde 'Dersi düzenle' fazladan), player-browser-v795, settings-anki-v797, lw-next-v960 (hız).
+- 27.12 v1042: O37 dış sözlükten dönüş: karttaki .dict a tıklanınca localStorage['lexora-dict-return'] yazılır; visibilitychange (350 ms) ve boot sonunda lxDictReturn okuyup siler. Kartın neden kapandığı telefonda KANITLANMADI (tahmin: Android sayfayı bellekten atıyor). K27 DeepL cümlesi tek yerden: lxLinkSent; w.ex ' / ' ile birleşik olduğu için doğrudan kullanma.
