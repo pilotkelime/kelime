@@ -5741,3 +5741,9 @@ body.editing :is(.vctl,.rdctl,.vlctl,#vlresync,.vl-pocket,.lx-pocket,.rdpocket,#
 .lxfyn label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}.lxfyn label small{font-weight:500;opacity:.65;margin-left:4px}
 .lxfyn-r{display:flex;gap:8px}.lxfyn-r input{flex:1;min-width:0;min-height:44px;box-sizing:border-box;font:inherit;font-size:16px;padding:0 12px;border-radius:12px;border:1px solid var(--bd,#2a4a5a);background:var(--bg2,transparent);color:inherit}
 .lxfyn-r button{flex:none;min-height:44px;padding:0 16px;border-radius:12px;font-weight:700}.lxfyn>small{opacity:.7;font-size:12.5px}
+
+/* v1036 (K26): yabancı kelime işareti */
+.lxfw{margin:8px 0}.lxfw .link{width:auto;display:block;margin:6px 0}
+.lxfw-on,.lxfw-pick{padding:10px 12px;border:1px solid var(--bd,#2a4a5a);border-radius:14px;display:grid;gap:6px;text-align:left}.lxfw-on small,.lxfw-pick small{opacity:.72;font-size:12.5px}
+.lxfw-on button{justify-self:start;min-height:44px;padding:0 14px;border-radius:12px;font-weight:700}
+.lxfw-pick div{display:flex;flex-wrap:wrap;gap:8px}.lxfw-pick button{min-height:44px;padding:0 14px;border-radius:12px;font-weight:600}
