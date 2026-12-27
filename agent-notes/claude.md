@@ -2131,3 +2131,7 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 ## 27.12.2026 — v1078: ZIP uçtan uca, fiil/isim — Pilot 17:09
 - restore-parts.js: lexora-part.json varsa parça/toplam/kimlik oradan; ad tanınmıyorsa engel değil. Ad tanınıp uyuşmuyorsa yine red.
 - lxVerbUp(p,l,kelime,cümle,çeviri): çeviride "X ed-/et-" ve kelimenin önünde isim belirteci yoksa "X etmek". Kart metnine sonradan dokunmaz.
+
+## 27.12.2026 — VOA dersleri depoda (sürüm değişmedi)
+- 3 paket: lexora-voa-ingilizce-lle2-01 (Lesson 8 sessiz), -oykuler-01, -deyimler-01. Kurs kimlikleri 7100000001000 / 2000 / 3000. Metin ve ses adresi learningenglish.voanews.com’dan, Pilot’un masaüstündeki Claude tarayıcısıyla.
+- tools/depo-katalog-ekle.py: paketi kataloğa ekler, öteki kursların bayt aralığına dokunmaz.
