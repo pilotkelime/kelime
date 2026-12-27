@@ -64,10 +64,10 @@ const all=l=>Object.entries(D.words).filter(([k,w])=>(!l||k.startsWith(l+':'))&&
 function flag(keys){const snap={};let n=0;for(const k0 of keys){const x=D.words[k0],k=x&&x.sn&&x.of?x.of:k0,w=D.words[k];if(!w||snap[k])continue;const B=bad(w);if(!B.length)continue;snap[k]=JSON.parse(JSON.stringify(w));if(senseList(w.tr).length<2&&w.flag!==2)w.flag=1;else w.fr=[...new Set([...(w.fr||[]),...B])].sort((a,b)=>a-b);w.amod=Date.now();n+=B.length}
  if(n){try{DV++}catch(e){}save();draw();undoBar(n.toLocaleString('tr')+' resim yeniden çizilecek',snap);/* toplu işlem: geri al 12 sn durur, liste geri dolar */const u=document.getElementById('undob');if(u){clearTimeout(undoT);undoT=setTimeout(()=>u.remove(),12000);u.querySelector('button').addEventListener('click',()=>setTimeout(()=>{try{DV++}catch(e){}if(tab==='dict')draw()},0))}}return n}
 /* v1090: yeni gelenler ayrı düğmede; tarih kartın son resminin telefona geldiği gündür */
-const NEW=30*864e5,rootOf=k=>{const x=D.words[k];return x&&x.sn&&x.of?x.of:k},isNew=k=>{const w=D.words[k];return!!w&&Date.now()-(w.imgAt||0)<NEW};
+const NEW=10*864e5,rootOf=k=>{const x=D.words[k];return x&&x.sn&&x.of?x.of:k},isNew=k=>{const w=D.words[k];return!!w&&Date.now()-(w.imgAt||0)<NEW};
 const part=(res,nw)=>[...new Set((res||[]).map(x=>rootOf(x[0])))].filter(k=>!nw||isNew(k));
-const bar=res=>{const A=part(res),N=part(res,1),f=n=>n.toLocaleString('tr'),b=(n,t,v)=>`<button class="dch on" style="flex:1 1 100%;justify-content:center" onclick="lxResimBoyut.run(${v})">${lxIcon('flagRed','lx-fl')} ${t} (${f(n)})</button>`;return(N.length&&N.length<A.length?b(N.length,'Son 30 günde gelenleri yeniden çizdir',1):'')+b(A.length,'Hepsini yeniden çizdir',0)};
-window.lxResimBoyut={scan,bad,all,flag,dim,bar,run:nw=>flag(part($('#dlist').parentNode._res,nw)),ready:()=>!!M};
+const bar=res=>{const A=part(res),N=part(res,1),f=n=>n.toLocaleString('tr'),b=(n,t,v)=>`<button class="dch on" style="flex:1 1 100%;justify-content:center" onclick="lxResimBoyut.run(${v})">${lxIcon('flagRed','lx-fl')} ${t} (${f(n)})</button>`;return(N.length&&N.length<A.length?b(N.length,'Son 10 günde gelenleri yeniden çizdir',1):'')+b(A.length,'Hepsini yeniden çizdir',0)};
+window.lxResimBoyut={isOdd:(a,b)=>Math.min(a,b)>=200&&odd(a,b),scan,bad,all,flag,dim,bar,run:nw=>flag(part($('#dlist').parentNode._res,nw)),ready:()=>!!M};
 /* süzgeç seçilince: önce tara, bitince liste yenilenir */
 window.lxOddOpen=async()=>{const first=!M;if(first)toast('Resimlerin boyutu okunuyor…',4000);const c=await scan(first?(a,b)=>toast('Resimlerin boyutu okunuyor: '+a.toLocaleString('tr')+' / '+b.toLocaleString('tr'),4000):null);if((first||c)&&tab==='dict'&&dfo().img==='odd')draw()};
 setTimeout(()=>{try{if(window.booted&&lxDrv.calm())scan()}catch(e){}},90000);

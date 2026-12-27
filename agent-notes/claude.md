@@ -2186,3 +2186,8 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 
 ## 27.12.2026 — v1090: boyut süzgeci düzeltmesi — Pilot 20:51
 - bad(w): kartta en az 2 dolu resim varsa. dictList(keep) da #dmisq düğmelerini yeniler (dbtn).
+
+
+## 27.12.2026 — v1091: kare resmin kökü — Pilot 21:07, 21:09
+- GUIDE'da boyut yoktu ve "kareyi doldursun" diyordu. Pilot'un telefonunda EN 127 (114'ü son 30 gün), DE 47 (42) hatalı.
+- lxSlotApply: it.odd → fr + w.oddR (kutu başına tek deneme). 200 px altı resim sayılmaz (test resimleri).

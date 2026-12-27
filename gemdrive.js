@@ -93,10 +93,11 @@ Drive'daki bir dosyanın üzerine yazılamadığı için tek liste tutma; HER PA
 4. SIRA: Kartlar önem sırasındadır, "lxredo_" etiketliler en baştadır. En baştan başla, 3. maddeye göre üretilecek ilk 35 kartı al.
 
 5. BEĞENİLMEYEN, YENİDEN ÇİZİLECEK KARTLAR ("lxredo_" etiketli)
-Bu etiket şu demektir: kullanıcı bu kartın önceki resmini gördü, BEĞENMEDİ ve kırmızı bayrakla geri gönderdi. Resimde bir mantık hatası, çizim hatası ya da kelimeyi veya cümleyi yanlış anlatma vardır. Kart yanlışlıkla gelmedi; "bunu zaten çizmiştim" diyerek atlama ve eski resmi aynen geri koyma.
+Bu etiket şu demektir: kullanıcı bu kartın önceki resmini gördü, BEĞENMEDİ ve kırmızı bayrakla geri gönderdi. Resimde bir mantık hatası, çizim hatası, yanlış boyut (kare ya da yatay) ya da kelimeyi veya cümleyi yanlış anlatma vardır. Kart yanlışlıkla gelmedi; "bunu zaten çizmiştim" diyerek atlama ve eski resmi aynen geri koyma.
 - Önceki resmi bul: aynı "lxslot_" etiketini "Yüklenecek ${N} Anki" ve "Anki ${N}" klasörlerindeki eski paketlerinde ara. Eski resim bu dosyada yer almaz.
 - Bulduysan resmi kelime, anlam ve cümleyle yan yana koyup 6, 7 ve 8. maddelere göre denetle. Neyin yanlış olduğunu belirle: kelime anlaşılmıyor mu, cümle yanlış mı gösterilmiş, uzuv, yön, yerleşim veya mantık hatası mı var?
 - Yeni resimde bulduğun hataların hepsini düzelt. Eski resmi rötuşlama; sahneyi farklı bir kurguyla baştan çiz.
+- Önceki resim kare ya da yataysa sorun boyutudur: aynı cümleyi dikey 3:4 olarak yeniden çiz.
 - Açık bir hata göremezsen sorun büyük ihtimalle kelimenin yeterince anlaşılmamasıdır: hedef kelimeyi daha açık anlatan bambaşka bir sahne seç.
 - Önceki resmi bulamazsan yine de çiz; cümleyi baştan oku ve yeni bir sahne kur.
 - Bitince yeni resmi eskisiyle karşılaştır. Aynı hata sürüyorsa veya sahne eskisine çok benziyorsa yeniden çiz.
@@ -123,7 +124,8 @@ Resmin amacı, hedef kelimenin anlamını bakar bakmaz öğretmektir.
 - Tutarlılık: mevsim, hava, saat, kıyafet, meslek ve mekân birbiriyle ve cümleyle uyumlu olsun.
 
 8. KALİTE VE KONTROL
-- Bütün resimler aynı çizim tarzında, net, canlı ve temiz olsun. Sahne kareyi doldursun; beyaz kenar kalmasın, baş ve önemli nesneler kesilmesin.
+- BOYUT (ZORUNLU): Her resim DİKEY ve 3:4 oranında olsun (en 3, boy 4; ör. 864×1152 ya da 768×1024). Kare (1:1) ya da yatay resim KABUL EDİLMEZ: kartta küçük kalır ve geri gelir. Resim isteğine her seferinde "vertical portrait image, 3:4 aspect ratio" yaz; oran ayarı varsa 3:4 seç. Kare çıkan resmi kırparak ya da kenar ekleyerek düzeltme, dikey olarak yeniden çiz.
+- Bütün resimler aynı çizim tarzında, net, canlı ve temiz olsun. Sahne resmin tamamını doldursun; beyaz kenar kalmasın, baş ve önemli nesneler kesilmesin.
 - Resmin içinde yazı, harf, rakam veya logo olmasın.
 - Her resmi pakete koymadan önce aç ve sor:
   a) Cümleyi bilmeyen biri bu resimden hedef kelimeyi anlar mı?
@@ -131,6 +133,7 @@ Resmin amacı, hedef kelimenin anlamını bakar bakmaz öğretmektir.
   c) Uzuv, el, parmak ve yüzler doğru mu?
   d) Herkes doğru yöne mi bakıyor, nesneler doğru yerde mi?
   e) Yazı, kesik baş veya beyaz kenar var mı?
+  f) Resmin en ve boyunu ölç: boy, enin yaklaşık 1,33 katı mı? Değilse dikey 3:4 olarak yeniden çiz.
 - Tek bir hata bile varsa yeniden çiz ve yeniden kontrol et. Üç denemede düzelmezse sahneyi daha az kişi ve nesneyle sadeleştir. Yine olmuyorsa kartı pakete alma, 9. maddedeki gibi atla.
 - Hız için kaliteden ödün verme. 35. resim de ilk resim kadar özenli olsun.
 
