@@ -13,7 +13,7 @@ vm.runInContext(source.slice(source.indexOf('let _hr=null'),source.indexOf('func
 vm.runInContext('var vlRenderId=1;function tick(){const x=D.texts[cur],renderId=vlRenderId,start=0;let resumed=1;'+source.slice(a,z)+'vlTick()}',c);
 c.vlGo(1);assert.equal(c.vlIdx,1);assert.equal(c.window.vlStopAt,null,'sentence mode now auto-advances');
 c.tick();assert.equal(c.vlIdx,1,'stale playback time cannot reset selection');assert.equal(state,1);
-c.D.vAutoSent=false;c.vlGo(1);c.vlGo(-1);assert.equal(c.vlIdx,1);assert.deepEqual(seek,[4,8,4]);
+/* v1048: tekrar açıksa tekrar geçerli; durma tekrar kapalıyken */c.D.vloop=false;c.D.vAutoSent=false;c.vlGo(1);c.vlGo(-1);assert.equal(c.vlIdx,1);assert.deepEqual(seek,[4,8,4]);
 time=4;c.tick();time=8;c.tick();assert.equal(state,2);assert.equal(c.vlIdx,1,'end pause retains selected sentence');c.tick();assert.equal(c.vlIdx,1);
 c.vlGo(0);assert.equal(seek.at(-1),4);assert.equal(state,1);c.tick();assert.equal(state,1,'old end time cannot pause repeated sentence');
 time=4;c.tick();time=7;c.tick();assert.equal(state,1);

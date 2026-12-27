@@ -296,7 +296,7 @@ ${''/* v771: Ayarlar mantık sırası — Görünüm → Dersler → Sözlük �
 function lxLessonSetBody(){
  const p=typeof readerPrefs==='function'?readerPrefs():{},l=window.lang(),ln=lxLangTr(l);
  const sw=(title,desc,on,js,id)=>`<label class="lx-crow lx-setrow lx-setswitch"><span class="lx-crow-tx"><b>${title}</b>${desc?'<small>'+desc+'</small>':''}</span><input type="checkbox" role="switch"${id?' id="'+id+'"':''} aria-label="${title.replace(/"/g,'&quot;')}" ${on?'checked':''} onchange="${js}"></label>`;
- const dsw=(title,key,on,desc)=>sw(title,desc,on,`D.${key}=this.checked;save()`,'lxls-'+key);
+ const dsw=(title,key,on,desc)=>sw(title,desc,on,`D.${key}=this.checked;save()${key==='vAutoSent'||key==='rdAutoNext'?';lxAnSync()':''}`,'lxls-'+key);
  const rsw=(title,key,on,desc)=>sw(title,desc,on,`lxLSet('rp','${key}',this.checked)`,'lxls-'+key);
  const seg=(title,desc,kind,key,cur,opts)=>`<div class="lx-setblock" data-key="${key}"><b>${title}</b>${desc?'<small>'+desc+'</small>':''}<div class="lx-segrow" role="group" aria-label="${title}">${opts.map(([k,n])=>`<button type="button" data-v="${k}" aria-pressed="${String(cur)===String(k)}" onclick="lxLSeg(this,'${kind}','${key}')">${n}</button>`).join('')}</div></div>`;
  const sel=(title,desc,js,cur,opts,id)=>`<div class="lx-setblock"><label for="${id}"><b>${title}</b></label>${desc?'<small>'+desc+'</small>':''}<select id="${id}" onchange="${js}">${opts.map(([k,n])=>`<option value="${k}" ${String(cur)===String(k)?'selected':''}>${n}</option>`).join('')}</select></div>`;

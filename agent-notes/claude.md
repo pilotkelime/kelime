@@ -2041,3 +2041,9 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - Benden bağımsız kırık: peek-visual (denke: balon 'düşün', alt anlam 'düşünüyorum').
 - 27.12 08:55 v1046: L30 ders sonu üst satır: geri (çerçeveli) + ana sayfa (.lxfin-home, goHome); .lx-gramtile her yerde mor (--c:#7c3aed). Eski .ghost yer tutucu kalktı.
 - 27.12 09:15 v1047: ders sonu simgeleri. Videoda ekran .msh içinde, .msh button padding 8px 14px simgeleri kaydırıyordu → padding 0. DERS SONU EKRANINA DOKUNUNCA İKİSİNE DE BAK: lessonFinishShow ve vlFinishShow.
+
+## 27.12.2026 — v1048: Cümle modunda otomatik geçiş düğmesi — Pilot 08:44
+- `lxAnBtn` (vlRowHtml .vsb ve rdHead .rd-pills, yalnız mode sent). vAutoSent (sesli/video) ve rdAutoNext (metin) ayrı kayıt; yazan her yer lxAnSync çağırır.
+- vAutoSent=false yalnız vlGo / lxCardPlay'de vlStopAt kuruyordu; vlToggle, vlCardResume, vlBack vlStopAt'i boş bırakıp geçiyordu. Artık tik `vlSentArm` ile çalan cümlenin sonunu kurar. vloop açıksa kurulmaz.
+- Videolu derste (media pill var) satır düğmeleri bütün modlarda daraldı: 40/37/38/34 px (412/384/360/340).
+- Önceden kırık: compact-reader-play, player-browser-v795, settings-anki-v797.
