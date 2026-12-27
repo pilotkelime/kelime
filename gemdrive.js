@@ -150,6 +150,13 @@ Resmin amacı, hedef kelimenin anlamını bakar bakmaz öğretmektir.
 10. PAKET: Resmi kartın "Resim" alanına koy. Kelimeyi, anlamı, cümleyi ve etiketleri hiç değiştirme. Paketi (en çok 35 kart) .apkg olarak "Yüklenecek ${N} Anki" klasörüne, her seferinde yeni bir adla kaydet. Lexora paketi kendisi alır ve resmi karta yerleştirir.
 
 11. KOTA VE BİTİŞ: Programla çalışıyorsan her çalışmada tek paket üret ve dur. Resim kotası yarıda biterse biten kartları paketle, listesini koy; kalanlar sonraki çalışmaya kalır. Kota yoksa veya üretilecek kart kalmadıysa bir şey yapma; sonraki çalışmada dosyayı yeniden indirip bak. "Resim Bekleyenler" klasöründeki dosyaları silme, değiştirme.
+
+12. GEÇİCİ ALAN: Her çalışma aynı geçici çalışma alanını (dosya indirip paket hazırladığın ortamı) kullanır; temizlenmezse dolar ve "No space left on device" hatasıyla iş durur.
+- Çalışmaya başlarken, kart dosyasını indirmeden ÖNCE, geçici alanda önceki ${N} çalışmalarından kalan .apkg, resim ve açılmış paket klasörlerini sil. O anda süren bir çalışmanın dosyalarına dokunma.
+- Eski paketlere bakman gerekirse hepsini birden indirme: birini indir, bak, sil, sonra ötekine geç.
+- Paketin ve "Üretilenler" listesinin Drive'a yüklendiğini klasörde gördükten SONRA, bu çalışmada indirdiğin ve ürettiğin her şeyi geçici alandan sil. Yükleme doğrulanmadan hiçbir resmi ya da paketi silme.
+- Bu temizlik YALNIZ geçici çalışma alanı içindir. Drive'daki hiçbir dosyayı silme, taşıma, değiştirme.
+- Yine de yer kalmadıysa önce temizle ve bir kez daha dene. Olmazsa yeni resim üretme; özetine "GEÇİCİ ALAN DOLU" yaz ve dur.
 `};
 async function ftok(inter){try{const t=JSON.parse(localStorage.getItem(FT)||'null');if(t&&t.exp>Date.now()+90000)return t.tok}catch(e){}
  if(typeof lxG!=='undefined'&&lxG.has(FS)){try{return await lxG.token(FS,FT)}catch(e){if(!inter)throw new Error('GIRIS')}}
