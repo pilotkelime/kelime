@@ -2128,3 +2128,6 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 
 ## 27.12.2026 — v1076: birden çok kelimelik ad (O47) — Pilot 16:48
 - Tek karar lxNm(l,parts,i) (adlar.js); lxPn en başta onu sorar. tokHtml data-nm / data-acr / data-ns yazar; balon ve kart data-acr üzerinden adın bütününü açar. Yeni ad eklemek: LX_NAMES satırı.
+## 27.12.2026 — v1078: ZIP uçtan uca, fiil/isim — Pilot 17:09
+- restore-parts.js: lexora-part.json varsa parça/toplam/kimlik oradan; ad tanınmıyorsa engel değil. Ad tanınıp uyuşmuyorsa yine red.
+- lxVerbUp(p,l,kelime,cümle,çeviri): çeviride "X ed-/et-" ve kelimenin önünde isim belirteci yoksa "X etmek". Kart metnine sonradan dokunmaz.

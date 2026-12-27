@@ -13,13 +13,13 @@ function parseName(name){
  if(!Number.isSafeInteger(part)||!Number.isSafeInteger(total)||part<1||total<1||part>total||total>10000)throw Error('Parça numarası geçersiz.');
  return {set:m[1],part,total,custom:false};
 }
-function sameSet(a,b){return a.set===b.set&&a.total===b.total&&a.id===b.id}
+/* v1078 (kılavuz E8): kimliği olan yedekte dosya adına bakılmaz; telefon adı değiştirse de (… (1).zip) parça tanınır */function sameSet(a,b){return a.total===b.total&&a.id===b.id&&(!!a.id||a.set===b.set)}
 function missing(m){const got=new Set(m.received);return Array.from({length:m.total},(_,i)=>i+1).filter(i=>!got.has(i))}
 function validData(o,total){return o&&o.app==='kelime-atolyesi'&&o.data&&o.data.words&&typeof o.data.words==='object'&&!Array.isArray(o.data.words)&&Array.isArray(o.data.texts)&&Number(o.parts||1)===total&&Number.isFinite(o.at)}
 async function inspect(blob,name,verify=true){
  if(typeof JSZip==='undefined')throw Error('ZIP okuyucu yüklenemedi. İnternet bağlantısını kontrol et.');
  const n=parseName(name),z=await JSZip.loadAsync(blob,{checkCRC32:verify}),j=z.file('veri.json'),mf=z.file('lexora-part.json');let id=null,summary=null;
- if(mf){const v=JSON.parse(await mf.async('string'));if(!v||v.app!=='kelime-atolyesi'||v.v!==1||typeof v.id!=='string'||!v.id||v.part!==n.part||v.total!==n.total)throw Error('Parça kimliği veya numarası dosya adıyla uyuşmuyor.');id=v.id}
+ if(mf){const v=JSON.parse(await mf.async('string'));if(!v||v.app!=='kelime-atolyesi'||v.v!==1||typeof v.id!=='string'||!v.id||!Number.isSafeInteger(v.part)||!Number.isSafeInteger(v.total)||v.part<1||v.part>v.total||v.total>10000)throw Error('Parça kimliği bozuk.');if(n.custom){n.part=v.part;n.total=v.total}if(v.part!==n.part||v.total!==n.total)throw Error('Parça kimliği veya numarası dosya adıyla uyuşmuyor.');id=v.id}
  if(!!j!==(n.part===1))throw Error('veri.json yalnızca ilk parçada bulunmalıdır.');
  if(j){const o=JSON.parse(await j.async('string'));if(!validData(o,n.total))throw Error('Yedek verisi bozuk veya parça sayısı hatalı.');summary={at:o.at,words:Object.keys(o.data.words).length,texts:o.data.texts.length}}
  const entries=[],keys=new Set();
