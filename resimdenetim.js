@@ -55,15 +55,19 @@ async function dim(b){const u=new Uint8Array(await b.slice(0,65536).arrayBuffer(
 const odd=(a,b)=>{const r=a/b/.75;return!(r>.85&&r<1.18)};
 const slots=w=>{if(!w||w.of||w.sn||w.s==3)return[];const im=w.imgs&&w.imgs.length?w.imgs:w.img?[w.img]:[],g=picGood(w),gs=new Set(w.gs||[]);return im.map((x,j)=>x&&x!==BL&&!/^(https?|data|blob):/.test(x)&&(g||gs.has(j))?[j,x]:null).filter(Boolean)};
 /* değer: [resmin tarihi, 1 = hatalı] */
-function bad(w){if(!M||!w)return[];if(w.sn&&w.of)return bad(D.words[w.of]).filter(j=>j===w.sn-1);if(w.flag===1)return[];const q=new Set([...(w.rd||[]),...lxSfl(w,1)]);return slots(w).filter(([j,x])=>!q.has(j)&&M[x]&&M[x][1]).map(x=>x[0])}
+function bad(w){if(!M||!w)return[];if(w.sn&&w.of)return bad(D.words[w.of]).filter(j=>j===w.sn-1);if(w.flag===1)return[];/* v1090: yalnız resimleri yan yana duran (çok anlamlı) kart; tek resim kendi boyunda gösterilir, kare olması kusur değildir */const S=slots(w);if((w.imgs||[]).filter(x=>x&&x!==BL).length<2)return[];const q=new Set([...(w.rd||[]),...lxSfl(w,1)]);return S.filter(([j,x])=>!q.has(j)&&M[x]&&M[x][1]).map(x=>x[0])}
 function scan(say){if(busy)return busy;return busy=(async()=>{if(!M)M=(await kv().catch(()=>null))||{};const L=[],seen=new Set();for(const k in D.words){const w=D.words[k];for(const[,x]of slots(w)){if(seen.has(x))continue;seen.add(x);const c=M[x],t=w.imgAt||0;if(!c||c[0]!==t||c[1])L.push([x,t])}}
  let n=0,ch=0;for(const[x,t]of L){if(!say&&!lxDrv.calm()&&!window.__lxRdTest)break;try{const b=await getImg(x);if(b&&b.size>100){const[a,h]=await dim(b),v=a&&h&&odd(a,h)?1:0;if(!M[x]||M[x][0]!==t||M[x][1]!==v){M[x]=[t,v];ch++}}}catch(e){}if(++n%200===0){if(say)say(n,L.length);await new Promise(r=>setTimeout(r,0))}}
  for(const x in M)if(!seen.has(x)){delete M[x];ch++}if(ch){await kv(M).catch(()=>{});try{DV++}catch(e){}}return ch})().finally(()=>{busy=null})}
 const all=l=>Object.entries(D.words).filter(([k,w])=>(!l||k.startsWith(l+':'))&&!w.sn&&!w.of).map(([k,w])=>[k,bad(w)]).filter(x=>x[1].length);
 /* süzgeçteki bütün hatalı resimlere resim hatası bayrağı */
 function flag(keys){const snap={};let n=0;for(const k0 of keys){const x=D.words[k0],k=x&&x.sn&&x.of?x.of:k0,w=D.words[k];if(!w||snap[k])continue;const B=bad(w);if(!B.length)continue;snap[k]=JSON.parse(JSON.stringify(w));if(senseList(w.tr).length<2&&w.flag!==2)w.flag=1;else w.fr=[...new Set([...(w.fr||[]),...B])].sort((a,b)=>a-b);w.amod=Date.now();n+=B.length}
- if(n){try{DV++}catch(e){}save();draw();undoBar(n+' resim yeniden çizilecek',snap)}return n}
-window.lxResimBoyut={scan,bad,all,flag,dim,ready:()=>!!M};
+ if(n){try{DV++}catch(e){}save();draw();undoBar(n.toLocaleString('tr')+' resim yeniden çizilecek',snap);/* toplu işlem: geri al 12 sn durur, liste geri dolar */const u=document.getElementById('undob');if(u){clearTimeout(undoT);undoT=setTimeout(()=>u.remove(),12000);u.querySelector('button').addEventListener('click',()=>setTimeout(()=>{try{DV++}catch(e){}if(tab==='dict')draw()},0))}}return n}
+/* v1090: yeni gelenler ayrı düğmede; tarih kartın son resminin telefona geldiği gündür */
+const NEW=30*864e5,rootOf=k=>{const x=D.words[k];return x&&x.sn&&x.of?x.of:k},isNew=k=>{const w=D.words[k];return!!w&&Date.now()-(w.imgAt||0)<NEW};
+const part=(res,nw)=>[...new Set((res||[]).map(x=>rootOf(x[0])))].filter(k=>!nw||isNew(k));
+const bar=res=>{const A=part(res),N=part(res,1),f=n=>n.toLocaleString('tr'),b=(n,t,v)=>`<button class="dch on" style="flex:1 1 100%;justify-content:center" onclick="lxResimBoyut.run(${v})">${lxIcon('flagRed','lx-fl')} ${t} (${f(n)})</button>`;return(N.length&&N.length<A.length?b(N.length,'Son 30 günde gelenleri yeniden çizdir',1):'')+b(A.length,'Hepsini yeniden çizdir',0)};
+window.lxResimBoyut={scan,bad,all,flag,dim,bar,run:nw=>flag(part($('#dlist').parentNode._res,nw)),ready:()=>!!M};
 /* süzgeç seçilince: önce tara, bitince liste yenilenir */
 window.lxOddOpen=async()=>{const first=!M;if(first)toast('Resimlerin boyutu okunuyor…',4000);const c=await scan(first?(a,b)=>toast('Resimlerin boyutu okunuyor: '+a.toLocaleString('tr')+' / '+b.toLocaleString('tr'),4000):null);if((first||c)&&tab==='dict'&&dfo().img==='odd')draw()};
 setTimeout(()=>{try{if(window.booted&&lxDrv.calm())scan()}catch(e){}},90000);

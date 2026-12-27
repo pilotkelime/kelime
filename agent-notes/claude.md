@@ -2182,3 +2182,7 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - lxCtx = lxCtx0 + lxPrepFix (anlamsec.js, tablo P). Yeni edat / dil = tabloya satır.
 - lxResimBoyut.scan: kv 'resimBoyut' {resim: [imgAt, 0/1]}; bad(w) → bayraksız hatalı anlam sıraları. Yalnız picGood / gs resimler sayılır (öbürleri zaten yeniden çizimde).
 - R9–R29 numaraları kılavuz belgesinde başka tabloda geçiyor, bu yüzden R30.
+
+
+## 27.12.2026 — v1090: boyut süzgeci düzeltmesi — Pilot 20:51
+- bad(w): kartta en az 2 dolu resim varsa. dictList(keep) da #dmisq düğmelerini yeniler (dbtn).
