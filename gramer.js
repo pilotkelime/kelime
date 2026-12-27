@@ -301,7 +301,97 @@ Ich habe keine Lust, heute [auszugehen].|zu ausgehen,ausgehen zu,ausgehen|Ayrıl
 Ich [kaufe heute nicht ein].|einkaufe heute nicht,nicht einkaufe heute,ein kaufe heute nicht|Ayrılabilen fiilde ön ek cümlenin sonuna gider.|Bugün alışveriş yapmıyorum.
 Gestern [hat es] den ganzen Tag geregnet.|es hat,es haben,haben es|Cümle zaman ifadesiyle başlarsa fiil ikinci sırada kalır.|Dün bütün gün yağmur yağdı.
 Sie fragt, wann [der Zug abfährt].|fährt der Zug ab,der Zug fährt ab,abfährt der Zug|Aktarılan soruda fiil sona gider ve ön ek ayrılmaz.|Trenin ne zaman kalktığını soruyor.
-Ich glaube, dass [er es gelesen hat].|er hat es gelesen,hat er es gelesen,er es gelesen haben|dass yan cümlesinde çekimli fiil en sona gider.|Sanırım onu okudu.`]],
+Ich glaube, dass [er es gelesen hat].|er hat es gelesen,hat er es gelesen,er es gelesen haben|dass yan cümlesinde çekimli fiil en sona gider.|Sanırım onu okudu.`],
+['modalv','Modalverben',`Ich [kann] gut schwimmen.|kannst,können,könnt|können: ich kann, du kannst, er kann.|İyi yüzebilirim.
+Du [musst] jetzt gehen.|muss,müssen,müsst|müssen: ich muss, du musst, er muss.|Şimdi gitmelisin.
+Er [will] Arzt werden.|willst,wollen,wollt|wollen: ich will, du willst, er will (-t almaz).|Doktor olmak istiyor.
+Wir [dürfen] hier nicht rauchen.|darf,darfst,dürft|dürfen: wir dürfen, ihr dürft.|Burada sigara içemeyiz.
+[Kannst] du mir helfen?|Kann,Können,Könnt|können: du kannst.|Bana yardım edebilir misin?
+Ihr [sollt] leise sein.|soll,sollst,sollen|sollen: ihr sollt.|Sessiz olmalısınız.
+Meine Mutter [möchte] einen Kaffee trinken.|möchtest,möchten,möchtet|möchten: ich möchte, er / sie möchte.|Annem bir kahve içmek istiyor.
+Ich [muss] morgen früh aufstehen.|musst,müssen,müsst|müssen: ich muss (ek almaz).|Yarın erken kalkmam gerek.
+Hier [darf] man nicht parken.|darfst,dürfen,dürft|man ile fiil er / sie / es gibi çekilir: man darf.|Buraya park edilmez.
+Das Kind [kann] schon lesen.|kannst,können,könnt|können: er / sie / es kann (-t almaz).|Çocuk artık okuyabiliyor.
+Heute kann ich leider nicht [kommen].|komme,kommt,gekommen|Modalverb çekilir, asıl fiil mastar hâlde sonda durur.|Bugün maalesef gelemem.
+Er muss viel [arbeiten].|arbeitet,gearbeitet,arbeite|Modalverb çekilir, asıl fiil mastar hâlde sonda durur.|Çok çalışması gerek.
+Wir wollen ins Kino [gehen].|geht,gegangen,gehe|Modalverb çekilir, asıl fiil mastar hâlde sonda durur.|Sinemaya gitmek istiyoruz.
+Ich [will] nach Hause.|willst,wollen,wollt|wollen: ich will (ek almaz).|Eve gitmek istiyorum.
+Du [darfst] das nicht machen.|darf,dürfen,dürft|dürfen: du darfst.|Bunu yapamazsın.
+Kinder [müssen] in die Schule gehen.|muss,musst,müsst|Çoğul özne: sie müssen.|Çocuklar okula gitmek zorunda.
+[Möchtest] du etwas trinken?|Möchte,Möchten,Möchtet|möchten: du möchtest.|Bir şey içmek ister misin?
+Was [soll] ich machen?|sollst,sollen,sollt|sollen: ich soll (ek almaz).|Ne yapmalıyım?
+Die Kinder [wollen] draußen spielen.|will,willst,wollt|Çoğul özne: sie wollen.|Çocuklar dışarıda oynamak istiyor.
+Als Kind [konnte] ich nicht schwimmen.|konntest,konnten,konntet|Präteritum: ich konnte, du konntest.|Çocukken yüzemezdim.
+Gestern [musste] ich lange arbeiten.|musstest,mussten,musstet|Präteritum: ich musste, du musstest.|Dün uzun süre çalışmak zorunda kaldım.
+Wir [wollten] dich nicht stören.|wollte,wolltest,wolltet|Präteritum: wir wollten.|Seni rahatsız etmek istemedik.
+Du [sollst] mehr Wasser trinken.|soll,sollen,sollt|sollen: du sollst.|Daha çok su içmelisin.
+Ich [darf] heute länger aufbleiben.|darfst,dürfen,dürft|dürfen: ich darf (ek almaz).|Bugün daha geç yatabilirim.
+[Können] wir morgen darüber sprechen?|Kann,Kannst,Könnt|können: wir können.|Bunu yarın konuşabilir miyiz?
+Sie müssen das Formular [ausfüllen].|füllen aus,ausgefüllt,ausfüllt|Modalverb ile ayrılabilen fiil bitişik mastar olarak sonda durur.|Formu doldurmanız gerek.
+Er kann sehr gut Deutsch [sprechen].|spricht,gesprochen,sprecht|Modalverb çekilir, asıl fiil mastar hâlde sonda durur.|Çok iyi Almanca konuşabiliyor.
+Ihr [könnt] gern hier bleiben.|kann,kannst,können|können: ihr könnt.|İsterseniz burada kalabilirsiniz.
+Mein Bruder [mag] keinen Fisch.|magst,mögen,mögt|mögen: ich mag, du magst, er mag.|Erkek kardeşim balık sevmez.
+[Darf] ich hier sitzen?|Darfst,Dürfen,Dürft|dürfen: ich darf.|Buraya oturabilir miyim?`],
+['trenn','Trennbare Verben',`Ich [stehe] jeden Tag um sieben Uhr auf.|aufstehe,aufstehen,stehst|aufstehen ayrılır: ich stehe … auf.|Her gün saat yedide kalkarım.
+Der Zug kommt um acht Uhr [an].|ankommt,ankommen,angekommen|ankommen ayrılır: ön ek cümlenin sonuna gider.|Tren saat sekizde varıyor.
+Wann [fängt] der Film an?|anfängt,anfangen,fängst|anfangen ayrılır: der Film fängt … an.|Film ne zaman başlıyor?
+Ich rufe dich morgen [an].|anrufe,anrufen,angerufen|anrufen ayrılır: ön ek cümlenin sonuna gider.|Seni yarın ararım.
+Wir kaufen am Samstag zusammen [ein].|einkaufen,einkauft,eingekauft|einkaufen ayrılır: ön ek cümlenin sonuna gider.|Cumartesi günü birlikte alışveriş yaparız.
+Mach bitte die Tür [zu]!|zumachen,zugemacht,zumachst|zumachen ayrılır: emirde de ön ek sonda durur.|Lütfen kapıyı kapat!
+Er [sieht] jeden Abend fern.|fernsieht,fernsehen,siehst|fernsehen ayrılır: er sieht … fern.|Her akşam televizyon izler.
+Ich muss morgen früh [aufstehen].|stehe auf,aufstehe,aufgestanden|Modalverb ile ayrılabilen fiil bitişik mastar olarak sonda durur.|Yarın erken kalkmam gerek.
+Kannst du mich später [anrufen]?|rufst an,anrufst,angerufen|Modalverb ile ayrılabilen fiil bitişik mastar olarak sonda durur.|Beni sonra arayabilir misin?
+Ich habe dich gestern [angerufen].|geanruft,angeruft,anrufen|Ayrılabilen fiilin Partizip'i: ön ek + ge + kök (an-ge-rufen).|Seni dün aradım.
+Wir sind um sechs Uhr [aufgestanden].|geaufstanden,aufgesteht,aufstehen|Ayrılabilen fiilin Partizip'i: auf-ge-standen.|Saat altıda kalktık.
+Hast du schon [eingekauft]?|geeinkauft,einkaufen,eingekaufen|Ayrılabilen fiilin Partizip'i: ein-ge-kauft.|Alışveriş yaptın mı?
+Der Film hat schon [angefangen].|geanfangen,angefangt,anfangen|Ayrılabilen fiilin Partizip'i: an-ge-fangen.|Film başladı bile.
+Ich weiß, dass der Zug um acht Uhr [ankommt].|kommt an,ankommen,angekommen|Yan cümlede ayrılabilen fiil ayrılmaz, bitişik ve sonda durur.|Trenin saat sekizde vardığını biliyorum.
+Er sagt, dass er morgen [mitkommt].|kommt mit,mitkommen,mitgekommen|Yan cümlede ayrılabilen fiil ayrılmaz, bitişik ve sonda durur.|Yarın bizimle geleceğini söylüyor.
+Ich habe keine Lust, heute [aufzuräumen].|zu aufräumen,aufräumen zu,aufräumen|Ayrılabilen fiilde zu araya girer: auf-zu-räumen.|Bugün ortalığı toplamak içimden gelmiyor.
+Vergiss nicht, mich [anzurufen]!|zu anrufen,anrufen zu,anrufen|Ayrılabilen fiilde zu araya girer: an-zu-rufen.|Beni aramayı unutma!
+[Komm] doch heute Abend mit!|Mitkomm,Mitkommen,Kommst|Emirde fiil başta, ön ek sonda: Komm … mit!|Bu akşam sen de gel!
+Ich [verstehe] die Frage nicht.|stehe ver,verstehen,verstehst|ver- ayrılmayan ön ektir: ich verstehe.|Soruyu anlamıyorum.
+Er [besucht] am Sonntag seine Großmutter.|sucht be,besuchen,besuchst|be- ayrılmayan ön ektir: er besucht.|Pazar günü büyükannesini ziyaret ediyor.
+Ich habe meine Großmutter [besucht].|gebesucht,begesucht,besuchen|Ayrılmayan fiilin Partizip'i ge- almaz: besucht.|Büyükannemi ziyaret ettim.
+Wann [kommst] du heute Abend zurück?|zurückkommst,zurückkommen,kommt|zurückkommen ayrılır: du kommst … zurück.|Bu akşam ne zaman dönüyorsun?
+Meine Schwester zieht nächste Woche nach Berlin [um].|umzieht,umziehen,umgezogen|umziehen ayrılır: ön ek cümlenin sonuna gider.|Kız kardeşim haftaya Berlin'e taşınıyor.
+Bitte [füllen] Sie das Formular aus.|ausfüllen,ausfüllt,füllt|ausfüllen ayrılır: füllen Sie … aus.|Lütfen formu doldurun.
+Ich [lade] dich zu meiner Party ein.|einlade,einladen,lädst|einladen ayrılır: ich lade … ein.|Seni partime davet ediyorum.
+Der Bus fährt in fünf Minuten [ab].|abfährt,abfahren,abgefahren|abfahren ayrılır: ön ek cümlenin sonuna gider.|Otobüs beş dakika sonra kalkıyor.
+Wir haben das Fenster [aufgemacht].|geaufmacht,aufgemachen,aufmachen|Ayrılabilen fiilin Partizip'i: auf-ge-macht.|Pencereyi açtık.
+Er hat das Buch [zurückgegeben].|gezurückgeben,zurückgegebt,zurückgeben|Ayrılabilen fiilin Partizip'i: zurück-ge-geben.|Kitabı geri verdi.
+Kommst du [mit] ins Kino?|mitkommen,mitkommst,mitgekommen|mitkommen ayrılır: Kommst du mit?|Sinemaya geliyor musun?
+Ich möchte heute Abend [ausgehen].|gehe aus,ausgehe,ausgegangen|Modalverb ile ayrılabilen fiil bitişik mastar olarak sonda durur.|Bu akşam dışarı çıkmak istiyorum.`],
+['neg','nicht · kein',`Ich habe [kein] Auto.|nicht,keine,keinen|ein Auto → kein Auto (nötr).|Arabam yok.
+Das ist [nicht] mein Buch.|kein,keine,nichts|mein / der gibi belirleyicili isim nicht ile olumsuzlanır.|Bu benim kitabım değil.
+Er hat [keine] Zeit.|kein,keinen,nichts|die Zeit → keine Zeit (dişil).|Vakti yok.
+Ich komme heute [nicht].|kein,keine,nichts|Fiil nicht ile olumsuzlanır.|Bugün gelmiyorum.
+Wir haben [keinen] Hund.|nicht,kein,keine|einen Hund → keinen Hund (eril Akkusativ).|Köpeğimiz yok.
+Das Wetter ist [nicht] schön.|kein,keine,nichts|Sıfat nicht ile olumsuzlanır.|Hava güzel değil.
+Sie trinkt [keinen] Kaffee.|kein,keine,nichts|der Kaffee → keinen Kaffee (eril Akkusativ).|Kahve içmez.
+Ich habe [keine] Geschwister.|kein,keinen,keinem|Çoğul isim: keine Geschwister.|Kardeşim yok.
+Das ist [kein] Problem.|nicht,keine,keinen|ein Problem → kein Problem (nötr).|Bu sorun değil.
+Ich verstehe das [nicht].|kein,keine,keinen|Fiil nicht ile olumsuzlanır; nicht sonda durur.|Bunu anlamıyorum.
+Hier gibt es [keinen] Supermarkt.|kein,keine,nicht|es gibt + Akkusativ: einen → keinen Supermarkt.|Burada süpermarket yok.
+Wir wohnen [nicht] in Berlin.|kein,keine,keinen|Yer bildiren öbek nicht ile olumsuzlanır.|Berlin'de oturmuyoruz.
+Sie spricht [kein] Deutsch.|keine,keinen,nichts|Artikelsiz isim kein ile olumsuzlanır: kein Deutsch.|Almanca konuşmuyor.
+Das Kind hat [keine] Angst.|kein,keinen,nichts|die Angst → keine Angst (dişil).|Çocuk korkmuyor.
+Ich kann [nicht] schwimmen.|kein,keine,keinen|Fiil nicht ile olumsuzlanır.|Yüzemem.
+Er ist [nicht] zu Hause.|kein,keine,keinen|Yer bildiren öbek nicht ile olumsuzlanır.|Evde değil.
+Ich habe [keine] Ahnung.|kein,keinen,nichts|die Ahnung → keine Ahnung (dişil).|Hiçbir fikrim yok.
+Wir haben heute [keinen] Unterricht.|kein,keine,nichts|der Unterricht → keinen Unterricht (eril Akkusativ).|Bugün dersimiz yok.
+Das Auto ist [nicht] teuer.|kein,keine,nichts|Sıfat nicht ile olumsuzlanır.|Araba pahalı değil.
+Ich möchte [kein] Fleisch essen.|keine,keinen,nichts|das Fleisch → kein Fleisch (nötr).|Et yemek istemiyorum.
+Er hat [kein] Geld.|keine,keinen,nichts|das Geld → kein Geld (nötr).|Parası yok.
+Ich mag diesen Film [nicht].|kein,keine,keinen|Belirli nesnesi olan cümlede nicht sonda durur.|Bu filmi sevmiyorum.
+Heute habe ich [keine] Lust.|kein,keinen,nichts|die Lust → keine Lust (dişil).|Bugün hiç hevesim yok.
+Das stimmt [nicht].|kein,keine,keinen|Fiil nicht ile olumsuzlanır.|Bu doğru değil.
+In diesem Zimmer gibt es [kein] Bett.|keine,keinen,nicht|es gibt + Akkusativ: ein Bett → kein Bett (nötr).|Bu odada yatak yok.
+Sie hat [keinen] Bruder.|kein,keine,nicht|einen Bruder → keinen Bruder (eril Akkusativ).|Erkek kardeşi yok.
+Ich bin [nicht] müde.|kein,keine,nichts|Sıfat nicht ile olumsuzlanır.|Yorgun değilim.
+Wir fahren morgen [nicht] nach Hamburg.|kein,keine,keinen|Yön bildiren öbek nicht ile olumsuzlanır.|Yarın Hamburg'a gitmiyoruz.
+Ich habe [keinen] Hunger.|kein,keine,nichts|der Hunger → keinen Hunger (eril Akkusativ).|Aç değilim.
+Das ist [keine] gute Idee.|kein,keinen,nicht|eine Idee → keine gute Idee (dişil).|Bu iyi bir fikir değil.`]],
 en:[['art','a · an · the',`She is [a] teacher.|an,the,—|Meslek söylerken a/an kullanılır.|O bir öğretmen.
 He ate [an] apple.|a,—|Sesli harfle başlayan kelimeden önce an gelir.|Bir elma yedi.
 I think [the] sun is very strong today.|a,an,—|Tek olan şeyler the alır: the sun, the moon.|Bence bugün güneş çok kuvvetli.
@@ -601,7 +691,97 @@ If she [calls], tell her I'm out.|will call,called,would call|Gerçek olasılık
 I wish you [would] stop making that noise.|will,can,would have|wish + would: birinin bir şeyi yapmasını istemek.|Keşke o gürültüyü yapmayı kessen.
 If he [were] taller, he could play basketball.|is,will be,been|Hayalî durum: if + were.|Daha uzun olsaydı basketbol oynayabilirdi.
 We would have come if you [had invited] us.|invited,have invited,will invite|Geçmişte gerçekleşmemiş koşul: if + had + 3. hâl.|Bizi davet etseydin gelirdik.
-If I [didn't have] to work tomorrow, I would stay longer.|don't have,won't have,haven't|Hayalî durum: if + geçmiş zaman.|Yarın çalışmak zorunda olmasaydım daha uzun kalırdım.`]]};
+If I [didn't have] to work tomorrow, I would stay longer.|don't have,won't have,haven't|Hayalî durum: if + geçmiş zaman.|Yarın çalışmak zorunda olmasaydım daha uzun kalırdım.`],
+['comp','Karşılaştırma (-er · more · most)',`My brother is [taller] than me.|tall,tallest,more tall|Kısa sıfat + -er + than: taller than.|Erkek kardeşim benden daha uzun.
+This book is [more interesting] than the film.|interesting,most interesting,as interesting|Uzun sıfat: more + sıfat + than.|Bu kitap filmden daha ilginç.
+It was the [best] day of my life.|better,most good,more good|good → better → the best (düzensiz).|Hayatımın en güzel günüydü.
+Today is much [hotter] than yesterday.|hot,hottest,more hot|Kısa sıfat + -er + than; son ünsüz çiftlenir: hotter.|Bugün dünden çok daha sıcak.
+This is the [most expensive] of the three hotels.|more expensive,expensive,as expensive|Üç ve daha çok şey arasında en üstünlük: the most + sıfat.|Bu, üç otelin en pahalısı.
+Her English is [better] than mine.|good,best,more good|good → better than (düzensiz).|Onun İngilizcesi benimkinden daha iyi.
+The exam was [worse] than I expected.|bad,worst,more bad|bad → worse than (düzensiz).|Sınav beklediğimden daha kötüydü.
+He is as [tall] as his father.|taller,tallest,more tall|as + yalın sıfat + as: eşitlik.|Babası kadar uzun.
+This road is not as [dangerous] as the old one.|more dangerous,most dangerous,less dangerous|not as + yalın sıfat + as: o kadar … değil.|Bu yol eskisi kadar tehlikeli değil.
+She drives [more carefully] than her husband.|more careful,most carefully,careful|Zarfın karşılaştırması: more + zarf + than.|Kocasından daha dikkatli araba kullanır.
+The [more] you practise, the better you get.|most,much,many|the + karşılaştırma …, the + karşılaştırma: ne kadar … o kadar.|Ne kadar çok çalışırsan o kadar iyi olursun.
+This is the [worst] film I have ever seen.|worse,most bad,more bad|bad → worse → the worst (düzensiz).|Bu şimdiye kadar gördüğüm en kötü film.
+London is [bigger] than Paris.|big,biggest,more big|Kısa sıfat + -er + than; son ünsüz çiftlenir: bigger.|Londra Paris'ten daha büyük.
+He is the [richest] man I have ever met.|richer,most rich,more rich|Kısa sıfatın en üstünlüğü: the + -est.|Tanıdığım en zengin adam o.
+My new phone is [less expensive] than the old one.|least expensive,little expensive,fewer expensive|less + sıfat + than: daha az.|Yeni telefonum eskisinden daha ucuz.
+It is getting [colder and colder].|more cold and cold,cold and colder,coldest and coldest|-er and -er: giderek daha ….|Hava giderek soğuyor.
+This is the [most difficult] question of all.|more difficult,most difficulty,as difficult|Uzun sıfatın en üstünlüğü: the most + sıfat.|Bu, hepsinin en zor sorusu.
+She is two years [older] than me.|old,oldest,more old|Kısa sıfat + -er + than: older than.|Benden iki yaş büyük.
+The second half was [far more exciting] than the first.|far most exciting,far exciting,very more exciting|Karşılaştırmayı far / much güçlendirir: far more exciting.|İkinci yarı ilkinden çok daha heyecanlıydı.
+He works [harder] than anyone else.|hardly,hardest,more hardly|hard hem sıfat hem zarftır; karşılaştırması harder.|Herkesten daha çok çalışır.
+Mount Everest is the [highest] mountain in the world.|higher,most high,more high|Kısa sıfatın en üstünlüğü: the + -est.|Everest dünyanın en yüksek dağıdır.
+Things are [worse] now than they were last year.|worst,bad,badly|bad → worse than (düzensiz).|İşler şimdi geçen yıldan daha kötü.
+Is your sister [younger] than you?|young,youngest,more young|Kısa sıfat + -er + than: younger than.|Kız kardeşin senden küçük mü?
+This sofa is [more comfortable] than that chair.|comfortable,most comfortable,as comfortable|Uzun sıfat: more + sıfat + than.|Bu kanepe şu sandalyeden daha rahat.
+Yesterday was the [happiest] day of her life.|happier,more happy,most happier|-y ile biten sıfat: happy → happier → the happiest.|Dün hayatının en mutlu günüydü.
+The bus is [slower] than the train.|slow,slowest,more slowly|Kısa sıfat + -er + than: slower than.|Otobüs trenden daha yavaş.
+He speaks German [better] than I do.|good,best,more well|well → better than (düzensiz zarf).|Almancayı benden daha iyi konuşur.
+It is the [least interesting] book I have ever read.|less interesting,little interesting,fewest interesting|the least + sıfat: en az.|Okuduğum en az ilginç kitap bu.
+The film was not as [good] as the book.|better,best,more good|not as + yalın sıfat + as: o kadar … değil.|Film kitap kadar iyi değildi.
+Prices are [higher] here than in my country.|high,highest,more high|Kısa sıfat + -er + than: higher than.|Burada fiyatlar benim ülkemdekinden daha yüksek.`],
+['quant','some · any · much · many',`There isn't [any] milk in the fridge.|some,many,a few|Olumsuz cümlede any kullanılır.|Buzdolabında hiç süt yok.
+We have [some] friends in Berlin.|any,much,a little|Olumlu cümlede some kullanılır.|Berlin'de birkaç arkadaşımız var.
+How [much] money do you have?|many,few,any|Sayılamayan isimle how much.|Ne kadar paran var?
+How [many] people came to the party?|much,little,any|Sayılabilen çoğul isimle how many.|Partiye kaç kişi geldi?
+We don't have [much] time.|many,few,a few|Sayılamayan isimle (time) much.|Çok vaktimiz yok.
+There are only [a few] tickets left.|a little,much,any|Sayılabilen isimle a few: birkaç.|Yalnız birkaç bilet kaldı.
+Can I have [a little] sugar in my tea?|a few,many,few|Sayılamayan isimle a little: biraz.|Çayıma biraz şeker alabilir miyim?
+She has very [few] friends, so she feels lonely.|little,much,a little|Sayılabilen isimle few: çok az (yetersiz).|Çok az arkadaşı var, bu yüzden yalnız hissediyor.
+There is very [little] water left in the bottle.|few,many,a few|Sayılamayan isimle little: çok az.|Şişede çok az su kaldı.
+He didn't make [many] mistakes in the test.|much,a little,little|Sayılabilen çoğul isimle many.|Sınavda çok hata yapmadı.
+Would you like [some] coffee?|many,few,a few|İkram ve ricada soru olsa da some kullanılır.|Biraz kahve ister misin?
+My neighbour doesn't have [any] children.|some,much,a little|Olumsuz cümlede any kullanılır.|Komşumun hiç çocuğu yok.
+There is [no] bread left; we must buy some.|any,none,many|no + isim = not any: hiç.|Hiç ekmek kalmamış; almamız gerek.
+[Most] people like chocolate.|Much,Most of,Every|Genel anlamda most + isim: çoğu.|Çoğu insan çikolata sever.
+[Every] student has a laptop.|All,Most,Many|every + tekil isim + tekil fiil.|Her öğrencinin bir dizüstü bilgisayarı var.
+[All] the students have passed the exam.|Every,Each,Much|all + the + çoğul isim: hepsi.|Bütün öğrenciler sınavı geçti.
+We've read [both] books; the second one is better.|either,neither,every|both + çoğul isim: ikisi de.|İki kitabı da okuduk; ikincisi daha iyi.
+There were too [many] cars on the road.|much,little,a little|Sayılabilen çoğul isimle too many.|Yolda çok fazla araba vardı.
+You put too [much] salt in the soup.|many,few,a few|Sayılamayan isimle too much.|Çorbaya çok fazla tuz koymuşsun.
+We have [enough] chairs for everyone.|much,any,a little|enough + isim: yeterince.|Herkes için yeterince sandalyemiz var.
+He has [a lot of] books at home.|much,a lot,lots|a lot of + isim: çok.|Evde çok kitabı var.
+[Neither] of the two answers is correct.|Both,All,Every|neither of + çoğul isim + tekil fiil: ikisi de değil.|İki cevabın hiçbiri doğru değil.
+She spends [most of] her time reading.|most,the most of,many of|my / her / the önünde most of kullanılır.|Vaktinin çoğunu okuyarak geçirir.
+How [much] does this jacket cost?|many,few,any|Fiyat how much ile sorulur.|Bu ceket ne kadar?
+Only [a little] of the money was spent.|a few,many,few|Sayılamayan isimle a little of: birazı.|Paranın yalnız birazı harcandı.
+[Each] of the players has a number on his shirt.|Every,All,Both|each of + çoğul isim + tekil fiil.|Oyuncuların her birinin formasında bir numara var.
+We had [so much] work that we stayed until midnight.|so many,such much,too many|Sayılamayan isimle so much … that.|O kadar çok işimiz vardı ki gece yarısına kadar kaldık.
+There were [so many] people that we couldn't find a seat.|so much,such many,too much|Sayılabilen çoğul isimle so many … that.|O kadar çok insan vardı ki yer bulamadık.
+We need [some] information about the course.|an,many,a few|information sayılamaz: some information.|Kurs hakkında biraz bilgiye ihtiyacımız var.
+He gave me [a piece of] advice.|an,a few,many|advice sayılamaz: a piece of advice.|Bana bir tavsiye verdi.`],
+['prep','in · on · at (edatlar)',`The meeting starts [at] nine o'clock.|in,on,to|Saatten önce at gelir.|Toplantı saat dokuzda başlıyor.
+My birthday is [in] July.|on,at,to|Aylardan önce in gelir.|Doğum günüm temmuzda.
+We met [on] Monday.|in,at,to|Günlerden önce on gelir.|Pazartesi günü buluştuk.
+She was born [in] 1995.|on,at,to|Yıllardan önce in gelir.|1995'te doğdu.
+The train leaves [on] 5 May.|in,at,to|Tarihlerden önce on gelir.|Tren 5 Mayıs'ta kalkıyor.
+We usually get up early [in] the morning.|on,at,to|Günün bölümleri: in the morning / afternoon / evening.|Sabahları genellikle erken kalkarız.
+We often go out [at] night.|in,on,to|Kalıp: at night (ama in the morning).|Geceleri sık sık dışarı çıkarız.
+He lives [in] Germany.|on,at,to|Ülke ve şehirlerden önce in gelir.|Almanya'da yaşıyor.
+We saw it [on] TV last night.|in,at,by|Kalıp: on TV, on the radio.|Dün gece televizyonda gördük.
+She is interested [in] history.|on,at,for|Kalıp: interested in.|Tarihe ilgi duyuyor.
+He is afraid [of] dogs.|from,at,with|Kalıp: afraid of.|Köpeklerden korkar.
+It depends [on] the weather.|of,from,at|Kalıp: depend on.|Havaya bağlı.
+She is married [to] a doctor.|with,at,of|Kalıp: married to.|Bir doktorla evli.
+We arrived [at] the airport two hours early.|to,on,for|Bina ve noktalar için arrive at; to kullanılmaz.|Havalimanına iki saat erken vardık.
+They have lived here [since] 2019.|for,at,on|since + başlangıç noktası: -den beri.|2019'dan beri burada yaşıyorlar.
+He has worked there [for] ten years.|since,during,at|for + süre: -dir.|On yıldır orada çalışıyor.
+The shop is open [until] six o'clock.|since,during,in|until + bitiş zamanı: -e kadar.|Dükkân saat altıya kadar açık.
+She is [at] home now.|in,on,to|Kalıp: at home, at work, at school.|Şu anda evde.
+He goes [to] work by bus.|at,in,on|Gidilen yer to ile gösterilir.|İşe otobüsle gider.
+The children go to school [by] bus.|with,on,in|by + taşıt (a / the olmadan): by bus, by car.|Çocuklar okula otobüsle gider.
+This book was written [by] a famous author.|from,of,at|Edilgen cümlede işi yapan by ile gösterilir.|Bu kitap ünlü bir yazar tarafından yazıldı.
+Thank you [for] your help.|to,of,about|Kalıp: thank you for.|Yardımın için teşekkürler.
+We are looking forward [to] seeing you.|for,at,on|Kalıp: look forward to + -ing.|Seni görmeyi dört gözle bekliyoruz.
+She is very different [from] her sister.|of,with,at|Kalıp: different from.|Kız kardeşinden çok farklı.
+He is responsible [for] the project.|of,from,at|Kalıp: responsible for.|Projeden o sorumlu.
+It's very kind [of] you to help.|from,with,at|Kalıp: it's kind / nice of you.|Yardım etmen büyük incelik.
+The film is based [on] a true story.|at,in,from|Kalıp: based on.|Film gerçek bir hikâyeye dayanıyor.
+He insisted [on] paying the bill.|at,for,to|Kalıp: insist on + -ing.|Hesabı ödemekte ısrar etti.
+Who does this bag belong [to]?|for,at,of|Kalıp: belong to.|Bu çanta kime ait?
+My parents agree [with] you.|to,at,for|Bir kişiyle aynı fikirde olmak: agree with.|Annemle babam seninle aynı fikirde.`]]};
 const GR_N=10,GR_NONE='—',_grB={};
 function grBank(l){if(_grB[l])return _grB[l];const out=[];for(const[tp,name,raw]of GR[l]||[])raw.split('\n').forEach((ln,i)=>{const[s,d,ex,tr]=ln.split('|'),m=/^(.*)\[([^\]]+)\](.*)$/.exec(s||'');if(!m||!d||!ex)return;out.push({id:tp+':'+i,tp,name,pre:m[1],ans:m[2],post:m[3],opts:d.split(',').map(x=>x.trim()).filter(Boolean),ex,tr:tr||''})});return _grB[l]=out}
 function grTopics(l){return(GR[l]||[]).map(([id,name])=>({id,name}))}
@@ -662,6 +842,10 @@ const GRL_BE=new Set('am is are was were be been being'.split(' ')),GRL_HV=new S
 function grlBase(l,t){try{for(const c of lemmaCands(t,l)){const w=D.words[l+':'+c];if(w&&w.s!=3&&!/\s/.test(c)&&c.length>=3)return c}}catch(_){}return''}
 const grlS=b=>/(s|x|z|ch|sh|o)$/.test(b)?b+'es':/[^aeiou]y$/.test(b)?b.slice(0,-1)+'ies':b+'s';
 const GRL_TOPIC={pas:'pass',mod:'modal',inf:'ger',ing:'ger',link:'link',rel:'rel',an:'art',dperf:'perf',dkonn:'konn',dkas:'kasus',dart:'art',dagr:'konj'};
+/* v1037 (Pilot 27.12: "eklediğin konular okuduğum derslerin içinde olunca ders bitiminde sor"; kılavuz G13): kalıbı olmayan depo konularının derste geçip geçmediği. Yalnız SIRAYI etkiler (derste görülen konu öne alınır); soru kurmaz */
+const GRL_SEEN={en:{comp:/\bthan\b|\bthe (most|least|best|worst)\b|\bas \w+ as\b|\b\w{3,}est\b/i,quant:/\b(some|any|much|many|few|little|enough|both|neither|each|every|most of|a lot of)\b/i,prep:/\b(at night|in the (morning|afternoon|evening)|on (Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|interested in|afraid of|depend\w* on|married to|arrived? at|since|until|by (bus|car|train)|thank you for|forward to|different from|responsible for|based on|insist\w* on|belong\w* to|agree\w* with)\b/i},
+ de:{modalv:/(^|[^\p{L}])(kann|kannst|können|könnt|muss|musst|müssen|müsst|will|willst|wollen|wollt|darf|darfst|dürfen|soll|sollst|sollen|sollt|möchte|möchtest|möchten|konnte|konnten|musste|mussten|wollte|wollten)(?![\p{L}])/iu,neg:/(^|[^\p{L}])(nicht|kein|keine|keinen|keinem|keiner)(?![\p{L}])/iu,trenn:/\s(an|auf|aus|ein|mit|ab|zu|zurück|um|vor|fern|los|weg)\s*[.!?,;]|(^|[^\p{L}])(an|auf|aus|ein|mit|ab|zurück|um|vor|weg)(ge|zu)\p{Ll}{3,}/iu}};
+function grSeen(x){try{const R=GRL_SEEN[x.l];if(!R)return[];const t=(x.cues||[]).length?x.cues.map(q=>String(q&&q.t||'')).join(' '):String(x.t||'');return Object.keys(R).filter(k=>R[k].test(t))}catch(_){return[]}}
 const _grlC=new WeakMap();
 function grLessonBank(x){if(!x||!GR[x.l])return[];const l=x.l,cu=(x.cues||[]).length?x.cues:null,dv=typeof DV==='undefined'?0:DV,c=_grlC.get(x);if(c&&c.dv===dv)return c.out;const out=[],S=cu?cu.map((q,i)=>[String(q&&q.t||''),i,'cues']):sentsOf(x).map(([a,b],i)=>[x.t.slice(a,b),i,'sentences']);
  for(const[raw,si,kind]of S){const s=raw.replace(/\s+/g,' ').trim(),re=/[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*/gu,T=[];let m;while((m=re.exec(s)))T.push([m[0],m.index]);if(T.length<4/* v1013 (Pilot 26.12): en az 4 kelimelik cümle (eskiden 6; Nicos Weg gibi kısa cümleli derste soru çıkmıyordu) */||T.length>26)continue;
@@ -693,5 +877,5 @@ function grLessonPick(l){let x=null;try{const s=lessonWordStudy;if(s&&s.lesson&&
  const ord=[...new Set(B.map(b=>b.tp))].sort((a,b)=>(grLv(l,a)-grLv(l,b))||(a==='L-an')-(b==='L-an'));
  for(let r=0;r<3&&out.length<GR_N;r++)for(const tp of ord){if(out.length>=GR_N)break;if((per[tp]||0)>=(tp==='L-an'?1:3))continue;const it=B.find(b=>b.tp===tp&&!used.has(b.si));if(!it)continue;used.add(it.si);per[tp]=(per[tp]||0)+1;out.push(it)}
  /* v1019 (Pilot 26.12: "dersin üzerinden soru öncelikli; yeterli soru çıkmazsa depodan"; v1013'teki "çıktığı kadar" kuralının yerini alır): tur 10 soruya depodan tamamlanır. Önce derste görülen yapıların depo konuları, sonra öteki açık konular. Dersin soruları başta sorulur */
- const les=[...mix(out.filter(o=>o.dp)),...mix(out.filter(o=>!o.dp))];if(les.length<GR_N){const rel=new Set([...P.map(b=>b.tp),...B.map(b=>GRL_TOPIC[b.tp.slice(2)])].filter(Boolean)),rank=x=>{const v=S.q[x.id];return v===0?0:v===undefined?1:1+v},bank=grBank(l).filter(x=>!S.off[x.tp]),a=mix(bank.filter(x=>rel.has(x.tp))).sort((x,y)=>rank(x)-rank(y)),b2=grPick(l).filter(x=>!rel.has(x.tp));for(const it of[...a,...b2]){if(les.length>=GR_N)break;if(!les.includes(it))les.push(it)}}
+ const les=[...mix(out.filter(o=>o.dp)),...mix(out.filter(o=>!o.dp))];if(les.length<GR_N){const rel=new Set([...P.map(b=>b.tp),...B.map(b=>GRL_TOPIC[b.tp.slice(2)]),...grSeen(x)].filter(Boolean)),rank=x=>{const v=S.q[x.id];return v===0?0:v===undefined?1:1+v},bank=grBank(l).filter(x=>!S.off[x.tp]),a=mix(bank.filter(x=>rel.has(x.tp))).sort((x,y)=>rank(x)-rank(y)),b2=grPick(l).filter(x=>!rel.has(x.tp));for(const it of[...a,...b2]){if(les.length>=GR_N)break;if(!les.includes(it))les.push(it)}}
  return les}
