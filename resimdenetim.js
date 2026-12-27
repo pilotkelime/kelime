@@ -70,7 +70,7 @@ const bar=res=>{const A=part(res),N=part(res,1),f=n=>n.toLocaleString('tr'),b=(n
 window.lxResimBoyut={isOdd:(a,b)=>Math.min(a,b)>=200&&odd(a,b),scan,bad,all,flag,dim,bar,run:nw=>flag(part($('#dlist').parentNode._res,nw)),ready:()=>!!M};
 /* R31 (Pilot 27.12 22:05: "uzatmak bozulur mu, kırpmadan kısaltsak mı"): 3:4 olmayan kart resmi ekranda standart 3:4 çerçeveye oturur. Resim çekiştirilmez, kırpılmaz; boş kalan yeri resmin kendi bulanık hâli doldurur.
    Yalnız GÖSTERİMDE yapılır (index.html fill, anki.js imgData): saklanan, eşitlenen ve dışa aktarılan resim aynı kalır. Kapaklar ve kart dışı resimler girmez. */
-window.lxFrame34=async(k,b)=>{try{if(!M)M=(await kv().catch(()=>null))||{};const c=M[k];if(!(c?c[1]:/^lxpic_/.test(k)))return b;const[a,h]=await dim(b);if(!(Math.min(a,h)>=200&&odd(a,h)))return b;
+window.lxFrame34=async(k,b,card)=>{try{if(!M)M=(await kv().catch(()=>null))||{};if(!card&&!M[k]&&!/^lxpic_/.test(k))return b;const[a,h]=await dim(b);/* %3'ten az fark gözle görülmez */if(Math.min(a,h)<120||Math.abs(a/h/.75-1)<=.03)return b;
  const bm=await createImageBitmap(b),r=a/h,W0=r>.75?a:h*.75,q=Math.min(1,1000/W0),W=Math.round(W0*q),H=Math.round(W/.75),w=Math.round(a*q),hh=Math.round(h*q),mk=(x,y)=>{const c=document.createElement('canvas');c.width=x;c.height=y;const g=c.getContext('2d');g.imageSmoothingQuality='high';return[c,g]};
  const z=Math.max(12/a,16/h),[t,tg]=mk(12,16);tg.drawImage(bm,(12-a*z)/2,(16-h*z)/2,a*z,h*z);const[t2,g2]=mk(48,64);g2.drawImage(t,0,0,48,64);const[t3,g3]=mk(192,256);g3.drawImage(t2,0,0,192,256);
  const[o,g]=mk(W,H);g.drawImage(t3,-W*.04,-H*.04,W*1.08,H*1.08);
