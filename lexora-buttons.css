@@ -265,3 +265,10 @@ body.lx-full #v{padding-top:max(10px,env(safe-area-inset-top))}
 .wa-hid button svg{width:16px;height:16px;opacity:.7}
 .wa-hp{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
 .wa-hp .wa-chips button{text-align:left;border-style:dashed}
+/* v1046 (L30, Pilot 27.12: "Gramer renklensin, aşağıdaki iki buton gibi farklı renk; geri tuşu sade, daha belirgin olmalı"): Gramer düğmesi her yerde (ders sonu, ders kelime listesi, okuma ayarları) kendi rengiyle (mor) durur; öteki üç düğmeyle aynı biçim. */
+button.lx-gramtile:not(#_):not(:disabled){--c:#7c3aed;border:1.5px solid color-mix(in srgb,var(--c) 42%,transparent)!important;background:color-mix(in srgb,var(--c) 13%,var(--card,#fff))!important;color:color-mix(in srgb,var(--c) 78%,#10243d)!important;font-weight:800}
+:root[data-theme="dark"] button.lx-gramtile:not(#_):not(:disabled){color:color-mix(in srgb,var(--c) 50%,#fff)!important;background:color-mix(in srgb,var(--c) 24%,transparent)!important}
+/* ders sonu geri düğmesi: çerçeveli, uygulamanın öteki geri düğmeleriyle aynı boy (44 px) */
+.lxfin .lxfin-top>button.lxfin-x:not(#_){width:44px;height:44px;border-radius:14px!important;border:1.5px solid color-mix(in srgb,var(--fg,#10243d) 30%,transparent)!important;background:var(--card,#fff)!important;color:var(--fg,#10243d)!important;font-size:22px;font-weight:800;line-height:1;box-shadow:0 1px 2px rgba(16,36,61,.08)!important}
+:root[data-theme="dark"] .lxfin .lxfin-top>button.lxfin-x:not(#_){background:color-mix(in srgb,var(--fg,#fff) 8%,transparent)!important}
+.lxfin .lxfin-top>button.lxfin-home svg{width:24px;height:24px;stroke:currentColor}

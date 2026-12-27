@@ -2039,3 +2039,4 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - lxGlCtx tek kelimelik tam eşleşmeyi (rulo → 'rulo, yoklama listesi') kesin sayıyordu, oysa 'rulo ekmek' de aynı kelimeyi taşıyor. `lxGlAmb`: senseOfCtx berabere (c==null) VE isabet eden parçanın bütün kelimeleri başka bir anlamın bir parçasında da varsa → {sure:false,amb:true,i}. Kelime altı anlam i'yi yazmaya devam eder, lxCtxAsk sorar.
 - AÇIK: dersteki ikinci anlam ayrı soru olarak gelmiyor (havuz kelime başına tek kayıt; 11 modun puanlaması kök kayda yazıyor). Yapılacaksa kelime+anlam çifti havuza girmeli.
 - Benden bağımsız kırık: peek-visual (denke: balon 'düşün', alt anlam 'düşünüyorum').
+- 27.12 08:55 v1046: L30 ders sonu üst satır: geri (çerçeveli) + ana sayfa (.lxfin-home, goHome); .lx-gramtile her yerde mor (--c:#7c3aed). Eski .ghost yer tutucu kalktı.
