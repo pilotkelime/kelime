@@ -330,7 +330,8 @@ function linkForms(){let n=0;lemmaIdx=null;for(const[k,w]of Object.entries(D.wor
 function sentMiss(w){const n=(w.imgs||(w.img?[w.img]:[])).length;if(n<2||w.of)return false;return sentsOfW(w).length<n}
 
 // Anlam örtüşmesi: türev ile kökün Türkçe ya da İngilizce anlamlarında ortak kök var mı (yanlış bağlamayı önler: letter≠let, news≠new)
-const MSTOP=new Set('bir ve ile için olan olmak etmek yapmak gibi çok daha kendi bu şu ya da veya ama değil var yok vermek almak kimse şey birini şeyi kişi the a an to of and or be is are something someone sb sth one'.split(' '));
+/* v1040 (O35): "olarak" Türkçe çeviride çok sık geçer; tek başına bir anlamı seçtirmez (in → "-e uygun olarak" değil). Anlamın tamamı "olarak" ise (as → olarak) aynen geçtiği için yine bulunur. */
+const MSTOP=new Set('bir ve ile için olarak olan olmak etmek yapmak gibi çok daha kendi bu şu ya da veya ama değil var yok vermek almak kimse şey birini şeyi kişi the a an to of and or be is are something someone sb sth one'.split(' '));
 function mtoks(s){return new Set((String(s||'').toLocaleLowerCase('tr').replace(/â/g,'a').replace(/î/g,'i').replace(/û/g,'u').replace(/\([^)]*\)/g,' ').match(/[\p{L}]+/gu)||[]).filter(w=>w.length>=2&&!MSTOP.has(w)))}
 function mOverlap(a,b){const A=mtoks(a),B=mtoks(b);for(const x of A)for(const y of B){let c=0;while(c<x.length&&c<y.length&&x[c]===y[c])c++;const m=Math.min(x.length,y.length);if(c>=3||(m<=2&&c===m))return true;const vx=trVerb(x);if(vx&&vx===trVerb(y))return true}return false}
 function goodLink(form,base){return !!(form&&base)&&(!(form.tr||form.en)||mOverlap(form.tr,base.tr)||mOverlap(form.en,base.en))}
