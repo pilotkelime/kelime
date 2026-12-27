@@ -19,7 +19,7 @@ function scan(x,max){const l=x.l,out=[],seen=new Set(),S=D.ctxSense||{},cu=(x.cu
    if(lxPn(p,parts,j,l)||lxRoman(p,parts,j)||lxCodeInSent(p,s)||lxPhOf(l,p,s))continue;seen.add(key);
    let wk=k,w=D.words[k];if(w&&w.of&&D.words[w.of]){wk=w.of;w=D.words[wk]}if(!w||!w.tr){const r=findLemma(l,p);if(r&&D.words[r]){wk=r;w=D.words[r]}}
    let SL=[];if(w&&w.tr){const r=lxCtx(l,p,w,s,tt);if(r.sure)continue;SL=(r.SL||[]).map(clean)}
-   else if(T){const g=String(lxGlossGet(l,p)||'').split('|').filter(Boolean);if(g.some(q=>lxGlIn(T,q.replace(/\([^)]*\)/g,' '))))continue}
+   else if(T){const g=String(lxGlossGet(l,p)||'').split('|').filter(Boolean);if(g.some(q=>lxGlHit(T,q)))continue}
    out.push({k:key,w:p,s,tr:tt,T:SL,wk:w&&w.tr?wk:''})}}}
  finally{window.__pnX=was}return out}
 // TEK KAPI: yalnız istenen kelimeler, geçerli Türkçe karşılık; var olan karar değişmez. rows: [{k|n,m,tr,st}], ask: Map(k → {w,T,tr,wk})
@@ -72,12 +72,14 @@ const lesson=()=>{const id=(document.getElementById('sh2')||{dataset:{}}).datase
 function open(){const x=D.texts[cur];if(!okL(x))return;document.getElementById('sh2')?.remove();const all=scan(x,5000).length,m=document.createElement('div');m.id='sh2';m.dataset.lid=x.id;const I=n=>typeof lxIcon==='function'?lxIcon(n,'solo'):'',has=st().man&&st().man.id===x.id;
  m.innerHTML=`<div class="mbg" onclick="this.parentNode.remove()"></div><div class="msh clm anl" role="dialog" aria-label="Kelime anlamlarını hazırla"><b>Kelime anlamlarını hazırla</b><small>${all?`Bu derste cümleye göre anlamı kesin olmayan ${all} kelime var.${all>MAN?` Bir seferde ${MAN} kelime hazırlanır.`:''} Ücretsiz Gemini ya da Claude yeter; anahtar gerekmez.`:'Bu derste anlamı belirsiz kelime yok.'}</small>
  ${all?`<p class="anl-st"><b>1.</b> Birine dokun: liste kopyalanır, uygulama açılır. Oraya yapıştırıp gönder.</p><div class="anl-row"><button type="button" class="lx-btn lx-btn-primary" onclick="lxCumAnlam.go('https://gemini.google.com/app','Gemini')">Gemini</button><button type="button" class="lx-btn lx-btn-primary" onclick="lxCumAnlam.go('https://claude.ai/new','Claude')">Claude</button></div>
+ <details class="anl-ls" ontoggle="if(this.open)lxCumAnlam.show()"><summary>Listeyi göster</summary><textarea id="anlLs" rows="6" readonly aria-label="Yapay zekâya verilecek liste" onfocus="this.select()"></textarea></details>
  <p class="anl-st"><b>2.</b> Gelen listeyi kopyala, buraya dön ve yapıştır.</p><textarea id="anlTx" rows="4" aria-label="Yapay zekânın cevabı" placeholder="Cevabı buraya yapıştır" oninput="lxCumAnlam.typed()"></textarea><button type="button" id="anlGo" class="lx-btn lx-btn-primary" onclick="lxCumAnlam.paste()">Cevabı yapıştır</button>`:''}<small id="anlMsg" class="bph" role="status">${has?'Kopyalanan liste cevabını bekliyor.':''}</small><button type="button" class="lx-btn lx-btn-secondary" onclick="this.closest('#sh2').remove()">Kapat</button></div>`;document.body.append(m)}
 const say=t=>{const e=document.getElementById('anlMsg');if(e)e.textContent=t};
 function go(u,nm){const x=lesson(),it=scan(x,MAN);if(!it.length)return say('Hazırlanacak kelime kalmadı.');st().man={id:x.id,at:Date.now(),it};save();lxCopyNow(manText(x,it));const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener noreferrer';document.body.append(a);a.click();a.remove();say(it.length+' kelime kopyalandı. '+nm+'’a yapıştır, cevabı kopyalayıp dön.'.replace('Gemini’a','Gemini’ye'))}
+/* kopyalama çalışmazsa liste elle seçilir */function show(){const x=lesson(),M=st().man,e=document.getElementById('anlLs');if(!e)return;const it=M&&M.id===x.id?M.it:scan(x,MAN);if(!(M&&M.id===x.id)){st().man={id:x.id,at:Date.now(),it};save()}e.value=manText(x,it)}
 function typed(){const b=document.getElementById('anlGo'),v=(document.getElementById('anlTx')||{}).value;if(b)b.textContent=v&&v.trim()?'Anlamları yerleştir':'Cevabı yapıştır'}
 async function paste(){const T=document.getElementById('anlTx');let v=T.value.trim();if(!v){try{v=await navigator.clipboard.readText()}catch(e){T.focus();return say('Pano okunamadı. Kutuya uzun basıp yapıştır.')}}
  const r=manApply(v);if(r.err)return say(r.err);const x=lesson(),left=scan(x,5000).length;open();say(r.n+' kelimenin anlamı yerleşti. '+(left?'Kalan: '+left+' kelime.':'Kalan kelime yok.'))}
-window.lxCumAnlam={scan,want,pack,put,apply,send,take,note,open,go,typed,paste,manText,manApply,parse,FIS,FMT,waiting:()=>Object.values(st().wait||{}).reduce((a,b)=>a+b[1],0)};
+window.lxCumAnlam={scan,want,pack,put,apply,send,take,note,open,go,show,typed,paste,manText,manApply,parse,FIS,FMT,waiting:()=>Object.values(st().wait||{}).reduce((a,b)=>a+b[1],0)};
 setInterval(()=>{try{if(typeof D==='undefined'||!window.booted||document.visibilityState!=='visible')return;if((tab==='lesson'||tab==='vlesson')&&D.texts&&D.texts[cur])note(D.texts[cur])}catch(e){}},20000);
 })();

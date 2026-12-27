@@ -2080,3 +2080,6 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 
 ## 27.12.2026 — v1057: listeden açılan pencere dairenin yanında — Pilot 11:41
 - lxRowPeek → pk._row (satırın data-t'si); konum rowRect'ten gelir, liste yenilenince yeni daire bulunur. Bu yolda cümledeki kelime çerçevelenmez. Test: tests/liste-daire-pencere-v1057.cjs.
+## 27.12.2026 — v1058: ChatGPT 2. rapor — Pilot 11:47
+- Mavi kelimenin kısa anlamı yalnız lxBlueMean'den; aday eşleşmesi lxGlHit. lexora-gloss kaydının sonundaki | = geniş liste (kök dahil).
+- H03 (yeşil çubuk) L22 gereği değiştirilmedi. Önceden de düşen: name-echo-v816, peek-visual.

@@ -310,3 +310,4 @@ body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vl-speed.l
 .anl textarea{width:100%;box-sizing:border-box;margin:0 0 8px;font-size:16px}
 .anl #anlMsg{display:block;min-height:20px;margin:8px 0}
 .lx-ytkey{margin:8px 0;padding:10px 12px;border:1px solid var(--line,#d9c48a);border-left:4px solid #d99a1c;border-radius:12px;font-size:14px;line-height:1.4}
+.anl .anl-ls{margin:10px 0}.anl .anl-ls summary{min-height:44px;display:flex;align-items:center;font-size:15px;cursor:pointer}
