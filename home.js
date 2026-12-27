@@ -375,7 +375,7 @@ ${wotdDone ? '' : `<div class="lx-wotd">
 
   const SEGS = [['own', 'Kendi dersini oluştur'], ['stream', 'Videolar']];
   const SRC = {
-    paste: ['own', 'text', 'Yaz veya yapıştır', 'Metni doğrudan yaz ya da yapıştır', 'Metin'],
+    paste: ['own', 'text', 'Metin yapıştır', 'Kopyaladığın metni yapıştır ya da kendin yaz', 'Metin'],
     web: ['own', 'link', 'Web sayfası', 'Makale veya haber bağlantısından reklamsız metin', 'Web'],
     file: ['own', 'file', 'Metin dosyaları ve e-kitaplar', 'PDF, EPUB, DOCX, TXT, SRT, JSON ve daha fazlası', 'Dosya'],
     ai: ['own', 'sparkles', 'Yapay zekâ dersi', 'Konu ve seviyene göre Türkçe çevirili ders üret', 'Yapay zekâ'],

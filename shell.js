@@ -15,7 +15,7 @@
     const d = document.createElement('div');
     d.id = 'lxCreate';
     d.className = 'lx-create';
-    d.innerHTML = '<div class="lx-cbg" onclick="lxCloseCreate()"></div><div class="lx-cpanel" role="dialog" style="max-height:calc(100% - 104px - env(safe-area-inset-bottom));overflow-y:auto"></div>';
+    d.innerHTML = '<div class="lx-cbg" onclick="lxCloseCreate()"></div><div class="lx-cpanel" role="dialog" style="box-sizing:border-box;max-height:calc(100% - 104px - env(safe-area-inset-bottom));overflow-y:auto"></div>';
     const panel = d.querySelector('.lx-cpanel');
     function show(imports) {
       const title = imports ? 'Kelime ve deste içe aktar' : 'Ekle';
@@ -26,7 +26,9 @@
         row('cards', 'Anki destesi (.apkg)', 'Cihazdan veya Google Drive’dan seç.', "lxCloseCreate();lxDataImport('anki')") +
         row('table', 'Kelime dosyası (CSV, TSV, TXT)', 'LingQ ya da başka uygulamadan dışa aktarılan dosya.', "lxCloseCreate();lxDataImport('lingq')") +
         row('clipboard', 'Kelime listesi', 'Dosya seç veya metin yapıştır.', "lxCloseCreate();lxDataImport('list')") :
-      row('download', 'Ders içe aktar', 'Metin, web bağlantısı, dosya veya YouTube ile ders ekle.', "lxGoAdd(null)") +
+      /* v1066 (M15, Pilot 27.12): metin yapıştırmak tek dokunuşla açılır */
+      row('clipboard', 'Metin yapıştır', 'Kopyaladığın metni yapıştır ya da kendin yaz.', "lxGoAdd('paste')") +
+      row('download', 'Ders içe aktar', 'Web bağlantısı, dosya veya YouTube ile ders ekle.', "lxGoAdd(null)") +
       row('sparkles', 'Yapay zekâ ile ders üret', 'Konu ve seviye seç; Türkçe çevirili ders hazırlansın.', "lxGoAdd('ai')") +
       /* v1029 (M15, Pilot 26.12: "artık LingQ'dan getirme yok, kütüphane var"): LingQ'dan ders getir satırı kalktı; yerine kütüphane ve güncel yazılar */
       row('books', 'Kütüphaneden ders ekle', 'Hazır kurs ve kitaplar; sesli, seviyelerine göre.', "lxCloseCreate();go('depo')") +

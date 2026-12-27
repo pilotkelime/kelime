@@ -2098,3 +2098,5 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 ## 27.12.2026 — v1065: ChatGPT 3. rapor, kalan bulgular — Pilot 15:04
 - Yeni kelimenin tr'si lxNewMean (cümle çevirisi); yoksa lxFillMean. dictAll anlamsız s:1 kelimeyi de alır. rdMeasure toplu ölçer (eskiyle birebir aynı sayfalar).
 - Not edildi: 9 (bayrak notu) yinelenemedi; 16, 17 (balon / liste sadeleştirme) S3 ve Pilot'un önceki istekleriyle çelişir.
+
+## 27.12.2026 — v1066: + menüsünde Metin yapıştır (M15) — Pilot 15:41
