@@ -166,14 +166,6 @@ body.study-card-mode #p .study-card-actions>button[onclick^="q.flip"]:not(#_){ba
 
 /* v1008: ders sonu. Sayfa modunda da ekran kayar; "Sonraki derse geç" küçük çubuk + ✕ */
 body.rdpagemode :has(>.lxfin.inpage){overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
-.lxfin-nextw{flex:none;display:flex;align-items:center;gap:8px;width:calc(100% - 24px);max-width:616px;margin:6px auto calc(8px + env(safe-area-inset-bottom));box-sizing:border-box}
-.lxfin.inpage>.lxfin-nextw{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));width:100%;z-index:3}
-.lxfin .lxfin-nextw>.vfin.lxfin-next:not(#_){position:static!important;flex:1 1 auto;min-width:0;width:auto!important;margin:0!important;min-height:48px!important;padding:5px 12px!important;border-radius:14px!important;gap:10px}
-.lxfin .lxfin-nextw .lxfin-next img{width:40px;height:36px;border-radius:8px}
-.lxfin .lxfin-nextw .lxfin-next small{font-size:12px!important;line-height:1.2}.lxfin .lxfin-nextw .lxfin-next b{font-size:15px!important;line-height:1.2}
-.lxfin-nx:not(#_){flex:0 0 48px;width:48px;height:48px;min-height:48px;padding:0;display:grid;place-items:center;border-radius:14px;border:1px solid var(--lxb-line,#d9d2c3);background:var(--card,#fff);color:inherit;box-shadow:0 6px 16px rgba(20,60,35,.16)}
-.lxfin-nx svg{width:20px;height:20px}
-.lxfin-nextw.docked{position:static!important;margin:18px auto 8px;width:100%}.lxfin-nextw.docked>.lxfin-nx{display:none}
 
 /* v1008: biten ders etiketi (ana sayfa, kütüphane, kurs listesi) + okuma ekranı */
 .dbadge.lx-done-b:not(#_){left:8px;top:8px;width:auto;height:24px;padding:0 9px 0 6px;border-radius:12px;gap:3px;font-size:12.5px;font-weight:800;line-height:1;background:#1f9d5c;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:2}
@@ -207,10 +199,6 @@ body[data-reader-prefs-word-style="sentence"] :is(#txt .ss.on,#vsent .lxcl,#vls 
 .lxfin .vl-finish-row>.fin-re:not(#_){--c:#2563eb}.lxfin .vl-finish-row>.fin-co:not(#_){--c:#b7791f}
 :root[data-theme="dark"] .lxfin :is(.lx-fin-words,.vl-finish-return):not(#_){color:color-mix(in srgb,var(--c) 55%,#fff)!important;background:color-mix(in srgb,var(--c) 22%,transparent)!important}
 .lxfin :is(.lx-fin-words,.vl-finish-return) svg{width:20px;height:20px;flex:none;stroke:currentColor}.lxfin .vl-finish-return span{min-width:0}
-.lxfin-nextw:not(.docked):not(#_){position:relative;width:min(calc(100% - 56px),330px)!important;max-width:330px;gap:0;margin-left:auto;margin-right:auto}
-.lxfin.inpage>.lxfin-nextw:not(.docked):not(#_){position:sticky;left:0;right:0}
-.lxfin-nextw:not(.docked)>.lxfin-nx:not(#_){position:absolute;top:-20px;right:-20px;width:44px;height:44px;min-height:44px;flex:none;border:0;background:none;box-shadow:none;padding:0;display:grid;place-items:center;z-index:2}
-.lxfin-nx>i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--card,#fff);color:var(--fg,#222);border:1px solid var(--lxb-line,#d9d2c3);box-shadow:0 2px 8px rgba(0,0,0,.22)}.lxfin-nx>i svg{width:14px;height:14px;stroke-width:2.6}
 
 /* v1011: Kart modu. Üst şerit (sözlük, bayrak, düzenle, ses, yıldız); altta yalnız Geri / Cevabı göster / Sonraki */
 body.study-card-mode #p .qbox.fcbar:not(#_){flex:0 0 auto;margin:2px 0 4px!important;padding:2px 10px!important}
@@ -232,11 +220,6 @@ body.study-card-mode #p .study-card-actions.fc3>.fc-flip:not(#_){background:var(
 .sm-sent:has(.cl-tr.nopic:not([hidden]))+.cl-st{margin-top:58px}
 
 /* v1013 (Pilot 26.12): ders sonu "Sonraki derse geç" çubuğu daha kalın ve dipten yukarıda */
-.lxfin .lxfin-nextw:not(.docked)>.vfin.lxfin-next:not(#_){min-height:68px!important;padding:9px 14px!important;border-radius:18px!important}
-.lxfin .lxfin-nextw:not(.docked) .lxfin-next img{width:56px;height:48px;border-radius:10px}
-.lxfin .lxfin-nextw:not(.docked) .lxfin-next small{font-size:13px!important}.lxfin .lxfin-nextw:not(.docked) .lxfin-next b{font-size:17px!important}
-.lxfin-nextw:not(.docked):not(#_){margin-bottom:calc(44px + env(safe-area-inset-bottom))}
-.lxfin.inpage>.lxfin-nextw:not(.docked):not(#_){bottom:calc(44px + env(safe-area-inset-bottom))}
 /* v1013: Kart modu puan satırı = Lexi modu (aynı boy, üstte sonraki tekrar süresi); cevap gizliyken alt satır Lexi'nin "Cevabı göster"i kadar yüksek */
 body.study-card-mode #p .study-rate.fc-rate:not(#_){display:flex;gap:5px;padding:8px 2px 0;background:none}
 body.study-card-mode #p .study-rate.fc-rate button:not(#_){flex:1 1 0;min-width:0;min-height:66px;padding:9px 2px;border:0;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:700;color:#fff}
@@ -311,3 +294,7 @@ body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vl-speed.l
 .anl #anlMsg{display:block;min-height:20px;margin:8px 0}
 .lx-ytkey{margin:8px 0;padding:10px 12px;border:1px solid var(--line,#d9c48a);border-left:4px solid #d99a1c;border-radius:12px;font-size:14px;line-height:1.4}
 .anl .anl-ls{margin:10px 0}.anl .anl-ls summary{min-height:44px;display:flex;align-items:center;font-size:15px;cursor:pointer}
+
+/* v1059 (L22): "Sonraki derse geç" sayfanın içinde, çalışma düğmelerinin altında; yüzmez */
+.lxfin .lxfin-nextw:not(#_){position:static;width:100%;max-width:none;margin:12px 0;box-sizing:border-box}
+.lxfin .lxfin-nextw>.vfin.lxfin-next:not(#_){position:static!important;width:100%!important;max-width:none;margin:0!important;min-height:64px!important;padding:8px 14px!important;border-radius:14px!important;gap:12px;box-shadow:none}

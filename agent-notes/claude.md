@@ -2083,3 +2083,6 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 ## 27.12.2026 — v1058: ChatGPT 2. rapor — Pilot 11:47
 - Mavi kelimenin kısa anlamı yalnız lxBlueMean'den; aday eşleşmesi lxGlHit. lexora-gloss kaydının sonundaki | = geniş liste (kök dahil).
 - H03 (yeşil çubuk) L22 gereği değiştirilmedi. Önceden de düşen: name-echo-v816, peek-visual.
+
+## 27.12.2026 — v1059: sonraki ders düğmesi sayfada — Pilot 12:15
+- .lxfin-nextw artık gövdenin içinde (static); lxNextDock, _lxNextOff ve ✕ kalktı.
