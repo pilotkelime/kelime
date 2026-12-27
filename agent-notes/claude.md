@@ -2135,3 +2135,9 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 ## 27.12.2026 — VOA dersleri depoda (sürüm değişmedi)
 - 3 paket: lexora-voa-ingilizce-lle2-01 (Lesson 8 sessiz), -oykuler-01, -deyimler-01. Kurs kimlikleri 7100000001000 / 2000 / 3000. Metin ve ses adresi learningenglish.voanews.com’dan, Pilot’un masaüstündeki Claude tarayıcısıyla.
 - tools/depo-katalog-ekle.py: paketi kataloğa ekler, öteki kursların bayt aralığına dokunmaz.
+
+
+## 27.12.2026 — v1079: işaretlenen seviye kart dolunca kalır — Pilot 17:56
+- lxClaudeApply: firstFill = anlam yok YA DA lxClaudeStub (yalnız hızlı tek çeviri). v1018 yalnız !oldTr'ye bakıyordu; Claude/Drive cevabı taslağın üstüne gelince anlamlar 1 oluyordu (✓ kelime lxSlFix ile 1'e iniyordu). Depo yolu tr'yi önce sildiği için etkilenmiyordu.
+- Onarım: lxSlLost (s=1, lv 2–4, cfx, bütün sl=1, anlam kartı yok) → sl=lv; D.slFixV=2. ✓ iken 1'e düşmüş kelimeler ayırt edilemez, onarılamaz.
+- Test: tests/isaret-seviyesi-kalir-v1079.cjs (60 durum + onarım + A7).

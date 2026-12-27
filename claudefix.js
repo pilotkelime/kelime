@@ -164,7 +164,7 @@ function lxKidNote(kk,card,s,parent){
 }
 // Tek kelimeyi uygula (D.words üzerinde; çağıran yedekler)
 function lxClaudeApply(k,card){
- const w0=D.words[k],oldInfo=lxSlotInfo(w0),oldTr=lxCPlain(w0.tr);
+ const w0=D.words[k],oldInfo=lxSlotInfo(w0),oldTr=lxCPlain(w0.tr),/* v1079: yalnız hızlı tek çevirisi olan taslak da 'anlamı yok' sayılır; işaretlenen seviye kart dolunca aynen kalır */firstFill=!oldTr||lxClaudeStub(w0,{key:k,card});
  // extraImgs: anlamdan fazla resmi olan kart (aynı cümleye iki Gemini resmi ya da kayıp anlam): yalnız anlam sayısı kadar resim kalır, hepsi yeniden çizilir
  const origImgs=lxPhotoOld(w0).slice();let oldImgs=origImgs.slice();const redrawAll=!!card.extraImgs&&oldImgs.length>Math.max(1,senseList(w0.tr).length);
  if(redrawAll)oldImgs=oldImgs.slice(0,Math.max(1,senseList(w0.tr).length));// aiApply kaydı yerinde değiştirir: öncesi burada okunur
@@ -194,7 +194,7 @@ delete w.posq;delete w.sckCtx;delete w.misq;delete w.prep;
   if(redrawAll&&img)rd.add(i);
   if(img&&changed&&oldInfo[f]?.ex)rd.add(i);
   if(img&&!changed){if((snap.gs||[]).includes(f))gs.add(i);if(snap.gsh&&snap.gsh[f])gsh[i]=snap.gsh[f]}
-  /* v1018: kartın hiç anlamı yokken gelen İLK anlamlar kelimenin kendi seviyesini alır (✓ denmiş kelime depodan ya da Claude'dan dolunca bilinen kalır, kılavuz S8); A7'deki 'yeni anlam 1. seviye' yalnız anlamı olan karta sonradan eklenen anlam içindir. v1008 ikisini ayırmıyordu, bilinen kelime kartı dolunca 1. seviyeye düşüyordu. */const lvl=f>=0&&snap.sl&&snap.sl[f]!=null?snap.sl[f]:(f>=0||!oldTr)?(w.s==2?5:(w.lv||1)):1;sl[i]=lvl;
+  /* v1018: kartın hiç anlamı yokken gelen İLK anlamlar kelimenin kendi seviyesini alır (✓ denmiş kelime depodan ya da Claude'dan dolunca bilinen kalır, kılavuz S8); A7'deki 'yeni anlam 1. seviye' yalnız anlamı olan karta sonradan eklenen anlam içindir. v1008 ikisini ayırmıyordu, bilinen kelime kartı dolunca 1. seviyeye düşüyordu. */const lvl=f>=0&&snap.sl&&snap.sl[f]!=null?snap.sl[f]:(f>=0||firstFill)?(w.s==2?5:(w.lv||1)):1;sl[i]=lvl;
   if(f>=0&&typeof snap.alt?.[f]==='string')alt[i]=snap.alt[f]
  });
  let last=-1;names.forEach((n,i)=>{if(n)last=i});
