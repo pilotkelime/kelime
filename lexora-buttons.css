@@ -275,7 +275,6 @@ button.lx-gramtile:not(#_):not(:disabled){--c:#7c3aed;border:1.5px solid color-m
 .lxfin .lxfin-top>button.lxfin-x:not(#_),.lxfin .lxfin-like button:not(#_){padding:0!important;display:grid!important;place-items:center!important}
 .lxfin .lxfin-top>button.lxfin-x svg{width:22px;height:22px;margin:0!important;display:block}
 .lxfin .lxfin-top>button.lxfin-home svg{width:34px;height:34px}.lxfin .lxfin-like button svg{margin:0!important;display:block}
-.lxfin .lxfin-top>button.lxfin-home svg{width:24px;height:24px;stroke:currentColor}
 /* v1048: Cümle modunda "bitince sıradakine geç" düğmesi (üst satırın en solu). Açık: dolu turkuaz, kapalı: çerçeveli */
 #v :is(.vsb,.rd-pills)>.lx-an:not(#_):not(#_){color:var(--ac)!important;background:transparent!important;border:1px solid color-mix(in srgb,var(--ac) 45%,var(--line))!important}
 #v :is(.vsb,.rd-pills)>.lx-an.on:not(#_):not(#_){color:var(--on-ac,#fff)!important;background:var(--ac)!important;border-color:transparent!important}

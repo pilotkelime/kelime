@@ -2047,3 +2047,4 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - vAutoSent=false yalnız vlGo / lxCardPlay'de vlStopAt kuruyordu; vlToggle, vlCardResume, vlBack vlStopAt'i boş bırakıp geçiyordu. Artık tik `vlSentArm` ile çalan cümlenin sonunu kurar. vloop açıksa kurulmaz.
 - Videolu derste (media pill var) satır düğmeleri bütün modlarda daraldı: 40/37/38/34 px (412/384/360/340).
 - Önceden kırık: compact-reader-play, player-browser-v795, settings-anki-v797.
+- 27.12 09:30 v1050: v1048 stash pop çakışma işaretlerini lexora-buttons.css'te bırakmış, L30 kuralı düşmüştü. ARTIK bump-version.sh ve version-sync çakışma işareti görürse durur. Kural: stash pop sonrası `git diff --diff-filter=U` boş olmadan sürüm çıkarma.
