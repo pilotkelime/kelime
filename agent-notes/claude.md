@@ -2192,3 +2192,5 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 ## 27.12.2026 — v1091: kare resmin kökü — Pilot 21:07, 21:09
 - GUIDE'da boyut yoktu ve "kareyi doldursun" diyordu. Pilot'un telefonunda EN 127 (114'ü son 30 gün), DE 47 (42) hatalı.
 - lxSlotApply: it.odd → fr + w.oddR (kutu başına tek deneme). 200 px altı resim sayılmaz (test resimleri).
+
+- Video ders paketleri (27.12): lexora-video-almanca-terrax-01, -ingilizce-voa-01, -ispanyolca-01. Betikler tools/video-ders (çalışma dosyaları ister, örnek olarak durur). Kurs kimlikleri: 7100000004000 VOA L1, 7100000010000–14000 Terra X, 7100000020000 İspanyolca. Bekleyen: VOA L1 ders 34 (sitede video yok), L2 ders 1 videosu (adresi bulundu, zamanı çıkarılmadı), İspanyolca A1 video, Terra X'in altyazısız ~160 videosu.
