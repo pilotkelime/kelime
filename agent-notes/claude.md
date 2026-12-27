@@ -2154,3 +2154,7 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 ## 27.12.2026 — v1082: listedeki bütün adlar öbek önerisi — Pilot 18:24
 - @ yalnız Wall Street'te kaldı (Türkçesi kendisi). Öneri biriminin içindeki kelime için lxPn null döner (lxNmIn): pembe olmaz; autoIgn ile soluk kalabilir ama cümle listesinde ve ders kelimelerinde ayrı 'ad' satırı olmaz.
 - cok-kelimeli-ad-v1076 testi ad düzeneğini örnek satırları testte @ yaparak sınar (lxNmReset).
+
+## 27.12.2026 — v1083: ders sonunda mavi kelimeler (L36, A21) — Pilot 18:02
+- lxFinishHtml içinde lxFinBlueHtml kutusu; lxFinWords(f) = ders sonundan açılan liste, kapanınca (MutationObserver) lxFinRedraw ile ders sonuna döner. window._lwFin yalnız bu sırada dolu. Toplu işaretleme rdMarkPage ile aynı kayıt biçimi (S8).
+- lesson-search-v905 yük altında kararsız (300 ms bekleme). Bu işten ÖNCE de kalanlar: court-scroll-pen, lesson-study-new, lib-view-menu, lw-context, lw-next-v960, name-echo-v816.
