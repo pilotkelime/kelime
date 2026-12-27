@@ -16,7 +16,7 @@ for(const l of(process.env.LANGS||'en,de,ru,el').split(','))for(const th of['lig
  const J=id+' '+JSON.stringify(m);assert(m.sw<=W,'yana taşma yok '+J);assert.equal(m.pl,0,'Playlist/Güncel kartı yok '+J);assert.equal(m.cats,0,'Kategoriler yok '+J);
  assert(m.top.b<=m.cont.t&&m.cont.b<=m.hero.t,'kaldığın ders özetin üstünde '+J);assert.equal(m.first,'Lesson 2-1',J);
  assert(/^Tekrara başla · 40 kart$/.test(m.cta),'tekrar sayısı düğmede '+J);assert.equal(m.stats.length,3,J);assert(Math.abs(m.stats[0].w-m.stats[2].w)<1&&Math.abs((m.stats[0].l-m.vl)-(m.vr-m.stats[2].r))<12,'üçlü özet eşit '+J);
- assert(m.hm&&m.hero.b<=m.hm.t&&m.hm.b<=m.next.t&&m.next.b<=m.rec.t,'sıra: özet → My Mistakes → sıradaki → son eklenen '+J);assert.equal(m.nextN,3,'sıradaki dersler: 2-2, 2-3, 2-4 '+J);
+ assert(m.hm&&m.hero.b<=m.hm.t&&m.hm.b<=m.next.t&&m.next.b<=m.rec.t,'sıra: özet → My Mistakes → sıradaki → son eklenen '+J);assert.equal(m.nextN,2,'2-2 üstte Sıradaki kartında; rafta 2-3, 2-4 '+J);
  assert.equal(m.hmSec,{en:'My Mistakes',de:'Meine Fehler',ru:'Мои ошибки',el:'Τα λάθη μου'}[l],J);assert(Math.abs(m.hmMain.l-m.stats[0].l)<16&&m.hmMain.h>=56,J);
  if(hx){assert.equal(m.hmB,'2 açık cümle',J);assert(m.hmPlay&&m.hmPlay.h>=44&&Math.abs(m.hmPlay.h-m.hmMain.h)<1&&m.hmPlay.r<=m.vr+.5,'dinle düğmesi kartla aynı boy, ekranda '+J);assert(Math.abs((m.hmMain.l-m.vl)-(m.vr-m.hmPlay.r))<2,'kart ortalı '+J)}
  else{assert(!m.hmPlay&&Math.abs((m.hmMain.l-m.vl)-(m.vr-m.hmMain.r))<2,'boş kart ortalı '+J)}

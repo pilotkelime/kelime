@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## AÇIK İŞLER (Pilot: "hiçbir işi atlama, sorduğumda hızlı cevap ver" — 23.12 12:06; her oturumda ÖNCE burayı oku, biten işi buradan sil)
+- v1099 DERS SONU BEKLER + DEVAM ET + BAŞLIK + GRAMER KUTUSU (Pilot 27.12 23:01): kılavuz L39, L40, A26, G10. Ses/video ENDED olunca vlFinish ÇAĞRILMAZ (lxFinSet + _vlEnd + vlFinishCta). lxLastLesson artık biten dersi atlamaz; sıradaki lxContNext. so().titleAsk. Test: ders-sonu-bekler-v1099. TELEFONDA GÖRÜLMEDİ.
 - v1098 GEÇİCİ ALAN (Pilot 27.12 23:08 ekran görüntüsü, 'hepsini sen yap'): Gemini'nin iki eski sohbetinde geçici alan doldu, komut bile açılmıyordu. GUIDE'a 12. madde (kılavuz R32); Gemini'de 'Lexora İngilizce/Almanca resim paketi üret v2' görevleri (:00 ve :30) yeni sohbette, eski ikisi DURAKLATILDI (silinmedi, yeniden açma). Test: gemini-gecici-alan-v1098. İZLENECEK: v2 görevlerinin ilk paketleri.
 - v1092 MY MISTAKES DESTESİ (Pilot 27.12: 'diğer diller gibi tüm ayarlar, duraklatma vb. tuşlar da gelsin'), kılavuz A25: bekletme D.adPaused['!h:<dil>']; deste ayarı D.hatalar.cfg[dil] {nd,rd,snd,mt}; bugünün sayaçları D.hatalar.day {n,r,xn,xr,ah,fg}; maddede mk/bury/susp. adHx(n) = '!h:' destesinin dili. Test: hata-deste-v1092. settings-anki-v797 34. satırda (cümle modu ölçüsü) v1091'de de kırık.
 - v1084 GRAMER YENİ KULLANICI (G15.8): grPlace (ilk 10 cevaba kadar 4 A1 / 3 A2 / 3 B1), grEase; depoya en:pres, en:quest, en:pron, de:poss (A1). Gece görevi artık dönüşümlü: tek gün A1/A2, çift gün B2/C1.
