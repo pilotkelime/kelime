@@ -330,6 +330,7 @@ Her şey sade, ortalı ve tek yerdedir; aynı işi yapan iki düğme olmaz.
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 27.12 | – | Gece ölçümü aracı: 1,65 sn’lik fark “eşleşme yok” işaretiyle karışmıyor; sonuçlar Chrome aracında kesilmeden parça parça alınıyor | tools/video-gece/olcum.js | L4 L16 |
 | 26.12 | v1035 | Gece ölçümü: 344 videolu ders ölçüldü, 332’sinde yazı videoyla eşlendi, bunların 29’una düzeltme dosyası eklendi | vidsync | L4 L16 |
 | 26.12 | v1017 | “Çalan cümleye dön” düğmesi ses dururken de çıkıyor (kaydırma ve sayfa modu) | library.js `vlChipWatch`, `vlPage` | L26 |
 | 26.12 | v1010 | Ders sonu: beğeni satırı inceldi, üç düğme renklendi, “Sonraki derse geç” daraldı ve ✕ köşeye geçti | library.js `lxFinishHtml`; lexora-buttons.css | L22 |

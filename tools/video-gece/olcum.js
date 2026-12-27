@@ -49,9 +49,9 @@ J.go=async function(id){if(J.run)return 'zaten çalışıyor';J.run=true;J.stop=
    if(/http4|empty/.test(o.err||'')){if(++J.bad>=6){J.log.push('durdu: art arda '+o.err);J.stop=true}}else J.bad=0;if(J.i%20===0)keep();await sleep(250)}}catch(e){J.log.push('hata '+String(e&&e.message||e).slice(0,80))}
  keep();J.run=false;return 'bitti'};
 J.durum=()=>JSON.stringify({i:J.i,n:J.n,run:J.run,stop:J.stop,ok:Object.values(J.R).filter(o=>!o.err).length,hata:Object.values(J.R).filter(o=>o.err).length,log:J.log.slice(-3)});
-// Sayılar .05 sn adımıyla, farkları 36 tabanında ve noktayla ayrılır; sonda denetim toplamı var. Parça 900 harfi aşmaz.
+// 'x' = eşleşme yok; 33 birimlik fark da 36 tabanında 'x' olduğundan '0x' yazılır. Sayılar .05 sn adımıyla, farkları 36 tabanında ve noktayla ayrılır; sonda denetim toplamı var. Parça 900 harfi aşmaz.
 J.satir=k=>{const o=J.R[k],h='DERS '+k.replace(':','/')+' ';if(o.err)return[h+'hata '+o.err.replace(/[^\w:.-]+/g,'_')];if('d'in o)return[h+'sabit '+o.n+' '+o.e+' '+o.d];if(o.o)return[h+'basamak '+o.n+' '+o.e+' '+o.o.map(s=>s.join('/')).join(',')];
- let p=0,sum=0;const v=o.c.map((x,i)=>{if(x==null)return'x';const u=Math.round(x*20),d=u-p;p=u;sum=(sum+u*(i%13+1))%999983;return d.toString(36)});const out=[];let cur='',n=0;for(const t of v){if(cur.length+t.length>800){out.push(h+'cumle '+o.n+' '+o.e+' '+sum+' '+(n++)+' '+cur);cur=''}cur+=(cur?'.':'')+t}out.push(h+'cumle '+o.n+' '+o.e+' '+sum+' '+n+' '+cur);return out};
-// bas: kaçıncı satırdan; en çok ~40 KB döner, 'SON' yazana kadar sonraki sayıyla yeniden çağır.
-J.al=(bas=0)=>{const S=Object.keys(J.R).flatMap(J.satir),out=[];let z=0,i=bas;for(;i<S.length&&z<40000;i++){out.push(S[i]);z+=S[i].length+6}out.push(i<S.length?'DEVAM '+i:'SON '+S.length);return out};
+ let p=0,sum=0;const v=o.c.map((x,i)=>{if(x==null)return'x';const u=Math.round(x*20),d=u-p;p=u;sum=(sum+u*(i%13+1))%999983;const t=d.toString(36);return t==='x'?'0x':t});const out=[];let cur='',n=0;for(const t of v){if(cur.length+t.length>800){out.push(h+'cumle '+o.n+' '+o.e+' '+sum+' '+(n++)+' '+cur);cur=''}cur+=(cur?'.':'')+t}out.push(h+'cumle '+o.n+' '+o.e+' '+sum+' '+n+' '+cur);return out};
+// bas: kaçıncı satırdan; en çok 99 satır ve ~40 KB döner (Chrome aracı 100 öğeden sonrasını keser), 'SON' yazana kadar sonraki sayıyla yeniden çağır.
+J.al=(bas=0)=>{const S=Object.keys(J.R).flatMap(J.satir),out=[];let z=0,i=bas;for(;i<S.length&&z<40000&&out.length<99;i++){out.push(S[i]);z+=S[i].length+6}out.push(i<S.length?'DEVAM '+i:'SON '+S.length);return out};
 })();'hazir'
