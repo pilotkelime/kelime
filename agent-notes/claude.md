@@ -2034,3 +2034,8 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - check()'ten sonra on() bütün [data-a] düğmelerini yeni işleve bağlıyordu, çeviri düğmeleri (data-a=k) ölüyordu → S.act + senseAct.
 
 - 27.12 v1044: K29 DeepL işareti: lxMarkSent(s,word,l,root) yalnız adrese girer, data-c (kopya) işaretsiz. DeepL sitesinde 17 cümlede denendi: işaret hepsinde doğru kelimeye taşındı; bir cümlede anlam seçimi değişti (blow up: batacak → patlayacak). DeepL hash'inde '/' %5C%2F olmalı.
+## 27.12.2026 — v1044: dersten çalışmada dersteki anlam (roll) — Pilot 08:23
+- studySenseIx kendi döngüsüyle 'kesin çıkan İLK cümle'nin anlamını alıyordu; liste (lessonWordRows) ise her cümleyi ayrı çözüyor. Artık satırlardan okur (r.si). Çok anlamlıda: cümleden açıldıysa o cümle, değilse en düşük seviye.
+- lxGlCtx tek kelimelik tam eşleşmeyi (rulo → 'rulo, yoklama listesi') kesin sayıyordu, oysa 'rulo ekmek' de aynı kelimeyi taşıyor. `lxGlAmb`: senseOfCtx berabere (c==null) VE isabet eden parçanın bütün kelimeleri başka bir anlamın bir parçasında da varsa → {sure:false,amb:true,i}. Kelime altı anlam i'yi yazmaya devam eder, lxCtxAsk sorar.
+- AÇIK: dersteki ikinci anlam ayrı soru olarak gelmiyor (havuz kelime başına tek kayıt; 11 modun puanlaması kök kayda yazıyor). Yapılacaksa kelime+anlam çifti havuza girmeli.
+- Benden bağımsız kırık: peek-visual (denke: balon 'düşün', alt anlam 'düşünüyorum').
