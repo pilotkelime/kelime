@@ -808,8 +808,24 @@ function lessonHead(x){const c=courseOf(x.c);return`<div class="phead"><button t
 // Cümle modu (LingQ): cümle cümle okuma, çeviri, sesli okuma
 const snCache={};
 function sentsOf(t){const key=t.id+':'+t.t.length;if(snCache[key]&&snCache[key]._s===t.t)return snCache[key];const out=[],re=/[^.!?\n]*(?:[.!?]+["'”’)]*|\n+|$)[ \t]*/g;let m;
- while((m=re.exec(t.t))&&m[0]){if(/[\p{L}]/u.test(m[0]))out.push([m.index,m.index+m[0].length]);if(re.lastIndex>=t.t.length)break}
+ const raw=[];while((m=re.exec(t.t))&&m[0]){raw.push([m.index,m.index+m[0].length]);if(re.lastIndex>=t.t.length)break}
+ /* v1039 (kılavuz O34, Pilot 27.12: "It has about 1." | "5 million people": "1.5 milyon ama cümle nokta bitti anlıyor"): her nokta cümle sonu değildir; yanlış bölünen parçalar birleştirilir */
+ for(let i=0;i<raw.length-1;){if(lxDotJoin(t.t,raw[i][1],t.l)){raw[i][1]=raw[i+1][1];raw.splice(i+1,1)}else i++}
+ for(const z of raw)if(/[\p{L}]/u.test(t.t.slice(z[0],z[1])))out.push(z);
  if(!out.length)out.push([0,t.t.length]);out._s=t.t;return snCache[key]=out}
+// Bir noktadan sonra cümle BİTMİYORSA true. b = noktadan (ve ardındaki boşluktan) sonraki ilk karakterin yeri.
+// 1) noktaya boşluksuz harf ya da rakam bitişikse: 1.5 · 3.14 · U.S.A · site.com  2) unvan ve kısaltma: Mr. Dr. St. vs. · bzw. ca. Nr. · г. ул.
+// 3) tek harfli baş harf: J. K. Rowling · z. B.  4) noktalı kısaltma (U.S. · p.m. · e.g.): ardından küçük harf, rakam ya da cümle başı olmayan büyük harfli kelime geliyorsa (U.S. Census)
+const LX_ABBR={en:'mr mrs ms dr prof st vs jr sr gen col lt sgt capt rev gov sen rep inc ltd co corp approx est fig',de:'dr prof bzw ca nr hr fr vgl bzgl evtl ggf inkl max min mind str tel',ru:'г гг ул им проф др т тыс млн млрд руб стр см'},
+ LX_START={en:'the a an it he she they we i you this that these those there in on at but and so however when if as for after before then now today many most some people its his her their our one two',de:'der die das ein eine er sie es wir ich und aber dann in im am doch denn heute viele'};
+function lxDotJoin(s,b,l){try{let e=b;while(e>0&&(s[e-1]===' '||s[e-1]==='\t'))e--;if(e<2||s[e-1]!=='.'||s[e-2]==='.')return false;const ws=e<b,nx=s.slice(b,b+30),m=s.slice(Math.max(0,e-24),e-1).match(/[\p{L}\p{N}]+(?:\.[\p{L}\p{N}]+)*$/u);if(!m||!nx)return false;
+ if(!ws)return /^[\p{L}\p{N}]/u.test(nx);
+ const tok=m[0],last=tok.slice(tok.lastIndexOf('.')+1),low=tok.toLowerCase(),lo=/^\p{Ll}/u.test(nx),dg=/^\p{N}/u.test(nx),up=/^\p{Lu}/u.test(nx);if(!lo&&!dg&&!up)return false;
+ if((' '+(LX_ABBR[l]||LX_ABBR.en)+' ').includes(' '+low+' '))return true;if(dg&&/^(No|Nr|Nos|Vol|Art|Ch|pp?)$/.test(tok))return true;
+ if(tok.includes('.')&&/^\p{L}{1,2}$/u.test(last)&&tok.split('.').every(p=>/^\p{L}{1,2}$/u.test(p))){if(lo||dg)return true;const w=(nx.match(/^[\p{L}]+/u)||[''])[0].toLowerCase();return!(' '+(LX_START[l]||LX_START.en)+' ').includes(' '+w+' ')}
+ const st=()=>(' '+(LX_START[l]||LX_START.en)+' ').includes(' '+(nx.match(/^[\p{L}]+/u)||[''])[0].toLowerCase()+' ');
+ if(/^\p{L}$/u.test(tok)){if(/^\p{Lu}\./u.test(nx))return true;return lo||(/^\p{Lu}$/u.test(tok)&&up&&!st())}
+ return false}catch(_){return false}}
 function pageOfPos(t,pos){const ps=pagesOf(t);const i=ps.findIndex(([a,b])=>pos>=a&&pos<b);return i<0?0:i}
 // öbek listede tek satır: parçaları (yalnız öbekte geçiyorsa) ayrıca yazılmaz
 function lxPhRow(l,t,s,seen,lw,tr){try{const m=lxPhOf(l,t,s);if(!m)return false;if(!seen.has(m.k)){seen.add(m.k);if(ctxKnown(m.w,tr||'',{l,word:m.k.slice(l.length+1),s}))return true;lw.push([m.w.w||m.P.join(' '),lvW(m.w),lxMeanRec(m.w)])}return true}catch(_){return false}}
