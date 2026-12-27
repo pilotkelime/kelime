@@ -5029,7 +5029,7 @@ body.dsel-mode #dlist .drow::before{width:30px!important;height:30px!important}
 .depo.cmp .kf-hero{padding:14px}.depo.cmp :is(.kf-hero h2,.kf-hero p,.kf-stat,.kf-orb){display:none}
 .depo.cmp .kf-sec:first-child{margin-top:12px}
 /* v822 */
-.dfx-g-img [data-v="new"]{grid-column:1/-1!important;order:9}
+.dfx-g-img [data-v="new"]{grid-column:span 2!important;order:9;font-size:13px!important}.dfx-g-img [data-v="odd"]{grid-column:span 2!important;order:10}
 .lx-data-gem .lx-pair .lx-btn{gap:8px;padding-inline:8px}.lx-data-gem .lx-pair .lx-btn span{white-space:nowrap}
 /* v824: kart hep üstten açılır; tek resmin yeri resim gelmeden ayrılır, resim + anlam ilk ekrana sığar; "Kelimeyi sil" kapalı duran "Düzenle ve sil" bölümünde */
 #sh{overflow-anchor:none}

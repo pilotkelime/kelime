@@ -216,3 +216,33 @@ window.lxFixWideMean=()=>{let n=0;for(const k in D.words){const w=D.words[k];if(
 /* "satın almak", "kontrol etmek", "geri dönmek" tek kavramdır; "fare avlamak" değildir */
 window.lxGlLight=p=>/^(etmek|olmak|yapmak|almak|vermek|kalmak|gelmek|gitmek|çıkmak|çekmek|tutmak|atmak|kılmak|bulmak|düşmek|geçmek|koymak)$/.test(p[p.length-1])||/^(geri|ileri|yukarı|aşağı|dışarı|içeri|ayağa|yerine|ortaya|göz|hayal|devam|birlikte|yeniden|tekrar)$/.test(p[0]);
 })();
+// O51 (Pilot 27.12: "RNA activity in human cells" altında "sonra" yazıyordu; çeviride "viral sonrası" geçiyordu): EDATIN anlamı çevirideki benzer kelimeden seçilmez.
+// Türkçede edat çoğu kez ek olur ("hücrelerinde"), bu yüzden çeviride aranan karşılık başka bir kelimeye ait çıkabilir. İki denetim:
+//  1) zaman, durum gibi dar anlam (in → sonra, on → açık, by → kadar) yalnız İNGİLİZCE / ALMANCA cümlede kendi kalıbı varsa geçerlidir (in three days, turn on, by Monday);
+//  2) "sonra, önce, açık, kapalı" çeviride aynen durmalıdır ("sonrası" sayılmaz).
+// Uymuyorsa çeviride gerçekten geçen başka anlam, o da yoksa edatın temel anlamı yazılır. İğneyle seçilen anlama dokunulmaz. Yeni dil = tabloya bir satır.
+(function(){
+const N='(?:about |around |just |only |exactly |less than |more than |the next |the past |the last |another |under |over )*(?:\\d[\\d.,]*|an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred|few|a few|several|many|a couple of|couple of|half an?)',U='(?:second|minute|min|hour|day|night|week|fortnight|month|year|decade|centur(?:y|ie)|moment|while)s?',
+ DN='(?:etwa |rund |nur |knapp |ungefähr )*(?:\\d[\\d.,]*|einem|einer|einen|ein|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|zwölf|zwanzig|dreißig|wenigen|einigen|ein paar|den nächsten|der nächsten)',DU='(?:sekunden?|minuten?|stunden?|tag(?:en?)?|wochen?|monat(?:en?)?|jahr(?:en?|zehnten?)?|augenblick|moment)',
+ R=s=>new RegExp(s,'iu'),DUR=R('^\\s+'+N+'[\\s-]+(?:\\p{L}+\\s+)?'+U+'(?!\\p{L})'),DDUR=R('^\\s+'+DN+'\\s+'+DU+'(?!\\p{L})'),END=/^\s*(?:$|[.,!?;:)"”’…]|(?:and|or|but|when|while|all|again|now|already|for|during|before|after|until|und|oder|aber|wenn)(?!\p{L}))/iu,
+ SW=/(?:^|[^\p{L}])(?:turn|turns|turned|turning|switch|switched|switching|power|powered)\s+(?:\p{L}+\s+){0,2}$/iu,NUM=/^\s+(?:\d|an? (?:hundred|thousand|million|dozen|half|quarter|third)|half|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|a dozen)/iu,
+ TIME=/^\s+(?:\d|the (?:end|time|start|beginning|middle)|then|now|tomorrow|tonight|noon|midnight|next|mid|early|late|(?:mon|tues|wednes|thurs|fri|satur|sun)day|january|february|march|april|may|june|july|august|september|october|november|december|spring|summer|autumn|winter)/iu;
+/* edat: [temel anlam, [dar anlam, (önce, sonra) → geçerli mi], …] */
+const P={en:{in:[/içinde|içerisinde|(^|\s)-?d[ae](\s|$|n)/,[/sonra/,(b,a)=>DUR.test(a)]],
+  on:[/üzerinde|üstünde|(^|\s)-?d[ae](\s|$)/,[/açık|çalış|yanı(yor|k)|devrede/,(b,a)=>END.test(a)||SW.test(b)],[/devam|sürekli/,(b,a)=>END.test(a)||/(?:go|goes|went|gone|going|carry|carried|keep|kept|move|moved|read|later|from \p{L}+)\s+$/iu.test(b)]],
+  at:[/(^|\s)-?d[ae](\s|$)|yanında/],by:[/tarafından|yanında|ile/,[/kadar/,(b,a)=>TIME.test(a)]],for:[/için/,[/süre|boyunca|-?d[ıiuü]r(\s|$)|beri/,(b,a)=>DUR.test(a)||/^\s+(?:long|ages|years|decades|centuries|months|weeks|days|hours|minutes|ever|good|life|now|a while|some time)/iu.test(a)]],
+  over:[/üzerinde|üstünde/,[/bit(ti|miş|ik)|sona er/,(b,a)=>END.test(a)]],off:[/-?d[ae]n(\s|$)/,[/kapalı/,(b,a)=>END.test(a)||SW.test(b)]],about:[/hakkında|ilgili/,[/yaklaşık|aşağı yukarı|civarı/,(b,a)=>NUM.test(a)]],around:[/etrafında|çevresinde/,[/yaklaşık|civarı|sular/,(b,a)=>NUM.test(a)]],
+  to:[/(^|\s)-?y?[ae](\s|$)|doğru/],from:[/-?d[ae]n(\s|$)/],with:[/ile|birlikte/],of:[/-?n?[ıiuü]n(\s|$)/],through:[/içinden|arasından/],under:[/altında/],into:[/içine/]},
+ de:{in:[/içinde|(^|\s)-?d[ae](\s|$)/,[/sonra/,(b,a)=>DDUR.test(a)]],auf:[/üzerinde|üstünde/,[/açık/,(b,a)=>END.test(a)]],an:[/(^|\s)-?d[ae](\s|$)|kenarında|yanında/,[/açık|çalış/,(b,a)=>END.test(a)]],zu:[/(^|\s)-?y?[ae](\s|$)|doğru/,[/kapalı/,(b,a)=>END.test(a)]],bei:[/yanında|(^|\s)-?d[ae](\s|$)/],mit:[/ile/],von:[/-?d[ae]n(\s|$)/],für:[/için/],um:[/etrafında|çevresinde/]},
+ es:{en:[/içinde|(^|\s)-?d[ae](\s|$)|üzerinde/],a:[/(^|\s)-?y?[ae](\s|$)/],de:[/-?n?[ıiuü]n(\s|$)|-?d[ae]n(\s|$)/],con:[/ile/],por:[/için|tarafından/],para:[/için/],sobre:[/üzerinde|hakkında/]},
+ ru:{'в':[/içinde|(^|\s)-?d[ae](\s|$)/],'на':[/üzerinde|üstünde|(^|\s)-?d[ae](\s|$)/],'с':[/ile/],'о':[/hakkında/],'у':[/yanında/],'к':[/(^|\s)-?y?[ae](\s|$)|doğru/]}};
+const HARD=new Set(['sonra','önce','son','açık','kapalı','kadar','üst','alt','iç','dış','arka','ön','yan']),low=x=>String(x||'').toLocaleLowerCase('tr');
+window.lxPrepOf=(l,w)=>{const T=P[l];w=String(w||'').toLowerCase();return T&&Object.hasOwn(T,w)?T[w]:null};
+window.lxPrepFix=function(l,word,sent,tt,r){const D0=lxPrepOf(l,word);if(!D0||!r||!r.SL||!r.SL.length||!sent||r.code||['user','phrase','list'].includes(r.src))return r;
+ const [base,...rule]=D0,s=String(sent),w=String(word).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),at=[...s.matchAll(new RegExp('(?<![\\p{L}\\p{M}\'’-])'+w+'(?![\\p{L}\\p{M}\'’-])','giu'))];if(!at.length)return r;
+ const ok=p=>{p=low(p);return rule.every(([re,fn])=>!re.test(p)||at.some(m=>fn(s.slice(0,m.index),s.slice(m.index+m[0].length))))},raw=low(tt).match(/\p{L}+/gu)||[],
+  hit=p=>{const q=low(p).replace(/\([^)]*\)/g,' ').replace(/(^|\s)-\S+/g,' ').match(/\p{L}+/gu)||[];return q.length>0&&q.every(t=>t.length>1&&raw.some(x=>x===t||x===t+'ki'||!HARD.has(t)&&t.length>2&&lxTrFit(t,x)))};
+ if(r.part&&ok(r.part)&&(r.src!=='tr'||hit(r.part)))return r;
+ const L=[];r.SL.forEach((t,j)=>lxCleanSense(t).split(/[,;](?![^(]*\))/).map(x=>x.trim()).filter(Boolean).forEach(p=>L.push([j,p])));const G=L.filter(x=>ok(x[1]));if(!G.length)return r;
+ const h=G.find(x=>hit(x[1])),b=h||G.find(x=>base.test(low(x[1])))||G[0];return{SL:r.SL,i:b[0],part:b[1],src:h?'tr':'prep',sure:!!h||r.src==='ai'}};
+})();

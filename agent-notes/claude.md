@@ -2176,3 +2176,9 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - lxMeanRec: lem'li biçimde kök; biçimin kendi çevirisi köke uyuyorsa (denke ~ denken) ya da biçim lxRich ise kendi anlamı.
 - Ad içindeki sıradan kelime: data-nw; seviye verilince D.pn[l:Kelime]=0 (lxNmFree) → ad birimi çözülür.
 - dict-sense-sheet ve lw-context testleri bu sürümden önce de kırıktı.
+
+
+## 27.12.2026 — v1089: edat anlamı, resim boyutu — Pilot 20:08
+- lxCtx = lxCtx0 + lxPrepFix (anlamsec.js, tablo P). Yeni edat / dil = tabloya satır.
+- lxResimBoyut.scan: kv 'resimBoyut' {resim: [imgAt, 0/1]}; bad(w) → bayraksız hatalı anlam sıraları. Yalnız picGood / gs resimler sayılır (öbürleri zaten yeniden çizimde).
+- R9–R29 numaraları kılavuz belgesinde başka tabloda geçiyor, bu yüzden R30.

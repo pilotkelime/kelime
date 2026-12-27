@@ -40,3 +40,31 @@ function auto(){try{const s=st();if(s.v===1||busy||typeof D==='undefined'||!wind
 window.lxResimDenetim={run,mark,near,info:()=>{const s=st();return s.at?(s.n?'Cümlesi sonradan değişmiş '+Number(s.n).toLocaleString('tr')+' resim bulundu, yeniden çizilecek.':''):''}};
 setTimeout(auto,45000);setInterval(auto,60000);
 })();
+
+// R30 (Pilot 27.12, overlook: 2. resim kare geldi, çerçevede küçük kaldı): BOYUTU HATALI RESİMLER. Kart resmi 3:4 dikeydir; bu orandan %15'ten çok sapan resim (çoğu kare) çerçeveyi doldurmaz.
+// Cihazdaki resimlerin yalnız ilk baytlarından en ve boy okunur (resim açılmaz, internete çıkılmaz). Sonuç saklanır; yeni ya da değişen resim sonradan taranır. Sözlük süzgeci: Resim → "Boyutu hatalı".
+// Kendiliğinden yeniden çizdirmez: kullanıcı süzgeçte tek düğmeyle hepsine resim hatası bayrağı koyar, geri alabilir.
+(function(){
+const K='resimBoyut',BL='lxslot_bos.png';let M=null,busy=null;
+const kv=async v=>{const db=await dataDb();return new Promise((ok,no)=>{const t=db.transaction('kv',v?'readwrite':'readonly'),s=t.objectStore('kv'),r=v?s.put(v,K):s.get(K);t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})};
+async function dim(b){const u=new Uint8Array(await b.slice(0,65536).arrayBuffer()),v=new DataView(u.buffer);
+ if(u.length>24&&v.getUint32(0)===0x89504e47)return[v.getUint32(16),v.getUint32(20)];
+ if(u.length>30&&v.getUint32(0)===0x52494646&&v.getUint32(8)===0x57454250){const f=v.getUint32(12);if(f===0x56503858)return[1+(u[24]|u[25]<<8|u[26]<<16),1+(u[27]|u[28]<<8|u[29]<<16)];if(f===0x5650384c){const n=v.getUint32(21,true);return[1+(n&0x3fff),1+(n>>>14&0x3fff)]}if(f===0x56503820)return[v.getUint16(26,true)&0x3fff,v.getUint16(28,true)&0x3fff]}
+ if(u[0]===0xff&&u[1]===0xd8){let p=2;while(p+9<u.length){if(u[p]!==0xff){p++;continue}const m=u[p+1];if(m===0xff){p++;continue}if(m>=0xc0&&m<=0xcf&&m!==0xc4&&m!==0xc8&&m!==0xcc)return[v.getUint16(p+7),v.getUint16(p+5)];if(m===0xd8||m===0x01||m>=0xd0&&m<=0xd7){p+=2;continue}p+=2+v.getUint16(p+2)}}
+ const bm=await createImageBitmap(b),r=[bm.width,bm.height];bm.close&&bm.close();return r}
+const odd=(a,b)=>{const r=a/b/.75;return!(r>.85&&r<1.18)};
+const slots=w=>{if(!w||w.of||w.sn||w.s==3)return[];const im=w.imgs&&w.imgs.length?w.imgs:w.img?[w.img]:[],g=picGood(w),gs=new Set(w.gs||[]);return im.map((x,j)=>x&&x!==BL&&!/^(https?|data|blob):/.test(x)&&(g||gs.has(j))?[j,x]:null).filter(Boolean)};
+/* değer: [resmin tarihi, 1 = hatalı] */
+function bad(w){if(!M||!w)return[];if(w.sn&&w.of)return bad(D.words[w.of]).filter(j=>j===w.sn-1);if(w.flag===1)return[];const q=new Set([...(w.rd||[]),...lxSfl(w,1)]);return slots(w).filter(([j,x])=>!q.has(j)&&M[x]&&M[x][1]).map(x=>x[0])}
+function scan(say){if(busy)return busy;return busy=(async()=>{if(!M)M=(await kv().catch(()=>null))||{};const L=[],seen=new Set();for(const k in D.words){const w=D.words[k];for(const[,x]of slots(w)){if(seen.has(x))continue;seen.add(x);const c=M[x],t=w.imgAt||0;if(!c||c[0]!==t||c[1])L.push([x,t])}}
+ let n=0,ch=0;for(const[x,t]of L){if(!say&&!lxDrv.calm()&&!window.__lxRdTest)break;try{const b=await getImg(x);if(b&&b.size>100){const[a,h]=await dim(b),v=a&&h&&odd(a,h)?1:0;if(!M[x]||M[x][0]!==t||M[x][1]!==v){M[x]=[t,v];ch++}}}catch(e){}if(++n%200===0){if(say)say(n,L.length);await new Promise(r=>setTimeout(r,0))}}
+ for(const x in M)if(!seen.has(x)){delete M[x];ch++}if(ch){await kv(M).catch(()=>{});try{DV++}catch(e){}}return ch})().finally(()=>{busy=null})}
+const all=l=>Object.entries(D.words).filter(([k,w])=>(!l||k.startsWith(l+':'))&&!w.sn&&!w.of).map(([k,w])=>[k,bad(w)]).filter(x=>x[1].length);
+/* süzgeçteki bütün hatalı resimlere resim hatası bayrağı */
+function flag(keys){const snap={};let n=0;for(const k0 of keys){const x=D.words[k0],k=x&&x.sn&&x.of?x.of:k0,w=D.words[k];if(!w||snap[k])continue;const B=bad(w);if(!B.length)continue;snap[k]=JSON.parse(JSON.stringify(w));if(senseList(w.tr).length<2&&w.flag!==2)w.flag=1;else w.fr=[...new Set([...(w.fr||[]),...B])].sort((a,b)=>a-b);w.amod=Date.now();n+=B.length}
+ if(n){try{DV++}catch(e){}save();draw();undoBar(n+' resim yeniden çizilecek',snap)}return n}
+window.lxResimBoyut={scan,bad,all,flag,dim,ready:()=>!!M};
+/* süzgeç seçilince: önce tara, bitince liste yenilenir */
+window.lxOddOpen=async()=>{const first=!M;if(first)toast('Resimlerin boyutu okunuyor…',4000);const c=await scan(first?(a,b)=>toast('Resimlerin boyutu okunuyor: '+a.toLocaleString('tr')+' / '+b.toLocaleString('tr'),4000):null);if((first||c)&&tab==='dict'&&dfo().img==='odd')draw()};
+setTimeout(()=>{try{if(window.booted&&lxDrv.calm())scan()}catch(e){}},90000);
+})();
