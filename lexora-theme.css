@@ -5801,3 +5801,7 @@ body.study-card-mode #p:has(>.fcf)>iframe.fcf{height:100%!important}
 html :is(#txt,#vls,#vpage,#vsent) .w.phs.sa:not(.ph){box-shadow:none!important}
 :is(#txt,#vls,#vpage,#vsent,#p,.trb) .w{overflow-wrap:anywhere;max-width:100%}
 #trb,.vsent .str,#vsent .str{overflow-wrap:anywhere}
+
+/* v1092: Lexi menülerinde simgeli satırın yazısı sağa kaçıyordu; bütün yazılar soldan başlar. Dar telefonda (≤380 px) üst satır taşmasın diye seviye yalnız çubukla görünür. */
+.ad-menu button{justify-content:flex-start;gap:12px}.ad-menu .ad-tri{margin-left:auto}
+@media(max-width:380px){.rtop-anki .rlvl b{display:none}}

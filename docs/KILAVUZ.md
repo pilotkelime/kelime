@@ -210,11 +210,13 @@ Lexi modu, eski adıyla Anki modudur. Pilot “Anki modu” veya “AnkiDroid”
 | A22 | İstatistik bütün dillerde aynı kuralla sayılır. “Bilinen” kök kelimedir: çekimli biçimin kökü kartlıysa (gehen: geht, ging, gegangen; Haus: Häuser) kökle birlikte bir sayılır, kök hâlâ öğreniliyorsa hiç sayılmaz; kökü kartsız olan biçim kendi başına sayılır. Bugünkü “yeni kelime, seviye atladı, biliniyor oldu” düğmelerden değil kelimelerin gün başındaki ve şimdiki hâlinden çıkar: Geri al sayıyı da geri alır, aynı kelimeyi açıp kapamak bir kez sayılır, çok anlamlı kelimenin tek anlamı kelimeyi bilinen saymaz, sayı uygulamanın değil kelimenin diline yazılır, eşitleme ve içe aktarma bugünün işi sayılmaz. İki cihaz da çalışmışsa günlük kayıt (okuma, dinleme, coin) toplanarak birleşir, hiçbir gün silinmez. Coin yalnız ilk ulaşılan seviyede verilir, Geri al coin’i geri almaz (Pilot 27.12). | Test geçti (v1056); telefonda görülmedi |
 | A23 | Kart modunun sonunda kaç kart çalışıldığı ve cevapların dağılımı yazar; “Son cevabı geri al” (seviye, tekrar günü, sayaçlar eski hâline döner), “Yeniden çalış” ve “Derse dön” düğmeleri vardır. | Test geçti (v1065); telefonda görülmedi |
 | A24 | Öğren modunda yarım bırakılan tur 24 saat içinde aynı sorudan sürer. Gramerde önceki turda doğru bilinen ders sorusu sona kalır (Pilot 27.12). | Geçti (v1087) |
+| A25 | My Mistakes destesi (Almancada Meine Fehler) Lexi modunda dil desteleriyle aynı düğmeleri taşır: satırda beklet / sürdür; uzun basınca Çalış, Çalışma modları, Özel çalışma, Beklemeye al, Deste ayarları; çalışırken seviye, geri al, çark ve ⋮ menüsü. Günlük sınırı kendisinindir (ilk hâli 20 yeni, 200 tekrar). Beklemedeki deste sayıma girmez; ders ve gece toplaması sürer (Pilot 27.12). Renkli bayrak yoktur: metin ⋮ › Kartı düzenle ile düzeltilir. | Test geçti (v1092); telefonda görülmedi |
 
 ### Yapılan işler: kart ve Lexi modu
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 27.12 | v1092 | My Mistakes destesine dil destelerindeki düğmeler geldi (beklet, deste ayarları, özel çalışma, çalışma modları, geri al, çark, ⋮, seviye); telefonun geri tuşu karttan desteye döner; Lexi menülerinde yazılar soldan hizalı | hatalar.js, ankidroid.js, ankiplus.js, lexora-theme.css; test hata-deste-v1092 | A25 |
 | 27.12 | v1056 | İstatistik denetimi: bilinen sayısında çekimli biçimler köke bağlanıyor; bugünkü sayılar Geri al ile düşüyor, çift saymıyor; iki cihazın günlük kaydı birbirini silmiyor; İstatistikler’deki LingQ sayısı seviye çubuklarıyla aynı | stats.js `lxStatScan`, `lxKnRoot`, `lxKnMap`; sync.js `lxLogMerge` | A22 |
 | 27.12 | v1050 | Ders sonu düğmeleri yeniden ortada (v1048’de stil dosyasında kalan birleştirme işareti kuralı düşürmüştü); sürüm komutu böyle artık varken artık durur | lexora-buttons.css, tools/bump-version.sh; test version-sync | L30 |
 | 27.12 | v1066 | Ekle (+) menüsünün başında “Metin yapıştır” | shell.js, home.js; test create-menu, metin-yapistir-v1066 | M15 |
@@ -606,7 +608,7 @@ Lexora’nın v946’te ne yaptığı, hangi kurala bağlı olduğu ve kodun ner
 | Yeni kart sırası | Hazır kartlar önce; her 20 kartta 17 kelime, 3 öbek. | A2, A3 | anki.js `newOrdered` |
 | Çok unutulan kart | 8 unutmadan sonra etiketlenir ve uyarı çıkar, askıya alınmaz. | A5 | anki.js |
 | Çalışma modları | Öğren, kart, boşluk, cümle kur, eşleştir, test, yaz, dikte, hızlı tur, zayıflar. | L6 | study.js, modes2.js, quiz.js, test.js |
-| My Mistakes | Gece dosyasından deste, ders ve dinleme listesi yapar. | L8 | hatalar.js |
+| My Mistakes | Gece dosyasından deste, ders ve dinleme listesi yapar. | L8, A25 | hatalar.js |
 | Ders düzenleme | Kendi dersinin adını, metnini, çevirisini ve sesini değiştirir; kütüphane dersini kilitli tutar; son düzenlemeyi geri alır. | L18 | dersduzen.js |
 | Çeviri parmak izi | Ders metni değişince eski çeviriyi düşürür, yalnız değişen cümleyi yeniden çevirir; değişmeyen cümlenin çevirisini yeni yerine taşır. | L19 | importer.js `lxTrFresh`, library.js, dersduzen.js |
 | Dinle ve tekrar et | Cümle okunur, tekrar için beklenir. | D1 | shadow.js |
@@ -675,6 +677,7 @@ Bir yere dokunmadan önce buraya bakılır: orası başka neyi etkiler, hangi te
 | Kök bağlantısı | Kartın anlamı, resim ödünç alma, bilinen sayısı, Lexi modu kart sayısı | K8, A7 | root-fix-v834, form-tr-auto-v840, pic-borrow-v928 |
 | Sözlük deposu | Mavi kelime kartı, metin otomasyonu, My Mistakes öbekleri | S1–S5 | kilavuz-v946, sozluk-depo-v878, depo-gor-v920 |
 | Bayraklar | Metin sırası, resim sırası, Lexi modu ekranı, sözlük süzgeci | R5, R6 | yellow-auto-v829, red-auto-v830, flag-visible-v924, anki-senseflag-v909, flag-menu-align, swipe-fast-tap-v970 |
+| My Mistakes destesi | Deste listesi ve sayım, beklet, ders metni ve sesi, eşitleme (lxHataMerge), telefonun geri tuşu | A25, L8, Y4 | hata-deste-v1092, hatalar-v895, hatalar-v986, deck-pause, ankiplus |
 | Çalışma modu ekranı | Ayarlar satırı, resimler, tek sayfaya sığma, soru sırası | A8, A10, A12, M7, R8 | study-layout-v964, study-settings-all-v960, study-one-screen-v916, study-settings, study-langs-pic |
 | Gramer modu | Çalışma ekranı, çark menüsü, Tekrar sayfası, eşitleme | G1–G4, A10, A12 | gramer-v965, study-layout-v964 |
 | Resim büyütme | Kart, çalışma modları, Lexi modu çerçevesi, küçük pencere, sözlük listesinde seçme | R8 | study-settings-all-v960, pic-hold-search-v880 |

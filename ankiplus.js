@@ -25,8 +25,8 @@ window.revDelete=function(){if(!cur())return;sheet(`<b>Kart silinsin mi?</b><sma
 window.revDeleteDo=function(){const k=cur();if(!k)return;lxTrash.words([k]);delete D.words[k];rv.undo=null;closeSheet();toast('🗑 Kart silindi');rv.ans=false;save();revShow()};
 
 // ── Beyaz tahta ──
-window.revBoard=function(){closeSheet();const f=document.querySelector('#cf');if(!f)return;let b=document.getElementById('wb');if(b){b.remove();return}
- const r=f.getBoundingClientRect();b=document.createElement('div');b.id='wb';b.dataset.k=rv.k;b.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:7;touch-action:none`;
+window.revBoard=function(){closeSheet();const f=document.querySelector('#cf')||document.getElementById('hxcard');if(!f)return;let b=document.getElementById('wb');if(b){b.remove();return}
+ const r=f.getBoundingClientRect();b=document.createElement('div');b.id='wb';b.dataset.k=rv?rv.k:'';b.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:7;touch-action:none`;
  b.innerHTML=`<canvas width="${Math.round(r.width)}" height="${Math.round(r.height)}" style="width:100%;height:100%;touch-action:none"></canvas><button class="wbc" aria-label="Temizle">Temizle</button><button class="wbx" aria-label="Kapat" onclick="document.getElementById('wb').remove()">✕</button>`;document.body.append(b);
  const cv=b.querySelector('canvas'),cx=cv.getContext('2d');cx.lineWidth=4;cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle='#e5484d';let on=false,lx=0,ly=0;
  const pt=e=>{const q=cv.getBoundingClientRect();return[e.clientX-q.left,e.clientY-q.top]};
@@ -50,8 +50,8 @@ addEventListener('keydown',e=>{if(typeof rv==='undefined'||!rv||!document.body.c
  if(k.length===1&&'12345'.includes(k)){answer(+k)}else if(k===' '||k==='Enter'){e.preventDefault();answer(3)}else if(k==='z'){revUndo()}else if(k==='e'){openEditor(rv.k,()=>revShow())}else if(k==='*'){revAct('mark')}else if(k==='-'){revAct('bury')}else if(k==='@'){revAct('susp')}else if(k==='r'){replay()}else if(k==='i'){revInfo()}});
 
 // ── Özel çalışma ──
-const csLg=()=>{try{const n=adLS.get('last','')||adTree()[0];return dkParse(adKey(n)).lg||lang()}catch(e){return lang()}};
-window.adCustom=function(){const lg=csLg();sheet(`<b>Özel çalışma · ${esc(LNAME[lg]||lg)}</b>
+const csLg=()=>{try{const n=String(adLS.get('last','')||adTree()[0]).replace(/^!h:/,'');return dkParse(adKey(n)).lg||lang()}catch(e){return lang()}};
+window.adCustom=function(){const hx=String(adLS.get('last','')||'');if(hx.startsWith('!h:')&&window.lxHata){lxHata.custom(hx.slice(3));return}const lg=csLg();sheet(`<b>Özel çalışma · ${esc(LNAME[lg]||lg)}</b>
  <label class="pxr">Bugünkü yeni kart limitini artır<input id="cs1" type="number" min="1" value="10"><button onclick="adCustomDo('xn')">Uygula</button></label>
  <label class="pxr">Bugünkü tekrar limitini artır<input id="cs2" type="number" min="1" value="50"><button onclick="adCustomDo('xr')">Uygula</button></label>
  <label class="pxr">İleri tekrar: sonraki kaç günün kartları<input id="cs3" type="number" min="1" value="3"><button onclick="adCustomDo('ah')">Uygula</button></label>
