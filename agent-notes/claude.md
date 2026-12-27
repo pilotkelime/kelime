@@ -2159,3 +2159,7 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 ## 27.12.2026 — v1083: ders sonunda mavi kelimeler (L36, A21) — Pilot 18:02
 - lxFinishHtml içinde lxFinBlueHtml kutusu; lxFinWords(f) = ders sonundan açılan liste, kapanınca (MutationObserver) lxFinRedraw ile ders sonuna döner. window._lwFin yalnız bu sırada dolu. Toplu işaretleme rdMarkPage ile aynı kayıt biçimi (S8).
 - lesson-search-v905 yük altında kararsız (300 ms bekleme). Bu işten ÖNCE de kalanlar: court-scroll-pen, lesson-study-new, lib-view-menu, lw-context, lw-next-v960, name-echo-v816.
+
+## 27.12.2026 — v1085: video dosyası olan dersler (L37)
+- x.yt artık https …mp4/webm adresi de olabilir; lxMp4(x) adresi verir, vlVideoId doğru döner, lqAudioPlayer {video:url} ile <video class=lx-mp4> kurar. ytId hâlâ yalnız YouTube.
+- VOA videoları: voa-video-ns.akamaized.net, _240p/_480p/_720p. Cümle zamanı Whisper base.en_timestamped ile (transformers.js, WebGPU, tarayıcıda) çıkarılıyor; whisper-small aynı kelimede takılıyor, kullanma.

@@ -45,6 +45,7 @@ function lqCues(sents,ts,dur){const rows=[];sents.forEach((s,i)=>{const t=String
 function lqApply(o,L){let ch=false;
  const video=[L.yt,L.videoUrl,L.video].find(v=>typeof ytId==='function'&&ytId({yt:v}));
  if(video&&!o.yt){o.yt='https://www.youtube.com/watch?v='+ytId({yt:video});ch=true}
+ const mp4=typeof lxMp4==='function'&&lxMp4({yt:L.yt});if(mp4&&!o.yt){o.yt=mp4;ch=true}
  const au=httpsOnly(L.au||L.audio);if(au&&!o.au){o.au=au;ch=true}
  const dur=+L.dur||0;if(dur&&!o.dur){o.dur=Math.round(dur);ch=true}
  if(L.lqid&&!o.lqid){o.lqid=L.lqid;ch=true}const lv=lqLevel(L.lvl);if(lv&&!o.lvl){o.lvl=lv;ch=true}
@@ -103,9 +104,9 @@ function msHandlers(){if(!('mediaSession' in navigator))return;const h=(n,f)=>{t
  h('seekbackward',()=>mine()?LQA.seekTo(LQA.getCurrentTime()-5):window.plBack5&&window.plBack5());h('seekforward',()=>{if(mine())LQA.seekTo(LQA.getCurrentTime()+10)})}
 window.lqAudioPlayer=function(elId,x,o){o=o||{};if(LQA)try{LQA.destroy()}catch(e){}
  const box=document.getElementById(elId),cv=typeof thumbOf==='function'?thumbOf(x):'',c=typeof courseOf==='function'?courseOf(x.c):null;
- if(box)box.innerHTML=`<div class="lq-aud">${/^https?:/.test(cv)?`<img src="${H(cv)}" alt="">`:''}<div class="lq-aud-tx"><span class="lq-aud-ic" aria-hidden="true">🎧</span><b>${H(x.n||'Ders')}</b><small>${H(c?c.n:'')}${x.cueAl?(x.cueAl===3?' · Whisper ile hizalandı':x.cueAl===2?' · Gemini ile hizalandı':' · ses analiziyle hizalandı'):x.cueEst?' · cümle zamanları tahmini':''}</small></div></div>`;
- document.body.classList.add('vl-audio');
- const a=new Audio();a.preload='auto';const ev=o.events||{};let st=-1,ready=false,dead=false,needLoad=false,pend=o.start>0?+o.start:null;/* v907: ses inmeden de konum = kalınan yer (0 değil) */
+ if(box&&!o.video)box.innerHTML=`<div class="lq-aud">${/^https?:/.test(cv)?`<img src="${H(cv)}" alt="">`:''}<div class="lq-aud-tx"><span class="lq-aud-ic" aria-hidden="true">🎧</span><b>${H(x.n||'Ders')}</b><small>${H(c?c.n:'')}${x.cueAl?(x.cueAl===3?' · Whisper ile hizalandı':x.cueAl===2?' · Gemini ile hizalandı':' · ses analiziyle hizalandı'):x.cueEst?' · cümle zamanları tahmini':''}</small></div></div>`;
+ if(!o.video)document.body.classList.add('vl-audio');
+ const a=o.video?document.createElement('video'):new Audio();a.preload='auto';if(o.video){a.playsInline=true;a.setAttribute('playsinline','');a.className='lx-mp4';if(/^https?:/.test(cv))a.poster=cv;a.addEventListener('click',()=>{try{vlToggle()}catch(e){}});if(box)box.replaceChildren(a)}/* v1085 (L37): video dosyası aynı oynatıcıda, görüntüsüyle */const ev=o.events||{};let st=-1,ready=false,dead=false,needLoad=false,pend=o.start>0?+o.start:null;/* v907: ses inmeden de konum = kalınan yer (0 değil) */
  const P={audio:a,getCurrentTime:()=>pend!=null?pend:(a.currentTime||0),getDuration:()=>a.duration||x.dur||0,seekTo:t=>{t=Math.max(0,+t||0);if(a.readyState<1){pend=t}else{pend=null;try{a.currentTime=t}catch(e){}}},
   playVideo:()=>{const go=()=>a.play().catch(()=>{try{toast('Ses başlamadı, ▶ düğmesine dokun')}catch(e){}});if(needLoad){needLoad=false;try{toast('Ses Drive\'dan alınıyor…')}catch(e){}lxAuEnsure(x).then(()=>{if(dead)return;if(pend==null&&o.start>0)pend=o.start;a.src=x.au;go()}).catch(e=>{needLoad=true;try{toast('Ses alınamadı: '+(e.message||e))}catch(_){}})}else go()},pauseVideo:()=>{try{a.pause()}catch(e){}},
   getPlayerState:()=>a.ended?0:a.paused?(st===-1?-1:2):(a.readyState<3?3:1),setPlaybackRate:r=>{a.playbackRate=+r||1},getPlaybackRate:()=>a.playbackRate,
@@ -118,8 +119,8 @@ window.lqAudioPlayer=function(elId,x,o){o=o||{};if(LQA)try{LQA.destroy()}catch(e
  a.addEventListener('loadedmetadata',()=>{const d=a.duration;if(d>0&&isFinite(d)){let ch=false;if(!x.dur||Math.abs(x.dur-d)>2){x.dur=Math.round(d);ch=true}if(x.cueEst&&!x.cueAl&&Math.abs((+x.cueEst||0)-d)>2){lqEstimate(x,d);ch=true}if(ch)save()}
   if(pend!=null){try{a.currentTime=Math.min(pend,Math.max(0,(a.duration||pend+1)-.3))}catch(e){}pend=null}else if(o.start>0)try{a.currentTime=Math.min(o.start,Math.max(0,(a.duration||o.start+1)-.5))}catch(e){}
   if(!ready){ready=true;try{ev.onReady&&ev.onReady({target:P})}catch(e){}if(o.autoplay)P.playVideo()}});
- a.addEventListener('error',()=>{try{toast('Ders sesi açılamadı (internet bağlantısı?)')}catch(e){}});
- a.playbackRate=D.vspd||1;if(x.auLocal&&window.lxAuHas){lxAuHas(x.au).then(h=>{if(dead)return;if(h)a.src=x.au;else{needLoad=true;ready=true;try{ev.onReady&&ev.onReady({target:P})}catch(e){}}})}else{a.src=x.au;if(window.lxAudioLocal)lxAudioLocal(x.au).then(u=>{if(u&&a.paused&&!a.currentTime)a.src=u})}LQA=P;window.LQA=P;return P};
+ a.addEventListener('error',()=>{if(dead)return;if(o.video){try{ev.onError&&ev.onError({target:P})}catch(e){}return}try{toast('Ders sesi açılamadı (internet bağlantısı?)')}catch(e){}});
+ a.playbackRate=D.vspd||1;if(o.video)a.src=o.video;else if(x.auLocal&&window.lxAuHas){lxAuHas(x.au).then(h=>{if(dead)return;if(h)a.src=x.au;else{needLoad=true;ready=true;try{ev.onReady&&ev.onReady({target:P})}catch(e){}}})}else{a.src=x.au;if(window.lxAudioLocal)lxAudioLocal(x.au).then(u=>{if(u&&a.paused&&!a.currentTime)a.src=u})}LQA=P;window.LQA=P;return P};
 
 // ---- toplayıcı: lingq.com'da çalışır (yer imi / Claude). Dışarıya hiçbir şey göndermez; sadece Lexora penceresine veya dosyaya verir.
 function LQ_COLLECT(O){(async()=>{
@@ -133,7 +134,7 @@ function LQ_COLLECT(O){(async()=>{
   if(r.status===429){await sleep(((+r.headers.get('retry-after'))||3)*1000+400);continue}if(!r.ok)return null;try{return await r.json()}catch(e){return null}}return null}
  async function all(u,max){const out=[];let url=u;while(url&&out.length<max){const j=await get(url);if(!j)break;const a=Array.isArray(j)?j:(j.results||[]);out.push(...a);url=Array.isArray(j)?null:j.next;if(url)url=url.replace(/^http:/,'https:')}return out.slice(0,max)}
  const pick=(o,...ks)=>{for(const k of ks){const v=k.split('.').reduce((a,b)=>a==null?a:a[b],o);if(v!=null&&v!=='')return v}return null};
- const ytu=value=>{const raw=String(value||'').trim();let id='';if(/^[\w-]{11}$/.test(raw))id=raw;else try{const u=new URL(raw),h=u.hostname.toLowerCase().replace(/^www\./,'');if(['http:','https:'].includes(u.protocol))id=h==='youtu.be'?u.pathname.slice(1).split('/')[0]:/^(?:m\.|music\.)?youtube\.com$|^youtube-nocookie\.com$/.test(h)?(u.searchParams.get('v')||u.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]{11})(?:\/|$)/)?.[1]||''):''}catch(_){}return /^[\w-]{11}$/.test(id)?'https://www.youtube.com/watch?v='+id:''};
+ const ytu=value=>{const raw=String(value||'').trim();if(typeof lxMp4==='function'&&lxMp4({yt:raw}))return raw;let id='';if(/^[\w-]{11}$/.test(raw))id=raw;else try{const u=new URL(raw),h=u.hostname.toLowerCase().replace(/^www\./,'');if(['http:','https:'].includes(u.protocol))id=h==='youtu.be'?u.pathname.slice(1).split('/')[0]:/^(?:m\.|music\.)?youtube\.com$|^youtube-nocookie\.com$/.test(h)?(u.searchParams.get('v')||u.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]{11})(?:\/|$)/)?.[1]||''):''}catch(_){}return /^[\w-]{11}$/.test(id)?'https://www.youtube.com/watch?v='+id:''};
  const pack={kind:'kelime-dersleri',v:2,from:'lingq',at:Date.now(),courses:[]},notes=[];let nLes=0,nAu=0;
  for(const l of O.langs||['en']){let colls=[];
   if(O.mine){for(const u of[`/api/v3/${l}/collections/my/?page_size=100`,`/api/v3/${l}/search/?shelf=my_lessons&type=collection&page_size=100&sortBy=recentlyOpened`]){say(l.toUpperCase()+': kurs listesi okunuyor…');const a=await all(u,O.maxC||400);if(a.length){colls.push(...a.map(c=>({c,src:'lingq'})));break}}if(!colls.length)notes.push(l.toUpperCase()+': kendi kursların okunamadı')}

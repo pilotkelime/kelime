@@ -32,7 +32,7 @@ let libF=(()=>{const d={show:'k',grp:'cat',lv:[],cat:'',st:'',tag:''};try{const 
 function libFSave(){try{localStorage.setItem('lexora-libf',JSON.stringify({...libF,v2:1}))}catch(e){}}
 function libFCount(){return libF.lv.length+(libF.cat?1:0)+(libF.st?1:0)+(libF.tag?1:0)}
 // Kurs başına özet (tür, seviye, kategori, ders sayıları, etiketler): her çizimde tek geçiş
-const libLKind=t=>t.keys?'list':ytId(t)?'video':(t.au||t.auLocal)?'audio':'read';
+const libLKind=t=>t.keys?'list':ytId(t)||lxMp4(t)?'video':(t.au||t.auLocal)?'audio':'read';
 const LIB_KN={video:'video',audio:'sesli',read:'okuma',list:'liste',mine:'eklediğin'};
 // v998 (Pilot 26.12: "manuel eklenen dersler LingQ'daki My Imports gibi bir yerde toplanmalı"): kullanıcının KENDİ eklediği ders = düzenlenebilen ders (dersduzen.js lxLesKind 'text' ya da 'cues').
 // Kütüphaneden/depodan çekilen, onların kopyası, kelime listesi ve My Mistakes buraya girmez. Tek ölçüt: L18 ile aynı (Y4).

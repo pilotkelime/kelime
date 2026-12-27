@@ -173,7 +173,7 @@ function lxInspectLesson(job,x){
   else if(body)add('text');
  }
  const bad=url=>{if(!url)return false;try{return !['http:','https:'].includes(new URL(url).protocol)}catch(_){return true}};
- if((video&&!ytId(x))||bad(x.wu)||(!x.auLocal&&bad(x.au)))add('links');
+ if((video&&!ytId(x)&&!lxMp4(x))||bad(x.wu)||(!x.auLocal&&bad(x.au)))add('links');
  const target=lessonTargetLang(x);
  if(cues.length&&(video||x.au)){
   if(cues.some((q,i)=>q&&q.t&&!lessonTranslation(x,i,'cues',target)))add('translation');

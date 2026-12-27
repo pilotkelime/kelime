@@ -5792,3 +5792,7 @@ body.study-card-mode #p:has(>.fcf)>iframe.fcf{height:100%!important}
 /* v1076 (kılavuz O47): birden çok kelimelik ad (White House). Çizgi anlamın ÜSTÜNDEN geçmez, kelimenin hemen altında durur; kelimelerin arası da boyanır, ad tek parça görünür. */
 :is(#txt,#vls,#vpage,#vsent) .w.pn.hasgl[data-nm]{border-bottom:0!important;text-decoration:none!important;box-shadow:none!important;border-radius:4px!important;background-image:linear-gradient(currentColor,currentColor)!important;background-size:100% 0!important}
 :is(#txt,#vls,#vpage,#vsent) .w.pn.hasgl[data-nm]:not(.lxpk-on)::before{content:'';position:absolute;left:0;right:0;top:1.12em;height:2px;background:#c8306b;border-radius:2px;pointer-events:none}
+
+/* v1085 (kılavuz L37): video dosyası olan ders */
+#vlp .lx-mp4{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+.dp-mp4{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px}
