@@ -2,7 +2,7 @@
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
 (async()=>{const b=await chromium.launch(),p=await(await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'})).newPage(),er=[];p.on('pageerror',e=>er.push(e.message));await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>typeof grPick==='function'&&typeof grWhy==='function'&&typeof D==='object'&&D);
  const r=await p.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,ms));
-  for(const[l,tp]of[['en','agr'],['de','pron']]){const B=grBank(l).filter(x=>x.tp===tp);o[l]={n:B.length,bad:B.filter(x=>x.opts.length!==3||!x.tr||new Set([x.ans,...x.opts]).size!==4||x.opts.some(z=>{const y=grWhy(x,z);return!y||y.length>150||!/[.]$/.test(y)})).map(x=>x.id),plan:grTopicsAll(l).some(t=>t.id===tp&&t.plan),ids:new Set(grTopicsAll(l).map(t=>t.id)).size===grTopicsAll(l).length,lvAll:grTopics(l).every(t=>GR_LV[l][t.id]),pl:grTopicsAll(l).filter(t=>t.plan).every(t=>GR_CEFR.includes(t.lv)&&t.rule.length>20)}}
+  for(const[l,tp]of[['en','agr'],['de','pron'],['en','pres'],['en','quest'],['en','pron'],['de','poss']]){const B=grBank(l).filter(x=>x.tp===tp);o[l+tp]={n:B.length,bad:B.filter(x=>x.opts.length!==3||!x.tr||new Set([x.ans,...x.opts]).size!==4||x.opts.some(z=>{const y=grWhy(x,z);return!y||y.length>150||!/[.]$/.test(y)})).map(x=>x.id),plan:grTopicsAll(l).some(t=>t.id===tp&&t.plan),ids:new Set(grTopicsAll(l).map(t=>t.id)).size===grTopicsAll(l).length,lvAll:grTopics(l).every(t=>GR_LV[l][t.id]),pl:grTopicsAll(l).filter(t=>t.plan).every(t=>GR_CEFR.includes(t.lv)&&t.rule.length>20)}}
   o.enWhy=grWhy(grBank('en').find(x=>x.tp==='agr'),'are');o.deWhy=grWhy(grBank('de').find(x=>x.tp==='pron'),'mich');o.oldWhy=!!grWhy(grBank('en').find(x=>x.tp==='comp'),'tall');
   // seviye seçilmemiş: eski tur
   setAppLang('en');D.gram=null;o.ul0=grUL('en');o.len0=grPick('en').length;
@@ -29,14 +29,17 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert
   // üst seviyedeki yanlış boşluk sayılmaz; "Seçilmedi" boşlukları temizler
   put(grBank('en').find(x=>x.tp==='cond'),1);o.gapCond=!!(grSt('en').t.cond||{}).gap;
   grSt('en').t.art={lv:1,c:0,gap:1};o.gapNew=(q.gapNew||[]).join();grSetUL('');o.clr=[grUL('en'),grGaps('en').length];o.autoU=Math.round(grSt('en').est);
+  // yeni kullanıcı: kolaydan zora 4 A1, 3 A2, 3 B1; iki A1 yanlışından sonra B1 soruları tur içinde kolaylaşır; hep yanlış yapan A1'e iner, sonraki tur A1 ağırlıklı
+  o.place=['en','de'].map(l=>{D.gram=null;return grPick(l).map(x=>grTpLv(l,x.tp)).join('')});
+  {const q0=q;D.gram=null;q={sm:'gram',gr:'en',res:{},ok:0,bad:0,list:grPick('en'),i:0,done:false};const L=q.list;for(let i=0;i<2;i++){q.i=i;put(L[i],1)}o.ease=L.slice(2).filter(x=>grTpLv('en',x.tp)>1).length;for(let i=2;i<10;i++){q.i=i;put(L[i],1)}o.newU=grUL('en');o.newA1=grPick('en').filter(x=>grTpLv('en',x.tp)===0).length;q=q0}
   // gizli kestirim: gerçek seviyesi t olan benzetilmiş kullanıcı 60 soru çözer; ortalama kestirim t'ye yakın çıkmalı (depo B1'e kadar: t≤2)
   o.sim=[0,1,2].map(t=>{let m=0;for(let k=0;k<40;k++){D.gram=null;for(let r=0;r<6;r++)for(const x of grPick('en')){const d=grTpLv('en',x.tp)+(grHard('en',x)?.5:0);grEst('en',x,Math.random()<.25+.75/(1+Math.exp(-1.5*(t-d))))}m+=grSt('en').est}return[t,m/40]});
   // kendi seviyesindeki konuda iki yanlış üst üste de zayıf konu sayılır
   D.gram=null;grSt('en').ul='B1';const C2=grBank('en').filter(x=>x.tp==='cond');put(C2[0],1);const w1=!!grSt('en').t.cond.gap;put(C2[1],1);o.own=!w1&&!!grSt('en').t.cond.gap;q=null;return o});
  const Z=JSON.stringify(r);
- for(const l of['en','de']){assert.equal(r[l].n,30,Z);assert.deepEqual(r[l].bad,[],Z);assert(!r[l].plan&&r[l].ids&&r[l].lvAll&&r[l].pl,Z)}
+ for(const l of['enagr','depron','enpres','enquest','enpron','deposs']){assert.equal(r[l].n,30,Z);assert.deepEqual(r[l].bad,[],Z);assert(!r[l].plan&&r[l].ids&&r[l].lvAll&&r[l].pl,Z)}
  assert(/çoğul biçimdir; everyone tekil sayılır: is\./.test(r.enWhy),Z);assert(/Akkusativ biçimidir; helfen Dativ ister: mir\./.test(r.deWhy),Z);assert(r.oldWhy,Z);
  assert.equal(r.ul0,2,Z);assert.equal(r.len0,10,Z);assert.equal(r.len,10,Z);assert(!r.dup,Z);assert(r.min>=2&&r.low>=2.5&&r.low<=4,Z);assert(r.cur>=6,Z);assert.deepEqual(r.c1,[10,true],Z);assert(r.hardOk,Z);assert.deepEqual(r.probe,[30,30],Z);assert.equal(r.least,'adj,neg,wo',Z);assert(r.near>=2&&!r.noGap,Z);
- assert(r.asked&&r.gap1,Z);assert.deepEqual(r.gaps,['agr'],Z);assert(r.g2>=2,Z);assert.deepEqual(r.sel,['B1',7,true],Z);assert(/Özne · fiil uyumu/.test(r.gapTxt),Z);assert(r.wide&&r.cefr===14,Z);
- assert.equal(r.gap2,false,Z);assert.equal(r.gapNew,'agr',Z);assert.equal(r.gapCond,false,Z);assert.deepEqual(r.clr,[r.autoU,1],Z);assert(r.sim.every(([t,m])=>Math.abs(t-m)<=.6),Z);assert.equal(r.own,true,Z);assert(!r.err,Z);assert.deepEqual(er,[]);
+ assert(r.asked&&r.gap1,Z);assert.deepEqual(r.gaps,['agr'],Z);assert(r.g2>=2,Z);assert.deepEqual(r.sel,['B1',7,true],Z);assert(/Özne · fiil uyumu/.test(r.gapTxt),Z);assert(r.wide&&r.cefr===17,Z);
+ assert.equal(r.gap2,false,Z);assert.equal(r.gapNew,'agr',Z);assert.equal(r.gapCond,false,Z);assert.deepEqual(r.clr,[r.autoU,1],Z);assert(r.sim.every(([t,m])=>Math.abs(t-m)<=.6),Z);assert.equal(r.own,true,Z);assert.deepEqual(r.place,['0000111222','0000111222'],Z);assert.equal(r.ease,0,Z);assert.equal(r.newU,0,Z);assert(r.newA1>=8,Z);assert(!r.err,Z);assert.deepEqual(er,[]);
  await b.close();console.log('PASS gramer-seviye-v1077')})().catch(e=>{console.error(e);process.exit(1)});

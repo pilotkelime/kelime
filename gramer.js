@@ -421,7 +421,37 @@ Meine Eltern lieben [mich] sehr.|mir,ich,mein|lieben Akkusativ ister.|Annemle ba
 Das Auto gehört [uns] nicht.|wir,unser,ich|gehören Dativ ister; wir → uns.|Araba bize ait değil.
 Ich verstehe [dich] nicht.|dir,du,dein|verstehen Akkusativ ister.|Seni anlamıyorum.
 Er ist nett. Ich mag [ihn] sehr.|ihm,er,sein|mögen Akkusativ ister.|O iyi biri. Onu çok seviyorum.
-Es tut [mir] leid.|mich,ich,mein|Es tut … leid kalıbı Dativ ister.|Üzgünüm.`]],
+Es tut [mir] leid.|mich,ich,mein|Es tut … leid kalıbı Dativ ister.|Üzgünüm.`],
+['poss','Possessivartikel (mein · dein · sein · ihr)',`[Mein] Vater arbeitet in Berlin.|Meine,Meinen,Meinem|İyelik artikeli isme uyar; Vater eril ve özne: Mein.|Babam Berlin’de çalışıyor.
+[Meine] Mutter ist Lehrerin.|Mein,Meinen,Meinem|İyelik artikeli isme uyar; Mutter dişil ve özne: Meine.|Annem öğretmen.
+Wo ist [dein] Auto?|deine,deinen,deinem|İyelik artikeli isme uyar; Auto nötr ve özne: dein.|Araban nerede?
+[Seine] Schwester heißt Anna.|Sein,Seinen,Seinem|İyelik artikeli isme uyar; Schwester dişil ve özne: Seine.|Kız kardeşinin adı Anna.
+Das sind [meine] Kinder.|mein,meinem,meiner|İyelik artikeli isme uyar; Kinder çoğul ve Nominativ: meine.|Bunlar benim çocuklarım.
+Ich suche [meinen] Schlüssel.|mein,meinem,meiner|İyelik artikeli isme uyar; Schlüssel eril ve Akkusativ: meinen.|Anahtarımı arıyorum.
+Ich besuche [meine] Oma.|mein,meinen,meinem|İyelik artikeli isme uyar; Oma dişil ve Akkusativ: meine.|Büyükannemi ziyaret ediyorum.
+Wie ist [deine] Telefonnummer?|dein,deinen,deinem|İyelik artikeli isme uyar; Telefonnummer dişil ve özne: deine.|Telefon numaran ne?
+Wir lieben [unseren] Hund.|unser,unsere,unserem|İyelik artikeli isme uyar; Hund eril ve Akkusativ: unseren.|Köpeğimizi seviyoruz.
+[Unsere] Wohnung ist klein.|Unser,Unseren,Unserem|İyelik artikeli isme uyar; Wohnung dişil ve özne: Unsere.|Dairemiz küçük.
+Ich fahre mit [meinem] Bruder nach Hamburg.|mein,meinen,meine|İyelik artikeli isme uyar; mit Dativ ister, Bruder eril: meinem.|Erkek kardeşimle Hamburg’a gidiyorum.
+Sie spricht mit [ihrer] Mutter.|ihre,ihren,ihrem|İyelik artikeli isme uyar; mit Dativ ister, Mutter dişil: ihrer.|Annesiyle konuşuyor.
+Kennst du [meinen] Mann?|mein,meine,meinem|İyelik artikeli isme uyar; Mann eril ve Akkusativ: meinen.|Kocamı tanıyor musun?
+Ist das [euer] Haus?|eure,euren,eurem|İyelik artikeli isme uyar; Haus nötr ve Nominativ: euer.|Bu sizin eviniz mi?
+Wo sind [eure] Eltern?|euer,euren,eurem|İyelik artikeli isme uyar; Eltern çoğul ve özne: eure.|Anneniz babanız nerede?
+Er hat [seine] Tasche vergessen.|sein,seinen,seinem|İyelik artikeli isme uyar; Tasche dişil ve Akkusativ: seine.|Çantasını unuttu.
+Das Kind spielt mit [seinem] Ball.|sein,seinen,seine|İyelik artikeli isme uyar; mit Dativ ister, Ball eril: seinem.|Çocuk topuyla oynuyor.
+Anna liebt [ihren] Beruf.|ihr,ihre,ihrem|İyelik artikeli isme uyar; Beruf eril ve Akkusativ: ihren.|Anna mesleğini seviyor.
+Das ist das Auto [meines] Vaters.|mein,meinem,meinen|İyelik artikeli isme uyar; Vaters eril ve Genitiv: meines.|Bu babamın arabası.
+Ich schreibe [meiner] Freundin eine E-Mail.|meine,meinen,meinem|İyelik artikeli isme uyar; kime sorusu Dativ ister, Freundin dişil: meiner.|Kız arkadaşıma bir e-posta yazıyorum.
+[Deine] Schuhe stehen im Flur.|Dein,Deinen,Deinem|İyelik artikeli isme uyar; Schuhe çoğul ve özne: Deine.|Ayakkabıların koridorda duruyor.
+Wir wohnen bei [unseren] Eltern.|unsere,unser,unserem|İyelik artikeli isme uyar; bei Dativ ister, Eltern çoğul: unseren.|Annemizle babamızın yanında oturuyoruz.
+Gefällt dir [mein] Kleid?|meine,meinen,meinem|İyelik artikeli isme uyar; Kleid nötr ve özne: mein.|Elbisemi beğeniyor musun?
+Der Lehrer und [seine] Frau kommen heute.|sein,seinen,seinem|İyelik artikeli isme uyar; Frau dişil ve özne: seine.|Öğretmen ve karısı bugün geliyor.
+Kannst du mir [dein] Buch geben?|deine,deinen,deinem|İyelik artikeli isme uyar; Buch nötr ve Akkusativ: dein.|Bana kitabını verebilir misin?
+Ich danke [meinem] Lehrer.|mein,meinen,meine|İyelik artikeli isme uyar; danken Dativ ister, Lehrer eril: meinem.|Öğretmenime teşekkür ediyorum.
+Das Geschenk ist für [meinen] Sohn.|mein,meinem,meine|İyelik artikeli isme uyar; für Akkusativ ister, Sohn eril: meinen.|Hediye oğlum için.
+Das ist ein Foto von [meiner] Familie.|meine,meinem,meinen|İyelik artikeli isme uyar; von Dativ ister, Familie dişil: meiner.|Bu, ailemin bir fotoğrafı.
+Wie geht es [deinem] Vater?|dein,deinen,deine|İyelik artikeli isme uyar; Wie geht es …? Dativ ister, Vater eril: deinem.|Baban nasıl?
+[Ihr] Mann arbeitet bei der Bank.|Ihre,Ihren,Ihrem|İyelik artikeli isme uyar; Mann eril ve özne: Ihr.|Onun kocası bankada çalışıyor.`]],
 en:[['art','a · an · the',`She is [a] teacher.|an,the,—|Meslek söylerken a/an kullanılır.|O bir öğretmen.
 He ate [an] apple.|a,—|Sesli harfle başlayan kelimeden önce an gelir.|Bir elma yedi.
 I think [the] sun is very strong today.|a,an,—|Tek olan şeyler the alır: the sun, the moon.|Bence bugün güneş çok kuvvetli.
@@ -841,15 +871,102 @@ The people who work here [are] very friendly.|is,was,be|Fiil asıl özneye uyar:
 Everything in these boxes [belongs] to me.|belong,are belonging,have belonged|everything tekil fiil alır.|Bu kutulardaki her şey bana ait.
 Her advice [was] always helpful.|were,are,be|advice sayılamaz ve tekil fiil alır.|Onun öğütleri her zaman yararlıydı.
 Twenty per cent of the students [come] from abroad.|comes,is coming,has come|Yüzde + of + çoğul isim çoğul fiil alır.|Öğrencilerin yüzde yirmisi yurt dışından geliyor.
-No one in my family [smokes].|smoke,are smoking,have smoked|no one tekil fiil alır.|Ailemde kimse sigara içmiyor.`]]};
+No one in my family [smokes].|smoke,are smoking,have smoked|no one tekil fiil alır.|Ailemde kimse sigara içmiyor.`],
+['pres','Present simple · continuous',`She [works] in a hospital.|work,working,is work|Geniş zamanda he / she / it öznesiyle fiil -s alır.|Bir hastanede çalışıyor.
+Water [boils] at 100 degrees.|boil,boiling,are boiling|Her zaman doğru olan bilgi geniş zamanla anlatılır; tekil öznede -s.|Su 100 derecede kaynar.
+My parents [get up] at seven every day.|gets up,getting up,are get up|Düzenli yapılan iş geniş zamanla anlatılır; çoğul öznede -s yoktur.|Annemle babam her gün yedide kalkar.
+Look! It [is raining].|rains,raining,is rain|Şu an süren iş am / is / are + -ing ile anlatılır.|Bak! Yağmur yağıyor.
+My brother [goes] to school by bus.|go,going,is go|Geniş zamanda he / she / it öznesiyle fiil -s alır.|Erkek kardeşim okula otobüsle gidiyor.
+Be quiet! The baby [is sleeping].|sleeps,sleeping,is sleep|Şu an süren iş am / is / are + -ing ile anlatılır.|Sessiz ol! Bebek uyuyor.
+We [know] the answer.|are knowing,knows,knowing|know, understand, believe, belong gibi durum fiilleri -ing almaz.|Cevabı biliyoruz.
+We [are having] dinner at the moment.|is having,are have,having|Şu an süren iş am / is / are + -ing ile anlatılır.|Şu anda akşam yemeği yiyoruz.
+He usually [drinks] tea in the morning.|drink,drinking,are drinking|Geniş zamanda he / she / it öznesiyle fiil -s alır.|Sabahları genellikle çay içer.
+The shops [open] at nine.|opens,opening,is opening|Düzenli yapılan iş geniş zamanla anlatılır; çoğul öznede -s yoktur.|Dükkânlar dokuzda açılır.
+Right now she [is talking] on the phone.|talks,talking,is talk|Şu an süren iş am / is / are + -ing ile anlatılır.|Şu anda telefonda konuşuyor.
+My grandparents [live] in Izmir.|lives,living,is living|Düzenli yapılan iş geniş zamanla anlatılır; çoğul öznede -s yoktur.|Büyükannemle büyükbabam İzmir’de yaşıyor.
+This book [belongs] to me.|is belonging,belong,belonging|know, understand, believe, belong gibi durum fiilleri -ing almaz.|Bu kitap bana ait.
+They can't talk now; they [are driving].|drive,driving,are drive|Şu an süren iş am / is / are + -ing ile anlatılır.|Şimdi konuşamazlar, araba kullanıyorlar.
+Listen! Somebody [is singing].|sings,singing,are singing|Şu an süren iş am / is / are + -ing ile anlatılır.|Dinle! Biri şarkı söylüyor.
+The first bus in the morning never [comes] on time.|come,coming,are coming|Geniş zamanda he / she / it öznesiyle fiil -s alır.|Sabahın ilk otobüsü hiç vaktinde gelmez.
+She [understands] the question now.|is understanding,understand,understanding|know, understand, believe, belong gibi durum fiilleri -ing almaz.|Soruyu şimdi anlıyor.
+What [are] you doing?|do,is,does|Şu an süren iş am / is / are + -ing ile anlatılır.|Ne yapıyorsun?
+It [gets] cold here in winter.|get,getting,are getting|Geniş zamanda he / she / it öznesiyle fiil -s alır.|Kışın burası soğuk olur.
+They [are watching] a film right now.|watch,is watching,are watch|Şu an süren iş am / is / are + -ing ile anlatılır.|Şu anda film izliyorlar.
+My father often [cooks] on Sundays.|cook,cooking,are cooking|Geniş zamanda he / she / it öznesiyle fiil -s alır.|Babam pazar günleri sık sık yemek yapar.
+We [believe] you.|are believing,believes,believing|know, understand, believe, belong gibi durum fiilleri -ing almaz.|Sana inanıyoruz.
+The Earth [goes] round the Sun.|go,going,are going|Her zaman doğru olan bilgi geniş zamanla anlatılır; tekil öznede -s.|Dünya, Güneş’in çevresinde döner.
+Wait! The children [are crossing] the street.|is crossing,crossing,are cross|Şu an süren iş am / is / are + -ing ile anlatılır.|Bekle! Çocuklar karşıya geçiyor.
+He [wants] a new phone.|want,wanting,are wanting|Geniş zamanda he / she / it öznesiyle fiil -s alır.|Yeni bir telefon istiyor.
+Why [is] she crying?|does,are,do|Şu an süren iş am / is / are + -ing ile anlatılır.|Neden ağlıyor?
+My sister [studies] medicine.|study,studying,studys|Ünsüz + y ile biten fiilde -s eki -ies olur: study → studies.|Kız kardeşim tıp okuyor.
+She [is wearing] a red coat today.|wearing,are wearing,is wear|Şu an süren iş am / is / are + -ing ile anlatılır.|Bugün kırmızı bir palto giyiyor.
+This soup [tastes] good.|is tasting,taste,tasting|know, understand, believe, belong gibi durum fiilleri -ing almaz.|Bu çorbanın tadı güzel.
+We [don't know] them.|aren't knowing,doesn't know,not know|know, understand, believe, belong gibi durum fiilleri -ing almaz.|Onları tanımıyoruz.`],
+['quest','Soru ve olumsuz kurma (do · does · did)',`[Do] you drink coffee?|Does,Are,Is|Geniş zamanda I / you / we / they öznesiyle soru do ile kurulur.|Kahve içer misin?
+[Does] she speak German?|Do,Is,Are|Tekil öznede soru does ile kurulur ve fiil yalın kalır.|Almanca konuşuyor mu?
+He [doesn't eat] meat.|don't eat,doesn't eats,not eats|Olumsuz don’t / doesn’t + yalın fiil ile kurulur.|Et yemez.
+We [don't know] his name.|doesn't know,not know,aren't know|Olumsuz don’t / doesn’t + yalın fiil ile kurulur.|Adını bilmiyoruz.
+Where [do you work]?|you work,you do work,are you work|Geniş zamanda I / you / we / they öznesiyle soru do ile kurulur.|Nerede çalışıyorsun?
+[Did] they arrive yesterday?|Do,Does,Were|Geçmişte soru ve olumsuz did ile kurulur; fiil yalın kalır.|Dün mü geldiler?
+We [didn't see] the film last night.|didn't saw,don't see,not saw|Geçmişte soru ve olumsuz did ile kurulur; fiil yalın kalır.|Dün gece filmi görmedik.
+What time [does the shop open]?|the shop opens,does the shop opens,do the shop open|Tekil öznede soru does ile kurulur ve fiil yalın kalır.|Dükkân saat kaçta açılıyor?
+[Are] you tired?|Do,Does,Is|be fiilinde do kullanılmaz; be öne geçer ya da not alır.|Yorgun musun?
+She [isn't] at home today.|doesn't,don't,aren't|be fiilinde do kullanılmaz; be öne geçer ya da not alır.|Bugün evde değil.
+[Can] your brother swim?|Does can,Do can,Cans|Modal fiil kendisi öne geçer ya da not alır; do kullanılmaz.|Erkek kardeşin yüzebilir mi?
+Did you [go] to work on Monday?|went,going,goes|Geçmişte soru ve olumsuz did ile kurulur; fiil yalın kalır.|Pazartesi işe gittin mi?
+My parents [don't speak] English.|doesn't speak,don't speaks,aren't speak|Olumsuz don’t / doesn’t + yalın fiil ile kurulur.|Annemle babam İngilizce konuşmaz.
+How much [does it cost]?|it costs,does it costs,do it cost|Tekil öznede soru does ile kurulur ve fiil yalın kalır.|Bu ne kadar?
+Why [did he leave] so early yesterday?|he left,did he left,does he leave|Geçmişte soru ve olumsuz did ile kurulur; fiil yalın kalır.|Dün neden o kadar erken gitti?
+[Was] the exam difficult?|Did,Does,Were|be fiilinde do kullanılmaz; be öne geçer ya da not alır.|Sınav zor muydu?
+They [weren't] at the party.|didn't,wasn't,don't|be fiilinde do kullanılmaz; be öne geçer ya da not alır.|Partide değillerdi.
+Who [lives] in that house?|live,living,to live|Soru sözü özneyse do / does kullanılmaz; fiil çekilir.|O evde kim oturuyor?
+Does your sister [have] a car?|has,having,had|Tekil öznede soru does ile kurulur ve fiil yalın kalır.|Kız kardeşinin arabası var mı?
+You [can't] park here.|don't can,can't to,doesn't can|Modal fiil kendisi öne geçer ya da not alır; do kullanılmaz.|Buraya park edemezsin.
+[Is] there a bank near here?|Does,Do,Are|be fiilinde do kullanılmaz; be öne geçer ya da not alır.|Yakında bir banka var mı?
+When [did you buy] this car?|you bought,did you bought,were you buy|Geçmişte soru ve olumsuz did ile kurulur; fiil yalın kalır.|Bu arabayı ne zaman aldın?
+He [didn't do] his homework yesterday.|didn't did,didn't,not did|Geçmişte soru ve olumsuz did ile kurulur; fiil yalın kalır.|Dün ödevini yapmadı.
+What [do] you do?|are,does,is|Geniş zamanda I / you / we / they öznesiyle soru do ile kurulur.|Ne iş yapıyorsun?
+It [doesn't matter].|isn't matter,doesn't matters,not matters|Olumsuz don’t / doesn’t + yalın fiil ile kurulur.|Önemi yok.
+[Don't] you want to come with us?|Doesn't,Aren't,Not|Geniş zamanda I / you / we / they öznesiyle soru do ile kurulur.|Bizimle gelmek istemiyor musun?
+How many languages [does he speak]?|he speaks,does he speaks,is he speak|Tekil öznede soru does ile kurulur ve fiil yalın kalır.|Kaç dil konuşuyor?
+Nobody told us. We [didn't know].|didn't knew,not knew,weren't know|Geçmişte soru ve olumsuz did ile kurulur; fiil yalın kalır.|Bize kimse söylemedi. Bilmiyorduk.
+Which bus [goes] to the airport?|go,going,to go|Soru sözü özneyse do / does kullanılmaz; fiil çekilir.|Havaalanına hangi otobüs gidiyor?
+[Does] this train stop in Ankara?|Do,Is,Are|Tekil öznede soru does ile kurulur ve fiil yalın kalır.|Bu tren Ankara’da duruyor mu?`],
+['pron','Zamirler (me · my · mine · myself)',`This is my sister. [She] is a doctor.|Her,Herself,She's|Cümlenin öznesi I, you, he, she, it, we, they olur.|Bu benim kız kardeşim. O doktor.
+Can you help [them]?|they,their,themselves|Fiilden ve edattan sonra nesne biçimi gelir: me, him, her, us, them.|Onlara yardım edebilir misin?
+[My] car is old.|I,Me,Mine|İsimden önce iyelik sıfatı gelir: my, your, his, her, its, our, their.|Arabam eski.
+That car is [ours].|our,we,our's|İsim söylenmezse iyelik zamiri gelir: mine, yours, hers, ours, theirs.|O araba bizim.
+We know [them] well.|they,their,themselves|Fiilden ve edattan sonra nesne biçimi gelir: me, him, her, us, them.|Onları iyi tanıyoruz.
+[We] live in Ankara.|Us,Our,Ourselves|Cümlenin öznesi I, you, he, she, it, we, they olur.|Ankara’da yaşıyoruz.
+Is this [your] coat?|you,yours,yourself|İsimden önce iyelik sıfatı gelir: my, your, his, her, its, our, their.|Bu senin palton mu?
+He cut [himself] with a knife.|he,themselves,myself|Özne ile nesne aynı kişiyse dönüşlü zamir gelir: myself, himself, themselves.|Bıçakla kendini kesti.
+The children enjoyed [themselves] at the party.|they,himself,ourselves|Özne ile nesne aynı kişiyse dönüşlü zamir gelir: myself, himself, themselves.|Çocuklar partide eğlendi.
+Our house is bigger than [theirs].|their,themselves,their's|İsim söylenmezse iyelik zamiri gelir: mine, yours, hers, ours, theirs.|Bizim evimiz onlarınkinden büyük.
+She did it by [herself].|she,himself,themselves|Özne ile nesne aynı kişiyse dönüşlü zamir gelir: myself, himself, themselves.|Bunu kendi başına yaptı.
+Come with [us]!|we,our,ourselves|Fiilden ve edattan sonra nesne biçimi gelir: me, him, her, us, them.|Bizimle gel!
+The dog is eating [its] food.|it,it's,itself|İsimden önce iyelik sıfatı gelir: my, your, his, her, its, our, their.|Köpek mamasını yiyor.
+[Their] children go to my school.|They,Them,Theirs|İsimden önce iyelik sıfatı gelir: my, your, his, her, its, our, their.|Onların çocukları benim okuluma gidiyor.
+Please wait for [us].|we,our,ourselves|Fiilden ve edattan sonra nesne biçimi gelir: me, him, her, us, them.|Lütfen bizi bekle.
+[Her] name is Anna.|She,Hers,Herself|İsimden önce iyelik sıfatı gelir: my, your, his, her, its, our, their.|Onun adı Anna.
+Is this pen [yours]?|your,yourself,your's|İsim söylenmezse iyelik zamiri gelir: mine, yours, hers, ours, theirs.|Bu kalem senin mi?
+Please introduce [yourself].|you,your,himself|Özne ile nesne aynı kişiyse dönüşlü zamir gelir: myself, himself, themselves.|Lütfen kendini tanıt.
+[They] are my best friends.|Them,Their,Themselves|Cümlenin öznesi I, you, he, she, it, we, they olur.|Onlar en iyi arkadaşlarım.
+We painted the house [ourselves].|us,our,themselves|Özne ile nesne aynı kişiyse dönüşlü zamir gelir: myself, himself, themselves.|Evi kendimiz boyadık.
+She gave [them] the keys.|they,their,themselves|Fiilden ve edattan sonra nesne biçimi gelir: me, him, her, us, them.|Anahtarları onlara verdi.
+My phone is broken. Can I use [yours]?|your,your's,yourself|İsim söylenmezse iyelik zamiri gelir: mine, yours, hers, ours, theirs.|Telefonum bozuk. Seninkini kullanabilir miyim?
+The company changed [its] name.|it,it's,itself|İsimden önce iyelik sıfatı gelir: my, your, his, her, its, our, their.|Şirket adını değiştirdi.
+My grandmother lives with [us].|we,our,ourselves|Fiilden ve edattan sonra nesne biçimi gelir: me, him, her, us, them.|Büyükannem bizimle yaşıyor.
+Look at [them]!|they,their,themselves|Fiilden ve edattan sonra nesne biçimi gelir: me, him, her, us, them.|Onlara bak!
+These shoes are [hers].|her,she,her's|İsim söylenmezse iyelik zamiri gelir: mine, yours, hers, ours, theirs.|Bu ayakkabılar onun.
+[He] plays football every Sunday.|Him,Himself,He's|Cümlenin öznesi I, you, he, she, it, we, they olur.|Her pazar futbol oynar.
+I taught [myself] to cook.|my,himself,yourself|Özne ile nesne aynı kişiyse dönüşlü zamir gelir: myself, himself, themselves.|Yemek yapmayı kendi kendime öğrendim.
+We know [our] neighbours well.|we,ours,ourselves|İsimden önce iyelik sıfatı gelir: my, your, his, her, its, our, their.|Komşularımızı iyi tanıyoruz.
+Nobody told [us] about the meeting.|we,our,ourselves|Fiilden ve edattan sonra nesne biçimi gelir: me, him, her, us, them.|Bize toplantıdan kimse söz etmedi.`]]};
 const GR_N=10,GR_NONE='—',_grB={};
 function grBank(l){if(_grB[l])return _grB[l];const out=[];for(const[tp,name,raw]of GR[l]||[])raw.split('\n').forEach((ln,i)=>{const[s,d,ex,tr]=ln.split('|'),m=/^(.*)\[([^\]]+)\](.*)$/.exec(s||'');if(!m||!d||!ex)return;out.push({id:tp+':'+i,l,tp,name,pre:m[1],ans:m[2],post:m[3],opts:d.split(',').map(x=>x.trim()).filter(Boolean),ex,tr:tr||''})});return _grB[l]=out}
 function grTopics(l){return(GR[l]||[]).map(([id,name])=>({id,name}))}
 /* v1038 (Pilot 27.12: "konu başlıklarını olabildiğince arttır; gramer deposunda olmayan gramer yapısı olmasın; verilerini tut"; kılavuz G14): KONU ENVANTERİ. Burada yazan başlığın depoda (GR) henüz 30 sorusu yoktur; dersin gramer hazırlığı (G8) bu başlıklarla dersin KENDİ cümlesinden soru yazar. Depo sorusu yazılan başlık buradan silinir ve GR sonuna eklenir (kimlik aynı kalır). Satır: [kimlik, ad, seviye, tek cümle kural]; ad ve kuralda tek tırnak yok (tools/gramer-depo/gramer.py bu satırları okur) */
 const GR_PLAN={en:[
-['pres','Present simple · continuous','A1','Alışkanlık ve genel gerçek geniş zamanla (he works), şu an süren iş am / is / are + -ing ile anlatılır.'],
-['quest','Soru ve olumsuz kurma (do · does · did)','A1','Soru ve olumsuzda do / does / did gelir ve fiil yalın kalır; be ve modal fiiller öne geçer.'],
-['pron','Zamirler (me · my · mine · myself)','A1','Özne I, nesne me, iyelik sıfatı my, iyelik zamiri mine, dönüşlü myself.'],
 ['noun','İsim: çoğul · sayılabilen / sayılamayan','A1','Düzensiz çoğullar (children, people) ve sayılamayan isimler (advice, information) a / an ve -s almaz.'],
 ['poss','İyelik (-s · of)','A1','Kişilerde kesme işareti + s (my brother + s car), nesnelerde çoğunlukla of kullanılır.'],
 ['there','there is · it is','A1','Bir şeyin varlığı there is / there are ile, hava, saat ve uzaklık it ile söylenir.'],
@@ -891,7 +1008,6 @@ const GR_PLAN={en:[
 ['advpass','İleri edilgen (is said to · it is believed that)','C1','Görüş ve söylenti edilgenle aktarılır: He is said to be rich; It is believed that …'],
 ['nounm','İsim tamlaması (noun + noun)','C1','İsim isimden önce sıfat gibi kullanılır ve tekil kalır: a shoe shop, a ten-minute walk.']],
 de:[
-['poss','Possessivartikel (mein · dein · sein · ihr)','A1','İyelik artikeli ein gibi çekilir: mein Vater, meine Mutter, meinen Vater, meinem Vater.'],
 ['plural','Plural','A1','Çoğul isme göre -e, -er, -n / -en, -s alır ya da ünlüsü değişir; çoğulun artikeli die, Dativde isim -n alır.'],
 ['imp','Imperativ','A1','du için kök (Komm!), ihr için -t (Kommt!), Sie için mastar + Sie (Kommen Sie!).'],
 ['frage','Fragen · W-Fragen · indirekte Frage','A1','Evet / hayır sorusunda fiil başta, W sorusunda ikinci yerdedir; dolaylı soruda fiil sona gider.'],
@@ -939,19 +1055,22 @@ function gramLang(){let l='';try{const s=lessonWordStudy;if(s&&s.lesson)l=s.less
 function grSt(l){const g=D.gram=D.gram||{},s=g[l]=g[l]||{};s.t=s.t||{};s.q=s.q||{};s.off=s.off||{};return s}
 function grLv(l,tp){return(grSt(l).t[tp]||{}).lv||1}
 /* v1077 (kılavuz G15; Pilot 27.12: "bütün seviyeler için olsun; zorluğu seviyeme göre ayarla; alt seviyelerden birkaç soru sor, hata varsa o seviyedeki boşluğu doldur"). Her konunun bir CEFR basamağı vardır; seviye cevaplardan kestirilir (grEst), isteyen çalışma ayarlarından sabitler (D.gram[dil].ul). */
-const GR_CEFR=['A1','A2','B1','B2','C1','C2'],GR_LV={de:{art:'A1',konj:'A1',wo:'A1',modalv:'A1',trenn:'A1',neg:'A1',pron:'A1',kasus:'A2',perf:'A2',konn:'A2',adj:'A2',konj2:'B1',dpass:'B1',gen:'B1'},en:{art:'A1',prep:'A1',agr:'A1',modal:'A2',comp:'A2',quant:'A2',would:'B1',tense:'B1',pass:'B1',ger:'B1',link:'B1',rel:'B1',rep:'B1',cond:'B1'}};
+const GR_CEFR=['A1','A2','B1','B2','C1','C2'],GR_LV={de:{poss:'A1',art:'A1',konj:'A1',wo:'A1',modalv:'A1',trenn:'A1',neg:'A1',pron:'A1',kasus:'A2',perf:'A2',konn:'A2',adj:'A2',konj2:'B1',dpass:'B1',gen:'B1'},en:{pron:'A1',quest:'A1',pres:'A1',art:'A1',prep:'A1',agr:'A1',modal:'A2',comp:'A2',quant:'A2',would:'B1',tense:'B1',pass:'B1',ger:'B1',link:'B1',rel:'B1',rep:'B1',cond:'B1'}};
 function grTpLv(l,tp){let v=(GR_LV[l]||{})[tp];if(!v){const p=(GR_PLAN[l]||[]).find(r=>r[0]===tp);v=p&&p[2]}const i=GR_CEFR.indexOf(v);return i<0?2:i}
-/* v1081 (Pilot 27.12: "kullanıcının seviyesini gizliden tespit et"): elle seçim yoksa seviye cevaplardan kestirilir. S.est 0 (A1) – 4 (C1) arası; B1'den başlar. Kolay soruda yanlış çok düşürür, zor soruda doğru çok yükseltir; dört seçenekte şansla bilme payı %25 sayılır. İlk cevaplarda hızlı, sonra yavaş değişir. Ekranda gösterilmez. */
-function grUL(l){const S=grSt(l),i=GR_CEFR.indexOf(S.ul);return i>=0?i:Math.round(S.est??2)}
-function grEst(l,x,ok){const S=grSt(l),e=S.est??2,n=S.en||0,d=grTpLv(l,x.tp)+(!x.les&&grHard(l,x)?.5:0),p=.25+.75/(1+Math.exp(-1.5*(e-d)));S.est=Math.max(0,Math.min(4,e+Math.max(.15,.6/(1+n/10))*((ok?1:0)-p)));S.en=n+1}
+/* v1081 (Pilot 27.12: "kullanıcının seviyesini gizliden tespit et"): elle seçim yoksa seviye cevaplardan kestirilir. S.est 0 (A1) – 4 (C1) arası; A2 ile B1 arasından başlar. Kolay soruda yanlış çok düşürür, zor soruda doğru çok yükseltir; dört seçenekte şansla bilme payı %25 sayılır. İlk cevaplarda hızlı, sonra yavaş değişir. Ekranda gösterilmez. */
+function grUL(l){const S=grSt(l),i=GR_CEFR.indexOf(S.ul);return i>=0?i:Math.round(S.est??1.5)}
+function grEst(l,x,ok){const S=grSt(l),e=S.est??1.5,n=S.en||0,d=grTpLv(l,x.tp)+(!x.les&&grHard(l,x)?.5:0),p=.25+.75/(1+Math.exp(-1.5*(e-d)));S.est=Math.max(0,Math.min(4,e+Math.max(.15,.6/(1+n/10))*((ok?1:0)-p)));S.en=n+1}
 function grGaps(l){const S=grSt(l);return grTopicsAll(l).filter(t=>(S.t[t.id]||{}).gap)}
 function grSetUL(v){const l=gramLang(),S=grSt(l);if(GR_CEFR.includes(v))S.ul=v;else delete S.ul;soChanged('gram')}
 /* v1081 (Pilot 27.12: "üst seviyede olsa da basic hatalar yapabilir; özellikle basic zor soruları da sor"): temel (A1–A2) konuların tuzaklı soruları (sıra numarası). Elle seçildi; yoklamada önce bunlar gelir. */
-const GR_HARD={en:{art:[8,11,12,18,22,23,28,29],prep:[4,12,13,22,23,25,27,29],agr:[5,9,11,12,19,22,24,28],modal:[6,11,14,16,17,18,22,23],comp:[9,10,14,18,19,21,26,27],quant:[7,8,12,16,21,22,24,25]},de:{art:[2,9,13,16,17,20,21,27],konj:[8,10,11,12,21,22,25,28],wo:[4,13,14,16,19,20,24,27],modalv:[6,8,19,20,21,23,25,28],trenn:[10,12,13,15,18,20,24,27],neg:[1,11,12,17,19,24,25,29],pron:[2,5,10,12,16,17,19,24],kasus:[4,8,9,11,17,19,26,29],perf:[5,7,8,18,20,21,22,27],konn:[6,8,18,20,21,23,26,28],adj:[8,11,14,16,23,24,25,29]}};
+const GR_HARD={en:{pron:[3,9,12,16,17,19,21,22],quest:[11,14,17,18,22,24,27,28],pres:[6,12,16,17,21,25,28,29],art:[8,11,12,18,22,23,28,29],prep:[4,12,13,22,23,25,27,29],agr:[5,9,11,12,19,22,24,28],modal:[6,11,14,16,17,18,22,23],comp:[9,10,14,18,19,21,26,27],quant:[7,8,12,16,21,22,24,25]},de:{poss:[5,11,16,18,19,21,25,27],art:[2,9,13,16,17,20,21,27],konj:[8,10,11,12,21,22,25,28],wo:[4,13,14,16,19,20,24,27],modalv:[6,8,19,20,21,23,25,28],trenn:[10,12,13,15,18,20,24,27],neg:[1,11,12,17,19,24,25,29],pron:[2,5,10,12,16,17,19,24],kasus:[4,8,9,11,17,19,26,29],perf:[5,7,8,18,20,21,22,27],konn:[6,8,18,20,21,23,26,28],adj:[8,11,14,16,23,24,25,29]}};
 function grHard(l,x){const h=(GR_HARD[l]||{})[x.tp];return!!h&&h.includes(+String(x.id).split(':')[1])}
 /* Yoklama: üç AYRI alt seviye konusu. Bir seviyede boşluk varsa ikisi o seviyenin öteki konularından; kalanı en az sorulmuş konudan (t.n), böylece zamanla bütün temel konular yoklanır. Soru: önce eski yanlış, sonra sorulmamış tuzaklı, sonra sorulmamış, sonra bilinen. */
 function grProbe(l,G,gapLv,n){const S=grSt(l),B=grBank(l),nn=t=>(S.t[t.id]||{}).n||0,by=A=>mix(A).sort((a,b)=>nn(a)-nn(b)),near=by(G.filter(t=>gapLv.has(grTpLv(l,t.id)))).slice(0,2),rk=x=>{const v=S.q[x.id];return v===0?0:v===undefined?(grHard(l,x)?1:2):2+v};
  return[...near,...by(G.filter(t=>!near.includes(t)))].slice(0,n).map(t=>mix(B.filter(x=>x.tp===t.id)).sort((a,b)=>rk(a)-rk(b))[0]).filter(Boolean)}
+/* Gizli yerleştirme (Pilot 27.12: "yeni kullanıcıya depodan aynı mantıkla sor, otomatik ayarla"): dilde henüz 10 gramer cevabı yoksa ve seviye sabitlenmemişse tur kolaydan zora A1 4 · A2 3 · B1 3 ayrı konudan kurulur. İlk cevaplar kötüyse kalan zor sorular tur içinde kolaylaştırılır (grEase). */
+function grPlace(l){const S=grSt(l),B=grBank(l),T=mix(grTopics(l).filter(t=>!S.off[t.id])),out=[];[4,3,3].forEach((n,v)=>{for(const t of T.filter(t=>grTpLv(l,t.id)===v).slice(0,n)){const it=mix(B.filter(x=>x.tp===t.id&&S.q[x.id]===undefined&&!grHard(l,x)))[0];if(it)out.push(it)}});return out.length>=GR_N?out:[]}
+function grEase(l){const S=grSt(l);if(S.ul||(S.en||0)>12||!q.list)return;const m=Math.round(S.est)+1,used=new Set(q.list.map(x=>x.id));for(let i=q.i+1;i<q.list.length;i++){const x=q.list[i];if(x.les||grTpLv(l,x.tp)<=m)continue;const y=mix(grBank(l).filter(z=>!S.off[z.tp]&&grTpLv(l,z.tp)<=Math.max(0,m-1)&&!used.has(z.id)&&!grHard(l,z)))[0];if(y){used.add(y.id);q.list[i]=y}}}
 /* Seviyeli tur (10 soru): boşluk bulunan konulardan en çok 4, alt seviyelerden 3 yoklama, bir üst seviyeden 1, kalanı kullanıcının seviyesi ve bir altı. O seviyede depo konusu yoksa en yakın alt seviye alınır. */
 function grPickLv(l,u){const S=grSt(l),B=grBank(l),T=grTopics(l).filter(t=>!S.off[t.id]),lv=t=>grTpLv(l,t.id),rank=x=>{const v=S.q[x.id];return v===0?0:v===undefined?1:1+v},used=new Set(),out=[];
  const take=(G,n)=>{G=G.slice();for(let k=0;k<n&&G.length&&out.length<GR_N;){const W=G.map(t=>5-grLv(l,t.id)),sum=W.reduce((a,b)=>a+b,0);let r=Math.random()*sum,i=0;while(i<G.length-1&&(r-=W[i])>=0)i++;const it=mix(B.filter(x=>x.tp===G[i].id&&!used.has(x))).sort((a,b)=>rank(a)-rank(b))[0];if(it){used.add(it);out.push(it);k++}else G.splice(i,1)}};
@@ -959,7 +1078,7 @@ function grPickLv(l,u){const S=grSt(l),B=grBank(l),T=grTopics(l).filter(t=>!S.of
  if(!cur.length&&rest.length){const lo=rest.filter(t=>lv(t)<u),P=lo.length?lo:rest,m=lo.length?Math.max(...P.map(lv)):Math.min(...P.map(lv));cur=P.filter(t=>lv(t)===m)}
  const low=rest.filter(t=>!cur.includes(t)&&lv(t)<u),up=rest.filter(t=>!cur.includes(t)&&lv(t)===u+1);
  take(gap,Math.min(4,gap.length*2));for(const it of grProbe(l,low,new Set(gap.map(lv)),3)){used.add(it);out.push(it)}take(up,1);take(cur,GR_N);take(T,GR_N);return mix(out).slice(0,GR_N)}
-function grPick(l){return grPickLv(l,grUL(l))}
+function grPick(l){const S=grSt(l);if(!S.ul&&(S.en||0)<10){const P=grPlace(l);if(P.length)return P}return grPickLv(l,grUL(l))}
 function gramPlay(p){const l=gramLang();if(!GR[l]){p.innerHTML=`<div class="box">Gramer soruları şimdilik İngilizce ve Almanca için hazır. ${esc(LNAME[l]||l)} sonra eklenecek.</div>`;return}
  /* v1022: dersin hazırlanmış soruları belleğe alınmamışsa önce alınır (bir kez); gelince tur baştan kurulur */try{const s=lessonWordStudy,x=s&&s.lesson&&!s.dict&&s.lesson.l===l?s.lesson:null;if(x&&window.lxGramDepo&&lxGramDepo.have(x)===null){lxGramDepo.note(x);lxGramDepo.warm(x).then(r=>{if(r&&r.length&&q&&q.sm==='gram'&&q.i===0&&!q.done&&tab==='study'&&mode==='gram'){q=null;draw()}})}}catch(_){}
  if(!q||q.sm!=='gram'||q.gr!==l)q={sm:'gram',gr:l,list:grLessonPick(l)||grPick(l),i:0,ok:0,bad:0,res:{}};
@@ -979,7 +1098,7 @@ function gramAns(j){if(!q||q.sm!=='gram'||q.done)return;const x=q.cur,l=q.gr,S=g
  const T=S.t[x.tp]=S.t[x.tp]||{lv:1,c:0};if(ok){T.c=Math.max(T.c,0)+1;if(T.c>=4){T.lv=Math.min(4,T.lv+1);T.c=0}if(!x.les)S.q[x.id]=(S.q[x.id]||0)+1;q.ok++}else{T.c=Math.min(T.c,0)-1;if(T.c<=-2){T.lv=Math.max(1,T.lv-1);T.c=0}if(!x.les)S.q[x.id]=0;q.bad++;
   // aynı kural başka bir cümleyle iki soru sonra yeniden gelir
   const more=mix(grBank(l).filter(y=>y.tp===x.tp&&!q.list.includes(y)))[0];if(more&&q.list.length<GR_N+4)q.list.splice(Math.min(q.list.length,q.i+3),0,more)}
- /* v1077 (G15): seviyenin altındaki konuda yanlış = boşluk; o konu sonraki turlarda öne alınır, dört doğru üst üste boşluğu kapatır */{const U=grUL(l),tp=String(x.tp||'');if(U>=0&&!tp.startsWith('L-')){if(!ok&&(grTpLv(l,tp)<U||grTpLv(l,tp)===U&&T.c===0/* kendi seviyesinde iki yanlış üst üste */)){if(!T.gap)(q.gapNew=q.gapNew||[]).push(tp);T.gap=1;T.g=0}else if(ok&&T.gap){T.g=(T.g||0)+1;if(T.g>=4){delete T.gap;delete T.g}}else if(!ok&&T.gap)T.g=0;grEst(l,x,ok)}}
+ /* v1077 (G15): seviyenin altındaki konuda yanlış = boşluk; o konu sonraki turlarda öne alınır, dört doğru üst üste boşluğu kapatır */{const U=grUL(l),tp=String(x.tp||'');if(U>=0&&!tp.startsWith('L-')){if(!ok&&(grTpLv(l,tp)<U||grTpLv(l,tp)===U&&T.c===0/* kendi seviyesinde iki yanlış üst üste */)){if(!T.gap)(q.gapNew=q.gapNew||[]).push(tp);T.gap=1;T.g=0}else if(ok&&T.gap){T.g=(T.g||0)+1;if(T.g>=4){delete T.gap;delete T.g}}else if(!ok&&T.gap)T.g=0;grEst(l,x,ok);if(!ok)grEase(l)}}
  T.n=(T.n||0)+1;/* v1081: konu kaç kez soruldu (yoklama sırası) */
  const R=q.res[x.tp]=q.res[x.tp]||[0,0];R[ok?0:1]++;save();
  $('#sf').innerHTML=grResHtml(x,l,j);/* sıkışık yerleşimle ölçüldüyse öyle kalır: yoksa cümle 2–3 px oynuyordu */if(!$('#p').classList.contains('fit1'))lFit();
