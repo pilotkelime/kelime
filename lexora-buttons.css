@@ -253,3 +253,8 @@ button.lx-gramtile:not(#_) svg{width:20px;height:20px;flex:none;stroke:currentCo
 
 /* v1026: ders kelime listesinde seviye verilen satır hemen soluklaşır (iş sürerken dokunuşun alındığı görülsün) */
 .lesson-words-list button.lw-doing{opacity:.4;transition:opacity .06s}
+/* v1041: metin dersinin Kaydırma modunda üst menü yerinde kalır (body overflow-x:hidden sticky'yi bozuyordu) */
+body.rdscrollmode{overflow-x:clip}
+/* v1041: Tam ekran okuma (ayar açık + alt çubuk gizli): üst menü de gizlenir. Videonun kendisine dokunulmaz. */
+body.lx-full #v .vlhead:not(:has(.vlplayer)),body.lx-full #v .vlhead .vtop,body.lx-full #v .vl-youtube-wrap.lxrow,body.lx-full #v #vsent .vl-sentence-head{display:none!important}
+body.lx-full #v{padding-top:max(10px,env(safe-area-inset-top))}

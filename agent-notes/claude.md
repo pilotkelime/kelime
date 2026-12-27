@@ -2019,3 +2019,10 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - 27.12 04:50 v1036: K26 yabancı kelime: w.fw (dil kodu) + w.fwp (eski [s,lv]); s=3 olarak davranır. lxFwSet(k,code|null,quiet), lxFwUi karttaki düğme/şerit. Metin cevabında öğe düzeyinde "yabanci":"fr" → lxClaudeCommit işaretler. lxQuickLevel ve lwRestore işareti siler. Görev metni güncellendi.
 - 27.12 08:10 v1039: O34 sentsOf yanlış bölünen parçaları birleştirir (lxDotJoin: ondalık, bitişik nokta, LX_ABBR, baş harf, noktalı kısaltma + LX_START). Bilinen yan etki: 'Washington, D.C. Visitors…' birleşir (cümle başı listesinde olmayan büyük harfli kelime). tests/lesson-build-sentence-v793 bu işten ÖNCE de kırıktı (dönüşte si 1 yerine 0; v1033 mod-geçiş işiyle ilgili olabilir), dokunmadım.
 - 27.12 08:40 v1040: O35 MSTOP'a 'olarak'; lxSentRowFix (balonda iğne değişince liste satırı yerinde güncellenir; satır yoksa _lxListStale → balon kapanınca lxSurfRefresh); returnFromWordStudy si korur (v1033 sonrası kırılmıştı; lesson-build-sentence-v793 yeniden geçiyor, testte rdAt(…,0) eklendi).
+
+## 27.12.2026 — v1041: üst menü Kaydırma modunda sabit, Tam ekran okuma ayarı — Pilot 07:48
+- Metin dersi Kaydırma modunda .vlhead sticky'ydi ama body overflow-x:hidden yüzünden hiç yapışmıyordu (metinle kayıp gidiyordu; v1033 mod geçişi cümleyi üste koyunca fark edildi). `body.rdscrollmode{overflow-x:clip}`.
+- `readerPrefs().fullRead` + alt çubuk gizli (vlCol) → body.lx-full: üst menü gizli. Ok hâlâ iki durumlu (v795). Ayar iki yerde: ders içi Görünüm sekmesi (#rpFull) ve Ders ayarları (lxls-fullRead); ikisi `lxFullApply` çağırır.
+- `rdSync`/x.sa: x.si'yi tek başına değiştiren eski yollar için; x.sa yoksa (eski ders) dokunmaz. Yeri değiştirirken rdAt kullan.
+- rdPosBack: 4 sn ResizeObserver, kullanıcı dokununca bırakır.
+- Benden bağımsız kırık: lesson-actions-v796 (menüde 'Dersi düzenle' fazladan), player-browser-v795, settings-anki-v797, lw-next-v960 (hız).
