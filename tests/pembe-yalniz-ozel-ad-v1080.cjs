@@ -1,6 +1,6 @@
 // v1080 (kılavuz O48, Pilot 27.12: "Civil War, United States niye pembe? Öz İngilizce, kullanışlı şeyler"): pembe yalnız gerçek özel addır.
 // Sıradan kelimelerden kurulu ad (Civil War, Weißes Haus, Белый дом, Casa Blanca) öbek önerisidir: soluk mavi, altında tek anlam, listede + satırı; eklenince öbek olur, çekimli yazılışı da bulunur.
-// v1081: içinde ülke / halk adı olan (New Zealand, Chinesische Mauer, Советский Союз, Unión Europea) da öbek önerisidir, içindeki kelime pembe olmaz. Pembe kalan: çevrilmeyen ad (Wall Street). Listede olmayan dizi (Emancipation Proclamation) çeviride çevrilmişse öneridir; çeviride aynen duruyorsa (Bill Gates, Golden Gate) addır.
+// v1082: içinde ülke / halk adı olan (New Zealand, Chinesische Mauer, Советский Союз, Unión Europea) da öbek önerisidir, içindeki kelime pembe olmaz. Pembe kalan: çevrilmeyen ad (Wall Street). Listede olmayan dizi (Emancipation Proclamation) çeviride çevrilmişse öneridir; çeviride aynen duruyorsa (Bill Gates, Golden Gate) addır.
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright'),assert=require('assert');
 const C={en:['The long Civil War in the United States ended before they saw New Zealand and Wall Street again.','Civil War','Civil War','İç Savaş','New Zealand','He read about the Civil War yesterday evening.'],
  de:['Der Präsident wohnt im Weißen Haus und reist morgen zur Chinesischen Mauer.','Weißen Haus','Weißes Haus','Beyaz Saray','Chinesische Mauer','Das Weiße Haus ist heute sehr schön.'],

@@ -1,7 +1,7 @@
 // v1076 (kılavuz O47, Pilot 27.12 "White House"): BİRDEN ÇOK KELİMELİK ÖZEL AD tek addır. White + House ayrı kelime sayılmaz; altında adın tek anlamı (Beyaz Saray) yazar.
 // Karar TEK yerden: lxNm(l, parçalar, sıra). lxPn bunu sorar; metin, cümle listesi, ders kelimeleri, çalışma ve balon hep aynı sonucu alır.
 // 1) LX_NAMES: Türkçesi hazır adlar. Büyük harfe duyarlı: "a white house" ad değildir. a|b = seçenek. Yeni dil = yeni liste.
-// v1080–v1081 (kılavuz O48, Pilot 27.12 "Civil War, United States niye pembe?", "European Union, Roman Empire kullanılan öbekler, nasıl yok sayarsın"): LİSTEDEKİ AD PEMBE DEĞİLDİR, ÖĞRENİLECEK ÖBEKTİR.
+// v1080–v1082 (kılavuz O48, Pilot 27.12 "Civil War, United States niye pembe?", "European Union, Roman Empire kullanılan öbekler, nasıl yok sayarsın"): LİSTEDEKİ AD PEMBE DEĞİLDİR, ÖĞRENİLECEK ÖBEKTİR.
 //    Türkçesi olan her satır (Civil War, United States, European Union, Roman Empire, New Zealand) ÖBEK ÖNERİSİDİR (phrsug.js lxNmVoc ile alır): soluk mavi zemin, altında tek anlam, + ile eklenir; içindeki kelimeler kendi rengindedir, pembe olmaz.
 //    Pembe kalan tek tür: Türkçesi kendisiyle aynı olan, çevrilmeyen ad (Wall Street); satırı @ ile başlar. Yeni satırda Türkçe karşılık varsa @ KOYMA. İlk yazılış sözlük biçimidir (Weißes Haus), eklenen öbeğin adı odur.
 // 2) Listede olmayan ad (en, es): cümle ortasında yan yana büyük harfli kelimeler, en az biri sözlükteki sıradan bir kelimeyse (Golden Gate Bridge). Başlık biçimli satır ve cümle başı sayılmaz.
@@ -33,7 +33,7 @@ const LX_NAMES={
  const got=(l,parts)=>{const k=l+'|'+DV,c=parts._nm;if(c&&c.k===k)return c.m;const m=scan(l,parts);Object.defineProperty(parts,'_nm',{value:{k,m},writable:true,configurable:true});return m};
  window.lxNm=function(l,parts,i){try{if(!parts||parts.length<4)return null;return got(l,parts).get(i)||null}catch(_){return null}};
  // v1080: ad olmayan, sıradan kelimelerden kurulu birimler (öbek önerisi). Dönen: [{a,b: parça sırası, t: metindeki yazılış, c: sözlük biçimi, tr}]
- // v1081: öneri olan birimin içindeki kelime (Zealand, European) tek başına da ad sayılmaz, pembe olmaz (lingq.js lxPn sorar)
+ // v1082: öneri olan birimin içindeki kelime (Zealand, European) tek başına da ad sayılmaz, pembe olmaz (lingq.js lxPn sorar)
  window.lxNmIn=function(l,parts,i){try{if(!parts||parts.length<4)return false;const m=got(l,parts);return!!(m.vu&&m.vu.has(i))}catch(_){return false}};window.lxNmReset=()=>{for(const k in T)delete T[k]};
  window.lxNmVoc=function(l,parts){try{if(!parts||parts.length<4)return[];return got(l,parts).voc||[]}catch(_){return[]}};
  // Eklenen öbeğin (weißes haus) metindeki bütün çekimleri (Weißen Haus) bulunsun: phrsug.js ents() sorar
