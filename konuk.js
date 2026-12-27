@@ -31,10 +31,11 @@ lxGuest.sample=x=>!!x&&!x.src&&SMP.test(String(x.t||''));
 function paint(){try{document.documentElement.classList.toggle('lx-konuk',ls(G)==='1'||ls(G)==='?')}catch(e){}}
 // '?' = karar bekliyor: veri yüklenince bakılır. Kimliği silinmiş ama sözlüğü dolu bir cihaz (Pilot'un eski cihazı) konuk sayılmaz.
 const t=setInterval(()=>{try{if(ls(G)!=='?'){clearInterval(t);return}if(typeof D==='undefined'||!window.booted)return;clearInterval(t);
- if(Object.keys(D.words||{}).length>200)localStorage.removeItem(G);else localStorage.setItem(G,'1');lxGuest();paint();start()}catch(e){}},1500);
+ if(Object.keys(D.words||{}).length>200)localStorage.removeItem(G);else localStorage.setItem(G,'1');lxGuest();paint();start()}catch(e){}},120);
 const css=document.createElement('style');css.textContent='.lx-konuk .lx-hm-sec,.lx-konuk .lx-hm,.lx-konuk .lx-rep-entry,.lx-konuk .lx-data-gem,.lx-konuk .lxdg-open,.lx-konuk .lx-konuk-yok{display:none!important}';
 (document.head||document.documentElement).appendChild(css);paint();
-// Google betiği önceden yüklenir ki dokununca pencere hemen açılsın; v1060'ta örnek derse konmuş Wikipedia fotoğrafı kaldırılır
-let begun=0;function start(){if(begun)return;begun=1;try{if(!lxGuest())return;if(!lxG.has())lxG.warm().catch(()=>{});let ch=0;for(const x of D.texts||[])if(lxGuest.sample(x)&&x.cover&&x.coverSrc==='wiki'){delete x.cover;delete x.coverSrc;x.mt=Date.now();ch=1}if(ch){save();draw()}}catch(e){}}
-if(ls(G)==='1'){const w=setInterval(()=>{if(typeof D!=='undefined'&&window.booted&&typeof lxG!=='undefined'){clearInterval(w);start()}},500)}
+// Google betiği önceden yüklenir ki dokununca pencere hemen açılsın; uygulamayla gelen iki örnek ders konukta kaldırılır
+let begun=0;function start(){if(begun)return;begun=1;try{if(!lxGuest())return;if(!lxG.has())lxG.warm().catch(()=>{});const S=(D.texts||[]).filter(x=>lxGuest.sample(x));if(S.length){// v1062: konuk boş başlar; silinenler eşitlemede de silinmiş sayılır (D.gone)
+ tomb(S.map(x=>x.id));D.texts=D.texts.filter(x=>!S.includes(x));const cs=(D.courses||[]).filter(c=>S.some(x=>x.c===c.id)&&!D.texts.some(x=>x.c===c.id));tomb(cs.map(c=>c.id));D.courses=(D.courses||[]).filter(c=>!cs.includes(c));if(S.some(x=>x.id===D.last))D.last=null;cur=0;DV++;save();if(tab==='lesson'||tab==='vlesson'||tab==='course')go('home');else draw()}}catch(e){}}
+if(ls(G)==='1'){const w=setInterval(()=>{if(typeof D!=='undefined'&&window.booted&&typeof lxG!=='undefined'){clearInterval(w);start()}},120)}
 })();

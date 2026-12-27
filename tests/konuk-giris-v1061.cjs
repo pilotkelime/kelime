@@ -28,10 +28,15 @@ for(let i=0;i<60&&!(await p.evaluate(async()=>(await lxSozluk.info()).at>0&&wind
 let r=await p.evaluate(async()=>({code:S.code,token:S.token,has:lxG.has(lxG.SCOPES[2]),mail:lxG.info().email,guest:lxGuest(),card:!!(await lxSozluk.lookup('en','harbor')),ek:S.q.some(x=>x.includes("'1HOs1KN2mk_k9PDBU0pKbE1bGF01xYRoO' in parents"))}));
 assert.deepStrictEqual(r,{code:1,token:0,has:true,mail:'konuk@example.com',guest:true,card:true,ek:true});assert.deepStrictEqual(errs,[]);
 for(const[m,rx]of[['blocked',/Tarayıcı Google penceresini açtırmadı/],['noread',/görüntüleme izni işaretlenmedi/],['unshared',/konuk@example\.com hesabına açık değil/]]){({p}=await run(m));await p.click('text=Drive’a bağlan');await p.waitForFunction(s=>new RegExp(s).test(document.body.innerText),rx.source);assert.strictEqual(await p.evaluate(()=>S.token),0)}
-// örnek derse Wikipedia fotoğrafı konmaz, eskisi kalkar
-({p}=await run('ok'));r=await p.evaluate(async()=>({s:lxGuest.sample(D.texts[0])&&lxGuest.sample(D.texts[1]),c:await pageLessonCover(D.texts[0])}));assert.deepStrictEqual(r,{s:true,c:null});
-await p.evaluate(async()=>{D.texts[0].cover='x.jpg';D.texts[0].coverSrc='wiki';save();await flush()});await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&D.texts[0]&&!D.texts[0].cover);
+// v1062: konuk BOŞ başlar (örnek ders yok, silinmişler D.gone'da); 'Tümü' depodaki kategorileri gösterir, hiçbir şey kendiliğinden eklenmez
+({p}=await run('ok'));await p.waitForFunction(()=>!D.texts.length&&!D.courses.length);r=await p.evaluate(()=>({gone:D.gone.length>=2}));assert.deepStrictEqual(r,{gone:true});
+await p.evaluate(()=>go('home'));await p.waitForFunction(()=>/Henüz İngilizce dersin yok/.test(document.body.innerText)&&!/Çalışmaya devam et/.test(document.body.innerText));
+await p.evaluate(()=>{tab='lib';libSet('courses')});await p.click('text=Drive’a bağlan');await p.waitForFunction(()=>/Hazır dersler/.test(document.body.innerText)&&/Deneme kursu/.test(document.body.innerText));
+r=await p.evaluate(()=>({n:D.texts.length,x:document.documentElement.scrollWidth<=innerWidth}));assert.deepStrictEqual(r,{n:0,x:true});if(process.env.SHOT)await p.screenshot({path:process.env.SHOT});
+// ders eklenince olağan kütüphane; yeniden açılışta örnekler geri gelmez
+await p.evaluate(async()=>{D.texts.push({id:'kk1',l:'en',t:'A real lesson about ships.',n:'Benim dersim',src:'text'});ensureCourses();save();await flush();draw()});assert.ok(await p.evaluate(()=>!document.querySelector('#depoList')));
+await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);await p.waitForTimeout(800);assert.deepStrictEqual(await p.evaluate(()=>D.texts.map(t=>t.id)),['kk1']);
 // konuk olmayan cihaz: eski sessiz yol ve ada göre arama aynen
-({p}=await run('ok',''));r=await p.evaluate(async()=>{localStorage.setItem('lexora-gclient','x.apps.googleusercontent.com');localStorage.setItem('lexora-gemtok',JSON.stringify({tok:'T',exp:Date.now()+3e6}));S.q=[];await lxSozluk.sync(false);await depoRefresh();const o={par:S.q.some(x=>x.includes('in parents')),n:S.q.length>=3};localStorage.removeItem('lexora-gemtok');try{await lxDriveRoTok(true)}catch(e){}o.token=S.token;o.code=S.code;return o});
+({p}=await run('ok',''));assert.strictEqual(await p.evaluate(()=>D.texts.length),2);r=await p.evaluate(async()=>{localStorage.setItem('lexora-gclient','x.apps.googleusercontent.com');localStorage.setItem('lexora-gemtok',JSON.stringify({tok:'T',exp:Date.now()+3e6}));S.q=[];await lxSozluk.sync(false);await depoRefresh();const o={par:S.q.some(x=>x.includes('in parents')),n:S.q.length>=3};localStorage.removeItem('lexora-gemtok');try{await lxDriveRoTok(true)}catch(e){}o.token=S.token;o.code=S.code;return o});
 assert.deepStrictEqual(r,{par:false,n:true,token:2,code:0});
 console.log('konuk-giris-v1061 OK');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
