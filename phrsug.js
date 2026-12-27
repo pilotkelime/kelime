@@ -24,7 +24,7 @@
    for(const f of(typeof toks[0]==='string'?[toks[0]]:toks[0]))(idx.get(f)||idx.set(f,[]).get(f)).push(e)}
   return{idx,canon}}
  function load(l){const e=L[l]=L[l]||{};if(e.p)return e.p;
-  return e.p=fetch('phr-'+l+'.txt').then(r=>{if(!r.ok||/\b(?:text\/html|application\/xhtml\+xml)\b/i.test((r.headers&&r.headers.get('content-type'))||''))throw 0;return r.text()}).then(t=>{e.d=parse(l,t)}).catch(()=>{e.d=null;e.miss=1})}
+  return e.p=fetch('phr-'+l+'.txt').then(r=>{if(!r.ok||/\b(?:text\/html|application\/xhtml\+xml)\b/i.test((r.headers&&r.headers.get('content-type'))||''))throw 0;return r.text()}).then(t=>{e.d=parse(l,t)}).catch(()=>{/* v1080: öbek listesi olmayan dilde de (es, el) addan gelen öneriler (Casa Blanca) çalışır */e.d=typeof lxNmVoc==='function'&&typeof LX_NAMES==='object'&&LX_NAMES[l]?parse(l,''):null;e.miss=1})}
  const on=()=>{try{return readerPrefs().phSug!==false}catch(_){return true}};
  let TXM=null,TXN=-1;const txById=id=>{try{if(!TXM||TXN!==D.texts.length||TXM.src!==D.texts){TXM=new Map();TXM.src=D.texts;TXN=D.texts.length;for(const x of D.texts)if(x&&x.id!=null)TXM.set(String(x.id),x)}return TXM.get(String(id))||null}catch(_){return null}};
  const eq=(p,x)=>typeof p==='string'?p===x:p.has(x);
@@ -59,7 +59,7 @@
   return null}
  // Kayıtlı öbeğin eşleşme biçimleri: listedeki kalıplar; listede olmayan "fiil + parça" (tear down) kendiliğinden aynı kuralı alır → Pilot'un eklediği her phrasal verb'de çalışır
  const PART=/^[a-z]+ (?:up|down|out|off|on|in|over|away|back|apart|together|around|through)$/,NOSEP=/^(?:be|go|come|get|look|stand|sit|lie|fall|run|grow|depend|rely|live|believe|result|succeed|stay|wait|act|log|sign|step|walk|move|hold|carry|keep|insist|focus|agree|happen|rise|hurry)\s/,AUTO=new Map();
- function ents(l,ph){const c=nrm(ph),e=L[l],a=e&&e.d&&e.d.canon.get(c);if(a)return a;if(l!=='en'||!PART.test(c)||NOSEP.test(c))return[];
+ function ents(l,ph){const c=nrm(ph),e=L[l],a=e&&e.d&&e.d.canon.get(c);if(a)return a;{const ne=typeof lxNmEnt==='function'&&lxNmEnt(l,c);if(ne)return[ne]}if(l!=='en'||!PART.test(c)||NOSEP.test(c))return[];
   let r=AUTO.get(c);if(!r){const[v,p]=c.split(' ');AUTO.set(c,r=[{toks:[new Set(INF.en(v)),p],n:2,c,gp:1,gk:1}])}return r}
  // Tek kelimelik sözlük karşılığı olan ayrılan fiiller (anrufen): markPhrases ve lxPhrasesIn boşluksuz anahtarı da öbek sayar
  const solo=l=>{const e=L[l];if(!e||!e.d)return[];return e.d.solo||(e.d.solo=[...e.d.canon.keys()].filter(k=>k.indexOf(' ')<0))};
@@ -90,20 +90,23 @@
  function match(l,tx,free,gt){const d=L[l].d,M=[];for(let i=0;i<tx.length;i++){const c=d.idx.get(tx[i]);if(!c)continue;
    for(const e of c){const ix=fit(l,e,tx,i,gt);if(!ix||!ix.every(free))continue;const z=ix[ix.length-1]+1;if(notPh(l,tx,ix,gt))continue;
     const a=D.words[l+':'+nrm(e.c)],b=D.words[l+':'+tx.slice(i,z).join(' ')];M.push({i,n:ix.length,ix,z,sp:z-1-i,c:e.c,q:!!((a&&a.s)||(b&&b.s))})}}
+  /* v1080 (O48): sıradan kelimelerden kurulu adlar (Civil War, United States) öbek önerisidir. Karar adlar.js'te (lxNmVoc); büyük harf orada aranır, bu yüzden kelimelerin asıl yazılışı (tx.raw) gerekir */
+  if(tx.raw&&typeof lxNmVoc==='function')try{const p=[''];for(let i=0;i<tx.length;i++){if(i){const g=gt(i);p[p.length-1]=g==null?'\n':g}p.push(tx.raw[i],'')}
+   for(const r of lxNmVoc(l,p)){const i=(r.a-1)/2,n=(r.b-r.a)/2+1,ix=[];for(let j=0;j<n;j++)ix.push(i+j);if(!ix.every(free))continue;const a=D.words[l+':'+nrm(r.c)],b=D.words[l+':'+nrm(r.t)];M.push({i,n,ix,z:i+n,sp:n-1,c:r.c,q:!!((a&&a.s)||(b&&b.s))})}}catch(_){}
   return pick(M)}
  // Ders kelimeleri penceresindeki "Öbek önerisi" listesi: {t:kök öbek, st:cümle, sf:metindeki biçim, key, phr:true}; mavi/bilinen sayılarına girmez
  window.lxPhSugRows=function(x){if(!x||!on())return[];const l=x.l,e=L[l];if(!e||!e.d)return[];const out=[],by=new Map(),seen=D.phSeen||{},S=x.cues&&x.cues.length?x.cues.map(c=>String(c.t||'')):sentsOf(x).map(([a,b])=>x.t.slice(a,b).trim());
-  window.__pnX=x;try{for(const[j,st]of S.entries()){const pp=st.split(/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*|\d+)/u),ws=[];for(let i=1;i<pp.length;i+=2)ws.push(i);const tx=ws.map(i=>nrm(pp[i]));
+  window.__pnX=x;try{for(const[j,st]of S.entries()){const pp=st.split(/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*|\d+)/u),ws=[];for(let i=1;i<pp.length;i+=2)ws.push(i);const tx=ws.map(i=>nrm(pp[i]));tx.raw=ws.map(i=>pp[i]);
    for(const m of match(l,tx,i=>{const t=pp[ws[i]];if(lxPn(t,pp,ws[i],l)===true)return false;try{return!lxPhOf(l,t,st)}catch(_){return true}},i=>pp[ws[i]-1])){if(m.q)continue;
     const key=l+':'+nrm(m.c);const sf=st.slice(pp.slice(0,ws[m.i]).join('').length,pp.slice(0,ws[m.z-1]+1).join('').length),had=by.get(key);if(had){had.occ.push({j,w:sf});continue}const sv=seen[key],o=sv!=null&&txById(sv);if(o&&o.done)continue;const row={t:m.c,key,st,sf,phr:true,occ:[{j,w:sf}]};by.set(key,row);out.push(row)}}}finally{window.__pnX=null}return out};
  // Kelime bu cümlede sık bir öbeğin içindeyse öbeği verir (ders kelimeleri listesi: "front" satırında "in front of · önünde")
- window.lxPhInSent=function(l,t,st){try{const e=L[l];if(!e||!e.d)return'';const pp=String(st).split(/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*|\d+)/u),ws=[];for(let i=1;i<pp.length;i+=2)ws.push(i);const tx=ws.map(i=>nrm(pp[i])),M=match(l,tx,()=>true,i=>pp[ws[i]-1]),w=nrm(t);
+ window.lxPhInSent=function(l,t,st){try{const e=L[l];if(!e||!e.d)return'';const pp=String(st).split(/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*|\d+)/u),ws=[];for(let i=1;i<pp.length;i+=2)ws.push(i);const tx=ws.map(i=>nrm(pp[i]));tx.raw=ws.map(i=>pp[i]);const M=match(l,tx,()=>true,i=>pp[ws[i]-1]),w=nrm(t);
   let c='';for(let i=0;i<tx.length;i++){if(tx[i]!==w)continue;const m=M.find(m=>m.ix.includes(i));if(!m)return'';c=m.c}return c}catch(_){return''}};
  window.lxPhSugOn=on;window.lxPhSugReady=l=>!!(L[l]&&L[l].d!==undefined);
  // markPhrases'in sonunda çağrılır: kayıtlı öbeklerin (data-ph) üstüne ASLA yazmaz
  window.lxPhSug=function(box,l){if(!box||!box.querySelectorAll)return;clean(box);const vis=on(),e=L[l];
   if(!e||e.d===undefined){load(l).then(()=>{if(L[l].d&&box.isConnected)try{window.lxPhSug(box,l);/* kelime altı anlamlar listeden önce çizildiyse öbek kuralıyla yenilensin */if((readerPrefs().gloss||'off')!=='off'){clearTimeout(window.__phRr);window.__phRr=setTimeout(()=>{try{lxGlossRefresh()}catch(_){}},60)}}catch(_){}});return}
-  if(!e.d)return;const sp=wordSpans(box),tx=sp.map(s=>nrm(s.textContent)),M=match(l,tx,i=>!sp[i].dataset.acr&&sp[i].dataset.ph==null&&!sp[i].classList.contains('pn'),i=>gapText(sp[i-1],sp[i]));
+  if(!e.d)return;const sp=wordSpans(box),tx=sp.map(s=>nrm(s.textContent));tx.raw=sp.map(s=>s.textContent);const M=match(l,tx,i=>!sp[i].dataset.acr&&sp[i].dataset.ph==null&&!sp[i].classList.contains('pn'),i=>gapText(sp[i-1],sp[i]));
   // v869 (Pilot: "gördüğüm öneriyi eklemediysem tekrar sormasın"): öbek, ilk görüldüğü derste önerilir; o ders BİTİNCE bir daha hiçbir derste önerilmez.
   // Ders bitmeden öneri durur (yarıda bırakılan derste kaybolmaz). D.phSeen[dil:öbek]=ilk görüldüğü dersin kimliği; ders silinmişse öbek yeniden önerilebilir.
   let lid=null,nw=0;try{const x=(tab==='lesson'||tab==='vlesson')&&D.texts[cur];if(x&&x.id!=null&&x.l===l&&!x.done)lid=String(x.id)}catch(_){}const seen=D.phSeen=D.phSeen||{};

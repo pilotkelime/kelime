@@ -2141,3 +2141,10 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - lxClaudeApply: firstFill = anlam yok YA DA lxClaudeStub (yalnız hızlı tek çeviri). v1018 yalnız !oldTr'ye bakıyordu; Claude/Drive cevabı taslağın üstüne gelince anlamlar 1 oluyordu (✓ kelime lxSlFix ile 1'e iniyordu). Depo yolu tr'yi önce sildiği için etkilenmiyordu.
 - Onarım: lxSlLost (s=1, lv 2–4, cfx, bütün sl=1, anlam kartı yok) → sl=lv; D.slFixV=2. ✓ iken 1'e düşmüş kelimeler ayırt edilemez, onarılamaz.
 - Test: tests/isaret-seviyesi-kalir-v1079.cjs (60 durum + onarım + A7).
+
+
+## 27.12.2026 — v1080: pembe yalnız gerçek özel ad (O48) — Pilot 18:07
+- adlar.js LX_NAMES: @ ile başlayan satır gerçek ad (pembe, lxNm). @ olmayan satır sıradan kelimelerden kurulu → lxNm DÖNMEZ, lxNmVoc verir; phrsug.js match() bunları öneri olarak ekler (tx.raw = kelimelerin asıl yazılışı şart; üç çağıran da veriyor). Yeni satırda her kelime sıradan kelimeyse @ koyma; ilk yazılış sözlük biçimi.
+- Eklenen öbeğin çekimleri: ents() → lxNmEnt. Küçük harfli anahtarın anlamı: lxNmTr küçük harf yedeği (yalnız @ olmayanlar).
+- phr-<dil>.txt olmayan dilde (es, el) LX_NAMES varsa boş liste ile eşleştirici çalışır.
+- Listede olmayan dizi: all = her kelime lxCmn'de + ders çevirisi var + kelime çeviride aynen yok → öneri; değilse ad (eski). Çevirisi yarım derste henüz çevrilmemiş cümlede kişi adı (Bill Gates gibi iki sıradan kelime) öneri görünebilir; çeviri gelince düzelir.
