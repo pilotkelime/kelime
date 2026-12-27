@@ -2106,3 +2106,7 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - langs.js es kaydı (core değil, Dil ekle’den), freq-es.txt (wordfreq best, 100k), webLang es kelimeleri, lxWordsLang es (ñ, á í ó ú, el/los/las).
 - tools/depo-ozgun.py: "cümle | Türkçesi" metninden depo paketi; kurs kimliği 7100000000000+. Paket: lexora-ozgun-ispanyolca-a1-01.json.
 - LingQ’dan otomatik toplama YAPILMADI: koşulları (F.10) kazımayı yasaklıyor. Yeni dersler kaynağın kendisinden ya da özgün yazılır.
+
+## 27.12.2026 — v1072: ¡ ¿ ve « » düzeltmesi
+- depo-ozgun.py girdisinde her satır TEK cümle olmalı (packTrs çeviriyi satırın ilk cümlesine koyar); test bunu denetler (bad).
+- v1067’den önceki hâlde de başarısız olan testler: cumle-otomatik-gec-v1048, name-echo-v816, pen-page-inline-v969, sentence-controls (nedenine bakılmadı).

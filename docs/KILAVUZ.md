@@ -434,6 +434,7 @@ Eşitleme arka planda, sessizce ve soru sormadan çalışır.
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 27.12 | v1072 | “¡” ve “¿” işaretinden sonraki kelime özel ad sanılmıyor; « » tırnağı bütün dillerde kendi cümlesinde kalıyor | lingq.js `lxNameCtx`; library.js `sentsOf`, `pagesOf`; test ispanyolca-v1067 | D2 O24 |
 | 27.12 | v1067 | İspanyolca eklendi: dil kaydı, 100.000 kelimelik sıklık listesi, dil algılama; depoya 12 derslik özgün A1 kursu | langs.js, freq-es.txt, weblesson.js, importer.js, ai.js, sw.js, yedek.js, tools/depo-ozgun.py; test ispanyolca-v1067 | D2 D1 |
 | 27.12 | v1071 | Sıfırlama gerçek hesapta 401 veriyordu (anahtar biçimi), düzeldi; konukta otomatik eşitleme açık başlıyor ve ilk eşitleme bitene kadar kendiliğinden deneniyor (kayıtlar hesaba hiç gitmemişti); test konuk-esitle-v1071 gerçek eşitleme kodunu dosya tutan sahte Drive ile çalıştırır | konuk.js | D3 |
 | 27.12 | v1070 | Sıfırlama penceresi silinecek hesabın adresini yazıyor; tablet yazı boyu yatayda da korunuyor (711–1280 genişlikte denendi) | konuk.js, library.js, lexora-theme.css | D3 |

@@ -284,7 +284,7 @@ function setLast(l){const t=D.texts[D.texts.length-1];t.id=t.id||uid('t');t.c=pi
 // sayfalar
 const pgCache={},PGW=75;
 // v986: önbellek metnin kendisiyle doğrulanır — aynı uzunlukta ama cümleleri yer değiştirmiş metin (My Mistakes yeniden sıralandı) eski sınırlarla kesilip kelimeler bölünüyordu
-function pagesOf(t){const key=t.id+':'+t.t.length;if(pgCache[key]&&pgCache[key]._s===t.t)return pgCache[key];const out=[],re=/[^.!?\n]*(?:[.!?]+["'”’)]*|\n+|$)\s*/g;let st=0,cnt=0,m;
+function pagesOf(t){const key=t.id+':'+t.t.length;if(pgCache[key]&&pgCache[key]._s===t.t)return pgCache[key];const out=[],re=/[^.!?\n]*(?:[.!?]+["'”’)«»]*|\n+|$)\s*/g;let st=0,cnt=0,m;
  while((m=re.exec(t.t))&&m[0]){cnt+=(m[0].match(/[\p{L}]+/gu)||[]).length;const end=m.index+m[0].length;if(cnt>=PGW||/\n\s*\n/.test(m[0])&&cnt>=PGW/2){out.push([st,end]);st=end;cnt=0}if(re.lastIndex>=t.t.length)break}
  if(st<t.t.length&&t.t.slice(st).trim())out.push([st,t.t.length]);if(!out.length)out.push([0,t.t.length]);out._s=t.t;return pgCache[key]=out}
 // LingQ okuyucu: üstte ilerleme + coin, metin kutusuz; altta sesli okuma çubuğu; sayfayı kaydırarak çevir
@@ -333,7 +333,7 @@ let LAY=null;
 // Konuşmacı yalnızca metnin kendisi belli ediyorsa işaretlenir ("Richard: …" ya da tire ile başlayan cümle); altyazıda konuşmacı bilgisi yoktur.
 const LX_SPK_RX=/^\s*(?:[-–—]\s+\S|\p{Lu}[\p{L}.'’-]{0,18}(?:\s+[\p{Lu}\d][\p{L}\d.'’-]{0,18}){0,2}\s?:\s+\S)/u,LX_END_RX=/[.!?…]["'”’)\]]*\s*$/;
 function lxSpkStart(t){return LX_SPK_RX.test(String(t||''))}
-function lxDialogueLike(list){const a=(list||[]).map(t=>String(t||'').trim()).filter(Boolean);if(a.length<6)return false;let w=0,q=0,sp=0;a.forEach(t=>{w+=t.split(/\s+/).length;if(/[?!]["'”’)]*$/.test(t))q++;if(lxSpkStart(t))sp++});const avg=w/a.length;return sp/a.length>=.12||avg<=6.5||(avg<=9.5&&q/a.length>=.15)}
+function lxDialogueLike(list){const a=(list||[]).map(t=>String(t||'').trim()).filter(Boolean);if(a.length<6)return false;let w=0,q=0,sp=0;a.forEach(t=>{w+=t.split(/\s+/).length;if(/[?!]["'”’)«»]*$/.test(t))q++;if(lxSpkStart(t))sp++});const avg=w/a.length;return sp/a.length>=.12||avg<=6.5||(avg<=9.5&&q/a.length>=.15)}
 // v986: My Mistakes her ayarda cümle başına bir satır (hata cümleleri birbirine yapışmaz)
 function lxPageFlow(x,video){if(x&&x.src==='hatalar')return'lines';const k=readerPrefs().pageFlow||'auto';if(k==='flow')return'flow';const key=x.id+':'+(video?'v':'t')+':'+(video?(x.cues||[]).length:x.t.length);window._lxPfC=window._lxPfC||{};let c=window._lxPfC[key];if(c&&!video&&c._s!==x.t)c=null;
  if(!c){let list;if(video){list=(x.cues||[]).map(q=>q.t);const ends=list.filter(t=>LX_END_RX.test(t)).length;c={ok:list.length>0&&ends/list.length>=.6}}else{list=sentsOf(x).map(([a,b])=>x.t.slice(a,b));c={ok:true,_s:x.t}}c.dlg=c.ok&&lxDialogueLike(list);window._lxPfC[key]=c}
@@ -818,7 +818,7 @@ function lessonHead(x){const c=courseOf(x.c);return`<div class="phead"><button t
 
 // Cümle modu (LingQ): cümle cümle okuma, çeviri, sesli okuma
 const snCache={};
-function sentsOf(t){const key=t.id+':'+t.t.length;if(snCache[key]&&snCache[key]._s===t.t)return snCache[key];const out=[],re=/[^.!?\n]*(?:[.!?]+["'”’)]*|\n+|$)[ \t]*/g;let m;
+function sentsOf(t){const key=t.id+':'+t.t.length;if(snCache[key]&&snCache[key]._s===t.t)return snCache[key];const out=[],re=/[^.!?\n]*(?:[.!?]+["'”’)«»]*|\n+|$)[ \t]*/g;let m;
  const raw=[];while((m=re.exec(t.t))&&m[0]){raw.push([m.index,m.index+m[0].length]);if(re.lastIndex>=t.t.length)break}
  /* v1039 (kılavuz O34, Pilot 27.12: "It has about 1." | "5 million people": "1.5 milyon ama cümle nokta bitti anlıyor"): her nokta cümle sonu değildir; yanlış bölünen parçalar birleştirilir */
  for(let i=0;i<raw.length-1;){if(lxDotJoin(t.t,raw[i][1],t.l)){raw[i][1]=raw[i+1][1];raw.splice(i+1,1)}else i++}
