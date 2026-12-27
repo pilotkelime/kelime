@@ -2076,3 +2076,7 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - logAct('lq'|'up'|'kn') artık ETKİSİZ; bu üçü lxStatScan'den gelir (D.dst: gün başındaki hâl; eşitlemeye girmez). D.words'ü toplu değiştiren kod sonunda lxStatBase(), tek kelime dışarıdan gelirse lxStatPut(k) çağırır.
 - D.log ve D.wcst eşitlemede tek tarafın kazandığı anahtardı; şimdi üç yönlü toplam (base.lg) / en büyük.
 - knownRoots → lxKnMap(l).size; kartsız bilinen biçim findLemma + kök kartındaki çekimler (ar) + de umlaut çoğulu ile bağlanır. Kökü hiç kartlı olmayan biçimler (geht+gehst, gehen kartı yok) hâlâ ayrı sayılır: sıklık listesiyle tahmin yanlış birleştirir, kullanıcı kararı bekliyor.
+
+
+## 27.12.2026 — v1057: listeden açılan pencere dairenin yanında — Pilot 11:41
+- lxRowPeek → pk._row (satırın data-t'si); konum rowRect'ten gelir, liste yenilenince yeni daire bulunur. Bu yolda cümledeki kelime çerçevelenmez. Test: tests/liste-daire-pencere-v1057.cjs.
