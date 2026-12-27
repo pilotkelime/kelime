@@ -258,3 +258,10 @@ body.rdscrollmode{overflow-x:clip}
 /* v1041: Tam ekran okuma (ayar açık + alt çubuk gizli): üst menü de gizlenir. Videonun kendisine dokunulmaz. */
 body.lx-full #v .vlhead:not(:has(.vlplayer)),body.lx-full #v .vlhead .vtop,body.lx-full #v .vl-youtube-wrap.lxrow,body.lx-full #v #vsent .vl-sentence-head{display:none!important}
 body.lx-full #v{padding-top:max(10px,env(safe-area-inset-top))}
+/* v1043: Eksik anlam penceresi — anlamın altında gizli karşılıklar (kaldırılabilir), altta "gizli karşılık yap" anlam düğmeleri */
+.wa-hid{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 6px}
+.wa-hid small{font-size:12.5px;opacity:.7}
+.wa-hid button{width:auto;min-height:36px;margin:0;padding:2px 8px 2px 12px;display:inline-flex;align-items:center;gap:4px;border:1.5px dashed var(--line);border-radius:18px;background:transparent;color:var(--fg);font-size:14px;font-weight:600}
+.wa-hid button svg{width:16px;height:16px;opacity:.7}
+.wa-hp{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.wa-hp .wa-chips button{text-align:left;border-style:dashed}

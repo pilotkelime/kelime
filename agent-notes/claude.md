@@ -2027,3 +2027,8 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - rdPosBack: 4 sn ResizeObserver, kullanıcı dokununca bırakır.
 - Benden bağımsız kırık: lesson-actions-v796 (menüde 'Dersi düzenle' fazladan), player-browser-v795, settings-anki-v797, lw-next-v960 (hız).
 - 27.12 v1042: O37 dış sözlükten dönüş: karttaki .dict a tıklanınca localStorage['lexora-dict-return'] yazılır; visibilitychange (350 ms) ve boot sonunda lxDictReturn okuyup siler. Kartın neden kapandığı telefonda KANITLANMADI (tahmin: Android sayfayı bellekten atıyor). K27 DeepL cümlesi tek yerden: lxLinkSent; w.ex ' / ' ile birleşik olduğu için doğrudan kullanma.
+
+## 27.12.2026 — v1043: Eksik anlam penceresinde gizli karşılık — Pilot 08:19
+- Eski kart içi “➕ Anlam ekle” kutusunda (lingq.js addMeanOpen, artık hiçbir yerden açılmıyor) “Gizli karşılık” düğmesi vardı; yeni pencerede (sozlukekle.js) yalnız doğrulama BAŞARISIZ olunca çıkan bir bağlantıydı. Doğrulanan kelime (obje) hep yeni anlam kuyruğuna gidiyordu.
+- Artık pencerenin altında anlam düğmeleri: dokun → altAdd(w,i,…). `listH` gizlileri gösterir/kaldırır. Eski 'alt' bağlantısı kalktı (çift seçenek olmasın).
+- check()'ten sonra on() bütün [data-a] düğmelerini yeni işleve bağlıyordu, çeviri düğmeleri (data-a=k) ölüyordu → S.act + senseAct.
