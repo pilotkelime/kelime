@@ -287,3 +287,18 @@ button.lx-gramtile:not(#_):not(:disabled){--c:#7c3aed;border:1.5px solid color-m
 @media(max-width:404px){#v .lxrow.lxrow.lxrow:has(.vl-media-pill){--k:37px;--g:60px}#v .lxrow.lxrow.lxrow:has(.vl-media-pill) .vsb{gap:3px!important}}
 @media(max-width:372px){#v .lxrow.lxrow.lxrow:has(.vl-media-pill) .vsb>.lx-gl-pill{font-size:9.5px!important;gap:1px!important}#v .lxrow.lxrow.lxrow:has(.vl-media-pill){--k:38px;--g:53px;grid-template-columns:36px minmax(0,1fr)}#v .lxrow.lxrow.lxrow:has(.vl-media-pill) .vsb>.lx-gl-pill svg{width:16px!important}#v .lxrow.lxrow.lxrow:has(.vl-media-pill) .vl-time{width:36px;min-width:0}#v .lxrow.lxrow.lxrow:has(.vl-media-pill) .vsb{gap:2px!important}}
 @media(max-width:348px){#v .lxrow.lxrow.lxrow:has(.vl-media-pill){--k:34px;--g:52px}}
+/* v1051 (Pilot 27.12: "Mavi yazısı tam ortalı değil"; "eklediğin tuşu öbür tuşların yanına getir"): üst satır metnin yazı tipini devralıyordu (Klasik, Eş aralıklı… seçilince yazı kutuya sığmıyordu); düğmeler hep uygulama yazı tipiyle */
+#v .lxrow.lxrow,#v .lxrow.lxrow :is(button,span,small,b,i,div){font-family:Inter,"Avenir Next",system-ui,-apple-system,sans-serif!important;font-style:normal!important;letter-spacing:normal!important;word-spacing:normal!important}
+#v :is(.lxrow.lxrow.lxrow .vsb,.rd-pills)>.lx-gl-pill:not(#_):not(#_){font-size:10px!important;gap:3px!important}
+#v :is(.lxrow.lxrow.lxrow .vsb,.rd-pills)>.lx-gl-pill:not(#_):not(#_) svg{width:17px!important;height:17px!important;flex:none;margin-left:-1px!important}
+#v :is(.lxrow.lxrow.lxrow .vsb,.rd-pills)>.lx-gl-pill:not(#_):not(#_) .gld{width:10px;height:10px}
+/* dar yerde "Mavi / Sarı" sözcüğü gizlenir, renkli nokta yeter ("Mavi + sarı"da da yalnız noktalar var) */
+@media(max-width:404px){#v .lxrow.lxrow.lxrow:has(.vl-media-pill) .vsb>.lx-gl-pill.on:not(#_) span{font-size:0}#v .lxrow.lxrow.lxrow:has(.vl-media-pill) .vsb>.lx-gl-pill.on:not(#_) .gld{width:12px;height:12px}}
+@media(max-width:372px){#v .lxrow.lxrow.lxrow .vsb>.lx-gl-pill:not(#_):not(#_):not(#_),#v .rd-pills>.lx-gl-pill:not(#_):not(#_):not(#_){font-size:9.5px!important;gap:2px!important}#v .lxrow.lxrow.lxrow .vsb>.lx-gl-pill:not(#_):not(#_):not(#_) svg{width:15px!important}}
+#v :is(.lxrow.lxrow.lxrow .vsb,.rd-pills)>.lx-gl-pill:not(#_) span{display:inline-flex;align-items:center;justify-content:center;gap:3px;line-height:1;white-space:nowrap;margin:0}
+/* alt çubuk açıkken oynat tuşunun ayrılmış boş yeri en sola geçer: otomatik geç düğmesi tekrar tuşunun hemen yanında durur (öbür düğmelerin yeri değişmez) */
+body:not(.vl-controls-collapsed):not(.vmini) #v .lxrow.lxrow.lxrow .lx-an+.vl-compact-play:not(#_),body.vmini.vl-novideo:not(.vl-controls-collapsed) #v .lxrow.lxrow.lxrow .lx-an+.vl-compact-play:not(#_){order:-1}
+@media(max-width:372px){#v .lxrow.lxrow.lxrow .vl-time.long:not(#_){font-size:10.5px!important;letter-spacing:-.04em!important}}
+/* hız yazısı (0.75x, 1.25x) kutusuna sığar */
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vl-speed:not(#_):not(#_){letter-spacing:-.03em!important}
+body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vl-speed.long:not(#_):not(#_){font-size:13px!important}
