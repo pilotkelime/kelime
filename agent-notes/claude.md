@@ -2124,3 +2124,6 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 
 ## 27.12.2026 — v1075: aylık kopya ve uygulama kopyası düzeltmesi
 - yedek.js ayGet: iş kaydındaki boy eskirse (lxAnaPush dosyayı yerinde yeniler) Drive'daki şimdiki boy alınır. appCopy önce caches.match: sw.js gezinme dışı HTML isteğine 503 döner.
+
+## 27.12.2026 — v1076: birden çok kelimelik ad (O47) — Pilot 16:48
+- Tek karar lxNm(l,parts,i) (adlar.js); lxPn en başta onu sorar. tokHtml data-nm / data-acr / data-ns yazar; balon ve kart data-acr üzerinden adın bütününü açar. Yeni ad eklemek: LX_NAMES satırı.
