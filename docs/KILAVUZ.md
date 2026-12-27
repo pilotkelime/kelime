@@ -432,6 +432,7 @@ Her şey sade, ortalı ve tek yerdedir; aynı işi yapan iki düğme olmaz.
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 27.12 | v1100 | Gece ölçümü: 266 videolu ders ölçüldü, 259’unda yazı videoyla eşlendi, bunların 14’üne düzeltme dosyası eklendi | vidsync | L4 L16 |
 | 27.12 | v1099 | Ders sonda bekliyor (Tekrar dinle, Dersi Bitir, Sonraki ders); en son açılan ders “Çalışmaya devam et”te başta kalıyor, sıradaki yanında | library.js `vlFinishCta`, `lxContNext`, `lxLastLesson`, `lxRePct`; libshelf.js; test ders-sonu-bekler-v1099 | L39 L40 |
 | 27.12 | v1086 | Keşfet’in başında “Videolu dersler” rafı; depoya 127 Almanca videolu ders (Terra X, 5 kurs) | depo.js `vidCourses`; test video-raf-v1086 | L37 |
 | 27.12 | v1085 | Oynatıcı video dosyasını (mp4) da görüntüsüyle oynatıyor; ders ekleme, depo önizlemesi ve video simgesi bunu tanıyor | library.js `lxMp4`; lingqlib.js `lqAudioPlayer`; depo.js, libshelf.js, ai.js; test video-dosyasi-v1085 | L37 L3 |
