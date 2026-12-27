@@ -271,4 +271,7 @@ button.lx-gramtile:not(#_):not(:disabled){--c:#7c3aed;border:1.5px solid color-m
 /* ders sonu geri düğmesi: çerçeveli, uygulamanın öteki geri düğmeleriyle aynı boy (44 px) */
 .lxfin .lxfin-top>button.lxfin-x:not(#_){width:44px;height:44px;border-radius:14px!important;border:1.5px solid color-mix(in srgb,var(--fg,#10243d) 30%,transparent)!important;background:var(--card,#fff)!important;color:var(--fg,#10243d)!important;font-size:22px;font-weight:800;line-height:1;box-shadow:0 1px 2px rgba(16,36,61,.08)!important}
 :root[data-theme="dark"] .lxfin .lxfin-top>button.lxfin-x:not(#_){background:color-mix(in srgb,var(--fg,#fff) 8%,transparent)!important}
-.lxfin .lxfin-top>button.lxfin-home svg{width:24px;height:24px;stroke:currentColor}
+/* v1047 (L30, Pilot 27.12: "bizim home simgesiyle olsun; çarpı ortalı ve kalın"): simgeler tam ortada. Videolu derste ekran .msh penceresinde açılır, onun yan boşluğu (14 px) simgeleri sağa itiyordu; beğeni düğmeleri de aynı. */
+.lxfin .lxfin-top>button.lxfin-x:not(#_),.lxfin .lxfin-like button:not(#_){padding:0!important;display:grid!important;place-items:center!important}
+.lxfin .lxfin-top>button.lxfin-x svg{width:22px;height:22px;margin:0!important;display:block}
+.lxfin .lxfin-top>button.lxfin-home svg{width:34px;height:34px}.lxfin .lxfin-like button svg{margin:0!important;display:block}
