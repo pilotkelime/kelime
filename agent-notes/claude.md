@@ -2055,6 +2055,6 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - gramPlay room(): sonuç alanı cevaptan önce ölçülür, .sm-foot baştan o kadar yer tutar. İpucu/çeviri baştan yazılı ama visibility:hidden (.sm.ansd açar). fit1 iken cevaptan sonra lFit çağrılmaz.
 - soAuto() (so().autoNext, ilk hâli kapalı): smAuto ve Öğren'in 1,1 sn geçişi tek ayara bağlı. q.hold: neden okunurken geçmez.
 - study-one-screen-v916 güncellendi. Test: tests/devam-bekler-v1051.cjs.
-## 27.12.2026 — v1051: üst satır hizası — Pilot 09:16
+## 27.12.2026 — v1052: üst satır hizası — Pilot 09:16
 - .lxrow, #vsent içinde olduğu için okuma yazı tipini devralıyordu; artık uygulama yazı tipi. Oynat gizliyken ayrılmış yeri `order:-1` ile en sola gider (display:none yapma: düğme ölçen testler ve O8).
 - lesson-row-v935: lx-an çubuk açık/kapalı arasında bir düğme kayar, bu bilerek.
