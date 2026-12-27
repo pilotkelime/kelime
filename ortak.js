@@ -1,4 +1,4 @@
-// v1066: ORTAK KELİME VE METİN TEMELİ (Pilot 27.12, kızının ilk dersi: "Introduce, Yourself, Road" özel ad sanılmıştı; başlıkta ** işaretleri vardı)
+// v1068: ORTAK KELİME VE METİN TEMELİ (Pilot 27.12, kızının ilk dersi: "Introduce, Yourself, Road" özel ad sanılmıştı; başlıkta ** işaretleri vardı)
 // 1) lxCmn: sıradan kelimeler (özel ad olmayanlar). Özel ad kararı eskiden yalnız KULLANICININ sözlüğüne bakıyordu; sözlüğü boş kullanıcıda her büyük harfli kelime ad sanılıyordu.
 //    Listeler: common-en.txt, common-ru.txt (sıklık listesi ∩ sözlük, kişi ve yer adları çıkarılmış). Almancada isimler hep büyük yazılır, kural kullanılmaz. Yunanca listesi yok: eski davranış.
 // 2) lxMd: derslerdeki biçim işaretleri (**kalın**, __altı çizili__) metinden temizlenir. Boşluk doldurma çizgileri (__) kalır.

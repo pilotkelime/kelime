@@ -33,4 +33,4 @@ p=await open('?davet=1');await p.waitForFunction(()=>localStorage.getItem('lexor
 r=await p.evaluate(async files=>{window.lxDriveRoTok=async()=>'T';const F=window.fetch,Q=[];window.fetch=async(u,o)=>{u=decodeURIComponent(String(u));if(!u.includes('googleapis'))return F(u,o);const m=/files\/f(\d+)\?/.exec(u);if(m)return new Response(files[+m[1]][2]);Q.push(u);return new Response(JSON.stringify({files:u.includes('lexora-ana-sozluk-')&&u.includes(lxGuest.dir.ek)?files.map((f,i)=>({id:'f'+i,name:'lexora-ana-sozluk-'+f[0]+'-'+String(f[1]).padStart(2,'0')+'.json',modifiedTime:'1'})):[]}))};
  await lxSozluk.sync(false);D.words['en:computer']={w:'computer',l:'en',s:1,lv:1};const ok=await lxSozluk.fill('en:computer'),w=D.words['en:computer'];return{ok,tr:w.tr,hint:w.hint,lv:w.lv||1,n:Q.length}},files);
 assert.deepStrictEqual(r,{ok:true,tr:'bilgisayar',hint:'com + putare',lv:1,n:2});
-console.log('konuk-ders-v1066 OK');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
+console.log('konuk-ders-v1068 OK');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

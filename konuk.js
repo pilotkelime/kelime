@@ -21,7 +21,7 @@ lxGuest.dir={soz:'1wUtEQ0IElGlhWWttqryCFQss2bJ7a79H',ders:'1C1o7PeVuqCdFYH7opK41
 // Tek dokunuş, tek pencere: eşitleme + depo okuma + yedek izni birlikte alınır; sonra sözlük deposu ve ilk eşitleme kendiliğinden başlar
 // v1063 (Pilot 27.12: "birbirine karışmasın"): cihaz ilk bağlanan hesaba kilitlenir. Oturum düşüp başka hesap seçilirse bağlanmaz; kayıtlar o hesaba yazılmaz.
 const LK='lexora-konuk-hesap';
-// v1066 (Pilot 27.12: "tekrar sıfırlayalım"): yalnız konukta. Bu cihazdaki ve konuğun KENDİ hesabındaki Lexora kayıtlarını (uygulamaya özel gizli alan) siler; ortak depoya ve başka hesaba dokunmaz.
+// v1068 (Pilot 27.12: "tekrar sıfırlayalım"): yalnız konukta. Bu cihazdaki ve konuğun KENDİ hesabındaki Lexora kayıtlarını (uygulamaya özel gizli alan) siler; ortak depoya ve başka hesaba dokunmaz.
 // Önce Drive: orası silinemezse cihaz da silinmez (yoksa eski kayıtlar eşitlemeyle geri gelir).
 lxGuest.reset=async function(say){if(!lxGuest())return false;say=say||(()=>{});
  const drive=lxG.has(lxG.SCOPES[0]);if(!drive&&(ls('lexora-gsync')||ls(LK)))throw new Error('Önce Google hesabına bağlan, sonra yeniden dene.');
@@ -57,7 +57,7 @@ const t=setInterval(()=>{try{if(ls(G)!=='?'){clearInterval(t);return}if(typeof D
 const css=document.createElement('style');css.textContent='.lx-konuk .lx-hm-sec,.lx-konuk .lx-hm,.lx-konuk .lx-rep-entry,.lx-konuk .lx-data-gem,.lx-konuk .lxdg-open,.lx-konuk .lx-konuk-yok{display:none!important}';
 (document.head||document.documentElement).appendChild(css);paint();
 // Google betiği önceden yüklenir ki dokununca pencere hemen açılsın; uygulamayla gelen iki örnek ders konukta kaldırılır
-let begun=0;function start(){if(begun)return;begun=1;try{if(!lxGuest())return;if(!lxG.has())lxG.warm().catch(()=>{});if(D.rdAutoKnown===undefined){D.rdAutoKnown=false;save()}/* v1066 (Pilot): yeni başlayan için sayfa çevirince mavi kelime bilinen OLMAZ; Ders ayarlarından açılır */const S=(D.texts||[]).filter(x=>lxGuest.sample(x));if(S.length){// v1062: konuk boş başlar; silinenler eşitlemede de silinmiş sayılır (D.gone)
+let begun=0;function start(){if(begun)return;begun=1;try{if(!lxGuest())return;if(!lxG.has())lxG.warm().catch(()=>{});if(D.rdAutoKnown===undefined){D.rdAutoKnown=false;save()}/* v1068 (Pilot): yeni başlayan için sayfa çevirince mavi kelime bilinen OLMAZ; Ders ayarlarından açılır */const S=(D.texts||[]).filter(x=>lxGuest.sample(x));if(S.length){// v1062: konuk boş başlar; silinenler eşitlemede de silinmiş sayılır (D.gone)
  tomb(S.map(x=>x.id));D.texts=D.texts.filter(x=>!S.includes(x));const cs=(D.courses||[]).filter(c=>S.some(x=>x.c===c.id)&&!D.texts.some(x=>x.c===c.id));tomb(cs.map(c=>c.id));D.courses=(D.courses||[]).filter(c=>!cs.includes(c));if(S.some(x=>x.id===D.last))D.last=null;cur=0;DV++;save();if(tab==='lesson'||tab==='vlesson'||tab==='course')go('home');else draw()}}catch(e){}}
 if(ls(G)==='1'){const w=setInterval(()=>{if(typeof D!=='undefined'&&window.booted&&typeof lxG!=='undefined'){clearInterval(w);start()}},120)}
 })();
