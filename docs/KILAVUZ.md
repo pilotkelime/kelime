@@ -435,6 +435,7 @@ Eşitleme arka planda, sessizce ve soru sormadan çalışır.
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
 | 27.12 | v1067 | İspanyolca eklendi: dil kaydı, 100.000 kelimelik sıklık listesi, dil algılama; depoya 12 derslik özgün A1 kursu | langs.js, freq-es.txt, weblesson.js, importer.js, ai.js, sw.js, yedek.js, tools/depo-ozgun.py; test ispanyolca-v1067 | D2 D1 |
+| 27.12 | v1070 | Sıfırlama penceresi silinecek hesabın adresini yazıyor; tablet yazı boyu yatayda da korunuyor (711–1280 genişlikte denendi) | konuk.js, library.js, lexora-theme.css | D3 |
 | 27.12 | v1068 | Kızının ilk dersindeki hatalar ve ortak depo: sıradan kelime özel ad sanılmıyor (sözlüğü boş kullanıcıda), derslerdeki ** işaretleri temizleniyor, tablet görünümü, ders sonu düğmeleri tutamağı örtmüyor; konukta sayfa çevirince bilinen yapma kapalı, “Sıfırla ve baştan başla”; sahibin hazır kart metinleri (temel kelimeler) ortak depoya gidiyor; elle eklenen metin ve dosya özel kalıyor | ortak.js, common-en/ru.txt, konuk.js, lingq.js, gemdrive.js, sozlukdepo.js, depo.js, lingqlib.js, library.js, backup.js, lexora-theme.css | D3 |
 | 27.12 | v1063 | Konuğun cihazı ilk bağlandığı Google hesabına kilitlendi; başka hesap seçilirse bağlanmaz, kayıtlar karışmaz | konuk.js, gauth.js, sync.js | D3 |
 | 27.12 | v1062 | Konuk boş başlıyor: iki örnek ders kaldırıldı, ana sayfa boş; kütüphanede “Tümü” ders yokken depodaki kategorileri gösteriyor, hiçbir ders kendiliğinden eklenmiyor | konuk.js, depo.js, libshelf.js | D3 |

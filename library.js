@@ -527,7 +527,7 @@ function lxNoFollow(){const p=readerPrefs();return p.wordFollow===false||p.wordS
 window.lxTrackSet=function(k){const p={...readerPrefs()};if(k==='off')p.wordFollow=false;else{p.wordFollow=true;p.wordStyle=k}D.readerPrefs=p;if(k==='off'){try{vlResyncChip(false)}catch(_){}document.querySelectorAll('.vs.on,.vps.on,.vl-word-current,.vl-word-past,.vl-word-next').forEach(e=>e.classList.remove('on','vl-word-current','vl-word-past','vl-word-next'))}saveUi();applyReaderPrefs();readerPrefsMenu()};
 // 'Takip yok' + cümle modu: ekrandaki cümle sesten bağımsızdır
 let vlNf=null;function vlShownIdx(){const x=D.texts[cur];return D.vlMode==='sent'&&lxNoFollow()&&vlNf&&vlNf.x===x?vlNf.i:Math.max(0,vlIdx)}
-/* v1066: tablette (kısa kenar ≥ 700) seçilmemiş yazı boyu 22; kullanıcının seçtiği boy her cihazda geçerlidir */const lxTablet=()=>Math.min(innerWidth,innerHeight)>=700&&matchMedia('(pointer:coarse)').matches;
+/* v1066: tablette (kısa kenar ≥ 700) seçilmemiş yazı boyu 22; kullanıcının seçtiği boy her cihazda geçerlidir */const lxTablet=()=>Math.min(screen.width,screen.height)>=600&&matchMedia('(pointer:coarse)').matches;
 function readerPrefs(){const o=Object.assign({theme:'app',font:'system',size:lxTablet()?22:17,line:1.6,weight:'normal',wordFollow:true,wordStyle:'underline',autoFollow:true},D.readerPrefs||{});if(o.sepTheme===undefined)o.sepTheme=o.theme!=='app';return o}
 // v779: kelime listesi yazısı okuma yazısından büyük olamaz (örnek ve gerçek liste cümlenin iki katı görünüyordu). Kayıtlı değer daha büyükse metin boyutunda kesilir.
 function rpListEff(p){p=p||readerPrefs();return Math.max(12,Math.min(p.listSize||Math.round(p.size*.8),p.size))}

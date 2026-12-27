@@ -5761,7 +5761,7 @@ body.study-focus #p:has(.gr-exp){padding-bottom:calc(6px + env(safe-area-inset-b
 body.vlscrollmode:has(#vlFinishCta:not([hidden])) #v .vlscroll-content{padding-bottom:calc(200px + env(safe-area-inset-bottom))!important}
 .lx-konuk-reset{width:100%;margin:12px 0 0!important}
 /* v1066: TABLET (Galaxy Tab S6 ölçüsü 800×1205 ile denendi): tek büyük kapak ekranı kaplamaz, başlıktaki bölüm adı kesilmez, okuma düğmelerinin yazısı okunur */
-@media(min-width:700px){
+@media(min-width:600px){
 .lx-controw.one .hcont .hcv{aspect-ratio:5/2}
 .lgrid.cur .lrow2.lx-lc .lth{aspect-ratio:5/2!important}
 #brandbar .brandcopy small{width:auto;min-width:0}
