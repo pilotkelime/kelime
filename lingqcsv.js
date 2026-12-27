@@ -36,5 +36,5 @@ async function lingqCsv(inp){const fl=inp.files[0];if(!fl)return;let l=$('#l')?$
   const nw={w,tr:mn.tr,en:mn.en,ex,s:st.s,lv:st.lv,int:0,deck:'LingQ',tags:['LingQ',...tags.split(/[,;]\s*|\s{2,}/).map(t=>t.trim().replace(/\s+/g,'_')).filter(Boolean)].join(' '),src:'lingq'};
   if(!/\s/.test(w)){const base=findLemma(l,w);if(base&&hasPic(D.words[base])&&base!==k&&goodLink(nw,D.words[base])){D.words[k]={...nw,of:base};linked++;continue}}
   D.words[k]=nw;if(st.s==1&&st.lv>1)setLevel(nw,st.lv);add++}
- lemmaIdx=null;save();
+ lemmaIdx=null;try{lxStatBase()}catch(e){}save();
 lxLandLang(l);try{linkForms()}catch(e){} m.innerHTML=`${FLAG[l]||''} <b>${LNAME[l]||l} sözlüğüne</b> yüklendi.<br>✅ ${add} yeni kelime eklendi.<br>🖼 ${kept} kelime zaten depodaydı (resimli kartlara dokunulmadı).<br>🔗 ${linked} çekimli biçim resimli köküne bağlandı.${filled?`<br>✏️ ${filled} kelimenin boş alanları dolduruldu.`:''}${upg?`<br>⬆️ ${upg} kelimenin seviyesi LingQ'daki yüksek seviyeye çıkarıldı.`:''}${skip?`<br>⏭ ${skip} satır atlandı.`:''}<br><small>Sütunlar: kelime=${c.term+1}, anlam=${c.trc>=0?'Türkçe '+(c.trc+1)+' · İngilizce '+(c.enc+1):c.mean.map(x=>x+1).join('+')||'-'}, cümle=${c.ex>=0?c.ex+1:'-'}, seviye=${c.st>=0?c.st+1:'-'}</small>`;inp.value='';busyDone('✅ Yükleme başarılı',m.innerHTML)}

@@ -5,7 +5,7 @@ function goal(){return D.goal||20}
 function cgoal(){return D.cgoal||50}
 // Coin kuralları: her biri bir satır, ekranda da aynen gösterilir
 const COIN=[['wv',1,'kelime değeri (LingQ gibi): LingQ yapmak 1×, her seviye artışı 1×, bilinen olana kadar toplam 5× · değer sıklığa göre 1–4','💎'],['lq',1,'yeni kelime (LingQ) (20 Aralık 2026 öncesi)','🆕'],['up',1,'seviye atlatma (20 Aralık 2026 öncesi)','⬆️'],['kn',1,'biliniyor oldu (20 Aralık 2026 öncesi)','✅'],['rev',0.2,'Anki tekrarı (eski hesap; 18 Aralık 2026 öncesi günler)','🔁'],['r1',0.05,'Lexi: Tekrar (unuttum)','🔴'],['r2',0.15,'Lexi: Zor','⚪'],['r3',0.25,'Lexi: İyi','🟢'],['r4',0.35,'Lexi: Kolay','🔵'],['gr',0.5,'yeni kart öğrenildi (öğrenme bitti)','🎓'],['rd',0.01,'okunan kelime (100 = 1)','📖'],['lt',1/60,'dinleme dakikası','🎧'],['rt',0.5/60,'okuma dakikası (2 dk = 1)','⏱']];
-function dayVal(k,kind,l){const e=(D.log||{})[k]||{};return e[kind+'_'+l]||0}
+function dayVal(k,kind,l){if(LX_ST[kind]&&k===dkey())lxStatScan();const e=(D.log||{})[k]||{};return e[kind+'_'+l]||0}
 const COIN_CUT='2026-12-18';
 // v615: 20 Aralık 2026'dan itibaren kelime olayları sabit 1 coin değil, LingQ gibi kelime değeriyle ('wv') sayılır
 const COIN_CUT2=(typeof window!=='undefined'&&window.__lxCut2)||'2026-12-20',COIN_OLDW=new Set(['lq','up','kn']);
@@ -14,6 +14,26 @@ function coinsF(k,l){return COIN.reduce((a,[f,c])=>a+dayVal(k,f,l)*coinW(f,c,k),
 // Coin kaynakları: aynı kurallar her dil için
 const COIN_SRC=[['word','Kelime (LingQ, seviye, bilinen)','💎',['wv','lq','up','kn']],['study','Kelime çalışması (Lexi ve çalışma modları)','🔁',['rev','r1','r2','r3','r4','gr']],['read','Okuma','📖',['rd','rt']],['listen','Dinleme','🎧',['lt']]];
 function coinsBy(k,l){const o={};COIN_SRC.forEach(([id,,,fs])=>{o[id]=fs.reduce((a,f)=>{const c=COIN.find(x=>x[0]===f);return a+(c?dayVal(k,f,l)*coinW(f,c[1],k):0)},0)});return o}
+/* v1056 (Pilot 27.12: "istatistik sistemi düzgün çalışıyor mu?"): bugünkü "yeni kelime / seviye atladı / biliniyor oldu" sayıları düğmelerden değil KELİMELERİN KENDİSİNDEN çıkar: her kelimenin gün başındaki hâli tutulur (D.dst), bugünkü hâliyle karşılaştırılır. Böylece Geri al sayıyı da geri alır, aynı kelimeyi açıp kapamak bir kez sayılır, hangi düğmeden / çalışma modundan / topluca değiştiği fark etmez. "Biliniyor oldu" üstteki "Bilinen" ile aynı kök sayımını kullanır. Eşitlemeyle ya da içe aktarmayla gelen kelime bugünün işi sayılmaz (lxStatPut / lxStatBase). */
+const LX_ST={lq:1,up:1,kn:1};let _st={};var _stW=null,_stV=-1,_stN=-1;
+const lxStS=w=>!w?0:w.s==2?5:w.s==1?Math.max(1,Math.min(4,+w.lv||1)):0;
+function lxStatBase(){try{const W=D.words;_st={};for(const k in W)if(!k.includes('#'))_st[k]=lxStS(W[k]);_stW=W;_stV=typeof DV==='undefined'?0:DV;_stN=Object.keys(W).length}catch(_){}}
+function lxStatPut(k){if(_stW===D.words&&!k.includes('#')){_st[k]=lxStS(D.words[k])}}
+function lxStatScan(){try{if(!window.booted||!D||!D.words)return;const W=D.words,dv=typeof DV==='undefined'?0:DV,day=dkey();if(_stW!==W){lxStatBase();}
+ const T=D.dst&&D.dst.d===day&&D.dst.m?D.dst:(D.dst={d:day,m:{},c:{}});if(_stV===dv&&T._v===dv)return;
+ const seen=new Set();for(const k in W){if(k.includes('#'))continue;seen.add(k);const n=lxStS(W[k]),o=_st[k]||0;if(n!==o){if(!(k in T.m))T.m[k]=o;_st[k]=n}}
+ for(const k in _st)if(!seen.has(k)&&_st[k]){if(!(k in T.m))T.m[k]=_st[k];_st[k]=0}
+ _stV=dv;Object.defineProperty(T,'_v',{value:dv,enumerable:false,writable:true,configurable:true});
+ const C={},add=(l,f,v)=>{const o=C[l]=C[l]||{lq:0,up:0,kn:0};o[f]+=v},NR={},CH={};
+ for(const k in T.m){const o=T.m[k],w=W[k],n=lxStS(w),l=k.slice(0,k.indexOf(':'));if(!l||n===o)continue;const r=lxKnRoot(k,w||{});
+  if(!o&&n>=1&&n<=4){/* yeni kelime: kökü bugünden önce de çalışılıyorsa çekimli biçim ayrıca sayılmaz */const ro=r!==k&&W[r]?(r in T.m?T.m[r]:lxStS(W[r])):0;if(!ro)(NR[l]=NR[l]||new Set()).add(r)}
+  if(o>=1&&o<=4&&n>o&&n<=4&&!(w&&w.of))add(l,'up',n-o);
+  if(n===5){const c=CH[l]=CH[l]||new Map();c.set(r,(c.get(r)||0)+1)}}
+ for(const l in NR)add(l,'lq',NR[l].size);
+ for(const l in CH){const S=lxKnMap(l);let n=0;CH[l].forEach((c,r)=>{if(S.has(r)&&(S.get(r)<=c||(r in T.m&&T.m[r]!==5)))n++});add(l,'kn',n)}
+ let ch=false;const L=D.log=D.log||{},e=L[day]=L[day]||{},P=T.c||{};for(const l of new Set([...Object.keys(C),...Object.keys(P)]))for(const f in LX_ST){const v=(C[l]||{})[f]||0,p=(P[l]||{})[f]||0;if(v===p)continue;const kk=f+'_'+l,x=Math.max(0,(e[kk]||0)+v-p);if(x)e[kk]=x;else delete e[kk];ch=true}
+ T.c=C;if(ch){clearTimeout(saveT);saveT=setTimeout(flushSoon,800)}}catch(_){}}
+setInterval(()=>{if(Date.now()-(window.__lt||0)>=1500)lxStatScan()},2500);
 // Kayıtlı tüm diller (günlükte geçen + tanımlı olanlar); yeni dil eklenince kendiliğinden görünür
 function statLangs(){const s=new Set(Object.keys(typeof LNAME!=='undefined'?LNAME:{}));for(const e of Object.values(D.log||{}))for(const x of Object.keys(e)){const m=x.match(/_([a-z]{2,3})$/);if(m)s.add(m[1])}for(const k of Object.keys(D.words||{})){const m=k.match(/^([a-z]{2,3}):/);if(m)s.add(m[1])}return[...s]}
 // Kelime değeri (LingQ): sık kelime 4, seyrek 1. Sıklık dosyası yoksa 1.
@@ -35,10 +55,17 @@ const RANKS=[[0,'Çaylak','🌱'],[100,'Acemi','📘'],[300,'Öğrenci','🎒'],
 function coinTotal(l){return Object.keys(D.log||{}).reduce((a,k)=>a+coinsF(k,l),0)}
 function rankOf(l){const t=coinTotal(l);let i=0;RANKS.forEach((r,j)=>{if(t>=r[0])i=j});const n=RANKS[i+1];return{t,r:RANKS[i],next:n,left:n?Math.ceil(n[0]-t):0,p:n?Math.round(100*(t-RANKS[i][0])/(n[0]-RANKS[i][0])):100}}
 // Bilinen kelime sayısı: kök kelimeye göre (çekim/anlam kartları ve 'Biliyorum' dediklerin aynı köke sayılır)
-/* v888: bütün diller tek taramada sayılır (ana sayfa üç dili birden sorar) */let _krC=null;function knownRoots(l){const N=typeof lxWordN==='function'?lxWordN():Object.keys(D.words).length;if(_krC&&_krC.v===DV&&_krC.n===N)return _krC.S[l+':']?_krC.S[l+':'].size:0;const S={},W=D.words;for(const k in W){const w=W[k];if(!w)continue;const ci=k.indexOf(':');if(ci<1)continue;const p=k.slice(0,ci+1),set=S[p]||(S[p]=new Set());if(k.includes('#')){if(w.s!=2)continue;const rk=k.split('#')[0],rw=D.words[rk];if(rw&&rw.s!=2){let all=true,n=0;for(let j=1;j<20;j++){const c=D.words[rk+'#'+j];if(!c){if(j>1)break;continue}n++;if(c.s!=2){all=false;break}}if(all&&n>=2)set.add(rk.toLowerCase())}continue}if(w.s!=2)continue;let r=(w.of||w.lem||k).split('#')[0];if(!r.startsWith(p))r=k.split('#')[0];
+/* v888: bütün diller tek taramada sayılır (ana sayfa üç dili birden sorar) */let _krC=null,_kfC=null,_krR=null;
+/* kök kartında yazılı çekimler (gehen: ging, gegangen) ve Almanca umlautlu çoğul (Häuser → Haus; yalnız büyük harfli ad) */
+function lxKnForm(p,t){const v=typeof DV==='undefined'?0:DV;if(!_kfC||_kfC.v!==v||_kfC.w!==D.words){const m=new Map();for(const k in D.words){const w=D.words[k];if(!w||!w.ar||w.of||w.s==3||k.includes('#'))continue;const q=k.slice(0,k.indexOf(':')+1);for(const x of String(w.ar).split(/[^\p{L}'’]+/u)){const y=x.toLowerCase();if(y.length>2&&!/^(der|die|das|sich|hat|ist|haben|sein)$/.test(y)&&!m.has(q+y))m.set(q+y,k)}}_kfC={v,w:D.words,m}}const h=_kfC.m.get(p+t);if(h&&h!==p+t)return h;
+ if(p==='de:'&&/[äöü]/.test(t)){const u=t.replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u');for(const s of['ern','er','en','e','n','s']){if(!u.endsWith(s)||u.length-s.length<3)continue;const r=p+u.slice(0,-s.length),w=D.words[r];if(w&&!w.of&&(w.tr||w.note)&&/^\p{Lu}/u.test(String(w.w||'').replace(/^(der|die|das)\s+/i,'')))return r}}return''}
+/* Kelimenin sayıldığı kök. v1056: kartı olmayan bilinen biçim (sayfa çevirince bilinen olan "geht") uygulamanın kök bulucusuyla (findLemma) var olan kökün kartına bağlanır; eskiden yalnız of / lem yazılı kayıt bağlanıyor, geht + gehst + gehe ayrı ayrı sayılıyordu */
+function lxKnRoot(k,w){const p=k.slice(0,k.indexOf(':')+1);let r=(w.of||w.lem||'').split('#')[0];if(!r&&w.s==2&&!w.tr&&!w.note&&!w.nolink&&typeof findLemma==='function')try{/* bulunan kök saklanır; kelime ya da anlamlı kart sayısı değişince yeniden aranır */const C=_krR&&_krR.w===D.words?_krR.m:null;if(C&&C.has(k))r=C.get(k);else{r=lxKnForm(p,k.slice(p.length))||findLemma(p.slice(0,-1),k.slice(p.length))||'';if(C)C.set(k,r)}}catch(_){}return r&&r.startsWith(p)?r:k.split('#')[0]}
+function lxKnMap(l){const N=typeof lxWordN==='function'?lxWordN():Object.keys(D.words).length;if(_krC&&_krC.v===DV&&_krC.n===N&&_krC.w===D.words)return _krC.S[l+':']||new Map();const S={},W=D.words;{let t=0;for(const k in W){const w=W[k];if(w&&(w.tr||w.note)&&!w.of)t+=w.s==3?1:2}const g=N+'|'+t;if(!_krR||_krR.g!==g||_krR.w!==W){_krR={g,w:W,m:new Map()};try{lemmaIdx=null}catch(_){}}}for(const k in W){const w=W[k];if(!w||w.s!=2)continue;const ci=k.indexOf(':');if(ci<1)continue;const p=k.slice(0,ci+1),M=S[p]||(S[p]=new Map()),inc=r=>M.set(r,(M.get(r)||0)+1);if(k.includes('#')){const rk=k.split('#')[0],rw=W[rk];if(rw&&rw.s!=2){let all=true,n=0;for(let j=1;j<20;j++){const c=W[rk+'#'+j];if(!c){if(j>1)break;continue}n++;if(c.s!=2){all=false;break}}if(all&&n>=2)inc(rk)}continue}
  // v639: kök kaydı varsa kök de "biliniyor" olmalı (biçim/anlam kartı biliniyor diye öğrenilen kök sayılmaz)
- const rw=D.words[r];if(rw&&r!==k&&rw.s!=2)continue;set.add(r.toLowerCase())}_krC={v:DV,n:N,S};return S[l+':']?S[l+':'].size:0}
-function logAct(kind,n,l0){if(n===0)return;n=n||1;D.log=D.log||{};const k=dkey(),l=l0||statsLang(),e=D.log[k]=D.log[k]||{};const c0=coins(k,l),f0=coinsF(k,l),rk0=rankOf(l).r[1];
+ const r=lxKnRoot(k,w),rw=W[r];if(rw&&r!==k&&rw.s!=2)continue;inc(r)}_krC={v:DV,n:N,w:W,S};return S[l+':']||new Map()}
+function knownRoots(l){return lxKnMap(l).size}
+function logAct(kind,n,l0){if(LX_ST[kind])return;/* v1056: bu üçü lxStatScan'den gelir */if(n===0)return;n=n||1;D.log=D.log||{};const k=dkey(),l=l0||statsLang(),e=D.log[k]=D.log[k]||{};const c0=coins(k,l),f0=coinsF(k,l),rk0=rankOf(l).r[1];
  e[kind+'_'+l]=(e[kind+'_'+l]||0)+n;const c1=coins(k,l);if(/^(r[1-4]|gr)$/.test(kind)&&c1===c0){const d=coinsF(k,l)-f0;if(d>0)coinPop((Math.round(d*100)/100)+'')}if(rankOf(l).r[1]!==rk0&&D.goalNote!==false)setTimeout(()=>toast('🏅 Yeni rütbe: '+rankOf(l).r[2]+' '+rankOf(l).r[1]+'!'),700);if(c1>c0){coinPop(c1-c0);if(c0<cgoal()&&c1>=cgoal()&&D.goalNote!==false)setTimeout(()=>toast('🎯 Günlük coin hedefi tamam! 🔥 '+streak(l)+' gün seri'),400)}}
 function coinPop(n){try{if(typeof rdCoinRefresh==='function')rdCoinRefresh()}catch(e){}if(D.coinPopOn===false)return;try{const d=document.createElement('div');d.className='cpop';d.textContent='+'+n+' 🪙';document.body.append(d);setTimeout(()=>d.remove(),1300)}catch(e){}}
 function streak(l){let n=0;const d=new Date();if(coins(dkey(d),l)<cgoal())d.setDate(d.getDate()-1);
@@ -90,7 +117,7 @@ function statsScreen(v){const l=statsLang(),all=Object.entries(D.words).filter((
  <small>${N} günde: ⏱ ${fmtMin(sum('rt'))} okuma · 🎧 ${fmtMin(sum('lt'))} dinleme (${fmtMin(sum('lx'))} ekran kapalı/YouTube'da) · 🔁 ${fmtMin(sum('at'))} Lexi</small></div>
  <div class="box"><b>Rütben: ${rankOf(l).r[2]} ${rankOf(l).r[1]}</b><div class="rkbar"><i style="width:${rankOf(l).p}%"></i></div><small>${rankOf(l).next?`Sonraki rütbe ${rankOf(l).next[2]} ${rankOf(l).next[1]} için ${rankOf(l).left} coin kaldı`:'En yüksek rütbedesin!'}</small></div>
  <div class="box"><b>Toplam</b><div class="stats dk sgrid">${tile('🪙 '+totC.toLocaleString('tr'),'coin')}${tile(act,'çalışılan gün')}${tile(fmtMin(tot('rt')),'okuma')}${tile(fmtMin(tot('lt')),'dinleme')}</div></div>
- <div class="box"><b>Kelimelerin</b><div class="stats dk"><div><b>${knownRoots(l).toLocaleString('tr')}</b><small>bilinen (kök kelime)</small></div><div><b>${all.filter(w=>w.s==1).length}</b><small>LingQ</small></div><div><b>${all.filter(w=>w.s==3).length}</b><small>yok sayılan</small></div></div>
+ <div class="box"><b>Kelimelerin</b><div class="stats dk"><div><b>${knownRoots(l).toLocaleString('tr')}</b><small>bilinen (kök kelime)</small></div><div><b>${lv.reduce((a,b)=>a+b,0)}</b><small>LingQ</small></div><div><b>${all.filter(w=>w.s==3).length}</b><small>yok sayılan</small></div></div>
  <div class="lvbar">${lv.map((n,i)=>`<div><i class="l${i+1}" style="height:${Math.max(4,100*n/Math.max(1,...lv))}%"></i><b>${n}</b><small>Seviye ${i+1}</small></div>`).join('')}</div></div>
  <div class="box"><b>Günlük coin hedefi</b><small style="display:block">Hedefe ulaştığın her gün 🔥 seri bir artar.</small><div class="row">${[20,50,100,150,250].map(n=>`<button class="${cgoal()==n?'on':''}" onclick="D.cgoal=${n};save();draw()">${n}</button>`).join('')}</div>
  <details style="margin-top:8px"><summary>🪙 Coin nasıl kazanılır?</summary><small>${COIN.filter(x=>!['rev','lq','up','kn'].includes(x[0])).map(([f,c,lab,ic])=>`${ic} ${lab}${c>=1&&f!=='wv'?' = '+c+' coin':''}`).join('<br>')}<br>Lexi modunda her cevap derecesine göre: Tekrar 0,05 · Zor 0,15 · İyi 0,25 · Kolay 0,35 coin.<br>Rütbeler: ${RANKS.map(r=>r[2]+' '+r[1]+' ('+r[0]+')').join(' → ')}<br>Süreler: ekran açıkken ve son 1 dakikada ekrana dokunduysan okuma sayılır; video ya da ses çalarken dinleme sayılır (ekran kapalıyken bile).</small></details></div>`}

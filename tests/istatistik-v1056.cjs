@@ -1,0 +1,26 @@
+// v1056 (Pilot 27.12: "Almanca'da bilinen kelime sayısı, istatistik, kayıtlar düzgün çalışıyor mu?") — sayaçlar kelimelerin kendisinden çıkar. Almanca + İngilizce + Rusça.
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
+(async()=>{const b=await chromium.launch();const p=await(await b.newContext({viewport:{width:412,height:860},serviceWorkers:'block'})).newPage(),er=[];p.on('pageerror',e=>{if(!/serviceWorker|sandbox/i.test(e.message))er.push(e.message)});await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);
+ const r=await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),o={};D.goalNote=false;const day=dkey();const V=(k,l='de')=>dayVal(day,k,l),fresh=(W,l='de')=>{setAppLang(l);D.words=W;D.log={};D.dst=null;DV++;lxStatBase()};
+  // Almanca kök sayımı
+  const W={};'gehe gehst geht gegangen haus hauses häuser schön'.split(' ').forEach(x=>W['de:'+x]={w:x,s:2});Object.assign(W,{'de:gehen':{w:'gehen',l:'de',s:1,lv:1,tr:'gitmek',ar:'ging, gegangen'},'de:haus':{w:'Haus',l:'de',s:2,tr:'ev'},'de:schon':{w:'schon',l:'de',s:1,lv:1,tr:'zaten'}});fresh(W);o.learning=[...lxKnMap('de').keys()].sort().join();D.words['de:gehen'].s=2;DV++;o.known=[...lxKnMap('de').keys()].sort().join();o.knLog=V('kn');
+  o.L={};for(const[l,T,w1]of[['de','Der Hund schläft. Die Katze trinkt Milch.','Hund'],['en','The dog sleeps. Our cat drinks milk.','dog'],['ru','Собака спит. Кошка пьёт молоко.','собака']]){const q=o.L[l]={};
+   // sayfa çevirince topluca bilinen + geri al
+   fresh({},l);D.courses=[{id:'c',l,n:'K'}];D.texts=[{id:'t',l,c:'c',n:'T',t:(T+' ').repeat(14),trs:{}}];D.rdAutoKnown=true;D.rdMode0='read';openL(0,true);await w(700);turn(1);await w(300);q.turn=[V('kn',l)===knownRoots(l),V('kn',l)>=5];rdUndoKnown();await w(100);q.undo=[V('kn',l),knownRoots(l)];
+   // düğme + geri al, aç-kapa
+   const k=l+':'+w1.toLowerCase();fresh({[k]:{w:w1,l,s:1,lv:1,tr:'x'}},l);lxQuickLevel(w1,'',l,5,'');q.q=[V('kn',l),knownRoots(l)];document.querySelector('#undob button').click();await w(100);q.qu=[V('kn',l),knownRoots(l)];lxQuickLevel(w1,'',l,5,'');lxQuickLevel(w1,'',l,2,'');lxQuickLevel(w1,'',l,5,'');q.flip=V('kn',l);lxQuickLevel(w1,'',l,3,'');q.up=[V('kn',l),V('up',l)];
+   // yeni kelime; uygulama dili başka olsa da dersin diline yazılır
+   setAppLang(l==='de'?'en':'de');lxQuickLevel('test'+w1,'',l,1,'');q.lq=[V('lq',l),V('lq',l==='de'?'en':'de')]}
+  // tek anlam bilinince kelime bilinen sayılmaz
+  fresh({'de:bank':{w:'Bank',l:'de',s:1,lv:1,tr:'banka / bank',sl:{0:1,1:1}},'de:bank#1':{w:'Bank',l:'de',of:'de:bank',sn:1,s:1,lv:1,tr:'banka'},'de:bank#2':{w:'Bank',l:'de',of:'de:bank',sn:2,s:1,lv:1,tr:'bank'}});rv={k:'de:bank#1',shown:Date.now()};tab='rev';answer(5);await w(100);o.sense=[V('kn'),knownRoots('de'),V('rev')];rv={k:'de:bank#2',shown:Date.now()};answer(5);await w(100);o.sense2=[V('kn'),knownRoots('de')];rv=null;
+  // eşitlemeyle gelen kelime bugünün işi değil
+  fresh({'de:hund':{w:'Hund',l:'de',s:1,lv:1,tr:'x'}});D.words['de:maus']={w:'Maus',l:'de',s:2,tr:'fare'};lxStatPut('de:maus');DV++;o.sync=[V('kn'),knownRoots('de')];
+  // aynı gün yeniden açılış: sayı korunur, geri alınırsa düşer
+  lxQuickLevel('Hund','','de',5,'');o.re=[V('kn')];D.dst=JSON.parse(JSON.stringify(D.dst));lxStatBase();DV++;o.re.push(V('kn'));lxQuickLevel('Hund','','de',1,'');o.re.push(V('kn'));
+  // istatistik ekranı: LingQ = seviye çubukları toplamı; ana sayfa = istatistik
+  fresh({'de:bank':{w:'Bank',l:'de',s:1,lv:2,tr:'banka / bank'},'de:bank#1':{w:'Bank',l:'de',of:'de:bank',sn:1,s:1,lv:2,tr:'banka'},'de:bank#2':{w:'Bank',l:'de',of:'de:bank',sn:2,s:1,lv:2,tr:'bank'},'de:hund':{w:'Hund',l:'de',s:1,lv:1,tr:'köpek'},'de:hunde':{w:'Hunde',l:'de',s:1,lv:1,of:'de:hund',tr:'köpekler'},'de:maus':{w:'Maus',l:'de',s:2,tr:'fare'}});tab='stats';draw();await w(150);const tx=document.querySelector('#v').innerText;o.ling=[(tx.match(/(\d+)\s*\n\s*LingQ/)||[])[1],[...document.querySelectorAll('.lvbar b')].map(e=>e.textContent).join(),(tx.match(/(\d+)\s*\n\s*bilinen \(kök/)||[])[1]];tab='lib';libView='home';draw();await w(300);o.home=[...document.querySelectorAll('.lx-hero-stat')].map(e=>e.textContent.trim()).find(t=>/Bilinen/.test(t));
+  // hız: 60 bin kelime
+  const B={};for(let i=0;i<60000;i++)B['de:w'+i+'en']={w:'w'+i+'en',s:i%3?2:1,lv:1,tr:i%5?'x':undefined};fresh(B);D.words['de:w0en'].s=2;DV++;const t0=performance.now();lxStatScan();knownRoots('de');o.ms=Math.round(performance.now()-t0);return o});
+ const J=JSON.stringify(r);console.log(J);assert.equal(r.learning,'de:haus,de:schön',J);assert.equal(r.known,'de:gehen,de:haus,de:schön',J);assert.equal(r.knLog,1,J);
+ for(const l in r.L){const q=r.L[l];assert.deepEqual(q,{turn:[true,true],undo:[0,0],q:[1,1],qu:[0,0],flip:1,up:[0,2],lq:[1,0]},l+J)}
+ assert.deepEqual(r.sense,[0,0,1],J);assert.deepEqual(r.sense2,[1,1],J);assert.deepEqual(r.sync,[0,1],J);assert.deepEqual(r.re,[1,1,0],J);assert.deepEqual(r.ling,['2','1,1,0,0','1'],J);assert(/1$/.test(r.home),J);assert(r.ms<900,J);assert.deepEqual(er,[],J);await b.close();console.log('PASS istatistik-v1056')})().catch(e=>{console.error(e);process.exit(1)});

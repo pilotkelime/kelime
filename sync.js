@@ -3,7 +3,7 @@
 (function(){
 const CID='lexora-gclient',TOK='lexora-gtok',ON='lexora-gsync',LAST='lexora-gsynclast',ERR='lexora-gsyncerr',SCOPE='https://www.googleapis.com/auth/drive.appdata',NSH=64;
 const UNION=new Set(['texts','courses']);
-const SKIP_REST=new Set(['trash','uiAt','day','texts','words','revlog','lastBackup','lang','curCourse','rspd','vspd','vcc','vmini','vlMode','vloop','fs','soOpen','so','showAI','aiChat','autoSay','igSz','igPart','df','bsz','testOpt','vtr']);
+const SKIP_REST=new Set(['dst','trash','uiAt','day','texts','words','revlog','lastBackup','lang','curCourse','rspd','vspd','vcc','vmini','vlMode','vloop','fs','soOpen','so','showAI','aiChat','autoSay','igSz','igPart','df','bsz','testOpt','vtr']);
 // v807: "Durdur" yalnız o anki işi durdurur; Otomatik yedekleme ayarına dokunmaz. Kendiliğinden çalışma 30 dakika bekler.
 const STOPPED='lexora-gstop',restNow=()=>Date.now()<(+localStorage.getItem(STOPPED)||0);
 // v808: GÖRÜNÜM ve kullanım tercihleri cihaza özeldir. Yeni cihaz ilk kez Drive'dakini alır; sonra eşitleme bu cihazdaki tercihi DEĞİŞTİRMEZ (yazılar kendiliğinden büyüyüp küçülmesin).
@@ -142,6 +142,12 @@ async function pool(items,n,fn){let i=0,failed=false,failure;
 
 // ---------- üç yönlü birleştirme (anahtar -> nesne) ----------
 // l,r: yerel/uzak nesne (veya undefined), lh/rh: hash, bh: son eşitlemedeki hash. Dönüş: 'L' (yereli koru), 'R' (uzağı al), 'X' (sil)
+/* v1056: günlük istatistik (D.log) iki cihazda TOPLANARAK birleşir. Eskiden bütün kayıt tek tarafın kazandığı bir ayar gibiydi: iki cihaz da değişmişse öbür cihazın günleri (okunan kelime, süre, coin, seri) siliniyordu. b = son eşitlemedeki hâli; o günden beri her cihazın eklediği toplanır. b yoksa büyük olan kalır. */
+function lxLogMerge(l,r,b){const o={},J=x=>x&&typeof x==='object'?x:{};l=J(l);r=J(r);for(const d of new Set([...Object.keys(l),...Object.keys(r)])){const L=J(l[d]),R=J(r[d]),B=b?J(b[d]):null,e=o[d]={};for(const f of new Set([...Object.keys(L),...Object.keys(R)])){const x=+L[f]||0,y=+R[f]||0,z=B?+B[f]||0:0;let v=B?z+Math.max(0,x-z)+Math.max(0,y-z):Math.max(x,y);if(/^(kn|lq|up)_/.test(f)&&B&&(x<z||y<z))v=Math.max(0,x+y-z);if(v)e[f]=Math.round(v*1000)/1000}}return o}
+function lxMaxMerge(l,r){const o={...(r||{})};for(const k in l||{})o[k]=Math.max(+o[k]||0,+l[k]||0);return o}
+/* eşitleme sürerken okuma / dinleme süresi işlemeye devam eder: o arada eklenen de korunur (a = eşitleme başındaki hâli) */
+const statOp=(k,v,a)=>k==='log'?(D.log=lxLogMerge(D.log,v,a),true):k==='wcst'?(D.wcst=lxMaxMerge(D.wcst,v),true):false;
+window.lxLogMerge=lxLogMerge;
 function decide(l,r,lh,rh,bh,prefRemote){
  if(l!==undefined&&r!==undefined){if(lh===rh)return'L';if(lh===bh)return'R';if(rh===bh)return'L';return prefRemote&&prefRemote(l,r)?'R':'L'}
  if(l!==undefined){if(bh===undefined)return'L';return lh===bh?'X':'L'}
@@ -379,7 +385,7 @@ async function runUnlocked(say,interactive,policy,recovering,mode){
    if(tot){dirty=true;await ckpt()}}
   // 2) ayarlar/dersler (anahtar bazlı)
   say('Ayarlar eşitleniyor…');
-  const LR={},lrh={};for(const k in D){if(SKIP_REST.has(k)||D[k]===undefined)continue;LR[k]=D[k];lrh[k]=hj(D[k])}
+  const LR={},lrh={};for(const k in D){if(SKIP_REST.has(k)||D[k]===undefined)continue;LR[k]=k==='log'||k==='wcst'?JSON.parse(JSON.stringify(D[k])):D[k];lrh[k]=hj(LR[k])}
   const rr=F.rest,rrHash=rr&&rr.appProperties&&rr.appProperties.h,rrChanged=!!rrHash&&rrHash!==base.rv;
   const restLocalChanged=Object.keys(lrh).some(k=>lrh[k]!==base.rh[k])||Object.keys(base.rh).some(k=>!(k in lrh))||(!rr&&base.rv!==undefined);
   let restOps=[];
@@ -390,13 +396,14 @@ async function runUnlocked(say,interactive,policy,recovering,mode){
     if(rrChanged&&LOOK.has(k)&&l!==undefined){own[k]=lrh[k];if(r!==undefined&&lrh[k]===base.rh[k])fin[k]=r;else{fin[k]=l;if(lrh[k]!==rh2)diff=true}continue}
     /* v772: kart türleri kimliğe göre birleşir; bir tarafta olan tür silinmez (ortak kimlikte karar verilen taraf geçerli) */
     if(rrChanged&&k==='hatalar'&&typeof window.lxHataMerge==='function'&&l&&r&&typeof l==='object'&&typeof r==='object'&&!Array.isArray(l)&&!Array.isArray(r)&&lrh[k]!==rh2){const mg=window.lxHataMerge(l,r);fin[k]=mg;if(hj(mg)!==lrh[k])restOps.push([k,mg,lrh[k]]);if(hj(mg)!==rh2)diff=true;continue}
+    if(rrChanged&&(k==='log'||k==='wcst')&&l&&r&&lrh[k]!==rh2){const mg=k==='log'?lxLogMerge(l,r,base.lg):lxMaxMerge(l,r);fin[k]=mg;if(hj(mg)!==lrh[k])restOps.push([k,mg,lrh[k]]);if(hj(mg)!==rh2)diff=true;continue}
     if(rrChanged&&k==='models'&&l&&r&&typeof l==='object'&&typeof r==='object'&&!Array.isArray(l)&&!Array.isArray(r)&&lrh[k]!==rh2){const mg=d==='R'?{...l,...r}:{...r,...l};fin[k]=mg;if(hj(mg)!==lrh[k])restOps.push([k,mg,lrh[k]]);if(hj(mg)!==rh2)diff=true;continue}
     if(rrChanged&&k==='gone'&&Array.isArray(r)&&lrh[k]!==rh2){const mg=[...new Set([...(Array.isArray(l)?l:[]),...r])];fin[k]=mg;restOps.push([k,mg,lrh[k]]);diff=true;continue}
     if(rrChanged&&UNION.has(k)&&Array.isArray(l)&&Array.isArray(r)&&lrh[k]!==rh2){const G=new Set([...(Array.isArray(LR.gone)?LR.gone:[]),...(Array.isArray(R.gone)?R.gone:[])]);const ids=new Set(l.map(x=>x&&x.id)),rm=new Map(r.map(x=>[x&&x.id,x])),mg=l.map(x=>{const q=x&&rm.get(x.id);return q&&(q.mt||0)>(x.mt||0)?q:x}).concat(r.filter(x=>x&&!ids.has(x.id))).filter(x=>!(x&&G.has(x.id)));fin[k]=mg;restOps.push([k,mg,lrh[k]]);diff=true;continue}
     if(d==='L'){fin[k]=l;if(rrChanged&&lrh[k]!==rh2)diff=true}else if(d==='R'){fin[k]=r;restOps.push([k,r,lrh[k]])}else if(rrChanged&&r!==undefined)diff=true}
    let nh=rrHash;if(!rr||diff||(!rrChanged&&restLocalChanged)){const str=JSON.stringify(fin);nh=h53(str);await put('rest',str,'application/json',rr&&rr.id,{h:nh})}
-   base.rv=nh;base.rh={};for(const k in fin)base.rh[k]=own[k]||hj(fin[k])}
-  for(const[k,v,h]of restOps){if(hj(D[k])!==h)continue;D[k]=v;applied++}restOps=[];try{if(typeof lxModelsHeal==='function')lxModelsHeal()}catch(e){}
+   base.rv=nh;base.rh={};for(const k in fin)base.rh[k]=own[k]||hj(fin[k]);base.lg=fin.log?JSON.parse(JSON.stringify(fin.log)):null}
+  for(const[k,v,h]of restOps){if(hj(D[k])!==h){if(LR[k]&&statOp(k,v,LR.log))applied++;continue}D[k]=v;applied++}restOps=[];try{if(typeof lxModelsHeal==='function')lxModelsHeal()}catch(e){}
   if(rrChanged||restLocalChanged)await ckpt();
   // 1) kelimeler
   say('Kelimeler karşılaştırılıyor…');await sleep(20);
@@ -503,7 +510,7 @@ async function runUnlocked(say,interactive,policy,recovering,mode){
    const commit=()=>{
    for(const[k,v0,h]of sops){let v=v0;const now=D.words[k];
     if(hj(now)!==h){if(now===undefined)continue;/* gönderim sürerken bu kelime telefonda da değişti: iki değişiklik birleşir, birleşemezse telefondaki kalır */v=v0&&was[k]?mergeWord(now,JSON.parse(JSON.stringify(v0)),was[k],h):null;if(!v)continue}
-    if(v===undefined)delete D.words[k];else D.words[k]=v;applied++}
+    if(v===undefined)delete D.words[k];else D.words[k]=v;try{if(typeof lxStatPut==='function')lxStatPut(k)}catch(_){}applied++}
    if(note)nh=(whole?nh:rem.appProperties.h)+ovSig(s);if(nh!==undefined)base.sh[name]=nh;
    pass.count+=chosen.filter(x=>x.batch).length;
    for(const k of keys){blocked.delete(k);delete base.wconf[k];if(k in fin){base.wh[k]=fh[k];base.wf[k]=fw[k]}else{delete base.wh[k];delete base.wf[k]}}};
@@ -544,7 +551,7 @@ async function runUnlocked(say,interactive,policy,recovering,mode){
    if(!rl||all.length!==rem2.length||!rlChanged){await put('revlog',JSON.stringify(all),'application/json',rl&&rl.id,{h:ns});base.rl=ns}else base.rl=rlHash;
    base.rls=ns}
   // uygula (eşitleme sırasında yerelde değişen kayıtlara dokunma)
-  for(const[k,v,h]of restOps){if(hj(D[k])!==h)continue;D[k]=v;applied++}
+  for(const[k,v,h]of restOps){if(hj(D[k])!==h){if(LR[k]&&statOp(k,v,LR.log))applied++;continue}D[k]=v;applied++}
   if(revMerged){const seen=new Set(revMerged.map(rk));for(const e of D.revlog||[])if(!seen.has(rk(e))){revMerged.push(e);seen.add(rk(e))}revMerged.sort((a,b)=>a.t-b.t);if(!D.revlog||revMerged.length!==D.revlog.length){D.revlog=revMerged;applied++}}
   await ckpt();
   // 3b) cihazda saklı ders sesleri: a-<ad> olarak appDataFolder'a gider. Diğer cihazlar indirmez; oynat'a basınca lxDriveAudio ile o dosya çekilir.

@@ -2071,3 +2071,8 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 ## 27.12.2026 — v1055: anahtarsız anlam (K30) — Pilot 11:00
 - anlamdepo.js (window.lxCumAnlam; lxAnlam anlambol.js'nindir). Biçimler lexora-anlam-is-v1 / lexora-anlam-v1; D.anPrep. Karar tek kapıdan (put) D.ctxSense'e girer, u:1 korunur. lxCtxTrim: 9000 kayıt.
 - Görev: "Biçim çevirileri Lexora" 2. iş olarak yapar (tools/anlam/anlam.py). Yeni görev açma.
+
+## 27.12.2026 — v1056: istatistik denetimi — Pilot 11:25
+- logAct('lq'|'up'|'kn') artık ETKİSİZ; bu üçü lxStatScan'den gelir (D.dst: gün başındaki hâl; eşitlemeye girmez). D.words'ü toplu değiştiren kod sonunda lxStatBase(), tek kelime dışarıdan gelirse lxStatPut(k) çağırır.
+- D.log ve D.wcst eşitlemede tek tarafın kazandığı anahtardı; şimdi üç yönlü toplam (base.lg) / en büyük.
+- knownRoots → lxKnMap(l).size; kartsız bilinen biçim findLemma + kök kartındaki çekimler (ar) + de umlaut çoğulu ile bağlanır. Kökü hiç kartlı olmayan biçimler (geht+gehst, gehen kartı yok) hâlâ ayrı sayılır: sıklık listesiyle tahmin yanlış birleştirir, kullanıcı kararı bekliyor.
