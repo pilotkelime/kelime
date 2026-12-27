@@ -1,0 +1,93 @@
+# Lexora öbek önerileri (İspanyolca). v1087: dönüşlü fiiller. "kök<TAB>kalıp"; a|b = seçenek.  Yeni fiil = iki satır (şimdiki/geçmiş + haber).
+levantarse	me|te|se|nos|os levanto|levantas|levanta|levantamos|levantáis|levantan|levanté|levantaste|levantó|levantasteis|levantaron|levantaba|levantabas|levantábamos|levantaban|levantaré|levantarás|levantará|levantaremos|levantarán
+levantarse	me|te|se|nos|os he|has|ha|hemos|habéis|han levantado
+acostarse	me|te|se|nos|os acuesto|acuestas|acuesta|acostamos|acostáis|acuestan|acosté|acostaste|acostó|acostasteis|acostaron|acostaba|acostabas|acostábamos|acostaban|acostaré|acostarás|acostará|acostaremos|acostarán
+acostarse	me|te|se|nos|os he|has|ha|hemos|habéis|han acostado
+despertarse	me|te|se|nos|os despierto|despiertas|despierta|despertamos|despertáis|despiertan|desperté|despertaste|despertó|despertasteis|despertaron|despertaba|despertabas|despertábamos|despertaban|despertaré|despertarás|despertará|despertaremos|despertarán
+despertarse	me|te|se|nos|os he|has|ha|hemos|habéis|han despertado
+llamarse	me|te|se|nos|os llamo|llamas|llama|llamamos|llamáis|llaman|llamé|llamaste|llamó|llamasteis|llamaron|llamaba|llamabas|llamábamos|llamaban|llamaré|llamarás|llamará|llamaremos|llamarán
+llamarse	me|te|se|nos|os he|has|ha|hemos|habéis|han llamado
+ducharse	me|te|se|nos|os ducho|duchas|ducha|duchamos|ducháis|duchan|duché|duchaste|duchó|duchasteis|ducharon|duchaba|duchabas|duchábamos|duchaban|ducharé|ducharás|duchará|ducharemos|ducharán
+ducharse	me|te|se|nos|os he|has|ha|hemos|habéis|han duchado
+bañarse	me|te|se|nos|os baño|bañas|baña|bañamos|bañáis|bañan|bañé|bañaste|bañó|bañasteis|bañaron|bañaba|bañabas|bañábamos|bañaban|bañaré|bañarás|bañará|bañaremos|bañarán
+bañarse	me|te|se|nos|os he|has|ha|hemos|habéis|han bañado
+lavarse	me|te|se|nos|os lavo|lavas|lava|lavamos|laváis|lavan|lavé|lavaste|lavó|lavasteis|lavaron|lavaba|lavabas|lavábamos|lavaban|lavaré|lavarás|lavará|lavaremos|lavarán
+lavarse	me|te|se|nos|os he|has|ha|hemos|habéis|han lavado
+vestirse	me|te|se|nos|os visto|vistes|viste|vestimos|vestís|visten|vestí|vestiste|vestía|vestías|vestíamos|vestían|vestiré|vestirá|vistió|vistieron
+vestirse	me|te|se|nos|os he|has|ha|hemos|habéis|han vestido
+sentarse	me|te|se|nos|os sientas|sienta|sentamos|sentáis|sientan|senté|sentaste|sentó|sentasteis|sentaron|sentaba|sentabas|sentábamos|sentaban|sentaré|sentarás|sentará|sentaremos|sentarán
+sentarse	me|te|se|nos|os he|has|ha|hemos|habéis|han sentado
+quedarse	me|te|se|nos|os quedo|quedas|queda|quedamos|quedáis|quedan|quedé|quedaste|quedó|quedasteis|quedaron|quedaba|quedabas|quedábamos|quedaban|quedaré|quedarás|quedará|quedaremos|quedarán
+quedarse	me|te|se|nos|os he|has|ha|hemos|habéis|han quedado
+irse	me|te|se|nos|os voy|vas|va|vamos|vais|van|fui|fuiste|fue|fuimos|fueron|iba|ibas|íbamos|iban|iré|irás|irá|iremos|irán
+irse	me|te|se|nos|os he|has|ha|hemos|habéis|han ido
+sentirse	me|te|se|nos|os siento|sientes|siente|sentimos|sentís|sienten|sentí|sentiste|sentía|sentías|sentíamos|sentían|sentiré|sentirá|sintió|sintieron
+sentirse	me|te|se|nos|os he|has|ha|hemos|habéis|han sentido
+ponerse	me|te|se|nos|os pones|pone|ponemos|ponéis|ponen|ponimos|ponía|ponías|poníamos|ponían|poneré|ponerá|pongo|puse|pusiste|puso|pusimos|pusieron|pondré|pondrá
+ponerse	me|te|se|nos|os he|has|ha|hemos|habéis|han puesto
+divertirse	me|te|se|nos|os divierto|diviertes|divierte|divertimos|divertís|divierten|divertí|divertiste|divertía|divertías|divertíamos|divertían|divertiré|divertirá|divirtió|divirtieron
+divertirse	me|te|se|nos|os he|has|ha|hemos|habéis|han divertido
+dormirse	me|te|se|nos|os duermo|duermes|duerme|dormimos|dormís|duermen|dormí|dormiste|dormía|dormías|dormíamos|dormían|dormiré|dormirá|durmió|durmieron
+dormirse	me|te|se|nos|os he|has|ha|hemos|habéis|han dormido
+casarse	me|te|se|nos|os caso|casas|casa|casamos|casáis|casan|casé|casaste|casó|casasteis|casaron|casaba|casabas|casábamos|casaban|casaré|casarás|casará|casaremos|casarán
+casarse	me|te|se|nos|os he|has|ha|hemos|habéis|han casado
+enamorarse	me|te|se|nos|os enamoro|enamoras|enamora|enamoramos|enamoráis|enamoran|enamoré|enamoraste|enamoró|enamorasteis|enamoraron|enamoraba|enamorabas|enamorábamos|enamoraban|enamoraré|enamorarás|enamorará|enamoraremos|enamorarán
+enamorarse	me|te|se|nos|os he|has|ha|hemos|habéis|han enamorado
+olvidarse	me|te|se|nos|os olvido|olvidas|olvida|olvidamos|olvidáis|olvidan|olvidé|olvidaste|olvidó|olvidasteis|olvidaron|olvidaba|olvidabas|olvidábamos|olvidaban|olvidaré|olvidarás|olvidará|olvidaremos|olvidarán
+olvidarse	me|te|se|nos|os he|has|ha|hemos|habéis|han olvidado
+acordarse	me|te|se|nos|os acuerdo|acuerdas|acuerda|acordamos|acordáis|acuerdan|acordé|acordaste|acordó|acordasteis|acordaron|acordaba|acordabas|acordábamos|acordaban|acordaré|acordarás|acordará|acordaremos|acordarán
+acordarse	me|te|se|nos|os he|has|ha|hemos|habéis|han acordado
+quejarse	me|te|se|nos|os quejo|quejas|queja|quejamos|quejáis|quejan|quejé|quejaste|quejó|quejasteis|quejaron|quejaba|quejabas|quejábamos|quejaban|quejaré|quejarás|quejará|quejaremos|quejarán
+quejarse	me|te|se|nos|os he|has|ha|hemos|habéis|han quejado
+preocuparse	me|te|se|nos|os preocupo|preocupas|preocupa|preocupamos|preocupáis|preocupan|preocupé|preocupaste|preocupó|preocupasteis|preocuparon|preocupaba|preocupabas|preocupábamos|preocupaban|preocuparé|preocuparás|preocupará|preocuparemos|preocuparán
+preocuparse	me|te|se|nos|os he|has|ha|hemos|habéis|han preocupado
+relajarse	me|te|se|nos|os relajo|relajas|relaja|relajamos|relajáis|relajan|relajé|relajaste|relajó|relajasteis|relajaron|relajaba|relajabas|relajábamos|relajaban|relajaré|relajarás|relajará|relajaremos|relajarán
+relajarse	me|te|se|nos|os he|has|ha|hemos|habéis|han relajado
+aburrirse	me|te|se|nos|os aburro|aburres|aburre|aburrimos|aburrís|aburren|aburrí|aburriste|aburrió|aburrieron|aburría|aburrías|aburríamos|aburrían|aburriré|aburrirá
+aburrirse	me|te|se|nos|os he|has|ha|hemos|habéis|han aburrido
+enfadarse	me|te|se|nos|os enfado|enfadas|enfada|enfadamos|enfadáis|enfadan|enfadé|enfadaste|enfadó|enfadasteis|enfadaron|enfadaba|enfadabas|enfadábamos|enfadaban|enfadaré|enfadarás|enfadará|enfadaremos|enfadarán
+enfadarse	me|te|se|nos|os he|has|ha|hemos|habéis|han enfadado
+enojarse	me|te|se|nos|os enojo|enojas|enoja|enojamos|enojáis|enojan|enojé|enojaste|enojó|enojasteis|enojaron|enojaba|enojabas|enojábamos|enojaban|enojaré|enojarás|enojará|enojaremos|enojarán
+enojarse	me|te|se|nos|os he|has|ha|hemos|habéis|han enojado
+cansarse	me|te|se|nos|os canso|cansas|cansa|cansamos|cansáis|cansan|cansé|cansaste|cansó|cansasteis|cansaron|cansaba|cansabas|cansábamos|cansaban|cansaré|cansarás|cansará|cansaremos|cansarán
+cansarse	me|te|se|nos|os he|has|ha|hemos|habéis|han cansado
+despedirse	me|te|se|nos|os despido|despides|despide|despedimos|despedís|despiden|despedí|despediste|despedía|despedías|despedíamos|despedían|despediré|despedirá|despidió|despidieron
+despedirse	me|te|se|nos|os he|has|ha|hemos|habéis|han despedido
+mudarse	me|te|se|nos|os mudo|mudas|muda|mudamos|mudáis|mudan|mudé|mudaste|mudó|mudasteis|mudaron|mudaba|mudabas|mudábamos|mudaban|mudaré|mudarás|mudará|mudaremos|mudarán
+mudarse	me|te|se|nos|os he|has|ha|hemos|habéis|han mudado
+peinarse	me|te|se|nos|os peino|peinas|peina|peinamos|peináis|peinan|peiné|peinaste|peinó|peinasteis|peinaron|peinaba|peinabas|peinábamos|peinaban|peinaré|peinarás|peinará|peinaremos|peinarán
+peinarse	me|te|se|nos|os he|has|ha|hemos|habéis|han peinado
+afeitarse	me|te|se|nos|os afeito|afeitas|afeita|afeitamos|afeitáis|afeitan|afeité|afeitaste|afeitó|afeitasteis|afeitaron|afeitaba|afeitabas|afeitábamos|afeitaban|afeitaré|afeitarás|afeitará|afeitaremos|afeitarán
+afeitarse	me|te|se|nos|os he|has|ha|hemos|habéis|han afeitado
+maquillarse	me|te|se|nos|os maquillo|maquillas|maquilla|maquillamos|maquilláis|maquillan|maquillé|maquillaste|maquilló|maquillasteis|maquillaron|maquillaba|maquillabas|maquillábamos|maquillaban|maquillaré|maquillarás|maquillará|maquillaremos|maquillarán
+maquillarse	me|te|se|nos|os he|has|ha|hemos|habéis|han maquillado
+cepillarse	me|te|se|nos|os cepillo|cepillas|cepilla|cepillamos|cepilláis|cepillan|cepillé|cepillaste|cepilló|cepillasteis|cepillaron|cepillaba|cepillabas|cepillábamos|cepillaban|cepillaré|cepillarás|cepillará|cepillaremos|cepillarán
+cepillarse	me|te|se|nos|os he|has|ha|hemos|habéis|han cepillado
+quitarse	me|te|se|nos|os quito|quitas|quita|quitamos|quitáis|quitan|quité|quitaste|quitó|quitasteis|quitaron|quitaba|quitabas|quitábamos|quitaban|quitaré|quitarás|quitará|quitaremos|quitarán
+quitarse	me|te|se|nos|os he|has|ha|hemos|habéis|han quitado
+equivocarse	me|te|se|nos|os equivoco|equivocas|equivoca|equivocamos|equivocáis|equivocan|equivoqué|equivocaste|equivocó|equivocasteis|equivocaron|equivocaba|equivocabas|equivocábamos|equivocaban|equivocaré|equivocarás|equivocará|equivocaremos|equivocarán
+equivocarse	me|te|se|nos|os he|has|ha|hemos|habéis|han equivocado
+arrepentirse	me|te|se|nos|os arrepiento|arrepientes|arrepiente|arrepentimos|arrepentís|arrepienten|arrepentí|arrepentiste|arrepentía|arrepentías|arrepentíamos|arrepentían|arrepentiré|arrepentirá|arrepintió|arrepintieron
+arrepentirse	me|te|se|nos|os he|has|ha|hemos|habéis|han arrepentido
+atreverse	me|te|se|nos|os atrevo|atreves|atreve|atrevemos|atrevéis|atreven|atreví|atreviste|atrevió|atrevimos|atrevieron|atrevía|atrevías|atrevíamos|atrevían|atreveré|atreverá
+atreverse	me|te|se|nos|os he|has|ha|hemos|habéis|han atrevido
+burlarse	me|te|se|nos|os burlo|burlas|burla|burlamos|burláis|burlan|burlé|burlaste|burló|burlasteis|burlaron|burlaba|burlabas|burlábamos|burlaban|burlaré|burlarás|burlará|burlaremos|burlarán
+burlarse	me|te|se|nos|os he|has|ha|hemos|habéis|han burlado
+caerse	me|te|se|nos|os caes|cae|caemos|caéis|caen|caí|caiste|caimos|caía|caías|caíamos|caían|caeré|caerá|caigo|cayó|cayeron
+caerse	me|te|se|nos|os he|has|ha|hemos|habéis|han caído
+convertirse	me|te|se|nos|os convierto|conviertes|convierte|convertimos|convertís|convierten|convertí|convertiste|convertía|convertías|convertíamos|convertían|convertiré|convertirá|convirtió|convirtieron
+convertirse	me|te|se|nos|os he|has|ha|hemos|habéis|han convertido
+dedicarse	me|te|se|nos|os dedico|dedicas|dedica|dedicamos|dedicáis|dedican|dediqué|dedicaste|dedicó|dedicasteis|dedicaron|dedicaba|dedicabas|dedicábamos|dedicaban|dedicaré|dedicarás|dedicará|dedicaremos|dedicarán
+dedicarse	me|te|se|nos|os he|has|ha|hemos|habéis|han dedicado
+parecerse	me|te|se|nos|os pareces|parece|parecemos|parecéis|parecen|parecí|pareciste|pareció|parecimos|parecieron|parecía|parecías|parecíamos|parecían|pareceré|parecerá|parezco
+parecerse	me|te|se|nos|os he|has|ha|hemos|habéis|han parecido
+prepararse	me|te|se|nos|os preparo|preparas|prepara|preparamos|preparáis|preparan|preparé|preparaste|preparó|preparasteis|prepararon|preparaba|preparabas|preparábamos|preparaban|prepararé|prepararás|preparará|prepararemos|prepararán
+prepararse	me|te|se|nos|os he|has|ha|hemos|habéis|han preparado
+alegrarse	me|te|se|nos|os alegro|alegras|alegra|alegramos|alegráis|alegran|alegré|alegraste|alegró|alegrasteis|alegraron|alegraba|alegrabas|alegrábamos|alegraban|alegraré|alegrarás|alegrará|alegraremos|alegrarán
+alegrarse	me|te|se|nos|os he|has|ha|hemos|habéis|han alegrado
+callarse	me|te|se|nos|os callo|callas|calla|callamos|calláis|callan|callé|callaste|calló|callasteis|callaron|callaba|callabas|callábamos|callaban|callaré|callarás|callará|callaremos|callarán
+callarse	me|te|se|nos|os he|has|ha|hemos|habéis|han callado
+reunirse	me|te|se|nos|os reunimos|reunís|reuní|reuniste|reunió|reunieron|reunía|reunías|reuníamos|reunían|reuniré|reunirá|reúno|reúnes|reúne|reúnen
+reunirse	me|te|se|nos|os he|has|ha|hemos|habéis|han reunido
+reírse	me|te|se|nos|os río|ríes|ríe|reímos|ríen|reí|rió|rieron
+reírse	me|te|se|nos|os he|has|ha|hemos|habéis|han reído

@@ -5796,3 +5796,8 @@ body.study-card-mode #p:has(>.fcf)>iframe.fcf{height:100%!important}
 /* v1085 (kılavuz L37): video dosyası olan ders */
 #vlp .lx-mp4{display:block;width:100%;height:100%;object-fit:contain;background:#000}
 .dp-mp4{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px}
+
+/* v1087 (ChatGPT 5. test): öbek önerisinin içindeki ad parçasında (New Zealand) pembe çizgi yoktur, anlamın üstüne biniyordu; ekrana sığmayan kelime alt satıra bölünür */
+html :is(#txt,#vls,#vpage,#vsent) .w.phs.sa:not(.ph){box-shadow:none!important}
+:is(#txt,#vls,#vpage,#vsent,#p,.trb) .w{overflow-wrap:anywhere;max-width:100%}
+#trb,.vsent .str,#vsent .str{overflow-wrap:anywhere}

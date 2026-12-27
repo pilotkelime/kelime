@@ -58,15 +58,17 @@ const WEB_JUNK_START=/^(read (more|also)|mehr zum thema|lesen sie auch|photo:|im
 const WEB_TAILH=/^(?:explore(?: more| .{0,30})?|keep exploring.*|discover (?:more|related).*|related(?: (?:terms|topics|articles|stories|content|posts|links|news))?|more (?:from|on|stories|news|about)\b.*|recommended.*|you (?:may|might) also like.*|latest (?:news|stories|articles).*|most (?:read|popular).*|share(?: this.*)?|follow(?: us| nasa)?.*|social media.*|about the author|details|last updated.*|page last updated.*|page editor.*|responsible .{0,20}official.*|was this page (?:helpful|useful).*|(?:site ?map|newsletters?|footer|comments?|tags|topics|contact us|privacy policy)|leave a (?:comment|reply).*|mehr zum thema.*|verwandte (?:artikel|themen).*|das könnte .{0,40}interessieren.*|kommentare|folgen sie uns.*|impressum|te puede interesar.*|(?:artículos|noticias) relacionad[ao]s.*|más noticias.*|comentarios|síguenos.*)\s*[:?]?$/i;
 const webSent=l=>wc(l)>=7&&/[.!?…]["”’'»)\]]*$/.test(l);
 function webGoodRatio(L){let g=0,n=0;for(const l of L){const c=wc(l);n+=c;if(webSent(l))g+=c}return n?g/n:0}
-window.webTailCut=function(L){let n=0;for(let i=0;i<L.length;i++){const x=L[i].replace(/^[#*\s]+|[*\s]+$/g,'');if(n>=80&&wc(x)<=9&&WEB_TAILH.test(x)&&webGoodRatio(L.slice(i+1))<.5)return L.slice(0,i);n+=wc(L[i])}return L};
-function webCleanLines(text){const out=[];let prev='';
+/* v1087: haberin bittiğini açıkça söyleyen satırlar; ardından ne gelirse gelsin kesilir (NASA -end-, ESA arşiv ve bülten) */
+const WEB_ENDH=/^(?:[-–—*\s]*end[-–—*\s]+|[-–—*\s]+ends?[-–—*\s]*|#{3}|archive content\b.*|stay updated.*|(?:media|press|news) (?:contacts?|relations|inquiries|office).*|contacts?:?|(?:for (?:more|further) information,? )?please contact.*|for (?:media|press) (?:inquiries|enquiries).*|notes? (?:to|for) editors.*|pressekontakt.*|kontakt für (?:medien|journalisten).*|contacto (?:de )?prensa.*)\s*[:?]?$/i;
+window.webTailCut=function(L){let n=0;for(let i=0;i<L.length;i++){const x0=L[i].trim();if(n>=80&&wc(x0)<=9&&WEB_ENDH.test(x0))return L.slice(0,i);const x=L[i].replace(/^[#*\s]+|[*\s]+$/g,'');if(n>=80&&wc(x)<=9&&WEB_TAILH.test(x)&&webGoodRatio(L.slice(i+1))<.5)return L.slice(0,i);n+=wc(L[i])}return L};
+function webCleanLines(text){const out=[],seen=new Set();let prev='';
  for(let line of text.split('\n')){line=line.replace(/\s+/g,' ').trim();
   if(!line){if(out.length&&out[out.length-1]!=='')out.push('');continue}
   if(WEB_JUNK_FULL.test(line))continue;
   if(WEB_JUNK_START.test(line)&&wc(line)<=18)continue;
   if(/^(https?:\/\/|www\.)\S+$/i.test(line)||/^\S+@\S+\.\S+$/.test(line))continue;
   if((line.match(/ [|•·»] /g)||[]).length>=2&&wc(line)<=20)continue; // menü kırıntısı
-  if(line===prev)continue;prev=line;out.push(line)}
+  if(line===prev)continue;prev=line;/* v1087: aynı uzun satır (resim yazısı kartları) ikinci kez alınmaz */if(wc(line)>=8){if(seen.has(line))continue;seen.add(line)}out.push(line)}
  return webTailCut(out).join('\n').replace(/\n{3,}/g,'\n\n').trim()}
 
 // ---- Ayıklama ----
@@ -86,7 +88,7 @@ function webFromMarkdown(md){const t=(/^Title:\s*(.*)$/m.exec(md)||[])[1]||'';
  /* v1074: bağlantıdan ibaret satırlar (menü, başka haberler, sosyal medya) atılır; metin sayfanın kendi başlığından başlar */{const nk=x=>String(x).replace(/[‘’“”"'*#]/g,'').replace(/\s+/g,' ').trim().toLowerCase(),key=nk(webTitle(t)).slice(0,40);let M=md.split('\n');const h=key.length>8?M.findIndex(x=>/^\s*#{1,3}\s/.test(x)&&nk(x.replace(/\[([^\]]*)\]\([^)]*\)/g,'$1')).startsWith(key)):-1;if(h>0&&wc(M.slice(h+1).join(' '))>=60)M=[/^Title:/.test(M[0])?M[0]:'',...M.slice(h+1)];
   md=M.filter(x=>{const y=x.replace(/!\[[^\]]*\]\([^)]*\)/g,''),z=y.replace(/\[[^\]]*\]\([^)]*\)/g,'');return z===y||/[\p{L}]/u.test(z)}).join('\n')}
  let s=md.replace(/^Title:.*$/m,'').replace(/^URL Source:.*$/m,'').replace(/^Published Time:.*$/m,'').replace(/^Markdown Content:\s*$/m,'')
-  .replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/^#{1,6}\s*/gm,'').replace(/^\s*[*+-]\s+/gm,'').replace(/^\s*>\s?/gm,'')
+  .replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/(\p{Ll})\[(?=\p{Ll}[^\]]* )/gu,'$1 [').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/^#{1,6}\s*/gm,'').replace(/^\s*[*+-]\s+/gm,'').replace(/^\s*>\s?/gm,'')
   .replace(/[*_`]{1,3}([^*_`\n]+)[*_`]{1,3}/g,'$1').replace(/^\s*\|.*\|\s*$/gm,'').replace(/^[-=*_]{3,}$/gm,'');
  const text=webCleanLines(tidy(s));const img=(/!\[[^\]]*\]\((https?:[^)\s]+)\)/.exec(md)||[])[1]||'';return{title:webTitle(t),text,img,lang:webLang(text,''),words:wc(text)}}
 // Sayfada okuma parçasına ait ses dosyası var mı? og:audio, <audio>, <source>, JSON-LD contentUrl ya da düz .mp3/.m4a... bağlantısı

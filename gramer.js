@@ -5,14 +5,14 @@
 const GR={de:[['art','der · die · das',`[Der] Tisch ist neu.|Die,Das,Den|Tisch erildir: der Tisch.|Masa yeni.
 [Die] Lampe ist kaputt.|Der,Das,Den|-e ile biten isimlerin çoğu dişildir: die Lampe.|Lamba bozuk.
 [Das] Mädchen spielt im Garten.|Der,Die,Den|-chen ile biten isimler her zaman das alır.|Kız bahçede oynuyor.
-[Die] Zeitung liegt auf dem Tisch.|Der,Das,Den|-ung ile biten isimler her zaman dişildir.|Gazete masanın üstünde duruyor.
+[Die] Zeitung liegt auf dem Tisch.|Der,Das,Den|-ung ekiyle türeyen isimler dişildir: die Zeitung, die Wohnung.|Gazete masanın üstünde duruyor.
 [Der] Montag ist mein freier Tag.|Die,Das,Den|Günler, aylar ve mevsimler erildir.|Pazartesi benim boş günüm.
 [Das] Auto steht vor dem Haus.|Der,Die,Den|Auto nötrdür: das Auto.|Araba evin önünde duruyor.
 [Die] Freiheit ist wichtig.|Der,Das,Den|-heit ile biten isimler dişildir.|Özgürlük önemlidir.
 [Der] Lehrer kommt aus Berlin.|Die,Das,Den|-er ile biten erkek meslek adları erildir.|Öğretmen Berlinli.
 [Die] Lehrerin ist sehr nett.|Der,Das,Den|-in ile biten kadın meslek adları dişildir.|Öğretmen çok nazik.
 [Das] Brötchen schmeckt gut.|Der,Die,Den|-chen ile biten isimler her zaman das alır.|Küçük ekmek lezzetli.
-[Die] Wohnung ist zu klein.|Der,Das,Den|-ung ile biten isimler her zaman dişildir.|Daire fazla küçük.
+[Die] Wohnung ist zu klein.|Der,Das,Den|-ung ekiyle türeyen isimler dişildir: die Zeitung, die Wohnung.|Daire fazla küçük.
 [Der] Sommer war sehr heiß.|Die,Das,Den|Mevsimler erildir: der Sommer.|Yaz çok sıcaktı.
 [Das] Kind schläft schon.|Der,Die,Den|Kind nötrdür: das Kind.|Çocuk çoktan uyuyor.
 [Die] Möglichkeit ist gering.|Der,Das,Den|-keit ile biten isimler dişildir.|İhtimal düşük.
@@ -29,7 +29,7 @@ const GR={de:[['art','der · die · das',`[Der] Tisch ist neu.|Die,Das,Den|Tisch
 [Das] Essen ist fertig.|Der,Die,Den|Fiilden yapılan isimler nötrdür: essen → das Essen.|Yemek hazır.
 [Der] Januar ist kalt.|Die,Das,Den|Aylar erildir: der Januar.|Ocak soğuktur.
 [Die] Bäckerei öffnet um sechs.|Der,Das,Den|-ei ile biten isimler dişildir.|Fırın altıda açılır.
-[Das] Dokument ist wichtig.|Der,Die,Den|-ment ile biten isimler nötrdür.|Belge önemli.
+[Das] Dokument ist wichtig.|Der,Die,Den|Yabancı kökenli -ment'li isimler genelde nötrdür (das Dokument; der Moment gibi ayrıklar var).|Belge önemli.
 [Der] Honig ist süß.|Die,Das,Den|-ig ile biten isimler erildir: der Honig, der König.|Bal tatlıdır.
 [Die] Sonne scheint heute.|Der,Das,Den|Sonne dişildir: die Sonne (ama der Mond).|Bugün güneş parlıyor.`],
 ['kasus','Dativ / Akkusativ',`Ich fahre mit [dem] Zug.|der,den,das|mit'ten sonra her zaman Dativ gelir: der Zug → dem Zug.|Trenle gidiyorum.
@@ -1095,7 +1095,7 @@ function gramAns(j){if(!q||q.sm!=='gram'||q.done)return;const x=q.cur,l=q.gr,S=g
  document.querySelectorAll('#p .sm-opt').forEach(b=>{b.hidden=true;b.disabled=true});const sk=document.querySelector('#p .gr-skip');if(sk)sk.hidden=true;
  /* v1025 (G10): yanlış seçilince önce seçtiğinin neden olmadığı, sonra doğrusunun kuralı */document.getElementById('p').querySelector('.sm').classList.add('ansd');
  // seviye: 4 doğru üst üste → +1; 2 yanlış üst üste → −1
- const T=S.t[x.tp]=S.t[x.tp]||{lv:1,c:0};if(ok){T.c=Math.max(T.c,0)+1;if(T.c>=4){T.lv=Math.min(4,T.lv+1);T.c=0}if(!x.les)S.q[x.id]=(S.q[x.id]||0)+1;q.ok++}else{T.c=Math.min(T.c,0)-1;if(T.c<=-2){T.lv=Math.max(1,T.lv-1);T.c=0}if(!x.les)S.q[x.id]=0;q.bad++;
+ const T=S.t[x.tp]=S.t[x.tp]||{lv:1,c:0};if(ok){if(x.les)try{const s=lessonWordStudy,id=(s&&s.lesson&&s.lesson.id||'')+x.id,Q=S.lq=S.lq||{};Q[id]=(Q[id]||0)+1;const ks=Object.keys(Q);if(ks.length>400)delete Q[ks[0]]}catch(_){}T.c=Math.max(T.c,0)+1;if(T.c>=4){T.lv=Math.min(4,T.lv+1);T.c=0}if(!x.les)S.q[x.id]=(S.q[x.id]||0)+1;q.ok++}else{T.c=Math.min(T.c,0)-1;if(T.c<=-2){T.lv=Math.max(1,T.lv-1);T.c=0}if(!x.les)S.q[x.id]=0;q.bad++;
   // aynı kural başka bir cümleyle iki soru sonra yeniden gelir
   const more=mix(grBank(l).filter(y=>y.tp===x.tp&&!q.list.includes(y)))[0];if(more&&q.list.length<GR_N+4)q.list.splice(Math.min(q.list.length,q.i+3),0,more)}
  /* v1077 (G15): seviyenin altındaki konuda yanlış = boşluk; o konu sonraki turlarda öne alınır, dört doğru üst üste boşluğu kapatır */{const U=grUL(l),tp=String(x.tp||'');if(U>=0&&!tp.startsWith('L-')){if(!ok&&(grTpLv(l,tp)<U||grTpLv(l,tp)===U&&T.c===0/* kendi seviyesinde iki yanlış üst üste */)){if(!T.gap)(q.gapNew=q.gapNew||[]).push(tp);T.gap=1;T.g=0}else if(ok&&T.gap){T.g=(T.g||0)+1;if(T.g>=4){delete T.gap;delete T.g}}else if(!ok&&T.gap)T.g=0;grEst(l,x,ok);if(!ok)grEase(l)}}
@@ -1167,7 +1167,7 @@ function grLessonBank(x){if(!x||!GR[x.l])return[];const l=x.l,cu=(x.cues||[]).le
 // Tur: her yapıdan en çok 3 soru, aynı cümleden tek soru; "a · an" en çok 1 (kolay). 
 // Bu ders için hazırlanmış sorular (gramerdepo.js). Konu kimliği depo konusudur; kapalı konunun sorusu gelmez.
 function grLessonPrep(x){try{if(!window.lxGramDepo)return[];const Q=lxGramDepo.have(x);if(!Q||!Q.length)return[];const l=x.l,S=grSt(l),N=new Map(grTopicsAll(l).map(t=>[t.id,t.name])),h=lxGramDepo.key(x),kind=(x.cues||[]).length?'cues':'sentences';return Q.filter(q=>N.has(q.tp)&&!S.off[q.tp]).map(q=>{let tr='';try{tr=lessonTranslation(x,q.si,kind,'tr')||''}catch(_){}return{id:'P:'+h+':'+q.si,les:1,dp:1,si:q.si,tp:q.tp,name:N.get(q.tp),pre:q.pre,ans:q.ans,post:q.post,opts:q.opts,w:q.w,ex:q.ex,tr}})}catch(_){return[]}}
-function grLessonPick(l){let x=null;try{const s=lessonWordStudy;if(s&&s.lesson&&!s.dict&&s.lesson.l===l)x=s.lesson}catch(_){}if(!x)return null;const B=mix(grLessonBank(x)),P=mix(grLessonPrep(x));if(!B.length&&!P.length)return null;const out=[],per={},used=new Set(),S=grSt(l);
+function grLessonPick(l){let x=null;try{const s=lessonWordStudy;if(s&&s.lesson&&!s.dict&&s.lesson.l===l)x=s.lesson}catch(_){}if(!x)return null;/* v1087: önceki turlarda doğru bilinen ders sorusu sona kalır */const lq=grSt(l).lq||{},lk=it=>lq[(x.id||'')+it.id]||0,B=mix(grLessonBank(x)).sort((a,b)=>lk(a)-lk(b)),P=mix(grLessonPrep(x)).sort((a,b)=>lk(a)-lk(b));if(!B.length&&!P.length)return null;const out=[],per={},used=new Set(),S=grSt(l);
  /* v1022 (kılavuz G8): önce bu ders için HAZIRLANMIŞ sorular (görev yazdı, iki kez denetlendi); konu başına en çok 4, cümle başına 1. Sonra kalıpla kurulanlar, sonra depo */
  {const po=[...new Set(P.map(b=>b.tp))].sort((a,b)=>grLv(l,a)-grLv(l,b));for(let r=0;r<4&&out.length<GR_N;r++)for(const tp of po){if(out.length>=GR_N)break;if((per[tp]||0)>=4)continue;const it=P.find(b=>b.tp===tp&&!used.has(b.si));if(!it)continue;used.add(it.si);per[tp]=(per[tp]||0)+1;out.push(it)}}
  const ord=[...new Set(B.map(b=>b.tp))].sort((a,b)=>(grLv(l,a)-grLv(l,b))||(a==='L-an')-(b==='L-an'));

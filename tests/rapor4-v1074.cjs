@@ -20,7 +20,7 @@ await ctx.close();
 // K32 liste + O43 kelime listesi dersi
 let p=await mk(360,740);
 const k=await p.evaluate(()=>{D.courses=[{id:'c',l:'en',n:'K'}];const w={w:'crane',l:'en',tr:'turna',s:1};const o=[lxImpSense(w,'vinç'),w.tr,lxImpSense(w,'turna'),lxImpSense(w,'kren'),w.tr];const x={w:'a',tr:''};lxImpSense(x,'bir');o.push(x.tr);return o});
-assert.deepStrictEqual(k,[true,'1. turna / 2. vinç',false,true,'1. turna / 2. vinç / 3. kren','bir']);
+assert.deepStrictEqual(k,[true,'turna / vinç',false,true,'turna / vinç / kren','bir']);
 const s=await p.evaluate(()=>{D.words={'en:shield':{w:'shield',l:'en',s:1,lv:1,tr:'koruyucu siper',addAt:1}};D.texts=[{id:'a',l:'en',c:'c',n:'L',t:'shield, crane',keys:['en:shield']},{id:'b',l:'en',c:'c',n:'M',t:'The shield is big.'}];tab='lesson';const S='shield, crane';D.ctxSense={[ctxSenseKey('en','shield',S)]:{m:0,tr:'kalkan olmak',at:5},[ctxSenseKey('en','shield','The shield is big.')]:{m:0,tr:'kalkan',at:5}};cur=0;const a=lxCtx('en','shield',D.words['en:shield'],S,'').part;cur=1;const w=D.words['en:shield'],c=lxCtx('en','shield',w,'The shield is big.','').part;w.ued={at:9,h:[]};return[a,c,lxCtx('en','shield',w,'The shield is big.','').part]});
 assert.deepStrictEqual(s,['koruyucu siper','kalkan','koruyucu siper']);
 // O45 kart

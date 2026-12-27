@@ -42,6 +42,8 @@ async function readPdf(file,prog){if(!pdfLib){await loadScript('lib/pdf.min.js')
  return{title,lessons:splitLong(title,text)}}
 const xmlDoc=s=>new DOMParser().parseFromString(s,'application/xml');
 function htmlText(html){const d=new DOMParser().parseFromString(html,'text/html');d.querySelectorAll('script,style,nav').forEach(e=>e.remove());
+ /* v1087: HTML'de satır sonu boşluktur (bağlantı ayrı satıra düşmez); bağlantıdan önceki kayıp boşluk geri konur (a more ≠ amore) */{const tw=d.createTreeWalker(d.body||d,4);let n;while((n=tw.nextNode()))if(!n.parentElement?.closest('pre,textarea'))n.nodeValue=n.nodeValue.replace(/[ \t\r\n\u00a0]+/g,' ')}
+ d.querySelectorAll('a').forEach(a=>{const p=a.previousSibling;if(p&&p.nodeType===3&&/\p{Ll}$/u.test(p.nodeValue)&&/^\p{Ll}/u.test(a.textContent)&&a.textContent.trim().includes(' '))a.before(' ')});
  d.querySelectorAll('br').forEach(e=>e.replaceWith('\n'));d.querySelectorAll('p,div,h1,h2,h3,h4,h5,h6,li,blockquote,tr').forEach(e=>{e.prepend('\n\n');e.append('\n\n')});
  return tidy((d.body?d.body.textContent:'').replace(/\n[ \t]+/g,'\n'))}
 async function readEpub(file,prog){const z=await JSZip.loadAsync(file),cont=z.file('META-INF/container.xml');if(!cont)throw new Error('Geçerli bir EPUB değil.');

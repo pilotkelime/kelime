@@ -2163,3 +2163,9 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 ## 27.12.2026 — v1085: video dosyası olan dersler (L37)
 - x.yt artık https …mp4/webm adresi de olabilir; lxMp4(x) adresi verir, vlVideoId doğru döner, lqAudioPlayer {video:url} ile <video class=lx-mp4> kurar. ytId hâlâ yalnız YouTube.
 - VOA videoları: voa-video-ns.akamaized.net, _240p/_480p/_720p. Cümle zamanı Whisper base.en_timestamped ile (transformers.js, WebGPU, tarayıcıda) çıkarılıyor; whisper-small aynı kelimede takılıyor, kullanma.
+
+## 27.12.2026 — v1087: ChatGPT 5. test turu — Pilot 19:14
+- anlamsec.js: VB (de ayrılan / es dönüşlü fiil karşılıkları), FW (küçük kelime tablosu), lxVbOf, lxVbMean, lxGlFall, lxGlLight, lxFixWideMean (D.wideFix bir kez). Yeni dil = tabloya satır. phr-es.txt ilk İspanyolca öbek dosyası.
+- C[key+'~'] = kökün karşılıkları (lxGlossRoot). lxCtx: vb varsa src 'phrase', i null.
+- lxRoute: önce sessionStorage (pencere), sonra localStorage. Testte rota elle yazılacaksa ikisi de.
+- D.ls[..].run = yarım Öğren turu; grSt.lq = doğru bilinen ders soruları.
