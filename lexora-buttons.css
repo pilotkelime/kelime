@@ -306,3 +306,10 @@ body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vl-speed.l
 .vsw .vswr>div>b{overflow-wrap:anywhere}
 .vsw.vsnew .vswr>div>small:not(#_),.vsw.vspk .vswr>div>small:not(#_){display:block;width:0;min-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vsbt{display:inline-flex;align-items:center;gap:12px;flex:none;margin-left:auto}
+/* v1065 (A23): kart çalışması bitiş ekranı */
+.fcend{text-align:center}.fcend>b{display:block;font-size:20px}.fcend>p{margin:6px 0 12px}
+.fcend-r{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.fcend-r>span{display:flex;flex-direction:column;align-items:center;min-width:76px;padding:8px 10px;border:1px solid var(--lxb-line,#d9d2c3);border-radius:12px;font-size:13px}.fcend-r b{font-size:20px;line-height:1.2}
+.fcend-b:not(#_){display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:10px 0 0}
+.fcend-b.main:not(#_){background:var(--ac,#0d7e80);color:var(--on-ac,#fff);border-color:transparent;font-weight:700}
+.tr-t .tr-ls{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fcend-r>span:not(#_),.fcend-r>span:not(#_) b{color:#fff;border-color:transparent}.fcend-r>span.a2:not(#_),.fcend-r>span.a2:not(#_) b{color:#10243d}
