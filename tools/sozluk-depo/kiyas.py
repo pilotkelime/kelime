@@ -15,7 +15,7 @@ def freq(l):
     try: return {w.strip().lower():i for i,w in reversed(list(enumerate(open(f'{REPO}/freq-{l}.txt',encoding='utf8'))))}
     except Exception: return {}
 rep={}; lists={}
-for l in ('en','de','ru','el'):
+for l in ('en','de','ru','el','es'):
     R=res[l]; cnt,low,df,cf=R['cnt'],R['low'],R['df'],R['cf']; F=freq(l)
     total=sum(cnt.values()); H=have[l]
     def lem(t):

@@ -528,7 +528,7 @@ window.lxTrackSet=function(k){const p={...readerPrefs()};if(k==='off')p.wordFoll
 // 'Takip yok' + cümle modu: ekrandaki cümle sesten bağımsızdır
 let vlNf=null;function vlShownIdx(){const x=D.texts[cur];return D.vlMode==='sent'&&lxNoFollow()&&vlNf&&vlNf.x===x?vlNf.i:Math.max(0,vlIdx)}
 /* v1066: tablette (kısa kenar ≥ 700) seçilmemiş yazı boyu 22; kullanıcının seçtiği boy her cihazda geçerlidir */const lxTablet=()=>Math.min(screen.width,screen.height)>=600&&matchMedia('(pointer:coarse)').matches;
-function readerPrefs(){const o=Object.assign({theme:'app',font:'system',size:lxTablet()?22:17,line:1.6,weight:'normal',wordFollow:true,wordStyle:'underline',autoFollow:true},D.readerPrefs||{});if(o.sepTheme===undefined)o.sepTheme=o.theme!=='app';return o}
+function readerPrefs(){const o=Object.assign({theme:'app',font:'system',size:lxTablet()?24:17,line:1.6,weight:'normal',wordFollow:true,wordStyle:'underline',autoFollow:true},D.readerPrefs||{});if(o.sepTheme===undefined)o.sepTheme=o.theme!=='app';return o}
 // v779: kelime listesi yazısı okuma yazısından büyük olamaz (örnek ve gerçek liste cümlenin iki katı görünüyordu). Kayıtlı değer daha büyükse metin boyutunda kesilir.
 function rpListEff(p){p=p||readerPrefs();return Math.max(12,Math.min(p.listSize||Math.round(p.size*.8),p.size))}
 function rpListSize(d){const p=readerPrefs();rpQuick('listSize',Math.max(12,Math.min(p.size,rpListEff(p)+d)))}
@@ -566,11 +566,11 @@ function lxOrdDrag(e){const h=e.currentTarget,r=h.closest('.lx-ord-row'),box=r.p
  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)}
 // v793: YAZI BOYUTU tek bölüm; hangi yazının boyutu olduğu içinde seçilir (window.rpSizeK). v = geçerli değer, own = elle seçilmiş mi, cssv = canlı örneği süren değişken
 function rpSizeInfo(k,p){p=p||readerPrefs();const a=p.appearance||{},px=v=>v+'px',pc=v=>'%'+v;return{
- main:{v:p.size,own:p.size!==17,lo:10,hi:36,st:1,f:px,cssv:'--reader-size',css:px,def:'↺ Varsayılan (17)'},
+ main:{v:p.size,own:p.size!==(lxTablet()?24:17),lo:10,hi:36,st:1,f:px,cssv:'--reader-size',css:px,def:'↺ Varsayılan ('+(lxTablet()?24:17)+')'},
  translation:{v:(a.translation&&a.translation.size)||Math.max(11,Math.round(p.size*.82)),own:!!(a.translation&&a.translation.size),lo:11,hi:36,st:1,f:px,cssv:'--tr-size',css:px,def:'↺ Otomatik (ders metniyle orantılı)'},
  gloss:{v:p.glSize||40,own:!!p.glSize,lo:28,hi:70,st:2,f:pc,cssv:'--gl-scale',css:v=>v/100,def:'↺ Varsayılan (%40)'},
  list:{v:rpListEff(p),own:!!p.listSize,lo:12,hi:Math.max(12,p.size),st:1,f:px,cssv:'--list-size',css:px,def:'↺ Otomatik (ders metninin %80’i)'},
- peek:{v:(a.peek&&a.peek.size)||100,own:!!(a.peek&&a.peek.size),lo:80,hi:150,st:5,f:pc,cssv:'--pk-scale',css:v=>v/100,def:'↺ Varsayılan (%100)'}}[k]}
+ peek:{v:(a.peek&&a.peek.size)||(lxTablet()?125:100),own:!!(a.peek&&a.peek.size),lo:80,hi:150,st:5,f:pc,cssv:'--pk-scale',css:v=>v/100,def:'↺ Varsayılan (%'+(lxTablet()?125:100)+')'}}[k]}
 function rpPartVal(k,val){return val}
 // v796: her ayarda beş yazı türü alt alta, denetimi satırın sağında (Ders metni, Kelime altı, Çeviri, Kelime listesi, Kelime penceresi). Satır yerinde güncellenir, menü yeniden çizilmez.
 let _rpEd='main';
@@ -607,7 +607,7 @@ window.rpSz=rpSz;window.rpLn=rpLn;
 function rpRelayout(){try{if(tab==='lesson'&&mode==='read'){LAY=null;draw()}else if(tab==='vlesson'&&(D.vlMode||'scroll')==='page'){const a=vlPgAnchor;setTimeout(()=>{try{const e=document.querySelector('#vpage .vps[data-i="'+a+'"]');vlPgGo(e?vlPgOf(e):vlPg,false,true)}catch(_){}},120)}}catch(_){}}
 window.rpQuick=function(k,v){D.readerPrefs={...readerPrefs(),[k]:v};saveUi();applyReaderPrefs();rpSync()};
 function rpSync(){if(document.querySelector('#sh2 .rp-pr'))rpDone(_rpEd)}
-function rpSize(d){const p=readerPrefs();rpQuick('size',Math.max(10,Math.min(36,(+p.size||17)+d)))}
+function rpSize(d){const p=readerPrefs();rpQuick('size',Math.max(10,Math.min(36,(+p.size||(lxTablet()?24:17))+d)))}
 window.readerGlobalTheme=function(k){pickTheme(k);D.readerPrefs={...readerPrefs(),sepTheme:false};save();applyReaderPrefs();readerPrefsMenu()};window.readerSepTheme=function(on){const p=readerPrefs();D.readerPrefs={...p,sepTheme:on,theme:on&&p.theme==='app'?'cream':p.theme};save();applyReaderPrefs();readerPrefsMenu()};
 function readerPrefSet(k,v){D.readerPrefs={...readerPrefs(),[k]:v};saveUi();applyReaderPrefs();readerPrefsMenu();if(k==='gloss')lxGlossRefresh()}
 // Kelime altı anlam ayarı değişince açık olan her okuma yüzeyi yeniden süslenir (v393)

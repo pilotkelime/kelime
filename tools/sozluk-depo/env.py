@@ -1,6 +1,6 @@
 import json,gzip,re,sys,glob,os,collections,pickle
 D=sys.argv[1]; OUT=sys.argv[2]
-LANGF={'en':['ingilizce','-en-'],'de':['almanca','-de-'],'ru':['rusca','-ru-'],'el':['-el-']}
+LANGF={'en':['ingilizce','-en-'],'de':['almanca','-de-'],'ru':['rusca','-ru-'],'el':['-el-'],'es':['ispanyolca','-es-']}
 TOK=re.compile(r"[^\W\d_]+(?:['’\-][^\W\d_]+)*",re.U)
 res={}
 for l,pats in LANGF.items():

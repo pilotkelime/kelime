@@ -8,7 +8,7 @@ const document={
  createElement:()=>({style:{},querySelector:()=>box,querySelectorAll:()=>[],setAttribute(){},showModal(){},close(){this.onclose()},remove(){dialog=null}}),
  getElementById:()=>dialog,querySelector:()=>null,body:{append(d){dialog=d}},head:{append(s){style=s}}
 };
-const c=vm.createContext({D,tab:'lib',saveUi(){saves++},toast(){},document,lang:()=>'de',lxIcon:()=>'',save(){saves++}});
+const c=vm.createContext({lxTablet:()=>false,D,tab:'lib',saveUi(){saves++},toast(){},document,lang:()=>'de',lxIcon:()=>'',save(){saves++}});
 c.window=c;
 vm.runInContext(read('langs.js'),c);// v915: tek dil kaydı
 vm.runInContext(lib.slice(lib.indexOf('const LX_MEAN={'),lib.indexOf('// İngilizce alanı',lib.indexOf('const LX_MEAN={'))),c);// v817: sözlük satırının anlam sırası (gerçek yardımcılar)

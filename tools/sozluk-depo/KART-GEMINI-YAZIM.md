@@ -10,9 +10,10 @@ Output: JSON Lines. Exactly one line per candidate, no other text, no code fence
 Checked by a program, so follow exactly:
 - sentence: 8–14 words; the word appears once, spelled exactly like "w", inside <b></b>, then a space, then 1–3 emoji, then punctuation. If the sentence needs an inflected form, change the sentence, not the form.
 - sentence_tr has <b></b> around the Turkish equivalent. hint has <b></b>, at most 160 characters.
-- en: English word → 1–4 short synonyms, never the word itself. German / Russian word → English equivalent, then " · ", then 1–2 synonyms in that language. No explanations, no who/that/which/someone/something, at most 4 words per part.
+- en: English word → 1–4 short synonyms, never the word itself. German / Russian / Spanish word → English equivalent, then " · ", then 1–2 synonyms in that language. No explanations, no who/that/which/someone/something, at most 4 words per part.
 - def: simple English, at most 12 words.
 - No ZWJ emoji, no keycaps. Different senses → different emoji and different tr.
 - pos only from the list in KURALLAR.md; cefr A1–C2; freq 1, 2 or 3; yds true/false.
 
 Quality matters more than speed. Before you answer, check each card again: Is the most common meaning first? Is a common meaning missing? Is a meaning invented or rare? Does each tr fit its own sentence word for word? Is the sentence natural to a native speaker? Is the Turkish natural and spelled correctly? Is the hint truly related? If you are not sure of a meaning, leave that meaning out.
+- Spanish: w is the infinitive, the singular noun without article, or the masculine singular adjective. forms: "la casa, las casas", "tener – tengo – tuve – tenido", "pequeño, pequeña". Use European Spanish, correct accents, and ¿ ¡ where needed. The sentence must contain exactly the form in w (for verbs use the infinitive after querer, poder, ir a, tener que). Never skip a candidate whose source is kurs-a1.

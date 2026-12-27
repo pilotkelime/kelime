@@ -38,6 +38,37 @@ async function weekly(inter){if(busy)return null;busy=true;try{const t=await lxD
  catch(e){set({err:/GIRIS/.test(e.message)?'Google izni gerekli: “Yedek al”a bir kez bas.':'Yarım kaldı ('+(e instanceof TypeError?'bağlantı kesildi':e.message)+'), kendiliğinden yeniden denenecek.',tryAt:Date.now()});return null}finally{busy=false;msg()}}
 async function auto(){try{if(busy||typeof D==='undefined'||!window.booted||document.visibilityState!=='visible'||!navigator.onLine||localStorage.getItem('lexora-gauto')!=='1'||localStorage.getItem('lexora-restore-paused')==='1'||!localStorage.getItem('lexora-gclient')||!lxDrv.calm())return;
   if(!(typeof lxG!=='undefined'&&lxG.has(lxDrv.FS))||!+localStorage.getItem('lexora-gsynclast'))return;const s=st();if(Date.now()-(s.tryAt||0)<3600e3||!lxLate(s.at,s.left?20:7*24))return;if((navigator.connection||{}).type==='cellular'||(navigator.connection||{}).saveData)return;await weekly(false)}catch(e){}}
+// ---------- v1073: AYLIK TAM KOPYA (kılavuz D15) ----------
+// Ayda bir: üç depo klasörünün bütün dosyaları (alt klasörlerle) + son günlük yedek → "Lexora Yedekleri / Aylık Kopya <gün>". Klasör paylaşılmaz, hiçbir şey silinmez.
+// Her parça en çok 9 MB: bilgisayara indiren aylık görev 10 MB'tan büyük dosyayı alamıyor. En son yazılan lexora-aylik.json listesi yoksa kopya yarımdır; yarım kalan iş kaldığı yerden sürer.
+const AYJ='aylikJob',AYP=9*1048576,AYRAW=24*1048576,FOLD='application/vnd.google-apps.folder';
+const ayMsg=t=>{const e=document.getElementById('lxAyMsg');if(e)e.textContent=t||ayInfo();const b=document.getElementById('lxAyGo');if(b)b.disabled=busy};
+function ayInfo(){const s=st();return(s.ayAt?'Aylık tam kopya: '+new Date(s.ayAt).toLocaleDateString('tr',{day:'numeric',month:'long',year:'numeric'})+' · '+nf(s.ayN)+' depo dosyası ve yedek · '+mb(s.ayB):'Aylık tam kopya henüz alınmadı.')+(s.ayErr?' '+s.ayErr:'')}
+const ayDue=s=>{if(!s.ayAt)return true;const a=new Date(s.ayAt),n=new Date();return(a.getMonth()!==n.getMonth()||a.getFullYear()!==n.getFullYear())&&Date.now()-s.ayAt>20*864e5};
+const sha=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await b.arrayBuffer()))].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function ayList(ro){const d=lxGuest.dir,out=[],Q=[[d.soz,'sozluk'],[d.ders,'dersler'],[d.ek,'ekler']];
+ while(Q.length){const [id,path]=Q.shift();let pt='';do{const r=await lxDrv.getAgain(lxDrv.DV3+'?q='+lxDrv.q("'"+id+"' in parents and trashed=false")+'&orderBy=name&pageSize=1000&fields=nextPageToken,files(id,name,size,mimeType)'+(pt?'&pageToken='+encodeURIComponent(pt):''),{headers:{Authorization:'Bearer '+ro}});
+   if(r.status===401)throw new Error('GIRIS');if(!r.ok)throw new Error('Drive yanıtı '+r.status);const j=await r.json();for(const f of j.files||[]){if(f.mimeType===FOLD)Q.push([f.id,path+'/'+f.name]);else if(f.size!=null)out.push([f.id,path+'/'+f.name,+f.size])}pt=j.nextPageToken||''}while(pt)}
+ const seen=new Set();for(const f of out){if(seen.has(f[1]))f[1]=f[1].replace(/(\.[^./]*)?$/,'~'+f[0].slice(0,8)+'$1');seen.add(f[1])}return out}
+async function ayPut(J,name,blob){const t=await lxDrv.ftok(false),n=Math.max(1,Math.ceil(blob.size/AYP)),o={name,size:blob.size,sha256:await sha(blob),parts:[]};
+ for(let i=0;i<n;i++){const b=n>1?blob.slice(i*AYP,(i+1)*AYP):blob,nm=n>1?name+'.'+String(i+1).padStart(3,'0'):name;o.parts.push({id:await up(t,{name:nm,mimeType:'application/octet-stream',parents:[J.dir]},null,b),name:nm,size:b.size,sha256:await sha(b)})}J.out.push(o)}
+async function monthly(inter){if(busy||typeof lxGuest==='function'&&lxGuest())return null;busy=true;
+ try{ayMsg('Aylık kopya hazırlanıyor…');let ro=await lxDriveRoTok(!!inter);await lxDrv.ftok(inter);let J=await kget(AYJ).catch(()=>null);
+  if(!J||J.done||Date.now()-J.at>3*864e5){const files=await ayList(ro);if(files.length<20)throw new Error('Depo klasörleri okunamadı.');const t=await lxDrv.ftok(false),day=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+   J={at:Date.now(),day,files,i:0,no:0,miss:[],out:[],dir:(await lxDrv.fapi(t,lxDrv.DV3+'?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Aylık Kopya '+day,mimeType:FOLD,parents:[await lxDrv.qDir(t)],appProperties:{lexoraAylik:'1'}})})).id};await kput(AYJ,J)}
+  while(J.i<J.files.length){let e=J.i,raw=0;while(e<J.files.length&&(e===J.i||raw+J.files[e][2]<=AYRAW)&&e-J.i<400)raw+=J.files[e++][2];
+   ro=await lxDriveRoTok(!!inter);const z=new JSZip(),L=J.files.slice(J.i,e),miss=[];let k=0,n=0;
+   await Promise.all(Array.from({length:6},async()=>{while(k<L.length){const f=L[k++],r=await lxDrv.getAgain(lxDrv.DV3+'/'+f[0]+'?alt=media',{headers:{Authorization:'Bearer '+ro}});if(r.status===404){miss.push(f[1]);continue}if(r.status===401)throw new Error('GIRIS');if(!r.ok)throw new Error('Drive yanıtı '+r.status);
+    const b=await r.arrayBuffer();if(b.byteLength!==f[2])throw new Error(f[1]+' eksik indi.');z.file(f[1],b);if(++n%10===0)ayMsg('Depo kopyalanıyor… '+nf(J.i+n)+'/'+nf(J.files.length))}}));
+   const no=J.no+1;await ayPut(J,'lexora-depo-'+String(no).padStart(2,'0')+'.zip',await z.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}}));J.no=no;J.i=e;J.miss.push(...miss);await kput(AYJ,J)}
+  if(!J.yd){ayMsg('Son yedek kopyalanıyor…');const t=await lxDrv.ftok(false),f=((await lxDrv.fapi(t,lxDrv.DV3+'?q='+lxDrv.q("trashed=false and appProperties has { key='lexoraQuick' and value='1' }")+'&orderBy=modifiedTime%20desc&fields=files(id,size,modifiedTime)&pageSize=5')).files||[])[0];if(!f)throw new Error('Günlük yedek bulunamadı. Önce “Yedek al”a bas.');
+   const u=await part(t,f.id);if(u.length!==+f.size)throw new Error('Günlük yedek eksik indi.');await ayPut(J,'lexora-yedek.json.gz',new Blob([u]));J.yd=f.modifiedTime;await kput(AYJ,J)}
+  const bytes=J.out.reduce((a,o)=>a+o.size,0),n=J.files.length-J.miss.length,M={format:'lexora-aylik-v1',day:J.day,app:APPV,depo:n,miss:J.miss,yedek:J.yd,bytes,files:J.out};
+  await up(await lxDrv.ftok(false),{name:'lexora-aylik.json',mimeType:'application/json',parents:[J.dir],appProperties:{lexoraAylikOk:'1'}},null,new Blob([JSON.stringify(M)]));
+  J.done=1;J.files=[];await kput(AYJ,J);set({ayAt:Date.now(),ayN:n,ayB:bytes,ayErr:''});if(inter)toast('✅ Aylık tam kopya Drive’da');return M}
+ catch(e){set({ayErr:/GIRIS/.test(e.message)?'Google izni gerekli: “Şimdi al”a bir kez bas.':'Yarım kaldı ('+(e instanceof TypeError?'bağlantı kesildi':e.message)+'), kaldığı yerden sürecek.',ayTry:Date.now()});return null}finally{busy=false;ayMsg()}}
+async function ayAuto(){try{const s=st(),c=navigator.connection||{};if(busy||typeof D==='undefined'||!window.booted||document.visibilityState!=='visible'||!navigator.onLine||localStorage.getItem('lexora-gauto')!=='1'||localStorage.getItem('lexora-restore-paused')==='1'||!localStorage.getItem('lexora-gclient')||!lxDrv.calm()||!ayDue(s)||Date.now()-(s.ayTry||0)<1800e3||c.type==='cellular'||c.saveData)return;
+  if(!(typeof lxG!=='undefined'&&lxG.has(lxDrv.FS))||!+localStorage.getItem('lexora-gsynclast')||!window.lxGuest||lxGuest())return;await monthly(false)}catch(e){}}
 // ---------- Geri yükleme ----------
 const refs=()=>{const S=new Set();for(const w of Object.values(D.words||{})){if(!w)continue;if(w.img)S.add(w.img);for(const x of w.imgs||[])if(x)S.add(x)}return[...S].filter(x=>!/^(data:|https?:)/.test(x))};
 const MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',svg:'image/svg+xml'};
@@ -60,6 +91,6 @@ async function restoreAll(b){if(busy)return;if(!confirm('Kelimelerin, derslerin 
 // Eski yedekten sonraki ilk eşitlemede tek soru
 window.lxRestoreAsk=()=>new Promise(ok=>{const m=document.createElement('dialog');m.className='lx-ask';m.setAttribute('aria-label','Hangi hâl kalsın?');m.innerHTML='<b>Hangi hâl kalsın?</b><p>Az önce bir yedek yüklendi. Drive’da ondan daha yeni kelimelerin olabilir.</p><button type="button" class="lx-btn lx-btn-primary" data-v="drive"><span>Drive’daki güncel hâle dön</span><small>Önerilen · en son eşitlenen kelimeler ve ilerleme</small></button><button type="button" class="lx-btn lx-btn-secondary" data-v="local"><span>Yedekteki hâl kalsın</span><small>Drive’daki yeni düzeltmelerin üstüne yazılır</small></button><button type="button" class="lx-btn lx-btn-secondary" data-v=""><span>Vazgeç</span></button>';
  const end=v=>{if(v==='local'&&!confirm('Yedekten sonra yaptığın kelime düzeltmeleri Drive’da da eskisiyle değişecek. Emin misin?'))return;m.close();m.remove();ok(v)};m.querySelectorAll('button').forEach(b=>b.onclick=()=>end(b.dataset.v));m.oncancel=e=>{e.preventDefault();end('')};document.body.append(m);m.showModal()});
-window.lxYedek={weekly,auto,fill,restoreAll,info,index};
-setTimeout(auto,150000);setInterval(auto,30*60000);
+window.lxYedek={monthly,ayInfo,ayDue,weekly,auto,fill,restoreAll,info,index};
+setTimeout(auto,150000);setInterval(auto,30*60000);setTimeout(ayAuto,240000);setInterval(ayAuto,10*60000);
 })();

@@ -4,7 +4,7 @@ P=json.load(open(sys.argv[1],encoding='utf8')); l=P.get('l'); bad=[]; liste=[]
 POS={'Noun','Verb','Adjective','Adverb','Phrase','Phrasal verb','Idiom','Preposition','Pronoun','Conjunction','Interjection'}
 E1=r'[\u2600-\u27bf\U0001F000-\U0001FAFF\u2300-\u23ff\u2b00-\u2bff]\ufe0f?'
 EMO=re.compile(r'\s?((?:'+E1+r'\s?)+)') # KILAVUZ K10: 1–3 emoji
-if P.get('format')!='lexora-sozluk-depo-v1' or l not in('en','de','ru','el') or not isinstance(P.get('cards'),list): bad.append(('-','biçim/dil/cards'))
+if P.get('format')!='lexora-sozluk-depo-v1' or l not in('en','de','ru','el','es') or not isinstance(P.get('cards'),list): bad.append(('-','biçim/dil/cards'))
 # Anlam sınırı: 4; yalnız çekirdek fiillerde 6 (kılavuz K23). Liste uygulamadaki tek kaynaktan okunur (lingq.js LX_CORE6).
 try:
     import os

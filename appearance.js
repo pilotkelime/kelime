@@ -18,7 +18,9 @@ const fonts={
 const names={main:'Ana ders metni',gloss:'Kelime altı anlam',translation:'Cümle çevirisi',list:'Kelime listesi',sentence:'Cümle modu',caption:'Ses ve video altyazısı',word:'Sözlük penceresi'};
 const colors={auto:'Otomatik',accent:'Vurgu',blue:'Mavi',green:'Yeşil'};
 const ranges={size:['Yazı boyutu',10,36],line:['Satır aralığı',1,2.5,.05],icon:['Simge boyutu',20,29],gap:['Satır içi boşluk',7,20],tr:['Anlam',11,24],en:['İngilizce anlam',11,24],image:['Görsel boyutu',36,88]};
-const base={ui:{font:'system',size:16,icon:24,gap:12},dict:{font:'system',size:17,tr:14,en:14,image:52,line:1.35,gap:8}};
+// v1073: tablette (kısa kenar ≥ 600, dokunmatik) hiçbir ayar yapılmadan geniş puntoyla açılır; kullanıcının seçtiği boy her zaman üstündür
+const tab=typeof screen!=='undefined'&&typeof matchMedia==='function'&&Math.min(screen.width,screen.height)>=600&&matchMedia('(pointer:coarse)').matches;
+const base=tab?{ui:{font:'system',size:19,icon:27,gap:14},dict:{font:'system',size:21,tr:18,en:17,image:72,line:1.4,gap:10}}:{ui:{font:'system',size:16,icon:24,gap:12},dict:{font:'system',size:17,tr:14,en:14,image:52,line:1.35,gap:8}};
 function range(k,f){
  if(k==='dict'&&f==='gap')return['Kartlar arası boşluk',0,24];
  if(f!=='size')return ranges[f];
@@ -27,7 +29,7 @@ function range(k,f){
 function read(p,k){
  const a=p.appearance||{};
  const main={font:p.font,size:p.size,line:p.line,weight:p.weight,color:a.main?.color||'auto'};
- const fallback={sentence:p.size,translation:Math.round(p.size*.88),gloss:p.glSize||40,list:Math.max(12,Math.min(p.listSize||Math.round(p.size*.8),p.size)),caption:16,word:26};
+ const fallback={sentence:p.size,translation:Math.round(p.size*.88),gloss:p.glSize||40,list:Math.max(12,Math.min(p.listSize||Math.round(p.size*.8),p.size)),caption:tab?20:16,word:tab?32:26};
  const o=base[k]?{...base[k],...a[k]}:{...main,size:fallback[k]||p.size,...a[k]};
  if(k==='list'||k==='gloss')o.size=fallback[k];
  if(!Object.hasOwn(fonts,o.font))o.font='system';
@@ -44,7 +46,7 @@ function write(p,k,o){
  const a={...p.appearance};p.appearance=a;
  if(o)a[k]={...o};else delete a[k];
  if(k==='main'){
-  const {font,size,line,weight}=o||{font:'system',size:17,line:1.6,weight:'normal'};
+  const {font,size,line,weight}=o||{font:'system',size:tab?24:17,line:1.6,weight:'normal'};
   Object.assign(p,{font,size,line,weight});
   if(o)a.main={color:o.color};
  }
@@ -64,7 +66,7 @@ function type(o){return face(o)+`font-size:${o.size}px;line-height:${o.line};fon
 function css(p){
  let out='';
  const rule=(selector,props)=>{out+=selector+'{'+props.replaceAll(';','!important;')+'}\n'};
- const a=p.appearance||{};
+ const a=tab?{ui:{},dict:{},word:{},caption:{},...p.appearance}:p.appearance||{};
  if(a.ui){
   const o=read(p,'ui');
   rule('body :is(.lx-crow-tx,.lx-src-tx) b,body .lx-sgroup',face(o)+'font-size:'+o.size+'px;');
@@ -142,6 +144,7 @@ function css(p){
  }
  if(pk.weight)rule('body #lxpk :is(.lxpk-w,.lxpk-row.main b)','font-weight:'+PW.peek[pk.weight]+';');
  if(pk.size)for(const [q,px] of [['.lxpk-w',18],['.lxpk-row.main b',18],['.lxpk-row.en small',13.5],['.lxpk-row.alt>span',14],['.lxpk-cands button',15.5]])rule('body #lxpk '+q,`font-size:calc(${px}px*var(--pk-scale,1));`);
+ else if(tab)for(const [q,px] of [['.lxpk-w',18],['.lxpk-row.main b',18],['.lxpk-row.en small',13.5],['.lxpk-row.alt>span',14],['.lxpk-cands button',15.5]])rule('body #lxpk '+q,`font-size:${px*1.25}px;`);
  return out;
 }
 // Zemin renkleri (tek liste: ayar satırı, örnek ve ders aynı yerden okur)
@@ -185,7 +188,7 @@ window.lxPartFont={
 window.lxDictShow=f=>{const p=readerPrefs(),v=p['dl'+f];if(f==='Def')return!!v;/* v817: İngilizce açıklama, varsayılan kapalı */if(v!==undefined)return!!v;if(p.dlTr!==undefined||p.dlEn!==undefined)return f==='Tr';const en=lxMeanOrder('dc').find(k=>k!=='syn')==='en';return f==='En'?en:!en};
 let last='',style;
 window.lxTypeApply=p=>{
- if(!p.appearance&&!style)return;
+ if(!p.appearance&&!style&&!tab)return;
  const key=JSON.stringify([p.appearance,p.font,p.weight,p.size,p.line,p.listSize,p.glSize]);
  if(key===last)return;
  if(!style){style=document.createElement('style');document.head.append(style)}

@@ -4,7 +4,7 @@
 #   python3 kart.py paket <klasör> <çıktı klasörü> → duzelt.jsonl'i uygular, denetle.py'yi çalıştırır, paketi sira.py'nin adıyla yazar
 #   duzelt.jsonl satırları: {"w":"presage","f":"hint","v":"…"} · {"w":"presage","s":2,"f":"en","v":"…"} (s: 1'den başlayan anlam) · {"w":"…","s":3,"sil":true} · {"w":"…","atla":"neden"}
 import sys,json,re,os,subprocess,glob
-B=os.path.dirname(os.path.abspath(__file__)); BOY={'en':7,'de':6,'ru':5}; SINIR=7800
+B=os.path.dirname(os.path.abspath(__file__)); BOY={'en':7,'de':6,'ru':5,'es':6}; SINIR=7800
 KA={'pos','cefr','freq','yds','category','hint','forms','senses'}; SA={'tr','en','def','sentence','sentence_tr','image_prompt'}
 duz=lambda s:re.sub(r'  +',' ',s).strip() if isinstance(s,str) else s
 def hazir():
@@ -22,6 +22,10 @@ def bol(sira,kl):
     for n,i in enumerate(range(0,len(yeni),BOY[l]),1):
         p=yeni[i:i+BOY[l]]; ad=f'k-{n:02d}'; I.append([ad,p]); open(f'{kl}/{ad}.txt','w',encoding='utf8').write(f"language: {l}\ntype: {'phrase' if J['tur']=='obek' else 'word'}\n"+'\n'.join(p)+'\n')
     json.dump({**J,'isler':I},open(f'{kl}/isler.json','w',encoding='utf8'),ensure_ascii=False); print(J['ad'],J['tur'],len(A),'aday',len(A)-len(yeni),'hazır',len(I),'iş')
+# Çekimli biçim → kök (bicim-<dil>.tsv: biçim, kök, çevirisi). Kökü bu pakette olanlar pakete girer; uygulama tengo'ya dokununca tener kartını getirir.
+def bicim(l,C):
+    f=f'{B}/bicim-{l}.tsv'; W={w.lower() for w in C}
+    return [r for r in (x.rstrip('\n').split('\t') for x in open(f,encoding='utf8')) if len(r)==3 and r[1] in W and r[0] not in W] if os.path.exists(f) else []
 def birlestir(kl):
     J=json.load(open(f'{kl}/isler.json',encoding='utf8')); l=J['l']; H=hazir(); C=[];S=[];bad={}
     for a in J['adaylar']:
@@ -75,7 +79,7 @@ def paket(kl,out,dene=False):
         if w in C: C[w]['card']['senses']=[s for i,s in enumerate(C[w]['card']['senses'],1) if i not in n]
     for b in bad: print('HATA',b)
     m=re.search(r'-(\d{4})(\d\d)(\d\d)-',J['ad']); f=os.path.join(out,'deneme-paket.json' if dene else J['ad']); os.makedirs(out,exist_ok=True)
-    json.dump({'format':'lexora-sozluk-depo-v1','l':J['l'],'at':'-'.join(m.groups()),'cards':list(C.values()),'forms':[],'skip':S},open(f,'w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))
+    json.dump({'format':'lexora-sozluk-depo-v1','l':J['l'],'at':'-'.join(m.groups()),'cards':list(C.values()),'forms':bicim(J['l'],C),'skip':S},open(f,'w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))
     if not dene: open(f'{kl}/kontrol.txt','w',encoding='utf8').write(goster(C.values()))
     r=subprocess.run([sys.executable,f'{B}/denetle.py',f],capture_output=True,text=True); print(r.stdout.strip()); print(f)
     if bad or (r.returncode and not dene): sys.exit(1)

@@ -47,9 +47,14 @@ async function apply(keys){if(typeof lxClaudeAuto!=='function'||typeof lxRevisio
  if(done.length){try{DV++}catch(e){}try{save()}catch(e){}}return done}
 // Bekleyen (dokunulmuş ama metni hazırlanmamış) kelimeler: depoya yeni paket gelince ve açılışta bir kez topluca tamamlanır
 async function pending(){if(typeof D==='undefined'||!D.words)return 0;const M=await meta();if(!Object.values(M.n||{}).some(Boolean))return 0;const ks=[];for(const k in D.words)if(D.words[k]&&(D.words[k].prep||D.words[k].s==2)&&ready(k,D.words[k]))ks.push(k);if(!ks.length)return 0;
- let n=0;for(let i=0;i<ks.length;i+=40)n+=(await apply(ks.slice(i,i+40))).length;if(n)try{toast('📚 '+n+' kelimenin hazır kartı sözlük deposundan geldi.',6000)}catch(e){}return n}
+ let n=0;for(let i=0;i<ks.length;i+=40)n+=(await apply(ks.slice(i,i+40))).length;for(const k of ks)if(ready(k,D.words[k])&&await linkForm(k))n++;if(n)try{toast('📚 '+n+' kelimenin hazır kartı sözlük deposundan geldi.',6000)}catch(e){}return n}
 // Mavi kelimeye dokunulduğu an: depoda varsa kart hemen gelir; yoksa ve depo listesi eskiyse arka planda bir kez yenilenip yeniden bakılır
-async function fill(k){try{let d=await apply([k]);if(!d.length&&Date.now()-lastTry>10*60000&&ready(k,D.words[k])){await sync(false);d=D.words[k]&&D.words[k].depo?[k]:await apply([k])}return d.length>0}catch(e){return false}}
+async function fill(k){try{let d=await apply([k]);if(!d.length&&Date.now()-lastTry>10*60000&&ready(k,D.words[k])){await sync(false);d=D.words[k]&&D.words[k].depo?[k]:await apply([k])}if(!d.length)return await linkForm(k);return d.length>0}catch(e){return false}}
+// v1073: kendi kartı olmayan çekimli biçim (tengo, hermanas) depodaki biçim listesinden köküne bağlanır; kök sözlükte yoksa hazır kartıyla gelir. Bütün dillerde aynı.
+async function linkForm(k){const w=D.words[k];if(!ready(k,w)||w.lem||w.nolink)return false;const l=w.l||k.split(':')[0],f=await get('c','f|'+l+':'+nk(w.w||k.slice(k.indexOf(':')+1)));if(!f||!f.r)return false;const rk=l+':'+f.r;let r=D.words[rk];if(rk===k||r&&(r.of||r.sn||r.s==3))return false;
+ if(!r){const c=await lookup(l,f.r);if(!c||!ready(k,D.words[k])||D.words[rk])return false;r=D.words[rk]={w:c.w,l,s:1,lv:1,prep:1,addAt:Date.now()};if(!(await apply([rk])).length){if(D.words[rk]===r)delete D.words[rk];return false}}
+ else if(ready(rk,r))await apply([rk]);
+ const v=D.words[k];if(!ready(k,v)||!D.words[rk]||!D.words[rk].tr)return false;v.of=rk;delete v.prep;if(f.tr)v.tr=f.tr;v.amod=Date.now();try{DV++}catch(e){}try{save()}catch(e){}return true}
 function auto(){try{if(typeof D==='undefined'||!window.booted||document.visibilityState!=='visible')return;meta().then(M=>{if(Date.now()-(M.at||0)>EVERY&&Date.now()-lastTry>15*60000)sync(false);else if(!auto.once){auto.once=1;pending().catch(()=>{})}})}catch(e){}}
 setTimeout(auto,20000);setInterval(auto,10*60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(auto,5000)});
 // v920: depogor.js (geçici görüntüleyici) için bir dilin bütün kartları ya da yalnız sayısı; salt okuma

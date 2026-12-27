@@ -12,7 +12,7 @@ def main(adlar,out,*cevap):
         for x in json.load(open(f,encoding='utf8')).get('cards',[]):
             if x.get('depo') is not True: continue
             l,w=x['key'].split(':',1); w=(x['card'].get('lemma') or w).strip()
-            if '#' in w or l not in('en','de','ru','el'): continue
+            if '#' in w or l not in('en','de','ru','el','es'): continue
             L.setdefault(l,{})[w]={'w':w,'card':kart(x['card'])}
     if not L: print('depoya gidecek düzeltme yok'); return
     at=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=3))); kotu=0

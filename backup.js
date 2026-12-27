@@ -381,7 +381,7 @@ function lxZipTools(){
  const quick=localStorage.getItem('lexora-gclient')&&typeof lxQuick!=='undefined';
  return `<div id="lz-box">
     ${quick?`<div id="lxQbMsg" role="status" aria-live="polite"${lxQuick.err()?'':' hidden'}>${esc(lxQuick.err())}</div>
-    <button type="button" id="lxQbGo" class="lx-btn lx-btn-secondary" onclick="lxQuick.now()">${lxIcon('cloud')}<span>Yedek al</span><small>Beklemeden şimdi al</small></button>`:''}
+    <button type="button" id="lxQbGo" class="lx-btn lx-btn-secondary" onclick="lxQuick.now()">${lxIcon('cloud')}<span>Yedek al</span><small>Beklemeden şimdi al</small></button>${typeof lxYedek!=='undefined'&&!(typeof lxGuest==='function'&&lxGuest())?`<button type="button" id="lxAyGo" class="lx-btn lx-btn-secondary" onclick="lxYedek.monthly(true)">${lxIcon('cloud')}<span>Aylık tam kopyayı şimdi al</span><small>Ortak depo ve son yedek, ayrı klasöre</small></button><div id="lxAyMsg" class="lx-bak-sub" role="status" aria-live="polite">${esc(lxYedek.ayInfo())}</div>`:''}`:''}
     <div id="lz-info"></div>
     <div id="lz-status" role="status" aria-live="polite"></div>
     ${localStorage.getItem('lexora-gclient')?`<button type="button" id="lz-drive" class="lx-btn lx-btn-secondary" onclick="lxZip.drive()">${lxIcon('cloud')}<span>Resimlerle tam ZIP’i Drive’a yükle</span><small>Kelimeler, dersler, ilerleme ve resimler</small></button>`:''}

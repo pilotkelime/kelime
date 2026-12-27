@@ -2110,3 +2110,9 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 ## 27.12.2026 — v1072: ¡ ¿ ve « » düzeltmesi
 - depo-ozgun.py girdisinde her satır TEK cümle olmalı (packTrs çeviriyi satırın ilk cümlesine koyar); test bunu denetler (bad).
 - v1067’den önceki hâlde de başarısız olan testler: cumle-otomatik-gec-v1048, name-echo-v816, pen-page-inline-v969, sentence-controls (nedenine bakılmadı).
+
+## 27.12.2026 — v1073: aylık tam kopya, İspanyolca deposu, tablet puntosu — Pilot 16:38
+- yedek.js monthly(): lxGuest.dir klasörleri (readonly anahtar) → zip'ler + son yedek, ≤9 MB parça (bağlayıcı 10 MB üstünü indiremiyor), en son lexora-aylik.json. İş kaydı kelime-data kv 'aylikJob'. Hiçbir şey silinmez.
+- sozlukdepo.js linkForm: 'f|' satırları artık kullanılıyor. Kök yoksa hazır kartıyla açılır, biçim w.of ile bağlanır.
+- sira.py PAY: dil payı orada; A'daki ağırlık yalnız dil içi. kuyruk-es.tsv ilk 264 satır kurs-a1, sonrası freq-es + simplemma (hatalı kök çıkabilir, KURALLAR eleme). bicim-es.tsv paketin forms alanına girer.
+- readerPrefs tablet 24; appearance.js tab varsayılanları style kurulmadan da uygulanır.
