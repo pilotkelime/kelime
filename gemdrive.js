@@ -148,6 +148,12 @@ Resmin amacı, hedef kelimenin anlamını bakar bakmaz öğretmektir.
 - Çalışmaya başlarken "Atlananlar - ${N}" ile başlayan dosyaları da oku ve o kimlikleri yeniden deneme. Kart yeni bir kimlikle gelirse normal şekilde üret.
 
 10. PAKET: Resmi kartın "Resim" alanına koy. Kelimeyi, anlamı, cümleyi ve etiketleri hiç değiştirme. Paketi (en çok 35 kart) .apkg olarak "Yüklenecek ${N} Anki" klasörüne, her seferinde yeni bir adla kaydet. Lexora paketi kendisi alır ve resmi karta yerleştirir.
+İKİNCİ KONTROL (ZORUNLU, her pakette aynı): Bütün resimler bitince, yüklemeden önce hazırladığın .apkg dosyasını aç ve her kartı baştan bir kez daha denetle.
+- Kartın içindeki resim GERÇEKTEN o kartın cümlesinin resmi mi? Komşu kartın resmiyle yer değiştirmiş, iki karta aynı resim konmuş ya da resmi boş kalmış kart olmasın.
+- 8. maddedeki a–f sorularını her resim için yeniden sor. İlk kontroldeki cevabına güvenme, resme yeniden bak.
+- Kelime, anlam, cümle ve etiketler kaynak dosyayla harfi harfine aynı mı? "Üretilenler" listesine yazacağın kimlikler paketteki kartlarla birebir aynı mı, sayı tutuyor mu?
+- Hatalı resmi yeniden çiz ve yeniden denetle. Düzeltmeye süre ya da kota yetmezse o kartı paketten çıkar, "Üretilenler" listesine yazma; sonraki çalışmada yeniden çizilir. Şüpheli resim pakete girmez: az ama hatasız paket, tam ama hatalı paketten iyidir.
+- Özetine "İkinci kontrol: X kart bakıldı, Y resim yeniden çizildi, Z kart çıkarıldı" satırını yaz.
 
 11. KOTA VE BİTİŞ: Programla çalışıyorsan her çalışmada tek paket üret ve dur. Resim kotası yarıda biterse biten kartları paketle, listesini koy; kalanlar sonraki çalışmaya kalır. Kota yoksa veya üretilecek kart kalmadıysa bir şey yapma; sonraki çalışmada dosyayı yeniden indirip bak. "Resim Bekleyenler" klasöründeki dosyaları silme, değiştirme.
 

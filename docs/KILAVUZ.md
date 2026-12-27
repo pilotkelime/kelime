@@ -321,6 +321,7 @@ Metni Claude, resmi Gemini hazırlar; ikisi birbirinin işine dokunmaz.
 | R30 | Kart resmi 3:4 dikeydir. Bu orandan %15’ten çok sapan (kare, yatay) resim Sözlük → Filtreler → Resim → “Boyutu hatalı” süzgecinde listelenir, en son gelen üsttedir. Tek resimli kart da sayılır: kare resim kartı standarttan kısa gösterir (Pilot 27.12 22:03, v1093; önce sayılmıyordu). İki düğme vardır: “Son 10 günde gelenleri yeniden çizdir” ve “Hepsini yeniden çizdir”; resim hatası bayrağı koyar, 12 saniye geri alınabilir. Eski resim yenisi gelene kadar durur. Uygulama eskileri kendiliğinden toplu çizdirmez. Üretim talimatı her resmi dikey 3:4 ister (önce boyut hiç yazmıyordu); yine de yanlış boyutta gelen yeni resim bir kez kendiliğinden kırmızı bayrakla geri gider, ikinci kez yanlış gelirse döngüye girmez, süzgeçte kalır (Pilot 27.12, overlook; v1091). | Test geçti (v1089, v1090, v1091); telefonda görülmedi |
 | R31 | Tek resimli kartta resim her zaman kartın enini doldurur ve kendi oranında durur: uzatma, kırpma, bulanık şerit ya da başka dolgu YOKTUR (Pilot 27.12 22:16: “Bulanık şerit istiyor muyum ben?”). Dikey resim uzun, kare resim daha kısa görünür; boylar yeni dikey resimler geldikçe eşitlenir. Eski kareler toplu olarak yeniden çizdirilmez, yalnız Pilot isterse (R30 süzgeci). Resme görsel bir şey eklemeden önce Pilot’a sorulur. | Test geçti (v1096); telefonda görülmedi |
 | R32 | Resim üretimi (Gemini) her çalışmada geçici çalışma alanını temizler: başta eski artıkları, sonda paketin Drive’a yüklendiği doğrulandıktan sonra kendi dosyalarını siler. Drive’daki dosyalar silinmez. Alan yine dolarsa yeni resim çizilmez, özete “GEÇİCİ ALAN DOLU” yazılır. | Test geçti (v1098); gerçek çalışmada izleniyor |
+| R33 | Resim paketi iki kez kontrol edilir: her resim çizilince, sonra yüklemeden önce hazır paketin tamamı (resim doğru kartta mı, cümleyle birebir mi, 3:4 mü, etiketler ve liste tutuyor mu). Şüpheli resim pakete girmez, kart sonraki çalışmada yeniden çizilir. Kural her dilde aynıdır (Pilot 27.12 23:49: “Gerekirse 2 kere kontrol et. Standartlaşalım”). | Test geçti (v1101); gerçek çalışmada izleniyor |
 | S1 | Depoda her zaman kullanıcının sözlüğünden fazla kelime bulunur. Önemli kelimeler önce eklenir. | Elle bakılır |
 | S2 | Mavi kelimenin kartı açılınca depodaki hazır kart hemen gelir. | Kök hâlinde geçti; çekimli kelimede eksik |
 | S3 | Mavi kelime iki yolla eklenir: küçük pencerede “Ekle” demek ya da kartını açmak. Yanlış işaretlenen kelime “Yok say” ile çıkarılır. | Geçti |
@@ -339,6 +340,7 @@ Metni Claude, resmi Gemini hazırlar; ikisi birbirinin işine dokunmaz.
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 27.12 | v1101 | Resim üretim talimatına yüklemeden önce zorunlu ikinci kontrol | gemdrive.js `GUIDE` 10. madde; test gemini-ikinci-kontrol-v1101 | R33 |
 | 27.12 | v1098 | Resim üretim talimatına geçici alan temizliği; dolan Gemini sohbetleri yerine yeni saatlik görevler (İngilizce ve Almanca “v2”), eskiler duraklatıldı | gemdrive.js `GUIDE` 12. madde; Gemini “Planlandı”; test gemini-gecici-alan-v1098 | R32 |
 | 27.12 | v1096 | Bulanık şerit kaldırıldı; resim kartın enini doldurur, kendi oranında | lexora-theme.css; index.html; anki.js; resimdenetim.js; test resim-en-v1096 | R31 |
 | 27.12 | v1095 | Tek resimli bütün kartlarda aynı kutu: tam en, 3:4 | lexora-theme.css; resimdenetim.js `lxFrame34`; test resim-cerceve-v1094 | R31 |
@@ -660,7 +662,7 @@ Lexora’nın v946’te ne yaptığı, hangi kurala bağlı olduğu ve kodun ner
 | Eşitleme | Yalnız değişenleri gönderir. Görünüm ayarları cihaza özeldir. | E1–E3 | sync.js |
 | Yedek | Günde bir veri yedeği, haftada bir yeni resimler. | E5 | gemdrive.js, yedek.js |
 | Metin otomasyonu | Eksik veya sarı bayraklı kartları Drive’a bırakır, cevabı alır. | R5, E4 | claudefix.js, gemdrive.js |
-| Resim otomasyonu | Metni hazır kartları çalışma sırasıyla Gemini’ye verir, gelen resmi yerleştirir. | R1–R5, R32 | imgslots.js, gemdrive.js |
+| Resim otomasyonu | Metni hazır kartları çalışma sırasıyla Gemini’ye verir, gelen resmi yerleştirir. | R1–R5, R32, R33 | imgslots.js, gemdrive.js |
 | Çevrimdışı çalışma | Uygulama dosyaları telefonda sürüm sürüm saklanır. | Y1 | sw.js |
 
 # Etki tablosu
