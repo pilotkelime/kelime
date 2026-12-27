@@ -2116,3 +2116,8 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - sozlukdepo.js linkForm: 'f|' satırları artık kullanılıyor. Kök yoksa hazır kartıyla açılır, biçim w.of ile bağlanır.
 - sira.py PAY: dil payı orada; A'daki ağırlık yalnız dil içi. kuyruk-es.tsv ilk 264 satır kurs-a1, sonrası freq-es + simplemma (hatalı kök çıkabilir, KURALLAR eleme). bicim-es.tsv paketin forms alanına girer.
 - readerPrefs tablet 24; appearance.js tab varsayılanları style kurulmadan da uygulanır.
+
+## 27.12.2026 — v1074: ChatGPT 4. test turu — Pilot 16:48
+- kurtar.js: pagehide'da ve bayat pencere (lxStale) anında yazılmamış iş localStorage 'lx-kurtar-*' defterine; boot'ta lxKurtarBoot birleştirir. Taban: lxKurtarBase (her başarılı dataPut öncesi alınır). restore epoch farklıysa defter atılır. Silme taşınmaz.
+- lxCtx: ders `keys` taşıyorsa (kelime listesi) hep kartın 1. anlamı; w.ued.at > otomatik ctxSense.at ise otomatik karar geçmez.
+- webTailCut: kuyruk başlığından sonrası cümle oranı <0,5 ise kesilir (makale içi "Details" başlığı korunur).

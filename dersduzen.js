@@ -78,7 +78,7 @@ function after(x,r,quiet){try{DV++}catch(e){}try{save()}catch(e){}
  if(r.audio)try{setTimeout(()=>window.lxHata&&lxHata.auQueue(),800)}catch(e){}
  try{if(x.src!=='hatalar'&&typeof translateLesson==='function')translateLesson(x,{quiet:true})}catch(e){}
  if(!quiet)redraw(x)}
-function redraw(x){try{const i=D.texts.indexOf(x),open=(tab==='lesson'||tab==='vlesson')&&D.texts[cur]===x;if(open&&i>=0){try{if(typeof vlStop==='function'&&tab==='vlesson')vlStop()}catch(e){}openL(i,tab==='lesson')}else draw()}catch(e){try{draw()}catch(_){}}}
+function redraw(x){try{const i=D.texts.indexOf(x),open=(tab==='lesson'||tab==='vlesson')&&D.texts[cur]===x;if(open&&i>=0){try{if(typeof vlStop==='function'&&tab==='vlesson')vlStop()}catch(e){}const md=tab==='lesson'?mode:'';openL(i,tab==='lesson');if(md&&md!==mode&&['read','scroll','sent'].includes(md))setMode(md)/* v1074: düzenledikten sonra okuma modu kalır */}else draw()}catch(e){try{draw()}catch(_){}}}
 
 // ---------- pencere
 let E=null;

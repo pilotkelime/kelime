@@ -232,6 +232,7 @@ function lastStudied(k,l,r,b,bh){const lh=wordHashes(l),rh=wordHashes(r),ok=Arra
  const m=Object.assign({},wordGroups(c==='L'?l:r).content,wordGroups(p==='L'?l:r).study);if(l.amod!==undefined||r.amod!==undefined)m.amod=Math.max(+l.amod||0,+r.amod||0);return m}
 // Dersler: metin/ses/çeviri en son düzenlenen kopyadan, okuma yeri en son açılan cihazdan; bitmiş ders bitmiş kalır
 const PROG=['pg','si','po','vt','vi','ua','showTr','lk','hs'];
+window.lxMergeLesson=(l,r)=>mergeLesson(l,r);
 function mergeLesson(l,r){const c=(l.mt||0)>=(r.mt||0)?l:r,p=(l.ua||0)>=(r.ua||0)?l:r,m={...c};for(const k of PROG){if(p[k]===undefined)delete m[k];else m[k]=p[k]}if(l.done||r.done)m.done=true;if(l.ln!=null||r.ln!=null)m.ln=Math.max(+l.ln||0,+r.ln||0);return m}
 function noBaseMerge(k,l,r,preferLocal){
  const num=v=>Number.isFinite(v)&&v>0?v:0,cAt=w=>Math.max(num(w.amod),num(w.imgAt)),sAt=w=>Math.max(num(w.stAt),num(w.sc&&w.sc.lr));

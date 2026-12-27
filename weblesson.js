@@ -52,8 +52,13 @@ function webPreclean(doc){if(!doc.body)return;
   if(!(WEB_BAD_RE.test(k)||WEB_BAD_ROLE.test(role)))return;
   if(e.matches('html,body,article,main')||e.querySelector('article,main')||e.textContent.length>total*0.6)return; // asıl içeriği taşıyan kapsayıcıya dokunma
   e.remove()})}
-const WEB_JUNK_FULL=/^(advertisement|advertising|anzeige|werbung|реклама|sponsored|sponsored content|read more|continue reading|weiterlesen|share|share this|teilen|tweet|email|print|drucken|subscribe|sign up|newsletter|abonnieren|menu|search|skip to (main )?content|related articles?|related stories|more stories|comments?|kommentare|читайте также|подписаться|поделиться)[:.!\s]*$/i;
+const WEB_JUNK_FULL=/^(advertisement|advertising|anzeige|werbung|реклама|sponsored|sponsored content|read more|continue reading|weiterlesen|share|share this|teilen|tweet|email|print|drucken|subscribe|sign up|newsletter|abonnieren|menu|search|skip to (main )?content|related articles?|related stories|more stories|comments?|kommentare|читайте также|подписаться|поделиться|explore|site ?map|privacy policy|submit|yes|no|yes no|(?:updated )?\d+ min(?:ute)?s? read|page editor.{0,40}|responsible nasa official.{0,40}|follow nasa.{0,30}|teilen auf.{0,20}|compartir|suscríbete)[:.!\s]*$/i;
 const WEB_JUNK_START=/^(read (more|also)|mehr zum thema|lesen sie auch|photo:|image:|bild:|foto:|getty images|©|copyright|all rights reserved|we use cookies|diese website verwendet|wir verwenden cookies|accept (all )?cookies|by (continuing|using) (to )?(this )?(site|website)|sign up for|subscribe to|follow us|folgen sie uns|читайте также|фото:)/i;
+// v1074 (kılavuz L34): haberin sonunda başlayan "ilgili haberler, paylaş, sayfa editörü, geri bildirim" bölümleri. Yalnız kalan kısım cümle değil de başlık ve bağlantı yığınıysa kesilir.
+const WEB_TAILH=/^(?:explore(?: more| .{0,30})?|keep exploring.*|discover (?:more|related).*|related(?: (?:terms|topics|articles|stories|content|posts|links|news))?|more (?:from|on|stories|news|about)\b.*|recommended.*|you (?:may|might) also like.*|latest (?:news|stories|articles).*|most (?:read|popular).*|share(?: this.*)?|follow(?: us| nasa)?.*|social media.*|about the author|details|last updated.*|page last updated.*|page editor.*|responsible .{0,20}official.*|was this page (?:helpful|useful).*|(?:site ?map|newsletters?|footer|comments?|tags|topics|contact us|privacy policy)|leave a (?:comment|reply).*|mehr zum thema.*|verwandte (?:artikel|themen).*|das könnte .{0,40}interessieren.*|kommentare|folgen sie uns.*|impressum|te puede interesar.*|(?:artículos|noticias) relacionad[ao]s.*|más noticias.*|comentarios|síguenos.*)\s*[:?]?$/i;
+const webSent=l=>wc(l)>=7&&/[.!?…]["”’'»)\]]*$/.test(l);
+function webGoodRatio(L){let g=0,n=0;for(const l of L){const c=wc(l);n+=c;if(webSent(l))g+=c}return n?g/n:0}
+window.webTailCut=function(L){let n=0;for(let i=0;i<L.length;i++){const x=L[i].replace(/^[#*\s]+|[*\s]+$/g,'');if(n>=80&&wc(x)<=9&&WEB_TAILH.test(x)&&webGoodRatio(L.slice(i+1))<.5)return L.slice(0,i);n+=wc(L[i])}return L};
 function webCleanLines(text){const out=[];let prev='';
  for(let line of text.split('\n')){line=line.replace(/\s+/g,' ').trim();
   if(!line){if(out.length&&out[out.length-1]!=='')out.push('');continue}
@@ -62,7 +67,7 @@ function webCleanLines(text){const out=[];let prev='';
   if(/^(https?:\/\/|www\.)\S+$/i.test(line)||/^\S+@\S+\.\S+$/.test(line))continue;
   if((line.match(/ [|•·»] /g)||[]).length>=2&&wc(line)<=20)continue; // menü kırıntısı
   if(line===prev)continue;prev=line;out.push(line)}
- return out.join('\n').replace(/\n{3,}/g,'\n\n').trim()}
+ return webTailCut(out).join('\n').replace(/\n{3,}/g,'\n\n').trim()}
 
 // ---- Ayıklama ----
 async function webLoadReadability(){if(typeof Readability==='undefined')await loadScript('lib/Readability.js')}
@@ -78,6 +83,8 @@ async function webExtractHtml(html){
  const img=((doc.querySelector('meta[property="og:image"]')||doc.querySelector('meta[name="twitter:image"]')||{}).content||'').trim();
  return{title:webTitle((art&&art.title)||title0,art&&art.siteName),text,img,lang:webLang(text,htmlLang),words:wc(text)}}
 function webFromMarkdown(md){const t=(/^Title:\s*(.*)$/m.exec(md)||[])[1]||'';
+ /* v1074: bağlantıdan ibaret satırlar (menü, başka haberler, sosyal medya) atılır; metin sayfanın kendi başlığından başlar */{const nk=x=>String(x).replace(/[‘’“”"'*#]/g,'').replace(/\s+/g,' ').trim().toLowerCase(),key=nk(webTitle(t)).slice(0,40);let M=md.split('\n');const h=key.length>8?M.findIndex(x=>/^\s*#{1,3}\s/.test(x)&&nk(x.replace(/\[([^\]]*)\]\([^)]*\)/g,'$1')).startsWith(key)):-1;if(h>0&&wc(M.slice(h+1).join(' '))>=60)M=[/^Title:/.test(M[0])?M[0]:'',...M.slice(h+1)];
+  md=M.filter(x=>{const y=x.replace(/!\[[^\]]*\]\([^)]*\)/g,''),z=y.replace(/\[[^\]]*\]\([^)]*\)/g,'');return z===y||/[\p{L}]/u.test(z)}).join('\n')}
  let s=md.replace(/^Title:.*$/m,'').replace(/^URL Source:.*$/m,'').replace(/^Published Time:.*$/m,'').replace(/^Markdown Content:\s*$/m,'')
   .replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/^#{1,6}\s*/gm,'').replace(/^\s*[*+-]\s+/gm,'').replace(/^\s*>\s?/gm,'')
   .replace(/[*_`]{1,3}([^*_`\n]+)[*_`]{1,3}/g,'$1').replace(/^\s*\|.*\|\s*$/gm,'').replace(/^[-=*_]{3,}$/gm,'');
@@ -145,11 +152,12 @@ async function importWebLesson(){
  try{const r=await webFetchArticle(url,s=>st.textContent=s);
   webPending={url,title:r.title,via:r.via,img:r.img||'',au:r.au||''};
   const app=$('#l')?.value||lang(),det=lxLangIs(r.lang)?r.lang:app;
+  const low=webGoodRatio(r.text.split('\n').filter(Boolean))<.6;
   const host=new URL(url).hostname.replace(/^www\./,'');
   const note=r.lang==='tr'?'Sayfa Türkçe görünüyor; dil olarak aşağıdan öğrendiğin dili seç.':(r.lang&&r.lang!==app&&det===r.lang?`Sayfa ${WEB_LN[r.lang]} görünüyor; ders ${WEB_LN[r.lang]} olarak eklenecek (üstteki dil seçimini değiştirmene gerek yok).`:'');
   out.innerHTML=`<div class="box lx-web-prev"><label>Ders adı<input id="lessonWebName" value="${esc(r.title||host)}"></label>
 <label>Dil<select id="lessonWebLang">${[...new Set([...lxLangs(),det])].map(k=>`<option value="${k}" ${k===det?'selected':''}>${WEB_LN[k]}</option>`).join('')}</select></label>
-<small class="lx-add-desc">${r.words.toLocaleString('tr')} kelime · ${esc(host)} · reklam ve menüler ayıklandı. Artakalan istenmeyen satırları aşağıdan silebilirsin.</small>${note?`<small class="lx-add-desc"><b>${esc(note)}</b></small>`:''}${r.au?'<small class="lx-add-desc"><b>🎧 Sayfada ses dosyası bulundu; derse eklenince indirilip Drive\'da saklanır.</b></small>':''}
+<small class="lx-add-desc">${r.words.toLocaleString('tr')} kelime · ${esc(host)}${low?'':' · reklam ve menüler ayıklandı. Artakalan istenmeyen satırları aşağıdan silebilirsin.'}</small>${low?'<small class="lx-add-desc lx-web-low"><b>Bu sayfanın menüsü ya da başka haberleri metne karışmış olabilir. Eklemeden önce aşağıdan gereksiz satırları sil.</b></small>':''}${note?`<small class="lx-add-desc"><b>${esc(note)}</b></small>`:''}${r.au?'<small class="lx-add-desc"><b>🎧 Sayfada ses dosyası bulundu; derse eklenince indirilip Drive\'da saklanır.</b></small>':''}
 <textarea id="lessonWebText" rows="10" aria-label="Sayfadan alınan metin">${esc(r.text)}</textarea>
 <div class="row"><button type="button" class="lx-btn lx-btn-primary" onclick="webSave()">Ders olarak ekle</button><button type="button" class="lx-btn lx-btn-secondary" onclick="webCancel()">Vazgeç</button></div></div>`;
   st.textContent='✅ Metin alındı ('+r.via+'). Kontrol edip ekle.'}

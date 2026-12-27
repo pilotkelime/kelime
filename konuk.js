@@ -31,7 +31,7 @@ lxGuest.reset=async function(say){if(!lxGuest())return false;say=say||(()=>{});
  };
  try{window.syncStop&&syncStop()}catch(e){}
  if(drive)await purge();
- say('Cihaz temizleniyor…');noSave=true;
+ say('Cihaz temizleniyor…');noSave=true;try{lxKurtarSil()}catch(e){}
  let has=null;try{has=new Set((await indexedDB.databases()).map(d=>d.name))}catch(e){}/* olmayan veri tabanı açılırsa boş yaratılır ve bölümü bozar */
  for(const n of['kelime-data','kelime-img','lexora-audio','lexora-gramer'])if(has?has.has(n):n==='kelime-data'||n==='kelime-img')await new Promise(ok=>{const r=indexedDB.open(n);r.onerror=()=>ok();r.onsuccess=()=>{const d=r.result,N=[...d.objectStoreNames];if(!N.length){d.close();return ok()}const t=d.transaction(N,'readwrite');N.forEach(s=>t.objectStore(s).clear());t.oncomplete=t.onerror=t.onabort=()=>{d.close();ok()}}});
  const keep=new Set([CID,G,LK,'lexora-grt']);for(const k of Object.keys(localStorage))if(!keep.has(k))localStorage.removeItem(k);sessionStorage.clear();

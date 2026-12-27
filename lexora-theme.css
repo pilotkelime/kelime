@@ -5768,3 +5768,24 @@ body.vlscrollmode:has(#vlFinishCta:not([hidden])) #v .vlscroll-content{padding-b
 #brandbar .brandcopy small.run i{animation:none}
 .lx-gl-pill{font-size:13px!important}
 }
+
+/* v1074 (kılavuz O46, ChatGPT 4. test): telefon yatayken */
+.lq .lx-here .lx-btn{margin:8px auto 0;display:inline-flex}
+body.study-focus .toast{bottom:166px}
+@media(orientation:landscape) and (max-height:600px){
+#v .vlhead.lq5:not(:has(.vlplayer)){display:flex;align-items:center;gap:4px}
+#v .vlhead.lq5:not(:has(.vlplayer))>.vtop{display:flex;flex:0 0 auto;padding:0!important}
+#v .vlhead.lq5:not(:has(.vlplayer))>.rd-title-line{flex:1 1 auto;min-width:0}
+#v .vlhead.lq5 .vtop :is(.vprog,.vcourse,.vcoin){display:none!important}
+#sh2 .reader-prefs-foot{display:none}
+#sh2 .reader-prefs-head{padding-top:8px!important;padding-bottom:8px!important}
+body.study-focus .toast,body.vlmode .toast{bottom:auto;top:56px}
+body.study-card-mode #p:has(>.fcf){display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:8px;grid-template-rows:auto minmax(0,1fr) auto}
+body.study-card-mode #p:has(>.fcf)>*{grid-column:1/-1}
+body.study-card-mode #p:has(>.fcf)>.study-count{display:none}
+body.study-card-mode #p:has(>.fcf)>.fc-rate{grid-column:1;padding:4px 0!important}
+body.study-card-mode #p:has(>.fcf)>.fc-rate button{height:48px!important;min-height:48px!important;padding:2px!important;font-size:.8rem!important}
+body.study-card-mode #p:has(>.fcf)>.fc-rate+.study-card-actions{grid-column:2;padding:4px 0!important}
+body.study-card-mode #p:has(>.fcf)>.study-card-actions button{min-height:48px!important;height:48px!important}
+body.study-card-mode #p:has(>.fcf)>iframe.fcf{height:100%!important}
+}

@@ -43,7 +43,7 @@ const TR='Yaşlı adam her sabah köpeğiyle ormanda yürürdü. Çok konuşmazd
  assert.deepEqual(wl,['de','en','ru','de','en']);
  console.log('PASS: word lists are recognised by dictionary hits, articles and script.');
  await setLang('en');await fill('#c','das Haus;ev;house;Das Haus ist alt und steht neben dem Wald.\nder Wald;orman;forest;Wir gehen heute mit dem Hund durch den Wald.\nBrücke;köprü;bridge;');await fill('#n','Liste');await p.evaluate(()=>imp());await p.waitForTimeout(400);
- r=await last();assert.deepEqual([r.l,r.cl,r.app],['de','de','de'],'kelime listesi: '+JSON.stringify(r));assert.equal(await p.evaluate(()=>D.words['de:brücke'].tr),'köprü');assert.equal(await p.evaluate(()=>!!D.words['en:brücke']),false);
+ r=await last();assert.deepEqual([r.l,r.cl,r.app],['de','de','de'],'kelime listesi: '+JSON.stringify(r));assert(/köprü/.test(await p.evaluate(()=>D.words['de:brücke'].tr)))/* v1074 (K32): önceki anlam silinmez */;assert.equal(await p.evaluate(()=>!!D.words['en:brücke']),false);
  console.log('PASS: pasted word list goes to its own language.');
  // 7) LingQ CSV: İngilizce seçiliyken Almanca kelime dosyası
  await setLang('en');
