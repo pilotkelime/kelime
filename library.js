@@ -795,8 +795,9 @@ function rdMarkPage(x){const ks=[];document.querySelectorAll('#txt .w.s0').forEa
 function rdUndoKnown(){const ks=window._rdKn||[];ks.forEach(([k,o])=>{if(o)D.words[k]=o;else delete D.words[k]});window._rdKn=null;document.querySelectorAll('.toast.undo').forEach(t=>t.remove());save();draw()}
 function turn(d){const x=D.texts[cur];if(mode==='read'&&!D.rdLegacyPages&&d>0&&D.rdAutoKnown!==false){const ks=rdMarkPage(x);if(ks.length){window._rdKn=ks;document.querySelectorAll('.toast.undo').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast undo';t.innerHTML=`<span>${ks.length} kelime bilindi</span> <button type="button" onclick="rdUndoKnown()">Geri al</button>`;document.body.append(t);setTimeout(()=>t.remove(),4200)}}
  if(mode==='read'&&!D.rdLegacyPages)rdGo(x,d);else x.pg=Math.max(0,(+x.pg||0)+d);rdJ=0;save();draw();scrollTo(0,0)}
-function blueKnown(last){const x=D.texts[cur];let n=0;document.querySelectorAll('#txt .w.s0').forEach(s=>{const k=x.l+':'+s.textContent.toLowerCase();if(!D.words[k]||D.words[k].s==0){D.words[k]={...(D.words[k]||{}),w:D.words[k]&&D.words[k].w||s.textContent,s:2};n++}});
- logAct('kn',n,x.l);lxReadFlush();if(last){x.done=true;save();lessonDone(n)}else{if(mode==='read'&&!D.rdLegacyPages)rdGo(x,1);else x.pg=(x.pg||0)+1;save();draw();scrollTo(0,0);toast(n+' kelime biliniyor oldu')}}
+/* v1053 (A21): "Sayfa geçişinde ve ders bitince mavi kelimeleri bilinen yap" kapalıyken Bitir düğmesi de hiçbir kelimeyi bilinen yapmaz; eskiden yalnız kaydırarak bitirmek ayara uyuyordu */
+function blueKnown(last){const x=D.texts[cur];let n=0;if(D.rdAutoKnown!==false)document.querySelectorAll('#txt .w.s0').forEach(s=>{const k=x.l+':'+s.textContent.toLowerCase();if(!D.words[k]||D.words[k].s==0){D.words[k]={...(D.words[k]||{}),w:D.words[k]&&D.words[k].w||s.textContent,s:2};n++}});
+ if(n)logAct('kn',n,x.l);lxReadFlush();if(last){x.done=true;save();lessonDone(n)}else{if(mode==='read'&&!D.rdLegacyPages)rdGo(x,1);else x.pg=(x.pg||0)+1;save();draw();scrollTo(0,0);if(n)toast(n+' kelime biliniyor oldu')}}
 // v682: ders bitince: bu dersin kelimeleriyle çalışma seçenekleri (sesli ders ve metin dersinde aynı)
 function lxFinishStudyHtml(x){let lq=0;try{lq=new Set(lessonLearnRows(x).map(r=>r.key)).size}catch(_){}const st=(x.cues||[]).length||sentsOf(x).length;
  const go=m=>`document.getElementById('sh2')?.remove();lessonStudyMode('${m}',1)`;
@@ -828,7 +829,7 @@ function lxDotJoin(s,b,l){try{let e=b;while(e>0&&(s[e-1]===' '||s[e-1]==='\t'))e
  if((' '+(LX_ABBR[l]||LX_ABBR.en)+' ').includes(' '+low+' '))return true;if(dg&&/^(No|Nr|Nos|Vol|Art|Ch|pp?)$/.test(tok))return true;
  if(tok.includes('.')&&/^\p{L}{1,2}$/u.test(last)&&tok.split('.').every(p=>/^\p{L}{1,2}$/u.test(p))){if(lo||dg)return true;const w=(nx.match(/^[\p{L}]+/u)||[''])[0].toLowerCase();return!(' '+(LX_START[l]||LX_START.en)+' ').includes(' '+w+' ')}
  const st=()=>(' '+(LX_START[l]||LX_START.en)+' ').includes(' '+(nx.match(/^[\p{L}]+/u)||[''])[0].toLowerCase()+' ');
- if(/^\p{L}$/u.test(tok)){if(/^\p{Lu}\./u.test(nx))return true;return lo||(/^\p{Lu}$/u.test(tok)&&up&&!st())}
+ if(/^\p{L}$/u.test(tok)){/* v1053: z. B. 3.50 */if(dg&&/\p{L}\.[ \t]*\p{Lu}\.$/u.test(s.slice(Math.max(0,e-6),e))&&!/\p{L}{2}\.[ \t]*\p{Lu}\.$/u.test(s.slice(Math.max(0,e-6),e)))return true;if(/^\p{Lu}\./u.test(nx))return true;return lo||(/^\p{Lu}$/u.test(tok)&&up&&!st())}
  return false}catch(_){return false}}
 function pageOfPos(t,pos){const ps=pagesOf(t);const i=ps.findIndex(([a,b])=>pos>=a&&pos<b);return i<0?0:i}
 // öbek listede tek satır: parçaları (yalnız öbekte geçiyorsa) ayrıca yazılmaz
@@ -866,8 +867,8 @@ async function showTr(keep){const x=D.texts[cur],b=$('#trb');if(!keep&&x.showTr&
  x.showTr=true;b.style.display='';D.vtr=true;try{window.lxTrFresh&&lxTrFresh(x,{noSave:1})}catch(_){}save();const target=lessonTargetLang(x),si=x.si,existing=lessonTranslation(x,si,'sentences',target);if(existing){b.textContent=existing;return}b.textContent='Çevriliyor…';
  try{const r=await translateBatchToTr([sentText(x)],x.l,target),result=r[0];if(!result)throw 0;if(target==='tr'){x.trs=x.trs||{};x.trs[si]=result}else{x.translations=x.translations||{};x.translations[target]=x.translations[target]||{cues:{},sentences:{}};x.translations[target].sentences[si]=result}window.lxTrStamp&&lxTrStamp(x,'sentences',si,target);save();if(x.si===si&&b.isConnected)b.textContent=result}catch(e){if(b.isConnected)b.textContent='Çeviri alınamadı. Tekrar deneyin.'}}
 function sGo(d){const x=D.texts[cur],n=sentsOf(x).length;if(d>0&&(x.si||0)>=n-1){rdFinish();return}if(d>0&&D.rdAutoKnown!==false&&x.si<n-1){const ks=rdMarkPage(x);if(ks.length){window._rdKn=ks;document.querySelectorAll('.toast.undo').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast undo';t.innerHTML=`<span>${ks.length} kelime bilindi</span> <button type="button" onclick="rdUndoKnown()">Geri al</button>`;document.body.append(t);setTimeout(()=>t.remove(),4200)}}x.si=Math.max(0,Math.min(n-1,(x.si||0)+d));x._said=0;x.pg=pageOfPos(x,sentsOf(x)[x.si][0]);speechSynthesis&&speechSynthesis.cancel();save();draw()}
-function sKnown(){const x=D.texts[cur];let n=0;document.querySelectorAll('#txt .w.s0').forEach(s=>{const k=x.l+':'+s.textContent.toLowerCase();if(!D.words[k]||D.words[k].s==0){D.words[k]={...(D.words[k]||{}),w:D.words[k]&&D.words[k].w||s.textContent,s:2};n++}});
- logAct('kn',n,x.l);lxReadFlush();if(x.si>=sentsOf(x).length-1){x.done=true;save();lessonDone(n)}else{save();if(n)toast(n+' kelime biliniyor oldu');sGo(1)}}
+function sKnown(){const x=D.texts[cur];let n=0;if(D.rdAutoKnown!==false)document.querySelectorAll('#txt .w.s0').forEach(s=>{const k=x.l+':'+s.textContent.toLowerCase();if(!D.words[k]||D.words[k].s==0){D.words[k]={...(D.words[k]||{}),w:D.words[k]&&D.words[k].w||s.textContent,s:2};n++}});
+ if(n)logAct('kn',n,x.l);lxReadFlush();if(x.si>=sentsOf(x).length-1){x.done=true;save();lessonDone(n)}else{save();if(n)toast(n+' kelime biliniyor oldu');sGo(1)}}
 
 // Video ders (LingQ gibi): üstte YouTube + video üstü altyazı (EN/TR), altta Kaydırma ya da Cümle modu
 let vlTimer=null,vlIdx=-1,vlUser=0,vlCarry=null;

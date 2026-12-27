@@ -2058,3 +2058,7 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 ## 27.12.2026 — v1052: üst satır hizası — Pilot 09:16
 - .lxrow, #vsent içinde olduğu için okuma yazı tipini devralıyordu; artık uygulama yazı tipi. Oynat gizliyken ayrılmış yeri `order:-1` ile en sola gider (display:none yapma: düğme ölçen testler ve O8).
 - lesson-row-v935: lx-an çubuk açık/kapalı arasında bir düğme kayar, bu bilerek.
+
+## 27.12.2026 — v1053: ChatGPT test raporu — Pilot 10:13
+- rdAutoKnown denetimi artık blueKnown/sKnown içinde (düğmeler rdFinish'i atlıyordu). sentenceOf → sentsOf. lexora-route `m` = okuma modu. D.exCut: bir kerelik onarım.
+- Test: tests/rapor-duzeltme-v1053.cjs. Önceden de düşen: compact-reader-play, dict-sense-sheet, lesson-tr-v907, lingq-import, lingq-ts-clash.
