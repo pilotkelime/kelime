@@ -6,8 +6,10 @@ Bir soru = dersteki bir cümle + cümlenin içinden çıkarılan bir parça (cev
 ## Hangi cümle, hangi yapı
 - Yalnız iş dosyasındaki cümleler kullanılır; cümle HARFİ HARFİNE aynı kalır (noktalama, büyük/küçük harf, boşluk dahil). Cümle düzeltilmez, kısaltılmaz, birleştirilmez.
 - En az 4 kelimelik, tam ve anlaşılır cümle seç. Başlık, konuşmacı adı, yarım kalan satır, yalnız ünlem ya da selam olan cümle seçilmez.
-- Bir cümleden en çok 1 soru. Bir dersten en çok 14 soru; iyi soru çıkmıyorsa az yaz, hiç çıkmıyorsa 0 soru yaz (zorlamak yok).
-- O dersi dil bilgisi yönünden ÖZÜMSETEN yapıları seç: derste sık geçen ve dersin seviyesine uyan yapılar önce gelir. Aynı konudan en çok 4 soru; dersin elverdiği kadar farklı konu.
+- Bir cümleden en çok 1 soru. Bir dersten en çok 20 soru; iyi soru çıkmıyorsa az yaz, hiç çıkmıyorsa 0 soru yaz (zorlamak yok).
+- O dersi dil bilgisi yönünden ÖZÜMSETEN yapıları seç (Pilot 27.12: "dersi özümsetecek, dersteki gramer yapılarını anlatacak şekilde"). ÖNCE KAPSAM: dersi okurken içindeki dil bilgisi yapılarını konu listesiyle eşleştir ve derste geçen HER konudan en az 1 soru yazmaya çalış; yer kalırsa derste sık geçen ve dersin seviyesine uyan konulardan ikinci, üçüncü soruyu yaz. Aynı konudan en çok 4 soru.
+- Konu listesi iki türdür: depoda sorusu olan konular ve yalnız başlığı olan konular (`goster` çıktısının başında kurallarıyla yazar). İkisi de aynı biçimde kullanılır; soru her zaman dersin cümlesinden yazılır.
+- LİSTEDE OLMAYAN YAPI: derste, listedeki hiçbir konuya girmeyen bir dil bilgisi yapısı görürsen ondan soru yazma; sorular.txt'ye şu satırı ekle: `ders no | eksik | cümle no | yapının adı` (ad 3–60 karakter, o dilde bilinen adıyla: "Future perfect", "Passiv mit Modalverb"). Bir dersten en çok 6 satır. Kelime bilgisi, deyim, yazım ve noktalama yapı değildir, yazılmaz. Bu satırlar konu listesini büyütmek için veri olarak saklanır (kılavuz G14).
 - Konu, `goster` çıktısının başındaki listeden seçilir (kimliğiyle). Listede olmayan konu yazılmaz. Soru o konunun kuralını sınamalıdır.
 
 ## Cevap ve yanlış seçenekler (en önemli kısım)

@@ -785,6 +785,58 @@ My parents agree [with] you.|to,at,for|Bir kişiyle aynı fikirde olmak: agree w
 const GR_N=10,GR_NONE='—',_grB={};
 function grBank(l){if(_grB[l])return _grB[l];const out=[];for(const[tp,name,raw]of GR[l]||[])raw.split('\n').forEach((ln,i)=>{const[s,d,ex,tr]=ln.split('|'),m=/^(.*)\[([^\]]+)\](.*)$/.exec(s||'');if(!m||!d||!ex)return;out.push({id:tp+':'+i,tp,name,pre:m[1],ans:m[2],post:m[3],opts:d.split(',').map(x=>x.trim()).filter(Boolean),ex,tr:tr||''})});return _grB[l]=out}
 function grTopics(l){return(GR[l]||[]).map(([id,name])=>({id,name}))}
+/* v1038 (Pilot 27.12: "konu başlıklarını olabildiğince arttır; gramer deposunda olmayan gramer yapısı olmasın; verilerini tut"; kılavuz G14): KONU ENVANTERİ. Burada yazan başlığın depoda (GR) henüz 30 sorusu yoktur; dersin gramer hazırlığı (G8) bu başlıklarla dersin KENDİ cümlesinden soru yazar. Depo sorusu yazılan başlık buradan silinir ve GR sonuna eklenir (kimlik aynı kalır). Satır: [kimlik, ad, seviye, tek cümle kural]; ad ve kuralda tek tırnak yok (tools/gramer-depo/gramer.py bu satırları okur) */
+const GR_PLAN={en:[
+['pres','Present simple · continuous','A1','Alışkanlık ve genel gerçek geniş zamanla (he works), şu an süren iş am / is / are + -ing ile anlatılır.'],
+['agr','Özne · fiil uyumu','A1','Tekil özne tekil fiil alır (he has, everyone is); çoğul özne çoğul fiil alır (people have).'],
+['quest','Soru ve olumsuz kurma (do · does · did)','A1','Soru ve olumsuzda do / does / did gelir ve fiil yalın kalır; be ve modal fiiller öne geçer.'],
+['pron','Zamirler (me · my · mine · myself)','A1','Özne I, nesne me, iyelik sıfatı my, iyelik zamiri mine, dönüşlü myself.'],
+['noun','İsim: çoğul · sayılabilen / sayılamayan','A1','Düzensiz çoğullar (children, people) ve sayılamayan isimler (advice, information) a / an ve -s almaz.'],
+['poss','İyelik (-s · of)','A1','Kişilerde kesme işareti + s (my brother + s car), nesnelerde çoğunlukla of kullanılır.'],
+['there','there is · it is','A1','Bir şeyin varlığı there is / there are ile, hava, saat ve uzaklık it ile söylenir.'],
+['imp','Emir kipi · let us','A1','Emir yalın fiille kurulur (sit down, do not worry); öneri let us + yalın fiil.'],
+['past','Past simple · continuous','A2','Bitmiş olay 2. hâlle (went), o sırada sürmekte olan iş was / were + -ing ile anlatılır.'],
+['fut','Gelecek: will · going to · present continuous','A2','Anlık karar ve tahmin will, önceden verilmiş karar going to, ayarlanmış plan present continuous.'],
+['adv','Sıfat · zarf (-ly)','A2','Sıfat ismi, zarf fiili niteler (a careful driver, drives carefully); good → well.'],
+['sosuch','so · such · too · enough','A2','so + sıfat, such + (sıfat) + isim; too + sıfat, sıfat + enough, enough + isim.'],
+['det','this · that · other · another · each','A2','this / that tekil, these / those çoğul; another + tekil isim, other + çoğul isim.'],
+['nega','Olumsuzluk (no · not · never · neither)','A2','Cümlede tek olumsuzluk olur: not … any ya da no; never ve hardly ile fiil olumlu kalır.'],
+['order','Kelime sırası · zarfların yeri','A2','Sıra özne + fiil + nesne + yer + zamandır; sıklık zarfı asıl fiilden önce, be fiilinden sonra gelir.'],
+['pperf','Past perfect','B1','Geçmişteki bir andan daha önce olmuş iş had + 3. hâl ile anlatılır.'],
+['perfc','Perfect continuous','B1','Geçmişte başlayıp süren ya da izi görülen iş have / has been + -ing ile anlatılır.'],
+['tag','Soru ekleri (question tags)','B1','Olumlu cümleye olumsuz, olumsuz cümleye olumlu ek gelir; ekte cümlenin yardımcı fiili kullanılır.'],
+['indq','Dolaylı soru','B1','Cümle içine giren soruda düz sıra kullanılır ve do / does / did kalkar: I know where he lives.'],
+['usedto','used to · be used to · get used to','B1','used to + yalın fiil geçmiş alışkanlıktır; be / get used to + -ing alışkın olmaktır.'],
+['phr','Phrasal verbs','B1','Fiil + edat / zarf yeni bir anlam kurar (give up, look after); zamir araya girer: turn it off.'],
+['caus','Ettirgen (have / get something done)','B2','İşi başkasına yaptırmak: have / get + nesne + 3. hâl; have + kişi + yalın fiil, get + kişi + to + fiil.'],
+['part','Participle yapıları (-ing · -ed kısaltmaları)','B2','Kısaltılmış yan cümlede etken anlam -ing, edilgen anlam 3. hâl ile verilir.'],
+['subj','Öneri ve dilek kalıpları (suggest that · it is time)','B2','suggest / insist / recommend that + özne + yalın fiil; it is time + geçmiş zaman.'],
+['inv','Devrik yapı · vurgu (inversion · cleft)','C1','Never, Not only, Hardly gibi olumsuz sözle başlayan cümlede yardımcı fiil özneden önce gelir.']],
+de:[
+['pron','Personalpronomen (mich · mir)','A1','Kişi zamiri hâle göre değişir: ich / mich / mir, du / dich / dir, er / ihn / ihm, sie / sie / ihr.'],
+['poss','Possessivartikel (mein · dein · sein · ihr)','A1','İyelik artikeli ein gibi çekilir: mein Vater, meine Mutter, meinen Vater, meinem Vater.'],
+['plural','Plural','A1','Çoğul isme göre -e, -er, -n / -en, -s alır ya da ünlüsü değişir; çoğulun artikeli die, Dativde isim -n alır.'],
+['imp','Imperativ','A1','du için kök (Komm!), ihr için -t (Kommt!), Sie için mastar + Sie (Kommen Sie!).'],
+['frage','Fragen · W-Fragen · indirekte Frage','A1','Evet / hayır sorusunda fiil başta, W sorusunda ikinci yerdedir; dolaylı soruda fiil sona gider.'],
+['praet','Präteritum','A2','Düzenli fiil -te alır (machte), düzensiz fiilde kök değişir (ging); ich ve er biçimleri aynıdır.'],
+['refl','Reflexive Verben (sich)','A2','Dönüşlü zamir özneye uyar: ich … mich, du … dich, er … sich; ikinci nesne varsa Dativ gelir (mir, dir).'],
+['wechsel','Wechselpräpositionen (wo · wohin)','A2','in, an, auf, über, unter, vor, hinter, neben, zwischen: wo? sorusunda Dativ, wohin? sorusunda Akkusativ.'],
+['komp','Komparativ · Superlativ','A2','Komparativ -er + als, Superlativ am -sten ya da der / die / das -ste; gut → besser → am besten.'],
+['temp','Temporale Angaben (seit · vor · in · ab · um · am)','A2','um + saat, am + gün, im + ay; seit ve vor Dativ ister; seit süren işi, vor geçmişteki anı gösterir.'],
+['esman','es · man','A2','man genel özne olur ve fiil er gibi çekilir; es hava, saat ve es gibt kalıbında boş öznedir.'],
+['indef','Demonstrativ- und Indefinitpronomen (dieser · jemand · alle)','A2','dieser / jeder / welcher der gibi çekilir; jemand ve niemand tekildir; alle çoğul ister.'],
+['plusq','Plusquamperfekt','B1','Geçmişteki bir olaydan önce olan iş: hatte / war + Partizip II.'],
+['futur','Futur I · werden','B1','Gelecek ve tahmin werden + mastar ile kurulur; werden tek başına olmak demektir.'],
+['vprep','Verben mit Präposition · da- / wo-','B1','Fiil sabit edatla kullanılır (warten auf + Akk., denken an + Akk.); nesne için darauf, soru için worauf.'],
+['rels','Relativsätze','B1','İlgi zamiri cins ve sayıyı önündeki isimden, hâli yan cümledeki görevinden alır; fiil sona gider.'],
+['inf','Infinitiv mit zu · um … zu','B1','Modal olmayan fiil ve kalıplardan sonra zu + mastar gelir; amaç um … zu ile, öznesi farklıysa damit ile.'],
+['lassen','lassen · Modalverben im Perfekt','B1','lassen + mastar yaptırmak ya da izin vermektir; Perfektte iki mastar sonda durur: hat machen lassen.'],
+['ndekl','n-Deklination','B1','Bazı eril isimler yalın hâl dışında -n / -en alır: der Student, den Studenten, dem Kollegen.'],
+['partadj','Partizip als Adjektiv','B2','Partizip I (-end) süren etken işi, Partizip II bitmiş ya da edilgen işi anlatır ve sıfat eki alır.'],
+['doppel','Zweiteilige Konnektoren (sowohl … als auch)','B2','sowohl … als auch, entweder … oder, weder … noch, nicht nur … sondern auch, je … desto.'],
+['konj1','Konjunktiv I (indirekte Rede)','C1','Aktarılan sözde Konjunktiv I kullanılır (er sei, er habe); biçim Präsens ile aynıysa Konjunktiv II gelir.'],
+['nomv','Nominalisierung · Nomen-Verb-Verbindungen','C1','Yan cümle isim öbeğine çevrilir (weil es regnet → wegen des Regens); kalıplar: eine Entscheidung treffen.']]};
+function grTopicsAll(l){return[...grTopics(l),...(GR_PLAN[l]||[]).map(([id,name,lv,rule])=>({id,name,lv,rule,plan:1}))]}
 function gramLang(){let l='';try{const s=lessonWordStudy;if(s&&s.lesson)l=s.lesson.l;else l=dkParse(studyDeck).lg}catch(_){}return GR[l]?l:lang()}
 function grSt(l){const g=D.gram=D.gram||{},s=g[l]=g[l]||{};s.t=s.t||{};s.q=s.q||{};s.off=s.off||{};return s}
 function grLv(l,tp){return(grSt(l).t[tp]||{}).lv||1}
@@ -813,9 +865,12 @@ function gramAns(j){if(!q||q.sm!=='gram'||q.done)return;const x=q.cur,l=q.gr,S=g
  if(ok)smAuto(keep,x.pre+x.ans+x.post+x.ex+x.tr)}
 // v1025 (Pilot 26.12: "cümle otomatik okunuyor, seçenekli olmalı"): Çalışma ayarları › Cümleyi otomatik oku (so().gsnd). Kapalıyken cevaptan sonra üstteki hoparlörle dinlenir
 function gramSay(){try{const x=q&&q.sm==='gram'&&q.done&&q.cur;if(x)speak((x.pre+(x.ans===GR_NONE?'':x.ans)+x.post).replace(/\s+/g,' '),q.gr)}catch(_){}}
-function grEnd(p){const l=q.gr,n=q.ok+q.bad,pc=n?Math.round(100*q.ok/n):0;p.innerHTML=smShell('<small>Gramer</small>',`<div class="sm-big">%${pc}</div><div>${q.ok} doğru · ${q.bad} yanlış</div><div class="gr-res">${[...grTopics(l),...Object.keys(GRL).map(k=>({id:'L-'+k,name:GRL[k][0]}))].filter(t=>q.res[t.id]).map(t=>`<div><span class="lvc l${grLv(l,t.id)}">${grLv(l,t.id)}</span><b>${esc(t.name)}</b><small>${q.res[t.id][0]} doğru · ${q.res[t.id][1]} yanlış</small></div>`).join('')}</div>`,'<button type="button" class="known" onclick="q=null;draw()">↺ Yeni tur</button>')}
+function grEnd(p){const l=q.gr,n=q.ok+q.bad,pc=n?Math.round(100*q.ok/n):0;p.innerHTML=smShell('<small>Gramer</small>',`<div class="sm-big">%${pc}</div><div>${q.ok} doğru · ${q.bad} yanlış</div><div class="gr-res">${[...grTopicsAll(l),...Object.keys(GRL).map(k=>({id:'L-'+k,name:GRL[k][0]}))].filter(t=>q.res[t.id]).map(t=>`<div><span class="lvc l${grLv(l,t.id)}">${grLv(l,t.id)}</span><b>${esc(t.name)}</b><small>${q.res[t.id][0]} doğru · ${q.res[t.id][1]} yanlış</small></div>`).join('')}</div>`,'<button type="button" class="known" onclick="q=null;draw()">↺ Yeni tur</button>')}
 // Çark menüsü: konular (aç/kapa) ve seviyeleri
-function grSoHtml(){const l=gramLang(),S=grSt(l);if(!GR[l])return'';return`<div class="sorow so-qtypes gr-so" role="group" aria-label="Gramer konuları"><span class="so-qlabel">Konular · ${esc(LNAME[l]||l)}</span>${grTopics(l).map(t=>`<label><input type="checkbox" data-t="${t.id}" ${S.off[t.id]?'':'checked'} onchange="grTopicSet(this)"> ${esc(t.name)} <span class="lvc l${grLv(l,t.id)}">${grLv(l,t.id)}</span></label>`).join('')}</div><p class="gr-note">Dört doğru üst üste konunun seviyesini yükseltir. Zayıf konudan daha çok soru gelir.</p><label class="so-audio"><input type="checkbox" ${so().gsnd!==false?'checked':''} onchange="so().gsnd=this.checked;save()"><span>${lxIcon('speaker','solo')}</span><span><b>Cümleyi otomatik oku</b><small>Soru bitince cümleyi seslendirir; yalnız Gramer için</small></span></label>`}
+function grSoHtml(){const l=gramLang(),S=grSt(l);if(!GR[l])return'';return`<div class="sorow so-qtypes gr-so" role="group" aria-label="Gramer konuları"><span class="so-qlabel">Konular · ${esc(LNAME[l]||l)}</span>${grTopics(l).map(t=>`<label><input type="checkbox" data-t="${t.id}" ${S.off[t.id]?'':'checked'} onchange="grTopicSet(this)"> ${esc(t.name)} <span class="lvc l${grLv(l,t.id)}">${grLv(l,t.id)}</span></label>`).join('')}</div><p class="gr-note">Dört doğru üst üste konunun seviyesini yükseltir. Zayıf konudan daha çok soru gelir.</p>${grDataHtml(l)}<label class="so-audio"><input type="checkbox" ${so().gsnd!==false?'checked':''} onchange="so().gsnd=this.checked;save()"><span>${lxIcon('speaker','solo')}</span><span><b>Cümleyi otomatik oku</b><small>Soru bitince cümleyi seslendirir; yalnız Gramer için</small></span></label>`}
+/* v1038 (kılavuz G14): gramer verileri. Hazırlanan derslerde hangi konudan kaç soru yazıldı, depoda sorusu olmayan başlıklar, listede hiç olmayan yapılar (görev bildirir) */
+function grDataHtml(l){try{if(!window.lxGramDepo||!lxGramDepo.stats)return'';const s=lxGramDepo.stats(l),A=grTopicsAll(l),pl=A.filter(t=>t.plan).length,row=t=>{const c=s.tp[t.id];return c?`<li><b>${esc(t.name)}</b>${t.plan?' <i>depoda yok</i>':''} <small>${c[0]} ders · ${c[1]} soru</small></li>`:''},R=A.map(row).join(''),no=A.filter(t=>!s.tp[t.id]).length;
+ return`<details class="gr-data"><summary>Gramer verileri</summary><p>${A.length} konu başlığı: ${A.length-pl} tanesinin depoda sorusu var, ${pl} tanesi şimdilik yalnız dersin cümlesinden sorulur.</p><p>Hazırlanan ders: ${s.les} · hazır soru: ${s.q}${s.les?` · derslerde henüz görülmeyen başlık: ${no}`:''}</p>${R?`<ul>${R}</ul>`:''}${s.x.length?`<p><b>Listede olmayan yapılar</b> (eklenecek):</p><ul>${s.x.map(z=>`<li>${esc(z.n)} <small>${z.c} ders</small></li>`).join('')}</ul>`:''}</details>`}catch(_){return''}}
 function grTopicSet(el){const l=gramLang(),S=grSt(l);if(el.checked)delete S.off[el.dataset.t];else S.off[el.dataset.t]=1;if(grTopics(l).every(t=>S.off[t.id])){delete S.off[el.dataset.t];el.checked=true;toast('En az bir konu açık olmalı.');return}soChanged('gram')}
 
 // v1008 (Pilot 26.12: "dersten gramer çalışırken dersin içinde kullanılan yapılar sorulsun, basit genel sorular değil"; kılavuz G5, G2'yi dersten çalışma için değiştirir).
@@ -870,7 +925,7 @@ function grLessonBank(x){if(!x||!GR[x.l])return[];const l=x.l,cu=(x.cues||[]).le
  _grlC.set(x,{dv,out});return out}
 // Tur: her yapıdan en çok 3 soru, aynı cümleden tek soru; "a · an" en çok 1 (kolay). 
 // Bu ders için hazırlanmış sorular (gramerdepo.js). Konu kimliği depo konusudur; kapalı konunun sorusu gelmez.
-function grLessonPrep(x){try{if(!window.lxGramDepo)return[];const Q=lxGramDepo.have(x);if(!Q||!Q.length)return[];const l=x.l,S=grSt(l),N=new Map(grTopics(l).map(t=>[t.id,t.name])),h=lxGramDepo.key(x),kind=(x.cues||[]).length?'cues':'sentences';return Q.filter(q=>N.has(q.tp)&&!S.off[q.tp]).map(q=>{let tr='';try{tr=lessonTranslation(x,q.si,kind,'tr')||''}catch(_){}return{id:'P:'+h+':'+q.si,les:1,dp:1,si:q.si,tp:q.tp,name:N.get(q.tp),pre:q.pre,ans:q.ans,post:q.post,opts:q.opts,w:q.w,ex:q.ex,tr}})}catch(_){return[]}}
+function grLessonPrep(x){try{if(!window.lxGramDepo)return[];const Q=lxGramDepo.have(x);if(!Q||!Q.length)return[];const l=x.l,S=grSt(l),N=new Map(grTopicsAll(l).map(t=>[t.id,t.name])),h=lxGramDepo.key(x),kind=(x.cues||[]).length?'cues':'sentences';return Q.filter(q=>N.has(q.tp)&&!S.off[q.tp]).map(q=>{let tr='';try{tr=lessonTranslation(x,q.si,kind,'tr')||''}catch(_){}return{id:'P:'+h+':'+q.si,les:1,dp:1,si:q.si,tp:q.tp,name:N.get(q.tp),pre:q.pre,ans:q.ans,post:q.post,opts:q.opts,w:q.w,ex:q.ex,tr}})}catch(_){return[]}}
 function grLessonPick(l){let x=null;try{const s=lessonWordStudy;if(s&&s.lesson&&!s.dict&&s.lesson.l===l)x=s.lesson}catch(_){}if(!x)return null;const B=mix(grLessonBank(x)),P=mix(grLessonPrep(x));if(!B.length&&!P.length)return null;const out=[],per={},used=new Set(),S=grSt(l);
  /* v1022 (kılavuz G8): önce bu ders için HAZIRLANMIŞ sorular (görev yazdı, iki kez denetlendi); konu başına en çok 4, cümle başına 1. Sonra kalıpla kurulanlar, sonra depo */
  {const po=[...new Set(P.map(b=>b.tp))].sort((a,b)=>grLv(l,a)-grLv(l,b));for(let r=0;r<4&&out.length<GR_N;r++)for(const tp of po){if(out.length>=GR_N)break;if((per[tp]||0)>=4)continue;const it=P.find(b=>b.tp===tp&&!used.has(b.si));if(!it)continue;used.add(it.si);per[tp]=(per[tp]||0)+1;out.push(it)}}
