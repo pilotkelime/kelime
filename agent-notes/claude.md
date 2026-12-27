@@ -2090,3 +2090,7 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 
 ## 27.12.2026 — v1059: sonraki ders düğmesi sayfada — Pilot 12:15
 - .lxfin-nextw artık gövdenin içinde (static); lxNextDock, _lxNextOff ve ✕ kalktı.
+
+## 27.12.2026 — v1064: ChatGPT 3. rapor — Pilot 14:45
+- save(): D.texts artınca _sFast → flush hemen. lxLessonAdded async (lxSaved bekler). lxDecorRefresh sarı satırı da yeniler. Düğme grubu .vsbt.
+- save-idle testi bu ortamda google-chrome olmadığı için düşer.

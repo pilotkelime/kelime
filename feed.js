@@ -104,7 +104,7 @@ window.feedAdd=function(kind,i,fromPv){const l=lang(),en=entries(l).find(x=>x.ki
  finally{delete ADD[ak];redraw()}})()};
 // v999 (Pilot 26.12: "ders eklendikten sonra dersi açalım mı diye sorsun, ya da çarpıyla kapatalım"): ders eklenince alt çubuğun üstünde kart çıkar: kapak, ad, "Dersi aç" ve ✕.
 // Kendiliğinden kapanmaz; yeni ders eklenince yenisiyle değişir, bir ders açılınca kalkar. Güncel ve Dersleri keşfet aynı kartı kullanır.
-window.lxLessonAdded=function(t,n){if(!t)return;document.getElementById('lxAdded')?.remove();const el=document.createElement('div');el.id='lxAdded';el.className='lx-added';el.setAttribute('role','status');
+window.lxLessonAdded=async function(t,n){if(!t)return;/* v1064: "Ders eklendi" yalnız ders gerçekten kaydedildikten sonra yazılır */const ok=await lxSaved(8000).catch(()=>false);if(!ok)toast('Ders eklendi ama henüz kaydedilemedi. Uygulamayı birkaç saniye kapatma.',6000);document.getElementById('lxAdded')?.remove();const el=document.createElement('div');el.id='lxAdded';el.className='lx-added';el.setAttribute('role','status');
  const ic=(k,f)=>typeof lxIcon==='function'?lxIcon(k):f,cv=t.cover||t.coverUrl||'';
  el.innerHTML=`<span class="la-cv">${ic('bookopen','📖')}${cv&&/^(https?:|data:|blob:)/.test(cv)?`<img src="${e(cv)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span><span class="la-t"><small>${n>1?n+' ders eklendi':'Ders eklendi'}</small><b>${e(t.n||'Ders')}</b></span><button type="button" class="la-go">Dersi aç</button><button type="button" class="la-x" aria-label="Kapat">${ic('close','✕')}</button>`;
  document.body.append(el);el.querySelector('.la-x').onclick=()=>el.remove();

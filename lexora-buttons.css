@@ -37,7 +37,7 @@ body.vlmode .pgnav>button svg{stroke-width:2px!important}
 body.vlmode .pgnav>.pgdone{height:44px!important;border-radius:var(--lxb-r)!important;background:var(--ac)!important;color:var(--on-ac,#fff)!important;font-weight:700!important}
 
 /* 5) Cümle altındaki kelime satırı: seslendir tuşu ve işlem simgeleri */
-body.vlmode .vswr>.vsay{border-radius:var(--lxb-r)!important;background:var(--lxb-soft)!important;border:1px solid var(--lxb-line)!important}
+body.vlmode .vswr>.vsay,body.vlmode .vswr .vsbt>.vsay{border-radius:var(--lxb-r)!important;background:var(--lxb-soft)!important;border:1px solid var(--lxb-line)!important}
 body.vlmode .vsact>button svg{stroke-width:2px!important}
 body.vlmode .vswr .vsact{border-radius:var(--lxb-r)!important;border:1px solid var(--lxb-line)!important;background:var(--lxb-soft)!important}
 
@@ -298,3 +298,11 @@ body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vl-speed.l
 /* v1059 (L22): "Sonraki derse geç" sayfanın içinde, çalışma düğmelerinin altında; yüzmez */
 .lxfin .lxfin-nextw:not(#_){position:static;width:100%;max-width:none;margin:12px 0;box-sizing:border-box}
 .lxfin .lxfin-nextw>.vfin.lxfin-next:not(#_){position:static!important;width:100%!important;max-width:none;margin:0!important;min-height:64px!important;padding:8px 14px!important;border-radius:14px!important;gap:12px;box-shadow:none}
+/* v1064 (kılavuz O43): cümle listesinde düğmeler kelimenin üstüne binmez; uzun kelimede ya da büyük yazıda ikinci satıra, sağa iner */
+#v .vsnew .vswr,#p .vsnew .vswr,#v .vspk .vswr,#p .vspk .vswr{flex-wrap:wrap}
+#v .vsnew .vswr>div:not(#_),#p .vsnew .vswr>div:not(#_),#v .vspk .vswr>div:not(#_),#p .vspk .vswr>div:not(#_){flex:1 1 auto;min-width:0;max-width:calc(100% - 76px)}
+.vsw:not(.vsnew):not(.vspk) .vswr>div{min-width:0}
+.vspk .vswr>.vsact{margin-left:auto}
+.vsw .vswr>div>b{overflow-wrap:anywhere}
+.vsw.vsnew .vswr>div>small:not(#_),.vsw.vspk .vswr>div>small:not(#_){display:block;width:0;min-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vsbt{display:inline-flex;align-items:center;gap:12px;flex:none;margin-left:auto}
