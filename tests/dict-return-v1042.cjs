@@ -9,8 +9,8 @@ for(const L of['en','de','ru','el'])for(const kind of['lesson','vlesson','dict']
  const open=(w,src)=>p.evaluate(([w,src,L])=>card(w,src,L),[w,src,L]);
  const deepl=()=>p.evaluate(()=>{const a=[...document.querySelectorAll('#sh .dict a')].find(a=>/deepl/.test(a.href));return[decodeURIComponent(a.href.split('/tr/')[1]),a.dataset.c]});
  const les=kind!=='dict';
- await open('zmund',les?'The zmund was 1.5 here.':'Ilk zmund 🧐 cumle. / Iki zmund 💬 cumle.');let d=await deepl();const w1=les?'The zmund was 1.5 here.':'Ilk zmund cumle.';assert.deepEqual(d,[w1,w1],L+kind+JSON.stringify(d));
- await open('zmunded',les?'Then zmunded came.':'His zmunded 🤐❓ as so.');d=await deepl();assert(!/[🤐❓🧐]| \//u.test(d[0])&&(les?d[0]==='Then zmunded came.':/^(Ilk zmund cumle|His zmunded as so)\.$/.test(d[0])),L+kind+d);
+ await open('zmund',les?'The zmund was 1.5 here.':'Ilk zmund 🧐 cumle. / Iki zmund 💬 cumle.');let d=await deepl();const w1=les?'The zmund was 1.5 here.':'Ilk zmund cumle.';assert.deepEqual([d[0].replace(/[«»]/g,''),d[1]],[w1,w1],L+kind+JSON.stringify(d));
+ await open('zmunded',les?'Then zmunded came.':'His zmunded 🤐❓ as so.');d=await deepl();if(les)assert(d[0]==='Then «zmunded» came.',d[0]);d[0]=d[0].replace(/[«»]/g,'');assert(!/[🤐❓🧐]| \//u.test(d[0])&&(les?d[0]==='Then zmunded came.':/^(Ilk zmund cumle|His zmunded as so)\.$/.test(d[0])),L+kind+d);
  await p.evaluate(()=>{document.addEventListener('click',e=>{if(e.target.closest('.dict a'))e.preventDefault()});const s=document.getElementById('sh');s.scrollTop=1e4;document.querySelector('#sh .lq').scrollTop=1e4});
  const st=()=>p.evaluate(()=>({tab,w:document.querySelector('#sh .lqw')?.textContent||'',y:document.getElementById('sh').scrollTop+(document.querySelector('#sh .lq')?.scrollTop||0),k:localStorage.getItem('lexora-dict-return')}));
  const vis=()=>p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));const click=()=>p.evaluate(()=>document.querySelector('#sh .dict a:last-child').click());

@@ -2032,3 +2032,5 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - Eski kart içi “➕ Anlam ekle” kutusunda (lingq.js addMeanOpen, artık hiçbir yerden açılmıyor) “Gizli karşılık” düğmesi vardı; yeni pencerede (sozlukekle.js) yalnız doğrulama BAŞARISIZ olunca çıkan bir bağlantıydı. Doğrulanan kelime (obje) hep yeni anlam kuyruğuna gidiyordu.
 - Artık pencerenin altında anlam düğmeleri: dokun → altAdd(w,i,…). `listH` gizlileri gösterir/kaldırır. Eski 'alt' bağlantısı kalktı (çift seçenek olmasın).
 - check()'ten sonra on() bütün [data-a] düğmelerini yeni işleve bağlıyordu, çeviri düğmeleri (data-a=k) ölüyordu → S.act + senseAct.
+
+- 27.12 v1044: K29 DeepL işareti: lxMarkSent(s,word,l,root) yalnız adrese girer, data-c (kopya) işaretsiz. DeepL sitesinde 17 cümlede denendi: işaret hepsinde doğru kelimeye taşındı; bir cümlede anlam seçimi değişti (blow up: batacak → patlayacak). DeepL hash'inde '/' %5C%2F olmalı.
