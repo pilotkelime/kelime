@@ -212,7 +212,7 @@ function tmpl(t,f,front){const val=n=>{n=n.trim();const p=n.split(':'),name=p.po
  for(let i=0;i<5;i++)t=t.replace(/{{#([^}]+)}}([\s\S]*?){{\/\1}}/g,(m,n,b)=>String(val(n)).replace(/<[^>]*>/g,'').trim()||/<img/.test(val(n))?b:'').replace(/{{\^([^}]+)}}([\s\S]*?){{\/\1}}/g,(m,n,b)=>String(val(n)).trim()?'':b);
  return t.replace(/{{(?![#\/^!])([^}]+)}}/g,(m,n)=>val(n)).replace(/\[sound:([^\]]+)\]/g,(m,n)=>`<button class="snd" data-snd="${esc(n)}">${lxIcon('speaker','solo')}</button>`)}
 const dataUrls={};
-async function imgData(k){if(dataUrls[k])return dataUrls[k];let b=await getImg(k).catch(()=>null);if(!b)return'';if(window.lxFrame34)b=await lxFrame34(k,b,true);return dataUrls[k]=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(b)})}
+async function imgData(k){if(dataUrls[k])return dataUrls[k];const b=await getImg(k).catch(()=>null);if(!b)return'';return dataUrls[k]=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(b)})}
 const plain=t=>String(t||'').replace(/<[^>]*>/g,' ').replace(/[^\p{L}\p{N}\s'’,.;:!?()-]/gu,' ').replace(/\s+/g,' ').trim();
 // v483: kural — ön yüz: resim → resmin altında örnek cümle → kelime; arka yüz: çeviriler. Şablon farklıysa sırayı düzeltir.
 function normFront(q,a){const F=n=>`\\{\\{(?:[^}:]*:)*${n}\\}\\}`,W=n=>new RegExp(`(<(div|p|span)\\b[^>]*>\\s*${F(n)}\\s*</\\2>)`),B=n=>new RegExp(F(n));

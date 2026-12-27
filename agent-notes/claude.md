@@ -2202,3 +2202,7 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 ## 27.12.2026 — v1094: kare resme çerçeve — Pilot 22:05
 - lxFrame34(k,blob): yalnız gösterim (fill, imgData). Resmi kendin okuyup ekrana koyan yeni bir yer yazarsan bunu da çağır. getImg ham resmi verir.
 - card-inline-audio, card-top-v824 testleri bu sürümden önce de kırıktı.
+
+
+## 27.12.2026 — v1096: bulanık şerit kaldırıldı — Pilot 22:16
+- lxFrame34 silindi. Resme dolgu / şerit / kırpma EKLEME.
