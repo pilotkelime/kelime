@@ -2197,3 +2197,8 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 
 
 ## 27.12.2026 — v1093: tek resimli kart da R30 kapsamında — Pilot 22:03
+
+
+## 27.12.2026 — v1094: kare resme çerçeve — Pilot 22:05
+- lxFrame34(k,blob): yalnız gösterim (fill, imgData). Resmi kendin okuyup ekrana koyan yeni bir yer yazarsan bunu da çağır. getImg ham resmi verir.
+- card-inline-audio, card-top-v824 testleri bu sürümden önce de kırıktı.

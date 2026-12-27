@@ -68,6 +68,14 @@ const NEW=10*864e5,rootOf=k=>{const x=D.words[k];return x&&x.sn&&x.of?x.of:k},is
 const part=(res,nw)=>[...new Set((res||[]).map(x=>rootOf(x[0])))].filter(k=>!nw||isNew(k));
 const bar=res=>{const A=part(res),N=part(res,1),f=n=>n.toLocaleString('tr'),b=(n,t,v)=>`<button class="dch on" style="flex:1 1 100%;justify-content:center" onclick="lxResimBoyut.run(${v})">${lxIcon('flagRed','lx-fl')} ${t} (${f(n)})</button>`;return(N.length&&N.length<A.length?b(N.length,'Son 10 günde gelenleri yeniden çizdir',1):'')+b(A.length,'Hepsini yeniden çizdir',0)};
 window.lxResimBoyut={isOdd:(a,b)=>Math.min(a,b)>=200&&odd(a,b),scan,bad,all,flag,dim,bar,run:nw=>flag(part($('#dlist').parentNode._res,nw)),ready:()=>!!M};
+/* R31 (Pilot 27.12 22:05: "uzatmak bozulur mu, kırpmadan kısaltsak mı"): 3:4 olmayan kart resmi ekranda standart 3:4 çerçeveye oturur. Resim çekiştirilmez, kırpılmaz; boş kalan yeri resmin kendi bulanık hâli doldurur.
+   Yalnız GÖSTERİMDE yapılır (index.html fill, anki.js imgData): saklanan, eşitlenen ve dışa aktarılan resim aynı kalır. Kapaklar ve kart dışı resimler girmez. */
+window.lxFrame34=async(k,b)=>{try{if(!M)M=(await kv().catch(()=>null))||{};const c=M[k];if(!(c?c[1]:/^lxpic_/.test(k)))return b;const[a,h]=await dim(b);if(!(Math.min(a,h)>=200&&odd(a,h)))return b;
+ const bm=await createImageBitmap(b),r=a/h,W0=r>.75?a:h*.75,q=Math.min(1,1000/W0),W=Math.round(W0*q),H=Math.round(W/.75),w=Math.round(a*q),hh=Math.round(h*q),mk=(x,y)=>{const c=document.createElement('canvas');c.width=x;c.height=y;const g=c.getContext('2d');g.imageSmoothingQuality='high';return[c,g]};
+ const z=Math.max(12/a,16/h),[t,tg]=mk(12,16);tg.drawImage(bm,(12-a*z)/2,(16-h*z)/2,a*z,h*z);const[t2,g2]=mk(48,64);g2.drawImage(t,0,0,48,64);const[t3,g3]=mk(192,256);g3.drawImage(t2,0,0,192,256);
+ const[o,g]=mk(W,H);g.drawImage(t3,-W*.04,-H*.04,W*1.08,H*1.08);
+ /* resmin boşluğa bakan kenarı %2 yumuşar, dikiş görünmez */const[p,pg]=mk(w,hh);pg.drawImage(bm,0,0,w,hh);bm.close&&bm.close();pg.globalCompositeOperation='destination-in';const v=r>.75,gr=v?pg.createLinearGradient(0,0,0,hh):pg.createLinearGradient(0,0,w,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.02,'#000');gr.addColorStop(.98,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');pg.fillStyle=gr;pg.fillRect(0,0,w,hh);
+ g.drawImage(p,Math.round((W-w)/2),Math.round((H-hh)/2));return await new Promise(ok=>o.toBlob(x=>ok(x||b),'image/jpeg',.88))}catch(e){return b}};
 /* süzgeç seçilince: önce tara, bitince liste yenilenir */
 window.lxOddOpen=async()=>{const first=!M;if(first)toast('Resimlerin boyutu okunuyor…',4000);const c=await scan(first?(a,b)=>toast('Resimlerin boyutu okunuyor: '+a.toLocaleString('tr')+' / '+b.toLocaleString('tr'),4000):null);if((first||c)&&tab==='dict'&&dfo().img==='odd')draw()};
 setTimeout(()=>{try{if(window.booted&&lxDrv.calm())scan()}catch(e){}},90000);
