@@ -9,6 +9,11 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert
   // B1: 30 turda alt seviye (A1) yoklaması her turda var, üst seviye yok (depoda B2 yok), çoğunluk A2–B1
   grSt('en').ul='B1';let low=0,cur=0,min=9,len=0;for(let i=0;i<30;i++){const P=grPick('en');len+=P.length;const a=P.filter(x=>grTpLv('en',x.tp)<1).length;low+=a;min=Math.min(min,a);cur+=P.filter(x=>grTpLv('en',x.tp)>=1).length;if(new Set(P).size!==P.length)o.dup=1}
   o.len=len/30;o.low=low/30;o.min=min;o.cur=cur/30;
+  // v1081: yoklama tuzaklı sorulardan, üç ayrı konudan; az sorulan konu önce; boşluk olan seviyenin öteki konuları öne
+  {const G0=D.gram;D.gram=null;const S=grSt('de');S.ul='C1';o.hardOk=['en','de'].every(l=>Object.entries(GR_HARD[l]).every(([t,a])=>a.length===8&&new Set(a).size===8&&a.every(i=>grBank(l).some(x=>x.id===t+':'+i))));
+   let hp=0,ds=0;for(let i=0;i<30;i++){const L=grPickLv('de',4).filter(x=>grTpLv('de',x.tp)<2);if(L.length===3&&L.every(x=>grHard('de',x)))hp++;if(new Set(L.map(x=>x.tp)).size===3)ds++}o.probe=[hp,ds];
+   for(const t of grTopics('de'))S.t[t.id]={lv:1,c:0,n:5};S.t.neg.n=S.t.adj.n=S.t.wo.n=0;o.least=grPickLv('de',4).filter(x=>grTpLv('de',x.tp)<2).map(x=>x.tp).sort().join();
+   for(const k in S.t)S.t[k].n=0;S.t.kasus.gap=1;let nr=9;for(let i=0;i<30;i++){const L=grPickLv('de',4);nr=Math.min(nr,L.filter(x=>x.tp!=='kasus'&&grTpLv('de',x.tp)===1).length);if(L.filter(x=>x.tp==='kasus').length<2)o.noGap=1}o.near=nr;D.gram=G0}
   // C1: depoda o seviyede konu yok → en yakın alt seviye (B1) ağırlıklı, yine 10 soru
   grSt('en').ul='C1';const PC=grPick('en');o.c1=[PC.length,PC.filter(x=>grTpLv('en',x.tp)===2).length>=5];
   // boşluk: B1 kullanıcısı A1 konusunda yanlış yapar → işaret; sonraki turlarda o konudan en az 2 soru; dört doğru kapatır
@@ -23,11 +28,15 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert
   o.gap2=!!T.gap;
   // üst seviyedeki yanlış boşluk sayılmaz; "Seçilmedi" boşlukları temizler
   put(grBank('en').find(x=>x.tp==='cond'),1);o.gapCond=!!(grSt('en').t.cond||{}).gap;
-  grSt('en').t.art={lv:1,c:0,gap:1};o.gapNew=(q.gapNew||[]).join();grSetUL('');o.clr=[grUL('en'),grGaps('en').length];q=null;return o});
+  grSt('en').t.art={lv:1,c:0,gap:1};o.gapNew=(q.gapNew||[]).join();grSetUL('');o.clr=[grUL('en'),grGaps('en').length];o.autoU=Math.round(grSt('en').est);
+  // gizli kestirim: gerçek seviyesi t olan benzetilmiş kullanıcı 60 soru çözer; ortalama kestirim t'ye yakın çıkmalı (depo B1'e kadar: t≤2)
+  o.sim=[0,1,2].map(t=>{let m=0;for(let k=0;k<40;k++){D.gram=null;for(let r=0;r<6;r++)for(const x of grPick('en')){const d=grTpLv('en',x.tp)+(grHard('en',x)?.5:0);grEst('en',x,Math.random()<.25+.75/(1+Math.exp(-1.5*(t-d))))}m+=grSt('en').est}return[t,m/40]});
+  // kendi seviyesindeki konuda iki yanlış üst üste de zayıf konu sayılır
+  D.gram=null;grSt('en').ul='B1';const C2=grBank('en').filter(x=>x.tp==='cond');put(C2[0],1);const w1=!!grSt('en').t.cond.gap;put(C2[1],1);o.own=!w1&&!!grSt('en').t.cond.gap;q=null;return o});
  const Z=JSON.stringify(r);
  for(const l of['en','de']){assert.equal(r[l].n,30,Z);assert.deepEqual(r[l].bad,[],Z);assert(!r[l].plan&&r[l].ids&&r[l].lvAll&&r[l].pl,Z)}
  assert(/çoğul biçimdir; everyone tekil sayılır: is\./.test(r.enWhy),Z);assert(/Akkusativ biçimidir; helfen Dativ ister: mir\./.test(r.deWhy),Z);assert(r.oldWhy,Z);
- assert.equal(r.ul0,-1,Z);assert.equal(r.len0,10,Z);assert.equal(r.len,10,Z);assert(!r.dup,Z);assert(r.min>=2&&r.low>=2.5&&r.low<=4,Z);assert(r.cur>=6,Z);assert.deepEqual(r.c1,[10,true],Z);
+ assert.equal(r.ul0,2,Z);assert.equal(r.len0,10,Z);assert.equal(r.len,10,Z);assert(!r.dup,Z);assert(r.min>=2&&r.low>=2.5&&r.low<=4,Z);assert(r.cur>=6,Z);assert.deepEqual(r.c1,[10,true],Z);assert(r.hardOk,Z);assert.deepEqual(r.probe,[30,30],Z);assert.equal(r.least,'adj,neg,wo',Z);assert(r.near>=2&&!r.noGap,Z);
  assert(r.asked&&r.gap1,Z);assert.deepEqual(r.gaps,['agr'],Z);assert(r.g2>=2,Z);assert.deepEqual(r.sel,['B1',7,true],Z);assert(/Özne · fiil uyumu/.test(r.gapTxt),Z);assert(r.wide&&r.cefr===14,Z);
- assert.equal(r.gap2,false,Z);assert.equal(r.gapNew,'agr',Z);assert.equal(r.gapCond,false,Z);assert.deepEqual(r.clr,[-1,0],Z);assert(!r.err,Z);assert.deepEqual(er,[]);
+ assert.equal(r.gap2,false,Z);assert.equal(r.gapNew,'agr',Z);assert.equal(r.gapCond,false,Z);assert.deepEqual(r.clr,[r.autoU,1],Z);assert(r.sim.every(([t,m])=>Math.abs(t-m)<=.6),Z);assert.equal(r.own,true,Z);assert(!r.err,Z);assert.deepEqual(er,[]);
  await b.close();console.log('PASS gramer-seviye-v1077')})().catch(e=>{console.error(e);process.exit(1)});
