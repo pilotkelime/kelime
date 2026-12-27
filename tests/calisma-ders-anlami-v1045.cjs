@@ -1,4 +1,4 @@
-// v1044 (Pilot 27.12, roll) — Dersten çalışırken sorulan anlam, dersin kelime listesindeki anlamın aynısıdır (tek kaynak).
+// v1045 (Pilot 27.12, roll) — Dersten çalışırken sorulan anlam, dersin kelime listesindeki anlamın aynısıdır (tek kaynak).
 // Çevirideki kelime iki ayrı anlamda da yazıyorsa ("rulo, yoklama listesi" / "rulo ekmek") çeviri tek başına kesin sayılmaz; yapay zekâ kararı ya da iğne geçerlidir.
 // Kelime derste iki anlamda geçiyorsa: cümleden açılan çalışmada o cümlenin anlamı, ders sonunda en az bilinen anlam. en/de/ru.
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
@@ -21,4 +21,4 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert
  const J=l+JSON.stringify(r);console.log(J);
  assert.deepEqual(r.c1,[1,false,true],J);assert.deepEqual(r.c2,[2,true,false],J);assert.deepEqual(r.rows,[[2,'rulo ekmek, küçük ekmek']],J);assert(/^rulo/.test(r.mean),J);assert.deepEqual(r.keep,[[1,true],[1,true],[1,true]],J);
  assert.deepEqual(r.fin.slice(0,2),[2,'rulo ekmek, küçük ekmek'],J);assert.equal(r.fin[3],false,J);assert.equal(r.fc[2],'rulo ekmek, küçük ekmek',J);assert.deepEqual(r.ai,[2,true,false],J);assert.deepEqual(r.rowsAi,[[2,'rulo ekmek, küçük ekmek']],J);
- assert.deepEqual(r.rows2.slice().sort(),[1,2],J);assert.deepEqual(r.two,[2,1,2],J);assert.equal(r.weak,1,J);assert.deepEqual(er,[],J);await p.context().close()}await b.close();console.log('PASS calisma-ders-anlami-v1044')})().catch(e=>{console.error(e);process.exit(1)});
+ assert.deepEqual(r.rows2.slice().sort(),[1,2],J);assert.deepEqual(r.two,[2,1,2],J);assert.equal(r.weak,1,J);assert.deepEqual(er,[],J);await p.context().close()}await b.close();console.log('PASS calisma-ders-anlami-v1045')})().catch(e=>{console.error(e);process.exit(1)});
