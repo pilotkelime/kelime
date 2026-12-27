@@ -47,7 +47,7 @@ function ingest(j,src,lf){const out={n:0,again:0,dict:0,ok:0,ids:[]};if(!j||j.fo
  return out}
 async function call(url,t){let r;for(let i=0;;i++){try{r=await fetch(url,{headers:{Authorization:'Bearer '+t}});break}catch(e){if(i>=2)throw new Error('NET');await new Promise(z=>setTimeout(z,700*2**i))}}if(r.status===401)throw new Error('GIRIS');if(!r.ok)throw new Error('Drive yanıtı '+r.status);return r}
 let busy=null,lastTry=0;
-async function sync(inter){if(busy)return busy;if(typeof D==='undefined'||!navigator.onLine||typeof lxDriveRoTok!=='function')return 0;lastTry=Date.now();
+async function sync(inter){if(busy)return busy;if(typeof lxGuest==='function'&&lxGuest())return 0;if(typeof D==='undefined'||!navigator.onLine||typeof lxDriveRoTok!=='function')return 0;lastTry=Date.now();
  return busy=(async()=>{const tot={n:0,again:0,dict:0,ok:0,files:0},LS=new Set();let err='';try{const h=H(),t=await lxDriveRoTok(!!inter);let L=[],pt='';
    do{const j=await(await call(API+'files?q='+q("name contains 'lexora-hatalar-' and trashed=false")+'&fields=nextPageToken,files(id,name,modifiedTime)&pageSize=1000'+(pt?'&pageToken='+q(pt):''),t)).json();L=L.concat(j.files||[]);pt=j.nextPageToken||''}while(pt);
    L=L.filter(f=>RX.test(f.name)).sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0);

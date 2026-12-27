@@ -5,7 +5,7 @@ let ttsAudio=null,ttsEpoch=0,ttsController=null;
 let ttsCancelPlayback=null;
 const ttsLessonJobs={};
 function ttsConfig(){return{url:TTS_DEFAULT_URL,enabled:true}}
-function ttsConfigured(){return true}
+function ttsConfigured(){return !(typeof lxGuest==='function'&&lxGuest())}/* v1060: ElevenLabs yalnız Pilot'ta; konukta telefon sesi */
 function ttsEnabled(lang){if(!ttsConfigured())return false;const v=typeof D==='object'&&D.rvoice&&D.rvoice[lang];return v==='elevenlabs'||!v}
 function ttsAbortError(){try{return new DOMException('Playback stopped','AbortError')}catch(_){const e=Error('Playback stopped');e.name='AbortError';return e}}
 function ttsStop(){ttsEpoch++;ttsController?.abort();ttsController=null;const cancel=ttsCancelPlayback;ttsCancelPlayback=null;if(ttsAudio){const audio=ttsAudio;ttsAudio=null;audio.onended=null;audio.onerror=null;audio.pause()}if(cancel)cancel(ttsAbortError())}

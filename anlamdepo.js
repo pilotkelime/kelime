@@ -37,7 +37,7 @@ function want(){const P=st(),now=Date.now(),by=new Map((D.texts||[]).map(x=>[x.i
   if(!trReady(x)&&now-(x.at||0)<36e5)continue;/* yeni dersin çevirisi gelsin; bir saatte gelmezse çevirisiz gider */const it=scan(x,MAXI);if(!it.length){P.sent[id]=now;delete P.more[id];continue}out.push({x,it})}return out}
 const pack=(W,b)=>{const q=[],s=[];for(const{x,it}of W){const at=new Map();for(const a of it){const sk=x.l+'\n'+a.s;if(!at.has(sk)){at.set(sk,s.length);s.push({l:x.l,s:a.s,...(a.tr?{tr:a.tr}:{})})}q.push({k:a.k,w:a.w,i:at.get(sk),...(a.T.length?{T:a.T}:{})})}}return{format:FIS,batch:b,at:new Date().toISOString().slice(0,10),s,q}};
 let busy=false;
-async function send(inter){if(busy||typeof D==='undefined'||!window.booted||!window.lxDrvTx)return 0;busy=true;
+async function send(inter){if(typeof lxGuest==='function'&&lxGuest())return 0;if(busy||typeof D==='undefined'||!window.booted||!window.lxDrvTx)return 0;busy=true;
  try{const W=want();if(!W.length)return 0;const t=await lxDrv.ftok(!!inter),dir=await lxDrvTx.dirs(t),P=st(),b=Date.now().toString(36);
   await lxDrvTx.outPut(t,dir.out,'an'+b,'anlam-is-'+b+'.json',new Blob([JSON.stringify(pack(W,b))],{type:'application/json'}),'application/json');const now=Date.now();
   for(const{x,it}of W){P.sent[x.id]=now;delete P.more[x.id];if(it.length>=MAXI)(P.cap=P.cap||{})[x.id]=b}(P.wait=P.wait||{})[b]=[now,W.reduce((a,w)=>a+w.it.length,0),W.map(w=>w.x.id)];for(const k of Object.keys(P.wait))if(now-P.wait[k][0]>14*864e5)delete P.wait[k];

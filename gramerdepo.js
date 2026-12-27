@@ -33,7 +33,7 @@ function note(x){if(!okLesson(x))return;const h=key(x);if(h){const P=st();P.open
 // Hazırlık isteyen dersler: önce son açılan, sonra en yeni eklenen. Soru kurulabilecek kadar cümlesi olmayan ders gönderilmez.
 function want(){const P=st(),now=Date.now(),out=[];for(const x of D.texts||[]){if(!okLesson(x))continue;const h=key(x);if(!h)continue;const old=P.got[h]!=null&&(P.gv[h]||0)<PV&&!!P.open[h];if(P.got[h]!=null&&!old)continue;if(P.sent[h]&&now-P.sent[h]<AGAIN&&!(old&&(P.sv[h]||0)<PV))continue;const S=sents(x);if(S.filter(s=>words(s)>=4&&s.length<=300).length<4)continue;out.push({x,h,S,r:Math.max(P.open[h]||0,x.at||0,x.mt||0)})}return out.sort((a,b)=>b.r-a.r)}
 let busy=false;
-async function send(inter){if(busy||typeof D==='undefined'||!window.booted||!window.lxDrvTx)return 0;const W=want().slice(0,MAXL);if(!W.length)return 0;busy=true;
+async function send(inter){if(typeof lxGuest==='function'&&lxGuest())return 0;if(busy||typeof D==='undefined'||!window.booted||!window.lxDrvTx)return 0;const W=want().slice(0,MAXL);if(!W.length)return 0;busy=true;
  try{const t=await lxDrv.ftok(!!inter),dir=await lxDrvTx.dirs(t),P=st(),b=Date.now().toString(36),body={format:FIS,batch:b,at:new Date().toISOString().slice(0,10),lessons:W.map(w=>({h:w.h,l:w.x.l,n:String(w.x.n||'').slice(0,120),s:w.S.slice(0,MAXS).map(s=>s.length>300?'':s)}))};
   await lxDrvTx.outPut(t,dir.out,'gr'+b,'gramer-is-'+b+'.json',new Blob([JSON.stringify(body)],{type:'application/json'}),'application/json');const now=Date.now();for(const w of W){P.sent[w.h]=now;P.sv[w.h]=PV}(D.txtOut=D.txtOut||{}).inn=D.txtOut.inn||dir.inn;P.inn=dir.inn;try{save()}catch(e){}return W.length}
  catch(e){return 0}finally{busy=false}}
