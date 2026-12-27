@@ -36,6 +36,14 @@ r=await p.evaluate(()=>({n:D.texts.length,x:document.documentElement.scrollWidth
 // ders eklenince olağan kütüphane; yeniden açılışta örnekler geri gelmez
 await p.evaluate(async()=>{D.texts.push({id:'kk1',l:'en',t:'A real lesson about ships.',n:'Benim dersim',src:'text'});ensureCourses();save();await flush();draw()});assert.ok(await p.evaluate(()=>!document.querySelector('#depoList')));
 await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);await p.waitForTimeout(800);assert.deepStrictEqual(await p.evaluate(()=>D.texts.map(t=>t.id)),['kk1']);
+// v1063: hesap kilidi. İlk hesap kilitlenir; başka hesap reddedilir ve oturum yazılmaz; eşitleme de aynı kapıdan geçer, denetimsiz pencere açılmaz
+({p}=await run('ok'));r=await p.evaluate(async()=>{const o={};await lxGuest.connect(true);o.k=localStorage.getItem('lexora-konuk-hesap');const F=window.fetch;let mail='baska@example.com';window.fetch=(u,x)=>String(u).includes('/about')?Promise.resolve(new Response(JSON.stringify({user:{emailAddress:mail}}),{status:200})):F(u,x);
+ lxG.forget();['lexora-gtok','lexora-gemtok'].forEach(x=>localStorage.removeItem(x));for(const w of['connect','sync']){try{w==='connect'?await lxGuest.connect():(syncDebug.setInter(true),await syncDebug.token());o[w]='BAGLANDI'}catch(e){o[w]=/ait\. baska@example\.com ile bağlanılmadı/.test(e.message)}}
+ o.rt=localStorage.getItem('lexora-grt');mail='';try{await lxGuest.connect();o.bos='BAGLANDI'}catch(e){o.bos=/okunamadı/.test(e.message)}
+ mail='konuk@example.com';await lxGuest.connect(true);o.again=lxG.info().email;o.token=S.token;return o});
+assert.deepStrictEqual(r,{k:'konuk@example.com',connect:true,sync:true,rt:null,bos:true,again:'konuk@example.com',token:0});
+// kaydı olan konuk cihazına sahibin hesabı bağlanamaz
+({p}=await run('ok'));r=await p.evaluate(async()=>{lxGuest.owner=lxGuest.hs('konuk@example.com');D.words['en:sea']={w:'sea',l:'en',s:1};try{await lxGuest.connect();return 'BAGLANDI'}catch(e){return /başka bir kullanıcının/.test(e.message)&&!localStorage.getItem('lexora-grt')&&lxGuest()}});assert.strictEqual(r,true);
 // konuk olmayan cihaz: eski sessiz yol ve ada göre arama aynen
 ({p}=await run('ok',''));assert.strictEqual(await p.evaluate(()=>D.texts.length),2);r=await p.evaluate(async()=>{localStorage.setItem('lexora-gclient','x.apps.googleusercontent.com');localStorage.setItem('lexora-gemtok',JSON.stringify({tok:'T',exp:Date.now()+3e6}));S.q=[];await lxSozluk.sync(false);await depoRefresh();const o={par:S.q.some(x=>x.includes('in parents')),n:S.q.length>=3};localStorage.removeItem('lexora-gemtok');try{await lxDriveRoTok(true)}catch(e){}o.token=S.token;o.code=S.code;return o});
 assert.deepStrictEqual(r,{par:false,n:true,token:2,code:0});

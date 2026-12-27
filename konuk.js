@@ -19,12 +19,19 @@ lxGuest.hs=hs;
 // v1061: sahibin konuğa "Görüntüleyen" olarak paylaştığı üç klasör (kimlik tek başına erişim vermez; dosyalar özeldir)
 lxGuest.dir={soz:'1wUtEQ0IElGlhWWttqryCFQss2bJ7a79H',ders:'1C1o7PeVuqCdFYH7opK41ZIFY0M4C_v3X',ek:'1HOs1KN2mk_k9PDBU0pKbE1bGF01xYRoO'};
 // Tek dokunuş, tek pencere: eşitleme + depo okuma + yedek izni birlikte alınır; sonra sözlük deposu ve ilk eşitleme kendiliğinden başlar
-lxGuest.connect=async function(){const RO=lxG.SCOPES[2];let old='';try{const o=JSON.parse(ls('lexora-gtok')||'null');if(o&&o.exp>Date.now()+90000)old=o.tok}catch(e){}
+// v1063 (Pilot 27.12: "birbirine karışmasın"): cihaz ilk bağlanan hesaba kilitlenir. Oturum düşüp başka hesap seçilirse bağlanmaz; kayıtlar o hesaba yazılmaz.
+const LK='lexora-konuk-hesap';
+lxGuest.lock=function(m){m=String(m||'').trim().toLowerCase();const k=ls(LK)||'';if(!m)throw new Error('Google hesabının adresi okunamadı. İnternetini denetleyip yeniden dene.');
+ if(k&&k!==m)throw new Error('Bu cihazdaki kayıtlar '+k+' hesabına ait. '+m+' ile bağlanılmadı; doğru hesabı seç.');
+ if(!k&&hs(m)===(lxGuest.owner||OWNER)&&Object.keys((typeof D!=='undefined'&&D.words)||{}).length)throw new Error('Bu cihazda başka bir kullanıcının kayıtları var. Kendi hesabını seç.');
+ if(!k&&hs(m)!==(lxGuest.owner||OWNER))localStorage.setItem(LK,m)};
+try{const i=lxG.info();if(ls(G)&&!ls(LK)&&i&&i.email&&hs(i.email.toLowerCase())!==OWNER)localStorage.setItem(LK,i.email.trim().toLowerCase())}catch(e){}
+lxGuest.connect=async function(quiet){const RO=lxG.SCOPES[2];let old='';try{const o=JSON.parse(ls('lexora-gtok')||'null');if(o&&o.exp>Date.now()+90000)old=o.tok}catch(e){}
  try{await lxG.connect(old)}catch(e){const m=String(e&&e.message||e);
   if(/popup_failed_to_open/.test(m))throw new Error('Tarayıcı Google penceresini açtırmadı. Düğmeye bir kez daha dokun.');
   if(/popup_closed/.test(m))throw new Error('Google penceresi izin tamamlanmadan kapandı. Yeniden dokun, hesabı seç ve bütün izin kutularını işaretle.');throw e}
  if(!lxG.has(RO))throw new Error('Drive’ı görüntüleme izni işaretlenmedi. Yeniden dokun ve bütün kutuları işaretle.');
- const t=await lxG.token(RO,'lexora-gemtok');setTimeout(()=>{try{lxSozluk.sync(false)}catch(e){}},1500);setTimeout(()=>{try{syncNow2()}catch(e){}},4000);return t};
+ const t=await lxG.token(RO,'lexora-gemtok');if(quiet===true){setTimeout(()=>{try{lxSozluk.sync(false)}catch(e){}},1500);return t}setTimeout(()=>{try{lxSozluk.sync(false)}catch(e){}},1500);setTimeout(()=>{try{syncNow2()}catch(e){}},4000);return t};
 // Uygulamayla gelen iki örnek ders (kaynağı, sesi, bağlantısı yok)
 const SMP=/^(The crew checked the weather before the flight\.|Die Besatzung prüfte das Wetter vor dem Flug\.)/;
 lxGuest.sample=x=>!!x&&!x.src&&SMP.test(String(x.t||''));

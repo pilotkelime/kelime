@@ -64,7 +64,7 @@ const lxG=(()=>{
    const cid=localStorage.getItem(CID);if(!cid)throw new Error('Önce Veri Merkezi’nde Google Drive bağlantısını kur.');
    const before=oldTok?emailOf(oldTok):Promise.resolve('');
    await gsi();
-   const prev=(()=>{try{return JSON.parse(localStorage.getItem(RT)||'null')?.email||''}catch(e){return ''}})();
+   const prev=(()=>{try{return JSON.parse(localStorage.getItem(RT)||'null')?.email||localStorage.getItem('lexora-konuk-hesap')||''}catch(e){return ''}})();
    const code=await new Promise((ok,no)=>{
     let done=false;const fin=(f,v)=>{if(done)return;done=true;clearTimeout(to);f(v)},to=setTimeout(()=>fin(no,new Error('Google girişi yanıt vermedi.')),180000);
     const cl=google.accounts.oauth2.initCodeClient({client_id:cid,scope:SCOPES.join(' '),ux_mode:'popup',...(prev?{login_hint:prev}:{}),
@@ -81,6 +81,7 @@ const lxG=(()=>{
    if(!granted.includes(SCOPES[0]))throw new Error('Eşitleme izni işaretlenmedi. Yeniden deneyip tüm kutuları işaretle.');
    const [was,now]=await Promise.all([before,emailOf(j.access_token)]);
    if(was&&now&&was!==now)throw new Error('Farklı bir Google hesabı seçildi ('+now+'). Yedeğin '+was+' hesabında; o hesabı seç.');
+   if(typeof lxGuest==='function'&&lxGuest())lxGuest.lock(now);/* v1063: konuk cihazı ilk bağlandığı hesaba kilitlidir */
    localStorage.setItem(RT,JSON.stringify({rt:j.refresh_token,cid,scopes:granted,email:now||was||'',at:Date.now()}));
    return {email:now||was||'',scopes:granted}
   })().finally(()=>{connecting=null});

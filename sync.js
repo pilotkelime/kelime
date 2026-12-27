@@ -90,12 +90,13 @@ window.syncPerm=async function(){
  }catch(e){say(e.message==='GIRIS'?'Kalıcı oturum kurulamadı. Yeniden dene.':e.message)}
 };
 async function interactiveGrant(){const cid=localStorage.getItem(CID);if(!cid)throw new Error('Önce Client ID gir.');
+ if(typeof lxGuest==='function'&&lxGuest()){await lxGuest.connect(true);return lxG.token(SCOPE,TOK)}/* v1063 */
  if(permOffer()){await permConnect();return lxG.token(SCOPE,TOK)}
  await gsLoad();
  return new Promise((ok,no)=>{const cl=google.accounts.oauth2.initTokenClient({client_id:cid,scope:SCOPE,callback:r=>{if(r.error)return no(new Error(r.error_description||r.error));localStorage.setItem(TOK,JSON.stringify({tok:r.access_token,exp:Date.now()+(r.expires_in||3600)*1000}));ok(r.access_token)},error_callback:e=>no(new Error('Giriş penceresi açılamadı veya iptal edildi ('+(e&&e.type||e)+')'))});cl.requestAccessToken({prompt:''})})}
 // v346: jeton (1 saat) bitince açılışta/arada sessizce yenilemeyi dene (Google oturumu açık ve izin verilmişse pencere çıkmaz); olmazsa "dokun" uyarısı gösterilir.
 const NEED='lexora-gneed';let lastSilent=0;
-function silentToken(){return new Promise(async(ok,no)=>{try{const cid=localStorage.getItem(CID);if(!cid)return no(new Error('cid yok'));await gsLoad();let done=false;const fin=(f,v)=>{if(done)return;done=true;clearTimeout(to);f(v)},to=setTimeout(()=>fin(no,new Error('sessiz giriş zaman aşımı')),9000);
+function silentToken(){if(typeof lxGuest==='function'&&lxGuest())return Promise.reject(new Error('GIRIS'));/* v1063: sessiz giriş hesabı denetlemez */return new Promise(async(ok,no)=>{try{const cid=localStorage.getItem(CID);if(!cid)return no(new Error('cid yok'));await gsLoad();let done=false;const fin=(f,v)=>{if(done)return;done=true;clearTimeout(to);f(v)},to=setTimeout(()=>fin(no,new Error('sessiz giriş zaman aşımı')),9000);
  const cl=google.accounts.oauth2.initTokenClient({client_id:cid,scope:SCOPE,prompt:'none',callback:r=>{if(r.error)return fin(no,new Error(r.error));localStorage.setItem(TOK,JSON.stringify({tok:r.access_token,exp:Date.now()+(r.expires_in||3600)*1000}));fin(ok,r.access_token)},error_callback:e=>fin(no,new Error('sessiz giriş: '+(e&&e.type||e)))});cl.requestAccessToken({prompt:'none'})}catch(e){no(e)}})}
 async function api(url,opt,retry){if(stopReq)throw new Error('DURDURULDU');const tok=await token();if(busy&&autoEnabled()&&!pending())markPending();let r;for(let a=0;;a++){if(stopReq)throw new Error('DURDURULDU');try{
  const signal=globalThis.AbortSignal?.timeout?.(opt?.body?.size>4000000?300000:90000);
