@@ -7,7 +7,7 @@ await p.route(/^https?:\/\/(?!localhost)/,async r=>{const q=r.request(),u=new UR
  const js=(o,s=200)=>r.fulfill({status:s,headers:H,contentType:'application/json',body:JSON.stringify(o)}),fid=(u.pathname.split('/files/')[1]||'').split('/')[0],Q=u.searchParams.get('q')||'',au=q.headers().authorization;if(!/^Bearer (T|W)$/.test(au))return js({},401);
  if(u.pathname.startsWith('/upload/')){assert.equal(au,'Bearer W');if(fail&&!--fail)return js({},500);const t=q.postDataBuffer(),s=t.toString('latin1'),bd=q.headers()['content-type'].split('boundary=')[1],a=s.indexOf('\r\n\r\n')+4,e=s.indexOf('\r\n--'+bd,a),m=JSON.parse(t.subarray(a,e).toString()),c=s.indexOf('\r\n\r\n',e)+4,body=Buffer.from(t.subarray(c,s.lastIndexOf('\r\n--'+bd+'--')));return js({id:add({...m,body}),size:String(body.length)})}
  if(q.method()==='POST')return js({id:add(JSON.parse(q.postData()))});
- if(fid){const f=F.get(fid);if(!f)return js({},404);if(au==='Bearer T')ro++;return r.fulfill({status:200,headers:H,body:f.body})}
+ if(fid){const f=F.get(fid);if(!f)return js({},404);if(u.searchParams.get('fields')==='size')return js({size:String(f.body.length)});if(au==='Bearer T')ro++;return r.fulfill({status:200,headers:H,body:f.body})}
  let L=[...F.values()];const pr=/'([^']+)' in parents/.exec(Q),k=/key='(\w+)' and value='(\w+)'/.exec(Q);if(pr)L=L.filter(f=>(f.parents||[])[0]===pr[1]);else if(k)L=L.filter(f=>(f.appProperties||{})[k[1]]===k[2]);else L=/lexora-sozluk-/.test(Q)?L.filter(f=>/^lexora-sozluk-/.test(f.name)):[];
  return js({files:L.map(f=>({id:f.id,name:f.name,mimeType:f.mimeType,modifiedTime:'2026-12-27T00:00:00Z',...(f.body?{size:String(f.body.length)}:{})}))})});
 await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&window.lxYedek&&window.lxSozluk);
@@ -19,6 +19,8 @@ add({name:'p0.json',parents:[dir.soz],body:Buffer.from('ikinci')});// aynı adl�
 const yd=crypto.randomBytes(10*1048576);add({name:'Lexora Yedeği.json.gz',parents:[home],appProperties:{lexoraQuick:'1'},body:yd});
 const kop=()=>[...F.values()].find(f=>(f.appProperties||{}).lexoraAylik),lst=()=>[...F.values()].find(f=>f.name==='lexora-aylik.json');
 fail=2;assert.equal(await p.evaluate(()=>lxYedek.monthly(false)),null);assert(!lst(),'yarım kopyada liste yok');assert.match(await p.evaluate(()=>lxYedek.ayInfo()),/Yarım kaldı/);
+// v1075: liste alındıktan sonra yerinde yenilenen depo dosyası kopyayı kilitlemez, yeni hâli kopyalanır
+{const N=Buffer.from('{"şu":"yenilenmiş, daha uzun"}'),f=[...F.values()].find(f=>f.name==='kapak.bin');f.body=crypto.randomBytes(20*1048576+77);src.set('dersler/kapak.bin',f.body);for(const x of F.values())if(x.name==='p7.json')x.body=N;src.set('sozluk/p7.json',N)}
 const M=await p.evaluate(()=>lxYedek.monthly(false));assert(M,await p.evaluate(()=>lxYedek.ayInfo()));assert.equal([...F.values()].filter(f=>(f.appProperties||{}).lexoraAylik).length,1,'aynı klasörde sürer');assert.equal(kop().parents[0],home);
 assert.deepEqual(JSON.parse(lst().body.toString()).files,M.files);assert.equal(M.depo,src.size+1);assert.deepEqual(M.miss,[]);
 const got=new Map();for(const o of M.files){const B=Buffer.concat(o.parts.map(x=>{const f=F.get(x.id);assert.equal(f.parents[0],kop().id);assert(f.body.length<=9*1048576);assert.equal(sha(f.body),x.sha256);return f.body}));assert.equal(sha(B),o.sha256);if(o.name==='lexora-yedek.json.gz'){assert(o.parts.length===2&&B.equals(yd));continue}const z=await JSZip.loadAsync(B);for(const n of Object.keys(z.files))if(!z.files[n].dir)got.set(n,await z.files[n].async('nodebuffer'))}

@@ -2121,3 +2121,6 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - kurtar.js: pagehide'da ve bayat pencere (lxStale) anında yazılmamış iş localStorage 'lx-kurtar-*' defterine; boot'ta lxKurtarBoot birleştirir. Taban: lxKurtarBase (her başarılı dataPut öncesi alınır). restore epoch farklıysa defter atılır. Silme taşınmaz.
 - lxCtx: ders `keys` taşıyorsa (kelime listesi) hep kartın 1. anlamı; w.ued.at > otomatik ctxSense.at ise otomatik karar geçmez.
 - webTailCut: kuyruk başlığından sonrası cümle oranı <0,5 ise kesilir (makale içi "Details" başlığı korunur).
+
+## 27.12.2026 — v1075: aylık kopya ve uygulama kopyası düzeltmesi
+- yedek.js ayGet: iş kaydındaki boy eskirse (lxAnaPush dosyayı yerinde yeniler) Drive'daki şimdiki boy alınır. appCopy önce caches.match: sw.js gezinme dışı HTML isteğine 503 döner.

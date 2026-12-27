@@ -1,0 +1,9 @@
+// v1075: sw.js açıkken uygulama kopyası index.html dahil bütün dosyaları alır (sw sayfa dışı istekte HTML'e 503 verir).
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright'),assert=require('assert'),path=require('path'),JSZip=require(path.join(__dirname,'../vendor/jszip.min.js'));
+(async()=>{const b=await chromium.launch(),c=await b.newContext(),p=await c.newPage();await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&window.lxYedek);
+await p.evaluate(()=>navigator.serviceWorker.ready);await p.reload();await p.waitForFunction(()=>window.booted&&window.lxYedek&&navigator.serviceWorker.controller);
+const r=await p.evaluate(async()=>{const sw=(await fetch('index.html')).status;window.lxAutoCycle=null;let zip=null;const F=window.fetch;
+ lxDrv.ftok=async()=>'W';lxDrv.qDir=async()=>'d';lxDrv.fapi=async()=>({files:[]});window.fetch=async(u,o)=>{if(!String(u).startsWith(lxDrv.UP3))return F(u,o);const x=new Uint8Array(await o.body.arrayBuffer()),s=new TextDecoder('latin1').decode(x),bd=/boundary=(.+)$/.exec(o.headers['Content-Type'])[1],e=s.indexOf('\r\n--'+bd,5),a=s.indexOf('\r\n\r\n',e)+4,z=x.subarray(a,s.lastIndexOf('\r\n--'+bd+'--'));if(s.includes('Lexora Uygulama.zip'))zip=btoa(Array.from(z,c=>String.fromCharCode(c)).join(''));return new Response(JSON.stringify({id:'z',size:z.length}))};
+ const w=await lxYedek.weekly(false);return{sw,w,zip,info:lxYedek.info()}});
+assert.equal(r.sw,503,'service worker devrede');assert(r.w&&r.zip,r.info);const z=await JSZip.loadAsync(Buffer.from(r.zip,'base64')),h=await z.file('index.html').async('string');assert.match(h,/APPV=\d+/);assert(z.file('yedek.js')&&z.file('sw.js'));assert(!/Yarım/.test(r.info),r.info);
+console.log('OK uygulama-kopyasi-v1075',Object.keys(z.files).length+' dosya');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

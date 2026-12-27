@@ -442,6 +442,7 @@ Eşitleme arka planda, sessizce ve soru sormadan çalışır.
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 27.12 | v1075 | Aylık kopya, sürerken yenilenen depo dosyasında kilitlenmiyor; uygulama kopyası index.html’i önbellekten alıyor (önceden 503 ile yarım kalıyordu) | yedek.js `ayGet`, `appCopy`; test aylik-kopya-v1073, uygulama-kopyasi-v1075 | E5 |
 | 27.12 | v1073 | Aylık tam kopya (depo + son yedek, 9 MB’lık parçalar, bütünlük listesi, yarıda kalırsa sürer); çekimli biçim depodan köküne bağlanıyor; tablet varsayılan puntoları büyüdü; depo büyütmede İspanyolca kuyruğu ve 40/40/15/5 payı | yedek.js `monthly`; sozlukdepo.js `linkForm`; appearance.js, library.js; tools/sozluk-depo; test aylik-kopya-v1073 | E5 D2 D4 |
 | 27.12 | v1072 | “¡” ve “¿” işaretinden sonraki kelime özel ad sanılmıyor; « » tırnağı bütün dillerde kendi cümlesinde kalıyor | lingq.js `lxNameCtx`; library.js `sentsOf`, `pagesOf`; test ispanyolca-v1067 | D2 O24 |
 | 27.12 | v1067 | İspanyolca eklendi: dil kaydı, 100.000 kelimelik sıklık listesi, dil algılama; depoya 12 derslik özgün A1 kursu | langs.js, freq-es.txt, weblesson.js, importer.js, ai.js, sw.js, yedek.js, tools/depo-ozgun.py; test ispanyolca-v1067 | D2 D1 |
