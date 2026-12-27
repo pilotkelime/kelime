@@ -2067,3 +2067,7 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - lessonWordRows'ta b=lxMeanRec(kaynak) kendi tr'si olan biçimse (lem'li, zengin) c.i BİÇİMİN sırası; study bunu kök sırası sanıyordu. Satıra `ri` (kökteki sıra, lxRichLink) ve `b` eklendi; study yalnız ri kullanır. Satır tekilleştirme ri varsa ri ile.
 - `lxRowPeek`: daire → lxWordTap(cümledeki span). Küçük seçici (lvPicker) yedek; testler `window._lxNoRowPeek` ile açar.
 - Önceden kırık: symbol-standard-v985, peek-visual, name-echo-v816, settings-anki-v797.
+
+## 27.12.2026 — v1055: anahtarsız anlam (K30) — Pilot 11:00
+- anlamdepo.js (window.lxCumAnlam; lxAnlam anlambol.js'nindir). Biçimler lexora-anlam-is-v1 / lexora-anlam-v1; D.anPrep. Karar tek kapıdan (put) D.ctxSense'e girer, u:1 korunur. lxCtxTrim: 9000 kayıt.
+- Görev: "Biçim çevirileri Lexora" 2. iş olarak yapar (tools/anlam/anlam.py). Yeni görev açma.

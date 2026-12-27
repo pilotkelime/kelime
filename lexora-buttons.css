@@ -302,3 +302,11 @@ body:not(.vl-controls-collapsed):not(.vmini) #v .lxrow.lxrow.lxrow .lx-an+.vl-co
 /* hız yazısı (0.75x, 1.25x) kutusuna sığar */
 body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vl-speed:not(#_):not(#_){letter-spacing:-.03em!important}
 body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vl-speed.long:not(#_):not(#_){font-size:13px!important}
+
+/* v1055: kelime anlamlarını hazırla (K30), YouTube anahtar notu */
+.anl .anl-st{margin:10px 0 6px;font-size:15px;line-height:1.4}
+.anl .anl-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.anl .lx-btn{width:100%;min-height:48px;margin:0}
+.anl textarea{width:100%;box-sizing:border-box;margin:0 0 8px;font-size:16px}
+.anl #anlMsg{display:block;min-height:20px;margin:8px 0}
+.lx-ytkey{margin:8px 0;padding:10px 12px;border:1px solid var(--line,#d9c48a);border-left:4px solid #d99a1c;border-radius:12px;font-size:14px;line-height:1.4}

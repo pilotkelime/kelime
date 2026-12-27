@@ -643,7 +643,7 @@ async function lxCtxSense(o){
  const key=ctxSenseKey(o.l,o.word,sent),key2=o.ctxS&&o.ctxS!==sent?ctxSenseKey(o.l,o.word,o.ctxS):null;D.ctxSense=D.ctxSense||{};let r=(key2&&D.ctxSense[key2])||D.ctxSense[key];
  if(!r){const j=await aiJson(ctxSensePrompt(o.word,sent,T0,o.l));if(!j)return;
   r={m:Math.max(0,Math.min(T0.length,Math.round(+j.match)||0)),tr:ctxClean(j.tr),en:ctxClean(j.en),at:Date.now()};if(!r.m&&!r.tr)return;if(r.m)r.st=String(T0[r.m-1]||'').replace(/^\s*\d+[.)]\s*/,'').trim();
-  D.ctxSense[key]=r;if(key2)D.ctxSense[key2]=r;const ks=Object.keys(D.ctxSense);if(ks.length>3000)ks.sort((a,b)=>D.ctxSense[a].at-D.ctxSense[b].at).slice(0,ks.length-2500).forEach(x=>delete D.ctxSense[x]);save();try{lxDecorRefresh(o.word)}catch(_){}}
+  D.ctxSense[key]=r;if(key2)D.ctxSense[key2]=r;lxCtxTrim();save();try{lxDecorRefresh(o.word)}catch(_){}}
  const am=document.getElementById('ankim'),n=window._sn;if(!am||!n||n.k!==o.k)return;
  const trEl=document.getElementById('tr'),enEl=document.getElementById('en'),own=D.words[o.ok];
  let tr=root?root.tr:trEl?trEl.value:(o.w.tr||''),en=root?(root.en||''):enEl?enEl.value:(o.w.en||'');const T=senseList(tr),E=senseList(en);let idx=-1,added=false;
