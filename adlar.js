@@ -26,8 +26,8 @@ const LX_NAMES={
   for(let i=1;i<p.length;i+=2){if(M.has(i)||U.has(i))continue;const r=LX_NAMES[l]&&list(l,p,i);if(r)put(r)}
   if(l!=='en'&&l!=='es')return M;
   let s=1;while(s<p.length){let e=s;while(e+2<p.length&&!/[.!?\n]/.test(p[e+1]||''))e+=2;let n=0,u=0;for(let j=s;j<=e;j+=2)if(/\p{L}{4,}/u.test(p[j]||'')){n++;if(/^\p{Lu}/u.test(p[j]))u++}
-   if(n<4||u*2<=n)for(let j=s;j<=e;j+=2){if(M.has(j)||U.has(j))continue;const ok=k=>k<=e&&!M.has(k)&&!U.has(k)&&UP.test(p[k]||'')&&!SKIP.has(q(p[k]))&&!/['’](?:m|ve|d|ll|re|t)$/u.test(p[k])&&p[k]!==p[k].toUpperCase();if(!ok(j))continue;let z=j;while(ok(z+2)&&gap(p[z+1])&&!/['’]s?$/u.test(p[z]))z+=2;
-     const a=j===s||/[:"“”«»„‘(¡¿–—]\s*$/.test(p[j-1]||'')?j+2:j;if(z>a){let c=false,all=true;const TR=trCtx(l);for(let k=a;k<=z;k+=2){const b=base(p[k]),lw=b.toLowerCase();if(lxCommonWord(lw,l))c=true;if(all&&!(TR&&ord(lw,l)&&!TR.has(b)&&!TR.has(p[k])))all=false}if(c)put({a,b:z,tr:'',voc:all})}j=z}
+   if(n<4||u*2<=n)for(let j=s;j<=e;j+=2){if(M.has(j)||U.has(j))continue;const ok=k=>k<=e&&!M.has(k)&&!U.has(k)&&!(D.pn&&D.pn[l+':'+p[k]]===0)/* v1088: kullanıcının adın içinden seçip seviye verdiği kelime (pn=0) adın parçası sayılmaz */&&UP.test(p[k]||'')&&!SKIP.has(q(p[k]))&&!/['’](?:m|ve|d|ll|re|t)$/u.test(p[k])&&p[k]!==p[k].toUpperCase();if(!ok(j))continue;let z=j;while(ok(z+2)&&gap(p[z+1])&&!/['’]s?$/u.test(p[z]))z+=2;
+     const a=j===s||/[:"“”«»„‘(¡¿–—]\s*$/.test(p[j-1]||'')?j+2:j;if(z>a){let c=false,all=true;const TR=trCtx(l);for(let k=a;k<=z;k+=2){const b=base(p[k]),lw=b.toLowerCase();if(lxCommonWord(lw,l))c=true;if(all&&!(TR&&ord(lw,l)&&!TR.has(b)&&!TR.has(p[k])))all=false}if(c){const ow=new Set();if(!all)for(let k=a;k<=z;k+=2)if(ord(base(p[k]).toLowerCase(),l))ow.add(k);put({a,b:z,tr:'',voc:all,ow})}}j=z}
    s=e+2}
   return M}
  const got=(l,parts)=>{const k=l+'|'+DV,c=parts._nm;if(c&&c.k===k)return c.m;const m=scan(l,parts);Object.defineProperty(parts,'_nm',{value:{k,m},writable:true,configurable:true});return m};

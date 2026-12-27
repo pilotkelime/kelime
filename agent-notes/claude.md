@@ -2169,3 +2169,10 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - C[key+'~'] = kökün karşılıkları (lxGlossRoot). lxCtx: vb varsa src 'phrase', i null.
 - lxRoute: önce sessionStorage (pencere), sonra localStorage. Testte rota elle yazılacaksa ikisi de.
 - D.ls[..].run = yarım Öğren turu; grSt.lq = doğru bilinen ders soruları.
+
+
+## 27.12.2026 — v1088: kelime altı anlam eşleştirmesi — Pilot 19:21, 19:25, 19:29
+- Karşılık ~ çeviri eşleşmesi YALNIZ lemma.js lxTrFit: isimde çekim eki (LX_TRSFX), mastarda fiil eki (LX_TRVB), çatı eki zayıf (.5). Önek benzerliği (startsWith) ile yeni eşleştirme YAZMA.
+- lxMeanRec: lem'li biçimde kök; biçimin kendi çevirisi köke uyuyorsa (denke ~ denken) ya da biçim lxRich ise kendi anlamı.
+- Ad içindeki sıradan kelime: data-nw; seviye verilince D.pn[l:Kelime]=0 (lxNmFree) → ad birimi çözülür.
+- dict-sense-sheet ve lw-context testleri bu sürümden önce de kırıktı.

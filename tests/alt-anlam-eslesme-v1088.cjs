@@ -1,0 +1,17 @@
+// v1088 (kılavuz O50, Pilot 27.12): 1) on → "açık" yazıyordu çünkü çeviride "açıklamada" geçiyordu: karşılık çevirideki kelimeyle yalnız çekim eki kadar fark ediyorsa eşleşir. 2) Pembe adın içindeki sıradan kelime (Claude Conjectures → Conjectures) tek başına seçilir; seviye verilince ad birimi çözülür, kelime kendi rengini alır.
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
+(async()=>{const b=await chromium.launch(),p=await(await b.newContext({viewport:{width:412,height:860},serviceWorkers:'block'})).newPage(),er=[];p.on('pageerror',e=>{if(!/serviceWorker|sandbox|allow-same-origin/i.test(e.message))er.push(e.message)});await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);
+const r=await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),o={};setAppLang('en');await lxCmnLoad('en');D.readerPrefs={...(D.readerPrefs||{}),gloss:'all',glossAi:false};D.ctxSense={};D.pn={};
+ const S1='Anthropic CEO Dario Amodei said on X that AI has now reached a new point.',T1='Anthropic CEO\'su Dario Amodei, X\'te yaptığı açıklamada yapay zekânın artık yeni bir noktaya ulaştığını söyledi.',S2='Anthropic has published its findings in an open catalogue called Claude Conjectures.',T2='Anthropic, bulgularını Claude Conjectures adlı açık bir katalogda yayımlamıştır.';
+ D.words={'en:on':{w:'on',l:'en',s:1,lv:2,tr:'üzerinde, üstünde / açık, çalışır durumda / hakkında'},'en:open':{w:'open',l:'en',s:1,lv:2,tr:'açmak / açık, herkese açık'},'en:reached':{w:'reached',l:'en',s:1,lv:2,tr:'ulaşmak, varmak / uzanmak'},'en:conjecture':{w:'conjecture',l:'en',s:2,tr:'varsayım'}};
+ D.courses=[{id:'c',l:'en',n:'K'}];D.texts=[{id:'a',l:'en',c:'c',n:'a',t:S1+' '+S2,trs:{0:T1,1:T2}}];DV++;
+ const sp=t=>[...document.querySelectorAll('#txt .w')].find(e=>e.textContent===t),st=t=>{const e=sp(t);return e?{gl:e.dataset.gl||'',pn:e.classList.contains('pn'),s1:e.classList.contains('s1'),nm:e.dataset.nm||'',nw:e.dataset.nw||'',acr:e.dataset.acr||''}:null};
+ D.rdMode0='scroll';openL(0,true);await w(800);o.on=st('on').gl;o.open=st('open').gl;o.reached=st('reached').gl;o.c0=[st('Claude'),st('Conjectures')];
+ sp('Conjectures').click();await w(300);o.pkW=(document.querySelector('#lxpk .lxpk-w')||{}).textContent;try{lxPeekClose(false)}catch(_){}
+ sp('Claude').click();await w(300);o.pkN=(document.querySelector('#lxpk .lxpk-w')||{}).textContent;try{lxPeekClose(false)}catch(_){}
+ lxQuickLevel('Conjectures',S2,'en',2,'varsayımlar');await w(500);o.c1=[st('Claude'),st('Conjectures')];
+ D.rdMode0='sent';openL(0,true);await w(500);try{goSent&&0}catch(_){}D.rdMode0='page';openL(0,true);await w(700);o.c2=[st('Claude'),st('Conjectures')];return o});
+const J=JSON.stringify(r);assert.equal(r.on,'üzerinde',J);assert.equal(r.open,'açık',J);assert.equal(r.reached,'ulaşmak',J);
+assert(r.c0[0].pn&&r.c0[1].pn&&r.c0[0].nm==='Claude Conjectures'&&r.c0[1].nw==='1'&&!r.c0[1].acr&&r.c0[0].acr==='Claude Conjectures',J);assert(r.pkW.startsWith('Conjectures')&&!r.pkW.includes('Claude'),J);assert.equal(r.pkN,'Claude Conjectures',J);
+for(const c of[r.c1,r.c2]){assert(c[1].s1&&!c[1].pn&&!c[1].nm,J);assert(c[0].pn&&!c[0].nm,J)}
+assert.deepEqual(er,[]);await b.close();console.log('PASS alt-anlam-eslesme-v1088')})().catch(e=>{console.error(String(e&&e.stack||e).slice(0,1800));process.exit(1)});
