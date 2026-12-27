@@ -2048,3 +2048,10 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - Videolu derste (media pill var) satır düğmeleri bütün modlarda daraldı: 40/37/38/34 px (412/384/360/340).
 - Önceden kırık: compact-reader-play, player-browser-v795, settings-anki-v797.
 - 27.12 09:30 v1050: v1048 stash pop çakışma işaretlerini lexora-buttons.css'te bırakmış, L30 kuralı düşmüştü. ARTIK bump-version.sh ve version-sync çakışma işareti görürse durur. Kural: stash pop sonrası `git diff --diff-filter=U` boş olmadan sürüm çıkarma.
+
+
+## 27.12.2026 — v1051: Gramer cevap ekranı, Devam beklenir (G10, A20) — Pilot 09:00–09:01
+- grResHtml(x,l,j): .gr-chips (n4 / n3 / n2) + üst üste duran .gr-why kutuları (grid-area 1/1, görünür olan .shw; `.on` KULLANMA: index.html'de genel `.on` kuralı yazıyı kalınlaştırıp boyu değiştiriyor) + .gr-next.
+- gramPlay room(): sonuç alanı cevaptan önce ölçülür, .sm-foot baştan o kadar yer tutar. İpucu/çeviri baştan yazılı ama visibility:hidden (.sm.ansd açar). fit1 iken cevaptan sonra lFit çağrılmaz.
+- soAuto() (so().autoNext, ilk hâli kapalı): smAuto ve Öğren'in 1,1 sn geçişi tek ayara bağlı. q.hold: neden okunurken geçmez.
+- study-one-screen-v916 güncellendi. Test: tests/devam-bekler-v1051.cjs.
