@@ -24,6 +24,7 @@ async function webGet(f,url,ms){const ac=new AbortController(),t=setTimeout(()=>
 const WEB_SW={
  en:'the and of to in is that it for with as was on are this be by at from not have'.split(' '),
  de:'der die das und ist nicht ein eine mit von zu den auch auf für im dem sich es wird sind nach bei'.split(' '),
+ es:'el la los las de que y en un una es no se por con para su al del lo como más pero muy está'.split(' '),
  tr:'ve bir bu için ile de da çok olarak daha gibi ama kadar sonra olan'.split(' ')};
 function webLang(text,hint){const L=text.match(/\p{L}/gu)||[];if(!L.length)return hint||'';
  {const sl=lxScriptLang(L);if(sl)return sl}

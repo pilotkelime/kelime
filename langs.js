@@ -11,7 +11,9 @@ const LX_LANG_DB={
  ru:{n:'Rusça',e:'Russian',own:'Русский',s:'RU',f:'🇷🇺',tts:'ru-RU',v:'ru-RU',az:'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЫЭЮЯ',one:'аивкосуя',sc:/[\u0400-\u04FF]/,core:1,rv:'russian',wk:'ru',
   smp:{w:'книга',read:['Я','читаю','эту','книгу'],sent:['Я читаю книгу.','книгу','kitap'],mean:['книга','book','том','defter'],gl:['','Успокаивающая',' сила книг','успокаивающий'],voice:'Привет! Вот как звучит этот голос.',day:['тоска','derin özlem, iç sıkıntısı']}},
  el:{n:'Yunanca',e:'Greek',own:'Ελληνικά',s:'EL',f:'🇬🇷',tts:'el-GR',v:'el-GR',az:'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ',one:'ηοήω',sc:/[\u0370-\u03FF\u1F00-\u1FFF]/,rv:'greek',wk:'el',
-  smp:{w:'βιβλίο',read:['Εγώ','διαβάζω','αυτό','το βιβλίο'],sent:['Διαβάζω ένα βιβλίο.','βιβλίο','kitap'],mean:['βιβλίο','book','τόμος','defter'],gl:['Η ','καταπραϋντική',' δύναμη των βιβλίων','καταπραϋντικός'],voice:'Γεια σου! Έτσι ακούγεται αυτή η φωνή.',day:['φιλοξενία','konukseverlik']}}
+  smp:{w:'βιβλίο',read:['Εγώ','διαβάζω','αυτό','το βιβλίο'],sent:['Διαβάζω ένα βιβλίο.','βιβλίο','kitap'],mean:['βιβλίο','book','τόμος','defter'],gl:['Η ','καταπραϋντική',' δύναμη των βιβλίων','καταπραϋντικός'],voice:'Γεια σου! Έτσι ακούγεται αυτή η φωνή.',day:['φιλοξενία','konukseverlik']}},
+ es:{n:'İspanyolca',e:'Spanish',own:'Español',s:'ES',f:'🇪🇸',tts:'es-ES',v:'es-ES',az:'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ',one:'aeouy',rv:'spanish',wk:'es',
+  smp:{w:'libro',read:['Yo','leo','este','libro'],sent:['Leo un libro.','libro','kitap'],mean:['libro','book','obra','defter'],gl:['El ','relajante',' poder de los libros','relajante'],voice:'¡Hola! Así suena esta voz.',day:['sobremesa','yemekten sonra sofrada sohbet']}}
 };
 const LX_LANG_ALL=Object.keys(LX_LANG_DB),LX_LANG_CORE=LX_LANG_ALL.filter(l=>LX_LANG_DB[l].core);
 const lxLangIs=l=>Object.prototype.hasOwnProperty.call(LX_LANG_DB,l);

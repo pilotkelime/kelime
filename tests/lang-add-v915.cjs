@@ -21,7 +21,7 @@ for(const W of[412,384])for(const th of['light','dark']){const id=W+'/'+th,cx=aw
   return{mine:[...sh.querySelectorAll('.lx-langrow-m[data-l]')].map(e=>e.dataset.l),add:[...sh.querySelectorAll('[data-add]')].map(e=>e.dataset.add),cur:sh.querySelector('.lx-langrow.cur [data-l]').dataset.l,menuOpen:!!document.querySelector('details.lx-language[open]'),
    tc:Math.abs(t.left-h.left),xc:Math.abs((x.top+x.bottom)/2-(h.top+h.bottom)/2),
    rows:[...sh.querySelectorAll('.lx-langrow')].map(r=>{const a=R(r.children[0]),c=R(r.children[1]);return[Math.round(a.left-S.left),Math.round(S.right-c.right),Math.round(a.height-c.height),c.width>=44&&c.height>=44]}),sw:document.scrollingElement.scrollWidth,fits:S.bottom<=innerHeight+1&&S.top>=0}});
- assert.deepStrictEqual(s.mine,['en','de','ru'],id);assert.deepStrictEqual(s.add,['el'],id);assert.strictEqual(s.cur,'en',id);assert.strictEqual(s.menuOpen,false,id+' açılır menü pencerenin altında açık kalmış');
+ assert.deepStrictEqual(s.mine,['en','de','ru'],id);assert.deepStrictEqual(s.add,['el','es'],id);assert.strictEqual(s.cur,'en',id);assert.strictEqual(s.menuOpen,false,id+' açılır menü pencerenin altında açık kalmış');
  assert.ok(s.tc<1.5,id+' başlık ortada değil '+s.tc);assert.ok(s.xc<1.5,id+' kapat düğmesi başlıkla hizalı değil');assert.ok(s.sw<=W&&s.fits,id+' pencere taşıyor');
  for(const r of s.rows){assert.strictEqual(r[0],r[1],id+' satır kenar boşlukları eşit değil '+r);assert.ok(Math.abs(r[2])<=1&&r[3],id+' satır düğmeleri eşit boyda değil '+r)}
  // 3) Yunanca ekle: listeye girer, uygulama o dile geçer, ders yokken Keşfet açılır, üst çubuk tek düğmeye döner

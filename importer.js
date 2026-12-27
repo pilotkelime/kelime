@@ -12,11 +12,11 @@ function lxTextLang(text,fallback){const s=String(text||'');if((s.match(/[\p{L}'
 // Kelime listesi: sözlükte/sıklık listesinde yalnız bir dilde bulunan kelimeler, Almanca artikel ve harfler.
 function lxWordsLang(words,fallback){const ws=(words||[]).map(w=>String(w||'').replace(/<[^>]*>/g,' ').trim()).filter(Boolean).slice(0,3000);if(!ws.length)return fallback;
  {const sl=lxScriptLang(ws.map(w=>(w.match(/\p{L}/u)||[''])[0]).filter(Boolean));if(sl)return sl}
- const has=(l,w)=>!!(D.words&&D.words[wkey(l,w)])||(typeof fqRank==='function'&&fqRank(l,{w})>0),sc={en:0,de:0};
+ const has=(l,w)=>!!(D.words&&D.words[wkey(l,w)])||(typeof fqRank==='function'&&fqRank(l,{w})>0),sc={en:0,de:0,es:0};
  for(const w0 of ws){const art=/^(der|die|das)\s+\S/i.test(w0),w=w0.replace(/^(der|die|das|to)\s+/i,'');
-  if(art||/[äöüß]/i.test(w))sc.de+=2;
+  if(art||/[äöß]/i.test(w))sc.de+=2;const esA=!art&&(/^(el|los|las)\s+\S/i.test(w0)||/[ñ¿¡áíóú]/i.test(w));if(esA){sc.es+=2;continue}
   const e=has('en',w),d=has('de',w);if(e&&!d)sc.en++;else if(d&&!e)sc.de++}
- const best=sc.de>sc.en?'de':'en',hi=sc[best],lo=sc[best==='de'?'en':'de'];
+ const best=sc.es>sc.de&&sc.es>sc.en?'es':sc.de>sc.en?'de':'en',hi=sc[best],lo=Math.max(...Object.keys(sc).filter(x=>x!==best).map(x=>sc[x]));
  return hi>=2&&hi>=lo*2&&hi>=ws.length*0.15?best:fallback}
 // Seçili dilin kurs seçimi yalnız o dil için geçerlidir; başka dile giden ders o dilin "Derslerim" kursuna girer.
 function lxCourseFor(l){if(lxPickedLang()===l)return pickCourse(l);

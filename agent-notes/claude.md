@@ -2100,3 +2100,8 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - Not edildi: 9 (bayrak notu) yinelenemedi; 16, 17 (balon / liste sadeleştirme) S3 ve Pilot'un önceki istekleriyle çelişir.
 
 ## 27.12.2026 — v1066: + menüsünde Metin yapıştır (M15) — Pilot 15:41
+
+## 27.12.2026 — v1067: İspanyolca (es) — Pilot 15:39
+- langs.js es kaydı (core değil, Dil ekle’den), freq-es.txt (wordfreq best, 100k), webLang es kelimeleri, lxWordsLang es (ñ, á í ó ú, el/los/las).
+- tools/depo-ozgun.py: "cümle | Türkçesi" metninden depo paketi; kurs kimliği 7100000000000+. Paket: lexora-ozgun-ispanyolca-a1-01.json.
+- LingQ’dan otomatik toplama YAPILMADI: koşulları (F.10) kazımayı yasaklıyor. Yeni dersler kaynağın kendisinden ya da özgün yazılır.

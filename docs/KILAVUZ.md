@@ -427,13 +427,14 @@ Eşitleme arka planda, sessizce ve soru sormadan çalışır.
 | E5 | Drive’da tek güncel veri yedeği vardır ve yerinde güncellenir. Yeni resimler haftalık ek dosyayla, uygulama da ayrı bir dosyayla yedeklenir. | Geçti |
 | E6 | Lexora’nın bütün dosyaları Drive’da tek “Lexora” klasöründedir. | Test yok |
 | D1 | Kart, puan, takip ve okuma sistemi bütün dillerde aynıdır; sonradan eklenen dil de buna uyar. | Geçti (okuma yüzeyleri) |
-| D2 | Diller İngilizce, Almanca, Rusça ve Yunancadır. Yeni dil ana sayfadaki dil menüsünden eklenir. | Geçti |
+| D2 | Diller İngilizce, Almanca, Rusça, Yunanca ve İspanyolcadır (İspanyolca v1067; Pilot 27.12). Yeni dil ana sayfadaki dil menüsünden eklenir. İspanyolcanın depodaki ilk kursu Lexora için yazılmış özgün A1 dersleridir; sesi cihazın okuma sesidir. | Geçti (v1067); telefonda görülmedi |
 | D3 | Her kullanıcının verisi kişiseldir, başkasınınkiyle karışmaz. Yeni kullanıcı davet bağlantısıyla (…/kelime/?davet=1) “konuk” olarak başlar: depodan (sözlük, dersler) yalnız okur, seviyesi, tekrarı, ilerlemesi ve yedeği kendi Google hesabındadır. Konuğun cihazı ilk bağlandığı hesaba kilitlidir. Konuk boş başlar: hazır ya da örnek ders eklenmez, kütüphanesi boşken depodaki kategorileri görür ve seçtiğini kendi ekler. Konukta ElevenLabs sesi, My Mistakes, Kart onarımı, Gemini resimleri ve otomasyona gönderim kapalıdır. Depo klasörleri konuğun Google hesabıyla “Görüntüleyen” olarak paylaşılır; kişisel klasörler (yedek, otomasyon, Hatalarım) paylaşılmaz. | 1. adım geçti (v1061, konuk-v1060, konuk-giris-v1061; gerçek hesapla deneme bekliyor); depo paylaşımı, ilk açılış karşılaması, hata bildirimi ve resimler sırada |
 
 ### Yapılan işler: eşitleme ve diller
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 27.12 | v1067 | İspanyolca eklendi: dil kaydı, 100.000 kelimelik sıklık listesi, dil algılama; depoya 12 derslik özgün A1 kursu | langs.js, freq-es.txt, weblesson.js, importer.js, ai.js, sw.js, yedek.js, tools/depo-ozgun.py; test ispanyolca-v1067 | D2 D1 |
 | 27.12 | v1063 | Konuğun cihazı ilk bağlandığı Google hesabına kilitlendi; başka hesap seçilirse bağlanmaz, kayıtlar karışmaz | konuk.js, gauth.js, sync.js | D3 |
 | 27.12 | v1062 | Konuk boş başlıyor: iki örnek ders kaldırıldı, ana sayfa boş; kütüphanede “Tümü” ders yokken depodaki kategorileri gösteriyor, hiçbir ders kendiliğinden eklenmiyor | konuk.js, depo.js, libshelf.js | D3 |
 | 27.12 | v1061 | Konuğun Google girişi tek pencereyle açılıyor; depo klasör kimliğiyle okunuyor; girişten sonra sözlük deposu ve eşitleme kendiliğinden başlıyor; örnek derse rastgele Wikipedia fotoğrafı konmuyor | konuk.js, gemdrive.js, gauth.js, sozlukdepo.js, depo.js, ai.js | D3 |
@@ -585,7 +586,7 @@ Lexora’nın v946’te ne yaptığı, hangi kurala bağlı olduğu ve kodun ner
 | Arama kutuları | Büyüteç, ipucu, mikrofon. | M6 | lxsearch.js |
 | Temalar | Otomatik, açık, koyu, gece, kâğıt, orman, krem, nane, okyanus. | M9 | themes.js |
 | Ders ayarları | Yazı tipi, boyut, takip, kelime altı, çeviri. | M4, M5 | library.js, ai.js, appearance.js |
-| Diller | İngilizce, Almanca, Rusça, Yunanca tek kayıttan gelir. | D1, D2 | langs.js |
+| Diller | İngilizce, Almanca, Rusça, Yunanca, İspanyolca tek kayıttan gelir. | D1, D2 | langs.js |
 
 ## Eşitleme ve otomasyon
 
