@@ -1,6 +1,6 @@
 const {chromium}=require(process.env.PLAYWRIGHT_PATH);const assert=require('assert');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
-const p=await (await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'})).newPage();await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(1000);
+const p=await (await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'})).newPage();await p.addInitScript(()=>{window._lxNoRowPeek=true})/* v1054: listede daire artık kelime penceresini açar; bu test küçük seviye seçiciyi dener */;await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(1000);
 for(const kind of ['video','reader']){
 await p.goto('http://localhost:8123/index.html');await p.waitForTimeout(900);
  await p.evaluate(async kind=>{{const s=document.getElementById('sh');if(s)s.innerHTML=''}document.getElementById('sh2')?.remove();D.courses=[{id:'c',n:'K',l:'de'}];D.words={'de:darfst':{w:'darfst',s:1,lv:4,tr:'-ebilir'},'de:noch':{w:'noch',s:1,lv:1,tr:'henüz'}};

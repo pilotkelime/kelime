@@ -2062,3 +2062,8 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 ## 27.12.2026 — v1053: ChatGPT test raporu — Pilot 10:13
 - rdAutoKnown denetimi artık blueKnown/sKnown içinde (düğmeler rdFinish'i atlıyordu). sentenceOf → sentsOf. lexora-route `m` = okuma modu. D.exCut: bir kerelik onarım.
 - Test: tests/rapor-duzeltme-v1053.cjs. Önceden de düşen: compact-reader-play, dict-sense-sheet, lesson-tr-v907, lingq-import, lingq-ts-clash.
+
+## 27.12.2026 — v1054: steht → stehen çalışmada yanlış anlam; listede daire → kelime penceresi — Pilot 10:52
+- lessonWordRows'ta b=lxMeanRec(kaynak) kendi tr'si olan biçimse (lem'li, zengin) c.i BİÇİMİN sırası; study bunu kök sırası sanıyordu. Satıra `ri` (kökteki sıra, lxRichLink) ve `b` eklendi; study yalnız ri kullanır. Satır tekilleştirme ri varsa ri ile.
+- `lxRowPeek`: daire → lxWordTap(cümledeki span). Küçük seçici (lvPicker) yedek; testler `window._lxNoRowPeek` ile açar.
+- Önceden kırık: symbol-standard-v985, peek-visual, name-echo-v816, settings-anki-v797.

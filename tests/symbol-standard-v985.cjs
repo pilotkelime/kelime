@@ -5,7 +5,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
 for(const theme of ['light','dark'])for(const w of [384,340]){const ctx=await b.newContext({serviceWorkers:'block',viewport:{width:w,height:824},isMobile:true,hasTouch:true});await ctx.route(/^https?:\/\/(?!localhost)/,r=>r.abort());
  const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>{if(!/serviceWorker|allow-same-origin/.test(String(e)))errs.push(String(e))});
- await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&typeof D!=='undefined');
+ await p.addInitScript(()=>{window._lxNoRowPeek=true})/* v1054: listede daire artık kelime penceresini açar; bu test küçük seviye seçiciyi dener */;await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&typeof D!=='undefined');
  const r=await p.evaluate(async theme=>{const W=ms=>new Promise(r=>setTimeout(r,ms));pickTheme(theme);D.lang='en';const s='The old lighthouse keeper rarely spoke to anyone in the village.';D.courses=[{id:'c1',l:'en',n:'Kurs'}];D.texts=[{id:'r',l:'en',c:'c1',n:'Ders',t:Array.from({length:12},()=>s).join(' ')}];
   D.words={'en:keeper':{w:'keeper',l:'en',s:1,lv:2,tr:'bekçi / kaleci',en:'guard / goalkeeper',ex:s,extr:'Çeviri.',hint:'İpucu',cfx:1,aiSenses:[{ex:s,tr:'Bir.'},{ex:'The keeper saved it.',tr:'İki.'}],sl:[2,1]},'en:rarely':{w:'rarely',l:'en',s:1,lv:3,tr:'nadiren',en:'seldom',ex:s,cfx:1}};conf().senseCards=true;DV++;
   const R=e=>e.getBoundingClientRect(),cs=e=>getComputedStyle(e),bg=e=>cs(e).backgroundColor,q=(s,root)=>[...(root||document).querySelectorAll(s)].filter(e=>R(e).width>0);
