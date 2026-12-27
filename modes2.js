@@ -40,14 +40,13 @@ function smResult(w,ok){const k=smK(w);if(k)lxStudyRes(k,!!ok);if(ok)q.ok++;else
 // ---------- Boşluk doldur ----------
 function clozePlay(p,all){const need=1,usable=all.filter(w=>smBlank(w));if(!smSession(usable,need)){p.innerHTML=`<div class="box">Bu mod için cümlesi olan kelime gerekli. Derste/destede cümleli kelime bulunamadı.</div>`;return}
  if(q.i>=q.list.length)return smEnd(p,'Boşluk doldur');
- const w=q.list[q.i],b=smBlank(w),ty=so().clType||'mix',type=ty==='mix'?(q.i%2?'wr':'mc'):ty,cur=`<small>${q.i+1} / ${q.list.length}</small>`,
-  seg=smSeg('clType',[['mix','Karışık'],['mc','Seçenekli'],['wr','Yazarak']]),
+ const w=q.list[q.i],b=smBlank(w),ty=so().clType||'mix',type=ty==='mix'?(q.i%2?'wr':'mc'):ty,cur=`<small>${q.i+1} / ${q.list.length}</small>`,/* v1102 (A27): Karışık / Seçenekli / Yazarak ayarlar penceresinde (study.js soBar) */
   /* v964: düğme şeridi hep üstte durur, cümleyle aşağı inmez; boşluk tek düz çizgidir (eskiden hem kesik hem düz) */strip=typeof studyStrip==='function'?studyStrip(smK(w),'clozeAns(-1)',1):'',
   /* v1012 (Pilot 26.12): cevaptan sonra cümlenin sonuna çeviri bayrağı gelir; basınca cümlenin Türkçesi açılır */stx=(()=>{try{return smPlain(smEx(w).extr||'').split(/\s+\/\s+/)[0].trim()}catch(_){return''}})(),
   body=`${picsOf(w)}<div class="sm-sent">${esc(b.pre)}<span class="sm-gap" id="gap" style="--n:${Math.max(4,Math.min(12,b.form.length))}" aria-label="boşluk">&nbsp;</span>${esc(b.post)}${stx?`<button type="button" class="cl-sf" id="clSf" hidden aria-pressed="false" aria-label="Cümlenin Türkçesini göster ya da gizle" title="Cümlenin Türkçesi" onclick="clozeSentTr()">🇹🇷</button>`:''}<span class="cl-tr${so().img&&hasPic(w)?'':' nopic'}" id="clTr" hidden>${clTrHtml(w)}</span></div>${stx?`<div class="cl-st" id="clSt" hidden>${esc(stx)}</div>`:''}`;
  q.cur=w;q.done=false;
- if(type==='mc'){q.opt=mix([w,...smDistract(w,usable,3)]);p.innerHTML=smShell(cur+seg,body,q.opt.map((o,j)=>`<button class="sm-opt" onclick="clozeAns(${j})">${esc(o.w)}</button>`).join('')+'<div id="sf"></div>',strip)}
- else{p.innerHTML=smShell(cur+seg,body,`<input id="sa" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Boşluğa gelen kelime"><button class="known" id="sc">Kontrol et</button><div id="sf"></div>`,strip);const inp=$('#sa');inp.focus();$('#sc').onclick=()=>clozeAns(-2);inp.onkeydown=e=>{if(e.key==='Enter')clozeAns(-2)}}lFit()}
+ if(type==='mc'){/* aynı soru yeniden çizilince şıklar değişmez */if(!(q.optI===q.i&&q.opt&&q.opt.includes(w))){q.opt=mix([w,...smDistract(w,usable,3)]);q.optI=q.i}p.innerHTML=smShell(cur,body,q.opt.map((o,j)=>`<button class="sm-opt" onclick="clozeAns(${j})">${esc(o.w)}</button>`).join('')+'<div id="sf"></div>',strip)}
+ else{p.innerHTML=smShell(cur,body,`<input id="sa" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Boşluğa gelen kelime"><button class="known" id="sc">Kontrol et</button><div id="sf"></div>`,strip);const inp=$('#sa');inp.focus();$('#sc').onclick=()=>clozeAns(-2);inp.onkeydown=e=>{if(e.key==='Enter')clozeAns(-2)}}lFit()}
 // v917 (Pilot: "anlam kopya veriyor", "yer daraltmasın, beklemeyelim"): Boşluk'ta anlam gizli gelir. Şeritteki 🇹🇷 açar/kapatır; resmin alt kenarına bant olarak biner, yer kaplamaz.
 // Cevap verince kendiliğinden açılır (geçiş süresi değişmez) ve 🇹🇷 yerine hoparlör gelir.
 // v991 (Pilot 26.12 "ne hatası var?"): anlam kutusunda ilk dil (Türkçe) koyu, sonrakiler ince yazılır; iki dil birbirine karışmaz.

@@ -5816,3 +5816,7 @@ html :is(#txt,#vls,#vpage,#vsent) .w.phs.sa:not(.ph){box-shadow:none!important}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hintb{color:#ffe7a3!important;background:color-mix(in srgb,#ffc21a 14%,transparent)!important}}
 /* v1097: altında anlam yazan kelimeden sonraki noktalama satır başına düşmez */
 .npw{white-space:nowrap}
+/* v1102 (kılavuz A27): Boşluk'un soru biçimi ayarlarda, dil düğmeleriyle aynı kalıpta üç eşit kutu; üstteki sayaç satırı alçak, resme yer kalır */
+:is(#sh .study-settings-sheet,#v .sob) .sorow.so-qtypes.so-cltype{grid-template-columns:repeat(3,minmax(0,1fr))}
+:is(#sh .study-settings-sheet,#v .sob) .sorow.so-cltype label input[type=radio]{position:absolute;inset:0;width:100%!important;height:100%!important;margin:0;opacity:0;cursor:pointer}
+.sm-top:has(>small:only-child){min-height:24px}

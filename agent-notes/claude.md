@@ -2214,3 +2214,7 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 ## 27.12.2026 — v1097: uzun başlık, öbek kutusu, noktalama, Yok say aralığı
 - lxTitleFit (lingq.js) kart başlığı; lxGlue (library.js) .w.hasgl + noktalama → span.npw (nowrap): metin boyayan kod .w'nin kardeşine değil wordSpans / querySelectorAll sırasına bakmalı.
 - save-idle testi zamanlamaya duyarlı, eski sürümlerde de ara sıra düşer. sentence-controls (lxNm is not defined) v1076'dan beri kırık.
+
+## 27.12.2026 — v1102: ayar değişince resim kayboluyordu — Pilot 23:48
+- Kök neden: `soChanged` yalnız `play()` çağırıyordu; resimleri dolduran `fill()` yalnız `draw()` içinde. Artık ikisi birlikte. Boşluk'ta dil değişimi yalnız `#clTr`'yi yazar; şıklar `q.optI` ile aynı soruda sabit.
+- `clType` seçimi `smSeg`'den `soBar`'a taşındı (`.so-cltype`).

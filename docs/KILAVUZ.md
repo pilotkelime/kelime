@@ -99,6 +99,7 @@ Cümle, sayfa ve kaydırma modları bütün dillerde aynı görünür ve aynı d
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 27.12 | v1102 | Ayar değişince sorunun resmi kaybolmuyor; Boşluk’un Karışık / Seçenekli / Yazarak seçimi çark menüsünde | study.js `soChanged`, `soBar`; modes2.js `clozePlay`; test bosluk-ayar-v1102 | A27 |
 | 27.12 | v1087 | ChatGPT 5. test turu: yanlış kelime altı anlamlar, ayrılan ve dönüşlü fiil, haber sonu temizliği, Öğren’de kaldığı yer, iki pencerenin ayrı dersi, çift numara, taşan uzun kelime, öbek altındaki pembe çizgi, fiil çekimi açıklaması | anlamsec.js, phr-es.txt (yeni); library.js, lingq.js, weblesson.js, importer.js, quiz.js, gramer.js, index.html; test rapor5-v1087 | O49 A24 L38 E7 K32 |
 | 27.12 | v1089 | Edatların kelime altı anlamı (in human cells → içinde, “sonra” değil) | anlamsec.js `lxPrepFix`; library.js `lxCtx`; test edat-anlami-v1089 | O51 |
 | 27.12 | v1097 | Aynı seviyedeki kelimenin öbek içindeki kutusu ve çizgisi kalktı; anlamlı kelimeden sonraki virgül satır başına düşmüyor | lexora-theme.css; library.js `lxGlue`; test obek-kutu-v1097 | O4 |
@@ -214,6 +215,7 @@ Lexi modu, eski adıyla Anki modudur. Pilot “Anki modu” veya “AnkiDroid”
 | A24 | Öğren modunda yarım bırakılan tur 24 saat içinde aynı sorudan sürer. Gramerde önceki turda doğru bilinen ders sorusu sona kalır (Pilot 27.12). | Geçti (v1087) |
 | A25 | My Mistakes destesi (Almancada Meine Fehler) Lexi modunda dil desteleriyle aynı düğmeleri taşır: satırda beklet / sürdür; uzun basınca Çalış, Çalışma modları, Özel çalışma, Beklemeye al, Deste ayarları; çalışırken seviye, geri al, çark ve ⋮ menüsü. Günlük sınırı kendisinindir (ilk hâli 20 yeni, 200 tekrar). Beklemedeki deste sayıma girmez; ders ve gece toplaması sürer (Pilot 27.12). Renkli bayrak yoktur: metin ⋮ › Kartı düzenle ile düzeltilir. | Test geçti (v1092); telefonda görülmedi |
 | A26 | Dersin başındaki başlık satırı (“A1-072 Nicos Weg 62 - Meine Eltern” gibi) soru olarak gelmez. İsteyen çark menüsünden “Başlıktan soru sor” ayarını açar (ilk hâli kapalı). Cümle kur ve dersten Gramer’de, bütün dillerde aynıdır (Pilot 27.12). | Test geçti (v1099); telefonda görülmedi |
+| A27 | Çalışırken bir ayar değişince (anlam dili, soru biçimi, resim) soru aynı kalır, resmi kaybolmaz; bütün modlarda aynıdır. Boşluk’ta dil değişince şıklar da değişmez. Boşluk’un soru biçimi (Karışık / Seçenekli / Yazarak) soru ekranında değil, çark menüsündedir (Pilot 27.12). | Test geçti (v1102); telefonda görülmedi |
 
 ### Yapılan işler: kart ve Lexi modu
 
@@ -698,7 +700,7 @@ Bir yere dokunmadan önce buraya bakılır: orası başka neyi etkiler, hangi te
 | Sözlük deposu | Mavi kelime kartı, metin otomasyonu, My Mistakes öbekleri | S1–S5 | kilavuz-v946, sozluk-depo-v878, depo-gor-v920 |
 | Bayraklar | Metin sırası, resim sırası, Lexi modu ekranı, sözlük süzgeci | R5, R6 | yellow-auto-v829, red-auto-v830, flag-visible-v924, anki-senseflag-v909, flag-menu-align, swipe-fast-tap-v970 |
 | My Mistakes destesi | Deste listesi ve sayım, beklet, ders metni ve sesi, eşitleme (lxHataMerge), telefonun geri tuşu | A25, L8, Y4 | hata-deste-v1092, hatalar-v895, hatalar-v986, deck-pause, ankiplus |
-| Çalışma modu ekranı | Ayarlar satırı, resimler, tek sayfaya sığma, soru sırası | A8, A10, A12, M7, R8 | study-layout-v964, study-settings-all-v960, study-one-screen-v916, study-settings, study-langs-pic |
+| Çalışma modu ekranı | Ayarlar satırı, resimler, tek sayfaya sığma, soru sırası | A8, A10, A12, A27, M7, R8 | bosluk-ayar-v1102, study-layout-v964, study-settings-all-v960, study-one-screen-v916, study-settings, study-langs-pic |
 | Gramer modu | Çalışma ekranı, çark menüsü, Tekrar sayfası, eşitleme | G1–G4, A10, A12 | gramer-v965, study-layout-v964 |
 | Resim büyütme | Kart, çalışma modları, Lexi modu çerçevesi, küçük pencere, sözlük listesinde seçme | R8 | study-settings-all-v960, pic-hold-search-v880 |
 | Ders üst satırı | Bütün modlar, küçük ekran, alt çubuk gizliyken oynatma | O8, O17, M7 | lesson-row-v935, top-play-collapsed, hear-count-lift-v962, prog-count-v855 |
