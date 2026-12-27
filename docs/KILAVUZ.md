@@ -466,6 +466,7 @@ Aşağıdakiler henüz kural değildir.
 | Sözlükteki geçici “Depo” düğmesi | Pilot’un kararıyla şimdilik kalıyor, yeri sonra düzeltilecek |
 | Kullanıcı tanıtımı | Yeni kullanıcıya uygulamayı anlatan başlangıç ekranları, uzun vadede bu kılavuzdan hazırlanır |
 | Kütüphane dersine kendi sesini ekleme | Şimdilik kapalı (Pilot 26.12: “kapalı kalsın, not al, sonra düşünelim”). Açılırsa yalnız hiç sesi olmayan kütüphane dersine ses eklenir, metin yine kilitli kalır |
+| Kökü kartsız çekimli biçimler (A22) | Bilinen kelime sayısında kökünün kartı hiç olmayan biçimler (gehen kartı yokken geht, gehst) bugün ayrı ayrı sayılır; şimdilik böyle kalacak (Pilot 27.12). İleride kökte birleştirilebilir. Yalnız kuralla tahmin iki farklı kelimeyi yanlışlıkla bir sayabilir; önce güvenilir bir biçim → kök kaynağı aranır |
 | Derste iki anlamda geçen kelime (A14) | Dersten çalışırken her iki anlam ayrı soru olarak gelsin (Pilot 27.12 istedi). Bugün tek anlam sorulur: cümleden açılınca o cümlenin anlamı, ders sonunda en az bilinen anlam. Yapılırsa çalışma listesine kelime yerine kelime + anlam çifti girer; 11 modun puanlaması buna göre elden geçer |
 | Yeni kullanıcı hazırlığı | Yapılacak işler listesinde (Pilot 25.12). Sırası gelince Pilot söyler; plan aşağıda |
 
