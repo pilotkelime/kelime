@@ -21,6 +21,21 @@ lxGuest.dir={soz:'1wUtEQ0IElGlhWWttqryCFQss2bJ7a79H',ders:'1C1o7PeVuqCdFYH7opK41
 // Tek dokunuş, tek pencere: eşitleme + depo okuma + yedek izni birlikte alınır; sonra sözlük deposu ve ilk eşitleme kendiliğinden başlar
 // v1063 (Pilot 27.12: "birbirine karışmasın"): cihaz ilk bağlanan hesaba kilitlenir. Oturum düşüp başka hesap seçilirse bağlanmaz; kayıtlar o hesaba yazılmaz.
 const LK='lexora-konuk-hesap';
+// v1066 (Pilot 27.12: "tekrar sıfırlayalım"): yalnız konukta. Bu cihazdaki ve konuğun KENDİ hesabındaki Lexora kayıtlarını (uygulamaya özel gizli alan) siler; ortak depoya ve başka hesaba dokunmaz.
+// Önce Drive: orası silinemezse cihaz da silinmez (yoksa eski kayıtlar eşitlemeyle geri gelir).
+lxGuest.reset=async function(say){if(!lxGuest())return false;say=say||(()=>{});
+ const drive=lxG.has(lxG.SCOPES[0]);if(!drive&&(ls('lexora-gsync')||ls(LK)))throw new Error('Önce Google hesabına bağlan, sonra yeniden dene.');
+ const purge=async()=>{const H=async()=>({Authorization:'Bearer '+await lxG.fresh(lxG.SCOPES[0])}),A='https://www.googleapis.com/drive/v3/files',ids=[];let pt='';
+  do{const r=await fetch(A+'?spaces=appDataFolder&pageSize=1000&fields=nextPageToken,files(id)'+(pt?'&pageToken='+encodeURIComponent(pt):''),{headers:await H()});if(!r.ok)throw new Error('Hesaptaki kayıtlar okunamadı ('+r.status+').');const j=await r.json();ids.push(...(j.files||[]).map(f=>f.id));pt=j.nextPageToken||''}while(pt);
+  for(let i=0;i<ids.length;i+=8){say('Hesaptaki kayıtlar siliniyor… '+Math.min(ids.length,i+8)+'/'+ids.length);const hd=await H(),R=await Promise.all(ids.slice(i,i+8).map(id=>fetch(A+'/'+id,{method:'DELETE',headers:hd})));if(R.some(r=>!r.ok&&r.status!==404))throw new Error('Hesaptaki kayıtların bir bölümü silinemedi. Yeniden dene.')}
+ };
+ if(drive)await purge();
+ say('Cihaz temizleniyor…');noSave=true;
+ for(const n of['kelime-data','kelime-img','lexora-audio','lexora-gramer'])await new Promise(ok=>{const r=indexedDB.open(n);r.onerror=()=>ok();r.onsuccess=()=>{const d=r.result,N=[...d.objectStoreNames];if(!N.length){d.close();return ok()}const t=d.transaction(N,'readwrite');N.forEach(s=>t.objectStore(s).clear());t.oncomplete=t.onerror=t.onabort=()=>{d.close();ok()}}});
+ const keep=new Set([CID,G,LK,'lexora-grt']);for(const k of Object.keys(localStorage))if(!keep.has(k))localStorage.removeItem(k);sessionStorage.clear();
+ if(drive)await purge();/* silme sırasında süren bir eşitleme dosya koyduysa o da gider */return true};
+lxGuest.resetAsk=function(){document.getElementById('sh2')?.remove();const m=document.createElement('div');m.id='sh2';m.innerHTML=`<div class="mbg" onclick="this.parentNode.remove()"></div><div class="msh lsort" role="dialog" aria-label="Baştan başla"><b>Baştan başla</b><small id="lxkMsg" role="status">Eklediğin dersler, kelimeler, seviyeler, tekrarlar ve istatistikler bu cihazdan ve kendi hesabından silinir. Geri alınamaz. Ortak dersler ve sözlük durur.</small><button type="button" class="lx-btn lx-btn-danger" id="lxkGo"><span>Hepsini sil ve baştan başla</span></button><button type="button" class="lx-btn lx-btn-secondary" onclick="this.closest('#sh2').remove()"><span>Vazgeç</span></button></div>`;document.body.append(m);
+ const b=m.querySelector('#lxkGo'),t=m.querySelector('#lxkMsg');b.onclick=async()=>{b.disabled=true;try{if(await lxGuest.reset(x=>{t.textContent=x}))location.reload()}catch(e){t.textContent='Olmadı: '+(e.message||e);b.disabled=false}}};
 lxGuest.lock=function(m){m=String(m||'').trim().toLowerCase();const k=ls(LK)||'';if(!m)throw new Error('Google hesabının adresi okunamadı. İnternetini denetleyip yeniden dene.');
  if(k&&k!==m)throw new Error('Bu cihazdaki kayıtlar '+k+' hesabına ait. '+m+' ile bağlanılmadı; doğru hesabı seç.');
  if(!k&&hs(m)===(lxGuest.owner||OWNER)&&Object.keys((typeof D!=='undefined'&&D.words)||{}).length)throw new Error('Bu cihazda başka bir kullanıcının kayıtları var. Kendi hesabını seç.');
@@ -42,7 +57,7 @@ const t=setInterval(()=>{try{if(ls(G)!=='?'){clearInterval(t);return}if(typeof D
 const css=document.createElement('style');css.textContent='.lx-konuk .lx-hm-sec,.lx-konuk .lx-hm,.lx-konuk .lx-rep-entry,.lx-konuk .lx-data-gem,.lx-konuk .lxdg-open,.lx-konuk .lx-konuk-yok{display:none!important}';
 (document.head||document.documentElement).appendChild(css);paint();
 // Google betiği önceden yüklenir ki dokununca pencere hemen açılsın; uygulamayla gelen iki örnek ders konukta kaldırılır
-let begun=0;function start(){if(begun)return;begun=1;try{if(!lxGuest())return;if(!lxG.has())lxG.warm().catch(()=>{});const S=(D.texts||[]).filter(x=>lxGuest.sample(x));if(S.length){// v1062: konuk boş başlar; silinenler eşitlemede de silinmiş sayılır (D.gone)
+let begun=0;function start(){if(begun)return;begun=1;try{if(!lxGuest())return;if(!lxG.has())lxG.warm().catch(()=>{});if(D.rdAutoKnown===undefined){D.rdAutoKnown=false;save()}/* v1066 (Pilot): yeni başlayan için sayfa çevirince mavi kelime bilinen OLMAZ; Ders ayarlarından açılır */const S=(D.texts||[]).filter(x=>lxGuest.sample(x));if(S.length){// v1062: konuk boş başlar; silinenler eşitlemede de silinmiş sayılır (D.gone)
  tomb(S.map(x=>x.id));D.texts=D.texts.filter(x=>!S.includes(x));const cs=(D.courses||[]).filter(c=>S.some(x=>x.c===c.id)&&!D.texts.some(x=>x.c===c.id));tomb(cs.map(c=>c.id));D.courses=(D.courses||[]).filter(c=>!cs.includes(c));if(S.some(x=>x.id===D.last))D.last=null;cur=0;DV++;save();if(tab==='lesson'||tab==='vlesson'||tab==='course')go('home');else draw()}}catch(e){}}
 if(ls(G)==='1'){const w=setInterval(()=>{if(typeof D!=='undefined'&&window.booted&&typeof lxG!=='undefined'){clearInterval(w);start()}},120)}
 })();

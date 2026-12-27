@@ -63,7 +63,7 @@ function lqApply(o,L){let ch=false;
 window.lqApply=lqApply;
 
 // ---- paket içe aktarma (dosya veya LingQ'dan gelen mesaj): yeni dersleri ekler, aynı derste eksik ses/cue/seviye bilgisini tamamlar
-window.importPackData=function(P){let nL=0,nU=0,nA=0,first=null;lqApply.nT=0;const added=[],now=Date.now();
+window.importPackData=function(P){try{if(window.lxMdPack)P=lxMdPack(P)}catch(e){}let nL=0,nU=0,nA=0,first=null;lqApply.nT=0;const added=[],now=Date.now();
  for(const C of P.courses||[]){if(!C||!C.n)continue;const l=C.l||'en';let c=(C.lqid&&D.courses.find(x=>x.l===l&&x.lqid==C.lqid))||D.courses.find(x=>x.l===l&&x.n===C.n);
   if(!c){c={id:uid('c'),l,n:String(C.n).slice(0,140),at:now};D.courses.push(c)}
   const cv=httpsOnly(C.cover);if(cv&&!c.cover)c.cover=cv;const lv=lqLevel(C.lvl);if(lv&&!c.lvl)c.lvl=lv;if(C.lqid&&!c.lqid)c.lqid=C.lqid;if(C.src&&!c.src)c.src=C.src;if(C.desc&&!c.desc)c.desc=String(C.desc).slice(0,500);if(C.cat&&(!c.cat||c.catAuto)){c.cat=String(C.cat).slice(0,40);delete c.catAuto}c.mt=now;first=first||c.id;

@@ -413,6 +413,7 @@ function backupScreen(){return`<div class="lx-bak lx-data lx-data2">
     ${lxDataTile('lx-data-restore','undo','Geri yükle')}
     <button type="button" class="lx-data-tile lx-rep-entry" onclick="go('repair')"><span class="lx-crow-ico">${lxIcon('tools')}</span><b>Kart onarımı</b></button>
   </div>
+  ${typeof lxGuest==='function'&&lxGuest()?`<button type="button" class="lx-btn lx-btn-secondary lx-konuk-reset" onclick="lxGuest.resetAsk()">${lxIcon('repeat')}<span>Sıfırla ve baştan başla</span></button>`:''}
   <section id="lx-data-in" class="box lx-data-panel" hidden aria-label="İçe aktar">
     ${lxDataHd('İçe aktar','Anki destesi (.apkg): cihazdan veya Drive’dan; tekrar geçmişi ve medya ile gelir. LingQ: CSV, TSV, TXT. Kelime listesi: dosya veya yapıştırılan metin. Ders: PDF, EPUB, DOCX, TXT, SRT, JSON.')}
     ${lxDataRow('cards','Anki destesi','',"lxDataImport('anki')")}

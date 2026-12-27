@@ -6,7 +6,7 @@
 // ORTAK / KİŞİSEL ayrımı: depodaki kart kimsenin hesabına kendiliğinden girmez. Kullanıcı mavi kelimeye dokununca kart KOPYALANIR ve
 // seviye, tekrar, bayrak, resim bundan sonra yalnız onun hesabında yaşar. Kart, metin otomasyonundan gelen kartla aynı yoldan uygulanır (lxClaudeAuto).
 (function(){
-const API='https://www.googleapis.com/drive/v3/',RX=/^lexora-sozluk-([a-z]{2})-\d{8}-\d+\.json$/,FMT='lexora-sozluk-depo-v1',EVERY=6*3600e3,q=encodeURIComponent;
+const API='https://www.googleapis.com/drive/v3/',RX=/^lexora-sozluk-([a-z]{2})-\d{8}-\d+\.json$/,RXA=/^lexora-ana-sozluk-([a-z]{2})-\d{2}\.json$/,FMT='lexora-sozluk-depo-v1',EVERY=6*3600e3,q=encodeURIComponent;
 const nk=s=>String(s||'').trim().toLowerCase().replace(/’/g,"'");
 const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('lexora-sozluk',1);r.onupgradeneeded=()=>{r.result.createObjectStore('c');r.result.createObjectStore('k')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const get=async(st,k)=>{try{const d=await idb();return await new Promise(ok=>{const g=d.transaction(st).objectStore(st).get(k);g.onsuccess=()=>{ok(g.result==null?null:g.result);d.close()};g.onerror=()=>{ok(null);d.close()}})}catch(e){return null}};
@@ -22,8 +22,10 @@ async function sync(inter){if(busy)return busy;if(!navigator.onLine||typeof lxDr
  return busy=(async()=>{let got=0;try{const M=await meta(),t=await lxDriveRoTok(!!inter);let L=[],pt='';
    do{const j=await(await call(API+'files?q='+q((typeof lxGuest==='function'&&lxGuest()?"'"+lxGuest.dir.soz+"' in parents and ":'')+"name contains '"+'lexora-sozluk-'+"' and trashed=false")+'&fields=nextPageToken,files(id,name,modifiedTime)&pageSize=1000'+(pt?'&pageToken='+q(pt):''),t)).json();L=L.concat(j.files||[]);pt=j.nextPageToken||''}while(pt);
    L=L.filter(f=>RX.test(f.name)).sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0);
+   // v1066: konuk, sahibin hazır kartlarını da okur (temel kelimeler; ortak.js lxAna). Önce bunlar, sonra depo paketleri.
+   if(typeof lxGuest==='function'&&lxGuest()){const j=await(await call(API+'files?q='+q("'"+lxGuest.dir.ek+"' in parents and name contains 'lexora-ana-sozluk-' and trashed=false")+'&fields=files(id,name,modifiedTime)&pageSize=1000',t)).json(),l0=typeof lang==='function'?lang():'';L=(j.files||[]).filter(f=>RXA.test(f.name)).sort((a,b)=>(RXA.exec(b.name)[1]===l0)-(RXA.exec(a.name)[1]===l0)||(a.name<b.name?-1:1)).concat(L)}
    for(const f of L){if(M.seen[f.id]===f.modifiedTime)continue;let j=null;try{j=await(await call(API+'files/'+f.id+'?alt=media',t)).json()}catch(e){if(/GIRIS|NET/.test(e.message))throw e}
-    const rows=[];if(j&&j.format===FMT&&Array.isArray(j.cards)){const l=RX.exec(f.name)[1];for(const x of j.cards){const w=nk(x&&x.w),c=clean(x&&x.card,l,w);if(w&&c&&!/[#:]/.test(w)){rows.push([l+':'+w,{w:String(x.w).trim(),c,f:f.name}]);if(l==='ru'&&w.includes('ё'))rows.push(['e|'+l+':'+w.replace(/ё/g,'е'),l+':'+w])}}
+    const rows=[];if(j&&j.format===FMT&&Array.isArray(j.cards)){const l=(RX.exec(f.name)||RXA.exec(f.name))[1];for(const x of j.cards){const w=nk(x&&x.w),c=clean(x&&x.card,l,w);if(w&&c&&!/[#:]/.test(w)){rows.push([l+':'+w,{w:String(x.w).trim(),c,f:f.name}]);if(l==='ru'&&w.includes('ё'))rows.push(['e|'+l+':'+w.replace(/ё/g,'е'),l+':'+w])}}
      for(const x of Array.isArray(j.forms)?j.forms:[])if(Array.isArray(x)&&nk(x[0])&&nk(x[1])&&nk(x[0])!==nk(x[1]))rows.push(['f|'+l+':'+nk(x[0]),{r:nk(x[1]),tr:String(x[2]||'')}]);
      /* v1004 (S10): adı 4 ile başlayan paket doğrulanmış düzeltmedir; o kelimenin kartını sonraki günlerin üretim (1, 2) ya da emoji (3) paketi eski hâline döndüremez, ancak daha yeni bir 4 paketi değiştirir */
      if(/-4\d{3}\.json$/.test(f.name)){M.fix=M.fix||{};for(const r of rows)if(r[1]&&r[1].c)M.fix[r[0]]=f.name}else if(M.fix)for(let i=rows.length;i--;)if(M.fix[rows[i][0]])rows.splice(i,1);
@@ -52,5 +54,5 @@ function auto(){try{if(typeof D==='undefined'||!window.booted||document.visibili
 setTimeout(auto,20000);setInterval(auto,10*60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(auto,5000)});
 // v920: depogor.js (geçici görüntüleyici) için bir dilin bütün kartları ya da yalnız sayısı; salt okuma
 const all=async(l,cnt)=>{try{const d=await idb();return await new Promise(ok=>{const o=d.transaction('c').objectStore('c'),R=IDBKeyRange.bound(l+':',l+';',false,true),g=cnt?o.count(R):o.getAll(R);g.onsuccess=()=>{ok(cnt?g.result:g.result.filter(r=>r&&r.c));d.close()};g.onerror=()=>{ok(cnt?0:[]);d.close()}})}catch(e){return cnt?0:[]}};
-window.lxSozluk={sync,lookup,fill,pending,all,info:async()=>{const M=await meta();return{at:M.at,n:{...M.n}}},wipe:async()=>{META=null;lastTry=0;auto.once=0;const d=await idb();await new Promise(ok=>{const t=d.transaction(['c','k'],'readwrite');t.objectStore('c').clear();t.objectStore('k').clear();t.oncomplete=t.onerror=()=>{d.close();ok()}})}};
+window.lxSozluk={clean,sync,lookup,fill,pending,all,info:async()=>{const M=await meta();return{at:M.at,n:{...M.n}}},wipe:async()=>{META=null;lastTry=0;auto.once=0;const d=await idb();await new Promise(ok=>{const t=d.transaction(['c','k'],'readwrite');t.objectStore('c').clear();t.objectStore('k').clear();t.oncomplete=t.onerror=()=>{d.close();ok()}})}};
 })();

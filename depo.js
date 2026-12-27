@@ -49,7 +49,7 @@ const haveSet=()=>{const s=new Set();for(const x of D.texts||[])if(x)s.add(x.l+'
 async function courseFile(c,inter){if(cache.has(c.k))return cache.get(c.k);const t=await roTok(inter);let C;
  const r=await roCall(API+'files/'+c.p+'?alt=media',t,{headers:{Range:'bytes='+c.o+'-'+(c.o+c.z-1)}});let b=new Uint8Array(await r.arrayBuffer());if(b.length!==c.z)b=b.subarray(c.o,c.o+c.z);
  try{C=JSON.parse(new TextDecoder().decode(b))}catch(e){}if(!C||C.lqid!=c.lqid)throw new Error('Ders dosyası değişmiş; katalog yenilenmeli.');
- const P={courses:[C]};cache.clear();cache.set(c.k,P);return P}
+ const P={courses:[C]};try{lxMdPack(P)}catch(e){}cache.clear();cache.set(c.k,P);return P}
 // ---- cihaza ekleme: tek ders (açılır) ya da kursun tamamı
 async function add(k,lqid,open){if(busy){try{toast('Önceki ders iniyor, birazdan tekrar dene.')}catch(e){}return}const c=(IDX&&IDX.courses||[]).find(x=>x.k===k);if(!c)return;busy=true;say(lqid?'Ders indiriliyor…':'Kurs indiriliyor ('+c.nl+' ders)…');
  try{const P=await courseFile(c,true),C=P.courses&&P.courses[0];if(!C)throw new Error('Depodaki kurs dosyası boş.');

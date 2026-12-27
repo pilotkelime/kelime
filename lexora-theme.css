@@ -5756,3 +5756,15 @@ body.study-focus #p:has(.gr-exp){padding-bottom:calc(6px + env(safe-area-inset-b
 .lxfw-on,.lxfw-pick{padding:10px 12px;border:1px solid var(--bd,#2a4a5a);border-radius:14px;display:grid;gap:6px;text-align:left}.lxfw-on small,.lxfw-pick small{opacity:.72;font-size:12.5px}
 .lxfw-on button{justify-self:start;min-height:44px;padding:0 14px;border-radius:12px;font-weight:700}
 .lxfw-pick div{display:flex;flex-wrap:wrap;gap:8px}.lxfw-pick button{min-height:44px;padding:0 14px;border-radius:12px;font-weight:600}
+/* v1066: ders sonu düğmeleri alt çubuğun tutamağını (^) örtmez */
+.vl-finish-cta{bottom:calc(124px + env(safe-area-inset-bottom))}
+body.vlscrollmode:has(#vlFinishCta:not([hidden])) #v .vlscroll-content{padding-bottom:calc(200px + env(safe-area-inset-bottom))!important}
+.lx-konuk-reset{width:100%;margin:12px 0 0!important}
+/* v1066: TABLET (Galaxy Tab S6 ölçüsü 800×1205 ile denendi): tek büyük kapak ekranı kaplamaz, başlıktaki bölüm adı kesilmez, okuma düğmelerinin yazısı okunur */
+@media(min-width:700px){
+.lx-controw.one .hcont .hcv{aspect-ratio:5/2}
+.lgrid.cur .lrow2.lx-lc .lth{aspect-ratio:5/2!important}
+#brandbar .brandcopy small{width:auto;min-width:0}
+#brandbar .brandcopy small.run i{animation:none}
+.lx-gl-pill{font-size:13px!important}
+}
