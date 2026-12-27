@@ -26,6 +26,8 @@ const roTok=inter=>{if(typeof lxDriveRoTok!=='function')throw new Error('Okuma i
 async function roCall(url,t,o){let r;for(let i=0;;i++){try{r=await fetch(url,{...(o||{}),headers:{Authorization:'Bearer '+t,...((o&&o.headers)||{})}});break}catch(e){if(i>=2)throw new Error('İnternet bağlantısı kurulamadı.');await new Promise(z=>setTimeout(z,700*2**i))}}if(r.status===401){localStorage.removeItem('lexora-gemtok');throw new Error('GIRIS')}if(r.status===404)throw new Error('ders dosyası Drive’da bulunamadı');if(!r.ok)throw new Error('Drive yanıtı '+r.status);return r}
 // v849: kullanıcının kütüphanesinde olup depo kataloğunda olmayan kurslar ayrı 'lexora-depo-ek.json' listesinde durur (gemdrive.js lxDepoPush yazar); burada asıl katalogla birleşir
 const EKN='lexora-depo-ek.json';let LOC=null;
+// v1061: konuk, sahibin paylaştığı klasörün içine bakar (paylaşılan dosya ada göre aramada çıkmayabilir)
+const gst=()=>typeof lxGuest==='function'&&lxGuest(),gIn=k=>gst()?"'"+lxGuest.dir[k]+"' in parents and ":'';
 // v929: katalogda 'Sesli/Okuma' görünen ama videomap.js'de videosu bulunan ders Keşfet'te de Video sayılır (katalog dosyası değişmez).
 const vidMark=d=>{try{if(typeof LX_VIDMAP==='object')for(const c of d&&d.courses||[]){const m=LX_VIDMAP[c.l];if(m)for(const x of c.les||[])if(x[3]!==2&&m[x[0]]&&m[x[0]][0]!=='~')x[3]=2}}catch(e){}return d};
 const joinEk=(d,ek)=>vidMark(joinEk0(d,ek));
@@ -34,9 +36,10 @@ const joinEk0=(d,ek)=>{const L=ek&&Array.isArray(ek.courses)?ek.courses:[];if(!L
 window.lxDepoId=x=>{if(x.lqid)return x.lqid;let a=5381,b=52711;for(const ch of String(x.id)){const c=ch.charCodeAt(0);a=(a*33^c)>>>0;b=(b*31+c)>>>0}return 7e12+(a%1e6)*1e6+b%1e6};
 async function loadIndex(inter,force){if(IDX&&!force)return IDX;const loc=await cg();if(loc&&loc.data&&!force){LOC=loc;IDX=joinEk(loc.data,loc.ek);MT=loc.mt;fresh();return IDX}
  const t=await roTok(inter);return pull(t,loc)}
-async function pull(t,loc){const f=((await(await roCall(API+'files?q='+q("name='"+KAT+"' and trashed=false")+'&fields=files(id,modifiedTime,size)&orderBy=modifiedTime%20desc&pageSize=1',t)).json()).files||[])[0];
- let ek=(loc&&loc.ek)||null,ekmt=(loc&&loc.ekmt)||'';try{const g=((await(await roCall(API+'files?q='+q("name='"+EKN+"' and trashed=false")+'&fields=files(id,modifiedTime,size)&orderBy=modifiedTime%20desc&pageSize=1',t)).json()).files||[])[0];if(g&&g.modifiedTime!==ekmt){const e=await(await roCall(API+'files/'+g.id+'?alt=media',t)).json();if(e&&Array.isArray(e.courses)){ek=e;ekmt=g.modifiedTime}}}catch(e){if(/GIRIS/.test(e.message))throw e}
+async function pull(t,loc){const f=((await(await roCall(API+'files?q='+q(gIn('ders')+"name='"+KAT+"' and trashed=false")+'&fields=files(id,modifiedTime,size)&orderBy=modifiedTime%20desc&pageSize=1',t)).json()).files||[])[0];
+ let ek=(loc&&loc.ek)||null,ekmt=(loc&&loc.ekmt)||'';try{const g=((await(await roCall(API+'files?q='+q(gIn('ek')+"name='"+EKN+"' and trashed=false")+'&fields=files(id,modifiedTime,size)&orderBy=modifiedTime%20desc&pageSize=1',t)).json()).files||[])[0];if(g&&g.modifiedTime!==ekmt){const e=await(await roCall(API+'files/'+g.id+'?alt=media',t)).json();if(e&&Array.isArray(e.courses)){ek=e;ekmt=g.modifiedTime}}}catch(e){if(/GIRIS/.test(e.message))throw e}
  const keep=async(mt,data)=>{const same=loc&&loc.data===data&&loc.ek===ek;LOC={mt,data,ek,ekmt};if(!same){await cp(LOC);IDX=joinEk(data,ek)}else if(!IDX)IDX=joinEk(data,ek);MT=mt;return IDX};
+ if(!f&&gst()&&!(loc&&loc.data))throw new Error('ders deposu '+((lxG.info()||{}).email||'bu Google')+' hesabına açık değil. Paylaşılan hesapla bağlan.');
  if(!f)return keep(MT||'',(loc&&loc.data)||{v:2,courses:[]});
  if(loc&&loc.data&&loc.mt===f.modifiedTime)return keep(loc.mt,loc.data);
  const data=await(await roCall(API+'files/'+f.id+'?alt=media',t)).json();if(!data||!Array.isArray(data.courses))throw new Error('Ders kataloğu okunamadı.');return keep(f.modifiedTime,data)}

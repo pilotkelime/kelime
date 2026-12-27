@@ -18,6 +18,8 @@ function grant(silent){return new Promise(async(ok,no)=>{try{const cid=localStor
 async function tok(inter){const c=cached();if(c)return c;
  // v791: kalıcı oturum varsa penceresiz yenile (gauth.js); yoksa eski yol.
  if(typeof lxG!=='undefined'&&lxG.has(SCOPE)){try{const t=await lxG.token(SCOPE,TOK);localStorage.setItem(OK,'1');return t}catch(e){}}
+ // v1061: konukta (yeni kullanıcı) sessiz deneme yapılmaz: o deneme dokunuşu tüketiyor, tarayıcı asıl pencereyi engelliyordu. Tek pencere, bütün izinler, kalıcı oturum.
+ if(konuk()){if(!inter)throw new Error('GIRIS');return lxGuest.connect()}
  try{return await grant(true)}catch(e){if(!inter)throw new Error('GIRIS');return grant(false)}}
 // v819: internet bir an koparsa okuma istekleri sessizce yeniden denenir
 const netErr=e=>e instanceof TypeError||/failed to fetch|network|load failed|aborted/i.test(e&&e.message||'');

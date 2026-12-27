@@ -418,12 +418,13 @@ Eşitleme arka planda, sessizce ve soru sormadan çalışır.
 | E6 | Lexora’nın bütün dosyaları Drive’da tek “Lexora” klasöründedir. | Test yok |
 | D1 | Kart, puan, takip ve okuma sistemi bütün dillerde aynıdır; sonradan eklenen dil de buna uyar. | Geçti (okuma yüzeyleri) |
 | D2 | Diller İngilizce, Almanca, Rusça ve Yunancadır. Yeni dil ana sayfadaki dil menüsünden eklenir. | Geçti |
-| D3 | Her kullanıcının verisi kişiseldir, başkasınınkiyle karışmaz. Yeni kullanıcı davet bağlantısıyla (…/kelime/?davet=1) “konuk” olarak başlar: depodan (sözlük, dersler) yalnız okur, seviyesi, tekrarı, ilerlemesi ve yedeği kendi Google hesabındadır. Konukta ElevenLabs sesi, My Mistakes, Kart onarımı, Gemini resimleri ve otomasyona gönderim kapalıdır. Depo klasörleri konuğun Google hesabıyla “Görüntüleyen” olarak paylaşılır; kişisel klasörler (yedek, otomasyon, Hatalarım) paylaşılmaz. | 1. adım geçti (v1060, konuk-v1060); depo paylaşımı, ilk açılış karşılaması, hata bildirimi ve resimler sırada |
+| D3 | Her kullanıcının verisi kişiseldir, başkasınınkiyle karışmaz. Yeni kullanıcı davet bağlantısıyla (…/kelime/?davet=1) “konuk” olarak başlar: depodan (sözlük, dersler) yalnız okur, seviyesi, tekrarı, ilerlemesi ve yedeği kendi Google hesabındadır. Konukta ElevenLabs sesi, My Mistakes, Kart onarımı, Gemini resimleri ve otomasyona gönderim kapalıdır. Depo klasörleri konuğun Google hesabıyla “Görüntüleyen” olarak paylaşılır; kişisel klasörler (yedek, otomasyon, Hatalarım) paylaşılmaz. | 1. adım geçti (v1061, konuk-v1060, konuk-giris-v1061; gerçek hesapla deneme bekliyor); depo paylaşımı, ilk açılış karşılaması, hata bildirimi ve resimler sırada |
 
 ### Yapılan işler: eşitleme ve diller
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 27.12 | v1061 | Konuğun Google girişi tek pencereyle açılıyor; depo klasör kimliğiyle okunuyor; girişten sonra sözlük deposu ve eşitleme kendiliğinden başlıyor; örnek derse rastgele Wikipedia fotoğrafı konmuyor | konuk.js, gemdrive.js, gauth.js, sozlukdepo.js, depo.js, ai.js | D3 |
 | 27.12 | v1060 | Konuk kullanıcı (davet bağlantısı): sana özel bölümler ve ElevenLabs konukta kapalı, kimlik gömülü | konuk.js, gemdrive.js, tts.js, hatalar.js, libshelf.js, gramerdepo.js, anlamdepo.js | D3 |
 | 25.12 | v944 | Yavaş ilk açılışta uygulama bütün dosyaları bekliyor | index.html | Y1 |
 | 24.12 | v915 | Ana sayfadan dil ekleme geldi | langs.js, home.js | D2 |

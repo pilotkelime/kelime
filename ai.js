@@ -97,6 +97,7 @@ async function coverBlobFrom(u){const fs=[u=>u,u=>'https://corsproxy.io/?url='+e
 // Ders konusuna uygun sayfa resmi: önce web sayfasının kendi resmi (og:image), yoksa Wikipedia konu resmi
 async function pageLessonCover(x){const l=lxLangIs(x.l)?x.l:'en';let blob=null,src='';
  if(x.coverUrl){blob=await coverBlobFrom(x.coverUrl);if(blob)src='page'}
+ if(!blob&&typeof lxGuest==='function'&&lxGuest()&&lxGuest.sample(x))return null;
  if(!blob){const qs=[lessonTopicQuery(x),lessonTopWords(x).join(' ')].filter((q,i,ar)=>q&&ar.indexOf(q)===i);for(const q of qs){const u=await wikiThumbFor(l,q);if(u){blob=await coverBlobFrom(u);if(blob){src='wiki';break}}}}
  if(!blob)return null;const safe=String(x.id||Date.now()).replace(/[^\w-]/g,'_'),name=`lesson_${safe}_${Date.now()}.jpg`;await putImgs([[name,blob]]);if(!D.texts.includes(x))return null;x.cover=name;x.coverSrc=src;x.mt=Date.now();delete x.coverUrl;save();if(tab==='lib'||tab==='course')draw();return name}
 let coverBackfillBusy=false;

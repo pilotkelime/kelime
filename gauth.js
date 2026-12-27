@@ -89,5 +89,5 @@ const lxG=(()=>{
  if(typeof window!=='undefined'&&typeof document!=='undefined')setTimeout(()=>{if(localStorage.getItem(CID))probe(true)},2500);
  // Arka plan yükleyicisine (drive-up.js, service worker) verilir: ekran kapalıyken kendi yeniler. İş bitince silinir.
  const job=scope=>{const o=read();return o&&(o.scopes||[]).includes(scope)?{url:SRV+'refresh',cid:o.cid,rt:o.rt,scope}:null};
- return {SRV,SCOPES,ready,has,info,fresh,token,probe,connect,forget,job}
+ return {SRV,SCOPES,ready,has,info,fresh,token,probe,connect,forget,job,warm:gsi}
 })();

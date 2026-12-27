@@ -16,10 +16,25 @@ const mail=()=>{try{const i=typeof lxG!=='undefined'&&lxG.info&&lxG.info();retur
 const hs=x=>{let v=5381;for(const ch of String(x))v=((v*33)^ch.charCodeAt(0))>>>0;return v.toString(16)};
 window.lxGuest=function(){const v=ls(G);if(v!=='1'&&v!=='?')return false;if(mail()&&hs(mail())===(lxGuest.owner||OWNER)){try{localStorage.removeItem(G)}catch(e){}paint();return false}return true};
 lxGuest.hs=hs;
+// v1061: sahibin konuğa "Görüntüleyen" olarak paylaştığı üç klasör (kimlik tek başına erişim vermez; dosyalar özeldir)
+lxGuest.dir={soz:'1wUtEQ0IElGlhWWttqryCFQss2bJ7a79H',ders:'1C1o7PeVuqCdFYH7opK41ZIFY0M4C_v3X',ek:'1HOs1KN2mk_k9PDBU0pKbE1bGF01xYRoO'};
+// Tek dokunuş, tek pencere: eşitleme + depo okuma + yedek izni birlikte alınır; sonra sözlük deposu ve ilk eşitleme kendiliğinden başlar
+lxGuest.connect=async function(){const RO=lxG.SCOPES[2];let old='';try{const o=JSON.parse(ls('lexora-gtok')||'null');if(o&&o.exp>Date.now()+90000)old=o.tok}catch(e){}
+ try{await lxG.connect(old)}catch(e){const m=String(e&&e.message||e);
+  if(/popup_failed_to_open/.test(m))throw new Error('Tarayıcı Google penceresini açtırmadı. Düğmeye bir kez daha dokun.');
+  if(/popup_closed/.test(m))throw new Error('Google penceresi izin tamamlanmadan kapandı. Yeniden dokun, hesabı seç ve bütün izin kutularını işaretle.');throw e}
+ if(!lxG.has(RO))throw new Error('Drive’ı görüntüleme izni işaretlenmedi. Yeniden dokun ve bütün kutuları işaretle.');
+ const t=await lxG.token(RO,'lexora-gemtok');setTimeout(()=>{try{lxSozluk.sync(false)}catch(e){}},1500);setTimeout(()=>{try{syncNow2()}catch(e){}},4000);return t};
+// Uygulamayla gelen iki örnek ders (kaynağı, sesi, bağlantısı yok)
+const SMP=/^(The crew checked the weather before the flight\.|Die Besatzung prüfte das Wetter vor dem Flug\.)/;
+lxGuest.sample=x=>!!x&&!x.src&&SMP.test(String(x.t||''));
 function paint(){try{document.documentElement.classList.toggle('lx-konuk',ls(G)==='1'||ls(G)==='?')}catch(e){}}
 // '?' = karar bekliyor: veri yüklenince bakılır. Kimliği silinmiş ama sözlüğü dolu bir cihaz (Pilot'un eski cihazı) konuk sayılmaz.
 const t=setInterval(()=>{try{if(ls(G)!=='?'){clearInterval(t);return}if(typeof D==='undefined'||!window.booted)return;clearInterval(t);
- if(Object.keys(D.words||{}).length>200)localStorage.removeItem(G);else localStorage.setItem(G,'1');lxGuest();paint()}catch(e){}},1500);
+ if(Object.keys(D.words||{}).length>200)localStorage.removeItem(G);else localStorage.setItem(G,'1');lxGuest();paint();start()}catch(e){}},1500);
 const css=document.createElement('style');css.textContent='.lx-konuk .lx-hm-sec,.lx-konuk .lx-hm,.lx-konuk .lx-rep-entry,.lx-konuk .lx-data-gem,.lx-konuk .lxdg-open,.lx-konuk .lx-konuk-yok{display:none!important}';
 (document.head||document.documentElement).appendChild(css);paint();
+// Google betiği önceden yüklenir ki dokununca pencere hemen açılsın; v1060'ta örnek derse konmuş Wikipedia fotoğrafı kaldırılır
+let begun=0;function start(){if(begun)return;begun=1;try{if(!lxGuest())return;if(!lxG.has())lxG.warm().catch(()=>{});let ch=0;for(const x of D.texts||[])if(lxGuest.sample(x)&&x.cover&&x.coverSrc==='wiki'){delete x.cover;delete x.coverSrc;x.mt=Date.now();ch=1}if(ch){save();draw()}}catch(e){}}
+if(ls(G)==='1'){const w=setInterval(()=>{if(typeof D!=='undefined'&&window.booted&&typeof lxG!=='undefined'){clearInterval(w);start()}},500)}
 })();
