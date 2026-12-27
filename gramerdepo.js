@@ -6,7 +6,7 @@
 // Anahtar dersin kimliği değil, dil + cümlelerin özetidir (h): aynı ders başka cihazda ya da yeniden eklenince hazırlığı yine bulur; metni değişen dersin eski soruları kullanılmaz.
 // Soru cümlesi dersin cümlesiyle harfi harfine aynı olmak zorundadır (pre + cevap + post === cümle): depoya uydurma cümle giremez.
 (function(){
-const FIS='lexora-gramer-is-v1',FMT='lexora-gramer-depo-v1',MAXL=4,MAXS=150,AGAIN=3*864e5,PV=2/* konu listesi sürümü (v1038, G14): başlık eklendikçe artar; eski listeyle hazırlanmış ders yeniden AÇILINCA bir kez daha gönderilir */,MEM=new Map(),HK=new WeakMap();
+const FIS='lexora-gramer-is-v1',FMT='lexora-gramer-depo-v1',MAXL=4,MAXS=150,AGAIN=3*864e5,PV=3/* konu listesi sürümü (v1038, G14): başlık eklendikçe artar; eski listeyle hazırlanmış ders yeniden AÇILINCA bir kez daha gönderilir */,MEM=new Map(),HK=new WeakMap();
 const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('lexora-gramer',1);r.onupgradeneeded=()=>{r.result.createObjectStore('q');r.result.createObjectStore('k')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const get=async(st,k)=>{try{const d=await idb();return await new Promise(ok=>{const g=d.transaction(st).objectStore(st).get(k);g.onsuccess=()=>{ok(g.result==null?null:g.result);d.close()};g.onerror=()=>{ok(null);d.close()}})}catch(e){return null}};
 const put=async(st,rows)=>{const d=await idb();await new Promise((ok,no)=>{const t=d.transaction(st,'readwrite'),o=t.objectStore(st);for(const[k,v]of rows)o.put(v,k);t.oncomplete=()=>{d.close();ok()};t.onerror=t.onabort=()=>{d.close();no(t.error||new Error('Gramer deposu yazılamadı'))}})};

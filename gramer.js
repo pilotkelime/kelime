@@ -391,7 +391,37 @@ Sie hat [keinen] Bruder.|kein,keine,nicht|einen Bruder → keinen Bruder (eril A
 Ich bin [nicht] müde.|kein,keine,nichts|Sıfat nicht ile olumsuzlanır.|Yorgun değilim.
 Wir fahren morgen [nicht] nach Hamburg.|kein,keine,keinen|Yön bildiren öbek nicht ile olumsuzlanır.|Yarın Hamburg'a gitmiyoruz.
 Ich habe [keinen] Hunger.|kein,keine,nichts|der Hunger → keinen Hunger (eril Akkusativ).|Aç değilim.
-Das ist [keine] gute Idee.|kein,keinen,nicht|eine Idee → keine gute Idee (dişil).|Bu iyi bir fikir değil.`]],
+Das ist [keine] gute Idee.|kein,keinen,nicht|eine Idee → keine gute Idee (dişil).|Bu iyi bir fikir değil.`],
+['pron','Personalpronomen (mich · mir)',`Kannst du [mir] bitte helfen?|mich,ich,mein|helfen Dativ ister: mir, dir, ihm.|Bana yardım edebilir misin lütfen?
+Ich besuche [dich] am Wochenende.|dir,du,dein|besuchen Akkusativ ister: mich, dich, ihn.|Hafta sonu seni ziyaret edeceğim.
+Das Buch gehört [ihm].|ihn,er,sein|gehören Dativ ister.|Kitap ona ait.
+Ich sehe [ihn] jeden Tag im Bus.|ihm,er,sein|sehen Akkusativ ister.|Onu her gün otobüste görüyorum.
+Wie geht es [dir] heute?|dich,du,dein|Wie geht es …? kalıbı Dativ ister.|Bugün nasılsın?
+Mein Chef braucht [mich] heute im Büro.|mir,ich,mein|brauchen Akkusativ ister.|Patronumun bugün ofiste bana ihtiyacı var.
+Ich danke [dir] für das Geschenk.|dich,du,dein|danken Dativ ister.|Hediye için sana teşekkür ederim.
+Kommst du mit [mir] ins Kino?|mich,ich,mein|mit her zaman Dativ ister.|Benimle sinemaya gelir misin?
+Das Geschenk ist für [dich].|dir,du,dein|für her zaman Akkusativ ister.|Hediye senin için.
+Ich gehe ohne [ihn] nach Hause.|ihm,er,sein|ohne her zaman Akkusativ ister.|Onsuz eve gidiyorum.
+Wir fahren zu [ihm] nach Berlin.|ihn,er,sein|zu her zaman Dativ ister.|Berlin’e, onun yanına gidiyoruz.
+Die Jacke passt [mir] nicht.|mich,ich,mein|passen Dativ ister.|Ceket bana olmuyor.
+Der Film gefällt [ihr] sehr gut.|sie,ihn,ihre|gefallen Dativ ister; sie → ihr.|Film onun (kadının) çok hoşuna gidiyor.
+Ich kenne [sie] seit zehn Jahren.|ihr,ihnen,ihm|kennen Akkusativ ister.|Onu on yıldır tanıyorum.
+Kannst du [uns] das Salz geben?|wir,unser,ich|geben fiilinde kime sorusu Dativ ister; wir → uns.|Bize tuzu verebilir misin?
+Ich habe [euch] gestern im Park gesehen.|ihr,euer,du|sehen Akkusativ ister; ihr → euch.|Sizi dün parkta gördüm.
+Ich schreibe [ihnen] eine E-Mail.|sie,ihn,es|schreiben fiilinde kime sorusu Dativ ister; sie (çoğul) → ihnen.|Onlara bir e-posta yazıyorum.
+Der Lehrer fragt [mich] nach meinem Namen.|mir,ich,mein|fragen Akkusativ ister.|Öğretmen bana adımı soruyor.
+Schmeckt [dir] die Suppe?|dich,du,dein|schmecken Dativ ister.|Çorba hoşuna gitti mi?
+Das Kind ist krank. Die Mutter bringt [es] zum Arzt.|ihm,er,sein|bringen Akkusativ nesne ister; das Kind → es.|Çocuk hasta. Annesi onu doktora götürüyor.
+Bitte antworte [mir] schnell!|mich,ich,mein|antworten Dativ ister.|Lütfen bana çabuk cevap ver!
+Wir warten auf [dich].|dir,du,dein|warten auf Akkusativ ister.|Seni bekliyoruz.
+Ich wohne bei [ihr].|sie,ihn,es|bei her zaman Dativ ister.|Onun (kadının) yanında oturuyorum.
+Hast du [ihn] schon eingeladen?|ihm,er,sein|einladen Akkusativ ister.|Onu davet ettin mi bile?
+Ich gebe [ihm] das Buch morgen zurück.|ihn,er,sein|zurückgeben fiilinde kime sorusu Dativ ister.|Kitabı ona yarın geri veririm.
+Meine Eltern lieben [mich] sehr.|mir,ich,mein|lieben Akkusativ ister.|Annemle babam beni çok seviyor.
+Das Auto gehört [uns] nicht.|wir,unser,ich|gehören Dativ ister; wir → uns.|Araba bize ait değil.
+Ich verstehe [dich] nicht.|dir,du,dein|verstehen Akkusativ ister.|Seni anlamıyorum.
+Er ist nett. Ich mag [ihn] sehr.|ihm,er,sein|mögen Akkusativ ister.|O iyi biri. Onu çok seviyorum.
+Es tut [mir] leid.|mich,ich,mein|Es tut … leid kalıbı Dativ ister.|Üzgünüm.`]],
 en:[['art','a · an · the',`She is [a] teacher.|an,the,—|Meslek söylerken a/an kullanılır.|O bir öğretmen.
 He ate [an] apple.|a,—|Sesli harfle başlayan kelimeden önce an gelir.|Bir elma yedi.
 I think [the] sun is very strong today.|a,an,—|Tek olan şeyler the alır: the sun, the moon.|Bence bugün güneş çok kuvvetli.
@@ -781,14 +811,43 @@ It's very kind [of] you to help.|from,with,at|Kalıp: it's kind / nice of you.|Y
 The film is based [on] a true story.|at,in,from|Kalıp: based on.|Film gerçek bir hikâyeye dayanıyor.
 He insisted [on] paying the bill.|at,for,to|Kalıp: insist on + -ing.|Hesabı ödemekte ısrar etti.
 Who does this bag belong [to]?|for,at,of|Kalıp: belong to.|Bu çanta kime ait?
-My parents agree [with] you.|to,at,for|Bir kişiyle aynı fikirde olmak: agree with.|Annemle babam seninle aynı fikirde.`]]};
+My parents agree [with] you.|to,at,for|Bir kişiyle aynı fikirde olmak: agree with.|Annemle babam seninle aynı fikirde.`],
+['agr','Özne · fiil uyumu',`Everyone [is] ready for the trip.|are,were,be|everyone, someone, nobody tekil fiil alır.|Herkes geziye hazır.
+My parents [live] in a small village.|lives,is living,has lived|Çoğul özne çoğul fiil alır: my parents live.|Annemle babam küçük bir köyde yaşıyor.
+The news [is] very good today.|are,were,be|news -s ile biter ama tekildir.|Haberler bugün çok iyi.
+People [are] waiting outside the shop.|is,was,be|people çoğuldur ve çoğul fiil alır.|İnsanlar dükkânın önünde bekliyor.
+Each of the students [has] a laptop.|have,are having,having|each of + çoğul isim tekil fiil alır.|Öğrencilerin her birinin bir dizüstü bilgisayarı var.
+One of my friends [works] in a bank.|work,are working,working|one of + çoğul isim: fiil one sözüne uyar ve tekildir.|Arkadaşlarımdan biri bankada çalışıyor.
+The children [were] tired after the game.|was,is,be|children düzensiz çoğuldur ve çoğul fiil alır.|Çocuklar oyundan sonra yorgundu.
+My sister and I [are] going to the cinema.|is,am,be|and ile bağlanan iki özne çoğul fiil alır.|Kız kardeşim ve ben sinemaya gidiyoruz.
+Nobody [knows] the answer.|know,are knowing,knowing|nobody tekil fiil alır.|Cevabı kimse bilmiyor.
+The police [are] looking for the driver.|is,was,be|police her zaman çoğul fiil alır.|Polis sürücüyü arıyor.
+Mathematics [is] my favourite subject.|are,were,be|-s ile biten ders adları tekildir.|Matematik en sevdiğim derstir.
+The books on the table [belong] to the teacher.|belongs,is belonging,has belonged|Fiil araya giren söze değil asıl özneye uyar.|Masadaki kitaplar öğretmene ait.
+The price of the tickets [has] gone up.|have,are,having|Fiil of sözünden sonraki isme değil asıl özneye uyar.|Biletlerin fiyatı arttı.
+My trousers [are] too long.|is,was,be|trousers, jeans, glasses çoğul fiil alır.|Pantolonum çok uzun.
+Every house in this street [has] a garden.|have,are having,having|every + tekil isim tekil fiil alır.|Bu sokaktaki her evin bir bahçesi var.
+Both of my brothers [play] football.|plays,is playing,has played|both çoğul fiil alır.|Erkek kardeşlerimin ikisi de futbol oynuyor.
+The information [was] very useful.|were,are,be|information sayılamaz ve tekil fiil alır.|Bilgi çok yararlıydı.
+Where [do] your grandparents live?|does,is,has|Soruda yardımcı fiil özneye uyar: do your grandparents.|Büyükannenle büyükbaban nerede yaşıyor?
+[Does] your brother speak German?|Do,Are,Have|Tekil öznede soru does ile kurulur.|Erkek kardeşin Almanca konuşuyor mu?
+The furniture in these rooms [looks] old.|look,are looking,have looked|furniture sayılamaz; araya giren çoğul isim fiili değiştirmez.|Bu odalardaki mobilya eski görünüyor.
+Somebody [has] left a bag here.|have,are,having|somebody tekil fiil alır.|Biri buraya bir çanta bırakmış.
+My glasses [were] on the kitchen table.|was,is,be|glasses çoğul fiil alır.|Gözlüğüm mutfak masasının üstündeydi.
+Most of the water [is] clean.|are,were,be|most of + sayılamayan isim tekil fiil alır.|Suyun çoğu temiz.
+Most of the shops [are] closed on Sunday.|is,was,be|most of + çoğul isim çoğul fiil alır.|Dükkânların çoğu pazar günü kapalı.
+The man who lives next door [has] two dogs.|have,are having,having|İlgi cümlesi araya girse de fiil asıl özneye uyar.|Yan evde oturan adamın iki köpeği var.
+The people who work here [are] very friendly.|is,was,be|Fiil asıl özneye uyar: the people … are.|Burada çalışan insanlar çok cana yakın.
+Everything in these boxes [belongs] to me.|belong,are belonging,have belonged|everything tekil fiil alır.|Bu kutulardaki her şey bana ait.
+Her advice [was] always helpful.|were,are,be|advice sayılamaz ve tekil fiil alır.|Onun öğütleri her zaman yararlıydı.
+Twenty per cent of the students [come] from abroad.|comes,is coming,has come|Yüzde + of + çoğul isim çoğul fiil alır.|Öğrencilerin yüzde yirmisi yurt dışından geliyor.
+No one in my family [smokes].|smoke,are smoking,have smoked|no one tekil fiil alır.|Ailemde kimse sigara içmiyor.`]]};
 const GR_N=10,GR_NONE='—',_grB={};
-function grBank(l){if(_grB[l])return _grB[l];const out=[];for(const[tp,name,raw]of GR[l]||[])raw.split('\n').forEach((ln,i)=>{const[s,d,ex,tr]=ln.split('|'),m=/^(.*)\[([^\]]+)\](.*)$/.exec(s||'');if(!m||!d||!ex)return;out.push({id:tp+':'+i,tp,name,pre:m[1],ans:m[2],post:m[3],opts:d.split(',').map(x=>x.trim()).filter(Boolean),ex,tr:tr||''})});return _grB[l]=out}
+function grBank(l){if(_grB[l])return _grB[l];const out=[];for(const[tp,name,raw]of GR[l]||[])raw.split('\n').forEach((ln,i)=>{const[s,d,ex,tr]=ln.split('|'),m=/^(.*)\[([^\]]+)\](.*)$/.exec(s||'');if(!m||!d||!ex)return;out.push({id:tp+':'+i,l,tp,name,pre:m[1],ans:m[2],post:m[3],opts:d.split(',').map(x=>x.trim()).filter(Boolean),ex,tr:tr||''})});return _grB[l]=out}
 function grTopics(l){return(GR[l]||[]).map(([id,name])=>({id,name}))}
 /* v1038 (Pilot 27.12: "konu başlıklarını olabildiğince arttır; gramer deposunda olmayan gramer yapısı olmasın; verilerini tut"; kılavuz G14): KONU ENVANTERİ. Burada yazan başlığın depoda (GR) henüz 30 sorusu yoktur; dersin gramer hazırlığı (G8) bu başlıklarla dersin KENDİ cümlesinden soru yazar. Depo sorusu yazılan başlık buradan silinir ve GR sonuna eklenir (kimlik aynı kalır). Satır: [kimlik, ad, seviye, tek cümle kural]; ad ve kuralda tek tırnak yok (tools/gramer-depo/gramer.py bu satırları okur) */
 const GR_PLAN={en:[
 ['pres','Present simple · continuous','A1','Alışkanlık ve genel gerçek geniş zamanla (he works), şu an süren iş am / is / are + -ing ile anlatılır.'],
-['agr','Özne · fiil uyumu','A1','Tekil özne tekil fiil alır (he has, everyone is); çoğul özne çoğul fiil alır (people have).'],
 ['quest','Soru ve olumsuz kurma (do · does · did)','A1','Soru ve olumsuzda do / does / did gelir ve fiil yalın kalır; be ve modal fiiller öne geçer.'],
 ['pron','Zamirler (me · my · mine · myself)','A1','Özne I, nesne me, iyelik sıfatı my, iyelik zamiri mine, dönüşlü myself.'],
 ['noun','İsim: çoğul · sayılabilen / sayılamayan','A1','Düzensiz çoğullar (children, people) ve sayılamayan isimler (advice, information) a / an ve -s almaz.'],
@@ -811,9 +870,27 @@ const GR_PLAN={en:[
 ['caus','Ettirgen (have / get something done)','B2','İşi başkasına yaptırmak: have / get + nesne + 3. hâl; have + kişi + yalın fiil, get + kişi + to + fiil.'],
 ['part','Participle yapıları (-ing · -ed kısaltmaları)','B2','Kısaltılmış yan cümlede etken anlam -ing, edilgen anlam 3. hâl ile verilir.'],
 ['subj','Öneri ve dilek kalıpları (suggest that · it is time)','B2','suggest / insist / recommend that + özne + yalın fiil; it is time + geçmiş zaman.'],
-['inv','Devrik yapı · vurgu (inversion · cleft)','C1','Never, Not only, Hardly gibi olumsuz sözle başlayan cümlede yardımcı fiil özneden önce gelir.']],
+['inv','Devrik yapı · vurgu (inversion · cleft)','C1','Never, Not only, Hardly gibi olumsuz sözle başlayan cümlede yardımcı fiil özneden önce gelir.'],
+['havegot','have got','A1','have got sahip olmayı anlatır; soru ve olumsuzu do olmadan kurulur: Have you got …? I haven’t got …'],
+['edadj','-ed · -ing sıfatları','A2','-ed kişinin ne hissettiğini (bored), -ing o duyguya neyin yol açtığını (boring) anlatır.'],
+['fewl','few · a few · little · a little','A2','a few / a little biraz demektir; yalın few / little neredeyse hiç demektir; few sayılabilen, little sayılamayan isimle.'],
+['adjprep','Sıfat + edat · fiil + edat','A2','Birçok sıfat ve fiil sabit edat ister: interested in, afraid of, depend on, listen to.'],
+['stat','Durum fiilleri (stative verbs)','B1','know, want, believe, own gibi durum fiilleri -ing ile sürekli biçimde kullanılmaz.'],
+['deduc','Çıkarım: must · might · can’t (+ have)','B1','must kesin, might olası, can’t olanaksız çıkarımdır; geçmiş için modal + have + 3. hâl.'],
+['able','could · was able to · managed to','B1','Geçmişte genel yetenek could ile, tek seferlik başarı was able to / managed to ile söylenir.'],
+['grad','Pekiştirme (very · absolutely · much + -er)','B1','very derecelenen sıfatla, absolutely uç sıfatla kullanılır; karşılaştırma much / far / a bit ile pekişir.'],
+['aslike','as · like','B1','like + isim benzerlik bildirir; as + isim görev ya da rol bildirir, as + cümle gibi demektir.'],
+['both','both · either · neither · all · none','B1','both ikisi de, either ikisinden biri, neither ikisi de değil demektir; either ve neither tekil isim alır.'],
+['futp','Future continuous · future perfect','B2','will be + -ing gelecekte o anda sürecek işi, will have + 3. hâl o ana kadar bitmiş olacak işi anlatır.'],
+['mixc','Third · mixed conditional','B2','Geçmişteki gerçek dışı koşul: if + had + 3. hâl, would have + 3. hâl; karışık tipte koşul geçmiş, sonuç şimdidir.'],
+['repv','Aktarma fiilleri (reporting verbs)','B2','Her aktarma fiili kendi kalıbını ister: offer to do, suggest doing, advise someone to do, deny doing.'],
+['nondef','Defining · non-defining relative clause','B2','Ek bilgi veren ilgi cümlesi virgülle ayrılır ve that almaz; who ya da which kullanılır.'],
+['perfc2','Past perfect continuous','B2','Geçmişteki bir andan önce bir süredir devam eden iş had been + -ing ile anlatılır.'],
+['ellip','Ellipsis · substitution (so · do so · one)','C1','Tekrarı önlemek için bilinen söz atılır ya da so, do so, one, not ile karşılanır.'],
+['emph','Vurgu: emphatic do','C1','Olumlu cümlede vurgu için do / does / did + yalın fiil kullanılır: I do hope so.'],
+['advpass','İleri edilgen (is said to · it is believed that)','C1','Görüş ve söylenti edilgenle aktarılır: He is said to be rich; It is believed that …'],
+['nounm','İsim tamlaması (noun + noun)','C1','İsim isimden önce sıfat gibi kullanılır ve tekil kalır: a shoe shop, a ten-minute walk.']],
 de:[
-['pron','Personalpronomen (mich · mir)','A1','Kişi zamiri hâle göre değişir: ich / mich / mir, du / dich / dir, er / ihn / ihm, sie / sie / ihr.'],
 ['poss','Possessivartikel (mein · dein · sein · ihr)','A1','İyelik artikeli ein gibi çekilir: mein Vater, meine Mutter, meinen Vater, meinem Vater.'],
 ['plural','Plural','A1','Çoğul isme göre -e, -er, -n / -en, -s alır ya da ünlüsü değişir; çoğulun artikeli die, Dativde isim -n alır.'],
 ['imp','Imperativ','A1','du için kök (Komm!), ihr için -t (Kommt!), Sie için mastar + Sie (Kommen Sie!).'],
@@ -835,13 +912,47 @@ de:[
 ['partadj','Partizip als Adjektiv','B2','Partizip I (-end) süren etken işi, Partizip II bitmiş ya da edilgen işi anlatır ve sıfat eki alır.'],
 ['doppel','Zweiteilige Konnektoren (sowohl … als auch)','B2','sowohl … als auch, entweder … oder, weder … noch, nicht nur … sondern auch, je … desto.'],
 ['konj1','Konjunktiv I (indirekte Rede)','C1','Aktarılan sözde Konjunktiv I kullanılır (er sei, er habe); biçim Präsens ile aynıysa Konjunktiv II gelir.'],
-['nomv','Nominalisierung · Nomen-Verb-Verbindungen','C1','Yan cümle isim öbeğine çevrilir (weil es regnet → wegen des Regens); kalıplar: eine Entscheidung treffen.']]};
+['nomv','Nominalisierung · Nomen-Verb-Verbindungen','C1','Yan cümle isim öbeğine çevrilir (weil es regnet → wegen des Regens); kalıplar: eine Entscheidung treffen.'],
+['lokal','Lokale Präpositionen (aus · bei · nach · zu · von)','A1','aus, bei, mit, nach, von, zu her zaman Dativ ister; şehir ve ülkeye nach, kişiye zu, kişinin yanında bei.'],
+['dakk','Verben mit Dativ und Akkusativ','A2','İki nesnede isimler Dativ + Akkusativ sırasıyla, zamirler Akkusativ + Dativ sırasıyla dizilir: Ich gebe es ihm.'],
+['modpr','Modalverben im Präteritum','A2','Modal fiillerin geçmişi Präteritum ile söylenir ve ünlü inceltmesi düşer: konnte, musste, durfte, wollte.'],
+['perfge','Perfekt ohne ge- · trennbare Verben','A2','be-, ver-, er-, ent- ile başlayan ve -ieren ile biten fiiller ge- almaz; ayrılabilen fiilde ge- araya girer: eingekauft.'],
+['alswenn','Temporalsätze (als · wenn · bevor · nachdem · während)','B1','Geçmişteki tek olay als, tekrarlanan olay ve şimdi ya da gelecek wenn ile; nachdem daha önceki zamanı ister.'],
+['passmod','Passiv mit Modalverb','B1','Modal fiil çekilir, sonda Partizip II + werden durur: Das muss gemacht werden.'],
+['brauch','brauchen + zu','B1','nicht / nur brauchen + zu + mastar, nicht müssen anlamına gelir.'],
+['ohnezu','ohne … zu · (an)statt … zu','B1','Özne aynıysa ohne … zu yapmadan, (an)statt … zu yapacak yerde demektir.'],
+['konj2v','Konjunktiv II der Vergangenheit','B2','Geçmişteki gerçek dışı durum hätte / wäre + Partizip II ile anlatılır.'],
+['indem','Modalsätze (indem · dadurch, dass)','B2','Bir işin hangi yolla yapıldığı indem ya da dadurch, dass yan cümlesiyle söylenir; fiil sonda durur.'],
+['passers','Passiversatz · Zustandspassiv','B2','Edilgen anlam sein + zu + mastar, sich lassen + mastar, -bar ve man ile de verilir; sein + Partizip II sonucu anlatır.'],
+['konsek','Konsekutiv- und Konzessivsätze (sodass · obwohl · trotz)','B2','Sonuç sodass / so … dass ile, karşıtlık obwohl + yan cümle, trotz + Genitiv, trotzdem + fiil ile söylenir.'],
+['advers','Adversative Konnektoren (während · dagegen · jedoch)','B2','İki durum während yan cümlesiyle ya da dagegen, jedoch, hingegen zarflarıyla karşılaştırılır.'],
+['alsob','Irreale Vergleichssätze (als ob)','B2','als ob / als wenn ile kurulan gerçek dışı karşılaştırmada Konjunktiv II gelir ve fiil sonda durur.'],
+['partik','Modalpartikeln (doch · ja · mal · denn)','B2','Vurgusuz küçük sözler cümlenin tonunu değiştirir: denn soruda ilgi, mal emirde yumuşatma, doch itiraz ya da hatırlatma.'],
+['nadjp','Nomen und Adjektive mit Präposition','B2','İsim ve sıfatlar da sabit edat ister: Angst vor + Dativ, Interesse an + Dativ, stolz auf + Akkusativ.'],
+['tekamolo','Angaben im Mittelfeld (te-ka-mo-lo)','B2','Cümle ortasında zarfların olağan sırası zaman, neden, tarz, yerdir.'],
+['futur2','Futur II','B2','werden + Partizip II + haben / sein gelecekte bitmiş olacak işi ya da geçmişle ilgili tahmini anlatır.'],
+['relwas','Relativsätze mit was · wo · Präposition','B2','alles, etwas, nichts ve bütün bir cümleden sonra was gelir; edat ilgi zamirinden önce durur.'],
+['submod','Subjektive Modalverben','C1','Modal fiil konuşanın tahminini ya da başkasının iddiasını da bildirir: Er muss krank sein; Er soll reich sein.'],
+['partatt','Erweitertes Partizipialattribut','C1','İsmin önündeki genişletilmiş Partizip öbeği bir Relativsatz’ın yerini tutar: die gestern gelieferte Ware.']]};
 function grTopicsAll(l){return[...grTopics(l),...(GR_PLAN[l]||[]).map(([id,name,lv,rule])=>({id,name,lv,rule,plan:1}))]}
 function gramLang(){let l='';try{const s=lessonWordStudy;if(s&&s.lesson)l=s.lesson.l;else l=dkParse(studyDeck).lg}catch(_){}return GR[l]?l:lang()}
 function grSt(l){const g=D.gram=D.gram||{},s=g[l]=g[l]||{};s.t=s.t||{};s.q=s.q||{};s.off=s.off||{};return s}
 function grLv(l,tp){return(grSt(l).t[tp]||{}).lv||1}
+/* v1077 (kılavuz G15; Pilot 27.12: "bütün seviyeler için olsun; zorluğu seviyeme göre ayarla; alt seviyelerden birkaç soru sor, hata varsa o seviyedeki boşluğu doldur"). Her konunun bir CEFR basamağı vardır; kullanıcı seviyesini çalışma ayarlarından seçer (D.gram[dil].ul). Seçilmemişse tur eskisi gibi kurulur. */
+const GR_CEFR=['A1','A2','B1','B2','C1','C2'],GR_LV={de:{art:'A1',konj:'A1',wo:'A1',modalv:'A1',trenn:'A1',neg:'A1',pron:'A1',kasus:'A2',perf:'A2',konn:'A2',adj:'A2',konj2:'B1',dpass:'B1',gen:'B1'},en:{art:'A1',prep:'A1',agr:'A1',modal:'A2',comp:'A2',quant:'A2',would:'B1',tense:'B1',pass:'B1',ger:'B1',link:'B1',rel:'B1',rep:'B1',cond:'B1'}};
+function grTpLv(l,tp){let v=(GR_LV[l]||{})[tp];if(!v){const p=(GR_PLAN[l]||[]).find(r=>r[0]===tp);v=p&&p[2]}const i=GR_CEFR.indexOf(v);return i<0?2:i}
+function grUL(l){return GR_CEFR.indexOf(grSt(l).ul)}
+function grGaps(l){const S=grSt(l);return grTopicsAll(l).filter(t=>(S.t[t.id]||{}).gap)}
+function grSetUL(v){const l=gramLang(),S=grSt(l);if(GR_CEFR.includes(v))S.ul=v;else{delete S.ul;for(const k in S.t){delete S.t[k].gap;delete S.t[k].g}}soChanged('gram')}
+/* Seviyeli tur (10 soru): boşluk bulunan konulardan en çok 4, alt seviyelerden 3 yoklama, bir üst seviyeden 1, kalanı kullanıcının seviyesi ve bir altı. O seviyede depo konusu yoksa en yakın alt seviye alınır. */
+function grPickLv(l,u){const S=grSt(l),B=grBank(l),T=grTopics(l).filter(t=>!S.off[t.id]),lv=t=>grTpLv(l,t.id),rank=x=>{const v=S.q[x.id];return v===0?0:v===undefined?1:1+v},used=new Set(),out=[];
+ const take=(G,n)=>{G=G.slice();for(let k=0;k<n&&G.length&&out.length<GR_N;){const W=G.map(t=>5-grLv(l,t.id)),sum=W.reduce((a,b)=>a+b,0);let r=Math.random()*sum,i=0;while(i<G.length-1&&(r-=W[i])>=0)i++;const it=mix(B.filter(x=>x.tp===G[i].id&&!used.has(x))).sort((a,b)=>rank(a)-rank(b))[0];if(it){used.add(it);out.push(it);k++}else G.splice(i,1)}};
+ const gap=T.filter(t=>(S.t[t.id]||{}).gap),rest=T.filter(t=>!gap.includes(t));let cur=rest.filter(t=>lv(t)<=u&&lv(t)>=u-1);
+ if(!cur.length&&rest.length){const lo=rest.filter(t=>lv(t)<u),P=lo.length?lo:rest,m=lo.length?Math.max(...P.map(lv)):Math.min(...P.map(lv));cur=P.filter(t=>lv(t)===m)}
+ const low=rest.filter(t=>!cur.includes(t)&&lv(t)<u),up=rest.filter(t=>!cur.includes(t)&&lv(t)===u+1);
+ take(gap,Math.min(4,gap.length*2));take(low,3);take(up,1);take(cur,GR_N);take(T,GR_N);return mix(out).slice(0,GR_N)}
 // Tur: zayıf konudan daha çok soru; konu içinde önce son yanlış yapılan, sonra hiç sorulmayan, sonra az bilinen
-function grPick(l){const S=grSt(l),B=grBank(l),T=grTopics(l).filter(t=>!S.off[t.id]),W=T.map(t=>5-grLv(l,t.id)),sum=W.reduce((a,b)=>a+b,0)||1,out=[];
+function grPick(l){const U=grUL(l);if(U>=0)return grPickLv(l,U);const S=grSt(l),B=grBank(l),T=grTopics(l).filter(t=>!S.off[t.id]),W=T.map(t=>5-grLv(l,t.id)),sum=W.reduce((a,b)=>a+b,0)||1,out=[];
  const rank=x=>{const v=S.q[x.id];return v===0?0:v===undefined?1:1+v};
  T.forEach((t,i)=>{const n=Math.max(1,Math.round(GR_N*W[i]/sum)),it=mix(B.filter(x=>x.tp===t.id)).sort((a,b)=>rank(a)-rank(b));out.push(...it.slice(0,n))});/* v1014: konu sayısı arttı; tur 10'dan kısa kalırsa açık konulardan tamamlanır */if(out.length<GR_N){const on=new Set(T.map(t=>t.id)),rest=mix(B.filter(x=>on.has(x.tp)&&!out.includes(x))).sort((a,b)=>rank(a)-rank(b));out.push(...rest.slice(0,GR_N-out.length))}return mix(out).slice(0,GR_N)}
 function gramPlay(p){const l=gramLang();if(!GR[l]){p.innerHTML=`<div class="box">Gramer soruları şimdilik İngilizce ve Almanca için hazır. ${esc(LNAME[l]||l)} sonra eklenecek.</div>`;return}
@@ -863,15 +974,16 @@ function gramAns(j){if(!q||q.sm!=='gram'||q.done)return;const x=q.cur,l=q.gr,S=g
  const T=S.t[x.tp]=S.t[x.tp]||{lv:1,c:0};if(ok){T.c=Math.max(T.c,0)+1;if(T.c>=4){T.lv=Math.min(4,T.lv+1);T.c=0}if(!x.les)S.q[x.id]=(S.q[x.id]||0)+1;q.ok++}else{T.c=Math.min(T.c,0)-1;if(T.c<=-2){T.lv=Math.max(1,T.lv-1);T.c=0}if(!x.les)S.q[x.id]=0;q.bad++;
   // aynı kural başka bir cümleyle iki soru sonra yeniden gelir
   const more=mix(grBank(l).filter(y=>y.tp===x.tp&&!q.list.includes(y)))[0];if(more&&q.list.length<GR_N+4)q.list.splice(Math.min(q.list.length,q.i+3),0,more)}
+ /* v1077 (G15): seviyenin altındaki konuda yanlış = boşluk; o konu sonraki turlarda öne alınır, dört doğru üst üste boşluğu kapatır */{const U=grUL(l),tp=String(x.tp||'');if(U>=0&&!tp.startsWith('L-')){if(!ok&&grTpLv(l,tp)<U){if(!T.gap)(q.gapNew=q.gapNew||[]).push(tp);T.gap=1;T.g=0}else if(ok&&T.gap){T.g=(T.g||0)+1;if(T.g>=4){delete T.gap;delete T.g}}else if(!ok&&T.gap)T.g=0}}
  const R=q.res[x.tp]=q.res[x.tp]||[0,0];R[ok?0:1]++;save();
  $('#sf').innerHTML=grResHtml(x,l,j);/* sıkışık yerleşimle ölçüldüyse öyle kalır: yoksa cümle 2–3 px oynuyordu */if(!$('#p').classList.contains('fit1'))lFit();
  if(so().gsnd!==false)gramSay();
  if(ok)smAuto(keep,x.pre+x.ans+x.post+x.ex+x.tr)}
 // v1025 (Pilot 26.12: "cümle otomatik okunuyor, seçenekli olmalı"): Çalışma ayarları › Cümleyi otomatik oku (so().gsnd). Kapalıyken cevaptan sonra üstteki hoparlörle dinlenir
 function gramSay(){try{const x=q&&q.sm==='gram'&&q.done&&q.cur;if(x)speak((x.pre+(x.ans===GR_NONE?'':x.ans)+x.post).replace(/\s+/g,' '),q.gr)}catch(_){}}
-function grEnd(p){const l=q.gr,n=q.ok+q.bad,pc=n?Math.round(100*q.ok/n):0;p.innerHTML=smShell('<small>Gramer</small>',`<div class="sm-big">%${pc}</div><div>${q.ok} doğru · ${q.bad} yanlış</div><div class="gr-res">${[...grTopicsAll(l),...Object.keys(GRL).map(k=>({id:'L-'+k,name:GRL[k][0]}))].filter(t=>q.res[t.id]).map(t=>`<div><span class="lvc l${grLv(l,t.id)}">${grLv(l,t.id)}</span><b>${esc(t.name)}</b><small>${q.res[t.id][0]} doğru · ${q.res[t.id][1]} yanlış</small></div>`).join('')}</div>`,'<button type="button" class="known" onclick="q=null;draw()">↺ Yeni tur</button>')}
+function grEnd(p){const l=q.gr,n=q.ok+q.bad,pc=n?Math.round(100*q.ok/n):0;p.innerHTML=smShell('<small>Gramer</small>',`<div class="sm-big">%${pc}</div><div>${q.ok} doğru · ${q.bad} yanlış</div><div class="gr-res">${[...grTopicsAll(l),...Object.keys(GRL).map(k=>({id:'L-'+k,name:GRL[k][0]}))].filter(t=>q.res[t.id]).map(t=>`<div><span class="lvc l${grLv(l,t.id)}">${grLv(l,t.id)}</span><b>${esc(t.name)}</b><small>${q.res[t.id][0]} doğru · ${q.res[t.id][1]} yanlış</small></div>`).join('')}</div>${(q.gapNew||[]).length?`<p class="gr-note gr-gap">Alt seviyede boşluk bulundu: ${q.gapNew.map(tp=>esc((grTopicsAll(l).find(t=>t.id===tp)||{}).name||tp)).join(', ')}. Sonraki turlarda bu konulardan daha çok soru gelir.</p>`:''}`,'<button type="button" class="known" onclick="q=null;draw()">↺ Yeni tur</button>')}
 // Çark menüsü: konular (aç/kapa) ve seviyeleri
-function grSoHtml(){const l=gramLang(),S=grSt(l);if(!GR[l])return'';return`<div class="sorow so-qtypes gr-so" role="group" aria-label="Gramer konuları"><span class="so-qlabel">Konular · ${esc(LNAME[l]||l)}</span>${grTopics(l).map(t=>`<label><input type="checkbox" data-t="${t.id}" ${S.off[t.id]?'':'checked'} onchange="grTopicSet(this)"> ${esc(t.name)} <span class="lvc l${grLv(l,t.id)}">${grLv(l,t.id)}</span></label>`).join('')}</div><p class="gr-note">Dört doğru üst üste konunun seviyesini yükseltir. Zayıf konudan daha çok soru gelir.</p>${grDataHtml(l)}<label class="so-audio"><input type="checkbox" ${so().gsnd!==false?'checked':''} onchange="so().gsnd=this.checked;save()"><span>${lxIcon('speaker','solo')}</span><span><b>Cümleyi otomatik oku</b><small>Soru bitince cümleyi seslendirir; yalnız Gramer için</small></span></label>`}
+function grSoHtml(){const l=gramLang(),S=grSt(l);if(!GR[l])return'';const U=grUL(l),G=grGaps(l);return`<label class="gr-ul"><span><b>Seviyem · ${esc(LNAME[l]||l)}</b><small>Sorular bu seviyeye göre seçilir; alt seviyelerden de birkaç soru gelir, yanlış çıkarsa o konu öne alınır</small></span><select aria-label="Seviyem" onchange="grSetUL(this.value)"><option value="">Seçilmedi</option>${GR_CEFR.map((c,i)=>`<option value="${c}" ${i===U?'selected':''}>${c}</option>`).join('')}</select></label>${G.length?`<p class="gr-note gr-gap">Boşluk bulunan konular: ${G.map(t=>esc(t.name)).join(', ')}</p>`:''}<div class="sorow so-qtypes gr-so" role="group" aria-label="Gramer konuları"><span class="so-qlabel">Konular · ${esc(LNAME[l]||l)}</span>${grTopics(l).map(t=>`<label><input type="checkbox" data-t="${t.id}" ${S.off[t.id]?'':'checked'} onchange="grTopicSet(this)"> ${esc(t.name)} <small class="gr-cefr">${GR_CEFR[grTpLv(l,t.id)]}</small> <span class="lvc l${grLv(l,t.id)}">${grLv(l,t.id)}</span></label>`).join('')}</div><p class="gr-note">Dört doğru üst üste konunun seviyesini yükseltir. Zayıf konudan daha çok soru gelir.</p>${grDataHtml(l)}<label class="so-audio"><input type="checkbox" ${so().gsnd!==false?'checked':''} onchange="so().gsnd=this.checked;save()"><span>${lxIcon('speaker','solo')}</span><span><b>Cümleyi otomatik oku</b><small>Soru bitince cümleyi seslendirir; yalnız Gramer için</small></span></label>`}
 /* v1038 (kılavuz G14): gramer verileri. Hazırlanan derslerde hangi konudan kaç soru yazıldı, depoda sorusu olmayan başlıklar, listede hiç olmayan yapılar (görev bildirir) */
 function grDataHtml(l){try{if(!window.lxGramDepo||!lxGramDepo.stats)return'';const s=lxGramDepo.stats(l),A=grTopicsAll(l),pl=A.filter(t=>t.plan).length,row=t=>{const c=s.tp[t.id];return c?`<li><b>${esc(t.name)}</b>${t.plan?' <i>depoda yok</i>':''} <small>${c[0]} ders · ${c[1]} soru</small></li>`:''},R=A.map(row).join(''),no=A.filter(t=>!s.tp[t.id]).length;
  return`<details class="gr-data"><summary>Gramer verileri</summary><p>${A.length} konu başlığı: ${A.length-pl} tanesinin depoda sorusu var, ${pl} tanesi şimdilik yalnız dersin cümlesinden sorulur.</p><p>Hazırlanan ders: ${s.les} · hazır soru: ${s.q}${s.les?` · derslerde henüz görülmeyen başlık: ${no}`:''}</p>${R?`<ul>${R}</ul>`:''}${s.x.length?`<p><b>Listede olmayan yapılar</b> (eklenecek):</p><ul>${s.x.map(z=>`<li>${esc(z.n)} <small>${z.c} ders</small></li>`).join('')}</ul>`:''}</details>`}catch(_){return''}}
