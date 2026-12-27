@@ -1,0 +1,23 @@
+// v1071: konuk GERÇEK eşitleme koduyla kendi hesabına yazar (kendiliğinden), sıfırlama hesabı ve cihazı boşaltır, sonra yine kendiliğinden eşitlenir. Dosya tutan sahte Drive; geçersiz anahtar 401 alır.
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
+(async()=>{const b=await chromium.launch({args:['--no-sandbox']}),p=await(await b.newContext({serviceWorkers:'block',viewport:{width:800,height:1205}})).newPage(),F=new Map(),H={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*','access-control-expose-headers':'*'};let id=0,bad=0,seen=new Set();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.route(/^https?:\/\/(?!localhost)/,async r=>{const q=r.request(),u=new URL(q.url()),js=(o,s=200)=>r.fulfill({status:s,headers:H,contentType:'application/json',body:JSON.stringify(o)});if(q.method()==='OPTIONS')return r.fulfill({status:204,headers:H});
+ if(/\/status$/.test(u.pathname))return js({ok:true});if(/\/refresh$/.test(u.pathname))return js({access_token:'AT',expires_in:3600});
+ if(!/googleapis\.com$/.test(u.host))return r.abort();if(q.headers().authorization!=='Bearer AT'){bad++;return js({},401)}
+ if(u.pathname.endsWith('/startPageToken'))return js({startPageToken:'1'});if(u.pathname.endsWith('/changes'))return js({changes:[],newStartPageToken:'1'});if(u.pathname.endsWith('/about'))return js({user:{emailAddress:'k@example.com'}});
+ if(u.pathname.endsWith('/generateIds'))return js({ids:Array.from({length:+u.searchParams.get('count')||1},()=>'g'+(++id))});
+ const fid=(u.pathname.split('/files/')[1]||'').split('/')[0];
+ if(u.pathname.startsWith('/upload/')){const raw=q.postDataBuffer(),t=raw.toString('latin1'),bd=((q.headers()['content-type']||'').split('boundary=')[1]||'').replace(/"/g,'');if(!bd){return js({},400)}const a=t.indexOf('\r\n\r\n')+4,e=t.indexOf('\r\n--'+bd,a),m=JSON.parse(Buffer.from(t.slice(a,e),'latin1').toString()),c=t.indexOf('\r\n\r\n',e)+4,i=fid||m.id||'f'+(++id),o={...(F.get(i)||{}),...m,id:i};o.body=Buffer.from(t.slice(c,t.lastIndexOf('\r\n--'+bd)),'latin1');F.set(i,o);seen.add(o.name);return js({id:i,name:o.name,appProperties:o.appProperties||{}})}
+ if(q.method()==='DELETE'){F.delete(fid);return r.fulfill({status:204,headers:H})}
+ if(fid){const f=F.get(fid);if(!f)return js({},404);return u.searchParams.get('alt')==='media'?r.fulfill({status:200,headers:H,body:f.body}):js({id:f.id,name:f.name,appProperties:f.appProperties||{}})}
+ const Q=u.searchParams.get('q')||'';return js({files:Q?[]:[...F.values()].map(f=>({id:f.id,name:f.name,size:String(f.body.length),appProperties:f.appProperties||{},modifiedTime:'2026-01-01T00:00:00Z'}))})});
+const G=async()=>{await p.goto('http://localhost:8123/index.html?davet=1');await p.waitForFunction(()=>window.booted&&localStorage.getItem('lexora-konuk')==='1'&&!D.texts.length)};await G();
+await p.evaluate(async()=>{localStorage.setItem('lexora-gc-srv','1');localStorage.setItem('lexora-konuk-hesap','k@example.com');localStorage.setItem('lexora-grt',JSON.stringify({rt:'R',cid:localStorage.getItem('lexora-gclient'),scopes:lxG.SCOPES,email:'k@example.com',at:1}));D.words['en:sea']={w:'sea',l:'en',s:1,lv:2,tr:'deniz'};D.texts.push({id:'k1',l:'en',n:'Dersim',t:'The sea is calm.',src:'web'});ensureCourses();save();await flush()});
+await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>+localStorage.getItem('lexora-gsynclast')>0,null,{timeout:60000}).catch(async()=>{console.log(await p.evaluate(()=>localStorage.getItem('lexora-gsyncerr')),[...seen].slice(0,5));throw new Error('ilk eşitleme kendiliğinden bitmedi')});
+assert.ok(F.size>0&&seen.has('L-k1'));assert.strictEqual(bad,0);const n=F.size;
+// sıfırla: düğmenin kendisi
+await p.evaluate(()=>lxGuest.resetAsk());assert.ok(/k@example\.com hesabından silinir/.test(await p.textContent('#lxkMsg')));
+await p.waitForTimeout(1200);await p.click('#lxkGo');for(let i=0;i<80&&F.size;i++)await p.waitForTimeout(100);await p.waitForTimeout(1500);assert.strictEqual(F.size,0,'hesap boş');assert.strictEqual(bad,0);
+await p.waitForFunction(()=>window.booted&&!D.texts.length);assert.deepStrictEqual(await p.evaluate(()=>[Object.keys(D.words).length,lxGuest(),lxG.info().email]),[0,true,'k@example.com']);
+await p.waitForFunction(()=>+localStorage.getItem('lexora-gsynclast')>0,null,{timeout:60000});assert.ok(!F.has('L-k1'));assert.strictEqual(await p.evaluate(()=>D.texts.length+Object.keys(D.words).length),0,'eski kayıt geri gelmedi');assert.deepStrictEqual(er,[]);
+console.log('konuk-esitle-v1071 OK',n);await b.close()})().catch(e=>{console.error(e);process.exit(1)});
