@@ -2269,3 +2269,8 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - Kaynak: Texas Üniversitesi COERLL. "Deutsch im Blick" (CC BY 4.0): 115 anadili Almanca röportaj (veri/dib.json, ty "Deutsche und Schweizer"); video https://media.la.utexas.edu/dib/video/<f>.mp4. "Spanish Proficiency Exercises" (CC BY 3.0): 186 yazı (veri/spe.json; beg=A1–A2, int=A2–B1); video https://media.coerll.utexas.edu/spe/mp4/<f>.mp4 (henüz açıldığı görülmedi).
 - Sunucu art arda istekte ağı saatlerce kapatıyor (~250 istek/kısa süre). Tek tek, en az 30 sn arayla indir; "Failed to fetch" gelince saatlerce bekle, tekrar deneme döngüsü kurma. CORS yok: Whisper, media.la.utexas.edu kökenindeki sekmede çalışmalı.
 - Zamanı çıkarılan 10/115 Almanca. Köşeli parantez = kaynağın düzeltmesi. Amerikalı öğrenci videoları alınmaz (dil hatalı). Telefon numaraları metne yazılmaz.
+
+## 28.12.2026 — v1117: ders hazırlığının yedek yolları (O56) — Pilot 12:15
+- `lxHaz.need()` hangi dersin telefonda hazırlanacağını seçer; `local()` 22 kelimelik parçalar (`lxCumAnlam.part`). Karar `a:2`; ajanınki `a:1` öne geçer. `anPrep.by[id]`: ajan | ai | el. `anPrep.no=1`: sunucu 403 verdi (ajan bu kullanıcının değil).
+- Yeni ders `fresh()` ile bulunur; `anPrep.tl` / `tp` uygulama kapanınca kaçan dersi ve altyazı bekleyen videoyu yakalar.
+- Sohbetten kurulan zamanlanmış görevde API tetikleyicisi yok; anında başlatma için claude.ai/code/routines üzerinden ayrı görev gerekir.
