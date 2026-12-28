@@ -431,7 +431,7 @@ async function qRestore(b){const e=document.getElementById('lxQbList'),when=new 
  try{const o=await qRead(b.dataset.f,b.dataset.r);
   m.textContent='Geri yükleniyor…';await qApply(o);go('lib');toast('✅ '+when+' yedeği geri yüklendi: '+o.words.toLocaleString('tr')+' kelime. Drive eşitlemesi duraklatıldı.',6000)}
  catch(x){m.textContent='Geri yüklenemedi: '+x.message;document.querySelectorAll('#lxQbList button').forEach(x=>x.disabled=false)}}
-window.lxDrv={ftok,fapi,getAgain,q,calm,qDir,DV3,UP3,FS,FT};window.lxDrvTx={dirs,outPut,api,sig};/* v1022: gramer hazırlığı (gramerdepo.js) aynı klasörleri ve aynı yükleme yolunu kullanır */
+window.lxDrv={ftok,fapi,getAgain,q,calm,qDir,DV3,UP3,FS,FT};window.lxDrvTx={dirs,outPut,api,sig,mkdir};/* v1022: gramer hazırlığı (gramerdepo.js) aynı klasörleri ve aynı yükleme yolunu kullanır */
 window.lxQuick={latest:qLatest,now:()=>qBackup(true),auto:qAuto,list:qList,restore:qRestore,err:()=>qSt().err||''};
 setTimeout(qAuto,90000);setInterval(qAuto,30*60000);
 })();

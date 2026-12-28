@@ -63,8 +63,7 @@ export default {
       try { b = await request.json(); } catch { return err('Geçersiz JSON.', 400); }
       try {
         const g = await fetch('https://www.googleapis.com/drive/v3/files/' + JOB_FOLDER + '?fields=ownedByMe', { headers: { Authorization: 'Bearer ' + String(b.token || '') }, signal: AbortSignal.timeout(15000) });
-        if (!g.ok || !(await g.json()).ownedByMe) return err('Yetki yok.', 403);
-        const r = await fetch(API + 'claude_code/routines/' + encodeURIComponent(env.ROUTINE_ID) + '/fire', { method: 'POST', headers: { Authorization: 'Bearer ' + env.ROUTINE_TOKEN, 'anthropic-version': '2023-06-01', 'anthropic-beta': 'experimental-cc-routine-2026-04-01', 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(30000) });
+        const own = g.ok && !!(await g.json()).ownedByMe, text = own ? '' : await guestJobs(String(b.token || ''), b.jobs); if (!own && !text) return err('Yetki yok.', 403); const r = await fetch(API + 'claude_code/routines/' + encodeURIComponent(env.ROUTINE_ID) + '/fire', { method: 'POST', headers: { Authorization: 'Bearer ' + env.ROUTINE_TOKEN, 'anthropic-version': '2023-06-01', 'anthropic-beta': 'experimental-cc-routine-2026-04-01', 'Content-Type': 'application/json' }, body: JSON.stringify(text ? { text } : {}), signal: AbortSignal.timeout(30000) });
         return json({ ok: r.ok }, r.ok ? 200 : r.status === 429 ? 429 : 502);
       } catch (e) { return err('Görev başlatılamadı.', 502); }
     }
@@ -93,3 +92,5 @@ export default {
     return err('Bulunamadı.', 404);
   }
 };
+// Guest users (v1146): only a registered guest (SHA-256 of the lower-case e-mail), only job files the guest owns; the task gets their ids and names, nothing else.
+async function guestJobs(token, jobs) { const get = async p => { const r = await fetch('https://www.googleapis.com/drive/v3/' + p, { headers: { Authorization: 'Bearer ' + token }, signal: AbortSignal.timeout(15000) }); return r.ok ? r.json() : null; }; const me = await get('about?fields=user(emailAddress)'), mail = String(me && me.user && me.user.emailAddress || '').trim().toLowerCase(); if (!mail) return ''; const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(mail)))].map(x => x.toString(16).padStart(2, '0')).join(''); if (!GUESTS.has(h)) return ''; const out = []; for (const id of [...new Set(Array.isArray(jobs) ? jobs : [])].slice(0, 6)) { if (!/^[\w-]{10,90}$/.test(String(id))) continue; const f = await get('files/' + id + '?fields=name,ownedByMe,trashed,size'); if (f && f.ownedByMe && !f.trashed && +f.size < 2e6 && /^(anlam|gramer)-is-[a-z0-9]{4,24}\.json$/.test(f.name)) out.push(id + ' ' + f.name); } return out.length ? 'KONUK\n' + out.join('\n') : ''; } const GUESTS = new Set(['75d9dbf5ca1b86986530d189228500e9ccf40ae6589f6ba69c42d1da2ff55d11']);

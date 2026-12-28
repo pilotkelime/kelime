@@ -5,7 +5,7 @@
 // yalnız "Google ile bağlan" der. Bağlantısız açılan cihazda hiçbir şey değişmez. Pilot'un cihazlarında kimlik kayıtlıdır; hiçbiri konuk olmaz.
 // Pilot yeni bir cihaza kurarsa Google'a kendi hesabıyla bağlanınca (OWNER) konukluk kendiliğinden kalkar.
 // Konukta KAPALI olanlar (tek soru: lxGuest()): ElevenLabs sesi (Pilot'un kredisi; tts.js), My Mistakes (hatalar.js, libshelf.js),
-// Drive otomasyonuna gönderim: metin, resim, gramer, cümle anlamı, depo ekleri (gemdrive.js, gramerdepo.js, anlamdepo.js),
+// Drive otomasyonuna gönderim: metin, resim, depo ekleri (gemdrive.js). v1146: ders hazırlığı AÇIK, ayrı yoldan ve günde 5 ders (konukders.js, O80),
 // Kart onarımı / Gemini resimleri / geçici Depo düğmesi (aşağıdaki CSS). Depodan OKUMA açıktır.
 (function(){
 const CID='lexora-gclient',G='lexora-konuk',OWNER='fdcee10f',/* sahibin e-postasının özeti (açık adres depoya yazılmaz) */DEF='864509787448-2tdcfp1fmgarbb13evvs53fq36eaa8do.apps.googleusercontent.com';
@@ -17,7 +17,7 @@ const hs=x=>{let v=5381;for(const ch of String(x))v=((v*33)^ch.charCodeAt(0))>>>
 window.lxGuest=function(){const v=ls(G);if(v!=='1'&&v!=='?')return false;if(mail()&&hs(mail())===(lxGuest.owner||OWNER)){try{localStorage.removeItem(G)}catch(e){}paint();return false}return true};
 lxGuest.hs=hs;
 // v1061: sahibin konuğa "Görüntüleyen" olarak paylaştığı üç klasör (kimlik tek başına erişim vermez; dosyalar özeldir)
-lxGuest.dir={soz:'1wUtEQ0IElGlhWWttqryCFQss2bJ7a79H',ders:'1C1o7PeVuqCdFYH7opK41ZIFY0M4C_v3X',ek:'1HOs1KN2mk_k9PDBU0pKbE1bGF01xYRoO'};
+lxGuest.dir={soz:'1wUtEQ0IElGlhWWttqryCFQss2bJ7a79H',ders:'1C1o7PeVuqCdFYH7opK41ZIFY0M4C_v3X',ek:'1HOs1KN2mk_k9PDBU0pKbE1bGF01xYRoO',cevap:'17q8q39mmTAw43_liEIt11pZil4uULSM2'/* v1146: konuğun ders hazırlığı cevapları */};
 // Tek dokunuş, tek pencere: eşitleme + depo okuma + yedek izni birlikte alınır; sonra sözlük deposu ve ilk eşitleme kendiliğinden başlar
 // v1063 (Pilot 27.12: "birbirine karışmasın"): cihaz ilk bağlanan hesaba kilitlenir. Oturum düşüp başka hesap seçilirse bağlanmaz; kayıtlar o hesaba yazılmaz.
 const LK='lexora-konuk-hesap';
