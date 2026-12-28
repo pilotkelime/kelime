@@ -228,7 +228,7 @@ function pairField(w){if(w.sn)return null;const im=w.imgs||(w.img?[w.img]:[]);if
 // v613: cümle/çeviri düzeni kart HTML'i üretilirken kurulur (kart içi betiğe bağlı değil):
 // cümle sonunda dilin bayrağı, çeviri gizli (.lxtr, sabit CSS) ve sonunda 🇹🇷; dokununca açılır/kapanır.
 const LX_TRF='🇹🇷',LX_LF=lxLangMap('f');
-const LX_TOGJS="var p=this.closest('.lxs')||this.parentNode,t=p&&p.querySelector('.lxtr');if(t){t.classList.toggle('on');event.stopPropagation()}";
+/* v1151 (K6, Pilot 28.12 18:33): cümle satırının içindeki hoparlör çeviriyi açmaz, sesi okur; çeviriyi bayrak ya da cümlenin kendisi açar */const LX_TOGJS="if(event.target.closest('button,.ttsb,.snd'))return;var p=this.closest('.lxs')||this.parentNode,t=p&&p.querySelector('.lxtr');if(t){t.classList.toggle('on');event.stopPropagation()}";
 function lxStdSent(h,l,extr,w){if(!h||!String(h).trim())return h;const d=new DOMParser().parseFromString('<div id="r">'+lxFlagTr(h)+'</div>','text/html').getElementById('r');if(!d)return h;
  const skip=n=>{while(n&&((n.nodeType===3&&!n.textContent.trim())||(n.nodeType===1&&n.classList.contains('ttsb'))))n=n.nextSibling;return n};
  const NF=[...d.querySelectorAll('span')].filter(f=>f.textContent.trim()===LX_TRF).length;

@@ -135,6 +135,7 @@ Cümle, sayfa ve kaydırma modları bütün dillerde aynı görünür ve aynı d
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 28.12 | v1151 | Lexi modunda cümlenin hoparlörü çeviriyi açıyordu; artık cümleyi okuyor | anki.js `LX_TOGJS`; test hoparlor-cumle-v1151 | K6 |
 | 28.12 | v1150 | Kartta olmayan anlama doğrudan seviye verilir; “Yapay zekâya gönder” düğmesi artık kaybolmuyor | sozlukekle.js `lxUmPend`, `lxUmSet`, `lxUmLv`; library.js; lingq.js `lxHereLv`; dershazir.js `link`; test anlam-seviyesi-v1150 | O87 O45 O83 |
 | 28.12 | v1149 | Yapay zekânın düzelttiği cümle çevirisi hatırlanıyor; haftalık öğrenme çeviri ve gramer yapılarını da kapsıyor | importer.js `trFromMem`; anlamdepo.js `tmAdd`, `lxTrMem`; TECRUBE.md; test ceviri-hafizasi-v1149 | O86 O70 O82 |
 | 28.12 | v1148 | Lexora ile yapay zekâ 9 gerçek derste karşılaştırıldı; Lexora’ya kurallar ve 37 öbek; yapay zekâ desteği aç / kapa, otomatik / elle; fark ekranı; yapay zekânın talimatı ve denetimi sıkılaştı | anlamsec.js `lxRule`; dershazir.js `gate`, `setMode`, `fark`; anlamdepo.js `pack` fb; phrsug.js; phr-en.txt; tools/anlam/anlam.py, TECRUBE.md, kiyas.py, olc.cjs; test ai-destegi-v1148 | O82 O83 O84 O85 O51 |
@@ -229,7 +230,7 @@ Bütün dillerde tek kart biçimi vardır ve seviyeler her anlam için ayrı tut
 | K3 | İngilizce satırında eş anlamlı yazar, tanım yazmaz. Tanım yalnız isteğe bağlı bir ayardır. | Geçti |
 | K4 | Her kartta sıklık, seviye, konu, ipucu ve resim; her anlam için de ayrı örnek cümle ve çeviri bulunur. | Test yok |
 | K5 | Örnek cümle canlı ve akılda kalıcıdır, anlamı öğretir ve tek resimle çizilebilir. | Elle bakılır |
-| K6 | Cümlenin yanındaki hoparlör cümleyi okur, Türk bayrağı çeviriyi açar. | Geçti |
+| K6 | Cümlenin yanındaki hoparlör cümleyi okur, Türk bayrağı çeviriyi açar. Hoparlöre basmak çeviriyi açmaz da kapatmaz da (Pilot 28.12 18:33). | Geçti (v1151) |
 | K7 | Karttaki cümlede kelimeye dokununca anlamı görünür, kelime sözlüğe eklenmez. | Geçti |
 | K8 | Çekimli biçim kendi çevirisini gösterir (scraping: kazıyan), “kartı aç” kökü açar. Emin olunmayan kök bağlanmaz. | Test yok |
 | K9 | Hazırlanmış kartın metni kendiliğinden değişmez. Yalnız sarı bayrak ve Pilot’un onayladığı anlam denetimi değiştirir (metin cevabı onay beklemez: K24). | Geçti (depodan gelen kartlar için) |

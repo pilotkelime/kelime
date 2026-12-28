@@ -7,6 +7,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 
 ## AÇIK İŞLER (Pilot: "hiçbir işi atlama, sorduğumda hızlı cevap ver" — 23.12 12:06; her oturumda ÖNCE burayı oku, biten işi buradan sil)
 - SIRADA (Pilot 28.12 17:53, "daha sonra yapılacak işler arasında olsun"): Claude sınırı dolunca dersleri bilgisayardaki Antigravity (Gemini) ile API'siz hazırlama denemesi; Claude olmadan başlayabiliyor mu bak. Şimdi başlama.
+- v1151 HOPARLÖR (Pilot 28.12 18:33, K6): .lxs satırının onclick'i içindeki hoparlör tıklamasını yutuyordu; LX_TOGJS düğmeleri geçer.
 - v1150 KARTTA OLMAYAN ANLAMIN SEVİYESİ (Pilot 28.12 18:10, O87): umean.lv; tek kapı lxUmPend/lxUmSet/lxUmLv (sozlukekle.js), lxUmDone karta girince seviyeyi anlama yazar. P.df takılması gönderme düğmesini gizliyordu (lxHaz.link).
 - v1149 SÜREKLİ ÖĞRENME (Pilot 28.12 17:53, O86): P.tm = çeviri hafızası (yalnız ajan, 5+ kelime). Haftalık görev dört konuyu kapsar.
 - v1148 LEXORA ~ YAPAY ZEKÂ (Pilot 28.12 16:38, O82–O85): ölçü tools/anlam/kiyas.py + olc.cjs (iş ve cevap dosyaları Drive'dan; ders metni repoya konmaz). 9 dersin aynı karar oranı %71 → %84; kurallara bakılmadan ayrılan 109 kelimede fark YOK (%70), yeni derslerle yeniden ölç. D.hzAi / D.hzMan / D.hzAt, P.mq (elle gönderilen), P.fb (kullanıcının seçimleri). "Haftalık öğrenme Lexora" görevi kuruldu (pazar 04:38, Pilot onayı 28.12 17:49; ilk çalışma 03.01). İZLENECEK: yeni derste ✓ DEĞİŞTİ satırları.
