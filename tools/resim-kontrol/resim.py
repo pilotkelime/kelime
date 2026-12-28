@@ -3,6 +3,7 @@
   resim.py sayfa <paket.apkg | resim-bak-*.zip> ... <çıktı klasörü>
       Her paketten 12'şer resimlik sayfalar (sayfa-NN.jpg) ve liste.json çizer. Her resmin altında: numara, [kelime], anlam, cümle.
       Çıktı "SORUN" satırları: boş resim, aynı resmin iki kartta olması, dik olmayan resim, etiketsiz kart.
+      R40: fotoğraf gibi (fotogerçekçi) ya da 3B görüntü gibi resim HATALIDIR, bayraklanır; üslup farkı sayılmaz. Doğrusu elle çizilmiş, konturlu kitap illüstrasyonu.
   resim.py bayrak <çıktı klasörü> <hatali.txt> <bayrak-....json> [--son <createdTime>] [--geri <createdTime>]
       hatali.txt satırı: "numara | neden". Bayrak dosyasını yazar (hatalı yoksa items boş).
 """

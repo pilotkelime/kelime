@@ -83,7 +83,7 @@ function aiTagsOnly(k,r){const w=D.words[k];if(!w)return false;w.amod=Date.now()
  w.note={...(w.note||{}),mid:n.mid,f,ord:w.note&&w.note.ord||0};return true}
 async function aiImage(k){const w=D.words[k],c=aiCfg();if(!c.img)throw new Error('Resim modeli seçili değil. ⚙️ Ayarlar → Gemini → Modelleri getir.');
  const senses=(w.aiSenses&&w.aiSenses.length?w.aiSenses:[{ex:w.ex||w.w,img:w.aiPrompt||''}]).slice(0,4),names=[],d8=new Date().toISOString().slice(0,10).replace(/-/g,''),lg=k.slice(0,2);
- for(let i=0;i<senses.length;i++){const sc0=senses[i],prompt=`NO text, words, letters, numbers or captions anywhere in the image. ${sc0.img||('A simple scene that clearly shows: '+sc0.ex)} Warm hand-drawn illustration, plain white background, no frame, no border, no shadow, nothing cropped, anatomically correct hands, portrait 3:4.`;
+ for(let i=0;i<senses.length;i++){const sc0=senses[i],prompt=`NO text, words, letters, numbers or captions anywhere in the image. ${sc0.img||('A simple scene that clearly shows: '+sc0.ex)} Warm hand-drawn storybook illustration with fine dark outlines and soft painted shading, clearly a drawing, not a photograph, not photorealistic, plain white background, no frame, no border, no shadow, nothing cropped, anatomically correct hands, portrait 3:4.`;
   const body=g=>({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:Object.assign({responseModalities:['IMAGE']},g)});let j;
   try{j=await gemFetch(`models/${c.img}:generateContent`,body({imageConfig:{aspectRatio:'3:4'}}))}catch(e){j=await gemFetch(`models/${c.img}:generateContent`,body({}))}
   const part=((j.candidates||[])[0]?.content?.parts||[]).find(p=>p.inlineData||p.inline_data);if(!part)throw new Error('Resim üretilemedi (model resim döndürmedi).');

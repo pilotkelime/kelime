@@ -65,6 +65,8 @@ function paint(t){const e=document.getElementById('lxGemDriveInfo');if(e)e.textC
 // Dil başına TEK dosya, hep güncel: ilk 1.000 eksik kart, çalışma sırasında. Resmi gelen kart düşer. Yalnız Lexora'nın kendi açtığı klasör ve dosyalara yazılır (drive.file izni).
 const FS='https://www.googleapis.com/auth/drive.file',FT='lexora-gemouttok',OUTK='lexora-gemout',OUTN=1000,OUTEVERY=6*3600e3,LN=lxLangMap('n');
 const outSt=()=>{try{return JSON.parse(localStorage.getItem(OUTK)||'{}')}catch(e){return{}}};
+// v1166 (R40, Pilot 28.12 22:45): çizim tarzı talimatta açıkça tarif edilir ve her resim isteğine aynı İngilizce cümle eklenir; yalnız "aynı tarzda" demek yetmedi, Gemini fotoğraf gerçekliğine kaydı. Örnek paketler dil başına.
+const REFP={de:['Almanca','Lexora_Almanca_2026-12-28_1436_35Kart.apkg'],en:['İngilizce','Lexora_Ingilizce_Paket_20261228_2212_35Kart.apkg']};
 // v831: talimat dil başına ayrı (Pilot her dil için ayrı Gemini sohbeti kullanıyor) + "Üretilenler" listesi: aynı kart iki kez üretilmez
 const GUIDE=l=>{const N=LN[l]||l;return `LEXORA RESİM ÜRETİM TALİMATI · ${N.toLocaleUpperCase('tr')}
 
@@ -93,10 +95,11 @@ Drive'daki bir dosyanın üzerine yazılamadığı için tek liste tutma; HER PA
 4. SIRA: Kartlar önem sırasındadır, "lxredo_" etiketliler en baştadır. En baştan başla, 3. maddeye göre üretilecek ilk 35 kartı al.
 
 5. BEĞENİLMEYEN, YENİDEN ÇİZİLECEK KARTLAR ("lxredo_" etiketli)
-Bu etiket şu demektir: kullanıcı bu kartın önceki resmini gördü, BEĞENMEDİ ve kırmızı bayrakla geri gönderdi. Resimde bir mantık hatası, çizim hatası, yanlış boyut (kare ya da yatay) ya da kelimeyi veya cümleyi yanlış anlatma vardır. Kart yanlışlıkla gelmedi; "bunu zaten çizmiştim" diyerek atlama ve eski resmi aynen geri koyma.
+Bu etiket şu demektir: kullanıcı bu kartın önceki resmini gördü, BEĞENMEDİ ve kırmızı bayrakla geri gönderdi. Resimde bir mantık hatası, çizim hatası, yanlış boyut (kare ya da yatay), fotoğraf gibi görünme ya da kelimeyi veya cümleyi yanlış anlatma vardır. Kart yanlışlıkla gelmedi; "bunu zaten çizmiştim" diyerek atlama ve eski resmi aynen geri koyma.
 - Önceki resmi bul: aynı "lxslot_" etiketini "Yüklenecek ${N} Anki" ve "Anki ${N}" klasörlerindeki eski paketlerinde ara. Eski resim bu dosyada yer almaz.
 - Bulduysan resmi kelime, anlam ve cümleyle yan yana koyup 6, 7 ve 8. maddelere göre denetle. Neyin yanlış olduğunu belirle: kelime anlaşılmıyor mu, cümle yanlış mı gösterilmiş, uzuv, yön, yerleşim veya mantık hatası mı var?
 - Yeni resimde bulduğun hataların hepsini düzelt. Eski resmi rötuşlama; sahneyi farklı bir kurguyla baştan çiz.
+- Önceki resim fotoğraf gibiyse (kontur çizgisi ve boyama dokusu yok) sorun tarzıdır: sahnesi cümleye uyuyorsa aynı sahneyi 8. maddedeki çizim tarzında baştan çiz.
 - Önceki resim kare ya da yataysa sorun boyutudur: aynı cümleyi dikey 3:4 olarak yeniden çiz.
 - Açık bir hata göremezsen sorun büyük ihtimalle kelimenin yeterince anlaşılmamasıdır: hedef kelimeyi daha açık anlatan bambaşka bir sahne seç.
 - Önceki resmi bulamazsan yine de çiz; cümleyi baştan oku ve yeni bir sahne kur.
@@ -113,7 +116,7 @@ Resmin amacı, hedef kelimenin anlamını bakar bakmaz öğretmektir.
 - Cümlede olmayan bir olayı, yeri veya konuyu çizme.
 - Hiçbir önemli öğeyi atlama.
 - Cümlede olmayan, dikkat dağıtan veya anlamı değiştiren öğe ekleme. Arka plan sade olsun.
-- Soyut kelimeyi simge yığınıyla (zincir, kilit, roket, kutu gibi) anlatma. Cümledeki olayı yaşayan gerçek insanlarla, günlük hayattan bir sahne kur. Örnek: "küçük bütçe yapabileceklerimizi kısıtlar" cümlesinde, masada az parayla plan yapan ve planlarının çoğundan vazgeçmek zorunda kalan bir ekip.
+- Soyut kelimeyi simge yığınıyla (zincir, kilit, roket, kutu gibi) anlatma. Cümledeki olayı yaşayan sıradan insanlarla, günlük hayattan bir sahne çiz. Örnek: "küçük bütçe yapabileceklerimizi kısıtlar" cümlesinde, masada az parayla plan yapan ve planlarının çoğundan vazgeçmek zorunda kalan bir ekip.
 - Deyimleri ve öbek fiilleri kelime kelime çizme; cümledeki gerçek anlamlarını göster.
 
 7. MANTIK VE DOĞRULUK
@@ -125,7 +128,10 @@ Resmin amacı, hedef kelimenin anlamını bakar bakmaz öğretmektir.
 
 8. KALİTE VE KONTROL
 - BOYUT (ZORUNLU): Her resim DİKEY ve 3:4 oranında olsun (en 3, boy 4; ör. 864×1152 ya da 768×1024). Kare (1:1) ya da yatay resim KABUL EDİLMEZ: kartta küçük kalır ve geri gelir. Resim isteğine her seferinde "vertical portrait image, 3:4 aspect ratio" yaz; oran ayarı varsa 3:4 seç. Kare çıkan resmi kırparak ya da kenar ekleyerek düzeltme, dikey olarak yeniden çiz.
-- Bütün resimler aynı çizim tarzında, net, canlı ve temiz olsun. Sahne resmin tamamını doldursun; beyaz kenar kalmasın, baş ve önemli nesneler kesilmesin.
+- ÇİZİM TARZI (ZORUNLU, hiç değişmez): Bütün resimler ELLE ÇİZİLMİŞ, sıcak renkli kitap illüstrasyonudur: ince koyu kontur çizgileri, yumuşak boyama gölgeleri, hafif kâğıt/boya dokusu, sade ama canlı renkler. FOTOĞRAF GİBİ RESİM KABUL EDİLMEZ: gerçek fotoğraf, fotogerçekçi insan yüzü ya da eşya, kamera/lens bulanıklığı, stüdyo çekimi, 3B bilgisayar görüntüsü yapma. Yalnız nesne, yemek, hayvan veya manzara gösteren resimler de çizimdir.
+  Her resim isteğinin SONUNA şu cümleyi harfi harfine ekle: "Hand-drawn storybook illustration, fine dark ink outlines, soft hand-painted shading, light paper texture, warm natural colors. It must clearly look like a drawing: NOT a photograph, NOT photorealistic, NOT a 3D render, no camera or lens effects." İstekte "photo, photorealistic, realistic, cinematic, DSLR" gibi sözler kullanma.
+  Doğru tarzın örneği: "Yüklenecek ${(REFP[l]||REFP.en)[0]} Anki" (yoksa "Anki ${(REFP[l]||REFP.en)[0]}") klasöründeki "${(REFP[l]||REFP.en)[1]}" paketi. Çalışmaya başlarken bu paketten birkaç resme bak ve aynı tarzda çiz; sahnelerini kopyalama. Paketi bulamazsan yukarıdaki tarif yeter. Son yaptığın paketler fotoğraf gibiyse onları örnek alma.
+- Resimler net, canlı ve temiz olsun. Sahne resmin tamamını doldursun; beyaz kenar kalmasın, baş ve önemli nesneler kesilmesin.
 - Resmin içinde yazı, harf, rakam veya logo olmasın.
 - Her resmi pakete koymadan önce aç ve sor:
   a) Cümleyi bilmeyen biri bu resimden hedef kelimeyi anlar mı?
@@ -134,6 +140,7 @@ Resmin amacı, hedef kelimenin anlamını bakar bakmaz öğretmektir.
   d) Herkes doğru yöne mi bakıyor, nesneler doğru yerde mi?
   e) Yazı, kesik baş veya beyaz kenar var mı?
   f) Resmin en ve boyunu ölç: boy, enin yaklaşık 1,33 katı mı? Değilse dikey 3:4 olarak yeniden çiz.
+  g) Resim ilk bakışta fotoğraf sanılabilir mi? Kontur çizgisi ve boyama dokusu görünmüyorsa YANLIŞTIR, çizim tarzında yeniden çiz.
 - Tek bir hata bile varsa yeniden çiz ve yeniden kontrol et. Üç denemede düzelmezse sahneyi daha az kişi ve nesneyle sadeleştir. Yine olmuyorsa kartı pakete alma, 9. maddedeki gibi atla.
 - Hız için kaliteden ödün verme. 35. resim de ilk resim kadar özenli olsun.
 
@@ -150,7 +157,7 @@ Resmin amacı, hedef kelimenin anlamını bakar bakmaz öğretmektir.
 10. PAKET: Resmi kartın "Resim" alanına koy. Kelimeyi, anlamı, cümleyi ve etiketleri hiç değiştirme. Paketi (en çok 35 kart) .apkg olarak "Yüklenecek ${N} Anki" klasörüne, her seferinde yeni bir adla kaydet. Lexora paketi kendisi alır ve resmi karta yerleştirir.
 İKİNCİ KONTROL (ZORUNLU, her pakette aynı): Bütün resimler bitince, yüklemeden önce hazırladığın .apkg dosyasını aç ve her kartı baştan bir kez daha denetle.
 - Kartın içindeki resim GERÇEKTEN o kartın cümlesinin resmi mi? Komşu kartın resmiyle yer değiştirmiş, iki karta aynı resim konmuş ya da resmi boş kalmış kart olmasın.
-- 8. maddedeki a–f sorularını her resim için yeniden sor. İlk kontroldeki cevabına güvenme, resme yeniden bak.
+- 8. maddedeki a–g sorularını her resim için yeniden sor. İlk kontroldeki cevabına güvenme, resme yeniden bak.
 - Kelime, anlam, cümle ve etiketler kaynak dosyayla harfi harfine aynı mı? "Üretilenler" listesine yazacağın kimlikler paketteki kartlarla birebir aynı mı, sayı tutuyor mu?
 - Hatalı resmi yeniden çiz ve yeniden denetle. Düzeltmeye süre ya da kota yetmezse o kartı paketten çıkar, "Üretilenler" listesine yazma; sonraki çalışmada yeniden çizilir. Şüpheli resim pakete girmez: az ama hatasız paket, tam ama hatalı paketten iyidir.
 - Özetine "İkinci kontrol: X kart bakıldı, Y resim yeniden çizildi, Z kart çıkarıldı" satırını yaz.

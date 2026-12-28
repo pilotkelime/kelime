@@ -1,0 +1,8 @@
+// v1166 (R40; Pilot 28.12 22:45): resim üretim talimatı çizim tarzını her dilde açıkça tarif eder, fotoğraf gibi resmi yasaklar; uygulamanın kendi resim isteği de aynı tarzı ister.
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright'),assert=require('assert'),fs=require('fs');
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await(await b.newContext({serviceWorkers:'block'})).newPage(),er=[];p.on('pageerror',e=>{if(!/serviceWorker/.test(e.message))er.push(e.message)});await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());
+await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&window.lxGemOut);
+const G=await p.evaluate(()=>Object.keys(lxLangMap('n')).map(l=>[l,lxGemOut.guide(l)]));assert(G.length>=4);
+for(const[l,g]of G){for(const x of['ÇİZİM TARZI (ZORUNLU','FOTOĞRAF GİBİ RESİM KABUL EDİLMEZ','Hand-drawn storybook illustration, fine dark ink outlines','NOT a photograph, NOT photorealistic','  g) Resim ilk bakışta fotoğraf','a–g sorularını','Önceki resim fotoğraf gibiyse'])assert(g.includes(x),l+': '+x);assert(!/gerçek insanlarla|undefined|\$\{/.test(g),l);const r=/Doğru tarzın örneği: "Yüklenecek (\S+) Anki".*"(Lexora_\S+\.apkg)"/.exec(g);assert(r&&(l==='de'?r[1]==='Almanca'&&/Almanca/.test(r[2]):r[1]==='İngilizce'&&/Ingilizce/.test(r[2])),l)}
+assert(/hand-drawn storybook illustration[^`]*not photorealistic/i.test(fs.readFileSync(__dirname+'/../ai.js','utf8')));
+assert.deepEqual(er,[]);await b.close();console.log('PASS resim-tarz-v1166')})().catch(e=>{console.error(String(e&&e.stack||e).slice(0,900));process.exit(1)});
