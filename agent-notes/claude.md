@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## AÇIK İŞLER (Pilot: "hiçbir işi atlama, sorduğumda hızlı cevap ver" — 23.12 12:06; her oturumda ÖNCE burayı oku, biten işi buradan sil)
+- v1122 ELLE GÖNDER (Pilot 28.12 12:56): 'Dersi hazırla' sayfasında #anlPush → lxHaz.push(id). names() tek kelimelik pembe adı da sorar, putNames ad değilse D.pn=0 + ctxSense a:1. Süre P.du2 (yalnız anında başlatılan iş). İZLENECEK: film dersi anlam-onmy73poxt (spin-off 'yan film' olmalı); yıldızlı halka ve 'Hazır' telefonda görülmedi.
 - v1099 DERS SONU BEKLER + DEVAM ET + BAŞLIK + GRAMER KUTUSU (Pilot 27.12 23:01): kılavuz L39, L40, A26, G10. Ses/video ENDED olunca vlFinish ÇAĞRILMAZ (lxFinSet + _vlEnd + vlFinishCta). lxLastLesson artık biten dersi atlamaz; sıradaki lxContNext. so().titleAsk. Test: ders-sonu-bekler-v1099. TELEFONDA GÖRÜLMEDİ.
 - v1104 CLAUDE BAYRAĞI (kılavuz R34): resme bakan Claude hatalıyı kullanıcıya söylemekle kalmaz, 'Metni Tamamlananlar' (1RIy5JvzA8-Lg3xroP6DLLmf0SRK1wHT5) içine bayrak-<tarih>.json koyar: {"format":"lexora-flag-v1","items":[{"l":"en","tag":"lxslot_2_xxxxxx","sha":"<paketteki resim dosyasının sha256'sı>","why":"…"}]}. Test: resim-bayrak-v1104. İZLENECEK: bayrak-20261228.json (sans 2, lipped 1).
 - v1101 İKİNCİ KONTROL (Pilot 27.12 23:49: 'gerekirse 2 kere kontrol et, standartlaşalım'), kılavuz R33: GUIDE 10. maddede yüklemeden önce paketin tamamı yeniden denetlenir; şüpheli kart çıkarılır. Test: gemini-ikinci-kontrol-v1101.
