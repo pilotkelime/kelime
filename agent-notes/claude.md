@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## AÇIK İŞLER (Pilot: "hiçbir işi atlama, sorduğumda hızlı cevap ver" — 23.12 12:06; her oturumda ÖNCE burayı oku, biten işi buradan sil)
+- v1135 İKİ GEÇİŞ (Pilot 28.12 14:42, O66): ctxSenseKey(l,w,s,n) sonuna '#n' (0 = eski anahtar). OKUMA YALNIZ lxCtxRec(l,w,s,n) ile; n = lxSpanCtx(sp).oc (.n ders adıdır). İş satırında q[].o = geçişin çevresi. nsv 4: hazır derslerde eksik ikinci geçişler bir kez sorulur. İZLENECEK: film dersinde 'sends him on' ikinci on.
 - v1133 ÖBEK ALTI YAZI (Pilot 28.12 14:32, O65): lxGlPh artık boşluk VERMEZ; yazı en geniş satır parçasının altında, G.full tam metin, _glL/_glR ekrandaki yeri. İZLENECEK: National Board of Review telefonda düzgün mü.
 - v1130 AD BİLGİSİ (Pilot 28.12 14:14, O63): D.nmX[..]={t:'ad',tr:çeviri,i:bilgi,p:[{w,tr}],v:2}. P.rn = adlar yeniden sorulacak. İZLENECEK: film dersinde Once Upon a Time in Hollywood.
 - v1127 HIZLI HAZIRLIK (Pilot 28.12 13:57, O61). Ölçüm: 4 derslik paket 4 dk 45 sn. Rutin başlatma günlük sınırlı olabilir (429 → P.nf, telefon anahtarı devralır). Yeni haber kaynağı EKLENEMEDİ: Mongabay çeviri için izin istiyor, Global Voices sunucudan (GitHub Actions) bağlantıyı reddediyor (2 deneme). Pilot daha iyi / uzun, reklamsız haber sitesi istiyor: AÇIK. Ölçüm: tek derslik paket 3 dk. İZLENECEK: tek derslik paketin gerçek süresi.

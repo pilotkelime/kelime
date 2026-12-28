@@ -6,24 +6,24 @@
 (function(){
 const FIS='lexora-anlam-is-v1',FMT='lexora-anlam-v1',MAXL=4,NEXT=5,PV=3/* ders hazırlığının sürümü (O55); 3 = ajan cümleyi kendisi böler (O59) */,MAXI=400,MAN=80,AGAIN=3*864e5,KEEP=9000;
 const SKIP=/^(that|this|with|from|have|they|were|been|will|would|there|their|what|when|your|about|which|them|then|than|into|also|some|more|only|over)$/i;
-const st=()=>{const P=D.anPrep=D.anPrep||{};P.open=P.open||{};P.sent=P.sent||{};P.more=P.more||{};P.nw=P.nw||{};P.pos=P.pos||{};P.pv=P.pv||{};P.pe=P.pe||{};P.ns=P.ns||{};if(P.nsv!==3){/* v1130: çevrilebilen adların (film, kitap) çevirisi ve bilgisi önceden hazırlanan derslerde de bir kez sorulur */P.ns={};P.nsv=3;P.rn=1}P.wait=P.wait||{};P.nc=P.nc||{};P.cl=P.cl||{};return P}
+const st=()=>{const P=D.anPrep=D.anPrep||{};P.open=P.open||{};P.sent=P.sent||{};P.more=P.more||{};P.nw=P.nw||{};P.pos=P.pos||{};P.pv=P.pv||{};P.pe=P.pe||{};P.ns=P.ns||{};if(P.nsv!==4){/* v1130: çevrilebilen adların (film, kitap) çevirisi ve bilgisi önceden hazırlanan derslerde de bir kez sorulur */P.ns={};P.nsv=4;P.rn=1;/* v1135: aynı kelimenin ikinci geçişi de sorulur */}P.wait=P.wait||{};P.nc=P.nc||{};P.cl=P.cl||{};return P}
 const cmode=x=>{try{return st().nc[x.id]||x.src==='hatalar'||!window.lxLesCleanMode?0:lxLesCleanMode(x)}catch(e){return 0}};/* v1119 (O57): 2 metin temizlenir, 1 yalnız yazım, 0 dokunulmaz; ders bir kez temizlenir (geri alınırsa yeniden yapılmaz) */;
 const okL=x=>x&&x.id&&x.l&&x.l!=='tr'&&!x.del&&(x.t||(x.cues||[]).length);
 const clean=t=>typeof lxCleanSense==='function'?lxCleanSense(t):String(t||'').replace(/^\s*\d+[.)]\s*/,'').trim();
 // saklanan kararlar: en eskiler düşer, kullanıcının seçtikleri düşmez
 window.lxCtxTrim=function(){try{const S=D.ctxSense||{},ks=Object.keys(S);if(ks.length<=KEEP)return;ks.filter(k=>!S[k].u).sort((a,b)=>(S[a].at||0)-(S[b].at||0)).slice(0,ks.length-KEEP+500).forEach(k=>delete S[k])}catch(e){}};
 // all (v1116, O55): ders hazırlığı. Dersin bütün mavi ve sarı kelimeleri gider; şu an altında yazan karşılık (p) ve kesin sayılıp sayılmadığı (c) da yazılır, ajan yalnız yanlış olanı değiştirir. from: kaldığı cümle; out.end = sıradaki cümle.
-function scan(x,max,all,from){const l=x.l,out=[],seen=new Set(),S=D.ctxSense||{},cu=(x.cues||[]).length?x.cues:null,kind=cu?'cues':'sentences',L=cu?cu.map(q=>String(q&&q.t||'').trim()):sentsOf(x).map(([a,b])=>x.t.slice(a,b).trim()),was=window.__pnX;window.__pnX=x;
- let i=from||0;try{for(;i<L.length&&out.length<max;i++){const s=L[i];if(s.length<4||s.length>600)continue;const tt=lessonTranslation(x,i,kind,'tr')||'',parts=fixHy(s,l).split(TOKRX),T=tt?lxGlTok(tt):null;
+function scan(x,max,all,from){const l=x.l,out=[],S=D.ctxSense||{},cu=(x.cues||[]).length?x.cues:null,kind=cu?'cues':'sentences',L=cu?cu.map(q=>String(q&&q.t||'').trim()):sentsOf(x).map(([a,b])=>x.t.slice(a,b).trim()),was=window.__pnX;window.__pnX=x;
+ let i=from||0;try{for(;i<L.length&&out.length<max;i++){const s=L[i];if(s.length<4||s.length>600)continue;const tt=lessonTranslation(x,i,kind,'tr')||'',parts=fixHy(s,l).split(TOKRX),T=tt?lxGlTok(tt):null,cnt={};let used=null;
   try{if(lxForeign(parts,l))continue}catch(e){}
-  for(let j=1;j<parts.length&&(all||out.length<max);j+=2){const p=parts[j],low=p.toLowerCase(),k=l+':'+low;if(p.length<2||!/\p{L}/u.test(p)||p===p.toUpperCase())continue;const key=ctxSenseKey(l,p,s);if(seen.has(key)||S[key]&&(!all||S[key].u||S[key].a===1))continue;
+  for(let j=1;j<parts.length&&(all||out.length<max);j+=2){const p=parts[j],low=p.toLowerCase(),k=l+':'+low;if(p.length<2||!/\p{L}/u.test(p)||p===p.toUpperCase())continue;const oN=cnt[low]=(cnt[low]??-1)+1,key=ctxSenseKey(l,p,s,oN),rO=lxCtxRec(l,p,s,oN),wt=!rO&&lxCtxWait(l,p,s,oN);/* v1135 (O66): her geçiş ayrı sorulur */if(wt&&!oN&&S[key]){const z=[...lxPhCov(l,S[key].ph,s,lxOccs(l,p,s))][0];if(z){if(!S[key+'#'+z])S[key+'#'+z]=S[key];delete S[key]}}if(out.some(z=>z.k===key)||(oN?S[key]||rO&&rO.u:rO)&&(!all||rO.u||rO.a===1)||oN&&!all&&rO)continue;
    const c=String(wcls(k)||''),blue=/\bs0\b/.test(c),learn=/\bs1\b/.test(c);if(!blue&&!learn||blue&&(p.length<4||SKIP.test(p)))continue;
-   if(lxPn(p,parts,j,l)||lxRoman(p,parts,j)||lxCodeInSent(p,s)||lxPhOf(l,p,s))continue;seen.add(key);
+   if(lxPn(p,parts,j,l)||lxRoman(p,parts,j)||lxCodeInSent(p,s)||lxPhOf(l,p,s))continue;if(lxOccs(l,p,s).length>1){used=used||(lxPhrasesIn(l,s).used||new Set());if(used.has(j))continue}
    let wk=k,w=D.words[k];if(w&&w.of&&D.words[w.of]){wk=w.of;w=D.words[wk]}if(!w||!w.tr){const r=findLemma(l,p);if(r&&D.words[r]){wk=r;w=D.words[r]}}
-   let SL=[],now='',ok=0;if(w&&w.tr){const r=lxCtx(l,p,w,s,tt);if(all){if(['phrase','code','list','user'].includes(r.src))continue;now=ctxClean(r.part||'',60);ok=r.sure&&now?1:0}else if(r.sure)continue;SL=(r.SL||[]).map(clean)}
+   let SL=[],now='',ok=0;if(w&&w.tr){const r=lxCtx(l,p,w,s,tt,oN);if(all){if(['phrase','code','list','user'].includes(r.src))continue;now=ctxClean(r.part||'',60);ok=r.sure&&now?1:0}else if(r.sure&&!wt)continue;SL=(r.SL||[]).map(clean)}
    else if(T){const g=String(lxGlossGet(l,p)||'').split('|').filter(Boolean);ok=g.some(q=>lxGlHit(T,q))?1:0;if(ok&&!all)continue}
-   if(all&&!now&&!(w&&w.tr))try{now=ctxClean(lxBlueMean(l,p,s,tt)||'',60);if(!now)ok=0}catch(e){ok=0}
-   out.push({k:key,w:p,s,tr:tt,T:SL,wk:w&&w.tr?wk:'',...(all?{p:now,c:ok}:{})})}}}
+   if(all&&!now&&!(w&&w.tr))try{now=ctxClean(lxBlueMean(l,p,s,tt,0,oN)||'',60);if(!now)ok=0}catch(e){ok=0}
+   if(wt)ok=0;const oc=lxOccTxt(l,p,s,oN);out.push({k:key,w:p,s,tr:tt,T:SL,...(oc?{o:oc}:{}),wk:w&&w.tr?wk:'',...(all?{p:now,c:ok}:{})})}}}
  finally{window.__pnX=was}out.end=i;out.len=L.length;return out}
 // v1115 (O54): dersteki, kararı bilinmeyen büyük harfli diziler (Downing Street): ad mı, öbek mi, ne demek? [{k,t,s,tr}]
 function names(x){const l=x.l,out=[],seen=new Set();if(!window.lxNmCand)return out;const cu=(x.cues||[]).length?x.cues:null,kind=cu?'cues':'sentences',L=cu?cu.map(q=>String(q&&q.t||'').trim()):sentsOf(x).map(([a,b])=>x.t.slice(a,b).trim()),was=window.__pnX;window.__pnX=x;
@@ -57,10 +57,11 @@ const sentL=x=>(x.cues||[]).length?x.cues.map(q=>String(q&&q.t||'').trim()):sent
 // TEK KAPI: yalnız istenen kelimeler, geçerli Türkçe karşılık; var olan karar değişmez. rows: [{k|n,m,tr,st}], ask: Map(k → {w,T,tr,wk})
 /* v1124 (O58): ajanın derste bulduğu, kartta olmayan anlam. Karta doğrudan yazılmaz: kart metin otomasyonuna gider, görev sözlükle doğrularsa anlam karta ve ortak depoya eklenir. Aynı anlam bir kez sorulur. */
 function newSense(it,tr){const w=it.wk&&D.words[it.wk];if(!w||!w.tr||w.of||w.sn||![1,2].includes(+w.s)||!it.T.length||tr[0]==='-'||it.w.length<3||tr===it.w.toLowerCase())return;const lo=s=>String(s).toLocaleLowerCase('tr');if(it.T.some(t=>lo(t).split(/[,;/]/).some(q=>q.trim()===tr)))return;const A=w.lmd=Array.isArray(w.lmd)?w.lmd:[];if(A.includes(tr)||A.length>=12)return;A.push(tr);const L=w.lmiss=Array.isArray(w.lmiss)?w.lmiss:[];if(L.length<3)L.push({t:tr,s:String(it.s).slice(0,240),at:Date.now()})}
-function put(rows,ask,ag){const S=D.ctxSense=D.ctxSense||{},W=new Set();let n=0,bad=0;for(const a of Array.isArray(rows)?rows:[]){const it=a&&ask.get(String(a.k||''));if(!it){bad++;continue}const old=S[a.k];if(old&&(!ag||old.u||old.a&&(ag!==1||old.a===1)))continue;/* öncelik: kullanıcının 📍 seçimi (u) > ders hazırlığı ajanı (a:1) > telefondaki ya da elle hazırlık (a:2) > uygulamanın kendi tahmini */
+function put(rows,ask,ag){const S=D.ctxSense=D.ctxSense||{},W=new Set();let n=0,bad=0;for(const a of Array.isArray(rows)?rows:[]){const it=a&&ask.get(String(a.k||''));if(!it){bad++;continue}let old=S[a.k];if(old&&!/#/.test(a.k)&&lxCtxWait(it.k.slice(0,it.k.indexOf(':')),it.w,it.s,0))old=null;if(old&&(!ag||old.u||old.a&&(ag!==1||old.a===1)))continue;/* öncelik: kullanıcının 📍 seçimi (u) > ders hazırlığı ajanı (a:1) > telefondaki ya da elle hazırlık (a:2) > uygulamanın kendi tahmini */
   let m=Math.round(+a.m)||0;if(m<0||m>it.T.length)m=0;if(a.st&&m&&clean(a.st)!==it.T[m-1])m=it.T.indexOf(clean(a.st))+1;
   let tr=unLbl(ctxClean(a.tr,40).toLocaleLowerCase('tr'));if(!/^-?[\p{L}\p{M}][\p{L}\p{M}\p{N} ,'’()-]*$/u.test(tr)||tr===it.w.toLowerCase()&&!it.tr.toLocaleLowerCase('tr').includes(tr))tr='';
-  if(!m&&!tr){bad++;continue}const r=S[a.k]={m,tr,at:Date.now(),...(ag?{a:ag}:{})};if(m)r.st=it.T[m-1];else if(a.ph){const ph=ctxClean(a.ph,60);if(ph&&ph.toLowerCase()!==it.w.toLowerCase())r.ph=ph}/* v1115 (O53): anlam bir öbeğinse öbeğin kendisi */n++;W.add(it.w);if(ag===1&&!m&&tr&&!a.ph)newSense(it,tr);
+  if(!m&&!tr){bad++;continue}const r=S[a.k]={m,tr,at:Date.now(),...(ag?{a:ag}:{})};if(m)r.st=it.T[m-1];else if(a.ph){const ph=ctxClean(a.ph,60);if(ph&&ph.toLowerCase()!==it.w.toLowerCase())r.ph=ph}/* v1115 (O53): anlam bir öbeğinse öbeğin kendisi */
+  /* v1135 (O66): öbek bu geçişi kapsamıyorsa karar öteki geçişindir, oraya taşınır */if(r.ph){const l=a.k.slice(0,a.k.indexOf(':')),O=lxOccs(l,it.w,it.s),nx=+(a.k.split('#')[1]||0),C=O.length>1?lxPhCov(l,r.ph,it.s,O):null;if(C&&C.size&&!C.has(nx)){if(old)S[a.k]=old;else delete S[a.k];const k2=ctxSenseKey(l,it.w,it.s,[...C][0]);if(!S[k2])S[k2]=r}}n++;W.add(it.w);if(ag===1&&!m&&tr&&!a.ph)newSense(it,tr);
   try{if(m&&tr&&it.tr&&it.wk&&D.words[it.wk]&&lxGlIn(lxGlTok(it.tr),tr))altAdd(D.words[it.wk],m-1,[tr])}catch(e){}}
  if(n){lxCtxTrim();save();if(['lesson','vlesson'].includes(tab))W.forEach(w=>{try{lxDecorRefresh(w)}catch(e){}})}return{n,bad}}
 // v1120: anlam yerine gramer etiketi yazılmaz: "mastar eki (-mek)" → "-mek", "özel ad" → karar yok
@@ -85,7 +86,7 @@ function want(k){const P=st(),now=Date.now(),G=group(),cx=['lesson','vlesson'].i
 const pend=()=>{const P=st(),now=Date.now();const w=group().on.map(x=>due(x,P,now,true));if(P.rn&&!w.includes(2))delete P.rn;return w.includes(1)||!!P.rn};
 // Çevirisi denetlenecek cümleler (O55). Kullanıcının elle yazdığı çeviri (trM) ve My Mistakes gitmez.
 function trs(x,a,b){const o=[];if(x.src==='hatalar')return o;const cu=(x.cues||[]).length?x.cues:null,L=cu?cu.map(q=>String(q&&q.t||'').trim()):sentsOf(x).map(([p,q])=>x.t.slice(p,q).trim());const e=cmode(x);for(let i=a;i<Math.min(b,L.length);i++){if(!L[i]||e!==2&&(L[i].length<4||L[i].length>600||!/\p{L}{2}/u.test(L[i])||cu&&cu[i].trM))continue;o.push({...(e?{e}:{}),x:x.id,k:cu?'c':'s',i,s:L[i],tr:lessonTranslation(x,i,cu?'cues':'sentences','tr')||''})}return o}
-const pack=(W,b)=>{const q=[],s=[],n=[],c=[],nk=new Set();for(const{x,it,nm,tr}of W){const at=new Map(),row=a=>{const sk=x.l+'\n'+a.s;if(!at.has(sk)){at.set(sk,s.length);s.push({l:x.l,s:a.s,...(a.tr?{tr:a.tr}:{})})}return at.get(sk)};for(const a of tr||[]){const g=guess(x.l,a.s);c.push({x:a.x,k:a.k,i:a.i,r:row(a),...(a.e?{e:a.e}:{}),...(g.length?{g}:{})})};for(const a of nm||[])if(!nk.has(a.k)){nk.add(a.k);n.push({k:a.k,t:a.t,i:row(a)})}for(const a of it)q.push({k:a.k,w:a.w,i:row(a),...(a.T.length?{T:a.T}:{}),...(a.p?{p:a.p}:{}),...(a.c?{c:1}:{})})}return{format:FIS,batch:b,at:new Date().toISOString().slice(0,10),s,q,...(n.length?{n}:{}),...(c.length?{c,u:1}:{})}};
+const pack=(W,b)=>{const q=[],s=[],n=[],c=[],nk=new Set();for(const{x,it,nm,tr}of W){const at=new Map(),row=a=>{const sk=x.l+'\n'+a.s;if(!at.has(sk)){at.set(sk,s.length);s.push({l:x.l,s:a.s,...(a.tr?{tr:a.tr}:{})})}return at.get(sk)};for(const a of tr||[]){const g=guess(x.l,a.s);c.push({x:a.x,k:a.k,i:a.i,r:row(a),...(a.e?{e:a.e}:{}),...(g.length?{g}:{})})};for(const a of nm||[])if(!nk.has(a.k)){nk.add(a.k);n.push({k:a.k,t:a.t,i:row(a)})}for(const a of it)q.push({k:a.k,w:a.w,i:row(a),...(a.o?{o:a.o}:{}),...(a.T.length?{T:a.T}:{}),...(a.p?{p:a.p}:{}),...(a.c?{c:1}:{})})}return{format:FIS,batch:b,at:new Date().toISOString().slice(0,10),s,q,...(n.length?{n}:{}),...(c.length?{c,u:1}:{})}};
 let busy=false;
 // Yeni eklenen ve açılan dersler ayrı pakette ve önce gider (adı "on" ile başlar); sıradaki dersler onlar bitince gider.
 async function send(inter,only){if(typeof lxGuest==='function'&&lxGuest())return 0;if(busy||typeof D==='undefined'||!window.booted||!window.lxDrvTx)return 0;busy=true;
@@ -123,7 +124,7 @@ SENTENCES
 ${s.map((a,i)=>`S${i+1}: ${q(a.s)}${a.tr?` = ${q(a.tr)}`:''}`).join('\n')}
 ${nm.length?`\nNAMES (number | capitalised words | sentence)\n${nm.map((a,i)=>`N${i+1} | ${q(a.t)} | S${at.get(a.s)}`).join('\n')}\n`:''}
 WORDS (number | word | sentence | known Turkish senses)
-${it.map((a,i)=>`${i+1} | ${q(a.w)} | S${at.get(a.s)} | ${a.T.length?a.T.map((t,j)=>(j+1)+') '+q(t)).join('; '):'-'}`).join('\n')}
+${it.map((a,i)=>`${i+1} | ${q(a.w)}${a.o?` (the one in "${q(a.o)}")`:''} | S${at.get(a.s)} | ${a.T.length?a.T.map((t,j)=>(j+1)+') '+q(t)).join('; '):'-'}`).join('\n')}
 
 ANSWER FORMAT: one line per word, all ${it.length} lines, nothing else, in one code block:
 number | number of the fitting known sense, or 0 | Turkish meaning in this sentence

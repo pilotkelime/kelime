@@ -31,7 +31,7 @@ const NO=/henüz tam hazır değil/,unTell=()=>document.querySelectorAll('.toast
 function tell(x){if(!x||said.has(x.id)||state(x)!=='wait')return;said.add(x.id);const here=['lesson','vlesson'].includes(tab)&&D.texts[cur]===x;toast(here?`Bu ders henüz tam hazır değil, bazı anlamlar değişebilir. Okuyabilirsin; ${eTxt()} sonra hazır olur.`:`“${String(x.n||'Ders').slice(0,40)}” hazırlanıyor: ${eTxt()} sonra hazır olur.`,5200)}
 // v1122 (Pilot 28.12 12:56: "manuel olarak yapay zekâya gönder"): "Dersi hazırla" penceresindeki düğme. Beklemeden gönderir ve ajanı başlatır; hazır dersi yeniden denetletir (kullanıcının seçtikleri kalır).
 async function push(id){const x=D.texts.find(t=>t.id===id),b=document.getElementById('anlPush'),say=t=>{const e=document.getElementById('anlMsg');if(e)e.textContent=t};if(!x||!on())return;if(b)b.disabled=true;say('Gönderiliyor…');const P=C().st(),fly=C().flying(P,id);
- if(!fly){if(state(x)==='ok'){const L=[...(x.cues||[]).map(q=>String(q&&q.t||'').trim()),...(x.t?sentsOf(x).map(([a,c])=>x.t.slice(a,c).trim()):[])],S=D.ctxSense||{};for(const s of new Set(L))for(const w of new Set(s.match(/[\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*/gu)||[])){const r=S[ctxSenseKey(x.l,w,s)];if(r&&r.a&&!r.u)r.a=2}}delete P.pv[id];delete P.pos[id];delete P.ns[id];P.nw[id]=Date.now()-6e5}
+ if(!fly){if(state(x)==='ok'){const L=[...(x.cues||[]).map(q=>String(q&&q.t||'').trim()),...(x.t?sentsOf(x).map(([a,c])=>x.t.slice(a,c).trim()):[])],S=D.ctxSense||{};for(const s of new Set(L))for(const w of new Set(s.match(/[\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*/gu)||[]))for(let n=0;n<6;n++){const r=S[ctxSenseKey(x.l,w,s,n)];if(r&&r.a&&!r.u)r.a=2}}delete P.pv[id];delete P.pos[id];delete P.ns[id];P.nw[id]=Date.now()-6e5}
  for(let i=0;i<40&&run;i++)await new Promise(r=>setTimeout(r,250));const n=fly?1:await C().send(true,1);if(n&&window.lxGramDepo)try{await lxGramDepo.send(false)}catch(e){}const f=n?await fire(true):false;if(b)b.disabled=false;said.add(id);say(!n?'Gönderilemedi. İnternetini ve Google Drive bağlantını denetle.':f?`Gönderildi. ${eTxt()[0].toUpperCase()+eTxt().slice(1)} sonra hazır olur.`:`Gönderildi, sıraya girdi: ${eTxt()} sonra hazır olur.`);paint();watch()}
 // ---- 3. yol: telefondaki anahtar ----
 let aiMin=2;
@@ -40,7 +40,7 @@ function prompt(x,g){const L=lxLangEn(x.l);return`You are a ${L}-Turkish linguis
 SENTENCES (sentence = current Turkish translation)
 ${g.s.map((a,i)=>`S${i+1}: ${Q(a.s)} = ${Q(a.tr)||'(missing)'}`).join('\n')}
 WORDS (number | word | sentence | known senses | meaning shown now)
-${g.it.map((a,i)=>`${i+1} | ${Q(a.w)} | S${g.at.get(a.s)} | ${a.T.length?a.T.map((t,j)=>(j+1)+') '+Q(t)).join('; '):'-'} | ${Q(a.p)||'-'}`).join('\n')||'-'}
+${g.it.map((a,i)=>`${i+1} | ${Q(a.w)}${a.o?` (the one in '${Q(a.o)}')`:''} | S${g.at.get(a.s)} | ${a.T.length?a.T.map((t,j)=>(j+1)+') '+Q(t)).join('; '):'-'} | ${Q(a.p)||'-'}`).join('\n')||'-'}
 CAPITALISED PHRASES (number | phrase | sentence)
 ${g.nm.map((a,i)=>`${i+1} | ${Q(a.t)} | S${g.at.get(a.s)}`).join('\n')||'-'}
 Return ONLY JSON: {"w":[{"n":1,"m":0,"tr":"","ph":""}],"n":[{"n":1,"t":"ad","tr":""}],"s":[{"n":1,"tr":""}],"u":[{"n":1,"t":"obek","w":"","tr":"","c":""}]${g.tr.some(a=>a.e)?',"x":[{"n":1,"v":""}]':''}}

@@ -6,6 +6,7 @@
   python3 anlam.py sira   <is-adlari.txt> <cevap-adlari.txt>            -> cevabı olmayan işler, yapılacak sırayla (önce "on": yeni eklenen / açılan ders)
 Listede "şimdi: X" uygulamanın o an yazdığı karşılıktır. "✓" varsa X doğruysa satır yazılmayabilir (yazılmayan = onaylandı); yanlışsa satır zorunlu. "✓" yoksa satır her durumda zorunludur.
 Karşılık kelimenin altında görünür: gramer etiketi yazılmaz ("mastar eki (-mek)" değil "-mek"; "gelecek zaman" değil "-ecekti"). "şimdi:" karşılığı doğruysa aynı anlamı başka sözle yeniden yazma.
+Aynı kelime cümlede birden çok geçiyorsa her geçiş ayrı satırdır; "[şu geçiş: …]" hangisi olduğunu gösterir. Yalnız O geçişin anlamını yaz: "takes pity on Joey … sends him on a trip": ilk on = takes pity on öbeği (acımak), ikinci on = -e. Öbek sütunu yalnız o geçişi içeren öbek için yazılır.
 Emin olunamayan kelime:  no | ?      (karar yazılmaz, uygulama eskisi gibi davranır)
 Çeviri satırı (T1, T2… ; yalnız YANLIŞ ya da EKSİK çeviri için yazılır, doğru çeviri yazılmaz):  T4 | cümlenin doğal Türkçesi
 Temizlik satırı (yalnız GEREKEN cümle için; T satırında "metin:" ile izin yazar, kılavuz O57):
@@ -70,7 +71,7 @@ def main():
         out = []
         for i, a in sorted(by.items()):
             out.append('\n[%s] %s%s' % (S[i]['l'], S[i]['s'], '  =  ' + S[i]['tr'] if S[i].get('tr') else ''))
-            for n, q in a: out.append('  %s | %s' % (n, q['w']) if q.get('ct') else '  %s | %s%s | %s' % (n, q['w'], ' (şimdi: %s%s)' % (q['p'], ' ✓' if q.get('c') else '') if q.get('p') else '', 'ad mı, öbek mi, yok mu?' if q.get('nm') else '; '.join('%d) %s' % (x + 1, t) for x, t in enumerate(q.get('T', []))) or '-'))
+            for n, q in a: out.append('  %s | %s' % (n, q['w']) if q.get('ct') else '  %s | %s%s | %s' % (n, q['w'] + (' [şu geçiş: "%s"]' % q['o'] if q.get('o') else ''), ' (şimdi: %s%s)' % (q['p'], ' ✓' if q.get('c') else '') if q.get('p') else '', 'ad mı, öbek mi, yok mu?' if q.get('nm') else '; '.join('%d) %s' % (x + 1, t) for x, t in enumerate(q.get('T', []))) or '-'))
         open(sys.argv[3], 'w', encoding='utf-8').write('\n'.join(out))
         print('%d kelime, %d ad adayı, %d çeviri, %d cümle' % (len(Q), len(NM), len(CT), len(by))); return
     if sys.argv[1] == 'fark':
