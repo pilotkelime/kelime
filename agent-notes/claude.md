@@ -2241,3 +2241,7 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 
 ## 28.12.2026 — v1110: sayı = renk (O52) — Pilot 10:16
 - `lessonStats` ham `D.words[k].s` sayıyordu; metin `wcls`+`lxPn`+`autoIgn` ile boyuyor. Artık `lxTokCls` + `lxLesNames` (ders başına saklanan ad kararı). Yeni sayaç yazarken `lxBlueKeys(x)` kullan.
+
+## 28.12.2026 — v1111: sayım her dilde aynı (A22, O52, D1) — Pilot 10:57
+- common-es.txt / common-el.txt eklendi (tools/ortak-kelime/uret.mjs; kaynak ve lisans dosyanın başında). PN_CUE'ya es, el. `lxVocabularyLevel` tek tablo (de'nin LingQ tablosu kalktı).
+- tests/sayim-diller-ayni: LX_LANG_ALL'daki her dil aynı sayıyı vermeli; YENİ DİL eklerken oraya cümle ekle, `common-<dil>.txt` üret, PN_CUE'ya kalıp yaz.

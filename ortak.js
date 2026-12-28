@@ -1,11 +1,11 @@
 // v1068: ORTAK KELİME VE METİN TEMELİ (Pilot 27.12, kızının ilk dersi: "Introduce, Yourself, Road" özel ad sanılmıştı; başlıkta ** işaretleri vardı)
 // 1) lxCmn: sıradan kelimeler (özel ad olmayanlar). Özel ad kararı eskiden yalnız KULLANICININ sözlüğüne bakıyordu; sözlüğü boş kullanıcıda her büyük harfli kelime ad sanılıyordu.
-//    Listeler: common-en.txt, common-ru.txt (sıklık listesi ∩ sözlük, kişi ve yer adları çıkarılmış). Almancada isimler hep büyük yazılır, kural kullanılmaz. Yunanca listesi yok: eski davranış.
+//    Listeler: common-en, -ru, -es, -el .txt (v1111: es, el eklendi; sıklık listesi ∩ sözlük, kişi ve yer adları çıkarılmış). Almancada isimler hep büyük yazılır, kural kullanılmaz.
 // 2) lxMd: derslerdeki biçim işaretleri (**kalın**, __altı çizili__) metinden temizlenir. Boşluk doldurma çizgileri (__) kalır.
 // 3) lxAna: sahibin sözlüğündeki HAZIR kartların METNİ ortak depoya konur (Depo Ekleri klasörü), ki yeni kullanıcı "name, work" gibi temel kelimelerde de hazır kart bulsun.
 //    Depo büyütme görevi yalnız sahibin sözlüğünde OLMAYAN kelimeleri üretir. Seviye, tekrar, bayrak, not, karşılaşma cümlesi ve resim GİTMEZ.
 (function(){
-const C=window.lxCmn={},P={},HAS=['en','ru'];
+const C=window.lxCmn={},P={},HAS=['en','ru','es','el'];
 window.lxCmnLoad=l=>{if(!HAS.includes(l)||C[l])return Promise.resolve();return P[l]=P[l]||fetch('common-'+l+'.txt').then(r=>{if(!r.ok||/html/i.test(r.headers.get('content-type')||''))throw 0;return r.text()}).then(t=>{if(/^\s*</.test(t))throw 0;C[l]=new Set(t.split(/\r?\n/).filter(Boolean));try{DV++}catch(e){}}).catch(()=>{setTimeout(()=>{delete P[l]},30000)})};
 (function w(){if(window.booted&&typeof lang==='function')lxCmnLoad(lang());else setTimeout(w,150)})();
 

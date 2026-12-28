@@ -198,7 +198,7 @@
   }
 
   function lxVocabularyLevel(n, l) {
-    const goals = l === 'de' ? [690, 2070, 8280, 16560, 28635, 41745] : [500, 1500, 6000, 12000, 20750, 30250];
+    const goals = /* v1111 (kılavuz A22, Pilot 28.12: "standart ve her dilde aynı işlesin"): seviye basamakları bütün dillerde aynı; Almancanın ayrı tablosu (v184, LingQ'dan: 690…41745) kaldırıldı */ [500, 1500, 6000, 12000, 20750, 30250];
     const names = [['Beginner 1','Başlangıç 1'],['Beginner 2','Başlangıç 2'],['Intermediate 1','Orta 1'],['Intermediate 2','Orta 2'],['Advanced 1','İleri 1'],['Advanced 2','İleri 2']];
     let index = 0;
     while (index < goals.length - 1 && n >= goals[index]) index++;
