@@ -374,7 +374,7 @@ const P={en:{in:[/içinde|içerisinde|(^|\s)-?d[ae](\s|$|n)/,[/sonra/,(b,a)=>DUR
  ru:{'в':[/içinde|(^|\s)-?d[ae](\s|$)/],'на':[/üzerinde|üstünde|(^|\s)-?d[ae](\s|$)/],'с':[/ile/],'о':[/hakkında/],'у':[/yanında/],'к':[/(^|\s)-?y?[ae](\s|$)|doğru/]}};
 const HARD=new Set(['sonra','önce','son','açık','kapalı','kadar','üst','alt','iç','dış','arka','ön','yan']),low=x=>String(x||'').toLocaleLowerCase('tr');
 window.lxPrepOf=(l,w)=>{const T=P[l];w=String(w||'').toLowerCase();return T&&Object.hasOwn(T,w)?T[w]:null};
-window.lxPrepFix=function(l,word,sent,tt,r){const D0=lxPrepOf(l,word);if(!D0||!r||!r.SL||!r.SL.length||!sent||r.code||['user','phrase','list'].includes(r.src))return r;
+window.lxPrepFix=function(l,word,sent,tt,r){const D0=lxPrepOf(l,word);if(!D0||!r||!r.SL||!r.SL.length||!sent||r.code||r.ag||['user','phrase','list'].includes(r.src))return r;
  const [base,...rule]=D0,s=String(sent),w=String(word).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),at=[...s.matchAll(new RegExp('(?<![\\p{L}\\p{M}\'’-])'+w+'(?![\\p{L}\\p{M}\'’-])','giu'))];if(!at.length)return r;
  const ok=p=>{p=low(p);return rule.every(([re,fn])=>!re.test(p)||at.some(m=>fn(s.slice(0,m.index),s.slice(m.index+m[0].length))))},raw=low(tt).match(/\p{L}+/gu)||[],
   hit=p=>{const q=low(p).replace(/\([^)]*\)/g,' ').replace(/(^|\s)-\S+/g,' ').match(/\p{L}+/gu)||[];return q.length>0&&q.every(t=>t.length>1&&raw.some(x=>x===t||x===t+'ki'||!HARD.has(t)&&t.length>2&&lxTrFit(t,x)))};

@@ -109,7 +109,7 @@ function vlMediaBar(x){if(!vlVideoId(x)||!x.au)return '';const au=vlMediaChoices
 function vlMediaError(x){if(D.texts[cur]!==x||tab!=='vlesson')return;if(x.au&&vlVideoId(x)&&vlMediaChoices.get(x)!=='audio'){vlMediaToggle();toast('Video bu telefonda açılamadı; ders sesiyle sürüyor');return}const el=document.getElementById('vlMediaStatus');const msg='Video yüklenemedi. '+(x.au?'Üstteki 🎬 Video düğmesiyle ses kaydına geçebilirsin.':lxMp4(x)?'İnternet bağlantını kontrol edip yeniden dene.':'Bağlantıyı YouTube’da açmayı deneyebilirsin.');if(el)el.textContent=msg;else toast(msg)}
 function thumbOf(t){if(t.cover)return t.cover;if(/^https:/.test(t.coverUrl||''))return t.coverUrl;const y=ytId(t);return y?`https://i.ytimg.com/vi/${y}/mqdefault.jpg`:''}
 function coverOf(c){if(c.cover)return c.cover;for(const[t]of lessonsOf(c.id)){const u=thumbOf(t);if(u)return u}return''}
-function lcard(t,i){const s=lessonStats(t),cv=thumbOf(t);return`<button class="lcard" onclick="openL(${i})"><div class="lcv" style="background:${grad(i)}">${cv?`<img data-img="${esc(cv)}" alt="">`:`<span>${FLAG[t.l]}</span>`}${t.yt||lxVidStrong(t)?lxVb('video'):t.au?lxVb('headphones'):''}${lxDoneB(t)}${lnum(s)}</div><b>${esc(t.n||t.t.slice(0,40))}</b><small>${lmeta(t,s)}</small></button>`}
+function lcard(t,i){const s=lessonStats(t),cv=thumbOf(t);return`<button class="lcard" onclick="openL(${i})"><div class="lcv" style="background:${grad(i)}">${cv?`<img data-img="${esc(cv)}" alt="">`:`<span>${FLAG[t.l]}</span>`}${t.yt||lxVidStrong(t)?lxVb('video'):t.au?lxVb('headphones'):''}${lxDoneB(t)}${window.lxHazB?lxHazB(t):''}${lnum(s)}</div><b>${esc(t.n||t.t.slice(0,40))}</b><small>${lmeta(t,s)}</small></button>`}
 
 // ---- Kütüphane düzeni: sekmeler, tür grupları, arama ----
 let libView='home',libQ='';
@@ -221,7 +221,7 @@ function lxCard(o){return`<div class="lrow2 lx-lc${o.cls||''}"${o.attr||''} oncl
    <div class="lx-lc-m">${a||'<small></small>'}${b||''}</div>`:'').join('')}</div></div>`}
 function lessonRow(t,i,n,lib){const s=lessonStats(t),pg=pagesOf(t).length,tv=thumbOf(t);const sm=typeof SELM!=='undefined'&&SELM,on=sm&&SELM.has(t.id),tg=tagsOf(t),lv=typeof lqLevelName==='function'&&t.lvl?lqLevelName(lqLevel(t.lvl)):'',d=+t.dur||0,dt=d?(d>=3600?Math.floor(d/3600)+':':'')+String(Math.floor(d%3600/60)).padStart(d>=3600?2:1,'0')+':'+String(Math.round(d%60)).padStart(2,'0'):'';
  const c=lib&&courseOf(t.c),ed=D.curEdit&&!lib;
- return lxCard({cls:(t.done?' done':'')+(sm?' selm':'')+(on?' seled':''),attr:` data-i="${i}"`,go:sm?`selToggle(${i})`:`openL(${i})`,bg:grad(n),pre:sm?`<i class="selk">${on?'✓':''}</i>`:'',cv:tv,ph:lib?FLAG[t.l]:n+1,badge:(t.yt||lxVidStrong(t)?lxVb('video'):t.au?lxVb('headphones'):'')+lxDoneB(t),s,pt:'Derste ilerleme',pct:lxLessonPct(t,pg),n:t.n||t.t.slice(0,40),
+ return lxCard({cls:(t.done?' done':'')+(sm?' selm':'')+(on?' seled':''),attr:` data-i="${i}"`,go:sm?`selToggle(${i})`:`openL(${i})`,bg:grad(n),pre:sm?`<i class="selk">${on?'✓':''}</i>`:'',cv:tv,ph:lib?FLAG[t.l]:n+1,badge:(t.yt||lxVidStrong(t)?lxVb('video'):t.au?lxVb('headphones'):'')+lxDoneB(t)+(window.lxHazB?lxHazB(t):''),s,pt:'Derste ilerleme',pct:lxLessonPct(t,pg),n:t.n||t.t.slice(0,40),
   mv:ed?`<button onclick="event.stopPropagation();moveL(${i},-1)" title="Yukarı" aria-label="Yukarı taşı">▲</button><button onclick="event.stopPropagation();moveL(${i},1)" title="Aşağı" aria-label="Aşağı taşı">▼</button>`:'',menu:`lessonMenu(${i})`,ml:'Ders menüsü',
   rows:[[c||tg.length?`<small class="lx-lc-tg">${esc([c?c.n:'',...tg].filter(Boolean).join(' · '))}</small>`:'',lv?`<small class="lx-lc-r">${esc(lv)}</small>`:''],[`<small>%${s.neu} yeni kelime</small>`,`<small class="lx-lc-r">${dt?lxIcon(t.yt?'video':'headphones')+dt:pg+' sayfa'}</small>`]]})}
 // v801: kurs bilgisi — LingQ'daki ders bilgisi gibi: üç çubuk (sayı ve %), toplam / tekil kelime, ders, biten, süre, seviye
@@ -1601,7 +1601,7 @@ function lxSentLiftSoon(){cancelAnimationFrame(window._lxLiftF);window._lxLiftF=
 const lxCleanSense=t=>String(t||'').replace(/^\s*\d+[.)]\s*/,'').trim();
 function lxCtxStore(){return D.ctxSense=D.ctxSense||{}}
 // v1112 (O53): kartta olmayan, cümleden bulunmuş anlam bir bileşiğin anlamı mı (prime → başbakan = prime minister)? Karar başına bir kez bakılır; bileşikse kelimeye yazılan anlam silinir, bileşik öbek önerisi olur (phrsug.js lxCompound).
-const _cmpQ=new Set();function lxCmpChk(l,word,sent){try{const key=ctxSenseKey(l,word,sent),S=lxCtxStore(),r=S[key];if(!r||r.m||r.u||!r.tr||r.cq||_cmpQ.has(key)||!window.lxCompound||navigator.onLine===false)return;_cmpQ.add(key);
+const _cmpQ=new Set();function lxCmpChk(l,word,sent){try{const key=ctxSenseKey(l,word,sent),S=lxCtxStore(),r=S[key];if(!r||r.m||r.u||r.a&&!r.ph/* v1116: ders ajanının kelimeye verdiği karar bileşiğe çevrilmez */||!r.tr||r.cq||_cmpQ.has(key)||!window.lxCompound||navigator.onLine===false)return;_cmpQ.add(key);
   lxCompound(l,word,sent,r.tr,r.ph).then(ph=>{_cmpQ.delete(key);const q=lxCtxStore()[key];if(!q||q!==r)return;if(ph){delete lxCtxStore()[key];save();try{lxSentRowFix(l,word)}catch(_){}}else if(ph===''){r.cq=1;save()}}).catch(()=>{_cmpQ.delete(key)})}catch(_){}}
 window.lxSpanCtx=function(sp){try{if(!sp||!['lesson','vlesson'].includes(tab))return null;const x=D.texts[cur];if(!x)return null;
  if(tab==='vlesson'){const cs=x.cues||[];let i=-1;const r=sp.closest('.vs,.vps');if(r)i=+r.dataset.i;else{const v=sp.closest('.vt[data-ci]');if(v)i=+v.dataset.ci}
@@ -1628,8 +1628,8 @@ function lxCtx0(l,word,w,sent,tt){const SL=senseList((w&&w.tr)||''),P=j=>lxClean
  let r=null;try{if(sent)r=lxCtxStore()[ctxSenseKey(l,word,String(sent).trim())]||null;/* kullanıcı kartı sonradan düzelttiyse eski otomatik karar geçmez */if(r&&!r.u&&!r.m&&w&&w.ued&&w.ued.at>r.at)r=null}catch(_){}
  if(sent&&!(r&&r.u&&r.st)){const m=lxPhOf(l,word,sent);if(m){const part=lxPhMean(l,m,sent,tt);if(part)return{SL,i:null,part,src:'phrase',sure:true,ph:m.k}}}
  if(r){let i=-1;if(SL.length){if(r.st)i=SL.findIndex(t=>lxCleanSense(t)===r.st);else if(r.m>=1&&r.m<=SL.length)i=r.m-1;if(i<0&&r.tr)i=SL.findIndex((_,j)=>P(j).some(p=>low(p)===low(r.tr)))}
-  if(i>=0){const ps=P(i),own=r.tr&&ps.find(p=>low(p)===low(r.tr));return{SL,i,part:own||pickPart(SL[i],tt,word),src:r.u?'user':'ai',sure:true}}
-  if(r.tr&&!r.u)return{SL,i:null,part:r.tr,src:'ai',sure:true}}
+  if(i>=0){const ps=P(i),own=r.tr&&ps.find(p=>low(p)===low(r.tr));return{SL,i,part:own||pickPart(SL[i],tt,word),src:r.u?'user':'ai',sure:true,ag:r.a}}
+  if(r.tr&&!r.u)return{SL,i:null,part:r.tr,src:'ai',sure:true,ag:r.a}}
  if(!SL.length)return{SL,i:null,part:'',src:'none',sure:false};
  // v854: SÖZ BAŞI kullanımı ("Well, I live…", "Oh...well...", "Tja, …", "Ну, …"): cümle/konuşmacı/üç nokta başında ve hemen ardından virgül ya da üç nokta varsa, kartın söz başı/ünlem anlamı geçerlidir
  if(sent&&SL.length>1){const di=SL.findIndex(s=>/söz başı|ünlem/i.test(s)||/^(\d+[.)]\s*)?(şey|peki|eh|yani|hadi|evet|tamam)\b(?=\s*(,|$|\())/i.test(s));if(di>=0){const e=String(word).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),all=[...String(sent).matchAll(new RegExp('(?<![\\p{L}\\p{M}])'+e+'(?![\\p{L}\\p{M}])','giu'))];if(all.length&&all.every(m=>/(^|[.!?…:;–—-]|\.\.\.)\s*["“„'’]?$/.test(sent.slice(0,m.index))&&/^\s*(,|\.\.\.|…|–|—)/.test(sent.slice(m.index+m[0].length))))return{SL,i:di,part:pickPart(SL[di],tt,word),src:'marker',sure:true}}}
@@ -1657,7 +1657,7 @@ Return ONLY JSON: {"items":[{"n":1,"match":0,"tr":"...","ph":""}]} with one obje
 - "ph": if the meaning in "tr" belongs to a fixed multi-word expression or compound and not to the target alone (prime minister, ice cream, by and large), copy that expression exactly as it stands in the sentence (2-4 consecutive words, including the target) and let "tr" be the meaning of the whole expression; otherwise "".`};
  async function flush(){if(busy||!Q.size)return;if(!lxCtxAiOn()){Q.clear();return}const first=Q.values().next().value,items=[...Q.values()].filter(it=>it.l===first.l).slice(0,20);items.forEach(it=>{Q.delete(it.key);sent.add(it.key)});busy=true;
   try{bump();const j=await aiJson(lxCtxBatchPrompt(items,first.l)),arr=(j&&(j.items||j.results))||(Array.isArray(j)?j:[]),S=lxCtxStore(),words=new Set();let n=0;
-   arr.forEach((a,ix)=>{const it=items[(+a.n||ix+1)-1];if(!it)return;const m=Math.max(0,Math.min(it.T.length,Math.round(+a.match)||0)),tr=ctxClean(a.tr,40).toLocaleLowerCase('tr');if(!m&&!tr)return;
+   arr.forEach((a,ix)=>{const it=items[(+a.n||ix+1)-1];if(!it)return;const m=Math.max(0,Math.min(it.T.length,Math.round(+a.match)||0)),tr=ctxClean(a.tr,40).toLocaleLowerCase('tr');if(!m&&!tr)return;if(S[it.key]&&(S[it.key].u||S[it.key].a))return;/* v1116: kullanıcının ve ders ajanının kararı ezilmez */
     S[it.key]={m,tr,at:Date.now()};if(m)S[it.key].st=it.T[m-1];else{const ph=ctxClean(a.ph,60);if(ph&&ph.toLowerCase()!==String(it.word).toLowerCase())S[it.key].ph=ph;try{lxCmpChk(it.l,it.word,it.s)}catch(_){}}n++;words.add(it.word);
     // öğren: seçilen anlamın karşılığı çeviride geçiyorsa gizli karşılık olarak eklenir → benzer cümlelerde yapay zekâya gerek kalmaz
     try{if(m&&tr&&it.tr&&it.wk&&D.words[it.wk]&&lxGlIn(lxGlTok(it.tr),tr))altAdd(D.words[it.wk],m-1,[tr])}catch(_){}});

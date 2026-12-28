@@ -2258,3 +2258,9 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - anlam-is-*.json içine `n` [{k,t,i}] eklendi; cevapta `n` [{k,t:'ad'|'obek'|'yok',tr}]. Kabul yalnız istenen adaylar için (`putNames`), kayıt D.nmX. Kelime cevabında `ph` = bileşik (O53). anlam.py: `N1 | ad | …` satırı, dört sütunlu kelime satırı.
 - Aday bulma adlar.js `scan` (en, es); cümle başındaki ve başlık biçimli satırdaki dizi aday olmaz. Uygulama içi anahtarlı istem ve elle kopyalama adları sormaz.
 - `D.nmF`: en:downing street bir kez s 1→3.
+
+## 28.12.2026 — v1116: ders hazırlığı tek ajanda (O55) — Pilot 11:54–11:59
+- Akış: dershazir.js `tick` (10 sn) yeni dersi `D.texts` büyümesinden bulur (`anPrep.nw`), `lxCumAnlam.send` "on…" partisini gönderir, `fire` sunucudan görevi başlatır (12 dk'da bir). `next` partisi yalnız "on" işi yokken gider.
+- İş biçimi: q'ya `p` (şimdiki karşılık), `c:1` (uygulama kesin sayıyor), üst düzeye `c` [{x,k,i,r}] (çeviri denetimi). Cevapta yazılmayan ✓ kelime = onaylandı. `a:1` = ajan kararı; kullanıcı `u:1` üstündür, `ued` kart düzeltmesi yine geçerlidir.
+- Hazır durumu `anPrep.pv[id]===PV` ve `pe[id]===x.ed`; uzun ders parçalı gider (`pos`). Çeviri düzeltmesi yalnız cümle + eski çeviri aynıysa yazılır, eskisi `D.trFix`.
+- claude-worker/worker.js `/r/fire` ELLE dağıtılmalı; gizli değişkenler `ROUTINE_TOKEN`, `ROUTINE_ID`. Yoksa uygulama 1 saat sonra yeniden dener, iş saat başı alınır.

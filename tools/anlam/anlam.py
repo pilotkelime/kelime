@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
-"""Dersteki kelimenin o cümledeki anlamı (kılavuz K30). "Biçim çevirileri Lexora" görevi kullanır.
+"""Dersteki kelimenin o cümledeki anlamı ve cümle çevirileri (kılavuz K30, O54, O55). "Ders hazırlama Lexora" görevi kullanır.
   python3 anlam.py goster <anlam-is-X.json> <liste.txt>                 -> cümleler ve altında numaralı kelimeler
   python3 anlam.py paket  <anlam-is-X.json> <cevap.txt> <çıktı klasörü> -> anlam-X.json ; "N hata"
+  python3 anlam.py fark   <anlam-is-X.json> <cevap1.txt> <cevap2.txt>   -> iki bağımsız cevabın ayrıldığı satırlar
+  python3 anlam.py sira   <is-adlari.txt> <cevap-adlari.txt>            -> cevabı olmayan işler, yapılacak sırayla (önce "on": yeni eklenen / açılan ders)
+Listede "şimdi: X" uygulamanın o an yazdığı karşılıktır. "✓" varsa X doğruysa satır yazılmayabilir (yazılmayan = onaylandı); yanlışsa satır zorunlu. "✓" yoksa satır her durumda zorunludur.
+Emin olunamayan kelime:  no | ?      (karar yazılmaz, uygulama eskisi gibi davranır)
+Çeviri satırı (T1, T2… ; yalnız YANLIŞ ya da EKSİK çeviri için yazılır, doğru çeviri yazılmaz):  T4 | cümlenin doğal Türkçesi
 cevap.txt satırı:  no | anlam numarası (uyan yoksa 0) | cümledeki Türkçe anlam (1-3 kelime, sözlük biçimi)
   Anlam tek kelimenin değil öbeğin ise (prime minister → başbakan) dördüncü sütuna öbeği cümledeki yazılışıyla ekle:  7 | 0 | başbakan | prime minister
 Ad satırı (listede N1, N2… ; kılavuz O54):  N1 | ad / öbek / yok | Türkçe karşılık ya da kısa açıklama ("-" = yok)
@@ -11,26 +16,55 @@ Ad satırı (listede N1, N2… ; kılavuz O54):  N1 | ad / öbek / yok | Türkç
 İş (telefon yazar): {"format":"lexora-anlam-is-v1","batch":X,"s":[{"l","s","tr"?}],"q":[{"k","w","i","T"?}],"n"?:[{"k","t","i"}]}
 """
 import sys, os, re, json
+def satirlar(p):
+    o = {}
+    for ln in open(p, encoding='utf-8'):
+        a = [x.strip() for x in ln.split('|')]
+        if a[0]: o[a[0]] = ' | '.join(a[1:])
+    return o
 def main():
     if len(sys.argv) < 4: sys.exit(__doc__)
+    if sys.argv[1] == 'sira':
+        A, B = ([x.strip() for x in open(p, encoding='utf-8') if x.strip()] for p in sys.argv[2:4]); B = set(B)
+        I = {m.group(1) for m in (re.fullmatch(r'anlam-is-([a-z0-9]+)\.json', x) for x in A) if m and 'anlam-%s.json' % m.group(1) not in B}
+        for b in sorted((x for x in I if x.startswith('on')), reverse=True) + sorted((x for x in I if not x.startswith('on')), reverse=True): print('anlam-is-%s.json' % b)
+        if not I: print('bitti')
+        return
     j = json.load(open(sys.argv[2], encoding='utf-8'))
     assert j.get('format') == 'lexora-anlam-is-v1', 'iş dosyası değil'
     if not re.fullmatch(r'[a-z0-9]+', str(j.get('batch', ''))): sys.exit('parti adı bozuk')
-    S, Q, NM = j['s'], j['q'], j.get('n', [])
+    S, Q, NM, CT = j['s'], j['q'], j.get('n', []), j.get('c', [])
     if sys.argv[1] == 'goster':
         by = {}
         for n, q in enumerate(Q, 1): by.setdefault(q['i'], []).append((n, q))
+        for n, q in enumerate(CT, 1): by.setdefault(q['r'], []).append(('T%d' % n, {'w': 'ÇEVİRİ ' + ('doğru mu?' if S[q['r']].get('tr') else 'YOK, yaz'), 'ct': 1}))
         for n, q in enumerate(NM, 1): by.setdefault(q['i'], []).append(('N%d' % n, {'w': q['t'], 'nm': 1}))
         out = []
-        for i, a in by.items():
+        for i, a in sorted(by.items()):
             out.append('\n[%s] %s%s' % (S[i]['l'], S[i]['s'], '  =  ' + S[i]['tr'] if S[i].get('tr') else ''))
-            for n, q in a: out.append('  %s | %s | %s' % (n, q['w'], 'ad mı, öbek mi, yok mu?' if q.get('nm') else '; '.join('%d) %s' % (x + 1, t) for x, t in enumerate(q.get('T', []))) or '-'))
+            for n, q in a: out.append('  %s | %s' % (n, q['w']) if q.get('ct') else '  %s | %s%s | %s' % (n, q['w'], ' (şimdi: %s%s)' % (q['p'], ' ✓' if q.get('c') else '') if q.get('p') else '', 'ad mı, öbek mi, yok mu?' if q.get('nm') else '; '.join('%d) %s' % (x + 1, t) for x, t in enumerate(q.get('T', []))) or '-'))
         open(sys.argv[3], 'w', encoding='utf-8').write('\n'.join(out))
-        print('%d kelime, %d ad adayı, %d cümle' % (len(Q), len(NM), len(by))); return
-    R, RN, err = {}, {}, []
+        print('%d kelime, %d ad adayı, %d çeviri, %d cümle' % (len(Q), len(NM), len(CT), len(by))); return
+    if sys.argv[1] == 'fark':
+        A, B = satirlar(sys.argv[3]), satirlar(sys.argv[4])
+        for k in sorted(set(A) | set(B), key=lambda x: (x[0] if x[0] in 'NT' else '', int(re.sub(r'\D', '', x) or 0))):
+            if A.get(k) == B.get(k): continue
+            n = int(re.sub(r'\D', '', k) or 0); q = (CT if k[0] == 'T' else NM if k[0] == 'N' else Q); q = q[n - 1] if 0 < n <= len(q) else None
+            s = S[q.get('i') if k[0] != 'T' else q['r']] if q else {}
+            print('%s | %s | 1: %s | 2: %s | %s' % (k, q and (q.get('w') or q.get('t') or 'çeviri'), A.get(k, '(yazılmadı)'), B.get(k, '(yazılmadı)'), s.get('s', '')))
+        return
+    R, RN, RC, SK, err = {}, {}, {}, set(), []
     for ln in open(sys.argv[3], encoding='utf-8'):
         if not ln.strip(): continue
         p = [x.strip() for x in ln.split('|')]
+        if re.fullmatch(r'T\d+', p[0]):
+            n = int(p[0][1:]); v = ' '.join(ln.split('|', 1)[1].split()) if '|' in ln else ''
+            if not 1 <= n <= len(CT) or n in RC: err.append('T%d: no yok ya da iki kez' % n); continue
+            if not v or len(v) > 900 or re.search(r'[<>]', v): err.append('T%d: çeviri boş, uzun ya da bozuk' % n); continue
+            c = CT[n - 1]; o = S[c['r']].get('tr', '')
+            if v != o: RC[n] = {'x': c['x'], 'k': c['k'], 'i': c['i'], 's': S[c['r']]['s'], 'o': o, 'tr': v}
+            continue
+        if len(p) == 2 and p[0].isdigit() and p[1] == '?' and 1 <= int(p[0]) <= len(Q): SK.add(int(p[0])); continue
         if re.fullmatch(r'N\d+', p[0]):
             n = int(p[0][1:]); t = {'ad': 'ad', 'öbek': 'obek', 'obek': 'obek', 'yok': 'yok'}.get(p[1].lower() if len(p) > 1 else '')
             if len(p) != 3 or not t or not 1 <= n <= len(NM): err.append('bozuk ad satırı: ' + ln.strip()[:80]); continue
@@ -49,13 +83,21 @@ def main():
         if not tr or len(tr) > 40 or not re.fullmatch(r"[^\W_][\w ,'’()-]*", tr): err.append('%d: karşılık boş, uzun ya da bozuk' % n)
         if ph and (m or not 2 <= len(ph.split()) <= 4 or Q[n - 1]['w'].lower() not in ph.lower().split() or ph.lower() not in S[Q[n - 1]['i']]['s'].lower()): err.append('%d: öbek cümlede yok, kelimeyi içermiyor ya da anlam numarası 0 değil' % n)
         R[n] = {'k': Q[n - 1]['k'], 'm': m, 'tr': tr, **({'st': T[m - 1]} if 0 < m <= len(T) else {}), **({'ph': ph} if ph else {})}
-    miss = [n for n in range(1, len(Q) + 1) if n not in R]
+    miss = [n for n in range(1, len(Q) + 1) if n not in R and n not in SK and not Q[n - 1].get('c')]
     if miss: err.append('eksik: ' + ', '.join(map(str, miss[:40])))
     miss = [n for n in range(1, len(NM) + 1) if n not in RN]
     if miss: err.append('eksik ad: ' + ', '.join('N%d' % n for n in miss[:40]))
+    miss = [n for n, c in enumerate(CT, 1) if not S[c['r']].get('tr') and n not in RC]
+    if miss: err.append('eksik çeviri: ' + ', '.join('T%d' % n for n in miss[:40]))
+    tr2 = {CT[n - 1]['r']: v['tr'] for n, v in RC.items()}; low = lambda x: x.replace('I', 'ı').replace('İ', 'i').lower(); bak = []
+    for n, q in enumerate(Q, 1):
+        t = tr2.get(q['i'], S[q['i']].get('tr', '')); v = R[n]['tr'] if n in R else '' if n in SK else q.get('p', '')
+        if t and v and not any(low(w)[:max(3, len(w) - 3)][:5] in low(t) for w in re.findall(r'\w{3,}', re.sub(r'(mek|mak)\b', '', v)) or [v]): bak.append('BAK %d | %s | %s | %s = %s' % (n, q['w'], v, S[q['i']]['s'][:110], t[:110]))
+    for b in bak: print(b)
     for e in err: print(e)
+    print('%d kelime değişti, %d onaylandı, %d emin olunamadı, %d çeviri düzeltildi, %d ad; %d BAK (karşılık çeviride geçmiyor, yeniden bak)' % (len(R), len(Q) - len(R) - len(SK), len(SK), len(RC), len(RN), len(bak)))
     print('%d hata' % len(err))
     if not err:
         os.makedirs(sys.argv[4], exist_ok=True); f = os.path.join(sys.argv[4], 'anlam-%s.json' % j['batch'])
-        json.dump({'format': 'lexora-anlam-v1', 'batch': j['batch'], 'q': [R[n] for n in sorted(R)], **({'n': [RN[n] for n in sorted(RN)]} if RN else {})}, open(f, 'w', encoding='utf-8'), ensure_ascii=False); print(f)
+        json.dump({'format': 'lexora-anlam-v1', 'batch': j['batch'], 'q': [R[n] for n in sorted(R)], **({'n': [RN[n] for n in sorted(RN)]} if RN else {}), **({'c': [RC[n] for n in sorted(RC)]} if RC else {})}, open(f, 'w', encoding='utf-8'), ensure_ascii=False); print(f)
 main()

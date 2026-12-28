@@ -4,7 +4,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert
 const o=await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),o={};setAppLang('en');D.courses=[{id:'c',l:'en',n:'K'},{id:'d',l:'de',n:'D'}];
 D.words={'en:bank':{w:'bank',l:'en',s:1,lv:1,tr:'1. banka / 2. kıyı, kenar',addAt:1},'en:ticket':{w:'ticket',l:'en',s:2,tr:'bilet'},'en:river':{w:'river',l:'en',s:1,lv:2,tr:'nehir'}};
 const S=['Mr. Brown paid 1.5 million dollars.','We waited on the bank of the river.','I can book a ticket.'],T={0:'Bay Brown 1,5 milyon dolar ödedi.',1:'Orada bekledik.',2:'Bilet ayırtabilirim.'};
-D.texts=[{id:'t',l:'en',c:'c',n:'A',t:S.join(' '),trs:T},{id:'v',l:'en',c:'c',n:'V',yt:'https://youtu.be/abcdefghijk',t:S.join('\n'),cues:S.map((t,i)=>({t,s:i*3,e:i*3+3,tr:T[i]}))},{id:'g',l:'de',c:'d',n:'G',t:'Der Pilot prüfte das Wetter.',trs:{0:'Pilot havayı kontrol etti.'}}];
+D.texts=[{id:'t',l:'en',c:'c',n:'A',t:S.join(' '),trs:T},{id:'v',l:'en',c:'c',n:'V',done:1,yt:'https://youtu.be/abcdefghijk',t:S.join('\n'),cues:S.map((t,i)=>({t,s:i*3,e:i*3+3,tr:T[i]}))},{id:'g',l:'de',c:'d',n:'G',t:'Der Pilot prüfte das Wetter.',trs:{0:'Pilot havayı kontrol etti.'}}];
 const sc=i=>lxCumAnlam.scan(D.texts[i],999);o.w=sc(0).map(a=>a.w);o.v=sc(1).map(a=>a.w);o.g=sc(2).map(a=>a.w);o.bank=sc(0).find(a=>a.w==='bank');o.river=sc(0).find(a=>a.w==='river');
 o.key=sc(0).every(a=>ctxSenseKey('en',a.w,a.s)===a.k);
 // Drive

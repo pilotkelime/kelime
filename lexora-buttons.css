@@ -330,3 +330,10 @@ body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vl-speed.l
 #sh .lvlx>.lvl:not(#_):has(>.ign){gap:4px!important}
 .lw-q>span.ign:not(#_){margin-left:8px}
 @media(max-width:380px){#sh .lvlx>.lvl:not(#_):has(>.ign){gap:3px!important}#sh .lvlx>.lvl>.ign:not(#_){margin-left:7px!important}}
+
+/* v1116 (O55): dersin hazırlık işareti, kapağın sol üstünde ("Bitti" varsa onun altında) */
+.lx-hz:not(#_){position:absolute;left:8px;top:8px;height:24px;padding:0 9px 0 6px;border-radius:12px;display:inline-flex;align-items:center;gap:3px;font-style:normal;font-size:12.5px;font-weight:800;line-height:1;background:#4453c4;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:2}
+.lx-hz.lx-hz2:not(#_){top:38px}
+.lx-hz[data-s="wait"]:not(#_){background:rgba(20,24,32,.78)}
+.lx-hz[hidden]:not(#_){display:none}
+.lx-hz svg{width:14px;height:14px}

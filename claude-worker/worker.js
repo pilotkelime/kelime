@@ -4,6 +4,8 @@
 // password, may call it; only Haiku/Sonnet text requests are forwarded.
 const ORIGIN = 'https://pilotkelime.github.io';
 const API = 'https://api.anthropic.com/v1/';
+// Drive folder "Metni Düzeltilecek" (job files of the phone)
+const JOB_FOLDER = '1njkMKpxkQTQrarDmzQdp9n2EYKG_MHBa';
 const MODEL_OK = /^claude-(haiku|sonnet)-/;
 
 export default {
@@ -49,6 +51,22 @@ export default {
         const out = { access_token: j.access_token, expires_in: j.expires_in, scope: j.scope, refresh_token: j.refresh_token, error: j.error, error_description: j.error_description };
         return new Response(JSON.stringify(out), { status: st, headers: { ...headers, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
       } catch (e) { return err('Google sunucusuna ulaşılamadı.', 502); }
+    }
+    // Lesson preparation (v1116): the phone asks to start the owner's scheduled
+    // task right away. ROUTINE_TOKEN (secret) can start that one task only;
+    // ROUTINE_ID is its id. The caller must own the Drive job folder: the
+    // access token it sends is checked against Google and not stored.
+    if (path.startsWith('/r/')) {
+      if (path !== '/r/fire' || request.method !== 'POST') return err('Bulunamadı.', 404);
+      if (!env.ROUTINE_TOKEN || !env.ROUTINE_ID) return err('Sunucu ayarı eksik (ROUTINE_TOKEN / ROUTINE_ID).', 503);
+      let b;
+      try { b = await request.json(); } catch { return err('Geçersiz JSON.', 400); }
+      try {
+        const g = await fetch('https://www.googleapis.com/drive/v3/files/' + JOB_FOLDER + '?fields=ownedByMe', { headers: { Authorization: 'Bearer ' + String(b.token || '') }, signal: AbortSignal.timeout(15000) });
+        if (!g.ok || !(await g.json()).ownedByMe) return err('Yetki yok.', 403);
+        const r = await fetch(API + 'claude_code/routines/' + encodeURIComponent(env.ROUTINE_ID) + '/fire', { method: 'POST', headers: { Authorization: 'Bearer ' + env.ROUTINE_TOKEN, 'anthropic-version': '2023-06-01', 'anthropic-beta': 'experimental-cc-routine-2026-04-01', 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(30000) });
+        return json({ ok: r.ok }, r.ok ? 200 : r.status === 429 ? 429 : 502);
+      } catch (e) { return err('Görev başlatılamadı.', 502); }
     }
     if (!env.ANTHROPIC_API_KEY || !env.LEXORA_PASS) return err('Sunucu ayarı eksik (ANTHROPIC_API_KEY / LEXORA_PASS).', 503);
     if (request.headers.get('X-Lexora-Pass') !== env.LEXORA_PASS) return err('Sunucu şifresi yanlış.', 401);
