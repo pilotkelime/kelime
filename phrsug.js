@@ -136,6 +136,7 @@
  // Kelime bu cümlede sık bir öbeğin içindeyse öbeği verir (ders kelimeleri listesi: "front" satırında "in front of · önünde")
  window.lxPhInSent=function(l,t,st){try{const e=L[l];if(!e||!e.d)return'';const pp=String(st).split(/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*|\d+)/u),ws=[];for(let i=1;i<pp.length;i+=2)ws.push(i);const tx=ws.map(i=>nrm(pp[i]));tx.raw=ws.map(i=>pp[i]);const M=match(l,tx,()=>true,i=>pp[ws[i]-1]),w=nrm(t);
   let c='';for(let i=0;i<tx.length;i++){if(tx[i]!==w)continue;const m=M.find(m=>m.ix.includes(i));if(!m)return'';c=m.c}return c}catch(_){return''}};
+ /* v1147 (O81, Pilot 28.12 16:25 "make a determination"): kelime bu cümlede yalnız METİNDE GÖRÜNEN bir öbek önerisinin içinde mi */window.lxPhSugIn=function(l,t,st){try{if(!on())return'';const M=lxPhGuess(l,st).filter(m=>!m.q),w=nrm(t),O=lxOccs(l,t,st);if(!O.length)return(M.find(m=>nrm(m.sf).split(/\s+/).includes(w))||{c:''}).c;let c='';const S=new Set();for(const m of M){const v=lxPhCov(l,m.sf,st,O);if(v.size){c=c||m.c;v.forEach(i=>S.add(i))}}return S.size===O.length?c:''}catch(_){return''}};
  window.lxPhSugOn=on;window.lxPhSugReady=l=>!!(L[l]&&L[l].d!==undefined);
  // markPhrases'in sonunda çağrılır: kayıtlı öbeklerin (data-ph) üstüne ASLA yazmaz
  window.lxPhSug=function(box,l){if(!box||!box.querySelectorAll)return;clean(box);const vis=on(),e=L[l];

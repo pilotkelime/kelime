@@ -12,6 +12,7 @@ KELİME KURALLARI (kılavuz O71, O72; görev metniyle çelişirse BURASI geçer)
      Çevirideki sözcüğü kopyalama; sözlük o kelime için o karşılığı vermiyorsa yazma. Hiçbir numara gerçekten uymuyorsa:  no | 0 | sözlükteki karşılık | yeni
   2) EDAT VE BAĞLAÇ ("EDAT/BAĞLAÇ" yazan satırlar: in, on, at, by, for, to, with, as, so, auf, an, en…) ayrı bir dikkat ister. Her birinde sırayla sor: a) Yanındaki kelimelerle kalıp mı kuruyor? (in conversation with, on hold, at least, takes pity on) → anlam öbeğindir: dördüncü sütuna öbeği yaz (öbeğin altında görünür), aynı öbeği A satırına da yaz.
      b) Kalıp değilse YALNIZ edatın bu cümledeki görevini yaz: -de, -e, -den, -in, için, ile, tarafından, üzerinde, hakkında, -ken, çünkü… Yer mi, zaman mı, süre mi (in three days → sonra), araç mı, neden mi olduğuna cümleden karar ver. Fiil, isim ya da bütün öbeğin anlamı (sohbet ederken, bizzat, acımak) tek edatın altına ASLA yazılmaz.
+SIRA (kılavuz O81): her cümlede ÖNCE öbekleri bul, sonra kelimelere geç. Anlam ancak birkaç kelime birlikteyken çıkıyorsa öbektir ve kelimeye tek başına yazılmaz: make a determination → karar vermek; make'in satırı "no | 0 | karar vermek | make a determination". Aynısı take, get, give, have, do, set, put, keep, hold ile kurulan her kalıpta ve yerleşik terimde (martial law) geçerlidir. Bir öbeğin anlamı her satırda aynı sözle yazılır.
 Emin olunamayan kelime:  no | ?      (karar yazılmaz, uygulama eskisi gibi davranır)
 Çeviri satırı (T1, T2… ; yalnız YANLIŞ ya da EKSİK çeviri için yazılır, doğru çeviri yazılmaz):  T4 | cümlenin doğal Türkçesi
 Temizlik satırı (yalnız GEREKEN cümle için; T satırında "metin:" ile izin yazar, kılavuz O57):
@@ -71,6 +72,7 @@ def bilgi(ad, isim, ek, err):
         if len(z) != 2 or not z[1] or len(z[1]) > 40 or not 2 <= len(z[0].split()) <= 4 or not re.search(r'(?<!\w)' + re.escape(z[0].lower()) + r'(?!\w)', isim.lower()): err.append(ad + ': kalıp "kalıp = anlamı" biçiminde ve adın içinde olmalı (2-4 kelime)')
         else: o['p'] = [{'w': z[0].lower(), 'tr': z[1]}]
     return o
+HAFIF = set('make makes made making take takes took taken taking get gets got getting give gives gave given giving have has had having do does did doing go goes went gone going come comes came coming set sets setting put puts putting keep keeps kept keeping hold holds held holding run runs ran running bring brings brought bringing pay pays paid paying catch catches caught break breaks broke broken turn turns turned call calls called look looks looked machen macht machte gemacht nehmen nimmt nahm genommen geben gibt gab gegeben stellen stellt gestellt setzen setzt gesetzt kommen kommt kam bringen bringt gebracht halten hält hielt gehalten'.split())
 def main():
     if len(sys.argv) < 4: sys.exit(__doc__)
     if sys.argv[1] == 'sira':
@@ -104,7 +106,7 @@ def main():
             s = S[q.get('i') if k[0] not in 'TMA' else q['r']] if q else {}
             print('%s | %s | 1: %s | 2: %s | %s' % (k, q and (q.get('w') or q.get('t') or 'çeviri'), A.get(k, '(yazılmadı)'), B.get(k, '(yazılmadı)'), s.get('s', '')))
         return
-    R, RN, RC, RM, SK, err = {}, {}, {}, {}, set(), []; RA, bitti, AD = [], False, []
+    R, RN, RC, RM, SK, err = {}, {}, {}, {}, set(), []; RA, bitti, AD, KB = [], False, [], []
     for ln in open(sys.argv[3], encoding='utf-8'):
         if not ln.strip(): continue
         p = [x.strip() for x in ln.split('|')]
@@ -171,7 +173,24 @@ def main():
         ed = edat(S[Q[n - 1]['i']]['l'], Q[n - 1]['w'])
         if ed and not m and not ph and tr and not edatmi(tr): err.append('%d: "%s" edat / bağlaçtır, "%s" onun karşılığı değil. Kalıbın anlamıysa dördüncü sütuna öbeği yaz (in conversation with); değilse yalnız edatın görevini yaz (-de, için, ile…)' % (n, Q[n - 1]['w'], tr))
         if not ed and T and not m and not ph and not yeni: err.append('%d: "%s" için kartta %d anlam var (%s). Biri uyuyorsa numarasını ve karttaki sözcüğü yaz; "%s" yalnız çevirinin seçtiği sözcükse yazma. Gerçekten hiçbiri uymuyorsa satırın sonuna "| yeni" ekle' % (n, Q[n - 1]['w'], len(T), ' ; '.join(T)[:90], tr))
+        if not m and not ph and w0.lower() in HAFIF and len(tr.split()) < 2: KB.append('BAK %d | %s | %s | tek başına bu anlama mı geliyor, yoksa bir öbeğin anlamı mı (set to → planlanmak)? Öbekse dördüncü sütuna yaz' % (n, w0, tr))
+        if not m and not ph and w0.lower() in HAFIF and len(tr.split()) > 1: err.append('%d: "%s" tek başına "%s" demek değildir; bu anlam yanındaki kelimelerle kurduğu öbeğindir. Öbeği dördüncü sütuna yaz (make | 0 | karar vermek | make a determination)' % (n, w0, tr))
         R[n] = {'k': Q[n - 1]['k'], 'm': m, 'tr': tr, **({'st': T[m - 1]} if 0 < m <= len(T) else {}), **({'ph': ph} if ph else {})}
+    # Öbek önce gelir (kılavuz O81): A satırındaki öbeğin içindeki kelimeye ayrı anlam yazılmışsa anlam öbeğe bağlanır; aynı öbeğin anlamı her yerde aynıdır
+    OB = {}
+    for a in RA:
+        if a[3] == 'obek': OB.setdefault(a[4]['s'], []).append((a[4]['w'], a[4]['tr']))
+    PT = {}
+    for n in sorted(R):
+        q = Q[n - 1]; s = S[q['i']]['s']; x = R[n]; w = q['w'].lower()
+        for ow, ot in OB.get(s, []):
+            W = ow.lower().split()
+            if w not in W or q.get('o') and not (set(W) - {w}) & set(re.findall(r"[^\W\d_][\w'’-]*", q['o'].lower())): continue
+            if x['tr'].lower() == ot.lower() or not x['m'] and w in HAFIF: x.update({'m': 0, 'tr': ot, 'ph': ow}); x.pop('st', None)
+            break
+        if x.get('ph'):
+            k = (S[q['i']]['l'], x['ph'].lower())
+            if PT.setdefault(k, (n, x['tr']))[1].lower() != x['tr'].lower(): err.append('%d: "%s" öbeğine iki ayrı anlam yazılmış (%d: %s ; %d: %s). Aynı öbek aynı sözle yazılır' % (n, x['ph'], PT[k][0], PT[k][1], n, x['tr']))
     DEL = {CT[n - 1]['r'] for n, v in RM.items() if not v['v']}
     miss = [n for n in range(1, len(Q) + 1) if Q[n - 1]['i'] not in DEL and n not in R and n not in SK and not Q[n - 1].get('c')]
     if miss: err.append('eksik: ' + ', '.join(map(str, miss[:40])))
@@ -184,6 +203,7 @@ def main():
     for n, q in enumerate(Q, 1):
         t = tr2.get(q['i'], S[q['i']].get('tr', '')); v = R[n]['tr'] if n in R else '' if n in SK else q.get('p', '')
         if t and v and not any(low(w)[:max(3, len(w) - 3)][:5] in low(t) for w in re.findall(r'\w{3,}', re.sub(r'(mek|mak)\b', '', v)) or [v]): bak.append('BAK %d | %s | %s | %s = %s' % (n, q['w'], v, S[q['i']]['s'][:110], t[:110]))
+    bak = KB + bak
     for b in bak: print(b)
     for e in err: print(e)
     print('%d kelime değişti, %d onaylandı, %d emin olunamadı, %d çeviri düzeltildi, %d ad, %d cümle silindi, %d cümlede yazım düzeltildi; %d BAK (karşılık çeviride geçmiyor, yeniden bak)' % (len(R), len(Q) - len(R) - len(SK), len(SK), len(RC), len(RN), len(DEL), len(RM) - len(DEL), len(bak)))
