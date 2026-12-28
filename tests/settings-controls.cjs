@@ -29,7 +29,7 @@ await p.evaluate(()=>{D.lang='en';D.words={};D.showAI=true;D.showGemImg=false;D.
 const S=await p.evaluate(()=>{const q=s=>document.querySelector('#v '+s);return{groups:[...document.querySelectorAll('#v>h4.lx-sgroup')].map(x=>x.textContent),row:!!q('.lx-setrow'),panel:!!q('.lx-settings-panel'),choices:!!q('.lx-settings-choices'),
  ids:['cak','aik','ytCapSettingsKey','sndt','lxLessonSettings','lxTrashRow','lxMaintenance'].filter(i=>!q('#'+i)),ver:document.querySelector('#v').textContent.includes('Uygulama sürümü: '+APPV),
  ai:[q('#lxAISettings').open,q('#lxAISettings').contains(q('#cak'))&&q('#lxAISettings').contains(q('#aik'))],oldLang:document.querySelectorAll('#v .lx-language-row,#v #lxLangSettings').length}});
-assert.deepEqual(S.groups,['Görünüm','Dersler','Sözlük','Hedef ve bildirimler','Çalışma modları','Kartlar ve istatistik','Yapay zekâ','Veri ve bakım','Hakkında']);
+assert.deepEqual(S.groups,['Görünüm','Dersler','Sözlük','Hedef ve bildirimler','Çalışma modları','Kartlar ve istatistik','Yapay zekâ','Veri ve bakım','Yardım','Hakkında']);
 assert(S.row&&S.panel&&S.choices);assert.deepEqual(S.ids,[]);assert(S.ver,'sürüm yazar');assert.deepEqual(S.ai,[false,true],'yapay zekâ bölümü kapalı başlar, anahtar kutuları içinde');
 assert.equal(S.oldLang,0,'v760: dil listesi Ayarlar’dan kalktı, dil yalnız ortak seçiciden değişir');
 for(const [code,name] of Object.entries({de:'Almanca',ru:'Rusça',en:'İngilizce'})){

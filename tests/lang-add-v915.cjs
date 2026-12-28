@@ -61,6 +61,6 @@ for(const W of[412,384])for(const th of['light','dark']){const id=W+'/'+th,cx=aw
  // 8) son dil kaldırılamaz; geçersiz dil kodu listeyi bozmaz; başka cihazdan dersle gelen dil kendiliğinden listeye girer
  s=await p.evaluate(()=>{const o={};D.langs=['en'];D.langOff={de:1,ru:1,el:1};lxLangsInit();o.one=[lxLangHide('en'),D.langs.join()];D.langOff={};D.langs=['en','xx','en'];D.lang='zz';D.texts=D.texts.filter(t=>t.l!=='el');for(const k in D.words)if(!k.startsWith('en:'))delete D.words[k];lxLangsInit();o.fix=[D.langs.join(),D.lang];
   D.texts.push({id:'t9',l:'ru',c:'c9',n:'x',t:'Привет, мир'});lxLangsInit();o.auto=D.langs.join();setAppLang('el');o.set=[D.langs.join(),D.lang];return o});
- assert.deepStrictEqual(s.one,[false,'en'],id);assert.deepStrictEqual(s.fix,['en,de','en'],id+' (hazır Almanca örnek dersi olduğu için de listede)');assert.strictEqual(s.auto,'en,de,ru',id);assert.deepStrictEqual(s.set,['en,de,ru,el','el'],id);
+ assert.deepStrictEqual(s.one,[false,'en'],id);assert.deepStrictEqual(s.fix,['en','en'],id+' (v1113: örnek ders yok)');assert.strictEqual(s.auto,'en,ru',id);assert.deepStrictEqual(s.set,['en,ru,el','el'],id);
  assert.deepStrictEqual(er,[],id+' sayfa hatası: '+er.join(' | '));await cx.close()}
 await b.close();console.log('PASS lang-add-v915')})().catch(e=>{console.error(e);process.exit(1)});

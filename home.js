@@ -170,6 +170,10 @@
     if (r && r.key) { _wotdKey.clear(); _wotdKey.set(id, r.key); }
     return r;
   }
+  const D1 = s => s.split(',').map(x => x.split(':'));
+  const LX_DAY1 = { en: D1('friend:arkadaş,weather:hava durumu,breakfast:kahvaltı,learn:öğrenmek,quiet:sessiz,journey:yolculuk,bridge:köprü,kitchen:mutfak,happy:mutlu,tomorrow:yarın,window:pencere,remember:hatırlamak,river:nehir,strong:güçlü'),
+    de: D1('Freund:arkadaş,Wetter:hava durumu,Frühstück:kahvaltı,lernen:öğrenmek,ruhig:sakin,Reise:yolculuk,Brücke:köprü,Küche:mutfak,glücklich:mutlu,morgen:yarın,Fenster:pencere,Straße:sokak,Fluss:nehir,stark:güçlü'),
+    es: D1('amigo:arkadaş,tiempo:hava; zaman,desayuno:kahvaltı,aprender:öğrenmek,tranquilo:sakin,viaje:yolculuk,puente:köprü,cocina:mutfak,feliz:mutlu,mañana:yarın,ventana:pencere,calle:sokak,río:nehir,fuerte:güçlü') };
   const _wotdKey = new Map();
   function lxDailyOf(key, w, prefix) {
     const word = w.w || key.slice(prefix.length);
@@ -182,7 +186,7 @@
     const prefix = l + ':';
     const entries = Object.entries(wordsObj).filter(([k, w]) => k.startsWith(prefix) && w && w.s !== 3);
     if (!entries.length) {
-      const d = lxLangSmp(l, 'day');
+      const L = LX_DAY1[l], d = L ? L[Math.floor(Date.parse(dk + 'T12:00:00Z') / 864e5) % L.length] || L[0] : lxLangSmp(l, 'day'); // v1113: sözlüğü boş kullanıcıda günün kelimesi A1–A2'dir (serendipity değil)
       return { key: null, word: d[0], mean: d[1], img: '' };
     }
     const rich = entries.filter(([, w]) => (typeof picGood === 'function' ? picGood(w) : false) || w.s === 1);

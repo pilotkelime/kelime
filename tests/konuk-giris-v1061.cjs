@@ -29,7 +29,7 @@ let r=await p.evaluate(async()=>({code:S.code,token:S.token,has:lxG.has(lxG.SCOP
 assert.deepStrictEqual(r,{code:1,token:0,has:true,mail:'konuk@example.com',guest:true,card:true,ek:true});assert.deepStrictEqual(errs,[]);
 for(const[m,rx]of[['blocked',/Tarayıcı Google penceresini açtırmadı/],['noread',/görüntüleme izni işaretlenmedi/],['unshared',/konuk@example\.com hesabına açık değil/]]){({p}=await run(m));await p.click('text=Drive’a bağlan');await p.waitForFunction(s=>new RegExp(s).test(document.body.innerText),rx.source);assert.strictEqual(await p.evaluate(()=>S.token),0)}
 // v1062: konuk BOŞ başlar (örnek ders yok, silinmişler D.gone'da); 'Tümü' depodaki kategorileri gösterir, hiçbir şey kendiliğinden eklenmez
-({p}=await run('ok'));await p.waitForFunction(()=>!D.texts.length&&!D.courses.length);r=await p.evaluate(()=>({gone:D.gone.length>=2}));assert.deepStrictEqual(r,{gone:true});
+({p}=await run('ok'));await p.waitForFunction(()=>!D.texts.length&&!D.courses.length);/* v1113: örnek ders artık hiç gelmez */
 await p.evaluate(()=>go('home'));await p.waitForFunction(()=>/Henüz İngilizce dersin yok/.test(document.body.innerText)&&!/Çalışmaya devam et/.test(document.body.innerText));
 await p.evaluate(()=>{tab='lib';libSet('courses')});await p.click('text=Drive’a bağlan');await p.waitForFunction(()=>/Hazır dersler/.test(document.body.innerText)&&/Deneme kursu/.test(document.body.innerText));
 r=await p.evaluate(()=>({n:D.texts.length,x:document.documentElement.scrollWidth<=innerWidth}));assert.deepStrictEqual(r,{n:0,x:true});if(process.env.SHOT)await p.screenshot({path:process.env.SHOT});
@@ -45,6 +45,6 @@ assert.deepStrictEqual(r,{k:'konuk@example.com',connect:true,sync:true,rt:null,b
 // kaydı olan konuk cihazına sahibin hesabı bağlanamaz
 ({p}=await run('ok'));r=await p.evaluate(async()=>{lxGuest.owner=lxGuest.hs('konuk@example.com');D.words['en:sea']={w:'sea',l:'en',s:1};try{await lxGuest.connect();return 'BAGLANDI'}catch(e){return /başka bir kullanıcının/.test(e.message)&&!localStorage.getItem('lexora-grt')&&lxGuest()}});assert.strictEqual(r,true);
 // konuk olmayan cihaz: eski sessiz yol ve ada göre arama aynen
-({p}=await run('ok',''));assert.strictEqual(await p.evaluate(()=>D.texts.length),2);r=await p.evaluate(async()=>{localStorage.setItem('lexora-gclient','x.apps.googleusercontent.com');localStorage.setItem('lexora-gemtok',JSON.stringify({tok:'T',exp:Date.now()+3e6}));S.q=[];await lxSozluk.sync(false);await depoRefresh();const o={par:S.q.some(x=>x.includes('in parents')),n:S.q.length>=3};localStorage.removeItem('lexora-gemtok');try{await lxDriveRoTok(true)}catch(e){}o.token=S.token;o.code=S.code;return o});
+({p}=await run('ok',''));assert.strictEqual(await p.evaluate(()=>D.texts.length),0);r=await p.evaluate(async()=>{localStorage.setItem('lexora-gclient','x.apps.googleusercontent.com');localStorage.setItem('lexora-gemtok',JSON.stringify({tok:'T',exp:Date.now()+3e6}));S.q=[];await lxSozluk.sync(false);await depoRefresh();const o={par:S.q.some(x=>x.includes('in parents')),n:S.q.length>=3};localStorage.removeItem('lexora-gemtok');try{await lxDriveRoTok(true)}catch(e){}o.token=S.token;o.code=S.code;return o});
 assert.deepStrictEqual(r,{par:false,n:true,token:2,code:0});
 console.log('konuk-giris-v1061 OK');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

@@ -2249,3 +2249,7 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 ## 28.12.2026 — v1112: anlam kiminse işaret onun (O53) — Pilot 11:07
 - Kök neden: yapay zekâ istemi 'öbeğin içindeyse öbekteki anlamı ver' diyordu, anlam tek kelimeye yazılıyordu (ctxSense m:0,tr). Artık istemde `ph` / `phrase` alanı var; `lxCompound` (phrsug.js) bileşiği D.phX'e yazar, liste girdisi gibi çalışır. Çeviri servisi yolu: g == gtx(çift) ve komşu sık kelime değil (sıklık ilk 150) ve komşunun kendi anlamı değil.
 - Öneri içindeki sarı kelime sarı görünmez (O3, eski kural: lexora-theme.css .w.phs:not(.s0)).
+
+## 28.12.2026 — v1113: yeni kullanıcı tanıtımı (D5) — Pilot 10:58
+- `tanitim.js`: `S` tablosu ekran başına bir satır; `scr()` en üstteki ekranı bulur (tanımadığı pencere açıksa susar). Kayıt cihazda `lexora-tanitim` {on,nu,seen}. `localhost`ta kendiliğinden açılmaz (testler 127.0.0.1 kullanır).
+- index.html'deki varsayılan D artık boş; örnek derse güvenen test dersini kendi eklemeli.
