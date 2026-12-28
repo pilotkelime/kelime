@@ -1,0 +1,17 @@
+// v1167 (G16; Pilot 28.12 23:04): cevaptan sonra sağ üstte kilit kelime balonu (der Schlüssel); emin olunamayan yerde balon yok; hiçbir şey kaymaz; seçenek düğmesinde kelime bölünmez.
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright'),assert=require('assert');
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox']});const er=[];
+for(const[w,h]of[[416,858],[360,640],[390,844]]){const p=await(await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:2,serviceWorkers:'block'})).newPage();p.on('pageerror',e=>{if(!/serviceWorker/.test(e.message))er.push(e.message)});await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());
+await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&window.lxGrKey);
+const r=await p.evaluate(async()=>{await lxArtLoad('de');const o={},K=(l,id)=>{const k=lxGrKey(grBank(l).find(x=>x.id===id),l);return k?k.v?k.v.join(' · '):(k.s?k.s+' → ':'')+k.a+' '+k.n:''};
+ for(const i of['poss:5','poss:4','gen:9','gen:22','adj:13','kasus:16','kasus:26','neg:7','neg:9','perf:2','perf:4','perf:12','konj2v:4','konj2v:17','dpass:1'])o[i]=K('de',i);o.wr=K('en','tense:20');
+ o.rel=!!lxGrKey({tp:'L-dart',pre:'Das ist der Mann, ',ans:'der',post:' Autos verkauft.',ex:''},'de');
+ const R=async(id,l,j)=>{lang=()=>l;localStorage;studyDeck='all';tab='study';mode='gram';const x=grBank(l).find(x=>x.id===id);q={sm:'gram',gr:l,list:[x],i:0,ok:0,bad:0,res:{}};document.body.classList.add('study-focus');draw();const T=e=>e&&e.getBoundingClientRect(),y0=T($('.sm-sent')).top;const s=so();s.gsnd=false;gramAns(j==null?-1:q.opt.indexOf(j));await new Promise(r=>setTimeout(r,300));const k=document.querySelector('.gr-key'),B=k&&T(k),S=T($('.sm-sent'));
+  return{mv:Math.abs(S.top-y0),txt:k?k.textContent.replace(/\s+/g,' ').trim():'',hit:!!B&&B.bottom+6>S.top,out:!!B&&(B.right>innerWidth||B.left<0),br:[...document.querySelectorAll('.gr-chip span')].filter(e=>e.getClientRects().length&&e.offsetHeight>24&&!/\s/.test(e.textContent)).map(e=>e.textContent)}};
+ o.a=await R('poss:5','de','meinem');o.b=await R('perf:16','de',null);o.c=await R('poss:4','de',null);o.d=await R('trenn:15','de',null);return o});
+const J=JSON.stringify(r);const E={'poss:5':'der Schlüssel','poss:4':'das Kind → die Kinder','gen:9':'das Wetter','gen:22':'','adj:13':'der Tee','kasus:16':'der See','kasus:26':'der Bus','neg:7':'die Geschwister','neg:9':'','perf:2':'gehen · ging · ist gegangen','perf:4':'aufstehen · stand … auf · ist aufgestanden','perf:12':'','konj2v:4':'','konj2v:17':'','dpass:1':'bringen · brachte · gebracht',wr:'write · wrote · written'};for(const k in E)assert.equal(r[k],E[k],k+' '+J);assert(!r.rel);
+for(const k of'abcd'){const z=r[k];assert(z.mv<=1,k+J);assert(!z.hit&&!z.out,k+J);assert.deepEqual(z.br,[],w+k+J)}
+if(h>800){assert.equal(r.a.txt,'der Schlüssel');assert(/Kind.*die Kinder/.test(r.c.txt),J)}assert.equal(r.d.txt,'');
+if(process.env.SHOT)for(const[id,j]of[['poss:5','meinem'],['poss:4',null],['perf:16',null]]){await p.evaluate(([id,j])=>{document.documentElement.dataset.theme='dark';q={sm:'gram',gr:'de',list:[grBank('de').find(x=>x.id===id)],i:0,ok:0,bad:0,res:{}};draw();gramAns(j?q.opt.indexOf(j):-1)},[id,j]);await p.waitForTimeout(400);await p.screenshot({path:`/tmp/gb-${w}-${id.replace(':','')}.png`})}
+await p.close()}
+assert.deepEqual(er,[]);await b.close();console.log('PASS gramer-balon-v1167')})().catch(e=>{console.error(String(e&&e.stack||e).slice(0,2500));process.exit(1)});
