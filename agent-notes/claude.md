@@ -2238,3 +2238,6 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - index.html write modu defOf/studyTerm/checkTyped kullanır; index.html içindeki test/match satırları ölü koddur (quiz.js, test.js çalışır).
 - studyLs: hazırlanmamış kelimede örnek cümle = ders cümlesi. VB.en yalnız can't X.
 - D.vivFix: es:vivar → es:vivir bir kez.
+
+## 28.12.2026 — v1110: sayı = renk (O52) — Pilot 10:16
+- `lessonStats` ham `D.words[k].s` sayıyordu; metin `wcls`+`lxPn`+`autoIgn` ile boyuyor. Artık `lxTokCls` + `lxLesNames` (ders başına saklanan ad kararı). Yeni sayaç yazarken `lxBlueKeys(x)` kullan.
