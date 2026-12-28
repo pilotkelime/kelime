@@ -61,14 +61,14 @@ function lxSlotWatch(l){
 // ---------- Dışa aktarım ----------
 // v830: kırmızı bayraklı (resim hatası) kutular: 'dil:kelime@anlamNo' → bayrağın konduğu an. Pakette en başta gider ve lxredo_ etiketi taşır (Gemini aynı kutuyu yeniden çizsin).
 function lxRedSlots(l){const m=new Map(),add=(k,j,at)=>{const id=k+'@'+j;m.set(id,Math.max(m.get(id)||0,+at||1))};
- for(const [k,w] of Object.entries(D.words)){if(w&&w.fr&&k.startsWith(l+':'))lxSfl(w,1).forEach(j=>add(k,j,w.amod));if(!w||w.flag!==1||!k.startsWith(l+':'))continue;const p=k.includes('#')?k.split('#')[0]:(w.of||k),P=D.words[p];if(!P||P.of)continue;
+ for(const [k,w] of Object.entries(D.words)){if(w&&w.fr&&k.startsWith(l+':'))lxSfl(w,1).forEach(j=>add(k,j,w.amod));if(!w||!lxFl(w,1)||!k.startsWith(l+':'))continue;const p=k.includes('#')?k.split('#')[0]:(w.of||k),P=D.words[p];if(!P||P.of)continue;
   const n=Math.max(1,String(P.tr||P.en||'').split(/\s+\/\s+|\n/).filter(x=>x.trim()).length);if(w.sn&&w.of&&k.includes('#'))add(p,w.sn-1,w.amod);else for(let j=0;j<n;j++)add(p,j,w.amod)}
  return m}
 const lxRedoTag=at=>'lxredo_'+Math.floor((+at||1)/1000).toString(36);
 function lxSlotLite(l){const fq=typeof fqReady==='function'&&fqReady(l);return memo('slotlite'+l+(fq?'f':''),()=>{
  const out=[],noSent=[],noTr=[],RF=new Map();
  // kırmızı bayrak (resim hatası) anlam kartında ya da çekimli biçimde: kökün o kutusu yeniden çizilir
- for(const [k,w] of Object.entries(D.words)){if(w&&w.fr&&k.startsWith(l+':')&&lxSfl(w,1).length)RF.set(k,new Set([...(RF.get(k)||[]),...w.fr]));if(w&&w.flag===1&&w.of&&k.startsWith(l+':')){const p=k.includes('#')?k.split('#')[0]:w.of,set=RF.get(p)||new Set();if(w.sn)set.add(w.sn-1);else set.add(-1);RF.set(p,set)}}
+ for(const [k,w] of Object.entries(D.words)){if(w&&w.fr&&k.startsWith(l+':')&&lxSfl(w,1).length)RF.set(k,new Set([...(RF.get(k)||[]),...w.fr]));if(w&&lxFl(w,1)&&w.of&&k.startsWith(l+':')){const p=k.includes('#')?k.split('#')[0]:w.of,set=RF.get(p)||new Set();if(w.sn)set.add(w.sn-1);else set.add(-1);RF.set(p,set)}}
  for(const [k,w] of Object.entries(D.words)){
   if(!k.startsWith(l+':')||w.of||lxAutoKnown(w))continue;
   let gaps=lxSlotGaps(w);if(RF.has(k)){const n=Math.max(1,String(w.tr||w.en||'').split(/\s+\/\s+|\n/).filter(x=>x.trim()).length),g=new Set(gaps);RF.get(k).forEach(i=>{if(i<0)for(let j=0;j<n;j++)g.add(j);else if(i<n)g.add(i)});gaps=[...g].sort((a,b)=>a-b)}if(!gaps.length)continue;
@@ -104,7 +104,7 @@ function lxStudyOrder(l){
  return m
 }
 // kapsam: act=çalıştıklarım, known=bilinen/askıdaki, boş=hepsi
-function lxRedSet(l){return new Set(memo('redset'+l,()=>{const r=[],W=D.words,p=l+':';for(const k in W){const w=W[k];if(w&&(w.flag===1||lxSfl(w,1).length)&&k.startsWith(p))r.push(k.includes('#')?k.split('#')[0]:(w.of||k))}return r}))}
+function lxRedSet(l){return new Set(memo('redset'+l,()=>{const r=[],W=D.words,p=l+':';for(const k in W){const w=W[k];if(w&&(lxFl(w,1)||lxSfl(w,1).length)&&k.startsWith(p))r.push(k.includes('#')?k.split('#')[0]:(w.of||k))}return r}))}
 function lxSlotList(l,scope){const b=lxSlotLite(l);if(!scope)return b;if(scope==='red'){const R=lxRedSet(l);return{list:b.list.filter(x=>R.has(x[0].split('@')[0])),noSent:[],noTr:[]}}return{list:b.list.filter(x=>{const kn=x[1].s!==1||x[1].susp;return scope==='known'?kn:!kn}),noSent:b.noSent,noTr:b.noTr}}
 // v879: ÖNCE METİN, SONRA RESİM. Metni bitmemiş kart (cümle çevirisi, ipucu, seviye, yanlış kök ipucu, sarı bayrak…) resim paketine girmez;
 // ölçü, metin otomasyonunun kendi listesidir (lxTextGaps), her dilde aynı. Yalnız genel anlam denetimi bekleyen kart metni tam sayılır.
@@ -126,7 +126,7 @@ function lxSlotCount(l){try{return lxSlotList(l).list.length}catch(e){return 0}}
 let _lxScJob=0;const _lxScLast={};
 function lxSlotCountBg(l,done){const cur=memoC['slots'+l];if(cur&&cur.v===DV){done(cur.r);return}
  const dv=DV,my=++_lxScJob,W=D.words,p=l+':',RF=new Map(),ric=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>8}),30));
- for(const k in W){const w=W[k];if(w&&w.fr&&k.startsWith(p)&&lxSfl(w,1).length)RF.set(k,new Set([...(RF.get(k)||[]),...w.fr]));if(w&&w.flag===1&&w.of&&k.startsWith(p)){const q=k.includes('#')?k.split('#')[0]:w.of,set=RF.get(q)||new Set();if(w.sn)set.add(w.sn-1);else set.add(-1);RF.set(q,set)}}
+ for(const k in W){const w=W[k];if(w&&w.fr&&k.startsWith(p)&&lxSfl(w,1).length)RF.set(k,new Set([...(RF.get(k)||[]),...w.fr]));if(w&&lxFl(w,1)&&w.of&&k.startsWith(p)){const q=k.includes('#')?k.split('#')[0]:w.of,set=RF.get(q)||new Set();if(w.sn)set.add(w.sn-1);else set.add(-1);RF.set(q,set)}}
  const ks=Object.keys(W);let i=0,n=0;
  const step=dl=>{if(my!==_lxScJob||dv!==DV)return;const t0=performance.now();
   try{while(i<ks.length&&performance.now()-t0<Math.min(8,Math.max(2,dl.timeRemaining()))){const k=ks[i++],w=W[k];if(!w||!k.startsWith(p)||w.of)continue;
@@ -194,7 +194,7 @@ async function lxSlotRead(f,l,progress){
 function lxSlotPlan(notes,l){
  const ok=[],rv=[],cache=new Map(),outNames=[];let outside=0,noImg=0;
  // v650: kırmızı bayraklı (resim hatası) anlamlar boş sayılır → yeni gelen resim eskisinin yerine doğrudan geçer (inceleme yok), bayrak yerleşince kalkar
- const redOf=(k,w,info)=>{const r=new Set();const all=()=>info.forEach((_,j)=>r.add(j));if(w&&w.flag===1)all();lxSfl(w,1).forEach(j=>{if(j<info.length)r.add(j)});for(let j=0;j<info.length;j++){const c=D.words[k+'#'+(j+1)];if(c&&c.of===k&&c.flag===1)r.add(j)}for(const [k2,x] of Object.entries(D.words)){if(x&&x.flag===1&&x.of===k&&!k2.includes('#'))all()}return r};
+ const redOf=(k,w,info)=>{const r=new Set();const all=()=>info.forEach((_,j)=>r.add(j));if(w&&lxFl(w,1))all();lxSfl(w,1).forEach(j=>{if(j<info.length)r.add(j)});for(let j=0;j<info.length;j++){const c=D.words[k+'#'+(j+1)];if(c&&c.of===k&&lxFl(c,1))r.add(j)}for(const [k2,x] of Object.entries(D.words)){if(x&&lxFl(x,1)&&x.of===k&&!k2.includes('#'))all()}return r};
  const ctx=k=>{if(!cache.has(k)){const w=D.words[k],info=lxSlotInfo(w),g=new Set(lxSlotGaps(w)),red=redOf(k,w,info);red.forEach(j=>g.add(j));cache.set(k,{w,info,sents:lxSlotSents(w,info),gaps:g,red,taken:new Map()})}return cache.get(k)};
  const byMean=(c,m)=>{const n=lxPhotoNorm(m);return n?c.info.findIndex(s=>lxPhotoNorm(s.tr)===n):-1};
  const bySent=(c,s)=>{const n=lxPhotoNorm(s);return n?c.sents.findIndex(set=>set.has(n)):-1};
@@ -270,13 +270,13 @@ async function lxSlotApply(words,k,items,read,staged){
  const upd={...w,img:next.img,imgs:next.imgs,imgAt:Date.now(),amod:Date.now(),gs:[...gs].sort((a,b)=>a-b),gsh,...(w.note?{note:next.note}:{})};
  if(rd.length)upd.rd=rd;else delete upd.rd;
  if(info.every((_,j)=>gs.has(j))&&!/(^|\s)kaynak::gemini(\s|$)/i.test(w.tags||''))upd.tags=((w.tags||'')+' kaynak::gemini').trim();
- if(upd.flag===1)upd.flag=0;if(upd.fr){upd.fr=upd.fr.filter(j=>!items.some(it=>it.j===j));if(!upd.fr.length)delete upd.fr}
+ if(lxFl(upd,1))lxFlPut(upd,1,0);if(upd.fr){upd.fr=upd.fr.filter(j=>!items.some(it=>it.j===j));if(!upd.fr.length)delete upd.fr}
  /* R30: boyutu yanlış gelen resim yerleşir ama BİR kez kırmızı bayrakla geri gider (w.oddR); yine yanlış gelirse döngüye girmez, süzgeçte kalır */
- {const R=new Set(w.oddR||[]),A2=items.filter(it=>it.odd&&!R.has(it.j)).map(it=>it.j);items.forEach(it=>{if(!it.odd)R.delete(it.j)});A2.forEach(j=>R.add(j));if(A2.length&&info.length<2&&!upd.flag)upd.flag=1;else if(A2.length)upd.fr=[...new Set([...(upd.fr||[]),...A2])].sort((a,b)=>a-b);if(R.size)upd.oddR=[...R];else delete upd.oddR}
+ {const R=new Set(w.oddR||[]),A2=items.filter(it=>it.odd&&!R.has(it.j)).map(it=>it.j);items.forEach(it=>{if(!it.odd)R.delete(it.j)});A2.forEach(j=>R.add(j));if(A2.length&&info.length<2&&(!upd.flag||upd.flag===2))lxFlPut(upd,1,1);else if(A2.length)upd.fr=[...new Set([...(upd.fr||[]),...A2])].sort((a,b)=>a-b);if(R.size)upd.oddR=[...R];else delete upd.oddR}
  words[k]=upd;
- for(const it of items){const ck=k+'#'+(it.j+1),x=words[ck];if(x&&x.of===k&&!x.note)words[ck]={...x,img:names[it.j],imgs:[names[it.j]]};if(words[ck]&&words[ck].flag===1)words[ck]={...words[ck],flag:0}}
+ for(const it of items){const ck=k+'#'+(it.j+1),x=words[ck];if(x&&x.of===k&&!x.note)words[ck]={...x,img:names[it.j],imgs:[names[it.j]]};if(words[ck]&&lxFl(words[ck],1)){const y={...words[ck]};lxFlPut(y,1,0);words[ck]=y}}
  // kökün biçimlerine konmuş kırmızı bayrak da kalkar
- for(const [k2,x] of Object.entries(words))if(x&&x.flag===1&&x.of===k&&!k2.includes('#'))words[k2]={...x,flag:0};
+ for(const [k2,x] of Object.entries(words))if(x&&lxFl(x,1)&&x.of===k&&!k2.includes('#')){const y={...x};lxFlPut(y,1,0);words[k2]=y}
  return {changed,same}
 }
 async function lxSlotCommit(items,read,progress){
@@ -469,13 +469,13 @@ function lxRepairHub(l){
  try{const c=memoC['slots'+l];if(c&&c.v===DV)sub=mk(c.r);else{sub=mk(_lxScLast[l]||0);lxSlotCountBg(l,n=>{const e=document.querySelector('.lx-rep-entry .lx-crow-tx small');if(e&&lang()===l){const t=mk(n);e.innerHTML=t||'Claude ile metin, Gemini ile resim'}})}}catch(e){}
  return `<button type="button" class="box lx-rep-entry" onclick="go('repair')"><span class="lx-crow-ico">🛠</span><span class="lx-crow-tx"><b>Kart onarımı</b><small>${sub||'Claude ile metin, Gemini ile resim'}</small></span><span aria-hidden="true">›</span></button>`
 }
-function lxFlagCount(f,l){return memo('flagn'+f+(l||''),()=>{let n=0;for(const k in D.words){const w=D.words[k];if(w&&(w.flag===f||f<3&&lxSfl(w,f).length)&&(!l||k.startsWith(l+':')))n++}return n})}
+function lxFlagCount(f,l){return memo('flagn'+f+(l||''),()=>{let n=0;for(const k in D.words){const w=D.words[k];if(w&&(lxFl(w,f)||f<3&&lxSfl(w,f).length)&&(!l||k.startsWith(l+':')))n++}return n})}
 function lxRepairLang(l){D.lang=l;save();draw()}
 function lxRepairScreen(v){const l=lang();try{lxHubOpen(l)}catch(e){}
  const slots=memo('slots'+l,()=>lxSlotCount(l)),red=lxRedSet(l).size;
  let todo=0,yel=0,cfx=0;const yellow=new Set();
  for(const k in D.words){const w=D.words[k];if(!w)continue;if(lxTodoEligible(w))todo++;
-  if(w.flag===2)yellow.add(k.includes('#')?k.split('#')[0]:w.of||k);
+  if(lxFl(w,2))yellow.add(k.includes('#')?k.split('#')[0]:w.of||k);
   if(k.startsWith(l+':')&&w.cfx)cfx++}
  yel=yellow.size;
  const tile=(n,t,c)=>`<div class="lx-rep-stat${c?' '+c:''}"><b>${n.toLocaleString('tr')}</b><small>${t}</small></div>`;

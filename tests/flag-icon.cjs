@@ -9,4 +9,4 @@ const r=await p.evaluate(async()=>{
  revAct('flag',1);await new Promise(r=>setTimeout(r,300));o.flag=D.words[rv.k].flag;o.ic=!!document.querySelector('.flagic svg');o.pos=document.querySelector('.flagic')&&getComputedStyle(document.querySelector('.flagic')).position;o.bar=!!document.querySelector('.flagbar');
  revFlagMenu();revAct('flag',0);await new Promise(r=>setTimeout(r,300));o.off=D.words[rv.k].flag;o.ic2=!!document.querySelector('.flagic');return o});
 console.log(JSON.stringify(r));
-assert.ok(!r.none&&r.mrow&&r.rows===8&&r.flag===1&&r.ic&&r.pos==='absolute'&&!r.bar&&r.off===0&&!r.ic2);console.log('OK flag-icon');await b.close()})().catch(e=>{console.error(e.message);process.exit(1)})
+assert.ok(!r.none&&r.mrow&&r.rows===9&&r.flag===1&&r.ic&&r.pos==='absolute'&&!r.bar&&r.off===0&&!r.ic2);console.log('OK flag-icon');await b.close()})().catch(e=>{console.error(e.message);process.exit(1)})

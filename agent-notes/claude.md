@@ -2229,3 +2229,7 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 
 ## 28.12.2026 — v1106: arka yüzde anlam kelimenin yerinde (A28) — Pilot 09:14
 - `conf().backTr` (ilk hâli kapalı). `lxBackSwap` şablondan sonra .word ile .tr/.en yerini değiştirir; `.trup` varsa anlam görünmüyorsa en az kadar kaydırılır. Lexi + Kart modu ortak.
+
+## 28.12.2026 — v1107: iki bayrak birlikte (R35), tireli kelime (K35) — Pilot 09:21
+- `w.flag=12` = kırmızı+sarı. Doğrudan `w.flag===1/2` YAZMA: okumak `lxFl(w,f)`, değiştirmek `lxFlPut(w,f,on)`.
+- tireli.js tablosu yarım LingQ kartlarını (minded → like-minded) toplar; yarım `susp`+`hyOk`, yeni kart `hyFrom`. Yeni yarım görülürse tabloya satır ekle.

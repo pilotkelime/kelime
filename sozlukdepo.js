@@ -37,7 +37,7 @@ async function sync(inter){if(busy)return busy;if(!navigator.onLine||typeof lxDr
 const lookup=async(l,word)=>{const k=l+':'+nk(word);let r=await get('c',k);if(!r&&l==='ru'){const a=await get('c','e|'+k);if(a)r=await get('c',a)}return r&&r.c?r:null};
 // Öbekler de (worry about, eine Rolle spielen) depodan gelir.
 // Depodaki kart yalnız HENÜZ HAZIRLANMAMIŞ kelimeye uygulanır: dokunulmuş (seviye 1) ya da kullanıcının ✓ dediği (v946, kılavuz Ç2) kök kayıt; notu/resmi/hazır metni yok
-const ready=(k,w)=>!!w&&(w.s==1||w.s==2&&!(typeof lxAutoKnown==='function'&&lxAutoKnown(w)))&&!w.of&&!w.sn&&!k.includes('#')&&!w.note&&!w.hint&&!(w.aiSenses&&w.aiSenses.length)&&!w.img&&!(w.imgs&&w.imgs.some(Boolean))&&w.flag!==2;
+const ready=(k,w)=>!!w&&(w.s==1||w.s==2&&!(typeof lxAutoKnown==='function'&&lxAutoKnown(w)))&&!w.of&&!w.sn&&!k.includes('#')&&!w.note&&!w.hint&&!(w.aiSenses&&w.aiSenses.length)&&!w.img&&!(w.imgs&&w.imgs.some(Boolean))&&!lxFl(w,2);
 async function apply(keys){if(typeof lxClaudeAuto!=='function'||typeof lxRevision!=='function')return[];const list=[],old=new Map();
  for(const k of keys){const w=D.words[k];if(!ready(k,w))continue;const r=await lookup(w.l||k.split(':')[0],w.w||k.slice(k.indexOf(':')+1));if(!r||!ready(k,D.words[k]))continue;
   // dokununca yazılan anlık çeviri geçicidir: hazır kart onun yerini alır (uygulanamazsa aşağıda geri konur)

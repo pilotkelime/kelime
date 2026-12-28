@@ -37,7 +37,7 @@ async function buildApkg(deck,withSched,withMedia,prog){const SQL=await initSqlJ
    if(s.t===2){queue=2;due=Math.round((dayStart(s.due)-crt*1000)/DAY)}else{queue=1;due=Math.floor(s.due/1000);const st=(s.t===3?conf().lapse.delays:conf().new.delays).length,r=Math.max(1,st-(s.step||0));left=r*1000+r}
    if(s.stab)data=JSON.stringify({s:+s.stab.toFixed(4),d:+s.diff.toFixed(4)})}
   if(w.susp)queue=-1;else if(w.bury===dayStart())queue=-3;
-  cst.run([cid,nid,dk,n.ord||0,nowS,-1,type,queue,due,ivl,fac,withSched?s.reps||0:0,withSched?s.lapses||0:0,left,0,0,w.flag||0,data]);cidOf[k]=cid}
+  cst.run([cid,nid,dk,n.ord||0,nowS,-1,type,queue,due,ivl,fac,withSched?s.reps||0:0,withSched?s.lapses||0:0,left,0,0,w.flag===12?1:w.flag||0,data]);cidOf[k]=cid}
  nst.free();cst.free();
  if(withSched){const rst=db.prepare('insert into revlog values (?,?,?,?,?,?,?,?,?)'),seen=new Set();for(const r of D.revlog||[]){const cid=cidOf[r.k];if(!cid)continue;let id=r.t;while(seen.has(id))id++;seen.add(id);
   rst.run([id,cid,-1,r.e,r.ni?r.ni:-60,r.iv||0,2500,r.ms||0,r.ty===0?0:r.ty===1?0:r.ty===2?1:2])}rst.free()}

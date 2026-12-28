@@ -88,7 +88,7 @@ async function lxClaudeExport(only,cnt,btn){
   const GI=new Map();if(only==='gaps'){for(const lg of lxLangs()){say('Kartlar denetleniyor… '+lg.toUpperCase());await new Promise(r=>setTimeout(r,30));let rows=[];try{rows=lxFixRows(lg)}catch(e){}
     for(const r of rows){const w=D.words[r.key],pk=r.key.includes('#')?r.key.split('#')[0]:((w&&w.of)||r.key);TD.add(pk);const L=GI.get(pk)||[];r.issues.forEach(([g,t])=>L.push((r.sense?r.sense+'. anlam · ':'')+g+': '+t));GI.set(pk,L)}}
    if(!TD.size){say('✅ Metin eksiği olan kart yok. Yeni eklediğin kelimeler hazırlanınca burada görünür.');return}}
-  const YF=new Set();if(only==='flag')for(const [k,w] of Object.entries(D.words))if(w&&(w.flag===2||lxSfl(w,2).length)){const p=k.includes('#')?k.split('#')[0]:(w.of||k);YF.add(p)}
+  const YF=new Set();if(only==='flag')for(const [k,w] of Object.entries(D.words))if(w&&(lxFl(w,2)||lxSfl(w,2).length)){const p=k.includes('#')?k.split('#')[0]:(w.of||k);YF.add(p)}
   for(const [k,w] of Object.entries(D.words)){if(only==='todo'||only==='gaps'){if(!TD.has(k.split('#')[0]))continue}else if(only==='flag'){if(!YF.has(k.split('#')[0])&&!(w&&YF.has(w.of)))continue}else if(only&&!(w&&w.sc&&(w.sc.reps>0||w.sc.t>0)))continue;words[k]=lxClaudeRow(k,w);if(GI.has(k))words[k].issues=GI.get(k).slice(0,12);if(++n%2000===0){say(n+' kart…');await new Promise(r=>setTimeout(r,0))}}
   const json=JSON.stringify({talimat:lxFixGuide(only==='gaps'),format:'lexora-claude-v1',appv:typeof APPV!=='undefined'?APPV:0,at:Date.now(),models,words});
   let blob=new Blob([json],{type:'application/json'}),name='lexora-claude-'+(only==='gaps'?'eksik-kartlar-':only==='todo'?'duzeltilecek-ilk'+(cnt||1000)+'-'+Date.now()+'-':only==='flag'?'sari-bayrak-':only?'calistigim-':'sozluk-')+ymd()+'.json';
@@ -218,7 +218,7 @@ delete w.posq;delete w.sckCtx;delete w.misq;delete w.prep;
    D.words[k+'#'+(i+1)]={...c,hint:w.hint,pos:w.pos,cefr:w.cefr,category:w.category,cfxH:w.cfx,sn:i+1,tr:lxCPlain(s.tr),en:lxCPlain(s.en),def:s.def?lxCPlain(s.def):undefined,ex:lxCPlain(s.sentence),extr:lxCPlain(s.sentence_tr),img:im,imgs:im?[im]:[]};lxKidNote(k+'#'+(i+1),card,s,w)})
  }
  // sarı bayrak (metin hatası) düzeltme gelince kalkar
- if(w.flag===2)w.flag=0;delete w.fy;delete w.fyn;if(w.fr){const m=[];S.forEach((s,i)=>{if(w.fr.includes(s.from))m.push(i)});if(m.length)w.fr=m;else delete w.fr}for(let i=1;i<=8;i++){const x=D.words[k+'#'+i];if(x&&x.flag===2)x.flag=0}
+ if(lxFl(w,2))lxFlPut(w,2,0);delete w.fy;delete w.fyn;if(w.fr){const m=[];S.forEach((s,i)=>{if(w.fr.includes(s.from))m.push(i)});if(m.length)w.fr=m;else delete w.fr}for(let i=1;i<=8;i++){const x=D.words[k+'#'+i];if(x&&lxFl(x,2))lxFlPut(x,2,0)}
  delete w.spl;w.amod=Date.now();if(w._slf){delete w._slf;try{lxSlFix(k)}catch(_){}}if(window.lxUmDone)lxUmDone(k);
  return {added:S.filter(s=>s.from<0).length,moved:S.some((s,i)=>s.from>=0&&s.from!==i),redraw:rd.size}
 }
@@ -245,10 +245,10 @@ async function lxClaudeCommit(ok,say=()=>{},join=false){
      return sum
 }
 // v813: metni eksik ana kartlar → eksik listesi (dışa aktarımla aynı kural), önem sırasıyla
-function lxYellow(){const M=new Map();for(const k in D.words){const w=D.words[k],fy=lxSfl(w,2);if(!w||w.flag!==2&&!fy.length)continue;const pk=k.includes('#')?k.split('#')[0]:(w.of||k),p=D.words[pk];if(!p||p.of||p.sn||![1,2].includes(+p.s))continue;const L=M.get(pk)||[];if(k.includes('#')&&w.sn)L.push(w.sn);else fy.forEach(i=>L.includes(i+1)||L.push(i+1));M.set(pk,L)}return M}
+function lxYellow(){const M=new Map();for(const k in D.words){const w=D.words[k],fy=lxSfl(w,2);if(!w||!lxFl(w,2)&&!fy.length)continue;const pk=k.includes('#')?k.split('#')[0]:(w.of||k),p=D.words[pk];if(!p||p.of||p.sn||![1,2].includes(+p.s))continue;const L=M.get(pk)||[];if(k.includes('#')&&w.sn)L.push(w.sn);else fy.forEach(i=>L.includes(i+1)||L.push(i+1));M.set(pk,L)}return M}
 const lxTxtSig=w=>JSON.stringify([w.tr,w.en,w.ex,w.extr,w.hint,w.ar,w.pos,w.aiSenses&&w.aiSenses.map(s=>[s.ex,s.tr])].map(x=>typeof x==='string'?lxCPlain(x):x||''));
 // v946 (kılavuz Ç1): sayfa çevrilince / ders bitince topluca 'bilinen' olan kelime. Kullanıcı ne kartını açtı ne ✓ dedi (setLevel stAt yazar): kart, resim ve denetim sırasına GİRMEZ. Kartı açılınca (w.prep) ya da ✓ denince girer.
-window.lxAutoKnown=w=>!!w&&w.s==2&&!w.stAt&&!w.addAt&&!w.prep&&!w.of&&!w.sn&&!w.tr&&!w.en&&!w.hint&&!w.note&&!w.ex&&!(w.aiSenses&&w.aiSenses.length)&&!w.img&&!(w.imgs&&w.imgs.some(Boolean))&&!w.fy&&w.flag!==2&&!w.src;
+window.lxAutoKnown=w=>!!w&&w.s==2&&!w.stAt&&!w.addAt&&!w.prep&&!w.of&&!w.sn&&!w.tr&&!w.en&&!w.hint&&!w.note&&!w.ex&&!(w.aiSenses&&w.aiSenses.length)&&!w.img&&!(w.imgs&&w.imgs.some(Boolean))&&!w.fy&&!lxFl(w,2)&&!w.src;
 async function lxTextGaps(){const GI=new Map();for(const lg of lxLangs()){await new Promise(r=>setTimeout(r,20));let rows=[];try{rows=lxFixRows(lg)}catch(e){}
   for(const r of rows){const w=D.words[r.key],pk=r.key.includes('#')?r.key.split('#')[0]:((w&&w.of)||r.key),p=D.words[pk];if(!p||p.of||p.sn||![1,2].includes(+p.s))continue;const L=GI.get(pk)||[];r.issues.forEach(([g,t])=>L.push((r.sense?r.sense+'. anlam · ':'')+g+': '+t));GI.set(pk,L)}}
  // v818: standart dışı İngilizce alan (eş anlamlı yerine açıklama) da eksik sayılır: eski kartlar kendiliğinden düzelir
@@ -311,11 +311,11 @@ async function lxClaudeAuto(cards,say,all){const ok=[],held=[],bad=[],seen=new S
  for(const x of cards){if(x&&x.card&&typeof x.card.pos==='string'){const q=LX_POS_MAP[x.card.pos.trim().toLowerCase()];if(q)x.card.pos=q}
   if(!x||typeof x.key!=='string'||!Object.hasOwn(D.words,x.key)){bad.push((x&&x.key||'—')+': Kelime yok');continue}if(seen.has(x.key))continue;seen.add(x.key);
   const w=D.words[x.key],why=lxClaudeCheck(x);if(why){bad.push(w.w+': '+why);continue}
-  const imgs=lxPhotoOld(w),old=lxSlotInfo(w),ud=!!(window.lxUed&&lxUed.open(w)),/* v1004: elle düzeltilen kart onay beklemez; yalnız RESİMLİ bir anlam kaldırılacaksa sorulur */touch=!all&&((x.card.drop||[]).some(n=>!ud||imgs[n-1]&&imgs[n-1]!==LX_BLANK)||!ud&&!yel.has(x.key)&&x.card.senses.some(s=>{const i=s.from-1;return imgs[i]&&imgs[i]!==LX_BLANK&&old[i]?.ex&&lxPhotoNorm(s.sentence)!==lxPhotoNorm(old[i].ex)}));if(all&&!ud&&(x.card.drop||[]).length){bad.push(w.w+': Anlam silen düzeltme alınmadı');continue}if(!touch&&yel.has(x.key))was.set(x.key,[lxTxtSig(w),w.flag===2,w.fy&&w.fy.slice()]);/* v829: sarı bayraklı kartın cümlesi resimli de olsa düzelir, resmi yeniden çizime girer */if(ud&&!touch)ued.set(x.key,lxUed.senses(x.key));(touch?held:ok).push(x)}
+  const imgs=lxPhotoOld(w),old=lxSlotInfo(w),ud=!!(window.lxUed&&lxUed.open(w)),/* v1004: elle düzeltilen kart onay beklemez; yalnız RESİMLİ bir anlam kaldırılacaksa sorulur */touch=!all&&((x.card.drop||[]).some(n=>!ud||imgs[n-1]&&imgs[n-1]!==LX_BLANK)||!ud&&!yel.has(x.key)&&x.card.senses.some(s=>{const i=s.from-1;return imgs[i]&&imgs[i]!==LX_BLANK&&old[i]?.ex&&lxPhotoNorm(s.sentence)!==lxPhotoNorm(old[i].ex)}));if(all&&!ud&&(x.card.drop||[]).length){bad.push(w.w+': Anlam silen düzeltme alınmadı');continue}if(!touch&&yel.has(x.key))was.set(x.key,[lxTxtSig(w),lxFl(w,2),w.fy&&w.fy.slice()]);/* v829: sarı bayraklı kartın cümlesi resimli de olsa düzelir, resmi yeniden çizime girer */if(ud&&!touch)ued.set(x.key,lxUed.senses(x.key));(touch?held:ok).push(x)}
  let sum={cards:0,fail:[]};if(ok.length)sum=await window.lxRepairGuard(()=>lxClaudeCommit(ok,say,true));
  {const no=new Set(sum.fail.map(t=>String(t).split(':')[0]));for(const x of ok)if(ued.has(x.key)&&!no.has(x.key.split(':')[1]))lxUed.done(x.key,x,ued.get(x.key));if(ued.size){DV++;save()}}
  // cevap metinde hiçbir şey değiştirmediyse bayrak durur: hata düzelmiş sayılmaz
- let back=0;for(const [k,s] of was){const w=D.words[k];if(w&&w.flag!==2&&!w.fy&&lxTxtSig(w)===s[0]){if(s[2])w.fy=s[2];if(s[1]||!s[2])w.flag=2;back++}}if(back){DV++;save()}
+ let back=0;for(const [k,s] of was){const w=D.words[k];if(w&&!lxFl(w,2)&&!w.fy&&lxTxtSig(w)===s[0]){if(s[2])w.fy=s[2];if(s[1]||!s[2])lxFlPut(w,2,1);back++}}if(back){DV++;save()}
  return{cards:sum.cards,held:held.length,heldKeys:held.map(x=>x.key),bad:bad.concat(sum.fail)}}
 async function lxClaudeImport(files){
  const ui=lxPhotoDialog('Claude düzeltmesi'),{d,button,show,out,clear,lock}=ui;
@@ -409,7 +409,7 @@ function lxClaudeSection(){
  <button class="bpgo" style="min-height:48px" onclick="lxClaudeExport()">Sözlük dosyasını indir</button>
  <button class="bpgo" style="min-height:48px" onclick="lxClaudeExport('todo',1000)">Düzeltilmemiş sıradaki 1000 kartı indir (önem sırasıyla · kalan ${Object.values(D.words).filter(lxTodoEligible).length})</button>
  <button class="dch" style="min-height:46px" onclick="lxClaudeExport(true)">Yalnız çalıştığım kartları indir (küçük dosya)</button>
- <button class="dch" style="min-height:46px" onclick="lxClaudeExport('flag')">${lxIcon('flagYellow','lx-fl')}Sarı bayraklı (metin hatası) kartları indir (${Object.values(D.words).filter(w=>w&&(w.flag===2||lxSfl(w,2).length)).length})</button>
+ <button class="dch" style="min-height:46px" onclick="lxClaudeExport('flag')">${lxIcon('flagYellow','lx-fl')}Sarı bayraklı (metin hatası) kartları indir (${Object.values(D.words).filter(w=>w&&(lxFl(w,2)||lxSfl(w,2).length)).length})</button>
  <button class="dch" style="min-height:46px" onclick="lxClaudePick()">Düzeltme dosyasını yükle</button>
  <button class="dch" style="min-height:44px" onclick="lxClaudeUndo()">Son düzeltmeyi geri al</button>
  <button class="dch" style="min-height:46px" onclick="lxAnkiReset()">Lexi planını sıfırla (30 yeni/gün)</button>

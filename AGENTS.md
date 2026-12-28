@@ -50,6 +50,7 @@ More than one AI works on it (Claude, ChatGPT/Codex and Gemini). Follow these ru
 ## Map of the code
 - `index.html` — styles, boot, storage (`save()`/`flush()`), `draw()` router, add/import screens, `.apkg` import.
 - `library.js` — library, courses, text reader (pages/sentences, read-aloud), video lessons (YouTube + subtitles), AI chat links.
+- `tireli.js` — hyphenated words: half LingQ cards → whole word, special hyphens in lesson text.
 - `lingq.js` — word sheet (`card()`), tokenizer/colors (`tokHtml`, `wcls`), senses, "Karşılaştığın yer".
 - `lemma.js` — dictionary screen, filters, lemma/inflection linking.
 - `anki.js` — Anki review (FSRS-6/SM-2), card rendering, `.apkg` helpers. `ankistats.js`, `browser.js`, `editor.js`, `exporter.js`.

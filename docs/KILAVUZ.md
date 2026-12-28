@@ -183,6 +183,7 @@ Bütün dillerde tek kart biçimi vardır ve seviyeler her anlam için ayrı tut
 | K32 | İçe aktarılan listede aynı kelime başka anlamla gelirse yeni anlam olarak eklenir (crane: turna / vinç). Var olan kart, seviyesi ve anlamı ezilmez. Yalnız kelimelerden oluşan derste kartın kendi anlamı yazılır (Pilot 27.12). | Geçti (v1074) |
 | K33 | Yeni kelimenin karşılığında fiil mi isim mi, cümle karar verir: “The pilot checks…” → kontrol etmek, “a check” → kontrol (Pilot 27.12). | Geçti (v1078) |
 | K34 | Kart başlığındaki kelime ortasından bölünmez (Lebensmittelverschwendung). Sığmıyorsa yazı en çok %15 küçülür; yetmezse başlık tam satırı alır, düğmeler altına iner: ses solda, yıldız ve kapat sağda. İpucu yazısı her koyu temada açık renktir (Pilot 27.12 22:30). | Test geçti (v1097); telefonda görülmedi |
+| K35 | Tireli kelime bütündür (like-minded; “minded” diye ayrı kart olmaz). LingQ’dan yarım gelen kelime bütün kelimeye çevrilir; seviyesi, tekrarı, resmi ve cümlesi geçer. Yarım kart silinmez, Lexi modundan çekilir. Tek başına da kelime olanlara (volt, refundable) ve bilinen kartlara dokunulmaz. Metindeki özel tire ve gizli heceleme işareti kelimeyi bölmez (Pilot 28.12). | Test geçti (v1107); telefonda görülmedi |
 
 ### Seviyeler ve Lexi modu
 
@@ -223,6 +224,7 @@ Lexi modu, eski adıyla Anki modudur. Pilot “Anki modu” veya “AnkiDroid”
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 28.12 | v1107 | Kırmızı ve sarı bayrak birlikte konabiliyor; LingQ’dan yarım gelen 35 tireli kelime toplandı (24’ü bütün kelimeye çevrildi, 11’inin bütünü zaten vardı); özel tireli 11 ders düzeldi | lingq.js `lxFl`, `lxFlPut` (ikisi birden = flag 12); tireli.js; test iki-bayrak-v1107, tireli-kelime-v1107 | R35 K35 |
 | 28.12 | v1106 | Arka yüzde anlamı kelimenin yerine getiren ayar (Lexi modu ve Kart modu) | anki.js `lxBackSwap`, `cardHtml`; ankidroid.js `adStudySet`; study.js; test arka-anlam-v1106 | A28 |
 | 27.12 | v1099 | Başlıktan soru gelmiyor; çark menüsünde “Başlıktan soru sor” ayarı (kapalı) | modes2.js `lxTitleSent`, `sbGood`; gramer.js; study.js `soBar`; test ders-sonu-bekler-v1099 | A26 |
 | 27.12 | v1092 | My Mistakes destesine dil destelerindeki düğmeler geldi (beklet, deste ayarları, özel çalışma, çalışma modları, geri al, çark, ⋮, seviye); telefonun geri tuşu karttan desteye döner; Lexi menülerinde yazılar soldan hizalı | hatalar.js, ankidroid.js, ankiplus.js, lexora-theme.css; test hata-deste-v1092 | A25 |
@@ -329,6 +331,7 @@ Metni Claude, resmi Gemini hazırlar; ikisi birbirinin işine dokunmaz.
 | R32 | Resim üretimi (Gemini) her çalışmada geçici çalışma alanını temizler: başta eski artıkları, sonda paketin Drive’a yüklendiği doğrulandıktan sonra kendi dosyalarını siler. Drive’daki dosyalar silinmez. Alan yine dolarsa yeni resim çizilmez, özete “GEÇİCİ ALAN DOLU” yazılır. | Test geçti (v1098); gerçek çalışmada izleniyor |
 | R33 | Resim paketi iki kez kontrol edilir: her resim çizilince, sonra yüklemeden önce hazır paketin tamamı (resim doğru kartta mı, cümleyle birebir mi, 3:4 mü, etiketler ve liste tutuyor mu). Şüpheli resim pakete girmez, kart sonraki çalışmada yeniden çizilir. Kural her dilde aynıdır (Pilot 27.12 23:49: “Gerekirse 2 kere kontrol et. Standartlaşalım”). | Test geçti (v1101); gerçek çalışmada izleniyor |
 | R34 | Claude, paketlere bakarken hatalı bulduğu resme kendisi kırmızı bayrak koyar; kullanıcıdan istemez (Pilot 28.12 07:30: “Hata olduğunu düşündüğün kartlara sen de bayrak koyabilirsin. Beni uğraştırma”). Yol: “Metni Tamamlananlar” klasörüne `bayrak-*.json`; Lexora açılınca alır. Bayrak yalnız bakılan resim hâlâ karttaysa konur; sarı bayrak, seviye, tekrar ve metin değişmez, kullanıcının kaldırdığı bayrak geri konmaz. | Test geçti (v1104); telefonda görülmedi |
+| R35 | Kartın tamamında kırmızı ve sarı bayrak birlikte durabilir (kart komple yenilensin). Lexi modundaki ve çalışma şeridindeki bayrak menüsünde “İkisi birden” satırı ikisini tek dokunuşla koyar; kelime kartında iki düğme bağımsızdır. Önce metin düzelir, sonra resim yeni cümleye göre çizilir: metin düzelince yalnız sarı, resim gelince yalnız kırmızı kalkar. Bütün dillerde aynıdır (Pilot 28.12). | Test geçti (v1107); telefonda görülmedi |
 | S1 | Depoda her zaman kullanıcının sözlüğünden fazla kelime bulunur. Önemli kelimeler önce eklenir. | Elle bakılır |
 | S2 | Mavi kelimenin kartı açılınca depodaki hazır kart hemen gelir. | Kök hâlinde geçti; çekimli kelimede eksik |
 | S3 | Mavi kelime iki yolla eklenir: küçük pencerede “Ekle” demek ya da kartını açmak. Yanlış işaretlenen kelime “Yok say” ile çıkarılır. | Geçti |

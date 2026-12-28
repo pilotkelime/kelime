@@ -5820,3 +5820,6 @@ html :is(#txt,#vls,#vpage,#vsent) .w.phs.sa:not(.ph){box-shadow:none!important}
 :is(#sh .study-settings-sheet,#v .sob) .sorow.so-qtypes.so-cltype{grid-template-columns:repeat(3,minmax(0,1fr))}
 :is(#sh .study-settings-sheet,#v .sob) .sorow.so-cltype label input[type=radio]{position:absolute;inset:0;width:100%!important;height:100%!important;margin:0;opacity:0;cursor:pointer}
 .sm-top:has(>small:only-child){min-height:24px}
+/* v1107 (R35): iki bayrak birlikte: yan yana, aynı boy, ortalı */
+.fl2{display:inline-flex;align-items:center;justify-content:center;gap:0}.fl2 svg+svg{margin-left:-7px!important}
+/* menüde: ilk bayrak öteki satırlarla aynı sütunda ve boyda, ikincisi hemen yanında */.rv-menu .fgrow .rvi .fl2{flex:none!important;width:24px;justify-content:flex-start;overflow:visible}.rv-menu .fgrow .rvi .fl2 svg{flex:none}.rv-menu .fgrow .rvi .fl2 svg+svg{margin-left:-15px!important}
