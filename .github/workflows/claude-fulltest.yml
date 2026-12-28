@@ -1,0 +1,61 @@
+name: Claude full test (temporary)
+on:
+  push:
+    branches: ['claude/test-run-*']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.57.0 sql.js@1.10.3 jszip@3.10.1 >/dev/null
+          npx playwright install --with-deps chromium
+      - name: Verify
+        env:
+          PLAYWRIGHT_PATH: /tmp/pw/node_modules/playwright
+          LEXORA_LIBS: /tmp/pw/node_modules
+        run: |
+          set +e
+          python3 -m http.server 8123 >/dev/null 2>&1 &
+          sleep 1
+          i=0
+          for n in $(cat .github/verify.txt); do
+            if [ $((i % 6)) -eq ${{ matrix.shard }} ]; then
+              if timeout 300 node tests/$n.cjs >/tmp/o.txt 2>&1; then echo "PASS $n"; else echo "FAIL $n"; tail -c 600 /tmp/o.txt | sed 's/^/   | /'; fi
+            fi
+            i=$((i+1))
+          done
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.57.0 >/dev/null
+          npx playwright install --with-deps chromium
+      - name: Phone scan (all screens) + flows + menus
+        env:
+          PLAYWRIGHT_PATH: /tmp/pw/node_modules/playwright
+          PROFILES: s26u
+        run: |
+          set +e
+          THEMES=light LANGS=en,de,ru timeout 40m node tools/akis-test.cjs akis-out 2>/dev/null
+          timeout 80m node tools/phone-scan.cjs scan-out
+          node -e '
+          const r=require("./scan-out/rapor.json");
+          for(const f of r.findings){const o={};for(const k of ["errs","err","docOverflow","off","clip","dup","plainChk"])if(f[k]&&(f[k].length||f[k]>1))o[k]=f[k];if(Object.keys(o).length)console.log("F",f.id,JSON.stringify(o).slice(0,600))}'
