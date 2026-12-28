@@ -63,6 +63,17 @@ const WORDS={en:['lighthouse','keeper','rarely','stairs','flame','relied on','sh
   const lt=async()=>p.evaluate(()=>{const a=(window.__xLT||[]).filter(x=>x>250).map(Math.round);window.__xLT=[];return a});
   const MRE=/Menu|Sheet|Prefs|lxOpen|openTheme|dfOpen|Filter|filter|Sort|sort|Settings|Picker/;
   const LRE=/menü|ayar|seçenek|filtre|sırala|görünüm|tema|dil seç|⋮|⋯|☰/i;
+  if(process.env.PROBE)for(const lang of LANGS){
+   await boot();errs=[];await p.evaluate(l=>{D.lang=l},lang);
+   await p.evaluate(()=>{const i=D.texts.findIndex(t=>t.id==='scan-'+D.lang);openL(i)});await p.waitForTimeout(500);await pre();
+   const box=await p.evaluate(()=>{const w=document.querySelectorAll('#txt .w')[7];const r=w.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,t:w.textContent}});
+   await p.touchscreen.tap(box.x,box.y);await p.waitForTimeout(600);
+   const a=await p.evaluate(()=>({nw:[...document.body.querySelectorAll(':scope>*:not([data-pre])')].map(e=>e.tagName+'#'+e.id+'.'+e.className).slice(0,6),pk:!!document.getElementById('lxpk'),sh:!!document.getElementById('sh2'),dlg:[...document.querySelectorAll('dialog[open]')].map(d=>d.id)}));
+   const back=await p.evaluate(()=>[...document.querySelectorAll('.vtop button,.vtop a,.vtop [onclick]')].slice(0,4).map(b=>(b.getAttribute('aria-label')||b.title||b.textContent).trim().slice(0,20)+'|'+(b.getAttribute('onclick')||'').slice(0,50)));
+   await p.evaluate(()=>{const i=D.texts.findIndex(t=>t.id==='scanv-'+D.lang);openL(i)});await p.waitForTimeout(900);
+   const v=await p.evaluate(()=>({tab,mode:D.vlMode,w:document.querySelectorAll('#v .w').length,vls:document.querySelectorAll('#vls .w').length,vs:document.querySelectorAll('.vs').length,ss:document.querySelectorAll('.ss').length,txt:(document.getElementById('v')||{innerText:''}).innerText.length,cues:(D.texts[cur].cues||[]).length,l:D.texts[cur].l}));
+   console.log('PROBE',lang,'tap',box.t,JSON.stringify(a),'back',JSON.stringify(back),'audio',JSON.stringify(v),'errs',JSON.stringify(errs));
+  }
   if(!process.env.SKIP_FLOW)for(const lang of LANGS){
    const step=async(name,fn,limit=400)=>{errs=[];await pre();const t0=Date.now();let note='';try{note=await fn()||''}catch(e){note='HATA '+String(e.message).split('\n')[0].slice(0,160)}const ms=Date.now()-t0,lts=await lt();
     const r={lang,name,ms,note,errs:[...new Set(errs)],lt:lts};if(r.errs.length||lts.length||/HATA|YOK|KAPANDI/.test(note)||ms>limit)r.flag=1;res.flow.push(r)};

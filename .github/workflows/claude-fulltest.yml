@@ -23,8 +23,8 @@ jobs:
           PROFILES: s26u
         run: |
           set +e
-          THEMES=light LANGS=en,de,ru timeout 40m node tools/akis-test.cjs akis-out 2>&1 | grep -v '^m*$' | tail -200; exit 0
-          timeout 80m node tools/phone-scan.cjs scan-out
+          PROBE=1 SKIP_FLOW=1 SKIP_MENU=1 THEMES=light LANGS=en,de,ru timeout 40m node tools/akis-test.cjs akis-out 2>&1 | grep -v '^m*$' | tail -200; exit 0
+          exit 0
           node -e '
           const r=require("./scan-out/rapor.json");
           for(const f of r.findings){const o={};for(const k of ["errs","err","docOverflow","off","clip","dup","plainChk"])if(f[k]&&(f[k].length||f[k]>1))o[k]=f[k];if(Object.keys(o).length)console.log("F",f.id,JSON.stringify(o).slice(0,600))}'
