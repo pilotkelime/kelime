@@ -259,7 +259,7 @@ function lxBackSwap(h){try{const d=new DOMParser().parseFromString('<div id="r">
  const en=d.querySelector('.en'),mk=d.ownerDocument.createElement('i');tr.before(mk);wd.before(tr);if(en&&en.textContent.trim())tr.after(en);mk.replaceWith(wd);tr.classList.add('trup');return d.innerHTML}catch(e){return h}}
 async function cardHtml(w,ans,large=false,nofit=false){const[m,f]=fieldsOf(w);try{const cl=cardLang(w);if(LX_ART_RE[cl]){await lxArtLoad(cl);if(f['Kelime'])f['Kelime']=lxHead(cl,w,f['Kelime'],f['Etiketler'])}}catch(e){}try{if(f['Cümle'])f['Cümle']=lxStdSent(f['Cümle'],cardLang(w),w.extr,w)}catch(e){}{const pf=pairField(w);if(pf){f.Resim=pf;f.Cümle=''}}const tp=(m.tmpls?m.tmpls[w.note&&w.note.ord||0]:m)||m;const nf=(w.sn&&conf().senseSentBack)?[tp.qfmt,tp.afmt]:normFront(tp.qfmt||'',tp.afmt||'');const ip=conf().imgPos||'both',qNo=tmpl(nf[0],{...f,Resim:''});let q=ip==='back'?qNo:tmpl(nf[0],f),h;
  if(ip==='both')h=ans?tmpl(nf[1],f,q):q;else if(ip==='front')h=ans?tmpl(nf[1],f,qNo):q;else h=ans?tmpl(nf[1],f,tmpl(nf[0],f)):q;
- const swp=ans&&!!conf().backTr;if(swp)h=lxBackSwap(h);
+ const swp=ans&&conf().backTr!==false;/* v1108: ilk hâli açık */if(swp)h=lxBackSwap(h);
  const names=[...new Set([...h.matchAll(/<img[^>]+src=["']([^"']+)["']/g)].map(x=>x[1]))];
  for(const n of names){if(/^(data:|https?:|blob:)/.test(n))continue;const u=await imgData(n);h=h.split(`"${n}"`).join(`"${u}"`).split(`'${n}'`).join(`'${u}'`)}
  const snds=[...new Set([...h.matchAll(/data-snd="([^"]+)"/g)].map(x=>x[1]))];for(const n of snds){const u=await imgData(n.replace(/&amp;/g,'&'));h=h.split(`data-snd="${n}"`).join(u?`data-src="${u}"`:'disabled')}
