@@ -2782,11 +2782,11 @@ body[data-reader-theme="night"] #v .vprog .vprog-count,body[data-reader-theme="o
 :is(#txt,#vls,#vpage,#vsent) .w.ph{text-decoration:none;--phc:#e0a800;background-image:linear-gradient(var(--phc),var(--phc));background-repeat:no-repeat;background-position:0 100%;background-size:100% 3px}
 :is(#txt,#vls,#vpage,#vsent) .w.ph.ph-b{--phc:#3b82f6}
 :is(#txt,#vls,#vpage,#vsent) .w.ph.ph-k{--phc:#30a46c}
-:is(#txt,#vls,#vpage,#vsent) .w.ph.ph-x{padding-right:calc(.28em + 1px);margin-right:calc(-.28em - 1px)}
+:is(#txt,#vls,#vpage,#vsent) .w.ph.ph-x{padding-right:calc(.28em + 2px);margin-right:calc(-.28em - 2px)}/* v1168: ekran yoğunluğu kesirliyken (2.625, 3.75) 1 px biniş yetmiyordu, kenar pikseli sayfa rengine karışıp ince çizgi bırakıyordu; biniş 2 px */
 :is(#txt,#vls,#vpage,#vsent) .w.hasgl{vertical-align:baseline}
 /* öbek çizgisi, altı anlamlı kelimede de metnin hemen altında (anlam satırının üstünde) kalsın: öbeğin tüm kelimelerinde aynı yükseklik */
 :is(#txt,#vls,#vpage,#vsent) .w.ph.hasgl{background-position:0 calc(100% - .66em - var(--gl-gap,0)*1em)}
-:is(#txt,#vls,#vpage,#vsent) .w.ph.ph-x.hasgl::after{left:calc(50% - .14em)}
+:is(#txt,#vls,#vpage,#vsent) .w.ph.ph-x.hasgl::after{left:calc(50% - .14em - 1px)}
 
 /* v393: hızlı kelime altı anlam düğmesi (çeviri düğmesinin yanında) + yazım hatası bandı */
 .lx-gl-pill{margin-left:6px}
@@ -5568,7 +5568,7 @@ body:is(.vmini,.vl-novideo) #v #vsent .lxrow.lxrow.lxrow{margin-top:-10px!import
 :is(#txt,#vls,#vpage,#vsent) .w.ph.ph.ph.hasgl.lxpk-on::before{left:-2px;right:calc(var(--pgap) - 2px)}
 /* dokunulan kelimenin çerçevesi kutunun kendisidir */:is(#txt,#vls,#vpage,#vsent) .w.ph:is(.s0,.s1.l1,.s1.l2,.s1.l3,.sa).lxpk-on{z-index:1;outline:0}
 :is(#txt,#vls,#vpage,#vsent) .w.ph.ph:is(.s0,.s1.l1,.s1.l2,.s1.l3,.sa).lxpk-on:not(.hasgl)::before{box-shadow:0 0 0 2px var(--ac,#0d7e80)}
-:is(#txt,#vls,#vpage,#vsent) .w.ph.ph-x{--pgap:calc(.28em + 1px)}
+:is(#txt,#vls,#vpage,#vsent) .w.ph.ph-x{--pgap:calc(.28em + 2px)}
 body[data-gloss-bg="on"] :is(#txt,#vls,#vpage,#vsent) .w.ph.hasgl{--ph:calc(100% - .66em - var(--gl-gap,0)*1em);--phb:calc(.66em + var(--gl-gap,0)*1em)}
 body :is(#txt,#vls,#vpage,#vsent) .w.ph.ph:not(.lx-drag){background-color:var(--pb)!important;background-image:var(--pdot),var(--wdot)!important;background-repeat:no-repeat!important;
  background-size:100% 2px,calc(100% - var(--pgap)) 2px!important;background-position:0 var(--ph),0 var(--ph)!important;box-shadow:none}
