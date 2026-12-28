@@ -138,6 +138,7 @@ Cümle, sayfa ve kaydırma modları bütün dillerde aynı görünür ve aynı d
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 28.12 | v1160 | Ders üst çubuğu ekrana sığıyor (Pilot: “Düzelt”). v690/v692’den beri çubuk ekranın iki yanından 6 px taşıyordu; bu karar kalktı. Artık 6 ders modunun hepsinde (metin ve sesli/videolu; sayfa, cümle, kaydırma) ve her dilde çubuk tam ekran genişliğinde, Geri simgesi soldan ve coin halkası sağdan 12 px, Geri her modda üstten 8 px (önce 4–10 px arası değişiyordu). İnce çubuk 56 px kaldı | lexora-theme.css (dosya sonu, v1160) | M7, O8 |
 | 28.12 | v1159 | Kayıtlı öbeğin kelimeleri arasında görünen ince çizgi kalktı (bütün okuma modları, koyu ve açık) | lexora-theme.css `--pb`, `--lk`, `--lp`; test obek-dikis-v1159 | O4 |
 | 28.12 | v1158 | Hızlı bakışta eksik İngilizce satırının nedeni yazar; ders hazırlayan yapay zekâya aynı anlamı yeni anlam saymama örneği eklendi | library.js; tools/anlam/anlam.py; test anlam-seviyesi-v1150 | O87 O71 |
 | 28.12 | v1157 | Cümle modunda ve eski sayfa düzeninde ileri/geri okları simetrik: ikisi de aynı ok çizimi (önceden geri ok, ileri oynat üçgeni çıkıyordu). Sesli ve videolu derste Sayfa modunda üst satır 2 px sağa kayıyordu; artık üç modda aynı yerde | library.js (`.sentnav`, `.pgnav`); lexora-theme.css (`body.vlpagemode #v .vlhead`); tam test turunda bulundu | M7, O8 |

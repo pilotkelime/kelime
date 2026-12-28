@@ -2343,3 +2343,11 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - Telefon taraması (s26u, en/de/ru, açık/koyu): JS hatası yok, yatay taşma yok; tekrarlanan düğme bulguları satır başına düğmeler (normal) ve Ayarlar'daki bölüm düğmeleri.
 - Doğrulama (değişen alan): 79 test (card() çağıran bütün testler + okuma modu/sayfa/cümle testleri) çalıştı; yeni kırık yok, düşenler tam turda da düşenler.
 - Pilot'un telefonunda ve gerçek verisiyle GÖRÜLMEDİ.
+
+## 28.12.2026 — v1160: ders üst çubuğu ekrana sığar (Pilot 17:57: “Düzelt”)
+- v1157 raporunda açık bırakılan iş: .vlhead bütün ders modlarında -6…390 (6 px taşma, v690/v692 kararı). Pilot düzeltmeyi seçti; v690'ın “kenardan kenara” kararı çubuk için kalktı (video oynatıcı 100vw kalır).
+- lexora-theme.css sonu: body.vlmode main padding-top 0; .vlhead.lq5 margin-inline -6px (main padding 6px ile eşit), margin-top 0, padding-top 4px; dikeyde .vtop padding 4/8/9 (portre), coin margin-right 0.
+- Ölçüm (S26 Ultra 384x824, en+ru, açık+koyu, oku-sayfa/cümle/kaydırma/kelime/ayar, ses-sayfa/cümle/kaydırma): çubuk 0…384, Geri kutusu 8…58 üst 8, Geri simgesi soldan 12, coin halkası sağdan 12, her ekranda aynı. Metin başı: sayfa 114 (önce 116), kaydırma 140, cümle 198 (aynı).
+- Testler: değişen alanın 88 testi (ilk iki aday) + başlık/okuma testleri 23 (son aday). Yeni kırık yok. İlk adayda vl-overlay-hide düştü (.vtop 60px > 56 ince çubuk kuralı v692) → üst boşluk çubuğa ve .vtop'a 4+4 bölündü, geçti. Düşenler hep önceden düşenler: card-top-v824, player-browser-v795, kilavuz-v946, symbol-standard-v985, prog-count-v855, lesson-row-v935, bicim-anlam-yeniden-cizim-v1015.
+- Geçici dal claude/test-run-1159 de silinemedi (vekil izin vermiyor).
+- Pilot'un telefonunda GÖRÜLMEDİ.
