@@ -1,0 +1,361 @@
+{
+"en:in": {
+"w": "in",
+"s": 1,
+"lv": 1,
+"tr": "içinde, -de, -da / (zaman) -de, -da / (süre) sonra, içinde / (in accordance with) uyarınca, -e uygun olarak / sohbet ederken",
+"en": "inside, within / during / after, within / according to, following",
+"ex": "We live in 📦 a small town near the sea.",
+"extr": "Denize yakın küçük bir kasabada yaşıyoruz.",
+"pos": "Preposition",
+"hint": "IN → Kutunun içindeki anahtarı düşün.",
+"sl": {
+"0": 5,
+"1": 5,
+"2": 1,
+"3": 1
+},
+"alt": {
+"0": "-deki",
+"1": "yılında"
+},
+"aiSenses": [
+{
+"ex": "We live in 📦 a small town near the sea.",
+"tr": "Denize yakın küçük bir kasabada yaşıyoruz.",
+"img": "A family standing in front of their house in a small seaside town"
+},
+{
+"ex": "The new school year starts in 📅 September, right after the summer holidays.",
+"tr": "Yeni okul yılı yaz tatilinden hemen sonra, eylülde başlıyor.",
+"img": "Children with backpacks entering a school next to a wall calendar showing September"
+},
+{
+"ex": "The train leaves in ⏳ ten minutes, so we must run.",
+"tr": "Tren on dakika sonra kalkıyor, bu yüzden koşmalıyız.",
+"img": "Two travellers with suitcases running towards a train under a station clock"
+},
+{
+"ex": "The builders worked in ⚖️ accordance with the new safety rules.",
+"tr": "İnşaatçılar yeni güvenlik kuralları uyarınca çalıştı.",
+"img": "Builders wearing helmets and harnesses working next to a big safety rules board"
+}
+],
+"cfx": 1798346412719
+},
+"en:in#1": {
+"w": "in",
+"s": 2,
+"lv": 3,
+"tr": "içinde, -de, -da",
+"en": "inside, within",
+"ex": "We live in 📦 a small town near the sea.",
+"extr": "Denize yakın küçük bir kasabada yaşıyoruz.",
+"pos": "Preposition",
+"hint": "IN → Kutunun içindeki anahtarı düşün.",
+"of": "en:in",
+"sn": 1,
+"susp": true,
+"cfxH": 1798346412719,
+"imgs": []
+},
+"en:in#2": {
+"w": "in",
+"s": 2,
+"lv": 1,
+"tr": "(zaman) -de, -da",
+"en": "during",
+"ex": "The new school year starts in 📅 September, right after the summer holidays.",
+"extr": "Yeni okul yılı yaz tatilinden hemen sonra, eylülde başlıyor.",
+"pos": "Preposition",
+"hint": "IN → Kutunun içindeki anahtarı düşün.",
+"of": "en:in",
+"sn": 2,
+"susp": true,
+"cfxH": 1798346412719,
+"imgs": []
+},
+"en:in#3": {
+"w": "in",
+"s": 1,
+"lv": 1,
+"tr": "(süre) sonra, içinde",
+"en": "after, within",
+"ex": "The train leaves in ⏳ ten minutes, so we must run.",
+"extr": "Tren on dakika sonra kalkıyor, bu yüzden koşmalıyız.",
+"pos": "Preposition",
+"hint": "IN → Kutunun içindeki anahtarı düşün.",
+"of": "en:in",
+"sn": 3,
+"cfxH": 1798346412719,
+"imgs": []
+},
+"en:in#4": {
+"w": "in",
+"s": 1,
+"lv": 1,
+"tr": "(in accordance with) uyarınca, -e uygun olarak",
+"en": "according to, following",
+"ex": "The builders worked in ⚖️ accordance with the new safety rules.",
+"extr": "İnşaatçılar yeni güvenlik kuralları uyarınca çalıştı.",
+"pos": "Preposition",
+"hint": "IN → Kutunun içindeki anahtarı düşün.",
+"of": "en:in",
+"sn": 4,
+"cfxH": 1798346412719,
+"imgs": []
+},
+"en:in#5": {
+"w": "in",
+"s": 1,
+"lv": 1,
+"tr": "sohbet ederken",
+"pos": "Preposition",
+"hint": "IN → Kutunun içindeki anahtarı düşün.",
+"of": "en:in",
+"sn": 5,
+"cfxH": 1798346412719,
+"imgs": []
+},
+"en:on": {
+"w": "on",
+"s": 1,
+"lv": 1,
+"tr": "üstünde, üzerinde / (gün, tarih) -de, -da, … günü / açık, çalışır durumda (cihaz, ışık) / hakkında / üzerinden / acımak",
+"en": "upon, atop / during / running, working, switched to active / about, concerning, regarding",
+"ex": "The little blue lamp is on ⬆️📦 the wooden table.",
+"extr": "Küçük mavi lamba tahta masanın üzerinde.",
+"pos": "Preposition",
+"hint": "ON → on the table = masanın üstünde; on Monday = pazartesi günü; the light is on = ışık açık",
+"sl": {
+"0": 5,
+"1": 5,
+"2": 1,
+"3": 5
+},
+"alt": {
+"3": "konusunda, ile ilgili"
+},
+"aiSenses": [
+{
+"ex": "The little blue lamp is on ⬆️📦 the wooden table.",
+"tr": "Küçük mavi lamba tahta masanın üzerinde.",
+"img": "A little blue lamp standing on a wooden table"
+},
+{
+"ex": "We visit our grandmother on 📅 Sunday and eat lunch with her.",
+"tr": "Pazar günü büyükannemizi ziyaret eder ve onunla öğle yemeği yeriz.",
+"img": "A family eating lunch with their grandmother, a wall calendar showing Sunday"
+},
+{
+"ex": "The television is on 💡, but nobody is sitting in the living room.",
+"tr": "Televizyon açık ama oturma odasında kimse oturmuyor.",
+"img": "A glowing television in an empty living room with an empty sofa"
+},
+{
+"ex": "She is reading a book on 📖 the history of Rome.",
+"tr": "Roma tarihi hakkında bir kitap okuyor.",
+"img": "A woman reading a thick book with the Colosseum on its cover"
+}
+],
+"cfx": 1798144629893
+},
+"en:on#1": {
+"w": "on",
+"s": 1,
+"lv": 1,
+"tr": "üstünde, üzerinde",
+"en": "upon, atop",
+"ex": "The little blue lamp is on ⬆️📦 the wooden table.",
+"extr": "Küçük mavi lamba tahta masanın üzerinde.",
+"pos": "Preposition",
+"hint": "ON → on the table = masanın üstünde; on Monday = pazartesi günü; the light is on = ışık açık",
+"of": "en:on",
+"sn": 1,
+"cfxH": 1798144629893,
+"imgs": []
+},
+"en:on#2": {
+"w": "on",
+"s": 2,
+"lv": 1,
+"tr": "(gün, tarih) -de, -da, … günü",
+"en": "during",
+"ex": "We visit our grandmother on 📅 Sunday and eat lunch with her.",
+"extr": "Pazar günü büyükannemizi ziyaret eder ve onunla öğle yemeği yeriz.",
+"pos": "Preposition",
+"hint": "ON → on the table = masanın üstünde; on Monday = pazartesi günü; the light is on = ışık açık",
+"of": "en:on",
+"sn": 2,
+"susp": true,
+"cfxH": 1798144629893,
+"imgs": []
+},
+"en:on#3": {
+"w": "on",
+"s": 1,
+"lv": 1,
+"tr": "açık, çalışır durumda (cihaz, ışık)",
+"en": "running, working, switched to active",
+"ex": "The television is on 💡, but nobody is sitting in the living room.",
+"extr": "Televizyon açık ama oturma odasında kimse oturmuyor.",
+"pos": "Preposition",
+"hint": "ON → on the table = masanın üstünde; on Monday = pazartesi günü; the light is on = ışık açık",
+"of": "en:on",
+"sn": 3,
+"cfxH": 1798144629893,
+"imgs": []
+},
+"en:on#4": {
+"w": "on",
+"s": 1,
+"lv": 1,
+"tr": "hakkında",
+"en": "about, concerning, regarding",
+"ex": "She is reading a book on 📖 the history of Rome.",
+"extr": "Roma tarihi hakkında bir kitap okuyor.",
+"pos": "Preposition",
+"hint": "ON → on the table = masanın üstünde; on Monday = pazartesi günü; the light is on = ışık açık",
+"of": "en:on",
+"sn": 4,
+"cfxH": 1798144629893,
+"imgs": []
+},
+"en:on#5": {
+"w": "on",
+"s": 1,
+"lv": 1,
+"tr": "üzerinden",
+"pos": "Preposition",
+"hint": "ON → on the table = masanın üstünde; on Monday = pazartesi günü; the light is on = ışık açık",
+"of": "en:on",
+"sn": 5,
+"cfxH": 1798144629893,
+"imgs": []
+},
+"en:on#6": {
+"w": "on",
+"s": 1,
+"lv": 1,
+"tr": "acımak",
+"pos": "Preposition",
+"hint": "ON → on the table = masanın üstünde; on Monday = pazartesi günü; the light is on = ışık açık",
+"of": "en:on",
+"sn": 6,
+"cfxH": 1798144629893,
+"imgs": []
+},
+"en:figures": {
+"w": "figures",
+"s": 2,
+"lv": 4,
+"tr": "rakamlar, sayılar, figürler / çözmek, anlamak (figure out)",
+"en": "numbers, statistics, shapes / work out, understand",
+"ex": "The latest demographic figures 📊 indicate a sharp decline in birth rates.",
+"extr": "En son demografik veriler, doğum oranlarında keskin bir düşüşe işaret ediyor.",
+"pos": "Noun / Verb",
+"hint": "Türkçedeki 'figürler' ile aynı kökten; çoğul/çekim biçimi.",
+"sl": {
+"0": 5,
+"1": 5
+},
+"aiSenses": [
+{
+"ex": "The latest demographic figures 📊 indicate a sharp decline in birth rates.",
+"tr": "En son demografik veriler, doğum oranlarında keskin bir düşüşe işaret ediyor.",
+"img": ""
+},
+{
+"ex": "The detective finally figures 🔍 out the complex motive behind the crime.",
+"tr": "Dedektif sonunda suçun arkasındaki karmaşık nedeni çözüyor.",
+"img": ""
+}
+],
+"cfx": 1797923235670
+},
+"en:act": {
+"w": "act",
+"s": 1,
+"lv": 1,
+"tr": "davranmak, rol yapmak / (isim) eylem, hareket, davranış / yasa / perde (tiyatro)",
+"en": "behave, perform / deed, action / law, statute / section, part of a play",
+"ex": "Please act 🎬 like a professional during the job interview.",
+"extr": "Lütfen iş görüşmesi sırasında bir profesyonel gibi davran.",
+"pos": "Verb",
+"hint": "ACT → AKTör, AKTif: davranmak, rol yapmak",
+"sl": {
+"0": 5,
+"1": 1,
+"2": 5,
+"3": 5
+},
+"aiSenses": [
+{
+"ex": "Please act 🎬 like a professional during the job interview.",
+"tr": "Lütfen iş görüşmesi sırasında bir profesyonel gibi davran.",
+"img": "A well dressed candidate sitting calmly in a job interview"
+},
+{
+"ex": "Helping the old man across the street was a kind act 🏃.",
+"tr": "Yaşlı adamın karşıya geçmesine yardım etmek nazik bir davranıştı.",
+"img": "A girl helping an old man across a street"
+},
+{
+"ex": "The new act 📜 was passed by parliament.",
+"tr": "Yeni yasa parlamento tarafından kabul edildi.",
+"img": "Members of parliament voting for a new law"
+},
+{
+"ex": "The hero dies in the third act 🎭.",
+"tr": "Kahraman üçüncü perdede ölür.",
+"img": "A dying hero on a theatre stage with red curtains"
+}
+],
+"cfx": 1798144647610
+},
+"en:act#1": {
+"w": "act",
+"s": 1,
+"lv": 1,
+"tr": "davranmak, rol yapmak",
+"en": "behave, perform",
+"ex": "Please act 🎬 like a professional during the job interview.",
+"extr": "Lütfen iş görüşmesi sırasında bir profesyonel gibi davran.",
+"pos": "Verb",
+"hint": "ACT → AKTör, AKTif: davranmak, rol yapmak",
+"of": "en:act",
+"sn": 1,
+"cfxH": 1798144647610,
+"imgs": []
+},
+"en:act#2": {
+"w": "act",
+"s": 1,
+"lv": 1,
+"tr": "(isim) eylem, hareket, davranış",
+"en": "deed, action",
+"ex": "Helping the old man across the street was a kind act 🏃.",
+"extr": "Yaşlı adamın karşıya geçmesine yardım etmek nazik bir davranıştı.",
+"pos": "Verb",
+"hint": "ACT → AKTör, AKTif: davranmak, rol yapmak",
+"of": "en:act",
+"sn": 2,
+"cfxH": 1798144647610,
+"imgs": []
+},
+"en:act#3": {
+"w": "act",
+"s": 1,
+"lv": 1,
+"tr": "yasa",
+"en": "law, statute",
+"ex": "The new act 📜 was passed by parliament.",
+"extr": "Yeni yasa parlamento tarafından kabul edildi.",
+"pos": "Verb",
+"hint": "ACT → AKTör, AKTif: davranmak, rol yapmak",
+"of": "en:act",
+"sn": 3,
+"cfxH": 1798144647610,
+"imgs": []
+}
+}

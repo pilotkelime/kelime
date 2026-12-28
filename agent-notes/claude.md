@@ -2322,3 +2322,6 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - Arka planda gelen iş `lxSurfRefresh` değil `lxSurfSoon` çağırır.
 - `lxNetOk/lxNetMark` ('g' Google, 'm' MyMemory): 3 hata ya da 429 → dinlendirme. `sp._glW` = anlamı beklenen kelime; `lxGlSweep` yeniden ister.
 - Eskiden beri kalan testler (v1149'da da kalıyordu): compact-reader-play, level-one-rule-v959, lw-ignore-paint-v982, peek-visual, player-browser-v795, rapor6-v1105, rapor7-v1109, sentence-controls, settings-anki-v797.
+
+## 28.12.2026 — v1153–v1155: edat kartındaki yabancı anlam (O71) — Pilot 19:11–19:40
+- Ders: çok anlamlı kartta her anlamın `kelime#N` çocuğu vardır (Lexi modu). Kart düzelten betik bunları hesaba katmalı ve denemeyi GERÇEK kayıtla yapmalı: Drive 'Metni Düzeltilecek/metin-*.json' içinde `words` ham kayıttır (yedek dosyası bağlantının 10 MB sınırını aşıyor).
