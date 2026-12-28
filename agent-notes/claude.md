@@ -2274,3 +2274,7 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - `lxHaz.need()` hangi dersin telefonda hazırlanacağını seçer; `local()` 22 kelimelik parçalar (`lxCumAnlam.part`). Karar `a:2`; ajanınki `a:1` öne geçer. `anPrep.by[id]`: ajan | ai | el. `anPrep.no=1`: sunucu 403 verdi (ajan bu kullanıcının değil).
 - Yeni ders `fresh()` ile bulunur; `anPrep.tl` / `tp` uygulama kapanınca kaçan dersi ve altyazı bekleyen videoyu yakalar.
 - Sohbetten kurulan zamanlanmış görevde API tetikleyicisi yok; anında başlatma için claude.ai/code/routines üzerinden ayrı görev gerekir.
+
+## 28.12.2026 — v1119: ders temizliği (O57) ve yıldızlı halka — Pilot 12:28
+- İşte `c` satırında `e` (2 serbest, 1 yalnız yazım); cevapta `m` [{x,k,i,s,v}] (v boş = sil). Kapı `lxLesClean` (dersduzen.js): sıra ve cümle eşleşmezse alınmaz. `anPrep.cl` bekleyen, `anPrep.nc` temizlendi.
+- Gramer anahtarı metinden gelir: `lxGramDepo.moved(eski,x)` + `gramPrep.al` eski işin cevabını yeni metne taşır.
