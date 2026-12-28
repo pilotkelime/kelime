@@ -2,7 +2,7 @@
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await(await b.newContext({viewport:{width:384,height:824},isMobile:true,hasTouch:true,serviceWorkers:'block'})).newPage();const errs=[];p.on('pageerror',e=>{if(!/serviceWorker/.test(String(e)))errs.push(String(e))});
 await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&typeof D!=='undefined');
-const r=await p.evaluate(async()=>{const out={};const c=aiCfg();c.prov='claude';c.cpass='x';aiSave(c);out.ready=aiReady();
+const r=await p.evaluate(async()=>{const out={};const c=aiCfg();c.prov='gemini';c.key='x';aiSave(c);out.ready=aiReady();
  const mk=(k,w,ex)=>{D.words[k]={w,s:1,lv:1,prep:1,tr:'geçici',ex,addAt:Date.now()-60000}};
  mk('en:envelopes','envelopes','I want to buy paper and envelopes.');mk('de:briefumschläge','briefumschläge','Ich möchte Briefpapier und Briefumschläge kaufen.');mk('ru:конверты','конверты','Я хочу купить бумагу и конверты.');
  D.words['en:fresh']={w:'fresh',s:1,lv:1,prep:1,addAt:Date.now()};// yeni dokunulan: pencere hazırlıyor olabilir, 20 sn beklenir

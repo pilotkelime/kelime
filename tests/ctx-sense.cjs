@@ -6,7 +6,7 @@ await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>win
 const r=await p.evaluate(async()=>{D.lang='en';D.vlMode='sent';D.courses=[{id:'c1',l:'en',n:'K'}];const text='No antenna stub or retractable antenna.';
  D.texts=[{id:'t1',l:'en',c:'c1',n:'L',t:text,cues:[{a:0,b:5,t:text}]}];
  D.words={'en:stub':{w:'stub',s:1,lv:1,tr:'izmarit / bilet koçanı',en:'butt / ticket stub',int:0}};
- aiSave({key:'test'});let calls=0,mode='new';aiJson=async()=>{calls++;return mode==='new'?{match:0,tr:'sap, kısa uç',en:'stump, short end'}:{match:2,tr:'',en:''}};
+ aiSave({key:'test'});let calls=0,mode='new';aiJsonOne=async()=>{calls++;return mode==='new'?{match:0,tr:'sap, kısa uç',en:'stump, short end'}:{match:2,tr:'',en:''}};
  save();cur=0;tab='vlesson';vlIdx=0;draw();yp={getCurrentTime:()=>1,getPlayerState:()=>2,getDuration:()=>12,seekTo(){},playVideo(){},pauseVideo(){},setPlaybackRate(){},getPlaybackRate:()=>1,destroy(){}};
  await new Promise(r=>setTimeout(r,300));
  const until=async(f,n)=>{for(let i=0;i<100;i++){if(f())return;await new Promise(r=>setTimeout(r,50))}throw Error('gelmedi: '+n)};await until(()=>document.querySelector('#vsent .vt .w'),'cümle');

@@ -10,7 +10,9 @@ Bu liste her işte listenin başına yazılır. Cevabı bitirince her maddeyi te
 - "ABD'li" değil "Amerikalı".
 - Bilgi kısa olur: kelimenin altına sığmalı (en çok 30 harf; eser adında 70).
 - Kelime altına gramer etiketi yazılmaz: "mastar eki" değil "-mek".
-- Kelime altı karşılık ile cümle çevirisi aynı sözü kullanır; çeviride "takas" varsa kelimeye "değişim" yazma.
+- EDAT VE BAĞLAÇ (in, on, at, by, for, to, as, so…): "pictured in conversation with" → in'in altına "sohbet ederken" YAZMA; anlam öbeğindir, dördüncü sütuna "in conversation with". Kalıp yoksa yalnız edatın görevi: -de, -e, için, ile. bizzat, acımak, pes etmek tek edatın karşılığı olamaz.
+- KARTTAKİ ANLAM ÇEVİRİDEN ÖNCE GELİR: "influential tech figures", çeviride "isimler", kartta "şahsiyet, figür" → şahsiyet; "isim" figure demek değildir.
+- Karttaki anlamın birden çok sözcüğü uyuyorsa çeviride geçeni seç ("takas, değişim", çeviride "takas" → takas). Kartta ve sözlükte olmayan sözcük çeviriden kopyalanmaz.
 - Reklam ve sayfa artığı metinde kalmaz: "6 hours ago", "Save", "Explore More", başka haberlerin başlık ve özetleri, dil listesi. Haberin gövdesinden cümle silinmez.
 - Başlıktaki büyük harf ad yapmaz (Mis-Adventures → talihsiz maceralar).
 - "Hazır" demeden önce: her cümle okundu mu, her ad ve öbek yazıldı mı, A | bitti en sonda mı.

@@ -40,10 +40,10 @@
    P[k]=t;const ks=Object.keys(P);if(ks.length>3000)delete P[ks[0]];if(e&&e.d===null)e.d=parse(l,'');xInject(l);try{save()}catch(_){}clearTimeout(rr);rr=setTimeout(()=>{try{if(['lesson','vlesson'].includes(tab))lxRerender()}catch(_){}},120);return true}catch(_){return false}};
  // Kelimeye bu cümlede verilen anlam (g) yandaki kelimeyle kurduğu bileşiğin anlamı mı? Evetse bileşiği kaydeder ve döndürür; hayırsa '', bakılamadıysa null.
  const busyX=new Set();
- window.lxCompound=async function(l,word,sent,g,ph){try{const G=String(g||'').split(/[,;|]/).map(low).filter(Boolean),w=nrm(word);if(!G.length||!sent||/\s/.test(w)||w.length<3)return'';
+ window.lxCompound=async function(l,word,sent,g,ph){try{const G=String(g||'').split(/[,;|]/).map(low).filter(Boolean),w=nrm(word);if(!G.length||!sent||/\s/.test(w)||w.length<3&&!ph)return'';
    if(!(L[l]&&L[l].d!==undefined))try{await load(l)}catch(_){}
    try{if(lxPhOf(l,word,sent)||lxPhInSent(l,word,sent))return'x'/* zaten bir öbeğin içinde: kelimeye yazılan anlam yine silinir */}catch(_){}
-   if(ph){const c=xSpan(l,word,sent,ph);if(c&&c.split(' ').some(t=>fn(l,t)===false))return lxPhXAdd(l,c,G[0])?c:''}
+   if(ph){const c=xSpan(l,word,sent,ph);/* v1140 (O71): yapay zekânın bildirdiği öbek, hedef kelime kısa (in, on, at, as) ya da parçaların hepsi sık kelime (as well as) olsa da öbektir; eskiden 3 harften kısa kelimede öbek hiç kaydedilmiyor, anlamı edatın altında kalıyordu (in → "sohbet ederken"). "did not → -medi" gibi yalnız ek karşılığı olan sık kelime dizisi öbek değildir */if(c&&(c.split(' ').some(t=>fn(l,t)===false)||!/^-/.test(G[0])))return lxPhXAdd(l,c,G[0])?c:'';if(w.length<3)return''}
    if(fn(l,w)!==false)return fn(l,w)==null?null:'';const pp=String(sent).split(TOK),own=x=>{const o=[];try{const r=lxMeanRec(D.words[l+':'+x]);if(r&&r.tr)for(const s of senseList(r.tr))o.push(...lxCleanSense(s).replace(/\([^)]*\)/g,' ').split(/[,;]/).map(low))}catch(_){}try{o.push(...String(lxGlossGet(l,x)||'').split('|').slice(0,2).map(low))}catch(_){}return o.filter(Boolean)};
    for(let i=1;i<pp.length;i+=2){if(nrm(pp[i])!==w)continue;for(const d of[2,-2]){const n=pp[i+d],gap=pp[d>0?i+1:i-1];if(!n||!/^[ \u00a0]$/.test(gap||'')||!/^\p{L}[\p{L}\p{M}'’-]{2,}$/u.test(n))continue;const N=nrm(n),f=fn(l,N);if(f==null)return null;if(f)continue;
      try{if(lxPn(n,pp,i+d,l)===true||lxPn(pp[i],pp,i,l)===true)continue}catch(_){}

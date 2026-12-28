@@ -2294,3 +2294,9 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 ## 28.12.2026 — v1119: ders temizliği (O57) ve yıldızlı halka — Pilot 12:28
 - İşte `c` satırında `e` (2 serbest, 1 yalnız yazım); cevapta `m` [{x,k,i,s,v}] (v boş = sil). Kapı `lxLesClean` (dersduzen.js): sıra ve cümle eşleşmezse alınmaz. `anPrep.cl` bekleyen, `anPrep.nc` temizlendi.
 - Gramer anahtarı metinden gelir: `lxGramDepo.moved(eski,x)` + `gramPrep.al` eski işin cevabını yeni metne taşır.
+
+## 28.12.2026 — v1140: edat/bağlaç, kök anlamları, ücretsiz yol (Pilot 15:25–15:26)
+- Kök neden 1: `lxCompound` 3 harften kısa kelimede `ph`'yi işlemeden dönüyordu (`cq=1`), öbeğin anlamı `in` altında kalıyordu. Kök neden 2: `scan` biçimin kendi kartının anlamlarını gönderiyor, `w.lem` kökününkileri göndermiyordu.
+- `KARS` listesi TEK yerdedir (anlamsec.js); anlam.py onu oradan okur, satırın biçimini bozma. `SM`/`EDAT` iki yerdedir, birlikte değiştir.
+- `r.rq` = bir kez yeniden sorulacak karar. `P.nsv` 6 oldu.
+- `aiFree()` = kendiliğinden çalışan işler için (yalnız Gemini anahtarı); `aiReady()` yalnız düğmeyle başlayan işlerde kullanılır.

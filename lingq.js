@@ -322,7 +322,7 @@ async function lookup(word,l,w){const sug=$('#sug'),str=$('#str');
  sug.innerHTML=h||'<small>Sözlükte bulunamadı. Aşağıdaki sözlüklerden bakabilirsin.</small>';
  const ti=$('#tr'),ei=$('#en'),prop=wk&&wk.e[0]&&/proper/i.test(wk.e[0].pos||'');if(!prop){if(ti&&!ti.value&&trs[0])ti.value=/\s/.test(word)?trs[0]:trs.slice(0,3).join(', ');/* v818: İngilizce kelimede sözlük tanımı eş anlamlı alanına değil açıklama alanına yazılır */const d0=wk&&wk.e[0]&&wk.e[0].defs[0];if(d0){if(l==='en'){if(!w.def&&!w.en)w.def=lxCPlain(d0).replace(/\s+\/\s+/g,', ')}else if(ei&&!ei.value)ei.value=d0}}
  const ak=window._autoLq;if(ak&&D.words[ak]===w&&w.prep){if(!w.tr&&ti&&ti.value)w.tr=ti.value;if(!w.en&&ei&&ei.value)w.en=ei.value;if(w.pos===undefined&&$('#pos'))w.pos=$('#pos').textContent||undefined;const am=$('#ankim');if(am&&(w.tr||w.en)){am.innerHTML=senseHtml(w.tr,w.en);bindSl()}save()}
- if(!prop&&ak&&D.words[ak]===w&&w.prep&&typeof aiReady==='function'&&aiReady()&&!(window._aiDown>Date.now())&&window._sheet&&window._sheet.word===word){sug.insertAdjacentHTML('afterbegin','<small class="sub" id="aiauto">✨ Yapay zekâ anlamları iyileştiriyor…</small>');
+ if(!prop&&ak&&D.words[ak]===w&&w.prep&&typeof aiFree==='function'&&aiFree()&&aiProv()==='gemini'&&!(window._aiDown>Date.now())&&window._sheet&&window._sheet.word===word){sug.insertAdjacentHTML('afterbegin','<small class="sub" id="aiauto">✨ Yapay zekâ anlamları iyileştiriyor…</small>');
   aiForSheet(word,window._sheet.src||(D.texts[cur]||{}).t||'',l,wkey(l,word)).catch(()=>{})}
  sug.querySelectorAll('.chip[data-t=tr]').forEach(x=>x.classList.toggle('on',ti&&ti.value.split(',').map(s=>s.trim()).includes(x.textContent)));
  sug.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const i=$('#'+c.dataset.t);if(!i)return;const v=c.textContent;
@@ -667,7 +667,8 @@ async function lxCtxSense(o){
  if(!sent||o.ctxI!=null||!o.ctx||!aiReady()||(typeof navigator!=='undefined'&&navigator.onLine===false))return;
  const root=o.ok!==o.k&&D.words[o.ok]&&D.words[o.ok].tr?D.words[o.ok]:null,T0=senseList((root||o.w).tr);if(!T0.length)return;
  const oN=(window._sn||{}).k===o.k&&o.ctxS===sent?window._sn.ctxN:0,key=ctxSenseKey(o.l,o.word,sent,oN),key2=o.ctxS&&o.ctxS!==sent?ctxSenseKey(o.l,o.word,o.ctxS):null;D.ctxSense=D.ctxSense||{};let r=(key2&&D.ctxSense[key2])||(oN?lxCtxRec(o.l,o.word,sent,oN):lxCtxRec(o.l,o.word,sent));
- if(!r){const j=await aiJson(ctxSensePrompt(o.word,sent,T0,o.l));if(!j)return;
+ if(r&&lxSmallNo(o.l,o.word,r)){lxCmpChk(o.l,o.word,sent,oN);return}/* v1140 (O71) */
+ if(!r){if(!aiFree())return;/* v1140 (O73): kendiliğinden yalnız ücretsiz yol */const j=await aiJsonOne(ctxSensePrompt(o.word,sent,T0,o.l),'gemini');if(!j)return;
   r={m:Math.max(0,Math.min(T0.length,Math.round(+j.match)||0)),tr:ctxClean(j.tr),en:ctxClean(j.en),at:Date.now()};if(!r.m&&!r.tr)return;{const ph=ctxClean(j.phrase);if(!r.m&&ph&&ph.toLowerCase()!==String(o.word).toLowerCase())r.ph=ph}if(r.m)r.st=String(T0[r.m-1]||'').replace(/^\s*\d+[.)]\s*/,'').trim();
   D.ctxSense[key]=r;if(key2)D.ctxSense[key2]=r;lxCtxTrim();save();try{lxDecorRefresh(o.word)}catch(_){}}
  /* v1112 (O53): anlam bileşiğinse (prime minister → başbakan) kelimenin kartına anlam olarak EKLENMEZ; bileşik öbek önerisi olur */if(!r.m&&r.tr&&!r.u&&!r.cq&&window.lxCompound){let ph=null;try{ph=await lxCompound(o.l,o.word,sent,r.tr,r.ph)}catch(_){}if(ph){delete D.ctxSense[key];if(key2)delete D.ctxSense[key2];save();try{lxDecorRefresh(o.word)}catch(_){}return}if(ph==='')r.cq=1}
@@ -679,6 +680,7 @@ async function lxCtxSense(o){
  if(idx<0&&r.tr){const pl=x=>String(x).replace(/^\s*\d+[.)]\s*/,'').split(/\s*[,;]\s*/).map(y=>y.trim().toLocaleLowerCase('tr')).filter(Boolean),want=new Set(pl(r.tr)),c=T.map((t,i)=>[pl(t).filter(p=>want.has(p)).length,i]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]);if(c.length&&(c.length===1||c[0][0]>c[1][0])){idx=c[0][1];r.m=idx+1;r.st=String(T[idx]).replace(/^\s*\d+[.)]\s*/,'').trim();try{save()}catch(_){}}}
  if(idx<0&&r.tr){const low=r.tr.toLocaleLowerCase('tr');idx=T.findIndex(t=>t.toLocaleLowerCase('tr')===low);
   /* v1006: biçimin cümledeki karşılığı kökün anlamı diye eklenmez */if(idx<0&&root)return;
+  if(idx<0&&(r.a||own&&own.lem))return;/* v1140 (O58): ders ajanının bulduğu anlam ve çekimli biçimin cümledeki karşılığı karta kendiliğinden EKLENMEZ (figures kartına "isim" 3. anlam olarak girmişti); kartta "Bu cümlede" satırında görünür */
   if(idx<0){idx=T.length;added=true;const aligned=E.length===T.length;tr=(tr.trim()?tr.trim()+' / ':'')+r.tr;if(aligned&&r.en)en=(en.trim()?en.trim()+' / ':'')+r.en;
    if(trEl){trEl.value=tr;trEl.dispatchEvent(new Event('input'))}if(enEl){enEl.value=en;enEl.dispatchEvent(new Event('input'))}
    o.w.tr=tr;o.w.en=en;o.w.amod=Date.now();if(own){own.tr=tr;own.en=en;if(own.note){setNoteField(own,'Türkçe',tr);setNoteField(own,'İngilizce',en)}}}}

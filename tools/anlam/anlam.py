@@ -7,6 +7,11 @@
 Listede "şimdi: X" uygulamanın o an yazdığı karşılıktır. "✓" varsa X doğruysa satır yazılmayabilir (yazılmayan = onaylandı); yanlışsa satır zorunlu. "✓" yoksa satır her durumda zorunludur.
 Karşılık kelimenin altında görünür: gramer etiketi yazılmaz ("mastar eki (-mek)" değil "-mek"; "gelecek zaman" değil "-ecekti"). "şimdi:" karşılığı doğruysa aynı anlamı başka sözle yeniden yazma.
 Aynı kelime cümlede birden çok geçiyorsa her geçiş ayrı satırdır; "[şu geçiş: …]" hangisi olduğunu gösterir. Yalnız O geçişin anlamını yaz: "takes pity on Joey … sends him on a trip": ilk on = takes pity on öbeği (acımak), ikinci on = -e. Öbek sütunu yalnız o geçişi içeren öbek için yazılır.
+KELİME KURALLARI (kılavuz O71, O72; görev metniyle çelişirse BURASI geçer):
+  1) KARTTAKİ ANLAM ÖNCE GELİR. Numaralı anlamlardan biri cümleye uyuyorsa NUMARASINI ve o anlamın KARTTAKİ sözcüğünü yaz; çeviri başka bir sözcük seçmiş olsa da. "influential tech figures", çeviride "etkili isimler", kartta "3) şahsiyet, figür, şekil" → 3 | şahsiyet ("isim" YANLIŞ: figure isim demek değildir).
+     Çevirideki sözcüğü kopyalama; sözlük o kelime için o karşılığı vermiyorsa yazma. Hiçbir numara gerçekten uymuyorsa:  no | 0 | sözlükteki karşılık | yeni
+  2) EDAT VE BAĞLAÇ ("EDAT/BAĞLAÇ" yazan satırlar: in, on, at, by, for, to, with, as, so, auf, an, en…) ayrı bir dikkat ister. Her birinde sırayla sor: a) Yanındaki kelimelerle kalıp mı kuruyor? (in conversation with, on hold, at least, takes pity on) → anlam öbeğindir: dördüncü sütuna öbeği yaz (öbeğin altında görünür), aynı öbeği A satırına da yaz.
+     b) Kalıp değilse YALNIZ edatın bu cümledeki görevini yaz: -de, -e, -den, -in, için, ile, tarafından, üzerinde, hakkında, -ken, çünkü… Yer mi, zaman mı, süre mi (in three days → sonra), araç mı, neden mi olduğuna cümleden karar ver. Fiil, isim ya da bütün öbeğin anlamı (sohbet ederken, bizzat, acımak) tek edatın altına ASLA yazılmaz.
 Emin olunamayan kelime:  no | ?      (karar yazılmaz, uygulama eskisi gibi davranır)
 Çeviri satırı (T1, T2… ; yalnız YANLIŞ ya da EKSİK çeviri için yazılır, doğru çeviri yazılmaz):  T4 | cümlenin doğal Türkçesi
 Temizlik satırı (yalnız GEREKEN cümle için; T satırında "metin:" ile izin yazar, kılavuz O57):
@@ -38,6 +43,17 @@ BÖLME (A satırları; kılavuz O59, Pilot: "yapay zekâ çözümleyip doğru ge
 İş (telefon yazar): {"format":"lexora-anlam-is-v1","batch":X,"s":[{"l","s","tr"?}],"q":[{"k","w","i","T"?}],"n"?:[{"k","t","i"}]}
 """
 import sys, os, re, json
+EDAT = {'en': 'in on at to of for by with from as into onto upon over under about around through between among against during without within before after behind below above across along toward towards near until till since than per via off and or but so if because although though while whereas unless nor yet',
+ 'de': 'in im ins an am ans auf aus bei beim mit nach seit von vom zu zum zur für um über unter vor hinter neben zwischen durch gegen ohne bis während wegen trotz und oder aber denn weil dass ob wenn als wie sondern obwohl',
+ 'es': 'en a al de del con por para sin sobre entre hasta desde hacia contra según durante y e o u pero porque que si como aunque cuando mientras sino', 'ru': 'в во на с со к ко у о об от до из за под над при про без для по через между перед и а но или что если когда чтобы как потому', 'el': 'σε στο στη στην στον από για με προς χωρίς μέχρι και ή αλλά ότι αν όταν γιατί'}
+EDAT = {k: set(v.split()) for k, v in EDAT.items()}
+KARS = re.search(r'KARS=/\^\(\?:(.*)\)\$/u;', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'anlamsec.js'), encoding='utf-8').read()).group(1).replace(r'\p{L}', r'[^\W\d_]')  # tek liste: uygulamadaki
+def edat(l, w): return w.lower() in EDAT.get(l, ())
+def edatmi(tr):
+    q = re.sub(r'\([^)]*\)', ' ', tr).strip().lower()
+    if not q or q[0] == '-': return bool(q)
+    T = re.split(r'[\s,;/]+', q); k = sum(1 for t in T if re.fullmatch(KARS, t))
+    return not any(re.fullmatch(r'[^\W\d_]{2,}m[ea]k', t) for t in T) and k > 0 and (len(T) < 3 or k * 2 >= len(T))
 def satirlar(p):
     o = {}
     for ln in open(p, encoding='utf-8'):
@@ -74,7 +90,7 @@ def main():
         out = []
         for i, a in sorted(by.items()):
             out.append('\n[%s] %s%s' % (S[i]['l'], S[i]['s'], '  =  ' + S[i]['tr'] if S[i].get('tr') else ''))
-            for n, q in a: out.append('  %s | %s' % (n, q['w']) if q.get('ct') else '  %s | %s%s | %s' % (n, q['w'] + (' [şu geçiş: "%s"]' % q['o'] if q.get('o') else ''), ' (şimdi: %s%s)' % (q['p'], ' ✓' if q.get('c') else '') if q.get('p') else '', 'ad mı, öbek mi, yok mu?' if q.get('nm') else '; '.join('%d) %s' % (x + 1, t) for x, t in enumerate(q.get('T', []))) or '-'))
+            for n, q in a: out.append('  %s | %s' % (n, q['w']) if q.get('ct') else '  %s | %s%s | %s' % (n, q['w'] + (' [şu geçiş: "%s"]' % q['o'] if q.get('o') else '') + (' · EDAT/BAĞLAÇ' if not q.get('nm') and edat(S[i]['l'], q['w']) else ''), ' (şimdi: %s%s)' % (q['p'], ' ✓' if q.get('c') else '') if q.get('p') else '', 'ad mı, öbek mi, yok mu?' if q.get('nm') else '; '.join('%d) %s' % (x + 1, t) for x, t in enumerate(q.get('T', []))) or '-'))
         tb = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'TECRUBE.md')  # geçmiş hatalar her işte listenin başında (kılavuz O70)
         if os.path.exists(tb): out.insert(0, open(tb, encoding='utf-8').read().strip() + '\n\n===== DERS =====')
         open(sys.argv[3], 'w', encoding='utf-8').write('\n'.join(out))
@@ -132,6 +148,7 @@ def main():
                 elif len(ek[0]) > 30: err.append('N%d: bilgi en çok 30 harf' % n)
             RN[n] = {'k': NM[n - 1]['k'], 't': t, 'tr': tr, **bilgi('N%d' % n, NM[n - 1]['t'], ek, err)}; continue
         ph = p.pop() if len(p) == 4 else ''
+        yeni = ph.lower() == 'yeni'; ph = '' if yeni else ph
         if len(p) != 3 or not p[0].isdigit() or not p[1].isdigit(): err.append('bozuk satır: ' + ln.strip()[:80]); continue
         n, m, tr = int(p[0]), int(p[1]), p[2]
         if not 1 <= n <= len(Q): err.append('no yok: %d' % n); continue
@@ -143,6 +160,9 @@ def main():
         if ph and Q[n - 1].get('o') and not (set(ph.lower().split()) - {Q[n - 1]['w'].lower()}) & set(re.findall(r"[^\W\d_][\w'’-]*", Q[n - 1]['o'].lower())): err.append('%d: öbek bu geçişte değil ("%s"); öteki geçişin satırına yaz' % (n, Q[n - 1]['o']))
         if not tr or len(tr) > 40 or not re.fullmatch(r"-?[^\W_][\w ,'’()-]*", tr): err.append('%d: karşılık boş, uzun ya da bozuk' % n)
         if ph and (m or not 2 <= len(ph.split()) <= 4 or Q[n - 1]['w'].lower() not in ph.lower().split() or ph.lower() not in S[Q[n - 1]['i']]['s'].lower()): err.append('%d: öbek cümlede yok, kelimeyi içermiyor ya da anlam numarası 0 değil' % n)
+        ed = edat(S[Q[n - 1]['i']]['l'], Q[n - 1]['w'])
+        if ed and not m and not ph and tr and not edatmi(tr): err.append('%d: "%s" edat / bağlaçtır, "%s" onun karşılığı değil. Kalıbın anlamıysa dördüncü sütuna öbeği yaz (in conversation with); değilse yalnız edatın görevini yaz (-de, için, ile…)' % (n, Q[n - 1]['w'], tr))
+        if not ed and T and not m and not ph and not yeni: err.append('%d: "%s" için kartta %d anlam var (%s). Biri uyuyorsa numarasını ve karttaki sözcüğü yaz; "%s" yalnız çevirinin seçtiği sözcükse yazma. Gerçekten hiçbiri uymuyorsa satırın sonuna "| yeni" ekle' % (n, Q[n - 1]['w'], len(T), ' ; '.join(T)[:90], tr))
         R[n] = {'k': Q[n - 1]['k'], 'm': m, 'tr': tr, **({'st': T[m - 1]} if 0 < m <= len(T) else {}), **({'ph': ph} if ph else {})}
     DEL = {CT[n - 1]['r'] for n, v in RM.items() if not v['v']}
     miss = [n for n in range(1, len(Q) + 1) if Q[n - 1]['i'] not in DEL and n not in R and n not in SK and not Q[n - 1].get('c')]

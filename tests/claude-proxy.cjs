@@ -14,7 +14,7 @@ const assert=require('assert');
  // uygulama tarafı: ai.js
  const fs=require('fs'),vm=require('vm'),ls={};const ctx={localStorage:{getItem:k=>ls[k]??null,setItem:(k,v)=>ls[k]=v},calls:[],console};
  ctx.fetch=async(u,o)=>{ctx.calls.push([u,o]);return{ok:true,json:async()=>({content:[{text:'{"a":1}'}]})}};
- vm.createContext(ctx);vm.runInContext(fs.readFileSync(__dirname+'/../ai.js','utf8').split('\n').slice(0,16).join('\n')+'\nthis.antFetch=antFetch;this.aiReady=aiReady;this.aiProv=aiProv;',ctx);
+ vm.createContext(ctx);vm.runInContext(fs.readFileSync(__dirname+'/../ai.js','utf8').split('\n').slice(0,18).join('\n')+'\nthis.antFetch=antFetch;this.aiReady=aiReady;this.aiProv=aiProv;',ctx);
  assert.equal(ctx.aiReady(),false);ls['kelime-ai']=JSON.stringify({cpass:'p1'});assert.equal(ctx.aiProv(),'claude');assert.equal(ctx.aiReady(),true);
  await ctx.antFetch('messages',{model:'claude-haiku-5-5'});const [u,o]=ctx.calls[0];
  assert.equal(u,'https://lexora.askarhanifi.workers.dev/v1/messages');assert.equal(o.headers['X-Lexora-Pass'],'p1');assert(!o.headers['x-api-key']);

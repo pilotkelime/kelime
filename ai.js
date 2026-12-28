@@ -6,6 +6,8 @@ function aiSave(c){try{localStorage.setItem(AIK,JSON.stringify(c))}catch(e){}}
 const cOn=c=>!!((c||aiCfg()).ckey||(c||aiCfg()).cpass);
 const aiProv=()=>{const c=aiCfg();return c.prov||(cOn(c)?'claude':'gemini')};
 const aiReady=()=>{const c=aiCfg();return aiProv()==='claude'?cOn(c):!!c.key};
+// v1140 (O73, Pilot 28.12 15:25: "API kredisi veya ekstra bir ücret çıkmayacak şekilde"): kullanıcı düğmeye basmadan çalışan işler yalnız ücretsiz Gemini anahtarını kullanır; Claude API (ücretli) kendiliğinden çağrılmaz
+const aiFree=()=>!!aiCfg().key;
 const aiName=()=>aiProv()==='claude'?'Claude':'Gemini';
 const ANT='https://api.anthropic.com/v1/';
 const LX_CLAUDE_SRV='https://lexora.askarhanifi.workers.dev/v1/';
@@ -28,7 +30,7 @@ async function aiJsonOne(prompt,prov){const c=aiCfg();
  const j=await gemFetch(`models/${m}:generateContent`,{contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.4}});
  const t=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');try{return JSON.parse(t.replace(/^```json|```$/g,''))}catch(e){throw new Error('Yapay zekâ cevabı okunamadı')}}
 // v333: seçili sağlayıcı hata verirse (kota, ağ, bozuk cevap) anahtarı girili diğer sağlayıcıyı dener
-async function aiJson(prompt){const p=aiProv(),c=aiCfg(),o=p==='claude'?'gemini':'claude',has=o==='claude'?cOn(c):!!c.key;
+async function aiJson(prompt){const p=aiProv(),c=aiCfg(),o='gemini',has=p==='claude'&&!!c.key;/* v1140 (O73): Gemini hata verince ücretli Claude'a kendiliğinden geçilmez */
  try{return await aiJsonOne(prompt,p)}catch(e){if(!has||/anahtar/i.test(e.message||''))throw e;try{return await aiJsonOne(prompt,o)}catch(_){throw e}}}
 // v548: Ortak örnek cümle standardı (Pilot): cümle kelimeyi öğretmeli, diğer anlamlarla karışmamalı, tek resimle çizilebilmeli. Cümle üreten tüm istemler bunu kullanır.
 const LX_SENT_RULE='EXAMPLE SENTENCE STANDARD: every example sentence is NEW and natural, 8-14 words, and TEACHES the meaning: the context alone must make THIS sense clear (a learner who does not know the word should be able to guess it from the sentence), and it must NOT also fit another sense of the same word. Use simple A2-B1 words around the target. Show ONE concrete, visible scene that can be drawn as a single picture (who + action + place or object). No abstract, generic or list-like sentences such as "This is very <b>important</b>." Never copy the sentence where the learner met the word.';
@@ -902,7 +904,7 @@ function lxBatchMessage(r){
 let lxAutoBusy=false;window.lxAutoLast=window.lxAutoLast||{ok:0,err:'',at:0};
 const lxAutoOn=()=>D.autoPrep!==false;
 function lxAutoQueue(){const out=[],now=Date.now();for(const k in D.words){const w=D.words[k];if(!w||!w.prep||w.s!=1||w.of||k.includes('#')||w.noprep||(w.aptry||0)>=2)continue;if(prepared(w)&&w.tr&&w.extr)continue;if(w.addAt&&now-w.addAt<20000)continue;out.push(k)}return out.sort((a,b)=>(D.words[a].addAt||0)-(D.words[b].addAt||0))}
-async function lxAutoPrep(max){if(lxAutoBusy||typeof D==='undefined'||!D||!D.words||(D.txtOut&&D.txtOut.inn)/* v818: metin otomasyonu (Drive) kuruluysa kartları o hazırlar, API kredisi harcanmaz */||!lxAutoOn()||!aiReady()||window._aiDown>Date.now()||document.visibilityState==='hidden')return 0;lxAutoBusy=true;let n=0;
+async function lxAutoPrep(max){if(lxAutoBusy||typeof D==='undefined'||!D||!D.words||(D.txtOut&&D.txtOut.inn)/* v818: metin otomasyonu (Drive) kuruluysa kartları o hazırlar, API kredisi harcanmaz */||!lxAutoOn()||!aiFree()||aiProv()!=='gemini'||window._aiDown>Date.now()||document.visibilityState==='hidden')return 0;lxAutoBusy=true;let n=0;
  try{for(const k of lxAutoQueue().slice(0,max||5)){const w=D.words[k];if(!w)continue;const l=k.slice(0,2);
    if(window._sheet&&document.querySelector('#sh .lvl')&&wkey(l,window._sheet.word)===k)continue;// açık pencere kendi hazırlıyor
    w.aptry=(w.aptry||0)+1;let sent=w.ex||'';try{const c=(w.seen||[])[0];if(!sent&&c)sent=typeof c==='string'?c:(c.s||c.t||'')}catch(_){}
