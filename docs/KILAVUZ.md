@@ -140,6 +140,7 @@ Cümle, sayfa ve kaydırma modları bütün dillerde aynı görünür ve aynı d
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 28.12 | v1168 | Öbek kelimeleri arasındaki ince çizgi telefonun ekran yoğunluğunda da kalktı. v1159 kelimeleri 1 px üst üste bindirmişti; kesirli yoğunlukta (S26 Ultra 3.75, 2.625) bu yetmiyordu, kenar pikseli sayfa rengine karışıp açık/koyu bir çizgi bırakıyordu. Biniş 2 px, kelime altı anlam yeniden ortada. Bütün modlarda ve dillerde aynı. v1159 testi o güne dek CI’da hiç geçmemişti, şimdi 3.75 de ölçülüyor | lexora-theme.css (`.w.ph.ph-x`, `--pgap`); tests/obek-dikis-v1159 | O4, O89 |
 | 28.12 | v1165 | Cümlede iki kez geçen edatta (in … in) her geçiş kendi görevini yazıyor | lingq.js `lxCtxRec`, `ctxMean`; library.js `lessonWordRows`; test iki-edat-v1165 | O66 O90 |
 | 28.12 | v1164 | Haftalık öğrenme her geceye alındı; hazır derslerdeki yanlışlar güvenli kapıdan düzeltiliyor, yalnız şüpheli satırlar okunuyor | tools/anlam/gece.py; anlamdepo.js `put`, `apply`; test gece-duzeltme-v1164 | O92 O86 O91 |
 | 28.12 | v1163 | Karar denklemi: kaymış hazır çeviriler yerine oturuyor, çeviri denetlenmeden kanıt sayılmıyor, Lexora’ya yeni kurallar (can, as, do, to, nach, haben); kendiliğinden hazırlık bildirimi kalktı | importer.js `lxTrHeal`, `lxTrTrust`; library.js `lxCtx`; anlamsec.js; dershazir.js; test karar-denklemi-v1163 | O91 O82 O86 O61 |
@@ -660,6 +661,7 @@ Dört kural her sürümde geçerlidir:
 
 | Tarih | Sürüm | Ne yapıldı | Nerede |
 | --- | --- | --- | --- |
+| 28.12 | v1168 | İkinci tam test turu (v1165’te): 638 testten 581’i geçti, v1157 turuna göre 3 yeni kırmızı. Öbek çizgisi gerçek hataydı (okuma tablosu). Ders yolu testi v1163 (O91) kararıyla eskimişti: kendiliğinden hazırlık bildirimi bilerek kalktı, test buna göre güncellendi. depo-gor-v920 kararsız (bazı turlarda geçiyor), uygulama hatası bulunmadı. Gerçek akışlar (ders açma, kelimeye dokunma, mod değiştirme, sesli ders, sözlük, tekrar, sekmeler) en/de/ru’da donmasız ve konsol hatasız; 118 menü denendi, ayar seçince kapanan sayfa ya da çakışan düğme yok | tests/ders-yollari-v1117, tests/obek-dikis-v1159 |
 | 28.12 | v1157 | Tam test turu (v918’den beri ilk): 629 testten 568’i geçti. Düşen 61 testin her biri yazıldığı sürümde de çalıştırıldı: çoğu uygulama sonradan bilerek değiştiği için eski kalmış ya da test kurulumundan (yerel dosya yolu, eksik işlev) düşüyor. Gerçek 4 hata düzeltildi; kalanların listesi agent-notes/claude.md’de. Telefon taraması (S26 Ultra, en/de/ru, açık/koyu): JS hatası yok, yatay taşma yok | tests/, tools/phone-scan.cjs |
 | 25.12 | v974 | Kırık testlerin hepsi elden geçti; çoğu eski ekran düzenine göre yazılmıştı. Kırık testler listesi boşaldı | tests/, lingq.js (kullanılmayan kod) |
 | 25.12 | – | Kırmızı bayrak testi yeniden çalışıyor (test kartları eski biçimdeydi, uygulama doğruydu) | tests/red-auto-v830.cjs |
