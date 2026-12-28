@@ -1,6 +1,6 @@
 # "Ders hazırlama Lexora" zamanlanmış görevi
 
-Kılavuz O55. Uygulama yeni ders eklenince görevi sunucu üzerinden hemen başlatır (claude-worker `/r/fire`); ayrıca 07–23 arası her saatin 37. dakikasında çalışır (v1143, O76: uygulama artık bu saatlik çalışmaya dayanmaz; eski işler bitince kapatılabilir, Pilot onayıyla). Bu dosya görev metninin kopyasıdır; metin değişirse görev de update_trigger ile güncellenir.
+Kılavuz O55. Uygulama yeni ders eklenince görevi sunucu üzerinden hemen başlatır (claude-worker `/r/fire`). Saatlik çalışma (07–23, 37. dakika) 28.12.2026'da kapandı (O76, Pilot onayı 16:17). Bu dosya görev metninin kopyasıdır; metin değişirse görev de update_trigger ile güncellenir.
 
 "Anında ders hazırlama Lexora" görevi (trig_01727L6H6A8jsbaWnqM2EHbg; yalnız API ile başlar) Pilot'un kendi kurduğu görevdir, ajan değiştiremez; metni gorev-aninda.txt dosyasındadır, değişince Pilot elle yapıştırır.
 
