@@ -101,6 +101,7 @@ Cümle, sayfa ve kaydırma modları bütün dillerde aynı görünür ve aynı d
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 28.12 | v1114 | “as-yet” metinde “as — yet” diye bölünüyordu: gerçek tireli kelimeler ayrılmıyor | lingq.js `fixHy`, `HYK`; test tireli-kelime-v1107 | K35 |
 | 28.12 | v1112 | “prime”ın altında “başbakan” yazıyordu: bileşiğin anlamı bileşiğe yazılıyor (prime minister), kelimenin kartına eklenmiyor; listeye 79 İngilizce, 8 İspanyolca bileşik; listede olmayan öğreniliyor | phrsug.js `lxCompound`, `lxPhXAdd` (D.phX); library.js `lxCmpChk`, `lxCtxBatchPrompt`; lingq.js `lxCtxSense`; test bilesik-anlam-v1112 | O53 O3 |
 | 28.12 | v1111 | Sayım ve istatistik bütün dillerde tek kural: İspanyolca ve Yunancaya sıradan kelime listesi ve tanıtma kalıbı; seviye basamakları her dilde aynı; beş dili birlikte deneyen test | ortak.js; lingq.js `PN_CUE`; home.js `lxVocabularyLevel`; common-es.txt, common-el.txt; tools/ortak-kelime; test sayim-diller-ayni-v1111 | A22 O52 D1 |
 | 28.12 | v1110 | Biten derste kartta mavi kelime görünüyordu: kart özel adları ve kökü bilinen biçimleri de mavi sayıyordu; bütün sayımlar metindeki renge bağlandı | library.js `lessonStats`, `lxLesNames`, `lxBlueKeys`, `lxCourseGen`; test mavi-sayi-v1110 | O52 L36 |
@@ -189,7 +190,7 @@ Bütün dillerde tek kart biçimi vardır ve seviyeler her anlam için ayrı tut
 | K32 | İçe aktarılan listede aynı kelime başka anlamla gelirse yeni anlam olarak eklenir (crane: turna / vinç). Var olan kart, seviyesi ve anlamı ezilmez. Yalnız kelimelerden oluşan derste kartın kendi anlamı yazılır (Pilot 27.12). | Geçti (v1074) |
 | K33 | Yeni kelimenin karşılığında fiil mi isim mi, cümle karar verir: “The pilot checks…” → kontrol etmek, “a check” → kontrol (Pilot 27.12). | Geçti (v1078) |
 | K34 | Kart başlığındaki kelime ortasından bölünmez (Lebensmittelverschwendung). Sığmıyorsa yazı en çok %15 küçülür; yetmezse başlık tam satırı alır, düğmeler altına iner: ses solda, yıldız ve kapat sağda. İpucu yazısı her koyu temada açık renktir (Pilot 27.12 22:30). | Test geçti (v1097); telefonda görülmedi |
-| K35 | Tireli kelime bütündür (like-minded; “minded” diye ayrı kart olmaz). LingQ’dan yarım gelen kelime bütün kelimeye çevrilir; seviyesi, tekrarı, resmi ve cümlesi geçer. Yarım kart silinmez, Lexi modundan çekilir. Tek başına da kelime olanlara (volt, refundable) ve bilinen kartlara dokunulmaz. Metindeki özel tire ve gizli heceleme işareti kelimeyi bölmez (Pilot 28.12). | Test geçti (v1107); telefonda görülmedi |
+| K35 | Tireli kelime bütündür (like-minded; “minded” diye ayrı kart olmaz). LingQ’dan yarım gelen kelime bütün kelimeye çevrilir; seviyesi, tekrarı, resmi ve cümlesi geçer. Yarım kart silinmez, Lexi modundan çekilir. Tek başına da kelime olanlara (volt, refundable) ve bilinen kartlara dokunulmaz. Metindeki özel tire ve gizli heceleme işareti kelimeyi bölmez (Pilot 28.12). as-yet, thank-you, either-or gibi kelimeler cümle çizgisi sanılıp bölünmez; çizgi ayırma (day-and → day — and) yalnız İngilizcede çalışır (v1114). | Test geçti (v1107); telefonda görülmedi |
 
 ### Seviyeler ve Lexi modu
 
