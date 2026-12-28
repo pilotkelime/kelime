@@ -2,6 +2,7 @@
 // Neden: resim çizildikten sonra cümle değişmiş; w.gsh kaydı o sırada olmadığı için lxSlotWatch kartı BUGÜNKÜ cümleyle başlatmış ve uyuşmazlık hiç görünmemişti.
 // Çözüm: Drive'daki bütün Gemini paketlerinin (Yüklenecek… ve Anki … klasörleri) yalnız not tablosu okunur (aralıklı okuma, paket başına ~40 KB; resimler indirilmez).
 // Bir anlamın bugünkü cümlesi hiçbir pakette yoksa ama o kelimeye başka cümleyle resim çizilmişse kutu yeniden çizime (w.rd) girer.
+// v1126: telefonda hiç bitmemişti (breech: resim 15.12'de 'leather breeches' cümlesine çizilmiş, cümle sonra değişmiş). Artık mobil veride de sürer (toplam ~20 MB, bir kez), işaret eşitlemede eski sürüme yenilmez (amod), her kesintide kaldığı yeri saklar, okunamayan paketi boş saymaz, ilerlemeyi yazar.
 // Paketi olmayan resme, Gemini dışı resme ve yalnız ufak kelime farkı olan cümleye dokunulmaz. Resim silinmez; yenisi gelene kadar eskisi durur. Her dilde aynı.
 (function(){
 const K='resimDenetim',ST='lexora-resim-denetim',BL='lxslot_bos.png';let busy=false;
@@ -27,17 +28,19 @@ const near=(a,b)=>{if(a===b)return true;const A=words(a),B=words(b);let n=0;A.fo
 function mark(ix){const M=new Map();for(const i in ix)for(const[k,E]of ix[i].r){let s=M.get(k);if(!s)M.set(k,s=new Set());E.forEach(x=>s.add(x))}
  let n=0,ok=0;for(const[k,S]of M){const w=D.words[k];if(!w||w.of||w.s==3)continue;const im=w.imgs&&w.imgs.length?w.imgs:w.img?[w.img]:[];if(!im.length)continue;const good=picGood(w),gs=new Set(w.gs||[]);let info;try{info=lxSlotInfo(w)}catch(e){continue}const rd=new Set(w.rd||[]),had=rd.size;
   im.forEach((x,j)=>{const s=info[j];if(!x||x===BL||!s||!s.ex||!(good||gs.has(j))||rd.has(j))return;const e=lxPhotoNorm(s.ex).toLowerCase();if([...S].some(y=>near(e,y))){ok++;return}rd.add(j);if(w.gsh)delete w.gsh[j];n++});
-  if(rd.size!==had)w.rd=[...rd].sort((a,b)=>a-b)}
+  if(rd.size!==had){w.rd=[...rd].sort((a,b)=>a-b);w.amod=Date.now()}}
  return{n,ok}}
-async function run(){if(busy)return null;busy=true;try{const t=await lxDriveRoTok(false),L=await packs(t),ix=(await kv().catch(()=>null))||{};let c=0,bad=0;
-  for(const f of L){const g=f.md5Checksum||f.size;if(ix[f.id]&&ix[f.id].g===g)continue;if(!window.__lxRdTest&&(document.visibilityState!=='visible'||!lxDrv.calm()))return null;/* ders/çalışma açılınca durur, kaldığı yerden sürer */
-   try{ix[f.id]={g,r:await notes(t,f)}}catch(e){if(/GIRIS|fetch|network|abort|50\d|429|403/i.test(e.message))throw e;bad++;ix[f.id]={g,r:[]}}
-   if(++c%10===0)await kv(ix);await new Promise(r=>setTimeout(r,30))}
-  if(c)await kv(ix);if(!L.length)return null;if(saving||noSave)return null;
-  const r=mark(ix);if(r.n){DV++;save()}set({at:Date.now(),v:1,n:r.n,ok:r.ok,packs:L.length,bad});if(r.n&&window.lxGemOut)setTimeout(()=>lxGemOut.send(false,true),3000);return r}
+const VN=2,rest=()=>window.__lxRdTest||document.visibilityState==='visible'&&lxDrv.calm();
+async function run(){if(busy)return null;busy=true;try{const t=await lxDriveRoTok(false),L=await packs(t),ix=(await kv().catch(()=>null))||{};let c=0,bad=0,done=0;
+  for(const f of L){const g=f.md5Checksum||f.size;if(ix[f.id]&&ix[f.id].g===g&&(ix[f.id].r.length||(ix[f.id].t||0)>=3)){done++;continue}if(!rest()){if(c)await kv(ix);set({p:[done,L.length]});return null}/* ders/çalışma açılınca durur, kaldığı yerden sürer */
+   try{ix[f.id]={g,r:await notes(t,f),t:3}}catch(e){if(/GIRIS|fetch|network|internet|abort|50\d|429|403/i.test(e.message)){if(c)await kv(ix);set({p:[done,L.length]});throw e}bad++;ix[f.id]={g,r:[],t:(ix[f.id]&&ix[f.id].t||0)+1}}
+   done++;
+   if(++c%10===0){await kv(ix);set({p:[done,L.length]})}await new Promise(r=>setTimeout(r,30))}
+  if(c)await kv(ix);if(!L.length){set({tryAt:Date.now()});return null}if(saving||noSave)return null;
+  const r=mark(ix);if(r.n){DV++;save()}set({at:Date.now(),v:VN,p:null,err:'',n:(st().n||0)+r.n,ok:r.ok,packs:L.length,bad});if(r.n&&window.lxGemOut)setTimeout(()=>lxGemOut.send(false,true),3000);return r}
  catch(e){set({err:String(e&&e.message||e).slice(0,120),tryAt:Date.now()});return null}finally{busy=false}}
-function auto(){try{const s=st();if(s.v===1||busy||typeof D==='undefined'||!window.booted||!navigator.onLine||document.visibilityState!=='visible'||!lxDrv.calm()||localStorage.getItem('lexora-restore-paused')==='1')return;if(Date.now()-(s.tryAt||0)<10*60000)return;if((navigator.connection||{}).type==='cellular')return;if(!(typeof lxG!=='undefined'&&lxG.has('https://www.googleapis.com/auth/drive.readonly')))return;run()}catch(e){}}
-window.lxResimDenetim={run,mark,near,info:()=>{const s=st();return s.at?(s.n?'Cümlesi sonradan değişmiş '+Number(s.n).toLocaleString('tr')+' resim bulundu, yeniden çizilecek.':''):''}};
+function auto(){try{const s=st();if(s.v===VN||busy||typeof D==='undefined'||!window.booted||!navigator.onLine||!rest()||localStorage.getItem('lexora-restore-paused')==='1')return;if(Date.now()-(s.tryAt||0)<10*60000)return;if(!(typeof lxG!=='undefined'&&lxG.has('https://www.googleapis.com/auth/drive.readonly')))return;run()}catch(e){}}
+window.lxResimDenetim={run,mark,near,info:()=>{const s=st();return s.v!==VN?'Eski resimler cümleleriyle karşılaştırılıyor'+(s.p?': '+s.p[0]+' / '+s.p[1]+' paket':'')+'.':s.at?(s.n?'Cümlesi sonradan değişmiş '+Number(s.n).toLocaleString('tr')+' resim bulundu, yeniden çizilecek.':''):''}};
 setTimeout(auto,45000);setInterval(auto,60000);
 })();
 
