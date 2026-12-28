@@ -339,6 +339,7 @@ function lxLessonSetBody(){
   ]),
   sec('gloss','tag','Kelime altı anlam','Hangi kelimelerin altında anlam görünsün',[
   seg('Hangi kelimelerin altında','Anlam, kelimenin hemen altında küçük yazıyla görünür.','rp','gloss',p.gloss||'off',[['off','Kapalı'],['learn','Sarı'],['blue','Mavi'],['all','Mavi + sarı']]),
+  rsw('Özel adlar (pembe)','pnS',p.pnS!==false,'Kapalıyken özel adlar metinde düz yazı gibi görünür, altında bilgi yazmaz.'),
   rsw('Anlamın zemini de boyansın','glossBg',!!p.glossBg,'Kapalıyken renk yalnız kelimede durur, altındaki anlam boyanmaz.'),
   rsw('Anlamı cümleye göre netleştir','glossAi',p.glossAi!==false,typeof aiReady==='function'&&aiReady()?'Çeviriden bulunamayan anlamlar yapay zekâya toplu sorulur ve cihazda saklanır.':'Yapay zekâ anahtarı yokken anlam yalnız cümle çevirisinden eşleştirilir.')
   ]),
@@ -373,14 +374,14 @@ function lxLessonSetBody(){
  ])}
 function lxLSubToggle(d){if(d.open)d.parentNode.querySelectorAll(':scope>details.lx-ls-sub[open]').forEach(o=>{if(o!==d)o.open=false})}
 // v797: Ders ayarlarında her bölümün kendi "Varsayılan ayar" düğmesi. [readerPrefs alanları, D alanları]; ses seçimi ve anahtarlar silinmez.
-const LX_LS_DEF={look:[['sepTheme','theme','accent'],[]],mode:[['pageFlow','fullRead'],['rdMode0','vlMode']],words:[['pkOrder','dcOrder','pkTr','pkEn','pkSyn','dcTr','dcEn','dcSyn','pkAlt','pkImg','phSug'],['rdAutoKnown','vCardResume']],gloss:[['gloss','glossBg','glossAi'],[]],tr:[['trBar'],['vtr','vtrLang']],list:[['lsY','lsB','lsP','lsM'],[]],tts:[[],['rspd','autoSay','rdAutoNext','vAutoSent','vloop']],follow:[['wordFollow','wordStyle','sentHl','autoFollow','penLead','penTrail'],[]],video:[[],['vcc']]};
+const LX_LS_DEF={look:[['sepTheme','theme','accent'],[]],mode:[['pageFlow','fullRead'],['rdMode0','vlMode']],words:[['pkOrder','dcOrder','pkTr','pkEn','pkSyn','dcTr','dcEn','dcSyn','pkAlt','pkImg','phSug'],['rdAutoKnown','vCardResume']],gloss:[['gloss','pnS','glossBg','glossAi'],[]],tr:[['trBar'],['vtr','vtrLang']],list:[['lsY','lsB','lsP','lsM'],[]],tts:[[],['rspd','autoSay','rdAutoNext','vAutoSent','vloop']],follow:[['wordFollow','wordStyle','sentHl','autoFollow','penLead','penTrail'],[]],video:[[],['vcc']]};
 function lxLRedraw(k){const b=document.getElementById('lxLessonBody'),d=b&&b.closest('dialog');if(!b)return;const y=d.scrollTop;b.innerHTML=lxLessonSetBody();const s=k&&b.querySelector('.lx-ls-sec[data-k="'+k+'"]');if(s){s._keep=1;s.open=true}d.scrollTop=y}
 function lxLDef(k){const[rp,dk]=LX_LS_DEF[k],p={...(D.readerPrefs||{})};for(const f of rp)delete p[f];for(const f of dk)delete D[f];D.readerPrefs=p;save();applyReaderPrefs();try{lxFullApply()}catch(_){}if(k==='gloss')try{lxGlossRefresh()}catch(_){}lxLRedraw(k);toast('✓ Varsayılan ayar')}
 function lxLSecToggle(d){if(!d.open)return;if(d.dataset.k==='type'){const h=d.querySelector('.lt-in');if(h&&!h.firstChild)lxTypeOpen('main',h)}if(d._keep){d._keep=0;return}const dlg=d.closest('dialog');dlg.querySelectorAll('details.lx-ls-sec[open]').forEach(o=>{if(o!==d)o.open=false});setTimeout(()=>{try{const r=d.getBoundingClientRect(),h=dlg.querySelector('header').getBoundingClientRect().bottom;if(r.top<h||r.top>innerHeight*.6)dlg.scrollTo({top:dlg.scrollTop+r.top-h-8,behavior:'smooth'})}catch(_){}},40)}
 function lxOpenLessonSettings(){const dlg=document.getElementById('lxLessonSettings');if(!dlg||dlg.open)return;const body=dlg.querySelector('#lxLessonBody');if(body)body.innerHTML=lxLessonSetBody();dlg.showModal();dlg.scrollTop=0;sndDiag()}
 // tek ayar yazıcısı: 'rp' = okuma tercihi (D.readerPrefs), 'd' = D alanı; pencere kapanmaz, konum değişmez
 function lxLSet(kind,key,v){try{
- if(kind==='rp'){if(key==='glossBg'&&v){const a=readerPrefs().appearance;if(a&&a.gloss&&a.gloss.bg)window.lxPartFont.put('gloss','bg',null)}if(key==='pageFlow'&&v==='auto')v=null;rpQuick(key,v);if(key==='fullRead')lxFullApply();if(/^pk/.test(key))lxMeanSampleSync();if(key==='gloss'||key==='glossAi'||key==='phSug')try{lxGlossRefresh()}catch(_){}}
+ if(kind==='rp'){if(key==='glossBg'&&v){const a=readerPrefs().appearance;if(a&&a.gloss&&a.gloss.bg)window.lxPartFont.put('gloss','bg',null)}if(key==='pageFlow'&&v==='auto')v=null;rpQuick(key,v);if(key==='fullRead')lxFullApply();if(/^pk/.test(key))lxMeanSampleSync();if(key==='gloss'||key==='pnS'||key==='glossAi'||key==='phSug')try{lxGlossRefresh()}catch(_){}}
  else if(kind==='follow'){D.readerPrefs=v==='off'?{...readerPrefs(),wordFollow:false}:{...readerPrefs(),wordFollow:true,wordStyle:v};save();applyReaderPrefs()}
  else if(kind==='rtheme'){const p=readerPrefs();D.readerPrefs=v==='app'?{...p,sepTheme:false}:{...p,sepTheme:true,theme:v};save();applyReaderPrefs()}
  else{D[key]=v;save()}

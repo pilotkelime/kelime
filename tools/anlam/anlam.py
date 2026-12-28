@@ -22,6 +22,9 @@ Ad satırı (listede N1, N2… ; kılavuz O54):  N1 | ad / öbek / yok | Türkç
          N1 | ad | Bir Zamanlar Hollywood'da | 2019 yapımı Tarantino filmi | once upon a time = bir zamanlar
        Çevrilmeyen adda (kişi, şirket, yer) çeviri "-" kalır, bilgi dördüncü sütuna yazılır: N2 | ad | - | Amerikalı aktör . ("ABD'li" değil "Amerikalı" yaz.) Kalıp ayrıca öğrenme önerisi olur; yalnız gerçekten öğrenmeye değer kalıbı yaz. Kalıp yoksa beşinci sütun yazılmaz.
   öbek = Türkçede yerleşik karşılığı olan, öğrenilecek ad ya da terim: Supreme Court → Yüksek Mahkeme, Civil War → İç Savaş. Karşılık zorunlu.
+  Tek kelimelik adda (kılavuz O67) dördüncü sütun ZORUNLUDUR ve kelimenin altında görünür: yer, kurum, marka, tanınmış kişi ise ne olduğunu 2-4 kelimeyle yaz (en çok 30 harf):
+         N3 | ad | - | Amerika'da bir şehir        (Detroit)       N4 | ad | Londra | İngiltere'nin başkenti        (London; Türkçesi farklıysa üçüncü sütun)
+       Öyküdeki kişi ya da sıradan kişi adıysa (Cliff, Karen) dördüncü sütun "-". Bilgiyi doğru bilmiyorsan "-" yaz, tahmin etme (Detroit şehirdir, eyalet değil).
   Tek kelimelik satırda: ad = gerçekten özel ad (Fincher); öbek = ad değil, sıradan kelime, bu cümledeki Türkçesini yaz (Mis-Adventures → talihsiz maceralar).
   Dizinin sınırı yanlışsa (Minister Roberto Luque) "yok" de, doğrusunu A satırlarıyla yaz.
   yok  = ad değil; yalnız büyük harfle yazılmış sıradan kelimeler (başlık, cümle başı). Karşılık "-".
@@ -122,6 +125,9 @@ def main():
             if n in RN: err.append('N%d iki kez' % n)
             if t == 'obek' and not tr: err.append('N%d: öbeğin karşılığı yok' % n)
             if tr and (len(tr) > (60 if t == 'ad' else 40) or not re.fullmatch(r"[^\W_][\w ,.'’()!?:&-]*", tr)): err.append('N%d: karşılık uzun ya da bozuk' % n)
+            if t == 'ad' and ' ' not in NM[n - 1]['t']:
+                if not ek: err.append('N%d: tek kelimelik adda dördüncü sütun zorunlu: ne olduğu (Amerika\'da bir şehir) ya da "-"' % n)
+                elif len(ek[0]) > 30: err.append('N%d: bilgi en çok 30 harf' % n)
             RN[n] = {'k': NM[n - 1]['k'], 't': t, 'tr': tr, **bilgi('N%d' % n, NM[n - 1]['t'], ek, err)}; continue
         ph = p.pop() if len(p) == 4 else ''
         if len(p) != 3 or not p[0].isdigit() or not p[1].isdigit(): err.append('bozuk satır: ' + ln.strip()[:80]); continue

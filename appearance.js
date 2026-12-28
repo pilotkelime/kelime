@@ -8,7 +8,7 @@ const fonts={
  book:['Kitap','Basılı sayfa','"Palatino Linotype",Palatino,serif'],
  mono:['Tek aralıklı','Eşit harf genişliği','ui-monospace,monospace'],
  hand:['El yazısı','Bitişik harfler','cursive,"Segoe Script","Brush Script MT"'],
- fun:['Eğlenceli','Dekoratif','casual,"Comic Sans MS","Chalkboard SE",fantasy'],
+ fun:['Eğlenceli','Dekoratif','casual,"Comic Sans MS","Chalkboard SE","Lexora El",fantasy'],
  cond:['Dar','Sıkışık harfler','"sans-serif-condensed","Arial Narrow",sans-serif'],
  thin:['İnce','Hafif çizgiler','"sans-serif-light","Segoe UI Light",sans-serif'],
  ital:['Eğik','İtalik','Georgia,"Times New Roman",serif'],
