@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ref: [e2ff83b, 26b3cba, c2a74fe, 2954dcd, dd6ccaa, afbaea8]
+        ref: [afbaea8]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,6 +32,6 @@ jobs:
           set +e
           python3 -m http.server 8123 >/dev/null 2>&1 &
           sleep 1
-          for n in obek-dikis-v1159 depo-gor-v920 ders-yollari-v1117; do
-            if timeout 300 node tests/$n.cjs >/tmp/o.txt 2>&1; then echo "PASS ${{ matrix.ref }} $n"; else echo "FAIL ${{ matrix.ref }} $n"; tail -c 500 /tmp/o.txt | sed 's/^/   | /'; fi
-          done
+          node tests/obek-dikis-v1159.cjs 2>&1 | head -c 4000
+          SHOT=1 node tests/obek-dikis-v1159.cjs 2>&1 | head -c 1500
+          for f in /tmp/od-dark.png /tmp/od-light.png; do echo "B64 $f $(base64 -w0 $f)"; done
