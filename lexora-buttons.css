@@ -337,3 +337,12 @@ body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vl-speed.l
 .lx-hz[data-s="wait"]:not(#_){background:rgba(20,24,32,.78)}
 .lx-hz[hidden]:not(#_){display:none}
 .lx-hz svg{width:14px;height:14px}
+
+/* v1119 (O57): yapay zekâ ile hazırlanmış ders: coin halkasının dışında yıldızlı çizgi */
+.vcoin .lx-hzr:not(#_){position:absolute;left:-6px;top:-6px;width:56px;height:56px;overflow:visible;pointer-events:none;display:block}
+.vcoin .lx-hzr[hidden]:not(#_){display:none}
+.lx-hzs path{fill:#f2b705;stroke:#fff;stroke-width:.7;transform-box:fill-box;transform-origin:center;animation:lxHz 3.2s ease-in-out infinite}
+.lx-hzs path:nth-child(2){animation-delay:.8s;fill:#6d5dfc}.lx-hzs path:nth-child(3){animation-delay:1.6s}.lx-hzs path:nth-child(4){animation-delay:2.4s;fill:#22b8cf}
+@keyframes lxHz{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.72);opacity:.7}}
+@media (prefers-reduced-motion:reduce){.lx-hzs path{animation:none}}
+#v .lq5 .vcoin.vring:not(#_){margin-right:7px!important}
