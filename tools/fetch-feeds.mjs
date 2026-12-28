@@ -73,6 +73,7 @@ async function mags(){const out=[],seen=new Set();for(const S of MAGS){let n=0;f
 // Yalnız lisansı yeniden yayına izin veren kaynak girer; metin KISALTILMAZ ve DEĞİŞTİRİLMEZ (ND lisansları), çok uzun yazı alınmaz. Yazar, kaynak adı, lisans ve adres her kayıtta durur.
 export const OPEN=[
  {id:'conv',lang:'en',name:'The Conversation',lic:'CC BY-ND 4.0',feeds:['https://theconversation.com/us/technology/articles.atom','https://theconversation.com/us/environment/articles.atom','https://theconversation.com/us/health/articles.atom','https://theconversation.com/global/articles.atom']},
+ {id:'gv',lang:'en',name:'Global Voices',lic:'CC BY 3.0',feeds:['https://globalvoices.org/feed/']},
  {id:'nasa',lang:'en',name:'NASA',lic:'Public domain (NASA / US gov)',feeds:['https://www.nasa.gov/feed/','https://www.nasa.gov/news-release/feed/']},
  {id:'mit',lang:'en',name:'MIT News',lic:'CC BY-NC-ND 3.0',feeds:['https://news.mit.edu/rss/research','https://news.mit.edu/rss/feed'],page:true},
  {id:'netz',lang:'de',name:'netzpolitik.org',lic:'CC BY-NC-SA 4.0',feeds:['https://netzpolitik.org/feed/']}];

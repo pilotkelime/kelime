@@ -9,7 +9,7 @@ const sc=i=>lxCumAnlam.scan(D.texts[i],999);o.w=sc(0).map(a=>a.w);o.v=sc(1).map(
 o.key=sc(0).every(a=>ctxSenseKey('en',a.w,a.s)===a.k);
 // Drive
 let up=[],files=[],body={};window.lxDrv.ftok=async()=>'t';window.lxDriveRoTok=async()=>'t';window.lxDrvTx.dirs=async()=>({out:'O',inn:'I'});window.lxDrvTx.outPut=async(t,d,tag,n,bl)=>{up.push([d,tag,n,JSON.parse(await bl.text())])};window.lxDrvTx.api=async(path,t,raw)=>path.startsWith('files?')?{files}:new Blob([JSON.stringify(body)]);
-lxCumAnlam.note(D.texts[0]);lxCumAnlam.note(D.texts[2]);o.sent=await lxCumAnlam.send(false);o.up=up[0].slice(0,3);const P=up[0][3];o.q=P.q.length;o.again=await lxCumAnlam.send(false);o.wait=lxCumAnlam.waiting();
+lxCumAnlam.each=0;lxCumAnlam.note(D.texts[0]);lxCumAnlam.note(D.texts[2]);o.sent=await lxCumAnlam.send(false);o.up=up[0].slice(0,3);const P=up[0][3];o.q=P.q.length;o.again=await lxCumAnlam.send(false);o.wait=lxCumAnlam.waiting();
 const ans={paid:'ödemek',bank:'kıyı',book:'ayırtmak'};const pin=P.q.find(a=>a.w==='million');D.ctxSense=D.ctxSense||{};D.ctxSense[pin.k]={m:0,tr:'benim',u:1,at:1};
 body={format:'lexora-anlam-v1',batch:P.batch,q:[...P.q.map(a=>({k:a.k,m:a.w==='bank'?2:0,st:a.w==='bank'?a.T[1]:undefined,tr:ans[a.w]||(a.w==='waited'?'<b>x</b>|':'deneme')})),{k:'en:uydurma|1',m:0,tr:'yok'}]};
 files=[{id:'is',name:'anlam-is-'+P.batch+'.json',md5Checksum:'z'},{id:'f',name:'anlam-'+P.batch+'.json',md5Checksum:'1'}];o.took=await lxCumAnlam.take(false);o.took2=await lxCumAnlam.take(false);const g=(l,w,s)=>D.ctxSense[ctxSenseKey(l,w,s)];
