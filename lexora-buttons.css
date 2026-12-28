@@ -372,3 +372,5 @@ button.vs-nfb:not(#_){min-width:44px;min-height:36px;margin:0 0 0 -10px;padding:
 #sh .lx-herelv button{flex:0 0 44px;width:44px;height:44px;min-width:0;min-height:44px;padding:0;margin:0;border-radius:50%;border-width:2px;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:none}
 #sh .lx-herelv .lxpk-ok{background:#d9f2e3;color:#1b6b3a;border:2px solid transparent}
 #sh .lx-herelv button.cur{border:2px solid var(--fg,#10243d)}
+/* v1158 (O87): hızlı bakışta, anlam daha karta girmediyse İngilizce satırının yerindeki not */
+.lxpk .lxpk-prep small{font-style:italic;opacity:.75}
