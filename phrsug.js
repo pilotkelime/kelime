@@ -119,10 +119,10 @@
  // Metin boyama ile ders listesi AYNI eşleştiriciyi kullanır. free(i): kelime öneriye açık mı; gt(i): i-1 ile i arasındaki metin
  function match(l,tx,free,gt){const d=L[l].d,M=[];for(let i=0;i<tx.length;i++){const c=d.idx.get(tx[i]);if(!c)continue;
    for(const e of c){const ix=fit(l,e,tx,i,gt);if(!ix||!ix.every(free))continue;const z=ix[ix.length-1]+1;if(notPh(l,tx,ix,gt)||noPh(l,nrm(e.c),tx,i,z))continue;
-    const a=D.words[l+':'+nrm(e.c)],b=D.words[l+':'+tx.slice(i,z).join(' ')];M.push({i,n:ix.length,ix,z,sp:z-1-i,c:e.c,q:!!((a&&a.s)||(b&&b.s))})}}
+    const a=D.words[l+':'+nrm(e.c)],b=D.words[l+':'+tx.slice(i,z).join(' ')];M.push({i,n:ix.length,ix,z,sp:z-1-i,c:e.c,q:!!((a&&a.s)||(b&&b.s)),kn:!!(a&&a.s==2||b&&b.s==2)})}}
   /* v1080 (O48): sıradan kelimelerden kurulu adlar (Civil War, United States) öbek önerisidir. Karar adlar.js'te (lxNmVoc); büyük harf orada aranır, bu yüzden kelimelerin asıl yazılışı (tx.raw) gerekir */
   if(tx.raw&&typeof lxNmVoc==='function')try{const p=[''];for(let i=0;i<tx.length;i++){if(i){const g=gt(i);p[p.length-1]=g==null?'\n':g}p.push(tx.raw[i],'')}
-   for(const r of lxNmVoc(l,p)){const i=(r.a-1)/2,n=(r.b-r.a)/2+1,ix=[];for(let j=0;j<n;j++)ix.push(i+j);if(!ix.every(free))continue;const a=D.words[l+':'+nrm(r.c)],b=D.words[l+':'+nrm(r.t)];M.push({i,n,ix,z:i+n,sp:n-1,c:r.c,q:!!((a&&a.s)||(b&&b.s))})}}catch(_){}
+   for(const r of lxNmVoc(l,p)){const i=(r.a-1)/2,n=(r.b-r.a)/2+1,ix=[];for(let j=0;j<n;j++)ix.push(i+j);if(!ix.every(free))continue;const a=D.words[l+':'+nrm(r.c)],b=D.words[l+':'+nrm(r.t)];M.push({i,n,ix,z:i+n,sp:n-1,c:r.c,q:!!((a&&a.s)||(b&&b.s)),kn:!!(a&&a.s==2||b&&b.s==2)})}}catch(_){}
   return pick(M)}
  // Ders kelimeleri penceresindeki "Öbek önerisi" listesi: {t:kök öbek, st:cümle, sf:metindeki biçim, key, phr:true}; mavi/bilinen sayılarına girmez
  window.lxPhSugRows=function(x){if(!x||!on())return[];const l=x.l,e=L[l];if(!e||!e.d)return[];const out=[],by=new Map(),seen=D.phSeen||{},S=x.cues&&x.cues.length?x.cues.map(c=>String(c.t||'')):sentsOf(x).map(([a,b])=>x.t.slice(a,b).trim());
@@ -130,7 +130,9 @@
    for(const m of match(l,tx,i=>{const t=pp[ws[i]];if(lxPn(t,pp,ws[i],l)===true)return false;try{return!lxPhOf(l,t,st)}catch(_){return true}},i=>pp[ws[i]-1])){if(m.q)continue;
     const key=l+':'+nrm(m.c);const sf=st.slice(pp.slice(0,ws[m.i]).join('').length,pp.slice(0,ws[m.z-1]+1).join('').length),had=by.get(key);if(had){had.occ.push({j,w:sf});continue}const sv=seen[key],o=sv!=null&&txById(sv);if(o&&o.done)continue;const row={t:m.c,key,st,sf,phr:true,occ:[{j,w:sf}]};by.set(key,row);out.push(row)}}}finally{window.__pnX=null}return out};
  /* v1124: uygulamanın bu cümledeki öbek tahminleri: [{c: öbek, sf: metindeki yazılış, no: ret anahtarı}] */
- window.lxPhGuess=function(l,st){try{const e=L[l];if(!e||!e.d)return[];const pp=String(st).split(/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*|\d+)/u),ws=[];for(let i=1;i<pp.length;i+=2)ws.push(i);const tx=ws.map(i=>nrm(pp[i]));tx.raw=ws.map(i=>pp[i]);return match(l,tx,i=>lxPn(pp[ws[i]],pp,ws[i],l)!==true,i=>pp[ws[i]-1]).map(m=>({c:m.c,sf:pp.slice(ws[m.i],ws[m.z-1]+1).join(''),q:m.q,no:tx.slice(Math.max(0,m.i-2),m.i).join(' ')+'|'+tx.slice(m.z,m.z+2).join(' ')}))}catch(_){return[]}};
+ window.lxPhGuess=function(l,st){try{const e=L[l];if(!e||!e.d)return[];const pp=String(st).split(/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*|\d+)/u),ws=[];for(let i=1;i<pp.length;i+=2)ws.push(i);const tx=ws.map(i=>nrm(pp[i]));tx.raw=ws.map(i=>pp[i]);return match(l,tx,i=>lxPn(pp[ws[i]],pp,ws[i],l)!==true,i=>pp[ws[i]-1]).map(m=>({c:m.c,sf:pp.slice(ws[m.i],ws[m.z-1]+1).join(''),q:m.q,kn:m.kn,no:tx.slice(Math.max(0,m.i-2),m.i).join(' ')+'|'+tx.slice(m.z,m.z+2).join(' ')}))}catch(_){return[]}};
+ // v1145 (O79, Pilot 28.12 15:47: "wrapped sarı ama altında anlam yok, niye bu çakışmalar var"): kelime bu cümlede YALNIZ bilinen bir öbeğin (✓) içinde geçiyorsa bilinir. Metin rengi, cümle listesi ve ders kelimeleri aynı işlevi sorar.
+ let KN=null;window.lxPhKn=function(l,word,st){try{if(!st||/\s/.test(word)||!L[l]||!L[l].d)return false;if(!KN||KN.dv!==DV||KN.m.size>800)KN={dv:DV,m:new Map()};const k=l+'|'+st;let r=KN.m.get(k);if(!r){const c=new Map(),A=lxPhGuess(l,st),u=new Map();for(const t of String(st).match(/[\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*/gu)||[])c.set(nrm(t),(c.get(nrm(t))||0)+1);for(const m of A)if(m.kn)for(const t of nrm(m.sf).match(/[\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*/gu)||[])u.set(t,(u.get(t)||0)+1);r=new Set([...u].filter(([t,n])=>n>=c.get(t)).map(z=>z[0]));KN.m.set(k,r)}return r.has(nrm(word))}catch(_){return false}};
  // Kelime bu cümlede sık bir öbeğin içindeyse öbeği verir (ders kelimeleri listesi: "front" satırında "in front of · önünde")
  window.lxPhInSent=function(l,t,st){try{const e=L[l];if(!e||!e.d)return'';const pp=String(st).split(/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*|\d+)/u),ws=[];for(let i=1;i<pp.length;i+=2)ws.push(i);const tx=ws.map(i=>nrm(pp[i]));tx.raw=ws.map(i=>pp[i]);const M=match(l,tx,()=>true,i=>pp[ws[i]-1]),w=nrm(t);
   let c='';for(let i=0;i<tx.length;i++){if(tx[i]!==w)continue;const m=M.find(m=>m.ix.includes(i));if(!m)return'';c=m.c}return c}catch(_){return''}};
@@ -144,7 +146,7 @@
   let lid=null,nw=0;try{const x=(tab==='lesson'||tab==='vlesson')&&D.texts[cur];if(x&&x.id!=null&&x.l===l&&!x.done)lid=String(x.id)}catch(_){}const seen=D.phSeen=D.phSeen||{};
   // v906: ÖBEK KELİMEDEN ÖNCE GELİR. Boyanmayan öbek de (ayar kapalı / önceki derste görüldü / biliniyor) işaretlenir (data-phq; bilinen: data-phk): kelimenin tek başına anlamı öbeğin içinde yazılmaz
   const gx=(m,j,t)=>{if(j&&m.ix[j]!==m.ix[j-1]+1)t.dataset.pgx='1'},joined=(m,j)=>j<m.n-1&&m.ix[j+1]===m.ix[j]+1,quiet=(m,k)=>{for(let j=0;j<m.n;j++){const t=sp[m.ix[j]];gx(m,j,t);t.dataset.phq=m.c;t.dataset.psi=m.i;if(k)t.dataset.phk='1'}};
-  for(const m of M){if(m.q){quiet(m,1);continue}if(!vis){quiet(m);continue}
+  for(const m of M){if(m.q){/* v1145 (O79): bilinen öbeğin (wrap up ✓) kelimesi bu cümlede bilinir; YOK SAYILAN öbek ise öneri olmaz ama sarı kelimenin altı boş kalmaz, öbeğin anlamı yazar */quiet(m,m.kn);continue}if(!vis){quiet(m);continue}
    {const sk=l+':'+nrm(m.c),sv=seen[sk];if(sv!=null){const tx0=txById(sv);if(tx0&&tx0.done){quiet(m);continue}if(!tx0&&lid){seen[sk]=lid;nw++}}else if(lid){seen[sk]=lid;nw++}}
    for(let j=0;j<m.n;j++){const t=sp[m.ix[j]];gx(m,j,t);t.classList.add('phs');if(joined(m,j))t.classList.add('phs-x');if(j&&joined(m,j-1))t.classList.add('phs-y');t.dataset.phs=m.c;t.dataset.psi=m.i}}
   if(nw)try{save()}catch(_){}};

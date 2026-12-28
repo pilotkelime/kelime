@@ -2304,3 +2304,7 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - `KARS` listesi TEK yerdedir (anlamsec.js); anlam.py onu oradan okur, satırın biçimini bozma. `SM`/`EDAT` iki yerdedir, birlikte değiştir.
 - `r.rq` = bir kez yeniden sorulacak karar. `P.nsv` 6 oldu.
 - `aiFree()` = kendiliğinden çalışan işler için (yalnız Gemini anahtarı); `aiReady()` yalnız düğmeyle başlayan işlerde kullanılır.
+
+## 28.12.2026 — v1145: liste hızı, bilinen öbek (Pilot 15:47)
+- `lxSurfRefresh` ve `lxDecorRefresh` kelime listesi açıkken beklemeye alınır (`lwBehind`), pencere kapanınca bir kez çalışır. Liste açıkken arkadaki metni sınayan test önce pencereyi kapatmalı.
+- Kaydırma modunda uzun derste `lxSurfRefresh` ağırdır (asıl pay `lxGlSpace` ölçümleri); ileride hızlandırılabilir.
