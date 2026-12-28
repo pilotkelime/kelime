@@ -1,5 +1,6 @@
 {
   "name": "lexora",
   "main": "worker.js",
-  "compatibility_date": "2026-01-01"
+  "compatibility_date": "2026-01-01",
+  "vars": { "ROUTINE_ID": "trig_01727L6H6A8jsbaWnqM2EHbg" }
 }
