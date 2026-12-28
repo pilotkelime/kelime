@@ -55,9 +55,22 @@ function lxSlotWatch(l){
    if(lxSlotHash(k,s.ex)!==w.gsh[j]){delete w.gsh[j];const rd=new Set(w.rd||[]);rd.add(j);w.rd=[...rd].sort((a,b)=>a-b);n++}
   }
  }
- if(n||base){DV++;save()}
+ const hid=lxPicHide();if(n||base||hid){DV++;save()}
  return n
 }
+// v1134 (R38, Pilot 28.12 14:38 'Ok gizle'): cümlesi değişmiş (w.rd) eski resim, yenisi gelene kadar GÖRÜNMEZ. Silinmez: adı w.oi[anlam sırası] içinde durur, dosyası yerindedir.
+// Kırmızı bayraklı resme dokunulmaz (kullanıcı ne gördüğünü bilsin). Resim alanı hem kelimede hem Anki notunda boşalır; çok anlamlı kartta yalnız o kutu boşalır.
+function lxPicHide(){let n=0;const W=D.words,BL='lxslot_bos.png';
+ for(const k in W){const w=W[k];if(!w||w.sn||w.of||!w.rd||!w.rd.length||lxFl(w,1))continue;const A=(w.imgs&&w.imgs.length?w.imgs:w.img?[w.img]:[]).slice(),red=lxSfl(w,1),H=w.rd.filter(j=>A[j]&&A[j]!==BL&&!red.includes(j));if(!H.length)continue;
+  const oi={...(w.oi||{})},gone=new Map();for(const j of H){oi[j]=A[j];gone.set(j,A[j]);A[j]=BL}
+  while(A.length&&(!A[A.length-1]||A[A.length-1]===BL))A.pop();
+  const f=w.note&&Array.isArray(w.note.f)?w.note.f:null,i=f?(D.models?.[w.note.mid]?.flds||[]).indexOf('Resim'):-1;
+  if(i>=0&&f[i]){let h=String(f[i]);if(!A.length)h='';else for(const[j,g]of gone)h=A.length>j?h.split(g).join(BL):h.replace(/<img\b[^>]*>/gi,m=>m.includes(g)?'':m);const F=f.slice();F[i]=h;w.note={...w.note,f:F}}
+  if(A.length){w.imgs=A;w.img=A[0]}else{delete w.img;delete w.imgs}
+  if(w.gs){w.gs=w.gs.filter(j=>!gone.has(j));if(!w.gs.length)delete w.gs}
+  for(const[j,g]of gone){const c=W[k+'#'+(j+1)];if(c&&c.of===k){if((c.img===g||(c.imgs||[]).includes(g))){c.img='';c.imgs=[]}}}
+  w.oi=oi;w.amod=Date.now();n+=H.length}
+ return n}
 // ---------- Dışa aktarım ----------
 // v830: kırmızı bayraklı (resim hatası) kutular: 'dil:kelime@anlamNo' → bayrağın konduğu an. Pakette en başta gider ve lxredo_ etiketi taşır (Gemini aynı kutuyu yeniden çizsin).
 function lxRedSlots(l){const m=new Map(),add=(k,j,at)=>{const id=k+'@'+j;m.set(id,Math.max(m.get(id)||0,+at||1))};
@@ -85,7 +98,7 @@ function lxSlotLite(l){const fq=typeof fqReady==='function'&&fqReady(l);return m
  // yeni kart kuyruğu (her 20'de en çok 3 öbek kuralı dahil) gün gün. Çalışma kuyruğunda olmayan kutular sonra, eskisi gibi önem sırasıyla.
  if(typeof lxImp==='function'){const sc=new Map(out.map(([k,w])=>[k,lxImp([k.split('@')[0],w])]));let st=new Map();try{st=lxStudyOrder(l)}catch(e){}
   // v925: kartta duran resmi cümlesine uymayan kutu (w.rd + resmi var): önümüzdeki günlerin çalışma kartlarından (ilk 300) sonra, uzak günlerden ve hiç çalışılmayanlardan önce
-  const wrong=new Set(out.filter(([id,w])=>{const j=+id.split('@')[1],x=(w.imgs&&w.imgs.length?w.imgs:[w.img])[j];return x&&x!=='lxslot_bos.png'&&(w.rd||[]).includes(j)}).map(x=>x[0]));
+  const wrong=new Set(out.filter(([id,w])=>{const j=+id.split('@')[1],x=(w.imgs&&w.imgs.length?w.imgs:[w.img])[j];return (w.rd||[]).includes(j)&&(x&&x!=='lxslot_bos.png'||!!(w.oi&&w.oi[j]))}).map(x=>x[0]));
   const pos=id=>{const v=st.get(id);return v!==undefined&&v<300?v:wrong.has(id)?300:v===undefined?Infinity:v+1},R=lxRedSlots(l);
   out.sort((a,b)=>{const r=R.has(b[0])-R.has(a[0]);if(r)return r;const x=pos(a[0]),y=pos(b[0]);if(x!==y)return x<y?-1:1;return (sc.get(a[0])-sc.get(b[0]))||a[1].w.localeCompare(b[1].w,l)})}
  return {list:out,noSent,noTr}})}
@@ -268,7 +281,7 @@ async function lxSlotApply(words,k,items,read,staged){
  items.forEach(it=>{if(info[it.j]?.ex)gsh[it.j]=lxSlotHash(k,info[it.j].ex)});
  const rd=[...new Set([...(w.rd||[]).filter(j=>!items.some(it=>it.j===j)),...blanks])].sort((x,y)=>x-y);
  const upd={...w,img:next.img,imgs:next.imgs,imgAt:Date.now(),amod:Date.now(),gs:[...gs].sort((a,b)=>a-b),gsh,...(w.note?{note:next.note}:{})};
- if(rd.length)upd.rd=rd;else delete upd.rd;
+ if(rd.length)upd.rd=rd;else delete upd.rd;if(upd.oi){upd.oi={...upd.oi};items.forEach(it=>delete upd.oi[it.j]);if(!Object.keys(upd.oi).length)delete upd.oi}
  if(info.every((_,j)=>gs.has(j))&&!/(^|\s)kaynak::gemini(\s|$)/i.test(w.tags||''))upd.tags=((w.tags||'')+' kaynak::gemini').trim();
  if(lxFl(upd,1))lxFlPut(upd,1,0);if(upd.fr){upd.fr=upd.fr.filter(j=>!items.some(it=>it.j===j));if(!upd.fr.length)delete upd.fr}
  /* R30: boyutu yanlış gelen resim yerleşir ama BİR kez kırmızı bayrakla geri gider (w.oddR); yine yanlış gelirse döngüye girmez, süzgeçte kalır */

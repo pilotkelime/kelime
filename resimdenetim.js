@@ -36,8 +36,8 @@ async function run(){if(busy)return null;busy=true;try{const t=await lxDriveRoTo
    try{ix[f.id]={g,r:await notes(t,f),t:3}}catch(e){if(/GIRIS|fetch|network|internet|abort|50\d|429|403/i.test(e.message)){if(c)await kv(ix);set({p:[done,L.length]});throw e}bad++;ix[f.id]={g,r:[],t:(ix[f.id]&&ix[f.id].t||0)+1}}
    done++;
    if(++c%10===0){await kv(ix);set({p:[done,L.length]})}await new Promise(r=>setTimeout(r,30))}
-  if(c)await kv(ix);if(!L.length){set({tryAt:Date.now()});return null}if(saving||noSave)return null;
-  const r=mark(ix);if(r.n){DV++;save()}set({at:Date.now(),v:VN,p:null,err:'',n:(st().n||0)+r.n,ok:r.ok,packs:L.length,bad});if(r.n&&window.lxGemOut)setTimeout(()=>lxGemOut.send(false,true),3000);return r}
+  if(c)await kv(ix);if(!L.length){set({tryAt:Date.now()});return null}for(let i=0;i<120&&saving;i++)await new Promise(r=>setTimeout(r,500));/* kayıt sürüyorsa beklenir, sonuç boşa gitmez */if(saving||noSave){set({p:[done,L.length]});return null}
+  const r=mark(ix),hid=typeof lxPicHide==='function'?lxPicHide():0;if(r.n||hid){DV++;save()}set({at:Date.now(),v:VN,p:null,err:'',n:(st().n||0)+r.n,ok:r.ok,packs:L.length,bad});if(r.n&&window.lxGemOut)setTimeout(()=>lxGemOut.send(false,true),3000);return r}
  catch(e){set({err:String(e&&e.message||e).slice(0,120),tryAt:Date.now()});return null}finally{busy=false}}
 function auto(){try{const s=st();if(s.v===VN||busy||typeof D==='undefined'||!window.booted||!navigator.onLine||!rest()||localStorage.getItem('lexora-restore-paused')==='1')return;if(Date.now()-(s.tryAt||0)<10*60000)return;if(!(typeof lxG!=='undefined'&&lxG.has('https://www.googleapis.com/auth/drive.readonly')))return;run()}catch(e){}}
 window.lxResimDenetim={run,mark,near,info:()=>{const s=st();return s.v!==VN?'Eski resimler cümleleriyle karşılaştırılıyor'+(s.p?': '+s.p[0]+' / '+s.p[1]+' paket':'')+'.':s.at?(s.n?'Cümlesi sonradan değişmiş '+Number(s.n).toLocaleString('tr')+' resim bulundu, yeniden çizilecek.':''):''}};
