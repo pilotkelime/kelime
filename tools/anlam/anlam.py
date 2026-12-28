@@ -19,7 +19,14 @@ Ad satırı (listede N1, N2… ; kılavuz O54):  N1 | ad / öbek / yok | Türkç
   ad   = çevrilmeyen özel ad (kişi, sokak, şirket, marka, yer). Bilinmesi gereken bir anlamı varsa kısa yaz: Downing Street → İngiliz hükümeti; yoksa "-".
   öbek = Türkçede yerleşik karşılığı olan, öğrenilecek ad ya da terim: Supreme Court → Yüksek Mahkeme, Civil War → İç Savaş. Karşılık zorunlu.
   Tek kelimelik satırda: ad = gerçekten özel ad (Fincher); öbek = ad değil, sıradan kelime, bu cümledeki Türkçesini yaz (Mis-Adventures → talihsiz maceralar).
+  Dizinin sınırı yanlışsa (Minister Roberto Luque) "yok" de, doğrusunu A satırlarıyla yaz.
   yok  = ad değil; yalnız büyük harfle yazılmış sıradan kelimeler (başlık, cümle başı). Karşılık "-".
+BÖLME (A satırları; kılavuz O59, Pilot: "yapay zekâ çözümleyip doğru getirecek"): T satırındaki "bölme:" uygulamanın kendi tahminidir ve sık sık yanlıştır. HER cümleyi kendin oku, birimleri doğru sınırlarıyla yaz; tahmin doğruysa tekrar yazma. Numara T satırınınkidir:
+  A4 | öbek | Infrastructure Minister | altyapı bakanı     öğrenilecek kalıp, bileşik, unvan, deyim, öbek fiil: 2-4 kelime, cümlede yan yana, Türkçesi zorunlu. Serbest dizi (the big house) öbek değildir.
+  A4 | ad | Roberto Luque | -                              çevrilmeyen özel ad; unvan (Minister, President, Dr) adın içine girmez. Bilinmesi gereken anlamı varsa kısa yaz.
+  A4 | yabancı:fr | raz-de-marée | gelgit dalgası          dersin dilinde olmayan tek kelime ve dil kodu
+  A4 | yok | Minister Roberto Luque                        tahmin yanlış: ne ad ne öbek (onunla çakışan doğru birimi yazdıysan bu satır gerekmez)
+  Parça cümledeki yazılışıyla harfi harfine yazılır; aynı cümlede birimler çakışmaz. Bütün cümleler okununca cevap.txt'nin sonuna tek satır:  A | bitti   (bu satır yoksa paket yapılmaz).
 İş (telefon yazar): {"format":"lexora-anlam-is-v1","batch":X,"s":[{"l","s","tr"?}],"q":[{"k","w","i","T"?}],"n"?:[{"k","t","i"}]}
 """
 import sys, os, re, json
@@ -27,7 +34,7 @@ def satirlar(p):
     o = {}
     for ln in open(p, encoding='utf-8'):
         a = [x.strip() for x in ln.split('|')]
-        if a[0]: o[a[0]] = ' | '.join(a[1:])
+        if a[0]: o[a[0] + ' ' + a[2] if re.fullmatch(r'A\d+', a[0]) and len(a) > 2 else a[0]] = ' | '.join(a[1:])
     return o
 def main():
     if len(sys.argv) < 4: sys.exit(__doc__)
@@ -44,7 +51,7 @@ def main():
     if sys.argv[1] == 'goster':
         by = {}
         for n, q in enumerate(Q, 1): by.setdefault(q['i'], []).append((n, q))
-        for n, q in enumerate(CT, 1): by.setdefault(q['r'], []).append(('T%d' % n, {'w': 'ÇEVİRİ ' + ('doğru mu?' if S[q['r']].get('tr') else 'YOK, yaz') + {2: ' | metin: serbest', 1: ' | metin: yalnız yazım'}.get(q.get('e'), ''), 'ct': 1}))
+        for n, q in enumerate(CT, 1): by.setdefault(q['r'], []).append(('T%d' % n, {'w': 'ÇEVİRİ ' + ('doğru mu?' if S[q['r']].get('tr') else 'YOK, yaz') + {2: ' | metin: serbest', 1: ' | metin: yalnız yazım'}.get(q.get('e'), '') + (' | bölme: ' + '; '.join('%s: %s%s' % (g['t'], g['w'], ' (%s)' % g['tr'] if g.get('tr') else '') for g in q['g']) if q.get('g') else ''), 'ct': 1}))
         for n, q in enumerate(NM, 1): by.setdefault(q['i'], []).append(('N%d' % n, {'w': q['t'], 'nm': 1}))
         out = []
         for i, a in sorted(by.items()):
@@ -54,16 +61,28 @@ def main():
         print('%d kelime, %d ad adayı, %d çeviri, %d cümle' % (len(Q), len(NM), len(CT), len(by))); return
     if sys.argv[1] == 'fark':
         A, B = satirlar(sys.argv[3]), satirlar(sys.argv[4])
-        for k in sorted(set(A) | set(B), key=lambda x: (x[0] if x[0] in 'NTM' else '', int(re.sub(r'\D', '', x) or 0))):
+        for k in sorted(set(A) | set(B), key=lambda x: (x[0] if x[0] in 'NTMA' else '', int((re.findall(r'\d+', x) or [0])[0]))):
             if A.get(k) == B.get(k): continue
-            n = int(re.sub(r'\D', '', k) or 0); q = (CT if k[0] in 'TM' else NM if k[0] == 'N' else Q); q = q[n - 1] if 0 < n <= len(q) else None
-            s = S[q.get('i') if k[0] not in 'TM' else q['r']] if q else {}
+            n = int((re.findall(r'\d+', k) or [0])[0]); q = (CT if k[0] in 'TMA' else NM if k[0] == 'N' else Q); q = q[n - 1] if 0 < n <= len(q) else None
+            s = S[q.get('i') if k[0] not in 'TMA' else q['r']] if q else {}
             print('%s | %s | 1: %s | 2: %s | %s' % (k, q and (q.get('w') or q.get('t') or 'çeviri'), A.get(k, '(yazılmadı)'), B.get(k, '(yazılmadı)'), s.get('s', '')))
         return
-    R, RN, RC, RM, SK, err = {}, {}, {}, {}, set(), []
+    R, RN, RC, RM, SK, err = {}, {}, {}, {}, set(), []; RA, bitti = [], False
     for ln in open(sys.argv[3], encoding='utf-8'):
         if not ln.strip(): continue
         p = [x.strip() for x in ln.split('|')]
+        if p[0] == 'A' and len(p) == 2 and p[1].lower() == 'bitti': bitti = True; continue
+        if re.fullmatch(r'A\d+', p[0]):
+            n = int(p[0][1:]); m = re.fullmatch(r'(ad|öbek|obek|yok|yabancı)(?::([a-z]{2}))?', p[1].lower()) if len(p) in (3, 4) else None
+            if not m or not 1 <= n <= len(CT): err.append('bozuk bölme satırı: ' + ln.strip()[:80]); continue
+            t = {'öbek': 'obek', 'yabancı': 'yabanci'}.get(m.group(1), m.group(1)); w = p[2]; tr = '' if len(p) < 4 or p[3] == '-' else p[3]; s = S[CT[n - 1]['r']]['s']; y = re.search(r'(?<!\w)' + re.escape(w) + r'(?!\w)', s) if w else None; k = len(w.split())
+            if not y: err.append('A%d: "%s" cümlede bu yazılışla yok' % (n, w[:50])); continue
+            if t == 'obek' and (not 2 <= k <= 4 or not tr): err.append('A%d: öbek 2-4 kelimedir ve Türkçesi yazılır' % n)
+            if t == 'ad' and (k > 6 or not w[0].isupper()): err.append('A%d: ad büyük harfle başlar' % n)
+            if t == 'yabanci' and (k != 1 or not m.group(2)): err.append('A%d: yabancı tek kelimedir, dil kodu ister (yabancı:fr)' % n)
+            if tr and (len(tr) > 40 or not re.fullmatch(r"-?[^\W_][\w ,.'’()-]*", tr)): err.append('A%d: karşılık uzun ya da bozuk' % n)
+            if t != 'yok' and any(a[0] == n and a[3] != 'yok' and a[1] < y.end() and y.start() < a[2] for a in RA): err.append('A%d: "%s" aynı cümledeki başka birimle çakışıyor' % (n, w[:50]))
+            RA.append((n, y.start(), y.end(), t, {'l': S[CT[n - 1]['r']]['l'], 's': s, 't': t, 'w': w, 'tr': tr, **({'c': m.group(2)} if m.group(2) else {})})); continue
         if re.fullmatch(r'M\d+', p[0]):
             n = int(p[0][1:]); v = ' '.join(ln.split('|', 1)[1].split()) if '|' in ln else ''
             if not 1 <= n <= len(CT) or n in RM: err.append('M%d: no yok ya da iki kez' % n); continue
@@ -106,6 +125,7 @@ def main():
     if miss: err.append('eksik ad: ' + ', '.join('N%d' % n for n in miss[:40]))
     miss = [n for n, c in enumerate(CT, 1) if c['r'] not in DEL and not S[c['r']].get('tr') and re.search(r'[^\W\d_]{2}', S[c['r']]['s']) and n not in RC]
     if miss: err.append('eksik çeviri: ' + ', '.join('T%d' % n for n in miss[:40]))
+    if j.get('u') and not bitti: err.append('bölme (A) satırları bitmedi: her cümleyi okuyup birimlerini yaz, sonra "A | bitti" ekle')
     tr2 = {CT[n - 1]['r']: v['tr'] for n, v in RC.items()}; low = lambda x: x.replace('I', 'ı').replace('İ', 'i').lower(); bak = []
     for n, q in enumerate(Q, 1):
         t = tr2.get(q['i'], S[q['i']].get('tr', '')); v = R[n]['tr'] if n in R else '' if n in SK else q.get('p', '')
@@ -116,5 +136,5 @@ def main():
     print('%d hata' % len(err))
     if not err:
         os.makedirs(sys.argv[4], exist_ok=True); f = os.path.join(sys.argv[4], 'anlam-%s.json' % j['batch'])
-        json.dump({'format': 'lexora-anlam-v1', 'batch': j['batch'], 'q': [R[n] for n in sorted(R)], **({'n': [RN[n] for n in sorted(RN)]} if RN else {}), **({'c': [RC[n] for n in sorted(RC)]} if RC else {}), **({'m': [RM[n] for n in sorted(RM)]} if RM else {})}, open(f, 'w', encoding='utf-8'), ensure_ascii=False); print(f)
+        json.dump({'format': 'lexora-anlam-v1', 'batch': j['batch'], 'q': [R[n] for n in sorted(R)], **({'n': [RN[n] for n in sorted(RN)]} if RN else {}), **({'c': [RC[n] for n in sorted(RC)]} if RC else {}), **({'m': [RM[n] for n in sorted(RM)]} if RM else {}), **({'u': [a[4] for a in RA]} if RA else {})}, open(f, 'w', encoding='utf-8'), ensure_ascii=False); print(f)
 main()

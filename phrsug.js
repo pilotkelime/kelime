@@ -113,9 +113,11 @@
  window.lxPhNot=(l,tx,i,n)=>{try{return timeAfter(l,tx,i+n)||nextOwns(l,tx,i,i+n)}catch(_){return false}};
  // v948: ikisi tek yerden sorulur; kuyruk cümlecik sınırında kesilir
  const notPh=(l,tx,ix,gt)=>{const i=ix[0];let z=ix[ix.length-1]+1,t=z;while(t<tx.length&&t<z+5&&okG(gt(t)))t++;return window.lxPhNot(l,tx.slice(i,t),0,z-i)};
+ /* v1124 (O59): ders ajanı bu cümlede öbek değil dediyse öneri çizilmez. D.phNo['dil:öbek']=['önceki iki kelime|sonraki iki kelime'] */
+ const noPh=(l,c,tx,i,z)=>{const A=D.phNo&&D.phNo[l+':'+c];return Array.isArray(A)&&A.some(k=>{const[a,b]=k.split('|').map(t=>t?t.split(' '):[]);return a.every((t,j)=>tx[i-a.length+j]===t)&&b.every((t,j)=>tx[z+j]===t)})};
  // Metin boyama ile ders listesi AYNI eşleştiriciyi kullanır. free(i): kelime öneriye açık mı; gt(i): i-1 ile i arasındaki metin
  function match(l,tx,free,gt){const d=L[l].d,M=[];for(let i=0;i<tx.length;i++){const c=d.idx.get(tx[i]);if(!c)continue;
-   for(const e of c){const ix=fit(l,e,tx,i,gt);if(!ix||!ix.every(free))continue;const z=ix[ix.length-1]+1;if(notPh(l,tx,ix,gt))continue;
+   for(const e of c){const ix=fit(l,e,tx,i,gt);if(!ix||!ix.every(free))continue;const z=ix[ix.length-1]+1;if(notPh(l,tx,ix,gt)||noPh(l,nrm(e.c),tx,i,z))continue;
     const a=D.words[l+':'+nrm(e.c)],b=D.words[l+':'+tx.slice(i,z).join(' ')];M.push({i,n:ix.length,ix,z,sp:z-1-i,c:e.c,q:!!((a&&a.s)||(b&&b.s))})}}
   /* v1080 (O48): sıradan kelimelerden kurulu adlar (Civil War, United States) öbek önerisidir. Karar adlar.js'te (lxNmVoc); büyük harf orada aranır, bu yüzden kelimelerin asıl yazılışı (tx.raw) gerekir */
   if(tx.raw&&typeof lxNmVoc==='function')try{const p=[''];for(let i=0;i<tx.length;i++){if(i){const g=gt(i);p[p.length-1]=g==null?'\n':g}p.push(tx.raw[i],'')}
@@ -126,6 +128,8 @@
   window.__pnX=x;try{for(const[j,st]of S.entries()){const pp=st.split(/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*|\d+)/u),ws=[];for(let i=1;i<pp.length;i+=2)ws.push(i);const tx=ws.map(i=>nrm(pp[i]));tx.raw=ws.map(i=>pp[i]);
    for(const m of match(l,tx,i=>{const t=pp[ws[i]];if(lxPn(t,pp,ws[i],l)===true)return false;try{return!lxPhOf(l,t,st)}catch(_){return true}},i=>pp[ws[i]-1])){if(m.q)continue;
     const key=l+':'+nrm(m.c);const sf=st.slice(pp.slice(0,ws[m.i]).join('').length,pp.slice(0,ws[m.z-1]+1).join('').length),had=by.get(key);if(had){had.occ.push({j,w:sf});continue}const sv=seen[key],o=sv!=null&&txById(sv);if(o&&o.done)continue;const row={t:m.c,key,st,sf,phr:true,occ:[{j,w:sf}]};by.set(key,row);out.push(row)}}}finally{window.__pnX=null}return out};
+ /* v1124: uygulamanın bu cümledeki öbek tahminleri: [{c: öbek, sf: metindeki yazılış, no: ret anahtarı}] */
+ window.lxPhGuess=function(l,st){try{const e=L[l];if(!e||!e.d)return[];const pp=String(st).split(/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*|\d+)/u),ws=[];for(let i=1;i<pp.length;i+=2)ws.push(i);const tx=ws.map(i=>nrm(pp[i]));tx.raw=ws.map(i=>pp[i]);return match(l,tx,i=>lxPn(pp[ws[i]],pp,ws[i],l)!==true,i=>pp[ws[i]-1]).map(m=>({c:m.c,sf:pp.slice(ws[m.i],ws[m.z-1]+1).join(''),q:m.q,no:tx.slice(Math.max(0,m.i-2),m.i).join(' ')+'|'+tx.slice(m.z,m.z+2).join(' ')}))}catch(_){return[]}};
  // Kelime bu cümlede sık bir öbeğin içindeyse öbeği verir (ders kelimeleri listesi: "front" satırında "in front of · önünde")
  window.lxPhInSent=function(l,t,st){try{const e=L[l];if(!e||!e.d)return'';const pp=String(st).split(/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*|\d+)/u),ws=[];for(let i=1;i<pp.length;i+=2)ws.push(i);const tx=ws.map(i=>nrm(pp[i]));tx.raw=ws.map(i=>pp[i]);const M=match(l,tx,()=>true,i=>pp[ws[i]-1]),w=nrm(t);
   let c='';for(let i=0;i<tx.length;i++){if(tx[i]!==w)continue;const m=M.find(m=>m.ix.includes(i));if(!m)return'';c=m.c}return c}catch(_){return''}};

@@ -41,7 +41,8 @@ const LX_NAMES={
  window.lxNm=function(l,parts,i){try{if(!parts||parts.length<4)return null;return got(l,parts).get(i)||null}catch(_){return null}};
  // v1080: ad olmayan, sıradan kelimelerden kurulu birimler (öbek önerisi). Dönen: [{a,b: parça sırası, t: metindeki yazılış, c: sözlük biçimi, tr}]
  // v1082: öneri olan birimin içindeki kelime (Zealand, European) tek başına da ad sayılmaz, pembe olmaz (lingq.js lxPn sorar)
- window.lxNmIn=function(l,parts,i){try{if(!parts||parts.length<4)return false;const m=got(l,parts);return!!(m.vu&&m.vu.has(i))}catch(_){return false}};window.lxNmReset=()=>{for(const k in T)delete T[k]};
+ /* v1124: cümledeki bütün ad ve ad-öbeği tahminleri [{t,tr,voc}] */window.lxNmAll=function(l,parts){try{const m=got(l,parts);return[...new Set([...m.voc,...m.values()])].map(r=>({t:r.t,tr:r.tr||'',voc:!!r.voc}))}catch(_){return[]}};
+window.lxNmIn=function(l,parts,i){try{if(!parts||parts.length<4)return false;const m=got(l,parts);return!!(m.vu&&m.vu.has(i))}catch(_){return false}};window.lxNmReset=()=>{for(const k in T)delete T[k]};
  window.lxNmVoc=function(l,parts){try{if(!parts||parts.length<4)return[];return got(l,parts).voc||[]}catch(_){return[]}};
  // Eklenen öbeğin (weißes haus) metindeki bütün çekimleri (Weißen Haus) bulunsun: phrsug.js ents() sorar
  window.lxNmEnt=function(l,c){try{tab(l);const e=T[l+'~']&&T[l+'~'].get(String(c).toLowerCase().replace(/’/g,"'"));if(!e)return null;return e.ent||(e.ent={toks:e.tk.map(s=>{const a=[...s].map(x=>x.toLowerCase());return a.length>1?new Set(a):a[0]}),n:e.tk.length,c:e.c,gp:0,gk:0})}catch(_){return null}};
@@ -51,4 +52,4 @@ const LX_NAMES={
  window.lxNmOnly=function(l,t,st){try{const p=String(st||'').split(TOKRX),w=String(t).toLowerCase();let n=0;for(let i=1;i<p.length;i+=2)if(p[i].toLowerCase()===w){if(!lxNm(l,p,i))return false;n++}return n>0}catch(_){return false}};
 })();
 // v1115: "Downing Street" sarı öbek olarak eklenmişti; özel addır (Pilot 28.12 11:41). Bir kez öğrenmeden çıkarılır, pembe görünür; kayıt silinmez.
-setTimeout(function nmF(){try{if(!window.booted||typeof D==='undefined')return setTimeout(nmF,1500);if(D.nmF)return;D.nmF=1;const w=D.words['en:downing street'];if(w&&+w.s===1){w.s=3;w.amod=Date.now();DV++}save()}catch(_){}},4500);
+setTimeout(function nmF(){try{if(!window.booted||typeof D==='undefined')return setTimeout(nmF,1500);if(D.nmF===2)return;const old=D.nmF;D.nmF=2;const w=D.words['en:downing street'];/* v1124: yok sayılan ad artık pembe görünmez; bu kayıt yok sayılmadı, yalnız öğrenmeden çıkarıldı → s 0 */if(w&&(+w.s===1&&!old||+w.s===3&&old===1)){w.s=0;w.amod=Date.now();DV++}save()}catch(_){}},4500);
