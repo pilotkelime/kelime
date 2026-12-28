@@ -357,6 +357,7 @@ Metni Claude, resmi Gemini hazırlar; ikisi birbirinin işine dokunmaz.
 | R33 | Resim paketi iki kez kontrol edilir: her resim çizilince, sonra yüklemeden önce hazır paketin tamamı (resim doğru kartta mı, cümleyle birebir mi, 3:4 mü, etiketler ve liste tutuyor mu). Şüpheli resim pakete girmez, kart sonraki çalışmada yeniden çizilir. Kural her dilde aynıdır (Pilot 27.12 23:49: “Gerekirse 2 kere kontrol et. Standartlaşalım”). | Test geçti (v1101); gerçek çalışmada izleniyor |
 | R34 | Claude, paketlere bakarken hatalı bulduğu resme kendisi kırmızı bayrak koyar; kullanıcıdan istemez (Pilot 28.12 07:30: “Hata olduğunu düşündüğün kartlara sen de bayrak koyabilirsin. Beni uğraştırma”). Yol: “Metni Tamamlananlar” klasörüne `bayrak-*.json`; Lexora açılınca alır. Bayrak yalnız bakılan resim hâlâ karttaysa konur; sarı bayrak, seviye, tekrar ve metin değişmez, kullanıcının kaldırdığı bayrak geri konmaz. | Test geçti (v1104); telefonda görülmedi |
 | R35 | Kartın tamamında kırmızı ve sarı bayrak birlikte durabilir (kart komple yenilensin). Lexi modundaki ve çalışma şeridindeki bayrak menüsünde “İkisi birden” satırı ikisini tek dokunuşla koyar; kelime kartında iki düğme bağımsızdır. Önce metin düzelir, sonra resim yeni cümleye göre çizilir: metin düzelince yalnız sarı, resim gelince yalnız kırmızı kalkar. Bütün dillerde aynıdır (Pilot 28.12). | Test geçti (v1107); telefonda görülmedi |
+| R36 | Bir kartın resmi başka karta yalnız İLK CÜMLELERİ birebir aynıysa geçer (teddys → teddy gibi). Anlamın benzemesi yetmez: “muscled” (uzun boylu, kaslı adam) resmi “muscle” (kalp kası) kartında görünmez. Önceden yanlış geçmiş resimler kendiliğinden kalkar, kart kendi cümlesiyle çizim sırasına girer; resmin asıl sahibi olan karta dokunulmaz. Kök bağı sonradan kesilmiş kartlar da (breeches ↛ breech) taranır. Bütün dillerde aynıdır (Pilot 28.12 13:24: “cümleden alakasız nasıl resim çiziyor”). | Test geçti (v1125); telefonda görülmedi |
 | S1 | Depoda her zaman kullanıcının sözlüğünden fazla kelime bulunur. Önemli kelimeler önce eklenir. | Elle bakılır |
 | S2 | Mavi kelimenin kartı açılınca depodaki hazır kart hemen gelir. | Kök hâlinde geçti; çekimli kelimede eksik |
 | S3 | Mavi kelime iki yolla eklenir: küçük pencerede “Ekle” demek ya da kartını açmak. Yanlış işaretlenen kelime “Yok say” ile çıkarılır. | Geçti |
@@ -375,6 +376,7 @@ Metni Claude, resmi Gemini hazırlar; ikisi birbirinin işine dokunmaz.
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 28.12 | v1125 | Çekimli biçimin resmi köke yalnız cümle birebir aynıysa geçiyor; yanlış geçmiş olanlar kalkıp yeniden çizim sırasına giriyor (muscle, storyteller, breech) | lemma.js | R36, R2 |
 | 28.12 | v1104 | Claude hatalı resme Drive üzerinden kırmızı bayrak koyabiliyor | resimdenetim.js `lxResimBayrak`; gemdrive.js `takeText`; test resim-bayrak-v1104 | R34 |
 | 27.12 | v1101 | Resim üretim talimatına yüklemeden önce zorunlu ikinci kontrol | gemdrive.js `GUIDE` 10. madde; test gemini-ikinci-kontrol-v1101 | R33 |
 | 27.12 | v1098 | Resim üretim talimatına geçici alan temizliği; dolan Gemini sohbetleri yerine yeni saatlik görevler (İngilizce ve Almanca “v2”), eskiler duraklatıldı | gemdrive.js `GUIDE` 12. madde; Gemini “Planlandı”; test gemini-gecici-alan-v1098 | R32 |
@@ -733,7 +735,7 @@ Bir yere dokunmadan önce buraya bakılır: orası başka neyi etkiler, hangi te
 | Seviye değiştirme | Cümle altındaki liste, balon, ders kelimeleri, kart, ders rengi, Lexi modu sırası, bilinen sayısı, anlam kartları, eşitleme | A4–A7, A9, A11, Y4 | lv-tap-v962, level-one-rule-v959, level-link-sync, sense-level, dict-lv-multi, known-leaves-returns-v858, sense-cards-anki, known-count, level-new-v827, lexi-yeni-dil |
 | Yeni kart sırası | Günlük sınır, öbek payı, Gemini resim sırası | A1–A3, R3 | ad-quota-freq, new-phrase-cap, gemini-export-study-order |
 | Kart metni | Resim eşleşmesi, öteki anlam kartları, biçim çevirileri, eşitleme | K1–K4, K9, K10, R1, R2 | kart-emoji-v947, picture-text-first-v879, claude-fix-trev, en-syn-v817 |
-| Kök bağlantısı | Kartın anlamı, resim ödünç alma, bilinen sayısı, Lexi modu kart sayısı | K8, A7 | root-fix-v834, form-tr-auto-v840, pic-borrow-v928 |
+| Kök bağlantısı | Kartın anlamı, resim ödünç alma, bilinen sayısı, Lexi modu kart sayısı | K8, A7, R36 | root-fix-v834, form-tr-auto-v840, pic-borrow-v928, pic-share |
 | Sözlük deposu | Mavi kelime kartı, metin otomasyonu, My Mistakes öbekleri | S1–S5 | kilavuz-v946, sozluk-depo-v878, depo-gor-v920 |
 | Bayraklar | Metin sırası, resim sırası, Lexi modu ekranı, sözlük süzgeci | R5, R6 | yellow-auto-v829, red-auto-v830, flag-visible-v924, anki-senseflag-v909, flag-menu-align, swipe-fast-tap-v970 |
 | My Mistakes destesi | Deste listesi ve sayım, beklet, ders metni ve sesi, eşitleme (lxHataMerge), telefonun geri tuşu | A25, L8, Y4 | hata-deste-v1092, hatalar-v895, hatalar-v986, deck-pause, ankiplus |
