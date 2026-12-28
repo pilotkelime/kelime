@@ -105,6 +105,7 @@ Cümle, sayfa ve kaydırma modları bütün dillerde aynı görünür ve aynı d
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 28.12 | v1123 | “Yeniden denetlet” önceden hazırlanmış derste tek kelimelik adları da sorar; eski dersler bir kez kendiliğinden sorulur | dershazir.js `push`, anlamdepo.js; test ders-hazirlik-v1116 | O54 O56 |
 | 28.12 | v1122 | Elle “Yapay zekâya gönder” düğmesi; pembe görünen tek kelimeler de denetlenir; “yaklaşık 54 dakika” yanlış süresi düzeldi (ajan başlatılmadan süre yazılmaz) | dershazir.js `push`, `fire`, `watch`; anlamdepo.js `names`, `putNames`; tools/anlam/anlam.py; test ders-hazirlik-v1116 | O54 O55 O56 |
 | 28.12 | v1120 | İlk gerçek ders hazırlığı denetlendi; “mastar eki (-mek)”, “özel ad” gibi gramer etiketleri kelime altına yazılmaz | anlamdepo.js `unLbl`; tools/anlam/anlam.py | O55 |
 | 28.12 | v1119 | Ders temizliği (reklam, yazım); coin halkasının dışında “yapay zekâ ile hazırlandı” yıldızlı çizgisi | dersduzen.js `lxLesClean`, anlamdepo.js `tidy`, gramerdepo.js `moved`, dershazir.js `tidyAll`, `lxHazRing`, tools/anlam; test ders-temizlik-v1119 | O57 O55 L18 |

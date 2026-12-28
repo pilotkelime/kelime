@@ -6,7 +6,7 @@
 (function(){
 const FIS='lexora-anlam-is-v1',FMT='lexora-anlam-v1',MAXL=4,NEXT=5,PV=2/* ders hazırlığının sürümü (O55) */,MAXI=400,MAN=80,AGAIN=3*864e5,KEEP=9000;
 const SKIP=/^(that|this|with|from|have|they|were|been|will|would|there|their|what|when|your|about|which|them|then|than|into|also|some|more|only|over)$/i;
-const st=()=>{const P=D.anPrep=D.anPrep||{};P.open=P.open||{};P.sent=P.sent||{};P.more=P.more||{};P.nw=P.nw||{};P.pos=P.pos||{};P.pv=P.pv||{};P.pe=P.pe||{};P.ns=P.ns||{};P.wait=P.wait||{};P.nc=P.nc||{};P.cl=P.cl||{};return P}
+const st=()=>{const P=D.anPrep=D.anPrep||{};P.open=P.open||{};P.sent=P.sent||{};P.more=P.more||{};P.nw=P.nw||{};P.pos=P.pos||{};P.pv=P.pv||{};P.pe=P.pe||{};P.ns=P.ns||{};if(P.nsv!==2){/* v1123: tek kelimelik adlar önceden hazırlanan derslerde de bir kez sorulur */P.ns={};P.nsv=2}P.wait=P.wait||{};P.nc=P.nc||{};P.cl=P.cl||{};return P}
 const cmode=x=>{try{return st().nc[x.id]||x.src==='hatalar'||!window.lxLesCleanMode?0:lxLesCleanMode(x)}catch(e){return 0}};/* v1119 (O57): 2 metin temizlenir, 1 yalnız yazım, 0 dokunulmaz; ders bir kez temizlenir (geri alınırsa yeniden yapılmaz) */;
 const okL=x=>x&&x.id&&x.l&&x.l!=='tr'&&!x.del&&(x.t||(x.cues||[]).length);
 const clean=t=>typeof lxCleanSense==='function'?lxCleanSense(t):String(t||'').replace(/^\s*\d+[.)]\s*/,'').trim();
