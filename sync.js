@@ -147,7 +147,7 @@ async function pool(items,n,fn){let i=0,failed=false,failure;
 function lxLogMerge(l,r,b){const o={},J=x=>x&&typeof x==='object'?x:{};l=J(l);r=J(r);for(const d of new Set([...Object.keys(l),...Object.keys(r)])){const L=J(l[d]),R=J(r[d]),B=b?J(b[d]):null,e=o[d]={};for(const f of new Set([...Object.keys(L),...Object.keys(R)])){const x=+L[f]||0,y=+R[f]||0,z=B?+B[f]||0:0;let v=B?z+Math.max(0,x-z)+Math.max(0,y-z):Math.max(x,y);if(/^(kn|lq|up)_/.test(f)&&B&&(x<z||y<z))v=Math.max(0,x+y-z);if(v)e[f]=Math.round(v*1000)/1000}}return o}
 function lxMaxMerge(l,r){const o={...(r||{})};for(const k in l||{})o[k]=Math.max(+o[k]||0,+l[k]||0);return o}
 /* eşitleme sürerken okuma / dinleme süresi işlemeye devam eder: o arada eklenen de korunur (a = eşitleme başındaki hâli) */
-const statOp=(k,v,a)=>k==='log'?(D.log=lxLogMerge(D.log,v,a),true):k==='wcst'?(D.wcst=lxMaxMerge(D.wcst,v),true):false;
+const statOp=(k,v,a)=>window.lxHazKeys&&lxHazKeys.has(k)?(D[k]=lxHazMerge(k,D[k],v),true):k==='log'?(D.log=lxLogMerge(D.log,v,a),true):k==='wcst'?(D.wcst=lxMaxMerge(D.wcst,v),true):false;
 window.lxLogMerge=lxLogMerge;
 function decide(l,r,lh,rh,bh,prefRemote){
  if(l!==undefined&&r!==undefined){if(lh===rh)return'L';if(lh===bh)return'R';if(rh===bh)return'L';return prefRemote&&prefRemote(l,r)?'R':'L'}
@@ -233,7 +233,7 @@ function lastStudied(k,l,r,b,bh){const lh=wordHashes(l),rh=wordHashes(r),ok=Arra
 // Dersler: metin/ses/çeviri en son düzenlenen kopyadan, okuma yeri en son açılan cihazdan; bitmiş ders bitmiş kalır
 const PROG=['pg','si','po','vt','vi','ua','showTr','lk','hs'];
 window.lxMergeLesson=(l,r)=>mergeLesson(l,r);
-function mergeLesson(l,r){const c=(l.mt||0)>=(r.mt||0)?l:r,p=(l.ua||0)>=(r.ua||0)?l:r,m={...c};for(const k of PROG){if(p[k]===undefined)delete m[k];else m[k]=p[k]}if(l.done||r.done)m.done=true;if(l.ln!=null||r.ln!=null)m.ln=Math.max(+l.ln||0,+r.ln||0);return m}
+function mergeLesson(l,r){const c=(l.mt||0)>=(r.mt||0)?l:r,p=(l.ua||0)>=(r.ua||0)?l:r,m={...c};for(const k of PROG){if(p[k]===undefined)delete m[k];else m[k]=p[k]}if(l.done||r.done)m.done=true;if(l.ln!=null||r.ln!=null)m.ln=Math.max(+l.ln||0,+r.ln||0);/* v1143 (O77): yapay zekâ hazırlığının yenisi kalır */const hz=(l.hz&&l.hz.at||0)>=(r.hz&&r.hz.at||0)?l.hz:r.hz;if(hz)m.hz=hz;return m}
 function noBaseMerge(k,l,r,preferLocal){
  const num=v=>Number.isFinite(v)&&v>0?v:0,cAt=w=>Math.max(num(w.amod),num(w.imgAt)),sAt=w=>Math.max(num(w.stAt),num(w.sc&&w.sc.lr));
  if(l.amod!==undefined&&typeof l.amod!=='number'||r.amod!==undefined&&typeof r.amod!=='number')return null;
@@ -380,7 +380,7 @@ async function runUnlocked(say,interactive,policy,recovering,mode){
     /* kurs iki cihazda ayrı eklenip birleştirilmişse ders kalan kursa bağlanır */if(q){const tw=(D.courses||[]).find(c=>c&&c.l===q.l&&c.n===q.n);if(tw){o.c=tw.id;return 'moved'}}return Date.now()-(o.mt||0)>864e5};
    await pool(down,5,async([id,rem,both])=>{const o=JSON.parse(await getText(rem.id));const rdy=await courseReady(o);if(!rdy){waitL++;return}const cur=(D.texts||[]).findIndex(x=>x&&x.id===id);
      if(both&&cur>=0){const m=mergeLesson(D.texts[cur],o);if(o.c&&m.c!==D.texts[cur].c&&!(D.courses||[]).some(c=>c&&c.id===m.c))m.c=D.texts[cur].c;Object.keys(D.texts[cur]).forEach(k=>{if(!(k in m))delete D.texts[cur][k]});Object.assign(D.texts[cur],m);applied++;if(hj(D.texts[cur])===rem.appProperties.h){base.th[id]=rem.appProperties.h;lessonDone('Dersler alınıyor…')}else up.push([id,D.texts[cur],rem]);return}
-     if(cur>=0)D.texts[cur]=o;else{if(!D.texts)D.texts=[];D.texts.push(o)}
+     if(cur>=0)D.texts[cur]=o;else{if(!D.texts)D.texts=[];try{window.lxHaz&&lxHaz.skip(id)/* öteki cihazın dersi burada yeniden hazırlatılmaz */}catch(e){}D.texts.push(o)}
      base.th[id]=rdy==='moved'?rem.appProperties.h:hj(o);applied++;lessonDone('Dersler alınıyor…')});
    await pool(up,4,async([id,t,rem])=>{const h=hj(t);await put('L-'+id,JSON.stringify(t),'application/json',rem&&rem.id,{h});base.th[id]=h;lessonDone('Dersler gönderiliyor…')});
    if(waitL)say(waitL+' dersin kurs bilgisi bekleniyor…');
@@ -399,6 +399,7 @@ async function runUnlocked(say,interactive,policy,recovering,mode){
     /* v772: kart türleri kimliğe göre birleşir; bir tarafta olan tür silinmez (ortak kimlikte karar verilen taraf geçerli) */
     if(rrChanged&&k==='hatalar'&&typeof window.lxHataMerge==='function'&&l&&r&&typeof l==='object'&&typeof r==='object'&&!Array.isArray(l)&&!Array.isArray(r)&&lrh[k]!==rh2){const mg=window.lxHataMerge(l,r);fin[k]=mg;if(hj(mg)!==lrh[k])restOps.push([k,mg,lrh[k]]);if(hj(mg)!==rh2)diff=true;continue}
     if(rrChanged&&(k==='log'||k==='wcst')&&l&&r&&lrh[k]!==rh2){const mg=k==='log'?lxLogMerge(l,r,base.lg):lxMaxMerge(l,r);fin[k]=mg;if(hj(mg)!==lrh[k])restOps.push([k,mg,lrh[k]]);if(hj(mg)!==rh2)diff=true;continue}
+    /* v1143 (O77): ders hazırlığı kayıtları iki cihazda birleşir */if(rrChanged&&window.lxHazKeys&&lxHazKeys.has(k)&&l&&r&&lrh[k]!==rh2&&d==='L'&&rh2!==base.rh[k]){const mg=lxHazMerge(k,l,r);fin[k]=mg;if(hj(mg)!==lrh[k])restOps.push([k,mg,lrh[k]]);if(hj(mg)!==rh2)diff=true;continue}
     if(rrChanged&&k==='models'&&l&&r&&typeof l==='object'&&typeof r==='object'&&!Array.isArray(l)&&!Array.isArray(r)&&lrh[k]!==rh2){const mg=d==='R'?{...l,...r}:{...r,...l};fin[k]=mg;if(hj(mg)!==lrh[k])restOps.push([k,mg,lrh[k]]);if(hj(mg)!==rh2)diff=true;continue}
     if(rrChanged&&k==='gone'&&Array.isArray(r)&&lrh[k]!==rh2){const mg=[...new Set([...(Array.isArray(l)?l:[]),...r])];fin[k]=mg;restOps.push([k,mg,lrh[k]]);diff=true;continue}
     if(rrChanged&&UNION.has(k)&&Array.isArray(l)&&Array.isArray(r)&&lrh[k]!==rh2){const G=new Set([...(Array.isArray(LR.gone)?LR.gone:[]),...(Array.isArray(R.gone)?R.gone:[])]);const ids=new Set(l.map(x=>x&&x.id)),rm=new Map(r.map(x=>[x&&x.id,x])),mg=l.map(x=>{const q=x&&rm.get(x.id);return q&&(q.mt||0)>(x.mt||0)?q:x}).concat(r.filter(x=>x&&!ids.has(x.id))).filter(x=>!(x&&G.has(x.id)));fin[k]=mg;restOps.push([k,mg,lrh[k]]);diff=true;continue}
