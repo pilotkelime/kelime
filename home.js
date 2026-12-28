@@ -354,6 +354,8 @@ ${wotdDone ? '' : `<div class="lx-wotd">
 
 /* === Lexora Add Screen Redesign === */
 (function () {
+  /* v1157: lxGenAiLesson hata yolunda lxEsc yoktu (ReferenceError, hata mesajı hiç görünmüyordu) */
+  const lxEsc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const ADD_TABS = [
     ['video', '🎬', 'Video'],
     ['text', '📝', 'Metin'],

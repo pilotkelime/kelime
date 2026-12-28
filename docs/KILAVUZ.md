@@ -138,6 +138,7 @@ Cümle, sayfa ve kaydırma modları bütün dillerde aynı görünür ve aynı d
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 28.12 | v1157 | Cümle modunda ve eski sayfa düzeninde ileri/geri okları simetrik: ikisi de aynı ok çizimi (önceden geri ok, ileri oynat üçgeni çıkıyordu). Sesli ve videolu derste Sayfa modunda üst satır 2 px sağa kayıyordu; artık üç modda aynı yerde | library.js (`.sentnav`, `.pgnav`); lexora-theme.css (`body.vlpagemode #v .vlhead`); tam test turunda bulundu | M7, O8 |
 | 28.12 | v1156 | Hız: sayfa çevirme ve kelime listesi; listede derecelendirilen satırın oku ekranda kalıyordu | index.html `lxPutPos`, `flush`, `saveUi`; library.js `lwGone`, `lxCxOnce`, `lxCoinLazy`, `turn`, `sGo`; stats.js; lemma.js `mtoks`; sync.js; test hiz-kayit-v1156 | E9 L43 |
 | 28.12 | v1156 | Edat ve bağlaçlar için tek kural ve tek kapı; bütün dillerin listesi tamamlandı | anlamsec.js `lxSmallCard`, `SM`, `KARS`; claudefix.js `lxClaudeCheck`, talimat; tools/anlam/anlam.py; sozluk-depo/KURALLAR.md; test edat-kurali-v1156 | O90 O71 O87 |
 | 28.12 | v1155 | “in” ve “on” kartındaki yabancı anlam gerçekten siliniyor; Lexi modunun açtığı boş anlam kartı temizliği durduruyordu | anlamsec.js `lxFixSmallSense`; index.html; test edat-karti-gercek-v1155 (Pilot'un kart kaydıyla) | O71 |
@@ -303,6 +304,7 @@ Lexi modu, eski adıyla Anki modudur. Pilot “Anki modu” veya “AnkiDroid”
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 28.12 | v1157 | Kart onarımındaki eksik kelime listesinde kelimeye dokununca kart açılmıyordu: örnek cümlesiz ve ders dışında açılan kart çöküyordu. Başka dildeki açık ders artık kartın dilini belirlemez | lingq.js `card`; claudefix.js `lxGapOpen` çağırır; testler gap-names-v776, resim-en-v1096 | — |
 | 28.12 | v1108 | “Arka yüzde anlam kelimenin yerinde” ayarı açık geliyor | anki.js `cardHtml`; ankidroid.js; study.js; test arka-anlam-v1106 | A28 |
 | 28.12 | v1107 | Kırmızı ve sarı bayrak birlikte konabiliyor; LingQ’dan yarım gelen 35 tireli kelime toplandı (24’ü bütün kelimeye çevrildi, 11’inin bütünü zaten vardı); özel tireli 11 ders düzeldi | lingq.js `lxFl`, `lxFlPut` (ikisi birden = flag 12); tireli.js; test iki-bayrak-v1107, tireli-kelime-v1107 | R35 K35 |
 | 28.12 | v1106 | Arka yüzde anlamı kelimenin yerine getiren ayar (Lexi modu ve Kart modu) | anki.js `lxBackSwap`, `cardHtml`; ankidroid.js `adStudySet`; study.js; test arka-anlam-v1106 | A28 |
@@ -538,6 +540,7 @@ Her şey sade, ortalı ve tek yerdedir; aynı işi yapan iki düğme olmaz.
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 28.12 | v1157 | Ekle ekranında yapay zekâ dersi oluşturulamayınca hata mesajı görünmüyordu (mesaj kurulurken hata veriyordu) | home.js `lxGenAiLesson` | — |
 | 27.12 | v1100 | Gece ölçümü: 266 videolu ders ölçüldü, 259’unda yazı videoyla eşlendi, bunların 14’üne düzeltme dosyası eklendi | vidsync | L4 L16 |
 | 27.12 | v1099 | Ders sonda bekliyor (Tekrar dinle, Dersi Bitir, Sonraki ders); en son açılan ders “Çalışmaya devam et”te başta kalıyor, sıradaki yanında | library.js `vlFinishCta`, `lxContNext`, `lxLastLesson`, `lxRePct`; libshelf.js; test ders-sonu-bekler-v1099 | L39 L40 |
 | 27.12 | v1086 | Keşfet’in başında “Videolu dersler” rafı; depoya 127 Almanca videolu ders (Terra X, 5 kurs) | depo.js `vidCourses`; test video-raf-v1086 | L37 |
@@ -642,6 +645,7 @@ Dört kural her sürümde geçerlidir:
 
 | Tarih | Sürüm | Ne yapıldı | Nerede |
 | --- | --- | --- | --- |
+| 28.12 | v1157 | Tam test turu (v918’den beri ilk): 629 testten 568’i geçti. Düşen 61 testin her biri yazıldığı sürümde de çalıştırıldı: çoğu uygulama sonradan bilerek değiştiği için eski kalmış ya da test kurulumundan (yerel dosya yolu, eksik işlev) düşüyor. Gerçek 4 hata düzeltildi; kalanların listesi agent-notes/claude.md’de. Telefon taraması (S26 Ultra, en/de/ru, açık/koyu): JS hatası yok, yatay taşma yok | tests/, tools/phone-scan.cjs |
 | 25.12 | v974 | Kırık testlerin hepsi elden geçti; çoğu eski ekran düzenine göre yazılmıştı. Kırık testler listesi boşaldı | tests/, lingq.js (kullanılmayan kod) |
 | 25.12 | – | Kırmızı bayrak testi yeniden çalışıyor (test kartları eski biçimdeydi, uygulama doğruydu) | tests/red-auto-v830.cjs |
 | 25.12 | v946 | Kılavuz GitHub’a kondu ve bütün yapay zekâlar için zorunlu oldu | docs/KILAVUZ.md, AGENTS.md |
