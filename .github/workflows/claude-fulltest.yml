@@ -32,6 +32,5 @@ jobs:
           set +e
           python3 -m http.server 8123 >/dev/null 2>&1 &
           sleep 1
-          node tests/obek-dikis-v1159.cjs 2>&1 | head -c 4000
-          SHOT=1 node tests/obek-dikis-v1159.cjs 2>&1 | head -c 1500
-          for f in /tmp/od-dark.png /tmp/od-light.png; do echo "B64 $f $(base64 -w0 $f)"; done
+          node tools/obek-probe.cjs 2>&1 | head -c 8000
+          cd /tmp && tar czf c.tgz c-*.png && echo "TGZ $(base64 -w0 c.tgz)"
