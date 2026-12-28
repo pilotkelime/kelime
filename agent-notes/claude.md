@@ -2221,3 +2221,8 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 ## 27.12.2026 — v1102: ayar değişince resim kayboluyordu — Pilot 23:48
 - Kök neden: `soChanged` yalnız `play()` çağırıyordu; resimleri dolduran `fill()` yalnız `draw()` içinde. Artık ikisi birlikte. Boşluk'ta dil değişimi yalnız `#clTr`'yi yazar; şıklar `q.optI` ile aynı soruda sabit.
 - `clType` seçimi `smSeg`'den `soBar`'a taşındı (`.so-cltype`).
+
+## 28.12.2026 — v1105: ChatGPT 6. test turu — Pilot 08:53
+- study.js studyAsk/studyTerm/studyHW: dersten çalışmada anlam kartın listesinde yoksa row.ask (lessonWordRows). Yeni mod yazarken w.w / lxHW yerine studyTerm / studyHW, anlam için defOf kullan.
+- lxProvMean: w.prep olan (hazırlanmamış), ued/trU olmayan tek anlamlı kart. w.trU = anlamı kullanıcı seçti.
+- lxIrr: düzensiz biçim → kök, yalnız karşılık aramak için.

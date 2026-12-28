@@ -69,7 +69,7 @@ function webCleanLines(text){const out=[],seen=new Set();let prev='';
   if(/^(https?:\/\/|www\.)\S+$/i.test(line)||/^\S+@\S+\.\S+$/.test(line))continue;
   if((line.match(/ [|•·»] /g)||[]).length>=2&&wc(line)<=20)continue; // menü kırıntısı
   if(line===prev)continue;prev=line;/* v1087: aynı uzun satır (resim yazısı kartları) ikinci kez alınmaz */if(wc(line)>=8){if(seen.has(line))continue;seen.add(line)}out.push(line)}
- return webTailCut(out).join('\n').replace(/\n{3,}/g,'\n\n').trim()}
+ /* v1105 (L38): kaynakta etiket değişince yutulan cümle arası boşluk (Tierra.Cuando); adres ve kısaltmaya dokunulmaz */return webTailCut(out.map(x=>x.replace(/(^|\s)([^\s@\/]*?[\p{Ll}\p{Lu}]{2}[.!?…]["”’»)]?)(?=[¿¡"“«]?\p{Lu}\p{Ll})/gu,'$1$2 '))).join('\n').replace(/\n{3,}/g,'\n\n').trim()}
 
 // ---- Ayıklama ----
 async function webLoadReadability(){if(typeof Readability==='undefined')await loadScript('lib/Readability.js')}
