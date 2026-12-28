@@ -24,3 +24,4 @@
 
 ## Paket
 {"format":"lexora-sozluk-depo-v1","l":DİL,"at":"YYYY-AA-GG","cards":[{"w":…,"card":{pos,cefr,freq,yds,category,hint,forms?,senses:[{tr,en,def,sentence,sentence_tr,image_prompt}]}}],"forms":[],"skip":[atlananlar]}
+- EDAT VE BAĞLAÇ (kılavuz O90): karta yalnız kelimenin kendi görevi yazılır (-de, için, ile, sonra, çünkü); öbeğin anlamı (in conversation with → sohbet ederken) edatın kartına girmez, öbeğin kendi kartına aittir.

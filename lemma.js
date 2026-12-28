@@ -4,7 +4,7 @@ const IRR_EN=(()=>{const m={},v='be was were been|have had|do did done|go went g
  for(const ln of (v+'|'+p).split('|')){const[b,...fs]=ln.split(' ');fs.forEach(f=>m[f]=b)}return m})();
 
 const isCard=w=>w&&w.s==1&&!w.of;
-function buildLemmaIdx(){lemmaIdx={};for(const k in D.words){const w=D.words[k];if(w.of||w.s==3)continue;const l=k.slice(0,2),add=f=>{f=f.toLowerCase().replace(/[^\p{L}'’-]/gu,'');if(f.length>1){const kk=l+':'+f;if(!D.words[kk]&&!lemmaIdx[kk])lemmaIdx[kk]=k}};
+function buildLemmaIdx(){lemmaIdx={};for(const k in D.words){const w=D.words[k];if(!w.ar||w.of||w.s==3)continue;const l=k.slice(0,2),add=f=>{f=f.toLowerCase().replace(/[^\p{L}'’-]/gu,'');if(f.length>1){const kk=l+':'+f;if(!D.words[kk]&&!lemmaIdx[kk])lemmaIdx[kk]=k}};
   const forms=String(w.ar||'');for(const p of forms.split(/[–—,/;()]|\s-\s/))p.trim().split(/\s+/).forEach(t=>{if(!/^(der|die|das|sich)$/i.test(t))add(t)});
   const pl=forms.match(/,\s*-(\p{L}+)/u);if(pl&&l==='de')add(w.w+pl[1])}}
 function lemmaCands(t,l){if(l!=='en'&&l!=='de')return[];/* v915: kök kuralı yalnız İngilizce ve Almancada; öteki dillerde tahmin yok */const c=[];if(l==='en'){if(IRR_EN[t])c.push(IRR_EN[t]);const r=[[/ies$/,'y'],[/ied$/,'y'],[/ves$/,'f'],[/(s|x|z|ch|sh)es$/,'$1'],[/'s$/,''],[/’s$/,''],[/s$/,''],[/ed$/,''],[/ed$/,'e'],[/d$/,''],[/ing$/,''],[/ing$/,'e']];
@@ -351,7 +351,8 @@ const LX_TRVX=/^(?:[ıiuü]?[nl]|[dt][ıiuü]r|t)?(?:[dt][ıiuü]|m[ıiuü]ş|m[
 function lxTrFit(a,b){if(a===b)return true;if(b&&/m[ae]k$/.test(a)&&a.length>=6){const s=a.slice(0,-3),V=[s];if(/t$/.test(s))V.push(s.slice(0,-1)+'d');for(const v of V)if(b.startsWith(v)&&LX_TRVB.test(b.slice(v.length)))return true;for(const v of V)if(b.startsWith(v)&&LX_TRVX.test(b.slice(v.length)))return .5;if(/[ae]$/.test(s)&&b.startsWith(s.slice(0,-1))&&/^[ıiuü]yor/.test(b.slice(s.length-1)))return true}if(!a||!b||a.length<3||b.length<a.length-1)return false;const S=[a],sf={p:'b',ç:'c',t:'d',k:'ğ'},z=a[a.length-1];if(sf[z]){S.push(a.slice(0,-1)+sf[z]);if(z==='k'&&a[a.length-2]==='n')S.push(a.slice(0,-1)+'g')}
  if(a.length>=4){const m=/^(.*[^aeıioöuü])([ıiuü])([^aeıioöuü])$/u.exec(a);if(m)S.push(m[1]+m[3])}
  for(let i=0;i<S.length;i++){const s=S[i];if(!b.startsWith(s))continue;const r=b.slice(s.length);if(!r)return true;if(i&&!/^[aeıioöuü]/.test(r))continue;if(LX_TRSFX.test(r))return true}return false}
-function mtoks(s){return new Set((String(s||'').toLocaleLowerCase('tr').replace(/â/g,'a').replace(/î/g,'i').replace(/û/g,'u').replace(/\([^)]*\)/g,' ').match(/[\p{L}]+/gu)||[]).filter(w=>w.length>=2&&!MSTOP.has(w)))}
+const _mtM=new Map();function mtoks(s){s=String(s||'');let r=_mtM.get(s);if(r)return r;r=mtoks0(s);if(s.length<400){if(_mtM.size>6000)_mtM.clear();_mtM.set(s,r)}return r}
+function mtoks0(s){return new Set((String(s||'').toLocaleLowerCase('tr').replace(/â/g,'a').replace(/î/g,'i').replace(/û/g,'u').replace(/\([^)]*\)/g,' ').match(/[\p{L}]+/gu)||[]).filter(w=>w.length>=2&&!MSTOP.has(w)))}
 function mOverlap(a,b){const A=mtoks(a),B=mtoks(b);for(const x of A)for(const y of B){let c=0;while(c<x.length&&c<y.length&&x[c]===y[c])c++;const m=Math.min(x.length,y.length);if(c>=3||(m<=2&&c===m))return true;const vx=trVerb(x);if(vx&&vx===trVerb(y))return true}return false}
 function goodLink(form,base){return !!(form&&base)&&(!(form.tr||form.en)||mOverlap(form.tr,base.tr)||mOverlap(form.en,base.en))}
 // Bir kerelik: LingQ'dan gelip yanlış köke bağlanmış türevleri çöz

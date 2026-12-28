@@ -8,7 +8,7 @@ const SKIP_REST=new Set(['dst','trash','uiAt','day','texts','words','revlog','la
 const STOPPED='lexora-gstop',restNow=()=>Date.now()<(+localStorage.getItem(STOPPED)||0);
 // v808: GÖRÜNÜM ve kullanım tercihleri cihaza özeldir. Yeni cihaz ilk kez Drive'dakini alır; sonra eşitleme bu cihazdaki tercihi DEĞİŞTİRMEZ (yazılar kendiliğinden büyüyüp küçülmesin).
 const LOOK=new Set(['readerPrefs','shad','adUi','rdMode0','vtrLang','rdAutoKnown','rdAutoNext','vAutoSent','vCardResume','dictStudyN','libSort']);
-let busy=false,inter=false,seenDV=-1,lastRun=0,stopReq=false,resumeWanted=false;
+let busy=false,inter=false,seenDV=-1,seenPos=0,lastRun=0,stopReq=false,resumeWanted=false;
 // Device-local consent: opt in again after updating; manual sync never enables it.
 const AUTO_PREF='lexora-gauto';
 const autoEnabled=()=>localStorage.getItem(AUTO_PREF)==='1';
@@ -356,7 +356,7 @@ async function runUnlocked(say,interactive,policy,recovering,mode){
   // v809: Drive'da aynı adla iki kayıt kalmışsa (yarım kalmış eski yükleme) hep son eşitlenen kopya kullanılır; bir onu bir öbürünü görüp boşuna indirip yüklemez.
   const known=n=>n==='rest'?base.rv:n==='revlog'?base.rl:n.startsWith('L-')?(base.th||{})[n.slice(2)]:n.startsWith('wx-')?((base.x||{}).f||{})[n.slice(3)]?.h:String(base.sh[n]||'').split('~')[0];
   for(const f of files){const o=F[f.name];if(!o||(o.appProperties||{}).h!==known(f.name))F[f.name]=f}
-  const dvAtStart=DV;
+  const dvAtStart=DV,posAtStart=window._posN||0;
   // 1b) dersler: her ders ayrı küçük dosya (L-<id>); büyük tek dosya telefonda indirilemiyordu
   {say('Dersler karşılaştırılıyor…');await sleep(20);base.th=base.th||{};
    const G=new Set(Array.isArray(D.gone)?D.gone:[]),loc=new Map();(D.texts||[]).forEach(t=>{if(t&&t.id&&!G.has(t.id))loc.set(t.id,t)});
@@ -622,7 +622,7 @@ async function runUnlocked(say,interactive,policy,recovering,mode){
   if(mark)lxImgMarks(true);
   if(dirty||up.length||down.length||base.imChk!==imChk0)await kvPut('sync',base);
   if(applied||nd){save();try{await flush()}catch(e){}if(!document.body.classList.contains('reviewing')){try{draw()}catch(e){}}}
-  clearPending();seenDV=dvAtStart;lastRun=Date.now();localStorage.setItem(LAST,String(lastRun));localStorage.removeItem(ERR);localStorage.removeItem('lexora-gneed');localStorage.setItem(ON,'1');
+  clearPending();seenDV=dvAtStart;seenPos=posAtStart;lastRun=Date.now();localStorage.setItem(LAST,String(lastRun));localStorage.removeItem(ERR);localStorage.removeItem('lexora-gneed');localStorage.setItem(ON,'1');
   return{words:Object.keys(D.words).length,batch:pass.count,noBase:noBaseN,stale:staleN,applied,up:nu,down:nd,sec:Math.round((Date.now()-t0)/1000)};
  }catch(e){
   try{if(base)await ckpt()}catch(x){clearPending();throw x}
@@ -768,7 +768,7 @@ window.syncNow=async function(policy){if(busy){setMsg('Eşitleme arkada sürüyo
 window.syncNag=function(){if((localStorage.getItem(ERR)||'').startsWith('Kelime çakışması:'))return'<div class="box nag" onclick="go(\'bak\')">⚠️ Kelime çakışması var. Çözmek için Veri Merkezi’ne dokun.</div>';if(restorePaused()&&localStorage.getItem(CID))return'<div class="box nag" onclick="go(\'bak\')">☁️ Geri yükleme sonrası Drive eşitlemesi duraklatıldı. Veri Merkezi’ne dokun.</div>';if(!autoEnabled()||!localStorage.getItem(CID)||localStorage.getItem(ON)!=='1')return'';const last=+localStorage.getItem(LAST)||0,age=last?Math.floor((Date.now()-last)/864e5):null;if(last&&Date.now()-last<36*3600*1000)return'';if(cached()&&last&&Date.now()-last<3*864e5)return'';return`<div class="box nag" onclick="syncNow2()">☁️ ${age===null?'Henüz eşitlenmedi.':age<1?'Son eşitlemenin üzerinden bir gün geçti.':age+' gündür eşitlenmedi.'} Şimdi eşitlemek için dokun.</div>`};
 window.syncNow2=async function(){try{toast('☁️ Eşitleniyor…');const r=await run(()=>{},true);if(r)setTimeout(()=>{try{window.lxAutoCycle&&window.lxAutoCycle()}catch(e){}},1500);toast(r?'☁️ Eşitlendi'+(r.applied||r.down?' (yeni veri alındı)':''):'☁️ Eşitleme zaten sürüyor')}catch(e){localStorage.setItem(ERR,e.message);toast('Eşitleme başarısız: '+e.message)}};
 // otomatik: açılışta ve ara sıra (jeton geçerliyse sessizce)
-async function auto(){if(restNow())return;if(pending())return reconnect();if(localStorage.getItem(ERR)?.startsWith('Kelime çakışması:')||!autoEnabled()||window.lexoraRestoreStale()||restorePaused()||gateBusy||busy||localStorage.getItem(ON)!=='1'||!window.booted)return;if(!cached()&&perm()){try{await token();localStorage.removeItem(NEED)}catch(e){return}}if(!cached()){if(Date.now()-lastSilent<30*60*1000||Date.now()-(+localStorage.getItem(LAST)||0)<20*3600*1000)return;lastSilent=Date.now();try{await silentToken();localStorage.removeItem(NEED)}catch(e){localStorage.setItem(NEED,'1');return}}if(!autoEnabled()||document.body.classList.contains('reviewing'))return;if(DV===seenDV&&Date.now()-lastRun<10*60*1000)return;
+async function auto(){if(restNow())return;if(pending())return reconnect();if(localStorage.getItem(ERR)?.startsWith('Kelime çakışması:')||!autoEnabled()||window.lexoraRestoreStale()||restorePaused()||gateBusy||busy||localStorage.getItem(ON)!=='1'||!window.booted)return;if(!cached()&&perm()){try{await token();localStorage.removeItem(NEED)}catch(e){return}}if(!cached()){if(Date.now()-lastSilent<30*60*1000||Date.now()-(+localStorage.getItem(LAST)||0)<20*3600*1000)return;lastSilent=Date.now();try{await silentToken();localStorage.removeItem(NEED)}catch(e){localStorage.setItem(NEED,'1');return}}if(!autoEnabled()||document.body.classList.contains('reviewing'))return;if(DV===seenDV&&(window._posN||0)===seenPos&&Date.now()-lastRun<10*60*1000)return;
  try{await run(()=>{},false)}catch(e){if(e.message!=='GIRIS'&&e.message!=='DURDURULDU')localStorage.setItem(ERR,e.message)}}
 setTimeout(auto,2000);setInterval(auto,3*60*1000);
 // Never open an OAuth popup from a background event. Resume even a first

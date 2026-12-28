@@ -150,7 +150,7 @@
   for(const m of M){if(m.q){/* v1145 (O79): bilinen öbeğin (wrap up ✓) kelimesi bu cümlede bilinir; YOK SAYILAN öbek ise öneri olmaz ama sarı kelimenin altı boş kalmaz, öbeğin anlamı yazar */quiet(m,m.kn);continue}if(!vis){quiet(m);continue}
    {const sk=l+':'+nrm(m.c),sv=seen[sk];if(sv!=null){const tx0=txById(sv);if(tx0&&tx0.done){quiet(m);continue}if(!tx0&&lid){seen[sk]=lid;nw++}}else if(lid){seen[sk]=lid;nw++}}
    for(let j=0;j<m.n;j++){const t=sp[m.ix[j]];gx(m,j,t);t.classList.add('phs');if(joined(m,j))t.classList.add('phs-x');if(j&&joined(m,j-1))t.classList.add('phs-y');t.dataset.phs=m.c;t.dataset.psi=m.i}}
-  if(nw)try{save()}catch(_){}};
+  if(nw)try{saveUi()}catch(_){}};
  // Öneri zemini tek hizada kalsın: öbeğin bir kelimesinin altında anlam varsa ötekiler de aynı yüksekliği alır (kayıtlı öbekteki lxPhUnify ile aynı kural)
  window.lxPhSugUnify=function(box){if(!box||!box.querySelectorAll)return;const grp={};box.querySelectorAll('.w.phs').forEach(x=>{const g=x.dataset.phs+'@'+x.dataset.psi;(grp[g]=grp[g]||[]).push(x)});
   Object.values(grp).forEach(a=>{if(a.some(x=>x.classList.contains('hasgl')))a.forEach(x=>{if(!x.classList.contains('hasgl')){x.dataset.gl='';x.classList.add('hasgl')}})})};

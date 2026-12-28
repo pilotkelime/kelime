@@ -411,7 +411,7 @@ function snap(){if(typeof rv!=='undefined'&&rv)rv.redo=null;const k=rv.k;rv.undo
 
 // v554: cevap hızı — her cevapta 54 MB'lık depoyu yazmak ve 68 bin kartı yeniden taramak telefonu donduruyordu.
 // Yazma en geç 15 sn'de bir toplanır (kapanırken/arka plana geçerken zaten yazılır); kart listeleri cevaplanan kart için yerinde güncellenir.
-function lxSaveLazy(){DV++;if(typeof lemmaIdx!=='undefined')lemmaIdx=null;if(!saveT)saveT=setTimeout(flushSoon,40000)}
+function lxSaveLazy(){_wAll=true;DV++;if(typeof lemmaIdx!=='undefined')lemmaIdx=null;if(!saveT)saveT=setTimeout(flushSoon,40000)}
 function lxAnsSave(keys,structural,wasNew){if(wasNew||structural)window.NPV=(window.NPV||0)+1;
  const keep=[];if(!structural){for(const k in memoC){const m=memoC[k];if(k.startsWith('cards|')&&m.v===DV)keep.push(m)}
   for(const k of keys){const w=D.words[k];if(w&&(w.s!=1||w.susp||w.bury))structural=true}}

@@ -49,9 +49,8 @@ BÖLME (A satırları; kılavuz O59, Pilot: "yapay zekâ çözümleyip doğru ge
 İş (telefon yazar): {"format":"lexora-anlam-is-v1","batch":X,"s":[{"l","s","tr"?}],"q":[{"k","w","i","T"?}],"n"?:[{"k","t","i"}]}
 """
 import sys, os, re, json
-EDAT = {'en': 'in on at to of for by with from as into onto upon over under about around through between among against during without within before after behind below above across along toward towards near until till since than per via off and or but so if because although though while whereas unless nor yet',
- 'de': 'in im ins an am ans auf aus bei beim mit nach seit von vom zu zum zur für um über unter vor hinter neben zwischen durch gegen ohne bis während wegen trotz und oder aber denn weil dass ob wenn als wie sondern obwohl',
- 'es': 'en a al de del con por para sin sobre entre hasta desde hacia contra según durante y e o u pero porque que si como aunque cuando mientras sino', 'ru': 'в во на с со к ко у о об от до из за под над при про без для по через между перед и а но или что если когда чтобы как потому', 'el': 'σε στο στη στην στον από για με προς χωρίς μέχρι και ή αλλά ότι αν όταν γιατί'}
+_ASEC = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'anlamsec.js'), encoding='utf-8').read()
+EDAT = dict(re.findall(r"(\w\w):'([^']*)'", re.search(r"const SM=\{(.*?)\};", _ASEC, re.S).group(1)))  # tek liste: uygulamadaki (O90)
 EDAT = {k: set(v.split()) for k, v in EDAT.items()}
 KARS = re.search(r'KARS=/\^\(\?:(.*)\)\$/u;', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'anlamsec.js'), encoding='utf-8').read()).group(1).replace(r'\p{L}', r'[^\W\d_]')  # tek liste: uygulamadaki
 YARD = {'en': set('did do does would will have has had'.split()), 'de': set('habe hast hat haben habt hatte hatten werde wirst wird werden würde würden'.split())}

@@ -2325,3 +2325,9 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 
 ## 28.12.2026 — v1153–v1155: edat kartındaki yabancı anlam (O71) — Pilot 19:11–19:40
 - Ders: çok anlamlı kartta her anlamın `kelime#N` çocuğu vardır (Lexi modu). Kart düzelten betik bunları hesaba katmalı ve denemeyi GERÇEK kayıtla yapmalı: Drive 'Metni Düzeltilecek/metin-*.json' içinde `words` ham kayıttır (yedek dosyası bağlantının 10 MB sınırını aşıyor).
+
+## 28.12.2026 — v1156: hız ve kayıt (E9), edat kuralı (O90) — Pilot 19:48–19:50
+- `save()` = kelime değişti (DV++, dizinler yeniden kurulur, TAM kayıt). `saveUi()` = yer, süre, ayar, cümle kararı (dizin kalır, kısa kayıt `lxPutPos`: açık dersin Dt parçası + Dc). Kelimeye dokunan iş MUTLAKA save() çağırmalı.
+- `flush()` tam, `flush(1)` / `flushPos` kısa. `_wM`/`_wT` plan tutmazsa kendiliğinden tam kayda döner.
+- `lxCxOnce(f)`: f boyunca lxCtx sonuçları bir kez hesaplanır; f içinde kelime değiştirme.
+- Edat listesi TEK yerde: anlamsec.js `SM` (anlam.py oradan okur).

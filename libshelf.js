@@ -38,7 +38,7 @@ const LIB_KN={video:'video',audio:'sesli',read:'okuma',list:'liste',mine:'ekledi
 // Kütüphaneden/depodan çekilen, onların kopyası, kelime listesi ve My Mistakes buraya girmez. Tek ölçüt: L18 ile aynı (Y4).
 const libMine=t=>{if(!t||t.keys||t.src==='hatalar'||typeof lxLesKind!=='function')return false;const k=lxLesKind(t);return k==='text'||k==='cues'||k==='wait'/* altyazısı beklenen YouTube dersi */};
 let _libIx=null;
-function libIx(){const key=DV+':'+D.texts.length+':'+D.courses.length;if(_libIx&&_libIx.key===key)return _libIx.m;const m=new Map();
+function libIx(){const key=DV+':'+(window._posN||0)+':'+D.texts.length+':'+D.courses.length;if(_libIx&&_libIx.key===key)return _libIx.m;const m=new Map();
  for(const t of D.texts){let e=m.get(t.c);if(!e)m.set(t.c,e={n:0,dn:0,pg:0,k:{video:0,audio:0,read:0,list:0,mine:0},tg:new Set()});e.n++;if(t.done)e.dn++;else if(t.pg)e.pg++;e.k[libLKind(t)]++;if(libMine(t))e.k.mine++;if(Array.isArray(t.tg))t.tg.forEach(x=>e.tg.add(x))}
  for(const c of D.courses){const e=m.get(c.id)||{n:0,dn:0,pg:0,k:{video:0,audio:0,read:0,list:0,mine:0},tg:new Set()};m.set(c.id,e);
   e.kind=!e.n?'read':(/anki|kelime listeleri/i.test(c.n)||e.k.list===e.n)?'list':e.k.video>=e.n/2?'video':e.k.audio>=e.n/2?'audio':'read';

@@ -5,7 +5,7 @@ function goal(){return D.goal||20}
 function cgoal(){return D.cgoal||50}
 // Coin kuralları: her biri bir satır, ekranda da aynen gösterilir
 const COIN=[['wv',1,'kelime değeri (LingQ gibi): LingQ yapmak 1×, her seviye artışı 1×, bilinen olana kadar toplam 5× · değer sıklığa göre 1–4','💎'],['lq',1,'yeni kelime (LingQ) (20 Aralık 2026 öncesi)','🆕'],['up',1,'seviye atlatma (20 Aralık 2026 öncesi)','⬆️'],['kn',1,'biliniyor oldu (20 Aralık 2026 öncesi)','✅'],['rev',0.2,'Anki tekrarı (eski hesap; 18 Aralık 2026 öncesi günler)','🔁'],['r1',0.05,'Lexi: Tekrar (unuttum)','🔴'],['r2',0.15,'Lexi: Zor','⚪'],['r3',0.25,'Lexi: İyi','🟢'],['r4',0.35,'Lexi: Kolay','🔵'],['gr',0.5,'yeni kart öğrenildi (öğrenme bitti)','🎓'],['rd',0.01,'okunan kelime (100 = 1)','📖'],['lt',1/60,'dinleme dakikası','🎧'],['rt',0.5/60,'okuma dakikası (2 dk = 1)','⏱']];
-function dayVal(k,kind,l){if(LX_ST[kind]&&k===dkey())lxStatScan();const e=(D.log||{})[k]||{};return e[kind+'_'+l]||0}
+function dayVal(k,kind,l){if(LX_ST[kind]&&k===dkey()&&!(window._stHold&&_stW===D.words))lxStatScan();const e=(D.log||{})[k]||{};return e[kind+'_'+l]||0}
 const COIN_CUT='2026-12-18';
 // v615: 20 Aralık 2026'dan itibaren kelime olayları sabit 1 coin değil, LingQ gibi kelime değeriyle ('wv') sayılır
 const COIN_CUT2=(typeof window!=='undefined'&&window.__lxCut2)||'2026-12-20',COIN_OLDW=new Set(['lq','up','kn']);
@@ -83,7 +83,7 @@ setInterval(()=>{if(!window.booted||!D||!D.words)return;const vis=document.visib
  if(playing()){lastPlayAt=Date.now();if(vis){logAct('lt',5,l);hit=true}}
  else if(act&&['lesson','vlesson'].includes(tab)){logAct('rt',5,l);hit=true}
  else if(act&&(tab==='rev'&&rv||tab==='study')){logAct('at',5,l);hit=true}
- if(hit&&++tickN%12===0){clearTimeout(saveT);saveT=setTimeout(flush,400)}},5000);
+ if(hit&&++tickN%12===0){clearTimeout(saveT);saveT=setTimeout(flushPos,400)}},5000);
 // Ekran kapalıyken / YouTube uygulamasında dinleme: gidişte konum ve saat not edilir, dönüşte geçen süre (video uzunluğuyla sınırlı) dinlemeye eklenir
 let hidP=null,lastPlayAt=0;
 function extListenStart(l,left,id,t0,auto){try{localStorage.setItem('kelime-ext',JSON.stringify({at:Date.now(),l,left:Math.min(left||3600,4*3600),id,t0:t0||0,auto:auto?1:0}))}catch(e){}}
@@ -94,7 +94,7 @@ addEventListener('visibilitychange',()=>{const now=Date.now();
   // YouTube logosuna / uygulamaya geçiş: video oynuyorsa ya da az önce oynuyorduysa kaldığı yer not edilir
   if(tab==='vlesson'&&D.texts[cur]&&D.texts[cur].yt&&!D.texts[cur].au&&(st===1||now-lastPlayAt<20000)&&!localStorage.getItem('kelime-ext')){const x=D.texts[cur],cz=x.cues||[];let dur=0;try{dur=yp.getDuration()||0}catch(_){}if(!dur&&cz.length)dur=cz[cz.length-1].b||cz[cz.length-1].a||0;x.id=x.id||uid('t');x.vt=ct;extListenStart(x.l,Math.max(60,dur-ct),x.id,ct,1)}
   if(tickN||hidP){try{flush()}catch(e){}}}
- else{if(hidP){try{const ct=typeof lxVidRawT==='function'?lxVidRawT(yp):yp.getCurrentTime()||0,sec=Math.round(Math.min((now-hidP.at)/1000,ct-hidP.ct));if(sec>=5){localStorage.removeItem('kelime-ext');logAct('lt',sec,hidP.l);logAct('lx',sec,hidP.l);clearTimeout(saveT);saveT=setTimeout(flush,400);if(sec>=60)toast(`🎧 Ekran kapalıyken ${fmtMin(sec)} dinleme eklendi`)}}catch(e){}hidP=null}
+ else{if(hidP){try{const ct=typeof lxVidRawT==='function'?lxVidRawT(yp):yp.getCurrentTime()||0,sec=Math.round(Math.min((now-hidP.at)/1000,ct-hidP.ct));if(sec>=5){localStorage.removeItem('kelime-ext');logAct('lt',sec,hidP.l);logAct('lx',sec,hidP.l);clearTimeout(saveT);saveT=setTimeout(flushPos,400);if(sec>=60)toast(`🎧 Ekran kapalıyken ${fmtMin(sec)} dinleme eklendi`)}}catch(e){}hidP=null}
   extListenEnd()}});
 setTimeout(()=>{if(document.visibilityState==='visible')extListenEnd()},4000);
 
