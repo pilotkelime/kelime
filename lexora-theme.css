@@ -5859,8 +5859,9 @@ body.no-pnS :is(#p,#v) .vsw.vspk{display:none!important}
 
 /* v1159 (Pilot, 28.12): ders ekranı üst çubuğu EKRANA SIĞAR. v690/v692'den beri çubuk ana alanın 6px yan boşluğunu -12px ile aşıp ekranın iki yanından 6px taşıyordu; Geri düğmesi de modlara göre 4-10px farklı yükseklikteydi.
    Artık bütün ders modlarında (düz metin sayfa/cümle/kaydırma, sesli/videolu sayfa/cümle/kaydırma) ve bütün dillerde: çubuk tam ekran genişliği (taşma yok), Geri ile sağdaki coin halkası kenara eşit uzaklıkta, Geri her modda aynı yükseklikte. Kural M7, O8. */
+body.vlmode main{padding-top:0!important}/* cümle ve düz metin kaydırma modunda ana alanın 16px üst boşluğu çubuğu 4px aşağı itiyordu */
 body.vlmode #v .vlhead.lq5{margin-left:-6px!important;margin-right:-6px!important;margin-top:0!important;padding-top:0!important}
 @media (orientation:portrait),(min-height:601px){
- body.vlmode #v .vlhead.lq5>.vtop{padding-top:8px!important;padding-left:8px!important;padding-right:8px!important}
+ body.vlmode #v .vlhead.lq5>.vtop{padding-top:8px!important;padding-left:8px!important;padding-right:9px!important}/* Geri simgesi soldan, coin halkası sağdan 12px */
  body.vlmode #v .lq5 .vcoin.vring:not(#_):not(#_){margin-right:0!important}
 }
