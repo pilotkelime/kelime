@@ -75,6 +75,8 @@ def main():
         for i, a in sorted(by.items()):
             out.append('\n[%s] %s%s' % (S[i]['l'], S[i]['s'], '  =  ' + S[i]['tr'] if S[i].get('tr') else ''))
             for n, q in a: out.append('  %s | %s' % (n, q['w']) if q.get('ct') else '  %s | %s%s | %s' % (n, q['w'] + (' [şu geçiş: "%s"]' % q['o'] if q.get('o') else ''), ' (şimdi: %s%s)' % (q['p'], ' ✓' if q.get('c') else '') if q.get('p') else '', 'ad mı, öbek mi, yok mu?' if q.get('nm') else '; '.join('%d) %s' % (x + 1, t) for x, t in enumerate(q.get('T', []))) or '-'))
+        tb = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'TECRUBE.md')  # geçmiş hatalar her işte listenin başında (kılavuz O70)
+        if os.path.exists(tb): out.insert(0, open(tb, encoding='utf-8').read().strip() + '\n\n===== DERS =====')
         open(sys.argv[3], 'w', encoding='utf-8').write('\n'.join(out))
         print('%d kelime, %d ad adayı, %d çeviri, %d cümle' % (len(Q), len(NM), len(CT), len(by))); return
     if sys.argv[1] == 'fark':
@@ -137,6 +139,8 @@ def main():
         if n in R: err.append('%d iki kez' % n)
         if m > len(T): err.append('%d: anlam numarası yok' % n)
         if re.search(r'\b(mastar|yönelme|bulunma|ayrılma|belirtme|tamlayan|iyelik|çoğul|zaman) eki\b|zaman \(-|^özel (ad|isim)$|^yardımcı fiil$|artikel$', tr): err.append('%d: gramer etiketi anlam değildir; karşılığın kendisini yaz (to → -mek, için; would → -ecekti), özel adsa adı aynen yaz' % n)
+        if re.search(r"\bABD['’]li\b", ' '.join(p)): err.append('%d: "ABD\'li" yerine "Amerikalı" yaz' % n)
+        if ph and Q[n - 1].get('o') and not (set(ph.lower().split()) - {Q[n - 1]['w'].lower()}) & set(re.findall(r"[^\W\d_][\w'’-]*", Q[n - 1]['o'].lower())): err.append('%d: öbek bu geçişte değil ("%s"); öteki geçişin satırına yaz' % (n, Q[n - 1]['o']))
         if not tr or len(tr) > 40 or not re.fullmatch(r"-?[^\W_][\w ,'’()-]*", tr): err.append('%d: karşılık boş, uzun ya da bozuk' % n)
         if ph and (m or not 2 <= len(ph.split()) <= 4 or Q[n - 1]['w'].lower() not in ph.lower().split() or ph.lower() not in S[Q[n - 1]['i']]['s'].lower()): err.append('%d: öbek cümlede yok, kelimeyi içermiyor ya da anlam numarası 0 değil' % n)
         R[n] = {'k': Q[n - 1]['k'], 'm': m, 'tr': tr, **({'st': T[m - 1]} if 0 < m <= len(T) else {}), **({'ph': ph} if ph else {})}

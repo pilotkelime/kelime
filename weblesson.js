@@ -70,7 +70,7 @@ function webCredit(x){const m=WEB_CRE.exec(x);if(m&&(WEB_AG.test(m[0])||/^[.!?�
 function webCleanLines(text){const out=[],seen=new Set();let prev='';
  for(let line of text.split('\n')){line=line.replace(/\s+/g,' ').trim();
   if(!line){if(out.length&&out[out.length-1]!=='')out.push('');continue}
-  if(WEB_JUNK_FULL.test(line))continue;
+  if(WEB_JUNK_FULL.test(line)||window.lxJunkLine&&lxJunkLine(line))continue;
   if(WEB_JUNK_START.test(line)&&wc(line)<=18)continue;
   if(/^(https?:\/\/|www\.)\S+$/i.test(line)||/^\S+@\S+\.\S+$/.test(line))continue;
   if((line.match(/ [|•·»] /g)||[]).length>=2&&wc(line)<=20)continue; // menü kırıntısı
