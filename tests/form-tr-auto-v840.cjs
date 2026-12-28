@@ -12,7 +12,7 @@ await p.addInitScript(()=>Object.defineProperty(Navigator.prototype,'onLine',{co
  const v=(/value='(\w+)'/.exec(Q)||[])[1];return js({files:v?[...F.values()].filter(f=>f.appProperties&&f.appProperties.lexoraGemOut===v).map(f=>({id:f.id,name:f.name})):[]})});
 await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&window.lxTxt);
 const L=['en','de','ru'];
-await p.evaluate(()=>{for(const[k,t]of[['lexora-gemouttok','FILE'],['lexora-gemtok','RO']])localStorage.setItem(k,JSON.stringify({tok:t,exp:Date.now()+36e5}));localStorage.setItem('lexora-gclient','x');localStorage.setItem('lexora-gemdrive-on','1');D.words={};
+await p.evaluate(()=>{for(const[k,t]of[['lexora-gemouttok','FILE'],['lexora-gemtok','RO']])localStorage.setItem(k,JSON.stringify({tok:t,exp:Date.now()+36e5}));localStorage.setItem('lexora-gclient','x');localStorage.setItem('lexora-gsynclast',localStorage.getItem('lexora-gsynclast')||'1')/* v1159 */;localStorage.setItem('lexora-gemdrive-on','1');D.words={};
  for(const l of['en','de','ru']){const W=(w,x={})=>D.words[l+':'+w]={w,l,s:1,lv:1,tr:'anlam '+w,en:'syn',...x};
   W('scrape',{tr:'kazımak, sıyırmak / sıyrık',en:'scratch / graze',ex:'Scrape the pan.',img:'a.jpg',imgs:['a.jpg','b.jpg'],lv:3,hint:'ipucu',pos:'Verb / Noun',cfx:1,aiSenses:[{ex:'Scrape the pan.',tr:'a'},{ex:'A scrape.',tr:'b'}]});
   W('scraping',{tr:'kazımak / zar zor geçinmek',en:'x',of:l+':scrape',sc:{t:2,ivl:9,due:5,reps:4,lapses:1,fac:2500,step:0},seen:[{s:'c'}]});W('scraped',{tr:'kazımak',en:'y',of:l+':scrape'});W('degisen',{tr:'eski',en:'z',of:l+':scrape'});

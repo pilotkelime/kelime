@@ -23,7 +23,7 @@ const root=path.resolve(__dirname,'..'),zip=process.env.JSZIP_BROWSER||path.join
   await p.evaluate(async()=>{
    D.words={'en:box':{w:'box',imgs:['one.jpg']}};D.texts=[];delete D.lastBackup;
    await putImgs([['one.jpg',new Blob(['hello'])],['two.jpg',new Blob(['world'])],['t:skip',new Blob(['skip'])]]);
-   localStorage.setItem('lexora-gclient','demo.apps.googleusercontent.com');
+   localStorage.setItem('lexora-gclient','demo.apps.googleusercontent.com');localStorage.setItem('lexora-gsynclast','1');
    window.calls=[];window.shares=[];
    navigator.canShare=()=>true;
    navigator.share=async payload=>{

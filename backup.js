@@ -256,6 +256,7 @@ const lxZip=(()=>{
   setInterval(()=>{if(job&&['active','waiting','auth'].includes(job.state))wake()},12000)
  }
  function drive(){
+  if(window.lxDrvOk&&!lxDrvOk()){say(lxDrvNo);return}/* v1159 (E10): boş cihazın yedeği eski tam yedekleri çöpe attırmasın */
   if(busy||finished)return;
   const cid=localStorage.getItem('lexora-gclient');
   if(!cid){say('Önce Google Drive bağlantısını kur veya Paylaş’ı kullan.');return}

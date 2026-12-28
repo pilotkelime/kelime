@@ -200,7 +200,7 @@ function dSelDel(){if(!dSel||!dSel.size)return;const ks=[...dSel].filter(k=>D.wo
 function lxEmptyWords(l){const T=v=>String(v==null?'':v).replace(/<[^>]*>/g,'').trim();{const out=[],W=D.words,p=l+':';for(const k in W){const w=W[k];if(w&&w.s!=3&&w.s!=1&&w.s!=2&&!w.lv&&k.startsWith(p)&&!k.includes('#')&&!w.addAt&&!(w.seen&&w.seen.length)&&!w.at&&!w.amod&&!w.of&&!w.sn&&!T(w.tr)&&!T(w.en)&&!w.note&&!T(w.ex)&&!w.img&&!(w.imgs&&w.imgs.length)&&!(w.aiSenses&&w.aiSenses.length)&&!(w.sc&&(w.sc.reps>0||w.sc.t>0)))out.push(k)}return out}}
 function lxEmptyClean(){const l=lang(),ks=lxEmptyWords(l);if(!ks.length)return;const names=ks.slice(0,8).map(k=>D.words[k].w||k.slice(3)).join(', ')+(ks.length>8?'…':'');
  if(!confirm(ks.length+' boş kayıt silinsin mi?\n'+names+'\nBunların anlamı, cümlesi, kartı ve resmi yok.'))return;
- const S=new Set(ks);for(const k of ks)delete D.words[k];for(const w of Object.values(D.words))if(w&&w.of&&S.has(w.of))delete w.of;
+ lxTrash.words(ks);/* v1159 (E10): bilerek silindiği belli olsun, eşitleme geri getirmesin */const S=new Set(ks);for(const k of ks)delete D.words[k];for(const w of Object.values(D.words))if(w&&w.of&&S.has(w.of))delete w.of;
  try{DV++}catch(_){}save();toast('🗑 '+ks.length+' boş kayıt silindi');draw()}
 function dSelAll(){const h=dhost();(h&&h._res||[]).forEach(x=>dSel.add(Array.isArray(x)?x[0]:x));dSelStart()}
 // v653: bayrak konunca sözlük satırı hemen yenilenir (renkli işaret anında görünür)

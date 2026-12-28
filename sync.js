@@ -8,6 +8,12 @@ const SKIP_REST=new Set(['dst','trash','uiAt','day','texts','words','revlog','la
 const STOPPED='lexora-gstop',restNow=()=>Date.now()<(+localStorage.getItem(STOPPED)||0);
 // v808: GÖRÜNÜM ve kullanım tercihleri cihaza özeldir. Yeni cihaz ilk kez Drive'dakini alır; sonra eşitleme bu cihazdaki tercihi DEĞİŞTİRMEZ (yazılar kendiliğinden büyüyüp küçülmesin).
 const LOOK=new Set(['readerPrefs','shad','adUi','rdMode0','vtrLang','rdAutoKnown','rdAutoNext','vAutoSent','vCardResume','dictStudyN','libSort']);
+// v1159 (kılavuz E10, Pilot 28.12: "yeni cihazda eşitle deyince sıfırdan hesapmış gibi Drive'ı silmesin"): DRIVE KORUMASI.
+// lxDrvOk: bu cihaz Drive'a sözlük, depo ya da yedek yazabilir mi? İlk eşitlemesi hiç bitmemiş cihaz yazamaz; son eşitlemedeki kelimelerin çoğunu
+// kaybetmiş cihaz da yazamaz (sonraki eşitleme eksikleri Drive'dan geri getirir). Konuğun kendi hesabı ayrıdır.
+const GN='lexora-gn',CORE=['courses','hatalar','log','wcst','playlists','models'];let lastMe=null;
+window.lxDrvOk=()=>{if(typeof lxGuest==='function'&&lxGuest())return true;if(!(+localStorage.getItem(LAST)>0))return false;const n=+localStorage.getItem(GN)||0;return !(n>=100&&Object.keys(D&&D.words||{}).length<n*.8)};
+window.lxDrvNo='Önce bu cihazın eşitlemesi tamamlanmalı (Veri Merkezi → Şimdi eşitle). Drive’daki kayıtların korunuyor.';
 let busy=false,inter=false,seenDV=-1,seenPos=0,lastRun=0,stopReq=false,resumeWanted=false;
 // Device-local consent: opt in again after updating; manual sync never enables it.
 const AUTO_PREF='lexora-gauto';
@@ -112,7 +118,7 @@ const hardStop=e=>/^(DURDURULDU|GIRIS)$|Ağ hatası/.test(e&&e.message||'');
 async function list(full){
  const get=async u=>(await api(DAPI+u)).json(),soft=async f=>{try{return await f()}catch(e){if(hardStop(e))throw e;return null}};
  const cid=localStorage.getItem(CID),me=await soft(async()=>(await get('about?fields=user(permissionId)')).user.permissionId);
- let c=null;try{c=full||!me?null:await kvGet(LISTKV)}catch(e){}
+ lastMe=me;let c=null;try{c=full||!me?null:await kvGet(LISTKV)}catch(e){}
  if(c&&c.v===1&&c.tok&&c.cid===cid&&c.me===me&&Date.now()-c.at<7*864e5){
   const got=await soft(async()=>{let pt=c.tok,n=0;const exp=(await kvGet(EXPKV))||[],seen=new Set();const coreP=get('files?spaces=appDataFolder&pageSize=1000&q='+encodeURIComponent("name contains 'w-' or name contains 'wx-' or name = 'rest' or name = 'revlog' or name = 'gemref'")+'&fields=nextPageToken,files(id,name,size,appProperties)');coreP.catch(()=>{});
    for(;;){const j=await get('changes?spaces=appDataFolder&includeRemoved=true&pageSize=1000&pageToken='+encodeURIComponent(pt)+'&fields=nextPageToken,newStartPageToken,changes(fileId,removed,file(id,name,size,appProperties,trashed))');
@@ -353,6 +359,17 @@ async function runUnlocked(say,interactive,policy,recovering,mode){
  try{
   await refreshConflictPanel();say('Drive\'a bağlanılıyor…');markPending();const files=await list(recovering||pass.fresh),F={};markPending();
   base=(await kvGet('sync'))||{};base.wh=base.wh||{};base.wf=base.wf||{};base.wconf=base.wconf||{};base.sh=base.sh||{};base.rh=base.rh||{};base.im=base.im||{};
+  // v1159 (E10): bu cihaz daha önce başka bir Google hesabıyla eşitlendiyse iki hesabın verisi kendiliğinden karışmaz.
+  if(base.me&&lastMe&&base.me!==lastMe){if(!interactive||!confirm('Bu cihaz daha önce BAŞKA bir Google hesabıyla eşitlenmişti. Devam edersen bu cihazdaki kelimeler ve dersler şimdi seçtiğin hesaba da eklenir. Emin değilsen “İptal”e bas ve doğru hesabı seç.'))throw new Error('Bu cihaz başka bir Google hesabıyla eşitlenmişti. Drive’a hiçbir şey yazılmadı; doğru hesabı seç.');
+   for(const k in base)delete base[k];Object.assign(base,{wh:{},wf:{},wconf:{},sh:{},rh:{},im:{}});localStorage.removeItem(LAST);localStorage.removeItem(GN)}
+  if(lastMe)base.me=lastMe;
+  // yeni: ilk eşitlemesi hiç bitmemiş cihaz. Drive'da olan kaydın üzerine yazmaz, silmez; yalnız Drive'da olmayanı ekler. (Yedekten dönüşte "bu cihazdaki hâl kalsın" seçimi ayrıdır.)
+  const yeni=!recovering&&!pass.local&&!(+localStorage.getItem(LAST)>0);let kayip=false;
+  // kayip: kelimelerin ya da ayarların büyük kısmı bu cihazdan SİLİNMEDEN yok olmuş (bozuk ya da boşalmış veri). Silme sayılmaz, Drive'dan geri alınır. Kullanıcının sildiği kelime D.trash'te kayıtlıdır.
+  if(!recovering&&!pass.local){const W=D.words||{},bk=Object.keys(base.wh),T=new Set();for(const e of Array.isArray(D.trash)?D.trash:[])for(const k in e&&e.words||{})T.add(k);
+   const lost=bk.filter(k=>!(k in W)&&!T.has(k));if(lost.length>2000||lost.length>=20&&lost.length>bk.length*.2){kayip=true;for(const k of lost){delete base.wh[k];delete base.wf[k];delete base.wconf[k];delete base.sh['w-'+shard(k)]}}
+   if(base.rv!==undefined&&CORE.some(k=>base.rh[k]!==undefined&&(D[k]===undefined||k==='courses'&&!(D[k]||[]).length&&base.cn>1)))kayip=true;
+   if(kayip){delete base.rv;base.rh={};base.lg=null;delete base.rl;delete base.rls}}
   // v809: Drive'da aynı adla iki kayıt kalmışsa (yarım kalmış eski yükleme) hep son eşitlenen kopya kullanılır; bir onu bir öbürünü görüp boşuna indirip yüklemez.
   const known=n=>n==='rest'?base.rv:n==='revlog'?base.rl:n.startsWith('L-')?(base.th||{})[n.slice(2)]:n.startsWith('wx-')?((base.x||{}).f||{})[n.slice(3)]?.h:String(base.sh[n]||'').split('~')[0];
   for(const f of files){const o=F[f.name];if(!o||(o.appProperties||{}).h!==known(f.name))F[f.name]=f}
@@ -379,7 +396,7 @@ async function runUnlocked(say,interactive,policy,recovering,mode){
    const courseReady=async o=>{if(!o||!o.c||(D.courses||[]).some(c=>c&&c.id===o.c))return true;const r=await restOf();if(r.g.has(o.id))return false;const q=r.c.get(o.c);if(q&&!r.g.has(q.id)&&!G.has(q.id)){if(!(D.courses||[]).some(c=>c&&c.id===q.id)){D.courses=D.courses||[];D.courses.push(q)}return true}
     /* kurs iki cihazda ayrı eklenip birleştirilmişse ders kalan kursa bağlanır */if(q){const tw=(D.courses||[]).find(c=>c&&c.l===q.l&&c.n===q.n);if(tw){o.c=tw.id;return 'moved'}}return Date.now()-(o.mt||0)>864e5};
    await pool(down,5,async([id,rem,both])=>{const o=JSON.parse(await getText(rem.id));const rdy=await courseReady(o);if(!rdy){waitL++;return}const cur=(D.texts||[]).findIndex(x=>x&&x.id===id);
-     if(both&&cur>=0){const m=mergeLesson(D.texts[cur],o);if(o.c&&m.c!==D.texts[cur].c&&!(D.courses||[]).some(c=>c&&c.id===m.c))m.c=D.texts[cur].c;Object.keys(D.texts[cur]).forEach(k=>{if(!(k in m))delete D.texts[cur][k]});Object.assign(D.texts[cur],m);applied++;if(hj(D.texts[cur])===rem.appProperties.h){base.th[id]=rem.appProperties.h;lessonDone('Dersler alınıyor…')}else up.push([id,D.texts[cur],rem]);return}
+     if(both&&cur>=0&&!yeni){const m=mergeLesson(D.texts[cur],o);if(o.c&&m.c!==D.texts[cur].c&&!(D.courses||[]).some(c=>c&&c.id===m.c))m.c=D.texts[cur].c;Object.keys(D.texts[cur]).forEach(k=>{if(!(k in m))delete D.texts[cur][k]});Object.assign(D.texts[cur],m);applied++;if(hj(D.texts[cur])===rem.appProperties.h){base.th[id]=rem.appProperties.h;lessonDone('Dersler alınıyor…')}else up.push([id,D.texts[cur],rem]);return}
      if(cur>=0)D.texts[cur]=o;else{if(!D.texts)D.texts=[];try{window.lxHaz&&lxHaz.skip(id)/* öteki cihazın dersi burada yeniden hazırlatılmaz */}catch(e){}D.texts.push(o)}
      base.th[id]=rdy==='moved'?rem.appProperties.h:hj(o);applied++;lessonDone('Dersler alınıyor…')});
    await pool(up,4,async([id,t,rem])=>{const h=hj(t);await put('L-'+id,JSON.stringify(t),'application/json',rem&&rem.id,{h});base.th[id]=h;lessonDone('Dersler gönderiliyor…')});
@@ -394,7 +411,9 @@ async function runUnlocked(say,interactive,policy,recovering,mode){
   if(rrChanged||restLocalChanged){dirty=true;
    let R={};if(rrChanged){R=JSON.parse(await getText(rr.id));delete R.texts;delete R.day}
    const fin={},keys=new Set([...Object.keys(LR),...Object.keys(R),...Object.keys(base.rh)]);keys.delete('day');let diff=false;const own={};
-   for(const k of keys){const l=LR[k],r=R[k],rh2=hj(r);const d=rrChanged?decide(l,r,lrh[k],rh2,base.rh[k]):(l!==undefined?'L':'X');
+   for(const k of keys){const l=LR[k],r=R[k],rh2=hj(r);const d=rrChanged?((yeni||kayip)&&l!==undefined&&r!==undefined&&lrh[k]!==rh2&&lrh[k]!==base.rh[k]&&rh2!==base.rh[k]?'R':decide(l,r,lrh[k],rh2,base.rh[k])):(l!==undefined?'L':'X');
+    if(yeni&&rrChanged&&k==='gone'){if(r!==undefined){fin[k]=r;if(rh2!==lrh[k])restOps.push([k,r,lrh[k]])}continue}
+    if(yeni&&rrChanged&&LOOK.has(k)&&l!==undefined&&r!==undefined){own[k]=lrh[k];fin[k]=r;continue}
     if(rrChanged&&LOOK.has(k)&&l!==undefined){own[k]=lrh[k];if(r!==undefined&&lrh[k]===base.rh[k])fin[k]=r;else{fin[k]=l;if(lrh[k]!==rh2)diff=true}continue}
     /* v772: kart türleri kimliğe göre birleşir; bir tarafta olan tür silinmez (ortak kimlikte karar verilen taraf geçerli) */
     if(rrChanged&&k==='hatalar'&&typeof window.lxHataMerge==='function'&&l&&r&&typeof l==='object'&&typeof r==='object'&&!Array.isArray(l)&&!Array.isArray(r)&&lrh[k]!==rh2){const mg=window.lxHataMerge(l,r);fin[k]=mg;if(hj(mg)!==lrh[k])restOps.push([k,mg,lrh[k]]);if(hj(mg)!==rh2)diff=true;continue}
@@ -402,10 +421,10 @@ async function runUnlocked(say,interactive,policy,recovering,mode){
     /* v1143 (O77): ders hazırlığı kayıtları iki cihazda birleşir */if(rrChanged&&window.lxHazKeys&&lxHazKeys.has(k)&&l&&r&&lrh[k]!==rh2&&d==='L'&&rh2!==base.rh[k]){const mg=lxHazMerge(k,l,r);fin[k]=mg;if(hj(mg)!==lrh[k])restOps.push([k,mg,lrh[k]]);if(hj(mg)!==rh2)diff=true;continue}
     if(rrChanged&&k==='models'&&l&&r&&typeof l==='object'&&typeof r==='object'&&!Array.isArray(l)&&!Array.isArray(r)&&lrh[k]!==rh2){const mg=d==='R'?{...l,...r}:{...r,...l};fin[k]=mg;if(hj(mg)!==lrh[k])restOps.push([k,mg,lrh[k]]);if(hj(mg)!==rh2)diff=true;continue}
     if(rrChanged&&k==='gone'&&Array.isArray(r)&&lrh[k]!==rh2){const mg=[...new Set([...(Array.isArray(l)?l:[]),...r])];fin[k]=mg;restOps.push([k,mg,lrh[k]]);diff=true;continue}
-    if(rrChanged&&UNION.has(k)&&Array.isArray(l)&&Array.isArray(r)&&lrh[k]!==rh2){const G=new Set([...(Array.isArray(LR.gone)?LR.gone:[]),...(Array.isArray(R.gone)?R.gone:[])]);const ids=new Set(l.map(x=>x&&x.id)),rm=new Map(r.map(x=>[x&&x.id,x])),mg=l.map(x=>{const q=x&&rm.get(x.id);return q&&(q.mt||0)>(x.mt||0)?q:x}).concat(r.filter(x=>x&&!ids.has(x.id))).filter(x=>!(x&&G.has(x.id)));fin[k]=mg;restOps.push([k,mg,lrh[k]]);diff=true;continue}
+    if(rrChanged&&UNION.has(k)&&Array.isArray(l)&&Array.isArray(r)&&lrh[k]!==rh2){const G=new Set([...(!yeni&&Array.isArray(LR.gone)?LR.gone:[]),...(Array.isArray(R.gone)?R.gone:[])]);const ids=new Set(l.map(x=>x&&x.id)),rm=new Map(r.map(x=>[x&&x.id,x])),mg=l.map(x=>{const q=x&&rm.get(x.id);return q&&(yeni||(q.mt||0)>(x.mt||0))?q:x}).concat(r.filter(x=>x&&!ids.has(x.id))).filter(x=>!(x&&G.has(x.id)));fin[k]=mg;restOps.push([k,mg,lrh[k]]);diff=true;continue}
     if(d==='L'){fin[k]=l;if(rrChanged&&lrh[k]!==rh2)diff=true}else if(d==='R'){fin[k]=r;restOps.push([k,r,lrh[k]])}else if(rrChanged&&r!==undefined)diff=true}
    let nh=rrHash;if(!rr||diff||(!rrChanged&&restLocalChanged)){const str=JSON.stringify(fin);nh=h53(str);await put('rest',str,'application/json',rr&&rr.id,{h:nh})}
-   base.rv=nh;base.rh={};for(const k in fin)base.rh[k]=own[k]||hj(fin[k]);base.lg=fin.log?JSON.parse(JSON.stringify(fin.log)):null}
+   base.rv=nh;base.rh={};for(const k in fin)base.rh[k]=own[k]||hj(fin[k]);base.cn=Array.isArray(fin.courses)?fin.courses.length:0;base.lg=fin.log?JSON.parse(JSON.stringify(fin.log)):null}
   for(const[k,v,h]of restOps){if(hj(D[k])!==h){if(LR[k]&&statOp(k,v,LR.log))applied++;continue}D[k]=v;applied++}restOps=[];try{if(typeof lxModelsHeal==='function')lxModelsHeal()}catch(e){}
   if(rrChanged||restLocalChanged)await ckpt();
   // 1) kelimeler
@@ -460,7 +479,7 @@ async function runUnlocked(say,interactive,policy,recovering,mode){
    for(const k of keys){const l=L[k],r=R[k],rhh=hj(r);
     const d=remoteChanged?decide(l,r,lh[k],rhh,base.wh[k]):(l!==undefined?'L':'X');
     if(remoteChanged&&l!==undefined&&r!==undefined&&lh[k]!==rhh&&lh[k]!==base.wh[k]&&rhh!==base.wh[k]){
-     let m=mergeWord(l,r,base.wf[k],base.wh[k]);
+     let m=yeni?r:mergeWord(l,r,base.wf[k],base.wh[k]);
      if(!m){
       const record=conflictRecord(k,l,r,base.wh[k],rem.id),prior=base.wconf[k];
       if(sameConflict(prior,record)&&(prior.choice==='L'||prior.choice==='R')){m=prior.choice==='L'?l:r;chosen.push(prior)}
@@ -545,7 +564,7 @@ async function runUnlocked(say,interactive,policy,recovering,mode){
   // 3) tekrar geçmişi (birleşim)
   say('Tekrar geçmişi eşitleniyor…');
   const sig=a=>a.length+'-'+(a.length?a[a.length-1].t:0),rk=e=>e.t+'|'+e.k+'|'+(e.ty||'');
-  const rl=F.revlog,rlHash=rl&&rl.appProperties&&rl.appProperties.h,rlChanged=!!rlHash&&rlHash!==base.rl;
+  const rl=F.revlog,rlHash=rl&&rl.appProperties&&rl.appProperties.h,rlN=parseInt(base.rls,10)||0,rlChanged=!!rlHash&&(rlHash!==base.rl||(D.revlog||[]).length<rlN-20/* v1159 (E10): bu cihazdaki tekrar geçmişi kısalmışsa Drive'daki silinmez, geri alınır */);
   const lsig=sig(D.revlog||[]);let revMerged=null;
   if(rlChanged||lsig!==base.rls||(!rl&&(D.revlog||[]).length)){
    let rem2=[];if(rlChanged)rem2=JSON.parse(await getText(rl.id));
@@ -622,7 +641,7 @@ async function runUnlocked(say,interactive,policy,recovering,mode){
   if(mark)lxImgMarks(true);
   if(dirty||up.length||down.length||base.imChk!==imChk0)await kvPut('sync',base);
   if(applied||nd){save();try{await flush()}catch(e){}if(!document.body.classList.contains('reviewing')){try{draw()}catch(e){}}}
-  clearPending();seenDV=dvAtStart;seenPos=posAtStart;lastRun=Date.now();localStorage.setItem(LAST,String(lastRun));localStorage.removeItem(ERR);localStorage.removeItem('lexora-gneed');localStorage.setItem(ON,'1');
+  clearPending();seenDV=dvAtStart;seenPos=posAtStart;lastRun=Date.now();localStorage.setItem(LAST,String(lastRun));localStorage.setItem(GN,String(Object.keys(D.words).length));localStorage.removeItem(ERR);localStorage.removeItem('lexora-gneed');localStorage.setItem(ON,'1');
   return{words:Object.keys(D.words).length,batch:pass.count,noBase:noBaseN,stale:staleN,applied,up:nu,down:nd,sec:Math.round((Date.now()-t0)/1000)};
  }catch(e){
   try{if(base)await ckpt()}catch(x){clearPending();throw x}

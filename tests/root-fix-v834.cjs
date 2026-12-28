@@ -13,7 +13,7 @@ await p.addInitScript(()=>Object.defineProperty(Navigator.prototype,'onLine',{co
 await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&window.lxTxt);
 const card=(w,x={})=>({lemma:w,forms:w,pos:'Adverb',cefr:'B1',yds:false,freq:2,category:'Günlük',hint:'<b>x</b> ipucu',senses:[{tr:'bir',en:'one',def:'d',sentence:'The <b>'+w+'</b> 🏠 is here today again for us.',sentence_tr:'<b>Bir</b> burada.',image_prompt:'a',from:1},{tr:'iki',en:'two',def:'d',sentence:'Two <b>'+w+'</b> 🌳 are there now for us.',sentence_tr:'<b>İki</b> orada.',image_prompt:'b',from:2}],...x});
 const L=['en','de','ru'];
-await p.evaluate(()=>{for(const[k,t]of[['lexora-gemouttok','FILE'],['lexora-gemtok','RO']])localStorage.setItem(k,JSON.stringify({tok:t,exp:Date.now()+36e5}));localStorage.setItem('lexora-gclient','x');localStorage.setItem('lexora-gemdrive-on','1');D.words={};D.gemDrive={seen:{},last:Date.now()};
+await p.evaluate(()=>{for(const[k,t]of[['lexora-gemouttok','FILE'],['lexora-gemtok','RO']])localStorage.setItem(k,JSON.stringify({tok:t,exp:Date.now()+36e5}));localStorage.setItem('lexora-gclient','x');localStorage.setItem('lexora-gsynclast',localStorage.getItem('lexora-gsynclast')||'1')/* v1159 */;localStorage.setItem('lexora-gemdrive-on','1');D.words={};D.gemDrive={seen:{},last:Date.now()};
  const full={tr:'anlam',en:'syn',ex:'Bir cümle burada.',extr:'çeviri',img:'a.jpg',imgs:['a.jpg','b.jpg'],note:{mid:'m',f:['x','<img src="a.jpg">']},hint:'ipucu',cfx:1};
  for(const l of['en','de','ru']){const W=(w,x={})=>D.words[l+':'+w]={w,l,s:1,lv:1,tr:'anlam '+w,...x};
   W('not',full);W('note',full);W('mist',full);W('kok',full);

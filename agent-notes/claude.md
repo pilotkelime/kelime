@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## AÇIK İŞLER (Pilot: "hiçbir işi atlama, sorduğumda hızlı cevap ver" — 23.12 12:06; her oturumda ÖNCE burayı oku, biten işi buradan sil)
+- v1162 DRIVE KORUMASI (Pilot 28.12 21:25, E10): lxDrvOk() = lexora-gsynclast var ve kelime sayısı son eşitlemenin (lexora-gn) %80'inden az değil. Drive'a yazan YENİ her yol bu kapıdan geçmeli. sync.js'te yeni = ilk eşitleme bitmemiş, kayip = silinmeden kaybolmuş. Testlerde Drive'a yazan telefon için lexora-gsynclast konmalı. NEDEN: Pilot'un bilgisayarındaki Chrome ilk indirme bitmeden ana sözlük parçalarını ve metin paketlerini gönderdi (içerik tamdı, zarar yok).
 - SIRADA (Pilot 28.12 17:53, "daha sonra yapılacak işler arasında olsun"): Claude sınırı dolunca dersleri bilgisayardaki Antigravity (Gemini) ile API'siz hazırlama denemesi; Claude olmadan başlayabiliyor mu bak. Şimdi başlama.
 - v1151 HOPARLÖR (Pilot 28.12 18:33, K6): .lxs satırının onclick'i içindeki hoparlör tıklamasını yutuyordu; LX_TOGJS düğmeleri geçer.
 - v1150 KARTTA OLMAYAN ANLAMIN SEVİYESİ (Pilot 28.12 18:10, O87): umean.lv; tek kapı lxUmPend/lxUmSet/lxUmLv (sozlukekle.js), lxUmDone karta girince seviyeyi anlama yazar. P.df takılması gönderme düğmesini gizliyordu (lxHaz.link).

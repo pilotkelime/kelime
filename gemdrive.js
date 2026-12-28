@@ -180,13 +180,13 @@ const mine=async(t,tag)=>((await fapi(t,DV3+'?q='+q("trashed=false and appProper
 const MF='application/vnd.google-apps.folder';let rootP=null;
 const mkdir=async(t,tag,name,up)=>{const f=await mine(t,tag);if(f)return f.id;return(await fapi(t,DV3+'?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,mimeType:MF,...(up?{parents:[up]}:{}),appProperties:{lexoraGemOut:tag}})})).id};
 const home=t=>rootP=rootP||mkdir(t,'home','Lexora Otomasyon').catch(e=>{rootP=null;throw e});
-async function outPut(t,dir,tag,name,blob,type){const f=await mine(t,tag),meta=f?{}:{name,parents:[dir],appProperties:{lexoraGemOut:tag}},bd='lx'+Math.random().toString(36).slice(2);
+async function outPut(t,dir,tag,name,blob,type){if(window.lxDrvOk&&!lxDrvOk())throw new Error(lxDrvNo);/* v1159 (E10) */const f=await mine(t,tag),meta=f?{}:{name,parents:[dir],appProperties:{lexoraGemOut:tag}},bd='lx'+Math.random().toString(36).slice(2);
  return fapi(t,UP3+(f?'/'+f.id:'')+'?uploadType=multipart&fields=id',{method:f?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:new Blob(['--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+bd+'\r\nContent-Type: '+type+'\r\n\r\n',blob,'\r\n--'+bd+'--'])})}
 let outBusy=false;const calm=()=>['lib','dict','bak','repair','settings','stats','course'].includes(tab)&&!document.body.classList.contains('reviewing')&&!window._lxSlotList;
 // v900: Pilot'un Drive'ında bu klasör, yedekler ve Yüklenecek/Anki klasörleri "Lexora" klasörünün içine taşındı; uygulama hepsini etiket ya da adla bulur, yeri fark etmez.
 // Hangi diller: "Yüklenecek" klasörü olan diller (yoksa İngilizce + Almanca)
 const outLangs=()=>{const a=(st().langs||[]).filter(x=>LN[x]);const L=a.length?a:['en','de'],c=typeof lang==='function'?lang():'';/* seçili dil önce, ötekiler sırayla */return L.includes(c)?[c,...L.filter(x=>x!==c)]:L};
-async function sendOut(inter,force){if(konuk())return null;if(outBusy||typeof D==='undefined'||!window.booted||typeof lxSlotList!=='function')return null;if(!inter&&!calm())return null;outBusy=true;const O=outSt();let sent=0;
+async function sendOut(inter,force){if(konuk())return null;if(window.lxDrvOk&&!lxDrvOk()){if(inter)toast(lxDrvNo);return null}if(outBusy||typeof D==='undefined'||!window.booted||typeof lxSlotList!=='function')return null;if(!inter&&!calm())return null;outBusy=true;const O=outSt();let sent=0;
  const say=m=>{const e=document.getElementById('lxGemOutInfo');if(e)e.textContent=m||outInfo()};
  try{let t=null,dir=null;
   const all0=outLangs();for(const l of all0){const o=O[l]||{},R=typeof lxRedSlots==='function'?lxRedSlots(l):new Map(),rs=[...R].map(x=>x[0]+x[1]).sort().join('|');
@@ -231,7 +231,7 @@ function txStats(){const T=(typeof D!=='undefined'&&D.txtOut)||{},f=n=>Number(n|
 function txNote(){const T=(typeof D!=='undefined'&&D.txtOut)||{};return [T.wait,T.err,T.aud?'Anlam denetimi bekleyen: '+Number(T.aud).toLocaleString('tr')+' kart.'+(T.dn&&T.dn.sum?' Denetlenen: '+Number(T.dn.sum[0]).toLocaleString('tr')+', düzeltilen: '+Number(T.dn.sum[1]).toLocaleString('tr')+'.':''):'',T.em&&T.em.sum?'Emojisi bakılan: '+Number(T.em.sum[0]).toLocaleString('tr')+', düzeltilen: '+Number(T.em.sum[1]).toLocaleString('tr')+'.':''].filter(Boolean).join(' ')||(T.gaps===undefined?'Henüz bakılmadı.':T.gaps?'Senin yapman gereken bir şey yok.':'Metni eksik kart yok.')}
 async function dirs(t){const up=await home(t);return{out:await mkdir(t,'txdir','Metni Düzeltilecek',up),inn:await mkdir(t,'txin','Metni Tamamlananlar',up)}}
 let txDV=-1;
-async function sendText(inter,quiet){if(konuk())return null;if(txBusy||typeof D==='undefined'||!window.booted||typeof lxTextGaps!=='function')return null;if(!inter&&(!calm()||txDV===DV))return null;txBusy=true;const T=tx();let packs=0;
+async function sendText(inter,quiet){if(konuk())return null;if(window.lxDrvOk&&!lxDrvOk()){if(inter)toast(lxDrvNo);return null}if(txBusy||typeof D==='undefined'||!window.booted||typeof lxTextGaps!=='function')return null;if(!inter&&(!calm()||txDV===DV))return null;txBusy=true;const T=tx();let packs=0;
  try{/* v946 (kılavuz Ç2): önce sözlük deposu; hazır kartı olan kelime Claude'a gönderilmez */try{if(window.lxSozluk)await lxSozluk.pending()}catch(e){}const dv=DV,GI=await lxTextGaps(),now=Date.now();
   for(const k of Object.keys(T.sent))if(!GI.has(k))delete T.sent[k];
   const Y=lxYellow(),isY=k=>Y.has(k),um=k=>window.lxUmSig?lxUmSig(D.words[k]):'',isP=k=>isY(k)||!!um(k)||D.words[k].src==='elle'&&now-(D.words[k].addAt||0)<TNEW/* v943: elle eklenen kelime/anlam da beklemez */,trev=k=>lxTextRev(D.words[k])+um(k)+(isY(k)?'s':''),wait=[];/* v829: bayrak konunca kart daha önce gönderilmiş olsa da yeniden gider */T.first=T.first||{};for(const k of Object.keys(T.first))if(!GI.has(k))delete T.first[k];
@@ -355,7 +355,7 @@ let ekBusy=false;const EKT='lexora-depoek2',EKMAX=8;
 window.lxOrtakDers=x=>!!x&&(!!x.yt||!!x.lqid||/^(web|wp|youtube|lingq)/.test(x.src||''));
 const ekLesson=(t,i)=>{const o={n:String(t.n||'').slice(0,200),lqid:lxDepoId(t),pos:t.so!=null?t.so:i};if(/^https:/.test(t.au||''))o.au=t.au;if(t.yt)o.yt=t.yt;if(t.dur)o.dur=t.dur;if(t.lvl)o.lvl=t.lvl;if(Array.isArray(t.cues)&&t.cues.length)o.cues=t.cues;
  const tr=t.trs&&typeof t.trs==='object'?t.trs:null;if(tr&&Object.keys(tr).length)o.trs=tr;o.t=String(t.t||'');return o};
-window.lxDepoPush=async function(inter){if(konuk())return null;if(ekBusy||typeof D==='undefined'||!window.booted||!window.depoDebug||!inter&&!calm())return null;ekBusy=true;let sent=0;
+window.lxDepoPush=async function(inter){if(konuk())return null;if(window.lxDrvOk&&!lxDrvOk())return null;if(ekBusy||typeof D==='undefined'||!window.booted||!window.depoDebug||!inter&&!calm())return null;ekBusy=true;let sent=0;
  try{const main=await depoDebug.main();if(!main||!main.courses.length)return null;const K=new Set(main.courses.map(c=>c.k)),N=new Set(main.courses.map(c=>c.l+':'+c.n)),by=new Map();for(const t of D.texts){if(!t||t.keys||!String(t.t||'').trim()&&!t.au&&!t.yt)continue;let a=by.get(t.c);if(!a)by.set(t.c,a=[]);a.push(t)}
   const L=D.courses.filter(c=>!c.hx/* v895: My Mistakes kişisel, depoya gitmez */&&by.has(c.id)&&!K.has(c.l+':'+lxDepoId(c))&&!N.has(c.l+':'+c.n));if(!L.length){localStorage.setItem(EKT,JSON.stringify({at:Date.now(),n:0,left:0}));return 0}
   const t=await ftok(inter),dir=await mkdir(t,'ekdir','Depo Ekleri',await home(t)),ix=await mine(t,'ekix');let ek={v:2,courses:[]};if(ix){const r=await getAgain(DV3+'/'+ix.id+'?alt=media',{headers:{Authorization:'Bearer '+t}});if(!r.ok)throw new Error('Drive yanıtı '+r.status);const j=await r.json();if(j&&Array.isArray(j.courses))ek=j}
@@ -370,7 +370,7 @@ window.lxDepoPush=async function(inter){if(konuk())return null;if(ekBusy||typeof
   if(ch)await outPut(t,dir,'ekix','lexora-depo-ek.json',new Blob([JSON.stringify({v:2,at:Date.now(),courses:[...E.values()]})]),'application/json');
   localStorage.setItem(EKT,JSON.stringify({at:left?0:Date.now(),n:E.size,left}));if(sent&&inter)toast('📚 '+sent+' kursun depoya eklendi.');return sent}
  catch(e){try{localStorage.setItem(EKT,JSON.stringify({at:0,err:String(e&&e.message||e).slice(0,120)}))}catch(z){}return null}finally{ekBusy=false}};
-window.lxAnaPush=async()=>{if(konuk()||!window.lxAna)return 0;let t=null,dir=null;return lxAna.push(async(l,n,s)=>{t=await ftok(false);dir=dir||await mkdir(t,'ekdir','Depo Ekleri',await home(t));await outPut(t,dir,'ana_'+l+'_'+n,'lexora-ana-sozluk-'+l+'-'+String(n).padStart(2,'0')+'.json',new Blob([s]),'application/json')},calm)};
+window.lxAnaPush=async()=>{if(konuk()||!window.lxAna||window.lxDrvOk&&!lxDrvOk())return 0;let t=null,dir=null;return lxAna.push(async(l,n,s)=>{t=await ftok(false);dir=dir||await mkdir(t,'ekdir','Depo Ekleri',await home(t));await outPut(t,dir,'ana_'+l+'_'+n,'lexora-ana-sozluk-'+l+'-'+String(n).padStart(2,'0')+'.json',new Blob([s]),'application/json')},calm)};
 const ekDue=()=>{try{const s=JSON.parse(localStorage.getItem(EKT)||'{}');return Date.now()-(s.at||0)>6*3600e3}catch(e){return true}};
 // v835: "Eşitle" tek düğme: eşitleme bitince otomasyon kutuları da işlenir (telefondaki yeni kelime/bayraklar Drive'a, hazır metin/resim/kök düzeltmeleri telefona)
 window.lxAutoCycle=async()=>{if(!localStorage.getItem(CID)||!allowed())return;for(const f of[()=>sendOut(false,true),()=>sendText(false),()=>run(false),()=>sendText(false),()=>window.lxGramDepo&&lxGramDepo.send(false),()=>window.lxGramDepo&&lxGramDepo.take(false),()=>window.lxCumAnlam&&lxCumAnlam.take(false),()=>window.lxCumAnlam&&lxCumAnlam.send(false),()=>lxDepoPush(false),()=>lxAnaPush(),()=>qAuto(),()=>window.lxYedek&&lxYedek.auto()]){try{await f()}catch(e){}}};
@@ -396,7 +396,7 @@ async function qDir(t){const f=((await fapi(t,DV3+'?q='+q("trashed=false and mim
  return(await fapi(t,DV3+'?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Lexora Yedekleri',mimeType:MF,appProperties:{lexoraHome:'1'}})})).id}
 async function qBackup(inter){if(qbBusy)return null;if(typeof D==='undefined'||!window.booted||localStorage.getItem('lexora-restore-paused')==='1'&&!inter)return null;qbBusy=true;const S=qSt();
  try{qSay('Hazırlanıyor…');const t=await ftok(inter),n0=Object.keys(D.words||{}).length;if(n0<10)throw new Error('Yedeklenecek kelime yok.');
-  let f=await qFile(t);const was=+((f&&f.appProperties||{}).n)||0;
+  let f=await qFile(t);/* v1159 (E10): ilk eşitlemesi bitmemiş cihaz var olan yedeğin üzerine yazmaz */if(f&&window.lxDrvOk&&!(+localStorage.getItem('lexora-gsynclast')>0)&&!konuk())throw new Error(lxDrvNo);const was=+((f&&f.appProperties||{}).n)||0;
   // Kelimelerin büyük kısmı bir anda kaybolduysa kendiliğinden yedek alınmaz: sağlam yedeğin üstüne bozuk veri yazılmasın
   if(was&&n0<was*.7){if(!inter){S.err='Kelime sayısı çok azaldığı için otomatik yedek durdu ('+was.toLocaleString('tr')+' → '+n0.toLocaleString('tr')+'). Doğruysa “Yedek al”a bas.';return null}
    if(!confirm('Son yedekte '+was.toLocaleString('tr')+' kelime vardı, şimdi '+n0.toLocaleString('tr')+' var. Yine de bu hâli yedeklensin mi? Önceki yedek Geri yükle’de kalır.'))return null}

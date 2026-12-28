@@ -88,7 +88,7 @@ async function until(f,n=300){for(let i=0;i<n;i++){if(await f())return;await sle
  let p=await open();
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.evaluate(async()=>{
-  localStorage.setItem('lexora-gclient','test.apps.googleusercontent.com');
+  localStorage.setItem('lexora-gclient','test.apps.googleusercontent.com');localStorage.setItem('lexora-gsynclast','1');
   window.google={accounts:{oauth2:{initTokenClient:c=>({requestAccessToken(){c.callback({access_token:'test-only',expires_in:3600})}})}}};
   const big=n=>new Blob([new Uint8Array(1500).fill(n)]);
   await putImgs([['A.jpg',big(1)],['B.jpg',big(2)],['C.jpg',big(3)]]);
