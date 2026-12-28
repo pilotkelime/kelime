@@ -462,7 +462,7 @@ window.rdPen=(()=>{let st=null,raf=0;const pen=()=>{let p=document.getElementByI
  const SK='lexora-ttshiz',SP=()=>{try{return JSON.parse(localStorage.getItem(SK)||'{}')||{}}catch(_){return{}}};
  function start(el,text,rate,key){stop();if(!el)return;const ws=[...el.querySelectorAll('.w')];if(!ws.length)return;let ptr=0;const low=text.toLowerCase();const at=ws.map(w=>{const i=low.indexOf(w.textContent.toLowerCase(),ptr);const k=i<0?ptr:i;ptr=k+w.textContent.length;return k});
   const us=[];let sum=UN(text.slice(0,at[0]));at.forEach((a,i)=>{us.push(sum);sum+=Math.max(.2,UN(text.slice(a,at[i+1]??text.length)))});
-  st={el,ws,at,us,tot:sum,rate:rate||1,key:key||'',k:(SP()[key||'']||.17)/(rate||1),q0:performance.now(),t0:0,ci:-1,ciAt:0,lk:null,x:null};loop()}
+  st={el,ws,at,us,gi:el.dataset.gi,tot:sum,rate:rate||1,key:key||'',k:(SP()[key||'']||.17)/(rate||1),q0:performance.now(),t0:0,ci:-1,ciAt:0,lk:null,x:null};loop()}
  /* sesi okuyan motor ve konuşma hızı; ses değişince o sesin kendi hızı kullanılır */function voice(key){if(st&&key&&key!==st.key){st.key=key;st.k=(SP()[key]||.17)/st.rate}}
  function begin(){if(st&&!st.t0)st.t0=st.b0=performance.now()}
  function mark(ci,name){if(!st||ci==null||name==='sentence')return;begin();if(ci<st.ci||!ci)return;st.ci=ci;st.ciAt=performance.now()}
@@ -472,7 +472,9 @@ window.rdPen=(()=>{let st=null,raf=0;const pen=()=>{let p=document.getElementByI
   if(st.ci>0){let k=0;while(k<st.at.length-1&&st.at[k+1]<=st.ci)k++;const e=(now-st.ciAt)/1000/st.k,w=(st.us[k+1]??st.tot)-st.us[k],p=st.us[k]+e;/* bildirilen kelimeyi en çok bir kelime aşar; bildirim kesilirse çizgi donmaz, süreyle sürer */if(e>Math.max(3.5,w*1.9)){st.ci=0;st.t0=st.ciAt-(st.us[k]-st.us[0])*st.k*1000;return p}return Math.min(p,(st.us[k+2]??st.tot)-.01)}
   return st.us[0]+(now-st.t0)/1000/st.k}
  function stop(){st=null;cancelAnimationFrame(raf);hide();unmark()}
- function loop(){raf=requestAnimationFrame(loop);if(!st||!st.el.isConnected||!rdOn||tab!=='lesson'){if(!rdOn||tab!=='lesson')stop();return}
+ /* v1141: okurken metin yeniden çizilirse (çeviri, anlam, ders hazırlığı geldi) çizgi donmaz, aynı cümlenin yeni hâline bağlanır */
+ function again(){const g=st.gi,el=mode==='sent'?document.querySelector('#txt'):g!=null&&document.querySelector('#txt .ss[data-gi="'+g+'"]'),ws=el?[...el.querySelectorAll('.w')]:[];if(!ws.length||ws.length!==st.ws.length||ws.some((w,i)=>w.textContent!==st.ws[i].textContent))return false;st.el=el;st.ws=ws;st.lk=st.pl=null;st.x=null;if(mode!=='sent')el.classList.add('on');return true}
+ function loop(){raf=requestAnimationFrame(loop);if(!rdOn||tab!=='lesson'){stop();return}if(!st)return;if(!st.el.isConnected&&!again()){hide();unmark();return}
   const P=readerPrefs();if(!P.wordFollow||P.wordStyle==='off'||P.wordStyle==='sentence'||document.querySelector('#sh2,#sh:not(:empty)')){hide();unmark();return}
   const now=performance.now();let pos=Math.min(where(now),st.tot-.01);pos=Math.max(pos,st.last||0);st.last=pos;let i=0;while(i<st.us.length-1&&st.us[i+1]<=pos)i++;
   const A=st.ws[i];// v646: C · Kelime atlama ve Kelime zemini: okunan kelime işaretlenir (çizgi yok)
@@ -481,10 +483,11 @@ window.rdPen=(()=>{let st=null,raf=0;const pen=()=>{let p=document.getElementByI
   const h=ra.height||20,rb=B&&B.getClientRects()[0],sameLine=rb&&Math.abs(rb.top-ra.top)<h*.6;const hx=sameLine?ra.left+(rb.left-ra.left)*u:ra.left+ra.width*u;
   if(ra.bottom<0||ra.top>innerHeight-60){hide();return}
   try{const hit=document.elementFromPoint(Math.min(innerWidth-2,Math.max(2,ra.left+ra.width/2)),ra.top+Math.min(h/2,10));if(hit&&hit!==A&&!A.contains(hit)&&!hit.contains(A)){hide();return}}catch(_){}
-  const gp=A.classList.contains('hasgl')?lxGlPad()*(parseFloat(getComputedStyle(A).fontSize)||18):0,ref=st.el.getBoundingClientRect().top,y0=ra.bottom-gp+1,lk=Math.round((A.offsetTop||0)/Math.max(8,h*.6));
+  const gp=A.classList.contains('hasgl')?lxGlPad()*(parseFloat(getComputedStyle(A).fontSize)||18):0,er=st.el.getBoundingClientRect(),ref=er.top,y0=ra.bottom-gp+1,lk=Math.round((A.offsetTop||0)/Math.max(8,h*.6));if(st.eh!==Math.round(er.height)){st.eh=Math.round(er.height);st.lk=null}/* anlam ya da çeviri gelince satırlar kayar, yükseklik yeniden ölçülür */
   const same=st.lk===lk&&st.x!=null;st.off=same?Math.min(st.off,y0-ref):y0-ref;st.lk=lk;st.x=same&&Math.abs(hx-st.x)<300?st.x+(hx-st.x)*.55:hx;
   const w=Math.max(110,Math.min(200,h*5.5)),lf=st.x-w*.82,par=st.el.getBoundingClientRect(),/* v982: çizgi yazının başladığı yerden başlar, kutunun iç boşluğuna taşmaz */pl=st.pl??(st.pl=parseFloat(getComputedStyle(st.el).paddingLeft)||0),cl=Math.max(0,par.left+pl-lf),cr=Math.max(0,lf+w-par.right-4),p=pen();
-  p.style.display='block';p.style.width=w+'px';p.style.clipPath='inset(0 '+cr.toFixed(1)+'px 0 '+cl.toFixed(1)+'px)';p.style.transform='translate('+lf.toFixed(1)+'px,'+(ref+st.off).toFixed(1)+'px)'}
+  if(p.parentElement!==document.body)document.body.append(p);p.classList.remove('glide','fadein');/* v1141 (O74, Pilot 28.12 15:45: "çizgiyi kaydırdın"): çizgi sayfaya bağlıdır (absolute); sayfa kaydığı kadar eklenmezse yazının üstünden geçer */const o0=(getComputedStyle(document.body).position==='static'?document.documentElement:document.body).getBoundingClientRect();
+  p.style.display='block';p.style.width=w+'px';p.style.clipPath='inset(0 '+cr.toFixed(1)+'px 0 '+cl.toFixed(1)+'px)';p.style.transform='translate('+(lf-o0.left).toFixed(1)+'px,'+(ref+st.off-o0.top).toFixed(1)+'px)'}
  return{start,mark,stop,begin,done,voice,units:UN,at:()=>{if(!st)return-1;let i=0;while(i<st.us.length-1&&st.us[i+1]<=(st.last||0))i++;return i}}})();
 // v645: sesli okumada sayfa/cümle bitince kendiliğinden sonrakine geçip okumaya devam (Okuma > Sesli okuma > "Bitince otomatik devam et", varsayılan açık)
 function rdAutoNextGo(x){if(D.rdAutoNext===false)return false;let go=null;
