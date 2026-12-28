@@ -4,7 +4,8 @@
 (function(){
 const T=s=>{const o={};s.trim().split('\n').forEach(l=>{const i=l.indexOf(':');o[l.slice(0,i).trim()]=l.slice(i+1).trim()});return o};
 /* ayrılan (de) ve dönüşlü (es) fiiller: sözlük biçimi → karşılıklar; birden çoksa çeviri seçer */
-const VB={de:T(`anrufen:telefon etmek|aramak
+const VB={en:T(`can't bear:dayanamamak|katlanamamak
+can't stand:dayanamamak|katlanamamak|tahammül edememek`),de:T(`anrufen:telefon etmek|aramak
 anfangen:başlamak
 ankommen:varmak|gelmek
 annehmen:kabul etmek|varsaymak
@@ -223,11 +224,28 @@ prepararse:hazırlanmak
 alegrarse:sevinmek
 callarse:susmak
 reunirse:buluşmak|toplanmak
-reírse:gülmek`)};
+reírse:gülmek
+tener hambre:aç olmak|acıkmak
+tener sed:susamak
+tener frío:üşümek
+tener calor:sıcaklamak
+tener sueño:uykusu gelmek
+tener miedo:korkmak
+tener razón:haklı olmak
+tener prisa:acelesi olmak
+tener suerte:şanslı olmak
+tener cuidado:dikkat etmek
+tener que:-mek zorunda olmak
+hacer frío:hava soğuk olmak
+hacer calor:hava sıcak olmak
+hacer sol:hava güneşli olmak
+hacer viento:rüzgârlı olmak
+hacer buen tiempo:hava güzel olmak
+hacer mal tiempo:hava kötü olmak`)};
 /* çeviride karşılığı görünmeyen küçük kelimeler: ne işe yaradığı yazılır. YALNIZ servisin karşılığı çeviriye uymuyorsa kullanılır (das → "bu" çeviride geçiyorsa "bu" kalır) */
 const ART='belirli artikel',FW={
  en:T(`the:${ART}\na:bir\nan:bir\nof:-in, -ın\nat:-de, -da\nto:-e, -a\nfrom:-den, -dan\nin:içinde\non:üzerinde\nis:-dır (olmak)\nare:-dır (olmak)\nwas:idi (olmak)\nwere:idi (olmak)`),
- de:T(`der:${ART}\ndie:${ART}\ndas:${ART}\nden:${ART}\ndem:${ART}\ndes:${ART}\nein:bir\neine:bir\neinen:bir\neinem:bir\neiner:bir\neines:bir\nsich:kendi (dönüşlü)\nmein:benim\nmeine:benim\nmeinen:benim\nmeinem:benim\nmeiner:benim\ndein:senin\ndeine:senin\ndeinen:senin\ndeinem:senin\ndeiner:senin\nsein:onun\nseine:onun\nseinen:onun\nseinem:onun\nseiner:onun\nseines:onun\nihr:onun, onların\nihre:onun, onların\nihren:onun, onların\nihrem:onun, onların\nihrer:onun, onların\nunser:bizim\nunsere:bizim\nunseren:bizim\nunserem:bizim\neuer:sizin\neure:sizin\nmir:bana\nmich:beni\ndir:sana\ndich:seni\nihm:ona\nihn:onu\nihnen:onlara\nuns:bizi, bize\neuch:sizi, size\nauf:üzerinde\nin:içinde\nim:içinde\nam:-de, -da\nan:-de, -da\num:-de (saatte)\nzu:-e, -a\nzum:-e, -a\nzur:-e, -a\nvon:-den, -dan\nvom:-den, -dan\naus:-den, -dan\nmit:ile\nbei:yanında\nist:-dır (olmak)\nsind:-dır (olmak)\nwar:idi (olmak)\nwaren:idi (olmak)\nliegt:durmak, bulunmak\nliegen:durmak, bulunmak\nlag:durmak, bulunmak\nlagen:durmak, bulunmak\nsteht:durmak, bulunmak`),
+ de:T(`der:${ART}\ndie:${ART}\ndas:${ART}\nden:${ART}\ndem:${ART}\ndes:${ART}\nein:bir\neine:bir\neinen:bir\neinem:bir\neiner:bir\neines:bir\nsich:kendi (dönüşlü)\nmein:benim\nmeine:benim\nmeinen:benim\nmeinem:benim\nmeiner:benim\ndein:senin\ndeine:senin\ndeinen:senin\ndeinem:senin\ndeiner:senin\nsein:onun\nseine:onun\nseinen:onun\nseinem:onun\nseiner:onun\nseines:onun\nihr:onun, onların\nihre:onun, onların\nihren:onun, onların\nihrem:onun, onların\nihrer:onun, onların\nunser:bizim\nunsere:bizim\nunseren:bizim\nunserem:bizim\neuer:sizin\neure:sizin\nmir:bana\nmich:beni\ndir:sana\ndich:seni\nihm:ona\nihn:onu\nihnen:onlara\nuns:bizi, bize\nkein:hiç\nkeine:hiç\nkeinen:hiç\nkeinem:hiç\nkeiner:hiç\neuch:sizi, size\nauf:üzerinde\nin:içinde\nim:içinde\nam:-de, -da\nan:-de, -da\num:-de (saatte)\nzu:-e, -a\nzum:-e, -a\nzur:-e, -a\nvon:-den, -dan\nvom:-den, -dan\naus:-den, -dan\nmit:ile\nbei:yanında\nist:-dır (olmak)\nsind:-dır (olmak)\nwar:idi (olmak)\nwaren:idi (olmak)\nliegt:durmak, bulunmak\nliegen:durmak, bulunmak\nlag:durmak, bulunmak\nlagen:durmak, bulunmak\nsteht:durmak, bulunmak`),
  es:T(`el:${ART}\nla:${ART}\nlos:${ART}\nlas:${ART}\nun:bir\nuna:bir\nse:dönüşlü zamir\nme:beni, bana\nte:seni, sana\nnos:bizi, bize\nos:sizi, size\nde:-in, -den\ndel:-in, -den\na:-e, -a\nal:-e, -a\nen:-de, -da\ncon:ile\nes:-dır (olmak)\nson:-dır (olmak)\nestá:-dır (olmak)\nestán:-dır (olmak)\nhay:var\nmi:benim\nmis:benim\ntu:senin\ntus:senin\nsu:onun\nsus:onun\nle:ona\nles:onlara\nlo:onu\nduele:ağrımak\nduelen:ağrımak`)};
 /* düzensiz biçim → kök (yalnız karşılık aramak için; kart bağlamaz). İngilizce tablosu lemma.js'tedir */
 const IR={de:{},es:{}};const ir=(l,s)=>s.trim().split('\n').forEach(x=>{const[r,f]=x.split(':');f.trim().split(' ').forEach(y=>IR[l][y]=r.trim())});
@@ -303,22 +321,31 @@ conocer:conozco conoces conoce conocen
 vivir:vivo vives vive viven vivimos
 comer:como comes come comen comemos
 empezar:empiezo empiezas empieza empiezan`);
+/* v1086 öncesinde yanlış köke kaydedilen kelime: vives → vivar değil vivir */
+window.lxFixRoots=()=>{let n=0;for(const[a,b,re]of[['es:vivar','es:vivir',/(^|[^\p{L}])viv(o|es|e|ís|en)(?!\p{L})/iu]]){const w=D.words[a];if(!w||w.ued||w.note||w.hint||w.img||!re.test(String(w.ex||'')))continue;if(!D.words[b])D.words[b]={...w,w:b.slice(3),en:/vivar/.test(w.en||'')?'':w.en,amod:Date.now()};delete D.words[a];for(const k in D.words){const x=D.words[k];if(x&&x.of===a)x.of=b;if(x&&x.lem===a)x.lem=b;if(x&&/subjunctive of vivar/.test(x.en||''))x.en=''}n++}if(n)try{lemmaIdx=null}catch(_){}return n};
 window.lxIrr=(l,w)=>l==='en'?(typeof IRR_EN!=='undefined'&&IRR_EN[w]||''):((IR[l]||{})[w]||'');
 /* v1105: kartı henüz hazırlanmamış kelimede ilk anlam geçicidir (saw → testere, runs → koşar): cümlenin çevirisine uyan karşılık varsa o yazar. Elle düzeltilen, seçilen ya da hazırlanmış karta karışmaz */
 const PQ=new Set();window.lxProvMean=(l,word,w,sent,tt,SL)=>{try{if(!w||!sent||!tt||!w.prep||w.trU||w.ued||w.note||w.hint||w.img||w.of||SL.length!==1||/\s/.test(String(word))||String(w.w||'').toLowerCase()!==String(word).toLowerCase())return'';const g=lxGlossGet(l,word),k=l+':'+word;
  if(!lxGlossWide(l,word)&&!lxVbTr(l,word)&&!PQ.has(k)){PQ.add(k);lxGlossAsk(l,word,1).then(()=>{try{DV++;if(['lesson','vlesson'].includes(tab)&&typeof lxSurfRefresh==='function')lxSurfRefresh()}catch(_){}}).catch(()=>{})}
- if(!g)return'';const p=lxVerbUp(lxGlPickCand(g,tt),l,word,sent,tt),low=x=>String(x).toLocaleLowerCase('tr').trim(),f=(FW[l]||{})[String(word).toLowerCase()];if(!p||low(p)===low(SL[0].replace(/^\s*\d+[.)]\s*/,'')))return'';const K=lxGlTok(tt);return lxGlHit(K,p.replace(/ etmek$/,''))||lxGlHit(K,p)||p===f||p==='bu'?p:''}catch(_){return''}};
+ if(!g)return'';const p=lxVerbUp(lxGlPickCand(g,tt),l,word,sent,tt),low=x=>String(x).toLocaleLowerCase('tr').trim(),f=(FW[l]||{})[String(word).toLowerCase()];if(!p||low(p)===low(SL[0].replace(/^\s*\d+[.)]\s*/,'')))return'';const K=lxGlTok(tt);return lxGlHit(K,p.replace(/ etmek$/,''))||lxGlHit(K,p)||p===f||/^(bu|ait olmak|özel ad|yardımcı fiil)$/.test(p)?p:''}catch(_){return''}};
 window.lxVbTr=(l,t)=>((VB[l]||{})[String(t||'').toLowerCase()])||'';
 /* servisin çöp karşılıkları: yalnız işaret (",") ya da dil bilgisi terimi ("işaret zamiri tekil") */
 window.lxGlJunk=c=>!/\p{L}/u.test(c)||/(^|\s)(zamiri?|tekil|çoğul|edatı?|tanımlık|artikeli?|belirteci|bağlacı|dişil|eril|nötr)(\s|$)/i.test(c)&&/\s/.test(c.trim());
 /* tek kelimelik kökü olan parçalı fiil: "stehe … auf" → aufstehen, "se levanta" → levantarse */
 const MEM=new Map();window.lxVbOf=(l,t,st)=>{if(!VB[l]||!st||!window.lxPhInSent||!(window.lxPhSugReady&&lxPhSugReady(l))||/\s/.test(String(t)))return null;const k=l+'|'+String(t).toLowerCase()+'|'+st;if(MEM.has(k))return MEM.get(k);const c=lxPhInSent(l,t,st),lt=String(t).toLowerCase();let r=null;
- if(c&&(!/\s/.test(c)||/^sich \S+$/.test(c))&&lxVbTr(l,c)){const part=/^sich /.test(c)?/^(mich|mir|dich|dir|sich|uns|euch)$/.test(lt):l==='es'?/^(me|te|se|nos|os|he|has|ha|hemos|habéis|han)$/.test(lt):c.startsWith(lt)&&lt.length<=8&&!/(e|st|t|en)$/.test(lt)||/^(weiter|kennen|heraus|herunter|vorbei|zusammen|zurück|durch|dar)$/.test(lt);r={c,part}}
+ if(c&&(!/\s/.test(c)||/^sich \S+$/.test(c)||l==='en'&&/^can't /.test(c))&&lxVbTr(l,c)){const part=l==='en'?!c.endsWith(' '+lt):/^sich /.test(c)?/^(mich|mir|dich|dir|sich|uns|euch)$/.test(lt):l==='es'?/^(me|te|se|nos|os|he|has|ha|hemos|habéis|han)$/.test(lt):c.startsWith(lt)&&lt.length<=8&&!/(e|st|t|en)$/.test(lt)||/^(weiter|kennen|heraus|herunter|vorbei|zusammen|zurück|durch|dar)$/.test(lt);r={c,part}}
  if(MEM.size>600)MEM.clear();MEM.set(k,r);return r};
 window.lxVbMean=(l,t,st,tt)=>{const v=lxVbOf(l,t,st);if(!v)return'';return v.part?v.c+' parçası':lxGlPickCand(lxVbTr(l,v.c),tt||'')};
 /* çeviriye uyan karşılık yoksa: küçük kelime tablosu, sonra (Almanca çekimli fiilde) kökün ilk fiil karşılığı, o da yoksa servisin ilk karşılığı */
-window.lxGlFall=(p,l,word,tt,st)=>{const w=String(word||'').toLowerCase();let f=(FW[l]||{})[w];/* Das ist …, die hat …: artikel değil, gösterme zamiri */if(l==='de'&&/^(der|die|das)$/.test(w)&&st&&new RegExp('(^|[^\\p{L}])'+w+'\\s+(ist|sind|war|waren|hat|haben|heißt|kann|muss|wird|macht|geht|gefällt|stimmt|klingt|bedeutet)(?!\\p{L})','iu').test(st))f='bu';if(l==='de'&&w==='sein'&&!/sein\s+\p{Lu}/u.test(st||''))f='olmak';if(!p)return f||'';if(!tt)return p;const K=lxGlTok(tt),raw=String(tt).toLocaleLowerCase('tr').match(/\p{L}+/gu)||[];
- const c=String(lxGlossGet(l,word)||p).split('|').filter(Boolean);if(lxGlHit(K,p)||raw.includes(p.toLocaleLowerCase('tr')))return p;if(c.some(x=>lxGlHit(K,x)))return p;/* kısa karşılık (bu, o, ve) çeviride aynen geçiyorsa odur */{const s=c.find(x=>raw.includes(x.toLocaleLowerCase('tr')));if(s)return s}if(f)return f;
+/* yetişmek ~ yetiştirdiler: çeviri ettirgense karşılık da öyle yazılır (grew tomatoes → yetiştirmek) */
+const CAUS=(p,tt)=>{const m=/^(\p{L}{3,})(m[ea]k)$/u.exec(String(p).toLocaleLowerCase('tr'));if(!m||!tt)return p;const R=String(tt).toLocaleLowerCase('tr').match(/\p{L}+/gu)||[],r=new RegExp('^'+m[1]+'([td][ıiuü]r)(?=[dmiıuüeast])','u');if(R.some(b=>b.startsWith(m[1])&&!r.test(b)))return p;for(const b of R){const x=r.exec(b);if(x)return m[1]+x[1]+m[2]}return p};
+window.lxGlFall=(p,l,word,tt,st)=>CAUS(lxGlFall0(p,l,word,tt,st),tt);
+const lxGlFall0=(p,l,word,tt,st)=>{const w=String(word||'').toLowerCase();let f=(FW[l]||{})[w];/* Das ist …, die hat …: artikel değil, gösterme zamiri */if(l==='de'&&/^(der|die|das)$/.test(w)&&st&&new RegExp('(^|[^\\p{L}])'+w+'\\s+(ist|sind|war|waren|hat|haben|heißt|kann|muss|wird|macht|geht|gefällt|gehört|stimmt|klingt|bedeutet|kostet|reicht|passt|funktioniert|freut|tut|sieht|scheint|kommt|bleibt|hilft|schmeckt)(?!\\p{L})','iu').test(st))f='bu';if(l==='de'&&w==='sein'&&!/sein\s+\p{Lu}/u.test(st||''))f='olmak';
+ /* yardımcı fiil: hat … verloren, ha comido, has broken */if(st&&(l==='de'&&/^(habe|hast|hat|haben|habt|hatte|hattest|hatten|hattet)$/.test(w)&&/(^|\s)(\p{L}*ge\p{L}+(t|en)|(ver|be|er|ent|zer|miss)\p{Ll}+(t|en)|\p{Ll}+iert)\s*[.!?…]?["”“]?\s*$/u.test(st)||l==='es'&&/^(he|has|ha|hemos|habéis|han|había|habían)$/.test(w)&&/(ado|ido|ído|hecho|dicho|visto|puesto|escrito|vuelto|abierto|roto|muerto)(?!\p{L})/u.test(st)))f='yardımcı fiil';
+ if(l==='de'&&/^gehör(t|te|ten|en)$/.test(w)&&!/(^|\s)(hab\p{L}*|hat|hast|hatte\p{L}*)\s/iu.test(st||''))return'ait olmak';if(!p)return f||'';
+ /* mir → "ben" değil "bana"; keine → "hayır" değil "hiç" */if(f&&(/^(ben|sen|o|biz|siz|onlar)$/i.test(p)&&/^(bana|beni|sana|seni|ona|onu|onlara|bize|bizi|size|sizi)/.test(f)||/^hayır$/i.test(p)))return f;
+ /* çeviride aynen duran ad (Pedro) çevrilmez (Peter) */{const da=x=>x.normalize('NFD').replace(/\p{M}/gu,'');if(tt&&l!=='de'&&/^\p{Lu}\p{Ll}+$/u.test(String(word))&&/^\p{Lu}/u.test(p)&&(String(tt).match(/\p{L}+/gu)||[]).some(x=>da(x)===da(String(word))))return'özel ad'}if(!tt)return p;const K=lxGlTok(tt),raw=String(tt).toLocaleLowerCase('tr').match(/\p{L}+/gu)||[];
+ const c=String(lxGlossGet(l,word)||p).split('|').filter(Boolean);if(lxGlHit(K,p)||raw.includes(p.toLocaleLowerCase('tr')))return p;if(c.some(x=>lxGlHit(K,x)))return p;/* kapatmak ~ kapanıyor: çeviride dönüşlü biçimi geçiyorsa o yazar (closes → kapanmak) */for(const x of c){const m=/^(\p{L}{3,})t(m[ea]k)$/u.exec(x.toLocaleLowerCase('tr'));if(m&&raw.some(b=>b.startsWith(m[1]+'n')&&b.length<=m[1].length+8))return m[1]+'n'+m[2]}/* kısa karşılık (bu, o, ve) çeviride aynen geçiyorsa odur */{const s=c.find(x=>raw.includes(x.toLocaleLowerCase('tr')));if(s)return s}if(f)return f;
  if(l==='de'&&String(word)===w){const R=String(window.lxGlossRoot?lxGlossRoot(l,word):'').split('|').filter(Boolean),v=R.find(x=>/m[ea]k$/.test(x));if(v)return v}return p};
 /* v1065–v1086 arasında "fare avlamak" gibi komşu kelimeyi de içine alan ilk anlamla eklenmiş kelimeler bir kez düzeltilir; hazırlanmış ya da elle düzeltilmiş karta dokunulmaz */
 window.lxFixWideMean=()=>{let n=0;for(const k in D.words){const w=D.words[k];if(!w||w.note||w.img||(w.imgs||[]).length||w.hint||w.ued||w.trU||!w.tr||/[,;\/]/.test(w.tr))continue;const p=w.tr.trim().split(/\s+/);if(p.length!==2||!/m[ea]k$/.test(p[1])||lxGlLight(p))continue;const L=String(lxGlossGet(k.slice(0,k.indexOf(':')),k.slice(k.indexOf(':')+1))||'').split('|'),h=p[0].toLocaleLowerCase('tr'),q=L.find(x=>!/\s/.test(x)&&x.toLocaleLowerCase('tr').startsWith(h)&&x.length<=h.length+3);if(q){w.tr=q;w.amod=Date.now();n++}}return n};

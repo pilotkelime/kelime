@@ -950,3 +950,5 @@ for the first time
 all the way
 a great deal
 *pull up
+can't bear	can't|cannot|couldn't bear
+can't stand	can't|cannot|couldn't stand

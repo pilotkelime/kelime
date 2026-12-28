@@ -91,3 +91,35 @@ reunirse	me|te|se|nos|os reunimos|reunís|reuní|reuniste|reunió|reunieron|reun
 reunirse	me|te|se|nos|os he|has|ha|hemos|habéis|han reunido
 reírse	me|te|se|nos|os río|ríes|ríe|reímos|ríen|reí|rió|rieron
 reírse	me|te|se|nos|os he|has|ha|hemos|habéis|han reído
+# v1109: tener / hacer kalıpları
+tener hambre	tengo|tienes|tiene|tenemos|tenéis|tienen|tuve|tuvo|tenía|tenías|tenían|tener hambre
+tener hambre	tengo|tienes|tiene|tenemos|tenéis|tienen|tuve|tuvo|tenía|tenías|tenían|tener mucho|mucha|tanto|tanta hambre
+tener sed	tengo|tienes|tiene|tenemos|tenéis|tienen|tuve|tuvo|tenía|tenías|tenían|tener sed
+tener sed	tengo|tienes|tiene|tenemos|tenéis|tienen|tuve|tuvo|tenía|tenías|tenían|tener mucho|mucha|tanto|tanta sed
+tener frío	tengo|tienes|tiene|tenemos|tenéis|tienen|tuve|tuvo|tenía|tenías|tenían|tener frío
+tener frío	tengo|tienes|tiene|tenemos|tenéis|tienen|tuve|tuvo|tenía|tenías|tenían|tener mucho|mucha|tanto|tanta frío
+tener calor	tengo|tienes|tiene|tenemos|tenéis|tienen|tuve|tuvo|tenía|tenías|tenían|tener calor
+tener calor	tengo|tienes|tiene|tenemos|tenéis|tienen|tuve|tuvo|tenía|tenías|tenían|tener mucho|mucha|tanto|tanta calor
+tener sueño	tengo|tienes|tiene|tenemos|tenéis|tienen|tuve|tuvo|tenía|tenías|tenían|tener sueño
+tener sueño	tengo|tienes|tiene|tenemos|tenéis|tienen|tuve|tuvo|tenía|tenías|tenían|tener mucho|mucha|tanto|tanta sueño
+tener miedo	tengo|tienes|tiene|tenemos|tenéis|tienen|tuve|tuvo|tenía|tenías|tenían|tener miedo
+tener miedo	tengo|tienes|tiene|tenemos|tenéis|tienen|tuve|tuvo|tenía|tenías|tenían|tener mucho|mucha|tanto|tanta miedo
+tener razón	tengo|tienes|tiene|tenemos|tenéis|tienen|tuve|tuvo|tenía|tenías|tenían|tener razón
+tener razón	tengo|tienes|tiene|tenemos|tenéis|tienen|tuve|tuvo|tenía|tenías|tenían|tener mucho|mucha|tanto|tanta razón
+tener prisa	tengo|tienes|tiene|tenemos|tenéis|tienen|tuve|tuvo|tenía|tenías|tenían|tener prisa
+tener prisa	tengo|tienes|tiene|tenemos|tenéis|tienen|tuve|tuvo|tenía|tenías|tenían|tener mucho|mucha|tanto|tanta prisa
+tener suerte	tengo|tienes|tiene|tenemos|tenéis|tienen|tuve|tuvo|tenía|tenías|tenían|tener suerte
+tener suerte	tengo|tienes|tiene|tenemos|tenéis|tienen|tuve|tuvo|tenía|tenías|tenían|tener mucho|mucha|tanto|tanta suerte
+tener cuidado	tengo|tienes|tiene|tenemos|tenéis|tienen|tuve|tuvo|tenía|tenías|tenían|tener cuidado
+tener cuidado	tengo|tienes|tiene|tenemos|tenéis|tienen|tuve|tuvo|tenía|tenías|tenían|tener mucho|mucha|tanto|tanta cuidado
+tener que	tengo|tienes|tiene|tenemos|tenéis|tienen|tuve|tuvo|tenía|tenías|tenían|tener que
+hacer frío	hace|hizo|hacía|hará|hacer frío
+hacer frío	hace|hizo|hacía|hará|hacer mucho frío
+hacer calor	hace|hizo|hacía|hará|hacer calor
+hacer calor	hace|hizo|hacía|hará|hacer mucho calor
+hacer sol	hace|hizo|hacía|hará|hacer sol
+hacer sol	hace|hizo|hacía|hará|hacer mucho sol
+hacer viento	hace|hizo|hacía|hará|hacer viento
+hacer viento	hace|hizo|hacía|hará|hacer mucho viento
+hacer buen tiempo	hace|hizo|hacía|hará|hacer buen tiempo
+hacer mal tiempo	hace|hizo|hacía|hará|hacer mal tiempo

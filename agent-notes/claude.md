@@ -2233,3 +2233,8 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 ## 28.12.2026 — v1107: iki bayrak birlikte (R35), tireli kelime (K35) — Pilot 09:21
 - `w.flag=12` = kırmızı+sarı. Doğrudan `w.flag===1/2` YAZMA: okumak `lxFl(w,f)`, değiştirmek `lxFlPut(w,f,on)`.
 - tireli.js tablosu yarım LingQ kartlarını (minded → like-minded) toplar; yarım `susp`+`hyOk`, yeni kart `hyFrom`. Yeni yarım görülürse tabloya satır ekle.
+
+## 28.12.2026 — v1109: ChatGPT 7. test turu — Pilot 09:31
+- index.html write modu defOf/studyTerm/checkTyped kullanır; index.html içindeki test/match satırları ölü koddur (quiz.js, test.js çalışır).
+- studyLs: hazırlanmamış kelimede örnek cümle = ders cümlesi. VB.en yalnız can't X.
+- D.vivFix: es:vivar → es:vivir bir kez.

@@ -373,7 +373,7 @@ function revLvPick(el){const k=rv&&rv.k,w=k&&D.words[k];if(!w)return;const cur=w
 function revSenseOpen(){const w=D.words[rv.k],p=w&&D.words[w.of];if(!p)return;card(p.w,p.ex||p.w,w.of.slice(0,2))}
 /* v921: kartın dili. Eskiden her çağrıda bütün sözlük baştan sona aranıyordu (kart başına birkaç kez; büyük sözlükte çeyrek saniye). Şimdi kayıt→anahtar tablosu bir kez kurulur; tabloda olmayan (yeni) kayıt gelince yenilenir. */
 let _clM=null,_clD=null,_clV=-1;function lxWordKeyOf(w){if(!w||typeof w!=='object')return'';const v=window.NPV||0;let k=_clD===D&&_clM?_clM.get(w):undefined;if(k===undefined||(k?D.words[k]!==w:_clV!==v)){_clM=new WeakMap();_clD=D;_clV=v;const W=D.words;for(const q in W){const o=W[q];if(o&&typeof o==='object')_clM.set(o,q)}k=_clM.get(w);if(k===undefined)_clM.set(w,k='')}return k||''}
-function cardLang(w){const k=lxWordKeyOf(w);const p=k.slice(0,k.indexOf(':'));return lxLangIs(p)?p:'en'}
+function cardLang(w){/* v1109: dersten çalışırken gösterilen tek anlamlı görünümün dili kökünden okunur (acostarse kartında 🇬🇧 çıkıyordu) */const k=w&&w.sn&&w.of&&D.words[w.of]?w.of:lxWordKeyOf(w);const p=k.slice(0,k.indexOf(':'));return lxLangIs(p)?p:'en'}
 let lxQTok=0;
 // v620: otomatik okuma sırası. Emoji/bayrak okunmaz; telefonda o dilin sesi yoksa atlanır; hata olursa bir kez yeniden denenir, olmazsa uyarı vermeden geçilir.
 // eski, telefonda çalışan temizleme kuralı (replay ile aynı): yalnız harf, rakam ve noktalama okunur

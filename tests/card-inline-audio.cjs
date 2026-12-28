@@ -8,7 +8,7 @@ vm.createContext(ctx);vm.runInContext(require('fs').readFileSync(__dirname+'/../
 vm.runInContext(src.match(/^function lxSpeakClean\(.*$/m)[0],ctx);/* kart betiğine gömülen gerçek metin temizleyici */
 vm.runInContext(code,ctx);
 (async()=>{const html=await vm.runInContext('cardHtml({},true,true)',ctx);
- const inner=html.match(/<script>\(function\(\)\{([\s\S]*?)<\/script>/)[1];new vm.Script('(function(){'+inner);
+ const inner=html.match(/<script>(?:addEventListener[\s\S]*?\}\);)?\(function\(\)\{([\s\S]*?)<\/script>/)[1];new vm.Script('(function(){'+inner);
  assert.match(html,/spokenLang="en-US"/);
  assert.match(html,/class="tr"/);assert.match(html,/class="en"/);
  assert.doesNotMatch(html,/class="kbar"/);assert.match(html,/className='ttsb inline-audio'/);
