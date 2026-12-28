@@ -356,7 +356,9 @@ body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vl-speed.l
 .lxpk-nf b{font-size:14.5px}.lxpk-nf span{font-size:14px;font-weight:600}.lxpk-nf small{font-size:13px;opacity:.85}
 button.vs-nfb:not(#_){min-width:44px;min-height:36px;margin:0 0 0 -10px;padding:0 10px;border:0;background:transparent;box-shadow:none;color:#c22d68;font-size:18px;line-height:1;display:inline-flex;align-items:center;width:auto}
 .vs-nf:not([hidden]){display:block}
-.vspk .vswr>div:has(>.vs-nfb):not(#_){display:flex;flex-flow:row wrap;align-items:center;flex:1 1 0!important;width:0;min-width:0}
-.vspk .vswr>div:has(>.vs-nfb)>b:not(#_),.vspk .vswr>div:has(>.vs-nfb)>.vs-nf:not([hidden]):not(#_){flex:0 0 100%}
-.vspk .vswr>div>button.vs-nfb:not(#_){margin:-6px 0}
-.vspk .vswr>div:has(>.vs-nfb)>small.vsgl:not(#_){flex:0 1 auto!important;width:auto!important;max-width:calc(100% - 44px)!important;min-width:0}
+.vsw .vswr>div:has(>.vs-nfb):not(#_){display:flex;flex-flow:row wrap;align-items:center;flex:1 1 0!important;width:0;min-width:0}
+.vsw .vswr>div:has(>.vs-nfb)>b:not(#_),.vsw .vswr>div:has(>.vs-nfb)>.vs-nf:not([hidden]):not(#_){flex:0 0 100%}
+.vsw .vswr>div>button.vs-nfb:not(#_){margin:-6px 0}
+.vsw .vswr>div:has(>.vs-nfb)>small.vsgl:not(#_){flex:0 1 auto!important;width:auto!important;max-width:calc(100% - 44px)!important;min-width:0}
+/* v1132 (O64): adın içindeki öğrenilecek kalıp: zemin öbek önerisinin rengi, alt çizgi adınki */
+.w[data-nm][data-nmp]:not(.ph):not(#_){background:rgba(74,144,226,.2)!important}

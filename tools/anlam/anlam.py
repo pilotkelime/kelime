@@ -19,7 +19,7 @@ Ad satırı (listede N1, N2… ; kılavuz O54):  N1 | ad / öbek / yok | Türkç
   ad   = çevrilmeyen özel ad (kişi, sokak, şirket, marka, yer). Bilinmesi gereken bir anlamı varsa kısa yaz: Downing Street → İngiliz hükümeti; yoksa "-".
        Film, kitap, şarkı, kurum adı gibi ÇEVRİLEBİLEN adda beş sütun yaz: çevirisi, kim / ne olduğu, içinde öğrenilecek kalıp varsa kalıp ve anlamı (kılavuz O63):
          N1 | ad | Bir Zamanlar Hollywood'da | 2019 yapımı Tarantino filmi | once upon a time = bir zamanlar
-       Çevrilmeyen adda (kişi, şirket, yer) çeviri "-" kalır, bilgi dördüncü sütuna yazılır: N2 | ad | - | ABD'li oyuncu . Kalıp yoksa beşinci sütun yazılmaz.
+       Çevrilmeyen adda (kişi, şirket, yer) çeviri "-" kalır, bilgi dördüncü sütuna yazılır: N2 | ad | - | Amerikalı aktör . ("ABD'li" değil "Amerikalı" yaz.) Kalıp ayrıca öğrenme önerisi olur; yalnız gerçekten öğrenmeye değer kalıbı yaz. Kalıp yoksa beşinci sütun yazılmaz.
   öbek = Türkçede yerleşik karşılığı olan, öğrenilecek ad ya da terim: Supreme Court → Yüksek Mahkeme, Civil War → İç Savaş. Karşılık zorunlu.
   Tek kelimelik satırda: ad = gerçekten özel ad (Fincher); öbek = ad değil, sıradan kelime, bu cümledeki Türkçesini yaz (Mis-Adventures → talihsiz maceralar).
   Dizinin sınırı yanlışsa (Minister Roberto Luque) "yok" de, doğrusunu A satırlarıyla yaz.
