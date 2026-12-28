@@ -2264,3 +2264,8 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - İş biçimi: q'ya `p` (şimdiki karşılık), `c:1` (uygulama kesin sayıyor), üst düzeye `c` [{x,k,i,r}] (çeviri denetimi). Cevapta yazılmayan ✓ kelime = onaylandı. `a:1` = ajan kararı; kullanıcı `u:1` üstündür, `ued` kart düzeltmesi yine geçerlidir.
 - Hazır durumu `anPrep.pv[id]===PV` ve `pe[id]===x.ed`; uzun ders parçalı gider (`pos`). Çeviri düzeltmesi yalnız cümle + eski çeviri aynıysa yazılır, eskisi `D.trFix`.
 - claude-worker/worker.js `/r/fire` ELLE dağıtılmalı; gizli değişkenler `ROUTINE_TOKEN`, `ROUTINE_ID`. Yoksa uygulama 1 saat sonra yeniden dener, iş saat başı alınır.
+
+## 28.12.2026 — Almanca/İspanyolca A1–A2 video (yarım)
+- Kaynak: Texas Üniversitesi COERLL. "Deutsch im Blick" (CC BY 4.0): 115 anadili Almanca röportaj (veri/dib.json, ty "Deutsche und Schweizer"); video https://media.la.utexas.edu/dib/video/<f>.mp4. "Spanish Proficiency Exercises" (CC BY 3.0): 186 yazı (veri/spe.json; beg=A1–A2, int=A2–B1); video https://media.coerll.utexas.edu/spe/mp4/<f>.mp4 (henüz açıldığı görülmedi).
+- Sunucu art arda istekte ağı saatlerce kapatıyor (~250 istek/kısa süre). Tek tek, en az 30 sn arayla indir; "Failed to fetch" gelince saatlerce bekle, tekrar deneme döngüsü kurma. CORS yok: Whisper, media.la.utexas.edu kökenindeki sekmede çalışmalı.
+- Zamanı çıkarılan 10/115 Almanca. Köşeli parantez = kaynağın düzeltmesi. Amerikalı öğrenci videoları alınmaz (dil hatalı). Telefon numaraları metne yazılmaz.
