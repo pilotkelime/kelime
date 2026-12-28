@@ -690,7 +690,7 @@ async function lxCtxSense(o){
  if(idx<0&&r.tr){const pl=x=>String(x).replace(/^\s*\d+[.)]\s*/,'').split(/\s*[,;]\s*/).map(y=>y.trim().toLocaleLowerCase('tr')).filter(Boolean),want=new Set(pl(r.tr)),c=T.map((t,i)=>[pl(t).filter(p=>want.has(p)).length,i]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]);if(c.length&&(c.length===1||c[0][0]>c[1][0])){idx=c[0][1];r.m=idx+1;r.st=String(T[idx]).replace(/^\s*\d+[.)]\s*/,'').trim();try{save()}catch(_){}}}
  if(idx<0&&r.tr){const low=r.tr.toLocaleLowerCase('tr');idx=T.findIndex(t=>t.toLocaleLowerCase('tr')===low);
   /* v1006: biçimin cümledeki karşılığı kökün anlamı diye eklenmez */if(idx<0&&root)return;
-  if(idx<0&&(r.a||own&&own.lem))return;/* v1140 (O58): ders ajanının bulduğu anlam ve çekimli biçimin cümledeki karşılığı karta kendiliğinden EKLENMEZ (figures kartına "isim" 3. anlam olarak girmişti); kartta "Bu cümlede" satırında görünür */
+  if(idx<0&&(r.a||own&&own.lem||window.lxSmall&&lxSmall(o.l,o.word)/* v1153 (O71): edat ve bağlacın kartına da */))return;/* v1140 (O58): ders ajanının bulduğu anlam ve çekimli biçimin cümledeki karşılığı karta kendiliğinden EKLENMEZ (figures kartına "isim" 3. anlam olarak girmişti); kartta "Bu cümlede" satırında görünür */
   if(idx<0){idx=T.length;added=true;const aligned=E.length===T.length;tr=(tr.trim()?tr.trim()+' / ':'')+r.tr;if(aligned&&r.en)en=(en.trim()?en.trim()+' / ':'')+r.en;
    if(trEl){trEl.value=tr;trEl.dispatchEvent(new Event('input'))}if(enEl){enEl.value=en;enEl.dispatchEvent(new Event('input'))}
    o.w.tr=tr;o.w.en=en;o.w.amod=Date.now();if(own){own.tr=tr;own.en=en;if(own.note){setNoteField(own,'Türkçe',tr);setNoteField(own,'İngilizce',en)}}}}
