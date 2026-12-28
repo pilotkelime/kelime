@@ -271,7 +271,7 @@ function lxMergeHidden(a,b){
  if(archive.length)a.mergedNotes=archive;
  if(Object.keys(hints).length)a.alt=hints;else delete a.alt
 }
-function mergeW(a,b){lxMergeHidden(a,b);const ai=a.imgs||(a.img?[a.img]:[]),bi=b.imgs||(b.img?[b.img]:[]);a.imgs=[...new Set([...ai,...bi])];a.img=a.imgs[0]||'';
+function mergeW(a,b){lxMergeHidden(a,b);const has=x=>x&&x!=='lxslot_bos.png',ai=a.imgs||(a.img?[a.img]:[]),bi=b.imgs||(b.img?[b.img]:[]);/* R36: birleşen kelimede öbür kaydın resmi yalnız cümlesi aynıysa (ya da bu kaydın cümlesi yoksa, cümlesiyle birlikte) alınır; yoksa resim başka cümlenin altına düşerdi */if(!ai.some(has)&&bi.some(has)&&(!a.ex||lxPicSame(a,b))){a.imgs=bi.slice();a.img=bi[0]||'';for(const f of['gs','gsh','rd','oi','imgAt'])if(b[f]!==undefined)a[f]=b[f];else delete a[f]}
  a.tr=uniM(a.tr,b.tr);a.en=uniM(a.en,b.en);for(const f of['ex','extr','ar','pos','hint','deck'])if(!a[f]&&b[f])a[f]=b[f];
  if(b.tags)a.tags=[...new Set(((a.tags||'')+' '+b.tags).split(/\s+/).filter(Boolean))].join(' ');
  const sa=a.sc||{},sb=b.sc||{};if(b.sc&&((sb.ivl||0)>(sa.ivl||0)||(sb.reps||0)>(sa.reps||0)&&!(sa.ivl>0))){a.sc=b.sc;a.due=b.due}

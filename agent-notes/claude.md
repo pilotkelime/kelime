@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## AÇIK İŞLER (Pilot: "hiçbir işi atlama, sorduğumda hızlı cevap ver" — 23.12 12:06; her oturumda ÖNCE burayı oku, biten işi buradan sil)
+- v1136 RESİM YOLLARI (Pilot 28.12: 'sonra bunu da atlamışım deme'), R36-R38: resimdenetim.js dizini [k,cümleler,resim adları], VN=3, günlük yineleme; lxpic_ adının paketi gemRef'ten bulunur; kanıtsız resme dokunulmaz (unk). mergeW öbür kaydın resmini yalnız aynı cümlede alır. w.oi claudefix'te anlamla taşınır. Gizli kutudaki farklı ad = yeni resim. Test: resim-yollari-v1136. İZLENECEK: telefonda gizlenen sayısı (~2.500 tahmin), Drive bekleyen dosyaları.
 - v1135 İKİ GEÇİŞ (Pilot 28.12 14:42, O66): ctxSenseKey(l,w,s,n) sonuna '#n' (0 = eski anahtar). OKUMA YALNIZ lxCtxRec(l,w,s,n) ile; n = lxSpanCtx(sp).oc (.n ders adıdır). İş satırında q[].o = geçişin çevresi. nsv 4: hazır derslerde eksik ikinci geçişler bir kez sorulur. İZLENECEK: film dersinde 'sends him on' ikinci on.
 - v1133 ÖBEK ALTI YAZI (Pilot 28.12 14:32, O65): lxGlPh artık boşluk VERMEZ; yazı en geniş satır parçasının altında, G.full tam metin, _glL/_glR ekrandaki yeri. İZLENECEK: National Board of Review telefonda düzgün mü.
 - v1130 AD BİLGİSİ (Pilot 28.12 14:14, O63): D.nmX[..]={t:'ad',tr:çeviri,i:bilgi,p:[{w,tr}],v:2}. P.rn = adlar yeniden sorulacak. İZLENECEK: film dersinde Once Upon a Time in Hollywood.

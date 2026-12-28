@@ -60,7 +60,11 @@ function lxSlotWatch(l){
 }
 // v1134 (R38, Pilot 28.12 14:38 'Ok gizle'): cümlesi değişmiş (w.rd) eski resim, yenisi gelene kadar GÖRÜNMEZ. Silinmez: adı w.oi[anlam sırası] içinde durur, dosyası yerindedir.
 // Kırmızı bayraklı resme dokunulmaz (kullanıcı ne gördüğünü bilsin). Resim alanı hem kelimede hem Anki notunda boşalır; çok anlamlı kartta yalnız o kutu boşalır.
+// Gizlenen kutuya BAŞKA bir resim konmuşsa (kullanıcı ya da yapay zekâ ekledi) o yeni resimdir: gizlenmez, kutu çizim sırasından çıkar.
 function lxPicHide(){let n=0;const W=D.words,BL='lxslot_bos.png';
+ for(const k in W){const w=W[k];if(!w||!w.oi||!w.rd)continue;const A=w.imgs&&w.imgs.length?w.imgs:w.img?[w.img]:[],nw=w.rd.filter(j=>w.oi[j]&&A[j]&&A[j]!==BL&&A[j]!==w.oi[j]);if(!nw.length)continue;
+  w.rd=w.rd.filter(j=>!nw.includes(j));if(!w.rd.length)delete w.rd;w.oi={...w.oi};nw.forEach(j=>delete w.oi[j]);if(!Object.keys(w.oi).length)delete w.oi;
+  try{const f=lxSlotInfo(w);w.gsh={...(w.gsh||{})};nw.forEach(j=>{if(f[j]&&f[j].ex)w.gsh[j]=lxSlotHash(k,f[j].ex)})}catch(e){}w.amod=Date.now();n+=nw.length}
  for(const k in W){const w=W[k];if(!w||w.sn||w.of||!w.rd||!w.rd.length||lxFl(w,1))continue;const A=(w.imgs&&w.imgs.length?w.imgs:w.img?[w.img]:[]).slice(),red=lxSfl(w,1),H=w.rd.filter(j=>A[j]&&A[j]!==BL&&!red.includes(j));if(!H.length)continue;
   const oi={...(w.oi||{})},gone=new Map();for(const j of H){oi[j]=A[j];gone.set(j,A[j]);A[j]=BL}
   while(A.length&&(!A[A.length-1]||A[A.length-1]===BL))A.pop();
@@ -192,7 +196,7 @@ async function lxSlotRead(f,l,progress){
   const names=models[mid]?.flds?.map(x=>x?.name)||[],F=String(flds).split('\x1f'),r=lxPhotoSource(F,names,lg);
   // Kelime alanında çekim satırı (<div>…</div>) kelimeye yapışmasın: yalnız ilk satır kelimedir
   {const raw=F[names.indexOf('Kelime')]||'',first=lxSlotPlain(raw.split(/<div|<br/i)[0]);if(first){const w=lg==='de'?first.replace(/^(der|die|das)\s+/i,'').split(',')[0].trim():first;if(w){r.w=w;r.key=wkey(lg,w)}}}
-  r.imgs=r.imgs.filter(n=>files.get(n)&&/\.(png|webp|gif|jpe?g)$/i.test(n));r.tags=String(tags||'');return r});
+  r.names=r.imgs.slice();r.imgs=r.imgs.filter(n=>files.get(n)&&/\.(png|webp|gif|jpe?g)$/i.test(n));r.tags=String(tags||'');return r});
  // v544: Paketin dili, seçili dilden bağımsız olarak sözlükte en çok eşleşen dile göre bulunur
  let best=null;
  for(const lg of [l,...lxLangs().filter(x=>x!==l)]){

@@ -20,7 +20,7 @@ for(const [W,th] of [[412,'light'],[360,'dark']]){const p=await(await b.newConte
  assert(s.cal.tr==='kalamar'&&s.cal.lv===2&&!s.soft&&s.open&&s.g===1&&!s.go,'kendiliğinden birleşen '+JSON.stringify(s));
  await p.locator('.msh.lx-dup .dupr button').nth(1).tap();await p.waitForTimeout(1500);
  s=await p.evaluate(()=>({d:D.words['en:diameter'],dot:!!D.words['en:diameter.'],open:!!document.querySelector('.msh.lx-dup'),btn:[...document.querySelectorAll('#dxtra button')].some(b=>/yinelenen/.test(b.textContent)),runs:!!D.words['en:runs']&&!!D.words['en:runs.']&&!!D.words['en:run']}));
- assert(s.d&&s.d.w==='diameter'&&/genişlik/.test(s.d.tr)&&s.d.img==='b.png'&&s.d.imgs.includes('a.png')&&!s.dot&&!s.open&&!s.btn&&s.runs,'bunu tut '+JSON.stringify(s));
+ assert(s.d&&s.d.w==='diameter'&&/genişlik/.test(s.d.tr)&&s.d.img==='b.png'&&/* v1136 (R36): öbür kaydın resmi başka cümlenin altına eklenmez */!s.d.imgs.includes('a.png')&&!s.dot&&!s.open&&!s.btn&&s.runs,'bunu tut '+JSON.stringify(s));
  // (2)
  await p.evaluate(()=>{window.__sent=[];lxSozluk.fill=async()=>false;lxTxt.send=async(a,b)=>{window.__sent.push([a,b]);return 1};dfo().chk='notr';DV++;draw()});await p.waitForTimeout(700);
  const q=p.locator('#dmisq button');assert.match(await q.textContent(),/2 kelimeyi tamamla/);assert.strictEqual(await p.evaluate(()=>lxFixRows('en').some(r=>r.key==='en:astonishments')),false,'S8: topluca bilinen sırada değil');

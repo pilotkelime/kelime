@@ -15,7 +15,7 @@ async function lxBlankEnsure(){
  x.fillText('Resim bekleniyor',160,128);
  await putImgs([[LX_BLANK,await c.convertToBlob({type:'image/png'})]])
 }
-const LX_KEEP=['flag','cfx','lem','nolink','cfxH','w','l','s','lv','tr','en','ex','extr','ar','pos','hint','cefr','category','tags','aiSenses','def','imgs','img','gs','gsh','rd','sl','alt','of','sn','susp','sck','sgk'];
+const LX_KEEP=['flag','cfx','lem','nolink','cfxH','w','l','s','lv','tr','en','ex','extr','ar','pos','hint','cefr','category','tags','aiSenses','def','imgs','img','gs','gsh','rd','oi','sl','alt','of','sn','susp','sck','sgk'];
 function lxClaudeRow(k,w){
  const r={rev:lxRevision(w),trev:lxTextRev(w)};
  for(const n of LX_KEEP)if(w[n]!==undefined&&w[n]!==''&&w[n]!==null)r[n]=w[n];
@@ -170,7 +170,7 @@ function lxClaudeApply(k,card){
  if(redrawAll)oldImgs=oldImgs.slice(0,Math.max(1,senseList(w0.tr).length));// aiApply kaydı yerinde değiştirir: öncesi burada okunur
  const kids={};for(let i=1;i<=6;i++){const c=D.words[k+'#'+i];if(c&&c.of===k)kids[i-1]=c}
  const S=card.senses.map(s=>({...s,from:(+s.from||0)-1}));
- const snap={sl:w0.sl,alt:w0.alt,gs:w0.gs,gsh:w0.gsh,rd:w0.rd,oldImgsLen:oldImgs.length};
+ const snap={sl:w0.sl,alt:w0.alt,gs:w0.gs,gsh:w0.gsh,rd:w0.rd,oi:w0.oi,oldImgsLen:oldImgs.length};
  const {drop:_d,extraImgs:_x,...cardText}=card;
  // Never discard legacy archived notes when remapping hidden translations.
  if(Array.isArray(snap.alt)){const archive=snap.alt.filter(v=>v&&typeof v==='object');if(archive.length)w0.mergedNotes=[...(w0.mergedNotes||[]),...archive]}
@@ -207,6 +207,7 @@ delete w.posq;delete w.sckCtx;delete w.misq;delete w.prep;
  if(rd.size)w.rd=[...rd].sort((a,b)=>a-b);else delete w.rd;
  if(gs.size)w.gs=[...gs].sort((a,b)=>a-b);else delete w.gs;
  if(Object.keys(gsh).length)w.gsh=gsh;else delete w.gsh;
+ {const oi={};S.forEach((s,i)=>{if(s.from>=0&&snap.oi&&snap.oi[s.from])oi[i]=snap.oi[s.from]});if(Object.keys(oi).length)w.oi=oi;else delete w.oi}/* gizlenen resmin adı anlamıyla taşınır (R38) */
  if(N>1||snap.sl)w.sl=sl; // Editing text is not a review. Preserve the parent schedule and learning status.
  if(N>1||snap.sl)w._slf=1; // v1008: bilinen kelimeye yeni anlam geldiyse kelime en zayıf anlama iner (A7); aşağıda, kayıt bitince
  if(Object.keys(alt).length)w.alt=alt;else delete w.alt;
@@ -420,7 +421,7 @@ function lxClaudeSection(){
 }
 
 // v552: Tam deste aktarımı (apkg1) düzeltilmiş kartları bozamaz; Gemini resim paketleri yalnız resim yoluna gider.
-const LX_TEXT=['w','tr','en','ex','extr','aiSenses','hint','pos','cefr','category','ar','alt','note','imgs','img','imgAt','gs','gsh','rd','sl','cfx','sck','sgk'];
+const LX_TEXT=['w','tr','en','ex','extr','aiSenses','hint','pos','cefr','category','ar','alt','note','imgs','img','imgAt','gs','gsh','rd','oi','sl','cfx','sck','sgk'];
 async function lxIsImagePack(f){
  try{const z=await JSZip.loadAsync(f),col=z.file('collection.anki21b')||z.file('collection.anki21')||z.file('collection.anki2');if(!col)return false;
   const SQL=await initSqlJs(),raw=await col.async('uint8array');let db=new SQL.Database(z.file('collection.anki21b')?await unz(raw):raw);
