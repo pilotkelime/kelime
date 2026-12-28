@@ -2226,3 +2226,6 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - study.js studyAsk/studyTerm/studyHW: dersten çalışmada anlam kartın listesinde yoksa row.ask (lessonWordRows). Yeni mod yazarken w.w / lxHW yerine studyTerm / studyHW, anlam için defOf kullan.
 - lxProvMean: w.prep olan (hazırlanmamış), ued/trU olmayan tek anlamlı kart. w.trU = anlamı kullanıcı seçti.
 - lxIrr: düzensiz biçim → kök, yalnız karşılık aramak için.
+
+## 28.12.2026 — v1106: arka yüzde anlam kelimenin yerinde (A28) — Pilot 09:14
+- `conf().backTr` (ilk hâli kapalı). `lxBackSwap` şablondan sonra .word ile .tr/.en yerini değiştirir; `.trup` varsa anlam görünmüyorsa en az kadar kaydırılır. Lexi + Kart modu ortak.

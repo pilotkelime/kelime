@@ -217,11 +217,13 @@ Lexi modu, eski adıyla Anki modudur. Pilot “Anki modu” veya “AnkiDroid”
 | A25 | My Mistakes destesi (Almancada Meine Fehler) Lexi modunda dil desteleriyle aynı düğmeleri taşır: satırda beklet / sürdür; uzun basınca Çalış, Çalışma modları, Özel çalışma, Beklemeye al, Deste ayarları; çalışırken seviye, geri al, çark ve ⋮ menüsü. Günlük sınırı kendisinindir (ilk hâli 20 yeni, 200 tekrar). Beklemedeki deste sayıma girmez; ders ve gece toplaması sürer (Pilot 27.12). Renkli bayrak yoktur: metin ⋮ › Kartı düzenle ile düzeltilir. | Test geçti (v1092); telefonda görülmedi |
 | A26 | Dersin başındaki başlık satırı (“A1-072 Nicos Weg 62 - Meine Eltern” gibi) soru olarak gelmez. İsteyen çark menüsünden “Başlıktan soru sor” ayarını açar (ilk hâli kapalı). Cümle kur ve dersten Gramer’de, bütün dillerde aynıdır (Pilot 27.12). | Test geçti (v1099); telefonda görülmedi |
 | A27 | Çalışırken bir ayar değişince (anlam dili, soru biçimi, resim) soru aynı kalır, resmi kaybolmaz; bütün modlarda aynıdır. Boşluk’ta dil değişince şıklar da değişmez. Boşluk’un soru biçimi (Karışık / Seçenekli / Yazarak) soru ekranında değil, çark menüsündedir (Pilot 27.12). | Test geçti (v1102); telefonda görülmedi |
+| A28 | “Arka yüzde anlam kelimenin yerinde” ayarı açıksa cevap açılınca Türkçesi ön yüzdeki kelimenin yerine gelir, İngilizcesi onun altındadır, kelime çizginin altına iner; anlam için sayfa kaydırılmaz. İlk hâli kapalıdır, kapalıyken eski düzen aynen durur. Lexi modu ve Kart modu aynı ayarı kullanır; bütün dillerde aynıdır (Pilot 28.12). | Test geçti (v1106); telefonda görülmedi |
 
 ### Yapılan işler: kart ve Lexi modu
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 28.12 | v1106 | Arka yüzde anlamı kelimenin yerine getiren ayar (Lexi modu ve Kart modu) | anki.js `lxBackSwap`, `cardHtml`; ankidroid.js `adStudySet`; study.js; test arka-anlam-v1106 | A28 |
 | 27.12 | v1099 | Başlıktan soru gelmiyor; çark menüsünde “Başlıktan soru sor” ayarı (kapalı) | modes2.js `lxTitleSent`, `sbGood`; gramer.js; study.js `soBar`; test ders-sonu-bekler-v1099 | A26 |
 | 27.12 | v1092 | My Mistakes destesine dil destelerindeki düğmeler geldi (beklet, deste ayarları, özel çalışma, çalışma modları, geri al, çark, ⋮, seviye); telefonun geri tuşu karttan desteye döner; Lexi menülerinde yazılar soldan hizalı | hatalar.js, ankidroid.js, ankiplus.js, lexora-theme.css; test hata-deste-v1092 | A25 |
 | 27.12 | v1056 | İstatistik denetimi: bilinen sayısında çekimli biçimler köke bağlanıyor; bugünkü sayılar Geri al ile düşüyor, çift saymıyor; iki cihazın günlük kaydı birbirini silmiyor; İstatistikler’deki LingQ sayısı seviye çubuklarıyla aynı | stats.js `lxStatScan`, `lxKnRoot`, `lxKnMap`; sync.js `lxLogMerge` | A22 |
