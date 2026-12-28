@@ -29,14 +29,15 @@
  // ANLAM KİMİNSE İŞARET ONUNDUR. Bir kelime için bulunan anlam aslında yanındaki kelimeyle birlikte kurduğu bileşiğin anlamıysa (prime minister → başbakan), o anlam tek kelimenin altına yazılmaz:
  // bileşik öbek önerisi olur (soluk zemin, anlam ikisinin altında ortada) ve bundan sonra her derste tanınır. Öğrenilen bileşikler D.phX['dil:bileşik']=anlam içinde durur; liste dosyasındakilerle aynı kurallara uyar.
  const PX=()=>{const o=D.phX;return o&&typeof o==='object'&&!Array.isArray(o)?o:(D.phX={})},TOK=/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*|\d+)/u,low=x=>String(x||'').trim().toLocaleLowerCase('tr');
- function xInject(l){const e=L[l];if(!e||!e.d)return;const P=PX();for(const k in P){if(!k.startsWith(l+':'))continue;const c=k.slice(l.length+1);if(e.d.canon.has(c))continue;const toks=c.split(' ');if(toks.length<2||toks.length>4)continue;const en={toks,n:toks.length,c,gp:0,gk:0,x:1};e.d.canon.set(c,[en]);(e.d.idx.get(toks[0])||e.d.idx.set(toks[0],[]).get(toks[0])).push(en)}}
- window.lxPhXTr=(l,t)=>{try{const o=D.phX;return o&&o[l+':'+nrm(t)]||''}catch(_){return''}};
+ /* v1144 (O78, Pilot 28.12 16:12 "was set to"): was / is / were set to tek öbektir, sözlük biçimiyle durur: be set to */const BE=/^(?:am|is|are|was|were|been|being)(?= \S+)/,cBe=(l,c)=>l==='en'?c.replace(BE,'be'):c;
+ function xInject(l){const e=L[l];if(!e||!e.d)return;const P=PX();if(l==='en')for(const k of Object.keys(P)){const c=k.slice(3),b=k.startsWith('en:')?cBe('en',c):c;if(b!==c){if(!P['en:'+b])P['en:'+b]=P[k];delete P[k]}}for(const k in P){if(!k.startsWith(l+':'))continue;const c=k.slice(l.length+1);if(e.d.canon.has(c))continue;const toks=c.split(' ');if(toks.length<2||toks.length>4)continue;if(l==='en'&&toks[0]==='be')toks[0]=new Set(INF.en('be'));const en={toks,n:toks.length,c,gp:0,gk:0,x:1};e.d.canon.set(c,[en]);for(const f of typeof toks[0]==='string'?[toks[0]]:toks[0])(e.d.idx.get(f)||e.d.idx.set(f,[]).get(f)).push(en)}}
+ window.lxPhCanon=(l,t)=>cBe(l,nrm(t).trim().replace(/\s+/g,' '));window.lxPhXTr=(l,t)=>{try{const o=D.phX;return o&&o[l+':'+nrm(t)]||''}catch(_){return''}};
  // çok sık kelime (the, of, is; der, und; el, de; и, в) bileşik kurmaz: sıklık listesinin ilk 150'si. Liste henüz inmediyse karar verilmez.
  const fn=(l,w)=>{try{if(typeof fqReady==='function'&&!fqReady(l)){fqLoad(l);return null}const r=fqRank(l,{w});return r>0&&r<=150}catch(_){return null}};
  // ph cümlede yan yana duruyor ve hedef kelimeyi içeriyorsa küçük harfli hâlini verir
  function xSpan(l,word,sent,ph){const pp=String(sent).split(TOK),P=nrm(ph).trim().split(/\s+/).filter(Boolean),w=nrm(word);if(P.length<2||P.length>4||!P.includes(w))return'';
   for(let i=1;i<pp.length;i+=2){if(nrm(pp[i])!==P[0])continue;let ok=true;for(let j=1;j<P.length&&ok;j++)ok=nrm(pp[i+2*j]||'')===P[j]&&/^[ \u00a0]$/.test(pp[i+2*j-1]||'');if(ok)return P.join(' ')}return''}
- let rr=0;window.lxPhXAdd=function(l,ph,tr){try{const c=nrm(ph).trim().replace(/\s+/g,' '),t=String(tr||'').split(/[|;]/)[0].trim().slice(0,40);if(!/^\S+( \S+){1,3}$/.test(c)||!t||low(t)===c)return false;const P=PX(),k=l+':'+c;if(P[k]===t)return true;const e=L[l];if(e&&e.d&&e.d.canon.has(c)&&!P[k])return true;/* listede zaten var */
+ let rr=0;window.lxPhXAdd=function(l,ph,tr){try{const c=cBe(l,nrm(ph).trim().replace(/\s+/g,' ')),t=String(tr||'').split(/[|;]/)[0].trim().slice(0,40);if(!/^\S+( \S+){1,3}$/.test(c)||!t||low(t)===c)return false;const P=PX(),k=l+':'+c;if(P[k]===t)return true;const e=L[l];if(e&&e.d&&e.d.canon.has(c)&&!P[k])return true;/* listede zaten var */
    P[k]=t;const ks=Object.keys(P);if(ks.length>3000)delete P[ks[0]];if(e&&e.d===null)e.d=parse(l,'');xInject(l);try{save()}catch(_){}clearTimeout(rr);rr=setTimeout(()=>{try{if(['lesson','vlesson'].includes(tab))lxRerender()}catch(_){}},120);return true}catch(_){return false}};
  // Kelimeye bu cümlede verilen anlam (g) yandaki kelimeyle kurduğu bileşiğin anlamı mı? Evetse bileşiği kaydeder ve döndürür; hayırsa '', bakılamadıysa null.
  const busyX=new Set();
@@ -86,7 +87,7 @@
   return null}
  // Kayıtlı öbeğin eşleşme biçimleri: listedeki kalıplar; listede olmayan "fiil + parça" (tear down) kendiliğinden aynı kuralı alır → Pilot'un eklediği her phrasal verb'de çalışır
  const PART=/^[a-z]+ (?:up|down|out|off|on|in|over|away|back|apart|together|around|through)$/,NOSEP=/^(?:be|go|come|get|look|stand|sit|lie|fall|run|grow|depend|rely|live|believe|result|succeed|stay|wait|act|log|sign|step|walk|move|hold|carry|keep|insist|focus|agree|happen|rise|hurry)\s/,AUTO=new Map();
- function ents(l,ph){const c=nrm(ph),e=L[l],a=e&&e.d&&e.d.canon.get(c);if(a)return a;{const ne=typeof lxNmEnt==='function'&&lxNmEnt(l,c);if(ne)return[ne]}if(l!=='en'||!PART.test(c)||NOSEP.test(c))return[];
+ function ents(l,ph){const c=nrm(ph),e=L[l],a=e&&e.d&&e.d.canon.get(c);if(a)return a;{const ne=typeof lxNmEnt==='function'&&lxNmEnt(l,c);if(ne)return[ne]}if(l==='en'&&/^be \S+/.test(c)){const t=c.split(' ');return[{toks:[new Set(INF.en('be')),...t.slice(1)],n:t.length,c,gp:0,gk:0}]}if(l!=='en'||!PART.test(c)||NOSEP.test(c))return[];
   let r=AUTO.get(c);if(!r){const[v,p]=c.split(' ');AUTO.set(c,r=[{toks:[new Set(INF.en(v)),p],n:2,c,gp:1,gk:1}])}return r}
  // Tek kelimelik sözlük karşılığı olan ayrılan fiiller (anrufen): markPhrases ve lxPhrasesIn boşluksuz anahtarı da öbek sayar
  const solo=l=>{const e=L[l];if(!e||!e.d)return[];return e.d.solo||(e.d.solo=[...e.d.canon.keys()].filter(k=>k.indexOf(' ')<0))};

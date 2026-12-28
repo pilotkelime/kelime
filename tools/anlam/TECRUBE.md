@@ -15,5 +15,6 @@ Bu liste her işte listenin başına yazılır. Cevabı bitirince her maddeyi te
 - Karttaki anlamın birden çok sözcüğü uyuyorsa çeviride geçeni seç ("takas, değişim", çeviride "takas" → takas). Kartta ve sözlükte olmayan sözcük çeviriden kopyalanmaz.
 - Reklam ve sayfa artığı metinde kalmaz: "6 hours ago", "Save", "Explore More", başka haberlerin başlık ve özetleri, dil listesi. Haberin gövdesinden cümle silinmez.
 - Sıradan kelimeyle aynı yazılan ad: "the UK's Times newspaper" → times (kez) değil, "no | ad | - | İngiliz gazetesi". Kelimenin kendisini karşılık diye yazma. Cümle ortasında büyük harf görünce önce ad mı diye bak (Times, Apple, Guardian, Post).
+- Yerleşik terim öbektir, anlamı kelimeye yazılmaz (kartta öyle bir anlam olsa bile): martial law → sıkıyönetim, dördüncü sütuna "martial law"; martial'ın altına "sıkıyönetim" YAZMA. set / was set to → planlanmak, öbek "was set to".
 - Başlıktaki büyük harf ad yapmaz (Mis-Adventures → talihsiz maceralar).
 - "Hazır" demeden önce: her cümle okundu mu, her ad ve öbek yazıldı mı, A | bitti en sonda mı.

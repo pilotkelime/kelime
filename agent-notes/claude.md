@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## AÇIK İŞLER (Pilot: "hiçbir işi atlama, sorduğumda hızlı cevap ver" — 23.12 12:06; her oturumda ÖNCE burayı oku, biten işi buradan sil)
+- v1144 ÖBEĞİN ANLAMI (Pilot 28.12 16:12, O78): lxCtx sonucunda r.phs = ajanın bildirdiği öbek (src 'phrase'); bu anlam kelimeye yazılmaz. D.phX'te was/is → be. İZLENECEK: Trump haberinde set, martial law.
 - v1142 KELİME GİBİ AD (Pilot 28.12 16:02, O75): ajan Times için tr 'Times' yazmıştı; put küçültüp 'times' yazıyor, putUnits mine() ile atlıyordu. Kelime satırında artık 'no | ad | - | bilgi' var. nsv 7. İZLENECEK: Trump haberinde Times.
 - v1141 ÇİZGİ YERİ (Pilot 28.12 15:45, O74): #vlpen2 CSS'te absolute (v733); rdPen body'ye ekler, bu yüzden scrollY eklenmeli (eskiden eklenmiyordu). Çizgiye dokununca cizgi-yeri-v1141 + cizgi-video-v1141 çalıştır.
 - v1143 TETİKLEME + KİŞİSEL KAYIT (Pilot 28.12 15:55–16:01, O76, O77): x.hz = dersin hazırlığı (keep / unpack), L-<id> ile eşitlenir. lxHazKeys anahtarları iki cihazda lxHazMerge ile birleşir. P.dn = cevabı alınan paketler, P.wd = yeniden başlatma sayacı. PV artarsa bütün hz geçersiz olur. AÇIK: (1) saatlik "Ders hazırlama Lexora" görevi eski işler (28.12 15:55'te 3 anlam, 17 gramer) bitince kapatılacak, Pilot onayı gerekir; (2) kelime görevlerini (metin, biçim, kök) tetiklemeye geçirmek konuşulacak; (3) konukta (İpek) Claude ajanı yok. İZLENECEK: telefonda ikinci cihaza gelişi.
