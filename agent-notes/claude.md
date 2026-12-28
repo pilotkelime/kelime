@@ -6,6 +6,8 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## AÇIK İŞLER (Pilot: "hiçbir işi atlama, sorduğumda hızlı cevap ver" — 23.12 12:06; her oturumda ÖNCE burayı oku, biten işi buradan sil)
+- SIRADA (Pilot 28.12 17:53, "daha sonra yapılacak işler arasında olsun"): Claude sınırı dolunca dersleri bilgisayardaki Antigravity (Gemini) ile API'siz hazırlama denemesi; Claude olmadan başlayabiliyor mu bak. Şimdi başlama.
+- v1149 SÜREKLİ ÖĞRENME (Pilot 28.12 17:53, O86): P.tm = çeviri hafızası (yalnız ajan, 5+ kelime). Haftalık görev dört konuyu kapsar.
 - v1148 LEXORA ~ YAPAY ZEKÂ (Pilot 28.12 16:38, O82–O85): ölçü tools/anlam/kiyas.py + olc.cjs (iş ve cevap dosyaları Drive'dan; ders metni repoya konmaz). 9 dersin aynı karar oranı %71 → %84; kurallara bakılmadan ayrılan 109 kelimede fark YOK (%70), yeni derslerle yeniden ölç. D.hzAi / D.hzMan / D.hzAt, P.mq (elle gönderilen), P.fb (kullanıcının seçimleri). "Haftalık öğrenme Lexora" görevi kuruldu (pazar 04:38, Pilot onayı 28.12 17:49; ilk çalışma 03.01). İZLENECEK: yeni derste ✓ DEĞİŞTİ satırları.
 - v1147 ÖNCE ÖBEK (Pilot 28.12 16:25, O81): anlam.py HAFIF listesi + öbek eşlemesi; lxPhSugIn = metinde görünen öneri. duzeltme.js mlF bir kez çalışır (martial). İZLENECEK: yeni derste öbek kelimesi tek başına geliyor mu; martial düzeltmesi depoya geçti mi.
 - v1144 ÖBEĞİN ANLAMI (Pilot 28.12 16:12, O78): lxCtx sonucunda r.phs = ajanın bildirdiği öbek (src 'phrase'); bu anlam kelimeye yazılmaz. D.phX'te was/is → be. İZLENECEK: Trump haberinde set, martial law.

@@ -23,4 +23,5 @@ Bu liste her işte listenin başına yazılır. Cevabı bitirince her maddeyi te
 - Çevirideki yardımcı fiili kopyalama: made decisions "karar aldı" → made "almak" değil; do harm "zarar vermek" → do "vermek" değil; für dich "senin için" → dich "senin" değil, "seni".
 - Öbek serbest dizi olamaz: "makes an uncredited cameo", "grows tense", "take a personal toll" öbek değildir; tek kelimenin anlamını yaz.
 - Nesneyi kelimenin anlamına katma: schieben Sie die Pizza in den Ofen → schieben "fırına vermek" değil, "itmek / sürmek".
+- Hazır çevirinin sık yanlışları, her derste ara: parantez içindeki dil adı ülke ya da halk olmuş (Thai → Tayca, Somali → Somalice); kelimenin başka anlamı (casting → oyuncu seçimi, production → yapım, business rates → işyeri vergisi, costed → maliyeti hesaplanan); Ist Nico da? → "burada mı"; söyleyen kişi ve zaman karışmış (Kann nicht kommen, başkası söylüyorsa → Gelemiyor); kısa cevapta bağlam (I didn't → sorudaki fiil).
 - "Hazır" demeden önce: her cümle okundu mu, her ad ve öbek yazıldı mı, A | bitti en sonda mı.

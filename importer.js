@@ -344,6 +344,8 @@ async function trSigMig(){if(!window.booted||typeof D==='undefined'||!Array.isAr
    if(k){n+=k;x.mt=Date.now();fx.push(x)}}
   D.trSigMig=1;save();if(n&&typeof queueLessonTranslations==='function')queueLessonTranslations(fx);return n}catch(e){D.trSigMig=1;try{save()}catch(_){}}}
 window.lxTrSigMig=trSigMig;setTimeout(trSigMig,3500);
+// v1149 (O86, Pilot 28.12 17:53): ajanın düzelttiği cümle çevirisi hatırlanır; aynı cümle başka derste gelince hazır çeviri servisinin eski yanlışı değil düzeltilmişi yazılır. Son sözü yine ajan söyler.
+function trFromMem(x,rows,set){let n=0;try{if(!window.lxTrMem)return 0;rows.forEach((s,i)=>{const v=s&&lxTrMem(x.l,s);if(v&&set(i,v))n++})}catch(e){}return n}
 async function translateLesson(x,opts){
   opts=opts||{};
   if(!x)return;
@@ -359,6 +361,7 @@ async function translateLesson(x,opts){
     if(nonTr){x.translations[target].cues=x.translations[target].cues||{};x.translations[target].sentences=x.translations[target].sentences||{}}
     const cueStore=nonTr?x.translations[target].cues:null,sentStore=nonTr?x.translations[target].sentences:null;
     const cueAt=i=>nonTr?cueStore[i]:x.cues[i].tr,sentAt=i=>nonTr?sentStore[i]:(x.trs||{})[i];
+    if(!nonTr&&Array.isArray(x.cues)&&x.cues.length&&trFromMem(x,x.cues.map(c=>c&&c.t),(i,v)=>{if(x.cues[i].tr)return false;x.cues[i].tr=v;lxTrStamp(x,'cues',i,target);return true}))changed=true;
     // Translate timed video cues (cues[].tr)
     if(Array.isArray(x.cues)&&x.cues.length){
       const todo=[];
@@ -374,6 +377,7 @@ async function translateLesson(x,opts){
     const sents=(typeof sentsOf==='function')?sentsOf(x).map(z=>String(x.t||'').slice(z[0],z[1]).trim()):String(x.t||'').split(/(?<=[.!?])\s+|\n+/).map(s=>s.trim()).filter(Boolean);
     if(sents.length){
       if(!nonTr&&(!x.trs||typeof x.trs!=='object'))x.trs={};
+      if(!nonTr&&trFromMem(x,sents,(i,v)=>{if(x.trs[i])return false;x.trs[i]=v;lxTrStamp(x,'sentences',i,target);return true}))changed=true;
       const todo=[];
       sents.forEach((s,i)=>{if(s&&!sentAt(i))todo.push(i)});
       for(let p=0;p<todo.length;p+=20){
