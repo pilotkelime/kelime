@@ -21,7 +21,7 @@ def main():
             if b not in A: continue
             a = {x['k']: x for x in A[b].get('q', [])}
             for q in I[b]['q']:
-                s = I[b]['s'][q['i']]; R.append({'l': s['l'], 'w': q['w'], 's': s['s'], 'tr': s.get('tr', ''), 'n': int((q['k'].split('#') + ['0'])[1] or 0) if q['k'].split('#')[-1].isdigit() and '#' in q['k'] else 0, 'p': q.get('p', ''), 'c': q.get('c', 0), 'T': q.get('T', []), 'r': a.get(q['k'])})
+                s = I[b]['s'][q['i']]; R.append({'b': b, 'no': I[b]['q'].index(q) + 1, 'k': q['k'], 'l': s['l'], 'w': q['w'], 's': s['s'], 'tr': s.get('tr', ''), 'n': int((q['k'].split('#') + ['0'])[1] or 0) if q['k'].split('#')[-1].isdigit() and '#' in q['k'] else 0, 'p': q.get('p', ''), 'c': q.get('c', 0), 'T': q.get('T', []), 'r': a.get(q['k'])})
         json.dump(R, open(sys.argv[3], 'w', encoding='utf-8'), ensure_ascii=False); print(len(R), 'kelime'); return
     R, O = (json.load(open(p, encoding='utf-8')) for p in sys.argv[2:4]); C = collections.Counter(); bad = []
     for r, o in zip(R, O):
