@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - run: git checkout -q ${{ matrix.ref }}
+      - run: cp tools/obek-probe.cjs /tmp/ && git checkout -q ${{ matrix.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -32,5 +32,5 @@ jobs:
           set +e
           python3 -m http.server 8123 >/dev/null 2>&1 &
           sleep 1
-          node tools/obek-probe.cjs 2>&1 | head -c 8000
+          node /tmp/obek-probe.cjs 2>&1 | head -c 8000
           cd /tmp && tar czf c.tgz c-*.png && echo "TGZ $(base64 -w0 c.tgz)"
