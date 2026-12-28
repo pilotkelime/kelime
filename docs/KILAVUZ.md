@@ -189,7 +189,7 @@ Lexi modu, eski adıyla Anki modudur. Pilot “Anki modu” veya “AnkiDroid”
 
 | No | Kural | Durum |
 | --- | --- | --- |
-| A1 | Her dil için tek deste vardır, sıra kullanım sıklığına göredir. | Geçti |
+| A1 | Her dil için tek deste vardır, sıra kullanım sıklığına göredir. Yeni dil eklenince destesi aynı kurallar ve aynı menüyle kendiliğinden açılır (Pilot 28.12). | Geçti (lexi-yeni-dil) |
 | A2 | Dil başına günde 20 yeni kart gelir, en çok 3’ü öbektir. | Geçti |
 | A3 | Hazır olmayan kelime desteye girmez. | Test yok |
 | A4 | Her anlam ayrı karttır; seviyesi ve “Biliyorum” düğmesi kendisine aittir. | Geçti |
@@ -696,7 +696,7 @@ Bir yere dokunmadan önce buraya bakılır: orası başka neyi etkiler, hangi te
 | Ders sonu | Bitiş düğmesi, bitiş sayfası, geri tuşu, depodan ders indirme | L6, L17, L36, L39, L40, O15 | next-lesson-v959, finish-screen, finish-actions, course-rest-v937, ders-sonu-mavi-v1083, ders-sonu-bekler-v1099 |
 | Kelime altı anlam | Satır aralığı, öbek ortalama, ders listesindeki anlam, cümledeki seviye | O2, O5, O9 | surface-parity, phrase-ctx-v853, lesson-list-sense-v851 |
 | Kelimeye dokunma | Küçük pencere, kart, video duraklatma, geri tuşu, okuma konumu | O10, K7, S3 | keep-place-v852, peek-phrase-steps, foreign-back-v933, dict-return-v1042 |
-| Seviye değiştirme | Cümle altındaki liste, balon, ders kelimeleri, kart, ders rengi, Lexi modu sırası, bilinen sayısı, anlam kartları, eşitleme | A4–A7, A9, A11, Y4 | lv-tap-v962, level-one-rule-v959, level-link-sync, sense-level, dict-lv-multi, known-leaves-returns-v858, sense-cards-anki, known-count, level-new-v827 |
+| Seviye değiştirme | Cümle altındaki liste, balon, ders kelimeleri, kart, ders rengi, Lexi modu sırası, bilinen sayısı, anlam kartları, eşitleme | A4–A7, A9, A11, Y4 | lv-tap-v962, level-one-rule-v959, level-link-sync, sense-level, dict-lv-multi, known-leaves-returns-v858, sense-cards-anki, known-count, level-new-v827, lexi-yeni-dil |
 | Yeni kart sırası | Günlük sınır, öbek payı, Gemini resim sırası | A1–A3, R3 | ad-quota-freq, new-phrase-cap, gemini-export-study-order |
 | Kart metni | Resim eşleşmesi, öteki anlam kartları, biçim çevirileri, eşitleme | K1–K4, K9, K10, R1, R2 | kart-emoji-v947, picture-text-first-v879, claude-fix-trev, en-syn-v817 |
 | Kök bağlantısı | Kartın anlamı, resim ödünç alma, bilinen sayısı, Lexi modu kart sayısı | K8, A7 | root-fix-v834, form-tr-auto-v840, pic-borrow-v928 |
