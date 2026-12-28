@@ -2315,3 +2315,10 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 ## 28.12.2026 — v1145: liste hızı, bilinen öbek (Pilot 15:47)
 - `lxSurfRefresh` ve `lxDecorRefresh` kelime listesi açıkken beklemeye alınır (`lwBehind`), pencere kapanınca bir kez çalışır. Liste açıkken arkadaki metni sınayan test önce pencereyi kapatmalı.
 - Kaydırma modunda uzun derste `lxSurfRefresh` ağırdır (asıl pay `lxGlSpace` ölçümleri); ileride hızlandırılabilir.
+
+## 28.12.2026 — v1152: kelime altı anlam gelmeme / takılma / ortalama (O88, O89) — Pilot 18:05, 18:13
+- Takılmanın nedeni: `lxGlSpace` / `lxGlPh` her kelimede ölçüp yazıyordu (tarayıcı dersi her kelimede baştan dizdi). Toplu boyamada önce hepsi ölçülür, sonra yazılır: `lxGlSpaceAll`, birkaç satır için `lxGlTogether`. Döngü içinde `getBoundingClientRect` + stil yazma EKLEME.
+- `box._lxLz` = tembel boyanan uzun metin; `r._gl` 1 güncel, 2 eski (ekrana yaklaşınca yenilenir). `lxDecorRefresh` dizi alır.
+- Arka planda gelen iş `lxSurfRefresh` değil `lxSurfSoon` çağırır.
+- `lxNetOk/lxNetMark` ('g' Google, 'm' MyMemory): 3 hata ya da 429 → dinlendirme. `sp._glW` = anlamı beklenen kelime; `lxGlSweep` yeniden ister.
+- Eskiden beri kalan testler (v1149'da da kalıyordu): compact-reader-play, level-one-rule-v959, lw-ignore-paint-v982, peek-visual, player-browser-v795, rapor6-v1105, rapor7-v1109, sentence-controls, settings-anki-v797.

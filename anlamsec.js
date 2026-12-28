@@ -326,7 +326,7 @@ window.lxFixRoots=()=>{let n=0;for(const[a,b,re]of[['es:vivar','es:vivir',/(^|[^
 window.lxIrr=(l,w)=>l==='en'?(typeof IRR_EN!=='undefined'&&IRR_EN[w]||''):((IR[l]||{})[w]||'');
 /* v1105: kartı henüz hazırlanmamış kelimede ilk anlam geçicidir (saw → testere, runs → koşar): cümlenin çevirisine uyan karşılık varsa o yazar. Elle düzeltilen, seçilen ya da hazırlanmış karta karışmaz */
 const PQ=new Set();window.lxProvMean=(l,word,w,sent,tt,SL)=>{try{if(!w||!sent||!tt||!w.prep||w.trU||w.ued||w.note||w.hint||w.img||w.of||SL.length!==1||/\s/.test(String(word))||String(w.w||'').toLowerCase()!==String(word).toLowerCase())return'';const g=lxGlossGet(l,word),k=l+':'+word;
- if(!lxGlossWide(l,word)&&!lxVbTr(l,word)&&!PQ.has(k)){PQ.add(k);lxGlossAsk(l,word,1).then(()=>{try{DV++;if(['lesson','vlesson'].includes(tab)&&typeof lxSurfRefresh==='function')lxSurfRefresh()}catch(_){}}).catch(()=>{})}
+ if(!lxGlossWide(l,word)&&!lxVbTr(l,word)&&!PQ.has(k)){PQ.add(k);const g0=lxGlossGet(l,word);lxGlossAsk(l,word,1).then(()=>{try{/* v1152: karşılık değişmediyse metin yeniden boyanmaz */if(lxGlossGet(l,word)!==g0)lxSurfSoon()}catch(_){}}).catch(()=>{})}
  if(!g)return'';const p=lxVerbUp(lxGlPickCand(g,tt),l,word,sent,tt),low=x=>String(x).toLocaleLowerCase('tr').trim(),f=(FW[l]||{})[String(word).toLowerCase()];if(!p||low(p)===low(SL[0].replace(/^\s*\d+[.)]\s*/,'')))return'';const K=lxGlTok(tt);return lxGlHit(K,p.replace(/ etmek$/,''))||lxGlHit(K,p)||p===f||/^(bu|ait olmak|özel ad|yardımcı fiil)$/.test(p)?p:''}catch(_){return''}};
 window.lxVbTr=(l,t)=>((VB[l]||{})[String(t||'').toLowerCase()])||'';
 /* servisin çöp karşılıkları: yalnız işaret (",") ya da dil bilgisi terimi ("işaret zamiri tekil") */

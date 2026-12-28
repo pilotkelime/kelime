@@ -15,7 +15,7 @@ for(const L of Object.keys(FX))for(const S of['read','scroll','sent','vscroll','
  const a=await st();let ok=one(a)&&a.fill&&a.join;
  await p.evaluate(F=>[...document.querySelectorAll('.w')].find(e=>e.textContent===F.w&&e.getClientRects().length).click(),F);await p.waitForTimeout(350);
  const pk=await p.evaluate(()=>{const k=document.querySelector('#lxpk'),r=k&&k.querySelector('.lxpk-phs'),m=k&&k.querySelector('.lxpk-body');return r?{t:r.querySelector('.lxpk-phm').textContent,first:!m||r.getBoundingClientRect().top<m.getBoundingClientRect().top}:null});ok=ok&&pk&&pk.t===F.g&&pk.first;
- await p.evaluate(()=>{const k=document.querySelector('#lxpk');if(k)k.remove();lxLSet('rp','phSug',false)});await p.waitForTimeout(1200);const off=await st();ok=ok&&one(off)&&!off.fill;
+ await p.evaluate(()=>{const k=document.querySelector('#lxpk');if(k)k.remove();lxLSet('rp','phSug',false)});await p.waitForTimeout(1200);const off=await st();/* v1152 (O89): öneri kapalıyken öbek boyasızdır; anlam öbeğin ilk kelimesine değil, renkli kelimenin altına yazılır */ok=ok&&off.n===F.n&&off.gl.filter(Boolean).join()===F.g&&off.own===F.g&&(off.other===null||off.other===F.bad)&&!off.ov&&!off.fill;
  await p.evaluate(([L,F])=>{D.words[L+':'+F.ph.toLowerCase()]={w:F.ph,l:L,s:2};lxLSet('rp','phSug',true)},[L,F]);await p.waitForTimeout(1200);const kn=await st();ok=ok&&!kn.own&&!kn.fill&&(kn.other===null||kn.other===F.bad)&&!err.length;
  console.log((ok?'ok   ':'FAIL ')+L+' '+S+(ok?'':' '+JSON.stringify({a,pk,off,kn,err})));if(!ok)bad++;await p.context().close()}
 console.log(bad?'FAIL':'PASS');await b.close();process.exit(bad?1:0)})();
