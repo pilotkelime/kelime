@@ -5,26 +5,33 @@ on:
 permissions:
   contents: read
 jobs:
-  scan:
+  bisect:
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [e2ff83b, 26b3cba, c2a74fe, 2954dcd, dd6ccaa, afbaea8]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git checkout -q ${{ matrix.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Install Playwright
         run: |
-          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.57.0 >/dev/null
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.57.0 sql.js@1.10.3 jszip@3.10.1 >/dev/null
           npx playwright install --with-deps chromium
-      - name: Phone scan (all screens) + flows + menus
+      - name: Run
         env:
           PLAYWRIGHT_PATH: /tmp/pw/node_modules/playwright
-          PROFILES: s26u
+          LEXORA_LIBS: /tmp/pw/node_modules
         run: |
           set +e
-          PROBE2=1 SKIP_FLOW=1 SKIP_MENU=1 THEMES=light LANGS=en,de,ru timeout 40m node tools/akis-test.cjs akis-out 2>&1 | grep -v '^m*$' | tail -200; exit 0
-          exit 0
-          node -e '
-          const r=require("./scan-out/rapor.json");
-          for(const f of r.findings){const o={};for(const k of ["errs","err","docOverflow","off","clip","dup","plainChk"])if(f[k]&&(f[k].length||f[k]>1))o[k]=f[k];if(Object.keys(o).length)console.log("F",f.id,JSON.stringify(o).slice(0,600))}'
+          python3 -m http.server 8123 >/dev/null 2>&1 &
+          sleep 1
+          for n in obek-dikis-v1159 depo-gor-v920 ders-yollari-v1117; do
+            if timeout 300 node tests/$n.cjs >/tmp/o.txt 2>&1; then echo "PASS ${{ matrix.ref }} $n"; else echo "FAIL ${{ matrix.ref }} $n"; tail -c 500 /tmp/o.txt | sed 's/^/   | /'; fi
+          done
