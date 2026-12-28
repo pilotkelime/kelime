@@ -366,3 +366,9 @@ button.vs-nfb:not(#_){min-width:44px;min-height:36px;margin:0 0 0 -10px;padding:
 .vsw .vswr>div:has(>.vs-nfb)>small.vsgl:not(#_){flex:0 1 auto!important;width:auto!important;max-width:calc(100% - 44px)!important;min-width:0}
 /* v1132 (O64): adın içindeki öğrenilecek kalıp: zemin öbek önerisinin rengi, alt çizgi adınki */
 .w[data-nm][data-nmp]:not(.ph):not(#_){background:rgba(74,144,226,.2)!important}
+/* v1150 (O87): kartta olmayan anlamın seviyesi, "Bu cümlede" kutusunda; daireler alttaki seviye sırasıyla aynı ölçü */
+#sh .lx-herelv{display:flex;justify-content:center;gap:9px;margin:8px 0 6px}
+#sh .lx-herelv button:not(.l4){border-color:transparent}
+#sh .lx-herelv button{flex:0 0 44px;width:44px;height:44px;min-width:0;min-height:44px;padding:0;margin:0;border-radius:50%;border-width:2px;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:none}
+#sh .lx-herelv .lxpk-ok{background:#d9f2e3;color:#1b6b3a;border:2px solid transparent}
+#sh .lx-herelv button.cur{border:2px solid var(--fg,#10243d)}
