@@ -28,15 +28,18 @@ function lxPicUnshare(){let n=0;const W=D.words,A=w=>w.imgs&&w.imgs.length?w.img
  for(const k in W){const w=W[k];if(!w||w.sn)continue;if(w.picSh)see(w.picSh,k,1);const rk=w.of||w.lem;if(rk)see(k,rk)}
  // v1125: bağı sonradan kesilmiş ödünçler (breeches ↛ breech). Aynı resim dosyası iki ayrı kartın 1. anlamındaysa sahibi, resmi Gemini'den gelen (gs) karttır; cümlesi farklı olan öteki kart bırakır.
  const own=new Map(),g0=w=>(w.gs||[]).includes(0);for(const k in W){const w=W[k];if(w&&!w.sn&&!w.of&&g0(w)&&!w.picSh){const x=A(w)[0];if(x&&x!=='lxslot_bos.png')own.set(k.slice(0,k.indexOf(':')+1)+x,k)}}
- for(const k in W){const w=W[k];if(!w||w.sn||w.of)continue;const x=A(w)[0];if(!x||x==='lxslot_bos.png')continue;const o=own.get(k.slice(0,k.indexOf(':')+1)+x);if(o&&o!==k&&(!g0(w)||w.picSh))see(o,k,1);
-  else if(w.picSh&&!g0(w)&&W[w.picSh]&&A(W[w.picSh])[0]!==x&&!(w.rd||[]).includes(0)){w.rd=[0,...(w.rd||[])];w.amod=Date.now();n++}}
+ for(const k in W){const w=W[k];if(!w||w.sn||w.of)continue;const x=A(w)[0];if(!x||x==='lxslot_bos.png')continue;const o=own.get(k.slice(0,k.indexOf(':')+1)+x);if(o&&o!==k&&(!g0(w)||w.picSh))see(o,k,1)}
+ // Ödünç almış kartta (picSh) sahibi belli olmayan resim KALMAZ: kaynağın resmi sonradan değişmiş, silinmiş (shocks → shock, sorted → sort) ya da anlam sırası kaymış olabilir. Kendi cümlesine çizilen resim gs ile işaretlidir, ona dokunulmaz.
+ for(const k in W){const w=W[k];if(!w||w.sn||!w.picSh)continue;const a=A(w),G=new Set(w.gs||[]),src=W[w.picSh],bad=a.map((x,j)=>x&&x!=='lxslot_bos.png'&&!G.has(j)&&(j===0||x.startsWith('lxpic_'))&&!(j===0&&src&&A(src)[0]===x&&lxPicSame(src,w))?j:-1).filter(j=>j>=0);if(!bad.length)continue;
+  for(const j of bad){const x=a[j];(sn[k]||[]).forEach(c=>{if(A(c).includes(x))one(c,x)});if(w.gsh)delete w.gsh[j];a[j]='lxslot_bos.png'}
+  if(a.every(x=>!x||x==='lxslot_bos.png')){delete w.img;delete w.imgs}else{w.imgs=a.slice();w.img=a[0]}delete w.picSh;w.rd=[...new Set([...bad,...(w.rd||[])])].sort((p,q)=>p-q);w.amod=Date.now();n+=bad.length}
  return n}
-function lxPicShare(force){try{if(!force&&D.picFx===1125&&D.picSh&&Date.now()-D.picSh<6*36e5)return 0;D.picSh=Date.now();D.picFx=1125;if(!lemmaIdx)buildLemmaIdx();let n=lxPicUnshare();
+function lxPicShare(force){try{if(!force&&D.picFx===1131&&D.picSh&&Date.now()-D.picSh<6*36e5)return 0;D.picSh=Date.now();D.picFx=1131;if(!lemmaIdx)buildLemmaIdx();let n=lxPicUnshare();
  for(const[k,w]of Object.entries(D.words)){if(!w||w.of||w.s===3||!(w.img||(w.imgs&&w.imgs.length)))continue;const l=k.slice(0,k.indexOf(':')),t=k.slice(k.indexOf(':')+1);let rk=lemmaIdx[k];
   if(!rk||rk===k||!D.words[rk]){rk=null;for(const x of lemmaCands(t,l)){const kk=l+':'+x;if(kk!==k&&D.words[kk]&&!D.words[kk].of&&(D.words[kk].tr||D.words[kk].note)){rk=kk;break}}}
   const r=rk&&D.words[rk];if(!r||w.nolink||l==='en'&&lxIndependentForms.has(t)||!(w.lem===rk||w.tr&&r.tr)||!lxPicSame(w,r)||r.of||r.s===3||r.img||(r.imgs&&r.imgs.length))continue;r.img=w.img||w.imgs[0];r.imgAt=r.imgAt||Date.now();r.picSh=k;n++}
  if(n){DV++;save()}return n}catch(e){return 0}}
-setInterval(()=>{try{if(window.booted&&typeof D!=='undefined'&&D.picFx!==1125&&!saving&&!noSave&&document.visibilityState==='visible')lxPicShare()}catch(e){}},15000);// v928: sözlük açılmadan da bir kez çalışır
+setInterval(()=>{try{if(window.booted&&typeof D!=='undefined'&&D.picFx!==1131&&!saving&&!noSave&&document.visibilityState==='visible')lxPicShare()}catch(e){}},15000);// v928: sözlük açılmadan da bir kez çalışır
 // Sözlük ekranı
 let dq='';
 const dfLvSet=f=>f.lv&&f.lv!=='all'?new Set(String(f.lv).split(',').filter(Boolean)):null;// v600: seviye çoklu seçim ('1,2,k')
