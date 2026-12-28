@@ -5,6 +5,7 @@
   python3 anlam.py fark   <anlam-is-X.json> <cevap1.txt> <cevap2.txt>   -> iki bağımsız cevabın ayrıldığı satırlar
   python3 anlam.py sira   <is-adlari.txt> <cevap-adlari.txt>            -> cevabı olmayan işler, yapılacak sırayla (önce "on": yeni eklenen / açılan ders)
 Listede "şimdi: X" uygulamanın o an yazdığı karşılıktır. "✓" varsa X doğruysa satır yazılmayabilir (yazılmayan = onaylandı); yanlışsa satır zorunlu. "✓" yoksa satır her durumda zorunludur.
+Karşılık kelimenin altında görünür: gramer etiketi yazılmaz ("mastar eki (-mek)" değil "-mek"; "gelecek zaman" değil "-ecekti"). "şimdi:" karşılığı doğruysa aynı anlamı başka sözle yeniden yazma.
 Emin olunamayan kelime:  no | ?      (karar yazılmaz, uygulama eskisi gibi davranır)
 Çeviri satırı (T1, T2… ; yalnız YANLIŞ ya da EKSİK çeviri için yazılır, doğru çeviri yazılmaz):  T4 | cümlenin doğal Türkçesi
 Temizlik satırı (yalnız GEREKEN cümle için; T satırında "metin:" ile izin yazar, kılavuz O57):
@@ -93,7 +94,8 @@ def main():
         T = Q[n - 1].get('T', [])
         if n in R: err.append('%d iki kez' % n)
         if m > len(T): err.append('%d: anlam numarası yok' % n)
-        if not tr or len(tr) > 40 or not re.fullmatch(r"[^\W_][\w ,'’()-]*", tr): err.append('%d: karşılık boş, uzun ya da bozuk' % n)
+        if re.search(r'\b(mastar|yönelme|bulunma|ayrılma|belirtme|tamlayan|iyelik|çoğul|zaman) eki\b|zaman \(-|^özel (ad|isim)$|^yardımcı fiil$|artikel$', tr): err.append('%d: gramer etiketi anlam değildir; karşılığın kendisini yaz (to → -mek, için; would → -ecekti), özel adsa adı aynen yaz' % n)
+        if not tr or len(tr) > 40 or not re.fullmatch(r"-?[^\W_][\w ,'’()-]*", tr): err.append('%d: karşılık boş, uzun ya da bozuk' % n)
         if ph and (m or not 2 <= len(ph.split()) <= 4 or Q[n - 1]['w'].lower() not in ph.lower().split() or ph.lower() not in S[Q[n - 1]['i']]['s'].lower()): err.append('%d: öbek cümlede yok, kelimeyi içermiyor ya da anlam numarası 0 değil' % n)
         R[n] = {'k': Q[n - 1]['k'], 'm': m, 'tr': tr, **({'st': T[m - 1]} if 0 < m <= len(T) else {}), **({'ph': ph} if ph else {})}
     DEL = {CT[n - 1]['r'] for n, v in RM.items() if not v['v']}

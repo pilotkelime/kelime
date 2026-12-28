@@ -105,6 +105,7 @@ Cümle, sayfa ve kaydırma modları bütün dillerde aynı görünür ve aynı d
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 28.12 | v1120 | İlk gerçek ders hazırlığı denetlendi; “mastar eki (-mek)”, “özel ad” gibi gramer etiketleri kelime altına yazılmaz | anlamdepo.js `unLbl`; tools/anlam/anlam.py | O55 |
 | 28.12 | v1119 | Ders temizliği (reklam, yazım); coin halkasının dışında “yapay zekâ ile hazırlandı” yıldızlı çizgisi | dersduzen.js `lxLesClean`, anlamdepo.js `tidy`, gramerdepo.js `moved`, dershazir.js `tidyAll`, `lxHazRing`, tools/anlam; test ders-temizlik-v1119 | O57 O55 L18 |
 | 28.12 | v1117 | Ders hazırlığına yedek yollar: telefondaki anahtar, elle hazırlamada ChatGPT, çeviri ve ad denetimi; konuk kullanıcıda da çalışır; tetikleyenler sağlamlaştı | dershazir.js `local`, `need`, `fresh`; anlamdepo.js `part`, `partApply`; test ders-yollari-v1117 | O56 O55 K30 |
 | 28.12 | v1116 | Ders hazırlığı: ders eklenince ya da açılınca tek ajan çeviri, kelime anlamı, ad/öbek ve grameri hazırlar; kapakta “Hazırlanıyor / Hazır”; sıradaki dersler önden hazırlanır; “Gramer hazırlama” görevi bu göreve katıldı | dershazir.js, anlamdepo.js, gramerdepo.js, library.js, claude-worker (`/r/fire`), tools/anlam (anlam.py, GOREV.md); test ders-hazirlik-v1116 | O55 O54 K30 G8 |

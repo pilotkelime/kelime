@@ -32,10 +32,13 @@ function putNames(rows,ask){let n=0;for(const a of Array.isArray(rows)?rows:[]){
 // TEK KAPI: yalnız istenen kelimeler, geçerli Türkçe karşılık; var olan karar değişmez. rows: [{k|n,m,tr,st}], ask: Map(k → {w,T,tr,wk})
 function put(rows,ask,ag){const S=D.ctxSense=D.ctxSense||{},W=new Set();let n=0,bad=0;for(const a of Array.isArray(rows)?rows:[]){const it=a&&ask.get(String(a.k||''));if(!it){bad++;continue}const old=S[a.k];if(old&&(!ag||old.u||old.a&&(ag!==1||old.a===1)))continue;/* öncelik: kullanıcının 📍 seçimi (u) > ders hazırlığı ajanı (a:1) > telefondaki ya da elle hazırlık (a:2) > uygulamanın kendi tahmini */
   let m=Math.round(+a.m)||0;if(m<0||m>it.T.length)m=0;if(a.st&&m&&clean(a.st)!==it.T[m-1])m=it.T.indexOf(clean(a.st))+1;
-  let tr=ctxClean(a.tr,40).toLocaleLowerCase('tr');if(!/^[\p{L}\p{M}][\p{L}\p{M}\p{N} ,'’()-]*$/u.test(tr)||tr===it.w.toLowerCase()&&!it.tr.toLocaleLowerCase('tr').includes(tr))tr='';
+  let tr=unLbl(ctxClean(a.tr,40).toLocaleLowerCase('tr'));if(!/^-?[\p{L}\p{M}][\p{L}\p{M}\p{N} ,'’()-]*$/u.test(tr)||tr===it.w.toLowerCase()&&!it.tr.toLocaleLowerCase('tr').includes(tr))tr='';
   if(!m&&!tr){bad++;continue}const r=S[a.k]={m,tr,at:Date.now(),...(ag?{a:ag}:{})};if(m)r.st=it.T[m-1];else if(a.ph){const ph=ctxClean(a.ph,60);if(ph&&ph.toLowerCase()!==it.w.toLowerCase())r.ph=ph}/* v1115 (O53): anlam bir öbeğinse öbeğin kendisi */n++;W.add(it.w);
   try{if(m&&tr&&it.tr&&it.wk&&D.words[it.wk]&&lxGlIn(lxGlTok(it.tr),tr))altAdd(D.words[it.wk],m-1,[tr])}catch(e){}}
  if(n){lxCtxTrim();save();if(['lesson','vlesson'].includes(tab))W.forEach(w=>{try{lxDecorRefresh(w)}catch(e){}})}return{n,bad}}
+// v1120: anlam yerine gramer etiketi yazılmaz: "mastar eki (-mek)" → "-mek", "özel ad" → karar yok
+const LBL=/^(?:(?:mastar|yönelme|bulunma|ayrılma|belirtme|tamlayan|iyelik|çoğul|zaman|kip|hâl|hal) eki|(?:gelecek|geçmiş|geniş|şimdiki) zaman(?= \()|özel (?:ad|isim)|yardımcı fiil|(?:belirli |belirsiz )?artikel)\s*(?:\((-[^)]+)\))?$/,unLbl=t=>{const m=String(t||'').match(LBL);return m?m[1]||'':t};
+setTimeout(function fixLbl(){try{if(!window.booted||typeof D==='undefined')return setTimeout(fixLbl,1500);const P=st();if(P.lb)return;P.lb=1;const S=D.ctxSense||{};for(const k in S){const r=S[k];if(!r||!r.a||!r.tr)continue;const t=unLbl(r.tr);if(t===r.tr)continue;if(t||r.m)r.tr=t;else delete S[k]}save()}catch(e){}},5200);
 const mapOf=A=>new Map(A.map(x=>[x.k,x]));
 // ---- 1) Drive ----
 function note(x){if(!okL(x))return;const P=st(),now=Date.now();if(!P.open[x.id]||now-P.open[x.id]>36e5)try{saveUi()}catch(e){}P.open[x.id]=now;const ks=Object.keys(P.open);if(ks.length>200)for(const k of ks.sort((a,b)=>P.open[a]-P.open[b]).slice(0,60)){delete P.open[k];delete P.sent[k];delete P.more[k];delete P.ns[k];delete P.pos[k]}}
