@@ -1,0 +1,68 @@
+name: Claude full test (temporary)
+on:
+  push:
+    branches: ['claude/test-run-*']
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.57.0 sql.js@1.10.3 jszip@3.10.1 >/dev/null
+          npx playwright install --with-deps chromium
+      - name: Run shard
+        env:
+          PLAYWRIGHT_PATH: /tmp/pw/node_modules/playwright
+          LEXORA_LIBS: /tmp/pw/node_modules
+        run: |
+          python3 -m http.server 8123 >/dev/null 2>&1 &
+          sleep 1
+          mkdir -p out; i=0; : > out/summary-${{ matrix.shard }}.txt
+          for t in tests/*.cjs; do n=$(basename "$t" .cjs); case "$n" in _*) continue;; esac
+            if [ $((i % 8)) -eq ${{ matrix.shard }} ]; then
+              s=$(date +%s)
+              if timeout 300 node "$t" >out/rt_$n.txt 2>&1; then r=PASS; else r=FAIL; fi
+              echo "$r $n $(( $(date +%s)-s ))s" >> out/summary-${{ matrix.shard }}.txt
+            fi
+            i=$((i+1))
+          done
+          grep -c PASS out/summary-${{ matrix.shard }}.txt || true
+          grep FAIL out/summary-${{ matrix.shard }}.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shard-${{ matrix.shard }}
+          path: out
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.57.0 >/dev/null
+          npx playwright install --with-deps chromium
+      - name: Phone scan
+        env:
+          PLAYWRIGHT_PATH: /tmp/pw/node_modules/playwright
+          PROFILES: s26u
+        run: timeout 80m node tools/phone-scan.cjs scan-out || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phone-scan
+          path: scan-out
