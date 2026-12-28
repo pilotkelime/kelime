@@ -123,3 +123,12 @@ hacer viento	hace|hizo|hacía|hará|hacer viento
 hacer viento	hace|hizo|hacía|hará|hacer mucho viento
 hacer buen tiempo	hace|hizo|hacía|hará|hacer buen tiempo
 hacer mal tiempo	hace|hizo|hacía|hará|hacer mal tiempo
+# v1112 (O53): bileşik adlar (primer ministro = başbakan).
+primer|primera ministro|ministra
+medio ambiente
+derechos humanos
+cambio climático
+redes sociales
+tarjeta de crédito
+clase media
+efecto invernadero

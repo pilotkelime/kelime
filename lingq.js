@@ -650,7 +650,7 @@ function ctxSenseKey(l,word,s){let h=0;for(const c of String(s))h=(h*31+c.charCo
 function ctxSensePrompt(word,sent,T,l){const L=lxLangEn(l);return`You are a ${L}-Turkish linguist. Target word: "${word}". It appears in this sentence: "${String(sent).slice(0,300)}".
 Known Turkish senses of the word (numbered): ${T.map((t,i)=>(i+1)+') '+t).join(' ; ')}.
 Decide which meaning the word has in THIS sentence.
-Return ONLY a JSON object: {"match": <number of the known sense that fits, or 0 if none fits>, "tr": "short Turkish meaning in this sentence, 1-3 words, synonyms comma separated", "en": "short English synonym(s) for this sense, comma separated"}`}
+Return ONLY a JSON object: {"match": <number of the known sense that fits, or 0 if none fits>, "tr": "short Turkish meaning in this sentence, 1-3 words, synonyms comma separated", "en": "short English synonym(s) for this sense, comma separated", "phrase": "if that meaning belongs to a fixed multi-word expression or compound and not to the target alone (prime minister, ice cream), the expression exactly as it stands in the sentence, 2-4 consecutive words; otherwise empty"}`}
 const ctxClean=(s,n)=>String(s||'').replace(/<[^>]*>/g,'').replace(/[.。]+$/,'').replace(/\s+/g,' ').trim().slice(0,n||60);
 async function lxCtxSense(o){
  const sent=String(o.sent||'').trim();if(window._aiDown>Date.now())return;
@@ -659,8 +659,9 @@ async function lxCtxSense(o){
  const root=o.ok!==o.k&&D.words[o.ok]&&D.words[o.ok].tr?D.words[o.ok]:null,T0=senseList((root||o.w).tr);if(!T0.length)return;
  const key=ctxSenseKey(o.l,o.word,sent),key2=o.ctxS&&o.ctxS!==sent?ctxSenseKey(o.l,o.word,o.ctxS):null;D.ctxSense=D.ctxSense||{};let r=(key2&&D.ctxSense[key2])||D.ctxSense[key];
  if(!r){const j=await aiJson(ctxSensePrompt(o.word,sent,T0,o.l));if(!j)return;
-  r={m:Math.max(0,Math.min(T0.length,Math.round(+j.match)||0)),tr:ctxClean(j.tr),en:ctxClean(j.en),at:Date.now()};if(!r.m&&!r.tr)return;if(r.m)r.st=String(T0[r.m-1]||'').replace(/^\s*\d+[.)]\s*/,'').trim();
+  r={m:Math.max(0,Math.min(T0.length,Math.round(+j.match)||0)),tr:ctxClean(j.tr),en:ctxClean(j.en),at:Date.now()};if(!r.m&&!r.tr)return;{const ph=ctxClean(j.phrase);if(!r.m&&ph&&ph.toLowerCase()!==String(o.word).toLowerCase())r.ph=ph}if(r.m)r.st=String(T0[r.m-1]||'').replace(/^\s*\d+[.)]\s*/,'').trim();
   D.ctxSense[key]=r;if(key2)D.ctxSense[key2]=r;lxCtxTrim();save();try{lxDecorRefresh(o.word)}catch(_){}}
+ /* v1112 (O53): anlam bileşiğinse (prime minister → başbakan) kelimenin kartına anlam olarak EKLENMEZ; bileşik öbek önerisi olur */if(!r.m&&r.tr&&!r.u&&!r.cq&&window.lxCompound){let ph=null;try{ph=await lxCompound(o.l,o.word,sent,r.tr,r.ph)}catch(_){}if(ph){delete D.ctxSense[key];if(key2)delete D.ctxSense[key2];save();try{lxDecorRefresh(o.word)}catch(_){}return}if(ph==='')r.cq=1}
  const am=document.getElementById('ankim'),n=window._sn;if(!am||!n||n.k!==o.k)return;
  const trEl=document.getElementById('tr'),enEl=document.getElementById('en'),own=D.words[o.ok];
  let tr=root?root.tr:trEl?trEl.value:(o.w.tr||''),en=root?(root.en||''):enEl?enEl.value:(o.w.en||'');const T=senseList(tr),E=senseList(en);let idx=-1,added=false;

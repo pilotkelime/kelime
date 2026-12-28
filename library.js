@@ -1396,7 +1396,7 @@ window.vlQuickSet=function(t,st){const x=D.texts[cur];if(!x)return;const k=x.l+'
  // v814: hazır çeviri servisi bozuk yazılmış aday da veriyor (vokalist|şarkıcı|voklalist). Kendinden önceki adaydan tek harf farklı olan aday gösterilmez.
  const near=(a,b)=>{a=a.toLocaleLowerCase('tr');b=b.toLocaleLowerCase('tr');if(Math.min(a.length,b.length)<6||Math.abs(a.length-b.length)>1)return false;let i=0,x=a.length-1,y=b.length-1;while(i<a.length&&i<b.length&&a[i]===b[i])i++;while(x>=i&&y>=i&&a[x]===b[y]){x--;y--}return x-i<1&&y-i<1};
  const clean=g=>{if(!g||!g.includes('|'))return g&&lxGlJunk(g)?'':g||'';const o=[];for(const c of g.split('|').map(x=>x.trim()).filter(x=>x&&!lxGlJunk(x)))if(!o.some(q=>near(q,c)))o.push(c);return o.join('|')};
- window.lxGlossGet=(l,t)=>{const o=lxAcrOf(l,t);return o?o.tr:lxNmTr(l,t)||lxVbTr(l,t)||clean(C[key(l,t)])};window.lxGlossRoot=(l,t)=>clean(C[key(l,t)+'~']||'');
+ window.lxGlossGet=(l,t)=>{const o=lxAcrOf(l,t);return o?o.tr:lxNmTr(l,t)||lxVbTr(l,t)||(window.lxPhXTr?lxPhXTr(l,t):'')||clean(C[key(l,t)])};window.lxGlossRoot=(l,t)=>clean(C[key(l,t)+'~']||'');
  // v627: en çok 3 istek aynı anda (servis toplu isteği reddediyordu → anlam boş kalıyordu); birkaç aday saklanır ('|' ile), bağlama göre seçilir
  let act=0;const Q=[];const slot=()=>new Promise(r=>{if(act<3){act++;r()}else Q.push(r)}),free=()=>{const n=Q.shift();if(n)n();else act--};
  async function fetchG(l,t){try{if(l==='en'&&typeof lxContr==='function'){const k=lxContr(t);if(k&&k.gl)return k.gl}}catch(_){}await slot();try{let c=[];try{if(typeof toTr==='function'){const r=await toTr(t,l);c=(Array.isArray(r)?r:[String(r||'')]).map(x=>String(x||'').split(/[;\n]/)[0].trim()).filter(Boolean)}}catch(e){}
@@ -1404,7 +1404,7 @@ window.vlQuickSet=function(t,st){const x=D.texts[cur];if(!x)return;const k=x.l+'
   const k=key(l,t);let wide=typeof lxTrW!=='undefined'&&lxTrW.get(k);if(wide)c=wide.slice();
   /* v1058: çekimli kelimede (bought, checks, prüfte) sözlük çoğu kez yalnız sıfat / isim karşılığı verir; kökün karşılıkları da adaylara eklenir */if(c.length&&typeof lemmaCands==='function'&&typeof gtxTr==='function'&&typeof lxTrW!=='undefined'){const w=String(t).toLowerCase(),IR=window.lxIrr?lxIrr(l,w):'',R=/[\s]/.test(w)?[]:[...new Set([IR,...(w.length<4?[]:lemmaCands(w,l))])].filter(x=>x&&(x===IR||x.length>2&&(l!=='de'||/n$/.test(x)))).slice(0,3);for(const x of R){let g=lxTrW.get(l+':'+x);if(!g){try{await gtxTr(x,l)}catch(e){}g=lxTrW.get(l+':'+x)}if(g&&(g.length>1||x===IR&&g.length)){c.push(...g.slice(0,20));C[k+'~']=lxGlCut(g.slice(0,10).join('|')+'|');wide=1;break}}}
   c=lxTrUniq(c.filter(x=>x.toLowerCase()!==String(t).toLowerCase())).map(x=>/^\p{Lu}{3,}$/u.test(x)&&String(t)!==String(t).toUpperCase()?x.toLocaleLowerCase('tr'):x)/* v1105: KAFA → kafa */.slice(0,wide?36:6);return c.join('|')+(wide&&c.length?'|':'')}finally{free()}}
- window.lxGlossAsk=(l,t,re)=>{const o=lxAcrOf(l,t);if(o)return Promise.resolve(o.tr);{const n=lxNmTr(l,t)||lxVbTr(l,t);if(n)return Promise.resolve(n)}const k=key(l,t);if(C[k]&&!(re&&!/\|$/.test(C[k])))return Promise.resolve(C[k]);return(pend[k]=pend[k]||fetchG(l,t).then(g=>{delete pend[k];if(g&&g.toLowerCase()!==t.toLowerCase()){C[k]=lxGlCut(g);dirty=1;clearTimeout(window.__lxGt);window.__lxGt=setTimeout(()=>{try{localStorage.setItem('lexora-gloss',JSON.stringify(C))}catch(e){}},800)}return clean(C[k])}))};
+ window.lxGlossAsk=(l,t,re)=>{const o=lxAcrOf(l,t);if(o)return Promise.resolve(o.tr);{const n=lxNmTr(l,t)||lxVbTr(l,t)||(window.lxPhXTr?lxPhXTr(l,t):'');if(n)return Promise.resolve(n)}const k=key(l,t);if(C[k]&&!(re&&!/\|$/.test(C[k])))return Promise.resolve(C[k]);return(pend[k]=pend[k]||fetchG(l,t).then(g=>{delete pend[k];if(g&&g.toLowerCase()!==t.toLowerCase()){C[k]=lxGlCut(g);dirty=1;clearTimeout(window.__lxGt);window.__lxGt=setTimeout(()=>{try{localStorage.setItem('lexora-gloss',JSON.stringify(C))}catch(e){}},800)}return clean(C[k])}))};
  window.lxGlossFill=function(box,l){if(!box||!l)return Promise.resolve();const ps=[];box.querySelectorAll('.vsgl').forEach(el=>{const t=el.dataset.g;if(!t||C[key(l,t)]||(/^\p{Lu}/u.test(t)&&lxEcho(l,t)))return;const k=key(l,t);ps.push((pend[k]=pend[k]||fetchG(l,t).then(g=>{delete pend[k];if(g&&g.toLowerCase()!==t.toLowerCase()){C[k]=lxGlCut(g);dirty=1;const ks=Object.keys(C);if(ks.length>1200)for(const x of ks.slice(0,300))delete C[x];clearTimeout(window.__lxGt);window.__lxGt=setTimeout(()=>{try{localStorage.setItem('lexora-gloss',JSON.stringify(C))}catch(e){}},800)}return C[k]||''})).then(g=>{if(g&&el.isConnected){if(el.dataset.s!=null)lxVsFix(el.parentNode,t);else el.textContent=String(g).split('|')[0]}}))});return Promise.all(ps)}})();
 
 // v627: bağlamdaki anlam — bütün anlamların bütün parçaları (ve eş anlamlıları) cümle çevirisinde aranır; bulunan, çevirideki kelimedir
@@ -1600,6 +1600,9 @@ function lxSentLiftSoon(){cancelAnimationFrame(window._lxLiftF);window._lxLiftF=
 // Çeviri her zaman Türkçe alınır (çeviri dili başka seçilmiş olsa da), çünkü anlamlar Türkçe.
 const lxCleanSense=t=>String(t||'').replace(/^\s*\d+[.)]\s*/,'').trim();
 function lxCtxStore(){return D.ctxSense=D.ctxSense||{}}
+// v1112 (O53): kartta olmayan, cümleden bulunmuş anlam bir bileşiğin anlamı mı (prime → başbakan = prime minister)? Karar başına bir kez bakılır; bileşikse kelimeye yazılan anlam silinir, bileşik öbek önerisi olur (phrsug.js lxCompound).
+const _cmpQ=new Set();function lxCmpChk(l,word,sent){try{const key=ctxSenseKey(l,word,sent),S=lxCtxStore(),r=S[key];if(!r||r.m||r.u||!r.tr||r.cq||_cmpQ.has(key)||!window.lxCompound||navigator.onLine===false)return;_cmpQ.add(key);
+  lxCompound(l,word,sent,r.tr,r.ph).then(ph=>{_cmpQ.delete(key);const q=lxCtxStore()[key];if(!q||q!==r)return;if(ph){delete lxCtxStore()[key];save();try{lxSentRowFix(l,word)}catch(_){}}else if(ph===''){r.cq=1;save()}}).catch(()=>{_cmpQ.delete(key)})}catch(_){}}
 window.lxSpanCtx=function(sp){try{if(!sp||!['lesson','vlesson'].includes(tab))return null;const x=D.texts[cur];if(!x)return null;
  if(tab==='vlesson'){const cs=x.cues||[];let i=-1;const r=sp.closest('.vs,.vps');if(r)i=+r.dataset.i;else{const v=sp.closest('.vt[data-ci]');if(v)i=+v.dataset.ci}
   const q=cs[i];return q?{s:String(q.t||'').trim(),tr:lessonTranslation(x,i,'cues','tr')||'',i,kind:'cues'}:null}
@@ -1646,15 +1649,16 @@ function lxCtx0(l,word,w,sent,tt){const SL=senseList((w&&w.tr)||''),P=j=>lxClean
   return`You are a ${L}-Turkish linguist helping a Turkish learner read a ${L} text. For each item decide what the TARGET word means in ITS OWN sentence (the meaning used there, not the word's most common meaning).
 Items:
 ${items.map((it,n)=>`${n+1}. sentence: "${q(it.s)}"${it.tr?` | Turkish translation: "${q(it.tr)}"`:''} | target: "${q(it.word)}" | known senses: ${it.T.length?it.T.map((t,i)=>(i+1)+') '+q(t)).join(' ; '):'(none)'}`).join('\n')}
-Return ONLY JSON: {"items":[{"n":1,"match":0,"tr":"..."}]} with one object per item, in the same order.
+Return ONLY JSON: {"items":[{"n":1,"match":0,"tr":"...","ph":""}]} with one object per item, in the same order.
 - "match": the number of the known sense that fits THIS sentence, or 0 if none of them fits or no senses are listed.
 - "tr": the Turkish meaning of the target in this sentence: 1-3 words, lowercase, dictionary form (verbs as -mek/-mak). If a Turkish translation is given, prefer the word it uses for the target.
 - A discourse marker or filler (for example "well," at the start of a sentence, "right?", "so,") gets its natural Turkish equivalent (şey, peki, yani ...), never a noun or adjective sense.
-- If the target is part of a phrasal verb, idiom or fixed phrase, give the meaning it has inside that phrase.`};
+- If the target is part of a phrasal verb, idiom or fixed phrase, give the meaning it has inside that phrase.
+- "ph": if the meaning in "tr" belongs to a fixed multi-word expression or compound and not to the target alone (prime minister, ice cream, by and large), copy that expression exactly as it stands in the sentence (2-4 consecutive words, including the target) and let "tr" be the meaning of the whole expression; otherwise "".`};
  async function flush(){if(busy||!Q.size)return;if(!lxCtxAiOn()){Q.clear();return}const first=Q.values().next().value,items=[...Q.values()].filter(it=>it.l===first.l).slice(0,20);items.forEach(it=>{Q.delete(it.key);sent.add(it.key)});busy=true;
   try{bump();const j=await aiJson(lxCtxBatchPrompt(items,first.l)),arr=(j&&(j.items||j.results))||(Array.isArray(j)?j:[]),S=lxCtxStore(),words=new Set();let n=0;
    arr.forEach((a,ix)=>{const it=items[(+a.n||ix+1)-1];if(!it)return;const m=Math.max(0,Math.min(it.T.length,Math.round(+a.match)||0)),tr=ctxClean(a.tr,40).toLocaleLowerCase('tr');if(!m&&!tr)return;
-    S[it.key]={m,tr,at:Date.now()};if(m)S[it.key].st=it.T[m-1];n++;words.add(it.word);
+    S[it.key]={m,tr,at:Date.now()};if(m)S[it.key].st=it.T[m-1];else{const ph=ctxClean(a.ph,60);if(ph&&ph.toLowerCase()!==String(it.word).toLowerCase())S[it.key].ph=ph;try{lxCmpChk(it.l,it.word,it.s)}catch(_){}}n++;words.add(it.word);
     // öğren: seçilen anlamın karşılığı çeviride geçiyorsa gizli karşılık olarak eklenir → benzer cümlelerde yapay zekâya gerek kalmaz
     try{if(m&&tr&&it.tr&&it.wk&&D.words[it.wk]&&lxGlIn(lxGlTok(it.tr),tr))altAdd(D.words[it.wk],m-1,[tr])}catch(_){}});
    if(n){lxCtxTrim();save();words.forEach(w=>{try{lxDecorRefresh(w)}catch(_){}})}
@@ -1682,7 +1686,7 @@ window.lxWordGloss=function(box,l,trOf){const m=(readerPrefs().gloss)||'off';if(
   const useY=m==='learn'||m==='all',useB=m==='blue'||m==='all',want=!sp.dataset.phk&&((sp.dataset.phs&&useB)||G.some(x=>(x.classList.contains('s1')&&useY)||(x.classList.contains('s0')&&useB)));
   if(!want){G.forEach(x=>{x.dataset.gl='';x.classList.remove('hasgl','gl-ph');x._phG=null});return true}
   const cx=lxSpanCtx(sp),sent=cx?cx.s:'';let tt='';if(cx){tt=cx.tr;if(!tt)needTr=true}else{try{tt=trOf?trOf(sp):''}catch(_){}}
-  const H=lxPhHead(G),put=g=>{G.forEach((x,j)=>{x.dataset.gl=j?'':g;x.classList.add('hasgl');x._phG=j<H.length?H:null;x._phL=!j});G[0].classList.add('gl-ph');try{lxGlPh(H)}catch(_){}},ask=()=>{if(sent)lxCtxAsk({l,word:c,T:[],s:sent,tr:tt})};
+  const H=lxPhHead(G),put=g=>{/* v1112: küçük harfle yazılmış bileşiğin anlamı da küçük harfle (Başbakan → başbakan) */if(g&&/^\p{Ll}/u.test(G[0].textContent))g=g.replace(/^\p{Lu}(?=\p{Ll})/u,ch=>ch.toLocaleLowerCase('tr'));G.forEach((x,j)=>{x.dataset.gl=j?'':g;x.classList.add('hasgl');x._phG=j<H.length?H:null;x._phL=!j});G[0].classList.add('gl-ph');try{lxGlPh(H)}catch(_){}},ask=()=>{if(sent)lxCtxAsk({l,word:c,T:[],s:sent,tr:tt})};
   let q=null;try{q=sent&&lxCtxStore()[ctxSenseKey(l,c,sent)]}catch(_){}if(q&&q.tr){put(short(q.tr));return true}
   const cand=lxGlossGet(l,c);put(short(lxGlPickCand(cand,tt)));if(cand){if(!candHit(cand,tt))ask();return true}
   lxGlossAsk(l,c).then(x=>{if(!G[0].isConnected||G[0]._phG!==H)return;if(x&&!G[0].dataset.gl)put(short(lxGlPickCand(x,tt)));if(!x||!candHit(x,tt))ask()}).catch(ask);return true};
@@ -1698,11 +1702,11 @@ window.lxWordGloss=function(box,l,trOf){const m=(readerPrefs().gloss)||'off';if(
   else if(w&&w.tr&&w.lem){/* v1088: balonla ve cümle listesiyle aynı kayıt (lxMeanRec): köke bağlı biçimin hızlı çevirisi anlam sayılmaz */const b=lxMeanRec(w);if(b&&b!==w&&b.tr){wk=w.lem;w=b}}
   if(!w||!w.tr){let lk=null;try{lk=findLemma(l,word)}catch(_){}if(lk&&D.words[lk]){wk=lk;w=D.words[lk]}}
   const cx=lxSpanCtx(sp),sent=cx?cx.s:'';let g='',tt='';if(cx){tt=cx.tr;if(!tt)needTr=true}else{try{tt=trOf?trOf(sp):''}catch(_){}}
-  if(w&&w.tr){const c=lxCtx(l,word,w,sent,tt),i=c.i==null?0:c.i;g=short(c.part||pickPart(c.SL[i]||c.SL[0],tt,word));
+  if(w&&w.tr){const c=lxCtx(l,word,w,sent,tt),i=c.i==null?0:c.i;g=short(c.part||pickPart(c.SL[i]||c.SL[0],tt,word));if(c.src==='ai'&&c.i==null)lxCmpChk(l,word,sent);
    try{if(c.i!=null&&lxSenseLv(w,i)>=5){g='';sp.classList.remove('s1','l1','l2','l3','l4','l5');sp.classList.add('s2');sp.dataset.gl='';return}}catch(_){}
    if(!c.sure&&sent){const ask=()=>lxCtxAsk({l,word,T:c.SL,s:sent,tr:tt,wk});/* v1065: kartta tek anlam varsa ve çeviriye uymuyorsa (bank: banka ~ kenarında) önce sözlüğün öbür karşılıklarına bakılır; yalnız bu cümle için geçerlidir, kart değişmez */if(tt&&c.SL.length<2&&c.src==='first'&&navigator.onLine!==false){const use=x=>{if(!x||!candHit(x,tt))return false;const key=ctxSenseKey(l,word,sent),S=lxCtxStore();if(!S[key]){S[key]={m:0,tr:lxGlPickCand(x,tt).toLocaleLowerCase('tr'),at:Date.now()};save()}if(sp.isConnected){sp.dataset.gl=short(S[key].tr||S[key].st);lxGlSpace(sp)}try{lxSentRowFix(l,word)}catch(_){}return true};const c0=lxGlossGet(l,word);if(c0&&candHit(c0,tt))setTimeout(()=>use(c0),0);else lxGlossAsk(l,word,1).then(x=>use(x)||ask()).catch(ask)}else ask()}}
   if(!g&&useB&&blue){let r=null;try{r=sent&&lxCtxStore()[ctxSenseKey(l,word,sent)]}catch(_){}
-   if(r&&r.tr)g=short(r.tr);else{const cand=lxGlossGet(l,word);g=short(lxVerbUp(lxGlPickCand(cand,tt),l,word,sent,tt));
+   if(r&&r.tr){g=short(r.tr);lxCmpChk(l,word,sent)}else{const cand=lxGlossGet(l,word);g=short(lxVerbUp(lxGlPickCand(cand,tt),l,word,sent,tt));
     if(cand&&sent&&!candHit(cand,tt)){const ask=()=>lxCtxAsk({l,word,T:[],s:sent,tr:tt});/* v1058: eski kısa aday listesi bir kez genişletilir; yine yoksa yapay zekâya sorulur */if(tt&&!lxGlossWide(l,word)&&navigator.onLine!==false)lxGlossAsk(l,word,1).then(x=>{if(!sp.isConnected)return;if(x&&candHit(x,tt)){sp.dataset.gl=short(lxVerbUp(lxGlPickCand(x,tt),l,word,sent,tt));lxGlSpace(sp);lxVsFix(null,word)}else ask()}).catch(ask);else ask()}}}
   if(g){sp.dataset.gl=g;sp.classList.add('hasgl')}
   else if(useB&&blue){sp.dataset.gl='';sp.classList.add('hasgl');const ask=()=>{if(sent&&sp.isConnected)lxCtxAsk({l,word,T:[],s:sent,tr:tt})};lxGlossAsk(l,word).then(x=>{if(!sp.isConnected)return;if(x){if(sp.dataset.gl==='')sp.dataset.gl=short(lxVerbUp(lxGlPickCand(x,tt),l,word,sent,tt));lxGlSpace(sp)}if(!x||!candHit(x,tt))ask()}).catch(ask)}});

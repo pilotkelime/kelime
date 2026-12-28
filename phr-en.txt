@@ -952,3 +952,83 @@ a great deal
 *pull up
 can't bear	can't|cannot|couldn't bear
 can't stand	can't|cannot|couldn't stand
+# v1112 (O53): bileşik adlar. Anlam ikisinindir, tek kelimenin altına yazılmaz (prime minister = başbakan).
+prime minister|ministers
+vice president|presidents
+attorney general
+secretary general
+chief executive|executives
+civil servant|servants
+civil service
+armed forces
+air force
+police officer|officers
+post office
+high school
+primary school
+secondary school
+boarding school
+dining room
+ice cream
+fast food
+credit card|cards
+bank account|accounts
+interest rate|rates
+stock market|markets
+stock exchange
+real estate
+human rights
+human being|beings
+global warming
+greenhouse gas|gases
+fossil fuel|fuels
+power plant|plants
+power station|stations
+nuclear power
+natural gas
+raw material|materials
+social media
+artificial intelligence
+mobile phone|phones
+search engine|engines
+general election|elections
+death penalty
+life expectancy
+side effect|effects
+heart attack|attacks
+blood pressure
+health care
+first aid
+traffic jam|jams
+traffic light|lights
+rush hour
+public transport
+driving licence|license
+seat belt|belts
+middle class
+working class
+red tape
+small talk
+common sense
+role model|models
+rule of law
+cost of living
+standard of living
+state of emergency
+trade union|unions
+minimum wage
+natural disaster|disasters
+supply chain|chains
+think tank|tanks
+press conference|conferences
+status quo
+head of state
+foreign policy
+foreign minister|ministers
+foreign secretary
+home secretary
+black market
+free trade
+nursing home|homes
+old age
+solar panel|panels

@@ -24,7 +24,34 @@
    for(const f of(typeof toks[0]==='string'?[toks[0]]:toks[0]))(idx.get(f)||idx.set(f,[]).get(f)).push(e)}
   return{idx,canon}}
  function load(l){const e=L[l]=L[l]||{};if(e.p)return e.p;
-  return e.p=fetch('phr-'+l+'.txt').then(r=>{if(!r.ok||/\b(?:text\/html|application\/xhtml\+xml)\b/i.test((r.headers&&r.headers.get('content-type'))||''))throw 0;return r.text()}).then(t=>{e.d=parse(l,t)}).catch(()=>{/* v1080: öbek listesi olmayan dilde de (es, el) addan gelen öneriler (Casa Blanca) çalışır */e.d=typeof lxNmVoc==='function'&&typeof LX_NAMES==='object'&&LX_NAMES[l]?parse(l,''):null;e.miss=1})}
+  return e.p=fetch('phr-'+l+'.txt').then(r=>{if(!r.ok||/\b(?:text\/html|application\/xhtml\+xml)\b/i.test((r.headers&&r.headers.get('content-type'))||''))throw 0;return r.text()}).then(t=>{e.d=parse(l,t)}).catch(()=>{/* v1080: öbek listesi olmayan dilde de (es, el) addan gelen öneriler (Casa Blanca) çalışır */e.d=(typeof lxNmVoc==='function'&&typeof LX_NAMES==='object'&&LX_NAMES[l])||Object.keys(PX()).some(k=>k.startsWith(l+':'))?parse(l,''):null;e.miss=1}).then(()=>{try{xInject(l)}catch(_){}})}
+ // v1112 (kılavuz O53, Pilot 28.12 11:07: prime'ın altında "başbakan" yazıyordu; "kelimeyi doğru işaretlemek gerek, prime minister gibi"):
+ // ANLAM KİMİNSE İŞARET ONUNDUR. Bir kelime için bulunan anlam aslında yanındaki kelimeyle birlikte kurduğu bileşiğin anlamıysa (prime minister → başbakan), o anlam tek kelimenin altına yazılmaz:
+ // bileşik öbek önerisi olur (soluk zemin, anlam ikisinin altında ortada) ve bundan sonra her derste tanınır. Öğrenilen bileşikler D.phX['dil:bileşik']=anlam içinde durur; liste dosyasındakilerle aynı kurallara uyar.
+ const PX=()=>{const o=D.phX;return o&&typeof o==='object'&&!Array.isArray(o)?o:(D.phX={})},TOK=/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*|\d+)/u,low=x=>String(x||'').trim().toLocaleLowerCase('tr');
+ function xInject(l){const e=L[l];if(!e||!e.d)return;const P=PX();for(const k in P){if(!k.startsWith(l+':'))continue;const c=k.slice(l.length+1);if(e.d.canon.has(c))continue;const toks=c.split(' ');if(toks.length<2||toks.length>4)continue;const en={toks,n:toks.length,c,gp:0,gk:0,x:1};e.d.canon.set(c,[en]);(e.d.idx.get(toks[0])||e.d.idx.set(toks[0],[]).get(toks[0])).push(en)}}
+ window.lxPhXTr=(l,t)=>{try{const o=D.phX;return o&&o[l+':'+nrm(t)]||''}catch(_){return''}};
+ // çok sık kelime (the, of, is; der, und; el, de; и, в) bileşik kurmaz: sıklık listesinin ilk 150'si. Liste henüz inmediyse karar verilmez.
+ const fn=(l,w)=>{try{if(typeof fqReady==='function'&&!fqReady(l)){fqLoad(l);return null}const r=fqRank(l,{w});return r>0&&r<=150}catch(_){return null}};
+ // ph cümlede yan yana duruyor ve hedef kelimeyi içeriyorsa küçük harfli hâlini verir
+ function xSpan(l,word,sent,ph){const pp=String(sent).split(TOK),P=nrm(ph).trim().split(/\s+/).filter(Boolean),w=nrm(word);if(P.length<2||P.length>4||!P.includes(w))return'';
+  for(let i=1;i<pp.length;i+=2){if(nrm(pp[i])!==P[0])continue;let ok=true;for(let j=1;j<P.length&&ok;j++)ok=nrm(pp[i+2*j]||'')===P[j]&&/^[ \u00a0]$/.test(pp[i+2*j-1]||'');if(ok)return P.join(' ')}return''}
+ let rr=0;window.lxPhXAdd=function(l,ph,tr){try{const c=nrm(ph).trim().replace(/\s+/g,' '),t=String(tr||'').split(/[|;]/)[0].trim().slice(0,40);if(!/^\S+( \S+){1,3}$/.test(c)||!t||low(t)===c)return false;const P=PX(),k=l+':'+c;if(P[k]===t)return true;const e=L[l];if(e&&e.d&&e.d.canon.has(c)&&!P[k])return true;/* listede zaten var */
+   P[k]=t;const ks=Object.keys(P);if(ks.length>3000)delete P[ks[0]];if(e&&e.d===null)e.d=parse(l,'');xInject(l);try{save()}catch(_){}clearTimeout(rr);rr=setTimeout(()=>{try{if(['lesson','vlesson'].includes(tab))lxRerender()}catch(_){}},120);return true}catch(_){return false}};
+ // Kelimeye bu cümlede verilen anlam (g) yandaki kelimeyle kurduğu bileşiğin anlamı mı? Evetse bileşiği kaydeder ve döndürür; hayırsa '', bakılamadıysa null.
+ const busyX=new Set();
+ window.lxCompound=async function(l,word,sent,g,ph){try{const G=String(g||'').split(/[,;|]/).map(low).filter(Boolean),w=nrm(word);if(!G.length||!sent||/\s/.test(w)||w.length<3)return'';
+   if(!(L[l]&&L[l].d!==undefined))try{await load(l)}catch(_){}
+   try{if(lxPhOf(l,word,sent)||lxPhInSent(l,word,sent))return'x'/* zaten bir öbeğin içinde: kelimeye yazılan anlam yine silinir */}catch(_){}
+   if(ph){const c=xSpan(l,word,sent,ph);if(c&&c.split(' ').some(t=>fn(l,t)===false))return lxPhXAdd(l,c,G[0])?c:''}
+   if(fn(l,w)!==false)return fn(l,w)==null?null:'';const pp=String(sent).split(TOK),own=x=>{const o=[];try{const r=lxMeanRec(D.words[l+':'+x]);if(r&&r.tr)for(const s of senseList(r.tr))o.push(...lxCleanSense(s).replace(/\([^)]*\)/g,' ').split(/[,;]/).map(low))}catch(_){}try{o.push(...String(lxGlossGet(l,x)||'').split('|').slice(0,2).map(low))}catch(_){}return o.filter(Boolean)};
+   for(let i=1;i<pp.length;i+=2){if(nrm(pp[i])!==w)continue;for(const d of[2,-2]){const n=pp[i+d],gap=pp[d>0?i+1:i-1];if(!n||!/^[ \u00a0]$/.test(gap||'')||!/^\p{L}[\p{L}\p{M}'’-]{2,}$/u.test(n))continue;const N=nrm(n),f=fn(l,N);if(f==null)return null;if(f)continue;
+     try{if(lxPn(n,pp,i+d,l)===true||lxPn(pp[i],pp,i,l)===true)continue}catch(_){}
+     const c=d>0?w+' '+N:N+' '+w;if(PX()[l+':'+c])return c;if(busyX.has(l+':'+c))return null;busyX.add(l+':'+c);let x='';try{x=await lxGlossAsk(l,c)}catch(_){busyX.delete(l+':'+c);return null}busyX.delete(l+':'+c);
+     const C=String(x||'').split('|').map(low).filter(Boolean),hit=G.find(p=>C.includes(p));if(!hit)continue;/* yandaki kelimenin kendi anlamıysa bileşik değildir */if(own(N).includes(hit))continue;
+     if(lxPhXAdd(l,c,hit))return c}}
+   return''}catch(_){return null}};
+
  const on=()=>{try{return readerPrefs().phSug!==false}catch(_){return true}};
  let TXM=null,TXN=-1;const txById=id=>{try{if(!TXM||TXN!==D.texts.length||TXM.src!==D.texts){TXM=new Map();TXM.src=D.texts;TXN=D.texts.length;for(const x of D.texts)if(x&&x.id!=null)TXM.set(String(x.id),x)}return TXM.get(String(id))||null}catch(_){return null}};
  const eq=(p,x)=>typeof p==='string'?p===x:p.has(x);

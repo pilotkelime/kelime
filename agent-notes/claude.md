@@ -2245,3 +2245,7 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 ## 28.12.2026 — v1111: sayım her dilde aynı (A22, O52, D1) — Pilot 10:57
 - common-es.txt / common-el.txt eklendi (tools/ortak-kelime/uret.mjs; kaynak ve lisans dosyanın başında). PN_CUE'ya es, el. `lxVocabularyLevel` tek tablo (de'nin LingQ tablosu kalktı).
 - tests/sayim-diller-ayni: LX_LANG_ALL'daki her dil aynı sayıyı vermeli; YENİ DİL eklerken oraya cümle ekle, `common-<dil>.txt` üret, PN_CUE'ya kalıp yaz.
+
+## 28.12.2026 — v1112: anlam kiminse işaret onun (O53) — Pilot 11:07
+- Kök neden: yapay zekâ istemi 'öbeğin içindeyse öbekteki anlamı ver' diyordu, anlam tek kelimeye yazılıyordu (ctxSense m:0,tr). Artık istemde `ph` / `phrase` alanı var; `lxCompound` (phrsug.js) bileşiği D.phX'e yazar, liste girdisi gibi çalışır. Çeviri servisi yolu: g == gtx(çift) ve komşu sık kelime değil (sıklık ilk 150) ve komşunun kendi anlamı değil.
+- Öneri içindeki sarı kelime sarı görünmez (O3, eski kural: lexora-theme.css .w.phs:not(.s0)).
