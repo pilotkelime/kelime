@@ -72,3 +72,11 @@ window.lxResimBoyut={isOdd:(a,b)=>Math.min(a,b)>=200&&odd(a,b),scan,bad,all,flag
 window.lxOddOpen=async()=>{const first=!M;if(first)toast('Resimlerin boyutu okunuyor…',4000);const c=await scan(first?(a,b)=>toast('Resimlerin boyutu okunuyor: '+a.toLocaleString('tr')+' / '+b.toLocaleString('tr'),4000):null);if((first||c)&&tab==='dict'&&dfo().img==='odd')draw()};
 setTimeout(()=>{try{if(window.booted&&lxDrv.calm())scan()}catch(e){}},90000);
 })();
+// R34 (Pilot 28.12: "hata olduğunu düşündüğün kartlara sen de kırmızı bayrak koyabilirsin"): Claude'un Drive'a koyduğu bayrak-*.json dosyasındaki resimlere kırmızı bayrak.
+// Bayrak YALNIZ bakılan resim (sha256) hâlâ o anlamdaysa konur: kart, cümle ya da resim değişmişse dokunulmaz. Resim henüz yerleşmediyse 14 gün beklenir. Seviye, tekrar ve metin değişmez. Her dilde aynı.
+window.lxResimBayrak={apply(list){const now=Date.now(),wait=[];let done=0;for(const x of list||[]){const m=/^lxslot_(\d+)_([0-9a-z]{6})$/.exec(x&&x.tag||'');if(!m||!/^[0-9a-f]{64}$/.test(x.sha||'')||!x.l)continue;
+ const keep=()=>{if(now-(x.at||now)<14*864e5)wait.push({...x,at:x.at||now})},k=lxSlotByHash(m[2],x.l),w=k&&D.words[k],j=+m[1]-1;let info=null;try{info=w&&lxSlotInfo(w)}catch(e){}
+ if(!info||!info[j]||!String(info[j].img||'').startsWith('lxpic_'+x.sha)){keep();continue}
+ if(info.length<2){if(w.flag===1)continue;if(w.flag){keep();continue}w.flag=1}else{if(w.flag===1||(w.fr||[]).includes(j))continue;w.fr=[...new Set([...(w.fr||[]),j])].sort((a,b)=>a-b)}
+ w.amod=now;done++}
+ if(done)DV++;return{done,wait}}};

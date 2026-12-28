@@ -325,6 +325,7 @@ Metni Claude, resmi Gemini hazırlar; ikisi birbirinin işine dokunmaz.
 | R31 | Tek resimli kartta resim her zaman kartın enini doldurur ve kendi oranında durur: uzatma, kırpma, bulanık şerit ya da başka dolgu YOKTUR (Pilot 27.12 22:16: “Bulanık şerit istiyor muyum ben?”). Dikey resim uzun, kare resim daha kısa görünür; boylar yeni dikey resimler geldikçe eşitlenir. Eski kareler toplu olarak yeniden çizdirilmez, yalnız Pilot isterse (R30 süzgeci). Resme görsel bir şey eklemeden önce Pilot’a sorulur. | Test geçti (v1096); telefonda görülmedi |
 | R32 | Resim üretimi (Gemini) her çalışmada geçici çalışma alanını temizler: başta eski artıkları, sonda paketin Drive’a yüklendiği doğrulandıktan sonra kendi dosyalarını siler. Drive’daki dosyalar silinmez. Alan yine dolarsa yeni resim çizilmez, özete “GEÇİCİ ALAN DOLU” yazılır. | Test geçti (v1098); gerçek çalışmada izleniyor |
 | R33 | Resim paketi iki kez kontrol edilir: her resim çizilince, sonra yüklemeden önce hazır paketin tamamı (resim doğru kartta mı, cümleyle birebir mi, 3:4 mü, etiketler ve liste tutuyor mu). Şüpheli resim pakete girmez, kart sonraki çalışmada yeniden çizilir. Kural her dilde aynıdır (Pilot 27.12 23:49: “Gerekirse 2 kere kontrol et. Standartlaşalım”). | Test geçti (v1101); gerçek çalışmada izleniyor |
+| R34 | Claude, paketlere bakarken hatalı bulduğu resme kendisi kırmızı bayrak koyar; kullanıcıdan istemez (Pilot 28.12 07:30: “Hata olduğunu düşündüğün kartlara sen de bayrak koyabilirsin. Beni uğraştırma”). Yol: “Metni Tamamlananlar” klasörüne `bayrak-*.json`; Lexora açılınca alır. Bayrak yalnız bakılan resim hâlâ karttaysa konur; sarı bayrak, seviye, tekrar ve metin değişmez, kullanıcının kaldırdığı bayrak geri konmaz. | Test geçti (v1104); telefonda görülmedi |
 | S1 | Depoda her zaman kullanıcının sözlüğünden fazla kelime bulunur. Önemli kelimeler önce eklenir. | Elle bakılır |
 | S2 | Mavi kelimenin kartı açılınca depodaki hazır kart hemen gelir. | Kök hâlinde geçti; çekimli kelimede eksik |
 | S3 | Mavi kelime iki yolla eklenir: küçük pencerede “Ekle” demek ya da kartını açmak. Yanlış işaretlenen kelime “Yok say” ile çıkarılır. | Geçti |
@@ -343,6 +344,7 @@ Metni Claude, resmi Gemini hazırlar; ikisi birbirinin işine dokunmaz.
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 28.12 | v1104 | Claude hatalı resme Drive üzerinden kırmızı bayrak koyabiliyor | resimdenetim.js `lxResimBayrak`; gemdrive.js `takeText`; test resim-bayrak-v1104 | R34 |
 | 27.12 | v1101 | Resim üretim talimatına yüklemeden önce zorunlu ikinci kontrol | gemdrive.js `GUIDE` 10. madde; test gemini-ikinci-kontrol-v1101 | R33 |
 | 27.12 | v1098 | Resim üretim talimatına geçici alan temizliği; dolan Gemini sohbetleri yerine yeni saatlik görevler (İngilizce ve Almanca “v2”), eskiler duraklatıldı | gemdrive.js `GUIDE` 12. madde; Gemini “Planlandı”; test gemini-gecici-alan-v1098 | R32 |
 | 27.12 | v1096 | Bulanık şerit kaldırıldı; resim kartın enini doldurur, kendi oranında | lexora-theme.css; index.html; anki.js; resimdenetim.js; test resim-en-v1096 | R31 |
@@ -665,7 +667,7 @@ Lexora’nın v946’te ne yaptığı, hangi kurala bağlı olduğu ve kodun ner
 | Eşitleme | Yalnız değişenleri gönderir. Görünüm ayarları cihaza özeldir. | E1–E3 | sync.js |
 | Yedek | Günde bir veri yedeği, haftada bir yeni resimler. | E5 | gemdrive.js, yedek.js |
 | Metin otomasyonu | Eksik veya sarı bayraklı kartları Drive’a bırakır, cevabı alır. | R5, E4 | claudefix.js, gemdrive.js |
-| Resim otomasyonu | Metni hazır kartları çalışma sırasıyla Gemini’ye verir, gelen resmi yerleştirir. | R1–R5, R32, R33 | imgslots.js, gemdrive.js |
+| Resim otomasyonu | Metni hazır kartları çalışma sırasıyla Gemini’ye verir, gelen resmi yerleştirir. | R1–R5, R32–R34 | imgslots.js, gemdrive.js |
 | Çevrimdışı çalışma | Uygulama dosyaları telefonda sürüm sürüm saklanır. | Y1 | sw.js |
 
 # Etki tablosu
