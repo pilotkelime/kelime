@@ -1314,7 +1314,7 @@ body.vlpagemode #v .vnav{margin-bottom:12px}
 .vctl .vl-action-btn:active{transform:scale(.94)}
 @media(max-width:420px){
  body.vlpagemode main{padding-inline:10px}
- body.vlpagemode #v .vlhead{margin-inline:-10px}
+ body.vlpagemode #v .vlhead{margin-inline:-12px}/* v1156: -10px idi; main yan boşluğu her modda 6px (v690) olduğundan sesli/videolu derste sayfa modunda üst çubuk 2px kayıyordu. Artık üç modda aynı yerde. */
  body.vlpagemode #v #vlpagescroll{padding-bottom:calc(164px + env(safe-area-inset-bottom))}
  .vctl .vl-action-btn{flex-basis:38px;width:38px;height:38px;min-width:38px;border-radius:12px!important}
  .vctl .vl-action-btn svg{width:20px;height:20px}

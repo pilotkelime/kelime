@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 jobs:
-  bisect:
+  verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     strategy:
@@ -14,8 +14,6 @@ jobs:
         shard: [0,1,2,3]
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -23,23 +21,41 @@ jobs:
         run: |
           mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.57.0 sql.js@1.10.3 jszip@3.10.1 >/dev/null
           npx playwright install --with-deps chromium
-      - name: Run each failing test at the commit that last changed it
+      - name: Verify
         env:
           PLAYWRIGHT_PATH: /tmp/pw/node_modules/playwright
           LEXORA_LIBS: /tmp/pw/node_modules
         run: |
-          i=0
           set +e
-          for n in $(grep -vxE 'compact-reader-play|gramer-envanter-v1038|gap-names-v776|player-browser-v795' .github/rerun.txt); do
+          python3 -m http.server 8123 >/dev/null 2>&1 &
+          sleep 1
+          i=0
+          for n in $(cat .github/verify.txt); do
             if [ $((i % 4)) -eq ${{ matrix.shard }} ]; then
-              c=$(git log -1 --format=%H -- tests/$n.cjs)
-              rm -rf /tmp/w; git worktree add -f -q /tmp/w $c
-              (cd /tmp/w && exec python3 -m http.server 8123 >/dev/null 2>&1) & sp=$!
-              sleep 1
-              if timeout 300 node /tmp/w/tests/$n.cjs >/tmp/o.txt 2>&1; then r=PASS; else r=FAIL; fi
-              echo "AT $r $n $(git log -1 --format='%h %ad %s' --date=short $c | cut -c1-70)"
-              if [ $r = FAIL ]; then tail -c 400 /tmp/o.txt | sed 's/^/   | /'; fi
-              kill $sp || true; wait $sp 2>/dev/null || true; git worktree remove --force /tmp/w || true
+              if timeout 300 node tests/$n.cjs >/tmp/o.txt 2>&1; then echo "PASS $n"; else echo "FAIL $n"; tail -c 600 /tmp/o.txt | sed 's/^/   | /'; fi
             fi
             i=$((i+1))
           done
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.57.0 >/dev/null
+          npx playwright install --with-deps chromium
+      - name: Phone scan + header measure
+        env:
+          PLAYWRIGHT_PATH: /tmp/pw/node_modules/playwright
+          PROFILES: s26u
+        run: |
+          set +e
+          ONLY='^(oku-|ses-)' LANGS=en THEMES=light timeout 20m node tools/diag-head.cjs /tmp/dh | grep -E '^M ' | cut -c1-500
+          timeout 80m node tools/phone-scan.cjs scan-out
+          node -e '
+          const r=require("./scan-out/rapor.json");
+          for(const f of r.findings){const o={};for(const k of ["errs","err","docOverflow","off","clip","dup","plainChk"])if(f[k]&&(f[k].length||f[k]>1))o[k]=f[k];if(Object.keys(o).length)console.log("F",f.id,JSON.stringify(o).slice(0,600))}'

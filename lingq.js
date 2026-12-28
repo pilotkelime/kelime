@@ -261,7 +261,7 @@ function dictSenseMedia(w){
  return {...w,img:img||'',imgs:img?[img]:[]}
 }
 const lxOwnDiff=(a,b)=>{const n=x=>String(x||'').replace(/<[^>]*>/g,'').toLocaleLowerCase('tr').replace(/[^\p{L}\p{N}]+/gu,' ').trim();return n(a)!==n(b)};
-function card(word,src,lang,ext){window._lqFill=null;/* v838: kelime yalnız ders içinde dokununca kopyalanır (dış sözlüğe yapıştırmak için); sözlükte, tekrarda, kart içinde kopyalanmaz */if(['lesson','vlesson','vid'].includes(tab))lxCopy(word,1);const x=src?{l:lang,t:src}:D.texts[cur],l=x.l;
+function card(word,src,lang,ext){window._lqFill=null;/* v838: kelime yalnız ders içinde dokununca kopyalanır (dış sözlüğe yapıştırmak için); sözlükte, tekrarda, kart içinde kopyalanmaz */if(['lesson','vlesson','vid'].includes(tab))lxCopy(word,1);const _cx=D.texts[cur],x=src?{l:lang,t:src}:_cx&&(!lang||_cx.l===lang)?_cx:{l:lang||(_cx&&_cx.l)||D.lang,t:''}/* v1156: ders dışında (Kart onarımı listesi) örnek cümlesiz açılınca çöküyordu; başka dildeki açık ders de dili belirlemez */,l=x.l;
  const sk=ext&&ext.dictSenseKey,child=sk&&D.words[sk];
  if(sk&&(!child||!child.sn||!child.of||child.w!==word||!sk.startsWith(l+':')))return;
  const k=sk||wkey(l,word),sent=sk?'':sentenceOf(x.t,word),ctx=sk?null:encCtx(sent||src,src,word);
