@@ -11,7 +11,7 @@ const r=await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),
  sp('Claude').click();await w(300);o.pkN=(document.querySelector('#lxpk .lxpk-w')||{}).textContent;try{lxPeekClose(false)}catch(_){}
  lxQuickLevel('Conjectures',S2,'en',2,'varsayımlar');await w(500);o.c1=[st('Claude'),st('Conjectures')];
  D.rdMode0='sent';openL(0,true);await w(500);try{goSent&&0}catch(_){}D.rdMode0='page';openL(0,true);await w(700);o.c2=[st('Claude'),st('Conjectures')];return o});
-const J=JSON.stringify(r);assert.equal(r.on,'üzerinde',J);assert.equal(r.open,'açık',J);assert.equal(r.reached,'ulaşmak',J);
+const J=JSON.stringify(r);assert.equal(r.on,'-de',J)/* v1148 (O82): çeviride “üzerinde” yoksa ek yazılır */;assert.equal(r.open,'açık',J);assert.equal(r.reached,'ulaşmak',J);
 assert(r.c0[0].pn&&r.c0[1].pn&&r.c0[0].nm==='Claude Conjectures'&&r.c0[1].nw==='1'&&!r.c0[1].acr&&r.c0[0].acr==='Claude Conjectures',J);assert(r.pkW.startsWith('Conjectures')&&!r.pkW.includes('Claude'),J);assert.equal(r.pkN,'Claude Conjectures',J);
 for(const c of[r.c1,r.c2]){assert(c[1].s1&&!c[1].pn&&!c[1].nm,J);assert(c[0].pn&&!c[0].nm,J)}
 assert.deepEqual(er,[]);await b.close();console.log('PASS alt-anlam-eslesme-v1088')})().catch(e=>{console.error(String(e&&e.stack||e).slice(0,1800));process.exit(1)});

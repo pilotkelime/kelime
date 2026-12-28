@@ -3314,7 +3314,7 @@ body.reviewing .rev #cf{margin-top:0}
 :is(#v .lx-settings-panel label.auto,#sh2 .reader-prefs label.auto,#sh2 .reader-prefs .rp-sep){
   display:flex;align-items:center;gap:12px;min-height:48px;white-space:normal;
 }
-:is(.lx-ord .lx-ord-row label,#v .lx-setcard .lx-setswitch,#v .lx-settings-panel label.auto,#sh2 .reader-prefs label.auto,
+:is(.lx-ord .lx-ord-row label,#v .lx-setcard .lx-setswitch,#sh2 .anl .hz-sw,#v .lx-settings-panel label.auto,#sh2 .reader-prefs label.auto,
     #sh2 .reader-prefs .rp-sep,#sh2 .reader-prefs .vl-menu-toggle) input[type="checkbox"]{
   appearance:none;-webkit-appearance:none;box-sizing:border-box;flex:0 0 44px;
   width:44px;height:26px;min-width:44px;min-height:26px;margin:0;padding:0;border-radius:999px;
@@ -3323,7 +3323,7 @@ body.reviewing .rev #cf{margin-top:0}
   background-repeat:no-repeat;background-size:22px 22px;background-position:2px center;
   cursor:pointer;box-shadow:none;transition:none;
 }
-:is(.lx-ord .lx-ord-row label,#v .lx-setcard .lx-setswitch,#v .lx-settings-panel label.auto,#sh2 .reader-prefs label.auto,
+:is(.lx-ord .lx-ord-row label,#v .lx-setcard .lx-setswitch,#sh2 .anl .hz-sw,#v .lx-settings-panel label.auto,#sh2 .reader-prefs label.auto,
     #sh2 .reader-prefs .rp-sep,#sh2 .reader-prefs .vl-menu-toggle) input[type="checkbox"]:checked{
   border-color:var(--ac);background-color:var(--ac);background-position:18px center;
 }

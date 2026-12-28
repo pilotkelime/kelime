@@ -16,7 +16,7 @@ const r=await p.evaluate(async([S,T])=>{const w=ms=>new Promise(r=>setTimeout(r,
  o.ok=['-de','için','ile ilgili','-e göre','yerine','bu yüzden','aynı anda','-meye','içindeki'].map(t=>lxSmallOk('en','in',t));o.no=['sohbet ederken','acımak','bizzat','isim','pes etmek','kefaletle serbest'].map(t=>lxSmallOk('en','in',t));
  // ücret: yalnız Claude anahtarı kayıtlıyken kendiliğinden yol kapalı
  o.free=[aiReady(),aiFree(),lxCtxAiOn()];await lxHaz.tick();lxCtxAsk({l:'en',word:'members',T:['a','b'],s:S,tr:T});await lxCtxFlushNow();await lxAutoPrep(3);let e='';try{aiSave({ckey:'k',prov:'gemini',key:'g'});await aiJson('x')}catch(z){e='hata'}o.e=e;return o},[S,T]);
-const J=JSON.stringify(r,null,1);assert.strictEqual(r.now,'içinde',J);for(const m in r.g)assert.deepEqual(r.g[m],[['in','in conversation with','sohbet ederken'],['conversation','in conversation with',''],['with','in conversation with','']],m+J);
+const J=JSON.stringify(r,null,1);assert.strictEqual(r.now,'-de',J);for(const m in r.g)assert.deepEqual(r.g[m],[['in','in conversation with','sohbet ederken'],['conversation','in conversation with',''],['with','in conversation with','']],m+J);
 assert.equal(r.rec,null,J);assert.equal(r.fig,'rakamlar, sayılar, figürler / çözmek, anlamak (figure out)');assert.equal(r.rq,1);assert.deepEqual(r.T,['rakamlar, sayılar, figürler','çözmek, anlamak (figure out)','şahsiyet, figür, şekil'],J);assert(r.lite,J);assert.equal(r.put,1);assert.deepEqual(r.after,['şahsiyet','ai',0],J);
 assert.deepEqual([r.bad,r.good,r.on],[0,1,'-de'],J);assert(r.ok.every(Boolean),J);assert(!r.no.some(Boolean),J);assert.deepEqual(r.free,[true,false,false],J);assert.equal(r.e,'hata');assert.deepEqual(paid,[],'ücretli çağrı yok');
 // araç: uygulamayla aynı liste, yanlış cevabı geri çevirir

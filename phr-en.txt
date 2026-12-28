@@ -1032,3 +1032,40 @@ free trade
 nursing home|homes
 old age
 solar panel|panels
+# v1148 (O82): yapay zekânın gerçek derslerde bulduğu, listede olmayan yerleşik öbekler (tools/anlam/kiyas.py)
+on the sidelines of
+*plead guilty
+be taken aback	am|is|are|was|were taken aback
+taken aback
+*take pity on
+takes two to tango
+a flurry of
+a string of
+a little while
+by myself|yourself|himself|herself|itself|ourselves|themselves
+*cave in
+in conjunction with
+in conversation with
+in office
+*take office
+in any way
+in this case
+in some ways
+*dawn on
+on bail
+on horseback
+shake hands	shake|shakes|shook|shaken|shaking hands
+stunt double|doubles
+*test positive
+once upon a time
+local authority|authorities
+*make a determination
+*make a go of
+*take the word of
+*do so
+prime time
+*stop short of
+the extent to which
+be set to	am|is|are|was|were set to
+*take a toll on
+*break into tears

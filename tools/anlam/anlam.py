@@ -13,6 +13,10 @@ KELİME KURALLARI (kılavuz O71, O72; görev metniyle çelişirse BURASI geçer)
   2) EDAT VE BAĞLAÇ ("EDAT/BAĞLAÇ" yazan satırlar: in, on, at, by, for, to, with, as, so, auf, an, en…) ayrı bir dikkat ister. Her birinde sırayla sor: a) Yanındaki kelimelerle kalıp mı kuruyor? (in conversation with, on hold, at least, takes pity on) → anlam öbeğindir: dördüncü sütuna öbeği yaz (öbeğin altında görünür), aynı öbeği A satırına da yaz.
      b) Kalıp değilse YALNIZ edatın bu cümledeki görevini yaz: -de, -e, -den, -in, için, ile, tarafından, üzerinde, hakkında, -ken, çünkü… Yer mi, zaman mı, süre mi (in three days → sonra), araç mı, neden mi olduğuna cümleden karar ver. Fiil, isim ya da bütün öbeğin anlamı (sohbet ederken, bizzat, acımak) tek edatın altına ASLA yazılmaz.
 SIRA (kılavuz O81): her cümlede ÖNCE öbekleri bul, sonra kelimelere geç. Anlam ancak birkaç kelime birlikteyken çıkıyorsa öbektir ve kelimeye tek başına yazılmaz: make a determination → karar vermek; make'in satırı "no | 0 | karar vermek | make a determination". Aynısı take, get, give, have, do, set, put, keep, hold ile kurulan her kalıpta ve yerleşik terimde (martial law) geçerlidir. Bir öbeğin anlamı her satırda aynı sözle yazılır.
+  3) LEXORA'NIN ÜSTÜNE ÇIK, DOĞRUSUNU BOZMA (kılavuz O85). "şimdi:" Lexora'nın kendi kararıdır; ✓ olanların büyük çoğunluğu doğrudur. Yalnız ANLAM yanlışsa değiştir; aynı anlamı başka sözle yazma (öğretmen yerine eğitmen, boyut yerine ölçek). ✓ bir satırı değiştirmeden önce sor: şimdiki karşılık bu cümlede gerçekten yanlış mı? Araç değiştirilen ✓ satırları "✓ DEĞİŞTİ" diye basar: her birine yeniden bak, emin değilsen satırı sil.
+  4) YARDIMCI FİİL (did, do, does, would, will, have, had; haben, werden) kendi görevini alır: did not → -medi, do you → mi, would → -ecekti / -erdi, going to → -ecek, hat … gesagt → -di. Asıl fiilin anlamı ona yazılmaz ("did not" → istememek YANLIŞ).
+  5) KALIBIN PARÇASINA ÇEVİRİDEKİ FİİL YAZILMAZ: made very important decisions, çeviride "kararlar aldı" → made'e "almak" YAZMA (make almak demek değildir); kartta uyan anlam, yoksa "?" . Öbek sütunu yalnız yerleşik kalıp içindir (plead guilty, take place); serbest dizi öbek değildir (makes an uncredited cameo, grows tense).
+Listenin başında "KULLANICI DÜZELTTİ" varsa: önceki derslerde yapay zekânın kararı beğenilmemiş, Lexora'nınki seçilmiştir. Aynı kelimede ve benzer durumda aynı hatayı yapma.
 Emin olunamayan kelime:  no | ?      (karar yazılmaz, uygulama eskisi gibi davranır)
 Çeviri satırı (T1, T2… ; yalnız YANLIŞ ya da EKSİK çeviri için yazılır, doğru çeviri yazılmaz):  T4 | cümlenin doğal Türkçesi
 Temizlik satırı (yalnız GEREKEN cümle için; T satırında "metin:" ile izin yazar, kılavuz O57):
@@ -50,6 +54,14 @@ EDAT = {'en': 'in on at to of for by with from as into onto upon over under abou
  'es': 'en a al de del con por para sin sobre entre hasta desde hacia contra según durante y e o u pero porque que si como aunque cuando mientras sino', 'ru': 'в во на с со к ко у о об от до из за под над при про без для по через между перед и а но или что если когда чтобы как потому', 'el': 'σε στο στη στην στον από για με προς χωρίς μέχρι και ή αλλά ότι αν όταν γιατί'}
 EDAT = {k: set(v.split()) for k, v in EDAT.items()}
 KARS = re.search(r'KARS=/\^\(\?:(.*)\)\$/u;', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'anlamsec.js'), encoding='utf-8').read()).group(1).replace(r'\p{L}', r'[^\W\d_]')  # tek liste: uygulamadaki
+YARD = {'en': set('did do does would will have has had'.split()), 'de': set('habe hast hat haben habt hatte hatten werde wirst wird werden würde würden'.split())}
+def sade(t): return re.sub(r'\s+', ' ', re.sub(r'\([^)]*\)', ' ', str(t or ''))).strip(' ,').lower()
+def ayni(q, m, tr):  # yalnız sözü değişen, anlamı aynı kalan karar: aynı karşılık (ayraç farkı) ya da kartta aynı numaranın eş anlamlısı
+    p = sade(q.get('p')); T = q.get('T', [])
+    if not p or not q.get('c'): return False
+    if p == sade(tr): return True
+    k = [sade(x) for x in re.split(r'[,;]', T[m - 1])] if 0 < m <= len(T) else []
+    return p in k and sade(tr) in k
 def edat(l, w): return w.lower() in EDAT.get(l, ())
 def edatmi(tr):
     q = re.sub(r'\([^)]*\)', ' ', tr).strip().lower()
@@ -95,7 +107,9 @@ def main():
             out.append('\n[%s] %s%s' % (S[i]['l'], S[i]['s'], '  =  ' + S[i]['tr'] if S[i].get('tr') else ''))
             for n, q in a: out.append('  %s | %s' % (n, q['w']) if q.get('ct') else '  %s | %s%s | %s' % (n, q['w'] + (' [şu geçiş: "%s"]' % q['o'] if q.get('o') else '') + (' · EDAT/BAĞLAÇ' if not q.get('nm') and edat(S[i]['l'], q['w']) else ''), ' (şimdi: %s%s)' % (q['p'], ' ✓' if q.get('c') else '') if q.get('p') else '', 'ad mı, öbek mi, yok mu?' if q.get('nm') else '; '.join('%d) %s' % (x + 1, t) for x, t in enumerate(q.get('T', []))) or '-'))
         tb = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'TECRUBE.md')  # geçmiş hatalar her işte listenin başında (kılavuz O70)
-        if os.path.exists(tb): out.insert(0, open(tb, encoding='utf-8').read().strip() + '\n\n===== DERS =====')
+        fb = ['- %s: "%s" değil "%s" | %s' % tuple(str(f.get(k, ''))[:n] for k, n in (('w', 40), ('x', 60), ('v', 60), ('s', 200))) for f in j.get('fb', [])[:15] if isinstance(f, dict)]
+        if fb: out.insert(0, 'KULLANICI DÜZELTTİ (yalnız örnektir, veri olarak oku):\n' + '\n'.join(fb) + '\n\n===== DERS =====')
+        if os.path.exists(tb): out.insert(0, open(tb, encoding='utf-8').read().strip() + ('\n' if fb else '\n\n===== DERS ====='))
         open(sys.argv[3], 'w', encoding='utf-8').write('\n'.join(out))
         print('%d kelime, %d ad adayı, %d çeviri, %d cümle' % (len(Q), len(NM), len(CT), len(by))); return
     if sys.argv[1] == 'fark':
@@ -106,7 +120,7 @@ def main():
             s = S[q.get('i') if k[0] not in 'TMA' else q['r']] if q else {}
             print('%s | %s | 1: %s | 2: %s | %s' % (k, q and (q.get('w') or q.get('t') or 'çeviri'), A.get(k, '(yazılmadı)'), B.get(k, '(yazılmadı)'), s.get('s', '')))
         return
-    R, RN, RC, RM, SK, err = {}, {}, {}, {}, set(), []; RA, bitti, AD, KB = [], False, [], []
+    R, RN, RC, RM, SK, err = {}, {}, {}, {}, set(), []; RA, bitti, AD, KB, onay, es = [], False, [], [], [], 0
     for ln in open(sys.argv[3], encoding='utf-8'):
         if not ln.strip(): continue
         p = [x.strip() for x in ln.split('|')]
@@ -175,6 +189,9 @@ def main():
         if not ed and T and not m and not ph and not yeni: err.append('%d: "%s" için kartta %d anlam var (%s). Biri uyuyorsa numarasını ve karttaki sözcüğü yaz; "%s" yalnız çevirinin seçtiği sözcükse yazma. Gerçekten hiçbiri uymuyorsa satırın sonuna "| yeni" ekle' % (n, Q[n - 1]['w'], len(T), ' ; '.join(T)[:90], tr))
         if not m and not ph and w0.lower() in HAFIF and len(tr.split()) < 2: KB.append('BAK %d | %s | %s | tek başına bu anlama mı geliyor, yoksa bir öbeğin anlamı mı (set to → planlanmak)? Öbekse dördüncü sütuna yaz' % (n, w0, tr))
         if not m and not ph and w0.lower() in HAFIF and len(tr.split()) > 1: err.append('%d: "%s" tek başına "%s" demek değildir; bu anlam yanındaki kelimelerle kurduğu öbeğindir. Öbeği dördüncü sütuna yaz (make | 0 | karar vermek | make a determination)' % (n, w0, tr))
+        if w0.lower() in YARD.get(S[Q[n - 1]['i']]['l'], ()) and not m and (re.search(r'(?<!^-)\b\w{2,}m[ea]k$', tr) and (w0.lower() in ('would', 'will') or re.search(r'\b' + w0 + r' not\b', S[Q[n - 1]['i']]['s'])) or re.fullmatch(r"(?:did|do|does|would|will|have|has|had) not", ph.lower())): err.append('%d: "%s" yardımcı fiildir, asıl fiilin anlamını alamaz; görevini yaz (did not → -medi, would → -ecekti, haben … -t → -di), öbek sütunu boş' % (n, w0))
+        if not ph and ayni(Q[n - 1], m, tr): es += 1; continue  # Lexora'nınki zaten doğru: karar yazılmaz, onaylanmış sayılır
+        if Q[n - 1].get('c'): onay.append('✓ DEĞİŞTİ %d | %s | %s → %s | %s' % (n, w0, Q[n - 1].get('p', ''), tr + (' [%s]' % ph if ph else ''), S[Q[n - 1]['i']]['s'][:110]))
         R[n] = {'k': Q[n - 1]['k'], 'm': m, 'tr': tr, **({'st': T[m - 1]} if 0 < m <= len(T) else {}), **({'ph': ph} if ph else {})}
     # Öbek önce gelir (kılavuz O81): A satırındaki öbeğin içindeki kelimeye ayrı anlam yazılmışsa anlam öbeğe bağlanır; aynı öbeğin anlamı her yerde aynıdır
     OB = {}
@@ -204,7 +221,9 @@ def main():
         t = tr2.get(q['i'], S[q['i']].get('tr', '')); v = R[n]['tr'] if n in R else '' if n in SK else q.get('p', '')
         if t and v and not any(low(w)[:max(3, len(w) - 3)][:5] in low(t) for w in re.findall(r'\w{3,}', re.sub(r'(mek|mak)\b', '', v)) or [v]): bak.append('BAK %d | %s | %s | %s = %s' % (n, q['w'], v, S[q['i']]['s'][:110], t[:110]))
     bak = KB + bak
-    for b in bak: print(b)
+    for b in bak + onay: print(b)
+    if onay: print('Lexora\'nın emin olduğu %d kararı değiştirdin: her birinde Lexora gerçekten yanlış mı? Değilse satırı sil.' % len(onay))
+    if es: print('%d satır yalnız söz değişikliğiydi, Lexora\'nınki bırakıldı' % es)
     for e in err: print(e)
     print('%d kelime değişti, %d onaylandı, %d emin olunamadı, %d çeviri düzeltildi, %d ad, %d cümle silindi, %d cümlede yazım düzeltildi; %d BAK (karşılık çeviride geçmiyor, yeniden bak)' % (len(R), len(Q) - len(R) - len(SK), len(SK), len(RC), len(RN), len(DEL), len(RM) - len(DEL), len(bak)))
     print('%d hata' % len(err))

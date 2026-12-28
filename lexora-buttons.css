@@ -293,6 +293,10 @@ body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vl-speed.l
 .anl textarea{width:100%;box-sizing:border-box;margin:0 0 8px;font-size:16px}
 .anl #anlMsg{display:block;min-height:20px;margin:8px 0}
 .lx-ytkey{margin:8px 0;padding:10px 12px;border:1px solid var(--line,#d9c48a);border-left:4px solid #d99a1c;border-radius:12px;font-size:14px;line-height:1.4}
+/* v1148 (O83, O84) */#sh2 .anl .hz-sw{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 0;padding:6px 0;border:0;text-align:left}#sh2 .anl .hz-sw small{display:block;margin:2px 0 0;text-align:left;font-weight:400}#sh2 .anl .hz-sw>input[type=checkbox]{box-sizing:border-box;flex:0 0 44px;width:44px;margin:0}.anl .hz-seg{margin:6px 0 4px}.anl .hz-tx{display:block;margin:0 0 6px;text-align:left}#anlFark{margin-top:10px}
+.hzf .hzf-l{margin:10px 0}.hzf .hzf-r{padding:10px 0;border-top:1px solid var(--lx-hairline)}.hzf p{margin:0 0 8px;font-size:15px;line-height:1.4}.hzf .hzf-c{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hzf .hzf-c button{min-height:52px;margin:0;padding:6px 8px;border-radius:12px;border:1.5px solid var(--lx-hairline);background:transparent;color:var(--ink);font-size:15px;line-height:1.25;text-align:center;overflow-wrap:anywhere}.hzf .hzf-c button[aria-pressed=true]{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent);font-weight:700}
+.hzf .hzf-c button[disabled]{opacity:.55}.hzf .hzf-c small,.hzf .hzf-t small{display:block;font-size:12px;font-weight:400;color:var(--muted)}.hzf .hzf-c i{display:block;font-size:12px;font-weight:400}.hzf h4{margin:14px 0 4px}.hzf .hzf-t{padding:8px 0;border-top:1px solid var(--lx-hairline)}
 .anl .anl-ls{margin:10px 0}.anl .anl-ls summary{min-height:44px;display:flex;align-items:center;font-size:15px;cursor:pointer}
 
 /* v1059 (L22): "Sonraki derse geç" sayfanın içinde, çalışma düğmelerinin altında; yüzmez */

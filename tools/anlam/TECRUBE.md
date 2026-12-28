@@ -18,4 +18,9 @@ Bu liste her işte listenin başına yazılır. Cevabı bitirince her maddeyi te
 - ÖNCE ÖBEK, SONRA KELİME: "make a determination" → öbek (karar vermek); make'in altına "karar vermek" tek başına YAZMA. Kendine sor: kelimeyi cümleden tek başına çıkarsam bu anlama gelir mi? Gelmiyorsa öbektir (take office, set to, pay attention, on hold).
 - Yerleşik terim öbektir, anlamı kelimeye yazılmaz (kartta öyle bir anlam olsa bile): martial law → sıkıyönetim, dördüncü sütuna "martial law"; martial'ın altına "sıkıyönetim" YAZMA. set / was set to → planlanmak, öbek "was set to".
 - Başlıktaki büyük harf ad yapmaz (Mis-Adventures → talihsiz maceralar).
+- Lexora'nın doğrusunu bozma: şimdiki karşılık doğruysa eş anlamlısıyla değiştirme (scale: ölçek → boyut gereksiz; "o (kadın)" → "o" gereksiz).
+- Yardımcı fiile asıl fiilin anlamını yazma: "Ukraine did not (want)" → did: -medi, "istememek" DEĞİL.
+- Çevirideki yardımcı fiili kopyalama: made decisions "karar aldı" → made "almak" değil; do harm "zarar vermek" → do "vermek" değil; für dich "senin için" → dich "senin" değil, "seni".
+- Öbek serbest dizi olamaz: "makes an uncredited cameo", "grows tense", "take a personal toll" öbek değildir; tek kelimenin anlamını yaz.
+- Nesneyi kelimenin anlamına katma: schieben Sie die Pizza in den Ofen → schieben "fırına vermek" değil, "itmek / sürmek".
 - "Hazır" demeden önce: her cümle okundu mu, her ad ve öbek yazıldı mı, A | bitti en sonda mı.

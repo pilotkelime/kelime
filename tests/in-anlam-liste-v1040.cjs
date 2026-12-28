@@ -8,6 +8,6 @@ const r=await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),
  const row=()=>{const e=document.querySelector('#p .vsw:not(.vsnew) .vswr[data-t="in"]');return e?e.querySelector('.lvc').textContent+'|'+e.querySelector('small').textContent:'yok'};o.r0=row();
  const sp=[...document.querySelectorAll('#txt .w')].find(e=>e.textContent.trim()==='in');sp.click();await w(250);const pins=[...document.querySelectorAll('#lxpk [data-pin]')];o.pins=pins.length;const p4=pins.find(e=>e.dataset.pin==='3');p4.click();await w(150);o.r1=row();o.open1=!!document.getElementById('lxpk');
  [...document.querySelectorAll('#lxpk [data-pin]')].find(e=>e.dataset.pin==='2').click();await w(150);o.r2=row();o.open2=!!document.getElementById('lxpk');lxPeekClose();return o});
-assert.deepStrictEqual(r.ctx,[0,'olarak',3],JSON.stringify(r.ctx));assert(/^1\|içinde/.test(r.r0),r.r0);assert(r.pins>=3);
+assert.deepStrictEqual(r.ctx,[0,'olarak',3],JSON.stringify(r.ctx));assert(/^1\|(içinde|-de)/.test(r.r0),r.r0);assert(r.pins>=3);
 assert(/^1\|.*uyarınca/.test(r.r1)&&r.open1,'liste hemen 4. anlama döner: '+r.r1);assert.strictEqual(r.r2,'yok','bilinen anlam seçilince satır kalkar');assert(r.open2,'balon açık kalır');
 assert.deepStrictEqual(er,[]);console.log('PASS in-anlam-liste-v1040');await b.close()})().catch(e=>{console.error(e);process.exit(1)})
