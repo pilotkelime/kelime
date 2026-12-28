@@ -21,6 +21,7 @@ Temizlik satırı (yalnız GEREKEN cümle için; T satırında "metin:" ile izin
   Düzeltilen cümlenin kelime, ad ve çeviri satırları yine eski numaralarıyla yazılır.
 cevap.txt satırı:  no | anlam numarası (uyan yoksa 0) | cümledeki Türkçe anlam (1-3 kelime, sözlük biçimi)
   Anlam tek kelimenin değil öbeğin ise (prime minister → başbakan) dördüncü sütuna öbeği cümledeki yazılışıyla ekle:  7 | 0 | başbakan | prime minister
+Kelime listesindeki satır o cümlede sıradan kelime değil ÖZEL AD ise (UK's Times newspaper):  12 | ad | - | İngiliz gazetesi     (üçüncü sütun Türkçe adı ya da "-"; dördüncü ne olduğu, en çok 30 harf; bilmiyorsan "-")
 Ad satırı (listede N1, N2… ; kılavuz O54):  N1 | ad / öbek / yok | Türkçe karşılık ya da kısa açıklama ("-" = yok)
   ad   = çevrilmeyen özel ad (kişi, sokak, şirket, marka, yer). Bilinmesi gereken bir anlamı varsa kısa yaz: Downing Street → İngiliz hükümeti; yoksa "-".
        Film, kitap, şarkı, kurum adı gibi ÇEVRİLEBİLEN adda beş sütun yaz: çevirisi, kim / ne olduğu, içinde öğrenilecek kalıp varsa kalıp ve anlamı (kılavuz O63):
@@ -103,7 +104,7 @@ def main():
             s = S[q.get('i') if k[0] not in 'TMA' else q['r']] if q else {}
             print('%s | %s | 1: %s | 2: %s | %s' % (k, q and (q.get('w') or q.get('t') or 'çeviri'), A.get(k, '(yazılmadı)'), B.get(k, '(yazılmadı)'), s.get('s', '')))
         return
-    R, RN, RC, RM, SK, err = {}, {}, {}, {}, set(), []; RA, bitti = [], False
+    R, RN, RC, RM, SK, err = {}, {}, {}, {}, set(), []; RA, bitti, AD = [], False, []
     for ln in open(sys.argv[3], encoding='utf-8'):
         if not ln.strip(): continue
         p = [x.strip() for x in ln.split('|')]
@@ -147,6 +148,11 @@ def main():
                 if not ek: err.append('N%d: tek kelimelik adda dördüncü sütun zorunlu: ne olduğu (Amerika\'da bir şehir) ya da "-"' % n)
                 elif len(ek[0]) > 30: err.append('N%d: bilgi en çok 30 harf' % n)
             RN[n] = {'k': NM[n - 1]['k'], 't': t, 'tr': tr, **bilgi('N%d' % n, NM[n - 1]['t'], ek, err)}; continue
+        if len(p) == 4 and p[0].isdigit() and p[1].lower() == 'ad':  # kelimeyle aynı yazılan ad (Times) (kılavuz O75)
+            n = int(p[0]); w = Q[n - 1]['w'] if 1 <= n <= len(Q) else ''
+            if not w or not w[0].isupper() or n in R: err.append('%d: ad satırı yalnız büyük harfli kelimeye, bir kez yazılır' % n); continue
+            if not (p[3] == '-' or 2 <= len(p[3]) <= 30): err.append('%d: bilgi en çok 30 harf (İngiliz gazetesi)' % n)
+            AD.append({'k': S[Q[n - 1]['i']]['l'] + ':' + w, 't': 'ad', 'tr': '' if p[2] == '-' else p[2], **({'i': p[3]} if p[3] != '-' else {})}); SK.add(n); continue
         ph = p.pop() if len(p) == 4 else ''
         yeni = ph.lower() == 'yeni'; ph = '' if yeni else ph
         if len(p) != 3 or not p[0].isdigit() or not p[1].isdigit(): err.append('bozuk satır: ' + ln.strip()[:80]); continue
@@ -155,9 +161,11 @@ def main():
         T = Q[n - 1].get('T', [])
         if n in R: err.append('%d iki kez' % n)
         if m > len(T): err.append('%d: anlam numarası yok' % n)
-        if re.search(r'\b(mastar|yönelme|bulunma|ayrılma|belirtme|tamlayan|iyelik|çoğul|zaman) eki\b|zaman \(-|^özel (ad|isim)$|^yardımcı fiil$|artikel$', tr): err.append('%d: gramer etiketi anlam değildir; karşılığın kendisini yaz (to → -mek, için; would → -ecekti), özel adsa adı aynen yaz' % n)
+        if re.search(r'\b(mastar|yönelme|bulunma|ayrılma|belirtme|tamlayan|iyelik|çoğul|zaman) eki\b|zaman \(-|^özel (ad|isim)$|^yardımcı fiil$|artikel$', tr): err.append('%d: gramer etiketi anlam değildir; karşılığın kendisini yaz (to → -mek, için; would → -ecekti), özel adsa "%d | ad | - | ne olduğu" yaz' % (n, n))
         if re.search(r"\bABD['’]li\b", ' '.join(p)): err.append('%d: "ABD\'li" yerine "Amerikalı" yaz' % n)
         if ph and Q[n - 1].get('o') and not (set(ph.lower().split()) - {Q[n - 1]['w'].lower()}) & set(re.findall(r"[^\W\d_][\w'’-]*", Q[n - 1]['o'].lower())): err.append('%d: öbek bu geçişte değil ("%s"); öteki geçişin satırına yaz' % (n, Q[n - 1]['o']))
+        w0 = Q[n - 1]['w']
+        if not m and w0[0].isupper() and tr.lower() == w0.lower(): err.append('%d: karşılık kelimenin kendisi olamaz. Ad ise "%d | ad | - | ne olduğu" yaz (Times → İngiliz gazetesi)' % (n, n))
         if not tr or len(tr) > 40 or not re.fullmatch(r"-?[^\W_][\w ,'’()-]*", tr): err.append('%d: karşılık boş, uzun ya da bozuk' % n)
         if ph and (m or not 2 <= len(ph.split()) <= 4 or Q[n - 1]['w'].lower() not in ph.lower().split() or ph.lower() not in S[Q[n - 1]['i']]['s'].lower()): err.append('%d: öbek cümlede yok, kelimeyi içermiyor ya da anlam numarası 0 değil' % n)
         ed = edat(S[Q[n - 1]['i']]['l'], Q[n - 1]['w'])
@@ -182,5 +190,5 @@ def main():
     print('%d hata' % len(err))
     if not err:
         os.makedirs(sys.argv[4], exist_ok=True); f = os.path.join(sys.argv[4], 'anlam-%s.json' % j['batch'])
-        json.dump({'format': 'lexora-anlam-v1', 'batch': j['batch'], 'q': [R[n] for n in sorted(R)], **({'n': [RN[n] for n in sorted(RN)]} if RN else {}), **({'c': [RC[n] for n in sorted(RC)]} if RC else {}), **({'m': [RM[n] for n in sorted(RM)]} if RM else {}), **({'u': [a[4] for a in RA]} if RA else {})}, open(f, 'w', encoding='utf-8'), ensure_ascii=False); print(f)
+        json.dump({'format': 'lexora-anlam-v1', 'batch': j['batch'], 'q': [R[n] for n in sorted(R)], **({'n': [RN[n] for n in sorted(RN)] + AD} if RN or AD else {}), **({'c': [RC[n] for n in sorted(RC)]} if RC else {}), **({'m': [RM[n] for n in sorted(RM)]} if RM else {}), **({'u': [a[4] for a in RA]} if RA else {})}, open(f, 'w', encoding='utf-8'), ensure_ascii=False); print(f)
 main()

@@ -14,5 +14,6 @@ Bu liste her işte listenin başına yazılır. Cevabı bitirince her maddeyi te
 - KARTTAKİ ANLAM ÇEVİRİDEN ÖNCE GELİR: "influential tech figures", çeviride "isimler", kartta "şahsiyet, figür" → şahsiyet; "isim" figure demek değildir.
 - Karttaki anlamın birden çok sözcüğü uyuyorsa çeviride geçeni seç ("takas, değişim", çeviride "takas" → takas). Kartta ve sözlükte olmayan sözcük çeviriden kopyalanmaz.
 - Reklam ve sayfa artığı metinde kalmaz: "6 hours ago", "Save", "Explore More", başka haberlerin başlık ve özetleri, dil listesi. Haberin gövdesinden cümle silinmez.
+- Sıradan kelimeyle aynı yazılan ad: "the UK's Times newspaper" → times (kez) değil, "no | ad | - | İngiliz gazetesi". Kelimenin kendisini karşılık diye yazma. Cümle ortasında büyük harf görünce önce ad mı diye bak (Times, Apple, Guardian, Post).
 - Başlıktaki büyük harf ad yapmaz (Mis-Adventures → talihsiz maceralar).
 - "Hazır" demeden önce: her cümle okundu mu, her ad ve öbek yazıldı mı, A | bitti en sonda mı.
