@@ -38,7 +38,7 @@ const WORDS={en:['lighthouse','keeper','rarely','stairs','flame','relied on','sh
   const ctx=await b.newContext({viewport:{width:P.w,height:P.h},deviceScaleFactor:P.dpr,isMobile:true,hasTouch:true,serviceWorkers:'block',colorScheme:theme,userAgent:'Mozilla/5.0 (Linux; Android 16; SM-S948B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36'});
   await ctx.route(/^https?:\/\/(?!localhost)/,r=>r.abort());
   const p=await ctx.newPage();let errs=[];
-  await p.addInitScript(()=>{window.__lt=[];try{new PerformanceObserver(l=>{for(const e of l.getEntries())window.__lt.push(e.duration)}).observe({type:'longtask',buffered:false})}catch(e){}});
+  await p.addInitScript(()=>{window.__xLT=[];try{new PerformanceObserver(l=>{for(const e of l.getEntries())window.__xLT.push(e.duration)}).observe({type:'longtask',buffered:false})}catch(e){}});
   p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|net::ERR|serviceWorker|favicon/.test(m.text()))errs.push('konsol: '+m.text().slice(0,180))});
   p.on('pageerror',e=>{if(!/serviceWorker/.test(e.message))errs.push('JS: '+e.message.slice(0,200))});p.on('dialog',d=>d.dismiss().catch(()=>{}));p.on('popup',pp=>pp.close().catch(()=>{}));
   const boot=async()=>{await p.goto(base+'/index.html');await p.waitForFunction(()=>window.booted,null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(500)};
@@ -59,8 +59,8 @@ const WORDS={en:['lighthouse','keeper','rarely','stairs','flame','relied on','sh
    conf().senseCards=true;save();if(typeof flush==='function')await flush()
   },{TEXT,WORDS,theme});
   const res={flow:[],menus:[]};
-  const pre=async()=>{await p.evaluate(()=>{window.__lt=[];document.body.querySelectorAll(':scope>*').forEach(e=>e.dataset.pre=1)})};
-  const lt=async()=>p.evaluate(()=>{const a=(window.__lt||[]).filter(x=>x>250).map(Math.round);window.__lt=[];return a});
+  const pre=async()=>{await p.evaluate(()=>{window.__xLT=[];document.body.querySelectorAll(':scope>*').forEach(e=>e.dataset.pre=1)})};
+  const lt=async()=>p.evaluate(()=>{const a=(window.__xLT||[]).filter(x=>x>250).map(Math.round);window.__xLT=[];return a});
   const MRE=/Menu|Sheet|Prefs|lxOpen|openTheme|dfOpen|Filter|filter|Sort|sort|Settings|Picker/;
   const LRE=/menü|ayar|seçenek|filtre|sırala|görünüm|tema|dil seç|⋮|⋯|☰/i;
   if(!process.env.SKIP_FLOW)for(const lang of LANGS){
