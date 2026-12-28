@@ -2355,3 +2355,4 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - Testler: değişen alanın 88 testi (ilk iki aday) + başlık/okuma testleri 23 (son aday). Yeni kırık yok. İlk adayda vl-overlay-hide düştü (.vtop 60px > 56 ince çubuk kuralı v692) → üst boşluk çubuğa ve .vtop'a 4+4 bölündü, geçti. Düşenler hep önceden düşenler: card-top-v824, player-browser-v795, kilavuz-v946, symbol-standard-v985, prog-count-v855, lesson-row-v935, bicim-anlam-yeniden-cizim-v1015.
 - Geçici dal claude/test-run-1159 de silinemedi (vekil izin vermiyor).
 - Pilot'un telefonunda GÖRÜLMEDİ.
+- 28.12 gece: UT sunucusu açıldı, 35 sn arayla engel yok. Zamanlar Boncuk'un yerleşik tarayıcısında, media.la.utexas.edu kökeni localStorage 'dib' (10) + 'dib2' (kalanlar; bilgisayar 23.40 civarı kapandı, kaç tane olduğu görülmedi). Paket betiği tools/video-ders/dib.py hazır. Gizli sekmede zamanlayıcı yavaşlıyor: setTimeout'u Worker'dan ver.
