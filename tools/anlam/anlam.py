@@ -17,13 +17,17 @@ cevap.txt satırı:  no | anlam numarası (uyan yoksa 0) | cümledeki Türkçe a
   Anlam tek kelimenin değil öbeğin ise (prime minister → başbakan) dördüncü sütuna öbeği cümledeki yazılışıyla ekle:  7 | 0 | başbakan | prime minister
 Ad satırı (listede N1, N2… ; kılavuz O54):  N1 | ad / öbek / yok | Türkçe karşılık ya da kısa açıklama ("-" = yok)
   ad   = çevrilmeyen özel ad (kişi, sokak, şirket, marka, yer). Bilinmesi gereken bir anlamı varsa kısa yaz: Downing Street → İngiliz hükümeti; yoksa "-".
+       Film, kitap, şarkı, kurum adı gibi ÇEVRİLEBİLEN adda beş sütun yaz: çevirisi, kim / ne olduğu, içinde öğrenilecek kalıp varsa kalıp ve anlamı (kılavuz O63):
+         N1 | ad | Bir Zamanlar Hollywood'da | 2019 yapımı Tarantino filmi | once upon a time = bir zamanlar
+       Çevrilmeyen adda (kişi, şirket, yer) çeviri "-" kalır, bilgi dördüncü sütuna yazılır: N2 | ad | - | ABD'li oyuncu . Kalıp yoksa beşinci sütun yazılmaz.
   öbek = Türkçede yerleşik karşılığı olan, öğrenilecek ad ya da terim: Supreme Court → Yüksek Mahkeme, Civil War → İç Savaş. Karşılık zorunlu.
   Tek kelimelik satırda: ad = gerçekten özel ad (Fincher); öbek = ad değil, sıradan kelime, bu cümledeki Türkçesini yaz (Mis-Adventures → talihsiz maceralar).
   Dizinin sınırı yanlışsa (Minister Roberto Luque) "yok" de, doğrusunu A satırlarıyla yaz.
   yok  = ad değil; yalnız büyük harfle yazılmış sıradan kelimeler (başlık, cümle başı). Karşılık "-".
 BÖLME (A satırları; kılavuz O59, Pilot: "yapay zekâ çözümleyip doğru getirecek"): T satırındaki "bölme:" uygulamanın kendi tahminidir ve sık sık yanlıştır. HER cümleyi kendin oku, birimleri doğru sınırlarıyla yaz; tahmin doğruysa tekrar yazma. Numara T satırınınkidir:
   A4 | öbek | Infrastructure Minister | altyapı bakanı     öğrenilecek kalıp, bileşik, unvan, deyim, öbek fiil: 2-4 kelime, cümlede yan yana, Türkçesi zorunlu. Serbest dizi (the big house) öbek değildir.
-  A4 | ad | Roberto Luque | -                              çevrilmeyen özel ad; unvan (Minister, President, Dr) adın içine girmez. Bilinmesi gereken anlamı varsa kısa yaz.
+  A4 | ad | Roberto Luque | -                              çevrilmeyen özel ad; unvan (Minister, President, Dr) adın içine girmez.
+  A4 | ad | Once Upon a Time in Hollywood | Bir Zamanlar Hollywood'da | 2019 yapımı Tarantino filmi | once upon a time = bir zamanlar     (çeviri ya da "-" | bilgi ya da "-" | varsa içindeki kalıp; N satırındaki kuralla aynı)
   A4 | yabancı:fr | raz-de-marée | gelgit dalgası          dersin dilinde olmayan tek kelime ve dil kodu
   A4 | yok | Minister Roberto Luque                        tahmin yanlış: ne ad ne öbek (onunla çakışan doğru birimi yazdıysan bu satır gerekmez)
   Parça cümledeki yazılışıyla harfi harfine yazılır; aynı cümlede birimler çakışmaz. Bütün cümleler okununca cevap.txt'nin sonuna tek satır:  A | bitti   (bu satır yoksa paket yapılmaz).
@@ -35,6 +39,16 @@ def satirlar(p):
     for ln in open(p, encoding='utf-8'):
         a = [x.strip() for x in ln.split('|')]
         if a[0]: o[a[0] + ' ' + a[2] if re.fullmatch(r'A\d+', a[0]) and len(a) > 2 else a[0]] = ' | '.join(a[1:])
+    return o
+def bilgi(ad, isim, ek, err):
+    o = {}; ek = ['' if x == '-' else x for x in ek]
+    if ek and ek[0]:
+        if len(ek[0]) > 70 or re.search(r'[<>=;@]', ek[0]): err.append(ad + ': bilgi uzun ya da bozuk')
+        o['i'] = ek[0]
+    if len(ek) > 1 and ek[1]:
+        z = [x.strip() for x in ek[1].split('=')]
+        if len(z) != 2 or not z[1] or len(z[1]) > 40 or not 2 <= len(z[0].split()) <= 4 or not re.search(r'(?<!\w)' + re.escape(z[0].lower()) + r'(?!\w)', isim.lower()): err.append(ad + ': kalıp "kalıp = anlamı" biçiminde ve adın içinde olmalı (2-4 kelime)')
+        else: o['p'] = [{'w': z[0].lower(), 'tr': z[1]}]
     return o
 def main():
     if len(sys.argv) < 4: sys.exit(__doc__)
@@ -73,16 +87,16 @@ def main():
         p = [x.strip() for x in ln.split('|')]
         if p[0] == 'A' and len(p) == 2 and p[1].lower() == 'bitti': bitti = True; continue
         if re.fullmatch(r'A\d+', p[0]):
-            n = int(p[0][1:]); m = re.fullmatch(r'(ad|öbek|obek|yok|yabancı)(?::([a-z]{2}))?', p[1].lower()) if len(p) in (3, 4) else None
+            n = int(p[0][1:]); m = re.fullmatch(r'(ad|öbek|obek|yok|yabancı)(?::([a-z]{2}))?', p[1].lower()) if len(p) in (3, 4) or len(p) in (5, 6) and p[1].lower() == 'ad' else None
             if not m or not 1 <= n <= len(CT): err.append('bozuk bölme satırı: ' + ln.strip()[:80]); continue
             t = {'öbek': 'obek', 'yabancı': 'yabanci'}.get(m.group(1), m.group(1)); w = p[2]; tr = '' if len(p) < 4 or p[3] == '-' else p[3]; s = S[CT[n - 1]['r']]['s']; y = re.search(r'(?<!\w)' + re.escape(w) + r'(?!\w)', s) if w else None; k = len(w.split())
             if not y: err.append('A%d: "%s" cümlede bu yazılışla yok' % (n, w[:50])); continue
             if t == 'obek' and (not 2 <= k <= 4 or not tr): err.append('A%d: öbek 2-4 kelimedir ve Türkçesi yazılır' % n)
             if t == 'ad' and (k > 6 or not w[0].isupper()): err.append('A%d: ad büyük harfle başlar' % n)
             if t == 'yabanci' and (k != 1 or not m.group(2)): err.append('A%d: yabancı tek kelimedir, dil kodu ister (yabancı:fr)' % n)
-            if tr and (len(tr) > 40 or not re.fullmatch(r"-?[^\W_][\w ,.'’()-]*", tr)): err.append('A%d: karşılık uzun ya da bozuk' % n)
+            if tr and (len(tr) > (60 if t == 'ad' else 40) or not re.fullmatch(r"-?[^\W_][\w ,.'’()!?:&-]*", tr)): err.append('A%d: karşılık uzun ya da bozuk' % n)
             if t != 'yok' and any(a[0] == n and a[3] != 'yok' and a[1] < y.end() and y.start() < a[2] for a in RA): err.append('A%d: "%s" aynı cümledeki başka birimle çakışıyor' % (n, w[:50]))
-            RA.append((n, y.start(), y.end(), t, {'l': S[CT[n - 1]['r']]['l'], 's': s, 't': t, 'w': w, 'tr': tr, **({'c': m.group(2)} if m.group(2) else {})})); continue
+            RA.append((n, y.start(), y.end(), t, {'l': S[CT[n - 1]['r']]['l'], 's': s, 't': t, 'w': w, 'tr': tr, **({'c': m.group(2)} if m.group(2) else {}), **bilgi('A%d' % n, w, p[4:], err)})); continue
         if re.fullmatch(r'M\d+', p[0]):
             n = int(p[0][1:]); v = ' '.join(ln.split('|', 1)[1].split()) if '|' in ln else ''
             if not 1 <= n <= len(CT) or n in RM: err.append('M%d: no yok ya da iki kez' % n); continue
@@ -101,12 +115,13 @@ def main():
         if len(p) == 2 and p[0].isdigit() and p[1] == '?' and 1 <= int(p[0]) <= len(Q): SK.add(int(p[0])); continue
         if re.fullmatch(r'N\d+', p[0]):
             n = int(p[0][1:]); t = {'ad': 'ad', 'öbek': 'obek', 'obek': 'obek', 'yok': 'yok'}.get(p[1].lower() if len(p) > 1 else '')
-            if len(p) != 3 or not t or not 1 <= n <= len(NM): err.append('bozuk ad satırı: ' + ln.strip()[:80]); continue
+            ek, p = p[3:], p[:3]
+            if len(p) != 3 or len(ek) > 2 or ek and t != 'ad' or not t or not 1 <= n <= len(NM): err.append('bozuk ad satırı: ' + ln.strip()[:80]); continue
             tr = '' if p[2] in ('-', '') or t == 'yok' else p[2]
             if n in RN: err.append('N%d iki kez' % n)
             if t == 'obek' and not tr: err.append('N%d: öbeğin karşılığı yok' % n)
-            if tr and (len(tr) > 40 or not re.fullmatch(r"[^\W_][\w ,.'’()-]*", tr)): err.append('N%d: karşılık uzun ya da bozuk' % n)
-            RN[n] = {'k': NM[n - 1]['k'], 't': t, 'tr': tr}; continue
+            if tr and (len(tr) > (60 if t == 'ad' else 40) or not re.fullmatch(r"[^\W_][\w ,.'’()!?:&-]*", tr)): err.append('N%d: karşılık uzun ya da bozuk' % n)
+            RN[n] = {'k': NM[n - 1]['k'], 't': t, 'tr': tr, **bilgi('N%d' % n, NM[n - 1]['t'], ek, err)}; continue
         ph = p.pop() if len(p) == 4 else ''
         if len(p) != 3 or not p[0].isdigit() or not p[1].isdigit(): err.append('bozuk satır: ' + ln.strip()[:80]); continue
         n, m, tr = int(p[0]), int(p[1]), p[2]

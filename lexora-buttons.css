@@ -350,3 +350,13 @@ body.vlmode:not(.vl-ctl-exp):not(.vl-controls-collapsed) .vctl.vlctl .vl-speed.l
 /* v1128 (O62): dersi kimin hazırladığı, coin penceresinde */
 .lqs-hz{display:flex;align-items:flex-start;gap:8px;margin:10px 0 12px;padding:10px 12px;border-radius:14px;background:rgba(68,83,196,.1);font-size:14px;line-height:1.4;color:inherit}
 .lqs-hz svg{width:18px;height:18px;flex:none;margin-top:1px;color:#4453c4}
+
+/* v1130 (O63): özel adın çevirisi yanında bilgi */
+.lxpk-nf{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(208,48,112,.09);display:flex;flex-direction:column;gap:2px;text-align:left}
+.lxpk-nf b{font-size:14.5px}.lxpk-nf span{font-size:14px;font-weight:600}.lxpk-nf small{font-size:13px;opacity:.85}
+button.vs-nfb:not(#_){min-width:44px;min-height:36px;margin:0 0 0 -10px;padding:0 10px;border:0;background:transparent;box-shadow:none;color:#c22d68;font-size:18px;line-height:1;display:inline-flex;align-items:center;width:auto}
+.vs-nf:not([hidden]){display:block}
+.vspk .vswr>div:has(>.vs-nfb):not(#_){display:flex;flex-flow:row wrap;align-items:center;flex:1 1 0!important;width:0;min-width:0}
+.vspk .vswr>div:has(>.vs-nfb)>b:not(#_),.vspk .vswr>div:has(>.vs-nfb)>.vs-nf:not([hidden]):not(#_){flex:0 0 100%}
+.vspk .vswr>div>button.vs-nfb:not(#_){margin:-6px 0}
+.vspk .vswr>div:has(>.vs-nfb)>small.vsgl:not(#_){flex:0 1 auto!important;width:auto!important;max-width:calc(100% - 44px)!important;min-width:0}
