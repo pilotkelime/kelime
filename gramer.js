@@ -451,7 +451,37 @@ Ich danke [meinem] Lehrer.|mein,meinen,meine|İyelik artikeli isme uyar; danken 
 Das Geschenk ist für [meinen] Sohn.|mein,meinem,meine|İyelik artikeli isme uyar; für Akkusativ ister, Sohn eril: meinen.|Hediye oğlum için.
 Das ist ein Foto von [meiner] Familie.|meine,meinem,meinen|İyelik artikeli isme uyar; von Dativ ister, Familie dişil: meiner.|Bu, ailemin bir fotoğrafı.
 Wie geht es [deinem] Vater?|dein,deinen,deine|İyelik artikeli isme uyar; Wie geht es …? Dativ ister, Vater eril: deinem.|Baban nasıl?
-[Ihr] Mann arbeitet bei der Bank.|Ihre,Ihren,Ihrem|İyelik artikeli isme uyar; Mann eril ve özne: Ihr.|Onun kocası bankada çalışıyor.`]],
+[Ihr] Mann arbeitet bei der Bank.|Ihre,Ihren,Ihrem|İyelik artikeli isme uyar; Mann eril ve özne: Ihr.|Onun kocası bankada çalışıyor.`],
+['konj2v','Konjunktiv II (hätte · wäre + Partizip II)',`Ich [hätte] dich gern angerufen, aber mein Handy war kaputt.|wäre,hätten,würde|Gerçekleşmemiş geçmiş hätte / wäre + Partizip II ile anlatılır; anrufen haben alır.|Seni aramak isterdim ama telefonum bozuktu.
+Wir [wären] gern länger geblieben, aber der letzte Bus fuhr um elf.|hätten,wäre,würden|Gerçekleşmemiş geçmiş hätte / wäre + Partizip II ile anlatılır; bleiben sein alır.|Daha uzun kalmak isterdik ama son otobüs on birde kalkıyordu.
+An deiner Stelle [hätte] ich das Auto nicht gekauft.|wäre,hättest,würde|Gerçekleşmemiş geçmiş hätte / wäre + Partizip II ile anlatılır; kaufen haben alır.|Senin yerinde olsaydım o arabayı almazdım.
+Wenn ich Zeit gehabt [hätte], hätte ich dir geholfen.|wäre,hätten,würde|wenn cümlesinde çekimli fiil sonda durur; haben fiilinin geçmişi de haben ile kurulur: gehabt hätte.|Vaktim olsaydı sana yardım ederdim.
+Wenn du früher gekommen [wärst], hättest du Anna noch getroffen.|hättest,wäre,würdest|Gerçekleşmemiş geçmiş hätte / wäre + Partizip II ile anlatılır; kommen sein alır, du için wärst.|Daha erken gelseydin Anna’ya yetişirdin.
+Er [wäre] fast zu spät gekommen.|hätte,wären,würde|fast / beinahe ile Konjunktiv II geçmişi az kalsın olacak işi anlatır; kommen sein alır.|Az kalsın geç kalıyordu.
+Das hätte ich an deiner Stelle auch [gemacht].|machen,machte,mache|hätte ile kurulan geçmişte cümlenin sonunda Partizip II durur: gemacht.|Senin yerinde olsaydım ben de öyle yapardım.
+Wenn ich das gewusst hätte, wäre ich nicht [gekommen].|kommen,kam,kommt|wäre ile kurulan geçmişte cümlenin sonunda Partizip II durur: gekommen.|Bunu bilseydim gelmezdim.
+Ihr [hättet] uns ruhig fragen können.|wärt,hätten,hättest|Modal fiille geçmiş: hätte + mastar + modal fiilin mastarı; ihr için hättet.|Bize rahatça sorabilirdiniz.
+Du hättest mir das früher sagen [sollen].|gesollt,solltest,sollst|Önünde başka bir mastar varken modal fiil Partizip olmaz, mastar kalır: hättest sagen sollen.|Bunu bana daha önce söylemeliydin.
+Wir hätten den Zug noch erreichen [können], wenn wir gerannt wären.|gekonnt,konnten,könnten|Önünde başka bir mastar varken modal fiil Partizip olmaz, mastar kalır: hätten erreichen können.|Koşsaydık trene yetişebilirdik.
+[Hätte] ich doch nur auf meine Mutter gehört!|Wäre,Hätten,Würde|Gerçekleşmemiş dilek fiille başlar ve doch / nur alır; hören haben alır.|Keşke annemi dinleseydim!
+[Wäre] ich doch bloß zu Hause geblieben!|Hätte,Wären,Würde|Gerçekleşmemiş dilek fiille başlar ve doch / bloß alır; bleiben sein alır.|Keşke evde kalsaydım!
+Ohne deine Hilfe [hätten] wir die Prüfung nicht bestanden.|wären,hätte,würden|ohne + isim koşul cümlesinin yerini tutar; bestehen haben alır, wir için hätten.|Senin yardımın olmasaydı sınavı geçemezdik.
+Beinahe [hätte] ich meinen Schlüssel vergessen.|hättet,hätten,hättest|fast / beinahe ile Konjunktiv II geçmişi az kalsın olacak işi anlatır; vergessen haben alır.|Az kalsın anahtarımı unutuyordum.
+Wenn er nicht so spät aufgestanden [wäre], hätte er den Bus nicht verpasst.|hätte,wären,würde|Gerçekleşmemiş geçmiş hätte / wäre + Partizip II ile anlatılır; aufstehen sein alır.|O kadar geç kalkmasaydı otobüsü kaçırmazdı.
+Was hättest du an meiner Stelle [getan]?|tun,tat,tust|hätte ile kurulan geçmişte cümlenin sonunda Partizip II durur: getan.|Benim yerimde olsaydın ne yapardın?
+Der Unfall [wäre] nicht passiert, wenn alle langsamer gefahren wären.|hätte,wären,wärst|Gerçekleşmemiş geçmiş hätte / wäre + Partizip II ile anlatılır; passieren sein alır.|Herkes daha yavaş sürseydi kaza olmazdı.
+Hättest du mich gefragt, [hätte] ich dir die Wahrheit gesagt.|wäre,hättest,würde|wenn atılınca koşul cümlesi fiille başlar; ana cümle de çekimli fiille başlar: hätte ich.|Bana sorsaydın sana gerçeği söylerdim.
+Wenn wir das Hotel früher gebucht hätten, [wäre] es billiger gewesen.|hätte,wären,würde|sein fiilinin geçmişi sein ile kurulur: wäre … gewesen.|Oteli daha erken ayırtsaydık daha ucuz olurdu.
+Er hätte nicht so viel arbeiten [müssen], aber er wollte das Projekt beenden.|gemusst,musste,müsste|Önünde başka bir mastar varken modal fiil Partizip olmaz, mastar kalır: hätte arbeiten müssen.|O kadar çok çalışmak zorunda değildi ama projeyi bitirmek istiyordu.
+Das hättest du nicht [tun dürfen].|getan dürfen,tun gedurft,tun durftest|Modal fiille geçmişte iki mastar sonda durur: hättest tun dürfen.|Bunu yapmaman gerekirdi.
+Ich wäre gestern gern ins Kino [gegangen], aber ich musste lernen.|gehen,ging,geht|wäre ile kurulan geçmişte Partizip II sonda durur: gegangen.|Dün sinemaya gitmek isterdim ama ders çalışmam gerekiyordu.
+Wenn mein Bruder mehr gelernt hätte, [hätte] er die Prüfung bestanden.|wäre,hätten,würde|Gerçekleşmemiş geçmiş hätte / wäre + Partizip II ile anlatılır; bestehen haben alır.|Erkek kardeşim daha çok çalışsaydı sınavı geçerdi.
+Das Paket [wäre] pünktlich angekommen, wenn die Adresse gestimmt hätte.|hätte,wären,würde|Gerçekleşmemiş geçmiş hätte / wäre + Partizip II ile anlatılır; ankommen sein alır.|Adres doğru olsaydı paket zamanında ulaşırdı.
+Die Brücke wäre fast zerstört [worden].|geworden,werden,wurde|Edilgenin Konjunktiv II geçmişi: wäre + Partizip II + worden.|Köprü az kalsın yıkılıyordu.
+Das Problem [hätte] viel früher gelöst werden müssen.|wäre,hätten,hättest|Modal fiilli edilgenin geçmişi de haben ile kurulur: hätte gelöst werden müssen.|Sorunun çok daha önce çözülmesi gerekirdi.
+Ich weiß, dass ich früher [hätte] anfangen sollen.|wäre,hätten,hättest|Yan cümlede iki mastar varsa hätte sona gitmez, mastarların önünde durur.|Daha erken başlamam gerektiğini biliyorum.
+Ohne das Navi [hätten] wir uns in der Stadt verfahren.|wären,hätte,hättet|Akkusativ dönüşlü zamirli fiiller (sich verfahren) haben alır; wir için hätten.|Navigasyon olmasaydı şehirde yolumuzu kaybederdik.
+Hätte man uns rechtzeitig informiert, [wären] wir nicht umsonst zum Flughafen gefahren.|hätten,wäre,wärt|Yön bildiren fahren sein alır; wir için wären.|Bize zamanında haber verilseydi boşuna havaalanına gitmezdik.`]],
 en:[['art','a · an · the',`She is [a] teacher.|an,the,—|Meslek söylerken a/an kullanılır.|O bir öğretmen.
 He ate [an] apple.|a,—|Sesli harfle başlayan kelimeden önce an gelir.|Bir elma yedi.
 I think [the] sun is very strong today.|a,an,—|Tek olan şeyler the alır: the sun, the moon.|Bence bugün güneş çok kuvvetli.
@@ -961,7 +991,37 @@ These shoes are [hers].|her,she,her's|İsim söylenmezse iyelik zamiri gelir: mi
 [He] plays football every Sunday.|Him,Himself,He's|Cümlenin öznesi I, you, he, she, it, we, they olur.|Her pazar futbol oynar.
 I taught [myself] to cook.|my,himself,yourself|Özne ile nesne aynı kişiyse dönüşlü zamir gelir: myself, himself, themselves.|Yemek yapmayı kendi kendime öğrendim.
 We know [our] neighbours well.|we,ours,ourselves|İsimden önce iyelik sıfatı gelir: my, your, his, her, its, our, their.|Komşularımızı iyi tanıyoruz.
-Nobody told [us] about the meeting.|we,our,ourselves|Fiilden ve edattan sonra nesne biçimi gelir: me, him, her, us, them.|Bize toplantıdan kimse söz etmedi.`]]};
+Nobody told [us] about the meeting.|we,our,ourselves|Fiilden ve edattan sonra nesne biçimi gelir: me, him, her, us, them.|Bize toplantıdan kimse söz etmedi.`],
+['part','Participle yapıları (-ing · -ed)',`The woman [talking] to the manager is our new lawyer.|talked,is talking,who talking|İsmi niteleyen kısaltmada etken anlam -ing ile verilir; who / which ve varsa be atılır.|Müdürle konuşan kadın yeni avukatımız.
+Most of the goods [made] in this factory are sent abroad.|making,are made,which made|İsmi niteleyen kısaltmada edilgen anlam 3. hâl ile verilir; who / which + be atılır.|Bu fabrikada üretilen malların çoğu yurt dışına gönderiliyor.
+The people [living] in the flat upstairs are very noisy.|lived,are living,who living|İsmi niteleyen kısaltmada etken anlam -ing ile verilir; who / which ve varsa be atılır.|Üst kattaki dairede oturanlar çok gürültücü.
+The car [stolen] from our street last week has been found.|stealing,was stolen,stole|İsmi niteleyen kısaltmada edilgen anlam 3. hâl ile verilir; who / which + be atılır.|Geçen hafta sokağımızdan çalınan araba bulundu.
+The road [leading] to the village is closed because of snow.|which leading,leads,is leading|İsmi niteleyen kısaltmada etken anlam -ing ile verilir; who / which ve varsa be atılır.|Köye giden yol kar yüzünden kapalı.
+The results [announced] yesterday surprised everyone.|announcing,were announced,have announced|İsmi niteleyen kısaltmada edilgen anlam 3. hâl ile verilir; who / which + be atılır.|Dün açıklanan sonuçlar herkesi şaşırttı.
+The man [arrested] at the airport was carrying a false passport.|arresting,was arrested,who arrested|İsmi niteleyen kısaltmada edilgen anlam 3. hâl ile verilir; who / which + be atılır.|Havaalanında tutuklanan adam sahte pasaport taşıyordu.
+Anyone [found] with a phone during the exam will be asked to leave.|finding,is found,who found|İsmi niteleyen kısaltmada edilgen anlam 3. hâl ile verilir; who / which + be atılır.|Sınav sırasında üzerinde telefon bulunan herkesten salondan çıkması istenecek.
+[Feeling] unwell, she decided to leave work early.|Feel,Felt,To feeling|Sebep bildiren yan cümle, özne aynıysa -ing ile kısaltılır (because she felt → feeling).|Kendini iyi hissetmediği için işten erken çıkmaya karar verdi.
+[Not knowing] the city, we used a map on my phone.|Not known,Did not know,Not to know|Kısaltılmış yan cümlenin olumsuzu not + -ing ile kurulur.|Şehri bilmediğimiz için telefonumdaki haritayı kullandık.
+He walked out of the room, [slamming] the door behind him.|slam,was slammed,being slammed|Aynı anda yapılan ikinci iş, özne aynıysa -ing ile eklenir.|Kapıyı arkasından çarparak odadan çıktı.
+[Founded] in 1923, the company is still owned by the same family.|Founding,Having founded,Was founded|Edilgen anlamlı yan cümle 3. hâl ile kısaltılır (it was founded → founded).|1923’te kurulan şirket hâlâ aynı ailenin elinde.
+[Before leaving] the office, please turn off all the lights.|Before leave,Before to leave,Before left|before, after ve since’ten sonra özne yoksa fiil -ing alır.|Ofisten çıkmadan önce lütfen bütün ışıkları kapatın.
+[While waiting] for the bus, he read the news on his phone.|While waited,While he waiting,During waiting|while ve when’den sonra özne aynıysa özne ile be atılır, -ing kalır.|Otobüsü beklerken telefonundan haberleri okudu.
+Since [moving] to Berlin, she has made a lot of friends.|moved,move,to move|before, after ve since’ten sonra özne yoksa fiil -ing alır.|Berlin’e taşındığından beri pek çok arkadaş edindi.
+When [questioned] by the police, the driver said nothing.|questioning,was questioned,he questioned|when, if, once ve although’dan sonra edilgen anlamda özne ile be atılır, 3. hâl kalır.|Polis tarafından sorgulandığında sürücü hiçbir şey söylemedi.
+If [taken] regularly, this medicine relieves the pain.|taking,is taken,it taken|when, if, once ve although’dan sonra edilgen anlamda özne ile be atılır, 3. hâl kalır.|Düzenli alınırsa bu ilaç ağrıyı hafifletir.
+[Having finished] the report, she sent it to her boss.|Having finish,Having finishing,Finished|Ana cümledeki işten önce tamamlanan iş having + 3. hâl ile kısaltılır.|Raporu bitirince patronuna gönderdi.
+[Having lived] in Spain for ten years, he speaks Spanish fluently.|Having live,Been lived,Lived|Ana cümledeki işten önce olmuş iş having + 3. hâl ile kısaltılır.|On yıl İspanya’da yaşadığı için İspanyolcayı akıcı konuşuyor.
+She sat by the window, [lost] in thought.|losing,lose,to lose|Öznenin durumunu anlatan edilgen anlamlı ek 3. hâl ile bağlanır.|Düşüncelere dalmış hâlde pencerenin yanında oturuyordu.
+[Seen] from the air, the island looks like a heart.|Seeing,Having seen,To be seeing|Edilgen anlamlı yan cümle 3. hâl ile kısaltılır (when it is seen → seen).|Havadan bakıldığında ada bir kalbe benziyor.
+[Not having slept] well, he found it hard to concentrate.|Not have slept,Not slept,Not having sleep|Önce olmuş işin olumsuz kısaltması not having + 3. hâl ile kurulur.|İyi uyumadığı için dikkatini toplamakta zorlandı.
+With prices [rising] so fast, many families are struggling.|rose,rise,are rising|with + isim + -ing, ana cümleyle aynı anda süren durumu anlatır.|Fiyatlar bu kadar hızlı yükselirken birçok aile zorlanıyor.
+[Being] the oldest child, she often looked after her brothers.|Been,Be,Was|be fiiliyle sebep bildiren kısaltma Being ile kurulur (as she was → being).|En büyük çocuk olduğu için kardeşlerine sık sık o bakardı.
+[Having been invited] to the wedding, we had to buy a present.|Having invited,Having been invite,Been invited|Önce olmuş edilgen iş having been + 3. hâl ile kısaltılır.|Düğüne davet edildiğimiz için hediye almamız gerekti.
+[Although designed] for children, the game is popular with adults.|Although design,Despite designed,Although it designed|when, if, once ve although’dan sonra edilgen anlamda özne ile be atılır, 3. hâl kalır.|Çocuklar için tasarlanmış olsa da oyun yetişkinler arasında da seviliyor.
+The suspect, [believed] to be in his thirties, was last seen near the station.|believing,is believed,who believed|İsmi niteleyen kısaltmada edilgen anlam 3. hâl ile verilir; who / which + be atılır.|Otuzlu yaşlarında olduğu sanılan şüpheli en son istasyonun yakınında görüldü.
+All things [considered], the trip went very well.|considers,consider,to consider|Kendi öznesi olan kısaltmada edilgen anlam 3. hâl ile verilir: all things considered.|Her şey göz önüne alındığında gezi çok iyi geçti.
+Weather [permitting], the concert will take place in the park.|permit,permits,to permit|Kendi öznesi olan kısaltmada etken anlam -ing ile verilir: weather permitting.|Hava izin verirse konser parkta yapılacak.
+[Having been repaired] twice already, the machine broke down again.|Having repaired,Being repairing,Having been repair|Önce olmuş edilgen iş having been + 3. hâl ile kısaltılır.|Daha önce iki kez tamir edilmiş olan makine yine bozuldu.`]]};
 const GR_N=10,GR_NONE='—',_grB={};
 function grBank(l){if(_grB[l])return _grB[l];const out=[];for(const[tp,name,raw]of GR[l]||[])raw.split('\n').forEach((ln,i)=>{const[s,d,ex,tr]=ln.split('|'),m=/^(.*)\[([^\]]+)\](.*)$/.exec(s||'');if(!m||!d||!ex)return;out.push({id:tp+':'+i,l,tp,name,pre:m[1],ans:m[2],post:m[3],opts:d.split(',').map(x=>x.trim()).filter(Boolean),ex,tr:tr||''})});return _grB[l]=out}
 function grTopics(l){return(GR[l]||[]).map(([id,name])=>({id,name}))}
@@ -985,7 +1045,6 @@ const GR_PLAN={en:[
 ['usedto','used to · be used to · get used to','B1','used to + yalın fiil geçmiş alışkanlıktır; be / get used to + -ing alışkın olmaktır.'],
 ['phr','Phrasal verbs','B1','Fiil + edat / zarf yeni bir anlam kurar (give up, look after); zamir araya girer: turn it off.'],
 ['caus','Ettirgen (have / get something done)','B2','İşi başkasına yaptırmak: have / get + nesne + 3. hâl; have + kişi + yalın fiil, get + kişi + to + fiil.'],
-['part','Participle yapıları (-ing · -ed kısaltmaları)','B2','Kısaltılmış yan cümlede etken anlam -ing, edilgen anlam 3. hâl ile verilir.'],
 ['subj','Öneri ve dilek kalıpları (suggest that · it is time)','B2','suggest / insist / recommend that + özne + yalın fiil; it is time + geçmiş zaman.'],
 ['inv','Devrik yapı · vurgu (inversion · cleft)','C1','Never, Not only, Hardly gibi olumsuz sözle başlayan cümlede yardımcı fiil özneden önce gelir.'],
 ['havegot','have got','A1','have got sahip olmayı anlatır; soru ve olumsuzu do olmadan kurulur: Have you got …? I haven’t got …'],
@@ -1037,7 +1096,6 @@ de:[
 ['passmod','Passiv mit Modalverb','B1','Modal fiil çekilir, sonda Partizip II + werden durur: Das muss gemacht werden.'],
 ['brauch','brauchen + zu','B1','nicht / nur brauchen + zu + mastar, nicht müssen anlamına gelir.'],
 ['ohnezu','ohne … zu · (an)statt … zu','B1','Özne aynıysa ohne … zu yapmadan, (an)statt … zu yapacak yerde demektir.'],
-['konj2v','Konjunktiv II der Vergangenheit','B2','Geçmişteki gerçek dışı durum hätte / wäre + Partizip II ile anlatılır.'],
 ['indem','Modalsätze (indem · dadurch, dass)','B2','Bir işin hangi yolla yapıldığı indem ya da dadurch, dass yan cümlesiyle söylenir; fiil sonda durur.'],
 ['passers','Passiversatz · Zustandspassiv','B2','Edilgen anlam sein + zu + mastar, sich lassen + mastar, -bar ve man ile de verilir; sein + Partizip II sonucu anlatır.'],
 ['konsek','Konsekutiv- und Konzessivsätze (sodass · obwohl · trotz)','B2','Sonuç sodass / so … dass ile, karşıtlık obwohl + yan cümle, trotz + Genitiv, trotzdem + fiil ile söylenir.'],
@@ -1055,7 +1113,7 @@ function gramLang(){let l='';try{const s=lessonWordStudy;if(s&&s.lesson)l=s.less
 function grSt(l){const g=D.gram=D.gram||{},s=g[l]=g[l]||{};s.t=s.t||{};s.q=s.q||{};s.off=s.off||{};return s}
 function grLv(l,tp){return(grSt(l).t[tp]||{}).lv||1}
 /* v1077 (kılavuz G15; Pilot 27.12: "bütün seviyeler için olsun; zorluğu seviyeme göre ayarla; alt seviyelerden birkaç soru sor, hata varsa o seviyedeki boşluğu doldur"). Her konunun bir CEFR basamağı vardır; seviye cevaplardan kestirilir (grEst), isteyen çalışma ayarlarından sabitler (D.gram[dil].ul). */
-const GR_CEFR=['A1','A2','B1','B2','C1','C2'],GR_LV={de:{poss:'A1',art:'A1',konj:'A1',wo:'A1',modalv:'A1',trenn:'A1',neg:'A1',pron:'A1',kasus:'A2',perf:'A2',konn:'A2',adj:'A2',konj2:'B1',dpass:'B1',gen:'B1'},en:{pron:'A1',quest:'A1',pres:'A1',art:'A1',prep:'A1',agr:'A1',modal:'A2',comp:'A2',quant:'A2',would:'B1',tense:'B1',pass:'B1',ger:'B1',link:'B1',rel:'B1',rep:'B1',cond:'B1'}};
+const GR_CEFR=['A1','A2','B1','B2','C1','C2'],GR_LV={de:{poss:'A1',art:'A1',konj:'A1',wo:'A1',modalv:'A1',trenn:'A1',neg:'A1',pron:'A1',kasus:'A2',perf:'A2',konn:'A2',adj:'A2',konj2:'B1',dpass:'B1',gen:'B1',konj2v:'B2'},en:{pron:'A1',quest:'A1',pres:'A1',art:'A1',prep:'A1',agr:'A1',modal:'A2',comp:'A2',quant:'A2',would:'B1',tense:'B1',pass:'B1',ger:'B1',link:'B1',rel:'B1',rep:'B1',cond:'B1',part:'B2'}};
 function grTpLv(l,tp){let v=(GR_LV[l]||{})[tp];if(!v){const p=(GR_PLAN[l]||[]).find(r=>r[0]===tp);v=p&&p[2]}const i=GR_CEFR.indexOf(v);return i<0?2:i}
 /* v1081 (Pilot 27.12: "kullanıcının seviyesini gizliden tespit et"): elle seçim yoksa seviye cevaplardan kestirilir. S.est 0 (A1) – 4 (C1) arası; A2 ile B1 arasından başlar. Kolay soruda yanlış çok düşürür, zor soruda doğru çok yükseltir; dört seçenekte şansla bilme payı %25 sayılır. İlk cevaplarda hızlı, sonra yavaş değişir. Ekranda gösterilmez. */
 function grUL(l){const S=grSt(l),i=GR_CEFR.indexOf(S.ul);return i>=0?i:Math.round(S.est??1.5)}
