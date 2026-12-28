@@ -23,7 +23,7 @@ jobs:
           PROFILES: s26u
         run: |
           set +e
-          PROBE=1 SKIP_FLOW=1 SKIP_MENU=1 THEMES=light LANGS=en,de,ru timeout 40m node tools/akis-test.cjs akis-out 2>&1 | grep -v '^m*$' | tail -200; exit 0
+          PROBE2=1 SKIP_FLOW=1 SKIP_MENU=1 THEMES=light LANGS=en,de,ru timeout 40m node tools/akis-test.cjs akis-out 2>&1 | grep -v '^m*$' | tail -200; exit 0
           exit 0
           node -e '
           const r=require("./scan-out/rapor.json");

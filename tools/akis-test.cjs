@@ -63,6 +63,22 @@ const WORDS={en:['lighthouse','keeper','rarely','stairs','flame','relied on','sh
   const lt=async()=>p.evaluate(()=>{const a=(window.__xLT||[]).filter(x=>x>250).map(Math.round);window.__xLT=[];return a});
   const MRE=/Menu|Sheet|Prefs|lxOpen|openTheme|dfOpen|Filter|filter|Sort|sort|Settings|Picker/;
   const LRE=/menü|ayar|seçenek|filtre|sırala|görünüm|tema|dil seç|⋮|⋯|☰/i;
+  if(process.env.PROBE2)for(const lang of LANGS)for(const variant of ['dokunmadan','kelime+kapat','5 kelime','mod değiştir']){
+   await p.goto(base+'/index.html');await p.waitForFunction(()=>window.booted,null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(500);errs=[];
+   await p.evaluate(l=>{D.lang=l;go('lib')},lang);await p.waitForTimeout(200);
+   await p.evaluate(()=>{const i=D.texts.findIndex(t=>t.id==='scan-'+D.lang);openL(i)});await p.waitForTimeout(500);
+   const h0=await p.evaluate(()=>history.length+' '+JSON.stringify(history.state));
+   if(variant!=='dokunmadan'&&variant!=='mod değiştir'){const n=variant==='5 kelime'?5:1;for(let k=0;k<n;k++){const b=await p.evaluate(k=>{const w=document.querySelectorAll('#txt .w')[3+k*6];const r=w.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}},k);await p.touchscreen.tap(b.x,b.y);await p.waitForTimeout(400)}
+    await p.touchscreen.tap(192,700);await p.waitForTimeout(400)}
+   if(variant==='mod değiştir')await p.evaluate(async()=>{for(const m of ['sent','scroll','read']){mode=m;draw();await new Promise(r=>setTimeout(r,150))}});
+   const h1=await p.evaluate(()=>history.length+' '+JSON.stringify(history.state)+' pk='+!!document.getElementById('lxpk'));
+   const g=await p.evaluate(()=>{const r=document.querySelector('.vtop button').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}});
+   await p.touchscreen.tap(g.x,g.y);await p.waitForTimeout(700);
+   const t1=await p.evaluate(()=>tab+'/'+(typeof libView!=='undefined'?libView:''));
+   let t2='';if(/lesson/.test(t1)){await p.touchscreen.tap(g.x,g.y);await p.waitForTimeout(700);t2=await p.evaluate(()=>tab)}
+   const ta=Date.now();await p.evaluate(()=>{const i=D.texts.findIndex(t=>t.id==='scanv-'+D.lang);openL(i)});await p.waitForFunction(()=>document.querySelectorAll('#vls .w').length>0,null,{timeout:5000}).catch(()=>{});const am=Date.now()-ta;
+   console.log('PROBE2',lang,variant,'| geçmiş önce',h0,'| sonra',h1,'| Geri→',t1,t2?'| 2. Geri→ '+t2:'','| sesli ders çizim',am+'ms','errs',JSON.stringify(errs));
+  }
   if(process.env.PROBE)for(const lang of LANGS){
    await boot();errs=[];await p.evaluate(l=>{D.lang=l},lang);
    await p.evaluate(()=>{const i=D.texts.findIndex(t=>t.id==='scan-'+D.lang);openL(i)});await p.waitForTimeout(500);await pre();
