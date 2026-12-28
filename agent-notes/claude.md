@@ -2253,3 +2253,8 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 ## 28.12.2026 — v1113: yeni kullanıcı tanıtımı (D5) — Pilot 10:58
 - `tanitim.js`: `S` tablosu ekran başına bir satır; `scr()` en üstteki ekranı bulur (tanımadığı pencere açıksa susar). Kayıt cihazda `lexora-tanitim` {on,nu,seen}. `localhost`ta kendiliğinden açılmaz (testler 127.0.0.1 kullanır).
 - index.html'deki varsayılan D artık boş; örnek derse güvenen test dersini kendi eklemeli.
+
+## 28.12.2026 — v1115: ad mı öbek mi kararı ajanda (O54) — Pilot 11:41
+- anlam-is-*.json içine `n` [{k,t,i}] eklendi; cevapta `n` [{k,t:'ad'|'obek'|'yok',tr}]. Kabul yalnız istenen adaylar için (`putNames`), kayıt D.nmX. Kelime cevabında `ph` = bileşik (O53). anlam.py: `N1 | ad | …` satırı, dört sütunlu kelime satırı.
+- Aday bulma adlar.js `scan` (en, es); cümle başındaki ve başlık biçimli satırdaki dizi aday olmaz. Uygulama içi anahtarlı istem ve elle kopyalama adları sormaz.
+- `D.nmF`: en:downing street bir kez s 1→3.
