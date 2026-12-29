@@ -74,6 +74,34 @@ function dictPlay(p,all){if(!smSession(all,1)){p.innerHTML=`<div class="box">Dik
 function dictSay(){const w=q.cur;if(w)speak(w.w,smLang(w))}
 function dictAns(skip){if(q.done)return;const w=q.cur,typed=($('#sa')||{}).value||'';if(!skip&&!nrm(typed))return;let ok=!skip&&nrm(typed)===nrm(w.w);/* v1192: harf farkı (lxCaseInfo) */const ci=ok?lxCaseInfo(typed,w.w,w.l):null;if(ci&&ci.bad)ok=false;q.done=true;smResult(w,ok);const f=$('#sf'),keep=q,near=!ok&&!skip&&nrm(w.w).length>=5&&lev(nrm(typed),nrm(w.w))<=1;
  f.innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?'':(near?'Çok yaklaştın! ':'')+'❌ Doğrusu: '}<b>${esc(w.w)}</b> = ${esc(defOf(w))}${ci?`<div class="case-note">${esc(ci.msg)}</div>`:''}</div><button class="known lx-devam" onclick="smNext()">Devam</button>`;if(ok){lPop('Doğru!');if(!ci)smAuto(keep,w.w+defOf(w))}}
+// ---------- Türkçeden söyle (v1203, L56) ----------
+// Kartın Türkçe anlamı okunur ve yazılır; kullanıcı mikrofona ders dilinde söyler. Telefonun konuşma tanıması duyduğunu kelimeyle karşılaştırır.
+// Telaffuz puanı yok: yalnız doğru kelime söylendi mi. Yanlış duyulursa 3 kez yeniden söylenebilir; mikrofon yoksa yazarak cevaplanır. Sonuç öteki modlar gibi seviyeye ve tekrar planına gider. Bütün dillerde aynı.
+const sayRec=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
+const SAY_ART=/^(?:der|die|das|den|dem|des|ein|eine|einen|the|a|an|to|el|la|los|las|le|les|un|une|il|lo)\s+/;
+function sayTr(w){w=w||q&&q.cur;if(!w)return'';const t=typeof senseList==='function'?senseList(w.tr||''):[];return cleanM(t[0]||w.tr||'')||defOf(w)}
+function sayMatch(alts,w){const t=nrm(w.w),tb=t.replace(SAY_ART,'');if(!t)return 0;for(const a0 of alts){const a=nrm(a0),ab=a.replace(SAY_ART,'');if(a===t||ab===tb||(' '+a+' ').includes(' '+t+' ')||(tb.length>2&&(' '+a+' ').includes(' '+tb+' ')))return 2;if(tb.length>=5&&ab.split(' ').some(x=>lev(x,tb)<=1))return 1}return 0}
+function sayPlay(p,all){if(!smSession(all,1)){p.innerHTML=`<div class="box">Söylemek için kelime yok.</div>`;return}
+ if(q.i>=q.list.length)return smEnd(p,'Türkçeden söyle');const w=q.list[q.i],sr=!!sayRec();q.cur=w;q.done=false;q.tries=0;q.typing=!sr;
+ p.innerHTML=smShell(`<small>${q.i+1} / ${q.list.length}</small>`,`<div class="sm-hint">Türkçesini dinle, ${esc(lxLangTr(w.l||smLang(w)))} söyle</div><div class="say-tr">${esc(defOf(w))}</div><button type="button" class="say-again" onclick="saySpeak()" aria-label="Türkçesini yeniden dinle">${lxIcon('speaker','solo')}</button>`,`${sr?`<button type="button" class="sm-play say-mic" id="sm-mic" onclick="sayListen()" aria-label="Söyle">${lxIcon('mic','solo')}</button><div class="sm-hint say-st" id="ss" role="status">Mikrofona dokun ve söyle</div>`:''}<div class="say-ty" id="sty" ${sr?'hidden':''}><input id="sa" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ders dilinde yaz"><button class="known" id="sc">Kontrol et</button></div><div class="row">${sr?`<button type="button" onclick="sayType()">Yazarak cevapla</button>`:''}<button type="button" onclick="sayEnd(false,'')">Bilmiyorum</button></div><div id="sf"></div>`);
+ const inp=$('#sa');$('#sc').onclick=()=>sayTyped();inp.onkeydown=e=>{if(e.key==='Enter')sayTyped()};setTimeout(()=>{saySpeak();if(!sr)inp.focus()},120)}
+function saySpeak(){const w=q&&q.cur;if(w)speak(sayTr(w),'tr')}
+function sayType(){q.typing=true;sayStop();const b=$('#sty');if(b){b.hidden=false;const i=$('#sa');i&&i.focus()}}
+function sayStop(){const r=q&&q.rec;if(r){q.rec=null;r._x=1;try{r.abort()}catch(_){}}const m=$('#sm-mic');if(m)m.classList.remove('on')}
+function sayListen(){if(!q||q.done)return;if(q.rec)return sayStop();const R=sayRec();if(!R)return sayType();const w=q.cur,keep=q,r=new R();try{speechSynthesis.cancel()}catch(_){}
+ r.lang=typeof lxLangTts==='function'?lxLangTts(w.l||smLang(w)):(w.l||smLang(w));r.interimResults=false;r.continuous=false;r.maxAlternatives=5;let got=false;
+ const st=t=>{const e=$('#ss');if(e)e.textContent=t};
+ r.onresult=e=>{if(r._x||q!==keep)return;got=true;const res=e.results&&e.results[0],alts=[];if(res)for(let i=0;i<res.length;i++)alts.push(res[i].transcript);sayHeard(alts)};
+ r.onerror=e=>{if(r._x||q!==keep)return;if(e&&(e.error==='not-allowed'||e.error==='service-not-allowed')){q.rec=null;toast('Mikrofon izni yok, yazarak cevaplayabilirsin');sayType();return}if(e&&e.error==='no-speech')st('Duyamadım, yeniden dokun')};
+ r.onend=()=>{if(q!==keep||r._x)return;q.rec=null;const m=$('#sm-mic');if(m)m.classList.remove('on');if(!got&&!q.done){const e=$('#ss');if(e&&e.textContent==='Dinliyorum…')st('Duyamadım, yeniden dokun')}};
+ q.rec=r;try{r.start();const m=$('#sm-mic');if(m)m.classList.add('on');st('Dinliyorum…')}catch(_){q.rec=null;sayType()}}
+function sayHeard(alts){if(!q||q.done)return;const w=q.cur,m=sayMatch(alts,w),said=String(alts[0]||'').trim();if(m)return sayEnd(true,said,m===1);q.tries++;if(q.tries>=3)return sayEnd(false,said);
+ const e=$('#ss');if(e)e.innerHTML=`Duyduğum: <b>${esc(said||'…')}</b> · yeniden dene (${3-q.tries} hak)`}
+function sayTyped(){if(!q||q.done)return;const t=($('#sa')||{}).value||'';if(!nrm(t))return;const m=sayMatch([t],q.cur);sayEnd(m===2,t.trim(),false,true)}
+function sayEnd(ok,said,near,typed){if(!q||q.done)return;sayStop();const w=q.cur,keep=q;q.done=true;smResult(w,ok);const f=$('#sf');
+ for(const id of['#sm-mic','#sty','#ss']){const e=$(id);if(e)e.hidden=true}const r=document.querySelector('#p .sm-foot .row');if(r)r.hidden=true;
+ f.innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?(near?'Çok yaklaştın, doğru sayıldı: ':''):(said?`${typed?'Yazdığın':'Duyduğum'}: <b>${esc(said)}</b><br>`:'')+'❌ Doğrusu: '}<b>${esc(w.w)}</b> <button type="button" class="say-w" onclick="speak(q.cur.w,smLang(q.cur))" aria-label="Kelimeyi dinle">${lxIcon('speaker','solo')}</button></div><button class="known lx-devam" onclick="smNext()">Devam</button>`;
+ speak(w.w,smLang(w));if(ok){lPop('Doğru!');smAuto(keep,w.w+defOf(w))}}
 // ---------- Cümle kur (v759) ----------
 // Kartın kendi örnek cümlesi parçalara ayrılır ve karışık verilir; kullanıcı kutulara dokunarak cümleyi sırayla kurar.
 // Soru: cümlenin Türkçe çevirisi (+ varsa resim). Hatasız ve ipuçsuz kurulursa doğru sayılır (lxStudyRes → Anki planı ve seviye). Bütün dillerde aynı.

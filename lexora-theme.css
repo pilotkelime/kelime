@@ -6104,3 +6104,14 @@ body.rdpagemode #v #txt[data-rdov]:not([data-rdend]){-webkit-mask-image:linear-g
 :root[data-theme="dark"] #sh .gr-learn-sheet .grl-yy .yes{color:#5fd896}
 :root[data-theme="dark"] #sh .gr-learn-sheet .grl-yy .no{color:#ff8a8a}
 @media (max-width:380px){#sh .gr-learn-sheet .grl-yy>p{grid-template-columns:1fr}}
+/* v1203 (L56): Türkçeden söyle */
+.say-tr{font-size:clamp(22px,6.4vw,30px);font-weight:800;line-height:1.25;text-align:center;overflow-wrap:anywhere;margin:6px 0 2px}
+.say-again,.say-w{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;padding:0;margin:0 auto;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ac)}
+.say-w{width:34px;height:34px;min-height:34px;vertical-align:middle;margin-left:4px}
+.say-again .lx-i,.say-w .lx-i{width:20px;height:20px;margin:0}
+.sm-foot .say-mic{justify-self:center;display:flex;align-items:center;justify-content:center;color:var(--ac)}
+.sm-foot .say-mic .lx-i{width:40px;height:40px;margin:0}
+.sm-foot .say-mic.on{background:var(--ac);color:#fff;animation:sayPulse 1.2s ease-in-out infinite}
+@keyframes sayPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ac) 45%,transparent)}50%{box-shadow:0 0 0 14px transparent}}
+.say-st{text-align:center;min-height:1.3em}
+.say-ty{display:grid;gap:8px}

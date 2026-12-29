@@ -13,7 +13,7 @@ const base=await p.evaluate(()=>lxRouteDepth);
 const fin=()=>p.evaluate(k=>{D.rdAutoKnown=false;k==='ses'?vlFinish():lessonDone(0)},kind);await fin();await p.waitForTimeout(400);
 const small=await p.evaluate(()=>document.querySelector('.lx-fin-study>small').textContent);assert(/12 kelime/.test(small),L+kind+': '+small);
 const snap=()=>p.evaluate(()=>({tab,fin:!!document.querySelector('.lx-fin-study'),depth:lxRouteDepth,lws:!!lessonWordStudy}));
-assert.equal(await p.locator('.lx-fin-tiles button:not([disabled])').count(),10);
+assert.equal(await p.locator('.lx-fin-tiles button:not([disabled])').count(),11);
 for(const m of ['learn','fc','match','test','cloze','build','write','dict','fast','weak']){
  await p.locator(`.lx-fin-tiles [data-study=${m}]`).click();await p.waitForTimeout(450);
  const s=await p.evaluate(()=>({tab,mode,pool:pool0().map(w=>w.w),lv:lxOrd(pool0()).map(w=>w.lv)}));assert.equal(s.tab,'study');assert.equal(s.pool.length,12);assert(!s.pool.some(w=>/house|garden|window|uhm|brrr|courts|clauses/.test(w)),s.pool.join());assert.deepEqual(s.lv,[...s.lv].sort((a,b)=>a-b),'zayıf önce');

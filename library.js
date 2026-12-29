@@ -718,7 +718,7 @@ let lessonWordStudy=null;
 // Çalışma ekranındaki modlarla aynı sıra ve simgeler (tek liste: her yerde aynı)
 // v1023 (Pilot 26.12): Gramer, dersten çalışmanın üç menüsünde de (ders sonu, ders kelimeleri › Çalış, okuma ayarları › Çalış) 5×2 kutuların altında ortalı tek düğmedir. Kelime istemez; gramer sorusu olmayan dilde çıkmaz.
 function lxGramTile(x,on){return typeof GR!=='undefined'&&x&&GR[x.l]?`<button type="button" class="lx-gramtile" data-study="gram"${on?` onclick="${on}"`:''}>${lxIcon('text','solo')}<span>${M.gram}</span></button>`:''}
-const LX_STUDY_TILES=[['learn','🎓'],['fc','🃏'],['cloze','✏️'],['build','🧱'],['match','🧩'],['test','✅'],['write','✍️'],['dict','🎧'],['fast','⚡'],['weak','💪']];
+const LX_STUDY_TILES=[['learn','🎓'],['fc','🃏'],['cloze','✏️'],['build','🧱'],['match','🧩'],['test','✅'],['write','✍️'],['dict','🎧'],['say','🎤'],['fast','⚡'],['weak','💪']];
 function lessonAllKeys(x){const s=new Set(words(x).map(w=>x.l+':'+w.toLowerCase()));const nt=' '+norm(x.t).replace(/[^\p{L}\p{M}'-]+/gu,' ')+' ';Object.keys(D.words).forEach(k=>{if(k.startsWith(x.l+':')&&k.includes(' ')&&nt.includes(' '+norm(k.slice(x.l.length+1))+' '))s.add(k)});(x.keys||[]).forEach(k=>s.add(k));return[...s].filter(k=>{const w=D.words[k];return w&&(w.s==1||w.s==2)&&mean(w)})}
 // v851: liste metinle AYNI şeyi gösterir: kelimenin O CÜMLEDEKİ anlamı ve o anlamın seviyesi (lxCtx/ctxLv, cümle listesiyle aynı kural). Anlamı bilinen kullanım listelenmez;
 // kelime derste iki ayrı anlamda öğreniliyorsa iki satır; öğrenilen öbeğin parçası olan kelime yerine öbek yazılır
