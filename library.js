@@ -376,6 +376,11 @@ const rdPS=(x,L)=>{const[a,b]=L.pages[L.lp];return sentsOf(x).map((q,g)=>[q[0],q
 function rdPush(x,L){const ss=rdPS(x,L);if(ss.length<2)return false;const st=ss[ss.length-1][0],P=L.pages,k=L.lp;L.no[st]=1;if(k===P.length-1)P.push([st,P[k][1]]);else P[k+1][0]=st;P[k][1]=st;return true}
 function rdPull(x,L){const P=L.pages,k=L.lp;if(k>=P.length-1)return false;const A=sentsOf(x),ss=rdPS(x,L),g=ss.length?ss[ss.length-1][2]+1:-1;if(g<1||!A[g]||L.no[A[g][0]])return false;const nb=A[g+1]?A[g+1][0]:x.t.length;if(nb>=P[k+1][1]){P[k][1]=P[k+1][1];P.splice(k+1,1)}else P[k][1]=P[k+1][0]=nb;return true}
 const rdLim=box=>box.clientHeight-(parseFloat(getComputedStyle(box).paddingBottom)||0)+2;
+/* v1191 (O29, Pilot 29.12: "Çeviri açıksa altta kayboluyor… kaydırma açık olmalı"): tek cümle çevirisi ve kelime altı anlamlarıyla sayfadan uzunsa sonraki sayfaya itilemez (rdPush en az iki cümle ister); o zaman sayfa kendi içinde dikey kaydırılır. Altta solma, kaydırılacak yer olduğunu gösterir; sona gelince kalkar. Sığan sayfada hiçbir şey değişmez. */
+function rdOver(box){if(!box||!box.isConnected)return false;const on=box.scrollHeight>box.clientHeight+2;box.toggleAttribute('data-rdov',on);if(!on){box.removeAttribute('data-rdend');if(box.scrollTop)box.scrollTop=0;return false}
+ const end=()=>box.toggleAttribute('data-rdend',box.scrollTop+box.clientHeight>=box.scrollHeight-4);if(!box._rdOvSc){box._rdOvSc=1;box.addEventListener('scroll',end,{passive:true});const u=()=>{box._usr=Date.now()};box.addEventListener('touchstart',u,{passive:true});box.addEventListener('wheel',u,{passive:true})}end();return true}
+/* sesli okumada okunan kelime kaydırılan sayfanın dışına çıkınca sayfa onu gösterecek kadar kayar (elle kaydırmadan 3,5 sn sonra) */
+function rdOverFollow(w){const box=w&&w.closest&&w.closest('#txt[data-rdov]');if(!box)return;const r=w.getClientRects()[0];if(!r)return;const bx=box.getBoundingClientRect();if(r.top>=bx.top&&r.bottom<=bx.bottom-18)return;if(Date.now()-(box._usr||0)<3500||performance.now()-(box._fl||0)<700)return;box._fl=performance.now();try{box.scrollBy({top:r.top-bx.top-bx.height*.25,behavior:'smooth'})}catch(_){box.scrollTop+=r.top-bx.top-bx.height*.25}}
 /* sonraki cümle düz hâliyle (kelime altı anlamsız) bile sığmıyorsa boşuna çizme */
 function rdRoom(x,L,box){const P=L.pages,k=L.lp;if(k>=P.length-1)return false;const A=sentsOf(x),ss=rdPS(x,L),g=ss.length?ss[ss.length-1][2]+1:-1;if(g<1||!A[g]||L.no[A[g][0]])return false;const pf=lxPageFlow(x,false),gap=x.t.slice(A[g-1][1],A[g][0]+1),N=[],put=(t,c,v)=>{const e=document.createElement(t);e.className=c;if(v)e.textContent=v;box.appendChild(e);N.push(e);return e};
  if(/\n\s*\n/.test(gap))put('div','rdpb');else if(pf!=='flow'&&(pf==='lines'||lxSpkStart(x.t.slice(A[g][0],A[g][1]))))put('div','rdlb');put('span','ss',x.t.slice(A[g][0],A[g][1]).trim());if(D.vtr){const tr=lessonTranslation(x,g,'sentences');if(tr)put('div','str rdtr',tr)}
@@ -410,10 +415,11 @@ function readPaged(x){lxTouch(x.id);
   lxDecorate(box,x.l,sp=>{const j=+((sp.closest('.ss')||{}).dataset||{}).j;return ss[j]?lessonTranslation(x,ss[j][2],'sentences'):''});
   const zz=document.createElement('div');zz.style.cssText='height:0;clear:both';box.appendChild(zz);const need=zz.offsetTop;zz.remove();if(need>rdLim(box)?rdPush(x,L):(rdRoom(x,L,box)&&rdPull(x,L)))continue;break}
  rdSetProg(ps.length>1?lp/(ps.length-1):1,(lp+1)+'/'+ps.length);const nav=$('.pgnav');nav.children[0].disabled=lp===0;nav.children[1].textContent=`Sayfa ${lp+1} / ${ps.length}`;const nb=nav.children[2];nb.disabled=false;nb.classList.toggle('pgdone',last);nb.innerHTML=last?(x.done?'Bitti ✓':'Bitir ✓'):PGR;nb.classList.toggle('was',last&&!!x.done);nb.setAttribute('aria-label',last?(x.done?'Ders bitti: ders sonu ekranını aç':'Dersi bitir'):'Sonraki sayfa');nb.setAttribute('onclick',last?'blueKnown(true)':'turn(1)');
+ rdOver(box);
  box.onclick=e=>{if(Date.now()-(window._lxSwAt||0)<350)return;const s=e.target.closest('.w');if(s)lxWordTap(s,box,lxSpanSent(s,x.t),x.l)};
  lxSwipe(box,dir=>{if(dir>0&&!last)turn(1);else if(dir>0)rdFinish();else if(dir<0&&lp>0)turn(-1)});
  // v644: kelime altı anlamları/çeviriler sonradan gelip satırları uzatınca sayfa taşar (son satır/çeviri kesilir) → taşma görülünce sayfa yeniden ölçülür
- try{if(window._rdOvObs)window._rdOvObs.disconnect();const key=x.id+':'+lp;if(window._rdOvKey!==key){window._rdOvKey=key;window._rdOvN=0}let tm=0;const chk=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!box.isConnected||tab!=='lesson'||mode!=='read')return;if(!LAY||LAY.id!==x.id||window._rdOvN>=12)return;if((readerPrefs().gloss||'off')!==LAY.gl){window._rdOvN++;readPaged(x);return}const lastEl=[...box.children].filter(e=>e.offsetParent).pop(),over=lastEl&&lastEl.getBoundingClientRect().bottom>box.getBoundingClientRect().top+rdLim(box);if(over?rdPush(x,LAY):(window._rdOvObs.takeRecords(),rdRoom(x,LAY,box))){window._rdOvN++;readPaged(x)}window._rdOvObs.takeRecords()},350)};
+ try{if(window._rdOvObs)window._rdOvObs.disconnect();const key=x.id+':'+lp;if(window._rdOvKey!==key){window._rdOvKey=key;window._rdOvN=0}let tm=0;const chk=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!box.isConnected||tab!=='lesson'||mode!=='read')return;if(!LAY||LAY.id!==x.id||window._rdOvN>=12)return;if((readerPrefs().gloss||'off')!==LAY.gl){window._rdOvN++;readPaged(x);return}const lastEl=[...box.children].filter(e=>e.offsetParent).pop(),over=lastEl&&lastEl.getBoundingClientRect().bottom>box.getBoundingClientRect().top+rdLim(box);if(over?rdPush(x,LAY):(window._rdOvObs.takeRecords(),rdRoom(x,LAY,box))){window._rdOvN++;readPaged(x);return}rdOver(box);window._rdOvObs.takeRecords()},350)};
   window._rdOvObs=new MutationObserver(chk);window._rdOvObs.observe(box,{subtree:true,childList:true,attributes:true,attributeFilter:['class','data-gl','hidden']});chk()}catch(_){}
  try{if(L.dir&&box.animate){box.animate([{opacity:.2,transform:`translateX(${L.dir>0?28:-28}px)`},{opacity:1,transform:'none'}],{duration:170,easing:'ease-out'})}}catch(e){}L.dir=0;if(ss0Gi(box)>=0)rdAt(x,ss0Gi(box));/* v1156: sayfa çizmek kelimeleri değiştirmez; dizinler geçerli kalır */saveUi()}
 const ss0Gi=box=>{const e=box.querySelector('.ss');return e?+e.dataset.gi:-1};
@@ -480,7 +486,7 @@ window.rdPen=(()=>{let st=null,raf=0;const pen=()=>{let p=document.getElementByI
  function loop(){raf=requestAnimationFrame(loop);if(!rdOn||tab!=='lesson'){stop();return}if(!st)return;if(!st.el.isConnected&&!again()){hide();unmark();return}
   const P=readerPrefs();if(!P.wordFollow||P.wordStyle==='off'||P.wordStyle==='sentence'||document.querySelector('#sh2,#sh:not(:empty)')){hide();unmark();return}
   const now=performance.now();let pos=Math.min(where(now),st.tot-.01);pos=Math.max(pos,st.last||0);st.last=pos;let i=0;while(i<st.us.length-1&&st.us[i+1]<=pos)i++;
-  const A=st.ws[i];// v646: C · Kelime atlama ve Kelime zemini: okunan kelime işaretlenir (çizgi yok)
+  const A=st.ws[i];rdOverFollow(A);// v646: C · Kelime atlama ve Kelime zemini: okunan kelime işaretlenir (çizgi yok)
   if(P.wordStyle!=='flow'){hide();if(curW!==A){unmark();A.classList.add('vl-word-current');curW=A}return}unmark();
   const B=st.ws[i+1],a=st.us[i],b=st.us[i+1]??st.tot,u=Math.max(0,Math.min(1,(pos-a)/Math.max(1,b-a)));const ra=A.getClientRects()[0];if(!ra){hide();return}
   const h=ra.height||20,rb=B&&B.getClientRects()[0],sameLine=rb&&Math.abs(rb.top-ra.top)<h*.6;const hx=sameLine?ra.left+(rb.left-ra.left)*u:ra.left+ra.width*u;
@@ -499,7 +505,7 @@ function rdAutoNextGo(x){if(D.rdAutoNext===false)return false;let go=null;
  if(!go)return false;go();setTimeout(()=>{if(tab!=='lesson'||D.texts[cur]!==x)return;rdOn=true;rdJ=0;try{rdPlayState()}catch(_){}rdSay()},350);return true}
 async function rdSay(){const x=D.texts[cur],single=mode==='sent',sp=[...document.querySelectorAll('#txt .ss')];if(!rdOn||!x)return;if(!single&&rdJ>=sp.length){rdJ=0;if(rdAutoNextGo(x))return;rdStop();return}
  const run=++rdRunId,j=rdJ,text=single?sentText(x):sp[j].textContent;
- if(!single){sp.forEach((e,i)=>e.classList.toggle('on',i===j));sp[j].scrollIntoView({block:mode==='scroll'?'start':'center',behavior:'smooth'})}
+ if(!single){sp.forEach((e,i)=>e.classList.toggle('on',i===j));sp[j].scrollIntoView({block:mode==='scroll'||sp[j].closest('#txt[data-rdov]')?'start':'center',behavior:'smooth'})}
  try{rdPen.start(single?document.querySelector('#txt'):sp[j],text,D.rspd||1)}catch(_){}
  const current=()=>rdOn&&rdRunId===run&&rdJ===j;
  const next=()=>{if(!current())return;if(single){if(rdAutoNextGo(x))return;rdStop();return}rdJ++;rdSay()};
