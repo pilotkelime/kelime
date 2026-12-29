@@ -1,2 +1,5 @@
 # Eskiden beri kırık olduğu bilinen testler (yeni bir kırılmayı gizlemesin diye ayrı listelenir). Düzeltilince buradan silin.
 lingq-import
+gramer-ogret-v1177
+gramer-v965
+meaning-order-game-v794

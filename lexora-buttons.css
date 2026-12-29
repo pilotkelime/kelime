@@ -435,3 +435,64 @@ button.vs-nfb:not(#_){min-width:44px;min-height:36px;margin:0 0 0 -10px;padding:
 .lw-mb .lw-mb-h small:not(#_){white-space:normal;overflow:visible;text-overflow:clip}
 .lw-mb .lw-mb-ok-b>button:not(#_){justify-content:center;text-align:center}
 .lw-mb .lw-mb-ok p b{min-width:0}
+/* v1197 (Pilot 29.12 18:10: "Devam doğrunun hemen altında bu kadar bitişik olmasın… çok yayvan değil, küçük bir buton"): bütün çalışma modlarında
+   (Öğren, Zayıf, Boşluk, Dikte, Yaz, Cümle kur, Gramer, Test) Devam ortada, kendi boyunda yuvarlak bir düğme; cevaptan biraz aşağıda. Yanında ikinci seçenek
+   (Doğru saydır, Dinle) varsa ikisi aynı boyda yan yana, ortada. */
+#v button.lx-devam:not(#_),#p button.lx-devam:not(#_),button.lx-devam:not(#_){display:flex!important;align-items:center;justify-content:center;width:auto!important;min-width:168px;max-width:78%;min-height:50px!important;height:50px;padding:0 34px!important;margin:20px auto 6px!important;border-radius:999px!important;flex:0 0 auto!important;font-size:17px;letter-spacing:.2px}
+#p.fit1 button.lx-devam:not(#_){margin-top:12px!important;min-height:46px!important;height:46px}
+.row:has(>button.lx-devam):not(#_){display:flex!important;justify-content:center!important;align-items:center;gap:12px;flex-wrap:nowrap;margin-top:20px}
+.row:has(>button.lx-devam)>button:not(#_){width:154px!important;min-width:0!important;max-width:46%;min-height:50px!important;height:50px;margin:0!important;padding:0 24px!important;border-radius:999px!important;flex:0 0 auto!important}
+/* v1197 (Pilot 29.12): seri işaretleri, aylık takvim, ders sonu dört renkli kutu, sıkı kutucuklar, rozetler */
+.lxs-m:not(#_){position:relative;display:grid!important;place-items:center;width:34px;height:34px!important;line-height:normal!important;font-style:normal;opacity:1!important;margin:0 auto;font-size:20px}
+.lxs-m svg{width:26px;height:26px;display:block}
+.lxs-m.ok svg{fill:#f97316}
+.lxs-m.ok em{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-style:normal;font-size:10px;font-weight:900;color:#fff;letter-spacing:-.02em}
+.lxs-m.part{border-radius:50%;background:conic-gradient(#f97316 calc(var(--p,0)*1%),color-mix(in srgb,var(--fg,#888) 18%,transparent) 0)}
+.lxs-m.part::before{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--card,#fff)}
+.lxs-m.part svg{position:relative;width:16px;height:16px;fill:color-mix(in srgb,var(--fg,#888) 45%,transparent)}
+.lxs-m.no{color:color-mix(in srgb,var(--fg,#888) 45%,transparent);font-weight:700}
+.lxs-m.fut svg{fill:color-mix(in srgb,var(--fg,#888) 22%,transparent)}
+.lxfin-day:not(#_){opacity:1}.lxfin-day:not(#_)>span{opacity:.75}.lxfin-day.today:not(#_)>span{opacity:1;font-weight:800}
+.lxs-h:not(#_){align-items:center}
+button.lxs-tg:not(#_){display:inline-flex!important;align-items:center;gap:4px;width:auto!important;min-height:32px!important;height:32px;margin:0!important;padding:0 2px!important;border:0!important;background:transparent!important;color:var(--ac,#0d7e80)!important;font-size:14px;font-weight:800;box-shadow:none!important}
+:root[data-theme="dark"] button.lxs-tg:not(#_){color:color-mix(in srgb,var(--ac,#0d7e80) 60%,#fff)!important}
+button.lxs-tg i{font-style:normal;font-size:18px;line-height:1}
+.lxs-mon{display:flex;flex-direction:column;gap:6px}
+.lxs-nav{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;text-align:center}.lxs-nav b{font-size:16px;color:var(--fg)}
+button.lxs-ar:not(#_){display:grid!important;place-items:center;width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;margin:0!important;border-radius:12px!important;border:1px solid var(--line,#8884)!important;background:transparent!important;color:var(--fg)!important;font-size:24px;line-height:1}
+button.lxs-ar:disabled{opacity:.28}
+.lxs-wd,.lxs-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.lxs-wd span{font-size:12px;font-weight:700;opacity:.65}
+.lxs-c{display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 0;font-size:13px;color:var(--fg)}
+.lxs-c .lxs-m:not(#_){width:32px;height:32px!important}.lxs-c.oth{opacity:.32}.lxs-c.today>span{color:#f97316;font-weight:800}
+.lxfin .lx-fin-acts:not(#_){display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none;gap:8px;margin:8px 0 0!important}
+.lxfin .lx-fin-acts>button:not(#_){display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:5px!important;width:auto!important;min-width:0;min-height:66px!important;height:auto;margin:0!important;padding:8px 3px!important;border-radius:14px!important;font-size:11.5px!important;line-height:1.12;text-align:center;letter-spacing:-.01em}
+.lxfin .lx-fin-acts>button span{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+.lxfin .lx-fin-acts>button svg{width:22px!important;height:22px!important;margin:0!important}
+.lxfin .lx-fin-tiles button:not(#_){min-height:58px;padding:6px 1px;gap:3px}.lxfin .lx-fin-tiles button i{font-size:19px}
+.lxfin .lxfin-tile:not(#_){min-height:74px;padding:11px 44px 11px 12px;gap:4px}.lxfin .lxfin-tile b{font-size:21px}.lxfin .lxfin-tile span{font-size:12.5px}
+.lxfin .lxfin-tile i:not(#_){width:30px;height:30px;top:10px;right:10px;font-size:14px}
+.lxfin-week:not(#_){gap:12px}
+.lxfin-week .lxfin-act:not(#_){padding:0;border:0;border-radius:0;background:transparent;gap:6px}
+.lxfin-week .lxfin-act+.lxfin-act{padding-top:12px;border-top:1px solid var(--line,#8884)}
+.lxfin-week .lxfin-act-h b{margin-left:auto;font-size:18px;font-weight:800;color:var(--fg)}.lxfin-week .lxfin-act small{font-size:12px}
+.lxb-hd{display:flex;align-items:center;justify-content:space-between;gap:10px}.lxb-hd h3.lxfin-h{margin:10px 0 0}.lxb-hd .lxs-tg{margin-top:10px!important}
+.lxb-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.lxb{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:10px 4px;border-radius:16px;background:var(--card);border:1px solid var(--line,#8884);text-align:center;box-sizing:border-box}
+.lxb svg{width:54px;height:54px;flex:none}.lxb b{font-size:12px;line-height:1.15;color:var(--fg);overflow-wrap:anywhere}.lxb small{font-size:10.5px;opacity:.7;line-height:1.1}
+.lxb.lock svg{filter:grayscale(1);opacity:.38}.lxb.lock b{opacity:.75}
+.lxb-bar{display:block;width:78%;height:4px;border-radius:4px;background:color-mix(in srgb,var(--fg,#888) 14%,transparent);overflow:hidden}.lxb-bar i{display:block;height:100%;border-radius:4px;background:var(--ac,#0d7e80)}
+#lxbsh{position:fixed;inset:0;z-index:60}
+#lxbsh .lxb-sheet{max-height:90vh;overflow:auto;padding:12px 16px 28px;gap:6px}
+.lxb-top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center}.lxb-top h3{margin:0;text-align:center;font-size:18px;color:var(--fg)}
+button.lxb-x:not(#_),span.lxb-x{display:grid!important;place-items:center;width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;margin:0!important;border-radius:12px!important;border:1px solid var(--line,#8884)!important;background:transparent!important;color:var(--fg)!important}
+span.lxb-x{border-color:transparent!important}button.lxb-x svg{width:22px;height:22px}
+.lxb-sum{margin:0;text-align:center;font-size:13px;opacity:.7}
+.lxb-sheet h4{margin:12px 2px 4px;font-size:15px;color:var(--fg)}
+.lxb-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lxfin-day.today .lxs-m:not(#_):not(.part){border:0;width:34px;line-height:normal}.lxfin-day.today .lxs-m.part:not(#_){border:0;width:34px}
+.lxfin-week .lxfin-act:not(#_)+.lxfin-act:not(#_){padding-top:12px;border-top:1px solid var(--line,#8884)}
+/* v1197: Devam her modda aynı renkte (Yaz/Test'teki gri Devam da) */
+#v button.lx-devam:not(.known):not(#_),#p button.lx-devam:not(.known):not(#_),button.lx-devam:not(.known):not(#_){background:#45c4bf!important;color:#fff!important;border:1px solid transparent!important;font-weight:700;box-shadow:0 6px 16px rgba(15,139,141,.26)!important}
+:root:not([data-theme="dark"]) button.lx-devam:not(.known):not(#_){background:#0d7e80!important}
+#p .row:has(>button.lx-devam)>button:not(#_):not(#__),#v .row:has(>button.lx-devam)>button:not(#_):not(#__),.row:has(>button.lx-devam)>button:not(#_):not(#__){width:154px!important;min-width:0!important;max-width:46%!important;padding:0 14px!important;margin:0!important}
