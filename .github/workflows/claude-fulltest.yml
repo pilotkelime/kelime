@@ -1,0 +1,38 @@
+name: Claude playlist test (temporary)
+on:
+  push:
+    branches: ['claude/test-run-*']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.57.0 sql.js@1.10.3 jszip@3.10.1 >/dev/null
+          npx playwright install --with-deps chromium
+      - name: Verify
+        env:
+          PLAYWRIGHT_PATH: /tmp/pw/node_modules/playwright
+          LEXORA_LIBS: /tmp/pw/node_modules
+        run: |
+          set +e
+          mkdir -p /tmp/t
+          python3 -m http.server 8123 >/dev/null 2>&1 &
+          sleep 1
+          node tests/playlist-screenoff.cjs >/dev/null 2>&1 && echo "PASS playlist-screenoff" || echo "FAIL playlist-screenoff"
+          for n in $(cat .github/verify.txt); do
+            if timeout 300 node tests/$n.cjs >/tmp/o.txt 2>&1; then echo "PASS $n"; else echo "FAIL $n"; tail -c 1500 /tmp/o.txt | sed 's/^/   | /'; fi
+          done
+      - name: Save screenshots
+        if: always()
+        run: |
+          mkdir -p shots && (cp /tmp/t/ytm-*.png /tmp/t/pl_*.png shots/ 2>/dev/null || true); ls shots
+          git config user.name ci && git config user.email ci@example.invalid
+          git add shots && git commit -qm "shots [skip ci]" && git push -q origin HEAD:${GITHUB_REF_NAME} || true
