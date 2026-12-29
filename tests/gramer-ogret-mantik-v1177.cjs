@@ -5,7 +5,7 @@ const el=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'':k=
 const c={console,setTimeout,clearTimeout,localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{href:'',search:'',hash:''},addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){}})};
 c.document={getElementById:()=>null,querySelector:()=>null,querySelectorAll:()=>[],createElement:()=>el(),addEventListener(){},body:el(),documentElement:el()};c.window=c;c.self=c;vm.createContext(c);
 vm.runInContext("var esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;');var lxIcon=n=>'<svg></svg>';",c);
-for(const f of['gramer.js','gramerneden.js','gramerkart.js','gramerogret.js'])vm.runInContext(fs.readFileSync(R+f,'utf8'),c,{filename:f});
+for(const f of['gramer.js','gramerneden.js','gramerkart.js','gramerkartek.js','gramerogret.js'])vm.runInContext(fs.readFileSync(R+f,'utf8'),c,{filename:f});
 const E=s=>vm.runInContext(s,c),G=c.lxGrGloss,LN=E('Object.keys(GR)');
 // her dilin karşılık listesi ve kartları var (sonra eklenen dil de)
 for(const l of LN){assert(c.LX_GR_GLOSS[l]&&c.LX_GR_GLOSS[l].length>10,'GLOSS yok: '+l);assert(c.LX_GR_CARD[l],'CARD yok: '+l)}

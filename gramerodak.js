@@ -133,6 +133,10 @@ function enVerb(x,pick){const ans=String(x.ans||''),aw=words(ans).map(w=>low(w).
   const ws=c=>c.map(([i,j])=>RN[i]+(T.rows[i][2]?' · '+H[j]:'')).join('; ');const nt=b==='were'&&/^(cond|would)$/.test(String(x.tp||''))?'If I were …: dilek-şart cümlesinde I / he / she / it ile de were kullanılır.':'';return{tb:{h:T.h,rows:T.rows,oc:ok.map(([i,j])=>[i,j+1]),pc:bad.map(([i,j])=>[i,j+1]),hr:[]},word:T===BE?'be':T===HV?'have':'do',ok:ok.length?`${a}: ${ws(ok)}`:'',bad:bad.length?`${pick}: ${ws(bad)}`:'',st:struct(aw,null),nt}}
  let best=null;for(const c of lemmas(main)){const F=enForms(c);if(!F.includes(main))continue;const sc=[...OW].filter(w=>F.includes(w)).length+(OW.has(c)&&c!==main?1:0)+(EIRR[c]?1:0)+(new RegExp('\\b'+c+'\\b').test(low(x.ex))?1:0);if(!best||sc>best.sc)best={c,F,sc}}
  if(!best||best.sc<1)return null;const F=best.F;let hl=rowsOf(F,main);
+ /* v1195 (G17): aynı yazılan biçimlerde (cost · cost · cost) satırı cümle seçer: does / did / will / can / to … → yalın (V1); have / has / had / be … → 3. hâl (V3) */
+ if(hl.length>1){const B=[...aw.slice(0,aw.indexOf(main)).reverse(),...words(x.pre||'').map(w=>low(w).replace(/’/g,"'")).reverse()].filter(w=>!PRN.has(w));const a=B[0]||'';
+  if(hl.includes(0)&&/^(do|does|did|don't|doesn't|didn't|will|won't|would|shall|should|can|can't|could|may|might|must|to|let|make|makes|made|help|why|please)$/.test(a))hl=[0];
+  else if(hl.includes(3)&&/^(have|has|had|having|haven't|hasn't|been|be|is|am|are|was|were|being|get|got|isn't|aren't|wasn't|weren't)$/.test(a))hl=[3]}
  if(hl.length>1&&hl.includes(2)&&hl.includes(3)){const prev=aw[aw.indexOf(main)-1]||'';hl=/^(part|pas)$/.test(String(x.tp||'').replace(/^L-/,''))?[3]:/^(have|has|had|having|is|am|are|was|were|be|been|being|get|got)$/.test(prev)?[3]:[2]}
  if(hl.length>1&&hl.includes(0)&&hl.includes(3))hl=/^(have|has|had|been|is|are|was|were|be)$/.test(aw[aw.indexOf(main)-1]||'')?[3]:[0];
  let pk=[];const pm=pw.find(w=>F.includes(w)&&w!==main);if(pm){pk=rowsOf(F,pm).filter(i=>!hl.includes(i));if(pk.length>1&&pw[pw.indexOf(pm)-1]==='to')pk=[0]}

@@ -2414,3 +2414,4 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 ## v1194 (29.12, Gramer kuralı + cevaplı soru, A31/G17)
 - Takılma nedeni: telefonun geri hareketi `lxBackTarget` üzerinden eski kelime kartının `window._cardClose`'unu çalıştırıyordu (hiç temizlenmiyordu), o da `draw()` ile soruyu cevapsız gibi baştan çiziyordu; `q.done` true kaldığı için cevap kilitliydi. Düzeltme: `_cardClose` kapanınca temizlenir, yalnız `#sh .lq` varken çağrılır; ayrıca index.html'deki `draw` bekçisi cevaplanmış sorunun #p içeriğini yeniden çizimde geri koyar (bütün modlar).
 - Planlı konu kartları gramerkart.js'te (LX_GR_PLUS_EN/DE); elle yazılmış CARD girdisi önce gelir. Alanlar: t, s, e, top, r, tb, ex, yy, ak.
+- v1195: elle yazılmış kartların eksik alanları gramerkartek.js'te (LX_GR_ADD: e, top, yy, ra). enVerb: aynı yazılan biçimde satırı öndeki yardımcı seçer (does → V1, have/be → V3).

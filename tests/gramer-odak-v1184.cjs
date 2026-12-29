@@ -5,7 +5,7 @@ const el=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'':k=
 const c={console,setTimeout,clearTimeout,localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{href:'',search:'',hash:''},addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){}})};
 c.document={getElementById:()=>null,querySelector:()=>null,querySelectorAll:()=>[],createElement:()=>el(),addEventListener(){},body:el(),documentElement:el()};c.window=c;c.self=c;vm.createContext(c);
 vm.runInContext("var esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;');var lxIcon=n=>'<svg></svg>';",c);
-for(const f of['gramer.js','gramerneden.js','gramerodak.js','gramerkart.js','gramerogret.js'])vm.runInContext(fs.readFileSync(R+f,'utf8'),c,{filename:f});
+for(const f of['gramer.js','gramerneden.js','gramerodak.js','gramerkart.js','gramerkartek.js','gramerogret.js'])vm.runInContext(fs.readFileSync(R+f,'utf8'),c,{filename:f});
 const E=s=>vm.runInContext(s,c),bal=(h,t)=>assert.equal((h.match(new RegExp('<'+t+'[ >]','g'))||[]).length,(h.match(new RegExp('</'+t+'>','g'))||[]).length,'etiket dengesi '+t);
 // 1) ekran resmindeki soru: Sie [spricht] … ; yanlış seçim "spreche"
 const sp={tp:'konj',name:'Fiil çekimi',pre:'Sie ',ans:'spricht',post:' sehr gut Deutsch!',ex:'sprechen düzensizdir: er / sie / es spricht.',opts:['spricht','spreche','sprecht','sprechen'],tr:'Çok iyi Almanca konuşuyor!',l:'de'};

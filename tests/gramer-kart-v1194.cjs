@@ -7,7 +7,7 @@ const el=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'':k=
 const c={console,setTimeout,clearTimeout,localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{href:'',search:'',hash:''},addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){}})};
 c.document={getElementById:()=>null,querySelector:()=>null,querySelectorAll:()=>[],createElement:()=>el(),addEventListener(){},body:el(),documentElement:el()};c.window=c;c.self=c;vm.createContext(c);
 vm.runInContext("var esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;');var lxIcon=n=>'<svg></svg>';",c);
-for(const f of['gramer.js','gramerneden.js','gramerodak.js','gramerkart.js','gramerogret.js'])vm.runInContext(fs.readFileSync(R+f,'utf8'),c,{filename:f});
+for(const f of['gramer.js','gramerneden.js','gramerodak.js','gramerkart.js','gramerkartek.js','gramerogret.js'])vm.runInContext(fs.readFileSync(R+f,'utf8'),c,{filename:f});
 const bal=(h,t)=>assert.equal((h.match(new RegExp('<'+t+'[ >]','g'))||[]).length,(h.match(new RegExp('</'+t+'>','g'))||[]).length,'etiket dengesi '+t);
 const P={en:c.LX_GR_PLUS_EN,de:c.LX_GR_PLUS_DE};let n=0;
 for(const l of['en','de']){assert(P[l]&&Object.keys(P[l]).length>=30,l+' kart dosyası yüklenmedi');
@@ -21,11 +21,15 @@ for(const l of['en','de']){assert(P[l]&&Object.keys(P[l]).length>=30,l+' kart do
    assert(/Doğru mu, yanlış mı\?/.test(h)&&/class="grl-yy"/.test(h),l+'/'+id+' 🚦 bölümü yok');
    assert(pick==='a'?/Neden doğru\?<\/b> Örnek açıklama\./.test(h):/Doğrusu neden\?<\/b>|Doğrusu:<\/b>/.test(h),l+'/'+id+' neden satırı ('+pick+')');}
  }}
+// v1195: elle yazılmış kartlar da aynı düzeyde: her kartta emoji, renkli kalıp, 🚦 çiftleri, en az 3 kural satırı ya da tablo; İngilizce ve Almanca aynı standart
+for(const l of['en','de'])for(const id in c.LX_GR_CARD[l]){const C=c.LX_GR_CARD[l][id];assert(C.e&&C.top&&/ \+ /.test(C.top),l+'/'+id+' emoji ya da kalıp eksik');assert(Array.isArray(C.yy)&&C.yy.length>=2,l+'/'+id+' 🚦 çifti eksik');assert((C.r||[]).length>=3||(C.r||[]).length>=2&&C.tb||C.tb&&(C.r||[]).length>=1,l+'/'+id+' kural satırı az ('+(C.r||[]).length+')')}
+// v1195: aynı yazılan biçimde satırı cümle seçer (does it cost → yalın V1)
+{const F=c.lxGrFocus({tp:'quest',pre:'How much ',ans:'does it cost',post:'?',ex:'',opts:['it costs','do it cost','does it costs','does it cost']},'en','does it costs');assert(F&&F.tb&&F.tb.hr.length===1&&F.tb.hr[0]===0,'cost yalın satırı seçilmedi '+JSON.stringify(F&&F.tb&&F.tb.hr))}
 // elle yazılmış kartlar ezilmez (case konuları G17 v1184 testinde)
 assert.ok(c.LX_GR_CARD.de&&c.LX_GR_CARD.en);
 // 3) index.html bekçileri
 const I=fs.readFileSync(R+'index.html','utf8'),L=fs.readFileSync(R+'lingq.js','utf8'),S=fs.readFileSync(R+'sw.js','utf8');
-assert(/<script src="gramerkart.js"><\/script><script src="gramerogret.js">/.test(I)&&/'gramerkart.js'/.test(S),'gramerkart.js sayfaya ya da önbelleğe eklenmedi');
+assert(/<script src="gramerkart.js"><\/script><script src="gramerkartek.js"><\/script><script src="gramerogret.js">/.test(I)&&/'gramerkart.js'/.test(S),'gramerkart.js sayfaya ya da önbelleğe eklenmedi');
 assert(/window\._cardClose&&s\.querySelector\('\.lq'\)/.test(I)&&/window\._cardClose&&sh0\.querySelector\('\.lq'\)/.test(I),'geri tuşu eski kelime kartını çalıştırıyor');
 assert(/if\(window\._cardClose===close\)window\._cardClose=null/.test(L),'kelime kartı kapanınca _cardClose temizlenmiyor');
 // draw bekçisi: cevaplı soru yeniden çizilince eski hâli geri gelir
@@ -36,4 +40,4 @@ P2.innerHTML='CEVAPLI';vm.runInContext('draw()',z);assert.equal(P2.innerHTML,'CE
 vm.runInContext('q.done=false;draw()',z);assert.equal(P2.innerHTML,'CEVAPSIZ','cevapsız soru normal çizilmeli');
 vm.runInContext("q={i:0,answered:true};mode='cloze'",z);P2.innerHTML='BOSLUK-CEVAPLI';vm.runInContext('draw()',z);assert.equal(P2.innerHTML,'BOSLUK-CEVAPLI','Boşluk modunda korunmadı');
 vm.runInContext("q={i:0,done:true,cur:'A'};draw=(d=>function(){q.i++;q.done=false;return d()})(draw)",z);P2.innerHTML='ESKI';vm.runInContext('draw()',z);assert.equal(P2.innerHTML,'CEVAPSIZ','Devam ile sonraki soru çizilmeli');
-console.log('PASS gramer-kart-v1194 ('+n+' planlı konu kartı, 🚦 bölümü, Neden doğru?, cevaplı soru korunur)');
+console.log('PASS gramer-kart-v1194 ('+n+' planlı konu kartı, 🚦 bölümü, Neden doğru?, cevaplı soru korunur, bütün kartlar aynı düzeyde)');
