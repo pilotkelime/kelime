@@ -2370,4 +2370,4 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - gramerogret.js: `lxGrGloss(html,l)` ekranda terime Türkçe karşılık ekler (ilk geçişte; " hâl…" önünde kısa biçim; metinde karşılık/"(" varsa eklemez). Kayıtlı metne ve gramer.py/gramerdepo.js uzunluk sınırlarına dokunulmadı.
 - `lxGrLearn(x,l)` kart seçer: depo konusunun kartı → hâl konularında (CASE_TP veya metinde hâl adı) hâl kartı + vurgulu tablo → GR_PLAN kuralı. L- kalıpları GRL_TOPIC ile, yoksa kendi adıyla.
 - Yeni dil eklenince GLOSS[l] ve CARD[l] doldurulmalı; tests/gramer-ogret-mantik-v1177.cjs bunu zorlar.
-- Bu oturumda tarayıcı indirilemedi (PLAYWRIGHT_DOWNLOAD_HOST kapalı, Chrome yok): gramer-ogret-v1177.cjs ve öteki ekran testleri burada çalışmadı; canlı sürüm bulut tarayıcıda 500 px genişlikte bakıldı. Telefonda GÖRÜLMEDİ.
+- Bu oturumda tarayıcı indirilemedi (PLAYWRIGHT_DOWNLOAD_HOST kapalı, Chrome yok): gramer-ogret-v1177.cjs ve öteki ekran testleri burada çalışmadı; canlı sürüm bulut tarayıcıda 500 px genişlikte bakıldı (v1177: "(-e hâli)" satırda bölünüyordu, .gr-why span text-wrap:balance nowrap'ı eziyordu → v1178). Telefonda GÖRÜLMEDİ.

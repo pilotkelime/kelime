@@ -79,7 +79,7 @@ function casesIn(t){const s=String(t||''),out=[];for(const c of CASES)if(new Reg
 function base(tp){const t=String(tp||'');if(t.startsWith('L-')){const m=(typeof GRL_TOPIC!=='undefined'&&GRL_TOPIC[t.slice(2)])||t.slice(2);return m}return t}
 function plan(l,tp){try{return(GR_PLAN[l]||[]).find(r=>r[0]===tp)||null}catch(_){return null}}
 function learn(x,l){if(!x)return null;l=l||x.l;const C=CARD[l]||{},tp=base(x.tp),why=(Array.isArray(x.w)?x.w:[]).join(' '),cs=l==='de'?casesIn(x.ex):[],P=plan(l,tp);
- if(C[tp]&&!CASE_TP.has(tp)&&!CASE_TP.has(x.tp))return{...C[tp],id:tp};
+ if(C[tp]&&!CASE_TP.has(tp)&&!CASE_TP.has(x.tp)){const k={...C[tp],id:tp};/* soru bir hâl adı geçiriyorsa dört hâl tek satırda hatırlatılır */if(l==='de'&&(cs.length||casesIn(why).length))k.r=[...(k.r||[]),['Hâller','Nominativ: özne (kim?) · Akkusativ: nesne (kimi?) · Dativ: kime? · Genitiv: kimin?']];return k}
  if(l==='de'&&(cs.length||CASE_TP.has(tp)||CASE_TP.has(x.tp)||casesIn(why).length)){const one=cs.length===1?cs[0]:'',c=one?CASE[one]:ALLCASE;return{...c,id:'case:'+(one||'all'),tb:{...CASE_TB,hl:one?CASES.indexOf(one):-1},nt:CASE_NOTE,top:P?P[3]:''}}
  if(P)return{t:P[1],s:'',r:[['Kural',P[3]]],id:tp};
  return null}

@@ -5981,3 +5981,4 @@ body.vlmode.lx-full .vctl.vlctl>button.vlfs-play:not(#_) .plspin{width:18px;heig
 #sh .gr-learn-sheet .grl-nt{margin:-4px 0 0;font-size:13px;color:var(--muted)}
 #sh .gr-learn-sheet .grl-ex{margin:0;padding:8px 11px;border-left:3px solid var(--ac);border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--ink) 4%,var(--card))}#sh .gr-learn-sheet .grl-ex b{display:block;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 #sh .gr-learn-sheet .grl-ak{display:flex;gap:8px;align-items:flex-start;margin:0;padding:8px 11px;border-radius:12px;background:color-mix(in srgb,#1f9d55 10%,var(--card))}#sh .gr-learn-sheet .grl-ak svg{flex:none;width:20px;height:20px;margin-top:1px;color:#c48a00}:root[data-theme="dark"] #sh .gr-learn-sheet .grl-ak svg{color:#ffd35c}
+#v #sf .gr-trm,#v .gr-exp .gr-trm{white-space:nowrap;text-wrap:nowrap}/* v1177: "(-e hâli)" satır sonunda bölünmesin (.gr-why span'in text-wrap:balance'ı ezmesin) */
