@@ -19,18 +19,19 @@ assert(r0.hero&&r0.btn.length===2&&Math.abs(r0.btn[0][1]-r0.btn[1][1])<=1,'hero 
 await shot('list');
 // büyük oynatıcı: ana düğmeler ortalı ve simetrik
 await p.evaluate(()=>plPlay(plCfg().ids.indexOf('v0')));await W(1300);
-const g=await p.evaluate(()=>{const h=document.getElementById('plhost'),R=e=>{const r=e.getBoundingClientRect();return{l:r.left,r:r.right,t:r.top,w:r.width,c:(r.left+r.right)/2,vis:getComputedStyle(e).display!=='none'&&r.width>0}},q=s=>R(h.querySelector(s));return{cls:h.className,host:R(h),b5:q('.pl5'),pr:q('.plprev'),pp:q('.plpp'),nx:q('.plnext'),f5:q('.plf5'),x:q('.plx'),sz:q('.plsz'),chips:[...h.querySelectorAll('.plchips button')].map(R),hp:getComputedStyle(document.querySelector('.plhp')).display,time:h.querySelector('.pltime').textContent}});
+const g=await p.evaluate(()=>{const h=document.getElementById('plhost'),R=e=>{const r=e.getBoundingClientRect();return{l:r.left,r:r.right,t:r.top,w:r.width,c:(r.left+r.right)/2,vis:getComputedStyle(e).display!=='none'&&r.width>0}},q=s=>R(h.querySelector(s));return{cls:h.className,host:R(h),b5:q('.pl5'),pr:q('.plprev'),pp:q('.plpp'),nx:q('.plnext'),f5:q('.plf5'),x:q('.plx'),sz:q('.plsz'),chips:[...h.querySelectorAll('.plchips button')].map(R),chipOver:[...h.querySelectorAll('.plchips button')].filter(e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1).map(e=>e.textContent),hp:getComputedStyle(document.querySelector('.plhp')).display,time:h.querySelector('.pltime').textContent}});
 assert(/full/.test(g.cls),g.cls);
 assert(Math.abs(g.pp.c-g.host.c)<=2,'play centred '+JSON.stringify([g.pp.c,g.host.c]));
 assert(Math.abs((g.pp.l-g.pr.r)-(g.nx.l-g.pp.r))<=1&&Math.abs((g.pr.l-g.b5.r)-(g.f5.l-g.nx.r))<=1&&Math.abs(g.b5.w-g.f5.w)<=1&&Math.abs(g.pr.w-g.nx.w)<=1,'symmetric row '+JSON.stringify(g));
 assert(Math.abs((g.x.l-g.host.l)-(g.host.r-g.sz.r))<=1&&Math.abs(g.x.t-g.sz.t)<=1,'close/minimise symmetric '+JSON.stringify([g.x,g.sz]));
 assert(g.chips.length===3&&g.chips.every(c=>c.vis&&c.l>=g.host.l&&c.r<=g.host.r),'chips inside '+JSON.stringify(g.chips));
+assert.deepStrictEqual(g.chipOver,[],'chip text fits');
 assert.strictEqual(g.hp,'none','hero play hidden while player runs (no duplicate)');assert(/1:05/.test(g.time),g.time);
 await shot('full');
 // seçenekler: aynı yazılı iki düğme yok; anahtar değişince sheet açık kalır
 await p.evaluate(()=>plOpts());await W(150);
-const o1=await p.evaluate(()=>{const s=document.querySelector('#plsh .plsheet'),t=[...s.querySelectorAll('button')].map(b=>b.getAttribute('aria-label')||b.textContent.trim());return{t,uniq:new Set(t).size===t.length,sw:s.querySelector('.lw-tg').getAttribute('aria-checked')}});
-assert(o1.uniq,JSON.stringify(o1.t));await shot('opts');
+const o1=await p.evaluate(()=>{const s=document.querySelector('#plsh .plsheet'),t=[...s.querySelectorAll('button')].map(b=>b.getAttribute('aria-label')||b.textContent.trim());const r=s.getBoundingClientRect(),top=document.elementFromPoint((r.left+r.right)/2,r.top+40);return{t,uniq:new Set(t).size===t.length,onTop:!!(top&&top.closest('#plsh')),sw:s.querySelector('.lw-tg').getAttribute('aria-checked')}});
+assert(o1.uniq,JSON.stringify(o1.t));assert(o1.onTop,'options sheet above the player');await shot('opts');
 await p.click('#plsh .lw-tg');await W(300);const o2=await p.evaluate(()=>({open:!!document.querySelector('#plsh .plsheet'),sw:document.querySelector('#plsh .lw-tg').getAttribute('aria-checked'),eng:plCfg().eng}));
 assert(o2.open&&o2.sw!==o1.sw&&o2.eng==='tts',JSON.stringify([o1,o2]));
 await p.click('#plsh .lw-tg');await W(300);await p.evaluate(()=>plsClose());assert.strictEqual(await p.evaluate(()=>plCfg().eng),'yt');

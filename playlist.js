@@ -62,7 +62,7 @@ const $h=s=>host&&host.querySelector(s);
 function setBtns(){const p=pl(),run=started&&state===1;
  const chip=(id,icon,txt,on)=>{const e=$h('#'+id);if(e){e.innerHTML=`${icon?lxIcon(icon):''}<span>${txt}</span>`;e.setAttribute('aria-pressed',on?'true':'false')}};
  chip('plrep',p.rep==='one'?'repeat1':'loop',{all:'Döngü: Tümü',one:'Döngü: Tek',off:'Döngü: Kapalı'}[p.rep]||'Döngü: Tümü',p.rep!=='off');
- chip('plrate','',`Hız ${p.rate}×`,p.rate!==1);
+ chip('plrate','speed',`Hız ${p.rate}×`,p.rate!==1);
  chip('plsleep','clock',sleepMin?`${sleepMin} dk sonra dur`:'Zamanlayıcı',!!sleepMin);
  if($h('#plpp'))$h('#plpp').innerHTML=state===3?'<span class="plspin" aria-label="Hazırlanıyor"></span>':ic(run?I.pause:I.play);
  const hp=document.getElementById('plhpp');if(hp)hp.innerHTML=`${lxIcon(run?I.pause:I.play)}<span>${run?'Duraklat':started?'Devam et':'Oynat'}</span>`;
