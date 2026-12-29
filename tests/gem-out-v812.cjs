@@ -7,15 +7,15 @@ await p.route(/^https?:\/\/(?!localhost)/,async r=>{const q=r.request(),u=new UR
  if(u.pathname.startsWith('/upload/')){const t=q.postDataBuffer().toString('latin1'),bd=q.headers()['content-type'].split('boundary=')[1],a=t.indexOf('\r\n\r\n')+4,e=t.indexOf('\r\n--'+bd,a),m=JSON.parse(Buffer.from(t.slice(a,e),'latin1').toString()),c=t.indexOf('\r\n\r\n',e)+4,i=fid||'f'+(++id),o=F.get(i)||{id:i,...m};o.body=Buffer.from(t.slice(c,t.lastIndexOf('\r\n--'+bd+'--')),'latin1');F.set(i,o);log.push(q.method()+' '+o.name);return js({id:i})}
  if(q.method()==='POST'){const m=JSON.parse(q.postData()),i='d'+(++id);F.set(i,{id:i,...m});log.push('KLASÖR '+m.name);return js({id:i})}
  const v=/value='(\w+)'/.exec(Q)[1];return js({files:[...F.values()].filter(f=>f.appProperties.lexoraGemOut===v).map(f=>({id:f.id,name:f.name}))})});
-await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&window.lxGemOut);
+await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&window.lxGemOut);await p.evaluate(()=>{window.__lxOutMs=100});
 await p.evaluate(()=>{localStorage.setItem('lexora-gclient','x');localStorage.setItem('lexora-gsynclast',localStorage.getItem('lexora-gsynclast')||'1')/* v1159 */;D.words={};window.lxTextGaps=async()=>new Map();/* v879: bu test aktarımı sınar; metni eksik kart kuralı picture-text-first-v879'da */const add=(l,w)=>{const k=l+':'+w;D.words[k]={l,s:1,lv:2,deck:'D',addAt:Date.now(),w,tr:'anlam '+w,ex:'Satz mit '+w+' hier.',aiSenses:[{ex:'Satz mit '+w+' hier.'}]};noteOf(D.words[k]);D.words[k].note={mid:'builtin',f:[w,'','<b>1.</b> Satz mit <b>'+w+'</b> hier.','anlam '+w,'','']}};for(let i=0;i<5;i++)add('en','word'+'abcde'[i]);for(let i=0;i<3;i++)add('de','wort'+'abc'[i]);add('ru','слово');D.gemDrive={seen:{},last:Date.now(),langs:['de','en']};DV++;go('bak')});
 // izin yokken kendiliğinden pencere açmaz, durum yazılır
 assert.equal(await p.evaluate(()=>lxGemOut.send(false)),null);assert.match(await p.innerText('#lxGemOutInfo'),/Google izni gerekli/);assert.deepEqual(log,[]);
 await p.evaluate(()=>localStorage.setItem('lexora-gemouttok',JSON.stringify({tok:'FILE',exp:Date.now()+36e5})));
-assert.equal(await p.evaluate(()=>lxGemOut.send(false,true)),2);assert.deepEqual(log,['KLASÖR Lexora Otomasyon','KLASÖR Resim Bekleyenler','POST Resim bekleyenler - İngilizce.apkg','POST Gemini talimatı - İngilizce.txt','POST Resim bekleyenler - Almanca.apkg','POST Gemini talimatı - Almanca.txt']);
+assert.equal(await p.evaluate(()=>lxGemOut.send(false,true)),2);assert.deepEqual(log,['KLASÖR Lexora Otomasyon','KLASÖR Resim Bekleyenler','POST Gemini talimatı - İngilizce.txt','POST Resim bekleyenler - İngilizce.apkg','POST Gemini talimatı - Almanca.txt','POST Resim bekleyenler - Almanca.apkg']);
 const dir=[...F.values()].find(f=>f.name==='Resim Bekleyenler').id;assert([...F.values()].filter(f=>f.body).every(f=>f.parents[0]===dir));assert.match(await p.innerText('#lxGemOutInfo'),/İngilizce 5 · Almanca 3/);
 // dosyanın içi: 5 not, hepsinde kutu etiketi ve boş Resim alanı
-const inside=()=>p.evaluate(async b64=>{const u=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)),r=await lxSlotRead(new File([u],'x.apkg'),'en',{});return r.notes.map(n=>[n.w,/lxslot_1_[0-9a-z]{6}/.test(n.tags),n.imgs.length])},[...F.values()].find(f=>/İngilizce/.test(f.name)).body.toString('base64'));
+const inside=()=>p.evaluate(async b64=>{const u=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)),r=await lxSlotRead(new File([u],'x.apkg'),'en',{});return r.notes.map(n=>[n.w,/lxslot_1_[0-9a-z]{6}/.test(n.tags),n.imgs.length])},[...F.values()].find(f=>/bekleyenler - İngilizce/.test(f.name)).body.toString('base64'));
 let n=await inside();assert.equal(n.length,5);assert(n.every(x=>x[1]&&x[2]===0),JSON.stringify(n));
 // değişmedi → gönderilmez; resmi gelen kart düşer, aynı dosya güncellenir
 log=[];assert.equal(await p.evaluate(()=>lxGemOut.send(false,true)),0);assert.deepEqual(log,[]);
@@ -27,4 +27,6 @@ for(const N of['Almanca','İngilizce']){const g=[...F.values()].find(f=>f.name==
 log=[];assert.equal(await p.evaluate(()=>lxGemOut.send(false)),0);assert.deepEqual(log,[]);
 // ders açıkken çalışmaz
 await p.evaluate(()=>{D.words['en:wordb'].ex='x';DV++;tab='lesson'});log=[];assert.equal(await p.evaluate(()=>lxGemOut.send(false,true)),null);assert.deepEqual(log,[]);
+// v1171: derste iken istenen gönderme kaybolmaz; sakin ekrana dönünce kendiliğinden gider
+await p.evaluate(()=>{const w=D.words['en:wordb'];lxFlPut(w,1,1);w.amod=Date.now();DV++;tab='read'});log=[];assert.equal(await p.evaluate(()=>lxGemOut.send(false,true)),null);await p.waitForTimeout(500);assert.deepEqual(log,[],'derste gönderilmez');await p.evaluate(()=>{tab='bak'});await p.waitForTimeout(2500);assert(log.includes('PATCH Resim bekleyenler - İngilizce.apkg'),'sakin ekranda gönderilir '+log);
 assert.deepEqual(er,[]);console.log('PASS gem-out-v812');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

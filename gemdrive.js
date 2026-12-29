@@ -193,7 +193,9 @@ let outBusy=false;const calm=()=>['lib','dict','bak','repair','settings','stats'
 // v900: Pilot'un Drive'ında bu klasör, yedekler ve Yüklenecek/Anki klasörleri "Lexora" klasörünün içine taşındı; uygulama hepsini etiket ya da adla bulur, yeri fark etmez.
 // Hangi diller: "Yüklenecek" klasörü olan diller (yoksa İngilizce + Almanca)
 const outLangs=()=>{const a=(st().langs||[]).filter(x=>LN[x]);const L=a.length?a:['en','de'],c=typeof lang==='function'?lang():'';/* seçili dil önce, ötekiler sırayla */return L.includes(c)?[c,...L.filter(x=>x!==c)]:L};
-async function sendOut(inter,force){if(konuk())return null;if(window.lxDrvOk&&!lxDrvOk()){if(inter)toast(lxDrvNo);return null}if(outBusy||typeof D==='undefined'||!window.booted||typeof lxSlotList!=='function')return null;if(!inter&&!calm())return null;outBusy=true;const O=outSt();let sent=0;
+// v1171 (R34, Pilot 29.12: "kırmızı bayrak bir şeyler yapacaktı"): gönderme anında derse girilmişse ya da başka gönderme sürüyorsa istek kaybolmaz; sakin ekrana (ana sayfa, sözlük, ayarlar) dönülünce 5 sn içinde yeniden denenir.
+let outT=0,outF=false;function outSoon(force){outF=outF||!!force;if(outT)return;outT=setInterval(()=>{if(outBusy||document.visibilityState!=='visible'||!calm())return;clearInterval(outT);outT=0;const f=outF;outF=false;sendOut(false,f)},window.__lxOutMs||5000)}
+async function sendOut(inter,force){if(konuk())return null;if(window.lxDrvOk&&!lxDrvOk()){if(inter)toast(lxDrvNo);return null}if(typeof D==='undefined'||!window.booted||typeof lxSlotList!=='function')return null;if(outBusy||!inter&&!calm()){if(!inter)outSoon(force);return null}outBusy=true;const O=outSt();let sent=0;
  const say=m=>{const e=document.getElementById('lxGemOutInfo');if(e)e.textContent=m||outInfo()};
  try{let t=null,dir=null;
   const all0=outLangs();for(const l of all0){const o=O[l]||{},R=typeof lxRedSlots==='function'?lxRedSlots(l):new Map(),rs=[...R].map(x=>x[0]+x[1]).sort().join('|');
@@ -207,10 +209,11 @@ async function sendOut(inter,force){if(konuk())return null;if(window.lxDrvOk&&!l
    if(!list.length&&!o.h)continue;
    say('Bütün diller sırayla gönderilir · '+(all0.indexOf(l)+1)+'/'+all0.length+' '+LN[l]+' hazırlanıyor… ('+list.length+' kart)');t=t||await ftok(inter);
    dir=dir||await mkdir(t,'dir','Resim Bekleyenler',await home(t));
+   /* v1171: küçük talimat dosyası ÖNCE gider; uygulama yarıda kapanırsa Gemini eski talimatla çizmesin */{const g=GUIDE(l);if((O.gl||{})[l]!==g.length){await outPut(t,dir,'guide_'+l,'Gemini talimatı - '+LN[l]+'.txt',new Blob([g]),'text/plain');O.gl={...(O.gl||{}),[l]:g.length};if(O[l]){O[l].at=0;O[l].h=''}localStorage.setItem(OUTK,JSON.stringify(O))}}
    let blob;if(window._lxSlotList)throw new Error('Başka bir dışa aktarım sürüyor.');
    try{window._lxSlotList=list.map(x=>lxSlotBuild(l,x,R));blob=(await buildApkg('@slots:'+l,false,false,()=>{})).blob}finally{window._lxSlotList=null}
    await outPut(t,dir,l,'Resim bekleyenler - '+LN[l]+'.apkg',blob,'application/octet-stream');
-   {const g=GUIDE(l);if((O.gl||{})[l]!==g.length){await outPut(t,dir,'guide_'+l,'Gemini talimatı - '+LN[l]+'.txt',new Blob([g]),'text/plain');O.gl={...(O.gl||{}),[l]:g.length}}
+   {
     // eski ortak talimat dosyası (Lexora'nın kendi dosyası) Drive çöpüne: iki ayrı talimat kalmasın
     if(O.guide){try{const f=await mine(t,'guide');if(f)await fapi(t,DV3+'/'+f.id+'?fields=id',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})})}catch(e){if(/GIRIS/.test(e.message))throw e}delete O.guide}}
    O[l]={q:1,h,n:list.length,all:all.length,at:Date.now(),sent:Date.now(),rs,red:list.filter(x=>R.has(x[0])).length};sent++;O.err='';localStorage.setItem(OUTK,JSON.stringify(O))}
