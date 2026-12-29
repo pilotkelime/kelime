@@ -32,7 +32,7 @@ const busyKey=k=>!!((D.txtOut||{}).sent||{})[k]; // metni şu an Claude'da olan 
 async function rows(){const A=[];let n=0;for(const k in D.words){const w=D.words[k];if(++n%4000===0)await new Promise(r=>setTimeout(r,0));if(!main(k,w)||(w.emv||0)>=LX_EMO_V||w.depo||busyKey(k)||!lxLangIs(k.slice(0,k.indexOf(':'))))continue;const e=cur(w);if(e)A.push([k,w,e,w.s==2||(w.lv||1)>1?0:1,lxImp([k,w])])}
  return A.sort((a,b)=>a[3]-b[3]||a[4]-b[4]).map(([k,w,e])=>[k,w.w||k.slice(3),senseList(w.tr).map(x=>lxCPlain(x).slice(0,90)),e])}
 function apply(j){const r={seen:0,fixed:0};const okL=L=>Array.isArray(L)&&L.every(x=>typeof x==='string'&&runs(x).length===1&&runs(x)[0]===x);
- for(const[k,o,nw]of j.rows||[]){const w=D.words[k];if(!main(k,w)||(w.emv||0)>=LX_EMO_V||busyKey(k))continue;const c=cur(w);if(!c||!okL(o)||!same(c,o))continue; // kart sonradan değiştiyse dokunma
+ for(const[k,o,nw]of j.rows||[]){const w=D.words[k];if(!main(k,w)||(w.emv||0)>=LX_EMO_V&&!j.fix/* fix: yüklenmiş yanlış emojiyi geri alır; kart hâlâ o yanlış emojiyi taşıyorsa */||busyKey(k))continue;const c=cur(w);if(!c||!okL(o)||!same(c,o))continue; // kart sonradan değiştiyse dokunma
   if(!nw||same(o,nw)){w.emv=LX_EMO_V;r.seen++;continue}if(!okL(nw)||nw.length!==o.length)continue;if(patch(k,nw)){r.seen++;r.fixed++}}
  if(r.seen){DV++;save()}return r}
 // Depo dosyasının emojisi kurala uygun mu: düzeltme paketi (3 ile başlayan) ya da kuraldan sonra yazılmış dilim
