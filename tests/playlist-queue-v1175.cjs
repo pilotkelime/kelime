@@ -13,6 +13,7 @@ const q=await p.evaluate(()=>({h:!!document.querySelector('.plqh'),sort:!!docume
 assert(q.h&&q.sort&&q.rows===6&&q.grips===6,JSON.stringify(q));assert.notStrictEqual(q.nav,'none','nav stays while nothing plays');
 const i0=await ids();
 // tutamakla sürükle: 1. satır 3. satırın altına
+await p.evaluate(()=>{document.querySelector("#pllist .plrow").scrollIntoView({block:"center"})});await W(200);
 const g=await p.evaluate(()=>{const r=[...document.querySelectorAll('#pllist .plrow')].map(x=>x.getBoundingClientRect()),gb=document.querySelectorAll('#pllist .plgrip')[0].getBoundingClientRect();return{x:gb.left+gb.width/2,y:gb.top+gb.height/2,h:r[1].top-r[0].top}});
 await p.mouse.move(g.x,g.y);await p.mouse.down();for(let k=1;k<=10;k++){await p.mouse.move(g.x,g.y+g.h*2.2*k/10);await W(20)}await p.mouse.up();await W(300);
 const i1=await ids();assert.deepStrictEqual(i1,[i0[1],i0[2],i0[0],...i0.slice(3)],'drag moves row '+JSON.stringify([i0,i1]));
