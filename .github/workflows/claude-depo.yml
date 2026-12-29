@@ -47,7 +47,7 @@ jobs:
           path: wh
           merge-multiple: true
       - run: |
-          ls wh | wc -l
+          ls wh | wc -l; mkdir -p tools/depo-lep-ot/paket; tar czf tools/depo-lep-ot/paket/wh.tgz wh
           python3 tools/depo-lep-ot/yap.py wh tools/depo-lep-ot/paket
           gzip -9 tools/depo-lep-ot/paket/*.json.tmp 2>/dev/null || true
           cd tools/depo-lep-ot/paket && for f in lexora-*.json; do gzip -9 -c $f > $f.gz && rm $f; done && ls -la
