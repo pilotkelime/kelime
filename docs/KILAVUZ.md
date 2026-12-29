@@ -140,6 +140,7 @@ Cümle, sayfa ve kaydırma modları bütün dillerde aynı görünür ve aynı d
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 29.12 | v1169 | Gece öğrenmesi: karar, hüküm, duyuru + on → hakkında (tarihte değil); to + dava açmak, geciktirmek, tanımlamak gibi 6 fiil → -mek; 15 yeni öbek önerisi (14 İngilizce, 1 Almanca) | anlamsec.js `lxRule`; phr-en.txt, phr-de.txt; test karar-denklemi-v1163 | O82 O92 |
 | 28.12 | v1168 | Öbek kelimeleri arasındaki ince çizgi telefonun ekran yoğunluğunda da kalktı. v1159 kelimeleri 1 px üst üste bindirmişti; kesirli yoğunlukta (S26 Ultra 3.75, 2.625) bu yetmiyordu, kenar pikseli sayfa rengine karışıp açık/koyu bir çizgi bırakıyordu. Biniş 2 px, kelime altı anlam yeniden ortada. Bütün modlarda ve dillerde aynı. v1159 testi o güne dek CI’da hiç geçmemişti, şimdi 3.75 de ölçülüyor | lexora-theme.css (`.w.ph.ph-x`, `--pgap`); tests/obek-dikis-v1159 | O4, O89 |
 | 28.12 | v1165 | Cümlede iki kez geçen edatta (in … in) her geçiş kendi görevini yazıyor | lingq.js `lxCtxRec`, `ctxMean`; library.js `lessonWordRows`; test iki-edat-v1165 | O66 O90 |
 | 28.12 | v1164 | Haftalık öğrenme her geceye alındı; hazır derslerdeki yanlışlar güvenli kapıdan düzeltiliyor, yalnız şüpheli satırlar okunuyor | tools/anlam/gece.py; anlamdepo.js `put`, `apply`; test gece-duzeltme-v1164 | O92 O86 O91 |
