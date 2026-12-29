@@ -5862,7 +5862,7 @@ body.vlmode #v .vlhead.lq5{margin-left:-6px!important;margin-right:-6px!importan
 #plhost .plbg{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0 0;color:var(--muted);font-size:.78rem;line-height:1.3;text-align:center}
 #plhost .plbg .lx-i{flex:0 0 15px;width:15px;height:15px}
 /* küçük oynatıcı: kapak, ad, oynat, sonraki, kapat; üstte ince ilerleme çizgisi; ada dokununca büyür */
-#plhost.mini{bottom:calc(92px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;min-height:88px;box-sizing:border-box;padding:12px 6px 12px 10px;border-radius:20px}
+#plhost.mini{bottom:calc(108px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;min-height:88px;box-sizing:border-box;padding:12px 6px 12px 10px;border-radius:20px}
 #plhost.mini .plbar{display:block;position:absolute;left:0;right:0;top:0;height:3px;background:var(--line)}
 #plhost.mini .plbar i{display:block;height:100%;width:0;background:var(--ac);transition:width .9s linear}
 #plhost.mini .plv{order:1;flex:0 0 112px;width:112px;height:63px;aspect-ratio:auto;max-height:none;border-radius:12px}
