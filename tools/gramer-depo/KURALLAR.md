@@ -30,6 +30,8 @@ Bir soru = dersteki bir cümle + cümlenin içinden çıkarılan bir parça (cev
 ## Açıklama
 - Türkçe, tek cümle, 12–150 karakter, nokta ile biter. Kuralı söyler, cevabı da içerebilir ("weil yan cümlesinde çekimli fiil sona gider.").
 - Emin olmadığın kuralı yazma; emin değilsen soruyu çıkar.
+- Kuralı belirleyen sözü adıyla söyle (fiil, edat, bağlaç): "mit Dativ ister: mit dem Bus." "Bir hâl gerekir" demek yetmez.
+- Terimin Türkçe karşılığını parantezde yazma: uygulama ekranda ekler (G17: Akkusativ (-i hâli)). Terimi Almanca/İngilizce adıyla yaz: Akkusativ, Dativ, Genitiv, Perfekt, past simple.
 
 ## Neden (her yanlış seçenek için)
 - Pilot yanlış seçince ekranda "Neden … değil?" altında bu cümle görünür. Türkçe, tek kısa cümle, 8–120 karakter, küçük harfle başlar, nokta ile biter.

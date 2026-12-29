@@ -5958,3 +5958,26 @@ body.vlmode.lx-full .vctl.vlctl>button.vlfs-play:not(#_) .plspin{width:18px;heig
 .plsheet .plseg button[aria-pressed=true]{border-color:var(--ac);background:var(--ac);color:#fff}
 .plsheet .plseg button:disabled{opacity:.42}
 #plhost .plt .plslp{color:var(--ac);font-weight:700}#plhost .plt .plslp .lx-i{width:14px;height:14px;margin:0 4px 0 0;vertical-align:-2px}
+
+/* v1177 (G17, Pilot 29.12: "akuzatif (-i hâli) gibi biraz daha açıklayıcı"): terimin Türkçe karşılığı, "Kuralı öğren" düğmesi ve kısa öğrenme kartı */
+#v .gr-trm,.gr-learn-sheet .gr-trm{font-weight:600;font-style:normal;color:var(--muted);font-size:.9em;white-space:nowrap}
+#v .gr-tip b .gr-trm{font-weight:650}
+#v #sf .gr-learn:not(#_){display:flex;align-items:center;justify-content:center;gap:7px;justify-self:center;max-width:100%;min-height:40px;margin:2px auto 0;padding:4px 14px;border:1px solid color-mix(in srgb,var(--ac) 34%,transparent);border-radius:999px;background:color-mix(in srgb,var(--ac) 8%,var(--card,#fff));color:var(--ink);box-shadow:none;font-size:14px;font-weight:600;line-height:1.2;visibility:hidden}
+#v .sm.ansd #sf .gr-learn:not(#_){visibility:visible}
+#v #sf .gr-learn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#v #sf .gr-learn b{color:var(--ac);font-weight:750}
+#v #sf .gr-learn svg{flex:none;width:18px;height:18px;color:var(--ac)}
+#v #p.fit1 #sf .gr-learn:not(#_){min-height:36px;padding:2px 12px;font-size:13px}
+#sh .gr-learn-sheet h2 .gr-trm{display:block;margin-top:2px;font-size:14px;white-space:normal}
+#sh .gr-learn-sheet .grl-body{display:grid;gap:11px;padding:12px 2px 4px;font-size:15px;line-height:1.42;color:var(--ink)}
+#sh .gr-learn-sheet .grl-top{margin:0;padding:8px 11px;border-radius:12px;background:color-mix(in srgb,#ffc21a 14%,var(--card));border:1px solid color-mix(in srgb,#e0a100 30%,transparent);font-weight:600}
+#sh .gr-learn-sheet .grl-r{margin:0}#sh .gr-learn-sheet .grl-r b{display:block;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ac);margin-bottom:1px}
+#sh .gr-learn-sheet .grl-tbw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+#sh .gr-learn-sheet .grl-tb{width:100%;border-collapse:collapse;font-size:14px;text-align:center}
+#sh .gr-learn-sheet .grl-tb th,#sh .gr-learn-sheet .grl-tb td{padding:6px 4px;border-bottom:1px solid var(--line)}
+#sh .gr-learn-sheet .grl-tb tr:last-child>*{border-bottom:0}
+#sh .gr-learn-sheet .grl-tb thead th{font-size:12px;font-weight:700;color:var(--muted)}
+#sh .gr-learn-sheet .grl-tb tbody th{text-align:left;padding-left:9px;font-weight:750;white-space:nowrap}#sh .gr-learn-sheet .grl-tb tbody th small{display:block;font-size:11px;font-weight:600;color:var(--muted)}
+#sh .gr-learn-sheet .grl-tb tr.hl>*{background:color-mix(in srgb,var(--ac) 14%,var(--card));color:var(--ink)}#sh .gr-learn-sheet .grl-tb tr.hl th{color:var(--ac)}
+#sh .gr-learn-sheet .grl-nt{margin:-4px 0 0;font-size:13px;color:var(--muted)}
+#sh .gr-learn-sheet .grl-ex{margin:0;padding:8px 11px;border-left:3px solid var(--ac);border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--ink) 4%,var(--card))}#sh .gr-learn-sheet .grl-ex b{display:block;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+#sh .gr-learn-sheet .grl-ak{display:flex;gap:8px;align-items:flex-start;margin:0;padding:8px 11px;border-radius:12px;background:color-mix(in srgb,#1f9d55 10%,var(--card))}#sh .gr-learn-sheet .grl-ak svg{flex:none;width:20px;height:20px;margin-top:1px;color:#c48a00}:root[data-theme="dark"] #sh .gr-learn-sheet .grl-ak svg{color:#ffd35c}
