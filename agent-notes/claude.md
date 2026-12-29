@@ -2389,3 +2389,10 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - v1185: gramerogret.js `mark(tb,x,pick)` genel tabloda satır başı = cevap kelimesi (tek eşleşme) → hr, seçilen → pr. `gloss` RX'e (?!I) eklendi (Partizip I / Konjunktiv I, II'nin içinde eşleşmesin) ve ardında gr-trm span varsa ikinci karşılık eklenmez.
 - v1189 (29.12): Kuralı öğren tam ekran (#sh top:0 100dvh, z 60), başlık bandı sticky, .grl-sec/.grl-h bölümleri, .grl-r.c0-3 renkli satırlar, .grl-sw yanlış➜doğru çipleri, lg() renk anahtarı; test odak-v1184'e eklendi.
 - v1190 (29.12): .grl-sw.v alt alta çipler (uzunluk toplamı >16), çip varken qw 'Neden değil?', 🔹 yerine numara (.grl-no).
+
+## v1191 sayfa modunda sığmayan tek cümle kayar (O29, Pilot 29.12)
+- library.js `rdOver(box)`: readPaged sonunda ve taşma gözcüsünde (chk) çağrılır; scrollHeight > clientHeight ise #txt'e `data-rdov` (CSS: overflow-y auto, altta mask solması; sona gelince `data-rdend`). Sınıf değil öznitelik: gözcünün attributeFilter'ı 'class' izliyor, kaydırma her seferinde yeniden ölçüm başlatmasın.
+- `rdOverFollow(w)` rdPen döngüsünde: okunan kelime kutu dışındaysa kutu kayar (elle dokunmadan 3,5 sn sonra). rdSay'de data-rdov varken scrollIntoView 'start'.
+- Sesli/videolu sayfa modu sütunlu; uzun cue iki sayfaya bölünüyor (kayıp yok), oraya kaydırma eklenmedi.
+- Yerel tarayıcı: npm'den @sparticuz/chromium@131 + playwright@1.49, sarmalayıcı ile (single-process, headless, use-gl, disable-speech-api argümanları çıkarılarak) testler bu oturumda yerelde koştu. PLAYWRIGHT_PATH=<shim>.
+- Test: sayfa-kaydir-ceviri-v1191 (en/de/ru) + 19 sayfa/okuma testi geçti; compact-reader-play önceden de kalıyor. Telefonda GÖRÜLMEDİ.

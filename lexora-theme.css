@@ -6083,3 +6083,8 @@ body.study-focus #sh.study-settings-host:has(.gr-learn-sheet){top:0;bottom:0;lef
 #sh .gr-learn-sheet .grl-sw>b::before{content:'➜'}
 #sh .gr-learn-sheet .grl-sw.v{flex-direction:column;gap:4px}#sh .gr-learn-sheet .grl-sw.v>b::before{content:'⬇'}#sh .gr-learn-sheet .grl-sw.v>b{font-size:17px;line-height:1}
 #sh .gr-learn-sheet .grl-r b .grl-no{background:var(--rc);color:var(--card);font-size:13px;font-weight:900;box-shadow:none}
+
+/* v1191 (O29): sayfa modunda tek cümle çevirisiyle sayfadan uzunsa sayfa kendi içinde kayar; altta solma kaydırılacak yer olduğunu gösterir */
+body.rdpagemode #v #txt[data-rdov]{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+body.rdpagemode #v #txt[data-rdov]::-webkit-scrollbar{display:none}
+body.rdpagemode #v #txt[data-rdov]:not([data-rdend]){-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
