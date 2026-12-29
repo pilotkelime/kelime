@@ -132,7 +132,7 @@ const lsnMatch=list=>{const u=w=>lsnStudy().used.get(w)||0;return list.map((w,i)
 function lxOrd(list){const m=ordNow();if(m==='lesson'||m==='rnd'&&false)return list;const imp=w=>{let v=LXIMPC.get(w);if(v===undefined){v=lxImp([(w.l||'en')+':',w])+(w.cfx?0:5e7);LXIMPC.set(w,v)}return v};
  if(m==='rnd')return mix(list);const a=list.map((w,i)=>[w,i,imp(w)]);
  const L=lsnStudy(),lv=w=>L&&L.lv&&L.lv.get(w)||w.lv||1,lp=w=>L?-((w.sc&&w.sc.lapses)||0):0;a.sort(m==='level'?((x,y)=>(lv(x[0])-lv(y[0]))||(lp(x[0])-lp(y[0]))||(x[2]-y[2])||x[1]-y[1]):((x,y)=>(x[2]-y[2])||x[1]-y[1]));return a.map(x=>x[0])}
-function pool(){const l=pool0();return so().star?l.filter(isStar):l}
+function pool(){let l=pool0();/* v1205 (M17): ana sayfadaki planın 'Dünkü hatalar' satırı yalnız o kelimelerle açar; başka deste açılınca biter */const O=window.lxPlanOnly;if(O&&tab=='study'&&!lessonWordStudy&&studyDeck===O.d)l=l.filter(w=>O.w.has(w));return so().star?l.filter(isStar):l}
 /* v1179 (planın 2. adımı, G10 ile aynı kutu): Öğren, Zayıf ve Boşluk'ta yanlış seçilince (ya da Bilmiyorum'da) seçenekler küçük düğme olur: doğrusu yeşil ✓, seçilen kırmızı ✕, ötekiler “?”. Dokunulanın anlamı kutuda yazar: “agree = katılmak”, altında doğrusu ve kartın ipucu. Bilgi kartın kendi anlamından ve ipucundan gelir, yapay zekâ yok. */
 function woBox(opts,w,sel,lab,next){const n=opts.length,L=opts.map(o=>String(lab(o)||'')),mx=Math.max(...L.map(t=>t.length)),cols=n===3?3:n===2?2:mx<=8?4:2,m=o=>{try{return String(defOf(o)||'')}catch(_){return''}},h=String(w&&w.hint||'').trim(),
  ln=(o,ok)=>`<b class="wo-l ${ok?'ok':'no'}"><i aria-hidden="true">${ok?'✓':'✕'}</i> ${studyHW(o)}${m(o)?' = '+esc(m(o)):''}</b>`,

@@ -1136,7 +1136,7 @@ function grPickLv(l,u){const S=grSt(l),B=grBank(l),T=grTopics(l).filter(t=>!S.of
  if(!cur.length&&rest.length){const lo=rest.filter(t=>lv(t)<u),P=lo.length?lo:rest,m=lo.length?Math.max(...P.map(lv)):Math.min(...P.map(lv));cur=P.filter(t=>lv(t)===m)}
  const low=rest.filter(t=>!cur.includes(t)&&lv(t)<u),up=rest.filter(t=>!cur.includes(t)&&lv(t)===u+1);
  take(gap,Math.min(4,gap.length*2));for(const it of grProbe(l,low,new Set(gap.map(lv)),3)){used.add(it);out.push(it)}take(up,1);take(cur,GR_N);take(T,GR_N);return mix(out).slice(0,GR_N)}
-function grPick(l){const S=grSt(l);if(!S.ul&&(S.en||0)<10){const P=grPlace(l);if(P.length)return P}return grPickLv(l,grUL(l))}
+function grPick(l){const S=grSt(l);/* v1205 (M17): ana sayfadaki plandan zayıf konuya dokununca tur o konuyla başlar */const F=window.__grFocus;window.__grFocus=null;if(F&&F.l===l){const B=grBank(l).filter(x=>x.tp===F.tp);if(B.length)return mix(B).slice(0,GR_N)}if(!S.ul&&(S.en||0)<10){const P=grPlace(l);if(P.length)return P}return grPickLv(l,grUL(l))}
 function gramPlay(p){const l=gramLang();if(!GR[l]){p.innerHTML=`<div class="box">Gramer soruları şimdilik İngilizce ve Almanca için hazır. ${esc(LNAME[l]||l)} sonra eklenecek.</div>`;return}
  /* v1022: dersin hazırlanmış soruları belleğe alınmamışsa önce alınır (bir kez); gelince tur baştan kurulur */try{const s=lessonWordStudy,x=s&&s.lesson&&!s.dict&&s.lesson.l===l?s.lesson:null;if(x&&window.lxGramDepo&&lxGramDepo.have(x)===null){lxGramDepo.note(x);lxGramDepo.warm(x).then(r=>{if(r&&r.length&&q&&q.sm==='gram'&&q.i===0&&!q.done&&tab==='study'&&mode==='gram'){q=null;draw()}})}}catch(_){}
  if(!q||q.sm!=='gram'||q.gr!==l)q={sm:'gram',gr:l,list:grLessonPick(l)||grPick(l),i:0,ok:0,bad:0,res:{}};
@@ -1161,7 +1161,7 @@ function gramAns(j){if(!q||q.sm!=='gram'||q.done)return;const x=q.cur,l=q.gr,S=g
   // aynı kural başka bir cümleyle iki soru sonra yeniden gelir
   const more=mix(grBank(l).filter(y=>y.tp===x.tp&&!q.list.includes(y)))[0];if(more&&q.list.length<GR_N+4)q.list.splice(Math.min(q.list.length,q.i+3),0,more)}
  /* v1077 (G15): seviyenin altındaki konuda yanlış = boşluk; o konu sonraki turlarda öne alınır, dört doğru üst üste boşluğu kapatır */{const U=grUL(l),tp=String(x.tp||'');if(U>=0&&!tp.startsWith('L-')){if(!ok&&(grTpLv(l,tp)<U||grTpLv(l,tp)===U&&T.c===0/* kendi seviyesinde iki yanlış üst üste */)){if(!T.gap)(q.gapNew=q.gapNew||[]).push(tp);T.gap=1;T.g=0}else if(ok&&T.gap){T.g=(T.g||0)+1;if(T.g>=4){delete T.gap;delete T.g}}else if(!ok&&T.gap)T.g=0;grEst(l,x,ok);if(!ok)grEase(l)}}
- T.n=(T.n||0)+1;/* v1081: konu kaç kez soruldu (yoklama sırası) */
+ T.n=(T.n||0)+1;try{S.dd=dkey()}catch(_){}/* v1205: planda gramer bugün yapıldı */ /* v1081: konu kaç kez soruldu (yoklama sırası) */
  const R=q.res[x.tp]=q.res[x.tp]||[0,0];R[ok?0:1]++;save();
  $('#sf').innerHTML=grResHtml(x,l,j);/* sıkışık yerleşimle ölçüldüyse öyle kalır: yoksa cümle 2–3 px oynuyordu */if(!$('#p').classList.contains('fit1'))lFit();
  /* v1167 (G16): kilit kelime sağ üstte balonda */try{if(window.lxGrBalon)lxGrBalon(x,l)}catch(_){}

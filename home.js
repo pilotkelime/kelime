@@ -210,6 +210,41 @@
     return { en:names[index][0], tr:names[index][1], min, next, progress:next ? Math.min(100,Math.round(100*(n-min)/(next-min))) : 100 };
   }
 
+  // v1205 (M17, yeni öneriler 4. madde): "Bugünkü plan": günün dört işi tek kartta. Tekrar ve ders yalnız durum gösterir (düğmeleri hemen yukarıda: Tekrara başla, Çalışmaya devam et; aynı düğme iki kez olmaz). Gramer (zayıf konu) ve dünkü hatalar dokununca açılır. Yeni ekran yok (M1).
+  function lxPlanMist(l) {
+    const out = [], now = new Date(), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(), y0 = t0 - 864e5, R = D.revlog || [], wrong = new Set(), again = new Set();
+    for (let i = R.length - 1; i >= 0; i--) { const r = R[i]; if (!r || r.t < y0) break; if (!r.k || r.k.slice(0, l.length + 1) !== l + ':') continue; if (r.t >= t0) again.add(r.k); else if (r.e === 1) wrong.add(r.k); }
+    for (const k of wrong) { const w = D.words[k]; if (w && w.s == 1 && !w.susp && !again.has(k)) out.push(k); }
+    return { all: wrong.size, keys: out };
+  }
+  function lxPlanGram(l) {
+    if (typeof GR === 'undefined' || !GR[l] || typeof grSt !== 'function') return null;
+    const S = grSt(l), dk = typeof dkey === 'function' ? dkey() : '', T = (typeof grTopics === 'function' ? grTopics(l) : []).filter((t) => !S.off[t.id]), st = (t) => S.t[t.id] || {};
+    const gap = T.filter((t) => st(t).gap), weak = T.filter((t) => (st(t).n || 0) >= 4 && (st(t).lv || 1) <= 2).sort((a, b) => (st(a).lv || 1) - (st(b).lv || 1) || (st(b).n || 0) - (st(a).n || 0));
+    const top = gap[0] || weak[0] || null;
+    return { done: S.dd === dk, tp: top && top.id, name: top && top.name };
+  }
+  window.lxPlanGo = function (kind) {
+    const l = typeof lang === 'function' ? lang() : D.lang, deck = '@L:' + l;
+    if (kind === 'gram') { const g = lxPlanGram(l); window.__grFocus = g && g.tp ? { l, tp: g.tp } : null; studyDeckOpen(encodeURIComponent(deck)); mode = 'gram'; q = null; draw(); return; }
+    const m = lxPlanMist(l), ws = m.keys.map((k) => D.words[k]).filter(Boolean);
+    if (!ws.length) return;
+    studyDeckOpen(encodeURIComponent(deck)); window.lxPlanOnly = { d: deck, w: new Set(ws) }; mode = 'learn'; q = null; draw();
+  };
+  function lxPlanHtml(l, dk, due) {
+    const rd = typeof dayVal === 'function' ? (dayVal(dk, 'rd', l) || 0) + (dayVal(dk, 'lt', l) || 0) : 0;
+    const g = lxPlanGram(l), m = lxPlanMist(l), n = (x) => x.toLocaleString('tr');
+    const rows = [
+      { t: 'Tekrar', d: !due, m: due ? n(due) + ' kart bekliyor' : 'Bugünün kartları bitti' },
+      { t: 'Ders', d: rd > 0, m: rd > 0 ? 'Bugün okudun' : 'Kaldığın dersten biraz oku' },
+    ];
+    if (g) rows.push({ t: 'Gramer', d: g.done, m: g.done ? 'Bugün tur yaptın' : g.name ? 'Zayıf konu: ' + g.name : 'Kısa bir tur', go: g.done ? '' : 'gram' });
+    rows.push({ t: 'Dünkü hatalar', d: !m.keys.length, m: !m.all ? 'Dün hata yok' : m.keys.length ? n(m.keys.length) + ' kelime yeniden çalışılacak' : 'Hepsini bugün yeniden çalıştın', go: m.keys.length ? 'mist' : '' });
+    const dn = rows.filter((r) => r.d).length, all = dn === rows.length;
+    const row = (r) => { const inner = `<span class="lx-plan-st" aria-hidden="true">${r.d ? lxIcon('check', 'solo') : ''}</span><span class="lx-plan-tx"><b>${lxEsc(r.t)}</b><small>${lxEsc(r.m)}</small></span>`; return r.go ? `<button type="button" class="lx-plan-row${r.d ? ' done' : ''}" data-plan="${r.go}" onclick="lxPlanGo('${r.go}')" aria-label="${lxEsc(r.t + ': ' + r.m)}">${inner}<span class="lx-chev" aria-hidden="true">›</span></button>` : `<div class="lx-plan-row${r.d ? ' done' : ''}" role="listitem" aria-label="${lxEsc(r.t + ': ' + r.m + (r.d ? ', bitti' : ''))}">${inner}</div>`; };
+    return `<section class="lx-plan${all ? ' all' : ''}" aria-label="Bugünkü plan"><div class="lx-plan-h"><b>${all ? 'Bugünkü plan tamam' : 'Bugünkü plan'}</b><span>${dn} / ${rows.length}</span></div><div class="lx-plan-rows" role="list">${rows.map(row).join('')}</div></section>`;
+  }
+
   window.lxRenderHome = function lxRenderHome() {
     if (D && D.bk !== undefined) { try { delete D.bk; save(); } catch (e) {} } // eski Bilgi Kartları ayarı (kaldırıldı)
     if (typeof D === 'undefined') return '';
@@ -302,6 +337,7 @@
         </div>
         </div>
 
+${lxPlanHtml(l, dk, due)}
 ${wotdDone ? '' : `<div class="lx-wotd">
           <button type="button" class="lx-wotd-main" onclick="lxOpenDailyWord()" aria-label="Günün kelimesini aç: ${lxEsc(wotd.word)}">
             <div class="lx-wotd-thumb">
