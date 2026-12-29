@@ -41,4 +41,12 @@ assert(/Kuralı öğren/.test(c.lxGrLearnBtn(sp,'de','spreche')));
 {const q={tp:'prep',name:'in · on · at',pre:'We usually get up early ',ans:'in',post:' the morning.',opts:['at','to','on','in'],tr:'Sabahları erken kalkarız.',ex:'Günün bölümleri: in the morning.'};const h=c.lxGrLearnHtml(c.lxGrLearn(q,'en'),'en',q,'at');assert(/<tr class="hl"><th scope="row">in/.test(h),'in satırı yeşil değil');assert(/<tr class="pk"><th scope="row">at/.test(h),'at satırı kırmızı değil')}
 // Partizip I terimi Partizip II'nin içinde eşleşip çift karşılık eklemesin
 {const g=c.lxGrGloss('Partizip II’de bitişik, Partizip I ise','de');assert.equal((g.match(/gr-trm/g)||[]).length,2,g);assert(!/sıfat fiil\)<\/span> <span class="gr-trm">\(fiilin/.test(g),g);assert.equal(c.lxGrGloss(g,'de'),g,'ikinci geçişte yeni karşılık eklendi')}
+// v1189: yanlış → doğru çipleri, bölüm başlıkları, renk anahtarı, renkli kural satırları
+{const q={tp:'prep',name:'in · on · at',pre:'We usually get up early ',ans:'in',post:' the morning.',opts:['at','to','on','in'],tr:'Sabahları erken kalkarız.'};const h=c.lxGrLearnHtml(c.lxGrLearn(q,'en'),'en',q,'at');
+ assert(/class="grl-sw"[^>]*><span class="no"><i aria-hidden="true">✕<\/i>at<\/span><b aria-hidden="true">➜<\/b><span class="yes"><i aria-hidden="true">✓<\/i>in<\/span>/.test(h),'çipler yok');
+ assert(/grl-h"><i aria-hidden="true">📋<\/i> Tablo/.test(h)&&/class="grl-lg"><span class="ok">doğrusu<\/span><span class="pk">senin seçimin/.test(h),'tablo başlığı / anahtar yok');
+ const h2=c.lxGrLearnHtml(c.lxGrLearn(q,'en'),'en',q,'in');assert(!/grl-sw/.test(h2)&&!/senin seçimin/.test(h2),'doğru cevapta çip / kırmızı anahtar olmamalı');
+ const h3=c.lxGrLearnHtml(c.lxGrLearn(sp,'de'),'de',sp,'spricht');assert(!/grl-sw/.test(h3));
+ const pp={tp:'pass',name:'Passive',pre:'The car ',ans:'was repaired',post:' yesterday.',opts:['was repaired','repaired','is repair','repairing']};const h4=c.lxGrLearnHtml(c.lxGrLearn(pp,'en'),'en',pp,'repaired');
+ assert(/📖<\/i> Kural/.test(h4)&&/class="grl-r( fm)? c0"/.test(h4)&&/class="grl-r( fm)? c1"/.test(h4),'kural satırları renkli değil')}
 console.log(`PASS gramer-odak-v1184 (${n} soru, ${nf} soruda kelimenin kendi tablosu)`);

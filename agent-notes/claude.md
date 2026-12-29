@@ -2387,3 +2387,4 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - CSS: `#sh.study-settings-host:has(.gr-learn-sheet)` 94dvh, kendi içinde kayar.
 - tests/gramer-odak-v1184.cjs bütün soruları dolaşır (tablo varsa cevap tabloda ve işaretli; HTML dengeli). Ekran testi burada çalışmadı (tarayıcı yok).
 - v1185: gramerogret.js `mark(tb,x,pick)` genel tabloda satır başı = cevap kelimesi (tek eşleşme) → hr, seçilen → pr. `gloss` RX'e (?!I) eklendi (Partizip I / Konjunktiv I, II'nin içinde eşleşmesin) ve ardında gr-trm span varsa ikinci karşılık eklenmez.
+- v1189 (29.12): Kuralı öğren tam ekran (#sh top:0 100dvh, z 60), başlık bandı sticky, .grl-sec/.grl-h bölümleri, .grl-r.c0-3 renkli satırlar, .grl-sw yanlış➜doğru çipleri, lg() renk anahtarı; test odak-v1184'e eklendi.

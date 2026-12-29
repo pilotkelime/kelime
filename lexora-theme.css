@@ -6041,3 +6041,42 @@ body.study-focus #sh.study-settings-host:has(.gr-learn-sheet){top:auto;height:94
 :root[data-theme="dark"] #sh .gr-learn-sheet .grl-tbw.fx tr.hl th{color:#5fd896}
 #sh .gr-learn-sheet .grl-cap{display:block;padding:4px 9px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);text-align:center}
 #sh .gr-learn-sheet .grl-tb td{overflow-wrap:anywhere}
+/* v1189 (G17): "Kuralı öğren" tam ekran açılır (üst çubuk görünür, kart kendi içinde akıcı kayar, yalnız ✕ ile kapanır) ve daha görsel:
+   renkli başlık bandı, bölüm başlıkları (📖 Kural · 📋 Tablo), her kural satırı ayrı renkli baloncuk, yanlış → doğru çipleri, renk anahtarı,
+   örnek konuşma balonu, Akılda tut not kâğıdı. Bütün diller ve gramer türleri aynı biçimde. */
+body.study-focus #sh.study-settings-host:has(.gr-learn-sheet){top:0;bottom:0;left:0;right:0;width:100%;max-width:none;height:100dvh;max-height:100dvh!important;margin:0;padding:0 0 calc(18px + env(safe-area-inset-bottom));border:0;border-radius:0;z-index:60;box-shadow:none;overflow-y:auto;overflow-x:hidden}
+#sh .gr-learn-sheet{max-width:720px;margin:0 auto}
+#sh .gr-learn-sheet>header{padding:calc(12px + env(safe-area-inset-top)) 14px 14px;border-bottom:0;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 24%,var(--card)),color-mix(in srgb,#8a4fd1 14%,var(--card)));border-radius:0 0 22px 22px;box-shadow:0 6px 18px #0a14261f}
+#sh .gr-learn-sheet>header h2{font-size:22px;line-height:1.2}
+#sh .gr-learn-sheet>header button{background:color-mix(in srgb,var(--card) 78%,transparent);border:1px solid var(--line)}
+#sh .gr-learn-sheet .grl-emo{width:52px;height:52px;border-radius:18px;font-size:28px;background:var(--card);box-shadow:0 3px 10px #0a142622}
+#sh .gr-learn-sheet .grl-body{gap:14px;padding:14px 14px 6px;font-size:15.5px}
+#sh .gr-learn-sheet .grl-qs{font-size:19px}
+#sh .gr-learn-sheet .grl-sw{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:2px 0}
+#sh .gr-learn-sheet .grl-sw>span{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:5px 13px;border-radius:999px;font-size:17px;font-weight:800;overflow-wrap:anywhere}
+#sh .gr-learn-sheet .grl-sw>span i{font-style:normal;font-size:13px}
+#sh .gr-learn-sheet .grl-sw .no{background:color-mix(in srgb,#d93a3a 14%,var(--card));color:#c22f2f;border:1.5px solid color-mix(in srgb,#d93a3a 40%,transparent);text-decoration:line-through;text-decoration-thickness:2px}
+#sh .gr-learn-sheet .grl-sw .yes{background:color-mix(in srgb,#1f9d55 18%,var(--card));color:#157a43;border:1.5px solid color-mix(in srgb,#1f9d55 45%,transparent)}
+#sh .gr-learn-sheet .grl-sw>b{font-size:20px;color:var(--muted)}
+:root[data-theme="dark"] #sh .gr-learn-sheet .grl-sw .no{color:#ff8a8a}:root[data-theme="dark"] #sh .gr-learn-sheet .grl-sw .yes{color:#5fd896}
+#sh .gr-learn-sheet .grl-sec{display:grid;gap:9px}
+#sh .gr-learn-sheet .grl-h{display:flex;align-items:center;gap:7px;margin:4px 0 0;font-size:14px;font-weight:800;letter-spacing:.03em;color:var(--ink)}
+#sh .gr-learn-sheet .grl-h::after{content:'';flex:1;height:1px;background:var(--line)}
+#sh .gr-learn-sheet .grl-h>i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:10px;background:color-mix(in srgb,var(--ac) 12%,var(--card));font-size:15px}
+#sh .gr-learn-sheet .grl-r{--rc:var(--ac);position:relative;display:grid;gap:3px;margin:0;padding:10px 12px 10px 14px;border-radius:16px;background:color-mix(in srgb,var(--rc) 7%,var(--card));border:1px solid color-mix(in srgb,var(--rc) 24%,transparent);border-left:5px solid var(--rc)}
+#sh .gr-learn-sheet .grl-r.c1{--rc:#8a4fd1}#sh .gr-learn-sheet .grl-r.c2{--rc:#e08a00}#sh .gr-learn-sheet .grl-r.c3{--rc:#2f6fd6}
+#sh .gr-learn-sheet .grl-r b{display:flex;align-items:center;gap:6px;margin:0;color:var(--rc)}
+#sh .gr-learn-sheet .grl-r b .grl-em{display:grid;place-items:center;width:26px;height:26px;margin:0;border-radius:50%;background:var(--card);font-size:14px;box-shadow:0 1px 4px #0a14261c}
+:root[data-theme="dark"] #sh .gr-learn-sheet .grl-r.c1{--rc:#c39bff}:root[data-theme="dark"] #sh .gr-learn-sheet .grl-r.c2{--rc:#ffc266}:root[data-theme="dark"] #sh .gr-learn-sheet .grl-r.c3{--rc:#7fb0ff}
+#sh .gr-learn-sheet .grl-fh{margin:4px 0 0}
+#sh .gr-learn-sheet .grl-tbw{border-radius:16px;box-shadow:0 3px 12px #0a142614}
+#sh .gr-learn-sheet .grl-tb{font-size:15px}#sh .gr-learn-sheet .grl-tb th,#sh .gr-learn-sheet .grl-tb td{padding:8px 5px}
+#sh .gr-learn-sheet .grl-tb thead th{background:color-mix(in srgb,var(--ac) 8%,var(--card))}
+#sh .gr-learn-sheet .grl-lg{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:-2px 0 0;font-size:12.5px;color:var(--muted)}
+#sh .gr-learn-sheet .grl-lg span::before{content:'';display:inline-block;width:11px;height:11px;margin-right:5px;border-radius:4px;vertical-align:-1px}
+#sh .gr-learn-sheet .grl-lg .ok::before{background:color-mix(in srgb,#1f9d55 55%,var(--card))}#sh .gr-learn-sheet .grl-lg .pk::before{background:color-mix(in srgb,#d93a3a 50%,var(--card))}
+#sh .gr-learn-sheet .grl-ex{position:relative;margin:6px 0 0 10px;padding:10px 13px;border:1px solid var(--line);border-left:1px solid var(--line);border-radius:16px 16px 16px 4px;background:color-mix(in srgb,var(--ac) 6%,var(--card))}
+#sh .gr-learn-sheet .grl-ex::before{content:'';position:absolute;left:-7px;bottom:6px;width:12px;height:12px;background:inherit;border-left:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+#sh .gr-learn-sheet .grl-ak{padding:12px 13px;border-radius:4px 16px 16px 16px;background:color-mix(in srgb,#ffc21a 20%,var(--card));border:1px solid color-mix(in srgb,#e0a100 34%,transparent);box-shadow:0 4px 12px #a8780014;font-size:15px}
+#sh .gr-learn-sheet .grl-ak svg{width:24px;height:24px}
+#sh .gr-learn-sheet .grl-top{border-radius:16px}
