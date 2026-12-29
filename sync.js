@@ -425,7 +425,7 @@ async function runUnlocked(say,interactive,policy,recovering,mode){
     if(d==='L'){fin[k]=l;if(rrChanged&&lrh[k]!==rh2)diff=true}else if(d==='R'){fin[k]=r;restOps.push([k,r,lrh[k]])}else if(rrChanged&&r!==undefined)diff=true}
    let nh=rrHash;if(!rr||diff||(!rrChanged&&restLocalChanged)){const str=JSON.stringify(fin);nh=h53(str);await put('rest',str,'application/json',rr&&rr.id,{h:nh})}
    base.rv=nh;base.rh={};for(const k in fin)base.rh[k]=own[k]||hj(fin[k]);base.cn=Array.isArray(fin.courses)?fin.courses.length:0;base.lg=fin.log?JSON.parse(JSON.stringify(fin.log)):null}
-  for(const[k,v,h]of restOps){if(hj(D[k])!==h){if(LR[k]&&statOp(k,v,LR.log))applied++;continue}D[k]=v;applied++}restOps=[];try{if(typeof lxModelsHeal==='function')lxModelsHeal()}catch(e){}
+  {/* v1196: başka cihazın günlük kaydı açık dersin istatistiğine eklenmesin */const sl=restOps.some(o=>o[0]==='log')&&typeof window.lxSesSync==='function';if(sl)lxSesSync();for(const[k,v,h]of restOps){if(hj(D[k])!==h){if(LR[k]&&statOp(k,v,LR.log))applied++;continue}D[k]=v;applied++}if(sl)lxSesRebase(D.log)}restOps=[];try{if(typeof lxModelsHeal==='function')lxModelsHeal()}catch(e){}
   if(rrChanged||restLocalChanged)await ckpt();
   // 1) kelimeler
   say('Kelimeler karşılaştırılıyor…');await sleep(20);
@@ -530,9 +530,9 @@ async function runUnlocked(say,interactive,policy,recovering,mode){
     for(const x of live){for(const d in x.a||{})a[d]=Math.max(a[d]||0,x.a[d]);a[x.d]=Math.max(a[x.d]||0,x.n);bs.push(...(x.b||[]),hv(x.v))}
     const u=[...new Set([...(raw[k]?[raw[k]]:[]),...bs,b])];news.set(k,{v:k in fin?fin[k]:null,b:u.length>14?[u[0],...u.slice(-13)]:u,a,n:NX,t:Date.now(),...(whole?{w:nh}:{})})}
    const commit=()=>{
-   for(const[k,v0,h]of sops){let v=v0;const now=D.words[k];
+   for(const[k,v0,h]of sops){let v=v0;const now=D.words[k],s0=typeof wordSt==='function'?wordSt(now):0;
     if(hj(now)!==h){if(now===undefined)continue;/* gönderim sürerken bu kelime telefonda da değişti: iki değişiklik birleşir, birleşemezse telefondaki kalır */v=v0&&was[k]?mergeWord(now,JSON.parse(JSON.stringify(v0)),was[k],h):null;if(!v)continue}
-    if(v===undefined)delete D.words[k];else D.words[k]=v;try{if(typeof lxStatPut==='function')lxStatPut(k)}catch(_){}applied++}
+    if(v===undefined)delete D.words[k];else D.words[k]=v;try{if(typeof lxStatPut==='function')lxStatPut(k)}catch(_){}/* v1196 (A22): öbür cihazda yükselen seviye bu cihazda ikinci kez coin vermez (eşitleme bugünün işi sayılmaz) */try{const s1=v&&typeof wordSt==='function'?wordSt(v):0;if(s1>s0&&!k.includes('#')){const M=D.wcst=D.wcst||{};if((M[k]||0)<s1)M[k]=s1}}catch(_){}applied++}
    if(note)nh=(whole?nh:rem.appProperties.h)+ovSig(s);if(nh!==undefined)base.sh[name]=nh;
    pass.count+=chosen.filter(x=>x.batch).length;
    for(const k of keys){blocked.delete(k);delete base.wconf[k];if(k in fin){base.wh[k]=fh[k];base.wf[k]=fw[k]}else{delete base.wh[k];delete base.wf[k]}}};
@@ -573,7 +573,7 @@ async function runUnlocked(say,interactive,policy,recovering,mode){
    if(!rl||all.length!==rem2.length||!rlChanged){await put('revlog',JSON.stringify(all),'application/json',rl&&rl.id,{h:ns});base.rl=ns}else base.rl=rlHash;
    base.rls=ns}
   // uygula (eşitleme sırasında yerelde değişen kayıtlara dokunma)
-  for(const[k,v,h]of restOps){if(hj(D[k])!==h){if(LR[k]&&statOp(k,v,LR.log))applied++;continue}D[k]=v;applied++}
+  {/* v1196: başka cihazın günlük kaydı açık dersin istatistiğine eklenmesin */const sl=restOps.some(o=>o[0]==='log')&&typeof window.lxSesSync==='function';if(sl)lxSesSync();for(const[k,v,h]of restOps){if(hj(D[k])!==h){if(LR[k]&&statOp(k,v,LR.log))applied++;continue}D[k]=v;applied++}if(sl)lxSesRebase(D.log)}
   if(revMerged){const seen=new Set(revMerged.map(rk));for(const e of D.revlog||[])if(!seen.has(rk(e))){revMerged.push(e);seen.add(rk(e))}revMerged.sort((a,b)=>a.t-b.t);if(!D.revlog||revMerged.length!==D.revlog.length){D.revlog=revMerged;applied++}}
   await ckpt();
   // 3b) cihazda saklı ders sesleri: a-<ad> olarak appDataFolder'a gider. Diğer cihazlar indirmez; oynat'a basınca lxDriveAudio ile o dosya çekilir.

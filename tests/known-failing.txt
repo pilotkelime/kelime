@@ -1,1 +1,2 @@
 # Eskiden beri kırık olduğu bilinen testler (yeni bir kırılmayı gizlemesin diye ayrı listelenir). Düzeltilince buradan silin.
+lingq-import

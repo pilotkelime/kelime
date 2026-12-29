@@ -17,7 +17,8 @@ function coinsBy(k,l){const o={};COIN_SRC.forEach(([id,,,fs])=>{o[id]=fs.reduce(
 /* v1056 (Pilot 27.12: "istatistik sistemi düzgün çalışıyor mu?"): bugünkü "yeni kelime / seviye atladı / biliniyor oldu" sayıları düğmelerden değil KELİMELERİN KENDİSİNDEN çıkar: her kelimenin gün başındaki hâli tutulur (D.dst), bugünkü hâliyle karşılaştırılır. Böylece Geri al sayıyı da geri alır, aynı kelimeyi açıp kapamak bir kez sayılır, hangi düğmeden / çalışma modundan / topluca değiştiği fark etmez. "Biliniyor oldu" üstteki "Bilinen" ile aynı kök sayımını kullanır. Eşitlemeyle ya da içe aktarmayla gelen kelime bugünün işi sayılmaz (lxStatPut / lxStatBase). */
 const LX_ST={lq:1,up:1,kn:1};let _st={};var _stW=null,_stV=-1,_stN=-1;
 const lxStS=w=>!w?0:w.s==2?5:w.s==1?Math.max(1,Math.min(4,+w.lv||1)):0;
-function lxStatBase(){try{const W=D.words;_st={};for(const k in W)if(!k.includes('#'))_st[k]=lxStS(W[k]);_stW=W;_stV=typeof DV==='undefined'?0:DV;_stN=Object.keys(W).length}catch(_){}}
+/* v1196 (A22): içe aktarmada (imp) kelimelerin bugünkü hâli coin tabanına da yazılır: içe aktarılan bilinen kelimeler coin vermez */
+function lxStatBase(imp){try{const W=D.words;_st={};if(imp){const M=D.wcst=D.wcst||{};for(const k in W){if(k.includes('#'))continue;const v=wordSt(W[k]);if(v>(M[k]||0))M[k]=v}}for(const k in W)if(!k.includes('#'))_st[k]=lxStS(W[k]);_stW=W;_stV=typeof DV==='undefined'?0:DV;_stN=Object.keys(W).length}catch(_){}}
 function lxStatPut(k){if(_stW===D.words&&!k.includes('#')){_st[k]=lxStS(D.words[k])}}
 function lxStatScan(){try{if(!window.booted||!D||!D.words)return;const W=D.words,dv=typeof DV==='undefined'?0:DV,day=dkey();if(_stW!==W){lxStatBase();}
  const T=D.dst&&D.dst.d===day&&D.dst.m?D.dst:(D.dst={d:day,m:{},c:{}});if(_stV===dv&&T._v===dv)return;

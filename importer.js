@@ -106,7 +106,7 @@ function openVidLesson(i){const x=D.texts[i];if(!x||!x.yt)return;tab='vid';draw(
 function importStatus(P){let kn=0,ig=0;for(const l of Object.keys(P.langs||{})){const L=P.langs[l];
  for(const w of L.known||[]){const k=wkey(l,w);if(!k.slice(3))continue;const o=D.words[k];if(!o){D.words[k]={w,s:2,src:'lingq-known'};kn++}else if(!o.s){o.s=2;kn++}}
  for(const w of L.ignored||[]){const k=wkey(l,w);if(!k.slice(3))continue;const o=D.words[k];if(!o){D.words[k]={w,s:3,src:'lingq-ign'};ig++}else if(!o.s){o.s=3;ig++}}}
- try{fixPossIgnored()}catch(e){}save();try{lxStatBase()}catch(e){}return`✅ ${kn.toLocaleString('tr')} bilinen, ${ig.toLocaleString('tr')} yok sayılan kelime eklendi`}
+ try{fixPossIgnored()}catch(e){}save();try{lxStatBase(1)}catch(e){}return`✅ ${kn.toLocaleString('tr')} bilinen, ${ig.toLocaleString('tr')} yok sayılan kelime eklendi`}
 
 
 // Prefer the video's existing caption track. Gemini is an explicit fallback

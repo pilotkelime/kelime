@@ -2415,3 +2415,10 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - Takılma nedeni: telefonun geri hareketi `lxBackTarget` üzerinden eski kelime kartının `window._cardClose`'unu çalıştırıyordu (hiç temizlenmiyordu), o da `draw()` ile soruyu cevapsız gibi baştan çiziyordu; `q.done` true kaldığı için cevap kilitliydi. Düzeltme: `_cardClose` kapanınca temizlenir, yalnız `#sh .lq` varken çağrılır; ayrıca index.html'deki `draw` bekçisi cevaplanmış sorunun #p içeriğini yeniden çizimde geri koyar (bütün modlar).
 - Planlı konu kartları gramerkart.js'te (LX_GR_PLUS_EN/DE); elle yazılmış CARD girdisi önce gelir. Alanlar: t, s, e, top, r, tb, ex, yy, ak.
 - v1195: elle yazılmış kartların eksik alanları gramerkartek.js'te (LX_GR_ADD: e, top, yy, ra). enVerb: aynı yazılan biçimde satırı öndeki yardımcı seçer (does → V1, have/be → V3).
+
+## v1196 ders sonu istatistikleri (L52, A22; Pilot 29.12 17:25, görev u5d0a182501be6d86c42bcc4ff0fa1935)
+- "Bu derste" haneleri artık günün kopyasının farkı değil: library.js `LXS` / `lxSesSync` her 2 sn (ve openL öncesi/sonrası, sayfa gizlenince) yalnız tab lesson/vlesson iken artan D.log sayılarını o dersin hanesine ekler. localStorage 'lexora-ders-oturum' {d,L}; gece sıfırlanır. Ders sonu açıkken süre eklenmez; süre alanları eksiye inmez.
+- sync.js iki restOps döngüsü: log birleşmeden önce lxSesSync, sonra lxSesRebase(D.log). Kelime birleştirmede (sops) uzak cihazda yükselen seviye D.wcst'yi yükseltir → çift coin yok. Bu kısım (sops) yalnız kodla denetlendi, testte doğrudan çağrılamıyor (IIFE).
+- stats.js lxStatBase(imp): importer.js ve lingqcsv.js lxStatBase(1) çağırır, içe aktarılan seviye D.wcst'ye yazılır.
+- lxWpm eşiği 20 kelime + 15 sn (LX_WPM_W/S); kurs toplamı max(indirilen, lxDepoRest(c).k.nl).
+- Test: ders-istatistik-v1196 (en/de/ru), read-speed-v859 güncellendi; finish-screen, finish-actions, next-lesson-v959, course-rest-v937, ders-sonu-mavi-v1083, ders-sonu-bekler-v1099, istatistik-v1056, istatistik-esitleme-v1056, version-sync, coin-*, sync-*, import-lang, multi-import geçti. lingq-import main'de de kırık (lxDotJoin vm'de yok) → known-failing'e yazıldı. Telefonda GÖRÜLMEDİ.

@@ -1863,7 +1863,8 @@ function lxFormFits(f,b){try{const T=x=>[...mtoks(String(x||'').replace(/\([^)]*
 // (dakikada 600+ kelime) görünen yer "hızlı geçildi" sayılır: ne kelimesi ne süresi yazılır. Ses çalan derste yalnız okunan cümle sayılır.
 // D.log: rd = okunan kelime (coin), rw = hızı ölçülen kelime, rs = o kelimelere geçen ekran süresi (sn). Aynı ders aynı gün tekrar açılınca aynı kelime ikinci kez sayılmaz ("tekrar dinle/oku" hariç).
 const LXR={id:null,day:'',l:'',done:new Set(),pend:new Map(),w:0,s:0,at:0,out:0},LXR_MIN=.1;
-function lxWpm(w,s){return w>=5&&s>=3?Math.round(w/(s/60)):0}
+/* v1196: hız ancak yeterli okumadan çıkar (en az 20 kelime ve 15 sn gözün metinde olduğu süre); daha azında tahmin şişer (10 sn'de 26 kelime → 284 kel/dk gibi), kutuda — yazar */
+const LX_WPM_W=20,LX_WPM_S=15;function lxWpm(w,s){return w>=LX_WPM_W&&s>=LX_WPM_S?Math.round(w/(s/60)):0}
 function lxReadReset(){lxReadFlush();LXR.id=null}
 function lxReadTake(k,sec){if(LXR.done.has(k)){LXR.s+=sec;return}if(sec<LXR_MIN)return;LXR.done.add(k);LXR.w++;LXR.s+=sec}
 function lxReadOut(){const w=LXR.w,s=Math.round(LXR.s*10)/10;LXR.w=0;LXR.s=0;LXR.out=Date.now();if(s>0)logAct('rs',s,LXR.l);if(w){logAct('rw',w,LXR.l);logAct('rd',w,LXR.l)}}
@@ -1893,11 +1894,26 @@ function lxReadTick(){try{const now=Date.now(),dt=Math.min(1.5,(now-LXR.at)/1000
  if(LXR.w&&now-LXR.out>5000)lxReadOut()}catch(_){}}
 setInterval(lxReadTick,500);
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lxReadFlush()},true);
-const LX_SES_F=['lq','kn','rt','lt','rd','rw','rs'];
-function lxSesSnap(x){try{if(!x)return;const id=x.id||x.n,k=dkey(),o=window._lxSes;if(o&&o.id===id&&o.k===k)return;const v={};LX_SES_F.forEach(f=>v[f]=dayVal(k,f,x.l));window._lxSes={id,k,v}}catch(_){}}
-function lxSesVal(x,f){const k=dkey(),o=window._lxSes,now=dayVal(k,f,x.l);return o&&o.id===(x.id||x.n)&&o.k===k?Math.max(0,now-(o.v[f]||0)):now}
-// openL index.html'de, bu dosyadan SONRA tanımlanır: sayfa hazır olunca sarılır
-(function(){const wrap=()=>{const f=window.openL;if(typeof f!=='function'||f._lxSes)return;const g=function(i){const r=f.apply(this,arguments);try{lxSesSnap(D.texts[i])}catch(_){}return r};g._lxSes=1;window.openL=g};wrap();addEventListener('DOMContentLoaded',wrap);addEventListener('load',wrap)})();
+const LX_SES_F=['lq','kn','rt','lt','rd','rw','rs'],LX_SES_T=new Set(['rt','lt','rd','rw','rs']),LX_SES_K='lexora-ders-oturum';
+/* v1196 (Pilot 29.12: "istatistik bölümündeki her veri doğru olsun"): DERS İSTATİSTİKLERİ = bu derste, bugün. Eskiden dersi açınca günün toplamının bir kopyası alınır, bitişte farkı yazılırdı:
+   dersten Lexi moduna geçip dönünce oradaki iş de derse sayılıyordu; uygulama yeniden açılınca kopya kayboluyor, kutulara GÜNÜN dil toplamı yazılıyordu; başka cihazdan eşitlemeyle gelen günlük kayıt da derse ekleniyordu.
+   Şimdi her 2 sn'de bir (ve ders açılırken / uygulamadan çıkarken) yalnız ders ekranı açıkken artan sayılar o dersin hanesine eklenir. Haneler cihazda (localStorage) gün boyu durur; gece sıfırlanır.
+   Ders sonu sayfası açıkken geçen süre derse eklenmez (yalnız "Hepsini bildim" gibi kelime işleri eklenir). Bütün dillerde ve metin/sesli/videolu derste aynı. */
+let LXS=null;
+function lxSesLoad(){if(LXS)return LXS;try{LXS=JSON.parse(localStorage.getItem(LX_SES_K)||'null')}catch(_){LXS=null}if(!LXS||typeof LXS!=='object'||!LXS.L||typeof LXS.L!=='object')LXS={d:'',L:{}};LXS.cur=null;return LXS}
+function lxSesSave(){try{localStorage.setItem(LX_SES_K,JSON.stringify({d:LXS.d,L:LXS.L}))}catch(_){}}
+function lxSesRaw(l,log){const e=((log||(typeof D!=='undefined'&&D&&D.log)||{})[dkey()])||{},v={};LX_SES_F.forEach(f=>v[f]=+e[f+'_'+l]||0);return v}
+function lxSesNow(){try{if(!window.booted||typeof D==='undefined'||!D||!D.texts||(tab!=='lesson'&&tab!=='vlesson'))return null;return D.texts[cur]||null}catch(_){return null}}
+function lxSesSync(){try{const S=lxSesLoad(),day=dkey();if(S.d!==day){S.d=day;S.L={};S.cur=null;lxSesSave()}let ch=false;
+ const c=S.cur;if(c&&c.d===day){const now=lxSesRaw(c.l),a=S.L[c.id]=S.L[c.id]||{};LX_SES_F.forEach(f=>{const dv=now[f]-(c.v[f]||0);if(!dv||LX_SES_T.has(f)&&(c.fin||dv<0))return;a[f]=Math.max(0,Math.round(((a[f]||0)+dv)*1000)/1000);ch=true})}
+ const x=lxSesNow();S.cur=x?{id:String(x.id||x.n),l:x.l,d:day,v:lxSesRaw(x.l),fin:!!document.querySelector('.lxfin')}:null;if(ch)lxSesSave()}catch(_){}}
+/* eşitleme başka cihazın günlük kaydını birleştirince artış derse yazılmasın: birleşmeden önce derse eklenir, sonra taban birleşmiş kayıttan alınır */
+function lxSesRebase(log){try{if(LXS&&LXS.cur)LXS.cur.v=lxSesRaw(LXS.cur.l,log)}catch(_){}}
+function lxSesSnap(x){lxSesSync()}
+function lxSesVal(x,f){lxSesSync();const S=LXS,a=S&&S.d===dkey()&&S.L[String(x.id||x.n)]||{};return Math.max(0,a[f]||0)}
+setInterval(lxSesSync,2000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lxSesSync()},true);
+// openL index.html'de, bu dosyadan SONRA tanımlanır: sayfa hazır olunca sarılır. Açmadan önce eski ders kapanır (hanesine yazılır), açınca yeni dersin tabanı alınır.
+(function(){const wrap=()=>{const f=window.openL;if(typeof f!=='function'||f._lxSes)return;const g=function(i){lxSesSync();const r=f.apply(this,arguments);lxSesSync();return r};g._lxSes=1;window.openL=g};wrap();addEventListener('DOMContentLoaded',wrap);addEventListener('load',wrap)})();
 function lxFinDays(n,off){const a=[];for(let i=n-1;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i-(off||0));a.push(d)}return a}
 function lxFinDur(sec){sec=Math.round(sec||0);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),ss=sec%60;return h?`${h}<small>sa</small> ${m}<small>dk</small>`:`${m}<small>dk</small> ${ss}<small>sn</small>`}
 function lxFinChart(a,b){const W=320,H=120,px=14,py=12,mx=Math.max(60,...a,...b),X=i=>px+i*(W-2*px)/6,Y=v=>H-py-(v/mx)*(H-2*py),pts=v=>v.map((y,i)=>X(i).toFixed(1)+','+Y(y).toFixed(1)).join(' ');
@@ -1933,7 +1949,7 @@ function lxFinWords(f){const x=D.texts[cur];if(!x)return;const s={x,y:lxFinScrol
  const mo=new MutationObserver(()=>{clearTimeout(s.t);s.t=setTimeout(chk,90)}),sh=document.getElementById('sh');s.end=()=>{mo.disconnect();clearTimeout(s.t);if(window._lwFin===s)window._lwFin=null};
  const chk=()=>{if(D.texts[cur]!==x||!['lesson','vlesson'].includes(tab)||window._lwAt){s.end();return}if(document.getElementById('sh2')||sh&&sh.childElementCount||window._lwBack)return;s.end();lxFinRedraw(s.y)};
  mo.observe(document.body,{childList:true});if(sh)mo.observe(sh,{childList:true})}
-function lxFinishHtml(x,n,video){if(!window._finKeep)window._finBl=null;window._finN={x,n};lxReadFlush();const l=x.l,k=dkey(),c=courseOf(x.c),ls=lessonsOf(x.c),nx=lxNextLes(x),done=ls.filter(([t])=>t.done).length,total=ls.length,pct=total?Math.round(done*100/total):100;
+function lxFinishHtml(x,n,video){if(!window._finKeep)window._finBl=null;window._finN={x,n};lxReadFlush();try{lxStatScan()}catch(_){}/* v1196: kurs ilerlemesi kurs sayfasıyla aynı: kursun depodaki bütün dersleri sayılır (yalnız indirilenler değil) */const l=x.l,k=dkey(),c=courseOf(x.c),ls=lessonsOf(x.c),nx=lxNextLes(x),done=ls.filter(([t])=>t.done).length,dr=(()=>{try{return c&&window.lxDepoRest?lxDepoRest(c):null}catch(_){return null}})(),total=Math.max(ls.length,dr&&dr.k&&+dr.k.nl||0),pct=total?Math.round(done*100/total):100;
  const close="document.getElementById('sh2')?.remove();",th=(()=>{try{return thumbOf(x)}catch(_){return''}})(),sv=f=>lxSesVal(x,f),rt=sv('rt'),lt=sv('lt'),rd=sv('rd'),wpm=lxWpm(sv('rw'),sv('rs'));
  const tile=(a,b,ic,cl)=>`<div class="lxfin-tile"><span>${a}</span><b>${b}</b><i class="${cl}" aria-hidden="true">${ic}</i></div>`;
  const cn=coins(k,l),g=cgoal(),DN=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'],wk=lxFinDays(7),pw=lxFinDays(7,7),tot=(ds,f)=>ds.reduce((s,d)=>s+dayVal(dkey(d),f,l),0);
