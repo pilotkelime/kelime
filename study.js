@@ -56,8 +56,16 @@ function promptHtml(w,side,label){const o=so();
  if(o.pic&&hasPic(w))return`<small>Resimdeki kelime ne?</small>${picsFor(w)}`;
  return`${picsOf(w)}${label?`<small>${label}</small>`:''}<h2>${esc(defOf(w))}</h2>`}
 const answerText=(w,side)=>side==='def'?defOf(w):studyTerm(w);
-function checkTyped(typed,w,side){const a=nrm(typed);if(!a)return'no';const ak=studyAsk(w);const cands=ak?(side==='def'?ak.tr.split(/[,;\/]/):[w.w,ak.vb]).map(nrm).filter(Boolean):side==='def'?[...String(w.tr||'').split(/[,;\/\n]/),...String(w.en||'').split(/[,;\/\n]/)].map(s=>nrm(s.replace(/^\s*\d+[.)]\s*/,''))).filter(Boolean):[nrm(w.w)];
- if(cands.includes(a))return'ok';if(cands.some(c=>c.length>4&&lev(a,c)===1))return'near';return'no'}
+/* v1192 (plan 7. adım, Pilot 29.12 14:01 "Almancada yanlış say"): yazarak cevapta yalnız büyük-küçük harf farkı varsa altında doğru yazılışı çıkar.
+   Bütün dillerde doğru sayılır; TEK İSTİSNA Almancada büyük harfle başlayan kelime (isim, ad): onda harf farkı yanlış sayılır (Kılavuz D1 istisnası). Yaz, Dikte, Boşluk, Öğren yazma ve Test aynı kuralı kullanır. */
+function lxCaseCs(s){return String(s||'').normalize('NFKC').replace(/[’`]/g,"'").replace(/[^\p{L}\p{N}' ]+/gu,' ').replace(/\s+/g,' ').trim()}
+function lxCaseInfo(typed,ans,l){const a=lxCaseCs(typed),b=lxCaseCs(ans);if(!a||a===b||a.toLocaleLowerCase()!==b.toLocaleLowerCase())return null;const A=a.split(' '),B=b.split(' ');let bad=false,msg='';
+ for(let i=0;i<B.length;i++){if(A[i]===B[i])continue;const up=/^\p{Lu}/u.test(B[i]),noun=l==='de'&&up;if(noun)bad=true;if(!msg||noun&&!msg.startsWith('Almancada'))msg=noun?`Almancada isim büyük harfle yazılır: ${B[i]}`:`${B[i]} ${up?'büyük':'küçük'} harfle yazılır`}
+ return{bad,msg}}
+function lxCaseNote(host,msg){msg=msg===undefined?window.lxCaseMsg:msg;if(!msg)return;const h=typeof host==='string'?document.querySelector(host):host;if(h){const d=document.createElement('div');d.className='case-note';d.textContent=msg;h.append(d)}else if(typeof toast==='function')toast(msg)}
+window.lxCaseMsg='';
+function checkTyped(typed,w,side){window.lxCaseMsg='';const a=nrm(typed);if(!a)return'no';const ak=studyAsk(w);const cands=ak?(side==='def'?ak.tr.split(/[,;\/]/):[w.w,ak.vb]).map(nrm).filter(Boolean):side==='def'?[...String(w.tr||'').split(/[,;\/\n]/),...String(w.en||'').split(/[,;\/\n]/)].map(s=>nrm(s.replace(/^\s*\d+[.)]\s*/,''))).filter(Boolean):[nrm(w.w)];
+ if(cands.includes(a)){if(side==='def')return'ok';const raws=(ak?[w.w,ak.vb]:[w.w]).filter(x=>x&&nrm(x)===a);let best=null;for(const x of raws){const c=lxCaseInfo(typed,x,w.l);if(!c)return'ok';if(!best||best.bad&&!c.bad)best=c}if(!best)return'ok';window.lxCaseMsg=best.msg;return best.bad?'case':'ok'}if(cands.some(c=>c.length>4&&lev(a,c)===1))return'near';return'no'}
 // v960 (Pilot, kılavuz Ç): Ayarlar bütün çalışma modlarında var; her modda yalnız o modda işe yarayan seçenekler görünür. Zayıf = Öğren turu. Yeni mod eklenince burada tek satır.
 // free: hazır cümleyle/dersin cümlesiyle Cümle kur (karta bağlı değil: resim, sıra, yıldız yok)
 function soFor(){if(mode==='gram')return{m:'gram'};const m=mode==='weak'?'learn':mode,free=m==='build'&&(!!sbLesson()||(tab==='study'&&!lessonWordStudy)),sm=['cloze','build','dict'].includes(m);return{m,ans:!sm,ord:!free&&m!=='fast',lang:m!=='build',img:!free&&!['dict','fast'].includes(m),pic:!sm&&m!=='fast',star:!free,snd:m==='learn'||m==='build'}}
