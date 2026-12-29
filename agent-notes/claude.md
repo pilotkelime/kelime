@@ -2403,3 +2403,10 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - Paketler Drive deposunda: lexora-kitap-oliver-twist-01.json (53 sesli bölüm), lexora-podcast-lep-2026/2025/2023-2024.json (43/43/14; tek dosya 9,4 MB bağlayıcının 7,5 MB sınırını aştığı için bölündü). cek: OT tamamı + LEP 2026'nın son 3 dersi (1012-1014).
 - Hazırlık hattı tools/depo-lep-ot (dal claude/depo-lep-ot, GitHub Actions: metin, 20 parça faster-whisper base.en, yap.py hizalama). Kurs no 7100000045000-48000.
 - Test: depo-cek-v1193, depo-uzun-ders-v1193 (2000 cümle, ~42.000 kelime, açılış ~2,7 sn) + depo alanı testleri geçti. Telefonda GÖRÜLMEDİ.
+
+## 29.12.2026 öğleden sonra — "yarım ders istemiyorum" (Pilot 12:12)
+- Kural L37'ye yazıldı: yalnızca video + ses + tam metin. Video ders ekleme BEKLEMEDE (Pilot yeniden isteyene dek başlatma).
+- Paketler: lexora-video-tam-01 1gvI368hh0O40tdyrZ44wgyfChhyW1Uso (9 en, 10 de, 10 es); VOA onarımı lexora-video-ingilizce-voa-02 17IwvSSjMXQCCRKzbA26M_grM5e_m0JFA (81 ders, eskisinin yerine; Level 2 ders 1'in videosu eklendi).
+- Ders: Whisper 30 sn parçayla ortadaki konuşmayı atlar ve son kelimenin süresini uzatır; uzun süreli tek cümle = kaçan konuşma işareti. voaduz.py eski metni temel alır, 18 sn'lik ikinci dinlemede sayfa metniyle doğrulanan satırları ekler.
+- Bir satır ekleme öncesi kataloğu Drive'dan yeniden oku: başka sohbet de güncelliyor.
+- Telefonda GÖRÜLMEDİ.
