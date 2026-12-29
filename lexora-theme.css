@@ -5862,22 +5862,23 @@ body.vlmode #v .vlhead.lq5{margin-left:-6px!important;margin-right:-6px!importan
 #plhost .plbg{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0 0;color:var(--muted);font-size:.78rem;line-height:1.3;text-align:center}
 #plhost .plbg .lx-i{flex:0 0 15px;width:15px;height:15px}
 /* küçük oynatıcı: kapak, ad, oynat, sonraki, kapat; üstte ince ilerleme çizgisi; ada dokununca büyür */
-#plhost.mini{bottom:calc(92px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;padding:8px 6px 8px 8px;border-radius:18px}
+#plhost.mini{bottom:calc(108px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;min-height:88px;box-sizing:border-box;padding:12px 6px 12px 10px;border-radius:20px}
 #plhost.mini .plbar{display:block;position:absolute;left:0;right:0;top:0;height:3px;background:var(--line)}
 #plhost.mini .plbar i{display:block;height:100%;width:0;background:var(--ac);transition:width .9s linear}
-#plhost.mini .plv{order:1;flex:0 0 96px;width:96px;height:54px;aspect-ratio:auto;max-height:none;border-radius:10px}
-#plhost.mini.tts .plv{flex-basis:54px;width:54px}
+#plhost.mini .plv{order:1;flex:0 0 96px;width:96px;height:54px;aspect-ratio:auto;max-height:none;border-radius:12px}
+#plhost.mini.tts .plv{flex-basis:54px;width:54px;height:54px}
 #plhost.mini .plcovi .lx-i{width:26px;height:26px}
 #plhost.mini .plc{order:2;flex:1;min-width:0;display:flex;align-items:center;gap:2px;padding:0}
 #plhost.mini .plhead{flex:1;min-width:0}
-#plhost.mini .plt b{font-size:.95rem}
+#plhost.mini .plt b{font-size:1.02rem}#plhost.mini .plt small{font-size:.85rem}
+#plhost.mini .plt b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.2}
 #plhost.mini :is(.plmore,.plseekw,.plchips,.plbg,.pl5,.plprev,.plf5,.plsz){display:none!important}
 #plhost.mini .plb{margin:0;gap:2px}
-#plhost.mini .plb button{width:44px;height:44px;min-width:44px;min-height:44px}
-#plhost.mini .plb .plpp{width:44px;height:44px;min-width:44px;box-shadow:none}
-#plhost.mini .plb .plpp .lx-i,#plhost.mini .plb .plnext .lx-i{width:24px;height:24px}
-#plhost.mini .plx{order:3;position:static;flex:0 0 40px;background:none;color:var(--muted)}
-body.pl-on #v{padding-bottom:92px}
+#plhost.mini .plb button{width:48px;height:48px;min-width:48px;min-height:48px}
+#plhost.mini .plb .plpp{width:54px;height:54px;min-width:54px;min-height:54px;box-shadow:none}
+#plhost.mini .plb .plpp .lx-i,#plhost.mini .plb .plnext .lx-i{width:26px;height:26px}
+#plhost.mini .plx{order:3;position:static;flex:0 0 34px;width:34px;min-width:34px;background:none;color:var(--muted)}
+body.pl-on #v{padding-bottom:104px}
 /* liste sayfası: kapaklı başlık kartı, iki eşit düğme, satırlarda tür etiketi ve çalan derste ekolayzer */
 .plhero{margin:6px 0 12px;padding:14px;border:1px solid var(--line);border-radius:22px;background:var(--card)}
 .plhtop{display:flex;align-items:center;gap:14px}
@@ -5932,3 +5933,19 @@ body.vlmode.lx-full.vl-controls-collapsed .vctl.vlctl>button.vlfs-play:not(#_):n
 body.vlmode.lx-full .vctl.vlctl>button.vlfs-play:not(#_)::after{content:"";position:absolute;left:-8px;right:-8px;top:-14px;bottom:0}
 body.vlmode.lx-full .vctl.vlctl>button.vlfs-play:not(#_) svg{width:23px!important;height:23px!important;display:block;fill:currentColor!important}
 body.vlmode.lx-full .vctl.vlctl>button.vlfs-play:not(#_) .plspin{width:18px;height:18px}
+/* v1175: Sıradaki başlığı, tutamakla sürükleme, Playlist sayfasında alt menü gizli (telefon) */
+.plqh{display:flex;align-items:center;gap:10px;margin:18px 2px 6px}
+.plqh>span{flex:1;min-width:0;display:flex;flex-direction:column}
+.plqh b{font-size:1.05rem;font-weight:800}
+.plqh small{display:flex;align-items:center;gap:4px;flex-wrap:wrap;color:var(--muted);font-size:.8rem}
+.plqh small .lx-i{width:14px;height:14px;margin:0}
+.plqh .plsort{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:var(--soft,var(--card));color:var(--ink);font-weight:700}
+.plqh .plsort .lx-i{width:18px;height:18px;margin:0}
+.plbtns .plgrip{touch-action:none;cursor:grab;color:var(--muted)}
+.plbtns .plgrip .lx-i{width:22px;height:22px}
+.pllist.dragging .plrow{transition:transform .15s ease}
+.pllist.dragging .plrow.drag{transition:none;position:relative;z-index:5;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.pllist.dragging{user-select:none;-webkit-user-select:none}
+.plsheet .plsh-n .lx-i{width:15px;height:15px;margin:0 2px;vertical-align:-2px}
+@media(max-width:859px){body.pl-page #nav{display:none!important}body.pl-page #plhost.mini{bottom:calc(12px + env(safe-area-inset-bottom))}body.pl-page main{padding-bottom:24px}}
+
