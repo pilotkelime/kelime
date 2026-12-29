@@ -5982,3 +5982,7 @@ body.vlmode.lx-full .vctl.vlctl>button.vlfs-play:not(#_) .plspin{width:18px;heig
 #sh .gr-learn-sheet .grl-ex{margin:0;padding:8px 11px;border-left:3px solid var(--ac);border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--ink) 4%,var(--card))}#sh .gr-learn-sheet .grl-ex b{display:block;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 #sh .gr-learn-sheet .grl-ak{display:flex;gap:8px;align-items:flex-start;margin:0;padding:8px 11px;border-radius:12px;background:color-mix(in srgb,#1f9d55 10%,var(--card))}#sh .gr-learn-sheet .grl-ak svg{flex:none;width:20px;height:20px;margin-top:1px;color:#c48a00}:root[data-theme="dark"] #sh .gr-learn-sheet .grl-ak svg{color:#ffd35c}
 #v #sf .gr-trm,#v .gr-exp .gr-trm{white-space:nowrap;text-wrap:nowrap}/* v1177: "(-e hâli)" satır sonunda bölünmesin (.gr-why span'in text-wrap:balance'ı ezmesin) */
+/* v1179: Öğren, Zayıf ve Boşluk'ta seçeneklerin anlamı (woBox; G10 kutusuyla aynı) */
+#v .wo-why b.wo-l{display:block;overflow-wrap:anywhere}#v .wo-why b.wo-l.ok{--c:#1f9d55}#v .wo-why b.wo-l.no{--c:#d92d32}#v .wo-why b.wo-l i{font-style:normal}
+#v .wo-why .wo-hint{display:flex;align-items:center;justify-content:center;gap:5px;font-size:13.5px;color:var(--mut,#64748b)}#v .wo-why .wo-hint .lx-bulb{flex:none;width:16px;height:16px}
+#v .wo-ansb+.wo-next:not(#_){margin-top:14px;width:100%}#p.fit1 .wo-ansb+.wo-next:not(#_){margin-top:8px}

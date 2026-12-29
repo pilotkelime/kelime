@@ -36,10 +36,10 @@ function makeTest(all,n,types){const lp=typeof lsnPick==='function'?lsnPick(all,
   if(t==='mc')x.opts=mix([w,...(sideFor('mc')==='term'?studySample(all,3,o=>o!==w):other(w,3))]);qs.push(x)}
  return qs.sort((a,b)=>Object.keys(TT).indexOf(a.t)-Object.keys(TT).indexOf(b.t))}
 function grade2(){const rows=[];for(const x of q.qs){
-  if(x.t==='mt'){x.items.forEach((w,i)=>{const a=q.ans['mt'+x.g+'_'+i],ok=a!=null&&x.opts[a]===w;rows.push({t:'mt',w,ok,given:a!=null?'ABCDE'[a]+': '+defOf(x.opts[a]):''})});continue}
+  if(x.t==='mt'){x.items.forEach((w,i)=>{const a=q.ans['mt'+x.g+'_'+i],ok=a!=null&&x.opts[a]===w;rows.push({t:'mt',w,ok,given:a!=null?'ABCDE'[a]+': '+defOf(x.opts[a])+(x.opts[a]!==w?' = '+studyTerm(x.opts[a]):''):''})});continue}
   const a=q.ans[x.id];let ok=false,given='';
-  if(x.t==='tf'){ok=a!=null&&(a===0)===x.truth;given=a==null?'':(a===0?'Doğru':'Yanlış')+' (gösterilen: '+defOf(x.shown)+')'}
-  if(x.t==='mc'){ok=a!=null&&x.opts[a]===x.w;given=a!=null?answerText(x.opts[a],sideFor('mc')):''}
+  if(x.t==='tf'){ok=a!=null&&(a===0)===x.truth;given=a==null?'':(a===0?'Doğru':'Yanlış')+' (gösterilen: '+defOf(x.shown)+(x.shown!==x.w?' = '+studyTerm(x.shown):'')+')'}
+  if(x.t==='mc'){ok=a!=null&&x.opts[a]===x.w;given=a!=null?answerText(x.opts[a],sideFor('mc'))+(x.opts[a]!==x.w?' = '+answerText(x.opts[a],sideFor('mc')==='def'?'term':'def'):''):''/* v1179: yanlış seçilenin öbür yüzü (kelime = anlam) */}
   if(x.t==='wr'){given=a||'';ok=checkTyped(given,x.w,sideFor('wr'))==='ok'}
   rows.push({t:x.t,w:x.w,ok,given})}
  const resultKeys=studyResultKeys(D.words),wrong=rows.filter(r=>!r.ok).map(r=>resultKeys.get(r.w)).filter(Boolean);q.res={rows,ok:rows.filter(r=>r.ok).length,total:rows.length,wrong};
