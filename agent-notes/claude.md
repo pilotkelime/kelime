@@ -2400,6 +2400,6 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 
 ## v1193 depoya Oliver Twist + LEP, katalogda "cek" listesi (L51, Pilot 29.12)
 - depo.js cekRun: IDX.cek=[{k,at}|{k,ids,at}] sahibin cihazında bir kez importPackData; D.depoCek['k|at']; açılışta (9 sn) ve fresh() katalog değişince çalışır; konukta (gst) çalışmaz. window.lxDepoCek.
-- Paketler Drive deposunda: lexora-kitap-oliver-twist-01.json (53 sesli bölüm). LEP paketi 9,4 MB, bağlayıcının 7,5 MB sınırını aştı; yıllara bölünmüş 3 dosya hazır, Pilot'un onayı bekleniyor.
+- Paketler Drive deposunda: lexora-kitap-oliver-twist-01.json (53 sesli bölüm), lexora-podcast-lep-2026/2025/2023-2024.json (43/43/14; tek dosya 9,4 MB bağlayıcının 7,5 MB sınırını aştığı için bölündü). cek: OT tamamı + LEP 2026'nın son 3 dersi (1012-1014).
 - Hazırlık hattı tools/depo-lep-ot (dal claude/depo-lep-ot, GitHub Actions: metin, 20 parça faster-whisper base.en, yap.py hizalama). Kurs no 7100000045000-48000.
 - Test: depo-cek-v1193, depo-uzun-ders-v1193 (2000 cümle, ~42.000 kelime, açılış ~2,7 sn) + depo alanı testleri geçti. Telefonda GÖRÜLMEDİ.
