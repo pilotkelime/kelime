@@ -53,7 +53,7 @@ body.study-card-mode #p .study-card-actions:not(#_){grid-template-columns:58px m
 body.study-card-mode #p .study-card-actions>button:not(#_){height:var(--lxb-h)!important;min-height:var(--lxb-h)!important;margin:0!important;padding:0 4px!important;border-radius:var(--lxb-r)!important;white-space:nowrap!important;font-size:15px!important;font-weight:700!important}
 body.study-card-mode #p .study-card-actions>button[onclick^="q.flip"]:not(#_){background:var(--ac)!important;color:var(--on-ac,#fff)!important;border-color:transparent!important}
 /* 9) Playlist: yazılı tuşlar aynı yükseklik ve köşe */
-#v :is(.pl-acts,.plpickrow)>button:not(#_){min-height:44px!important;border-radius:var(--lxb-r)!important;font-weight:700!important}
+#v :is(.pl-acts,.plha,.plpickrow)>button:not(#_){min-height:44px!important;border-radius:var(--lxb-r)!important;font-weight:700!important}
 
 /* ===== 3. adım (v978): ana sayfa, kütüphane, sözlük araç satırı, ayarlar, Veri Merkezi, ekleme ===== */
 /* 10) Yazılı tuşlar ve simge kutuları her ekranda aynı köşe. Kartlar, çipler, alt gezinme, sözlük listesi ve yüzen "Çalış" tuşu bu kuralın dışındadır. */

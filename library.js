@@ -237,7 +237,7 @@ function courseScreen(v){ensureCourses();const c=courseOf(D.curCourse);if(!c){go
  v.innerHTML=`<div class="cban" style="background:${grad(D.courses.indexOf(c))}">${cv?`<img data-img="${esc(cv)}" alt="">`:''}<div class="cbo"><button class="cbk" onclick="goHome()" title="Ana sayfa" aria-label="Ana sayfa">${lessonHomeIcon()}</button><button class="cbk cbm" onclick="cMenu()" title="Kurs işlemleri">⋯</button>
  <div class="cbt"><small>${FLAG[c.l]} ${LNAME[c.l]} kursu${c.cat?' · 🏷 '+esc(c.cat):''}</small><b>${esc(c.n)}</b><span id="crsN">${ls.length} ders · ${dn} bitti</span></div></div></div><div id="crsTop"></div>
  <div id="cm"></div>${ls.length?lxCourseInfo(c):''}
- ${ls.some(([t])=>ytId(t)||t.au||(plCfg().eng==='tts'&&(t.t||'').length>40))?`<button type="button" class="lx-pl-addall" onclick="plAddCourse('${c.id}')">♪ Playlist'e ekle</button>`:''}
+ ${ls.some(([t])=>ytId(t)||t.au||lxMp4(t)||(plCfg().eng==='tts'&&(t.t||'').length>40))?`<button type="button" class="lx-pl-addall" onclick="plAddCourse('${c.id}')">♪ Playlist'e ekle</button>`:''}
  ${(()=>{const flat=D.curEdit||['man','name','new','todo'].includes(c.sort||'');if(!ls.length)return'<div class="box">Bu kursta ders yok.</div>';
  if(flat)return`<div class="lgrid">${ls.map(([t,i],n)=>lessonRow(t,i,n)).join('')}</div>`;
  const last=D.last&&ls.find(([t])=>t.id===D.last)/* v1099 (L40): biten ders yeniden açıldıysa da burada kalır */,cur=last||ls.find(([t])=>!t.done),rest=ls.filter(([t])=>!t.done&&(!cur||t!==cur[0])),dn=ls.filter(e=>e[0].done&&e!==cur);
