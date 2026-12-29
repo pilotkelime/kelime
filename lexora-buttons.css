@@ -382,3 +382,49 @@ button.vs-nfb:not(#_){min-width:44px;min-height:36px;margin:0 0 0 -10px;padding:
 .lxfin .lxfin-like button.lxfin-pl .lx-i{width:18px;height:18px;margin:0!important}
 .lxfin .lxfin-like button.lxfin-pl.on:not(#_){background:var(--ac,#14807a);border-color:var(--ac,#14807a);color:#fff}
 @media(max-width:380px){.lxfin .lxfin-like:not(#_){gap:6px}.lxfin .lxfin-like>span:not(#_){font-size:13.5px}.lxfin .lxfin-like button:not(.lxfin-pl):not(#_){width:42px}.lxfin .lxfin-like button.lxfin-pl:not(#_){padding:0 10px!important;margin-left:2px;gap:5px}.lxfin .lxfin-like button.lxfin-pl span{font-size:13px}}
+/* v1197 (Pilot 29.12: "kırmızıyla işaretlediğim yeri daha görsel yap, Türkçe anlamlar farklı renkte olsun"): ders kelime listesindeki mavi ve öbek satırları kart gibi. Anlam kelimenin altında, kendi renginde (koyu ve açık temada okunur); seviye düğmeleri altı eşit sütun, renkleri LingQ gibi 1'den 4'e açılır. Öbür satırlardaki anlam da aynı renkte. */
+.lesson-words-sheet{--lw-mean:color-mix(in srgb,#14b8a6 72%,var(--fg));--lw-amb:color-mix(in srgb,#e9a400 78%,var(--fg));--lw-blu:#3b82f6;--lw-phc:#8db8f2}
+.lesson-words-sheet .lesson-words-list button:is(.lw-blue,.lw-phr):not(#_){gap:2px 10px;padding:12px 10px 12px 16px!important;border-radius:16px;background:linear-gradient(100deg,color-mix(in srgb,var(--lw-blu) 13%,var(--card)) 0%,var(--card) 62%);box-shadow:inset 4px 0 0 var(--lw-blu)}
+.lesson-words-sheet .lesson-words-list button.lw-phr:not(#_){background:linear-gradient(100deg,color-mix(in srgb,var(--lw-phc) 14%,var(--card)) 0%,var(--card) 62%);box-shadow:inset 4px 0 0 var(--lw-phc)}
+.lesson-words-sheet .lesson-words-list .lw-line>button:is(.lw-blue,.lw-phr):not(#_){border-top-right-radius:0!important;border-bottom-right-radius:0!important}
+.lesson-words-sheet .lesson-words-list :is(.lw-blue,.lw-phr)>.lvc:not(#_){order:0;flex:0 0 52px;min-width:52px;width:52px;height:24px;padding:0;font-size:11px;letter-spacing:.3px;border-radius:12px}
+.lesson-words-sheet .lesson-words-list :is(.lw-blue,.lw-phr)>b:not(#_){order:1;flex:1 1 0;min-width:0;font-size:18px;font-weight:800;line-height:1.25;text-align:left;overflow-wrap:anywhere}
+.lesson-words-sheet .lesson-words-list :is(.lw-blue,.lw-phr)>.lw-gl:not(#_){order:2;flex:0 0 calc(100% - 62px);margin:0 0 0 62px;color:var(--lw-mean);opacity:1;font-size:15px;font-weight:650;line-height:1.3;text-align:left;white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.lesson-words-sheet .lesson-words-list .lw-phr>.lw-ctx:not(#_){order:3;flex:0 0 calc(100% - 62px);margin:4px 0 0 62px}
+.lesson-words-sheet .lesson-words-list :is(.lw-blue,.lw-phr)>.lw-q:not(#_){order:5;flex:1 0 100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}
+.lesson-words-sheet .lw-q>span:not(#_){min-height:44px;margin:0;border-radius:12px;border:1.5px solid var(--line);font-size:17px;font-weight:800;color:var(--fg);transition:transform .1s,background .1s}
+.lesson-words-sheet .lw-q>span[data-q="1"]:not(#_){border-color:#f2b705;background:color-mix(in srgb,#f2b705 30%,var(--card));color:var(--lw-amb)}
+.lesson-words-sheet .lw-q>span[data-q="2"]:not(#_){border-color:#e9a400;background:color-mix(in srgb,#e9a400 21%,var(--card));color:var(--lw-amb)}
+.lesson-words-sheet .lw-q>span[data-q="3"]:not(#_){border-color:#d98f00;background:color-mix(in srgb,#d98f00 13%,var(--card));color:var(--lw-amb)}
+.lesson-words-sheet .lw-q>span[data-q="4"]:not(#_){border-color:#c47a00;background:color-mix(in srgb,#c47a00 6%,var(--card));color:var(--lw-amb)}
+.lesson-words-sheet .lw-q>span.ok:not(#_){border-color:#2fa36b;background:color-mix(in srgb,#2fa36b 16%,var(--card));color:#2fa36b}
+.lesson-words-sheet .lw-q>span.ign:not(#_){margin-left:0;border-color:#9aa3ad;background:color-mix(in srgb,#9aa3ad 10%,var(--card));color:var(--muted,#8a949e)}
+.lesson-words-sheet .lw-q>span:active:not(#_){transform:scale(.94);filter:brightness(1.15)}
+.lesson-words-sheet .lesson-words-list .lw-line>:is([data-k=lq],[data-k=kn])>small:not(#_),.lesson-words-sheet .lesson-words-list .lw-nm .lw-gl:not(#_){color:var(--lw-mean);opacity:1;font-weight:600}
+/* v1197: Mavi süzgecinin altında toplu taşıma (LingQ'daki gibi ana düğme + ok menüsü); önce sorulur */
+.lw-mb{margin:4px 0 10px;padding:12px;border-radius:16px;border:1px solid color-mix(in srgb,var(--lw-blu) 40%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--lw-blu) 13%,var(--card)),var(--card) 70%);text-align:left}
+.lw-mb [hidden]{display:none!important}
+.lw-mb-h b{display:block;font-size:16px;line-height:1.25;text-align:left}
+.lw-mb-h small{display:block;margin-top:2px;font-size:12.5px;line-height:1.35;opacity:.8;text-align:left}
+.lw-mb-row{margin-top:10px}
+.lw-mb .lw-split{display:flex;align-items:stretch;min-height:50px;border-radius:14px;overflow:hidden;background:#2f8f57;box-shadow:0 6px 18px #0003}
+.lw-mb .lw-split>button:not(#_){margin:0;min-height:50px;height:auto;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;font-weight:800}
+.lw-mb .lw-sp-main:not(#_){flex:1 1 auto;min-width:0;padding:8px 12px;font-size:15.5px;line-height:1.25;text-align:center}
+.lw-mb .lw-sp-main span{display:block;overflow-wrap:anywhere}
+.lw-mb .lw-sp-more:not(#_){flex:0 0 56px;width:56px;display:grid;place-items:center;border-left:1px solid #ffffff55}
+.lw-mb .lw-sp-more .lx-i{width:22px;height:22px;transition:transform .15s}.lw-mb .lw-sp-more.on .lx-i{transform:rotate(180deg)}
+.lw-mb .lw-split>button:active:not(#_){background:#0002}
+.lw-mb-menu{margin-top:8px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.lw-mb-menu>button:not(#_){display:flex;align-items:center;gap:14px;width:100%;min-height:52px;height:auto;margin:0;padding:0 16px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none;color:var(--fg);font-size:15.5px;font-weight:700;text-align:left}
+.lw-mb-menu>button:last-child:not(#_){border-bottom:0}
+.lw-mb-menu>button:active:not(#_){background:color-mix(in srgb,var(--ac) 14%,var(--card))}
+.lw-mbi{flex:0 0 32px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:15px;font-weight:800;color:var(--lw-amb)}
+.lw-mbi b{font:inherit}.lw-mbi .lx-i{width:18px;height:18px;margin:0}
+.lw-mbi[data-a="1"]{background:color-mix(in srgb,#f2b705 34%,transparent)}.lw-mbi[data-a="2"]{background:color-mix(in srgb,#e9a400 25%,transparent)}.lw-mbi[data-a="3"]{background:color-mix(in srgb,#d98f00 16%,transparent)}.lw-mbi[data-a="4"]{background:color-mix(in srgb,#c47a00 8%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,#c47a00 45%,transparent)}
+.lw-mbi[data-a="5"]{background:color-mix(in srgb,#2fa36b 20%,transparent);color:#2fa36b}.lw-mbi[data-a="ign"]{background:color-mix(in srgb,#9aa3ad 18%,transparent);color:var(--muted,#8a949e)}
+.lw-mb-ok p{display:flex;align-items:center;gap:12px;margin:10px 0 0;font-size:15px;line-height:1.35;text-align:left}
+.lw-mb-ok-b{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.lw-mb-ok-b>button:not(#_){min-height:48px;height:auto;margin:0;border-radius:14px;font-size:15.5px;font-weight:800;box-shadow:none}
+.lw-mb-ok-b>.no:not(#_){background:var(--card);border:1.5px solid var(--line);color:var(--fg)}
+.lw-mb-ok-b>.yes:not(#_){background:#2f8f57;border:1.5px solid #2f8f57;color:#fff}
+.lw-mb-ok-b>button:disabled{opacity:.6}
