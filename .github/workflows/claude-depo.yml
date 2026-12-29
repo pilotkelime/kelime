@@ -8,7 +8,7 @@ permissions:
   actions: read
 jobs:
   metin:
-    if: ${{ !contains(github.event.head_commit.message, 'yalniz-ses') }}
+    if: ${{ !contains(github.event.head_commit.message, 'yalniz-') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,6 +18,7 @@ jobs:
           git config user.name claude; git config user.email noreply@anthropic.com
           git add tools/depo-lep-ot/ham/lep/txt; git commit -qm "metin [skip ci]"; for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
   ses:
+    if: ${{ !contains(github.event.head_commit.message, 'yalniz-yap') }}
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:
@@ -34,3 +35,22 @@ jobs:
           name: w-${{ matrix.k }}
           path: out/
           retention-days: 30
+  yap:
+    if: ${{ contains(github.event.head_commit.message, 'yalniz-yap') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 52502140129
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: wh
+          merge-multiple: true
+      - run: |
+          ls wh | wc -l
+          python3 tools/depo-lep-ot/yap.py wh tools/depo-lep-ot/paket
+          gzip -9 tools/depo-lep-ot/paket/*.json.tmp 2>/dev/null || true
+          cd tools/depo-lep-ot/paket && for f in lexora-*.json; do gzip -9 -c $f > $f.gz && rm $f; done && ls -la
+      - run: |
+          git config user.name claude; git config user.email noreply@anthropic.com
+          git add tools/depo-lep-ot/paket; git commit -qm "paket [skip ci]"; for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
