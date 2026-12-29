@@ -712,17 +712,19 @@ Bir iş, dokunduğu her kural denetlenmeden yayınlanmaz.
 6. Sürümü bir artır, yayınla ve bu kılavuzu güncelle.
 7. Raporda kural numaralarını ver. Telefonda görülmeyen iş için “telefonda görülmedi” de.
 
-Dört kural her sürümde geçerlidir:
+Beş kural her sürümde geçerlidir:
 
 - **Y1:** Kelime, seviye, resim ve tekrar geçmişi hiçbir değişiklikte kaybolmaz.
 - **Y2:** Yalnız deneme kartlarında denenmiş iş, “düzeldi” diye bildirilmez.
 - **Y3:** Verilen hiçbir iş atlanmaz. Biten ve açık işler sorulduğunda hemen söylenir.
 - **Y4:** Bir bilgi birden çok yerde görünüyor ya da birden çok düğmeyle değişiyorsa tek kaynaktan okunur ve tek yoldan yazılır. Yeni düğme kendi kaydını yazamaz. Yayından önce her düğme basılır ve bütün ekranların aynı sonucu gösterdiği denetlenir. “Değişti” uyarısı, ekran gerçekten değişmediyse hatadır.
+- **Y5:** Uygulama takılmaz (Pilot 30.12: “takılma ve donma var, onları gider”). Ekrana küçük bir şey eklenince bütün sayfa yeniden hesaplanmaz: stil dosyalarında `:has(...)` içinde `:not(` ya da `:empty`, `:has(...)` ardından `*` kullanılmaz. Bütün dersleri ya da bütün sözlüğü gezen arka plan işi ders okurken, kart çalışırken, ekrana dokunulurken ve liste kayarken bekler, boşta küçük parçalarla yapılır. Test: stil-hizi-v1209.
 
 ### Yapılan işler: kılavuz ve test
 
 | Tarih | Sürüm | Ne yapıldı | Nerede |
 | --- | --- | --- | --- |
+| 30.12 | v1209 | Takılma ve donma: her küçük değişiklikte bütün ekranı yeniden hesaplatan stil kuralları düzeldi; ders okurken bütün derslerin arkada yeniden sayılması durdu; sayfa çevirmede aynı cümle bir kez hesaplanıyor. Üçüncü tam test turu: 669 test, düşenler önceki sürümde de düşüyor, yeni kırmızı yok | lexora-theme.css, lexora-buttons.css, library.js `lxWarm`, `readPaged`, `lxPhrasesIn`, dershazir.js `cardAll`; test stil-hizi-v1209 (Y5) |
 | 28.12 | v1168 | İkinci tam test turu (v1165’te): 638 testten 581’i geçti, v1157 turuna göre 3 yeni kırmızı. Öbek çizgisi gerçek hataydı (okuma tablosu). Ders yolu testi v1163 (O91) kararıyla eskimişti: kendiliğinden hazırlık bildirimi bilerek kalktı, test buna göre güncellendi. depo-gor-v920 kararsız (bazı turlarda geçiyor), uygulama hatası bulunmadı. Gerçek akışlar (ders açma, kelimeye dokunma, mod değiştirme, sesli ders, sözlük, tekrar, sekmeler) en/de/ru’da donmasız ve konsol hatasız; 118 menü denendi, ayar seçince kapanan sayfa ya da çakışan düğme yok | tests/ders-yollari-v1117, tests/obek-dikis-v1159 |
 | 28.12 | v1157 | Tam test turu (v918’den beri ilk): 629 testten 568’i geçti. Düşen 61 testin her biri yazıldığı sürümde de çalıştırıldı: çoğu uygulama sonradan bilerek değiştiği için eski kalmış ya da test kurulumundan (yerel dosya yolu, eksik işlev) düşüyor. Gerçek 4 hata düzeltildi; kalanların listesi agent-notes/claude.md’de. Telefon taraması (S26 Ultra, en/de/ru, açık/koyu): JS hatası yok, yatay taşma yok | tests/, tools/phone-scan.cjs |
 | 25.12 | v974 | Kırık testlerin hepsi elden geçti; çoğu eski ekran düzenine göre yazılmıştı. Kırık testler listesi boşaldı | tests/, lingq.js (kullanılmayan kod) |

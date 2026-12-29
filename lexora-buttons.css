@@ -217,7 +217,7 @@ body.study-card-mode #p .study-card-actions.fc3>.fc-flip:not(#_){background:var(
 .sm-sent .cl-sf[aria-pressed=true]{background:color-mix(in srgb,currentColor 10%,transparent)}
 .cl-st{margin:6px auto 0;max-width:34em;text-align:center;font-size:16px;line-height:1.4;font-weight:500;opacity:.82}
 .cl-st[hidden]{display:none}
-.sm-sent:has(.cl-tr.nopic:not([hidden]))+.cl-st{margin-top:58px}
+.sm-sent:has(.cl-tr.nopic):not(:has(.cl-tr[hidden]))+.cl-st{margin-top:58px}
 
 /* v1013 (Pilot 26.12): ders sonu "Sonraki derse geç" çubuğu daha kalın ve dipten yukarıda */
 /* v1013: Kart modu puan satırı = Lexi modu (aynı boy, üstte sonraki tekrar süresi); cevap gizliyken alt satır Lexi'nin "Cevabı göster"i kadar yüksek */
