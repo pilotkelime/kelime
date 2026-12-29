@@ -5889,8 +5889,9 @@ body.pl-on #v{padding-bottom:92px}
 .plhi b{font-size:1.25rem;font-weight:800;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .plhi span{color:var(--muted);font-size:.84rem;line-height:1.3}
 .plhm{flex:0 0 44px;width:44px;height:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:none;color:var(--muted)}
-.plha{display:flex;gap:10px;margin-top:14px}
-.plha button{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:4px 8px;border-radius:var(--lxb-r,12px);font-weight:800;font-size:.9rem;line-height:1.15;white-space:normal;text-align:center}
+.plha{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.plha:has(>button:only-child){grid-template-columns:minmax(0,1fr)}
+.plha button{width:100%;min-width:0;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:4px 8px;border-radius:var(--lxb-r,12px);font-weight:800;font-size:.9rem;line-height:1.15;white-space:normal;text-align:center}
 .plha button .lx-i{width:20px;height:20px;margin:0}
 .plhp{border:0;background:var(--ac);color:var(--on-ac,#fff)}
 .plhy{border:1px solid var(--line);background:var(--soft,var(--card));color:var(--ink)}
