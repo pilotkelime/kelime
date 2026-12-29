@@ -2376,3 +2376,10 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - `lxGrLearn(x,l)` kart seçer: depo konusunun kartı → hâl konularında (CASE_TP veya metinde hâl adı) hâl kartı + vurgulu tablo → GR_PLAN kuralı. L- kalıpları GRL_TOPIC ile, yoksa kendi adıyla.
 - Yeni dil eklenince GLOSS[l] ve CARD[l] doldurulmalı; tests/gramer-ogret-mantik-v1177.cjs bunu zorlar.
 - Bu oturumda tarayıcı indirilemedi (PLAYWRIGHT_DOWNLOAD_HOST kapalı, Chrome yok): gramer-ogret-v1177.cjs ve öteki ekran testleri burada çalışmadı; canlı sürüm bulut tarayıcıda 500 px genişlikte bakıldı (v1177: "(-e hâli)" satırda bölünüyordu, .gr-why span text-wrap:balance nowrap'ı eziyordu → v1178). Telefonda GÖRÜLMEDİ.
+
+## v1184 Kuralı öğren soruya özel ve görsel (G17, 29.12)
+- gramerodak.js (gramerogret.js'ten önce yüklenir): `lxGrFocus(x,l,pick,tp)` → {tb:{h,rows,hr,pr,oc,pc,cap},word,ok,bad,nt,st} ya da null. DE fiil: AUX tabloları (sein/haben/werden/modal/wissen/tun; Präsens, Präteritum, Konj II), STR (du/er kök değişimi), düzenli çekim (e eki, -eln/-ern), ayrılan/ayrılmayan ön ek. Lemma adayları ex/opts/ans'tan; cevap tabloda olmalı. Partizip II / mastar / perf-dpass-konj2v'de aux dışı → null (genel kart). Özne zamir değilse ich/du/wir/ihr satırları düşer. DE artikel/iyelik/der-kelimeleri/ilgi zamiri/sıfat ekleri/şahıs zamiri: hücre ok (yeşil), seçilen pk; hâl ex'ten, cümle başı Nominativ, cins ex'ten. EN: V1/-s/V2/V3/-ing (EIRR düzensiz listesi), be/have/do, zamir, karşılaştırma; modal konusunda tablo yok.
+- `lxGrFormula(text,l,ans,sent)`: "+" zincirlerini baloncuk yapar, düz metni korur (test kelime kaybını yakalar); parantez içindeki "+" düz kalır; ; ve (hepsinde + varsa) , satır böler.
+- gramerogret.js: `btn(x,l,pick)` seçimi PK'de tutar; `html(c,l,x,pick)` qblock + focus tablo (yoksa genel tb) + formül satırları; başlıkta TEMO simgesi, satırda REMO simgesi; cins sütunu sınıfları g-m/g-f/g-n/g-p.
+- CSS: `#sh.study-settings-host:has(.gr-learn-sheet)` 94dvh, kendi içinde kayar.
+- tests/gramer-odak-v1184.cjs bütün soruları dolaşır (tablo varsa cevap tabloda ve işaretli; HTML dengeli). Ekran testi burada çalışmadı (tarayıcı yok).
