@@ -1,0 +1,10 @@
+
+
+
+{
+ "resultCount":1,
+ "results": [
+{"wrapperType":"track", "kind":"podcast", "collectionId":312059190, "trackId":312059190, "artistName":"Luke Thompson", "collectionName":"Luke's ENGLISH Podcast - Learn British English with Luke Thompson", "trackName":"Luke's ENGLISH Podcast - Learn British English with Luke Thompson", "collectionCensoredName":"Luke's ENGLISH Podcast - Learn British English with Luke Thompson", "trackCensoredName":"Luke's ENGLISH Podcast - Learn British English with Luke Thompson", "collectionViewUrl":"https://podcasts.apple.com/us/podcast/lukes-english-podcast-learn-british-english-with-luke/id312059190?uo=4", "feedUrl":"https://feeds.acast.com/public/shows/62b0ada25c7ea10012f541cb", "trackViewUrl":"https://podcasts.apple.com/us/podcast/lukes-english-podcast-learn-british-english-with-luke/id312059190?uo=4", "artworkUrl30":"https://is1-ssl.mzstatic.com/image/thumb/Podcasts112/v4/07/8c/30/078c3053-2fdf-bd8b-7065-0eb490e27029/mza_8948714377807896144.jpeg/30x30bb.jpg", "artworkUrl60":"https://is1-ssl.mzstatic.com/image/thumb/Podcasts112/v4/07/8c/30/078c3053-2fdf-bd8b-7065-0eb490e27029/mza_8948714377807896144.jpeg/60x60bb.jpg", "artworkUrl100":"https://is1-ssl.mzstatic.com/image/thumb/Podcasts112/v4/07/8c/30/078c3053-2fdf-bd8b-7065-0eb490e27029/mza_8948714377807896144.jpeg/100x100bb.jpg", "collectionPrice":0.00, "trackPrice":0.00, "collectionHdPrice":0, "releaseDate":"2026-12-28T07:30:00Z", "collectionExplicitness":"notExplicit", "trackExplicitness":"cleaned", "trackCount":1033, "trackTimeMillis":7402, "country":"USA", "currency":"USD", "primaryGenreName":"Language Learning", "contentAdvisoryRating":"Clean", "artworkUrl600":"https://is1-ssl.mzstatic.com/image/thumb/Podcasts112/v4/07/8c/30/078c3053-2fdf-bd8b-7065-0eb490e27029/mza_8948714377807896144.jpeg/600x600bb.jpg", "genreIds":["1498", "26", "1304", "1303"], "genres":["Language Learning", "Podcasts", "Education", "Comedy"]}]
+}
+
+
