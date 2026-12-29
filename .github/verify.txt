@@ -1,5 +1,5 @@
-depo-cek-v1192
-depo-uzun-ders-v1192
+depo-cek-v1193
+depo-uzun-ders-v1193
 depo
 depo-own-v849
 depo-sync-v820

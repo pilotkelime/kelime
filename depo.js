@@ -177,7 +177,7 @@ function restPaint(){if(tab!=='course')return;const e=document.getElementById('c
  const r=lxDepoRest(c),n=document.getElementById('crsN'),t=document.getElementById('crsTop');if(!r||!r.L.length){if(t)t.innerHTML='';return}const dn=lessonsOf(c.id).filter(([x])=>x.done).length;
  if(n)n.textContent=`${r.k.nl} dersin ${r.have} tanesi kütüphanende · ${dn} bitti`;if(t)t.innerHTML=`<button type="button" class="crs-more" onclick="document.getElementById('crsRest').scrollIntoView({behavior:'smooth',block:'start'})">${ico('books')}<span>Bu kursta ${r.L.length} ders daha var</span>${ico('down')}</button>`}
 window.lxDepoRestAll=k=>{openAll=k;restPaint()};window.lxDepoRestFill=()=>lxDepoReady().then(ok=>{if(ok)restPaint()});
-// v1192 (Pilot 29.12: "dersleri depoda tut… birkaç örneği ve Oliver Twist'i benim Lexora'ma çek"): katalogdaki 'cek' listesi yalnız SAHİBİN
+// v1193 (Pilot 29.12: "dersleri depoda tut… birkaç örneği ve Oliver Twist'i benim Lexora'ma çek"): katalogdaki 'cek' listesi yalnız SAHİBİN
 // cihazında, soru sormadan bir kez kütüphaneye iner: [{k:'en:7100000035000',at:…}] kursun tamamı, {k,ids:[lqid…]} yalnız o dersler. Konukta çalışmaz.
 // Yapılan D.depoCek['k|at'] ile tutulur (eşitlenir, öbür cihaz yeniden indirmez); aynı ders ikinci kez gelirse importPackData günceller, kopya açmaz.
 let cekBusy=false;async function cekRun(){if(cekBusy||gst()||!IDX||typeof D==='undefined'||!D)return 0;const L=Array.isArray(IDX.cek)?IDX.cek:[];if(!L.length)return 0;cekBusy=true;let n=0;

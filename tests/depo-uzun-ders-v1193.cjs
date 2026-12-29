@@ -1,4 +1,4 @@
-// v1192: depodaki uzun podcast dersi (LEP: 2 saat, ~2000 cümle, ~25.000 kelime, sesli, cümle zamanlı) kütüphaneye iner ve sayfa/kaydırma modunda açılır; açılış makul sürer, hata yok.
+// v1193: depodaki uzun podcast dersi (LEP: 2 saat, ~2000 cümle, ~25.000 kelime, sesli, cümle zamanlı) kütüphaneye iner ve sayfa/kaydırma modunda açılır; açılış makul sürer, hata yok.
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright'),assert=require('assert');
 (async()=>{const b=await chromium.launch(),p=await(await b.newContext({viewport:{width:384,height:824},isMobile:true,hasTouch:true,serviceWorkers:'block'})).newPage(),er=[];p.on('pageerror',e=>/YT|allow-same|serviceWorker/.test(e.message)||er.push(e.message));
 await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);

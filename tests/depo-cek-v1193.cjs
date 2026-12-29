@@ -1,4 +1,4 @@
-// v1192: katalogdaki 'cek' listesi yalnız sahibin cihazında kütüphaneye bir kez iner (kursun tamamı ya da yalnız seçilen dersler);
+// v1193: katalogdaki 'cek' listesi yalnız sahibin cihazında kütüphaneye bir kez iner (kursun tamamı ya da yalnız seçilen dersler);
 // ikinci çalışmada bir şey eklenmez, kopya ders olmaz, konukta hiç çalışmaz, Drive'a yazma isteği gitmez.
 const {chromium}=require(process.env.PLAYWRIGHT_PATH);const assert=require('assert');
 (async()=>{const b=await chromium.launch(require('fs').existsSync('/usr/bin/google-chrome')?{executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']}:{});
