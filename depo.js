@@ -44,7 +44,7 @@ async function pull(t,loc){const f=((await(await roCall(API+'files?q='+q(gIn('de
  if(loc&&loc.data&&loc.mt===f.modifiedTime)return keep(loc.mt,loc.data);
  const data=await(await roCall(API+'files/'+f.id+'?alt=media',t)).json();if(!data||!Array.isArray(data.courses))throw new Error('Ders kataloğu okunamadı.');return keep(f.modifiedTime,data)}
 // arka planda, soru sormadan: Drive'da daha yeni katalog varsa raflar yenilenir
-let freshAt=0;async function fresh(){if(Date.now()-freshAt<10*60000)return;freshAt=Date.now();try{const t=await roTok(false),o=IDX;await pull(t,LOC||{mt:MT,data:o});if(IDX!==o)paint()}catch(e){}}
+let freshAt=0;async function fresh(){if(Date.now()-freshAt<10*60000)return;freshAt=Date.now();try{const t=await roTok(false),o=IDX;await pull(t,LOC||{mt:MT,data:o});if(IDX!==o){paint();cekRun()}}catch(e){}}
 const haveSet=()=>{const s=new Set();for(const x of D.texts||[])if(x)s.add(x.l+':'+lxDepoId(x));return s};
 async function courseFile(c,inter){if(cache.has(c.k))return cache.get(c.k);const t=await roTok(inter);let C;
  const r=await roCall(API+'files/'+c.p+'?alt=media',t,{headers:{Range:'bytes='+c.o+'-'+(c.o+c.z-1)}});let b=new Uint8Array(await r.arrayBuffer());if(b.length!==c.z)b=b.subarray(c.o,c.o+c.z);
@@ -177,6 +177,17 @@ function restPaint(){if(tab!=='course')return;const e=document.getElementById('c
  const r=lxDepoRest(c),n=document.getElementById('crsN'),t=document.getElementById('crsTop');if(!r||!r.L.length){if(t)t.innerHTML='';return}const dn=lessonsOf(c.id).filter(([x])=>x.done).length;
  if(n)n.textContent=`${r.k.nl} dersin ${r.have} tanesi kütüphanende · ${dn} bitti`;if(t)t.innerHTML=`<button type="button" class="crs-more" onclick="document.getElementById('crsRest').scrollIntoView({behavior:'smooth',block:'start'})">${ico('books')}<span>Bu kursta ${r.L.length} ders daha var</span>${ico('down')}</button>`}
 window.lxDepoRestAll=k=>{openAll=k;restPaint()};window.lxDepoRestFill=()=>lxDepoReady().then(ok=>{if(ok)restPaint()});
+// v1193 (Pilot 29.12: "dersleri depoda tut… birkaç örneği ve Oliver Twist'i benim Lexora'ma çek"): katalogdaki 'cek' listesi yalnız SAHİBİN
+// cihazında, soru sormadan bir kez kütüphaneye iner: [{k:'en:7100000035000',at:…}] kursun tamamı, {k,ids:[lqid…]} yalnız o dersler. Konukta çalışmaz.
+// Yapılan D.depoCek['k|at'] ile tutulur (eşitlenir, öbür cihaz yeniden indirmez); aynı ders ikinci kez gelirse importPackData günceller, kopya açmaz.
+let cekBusy=false;async function cekRun(){if(cekBusy||gst()||!IDX||typeof D==='undefined'||!D)return 0;const L=Array.isArray(IDX.cek)?IDX.cek:[];if(!L.length)return 0;cekBusy=true;let n=0;
+ try{const done=D.depoCek&&typeof D.depoCek==='object'?D.depoCek:(D.depoCek={});for(const e of L){const key=e&&e.k?e.k+'|'+(e.at||0):'';if(!key||done[key])continue;const c=(IDX.courses||[]).find(x=>x.k===e.k);if(!c)continue;
+  try{const P=await courseFile(c,false),C=P.courses&&P.courses[0];if(!C)continue;const ids=Array.isArray(e.ids)&&e.ids.length?new Set(e.ids.map(String)):null,ls=(C.lessons||[]).filter(x=>!ids||ids.has(String(x.lqid)));if(!ls.length)continue;
+   const r=importPackData({kind:'kelime-dersleri',v:2,from:'depo',at:Date.now(),courses:[{...C,cat:c.cat||C.cat||'',lvl:C.lvl||c.lvl||null,lessons:ls}]});done[key]=Date.now();n+=r.nL||0;try{save()}catch(_){}}
+  catch(err){}}
+  if(n){try{toast('📚 Kütüphanene '+n+' yeni ders geldi')}catch(_){}try{if(tab==='lib'||tab==='home')draw()}catch(_){}}}finally{cekBusy=false}return n}
+window.lxDepoCek=cekRun;
+setTimeout(function cekBoot(){try{if(!window.booted||typeof D==='undefined')return setTimeout(cekBoot,3000);if(gst())return;loadIndex(false).then(()=>cekRun()).catch(()=>{})}catch(e){}},9000);
 window.depoCourse=courseSheet;window.depoLesson=lessonSheet;window.depoOpenL=openLes;window.depoOpenC=openCrs;window.depoAdd=add;
 window.depoRefresh=()=>{say('Liste yenileniyor…');return loadIndex(true,true).then(()=>{say('');paint()}).catch(e=>say('Olmadı: '+(/GIRIS/.test(e.message)?'Google izni alınamadı.':e.message)))};
 window.depoDebug={loadIndex,main:async()=>{await loadIndex(false);return(LOC&&LOC.data)||null},get idx(){return IDX},set idx(v){IDX=v},reset(){IDX=null;LOC=null;MT='';freshAt=0;cache.clear()},wipe:()=>cp(null)};

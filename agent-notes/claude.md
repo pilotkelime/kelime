@@ -2397,3 +2397,9 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - Sesli/videolu sayfa modu sütunlu; uzun cue iki sayfaya bölünüyor (kayıp yok), oraya kaydırma eklenmedi.
 - Yerel tarayıcı: npm'den @sparticuz/chromium@131 + playwright@1.49, sarmalayıcı ile (single-process, headless, use-gl, disable-speech-api argümanları çıkarılarak) testler bu oturumda yerelde koştu. PLAYWRIGHT_PATH=<shim>.
 - Test: sayfa-kaydir-ceviri-v1191 (en/de/ru) + 19 sayfa/okuma testi geçti; compact-reader-play önceden de kalıyor. Telefonda GÖRÜLMEDİ.
+
+## v1193 depoya Oliver Twist + LEP, katalogda "cek" listesi (L51, Pilot 29.12)
+- depo.js cekRun: IDX.cek=[{k,at}|{k,ids,at}] sahibin cihazında bir kez importPackData; D.depoCek['k|at']; açılışta (9 sn) ve fresh() katalog değişince çalışır; konukta (gst) çalışmaz. window.lxDepoCek.
+- Paketler Drive deposunda: lexora-kitap-oliver-twist-01.json (53 sesli bölüm). LEP paketi 9,4 MB, bağlayıcının 7,5 MB sınırını aştı; yıllara bölünmüş 3 dosya hazır, Pilot'un onayı bekleniyor.
+- Hazırlık hattı tools/depo-lep-ot (dal claude/depo-lep-ot, GitHub Actions: metin, 20 parça faster-whisper base.en, yap.py hizalama). Kurs no 7100000045000-48000.
+- Test: depo-cek-v1193, depo-uzun-ders-v1193 (2000 cümle, ~42.000 kelime, açılış ~2,7 sn) + depo alanı testleri geçti. Telefonda GÖRÜLMEDİ.
