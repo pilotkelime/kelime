@@ -1,0 +1,27 @@
+name: claude-test-depo
+on:
+  push:
+    branches: [claude/depo-lep-ot]
+    paths: ['.github/verify.txt']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.57.0 sql.js@1.10.3 jszip@3.10.1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+      - env:
+          PLAYWRIGHT_PATH: /tmp/pw/node_modules/playwright
+          LEXORA_LIBS: /tmp/pw/node_modules
+        run: |
+          set +e; mkdir -p /tmp/t; python3 -m http.server 8123 >/dev/null 2>&1 & sleep 1
+          for n in $(cat .github/verify.txt); do
+            if timeout 300 node tests/$n.cjs >/tmp/o.txt 2>&1; then echo "PASS $n"; tail -n 2 /tmp/o.txt | sed 's/^/   | /'; else echo "FAIL $n"; tail -c 1500 /tmp/o.txt | sed 's/^/   | /'; fi
+          done
