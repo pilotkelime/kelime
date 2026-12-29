@@ -38,25 +38,36 @@ def bol(t):
         while len(w)>60:r.append(' '.join(w[:40]));w=w[40:]
         r.append(' '.join(w))
     return [s for s in r if nz(s)]
-def hizala(S,w,dur):
+def capala(S,w):
     W=[x for x in words(w) if nz(x[0])];a=[];own=[]
     for i,s in enumerate(S):
         for y in s.split():
             if nz(y):a.append(nz(y));own.append(i)
     T=[None]*len(a);B=[nz(x[0]) for x in W]
-    # parça parça hizala (uzun bölümde difflib yavaş): 3000 kelimelik pencere, pencere başı önceki eşleşmeden
-    ia=ib=0
-    while ia<len(a):
-        A1=a[ia:ia+3000];B1=B[ib:ib+int(len(A1)*1.6)+400]
-        m=difflib.SequenceMatcher(None,A1,B1,autojunk=False).get_matching_blocks();last=None
-        for g in m:
-            for k in range(g.size):T[ia+g.a+k]=(W[ib+g.b+k][1],W[ib+g.b+k][2]);last=(g.a+k,g.b+k)
-        if ia+3000>=len(a):break
-        # sonraki pencere: son güvenilir eşleşmenin biraz gerisinden
-        cut=2400
-        mm=[(ga,gb) for g in m for ga,gb in [(g.a+g.size-1,g.b+g.size-1)] if g.size and g.a+g.size-1<cut]
-        if mm:ga,gb=mm[-1];ia+=ga+1;ib+=gb+1
-        else:ia+=cut;ib+=int(cut*len(B)/max(1,len(a)))
+    # 1) kaba çapa: bütün metin x bütün ses (autojunk hızlı), 4+ kelimelik eşleşmeler; 2) çapalar arası ince hizalama
+    an=[g for g in difflib.SequenceMatcher(None,a,B,autojunk=True).get_matching_blocks() if g.size>=4]
+    pa=pb=0
+    for g in an+[None]:
+        ga,gb=(g.a,g.b) if g else (len(a),len(B))
+        if ga-pa>0 and gb-pb>0 and ga-pa<20000 and gb-pb<30000:
+            for h in difflib.SequenceMatcher(None,a[pa:ga],B[pb:gb],autojunk=False).get_matching_blocks():
+                for k in range(h.size):T[pa+h.a+k]=(W[pb+h.b+k][1],W[pb+h.b+k][2])
+        if g:
+            for k in range(g.size):T[g.a+k]=(W[g.b+k][1],W[g.b+k][2])
+            pa,pb=g.a+g.size,g.b+g.size
+    # baştaki ve sondaki eşleşmesiz bölüm (çalışma kâğıdı, kelime listesi) atılır
+    M=[i for i,t in enumerate(T) if t];keep=set(range(len(S)))
+    if M:
+        ok_=[1 if t else 0 for t in T];c=[0]
+        for v in ok_:c.append(c[-1]+v)
+        de=lambda i:c[min(len(T),i+60)]-c[i]>=36
+        f=next((i for i in M if de(i)),M[0]);l=next((i for i in reversed(M) if c[i+1]-c[max(0,i-59)]>=36),M[-1])
+        lo,hi=own[f],own[l];keep={i for i in range(len(S)) if lo<=i<=hi}
+    return a,own,T,keep,W
+def hizala(S,w,dur):
+    a,own,T,keep,W=capala(S,w)
+    S2=[S[i] for i in sorted(keep)]
+    if len(S2)!=len(S):return hizala(S2,w,dur)
     ok=sum(t is not None for t in T)/max(1,len(T))
     for _ in range(60):
         kn=[(-1,(0,0))]+[(i,t) for i,t in enumerate(T) if t]+[(len(T),(dur,dur))];s=0
@@ -75,7 +86,7 @@ def hizala(S,w,dur):
         z=G.get(i)
         ts.append([z[0][0],z[-1][1]] if z else [ts[-1][1] if ts else 0]*2)
     for i in range(1,len(ts)):ts[i][0]=max(ts[i][0],ts[i-1][0]+.05)
-    return [[round(x,2),round(max(y,x+.4),2)] for x,y in ts],ok,len(a)/max(1,len(W))
+    return [[round(x,2),round(max(y,x+.4),2)] for x,y in ts],ok,len(a)/max(1,len(W)),S
 def para(lines):
     P=[];c=[]
     for l in lines:
@@ -96,8 +107,8 @@ rep=[]
 def ders(id,S,lqid,n,lvl,extra):
     p=os.path.join(WD,id+'.json')
     if not os.path.exists(p):rep.append((id,'ses yok'));return None
-    R=json.load(open(p));ts,ok,oran=hizala(S,R['w'],R['dur'])
-    if ok<.6 or not .55<oran<1.6:rep.append((id,n[:50],round(ok,2),round(oran,2),'alınmadı'));return None
+    R=json.load(open(p));ts,ok,oran,S=hizala(S,R['w'],R['dur'])
+    if not ((ok>=.6 and .35<oran<1.6) or (ok>=.85 and .15<=oran<1.6)):rep.append((id,n[:50],round(ok,2),round(oran,2),'alınmadı'));return None
     rep.append((id,n[:50],round(ok,2),round(oran,2)))
     return {'lqid':lqid,'n':n,'lvl':lvl,'tags':[],'sents':[[s] for s in S],'ts':ts,'au':IT[id]['au'],'dur':round(R['dur']),**extra}
 def paket(ad,C):
@@ -130,7 +141,8 @@ LE=[x for x in J['items'] if x['id'].startswith('lep')]
 for x in sorted(LE,key=lambda x:int(x['id'][3:]),reverse=True):
     tx=open(os.path.join(D,'ham','lep','txt',x['id']+'.txt'),encoding='utf8').read().replace('\f','\n')
     ln=[l.rstrip() for l in tx.split('\n')];cnt=collections.Counter(l.strip() for l in ln if l.strip())
-    ln=[l for l in ln if not re.fullmatch(r'\s*\d{1,3}\s*',l) and not (cnt[l.strip()]>=3 and len(l.strip())<140) and not re.search(r'teacherluke\.co\.uk\s*$',l.strip()) and l.strip()!='EPISODE TRANSCRIPT']
+    ln=[l for l in ln if not re.fullmatch(r'\s*\d{1,3}\s*',l) and not (cnt[l.strip()]>=3 and len(l.strip())<140) and not re.search(r'teacherluke\.co\.uk\s*$',l.strip()) and not (len(l.strip())<90 and re.search(r'(?i)episode\s+transcript|^transcript$',l.strip())) and not (l.strip() and ln and l.strip()==next((q.strip() for q in ln if q.strip()),''))]
+    nt=re.sub(r'[^a-z0-9]','',html.unescape(x['t']).lower());ln=[l for l in ln if not (len(re.sub(r'[^a-z0-9]','',l.lower()))>10 and re.sub(r'[^a-z0-9]','',l.lower()) in nt)]
     S=[s for p in para(ln) for s in bol(p)]
     t=html.unescape(EMO.sub('',x['t'])).strip();t=re.sub(r'\s+',' ',t)
     mm=re.search(r'\[(\d{3,4})\]',t) or re.match(r'(\d{3,4})\.\s',t)
