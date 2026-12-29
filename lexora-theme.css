@@ -6137,3 +6137,10 @@ button.lx-plan-row{cursor:pointer}button.lx-plan-row:active{background:var(--sof
 .lx-plan-tx small{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lx-plan-row.done .lx-plan-tx b{color:var(--muted)}
 .lx-plan-row .lx-chev{flex:0 0 auto;font-size:22px;line-height:1;color:var(--muted)}
+
+/* v1206 haftalık özet (stats.js lxWeekBox) */
+.lx-week .wk-sub{display:block;opacity:.7;margin-top:2px}
+.lx-week .sgrid{margin-top:10px}
+.lx-week .wk-d{display:block;font-style:normal;font-size:12px;opacity:.65;margin-top:2px;white-space:nowrap}
+.lx-week .wk-d.up{color:#2e9e6b;opacity:1}
+.lx-week .wk-d.dn{color:#e5484d;opacity:1}

@@ -6,6 +6,7 @@ Only Claude edits this file. Read the other files in this folder before you star
 - (nothing claimed)
 
 ## AÇIK İŞLER (Pilot: "hiçbir işi atlama, sorduğumda hızlı cevap ver" — 23.12 12:06; her oturumda ÖNCE burayı oku, biten işi buradan sil)
+- 29.12 v1206 (Thread, yeni öneriler 5): İstatistikler’de “Bu hafta” (A34). Gramer gün kaydı ga/gc/gu v1206’dan başlar (coin yok). Telefonda görülmedi.
 - 29.12 v1205 (Thread, yeni öneriler 4): ana sayfada “Bugünkü plan” (M17). Gramer ve dünkü hatalar dokununca açılır; telefonda görülmedi. gramer-v965 v1205 öncesinde de kırık (end/again).
 - v1204 TÜRKÇEDEN SÖYLE CÜMLE (L56): shadow.js S.tr modu (lxShadow.start('tr'), kind()), trText=lessonTranslation(...,'tr'), sayTr konuşma tanıma, res/score kelime eşleşme yüzdesi, S.orig=asıl cümle çalıyor; library.js SHAD_BTN iki düğme. Test turkceden-soyle-cumle-v1204.
 - v1203 TÜRKÇEDEN SÖYLE (Pilot 29.12 18:54, yeni öneriler 2, A33): modes2.js sayPlay/sayListen/sayHeard/sayTyped/sayEnd/sayMatch (artikel SAY_ART düşer, lev<=1 5+ harf 'yakın'); mode 'say' = 'Söyle' (index.html M, mod listesi, dispatcher; study.js soFor sm/img, STUDY_SAY, studySay; library.js LX_STUDY_TILES 🎤). Testler 10→11 mod: finish-screen, lesson-study-new, lesson-finish-study-v926. Test turkceden-soyle-v1203.
