@@ -33,6 +33,6 @@ jobs:
       - name: Save screenshots
         if: always()
         run: |
-          mkdir -p shots && cp /tmp/t/ytm-*.png /tmp/t/pl_*.png shots/ 2>/dev/null; ls shots
+          mkdir -p shots && (cp /tmp/t/ytm-*.png /tmp/t/pl_*.png shots/ 2>/dev/null || true); ls shots
           git config user.name ci && git config user.email ci@example.invalid
           git add shots && git commit -qm "shots [skip ci]" && git push -q origin HEAD:${GITHUB_REF_NAME} || true
