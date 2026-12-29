@@ -380,3 +380,4 @@ button.vs-nfb:not(#_){min-width:44px;min-height:36px;margin:0 0 0 -10px;padding:
 .lxfin .lxfin-like button.lxfin-pl span{flex:none;font-size:13.5px;font-weight:800;opacity:1;line-height:1}
 .lxfin .lxfin-like button.lxfin-pl .lx-i{width:18px;height:18px;margin:0!important}
 .lxfin .lxfin-like button.lxfin-pl.on:not(#_){background:var(--ac,#14807a);border-color:var(--ac,#14807a);color:#fff}
+@media(max-width:380px){.lxfin .lxfin-like:not(#_){gap:6px}.lxfin .lxfin-like>span:not(#_){font-size:13.5px}.lxfin .lxfin-like button:not(.lxfin-pl):not(#_){width:42px}.lxfin .lxfin-like button.lxfin-pl:not(#_){padding:0 10px!important;margin-left:2px;gap:5px}.lxfin .lxfin-like button.lxfin-pl span{font-size:13px}}
