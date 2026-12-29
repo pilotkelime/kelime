@@ -2053,36 +2053,7 @@ body.study-match-mode #p .mt img{object-fit:cover;width:100%;height:100%;border-
 #v .drow .dsay,.dsay{flex:0 0 44px;width:44px;height:44px;background:var(--soft,var(--card))!important;border:1px solid var(--line)!important;color:var(--ac)!important}
 .dsay .lx-i,.dsay svg{color:var(--ac);stroke:currentColor}
 /* v241: Playlist */
-#plhost{position:fixed;z-index:60;left:12px;right:12px;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.25);overflow:hidden}
-#plhost.off,#plhost.stash{left:-9999px;right:auto;width:240px;opacity:0;pointer-events:none}
-#plhost.full{display:block}
-#plhost.full .plv{aspect-ratio:16/9;background:#000;max-height:34vh;width:100%}
-#plhost .plv iframe,#plhost .plv #plyt{width:100%;height:100%;display:block}
-#plhost .plc{padding:8px 12px 10px}
-#plhost .plt{display:flex;flex-direction:column;min-width:0}
-#plhost .plt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#plhost .plt small{color:var(--muted)}
-#plhost #plseek{width:100%;margin:6px 0;accent-color:var(--ac);height:28px}
-#plhost .plb{display:flex;align-items:center;gap:8px}
-#plhost .plb button{min-width:44px;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--soft,var(--card));color:var(--ink);font-weight:800}
-#plhost .plb .plpp{background:var(--ac);color:var(--on-ac,#fff);border-color:var(--ac);min-width:56px}
-#plhost .plb .plpill{padding:0 10px;font-size:.85rem}
-#plhost .plb .plx{margin-left:auto}
-#plhost.mini{bottom:calc(92px + env(safe-area-inset-bottom));display:flex;align-items:center}
-#plhost.mini .plv{width:96px;height:54px;flex:0 0 96px;margin:6px 0 6px 8px;border-radius:10px;overflow:hidden;background:#000}
-#plhost.mini .plc{flex:1;min-width:0;padding:6px 10px}
-#plhost.mini #plseek,#plhost.mini .plpill:not(.plx){display:none}
-#plhost.mini .plb{margin-top:4px}
-body.pl-on #v{padding-bottom:84px}
 .plslot{width:100%}
-.plrow{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:6px 0}
-.plrow.now .plnm b{color:var(--ac)}
-.plmain{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:56px;border:0;background:none;text-align:left;color:var(--ink)}
-.plth{position:relative;width:84px;height:48px;flex:0 0 84px;border-radius:10px;overflow:hidden;background:var(--soft,#0003);display:flex;align-items:center;justify-content:center}
-.plth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.plth i{position:relative;font-style:normal;color:#fff;text-shadow:0 1px 4px #000;font-size:18px}
-.plnm{display:flex;flex-direction:column;min-width:0}.plnm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plnm small{color:var(--muted)}
-.plbtns{display:flex;gap:2px}.plbtns button{min-width:36px;min-height:44px;border:0;background:none;color:var(--muted);font-size:15px}
 .plpickrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}
 .plpickrow span{display:flex;flex-direction:column;min-width:0}.plpickrow small{color:var(--muted)}
 .plpickrow button,.lx-pl-addall{min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--soft,var(--card));color:var(--ink);font-weight:800;padding:0 14px}
@@ -2112,22 +2083,6 @@ body.rdpagemode #v #txt{position:relative}
 .toast.upd{cursor:pointer}
 
 /* v244: Playlist — LingQ tarzı satırlar, ekran kapalı mod, seçenek sheet'i */
-.plnm b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
-.plrow{min-height:64px}
-.plbtns button{min-width:44px}
-#plhost .plb{flex-wrap:wrap}
-#plhost .plb2{margin-top:6px}
-#plhost .plb2 .plpill{min-height:40px;font-size:.8rem;padding:0 10px}
-#plhost .plcov{display:none;width:100%;height:100%;background:#000 center/cover no-repeat}
-#plhost.tts .plv #plyt{display:none}
-#plhost.tts .plcov{display:block}
-#plhost.mini .plb2{display:none}
-#plhost.mini .plb{flex-wrap:nowrap}
-#plhost.mini .pl5{display:inline-flex}
-#plhost .plmore{margin-left:auto}
-#plhost .plmore+.plx{margin-left:0}
-#plhost.mini .plmore,#plhost.mini .plb:not(.plb2) button:first-child{display:none!important}
-#plhost.mini .plx{margin-left:auto}
 .plspin{width:20px;height:20px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;animation:plsp .8s linear infinite}
 @keyframes plsp{to{transform:rotate(360deg)}}
 .plsheet{display:flex;flex-direction:column;gap:2px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
@@ -2136,9 +2091,6 @@ body.rdpagemode #v #txt{position:relative}
 .plsh-n{color:var(--muted);padding:10px 8px}
 
 /* v246: sade Playlist oynatıcısı */
-.plytpage{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin:6px 0 10px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--soft,var(--card));color:var(--ink);font-weight:800;white-space:nowrap;overflow:hidden}
-.plytpage small{color:var(--muted);font-weight:600;overflow:hidden;text-overflow:ellipsis}
-#plhost.full .plv{max-height:26vh}
 
 /* v250: Eşleştir — resim üstünde kelime, ayrı zeminler, tam ekran */
 body.study-match-mode #p .mt{position:relative}
@@ -2525,10 +2477,6 @@ body.vlmode:not(.rdpagemode) #v:has(.rdctl){padding-bottom:calc(170px + env(safe
 body.vlmode.vl-controls-collapsed:not(.rdpagemode) #v:has(.rdctl){padding-bottom:calc(90px + env(safe-area-inset-bottom))!important}
 
 /* v336: playlist oynatıcısı müzik uygulaması gibi: küçült/büyüt düğmesi; durdurunca boşluk kalmaz */
-#plhost .plsz{position:absolute;top:8px;right:8px;z-index:3;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:20px;line-height:1;padding:0}
-#plhost:not(.plview) .plsz{display:none}
-#plhost.mini .plsz{top:50%;transform:translateY(-50%);right:auto;left:10px;background:transparent;color:var(--ink)}
-#plhost.mini.plview .plv{margin-left:46px}
 
 /* v337: Anki tekrarı ile çalışma modları açıkça iki ayrı düğme */
 #v .rev-landing .deckrow2{flex-direction:column;align-items:stretch;gap:6px}
@@ -5874,3 +5822,105 @@ body.vlmode #v .vlhead.lq5{margin-left:-6px!important;margin-right:-6px!importan
 #v .gr-key .g-der{--gk:#2563eb}#v .gr-key .g-die{--gk:#c026a3}#v .gr-key .g-das{--gk:#15803d}#v .gr-key .g-pl{--gk:var(--ink)}
 :root[data-theme="dark"] #v .gr-key{background:#2a3038}:root[data-theme="dark"] #v .gr-key .g-der{--gk:#7cb0ff}:root[data-theme="dark"] #v .gr-key .g-die{--gk:#f58ad8}:root[data-theme="dark"] #v .gr-key .g-das{--gk:#6fdc98}
 @keyframes grkey{from{opacity:0;transform:translateY(6px) scale(.94)}}@media(prefers-reduced-motion:reduce){#v .gr-key{animation:none}}
+
+/* v1172 (L44): Playlist YouTube Music tarzı — büyük oynatıcı, küçük oynatıcı, liste sayfası. Eski v241/v244/v246/v336 oynatıcı kuralları kaldırıldı */
+#plhost{position:fixed;z-index:60;left:12px;right:12px;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 12px 34px rgba(0,0,0,.28);overflow:hidden;color:var(--ink)}
+#plhost.off,#plhost.stash{left:-9999px;right:auto;width:240px;opacity:0;pointer-events:none}
+#plhost button{-webkit-tap-highlight-color:transparent}
+#plhost .plbar{display:none}
+#plhost .plv{position:relative;width:100%;aspect-ratio:16/9;max-height:30vh;background:#000;overflow:hidden}
+#plhost .plv iframe,#plhost .plv #plyt{width:100%;height:100%;display:block}
+#plhost .plcov{display:none;width:100%;height:100%;background:linear-gradient(135deg,var(--ac),#1f2937) center/cover no-repeat;align-items:center;justify-content:center}
+#plhost .plcov.img{background-size:cover}
+#plhost .plcovi{display:flex;color:#fff;opacity:.9}#plhost .plcovi .lx-i{width:52px;height:52px}
+#plhost .plcov.img .plcovi{display:none}
+#plhost.tts .plv #plyt{display:none}
+#plhost.tts .plcov{display:flex}
+#plhost :is(.plx,.plsz){position:absolute;top:10px;z-index:3;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff}
+#plhost .plx{left:10px}#plhost .plsz{right:10px}
+#plhost :is(.plx,.plsz) .lx-i{width:22px;height:22px}
+#plhost:not(.plview) .plsz{display:none}
+#plhost .plc{padding:12px 16px 14px}
+#plhost .plhead{display:flex;align-items:center;gap:8px}
+#plhost .plt{display:flex;flex-direction:column;align-items:flex-start;flex:1;min-width:0;min-height:44px;padding:0;border:0;background:none;color:var(--ink);text-align:left}
+#plhost .plt b{max-width:100%;font-size:1.08rem;font-weight:800;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#plhost .plt small{max-width:100%;color:var(--muted);font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#plhost .plmore{flex:0 0 44px;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:none;color:var(--muted)}
+#plhost .plseekw{margin-top:6px}
+#plhost #plseek{display:block;width:100%;height:24px;margin:0;accent-color:var(--ac)}
+#plhost .pltime{display:flex;justify-content:space-between;color:var(--muted);font-size:.75rem;font-variant-numeric:tabular-nums}
+#plhost .plb{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 4px}
+#plhost .plb button{width:48px;height:48px;min-width:48px;min-height:48px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink)}
+#plhost .plb :is(.plprev,.plnext) .lx-i{width:28px;height:28px}
+#plhost .plb .plpp{width:68px;height:68px;min-width:68px;background:var(--ac);color:var(--on-ac,#fff);box-shadow:0 6px 16px rgba(0,0,0,.2)}
+#plhost .plb .plpp .lx-i{width:32px;height:32px}
+#plhost .plchips{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:6px}
+#plhost .plchips button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:20px;background:var(--soft,var(--card));color:var(--ink);font-size:.84rem;font-weight:700}
+#plhost .plchips button .lx-i{width:18px;height:18px;margin:0}
+#plhost .plchips button[aria-pressed=true]{border-color:var(--ac);color:var(--ac)}
+#plhost .plbg{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0 0;color:var(--muted);font-size:.78rem;line-height:1.3;text-align:center}
+#plhost .plbg .lx-i{flex:0 0 15px;width:15px;height:15px}
+/* küçük oynatıcı: kapak, ad, oynat, sonraki, kapat; üstte ince ilerleme çizgisi; ada dokununca büyür */
+#plhost.mini{bottom:calc(92px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;padding:8px 6px 8px 8px;border-radius:18px}
+#plhost.mini .plbar{display:block;position:absolute;left:0;right:0;top:0;height:3px;background:var(--line)}
+#plhost.mini .plbar i{display:block;height:100%;width:0;background:var(--ac);transition:width .9s linear}
+#plhost.mini .plv{order:1;flex:0 0 96px;width:96px;height:54px;aspect-ratio:auto;max-height:none;border-radius:10px}
+#plhost.mini.tts .plv{flex-basis:54px;width:54px}
+#plhost.mini .plcovi .lx-i{width:26px;height:26px}
+#plhost.mini .plc{order:2;flex:1;min-width:0;display:flex;align-items:center;gap:2px;padding:0}
+#plhost.mini .plhead{flex:1;min-width:0}
+#plhost.mini .plt b{font-size:.95rem}
+#plhost.mini :is(.plmore,.plseekw,.plchips,.plbg,.pl5,.plprev,.plf5,.plsz){display:none!important}
+#plhost.mini .plb{margin:0;gap:2px}
+#plhost.mini .plb button{width:44px;height:44px;min-width:44px;min-height:44px}
+#plhost.mini .plb .plpp{width:44px;height:44px;min-width:44px;box-shadow:none}
+#plhost.mini .plb .plpp .lx-i,#plhost.mini .plb .plnext .lx-i{width:24px;height:24px}
+#plhost.mini .plx{order:3;position:static;flex:0 0 40px;background:none;color:var(--muted)}
+body.pl-on #v{padding-bottom:92px}
+/* liste sayfası: kapaklı başlık kartı, iki eşit düğme, satırlarda tür etiketi ve çalan derste ekolayzer */
+.plhero{margin:6px 0 12px;padding:14px;border:1px solid var(--line);border-radius:22px;background:var(--card)}
+.plhtop{display:flex;align-items:center;gap:14px}
+.plart{position:relative;flex:0 0 88px;width:88px;height:88px;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,var(--ac),#1f2937);color:#fff;display:flex;align-items:center;justify-content:center}
+.plart img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.plart.q{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}.plart.q img{position:static}
+.plart>.lx-i{width:36px;height:36px}
+.plhi{display:flex;flex-direction:column;flex:1;min-width:0;gap:2px}
+.plhi small{color:var(--muted);font-size:.7rem;font-weight:800;letter-spacing:.08em}
+.plhi b{font-size:1.25rem;font-weight:800;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.plhi span{color:var(--muted);font-size:.84rem;line-height:1.3}
+.plhm{flex:0 0 44px;width:44px;height:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:none;color:var(--muted)}
+.plha{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin-top:14px}
+.plha button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 12px;border-radius:24px;font-weight:800;font-size:.95rem;white-space:nowrap}
+.plha button .lx-i{width:20px;height:20px;margin:0}
+.plhp{border:0;background:var(--ac);color:var(--on-ac,#fff)}
+.plhy{border:1px solid var(--line);background:var(--soft,var(--card));color:var(--ink)}
+body.pl-started .plhp{display:none}
+body.pl-started .plha:not(:has(.plhy)){display:none}
+.plhn{display:block;margin-top:8px;color:var(--muted);font-size:.76rem;line-height:1.35;text-align:center}
+.plrow{display:flex;align-items:center;gap:4px;min-height:68px;padding:4px 2px;border-radius:14px}
+.plrow.now{background:var(--soft,transparent)}
+.plmain{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:60px;padding:0 4px;border:0;background:none;color:var(--ink);text-align:left}
+.plth{position:relative;flex:0 0 96px;width:96px;height:54px;border-radius:10px;overflow:hidden;background:var(--soft,#0003);display:flex;align-items:center;justify-content:center}
+.plth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.plth0{display:flex;color:var(--muted)}.plth0 .lx-i{width:24px;height:24px}
+.pleq{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;gap:3px;padding:14px 0;background:rgba(0,0,0,.45)}
+.pleq i{width:4px;height:35%;border-radius:2px;background:#fff}
+body.pl-playing .pleq i{animation:pleq .9s ease-in-out infinite alternate}
+body.pl-playing .pleq i:nth-child(2){animation-delay:-.3s}body.pl-playing .pleq i:nth-child(3){animation-delay:-.6s}
+@keyframes pleq{from{height:20%}to{height:85%}}
+@media(prefers-reduced-motion:reduce){body.pl-playing .pleq i{animation:none;height:60%}}
+.plnm{display:flex;flex-direction:column;gap:3px;min-width:0}
+.plnm b{font-size:.95rem;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.plrow.now .plnm b{color:var(--ac)}
+.plnm small{display:flex;align-items:center;gap:6px;min-width:0;color:var(--muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plk{flex:none;display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border:1px solid var(--line);border-radius:10px;font-style:normal;font-weight:700;font-size:.7rem}
+.plk .lx-i{width:11px;height:11px;margin:0}
+.plk.au{color:var(--ac);border-color:var(--ac)}
+.plbtns{display:flex}.plbtns button{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;color:var(--muted)}
+.plsheet>button{display:flex;align-items:center;gap:12px}
+.plsheet>button .lx-i{flex:0 0 20px;width:20px;height:20px;margin:0}
+.plsh-x{flex-direction:row;align-items:center;justify-content:space-between}
+.plsheet .plsh-x .rp-close{min-height:44px;width:44px;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.plsheet .lw-phsw{padding:4px 8px;border-bottom:1px solid var(--line)}
+.plsheet .lw-phsw>span{flex:1 1 auto;min-width:0;text-align:left}.plsheet .lw-phsw :is(b,small){display:block}.plsheet .lw-phsw small{color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:2px}
+.plsheet .lw-phsw .lw-tg{flex:0 0 52px;position:relative;width:52px;min-width:0;height:44px;min-height:44px;border:0!important;background:none!important;box-shadow:none!important;padding:0}
