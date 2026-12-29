@@ -428,3 +428,10 @@ button.vs-nfb:not(#_){min-width:44px;min-height:36px;margin:0 0 0 -10px;padding:
 .lw-mb-ok-b>.no:not(#_){background:var(--card);border:1.5px solid var(--line);color:var(--fg)}
 .lw-mb-ok-b>.yes:not(#_){background:#2f8f57;border:1.5px solid #2f8f57;color:#fff}
 .lw-mb-ok-b>button:disabled{opacity:.6}
+/* v1199: kutu artık liste içinde; listenin genel .vlq kuralları (b en az 90 px, small tek satır, düğme sola yaslı) kutuyu bozmasın */
+.lw-mb .lw-split>button.lw-sp-main:not(#_){justify-content:center;text-align:center}
+.lw-mb .lw-split>button.lw-sp-more:not(#_){justify-content:center;border-left:1px solid #ffffff66}
+.lw-mb .lw-mbi b:not(#_),.lw-mb .lw-mb-h b:not(#_){min-width:0}
+.lw-mb .lw-mb-h small:not(#_){white-space:normal;overflow:visible;text-overflow:clip}
+.lw-mb .lw-mb-ok-b>button:not(#_){justify-content:center;text-align:center}
+.lw-mb .lw-mb-ok p b{min-width:0}
