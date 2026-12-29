@@ -559,6 +559,7 @@ Her şey sade, ortalı ve tek yerdedir; aynı işi yapan iki düğme olmaz.
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 29.12 | v1173 | Gece ölçümü: 356 videolu ders ölçüldü, 353’ünde yazı videoyla eşlendi, bunların 29’una düzeltme dosyası eklendi | vidsync | L4 L16 |
 | 29.12 | v1172 | Playlist YouTube Music tarzına geçti (büyük/küçük oynatıcı, kapaklı liste kartı). mp4 video dosyaları kendi sesiyle ekran kapalıyken de çalıyor. Kilit ekranında “duraklat” iki kez basılınca yeniden çalıyordu, düzeldi. Ekran kapalıyken sırası gelen YouTube videosu yerine çalabilen sıradaki derse geçiliyor | playlist.js, lexora-theme.css, icons.js, library.js | L44 |
 | 28.12 | v1157 | Ekle ekranında yapay zekâ dersi oluşturulamayınca hata mesajı görünmüyordu (mesaj kurulurken hata veriyordu) | home.js `lxGenAiLesson` | — |
 | 27.12 | v1100 | Gece ölçümü: 266 videolu ders ölçüldü, 259’unda yazı videoyla eşlendi, bunların 14’üne düzeltme dosyası eklendi | vidsync | L4 L16 |
