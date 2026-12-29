@@ -18,7 +18,7 @@ assert(a.order&&a.inRow&&a.right<=a.vw-8&&a.spanOk&&a.lblOk,tag+' layout '+JSON.
 assert(new Set(a.h).size===1&&Math.max(...a.cy)-Math.min(...a.cy)<=1,tag+' aligned '+JSON.stringify(a));
 if(kind==='video'&&W===360)await p.screenshot({path:`/tmp/t/ytm-fin-${L}.png`});
 await p.locator('.lxfin-like .lxfin-pl').click();await p.waitForTimeout(250);
-a=await g();assert(a.txt==="Playlist'te"&&a.on&&a.inPl&&a.n===1&&a.lblOk,tag+' added '+JSON.stringify(a)+JSON.stringify(errs)+await p.evaluate(()=>{try{const r=[typeof plFinAdd,cur,D.texts[cur]&&D.texts[cur].id,JSON.stringify(plCfg().ids)];plFinAdd();return r.join('|')+'|after:'+JSON.stringify(plCfg().ids)}catch(e){return 'ERR '+e.message}}));
+a=await g();assert(a.txt==="Playlist'te"&&a.on&&a.inPl&&a.n===1&&a.lblOk,tag+' added '+JSON.stringify(a)+JSON.stringify(errs)+await p.evaluate(()=>{try{const r=[D.lang,plHas(D.texts[cur]),cur,D.texts[cur]&&D.texts[cur].id,JSON.stringify(D.playlists)];plFinAdd();return r.join('|')+'|after:'+JSON.stringify(D.playlists)+'|'+document.querySelector('.lxfin-pl').outerHTML.slice(0,80)+'|'+(document.querySelector('.toast,#toast')||{}).textContent}catch(e){return 'ERR '+e.message}}));
 const ids=await p.evaluate(()=>plCfg().ids.slice());assert.deepStrictEqual(ids,['t0']);
 assert(await p.evaluate(()=>!!document.querySelector('.lxfin-like')),'finish page stays');
 if(kind==='video'&&W===360)await p.screenshot({path:`/tmp/t/ytm-fin-on-${L}.png`});
