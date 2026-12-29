@@ -5,12 +5,31 @@ on:
     paths: ['.github/verify-depo.txt']
 permissions:
   contents: write
+  actions: read
 jobs:
-  ham:
+  metin:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: bash tools/depo-lep-ot/ham.sh
+      - run: sudo apt-get -qq install -y poppler-utils >/dev/null
+      - run: python3 tools/depo-lep-ot/metin.py
       - run: |
-          git config user.name ci; git config user.email ci@example.invalid
-          git add tools/depo-lep-ot/ham; git commit -qm "ham [skip ci]" && git push
+          git config user.name claude; git config user.email noreply@anthropic.com
+          git add tools/depo-lep-ot/ham/lep/txt; git commit -qm "metin [skip ci]"; for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+  ses:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        k: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q faster-whisper==1.1.1
+      - run: python3 tools/depo-lep-ot/ses.py ${{ matrix.k }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: w-${{ matrix.k }}
+          path: out/
+          retention-days: 30
