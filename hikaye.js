@@ -1,12 +1,16 @@
 // v1186 (planın 5. adımı, Pilot 29.12 "Başla"): KELİMELERİNDEN SESLİ HİKÂYE. Her gece, o dilin zayıf kelimeleri ve açık My Mistakes cümleleriyle
-// seviyene uygun 150–250 kelimelik kısa bir hikâye gelir; ders olur, Lexora'nın ElevenLabs sesiyle telefonda seslendirilir, Kütüphane › Eklediklerim'de ve Playlist'te durur.
+// seviyene uygun 150–250 kelimelik kısa bir hikâye gelir; ders olur, telefonun kendi sesiyle okunur (v1187: ElevenLabs YOK, Pilot 29.12 12:51 "API kredim yok"),
+// Kütüphane › Eklediklerim'de ve Playlist'te durur. İstersen NotebookLM sesli özeti (Pilot 12:52 "Telefon + NotebookLM Chrome'la") ayrı bir dinleme dersi olur.
 // Akış (L47):
 //  1) Telefon günde bir kez, dil başına, "Lexora Otomasyon" > "Metni Düzeltilecek" klasöründeki TEK dosyayı günceller: hikaye-is-<dil>.json
 //     {format:'lexora-hikaye-is-v1', l, at, lv:'B2', words:[{w,tr}], mm:['doğru cümle', …]}  (zayıf kelime = unuttuğun ya da yanlış yaptığın; az ise son eklenenler)
 //  2) Gece görevi ("My Mistakes gece dosyası Lexora") bu dosyayı okuyup "Hatalarım" klasörüne lexora-hikaye-<dil>-<YYYYAAGG>.json yazar:
 //     {format:'lexora-hikaye-v1', l, at, title?, s:[{t:'cümle', tr:'Türkçesi', p?:1 (yeni paragraf)}], words?:['…']}
 //  3) Telefon dosyayı okur (salt okuma), "My Words · 30 Dec" / "Meine Wörter · 30. Dez." adlı ders kurar (ders metni yalnız hedef dil; Türkçe cümle çevirisi olarak durur),
-//     sesi cümle cümle üretir (zamanlar gerçek sürelerden), dersi "My Words" kursuna (★ özel, depoya gitmez) ve Playlist'in "My Words" listesine koyar.
+//     metin dersi olarak telefonun sesiyle cümle cümle okunur, dersi "My Words" kursuna (★ özel, depoya gitmez) ve Playlist'in "My Words" listesine koyar.
+//  4) NotebookLM: Pilot istediğinde onun Chrome'unda hikâyeden İngilizce sesli özet yapılır; ses dosyası Drive'da "Metni Tamamlananlar" klasörüne
+//     (ya da adı lexora-hikaye-<dil>-<tarih> ile başlayan her yere) konur. Telefon onu indirir, "My Words · 30 Dec · NotebookLM" adlı ayrı bir dinleme dersi yapar,
+//     Playlist'in "My Words" listesine koyar. Ses cihazda saklanır; öbür cihaz kendi kopyasını Drive'dan indirir. Gece görevi NotebookLM'e dokunmaz (API'si yok).
 // Aynı dosya iki kez ders olmaz (kimlik dosya adından; silinen ders geri gelmez). Ders yapay zekâ menüsünde düğme yoktur (M10): iş gece yapılır.
 (function(){
 const API='https://www.googleapis.com/drive/v3/',RX=/^lexora-hikaye-([a-z]{2})-(\d{8})(?:-\d+)?\.json$/,FMT='lexora-hikaye-v1',IFMT='lexora-hikaye-is-v1',q=encodeURIComponent,EVERY=2*3600e3,HKL='hk';
@@ -30,7 +34,7 @@ function pack(l){const ws=Object.values(D.words||{}).filter(w=>w&&w.l===l&&w.s==
 function outLangs(){const s=new Set();for(const w of Object.values(D.words||{}))if(w&&w.l&&w.s===1&&w.src!=='hatalar')s.add(w.l);try{for(const it of Object.values((D.hatalar||{}).items||{}))if(it&&it.l&&!it.del&&!it.done)s.add(it.l)}catch(e){}return[...s].filter(l=>/^[a-z]{2}$/.test(l)&&l!=='tr')}
 async function out(inter){if(outBusy||typeof D==='undefined'||!window.booted||!navigator.onLine||!window.lxDrv||!window.lxDrvTx)return 0;if(typeof lxGuest==='function'&&lxGuest())return 0;
  const o=S().out,d=ymd(),L=outLangs().filter(l=>inter||o[l]!==d);if(!L.length)return 0;outBusy=true;let n=0;
- try{const t=await lxDrv.ftok(!!inter),dir=await lxDrvTx.dirs(t);for(const l of L){const j=pack(l);if(j.words.length+j.mm.length<5){o[l]=d;continue}
+ try{const t=await lxDrv.ftok(!!inter),dir=await lxDrvTx.dirs(t);if(dir&&dir.inn)S().inn=dir.inn;for(const l of L){const j=pack(l);if(j.words.length+j.mm.length<5){o[l]=d;continue}
    await lxDrvTx.outPut(t,dir.out,'hk'+l,'hikaye-is-'+l+'.json',new Blob([JSON.stringify(j)],{type:'application/json'}),'application/json');o[l]=d;n++}}
  catch(e){S().oerr=String(e&&e.message||e).slice(0,120)}finally{outBusy=false;sv()}return n}
 
@@ -55,30 +59,35 @@ async function sync(inter){if(busy)return busy;if(typeof lxGuest==='function'&&l
    L=L.filter(f=>RX.test(f.name)).sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0);
    for(const f of L){const base=f.name.replace(/\.json$/,'');if(st.seen[f.id]||st.made[base]){st.seen[f.id]=1;continue}let j=null;try{j=await(await call(API+'files/'+f.id+'?alt=media',tk)).json()}catch(e){if(/GIRIS|NET/.test(e.message))throw e}
     if(make(j,RX.exec(f.name)[1],base))n++;st.seen[f.id]=1}
+   try{n+=await pods(tk)}catch(e){if(/GIRIS|NET/.test(e.message))throw e}
    st.at=Date.now()}catch(e){err=e.message==='GIRIS'?'Google izni gerekli.':e.message==='NET'?'İnternet yok.':e.message}finally{busy=null}
-  S().err=err;sv();if(n){try{toast('📖 '+(n>1?n+' yeni hikâye':'Yeni hikâye')+' geldi, sesi hazırlanıyor',5000)}catch(e){}setTimeout(auQueue,1500);try{if(typeof tab!=='undefined'&&tab==='lib'&&!document.querySelector('dialog[open],#sh2'))draw()}catch(e){}}
+  S().err=err;sv();if(n){try{toast('📖 '+(n>1?n+' yeni hikâye':'Yeni hikâye')+' geldi',5000)}catch(e){};try{if(typeof tab!=='undefined'&&tab==='lib'&&!document.querySelector('dialog[open],#sh2'))draw()}catch(e){}}
   else if(inter)try{toast(err?'Hikâye alınamadı: '+err:'Yeni hikâye yok.',4000)}catch(e){}return n})()}
 
-// ---------- 3) ses: cümle cümle, Lexora'nın ElevenLabs sesi (My Mistakes ile aynı yol)
-const EL=typeof LX_LANG_ALL!=='undefined'?LX_LANG_ALL:['en','de'];
-const canEL=l=>EL.includes(l)&&typeof ttsFetchBlob==='function'&&typeof ttsConfigured==='function'&&ttsConfigured();
-async function pcm(blob,rate){const buf=await blob.arrayBuffer(),C=window.OfflineAudioContext||window.webkitOfflineAudioContext,ctx=new C(1,1,rate),ab=await new Promise((ok,no)=>{const p=ctx.decodeAudioData(buf,ok,no);if(p&&p.then)p.then(ok,no)});
- const ch=ab.numberOfChannels,n=ab.length,o=new Float32Array(n);for(let c=0;c<ch;c++){const d=ab.getChannelData(c);for(let i=0;i<n;i++)o[i]+=d[i]/ch}return o}
-function wavOf(parts,rate){let n=0;for(const p of parts)n+=p.length;const a=new Int16Array(n);let o=0;for(const p of parts)for(let i=0;i<p.length;i++){const v=Math.max(-1,Math.min(1,p[i]));a[o++]=v<0?v*32768:v*32767}
- const h=new DataView(new ArrayBuffer(44)),w=(x,s)=>{for(let i=0;i<s.length;i++)h.setUint8(x+i,s.charCodeAt(i))};w(0,'RIFF');h.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,rate,true);h.setUint32(28,rate*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);w(36,'data');h.setUint32(40,n*2,true);return new Blob([h,a.buffer],{type:'audio/wav'})}
-async function ttsTry(text,l){let er;for(let i=0;i<4;i++){try{return await ttsFetchBlob(text,l)}catch(e){er=e;await new Promise(r=>setTimeout(r,i<1?3000:21000))}}throw er}
-async function lessonAudio(t){const s=t.hkS||[],R=24000,parts=[],cues=[];let pos=0;const add=d=>{parts.push(d);pos+=d.length},sil=x=>new Float32Array(Math.round(x*R));
- add(sil(.5));for(let i=0;i<s.length;i++){if(i&&s[i].p)add(sil(.6));const B=await pcm(await ttsTry(s[i].t,t.l),R),a=pos;add(B);cues.push({a:+(a/R).toFixed(2),b:+(pos/R).toFixed(2),t:s[i].t,tr:s[i].tr});add(sil(.45))}
- return{blob:wavOf(parts,R),cues,dur:pos/R}}
+// ---------- 3) NotebookLM sesli özeti (v1187): ElevenLabs yok; hikâye dersi telefonun sesiyle okunur
+const AURX=/\.(m4a|mp3|wav|ogg|aac|webm|mp4)$/i,PRX=/lexora-hikaye-([a-z]{2})-(\d{8})/i;
+function podTarget(f){const m=PRX.exec(f.name||''),hs=(D.texts||[]).filter(x=>x&&x.src==='hikaye'&&!x.hkPod&&x.hkS);if(m){const id='hk-'+m[1].toLowerCase()+'-'+m[2];return hs.find(x=>x.id===id)||null}
+ const ct=Date.parse(f.createdTime||'')||Date.now(),has=new Set(hs.filter(x=>x.hkPodOf).map(x=>x.hkPodOf));for(const x of D.texts)if(x&&x.hkPod&&x.hkPodOf)has.add(x.hkPodOf);
+ return hs.filter(x=>!has.has(x.id)&&(x.at||0)<=ct).sort((a,b)=>(b.at||0)-(a.at||0))[0]||null}
+function durOf(blob){return new Promise(r=>{try{const a=new Audio(),u=URL.createObjectURL(blob);a.preload='metadata';a.onloadedmetadata=()=>{r(isFinite(a.duration)?a.duration:0);URL.revokeObjectURL(u)};a.onerror=()=>r(0);a.src=u;setTimeout(()=>r(0),8000)}catch(e){r(0)}})}
+async function podGet(fid,tk,url){const b=await(await call(API+'files/'+fid+'?alt=media',tk)).blob();if(typeof window.lxAuStore!=='function')throw new Error('Ses deposu yok');await lxAuStore(url,b);return b}
+async function pods(tk){const st=S();st.pod=st.pod||{};const inn=st.inn||(D.txtOut||{}).inn,qs=["name contains 'lexora-hikaye-' and mimeType contains 'audio/' and trashed=false"];if(inn&&/^[\w-]+$/.test(inn))qs.push("'"+inn+"' in parents and (mimeType contains 'audio/' or mimeType contains 'video/') and trashed=false");
+ let L=[];for(const qq of qs){try{const j=await(await call(API+'files?q='+q(qq)+'&fields=files(id,name,mimeType,createdTime,size)&pageSize=200',tk)).json();L=L.concat(j.files||[])}catch(e){if(/GIRIS|NET/.test(e.message))throw e}}
+ const seen=new Set(),F=L.filter(f=>f&&f.id&&!seen.has(f.id)&&seen.add(f.id)&&(AURX.test(f.name||'')||/^audio\//.test(f.mimeType||''))&&!(+f.size>60e6)).sort((a,b)=>(a.createdTime||'')<(b.createdTime||'')?-1:1);let n=0;
+ for(const f of F){if(st.pod[f.id])continue;const h=podTarget(f);if(!h)continue;const id=h.id+'-nlm';if((D.texts||[]).some(x=>x&&x.id===id)){st.pod[f.id]=1;continue}
+  const ext=((/\.([a-z0-9]{2,5})$/i.exec(f.name||'')||[])[1]||'m4a').toLowerCase(),url=new URL('__audio/'+id+'.'+ext,location.href).href,b=await podGet(f.id,tk,url),d=await durOf(b);
+  const t={id,l:h.l,c:h.c,n:h.n+' · NotebookLM',t:h.hkT||NAME(h.l),src:'hikaye',hkPod:1,hkPodOf:h.id,hkPodF:f.id,au:url,auLocal:1,at:Date.now(),mt:Date.now(),tags:'Hikâye'};if(d>0)t.dur=Math.round(d);
+  D.texts.push(t);plAdd(t);st.pod[f.id]=1;n++;try{toast('🎧 NotebookLM sesi geldi: '+t.n,5000)}catch(e){}}
+ return n}
+// öbür cihaz: ders eşitlenip geldi ama ses bu cihazda yoksa Drive'dan kendi kopyasını indirir
 let auBusy=false;
-async function auQueue(){if(auBusy||typeof D==='undefined'||!Array.isArray(D.texts)||!navigator.onLine)return;const wait=x=>Math.min(30*60000,90000*2**Math.min(5,x.hkTry||0)),t=D.texts.find(x=>x&&x.src==='hikaye'&&x.hkS&&!x.au&&!x.hkNoAu&&(!x.hkTry||Date.now()-(x.hkLast||0)>wait(x)));if(!t)return;
- if(!canEL(t.l)||typeof window.lxAuStore!=='function'){t.hkNoAu=1;sv();return}
- auBusy=true;t.hkTry=(t.hkTry||0)+1;t.hkLast=Date.now();try{const r=await lessonAudio(t);if(!D.texts.includes(t))return;const url=new URL('__audio/'+t.id+'-'+Date.now()+'.wav',location.href).href;await lxAuStore(url,r.blob);
-  t.au=url;t.auLocal=1;t.cues=r.cues;delete t.cueEst;delete t.hkErr;t.hkTry=0;t.dur=Math.round(r.dur);t.mt=Date.now();sv();try{toast('🎧 '+t.n+' dinlemeye hazır',5000)}catch(e){}}
- catch(e){t.hkErr=String(e&&e.message||e).slice(0,140);sv()}finally{auBusy=false;setTimeout(auQueue,4000)}}
+async function auQueue(){if(auBusy||typeof D==='undefined'||!Array.isArray(D.texts)||!navigator.onLine||typeof lxAuHas!=='function'||typeof lxDriveRoTok!=='function')return;auBusy=true;
+ try{for(const t of D.texts.filter(x=>x&&x.hkPod&&x.hkPodF&&x.au)){if(await lxAuHas(t.au))continue;if(Date.now()-(t.hkLast||0)<15*60000)continue;t.hkLast=Date.now();
+   try{const tk=await lxDriveRoTok(false);await podGet(t.hkPodF,tk,t.au);delete t.hkErr}catch(e){t.hkErr=String(e&&e.message||e).slice(0,140)}sv();break}}
+ finally{auBusy=false}}
 
 function auto(){try{if(typeof D==='undefined'||!window.booted||document.visibilityState!=='visible')return;const st=S();if(Date.now()-(st.at||0)>EVERY&&Date.now()-lastTry>15*60000)sync(false);out(false)}catch(e){}}
 setTimeout(auto,32000);setInterval(auto,10*60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(auto,8000)});
-setTimeout(auQueue,35000);setInterval(auQueue,5*60000);
-window.lxHikaye={sync,out,pack,make,check,auQueue,lessonAudio,name:NAME,_S:S};
+setTimeout(auQueue,35000);setInterval(auQueue,10*60000);
+window.lxHikaye={sync,out,pack,make,check,auQueue,pods,name:NAME,_S:S};
 })();
