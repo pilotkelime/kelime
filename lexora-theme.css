@@ -6041,7 +6041,7 @@ body.study-focus #sh.study-settings-host:has(.gr-learn-sheet){top:auto;height:94
 :root[data-theme="dark"] #sh .gr-learn-sheet .grl-tbw.fx tr.hl th{color:#5fd896}
 #sh .gr-learn-sheet .grl-cap{display:block;padding:4px 9px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);text-align:center}
 #sh .gr-learn-sheet .grl-tb td{overflow-wrap:anywhere}
-/* v1189 (G17): "Kuralı öğren" tam ekran açılır (üst çubuk görünür, kart kendi içinde akıcı kayar, yalnız ✕ ile kapanır) ve daha görsel:
+/* v1192 (G17): "Kuralı öğren" tam ekran açılır (üst çubuk görünür, kart kendi içinde akıcı kayar, yalnız ✕ ile kapanır) ve daha görsel:
    renkli başlık bandı, bölüm başlıkları (📖 Kural · 📋 Tablo), her kural satırı ayrı renkli baloncuk, yanlış → doğru çipleri, renk anahtarı,
    örnek konuşma balonu, Akılda tut not kâğıdı. Bütün diller ve gramer türleri aynı biçimde. */
 body.study-focus #sh.study-settings-host:has(.gr-learn-sheet){top:0;bottom:0;left:0;right:0;width:100%;max-width:none;height:100dvh;max-height:100dvh!important;margin:0;padding:0 0 calc(18px + env(safe-area-inset-bottom));border:0;border-radius:0;z-index:60;box-shadow:none;overflow-y:auto;overflow-x:hidden}
@@ -6088,3 +6088,6 @@ body.study-focus #sh.study-settings-host:has(.gr-learn-sheet){top:0;bottom:0;lef
 body.rdpagemode #v #txt[data-rdov]{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 body.rdpagemode #v #txt[data-rdov]::-webkit-scrollbar{display:none}
 body.rdpagemode #v #txt[data-rdov]:not([data-rdend]){-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
+
+/* v1192 (plan 7. adım): yalnız büyük-küçük harf farkında doğru yazılış notu; Yaz, Dikte, Boşluk, Öğren aynı */
+.case-note{margin-top:6px;font-size:14px;font-weight:600;line-height:1.35;text-align:center;color:var(--fg);opacity:.85}
