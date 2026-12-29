@@ -37,4 +37,8 @@ let n=0,nf=0;for(const l of E('Object.keys(GR)'))for(const x of E(`grBank('${l}'
 assert(nf>n*0.6,'kelime tablosu az: '+nf+'/'+n);
 // 6) ders kalıbı (L-…) ve plan kartları da açılır, kart düğmesi seçimi taşır
 assert(/Kuralı öğren/.test(c.lxGrLearnBtn(sp,'de','spreche')));
+// genel tabloda sorunun satırı (in · on · at): cevap satırı yeşil, seçilen kırmızı
+{const q={tp:'prep',name:'in · on · at',pre:'We usually get up early ',ans:'in',post:' the morning.',opts:['at','to','on','in'],tr:'Sabahları erken kalkarız.',ex:'Günün bölümleri: in the morning.'};const h=c.lxGrLearnHtml(c.lxGrLearn(q,'en'),'en',q,'at');assert(/<tr class="hl"><th scope="row">in/.test(h),'in satırı yeşil değil');assert(/<tr class="pk"><th scope="row">at/.test(h),'at satırı kırmızı değil')}
+// Partizip I terimi Partizip II'nin içinde eşleşip çift karşılık eklemesin
+{const g=c.lxGrGloss('Partizip II’de bitişik, Partizip I ise','de');assert.equal((g.match(/gr-trm/g)||[]).length,2,g);assert(!/sıfat fiil\)<\/span> <span class="gr-trm">\(fiilin/.test(g),g);assert.equal(c.lxGrGloss(g,'de'),g,'ikinci geçişte yeni karşılık eklendi')}
 console.log(`PASS gramer-odak-v1184 (${n} soru, ${nf} soruda kelimenin kendi tablosu)`);

@@ -22,11 +22,11 @@ en:[
  ['passive','edilgen','','edilgen'],['gerund','-ing’li isim fiil','',''],['infinitive','mastar: to + fiil','','mastar'],['participle','sıfat fiil','','sıfat fiil'],
  ['reported speech','dolaylı anlatım','','dolaylı'],['conditional','koşul cümlesi','','koşul'],['relative clause','ilgi cümlesi: -en, -dığı','','ilgi cümle'],['relative pronoun','ilgi zamiri','','ilgi zamir'],
  ['modal(?:s| verb| verbs)?','kip fiili: can, must, should','','kip fiil'],['comparative','-den daha','','daha'],['superlative','en …','',''],['phrasal verb','edatlı fiil','',''],['question tag','soru eki: …, değil mi?','','değil mi'],['stative verb','durum fiili','','durum fiil']]};
-const RX={};for(const l in GLOSS)RX[l]=GLOSS[l].map(([t,lng,sh,has])=>({re:new RegExp('(^|[^\\p{L}])('+t+')([\\p{L}’\']*)','iu'),lng,sh,has}));
+const RX={};for(const l in GLOSS)RX[l]=GLOSS[l].map(([t,lng,sh,has])=>({re:new RegExp('(^|[^\\p{L}])('+t+')(?!I)([\\p{L}’\']*)','iu')/* (?!I): Partizip I, Partizip II’nin içinde eşleşmesin */,lng,sh,has}));
 // html: zaten kaçışlı metin. Her terim metinde yalnız bir kez açıklanır.
 function gloss(html,l){const R=RX[l]||RX[String(l||'').slice(0,2)];if(!R||!html)return html;let s=String(html);const low=()=>s.toLocaleLowerCase('tr');
  for(const g of R){const m=g.re.exec(s);if(!m)continue;const at=m.index+m[1].length,end=at+m[2].length+m[3].length,rest=s.slice(end);
-  if(/^\s*\(/.test(rest)||/^\s+fiil/i.test(rest)||(g.has&&low().includes(g.has.toLocaleLowerCase('tr'))))continue;
+  if(/^\s*(\(|<span class="gr-trm">)/.test(rest)||/^\s+fiil/i.test(rest)||(g.has&&low().includes(g.has.toLocaleLowerCase('tr'))))continue;
   const hal=/^\s+hâl/i.test(rest)&&g.sh,ins=` <span class="gr-trm">(${esc(hal?g.sh:g.lng)})</span>`;s=s.slice(0,end)+ins+rest}
  return s}
 // --- 2) Öğrenme kartları. r: [etiket, metin], tb: {h, rows, hl}, ex: örnek, ak: akılda tut.
@@ -93,6 +93,10 @@ function sub(c,l){const g=(GLOSS[l]||[]).find(([t])=>new RegExp('^(?:'+t+')$','i
 function tbl(tb,l){if(!tb)return'';const H=new Set(tb.hr||[]),PK=new Set(tb.pr||[]),k=(a,b)=>a+','+b,OC=new Set((tb.oc||[]).map(([a,b])=>k(a,b))),PC=new Set((tb.pc||[]).map(([a,b])=>k(a,b)));
  const rc=i=>[i===tb.hl||H.has(i)?'hl':'',PK.has(i)?'pk':''].filter(Boolean).join(' '),cc=(i,j)=>OC.has(k(i,j))?' class="ok"':PC.has(k(i,j))?' class="pk"':'';
  return`<div class="grl-tbw${tb.oc||tb.hr?' fx':''}"><table class="grl-tb"><thead><tr>${tb.h.map(h=>`<th${GCLS[h]?` class="${GCLS[h]}"`:''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${tb.rows.map((r,i)=>`<tr${rc(i)?` class="${rc(i)}"`:''}>${r.map((c,j)=>j?`<td${cc(i,j)}>${esc(c)}</td>`:`<th scope="row">${esc(c)}${sub(c,l)?`<small>${esc(sub(c,l))}</small>`:''}</th>`).join('')}</tr>`).join('')}</tbody></table>${tb.cap?`<small class="grl-cap">${esc(tb.cap)}</small>`:''}</div>`}
+// v1185: genel tabloda da sorunun satırı: satır başı cevap kelimesiyse yeşil, seçilen yanlış kelimeyse kırmızı (in · on · at, können / müssen …).
+function mark(tb,x,pick){if(!tb||!x||tb.hl!=null||tb.hr||tb.oc)return tb;const key=r=>String(r[0]||'').toLowerCase().split(/\s*[·\/,]\s*|\s+/).filter(Boolean),one=w=>{const a=String(w||'').toLowerCase().trim();return a&&!/\s/.test(a)?a:''};
+ const A=one(x.ans),P=pick&&pick!==x.ans?one(pick):'';if(!A)return tb;const hr=[],pr=[];tb.rows.forEach((r,i)=>{const K=key(r);if(K.includes(A))hr.push(i);else if(P&&K.includes(P))pr.push(i)});
+ return hr.length===1?{...tb,hr,pr}:tb}
 // v1184: soruya özel üst blok (Bu soruda) + kelimenin kendi tablosu + kuralın renkli kalıpları. x ve pick yoksa eskisi gibi genel kart.
 function qblock(c,l,x,pick,F){if(!x)return'';const S=window.lxGrSentence?lxGrSentence(x,true):esc(x.ans),bad=pick&&pick!==x.ans,G=t=>gloss(esc(t),l);
  let w='';if(bad){const why=F&&F.bad?F.bad:(window.grWhy?grWhy(x,pick):'');w=`<p class="grl-qw"><i aria-hidden="true">✕</i><span><b>Senin cevabın:</b> <s>${esc(typeof GR_NONE!=='undefined'&&pick===GR_NONE?'—':pick)}</s>${why?` · ${G(why)}`:''}</span></p>`}
@@ -100,7 +104,7 @@ function qblock(c,l,x,pick,F){if(!x)return'';const S=window.lxGrSentence?lxGrSen
  const st=F&&F.st?`<p class="grl-st">${F.st.map(([a,b])=>`<span><b>${esc(a)}</b>${b?`<small>${esc(b)}</small>`:''}</span>`).join('<i>+</i>')}</p>`:'';
  return`<div class="grl-q"><small><i aria-hidden="true">🎯</i> BU SORUDA</small><p class="grl-qs">${S}</p>${x.tr?`<p class="grl-qt">${esc(x.tr)}</p>`:''}${w}${ok}${st}</div>`}
 function rowHtml(a,b,l,x,G){const f=window.lxGrFormula?lxGrFormula(b,l,x&&x.ans,x?(window.lxGrSentence?lxGrSentence(x,true):''):''):'';const e=`<i class="grl-em" aria-hidden="true">${remo(a)}</i>`;return f?`<div class="grl-r fm"><b>${e}${G(a)}</b>${f}</div>`:`<p class="grl-r"><b>${e}${G(a)}</b><span>${G(b)}</span></p>`}
-function html(c,l,x,pick){if(!c)return'';const G=t=>gloss(esc(t),l),F=x&&window.lxGrFocus?lxGrFocus(x,l,pick,base(x.tp)):null,tb=F&&F.tb?F.tb:c.tb,ft=F&&F.word?`<p class="grl-fh"><i aria-hidden="true">📋</i> ${esc(F.word)}</p>`:'';
+function html(c,l,x,pick){if(!c)return'';const G=t=>gloss(esc(t),l),F=x&&window.lxGrFocus?lxGrFocus(x,l,pick,base(x.tp)):null,tb=F&&F.tb?F.tb:mark(c.tb,x,pick),ft=F&&F.word?`<p class="grl-fh"><i aria-hidden="true">📋</i> ${esc(F.word)}</p>`:'';
  const top=c.top?(window.lxGrFormula&&lxGrFormula(c.top,l,x&&x.ans,'')?`<div class="grl-top fm">${lxGrFormula(c.top,l,x&&x.ans,x?lxGrSentence(x,true):'')}</div>`:`<p class="grl-top">${G(c.top)}</p>`):'';
  return`${qblock(c,l,x,pick,F)}${top}${(c.r||[]).map(([a,b])=>rowHtml(a,b,l,x,G)).join('')}${ft}${tbl(tb,l)}${F&&F.nt?`<p class="grl-nt">${G(F.nt)}</p>`:c.nt&&!F?`<p class="grl-nt">${G(c.nt)}</p>`:''}${c.ex?`<p class="grl-ex"><b><i aria-hidden="true">✍️</i> Örnek</b><span>${esc(c.ex)}</span></p>`:''}${c.ak?`<p class="grl-ak">${typeof lxIcon==='function'?lxIcon('bulb','lx-bulb'):''}<span><b>Akılda tut:</b> ${G(c.ak)}</span></p>`:''}`}
 function title(c){return c?c.t+(c.s?` (${c.s})`:''):''}
