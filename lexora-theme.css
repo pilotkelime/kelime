@@ -2294,6 +2294,11 @@ body[data-reader-prefs-word-style="sentence"] #vcc{text-decoration:underline;tex
 .lw-act{display:flex;gap:8px;margin-left:auto}
 .lw-act span{min-height:36px;display:inline-flex;align-items:center;padding:0 9px;border-radius:18px;border:1.5px solid var(--line);font-weight:700;font-size:13px;background:var(--card);color:var(--fg)}
 .lw-act .lw-ign{border-color:#b04a4a;color:#b04a4a}
+.lesson-words-sheet .lw-sub{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:8px 0 2px;padding:4px;border-radius:16px;background:color-mix(in srgb,var(--fg) 8%,transparent)}
+.lesson-words-sheet .lw-sub button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;width:100%;min-height:40px;margin:0;padding:0 6px;border:0;border-radius:12px;background:none;box-shadow:none;color:var(--fg);font-size:14px;font-weight:700;white-space:nowrap}
+.lesson-words-sheet .lw-sub button small{opacity:.7;font-weight:600}
+.lesson-words-sheet .lw-sub button.on{background:var(--card);color:var(--ac);box-shadow:0 1px 4px rgb(0 0 0/.18)}
+.lesson-words-sheet .lw-subn{margin:6px 4px 0;font-size:13px;line-height:1.35;opacity:.75;text-align:center}
 .lw-bulk{width:100%;min-height:46px;margin:8px 0 2px;border-radius:14px;border:1.5px solid #b04a4a;background:#b04a4a14;color:#b04a4a;font-weight:800}
 .lesson-words-list button small.lw-act{white-space:nowrap;overflow:visible;text-overflow:clip;max-width:none;flex:0 0 auto;margin-left:auto;opacity:1}
 .lw-why{font-style:normal;font-size:12px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto}

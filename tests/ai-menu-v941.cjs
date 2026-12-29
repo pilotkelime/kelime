@@ -1,7 +1,7 @@
 // v941: yapay zekâ menüsü — her satır kendi talimatıyla, seçili asistanda, TEK sayfa açar; bağlantı sınırı aşılmaz; tam metin panoda. 4 dil × (sayfa, cümle, kaydırma, video) × 2 asistan × 6 satır.
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert=require('assert');const S=process.env.SHOT;
 const T={en:'The scale of the effort is huge, and scientists write a summary for journalists. ',de:'Die Größe des Aufwands ist enorm, und Forscher schreiben eine Zusammenfassung für Journalisten. ',ru:'Масштаб работы огромен, и учёные пишут краткое изложение для журналистов. ',el:'Η κλίμακα της προσπάθειας είναι τεράστια και οι επιστήμονες γράφουν μια περίληψη. '};
-const NAME={en:'English',de:'German',ru:'Russian',el:'Greek'},KEY={talk:/conversation partner/,shadow:/shadowing session/,sum:/^Summarise/,gram:/^Teach me the grammar/,explain:/^Explain the/,quiz:/practice session/};
+const NAME={en:'English',de:'German',ru:'Russian',el:'Greek'},KEY={talk:/conversation partner/,shadow:/shadowing session/,sum:/^Summarise the/,sumto:/^Summarise for me in Turkish what has happened so far/,gram:/^Teach me the grammar/,explain:/^Explain the/,quiz:/practice session/};
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox']});let n=0;
 for(const [L,th,w] of [['en','light',412],['de','oled',360],['ru','dark',412],['el','ocean',360]]){
  const ctx=await b.newContext({viewport:{width:w,height:860},isMobile:true,hasTouch:true,serviceWorkers:'block'});await ctx.grantPermissions(['clipboard-read','clipboard-write'],{origin:'http://localhost:8123'});
