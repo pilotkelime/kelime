@@ -14,7 +14,7 @@ for(const theme of ['light','dark'])for(const l of ['en','de','ru']){
    const pr=document.querySelector('#p #tgo,#p button[onclick="check()"],#p button[onclick="mStart()"],#p button[onclick="fastGo()"],#p .study-card-actions>button[onclick^="q.flip"]');
    if(pr)out.prim.push(m+':'+cs(pr).borderTopLeftRadius+'/'+(R(pr).height>=48)+'/'+(cs(pr).backgroundColor===ac()));else out.prim.push(m+':yok');
    if(m==='fc'){const bs=[...document.querySelectorAll('#p .study-card-actions>button')];out.row={n:bs.length,h:[...new Set(bs.map(e=>Math.round(R(e).height)))],rad:[...new Set(bs.map(e=>cs(e).borderTopLeftRadius))],wrap:bs.some(e=>e.scrollWidth>e.clientWidth+1),ow:document.scrollingElement.scrollWidth-innerWidth}}}
-  go('lib');libSet('playlist');await W(400);out.pl=[...document.querySelectorAll('#v :is(.pl-acts,.plpickrow)>button')].map(e=>cs(e).borderTopLeftRadius+'/'+(R(e).height>=44));return out},{l,theme});
+  D.courses=[{id:'pc'+l,l,n:'Kurs'}];D.texts=[{id:'pt'+l,l,c:'pc'+l,n:'Ders',t:'Lesson text long enough to be listened to here, really.',au:'https://x.test/a.mp3'}];D.playlists={};plAddCourse('pc'+l);go('lib');libSet('playlist');await W(400);out.pl=[...document.querySelectorAll('#v :is(.pl-acts,.plha,.plpickrow)>button')].map(e=>cs(e).borderTopLeftRadius+'/'+(R(e).height>=44));return out},{l,theme});
  const tag=theme+' '+l+' '+JSON.stringify(r);
  assert(r.head.length>=10&&r.head.every(x=>/:44x44\/12px$/.test(x)),'üst satır '+tag);
  assert(r.prim.length===5&&r.prim.every(x=>/:12px\/true\/true$/.test(x)),'ana tuş '+tag);

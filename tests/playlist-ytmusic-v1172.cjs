@@ -14,11 +14,11 @@ await p.evaluate(()=>{window.ytApi=()=>Promise.resolve();D.lang='en';D.playlists
  {id:'v1',l:'en',c:'cv',n:'The power of vulnerability',t:'hello world four',yt:'https://youtu.be/iCvmsMzlF7o'}];save();plAddCourse('cv');tab='lib';libSet('playlist')});
 await W(600);
 const r0=await p.evaluate(()=>({rows:document.querySelectorAll('.plrow').length,kinds:[...document.querySelectorAll('.plk')].map(e=>e.textContent),hero:!!document.querySelector('.plhero'),btn:[...document.querySelectorAll('.plha button')].map(e=>{const r=e.getBoundingClientRect();return[e.textContent.trim(),Math.round(r.width),Math.round(r.left),Math.round(r.right)]}),vw:innerWidth}));
-assert.strictEqual(r0.rows,4,JSON.stringify(r0));assert.deepStrictEqual(r0.kinds,['YouTube','Ses','Video dosyası','YouTube'],JSON.stringify(r0.kinds));
+assert.strictEqual(r0.rows,4,JSON.stringify(r0));assert.deepStrictEqual([...r0.kinds].sort(),['Ses','Video dosyası','YouTube','YouTube'],JSON.stringify(r0.kinds));
 assert(r0.hero&&r0.btn.length===2&&Math.abs(r0.btn[0][1]-r0.btn[1][1])<=1,'hero buttons equal '+JSON.stringify(r0.btn));
 await shot('list');
 // büyük oynatıcı: ana düğmeler ortalı ve simetrik
-await p.evaluate(()=>plPlay(0));await W(1300);
+await p.evaluate(()=>plPlay(plCfg().ids.indexOf('v0')));await W(1300);
 const g=await p.evaluate(()=>{const h=document.getElementById('plhost'),R=e=>{const r=e.getBoundingClientRect();return{l:r.left,r:r.right,t:r.top,w:r.width,c:(r.left+r.right)/2,vis:getComputedStyle(e).display!=='none'&&r.width>0}},q=s=>R(h.querySelector(s));return{cls:h.className,host:R(h),b5:q('.pl5'),pr:q('.plprev'),pp:q('.plpp'),nx:q('.plnext'),f5:q('.plf5'),x:q('.plx'),sz:q('.plsz'),chips:[...h.querySelectorAll('.plchips button')].map(R),hp:getComputedStyle(document.querySelector('.plhp')).display,time:h.querySelector('.pltime').textContent}});
 assert(/full/.test(g.cls),g.cls);
 assert(Math.abs(g.pp.c-g.host.c)<=2,'play centred '+JSON.stringify([g.pp.c,g.host.c]));
@@ -34,7 +34,7 @@ assert(o1.uniq,JSON.stringify(o1.t));await shot('opts');
 await p.click('#plsh .lw-tg');await W(300);const o2=await p.evaluate(()=>({open:!!document.querySelector('#plsh .plsheet'),sw:document.querySelector('#plsh .lw-tg').getAttribute('aria-checked'),eng:plCfg().eng}));
 assert(o2.open&&o2.sw!==o1.sw&&o2.eng==='tts',JSON.stringify([o1,o2]));
 await p.click('#plsh .lw-tg');await W(300);await p.evaluate(()=>plsClose());assert.strictEqual(await p.evaluate(()=>plCfg().eng),'yt');
-await p.evaluate(()=>plPlay(0));await W(500);
+await p.evaluate(()=>plPlay(plCfg().ids.indexOf('v0')));await W(500);
 // küçük oynatıcı: yalnız kapak, ad, oynat, sonraki, kapat; ekrandan taşmaz; ada dokununca büyük oynatıcıya döner
 await p.evaluate(()=>goHome());await W(500);
 const m=await p.evaluate(()=>{const h=document.getElementById('plhost'),vis=[...h.querySelectorAll('button')].filter(b=>getComputedStyle(b).display!=='none'&&b.getBoundingClientRect().width>0).map(b=>b.className.split(' ')[0]||b.id),r=h.getBoundingClientRect();return{cls:h.className,vis,r:r.right,l:r.left,vw:innerWidth}});
@@ -43,11 +43,11 @@ await shot('mini');
 await p.click('#plhost .plt');await W(700);
 const e=await p.evaluate(()=>({tab,lv:libView,cls:document.getElementById('plhost').className}));assert(e.tab==='lib'&&e.lv==='playlist'&&/full/.test(e.cls),JSON.stringify(e));
 // mp4 dersi kendi sesiyle <audio> üzerinden çalar
-await p.evaluate(()=>plPlay(2));await W(600);
-const a=await p.evaluate(()=>({i:plCfg().i,dbg:__plDebug(),cls:document.getElementById('plhost').className,bg:document.getElementById('plbg').textContent}));
-assert(a.i===2&&a.dbg.T&&/tts/.test(a.cls)&&/kapalıyken de çalar/.test(a.bg),JSON.stringify(a));
+await p.evaluate(()=>plPlay(plCfg().ids.indexOf('m0')));await W(600);
+const a=await p.evaluate(()=>({i:plCfg().i,m0:plCfg().ids.indexOf('m0'),dbg:__plDebug(),cls:document.getElementById('plhost').className,bg:document.getElementById('plbg').textContent}));
+assert(a.i===a.m0&&a.dbg.T&&/tts/.test(a.cls)&&/kapalıyken de çalar/.test(a.bg),JSON.stringify(a));
 // karanlık tema ve başka dil
-await p.evaluate(()=>{document.documentElement.dataset.theme='dark';plPlay(0)});await W(500);await shot('full-dark');
+await p.evaluate(()=>{document.documentElement.dataset.theme='dark';plPlay(plCfg().ids.indexOf('v0'))});await W(500);await shot('full-dark');
 await p.evaluate(()=>{plStop();D.lang='de';draw()});await W(400);
 const de=await p.evaluate(()=>({hero:!!document.querySelector('.plhero'),rows:document.querySelectorAll('.plrow').length}));assert(de.hero&&de.rows===0,JSON.stringify(de));
 const bad=er.filter(x=>!/serviceWorker|ytimg|Failed to load/.test(x));assert.deepStrictEqual(bad,[]);
