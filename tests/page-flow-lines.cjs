@@ -19,7 +19,7 @@ const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));
  const tstat=()=>{const box=document.getElementById('txt'),br=box.getBoundingClientRect(),cs=getComputedStyle(box),pl=parseFloat(cs.paddingLeft)||0;const ss=[...box.querySelectorAll(':scope>.ss')];const last=ss[ss.length-1].getBoundingClientRect();return{n:ss.length,startsAtLeft:ss.filter(e=>e.getClientRects()[0].left-br.left-pl<=2).length,lb:box.querySelectorAll('.rdlb').length,fits:last.bottom<=br.bottom+1,label:document.querySelector('.pgnav span').textContent}};
  openL(2,true);await W(700);setMode('read');await W(900);out.tdlg=tstat();
  openL(3,true);await W(700);setMode('read');await W(900);out.tprose=tstat();const ts=document.querySelector('#txt .ss.spk');out.tspk=ts&&ts.querySelector('.lx-spk')?ts.querySelector('.lx-spk').textContent:null;
- readerPrefsMenu();await W(300);out.menu=!!document.querySelector('.rp-flow')||/SAYFA MODU DÜZENİ/.test(document.getElementById('sh2')?.textContent||'');document.getElementById('sh2')?.remove();
+ /* v1207: Sayfa modu düzeni ders menüsünde Okuma sekmesinde */window.readerPrefTab='read';readerPrefsMenu();await W(300);out.menu=!!document.querySelector('.rp-flow')||/SAYFA MODU DÜZENİ/.test(document.getElementById('sh2')?.textContent||'');document.getElementById('sh2')?.remove();
  return out});
 console.log(JSON.stringify(r,null,1),errs);
 if(shot){await p.evaluate(async()=>{openL(0);await new Promise(r=>setTimeout(r,900))});await p.screenshot({path:'/tmp/flow-video.png'});await p.evaluate(async()=>{openL(3,true);await new Promise(r=>setTimeout(r,500));setMode('read');await new Promise(r=>setTimeout(r,900))});await p.screenshot({path:'/tmp/flow-text.png'})}

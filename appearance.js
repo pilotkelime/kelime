@@ -237,7 +237,7 @@ window.lxTypeOpen=(start,host)=>{
   const child=lesson&&k!=='main',follow=child&&linked(p,k);
   o=read(p,k);
   const fields=k==='ui'?['size','icon','gap']:k==='dict'?['image','size','tr','line','gap']:['size','line'];
-  const title=lesson?'Ders yazıları':k==='ui'?'Uygulama görünümü':'Sözlük';
+  const title=lesson?'Ders yazıları':k==='ui'?'Uygulama görünümü':'Sözlük görünümü';
   const hint=lesson?'Yalnızca ders ekranındaki seçili bölümü düzenler.':k==='ui'?'Menü satırları ve gezinme simgeleri. Ders ve sözlük yazıları ayrı ayarlanır.':'Kelimeler ekranındaki listeyi düzenler. İki anlam da açıksa Sözlük penceresindeki sırayla alt alta yazılır.';
   if(k==='dict')ratio=o.tr/o.size;
   d.innerHTML=(host?'':`<header><button data-act="cancel" class="lx-back" aria-label="Geri" title="Geri">${lxIcon('back')}</button><b id="lxTypeTitle">${title}</b><span class="lt-hsp" aria-hidden="true"></span></header>
