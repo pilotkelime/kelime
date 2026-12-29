@@ -7,10 +7,10 @@ function pct(a,b){return b?Math.round(100*a/b)+'%':'–'}
 function ankiStats(v){const cs=aCards(),ks=new Set(cs.map(c=>c.k)),now=Date.now(),ds=dayStart(now),log=(D.revlog||[]).filter(r=>ks.has(r.k)||!D.words[r.k]&&!ast.deck&&String(r.k).startsWith(lang()+':'));
  const tl=log.filter(r=>r.t>=ds),again=tl.filter(r=>r.e===1).length,trev=tl.filter(r=>r.ty===2),trc=trev.filter(r=>r.e>1).length,sn0=Math.round(tl.reduce((a,r)=>a+(r.ms||0),0)/1000),mins=sn0<60?sn0:Math.round(sn0/60),kt0=new Set(tl.map(r=>r.k)).size;
  // gelecek tahmini
- const N=ast.days,fut=Array(N).fill(0);let over=0;cs.forEach(({w,s})=>{if(w.susp||s.t===0)return;const d=Math.floor((dayStart(s.due)-ds)/DAY);if(d<=0)over++;else if(d<N)fut[d]++});fut[0]=over;
+ const N=ast.days,fut=Array(N).fill(0);let over=0;cs.forEach(({k,w,s})=>{if(w.susp||s.t===0||lxWait([k,w,s]))return;const d=Math.floor((dayStart(s.due)-ds)/DAY);if(d<=0)over++;else if(d<N)fut[d]++});fut[0]=over;
  const futL=fut.map((_,i)=>i===0?'bugün':i%5===0?'+'+i:'');
  // kart sayıları
- const c={yeni:0,ogr:0,genc:0,olgun:0,ask:0};cs.forEach(({w,s})=>{if(w.susp)c.ask++;else if(s.t===0)c.yeni++;else if(s.t===1||s.t===3)c.ogr++;else if(s.ivl<21)c.genc++;else c.olgun++});const tot=cs.length||1;
+ const c={yeni:0,ogr:0,genc:0,olgun:0,ask:0};cs.forEach(({k,w,s})=>{if(w.susp)c.ask++;else if(s.t===0||lxWait([k,w,s]))c.yeni++;else if(s.t===1||s.t===3)c.ogr++;else if(s.ivl<21)c.genc++;else c.olgun++});const tot=cs.length||1;
  // geçmiş tekrarlar
  const past=[...Array(N)].map((_,i)=>{const a=ds-(N-1-i)*DAY,b=a+DAY,r=log.filter(x=>x.t>=a&&x.t<b);return[r.filter(x=>x.ty===0||x.ty===1).length,r.filter(x=>x.ty===2&&x.iv<21).length,r.filter(x=>x.ty===2&&x.iv>=21).length,r.filter(x=>x.ty===3).length]});
  const pastL=past.map((_,i)=>i===N-1?'bugün':(N-1-i)%5===0?'-'+(N-1-i):'');

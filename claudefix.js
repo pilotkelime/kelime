@@ -392,7 +392,7 @@ function lxAnkiResetUndo(){
 // Kart yeni kart + seviye 1 olur; "Biliyorum"/askıdaki kartlara, kart metnine, resme, nota ve D.revlog'a dokunulmaz. Günlük yeni 20 (A2). Öteki dillerin bugünkü sayaçları değişmez (D.day silinmez).
 // Geri alma lxAnkiResetUndo ile aynı kayıt (D.scUndo). Kılavuz A13.
 function lxMeltSets(lg){const eod=dayStart(Date.now())+DAY,due=[],all=[];
- for(const x of cards('@L:'+lg,true)){const w=x[1],o=x[2];if(!w||w.susp||!(o.t>0||o.reps>0||w.int>0))continue;
+ for(const x of cards('@L:'+lg,true)){const w=x[1],o=x[2];if(!w||w.susp||!(o.t>0||o.reps>0||w.int>0)||lxWait(x)/* v1170: hiç sorulmamış, zaten yeni kart sırasında; verdiği seviye kalır */)continue;
   all.push(x[0]);if((o.t===2||o.t===3)&&o.due<eod)due.push(x[0])}
  return{due,all}}
 function lxMeltRun(lg,mode){const S=lxMeltSets(lg),keys=mode==='all'?S.all:S.due;if(!keys.length){toast('Sıfırlanacak kart yok');return 0}

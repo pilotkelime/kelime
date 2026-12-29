@@ -111,7 +111,7 @@ function lxSlotLite(l){const fq=typeof fqReady==='function'&&fqReady(l);return m
 function lxStudyOrder(l){
  const m=new Map();if(typeof cards!=='function'||typeof newOrdered!=='function')return m;
  const cs=cards('@L:'+l),d0=dayStart(),per=Math.max(1,+(conf().new&&conf().new.perDay)||20),rows=[];
- for(const x of cs){if(x[2].t===0)continue;const day=x[2].t===2?Math.max(0,Math.floor((x[2].due-d0)/DAY)):0;rows.push([day,0,x[2].due||0,x])}
+ for(const x of cs){if(x[2].t===0||lxWait(x))continue;const day=x[2].t===2?Math.max(0,Math.floor((x[2].due-d0)/DAY)):0;rows.push([day,0,x[2].due||0,x])}
  newOrdered(cs).forEach((x,i)=>rows.push([Math.floor(i/per),1,i,x]));
  rows.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]);
  let n=0;const put=id=>{if(!m.has(id))m.set(id,n++)};
