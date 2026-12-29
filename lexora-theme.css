@@ -5926,3 +5926,9 @@ body.pl-playing .pleq i:nth-child(2){animation-delay:-.3s}body.pl-playing .pleq 
 .plsheet .lw-phsw{padding:4px 8px;border-bottom:1px solid var(--line)}
 .plsheet .lw-phsw>span{flex:1 1 auto;min-width:0;text-align:left}.plsheet .lw-phsw :is(b,small){display:block}.plsheet .lw-phsw small{color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:2px}
 .plsheet .lw-phsw .lw-tg{flex:0 0 52px;position:relative;width:52px;min-width:0;height:44px;min-height:44px;border:0!important;background:none!important;box-shadow:none!important;padding:0}
+/* v1174 (O94, Pilot 29.12): tam ekran okumada sağ alttaki okun hemen solunda, onunla aynı boyda oynat / duraklat cebi. Yazının üstüne binmez, ok yerinden oynamaz */
+.vctl .vlfs-play:not(#_):not(#_){display:none!important}
+body.vlmode.lx-full.vl-controls-collapsed .vctl.vlctl>button.vlfs-play:not(#_):not(#_){display:grid!important;place-items:center;position:fixed!important;right:70px!important;left:auto!important;top:auto!important;bottom:0!important;width:54px!important;min-width:0!important;height:calc(30px + env(safe-area-inset-bottom))!important;min-height:0!important;padding:0 0 env(safe-area-inset-bottom)!important;margin:0!important;border-radius:12px 12px 0 0!important;background:var(--card,#fff)!important;color:var(--ac)!important;border:1px solid var(--line,#8884)!important;border-bottom:0!important;box-shadow:none!important;transform:none!important}
+body.vlmode.lx-full .vctl.vlctl>button.vlfs-play:not(#_)::after{content:"";position:absolute;left:-8px;right:-8px;top:-14px;bottom:0}
+body.vlmode.lx-full .vctl.vlctl>button.vlfs-play:not(#_) svg{width:23px!important;height:23px!important;display:block;fill:currentColor!important}
+body.vlmode.lx-full .vctl.vlctl>button.vlfs-play:not(#_) .plspin{width:18px;height:18px}

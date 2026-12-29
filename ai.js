@@ -335,7 +335,7 @@ function lxLessonSetBody(){
     dsw('Sayfa geçişinde ve ders bitince mavi kelimeleri bilinen yap','rdAutoKnown',D.rdAutoKnown!==false,'Açıkken sayfayı çevirince ya da dersi bitirince dokunmadığın mavi kelimeler bilinen sayılır. Kapalıyken hiçbir okuma biçiminde değişmez, mavi kalır.')]),
    sub('pk','Kelime penceresi','Kelimeye ilk dokunuşta açılan küçük pencere',[lxMeanSample('pk',l),lxMeanBlock('pk',l),
     rsw('Diğer anlamlar','pkAlt',p.pkAlt!==false),rsw('Kart resmi','pkImg',p.pkImg!==false),
-    dsw('Kartı kapatınca oynatmaya devam et','vCardResume',!!D.vCardResume,'Kapalıyken kelimeye bakınca ses ya da video durur.')]),
+    dsw('Kelimeye bakınca duran ses kapatınca sürsün','vCardResume',lxCardGo(),'Kelime penceresini ya da kartını kapatınca ders kaldığı yerden çalmaya devam eder. Kapalıyken durur, oynat düğmesine basman gerekir.')]),
    sub('dc','Sözlük penceresi','İkinci dokunuşta açılan sözlük kartı ve sözlük listesi',[lxMeanSample('dc',l),lxMeanBlock('dc',l),
     `<div class="lx-setnote">Sözlük listesinde hangi anlamların yazacağı: Ayarlar → Sözlük.</div>`])
   ]),
