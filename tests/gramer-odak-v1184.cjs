@@ -12,7 +12,7 @@ const sp={tp:'konj',name:'Fiil çekimi',pre:'Sie ',ans:'spricht',post:' sehr gut
 let F=c.lxGrFocus(sp,'de','spreche');assert(F,'sprechen tablosu yok');assert.equal(F.word,'sprechen');
 assert.deepEqual(F.tb.rows.map(r=>r[2]),['spreche','sprichst','spricht','sprechen','sprecht','sprechen']);assert.deepEqual(F.tb.hr,[2]);assert.deepEqual(F.tb.pr,[0]);assert(/e → i/.test(F.nt),F.nt);
 let k=c.lxGrLearn(sp,'de'),h=c.lxGrLearnHtml(k,'de',sp,'spreche');
-assert(/BU SORUDA/.test(h)&&/<b class="grl-a">spricht<\/b>/.test(h)&&/Senin cevabın:<\/b> <s>spreche<\/s>/.test(h)&&/<tr class="hl">/.test(h)&&/<tr class="pk">/.test(h),h.slice(0,600));
+assert(/BU SORUDA/.test(h)&&/<b class="grl-a">spricht<\/b>/.test(h)&&/aria-label=\"Senin cevabın spreche, doğrusu spricht\"><span class=\"no\"><i aria-hidden=\"true\">✕<\/i>spreche<\/span>/.test(h)&&/Neden değil\?<\/b> spreche: ich biçimi/.test(h)&&/<tr class="hl">/.test(h)&&/<tr class="pk">/.test(h),h.slice(0,600));
 assert(!/>mache</.test(h),'genel machen tablosu kalmamalı');['div','span','table','p'].forEach(t=>bal(h,t));
 // doğru cevapta da kelimeye özel tablo, kırmızı satır yok
 h=c.lxGrLearnHtml(k,'de',sp,'spricht');assert(/<tr class="hl">/.test(h)&&!/class="pk"/.test(h)&&!/Senin cevabın/.test(h));
@@ -31,7 +31,7 @@ for(const l in E('GR_PLAN'))for(const r of E('GR_PLAN')[l]){const f=c.lxGrFormul
  const nz=v=>v.replace(/[();, ]+/g,' ').replace(/ \./g,'.').trim();assert.equal(nz(t),nz(o),'kalıpta kelime kayboldu: '+r[0]);bal(f,'div');bal(f,'span')}
 // 5) bütün sorular: tablo varsa cevap tabloda (yeşil), HTML dengeli; yanlış seçim gösterilir
 let n=0,nf=0;for(const l of E('Object.keys(GR)'))for(const x of E(`grBank('${l}')`)){n++;const pick=(x.opts||[]).find(o=>o!==x.ans)||'',F=c.lxGrFocus(x,l,pick,x.tp),k=c.lxGrLearn(x,l),h=c.lxGrLearnHtml(k,l,x,pick);
- ['div','span','table','p','s'].forEach(t=>bal(h,t));assert(/BU SORUDA/.test(h)&&/Senin cevabın/.test(h),x.id);
+ ['div','span','table','p','s'].forEach(t=>bal(h,t));assert(/BU SORUDA/.test(h)&&/Senin cevabın/.test(h),x.id);assert(!(/class="grl-sw/.test(h)&&/Senin cevabın:<\/b>/.test(h)),'seçim iki kez yazıldı '+x.id);
  if(F){nf++;assert(F.tb&&F.tb.rows.length,'boş tablo '+x.id);assert((F.tb.hr&&F.tb.hr.length)||(F.tb.oc&&F.tb.oc.length),'cevap tabloda işaretli değil '+l+':'+x.id+' '+x.ans);
   const cells=F.tb.rows.flat().map(v=>String(v).toLowerCase());assert(x.ans.toLowerCase().replace(/n['’]t\b/g,'').split(/\s+/).some(w=>cells.some(cc=>cc.split(/ · | … | /).includes(w))),'cevap tabloda yok '+x.id)}}
 assert(nf>n*0.6,'kelime tablosu az: '+nf+'/'+n);
@@ -43,7 +43,7 @@ assert(/Kuralı öğren/.test(c.lxGrLearnBtn(sp,'de','spreche')));
 {const g=c.lxGrGloss('Partizip II’de bitişik, Partizip I ise','de');assert.equal((g.match(/gr-trm/g)||[]).length,2,g);assert(!/sıfat fiil\)<\/span> <span class="gr-trm">\(fiilin/.test(g),g);assert.equal(c.lxGrGloss(g,'de'),g,'ikinci geçişte yeni karşılık eklendi')}
 // v1189: yanlış → doğru çipleri, bölüm başlıkları, renk anahtarı, renkli kural satırları
 {const q={tp:'prep',name:'in · on · at',pre:'We usually get up early ',ans:'in',post:' the morning.',opts:['at','to','on','in'],tr:'Sabahları erken kalkarız.'};const h=c.lxGrLearnHtml(c.lxGrLearn(q,'en'),'en',q,'at');
- assert(/class="grl-sw"[^>]*><span class="no"><i aria-hidden="true">✕<\/i>at<\/span><b aria-hidden="true">➜<\/b><span class="yes"><i aria-hidden="true">✓<\/i>in<\/span>/.test(h),'çipler yok');
+ assert(/class="grl-sw"[^>]*><span class="no"><i aria-hidden="true">✕<\/i>at<\/span><b aria-hidden="true"><\/b><span class="yes"><i aria-hidden="true">✓<\/i>in<\/span>/.test(h),'çipler yok');
  assert(/grl-h"><i aria-hidden="true">📋<\/i> Tablo/.test(h)&&/class="grl-lg"><span class="ok">doğrusu<\/span><span class="pk">senin seçimin/.test(h),'tablo başlığı / anahtar yok');
  const h2=c.lxGrLearnHtml(c.lxGrLearn(q,'en'),'en',q,'in');assert(!/grl-sw/.test(h2)&&!/senin seçimin/.test(h2),'doğru cevapta çip / kırmızı anahtar olmamalı');
  const h3=c.lxGrLearnHtml(c.lxGrLearn(sp,'de'),'de',sp,'spricht');assert(!/grl-sw/.test(h3));

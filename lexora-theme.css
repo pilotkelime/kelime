@@ -6080,3 +6080,6 @@ body.study-focus #sh.study-settings-host:has(.gr-learn-sheet){top:0;bottom:0;lef
 #sh .gr-learn-sheet .grl-ak{padding:12px 13px;border-radius:4px 16px 16px 16px;background:color-mix(in srgb,#ffc21a 20%,var(--card));border:1px solid color-mix(in srgb,#e0a100 34%,transparent);box-shadow:0 4px 12px #a8780014;font-size:15px}
 #sh .gr-learn-sheet .grl-ak svg{width:24px;height:24px}
 #sh .gr-learn-sheet .grl-top{border-radius:16px}
+#sh .gr-learn-sheet .grl-sw>b::before{content:'➜'}
+#sh .gr-learn-sheet .grl-sw.v{flex-direction:column;gap:4px}#sh .gr-learn-sheet .grl-sw.v>b::before{content:'⬇'}#sh .gr-learn-sheet .grl-sw.v>b{font-size:17px;line-height:1}
+#sh .gr-learn-sheet .grl-r b .grl-no{background:var(--rc);color:var(--card);font-size:13px;font-weight:900;box-shadow:none}
