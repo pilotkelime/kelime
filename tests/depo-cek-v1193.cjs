@@ -16,7 +16,7 @@ const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));
  localStorage.setItem('lexora-gclient','test');localStorage.setItem('lexora-gemtok',JSON.stringify({tok:'T',exp:Date.now()+3600e3}));
  const cnt=()=>D.texts.filter(x=>x&&x.l==='en'&&String(x.lqid).startsWith('71000000')).length;
  // konuk: hiçbir şey inmez
- const g0=window.lxGuest;window.lxGuest=()=>true;depoDebug.reset();await depoDebug.loadIndex(false);const gN=await lxDepoCek();const gC=cnt();window.lxGuest=g0;
+ depoDebug.reset();await depoDebug.loadIndex(false);const g0=window.lxGuest;window.lxGuest=()=>true;const gN=await lxDepoCek();const gC=cnt();window.lxGuest=g0;
  depoDebug.reset();await depoDebug.loadIndex(false);const n1=await lxDepoCek();const c1=cnt(),ep=D.texts.filter(x=>x&&String(x.lqid).startsWith('710000003400')).map(x=>x.n);
  const n2=await lxDepoCek();const c2=cnt();delete D.depoCek;const n3=await lxDepoCek();const c3=cnt();
  const ot=D.texts.find(x=>x&&x.lqid==7100000035001);await W(200);
