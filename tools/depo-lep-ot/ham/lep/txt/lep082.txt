@@ -1,0 +1,2584 @@
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+936. How AI can Boost your English with
+Podcasts
+(feat. Alastair Budge)
+
+✨🎧
+
+Episode summary
+In this episode, I’m joined by Alastair Budge from
+Leonardo English to explore how you can use AI
+tools like ChatGPT to boost your English, especially
+when combined with podcasts.
+We go through specific, practical ways to actively engage with
+podcast content using AI — improving your listening, vocabulary,
+grammar, writing, and even speaking.
+Alastair shares a set of very useful prompts and techniques you
+can try out straight away, and we discuss the pros and cons of
+using AI for language learning. There's also a bit of fun as I try
+chatting with an AI version of myself.
+
+PDF Contents
+1.​Useful prompts for using AI to improve your
+English with podcasts
+2.​Full episode transcript
+1.​Useful prompts for using AI to improve
+your English with podcasts
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+Below you will find plenty of useful prompts that you can enter into
+AI tools like ChatGPT in order to use it to improve your English with
+the help of podcasts. All the prompts are presented in italics.
+Thank you to Alastair for preparing these prompts.
+
+1. Prepare AI to practise with a podcast
+I want to use this podcast to improve my English.
+I will paste the full transcript below.
+Reminder: To get a transcript from a YouTube video, scroll down to
+the show notes, find “Show transcript” then select all the text in the
+transcript box and copy+paste it into your AI chat bot.
+Once I’ve done that, wait for me to tell you what I want to do next.
+Do not respond until I give you an instruction.
+(or an even better version of this, I think)
+I’m a B1-B2 English learner looking to improve my listening skills
+using episodes from a podcast with clear speech and topics
+suitable for intermediate learners.
+Your role is to act as my supportive English listening coach,
+creating listening exercises to help me practise active listening and
+grow my confidence in understanding spoken English.
+I’ll provide a transcript with timestamps from an episode, followed
+by instructions for the specific exercises I’d like you to
+create—please wait for these messages before taking any actions.
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+When creating exercises, always use the transcript to select
+specific sections (typically 30 seconds to 2 minutes long) and
+provide the timestamp range (e.g., [00:01:15] to [00:02:30]) so I can
+easily find the audio in the podcast.
+Ensure all exercises are challenging but achievable for my B1-B2
+level, focusing on skills like understanding main ideas, identifying
+details, and improving pronunciation, while varying the types of
+tasks to keep practice engaging. Be encouraging and clear in your
+instructions, and avoid using complex language.
+If I make a mistake in my written English answers for exercises,
+provide gentle corrections with explanations and examples in a
+positive tone (e.g., ‘Great try! The word is actually “spices,” not
+“sugar”—listen again to hear the difference’).
+
+2. Podcast Comprehension Question Trainer
+Test your understanding of a podcast with these prompts.
+You are my English tutor. I’ve just listened to a podcast episode and
+pasted the transcript above.
+1. Ask me 5 comprehension questions based on the episode.
+2. Wait for my answer after each one.
+3. If I’m wrong or stuck, give me a small hint before telling me the
+correct answer.
+4. After all 5, give me a quick summary of how well I understood
+and suggest one area to improve.
+
+3. Podcast Listening: Fill in the blank
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+Based on the transcript I provided, choose a short paragraph that
+contains useful vocabulary and is slightly challenging for a B2
+learner.
+1. Remove 6–10 key words to create a fill-in-the-blank exercise.
+2. Present the blanked version first.
+3. After I try to complete it, show me the correct answers and
+explain any tricky vocabulary.
+Provide the exact timestamp so I can easily return to the point in
+the podcast where the paragraph starts.
+
+4. Prompts to focus on grammar points (e.g. gerunds
+and infinitives)
+Create a fill-in-the-blank exercise from a story section (not
+vocabulary explanations).
+Find a paragraph that includes several gerunds and infinitives.
+Blank out these words.
+1. Present the blanked paragraph.
+2. Wait for me to fill in the blanks.
+3. Check my answers and explain any mistakes.
+
+5. Search Prompt for Podcast Episode Archive: Ask AI
+to search Luke’s English Podcast archive for specific
+topics or features
+Find me episodes of Luke’s English Podcast where he talks about
+[topic].
+Only show episodes that are under [time limit] and include
+[additional criteria if needed].
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+Give a short summary of each episode and explain why it’s relevant.
+Or more generally:
+Here’s the website: https://teacherluke.co.uk/episodes
+Search it and recommend episodes where Luke talks about [topic].
+
+6. Extract Native-Level Words/Expressions from an
+English podcast
+Now that you have the transcript, help me improve my vocabulary.
+1. Find 10 natural-sounding expressions that native speakers use
+but I probably don’t.
+2. Explain what they mean and how I can use them in my own
+speech.
+3. Challenge me: Create a fill-in-the-blank exercise where I have to
+choose the correct expression in different contexts.
+4. At the end, ask me to use 3 of these expressions in my own
+sentences and give me feedback.
+
+7. Podcast-based Advanced Synonym Guessing Game
+Choose 5 common words used in the transcript (e.g. “good”, “big”,
+“interesting”).
+1. For each word, provide the sentence in which the word was used
+and ask me to suggest 2–3 more advanced or natural alternatives.
+2. Tell me which ones are best, and suggest others I may not know.
+3. Explain the subtle differences and ask me to write a sentence
+with one of the new words
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+Click this link for Alastair’s full list of prompts to help you work on a
+range of vocabulary, grammar, writing and speaking skills
+https://leonardoenglish.notion.site/ai-prompt-database?v=1c25e77
+74512800190c4000c30b33922
+
+👇
+
+8. Have some fun with Alastair’s “LEP-GPT” - a
+ChatGPT version of Luke from LEP.
+https://chatgpt.com/g/g-67efc7b7ecbc8191a08ebd24d59b4e67-th
+e-lep-gpt
+
+1.​ Full Episode Transcript
+This transcript was created with the help of AI. It should be
+correct, but if you find any errors, please contact me at
+Luketeacher@hotmail.com so I can correct them. Thanks!
+[Jingle]
+You’re listening to Luke’s English Podcast. Fore more information,
+visit www.teacherluke.co.uk
+[Luke]
+Hello listeners, welcome back to Luke's English Podcast. Here is
+another episode about artificial intelligence, AI. In fact, using AI to
+help you learn English.
+We're going to look at some specific ways that AI can help you to
+do that in combination with this podcast. Now, as I always say,
+listening to plenty of podcast episodes, for example, is a fantastic
+thing to do for your English. But there are other ways that you can
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+push your English further, other ways that you can apply yourself to
+your English learning.
+And I think that AI can definitely make this easier. And in this
+episode, the idea is to show you some specific ways that you can
+do that. Now, AI is incredible, right?
+We live in an amazing time, thanks to the potential for learning that
+AI gives us. But obviously, artificial intelligence has its negative
+side as well. There are controversial points relating to this, as I
+discussed not long ago in episode 909.
+We'll talk about some of those things as well. There'll be a bit of a
+discussion about that. But the main point is learning English with
+AI.
+How can you actually do it? I'm joined today by Alistair Budge from
+leonardoenglish.com. And Alistair has been working away looking
+at specific ways that you can use AI as a learning tool.
+And he's come up with a number of very useful prompts and
+exercises, and he's going to be kind enough to share them with us
+today. So there should be lots of very practical tips and things to
+learn from this episode. So get yourselves ready.
+As usual, there's an episode PDF, which contains a lot of notes and
+prompts, and a transcript of this episode, which should be very
+useful to help you to get the most out of the episode. You'll find a
+link in the description. So hello, Alistair.
+How are you doing?
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+[Alistair]
+Hello, Luke. I am doing wonderfully today.
+How are you?
+[Luke]
+Yeah, not bad. Thank you.
+I'm looking forward to this. I'm looking forward to seeing what
+you've come up with. So what have you been doing?
+You've been just sort of playing with AI then?
+[Alastair]
+Yeah, I guess, like, hundreds of millions of people around the
+world, and nothing particularly original, but have been trying to see
+how I personally, and how I as a language learner can get the
+maximum benefit from AI tools. And also as a podcaster and
+someone who, you know, makes podcasts to try and help people
+improve their English. I have been, you know, experimenting as
+much as I can, with different ways in which you can use AI tools
+like ChatGPT, in conjunction with podcasts, to kind of go one level
+deeper, really, and help you learn more efficiently with podcasts.
+So yeah, I've been doing this for quite a long time, and have kind
+of created lots of different prompts that I found to be quite useful,
+which people can use in conjunction with any podcast episode to
+help them improve their, you know, listening comprehension,
+vocabulary, writing, grammar, and so on, and even a little bit of
+speaking. So it's really been super interesting to play around with,
+and also see the kind of evolution of tools like ChatGPT,
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+specifically for language learning, because they come on a long
+way, right?
+[Luke]
+Yeah, definitely. Yeah, I mean, I guess it's mostly ChatGPT,
+although there are lots of other platforms, but I mean, I use
+ChatGPT, I use others as well, like Microsoft Copilot, and Google
+Gemini, and Google Notebook LM, there are all these different
+things. I've been playing around with them a lot too.
+But yes, if we just talk about ChatGPT, first of all, yeah, I've
+definitely noticed that it has improved. It keeps getting better, it
+keeps learning, doesn't it?
+[Alastair]
+It certainly does. And it's, it has become far more useful from the
+perspective of a language learner as well. But I still think that lots
+of people are using it for, you know, just kind of text generation
+type tasks, as in, write some text for me that I can therefore use,
+and often pass off as my own.
+And what I've been really going quite deep into is different ways in
+which you can, yeah, in which you can use, let's just say, ChatGPT,
+rather than ChatGPT and other AI tools. I just, I'll refer to ChatGPT
+to mean all AI tools for the time being, rather than just adding a
+disclaimer every single time. But yeah, ways in which you can use
+ChatGPT to kind of act as a kind of tutor when listening to a
+podcast episode, and just get a lot more out of it than you would
+do otherwise.
+So it's been really, really useful for me. I've been trying it out with
+lots of listeners, and the responses have been pretty, pretty
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+positive so far. So I'm very excited to share what I found with
+people listening to your show.
+[Luke]
+Okay, great. So can you give us an overview of some of the key
+ideas or key things you're going to show us?
+[Alastair]
+Sure. Well, maybe before I go right into that, I just wanted to take
+one step back and talk about podcasts in general. Because I
+absolutely love podcasts from the point of view of learning a
+language.
+You always see whenever there are interviews with successful
+language learners, polyglots, whatever, they almost always
+mention podcasts. And clearly, we both believe that podcasts can
+be very helpful from the point of view of learning English. But when
+you listen to a podcast, you're kind of on your own, really, because
+you are, you know, you've got headphones in, you are kind of
+listening to someone talking.
+And perhaps they are talking about vocabulary, grammar as well.
+Or they're just giving you an example of good English, good native
+level English. And then it's kind of up to you to kind of copy that,
+try to try to learn from that.
+And if you are just kind of listening and wandering around or doing
+the dishes, walking the dog or whatever, then you, you know,
+you're not really doing anything else with that podcast episode.
+And I think you are kind of holding yourself back a little bit from
+the, from its maximum potential. And so how I like to think about
+Chatsheep Team slash AI tools, in terms of learning with a podcast,
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+is that they can be a little bit like a sort of tutor who's listening to
+the podcast with and kind of guiding you, helping you pinpoint
+different interesting words and phrases, helping you test your
+comprehension, helping you and encouraging you to do little mini
+writing exercises, correcting your grammar, that kind of stuff, all
+based around this, this podcast episode. And I think it's the kind of
+thing that can be so helpful, because it turns that slightly passive
+activity of listening into some kind of short, active exercises that
+can help develop your comprehension, your vocabulary, writing,
+grammar, and so on. So that's kind of where I see Chatsheep Team
+slash AI tools kind of fitting into the, into the picture.
+And I really think that it doesn't have to be as kind of time intensive
+as lots of people kind of listening to this might think, because you
+think, oh, God, now he's saying, you've got to like go to your
+computer and fire Chatsheep Team and do all these things, it's
+going to be super complicated. But really, the things that I would
+like to talk about today, it might take you kind of five or 10 minutes.
+So if you're thinking about listening to a podcast episode that
+might be half an hour, an hour, two hours long, and then adding on
+a relatively short activity after that, it doesn't take up so much time
+out of your day.
+And I think it can be very helpful in kind of joining the dots between
+what you've listened to, and what you're actually able to produce.
+So yeah, I'm excited to talk about that with, with, with LEP in
+particular, because one thing I was just reading some of the
+comments on your, on your YouTube videos, before we started
+this, and one of the things that kind of the very common thing that
+people seem to say is like, wow, I love how Luke talks. And I wish I
+could talk like Luke.
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+And, you know, you've provided the world with I don't know how
+many thousands of hours of examples of how Luke talks. But
+clearly, not everyone who is listening to your podcast is able to talk
+just like you. So I think ChatGPT can be helpful in terms of really
+kind of teaching people about different kinds of expressions that
+are used in the podcast, helping them understand the kind of
+language that's used in a way that would just be very difficult to do
+if you're on your own.
+[Luke]
+So yeah, so it's like an assistant sort of thing. Like a, yeah, an
+assistant, you can think of it like that. And you're talking about, in
+terms of the process, we'll get into the details in a bit, but you're
+talking about essentially like, for example, listening to an episode.
+And then, and then after listening, just quickly using ChatGPT to
+just activate your learning a bit more. So you'd listen to the
+episode, do something with ChatGPT, and then kind of, you know,
+do these exercises that you're going to talk about. So it's kind of
+that in that order, because some people listening who perhaps
+aren't so familiar with, you know, how it's, how it works, might
+listen to that and think, oh, what, so you mean, somehow, you can
+incorporate ChatGPT while I'm listening to the episode?
+No, you listen to an episode first, and then you essentially give
+ChatGPT the episode you've listened to, and ask it to do certain
+things. And Alistair's going to tell us what those, you know, what
+you ask it, the specific questions or prompts that you give it. And
+then you kind of do the little exercises that it presents to you.
+And that can be either in written form, texting, like a text chat, or it
+can be in spoken form. Because ChatGPT these days has quite a
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+kind of functional voice chat, voice conversation mode. Although
+the free version, I think that's kind of limited.
+On your phone, for example, it will only do that with you for a
+certain amount of time. And obviously, if you if you use the paid
+version, then you've got you get the sort of unlimited amount of
+talking time with it. Yeah, now I before we get into that stuff, and
+we I want to focus on that as much as possible, we're going to talk
+about things like using it to improve your listening comprehension
+to develop your vocabulary to work on your writing to work on your
+grammatical accuracy to practise speaking.
+And I think other things like just helping you to be a, let's say better
+listener to the podcast, like being able to search my episode
+archive more effectively, or even having a kind of conversation with
+ChatGPT after having heard an episode.
+So some of those things, but I feel like I need to address certain
+things as well.
+There's still a stigma attached to using AI. Have you noticed this?
+Do you know what… I mean by people listening might not know
+what a stigma is, but essentially a sort of negative association,
+there is still like that slight sense of negativity. Maybe that's never
+going to go away, you know, because AI is such a complicated
+thing.
+And as we know, there are all sorts of, you know, controversial
+things relating to it. But so I'll give you an example. Whenever I'm
+teaching in a classroom with a group of students, and I mention
+ChatGPT, or show them something, for example, I say, Oh, I, you
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+know, I asked ChatGPT, and this is what it said, if we're discussing
+a language point or discussing something, or whatever.
+And if I go to ChatGPT and show it on the screen, there's a sense
+in the room that people have a slightly funny reaction to it. That's
+the best thing I can say. Meaning that they are maybe, maybe
+people laugh, you know, at the idea that let's see what ChatGPT
+says.
+It's kind of funny to use it live in the classroom. Sometimes there's
+a slight sense of like an intake of breath, like that, as if there's
+something kind of controversial, negative about it. Like, I think also,
+some teachers maybe don't want to admit that they use ChatGPT,
+or some of us don't want to admit it.
+Why would we not want to admit it? Because there's a slight sense
+of stigma attached to it. And that would be things like, maybe it's
+associated with laziness, it's a sign of laziness somehow, or it's
+considered in some way to be a sign of cheating, like using
+ChatGPT to do anything is equivalent to cheating, or being lazy.
+There's also that association with academic cheating. We've all
+heard about the stories of universities attempting to assess their
+students, and the students are all using ChatGPT to write their own
+essays. So that's, you know, considered to be a very bad thing.
+You know, the effects on education and assessment, there's
+copyright issues relating to it. And also just the quality concerns
+with ChatGPT and other software, you know, what it produces, is it
+actually good? Is there actually any value or quality to it?
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+These are all things that I'd like to discuss later on. But I just
+wanted to mention those things at the beginning. Also, there's the
+issue of using ChatGPT as a language learning tool.
+I think that it works best when you do it in the right way. It can be a
+very powerful tool, it can definitely help you learn a language
+effectively and efficiently, but you have to do it right. And I think
+doing it wrong, or using ChatGPT in the wrong way can actually
+potentially be harmful for your English, right?
+I think that learners of English should think about this. And what
+does this mean, using it wrong? I think examples of using ChatGPT
+in a way that could be harmful, include just like asking it to
+translate something directly for you, using it to do all the work of
+producing some written English, which as you said earlier, Alistair,
+which you then pass off as your own, just asking ChatGPT to write
+a reply to a certain comment in a comment section, asking it to
+reply to a certain email, and then just pasting what it says into what
+you're writing, you know, your reports or essays or whatever. You
+know, that's a kind of like short term way to use it.
+It can be a short term solution, but that might not be what's best
+for your English long term. And what's wrong with this, if I can just
+say a few more things before we get into the stuff you've prepared,
+Alistair. You know, you might become so used to using AI to
+correct you, or to generate correct text for you, which you then just
+copy paste into whatever you're writing, you may become so used
+to doing that, that you end up kind of doubting your own ability, or
+losing your own ability to do it yourself.
+You know, so I think that AI should, you should use it to train you to
+be a better producer of English, rather than just using it as a thing
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+that just does all the work for you. Because, you know, ultimately,
+this can lead to things like a lack of confidence, a lack of ability,
+which you, which really hits you when you're in a real world
+situation and AI isn't available. It could lead you to sort of lose
+those productive skills, which are so vital for producing good
+English on your own.
+And it can lead to passive learning, where you accept corrections
+from AI, because this is another thing people say, oh, you just, you
+know, ask ChatGPT to correct your English, which is great. But
+again, if you just accept all those corrections without really asking
+why, or without really learning why the errors happened in the first
+place, then you don't really, maybe internalise English correctly,
+you don't really internalise the rules or patterns. Another thing is
+that it could potentially lead to a loss of your own authentic voice.
+It's very important to find your own voice when you're learning a
+language, I think. And AI English can be a little bit generic and
+characterless and a bit overly formal. And it might lack a certain
+special personal touch, which I think is important when making
+human connections.
+And also, finally, there are data concerns, you know, the fact that
+you end up sharing a lot of your personal data. And just simply
+spending all your time with AI means that you spend less time with
+humans, which might turn you into some sort of weirdo, or
+something like that. So, you know, so I want to have a balanced
+look, you know, I want to acknowledge that there are negative
+sides as well, and also acknowledge that I think there's a right way
+to use AI.
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+And if you're using it in the right way, it can really superpower your
+English, but you have to do it, you know, correctly. And I think what
+you're going to tell us about is probably a set of really useful things
+that can benefit your English.
+[Alastair]
+I hope so. And I certainly agree with everything you said. And just
+to add one thing is that I'm not here to say that AI should replace
+any kind of human teacher or anything like that.
+And if you are in a situation where there's a, you know, human tutor
+who's listening to episodes of Luke's English Podcast with you and
+providing you with exercises, that's way better, right? That's a
+much better solution. But for most people, that's not a practicality.
+And it's a very expensive thing to hire a private tutor just to set your
+exercises for Luke's English Podcast. Maybe it's a very worthwhile
+investment. Who knows?
+[Luke]
+I should also add that a lot of the time, my podcast episodes do
+come with additional material that there's normally some sort of
+PDF these days, which includes often a vocab list and often
+different exercises, maybe a vocab quiz that you can use to help
+you practise. You know, a lot of this time, it's all included in a PDF
+and there's a transcript and stuff like that. And of course, there's
+LEP Premium as well, which is, you know, stuff that you can use.
+It's a bit like me teaching you more directly in those episodes. But
+yeah, let's have a look at some specific things then that people can
+do. Alistair, what have you got for us first?
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+[Alastair]
+So first, I just wanted to give a little bit of kind of background to
+how to set this thing, how to set it up really. Because what you will
+need to do before starting working with any episode is, you know,
+you need to give ChatGPT the context of that episode. And the
+easiest way of doing that is just by sharing the entire transcript with
+ChatGPT.
+So maybe I'll just kind of start sharing my screen now and I can
+show people watching this on YouTube how it's working. And for
+people listening to the audio version of this, I'll just talk you through
+what I'm doing. So don't worry if you're just listening on audio.
+Okay, let me just do this now. So I've just got ChatGPT up here.
+I'm just going to go this one, GPT 4.0. And what I am doing, I've
+just gone to YouTube and I'm just going to copy the entire
+transcript from one of your episodes, episodes number 928, which
+dedicated Luke's English Podcast fans will know is the abduction
+learn English with a short story. So I am going to go and I'm going
+to paste that in there.
+[Luke]
+Wait, so how do you get the transcript? Because some people
+don't know how to do that. Okay.
+So I will just, I should say this is on YouTube where there are
+automatic subtitles available for episodes. And either there are like
+non-automatic subtitles, like people have added subtitles into the
+episodes manually in some way, or YouTube's standard voice to
+text automatic subtitles. And you can access them on pretty much
+any YouTube video, unless the subtitles have been switched off,
+you can access them and you can copy and paste them.
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+And a lot of the time, these automatic subtitles are really very
+accurate, especially these days. And especially when it's one
+person, especially when it's one person talking on their own.
+[Alastair]
+Yeah. So I'm just showing my screen now and I'm on the episodes
+on YouTube and I've just gone down here and there is a button that
+says show transcript. I click on that and it takes me up to this bit
+on the right, top right hand corner of the screen.
+[Luke]
+The little window opens up with the, with the transcript written
+there. Exactly. And I'm just going to take the whole thing and I go
+down here and I'm going to copy it.
+So it's just copy pasting the entire thing into ChatGPT.
+[Alastair]
+And I'm just going to, I'll just switch my screen. Sorry. And I'm
+pasting it in there.
+But as I've just pasted it into the ChatGPT text box, but an
+important thing that I will need to do as well is tell ChatGPT why
+I've done this. Because if I've just given ChatGPT a transcript of a
+podcast episode, it won't really know what I'm trying to do. It might
+be a little bit confused and it'll sort of say, okay, what do you want
+me to do with that?
+So what I am going to do is I'm going to, I'm going to paste
+something else and I'm going to read it out to you. And I think
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+Luke, this is going to be in the episode PDF. So people can just
+copy it directly from there.
+It's this.
+[Luke]
+So above, above the, in, within the same sort of chat box as the
+script, above the transcript, you're going to type in your prompt.
+[Alastair]
+I've typed in this, which is, I want to use this podcast transcript to
+improve my English. I will paste the full transcript below. Once I've
+done that, wait for me to tell you what I want to do next.
+Do not respond until I give you an instruction. And then below that
+is just the entire transcript from the podcast episode. So I will just
+share this.
+I'll just press send and hopefully, okay, good. ChatGPT has come
+back and said, got it. Let me know what you would like to do with
+the transcript.
+So this is, this is a very important step because now ChatGPT has
+the entire context of the, of the podcast episode, and we can start
+to work with it to do whatever we'd like.
+[Luke]
+Okay. Very good. Yeah.
+I should also add that again, you're using a paid version of
+ChatGPT here, and if you're using the free version, it might not
+accept all of that text. I think it sort of limits it to a certain number
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+of characters. So, you know, you just might, you might have to play
+around with it a little bit and see what the, what the limitations are
+in the free version versus the paid version.
+[Alastair]
+You're right. I've got the, what's it called? The, I think the plus
+version, which it is, I think it's 20, $20 a month, which for me is, is
+very, very worth it.
+I don't want to sound like a ChatGPT salesman, but I get a lot of
+value out of it. I think with the free plans, you have certain daily
+limits. I'm not quite sure exactly what they are and they change all
+the time.
+So perhaps by the time you're watching this, it'll be slightly
+different. But the idea is that we want to paste the transcripts of the
+podcast into ChatGPT and give it the context of why we're doing
+that. The episode I chose is a relatively long one.
+I think it's an hour and 51 minutes. So it's, it's quite long. But of
+course you can choose shorter ones.
+You can choose to only work with a part of an episode as well. The
+important thing is to provide the transcript of what you would like
+to work with.
+[Luke]
+Yep. Okay. So now it's ready.
+So you've given it the transcript. You've said to it, right. So here's a
+script.
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+Don't do anything yet. Let me just wait until I tell you what I want to
+do. And ChatGPT has said, right, got it.
+Let me know what you'd like to do with the script. And so this is
+where you add in your next prompt.
+[Alastair]
+Exactly. So if we use the analogy of, you know, a friendly English
+tutor, the tutor has now listened to the episode and it's sort of
+ready to, ready to help us work with it. So the, the first kind of
+category of activities that I'd like to talk about is just to do with
+listening comprehension.
+Because it's sort of the most obvious thing that, that the people
+might think about developing when they're talking about listening
+to a podcast, because you listen to a podcast, you develop your
+listening. But one of the reasons that I think it's important is that it
+sort of forces you to listen more actively than you might otherwise
+have listened. As if you're just wandering along listening while, you
+know, walking by the river or, or, or doing whatever you might be
+doing.
+It's easy to, to not focus on what you're actually listening to. But if
+you sort of know that, oh, teacher ChatGPT is going to ask me
+some questions afterwards, then part of you, especially in me, the
+kind of lazy learner in me thinks, okay, well, I better, I better really
+listen carefully if there's going to, there might be some questions
+coming up. So that's why I think it's quite, quite a kind of useful
+thing to do.
+Now I'm going to go back and paste something else in here. I'll
+read it out as I, as I paste it, but I'm just going to go back to my
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+notes and find the first activity. So I'm going back into ChatGPT
+and I have pasted in this.
+And again, this is going to be in the PDF, but I will read it out now.
+So it says, you are my English tutor. I've just listened to a podcast
+episode and pasted the transcript above.
+Number one, ask me five comprehension questions based on the
+episode. Two, wait for my answer after each one. Three, if I'm
+wrong or stuck, give me a small hint before telling me the correct
+answer.
+And four, after all five, give me a quick summary of how well I
+understood and suggest one area to improve. Now, before I send
+this to ChatGPT, I want just to highlight one thing, which is the third
+point. If I'm wrong or stuck, give me a small hint before telling me
+the correct answer.
+Now, I think kind of starting to think a bit like this when you're
+interacting with ChatGPT can be a really useful thing, because if
+you think about what a good teacher would do, it's not just
+immediately tell you the answer or say you're wrong or you're right.
+They would kind of nudge you, kind of push you gently towards
+getting it for yourself, towards finding out the answer for yourself.
+So I think this is a really useful way for people to start thinking
+about their interactions with ChatGPT, saying, don't just tell me the
+answer, give me a few hints, help me kind of on my journey to
+figuring it out for myself, and then tell me the answer if I get
+completely stuck.
+So with treating this more as an interaction with a tutor who's
+helpful, rather than just a simple kind of question, question and
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+answer. So I'm going to go and press send. And this is obviously
+live, so let's hope it's all working.
+Okay, I have to confess that I haven't listened to the whole
+episode, so I don't know the answers. See if I can remember. So I'll
+read this out.
+ChatGPT says, great, let's get started. Question one, what was the
+main reason Jose Martinez moved to the UK?
+[Luke]
+So I think the main reason, so what the learner at this point would
+do is write in the answer, okay. So let's say the main reason Jose
+moved to the UK was to improve hearing his English by immersing
+himself in a place where English was spoken.
+[Alastair]
+To immerse himself in English, let's say. Okay, I'll just say to
+immerse. And I'm actually going to add a little grammar mistake
+there too, to see if ChatGPT picks up on it.
+I'm going to say to immerse herself in English, and see if it corrects
+me on that afterwards.
+[Luke]
+Can you add a preposition mistake as well? So can we say to
+immerse herself to English?
+[Alastair]
+Why not? To English. Okay, so what was the main reason Jose
+Martinez moved to the UK?
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+And I am going to answer to immerse herself to English. And I'm
+going to send that now. And ChatGPT has responded saying,
+almost right, you got the idea.
+But there's a small mistake with the pronoun. Hint, remember, Jose
+is a man. Would you like to try again?
+Okay. And so it's picked up, it's given me a hint that I've used the
+wrong pronoun, that it shouldn't be herself. So I might think, okay,
+great, it must be himself.
+But I will keep the same mistake that Luke asked me to add. And
+let's see what happens here. To immerse himself to English.
+So I've just typed in to immerse himself to English. And let's see
+what happens now. Okay, close.
+You've got the right pronoun now. Just one small adjustment
+needed with a preposition. We don't say immerse to English.
+Would you like to try again? And Luke, are you okay for me just to
+put the correct one? Yeah, go ahead.
+Okay, we'll go to immerse himself in English. Okay. And ChatGPT
+has said, perfect.
+Yes, Jose moved to the UK to immerse himself in the English
+language and culture. Question number two, what unusual event
+happened to Jose while he was closing up his garage one
+evening? Now, I imagine we don't have to go through the entire
+quiz.
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+But hopefully people listening to this and watching it can get an
+idea of how this would work in practise. We'll go through the entire
+quiz. And then after question five, ChatGPT will hopefully give us a
+summary of how well we've done, perhaps highlights any grammar
+mistakes, corrections with our English, and so on.
+So that's just one very simple example of how, if I'd listened to that
+whole episode, and I thought, right, I'll just try and test how well
+I've understood it, how I can practise my listening comprehension,
+and also get a kind of free little grammar lesson there too, based
+on the mistakes that I've made.
+[Luke]
+So I would like to say at this point that this shows that as always,
+being a sort of independently minded learner, being a sort of
+intelligent learner who applies themselves to the learning process,
+that pays off. And taking responsibility for your own learning, again,
+it pays off. So you might need to take the initiative to, for example,
+in the case of episode 928, the abduction, you might need to think
+to yourself, right, well, actually, this is a long episode.
+But thinking about it, what Luke has done is he's told us a story,
+and then he's explained the story, and then he's gone into a lot of
+vocabulary teaching. You know, the episode is in those sections. In
+fact, often on YouTube, there are chapters which show you.
+So what you could do is if you want to focus on listening
+comprehension, you would take a section of the episode, and you
+can find the time codes in the transcript. You can highlight, copy,
+paste, just that section. For example, here, it would be the story of
+Jose Martinez.
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+You'd put that into ChatGPT, and then ask it to give you listening
+comprehension questions based on that. And that's going to
+maybe focus you more specifically on your understanding of the
+story as it was told to you. And then the vocab teaching part, that's
+not so much a listening comprehension task for me, it's more like a
+question of how much of the vocab do you understand?
+How many of the things I taught did you remember? And how can
+you actually practise and use them? You might need to look at
+other tasks for that section.
+But yeah, you need to kind of think in a sort of analytical way a little
+bit, take the initiative, and, you know, make decisions about how
+you ask ChatGPT to give you listening comprehension practise.
+Namely, choosing just a certain section of the episode to focus on
+for listening comprehension.
+[Alastair]
+Yeah. Precisely. And everything that I will kind of show and talk
+about today, I hope listeners will take as sort of, this is one
+example of how it can be done.
+Now, take this and think about it for yourself. You can just copy
+and paste the prompts that will be in the in the episode PDF. But,
+you know, think really critically about what you're trying to get out
+of the episode.
+If it's one of your sort of short story episodes, then you probably
+don't need the entire transcript if you're just listening for kind of
+comprehension of the story part of the episode. Yes. Similarly, if
+you're working, if you're sort of trying to develop your vocabulary,
+as we'll talk about, talk about a little bit later on, then you probably
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+want to prompt ChatGPT in a way that tells it that part of the part
+of the transcript focusses on certain vocabulary words or
+structures that Luke is talking about.
+And therefore, that's what you want to focus on.
+[Luke]
+Yeah. And also another thing to consider is that you could, if we
+just take, for example, an IELTS listening exam as an example, one
+of the things they do there is in the different papers, in the different
+parts of the exam, they are testing different listening skills. So, for
+example, different listening skills could be understanding the
+general meaning of what was said, right, that's listening for gist, or
+being able to find specific information from what you listened.
+So, facts, figures, names, dates, other specific details, and also
+understanding the tone of what you heard. For example, how did
+the speakers feel about the subject they were talking about? These
+are all things that you could ask ChatGPT to test you on.
+You know, if it's a conversation with a guest, you could ask it to
+focus its questions on your ability to understand, let's say, the
+humour that was at play, or maybe how the guests felt about the
+things they were talking about. Right. So, you can ask it to kind of
+focus on those specific things as well.
+Yeah. Okay.
+[Alastair]
+Certainly. And if you know you have a particular area of the IELTS
+listening is a problem area for you, then create exercises based just
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+on that particular skill, so that you're working on that, and not
+working so much on skills that you're already at a decent level at.
+[Luke]
+Yeah, there's that you can go to, by the way, you can go to
+IELTS.org, and find preparation resources, and a guide for the test,
+which will tell you, for example, what different skills are being
+tested by different sections of the exam. It's quite a good idea to
+look at that stuff in order to become literate in the language of
+IELTS, which by extension means becoming literate in the language
+of, you know, the skill set of English, you know. Anyway, let's carry
+on then Alistair, what else have you got to show us?
+[Alastair]
+I can show you one other kind of quite fun listening comprehension
+style one. I can probably I'll add some more prompts that will be in
+the PDF that we might not talk about in the episode, just so people
+have got more examples of how you could do this. But let's just
+talk about one more listening comprehension one.
+So, I'm going to, I'm just going to write into chat GPT, let's stop
+this particular exercise. And I'm going to paste in something else
+that I will read out now. And that is based on the transcript I
+provided, choose a short paragraph that contains useful
+vocabulary and is slightly challenging for a, I put B2 learner, but of
+course, people can adapt this as they see fit.
+Then I have said, number one, remove six to 10 keywords to create
+a fill in the blank exercise. Number two, present the blanketed
+version first. And number three, after I try to complete it, show me
+the correct answers and explain any tricky vocabulary.
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+So, I will just press send there. And let's see, let's see how we get
+on. So, you'll see that I'm not going to read out the entire piece of
+text from chat GPT, but what it has done is created a fill in the
+blank exercise.
+It's provided us with the timestamp saying approximately 11
+minutes and 30, around when Jose encounters the aliens for the
+first time. And we have the fill in the blank exercise there. So, what
+this means is it's very easy for me to go back to the podcast
+episode, to just go to 11 minutes and 30, and press play, and then
+try to complete this fill in the blank exercise.
+And of course, like before, chat GPT will act as a tutor, giving us
+hints, and it'll explain the harder words for us and obviously help us
+with any mistakes that we made.
+[Luke]
+So, what you have to do is sort of type out the paragraph, including
+the missing words. And I'm just looking at the paragraph. It's like,
+Jose, Jose tried to sit up, but his body felt hmm, and his head was
+hmm, like he'd just come back from a trip to the pub with his
+English mate, Barry.
+So, if you remember listeners, his body felt heavy, and his head
+was spinning. So, this is quite good that it's picked out those
+things, because those are quite sort of meaningful, useful bits of
+vocab to try to recall. So, that's definitely a useful thing to do.
+Are there numbers? So, the gaps are not numbered. But as you're
+writing here, Alistair, I can see that you're putting number one,
+heavy, number two, spinning.
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+So, you could number them. Chat GPT is going to understand
+what that means. Instead of just typing out the whole paragraph
+again, you could just put number one, heavy, number two,
+spinning, and so on.
+That's a useful activity. Those are probably words that I explained
+as well, later on in the episode. I certainly remember explaining his
+head was spinning.
+So, that's a useful thing to do. And it's just randomly picked that
+paragraph. Right?
+[Alastair]
+It just did that randomly. It just completely randomly picked that
+paragraph. I'm sure if listeners tried this at home, they might not
+get the same paragraph.
+I'm sure if you were just trying it now, you probably wouldn't get
+the same paragraph either. So, it's a kind of useful way to interact
+just in a deeper way than people might otherwise be doing.
+[Luke]
+Yeah. I would say, sorry, if you wanted to, you could pick a certain
+paragraph and ask it to do that. Input the paragraph and give the
+same prompt, and it'll do that.
+If there's a specific section that you want to focus on, and you
+could probably ask it to be more specific and say, remove any
+adjectives or remove all the prepositions. Or you could say, gap
+out the verbs and I'll have to put them all back in. You could
+probably get it to do those things too.
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+Or you just say, just pick out some, as you said, vocab suitable for
+challenging for a B2 learner or something.
+[Alastair]
+Yeah. Exactly. Should we just see if we can get it to do one of
+those more specific exercises now to see how it works?
+Shall we see? Okay. So, let's just do this live.
+Let's say, let's move on from this fill in the blank exercise. Create
+another fill in the blank exercise that takes a part of the story, not
+Luke's vocabulary explanations. I struggle with, let's say, verbs,
+should we say?
+Yeah, verb tenses. Verb forms. Verb forms.
+And would like to focus on this. Should I say, choose the most
+complicated part of the story?
+[Luke]
+How about this? How about this? Find a section which includes
+lots of gerunds and infinitives.
+I don't know if it'll be able to do that, but let's see.
+[Alastair]
+And then I've said, use the previously defined format for the
+exercise.
+[Luke]
+Now listeners, if you're thinking, well, I can't, you have to be very
+articulate to be able to get ChatGPT to do what you want it to do.
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+But, you know, again, check the PDF because a lot of this written
+out specifically and has been already written by Alistair. And you
+can just essentially copy paste those things.
+[Alastair]
+Yeah, exactly. And hopefully what this demonstration is showing is
+kind of some of the different ways you can just take these
+exercises and modify them based on your own goals, your level
+and what you want to be doing. This is also live.
+So let's see what we come up with here. Okay. I just read that out
+again for the benefit of people listening.
+First, I wrote, let's move on from this fill in the blank exercise, just
+to tell ChatGPT that I wanted to do something else. Then I said,
+create another fill in the blank exercise that takes a part of the
+story, brackets, not Luke's vocabulary explanations. I struggle with
+verb forms and would like to focus on this.
+Find a section which includes lots of gerunds and infinitives. Use
+the previously defined format for the exercise. Perhaps Luke, I
+should also say, and blank out these words.
+Yeah. To make sure that ChatGPT knows that we're, we want to
+focus on the gerunds and infinitives and that's what we need to,
+that's the words we need to find.
+[Luke]
+So it's very specific, this one. So I'm curious to see if it will do what
+I want it to do. Let's see.
+Okay.
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+[Alastair]
+Let's just wait for it to finish. So it has, it says it's done it. Here's a
+fill in the blank exercise focussing on gerunds and infinitives from a
+story section, not the vocabulary explanations.
+It's given us the timestamp, approximately 21 minutes 45 when
+Jose interacts with the aliens and shares jugs. Can I read this out?
+Yes.
+Yeah.
+[Luke]
+So the paragraph it's chosen is another section from the story and
+it goes like this. Despite their differences and the fact that they had
+basically kidnapped him, Jose found himself growing fond of his
+captors, appreciating their wisdom and the peacefulness of their
+society. Despite their complete lack of humour and their insistence
+on blank, and the word is probe.
+So despite their lack of humour and their insistence on him as part
+of their research, he began blank. The word is share. He began
+share stories, music and literature with them.
+So listeners, what form should these words take? I'm quite
+impressed because it has done more or less what I wanted it to do
+here. So it's despite their insistence on probing him.
+So that's a gerund form because normally after a preposition, you
+would have a gerund form of a verb. They insisted on probing him
+despite their insistence on probing him, right? He began sharing
+stories.
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+That's because after the verb begin, we typically, if it's another
+verb following it, it would be in the ING form. So they began
+sharing stories. But then also we've got, he shared music, literature
+with them, along with his recipe for how the perfect paella, the verb
+is make, how to make the perfect paella.
+So yeah, it's done the job. So if you, listeners, if you do the
+exercise, you would just list the verbs in the correct form in the
+order that they should appear. But you could also ask ChatGPT to
+explain its answers.
+You know, you could say, can you give me the answers and explain
+why they are these? How would you put that? Can you explain the
+answers?
+[Alastair]
+Yeah. You could say, what I'm doing now, I'm going to write the
+answers here. And then afterwards, maybe I will also say, please
+let me know how many I got right and explain any errors that I
+made.
+But what I was also going to do is, Luke, you said that the second
+one, the answer was, he began to share stories.
+[Luke]
+I said began sharing, but yeah, it could be began to share.
+[Alastair]
+Yeah. So I was going to put the wrong one, but one that also made
+grammatical sense and see what happens there. So what I've
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+written is, despite, sorry, he began to share stories, even though in
+the transcripts and the original version, it is began sharing.
+And I'm going to say, can you, or sorry, how many did I get right?
+And please explain any I got wrong. That's not wonderful English,
+but let's see what it says.
+[Luke]
+Right. So just to be, it's written quite a lot of stuff here, which is
+quite a lot for us to read out. But essentially the ones that it
+considered to be grammatically correct, it's given a green tick.
+So for example, number two, to share, it says, correct. The verb
+began is followed by the infinitive to share in this context, as it
+indicates the start of an action. Now it doesn't do what I would do
+as a teacher in this situation when giving feedback on the task,
+which would be immediately to say, yes, you could say began
+sharing or began to share.
+They're both correct because begin is one of those verbs that
+actually takes both forms without a difference in meaning, but it
+hasn't actually done that. You know, maybe it's no big deal, but
+still. The one that you got wrong was number five, having, I don't
+remember the specific context of that.
+It was, if you go back up to the text, it also seems to be quite
+confused.
+[Alastair]
+It says incorrect. The correct answer is having. So your choice is
+actually correct, but I want to explain why just to make sure you're
+clear.
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+[Luke]
+Right. So hold on a minute. So it's, so you, you put for gap number
+five, you put the verb having, can you go back up so I can see
+what that sentence actually was?
+Although the Zillara showed no signs of, yeah, it should be having,
+showed no signs of having any sense of humour. So having is
+correct, but, and you wrote having, but it's marked it incorrect. So
+this is like a little bug.
+This is kind of made a mistake here. It said it's incorrect, even
+though in fact, so it's, it's instantly contradicted itself. It says
+incorrect.
+The correct answer is having, which is exactly what you wrote. So
+your choice is actually correct, but I want to explain why just to
+make sure you're clear. So you got the right answer, but I just want
+to make sure that that wasn't pure luck.
+The phrase showed no signs of is followed by a gerund. We say
+show signs of having something or show signs of being something
+in this context. It means the aliens didn't display any indication of
+possessing a sense of humour.
+So that's odd. It's like, it's kind of got marked it wrong just to kind
+of make itself feel useful.
+[Alastair]
+So we have a, we have a live, live demonstration of how Jack GBT
+it's not quite there yet in terms of getting everything right. But it's
+it's better, it's better than nothing, but but always, always verify
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+that you, you know, because it can make mistakes as you, as
+you've seen here, but what it has done, it hasn't given, uh, the
+mistake it's made is, is fairly negligible.
+[Luke]
+I mean, it's not that serious because the response it's written is still
+correct. It's not teaching you anything that's not correct. I find the
+chat GPT and other, you know, generative language models, they
+almost never make language errors.
+I've never, ever seen a grammatical mistake made by a language
+model like this, because it's, it's almost impossible for them to do it
+because that is the basis of their programming, isn't it? It's, it's
+based on language.
+[Alastair]
+So large language model. So it's, it's just, it's not going to make
+mistakes when it comes to language. This is just some kind of
+generation error where it's, it thinks it's incorrect, but it knows it's
+actually correct.
+So it's got a little bit confused, but the vocab, the grammar is right.
+[Luke]
+The explanation it's given is correct, but it's just, yeah, it's logic.
+This is incorrect. And then it says, yeah, the correct answer.
+Actually, your choice is actually correct, but I wanted to just explain
+it to you anyway, because I wanted to feel like I was at least doing
+something useful.
+[Alastair]
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+I suppose. All right, there we go. Okay.
+So we, we have those as, as, as a sort of, as a few examples of
+how you can create exercises based on listening comprehension.
+Do you want to go, do you want to do more and talk about kind of
+vocabulary development stuff, or do you want to move into more
+kind of general discussion of, of, of Jack GBT?
+[Luke]
+Let's do a bit of stuff on, on vocab development, because I think
+this is a really important, useful thing. What we want, right? What
+we want is for chat GPT to help you to a, help you check that
+you've understood correctly.
+And we've kind of looked at that, but also to help you essentially
+broaden your range of vocabulary. And that includes finding
+exercises, finding ways of helping you to notice, understand,
+maybe record or remember, and recall, meaning actually not just
+remember in your head, but actually produce new vocabulary. And
+then actually to personalise it, to use it, to express yourself.
+That's the sort of process that we want. So let's, let's have a look
+at some of that.
+[Alastair]
+Sure. What I think I might do is just choose a different episode,
+given that in this episode, you said there's quite a heavy focus on
+vocabulary explanations. So maybe I'll choose one where there
+are, it's a kind of natural conversation and we can try to try to use
+that as a basis for this.
+[Luke]
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+Let's do 921, from comedy to cosy crime with Ian Moore. Let's try
+that. 921.
+I was talking to a friend of mine who has moved in his career from
+being a standup comedian to being a writer of crime stories. He
+writes books, he's published. You find his books in all the major
+bookshops and stuff now.
+So it was a conversation about that.
+[Alastair]
+Okay, excellent. So what I'm going to do, I'm just going to refresh
+the chat because ChatGBT doesn't need the context of the
+previous episode. And what I'm going to do is what I did before,
+which is I've taken the entire transcript and I'm going to paste in
+the kind of preparation prompt, which I will just do now.
+So again, that is, I want to use this podcast transcript to improve
+my English. I will paste the full transcript below. Once I've done
+that, wait for me to tell you what I want to do next.
+Do not respond until I give you an instruction. And below that, I
+have just pasted the entire transcript from episode number 921. So
+I'm going to do that.
+[Luke]
+What I'm thinking here is that as well as the conversation with Ian
+in this episode, there was quite a lot of other stuff from me. So I
+spent about 15 minutes at the beginning of the episode, setting a
+bunch of comprehension questions, like loads of them. So there's
+quite a lot of just question asking at the start, then a conversation.
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+And then at the end, I spent probably about half an hour, in fact,
+giving answers to all the questions I set at the beginning. So that's
+all going to be included as well. So maybe the smart learner would
+think, right, well, having listened to that episode, I will choose the
+script for the conversation.
+But whatever, we're going to load in the whole thing, and we'll see
+what happens.
+[Alastair]
+Cool. I'm going to paste in this prompt here, which I will read out
+now, which reads, based on the transcript I pasted, find 10 natural
+sounding expressions that native speakers use, but that B1 level
+learners like me might not. Of course, we can adapt this level as
+we see fit.
+And I've said, for each expression, ask me what I think it means,
+then explain the meaning and how it's typically used. Ask me to
+write a new sentence using the expression, and give feedback after
+each one. One thing I just wanted to kind of draw listeners'
+attention to here is this, the 10 natural sounding expressions that
+native speakers use, but that B1 level learners like me might not.
+Because I think this, people often tend to think of vocabulary in
+terms of, like, this is a really advanced word, and this is a basic
+word. So, you know, the is a basic word. And I don't know,
+psoriasis or something is a very advanced word.
+It's probably also difficult for most people to spell. But I think
+there's this kind of, almost like second category of words and
+expressions that are things that are not complicated, necessarily,
+not sort of super advanced or rare, but are the kind of natural
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+expressions that native speakers or advanced English learners will
+find themselves using a lot. But you don't often find in kind of
+textbooks or kind of like formal learning so much.
+And podcasts can be a real sort of goldmine when it comes to
+these, especially these more conversational style ones. So, in my
+experience, ChatGPT is pretty good at finding these kind of
+expressions that people listening to the podcast might not
+necessarily have picked up on and thought, oh, that's a really
+interesting way that Luke used to introduce that subject. Or, you
+know, it's the way that his guest kind of explained that in a different
+way.
+That's interesting. So, it's helping people pinpoint these kinds of
+expressions, explain them and getting them to use them for
+themselves.
+[Luke]
+Yeah, great. Can I just add one, maybe one point in your list, in
+your prompt? So, you've got, ask me what I think it means, you
+know, for each expression, ask me what I think it means, then
+explain the meaning and how it's typically used.
+And third, ask me to write a new sentence using the expression. I
+feel like I'd like to, I'd like it to include the expression in context.
+So, um, include a sentence with the expression in context.
+That's what I want ChatGPT to present to me as a learner. I don't
+just want a definition. So, it'd be like, I want ChatGPT ultimately to
+say, here's something that Ian said near the beginning of the
+conversation.
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+And then it includes a sentence or two containing the phrase,
+because I always think that learners need to see vocab in a
+grammatical context, or co-text as it's actually known. They need
+to see it included in a sentence, right, in order to see because, you
+know, it's vital to see language in its natural environment, if you
+know what I mean.
+[Alastair]
+That's a very good point. I think this prompt would provide the
+example of the context of the episode. But what I think could also
+be useful is we say, make sure you include the word of phrase in
+the context of the episode, and give another example.
+So, maybe listeners have the example of how it was used by you or
+your guests, and another example of how it could be used. So,
+you've got both there.
+[Luke]
+More examples, the better, I think, when, you know, learners see a
+phrase being used again, and again, and again, in different
+sentences in different contexts. It really helps to kind of provide a
+meaningful sort of, yeah, context, which really helps to emphasise
+the meaning of something.
+[Alastair]
+Okay, I will just read out one more time what I've, what I'm asking
+ChatGPT to do, which is, based on the transcript I pasted, find 10
+natural sounding expressions that native speakers use, but the B1
+level learners like me might not. For each expression, ask me what
+I think it means, then explain the meaning and how it's typically
+used. Ask me to write a new sentence using the expression.
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+And I've written at the bottom, make sure that you include the word
+or phrase in the context of the episode, and at least two other
+examples in different contexts. Maybe we should have put that
+after number two, but I think it should be okay. And let's see what
+ChatGPT does there.
+[Luke]
+Okay.
+[Alastair]
+So, there's 10 words and phrases. Okay, it's giving them one by
+one. So, the first one is fly by the seat of your pants.
+It's given us the context from the episode, and it's asked us to
+guess what this expression means. Yeah. Can I read that out?
+Yes, yeah.
+[Luke]
+The first one, it says, expression one, fly by the seat of your pants,
+context from the episode. And this is what, something that Ian
+said, my guest, he said, there tends to be two schools of thinking
+in terms of crime writers. There's one school, which are the
+plotters, and the other school, which are the pantsers.
+It's spelled that wrong, because that's pantsers is actually a kind of
+made up word relating to the word pants, P-A-N-T-S, the things
+that you wear, but it's written them P-A-N-C-E-R-S. Anyway, the
+plotters and the pantsers, they're called the pantsers, spelled
+correctly now, which means basically, you're just flying by the seat
+of your pants. The question is, what do you think fly by the seat of
+your pants means?
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+So, just to be clear, two types of, two ways to approach writing a
+crime story. One is to plot everything, and the one, and the other
+approach is to fly by the seat of your pants. You know, it hasn't
+given, oh, it's given us an explanation.
+[Alastair]
+I think what it's done, which might be quite clever, or perhaps it
+was just the way that I scrolled, but it's given us the expression,
+and then we can, if we like, I can respond to the question before I
+scroll down and see the explanation. So, if I wanted to really
+challenge myself, I would read that first, and I'd say, I'm going to
+really think about this, I'm going to write my answer, and then I'm
+going to go and read the explanation, which is, yeah, I mean, this
+expression means to do something without planning, using your
+instinct and improvisation, rather than careful preparation. It comes
+from aviation, where pilots would rely on their instincts rather than
+instruments to fly the plane, and it's given us two other examples,
+um, which both seem to be pretty okay to me.
+When the surprise guests arrived, I just flew by the seats of my
+pants and made dinner with whatever I had. It's not something that
+I would say, but perhaps it's something that you would say, Luke?
+[Luke]
+Luke Yeah, I would. Yeah. Yeah.
+Yeah. If, you know, just a situation where you haven't prepared,
+and you need to kind of make it up as you go along, you need to
+improvise, you know? I can imagine.
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+I think I've explained this. I think I talked about this actually during
+the episode at some point, maybe in the explanation part at the
+end. I said something like, you know, imagine going into a
+classroom without a lesson plan, and one of your colleagues says,
+have you not got a lesson plan for that class?
+And I'd say, well, there wasn't anything available, and I don't have
+time. Don't worry, I'm just going to fly by the seat of my pants on
+this one. I mean, it's quite a funny expression.
+It's quite a cumbersome expression. I might say, oh, don't worry,
+I'll just improvise. It's probably what would be easier.
+But still, it's something that I would say that, though, as well. It
+depends. In a very stressed out moment where every second
+counts as I'm heading into a classroom, trying not to be late, I
+might not say, oh, don't worry, I'll just fly by the seat of my pants
+on this one.
+Too many syllables. It's like, there's not enough time. Instead, I
+might just say, don't worry, I'll improvise.
+But anyway, yeah, it's certainly one that I think that people should
+know.
+[Alastair]
+I think the typo on pantses, I imagine that's come from the AI
+generated transcripts rather than ChatGPT writing it wrong. I think
+that's probably where it's come from.
+[Luke]
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+Right. That's YouTube's transcript. You see, if you've got the
+transcript from my website, that wouldn't have been there.
+That mistake wouldn't have been there. Yeah.
+[Alastair]
+Made a rookie mistake there. Actually, an interesting point to add is
+that what you can do, as opposed to going to YouTube and
+copying down the entire transcripts, you can upload the PDF. I
+think you provide PDFs, Luke.
+Yeah. You can just upload from computer and you can just say, this
+is the PDF of the episode transcript of episode number 921.
+[Luke]
+You might need to just be a bit more selective because often my
+PDFs don't just have a transcript. They have a bunch of other stuff
+too, including loads of vocab lists and vocab quizzes and things
+like that as well. You might want to open the transcript, open up
+the PDF, find the section which is the transcript.
+Often that's normally the final part and just copy paste all of that
+and then paste it into ChatGPT. You do need to think for yourself to
+a certain extent, listeners.
+[Alastair]
+Yes, you certainly do. Do you want to see what the next word it
+comes up with? Yeah, let's do one more and then we'll move on to
+something else.
+Should I try and write a sentence and I'm going to try and I'm going
+to make some grammar mistakes and I'm going to use it in the
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+wrong context, should I? Fly by the seat of my pants. So, I went on
+the aeroplane to France and I decided to flew by the seat of his
+pants.
+[Luke]
+Normally what learners do when they're using idioms is they don't
+use all of the different parts. So, they'd say I flew by my pants or I
+decided to fly by the seat my pants. So, just forget the of.
+[Alastair]
+Okay, let's do this one. So, I went on the aeroplane to France and I
+decided to fly by the seat my pants.
+[Luke]
+No one knows what that means, but that's all right.
+[Alastair]
+Let's see what ChatGPT comes up with. Let's see what happens
+here. Almost there.
+Your sentence is grammatically correct, but the expression fly by
+the seat of your pants doesn't literally mean flying on an aeroplane.
+It means doing something without planning or preparation. Here's a
+more natural use.
+I didn't study much for the exam. So, I had to fly by the seat of my
+pants during the test. Try rewriting a sentence to show a situation
+where you're improvising or not well prepared.
+Shall I just see what happens if I copy this, but I just still make the
+same grammatical mistake?
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+[Luke]
+Yeah. So, you're just copying the example it gave and removing the
+preposition of that you removed before, but it didn't notice. And
+we're going to just see if it is sort of observant enough and
+meticulous enough as a teacher to meet your very particular high
+standards.
+[Alastair]
+I have found sometimes that ChatGPT will kind of go through one
+mistake at a time and it'll say you made this one mistake, even if
+you made two mistakes, and then you'll fix that mistake, but you'll
+keep the other mistake. And it'll say, this is the other mistake,
+which is a little bit frustrating sometimes. Let's see how it does in
+this example.
+So, I've written, I didn't study much for the exam. So, I had to fly by
+the seat my pants during the test. And it has actually done what we
+wanted it to do.
+It said, great job. You got the meaning and context right this time.
+Just one small correction.
+Your sentence should be, I didn't study much for the exam. So, I
+had to fly by the seat of my pants during the test. And it's not very
+clear, but of is bolded here.
+So, it's drawing our attention to what we did wrong. And it said,
+you just missed the word of after seat. Other than that, it's perfect.
+Well done. And then it's obviously remembered the context of the
+wider exercise, which is the finding native level expressions. And
+the next one is take its toll.
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+Context from the episode. It has really taken its toll physically and
+mentally. And question, what do you think take its toll means?
+[Luke]
+Now, hopefully, right. So, hopefully, as we said before, this is stuff
+that my listeners will be doing after having heard the episode.
+Right.
+So, this is after listening stuff, because, you know, I said, I wanted
+to give the sentence context for the phrase. It has done that, but
+it's not quite enough. So, all you've got is it had really taken its toll
+physically and mentally.
+We don't know what it is. But if you've listened to the episode, you
+probably would remember the general meaning of what he was
+talking about. He was talking about why he, I think, why he quit
+doing comedy, or why he quit touring so much, travelling around
+and doing.
+I can't remember exactly, but that's a nice expression. It's a very
+useful expression. It's a very common expression.
+It's quite a specific expression. And it's, I think, exactly the sort of
+thing that people should learn. I don't know if it's exactly B1 level.
+Normally, at B1 level, I think learners would probably be focussing
+on slightly more high-frequency language and getting it correct
+before they move on to this sort of idiomatic language. But
+nevertheless, it is definitely the sort of thing that I would find myself
+teaching in my class, even in an intermediate class. So, to take its
+toll, it had really taken its toll physically and mentally.
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+What does take its toll mean?
+[Alastair]
+We could have perhaps changed that prompt to be even more
+specific. So, rather than saying the language that a B1 learner
+might not know, we say the kind of language that a B1 learner
+might not know and should be focussing on to achieve their B1
+level. Or B2.
+Sorry, B2. So, perhaps Jack GPT is thinking, okay, this is just
+something a B1 level learner won't know. Therefore, let's just give it
+to them, rather than focussing on more level-appropriate language,
+perhaps.
+[Luke]
+Mason To be honest, if one of my learners in a B1 class
+successfully used that phrase properly...for example, if they were
+saying, oh, I'm going to give up my job. Oh, really? Why?
+Well, it's just, to be honest, I'm very tired. Why? Because travelling
+so much has really taken its toll.
+I think, wow, what's this person doing in an intermediate class? So,
+to be fair, you know, that is the sort of thing that would get you out
+of an intermediate class and into a higher level. So, fair enough, I
+suppose.
+[Alastair]
+Yeah. Jack So, yeah, this is one example of how you can sort of
+use chat GPT to help you focus on different words or phrases. And,
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+of course, in many of your episodes, you focus on these things
+yourself.
+So, you're automatically drawing listeners' attention to them and
+talking about usage and so on. But in episodes where you are not
+doing that as much, or if they're more kind of conversational-style
+episodes, this can be a useful way in which you can think about
+how to use chat GPT to kind of get some of those...get some of
+that value from the audio that you might not necessarily have got
+otherwise.
+[Luke]
+Mason Yep. Absolutely. Yeah.
+Now, I'm sure that you've got loads of other prompts and other
+things that we could look at, but we can't spend all that much time
+going through them all. So, I don't know if there are other...okay, so
+we looked at listening comprehension. We looked at sort of like
+focussing on grammar, for example.
+We've looked at expanding vocab. Just, you know, looked at a few
+different things. Is there anything else before we sort of maybe
+have a discussion about all of this and then end the episode?
+[Alastair]
+So, I think there's lots and lots of other things that we could talk
+about, but I think it would probably be a little bit boring for people
+just to watch me sharing my screen and sort of us battling with
+chat GPT, saying stuff's incorrect when it's actually correct and
+kind of going through exercises. What I think is probably the best
+thing we can do is we can...I can leave a load of those prompts in
+the PDF and then people can go through them and practise using
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+them, practise adapting them for themselves. Hopefully, what
+we've done now gives people enough of an idea about how they
+can...how they should be thinking about adapting them for
+themselves and some of the possibilities of using chat GPT with
+podcast episodes and, of course, how to just set it up from a
+technical point of view.
+[Luke]
+Yeah, really good. That's great. There were actually a couple of
+other things, though, that I wanted to ask you about.
+Just a couple of others before we have our discussion. One of
+those is, you mentioned to me before we started recording that you
+can use AI to help you search my episode archive, because I've
+got a very long episode archive. There's over 900 episodes.
+I'm sure that sometimes my listeners don't quite know where to
+start. If they're looking for episodes where I talk about certain
+things or whatever, maybe AI can help them to find the relevant
+episode that they're looking for.
+[Alastair]
+Yeah, I just found it to be in many ways a superior way to search
+the search and archive of anything than Google, because if you're
+saying...if you could go into Google and say, you know, episodes
+of Luke's English podcast about travel or something, then it might
+find some things, but it's probably not going to give you a proper
+explanation and sort of why you might want to listen to it. But if you
+said, you know, I would like to listen to an episode of Luke's
+English podcast where Luke talks about his life in France, let's say,
+and is under an hour long, for example. Doesn't exist.
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+I think like searching for anything really, often the results you'll get
+with AI, it takes into account better context than Google search
+currently does. So I think for listeners who haven't listened to all
+928 as of the time of recording...
+[Luke]
+By the time this goes up, it'll be 930. I don't know, quite a lot.
+[Alastair]
+If you haven't listened to all of them, or even if you have and you
+want to go back and listen to something about whatever it might
+be, where Luke talks about cheese or... No, no, that's good.
+[Luke]
+I did this whole episode called the cheese episode.
+[Alastair]
+Ah, well, that's probably an example of one that's easy to find on
+Google. Don't search for that. But, you know, ones where Luke
+talks about...
+Luke uses particular types of language that you'd like to focus on. I
+think it's just a better way than using Google. Um, because it has
+all the context, right?
+[Luke]
+Yeah, it just searches more intelligently than what Google does,
+which is often it prioritises certain things. And, you know, there's all
+those... Google just works in a different way.
+But AI might have a more direct approach, might understand
+exactly what you're looking for and be able to find it better. So how
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+do you actually do that, though? Do you just go into chat GPT and
+say, can you recommend episodes of Luke's English podcast
+where he talks about food?
+[Alastair]
+Exactly. That's all I do.
+[Luke]
+Because it can search the web these days, because a couple of
+years ago, when it first came out, it wasn't actually connected to
+the internet. But these days, it does search the web.
+[Alastair]
+Yeah. Yes. Yeah, yeah.
+Yeah. And I think almost every AI model can do that as well. So
+whether you're using Gemini or Grok or DeepSeek or anything like
+that, then they will also be able to do the same thing and provide
+you with the links.
+They can probably also take it one step further and give you some
+exercises and recommended reading from the BBC or something
+like that, that would complement it too. So I would really encourage
+people just to play around and see what they can find for
+themselves. So let's say, I don't know, let's say you are going on a
+holiday to London next month, and you're an avid listener of Luke's
+English podcast, and you'd like to listen to Luke talking about life in
+London or British customs, London tourist hotspots, whatever it
+might be.
+And you'd also like to have some relevant articles about London
+news or things like that, and provide a vocabulary list of words that
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+might be useful for your time in London. I'm not quite sure exactly
+what you might like. But kind of creating a long prompt like that
+allows you to search all of your archives, so you can find an
+interesting episode to listen to.
+It'll also find you interesting articles, do whatever you want, really.
+So yeah, I think it's just something that people should switch to
+when it comes to looking for particular episodes.
+[Luke]
+I mean, Google is starting to incorporate AI into its search results
+these days. So, you know, it won't be long before the old version of
+Google is replaced by a sort of AI-powered version, I suppose. You
+know, that's just going to become normal.
+People will just forget that Google used to be different. They'll
+eventually only be familiar with the AI versions of Google. And I
+think as we move forward, AI is going to become more and more
+normal and ever-present, to the point where we won't even really
+notice that it's kind of driving things and sort of powering a lot of
+the things that we do.
+Everything's going to become much easier. Eventually, our
+smartphones will have much more powerful AI built into the
+operating systems, so that it will just sort of almost intuitively know
+what we're trying to get it to do. You know, maybe it'll be a thing of
+the past where, you know, you sort of battle with your phone trying
+to find certain settings.
+Like, how do I reduce the volume of my alarm in this damn thing?
+You know, and you're trying to get in there. And eventually, you'll
+just say, Siri, reduce the alarm volume, and it'll do it.
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+You know, it's just going to reduce so much friction in our lives that
+we'll forget what it used to be like, I expect. Back to that point
+though, of the episode archive and finding episodes. What you
+could do is just use the URL teacherLuke.co.uk slash episodes,
+and give ChatGPT that website address and say, search this page
+for blah, blah, blah. And that's probably going to be a good way of
+focussing it a bit more.
+[Alastair]
+I think ChatGPT can already do that with the web search. I think
+that is possible as of the time of recording.
+[Luke]
+Yeah. And the other way, of course, is the old-fashioned approach,
+which is where you open up my episode archive in your browser,
+and then you do a Command F or Control F search for keywords.
+And each episode listed on my website has a little summary of
+what's included.
+And that can be a way to, for example, if you're looking for an
+episode about cheese, or if you just heard mentioned the cheese
+episode, you could go into teacherLuke.co.uk slash episodes, and
+then Control F or Command F, and then search cheese. And the
+word cheese will be highlighted. Every time that word has been
+written on that page, it'll be highlighted and you can skip to it.
+And eventually, you'll find the cheese episode. But I mean, I can
+just tell you what the number is, if you want. Cheese is mentioned
+once in my episode archive, once in all.
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+And that is the cheese episode. And that is the cheese episode,
+episode number 72.
+[Alastair]
+What is the cheese episode about? Are you talking about cheese?
+There's a lot of things to say about cheese, especially for someone
+who lives in France.
+[Luke]
+There's a hell of a lot to say about cheese. So, if you open it up,
+that page, number 72, the cheese episode, it says, why is this
+called the cheese episode? Listen to the whole thing to find out.
+And it's actually a rambling episode. It was a rambling episode with
+a challenge. The rules of the challenge were I have to speak for 30
+minutes, I'm not allowed to stop speaking, or stop the recording
+unless I get a phone call.
+If I get a phone call, I can pause the recording and continue later.
+While speaking, I'm not allowed to leave any long pauses, blah,
+blah, blah. I have to try to make sense and keep it interesting,
+which is difficult.
+And I just talked and talked and talked. And eventually, I ended up
+talking about cheese. And that's why I ended up calling it the
+cheese episode.
+So, it's not only about cheese, it's about a bunch of things, a lot of
+waffling nonsense, and then some stuff about cheese at the end.
+And then I was like, I know, I'll call this the cheese episode. And
+everyone will think, why is this called the cheese episode?
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+And then they'll listen to it, and then they'll discover why. That was
+episode number 70. 72, recorded, that was published in 2011.
+[Alastair]
+Wow. So that was relatively early in your podcasting journey.
+[Luke]
+Yes, it was. Yeah, you know, so a sort of formative episode where I
+established the tradition of doing rambling on the podcast.
+[Alastair]
+Have your opinions on cheese changed in those 14 years?
+[Luke]
+My opinions on cheese have matured, you could say. I have more
+of an appreciation of cheese, I think, these days, even more, you
+know, obviously, since moving to France. Oh, yes, I do like cheese.
+I mean, who, of course, I can't imagine anyone not, vegans, of
+course, vegan cheese. I've tried it. It wasn't as good as real
+cheese, I'm afraid.
+Although the principle I do agree with, it's just the taste, not so
+much. Yeah, that is a problem. Yeah.
+All right. And the other thing I wanted to ask you about was, you
+mentioned before that you could make your own GPT within
+ChatGPT, and ask it to do certain things. And am I right in thinking
+that you've created one that allows people to chat with a kind of AI
+version of me?
+Is this right?
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+[Alastair]
+Yes, that's correct. So there are these things called custom GPTs. I
+think you have to have one of the paid ChatGPT accounts to be
+able to create your own, but anyone can interact with them.
+And essentially, they're kind of like versions of ChatGPT that have
+some pre-existing knowledge or instructions. And they can be
+about anything. So you can have a bird watching GPT, or a GPT
+about podcasting, or whatever it might be.
+Or you can have a GPT that is the LEP GPT, which hopefully, which
+I've tried to create based on your episodes, and to act as you. So
+maybe, and I should also just put a little disclaimer here for anyone
+thinking what's going on, that this is meant to be more interesting
+and fun, rather than purely educational. So I thought it'd be fun to
+make this and say, I wonder what Luke thinks about interacting
+with an AI version of himself?
+And does he think that it's completely ridiculous? Or has he got
+something slightly right? So maybe if you wanted to share your
+screen, and try and you, human Luke, interact with AI Luke, LEP
+GPT, and see what happens.
+[Luke]
+Okay. So I should add that this is not like a voice emulation of me.
+It's not actually my voice, because that is a possible thing, of
+course, these days, that you can, you know, you can emulate
+people's voices, and all sorts of other incredible things, which are
+quite frightening, like you can create sort of video versions of a
+person, which is on the more terrifying end of the AI spectrum,
+where you know, you get deep fakes, and all that sort of thing.
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+There's no actual voice emulation in this GPT that you've created.
+It's more like just a text chat that you would have. So I'm going to
+open it up now.
+[Alastair]
+And I, and it's also been given instructions to not claim that it is
+actually Luke. So there's no sort of impersonation going on here.
+But hopefully a bit of fun, where it might tell some jokes, or teach
+some English or do certain things like that.
+[Luke]
+Okay, so let me. All right. So imagine I'm chatting with myself.
+What would I ask myself? Goodness me. This is a bit like when I'm
+lying in bed at night, and I can't sleep.
+I end up sort of like my thoughts end up bouncing around inside
+my own head. I'm just going to keep it simple and say, what? Hi,
+Luke.
+I'm going to start with this. Hi, Luke. All right.
+And it says, hello, how lovely to hear from you. How's it going? Got
+your cuppa ready?
+Meaning, have you got your cup of tea ready? Or maybe you're out
+and about with your headphones on doing that classic English
+podcast walk thing. What brings you here today?
+Looking for a cheeky language tip, a podcast episode
+recommendation, or maybe just a bit of good old English waffle?
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+Okay, so this is its version of me, because I'm always talking about
+cups of tea and and things like that.
+[Alastair]
+Yeah, I should, I should also, also add just, it sounds like I'm trying
+to give myself a whole lot of disclaimers here. But how it was kind
+of trained was on your podcast transcripts, rather than me saying,
+this is how Luke should talk. So it's not me saying, Luke would
+definitely say, got your cuppa ready?
+And what is done has taken transcripts of the episode and thought,
+right, this is the persona that I'm going to build. And then, you
+know, trying to talk like it thinks this person would. So that's what
+is going on.
+[Luke]
+I got it. So yeah, you fed it lots of my transcripts. And this is its
+version of me based on on that.
+So got your cuppa ready is I suppose, because I'm British. And of
+course, we drink tea all the time. And a cuppa is a slang word for a
+cup of tea.
+So I can see why it's doing that. What am I going to ask it? So
+have you got any interesting new podcasts in the pipeline?
+Ah, now that's a good question. Always nice to know someone's
+curious about what's cooking in the LEP kitchen. Right.
+So imagine me rubbing my hands together like a mad professor.
+Let's see what kind of podcast magic we can conjure up next. Here
+are a few things in the pipeline.
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+Okay, so it's just making stuff up now, because these are not, it
+doesn't have some genuine insight somehow by spying on me,
+what actual episodes I have in my actual pipeline. But it's got a
+deep dive into British humour, blah, blah, blah. Accents of the UK,
+part two.
+Lepster Stories, the lazy grammar guide. That sounds interesting. A
+new grammar focused episode, but delivered Luke style.
+Not like a dusty textbook, but more like here's how native speakers
+actually use this stuff without thinking about it too much. You'll
+come away learning loads, but with your brain melting promise.
+Okay, that's not actually, it's not a bad idea.
+The lazy grammar guide, quite like the idea. Yeah. Okay, well, that's
+a bit of fun.
+I suppose you could, you could have fun with that. The link will be
+in the, will be in the PDF for Alistair's LEPGPT, which yeah, as he
+said, it's just a bit of fun, really. And it's not entirely accurate.
+It's a sort of a version of me, a loosely based, a version that's
+loosely based in a caricature version of me, let's say. That's quite
+good fun.
+[Alastair]
+You could probably also, this is something I just thought about
+now, but it's probably possible for listeners to create their own GPT
+that is a kind of pod, like English learning podcast companion. So
+kind of takes in lots of the prompts that we talked about earlier
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+about, you know, how it, how the AI should behave and so on. And
+then you just paste in the transcript and it is kind of ready to go.
+So that's something that people might want to consider doing.
+[Luke]
+Okay. Really good. I said before that we would discuss some stuff
+before the end of the episode.
+I feel like we could and should. I mentioned issues earlier on, like
+copyright issues. Have you, have you seen the recent trend for
+Studio Ghibli imagery in ChatGPT?
+Are you aware of the Studio Ghibli controversy? Can you tell us
+what it is?
+[Alastair]
+So it's this animation studio in Japan that has been going for a
+long, I'm not quite sure exactly how long, but you know, many
+decades. And as a particular animation style, where I think every
+single, every single kind of image of the, of the animation, I think is
+hand drawn, I believe. I may be getting this slightly wrong, but it's
+an incredibly labour intensive process.
+It's very distinctive. So if you see a Studio Ghibli image, you kind of
+immediately recognise it. And last week, I believe, maybe two
+weeks ago, relatively recently, at the end of March or start of April,
+ChatGPT, OpenAI rather, released a new image generation model
+that was just way better than all of the previous ones and allows
+you to do things like upload an image and say, you know, create
+this in Studio Ghibli style.
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+And suddenly everyone was, you know, millions of people around
+the world were able to create their own images in this very
+particular style of this animation studio. And of course the
+animation studio was in no way kind of compensated for it. And
+this, I can't remember the name of the man who's kind of the boss
+of the whole thing and the chief animator, but he was very under, I
+think, in my opinion, understandably cross about it because he
+spent his life working on creating this style and, you know, it's
+incredibly intensive and expensive to do.
+And then suddenly anyone around the world, including me, I
+should say, was able to generate images like that. And to me, to
+my kind of untrained eyes, they looked very, very good, almost
+unmistakable from what it would look like if someone at Studio
+Ghibli did that. So yeah, all sorts of copyright issues.
+I also seen, I'm not sure if you've seen this too, Luke, but people
+taking some of the kind of transcripts of my episodes and
+uploading them onto YouTube with different AI generated voices.
+So obviously I'm in a completely different category to kind of the
+size of Studio Ghibli, but even making a very small podcast, finding
+people just take the transcripts and use text generation and then
+upload it to YouTube to try and pass it off as their own.
+[Luke]
+Well, people have taken transcripts of your episodes and they've
+fed them into some sort of AI, which then goes from text to
+speech. Yeah, exactly. And they formed audio episodes where it's
+an AI voice reading out your transcript and they're passing it off as
+their own content.
+Exactly. Yeah. Right.
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+That's terrible. Yeah. And that just shows how AI can really make it
+incredibly easy to sort of violate people's intellectual property in
+some way to breach people's copyright.
+And also, yeah, just to create content that they don't have the
+rights to in some way. Yeah. It really makes that easier.
+[Alastair]
+I think with something like a podcast, it's in a funny category, I
+guess, because for someone who is listening to your show, they're
+here for you, right? And to a much, much lesser extent, the guests
+who come on your show, but they're here to listen to you and to
+learn from you. And so just kind of slapping on instead of Luke, it's
+Ted or whatever.
+And he's going to talk in a funny accent and not have any of your
+kind of natural charm and quirks and stuff. That is not going to be
+popular at all, I would imagine. But something like an image where
+you can't see the process of it being generated, where ultimately all
+you see is the final image in the case of the Studio Ghibli stuff.
+Yeah, it's kind of scary because people can't see how that has
+been made. And the original creator of the concept gets no
+compensation or attribution for their decades of hard work.
+[Luke]
+Yeah, yeah. That's the crux of the controversy. Also, issues of slop.
+This is a kind of a slang word, a fairly new slang word, which refers
+to the amount of AI created content, which is everywhere on the
+internet now. You talked about someone using transcripts to make
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+their own podcast, using your own transcripts to generate their
+own podcasts with text to speech software. But there are so many,
+especially on YouTube, so many AI generated podcasts now.
+They're very generic. You've noticed these too, right? Yeah, and
+they're huge, some of them.
+I think some of them are. I was surprised actually, because all the
+ones that I've ever seen, and they pop up in my YouTube, you
+know, recommended videos and stuff, they normally have minimal
+views, like only a few views, really, maybe a few hundred. But you
+shared a channel with me, which has got over a million and a half
+views on an episode that was published something like six months
+ago.
+Yeah, that's really a lot.
+[Alastair]
+In three months, it was at one and a half million views, which is
+massive. And it's probably would make it one of the most watched
+like English podcast episodes on YouTube. And it's all just two AI
+characters having a having a what's clearly a fake conversation
+with each other.
+[Luke]
+Do you think it's that clear? Because I looked through all the
+comments, or as many as I could, under the video that you shared.
+And it's like 26 minute long video, it sounds exactly like the AI
+voices that are generated by Google's Microsoft LM, the deep dive
+function, where you put in a text, and it generates a sort of roughly
+10 minute conversation between two guests where they talk about
+the thing that you've put up, it turns it into a podcast episode.
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+It sounds exactly like that. So it's probably generated with the
+same software, maybe Gemini or something. I looked through the
+comments, I did not see one single comment, saying that this is
+fake, this is AI, nothing.
+Everyone is just saying, I love the way you two talk. This is really
+useful. People genuinely really loved it.
+And either a couldn't tell that it was AI generated, or B just didn't
+care.
+[Alastair]
+Yeah, I think it's the is the first one, unfortunately, but it's that
+people sort of that it seemed so believable. And I think if you are,
+maybe if you are at a lower level of English, you know, you're just
+getting started with your English journey, you might not necessarily
+recognise it. I think any native speaker would immediately
+recognise it.
+And it's also slightly suspicious that, you know, there's no, there's
+no people in the video.
+[Luke]
+Oh, yeah, there's, it's always the same thing. It's always an AI
+generated image, which is the video. It's not two actual humans
+interacting.
+It's an AI generated image of two, really either two very attractive
+looking characters talking to each other across a desk, sort of
+alarmingly good looking. Or it's, it's two sort of cartoon characters
+with microphones in a nice, happy environment, with maybe a
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+sound wave, which is moving, and a text transcript appearing on
+the screen. But it's always the same kind of generic American
+accents, a male and a female.
+Yeah, but I mean, do you think that if all those people knew that it
+was AI, would they care?
+[Alastair]
+I'm not sure. Maybe if people are listening to this, and they have
+been shown, because I imagine people watching LEP on YouTube,
+presumably have also been shown, you know, adverts, but
+recommended these kinds of videos. And perhaps you've clicked
+on them and thought, hmm, that's AI, I'm not going to watch that.
+So maybe, yeah, add a comment and let Luke know about whether
+you have tried these or not. And it seems to me, because also the
+images they use are pretty clearly AI, you don't have to be a, you
+know, it doesn't matter what language you speak for you to be able
+to recognise that that is an AI image, I would think. So I don't
+know.
+But it does seem to me a shame, because there's so many people,
+real humans, creating human native content out there that is much
+more likely, by definition, much more likely the kind of thing that
+you will encounter when talking to a native speaker, yet people are
+still choosing to learn from AI generated text, whether they know it
+or not.
+[Luke]
+I think probably in the scheme of things, if we calculated all of the
+listens or views across all learning English channels, and we're just
+talking about YouTube, across all the learning English channels on
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+YouTube, and we worked out the percentage of those views that
+were from human generated content and the stuff from AI
+generated content. At the moment, I think the human generated
+content is way more, you know, a channel like English with Lucy or
+one of the other more successful YouTube channels for learning
+English. I think there are loads of channels like that and loads of
+views that are on those channels.
+It's rare for me to find an AI channel that is similarly successful.
+This one that you showed me is the first one I've ever seen. But I
+wonder how that will go in the future.
+And it's really like the success of these channels really is just based
+on, I think, two factors. One of them is, yeah, like I said, whether
+people will actually be able to identify if it's AI or not. And if for the
+people listening, as far as they're concerned, if it's just English
+being spoken, then fine.
+So that's the one. Will they identify it? And second factor, will they
+actually care if it's AI or not?
+And whenever I talk about this, and this topic does come up quite
+a lot on my podcast, and I always say the same thing, which is that
+I reckon eventually people will not care. And people always rush to
+my defence, which is lovely. And they say, don't worry, Luke, we'll
+always choose you or human teachers over AI, you know, if it's a
+choice.
+And I say that's, I think to myself, that's very nice. But I think that
+maybe one day you'll change your mind, because one day,
+something will happen, some content will arrive that will make you
+go, wow, that actually, that's brilliant. I love that.
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+And you might choose to watch it or listen to it. And that sense of
+there being a negative stigma, you know, attached to it will be
+gone because everyone else is watching it. Like this YouTube
+channel is absolutely massive.
+And when you watch it, you realise why, because actually, it's
+great. It's got all it's just like as good as anything that, you know,
+Luke or Lucy or, or Alistair would come up with, but even better
+because of whatever the extra factor is, because it's sort of like,
+somehow is able to pinpoint exactly what a human wants, in a way
+that normal humans are not able to do. You know, when AI is more
+intelligent than us, and that apparently is only around the corner, it
+will be able to manipulate us better than even the best marketing
+content creators or whatever you want to call them are able to do.
+You know what I mean? I don't know if that's a paranoid, sort of
+slightly pessimistic vision of the future. But I, you know, just from
+what I've read and heard from the people who really know about
+this stuff, they do say that eventually when it when the AI is more
+intelligent than us, that, you know, to a lot of us won't stand a
+chance, you know, it'll, it'll be able to do things that are brilliant,
+and we will gladly accept them, you know.
+[Alastair]
+And I guess also, just with the example of this, like AI generated
+podcast, clearly, it's tapping into something that people like,
+because the dialogue, you know, there's two different voices, the
+dialogue is clearly at a level that makes it relatively easy to
+understand. And because it's, you know, because it's all AI
+generated, there, there are not, you know, ums and ahs, and
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+people accidentally going and changing what they were going to
+say. So it's probably pretty easy.
+It's like, it's like reading a text, but just listening to it, which is very
+different to a normal conversation, where people kind of think and
+say, hang on, actually this, or they go and they make a slight
+mistake, like, like I'm doing now. So it's probably easier.
+[Luke]
+Yeah, you say that, but I've listened to some of these things. And
+they do incorporate those sorts of natural features, where someone
+appears to be making up their sentence as they go along, like the
+rhythm of it, like in the previously, um, AI generated audio, like, um,
+let's say even text to speech or something. It did sound very
+robotic and horrible, awful, unlistenable, but they've found ways to
+replicate.
+They've really found a way to analyse natural human speech and
+replicate it so that it sounds like someone is thinking while they're
+talking. You know, the way that, like, I'll do, I'll give a
+demonstration of it now. So when you're making a cup of tea, one
+of the most important things you have to do is first of all, consider
+whether you're going to make the tea in a cup or whether you're
+going to make it in, in a, in a teapot.
+Okay. And that's the, that's the difficult choice that you, you have
+to make when you're making a cup of tea. And then the other
+person goes, exactly.
+Yeah. That's the thing that I'm always having to deal with it in the
+cup or in the teapot. It's one of those, isn't it?
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+Yes, it is. So let's, let's have a deep dive into what making a cup of
+tea is really like from a British perspective. It's always that kind of
+thing where they're sort of laughing a little bit while they talk, they
+interrupt each other slightly.
+They, you know, it's, it's incredible what they have managed to
+develop.
+***
+[Luke]
+Hello everyone, I'm just interrupting here because I'd like to
+demonstrate what the two of us are just talking about by playing
+you a sample of an AI-generated audio podcast which I just
+created using Google's Notebook LM software. So what I've done
+is I went into Google's Notebook LM, which is free, anyone can use
+it as long as you have a Google account, and I inputted this
+podcast episode that you're listening to, this one, I took the
+transcript from the conversation that you're listening to and I put it
+into Notebook LM and generated what's called the audio overview,
+otherwise known as the podcast deep dive, and it, within a few
+minutes, produced this 11-minute recording.
+I'm just going to play you the first minute or so, just to give you an
+idea of what I'm talking about. Listen to the way that the speech
+sounds natural and all those little features I was talking about
+before, about how it sounds like they're thinking while they speak,
+the way their voices slow down, sometimes the way they react to
+each other, the way they almost interrupt each other, and certain
+things are always repeated, like the word exactly. There's always
+someone saying exactly, always in these sorts of recordings and
+other similar things like that.
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+Anyway, let's play that sample so you can hear what it sounds like.
+Welcome to the deep dive.
+[AI Male Voice]
+Today we're looking at a, well, a pretty clever way you can get even
+more out of listening to podcasts for learning English. We're talking
+about using AI tools, you know, the chat GPT, that kind of thing, to
+really boost your progress.
+[AI Female Voice]
+Exactly. Lots of you are already listening to podcasts, which is,
+well, it's great for immersion.
+[AI Male Voice]
+Yeah, definitely.
+[AI Female Voice]
+But what if that listening could be more active, more targeted, and
+actually feed directly into your speaking and writing?
+[AI Male Voice]
+Okay, I see where you're going. AI is a sort of helper.
+[AI Female Voice]
+Sort of like a study buddy, yeah? One that's listened to the episode
+right there with you?
+[AI Male Voice]
+And the cool thing is, this doesn't have to be some huge time
+commitment, right?
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+[AI Female Voice]
+Not at all. Even just, you know, a few minutes with an AI tool after
+you listen, it can make a real difference.
+[Luke]
+Okay, so that was a sample of Notebook LM's audio overview,
+automatically created podcast deep dive. And that's exactly the
+sort of thing that you find now all over the place, especially on
+YouTube, all of these AI generated podcasts, they all sound like
+that. And no doubt, they're just going to get more and more
+realistic as we go forward.
+What did you think of that? Was that obviously fake? Did you think
+that was obviously fake?
+Or did it sound pretty realistic? Did that sound appealing to you? Is
+that the sort of thing you would want to listen to?
+Now, maybe you were thinking, well, it sounded very American,
+they just sound really, really generically American. And, you know,
+Luke, I listen to Luke's English podcast, because I want British
+English. At the moment, Notebook LM doesn't do different
+accents.
+It also doesn't do different languages, I should say. It's just in
+English, but it's always that generic, standard American accent. So
+they don't do a British English version.
+But they will eventually they I mean, you know, there's probably
+other AI that will do that. But anyway, what did that how did that
+sound to you? Maybe it was a bit too American or something.
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+If you're looking for British English, but regardless of that, is that
+the sort of thing you could find yourself listening to? Did it really
+strike you as being artificially generated? Or did it sound like a
+conversation that you could have continued to listen to?
+Let us know in the comments. Anyway, back to the conversation.
+***
+[Alastair]
+And, and clearly it is, it is better than not listening to anything at all.
+Um, so this is not to say to people who are listening to that, stop
+doing it. Um, but it's, yeah, it's fascinating to see that this is a
+choice that people are making either consciously or, or
+subconsciously.
+[Luke]
+Yeah. Indeed it is. Um, yeah, yeah.
+We're going to have to compete. I suppose. No, I was thinking
+about that this morning as I was walking down the road, I was
+thinking, well, what do, what do we have to do?
+We have to sort of really maybe lean into the human side of things
+and always keep things sort of really natural and make sure that it's
+really distinctive and make sure that we're including humour and
+feelings and things like that, which I think that AI struggles to do at
+the moment. It doesn't, it's not, I've never really been moved by
+anything that AI has come up with. Uh, I've been disturbed by it,
+but I've never really felt a genuine sort of emotional reaction to it.
+[Alastair]
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+Yeah, I would agree. I'd also say that, um, you know, your lived
+experience and your, what you've shared is about your life as a
+human being is something that AI cannot replicate. Um, so if
+someone's listening to an AI generated podcast and they're saying,
+oh yeah, this one morning when I was just walking back from
+taking my children to nursery in Paris, I mean, if an AI podcast is
+saying that it is clearly just invented.
+Uh, whereas there are probably people who'd be listening to you
+since episode number 72, what is the cheese or sorry, cheese, um,
+who have, you know, been following you and your life and its
+developments since then. And we'll, that stuff that cannot be
+replicated by anyone else. And certainly not by AI.
+[Luke]
+We will see, we'll just have to see, but it's certainly a sort of very
+interesting time. We could talk about other stuff, you know, like the
+things I mentioned before about academic, the effect on the
+academic world and, um, and those things, but I think that's
+probably enough for now. Um, Alistair, thank you very much for
+sharing your specific tips and advice on how people can really use
+AI as a learning tool with a podcast, for example.
+I think that's been very interesting. I'll remind everyone to get the
+PDF. The link will be in the description to get it.
+There'll be a lot of the prompts that Alistair has mentioned included
+there. So you can, you know, copy paste them, adapt them as you
+see fit a link to the LEPGPT, which is a bit of fun. Um, and, uh,
+some other bits and pieces that you'll find on there.
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+Um, great Alistair, um, just remind us how we can sort of follow
+your work and get more from you, uh, online your podcast, your
+website and stuff like that.
+[Alastair]
+Sure. Uh, so I have a website, which is, uh, leonardoenglish.com
+Leonardo, like Leonardo da Vinci. And I also have a podcast, which
+is English learning for curious minds, um, available on all
+respectable podcast apps and also now available on YouTube.
+Okay, great. I want to also say end with one more thing, which is
+why people shouldn't blindly trust anything that AI tells them to do.
+I, as part of thinking about what we should talk about in this
+episode, Luke, I, um, had some fun talking to ChatGPT about our
+conversation and I'll tell you what ChatGPT said I should, how I
+should end our conversation with.
+I'm going to read this out word for word, which was probably going
+to explain why you shouldn't do it. Uh, so I should end with try
+these tricks with LEP folks, drop your ChatGPT results in the
+comments. Let's turbocharge your English together.
+Hmm.
+[Luke]
+It just sounds so generic, right?
+[Alastair]
+It does sound quite generic. It's sort of cheesy.
+[Luke]
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+It's not, that's not the way you would say it. You wouldn't say let's
+turbocharge our English. Don't forget to smash the like button
+folks.
+It's not the way that you would have put it.
+[Alastair]
+It's not, it's not really, it's not me. I think I just say, thank you very
+much for having me, Luke and uh, goodbye. All right.
+Brilliant. Thank you.
+[Luke]
+Thank you, Alistair. Have a lovely day. You too.
+[Alastair]
+Bye.
+[Luke]
+So that is basically the end of the episode. Thank you again to
+Alistair for taking the time to prepare so much for this episode and
+to share it with us on the podcast today. Yeah.
+Just like Alistair said, you can get the PDF. You'll find a link in the
+description, in the show notes, you'll find a PDF. And on that PDF
+is all the stuff you need, really all of those prompts that Alistair
+talked about, all the ones that he showed us, plus loads of other
+ones that we didn't have time to demonstrate, but you'll find loads
+of prompts on it, prompts on his PDF, lots of stuff that you can use.
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+And yes, you can copy those things and paste them into ChatGPT
+and use them. You can adapt them as you see fit, use them as a
+starting point and yeah, try it all out. Okay.
+Try to see if those prompts will help you try using ChatGPT or
+indeed other forms of AI, other forms of generative AI to help work
+on your English and push it, push it further, you know, uh, try to
+push it further and try new ways, more sophisticated ways of using
+it as a sort of learning assistant or learning tool. Don't just use
+ChatGPT to do all the work for you. I mean, don't just, you know,
+say I want to write a comment in reply to this message.
+Can you do it please? And then you just copy paste what it does,
+you know, don't use it as a replacement for your own ability to use
+English. Uh, don't use it as a, as a crutch because then your, your
+English will not actually develop properly.
+You won't develop those true genuine, um, English abilities, English
+skills, but you can use ChatGPT to really help you build your skills
+as has been demonstrated in the episode. So try stuff out. Okay.
+Try different things and let us know. Okay. I'd love to know, uh,
+what the results were like for you, what you tried to do, what
+happened, uh, what the results were.
+Um, and, you know, if you've got any specific sort of, uh, study
+techniques or study routines or anything that you have found is
+useful for you, uh, you know, share those things with us, let us
+know how it goes for you. Um, all right. That's the end of the
+episode.
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+936. How AI can Boost your English with Podcasts
+
+✨🎧 (feat. Alastair Budge)
+
+I don't want to talk long, longer, further here. There's a million
+things to say as usual. Uh, but I think that's enough for now.
+I look forward to reading your responses and comments and, uh,
+yes, link in the description for the PDF. Thanks again to Alistair.
+Have a lovely afternoon, evening, morning, night, whatever time it
+is, wherever you are in the world.
+And I will speak to you again on the podcast soon, but for now, it's
+just time to say goodbye. Bye. Bye. Bye. Bye.
+[Jingle]
+Thanks for listening to Luke’s English Podcast. For more
+information, visit www.teacherluke.co.uk
+
+© Luke Thompson - Luke’s English Podcast - teacherluke.co.uk
+
+

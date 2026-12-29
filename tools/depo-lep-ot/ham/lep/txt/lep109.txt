@@ -1,0 +1,1356 @@
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+1
+
+This is a podcast for learners of English around the world.
+In my episodes I talk about almost anything but my aim is always
+to help you learn English and perhaps to entertain or stimulate you
+a bit in the process.
+In this episode I will be talking about the cheerful subject of…
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+The Existential Threat of AI to Human
+Civilisation
+
+😃
+
+I’m going to discuss the subject of Artificial Intelligence and the
+impact it will have on human civilisation in the foreseeable future both good and bad.
+I’ll explore and discuss the topic in some detail and will explain
+some vocabulary as we go.
+Hopefully this will be interesting as well as useful for your English
+as it will give you plenty of words and phrases that you can use to
+discuss this subject which everyone is talking about.
+AI is everywhere at the moment, but can you say it?
+Yes, can you say “AI”?
+I have noticed a lot of my students talking about AI in English
+lessons, but they don’t actually pronounce this correctly.
+This would be a good place to start.
+Just pronounce “A I”.
+Repeat it after me.
+AI
+Artificial Intelligence
+
+Luke’s English Podcast - teacherluke.co.uk
+
+2
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+3
+
+AI is everywhere and will only become more present in our
+lives.
+Of course we are all aware of ChatGPT and a lot of us use it all the
+time now, including me.
+I use it as an English teacher, especially to generate texts to
+present language in context. It’s incredibly useful as a way of
+generating example sentences in English.
+So we are all used to a certain amount of AI in our lives now, and
+we’re probably aware that there are various opinions of AI going
+around, both positive and negative.
+Like with most technology it will probably have positive and
+negative impacts, but I wonder if we all really realise the full extent
+that AI will change our world over the next few years and decades.
+Without being alarmist or paranoid or anything, we could be
+looking at deeply profound changes to everything as a result of the
+continued development of AI.
+That’s what this episode is about.
+I was inspired to do this episode after I watched an interview
+with one of the world’s leading experts on AI.
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+4
+
+I found it absolutely fascinating as well as quite disturbing.
+It’s an interview with “The Nobel Prize winning Godfather of AI”,
+Geoffrey Hinton.
+The interview took place earlier this year on BBC Newsnight, which
+is an evening news and current affairs TV show on the BBC.
+The interview was then uploaded to the BBC Newsnight YouTube
+channel this month (October), which is where I saw it.
+This is from the video description.
+Geoffrey Hinton, former Vice President of Google and sometimes
+referred to as the ‘Godfather of AI’, has recently won the 2024
+Nobel Physics Prize.
+He resigned from Google in 2023, and has warned about the
+dangers of machines that could outsmart humans.
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+5
+
+Let me summarise the video and then go through the script of the
+interview, giving my explanations and comments, and of course
+explaining and highlighting certain bits of vocabulary.
+If there’s time, I’ll do a vocabulary re-cap at the end.
+‘Godfather of AI’ on AI “exceeding human intelligence” and it …
+https://www.youtube.com/watch?v=MGJpR591oaM&ab_channel=
+BBCNewsnight
+I’m not going to play the audio of the interview directly, but I can
+give a …
+
+Summary of the video
+Experts believe AI will exceed human intelligence in 5-20 years,
+raising concerns about potential control and existential threats.
+
+Highlights (I will expand on these things later in
+the episode)
+
+🤖 AI is expected to exceed human intelligence soon.
+⚠️ Many experts are concerned about the existential threat posed
+by advanced AI.
+🧠 Large language models may operate similarly to human brains.
+🔍 The risk of AI taking autonomous lethal actions is significant.
+🌍 International regulation of military AI applications is lacking.
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+💰 AI could widen the wealth gap, affecting society negatively.
+📚 Plumbing may be one of the safest jobs in the age of AI.
+
+6
+
+Now I’ll read out the transript of the interview. Listen and follow,
+and I’ll go through this word-by-word afterwards.
+
+Transcript
+Faisal Islam talks to Geoffrey Hinton about the
+threat of AI on BBC Newsnight.
+I began by asking Geoffrey Hinton whether he thought the
+world is getting to grips with the issue of AI or if he's as
+concerned as ever.
+"I'm still as concerned as I have been, but I'm very pleased that the
+world is beginning to take it seriously.
+In particular, they're beginning to take the existential threat
+seriously—that these things will get smarter than us, and we have
+to worry about whether they'll want to take control away from us.
+That's something we should think seriously about, and people now
+take that seriously.
+A few years ago, they thought it was just science fiction."
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+7
+
+"And from your perspective, from having worked at the top of
+this, having developed some of the theories underpinning all of
+this explosion in AI that we're seeing, that existential threat is
+real?"
+"Yes. So some people think these things don't really understand.
+They're very different from us; they're just using some statistical
+tricks.
+That's not the case.
+These big language models, for example—the early ones were
+developed as a theory of how the brain understands language.
+They're the best theory we've currently got of how the brain
+understands language.
+We don't understand either how they work or how the brain works
+in detail, but we think probably they work in fairly similar ways."
+"What is it that's triggered your concern?"
+"It's been a combination of two things:
+Playing with the large chatbots, particularly one at Google before
+GPT-4, but also with GPT-4.
+They're clearly very competent. They clearly understand a lot. They
+have a lot more knowledge than any person; they're like a
+not-very-good expert at more or less everything.
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+8
+
+So that was one worry.
+And the second was coming to understand the way in which
+they're a superior form of intelligence, because you can make
+many copies of the same neural network.
+Each copy can look at a different bit of data, and then they can all
+share what they've learned.
+So imagine if we had 10,000 people, they could all go off and do a
+degree in something, share what they'd learned efficiently, and
+then we'd all have 10,000 degrees. We'd know a lot then.
+We can't share knowledge nearly as efficiently as different copies
+of the same neural network can."
+"So the key concern here is that it could exceed human
+intelligence?"
+"Indeed, massively exceed human intelligence. Very few of the
+experts are in doubt about that.
+Almost everybody I know who's an expert on AI believes that they
+will exceed human intelligence. It's just a question of when.”
+“And at that point, it's really quite difficult to control them?"
+"Well, we don't know. We've never dealt with something like this
+before.
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+9
+
+There are a few experts, like my friend Yann LeCun, who think it'll
+be no problem.
+We'll give them the goals, and it'll be no problem; they'll do what
+we say, they'll be subservient to us.
+There are other experts who think absolutely they'll take control.
+Given this big spectrum of opinions, I think it's wise to be cautious.
+I think there's a chance they'll take control, and it's a significant
+chance.
+It's not like 1%; it's much more."
+"Could they not be contained in certain areas, like scientific
+research, but not, for example, the armed forces?"
+"Maybe, but actually, if you look at all the current legislation,
+including the European legislation, there's a little clause in all of it
+that says that none of this applies to military applications.
+Governments aren't willing to restrict their own uses of it for
+defense."
+"I mean, there's been some evidence even in current conflicts
+of the use of AI in generating thousands and thousands of
+targets."
+"Yes."
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+10
+"I mean, that's happened since you started warning about AI.
+Is that the sort of pathway that you're concerned about?"
+"I mean, that's the thin end of the wedge.
+What I'm most concerned about is when these things can
+autonomously make the decision to kill people."
+"So, robot soldiers?"
+"Yeah, those or drones and the like. And it may be we can get
+something like the Geneva Conventions to regulate them, but I
+don't think that's going to happen until after very nasty things have
+happened.
+There's an analogy here with the Manhattan Project and with
+Oppenheimer.
+If we restrain ourselves from military use in the G7 advanced
+democracies, what's going on in China? What's going on in
+Russia?"
+"Yes, it has to be an international agreement. But if you look at
+chemical weapons, the international agreement for chemical
+weapons has worked quite well.
+I mean, do you have any sense of whether the shackles are off
+in a place like Russia?"
+"Well, Putin said some years ago that whoever controls AI controls
+the world, so I imagine they're working very hard.
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+11
+
+The West is probably well ahead of them in research. We're
+probably still slightly ahead of China, but China is putting more
+resources in.
+In terms of military uses of AI, I think there's going to be a race."
+"It sounds very theoretical —this argument, this thread of
+argument— but you really are quite worried about
+extinction-level events?"
+"We should distinguish these different risks. The risk of using AI for
+autonomous lethal weapons doesn't depend on AI being smarter
+than us. That's a quite separate risk from the risk that the AI itself
+will go rogue and try to take over.
+I'm worried about both things.
+The autonomous weapons are clearly going to come, but whether
+AI goes rogue and tries to take over is something we may be able
+to control, or we may not. We don't know.
+And so, at this point, before it's more intelligent than us, we should
+be putting huge resources into seeing whether we are going to be
+able to control it."
+"What sort of society do you see evolving? Which jobs will still
+be here?"
+"Yes, I'm very worried about AI taking over lots of mundane jobs,
+and that should be a good thing.
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+12
+
+It's going to lead to a big increase in productivity, which leads to a
+big increase in wealth.
+And if that wealth was equally distributed, that would be great.
+But it's not going to be. In the systems we live in, that wealth is
+going to go to the rich, not to the people whose jobs get lost, and
+that's going to be very bad for society, I believe.
+So it's going to increase the gap between rich and poor, which
+increases the chances of right-wing populists getting elected."
+"So to be clear, you think that the societal impacts from the
+changes in jobs could be so profound that we may need to
+rethink the politics of, I don't know, the benefit system,
+inequality?"
+"Absolutely."
+"Universal basic income?"
+"Yes, I certainly believe in universal basic income. I don't think
+that's enough, though, because a lot of people get their
+self-respect from the job they do.
+And if you put everybody on universal basic income, that solves
+the problem of them starving and not being able to pay the rent,
+but it doesn't solve the self-respect problem."
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+13
+
+"So what—you just try to—the government needs to get
+involved?"
+"I mean, it's not how we do things in Britain. We tend to sort of
+stand back and let the economy decide the winners and losers."
+"Yes."
+"Actually, I was consulted by people in Downing Street, and I
+advised them that universal basic income was a good idea."
+"And there is—you said 10 to 20% risk of them taking over. Are
+you more certain that this is going to have to be addressed in
+the next five years, next Parliament perhaps?"
+"My guess is, between five and 20 years from now, there's a
+probability of about half that we'll have to confront the problem of
+them trying to take over."
+"Are you particularly impressed by the efforts of governments
+so far to try and rein this in?"
+"I'm impressed by the fact that they're beginning to take it
+seriously.
+I'm unimpressed by the fact that none of them is willing to regulate
+military uses, and I'm unimpressed by the fact that most of the
+regulations have no teeth."
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+14
+
+"Do you think that the tech companies are letting down their
+guard on safety because they need to be the winner in this
+race for AI?"
+"I don't know about the tech companies in general.
+I know quite a lot about Google because I used to work there.
+Google was very concerned about these issues, and Google didn't
+release the big chatbots.
+It was concerned about its reputation if they told lies.
+But as soon as OpenAI went into business with Microsoft, and
+Microsoft put chatbots into being, Google had no choice.
+So I think the competition is going to cause these things to be
+developed rapidly, and the competition means that they won't put
+enough effort into safety."
+"People—parents—talk to their children, give them advice on
+the future of the economy, what jobs they should do, what
+degrees they should do.
+It seems like the world is being thrown up in the air by this, by
+the world that you're describing.
+What would you advise somebody to study now to kind of surf
+this wave?"
+"I don't know because it's clear that a lot of mid-level intellectual
+jobs are going to disappear.
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+15
+
+And if you ask which jobs are safe, my best bet about a job that's
+safe is plumbing, because these things aren't yet very good at
+physical manipulation.
+That will probably be the last thing they're very good at."
+"And driving? What about driving?"
+"No, driving—no, that's hopeless. That's been slower than
+expected, but it's going to go.
+Journalism might last a little bit longer, but I think these things are
+going to be pretty good journalists quite soon, and probably quite
+good interviewers, too."
+"Okay, well… thank you very much for your time."
+"You're welcome."
+
+I will go through that transcript word by word in a
+moment, but first let’s look at the…
+Key Insights from the Interview
+
+🤔 Impending Intelligence Shift
+Most experts agree that AI will surpass human intelligence in the
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+16
+
+coming years, highlighting the urgency of understanding its
+implications.
+Super-intelligent AI might be a threat to us, or it might not, but
+since there is a potentially 50/50 chance of it being dangerous to
+us, it would be wise to be cautious about it.
+How and why would it be a threat to us?
+It might not be the the sci-fi version (AI suddenly decides that
+humans must die for some reason) but AI could still de-stablise our
+society severely in a variety of ways.
+
+🔒 Control Challenges
+As AI becomes more competent, controlling its actions may
+become increasingly difficult, raising ethical and existential
+questions.
+This is the classic science fiction storyline that we have seen in
+films like The Terminator and The Matrix.
+The AI becomes self aware and can’t be controlled, and then it
+sees humans as a threat to its existance, or perhaps it identifies
+humanity as a problem that needs to be solved.
+To be fair, overpopulation and human actions are probably largely
+to blame for environmental and societal collapse, so who knows,
+maybe AI will consider us to be a threat, and will take action to
+stop us destroying everything. Perhaps it will be like Thanos and
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+17
+will decide that half of humanity needs to be wiped out in order to
+guarantee the survival of the human race as a whole.
+But as I said, it might not be as simple as AI choosing to kill all
+humans. It might be that human life is put in danger as a
+consequence of the things AI does, especially if we can’t control it.
+
+🧠 Cognitive Parallels
+The structure of large language models mirrors cognitive processes
+in the human brain, suggesting they may possess unique forms of
+understanding.
+Maybe our ability to process languages is central to how our
+intelligence works, and making AI that processes language the
+same way we do is a way of reverse engineering human-like
+intelligence. Basically, perhaps AI will think just like humans do.
+We could be looking at intelligences that operate in a similar way to
+human minds, but with much greater capacity for complex decision
+making, multi-tasking, memorising, processing and calling upon a
+much wider resource of knowledge than most individual humans
+can have in their brains.
+
+⚔️ Autonomous Weapons Risk
+The potential for AI to autonomously make lethal decisions poses a
+severe risk, necessitating immediate regulatory attention.
+AI is definitely being used for military purposes and this is
+terrifying, when you consider how efficient and effective it could
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+18
+
+be.
+
+🌐 Global Regulation Gaps
+Current international agreements lack enforceability regarding
+military uses of AI, potentially leading to unchecked advancements
+by nations.
+The idea of humans controlling lethal AI with no regulations is more
+frightening than the idea of AI autonomously trying to wipe out
+humans.
+Just like in the nuclear age, there is already an arms race underway
+involving AI in which competing power blocs are racing to develop
+lethal AI systems to prevent one faction having supremacy.
+The result could be that AI becomes armed, dangerous, fully
+developed and poised to wreak havoc.
+
+📉 Economic Disparities
+The rise of AI threatens to deepen existing economic inequalities,
+prompting considerations for universal basic income and societal
+reformation.
+
+🔧 Job Security
+While many intellectual jobs may vanish, practical skills like
+plumbing will likely remain safe, emphasizing the need for future
+job readiness.
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+19
+
+What do you think?
+When you watch a video like this with an expert giving serious
+warnings, or just listen to me rambling on about it all, what is
+your reaction?
+Maybe you feel like you want to make criticisms, like these ones
+(this is based on some comments I read under the BBC video)
+- Maybe he (the expert) should have done something about this
+earlier when he had the chance
+- As a former Google employee he’s a mainstream globalist
+blah blah blah
+- It’s all overblown alarmist nonsense, there’s nothing to be
+afraid of.
+Personally, I take it all seriously and just accept it for what it is, but
+I personally don’t quite know what to do about it all.
+Anyway, let’s take a closer look by studying the transcript of the
+interview and I can comment and explain some language.
+
+Let’s go through the interview transcript again
+and I will pause and explain some things.
+Go back to page 6.
+
+👆
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+20
+
+What do you think?
+Leave your comments in the comment section.
+Personally I think this
+● I think we would be wise to take these comments very
+seriously, although I don’t know what to do about it.
+● I think there’s no doubt that as AI develops, it will make many
+of us redundant (our jobs will disappear)
+● People often say that AI won’t completely replace a lot of jobs
+because people like the human factor, but I am not
+completely sure.
+When AI gets to a certain point, it will be extremely good at
+being human enough to make it satisfying for us to interact
+with them.
+I think people will quite gladly switch to AI versions of many
+things, because the quality and the naturalness will be
+exceptional.
+● AI will be absolutely central to everything we do
+○ Entertainment
+We will be able to create our own movies instantly,
+choosing all the factors we want (actors, themes, style,
+storyline type, anything - and generative AI will create it
+instantly)
+○ We’ll be able to do the same thing with music
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+21
+● A lot of things will be automatic. One day we will look back in
+horror and amazement that we actually let humans drive cars
+on highways.
+● English teachers - ChatGPT is already stunningly reactive,
+well-informed and capable as a conversation partner.
+● AI will be able to make strategic decisions for most things
+that are based on much better, clearer and efficient thinking
+processes and will probably produce better results more
+quickly and efficiently than humans.
+● AI will understand us better than we understand ourselves
+and might be able to completely manipulate us - think of
+advertising which is so incisive and effective that it’s basically
+hypnosis or mind control (and hypnotic mind control is
+definitely a real thing that is practised in various military and
+secret service projects). AI will probably be able to brainwash
+us extremely effectively.
+● I am worried about what humans will do to other humans
+using AI as a tool. Who will control it and what will they
+choose to do with it?
+● AI is also awesome - what it can do is incredible and it could
+be tremendously empowering. I already use it a lot in my job.
+But it will develop to unbelievably sophisticated levels, in
+ways that we can’t quite comprehend now.
+● But AI is far from being the biggest threat to human existance
+at the moment. It might even be our saviour in fact.
+I want to explore this subject further but I think it’s for another
+episode.
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+22
+
+I am interested in making projections and predictions for how,
+specifically, AI could change our society over the next 5, 10, 20
+and 50 years.
+Does that sound interesting? Let me know and perhaps I can
+explore that in another episode.
+In the meantime, leave your comments below perhaps with your
+own opinion.
+● Are you optimistic or pessimistic, or some kind of
+combination of the two?
+● Do you use AI at the moment? How?
+● Could AI be a threat to your job one day, or will it open new
+opportunities for your work?
+● Do you use AI to help you learn English? Will English teachers
+all be out of a job in the next few years?
+Thanks for listening!
+
+Vocabulary List
+● deeply profound
+● to exceed
+● raising concerns
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+● potential
+● existential threats
+● to pose
+● autonomous lethal actions
+● significant
+● regulation
+● applications
+● lacking
+● widen
+● the wealth gap
+● plumbing
+● statistical tricks
+● competent
+● neural network
+● massively exceed
+● be in doubt
+● subservient to
+● given
+● spectrum
+● legislation
+● clause
+● military applications
+● willing to
+● restrict
+● the thin end of the wedge
+● autonomously
+● the like
+● restrain
+● from
+● well ahead of
+● slightly ahead of
+
+Luke’s English Podcast - teacherluke.co.uk
+
+😃
+
+23
+
+908. The Existential Threat of AI to Human Civilisation
+● distinguish
+● go rogue
+● take over
+● be putting huge resources into
+● mundane
+● productivity
+● wealth
+● equally distributed
+● the gap between rich and poor
+● right-wing populists
+● starving
+● the rent
+● stand back
+● consulted
+● Downing Street
+● Confront
+● To rein something in
+● have no teeth
+● reputation
+● my best bet
+● plumbing
+● physical manipulation
+● Hopeless
+
+Vocabulary with definitions, examples and
+comments
+deeply profound
+
+Luke’s English Podcast - teacherluke.co.uk
+
+😃
+
+24
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+25
+
+● Definition: Something that has deep meaning or serious
+significance.
+● Example: His deeply profound speech moved the entire
+audience.
+● Commentary: Often used to describe insights, thoughts, or
+emotions that resonate on a deeper level than the surface.
+
+to exceed
+● Definition: To go beyond a set limit or standard.
+● Example: His performance exceeded all expectations.
+● Commentary: Commonly used in contexts of goals, limits, or
+expectations, emphasizing surpassing what was anticipated.
+
+raising concerns
+● Definition: Bringing attention to something that causes worry
+or anxiety.
+● Example: The new law is raising concerns about privacy
+violations.
+● Commentary: Often used in the context of political or social
+debates when warning about potential negative outcomes.
+
+potential
+● Definition: The possibility of something happening or
+someone achieving something in the future.
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+26
+
+● Example: She has great potential to become a leading
+scientist.
+● Commentary: Frequently used to describe untapped abilities
+or future possibilities, both in people and situations.
+
+existential threats
+● Definition: Threats that could fundamentally change or end
+existence, typically of humanity or a way of life.
+● Example: Climate change is often cited as an existential
+threat to humanity.
+● Commentary: Usually used in discussions about large-scale
+risks, such as environmental crises, warfare, or artificial
+intelligence.
+
+to pose
+● Definition: To present or constitute a problem, danger, or
+threat.
+● Example: The company’s rapid expansion poses a challenge
+to its competitors.
+● Commentary: Often linked with risk or danger, it’s frequently
+used in discussions about threats or challenges.
+
+autonomous lethal actions
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+27
+
+● Definition: Actions carried out by machines or systems
+without human intervention, that result in death or serious
+harm.
+● Example: Drones capable of autonomous lethal actions are
+raising ethical concerns.
+● Commentary: Discussed in military or AI contexts, this
+phrase highlights the growing debate over ethics and control
+in warfare technology.
+
+significant
+● Definition: Having or likely to have considerable importance
+or influence.
+● Example: The discovery of antibiotics was a significant
+breakthrough in medicine.
+● Commentary: Often used to emphasize the importance or
+large impact of an event, change, or discovery.
+
+regulation
+● Definition: A rule or directive made and maintained by an
+authority.
+● Example: New environmental regulations aim to reduce
+carbon emissions.
+● Commentary: Frequently discussed in legal or business
+contexts, especially relating to government-imposed rules on
+industries.
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+28
+
+applications
+● Definition: Practical uses or relevance of something,
+especially technology.
+● Example: AI has many applications in healthcare, from
+diagnosis to treatment.
+● Commentary: Used to talk about the various ways in which a
+concept, tool, or piece of technology can be used in
+real-world situations.
+
+lacking
+● Definition: Not having enough of something; missing.
+● Example: The report was lacking in detail.
+● Commentary: Can refer to a deficiency in quantity, quality, or
+presence, often used in a critical sense.
+
+widen the wealth gap
+● Definition: To increase the disparity between the rich and the
+poor.
+● Example: Some believe that tax cuts for the wealthy will
+widen the wealth gap.
+● Commentary: A key phrase in socioeconomic discussions,
+especially in debates on income inequality and economic
+policy.
+
+plumbing
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+29
+
+● Definition: The system of pipes and fixtures in a building
+used for water distribution and waste disposal.
+● Example: They called the plumber to fix the house's
+plumbing.
+● Commentary: While it refers to the physical infrastructure,
+"plumbing" is sometimes metaphorically used in technology
+or finance to describe underlying structures or mechanics.
+
+statistical tricks
+● Definition: Manipulating data in misleading ways, often to
+make something appear better or worse than it is.
+● Example: The company used statistical tricks to make their
+sales look more impressive.
+● Commentary: Often used in critiques of how data can be
+presented to mislead or manipulate perception.
+
+competent
+● Definition: Having the necessary ability, knowledge, or skill to
+do something successfully.
+● Example: She’s highly competent in her field of study.
+● Commentary: Used to describe someone who is capable
+and effective in their role or profession.
+
+neural network
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+30
+● Definition: A computer system modeled on the human brain
+and nervous system, used in artificial intelligence.
+● Example: Neural networks are crucial in developing
+self-learning AI.
+● Commentary: Common in discussions about AI, where it
+refers to the technology that allows machines to process
+information in a way similar to the human brain.
+
+massively exceed
+● Definition: To go far beyond what is normal or expected.
+● Example: The project’s costs have massively exceeded the
+original budget.
+● Commentary: This phrase adds emphasis to "exceed,"
+making it more dramatic and underscoring the scale of the
+excess.
+
+be in doubt
+● Definition: Uncertain or unsure about something.
+● Example: The future of the company is in doubt after the
+CEO resigned.
+● Commentary: Often used in contexts of uncertainty,
+especially regarding future events or outcomes.
+
+subservient to
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+31
+● Definition: Submissive or inferior in status or role to someone
+or something else.
+● Example: In many cultures, women were traditionally
+subservient to men.
+● Commentary: Commonly used to describe hierarchical or
+unequal relationships where one party is dominated by the
+other.
+
+given
+● Definition: Taking something into account or considering a
+particular factor.
+● Example: Given the circumstances, I think we made the right
+decision.
+● Commentary: This word is often used to introduce conditions
+or facts that influence a conclusion or decision.
+
+spectrum
+● Definition: A range or scale of related qualities or ideas.
+● Example: Political opinions exist on a broad spectrum.
+● Commentary: Frequently used in discussions about ideas,
+opinions, or characteristics that cover a wide range.
+
+legislation
+● Definition: Laws, considered collectively, that are made or
+passed by a government.
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+32
+
+● Example: New legislation is required to regulate online
+privacy.
+● Commentary: Often discussed in legal or political contexts
+when referring to the process of law-making.
+
+clause
+● Definition: A specific section of a legal document or contract.
+● Example: The contract includes a clause that allows for early
+termination.
+● Commentary: Primarily used in legal or formal documents, a
+clause represents a distinct part of the whole agreement.
+
+military applications
+● Definition: The use of technology, research, or development
+for military purposes.
+● Example: AI is increasingly being developed for military
+applications.
+● Commentary: This phrase highlights the intersection of
+technological innovation and defense, often raising ethical
+questions.
+
+willing to
+● Definition: Prepared to do something if necessary.
+● Example: I’m willing to help you with your project.
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+33
+● Commentary: Often used to express readiness or openness
+to engage in a task or action.
+
+restrict
+● Definition: To limit or control something.
+● Example: The government may restrict access to certain
+websites.
+● Commentary: Used in contexts of imposing limits, often in
+legal, social, or physical environments.
+
+the thin end of the wedge
+● Definition: A minor change that could lead to significant and
+undesirable consequences in the future.
+● Example: Allowing this exception could be the thin end of the
+wedge for more serious abuses of power.
+● Commentary: This idiom is often used in debates to warn
+that small actions or changes could escalate into bigger
+issues.
+
+autonomously
+● Definition: Acting independently or without external control.
+● Example: The robot can operate autonomously, navigating its
+environment without human input.
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+34
+
+● Commentary: Commonly used in discussions about
+technology and AI, where machines or systems act without
+human guidance.
+
+the like
+● Definition: Similar things or people; other examples of the
+same kind.
+● Example: He enjoys classical music, jazz, and the like.
+● Commentary: Often used to avoid listing more items by
+indicating that others like the ones mentioned are also
+included.
+
+restrain
+● Definition: To hold back, control, or limit something.
+● Example: The police had to restrain the protestors.
+● Commentary: Used in both physical and metaphorical
+contexts, referring to the act of limiting movement, behavior,
+or actions.
+
+from
+● Definition: Indicating the point in time or place where
+something starts.
+● Example: She walked from the office to the park.
+● Commentary: "From" is a basic preposition that serves many
+purposes in indicating origin or starting points.
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+35
+
+well ahead of
+● Definition: Significantly in front of or more advanced than
+something or someone else.
+● Example: Her project is well ahead of schedule.
+● Commentary: This phrase emphasizes significant progress or
+advancement compared to an expected pace or standard.
+
+slightly ahead of
+● Definition: A little in front of or more advanced than
+something or someone else.
+● Example: Our team is slightly ahead of the competition in
+terms of sales.
+● Commentary: This phrase suggests a modest or minimal
+advantage in position or progress.
+
+distinguish
+● Definition: To recognize or treat someone or something as
+different.
+● Example: It can be hard to distinguish between fact and
+opinion.
+● Commentary: Used in contexts of identification or
+recognition, especially when differentiating between similar
+things.
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+36
+
+go rogue
+● Definition: To behave unpredictably or in a way that is not
+approved by others.
+● Example: The agent went rogue and started operating
+outside the rules.
+● Commentary: Commonly used in contexts where someone
+or something deviates from expected or authorized behavior,
+often with a sense of risk or rebellion.
+
+take over
+● Definition: To assume control or responsibility.
+● Example: A new CEO is set to take over the company next
+month.
+● Commentary: Often used in business or organizational
+contexts, referring to someone or something assuming
+authority or control.
+
+be putting huge resources into
+● Definition: Investing a lot of time, money, or effort into
+something.
+● Example: The government is putting huge resources into
+renewable energy development.
+● Commentary: Used to emphasize the scale of investment or
+commitment being made toward a project or initiative.
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+37
+
+mundane
+● Definition: Lacking excitement; dull or ordinary.
+● Example: His day was filled with mundane tasks like cleaning
+and filing paperwork.
+● Commentary: Typically used to describe activities or things
+that are routine or unremarkable, sometimes implying
+boredom.
+
+productivity
+● Definition: The efficiency with which goods or services are
+produced.
+● Example: Improved technology has led to increased
+productivity in the factory.
+● Commentary: A key term in economics and business, often
+tied to discussions about efficiency, work output, and
+economic growth.
+
+wealth
+● Definition: An abundance of valuable possessions or money.
+● Example: His wealth allowed him to live a life of luxury.
+● Commentary: Often used in economic discussions to
+describe financial assets, income, or overall prosperity.
+
+equally distributed
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+38
+
+● Definition: Spread out or shared evenly among people or
+things.
+● Example: The prize money was equally distributed among the
+winners.
+● Commentary: Used in contexts where fairness or equity in
+sharing resources or benefits is emphasized.
+
+the gap between rich and poor
+● Definition: The economic disparity or inequality between the
+wealthy and the poor.
+● Example: The gap between rich and poor has been widening
+in recent years.
+● Commentary: A frequently discussed concept in economics
+and sociology, often relating to inequality and social justice.
+
+right-wing populists
+● Definition: Politicians or political movements on the right side
+of the political spectrum that appeal to ordinary people by
+emphasizing nationalism, anti-elite sentiments, or
+conservative values.
+● Example: Right-wing populists have gained support by
+promising to cut immigration and reduce taxes.
+● Commentary: This term is used in political analysis to
+describe figures or groups that often oppose traditional elites
+and liberal policies.
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+39
+
+starving
+● Definition: Suffering or dying from a lack of food.
+● Example: Many people in the drought-stricken region are
+starving.
+● Commentary: Can also be used informally to mean "very
+hungry," though in serious contexts it refers to extreme
+hunger and deprivation.
+
+the rent
+● Definition: The regular payment made for the use of property
+or land.
+● Example: He struggled to pay the rent after losing his job.
+● Commentary: A fundamental term in housing and
+economics, referring to the cost of leasing property.
+
+stand back
+● Definition: To move away or refrain from getting involved.
+● Example: The police officer asked the crowd to stand back
+for safety reasons.
+● Commentary: Used both literally (physically moving away)
+and figuratively (staying out of a situation or letting events
+unfold without interference).
+
+consulted
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+40
+
+● Definition: To seek advice or information from someone.
+● Example: Before making a decision, he consulted with his
+legal team.
+● Commentary: Often used in professional or formal contexts
+when advice or guidance is sought before taking action.
+
+Downing Street
+● Definition: A reference to the British Prime Minister’s office or
+residence, located at 10 Downing Street in London.
+● Example: Downing Street issued a statement on the new
+policy today.
+● Commentary: A metonym for the UK government or the
+prime minister, much like "The White House" in the U.S.
+
+confront
+● Definition: To face or deal with a problem or difficult situation
+directly.
+● Example: We need to confront the issue of climate change
+head-on.
+● Commentary: Often used to describe situations where one
+must face a challenge, obstacle, or person in a direct or
+assertive manner.
+
+have no teeth
+● Definition: To lack power or effectiveness.
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+41
+● Example: The new policy has no teeth and won’t be enforced
+properly.
+● Commentary: A metaphor often used to criticize laws,
+policies, or actions that appear weak or lack the necessary
+power to be effective.
+
+To rein something in
+"Rein in" means to control or limit something that is growing or
+developing too quickly or becoming too powerful. It comes from
+the idea of pulling on the reins of a horse to slow it down.
+Example
+
+● The government needs to rein in the rapid development of
+artificial intelligence to prevent it from becoming a threat.
+Comments
+
+This phrase is often used in discussions about controlling
+processes, organizations, or technologies that could potentially
+cause harm if left unchecked. It's also commonly applied in
+financial or political contexts to suggest the need for tighter
+regulations or restrictions.
+
+To let your guard down
+"Let your guard down" means to become less vigilant or careful,
+often leading to vulnerability or exposure to risk.
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+42
+
+Example
+
+● She let her guard down for just a moment, and that's when
+the scammer took advantage of her.
+Comments
+
+This phrase is often used in contexts where someone stops being
+cautious or alert, which can result in unexpected consequences or
+problems. It suggests that being overly relaxed or trusting in a
+situation can lead to negative outcomes, whether in personal
+interactions or in managing risks like security or competition.
+
+reputation
+● Definition: The beliefs or opinions that are generally held
+about someone or something. What people think about
+something.
+● Example: The company’s reputation for quality has helped it
+succeed.
+● Commentary: Reputation is an important concept in both
+personal and business contexts, often influencing
+relationships and success.
+
+my best bet
+● Definition: The best course of action or decision based on
+the available information.
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+43
+
+● Example: My best bet would be to leave early to avoid the
+traffic.
+● Commentary: This phrase is often used when giving advice
+or making a suggestion based on one’s judgment or
+experience.
+
+plumbing
+● Definition: The pipes and systems in a building for water,
+heating, and sanitation.
+● Example: We need to fix the plumbing in the bathroom.
+● Commentary: As mentioned earlier, this term can also be
+used metaphorically to describe underlying systems, such as
+in finance or tech infrastructure.
+
+physical manipulation
+● Definition: Controlling or handling something with physical
+force or movement.
+● Example: The machine is capable of physical manipulation of
+small objects.
+● Commentary: Commonly used in robotics, medical, or
+engineering fields, this phrase refers to the act of physically
+interacting with objects.
+
+hopeless
+
+Luke’s English Podcast - teacherluke.co.uk
+
+908. The Existential Threat of AI to Human Civilisation
+
+😃
+
+44
+● Definition: Feeling or showing no hope; impossible to solve
+or deal with.
+● Example: The situation seemed hopeless after the storm
+destroyed their home.
+● Commentary: Often used to describe a situation that
+appears so difficult or bleak that no positive outcome seems
+possible.
+
+Luke’s English Podcast - teacherluke.co.uk
+
+
