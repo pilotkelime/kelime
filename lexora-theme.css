@@ -5949,3 +5949,12 @@ body.vlmode.lx-full .vctl.vlctl>button.vlfs-play:not(#_) .plspin{width:18px;heig
 .plsheet .plsh-n .lx-i{width:15px;height:15px;margin:0 2px;vertical-align:-2px}
 @media(max-width:859px){body.pl-page #nav{display:none!important}body.pl-page #plhost.mini{bottom:calc(12px + env(safe-area-inset-bottom))}body.pl-page main{padding-bottom:24px}}
 
+/* v1176 (L44): Döngü ve Zamanlayıcı seçim sayfası (eşit, ortalı düğmeler) ve küçük oynatıcıda kalan süre */
+.plsheet .plsh-x>span{display:flex;flex-direction:column;min-width:0}.plsheet .plsh-x>span small{color:var(--ac);font-weight:700}
+.plsheet .plsh-l{display:block;padding:10px 8px 6px;color:var(--muted);font-size:.78rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.plsheet .plseg{display:grid;gap:8px;padding:0 8px 6px}
+.plsheet .plseg.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.plsheet .plseg.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.plsheet .plseg button{display:flex;align-items:center;justify-content:center;min-width:0;min-height:48px;padding:4px 6px;border:1px solid var(--line);border-radius:14px;background:var(--soft,var(--card));color:var(--ink);font-size:.92rem;font-weight:700;line-height:1.15;text-align:center}
+.plsheet .plseg button[aria-pressed=true]{border-color:var(--ac);background:var(--ac);color:#fff}
+.plsheet .plseg button:disabled{opacity:.42}
+#plhost .plt .plslp{color:var(--ac);font-weight:700}#plhost .plt .plslp .lx-i{width:14px;height:14px;margin:0 4px 0 0;vertical-align:-2px}
