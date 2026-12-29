@@ -2359,3 +2359,9 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - Geçici dal claude/test-run-1159 de silinemedi (vekil izin vermiyor).
 - Pilot'un telefonunda GÖRÜLMEDİ.
 - 28.12 gece: UT sunucusu açıldı, 35 sn arayla engel yok. Zamanlar Boncuk'un yerleşik tarayıcısında, media.la.utexas.edu kökeni localStorage 'dib' (10) + 'dib2' (kalanlar; bilgisayar 23.40 civarı kapandı, kaç tane olduğu görülmedi). Paket betiği tools/video-ders/dib.py hazır. Gizli sekmede zamanlayıcı yavaşlıyor: setTimeout'u Worker'dan ver.
+
+## 29.12.2026 — depo: Deutsch im Blick (115) ve İspanyolca başlangıç videoları (80)
+- Paketler: Almanca 1hNsAYan8AoqFwQzWvdWc_LESB1I_SJO1, İspanyolca 10yy9noGojlXmqNDdplzZEA6NbpliTLZh. Uygulama kodu değişmedi.
+- Whisper 30 sn'lik parçayla bazı videolarda ortayı atlıyor; chunk 18 / stride 3 daha iyi. Betik (dib.py `eniyi`) her video için en iyi eşleşeni seçer, sıkışan cümlelerde komşu eşleşmeyi bırakır. `kontrol.py paket.json` = anormal hızlı/uzun cümle listesi.
+- Aynı kursta aynı adlı iki ders içe alınırken biri düşer → adları benzersiz yap.
+- Atlanan 7 İspanyolca video: beg02a, 02c, 02d, 04d, 10a, 10b, 12a. Telefonda GÖRÜLMEDİ.
