@@ -8,7 +8,7 @@ await p.evaluate(l=>{D.lang=l;const V=(l==='ru'?'альфа бета гамма 
  delete D.libSort;D.libEdit=false;DV++;save();go('lib');libSet('courses');libShow('c')/* v848: kütüphane ilk açılışta gruplu (Kategoriler) gelir */},l);
 const card=p.locator('.lib-crow[data-cs="c1"]');await card.scrollIntoViewIfNeeded();await p.waitForFunction(()=>!document.querySelector('.lib-crow[data-cs="c1"]').hasAttribute('data-cw'));
 assert.deepEqual(await card.locator('.lnum i').allTextContents(),['3','1','1'],'tekil kelimeler');
-assert.match(await card.textContent(),/%60 yeni kelime[\s\S]*2 ders · 1 bitti/);
+assert.match(await card.textContent(),/%20 bilinen · %60 yeni[\s\S]*2 ders · 1 bitti/);
 assert.ok(await p.locator('.lib-crow[data-cw]').count()>5,'uzaktaki kurslar hesaplanmaz');
 const box=s=>p.evaluate(s=>{const r=document.querySelector(s+' .lth').getBoundingClientRect();return[Math.round(r.width),Math.round(r.height)]},s),A=await box('.lib-crow');
 await p.evaluate(()=>libShow('l'));const B=await box('.lrow2.lx-lc');assert.deepEqual(A,B,'kütüphane ders kartı aynı boy');assert.ok(A[1]>190);
