@@ -1,0 +1,16 @@
+name: claude-depo
+on:
+  push:
+    branches: [claude/depo-lep-ot]
+    paths: ['.github/verify-depo.txt']
+permissions:
+  contents: write
+jobs:
+  ham:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tools/depo-lep-ot/ham.sh
+      - run: |
+          git config user.name ci; git config user.email ci@example.invalid
+          git add tools/depo-lep-ot/ham; git commit -qm "ham [skip ci]" && git push
