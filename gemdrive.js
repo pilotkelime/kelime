@@ -90,6 +90,7 @@ Drive'daki bir dosyanın üzerine yazılamadığı için tek liste tutma; HER PA
 - Kartta "lxredo_" etiketi VARSA: "lxslot_" etiketi listede olsa bile YENİDEN ÜRET. Yalnızca aynı satırda bu "lxredo_" etiketi de yazıyorsa atla; o düzeltmeyi zaten yapmışsındır.
 - Aynı kart yeniden hatalı bulunursa yeni bir "lxredo_" etiketiyle gelir; onu da yeniden üret.
 - Karar verirken kelimeye değil etiketlere bak. Aynı kelimenin farklı anlamları ayrı kartlardır.
+- "lxdepo_" etiketli kart sözlük deposunun kartıdır: öteki kartlarla aynı özenle, aynı kurallarla çiz; bu etiket kimliğe girmez, listeye yazma, ama pakette kartın üzerinde aynen kalsın.
 - Düzelttiğin kartı o paketin listesine "lxslot_... lxredo_..." biçiminde yaz.
 
 4. SIRA: Kartlar önem sırasındadır, "lxredo_" etiketliler en baştadır. En baştan başla, 3. maddeye göre üretilecek ilk 35 kartı al.
@@ -204,7 +205,7 @@ async function sendOut(inter,force){if(konuk())return null;if(window.lxDrvOk&&!l
    const gOk=(O.gl||{})[l]===GUIDE(l).length&&o.q===1/* v879: kural değişince liste beklemeden bir kez yenilenir */;
    if(gOk&&!inter&&!force&&Date.now()-(o.at||0)<(rs!==(o.rs||'')&&R.size?10*60000:OUTEVERY))continue;
    try{if(typeof fqLoad==='function')await fqLoad(l)}catch(e){}try{lxSlotWatch(l)}catch(e){}
-   const all=(await lxSlotReady(lxSlotList(l).list)).list/* v879: metni bitmemiş kart girmez */,list=all.slice(0,OUTN),h=String(list.length)+':'+(await lxPhotoHash(new Blob([list.map(x=>x[0]+'|'+lxSlotTag(x[0].split('@')[0],+x[0].split('@')[1],(lxSlotInfo(x[1])[+x[0].split('@')[1]]||{}).ex)+(R.get(x[0])||'')).join('\n')]))).slice(0,24);
+   const all=(await lxSlotReady(lxSlotList(l).list)).list/* v879: metni bitmemiş kart girmez */,own=all.slice(0,OUTN);if(window.lxDepoResim)lxDepoResim.own(l,own,R);/* v1217 (R7): kendi kartların bitince kalan yer sözlük deposunun kartlarıyla dolar */const dx=window.lxDepoResim&&own.length<OUTN?await lxDepoResim.extra(l,OUTN-own.length,R):{list:[],all:0},list=own.concat(dx.list),h=String(list.length)+':'+(await lxPhotoHash(new Blob([list.map(x=>x[0]+'|'+lxSlotTag(x[0].split('@')[0],+x[0].split('@')[1],(lxSlotInfo(x[1])[+x[0].split('@')[1]]||{}).ex)+(R.get(x[0])||'')).join('\n')]))).slice(0,24);
    if(gOk&&!inter&&o.h===h){O[l]={...o,at:Date.now(),rs};continue}
    if(!list.length&&!o.h)continue;
    say('Bütün diller sırayla gönderilir · '+(all0.indexOf(l)+1)+'/'+all0.length+' '+LN[l]+' hazırlanıyor… ('+list.length+' kart)');t=t||await ftok(inter);
@@ -216,11 +217,11 @@ async function sendOut(inter,force){if(konuk())return null;if(window.lxDrvOk&&!l
    {
     // eski ortak talimat dosyası (Lexora'nın kendi dosyası) Drive çöpüne: iki ayrı talimat kalmasın
     if(O.guide){try{const f=await mine(t,'guide');if(f)await fapi(t,DV3+'/'+f.id+'?fields=id',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})})}catch(e){if(/GIRIS/.test(e.message))throw e}delete O.guide}}
-   O[l]={q:1,h,n:list.length,all:all.length,at:Date.now(),sent:Date.now(),rs,red:list.filter(x=>R.has(x[0])).length};sent++;O.err='';localStorage.setItem(OUTK,JSON.stringify(O))}
+   O[l]={q:1,h,n:own.length,all:all.length,dep:dx.list.length,depAll:dx.all,at:Date.now(),sent:Date.now(),rs,red:list.filter(x=>R.has(x[0])).length};sent++;O.err='';localStorage.setItem(OUTK,JSON.stringify(O))}
   O.err='';if(inter)toast(sent?'☁️ Bekleyen kartlar Drive’a kondu.':'Resim bekleyen kart yok.');return sent}
  catch(e){O.err=/GIRIS/.test(e.message)?'Google izni gerekli: “Bekleyenleri gönder”e bir kez bas.':'Gönderilemedi: '+e.message;if(inter)try{toast(O.err)}catch(_){}return null}
  finally{localStorage.setItem(OUTK,JSON.stringify(O));outBusy=false;say()}}
-function outInfo(){const O=outSt(),f=n=>Number(n||0).toLocaleString('tr'),a=Object.keys(LN).filter(l=>O[l]&&O[l].sent);return (a.length?'Gemini’yi bekleyen: '+a.map(l=>LN[l]+' '+f(O[l].n)+(O[l].all>O[l].n?' (toplam '+f(O[l].all)+')':'')+(O[l].red?' · '+f(O[l].red)+' kırmızı bayraklı':'')).join(' · ')+'. Drive’a konan: '+new Date(Math.max(...a.map(l=>O[l].sent))).toLocaleString('tr',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'.':'Resim bekleyen kartlar henüz Drive’a konmadı.')+(window.lxResimDenetim&&lxResimDenetim.info()?' '+lxResimDenetim.info():'')+(O.err?' '+O.err:'')}
+function outInfo(){const O=outSt(),f=n=>Number(n||0).toLocaleString('tr'),a=Object.keys(LN).filter(l=>O[l]&&O[l].sent);return (a.length?'Gemini’yi bekleyen: '+a.map(l=>LN[l]+' '+f(O[l].n)+(O[l].all>O[l].n?' (toplam '+f(O[l].all)+')':'')+(O[l].dep?' + '+f(O[l].dep)+' depo kartı'+(O[l].depAll>O[l].dep?' (toplam '+f(O[l].depAll)+')':''):'')+(O[l].red?' · '+f(O[l].red)+' kırmızı bayraklı':'')).join(' · ')+'. Drive’a konan: '+new Date(Math.max(...a.map(l=>O[l].sent))).toLocaleString('tr',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'.':'Resim bekleyen kartlar henüz Drive’a konmadı.')+(window.lxResimDenetim&&lxResimDenetim.info()?' '+lxResimDenetim.info():'')+(O.err?' '+O.err:'')}
 window.lxGemOut={check:checkOut,langs:outLangs,count:l=>{const o=outSt()[l];return o&&o.sent&&o.n||0},send:sendOut,info:outInfo,guide:GUIDE,now:b=>{if(b)b.disabled=true;return sendOut(true).finally(()=>{if(b)b.disabled=false})},copy:()=>navigator.clipboard.writeText(GUIDE(LN[lang()]?lang():'en')).then(()=>toast((LN[lang()]||'İngilizce')+' sohbeti için Gemini talimatı kopyalandı'),()=>toast('Kopyalanamadı. Talimat Drive’daki “Resim Bekleyenler” klasöründe de var.'))};
 // v813: METİN BEKLEYENLER. Metni eksik kartlar 10'arlı paketlerle Drive'daki "Metni Düzeltilecek" klasörüne konur; yapay zekâ doldurup "Metni Tamamlananlar" klasörüne koyar, Lexora oradan alıp kartı tamamlar.
 // 10 kart birikince paket olur; 10'dan az kalanlar 2 saat bekledikten sonra gider. Aynı kart, metni değişmedikçe 7 gün boyunca yeniden gönderilmez. En çok 20 paket (200 kart) bekler.
@@ -329,7 +330,7 @@ function txInfo(){const T=(typeof D!=='undefined'&&D.txtOut)||{},f=n=>Number(n||
 window.lxTxt={stats:txStats,note:txNote,send:sendText,take:async()=>takeText(await tok(false)),info:txInfo,guide:TGUIDE,now:async b=>{if(b)b.disabled=true;try{let n=null;try{n=await takeText(await tok(true),true)}catch(e){toast('Alınamadı: '+(e.message==='GIRIS'?'Google izni gerekli.':e.message),5000)}let nw=null;try{if(typeof lxNewNow==='function')nw=await lxNewNow(txSay)}catch(e){toast('Yeni kelimeler hazırlanamadı: '+e.message,5000)}const s=await sendText(true,true);const T=D.txtOut||{};if(nw&&nw.found){if(nw.ok)toast('✨ '+nw.ok+' yeni kelimenin kartı hazırlandı'+(nw.left?', '+nw.left+' kelime sırada':'')+'.',6000);else if(!T.err)toast(nw.nokey?'Bu telefonda yapay zekâ anahtarı yok: '+nw.found+' yeni kelime Claude’un sıradaki çalışmasında tamamlanacak.':'Hemen hazırlanamadı ('+nw.err+'). Claude sıradaki çalışmada tamamlayacak.',7000);if(typeof draw==='function'&&nw.ok)draw()}else if(n===0&&!T.wait&&!s&&!T.err)toast(T.gaps?'Yeni düzeltme yok. Eksik kartlar gönderilmiş, Claude bekleniyor.':'Yeni düzeltme yok, metni eksik kart da yok.')}finally{if(b)b.disabled=false}},copy:()=>navigator.clipboard.writeText(TGUIDE).then(()=>toast('Metin talimatı kopyalandı'),()=>toast('Kopyalanamadı. Talimat Drive’daki “Metni Düzeltilecek” klasöründe de var.')),
  box:()=>!localStorage.getItem(CID)?'':`<section class="box lx-bak-card lx-drive lx-data-drive lx-data-gem lx-data-txt" aria-label="Kelime metinleri"><div class="lx-data-drive-title"><span class="lx-crow-ico">${lxIcon('dictionary')}</span><div><b>Kelime metinleri</b><span class="lx-bak-sub" id="lxTxtInfo" role="status">${esc(txInfo())}</span><span class="lx-bak-sub">Metni eksik ve sarı bayraklı kartlar Drive’a konur, yapay zekâdan gelenler kendiliğinden alınır.</span></div></div><div class="lx-pair"><button type="button" class="lx-btn lx-btn-secondary" onclick="lxTxt.now(this)"><span>Şimdi bak</span></button><button type="button" class="lx-btn lx-btn-secondary" onclick="lxTxt.copy()"><span>Metin talimatı</span></button></div></section>`};
 const tryN={};
-async function run(inter){if(busy)return null;if(typeof D==='undefined'||!window.booted||!window.lxSlotAuto)return null;busy=true;const S=st();let T={packs:0,imgs:0,cards:0,same:0,rv:0,outside:0,bad:[],why:[]};
+async function run(inter){if(busy)return null;if(typeof D==='undefined'||!window.booted||!window.lxSlotAuto)return null;busy=true;const S=st();let T={dep:0,packs:0,imgs:0,cards:0,same:0,rv:0,outside:0,bad:[],why:[]};
  try{const t=await tok(inter);paint('Drive klasörlerine bakılıyor…');const L=await listPacks(t),todo=L.packs.filter(x=>!S.seen[x.id]||S.seen[x.id].g!==sig(x));
   try{await refCheck(t,L.packs)}catch(e){}
   if(L.langs.length)S.langs=L.langs;
@@ -340,17 +341,18 @@ async function run(inter){if(busy)return null;if(typeof D==='undefined'||!window
    try{const b=await api('files/'+x.id+'?alt=media',t,true),f=new File([b],x.name,{type:'application/octet-stream'});
     const r=await lxSlotAuto(f,x.hint,m=>paint('Paket '+i+' / '+todo.length+': '+m));
     await lxGemRef.add(x.id,sig(x),r.names);
+    if(r.dep&&r.dep.length&&window.lxDepoResim)T.dep+=await lxDepoResim.put(r.dep);/* R7: yüklenemezse paket 'görüldü' sayılmaz, yeniden denenir */
     T.packs++;T.imgs+=r.imgs;T.cards+=r.cards;T.same+=r.same;T.rv+=r.rv;T.outside+=r.outside;if(r.why)T.why.push(r.why.replace(/\.?\s*Bu kutular bir sonraki Gemini paketine kendi cümlesiyle yeniden girer\.?/g,'').trim());if(r.fail&&r.fail.length)T.bad.push(x.name+': '+r.fail.slice(0,2).join('; '));
     S.seen[x.id]={g:sig(x),n:x.name,at:Date.now(),imgs:r.imgs,rv:r.rv};/* her paketten sonra kaydet: yarıda kapanırsa aynı paket baştan işlenmesin */try{save()}catch(e){}}
    catch(e){if(/GIRIS/.test(e.message))throw e;// v836: internet/kayıt çakışması gibi geçici engelde hata yazılmaz, 2 dk sonra yeniden alınır; ancak üst üste 3 kez olmazsa bildirilir
     const n=tryN[x.id]=(tryN[x.id]||0)+1;if(n<3){later++;setTimeout(()=>{if(!busy&&document.visibilityState==='visible')run(false)},window.__lxPackMs||120000)}else T.bad.push(x.name+': '+e.message)}}
   S.last=T.bad.length&&!inter?Date.now()-EVERY+30*60000:Date.now();
   // kısa özet (tek satır) + ayrıntı (açılır). "Yerleşmedi" = gelen resim o anlamın cümlesiyle eşleşmedi ya da kutu zaten başka resimle dolu; hata değil.
-  S.log=todo.length?(T.packs+' paket alındı: '+T.imgs+' yeni resim yerleşti'+(T.same?', '+T.same+' zaten yerindeydi':'')+(T.bad.length?', '+T.bad.length+' paket okunamadı':'')+(later?', '+later+' paket az sonra alınacak':'')+'.'):'Yeni paket yok ('+L.packs.length+' paket daha önce alınmış).';
+  S.log=todo.length?(T.packs+' paket alındı: '+T.imgs+' yeni resim yerleşti'+(T.dep?', '+T.dep+' resim depo kartlarına kondu':'')+(T.same?', '+T.same+' zaten yerindeydi':'')+(T.bad.length?', '+T.bad.length+' paket okunamadı':'')+(later?', '+later+' paket az sonra alınacak':'')+'.'):'Yeni paket yok ('+L.packs.length+' paket daha önce alınmış).';
   S.detail=[T.rv?'Yerleşmeyen resimler:\n'+T.why.join('\n').slice(0,1500):'',T.outside?'Sözlükte olmayan: '+T.outside:'',T.bad.length?'Okunamayan paketler (sonraki bakışta yeniden denenir):\n'+T.bad.join('\n').slice(0,800):''].filter(Boolean).join('\n\n');
   try{save()}catch(e){}if(T.imgs){try{DV++;if(inter||['lib','dict','bak','repair','settings','stats'].includes(tab)&&!document.querySelector('dialog[open],#sh2,#sh:not(:empty)')&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement&&document.activeElement.tagName||''))draw()}catch(e){}}
   if(inter||(T.imgs||T.bad.length)&&document.getElementById('sm')/* v900: kendiliğinden gelen Drive bildirimi yalnız Veri Merkezi'nde */)try{toast('☁️ '+S.log,7000)}catch(e){}
-  if(T.imgs)setTimeout(()=>sendOut(false,true),3000);
+  if(T.imgs||T.dep)setTimeout(()=>sendOut(false,true),3000);
   return T}
  catch(e){if(/GIRIS/.test(e.message)){if(inter)try{toast('Google izni alınamadı.')}catch(_){}S.log='Google izni yenilenemedi: düğmeye bir kez bas.'}else{S.log='Olmadı: '+e.message;if(inter)try{toast(S.log)}catch(_){}}return null}
  finally{busy=false;paint()}}

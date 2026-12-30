@@ -87,6 +87,7 @@ window.lxResimBayrak={apply(list){const now=Date.now(),wait=[];let done=0;for(co
  /* v1138: paketi olmayan resim adıyla bulunur; kartta o ad artık yoksa dokunulmaz */if(x&&x.name){const w=D.words[x.k],j=+x.j;let f=null;try{f=w&&lxSlotInfo(w)}catch(e){}if(!f||!f[j]||f[j].img!==x.name||lxFl(w,1)||(w.fr||[]).includes(j))continue;if(f.length<2)lxFlPut(w,1,1);else w.fr=[...new Set([...(w.fr||[]),j])].sort((a,b)=>a-b);w.amod=now;done++;continue}
  const m=/^lxslot_(\d+)_([0-9a-z]{6})$/.exec(x&&x.tag||'');if(!m||!/^[0-9a-f]{64}$/.test(x.sha||'')||!x.l)continue;
  const keep=()=>{if(now-(x.at||now)<14*864e5)wait.push({...x,at:x.at||now})},k=lxSlotByHash(m[2],x.l),w=k&&D.words[k],j=+m[1]-1;let info=null;try{info=w&&lxSlotInfo(w)}catch(e){}
+ if(!w&&window.lxDepoResim&&lxDepoResim.flag(x.l,m[2],x.sha)){done++;continue}
  if(!info||!info[j]||!String(info[j].img||'').startsWith('lxpic_'+x.sha)){keep();continue}
  if(info.length<2){if(lxFl(w,1))continue;if(w.flag&&w.flag!==2){keep();continue}lxFlPut(w,1,1)}else{if(lxFl(w,1)||(w.fr||[]).includes(j))continue;w.fr=[...new Set([...(w.fr||[]),j])].sort((a,b)=>a-b)}
  w.amod=now;done++}

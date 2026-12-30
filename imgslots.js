@@ -198,8 +198,8 @@ async function lxSlotRead(f,l,progress){
   {const raw=F[names.indexOf('Kelime')]||'',first=lxSlotPlain(raw.split(/<div|<br/i)[0]);if(first){const w=lg==='de'?first.replace(/^(der|die|das)\s+/i,'').split(',')[0].trim():first;if(w){r.w=w;r.key=wkey(lg,w)}}}
   r.names=r.imgs.slice();r.imgs=r.imgs.filter(n=>files.get(n)&&/\.(png|webp|gif|jpe?g)$/i.test(n));r.tags=String(tags||'');return r});
  // v544: Paketin dili, seçili dilden bağımsız olarak sözlükte en çok eşleşen dile göre bulunur
- let best=null;
- for(const lg of [l,...lxLangs().filter(x=>x!==l)]){
+ let best=null;/* v1217 (R7): depo kartı kendi dilini etiketinde taşır; sözlükte eşleşmesi beklenmez */const dl=(rows.map(r=>/(?:^|\s)lxdepo_([a-z]{2})(?=\s|$)/.exec(String(r[2]||''))).find(Boolean)||[])[1];
+ for(const lg of dl?[dl]:[l,...lxLangs().filter(x=>x!==l)]){
   if(progress){progress.textContent='Dil kontrol ediliyor ('+lg.toUpperCase()+')…';await new Promise(ok=>setTimeout(ok,0))}
   const notes=build(lg),hits=notes.filter(r=>{const w=D.words[r.key];return r.w&&w&&!w.of&&nk(w.w)===nk(r.w)}).length;
   if(!best||hits>best.hits)best={l:lg,notes,hits};
@@ -209,7 +209,7 @@ async function lxSlotRead(f,l,progress){
 }
 // Gelen notları kutulara dağıt: ok = otomatik yerleşecek, rv = incelenecek
 function lxSlotPlan(notes,l){
- const ok=[],rv=[],cache=new Map(),outNames=[];let outside=0,noImg=0;
+ const ok=[],rv=[],cache=new Map(),outNames=[],dep=[];let outside=0,noImg=0;
  // v650: kırmızı bayraklı (resim hatası) anlamlar boş sayılır → yeni gelen resim eskisinin yerine doğrudan geçer (inceleme yok), bayrak yerleşince kalkar
  const redOf=(k,w,info)=>{const r=new Set();const all=()=>info.forEach((_,j)=>r.add(j));if(w&&lxFl(w,1))all();lxSfl(w,1).forEach(j=>{if(j<info.length)r.add(j)});for(let j=0;j<info.length;j++){const c=D.words[k+'#'+(j+1)];if(c&&c.of===k&&lxFl(c,1))r.add(j)}for(const [k2,x] of Object.entries(D.words)){if(x&&lxFl(x,1)&&x.of===k&&!k2.includes('#'))all()}return r};
  const ctx=k=>{if(!cache.has(k)){const w=D.words[k],info=lxSlotInfo(w),g=new Set(lxSlotGaps(w)),red=redOf(k,w,info);red.forEach(j=>g.add(j));cache.set(k,{w,info,sents:lxSlotSents(w,info),gaps:g,red,taken:new Map()})}return cache.get(k)};
@@ -231,6 +231,7 @@ function lxSlotPlan(notes,l){
   // v775: kelime adıyla bulunamayan not, kutu etiketindeki parmak iziyle (lxslot_<anlam>_<iz> = kelime anahtarı + cümle) bulunur.
   // Kart başlığı kök biçimi gösteren çekimli kelimelerde (ör. 'angriffen' kartının başlığı 'der Angriff, -e') ad 'Angriff' çıkıyor ve paket 'sözlükte yok' diyordu.
   if(!r.w||!w||w.of||nk(w.w)!==nk(r.w)){const t=String(r.tags||'').match(/(?:^|\s)lxslot_(\d+)_([0-9a-z]{6})(?=\s|$)/),k2=t&&lxSlotByHash(t[2],l);if(k2&&D.words[k2]){r.key=k2;w=D.words[k2];r.w=w.w}}
+  /* v1217 (R7): depo kartı yalnız parmak iziyle bulunur (kelime bu arada eklendiyse kartına, eklenmediyse depoya gider) */{const dt=/(?:^|\s)lxdepo_/.test(r.tags||'')&&/(?:^|\s)lxslot_(\d+)_([0-9a-z]{6})(?=\s|$)/.exec(r.tags);if(dt){const k2=lxSlotByHash(dt[2],l);if(k2&&D.words[k2]){r.key=k2;w=D.words[k2];r.w=w.w}else{if(r.imgs.length)dep.push({l,h:dt[2],w:r.w,img:r.imgs[0],read:r.read});else noImg++;continue}}}
   if(!r.w||!w||w.of||nk(w.w)!==nk(r.w)){outside++;outNames.push((r.w||'?')+(w&&w.of?' (bağlı biçim)':''));continue}
   if(!r.imgs.length){noImg++;continue}
   const c=ctx(r.key),tag=r.tags.match(/(?:^|\s)lxslot_(\d+)_([0-9a-z]{6})(?=\s|$)/);
@@ -254,7 +255,7 @@ function lxSlotPlan(notes,l){
  }
  // v765: önceki anlamın resmi henüz gelmemiş olsa da resim yerleşir; aradaki boş kutuya yer tutucu (lxslot_bos.png) konur ve o kutu yeniden çizim sırasında (w.rd) kalır.
  // Eskiden '2. anlamın resmi eksik; önce o gelmeli' diye incelemeye düşüyordu (Gemini paketleri anlamları ayrı paketlerde getirebiliyor).
- return {ok,rv,outside,noImg,outNames}
+ return {ok,rv,outside,noImg,outNames,dep}
 }
 // v765: yerleşmeyen resimlerin nedeni sonuç satırında yazılır (kelime adlarıyla), pencereyi açıp tek tek bakmak gerekmez
 function lxRvWhy(rv){const g=new Map();for(const it of rv){const k=it.why||'neden belirsiz';if(!g.has(k))g.set(k,[]);g.get(k).push(it.w+(it.j>=0?' ('+(it.j+1)+'. anlam)':''))}return [...g].map(([why,ws])=>ws.slice(0,6).join(', ')+(ws.length>6?' +'+(ws.length-6):'')+' → '+why).join(' · ')+'. Bu kutular bir sonraki Gemini paketine kendi cümlesiyle yeniden girer.'}
@@ -387,7 +388,7 @@ async function lxSlotAuto(f,hint,say){const out={set textContent(v){try{say&&say
  let r={imgs:0,cards:0,same:0,fail:[]};
  // eşitleme/yedekleme sürüyorsa paket atlanmaz: bitmesi beklenir (en çok ~15 dk), sonra yerleştirilir
  if(plan.ok.length){for(let k=0;;k++){try{r=await window.lxRepairGuard(()=>lxSlotCommit(plan.ok,read,out));break}catch(e){if(k>=110||!/eşitleme|yedekleme|geri yükleme|meşgul|Bu sırada kart değişti/i.test(e.message))throw e;out.textContent='eşitleme bitince yerleştirilecek…';await new Promise(ok=>setTimeout(ok,8000))}}}else save();
- return{l,notes:scan.notes.length,imgs:r.imgs||0,cards:r.cards||0,same:same+(r.same||0),fail:r.fail||[],names:[...new Set(plan.ok.map(it=>it.nm).filter(Boolean))],rv:plan.rv.length,why:plan.rv.length?lxRvWhy(plan.rv):'',outside:plan.outside||0}}
+ return{l,notes:scan.notes.length,imgs:r.imgs||0,cards:r.cards||0,same:same+(r.same||0),fail:r.fail||[],names:[...new Set(plan.ok.map(it=>it.nm).filter(Boolean))],rv:plan.rv.length,why:plan.rv.length?lxRvWhy(plan.rv):'',outside:plan.outside||0,dep:plan.dep||[]}}
 window.lxSlotAuto=lxSlotAuto;
 // Eski "Yalnızca resimleri güncelle" girişleri yeni kutu eşleştirmesini kullanır
 window.lxPhotoImportOld=window.lxPhotoImport;
