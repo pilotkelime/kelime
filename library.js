@@ -2,13 +2,26 @@
 const uid=p=>p+Math.random().toString(36).slice(2,9);
 const FLAG=lxLangMap('f'),LNAME=lxLangMap('n');/* v915: tek dil kaydından (langs.js) */
 function lang(){return D.lang||(D.lang='en')}
-function lxSameLesson(a,b){const z=s=>String(s||'').replace(/\s+/g,' ').trim().toLowerCase(),x=z(a.t),y=z(b.t);if(x!==y)return false;return x.length>=20||(a.yt||a.au||'')===(b.yt||b.au||'')}
+// Y5: yalnız aynı başlıkla karşılaşınca metni hazırla. Dizin sadece bu tarama boyunca yaşar.
+function lxDuplicateKey(t){
+ const text=String(t.t||'').replace(/\s+/g,' ').trim().toLowerCase();
+ return text.length>=20?text:JSON.stringify([text,t.yt||t.au||'']);
+}
 function dedupeLib(){let ch=false;D.gone=Array.isArray(D.gone)?D.gone:[];const G=new Set(D.gone);
  if(D.texts.some(t=>G.has(t.id))){D.texts=D.texts.filter(t=>!G.has(t.id));ch=true}if((D.courses||[]).some(c=>G.has(c.id))){D.courses=D.courses.filter(c=>!G.has(c.id));ch=true}
  const byKey={};[...D.courses].sort((a,b)=>a.id<b.id?-1:1).forEach(c=>{const k=c.l+'|'+c.n;if(!byKey[k])byKey[k]=c;else{const keep=byKey[k];D.texts.forEach(t=>{if(t.c===c.id)t.c=keep.id});if(c.cover&&!keep.cover)keep.cover=c.cover;if(c.cat&&!keep.cat)keep.cat=c.cat;D.gone.push(c.id);ch=true}});
  if(ch)D.courses=D.courses.filter(c=>byKey[c.l+'|'+c.n]===c);
  const seen={},rm=new Set(),sc=t=>(t.done?1e6:0)+(t.pg||0)*10+(t.si||0)+(t.showTr?1:0);
- D.texts.forEach(t=>{if(!t.n||!t.id)return;const L=seen[t.l+'|'+t.c+'|'+t.n]||(seen[t.l+'|'+t.c+'|'+t.n]=[]),z=L.findIndex(o=>lxSameLesson(o,t)),p=L[z];/* v805: yalnız İÇERİĞİ de aynı olan ders birleşir; aynı adlı farklı ders silinmez */if(!p)L.push(t);else{const a=sc(t)>sc(p)||(sc(t)===sc(p)&&t.id<p.id)?t:p;L[z]=a;rm.add(a===t?p:t)}});
+ D.texts.forEach(t=>{
+  if(!t.n||!t.id)return;
+  const key=t.l+'|'+t.c+'|'+t.n,group=seen[key];
+  if(!group){seen[key]={first:t};return}
+  if(!group.rows)group.rows=new Map([[lxDuplicateKey(group.first),group.first]]);
+  const k=lxDuplicateKey(t),p=group.rows.get(k);
+  if(!p){group.rows.set(k,t);return}
+  const a=sc(t)>sc(p)||(sc(t)===sc(p)&&t.id<p.id)?t:p;
+  group.rows.set(k,a);rm.add(a===t?p:t)
+ });
  if(rm.size){D.texts=D.texts.filter(t=>!rm.has(t));rm.forEach(t=>D.gone.push(t.id));ch=true;if(D.last&&!D.texts.some(t=>t.id===D.last))D.last=null}
  try{if(window.lqDedupeLessons&&lqDedupeLessons())ch=true}catch(e){}
  if(D.gone.length>20000)D.gone=D.gone.slice(-20000);return ch}
@@ -27,8 +40,9 @@ async function lxDeckFix(){const S=new Set(D.courses.filter(c=>/^anki desteleri$
 window.addEventListener('load',()=>setTimeout(function f(i){if(!window.booted){if((i||0)<20)setTimeout(f,3000,(i||0)+1);return}lxDeckFix().catch(()=>{if((i||0)<20)setTimeout(f,15000,(i||0)+1)})},12000));
 function ensureCourses(){let ch=false;if(!D.courses){D.courses=[];ch=true}
  if(dedupeLib())ch=true;
- D.texts.forEach(t=>{if(!t.id){t.id=uid('t');ch=true}if(!t.c||!D.courses.find(c=>c.id===t.c)){const n=t.keys?'Kelime listeleri':'Derslerim';let c=D.courses.find(c=>c.l==t.l&&c.n==n);if(!c){c={id:uid('c'),l:t.l,n,at:Date.now()};D.courses.push(c)}t.c=c.id;ch=true}});
- const nc=D.courses.filter(c=>D.texts.some(t=>t.c===c.id));if(nc.length!==D.courses.length){D.courses=nc;ch=true}
+ const courseIds=new Set(D.courses.map(c=>c.id)),used=new Set();
+ D.texts.forEach(t=>{if(!t.id){t.id=uid('t');ch=true}if(!t.c||!courseIds.has(t.c)){const n=t.keys?'Kelime listeleri':'Derslerim';let c=D.courses.find(c=>c.l==t.l&&c.n==n);if(!c){c={id:uid('c'),l:t.l,n,at:Date.now()};D.courses.push(c);courseIds.add(c.id)}t.c=c.id;ch=true}used.add(t.c)});
+ const nc=D.courses.filter(c=>used.has(c.id));if(nc.length!==D.courses.length){D.courses=nc;ch=true}
  if(ch)save()}
 const courseOf=id=>D.courses.find(c=>c.id===id);
 const lessonsOf=id=>{const T=D.texts,a=[];for(let i=0;i<T.length;i++){const t=T[i];if(t.c===id)a.push([t,i])}const c=courseOf(id),m=(c&&c.sort)||(a.some(([t])=>t.so!=null)?'man':'auto');

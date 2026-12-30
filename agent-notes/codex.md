@@ -3,7 +3,11 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- No files claimed after Drive resume release.
+- No files claimed after library performance change.
+
+## v1210 · Library navigation (Y5)
+- library.js, lingqlib.js: index only repeated titles during duplicate checks. 120 synthetic lessons: repeated ensureCourses reads 240 text fields vs 4800. No data migration.
+- library-speed-v1210 passes light/dark. Chromium 149: stil-hizi-v1209 fails on both v1209 and this patch (213/709 on oku). No change to CSS. External Claude guide could not be edited, repository guide updated.
 
 ## Resume interrupted first Drive sync · v747
 - Keep a local job marker for opted-in runs with a valid grant. Re-list Drive after reload, resume or transient failures. Never persist blanket word decisions. A paused, stopped, or expired first sync cannot resume via this marker.
