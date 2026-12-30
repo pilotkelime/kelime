@@ -3,7 +3,11 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- No files claimed after library performance change.
+- No files claimed after long transcript performance change.
+
+## v1211 · Long audio transcripts (Y5, L51)
+- library.js: defer word DOM offscreen for >160 timed rows, preserve text and cue indexes, promote nearby/seek targets and page marking. No schema changes.
+- Chromium 149, 1,000 synthetic cues, light/dark: long-audio-v1211 passed. Passed video-sync, video-map-v927, lingq-ts-autofix, surface-parity, vl-mode-switch, vl-page-align, vl-page-tr-together and vl-scroll-page-same. vl-page-layout reports the same unrelated study grid assertion on v1210. No private podcast or phone access. External Claude guide unavailable for editing, repo guide updated.
 
 ## v1210 · Library navigation (Y5)
 - library.js, lingqlib.js: index only repeated titles during duplicate checks. 120 synthetic lessons: repeated ensureCourses reads 240 text fields vs 4800. No data migration.
