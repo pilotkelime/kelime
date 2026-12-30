@@ -264,7 +264,7 @@ async function lxSlotApply(words,k,items,read,staged){
  const w=words[k];if(!w)throw Error('Kelime bulunamadı');
  const info=lxSlotInfo(w),A=info.map(s=>s.img);let changed=0,same=0;
  for(const it of items){
-  const b=await (it.read||read)(it.img),h=await lxPhotoHash(b);/* R30: 3:4 olmayan yeni resim (tek ve çok anlamlı kart) */try{it.odd=!!window.lxResimBoyut&&lxResimBoyut.isOdd(...await lxResimBoyut.dim(b))}catch(_){it.odd=false}
+  const b=await (it.read||read)(it.img),h=await lxPhotoHash(b);/* R30: 3:4 olmayan yeni resim (tek ve çok anlamlı kart) */try{it.odd=!(typeof lxGuest==='function'&&lxGuest())/* konuk resim çizdirmez */&&!!window.lxResimBoyut&&lxResimBoyut.isOdd(...await lxResimBoyut.dim(b))}catch(_){it.odd=false}
   const old=A[it.j]&&await getImg(A[it.j]).catch(()=>null);
   if(old&&await lxPhotoHash(old)===h){same++;if(A[it.j].startsWith('lxpic_'+h))it.nm=A[it.j];continue}
   const name='lxpic_'+h+'.'+(it.img.split('.').pop().toLowerCase()||'jpg');
@@ -300,7 +300,7 @@ async function lxSlotCommit(items,read,progress){
  if(saving&&typeof lxSaveWait==='function')await lxSaveWait();if(noSave||saving||window.lexoraRestoreStale?.())throw Error('Kayıt meşgul. Tekrar dene.');
  const by=new Map();items.forEach(it=>{if(!by.has(it.k))by.set(it.k,[]);by.get(it.k).push(it)});
  try{if(typeof lxBlankEnsure==='function')await lxBlankEnsure()}catch(e){}
- const words={...D.words},staged=new Map(),revs=new Map();let cards=0,imgs=0,same=0,fail=[];
+ const W0={...D.words},words={...W0},staged=new Map(),revs=new Map();let cards=0,imgs=0,same=0,fail=[];
  let i=0;
  for(const [k,list] of by){
   if(++i%20===0&&progress){progress.textContent=i+' / '+by.size+' kelime';await new Promise(ok=>setTimeout(ok,0))}
@@ -313,7 +313,9 @@ async function lxSlotCommit(items,read,progress){
  if(cards){
   for(const [k,rev] of revs)if(lxRevision(D.words[k])!==rev)throw Error('Bu sırada kart değişti. Dosyayı tekrar seç.');
   clearTimeout(saveT);saving=true;
-  try{await restoreKv(s=>s.put({...D,words},'D'));D.words=words}finally{saving=false;DV++;save()}
+  /* v1216 (E11): yalnız resmi değişen kayıtlar yazılır. Eskiden bütün liste baştaki kopyayla değişiyordu: resimler hazırlanırken eklenen ya da seviyesi değişen kelime siliniyordu */
+  const ch=Object.keys(words).filter(k=>words[k]!==W0[k]&&D.words[k]===W0[k]),put=o=>{for(const k of ch)o[k]=words[k];return o};
+  try{await restoreKv(s=>s.put({...D,words:put({...D.words})},'D'));put(D.words)}finally{saving=false;DV++;save()}
  }
  return {cards,imgs,same,fail}
 }

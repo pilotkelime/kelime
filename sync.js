@@ -364,10 +364,12 @@ async function runUnlocked(say,interactive,policy,recovering,mode){
    for(const k in base)delete base[k];Object.assign(base,{wh:{},wf:{},wconf:{},sh:{},rh:{},im:{}});localStorage.removeItem(LAST);localStorage.removeItem(GN)}
   if(lastMe)base.me=lastMe;
   // yeni: ilk eşitlemesi hiç bitmemiş cihaz. Drive'da olan kaydın üzerine yazmaz, silmez; yalnız Drive'da olmayanı ekler. (Yedekten dönüşte "bu cihazdaki hâl kalsın" seçimi ayrıdır.)
-  const yeni=!recovering&&!pass.local&&!(+localStorage.getItem(LAST)>0);let kayip=false;
+  /* v1216 (E11): tarayıcı uygulamanın deposunu sildiyse (localStorage durur, kelimeler ve ortak geçmiş gider) cihaz yeniden 'yeni' sayılır: Drive'daki hâl geçerlidir, boş ayarlar üstüne yazmaz */
+  const bos=!Object.keys(base.wh).length&&base.rv===undefined&&(+localStorage.getItem(GN)||0)>0&&Object.keys(D.words||{}).length<(+localStorage.getItem(GN)||0)*.8;
+  const yeni=!recovering&&!pass.local&&(!(+localStorage.getItem(LAST)>0)||bos);let kayip=false;
   // kayip: kelimelerin ya da ayarların büyük kısmı bu cihazdan SİLİNMEDEN yok olmuş (bozuk ya da boşalmış veri). Silme sayılmaz, Drive'dan geri alınır. Kullanıcının sildiği kelime D.trash'te kayıtlıdır.
   if(!recovering&&!pass.local){const W=D.words||{},bk=Object.keys(base.wh),T=new Set();for(const e of Array.isArray(D.trash)?D.trash:[])for(const k in e&&e.words||{})T.add(k);
-   const lost=bk.filter(k=>!(k in W)&&!T.has(k));if(lost.length>2000||lost.length>=20&&lost.length>bk.length*.2){kayip=true;for(const k of lost){delete base.wh[k];delete base.wf[k];delete base.wconf[k];delete base.sh['w-'+shard(k)]}}
+   const lost=bk.filter(k=>!(k in W)&&!T.has(k));/* v1216 (E11): küçük sözlük de korunur: yeni başlayanın birkaç kelimesi birden ya da hepsi yok olduysa silme sayılmaz */const az=bk.length<100&&(lost.length>=5&&lost.length>bk.length*.5||lost.length>=2&&lost.length===bk.length);if(lost.length>2000||lost.length>=20&&lost.length>bk.length*.2||az){kayip=true;for(const k of lost){delete base.wh[k];delete base.wf[k];delete base.wconf[k];delete base.sh['w-'+shard(k)]}}
    if(base.rv!==undefined&&CORE.some(k=>base.rh[k]!==undefined&&(D[k]===undefined||k==='courses'&&!(D[k]||[]).length&&base.cn>1)))kayip=true;
    if(kayip){delete base.rv;base.rh={};base.lg=null;delete base.rl;delete base.rls}}
   // v809: Drive'da aynı adla iki kayıt kalmışsa (yarım kalmış eski yükleme) hep son eşitlenen kopya kullanılır; bir onu bir öbürünü görüp boşuna indirip yüklemez.

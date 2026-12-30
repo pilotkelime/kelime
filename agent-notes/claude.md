@@ -2440,3 +2440,11 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - Menü: ders menüsü `layoutHtml` (Sayfa modu düzeni, Tam ekran) Okuma sekmesinde OKUMA MODU'nun hemen altında; KELİMEYE BAKINCA → KELİME PENCERESİ içinde (pkHtml). Ders Ayarları grupları Okuma → Görünüm → Kelimeler ve çeviri → Ses ve video. Ayarlar'da "Sözlük görünümü" Sözlük başlığının ilk satırı; lxTypeOpen('dict') başlığı da öyle.
 - Testler: yeni ui-corner-std-v1207 (104 tuş); settings-controls, icons, tam-ekran-v1041, page-flow-lines, lesson-settings-v767, settings-anki-v797 yeni düzene göre güncellendi. settings-anki-v797 satır 34'te (vsb tekrar tuşu 40 px) bu sürümden önce de düşüyordu.
 - Testleri çalıştırmak için bu ortamda Chrome yok: @sparticuz/chromium → /usr/bin/google-chrome sarmalayıcı; executablePath vermeyen testler için `node -r pwpatch.cjs`.
+
+
+## v1216 konuğun sözlüğü ve resimleri (K36, E11, R41; Pilot 30.12 13:28)
+- Sözlük 'kayboluyor': tablete bakılamadı. Yeniden üretilen neden: ana sayfadaki Yeni / Bilinen kutusu D.df.lv='k' yazıyordu, yeni kullanıcıda liste kalıcı boş. Artık window._dfT (draw() sözlük/çalışma dışında siler). Eskiden kalan 'k' bir kez kalkar (D.dfKnownFix).
+- sync.js: `az` (100'den küçük sözlük eşiği), `bos` (localStorage durup IndexedDB boşalınca yeni cihaz kuralı). lxSlotCommit artık D.words'ü değiştirmez, yalnız değişen anahtarları yazar. anki.js 641/748 ve backup.js 963'te aynı kalıp duruyor (elle başlatılan işler, kısa süre), dokunulmadı.
+- konukresim.js: konuk istek → outPut tag 'kresim'; sahip → 'Depo Ekleri'/lexora-resim-<dil>-<iz>.*, tag 'kr_<dil><iz>'; durum localStorage 'lexora-kresim' (s: gönderilenler) ve 'lexora-kresim-al'. Turda 40 resim, kalırsa 30 sn, yoksa 5 dk.
+- ortak.js push sırası: hiç gitmemiş, sonra en eski (S.q). Önce: Drive'da de-03..09 ve 28..31 yoktu.
+- DOĞRULANACAK: sahibin telefonu v1216 olunca Drive'da lexora-ana-sozluk-de-03.. ve lexora-resim-* görünmeli. Testler bu ortamda: PLAYWRIGHT_PATH + CHROME + LEXORA_LIBS (npm sql.js, jszip). Eski kırıklar: card-top-v824, dict-sense-sheet, dictionary-safety, flags-v826 (v1215'te de düşüyor). Telefonda / tablette GÖRÜLMEDİ.

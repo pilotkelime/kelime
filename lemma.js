@@ -50,7 +50,8 @@ const dfCatSet=f=>f.cat&&f.cat!=='all'?new Set(String(f.cat).split('|').filter(B
 let _dcat=null;
 function dictCats(l){if(_dcat&&_dcat.l===l&&_dcat.v===DV)return _dcat.r;const m=new Map();for(const k in D.words){const w=D.words[k];if(!w||!w.category||w.s==3||w.sn||!k.startsWith(l+':'))continue;String(w.category).split(/[\/,;|·]+/).forEach(x=>{x=x.trim();if(!x)return;const key=x.toLocaleLowerCase('tr'),e=m.get(key)||{n:0,name:x};e.n++;m.set(key,e)})}const r=[...m].map(([key,e])=>({key,name:e.name.charAt(0).toLocaleUpperCase('tr')+e.name.slice(1),n:e.n})).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name,'tr'));_dcat={l,v:DV,r};return r}
 function dfClearCat(v){const f=dfo(),S=dfCatSet(f)||new Set();S.delete(v);f.cat=S.size?[...S].join('|'):'all';save();draw()}
-function dfo(){return D.df||(D.df={lv:'all',img:'all',src:'all',sort:'pos'})}
+/* v1216 (K36): ana sayfadan açılan süzgeç (Bilinen, Yeni) geçicidir: window._dfT; sözlükten çıkınca kalkar, kullanıcının kendi süzgeci D.df'te durur */
+function dfo(){return window._dfT||D.df||(D.df={lv:'all',img:'all',src:'all',sort:'pos'})}
 function dictAll(l){return Object.entries(D.words).filter(([k,w])=>k.startsWith(l+':')&&w.s!=3&&(w.of?!!w.tr:(w.tr||w.note||w.s==1&&!w.sn&&w.w)))/* v1065: anlamı henüz gelmemiş kelime de listede görünür */}
 const DSORT={pos:'Lexi sırası',az:'A–Z',lv:'Seviye',new:'🕒 En yeni',freq:'📊 Önem derecesi'};
 // Yedek ölçüt (veri dosyasında olmayan kelimeler için): Siklik::3 > 2 > 1 etiketi; çekimli biçim kökün etiketini alır.
@@ -166,7 +167,13 @@ function dictList(keep){try{senseSyncLazy();lxPicShare()}catch(e){}const l=lang(
  host._res=res;host._n=0;host._a=0;/* v1090: düğme liste arkada yenilenince de (keep) güncellenir, kaybolmaz */const dbtn=()=>{{let b=$('#dmisq');if(b)b.remove();const f0=dfo();if(f0.img==='odd'&&window.lxOddOpen&&window._oddDV!==DV){window._oddDV=DV;setTimeout(lxOddOpen,0)}if((f0.chk==='mis'||f0.chk==='notr')&&res.length||f0.img==='no'&&f0.lv!=='ign'&&res.length||f0.img==='odd'&&res.length){b=document.createElement('div');b.id='dmisq';b.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin:6px 0';b.innerHTML=(f0.chk==='notr'&&f0.lv!=='ign'?'<button class="dch on" onclick="lxTrGapsQueue(this)">✨ '+res.length+' kelimeyi tamamla</button>':f0.chk==='mis'?'<button class="dch on" onclick="misQueue()">✨ '+res.length+' kelimeyi Claude hazırlığına ekle</button>':'')+(f0.img==='no'?'<button class="dch on" onclick="typeof lxSlotExport===\'function\'?lxSlotExport():imgExport()">🖼 Boş resim kutularını Gemini için indir</button>':'')+(f0.img==='odd'&&window.lxResimBoyut?lxResimBoyut.bar(res):'');{const c=$('#dcount'),ln=c.closest('.ddline')||c;/* satırın altına: içine girince sonuç sayısını ve "Kelime ekle"yi sıkıştırıyordu */ln.after(b)}}}};
  dbtn();if(keep){azPos();return}$('#dlist').innerHTML='';window.scrollTo(0,0);azPos();
  $('#dcount').textContent=`${res.length.toLocaleString('tr')} sonuç · ${all.length.toLocaleString('tr')} kelime · ${(host._withImg||0).toLocaleString('tr')} resimli`;
- dictStudyBtn();dictRender(0);if(!res.length)$('#dlist').innerHTML='<div class="box">Sonuç yok. Filtreleri değiştir ya da aramayı kısalt.</div>'}
+ dictStudyBtn();dictRender(0);if(!res.length)$('#dlist').innerHTML=dictEmpty(l,all.length)}
+// v1216 (K36): kelime varken boş liste "sözlük silindi" gibi görünmesin: neyin gizlediği ve tek dokunuşla çözümü yazar
+function dictEmpty(l,n){const tot=dictAll(l).length,ot=(typeof lxLangs==='function'?lxLangs():[]).filter(x=>x!==l).map(x=>[x,dictAll(x).length]).filter(x=>x[1]);
+ if(tot)return `<div class="box lx-dempty"><b>Kelimelerin duruyor: ${tot.toLocaleString('tr')}</b><p>Seçili filtre ya da arama onları gizliyor.</p><button type="button" class="lx-btn lx-btn-primary" onclick="dictShowAll()"><span>Hepsini göster</span></button></div>`;
+ if(ot.length)return `<div class="box lx-dempty"><b>${lxLangTr(l)} sözlüğün henüz boş</b><p>Öteki dillerdeki kelimelerin duruyor.</p>${ot.map(([x,c])=>`<button type="button" class="lx-btn lx-btn-secondary" onclick="setAppLang('${x}')"><span>${lxLangTr(x)} · ${c.toLocaleString('tr')} kelime</span></button>`).join('')}</div>`;
+ return '<div class="box">Sözlüğün henüz boş. Derste mavi kelimeye dokunup Ekle deyince burada görünür.</div>'}
+function dictShowAll(){window._dfT=null;const f=dfo();DFK.forEach(k=>{if(k!=='sv')f[k]='all'});f.cat='all';f.src='all';dq='';save();draw()}
 // Sanal liste: DOM'da en fazla ~300 satır tutulur, aşağı/yukarı kaydırdıkça eklenir/çıkarılır (33 bin kelimede akıcı)
 function lxDefList(d){return senseList(d).map(x=>x.trim()).map(x=>x==='—'?'':x)}
 // v1020 (Pilot 26.12, knock out: "iki anlama da sarı bayrak koydum, birinde gözüküyor"): satırın bayrağı TEK yerden hesaplanır. Anlam satırında (kök#n) bayrak üç yerde durabilir:

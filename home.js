@@ -332,7 +332,7 @@
           </div>
         <div class="lx-hero-stats lx-hs3" role="group" aria-label="Günlük öğrenme özeti">
           <button type="button" class="lx-hero-stat" onclick="go('stats')" aria-label="${st} günlük seri"><span class="lx-stat-icon">${lxIcon('flame','solo')}</span><small>Seri</small><b>${st}</b></button>
-          <button type="button" class="lx-hero-stat" onclick="lxOpenKnown()" aria-label="${newToday} yeni kelime"><span class="lx-stat-icon">${lxIcon('star','solo')}</span><small>Yeni</small><b>${newToday}</b></button>
+          <button type="button" class="lx-hero-stat" onclick="lxOpenNew()" aria-label="${newToday} yeni kelime"><span class="lx-stat-icon">${lxIcon('star','solo')}</span><small>Yeni</small><b>${newToday}</b></button>
           <button type="button" class="lx-hero-stat" onclick="lxOpenKnown()" aria-label="${knownCount} bilinen kelime"><span class="lx-stat-icon">${lxIcon('check','solo')}</span><small>Bilinen</small><b>${knownCount.toLocaleString('tr')}</b></button>
         </div>
         </div>
@@ -836,4 +836,6 @@ ${wotdDone ? '' : `<div class="lx-wotd">
 })();
 
 // v639: Bilinen sayısına dokununca sözlük yalnız bilinen kelimelerle açılır
-function lxOpenKnown(){try{const f=dfo();D.df={...f,lv:'k'};save()}catch(e){}go('dict')}
+// v1216 (K36): süzgeç geçicidir. Eskiden D.df'e kalıcı yazılıyordu: sözlük sonraki her açılışta yalnız bilinenleri, yeni kullanıcıda bomboş liste gösteriyordu.
+function lxOpenKnown(){window._dfT={...(D.df||{}),lv:'k',img:'all',kind:'all',flag:'all',chk:'all',cat:'all',src:'all',sort:(D.df||{}).sort||'pos'};go('dict')}
+function lxOpenNew(){window._dfT={...(D.df||{}),lv:'all',img:'all',kind:'all',flag:'all',chk:'all',cat:'all',src:'all',sort:'new'};go('dict')}
