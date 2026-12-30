@@ -26,7 +26,7 @@ for(const w of[360,412]){const p=await(await b.newContext({viewport:{width:w,hei
    document.querySelector('[data-ps=nm]').click();await new Promise(r=>setTimeout(r,60));o.nm=vis();o.bulkN=document.querySelector('#lwBulk').textContent;o.note=!!document.querySelector('.lw-subn');o.on=document.querySelector('[data-ps].on').dataset.ps;
    document.querySelector('[data-ps=use]').click();await new Promise(r=>setTimeout(r,60));o.use=vis();
    document.querySelector('[data-ps=nm]').click();await new Promise(r=>setTimeout(r,60));document.querySelector('#lwBulk').click();await new Promise(r=>setTimeout(r,300));o.s=N.map(n=>(D.words[l+':'+n.toLowerCase()]||{}).s);o.zz=(D.words[l+':zzzz']||{}).s;window.lwPurSub='all';return o},[l,N,H]);
-  const id=w+l;assert.deepEqual(o.all,[...N,'Zzzz'].sort(),id+JSON.stringify(o));assert.deepEqual(o.nm,[...N].sort(),id);assert.deepEqual(o.use,['Zzzz'],id);assert.equal(o.on,'nm');assert(o.note);
+  const id=w+l;assert.deepEqual(o.all,[...N,'Zzzz'].sort(),id+JSON.stringify(o));assert.deepEqual(o.nm,[...N].sort(),id);assert.deepEqual(o.use,['Zzzz'],id);assert.equal(o.on,'nm');assert(!o.note,'açıklama satırı kalktı (v1215)');
   assert.deepEqual(o.bs.map(b=>b.t),['Hepsi 4','Adlar 3','Gereksiz? 1'],id);assert(new Set(o.bs.map(b=>b.w)).size===1&&new Set(o.bs.map(b=>b.h)).size===1,id+' eş boy '+JSON.stringify(o.bs));assert(o.mid<=1.5&&o.over<=0,id+' ortalı');
   assert(/Bu 4 kelimenin/.test(o.bulk)&&/Bu 3 adın/.test(o.bulkN),id);assert.deepEqual(o.s,[3,3,3],id);assert.notEqual(o.zz,3,id+' gereksiz yok sayılmamalı');n++}
  assert.deepEqual(er,[],String(w));await p.context().close()}
