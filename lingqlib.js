@@ -84,7 +84,18 @@ window.importPackData=function(P){try{if(window.lxMdPack)P=lxMdPack(P)}catch(e){
 const lqDdSig=T=>{let h=T.length|0;for(const t of T){if(!t)continue;const id=String(t.id||'');for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))|0;h=(h*31+(t.t||'').length)|0;h=(h*31+(t.n||'').length*7+(t.cp?1:0)+(t.lqid?2:0)+(t.au?4:0)+(t.yt?8:0))|0}return T.length+'|'+h};
 window.lqDedupeLessons=function(){const T=D.texts||[];if(T.length<2)return 0;const sig=lqDdSig(T);if(window.__lqdd===sig)return 0;
  const nz=s=>String(s||'').replace(/\s+/g,' ').trim().toLowerCase(),G={};
- for(const t of T){if(!t||!t.id||!t.n||t.cp)continue;/* özel kursa eklenen kopya bilerek aynıdır */const x=nz(t.t);(G[t.l+'|'+nz(t.n)+'|'+(x.length>=20?x:'#'+(t.yt||t.au||t.id))]=G[t.l+'|'+nz(t.n)+'|'+(x.length>=20?x:'#'+(t.yt||t.au||t.id))]||[]).push(t)}
+ // Y5: tekil başlıklarda uzun ders metnini temizlemeye ve anahtar olarak saklamaya gerek yok.
+ const titles=new Map(),candidates=[];
+ for(const t of T){
+  if(!t||!t.id||!t.n||t.cp)continue;
+  const key=t.l+'|'+nz(t.n);
+  titles.set(key,(titles.get(key)||0)+1);candidates.push([key,t])
+ }
+ for(const [key,t] of candidates){
+  if(titles.get(key)<2)continue;
+  const x=nz(t.t),k=key+'|'+(x.length>=20?x:'#'+(t.yt||t.au||t.id));
+  (G[k]||(G[k]=[])).push(t)
+ }
  const sc=t=>(t.done?1e6:0)+(t.pg||0)*10+(t.si||0)+(t.showTr?1:0)+(t.au?5:0)+(t.cues&&t.cues.length?3:0)+(t.trs?2:0)+(t.lqid?1:0),rm=new Set(),map={},now=Date.now();
  for(const a of Object.values(G)){if(a.length<2)continue;a.sort((x,y)=>sc(y)-sc(x)||(x.id<y.id?-1:1));const keep=a[0],home=a.find(t=>t.lqid);
   for(const o of a.slice(1)){for(const k of Object.keys(o)){if(k==='id'||k==='c'||k==='so'||k==='mt')continue;const v=keep[k];if(v==null||v===''||v===false||(Array.isArray(v)&&!v.length))keep[k]=o[k]}map[o.id]=keep.id;rm.add(o)}
