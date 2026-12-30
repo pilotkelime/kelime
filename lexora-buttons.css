@@ -538,14 +538,25 @@ span.lxb-x{border-color:transparent!important}button.lxb-x svg{width:22px;height
 .lesson-words-sheet .lw-mb .lw-mb-menu>button:not(#_){min-height:46px}
 .lesson-words-sheet .lw-mb-ok:not(#_){padding:2px 12px 12px}
 /* satır: seviye | kelime | anlam yan yana; altında ince düğmeler (dokunma alanı 44 px) */
-.lesson-words-sheet .lesson-words-list button:is(.lw-blue,.lw-phr):not(#_){gap:0 8px!important;padding:7px 6px 7px 12px!important;border-radius:12px;margin:0}
+.lesson-words-sheet .lesson-words-list button:is(.lw-blue,.lw-phr):not(#_){gap:0 8px!important;padding:9px 6px 9px 12px!important;border-radius:12px;margin:0}
 .lesson-words-sheet .lesson-words-list :is(.lw-blue,.lw-phr)>.lvc:not(#_){flex:0 0 42px;min-width:42px;width:42px;height:20px;font-size:10.5px;border-radius:10px}
 .lesson-words-sheet .lesson-words-list :is(.lw-blue,.lw-phr)>b:not(#_){flex:0 1 auto;max-width:48%;font-size:16.5px;line-height:1.25}
 .lesson-words-sheet .lesson-words-list :is(.lw-blue,.lw-phr)>.lw-gl:not(#_){flex:1 1 0;min-width:0;margin:0;font-size:14px;line-height:1.25;text-align:left}
 .lesson-words-sheet .lesson-words-list .lw-phr>.lw-ctx:not(#_){flex:1 0 100%;margin:3px 0 0;-webkit-line-clamp:2}
-.lesson-words-sheet .lesson-words-list :is(.lw-blue,.lw-phr)>.lw-q:not(#_){margin-top:6px;gap:6px}
-.lesson-words-sheet .lesson-words-list .lw-q>span:not(#_){position:relative;min-height:34px;height:34px;border-radius:10px;font-size:15px}
-.lesson-words-sheet .lesson-words-list .lw-q>span:not(#_)::after{content:'';position:absolute;inset:-5px -3px}
+.lesson-words-sheet .lesson-words-list :is(.lw-blue,.lw-phr)>.lw-q:not(#_){margin-top:8px;gap:6px}
+.lesson-words-sheet .lesson-words-list .lw-q>span:not(#_){position:relative;min-height:36px;height:36px;border-radius:10px;font-size:15px}
+.lesson-words-sheet .lesson-words-list .lw-q>span:not(#_)::after{content:'';position:absolute;inset:-4px -3px}
 .lesson-words-sheet .lesson-words-list .lw-q>span:not(#_)>svg{width:19px;height:19px}
 .lesson-words-sheet .lesson-words-list .lw-line:not(#_){margin:0 0 6px}
 @media(max-width:380px){.lesson-words-sheet .lw-filters>button:not(#_):not(#__){font-size:11.5px!important;padding:0 2px!important}.lesson-words-sheet header .lw-ttl:not(#_)>b{font-size:15px}.lesson-words-sheet header .lw-studybtn:not(#_){padding:0 10px;font-size:14px}}
+/* v1214 (Pilot 30.12: "bu ikisi daha orantılı olmalı"): pembe (ad / gereksiz) satırı mavi satırla aynı kalıpta: etiket | ad | anlam yan yana, altında geçtiği cümle (en çok 2 satır), en altta neden + ince düğmeler */
+.lesson-words-sheet .lesson-words-list button[data-k=pur]:not(#_){gap:0 8px!important;padding:9px 6px 9px 12px!important;min-height:0!important;align-items:center!important;border-radius:12px;margin:0}
+.lesson-words-sheet .lesson-words-list button[data-k=pur]>.lvc:not(#_){flex:0 0 42px;min-width:42px;width:42px;height:20px;padding:0;font-size:10.5px;line-height:20px;border-radius:10px}
+.lesson-words-sheet .lesson-words-list button[data-k=pur]>.lw-nm:not(#_){display:contents}
+.lesson-words-sheet .lesson-words-list button[data-k=pur]>.lw-nm>b:not(#_){order:1;flex:0 1 auto;max-width:48%;font-size:16.5px;line-height:1.25}
+.lesson-words-sheet .lesson-words-list button[data-k=pur]>.lw-nm>.lw-gl:not(#_){order:2;flex:1 1 0;min-width:0;margin:0;font-size:14px;line-height:1.25}
+.lesson-words-sheet .lesson-words-list button[data-k=pur]>.lw-nm>.lw-ctx:not(#_){order:3;flex:1 0 100%;max-width:100%;margin:5px 0 0;font-size:13px;line-height:1.35;-webkit-line-clamp:2}
+.lesson-words-sheet .lesson-words-list button[data-k=pur]>.lw-nm>.lw-why:not(#_){order:4;flex:1 1 0;min-width:0;margin:8px 0 0;font-size:12.5px;line-height:1.2;white-space:normal}
+.lesson-words-sheet .lesson-words-list button[data-k=pur]>small.lw-act:not(#_){order:5;flex:0 0 auto;margin:8px 0 0;gap:6px}
+.lesson-words-sheet .lesson-words-list button[data-k=pur] .lw-act>span:not(#_){position:relative;box-sizing:border-box;min-height:36px;height:36px;border-radius:10px;padding:0 12px;font-size:13.5px}
+.lesson-words-sheet .lesson-words-list button[data-k=pur] .lw-act>span:not(#_)::after{content:'';position:absolute;inset:-4px -3px}
