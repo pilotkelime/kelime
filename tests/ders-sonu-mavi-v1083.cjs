@@ -19,13 +19,13 @@ for(const [v,l,read] of [[0,'en','read'],[0,'de','sent'],[0,'es','scroll'],[1,'e
  await p.locator('.fb-rv').click();await W(300);const li=await p.evaluate(()=>[...document.querySelectorAll('.lesson-words-list:not(.lw-res) [data-j]')].filter(e=>!e.hidden).map(e=>e.dataset.k+':'+e.querySelector('b').textContent));assert.deepEqual(li,['blue:green','blue:house','blue:river'],tag+li);
  if(process.env.SHOT&&l==='en')await p.screenshot({path:`${process.env.SHOT}${w}-${v}-c.png`});
  const row=t=>p.locator('.lesson-words-list:not(.lw-res) .lw-blue',{hasText:t});await row('green').locator('[data-q="5"]').click();await W(250);await row('house').locator('[data-q="2"]').click();await W(300);assert((await st()).sheet,tag+' liste açık kalır');
- assert.equal(await p.locator('.lesson-words-close').innerText(),'Ders sonuna dön');await p.locator('.lesson-words-close').click();await W(400);s=await st();assert(s.fin&&!s.sheet,tag+' ders sonuna döner');assert.deepEqual(s.s,[2,1,0],tag);assert(/1 mavi kelime kaldı/.test(s.t),tag+s.t);
+ assert.equal(await p.locator('.lesson-words-close').getAttribute('aria-label'),'Ders sonuna dön');await p.locator('.lesson-words-close').click();await W(400);s=await st();assert(s.fin&&!s.sheet,tag+' ders sonuna döner');assert.deepEqual(s.s,[2,1,0],tag);assert(/1 mavi kelime kaldı/.test(s.t),tag+s.t);
  // listeden kart → kart kapanınca liste → geri tuşu → ders sonu
  await p.locator('.fb-rv').click();await W(300);await row('river').locator('b').click();await W(500);assert(await p.evaluate(()=>!!document.querySelector('#sh').childElementCount),tag+' kart');await p.evaluate(()=>_cardClose());await W(500);assert((await st()).sheet,tag+' kart kapanınca liste');
  await p.goBack().catch(()=>{});await W(600);s=await st();assert(s.fin&&!s.sheet,tag+' geri tuşu ders sonuna döner '+JSON.stringify(s));assert.equal(await p.evaluate(()=>!!window._lwFin),false);
  // hepsi bitince kutu görünmez (yeniden açılışta)
  await p.evaluate(()=>{lxFinBlueRows(D.texts[cur]).forEach(r=>D.words[r.key]={w:r.t,s:2});DV++;tab==='vlesson'?vlFinishShow(D.texts[cur],0):lessonFinishShow(D.texts[cur],0)});assert.equal((await st()).t,'',tag);
  // derste liste normal açılırsa eski davranış
- await p.evaluate(()=>{document.getElementById('sh2')?.remove();draw();lwFilter='all';lessonWordsPanel()});assert.equal(await p.locator('.lesson-words-close').innerText(),'Kapat');await p.locator('.lesson-words-close').click();await W(300);assert(!(await st()).fin,tag)}
+ await p.evaluate(()=>{document.getElementById('sh2')?.remove();draw();lwFilter='all';lessonWordsPanel()});assert.equal(await p.locator('.lesson-words-close').getAttribute('aria-label'),'Kapat');await p.locator('.lesson-words-close').click();await W(300);assert(!(await st()).fin,tag)}
 assert.deepEqual(er,[]);await p.close();console.log('ok',w,th)}
 console.log('PASS ders-sonu-mavi-v1083');await b.close()})().catch(e=>{console.error(e);process.exit(1)})

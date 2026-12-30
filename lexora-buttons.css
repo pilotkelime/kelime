@@ -509,3 +509,43 @@ span.lxb-x{border-color:transparent!important}button.lxb-x svg{width:22px;height
 .rtop.rtop-anki>button>svg{width:22px!important;height:22px!important;margin:0!important}
 /* 20) Ayarlar (⚙) ve öbür üst köşe simge kutuları: simge her yerde 22 px, aynı çizgi */
 :is(#v .lx-icon-btn,.study-gear,.study-sound,.study-back,.vl-settings-btn):not(#_)>svg{width:22px!important;height:22px!important;margin:0!important;stroke-width:var(--lxb-sw)!important}
+
+/* ===== v1213 (Pilot 30.12): "Bu dersteki kelimelerin" tam sayfa, sağ üstte ✕; arama ile boy düğmeleri tek satır, süzgeçler üç sütun; anlam kelimenin yanında, satır ince (Kılavuz O14) ===== */
+#sh2>.msh.lesson-words-sheet:not(#_){inset:0;width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border-radius:0!important;border:0;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px calc(8px + env(safe-area-inset-bottom));transform:none}
+.lesson-words-sheet header:not(#_){display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:3;background:var(--card)}
+.lesson-words-sheet header .lw-ttl:not(#_){flex:1 1 0;min-width:0;text-align:left}
+.lesson-words-sheet header .lw-ttl:not(#_)>b{display:block;font-size:17px;line-height:1.25;text-align:left}
+.lesson-words-sheet header .lw-ttl:not(#_)>small{margin:2px 0 0;text-align:left;font-size:12.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lesson-words-sheet header .lw-studybtn:not(#_){flex:none;margin:0;height:44px}
+.lesson-words-sheet .lw-sr:not(#_){gap:6px;align-items:center}
+.lesson-words-sheet .lw-sr>.lxsq:not(#_){margin:0}
+.lesson-words-sheet .lw-sr .lw-zoom:not(#_){flex:none;gap:6px}
+.lesson-words-sheet .lw-sr .lw-zoom>button:not(#_){width:40px;min-width:40px;height:48px;min-height:44px;padding:0;color:var(--fg)}
+.lesson-words-sheet .lw-sr .lw-zoom>button.lw-zdef:not(#_){color:var(--ac)}
+.lesson-words-sheet .lw-filters:not(#_){grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:44px!important;gap:6px;margin:0!important}
+.lesson-words-sheet .lw-filters>button:not(#_):not(#__){flex-direction:column;align-items:center;justify-content:center;gap:1px;height:44px!important;min-height:44px!important;padding:0 4px!important;font-size:12.5px!important}
+.lesson-words-sheet .lw-filters>button:not(#_) .lw-fn{flex:none;max-width:100%;text-align:center;line-height:1.25}
+.lesson-words-sheet .lw-filters>button:not(#_) .lw-fn>:is(svg,i){width:14px;height:14px;margin-right:3px;vertical-align:-2px}
+.lesson-words-sheet .lw-filters>button:not(#_) .lw-fn>i.lw-phd{height:10px;vertical-align:-1px}
+.lesson-words-sheet .lw-filters>button:not(#_)>small{font-size:12px;line-height:1.2}
+/* toplu taşıma: açılır satır */
+.lesson-words-sheet .lw-mb:not(#_){margin:0 0 8px;padding:0;border-radius:12px;overflow:hidden;flex:0 0 auto}
+.lesson-words-sheet .lesson-words-list .lw-mb>button.lw-mb-t:not(#_){display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;height:44px;margin:0;padding:0 14px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--fg);font-size:14.5px;font-weight:700;text-align:left}
+.lw-mb-t>span{min-width:0;text-align:left}.lw-mb-t small:not(#_){display:inline;margin:0 0 0 4px;font-size:13px;opacity:.7}
+.lw-mb-t>.lx-i:not(#_){flex:none;width:20px;height:20px;margin:0;transition:transform .15s}.lw-mb-t.on>.lx-i:not(#_){transform:rotate(180deg)}
+.lesson-words-sheet .lw-mb .lw-mb-menu:not(#_){margin:0;border:0;border-top:1px solid var(--line);border-radius:0}
+.lesson-words-sheet .lw-mb-menu>p:not(#_){margin:0;padding:8px 14px 4px;font-size:12.5px;line-height:1.35;text-align:left;opacity:.8}
+.lesson-words-sheet .lw-mb .lw-mb-menu>button:not(#_){min-height:46px}
+.lesson-words-sheet .lw-mb-ok:not(#_){padding:2px 12px 12px}
+/* satır: seviye | kelime | anlam yan yana; altında ince düğmeler (dokunma alanı 44 px) */
+.lesson-words-sheet .lesson-words-list button:is(.lw-blue,.lw-phr):not(#_){gap:0 8px!important;padding:7px 6px 7px 12px!important;border-radius:12px;margin:0}
+.lesson-words-sheet .lesson-words-list :is(.lw-blue,.lw-phr)>.lvc:not(#_){flex:0 0 42px;min-width:42px;width:42px;height:20px;font-size:10.5px;border-radius:10px}
+.lesson-words-sheet .lesson-words-list :is(.lw-blue,.lw-phr)>b:not(#_){flex:0 1 auto;max-width:48%;font-size:16.5px;line-height:1.25}
+.lesson-words-sheet .lesson-words-list :is(.lw-blue,.lw-phr)>.lw-gl:not(#_){flex:1 1 0;min-width:0;margin:0;font-size:14px;line-height:1.25;text-align:left}
+.lesson-words-sheet .lesson-words-list .lw-phr>.lw-ctx:not(#_){flex:1 0 100%;margin:3px 0 0;-webkit-line-clamp:2}
+.lesson-words-sheet .lesson-words-list :is(.lw-blue,.lw-phr)>.lw-q:not(#_){margin-top:6px;gap:6px}
+.lesson-words-sheet .lesson-words-list .lw-q>span:not(#_){position:relative;min-height:34px;height:34px;border-radius:10px;font-size:15px}
+.lesson-words-sheet .lesson-words-list .lw-q>span:not(#_)::after{content:'';position:absolute;inset:-5px -3px}
+.lesson-words-sheet .lesson-words-list .lw-q>span:not(#_)>svg{width:19px;height:19px}
+.lesson-words-sheet .lesson-words-list .lw-line:not(#_){margin:0 0 6px}
+@media(max-width:380px){.lesson-words-sheet .lw-filters>button:not(#_):not(#__){font-size:11.5px!important;padding:0 2px!important}.lesson-words-sheet header .lw-ttl:not(#_)>b{font-size:15px}.lesson-words-sheet header .lw-studybtn:not(#_){padding:0 10px;font-size:14px}}

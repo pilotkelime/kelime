@@ -16,8 +16,8 @@ const r=await p.evaluate(async([theme,lang])=>{document.documentElement.dataset.
  const vs=Object.values(D.words);out.moved=vs.length;out.all1=vs.every(x=>x.s===1&&x.lv===1);out.after=q();
  document.querySelector('#undob button').click();await w(400);out.undone=Object.values(D.words).filter(x=>x.s===1).length===0;out.back=q();return out},[theme,lang]);
 console.log(theme,lang,JSON.stringify(r));
-assert(r.mb&&r.before>=5,'panel');assert(r.over===0,'taşma');assert(r.qEq&&r.qH>=44,'düğmeler');assert(r.glCol,'anlam rengi');
-assert(r.menu==='2,3,4,5,ign','menü '+r.menu);assert(r.ask&&r.untouched&&r.cancel,'önce sor');
+assert(r.mb&&r.before>=5,'panel');assert(r.over===0,'taşma');assert(r.qEq&&r.qH>=32&&r.qH<=38,'düğmeler');assert(r.glCol,'anlam rengi');
+assert(r.menu==='1,2,3,4,5,ign','menü '+r.menu);assert(r.ask&&r.untouched&&r.cancel,'önce sor');
 assert(r.moved===r.before&&r.all1&&r.after===0,'toplu taşıma');assert(r.undone&&r.back===r.before,'geri al');
 await p.screenshot({path:`/tmp/t/toplu1197-${theme}-${lang}.png`});await p.close()}
 console.log('OK');await b.close()})();
