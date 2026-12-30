@@ -662,7 +662,7 @@ function readerPrefSet(k,v){D.readerPrefs={...readerPrefs(),[k]:v};saveUi();appl
 // Açık olan her okuma yüzeyini yeniden çizer (kelime altı anlam / metin düzenleme sonrası). Lesson konumunu korur.
 function lxRerender(){const x=D.texts[cur];if(!x)return;try{
  if(tab==='lesson'){if(mode==='read'){LAY=null;readPaged(x)}else if(mode==='scroll')readPage(x);else if(mode==='sent')sentMode(x)}
- else if(tab==='vlesson'){document.querySelectorAll('#vls .vs').forEach(r=>{const q=(x.cues||[])[+r.dataset.i],vt=r.querySelector('.vt');if(q&&vt)vt.innerHTML=vlWords(q.t,x.l);r._gl=0});
+ else if(tab==='vlesson'){document.querySelectorAll('#vls .vs').forEach(r=>{const q=(x.cues||[])[+r.dataset.i],vt=r.querySelector('.vt');if(q&&vt&&!vt.hasAttribute('data-lx-plain'))vt.innerHTML=vlWords(q.t,x.l);r._gl=0});
   if(D.vlMode==='page'){vlPg=-1;vlPageShow(Math.max(0,vlIdx))}else if(D.vlMode==='sent')vlSentShow(vlShownIdx());else lxDecorateLazy($('#vls'),'.vs',x.l,vlTrOf());try{vlCap()}catch(_){}}}catch(_){}}
 function lxGlossRefresh(){lxRerender()}
 function applyReaderPrefs(){const p=readerPrefs(),eff=p.sepTheme?p.theme:'app';if(document.body.dataset.readerTheme!==undefined&&document.body.dataset.readerTheme!==String(eff)){try{lxThemeSwap()}catch(_){}}document.body.dataset.readerTheme=eff;document.body.dataset.readerFont=p.font;document.body.dataset.readerWeight=p.weight;document.body.dataset.glossBg=p.glossBg?'on':'off';for(const k of['lsY','lsB','lsP','lsM','pnS'])document.body.classList.toggle('no-'+k,p[k]===false);document.body.dataset.readerPrefsWordStyle=p.wordFollow===false?'off':p.wordStyle;document.body.classList.toggle('lx-senthl',!!p.sentHl);document.body.classList.toggle('no-trbar',p.trBar===false);document.body.dataset.readerAccent=p.accent||'teal';document.body.style.setProperty('--reader-size',p.size+'px');document.body.style.setProperty('--reader-line',p.line);if(p.listSize)document.body.style.setProperty('--list-size',rpListEff(p)+'px');else document.body.style.removeProperty('--list-size');{const g=rpLineInfo('gloss',p).v;if(g)document.body.style.setProperty('--gl-gap',g*.05);else document.body.style.removeProperty('--gl-gap')}{const t=rpSizeInfo('translation',p),q=rpSizeInfo('peek',p);for(const i of [t,q])if(i.own)document.body.style.setProperty(i.cssv,i.css(i.v));else document.body.style.removeProperty(i.cssv)}if(p.glSize)document.body.style.setProperty('--gl-scale',String(p.glSize/100));else document.body.style.removeProperty('--gl-scale');document.body.dataset.gloss=p.gloss||'off';if(typeof lxTypeApply==='function')lxTypeApply(p)}
@@ -1024,7 +1024,23 @@ function vlTopBar(x,mode){return mode==='sent'?'':vlRowHtml(x,mode,(x.cues||[])[
 // v632: okuma modu düğmesi üstte, çeviri ve kelime altı düğmelerinin yanında (sesli dersin her modunda aynı yer)
 function vlModePill(mode){const nm=mode==='page'?'Sayfa':mode==='sent'?'Cümle':'Kaydırma';return`<button type="button" class="vl-mode-pill vl-mode-btn" data-mode="${mode}" onclick="event.stopPropagation();vlModeMenu(this)" title="${nm} modu · değiştirmek için dokun" aria-label="Okuma modu: ${nm}">${vlModeIcon(mode)}</button>`}
 window.vlTimeRefresh=function(){const x=D.texts[cur];const q=x&&(x.cues||[])[Math.max(0,vlIdx)];if(q)document.querySelectorAll('.vl-time').forEach(b=>{const t=vlTimeLabel(q,x);if(b.textContent!==t)b.textContent=t;b.classList.toggle('long',t.length>5)})};
-function vlBodyHtml(x,mode){return mode==='scroll'?`<div class="vlscroll-content" id="vlscroll"><div class="vls" id="vls">${(x.cues||[]).map((q,j)=>`<div class="vs" data-i="${j}"><span class="vt">${vlWords(q.t,x.l)}</span>${lessonTranslation(x,j)?`<div class="str"${D.vtr?'':' hidden'}>${esc(lessonTranslation(x,j))}</div>`:''}</div>`).join('')}</div></div>`
+// Y5: uzun kayıtta bütün zaman satırları yerini ve metnini korur.
+// Kelime düğümlerini yalnız okunan ve görünür alana yaklaşan satırlarda kur.
+function vlCueMarkup(x,q,j){
+ if((x.cues||[]).length>160&&'IntersectionObserver' in window&&Math.abs(j-Math.max(0,vlIdx))>12)
+  return '<span class="vt" data-lx-plain>'+esc(q.t)+'</span>';
+ return '<span class="vt">'+vlWords(q.t,x.l)+'</span>'
+}
+function vlActivateRow(r){
+ const el=r&&r.querySelector('.vt[data-lx-plain]');
+ if(!el||!r.isConnected)return;
+ const box=r.closest('#vpage,#vls'),x=D.texts[cur],q=x?.cues?.[+r.dataset.i];
+ if(!box||!q)return;
+ el.innerHTML=vlWords(q.t,x.l);el.removeAttribute('data-lx-plain');
+ if(r.classList.contains('spk'))lxSpkMark(el);
+ try{lxCodeNeutral(r);markPhrases(r,x.l)}catch(_){}
+}
+function vlBodyHtml(x,mode){return mode==='scroll'?`<div class="vlscroll-content" id="vlscroll"><div class="vls" id="vls">${(x.cues||[]).map((q,j)=>`<div class="vs" data-i="${j}">${vlCueMarkup(x,q,j)}${lessonTranslation(x,j)?`<div class="str"${D.vtr?'':' hidden'}>${esc(lessonTranslation(x,j))}</div>`:''}</div>`).join('')}</div></div>`
  :mode==='page'?`<div class="vlpg" id="vlpagescroll"><div class="vpage" id="vpage"></div></div><div class="vpgnav" id="vpgnav"><button type="button" onclick="vlPage(-1)" aria-label="Önceki sayfa">${PGL}</button><span id="vpgn" aria-live="polite"></span><button type="button" onclick="vlPage(1)" aria-label="Sonraki sayfa">${PGR}</button></div>`
  :`<div class="vsent" id="vsent"></div>`}
 function vlBodyBind(x,mode){
@@ -1208,7 +1224,7 @@ function vlResyncChip(show){let c=document.getElementById('vlresync');if(!show){
 // v633: metnin gerçekten görünen üst kenarı (üstteki oynatıcı/başlık/düğme satırı ne olursa olsun): ekranın ortasından aşağı doğru ilk metin noktası
 function vlTextTop(){const now=performance.now();if(vlTextTop.t&&now-vlTextTop.t<400)return vlTextTop.v;let v=0;const x=innerWidth/2;for(let y=0;y<innerHeight*.75;y+=6){const e=document.elementFromPoint(x,y);if(e&&e.closest('#vls,#vpage,#vlscroll,#vlpagescroll,#vsent .vt')&&!e.closest('.vl-youtube-wrap,.vl-sentence-head,.vlhead,.vctl')){v=y;break}}vlTextTop.t=now;vlTextTop.v=v;return v}
 function vlScrollBy(d){if(!d)return;const sc=$('#vlscroll')||$('#vlpagescroll');if(sc&&sc.scrollHeight>sc.clientHeight+4)sc.scrollBy({top:d,behavior:'smooth'});else scrollBy({top:d,behavior:'smooth'})}
-function vlMark(k,force){document.querySelectorAll('#vls .vs.on').forEach(e=>e.classList.remove('on'));const r=document.querySelector(`#vls .vs[data-i="${k}"]`);if(!r)return;const nf=lxNoFollow();if(nf&&!force)return;if(!nf)r.classList.add('on');
+function vlMark(k,force){document.querySelectorAll('#vls .vs.on').forEach(e=>e.classList.remove('on'));const r=document.querySelector(`#vls .vs[data-i="${k}"]`);if(!r)return;const nf=lxNoFollow();if(nf&&!force)return;vlActivateRow(r);if(!nf)r.classList.add('on');
  if(readerPrefs().autoFollow===false&&!force)return;
  if(vlFree&&!force){if(vlRowSeen(r)){vlFree=0;vlResyncChip(false)}else{vlResyncChip(true);return}}
  if(force||Date.now()-vlUser>4000){vlResyncChip(false);vlTextTop.t=0;vlScrollBy(r.getBoundingClientRect().top-(vlTextTop()+24))}}
@@ -1242,9 +1258,9 @@ function vlPgWatch(sc,box){try{window._vlPgRO&&window._vlPgRO.disconnect();windo
  if('ResizeObserver' in window){window._vlPgRO=new ResizeObserver(fix);window._vlPgRO.observe(sc)}if('MutationObserver' in window){window._vlPgMO=new MutationObserver(fix);window._vlPgMO.observe(box,{subtree:true,attributes:true,attributeFilter:['data-gl','hidden']})}}
 function vlPageShow(k,force){const box=$('#vpage'),sc=$('#vlpagescroll'),x=D.texts[cur];if(!box||!sc||!x)return;const cs=x.cues||[];
  const nf=lxNoFollow(),keepA=nf&&vlPg<0&&box._x===x?vlPgAnchor:-1;if(vlPg<0||box._x!==x||box._n!==cs.length){box._x=x;box._n=cs.length;box.style.columnGap=VPG_GAP+'px';force=true;
-  box.innerHTML=cs.map((q,j)=>`${j&&lxSpkStart(q.t)?'<span class="pg-br spk"></span>':j&&LX_END_RX.test(cs[j-1].t)?'<span class="pg-br"></span>':''}<span class="vps${lxSpkStart(q.t)?' spk':''}" data-i="${j}"><span class="vt">${vlWords(q.t,x.l)}</span>${lessonTranslation(x,j)?`<span class="str vps-tr"${D.vtr?'':' hidden'}>${esc(lessonTranslation(x,j))}</span>`:''}</span> `).join('');
+  box.innerHTML=cs.map((q,j)=>`${j&&lxSpkStart(q.t)?'<span class="pg-br spk"></span>':j&&LX_END_RX.test(cs[j-1].t)?'<span class="pg-br"></span>':''}<span class="vps${lxSpkStart(q.t)?' spk':''}" data-i="${j}">${vlCueMarkup(x,q,j)}${lessonTranslation(x,j)?`<span class="str vps-tr"${D.vtr?'':' hidden'}>${esc(lessonTranslation(x,j))}</span>`:''}</span> `).join('');
   box.querySelectorAll('.vps.spk>.vt').forEach(lxSpkMark);vlPgFlowApply();lxDecorateLazy(box,'.vps',x.l,vlTrOf());lxSwipe(sc,dir=>vlPage(dir));vlPg=0;sc.scrollLeft=0;vlPgWatch(sc,box)}
- box.querySelectorAll('.vps.on').forEach(e=>e.classList.remove('on'));if(nf&&!force){vlPgLabel();return}const r=box.querySelector(`.vps[data-i="${keepA>=0?keepA:Math.max(0,k)}"]`);if(r){if(k>=0&&!nf)r.classList.add('on');vlKeepPageCueVisible(r,force)}else vlPgLabel()}
+ box.querySelectorAll('.vps.on').forEach(e=>e.classList.remove('on'));if(nf&&!force){vlPgLabel();return}const r=box.querySelector(`.vps[data-i="${keepA>=0?keepA:Math.max(0,k)}"]`);if(r){vlActivateRow(r);if(k>=0&&!nf)r.classList.add('on');vlKeepPageCueVisible(r,force)}else vlPgLabel()}
 function vlKeepPageCueVisible(row,force){if(!row)return;const p=vlPgOf(row);if(p<0){vlPgLabel();return}
  if(force){vlFree=0;vlResyncChip(false);vlPgGo(p,false);return}
  if(readerPrefs().autoFollow===false){vlPgLabel();return}
@@ -1260,8 +1276,8 @@ function vlPage(d){const sc=$('#vlpagescroll'),x=D.texts[cur];if(!sc||!x)return;
  vlUser=Date.now();vlFree=1;vlTapIdx=-1;vlPgGo(p0+d,true);vlReadMark();
  const r=document.querySelector(`#vpage .vps[data-i="${vlIdx}"]`);if(r&&vlPgOf(r)===vlPg){vlFree=0;vlResyncChip(false)}else if(r&&!lxNoFollow())vlResyncChip(true);else vlResyncChip(false)}
 // görünen sayfadaki mavi (yeni) kelimeler bilinen olur (Ayarlar > "sayfa çevirince bilinen yap" açıksa); geri alınabilir
-function vlPgMarkKnown(){const x=D.texts[cur],sc=$('#vlpagescroll');if(!x||!sc)return 0;const st=vlPgStep(),x0=vlPg*st-2,x1=vlPg*st+sc.clientWidth-2,rows=[...document.querySelectorAll('#vpage .vps[data-i]')],a=Math.max(0,rows.findIndex(r=>+r.dataset.i===vlPgFirst(vlPg))-1),snap={};let n=0;
- for(let i=a;i<rows.length;i++){if(vlPgOf(rows[i])>vlPg)break;rows[i].querySelectorAll('.w.s0').forEach(sp=>{const r=sp.getClientRects()[0];if(!r)return;const xx=vlPgX(r,sc);if(xx<x0||xx>x1)return;const k=x.l+':'+sp.textContent.toLowerCase(),w=D.words[k];if((!w||w.s==0)&&!(k in snap)){snap[k]=w?JSON.parse(JSON.stringify(w)):null;D.words[k]={...(w||{}),w:(w&&w.w)||sp.textContent,s:2};n++}})}
+function vlPgMarkKnown(){const x=D.texts[cur],sc=$('#vlpagescroll');if(!x||!sc)return 0;const st=vlPgStep(),x0=vlPg*st-2,x1=vlPg*st+sc.clientWidth-2,rows=[...document.querySelectorAll('#vpage .vps[data-i]')],first=vlPgFirst(vlPg),a=Math.max(0,rows.findIndex(r=>+r.dataset.i===first)-1),snap={};let n=0;
+ for(let i=a;i<rows.length;i++){if(vlPgOf(rows[i])>vlPg)break;vlActivateRow(rows[i]);rows[i].querySelectorAll('.w.s0').forEach(sp=>{const r=sp.getClientRects()[0];if(!r)return;const xx=vlPgX(r,sc);if(xx<x0||xx>x1)return;const k=x.l+':'+sp.textContent.toLowerCase(),w=D.words[k];if((!w||w.s==0)&&!(k in snap)){snap[k]=w?JSON.parse(JSON.stringify(w)):null;D.words[k]={...(w||{}),w:(w&&w.w)||sp.textContent,s:2};n++}})}
  if(n){try{logAct('kn',n,x.l)}catch(_){}save();vlRefresh();try{undoBar(`✓ ${n} kelime bilinen yapıldı`,snap);const b=document.getElementById('undob');if(b)b.querySelector('button').addEventListener('click',()=>setTimeout(()=>{try{vlRefresh()}catch(_){}},60))}catch(_){}}return n}
 function vlDonePage(){vlPage(1)}
 function vlBlueKnown(box){const x=D.texts[cur];if(!box||!x)return 0;let n=0;box.querySelectorAll('.w.s0').forEach(s=>{const k=x.l+':'+s.textContent.toLowerCase();if(!D.words[k]||D.words[k].s==0){D.words[k]={...(D.words[k]||{}),w:(D.words[k]&&D.words[k].w)||s.textContent,s:2};n++}});if(n){save();vlRefresh()}return n}
@@ -1581,9 +1597,9 @@ let _ahT=0;function lxGlAhead(){clearTimeout(_ahT);_ahT=setTimeout(()=>{try{cons
 // Uzun listelerde (kaydırma modları) öbekler hemen, kelime altı anlam ekrana gelen satırlara göre işlenir.
 window.lxDecorateLazy=function(box,rowSel,l,trOf){if(!box)return;box._lxDec=[l,trOf];try{lxCodeNeutral(box)}catch(_){}try{(window._lxDecB=window._lxDecB||new Set()).add(box)}catch(_){}
  try{markPhrases(box,l)}catch(_){}if(window._lxGo){try{window._lxGo.disconnect()}catch(_){}window._lxGo=null}
- /* v851: kelime altı anlam kapalı olsa da renk cümledeki anlamın seviyesidir */const gl=(readerPrefs().gloss||'off')!=='off',rows=[...box.querySelectorAll(rowSel)];const run=r=>{if(r._gl===1)return;if(r._gl===2)lxGlWipe(r);r._gl=1;try{lxSenseColor(r,l,trOf)}catch(_){}if(gl)try{lxWordGloss(r,l,trOf)}catch(_){}try{lxPhSugUnify(r)}catch(_){}};
+ /* v851: kelime altı anlam kapalı olsa da renk cümledeki anlamın seviyesidir */const gl=(readerPrefs().gloss||'off')!=='off',rows=[...box.querySelectorAll(rowSel)];const run=r=>{if(r._gl===1)return;if(rowSel!=='.ss')vlActivateRow(r);if(r._gl===2)lxGlWipe(r);r._gl=1;try{lxSenseColor(r,l,trOf)}catch(_){}if(gl)try{lxWordGloss(r,l,trOf)}catch(_){}try{lxPhSugUnify(r)}catch(_){}};
  box._lxLz={rows,run,io:null};if(!('IntersectionObserver' in window)){rows.forEach(run);return}
- const io=new IntersectionObserver(es=>lxGlTogether(()=>es.forEach(e=>{if(e.isIntersecting)run(e.target)})),{rootMargin:'900px 0px'});window._lxGo=box._lxLz.io=io;rows.forEach(r=>io.observe(r))};
+ const io=new IntersectionObserver(es=>lxGlTogether(()=>es.forEach(e=>{if(e.isIntersecting&&e.target.isConnected)run(e.target)})),{root:rows.length>160&&rowSel!=='.ss'?box.parentElement:null,rootMargin:rowSel==='.vps'&&rows.length>160?'0px 400px':'900px 0px'});window._lxGo=box._lxLz.io=io;rows.forEach(r=>io.observe(r))};
 function vlTrOf(idx){const x=D.texts[cur];return sp=>{const r=sp.closest('.vs,.vps');const i=r?+r.dataset.i:(idx!=null?idx:Math.max(0,vlIdx));return x?lessonTranslation(x,i)||'':''}}
 
 // v628: kelimenin (ya da anlamının) seviyesi değişince açık metindeki o kelimenin kelime altı anlamı ve rengi hemen yenilenir
