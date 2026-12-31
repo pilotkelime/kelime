@@ -6165,3 +6165,7 @@ button.lx-plan-row{cursor:pointer}button.lx-plan-row:active{background:var(--sof
  #nav>button.on small{font-weight:750}
  #nav>button .nav-icon,#nav>button.nv-add .nav-icon{flex:0 1 auto;width:23px;height:23px;max-height:26px;margin:0}
 }
+@media(max-width:379px){
+ #nav{left:6px;right:6px;gap:2px!important;padding-inline:4px!important}
+ #nav>button.nv-lib small{font-size:clamp(10px,3vw,11px);letter-spacing:-.02em}
+}

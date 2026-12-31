@@ -8,7 +8,8 @@ try{for(const [width,height,theme] of [[320,640,'light'],[360,740,'dark'],[390,8
  await p.evaluate(t=>{goHome();pickTheme(t)},theme);await p.waitForTimeout(380);
  if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+width+'.png'});
  const items=p.locator('#nav>button');
- assert.deepEqual(await items.locator('small').allInnerTexts(),['Ana sayfa','Kurslar','Ekle','Sözlük','Tekrar']);
+ assert.equal(await items.nth(1).getAttribute('aria-label'),'Kütüphane');
+ assert.deepEqual(await items.locator('small').allInnerTexts(),['Ana sayfa','Kütüphane','Ekle','Sözlük','Tekrar']);
  assert(await items.evaluateAll(bs=>bs.every(e=>{
   const r=e.getBoundingClientRect(),s=e.querySelector('small').getBoundingClientRect();
   return r.width>=44&&r.height>=44&&s.width>0&&s.left>=r.left-1&&s.right<=r.right+1&&s.bottom<=r.bottom+1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1
