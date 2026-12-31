@@ -18,6 +18,7 @@ async function extra(l,n,R){if(gst()||!window.lxSozluk||n<=0)return{list:[],all:
   const im=lxImp([k,{w:r.w,l,freq:r.c.freq}]),st=im>=1e6?1e6+(3-(+r.c.freq||1))*1e5:im;
   r.c.senses.forEach((s,j)=>{const id=l+lxSlotHash(k,lxSlotPlain(s.sentence));if(S.ids[id]&&!dp[id])return;out.push([dp[id]?0:1,st,j,k,r,dp[id]])})}
  out.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||(a[3]<b[3]?-1:a[3]>b[3]?1:a[2]-b[2]));
+ /* v1218: her 20 kartta en çok 3 öbek (çalışma sırasıyla aynı ölçü), gerisi tek kelime */{const red=out.filter(x=>!x[0]),P=[],W=[];for(const x of out)if(x[0])(/\s/.test(String(x[4].w).trim().replace(/^(der|die|das|el|la|los|las)\s+/i,''))?P:W).push(x);let p=0,w=0;const mix=[];while(w<W.length||p<P.length){for(let i=0;i<17&&w<W.length;i++)mix.push(W[w++]);for(let i=0;i<3&&p<P.length;i++)mix.push(P[p++])}out.splice(0,out.length,...red,...mix)}
  const M=new Map(),list=[];for(const[,,j,k,r,at]of out){if(list.length>=n)break;let w=M.get(k);if(w===undefined){w=make(l,r);const f=lxSlotInfo(w);if(f.length!==r.c.senses.length||f.some((s,z)=>lxSlotHash(k,s.ex)!==lxSlotHash(k,lxSlotPlain(r.c.senses[z].sentence))))w=null;M.set(k,w)}if(!w)continue;const id=k+'@'+j;if(at&&R)R.set(id,at);list.push([id,w])}
  return{list,all:out.length}}
 // Yeniden çizilecek depo resmi, kelime bu arada sözlüğe eklendiyse de lxredo_ etiketiyle gider

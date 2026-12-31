@@ -230,7 +230,9 @@ function lxSlotPlan(notes,l){
   cur=r;let w=D.words[r.key];
   // v775: kelime adıyla bulunamayan not, kutu etiketindeki parmak iziyle (lxslot_<anlam>_<iz> = kelime anahtarı + cümle) bulunur.
   // Kart başlığı kök biçimi gösteren çekimli kelimelerde (ör. 'angriffen' kartının başlığı 'der Angriff, -e') ad 'Angriff' çıkıyor ve paket 'sözlükte yok' diyordu.
-  if(!r.w||!w||w.of||nk(w.w)!==nk(r.w)){const t=String(r.tags||'').match(/(?:^|\s)lxslot_(\d+)_([0-9a-z]{6})(?=\s|$)/),k2=t&&lxSlotByHash(t[2],l);if(k2&&D.words[k2]){r.key=k2;w=D.words[k2];r.w=w.w}}
+  /* v1218 (R42): başlık kökü gösterir ('der Name, -n → Namen', 'Das macht'); kök de sözlükteyse resim YANLIŞ kelimede aranıp yerleşmiyor, kart yeniden çizdiriliyordu. Bulunan kelimenin cümle izi etiketi tutmuyorsa kart izinden bulunur. */
+  const mis=(()=>{const t=/(?:^|\s)lxslot_(\d+)_([0-9a-z]{6})(?=\s|$)/.exec(String(r.tags||''));if(!t||!w||w.of)return false;try{return!ctx(r.key).info.some(s=>s.ex&&lxSlotHash(r.key,s.ex)===t[2])}catch(e){return false}})();
+  if(mis||!r.w||!w||w.of||nk(w.w)!==nk(r.w)){const t=String(r.tags||'').match(/(?:^|\s)lxslot_(\d+)_([0-9a-z]{6})(?=\s|$)/),k2=t&&lxSlotByHash(t[2],l);if(k2&&D.words[k2]){r.key=k2;w=D.words[k2];r.w=w.w}}
   /* v1217 (R7): depo kartı yalnız parmak iziyle bulunur (kelime bu arada eklendiyse kartına, eklenmediyse depoya gider) */{const dt=/(?:^|\s)lxdepo_/.test(r.tags||'')&&/(?:^|\s)lxslot_(\d+)_([0-9a-z]{6})(?=\s|$)/.exec(r.tags);if(dt){const k2=lxSlotByHash(dt[2],l);if(k2&&D.words[k2]){r.key=k2;w=D.words[k2];r.w=w.w}else{if(r.imgs.length)dep.push({l,h:dt[2],w:r.w,img:r.imgs[0],read:r.read});else noImg++;continue}}}
   if(!r.w||!w||w.of||nk(w.w)!==nk(r.w)){outside++;outNames.push((r.w||'?')+(w&&w.of?' (bağlı biçim)':''));continue}
   if(!r.imgs.length){noImg++;continue}
@@ -461,7 +463,7 @@ function lxImgCard(l){l=l||lang();lxGslMigrate();try{lxSlotSentClean(l)}catch(e)
   ${wait?`<button type="button" class="lx-gem-reset" onclick="lxSlotForget('${l}')">↺ Baştan başla <small>(bekleyen ${f(wait)} yeniden sıraya girer)</small></button>`:''}`,au=lxDriveFlow()&&!!window.lxGemOut&&lxGemOut.langs().includes(l),q=au?lxGemOut.count(l):0;
  const late=`${txt.length?`<details class="dnl lx-gem-txt"><summary>✍️ Metni eksik ${f(txt.length)} kartın resmi bekler <small>(önce metni tamamlanır, sonra kendiliğinden sıraya girer)</small></summary><div>${txt.slice(0,80).map(esc).join(' · ')}${txt.length>80?' …':''}</div></details>`:''}`;
  if(au)return `<section class="box lx-rep-card lx-gem" id="lxSlots"><div class="lx-rep-h"><b>🖼 Resim · Gemini · ${LN}</b><small>Resmi eksik ve kırmızı bayraklı kartlar Drive’a kendiliğinden konur, Gemini’nin çizdikleri saatte bir kendiliğinden alınır.</small></div>
-  <div class="lx-gem-stats"><div><b>${f(miss)}</b><small>resmi eksik</small></div><div><b>${f(q)}</b><small>Gemini’de sırada</small></div><div><b>${f(red)}</b><small>kırmızı bayraklı</small></div></div>
+  <div class="lx-gem-stats"><div><b>${f(miss)}</b><small>resmi eksik</small></div><div><b>${f(q)}</b><small>Gemini’de sırada</small>${au&&lxGemOut.dep(l)?`<small>+ ${f(lxGemOut.dep(l))} depo</small>`:''}</div><div><b>${f(red)}</b><small>kırmızı bayraklı</small></div></div>
   <div class="lx-rep-row"><button type="button" class="lx-btn lx-btn-primary" onclick="lxGemDriveNow(this)">Şimdi bak</button><button type="button" class="lx-btn lx-btn-secondary" onclick="showNewPics()">Son gelenler</button></div>
   <small id="lxGemDriveInfo" style="display:block;margin-top:6px;opacity:.8;overflow-wrap:anywhere">${typeof lxGemDriveInfo==='function'?esc(lxGemDriveInfo()):''}</small><details id="lxGemDriveMoreBox" class="dnl"${typeof lxGemDriveDetail==='function'&&lxGemDriveDetail()?'':' hidden'}><summary>Ayrıntı</summary><small id="lxGemDriveMore" style="display:block;opacity:.8;overflow-wrap:anywhere;white-space:pre-line">${typeof lxGemDriveDetail==='function'?esc(lxGemDriveDetail()):''}</small></details>
   ${late}
