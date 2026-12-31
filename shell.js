@@ -4,11 +4,21 @@
     return '<button type="button" class="lx-crow" onclick="' + act + '"><span class="lx-crow-ico">' + lxIcon(ic) + '</span>' +
       '<span class="lx-crow-tx"><b>' + title + '</b><small>' + sub + '</small></span>' + lxIcon('chevron', 'lx-crow-go') + '</button>';
   }
+  function addState(open) {
+    const b = document.querySelector('#nav .nv-add');
+    if (!b) return;
+    if (open) b.classList.add('open'); else b.classList.remove('open');
+    const label = open ? 'Kapat' : 'Ekle';
+    b.setAttribute?.('aria-expanded', String(open));
+    b.setAttribute?.('aria-label', label);
+    b.title = label;
+    const caption = b.querySelector?.('small');
+    if (caption) caption.textContent = label;
+  }
   window.lxCloseCreate = function () {
     const e = document.getElementById('lxCreate');
     if (e) e.remove();
-    const b = document.querySelector('#nav .nv-add');
-    if (b) b.classList.remove('open');
+    addState(false);
   };
   window.lxOpenCreate = function () {
     if (document.getElementById('lxCreate')) { lxCloseCreate(); return; }
@@ -47,8 +57,7 @@
     }
     show(false);
     document.body.appendChild(d);
-    const b = document.querySelector('#nav .nv-add');
-    if (b) b.classList.add('open');
+    addState(true);
   };
   window.lxGoAdd = function (src) {
     lxCloseCreate();

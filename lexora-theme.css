@@ -6157,3 +6157,11 @@ button.lx-plan-row{cursor:pointer}button.lx-plan-row:active{background:var(--sof
 #lxCreate .lx-crow-ico{flex-basis:40px;height:40px}
 #lxCreate .lx-crow-go{flex:0 0 16px}
 #lxCreate .lx-cpanel h3{position:sticky;top:-10px;background:var(--card);z-index:1}
+
+/* Mobile navigation keeps the same footprint and hit areas. */
+@media(max-width:859px){
+ #nav>button,#nav>button.nv-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+ #nav>button small{display:block!important;font-size:clamp(11px,3vw,13px);line-height:1.15;margin:0;letter-spacing:0;text-transform:none;font-weight:600;white-space:nowrap;color:inherit}
+ #nav>button.on small{font-weight:750}
+ #nav>button .nav-icon,#nav>button.nv-add .nav-icon{flex:0 1 auto;width:23px;height:23px;max-height:26px;margin:0}
+}
