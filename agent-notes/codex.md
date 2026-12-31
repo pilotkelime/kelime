@@ -3,7 +3,11 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- No files claimed after long transcript performance change.
+- No files claimed after guest image delivery.
+
+## v1223 · Guest pictures (R41, D3)
+- konukresim.js, sozlukdepo.js. Direct request lookup with owner check, shorter foreground polling and retries. v1222 reserved by PR 137.
+- Node guest-images and version-sync. No local Chromium binary, mobile and real account round trip pending. External Claude guide unavailable, repository guide updated.
 
 ## v1211 · Long audio transcripts (Y5, L51)
 - library.js: defer word DOM offscreen for >160 timed rows, preserve text and cue indexes, promote nearby/seek targets and page marking. No schema changes.
