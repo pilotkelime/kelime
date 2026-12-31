@@ -23,6 +23,7 @@
    (canon.get(nrm(cn))||canon.set(nrm(cn),[]).get(nrm(cn))).push(e);
    for(const f of(typeof toks[0]==='string'?[toks[0]]:toks[0]))(idx.get(f)||idx.set(f,[]).get(f)).push(e)}
   return{idx,canon}}
+ window.lxPhReload=l=>{delete L[l];return load(l).then(()=>window.lxRerender?.())};
  function load(l){const e=L[l]=L[l]||{};if(e.p)return e.p;
   return e.p=fetch('phr-'+l+'.txt').then(r=>{if(!r.ok||/\b(?:text\/html|application\/xhtml\+xml)\b/i.test((r.headers&&r.headers.get('content-type'))||''))throw 0;return r.text()}).then(t=>{e.d=parse(l,t)}).catch(()=>{/* v1080: öbek listesi olmayan dilde de (es, el) addan gelen öneriler (Casa Blanca) çalışır */e.d=(typeof lxNmVoc==='function'&&typeof LX_NAMES==='object'&&LX_NAMES[l])||Object.keys(PX()).some(k=>k.startsWith(l+':'))?parse(l,''):null;e.miss=1}).then(()=>{try{xInject(l)}catch(_){}})}
  // v1112 (kılavuz O53, Pilot 28.12 11:07: prime'ın altında "başbakan" yazıyordu; "kelimeyi doğru işaretlemek gerek, prime minister gibi"):
