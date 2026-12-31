@@ -864,6 +864,25 @@ function lwOnLv(e,b){const c=b.querySelector('.lvc');if(!c)return false;return!!
 function lwStay(f){const g=q=>document.querySelector('.lesson-words-sheet '+q)?.scrollTop||0,y=g('.lesson-words-list:not(.lw-res)'),ry=g('.lw-res'),my=document.querySelector('.lesson-words-sheet')?.scrollTop||0;f();const z=(q,v)=>{const n=document.querySelector(q);if(n)n.scrollTop=v};z('.lesson-words-sheet .lesson-words-list:not(.lw-res)',y);z('.lesson-words-sheet .lw-res',ry);z('.lesson-words-sheet',my)}
 // O32. The study key can be the lemma. A rich form must go through its own
 // sense mapping first (wird / werden), including senses absent from the lemma.
+// A list tap is never a bulk edit. Resolve the visible sense before setLevel
+// changes the card. An unresolved row must not use the weakest-senses fallback.
+function lwLevelTarget(row,l){
+ const root=D.words[row.key],form=D.words[l+':'+row.t.toLowerCase()];
+ if(!root||root!==row.w||root.s!==1&&root.s!==2)return null;
+ const rich=lxRich(form)&&lvW(form)===root&&senseList(form.tr).length>1;
+ const cx={l,word:row.t,s:row.st},rt=senseList(root.tr);
+ if(rich){
+  const R=lxRichCtx(root,row.trs,cx);
+  if(!R||R.fi==null||form!==row.b||row.si>=0&&row.si!==R.fi)return null;
+  if(cleanM(lxCleanSense(senseList(form.tr)[R.fi]))!==row.m)return null;
+  return {fi:R.fi,j:R.j};
+ }
+ if(rt.length<2)return {};
+ const i=row.ri>=0?row.ri:ctxSi(root,row.trs,cx);
+ if(!Number.isInteger(i)||i<0||i>=rt.length)return null;
+ if(row.b===root&&cleanM(lxCleanSense(rt[i]))!==row.m)return null;
+ return {j:i};
+}
 function lwLvPick(r,x,b,dict){
  const k=x.l+':'+r.t.toLowerCase(),badge=b.querySelector('.lvc');
  lxLvPop({over:1,t:r.t,cur:r.lv||1,anchor:badge,dict,
@@ -1679,11 +1698,14 @@ let _lwDirty=null,_lwGo=0;window.lwBehind=function(t){if(_lwGo||!document.queryS
 window.lxSurfRefresh=function(){const x=D.texts[cur];if(!x)return;if(lwBehind())return;if(tab==='vlesson'){vlRefresh();return}if(tab!=='lesson')return;if(mode==='sent'){sentMode(x);return}lxRecolor(document.getElementById('txt'),x)};
 /* v1088 (O47): adın içinden tek başına seçilen kelimeye seviye verilince o kelime ad sayılmaz (pn=0); kelime kendi rengini alır */
 window.lxNmFree=function(l,t){try{if(!/^\p{Lu}/u.test(t)||/\s/.test(t))return;const e=[...document.querySelectorAll('.w[data-nw]')].find(e=>e.textContent===t);if(e){D.pn=D.pn||{};D.pn[l+':'+t]=0}}catch(_){}};
-window.lxQuickLevel=function(t,st,l,lv,tr,key,own,oc,row){/* v1150 (O87): cümledeki anlam kartta yoksa seviye o anlamındır; own = kartın kendi düğmeleri */if(!tr&&!own&&st&&window.lxUmPend){const p=lxUmPend(l,t,st,row?.trs??lxTrOf(st),oc);if(p){lxUmSet(p,l,t,lv,st,oc);return}}lxNmFree(l,t);const k=key||l+':'+t.toLowerCase(),o=D.words[k],snap={[k]:o?JSON.parse(JSON.stringify(o)):null},w={...(o||{}),w:(o&&o.w)||(lxAcrOf(l,t)||{}).w||t.toLowerCase()},s0=o?o.s:0;delete w.unign;/* v1036 (K26): seviye verilen kelime artık yabancı sayılmaz */delete w.fw;delete w.fwp;setLevel(w,lv);w.due=w.due||Date.now();
+window.lxQuickLevel=function(t,st,l,lv,tr,key,own,oc,row){/* v1150 (O87): cümledeki anlam kartta yoksa seviye o anlamındır; own = kartın kendi düğmeleri */if(!tr&&!own&&st&&window.lxUmPend){const p=lxUmPend(l,t,st,row?.trs??lxTrOf(st),oc);if(p){lxUmSet(p,l,t,lv,st,oc);return}}
+ const target=row?lwLevelTarget(row,l):null;
+ if(row&&!target){toast('Seviye değişmedi. Sözlükten ilgili anlamı seç.');return}
+ lxNmFree(l,t);const k=key||l+':'+t.toLowerCase(),o=D.words[k],snap={[k]:o?JSON.parse(JSON.stringify(o)):null},w={...(o||{}),w:(o&&o.w)||(lxAcrOf(l,t)||{}).w||t.toLowerCase()},s0=o?o.s:0;delete w.unign;/* v1036 (K26): seviye verilen kelime artık yabancı sayılmaz */delete w.fw;delete w.fwp;setLevel(w,lv);w.due=w.due||Date.now();
  if(!w.ex&&st)w.ex=(typeof sentenceOf==='function'&&sentenceOf(st,t))||String(st).slice(0,200);if(lv<5&&!w.tr){const g=tr||lxNewMean(l,t,st);if(g)w.tr=g;if(tr)w.trU=1;/* v1105: anlamı kullanıcı seçti, cümleden yeniden tahmin edilmez */else if(!w.of)setTimeout(()=>lxFillMean(k,l,t,st),0)}
  try{if(lv<5&&typeof prepared==='function'&&!prepared(w))w.prep=1}catch(_){}try{if(w.s==1&&s0!=1)logAct('lq',1,l);else if(w.s==2&&s0!=2)logAct('kn',1,l)}catch(_){}
  const pinKey=row&&st?ctxSenseKey(l,t,st,oc):null,prior=pinKey&&D.ctxSense?.[pinKey];
- D.words[k]=w;let si=null;try{si=lxLinkLevel(k,lv,snap,l,t,st,oc,row?.trs);
+ D.words[k]=w;let si=null;try{si=lxLinkLevel(k,lv,snap,l,t,st,oc,row?.trs,target);
  if(st&&(si!=null||row&&lxRich(w))){const rec=lxRich(w)?w:lvW(w),r=lxCtx(l,t,rec,st,row?.trs??lxTrOf(st),oc);
  if(r.i!=null&&r.src!=='phrase')lxGradeContext(l,t,st,oc,r.i,rec.tr)}}catch(e){console.error(e)}try{DV++}catch(_){}save();/* v1026: kelime listesi açıkken arkadaki metnin yeniden boyanması bir an sonraya bırakılır; liste hemen tepki verir */if(window._lxDeferSurf){clearTimeout(window._lxSurfT);window._lxSurfT=setTimeout(()=>{try{lxSurfRefresh()}catch(_){}try{lxDecorRefresh(t)}catch(_){}},80)}else{lxSurfRefresh();try{lxDecorRefresh(t)}catch(_){}}/* v946: küçük pencereden eklenen kelimenin hazır kartı da depodan hemen gelir */try{if(w.s!=3&&window.lxSozluk&&!w.of)lxSozluk.fill(k).then(ok=>{if(ok)lxSurfSoon()}).catch(()=>{})}catch(_){}try{const mr=si==null?null:lxMeanRec(D.words[k]),sm=row?.m?row.m.split(',')[0].trim():mr?cleanM(senseList((D.words[k].of||D.words[k].lem?lvW(D.words[k]):mr).tr)[si]||'').split(',')[0].trim():'',nm=t+(sm?' ('+sm+')':'');undoBar(lv===5?`✓ ${nm} biliniyor`:`${nm} → seviye ${lv}`,snap);const b=document.getElementById('undob');
  const pinned=pinKey&&D.ctxSense?.[pinKey];
@@ -1954,10 +1976,11 @@ function lxSenseApply(key,lv,snap,cx,fx){const w=D.words[key],o=snap[key];if(!w)
  /* anlam belli değil (null): yükseltirken yalnız seçilenden düşük anlamlar, düşürürken yalnız en zayıf anlam(lar) değişir */
  (i!=null&&i<T?[i]:Object.keys(sl).map(Number).filter(j=>lv>mn?sl[j]<lv:sl[j]===mn)).forEach(j=>{sl[j]=lv;kid(j,lv)});
  w.sl=sl;const m=Math.min(...Object.values(sl));/* takvim önce eski hâline döner, sonra en zayıf anlamın seviyesine göre kurulur */if(o.sc)w.sc=JSON.parse(JSON.stringify(o.sc));else delete w.sc;w.s=o.s;w.lv=o.lv;if(m!==ov)setLevel(w,m);else w.stAt=Date.now();return i!=null&&i<T?i:null}
-function lxLinkLevel(k,lv,snap,l,t,st,oc,translation){const own=D.words[k];if(!own)return null;snap=snap||{};if(!(k in snap))snap[k]=null;const cx={l,t,oc,s:st?String(st).trim():'',tr:translation??(st?lxTrOf(st):'')};
+function lxLinkLevel(k,lv,snap,l,t,st,oc,translation,target){const own=D.words[k];if(!own)return null;snap=snap||{};if(!(k in snap))snap[k]=null;const cx={l,t,oc,s:st?String(st).trim():'',tr:translation??(st?lxTrOf(st):'')};
  const pk=own.of&&D.words[own.of]?own.of:own.lem&&D.words[own.lem]&&!D.words[own.lem].of&&D.words[own.lem].s!=3?own.lem:null;
  /* v1034: kendi kartı olan çok anlamlı biçimde (advances: "ilerlemeler / avanslar") okuyan ne okuyorsa yazan da onu yazar: biçimin bu cümledeki anlamı kökün bir anlamına bağlıysa kökün O anlamı, bağlı değilse biçimin kendi anlamı. Eskiden kök, yedek kopya üzerinden arandığı için bağ görülmüyor, kökün başka bir anlamı değişiyordu. */
- if(pk&&pk!==k&&!own.of){let R=null;try{R=typeof lxRichCtx==='function'?lxRichCtx(D.words[pk],cx.tr,{l:cx.l,word:cx.t,s:cx.s,oc:cx.oc}):null}catch(_){}
+ if(target&&target.fi==null)return lxSenseApply(k,lv,snap,cx,target.j);
+ if(pk&&pk!==k&&!own.of){let R=null;try{R=target||(typeof lxRichCtx==='function'?lxRichCtx(D.words[pk],cx.tr,{l:cx.l,word:cx.t,s:cx.s,oc:cx.oc}):null)}catch(_){}
   if(R&&!R.single&&R.fi!=null){const f=D.words[k],r=D.words[pk];if(snap[k]){f.s=snap[k].s;f.lv=snap[k].lv;if(snap[k].sc)f.sc=JSON.parse(JSON.stringify(snap[k].sc))}
    if(R.j==null||!(r.s==1||r.s==2)){const ov=r.s==2?5:(+r.lv||1),c0=(typeof lxRichSl==='function'&&lxRichSl({lok:pk,k}))||{};f.sl=f.sl||{};senseList(f.tr).forEach((_,q)=>{if(f.sl[q]==null)f.sl[q]=c0[q]||ov});f.sl[R.fi]=lv;f.stAt=Date.now();return null}
    if(!(pk in snap))snap[pk]=JSON.parse(JSON.stringify(r));lxSenseApply(pk,lv,snap,cx,R.j);return R.j}}
