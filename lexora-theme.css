@@ -6145,3 +6145,15 @@ button.lx-plan-row{cursor:pointer}button.lx-plan-row:active{background:var(--sof
 .lx-week .wk-d{display:block;font-style:normal;font-size:12px;opacity:.65;margin-top:2px;white-space:nowrap}
 .lx-week .wk-d.up{color:#2e9e6b;opacity:1}
 .lx-week .wk-d.dn{color:#e5484d;opacity:1}
+
+#lxCreate .lx-cpanel h3{display:flex;align-items:center;gap:6px;margin:0 0 0 10px}
+#lxCreate .lx-add-close{margin-left:auto;min-width:44px;min-height:44px;font-size:1.4rem;line-height:1;padding:0}
+#lxCreate .lx-cpanel h4{margin:5px 6px 0;color:var(--ac);font-size:.86rem}
+#lxCreate .lx-crow+h4{border-top:1px solid var(--line);padding-top:10px}
+#v .lx-pref-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+#v .lx-pref-links button{min-height:44px;min-width:0;padding:6px 3px;font-size:.88rem;white-space:normal;overflow-wrap:anywhere}
+#v .lx-sgroup[id^=lxPref]{scroll-margin-top:88px}
+#lxCreate .lx-crow{gap:9px;padding-inline:6px}
+#lxCreate .lx-crow-ico{flex-basis:40px;height:40px}
+#lxCreate .lx-crow-go{flex:0 0 16px}
+#lxCreate .lx-cpanel h3{position:sticky;top:-10px;background:var(--card);z-index:1}

@@ -11,7 +11,7 @@ function dedupeLib(){let ch=false;D.gone=Array.isArray(D.gone)?D.gone:[];const G
  if(D.texts.some(t=>G.has(t.id))){D.texts=D.texts.filter(t=>!G.has(t.id));ch=true}if((D.courses||[]).some(c=>G.has(c.id))){D.courses=D.courses.filter(c=>!G.has(c.id));ch=true}
  const byKey={};[...D.courses].sort((a,b)=>a.id<b.id?-1:1).forEach(c=>{const k=c.l+'|'+c.n;if(!byKey[k])byKey[k]=c;else{const keep=byKey[k];D.texts.forEach(t=>{if(t.c===c.id)t.c=keep.id});if(c.cover&&!keep.cover)keep.cover=c.cover;if(c.cat&&!keep.cat)keep.cat=c.cat;D.gone.push(c.id);ch=true}});
  if(ch)D.courses=D.courses.filter(c=>byKey[c.l+'|'+c.n]===c);
- const seen={},rm=new Set(),sc=t=>(t.done?1e6:0)+(t.pg||0)*10+(t.si||0)+(t.showTr?1:0);
+ const seen={},rm=new Map(),sc=t=>(t.done?1e6:0)+(t.pg||0)*10+(t.si||0)+(t.showTr?1:0);
  D.texts.forEach(t=>{
   if(!t.n||!t.id)return;
   const key=t.l+'|'+t.c+'|'+t.n,group=seen[key];
@@ -20,9 +20,35 @@ function dedupeLib(){let ch=false;D.gone=Array.isArray(D.gone)?D.gone:[];const G
   const k=lxDuplicateKey(t),p=group.rows.get(k);
   if(!p){group.rows.set(k,t);return}
   const a=sc(t)>sc(p)||(sc(t)===sc(p)&&t.id<p.id)?t:p;
-  group.rows.set(k,a);rm.add(a===t?p:t)
+  const other=a===t?p:t;
+  group.rows.set(k,a);rm.set(other,a);
+  // Keep progress on the winning lesson and fill missing content from the other copy.
+  for(const field of ['lqid','au','yt','cues','cover','dur','videoUrl','audio','ts']){
+   const v=a[field];
+   if((!v||Array.isArray(v)&&!v.length)&&other[field])a[field]=other[field]
+  }
+  if(other.trs)a.trs={...other.trs,...a.trs};
+  a.mt=Date.now()
  });
- if(rm.size){D.texts=D.texts.filter(t=>!rm.has(t));rm.forEach(t=>D.gone.push(t.id));ch=true;if(D.last&&!D.texts.some(t=>t.id===D.last))D.last=null}
+ if(rm.size){
+  const ids=new Map();
+  // Read the final survivor, including chains with three or more copies.
+  for(const t of rm.keys()){
+   const keep=seen[t.l+'|'+t.c+'|'+t.n].rows.get(lxDuplicateKey(t));
+   if(keep&&keep.id!==t.id){ids.set(t.id,keep.id);D.gone.push(t.id)}
+  }
+  D.texts=D.texts.filter(t=>!rm.has(t));ch=true;
+  const re=id=>ids.get(id)||id,unique=list=>[...new Set(list.map(re))];
+  if(D.last)D.last=re(D.last);
+  if(Array.isArray(D.recent))D.recent=unique(D.recent);
+  for(const p of [D.playlist,...Object.values(D.playlists||{})]){
+   if(!p)continue;
+   for(const z of [p,...(Array.isArray(p.lists)?p.lists:[])]){
+    if(!Array.isArray(z?.ids)||!z.ids.some(id=>ids.has(id)))continue;
+    const current=re(z.ids[z.i||0]);z.ids=unique(z.ids);z.i=Math.max(0,z.ids.indexOf(current))
+   }
+  }
+ }
  try{if(window.lqDedupeLessons&&lqDedupeLessons())ch=true}catch(e){}
  if(D.gone.length>20000)D.gone=D.gone.slice(-20000);return ch}
 const tomb=ids=>{D.gone=Array.isArray(D.gone)?D.gone:[];ids.filter(Boolean).forEach(i=>D.gone.push(i))};
