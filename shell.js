@@ -22,20 +22,24 @@
       panel.setAttribute('aria-label', title);
       panel.innerHTML = '<i class="lx-grab" aria-hidden="true"></i><h3>' +
         (imports ? '<button type="button" class="ic" id="lxImportBack" aria-label="Ekle menüsüne dön" style="min-width:44px;min-height:44px">←</button> ' : '') +
-        title + '</h3>' + (imports ?
+        title + '<button type="button" class="lx-add-close" aria-label="Kapat">×</button></h3>'  + (imports ?
         row('cards', 'Anki destesi (.apkg)', 'Cihazdan veya Google Drive’dan seç.', "lxCloseCreate();lxDataImport('anki')") +
         row('table', 'Kelime dosyası (CSV, TSV, TXT)', 'LingQ ya da başka uygulamadan dışa aktarılan dosya.', "lxCloseCreate();lxDataImport('lingq')") +
         row('clipboard', 'Kelime listesi', 'Dosya seç veya metin yapıştır.', "lxCloseCreate();lxDataImport('list')") :
       /* v1066 (M15, Pilot 27.12): metin yapıştırmak tek dokunuşla açılır */
-      row('clipboard', 'Metin yapıştır', 'Kopyaladığın metni yapıştır ya da kendin yaz.', "lxGoAdd('paste')") +
-      row('download', 'Ders içe aktar', 'Web bağlantısı, dosya veya YouTube ile ders ekle.', "lxGoAdd(null)") +
-      row('sparkles', 'Yapay zekâ ile ders üret', 'Konu ve seviye seç; Türkçe çevirili ders hazırlansın.', "lxGoAdd('ai')") +
+      '<h4>Ders oluştur</h4>' +
+      row('clipboard', 'Metin yapıştır', 'Panodan veya klavyeden.', "lxGoAdd('paste')") +
+      row('download', 'Ders içe aktar', 'Web, dosya veya YouTube.', "lxGoAdd(null)") +
+      row('sparkles', 'Yapay zekâ ile ders üret', 'Konu ve seviye seç.', "lxGoAdd('ai')") +
       /* v1029 (M15, Pilot 26.12: "artık LingQ'dan getirme yok, kütüphane var"): LingQ'dan ders getir satırı kalktı; yerine kütüphane ve güncel yazılar */
-      row('books', 'Kütüphaneden ders ekle', 'Hazır kurs ve kitaplar; sesli, seviyelerine göre.', "lxCloseCreate();go('depo')") +
-      row('newspaper', 'Güncel yazı ve video ekle', 'Bilim, teknoloji ve haber yazıları; YouTube videoları.', "lxCloseCreate();tab='lib';libSet('feed')") +
-      row('cards', 'Kelime ve deste içe aktar', 'Anki destesi ya da kelime listesi.', ''));
+      '<h4>Hazır içerik</h4>' +
+      row('books', 'Kütüphaneden ders ekle', 'Kurs, kitap veya podcast.', "lxCloseCreate();go('depo')") +
+      row('newspaper', 'Güncel yazı ve video ekle', 'Haberler ve YouTube.', "lxCloseCreate();tab='lib';libSet('feed')") +
+      '<h4>Kelimeler ve desteler</h4>' +
+      row('cards', 'Kelime ve deste içe aktar', 'Anki, CSV veya metin.', ''));
       panel.scrollTop = 0;
       const toggle = panel.querySelector(imports ? '#lxImportBack' : '.lx-crow:last-child');
+      panel.querySelector('.lx-add-close').onclick = lxCloseCreate;
       toggle.onclick = () => {
         show(!imports);
         panel.querySelector(imports ? '.lx-crow:last-child' : '#lxImportBack').focus();
