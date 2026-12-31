@@ -1005,7 +1005,7 @@ function vlModeIcon(mode){return lxIcon((mode==='page'||mode==='read')?'file':mo
 function vlSettingsIcon(){return lxIcon('gear','solo')}
 function vlMiniIcon(mini){return lxIcon(mini?'down':'up','solo')}
 function vlRewindIcon(){return vlSkipIcon(true)}
-function vlFinishCta(){const b=$('#vlFinishCta'),x=D.texts[cur],cs=x&&x.cues||[];if(!b)return;const at=window._vlEnd===x,h=cs.length?vlIdx<cs.length-1&&!at:false,was=b.hidden;b.hidden=h;/* v1099 (L39): sonda beklerken "Tekrar dinle" de çıkar */{const re=b.querySelector('.re');if(re)re.hidden=!at;b.classList.toggle('n3',at)}/* v958: biten derste düğme 'bitir' demez, bitiş ekranını açar; açılınca son cümle altında kalmaz */const d=!!(x&&x.done);if(b._d!==d){b._d=d;b.querySelector('.fin span').textContent=d?'✓ Ders bitti':'✓ Dersi Bitir';b.querySelector('.fin small').textContent=d?'Çalışma ve özet':'İlerlemeyi kaydet'}if(!h&&(was||!b._n)){const q=lxNextLes(x),e=b.querySelector('.nx');b._n=1;e.hidden=!q;if(q)e.querySelector('small').textContent=q.n||''}if(was&&!h&&!vlFree&&(D.vlMode||'scroll')==='scroll'&&vlIdx>=0)setTimeout(()=>{if(tab==='vlesson'&&!vlFree&&vlIdx===cs.length-1)try{vlShowAny(vlIdx,true)}catch(_){}},80)}
+function vlFinishCta(){const b=$('#vlFinishCta'),x=D.texts[cur],cs=x&&x.cues||[];if(!b)return;const at=window._vlEnd===x,h=cs.length?vlIdx<cs.length-1&&!at:false,was=b.hidden;b.hidden=h;if(!h)vlEndVisibility();/* v1099 (L39): sonda beklerken "Tekrar dinle" de çıkar */{const re=b.querySelector('.re');if(re)re.hidden=!at;b.classList.toggle('n3',at)}/* v958: biten derste düğme 'bitir' demez, bitiş ekranını açar; açılınca son cümle altında kalmaz */const d=!!(x&&x.done);if(b._d!==d){b._d=d;b.querySelector('.fin span').textContent=d?'✓ Ders bitti':'✓ Dersi Bitir';b.querySelector('.fin small').textContent=d?'Çalışma ve özet':'İlerlemeyi kaydet'}if(!h&&(was||!b._n)){const q=lxNextLes(x),e=b.querySelector('.nx');b._n=1;e.hidden=!q;if(q)e.querySelector('small').textContent=q.n||''}if(was&&!h&&!vlFree&&(D.vlMode||'scroll')==='scroll'&&vlIdx>=0)setTimeout(()=>{if(tab==='vlesson'&&!vlFree&&vlIdx===cs.length-1)try{vlShowAny(vlIdx,true)}catch(_){}},80)}
 /* v1212 (O95, Pilot 30.12: "sayfa modunda elle sayfayı çevirince üstteki takip numarası ve çizgisi çalışmıyor"): elle sayfa çevrilip ya da kaydırılıp çalan cümleden ayrılınca üstteki numara ve çizgi BAKILAN yeri gösterir; çalan cümleye dönünce yine çalanı. -1 = çalan yer gösterilir. */
 let _vlView=-1,_vlVw=0;
 function vlViewIdx(){try{if(tab!=='vlesson'||!vlFree||D.vlMode==='sent')return -1;const x=D.texts[cur],n=(x&&x.cues||[]).length;if(!n)return -1;const pg=D.vlMode==='page',r=vlIdx>=0?document.querySelector(`#vls .vs[data-i="${vlIdx}"],#vpage .vps[data-i="${vlIdx}"]`):null;
@@ -1055,7 +1055,28 @@ function vlActivateRow(r){
 function vlBodyHtml(x,mode){return mode==='scroll'?`<div class="vlscroll-content" id="vlscroll"><div class="vls" id="vls">${(x.cues||[]).map((q,j)=>`<div class="vs" data-i="${j}">${vlCueMarkup(x,q,j)}${lessonTranslation(x,j)?`<div class="str"${D.vtr?'':' hidden'}>${esc(lessonTranslation(x,j))}</div>`:''}</div>`).join('')}</div></div>`
  :mode==='page'?`<div class="vlpg" id="vlpagescroll"><div class="vpage" id="vpage"></div></div><div class="vpgnav" id="vpgnav"><button type="button" onclick="vlPage(-1)" aria-label="Önceki sayfa">${PGL}</button><span id="vpgn" aria-live="polite"></span><button type="button" onclick="vlPage(1)" aria-label="Sonraki sayfa">${PGR}</button></div>`
  :`<div class="vsent" id="vsent"></div>`}
+// Preserve the end padding while hiding the controls to avoid scroll jumps.
+function vlEndVisibility(){
+ const b=document.getElementById('vlFinishCta');
+ if(!b||b.hidden)return;
+ const sc=document.getElementById('vlscroll'),pg=document.getElementById('vlpagescroll');
+ let end=true;
+ if(sc)end=sc.scrollHeight-sc.clientHeight-sc.scrollTop<=4;
+ else if(pg)end=pg.scrollWidth-pg.clientWidth-pg.scrollLeft<=4;
+ else if(document.getElementById('vsent')){
+  const root=document.scrollingElement,box=document.getElementById('vsent');
+  end=vlShownIdx()>=(D.texts[cur]?.cues?.length||0)-1&&(!root||root.scrollHeight-root.clientHeight-root.scrollTop<=4||box.getBoundingClientRect().bottom<=b.getBoundingClientRect().top);
+ }
+ b.classList.toggle('away',!end);
+}
 function vlBodyBind(x,mode){
+ const cta=document.getElementById('vlFinishCta');
+ if(cta&&typeof ResizeObserver==='function'){
+  cta._endObserver?.disconnect();
+  const obs=cta._endObserver=new ResizeObserver(vlEndVisibility);
+  for(const el of document.querySelectorAll('#vlscroll,#vls,#vlpagescroll,#vsent'))obs.observe(el);
+ }
+ requestAnimationFrame(vlEndVisibility);
  if(mode==='scroll'){lxDecorateLazy($('#vls'),'.vs',x.l,vlTrOf());$('#vls').onclick=e=>{const s=e.target.closest('.w'),row=e.target.closest('.vs');if(!row)return;const q=x.cues[+row.dataset.i];
   if(s){vlTapIdx=+row.dataset.i;lxWordTap(s,row.querySelector('.vt'),q.t,x.l);return}vlSeek(+row.dataset.i)};const sc=$('#vlscroll');if(sc){sc.addEventListener('touchstart',vlTouch,{passive:true});sc.addEventListener('wheel',vlTouch,{passive:true});sc.addEventListener('touchmove',vlUserScroll,{passive:true})}}
  else if(mode==='page'){$('#vpage').onclick=e=>{if(Date.now()-(window._lxSwAt||0)<350)return;const s=e.target.closest('.w'),row=e.target.closest('.vps');if(!row)return;const q=x.cues[+row.dataset.i];if(s){vlTapIdx=+row.dataset.i;lxWordTap(s,row,q.t,x.l);return}vlSeek(+row.dataset.i)};vlPageShow(Math.max(0,vlIdx),true)}
@@ -1177,7 +1198,7 @@ function vlSentStop(cs,j){if(D.vlMode!=='sent'||D.vAutoSent!==false||D.vloop||lx
 function vlSentArm(cs,t){if(window.vlStopAt!=null||vlIdx<0||D.vAutoSent!==false)return;const e=vlSentStop(cs,vlIdx);if(e==null)return;const a=Number(cs[vlIdx]._vlA??cs[vlIdx].a??0);if(t>=a-.3&&t<e-.15)window.vlStopAt=e}
 function vlSeek(j,stopAt=null){const x=D.texts[cur],q=x&&x.cues[j];if(!q)return;const at=Number(q._vlA??q.a??0);vlFree=0;vlTapIdx=-1;vlResyncChip(false);vlHeld=false;window.vlStopAt=stopAt;window._vlLoopSkip=1;vlSeeking={at,until:Date.now()+4000};vlIdx=j;try{yp.seekTo(at,true);yp.playVideo()}catch(_){vlSeeking=null;window.vlStopAt=null}try{vlSheetTick(at)}catch(_){}vlProgress(j,x.cues.length);vlShowAny(j,true);vlCap()}
 function vlGo(d){const x=D.texts[cur],cs=x&&x.cues||[];if(!cs.length)return;if(D.vlMode==='sent'&&lxNoFollow()){const s0=vlShownIdx();if(d>0&&s0>=cs.length-1){vlFinish();return}const j=Math.min(cs.length-1,Math.max(0,s0+d));vlSentShow(j);vlProgress(j,cs.length);return}if(d>0&&vlIdx>=cs.length-1){vlFinish();return}const j=Math.min(cs.length-1,Math.max(0,(vlIdx<0?0:vlIdx)+d));vlSeek(j,vlSentStop(cs,j))}
-function vlSentShow(k){const box=$('#vsent'),x=D.texts[cur];if(!box||!x)return;vlNf={x,i:Math.max(0,k)};const q=(x.cues||[])[Math.max(0,k)];if(!q){box.innerHTML='';return}
+function vlSentShow(k){const box=$('#vsent'),x=D.texts[cur];if(!box||!x)return;vlNf={x,i:Math.max(0,k)};requestAnimationFrame(vlEndVisibility);const q=(x.cues||[])[Math.max(0,k)];if(!q){box.innerHTML='';return}
  const{lw,nw,pk}=lxSentWords(x.l,q.t,lessonTranslation(x,Math.max(0,k),'cues','tr'));
  box.innerHTML=`${vlRowHtml(x,'sent',q)}<div class="vt" data-ci="${Math.max(0,k)}"><span class="lxcl">${vlWords(q.t,x.l)}</span></div>${lessonTranslation(x,Math.max(0,k))?`<div class="str"${D.vtr?'':' hidden'}>${esc(lessonTranslation(x,Math.max(0,k)))}</div>`:''}
  ${lxSentNew(nw,x.l,q.t,lessonTranslation(x,Math.max(0,k),'cues','tr'))}${lxSentPur(pk,x.l,q.t,lessonTranslation(x,Math.max(0,k),'cues','tr'))}${lw.length?`<div class="vsw">${lw.map(([t,w,mw])=>{const cl=ctxLv(w,lessonTranslation(x,Math.max(0,k),'cues','tr'),{l:x.l,word:t,s:q.t});return`<div class="vswr" data-t="${esc(t)}"><button type="button" class="lvc l${cl}" aria-label="Kelime seviyesini değiştir">${cl}</button><div><b>${esc(t)}</b><small>${esc(ctxMean(mw||w,lessonTranslation(x,Math.max(0,k),'cues','tr'),{l:x.l,word:t,s:q.t})||cleanM(w.en)||'')}</small></div><button class="vsay" data-t="${esc(t)}" onclick="event.stopPropagation();speak(this.dataset.t,'${x.l}')">${lxIcon('speaker','solo')}</button></div>`}).join('')}</div>`:''}`;markPhrases(box,x.l);lxGlossFill(box,x.l);
@@ -1210,7 +1231,7 @@ function lxFinSet(x){const cs=x&&x.cues||[];x.fin=1;delete x.vi;if(cs.length)x.v
 // Sonda duran derste oynat = kullanıcı yeniden başlatıyor: ders baştan çalar, bitince yine bitiş ekranı gelir
 function lxFinGo(x){window._vlEnd=null;x.fin=0;delete x.vi;window._vlRe=x.id||String(cur);save()}
 function vlReadMark(now){clearTimeout(_vlRmT);const go=()=>{if(tab!=='vlesson')return;const w=(window._vlRst||0)-performance.now();if(w>0&&!now){_vlRmT=setTimeout(go,w+60);return}/* v923: kaldığın yere dönüş sürerken (ilk ~1,2 sn) ara konum 'okunan yer' diye yazılmaz */const x=D.texts[cur];if(!x||!(x.cues||[]).length||!vlFree)return;const j=vlTopRow();if(j<0)return;const t=vlPosNow(x);if(x.vi&&x.vi[0]===j&&Math.abs(x.vi[1]-t)<1)return;x.vi=[j,t];x.fin=0;if(Math.abs(t-(+x.vt||0))>1)x.vt=t;if(!now){clearTimeout(saveT);saveT=setTimeout(flushPos,400)}};if(now)go();else _vlRmT=setTimeout(go,450)}
-document.addEventListener('scroll',()=>{if(tab==='vlesson'&&vlFree){vlReadMark();vlChipWatch();vlViewProg()}},{capture:true,passive:true});
+document.addEventListener('scroll',()=>{if(tab==='vlesson')vlEndVisibility();if(tab==='vlesson'&&vlFree){vlReadMark();vlChipWatch();vlViewProg()}},{capture:true,passive:true});
 // v1017 (Pilot 26.12: "durdurup yukarı gittim, yazıyla videoyu eşleştiren düğme çıkmadı"): "çalan cümleye dön" düğmesi yalnız ses çalarken çıkıyordu.
 // Artık ses dururken de çıkar: elle kaydırılıp (ya da sayfa çevrilip) çalan/duran cümle ekrandan çıkınca görünür, cümle yeniden ekrana gelince kalkar.
 // Oynat düğmesinin davranışı aynıdır (ekrandaki yerden başlatır); kaldığın yerden sürdürmek için önce bu düğmeye basılır.
