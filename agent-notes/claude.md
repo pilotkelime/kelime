@@ -2478,3 +2478,5 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 ## v1247 ilk punto ve Çalış'ın ilk modu (D4, M12; Pilot 01.01.2027 16:55)
 - Varsayılan ders boyu tek yerde: lxRdSize() (20 / tablet 22). Ayar kaydı readerPrefs()'i bütünüyle yazdığı için eski varsayılan (17/24) 'seçilmiş' gibi kalıyordu; lxRdSizeFix cihaz başına bir kez (localStorage lexora-rdsz) konukta/yeni kullanıcıda ve tablette siler, sahibin telefonunda kayıt yoksa 17 yazar. Telefonda GÖRÜLMEDİ.
 - study-compact-settings, study-performance testleri önceden de kırık (vm'de window yok).
+
+## v1248 tablet ders yazısı 26 (D4; Pilot 17:03). lexora-rdsz '2': tablette 17/22/24 kaydı bir kez daha silinir.
