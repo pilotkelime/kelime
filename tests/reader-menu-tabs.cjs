@@ -8,7 +8,7 @@ const r=await p.evaluate(async()=>{D.lang='en';D.courses=[{id:'c1',l:'en',n:'Ani
  o.err=[];for(const k of ['learn','fc','cloze','match','test','write','dict','fast','weak']){try{openL(0);lessonStudyMode(k);await new Promise(r=>setTimeout(r,150));const t=document.getElementById('p').textContent;if(!t.trim())o.err.push(k+':boş')}catch(e){o.err.push(k+':'+e.message)}}return o});
 console.log(JSON.stringify(r));
 chk('başlık sekmeye göre',r.read==='OKUMA'&&r.lesson==='DERS'&&r.study==='ÇALIŞ'&&r.theme==='GÖRÜNÜM');
-chk('Çalış: tüm modlar aynı sırayla',r.modes==='Öğren,Kart,Boşluk,Cümle kur,Eşleştir,Test,Yaz,Dikte,Hızlı,Zayıf');
+chk('Çalış: tüm modlar aynı sırayla',r.modes==='Öğren,Kart,Test,Boşluk,Yaz,Dikte,Söyle,Cümle kur,Eşleştir,Hızlı,Zayıf');
 chk('Ders: kursa git + biten dersler',/Kurstaki derslere git/.test(r.course[0])&&/^Biten dersler$/.test(r.course[1]));
 chk('biten derslere gidildi',r.tab==='lesson'&&r.done);
 chk('her mod bu derste açılır: '+r.err.join('|'),!r.err.length);

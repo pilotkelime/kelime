@@ -160,7 +160,7 @@ function local(x,S){
  return L.sort((a,b)=>b.score-a.score).slice(0,10);
 }
 function button(x){
- return eligible(x)?'<button type="button" class="lx-btn lx-btn-secondary" style="width:100%;min-height:46px;margin-block:8px" onclick="lxCoach.open(D.texts[cur])">Ders koçu · Hatalarım, okuma ve konuşma</button>':'';
+ return eligible(x)?'<button type="button" class="lx-coachtile" onclick="lxCoach.open(D.texts[cur])">'+lxIcon('chat','solo')+'<span><b>Ders koçu</b><small>Hata, okuma, konuşma</small></span></button>':'';
 }
 function open(x){
  if(!eligible(x)||x!==D.texts[cur])return;

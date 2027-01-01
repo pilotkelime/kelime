@@ -566,3 +566,21 @@ span.lxb-x{border-color:transparent!important}button.lxb-x svg{width:22px;height
 .hzf .hzf-r p b{border-bottom:2px solid var(--ac)}
 .hzf .hzf-msg{font-size:13px;font-weight:600;overflow-wrap:anywhere}
 .hzf .hzf-msg:not(:empty){margin-top:6px}
+
+/* v1245 (L22, L30, M7, M13; Pilot 01.01.2027): Ders koçu + Gramer yan yana iki kutu; 11 çalışma modu 3 + 4 + 4, çizgi simge, sıra renkleri. Ders sonu, ders kelimeleri ve okuma ayarlarında aynı */
+.lx-pair:not(#_){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 14px}.lx-pair>button:only-child:not(#_){grid-column:1/-1}
+.lesson-study-box .lx-pair:not(#_):not(#_){margin:10px 0}
+.lx-pair>button:not(#_):not(#_):not(#_){--c:#0d7e80;display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:6px!important;width:auto!important;min-width:0;min-height:96px!important;height:auto!important;margin:0!important;padding:12px 8px!important;border-radius:16px!important;border:1.5px solid color-mix(in srgb,var(--c) 42%,transparent)!important;background:color-mix(in srgb,var(--c) 13%,var(--card,#fff))!important;color:color-mix(in srgb,var(--c) 78%,#10243d)!important;text-align:center;white-space:normal;box-shadow:none!important}
+.lx-pair>button.lx-gramtile:not(#_):not(#_):not(#_){--c:#7c3aed}
+:root[data-theme="dark"] .lx-pair>button:not(#_):not(#_):not(#_){color:color-mix(in srgb,var(--c) 45%,#fff)!important;background:color-mix(in srgb,var(--c) 24%,transparent)!important}
+.lx-pair>button:not(#_):not(#_):not(#_)>svg{width:26px!important;height:26px!important;flex:none;margin:0!important;stroke:currentColor}
+.lx-pair>button>span:not(#_){display:flex;flex-direction:column;align-items:center;gap:2px;max-width:100%;min-width:0}
+.lx-pair>button b:not(#_){font-size:16px;font-weight:800;line-height:1.2}.lx-pair>button small:not(#_){display:block;margin:0;padding:0;font-size:12px;font-weight:600;line-height:1.25;letter-spacing:0;text-transform:none;opacity:.85;color:inherit}
+.lx-st11:not(#_):not(#_){display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-auto-rows:auto;gap:8px!important}
+.lx-st11>button:not(#_):not(#_):not(#_){--c:#b45309;grid-column:span 3;display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:5px!important;width:auto!important;min-width:0;min-height:64px!important;height:auto!important;margin:0!important;padding:8px 2px!important;border-radius:14px!important;font-size:12.5px!important;font-weight:700;line-height:1.15;text-align:center}
+.lx-st11>button:nth-child(-n+7):not(#_):not(#_):not(#_){--c:#2563eb}
+.lx-st11>button:nth-child(-n+3):not(#_):not(#_):not(#_){--c:#0d7e80;grid-column:span 4;min-height:72px!important;font-size:14px!important}
+.lx-st11>button>i:not(#_):not(#_){display:grid;place-items:center;height:24px;font-size:0;color:var(--c)}:root[data-theme="dark"] .lx-st11>button>i:not(#_):not(#_){color:color-mix(in srgb,var(--c) 50%,#fff)}
+.lx-st11>button>i svg:not(#_):not(#_){width:22px!important;height:22px!important;margin:0!important;stroke:currentColor}.lx-st11>button:nth-child(-n+3)>i svg:not(#_):not(#_){width:24px!important;height:24px!important}
+.lx-st11>button>span:not(#_):not(#_){white-space:nowrap;overflow:visible;text-overflow:clip;max-width:100%}
+.lxfin .lx-fin-acts:not(#_):not(#_){margin:14px 0 0!important}

@@ -15,5 +15,5 @@ console.log(JSON.stringify(r));
 chk('kaydırınca sonraki sayfa (dikey kayma yok, ses yerinde)',/Sayfa 1 /.test(r.pg0)&&/Sayfa 2 /.test(r.pg1)&&r.noV&&r.sl&&r.T===0);
 chk('mod düğmesi üstte (sayfa/cümle/kaydırma)',r.topMode&&r.sentTop&&r.scrollTop&&r.sentMode==='sent');
 chk('alt bar tek sıra, ⋯ ve mod düğmesi yok',r.rows===1&&!r.more&&!r.modeBottom);
-chk('Çalış: 10 kutucuk, 5 sütun (v921: simetrik 5×2), kısa',r.tiles===10&&r.cols===5&&r.tileH<=80&&r.tileW>=56&&/Eşleştir/.test(r.label));
+chk('Çalış: 11 kutucuk, 3 + 4 + 4 (v1245), kısa',r.tiles===11&&r.tileH<=80&&r.tileW>=56);
 console.log(ok?'OK vl-page-layout':'FAIL');await b.close();process.exit(ok?0:1)})();

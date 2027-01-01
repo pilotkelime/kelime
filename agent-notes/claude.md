@@ -2470,3 +2470,7 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - thumbOf/coverOf: src 'hatalar' ve c.hx her zaman LX_HX_COV (kapak-hatalarim.jpg, CORE'da). t.cover kaydı silinmez, yalnız gösterilmez; otomatik kapak araması ders adını Wikipedia'da arıyordu. Kaynak tools/kapak-hatalarim/kapak.svg + ciz.cjs.
 - lessonStats / lxCourseGen: ad elemesi s2 için de yapılır (c<3). 69 akış metninde (en, de) ekran rengiyle karşılaştırıldı: fazla beyaz 190 → 0. Ana sayfadaki 'Bilinen' (knownRoots) değişmedi.
 - Tanıtım (D5) büyütülmeyecek, Pilot haber verince sürer. Telefonda GÖRÜLMEDİ.
+
+## v1245 ders sonu düzeni (L22, L30, G9; Pilot 01.01.2027 16:13)
+- lxPairHtml(x,on): .lx-pair içinde lxCoach.button + lxGramTile; .lx-st11: 11 mod 12 sütunlu ızgarada 3+4+4. LX_STUDY_TILES artık [mod, simge adı]; sıra değişti, yeni mod eklenirse ızgara ve ders-sonu-duzen testi birlikte güncellenir. lw penceresinde Gramer'e lxGramTile tıklaması data-study ile.
+- Önceki sürümde de düşen testler: ders-sonu-seri-rozet-v1201 (ayın 1'inde işaret sayısı), lesson-actions-v796, finished-stays-end-v958. Telefonda GÖRÜLMEDİ.

@@ -87,6 +87,13 @@
     pin: '<path d="M12 13V21" fill="none" stroke="#7b8794" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="8" r="5.7" fill="#e53935" stroke="#b3261e" stroke-width="1"/><circle cx="10" cy="6" r="1.6" fill="#fff" fill-opacity=".6" stroke="none"/>',
     // v990 (Pilot 26.12): 'bu cümlede' ve Cümlelerim simgesi iğne değil, içinde iki satır yazı olan konuşma balonu (iğne harita/konum düşündürüyordu)
     sentence: '<path d="M6 4.5h12a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-6.5L7 20v-3.5H6a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3Z"/><path d="M7.5 9h9M7.5 12.5h5.5"/>',
+    // v1245 (L22): çalışma modlarının simgeleri (emoji yerine, M13)
+    cap: '<path d="M12 5 2.500 9.500 12 14l9.500-4.500L12 5Z"/><path d="M6.500 11.500v4.300c1.500 1.600 3.400 2.400 5.500 2.400s4-.8 5.500-2.400v-4.300"/><path d="M21.500 9.500v5"/>',
+    blank: '<path d="M2.500 12h3.500M18 12h3.500"/><rect x="8" y="7.500" width="8" height="9" rx="1.800" stroke-dasharray="2.600 2.400"/>',
+    blocks: '<rect x="3" y="13.500" width="8" height="6" rx="1.400"/><rect x="13" y="13.500" width="8" height="6" rx="1.400"/><rect x="8" y="5" width="8" height="6" rx="1.400"/>',
+    puzzle: '<path d="M4.500 8.500h4a2.300 2.300 0 1 1 4.500 0h4v4a2.300 2.300 0 1 1 0 4.500v3.500H4.500v-4a2.300 2.300 0 1 0 0-4.500v-3.500Z"/>',
+    bolt: '<path d="M13.500 2.800 5 13.500h6l-.8 7.700L19 10.500h-6l.5-7.700Z"/>',
+    dumbbell: '<path d="M8.500 12h7"/><rect x="5" y="6.500" width="3.500" height="11" rx="1.400"/><rect x="15.500" y="6.500" width="3.500" height="11" rx="1.400"/><path d="M2.500 9.800v4.400M21.500 9.800v4.400"/>',
     bulb: '<path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.7 10.7c.8.6 1.2 1.4 1.2 2.3h5c0-.9.4-1.7 1.2-2.3A6 6 0 0 0 12 3Z"/>'
   };
   // v826: resim hatası kırmızı, metin hatası sarı bayrak (kare emoji yerine gerçek bayrak)

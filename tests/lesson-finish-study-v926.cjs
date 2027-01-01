@@ -11,7 +11,7 @@ await p.evaluate(([L,kind])=>{D.lang=L;const lw='court statute liability provisi
 await p.evaluate(k=>openL(0,k==='metin'),kind);await p.waitForTimeout(500);
 const base=await p.evaluate(()=>lxRouteDepth);
 const fin=()=>p.evaluate(k=>{D.rdAutoKnown=false;k==='ses'?vlFinish():lessonDone(0)},kind);await fin();await p.waitForTimeout(400);
-const small=await p.evaluate(()=>document.querySelector('.lx-fin-study>small').textContent);assert(/12 kelime/.test(small),L+kind+': '+small);
+const small=await p.evaluate(()=>[...document.querySelectorAll('.lx-fin-study>small')].pop().textContent);assert(/12 kelime/.test(small),L+kind+': '+small);
 const snap=()=>p.evaluate(()=>({tab,fin:!!document.querySelector('.lx-fin-study'),depth:lxRouteDepth,lws:!!lessonWordStudy}));
 assert.equal(await p.locator('.lx-fin-tiles button:not([disabled])').count(),11);
 for(const m of ['learn','fc','match','test','cloze','build','write','dict','fast','weak']){
