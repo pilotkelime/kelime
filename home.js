@@ -224,25 +224,57 @@
     const top = gap[0] || weak[0] || null;
     return { done: S.dd === dk, tp: top && top.id, name: top && top.name };
   }
+  // v1251 (M19, Pilot 01.01.2027: "kullanıcı ne yapacağını bilmiyorsa senin önerilerinle hareket edebilsin"; "Bugünkü planla entegre et, ikisi ayrı olursa fazladan olur"): "Sıradaki adım" ayrı bir kart DEĞİLDİR, Bugünkü plan kartının en üstündeki tek öneridir.
+  // Planın yapılmamış işlerinden sırası gelen büyük gösterilir (neden + Başla); öteki işler altında durum satırı olarak kalır, aynı iş kartta iki kez yazmaz. "Başka öner" sıradaki yapılmamış işe geçer. Hesap cihazdadır, yapay zekâ çağrılmaz (O73).
+  function lxPlanLesson(l) {
+    const last = typeof lxLastLesson === 'function' ? lxLastLesson(l) : null;
+    if (last && !last.done) return { t: last, half: !!(last.pg || last.si || last.vt) };
+    const nx = last && typeof lxContNext === 'function' ? lxContNext(last) : null;
+    return nx ? { t: nx, next: 1 } : null;
+  }
+  function lxPlanStory(l) {
+    const a = (D.texts || []).filter((t) => t && t.l === l && t.src === 'hikaye' && !t.hkPod && Date.now() - (t.at || 0) < 3 * 864e5).sort((x, y) => (y.at || 0) - (x.at || 0))[0];
+    return a ? { t: a, seen: !!(a.done || a.pg || a.si) } : null;
+  }
+  function lxPlanSteps(l, dk, due) {
+    const rd = typeof dayVal === 'function' ? (dayVal(dk, 'rd', l) || 0) + (dayVal(dk, 'lt', l) || 0) : 0;
+    const g = lxPlanGram(l), m = lxPlanMist(l), L = lxPlanLesson(l), S = lxPlanStory(l), n = (x) => x.toLocaleString('tr');
+    const rows = [
+      { id: 'rev', t: 'Tekrar', d: !due, m: due ? n(due) + ' kart bekliyor' : 'Bugünün kartları bitti', why: 'Zamanı gelen kartlar bugün tekrar edilirse unutulmaz.', stat: 1 },
+      { id: 'les', t: 'Ders', d: rd > 0, m: rd > 0 ? 'Bugün okudun' : L ? (L.next ? 'Sıradaki ders: ' : L.half ? 'Kaldığın yerden: ' : 'Dersin: ') + L.t.n : 'Kaldığın dersten biraz oku', why: L ? (L.half ? 'Yarım kalan dersini bitir.' : L.next ? 'Kursun sıradaki dersi.' : 'Bugün biraz oku ya da dinle.') : 'Kütüphaneden bir ders seç.', stat: 1, half: !!(L && L.half) },
+    ];
+    if (g) rows.push({ id: 'gram', t: 'Gramer', d: g.done, m: g.done ? 'Bugün tur yaptın' : g.name ? 'Zayıf konu: ' + g.name : 'Kısa bir tur', why: g.name ? 'En çok zorlandığın konudan kısa bir tur.' : 'Birkaç soruluk kısa bir tur.' });
+    rows.push({ id: 'mist', t: 'Dünkü hatalar', d: !m.keys.length, m: !m.all ? 'Dün hata yok' : m.keys.length ? n(m.keys.length) + ' kelime yeniden çalışılacak' : 'Hepsini bugün yeniden çalıştın', why: 'Dün yanıldığın kelimeler, taze iken bir kez daha.' });
+    if (S) rows.push({ id: 'story', t: 'Sana özel hikâye', d: S.seen, m: S.seen ? 'Okudun: ' + S.t.n : S.t.n, why: 'Zayıf kelimelerin ve hataların kısa bir hikâyede.' });
+    return rows;
+  }
+  // Sıra: yarım ders → tekrar → dünkü hatalar → özel hikâye → gramer → (yeni) ders
+  function lxPlanNext(rows) {
+    const todo = ['les', 'rev', 'mist', 'story', 'gram'].map((id) => rows.find((r) => r.id === id && !r.d)).filter(Boolean);
+    const les = todo.find((r) => r.id === 'les');
+    if (les && !les.half) { todo.splice(todo.indexOf(les), 1); todo.push(les); }
+    if (!todo.length) return { todo, cur: null };
+    const sk = window._lxPlanSkip && window._lxPlanSkip.d === (typeof dkey === 'function' ? dkey() : '') ? window._lxPlanSkip.n : 0;
+    return { todo, cur: todo[sk % todo.length] };
+  }
+  window.lxPlanOther = function () { const d = typeof dkey === 'function' ? dkey() : ''; const o = window._lxPlanSkip && window._lxPlanSkip.d === d ? window._lxPlanSkip : { d, n: 0 }; o.n++; window._lxPlanSkip = o; draw(); };
   window.lxPlanGo = function (kind) {
     const l = typeof lang === 'function' ? lang() : D.lang, deck = '@L:' + l;
+    if (kind === 'rev') { go('rev'); return; }
+    if (kind === 'les' || kind === 'story') { const x = kind === 'story' ? lxPlanStory(l) : lxPlanLesson(l), i = x ? D.texts.indexOf(x.t) : -1; if (i >= 0) openL(i); else { try { libSet('cont'); } catch (e) { go('lib'); } } return; }
     if (kind === 'gram') { const g = lxPlanGram(l); window.__grFocus = g && g.tp ? { l, tp: g.tp } : null; studyDeckOpen(encodeURIComponent(deck)); mode = 'gram'; q = null; draw(); return; }
     const m = lxPlanMist(l), ws = m.keys.map((k) => D.words[k]).filter(Boolean);
     if (!ws.length) return;
     studyDeckOpen(encodeURIComponent(deck)); window.lxPlanOnly = { d: deck, w: new Set(ws) }; mode = 'learn'; q = null; draw();
   };
   function lxPlanHtml(l, dk, due) {
-    const rd = typeof dayVal === 'function' ? (dayVal(dk, 'rd', l) || 0) + (dayVal(dk, 'lt', l) || 0) : 0;
-    const g = lxPlanGram(l), m = lxPlanMist(l), n = (x) => x.toLocaleString('tr');
-    const rows = [
-      { t: 'Tekrar', d: !due, m: due ? n(due) + ' kart bekliyor' : 'Bugünün kartları bitti' },
-      { t: 'Ders', d: rd > 0, m: rd > 0 ? 'Bugün okudun' : 'Kaldığın dersten biraz oku' },
-    ];
-    if (g) rows.push({ t: 'Gramer', d: g.done, m: g.done ? 'Bugün tur yaptın' : g.name ? 'Zayıf konu: ' + g.name : 'Kısa bir tur', go: g.done ? '' : 'gram' });
-    rows.push({ t: 'Dünkü hatalar', d: !m.keys.length, m: !m.all ? 'Dün hata yok' : m.keys.length ? n(m.keys.length) + ' kelime yeniden çalışılacak' : 'Hepsini bugün yeniden çalıştın', go: m.keys.length ? 'mist' : '' });
+    const rows = lxPlanSteps(l, dk, due), nx = lxPlanNext(rows), cur = nx.cur;
     const dn = rows.filter((r) => r.d).length, all = dn === rows.length;
-    const row = (r) => { const inner = `<span class="lx-plan-st" aria-hidden="true">${r.d ? lxIcon('check', 'solo') : ''}</span><span class="lx-plan-tx"><b>${lxEsc(r.t)}</b><small>${lxEsc(r.m)}</small></span>`; return r.go ? `<button type="button" class="lx-plan-row${r.d ? ' done' : ''}" data-plan="${r.go}" onclick="lxPlanGo('${r.go}')" aria-label="${lxEsc(r.t + ': ' + r.m)}">${inner}<span class="lx-chev" aria-hidden="true">›</span></button>` : `<div class="lx-plan-row${r.d ? ' done' : ''}" role="listitem" aria-label="${lxEsc(r.t + ': ' + r.m + (r.d ? ', bitti' : ''))}">${inner}</div>`; };
-    return `<section class="lx-plan${all ? ' all' : ''}" aria-label="Bugünkü plan"><div class="lx-plan-h"><b>${all ? 'Bugünkü plan tamam' : 'Bugünkü plan'}</b><span>${dn} / ${rows.length}</span></div><div class="lx-plan-rows" role="list">${rows.map(row).join('')}</div></section>`;
+    const row = (r) => { const inner = `<span class="lx-plan-st" aria-hidden="true">${r.d ? lxIcon('check', 'solo') : ''}</span><span class="lx-plan-tx"><b>${lxEsc(r.t)}</b><small>${lxEsc(r.m)}</small></span>`; return !r.d && !r.stat ? `<button type="button" class="lx-plan-row" data-plan="${r.id}" onclick="lxPlanGo('${r.id}')" aria-label="${lxEsc(r.t + ': ' + r.m)}">${inner}<span class="lx-chev" aria-hidden="true">›</span></button>` : `<div class="lx-plan-row${r.d ? ' done' : ''}" role="listitem" aria-label="${lxEsc(r.t + ': ' + r.m + (r.d ? ', bitti' : ''))}">${inner}</div>`; };
+    const L = all ? lxPlanLesson(l) : null;
+    const next = cur ? `<div class="lx-plan-next" data-next="${cur.id}"><span class="lx-plan-tag">Sıradaki adım</span><b>${lxEsc(cur.t + (cur.m ? ': ' + cur.m : ''))}</b><small>${lxEsc(cur.why)}</small><div class="lx-plan-act"><button type="button" class="lx-plan-start" onclick="lxPlanGo('${cur.id}')" aria-label="${lxEsc('Başla: ' + cur.t)}">Başla</button>${nx.todo.length > 1 ? '<button type="button" class="lx-plan-other" onclick="lxPlanOther()">Başka öner</button>' : ''}</div></div>` : L && L.t ? `<div class="lx-plan-next more" data-next="more"><span class="lx-plan-tag">İstersen devam et</span><b>${lxEsc(L.t.n)}</b><small>Bugünün planı bitti. Canın isterse bir ders daha.</small><div class="lx-plan-act"><button type="button" class="lx-plan-start" onclick="lxPlanGo('les')" aria-label="Dersi aç">Aç</button></div></div>` : '';
+    const rest = rows.filter((r) => r !== cur);
+    return `<section class="lx-plan${all ? ' all' : ''}" aria-label="Bugünkü plan"><div class="lx-plan-h"><b>${all ? 'Bugünkü plan tamam' : 'Bugünkü plan'}</b><span>${dn} / ${rows.length}</span></div>${next}<div class="lx-plan-rows" role="list">${rest.map(row).join('')}</div></section>`;
   }
 
   window.lxRenderHome = function lxRenderHome() {
