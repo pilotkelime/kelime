@@ -47,6 +47,7 @@ async function serve(){if(window.lxDrvOk&&!lxDrvOk())return 0;const ek=lxGuest.d
    if(!P.has(String(x.owners?.[0]?.emailAddress||'').toLowerCase())||+x.size>2e6)continue;
    let j=null;try{j=await(await media(t,x.id)).json()}catch(e){continue}
    if(!j||j.format!==FMT||!j.w||typeof j.w!=='object')continue;for(const[k,H]of Object.entries(j.w).slice(0,MAXK))if(/^[a-z]{2}:/.test(k)&&Array.isArray(H))for(const h of H)if(/^[0-9a-z]{6}$/.test(h||''))Q.set(k.slice(0,2)+h,[k,h])}
+ /* R45: konukların istediği kutular; resmi hiçbir yerde olmayanı Gemini listesi çizdirir (deporesim.js) */{const W={};let c=0;for(const[id,[k]]of Q){if(++c>MAXK)break;W[id]=k}const was=JSON.stringify(S.want||{});S.want=W;if(JSON.stringify(W)!==was){wr(SK,S);try{window.lxGemOut&&setTimeout(()=>lxGemOut.send(false,true),4000)}catch(e){}}}
  // Önce yeni istekler, sonra daha önce gönderilmiş resimlerin güncellemeleri.
  for(const id in sent)if(!Q.has(id))Q.set(id,[sent[id][0],id.slice(2)]);
  const J=[];for(const[id,[k,h]]of Q){const w=Object.prototype.hasOwnProperty.call(D.words,k)?D.words[k]:null;if(!root(k,w)||lxFl(w,1))continue;let I;try{I=lxSlotInfo(w)}catch(e){continue}const j=I.findIndex(s=>s.ex&&lxSlotHash(k,s.ex)===h),im=j<0?'':I[j].img;
@@ -59,5 +60,5 @@ async function run(force){if(busy||!ok()||!quiet())return null;const g=gst(),now
  let n=0;try{n=await take()}finally{if(await ask())retryUntil=Date.now()+180000}
  return n}catch(e){if(g)retryUntil=Date.now()+90000;return null}finally{busy=false;if(queued){queued=false;wake()}}}
 setTimeout(()=>run(),8000);setInterval(()=>run(),30000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>run(),6000)});
-window.lxKonukResim={run:()=>run(true),wake,want,RX};
+window.lxKonukResim={run:()=>run(true),wake,want,RX,wanted:()=>gst()?{}:rd(SK).want||{}};
 })();
