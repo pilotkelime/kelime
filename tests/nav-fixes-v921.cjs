@@ -20,8 +20,8 @@ for(const l of ['en','de','ru']){
  await p.evaluate(()=>goCourses());await W(300);assert.notEqual(await p.evaluate(()=>getComputedStyle(document.getElementById('plToggle')).display),'none',l+' plToggle kitaplık');
  // 1 + 5
  await p.evaluate(()=>go('home'));await W(400);
- const fit=await p.evaluate(()=>{const c=document.querySelector('.lx-cta'),s=c.querySelector('span'),e=document.querySelector('.lx-level-copy em');const r=s.getBoundingClientRect(),cr=c.getBoundingClientRect();return{cta:c.textContent.trim(),in:r.left>=cr.left-1&&r.right<=cr.right+1&&s.scrollWidth<=s.clientWidth+1,em:e?e.scrollWidth<=e.clientWidth+1:true}});
- assert(/^Tekrara başla · \d+ kart$|^Bugünün tekrarı bitti$/.test(fit.cta),l+' cta yazısı: '+fit.cta);assert(fit.in&&fit.em,l+' ana sayfa yazıları sığar '+JSON.stringify(fit));
+ const fit=await p.evaluate(()=>{const c=document.querySelector('.lx-plan-next[data-next=rev]')||document.querySelector('.lx-plan [data-plan=rev]'),s=c.querySelector('b'),e=document.querySelector('.lx-level-copy em');const r=s.getBoundingClientRect(),cr=c.getBoundingClientRect();return{cta:c.textContent.trim(),in:r.left>=cr.left-1&&r.right<=cr.right+1&&s.scrollWidth<=s.clientWidth+1,em:e?e.scrollWidth<=e.clientWidth+1:true}});
+ assert(/Tekrar:? ?(\d+ kart bekliyor|Bugünün kartları bitti)/.test(fit.cta),l+' plan tekrar yazısı: '+fit.cta);assert(fit.in&&fit.em,l+' ana sayfa yazıları sığar '+JSON.stringify(fit));
  if(await p.evaluate(()=>!!document.querySelector('.lx-wotd-main'))){await tapEl('.lx-wotd-main');
   if(await p.evaluate(()=>document.body.classList.contains('reviewing'))){assert(await p.evaluate(()=>!!lxBackTarget()),l+' tek kart: geri hedefi');await p.keyboard.press('Escape');await W(300);
    assert.deepEqual(await p.evaluate(()=>[document.body.classList.contains('reviewing'),!!rv,getComputedStyle(document.getElementById('nav')).display!=='none',!!document.querySelector('.lx-wotd-main')]),[false,false,true,true],l+' tek karttan geri: ana sayfa + alt menü')}

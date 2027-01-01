@@ -19,7 +19,7 @@ for(const l of['en','de'])for(const th of['light','dark']){const id=[W,l,th].joi
    sw:document.scrollingElement.scrollWidth,pr:R(pl).right,pl:R(pl).left,iw:innerWidth,rh:[...document.querySelectorAll('.lx-plan-row')].map(r=>R(r).height)}});
  assert(m.has&&m.after&&m.before,id+' plan kartı: özetten sonra, günün kelimesinden önce');
  assert.deepEqual(m.nx.slice(0,4),['rev','Tekrar: 12 kart bekliyor',true,true],id+' sıradaki adım: '+JSON.stringify(m.nx));assert(m.nx[4]>=44,id+' Başla düğmesi yüksekliği');assert.equal(m.rows.length,3,id+' öneri olan iş satırlarda yeniden yazmaz');assert.match(m.head,/Bugünkü plan\s*0 \/ 4/,id+' başlık '+m.head);
- assert.deepEqual(m.rows.map(r=>r[0]),['DIV','BUTTON','BUTTON'],id+' ders yalnız durum');
+ assert.deepEqual(m.rows.map(r=>r[0]),['BUTTON','BUTTON','BUTTON'],id+' v1252 (M20): yapılmamış her satır dokununca açılır');
  assert.match(m.rows[0][2],/Ders\s*Dersin: Lesson/);
  assert.match(m.rows[1][2],/Zayıf konu: /,id+' gramer: '+m.rows[1][2]);assert.match(m.rows[2][2],/3 kelime yeniden/,id+' dünkü hatalar: '+m.rows[2][2]);
  assert(m.sw<=m.iw&&m.pl>=0&&m.pr<=m.iw,id+' taşma yok');assert(m.rh.every(h=>h>=44),id+' satır yüksekliği');

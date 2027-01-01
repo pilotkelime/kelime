@@ -6192,3 +6192,9 @@ body.no-pnS :is(#txt,#vls,#vpage,#vsent) .w.sa.nm-x.hasgl:not([data-nmp]):not(.p
 .lx-plan-next.more{background:var(--soft);border-color:transparent}
 .lx-plan-next+.lx-plan-rows .lx-plan-row:first-child{border-top:0}
 
+/* v1252 (M20): "Tekrara başla" özet kartından kalktı (Bugünkü planda); halka sayının soluna geçti, kart kısaldı */
+.lx-hero{grid-template-columns:auto minmax(0,1fr) minmax(0,auto);grid-template-areas:"title title chip" "ring count chip" "ring meta chip" "stats stats stats"}
+.lx-ring-wrap{width:54px;height:54px;flex:0 0 54px;margin-top:8px;align-self:center}
+.lx-ring-wrap .lx-ring-val{font-size:.78rem}
+.lx-hero-count{align-self:end;margin-top:8px;font-size:1.04rem}
+.lx-hero-meta{align-self:start}

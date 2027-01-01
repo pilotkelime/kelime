@@ -9,13 +9,13 @@ const r=await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),
  goHome();await w(200);document.querySelector('#nav .nv-lib').click();await w(300);byText('.lib-kinds button',/Keşfet/).click();await w(300);byText('.kf-two button',/Güncel/).click();await w(300);o.fd=libView;o.fdTab=tab;
  go('home');await w(200);o.goHomeTab=tab;
  go('settings');await w(300);const row=[...document.querySelectorAll('#v .lx-setrow')].find(b=>/Tekrar ve deste ayarları/.test(b.textContent));row.click();await w(300);const d=document.querySelector('#v details.box');o.deckOpen=!!(d&&d.open&&d.querySelector('#c1'));o.revTab=tab;
- goHome();await w(300);const c=document.querySelector('.lx-cta'),s=c&&c.querySelector('span');o.cta=c&&s?{fits:s.scrollWidth<=s.clientWidth+1&&s.getBoundingClientRect().right<=c.getBoundingClientRect().right-4}:null;
+ goHome();await w(300);const c=document.querySelector('.lx-plan-next')||document.querySelector('.lx-plan [data-plan=rev]'),s=c&&c.querySelector('b');o.cta=c&&s?{fits:s.scrollWidth<=s.clientWidth+1&&s.getBoundingClientRect().right<=c.getBoundingClientRect().right-4}:null;
  return o});
 console.log(JSON.stringify(r));
 chk("Lexora'ya dön → ana sayfa (lib/home), adfull kalkar",r.exitTab==='lib'&&r.exitView==='home'&&r.homeShown&&r.noCards&&!r.adfull);
 chk('sonrasında kütüphaneden Playlist ve Güncel açılır',r.pl==='playlist'&&r.plTab==='lib'&&r.fd==='feed'&&r.fdTab==='lib');
 chk("go('home') geçersiz sekme bırakmaz",r.goHomeTab==='lib');
 chk('Tekrar ve deste ayarları → deste ayarları açık',r.deckOpen&&r.revTab==='rev');
-chk('Tekrara başla yazısı düğmeye sığar',r.cta&&r.cta.fits);
+chk('Plan önerisinin yazısı kutuya sığar (v1252: Tekrara başla planda)',r.cta&&r.cta.fits);
 chk('hata yok',!errs.length);
 console.log(ok?'OK button-fixes-669':'FAIL');await b.close();process.exit(ok?0:1)})();
