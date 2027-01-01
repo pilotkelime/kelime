@@ -35,6 +35,7 @@ rset:['gear','Ders ayarları','Bu ekranın ayarları.',[['text','Okuma: yazı bo
 'st-dict':['headphones','Dikte','Dinle ve duyduğunu yaz.',[['bulb','İpucu düğmesi anlamı gösterir.']]],
 'st-fast':['flame','Hızlı','Süre dolmadan doğru anlama dokun.',[]],
 'st-weak':['target','Zayıf','En çok zorlandığın kelimeler önce gelir.',[]],
+'st-say':['mic','Söyle','Türkçesini duy, kelimeyi sesli söyle.',[['speaker','Mikrofon açılmazsa yazarak da cevap verebilirsin.']]],
 'st-gram':['bulb','Gramer','On kısa soru; seviyene göre zorlaşır.',[['bulb','Yanlış seçince nedeni hemen yazar.']]]};
 window.LX_TOUR=S;
 const vis=e=>!!(e&&e.isConnected&&e.offsetHeight>0&&e.innerHTML.trim());
