@@ -3,7 +3,12 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- No files claimed after the lesson preparation release.
+- No files claimed after the lesson coach release.
+
+## v1227 · Lesson coach
+- Added on-device mistake practice and guided reading/speech. The existing Claude routine keeps base preparation. The hourly ChatGPT backup handles coach jobs and review. Gemini requires local opt-in. Never route a background job to the paid Claude API.
+- Coach drafts require a different reviewer before scoring. Original lesson audit is sampled and informational, except for matched excluded grammar questions. No live provider or Android microphone test. See tools/coach/REVIEW.md.
+- Guide updated in repository. Separate Claude artifact not editable here.
 
 ## v1226 · Local lesson preparation
 - User choices and reviewed examples guide contextual suggestions. Local review, grammar practice and cloze filtering are available without a provider. Automatic mode retries missing grammar jobs.
