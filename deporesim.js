@@ -43,5 +43,8 @@ async function take(){if(busy||gst()||typeof D==='undefined'||!window.booted||no
   const its=J.filter(x=>x.img).map(x=>({k:x.k,w:x.w,j:x.j,img:x.img}));if(!its.length||!lxDrv.calm())return 0;
   const r=await window.lxRepairGuard(()=>lxSlotCommit(its,async nm=>B.get(nm)));return r.imgs||0}catch(e){return 0}finally{busy=false}}
 setTimeout(take,45000);setInterval(take,5*60000);
-window.lxDepoResim={extra,own,put,flag,take,index};
+// v1228: depo ekranı resmi sözlüğe eklemeden gösterir; yalnız açılan kartın resmi iner, telefona kaydedilmez
+const ids=()=>({ids:rd().ids,redo:redo()});
+async function peek(l,h){const t=await lxDrv.ftok(false),H={headers:{Authorization:'Bearer '+t}},r=await lxDrv.getAgain(A+'?q='+q("'"+lxGuest.dir.ek+"' in parents and name contains 'lexora-resim-"+l+'-'+h+"' and trashed=false")+'&fields='+q('files(id,name,mimeType)'),H);if(!r.ok)throw new Error('Drive yanıtı '+r.status);const f=((await r.json()).files||[])[0];if(!f)return null;const g=await lxDrv.getAgain(A+'/'+f.id+'?alt=media',H);if(!g.ok)throw new Error('Drive yanıtı '+g.status);const b=await g.blob();return b.size>200?new Blob([b],{type:/^image\//.test(f.mimeType||'')?f.mimeType:'image/jpeg'}):null}
+window.lxDepoResim={extra,own,put,flag,take,index,ids,peek,refresh:async()=>index(await lxDrv.ftok(false),true)};
 })();
