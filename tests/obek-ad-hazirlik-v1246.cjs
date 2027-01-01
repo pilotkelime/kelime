@@ -1,0 +1,26 @@
+// O98, O99 (Pilot 01.01.2027): soluk zeminli öbek önerisinin Türkçesi boş kalmaz; kelime satırındaki özel ad (Carlton) pembe olur. Elle yol (ChatGPT, Gemini, Claude) ve ajan aracı (anlam.py) aynı kuralı taşır.
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright'),assert=require('assert'),fs=require('fs'),cp=require('child_process'),path=require('path');
+(async()=>{const b=await chromium.launch(),p=await(await b.newContext({viewport:{width:412,height:860},serviceWorkers:'block'})).newPage(),er=[];p.on('pageerror',e=>/YT|allow-same|serviceWorker/.test(e.message)||er.push(e.message));await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&window.lxCumAnlam);
+const r=await p.evaluate(async()=>{setAppLang('en');await lxCmnLoad('en');await fqLoad('en');await lxPhSugLoad('en');D.words={};D.pn={};D.phX={};D.phNo={};D.ctxSense={};D.anPrep={};D.nmX={};
+ const S=['She worked in the end of the building near the old river.','Rod Ashman was an Australian footballer for Carlton in the city.'];D.courses=[{id:'c',l:'en',n:'K'}];D.texts=[{id:'t',l:'en',c:'c',n:'A',t:S.join(' '),trs:{0:'Binanın ucunda çalıştı.',1:'Rod Ashman, Carlton için oynayan Avustralyalı bir futbolcuydu.'}}];cur=0;DV++;
+ const x=D.texts[0],it=S.flatMap(s=>s.replace(/\./g,'').split(' ').map(w=>({k:ctxSenseKey('en',w,s),w,s,T:[]}))),tr=S.map((s,i)=>({x:'t',k:'s',i,s,tr:x.trs[i]}));D.anPrep.man={id:'t',it,nm:[],tr,end:2,len:2};
+ const tx=lxCumAnlam.manText(x,it,[],tr),g=lxPhGuess('en',S[0]).map(m=>m.sf),ci=it.findIndex(a=>a.w==='Carlton')+1;
+ const ans=it.map((a,i)=>i+1===ci?`${ci} | ad | - | Avustralya futbol kulübü`:`${i+1} | 0 | deneme`).join('\n')+'\nA1 | öbek | in the end | sonunda';
+ const ap=lxCumAnlam.manApply(ans);return{tx,g,ap,pn:D.pn['en:Carlton'],nm:D.nmX['en:Carlton'],ph:lxPhXTr('en','in the end')}});
+assert(r.g.some(t=>/^in the end$/i.test(t)),'öneri var '+JSON.stringify(r.g));
+assert(/NO Turkish meaning yet/.test(r.tx)&&/S1: in the end/.test(r.tx),'elle istekte Türkçesi olmayan öbek sorulur');assert(/number \| ad \| Turkish form or -/.test(r.tx)&&/Beninese → Beninli/.test(r.tx),'elle istekte özel ad kuralı');
+assert(r.ap&&r.ap.n>0,JSON.stringify(r.ap));assert.equal(r.pn,1,'Carlton pembe');assert.equal(r.nm&&r.nm.i,'Avustralya futbol kulübü',JSON.stringify(r.nm));assert.equal(String(r.ph).split('|')[0],'sonunda');
+// O100: soluk zeminli önerinin anlamı, kelime altı anlam açıkken her modda yazar (Sarı modda da; içinde sarı kelime olmasa da). Kapalıyken yazmaz.
+for(const[mode,want]of[['learn',1],['blue',1],['all',1],['off',0]]){const g=await p.evaluate(async mode=>{const w=ms=>new Promise(r=>setTimeout(r,ms));D.words={};D.ctxSense={};D.nmX={};D.pn={};D.phX={};lxPhXAdd('en','country of citizenship','vatandaşlık ülkesi');lxPhXAdd('en','if applicable','varsa');lxPhXAdd('en','noted for','ile tanınan');window.lxGlossAsk=()=>Promise.resolve('');for(const k of['country','citizenship','applicable','noted'])D.words['en:'+k]={w:k,l:'en',s:2,lv:1,tr:'x',en:'x',hint:'h',ex:'e'};
+ D.readerPrefs={...(D.readerPrefs||{}),gloss:mode,phSug:true,glossAi:false};DV++;D.texts=[{id:'g'+mode,l:'en',c:'c',n:'D',t:'Name, age, country of citizenship at birth, subsequent nationality (if applicable), what subject was noted for.',trs:{0:'x'}}];D.rdMode0='sent';tab='lib';draw();openL(0,true);for(let i=0;i<40&&!lxPhSugReady('en');i++)await w(100);await w(1300);
+ const q=t=>{const e=[...document.querySelectorAll('#txt .w')].find(e=>e.textContent===t);return e?[e.dataset.phs||'',e.dataset.gl||'']:null};return[q('country'),q('if'),q('noted')]},mode);
+ assert.deepEqual(g,want?[['country of citizenship','vatandaşlık ülkesi'],['if applicable','varsa'],['noted for','ile tanınan']]:[['country of citizenship',''],['if applicable',''],['noted for','']],mode+' '+JSON.stringify(g))}
+// ajan aracı: Türkçesi olmayan öbek tahmini cevapsız bırakılamaz
+const d=fs.mkdtempSync('/tmp/ob-'),py=path.join(__dirname,'..','tools','anlam','anlam.py'),run=(...z)=>{const q=cp.spawnSync('python3',[py,...z],{encoding:'utf8'});return q.stdout+q.stderr};
+const j={format:'lexora-anlam-is-v1',batch:'ontest1',s:[{l:'en',s:'Name, country of citizenship at birth, if applicable.',tr:'İsim, doğumdaki vatandaşlık ülkesi, varsa.'}],q:[{k:'a',w:'Name',i:0}],c:[{x:'t',k:'s',i:0,r:0,g:[{t:'öbek',w:'country of citizenship',tr:''},{t:'öbek',w:'if applicable',tr:''}]}],u:1};fs.writeFileSync(d+'/is.json',JSON.stringify(j));
+run('goster',d+'/is.json',d+'/l.txt');assert(/öbek: country of citizenship \(Türkçesi YOK\)/.test(fs.readFileSync(d+'/l.txt','utf8')));
+const pk=L=>{fs.writeFileSync(d+'/c.txt',L.join('\n'));return run('paket',d+'/is.json',d+'/c.txt',d+'/o')};
+let o=pk(['1 | 0 | isim','A | bitti']);assert(/"country of citizenship" öbeğinin Türkçesi yok/.test(o)&&/"if applicable" öbeğinin Türkçesi yok/.test(o),o);
+o=pk(['1 | 0 | isim','A1 | öbek | country of citizenship | vatandaşı olunan ülke','A1 | yok | if applicable','A | bitti']);assert(/^0 hata/m.test(o),o);
+assert(/O99/.test(fs.readFileSync(py,'utf8'))&&/Beninese → Beninli/.test(fs.readFileSync(py,'utf8')));
+assert.deepEqual(er,[]);await b.close();console.log('PASS obek-ad-hazirlik-v1246')})().catch(e=>{console.error(String(e&&e.stack||e).slice(0,1800));process.exit(1)});

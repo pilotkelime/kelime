@@ -17,6 +17,7 @@ SIRA (kılavuz O81): her cümlede ÖNCE öbekleri bul, sonra kelimelere geç. An
   3) LEXORA'NIN ÜSTÜNE ÇIK, DOĞRUSUNU BOZMA (kılavuz O85). "şimdi:" Lexora'nın kendi kararıdır; ✓ olanların büyük çoğunluğu doğrudur. Yalnız ANLAM yanlışsa değiştir; aynı anlamı başka sözle yazma (öğretmen yerine eğitmen, boyut yerine ölçek). ✓ bir satırı değiştirmeden önce sor: şimdiki karşılık bu cümlede gerçekten yanlış mı? Araç değiştirilen ✓ satırları "✓ DEĞİŞTİ" diye basar: her birine yeniden bak, emin değilsen satırı sil.
   4) YARDIMCI FİİL (did, do, does, would, will, have, had; haben, werden) kendi görevini alır: did not → -medi, do you → mi, would → -ecekti / -erdi, going to → -ecek, hat … gesagt → -di. Asıl fiilin anlamı ona yazılmaz ("did not" → istememek YANLIŞ).
   5) KALIBIN PARÇASINA ÇEVİRİDEKİ FİİL YAZILMAZ: made very important decisions, çeviride "kararlar aldı" → made'e "almak" YAZMA (make almak demek değildir); kartta uyan anlam, yoksa "?" . Öbek sütunu yalnız yerleşik kalıp içindir (plead guilty, take place); serbest dizi öbek değildir (makes an uncredited cameo, grows tense).
+  6) BÜYÜK HARFLİ TEK KELİME (kılavuz O99, Pilot 01.01.2027: "Carlton… özel isim olduğunu algılayamadı"): özel ad ise (kişi, yer, spor kulübü, şirket, marka: Carlton, Fincher) anlam uydurma ve "?" bırakma; ad satırı yaz:  12 | ad | - | Avustralya futbol kulübü . Addan türeyen uyruk ve sıfat sıradan kelimedir, anlamı yazılır: Beninese → Beninli, Victorian → Viktorya dönemi. Dersin dilinde olmayan kelime A satırında "yabancı:xx" olur.
 Listenin başında "KULLANICI DÜZELTTİ" varsa: önceki derslerde yapay zekânın kararı beğenilmemiş, Lexora'nınki seçilmiştir. Aynı kelimede ve benzer durumda aynı hatayı yapma.
 Emin olunamayan kelime:  no | ?      (karar yazılmaz, uygulama eskisi gibi davranır)
 Çeviri satırı (T1, T2… ; yalnız YANLIŞ ya da EKSİK çeviri için yazılır, doğru çeviri yazılmaz):  T4 | cümlenin doğal Türkçesi
@@ -46,6 +47,10 @@ BÖLME (A satırları; kılavuz O59, Pilot: "yapay zekâ çözümleyip doğru ge
   A4 | ad | Once Upon a Time in Hollywood | Bir Zamanlar Hollywood'da | 2019 yapımı Tarantino filmi | once upon a time = bir zamanlar     (çeviri ya da "-" | bilgi ya da "-" | varsa içindeki kalıp; N satırındaki kuralla aynı)
   A4 | yabancı:fr | raz-de-marée | gelgit dalgası          dersin dilinde olmayan tek kelime ve dil kodu
   A4 | yok | Minister Roberto Luque                        tahmin yanlış: ne ad ne öbek (onunla çakışan doğru birimi yazdıysan bu satır gerekmez)
+  TÜRKÇESİ OLMAYAN ÖBEK (kılavuz O98, Pilot 01.01.2027: "country of citizenship, if applicable… bunlar kalıp; yapay zekâ niye kaçırdı?"): bölmede "(Türkçesi YOK)" yazan her öbek okurun ekranında soluk zeminle görünür ama altı boştur. Her biri için A satırı ZORUNLUDUR:
+    gerçek kalıp, terim ya da yerleşik söz ise   A4 | öbek | country of citizenship | vatandaşı olunan ülke     (if applicable → varsa ; noted for → ile tanınan)
+    kalıp değil, serbest dizi ise                 A4 | yok | the big house
+    Sınırı yanlışsa doğru sınırla yaz (onunla çakışan birim yeter). Tahmin doğru diye boş bırakılmaz.
   Parça cümledeki yazılışıyla harfi harfine yazılır; aynı cümlede birimler çakışmaz. Bütün cümleler okununca cevap.txt'nin sonuna tek satır:  A | bitti   (bu satır yoksa paket yapılmaz).
 İş (telefon yazar): {"format":"lexora-anlam-is-v1","batch":X,"s":[{"l","s","tr"?}],"q":[{"k","w","i","T"?}],"n"?:[{"k","t","i"}]}
 """
@@ -100,7 +105,7 @@ def main():
     if sys.argv[1] == 'goster':
         by = {}
         for n, q in enumerate(Q, 1): by.setdefault(q['i'], []).append((n, q))
-        for n, q in enumerate(CT, 1): by.setdefault(q['r'], []).append(('T%d' % n, {'w': 'ÇEVİRİ ' + ('doğru mu?' if S[q['r']].get('tr') else 'YOK, yaz') + {2: ' | metin: serbest', 1: ' | metin: yalnız yazım'}.get(q.get('e'), '') + (' | bölme: ' + '; '.join('%s: %s%s' % (g['t'], g['w'], ' (%s)' % g['tr'] if g.get('tr') else '') for g in q['g']) if q.get('g') else ''), 'ct': 1}))
+        for n, q in enumerate(CT, 1): by.setdefault(q['r'], []).append(('T%d' % n, {'w': 'ÇEVİRİ ' + ('doğru mu?' if S[q['r']].get('tr') else 'YOK, yaz') + {2: ' | metin: serbest', 1: ' | metin: yalnız yazım'}.get(q.get('e'), '') + (' | bölme: ' + '; '.join('%s: %s%s' % (g['t'], g['w'], ' (%s)' % g['tr'] if g.get('tr') else ' (Türkçesi YOK)' if g.get('t') == 'öbek' else '') for g in q['g']) if q.get('g') else ''), 'ct': 1}))
         for n, q in enumerate(NM, 1): by.setdefault(q['i'], []).append(('N%d' % n, {'w': q['t'], 'nm': 1}))
         out = []
         for i, a in sorted(by.items()):
@@ -215,6 +220,15 @@ def main():
     if miss: err.append('eksik ad: ' + ', '.join('N%d' % n for n in miss[:40]))
     miss = [n for n, c in enumerate(CT, 1) if c['r'] not in DEL and not S[c['r']].get('tr') and re.search(r'[^\W\d_]{2}', S[c['r']]['s']) and n not in RC]
     if miss: err.append('eksik çeviri: ' + ', '.join('T%d' % n for n in miss[:40]))
+    if j.get('u') and bitti:  # O98: Türkçesi olmayan öbek tahmini cevapsız kalmaz
+        for n, c in enumerate(CT, 1):
+            if n in RM and not RM[n]['v']: continue
+            s0 = S[c['r']]['s']
+            for g in c.get('g', []):
+                if g.get('t') != 'öbek' or g.get('tr') or not g.get('w'): continue
+                if any(q.get('t') == g['w'] for q in NM): continue  # büyük harfli dizi: kararı N satırı verir
+                y = re.search(r'(?<!\w)' + re.escape(g['w']) + r'(?!\w)', s0)
+                if y and not any(a[0] == n and a[1] < y.end() and y.start() < a[2] for a in RA): err.append('A%d: "%s" öbeğinin Türkçesi yok: A satırı yaz (kalıpsa öbek + Türkçesi, değilse yok)' % (n, g['w'][:50]))
     if j.get('u') and not bitti: err.append('bölme (A) satırları bitmedi: her cümleyi okuyup birimlerini yaz, sonra "A | bitti" ekle')
     tr2 = {CT[n - 1]['r']: v['tr'] for n, v in RC.items()}; low = lambda x: x.replace('I', 'ı').replace('İ', 'i').lower(); bak = []
     for n, q in enumerate(Q, 1):
