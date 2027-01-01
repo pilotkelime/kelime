@@ -102,14 +102,52 @@ H.modeHtml=()=>{const m=H.mode(),D2=H.link();return`<label class="lx-crow lx-set
 H.menuTx=()=>({auto:'Yapay zekâ desteği açık, otomatik',man:'Yapay zekâ desteği açık, sen gönderince',off:'Yapay zekâ desteği kapalı'})[H.mode()];
 H.hasCmp=x=>{try{return!!(P().by||{})[x.id]&&C().ready(x)}catch(e){return false}};
 // Lexora'nın tek başına ne yazacağı ŞU ANKİ kurallarla yeniden hesaplanır (ajanın kararları o an görülmez); saklanan eski bir kopya değildir, Lexora geliştikçe fark azalır.
-function cmp(x){const S=D.ctxSense||{},only={};for(const k in S)if(S[k]&&S[k].u)only[k]=S[k];let raw=[];D.ctxSense=only;window.__lxHam=1;try{raw=C().scan(x,1e5,1)}finally{D.ctxSense=S;window.__lxHam=0}
- const W=[],F=P().fb||[];let n=0;for(const a of raw){const f=F.find(z=>z.k===a.k),r=f?f.r:S[a.k];if(!r||!r.a||r.rq)continue;n++;let ai=r.tr||'';if(!ai&&r.st)ai=String(r.st).split(/[,;]/)[0];if(!ai)continue;const lx=a.p||'';if(low(ai)===low(lx)&&!r.ph||r.ph&&low(ai)===low(lx))continue;W.push({k:a.k,w:a.w,s:a.s,lx,ai,ph:r.ph||'',sel:f?'lx':'ai'})}
+function cmp(x){const S=D.ctxSense||{},only={};for(const k in S)if(S[k]&&S[k].u)only[k]=S[k];const ham=window.__lxHam;let raw=[];D.ctxSense=only;window.__lxHam=1;try{raw=C().scan(x,1e5,1)}finally{D.ctxSense=S;window.__lxHam=ham}
+ const W=[],F=P().fb||[];let n=0;for(const a of raw){const src=S[a.k];if(!src||src.u||src.graded||src.rq)continue;
+ const f=src.fx&&(src.choice||F.find(z=>z.k===a.k)),r=f?f.r:src;if(!r||!r.a||r.rq||src.fx&&!f)continue;
+ n++;let ai=r.tr||'';if(!ai&&r.st)ai=String(r.st).split(/[,;]/)[0];if(!ai)continue;
+ const both=x.l==='de'&&/^guten$/i.test(a.w)&&/^guten\s+tag$/i.test(r.ph||'')&&/^\s*[–—„“"]?\s*guten\s+tag\s*(?:[,!.?:;]|$)/i.test(a.s)&&!/#\d+$/.test(a.k);
+ const lx=f?f.lx:both?'iyi günler':a.p||'';
+ if(!f&&low(ai)===low(lx)&&(!r.ph||both))continue;
+ W.push({k:a.k,w:a.w,s:a.s,lx,ai,ph:r.ph||'',both,src,sel:f?'lx':'ai'})}
  const T=(D.trFix||[]).filter(t=>t.x===x.id&&t.o).map(t=>({o:t.o,n:lessonTranslation(x,t.i,t.k==='c'?'cues':'sentences','tr')||''})).filter(t=>t.n&&t.n!==t.o);return{W,T,n,all:raw.length}}
 // Kullanıcı hangisini doğru bulursa o yazılır. Lexora'nınki seçilirse karar ajana örnek olarak da gider (anlamdepo.js pack → fb) ve yeniden denetlemede ezilmez.
-function pick(k,v,lx,w,s){const p=P(),S=D.ctxSense=D.ctxSense||{},F=p.fb=Array.isArray(p.fb)?p.fb:[],i=F.findIndex(z=>z.k===k);if(v==='lx'){if(i>=0||!lx||!S[k])return;const r=S[k];F.push({k,l:k.slice(0,k.indexOf(':')),w,s:String(s).slice(0,200),lx,ai:r.tr||r.st||'',r,at:Date.now()});if(F.length>200)F.splice(0,F.length-200);S[k]={m:0,tr:low(lx),a:1,fx:1,at:Date.now()}}else{if(i<0)return;S[k]=F[i].r;F.splice(i,1)}p.lrv=(p.lrv||0)+1;save();try{lxDecorRefresh(w)}catch(e){}}
-let cur2=null;
-H.fark=id=>{const x=D.texts.find(t=>t.id===id);if(!x)return;let R;try{R=cmp(x)}catch(e){console.error(e);return}cur2=R;document.getElementById('sh2')?.remove();const m=document.createElement('div');m.id='sh2';m.dataset.lid=id;const hl=a=>{const i=a.s.toLowerCase().indexOf(a.w.toLowerCase()),b=Math.max(0,i-32),e=Math.min(a.s.length,i+a.w.length+36);return(b?'…':'')+esc(a.s.slice(b,i))+'<b>'+esc(a.s.slice(i,i+a.w.length))+'</b>'+esc(a.s.slice(i+a.w.length,e))+(e<a.s.length?'…':'')};
- m.innerHTML=`<div class="mbg" onclick="this.parentNode.remove()"></div><div class="msh clm anl hzf" role="dialog" aria-label="Lexora ile yapay zekâ farkı"><b>Lexora ile yapay zekâ farkı</b><small>${R.all} kelimenin ${R.W.length} tanesinde ayrılıyorlar${R.T.length?`; ${R.T.length} cümlenin çevirisi değişti`:''}. Doğru bulduğuna dokun, metinde o yazılır.</small><div class="hzf-l">${R.W.map((a,i)=>`<div class="hzf-r" data-i="${i}"><p>${hl(a)}</p><div class="hzf-c"><button type="button" data-v="lx" aria-pressed="${a.sel==='lx'}"${a.lx&&!a.ph?'':' disabled'}><small>Lexora</small>${esc(a.lx||'boş')}</button><button type="button" data-v="ai" aria-pressed="${a.sel==='ai'}"><small>Yapay zekâ</small>${esc(a.ai)}${a.ph?`<i>${esc(a.ph)}</i>`:''}</button></div></div>`).join('')||'<p class="anl-st">Kelime anlamlarında fark yok.</p>'}${R.T.length?`<h4>Çeviriler</h4>${R.T.map(t=>`<div class="hzf-t"><p><small>Önce</small>${esc(t.o)}</p><p><small>Yapay zekâ</small>${esc(t.n)}</p></div>`).join('')}`:''}</div><button type="button" class="lx-btn lx-btn-secondary" onclick="lxCumAnlam.open()">Geri</button></div>`;
- m.querySelector('.hzf-l').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b||b.disabled)return;const a=cur2.W[+b.closest('.hzf-r').dataset.i];if(a.sel===b.dataset.v)return;a.sel=b.dataset.v;pick(a.k,a.sel,a.lx,a.w,a.s);b.parentNode.querySelectorAll('button').forEach(z=>z.setAttribute('aria-pressed',String(z===b)))});document.body.append(m)};
+function pick(k,v,lx,w,s,expected,both){
+ const p=P(),S=D.ctxSense||{},r=S[k],F=Array.isArray(p.fb)?p.fb:[];
+ if(!r||expected&&r!==expected||!r.a||r.u||r.graded||r.rq)return false;
+ const rest=F.filter(z=>z.k!==k),at=Date.now(),rev=p.lrv;
+ if(v==='lx'){
+  if(r.fx||!lx||!lx.trim())return false;
+  const choice={lx,r};
+  rest.push({k,l:k.slice(0,k.indexOf(':')),w,s:String(s).slice(0,200),lx,ai:r.tr||r.st||'',r,at});
+  S[k]={m:0,tr:lx.trim(),a:1,fx:1,choice,at,...(both&&r.ph?{ph:r.ph}:{})};
+ }else{
+  const f=r.choice||F.find(z=>z.k===k);
+  if(v!=='ai'||!r.fx||!f?.r)return false;
+  S[k]=f.r;
+ }
+ p.fb=rest.slice(-200);p.lrv=(rev||0)+1;
+ try{save()}catch(e){S[k]=r;p.fb=F;p.lrv=rev;return false}
+ try{lxDecorRefresh(w)}catch(e){}return true
+}
+function hl(a){
+ const tokens=[...a.s.matchAll(/[\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*/gu)];
+ const m=tokens.filter(z=>z[0].toLowerCase()===a.w.toLowerCase())[+(a.k.split('#')[1]||0)];
+ if(!m)return esc(a.s);
+ let i=m.index,j=i+m[0].length;
+ if(a.ph){const ph=a.ph.toLowerCase(),s=a.s.toLowerCase(),t=s.lastIndexOf(ph,i);
+ if(t>=0&&t+ph.length>=j){i=t;j=t+ph.length}}
+ const b=Math.max(0,i-32),e=Math.min(a.s.length,j+36);
+ return(b?'…':'')+esc(a.s.slice(b,i))+'<b>'+esc(a.s.slice(i,j))+'</b>'+esc(a.s.slice(j,e))+(e<a.s.length?'…':'')
+}
+H.fark=id=>{const x=D.texts.find(t=>t.id===id);if(!x)return;let R;try{R=cmp(x)}catch(e){console.error(e);return}document.getElementById('sh2')?.remove();const m=document.createElement('div');m.id='sh2';m.dataset.lid=id;
+ m.innerHTML=`<div class="mbg" onclick="this.parentNode.remove()"></div><div class="msh clm anl hzf" role="dialog" aria-label="Lexora ile yapay zekâ farkı"><b>Lexora ile yapay zekâ farkı</b><small>${R.all} kelimenin ${R.W.length} tanesinde ayrılıyorlar${R.T.length?`; ${R.T.length} cümlenin çevirisi değişti`:''}. ✓ işaretli anlam metinde kullanılır. Değiştirmek için diğer karta dokun.</small><div class="hzf-l">${R.W.map((a,i)=>`<div class="hzf-r" data-i="${i}"><p>${hl(a)}</p><div class="hzf-c"><button type="button" data-v="lx" aria-pressed="${a.sel==='lx'}"${a.lx?'':' disabled'}><small>Lexora</small>${esc(a.lx||'Öneri yok')}${a.ph&&a.lx?'<i>'+esc(a.both?a.ph:a.w)+'</i>':''}</button><button type="button" data-v="ai" aria-pressed="${a.sel==='ai'}"><small>Yapay zekâ</small>${esc(a.ai)}${a.ph?`<i>${esc(a.ph)}</i>`:''}</button></div><div class="hzf-msg" role="status"></div></div>`).join('')||'<p class="anl-st">Kelime anlamlarında fark yok.</p>'}${R.T.length?`<h4>Çeviriler</h4>${R.T.map(t=>`<div class="hzf-t"><p><small>Önce</small>${esc(t.o)}</p><p><small>Yapay zekâ</small>${esc(t.n)}</p></div>`).join('')}`:''}</div><button type="button" class="lx-btn lx-btn-secondary" onclick="lxCumAnlam.open()">Geri</button></div>`;
+ m.querySelector('.hzf-l').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b||b.disabled)return;const row=b.closest('.hzf-r'),a=R.W[+row.dataset.i],v=b.dataset.v,msg=row.querySelector('.hzf-msg');
+ if(a.sel===v)return;
+ if(!pick(a.k,v,a.lx,a.w,a.s,a.src,a.both)){msg.textContent='Seçim uygulanamadı. Ekranı yeniden açıp tekrar dene.';return}
+ a.sel=v;a.src=D.ctxSense[a.k];
+ b.parentNode.querySelectorAll('button').forEach(z=>z.setAttribute('aria-pressed',String(z===b)));
+ msg.textContent='Metne uygulandı · '+a[v]
+ });document.body.append(m)};
 H.cmp=cmp;H.pick=pick;
 })();
