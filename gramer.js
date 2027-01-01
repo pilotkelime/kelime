@@ -511,7 +511,37 @@ Es war ein [solcher] Lärm, dass wir kein Wort verstanden.|solche,solches,solche
 Er war [derart] aufgeregt, dass er seinen Namen vergaß.|sehr,viel,ziemlich|derart + sıfat …, dass, so … dass kalıbının daha güçlü ve resmî biçimidir.|O denli heyecanlıydı ki adını unuttu.
 Ungeachtet [der] Warnungen ging er allein in die Berge.|die,das,dem|ungeachtet, trotz’un resmî karşılığıdır ve Genitiv ister; çoğulda artikel der olur.|Uyarılara aldırmadan dağa tek başına gitti.
 Die Suppe ist zu heiß, [als dass] man sie sofort essen könnte.|um,denn,deshalb|zu + sıfat …, als dass + Konjunktiv II: derece fazla olduğu için sonuç gerçekleşmez.|Çorba hemen içilemeyecek kadar sıcak.
-Obwohl der Vertrag schon unterschrieben [worden war], stieg die Firma aus.|worden waren,geworden war,werden war|obwohl cümlesinde edilgen Plusquamperfekt: Partizip II + worden + war, çekimli fiil en sonda.|Sözleşme çoktan imzalanmış olmasına rağmen firma vazgeçti.`]],
+Obwohl der Vertrag schon unterschrieben [worden war], stieg die Firma aus.|worden waren,geworden war,werden war|obwohl cümlesinde edilgen Plusquamperfekt: Partizip II + worden + war, çekimli fiil en sonda.|Sözleşme çoktan imzalanmış olmasına rağmen firma vazgeçti.`],
+['relwas','Relativsätze mit was · wo · Präposition',`Alles, [was] du sagst, ist richtig.|dass,der,wen|alles sözünden sonra ilgi zamiri was olur.|Söylediğin her şey doğru.
+Das ist das Haus, in [dem] ich wohne.|der,den,die|Haus nötrdür; wohnen in Dativ ister: in dem ich wohne.|Bu, içinde oturduğum ev.
+Die Stadt, [wo] ich geboren bin, ist sehr klein.|die,wohin,woher|Yer bildiren isimden sonra ilgi sözü wo olabilir: die Stadt, wo … (= in der).|Doğduğum şehir çok küçük.
+Der Freund, mit [dem] ich reise, heißt Jonas.|der,den,die|mit Dativ ister; Freund erildir: mit dem.|Birlikte seyahat ettiğim arkadaşın adı Jonas.
+Die Kollegin, mit [der] ich arbeite, kommt aus Wien.|die,dem,den|mit Dativ ister; Kollegin dişildir: mit der.|Birlikte çalıştığım (kadın) iş arkadaşım Viyanalı.
+Ich habe nichts gefunden, [was] mir gefällt.|dass,der,wen|nichts sözünden sonra ilgi zamiri was olur.|Hoşuma giden hiçbir şey bulamadım.
+Die Firma, für [die] er arbeitet, baut Brücken.|der,dem,den|für Akkusativ ister; Firma dişildir: für die.|Çalıştığı şirket köprü inşa ediyor.
+Gibt es etwas, [was] du nicht verstehst?|dass,den,wen|etwas sözünden sonra ilgi zamiri was olur.|Anlamadığın bir şey var mı?
+Das Land, aus [dem] sie kommt, liegt in Afrika.|der,den,das|aus Dativ ister; Land nötrdür: aus dem.|Geldiği ülke Afrika’da.
+Der Zug, auf [den] wir warten, hat Verspätung.|die,das,der|warten auf Akkusativ ister; Zug erildir: auf den.|Beklediğimiz tren rötarlı.
+Das Dorf, [wo] wir Urlaub machen, liegt am Meer.|das,wohin,woher|Yer bildiren isimden sonra ilgi sözü wo olabilir: das Dorf, wo … (= in dem).|Tatil yaptığımız köy deniz kıyısında.
+Das ist das Beste, [was] ich je gegessen habe.|dass,der,den|İsimleşmiş en üstünlük sözünden (das Beste) sonra ilgi zamiri was olur.|Bu, şimdiye kadar yediğim en iyi şey.
+Das Thema, über [das] wir sprechen, ist schwierig.|den,die,der|sprechen über Akkusativ ister; Thema nötrdür: über das.|Üzerinde konuştuğumuz konu zor.
+Die Leute, bei [denen] wir wohnen, sind sehr nett.|den,die,deren|bei Dativ ister; çoğul ilgi zamirinin Dativ biçimi denen olur.|Yanlarında kaldığımız insanlar çok cana yakın.
+Ich fahre dorthin, [wo] es warm ist.|wohin,woher,was|dorthin gidilen yeri, wo ise orada ne olduğunu anlatır: wo es warm ist.|Sıcak olan bir yere gidiyorum.
+Meine Schwester hat die Prüfung bestanden, [was] alle überrascht hat.|das,dass,den|Bütün bir cümleye gönderme yapan ilgi zamiri was olur.|Kız kardeşim sınavı geçti, bu da herkesi şaşırttı.
+Der Arzt, zu [dem] ich gehe, spricht Türkisch.|der,den,das|zu Dativ ister; Arzt erildir: zu dem.|Gittiğim doktor Türkçe konuşuyor.
+Die Reise, auf [die] ich mich freue, beginnt im Mai.|das,den,dem|sich freuen auf Akkusativ ister; Reise dişildir: auf die.|Sabırsızlıkla beklediğim yolculuk mayısta başlıyor.
+[Wer] zu spät kommt, muss draußen warten.|Wen,Wem,Wessen|Belirsiz kişi için ilgi zamiri wer olur: “kim … -ırsa”; öznedir, Nominativ gerekir.|Geç kalan dışarıda beklemek zorunda.
+Die Freunde, ohne [die] ich nie reise, wohnen in Köln.|denen,der,den|ohne Akkusativ ister; çoğul ilgi zamirinin Akkusativ biçimi die olur.|Onlarsız hiç seyahat etmediğim arkadaşlarım Köln’de yaşıyor.
+Es gibt vieles, [worüber] wir reden müssen.|darüber,woran,dass|vieles, alles, nichts sözlerinden sonra edat was ile birleşir: über + was → worüber.|Konuşmamız gereken çok şey var.
+Das ist alles, [woran] ich mich erinnere.|daran,worauf,wofür|sich erinnern an: alles’ten sonra edat was ile birleşir, woran olur.|Hatırladığım her şey bu.
+Der Stuhl, auf [dem] du sitzt, gehört mir.|der,das,die|sitzen yer bildirir, auf burada Dativ ister; Stuhl erildir: auf dem.|Üzerinde oturduğun sandalye benim.
+Das Erste, [was] er am Morgen trinkt, ist ein Glas Wasser.|dass,den,wen|İsimleşmiş sıra sayısından (das Erste) sonra ilgi zamiri was olur.|Sabah içtiği ilk şey bir bardak sudur.
+Er kommt nie pünktlich, [worüber] sich alle ärgern.|darüber,woran,worum|Bütün cümleye edatla gönderme yapılırsa wo(r)- + edat kullanılır: sich ärgern über → worüber.|Hiç vaktinde gelmez, herkes buna sinirlenir.
+Der Grund, aus [dem] er gekündigt hat, ist unbekannt.|den,der,das|aus Dativ ister; Grund erildir: der Grund, aus dem.|İstifa etmesinin nedeni bilinmiyor.
+Überall, [wohin] ich schaue, sehe ich Blumen.|woran,dass,wer|Yer zarfından sonra yön anlatılıyorsa ilgi sözü wohin olur: wohin ich schaue.|Nereye baksam çiçek görüyorum.
+Sie hat mir geholfen, [wofür] ich ihr sehr dankbar bin.|dafür,worauf,woran|dankbar für: bütün cümleye gönderme yapıldığı için für + was → wofür olur.|Bana yardım etti, bunun için ona çok minnettarım.
+Der Unfall, wegen [dessen] die Straße gesperrt war, passierte nachts.|deren,denen,den|wegen Genitiv ister; eril ilgi zamirinin Genitiv biçimi dessen olur.|Yolun kapanmasına neden olan kaza gece oldu.
+Das Einzige, [wovor] sie Angst hat, sind Spinnen.|davor,worauf,worüber|Angst vor: das Einzige’den sonra edat was ile birleşir, wovor olur.|Korktuğu tek şey örümcekler.`]],
 en:[['art','a · an · the',`She is [a] teacher.|an,the,—|Meslek söylerken a/an kullanılır.|O bir öğretmen.
 He ate [an] apple.|a,—|Sesli harfle başlayan kelimeden önce an gelir.|Bir elma yedi.
 I think [the] sun is very strong today.|a,an,—|Tek olan şeyler the alır: the sun, the moon.|Bence bugün güneş çok kuvvetli.
@@ -1081,7 +1111,37 @@ Instead of doing the floor ourselves, we [had] it done by a professional.|were,d
 She is tired of [having] her ideas ignored in meetings.|have,had,to have|Edattan sonra ettirgen having + nesne + 3. hâl biçimini alır.|Toplantılarda fikirlerinin görmezden gelinmesinden bıktı.
 My parents [have had] their house broken into twice.|have been,have having,has had|have had + nesne + 3. hâl: bugüne kadar başlarına gelen olay.|Annemle babamın evine iki kez hırsız girdi.
 By the time the guests arrive, we will [have had] the carpets cleaned.|had had,has had,having had|Future perfect ettirgen: will have had + nesne + 3. hâl.|Misafirler gelene kadar halıları temizletmiş olacağız.
-After the accident, he had to have his knee [operated on].|operating on,operate on,operates on|operate on edatlı fiildir; ettirgende 3. hâl edatıyla birlikte kalır: operated on.|Kazadan sonra dizinden ameliyat olmak zorunda kaldı.`]]};
+After the accident, he had to have his knee [operated on].|operating on,operate on,operates on|operate on edatlı fiildir; ettirgende 3. hâl edatıyla birlikte kalır: operated on.|Kazadan sonra dizinden ameliyat olmak zorunda kaldı.`],
+['subj','Öneri ve dilek (suggest that · it is time)',`She suggested [going] to the cinema.|to go,go,goes|suggest’ten sonra fiil -ing alır: suggest going; to + fiil gelmez.|Sinemaya gitmeyi önerdi.
+It is late. It is time [to go] home.|going,go,went|Özne söylenmezse it is time’dan sonra to + yalın fiil gelir.|Geç oldu. Eve gitme vakti geldi.
+I would rather [stay] at home tonight.|to stay,staying,stayed|Özne aynıysa would rather’dan sonra yalın fiil gelir, to gelmez.|Bu akşam evde kalmayı tercih ederim.
+The doctor suggested that he [drink] more water.|drinking,to drink,drunk|suggest that + özne + yalın fiil: he / she ile de fiil yalın kalır.|Doktor ona daha çok su içmesini önerdi.
+It is time you [went] to bed; it is almost midnight.|going,to go,gone|it is time + özne + geçmiş biçim: anlam şimdiye aittir.|Yatma vaktin geldi; neredeyse gece yarısı.
+You had better [take] an umbrella with you.|to take,taking,took|had better + yalın fiil: “-sen iyi olur” demektir, anlamı geçmiş değildir.|Yanına şemsiye alsan iyi olur.
+My teacher suggested [that I read] this book.|me to read,me read,that I reading|suggest kişi nesnesi + to almaz; öneri that + özne + yalın fiil ile söylenir.|Öğretmenim bu kitabı okumamı önerdi.
+It is time for [us to leave] now.|us leave,we to leave,us leaving|it is time for + kişi + to + yalın fiil: for’dan sonra nesne zamiri gelir.|Artık gitme vaktimiz geldi.
+She [suggested] that we meet at six.|told,invited,reminded|suggest doğrudan that cümlesi alır; tell, invite ve remind önce kişi nesnesi ister.|Saat altıda buluşmamızı önerdi.
+I insist that she [pay] me back by Friday.|paying,to pay,having paid|insist that + özne + yalın fiil: istenen şey söylenir, she ile de -s gerekmez.|Paramı cumaya kadar geri ödemesinde ısrar ediyorum.
+I would rather you [did not tell] anyone about this.|not to tell,not telling,did not told|would rather + başka özne + geçmiş biçim: anlam şimdiye ya da geleceğe aittir.|Bunu kimseye söylememeni tercih ederim.
+The committee proposed that the meeting [be] postponed.|being,been,to be|propose that + özne + be + 3. hâl: be fiilinin yalın biçimi kullanılır.|Komite toplantının ertelenmesini önerdi.
+It is important that everyone [arrive] on time.|arriving,to arrive,having arrived|important, essential, vital + that + özne + yalın fiil gereklilik bildirir.|Herkesin zamanında gelmesi önemli.
+He suggested that we [not mention] the price.|not to mention,not mentioning,to not mention|Bu kalıpta olumsuz, özne + not + yalın fiil ile kurulur; do gerekmez.|Fiyattan söz etmememizi önerdi.
+It is high time the council [repaired] this road.|to repair,repairing,having repaired|it is high time + özne + geçmiş biçim: işin çoktan yapılması gerektiğini anlatır.|Belediyenin bu yolu onarmasının vakti geldi de geçiyor.
+Would you rather we [met] somewhere else?|meeting,to meet,meets|would rather + başka özne + geçmiş biçim: soruda da we met kalır.|Başka bir yerde buluşmamızı mı tercih edersin?
+I [would rather] you asked me first.|had better,would like,would want|would rather + başka özne + geçmiş biçim: “keşke önce bana sorsan” tonundadır.|Önce bana sormanı tercih ederim.
+The union demanded that the workers [be given] a pay rise.|been given,being given,to be given|demand that + özne + be + 3. hâl: edilgende yalın be kalır.|Sendika işçilere zam yapılmasını talep etti.
+You [had better] not be late for the interview.|have better,are better,will better|had better + not + yalın fiil: uyarı bildirir; had biçimi hiç değişmez.|Mülakata geç kalmasan iyi olur.
+It is about time we [replaced] this old computer.|to replace,replacing,being replaced|it is about time + özne + geçmiş biçim: artık yapılması gereken işi anlatır.|Bu eski bilgisayarı değiştirmemizin vakti geldi artık.
+His pale face suggests that he [is] ill.|being,to be,are|suggest “gösteriyor, düşündürüyor” anlamındaysa fiil olağan zamanıyla çekilir.|Solgun yüzü hasta olduğunu düşündürüyor.
+It is vital that no one [know] about the plan.|knowing,to know,known|vital that + özne + yalın fiil: no one tekil olsa da fiil -s almak zorunda değildir.|Plandan kimsenin haberi olmaması çok önemli.
+She would rather her son [studied] medicine.|studying,to study,having studied|would rather + başka özne + geçmiş biçim: şimdiki tercih anlatılır.|Oğlunun tıp okumasını tercih eder.
+I would rather you [had told] me yesterday.|having told,to have told,had tell|Geçmişe dönük tercihte would rather + başka özne + had + 3. hâl kullanılır.|Bana dün söylemiş olmanı tercih ederdim.
+Her lawyer insisted that she [say] nothing to the press.|saying,to say,to saying|insist that + özne + yalın fiil: ana fiil geçmişte olsa da yalın kalabilir.|Avukatı basına hiçbir şey söylememesinde ısrar etti.
+It is essential that the form [be signed] by both parents.|be sign,being signed,been signed|essential that + özne + be + 3. hâl: edilgende yalın be kullanılır.|Formun anne ve baba tarafından imzalanması şarttır.
+If need [be], we can finish the work on Saturday.|being,been,are|if need be kalıplaşmış sözdür: “gerekirse” demektir ve be yalın kalır.|Gerekirse işi cumartesi bitirebiliriz.
+I would rather [have gone] to the concert than stayed at home.|had gone,to have gone,having gone|Özne aynıysa geçmişe dönük tercih would rather have + 3. hâl ile söylenir.|Evde kalmaktansa konsere gitmiş olmayı tercih ederdim.
+The board recommended that the factory [not be closed].|not being closed,not to be closed,not been closed|Edilgen olumsuzda sıra özne + not + be + 3. hâldir; do ya da to gelmez.|Yönetim kurulu fabrikanın kapatılmamasını tavsiye etti.
+[Be] that as it may, we still have to pay the bill.|Being,Been,To be|be that as it may kalıplaşmış sözdür: “öyle olsa bile” demektir, yalın be ile başlar.|Öyle olsa bile faturayı yine de ödememiz gerekiyor.`]]};
 const GR_N=10,GR_NONE='—',_grB={};
 function grBank(l){if(_grB[l])return _grB[l];const out=[];for(const[tp,name,raw]of GR[l]||[])raw.split('\n').forEach((ln,i)=>{const[s,d,ex,tr]=ln.split('|'),m=/^(.*)\[([^\]]+)\](.*)$/.exec(s||'');if(!m||!d||!ex)return;out.push({id:tp+':'+i,l,tp,name,pre:m[1],ans:m[2],post:m[3],opts:d.split(',').map(x=>x.trim()).filter(Boolean),ex,tr:tr||''})});return _grB[l]=out}
 function grTopics(l){return(GR[l]||[]).map(([id,name])=>({id,name}))}
@@ -1104,7 +1164,6 @@ const GR_PLAN={en:[
 ['indq','Dolaylı soru','B1','Cümle içine giren soruda düz sıra kullanılır ve do / does / did kalkar: I know where he lives.'],
 ['usedto','used to · be used to · get used to','B1','used to + yalın fiil geçmiş alışkanlıktır; be / get used to + -ing alışkın olmaktır.'],
 ['phr','Phrasal verbs','B1','Fiil + edat / zarf yeni bir anlam kurar (give up, look after); zamir araya girer: turn it off.'],
-['subj','Öneri ve dilek kalıpları (suggest that · it is time)','B2','suggest / insist / recommend that + özne + yalın fiil; it is time + geçmiş zaman.'],
 ['inv','Devrik yapı · vurgu (inversion · cleft)','C1','Never, Not only, Hardly gibi olumsuz sözle başlayan cümlede yardımcı fiil özneden önce gelir.'],
 ['havegot','have got','A1','have got sahip olmayı anlatır; soru ve olumsuzu do olmadan kurulur: Have you got …? I haven’t got …'],
 ['edadj','-ed · -ing sıfatları','A2','-ed kişinin ne hissettiğini (bored), -ing o duyguya neyin yol açtığını (boring) anlatır.'],
@@ -1163,7 +1222,6 @@ de:[
 ['nadjp','Nomen und Adjektive mit Präposition','B2','İsim ve sıfatlar da sabit edat ister: Angst vor + Dativ, Interesse an + Dativ, stolz auf + Akkusativ.'],
 ['tekamolo','Angaben im Mittelfeld (te-ka-mo-lo)','B2','Cümle ortasında zarfların olağan sırası zaman, neden, tarz, yerdir.'],
 ['futur2','Futur II','B2','werden + Partizip II + haben / sein gelecekte bitmiş olacak işi ya da geçmişle ilgili tahmini anlatır.'],
-['relwas','Relativsätze mit was · wo · Präposition','B2','alles, etwas, nichts ve bütün bir cümleden sonra was gelir; edat ilgi zamirinden önce durur.'],
 ['submod','Subjektive Modalverben','C1','Modal fiil konuşanın tahminini ya da başkasının iddiasını da bildirir: Er muss krank sein; Er soll reich sein.'],
 ['partatt','Erweitertes Partizipialattribut','C1','İsmin önündeki genişletilmiş Partizip öbeği bir Relativsatz’ın yerini tutar: die gestern gelieferte Ware.']]};
 function grTopicsAll(l){return[...grTopics(l),...(GR_PLAN[l]||[]).map(([id,name,lv,rule])=>({id,name,lv,rule,plan:1}))]}
@@ -1171,7 +1229,7 @@ function gramLang(){let l='';try{const s=lessonWordStudy;if(s&&s.lesson)l=s.less
 function grSt(l){const g=D.gram=D.gram||{},s=g[l]=g[l]||{};s.t=s.t||{};s.q=s.q||{};s.off=s.off||{};return s}
 function grLv(l,tp){return(grSt(l).t[tp]||{}).lv||1}
 /* v1077 (kılavuz G15; Pilot 27.12: "bütün seviyeler için olsun; zorluğu seviyeme göre ayarla; alt seviyelerden birkaç soru sor, hata varsa o seviyedeki boşluğu doldur"). Her konunun bir CEFR basamağı vardır; seviye cevaplardan kestirilir (grEst), isteyen çalışma ayarlarından sabitler (D.gram[dil].ul). */
-const GR_CEFR=['A1','A2','B1','B2','C1','C2'],GR_LV={de:{poss:'A1',art:'A1',konj:'A1',wo:'A1',modalv:'A1',trenn:'A1',neg:'A1',pron:'A1',kasus:'A2',perf:'A2',konn:'A2',adj:'A2',konj2:'B1',dpass:'B1',gen:'B1',konj2v:'B2',konsek:'B2'},en:{pron:'A1',quest:'A1',pres:'A1',art:'A1',prep:'A1',agr:'A1',modal:'A2',comp:'A2',quant:'A2',would:'B1',tense:'B1',pass:'B1',ger:'B1',link:'B1',rel:'B1',rep:'B1',cond:'B1',part:'B2',caus:'B2'}};
+const GR_CEFR=['A1','A2','B1','B2','C1','C2'],GR_LV={de:{poss:'A1',art:'A1',konj:'A1',wo:'A1',modalv:'A1',trenn:'A1',neg:'A1',pron:'A1',kasus:'A2',perf:'A2',konn:'A2',adj:'A2',konj2:'B1',dpass:'B1',gen:'B1',konj2v:'B2',konsek:'B2',relwas:'B2'},en:{pron:'A1',quest:'A1',pres:'A1',art:'A1',prep:'A1',agr:'A1',modal:'A2',comp:'A2',quant:'A2',would:'B1',tense:'B1',pass:'B1',ger:'B1',link:'B1',rel:'B1',rep:'B1',cond:'B1',part:'B2',caus:'B2',subj:'B2'}};
 function grTpLv(l,tp){let v=(GR_LV[l]||{})[tp];if(!v){const p=(GR_PLAN[l]||[]).find(r=>r[0]===tp);v=p&&p[2]}const i=GR_CEFR.indexOf(v);return i<0?2:i}
 /* v1081 (Pilot 27.12: "kullanıcının seviyesini gizliden tespit et"): elle seçim yoksa seviye cevaplardan kestirilir. S.est 0 (A1) – 4 (C1) arası; A2 ile B1 arasından başlar. Kolay soruda yanlış çok düşürür, zor soruda doğru çok yükseltir; dört seçenekte şansla bilme payı %25 sayılır. İlk cevaplarda hızlı, sonra yavaş değişir. Ekranda gösterilmez. */
 function grUL(l){const S=grSt(l),i=GR_CEFR.indexOf(S.ul);return i>=0?i:Math.round(S.est??1.5)}
