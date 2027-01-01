@@ -2474,3 +2474,7 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 ## v1245 ders sonu düzeni (L22, L30, G9; Pilot 01.01.2027 16:13)
 - lxPairHtml(x,on): .lx-pair içinde lxCoach.button + lxGramTile; .lx-st11: 11 mod 12 sütunlu ızgarada 3+4+4. LX_STUDY_TILES artık [mod, simge adı]; sıra değişti, yeni mod eklenirse ızgara ve ders-sonu-duzen testi birlikte güncellenir. lw penceresinde Gramer'e lxGramTile tıklaması data-study ile.
 - Önceki sürümde de düşen testler: ders-sonu-seri-rozet-v1201 (ayın 1'inde işaret sayısı), lesson-actions-v796, finished-stays-end-v958. Telefonda GÖRÜLMEDİ.
+
+## v1247 ilk punto ve Çalış'ın ilk modu (D4, M12; Pilot 01.01.2027 16:55)
+- Varsayılan ders boyu tek yerde: lxRdSize() (20 / tablet 22). Ayar kaydı readerPrefs()'i bütünüyle yazdığı için eski varsayılan (17/24) 'seçilmiş' gibi kalıyordu; lxRdSizeFix cihaz başına bir kez (localStorage lexora-rdsz) konukta/yeni kullanıcıda ve tablette siler, sahibin telefonunda kayıt yoksa 17 yazar. Telefonda GÖRÜLMEDİ.
+- study-compact-settings, study-performance testleri önceden de kırık (vm'de window yok).

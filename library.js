@@ -603,8 +603,11 @@ function lxNoFollow(){const p=readerPrefs();return p.wordFollow===false||p.wordS
 window.lxTrackSet=function(k){const p={...readerPrefs()};if(k==='off')p.wordFollow=false;else{p.wordFollow=true;p.wordStyle=k}D.readerPrefs=p;if(k==='off'){try{vlResyncChip(false)}catch(_){}document.querySelectorAll('.vs.on,.vps.on,.vl-word-current,.vl-word-past,.vl-word-next').forEach(e=>e.classList.remove('on','vl-word-current','vl-word-past','vl-word-next'))}saveUi();applyReaderPrefs();readerPrefsMenu()};
 // 'Takip yok' + cümle modu: ekrandaki cümle sesten bağımsızdır
 let vlNf=null;function vlShownIdx(){const x=D.texts[cur];return D.vlMode==='sent'&&lxNoFollow()&&vlNf&&vlNf.x===x?vlNf.i:Math.max(0,vlIdx)}
-/* v1066: tablette (kısa kenar ≥ 700) seçilmemiş yazı boyu 22; kullanıcının seçtiği boy her cihazda geçerlidir */const lxTablet=()=>Math.min(screen.width,screen.height)>=600&&matchMedia('(pointer:coarse)').matches;
-function readerPrefs(){const o=Object.assign({theme:'app',font:'system',size:lxTablet()?24:17,line:1.6,weight:'normal',wordFollow:true,wordStyle:'underline',autoFollow:true,...(window.lxNu&&lxNu()?{gloss:'all'}:{})/* v1113: yeni kullanıcıda kelime altı anlam açık başlar */},D.readerPrefs||{});if(o.sepTheme===undefined)o.sepTheme=o.theme!=='app';return o}
+const lxTablet=()=>Math.min(screen.width,screen.height)>=600&&matchMedia('(pointer:coarse)').matches;
+/* v1247 (D4, Pilot 01.01.2027): seçilmemiş ders yazısı telefonda 20, tablette 22. Kullanıcının seçtiği boy her zaman üstündür */const lxRdSize=()=>lxTablet()?22:20;
+/* Cihaz başına bir kez. Eskiden herhangi bir ayar değişince o günkü varsayılan boy da "seçilmiş" gibi kaydoluyordu (17, tablette 24): yeni kullanıcıda bu kayıt silinir, yeni boy geçer. Sahibin telefonunda hiç boy kaydı yoksa alıştığı 17 yazılır, görünümü değişmez. */
+window.lxRdSizeFix=function(nu){try{if(localStorage.getItem('lexora-rdsz'))return;localStorage.setItem('lexora-rdsz','1');const p=D.readerPrefs||{},t=lxTablet();if(nu||t){if(p.size===17||p.size===24){D.readerPrefs={...p};delete D.readerPrefs.size}else return}else if(p.size===undefined)D.readerPrefs={...p,size:17};else return;saveUi();applyReaderPrefs()}catch(e){}};
+function readerPrefs(){const o=Object.assign({theme:'app',font:'system',size:lxRdSize(),line:1.6,weight:'normal',wordFollow:true,wordStyle:'underline',autoFollow:true,...(window.lxNu&&lxNu()?{gloss:'all'}:{})/* v1113: yeni kullanıcıda kelime altı anlam açık başlar */},D.readerPrefs||{});if(o.sepTheme===undefined)o.sepTheme=o.theme!=='app';return o}
 // v779: kelime listesi yazısı okuma yazısından büyük olamaz (örnek ve gerçek liste cümlenin iki katı görünüyordu). Kayıtlı değer daha büyükse metin boyutunda kesilir.
 function rpListEff(p){p=p||readerPrefs();return Math.max(12,Math.min(p.listSize||Math.round(p.size*.8),p.size))}
 function rpListSize(d){const p=readerPrefs();rpQuick('listSize',Math.max(12,Math.min(p.size,rpListEff(p)+d)))}
@@ -642,7 +645,7 @@ function lxOrdDrag(e){const h=e.currentTarget,r=h.closest('.lx-ord-row'),box=r.p
  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)}
 // v793: YAZI BOYUTU tek bölüm; hangi yazının boyutu olduğu içinde seçilir (window.rpSizeK). v = geçerli değer, own = elle seçilmiş mi, cssv = canlı örneği süren değişken
 function rpSizeInfo(k,p){p=p||readerPrefs();const a=p.appearance||{},px=v=>v+'px',pc=v=>'%'+v;return{
- main:{v:p.size,own:p.size!==(lxTablet()?24:17),lo:10,hi:36,st:1,f:px,cssv:'--reader-size',css:px,def:'↺ Varsayılan ('+(lxTablet()?24:17)+')'},
+ main:{v:p.size,own:p.size!==lxRdSize(),lo:10,hi:36,st:1,f:px,cssv:'--reader-size',css:px,def:'↺ Varsayılan ('+lxRdSize()+')'},
  translation:{v:(a.translation&&a.translation.size)||Math.max(11,Math.round(p.size*.82)),own:!!(a.translation&&a.translation.size),lo:11,hi:36,st:1,f:px,cssv:'--tr-size',css:px,def:'↺ Otomatik (ders metniyle orantılı)'},
  gloss:{v:p.glSize||40,own:!!p.glSize,lo:28,hi:70,st:2,f:pc,cssv:'--gl-scale',css:v=>v/100,def:'↺ Varsayılan (%40)'},
  list:{v:rpListEff(p),own:!!p.listSize,lo:12,hi:Math.max(12,p.size),st:1,f:px,cssv:'--list-size',css:px,def:'↺ Otomatik (ders metninin %80’i)'},
@@ -683,7 +686,7 @@ window.rpSz=rpSz;window.rpLn=rpLn;
 function rpRelayout(){try{if(tab==='lesson'&&mode==='read'){LAY=null;draw()}else if(tab==='vlesson'&&(D.vlMode||'scroll')==='page'){const a=vlPgAnchor;setTimeout(()=>{try{const e=document.querySelector('#vpage .vps[data-i="'+a+'"]');vlPgGo(e?vlPgOf(e):vlPg,false,true)}catch(_){}},120)}}catch(_){}}
 window.rpQuick=function(k,v){D.readerPrefs={...readerPrefs(),[k]:v};saveUi();applyReaderPrefs();rpSync()};
 function rpSync(){if(document.querySelector('#sh2 .rp-pr'))rpDone(_rpEd)}
-function rpSize(d){const p=readerPrefs();rpQuick('size',Math.max(10,Math.min(36,(+p.size||(lxTablet()?24:17))+d)))}
+function rpSize(d){const p=readerPrefs();rpQuick('size',Math.max(10,Math.min(36,(+p.size||lxRdSize())+d)))}
 window.readerGlobalTheme=function(k){pickTheme(k);D.readerPrefs={...readerPrefs(),sepTheme:false};save();applyReaderPrefs();readerPrefsMenu()};window.readerSepTheme=function(on){const p=readerPrefs();D.readerPrefs={...p,sepTheme:on,theme:on&&p.theme==='app'?'cream':p.theme};save();applyReaderPrefs();readerPrefsMenu()};
 function readerPrefSet(k,v){D.readerPrefs={...readerPrefs(),[k]:v};saveUi();applyReaderPrefs();readerPrefsMenu();if(k==='gloss')lxGlossRefresh()}
 // Kelime altı anlam ayarı değişince açık olan her okuma yüzeyi yeniden süslenir (v393)

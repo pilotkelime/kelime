@@ -53,7 +53,8 @@ function tick(){try{if(!st||!st.on||typeof tab==='undefined'||!window.booted||do
 /* yeni kurulum mu: veri yok ya da davetli konuk. Kendi bilgisayarımızdaki deneme sunucusunda kendiliğinden açılmaz (testler ayrıca açar) */
 function init(){const n=Object.keys(D.words||{}).length,g=typeof lxGuest==='function'&&lxGuest();
  if(!st){const fresh=(g||!n&&!(D.texts||[]).length&&!(D.revlog||[]).length)&&location.hostname!=='localhost';st={on:fresh?1:0,nu:fresh?1:0,seen:{}};wr(st);if(fresh)try{draw()}catch(e){}}
- /* sahibin yeni cihazı: eşitleme sözlüğünü getirince yeni kullanıcı sayılmaz */else if(st.nu&&!g&&n>200){st.nu=0;st.on=0;wr(st)}}
+ /* sahibin yeni cihazı: eşitleme sözlüğünü getirince yeni kullanıcı sayılmaz */else if(st.nu&&!g&&n>200){st.nu=0;st.on=0;wr(st)}
+ /* v1247 (D4): ders yazısının ilk boyu */const nu=!!(g||st.nu);if(window.lxRdSizeFix&&(nu||n||(D.texts||[]).length))lxRdSizeFix(nu)}
 const t=setInterval(()=>{if(typeof D==='undefined'||!window.booted)return;clearInterval(t);init();setInterval(tick,350);setInterval(()=>{if(st&&st.nu)init()},20000)},120);
 /* yeni kullanıcının ilk ayarları: kelime altı anlam "mavi + sarı" (kullanıcı değiştirirse kendi seçimi geçer) */
 window.lxNu=()=>{if(st===null)st=rd();return!!(st&&st.nu)};

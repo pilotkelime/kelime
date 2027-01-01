@@ -7,7 +7,7 @@ const pack=()=>({kind:'kelime-dersleri',v:2,from:'depo',courses:[{l:'en',n:'Dene
 let p=await open('?davet=1');await p.waitForFunction(()=>localStorage.getItem('lexora-konuk')==='1'&&!D.texts.length&&D.rdAutoKnown===false);
 let r=await p.evaluate(P=>{importPackData(P);D.vlMode='scroll';openL(0);const x=D.texts[0],c=x.cues;window.__pnX=x;const ad=(s,w)=>{const parts=s.split(/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*)/u);for(let i=1;i<parts.length;i+=2)if(parts[i]===w)return !!(lxPn(w,parts,i,'en')||autoIgn(w,parts,i,'en'));return null};
  const o={t0:c[0].t,t5:c[5].t,tr:c.every(q=>q.tr),d:lxTrFresh(x),size:readerPrefs().size,ad:['Brian','Walker'].map(w=>ad(c[1].t,w)).concat(ad(c[2].t,'Walker'),ad(c[3].t,'Fambridge'),ad(c[3].t,'Newbury'),ad(c[4].t,'London')),yok:[ad(c[0].t,'Introduce'),ad(c[0].t,'Yourself'),ad(c[3].t,'Road'),ad(c[4].t,'Systems')]};window.__pnX=null;return o},pack());
-assert.deepStrictEqual(r,{t0:'1 - Introduce Yourself',t5:'She is happy and I work in __ and __.',tr:true,d:0,size:24,ad:[true,true,true,true,true,true],yok:[false,false,false,false]});
+assert.deepStrictEqual(r,{t0:'1 - Introduce Yourself',t5:'She is happy and I work in __ and __.',tr:true,d:0,size:22,ad:[true,true,true,true,true,true],yok:[false,false,false,false]});
 await p.waitForTimeout(700);r=await p.evaluate(()=>{const a=document.getElementById('vlFinishCta');a.hidden=false;const A=a.getBoundingClientRect(),g=document.querySelector('.vlgrab').getBoundingClientRect();return{over:A.bottom>g.top,x:document.documentElement.scrollWidth<=innerWidth}});assert.deepStrictEqual(r,{over:false,x:true});
 // kütüphanede önceden duran ders: işaret gider, çeviri kalır
 r=await p.evaluate(()=>{const x={id:'m1',l:'en',n:'m',t:'**Hello** there. How are you?',trs:{0:'**Selam** oradaki.',1:'Nasılsın?'},cues:null};lxTrFresh(x);const n=lxMdFix(x);return{n,t:x.t,tr:x.trs,d:lxTrFresh(x)}});assert.deepStrictEqual(r,{n:1,t:'Hello there. How are you?',tr:{0:'Selam oradaki.',1:'Nasılsın?'},d:0});
@@ -28,7 +28,7 @@ r=await p.evaluate(async()=>{const o={};o.reset=await lxGuest.reset();o.auto=D.r
  D.words['en:bad']={...JSON.parse(JSON.stringify(D.words['en:computer'])),w:'bad',flag:2};const P=[];await lxAna.push(async(l,n,s)=>{P.push([l,n,s])},()=>true,99);window.P=P;
  const J=P.map(x=>JSON.parse(x[2])),cs=J.flatMap(j=>j.cards),all=P.map(x=>x[2]).join('');o.w=cs.map(c=>c.w);o.f=J.flatMap(j=>j.forms);o.priv=/özel|gizli|"lv"|"flag"|"img"/.test(all);o.card=cs[0]&&cs[0].card;
  const S=JSON.parse(localStorage.getItem('lexora-ana'));S.at=0;localStorage.setItem('lexora-ana',JSON.stringify(S));o.again=await lxAna.push(async()=>{throw 1},()=>true,99);return o});
-assert.strictEqual(r.reset,false,'sahibin cihazında sıfırlama çalışmaz');assert.strictEqual(r.auto,undefined);assert.strictEqual(r.size,17);assert.deepStrictEqual(r.pay,[true,true,true,true,true,false,false,false]);
+assert.strictEqual(r.reset,false,'sahibin cihazında sıfırlama çalışmaz');assert.strictEqual(r.auto,undefined);assert.strictEqual(r.size,20);assert.deepStrictEqual(r.pay,[true,true,true,true,true,false,false,false]);
 assert.deepStrictEqual(r.w,['computer']);assert.deepStrictEqual(r.f,[['computers','computer','bilgisayarlar']]);assert.strictEqual(r.priv,false);assert.strictEqual(r.again,0);assert.ok(/<b>computer<\/b>/.test(r.card.senses[0].sentence));assert.strictEqual(r.card.freq,3);assert.strictEqual(r.card.cefr,'A1');
 const files=await p.evaluate(()=>P);assert.deepStrictEqual(p.errs,[]);
 // KONUK okur: temel kelimeye dokununca kart gelir

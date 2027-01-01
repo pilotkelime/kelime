@@ -46,7 +46,7 @@ function write(p,k,o){
  const a={...p.appearance};p.appearance=a;
  if(o)a[k]={...o};else delete a[k];
  if(k==='main'){
-  const {font,size,line,weight}=o||{font:'system',size:tab?24:17,line:1.6,weight:'normal'};
+  const {font,size,line,weight}=o||{font:'system',size:tab?22:20,line:1.6,weight:'normal'};
   Object.assign(p,{font,size,line,weight});
   if(o)a.main={color:o.color};
  }

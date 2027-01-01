@@ -8,7 +8,7 @@ const document={
  createElement:()=>({style:{},querySelector:()=>box,querySelectorAll:()=>[],setAttribute(){},showModal(){},close(){this.onclose()},remove(){dialog=null}}),
  getElementById:()=>dialog,querySelector:()=>null,body:{append(d){dialog=d}},head:{append(s){style=s}}
 };
-const c=vm.createContext({lxTablet:()=>false,D,tab:'lib',saveUi(){saves++},toast(){},document,lang:()=>'de',lxIcon:()=>'',save(){saves++}});
+const c=vm.createContext({lxTablet:()=>false,lxRdSize:()=>20,D,tab:'lib',saveUi(){saves++},toast(){},document,lang:()=>'de',lxIcon:()=>'',save(){saves++}});
 c.window=c;
 vm.runInContext(read('langs.js'),c);// v915: tek dil kaydı
 vm.runInContext(lib.slice(lib.indexOf('const LX_MEAN={'),lib.indexOf('// İngilizce alanı',lib.indexOf('const LX_MEAN={'))),c);// v817: sözlük satırının anlam sırası (gerçek yardımcılar)
@@ -22,7 +22,7 @@ c.lxTypeOpen('main');assert.match(dialog.innerHTML,/Ana ders metni/);
 // v803: Kaydet düğmesi yok; her değişiklik anında uygulanır ve kaydedilir. Hiç dokunmadan kapatmak bir şey değiştirmez.
 assert.doesNotMatch(dialog.innerHTML,/data-act="save"/);click({act:'cancel'});assert.equal(dialog,null);assert.equal(JSON.stringify(D),original);assert.equal(saves,0);
 c.lxTypeOpen('main');slide('size',31);assert.match(box.style.cssText,/31px/);assert.equal(D.readerPrefs.size,31);assert.equal(saves,1);click({act:'cancel'});assert.equal(D.readerPrefs.size,31,'geri tuşu kaydedileni geri almaz');
-c.lxTypeOpen('main');click({act:'reset'});assert.equal(D.readerPrefs.size,17,'varsayılan ayar');assert.equal(saves,2);click({act:'cancel'});
+c.lxTypeOpen('main');click({act:'reset'});assert.equal(D.readerPrefs.size,20,'varsayılan ayar');assert.equal(saves,2);click({act:'cancel'});
 Object.assign(D,JSON.parse(original));c.applyReaderPrefs();saves=0;
 c.lxTypeOpen('main');click({choice:'section'},'translation');
 assert.match(dialog.innerHTML,/type="checkbox" role="switch" checked/);
