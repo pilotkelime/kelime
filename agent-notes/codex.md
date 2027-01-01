@@ -3,7 +3,10 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- No files claimed after the lesson coach release.
+- No files claimed after the comparison update.
+
+## v1230 · Comparison
+- O84 now distinguishes selected and available cards with text and contrast. Preserve fx when rules change. German greetings compare as phrases. Test with node tests/fark-1230.cjs. Chromium executable missing for the full browser suite. The external Claude guide artifact is outside this repository.
 
 ## v1227 · Lesson coach
 - Added on-device mistake practice and guided reading/speech. The existing Claude routine keeps base preparation. The hourly ChatGPT backup handles coach jobs and review. Gemini requires local opt-in. Never route a background job to the paid Claude API.
