@@ -6,7 +6,7 @@ const html='<html><script>var ytInitialData = '+JSON.stringify(yt)+';</script></
 await p.route('**/feeds/mags.json**',r=>r.fulfill({json:{items:[{title:'Black holes spin',desc:'Astronomers found',link:'https://www.scientificamerican.com/article/x/',date:'Sat, 12 Dec 2026 10:00:00 GMT',img:'',src:'sciam',name:'Scientific American'},{title:'Bad src',desc:'x',link:'https://e.com/a',src:'nope'}]}}));
 await p.route('**youtube.com/results**',r=>r.fulfill({status:200,contentType:'text/html',headers:{'access-control-allow-origin':'*'},body:html}));
 await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&typeof D!=='undefined');
-await p.evaluate(async()=>{D.lang='en';D.courses=[];D.texts=[];save();tab='lib';libView='feed';draw();await new Promise(r=>setTimeout(r,1200));draw()});
+await p.evaluate(async()=>{D.lang='en';D.fdLev={en:'all'};/* L60: seviye süzgeci kapalı */D.courses=[];D.texts=[];save();tab='lib';libView='feed';draw();await new Promise(r=>setTimeout(r,1200));draw()});
 await p.waitForTimeout(600);
 const a=await p.evaluate(()=>({chips:[...document.querySelectorAll('.fdchips button')].map(b=>b.textContent.trim()),search:!!document.querySelector('.fdsearch input')}));console.log(JSON.stringify(a));
 assert(a.search&&a.chips.some(c=>/Scientific American/.test(c))&&!a.chips.some(c=>/nope/.test(c)),JSON.stringify(a));

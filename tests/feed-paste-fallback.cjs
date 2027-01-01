@@ -4,7 +4,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert
 await p.route('**/feeds/mags.json**',r=>r.fulfill({json:{items:[{title:'Geminid meteor shower peaks',desc:'x',link:'https://www.livescience.com/space/a',date:'Sun, 13 Dec 2026 11:00:00 GMT',img:'',src:'live',name:'Live Science'}]}}));
 await p.route(/livescience|allorigins|corsproxy|codetabs|jina|archive\.org/,r=>r.abort());
 await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&typeof D!=='undefined');
-await p.evaluate(async()=>{D.lang='en';D.courses=[];D.texts=[];save();tab='lib';libView='feed';draw();await new Promise(r=>setTimeout(r,1200));draw()});
+await p.evaluate(async()=>{D.lang='en';D.fdLev={en:'all'};/* L60: seviye süzgeci kapalı */D.courses=[];D.texts=[];save();tab='lib';libView='feed';draw();await new Promise(r=>setTimeout(r,1200));draw()});
 /* sahte makalenin tarihi sabit, akış yeniden eskiye 10'ar gösterir: kaynak düğmesiyle süz, gün geçtikçe listeden düşmesin */await p.locator('.fdchips button',{hasText:'Live Science'}).click();
 await p.evaluate(()=>{const c=[...document.querySelectorAll('.fdc')].find(x=>/Geminid/.test(x.textContent));c.querySelector('.fdb,.fdt,h3,b')?.click()});
 await p.waitForSelector('#fdpv-b a.fdpv-add',{timeout:40000});
