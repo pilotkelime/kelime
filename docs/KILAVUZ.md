@@ -151,6 +151,7 @@ Cümle, sayfa ve kaydırma modları bütün dillerde aynı görünür ve aynı d
 ### Yapılan işler: okuma
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
+| 02.01.2027 | v1262 | Gece öğrenme: söz başındaki So + özne → yani; eski saygı biçimi Ihr (Ihr habt, dass Ihr es) → siz; 15 yeni öbek önerisi | anlamsec.js `lxRule`, phr-en.txt, phr-de.txt; test karar-denklemi-v1163 | O82 O92 |
 | 01.01.2027 | v1239 | Kapaktaki beyaz sayı, bilinen yazılmış özel adları da sayıyordu; artık üç sayı da metindeki renkle aynı (ders ve kurs, sahip ve yeni kullanıcı) | library.js `lessonStats`, `lxCourseGen`; test kapak-sayi-v1239 | O52 L45 |
 | 01.01.2027 | v1240 | Koçta model çağrıları kaldırıldı. Cihazda anında çalışma, doğrudan Drive gönderimi, ChatGPT komutu ve dönüşte yanıt kontrolü eklendi. | coach.js, tests/coach.cjs | O73 O83 |
 | 01.01.2027 | v1237 | Öbek altında tek anlam, dokunulan kelimede ayrı anlam ve seviye. Eşdeğer selamlar fark listesinden çıkarıldı. | library.js, dershazir.js, tests/fark-1230.cjs | O4 O78 O84 |
