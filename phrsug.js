@@ -140,7 +140,10 @@
  /* v1147 (O81, Pilot 28.12 16:25 "make a determination"): kelime bu cümlede yalnız METİNDE GÖRÜNEN bir öbek önerisinin içinde mi */window.lxPhSugIn=function(l,t,st){try{if(!on())return'';const M=lxPhGuess(l,st).filter(m=>!m.q),w=nrm(t),O=lxOccs(l,t,st);if(!O.length)return(M.find(m=>nrm(m.sf).split(/\s+/).includes(w))||{c:''}).c;let c='';const S=new Set();for(const m of M){const v=lxPhCov(l,m.sf,st,O);if(v.size){c=c||m.c;v.forEach(i=>S.add(i))}}return S.size===O.length?c:''}catch(_){return''}};
  window.lxPhSugOn=on;window.lxPhSugReady=l=>!!(L[l]&&L[l].d!==undefined);
  // markPhrases'in sonunda çağrılır: kayıtlı öbeklerin (data-ph) üstüne ASLA yazmaz
- window.lxPhSug=function(box,l){if(!box||!box.querySelectorAll)return;clean(box);const vis=on(),e=L[l];
+ /* v1249 (O102, Pilot 01.01.2027 Voice of Vietnam: "pembe çizgiler boşluklu; bir öbek gibi bütün, komple pembe olması gerekmez mi"): çok kelimeli ad, öbek gibi TEK parça pembedir; kelimeler arasındaki boşluk da boyanır. Yalnız aynı adın yan yana (arada yalnız boşluk) kelimeleri birleşir */
+ function nmJoin(box){box.querySelectorAll('.w.nm-x,.w.nm-y').forEach(t=>t.classList.remove('nm-x','nm-y'));for(const a of box.querySelectorAll('.w[data-nm]')){const g=a.nextSibling,b=g&&g.nodeType===3&&/^[ \u00a0]+$/.test(g.nodeValue)?g.nextSibling:null;if(b&&b.nodeType===1&&b.dataset&&b.dataset.nm===a.dataset.nm&&b.dataset.ns!=='1'&&a.dataset.ph==null&&b.dataset.ph==null){a.classList.add('nm-x');b.classList.add('nm-y')}}}
+ window.lxNmJoin=nmJoin;
+ window.lxPhSug=function(box,l){if(!box||!box.querySelectorAll)return;clean(box);try{nmJoin(box)}catch(_){}const vis=on(),e=L[l];
   if(!e||e.d===undefined){load(l).then(()=>{if(L[l].d&&box.isConnected)try{window.lxPhSug(box,l);/* kelime altı anlamlar listeden önce çizildiyse öbek kuralıyla yenilensin */if((readerPrefs().gloss||'off')!=='off'){clearTimeout(window.__phRr);window.__phRr=setTimeout(()=>{try{lxGlossRefresh()}catch(_){}},60)}}catch(_){}});return}
   if(!e.d)return;const sp=wordSpans(box),tx=sp.map(s=>nrm(s.textContent));tx.raw=sp.map(s=>s.textContent);const M=match(l,tx,i=>!sp[i].dataset.acr&&sp[i].dataset.ph==null&&!sp[i].classList.contains('pn'),i=>gapText(sp[i-1],sp[i]));
   // v869 (Pilot: "gördüğüm öneriyi eklemediysem tekrar sormasın"): öbek, ilk görüldüğü derste önerilir; o ders BİTİNCE bir daha hiçbir derste önerilmez.

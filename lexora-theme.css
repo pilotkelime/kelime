@@ -6170,3 +6170,13 @@ button.lx-plan-row{cursor:pointer}button.lx-plan-row:active{background:var(--sof
 #sh .gr-learn-sheet .grl-more>summary::after{content:'▾';margin-left:7px}#sh .gr-learn-sheet .grl-more[open]>summary::after{content:'▴'}
 #sh .gr-learn-sheet .grl-more>div{display:grid;gap:12px;padding-top:12px}
 /* G17: kural başlığındaki uzun terim karşılığı 360 px ekranda yana taşmasın */#sh .gr-learn-sheet .grl-r b .gr-trm{white-space:normal}
+/* v1249 (O102): çok kelimeli ad tek parça pembe; aradaki boşluk da boyanır (öbek önerisindeki phs-x ile aynı yöntem) */
+:is(#txt,#vls,#vpage,#vsent) .w.sa.nm-x:not(.ph):not(.phs){padding-right:.34em!important;margin-right:-.34em;border-top-right-radius:0!important;border-bottom-right-radius:0!important}
+:is(#txt,#vls,#vpage,#vsent) .w.sa.nm-y:not(.ph):not(.phs){border-top-left-radius:0!important;border-bottom-left-radius:0!important}
+body.no-pnS :is(#txt,#vls,#vpage,#vsent) .w.sa.nm-x:not([data-nmp]):not(.ph):not(.phs){padding-right:0!important;margin-right:0}
+/* kelime altı anlam açıkken (hasgl) pembe zemin yalnız kelime satırını boyar (content-box); aradaki boşluk ayrı bir katmanla aynı renge boyanır */
+:is(#txt,#vls,#vpage,#vsent) .w.sa.nm-x{--nmc:#ffc2da}
+html[data-theme="dark"] :is(#txt,#vls,#vpage,#vsent) .w.sa.nm-x{--nmc:#f472b66b}
+@media(prefers-color-scheme:dark){html:not([data-theme="light"]) :is(#txt,#vls,#vpage,#vsent) .w.sa.nm-x{--nmc:#f472b66b}}
+:is(#txt,#vls,#vpage,#vsent) .w.sa.nm-x.hasgl:not(.ph):not(.phs){background-image:linear-gradient(var(--nmc),var(--nmc)),linear-gradient(currentColor,currentColor)!important;background-size:calc(.34em + 1px) 1.12em,100% 0!important;background-position:100% 0,0 0!important;background-repeat:no-repeat!important;background-origin:padding-box!important;background-clip:padding-box,content-box!important;-webkit-background-clip:padding-box,content-box!important}
+body.no-pnS :is(#txt,#vls,#vpage,#vsent) .w.sa.nm-x.hasgl:not([data-nmp]):not(.ph):not(.phs){background-image:none!important}
