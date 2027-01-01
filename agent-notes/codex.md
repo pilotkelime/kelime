@@ -3,7 +3,10 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- No files claimed after the phrase update.
+- No files claimed after the coach update.
+
+## v1240 · Coach without model APIs
+- O73 supersedes v1227. Never invoke a model API in coach.js, even with legacy opt-in. Direct manual Drive upload, optional clipboard handoff to ChatGPT, manual independent review. ChatGPT still requires paste and send. Local speech playback uses installed voices. No live account traffic in tests. Chromium unavailable. Cannot edit external Claude guide artifact.
 
 ## v1237 · Phrase and word independence
 - O4/O78/O84. Group prepared contiguous spans by exact occurrence. Keep the word popup, meanings and level controls separate from the shared gloss. Do not copy a phrase into an unlearned word. Tests in tests/fark-1230.cjs include the live handler with a minimal DOM. No Chromium binary or Android visual QA. External Claude guide artifact is not editable here.
