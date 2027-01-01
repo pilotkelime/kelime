@@ -25,3 +25,5 @@ Bu liste her işte listenin başına yazılır. Cevabı bitirince her maddeyi te
 - Nesneyi kelimenin anlamına katma: schieben Sie die Pizza in den Ofen → schieben "fırına vermek" değil, "itmek / sürmek".
 - Hazır çevirinin sık yanlışları, her derste ara: parantez içindeki dil adı ülke ya da halk olmuş (Thai → Tayca, Somali → Somalice); kelimenin başka anlamı (casting → oyuncu seçimi, production → yapım, business rates → işyeri vergisi, costed → maliyeti hesaplanan); Ist Nico da? → "burada mı"; söyleyen kişi ve zaman karışmış (Kann nicht kommen, başkası söylüyorsa → Gelemiyor); kısa cevapta bağlam (I didn't → sorudaki fiil).
 - "Hazır" demeden önce: her cümle okundu mu, her ad ve öbek yazıldı mı, A | bitti en sonda mı.
+
+- “Guten Tag, ich heiße …” bir bütün olarak “iyi günler / merhaba”. “Gut, das ist dein Zimmer” içinde das → bu, “das Zimmer” içinde tanımlık. “Meine Frau” → eş, “Frau Müller” bir hitap.
