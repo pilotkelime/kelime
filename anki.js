@@ -424,7 +424,7 @@ function lxAnsSave(keys,structural,wasNew){if(wasNew||structural)window.NPV=(win
 }
 // Çalışma modları (Kart/Öğren/Test/Yaz) ve LingQ dersleri → Anki planı ve seviye (tek ilerleme).
 // r: true/false (otomatik: aynı kelime 20 dk içinde bir kez ilerler, vadesi gelmemiş doğru sayılmaz) ya da 1–5 (elle puan: Tekrar/Zor/İyi/Kolay/Biliyorum, her zaman işler).
-function lxStudyRes(k,r){try{const w=D.words[k];if(!w||w.s!==1||(w.of&&!w.sn))return 0;const s=sc(w),now=Date.now();let e=typeof r==='number'?r:(r?3:1);const kn=e===5;if(kn)e=4;
+function lxStudyRes(k,r){try{if(k&&D.words[k])window.lxCoach?.mark(k,typeof r==='number'?r>=3:!!r)}catch(_){}try{const w=D.words[k];if(!w||w.s!==1||(w.of&&!w.sn))return 0;const s=sc(w),now=Date.now();let e=typeof r==='number'?r:(r?3:1);const kn=e===5;if(kn)e=4;
  const ex=typeof r==='number',recent=now-(s.lr||0)<20*6e4;
  if(!ex){if(e>=3){if(recent)return 0;/* v1013 (Pilot 26.12: "her modda bilme durumuna göre yükselsin"): vadesi gelmemiş kelime de doğru bilinince ilerler, ama günde bir kez (aynı gün ikinci doğru sayılmaz). Otomatik sonuç en çok 4. seviyeye çıkarır; 'bilinen' yalnız Biliyorum ile olur */if(s.t===2&&s.due>dayStart(now)+DAY-1&&(s.lr||0)>=dayStart(now))return 0}
   else{if(s.t===0)return 0;if(now-(s.lr||0)<2*6e4)return 0}}

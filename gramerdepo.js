@@ -14,7 +14,7 @@ const norm=s=>String(s||'').replace(/\s+/g,' ').trim();
 const hash=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
 // Dersin cümleleri: Gramer modunun dersten soru kurarken kullandığı sırayla aynı (cues varsa onlar, yoksa sentsOf)
 function sents(x){try{const cu=(x.cues||[]).length?x.cues:null;return(cu?cu.map(q=>norm(q&&q.t)):sentsOf(x).map(([a,b])=>norm(x.t.slice(a,b))))}catch(e){return[]}}
-function key(x){if(!x||!x.l)return'';const sg=(x.t||'').length+':'+((x.cues||[]).length);const c=HK.get(x);if(c&&c.sg===sg)return c.h;const h=x.l+'-'+hash(sents(x).join('\n'));HK.set(x,{sg,h});return h}
+function key(x){if(!x||!x.l)return'';const sg=(x.ed||0)+':'+(x.t||'').length+':'+((x.cues||[]).length);const c=HK.get(x);if(c&&c.sg===sg&&c.t===x.t&&c.cues===x.cues)return c.h;const h=x.l+'-'+hash(sents(x).join('\n'));HK.set(x,{sg,h,t:x.t,cues:x.cues});return h}
 const words=s=>(s.match(/[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*/gu)||[]).length;
 const topics=l=>{try{return new Map((typeof grTopicsAll==='function'?grTopicsAll:grTopics)(l).map(t=>[t.id,t.name]))}catch(e){return new Map()}};
 // TEK DENETİM KAPISI. Geçmeyen soru null döner ve hiçbir yere yazılmaz.
@@ -36,7 +36,8 @@ let busy=false;
 async function send(inter){if(window.lxHaz?.mode()==='off'||navigator.onLine===false)return 0;const g=typeof lxGuest==='function'&&lxGuest(),KD=window.lxKonukDers;if(g&&!(KD&&KD.on()))return 0;if(busy||typeof D==='undefined'||!window.booted||!window.lxDrvTx)return 0;const W=want().filter(w=>!g||KD.sent(w.x.id)).slice(0,MAXL);if(!W.length)return 0;busy=true;
  try{const t=await lxDrv.ftok(!!inter),dir=await(g?KD:lxDrvTx).dirs(t),P=st(),b=Date.now().toString(36),body={format:FIS,batch:b,at:new Date().toISOString().slice(0,10),lessons:W.map(w=>({h:w.h,l:w.x.l,n:String(w.x.n||'').slice(0,120),s:w.S.slice(0,MAXS).map(s=>s.length>300?'':s)}))};
   if(window.lxHaz?.mode()==='off'||navigator.onLine===false)return 0;
-  const up=await lxDrvTx.outPut(t,dir.out,'gr'+b,'gramer-is-'+b+'.json',new Blob([JSON.stringify(body)],{type:'application/json'}),'application/json');if(g)KD.rec(b,up.id,'g',W.map(w=>w.h));const now=Date.now();for(const w of W){P.sent[w.h]=now;P.sv[w.h]=PV}if(!g)(D.txtOut=D.txtOut||{}).inn=D.txtOut.inn||dir.inn;P.inn=dir.inn;try{save()}catch(e){}return W.length}
+  const up=await lxDrvTx.outPut(t,dir.out,'gr'+b,'gramer-is-'+b+'.json',new Blob([JSON.stringify(body)],{type:'application/json'}),'application/json');if(!g)for(const row of W)try{window.lxCoach?.queue(row.x,'',false,b)}catch(e){console.warn(e)}
+  if(g)KD.rec(b,up.id,'g',W.map(w=>w.h));const now=Date.now();for(const w of W){P.sent[w.h]=now;P.sv[w.h]=PV}if(!g)(D.txtOut=D.txtOut||{}).inn=D.txtOut.inn||dir.inn;P.inn=dir.inn;try{save()}catch(e){}return W.length}
  catch(e){return 0}finally{busy=false}}
 // Cevap paketi: yalnız bu cihazdaki derslerin soruları alınır; her soru yeniden denetlenir.
 // v1119 (O57): metni temizlenen dersin gramer hazırlığı yeni anahtara taşınır; değişen cümlenin sorusu düşer
