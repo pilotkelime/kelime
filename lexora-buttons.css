@@ -586,3 +586,6 @@ span.lxb-x{border-color:transparent!important}button.lxb-x svg{width:22px;height
 .lx-st11>button>i svg:not(#_):not(#_){width:22px!important;height:22px!important;margin:0!important;stroke:currentColor}.lx-st11>button:nth-child(-n+3)>i svg:not(#_):not(#_){width:24px!important;height:24px!important}
 .lx-st11>button>span:not(#_):not(#_){white-space:nowrap;overflow:visible;text-overflow:clip;max-width:100%}
 .lxfin .lx-fin-acts:not(#_):not(#_){margin:14px 0 0!important}
+
+/* D2: avoid painting the empty language control during startup. */
+#brandbar #appLang:empty{display:none}
