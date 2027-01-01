@@ -86,8 +86,8 @@ function lxLessonU(t){let e=_lsU.get(t);if(!e||e.n!==t.t.length||e.l!==t.l){cons
 const _csC=new WeakMap();
 function* lxCourseGen(c){const ls=D.texts.filter(t=>t.c===c.id),sig=ls.map(t=>t.id+'.'+t.t.length).join();let e=_csC.get(c);
  if(!e||e.sig!==sig){const set=new Set();let tot=0;for(const t of ls){const x=lxLessonU(t);tot+=x.tot;for(const k of x.u)set.add(k);yield}e={sig,u:[...set],tot,r:e&&e.r};_csC.set(c,e)}
- const v=DV;let nw=0,lq=0,kn=0,i=0;/* ad kararı derslerden toplanır: kursun hiçbir dersinde sıradan kelime olarak geçmeyen ad sayılmaz */const real=new Set(),nm=new Set();for(const t of ls){const q=lxLessonU(t).u.filter(k=>lxTokCls(k)<2);let N=null;try{N=lxLesNames(t,q)}catch(_){}for(const k of q)(N&&N.get(k)===true?nm:real).add(k);yield}
- for(const k of e.u){const c=lxTokCls(k);if(c<2&&nm.has(k)&&!real.has(k))continue;if(!c)nw++;else if(c===1)lq++;else if(c===2)kn++;if(!(++i%4000))yield}
+ const v=DV;let nw=0,lq=0,kn=0,i=0;/* ad kararı derslerden toplanır: kursun hiçbir dersinde sıradan kelime olarak geçmeyen ad sayılmaz */const real=new Set(),nm=new Set();for(const t of ls){const q=lxLessonU(t).u.filter(k=>lxTokCls(k)<3);let N=null;try{N=lxLesNames(t,q)}catch(_){}for(const k of q)(N&&N.get(k)===true?nm:real).add(k);yield}
+ for(const k of e.u){const c=lxTokCls(k);if(c<3&&nm.has(k)&&!real.has(k))continue;if(!c)nw++;else if(c===1)lq++;else if(c===2)kn++;if(!(++i%4000))yield}
  const n=nw+lq+kn||1;e.r={u:nw+lq+kn,tot:e.tot,nwC:nw,lq,knC:kn,neu:Math.round(100*nw/n),known:Math.round(100*kn/n)};e.v=v;e.tl=D.texts.length;return e.r}
 function courseStats(c){const e=lxCourseHas(c);if(e)return e;const g=lxCourseGen(c);let x;do x=g.next();while(!x.done);return x.value}
 function lxCourseHas(c){const e=_csC.get(c);return e&&e.r&&e.v===DV&&e.tl===D.texts.length?e.r:null}
@@ -107,8 +107,8 @@ function lxLesNames(t,ask){const sg=lxPnSig()+'|'+(window.lxCmn&&lxCmn[t.l]?1:0)
  const px=window.__pnX;window.__pnX=t;try{for(const st of(t.cues&&t.cues.length)?t.cues.map(c=>c.t):sentsOf(t).map(([a,b])=>t.t.slice(a,b))){if(!need.size)break;const lc=String(st).toLowerCase();let hit=false;for(const k of need)if(lc.includes(k.slice(3))){hit=true;break}if(!hit)continue;const pp=fixHy(st,t.l).split(TOKRX);
   for(let i=1;i<pp.length;i+=2){const p=pp[i],k=t.l+':'+p.toLowerCase();if(!need.has(k)||lxRoman(p,pp,i))continue;const pn=lxPn(p,pp,i,t.l);if(pn===true)continue;const w=D.words[k];if(pn!==false&&lxTokCls(k)===0&&!(w&&w.unign)&&autoIgn(p,pp,i,t.l))continue;need.delete(k);e.m.set(k,false)}}}finally{window.__pnX=px}return e.m}
 function lxBlueKeys(x){const b=lxLessonU(x).u.filter(k=>lxTokCls(k)===0),N=lxLesNames(x,b);return new Set(b.filter(k=>N.get(k)!==true))}
-function lessonStats(t){const c=_lsC.get(t);if(c&&c.v===DV&&c.n===t.t.length)return c.r;const u=lxLessonU(t).u,C=u.map(lxTokCls);let kn=0,nw=0,lq=0,N=null;try{N=lxLesNames(t,u.filter((k,i)=>C[i]<2))}catch(_){}
- u.forEach((k,i)=>{const c=C[i];if(c<2&&N&&N.get(k)===true)return;if(!c)nw++;else if(c===1)lq++;else if(c===2)kn++});const n=nw+lq+kn||1,r={u:nw+lq+kn,known:Math.round(100*kn/n),neu:Math.round(100*nw/n),lq,nwC:nw,knC:kn};_lsC.set(t,{v:DV,n:t.t.length,r});return r}
+function lessonStats(t){const c=_lsC.get(t);if(c&&c.v===DV&&c.n===t.t.length)return c.r;const u=lxLessonU(t).u,C=u.map(lxTokCls);let kn=0,nw=0,lq=0,N=null;try{N=lxLesNames(t,u.filter((k,i)=>C[i]<3))}catch(_){}
+ u.forEach((k,i)=>{const c=C[i];if(c<3&&N&&N.get(k)===true)return;/* v1239 (O52): metinde pembe duran ad, sözlükte 'bilinen' yazsa da beyaz sayıya girmez */if(!c)nw++;else if(c===1)lq++;else if(c===2)kn++});const n=nw+lq+kn||1,r={u:nw+lq+kn,known:Math.round(100*kn/n),neu:Math.round(100*nw/n),lq,nwC:nw,knC:kn};_lsC.set(t,{v:DV,n:t.t.length,r});return r}
 const lxNum=n=>typeof n==='number'?n.toLocaleString('tr'):n;
 /* v1182 (L45, plan 3. adım): ders anlama oranı = bilinen kelime yüzdesi, yanında yeni kelime yüzdesi. Yok sayılan ve yabancı kelime (K26), ad, başka dildeki cümle sayılmaz */
 function lxKnTxt(s){return`%${s.known==null?'…':s.known} bilinen · %${s.neu} yeni`}
@@ -149,8 +149,10 @@ function vlMediaTap(){const x=D.texts[cur];if(!x)return;const s=vlMediaState(x);
 function vlMediaSync(){const x=D.texts[cur];if(tab!=='vlesson'||!x)return;document.querySelectorAll('#v .vl-media-pill').forEach(b=>{if(b.dataset.st!==vlMediaState(x))b.outerHTML=vlMediaPill(x)})}
 function vlMediaBar(x){if(!vlVideoId(x)||!x.au)return '';const au=vlMediaChoices.get(x)==='audio';return `<div class="vl-media-source"><span>${au?'Ses kaydı':'Video'}</span><button type="button" onclick="vlMediaToggle()">${au?'Videoyu aç':'Ses kaydını aç'}</button><small id="vlMediaStatus" role="status"></small></div>`}
 function vlMediaError(x){if(D.texts[cur]!==x||tab!=='vlesson')return;if(x.au&&vlVideoId(x)&&vlMediaChoices.get(x)!=='audio'){vlMediaToggle();toast('Video bu telefonda açılamadı; ders sesiyle sürüyor');return}const el=document.getElementById('vlMediaStatus');const msg='Video yüklenemedi. '+(x.au?'Üstteki 🎬 Video düğmesiyle ses kaydına geçebilirsin.':lxMp4(x)?'İnternet bağlantını kontrol edip yeniden dene.':'Bağlantıyı YouTube’da açmayı deneyebilirsin.');if(el)el.textContent=msg;else toast(msg)}
-function thumbOf(t){if(t.cover)return t.cover;if(/^https:/.test(t.coverUrl||''))return t.coverUrl;const y=ytId(t);return y?`https://i.ytimg.com/vi/${y}/mqdefault.jpg`:''}
-function coverOf(c){if(c.cover)return c.cover;for(const[t]of lessonsOf(c.id)){const u=thumbOf(t);if(u)return u}return''}
+/* v1239 (L58): My Mistakes dersinin kapağı Lexora'nın kendi çizimidir (bütün dillerde). Eskiden ders adı Wikipedia'da aranıp ilgisiz bir fotoğraf konuyordu */
+const LX_HX_COV=new URL('kapak-hatalarim.jpg',location.href).href,lxHxT=t=>!!t&&t.src==='hatalar';
+function thumbOf(t){if(lxHxT(t))return LX_HX_COV;if(t.cover)return t.cover;if(/^https:/.test(t.coverUrl||''))return t.coverUrl;const y=ytId(t);return y?`https://i.ytimg.com/vi/${y}/mqdefault.jpg`:''}
+function coverOf(c){if(c.hx)return LX_HX_COV;if(c.cover)return c.cover;for(const[t]of lessonsOf(c.id)){const u=thumbOf(t);if(u)return u}return''}
 function lcard(t,i){const s=lessonStats(t),cv=thumbOf(t);return`<button class="lcard" onclick="openL(${i})"><div class="lcv" style="background:${grad(i)}">${cv?`<img data-img="${esc(cv)}" alt="">`:`<span>${FLAG[t.l]}</span>`}${t.yt||lxVidStrong(t)?lxVb('video'):t.au?lxVb('headphones'):''}${lxDoneB(t)}${window.lxHazB?lxHazB(t):''}${lnum(s)}</div><b>${esc(t.n||t.t.slice(0,40))}</b><small>${lmeta(t,s)}</small></button>`}
 
 // ---- Kütüphane düzeni: sekmeler, tür grupları, arama ----

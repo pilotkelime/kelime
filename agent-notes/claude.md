@@ -2463,3 +2463,8 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 ## v1234 konuğun YouTube altyazısı (L57)
 - konukyt.js: konuk → 'Lexora Ders İstekleri'/lexora-altyazi-istek.json (outPut 'kaltyazi'); sahip → 'Depo Ekleri'/lexora-altyazi-<dil>-<id>.json (outPut 'ka_<dil><id>'); durum localStorage 'lexora-kyt' (e: bekleyen denemeler, n: bugünkü sayı). Ders alanları ytAsk, ytErr.
 - Paket dersi `ask:1` + yt, sents boş → ytPending dersi, yazısı aynı yoldan gelir. English Vitamin Bubbles lqid 7100000060000. DOĞRULANACAK: sahibin telefonu v1234 olunca Drive'da lexora-altyazi-en-* dosyaları (14) görünmeli. Telefonda GÖRÜLMEDİ.
+
+## v1239 My Mistakes kapağı ve beyaz sayı (L58, O52; Pilot 01.01.2027 15:56)
+- thumbOf/coverOf: src 'hatalar' ve c.hx her zaman LX_HX_COV (kapak-hatalarim.jpg, CORE'da). t.cover kaydı silinmez, yalnız gösterilmez; otomatik kapak araması ders adını Wikipedia'da arıyordu. Kaynak tools/kapak-hatalarim/kapak.svg + ciz.cjs.
+- lessonStats / lxCourseGen: ad elemesi s2 için de yapılır (c<3). 69 akış metninde (en, de) ekran rengiyle karşılaştırıldı: fazla beyaz 190 → 0. Ana sayfadaki 'Bilinen' (knownRoots) değişmedi.
+- Tanıtım (D5) büyütülmeyecek, Pilot haber verince sürer. Telefonda GÖRÜLMEDİ.
