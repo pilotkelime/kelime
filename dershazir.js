@@ -102,14 +102,54 @@ H.modeHtml=()=>{const m=H.mode(),D2=H.link();return`<label class="lx-crow lx-set
 H.menuTx=()=>({auto:'Yapay zekâ desteği açık, otomatik',man:'Yapay zekâ desteği açık, sen gönderince',off:'Yapay zekâ desteği kapalı'})[H.mode()];
 H.hasCmp=x=>{try{return!!(P().by||{})[x.id]&&C().ready(x)}catch(e){return false}};
 // Lexora'nın tek başına ne yazacağı ŞU ANKİ kurallarla yeniden hesaplanır (ajanın kararları o an görülmez); saklanan eski bir kopya değildir, Lexora geliştikçe fark azalır.
+// O78: one occurrence of a phrase, never a dictionary entry for its members.
+H.units=function(l,s){
+ const map=new Map(),S=D.ctxSense||{};if(!s||s.length>600||typeof ctxSenseKey!=='function')return map;
+ const count=new Map(),tokens=[...s.matchAll(/[\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*/gu)].map(m=>{
+  const w=m[0].toLowerCase(),n=count.get(w)||0;count.set(w,n+1);
+  return {w,k:ctxSenseKey(l,w,s,n),i:m.index,end:m.index+m[0].length}
+ });
+ const candidates=[];
+ if(l==='de'&&/^\s*[–—„“"]?\s*guten\s+tag\s*(?:[,!.?:;]|$)/i.test(s)&&tokens.length>=2){
+  const members=tokens.slice(0,2),name=s.slice(members[0].i,members[1].end);
+  candidates.push({name,members,k:members[0].k,greeting:true,tr:S[ctxSenseKey(l,name,s)]?.tr||'iyi günler',rank:-1})
+ }
+ tokens.forEach(({k},i)=>{
+  const src=S[k];if(!src||src.rq||src.u||src.graded)return;
+  const r=src.ph?src:src.choice?.r,ph=r?.ph;if(!ph||!r.tr)return;
+  const words=ph.toLowerCase().trim().split(/\s+/);if(words.length<2)return;
+  for(let a=Math.max(0,i-words.length+1);a<=i;a++){
+   if(!words.every((w,j)=>tokens[a+j]?.w===w&&(!j||/^\s+$/.test(s.slice(tokens[a+j-1].end,tokens[a+j].i)))))continue;
+   const members=tokens.slice(a,a+words.length),name=s.slice(members[0].i,members.at(-1).end);
+   const exact=S[ctxSenseKey(l,name,s,tokens.slice(0,a).filter((_,b)=>words.every((w,j)=>tokens[b+j]?.w===w)).length)];
+   const greeting=l==='de'&&/^guten\s+tag$/i.test(name)&&!a&&/^\s*([,!.?:;]|$)/.test(s.slice(members.at(-1).end));
+   candidates.push({name,members,k,src,greeting,tr:exact?.u&&exact.tr||src.fx&&src.ph&&src.tr||exact?.tr||r.tr,
+    rank:src.fx&&src.ph?2:src.ph?1:0});break
+  }
+ });
+ candidates.sort((a,b)=>b.members.length-a.members.length||b.rank-a.rank).forEach(q=>{
+  if(!q.members.some(t=>map.has(t.k)))q.members.forEach(t=>map.set(t.k,q))
+ });
+ return map
+};
 function cmp(x){const S=D.ctxSense||{},only={};for(const k in S)if(S[k]&&S[k].u)only[k]=S[k];const ham=window.__lxHam;let raw=[];D.ctxSense=only;window.__lxHam=1;try{raw=C().scan(x,1e5,1)}finally{D.ctxSense=S;window.__lxHam=ham}
- const W=[],F=P().fb||[];let n=0;for(const a of raw){const src=S[a.k];if(!src||src.u||src.graded||src.rq)continue;
+ const groups=new Map(),W=[],F=P().fb||[];let n=0;for(const a of raw){const src=S[a.k];if(!src||src.u||src.graded||src.rq)continue;
  const f=src.fx&&(src.choice||F.find(z=>z.k===a.k)),r=f?f.r:src;if(!r||!r.a||r.rq||src.fx&&!f)continue;
  n++;let ai=r.tr||'';if(!ai&&r.st)ai=String(r.st).split(/[,;]/)[0];if(!ai)continue;
- const both=x.l==='de'&&/^guten$/i.test(a.w)&&/^guten\s+tag$/i.test(r.ph||'')&&/^\s*[–—„“"]?\s*guten\s+tag\s*(?:[,!.?:;]|$)/i.test(a.s)&&!/#\d+$/.test(a.k);
- const lx=f?f.lx:both?'iyi günler':a.p||'';
- if(!f&&low(ai)===low(lx)&&(!r.ph||both))continue;
- W.push({k:a.k,w:a.w,s:a.s,lx,ai,ph:r.ph||'',both,src,sel:f?'lx':'ai'})}
+ if(!groups.has(a.s))groups.set(a.s,H.units(x.l,a.s));
+ const q=groups.get(a.s).get(a.k);
+ if(q&&(q.k!==a.k||!r.ph||src.fx&&!src.ph))continue;
+ const ph=q?.name||r.ph||'',both=!!ph;
+ let lx=a.p||'';
+ if(ph){
+  // Compare like with like. A literal member meaning is never the alternative.
+  lx=q?.greeting?'iyi günler':'';
+  if(!lx)try{lx=String(lxGlossGet(x.l,ph.toLowerCase())||'').split('|')[0].trim()}catch(_){}
+  if(f&&src.ph)lx=f.lx;
+  if(!lx||q?.greeting&&[ai,lx].every(t=>/^(iyi günler|merhaba)[.!]?$/u.test(low(t))))continue;
+ }else if(f)lx=f.lx;
+ if(low(ai)===low(lx))continue;
+ W.push({k:a.k,w:a.w,s:a.s,lx,ai,ph,both,src,sel:f&&(!ph||src.ph)?'lx':'ai'})}
  const T=(D.trFix||[]).filter(t=>t.x===x.id&&t.o).map(t=>({o:t.o,n:lessonTranslation(x,t.i,t.k==='c'?'cues':'sentences','tr')||''})).filter(t=>t.n&&t.n!==t.o);return{W,T,n,all:raw.length}}
 // Kullanıcı hangisini doğru bulursa o yazılır. Lexora'nınki seçilirse karar ajana örnek olarak da gider (anlamdepo.js pack → fb) ve yeniden denetlemede ezilmez.
 function pick(k,v,lx,w,s,expected,both){
@@ -128,7 +168,7 @@ function pick(k,v,lx,w,s,expected,both){
  }
  p.fb=rest.slice(-200);p.lrv=(rev||0)+1;
  try{save()}catch(e){S[k]=r;p.fb=F;p.lrv=rev;return false}
- try{lxDecorRefresh(w)}catch(e){}return true
+ const ph=r.ph||S[k].ph;try{lxDecorRefresh(ph?[ph,...ph.split(/\s+/)]:w)}catch(e){}return true
 }
 function hl(a){
  const tokens=[...a.s.matchAll(/[\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*/gu)];
