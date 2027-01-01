@@ -231,7 +231,7 @@ const TGUIDE=`LEXORA METİN TAMAMLAMA TALİMATI
 
 1. Drive'da "Metni Düzeltilecek" klasörünü aç. Her .json dosyası en çok 10 kartlık bir pakettir.
 2. "Metni Tamamlananlar" klasöründe aynı adla dosyası olan paketi atla, onu daha önce yaptın.
-3. Her paketin içinde "talimat" bölümü var. Kartları tam ona göre tamamla. "issues" listesinde yazan eksikleri doldur ve HER kartta anlam denetimi yap: eksik yaygın anlamı ekle, anlamları kullanım sıklığına göre sırala, nadir anlam ekleme. "SARI BAYRAK" yazan kartta kullanıcı hata görmüştür: bütün alanları ve emojiyi denetle, hatayı bulup düzelt. Her kartta emoji kelimenin o anlamını göstermeli; göstermiyorsa yalnız emojiyi değiştir. İngilizce alanına açıklama değil eş anlamlı yaz.
+3. Her paketin içinde "talimat" bölümü var. Kartları tam ona göre tamamla. "issues" listesinde yazan eksikleri doldur ve HER kartta anlam denetimi yap: eksik yaygın anlamı ekle, anlamları kullanım sıklığına göre sırala, nadir anlam ekleme. "SARI BAYRAK" yazan kartta kullanıcı hata görmüştür: bütün alanları ve emojiyi denetle, hatayı bulup düzelt. Her kartta emoji kelimenin o anlamını göstermeli; göstermiyorsa yalnız emojiyi değiştir. İngilizce alanına açıklama değil eş anlamlı yaz. Anlam tek çıplak kelimeyle kalmasın: her anlama 1-3 yaygın Türkçe karşılık ve 1-3 yaygın İngilizce eş anlamlı yaz; tek karşılığı olan kelime tek kalır, sayı doldurma.
 4. Sonucu düz .json dosyası olarak "Metni Tamamlananlar" klasörüne, paketle aynı adla kaydet. Google Dokümanı yapma, açıklama ekleme.
 5. Dosyaları silme, taşıma. Yeni paket yoksa bir şey yapma, sonraki çalışmada yeniden bak.
 `;

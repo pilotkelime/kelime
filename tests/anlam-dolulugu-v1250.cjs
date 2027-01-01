@@ -1,0 +1,8 @@
+// K38 (Pilot 01.01.2027): anlam çok sade kalmaz, abartılmaz da. Kart hazırlayan bütün talimatlar aynı ölçüyü taşır: her anlamda 1–3 Türkçe karşılık, 1–3 İngilizce eş anlamlı, sayı doldurmak yok.
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright'),assert=require('assert'),fs=require('fs'),path=require('path');
+(async()=>{const b=await chromium.launch(),p=await(await b.newContext({serviceWorkers:'block'})).newPage(),er=[];p.on('pageerror',e=>/YT|allow-same|serviceWorker/.test(e.message)||er.push(e.message));await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&window.lxTxt);
+const r=await p.evaluate(()=>({fix:lxFixGuide(true).join('\n'),fix2:lxFixGuide(false).join('\n'),tg:lxTxt.guide,en:LX_MEAN_RULE,src:[typeof buildPrompt==='function'?1:0]}));
+for(const t of[r.fix,r.fix2]){assert(/ANLAMIN DOLULUĞU \(kılavuz K38\)/.test(t));assert(/1–3 yaygın Türkçe karşılık/.test(t)&&/1–3 yaygın İngilizce eş anlamlı/.test(t)&&/sayı doldurma/.test(t));assert(/En fazla 4 anlam/.test(t),'üst sınır değişmedi')}
+assert(/1-3 yaygın Türkçe karşılık ve 1-3 yaygın İngilizce eş anlamlı/.test(r.tg));assert(/1-3 common Turkish equivalents/.test(r.en)&&/never pad/.test(r.en));
+const ai=fs.readFileSync(path.join(__dirname,'..','ai.js'),'utf8');assert.equal((ai.match(/- \$\{LX_MEAN_RULE\}/g)||[]).length,2,'uygulama içi kart ve ikinci anlam isteği');assert(/K38/.test(fs.readFileSync(path.join(__dirname,'..','CLAUDE-KART-SABLONU.md'),'utf8')));
+assert.deepEqual(er,[]);await b.close();console.log('PASS anlam-dolulugu-v1250')})().catch(e=>{console.error(String(e&&e.stack||e).slice(0,1500));process.exit(1)});

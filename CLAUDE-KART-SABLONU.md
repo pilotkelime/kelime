@@ -5,7 +5,7 @@
 - Kelime alanı: kelime; Almanca isim "der Tag, -e" (artikel + çoğul); fiil/düzensiz fiil çekimleri ikinci satırda (forms).
 - Anlamlar (en fazla 4; yalnız çekirdek fiillerde en fazla 6: make, do, get, take, have, go, put, set, run, keep; machen, tun, gehen, nehmen, kommen, lassen, stehen, halten): **en sık kullanılan anlam 1. sırada**, sonra yaygın diğerleri. Nadir/argo/arkaik yok.
   v823: pakete giren HER kartta anlam denetimi yapılır: eksik yaygın anlam eklenir, sıra sıklığa göredir (derste geçen anlam kartta olur ama başa alınmaz), sayı doldurulmaz.
-- Her anlam: tr (Türkçe, eş anlamlılar virgülle), en (İngilizce eş anlamlılar; Almanca kartta İngilizce karşılık),
+- Her anlam: tr (Türkçe, 1–3 yaygın karşılık virgülle; tek çıplak kelimeyle kalmasın, ama sayı doldurma: KILAVUZ K38), en (1–3 yaygın İngilizce eş anlamlı; Almanca kartta İngilizce karşılık),
   sentence (LX_SENT_RULE: 8–14 kelime, anlamı bağlamdan öğretir, diğer anlamlara uymaz, A2–B1 çevre kelime,
   tek çizilebilir sahne; hedef kelime aynen <b></b> içinde + hemen ardından kelimenin o anlamını gösteren 1 emoji (gerekirse 2, en çok 3), noktalama öncesi; KILAVUZ K10),
   sentence_tr (doğal Türkçe, karşılık <b></b>; dokununca açılır), resim (Gemini, o cümleye göre).
