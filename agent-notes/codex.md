@@ -3,7 +3,10 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- No files claimed after the comparison update.
+- No files claimed after the phrase update.
+
+## v1237 · Phrase and word independence
+- O4/O78/O84. Group prepared contiguous spans by exact occurrence. Keep the word popup, meanings and level controls separate from the shared gloss. Do not copy a phrase into an unlearned word. Tests in tests/fark-1230.cjs include the live handler with a minimal DOM. No Chromium binary or Android visual QA. External Claude guide artifact is not editable here.
 
 ## v1230 · Comparison
 - O84 now distinguishes selected and available cards with text and contrast. Preserve fx when rules change. German greetings compare as phrases. Test with node tests/fark-1230.cjs. Chromium executable missing for the full browser suite. The external Claude guide artifact is outside this repository.
