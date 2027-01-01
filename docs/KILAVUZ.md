@@ -290,6 +290,7 @@ Bütün dillerde tek kart biçimi vardır ve seviyeler her anlam için ayrı tut
 | K34 | Kart başlığındaki kelime ortasından bölünmez (Lebensmittelverschwendung). Sığmıyorsa yazı en çok %15 küçülür; yetmezse başlık tam satırı alır, düğmeler altına iner: ses solda, yıldız ve kapat sağda. İpucu yazısı her koyu temada açık renktir (Pilot 27.12 22:30). | Test geçti (v1097); telefonda görülmedi |
 | K35 | Tireli kelime bütündür (like-minded; “minded” diye ayrı kart olmaz). LingQ’dan yarım gelen kelime bütün kelimeye çevrilir; seviyesi, tekrarı, resmi ve cümlesi geçer. Yarım kart silinmez, Lexi modundan çekilir. Tek başına da kelime olanlara (volt, refundable) ve bilinen kartlara dokunulmaz. Metindeki özel tire ve gizli heceleme işareti kelimeyi bölmez (Pilot 28.12). as-yet, thank-you, either-or gibi kelimeler cümle çizgisi sanılıp bölünmez; çizgi ayırma (day-and → day — and) yalnız İngilizcede çalışır (v1114). | Test geçti (v1107); telefonda görülmedi |
 | K36 | Sözlük boş görünüp “kelimelerim silindi” dedirtmez (Pilot 30.12: “sözlük sürekli kayboluyor”). Ana sayfadaki “Bilinen” ve “Yeni” kutularından açılan süzgeç geçicidir: sözlükten çıkınca kalkar, kullanıcının kendi süzgecini değiştirmez. “Yeni” kutusu en yeni kelimeleri üstte açar. Kelime varken liste boşsa kaç kelimenin durduğu ve “Hepsini göster” düğmesi çıkar; seçili dil boşsa öteki dillerdeki kelime sayısı ve o dile geçiş çıkar. Bütün diller ve kullanıcılar aynıdır. | Test geçti (v1216); tablette görülmedi |
+| K37 | Kök bağı çekimli biçimden temel biçime gider (Katzen → Katze). Ters kurulmuş bağ çevrilirken ekranda görünen seviye değişmez: yeni köke taşınır. Kart, not, resim ve biçimin kendi tekrarı aynen kalır; elle ayrılmış kelimeye dokunulmaz; işlem geri alınabilir. Günlük kök denetimi ters bağı yalnız listeler, kendiliğinden çevirmez (Pilot 1.1.2027). | Test geçti (v1232); telefonda görülmedi |
 
 ### Seviyeler ve Lexi modu
 
@@ -336,6 +337,7 @@ Lexi modu, eski adıyla Anki modudur. Pilot “Anki modu” veya “AnkiDroid”
 
 | Tarih | Sürüm | Ne yapıldı | Nerede | Kural |
 | --- | --- | --- | --- | --- |
+| 1.1 | v1232 | Ters kurulmuş kök bağı (Katze → Katzen) görünen seviye korunarak çevriliyor; denetim aracı ters bağı listeliyor | lemma.js `lxRootFlip`, `lxRootCheck`, `lxRootUndo`; gemdrive.js `rootFlipV`; tools/kok/denetim.py; test ters-bag-v1232 | K37, K8 |
 | 30.12 | v1216 | Ana sayfa kısayolu sözlüğü kalıcı olarak “yalnız bilinenler”e süzmüyor; boş listede nedeni ve “Hepsini göster” yazıyor | lemma.js `dfo`, `dictEmpty`; home.js `lxOpenKnown`, `lxOpenNew`; index.html; test konuk-sozluk-resim-v1216 | K36 |
 | 29.12 | v1206 | İstatistikler’e “Bu hafta”: okuma, kelime, dinleme, kart çalışması, gramer ve çalışılan gün, geçen haftanın aynı günlerine göre ▲▼ | stats.js `lxWeekBox`, `lxWeekSum`, `lxWeekDays`; gramer.js `gramAns` (ga, gc, gu gün kaydı); lexora-theme.css `.lx-week`; test haftalik-ozet-v1206 | A34, A22 |
 | 29.12 | v1203 | Çalış’ta “Söyle” modu: Türkçe anlam okunur, kelime ders dilinde mikrofona söylenir, konuşma tanıma karşılaştırır (3 deneme, yazarak cevap da var) | modes2.js sayPlay, sayListen, sayMatch, sayEnd; study.js; index.html; library.js LX_STUDY_TILES; lexora-theme.css .say-*; test turkceden-soyle-v1203 | A33, A18, A20 |
@@ -924,7 +926,7 @@ Bir yere dokunmadan önce buraya bakılır: orası başka neyi etkiler, hangi te
 | Seviye değiştirme | Cümle altındaki liste, balon, ders kelimeleri, kart, ders rengi, Lexi modu sırası, bilinen sayısı, anlam kartları, eşitleme | A4–A7, A9, A11, Y4 | lv-tap-v962, level-one-rule-v959, level-link-sync, sense-level, dict-lv-multi, known-leaves-returns-v858, sense-cards-anki, known-count, level-new-v827, lexi-yeni-dil |
 | Yeni kart sırası | Günlük sınır, öbek payı, Gemini resim sırası | A1–A3, R3 | ad-quota-freq, new-phrase-cap, gemini-export-study-order |
 | Kart metni | Resim eşleşmesi, öteki anlam kartları, biçim çevirileri, eşitleme | K1–K4, K9, K10, R1, R2 | kart-emoji-v947, picture-text-first-v879, claude-fix-trev, en-syn-v817 |
-| Kök bağlantısı | Kartın anlamı, resim ödünç alma, bilinen sayısı, Lexi modu kart sayısı | K8, A7, R36 | root-fix-v834, form-tr-auto-v840, pic-borrow-v928, pic-share |
+| Kök bağlantısı | Kartın anlamı, resim ödünç alma, bilinen sayısı, Lexi modu kart sayısı | K8, K37, A7, R36 | root-fix-v834, ters-bag-v1232, form-tr-auto-v840, pic-borrow-v928, pic-share |
 | Sözlük deposu | Mavi kelime kartı, metin otomasyonu, My Mistakes öbekleri | S1–S5 | kilavuz-v946, sozluk-depo-v878, depo-gor-v920 |
 | Bayraklar | Metin sırası, resim sırası, Lexi modu ekranı, sözlük süzgeci | R5, R6 | yellow-auto-v829, red-auto-v830, flag-visible-v924, anki-senseflag-v909, flag-menu-align, swipe-fast-tap-v970 |
 | My Mistakes destesi | Deste listesi ve sayım, beklet, ders metni ve sesi, eşitleme (lxHataMerge), telefonun geri tuşu | A25, L8, Y4 | hata-deste-v1092, hatalar-v895, hatalar-v986, deck-pause, ankiplus |

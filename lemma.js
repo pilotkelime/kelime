@@ -382,35 +382,48 @@ function unlinkForm(k){const w=D.words[k];if(!w)return;delete w.of;delete w.lem;
 // Kurallar: bağ o günden beri değişmişse işlem atlanır; elle ayrılmış (nolink===1) kelimeye dokunulmaz; kök var, bağlı değil, yok sayılmamış ve aynı dilde olmalı.
 // YALNIZ bağ alanları (of / lem / nolink) değişir: resim, cümle, anlam, not, tekrar geçmişi ve kartın kendisi olduğu gibi kalır.
 // Bağsız kelimeye bağ 'lem' olarak kurulur (kelimenin kendi kartı kalır); bağlı kaydın türü (of / lem) korunur. Ayrılan 'of' kaydı seviyesini korur.
+// v1232 (K37) TERS BAĞ: {k:'de:katzen', from:'', to:'de:katze', flip:1} = bugün Katze → Katzen bağlı, doğrusu Katzen → Katze. Tek işlemde çevrilir ve bugün GÖRÜNEN seviye (kökten okunur) yeni köke taşınır.
+// Eski sürüm bu işlemi uygulamaz ('Kök uygun değil'), bekleyenlerde tutar; yeni sürüm gelince uygulanır (gemdrive.js rootWait).
 const LX_ROOT_UNDO='rootFixUndo';
 const lxLinkOf=w=>(w&&(w.of||w.lem))||'';
 function lxRootCheck(op,kids){const k=op&&op.k,w=k&&Object.hasOwn(D.words,k)?D.words[k]:null;if(!w||typeof k!=='string')return'Kelime yok';if(k.includes('#')||w.sn)return'Anlam kartı';if(w.nolink===1)return'Elle ayrılmış';
  const from=op.from||'',to=op.to||'';if(typeof from!=='string'||typeof to!=='string')return'Biçim hatalı';if(lxLinkOf(w)!==from)return'Bağ değişmiş';if(op.gone&&Object.hasOwn(D.words,from))return'Kök duruyor';/* gone: yalnız bağlandığı kayıt gerçekten yoksa uygulanır */if(to===from)return'Değişiklik yok';
+ if(op.flip){const r=to&&Object.hasOwn(D.words,to)?D.words[to]:null;if(!r||to===k)return'Kök yok';if(from||lxLinkOf(r)!==k)return'Bağ değişmiş';if(r.nolink===1)return'Elle ayrılmış';if(to.includes('#')||r.sn||r.s==3||w.s!=1&&w.s!=2)return'Çevrilemez';if(to.split(':')[0]!==k.split(':')[0])return'Dil farklı';if(kids&&kids.n(k)>1)return'Başka kelimelerin kökü';return''}
  if(to){const r=Object.hasOwn(D.words,to)?D.words[to]:null;if(!r||to===k)return'Kök yok';if(to.includes('#')||r.sn||r.of||r.lem||r.s==3)return'Kök uygun değil';if(to.split(':')[0]!==k.split(':')[0])return'Dil farklı';if(lxLinkOf(r)===k)return'Döngü';if(kids&&kids.has(k))return'Başka kelimelerin kökü'}
  return''}
 function lxRootApplyOne(op){const w=D.words[op.k],to=op.to||'',was=w.of?'of':w.lem?'lem':'',snap={of:w.of,lem:w.lem,nolink:w.nolink,to};
  if(!to){delete w.of;delete w.lem;w.nolink=2;/* 2 = denetimle ayrıldı (1 = kullanıcı ayırdı) */if(was==='of'&&w.s==1&&(w.lv||1)>1){try{setLevel(w,w.lv)}catch(e){}}}
  else if(was==='of')w.of=to;else{w.lem=to;delete w.of;if(w.nolink===2)delete w.nolink}
  w.amod=Date.now();return snap}
+// v1232: ters bağı çevirir. Yeni kökün çalışma alanları geri alma için saklanır; biçimin kendi kartı, seviyesi ve tekrarı olduğu gibi kalır.
+const LX_FLIP_ST=['s','lv','sl','sc','stAt','addAt','susp','prep'],lxFlipSig=w=>[w.s,w.stAt||0,(w.sc&&w.sc.lr)||0,(w.sc&&w.sc.reps)||0].join('|');
+function lxRootFlip(op){const w=D.words[op.k],r=D.words[op.to],was=!!r.of,st={};for(const f of LX_FLIP_ST)if(r[f]!==undefined)st[f]=JSON.parse(JSON.stringify(r[f]));
+ const root={of:r.of,lem:r.lem,nolink:r.nolink,to:'',st},form={of:w.of,lem:w.lem,nolink:w.nolink,to:op.to},lv=w.s==2?5:(w.lv||1),own=r.s==2?5:(r.lv||1);
+ delete r.of;delete r.lem;r.nolink=2;
+ if(was||own!==lv){setLevel(r,lv);if(st.addAt!==undefined)r.addAt=st.addAt;else if(w.addAt!==undefined)r.addAt=w.addAt;else delete r.addAt}
+ // anlam seviyeleri: bağlıyken yalnız kökünki görünüyordu; anlamlar birebir aynıysa kökünki geçer, değilse kelimenin seviyesi okunur
+ if(w.sl&&w.tr===r.tr)r.sl=JSON.parse(JSON.stringify(w.sl));else delete r.sl;
+ if(was&&!r.note&&!r.hint&&!r.img)r.prep=1;/* hazır kartı sözlük deposundan gelsin */
+ w.lem=op.to;delete w.of;if(w.nolink===2)delete w.nolink;r.amod=w.amod=Date.now();root.sig=lxFlipSig(r);return{root,form}}
 async function lxRootUndoGet(){const db=await dataDb();return new Promise((ok,no)=>{const t=db.transaction('kv','readonly'),r=t.objectStore('kv').get(LX_ROOT_UNDO);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>no(r.error)})}
 // Çağıran lxRepairGuard içinde olmalı. Döner: {done, skip:{neden:sayı}}
 async function lxRootApply(ops){const sum={done:0,skip:{}},list=Array.isArray(ops)?ops:[];if(!list.length)return sum;
  if(saving&&typeof lxSaveWait==='function')await lxSaveWait();if(noSave||saving||window.lexoraRestoreStale?.())throw Error('Kayıt meşgul. Tekrar dene.');
  // v836: kelimenin kendi anlam kartları (geht#1, geht#2) onu "başka kelimelerin kökü" yapmaz; bağı değişince eski kök serbest kalır (sayım canlı)
- const cnt=new Map(),kids={has:k=>(cnt.get(k)||0)>0},put=(x,n)=>{if(x)cnt.set(x,(cnt.get(x)||0)+n)};for(const k in D.words){const w=D.words[k];if(k.includes('#')||w&&w.sn)continue;put(lxLinkOf(w),1)}
+ const cnt=new Map(),kids={has:k=>(cnt.get(k)||0)>0,n:k=>cnt.get(k)||0},put=(x,n)=>{if(x)cnt.set(x,(cnt.get(x)||0)+n)};for(const k in D.words){const w=D.words[k];if(k.includes('#')||w&&w.sn)continue;put(lxLinkOf(w),1)}
  const before={},seen=new Set();let wait=[];sum.wait=[];
  for(const op of list){const k=op&&op.k;if(seen.has(k)){sum.skip['Yinelenen']=(sum.skip['Yinelenen']||0)+1;continue}seen.add(k);wait.push(op)}
  // sıra önemsiz: önce ayrılması gereken kök ayrılınca bekleyenler yeniden denenir
  for(let go=true;go&&wait.length;){go=false;const rest=[];for(const op of wait){const w=D.words[op.k];if(w&&lxLinkOf(w)===(op.to||'')&&op.from!==(op.to||'')){sum.skip['Zaten doğru']=(sum.skip['Zaten doğru']||0)+1;continue}
-   if(lxRootCheck(op,kids)){rest.push(op);continue}put(op.from,-1);before[op.k]=lxRootApplyOne(op);put(op.to,1);sum.done++;go=true}wait=rest}
+   if(lxRootCheck(op,kids)){rest.push(op);continue}if(op.flip){const f=lxRootFlip(op);before[op.to]=f.root;before[op.k]=f.form;put(op.k,-1);put(op.to,1);sum.done++;go=true;continue}put(op.from,-1);before[op.k]=lxRootApplyOne(op);put(op.to,1);sum.done++;go=true}wait=rest}
  for(const op of wait){const why=lxRootCheck(op,kids);sum.skip[why]=(sum.skip[why]||0)+1;if(/^(Başka kelimelerin kökü|Kök uygun değil|Kök yok)$/.test(why))sum.wait.push(op)}
  if(!sum.done)return sum;
- const u=await lxRootUndoGet().catch(()=>null),all={...((u&&u.map)||{})};for(const k in before)if(!all[k])all[k]=before[k];else all[k].to=before[k].to;// ilk hâl korunur
+ const u=await lxRootUndoGet().catch(()=>null),all={...((u&&u.map)||{})};for(const k in before)if(!all[k])all[k]=before[k];else{all[k].to=before[k].to;if(before[k].st&&!all[k].st){all[k].st=before[k].st;all[k].sig=before[k].sig}}// ilk hâl korunur
  lemmaIdx=null;clearTimeout(saveT);saving=true;try{await restoreKv(s=>{s.put({...D},'D');s.put({at:Date.now(),map:all},LX_ROOT_UNDO)})}finally{saving=false}
  DV++;save();return sum}
 // Geri alma: yalnız bağı hâlâ bizim kurduğumuz hâlde duran kelimeler eski bağına döner
 async function lxRootUndo(){const u=await lxRootUndoGet().catch(()=>null);if(!u||!u.map)return 0;let n=0;
- for(const [k,b] of Object.entries(u.map)){const w=D.words[k];if(!w||lxLinkOf(w)!==(b.to||'')||w.nolink===1)continue;delete w.of;delete w.lem;delete w.nolink;if(b.of)w.of=b.of;if(b.lem)w.lem=b.lem;if(b.nolink)w.nolink=b.nolink;w.amod=Date.now();n++}
+ for(const [k,b] of Object.entries(u.map)){const w=D.words[k];if(!w||lxLinkOf(w)!==(b.to||'')||w.nolink===1)continue;delete w.of;delete w.lem;delete w.nolink;if(b.of)w.of=b.of;if(b.lem)w.lem=b.lem;if(b.nolink)w.nolink=b.nolink;if(b.st&&lxFlipSig(w)===b.sig){/* çevirmeden sonra çalışılmadıysa seviye de eski hâline döner */for(const f of LX_FLIP_ST)if(b.st[f]!==undefined)w[f]=b.st[f];else delete w[f];w.stAt=Date.now()}w.amod=Date.now();n++}
  lemmaIdx=null;clearTimeout(saveT);saving=true;try{await restoreKv(s=>{s.put({...D},'D');s.delete(LX_ROOT_UNDO)})}finally{saving=false}DV++;save();return n}
 // Denetime giden güncel bağ listesi: tek kelimelik, anlam kartı olmayan kayıtlar. [anahtar, bağ, tür(0 yok,1 of,2 lem), nolink, s, kendi içeriği var mı, kök biçim, tür]
 function lxRootList(){const rows=[];for(const [k,w] of Object.entries(D.words)){if(!w||k.includes('#')||w.sn)continue;const i=k.indexOf(':');if(i<0||/\s/.test(k.slice(i+1)))continue;
