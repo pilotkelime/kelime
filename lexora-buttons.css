@@ -185,6 +185,8 @@ body.rdpagemode :has(>.lxfin.inpage){overflow-y:auto!important;overscroll-behavi
 
 /* v1009: "cümle" takip çizgisi ile kelime altı anlam birbirine değmez (anlam çok az aşağı iner; yalnız çizgili cümlede) */
 body[data-reader-prefs-word-style="sentence"] :is(#txt .ss.on,#vsent .lxcl,#vls .vs.on .vt,#vpage .vps.on>.vt) .w.hasgl::after{margin-bottom:-.2em}
+/* v1254 (O103, Pilot 01.01.2027: "kelime altı ile çizgi niye çakışıyor"): aynı boşluk "Akan çizgi" ve "Kelime atlama" takibinde de vardır; çizgi kelimenin hemen altından geçer, anlam onun altında durur */
+body:is([data-reader-prefs-word-style="flow"],[data-reader-prefs-word-style="underline"]) :is(#txt .ss.on,#vsent .lxcl,#vsent .vt,#vls .vs.on .vt,#vpage .vps.on>.vt) .w.hasgl::after{margin-bottom:-.26em}
 
 /* v1010 (Pilot 26.12): ders sonu. "Beğendin mi" satırı ince; üç düğme renkli; "Sonraki derse geç" dar ve ortada, ✕ kutunun sağ üst köşesinde */
 .lxfin .lxfin-like:not(#_){margin:-4px 0 -2px;gap:8px;min-height:40px}.lxfin .lxfin-like span{font-size:14px;font-weight:600;opacity:.8}

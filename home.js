@@ -366,8 +366,8 @@
               <div class="lx-ring-val">%${pct}</div>
             </div>
             <div class="lx-hero-info">
-              <div class="lx-hero-count">${cn} / ${g} coin</div>
-              <div class="lx-hero-meta">${pct >= 100 ? 'Günlük hedef tamamlandı!' : `${Math.max(0, g - cn)} coin kaldı`}</div>
+              <div class="lx-hero-count" aria-label="${cn} / ${g} coin">${cn} / ${g}</div>
+              <div class="lx-hero-meta">${pct >= 100 ? 'Hedef tamam' : `${Math.max(0, g - cn)} coin kaldı`}</div>
             </div>
           </div>
         <div class="lx-hero-stats lx-hs3" role="group" aria-label="Günlük öğrenme özeti">
