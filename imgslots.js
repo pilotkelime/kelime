@@ -533,4 +533,4 @@ function lxRepairScreen(v){const l=lang();try{lxHubOpen(l)}catch(e){}
    ${audit}${bridge}</div></div></details>`}catch(e){}
  v.innerHTML=`<div class="lx-rep"><div class="phead"><button type="button" onclick="lxDataBack('dict')" aria-label="Geri">${lxIcon('back')}</button><b>Kart onarımı</b></div>
   <div class="lx-rep-stats">${tile(cfx,'düzeltildi')}${tile(slots,'resmi eksik')}${tile(red,lxIcon('flagRed','lx-fl')+'resim hatası','r')}${tile(yel,lxIcon('flagYellow','lx-fl')+'tüm diller','y')}</div>
-  ${claude}${img}${other}</div>`;try{fill()}catch(e){}}
+  ${claude}${img}${window.lxElle?lxElle.html():''}${other}</div>`;try{fill()}catch(e){}}
