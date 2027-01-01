@@ -3,7 +3,12 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- No files claimed after guest image delivery.
+- No files claimed after the lesson preparation release.
+
+## v1226 · Local lesson preparation
+- User choices and reviewed examples guide contextual suggestions. Local review, grammar practice and cloze filtering are available without a provider. Automatic mode retries missing grammar jobs.
+- Version 1225 was reserved by the unmerged navigation PR #140. Rebase that PR before merging and bump both versions again.
+- tests/yerel-ders.cjs covers simulated Drive and 3,000 cues. Device testing remains outstanding. docs/KILAVUZ.md updated. No edit access to Pilot’s separate Claude artifact.
 
 ## v1223 · Guest pictures (R41, D3)
 - konukresim.js, sozlukdepo.js. Direct request lookup with owner check, shorter foreground polling and retries. v1222 reserved by PR 137.
