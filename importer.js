@@ -116,7 +116,8 @@ function youtubeTranscriptCues(items){if(!Array.isArray(items))throw new Error('
 const YT_CAP_KEY='lexora-youtube-caption-key';
 /* v1055: YouTube dersinin altyazısı anahtar ister; bu, video seçilmeden önce söylenir (ekleme ekranı, Güncel'deki YouTube araması ve önizleme) */
 function lxYtKeyMiss(){try{return!youtubeCaptionKey()&&!aiCfg().key}catch(e){return!youtubeCaptionKey()}}
-function lxYtKeyNote(){return lxYtKeyMiss()?`<p class="lx-ytkey" role="note"><b>Önce bir kez anahtar gerekir.</b> Altyazıyı almak için Ayarlar’daki “YouTube’un kendi altyazısı” bölümüne Supadata ya da yapay zekâ bölümüne Gemini anahtarı kaydet. Anahtarsız yalnız video kaydedilir.</p>`:''}
+/* v1234 (L57): konukta anahtar istenmez; altyazıyı sahibin Lexora'sı alır (konukyt.js) */const lxYtViaOwner=()=>!!(window.lxKonukYt&&lxKonukYt.on());
+function lxYtKeyNote(){if(lxYtViaOwner())return`<p class="lx-ytkey" role="note">Anahtar gerekmez. Dersi ekle’ye dokun; video hemen kaydolur, yazısı hazırlanınca derse kendiliğinden gelir.</p>`;if(lxYtKeyMiss()&&typeof lxGuest==='function'&&lxGuest())return`<p class="lx-ytkey" role="note"><b>Önce Google hesabınla bağlan.</b> Bağlanınca videonun yazısı senin için hazırlanır; anahtar gerekmez. Bağlanmadan yalnız video kaydedilir.</p>`;return lxYtKeyMiss()?`<p class="lx-ytkey" role="note"><b>Önce bir kez anahtar gerekir.</b> Altyazıyı almak için Ayarlar’daki “YouTube’un kendi altyazısı” bölümüne Supadata ya da yapay zekâ bölümüne Gemini anahtarı kaydet. Anahtarsız yalnız video kaydedilir.</p>`:''}
 function youtubeCaptionKey(){return localStorage.getItem(YT_CAP_KEY)||''}
 function saveYoutubeCaptionKey(inputId='ytCapKey'){const el=document.getElementById(inputId),key=el?.value.trim()||'';if(!el)return;if(key)localStorage.setItem(YT_CAP_KEY,key);else localStorage.removeItem(YT_CAP_KEY);el.value='';const m=document.getElementById(inputId==='ytCapKey'?'lessonYtStatus':'ytCapSettingsStatus');if(m)m.textContent=key?'Altyazı anahtarı bu cihazda kaydedildi.':'Altyazı anahtarı bu cihazdan silindi.';const hint=document.getElementById('lessonYtKeyState');if(hint)hint.textContent=key?'✅ Altyazı anahtarı bu cihazda kayıtlı.':'Altyazı anahtarı henüz kayıtlı değil.'}
 function youtubeNativeCues(data){
@@ -222,6 +223,9 @@ async function importYoutubeLesson(videoOnly=false,trigger=null){
  let l=document.querySelector('#l')?.value||lang();const name=form.querySelector('#lessonYtName')?.value.trim();
  let found=LX_LANGS.map(x=>ytLessonMatch(id,x)).find(t=>t&&ytHasCaptions(t)&&!t.ytPending)||ytLessonMatch(id,l)||LX_LANGS.map(x=>ytLessonMatch(id,x)).find(Boolean);if(found)l=found.l;
  const pending=found&&(found.ytPending||!ytHasCaptions(found));
+ const local0=field.lxCaptions,viaOwner=!videoOnly&&lxYtViaOwner()&&local0?.id!==id;
+ if(viaOwner&&pending){lxKonukYt.ask(found);toast('Altyazı istendi; hazır olunca derse kendiliğinden gelir.',6000);openTarget(found);return}
+ if(viaOwner)videoOnly=true;
  if(found&&(!pending||videoOnly)){status.textContent='Bu video zaten derste kayıtlı; mevcut ders açıldı.';openTarget(found);return}
  // A pasted key must work when the user presses the lesson button directly.
  const keyInput=document.querySelector('#ytCapKey'),draftKey=keyInput?.value.trim();
@@ -229,6 +233,7 @@ async function importYoutubeLesson(videoOnly=false,trigger=null){
  const auto=ytAutoTranscript();
  const local=field.lxCaptions;
  const manual=local?.id===id?local.cues:null;
+ if(!manual&&!videoOnly&&lxYtKeyMiss()&&typeof lxGuest==='function'&&lxGuest()){status.textContent='Videonun yazısı için önce Google hesabınla bağlan. İstersen “Yalnızca videoyu kaydet”e dokun.';return}
  if(!manual&&!videoOnly&&!youtubeCaptionKey()&&!auto){status.textContent='Hazır altyazı için Supadata anahtarını kaydet veya otomatik dökümü aç.';return}
  if(!manual&&!videoOnly&&!youtubeCaptionKey()&&!aiCfg().key){status.textContent='Otomatik altyazı için Supadata veya Gemini anahtarı gerekiyor. Ayarlar’da kayıtlı anahtarı kontrol et.';return}
  const fallback=form.querySelector('#lessonYtOnly');
@@ -251,6 +256,7 @@ async function importYoutubeLesson(videoOnly=false,trigger=null){
    if(dl!==l){const other=ytLessonMatch(id,dl);if(other&&ytHasCaptions(other)&&!other.ytPending){lxLandLang(dl);openTarget(other);return}if(found&&found.l===l){found.l=dl;if(found.c&&courseOf(found.c)&&courseOf(found.c).l!==dl)found.c=lxCourseFor(dl)}l=dl}}
   const x={id:uid('t'),l,n:name||result.title||'YouTube dersi · '+id,t:result.cues.map(c=>c.t).join('\n'),yt:'https://www.youtube.com/watch?v='+id,cues:result.cues,src:result.src};
   if(videoOnly)x.ytPending=true;
+  if(viaOwner)x.ytAsk=Date.now();
   const current=ytLessonMatch(id,l);
   if(current&&ytHasCaptions(current)&&!current.ytPending){openTarget(current);return}
   if(current!==found){status.textContent='Ders listesi değişti. Lütfen tekrar dene.';return}
@@ -264,6 +270,7 @@ async function importYoutubeLesson(videoOnly=false,trigger=null){
   }
   lxLandLang(l);
   save();
+  if(viaOwner){lxKonukYt.ask(saved);toast('Video eklendi. Yazısı hazırlanıyor; hazır olunca derse kendiliğinden gelir.',7000)}
   if(!videoOnly)queueLessonTranslations([saved]);
   openTarget(saved)
  }catch(e){status.textContent='Ders eklenemedi: '+ytErrTr(e.message||e)+' İstersen videoyu altyazısız ekleyebilir ya da SRT/VTT dosyası yükleyebilirsin.'}

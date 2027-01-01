@@ -2459,3 +2459,7 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - 66 özgün video (en, de, es; A1 12 + A2 10 ders), `video/basla/<a1|a2>-<anahtar>-<dil>.mp4|jpg`; sw.js CORE'da DEĞİL. Kurs lqid 7100000050000 (en A1), 51000 (en A2), 52000/53000 (de), 54000/55000 (es); dersler +1…; depo.js `BAS` 7100000050000–7100000059999 aralığını raf sayar (yeni dil: 56000…).
 - Üretim: tools/video-ders/basla: s1.py/s2.py metinler (kim|Türkçe|English|Deutsch|Español|görsel), ses.py (İngilizce Kokoro; Almanca ve İspanyolca Supertonic 3, MIT; piper'ın Almanca kadın sesleri anlaşılmıyordu), denet.py her cümleyi whisper'la dinleyip 6 denemeden en iyisini seçer, yap.py zaman çizelgesi, cek.cjs kare kare mp4, paket.py depo paketi. Modeller ve sesler repoda yok. Resimler Fluent Emoji (MIT), yazı Baloo 2 (OFL).
 - tanitim-v1113 testi düşüyordu: v1203'teki Söyle modunun tanıtım satırı yoktu, eklendi.
+
+## v1234 konuğun YouTube altyazısı (L57)
+- konukyt.js: konuk → 'Lexora Ders İstekleri'/lexora-altyazi-istek.json (outPut 'kaltyazi'); sahip → 'Depo Ekleri'/lexora-altyazi-<dil>-<id>.json (outPut 'ka_<dil><id>'); durum localStorage 'lexora-kyt' (e: bekleyen denemeler, n: bugünkü sayı). Ders alanları ytAsk, ytErr.
+- Paket dersi `ask:1` + yt, sents boş → ytPending dersi, yazısı aynı yoldan gelir. English Vitamin Bubbles lqid 7100000060000. DOĞRULANACAK: sahibin telefonu v1234 olunca Drive'da lexora-altyazi-en-* dosyaları (14) görünmeli. Telefonda GÖRÜLMEDİ.

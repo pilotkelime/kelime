@@ -71,8 +71,9 @@ window.importPackData=function(P){try{if(window.lxMdPack)P=lxMdPack(P)}catch(e){
   for(const L of C.lessons||[]){if(!L||!L.n)continue;const hs=Array.isArray(L.sents)&&L.sents.length;
    const ex=(L.lqid&&D.texts.find(t=>t.l===l&&t.lqid==L.lqid))||D.texts.find(t=>t.c===c.id&&t.n===L.n);
    if(ex){let ch=lqApply(ex,L);if(hs&&!ex.trs&&L.sents.some(z=>z[1])){ex.trs=packTrs(ex,L.sents);ch=true}if(L.done&&!ex.done){ex.done=true;ch=true}if(ch){ex.mt=now;nU++;if(ex.au)nA++}continue}
-   const text=hs?L.sents.map(z=>z[0]).join('\n'):String(L.t||'');if(!text.trim()&&!L.au&&!L.audio)continue;
+   const text=hs?L.sents.map(z=>z[0]).join('\n'):String(L.t||'');/* v1234 (L57): L.ask = yazısı eklenince alınan YouTube dersi */const askY=!text.trim()&&L.ask&&typeof youtubeVideoId==='function'&&youtubeVideoId(L.yt||'');if(!text.trim()&&!L.au&&!L.audio&&!askY)continue;
    const o={id:uid('t'),l,c:c.id,n:String(L.n).slice(0,200),t:text,yt:L.yt||'',cues:Array.isArray(L.cues)&&L.cues.length?L.cues:null,cover:'',src:'lingq',mt:now};
+   if(askY){o.ytPending=true;o.ytAsk=now;o.src='youtube-video'}
    if(L.done)o.done=true;if(L.pos!=null&&isFinite(+L.pos))o.so=+L.pos;
    {const tg=[...(Array.isArray(L.tags)?L.tags:[]),...(L.lvl&&!lqLevel(L.lvl)?[L.lvl]:[]),...(L.by&&!/^Pilot_Ankara$/i.test(L.by)?['👤 '+L.by]:[])].map(String).filter(Boolean);if(tg.length)o.tg=[...new Set(tg)].slice(0,8)}
    if(hs)o.trs=packTrs(o,L.sents);else if(L.trs&&typeof L.trs==='object')o.trs={...L.trs};lqApply(o,L);if(!o.cues)o.cues=null;if(o.au)nA++;D.texts.push(o);added.push(o);nL++}}
