@@ -21,7 +21,7 @@ const topics=l=>{try{return new Map((typeof grTopicsAll==='function'?grTopicsAll
 function valid(l,S,q,T){try{T=T||topics(l);const si=q.si;if(!Number.isInteger(si)||si<0||si>=S.length)return null;const s=S[si];if(!s||words(s)<4)return null;
   const pre=String(q.pre==null?'':q.pre),ans=String(q.ans||''),post=String(q.post==null?'':q.post);if(pre+ans+post!==s)return null;if(!ans.trim()||ans!==ans.trim()||ans.length>40||/[\[\]|]/.test(s))return null;
   if(!T.has(q.tp))return null;const O=(Array.isArray(q.opts)?q.opts:[]).map(o=>String(o||'').trim());if(O.length<2||O.length>3||O.some(o=>!o||o.length>40||/[\[\]|]/.test(o)))return null;
-  const lo=x=>x.toLocaleLowerCase(l);if(new Set(O.map(lo)).size!==O.length||O.some(o=>lo(o)===lo(ans)))return null;
+  const lo=x=>norm(x).normalize('NFC').replace(/[’‘]/g,"'").toLocaleLowerCase(l);if(new Set(O.map(lo)).size!==O.length||O.some(o=>lo(o)===lo(ans)))return null;
   const up=x=>x[0]!==x[0].toLocaleLowerCase(l);if(O.some(o=>up(o)!==up(ans)))return null;/* büyük/küçük harf cevabı ele vermesin */
   const ex=norm(q.ex);if(ex.length<12||ex.length>170||!/[.!?)…]$/.test(ex))return null;
   const W=Array.isArray(q.w)&&q.w.length===O.length?q.w.map(norm):null,w=W&&W.every(z=>z.length>=8&&z.length<=140&&/[.!?)…]$/.test(z))?W:null;/* v1025 (G10): yanlış seçeneğin nedeni; bozuksa yalnız neden atılır, soru kalır */
@@ -33,8 +33,9 @@ function note(x){if(!okLesson(x))return;const h=key(x);if(h){const P=st();P.open
 // Hazırlık isteyen dersler: önce son açılan, sonra en yeni eklenen. Soru kurulabilecek kadar cümlesi olmayan ders gönderilmez.
 function want(){const P=st(),now=Date.now(),out=[],HZ=window.lxHaz?lxHaz.rank():new Map();/* v1116 (O55): önce yeni eklenen ve açılan, sonra sıradaki dersler; ötekiler yalnız bekleyen iş azken gider */for(const x of D.texts||[]){if(!okLesson(x))continue;const h=key(x);if(!h)continue;const pr=HZ.get(x)||0;if(!pr)continue;/* v1143 (O76): yalnız yeni eklenen, açılan ve sıradaki dersler; bütün kütüphane sıraya girmez */const old=P.got[h]!=null&&(P.gv[h]||0)<PV&&!!P.open[h];if(P.got[h]!=null&&!old)continue;if(P.sent[h]&&now-P.sent[h]<AGAIN&&!(old&&(P.sv[h]||0)<PV))continue;const S=sents(x);if(S.filter(s=>words(s)>=4&&s.length<=300).length<4)continue;out.push({x,h,S,r:pr*1e14+Math.max(P.open[h]||0,x.at||0,x.mt||0)})}return out.sort((a,b)=>b.r-a.r)}
 let busy=false;
-async function send(inter){const g=typeof lxGuest==='function'&&lxGuest(),KD=window.lxKonukDers;if(g&&!(KD&&KD.on()))return 0;if(busy||typeof D==='undefined'||!window.booted||!window.lxDrvTx)return 0;const W=want().filter(w=>!g||KD.sent(w.x.id)).slice(0,MAXL);if(!W.length)return 0;busy=true;
+async function send(inter){if(window.lxHaz?.mode()==='off'||navigator.onLine===false)return 0;const g=typeof lxGuest==='function'&&lxGuest(),KD=window.lxKonukDers;if(g&&!(KD&&KD.on()))return 0;if(busy||typeof D==='undefined'||!window.booted||!window.lxDrvTx)return 0;const W=want().filter(w=>!g||KD.sent(w.x.id)).slice(0,MAXL);if(!W.length)return 0;busy=true;
  try{const t=await lxDrv.ftok(!!inter),dir=await(g?KD:lxDrvTx).dirs(t),P=st(),b=Date.now().toString(36),body={format:FIS,batch:b,at:new Date().toISOString().slice(0,10),lessons:W.map(w=>({h:w.h,l:w.x.l,n:String(w.x.n||'').slice(0,120),s:w.S.slice(0,MAXS).map(s=>s.length>300?'':s)}))};
+  if(window.lxHaz?.mode()==='off'||navigator.onLine===false)return 0;
   const up=await lxDrvTx.outPut(t,dir.out,'gr'+b,'gramer-is-'+b+'.json',new Blob([JSON.stringify(body)],{type:'application/json'}),'application/json');if(g)KD.rec(b,up.id,'g',W.map(w=>w.h));const now=Date.now();for(const w of W){P.sent[w.h]=now;P.sv[w.h]=PV}if(!g)(D.txtOut=D.txtOut||{}).inn=D.txtOut.inn||dir.inn;P.inn=dir.inn;try{save()}catch(e){}return W.length}
  catch(e){return 0}finally{busy=false}}
 // Cevap paketi: yalnız bu cihazdaki derslerin soruları alınır; her soru yeniden denetlenir.
