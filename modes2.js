@@ -20,8 +20,14 @@ function smBlank0(w){if(!w.ex||!w.w)return null;const t=String(w.w||'').trim();i
  const post=s.slice(m.index+m[0].length).replace(SM_EMO,'');return{pre:s.slice(0,m.index),form:m[0],post}}
 // Çeldirici: aynı dil, aynı tür, benzer uzunluk/yazım. Havuz + (varsa) sözlükten rastgele örnek.
 function smCands(all,l){if(q.cd&&q.cdL===l)return q.cd;const seen=new Set(all),out=[...all];const ks=Object.keys(D.words),n=ks.length;let g=0;for(let t=0;t<3000&&g<500;t++){const k=ks[Math.random()*n|0];if(!k.startsWith(l+':'))continue;const x=D.words[k];if(!x||x.of||x.s===3||seen.has(x)||/\s/.test(x.w||'')||!(x.tr||x.en))continue;seen.add(x);out.push(x);g++}q.cd=out;q.cdL=l;return out}
-function smDistract(w,all,n,by){const c=smCands(all,smLang(w)),t=String(w.w||'').toLowerCase(),L=t.length,pos=String(w.pos||'').split(' / ')[0].toLowerCase(),mean=cleanM(w.tr).toLowerCase();const sc=[];
- for(const x of c){if(x===w)continue;const xt=String(x.w||'').toLowerCase();if(!xt||xt===t)continue;if(by==='def'&&cleanM(x.tr).toLowerCase()===mean)continue;
+function smDistract(w,all,n,by){
+ const used=new Set(),blank=by?null:smBlank(w);
+ const words=new Set(blank?(blank.pre+' '+blank.post).toLowerCase().match(/[\p{L}\p{M}’'-]+/gu)||[]:[]);
+ const meanings=x=>String(x.tr||'').toLocaleLowerCase('tr').split(/[,;/]/).map(t=>t.replace(/^\s*\d+[.)]\s*/,'').trim()).filter(Boolean);
+ const target=new Set(meanings(w));const c=smCands(all,smLang(w)),t=String(w.w||'').toLowerCase(),L=t.length,pos=String(w.pos||'').split(' / ')[0].toLowerCase(),mean=cleanM(w.tr).toLowerCase();const sc=[];
+ for(const x of c){if(x===w)continue;const xt=String(x.w||'').toLowerCase();if(!xt||xt===t||used.has(xt)||words.has(xt)||x.s===3||smLang(x)!==smLang(w))continue;
+  if(!by&&meanings(x).some(a=>target.has(a)))continue;
+  used.add(xt);if(by==='def'&&cleanM(x.tr).toLowerCase()===mean)continue;
   let s=Math.random()*2;const xp=String(x.pos||'').split(' / ')[0].toLowerCase();if(pos&&xp===pos)s+=3;
   if(by!=='def'){const d=Math.abs(xt.length-L);s+=Math.max(0,3-d);if(xt[0]===t[0])s+=1.5;if(xt.slice(-2)===t.slice(-2))s+=1.5;if(L<=12&&xt.length<=14){const e=lev(xt,t);if(e<=2)s+=5;else if(e<=3)s+=2.5}}
   else{const xm=cleanM(x.tr).toLowerCase();s+=Math.max(0,2-Math.abs(xm.length-mean.length)/6)}
@@ -45,8 +51,9 @@ function clozePlay(p,all){const need=1,usable=all.filter(w=>smBlank(w));if(!smSe
   /* v1012 (Pilot 26.12): cevaptan sonra cümlenin sonuna çeviri bayrağı gelir; basınca cümlenin Türkçesi açılır */stx=(()=>{try{return smPlain(smEx(w).extr||'').split(/\s+\/\s+/)[0].trim()}catch(_){return''}})(),
   body=`${picsOf(w)}<div class="sm-sent">${esc(b.pre)}<span class="sm-gap" id="gap" style="--n:${Math.max(4,Math.min(12,b.form.length))}" aria-label="boşluk">&nbsp;</span>${esc(b.post)}${stx?`<button type="button" class="cl-sf" id="clSf" hidden aria-pressed="false" aria-label="Cümlenin Türkçesini göster ya da gizle" title="Cümlenin Türkçesi" onclick="clozeSentTr()">🇹🇷</button>`:''}<span class="cl-tr${so().img&&hasPic(w)?'':' nopic'}" id="clTr" hidden>${clTrHtml(w)}</span></div>${stx?`<div class="cl-st" id="clSt" hidden>${esc(stx)}</div>`:''}`;
  q.cur=w;q.done=false;
- if(type==='mc'){/* aynı soru yeniden çizilince şıklar değişmez */if(!(q.optI===q.i&&q.opt&&q.opt.includes(w))){q.opt=mix([w,...smDistract(w,usable,3)]);q.optI=q.i}p.innerHTML=smShell(cur,body,q.opt.map((o,j)=>`<button class="sm-opt" onclick="clozeAns(${j})">${esc(o.w)}</button>`).join('')+'<div id="sf"></div>',strip)}
- else{p.innerHTML=smShell(cur,body,`<input id="sa" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Boşluğa gelen kelime"><button class="known" id="sc">Kontrol et</button><div id="sf"></div>`,strip);const inp=$('#sa');inp.focus();$('#sc').onclick=()=>clozeAns(-2);inp.onkeydown=e=>{if(e.key==='Enter')clozeAns(-2)}}lFit()}
+ if(type==='mc'&&q.optI!==q.i){q.opt=mix([w,...smDistract(w,usable,3)]);q.optI=q.i}
+ if(type==='mc'&&q.opt?.length===4){/* aynı soru yeniden çizilince şıklar değişmez */p.innerHTML=smShell(cur,body,q.opt.map((o,j)=>`<button class="sm-opt" onclick="clozeAns(${j})">${esc(o.w)}</button>`).join('')+'<div id="sf"></div>',strip)}
+ else{p.innerHTML=smShell(cur,body,`${type==='mc'?'<small>Yeterli farklı seçenek yok. Metindeki kelimeyi yaz.</small>':''}<input id="sa" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Boşluğa gelen kelime"><button class="known" id="sc">Kontrol et</button><div id="sf"></div>`,strip);const inp=$('#sa');inp.focus();$('#sc').onclick=()=>clozeAns(-2);inp.onkeydown=e=>{if(e.key==='Enter')clozeAns(-2)}}lFit()}
 // v917 (Pilot: "anlam kopya veriyor", "yer daraltmasın, beklemeyelim"): Boşluk'ta anlam gizli gelir. Şeritteki 🇹🇷 açar/kapatır; resmin alt kenarına bant olarak biner, yer kaplamaz.
 // Cevap verince kendiliğinden açılır (geçiş süresi değişmez) ve 🇹🇷 yerine hoparlör gelir.
 // v991 (Pilot 26.12 "ne hatası var?"): anlam kutusunda ilk dil (Türkçe) koyu, sonrakiler ince yazılır; iki dil birbirine karışmaz.
