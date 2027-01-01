@@ -4,13 +4,15 @@
 // Depodaki yazısız video dersi (pakette ask:1) eklenince aynı yoldan yazısını alır; sahipte de böyledir.
 // 3) Konuk dosyayı indirir, metin kendi dersine yerleşir. Kişisel veri gitmez: istekte yalnız video kimliği ve dil vardır. Konukta kendi anahtarı varsa bu yol kullanılmaz.
 (function(){
-const IST='lexora-altyazi-istek.json',FMT='lexora-altyazi-istek-v1',OUT='lexora-altyazi-v1',SK='lexora-kyt',RX=/^lexora-altyazi-([a-z]{2})-([\w-]{11})\.json$/,A='https://www.googleapis.com/drive/v3/files',DAY=15,q=encodeURIComponent;
+const IST='lexora-altyazi-istek.json',FMT='lexora-altyazi-istek-v1',OUT='lexora-altyazi-v1',SK='lexora-kyt',RX=/^lexora-altyazi-([a-z]{2})-([\w-]{11})\.json$/,A='https://www.googleapis.com/drive/v3/files',DAY=25,q=encodeURIComponent;
 const gst=()=>typeof lxGuest==='function'&&lxGuest(),rd=()=>{try{return JSON.parse(localStorage.getItem(SK)||'{}')||{}}catch(e){return{}}},wr=v=>{try{localStorage.setItem(SK,JSON.stringify(v))}catch(e){}};
 const ok=()=>typeof D!=='undefined'&&window.booted&&!noSave&&navigator.onLine&&document.visibilityState==='visible'&&window.lxDrv&&window.lxDrvTx;
 async function all(t,qs,f){let L=[],pt='';do{const r=await lxDrv.getAgain(A+'?q='+q(qs)+'&fields='+q('nextPageToken,files('+f+')')+'&pageSize=1000'+(pt?'&pageToken='+q(pt):''),{headers:{Authorization:'Bearer '+t}});if(!r.ok)throw new Error('Drive yanıtı '+r.status);const j=await r.json();L=L.concat(j.files||[]);pt=j.nextPageToken||''}while(pt);return L}
 const read=async(t,id)=>{const r=await lxDrv.getAgain(A+'/'+id+'?alt=media',{headers:{Authorization:'Bearer '+t}});if(!r.ok)throw new Error('Drive yanıtı '+r.status);return r.json()};
 const vid=x=>youtubeVideoId(x.yt||''),waits=()=>D.texts.filter(x=>x&&x.ytAsk&&x.ytPending&&vid(x));
 let busy=false,last=0,hot=0;
+// v1236 (Pilot 01.01.2027: "Eklenen videoların alt yazılarını da çek"): önceden yazısız kaydedilmiş video dersleri de bir kez sıraya girer
+function old(){let n=0;for(const x of D.texts)if(x&&x.ytPending&&!x.ytAsk&&!x.ytErr&&!x.ytOld&&vid(x)){x.ytOld=1;x.ytAsk=Date.now();x.mt=Date.now();n++}if(n)try{save()}catch(e){}return n}
 // ---------- konuk ----------
 const on=()=>!!(gst()&&typeof lxYtKeyMiss==='function'&&lxYtKeyMiss()&&window.lxKonukDers&&lxKonukDers.on());
 function ask(x){x.ytAsk=Date.now();delete x.ytErr;x.mt=Date.now();try{save()}catch(e){}hot=Date.now()+15*6e4;setTimeout(()=>run(true),800)}
@@ -48,7 +50,7 @@ async function serve(){if(lxYtKeyMiss()||window.lxDrvOk&&!lxDrvOk())return 0;con
   else{S.n++;wr(S);try{o=await fetchOne(id,l)}catch(e){const c=(b&&b.c||0)+(e.wait?0:1);if(c<2){E[k]={c,at:Date.now()+(e.wait?36e5:3*6e4)};wr(S);continue}o={format:OUT,id,l,err:typeof ytErrTr==='function'?ytErrTr(e.first||e.message):e.message}}}
   await lxDrvTx.outPut(await lxDrv.ftok(false),ek,'ka_'+k,'lexora-altyazi-'+l+'-'+id+'.json',new Blob([JSON.stringify(o)]),'application/json');delete E[k];wr(S);n++}
  wr(S);return n}
-async function run(force){if(busy||!ok())return null;const g=gst(),now=Date.now();if(!g&&!localStorage.getItem('lexora-gclient'))return null;if(g&&(!(window.lxKonukDers&&lxKonukDers.on())||!waits().length&&!rd().h))return null;if(!force&&now-last<(g?(now<hot?25000:120000):40000))return null;busy=true;last=now;
+async function run(force){if(busy||!ok())return null;const g=gst(),now=Date.now();if(g?window.lxKonukDers&&lxKonukDers.on():!lxYtKeyMiss())old();if(!g&&!localStorage.getItem('lexora-gclient'))return null;if(g&&(!(window.lxKonukDers&&lxKonukDers.on())||!waits().length&&!rd().h))return null;if(!force&&now-last<(g?(now<hot?25000:120000):40000))return null;busy=true;last=now;
  try{if(!g){let n=0;try{n=await serve()}finally{await take()}return n}let n=0;try{n=await take()}finally{await post()}return n}catch(e){return null}finally{busy=false}}
 setTimeout(()=>run(),9000);setInterval(()=>run(),25000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){hot=Date.now()+5*6e4;setTimeout(()=>run(),5000)}});
 window.lxKonukYt={on,ask,run:()=>run(true),waits};

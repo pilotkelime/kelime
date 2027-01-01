@@ -25,6 +25,8 @@ assert.equal(await o.evaluate(()=>lxKonukYt.on()),false);F.set('lexora-altyazi-i
 // depodaki yazısız video dersi: sahipte eklenince yazısı kendiliğinden gelir, konuk aynı dosyadan alır (servis bir kez çağrılır)
 const PK={kind:'kelime-dersleri',v:2,from:'depo',courses:[{l:'en',n:'Kanal',lqid:71,lvl:1,cat:'Çocuk',lessons:[{lqid:72,n:'Renkler',yt:'https://www.youtube.com/watch?v=DDDDDDDDDDD',ask:1,sents:[],dur:60},{lqid:73,n:'Boş'}]}]};F.delete('lexora-altyazi-istek.json');
 for(const p of[o,k]){assert.equal(await p.evaluate(P=>importPackData(P).nL,PK),1);await p.evaluate(()=>lxKonukYt.run());await p.waitForFunction(()=>{const x=D.texts.find(x=>x.lqid==72);return x&&!x.ytPending&&x.cues.length===2&&x.n==='Renkler'})}assert.equal(calls,c0+1);
+// önceden yazısız kaydedilmiş video bir kez kendiliğinden sıraya girer
+await o.evaluate(()=>{D.texts.push({id:'eski1',l:'en',n:'Eski video',t:'',cues:[],yt:'https://youtu.be/EEEEEEEEEEE',ytPending:true})});await o.evaluate(()=>lxKonukYt.run());assert.equal(await o.evaluate(()=>{const x=D.texts.find(x=>x.id==='eski1');return x.cues.length+'|'+!!x.ytPending}),'2|false');
 // bağlanmamış konuk: anahtar değil, Google bağlantısı istenir
 r=await k.evaluate(()=>{lxKonukDers.on=()=>false;return lxYtKeyNote()});assert.match(r,/Google hesabınla bağlan/);
 assert.deepEqual(E,[]);await b.close();console.log('PASS konuk-youtube-v1234')})().catch(e=>{console.error(e);process.exit(1)});
