@@ -22,7 +22,7 @@ const r=await p.evaluate(async()=>{D.lang='de';D.words={};['wettbewerb','lateini
  // v673: boş kayıt temizliği — yalnız içi tamamen boş olanlar
  {D.words['de:zzbos']={w:'zzbos',l:'de',s:0};/* v735: a bare known/learning word is the user's status, not an empty record */D.words['de:zzdolu']={w:'zzdolu',l:'de',s:2,ex:'Ein Satz.'};D.words['de:zzign']={w:'zzign',l:'de',s:3};
   const e=lxEmptyWords('de');o.emptyList=e.includes('de:zzbos')&&!e.includes('de:zzdolu')&&!e.includes('de:zzign')&&!e.includes('de:haus');
-  window.confirm=()=>true;const before=Object.keys(D.words).length;lxEmptyClean();o.emptyDone=!D.words['de:zzbos']&&!!D.words['de:zzdolu']&&!!D.words['de:zzign']&&!!D.words['de:haus']&&Object.keys(D.words).length===before-e.length;delete D.words['de:zzdolu'];delete D.words['de:zzign']}
+  const before=Object.keys(D.words).length;lxEmptyDrop(lxEmptyWords('de'));o.emptyDone=!D.words['de:zzbos']&&!!D.words['de:zzdolu']&&!!D.words['de:zzign']&&!!D.words['de:haus']&&Object.keys(D.words).length===before-e.length;delete D.words['de:zzdolu'];delete D.words['de:zzign']}
  go('lib');await new Promise(r=>setTimeout(r,300));o.barAfterLeave=!document.getElementById('dselbar');return o});
 console.log(JSON.stringify(r),errs.slice(0,2));
 chk('kelime penceresinde bayrak düğmeleri, aç/kapa',r.flagRow&&r.f1===1&&r.f0===0);
