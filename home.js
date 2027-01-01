@@ -227,25 +227,29 @@
   // v1251 (M19, Pilot 01.01.2027: "kullanıcı ne yapacağını bilmiyorsa senin önerilerinle hareket edebilsin"; "Bugünkü planla entegre et, ikisi ayrı olursa fazladan olur"): "Sıradaki adım" ayrı bir kart DEĞİLDİR, Bugünkü plan kartının en üstündeki tek öneridir.
   // Planın yapılmamış işlerinden sırası gelen büyük gösterilir (neden + Başla); öteki işler altında durum satırı olarak kalır, aynı iş kartta iki kez yazmaz. "Başka öner" sıradaki yapılmamış işe geçer. Hesap cihazdadır, yapay zekâ çağrılmaz (O73).
   function lxPlanLesson(l) {
-    const last = typeof lxLastLesson === 'function' ? lxLastLesson(l) : null;
+    let last = typeof lxLastLesson === 'function' ? lxLastLesson(l) : null;
+    if (last && (last.src === 'pekis' || last.src === 'hikaye') && !(last.pg || last.si)) last = null; // açılmamış pekiştirme / hikâye kendi satırında durur
     if (last && !last.done) return { t: last, half: !!(last.pg || last.si || last.vt) };
     const nx = last && typeof lxContNext === 'function' ? lxContNext(last) : null;
     return nx ? { t: nx, next: 1 } : null;
   }
   function lxPlanStory(l) {
-    const a = (D.texts || []).filter((t) => t && t.l === l && t.src === 'hikaye' && !t.hkPod && Date.now() - (t.at || 0) < 3 * 864e5).sort((x, y) => (y.at || 0) - (x.at || 0))[0];
-    return a ? { t: a, seen: !!(a.done || a.pg || a.si) } : null;
+    // v1253 (L59): okunmamış pekiştirme dersi (7 gün) yapay zekâ hikâyesinden (3 gün) önce gelir
+    const A = (D.texts || []).filter((t) => t && t.l === l && !t.hkPod && (t.src === 'pekis' && Date.now() - (t.at || 0) < 7 * 864e5 || t.src === 'hikaye' && Date.now() - (t.at || 0) < 3 * 864e5)).map((t) => ({ t, pk: t.src === 'pekis', seen: !!(t.done || t.pg || t.si) }));
+    A.sort((x, y) => (x.seen - y.seen) || (y.pk - x.pk) || ((y.t.at || 0) - (x.t.at || 0)));
+    return A[0] || null;
   }
   function lxPlanSteps(l, dk, due) {
     const rd = typeof dayVal === 'function' ? (dayVal(dk, 'rd', l) || 0) + (dayVal(dk, 'lt', l) || 0) : 0;
+    try { if (window.lxPekis) lxPekis.make(l); } catch (e) {}
     const g = lxPlanGram(l), m = lxPlanMist(l), L = lxPlanLesson(l), S = lxPlanStory(l), n = (x) => x.toLocaleString('tr');
     const rows = [
-      { id: 'rev', t: 'Tekrar', d: !due, m: due ? n(due) + ' kart bekliyor' : 'Bugünün kartları bitti', why: 'Zamanı gelen kartlar bugün tekrar edilirse unutulmaz.', stat: 1 },
-      { id: 'les', t: 'Ders', d: rd > 0, m: rd > 0 ? 'Bugün okudun' : L ? (L.next ? 'Sıradaki ders: ' : L.half ? 'Kaldığın yerden: ' : 'Dersin: ') + L.t.n : 'Kaldığın dersten biraz oku', why: L ? (L.half ? 'Yarım kalan dersini bitir.' : L.next ? 'Kursun sıradaki dersi.' : 'Bugün biraz oku ya da dinle.') : 'Kütüphaneden bir ders seç.', stat: 1, half: !!(L && L.half) },
+      { id: 'rev', ic: 'review', t: 'Tekrar', d: !due, m: due ? n(due) + ' kart bekliyor' : 'Bugünün kartları bitti', why: 'Zamanı gelen kartlar bugün tekrar edilirse unutulmaz.', stat: 1 },
+      { id: 'les', ic: 'bookopen', t: 'Ders', d: rd > 0, m: rd > 0 ? 'Bugün okudun' : L ? (L.next ? 'Sıradaki ders: ' : L.half ? 'Kaldığın yerden: ' : 'Dersin: ') + L.t.n : 'Kaldığın dersten biraz oku', why: L ? (L.half ? 'Yarım kalan dersini bitir.' : L.next ? 'Kursun sıradaki dersi.' : 'Bugün biraz oku ya da dinle.') : 'Kütüphaneden bir ders seç.', stat: 1, half: !!(L && L.half) },
     ];
-    if (g) rows.push({ id: 'gram', t: 'Gramer', d: g.done, m: g.done ? 'Bugün tur yaptın' : g.name ? 'Zayıf konu: ' + g.name : 'Kısa bir tur', why: g.name ? 'En çok zorlandığın konudan kısa bir tur.' : 'Birkaç soruluk kısa bir tur.' });
-    rows.push({ id: 'mist', t: 'Dünkü hatalar', d: !m.keys.length, m: !m.all ? 'Dün hata yok' : m.keys.length ? n(m.keys.length) + ' kelime yeniden çalışılacak' : 'Hepsini bugün yeniden çalıştın', why: 'Dün yanıldığın kelimeler, taze iken bir kez daha.' });
-    if (S) rows.push({ id: 'story', t: 'Sana özel hikâye', d: S.seen, m: S.seen ? 'Okudun: ' + S.t.n : S.t.n, why: 'Zayıf kelimelerin ve hataların kısa bir hikâyede.' });
+    if (g) rows.push({ id: 'gram', ic: 'cap', t: 'Gramer', d: g.done, m: g.done ? 'Bugün tur yaptın' : g.name ? 'Zayıf konu: ' + g.name : 'Kısa bir tur', why: g.name ? 'En çok zorlandığın konudan kısa bir tur.' : 'Birkaç soruluk kısa bir tur.' });
+    rows.push({ id: 'mist', ic: 'target', t: 'Dünkü hatalar', d: !m.keys.length, m: !m.all ? 'Dün hata yok' : m.keys.length ? n(m.keys.length) + ' kelime yeniden çalışılacak' : 'Hepsini bugün yeniden çalıştın', why: 'Dün yanıldığın kelimeler, taze iken bir kez daha.' });
+    if (S) rows.push(S.pk ? { id: 'story', ic: 'dumbbell', t: 'Pekiştirme dersi', d: S.seen, m: S.seen ? 'Okudun: ' + S.t.n : ((S.t.hkS || []).length ? (S.t.hkS || []).length + ' cümle · ' : '') + ((S.t.pkW || []).length ? (S.t.pkW || []).length + ' zayıf kelime' : S.t.n), why: 'Son derslerinde zorlandığın kelimeler, okuduğun cümlelerle bir arada.' } : { id: 'story', ic: 'sparkles', t: 'Sana özel hikâye', d: S.seen, m: S.seen ? 'Okudun: ' + S.t.n : S.t.n, why: 'Zayıf kelimelerin ve hataların kısa bir hikâyede.' });
     return rows;
   }
   // Sıra: yarım ders → tekrar → dünkü hatalar → özel hikâye → gramer → (yeni) ders
@@ -269,12 +273,17 @@
   };
   function lxPlanHtml(l, dk, due) {
     const rows = lxPlanSteps(l, dk, due), nx = lxPlanNext(rows), cur = nx.cur;
-    const dn = rows.filter((r) => r.d).length, all = dn === rows.length;
-    const row = (r) => { const inner = `<span class="lx-plan-st" aria-hidden="true">${r.d ? lxIcon('check', 'solo') : ''}</span><span class="lx-plan-tx"><b>${lxEsc(r.t)}</b><small>${lxEsc(r.m)}</small></span>`; /* v1252 (M20): üstteki "Tekrara başla" kalktı; yapılmamış her satır ve Tekrar satırı dokununca açılır */return !r.d || r.id === 'rev' ? `<button type="button" class="lx-plan-row${r.d ? ' done' : ''}" data-plan="${r.id}" onclick="lxPlanGo('${r.id}')" aria-label="${lxEsc(r.t + ': ' + r.m)}">${inner}<span class="lx-chev" aria-hidden="true">›</span></button>` : `<div class="lx-plan-row${r.d ? ' done' : ''}" role="listitem" aria-label="${lxEsc(r.t + ': ' + r.m + (r.d ? ', bitti' : ''))}">${inner}</div>`; };
+    const dn = rows.filter((r) => r.d).length, all = dn === rows.length, ico = (r) => `<span class="lx-plan-ic" aria-hidden="true">${lxIcon(r.ic || 'check', 'solo')}</span>`;
+    /* v1252 (M20): üstteki "Tekrara başla" kalktı; yapılmamış her satır ve Tekrar satırı dokununca açılır. v1253 (M21): her işin kendi simgesi, biten işte yeşil onay, başlıkta iş başına bir dilim */
+    const row = (r) => { const inner = `${ico(r)}<span class="lx-plan-tx"><b>${lxEsc(r.t)}</b><small>${lxEsc(r.m)}</small></span>`, end = r.d ? `<span class="lx-plan-ok" aria-hidden="true">${lxIcon('check', 'solo')}</span>` : '<span class="lx-chev" aria-hidden="true">›</span>'; return !r.d || r.id === 'rev' ? `<button type="button" class="lx-plan-row${r.d ? ' done' : ''}" data-plan="${r.id}" onclick="lxPlanGo('${r.id}')" aria-label="${lxEsc(r.t + ': ' + r.m + (r.d ? ', bitti' : ''))}">${inner}${end}</button>` : `<div class="lx-plan-row done" role="listitem" aria-label="${lxEsc(r.t + ': ' + r.m + ', bitti')}">${inner}${end}</div>`; };
     const L = all ? lxPlanLesson(l) : null;
-    const next = cur ? `<div class="lx-plan-next" data-next="${cur.id}"><span class="lx-plan-tag">Sıradaki adım</span><b>${lxEsc(cur.t + (cur.m ? ': ' + cur.m : ''))}</b><small>${lxEsc(cur.why)}</small><div class="lx-plan-act"><button type="button" class="lx-plan-start" onclick="lxPlanGo('${cur.id}')" aria-label="${lxEsc('Başla: ' + cur.t)}">Başla</button>${nx.todo.length > 1 ? '<button type="button" class="lx-plan-other" onclick="lxPlanOther()">Başka öner</button>' : ''}</div></div>` : L && L.t ? `<div class="lx-plan-next more" data-next="more"><span class="lx-plan-tag">İstersen devam et</span><b>${lxEsc(L.t.n)}</b><small>Bugünün planı bitti. Canın isterse bir ders daha.</small><div class="lx-plan-act"><button type="button" class="lx-plan-start" onclick="lxPlanGo('les')" aria-label="Dersi aç">Aç</button></div></div>` : '';
+    const next = cur ? `<div class="lx-plan-next" data-next="${cur.id}"><div class="lx-plan-nh">${ico(cur)}<span class="lx-plan-nt"><span class="lx-plan-tag">Sıradaki adım</span><b>${lxEsc(cur.t + (cur.m ? ': ' + cur.m : ''))}</b></span></div><small>${lxEsc(cur.why)}</small><div class="lx-plan-act"><button type="button" class="lx-plan-start" onclick="lxPlanGo('${cur.id}')" aria-label="${lxEsc('Başla: ' + cur.t)}">Başla</button>${nx.todo.length > 1 ? '<button type="button" class="lx-plan-other" onclick="lxPlanOther()">Başka öner</button>' : ''}</div></div>` : L && L.t ? `<div class="lx-plan-next more" data-next="more"><div class="lx-plan-nh"><span class="lx-plan-ic" aria-hidden="true">${lxIcon('bookopen', 'solo')}</span><span class="lx-plan-nt"><span class="lx-plan-tag">İstersen devam et</span><b>${lxEsc(L.t.n)}</b></span></div><small>Bugünün planı bitti. Canın isterse bir ders daha.</small><div class="lx-plan-act"><button type="button" class="lx-plan-start" onclick="lxPlanGo('les')" aria-label="Dersi aç">Aç</button></div></div>` : '';
     const rest = rows.filter((r) => r !== cur);
-    return `<section class="lx-plan${all ? ' all' : ''}" aria-label="Bugünkü plan"><div class="lx-plan-h"><b>${all ? 'Bugünkü plan tamam' : 'Bugünkü plan'}</b><span>${dn} / ${rows.length}</span></div>${next}<div class="lx-plan-rows" role="list">${rest.map(row).join('')}</div></section>`;
+    const seg = `<div class="lx-plan-seg" aria-hidden="true">${rows.map((r) => `<i class="${r.d ? 'on' : r === cur ? 'cur' : ''}"></i>`).join('')}</div>`;
+    // v1253 (L59): pekiştirme dersine giden yol — her biten ders bir nokta, 5'inde ders kurulur
+    let road = '';
+    try { if (window.lxPekis) { const c = lxPekis.count(l), E = lxPekis.every; road = `<div class="lx-plan-road" aria-label="Pekiştirme dersine ${E - c} ders kaldı"><span class="lx-plan-dots" aria-hidden="true">${Array.from({ length: E }, (_, i) => `<i class="${i < c ? 'on' : ''}"></i>`).join('')}</span><small>${c >= E ? 'Pekiştirme dersi hazırlanıyor' : c ? `Pekiştirme dersine <b>${E - c}</b> ders kaldı` : `Her <b>${E}</b> biten derste sana özel pekiştirme dersi`}</small></div>`; } } catch (e) {}
+    return `<section class="lx-plan${all ? ' all' : ''}" aria-label="Bugünkü plan"><div class="lx-plan-h"><b>${all ? 'Bugünkü plan tamam' : 'Bugünkü plan'}</b><span>${dn} / ${rows.length}</span></div>${seg}${next}<div class="lx-plan-rows" role="list">${rest.map(row).join('')}</div>${road}</section>`;
   }
 
   window.lxRenderHome = function lxRenderHome() {

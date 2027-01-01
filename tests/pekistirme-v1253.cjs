@@ -1,0 +1,26 @@
+// L59, M21 (Pilot 01.01.2027: "5-6 derste bir pekiştirme dersini işleme koyabilirsin"): her 5 biten dersten sonra telefon, o derslerin gerçek cümlelerinden zayıf kelimeleri taşıyanlarla
+// bir pekiştirme dersi kurar (yapay zekâ ve Drive yok; konukta da). Ders plana "Pekiştirme dersi" olarak girer; planın altında 5 noktalı yol durur. en ve de.
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright'),assert=require('assert');
+(async()=>{const b=await chromium.launch(),p=await(await b.newContext({viewport:{width:360,height:900},deviceScaleFactor:2,isMobile:true,hasTouch:true,serviceWorkers:'block'})).newPage(),er=[];p.on('pageerror',e=>/YT|allow-same|serviceWorker/.test(e.message)||er.push(e.message));await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted&&window.lxPekis);
+for(const l of['en','de']){const r=await p.evaluate(async l=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),o={};D.lang=l;D.words={};D.revlog=[];D.gram={};D.log={};D.pekis={};D.hikaye=null;window._lxPlanSkip=null;window.lxDrv=null;
+ const V=l==='de'?['haus','garten','fenster','strasse','bruecke','wolke','lampe','tisch','stuhl','teller','messer','gabel']:['harbor','lantern','meadow','orchard','pebble','quarry','ribbon','saddle','thimble','valley','willow','anchor'];
+ V.forEach((v,i)=>D.words[l+':'+v]={w:v,l,s:1,lv:1+i%3,tr:'anlam '+i,en:'s',ex:'x',sc:{lapses:i%4,t:2}});D.words[l+':known']={w:'known',l,s:2,tr:'b'};
+ const mk=(id,k,done)=>{const S=[0,1,2,3].map(j=>'Every quiet morning the old '+V[(k*2+j)%12]+' waits near the silent river again.'),t={id,l,c:'c',n:'Lesson '+id,t:S.join(' ')+' Short one. 12 34 56 78 90 11.',trs:{}};S.forEach((x,j)=>t.trs[j]='Çeviri '+id+' '+j);if(done)t.done=true;return t};
+ D.courses=[{id:'c',l,n:'K'}];D.texts=[mk('old1',0,1),mk('old2',1,1),mk('a',0),mk('b',1),mk('c',2),mk('d',3),mk('e',4),mk('f',5)];D.recent=['a'];D.last='a';DV++;tab='lib';libView='home';draw();
+ const q=s=>document.querySelector(s),road=()=>[document.querySelectorAll('.lx-plan-dots i.on').length,document.querySelectorAll('.lx-plan-dots i').length,q('.lx-plan-road small').textContent];
+ o.r0=road();o.n0=D.texts.filter(t=>t.src==='pekis').length;/* eskiden bitmiş iki ders sayılmaz */
+ for(const id of['a','b','c','d']){D.texts.find(t=>t.id===id).done=true;DV++;draw()}o.r4=road();o.n4=D.texts.filter(t=>t.src==='pekis').length;
+ D.texts.find(t=>t.id==='e').done=true;DV++;draw();await w(100);const pk=D.texts.filter(t=>t.src==='pekis');o.n5=pk.length;const t=pk[0];
+ o.t=t&&{n:t.n,c:(D.courses.find(c=>c.id===t.c)||{}).priv,s:t.hkS.length,of:t.pkOf,w:t.pkW.length,tr:Object.values(t.trs||{}).slice(0,2),txt:t.t.slice(0,60),bad:/Short one|12 34/.test(t.t),sents:sentsOf(t).length};
+ o.r5=road();o.row=[...document.querySelectorAll('.lx-plan-row,.lx-plan-next')].map(e=>e.textContent.replace(/\s+/g,' ').trim()).find(x=>/Pekiştirme dersi/.test(x))||'';o.head=q('.lx-plan-h').textContent;o.seg=[document.querySelectorAll('.lx-plan-seg i').length,document.querySelectorAll('.lx-plan-ic').length>=4];
+ draw();draw();o.again=D.texts.filter(t=>t.src==='pekis').length;
+ const e=q('.lx-plan-row[data-plan=story]')||q('.lx-plan-next[data-next=story] .lx-plan-start');e.click();await w(400);o.open=[tab,D.texts[cur]&&D.texts[cur].src];
+ o.sw=document.documentElement.scrollWidth<=innerWidth;return o},l);const J=l+' '+JSON.stringify(r);
+ assert.deepEqual(r.r0.slice(0,2),[0,5],J);assert.equal(r.n0,0,J);assert.match(r.r0[2],/Her 5 biten derste/,J);assert.deepEqual(r.r4.slice(0,2),[4,5],J);assert.match(r.r4[2],/1 ders kaldı/,J);assert.equal(r.n4,0,J);
+ assert.equal(r.n5,1,'beşinci biten derste kurulur '+J);assert.match(r.t.n,l==='de'?/^Wiederholung · /:/^Review · /,J);assert.equal(r.t.c,1,'özel kurs (depoya gitmez) '+J);assert(r.t.s>=6&&r.t.s<=16,J);assert.equal(r.t.s,r.t.sents,'cümle sayısı metinle aynı '+J);
+ assert.deepEqual(r.t.of,['a','b','c','d','e'],'yalnız yeni biten dersler '+J);assert(r.t.w>=6,J);assert(r.t.tr.every(x=>/^Çeviri [a-e] \d$/.test(x)),'cümlenin kendi çevirisi '+J);assert(!r.t.bad,'zayıf kelimesi olmayan cümle girmez '+J);
+ assert.deepEqual(r.r5.slice(0,2),[0,5],'sayaç yeniden başlar '+J);assert.match(r.row,/Pekiştirme dersi:? ?\d+ cümle · \d+ zayıf kelime/,J);assert.match(r.head,/\/ [45]$/,J);assert(r.seg[0]>=4&&r.seg[1],J);assert.equal(r.again,1,'iki kez kurulmaz '+J);assert.deepEqual(r.open,['lesson','pekis'],J);assert(r.sw,J)}
+// konukta da kurulur (Drive ve yapay zekâ yok)
+const g=await p.evaluate(async()=>{const f=window.lxGuest;window.lxGuest=()=>true;try{D.pekis={};D.texts=D.texts.filter(t=>t.src!=='pekis');for(const t of D.texts){delete t.dAt;t.done=false}lxPekis.count(D.lang);await new Promise(r=>setTimeout(r,20));for(const t of D.texts.filter(t=>t.id.length===1))t.done=true;return!!lxPekis.make(D.lang)}finally{window.lxGuest=f}});assert(g,'konukta da kurulur');
+await p.evaluate(()=>{tab='lib';libView='home';document.documentElement.dataset.theme='light';draw();document.querySelector('.lx-plan').scrollIntoView({block:'start'});scrollBy(0,-8)});await p.waitForTimeout(300);await p.screenshot({path:process.env.SHOT||'/tmp/pekis.png'});
+assert.deepEqual(er,[]);await b.close();console.log('PASS pekistirme-v1253')})().catch(e=>{console.error(String(e&&e.stack||e).slice(0,2200));process.exit(1)});

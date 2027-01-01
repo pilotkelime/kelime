@@ -89,5 +89,21 @@ async function auQueue(){if(auBusy||typeof D==='undefined'||!Array.isArray(D.tex
 function auto(){try{if(typeof D==='undefined'||!window.booted||document.visibilityState!=='visible')return;const st=S();if(Date.now()-(st.at||0)>EVERY&&Date.now()-lastTry>15*60000)sync(false);out(false)}catch(e){}}
 setTimeout(auto,32000);setInterval(auto,10*60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(auto,8000)});
 setTimeout(auQueue,35000);setInterval(auQueue,10*60000);
+// ---------- v1253 (L59, Pilot 01.01.2027: "5-6 derste bir pekiştirme dersini işleme koyabilirsin"; "çalıştıklarını pekiştirecek… sürekli hata yaptığı kelimeleri"): PEKİŞTİRME DERSİ.
+// Her 5 biten dersten sonra telefon, o derslerin GERÇEK cümlelerinden (okuduğun, çevirisi hazır) zayıf kelimelerini taşıyanları seçip kısa bir ders kurar. Yapay zekâ ve Drive gerekmez: konukta da çalışır, ücret çıkmaz (O73).
+// Ders "My Words" kursuna girer (★ özel, depoya gitmez). Gece gelen yapay zekâ hikâyesi (L47) ayrıdır ve aynen sürer.
+const PKN=5,PKT={en:'Review',de:'Wiederholung',ru:'Повторение',fr:'Révision',es:'Repaso',it:'Ripasso',el:'Επανάληψη',pt:'Revisão',nl:'Herhaling'},PKSRC=new Set(['hikaye','pekis','hatalar']);
+const PK=l=>{const o=D.pekis&&typeof D.pekis==='object'&&!Array.isArray(D.pekis)?D.pekis:(D.pekis={});return o[l]||(o[l]={at:Date.now(),n:0})};
+function pkDone(l){const P=PK(l),now=Date.now();let ch=0;const a=[];for(const t of D.texts||[]){if(!t||t.l!==l||!t.done||PKSRC.has(t.src)||t.hkPod||!t.t)continue;if(!t.dAt){t.dAt=P.fresh?now:Math.min(now-1,P.at-1);ch=1}if(t.dAt>P.at)a.push(t)}if(!P.fresh){P.fresh=1;ch=1}if(ch)sv();return a.sort((x,y)=>x.dAt-y.dAt)}
+function pkScore(l,tok){const k=l+':'+tok;let w=D.words[k];if(!w||w.s!==1){let lk=null;try{lk=typeof findLemma==='function'?findLemma(l,tok):null}catch(e){}w=lk&&D.words[lk]}if(!w||w.s!==1||w.susp)return null;const sc=w.sc||{};return{k:w.w||tok,v:Math.max(1,5-(w.lv||1))+(sc.lapses||0)*2+(sc.t===3?3:0)}}
+function pkPick(l,L){const C=[];for(const t of L){let S=[];try{S=sentsOf(t)}catch(e){}S.forEach((e,i)=>{const tx=t.t.slice(e[0],e[1]).replace(/\s+/g,' ').trim(),n=words(tx);if(n<5||n>28||/<|>|https?:\/\//i.test(tx))return;const T0=new Map();for(const m of tx.toLowerCase().match(/[\p{L}]+(?:['’-][\p{L}]+)*/gu)||[]){const r=pkScore(l,m);if(r&&!T0.has(r.k))T0.set(r.k,r.v)}if(!T0.size)return;let tr='';try{tr=lessonTranslation(t,e[2]!=null?e[2]:i,'sentences','tr')||''}catch(_){}C.push({t:tx,tr:T(tr,500),w:T0,v:[...T0.values()].reduce((a,b)=>a+b,0)+(tr?1:0),les:t,i})})}
+ C.sort((a,b)=>b.v-a.v);const used=new Map(),out=[];for(const c of C){if(out.length>=16)break;if(![...c.w.keys()].some(k=>(used.get(k)||0)<1))continue;out.push(c);for(const k of c.w.keys())used.set(k,(used.get(k)||0)+1)}
+ out.sort((a,b)=>L.indexOf(a.les)-L.indexOf(b.les)||a.i-b.i);return{s:out,w:[...used.keys()]}}
+function pkMake(l){if(typeof D==='undefined'||!window.booted)return null;const L=pkDone(l);if(L.length<PKN)return null;const P=PK(l),src=L.slice(-6),r=pkPick(l,src);
+ if(r.s.length<6){/* zayıf kelime taşıyan cümle az: bu derslerle kurulmaz, bir sonraki biten derste yeniden bakılır */if(P.try===L.length)return null;P.try=L.length;sv();return null}
+ const base=ymd()+(P.n?'-'+(P.n+1):''),id='pk-'+l+'-'+base;if((D.texts||[]).some(x=>x&&x.id===id))return null;let txt='',prev=null;const s=r.s.map(c=>{const p=prev&&prev!==c.les?1:0;prev=c.les;return{t:c.t,tr:c.tr,p}});s.forEach((x,i)=>{txt+=(i?(x.p?'\n\n':' '):'')+x.t});
+ const t={id,l,c:course(l),n:(PKT[l]||PKT.en)+' · '+dlab(l,'x-'+ymd()),t:txt,src:'pekis',at:Date.now(),mt:Date.now(),cues:s.map(x=>({a:0,b:0,t:x.t,tr:x.tr})),cueEst:1,hkS:s,tags:'Pekiştirme',pkOf:src.map(x=>x.id),pkW:r.w.slice(0,60)};
+ D.texts.push(t);try{t.trs=trsOf(t,s)}catch(e){}plAdd(t);P.at=Date.now();P.n=(P.n||0)+1;delete P.try;sv();try{toast('📚 Pekiştirme dersin hazır: son '+src.length+' dersinden '+s.length+' cümle')}catch(e){}return t}
+window.lxPekis={every:PKN,make:pkMake,left:l=>{try{return Math.max(0,PKN-pkDone(l).length)}catch(e){return PKN}},count:l=>{try{return Math.min(PKN,pkDone(l).length)}catch(e){return 0}},_pick:pkPick};
 window.lxHikaye={sync,out,pack,make,check,auQueue,pods,name:NAME,_S:S};
 })();
