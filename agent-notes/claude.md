@@ -2448,3 +2448,8 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - konukresim.js: konuk istek → outPut tag 'kresim'; sahip → 'Depo Ekleri'/lexora-resim-<dil>-<iz>.*, tag 'kr_<dil><iz>'; durum localStorage 'lexora-kresim' (s: gönderilenler) ve 'lexora-kresim-al'. Turda 40 resim, kalırsa 30 sn, yoksa 5 dk.
 - ortak.js push sırası: hiç gitmemiş, sonra en eski (S.q). Önce: Drive'da de-03..09 ve 28..31 yoktu.
 - DOĞRULANACAK: sahibin telefonu v1216 olunca Drive'da lexora-ana-sozluk-de-03.. ve lexora-resim-* görünmeli. Testler bu ortamda: PLAYWRIGHT_PATH + CHROME + LEXORA_LIBS (npm sql.js, jszip). Eski kırıklar: card-top-v824, dict-sense-sheet, dictionary-safety, flags-v826 (v1215'te de düşüyor). Telefonda / tablette GÖRÜLMEDİ.
+
+## 01.01.2027 ters kök bağı (yalnız araç, sürüm değişmedi)
+- 71 Almanca kelime ters bağlı: tekil/mastar kendi çekimine bağlı (Katze → Katzen, müde → müden, trauen → traue). denetim.py bunları 'doğru' sayıyordu; artık kok-inceleme.json'da 'ters bağ' diye listelenir, işlem YAZILMAZ.
+- Neden kendiliğinden düzeltilmiyor: lvW seviyeyi kökten okur. lxRootApply ile ayır + ters bağla provasında görünen seviye düştü (Idee 4 → 1, löwe 3 → 1); 18 tekilin kendi kartı da yok ('of'), boş kök kart olurdu. Toplu düzeltme için önce lxRootApply kökün seviyesini (ve kartsız tekilde içeriği) taşımalı: Pilot'un onayı bekleniyor.
+- İki yanı da 'bilinen' ve kartlı olan katze, studie çifti güvenli: Drive'a düzeltme olarak kondu.

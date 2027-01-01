@@ -92,6 +92,8 @@ def main(inp,out,skip=()):
                 ops.append(dict(k=k,**{'from':link},to=to,why='kopuk bağ',gone=1));st['kopuk bağ onarıldı']+=1;continue
             r0=link.split(':',1)[1]
             if re.fullmatch(re.escape(r0)+"[’']s",f): st['doğru (iyelik)']+=1;continue
+            # Ters bağ (Katze→Katzen, müde→müden): üç kaynak da KÖKÜ bu kelimenin çekimi sayıyor. İşlem YAZILMAZ: seviye kökten okunur, çevirince kelimenin eski seviyesi görünür (4 → 1)
+            if unanimous(l,r0)==f: rev.append(dict(k=k,link=link,why='ters bağ'));st['ters bağ (inceleme)']+=1;continue
             if ' ' in r0 or r0.startswith('-') or r0.endswith('-'): rev.append(dict(k=k,link=link,why='kök öbek/ek'));st['inceleme']+=1;continue
             a,astrong,aweak=lexeme(l,f);b,bstrong,bweak=lexeme(l,r0)
             sup,selfs,known=info(l,f);rk_=info(l,r0)[2]
