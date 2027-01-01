@@ -10,7 +10,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert
  await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());
  await p.route(/feeds\/acik\.json/,r=>r.fulfill({json:{items:[{title:'Open article',desc:'d',link:'https://news.mit.edu/x',date:new Date().toISOString(),img:'',text:long,by:'Jane Doe',src:'mit',name:'MIT News',lic:'CC BY-NC-ND 3.0',lang:'en'},{title:'Kurz',link:'https://netzpolitik.org/y',date:'',text:long,src:'netz',name:'netzpolitik.org',lic:'CC BY-NC-SA 4.0',lang:'de'}]}}));
  await p.route(/feeds\/mags\.json/,r=>r.fulfill({json:{items:[{title:'Mag article',desc:'d',link:'https://www.livescience.com/z',date:new Date(Date.now()+9e5).toISOString(),img:'',src:'live',name:'Live Science',lang:'en'},{title:'Old one',desc:'d',link:'https://www.livescience.com/eski',date:'',img:'https://x.test/k.jpg',src:'live',name:'Live Science',lang:'en'}]}}));
- await p.route(/feeds\/(voa|bbc|bbcaudio|youtube|wikinews-de)\.json/,r=>r.fulfill({json:{items:[]}}));
+ await p.route(/feeds\/(voa|bbc|bbcaudio|youtube|wikinews-de|kolay)\.json/,r=>r.fulfill({json:{items:[]}}));
  await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.booted);
  const r=await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),o={};setAppLang('en');D.words={};D.courses=[{id:'c',l:'en',n:'K'}];D.texts=[{id:'eski',l:'en',c:'c',n:'Eski',t:'x y',wu:'https://www.livescience.com/eski'}];tab='lib';libSet('feed');await w(1800);
   o.cards=[...document.querySelectorAll('.fdc')].map(e=>e.querySelector('.fdm').textContent+'|'+e.querySelector('b').textContent);o.chips=[...document.querySelectorAll('.fdchips button')].map(e=>e.textContent.trim());
