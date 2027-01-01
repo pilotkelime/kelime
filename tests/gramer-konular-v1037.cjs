@@ -12,6 +12,6 @@ const YENI={en:['comp','quant','prep'],de:['modalv','trenn','neg']};
   const x={id:'gk',l,n:'GK',t:T.t+(l==='en'?' The bridge was built by hand.':' Ich bleibe zu Hause, weil ich krank bin.')};lessonWordStudy={lesson:x};const pk=grLessonPick(l)||[];o.len=pk.length;const dep=pk.filter(q=>!q.les),k=dep.findIndex(q=>!Y.includes(q.tp)&&!grLessonBank(x).some(b=>GRL_TOPIC[b.tp.slice(2)]===q.tp));o.first=dep.slice(0,k<0?dep.length:k).length;o.dep=dep.length;o.yeni=dep.filter(q=>Y.includes(q.tp)).length;lessonWordStudy=null;
   // kapalı konu gelmez
   const S=grSt(l);S.off[Y[0]]=1;lessonWordStudy={lesson:x};o.off=(grLessonPick(l)||[]).some(q=>q.tp===Y[0]);delete S.off[Y[0]];lessonWordStudy=null;return o},[l,YENI[l]]);
-  const J=l+JSON.stringify(r);assert(r.tp.length>=16,J);assert(YENI[l].every(t=>r.tp.includes(t)),J);assert.deepEqual(r.n,[30,30,30],J);assert.deepEqual(r.bad,[],J);assert.deepEqual(r.seen,r.want,J);assert.deepEqual(r.none,[],J);assert.equal(r.cue,3,J);
+  const J=l+JSON.stringify(r);assert(r.tp.length>=17,J);assert(YENI[l].every(t=>r.tp.includes(t)),J);assert.deepEqual(r.n,[30,30,30],J);assert.deepEqual(r.bad,[],J);assert.deepEqual(r.seen,r.want,J);assert.deepEqual(r.none,[],J);assert.equal(r.cue,3,J);
   assert.equal(r.len,10,J);assert(r.dep>=1&&r.yeni>=1&&r.first>=1,J);assert.equal(r.off,false,J)}
  assert.deepEqual(er,[]);await b.close();console.log('PASS gramer-konular-v1037')})().catch(e=>{console.error(e);process.exit(1)});

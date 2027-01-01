@@ -5700,7 +5700,7 @@ body.editing :is(.vctl,.rdctl,.vlctl,#vlresync,.vl-pocket,.lx-pocket,.rdpocket,#
 #v .gr-chips{display:grid;gap:8px}#v .gr-chips.n4{grid-template-columns:repeat(4,minmax(0,1fr))}#v .gr-chips.n3{grid-template-columns:repeat(3,minmax(0,1fr))}#v .gr-chips.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
 #v .gr-chip:not(#_){--c:#64748b;display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:44px;margin:0;padding:4px 3px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--c) 38%,transparent);background:var(--card,#fff);color:var(--ink);box-shadow:none;font-size:15px;font-weight:700;line-height:1.15}#v .gr-chip.ok:not(#_){--c:#1f9d55;background:color-mix(in srgb,var(--c) 18%,var(--card,#fff));border-color:var(--c)}#v .gr-chip.mine:not(#_){--c:#d92d32;border-color:var(--c)}#v .gr-chip i{font-style:normal;font-size:14px;line-height:1.15;color:var(--c)}#v .gr-chip span{min-width:0;overflow-wrap:anywhere}#v .gr-chip.sel:not(#_){background:var(--c);border-color:var(--c);color:#fff}#v .gr-chip.sel i{color:#fff}
 /* v1099 (G10, Pilot 27.12: "daha güzel, daha anlamlı; kalabalık etmesin"): seçenekler ve açıklama tek kutuda; kırmızı yalnız kullanıcının yanlış seçtiğinde, ötekilerde "?" = nedeni var */
-#v .gr-ansb{display:grid;gap:4px;padding:8px;border-radius:18px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 3%,var(--card,#fff))}
+#v .gr-ansb{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:8px;border-radius:18px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 3%,var(--card,#fff))}
 #v .gr-whys{display:grid}#v .gr-why{--c:#d92d32;grid-area:1/1;visibility:hidden;display:grid;align-content:center;gap:3px;padding:8px 10px;border-radius:12px;background:none;border:0;color:var(--ink);text-align:center;font-size:14.5px;line-height:1.32}#v .gr-why.shw{visibility:visible}#v .gr-why.ok{--c:#1f9d55}#v .gr-why.tip{--c:#64748b}#v .gr-why b{font-size:14px;font-weight:800;color:color-mix(in srgb,var(--c) 74%,var(--ink))}
 #v .gr-nb{white-space:nowrap}#v .gr-nb .sm-gap{white-space:normal}#v .gr-tip b,#v .gr-exp small,#v .gr-why span{text-wrap:balance}
 #v #sf .gr-next:not(#_){margin-top:14px}#p.fit1 #sf .gr-next:not(#_){margin-top:8px}#v #p.fit1 .gr-exp{margin-top:6px;gap:5px}#v #p.fit1 .gr-tip{padding:5px 10px}#v #p.fit1 .gr-why{padding:6px 10px;font-size:13.5px;line-height:1.27}#v #p.fit1 .gr-chips{gap:4px}#v #p.fit1 .gr-ansb{padding:4px;gap:2px}
@@ -5974,6 +5974,7 @@ body.vlmode.lx-full .vctl.vlctl>button.vlfs-play:not(#_) .plspin{width:18px;heig
 #v #sf .gr-learn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#v #sf .gr-learn b{color:var(--ac);font-weight:750}
 #v #sf .gr-learn svg{flex:none;width:18px;height:18px;color:var(--ac)}
 #v #p.fit1 #sf .gr-learn:not(#_){min-height:36px;padding:2px 12px;font-size:13px}
+/* gramer, çok küçük ekran (360×640) ve uzun cümle: tek sayfaya sığsın */#v #p.fit2 .sm-sent{font-size:19px;line-height:1.35}#v #p.fit2 .gr-tip b{font-size:13.5px;line-height:1.25}#v #p.fit2 .gr-exp{margin-top:3px;gap:2px}#v #p.fit2 .gr-exp small{font-size:12.5px;line-height:1.25}#v #p.fit2 .gr-tip{padding:3px 8px;gap:6px}#v #p.fit2 .gr-tip svg{width:18px;height:18px}#v #p.fit2 .gr-why{padding:2px 8px;font-size:13px;line-height:1.22}#v #p.fit2 .gr-why b{font-size:13px}#v #p.fit2 #sf .gr-learn:not(#_){min-height:32px;margin-top:0}#p.fit2 button.gr-next.lx-devam:not(#_){margin-top:7px!important;min-height:44px!important;height:44px}#v #p.fit2 .sm-body{gap:3px}
 #sh .gr-learn-sheet h2 .gr-trm{display:block;margin-top:2px;font-size:14px;white-space:normal}
 #sh .gr-learn-sheet .grl-body{display:grid;gap:11px;padding:12px 2px 4px;font-size:15px;line-height:1.42;color:var(--ink)}
 #sh .gr-learn-sheet .grl-top{margin:0;padding:8px 11px;border-radius:12px;background:color-mix(in srgb,#ffc21a 14%,var(--card));border:1px solid color-mix(in srgb,#e0a100 30%,transparent);font-weight:600}
@@ -6157,3 +6158,15 @@ button.lx-plan-row{cursor:pointer}button.lx-plan-row:active{background:var(--sof
 #lxCreate .lx-crow-ico{flex-basis:40px;height:40px}
 #lxCreate .lx-crow-go{flex:0 0 16px}
 #lxCreate .lx-cpanel h3{position:sticky;top:-10px;background:var(--card);z-index:1}
+
+/* G18: seviyeye göre ayrıntı (A1–A2 adım adım, B2–C1 kısa özet) */
+#sh .gr-learn-sheet .grl-sade{margin:0;font-size:15.5px;line-height:1.5}
+#sh .gr-learn-sheet .grl-adim ol{display:grid;gap:8px;margin:0;padding:0;list-style:none;counter-reset:adim}
+#sh .gr-learn-sheet .grl-adim li{counter-increment:adim;position:relative;padding:9px 12px 9px 44px;border-radius:14px;background:color-mix(in srgb,var(--ac) 7%,var(--card));border:1px solid color-mix(in srgb,var(--ac) 22%,transparent)}
+#sh .gr-learn-sheet .grl-adim li::before{content:counter(adim);position:absolute;left:10px;top:8px;width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:var(--ac);color:#fff;font-size:13px;font-weight:800}
+#sh .gr-learn-sheet .grl-cok p{display:grid;gap:1px;margin:0;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 4%,var(--card))}
+#sh .gr-learn-sheet .grl-cok b{font-weight:700}#sh .gr-learn-sheet .grl-cok span{font-size:13.5px;color:var(--muted)}
+#sh .gr-learn-sheet .grl-more>summary{min-height:44px;display:flex;align-items:center;justify-content:center;padding:0 14px;border:1px solid var(--line);border-radius:14px;color:var(--ac);font-weight:700;cursor:pointer;list-style:none}#sh .gr-learn-sheet .grl-more>summary::-webkit-details-marker{display:none}
+#sh .gr-learn-sheet .grl-more>summary::after{content:'▾';margin-left:7px}#sh .gr-learn-sheet .grl-more[open]>summary::after{content:'▴'}
+#sh .gr-learn-sheet .grl-more>div{display:grid;gap:12px;padding-top:12px}
+/* G17: kural başlığındaki uzun terim karşılığı 360 px ekranda yana taşmasın */#sh .gr-learn-sheet .grl-r b .gr-trm{white-space:normal}

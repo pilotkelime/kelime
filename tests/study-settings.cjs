@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('nod
 const D={so:{ans:'term',lang:'tr',img:true,pic:true,star:false},words:{}};
 let saves=0,plays=0,draws=0;
 const ctx={D,tab:'lesson',mode:'learn',q:{learn:true,queue:['en:guard'],cur:'en:guard',opts:['old'],ok:2,bad:1},onlyKeys:new Set(['en:guard']),learnType:()=> 'both',learnCount:()=>7,lxIcon:()=>'<svg></svg>',save(){saves++},play(){plays++},draw(){draws++}};
-vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'../study.js'),'utf8'),ctx);
+ctx.window=ctx;vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'../study.js'),'utf8'),ctx);
 const round=ctx.q;vm.runInContext("soChanged('ans')",ctx);
 assert.equal(ctx.q,round);assert.equal(ctx.q.cur,'en:guard');assert.equal(ctx.q.opts,null);
 assert.equal(ctx.onlyKeys.size,1);assert.equal(D.soOpen,false);assert.equal(saves,1);assert.equal(plays,1);assert.equal(draws,0);
