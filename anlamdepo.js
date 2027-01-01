@@ -127,7 +127,9 @@ let busy=false;
 async function send(inter,only){if(window.lxHaz?.mode()==='off'||navigator.onLine===false)return 0;const g=gst();if(g&&!(window.lxKonukDers&&KD().on()))return 0;if(busy||typeof D==='undefined'||!window.booted||!window.lxDrvTx)return 0;busy=true;
  try{const on=true,W=want('on').filter(w=>!g||w.full),nx=g?[]:want('next');W.push(...nx);if(g){let k=KD().left();for(let i=0;i<W.length;i++)if(!st().pos[W[i].x.id]&&k--<=0)W.splice(i--,1)}if(!W.length)return 0;const t=await lxDrv.ftok(!!inter),dir=await(g?KD():lxDrvTx).dirs(t),P=st(),t0=Date.now(),ALL=W;/* v1127: bekleyen her ders AYRI pakettir, cevabı ötekileri beklemeden gelir. Ekrandaki ders önce yüklenir ve en yeni adı alır (ajan en yeniden başlar) */const PK=on&&window.lxCumAnlam.each!==0/* test: 0 = tek paket */?ALL.map(w=>[w]):[ALL];let uploaded=0;for(let z=0;z<PK.length;z++){const W=PK[z],b=(on?'on':'')+(t0+PK.length-z).toString(36);
   if(window.lxHaz?.mode()==='off'||navigator.onLine===false)break;
-  const up=await lxDrvTx.outPut(t,dir.out,'an'+b,'anlam-is-'+b+'.json',new Blob([JSON.stringify(pack(W,b))],{type:'application/json'}),'application/json');uploaded+=W.length;if(g){KD().rec(b,up.id,'a');KD().count(W[0].x)}const now=Date.now(),mt={};
+  const up=await lxDrvTx.outPut(t,dir.out,'an'+b,'anlam-is-'+b+'.json',new Blob([JSON.stringify(pack(W,b))],{type:'application/json'}),'application/json');uploaded+=W.length;
+  if(!g)for(const row of W)try{window.lxCoach?.queue(row.x,b)}catch(e){console.warn(e)}
+  if(g){KD().rec(b,up.id,'a');KD().count(W[0].x)}const now=Date.now(),mt={};
   for(const{x,it,nm,full}of W){P.sent[x.id]=now;if(nm.length)P.ns[x.id]=now;else P.ns[x.id]=P.ns[x.id]||now;mt[x.id]=full?[it.end,it.end>=it.len?1:0,x.ed||0,cmode(x)?1:0]:0}P.wait[b]=[now,W.reduce((a,w)=>a+w.it.length,0),W.map(w=>w.x.id),mt,...(nx.includes(W[0])?[1]:[])];/* 5. alan: önden hazırlanan ders */for(const k of Object.keys(P.wait))if(now-P.wait[k][0]>14*864e5)delete P.wait[k]}
   if(!uploaded)return 0;if(on)P.fq=1;/* dershazir.js ajanı başlatır */P.inn=dir.inn;if(!g)(D.txtOut=D.txtOut||{}).inn=D.txtOut.inn||dir.inn;save();return uploaded}
  catch(e){return 0}finally{busy=false}}
@@ -375,7 +377,7 @@ async function review(x,m){
   function collect(items){
    for(const q of items){
     const s=q.pre+q.ans+q.post;
-    if(!q.ex||seen.has(s)||!q.opts?.length||S[q.si]?.replace(/\s+/g,' ').trim()!==s)continue;
+    if(window.lxCoach?.allowed(x,q)===false||!q.ex||seen.has(s)||!q.opts?.length||S[q.si]?.replace(/\s+/g,' ').trim()!==s)continue;
     if(new Set([q.ans,...q.opts].map(t=>t.trim().normalize().toLowerCase())).size!==q.opts.length+1)continue;
     questions.push(q);seen.add(s);if(questions.length>=10)break;
    }
@@ -399,6 +401,7 @@ async function review(x,m){
    const options=mix([q.ans,...q.opts]).map(t=>btn(t==='—'?'Artikelsiz':t,()=>{
     options.forEach(b=>b.disabled=true);
     if(t===q.ans)score++;
+    window.lxCoach?.mark(l+':gram:'+q.tp,t===q.ans);
     line(q.pre+q.ans+q.post);line(q.ex);
     const reason=q.w?.[q.opts.indexOf(t)];if(reason)line(reason);
     line(q.dp?'Hazırlanmış soru':'Cihazdaki gramer kuralı');
@@ -410,6 +413,7 @@ async function review(x,m){
  }
  function home(){
   box.replaceChildren();line('Cihazda inceleme · '+S.length+' cümle');line(label);
+  if(window.lxCoach)btn('Ders koçu · Hatalarım, okuma ve konuşma',()=>lxCoach.open(x));
   if(gm&&typeof grLessonBank==='function'&&!x.keys)btn('Gramer çalış',()=>grammar().catch(e=>{console.error(e);home();line('Gramer çalışması açılamadı.')}));
   if(count)btn('Anlam çalış · '+count,()=>run(true));
   if(rows.length>count)btn('Anlam seç · '+(rows.length-count),()=>run(false));
@@ -431,6 +435,7 @@ async function review(x,m){
     choices.forEach(b=>b.disabled=true);
     if(practice){
      if(i===a.i)score++;
+     window.lxCoach?.mark(a.k,i===a.i);
      line((i===a.i?'Doğru · ':'Kayıtlı karşılık · ')+a.opts[a.i]);
      line(a.src==='user'?'Senin seçimin':'Yapay zekâ kararı');
     }else{
