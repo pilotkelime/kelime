@@ -4,7 +4,7 @@
 #   Her dil için lexora-sozluk-<dil>-<YYYYAAGG>-4NNN.json üretir (4 = düzeltme; NNN o dildeki en büyük numara + 1).
 #   Kartta "from", "drop", "lemma" kalmaz: depo kartı kişisel bilgi taşımaz. Kısa cümle gibi denetçi hatalarını paketin İÇİNDE düzelt, sonra denetle.py'yi yeniden çalıştır; 0 hata olmadan yükleme.
 import sys,re,json,os,subprocess,datetime
-B=os.path.dirname(os.path.abspath(__file__)); K=('pos','cefr','freq','yds','category','hint','forms'); S=('tr','en','sentence','sentence_tr','def','image_prompt')
+B=os.path.dirname(os.path.abspath(__file__)); K=('pos','cefr','freq','yds','category','hint','forms','bolundu'); S=('tr','en','sentence','sentence_tr','def','image_prompt')
 def kart(c): return {**{k:c[k] for k in K if c.get(k) not in(None,'')},'senses':[{k:s[k] for k in S if s.get(k) not in(None,'')} for s in c['senses']]}
 def main(adlar,out,*cevap):
     names=open(adlar,encoding='utf8').read().split(); os.makedirs(out,exist_ok=True); L={}

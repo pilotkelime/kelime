@@ -12,12 +12,16 @@ try:
     CORE6={'en':set(_m.group(1).split()),'de':set(_m.group(2).split())}
 except Exception:
     CORE6={}
+# K39: bir satırda iki ayrı anlam olmaz (parantez dışında noktalı virgül ya da satır ortasında tür notu); lingq.js lxMixed ile aynı kural
+TAG=re.compile(r'\((?:sıfat|isim|ad|fiil|eylem|zarf|edat|bağlaç|ünlem|zamir)\)',re.I)
+dolu=lambda t: re.search(r'\w',re.sub(r'\([^)]*\)','',t))
+def karisik(t): return sum(1 for p in re.sub(r'\([^)]*\)',' ',t).split(';') if dolu(p))>1 or any(dolu(t[:m.start()]) and dolu(t[m.end():]) for m in TAG.finditer(t))
 ws=[]
 for x in P.get('cards',[]):
     w=x.get('w'); c=x.get('card') or {}; ws.append(w)
     if not w or w!=w.strip() or re.search(r'[#:<>]',w): bad.append((w,'kelime')); continue
     S=c.get('senses') or []
-    if not 1<=len(S)<=(6 if str(w).lower() in CORE6.get(l,()) else 4): bad.append((w,'anlam sayısı'))
+    if not 1<=len(S)<=(6 if str(w).lower() in CORE6.get(l,()) else 5 if c.get('bolundu') is True else 4): bad.append((w,'anlam sayısı'))
     if not all(p.strip() in POS for p in str(c.get('pos','')).split('/')): bad.append((w,'pos '+str(c.get('pos'))))
     if not re.fullmatch(r'[ABC][12]',str(c.get('cefr',''))): bad.append((w,'cefr'))
     if c.get('freq') not in(1,2,3): bad.append((w,'freq'))
@@ -42,6 +46,7 @@ for x in P.get('cards',[]):
         if any(len(p.split())>4 for p in parts) or re.search(r'\b(who|that|which|someone|something)\b',en) or len(parts)>6: bad.append((w,'en açıklama gibi: '+en))
         if l=='en' and w.lower() in [p.lower() for p in parts]: bad.append((w,'en kelimenin kendisi'))
         if l!='en' and ' · ' not in en: bad.append((w,'en içinde " · " ve o dilde eş anlamlı yok'))
+        if karisik(str(s.get('tr',''))): bad.append((w,'iki ayrı anlam tek satırda (K39): '+str(s.get('tr'))))
         if s.get('tr') in trs: bad.append((w,'aynı tr iki anlamda'))
         trs.add(s.get('tr'))
 if len(ws)!=len(set(x.lower() for x in ws if x)): bad.append(('-','aynı kelime iki kez'))

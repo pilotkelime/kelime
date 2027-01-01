@@ -15,7 +15,7 @@ let META=null,busy=null,lastTry=0;
 const meta=async()=>META||(META=(await get('k','meta'))||{seen:{},at:0,n:{}});
 async function call(url,t){let r;for(let i=0;;i++){try{r=await fetch(url,{headers:{Authorization:'Bearer '+t}});break}catch(e){if(i>=2)throw new Error('NET');await new Promise(z=>setTimeout(z,700*2**i))}}if(r.status===401)throw new Error('GIRIS');if(!r.ok)throw new Error('Drive yanıtı '+r.status);return r}
 // Paketin içinden yalnız şablona uyan kartlar alınır; bozuk kart depoya girmez (eksik raporu çıkmaz, kelime olağan metin akışına düşer)
-function clean(c,l,w){if(!c||typeof c!=='object'||!Array.isArray(c.senses)||!c.senses.length||c.senses.length>(typeof lxSenseMax==='function'?lxSenseMax(l,w):4))return null;const T=v=>typeof v==='string'&&v.replace(/<[^>]*>/g,'').trim().length>0;
+function clean(c,l,w){if(!c||typeof c!=='object'||!Array.isArray(c.senses)||!c.senses.length||c.senses.length>(c.bolundu===true?lxSplitMax(l,w):lxSenseMax(l,w))/* v1260 (K39) */)return null;const T=v=>typeof v==='string'&&v.replace(/<[^>]*>/g,'').trim().length>0;
  const S=[];for(const s of c.senses){if(!s||![s.tr,s.en,s.sentence,s.sentence_tr].every(T)||!/<b>[^<]+<\/b>/.test(s.sentence))return null;const o={tr:s.tr,en:s.en,sentence:s.sentence,sentence_tr:s.sentence_tr,from:0};if(T(s.def))o.def=s.def;if(T(s.image_prompt))o.image_prompt=s.image_prompt;S.push(o)}
  if(!T(c.hint)||!T(c.pos)||!/^[ABC][12]$/.test(c.cefr||'')||![1,2,3].includes(+c.freq))return null;const o={pos:c.pos,cefr:c.cefr,freq:+c.freq,yds:!!c.yds,hint:c.hint,senses:S};if(T(c.category))o.category=c.category;if(T(c.forms))o.forms=c.forms;return o}
 async function sync(inter){if(busy)return busy;if(!navigator.onLine||typeof lxDriveRoTok!=='function')return 0;lastTry=Date.now();

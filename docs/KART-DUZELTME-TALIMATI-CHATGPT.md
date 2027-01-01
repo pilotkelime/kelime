@@ -69,7 +69,7 @@ Yalnızca kontrol listesine uymayan kartları düzelt (zaten tam uyanlara dokunm
 ```
 - key ve rev dosyadaki gibi AYNEN kalır; değiştirirsen kart uygulamada reddedilir.
 - Yalnız ana kayıtlar (of alanı olmayan). "from": eski anlam numarası (1'den), yeni eklenen anlam için 0.
-- Her eski anlam bir kez eşlenmeli (ya from ya drop). Kart başına en fazla 4 anlam.
+- Her eski anlam bir kez eşlenmeli (ya from ya drop). Kart başına en fazla 4 anlam. **Bir satır = bir anlam (KILAVUZ K39):** iki ayrı anlam ya da iki ayrı tür (key: "anahtar" / "kilit, çok önemli") tek `tr` içine yazılmaz; `tr` içinde noktalı virgül ve satır ortasında "(sıfat)" gibi tür notu olmaz. 4 anlam doluyken karışık satır bölünürse kart 5 anlam olur ve `card.bolundu:true` yazılır; anlam silinmez.
 - Boş alan bırakma (tr, en, sentence, sentence_tr hepsi dolu).
 - Kartın kelimesini (lemma / key) değiştirme; çekimli kartlar yalnız "KÖK BAĞLANTILARI" listesinde bildirilir. Diğer alanlarını (anlam, cümle, ipucu) o kart için de düzeltebilirsin.
 - Emin olmadığın kartı dosyaya KOYMA; raporun sonunda "elle bakılacaklar" listesine key + sebep ile yaz.

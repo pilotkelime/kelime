@@ -5,7 +5,7 @@
 // TEDBİR (Y1): işlemden önceki hâl saklanır, 8 sn "Geri al" çıkar. Birleştirmede alttaki anlamın cümlesi ve resmi karttan çıkar → önce sorulur.
 // Bölününce yeni anlamın cümlesi ve resmi yoktur: kart düzeltme kuyruğuna (duzeltme.js, w.ued) girer; otomasyon değişikliği denetler, cümleyi ve İngilizceyi yazar, resmi çizilir.
 (function(){
-/* v1027: sınır kelimeye göre: 4, çekirdek fiillerde 6 (lxSenseMax) */const MAX=4,MAXF=k=>{try{const w=D.words[k];return typeof lxSenseMax==='function'?lxSenseMax(String(k).split(':')[0],w&&w.w):MAX}catch(_){return MAX}},H=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* v1027: sınır kelimeye göre: 4, çekirdek fiillerde 6 (lxSenseMax) */const MAX=4,MAXF=k=>{try{const w=D.words[k];/* v1260 (K39): bölmede 5 */return typeof lxSplitMax==='function'?lxSplitMax(String(k).split(':')[0],w&&w.w):MAX}catch(_){return MAX}},H=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic=n=>typeof lxIcon==='function'?lxIcon(n,'solo'):'';
 const parts=t=>String(t||'').split(/\s*[,;]\s*/).map(x=>x.trim()).filter(Boolean);
 const plain=s=>String(s||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();

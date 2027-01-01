@@ -444,6 +444,11 @@ const senseList=tr=>String(tr||'').split(/\s+\/\s+|\n/).map(y=>y.trim()).filter(
 // v1027 (Pilot 26.12 makes: "make, do gibi kritik fiillerde anlam sayısını arttırabiliriz"; kılavuz K23): anlam sınırı her kelimede 4'tür; YALNIZ aşağıdaki çekirdek fiillerde 6.
 // Tek kaynak burasıdır: telefon (metin cevabı, sözlük deposu, eksik anlam ekle) ve görev araçları (tools/sozluk-depo/denetle.py bu satırı okur) aynı listeyi kullanır.
 const LX_CORE6={en:'make do get take have go put set run keep',de:'machen tun gehen nehmen kommen lassen stehen halten'};
+/* v1260 (K39, Pilot 01.01.2027, key: "2 anlam tek resim gibi olmuş… Tamam 5 olsun"): KARIŞIK ANLAM = tek satırda iki ayrı anlam. İşareti: parantez dışında noktalı virgül ya da satırın ORTASINDA tür notu ("anahtar; (sıfat) kilit"). Sondaki ya da baştaki tür notu ("yanıt (isim)") karışık değildir. Dönen: karışık anlamların sıra numaraları (0'dan) */
+const LX_TYPE_TAG=/\((?:sıfat|isim|ad|fiil|eylem|zarf|edat|bağlaç|ünlem|zamir)\)/gi;
+function lxMixed(tr){const out=[],has=s=>/[\p{L}\p{N}]/u.test(String(s).replace(/\([^)]*\)/g,''));senseList(String(tr||'').replace(/<(?!br)[^>]*>/gi,'').replace(/<br[^>]*>/gi,'\n').replace(/&[a-z]+;|&#\d+;/gi,' ')).forEach((s,i)=>{if(s.replace(/\([^)]*\)/g,' ').split(';').filter(has).length>1)return out.push(i);for(const m of s.matchAll(LX_TYPE_TAG))if(has(s.slice(0,m.index))&&has(s.slice(m.index+m[0].length)))return out.push(i)});return out}
+/* Bölme sınırı: karışık anlam ayrılırken yer yoksa kart 5 anlama çıkar (çekirdek fiil 6 kalır). Yeni anlam eklemede sınır değişmez */
+function lxSplitMax(l,w){return Math.max(5,lxSenseMax(l,w))}
 function lxSenseMax(l,w){try{return(' '+(LX_CORE6[l]||'')+' ').includes(' '+String(w||'').trim().toLowerCase()+' ')?6:4}catch(_){return 4}}
 function senseOfCtx(T,tr,s,alt){if(!tr||!T||T.length<2)return null;const toks=[...mtoks(tr)];let best=null,bs=0,tie=false;
  T.forEach((t,i)=>{let sc=0;const hid=new Set(mtoks((alt&&alt[i])||''));for(const a of [...mtoks(t.replace(/^\s*\d+[.)]\s*/,'')),...hid])for(const b of toks){const w=hid.has(a)?1:3;const ft=lxTrFit(a,b);if(ft){sc+=w*ft;continue}const va=trVerb(a);if(va&&va===trVerb(b))sc+=w}

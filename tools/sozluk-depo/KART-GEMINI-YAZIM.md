@@ -10,6 +10,7 @@ Output: JSON Lines. Exactly one line per candidate, no other text, no code fence
 Checked by a program, so follow exactly:
 - sentence: 8–14 words; the word appears once, spelled exactly like "w", inside <b></b>, then a space, then 1–3 emoji, then punctuation. If the sentence needs an inflected form, change the sentence, not the form.
 - sentence_tr has <b></b> around the Turkish equivalent. hint has <b></b>, at most 160 characters.
+- One line = one sense: never join two different meanings or word types in one "tr" (key: "anahtar" and "kilit, çok önemli" are two senses). No semicolons and no mid-line "(sıfat)" notes in "tr".
 - en: English word → 1–4 short synonyms, never the word itself. German / Russian / Spanish word → English equivalent, then " · ", then 1–2 synonyms in that language. No explanations, no who/that/which/someone/something, at most 4 words per part.
 - def: simple English, at most 12 words.
 - No ZWJ emoji, no keycaps. Different senses → different emoji and different tr.
