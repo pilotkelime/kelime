@@ -7,9 +7,9 @@ const IK='lexora-depresim',RX=/^lexora-resim-([a-z]{2})-([0-9a-z]{6})\./,A='http
 const gst=()=>typeof lxGuest==='function'&&lxGuest(),rd=()=>{try{const s=JSON.parse(localStorage.getItem(IK)||'{}')||{};s.ids=s.ids||{};return s}catch(e){return{ids:{}}}},wr=s=>{try{localStorage.setItem(IK,JSON.stringify(s))}catch(e){}};
 const redo=()=>D.dpr&&typeof D.dpr==='object'?D.dpr:{};
 // Klasörde hangi resimler var (Drive tek doğrudur; yarım saatte bir yenilenir)
-async function index(t,force){const S=rd();if(!force&&Date.now()-(S.at||0)<FRESH)return S;const n={};let pt='';
- do{const r=await lxDrv.getAgain(A+'?q='+q("'"+lxGuest.dir.ek+"' in parents and name contains 'lexora-resim-' and trashed=false")+'&fields='+q('nextPageToken,files(id,name)')+'&pageSize=1000'+(pt?'&pageToken='+q(pt):''),{headers:{Authorization:'Bearer '+t}});if(!r.ok)throw new Error('Drive yanıtı '+r.status);const j=await r.json();for(const f of j.files||[]){const m=RX.exec(f.name);if(m)n[m[1]+m[2]]=S.ids[m[1]+m[2]]||1}pt=j.nextPageToken||''}while(pt);
- S.ids=n;S.at=Date.now();wr(S);return S}
+async function index(t,force){const S=rd();if(!force&&Date.now()-(S.at||0)<FRESH&&S.t)return S;const n={},T={};let pt='';
+ do{const r=await lxDrv.getAgain(A+'?q='+q("'"+lxGuest.dir.ek+"' in parents and name contains 'lexora-resim-' and trashed=false")+'&fields='+q('nextPageToken,files(id,name,createdTime)')+'&pageSize=1000'+(pt?'&pageToken='+q(pt):''),{headers:{Authorization:'Bearer '+t}});if(!r.ok)throw new Error('Drive yanıtı '+r.status);const j=await r.json();for(const f of j.files||[]){const m=RX.exec(f.name);if(m){n[m[1]+m[2]]=S.ids[m[1]+m[2]]||1;/* v1238: çizildiği an (dakika); depo ekranı en yeni resmi önce gösterir */T[m[1]+m[2]]=Math.round((Date.parse(f.createdTime)||0)/60000)}}pt=j.nextPageToken||''}while(pt);
+ S.ids=n;S.t=T;S.at=Date.now();wr(S);return S}
 // Depo kartı → resim kutusu için geçici kayıt (sözlüğe yazılmaz)
 function make(l,r){const c=r.c,P=lxSlotPlain,j=f=>c.senses.map(s=>P(s[f])).join(' / ');return{w:r.w,l,s:1,lv:1,tr:j('tr'),en:j('en'),ex:j('sentence'),extr:j('sentence_tr'),hint:c.hint,pos:c.pos,cefr:c.cefr,...(c.category?{category:P(c.category)}:{}),...(c.forms?{ar:P(c.forms)}:{}),aiSenses:c.senses.map(s=>({tr:P(s.sentence_tr),ex:P(s.sentence)})),tags:'lxdepo_'+l}}
 // v1231 (R45, Pilot 01.01.2027: "eklediğim kullanıcıların kelimelerinin resimleri bir an önce onlara da gitsin"): konuğun istediği ama hiçbir yerde resmi olmayan depo kartı da çizdirilir.
@@ -36,8 +36,8 @@ async function put(items){if(gst()||!items.length)return 0;const t=await lxDrv.f
    let odd=false;try{odd=!!window.lxResimBoyut&&lxResimBoyut.isOdd(...await lxResimBoyut.dim(b))}catch(e){}
    /* R30: boyutu yanlış resim bir kez yeniden çizdirilir */if(odd&&!redo()[id]){D.dpr={...redo(),[id]:Date.now()};continue}
    const ty=/^image\//.test(b.type||'')?b.type:'image/jpeg',sha=await lxPhotoHash(b);if(S.ids[id]!==sha)await lxDrvTx.outPut(t,lxGuest.dir.ek,'kr_'+id,'lexora-resim-'+x.l+'-'+x.h+'.'+(ty.split('/')[1]||'jpg').replace('jpeg','jpg'),b,ty);
-   S.ids[id]=sha;if(redo()[id]){D.dpr={...redo()};delete D.dpr[id]}n++}catch(e){err=e}}}));
- {const s=rd();Object.assign(s.ids,S.ids);wr(s)}if(err)throw err;return n}
+   S.ids[id]=sha;(S.t=S.t||{})[id]=Math.round(Date.now()/60000);if(redo()[id]){D.dpr={...redo()};delete D.dpr[id]}n++}catch(e){err=e}}}));
+ {const s=rd();Object.assign(s.ids,S.ids);s.t=Object.assign(s.t||{},S.t||{});wr(s)}if(err)throw err;return n}
 // Resim kontrolünün hatalı bulduğu depo resmi (kart sözlükte yokken): yeniden çizim sırasına girer
 function flag(l,h,sha){const id=l+h,v=rd().ids[id];if(!v||v!==1&&v!==sha||redo()[id])return false;D.dpr={...redo(),[id]:Date.now()};return true}
 // Depodan eklenen kartın hazır resmi
@@ -51,7 +51,7 @@ async function take(){if(busy||gst()||typeof D==='undefined'||!window.booted||no
   const r=await window.lxRepairGuard(()=>lxSlotCommit(its,async nm=>B.get(nm)));return r.imgs||0}catch(e){return 0}finally{busy=false}}
 setTimeout(take,45000);setInterval(take,5*60000);
 // v1228: depo ekranı resmi sözlüğe eklemeden gösterir; yalnız açılan kartın resmi iner, telefona kaydedilmez
-const ids=()=>({ids:rd().ids,redo:redo()});
+const ids=()=>{const s=rd();return{ids:s.ids,t:s.t||{},redo:redo()}};
 async function peek(l,h){const t=await lxDrv.ftok(false),H={headers:{Authorization:'Bearer '+t}},r=await lxDrv.getAgain(A+'?q='+q("'"+lxGuest.dir.ek+"' in parents and name contains 'lexora-resim-"+l+'-'+h+"' and trashed=false")+'&fields='+q('files(id,name,mimeType)'),H);if(!r.ok)throw new Error('Drive yanıtı '+r.status);const f=((await r.json()).files||[])[0];if(!f)return null;const g=await lxDrv.getAgain(A+'/'+f.id+'?alt=media',H);if(!g.ok)throw new Error('Drive yanıtı '+g.status);const b=await g.blob();return b.size>200?new Blob([b],{type:/^image\//.test(f.mimeType||'')?f.mimeType:'image/jpeg'}):null}
 window.lxDepoResim={extra,weave,own,put,flag,take,index,ids,peek,refresh:async()=>index(await lxDrv.ftok(false),true)};
 })();
