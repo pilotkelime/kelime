@@ -3,7 +3,10 @@
 Only ChatGPT/Codex edits this file. Read the other files in this folder before you start; update this one when you finish.
 
 ## Currently working on
-- No files claimed after the coach update.
+- No active claims.
+
+## v1256 · Empty language control
+- D2: scoped CSS hides #appLang only while empty. No storage or sync changes. Test with localhost:8123, light and dark. Physical phone unverified. The external Claude artifact was unavailable for editing, so the guide update is in docs/KILAVUZ.md only.
 
 ## v1240 · Coach without model APIs
 - O73 supersedes v1227. Never invoke a model API in coach.js, even with legacy opt-in. Direct manual Drive upload, optional clipboard handoff to ChatGPT, manual independent review. ChatGPT still requires paste and send. Local speech playback uses installed voices. No live account traffic in tests. Chromium unavailable. Cannot edit external Claude guide artifact.
