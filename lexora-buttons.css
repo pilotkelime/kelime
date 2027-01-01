@@ -560,3 +560,15 @@ span.lxb-x{border-color:transparent!important}button.lxb-x svg{width:22px;height
 .lesson-words-sheet .lesson-words-list button[data-k=pur]>small.lw-act:not(#_){order:5;flex:0 0 auto;margin:8px 0 0;gap:6px}
 .lesson-words-sheet .lesson-words-list button[data-k=pur] .lw-act>span:not(#_){position:relative;box-sizing:border-box;min-height:36px;height:36px;border-radius:10px;padding:0 12px;font-size:13.5px}
 .lesson-words-sheet .lesson-words-list button[data-k=pur] .lw-act>span:not(#_)::after{content:'';position:absolute;inset:-4px -3px}
+/* O84 – Renk olmadan da her satırın seçimi okunur. */
+.hzf .hzf-c{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hzf .hzf-c button{min-width:0;min-height:80px;border:2px solid var(--lx-hairline);cursor:pointer;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;white-space:normal}
+.hzf .hzf-c button>*{max-width:100%;pointer-events:none}
+.hzf .hzf-c button:enabled::after{content:'○ Seç';font-size:13px;line-height:1.45;font-weight:600}
+.hzf .hzf-c button[aria-pressed=true]{background:#1054a0;border-color:#1054a0;color:white}
+.hzf .hzf-c button[aria-pressed=true] small{color:white;opacity:1}
+.hzf .hzf-c button[aria-pressed=true]::after{content:'✓ Seçildi';font-weight:800}
+.hzf .hzf-c button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.hzf .hzf-r p b{border-bottom:2px solid var(--ac)}
+.hzf .hzf-msg{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.hzf .hzf-msg:not(:empty){margin-top:6px}
