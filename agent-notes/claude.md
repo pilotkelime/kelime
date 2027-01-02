@@ -2481,3 +2481,9 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - study-compact-settings, study-performance testleri önceden de kırık (vm'de window yok).
 
 ## v1248 tablet ders yazısı 26 (D4; Pilot 17:03). lexora-rdsz '2': tablette 17/22/24 kaydı bir kez daha silinir.
+
+## v1266 v1263 test raporu (L63, M24, O104)
+- tools/fetch-feeds.mjs: siteLine (tamamı site yazısı olan paragraf), cleanDesc(özet, başlık), isAppeal(başlık, yayıncı). Yeni kaynak eklenince son paragraflarına bakıp SITE listesine ekle. 'appeared on' tek başına yetmez, 'first' şart (gerçek cümleyi siliyordu). Daha önce eklenmiş derslerin metnine dokunulmadı.
+- vlNowIn: _vlNow.ok varken oynatıcının anı doğrudan okunur; seçili cümle oynatıcıdan ayrıysa eski kural (cümlenin başı) sürer.
+- Raporda olup hata çıkmayanlar: Hızlı tur yarıda çık-dön (gerçek saatte sonuç geliyor), tablette 'örtülü' 5 düğme (kapalı dil menüsünün içi), 3.000 satır açılış (burada 0,5 sn, 4x yavaş işlemcide 1,8 sn).
+- Karar bekliyor: sözlük destesinde yarıda bırakılan tur kaldığı yerden sürsün mü (A16 yalnız dersten Kart). Önceki sürümde de düşen testler: feed-add-all, finished-stays-end-v958. Telefonda GÖRÜLMEDİ.
