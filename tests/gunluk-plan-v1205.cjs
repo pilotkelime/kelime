@@ -53,9 +53,9 @@ for(const l of['en','de'])for(const th of['light','dark']){const id=[W,l,th].joi
 }
 await p.evaluate(()=>{D.lang='ru';D.words={};D.revlog=[];DV++;tab='lib';libView='home';draw()});await p.waitForTimeout(250);
 assert.equal(await p.evaluate(()=>document.querySelectorAll('.lx-plan-row').length+(document.querySelector('.lx-plan-next')?1:0)),3,'gramer sorusu olmayan dilde gramer satırı yok');
-assert.match(await p.evaluate(()=>[...document.querySelectorAll('.lx-plan-row')].pop().textContent),/Dün hata yok/);
+assert.match(await p.evaluate(()=>[...document.querySelectorAll('.lx-plan-row')].pop().textContent),/Çalışmaya başlayınca gelir/);
 // yarım ders ilk öneridir; özel hikâye varsa plana girer ve açılır
 const h=await p.evaluate(async()=>{const l='en';D.lang=l;D.words={};D.revlog=[];D.gram={};D.log={};D.courses=[{id:'c',l,n:'K'}];D.texts=[{id:'t',l,c:'c',n:'Lesson',t:'One two three. Four five six.',si:1},{id:'h',l,c:'c',n:'My Words · 1 Jan',t:'A short story here.',src:'hikaye',at:Date.now()}];D.recent=['t'];D.last='t';window._lxPlanSkip=null;DV++;tab='lib';libView='home';draw();const q=s=>document.querySelector(s),o={};o.n1=q('.lx-plan-next').dataset.next+' '+q('.lx-plan-next b').textContent;o.head=q('.lx-plan-h').textContent;o.rows=[...document.querySelectorAll('.lx-plan-row')].map(r=>r.textContent.trim().replace(/\s+/g,' '));q('.lx-plan-row[data-plan=story]').click();await new Promise(r=>setTimeout(r,400));o.open=[tab,D.texts[cur]&&D.texts[cur].id];return o});
-assert.match(h.n1,/^les Ders: Kaldığın yerden: Lesson$/,JSON.stringify(h));assert.match(h.head,/\/ 5/,h.head);assert(h.rows.some(r=>/Sana özel hikâye.*My Words/.test(r)),JSON.stringify(h.rows));assert.deepEqual(h.open,['lesson','h'],JSON.stringify(h.open));
+assert.match(h.n1,/^les Ders: Kaldığın yerden: Lesson$/,JSON.stringify(h));assert.match(h.head,/\/ 3/,h.head);assert(h.rows.some(r=>/Sana özel hikâye.*My Words/.test(r)),JSON.stringify(h.rows));assert.deepEqual(h.open,['lesson','h'],JSON.stringify(h.open));
 assert.deepEqual(er,[],JSON.stringify(er));await cx.close()}
 await b.close();console.log('gunluk-plan-v1205 ok')})().catch(e=>{console.error(e);process.exit(1)});

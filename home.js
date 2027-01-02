@@ -222,7 +222,8 @@
     const S = grSt(l), dk = typeof dkey === 'function' ? dkey() : '', T = (typeof grTopics === 'function' ? grTopics(l) : []).filter((t) => !S.off[t.id]), st = (t) => S.t[t.id] || {};
     const gap = T.filter((t) => st(t).gap), weak = T.filter((t) => (st(t).n || 0) >= 4 && (st(t).lv || 1) <= 2).sort((a, b) => (st(a).lv || 1) - (st(b).lv || 1) || (st(b).n || 0) - (st(a).n || 0));
     const top = gap[0] || weak[0] || null;
-    return { done: S.dd === dk, tp: top && top.id, name: top && top.name };
+    /* v1263 (M23): tek cevap tur sayılmaz; tur biter ya da günde 10 soru cevaplanır */ const N = typeof GR_N === 'number' ? GR_N : 10, n = S.dd === dk ? S.dn || 0 : 0;
+    return { done: S.df === dk || S.dd === dk && (S.dn == null || n >= N), n, N, tp: top && top.id, name: top && top.name };
   }
   // v1251 (M19, Pilot 01.01.2027: "kullanıcı ne yapacağını bilmiyorsa senin önerilerinle hareket edebilsin"; "Bugünkü planla entegre et, ikisi ayrı olursa fazladan olur"): "Sıradaki adım" ayrı bir kart DEĞİLDİR, Bugünkü plan kartının en üstündeki tek öneridir.
   // Planın yapılmamış işlerinden sırası gelen büyük gösterilir (neden + Başla); öteki işler altında durum satırı olarak kalır, aynı iş kartta iki kez yazmaz. "Başka öner" sıradaki yapılmamış işe geçer. Hesap cihazdadır, yapay zekâ çağrılmaz (O73).
@@ -243,18 +244,20 @@
     const rd = typeof dayVal === 'function' ? (dayVal(dk, 'rd', l) || 0) + (dayVal(dk, 'lt', l) || 0) : 0;
     try { if (window.lxPekis) lxPekis.make(l); } catch (e) {}
     const g = lxPlanGram(l), m = lxPlanMist(l), L = lxPlanLesson(l), S = lxPlanStory(l), n = (x) => x.toLocaleString('tr');
+    /* v1263 (M23): ilk gün. Dersi olmayana ders seçtirilir; hiç kelimesi olmayanda Tekrar ve Dünkü hatalar 'bitti' sayılmaz */
+    const noL = !(D.texts || []).some((t) => t && t.l === l), noW = !due && !m.all && !rd && !Object.keys(D.words || {}).some((k) => k.startsWith(l + ':'));
     const rows = [
-      { id: 'rev', ic: 'review', t: 'Tekrar', d: !due, m: due ? n(due) + ' kart bekliyor' : 'Bugünün kartları bitti', why: 'Zamanı gelen kartlar bugün tekrar edilirse unutulmaz.', stat: 1 },
-      { id: 'les', ic: 'bookopen', t: 'Ders', d: rd > 0, m: rd > 0 ? 'Bugün okudun' : L ? (L.next ? 'Sıradaki ders: ' : L.half ? 'Kaldığın yerden: ' : 'Dersin: ') + L.t.n : 'Kaldığın dersten biraz oku', why: L ? (L.half ? 'Yarım kalan dersini bitir.' : L.next ? 'Kursun sıradaki dersi.' : 'Bugün biraz oku ya da dinle.') : 'Kütüphaneden bir ders seç.', stat: 1, half: !!(L && L.half) },
+      { id: 'rev', ic: 'review', t: 'Tekrar', na: noW, d: !due && !noW, m: noW ? 'Kelime ekleyince başlar' : due ? n(due) + ' kart bekliyor' : 'Bugünün kartları bitti', why: 'Zamanı gelen kartlar bugün tekrar edilirse unutulmaz.', stat: 1 },
+      { id: 'les', ic: 'bookopen', t: 'Ders', d: rd > 0, m: rd > 0 ? 'Bugün okudun' : L ? (L.next ? 'Sıradaki ders: ' : L.half ? 'Kaldığın yerden: ' : 'Dersin: ') + L.t.n : noL ? 'ilk dersini seç' : 'Kaldığın dersten biraz oku', why: noL ? 'Keşfet’te seviyene göre hazır dersler var. Kendi metnini de alttaki + ile ekleyebilirsin.' : L ? (L.half ? 'Yarım kalan dersini bitir.' : L.next ? 'Kursun sıradaki dersi.' : 'Bugün biraz oku ya da dinle.') : 'Kütüphaneden bir ders seç.', stat: 1, half: !!(L && L.half) },
     ];
-    if (g) rows.push({ id: 'gram', ic: 'cap', t: 'Gramer', d: g.done, m: g.done ? 'Bugün tur yaptın' : g.name ? 'Zayıf konu: ' + g.name : 'Kısa bir tur', why: g.name ? 'En çok zorlandığın konudan kısa bir tur.' : 'Birkaç soruluk kısa bir tur.' });
-    rows.push({ id: 'mist', ic: 'target', t: 'Dünkü hatalar', d: !m.keys.length, m: !m.all ? 'Dün hata yok' : m.keys.length ? n(m.keys.length) + ' kelime yeniden çalışılacak' : 'Hepsini bugün yeniden çalıştın', why: 'Dün yanıldığın kelimeler, taze iken bir kez daha.' });
+    if (g) rows.push({ id: 'gram', ic: 'cap', t: 'Gramer', d: g.done, m: g.done ? 'Bugün tur yaptın' : g.n ? 'Bugün ' + g.n + ' / ' + g.N + ' soru' : g.name ? 'Zayıf konu: ' + g.name : 'Kısa bir tur', why: g.name ? 'En çok zorlandığın konudan kısa bir tur.' : 'Birkaç soruluk kısa bir tur.' });
+    rows.push({ id: 'mist', ic: 'target', t: 'Dünkü hatalar', na: noW, d: !m.keys.length && !noW, m: noW ? 'Çalışmaya başlayınca gelir' : !m.all ? 'Dün hata yok' : m.keys.length ? n(m.keys.length) + ' kelime yeniden çalışılacak' : 'Hepsini bugün yeniden çalıştın', why: 'Dün yanıldığın kelimeler, taze iken bir kez daha.' });
     if (S) rows.push(S.pk ? { id: 'story', ic: 'dumbbell', t: 'Pekiştirme dersi', d: S.seen, m: S.seen ? 'Okudun: ' + S.t.n : ((S.t.hkS || []).length ? (S.t.hkS || []).length + ' cümle · ' : '') + ((S.t.pkW || []).length ? (S.t.pkW || []).length + ' zayıf kelime' : S.t.n), why: 'Son derslerinde zorlandığın kelimeler, okuduğun cümlelerle bir arada.' } : { id: 'story', ic: 'sparkles', t: 'Sana özel hikâye', d: S.seen, m: S.seen ? 'Okudun: ' + S.t.n : S.t.n, why: 'Zayıf kelimelerin ve hataların kısa bir hikâyede.' });
     return rows;
   }
   // Sıra: yarım ders → tekrar → dünkü hatalar → özel hikâye → gramer → (yeni) ders
   function lxPlanNext(rows) {
-    const todo = ['les', 'rev', 'mist', 'story', 'gram'].map((id) => rows.find((r) => r.id === id && !r.d)).filter(Boolean);
+    const todo = ['les', 'rev', 'mist', 'story', 'gram'].map((id) => rows.find((r) => r.id === id && !r.d && !r.na)).filter(Boolean);
     const les = todo.find((r) => r.id === 'les');
     if (les && !les.half) { todo.splice(todo.indexOf(les), 1); todo.push(les); }
     if (!todo.length) return { todo, cur: null };
@@ -265,7 +268,7 @@
   window.lxPlanGo = function (kind) {
     const l = typeof lang === 'function' ? lang() : D.lang, deck = '@L:' + l;
     if (kind === 'rev') { go('rev'); return; }
-    if (kind === 'les' || kind === 'story') { const x = kind === 'story' ? lxPlanStory(l) : lxPlanLesson(l), i = x ? D.texts.indexOf(x.t) : -1; if (i >= 0) openL(i); else { try { libSet('cont'); } catch (e) { go('lib'); } } return; }
+    if (kind === 'les' || kind === 'story') { const x = kind === 'story' ? lxPlanStory(l) : lxPlanLesson(l), i = x ? D.texts.indexOf(x.t) : -1; if (i >= 0) openL(i); else if (kind === 'les' && !(D.texts || []).some((t) => t && t.l === l)) go('depo'); else { try { libSet('cont'); } catch (e) { go('lib'); } } return; }
     if (kind === 'gram') { const g = lxPlanGram(l); window.__grFocus = g && g.tp ? { l, tp: g.tp } : null; studyDeckOpen(encodeURIComponent(deck)); mode = 'gram'; q = null; draw(); return; }
     const m = lxPlanMist(l), ws = m.keys.map((k) => D.words[k]).filter(Boolean);
     if (!ws.length) return;
@@ -273,17 +276,17 @@
   };
   function lxPlanHtml(l, dk, due) {
     const rows = lxPlanSteps(l, dk, due), nx = lxPlanNext(rows), cur = nx.cur;
-    const dn = rows.filter((r) => r.d).length, all = dn === rows.length, ico = (r) => `<span class="lx-plan-ic" aria-hidden="true">${lxIcon(r.ic || 'check', 'solo')}</span>`;
+    const on = rows.filter((r) => !r.na), dn = on.filter((r) => r.d).length, all = dn === on.length, ico = (r) => `<span class="lx-plan-ic" aria-hidden="true">${lxIcon(r.ic || 'check', 'solo')}</span>`;
     /* v1252 (M20): üstteki "Tekrara başla" kalktı; yapılmamış her satır ve Tekrar satırı dokununca açılır. v1253 (M21): her işin kendi simgesi, biten işte yeşil onay, başlıkta iş başına bir dilim */
-    const row = (r) => { const inner = `${ico(r)}<span class="lx-plan-tx"><b>${lxEsc(r.t)}</b><small>${lxEsc(r.m)}</small></span>`, end = r.d ? `<span class="lx-plan-ok" aria-hidden="true">${lxIcon('check', 'solo')}</span>` : '<span class="lx-chev" aria-hidden="true">›</span>'; return !r.d || r.id === 'rev' ? `<button type="button" class="lx-plan-row${r.d ? ' done' : ''}" data-plan="${r.id}" onclick="lxPlanGo('${r.id}')" aria-label="${lxEsc(r.t + ': ' + r.m + (r.d ? ', bitti' : ''))}">${inner}${end}</button>` : `<div class="lx-plan-row done" role="listitem" aria-label="${lxEsc(r.t + ': ' + r.m + ', bitti')}">${inner}${end}</div>`; };
+    const row = (r) => { const inner = `${ico(r)}<span class="lx-plan-tx"><b>${lxEsc(r.t)}</b><small>${lxEsc(r.m)}</small></span>`, end = r.d ? `<span class="lx-plan-ok" aria-hidden="true">${lxIcon('check', 'solo')}</span>` : '<span class="lx-chev" aria-hidden="true">›</span>'; if (r.na) return `<div class="lx-plan-row na" role="listitem" aria-label="${lxEsc(r.t + ': ' + r.m)}">${inner}</div>`; return !r.d || r.id === 'rev' ? `<button type="button" class="lx-plan-row${r.d ? ' done' : ''}" data-plan="${r.id}" onclick="lxPlanGo('${r.id}')" aria-label="${lxEsc(r.t + ': ' + r.m + (r.d ? ', bitti' : ''))}">${inner}${end}</button>` : `<div class="lx-plan-row done" role="listitem" aria-label="${lxEsc(r.t + ': ' + r.m + ', bitti')}">${inner}${end}</div>`; };
     const L = all ? lxPlanLesson(l) : null;
     const next = cur ? `<div class="lx-plan-next" data-next="${cur.id}"><div class="lx-plan-nh">${ico(cur)}<span class="lx-plan-nt"><span class="lx-plan-tag">Sıradaki adım</span><b>${lxEsc(cur.t + (cur.m ? ': ' + cur.m : ''))}</b></span></div><small>${lxEsc(cur.why)}</small><div class="lx-plan-act"><button type="button" class="lx-plan-start" onclick="lxPlanGo('${cur.id}')" aria-label="${lxEsc('Başla: ' + cur.t)}">Başla</button>${nx.todo.length > 1 ? '<button type="button" class="lx-plan-other" onclick="lxPlanOther()">Başka öner</button>' : ''}</div></div>` : L && L.t ? `<div class="lx-plan-next more" data-next="more"><div class="lx-plan-nh"><span class="lx-plan-ic" aria-hidden="true">${lxIcon('bookopen', 'solo')}</span><span class="lx-plan-nt"><span class="lx-plan-tag">İstersen devam et</span><b>${lxEsc(L.t.n)}</b></span></div><small>Bugünün planı bitti. Canın isterse bir ders daha.</small><div class="lx-plan-act"><button type="button" class="lx-plan-start" onclick="lxPlanGo('les')" aria-label="Dersi aç">Aç</button></div></div>` : '';
     const rest = rows.filter((r) => r !== cur);
-    const seg = `<div class="lx-plan-seg" aria-hidden="true">${rows.map((r) => `<i class="${r.d ? 'on' : r === cur ? 'cur' : ''}"></i>`).join('')}</div>`;
+    const seg = `<div class="lx-plan-seg" aria-hidden="true">${on.map((r) => `<i class="${r.d ? 'on' : r === cur ? 'cur' : ''}"></i>`).join('')}</div>`;
     // v1253 (L59): pekiştirme dersine giden yol — her biten ders bir nokta, 5'inde ders kurulur
     let road = '';
     try { if (window.lxPekis) { const c = lxPekis.count(l), E = lxPekis.every; road = `<div class="lx-plan-road" aria-label="Pekiştirme dersine ${E - c} ders kaldı"><span class="lx-plan-dots" aria-hidden="true">${Array.from({ length: E }, (_, i) => `<i class="${i < c ? 'on' : ''}"></i>`).join('')}</span><small>${c >= E ? 'Pekiştirme dersi hazırlanıyor' : c ? `Pekiştirme dersine <b>${E - c}</b> ders kaldı` : `Her <b>${E}</b> biten derste sana özel pekiştirme dersi`}</small></div>`; } } catch (e) {}
-    return `<section class="lx-plan${all ? ' all' : ''}" aria-label="Bugünkü plan"><div class="lx-plan-h"><b>${all ? 'Bugünkü plan tamam' : 'Bugünkü plan'}</b><span>${dn} / ${rows.length}</span></div>${seg}${next}<div class="lx-plan-rows" role="list">${rest.map(row).join('')}</div>${road}</section>`;
+    return `<section class="lx-plan${all ? ' all' : ''}" aria-label="Bugünkü plan"><div class="lx-plan-h"><b>${all ? 'Bugünkü plan tamam' : 'Bugünkü plan'}</b><span>${dn} / ${on.length}</span></div>${seg}${next}<div class="lx-plan-rows" role="list">${rest.map(row).join('')}</div>${road}</section>`;
   }
 
   window.lxRenderHome = function lxRenderHome() {
