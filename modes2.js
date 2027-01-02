@@ -78,7 +78,7 @@ function dictPlay(p,all){if(!smSession(all,1)){p.innerHTML=`<div class="box">Dik
  if(q.i>=q.list.length)return smEnd(p,'Dikte');const w=q.list[q.i];q.cur=w;q.done=false;
  p.innerHTML=smShell(`<small>${q.i+1} / ${q.list.length}</small>`,`<button class="sm-play" onclick="dictSay()" aria-label="Dinle">🔊</button><div class="sm-hint">Dinle ve yaz</div><div class="sm-hint" id="dh"></div>`,`<input id="sa" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Duyduğun kelimeyi yaz"><button class="known" id="sc">Kontrol et</button><div class="row"><button onclick="document.getElementById('dh').textContent=defOf(q.cur)">İpucu: anlamı</button><button onclick="dictAns(true)">Bilmiyorum</button></div><div id="sf"></div>`);
  const inp=$('#sa');$('#sc').onclick=()=>dictAns();inp.onkeydown=e=>{if(e.key==='Enter')dictAns()};setTimeout(()=>{dictSay();inp.focus()},120)}
-function dictSay(){const w=q.cur;if(w)speak(w.w,smLang(w))}
+function dictSay(){const w=q&&q.cur;if(w)speak(w.w,smLang(w))}
 function dictAns(skip){if(q.done)return;const w=q.cur,typed=($('#sa')||{}).value||'';if(!skip&&!nrm(typed))return;let ok=!skip&&nrm(typed)===nrm(w.w);/* v1192: harf farkı (lxCaseInfo) */const ci=ok?lxCaseInfo(typed,w.w,w.l):null;if(ci&&ci.bad)ok=false;q.done=true;smResult(w,ok);const f=$('#sf'),keep=q,near=!ok&&!skip&&nrm(w.w).length>=5&&lev(nrm(typed),nrm(w.w))<=1;
  f.innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?'':(near?'Çok yaklaştın! ':'')+'❌ Doğrusu: '}<b>${esc(w.w)}</b> = ${esc(defOf(w))}${ci?`<div class="case-note">${esc(ci.msg)}</div>`:''}</div><button class="known lx-devam" onclick="smNext()">Devam</button>`;if(ok){lPop('Doğru!');if(!ci)smAuto(keep,w.w+defOf(w))}}
 // ---------- Türkçeden söyle (v1203, L56) ----------

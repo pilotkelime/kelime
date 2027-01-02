@@ -15,7 +15,7 @@ function testPlay(p,all){all=all.filter(w=>firstMean(w));if(all.length<4){p.inne
     if(t==='mc'){const sd=sideFor('mc');html+=`<div class="box tq qbox"><small>${no}.</small>${promptHtml(x.w,sd,'')}<div class="opts">${x.opts.map((o,i)=>`<button class="opt tb ${q.ans[id]===i?'on':''}" data-q="${id}" data-v="${i}">${esc(answerText(o,sd))}</button>`).join('')}</div></div>`}
     if(t==='wr')html+=`<div class="box tq qbox"><small>${no}.</small>${promptHtml(x.w,sideFor('wr'),'')}<input class="ti" data-q="${id}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(q.ans[id]||'')}" placeholder="${sideFor('wr')==='def'?'Anlamını yaz':'Kelimeyi yaz'}"></div>`}}
   const answered=Object.keys(q.ans).length;
-  p.innerHTML=html+`<button class="known" id="tsend">Testi gönder</button><div id="tw"></div>`;
+  p.innerHTML=html+`<button class="known" id="tsend">Testi gönder</button><button type="button" onclick="lxTur.restart()">↺ Yeni test</button><div id="tw"></div>`;
   p.querySelectorAll('.tb').forEach(b=>b.onclick=()=>{q.ans[b.dataset.q]=+b.dataset.v;b.parentNode.querySelectorAll('.tb').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))})});
   p.querySelectorAll('.ti').forEach(i=>i.oninput=()=>{q.ans[i.dataset.q]=i.value});
   p.querySelectorAll('select[data-q=mt]').forEach(s=>s.onchange=()=>{s.classList.toggle('on',s.value!=='');if(s.value==='')delete q.ans['mt'+s.dataset.i];else q.ans['mt'+s.dataset.i]=+s.value});

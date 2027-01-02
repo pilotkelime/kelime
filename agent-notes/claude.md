@@ -2486,4 +2486,9 @@ Pilot isteği: düğmeye basınca yeni eklenmiş, metni eksik kelimeler o an tam
 - tools/fetch-feeds.mjs: siteLine (tamamı site yazısı olan paragraf), cleanDesc(özet, başlık), isAppeal(başlık, yayıncı). Yeni kaynak eklenince son paragraflarına bakıp SITE listesine ekle. 'appeared on' tek başına yetmez, 'first' şart (gerçek cümleyi siliyordu). Daha önce eklenmiş derslerin metnine dokunulmadı.
 - vlNowIn: _vlNow.ok varken oynatıcının anı doğrudan okunur; seçili cümle oynatıcıdan ayrıysa eski kural (cümlenin başı) sürer.
 - Raporda olup hata çıkmayanlar: Hızlı tur yarıda çık-dön (gerçek saatte sonuç geliyor), tablette 'örtülü' 5 düğme (kapalı dil menüsünün içi), 3.000 satır açılış (burada 0,5 sn, 4x yavaş işlemcide 1,8 sn).
-- Karar bekliyor: sözlük destesinde yarıda bırakılan tur kaldığı yerden sürsün mü (A16 yalnız dersten Kart). Önceki sürümde de düşen testler: feed-add-all, finished-stays-end-v958. Telefonda GÖRÜLMEDİ.
+- Önceki sürümde de düşen testler: feed-add-all, finished-stays-end-v958. Telefonda GÖRÜLMEDİ.
+
+## v1267 yarıda kalan tur (A39)
+- turkaydi.js: pack/unpack mod başına; lxTur.get play() içinde q boşken, leave/note draw() sarmalayıcısında, ayrıca hidden/pagehide. Kayıt localStorage 'lexora-tur' (en çok 14 tur), D'ye girmez. Yeni çalışma modu eklenirse pack ve unpack'e de eklenir, tests/tur-kaydi-v1267.cjs'deki modes listesine yazılır.
+- q=null yapıp yeni tur isteyen kod önce lxTur.drop() çağırmalı (bitmiş turda gerekmez), yoksa eski tur geri gelir.
+- Öğren lRun'ı, dersten Kart fcPos'u kullanmayı sürdürür. Dersten Cümle kur dersin cümlesini izler, kayda girmez. Telefonda GÖRÜLMEDİ.
