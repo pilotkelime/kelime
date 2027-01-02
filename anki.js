@@ -315,7 +315,9 @@ addEventListener("message",e=>{if(!e.data||!e.data.ktap)return;const f=document.
 function sizeFc(){const f=document.querySelector(".fcf");if(!f)return;if(tab==='study'&&mode==='fc'){f.style.height='';return}if(tab==='lesson'&&mode==='fc'){f.style.height=Math.max(560,Math.round(innerHeight*.78))+"px";return}const nav=document.querySelector("#nav");f.style.height=Math.max(260,innerHeight-f.getBoundingClientRect().top-(nav?nav.offsetHeight:0)-74)+"px"}
 addEventListener("resize",sizeFc);
 let lxPtrObs=null;function lxNoPullRefresh(){const h=document.documentElement;h.classList.add('lx-card');if(!lxPtrObs){lxPtrObs=new MutationObserver(()=>{if(!document.querySelector('#cf'))h.classList.remove('lx-card')});lxPtrObs.observe(document.body,{childList:true,subtree:true})}}
-async function showCard(frame,w,ans){lxQTok++;try{lxNoPullRefresh()}catch(e){}const lg=(tab==='study'||tab==='lesson')&&mode==='fc';frame.srcdoc=await cardHtml(w,ans,lg,!lg)}
+async function showCard(frame,w,ans){lxQTok++;try{lxNoPullRefresh()}catch(e){}const lg=(tab==='study'||tab==='lesson')&&mode==='fc';frame.srcdoc=await cardHtml(w,ans,lg,!lg)+(lg&&!ans&&tab==='study'?LX_FCMID:'')}
+/* v1264 (A38): Kart modunda ön yüz boş alanın ortasında durur, sığıyorsa biraz büyür */
+const LX_FCMID='<script>(function(){function f(){var b=document.body;if(!b)return;b.style.zoom=1;b.style.paddingTop="0px";var r=document.createRange();r.selectNodeContents(b);var h=r.getBoundingClientRect().height,H=innerHeight;if(!h||h>=H*.8)return;var z=h*1.5<H?1.2:1;b.style.zoom=z;b.style.paddingTop=Math.max(0,(H-h*z)*.4/z)+"px"}f();addEventListener("load",f);addEventListener("resize",f);setTimeout(f,250)})()<\/script>';
 
 // tekrar ekranı
 let rv=null;

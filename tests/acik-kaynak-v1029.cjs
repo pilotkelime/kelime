@@ -22,5 +22,5 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');const assert
  assert.equal(r.cov,'https://x.test/k.jpg','kapaksız ders kapağını alır');assert(/^MIT News/.test(r.chips[1]),r.chips.join());
  assert.deepStrictEqual(r.t,[['Open article',r.t[0][1],'CC BY-NC-ND 3.0','Jane Doe','https://news.mit.edu/x']]);assert(r.t[0][1]>2500);
  assert(r.menu.includes('Kütüphaneden ders ekle')&&r.menu.includes('Güncel yazı ve video ekle')&&!r.menu.some(x=>/LingQ/.test(x)),r.menu.join());
- assert(r.opts.some(x=>/boş bırakılır/.test(x))&&!r.opts.some(x=>/rtikel/.test(x)),r.opts.join());assert(r.gap>=18,'seçenekler dipte: '+r.gap);
+ assert(r.opts.some(x=>/boş bırakılır/.test(x))&&!r.opts.some(x=>/rtikel/.test(x)),r.opts.join());assert(r.gap>=8,'seçenekler ekran kenarına değiyor: '+r.gap);
  assert.deepStrictEqual(er.filter(e=>!/allow-same/.test(e)),[]);console.log('PASS acik-kaynak-v1029');await b.close()})().catch(e=>{console.error(e);process.exit(1)})

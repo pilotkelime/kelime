@@ -33,7 +33,7 @@ function smDistract(w,all,n,by){
   else{const xm=cleanM(x.tr).toLowerCase();s+=Math.max(0,2-Math.abs(xm.length-mean.length)/6)}
   sc.push([s,x])}
  sc.sort((a,b)=>b[0]-a[0]);return mix(sc.slice(0,Math.max(n*3,9)).map(x=>x[1])).slice(0,n)}
-const smShell=(top,body,foot,strip='')=>`<div class="sm"><div class="sm-top">${top}</div>${strip}<div class="sm-body">${body}</div><div class="sm-foot">${foot}</div></div>`;
+/* v1264 (A38): yalnız "3 / 10" yazan üst satır ortak ilerleme satırı olur */const smTop=t=>{const m=/^<small>(\d+) \/ (\d+)<\/small>$/.exec(t);return m&&typeof lxProg==='function'?lxProg(+m[1],+m[2]):`<div class="sm-top">${t}</div>`};const smShell=(top,body,foot,strip='')=>`<div class="sm">${smTop(top)}${strip}<div class="sm-body">${body}</div><div class="sm-foot">${foot}</div></div>`;
 function smEnd(p,title){const n=q.ok+q.bad,pc=n?Math.round(100*q.ok/n):0,wr=q.wrong||[];
  p.innerHTML=smShell(`<small>${title}</small>`,`<div class="sm-big">${pc}%</div><div>${q.ok} doğru · ${q.bad} yanlış</div>${wr.length?`<div class="sm-wr">${wr.slice(0,8).map(w=>`<span>${esc(w.w)}</span>`).join('')}</div>`:'<div>🎉 Hepsi doğru</div>'}`,`<button class="known" onclick="q=null;draw()">↺ Yeni tur</button>${wr.length?`<button onclick="smRetry()">Yanlışları tekrar çalış</button>`:''}`)}
 function smRetry(){const w=q.wrong||[],m=q.sm;q={sm:m,list:mix(w),i:0,ok:0,bad:0,wrong:[],km:q.km};draw()}

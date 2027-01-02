@@ -593,3 +593,24 @@ span.lxb-x{border-color:transparent!important}button.lxb-x svg{width:22px;height
 
 /* D2: avoid painting the empty language control during startup. */
 #brandbar #appLang:empty{display:none}
+
+/* v1264 (A38, Pilot 02.01.2027: "bu çalışmaların üst tarafı standart olsun, ekranı maksimum kullan, tuşlar standart olsun"): bütün çalışma modlarında aynı düzen: ince ilerleme satırı, düğme şeridi, soru, altta eşit boy seçenekler */
+body.study-focus #p:not(#_){padding:6px 10px calc(12px + env(safe-area-inset-bottom))}
+body.study-focus #p .lprog:not(#_){display:flex;align-items:center;gap:10px;flex:0 0 auto;height:18px;margin:0 2px 4px;padding:0}
+body.study-focus #p .lprog .lbar:not(#_){flex:1;height:6px;margin:0;border-radius:3px;overflow:hidden}
+body.study-focus #p .lprog small:not(#_){flex:none;margin:0;font-size:13px;line-height:18px;font-weight:650;color:var(--muted);font-variant-numeric:tabular-nums}
+body.study-focus #p .sm{gap:0}
+body.study-focus #p .qbox:has(>.sstrip):not(#_){display:flex;flex-direction:column;box-sizing:border-box;margin:0 0 8px!important;padding:0!important;border:0;border-radius:0;background:none;box-shadow:none}
+body.study-focus #p .sstrip:not(#_){flex:none;height:46px;margin:0 0 4px}
+body.study-focus #p .qbox:has(>.sstrip)>h2:last-child:not(#_){margin-block:auto!important;padding-block:6px!important;border:0!important}
+body.study-focus #p .qbox:has(>.sstrip):has(img.pic)>h2:not(#_){margin-block:0!important;padding-block:4px 2px}
+body.study-focus #p .sm-body{scrollbar-width:none}body.study-focus #p .sm-body::-webkit-scrollbar{display:none}
+body.study-focus #p .sm-foot:not(#_):not(:has(.gr-exp)){margin-bottom:0;padding-bottom:0}
+body.study-focus #p :is(.opts,.sm-foot:has(.sm-opt)):not(#_){gap:8px;margin-top:0}
+body.study-focus #p :is(.opt,.sm-opt):not(#_){min-height:54px;margin:0;padding:6px 34px!important;border-radius:14px;font-size:17px;font-weight:650;line-height:1.25;text-align:center}
+body.study-focus #p.fit1 :is(.opts,.sm-foot:has(.sm-opt)):not(#_){gap:6px}
+body.study-focus #p.fit1 :is(.opt,.sm-opt):not(#_):not(#__){min-height:46px;padding-block:4px!important;font-size:16px}
+body.study-card-mode #p .study-card-actions.fc3:not(#_){background:none;padding:6px 0 0!important}
+body.study-focus #p #lf:empty{display:none}
+body.study-focus #p .sm>.sm-foot:has(.sm-opt):not(#_){margin-top:8px}
+body.study-focus #p .sm-body:has(img.pic):not(#_){justify-content:flex-start;gap:4px}

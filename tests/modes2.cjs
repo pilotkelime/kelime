@@ -29,7 +29,7 @@ await p.evaluate(()=>{const j=q.opt.indexOf(q.cur);fastAns(j)});await p.waitForT
 assert.ok(await p.evaluate(()=>q.ok===1&&document.querySelectorAll('.sm-opt').length===4));
 // Zayıf (yanlış yap → zayıf listesinde)
 await p.evaluate(()=>{const w=D.words['en:bridge'];w.sc={t:2,ivl:5,fac:2500,due:0,reps:3,lapses:2,lr:Date.now()-9e8};setMode('weak')});await p.waitForTimeout(400);
-out.weak=await p.evaluate(()=>({chip:/Zayıf/.test(document.querySelector('#p .lprog').textContent),learn:!!document.querySelector('#p .box,#p .opts,#p input')}));assert.ok(out.weak.chip&&out.weak.learn,JSON.stringify(out.weak));
+out.weak=await p.evaluate(()=>({chip:/^\d+ \/ \d+$/.test(document.querySelector('#p .lprog small').textContent),learn:!!document.querySelector('#p .box,#p .opts,#p input')}));assert.ok(out.weak.chip&&out.weak.learn,JSON.stringify(out.weak));
 // kompakt başlık yüksekliği
 const hh=await p.evaluate(()=>{const h=document.querySelector('.study-head').getBoundingClientRect(),m=document.querySelector('.study-modes').getBoundingClientRect();return Math.round(h.height+m.height)});out.head=hh;assert.ok(hh<=100,'üst alan '+hh);
 console.log(JSON.stringify(out));
