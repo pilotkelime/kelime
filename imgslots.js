@@ -83,12 +83,9 @@ function lxRedSlots(l){const m=new Map(),add=(k,j,at)=>{const id=k+'@'+j;m.set(i
  return m}
 const lxRedoTag=at=>'lxredo_'+Math.floor((+at||1)/1000).toString(36);
 function lxSlotLite(l){const fq=typeof fqReady==='function'&&fqReady(l);return memo('slotlite'+l+(fq?'f':''),()=>{
- const out=[],noSent=[],noTr=[],RF=new Map();
- // kırmızı bayrak (resim hatası) anlam kartında ya da çekimli biçimde: kökün o kutusu yeniden çizilir
- for(const [k,w] of Object.entries(D.words)){if(w&&w.fr&&k.startsWith(l+':')&&lxSfl(w,1).length)RF.set(k,new Set([...(RF.get(k)||[]),...w.fr]));if(w&&lxFl(w,1)&&w.of&&k.startsWith(l+':')){const p=k.includes('#')?k.split('#')[0]:w.of,set=RF.get(p)||new Set();if(w.sn)set.add(w.sn-1);else set.add(-1);RF.set(p,set)}}
- for(const [k,w] of Object.entries(D.words)){
-  if(!k.startsWith(l+':')||w.of||lxAutoKnown(w))continue;
-  let gaps=lxSlotGaps(w);if(RF.has(k)){const n=Math.max(1,String(w.tr||w.en||'').split(/\s+\/\s+|\n/).filter(x=>x.trim()).length),g=new Set(gaps);RF.get(k).forEach(i=>{if(i<0)for(let j=0;j<n;j++)g.add(j);else if(i<n)g.add(i)});gaps=[...g].sort((a,b)=>a-b)}if(!gaps.length)continue;
+ const out=[],noSent=[],noTr=[];
+ /* v1265 (S14): eksik kutular tek kaynaktan (lemma.js lxGapMap); Sözlükteki Resimsiz süzgeci de aynı listeyi kullanır */
+ for(const [k,gaps] of lxGapMap(l)){const w=D.words[k];
   const info=lxSlotInfo(w);
   for(const j of gaps){const s=info[j];if(!s)continue;
    const nm=w.w+(info.length>1?' ('+(j+1)+'. anlam)':'');if(!s.ex){noSent.push(nm);continue}
